@@ -2,7 +2,6 @@
 //! works with plain `serde_json::Value`s and the small types below.
 
 use aiworld_core::mind::{Brain, CacheMode};
-use aiworld_core::mock::MockMind;
 use aiworld_core::pack::Pack;
 use aiworld_core::sim::Sim;
 use aiworld_core::time::SimTime;
@@ -31,12 +30,20 @@ pub enum RunError {
     Failed(String),
 }
 
-fn brain() -> Brain {
-    Brain::new(Box::new(MockMind), CacheMode::Record)
+/// Who thinks for the residents is chosen with environment variables, so the server's own
+/// interface stays unchanged: AIWORLD_MIND (`mock`, a name from providers.toml, or `mix:a,b`),
+/// AIWORLD_PROVIDERS (default providers.toml), AIWORLD_LLM_LOG (optional raw-answer log file).
+fn brain(pack: &Pack) -> anyhow::Result<Brain> {
+    let spec = std::env::var("AIWORLD_MIND").unwrap_or_else(|_| "mock".into());
+    let providers = PathBuf::from(std::env::var("AIWORLD_PROVIDERS").unwrap_or_else(|_| "providers.toml".into()));
+    let log = std::env::var("AIWORLD_LLM_LOG").ok().map(PathBuf::from);
+    aiworld_core::llm::build_brain(&spec, &providers, pack, log.as_deref(), CacheMode::Record)
 }
 
 pub fn open_sim(db: &Path, pack_dir: &Path) -> anyhow::Result<Sim> {
-    Sim::open(db, Pack::load(pack_dir)?, brain())
+    let pack = Pack::load(pack_dir)?;
+    let b = brain(&pack)?;
+    Sim::open(db, pack, b)
 }
 
 /// "YYYY-MM-DD HH:MM" for a raw event time.

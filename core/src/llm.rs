@@ -7,6 +7,7 @@
 //! refusal lands in the resident's diary, so the model learns the world's limits from experience.
 
 use crate::mind::*;
+use crate::mock::MockMind;
 use crate::model::*;
 use crate::pack::{Pack, uah_to_minor};
 use anyhow::{Context, Result, anyhow, bail};
@@ -704,4 +705,34 @@ mod tests {
         assert!(parse_reflect(r#"{"thought":"","intents":[]}"#).is_err());
         assert!(parse_reflect(r#"{"thought":"just thinking","intents":[]}"#).is_ok());
     }
+}
+
+/// Builds the minds named by a spec: `mock`, a name from providers.toml, or `mix:a,b,c`
+/// (resident N is then played by mind (N-1) mod count).
+pub fn build_minds(spec: &str, providers: &Path, pack: &Pack, log: Option<&Path>) -> Result<Vec<Box<dyn Mind>>> {
+    if spec == "mock" {
+        return Ok(vec![Box::new(MockMind)]);
+    }
+    let names: Vec<String> = match spec.strip_prefix("mix:") {
+        Some(list) => list.split(',').map(|s| s.trim().to_string()).collect(),
+        None => vec![spec.to_string()],
+    };
+    let all = load_providers(providers)?;
+    let menu = WorldMenu::from_pack(pack);
+    let mut out: Vec<Box<dyn Mind>> = Vec::new();
+    for n in names {
+        if n == "mock" {
+            out.push(Box::new(MockMind));
+            continue;
+        }
+        let cfg = all.iter().find(|p| p.name == n).cloned().with_context(|| {
+            format!("{} has no mind '{n}'; available: {}", providers.display(), all.iter().map(|p| p.name.as_str()).collect::<Vec<_>>().join(", "))
+        })?;
+        out.push(Box::new(OpenAiCompat::new(cfg, &menu, log)?));
+    }
+    Ok(out)
+}
+
+pub fn build_brain(spec: &str, providers: &Path, pack: &Pack, log: Option<&Path>, mode: CacheMode) -> Result<Brain> {
+    Ok(Brain::mixed(build_minds(spec, providers, pack, log)?, mode))
 }

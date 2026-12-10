@@ -1,4 +1,4 @@
-use aiworld_core::llm::{OpenAiCompat, WorldMenu, list_models, load_providers};
+use aiworld_core::llm::{list_models, load_providers};
 use aiworld_core::mind::{Brain, CacheMode, Mind, NearbyView, ReflectRequest, ResidentView};
 use aiworld_core::mock::MockMind;
 use aiworld_core::model::{Sex, Traits, WakeReason};
@@ -103,27 +103,7 @@ fn brain() -> Brain {
 }
 
 fn build_minds(m: &MindArgs, pack: &Pack) -> Result<Vec<Box<dyn Mind>>> {
-    if m.mind == "mock" {
-        return Ok(vec![Box::new(MockMind)]);
-    }
-    let names: Vec<String> = match m.mind.strip_prefix("mix:") {
-        Some(list) => list.split(',').map(|s| s.trim().to_string()).collect(),
-        None => vec![m.mind.clone()],
-    };
-    let providers = load_providers(&m.providers)?;
-    let menu = WorldMenu::from_pack(pack);
-    let mut out: Vec<Box<dyn Mind>> = Vec::new();
-    for n in names {
-        if n == "mock" {
-            out.push(Box::new(MockMind));
-            continue;
-        }
-        let cfg = providers.iter().find(|p| p.name == n).cloned().with_context(|| {
-            format!("в {} нет модели '{n}'; есть: {}", m.providers.display(), providers.iter().map(|p| p.name.as_str()).collect::<Vec<_>>().join(", "))
-        })?;
-        out.push(Box::new(OpenAiCompat::new(cfg, &menu, m.llm_log.as_deref())?));
-    }
-    Ok(out)
+    aiworld_core::llm::build_minds(&m.mind, &m.providers, pack, m.llm_log.as_deref())
 }
 
 fn print_usage(sim: &Sim) {
