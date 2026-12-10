@@ -116,3 +116,16 @@ api_key_env = "CROWLLM_API_KEY"
 rpm = 8
 rate_group = "crowllm"
 timeout_secs = 180
+
+# OneAIAPIKey (oneaiapikey.com): another third-party gateway. API host is api.oneaiapikey.com (not the
+# site). Read from its published terms: an API key requires the paid "Verified Go" membership
+# ($5/month, manual activation 1-8 hours), limited to 300 requests and 10M tokens per day; the $10
+# signup credit works only for Verified Go members (PAYG, enabled on request). The free model lane
+# is for the browser apps only. Run `models --provider oneaiapikey` once you have a key, then pick a model.
+[[mind]]
+name = "oneaiapikey"
+base_url = "https://api.oneaiapikey.com/v1"
+model = ""
+api_key_env = "ONEAIAPIKEY_API_KEY"
+rpm = 5
+timeout_secs = 120
