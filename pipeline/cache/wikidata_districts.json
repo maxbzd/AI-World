@@ -1,0 +1,26 @@
+{
+ "darnytskyi": {
+  "label": "Darnytskyi District",
+  "pop": 347512.0,
+  "qid": "Q1970473",
+  "time": "2022-01-01T00:00:00Z"
+ },
+ "desnianskyi": {
+  "label": "Desnianskyi District",
+  "pop": 368400.0,
+  "qid": "Q1577772",
+  "time": "2016-01-01T00:00:00Z"
+ },
+ "pecherskyi": {
+  "label": "Pecherskyi District",
+  "pop": 240000.0,
+  "qid": "Q1585799",
+  "time": ""
+ },
+ "sviatoshynskyi": {
+  "label": "Sviatoshynskyi District",
+  "pop": 318400.0,
+  "qid": "Q2381039",
+  "time": ""
+ }
+}

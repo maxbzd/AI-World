@@ -108,14 +108,6 @@ impl WorldMenu {
     }
 }
 
-fn tier_name(t: Tier) -> &'static str {
-    match t {
-        Tier::Budget => "budget",
-        Tier::Standard => "standard",
-        Tier::Premium => "premium",
-    }
-}
-
 fn system_prompt(menu: &WorldMenu) -> String {
     let districts: Vec<String> = menu.districts.iter().map(|(id, name)| format!("{id} ({name})")).collect();
     format!(
@@ -281,7 +273,11 @@ pub fn parse_action(v: &Value) -> Primitive {
             (Some(to), Some(a)) => Primitive::Transfer { to, amount_minor: uah_to_minor(a) },
             _ => Primitive::Noop,
         },
-        _ => Primitive::Noop,
+        // Models sometimes put the activity name in `kind` ({"kind":"work_extra"}): accept it.
+        other => match parse_activity(other) {
+            Some(activity) => Primitive::SpendTime { activity, minutes: as_f64(v.get("minutes")).unwrap_or(60.0) as i64 },
+            None => Primitive::Noop,
+        },
     }
 }
 
@@ -323,6 +319,46 @@ fn heuristic_social(req: &SocialRequest) -> f64 {
     (0.55 + 0.35 * c + 0.15 * (req.view.traits.agreeableness as f64 - 0.5)).clamp(0.05, 0.98)
 }
 
+fn http_agent(timeout_secs: u64) -> ureq::Agent {
+    ureq::Agent::config_builder()
+        .tls_config(TlsConfig::builder().root_certs(RootCerts::PlatformVerifier).build())
+        .timeout_global(Some(Duration::from_secs(timeout_secs)))
+        .http_status_as_error(false)
+        .build()
+        .into()
+}
+
+/// Asks the provider which models this key can use (`GET {base_url}/models`).
+pub fn list_models(cfg: &ProviderConfig) -> Result<Vec<String>> {
+    let key = std::env::var(&cfg.api_key_env).unwrap_or_default();
+    if key.trim().is_empty() {
+        bail!("set the environment variable {} to the API key first", cfg.api_key_env);
+    }
+    let url = format!("{}/models", cfg.base_url.trim_end_matches('/'));
+    let mut resp = http_agent(cfg.timeout_secs)
+        .get(&url)
+        .header("Authorization", format!("Bearer {}", key.trim()))
+        .call()
+        .with_context(|| format!("GET {url}"))?;
+    let status = resp.status().as_u16();
+    let text = resp.body_mut().read_to_string().unwrap_or_default();
+    if status != 200 {
+        let head: String = text.chars().take(300).collect();
+        let hint = if text.contains("captcha") || text.contains("aliyun_waf") { " (the site answered with a bot-check page, not the API)" } else { "" };
+        bail!("{url} returned HTTP {status}{hint}: {head}");
+    }
+    let v: Value = serde_json::from_str(&text).map_err(|_| {
+        if text.contains("aliyun_waf") || text.contains("captcha") {
+            anyhow!("{url} answered with a bot-check (captcha) page instead of the API; this network is not allowed through. Try from another machine or network")
+        } else {
+            anyhow!("{url} did not return JSON: {}", text.chars().take(200).collect::<String>())
+        }
+    })?;
+    let mut ids: Vec<String> = v["data"].as_array().map(|a| a.iter().filter_map(|m| m["id"].as_str().map(str::to_string)).collect()).unwrap_or_default();
+    ids.sort();
+    Ok(ids)
+}
+
 pub struct OpenAiCompat {
     cfg: ProviderConfig,
     key: String,
@@ -338,6 +374,8 @@ pub struct OpenAiCompat {
     errors: AtomicU64,
     prompt_tokens: AtomicU64,
     completion_tokens: AtomicU64,
+    /// Moving average of real tokens per call, learned from the provider's usage reports.
+    avg_tokens: AtomicU64,
 }
 
 impl OpenAiCompat {
@@ -352,12 +390,10 @@ impl OpenAiCompat {
                 cfg.api_key_env
             );
         }
-        let agent: ureq::Agent = ureq::Agent::config_builder()
-            .tls_config(TlsConfig::builder().root_certs(RootCerts::PlatformVerifier).build())
-            .timeout_global(Some(Duration::from_secs(cfg.timeout_secs)))
-            .http_status_as_error(false)
-            .build()
-            .into();
+        if cfg.model.trim().is_empty() {
+            bail!("mind '{}' has no model set in providers.toml; list the available ones with the `models` command", cfg.name);
+        }
+        let agent = http_agent(cfg.timeout_secs);
         let log = match log_path {
             Some(p) => {
                 if let Some(dir) = p.parent().filter(|d| !d.as_os_str().is_empty()) {
@@ -382,6 +418,7 @@ impl OpenAiCompat {
             errors: 0.into(),
             prompt_tokens: 0.into(),
             completion_tokens: 0.into(),
+            avg_tokens: 0.into(),
             cfg,
         })
     }
@@ -403,6 +440,14 @@ impl OpenAiCompat {
             std::thread::sleep(*next - now);
         }
         *next = (*next).max(now) + gap;
+    }
+
+    /// Tokens this call is expected to use: the learned average, or a guess from the text length.
+    fn estimate(&self, body_len: usize) -> u64 {
+        match self.avg_tokens.load(Relaxed) {
+            0 => (body_len as f64 / 4.0) as u64 + 300,
+            a => a,
+        }
     }
 
     /// Waits until the last minute's token use plus this request fits the tokens-per-minute budget.
@@ -446,11 +491,10 @@ impl OpenAiCompat {
             body[k.as_str()] = v.clone();
         }
         let body = body.to_string();
-        let estimate = (body.len() as f64 / 3.2) as u64 + 350;
         let mut last = String::from("no attempt made");
         for attempt in 0..self.cfg.max_attempts.max(1) {
             self.wait_turn();
-            self.wait_tokens(estimate);
+            self.wait_tokens(self.estimate(body.len()));
             let t0 = Instant::now();
             self.calls.fetch_add(1, Relaxed);
             let backoff = Duration::from_secs((2u64 << attempt.min(5)).min(60));
@@ -482,6 +526,10 @@ impl OpenAiCompat {
                 let ct = v["usage"]["completion_tokens"].as_u64().unwrap_or(0);
                 self.prompt_tokens.fetch_add(pt, Relaxed);
                 self.completion_tokens.fetch_add(ct, Relaxed);
+                if pt + ct > 0 {
+                    let prev = self.avg_tokens.load(Relaxed);
+                    self.avg_tokens.store(if prev == 0 { pt + ct } else { (prev * 7 + pt + ct) / 8 }, Relaxed);
+                }
                 self.log_line(json!({"ts": ts, "mind": self.cfg.name, "kind": kind, "ms": ms, "status": 200,
                     "prompt_tokens": pt, "completion_tokens": ct, "finish": v["choices"][0]["finish_reason"], "content": content}));
                 return Ok(content);
@@ -592,6 +640,12 @@ mod tests {
         assert_eq!(r.intents, vec!["rest", "x"]);
         assert!(r.actions[0].is_empty());
         assert_eq!(r.actions[1], vec![Primitive::Noop, Primitive::Noop]);
+    }
+
+    #[test]
+    fn accepts_activity_name_used_as_kind() {
+        let v: Value = serde_json::from_str(r#"{"kind":"work_extra","minutes":180}"#).unwrap();
+        assert_eq!(parse_action(&v), Primitive::SpendTime { activity: Activity::WorkExtra, minutes: 180 });
     }
 
     #[test]

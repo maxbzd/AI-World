@@ -58,6 +58,16 @@ cargo run --release -p aiworld-core -- fork --db worlds/kyiv.db --out worlds/kyi
 cargo test
 ```
 
+Настоящие модели (ключи берутся из переменных окружения, в файлах их нет):
+
+```bash
+# PowerShell: $env:GROQ_API_KEY = "..."; $env:GOOGLE_API_KEY = "..."
+cargo run --release -p aiworld-core -- probe --mind groq-gpt-oss-20b
+cargo run --release -p aiworld-core -- run --db worlds/kyiv.db --months 2 --mind mix:groq-gpt-oss-20b,gemini-flash --llm-log worlds/llm.jsonl
+```
+
+Список моделей и лимитов в `providers.toml`. Сервер и веб-клиент: `cargo run --release -p aiworld-server -- --db worlds/kyiv.db`, затем открыть http://127.0.0.1:8787/ (подробнее в `server/README.md`). Анализ экспериментов: `analysis/README.md`.
+
 Файлы миров лежат в `worlds/` и в git не попадают.
 
 ## Дальше

@@ -50,3 +50,15 @@ model = "gemini-3.5-flash"
 api_key_env = "GOOGLE_API_KEY"
 rpm = 10
 tpm = 200000
+
+# AgentRouter (agentrouter.org): third-party gateway. Official docs were not available to check;
+# per third-party guides it offers an OpenAI-compatible API at /v1. Its site is behind a bot-check
+# (Aliyun WAF) and, per unverified reports, may accept only specific coding clients: it may refuse
+# this client. Run `models --provider agentrouter` on your own machine to see what the key can use,
+# then put a model id below and try `probe --mind agentrouter`.
+[[mind]]
+name = "agentrouter"
+base_url = "https://agentrouter.org/v1"
+model = ""
+api_key_env = "AGENTROUTER_API_KEY"
+rpm = 20

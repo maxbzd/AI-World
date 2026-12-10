@@ -1,4 +1,4 @@
-use aiworld_core::llm::{OpenAiCompat, WorldMenu, load_providers};
+use aiworld_core::llm::{OpenAiCompat, WorldMenu, list_models, load_providers};
 use aiworld_core::mind::{Brain, CacheMode, Mind, NearbyView, ReflectRequest, ResidentView};
 use aiworld_core::mock::MockMind;
 use aiworld_core::model::{Sex, Traits, WakeReason};
@@ -30,6 +30,14 @@ struct MindArgs {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Показать, какие модели доступны по ключу провайдера из providers.toml
+    Models {
+        /// Имя провайдера из providers.toml
+        #[arg(long)]
+        provider: String,
+        #[arg(long, default_value = "providers.toml")]
+        providers: PathBuf,
+    },
     /// Один тестовый вызов модели: проверить ключ, формат ответа и задержку
     Probe {
         #[command(flatten)]
@@ -134,6 +142,15 @@ fn main() -> Result<()> {
             println!("Данные пака по происхождению: {counts:?}");
             if counts.get("placeholder").copied().unwrap_or(0) > 0 {
                 println!("ВНИМАНИЕ: часть цен и зарплат — заглушки, а не реальные данные.");
+            }
+        }
+        Cmd::Models { provider, providers } => {
+            let all = load_providers(&providers)?;
+            let cfg = all.iter().find(|p| p.name == provider).with_context(|| format!("в {} нет провайдера '{provider}'", providers.display()))?;
+            let ids = list_models(cfg)?;
+            println!("{} моделей доступно по ключу {}:", ids.len(), cfg.api_key_env);
+            for id in ids {
+                println!("  {id}");
             }
         }
         Cmd::Probe { m, pack } => {
