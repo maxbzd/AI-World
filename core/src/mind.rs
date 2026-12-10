@@ -80,6 +80,8 @@ pub struct Usage {
     pub errors: u64,
     pub prompt_tokens: u64,
     pub completion_tokens: u64,
+    /// Replies where the provider said it served a different model than the one requested.
+    pub substituted: u64,
 }
 
 pub trait Mind: Send + Sync {

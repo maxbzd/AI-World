@@ -391,6 +391,8 @@ pub struct OpenAiCompat {
     completion_tokens: AtomicU64,
     /// Moving average of real tokens per call, learned from the provider's usage reports.
     avg_tokens: AtomicU64,
+    /// Calls where the provider reported serving a different model than the one requested.
+    substituted: AtomicU64,
 }
 
 impl OpenAiCompat {
@@ -434,6 +436,7 @@ impl OpenAiCompat {
             prompt_tokens: 0.into(),
             completion_tokens: 0.into(),
             avg_tokens: 0.into(),
+            substituted: 0.into(),
             cfg,
         })
     }
@@ -537,6 +540,14 @@ impl OpenAiCompat {
             if status == 200 {
                 let v: Value = serde_json::from_str(&text).context("the provider returned non-JSON")?;
                 let content = v["choices"][0]["message"]["content"].as_str().unwrap_or("").to_string();
+                // Gateways sometimes answer with a different model than the one asked for. Record it.
+                if let Some(served) = v["model"].as_str() {
+                    let asked = self.cfg.model.as_str();
+                    if !served.is_empty() && !served.eq_ignore_ascii_case(asked) && !served.ends_with(asked) && !asked.ends_with(served) {
+                        self.substituted.fetch_add(1, Relaxed);
+                        self.log_line(json!({"ts": ts, "mind": self.cfg.name, "kind": kind, "warning": "model_substitution", "asked": asked, "served": served}));
+                    }
+                }
                 let pt = v["usage"]["prompt_tokens"].as_u64().unwrap_or(0);
                 let ct = v["usage"]["completion_tokens"].as_u64().unwrap_or(0);
                 self.prompt_tokens.fetch_add(pt, Relaxed);
@@ -566,6 +577,12 @@ impl OpenAiCompat {
             if text.contains("model_not_found") {
                 self.errors.fetch_add(1, Relaxed);
                 bail!("{} cannot use model '{}' with this key or plan (the provider says it has no one serving it): {snippet}", self.cfg.name, self.cfg.model);
+            }
+            let lower = text.to_lowercase();
+            if status == 429 && (lower.contains("per day") || lower.contains("daily") || lower.contains("used up") || retry_after.is_some_and(|s| s > 600.0)) {
+                // A daily quota resets in hours: waiting and retrying in this run is pointless.
+                self.errors.fetch_add(1, Relaxed);
+                bail!("{} has used up its daily quota; it resets later (switch this resident to another mind, or retry tomorrow): {snippet}", self.cfg.name);
             }
             if status == 429 || status >= 500 {
                 last = format!("HTTP {status}: {snippet}");
@@ -644,6 +661,7 @@ impl Mind for OpenAiCompat {
             errors: self.errors.load(Relaxed),
             prompt_tokens: self.prompt_tokens.load(Relaxed),
             completion_tokens: self.completion_tokens.load(Relaxed),
+            substituted: self.substituted.load(Relaxed),
         })
     }
 }

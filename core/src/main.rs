@@ -129,8 +129,14 @@ fn build_minds(m: &MindArgs, pack: &Pack) -> Result<Vec<Box<dyn Mind>>> {
 fn print_usage(sim: &Sim) {
     for (name, u) in sim.usage() {
         println!(
-            "Модель {name}: вызовов {}, повторов {}, битых ответов {}, ошибок {}, токенов {} + {}",
-            u.calls, u.retries, u.parse_failures, u.errors, u.prompt_tokens, u.completion_tokens
+            "Модель {name}: вызовов {}, повторов {}, битых ответов {}, ошибок {}, токенов {} + {}{}",
+            u.calls,
+            u.retries,
+            u.parse_failures,
+            u.errors,
+            u.prompt_tokens,
+            u.completion_tokens,
+            if u.substituted > 0 { format!(", ПОДМЕНА МОДЕЛИ в {} ответах", u.substituted) } else { String::new() }
         );
     }
 }

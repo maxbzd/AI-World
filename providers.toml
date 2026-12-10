@@ -4,6 +4,8 @@
 #   PowerShell:  $env:GROQ_API_KEY = "..."      $env:GOOGLE_API_KEY = "..."
 #   bash:        export GROQ_API_KEY=...        export GOOGLE_API_KEY=...
 #
+# NOTE: Google AI Studio's free tier allows only about 20 requests per day per model (observed 429:
+# 'generate_content_free_tier_requests, limit: 20'), so the Gemini entries are for spot checks, not runs.
 # Use one with --mind NAME, or share the population between several with --mind mix:NAME1,NAME2
 # (resident N is played by mind (N-1) mod count: the same people with different brains).
 # rpm / tpm = requests and tokens per minute the plan allows; the client spaces calls to stay
@@ -128,4 +130,40 @@ base_url = "https://api.oneaiapikey.com/v1"
 model = ""
 api_key_env = "ONEAIAPIKEY_API_KEY"
 rpm = 5
+timeout_secs = 120
+
+# Coarena Model API (coarena.ai): OpenAI-compatible at /api/v1 (Anthropic-style at /api). Documented
+# openly; the model list needs no key. Free tier (verified with a key): up to $1 of usage per day on
+# four models only (GPT-6 Luna, Gemini 3.8 Flash, DeepSeek V4.1 Flash 1017, Ergo 1.0), 10 requests
+# per minute, 2 at once; credits (40% off) unlock the other models. WARNING, observed: asking for
+# deepseek-v4-1-flash-1017 returned replies labelled model "gpt-6-luna" every time, so it is not
+# listed here. The client records any such mismatch (`ПОДМЕНА МОДЕЛИ` in the usage line).
+[[mind]]
+name = "coarena-gpt-6-luna"
+base_url = "https://coarena.ai/api/v1"
+model = "gpt-6-luna"
+api_key_env = "COARENA_API_KEY"
+rpm = 8
+rate_group = "coarena"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "coarena-gemini-3-8-flash"
+base_url = "https://coarena.ai/api/v1"
+model = "gemini-3-8-flash"
+api_key_env = "COARENA_API_KEY"
+rpm = 8
+rate_group = "coarena"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "coarena-ergo-1-0"
+base_url = "https://coarena.ai/api/v1"
+model = "ergo-1-0"
+api_key_env = "COARENA_API_KEY"
+rpm = 8
+rate_group = "coarena"
+max_tokens = 3000
 timeout_secs = 120
