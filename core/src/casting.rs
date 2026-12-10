@@ -44,6 +44,9 @@ pub struct CharacterRequest {
     pub age: u32,
     pub city: String,
     pub district: String,
+    /// The district as a person would say it ("Подільський" etc.), for the model.
+    #[serde(default)]
+    pub district_name: String,
     pub profession: Option<String>,
     pub wage_uah: f64,
     pub cash_uah: f64,
@@ -163,7 +166,7 @@ pub fn portrait_from_json(v: &Value) -> Result<Portrait> {
 /// The instructions and the person's facts for the casting model.
 pub fn character_prompts(req: &CharacterRequest) -> (String, String) {
     let brief = match req.brief {
-        CastBrief::Exceptional => "The people of this world are exceptional: strikingly beautiful or handsome, with a face and presence that people remember, and unusually intelligent, quick, witty and capable. Make this one a vivid individual, not a type: beauty and brilliance with their own texture, costs and contradictions (an extraordinary person still has a past, a wound, a flaw, a blind spot). Attractiveness 80-99, intelligence 82-99.",
+        CastBrief::Exceptional => "The people of this world are exceptional: strikingly beautiful or handsome, with a face and presence that people remember, and unusually intelligent, quick, witty and capable. Whatever the person's age or job, they must be visibly, memorably beautiful or handsome and visibly brilliant: describe concretely what makes people turn their heads (face, eyes, proportions, how they move, their presence), and show the intelligence through specifics (a remarkable achievement, a way of thinking, a mind that people consult). Never write them as plain, tired, mediocre or 'ordinary-looking'. Make this one a vivid individual, not a type: beauty and brilliance with their own texture, costs and contradictions (an extraordinary person still has a past, a wound, a flaw, a blind spot). Attractiveness 80-99, intelligence 82-99.",
         CastBrief::Realistic => "This is an ordinary person with the full range of looks and minds. Be true to life: attractiveness and intelligence anywhere between 15 and 90.",
     };
     let system = format!(
@@ -186,7 +189,7 @@ Person number: {} (make them unlike anyone else you might write).",
         req.age,
         req.date,
         req.city,
-        req.district,
+        if req.district_name.is_empty() { &req.district } else { &req.district_name },
         req.profession.clone().unwrap_or_else(|| "no regular job".into()),
         req.wage_uah,
         req.cash_uah,
@@ -226,18 +229,14 @@ pub fn parse_lenient(content: &str) -> Result<Value> {
                     // Look for a stray `{"` just before or at the error.
                     if let Some(open) = (idx.saturating_sub(3)..(idx + 3).min(s.len())).find(|&i| s[i] == '{' && s.get(i + 1) == Some(&'"') && i > 0 && s[..i].iter().rev().find(|c| !c.is_whitespace()) == Some(&',')) {
                         s.remove(open);
-                        // The brace that matched it closes later: drop the last closing brace.
-                        if let Some(close) = s.iter().rposition(|c| *c == '}') {
-                            s.remove(close);
-                        }
+                        // The brace that matched it closes the document too early: drop that closer.
+                        drop_premature_close(&mut s);
                         continue;
                     }
                 }
                 if msg.contains("trailing characters") {
-                    if let Some(close) = s.iter().rposition(|c| *c == '}') {
-                        s.remove(close);
-                        continue;
-                    }
+                    drop_premature_close(&mut s);
+                    continue;
                 }
                 return Err(anyhow!("reply is not valid JSON: {msg}"));
             }
@@ -246,11 +245,41 @@ pub fn parse_lenient(content: &str) -> Result<Value> {
     Err(anyhow!("reply is not valid JSON and could not be repaired"))
 }
 
+/// Removes the first `}` that closes the top-level object while more text follows; with none
+/// such, removes the last `}`.
+fn drop_premature_close(s: &mut Vec<char>) {
+    let (mut depth, mut in_str, mut esc) = (0i32, false, false);
+    let last = s.iter().rposition(|c| !c.is_whitespace()).unwrap_or(0);
+    for i in 0..s.len() {
+        let c = s[i];
+        if in_str {
+            if esc { esc = false } else if c == '\\' { esc = true } else if c == '"' { in_str = false }
+            continue;
+        }
+        match c {
+            '"' => in_str = true,
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                if depth == 0 && i < last {
+                    s.remove(i);
+                    return;
+                }
+            }
+            _ => {}
+        }
+    }
+    if let Some(close) = s.iter().rposition(|c| *c == '}') {
+        s.remove(close);
+    }
+}
+
 fn line_col_to_byte(text: &str, line: usize, col: usize) -> usize {
     let mut b = 0;
     for (i, l) in text.split_inclusive('\n').enumerate() {
         if i + 1 == line {
-            return b + l.char_indices().nth(col.saturating_sub(1)).map(|(o, _)| o).unwrap_or(l.len());
+            // serde_json counts columns in bytes.
+            return (b + col.saturating_sub(1)).min(text.len());
         }
         b += l.len();
     }
@@ -401,7 +430,7 @@ mod tests {
 
     fn req(id: u32, brief: CastBrief) -> CharacterRequest {
         CharacterRequest {
-            id, name: "Олена Мороз".into(), sex: Sex::Female, age: 31, city: "kyiv".into(), district: "podilskyi".into(),
+            id, name: "Олена Мороз".into(), sex: Sex::Female, age: 31, city: "kyiv".into(), district: "podilskyi".into(), district_name: "Podilskyi".into(),
             profession: Some("teacher".into()), wage_uah: 12000.0, cash_uah: 30000.0, owns_home: false,
             traits: Traits { openness: 0.7, conscientiousness: 0.4, extraversion: 0.3, agreeableness: 0.6, neuroticism: 0.7 },
             languages: vec![("uk".into(), 1.0)], date: "2019-01-01".into(), brief,
@@ -422,10 +451,10 @@ mod tests {
     #[test]
     fn the_stray_brace_slip_of_fast_models_is_repaired() {
         let bad = r#"```json
-{"essence":"x","mind":{"intelligence":90,"talents":["a"]},{"personality":{"summary":"s","values":["v"]},"history":{"family":"f"},"goals":{"short_term":["g"]}}}
+{"essence":"Я — Юлия","mind":{"intelligence":90,"talents":["a"]},{"personality":{"summary":"s — ёмкий текст","values":["v"]},"history":{"family":"f"},"goals":{"short_term":["g"]}}}
 ```"#;
         let v = parse_lenient(bad).unwrap();
-        assert_eq!(v["personality"]["summary"], "s");
+        assert_eq!(v["personality"]["summary"], "s — ёмкий текст");
         assert_eq!(v["goals"]["short_term"][0], "g");
         assert_eq!(v["mind"]["intelligence"], 90);
         assert!(parse_lenient("not json at all").is_err());
@@ -443,5 +472,22 @@ mod tests {
         let n = normalize(p, CastBrief::Exceptional);
         assert!(n.appearance.attractiveness >= 91.0);
         assert!(portrait_from_json(&serde_json::json!({"essence":"short"})).is_err());
+    }
+}
+
+#[cfg(test)]
+mod real_replies {
+    use super::*;
+
+    /// Replies a real model produced that a strict JSON parser rejects (kept outside the repo
+    /// because of size; the test runs when the file is there).
+    #[test]
+    fn recorded_bad_replies_are_all_repaired() {
+        let Ok(text) = std::fs::read_to_string("/tmp/claude-0/s/521126245532/scratchpad/bad-replies.json") else { return };
+        let replies: Vec<String> = serde_json::from_str(&text).unwrap();
+        for r in &replies {
+            let v = parse_lenient(r).unwrap_or_else(|e| panic!("{e:#}"));
+            portrait_from_json(&v).unwrap();
+        }
     }
 }

@@ -235,6 +235,7 @@ impl Sim {
                 age: r.age(self.world.now),
                 city: r.city.clone(),
                 district: r.district.clone(),
+                district_name: self.pack.district(&r.district).map(|d| d.name.clone()).unwrap_or_default(),
                 profession: r.profession.clone(),
                 wage_uah: r.wage_minor as f64 / 100.0,
                 cash_uah: r.cash_minor as f64 / 100.0,
