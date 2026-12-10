@@ -74,6 +74,11 @@ function describe(ev) {
       }
       break;
     case 'business_closed': case 'creator_income': out.push(...Social.describe(ev)); break;
+    case 'god': {
+      const tg = Array.isArray(p.targets) ? (p.targets.length > 2 ? `${p.targets.length} жителей` : p.targets.map(nm).join(', ')) : 'все жители';
+      out.push({ text: `⚡ Бог вмешался: ${tg} · ${(p.ops || []).length} опер.${p.note ? ' — «' + p.note + '»' : ''}`, color: '#ff5470', subject: Array.isArray(p.targets) && p.targets.length === 1 ? p.targets[0] : undefined });
+      break;
+    }
     case 'payday': out.push({ text: 'День зарплаты: на счета пришли деньги', color: '#ffb454' }); break;
     case 'living_costs': out.push({ text: 'Списаны коммунальные и бытовые расходы', color: '#8d96b8' }); break;
     case 'effects': out.push({ text: `Эффекты дня: ${sid != null ? nm(sid) : 'жители'}`, color: '#8d96b8', subject: sid }); break;

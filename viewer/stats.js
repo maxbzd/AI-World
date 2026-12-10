@@ -57,6 +57,7 @@ const GROUPS = [
 ];
 const hueOf = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360; };
 const av = (name, size = 30) => `<i class="st-av" style="--h:${hueOf(name)};--s:${size}px">${esc((String(name).trim()[0] || '?').toUpperCase())}</i>`;
+const permitText = p => (typeof p === 'object' && p ? `${COUNTRY_RU.get(p.country) || p.country || ''}${p.allows_work === false ? ' · без права работы' : p.allows_work ? ' · можно работать' : ''}${p.years_to_citizenship ? ` · до гражданства ${nd(p.years_to_citizenship, 1)} л.` : ''}` : plain(p));
 const plain = v => {
   if (v == null) return '';
   if (Array.isArray(v)) return v.map(plain).join(', ');
@@ -330,7 +331,7 @@ function renderDossier() {
 
     <section class="dz-sec"><h3>Право и гражданство</h3><div class="dz-two">
       <div class="dz-mini"><h5>Статус</h5><div class="kv"><span>Гражданство</span><b>${esc(COUNTRY_RU.get(lg.citizenship) || lg.citizenship_name || lg.citizenship || '—')}</b></div>
-        <div class="kv"><span>ВНЖ</span><b>${lg.permit ? esc(plain(lg.permit)) : 'нет'}</b></div>
+        <div class="kv"><span>ВНЖ</span><b>${lg.permit ? esc(permitText(lg.permit)) : 'нет'}</b></div>
         <div class="kv"><span>Визитёр до</span><b>${esc(lg.visitor_until || '—')}</b></div>
         <div class="kv"><span>Предложение работы</span><b>${lg.offer ? esc(plain(lg.offer)) : '—'}</b></div></div>
       <div class="dz-mini"><h5>Дела</h5><div class="kv"><span>Одобрено</span><b class="pos">${lg.cases_approved}</b></div><div class="kv"><span>Отказано</span><b class="${lg.cases_refused ? 'neg' : ''}">${lg.cases_refused}</b></div><div class="kv"><span>Депортаций</span><b class="${lg.deportations ? 'neg' : ''}">${lg.deportations}</b></div><div class="kv"><span>Поездок / переездов</span><b>${d.mobility?.trips ?? 0} / ${d.mobility?.moves ?? 0}</b></div></div></div>
@@ -385,37 +386,37 @@ function opsHtml(cur) {
   const mrow = (kind, k, l, min, max, step, val) => fr(`<label><input type="checkbox" data-ck="${kind}:${k}">${l}</label>${range(kind + ':' + k, min, max, step, val)}`);
   const sel = (cls, items, dflt) => items.map(([v, l]) => opt(v, l, v === dflt)).join('');
   return `
-  <section class="op off" data-op="money"><header><input type="checkbox" class="en"><span>Деньги</span><small>set_cash / add_cash</small></header><div class="op-b">
+  <section class="op off" data-op="money"><div class="op-h"><input type="checkbox" class="en"><span>Деньги</span><small>set_cash / add_cash</small></div><div class="op-b">
     ${fr(`<select data-f="mode"><option value="add">Добавить / снять</option><option value="set">Установить сумму</option></select><input type="number" data-f="uah" value="1000000" step="1000"><span class="mut">грн</span>`)}
     <div class="pre"><button data-pre="add:10000">+10 тыс</button><button data-pre="add:1000000">+1 млн</button><button data-pre="add:10000000">+10 млн</button><button class="neg" data-pre="add:-10000">−10 тыс</button><button class="neg" data-pre="add:-1000000">−1 млн</button><button class="neg" data-pre="set:0">−всё (обнулить)</button></div></div></section>
-  <section class="op off" data-op="stats" data-multi><header><span>Показатели тела и навык</span><small>set_stat · 0–100</small></header><div class="op-b">
+  <section class="op off" data-op="stats" data-multi><div class="op-h"><span>Показатели тела и навык</span><small>set_stat · 0–100</small></div><div class="op-b">
     ${STATS.map(([k, l]) => mrow('stat', k, l, 0, 100, 1, D ? (k === 'skill' ? D.skill : D.body?.[k]) ?? 50 : 50)).join('')}</div></section>
-  <section class="op off" data-op="traits" data-multi><header><span>Черты характера</span><small>set_trait · 0–1</small></header><div class="op-b">
+  <section class="op off" data-op="traits" data-multi><div class="op-h"><span>Черты характера</span><small>set_trait · 0–1</small></div><div class="op-b">
     ${TRAITS.map(([k, l]) => mrow('trait', k, l, 0, 1, 0.01, D ? D.traits?.[k] ?? 0.5 : 0.5)).join('')}</div></section>
-  <section class="op off" data-op="job"><header><input type="checkbox" class="en"><span>Работа</span><small>set_job</small></header><div class="op-b">
+  <section class="op off" data-op="job"><div class="op-h"><input type="checkbox" class="en"><span>Работа</span><small>set_job</small></div><div class="op-b">
     ${fr(`<label>Профессия</label><input type="text" data-f="prof" placeholder="например: software_developer" value="${esc(D?.work?.profession || '')}">`)}
     ${fr(`<label>Зарплата</label><input type="number" data-f="wage" value="${Math.round(D?.work?.wage_uah || 30000)}" step="1000"><span class="mut">грн/мес</span><label><input type="checkbox" data-f="nojob">уволить (без работы)</label>`)}</div></section>
-  <section class="op off" data-op="move"><header><input type="checkbox" class="en"><span>Переезд</span><small>move_city</small></header><div class="op-b">
+  <section class="op off" data-op="move"><div class="op-h"><input type="checkbox" class="en"><span>Переезд</span><small>move_city</small></div><div class="op-b">
     ${fr(`<label>Город</label><select data-f="city">${sel('', CITIES.map(c => [c[0], `${c[1]} · ${COUNTRY_RU.get(c[2])}`]), 'berlin')}</select><select data-f="district">${sel('', DISTRICTS, 'pecherskyi')}</select>`)}</div></section>
-  <section class="op off" data-op="citizen"><header><input type="checkbox" class="en"><span>Гражданство</span><small>set_citizenship</small></header><div class="op-b">
+  <section class="op off" data-op="citizen"><div class="op-h"><input type="checkbox" class="en"><span>Гражданство</span><small>set_citizenship</small></div><div class="op-b">
     ${fr(`<label>Страна</label><select data-f="country">${sel('', COUNTRIES, D?.legal?.citizenship || 'DE')}</select>`)}</div></section>
-  <section class="op off" data-op="permit"><header><input type="checkbox" class="en"><span>Вид на жительство</span><small>grant_permit / clear_permit</small></header><div class="op-b">
+  <section class="op off" data-op="permit"><div class="op-h"><input type="checkbox" class="en"><span>Вид на жительство</span><small>grant_permit / clear_permit</small></div><div class="op-b">
     ${fr(`<select data-f="pmode"><option value="grant">Выдать ВНЖ</option><option value="clear">Отозвать ВНЖ</option></select><select data-f="country">${sel('', COUNTRIES, 'DE')}</select>`)}
     ${fr(`<label>Срок, лет</label><input type="number" data-f="years" value="5" min="1" max="50"><label><input type="checkbox" data-f="work" checked>разрешена работа</label>`)}</div></section>
-  <section class="op off" data-op="relation"><header><input type="checkbox" class="en"><span>Отношения</span><small>set_relation</small></header><div class="op-b">
+  <section class="op off" data-op="relation"><div class="op-h"><input type="checkbox" class="en"><span>Отношения</span><small>set_relation</small></div><div class="op-b">
     ${fr(`<label>С кем</label><select data-f="with"><option value="">— выберите —</option>${ST.god.residents.filter(r => r.id !== D?.id).map(r => opt(r.id, r.name)).join('')}</select>`)}
     ${fr(`<label>Близость</label>${range('rel', -1, 1, 0.01, 0.5)}`)}</div></section>
-  <section class="op off" data-op="item"><header><input type="checkbox" class="en"><span>Подарить вещь</span><small>give_item</small></header><div class="op-b">
+  <section class="op off" data-op="item"><div class="op-h"><input type="checkbox" class="en"><span>Подарить вещь</span><small>give_item</small></div><div class="op-b">
     ${fr(`<label>Категория</label><input type="text" data-f="cat" placeholder="smartphone, laptop, car…" value="smartphone"><select data-f="tier"><option value="budget">эконом</option><option value="standard" selected>стандарт</option><option value="premium">премиум</option></select>`)}</div></section>
-  <section class="op off" data-op="misc"><header><span>Прочее</span><small>подписчики · язык · возраст · жильё · имя</small></header><div class="op-b">
+  <section class="op off" data-op="misc"><div class="op-h"><span>Прочее</span><small>подписчики · язык · возраст · жильё · имя</small></div><div class="op-b">
     ${fr(`<label><input type="checkbox" data-ck="followers">Подписчики</label><input type="number" data-f="followers" value="10000" min="0" step="100">`)}
     ${fr(`<label><input type="checkbox" data-ck="lang">Язык</label><select data-f="lang">${sel('', LANGS, 'en')}</select>${range('lang', 0, 1, 0.01, 0.8)}`)}
     ${fr(`<label><input type="checkbox" data-ck="age">Возраст</label><input type="number" data-f="age" value="${D?.age ?? 30}" min="0" max="120"><span class="mut">лет</span>`)}
     ${fr(`<label><input type="checkbox" data-ck="home">Жильё</label><select data-f="home"><option value="true">есть своё</option><option value="false">нет своего</option></select>`)}
     ${fr(`<label><input type="checkbox" data-ck="rename">Переименовать</label><input type="text" data-f="rename" value="${esc(D?.name || '')}" placeholder="новое имя">`)}</div></section>
-  <section class="op off" data-op="life"><header><input type="checkbox" class="en"><span>Жизнь и смерть</span><small>kill / revive</small></header><div class="op-b">
+  <section class="op off" data-op="life"><div class="op-h"><input type="checkbox" class="en"><span>Жизнь и смерть</span><small>kill / revive</small></div><div class="op-b">
     ${fr(`<select data-f="life"><option value="kill">Убить</option><option value="revive">Воскресить</option></select><span class="mut">потребуется подтверждение</span>`)}</div></section>
-  <section class="op off" data-op="whisper"><header><input type="checkbox" class="en"><span>Внутренний голос</span><small>whisper</small></header><div class="op-b">
+  <section class="op off" data-op="whisper"><div class="op-h"><input type="checkbox" class="en"><span>Внутренний голос</span><small>whisper</small></div><div class="op-b">
     ${fr(`<textarea data-f="whisper" placeholder="Сообщение, которое человек услышит в голове. Он отреагирует на ближайшей мысли."></textarea>`)}</div></section>`;
 }
 function renderGod(keepState) {
@@ -478,7 +479,7 @@ function bindGod() {
   el.gd.onclick = e => {
     const pre = e.target.closest('[data-pre]');
     if (pre) { const s = pre.closest('.op'), [m, v] = pre.dataset.pre.split(':'); $('[data-f=mode]', s).value = m; $('[data-f=uah]', s).value = v; setOn(s, true); updateGodState(); return; }
-    const hd = e.target.closest('.op > header');
+    const hd = e.target.closest('.op > .op-h');
     if (hd && !e.target.matches('input') && !hd.parentElement.hasAttribute('data-multi') && hd.querySelector('.en')) { const en = hd.querySelector('.en'); en.checked = !en.checked; setOn(hd.parentElement, en.checked); updateGodState(); return; }
     const a = e.target.closest('[data-gact]'); if (!a) return;
     const act = a.dataset.gact;
