@@ -67,13 +67,17 @@ rpm = 20
 # The model catalogue is public: GET https://crowllm.com/v1/models. Models ending in ":free" cost
 # nothing; the rest are billed per token from a wallet and need the "pro" group. Measured 24h
 # latency on its public price list is long for many models (tens of seconds), so the client
-# timeout is generous and the requests-per-minute figures below are guesses, not published limits.
+# timeout is generous. Tested: the free group is limited to 10 requests per minute PER KEY (shared by
+# all models), hence rpm = 8 and a shared rate_group; paid models answer 503 model_not_found until
+# the wallet or a plan enables the pro group; laguna-xs-2.1:free gave valid JSON, nemotron-lightning
+# often returned truncated JSON.
 [[mind]]
 name = "crow-laguna-free"
 base_url = "https://crowllm.com/v1"
 model = "laguna-xs-2.1:free"
 api_key_env = "CROWLLM_API_KEY"
-rpm = 20
+rpm = 8
+rate_group = "crowllm"
 timeout_secs = 120
 
 [[mind]]
@@ -81,7 +85,8 @@ name = "crow-nemotron-lightning-free"
 base_url = "https://crowllm.com/v1"
 model = "nemotron-3.5-lightning-30b-a3b:free"
 api_key_env = "CROWLLM_API_KEY"
-rpm = 20
+rpm = 8
+rate_group = "crowllm"
 timeout_secs = 120
 
 [[mind]]
@@ -89,7 +94,8 @@ name = "crow-deepseek-v4-flash"
 base_url = "https://crowllm.com/v1"
 model = "deepseek-v4-flash"
 api_key_env = "CROWLLM_API_KEY"
-rpm = 20
+rpm = 8
+rate_group = "crowllm"
 timeout_secs = 120
 
 [[mind]]
@@ -97,7 +103,8 @@ name = "crow-haiku-5-5"
 base_url = "https://crowllm.com/v1"
 model = "claude-haiku-5-5"
 api_key_env = "CROWLLM_API_KEY"
-rpm = 20
+rpm = 8
+rate_group = "crowllm"
 timeout_secs = 120
 
 # A strong, expensive model for rare high-stakes calls (character creation, crises, deep reflection).
@@ -106,5 +113,6 @@ name = "crow-opus-5-5"
 base_url = "https://crowllm.com/v1"
 model = "claude-opus-5-5"
 api_key_env = "CROWLLM_API_KEY"
-rpm = 10
+rpm = 8
+rate_group = "crowllm"
 timeout_secs = 180

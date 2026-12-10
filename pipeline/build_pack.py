@@ -131,7 +131,7 @@ def report(infl, weights, nfx, wb, nbu, ov, wd) -> str:
     if weights:
         L.append(f"| `district[].weight` (10 районов) | **real** | Wikidata P1082, самое свежее значение; веса = население / среднее: {weights} |")
     else:
-        L.append("| `district[].weight` | placeholder | население районов не получено (Wikidata вернул <10 районов) |")
+        L.append("| `district[].weight` | placeholder | население районов не получено (Wikidata вернул население лишь для 4 из 10 районов: Деснянский, Печерский, Святошинский, Дарницкий, разные годы; смешивать не стали) |")
     L.append("| `district[].price_index` | placeholder | реальных цен по районам нет; OSM даёт только плотность объектов (`amenities.csv`, текущие данные, не 2019) - ориентир, не индекс цен |")
     L.append(f"| `fx` (новое, не в схеме пака) | **real** | НБУ, {nfx} месячных точек USD/EUR (`fx.csv`) |" if nfx else "| `fx` | нет | НБУ не получен |")
     for f in ("age_bands", "female_share", "homeowner_share", "mortality_a", "mortality_b", "net_wage_ratio",

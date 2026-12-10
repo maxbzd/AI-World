@@ -16,7 +16,8 @@ use std::collections::{BTreeMap, VecDeque};
 use std::fs::{File, OpenOptions};
 use std::io::Write;
 use std::path::Path;
-use std::sync::Mutex;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use ureq::tls::{RootCerts, TlsConfig};
@@ -60,6 +61,10 @@ pub struct ProviderConfig {
     /// Extra fields merged into every request body (for example `reasoning_effort = "low"`).
     #[serde(default)]
     pub extra: Map<String, Value>,
+    /// Minds with the same group name share one requests-per-minute limiter (for providers that
+    /// count limits per key rather than per model).
+    #[serde(default)]
+    pub rate_group: Option<String>,
     /// Ask the model to judge social moves too. Off by default: a cheap heuristic does it.
     #[serde(default)]
     pub social_via_model: bool,
@@ -319,6 +324,16 @@ fn heuristic_social(req: &SocialRequest) -> f64 {
     (0.55 + 0.35 * c + 0.15 * (req.view.traits.agreeableness as f64 - 0.5)).clamp(0.05, 0.98)
 }
 
+/// One limiter slot per rate group, shared by every mind in the group; ungrouped minds get their own.
+fn shared_slot(group: Option<&str>) -> Arc<Mutex<Instant>> {
+    static GROUPS: OnceLock<Mutex<HashMap<String, Arc<Mutex<Instant>>>>> = OnceLock::new();
+    let fresh = || Arc::new(Mutex::new(Instant::now()));
+    match group {
+        None => fresh(),
+        Some(g) => GROUPS.get_or_init(Default::default).lock().unwrap().entry(g.to_string()).or_insert_with(fresh).clone(),
+    }
+}
+
 fn http_agent(timeout_secs: u64) -> ureq::Agent {
     ureq::Agent::config_builder()
         .tls_config(TlsConfig::builder().root_certs(RootCerts::PlatformVerifier).build())
@@ -365,7 +380,7 @@ pub struct OpenAiCompat {
     url: String,
     agent: ureq::Agent,
     system: String,
-    next_slot: Mutex<Instant>,
+    next_slot: Arc<Mutex<Instant>>,
     window: Mutex<VecDeque<(Instant, u64)>>,
     log: Option<Mutex<File>>,
     calls: AtomicU64,
@@ -409,7 +424,7 @@ impl OpenAiCompat {
             url,
             agent,
             system: system_prompt(menu),
-            next_slot: Mutex::new(Instant::now()),
+            next_slot: shared_slot(cfg.rate_group.as_deref()),
             window: Mutex::new(VecDeque::new()),
             log,
             calls: 0.into(),
@@ -534,8 +549,24 @@ impl OpenAiCompat {
                     "prompt_tokens": pt, "completion_tokens": ct, "finish": v["choices"][0]["finish_reason"], "content": content}));
                 return Ok(content);
             }
-            let snippet: String = text.chars().take(300).collect();
+            let snippet: String = text.chars().take(600).collect();
             self.log_line(json!({"ts": ts, "mind": self.cfg.name, "kind": kind, "ms": ms, "status": status, "error": snippet}));
+            if status == 400 && text.contains("json_validate_failed") {
+                // The provider validated the model's JSON itself and rejected it. Treat it like any
+                // unusable reply: hand the raw text back (it is often almost right) so the caller can
+                // try to parse it and otherwise ask again.
+                self.parse_failures.fetch_add(1, Relaxed);
+                let failed = serde_json::from_str::<Value>(&text)
+                    .ok()
+                    .and_then(|v| v["error"]["failed_generation"].as_str().map(str::to_string))
+                    .unwrap_or_default();
+                self.log_line(json!({"ts": ts, "mind": self.cfg.name, "kind": kind, "ms": ms, "status": 400, "json_validate_failed": true, "content": failed}));
+                return Ok(failed);
+            }
+            if text.contains("model_not_found") {
+                self.errors.fetch_add(1, Relaxed);
+                bail!("{} cannot use model '{}' with this key or plan (the provider says it has no one serving it): {snippet}", self.cfg.name, self.cfg.model);
+            }
             if status == 429 || status >= 500 {
                 last = format!("HTTP {status}: {snippet}");
                 self.retries.fetch_add(1, Relaxed);

@@ -42,6 +42,9 @@ enum Cmd {
     Probe {
         #[command(flatten)]
         m: MindArgs,
+        /// Сколько раз повторить вызов (проверка надёжности формата ответа)
+        #[arg(long, default_value_t = 1)]
+        repeat: u32,
         #[arg(long, default_value = "data/world/kyiv-2019")]
         pack: PathBuf,
     },
@@ -153,7 +156,7 @@ fn main() -> Result<()> {
                 println!("  {id}");
             }
         }
-        Cmd::Probe { m, pack } => {
+        Cmd::Probe { m, repeat, pack } => {
             let pack = Pack::load(&pack)?;
             let minds = build_minds(&m, &pack)?;
             let view = ResidentView {
@@ -177,12 +180,15 @@ fn main() -> Result<()> {
                 owns: vec![],
             };
             for mind in &minds {
-                let t0 = std::time::Instant::now();
-                let r = mind.reflect(&ReflectRequest { view: view.clone(), reason: WakeReason::Weekly });
-                println!("== {} ({} мс)", mind.name(), t0.elapsed().as_millis());
-                match r {
-                    Ok(r) => println!("{}", serde_json::to_string_pretty(&r)?),
-                    Err(e) => println!("ОШИБКА: {e:#}"),
+                for i in 0..repeat {
+                    let t0 = std::time::Instant::now();
+                    let r = mind.reflect(&ReflectRequest { view: view.clone(), reason: WakeReason::Weekly });
+                    println!("== {} #{} ({} мс)", mind.name(), i + 1, t0.elapsed().as_millis());
+                    match r {
+                        Ok(r) if repeat == 1 => println!("{}", serde_json::to_string_pretty(&r)?),
+                        Ok(r) => println!("   ок: {} желаний; мысль: {}", r.intents.len(), r.thought.chars().take(90).collect::<String>()),
+                        Err(e) => println!("ОШИБКА: {e:#}"),
+                    }
                 }
                 if let Some(u) = mind.usage() {
                     println!("{u:?}");
