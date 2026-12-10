@@ -64,7 +64,7 @@ addEventListener('resize', resize);
 
 /* ============================================================ time of day (1 June 2019, Kyiv) */
 const TOD = {
-  night: { fog: [.062, .088, .185], dens: .00042, sun: [-.45, .62, -.64], sunCol: [.30, .38, .60], ambT: [.105, .150, .300], ambB: [.105, .072, .060], zen: [.003, .006, .022], mid: [.030, .055, .140], tsun: [0, -1, 0], night: 1, day: 0, stars: 1, exp: 1.12, bloomS: .55, bloomT: .85, glow: 1.25 },
+  night: { fog: [.062, .088, .185], dens: .00034, sun: [-.45, .62, -.64], sunCol: [.30, .38, .60], ambT: [.105, .150, .300], ambB: [.105, .072, .060], zen: [.003, .006, .022], mid: [.030, .055, .140], tsun: [0, -1, 0], night: 1, day: 0, stars: 1, exp: 1.12, bloomS: .55, bloomT: .85, glow: 1.25 },
   dusk: { fog: [.30, .17, .15], dens: .00040, sun: [-.82, .09, -.57], sunCol: [1.5, .62, .32], ambT: [.09, .11, .21], ambB: [.12, .075, .06], zen: [.018, .04, .13], mid: [.14, .13, .26], tsun: [-.82, .035, -.57], night: .9, day: .3, stars: .2, exp: 1.0, bloomS: .5, bloomT: .8, glow: .8 },
   day: { fog: [.36, .52, .76], dens: .00011, sun: [-.395, .829, .395], sunCol: [1.9, 1.74, 1.5], ambT: [.50, .62, .86], ambB: [.30, .28, .24], zen: [.05, .17, .52], mid: [.16, .34, .70], tsun: [-.395, .829, .395], night: 0, day: 1, stars: 0, exp: .9, bloomS: .14, bloomT: 1.05, glow: 0 },
 };
@@ -519,7 +519,9 @@ function streetSpot(near) { // a primary / secondary street near the given lat/l
 function riverSpot() { // a camera over the water, looking along the river, nearest to the city centre
   const L = CITY.lc; if (!L) return null;
   let best = null, bd = 1e12;
-  for (let x = LC.x0; x < LC.x0 + LC.w; x += 40) for (let z = LC.z0; z < LC.z0 + LC.h; z += 40) { if (!waterAt(x, z)) continue; const d = Math.hypot(x, z); if (d < bd) { bd = d; best = [x, z]; } }
+  const bcell = new Set(); for (const r of roads) if (r.br) for (const p of r.pts) bcell.add(Math.round(p.x / 90) + ',' + Math.round(p.z / 90));
+  const nearBridge = (x, z) => { const cx = Math.round(x / 90), cz = Math.round(z / 90); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (bcell.has((cx + i) + ',' + (cz + j))) return true; return false; };
+  for (let x = LC.x0; x < LC.x0 + LC.w; x += 40) for (let z = LC.z0; z < LC.z0 + LC.h; z += 40) { if (!waterAt(x, z)) continue; const d = Math.hypot(x, z); if (d < bd && !nearBridge(x, z)) { bd = d; best = [x, z]; } }
   if (!best) return null;
   // river axis: the direction in which water extends furthest from that point
   let ax = 0, ext = 0;
