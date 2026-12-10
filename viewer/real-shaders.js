@@ -425,8 +425,8 @@ export function instMaterial(kind) {
         emis=gold*(1.4*uNight+.1)*(.5+.5*smoothstep(-.2,1.,N.y));
         light+=vec3(1.,.8,.4)*pow(max(dot(R,uSunDir),0.),24.)*uDay*2.;` : ''}
         ${kind === 'car' ? `
-        alb=vCol; light+=vec3(.03)*uNight;` : ''}
-        ${kind === 'person' ? `alb=vCol;` : ''}
+        alb=mix(vCol,vec3(.03,.04,.06),vPart*.85); light+=vec3(.03)*uNight;` : ''}
+        ${kind === 'person' ? `alb=mix(vCol,vec3(.55,.40,.30),vPart);` : ''}
         vec3 col=alb*light+emis;
         gl_FragColor=vec4(applyFog(col,vW),1.);
       }`,

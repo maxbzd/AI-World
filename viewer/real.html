@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI World — Киев, реальная геометрия OSM</title>
+<title>AI World — Киев, Днепр и центр по данным OSM</title>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#05070f;--glass:rgba(12,17,34,.66);--line:rgba(160,180,255,.15);--text:#eef1ff;--dim:#8d96b8;--amber:#ffb347;--mint:#4de1a6;--war:#ff5470;--d:'Unbounded',system-ui,sans-serif}
@@ -53,6 +53,15 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);fo
 #soclegend b{color:var(--text);font-weight:600}
 #soclegend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:middle;box-shadow:0 0 8px currentColor}
 body.soc-open #soclegend{opacity:0}
+#loading{position:fixed;z-index:6;left:50%;top:92px;transform:translateX(-50%);padding:6px 16px;border-radius:20px;font-size:12px;color:var(--amber);background:rgba(6,9,20,.7);border:1px solid var(--line);letter-spacing:.04em;pointer-events:none}
+.lm{position:absolute;left:0;top:0;white-space:nowrap;font:500 10.5px/1 var(--d);letter-spacing:.07em;color:#ffd98a;text-shadow:0 1px 8px #000,0 0 3px #000;will-change:transform;transition:opacity .3s;opacity:0}
+.lm i{display:inline-block;width:7px;height:7px;margin-right:6px;transform:rotate(45deg);background:#ffc864;box-shadow:0 0 10px #ffb347;vertical-align:middle}
+.lm.big{font-size:12px;color:#fff1c8}
+body.daymode .lm{color:#4a3000;text-shadow:0 0 6px rgba(255,255,255,.9),0 0 2px #fff} body.daymode .lm.big{color:#2d1c00}
+body.daymode .tag{color:#111;text-shadow:0 0 6px rgba(255,255,255,.85)} body.daymode #note,body.daymode #soclegend,body.daymode #feed{text-shadow:0 1px 6px #fff;color:#233}
+#tod{position:fixed;z-index:3;left:50%;bottom:64px;transform:translateX(-50%);display:flex;padding:3px;border-radius:30px}
+#tod button{font:inherit;font-size:12px;color:var(--dim);background:none;border:0;padding:5px 14px;border-radius:30px;cursor:pointer}
+#tod button.on{background:rgba(255,255,255,.14);color:var(--text)}
 #err{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);color:#ff8fa3;font-size:14px;text-align:center;display:none;max-width:480px}
 </style>
 </head>
@@ -68,8 +77,10 @@ body.soc-open #soclegend{opacity:0}
 <div id="soclegend"><div id="lg-biz"></div><div id="lg-arc"></div></div>
 <div id="card" class="g"></div>
 <div id="feed"></div>
-<div id="note"><i>демо-срез: центр Киева, расположение районов условное</i><br>геометрия — OpenStreetMap, Подол / Контрактовая площадь. Днепр за границей среза — условный.</div>
-<div id="views" class="g"><button data-v="1" class="on"><kbd>1</kbd>Обзор</button><button data-v="2"><kbd>2</kbd>Улица</button><button data-v="3"><kbd>3</kbd>Житель</button></div>
+<div id="note"><i>центр Киева 7,2 × 4,3 км: Днепр, Подол, Крещатик, Печерск, левый берег</i><br>геометрия — OpenStreetMap (здания, улицы, вода, парки, мосты); высоты правого берега приблизительные. Районы жителей: реальные — Подольский, Шевченковский, Печерский, Днепровский; остальные — условные якоря у края карты.</div>
+<div id="tod" class="g"><button data-t="night" class="on">Ночь</button><button data-t="dusk">Сумерки</button><button data-t="day">День · 1 июня 2019</button></div>
+<div id="views" class="g"><button data-v="1" class="on"><kbd>1</kbd>Обзор</button><button data-v="2"><kbd>2</kbd>Улица</button><button data-v="3"><kbd>3</kbd>Житель</button><button data-v="4"><kbd>4</kbd>Днепр</button><button data-v="5"><kbd>5</kbd>Мост</button><button data-v="6"><kbd>6</kbd>Парк</button><button data-v="7"><kbd>7</kbd>Лавра</button><button data-v="8"><kbd>8</kbd>Родина-мать</button><button data-v="9"><kbd>9</kbd>Подол</button></div>
+<div id="loading">загрузка города…</div>
 <div id="err"></div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>
 <script type="module" src="./real.js"></script>
