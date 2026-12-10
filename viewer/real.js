@@ -485,6 +485,7 @@ function pickSign(x, y) {
 const cam = { tgt: new V3(0, 0, 0), r: 2200, th: 1.25, ph: 0.3 };
 const goal = { tgt: new V3(0, 0, 0), r: 2200, th: 1.25, ph: 0.3 };
 let mode = 1, lastInput = -99;
+const PRESETS = {};
 // view presets come from data/cities.json (type: at | street | resident | bridge | river | statue | kyivbank); missing ones are generated
 const PRESET_LIST = (() => {
   const list = (CFG.presets && CFG.presets.length ? CFG.presets : [
