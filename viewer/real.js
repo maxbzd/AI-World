@@ -6,6 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import * as SH from './real-shaders.js';
+import { Social, kindOf } from './social.js';
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3;
@@ -64,7 +65,7 @@ const wallPalette = [
   [0.078, 0.092, 0.135], [0.070, 0.085, 0.120], [0.095, 0.100, 0.135], [0.060, 0.090, 0.110],
   [0.115, 0.095, 0.092], [0.130, 0.085, 0.080], [0.140, 0.130, 0.115], [0.085, 0.075, 0.115], [0.100, 0.115, 0.150],
 ];
-const beacons = [];
+const beacons = [], bsites = []; // bsites: [cx, roofH, cz] of real buildings, used to hang business signs
 function buildBuildings() {
   const P = [], N = [], W = [], C = [], I = [];
   let bid = 0, vcount = 0;
@@ -81,6 +82,7 @@ function buildBuildings() {
     if (!(H > 0)) { const lv = parseFloat(t['building:levels']); H = lv > 0 ? lv * 3.2 + 1.2 : NaN; }
     if (!(H > 0)) H = t.building === 'roof' ? 4 : /garage/.test(t.building) ? 3.6 : 10 + r * 5 + (Math.abs(area) > 900 ? 5 : 0);
     H = clamp(H, 3.4, 140);
+    if (Math.abs(area) > 70) { let sx = 0, sz = 0; for (const p of ring) { sx += p.x; sz += p.z; } bsites.push([sx / ring.length, H, sz / ring.length]); }
     const base = wallPalette[Math.floor(hash(id * 3.1) * wallPalette.length)], br = 0.8 + hash(id * 7.7) * 0.5;
     const col = [base[0] * br, base[1] * br, base[2] * br];
     const sgn = area > 0 ? 1 : -1;
@@ -348,6 +350,7 @@ function applyWorld(d, demo) {
     const C = cur.vis.halo.geometry.attributes.aCol; C.setXYZW(0, col.r * 2.2, col.g * 2.2, col.b * 2.2, 0); C.needsUpdate = true;
     cur.vis.el.innerHTML = `<b style="--c:#${col.getHexString()}"></b>${esc(cur.name)}${demo ? '<span class="demo">DEMO</span>' : ''}`;
   }
+  if (!demo) Social.setWorld(d);
   const alive = d.residents.filter(r => r.alive !== false).length;
   $('alive').textContent = alive;
   $('sub').classList.toggle('isdemo', !!demo);
@@ -368,9 +371,12 @@ if (live) {
 }
 function feed(events) {
   for (const e of events) {
-    const p = e.payload || {}; if (!(e.kind === 'reflected' && p.thought)) continue;
-    const r = R.byId.get(p.id ?? e.subject); const div = document.createElement('div');
-    div.innerHTML = `<b>${esc(r ? r.name : '')}</b> — ${esc(String(p.thought).slice(0, 110))}`; $('feed').appendChild(div);
+    Social.ingest([e], true);
+    const p = e.payload || {}; const div = document.createElement('div');
+    const lines = Social.describe(e);
+    if (lines.length) { const l = lines[0]; div.style.borderLeftColor = l.color; div.textContent = l.text; $('feed').appendChild(div); }
+    else if (e.kind === 'reflected' && p.thought) { const r = R.byId.get(p.id ?? e.subject); div.innerHTML = `<b>${esc(r ? r.name : '')}</b> — ${esc(String(p.thought).slice(0, 110))}`; $('feed').appendChild(div); }
+    else continue;
     while ($('feed').children.length > 3) $('feed').firstChild.remove(); setTimeout(() => div.remove(), 15000);
   }
 }
@@ -389,11 +395,152 @@ function renderCard() {
   <div class="who"><span class="orb"></span><div><h2>${esc(r.name)}</h2><div class="dim">${esc(r.age)} лет · ${esc(r.profession)} · ${esc(DIST_RU[r.district] || r.district)}</div><div class="demo">DEMO · ВЫМЫШЛЕННЫЙ</div></div></div>
   <div class="row"><span>Деньги</span><b>${Math.round(r.cash_uah).toLocaleString('ru-RU')} ₴</b></div>
   <div class="row"><span>Настроение</span><b>${Math.round(r.body.mood)}</b></div><div class="bar"><em style="width:${clamp(r.body.mood, 0, 100)}%"></em></div>
-  ${th ? `<div class="th"><small>${esc(th[0])} · последняя мысль</small>${esc(th[1])}</div>` : ''}`;
+  ${th ? `<div class="th"><small>${esc(th[0])} · последняя мысль</small>${esc(th[1])}</div>` : ''}${R.demo ? '' : Social.cardExtras(r.id)}`;
   card.querySelector('.x').onclick = () => select(null);
+  Social.bindCard(card);
   card.classList.add('open');
 }
 function select(r) { R.selected = r; renderCard(); if (r) { setMode(3, r); } }
+Social.init({ onOpenResident: id => { const r = R.byId.get(Number(id)); if (r) select(r); }, button: $('socbtn'), moodMax: 100, onChange: () => { if (R.selected) renderCard(); } });
+
+
+/* ============================================================ business signs + conversation arcs (social layer) */
+const SOC = { rects: [], sorted: [], signs: new Map(), sig: '', root: new THREE.Group(), arcs: [], arcGeo: null, arcLines: null, packets: null, nextPairs: 0, usedSites: new Set(), wasDim: false };
+SOC.root.renderOrder = 12; scene.add(SOC.root);
+const MAX_ARCS = 28, ARC_SEG = 28, STRANDS = 3;
+
+function signTexture(b) {
+  const k = kindOf(b.archetype), W = 512, H = 176, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), col = b.open ? k.c : '#5d6580';
+  const rr = (px, py, w, h, rad) => { x.beginPath(); x.moveTo(px + rad, py); x.arcTo(px + w, py, px + w, py + h, rad); x.arcTo(px + w, py + h, px, py + h, rad); x.arcTo(px, py + h, px, py, rad); x.arcTo(px, py, px + w, py, rad); x.closePath(); };
+  x.fillStyle = b.open ? 'rgba(5,8,20,.82)' : 'rgba(8,10,20,.6)'; rr(14, 14, W - 28, H - 28, 26); x.fill();
+  x.shadowColor = col; x.shadowBlur = b.open ? 26 : 0; x.lineWidth = 7; x.strokeStyle = col; rr(14, 14, W - 28, H - 28, 26); x.stroke();
+  x.shadowBlur = 0; x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.55)'; if (b.open) { rr(20, 20, W - 40, H - 40, 21); x.stroke(); }
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  let size = 66; const fam = "'Unbounded','Onest',system-ui,sans-serif";
+  const name = b.name.length > 30 ? b.name.slice(0, 29) + '…' : b.name;
+  do { x.font = `600 ${size}px ${fam}`; size -= 3; } while (x.measureText(name).width > W - 90 && size > 24);
+  x.shadowColor = col; x.shadowBlur = b.open ? 22 : 0; x.fillStyle = b.open ? '#fff' : '#9aa1b8'; x.fillText(name, W / 2, 80);
+  x.shadowBlur = 0; x.font = `500 25px ${fam}`; x.fillStyle = col; x.fillText((b.open ? k.ru : 'закрыт · ' + k.ru).toUpperCase().split('').join(' '), W / 2, 134);
+  if (!b.open) { x.strokeStyle = 'rgba(255,84,112,.8)'; x.lineWidth = 5; x.beginPath(); x.moveTo(60, 30); x.lineTo(W - 60, H - 30); x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function placeSign(b) {
+  const a = ANCHOR[b.district] || [0, 0], rnd = rng(b.id * 19 + 7);
+  const tx = a[0] + (rnd() - .5) * 360, tz = a[1] + (rnd() - .5) * 360;
+  let best = -1, bd = 1e12;
+  for (let i = 0; i < bsites.length; i++) { if (SOC.usedSites.has(i)) continue; const s = bsites[i], d = (s[0] - tx) ** 2 + (s[2] - tz) ** 2; if (d < bd) { bd = d; best = i; } }
+  if (best < 0) return new V3(tx, 30, tz);
+  SOC.usedSites.add(best); const s = bsites[best]; return new V3(s[0], s[1], s[2]);
+}
+function syncSigns() {
+  const list = Social.businesses();
+  const sig = list.map(b => b.id + (b.open ? 'o' : 'c')).join(',');
+  if (sig === SOC.sig || !bsites.length) return; SOC.sig = sig;
+  for (const s of SOC.signs.values()) { SOC.root.remove(s.sprite); s.sprite.material.map.dispose(); s.sprite.material.dispose(); }
+  SOC.signs.clear(); SOC.usedSites.clear();
+  if (SOC.poles) { SOC.root.remove(SOC.poles); SOC.poles.geometry.dispose(); }
+  if (SOC.bases) { SOC.root.remove(SOC.bases); SOC.bases.geometry.dispose(); }
+  const P = [], BP = [], BC = [], BS = [];
+  for (const b of [...list].sort((p, q) => (q.open - p.open) || (q.revenue_last_uah - p.revenue_last_uah))) {
+    const roof = placeSign(b), k = kindOf(b.archetype), tc = new THREE.Color(b.open ? k.c : '#4a5068');
+    const mat = new THREE.SpriteMaterial({ map: signTexture(b), transparent: true, depthWrite: false, toneMapped: false, fog: false, opacity: b.open ? 1 : 0.5 });
+    const sprite = new THREE.Sprite(mat); sprite.center.set(0.5, 0); sprite.renderOrder = 13;
+    const pos = new V3(roof.x, roof.y + 16, roof.z); sprite.position.copy(pos);
+    SOC.root.add(sprite); SOC.signs.set(b.id, { b, sprite, pos, k, fade: 0 });
+    P.push(roof.x, roof.y, roof.z, pos.x, pos.y, pos.z);
+    BP.push(roof.x, roof.y + 0.5, roof.z); const m = b.open ? 2.4 : 0.35; BC.push(tc.r * m, tc.g * m, tc.b * m, b.open ? 0.5 + hash(b.id) * 0.6 : 0); BS.push(b.open ? 5 : 3);
+  }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  SOC.poles = new THREE.LineSegments(pg, new THREE.LineBasicMaterial({ color: 0x7f8cc0, transparent: true, opacity: .55, fog: false })); SOC.poles.frustumCulled = false; SOC.root.add(SOC.poles);
+  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(BP, 3)); bg.setAttribute('aCol', new THREE.Float32BufferAttribute(BC, 4)); bg.setAttribute('aSize', new THREE.Float32BufferAttribute(BS, 1));
+  if (!SOC.baseMat) { SOC.baseMat = SH.glowPointsMaterial(5, 26); glowMats.push(SOC.baseMat); }
+  SOC.bases = new THREE.Points(bg, SOC.baseMat); SOC.bases.frustumCulled = false; SOC.bases.renderOrder = 11; SOC.root.add(SOC.bases);
+  SOC.sorted = [...SOC.signs.values()]; // already inserted in priority order (open first, by revenue)
+  const open = list.filter(b => b.open).length;
+  $('lg-biz').innerHTML = `<i style="background:#ffb347"></i>бизнесов открыто <b>${open}</b> · закрыто <b>${list.length - open}</b>`;
+}
+function initArcs() {
+  SOC.arcGeo = new THREE.BufferGeometry();
+  SOC.arcGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAX_ARCS * ARC_SEG * 6 * STRANDS), 3));
+  SOC.arcGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(MAX_ARCS * ARC_SEG * 6 * STRANDS), 3));
+  SOC.arcLines = new THREE.LineSegments(SOC.arcGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }));
+  SOC.arcLines.frustumCulled = false; SOC.arcLines.renderOrder = 12; SOC.root.add(SOC.arcLines);
+  const pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAX_ARCS * 3), 3));
+  pg.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(MAX_ARCS * 4), 4));
+  pg.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(MAX_ARCS).fill(5), 1));
+  const pm = SH.glowPointsMaterial(7, 30); glowMats.push(pm);
+  SOC.packets = new THREE.Points(pg, pm); SOC.packets.frustumCulled = false; SOC.packets.renderOrder = 14; SOC.root.add(SOC.packets);
+}
+initArcs();
+function refreshPairs() {
+  let list = Social.activePairs(360, MAX_ARCS).map(p => ({ ...p, dim: false }));
+  let dim = false;
+  if (list.length < 4) { list = Social.recentPairs(8).map(p => ({ ...p, dim: true })); dim = true; }
+  SOC.arcs = list.filter(p => R.byId.has(p.a) && R.byId.has(p.b));
+  $('lg-arc').innerHTML = SOC.arcs.length ? `<i style="background:#4de1a6"></i>${dim ? 'последние переписки' : 'идут переписки'} <b>${SOC.arcs.length}</b>` : '';
+}
+const _ca = new V3(), _cb = new V3(), _cp = new V3(), AMB = new THREE.Color('#ffb347'), MIN = new THREE.Color('#4de1a6');
+function updateSocial3D(dt) {
+  if (tAcc > SOC.nextPairs) { SOC.nextPairs = tAcc + 2; syncSigns(); refreshPairs(); }
+  // signs keep a roughly constant on-screen size
+  // and are de-cluttered greedily: busiest businesses claim screen space first, the rest fade to just a glow
+  const vh = innerHeight, k = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), rects = SOC.rects; rects.length = 0;
+  const fadeK = Math.min(1, dt * 7);
+  for (const s of SOC.sorted) {
+    const d = camera.position.distanceTo(s.pos), wpx = s.b.open ? 132 : 96;
+    const w = clamp(wpx * d * k / vh, 14, 170), hpx = wpx * 176 / 512;
+    s.sprite.scale.set(w, w * 176 / 512, 1);
+    const sc = screenOf(s.pos, s.pos.y);
+    const r0 = [sc.x - wpx / 2 - 4, sc.y - hpx - 4, sc.x + wpx / 2 + 4, sc.y + 4];
+    let ok = sc.z < 1 && r0[2] > 0 && r0[0] < innerWidth && r0[3] > 0 && r0[1] < vh;
+    if (ok) for (const q of rects) if (r0[0] < q[2] && r0[2] > q[0] && r0[1] < q[3] && r0[3] > q[1]) { ok = false; break; }
+    if (ok) rects.push(r0);
+    s.fade += ((ok ? 1 : 0) - s.fade) * fadeK;
+    s.sprite.visible = s.fade > 0.03;
+    s.sprite.material.opacity = s.fade * (s.b.open ? 1 : 0.5) * (d < 60 ? clamp((d - 20) / 40, 0, 1) : 1);
+  }
+  // arcs between residents who are in a message conversation
+  const G = SOC.arcGeo, Pa = G.attributes.position.array, Ca = G.attributes.color.array, PK = SOC.packets.geometry;
+  let o = 0, n = 0;
+  SOC.arcs.forEach((p, i) => {
+    const A = R.byId.get(p.a), B = R.byId.get(p.b); if (!A || !B) return;
+    _ca.set(A.pos.x, 9, A.pos.z); _cb.set(B.pos.x, 9, B.pos.z);
+    const dist = _ca.distanceTo(_cb), h = 22 + dist * 0.22, phase = (tAcc * 0.32 + i * 0.173) % 1;
+    const fresh = p.dim ? 0.45 : clamp(1.1 - p.age / 420, 0.45, 1.1);
+    for (let st = 0; st < STRANDS; st++) {
+      const dy = (st - 1) * 0.55, dx = (st - 1) * 0.35, br = st === 1 ? 1 : 0.55; let px = 0, py = 0, pz = 0;
+      for (let s = 0; s <= ARC_SEG; s++) {
+        const u = s / ARC_SEG; _cp.lerpVectors(_ca, _cb, u); _cp.y += Math.sin(Math.PI * u) * h + dy; _cp.x += dx;
+        if (s > 0) { // colour: amber at sender -> mint at recipient, with a travelling comet pulse
+          Pa[o] = px; Pa[o + 1] = py; Pa[o + 2] = pz; Pa[o + 3] = _cp.x; Pa[o + 4] = _cp.y; Pa[o + 5] = _cp.z;
+          const dd = (phase - u + 1) % 1, g = Math.exp(-dd * dd / 0.014), e = (0.9 + 3.2 * g) * fresh * br;
+          const cr = AMB.r + (MIN.r - AMB.r) * u, cg = AMB.g + (MIN.g - AMB.g) * u, cb = AMB.b + (MIN.b - AMB.b) * u;
+          Ca[o] = Ca[o + 3] = cr * e; Ca[o + 1] = Ca[o + 4] = cg * e; Ca[o + 2] = Ca[o + 5] = cb * e; o += 6;
+        }
+        px = _cp.x; py = _cp.y; pz = _cp.z;
+      }
+    }
+    // travelling packet (glow point)
+    _cp.lerpVectors(_ca, _cb, phase); _cp.y += Math.sin(Math.PI * phase) * h;
+    PK.attributes.position.setXYZ(n, _cp.x, _cp.y, _cp.z);
+    const m = 4.5 * fresh; PK.attributes.aCol.setXYZW(n, (AMB.r + (MIN.r - AMB.r) * phase) * m, (AMB.g + (MIN.g - AMB.g) * phase) * m, (AMB.b + (MIN.b - AMB.b) * phase) * m, 0);
+    n++;
+  });
+  for (; o < Pa.length; o++) { Pa[o] = 0; Ca[o] = 0; }
+  for (let i = n; i < MAX_ARCS; i++) { PK.attributes.aCol.setXYZW(i, 0, 0, 0, 0); PK.attributes.position.setXYZ(i, 0, -50, 0); }
+  G.attributes.position.needsUpdate = true; G.attributes.color.needsUpdate = true; PK.attributes.position.needsUpdate = true; PK.attributes.aCol.needsUpdate = true;
+}
+function pickSign(x, y) {
+  let best = null, bd = 1e9;
+  for (const s of SOC.signs.values()) {
+    const sc = screenOf(s.pos, s.pos.y); if (sc.z > 1) continue;
+    const d = camera.position.distanceTo(s.pos), wpx = s.sprite.scale.x * innerHeight / (d * 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))), hpx = wpx * 176 / 512;
+    if (Math.abs(x - sc.x) < wpx / 2 && y < sc.y + 4 && y > sc.y - hpx - 4) { const dd = Math.abs(x - sc.x) + Math.abs(y - sc.y + hpx / 2); if (dd < bd) { bd = dd; best = s; } }
+  }
+  return best;
+}
 
 /* ============================================================ camera */
 const cam = { tgt: new V3(0, 0, 0), r: 900, th: -1.05, ph: 0.43 };
@@ -462,6 +609,7 @@ document.querySelectorAll('#views button').forEach(b => b.onclick = () => setMod
 const _v = new V3();
 function screenOf(p, y = 2) { _v.set(p.x, y, p.z).project(camera); return { x: (_v.x * .5 + .5) * innerWidth, y: (-_v.y * .5 + .5) * innerHeight, z: _v.z }; }
 function pick(x, y) {
+  const sg = pickSign(x, y); if (sg) { Social.openBusiness(sg.b.id); return; }
   let best = null, bd = 34 * 34;
   for (const r of R.list) { const s = screenOf(r.pos, 8); if (s.z > 1) continue; const d = (s.x - x) ** 2 + (s.y - y) ** 2; if (d < bd) { bd = d; best = r; } }
   if (best) select(best);
@@ -476,12 +624,14 @@ function frame() {
   const dt = Math.min(clock.getDelta(), 0.08); tAcc += dt;
   SH.U.uTime.value = tAcc; finalPass.uniforms.uTime.value = tAcc;
   updateCars(dt);
+  updateSocial3D(dt);
   for (const r of R.list) {
     stepWalker(allG, r.w, dt); const p = walkerPos(allG, r.w, r.lane); r.pos.set(p.x, 0, p.z);
     r.vis.g.position.copy(r.pos);
     const sel = R.selected === r; r.vis.bm.uniforms.uAmt.value = sel ? 1.5 : 1; r.vis.dm.uniforms.uAmt.value = sel ? 1.4 : 0.9;
     const s = screenOf(r.pos, 6), dist = camera.position.distanceTo(r.pos);
-    r.vis.el.style.opacity = s.z > 1 || s.x < -50 || s.x > innerWidth + 50 ? 0 : (sel || dist < 1400 ? 1 : .6);
+    let hidden = false; if (!sel) for (const q of SOC.rects) if (s.x + 14 < q[2] && s.x + 124 > q[0] && s.y - 8 < q[3] && s.y + 14 > q[1]) { hidden = true; break; }
+    r.vis.el.style.opacity = s.z > 1 || s.x < -50 || s.x > innerWidth + 50 || hidden ? 0 : (sel || dist < 1400 ? 1 : .6);
     r.vis.el.classList.toggle('sel', sel);
     r.vis.el.style.transform = `translate(${(s.x + 14).toFixed(1)}px,${(s.y - 8).toFixed(1)}px)`;
   }
@@ -490,5 +640,5 @@ function frame() {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__aiw = { screen: i => screenOf(R.list[i].pos, 8), goal, cam, nBuildings, roads: roads.length, cars: cars.length, residents: () => R.list.length, demo: () => R.demo, select: i => select(R.list[i]), setMode };
+window.__aiw = { signAt: () => { for (const s of SOC.sorted) if (s.fade > .9) { const c = screenOf(s.pos, s.pos.y + 3); return { x: c.x, y: c.y - 6, id: s.b.id }; } return null; }, pairInfo: () => { const p = SOC.arcs[0]; if (!p) return null; const A = R.byId.get(p.a).pos, B = R.byId.get(p.b).pos; return { x: (A.x + B.x) / 2, z: (A.z + B.z) / 2, r: Math.max(160, A.distanceTo(B) * 1.3) }; }, screen: i => screenOf(R.list[i].pos, 8), goal, cam, nBuildings, roads: roads.length, cars: cars.length, residents: () => R.list.length, demo: () => R.demo, select: i => select(R.list[i]), setMode };
 console.log('real.js ready: buildings', nBuildings, 'roads', roads.length, 'beacons', beacons.length, 'live', live);

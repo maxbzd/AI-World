@@ -1,6 +1,7 @@
 // AI World viewer: real simulation data over REST + WebSocket, rendered with Three.js.
 import * as THREE from './vendor/three.module.min.js';
 import { LAND } from './land.js';
+import { Social } from './social.js';
 
 const $ = id => document.getElementById(id);
 const API = location.origin;
@@ -47,6 +48,8 @@ function describe(ev) {
       for (const a of p.actions || []) {
         const k = a.primitive || {}, ok = a.ok !== false;
         let t = '', c = '#ffb454';
+        const soc = Social.describeAction(ev, a);   // messages, posts, follows, business effects
+        if (soc.length) { out.push(...soc); continue; }
         if (k.kind === 'buy') {
           const item = k.item || k.name || k.what || k.good || 'покупку';
           t = ok ? `${who} ${g(r, 'купил', 'купила')} ${item}${a.price ? ' за ' + grn(a.price) : ''}` : `${who} ${g(r, 'не смог', 'не смогла')} купить ${item}${a.note ? ` (${a.note})` : ''}`;
@@ -69,6 +72,7 @@ function describe(ev) {
         out.push({ text: t, color: c, subject: sid });
       }
       break;
+    case 'business_closed': case 'creator_income': out.push(...Social.describe(ev)); break;
     case 'payday': out.push({ text: 'День зарплаты: на счета пришли деньги', color: '#ffb454' }); break;
     case 'living_costs': out.push({ text: 'Списаны коммунальные и бытовые расходы', color: '#8d96b8' }); break;
     case 'effects': out.push({ text: `Эффекты дня: ${sid != null ? nm(sid) : 'жители'}`, color: '#8d96b8', subject: sid }); break;
@@ -334,6 +338,7 @@ function renderCard() {
   const rels = [...(r.relations || [])].sort((a, b) => b.closeness - a.closeness);
   $('rel').innerHTML = rels.length ? rels.map(x => `<button data-id="${x.with}" style="--o:${.3 + x.closeness * .7}">${esc(nm(x.with))} · ${x.closeness.toFixed(2)}</button>`).join('') : '<span class="dim">нет</span>';
   $('rel').querySelectorAll('button').forEach(b => b.onclick = () => select(Number(b.dataset.id)));
+  $('socx').innerHTML = Social.cardExtras(r.id); Social.bindCard($('socx'));
 }
 
 /* ---------------- feed ---------------- */
@@ -342,6 +347,7 @@ function addEvents(events, live) {
     if (ev.seq <= S.lastSeq && S.lastSeq) continue;
     S.lastSeq = Math.max(S.lastSeq, ev.seq);
     const p = ev.payload || {};
+    Social.ingest([ev], live);
     if (ev.kind === 'reflected' && p.thought) { const id = p.id ?? ev.subject; const a = S.thoughts.get(id) || []; a.push({ date: ev.date, text: p.thought }); if (a.length > 20) a.shift(); S.thoughts.set(id, a); }
     if (live && ev.kind === 'action_resolved') for (const a of p.actions || []) if (a.primitive?.kind === 'move' && a.ok !== false) {
       const r = S.byId.get(p.id ?? ev.subject), to = a.primitive.to ?? a.primitive.district;
@@ -406,6 +412,7 @@ function applyWorld(w, animate) {
   const alive = w.residents.filter(r => r.alive !== false).length;
   $('date').textContent = ruDate(w.date); $('alive').textContent = alive; $('dead').textContent = w.residents.length - alive;
   $('digest').textContent = w.digest ? `дайджест ${String(w.digest).slice(0, 8)}` : '';
+  Social.setWorld(w);
   recordHistory(); if (S.selected != null) renderCard();
 }
 async function getJSON(url, opt) { const r = await fetch(API + url, opt); if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } return r.json(); }
@@ -519,5 +526,6 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 // debug hook for tests
-window.__aiworld = { S, setView, select };
+window.__aiworld = { S, setView, select, Social };
+Social.init({ onOpenResident: id => select(Number(id)), button: $('socbtn'), moodMax: 1, onChange: () => { if (S.selected != null) renderCard(); } });
 boot();

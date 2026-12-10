@@ -34,7 +34,7 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);fo
 #feed{position:fixed;z-index:2;right:24px;bottom:20px;width:300px;font-size:12px;pointer-events:none;color:#d6dcf5;text-shadow:0 1px 8px #000}
 #feed div{padding:2px 0 2px 10px;border-left:2px solid var(--amber);margin-top:4px;animation:up .5s ease}
 @keyframes up{from{transform:translateY(8px);opacity:0}}
-#card{position:fixed;z-index:4;right:22px;top:22px;width:316px;padding:18px 20px 18px;border-radius:20px;transform:translateX(120%);transition:transform .45s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+#card{position:fixed;z-index:7;right:22px;top:22px;width:316px;max-height:calc(100vh - 44px);overflow-y:auto;padding:18px 20px 18px;border-radius:20px;transform:translateX(120%);transition:transform .45s cubic-bezier(.2,.8,.2,1);visibility:hidden}
 #card.open{transform:none;visibility:visible}
 #card .x{position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);border:0;color:var(--text);cursor:pointer;font-size:14px}
 #card .who{display:flex;gap:12px;align-items:center;padding-right:30px}
@@ -49,10 +49,14 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);fo
 #card .bar em{display:block;height:100%;background:var(--c);box-shadow:0 0 10px var(--c);transition:width .5s}
 #card .th{margin-top:14px;font-size:13px;color:#d6dcf5;padding-left:11px;border-left:2px solid var(--c);line-height:1.45}
 #card .th small{display:block;color:var(--dim);font-size:11px;margin-bottom:2px}
+#soclegend{position:fixed;z-index:2;right:24px;top:62px;font-size:11.5px;color:var(--dim);text-align:right;pointer-events:none;text-shadow:0 1px 8px #000;line-height:1.7}
+#soclegend b{color:var(--text);font-weight:600}
+#soclegend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:middle;box-shadow:0 0 8px currentColor}
+body.soc-open #soclegend{opacity:0}
 #err{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);color:#ff8fa3;font-size:14px;text-align:center;display:none;max-width:480px}
 </style>
 </head>
-<body>
+<body class="real">
 <canvas id="gl"></canvas>
 <div id="labels"></div>
 <div id="title">
@@ -60,6 +64,8 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);fo
   <div id="date">—</div>
   <div id="sub"><b id="alive">0</b> живых<span class="demo">DEMO</span></div>
 </div>
+<button id="socbtn" class="sx-toggle sx-btn" aria-pressed="false">Соцсеть</button>
+<div id="soclegend"><div id="lg-biz"></div><div id="lg-arc"></div></div>
 <div id="card" class="g"></div>
 <div id="feed"></div>
 <div id="note"><i>демо-срез: центр Киева, расположение районов условное</i><br>геометрия — OpenStreetMap, Подол / Контрактовая площадь. Днепр за границей среза — условный.</div>
