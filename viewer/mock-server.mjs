@@ -25,6 +25,8 @@ const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 const pick = a => a[Math.floor(rnd() * a.length)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
+// On the wire the body stats and skill are 0-100, like the real server. Internally the mock uses 0-1.
+const wire = r => ({ ...r, skill: r.skill * 100, body: Object.fromEntries(Object.entries(r.body).map(([k, v]) => [k, v * 100])) });
 const world = { seed: 42, now_minutes: 0, date: new Date(Date.UTC(2019, 0, 1)), residents: [], events: [], seq: 0, busy: false };
 for (let i = 0; i < 40; i++) {
   world.residents.push({
@@ -44,7 +46,7 @@ const byId = id => world.residents.find(r => r.id === id);
 const fmtDate = d => d.toISOString().slice(0, 10);
 const snapshot = () => ({
   seed: world.seed, now_minutes: world.now_minutes, date: fmtDate(world.date), digest: crypto.createHash('sha1').update(JSON.stringify(world.residents)).digest('hex').slice(0, 16),
-  districts: DISTRICTS.map(([id, name]) => ({ id, name })), residents: world.residents,
+  districts: DISTRICTS.map(([id, name]) => ({ id, name })), residents: world.residents.map(wire),
 });
 function emit(kind, subject, payload, minutesOfDay) {
   const d = new Date(world.date.getTime() + minutesOfDay * 60000);

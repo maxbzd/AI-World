@@ -172,7 +172,10 @@ async fn api_events(State(s): State<AppState>, Query(q): Query<EventsQuery>) -> 
         return Err(ApiError(StatusCode::BAD_REQUEST, "after must be >= 0 and limit within 1..=5000".into()));
     }
     let (events, last_seq) = s.db(move |db| events_db::events_after(db, after, limit)).await?;
-    Ok(Json(json!({"events": events, "last_seq": last_seq})))
+    // `last_seq` is the end of this page; `head_seq` is the end of the whole log, so a client can
+    // jump straight to the newest events.
+    let head_seq = s.db(events_db::last_seq).await?;
+    Ok(Json(json!({"events": events, "last_seq": last_seq, "head_seq": head_seq})))
 }
 
 async fn api_run(State(s): State<AppState>, body: Result<Json<RunSpec>, axum::extract::rejection::JsonRejection>) -> Result<Json<Value>, ApiError> {

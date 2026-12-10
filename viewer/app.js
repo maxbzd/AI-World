@@ -386,7 +386,18 @@ function drawSpark() {
 }
 
 /* ---------------- data / network ---------------- */
+// The server reports body stats and skill on a 0-100 scale (the viewer works in 0-1).
+function normalizeWorld(w) {
+  for (const r of w.residents) {
+    if (r._norm) continue;
+    r._norm = true;
+    if (r.body) for (const k of Object.keys(r.body)) r.body[k] = r.body[k] / 100;
+    r.skill = (r.skill || 0) / 100;
+  }
+  return w;
+}
 function applyWorld(w, animate) {
+  normalizeWorld(w);
   S.world = w; S.byId = new Map(w.residents.map(r => [r.id, r]));
   const same = S.districts.length === w.districts.length && S.districts.every((d, i) => d.id === w.districts[i].id);
   S.districts = w.districts; S.dName = new Map(w.districts.map(d => [d.id, d.name]));
@@ -401,7 +412,7 @@ async function getJSON(url, opt) { const r = await fetch(API + url, opt); if (!r
 async function loadWorld(animate) { applyWorld(await getJSON('/api/world'), animate); }
 async function loadRecentEvents() {
   const head = await getJSON('/api/events?after=0&limit=1');
-  const after = Math.max(0, head.last_seq - 60);
+  const after = Math.max(0, (head.head_seq ?? head.last_seq) - 60);
   const ev = await getJSON(`/api/events?after=${after}&limit=100`);
   S.lastSeq = after; addEvents(ev.events, false);
 }
