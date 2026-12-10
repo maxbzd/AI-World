@@ -371,7 +371,9 @@ export function waterMaterial() {
         float wd=distance(vW,cameraPosition);
         float far=smoothstep(500.,2400.,wd);
         float nf=1.-smoothstep(180.,1100.,wd);              // small ripples fade out before they alias into a checker pattern
-        vec2 nx=wave(p*.45,uTime)*(.55+.45*nf)+wave(p*1.3+11.,uTime*1.3)*.6*nf+(vec2(fbm(p*.08+uTime*.03),fbm(p*.08-uTime*.04+9.))-.5)*.25*(.4+.6*nf);
+        vec2 pw=p+vec2(fbm(p*.017),fbm(p*.017+7.3)-.5)*22.;                   // domain warp + rotated second octave: no regular lattice in the glitter
+        vec2 pr=mat2(.83,.56,-.56,.83)*pw*1.3+11.;
+        vec2 nx=wave(pw*.45,uTime)*(.55+.45*nf)+wave(pr,uTime*1.3)*.6*nf+(vec2(fbm(p*.08+uTime*.03),fbm(p*.08-uTime*.04+9.))-.5)*.25*(.4+.6*nf);
         nx*=1.-far*.6;
         vec3 N=normalize(vec3(nx.x,1.,nx.y));
         float ndv=max(dot(N,V),0.);
