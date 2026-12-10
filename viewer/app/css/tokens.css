@@ -1,0 +1,107 @@
+/* AI World — дизайн-система: токены.
+   Сетка 8px (допускается шаг 4px), один акцент (тёплое золото), семантические зелёный и красный.
+   Шрифты — только системные (приложение работает без сети). */
+:root {
+  color-scheme: dark;
+
+  /* поверхности */
+  --bg-0: #090b0f;          /* фон приложения */
+  --bg-1: #0e1117;          /* боковая панель, верхняя панель */
+  --bg-2: #131720;          /* карточки */
+  --bg-3: #1a1f2a;          /* приподнятые элементы, hover */
+  --bg-4: #232a37;          /* активные элементы */
+  --bg-inset: #0b0e13;      /* «утопленные» поля ввода */
+  --scrim: rgba(4, 6, 10, .62);
+
+  /* линии */
+  --line: rgba(255, 255, 255, .065);
+  --line-2: rgba(255, 255, 255, .12);
+  --line-3: rgba(255, 255, 255, .2);
+
+  /* текст */
+  --text: #e9ebf1;
+  --text-2: #a7aebe;
+  --text-3: #6f7789;
+  --text-inv: #15110a;
+
+  /* акцент: тёплое золото */
+  --accent: #e7b552;
+  --accent-hi: #f3c97a;
+  --accent-lo: #b98a2c;
+  --accent-soft: rgba(231, 181, 82, .12);
+  --accent-line: rgba(231, 181, 82, .38);
+
+  /* семантика */
+  --pos: #49c68f;
+  --pos-soft: rgba(73, 198, 143, .13);
+  --neg: #ef6a5e;
+  --neg-soft: rgba(239, 106, 94, .13);
+  --info: #7aa7e8;
+  --info-soft: rgba(122, 167, 232, .13);
+
+  /* категориальная палитра для диаграмм (приглушённая, различимая на тёмном) */
+  --c1: #e7b552;
+  --c2: #6fa8e0;
+  --c3: #49c68f;
+  --c4: #b58ce6;
+  --c5: #ee8aa8;
+  --c6: #62cfd6;
+  --c7: #ee9a62;
+  --c8: #a9c46a;
+
+  /* типографика */
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-lg: 14px;
+  --fs-xl: 16px;
+  --fs-2xl: 20px;
+  --fs-3xl: 26px;
+  --fs-4xl: 34px;
+
+  /* отступы (сетка 8px) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  /* форма */
+  --r-1: 6px;
+  --r-2: 10px;
+  --r-3: 14px;
+  --r-pill: 999px;
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow-2: 0 8px 28px rgba(0, 0, 0, .45), 0 1px 0 rgba(255, 255, 255, .04) inset;
+  --shadow-3: 0 24px 64px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .06);
+
+  /* движение */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --t-fast: .12s;
+  --t: .2s;
+  --t-slow: .32s;
+
+  /* раскладка */
+  --sidebar-w: 232px;
+  --sidebar-w-collapsed: 64px;
+  --topbar-h: 60px;
+  --row-h: 48px;            /* высота строки таблицы (комфортно) */
+  --pad-x: 28px;
+}
+
+/* плотность */
+body.density-compact {
+  --row-h: 36px;
+  --pad-x: 20px;
+  --fs-md: 12.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0s; --t: 0s; --t-slow: 0s; }
+}
+body.no-motion { --t-fast: 0s; --t: 0s; --t-slow: 0s; }

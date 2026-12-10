@@ -1,6 +1,7 @@
 {
   "_doc": "Table for scripts/fetch_osm_city.py. centre = [lat, lon]; extent_km = [west-east, north-south] (default 4.5 x 3.0); origin = local (0,0) of the packed metres (default = centre); lat_sun = latitude used by the viewer for the sun position; hills = hand-placed gaussian relief bumps [lat, lon, radius_m, height_m] (OSM carries no elevation; Kyiv uses its own bank model); style = palette preset used by real-city.js; domes = gold | copper | lead | none; landmarks = hints {n: Russian label, ll: [lat, lon] fallback, q: regexp matched against OSM names near ll to snap the pin to the real feature, r: floodlight radius m, big, dome, statue, h: label height}; presets = camera views {k: key, t: label, type: at|street|resident|bridge|river|kyivbank, ll, r, ph, th, dy}",
   "kyiv": {
+    "skyline": 1.0,
     "name": "Киев", "name_en": "Kyiv", "country": "Украина",
     "centre": [50.4490, 30.5440], "origin": [50.446, 30.541], "kz": 110950,
     "bbox": [50.428, 30.490, 50.464, 30.592], "cols": 4, "rows": 3,
@@ -43,6 +44,7 @@
     ]
   },
   "lviv": {
+    "skyline": 0.6,
     "name": "Львов", "name_en": "Lviv", "country": "Украина",
     "centre": [49.8425, 24.0290], "extent_km": [4.2, 3.0],
     "lat_sun": 49.84, "style": "central", "domes": "copper",
@@ -120,6 +122,7 @@
     ]
   },
   "prague": {
+    "skyline": 0.6,
     "name": "Прага", "name_en": "Prague", "country": "Чехия",
     "centre": [50.0870, 14.4150], "extent_km": [4.5, 3.0],
     "lat_sun": 50.09, "style": "central", "domes": "copper",
@@ -198,6 +201,7 @@
     ]
   },
   "istanbul": {
+    "skyline": 0.7,
     "name": "Стамбул", "name_en": "Istanbul", "country": "Турция",
     "centre": [41.0160, 28.9760], "extent_km": [4.5, 3.0],
     "lat_sun": 41.02, "style": "istanbul", "domes": "lead",
@@ -224,6 +228,7 @@
     ]
   },
   "tbilisi": {
+    "skyline": 1.0,
     "name": "Тбилиси", "name_en": "Tbilisi", "country": "Грузия",
     "centre": [41.6930, 44.8050], "extent_km": [4.5, 3.0],
     "lat_sun": 41.69, "style": "tbilisi", "domes": "lead",

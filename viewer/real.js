@@ -86,6 +86,7 @@ function applySunLatitude(lat) {
   TOD.sunInfo = { dayEl: day.el * 180 / Math.PI, duskAz: dusk.az * 180 / Math.PI };
 }
 applySunLatitude(CFG.sun_lat);
+SH.U.uSkyline.value = CFG.skyline ?? (IS_KYIV ? 1 : 0.3);
 let todName = 'night';
 const todCur = JSON.parse(JSON.stringify(TOD.night)); delete todCur.sunInfo;
 function applyTod() {
@@ -516,20 +517,24 @@ function streetSpot(near) { // a primary / secondary street near the given lat/l
     for (let k = 0; k < r.pts.length - 2; k++) { const a = r.pts[k], b = r.pts[k + 2], d = Math.hypot((a.x + b.x) / 2 - mm[0], (a.z + b.z) / 2 - mm[1]) + (r.cls === 'tertiary' ? 80 : 0); if (d < bd && r.cum[k + 2] - r.cum[k] > 30) { bd = d; best = { a, b }; } }
   return best;
 }
-function riverSpot() { // a camera over the water, looking along the river, nearest to the city centre
-  const L = CITY.lc; if (!L) return null;
-  let best = null, bd = 1e12;
+function riverSpot() { // a camera over the water, looking along the river: the water point nearest the centre that belongs to a real river (water runs >= 450 m along some axis)
+  if (!CITY.lc) return null;
   const bcell = new Set(); for (const r of roads) if (r.br) for (const p of r.pts) bcell.add(Math.round(p.x / 90) + ',' + Math.round(p.z / 90));
   const nearBridge = (x, z) => { const cx = Math.round(x / 90), cz = Math.round(z / 90); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (bcell.has((cx + i) + ',' + (cz + j))) return true; return false; };
-  for (let x = LC.x0; x < LC.x0 + LC.w; x += 40) for (let z = LC.z0; z < LC.z0 + LC.h; z += 40) { if (!waterAt(x, z)) continue; const d = Math.hypot(x, z); if (d < bd && !nearBridge(x, z)) { bd = d; best = [x, z]; } }
+  const cand = [];
+  for (let x = LC.x0; x < LC.x0 + LC.w; x += 40) for (let z = LC.z0; z < LC.z0 + LC.h; z += 40) if (waterAt(x, z)) cand.push([x, z, Math.hypot(x, z)]);
+  cand.sort((p, q) => p[2] - q[2]);
+  const axisOf = (x, z) => { let ax = 0, ext = 0; for (let a = 0; a < 12; a++) { const th = a * Math.PI / 12; let e = 0; for (const sgn of [1, -1]) for (let d = 20; d < 1200; d += 20) { if (!waterAt(x + Math.sin(th) * d * sgn, z + Math.cos(th) * d * sgn)) break; e += 20; } if (e > ext) { ext = e; ax = th; } } return { ax, ext }; };
+  let best = null, bext = 0;
+  for (let i = 0; i < cand.length && i < 6000; i += 1) {
+    const c = cand[i]; if (nearBridge(c[0], c[1])) continue;
+    const r = axisOf(c[0], c[1]); if (r.ext > bext) { bext = r.ext; best = { c, ax: r.ax, ext: r.ext }; }
+    if (r.ext >= 450) { best = { c, ax: r.ax, ext: r.ext }; break; }
+  }
   if (!best) return null;
-  // river axis: the direction in which water extends furthest from that point
-  let ax = 0, ext = 0;
-  for (let a = 0; a < 12; a++) { const th = a * Math.PI / 12; let e = 0; for (const sgn of [1, -1]) for (let d = 20; d < 1200; d += 20) { if (!waterAt(best[0] + Math.sin(th) * d * sgn, best[1] + Math.cos(th) * d * sgn)) break; e += 20; } if (e > ext) { ext = e; ax = th; } }
-  const dir = [Math.sin(ax), Math.cos(ax)];
-  // camera sits on whichever end of the axis is still over water
-  let sgn = 1; if (!waterAt(best[0] + dir[0] * 300, best[1] + dir[1] * 300) && waterAt(best[0] - dir[0] * 300, best[1] - dir[1] * 300)) sgn = -1;
-  return { x: best[0] - dir[0] * sgn * 120, z: best[1] - dir[1] * sgn * 120, th: Math.atan2(dir[0] * sgn, dir[1] * sgn), len: ext };
+  const dir = [Math.sin(best.ax), Math.cos(best.ax)], bx = best.c[0], bz = best.c[1];
+  let sgn = 1; if (!waterAt(bx + dir[0] * 300, bz + dir[1] * 300) && waterAt(bx - dir[0] * 300, bz - dir[1] * 300)) sgn = -1;
+  return { x: bx - dir[0] * sgn * 120, z: bz - dir[1] * sgn * 120, th: Math.atan2(dir[0] * sgn, dir[1] * sgn), len: best.ext };
 }
 function computePresets() {
   PRESET_LIST.forEach((p, i) => {

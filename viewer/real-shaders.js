@@ -18,6 +18,7 @@ export const U = {
   uDay: { value: 0 },          // 0 night .. 1 full day
   uStars: { value: 1 },
   uGlow: { value: 1 },         // warm city glow strength
+  uSkyline: { value: 1 },      // 1 = hilly horizon silhouette (Kyiv), ~0.3 = flat city
 };
 export const MASK = {          // land-cover rasters shared by terrain / water / trees
   uLC1: { value: null }, uLC2: { value: null }, uLCBox: { value: new THREE.Vector4(0, 0, 1, 1) },
@@ -25,7 +26,7 @@ export const MASK = {          // land-cover rasters shared by terrain / water /
 export const REFL = { uRefl: { value: null }, uReflVP: { value: new THREE.Matrix4() }, uHasRefl: { value: 0 } };
 
 const COMMON = /* glsl */`
-uniform float uTime, uNight, uDay, uFogDensity, uStars, uGlow; uniform vec3 uFogColor, uSunDir, uSunCol, uAmbTop, uAmbBot, uSkyZen, uSkyMid, uTrueSun, uMoonDir;
+uniform float uTime, uNight, uDay, uFogDensity, uStars, uGlow, uSkyline; uniform vec3 uFogColor, uSunDir, uSunCol, uAmbTop, uAmbBot, uSkyZen, uSkyMid, uTrueSun, uMoonDir;
 float h11(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }
 float h21(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -161,7 +162,7 @@ export function buildingMaterial() {
           float tv=step(.93,h21(id*2.1+bid))*(.6+.4*sin(uTime*7.+h21(id)*30.));
           vec3 cl=vec3(.55,.75,1.);
           vec3 wc=mix(warm,cl,max(cool,tv*.9));
-          emis+=wc*(pane+balc*.45)*isOn*inten*flick*uNight*1.3;
+          emis+=wc*(pane+balc*.45)*isOn*inten*flick*uNight*1.22;
           // glass: dark by night, sky/sun reflection by day
           vec3 refl=skyColor(reflect(-V,N))*.9+uSunCol*pow(max(dot(reflect(-V,N),uSunDir),0.),40.)*.7;
           float gl=pane*(1.-isOn*uNight)+balc*.5;
@@ -172,7 +173,7 @@ export function buildingMaterial() {
           // ao + warm street bounce
           float yy=max(vWall.y,0.);
           alb*=.62+.38*smoothstep(0.,7.,yy);
-          emis+=alb*vec3(1.,.5,.18)*1.05*exp(-yy/7.)*uNight*uGlow;
+          emis+=alb*vec3(1.,.5,.18)*.72*exp(-yy/6.)*uNight*uGlow;
           emis+=vec3(.10,.14,.26)*smoothstep(H-.7,H-.1,vWall.y)*.45*uNight;       // cornice catches moonlight
           // lit landmarks: warm floodlights wash the facade from below
           if(lm>.5) emis+=vCol*vec3(1.,.74,.40)*(.62*exp(-yy/26.)+.12)*uNight;
@@ -322,7 +323,7 @@ export function skyMaterial() {
         if(h<0.) col=mix(uFogColor,uFogColor,clamp(-h*8.,0.,1.));
         // distant city silhouette & lights on the horizon
         float az=atan(d.z,d.x);
-        float hh=.012+.03*vn(vec2(az*40.,1.))*vn(vec2(az*9.,5.))+.02*step(.97,vn(vec2(az*55.,7.)));
+        float hh=.009+uSkyline*(.004+.03*vn(vec2(az*40.,1.))*vn(vec2(az*9.,5.))+.02*step(.97,vn(vec2(az*55.,7.))));
         float inCity=step(h,hh)*step(-.01,h);
         vec3 sil=mix(uFogColor*.55,uFogColor*.9,uDay);
         vec2 lp=vec2(az*1100.,h*1100.);
@@ -395,8 +396,8 @@ export function waterMaterial() {
         deep=mix(deep,vec3(.05,.10,.09)*(.3+.7*uDay),shore*.55);     // shallows near the banks
         vec3 col=deep+refl*fres*mix(1.5,1.,uDay);
         // lamp glints on ripples (night)
-        float sp=pow(max(dot(R,uMoonDir),0.),mix(60.,400.,nf));
-        col+=vec3(.7,.8,1.)*sp*mix(.9,2.5,nf)*(1.-uDay)*uStars;
+        float sp=pow(max(dot(R,uMoonDir),0.),mix(80.,500.,nf));
+        col+=vec3(.7,.8,1.)*sp*mix(.7,1.7,nf)*(1.-uDay)*uStars;
         float sparkle=pow(max(sin(p.x*2.3+nx.x*40.+uTime*.9)*sin(p.y*2.1+nx.y*40.-uTime*.7),0.),10.)*(1.-smoothstep(90.,380.,wd));
         col+=(vec3(1.,.6,.3)*.10*uNight+uSunCol*.05*uDay)*sparkle*fres;
         col+=vec3(.9,.95,1.)*smoothstep(.5,.0,shore*1.2-.3+fbm(p*.4+uTime*.2)*.3)*.02*shore;  // foam hint

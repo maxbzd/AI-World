@@ -657,7 +657,7 @@ def write_cities_index():
             'origin': [g.lat0, g.lon0], 'index': 'data/city/%s/index.json' % cid, 'bytes': ix['bytes'],
             'sun_lat': cfg.get('lat_sun', cfg['centre'][0]), 'style': cfg.get('style', 'central'), 'domes': cfg.get('domes', 'copper'),
             'terrain': cfg.get('terrain', 'hills'), 'hills': cfg.get('hills', []), 'lc_box': cfg.get('lc_box'),
-            'h_mul': cfg.get('h_mul', 1), 'hmax': cfg.get('hmax', 200), 'note': cfg.get('note', ''),
+            'h_mul': cfg.get('h_mul', 1), 'hmax': cfg.get('hmax', 200), 'skyline': cfg.get('skyline'), 'note': cfg.get('note', ''),
             'presets': cfg.get('presets', []), 'landmarks': ix.get('landmarks', cfg.get('landmarks', [])),
             'landmark_names': [l['n'] for l in cfg.get('landmarks', []) if l.get('big')],
             'stats': ix.get('stats', {}),
