@@ -1,0 +1,233 @@
+# Business archetypes and social-network rules for the Kyiv 2019 pack.
+#
+# ALL NUMBERS ARE PLACEHOLDERS (engineering guesses so the engine runs end to end), not measured
+# data; see world.toml. A resident may describe ANY business or startup in free text. The model
+# classifies it into the closest archetype below and rates how well the idea fits the market; code
+# then computes demand, costs, hiring and survival from these tables, so outcomes cannot be
+# invented by a language model.
+#
+# Money is UAH, base year 2019, monthly unless stated.
+
+[social]
+# Audience needed before a creator earns sponsorship, and the pay per follower per month at full activity.
+sponsorship_min_followers = 500
+sponsorship_uah_per_follower_month = 0.35
+# Baseline audience reached by any post, even from an account with no followers.
+reach_floor = 25.0
+# Audience growth: reach grows with the audience to this power (diminishing returns), each account has a
+# lasting "appeal" (log-normal), one post in a hundred goes viral, and the market saturates at the cap.
+reach_exponent = 0.72
+appeal_sigma = 0.9
+viral_chance = 0.01
+viral_multiplier = 25.0
+audience_cap = 1500000.0
+max_messages_per_day = 8
+max_posts_per_day = 3
+# Flat business tax on revenue (simplified single-tax regime) and the share of profit paid out.
+business_tax_rate = 0.05
+dividend_share = 0.7
+provenance = "placeholder"
+
+[[archetype]]
+id = "local_service"
+title = "Local service: barbershop, repair, cleaning, salon, car service"
+startup_capital_uah = 150000.0
+min_capital_uah = 30000.0
+fixed_costs_uah = 20000.0
+revenue_median_uah = 90000.0
+revenue_sigma = 0.45
+cogs_ratio = 0.15
+revenue_per_staff_uah = 45000.0
+maturity_months = 4.0
+monthly_failure_hazard = 0.015
+skill_weight = 0.3
+wage_uah = 11000.0
+target_staff = 2
+provenance = "placeholder"
+
+[[archetype]]
+id = "food_venue"
+title = "Cafe, restaurant, bakery, food stall, catering"
+startup_capital_uah = 450000.0
+min_capital_uah = 60000.0
+fixed_costs_uah = 45000.0
+revenue_median_uah = 220000.0
+revenue_sigma = 0.5
+cogs_ratio = 0.36
+revenue_per_staff_uah = 50000.0
+maturity_months = 6.0
+monthly_failure_hazard = 0.02
+skill_weight = 0.2
+wage_uah = 11000.0
+target_staff = 4
+provenance = "placeholder"
+
+[[archetype]]
+id = "retail_shop"
+title = "Shop selling goods in a physical location"
+startup_capital_uah = 300000.0
+min_capital_uah = 50000.0
+fixed_costs_uah = 35000.0
+revenue_median_uah = 200000.0
+revenue_sigma = 0.45
+cogs_ratio = 0.55
+revenue_per_staff_uah = 70000.0
+maturity_months = 5.0
+monthly_failure_hazard = 0.02
+skill_weight = 0.15
+wage_uah = 10000.0
+target_staff = 2
+provenance = "placeholder"
+
+[[archetype]]
+id = "online_store"
+title = "Online store, marketplace seller, dropshipping"
+startup_capital_uah = 120000.0
+min_capital_uah = 15000.0
+fixed_costs_uah = 8000.0
+revenue_median_uah = 100000.0
+revenue_sigma = 0.9
+cogs_ratio = 0.6
+revenue_per_staff_uah = 120000.0
+maturity_months = 6.0
+monthly_failure_hazard = 0.03
+skill_weight = 0.3
+wage_uah = 12000.0
+target_staff = 1
+provenance = "placeholder"
+
+[[archetype]]
+id = "software_startup"
+title = "Software, app, SaaS, IT product startup"
+startup_capital_uah = 600000.0
+min_capital_uah = 40000.0
+fixed_costs_uah = 20000.0
+revenue_median_uah = 60000.0
+revenue_sigma = 1.5
+cogs_ratio = 0.1
+revenue_per_staff_uah = 150000.0
+maturity_months = 14.0
+monthly_failure_hazard = 0.03
+skill_weight = 0.6
+wage_uah = 30000.0
+target_staff = 4
+provenance = "placeholder"
+
+[[archetype]]
+id = "consulting"
+title = "Consulting, freelancing, legal or accounting practice"
+startup_capital_uah = 60000.0
+min_capital_uah = 5000.0
+fixed_costs_uah = 3000.0
+revenue_median_uah = 60000.0
+revenue_sigma = 0.6
+cogs_ratio = 0.05
+revenue_per_staff_uah = 60000.0
+maturity_months = 3.0
+monthly_failure_hazard = 0.01
+skill_weight = 0.7
+wage_uah = 25000.0
+target_staff = 1
+provenance = "placeholder"
+
+[[archetype]]
+id = "manufacturing"
+title = "Production, workshop, small factory"
+startup_capital_uah = 1200000.0
+min_capital_uah = 200000.0
+fixed_costs_uah = 100000.0
+revenue_median_uah = 600000.0
+revenue_sigma = 0.5
+cogs_ratio = 0.45
+revenue_per_staff_uah = 70000.0
+maturity_months = 10.0
+monthly_failure_hazard = 0.015
+skill_weight = 0.15
+wage_uah = 14000.0
+target_staff = 8
+provenance = "placeholder"
+
+[[archetype]]
+id = "real_estate"
+title = "Real estate, rentals, property management"
+startup_capital_uah = 1500000.0
+min_capital_uah = 300000.0
+fixed_costs_uah = 25000.0
+revenue_median_uah = 90000.0
+revenue_sigma = 0.4
+cogs_ratio = 0.2
+revenue_per_staff_uah = 200000.0
+maturity_months = 8.0
+monthly_failure_hazard = 0.01
+skill_weight = 0.2
+wage_uah = 14000.0
+target_staff = 1
+provenance = "placeholder"
+
+[[archetype]]
+id = "education"
+title = "Courses, tutoring, school, training"
+startup_capital_uah = 200000.0
+min_capital_uah = 20000.0
+fixed_costs_uah = 25000.0
+revenue_median_uah = 90000.0
+revenue_sigma = 0.5
+cogs_ratio = 0.15
+revenue_per_staff_uah = 50000.0
+maturity_months = 6.0
+monthly_failure_hazard = 0.02
+skill_weight = 0.5
+wage_uah = 12000.0
+target_staff = 2
+provenance = "placeholder"
+
+[[archetype]]
+id = "agency"
+title = "Marketing, design, PR, recruiting or media agency"
+startup_capital_uah = 150000.0
+min_capital_uah = 10000.0
+fixed_costs_uah = 15000.0
+revenue_median_uah = 150000.0
+revenue_sigma = 0.7
+cogs_ratio = 0.25
+revenue_per_staff_uah = 60000.0
+maturity_months = 5.0
+monthly_failure_hazard = 0.02
+skill_weight = 0.5
+wage_uah = 20000.0
+target_staff = 3
+provenance = "placeholder"
+
+[[archetype]]
+id = "creative_studio"
+title = "Video, music, game, film or photo production studio"
+startup_capital_uah = 250000.0
+min_capital_uah = 20000.0
+fixed_costs_uah = 15000.0
+revenue_median_uah = 90000.0
+revenue_sigma = 1.0
+cogs_ratio = 0.2
+revenue_per_staff_uah = 70000.0
+maturity_months = 8.0
+monthly_failure_hazard = 0.025
+skill_weight = 0.6
+wage_uah = 15000.0
+target_staff = 2
+provenance = "placeholder"
+
+[[archetype]]
+id = "other"
+title = "Anything that fits none of the above"
+startup_capital_uah = 200000.0
+min_capital_uah = 20000.0
+fixed_costs_uah = 20000.0
+revenue_median_uah = 80000.0
+revenue_sigma = 0.8
+cogs_ratio = 0.3
+revenue_per_staff_uah = 60000.0
+maturity_months = 6.0
+monthly_failure_hazard = 0.025
+skill_weight = 0.3
+wage_uah = 12000.0
+target_staff = 2
+provenance = "placeholder"

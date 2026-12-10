@@ -5,15 +5,18 @@
 //! The schedule is never stored: it is a pure function of the clock and each resident's id, so a
 //! world reopened from its file continues exactly where it stopped.
 
+use crate::business;
 use crate::events::Event;
 use crate::judge::Judge;
-use crate::mind::{Brain, ReflectRequest, ReflectResponse};
+use crate::mind::{Brain, InboxView, ReflectRequest, ReflectResponse};
 use crate::model::*;
 use crate::pack::{Pack, Profession, uah_to_minor};
 use crate::rng::{Rng, mix};
+use crate::social;
 use crate::store::Store;
 use crate::time::{MIN_PER_DAY, MIN_PER_WEEK, SimTime};
 use crate::world::World;
+use std::collections::BTreeSet;
 use anyhow::{Result, bail};
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
@@ -51,6 +54,8 @@ pub struct Sim {
     pub pack: Pack,
     brain: Brain,
     queue: BinaryHeap<Reverse<Task>>,
+    /// Message wake-ups already in the queue, so each is queued once.
+    queued: BTreeSet<(ResidentId, SimTime)>,
     pub stats: RunStats,
 }
 
@@ -66,7 +71,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
-        Sim { world: World::default(), store, pack, brain, queue: BinaryHeap::new(), stats: RunStats::default() }
+        Sim { world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), stats: RunStats::default() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -135,11 +140,22 @@ impl Sim {
     fn rebuild_queue(&mut self) {
         let now = self.world.now;
         self.queue.clear();
+        self.queued.clear();
         self.queue.push(Reverse(Task { at: now.next_monthly(1, 0), kind: TaskKind::MonthStart, id: 0 }));
         self.queue.push(Reverse(Task { at: now.next_monthly(5, 8 * 60), kind: TaskKind::Payday, id: 0 }));
         for id in self.world.alive_ids() {
             let at = now.next_periodic(weekly_phase(id), MIN_PER_WEEK);
             self.queue.push(Reverse(Task { at, kind: TaskKind::Reflect(WakeReason::Weekly), id }));
+            self.sync_wake(id);
+        }
+    }
+
+    /// Queues the resident's pending message wake-up (a property of the world state) once.
+    fn sync_wake(&mut self, id: ResidentId) {
+        if let Some(w) = self.world.residents.get(&id).and_then(|r| r.wake_at) {
+            if self.queued.insert((id, w)) {
+                self.queue.push(Reverse(Task { at: w, kind: TaskKind::Reflect(WakeReason::Message), id }));
+            }
         }
     }
 
@@ -209,7 +225,12 @@ impl Sim {
         let net = self.pack.world.demographics.net_wage_ratio;
         let infl = self.pack.inflation_at(t);
         for id in self.world.alive_ids() {
-            let wage = self.world.residents[&id].wage_minor;
+            let r = &self.world.residents[&id];
+            // Employees of a business are paid by it, in the business's monthly step.
+            if r.employer.is_some() {
+                continue;
+            }
+            let wage = r.wage_minor;
             if wage > 0 {
                 // Wages are stored in base-year money and assumed to keep up with inflation.
                 let amount = (wage as f64 * infl * net).round() as i64;
@@ -286,6 +307,8 @@ impl Sim {
                 self.queue.push(Reverse(Task { at: t, kind: TaskKind::Reflect(WakeReason::Distress), id }));
             }
         }
+        self.business_step(t)?;
+        self.creator_step(t)?;
         Ok(())
     }
 
@@ -293,19 +316,29 @@ impl Sim {
         if !self.world.residents.get(&id).map(|r| r.alive).unwrap_or(false) {
             return Ok(());
         }
+        // A message wake-up is moot if the resident was woken another way in the meantime.
+        if reason == WakeReason::Message {
+            self.queued.remove(&(id, t));
+            let due = self.world.residents.get(&id).and_then(|r| r.wake_at) == Some(t);
+            if !due || self.world.first_unread_at(id).is_none() {
+                return Ok(());
+            }
+        }
         let view = self.world.view(id, t);
+        let inbox: Vec<InboxView> = view.inbox.clone();
         let resp = self.brain.reflect(&self.store, &ReflectRequest { view, reason })?;
         self.stats.reflections += 1;
         let ReflectResponse { thought, intents, actions: plans } = resp;
         let intents: Vec<String> = intents.into_iter().take(3).collect();
         self.emit(t, Event::Reflected { id, reason, thought, intents: intents.clone() })?;
+        self.sync_wake(id);
 
         let mut clock = t;
         for (i, intent) in intents.iter().enumerate() {
             let planned: &[Primitive] = plans.get(i).map(|v| v.as_slice()).unwrap_or(&[]);
             let actions = {
                 let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
-                judge.resolve(&self.world, id, intent, planned, clock)?
+                judge.resolve(&self.world, id, intent, planned, clock, &inbox)?
             };
             let minutes: i64 = actions.iter().map(|a| a.minutes).sum();
             for a in &actions {
@@ -315,8 +348,60 @@ impl Sim {
                     self.stats.actions_refused += 1;
                 }
             }
+            let recipients: BTreeSet<ResidentId> = actions
+                .iter()
+                .flat_map(|a| a.effects.iter())
+                .filter_map(|(_, d)| match d {
+                    Delta::Message { to, .. } => Some(*to),
+                    _ => None,
+                })
+                .collect();
             self.emit(clock, Event::ActionResolved { id, intent: intent.clone(), actions })?;
+            for to in recipients {
+                self.sync_wake(to);
+            }
             clock = clock.plus_minutes(minutes);
+        }
+        Ok(())
+    }
+
+    /// Each open business has its month: sales, costs, wages, payouts; then it may close.
+    fn business_step(&mut self, t: SimTime) -> Result<()> {
+        let ids: Vec<BusinessId> = self.world.businesses.values().filter(|b| b.open).map(|b| b.id).collect();
+        let seed = self.world.seed;
+        for id in ids {
+            let mut rng = Rng::keyed(seed, &[0xB125, id as u64, t.0 as u64]);
+            let res = business::month(&self.pack, &self.world, &self.world.businesses[&id], t, &mut rng);
+            self.emit(
+                t,
+                Event::BusinessMonthly {
+                    id,
+                    revenue_minor: res.revenue_minor,
+                    costs_minor: res.costs_minor,
+                    profit_minor: res.profit_minor,
+                    wages: res.wages,
+                    dividends: res.dividends,
+                    reputation_d: res.reputation_d,
+                },
+            )?;
+            if let Some(reason) = business::closure_reason(&self.pack, &self.world.businesses[&id], &mut rng) {
+                self.emit(t, Event::BusinessClosed { id, reason })?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Creators with a large enough audience that keeps posting are paid by sponsors.
+    fn creator_step(&mut self, t: SimTime) -> Result<()> {
+        let infl = self.pack.inflation_at(t);
+        let cutoff = t.plus_days(-30);
+        for id in self.world.alive_ids() {
+            let followers = self.world.residents[&id].followers;
+            let recent = self.world.posts.iter().filter(|p| p.author == id && p.at >= cutoff).count() as u32;
+            let amount = social::creator_income_minor(&self.pack.social, followers, recent, infl);
+            if amount > 0 {
+                self.emit(t, Event::CreatorIncome { id, amount_minor: amount, followers })?;
+            }
         }
         Ok(())
     }

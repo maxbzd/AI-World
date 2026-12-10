@@ -77,8 +77,48 @@ pub fn snapshot(sim: &Sim) -> Value {
                 "skill": r.skill,
                 "relations": relations,
                 "diary": r.diary,
+                "followers": r.followers,
+                "following": r.following.iter().collect::<Vec<_>>(),
+                "unread_messages": r.unread().filter(|m| m.at <= w.now).count(),
+                "employer": r.employer.and_then(|b| w.businesses.get(&b)).map(|b| json!({"id": b.id, "name": b.name})),
+                "owns_businesses": w.businesses.values().filter(|b| b.open && b.owner == r.id).map(|b| b.id).collect::<Vec<_>>(),
             })
         })
+        .collect();
+    let name = |id: u32| w.residents.get(&id).map(|r| r.name.clone()).unwrap_or_default();
+    let businesses: Vec<Value> = w
+        .businesses
+        .values()
+        .map(|b| {
+            json!({
+                "id": b.id,
+                "name": b.name,
+                "archetype": b.archetype,
+                "pitch": b.pitch,
+                "owner": b.owner,
+                "owner_name": name(b.owner),
+                "district": b.district,
+                "open": b.open,
+                "founded": b.founded.date_string(),
+                "closed": b.closed.map(|t| t.date_string()),
+                "cash_uah": b.cash_minor as f64 / 100.0,
+                "employees": b.employees.keys().collect::<Vec<_>>(),
+                "target_staff": b.target_staff,
+                "revenue_last_uah": b.revenue_last as f64 / 100.0,
+                "profit_last_uah": b.profit_last as f64 / 100.0,
+                "reputation": b.reputation,
+                "market_fit": b.fit,
+                "stakes": b.stakes.iter().map(|(r, s)| json!({"resident": r, "name": name(*r), "pct": s * 100.0})).collect::<Vec<_>>(),
+                "seeking_funding": b.funding_ask.map(|(a, e)| json!({"amount_uah": a as f64 / 100.0, "equity_pct": e * 100.0})),
+            })
+        })
+        .collect();
+    let posts: Vec<Value> = w
+        .posts
+        .iter()
+        .rev()
+        .take(60)
+        .map(|p| json!({"id": p.id, "author": p.author, "author_name": name(p.author), "text": p.text, "topic": p.topic, "likes": p.likes, "comments": p.comments, "date": p.at.date_string()}))
         .collect();
     json!({
         "seed": w.seed,
@@ -87,6 +127,8 @@ pub fn snapshot(sim: &Sim) -> Value {
         "digest": format!("{:016x}", w.digest()),
         "districts": districts,
         "residents": residents,
+        "businesses": businesses,
+        "posts": posts,
     })
 }
 

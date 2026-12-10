@@ -3,8 +3,8 @@ import * as THREE from 'three';
 
 export const U = {
   uTime: { value: 0 },
-  uFogColor: { value: new THREE.Color(0.030, 0.050, 0.105) },
-  uFogDensity: { value: 0.00062 },
+  uFogColor: { value: new THREE.Color(0.036, 0.056, 0.120) },
+  uFogDensity: { value: 0.00048 },
   uMoonDir: { value: new THREE.Vector3(-0.45, 0.62, -0.64).normalize() },
 };
 
@@ -39,7 +39,7 @@ export function buildingMaterial() {
       varying vec3 vW; varying vec3 vN; varying vec2 vUy; flat varying vec2 vSH; varying vec3 vCol;
       void main(){
         vec4 vWall=vec4(vUy,vSH);
-        vec3 N=normalize(vN); if(!gl_FrontFacing && N.y>0.5) N=-N;
+        vec3 N=normalize(vN);
         float bid=floor(vWall.z); float roof=step(.5,N.y);
         vec3 V=normalize(cameraPosition-vW);
         vec3 sky=vec3(.040,.062,.140), gnd=vec3(.060,.040,.032);
@@ -50,8 +50,9 @@ export function buildingMaterial() {
         float H=vWall.w;
         if(roof>.5){
           float n=fbm(vW.xz*.35);
-          alb=vCol*(1.05+.5*n);
-          light+=vec3(.045,.03,.025);               // city glow on rooftops
+          float lum=dot(vCol,vec3(.33));
+          alb=mix(vec3(lum),vCol,.3)*(.55+.55*n)*(.75+.6*h11(bid*5.1))*1.9;
+          light=vec3(.045,.055,.08)+vec3(.09,.11,.17)*ndl+vec3(.035,.02,.012);               // city glow on rooftops
           // roof rim highlight (parapet) is done by vertex colour; add slight speckle
           alb*=.85+.3*h21(floor(vW.xz*1.2));
         } else {
@@ -130,12 +131,12 @@ export function roadMaterial(layer) {
           gl_FragColor=vec4(applyFog(col,vW)*(1.-fogAmt(vW)),1.); return;
         }
         if(uLayer<.5){ // sidewalk / plaza paving
-          float n=fbm(vW.xz*.6);
-          float tile=smoothstep(.0,.06,fract(vW.x*.4))*smoothstep(.0,.06,fract(vW.z*.4));
+          float n=mix(fbm(vW.xz*.6),.5,smoothstep(120.,400.,distance(vW,cameraPosition)));
+          float tl=1.-smoothstep(150.,400.,distance(vW,cameraPosition)); float tile=mix(1.,smoothstep(.0,.06,fract(vW.x*.4))*smoothstep(.0,.06,fract(vW.z*.4)),tl);
           col=vec3(.028,.032,.05)*(.8+.5*n)*(.82+.18*tile);
           col+=sod*pool*.10;
         } else {       // asphalt
-          float n=fbm(vW.xz*.9);
+          float n=mix(fbm(vW.xz*.9),.5,smoothstep(100.,350.,distance(vW,cameraPosition)));
           col=vec3(.010,.012,.020)*(.7+.9*n);
           float tt=t/max(frac,.001);                                      // -1..1 over asphalt
           float centre=step(abs(tt),.028)*step(fract(s/7.),.5)*step(6.,W);
@@ -165,11 +166,11 @@ export function groundMaterial(bounds) {
       float grid(vec2 p,float w){ vec2 g=abs(fract(p-.5)-.5)/fwidth(p); return 1.-min(min(g.x,g.y)/w,1.); }
       void main(){
         vec2 p=vW.xz;
-        float n=fbm(p*.045), n2=fbm(p*.5);
+        float dd=distance(p,cameraPosition.xz); float n=fbm(p*.045), n2=mix(fbm(p*.5),.5,smoothstep(80.,300.,dd));
         vec3 col=vec3(.022,.027,.045)*(.65+.8*n)*(.85+.3*n2);
         float inside=smoothstep(0.,120.,min(min(p.x-uBounds.x,uBounds.y-p.x),min(p.y-uBounds.z,uBounds.w-p.y)));
         float g1=grid(p/25.,1.2), g2=grid(p/125.,1.5);
-        col+=vec3(.05,.09,.2)*(g1*.07+g2*.22)*mix(.1,1.,inside)*exp(-distance(p,cameraPosition.xz)/700.);
+        col+=vec3(.05,.09,.2)*(g1*.07+g2*.22)*mix(.1,1.,inside)*exp(-distance(p,cameraPosition.xz)/260.);
         col+=vec3(.9,.45,.15)*.015*inside;                              // courtyard light bounce
         float d=distance(p,cameraPosition.xz);
         col*=mix(.5,1.,inside);
@@ -187,7 +188,7 @@ export function skyMaterial() {
       varying vec3 vD;
       void main(){
         vec3 d=normalize(vD); float h=d.y;
-        vec3 zen=vec3(.0015,.003,.012), mid=vec3(.012,.026,.075), hor=uFogColor*1.35;
+        vec3 zen=vec3(.0015,.003,.012), mid=vec3(.012,.026,.075), hor=uFogColor;
         vec3 col=mix(hor,mid,smoothstep(0.,.18,h)); col=mix(col,zen,smoothstep(.12,.75,h));
         // warm light-pollution band over the city
         col+=vec3(.20,.085,.03)*.55*exp(-pow(max(h,0.)/.07,2.))*smoothstep(-.1,.05,h+.03);
@@ -223,10 +224,11 @@ export function waterMaterial() {
         vec3 V=normalize(cameraPosition-vW);
         vec2 p=vW.xz;
         vec2 nx=wave(p*.45,uTime)+wave(p*1.3+11.,uTime*1.3)*.6+ (vec2(fbm(p*.08+uTime*.03),fbm(p*.08-uTime*.04+9.))-.5)*.25;
+        float far=smoothstep(350.,1100.,distance(vW,cameraPosition)); nx*=1.-far*.85;
         vec3 N=normalize(vec3(nx.x,1.,nx.y));
         float fres=.03+.97*pow(1.-max(dot(N,V),0.),4.);
         vec3 R=reflect(-V,N);
-        vec3 skyC=mix(uFogColor*1.2,vec3(.015,.03,.09),smoothstep(0.,.5,R.y));
+        vec3 skyC=mix(uFogColor*1.3,vec3(.015,.03,.09),smoothstep(0.,.5,R.y))+vec3(.20,.085,.03)*.5*exp(-max(R.y,0.)*14.);
         vec3 col=vec3(.004,.011,.026)*(1.-fres)+skyC*fres*1.2;
         // moon glitter
         float sp=pow(max(dot(R,uMoonDir),0.),400.);
@@ -237,10 +239,11 @@ export function waterMaterial() {
         float cityK=exp(-max(p.x-1050.,0.)/700.);
         float line=fbm(vec2(b*.11+nx.x*6.,a*.012+uTime*.05));
         float line2=vn(vec2(b*.45+nx.y*9.,a*.02));
+        line=mix(line,.55,far); line2=mix(line2,.5,far);
         float streak=smoothstep(.45,.85,line)*(.4+.6*line2);
-        float sparkle=smoothstep(.72,.95,vn(p*1.7+nx*40.+uTime*.7));
+        float wd=distance(vW,cameraPosition); float sparkle=smoothstep(.72,.95,vn(p*1.7+nx*40.+uTime*.7))*(1.-smoothstep(250.,800.,wd));
         vec3 warm=mix(vec3(1.,.5,.18),vec3(.5,.7,1.),h21(floor(vec2(b*.11,0.))))*1.0;
-        col+=warm*streak*(.15+sparkle*.9)*fres*3.2*cityK*(.4+.6*smoothstep(0.,.5,1.-V.y));
+        col+=warm*streak*(.15+sparkle*.9)*fres*6.0*cityK*(.4+.6*smoothstep(0.,.5,1.-V.y));
         col+=vec3(1.,.55,.2)*sparkle*cityK*.10*fres;
         gl_FragColor=vec4(applyFog(col,vW),1.);
       }`,

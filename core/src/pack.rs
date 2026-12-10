@@ -124,6 +124,50 @@ fn yes() -> bool {
     true
 }
 
+#[derive(Deserialize, Clone, Debug)]
+pub struct SocialCfg {
+    pub sponsorship_min_followers: u32,
+    pub sponsorship_uah_per_follower_month: f64,
+    pub reach_floor: f64,
+    pub reach_exponent: f64,
+    pub appeal_sigma: f64,
+    pub viral_chance: f64,
+    pub viral_multiplier: f64,
+    pub audience_cap: f64,
+    pub max_messages_per_day: u32,
+    pub max_posts_per_day: u32,
+    pub business_tax_rate: f64,
+    pub dividend_share: f64,
+    pub provenance: Provenance,
+}
+
+/// A kind of business. Residents describe businesses in free text; the closest archetype supplies
+/// the numbers (demand, costs, staffing, survival), so outcomes come from data, not from a model.
+#[derive(Deserialize, Clone, Debug)]
+pub struct Archetype {
+    pub id: String,
+    pub title: String,
+    pub startup_capital_uah: f64,
+    pub min_capital_uah: f64,
+    pub fixed_costs_uah: f64,
+    pub revenue_median_uah: f64,
+    pub revenue_sigma: f64,
+    pub cogs_ratio: f64,
+    pub revenue_per_staff_uah: f64,
+    pub maturity_months: f64,
+    pub monthly_failure_hazard: f64,
+    pub skill_weight: f64,
+    pub wage_uah: f64,
+    pub target_staff: u32,
+    pub provenance: Provenance,
+}
+
+#[derive(Deserialize)]
+struct BusinessFile {
+    social: SocialCfg,
+    archetype: Vec<Archetype>,
+}
+
 #[derive(Deserialize)]
 struct CatalogFile {
     item: Vec<Item>,
@@ -139,6 +183,8 @@ pub struct Pack {
     pub start: SimTime,
     pub items: Vec<Item>,
     pub professions: Vec<Profession>,
+    pub social: SocialCfg,
+    pub archetypes: Vec<Archetype>,
     pub inflation: Vec<(i32, f64)>,
     pub hash: u64,
 }
@@ -158,10 +204,12 @@ impl Pack {
         let world_s = read("world.toml")?;
         let cat_s = read("catalog.toml")?;
         let prof_s = read("professions.toml")?;
+        let biz_s = read("business.toml")?;
         let world: WorldFile = toml::from_str(&world_s).context("parsing world.toml")?;
         let catalog: CatalogFile = toml::from_str(&cat_s).context("parsing catalog.toml")?;
         let profs: ProfFile = toml::from_str(&prof_s).context("parsing professions.toml")?;
-        let hash = fnv1a(format!("{world_s}\u{0}{cat_s}\u{0}{prof_s}").as_bytes());
+        let biz: BusinessFile = toml::from_str(&biz_s).context("parsing business.toml")?;
+        let hash = fnv1a(format!("{world_s}\u{0}{cat_s}\u{0}{prof_s}\u{0}{biz_s}").as_bytes());
 
         let start = SimTime::parse(&world.start).with_context(|| format!("bad start date '{}'", world.start))?;
         let mut inflation = Vec::new();
@@ -170,7 +218,7 @@ impl Pack {
         }
         inflation.sort_by_key(|(y, _)| *y);
 
-        let pack = Pack { world, start, items: catalog.item, professions: profs.profession, inflation, hash };
+        let pack = Pack { world, start, items: catalog.item, professions: profs.profession, social: biz.social, archetypes: biz.archetype, inflation, hash };
         pack.validate()?;
         Ok(pack)
     }
@@ -199,6 +247,9 @@ impl Pack {
                 }
             }
         }
+        if self.archetypes.is_empty() || !self.archetypes.iter().any(|a| a.id == "other") {
+            bail!("business.toml must define archetypes, including 'other'");
+        }
         if !self.world.demographics.age_bands.iter().all(|b| b.min <= b.max && b.weight >= 0.0) {
             bail!("bad age bands");
         }
@@ -208,6 +259,11 @@ impl Pack {
     pub fn district(&self, id_or_name: &str) -> Option<&District> {
         let q = id_or_name.trim().to_lowercase();
         self.world.district.iter().find(|d| d.id.to_lowercase() == q || d.name.to_lowercase() == q)
+    }
+
+    pub fn archetype(&self, id: &str) -> Option<&Archetype> {
+        let q = id.trim().to_lowercase().replace([' ', '-'], "_");
+        self.archetypes.iter().find(|a| a.id == q)
     }
 
     pub fn profession(&self, id: &str) -> Option<&Profession> {
@@ -231,6 +287,9 @@ impl Pack {
         }
         for p in &self.professions {
             add(p.provenance);
+        }
+        for a in &self.archetypes {
+            add(a.provenance);
         }
         m
     }

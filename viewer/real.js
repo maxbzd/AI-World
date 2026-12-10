@@ -117,7 +117,7 @@ function buildBuildings() {
 const nBuildings = buildBuildings();
 
 /* ============================================================ roads */
-const ROAD = { primary: [14, 0.11], secondary: [11, 0.10], tertiary: [8.5, 0.09], residential: [6.4, 0.08], pedestrian: [3.4, 0.07] };
+const ROAD = { primary: [14, 0.20], secondary: [11, 0.16], tertiary: [8.5, 0.12], residential: [6.4, 0.08], pedestrian: [3.4, 0.07] };
 const roads = []; // {pts:[{x,z}], cum:[], len, cls, w}
 for (const way of ways) {
   const hw = way.tags && way.tags.highway; if (!hw) continue;
@@ -125,7 +125,7 @@ for (const way of ways) {
   const pts = []; for (const g of way.geometry) { const p = proj(g), l = pts[pts.length - 1]; if (!l || Math.hypot(p.x - l.x, p.z - l.z) > 0.3) pts.push(p); }
   if (pts.length < 2) continue;
   const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
-  roads.push({ pts, cum, len: cum[cum.length - 1], cls: hw, w: spec[0], y: spec[1], src: way });
+  roads.push({ pts, cum, len: cum[cum.length - 1], cls: hw, w: spec[0], y: spec[1] + (roads.length % 24) * 0.0014, src: way });
 }
 
 function ribbonInto(A, pts, cum, width, frac, y) {
@@ -154,7 +154,7 @@ function mkRibbonMesh(A, mat, order) {
     const sw = ped ? 0 : 4.6;
     ribbonInto(side, r.pts, r.cum, r.w + sw, r.w / (r.w + sw), 0.04);
     if (!ped) ribbonInto(asph, r.pts, r.cum, r.w, 1, r.y);
-    ribbonInto(glow, r.pts, r.cum, r.w + 26, r.w / (r.w + 26), 0.30);
+    ribbonInto(glow, r.pts, r.cum, r.w + 26, r.w / (r.w + 26), 0.42);
   }
   mkRibbonMesh(side, SH.roadMaterial(0), 1);
   mkRibbonMesh(asph, SH.roadMaterial(1), 2);
@@ -189,6 +189,9 @@ function glowPoints(arr, minPx, maxPx) {
     }
   }
   glowPoints(L, 1.8, 26);
+  const poles = []; for (const l of L) if (l[1] > 6) poles.push(l[0], 0, l[2], l[0], l[1] - 0.2, l[2]);
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(poles, 3));
+  const pl = new THREE.LineSegments(pg, new THREE.LineBasicMaterial({ color: 0x0b0f1a, fog: false })); pl.frustumCulled = false; scene.add(pl);
   if (beacons.length) {
     beacons.sort((a, b) => b[1] - a[1]);
     glowPoints(beacons.slice(0, 40).map(b => [b[0], b[1], b[2], 5.0, .15, .1, .35 + b[3] * .3, 3.2]), 3, 30);
@@ -208,7 +211,7 @@ const waterMat = SH.waterMaterial(); waterMat.side = THREE.DoubleSide;
     if (!(w.tags && w.tags.natural === 'water')) continue;
     const ring = cleanRing(w.geometry); if (ring.length < 3) continue;
     const tri = THREE.ShapeUtils.triangulateShape(ring.map(p => new THREE.Vector2(p.x, p.z)), []);
-    for (const p of ring) P.push(p.x, 0.2, p.z);
+    for (const p of ring) P.push(p.x, 0.28, p.z);
     for (const f of tri) I.push(vc + f[0], vc + f[1], vc + f[2]); vc += ring.length;
   }
   if (vc) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); const m = new THREE.Mesh(g, waterMat); m.frustumCulled = false; m.renderOrder = 3; scene.add(m); }
@@ -282,7 +285,7 @@ function updateCars(dt) {
 /* ============================================================ residents */
 const DIST_RU = { pecherskyi: 'Печерский', shevchenkivskyi: 'Шевченковский', podilskyi: 'Подольский', holosiivskyi: 'Голосеевский', solomianskyi: 'Соломенский', obolonskyi: 'Оболонский', dniprovskyi: 'Днепровский', darnytskyi: 'Дарницкий', sviatoshynskyi: 'Святошинский', desnianskyi: 'Деснянский' };
 // conditional anchors INSIDE the slice (metres from the centre, x east, z south)
-const ANCHOR = { podilskyi: [10, 0], pecherskyi: [260, 400], shevchenkivskyi: [-420, 150], holosiivskyi: [-90, 590], solomianskyi: [-600, 430], obolonskyi: [-60, -560], dniprovskyi: [700, 260], darnytskyi: [780, 500], sviatoshynskyi: [-780, -300], desnianskyi: [600, -480] };
+const ANCHOR = { podilskyi: [10, 0], pecherskyi: [260, 400], shevchenkivskyi: [-420, 150], holosiivskyi: [-90, 590], solomianskyi: [-600, 430], obolonskyi: [-120, -430], dniprovskyi: [700, 260], darnytskyi: [780, 500], sviatoshynskyi: [-780, -300], desnianskyi: [520, -380] };
 
 const DEMO = (() => {
   const names = [['Олена Коваль', 'teacher', 'podilskyi'], ['Андрій Мельник', 'engineer', 'pecherskyi'], ['Марія Шевчук', 'designer', 'shevchenkivskyi'], ['Богдан Ткачук', 'barista', 'podilskyi'],
@@ -383,7 +386,7 @@ function renderCard() {
   const col = '#' + moodColor(r.body.mood).getHexString(), th = thoughtOf(r);
   card.style.setProperty('--c', col); card.classList.toggle('isdemo', R.demo);
   card.innerHTML = `<button class="x" aria-label="закрыть">✕</button>
-  <div class="who"><span class="orb"></span><div><h2>${esc(r.name)}</h2><div class="dim">${esc(r.age)} лет · ${esc(r.profession)} · ${esc(DIST_RU[r.district] || r.district)}</div><div class="demo">DEMO · ВЫМЫШЛЕННЫЙ ЖИТЕЛЬ</div></div></div>
+  <div class="who"><span class="orb"></span><div><h2>${esc(r.name)}</h2><div class="dim">${esc(r.age)} лет · ${esc(r.profession)} · ${esc(DIST_RU[r.district] || r.district)}</div><div class="demo">DEMO · ВЫМЫШЛЕННЫЙ</div></div></div>
   <div class="row"><span>Деньги</span><b>${Math.round(r.cash_uah).toLocaleString('ru-RU')} ₴</b></div>
   <div class="row"><span>Настроение</span><b>${Math.round(r.body.mood)}</b></div><div class="bar"><em style="width:${clamp(r.body.mood, 0, 100)}%"></em></div>
   ${th ? `<div class="th"><small>${esc(th[0])} · последняя мысль</small>${esc(th[1])}</div>` : ''}`;
@@ -414,7 +417,7 @@ function setMode(m, resident) {
     const ux = dx / l, uz = dz / l, side = (s.l > 0 ? 1.6 : 0);
     goal.tgt.set(s.a.x + ux * 55 - uz * side, 4.5, s.a.z + uz * 55 + ux * side); goal.r = 52; goal.ph = 0.05; goal.th = Math.atan2(-ux, -uz);
   }
-  if (m === 3) { R.follow = resident || R.selected || R.list[0]; goal.r = 170; goal.ph = 0.36; if (R.follow) { goal.tgt.set(R.follow.pos.x, 4, R.follow.pos.z); cam.tgt.lerp(goal.tgt, 0); } }
+  if (m === 3) { R.follow = resident || R.selected || R.list[0]; goal.r = 150; goal.ph = 0.5; if (R.follow) { goal.tgt.set(R.follow.pos.x, 4, R.follow.pos.z); cam.tgt.lerp(goal.tgt, 0); } }
 }
 function updateCamera(dt) {
   if (R.follow) goal.tgt.set(R.follow.pos.x, 4, R.follow.pos.z);
@@ -487,5 +490,5 @@ function frame() {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__aiw = { nBuildings, roads: roads.length, cars: cars.length, residents: () => R.list.length, demo: () => R.demo, select: i => select(R.list[i]), setMode };
+window.__aiw = { screen: i => screenOf(R.list[i].pos, 8), goal, cam, nBuildings, roads: roads.length, cars: cars.length, residents: () => R.list.length, demo: () => R.demo, select: i => select(R.list[i]), setMode };
 console.log('real.js ready: buildings', nBuildings, 'roads', roads.length, 'beacons', beacons.length, 'live', live);

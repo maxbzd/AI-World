@@ -20,6 +20,62 @@ pub struct NearbyView {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct InboxView {
+    pub from_id: ResidentId,
+    pub from: String,
+    pub text: String,
+    pub date: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PostView {
+    pub author_id: ResidentId,
+    pub author: String,
+    pub text: String,
+    pub likes: u32,
+    pub date: String,
+    /// Shown because it is popular, not because the resident follows the author.
+    pub trending: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct BusinessView {
+    pub id: BusinessId,
+    pub name: String,
+    pub archetype: String,
+    pub cash_uah: f64,
+    pub employees: usize,
+    pub target_staff: u32,
+    pub revenue_last_uah: f64,
+    pub profit_last_uah: f64,
+    pub reputation: f32,
+    pub months_open: u32,
+    pub seeking_funding: bool,
+    /// What a new hire typically earns here, UAH a month in 2019 money.
+    pub typical_wage_uah: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct OpeningView {
+    pub id: BusinessId,
+    pub name: String,
+    pub archetype: String,
+    pub wage_uah: f64,
+    pub district: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct FundingView {
+    pub id: BusinessId,
+    pub name: String,
+    pub archetype: String,
+    pub owner: String,
+    pub ask_uah: f64,
+    pub equity_pct: f32,
+    pub revenue_last_uah: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ResidentView {
     pub id: ResidentId,
     pub name: String,
@@ -39,6 +95,18 @@ pub struct ResidentView {
     pub diary: Vec<String>,
     pub nearby: Vec<NearbyView>,
     pub owns: Vec<String>,
+    pub followers: u32,
+    pub following: u32,
+    /// Unread private messages, newest last.
+    pub inbox: Vec<InboxView>,
+    pub feed: Vec<PostView>,
+    /// A business this resident owns.
+    pub my_business: Option<BusinessView>,
+    pub employer: Option<String>,
+    /// Businesses that are hiring.
+    pub openings: Vec<OpeningView>,
+    /// Businesses asking for investment (shown to residents with money to spare).
+    pub funding_asks: Vec<FundingView>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -84,6 +152,15 @@ pub struct Usage {
     pub substituted: u64,
 }
 
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct BusinessRequest {
+    pub view: ResidentView,
+    pub name: String,
+    pub archetype: String,
+    pub pitch: String,
+    pub capital_uah: f64,
+}
+
 pub trait Mind: Send + Sync {
     /// Identity used in the call cache: change the model, change the name.
     fn name(&self) -> &str;
@@ -93,6 +170,11 @@ pub trait Mind: Send + Sync {
     fn decompose(&self, req: &DecomposeRequest) -> Result<Vec<Primitive>>;
     /// Probability that a social move lands well. Money and time are decided by code.
     fn social(&self, req: &SocialRequest) -> Result<f64>;
+    /// How well a business idea suits the market, 0..1. Only a rating: demand, costs and survival
+    /// are computed by code from the archetype's numbers. Minds without an opinion answer 0.5.
+    fn assess_business(&self, _req: &BusinessRequest) -> Result<f64> {
+        Ok(0.5)
+    }
     fn usage(&self) -> Option<Usage> {
         None
     }
@@ -149,7 +231,7 @@ impl Brain {
             return Ok(serde_json::from_str(&resp)?);
         }
         if self.mode == CacheMode::Replay {
-            bail!("replay miss: {kind} {key} is not in the recorded model calls");
+            bail!("replay miss: {kind} {key} is not in the recorded model calls; request: {}", req_json.chars().take(6000).collect::<String>());
         }
         let resp = call(mind)?;
         store.llm_put(&key, kind, mind.name(), &req_json, &serde_json::to_string(&resp)?)?;
@@ -162,6 +244,10 @@ impl Brain {
 
     pub fn decompose(&self, store: &Store, req: &DecomposeRequest) -> Result<Vec<Primitive>> {
         self.cached(store, req.view.id, "decompose", req, |m| m.decompose(req))
+    }
+
+    pub fn assess_business(&self, store: &Store, req: &BusinessRequest) -> Result<f64> {
+        self.cached(store, req.view.id, "assess_business", req, |m| m.assess_business(req))
     }
 
     pub fn social(&self, store: &Store, req: &SocialRequest) -> Result<f64> {

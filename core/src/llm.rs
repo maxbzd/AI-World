@@ -35,6 +35,9 @@ fn d_max_tokens() -> u32 {
 fn d_temp() -> f64 {
     0.8
 }
+fn yes() -> bool {
+    true
+}
 fn d_attempts() -> u32 {
     6
 }
@@ -69,6 +72,9 @@ pub struct ProviderConfig {
     /// Ask the model to judge social moves too. Off by default: a cheap heuristic does it.
     #[serde(default)]
     pub social_via_model: bool,
+    /// Ask the model how well a new business idea fits the market (one small call per founding).
+    #[serde(default = "yes")]
+    pub assess_via_model: bool,
 }
 
 #[derive(Deserialize)]
@@ -85,6 +91,8 @@ pub fn load_providers(path: &Path) -> Result<Vec<ProviderConfig>> {
 pub struct WorldMenu {
     categories: Vec<(String, Vec<(Tier, f64)>)>,
     districts: Vec<(String, String)>,
+    /// (id, title, minimum capital in UAH) of the business kinds a new venture is classified into.
+    archetypes: Vec<(String, String, f64)>,
 }
 
 /// Paid automatically every month by the simulation; residents must not "buy" them.
@@ -103,7 +111,11 @@ impl WorldMenu {
         for (_, v) in categories.iter_mut() {
             v.sort_by_key(|(t, _)| *t);
         }
-        WorldMenu { categories, districts: p.world.district.iter().map(|d| (d.id.clone(), d.name.clone())).collect() }
+        WorldMenu {
+            categories,
+            districts: p.world.district.iter().map(|d| (d.id.clone(), d.name.clone())).collect(),
+            archetypes: p.archetypes.iter().map(|a| (a.id.clone(), a.title.clone(), a.min_capital_uah)).collect(),
+        }
     }
 
     /// Names only, to keep every request small: provider limits are counted in tokens per minute.
@@ -133,14 +145,32 @@ ALLOWED ACTIONS (JSON objects)\n\
 {{\"kind\":\"move\",\"to\":<district id>}}\n\
 {{\"kind\":\"say\",\"to\":<id of a person listed under People nearby>,\"text\":<what you say>}}\n\
 {{\"kind\":\"transfer\",\"to\":<person id>,\"amount_uah\":<number>}}\n\
+{{\"kind\":\"message\",\"to\":<person id>,\"text\":<a private message, in the resident's own voice>}}\n\
+{{\"kind\":\"post\",\"text\":<a public post on the social network>,\"topic\":<short topic>}}\n\
+{{\"kind\":\"follow\",\"who\":<person id>}}\n\
+{{\"kind\":\"start_business\",\"name\":<name>,\"archetype\":<id from BUSINESS KINDS>,\"pitch\":<the idea in one or two sentences>,\"capital_uah\":<number>}}\n\
+{{\"kind\":\"seek_funding\",\"business\":<your business id>,\"amount_uah\":<number>,\"equity_pct\":<1-49>}}\n\
+{{\"kind\":\"invest\",\"business\":<business id>,\"amount_uah\":<number>}}\n\
+{{\"kind\":\"hire\",\"business\":<your business id>,\"person\":<person id>,\"wage_uah\":<monthly>}}\n\
+{{\"kind\":\"apply\",\"business\":<id of a business that is hiring>}}\n\
+{{\"kind\":\"advertise\",\"business\":<your business id>,\"budget_uah\":<number>}}\n\
+{{\"kind\":\"close_business\",\"business\":<your business id>}}\n\
 Exercise is much more effective with an active gym membership. Studying raises skill, which helps in job search. \
 A job search can find a better-paid job. Extra work earns a little money at the cost of energy.\n\n\
+SOCIAL LIFE AND BUSINESS\n\
+- Messages reach anyone you know by id, wherever they are. People write back when they have something to say; a conversation ends when there is nothing left to say, so do not answer every note or send empty pleasantries. At most 8 messages a day.\n\
+- If you have unread messages, answering them is usually the first thing to do; reply to what was actually written.\n\
+- Posts build an audience slowly: most posts get a few likes, followers come with time, skill and a little luck, and only an audience of 500+ that keeps posting earns sponsorship. Posting is not a business plan.\n\
+- You may start ANY business or startup you can describe. Pick the closest kind from BUSINESS KINDS; the real idea goes in the pitch, and its quality matters. Each kind needs a minimum capital that comes from your own cash. New businesses take months to find customers, many fail, and staff cost money; do not put all your savings in. Investors give money only for a share of the company.\n\
+- You may take a job at a business that is hiring (apply), and owners can hire people they know (hire).\n\n\
 THINGS THAT CAN BE BOUGHT (category names; tiers budget/standard/premium, not every item has all three; prices vary, and if you cannot afford something you will find out)\n{}\n\
-DISTRICTS: {}\n\n\
+DISTRICTS: {}\n\
+BUSINESS KINDS (id: what it covers; minimum capital in UAH):\n{}\n\
 Reply with ONLY one JSON object, no prose, no markdown:\n\
 {{\"thought\":\"<one or two sentences, first person, what is on my mind>\",\"intents\":[{{\"wish\":\"<short wish>\",\"actions\":[<actions>]}}]}}",
         menu.text(),
-        districts.join(", ")
+        districts.join(", "),
+        menu.archetypes.iter().map(|(id, title, min)| format!("- {id}: {title}; from {min:.0}")).collect::<Vec<_>>().join("\n")
     )
 }
 
@@ -191,6 +221,51 @@ fn user_prompt(req: &ReflectRequest) -> String {
             s.push_str(&format!("- {l}\n"));
         }
     }
+    s.push_str(&format!("Social network: {} followers, following {} people.\n", v.followers, v.following));
+    if let Some(e) = &v.employer {
+        s.push_str(&format!("You work at: {e}.\n"));
+    }
+    if let Some(b) = &v.my_business {
+        s.push_str(&format!(
+            "Your business: {} (id {}, {}), cash {:.0} UAH, staff {} of about {} needed, last month revenue {:.0} and profit {:.0} UAH, reputation {:.0}/100, open {} months{}. A new hire typically costs about {:.0} UAH a month.\n",
+            b.name,
+            b.id,
+            b.archetype,
+            b.cash_uah,
+            b.employees,
+            b.target_staff,
+            b.revenue_last_uah,
+            b.profit_last_uah,
+            b.reputation,
+            b.months_open,
+            if b.seeking_funding { ", looking for investors" } else { "" },
+            b.typical_wage_uah
+        ));
+    }
+    if !v.openings.is_empty() {
+        s.push_str("Jobs on offer:\n");
+        for o in &v.openings {
+            s.push_str(&format!("- business id {}: {} ({}), about {:.0} UAH a month, {}\n", o.id, o.name, o.archetype, o.wage_uah, o.district));
+        }
+    }
+    if !v.funding_asks.is_empty() {
+        s.push_str("Businesses looking for investors:\n");
+        for f in &v.funding_asks {
+            s.push_str(&format!("- business id {}: {} ({}), owner {}, asks {:.0} UAH for {:.0}% of the company, last month revenue {:.0} UAH\n", f.id, f.name, f.archetype, f.owner, f.ask_uah, f.equity_pct, f.revenue_last_uah));
+        }
+    }
+    if !v.inbox.is_empty() {
+        s.push_str("Unread private messages:\n");
+        for m in &v.inbox {
+            s.push_str(&format!("- from {} (id {}), {}: \"{}\"\n", m.from, m.from_id, m.date, m.text));
+        }
+    }
+    if !v.feed.is_empty() {
+        s.push_str("Your feed:\n");
+        for p in &v.feed {
+            s.push_str(&format!("- {} (id {}), {}{}: \"{}\" ({} likes)\n", p.author, p.author_id, p.date, if p.trending { ", trending" } else { "" }, p.text, p.likes));
+        }
+    }
     if v.nearby.is_empty() {
         s.push_str("People nearby: nobody you know.\n");
     } else {
@@ -201,6 +276,8 @@ fn user_prompt(req: &ReflectRequest) -> String {
     }
     if req.reason == WakeReason::Distress {
         s.push_str("\nYou have just realised you are in financial trouble. Decide what to do about it.\n");
+    } else if req.reason == WakeReason::Message {
+        s.push_str("\nYou have just received a message. Decide whether and how to answer it; it is fine to do nothing.\n");
     } else {
         s.push_str("\nIt is a new week. What do you do?\n");
     }
@@ -278,6 +355,54 @@ pub fn parse_action(v: &Value) -> Primitive {
         "transfer" => match (as_id(v.get("to")), as_f64(v.get("amount_uah"))) {
             (Some(to), Some(a)) => Primitive::Transfer { to, amount_minor: uah_to_minor(a) },
             _ => Primitive::Noop,
+        },
+        "message" => match (as_id(v.get("to")), v.get("text").and_then(Value::as_str)) {
+            (Some(to), Some(text)) if !text.trim().is_empty() => Primitive::Message { to, text: text.trim().to_string() },
+            _ => Primitive::Noop,
+        },
+        "post" => match v.get("text").and_then(Value::as_str) {
+            Some(text) if !text.trim().is_empty() => Primitive::Post {
+                text: text.trim().to_string(),
+                topic: v.get("topic").and_then(Value::as_str).unwrap_or("life").trim().to_string(),
+            },
+            _ => Primitive::Noop,
+        },
+        "follow" => match as_id(v.get("who").or_else(|| v.get("to"))) {
+            Some(who) => Primitive::Follow { who },
+            None => Primitive::Noop,
+        },
+        "start_business" => match (v.get("name").and_then(Value::as_str), as_f64(v.get("capital_uah"))) {
+            (Some(name), Some(capital)) if !name.trim().is_empty() => Primitive::StartBusiness {
+                name: name.trim().to_string(),
+                archetype: v.get("archetype").and_then(Value::as_str).unwrap_or("other").trim().to_string(),
+                pitch: v.get("pitch").and_then(Value::as_str).unwrap_or("").trim().to_string(),
+                capital_uah: capital,
+            },
+            _ => Primitive::Noop,
+        },
+        "seek_funding" => match (as_id(v.get("business")), as_f64(v.get("amount_uah")), as_f64(v.get("equity_pct"))) {
+            (Some(business), Some(amount_uah), Some(equity_pct)) => Primitive::SeekFunding { business, amount_uah, equity_pct },
+            _ => Primitive::Noop,
+        },
+        "invest" => match (as_id(v.get("business")), as_f64(v.get("amount_uah"))) {
+            (Some(business), Some(amount_uah)) => Primitive::Invest { business, amount_uah },
+            _ => Primitive::Noop,
+        },
+        "hire" => match (as_id(v.get("business")), as_id(v.get("person")), as_f64(v.get("wage_uah"))) {
+            (Some(business), Some(person), Some(wage_uah)) => Primitive::Hire { business, person, wage_uah },
+            _ => Primitive::Noop,
+        },
+        "apply" => match as_id(v.get("business")) {
+            Some(business) => Primitive::Apply { business },
+            None => Primitive::Noop,
+        },
+        "advertise" => match (as_id(v.get("business")), as_f64(v.get("budget_uah"))) {
+            (Some(business), Some(budget_uah)) => Primitive::Advertise { business, budget_uah },
+            _ => Primitive::Noop,
+        },
+        "close_business" => match as_id(v.get("business")) {
+            Some(business) => Primitive::CloseBusiness { business },
+            None => Primitive::Noop,
         },
         // Models sometimes put the activity name in `kind` ({"kind":"work_extra"}): accept it.
         other => match parse_activity(other) {
@@ -654,6 +779,27 @@ impl Mind for OpenAiCompat {
         })
     }
 
+    fn assess_business(&self, req: &BusinessRequest) -> Result<f64> {
+        if !self.cfg.assess_via_model {
+            return Ok(0.5);
+        }
+        let prompt = format!(
+            "{}\nThis resident wants to open a business in Kyiv in 2019.\nName: {}\nKind: {}\nIdea: {}\nStarting capital: {:.0} UAH.\n\
+Judge how well this particular idea fits the local market, honestly and without flattery: a generic copy of what already exists is about 0.4, \
+a clear niche with real demand and a founder who has the skills for it is 0.7-0.9, a poorly thought-out or implausible idea is below 0.3. \
+Reply with ONLY {{\"market_fit\":<0..1>,\"comment\":\"<one sentence>\"}}.",
+            user_prompt(&ReflectRequest { view: req.view.clone(), reason: WakeReason::Weekly }),
+            req.name,
+            req.archetype,
+            req.pitch,
+            req.capital_uah
+        );
+        self.ask("assess_business", &prompt, |c| {
+            let v = extract_json(c)?;
+            Ok(as_f64(v.get("market_fit")).ok_or_else(|| anyhow!("no market_fit"))?.clamp(0.02, 0.98))
+        })
+    }
+
     fn usage(&self) -> Option<Usage> {
         Some(Usage {
             calls: self.calls.load(Relaxed),
@@ -696,6 +842,38 @@ mod tests {
     fn accepts_activity_name_used_as_kind() {
         let v: Value = serde_json::from_str(r#"{"kind":"work_extra","minutes":180}"#).unwrap();
         assert_eq!(parse_action(&v), Primitive::SpendTime { activity: Activity::WorkExtra, minutes: 180 });
+    }
+
+    #[test]
+    fn parses_social_and_business_actions() {
+        let r = parse_reflect(
+            r#"{"thought":"x","intents":[{"wish":"w","actions":[
+              {"kind":"message","to":7,"text":"Sure, Saturday works!"},
+              {"kind":"post","text":"New week, new plans","topic":"life"},
+              {"kind":"follow","who":"9"},
+              {"kind":"start_business","name":"Podil Beans","archetype":"food_venue","pitch":"specialty coffee cart","capital_uah":"90 000"},
+              {"kind":"seek_funding","business":3,"amount_uah":200000,"equity_pct":15},
+              {"kind":"invest","business":3,"amount_uah":50000},
+              {"kind":"hire","business":3,"person":12,"wage_uah":14000},
+              {"kind":"apply","business":4},
+              {"kind":"advertise","business":3,"budget_uah":5000},
+              {"kind":"close_business","business":3},
+              {"kind":"message","to":7}
+            ]}]}"#,
+        )
+        .unwrap();
+        let a = &r.actions[0];
+        assert_eq!(a[0], Primitive::Message { to: 7, text: "Sure, Saturday works!".into() });
+        assert_eq!(a[1], Primitive::Post { text: "New week, new plans".into(), topic: "life".into() });
+        assert_eq!(a[2], Primitive::Follow { who: 9 });
+        assert_eq!(a[3], Primitive::StartBusiness { name: "Podil Beans".into(), archetype: "food_venue".into(), pitch: "specialty coffee cart".into(), capital_uah: 90_000.0 });
+        assert_eq!(a[4], Primitive::SeekFunding { business: 3, amount_uah: 200_000.0, equity_pct: 15.0 });
+        assert_eq!(a[5], Primitive::Invest { business: 3, amount_uah: 50_000.0 });
+        assert_eq!(a[6], Primitive::Hire { business: 3, person: 12, wage_uah: 14_000.0 });
+        assert_eq!(a[7], Primitive::Apply { business: 4 });
+        assert_eq!(a[8], Primitive::Advertise { business: 3, budget_uah: 5000.0 });
+        assert_eq!(a[9], Primitive::CloseBusiness { business: 3 });
+        assert_eq!(a[10], Primitive::Noop, "a message without text is dropped");
     }
 
     #[test]

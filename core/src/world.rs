@@ -1,14 +1,26 @@
 //! World state: a pure fold over the event log. No dice, no prices, no models in here.
 
 use crate::events::Event;
-use crate::mind::{NearbyView, ResidentView};
+use crate::mind::{BusinessView, FundingView, InboxView, NearbyView, OpeningView, PostView, ResidentView};
 use crate::model::*;
-use crate::rng::fnv1a;
-use crate::time::SimTime;
+use crate::rng::{fnv1a, mix};
+use crate::time::{MIN_PER_DAY, SimTime};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 const DIARY_LEN: usize = 40;
+const INBOX_LEN: usize = 20;
+const POSTS_KEEP: usize = 400;
+const MONTH_MIN: f64 = 30.44 * 1440.0;
+/// A message can wake its recipient at most this many times a day; further ones wait for the weekly
+/// reflection. Bounds the cost of conversations (each wake-up is a model call).
+const MAX_MESSAGE_WAKES_PER_DAY: u32 = 3;
+
+/// When a recipient is woken for a message that arrived at `at`: a few hours later, a fixed
+/// function of the arrival time and the recipient.
+pub fn message_wake_time(at: SimTime, to: ResidentId) -> SimTime {
+    at.plus_minutes(30 + (mix(0x4D5347, mix(to as u64, at.0 as u64)) % 330) as i64)
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct OwnedItem {
@@ -16,6 +28,14 @@ pub struct OwnedItem {
     pub tier: Tier,
     pub bought_at: SimTime,
     pub valid_days: i64,
+}
+
+/// A private message waiting in an inbox.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Msg {
+    pub from: ResidentId,
+    pub text: String,
+    pub at: SimTime,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -39,6 +59,20 @@ pub struct Resident {
     pub alive: bool,
     pub died: Option<SimTime>,
     pub last_distress: Option<SimTime>,
+    /// Audience size: followers of any kind, including people outside the simulated sample.
+    pub followers: u32,
+    /// Residents this person follows; their posts appear in the feed.
+    pub following: BTreeSet<ResidentId>,
+    pub inbox: Vec<Msg>,
+    /// Messages that arrived after this moment are unread.
+    pub last_read: SimTime,
+    /// The business that pays this resident's wage, if any.
+    pub employer: Option<BusinessId>,
+    /// (day index, messages sent, posts published, message wake-ups) for the daily limits.
+    pub day_counts: (i64, u32, u32, u32),
+    /// When this resident is next woken to answer a message. Part of the state, so a reopened
+    /// world and a world that never stopped agree.
+    pub wake_at: Option<SimTime>,
 }
 
 impl Resident {
@@ -51,6 +85,73 @@ impl Resident {
             i.category == category && (i.valid_days == 0 || i.bought_at.plus_days(i.valid_days) > now)
         })
     }
+
+    pub fn msgs_today(&self, now: SimTime) -> u32 {
+        if self.day_counts.0 == now.0.div_euclid(MIN_PER_DAY) { self.day_counts.1 } else { 0 }
+    }
+
+    pub fn posts_today(&self, now: SimTime) -> u32 {
+        if self.day_counts.0 == now.0.div_euclid(MIN_PER_DAY) { self.day_counts.2 } else { 0 }
+    }
+
+    pub fn message_wakes_today(&self, now: SimTime) -> u32 {
+        if self.day_counts.0 == now.0.div_euclid(MIN_PER_DAY) { self.day_counts.3 } else { 0 }
+    }
+
+    pub fn unread(&self) -> impl Iterator<Item = &Msg> {
+        self.inbox.iter().filter(|m| m.at > self.last_read)
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Business {
+    pub id: BusinessId,
+    pub name: String,
+    pub archetype: String,
+    pub pitch: String,
+    pub owner: ResidentId,
+    pub district: String,
+    pub founded: SimTime,
+    pub cash_minor: i64,
+    /// How well the idea suits the market (0..1), rated once at founding.
+    pub fit: f32,
+    pub target_staff: u32,
+    /// Typical wage for a new hire, base-year kopiykas per month.
+    pub wage_minor: i64,
+    /// Employee -> agreed base-year monthly wage.
+    pub employees: BTreeMap<ResidentId, i64>,
+    /// Investor -> share of the company (a fraction). The owner holds the rest.
+    pub stakes: BTreeMap<ResidentId, f32>,
+    pub reputation: f32,
+    pub marketing: f32,
+    pub open: bool,
+    pub closed: Option<SimTime>,
+    pub revenue_last: i64,
+    pub profit_last: i64,
+    pub months_loss: u32,
+    /// (amount still asked, equity offered for it) while the owner looks for investors.
+    pub funding_ask: Option<(i64, f32)>,
+}
+
+impl Business {
+    pub fn months_open(&self, now: SimTime) -> f64 {
+        (now.0 - self.founded.0).max(0) as f64 / MONTH_MIN
+    }
+
+    pub fn owner_share(&self) -> f32 {
+        (1.0 - self.stakes.values().sum::<f32>()).max(0.0)
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct PostRec {
+    pub id: PostId,
+    pub author: ResidentId,
+    pub text: String,
+    pub topic: String,
+    pub likes: u32,
+    pub comments: u32,
+    pub at: SimTime,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -59,6 +160,9 @@ pub struct World {
     pub start: SimTime,
     pub seed: u64,
     pub residents: BTreeMap<ResidentId, Resident>,
+    pub businesses: BTreeMap<BusinessId, Business>,
+    pub posts: Vec<PostRec>,
+    pub post_count: u32,
 }
 
 impl World {
@@ -71,7 +175,189 @@ impl World {
         }
     }
 
+    pub fn next_business_id(&self) -> BusinessId {
+        self.businesses.keys().next_back().map(|k| k + 1).unwrap_or(1)
+    }
+
+    pub fn next_post_id(&self) -> PostId {
+        self.post_count + 1
+    }
+
+    /// Time of the oldest unread message, which decides when a recipient is woken.
+    pub fn first_unread_at(&self, id: ResidentId) -> Option<SimTime> {
+        self.residents.get(&id).and_then(|r| r.unread().map(|m| m.at).min())
+    }
+
+    fn leave_employer(&mut self, rid: ResidentId) {
+        let Some(biz) = self.residents.get(&rid).and_then(|r| r.employer) else { return };
+        if let Some(b) = self.businesses.get_mut(&biz) {
+            b.employees.remove(&rid);
+        }
+        if let Some(r) = self.residents.get_mut(&rid) {
+            r.employer = None;
+        }
+    }
+
+    /// Closes a business: positive cash is paid out by ownership share, staff lose their jobs.
+    fn close_business(&mut self, id: BusinessId, t: SimTime, reason: &str) {
+        let Some(b) = self.businesses.get_mut(&id) else { return };
+        if !b.open {
+            return;
+        }
+        b.open = false;
+        b.closed = Some(t);
+        b.funding_ask = None;
+        let cash = b.cash_minor.max(0);
+        let mut payouts: Vec<(ResidentId, i64)> = b.stakes.iter().map(|(r, s)| (*r, (cash as f64 * *s as f64).round() as i64)).collect();
+        payouts.push((b.owner, (cash as f64 * b.owner_share() as f64).round() as i64));
+        b.cash_minor = 0;
+        let staff: Vec<ResidentId> = b.employees.keys().copied().collect();
+        b.employees.clear();
+        let (owner, name) = (b.owner, b.name.clone());
+        for (rid, amount) in payouts {
+            if let Some(r) = self.residents.get_mut(&rid) {
+                r.cash_minor += amount;
+            }
+        }
+        for e in staff {
+            if let Some(r) = self.residents.get_mut(&e) {
+                r.employer = None;
+                r.profession = None;
+                r.wage_minor = 0;
+            }
+            self.push_diary(e, format!("{}: {} closed and I lost my job.", t.date_string(), name));
+        }
+        self.push_diary(owner, format!("{}: {} was closed ({reason}).", t.date_string(), name));
+    }
+
     fn apply_delta(&mut self, t: SimTime, rid: ResidentId, d: &Delta) {
+        // Changes that touch more than one entity are handled first.
+        match d {
+            Delta::Message { to, text } => {
+                let day = t.0.div_euclid(MIN_PER_DAY);
+                if let Some(r) = self.residents.get_mut(&rid) {
+                    if r.day_counts.0 != day {
+                        r.day_counts = (day, 0, 0, 0);
+                    }
+                    r.day_counts.1 += 1;
+                }
+                if let Some(rcv) = self.residents.get_mut(to) {
+                    rcv.inbox.push(Msg { from: rid, text: text.clone(), at: t });
+                    if rcv.inbox.len() > INBOX_LEN {
+                        rcv.inbox.remove(0);
+                    }
+                    if rcv.wake_at.is_none() && rcv.message_wakes_today(t) < MAX_MESSAGE_WAKES_PER_DAY {
+                        rcv.wake_at = Some(message_wake_time(t, *to));
+                    }
+                }
+                return;
+            }
+            Delta::Post { id, text, topic, likes, comments, new_followers } => {
+                let day = t.0.div_euclid(MIN_PER_DAY);
+                if let Some(r) = self.residents.get_mut(&rid) {
+                    if r.day_counts.0 != day {
+                        r.day_counts = (day, 0, 0, 0);
+                    }
+                    r.day_counts.2 += 1;
+                    r.followers += new_followers;
+                }
+                self.post_count = self.post_count.max(*id);
+                self.posts.push(PostRec { id: *id, author: rid, text: text.clone(), topic: topic.clone(), likes: *likes, comments: *comments, at: t });
+                if self.posts.len() > POSTS_KEEP {
+                    self.posts.remove(0);
+                }
+                return;
+            }
+            Delta::Follow { target } => {
+                let ok = self.residents.get(target).is_some_and(|x| x.alive) && *target != rid;
+                if ok {
+                    if let Some(r) = self.residents.get_mut(&rid) {
+                        r.following.insert(*target);
+                    }
+                    if let Some(x) = self.residents.get_mut(target) {
+                        x.followers += 1;
+                    }
+                }
+                return;
+            }
+            Delta::FoundBusiness { id, name, archetype, pitch, fit, capital_minor, district, target_staff, wage_minor } => {
+                self.businesses.insert(
+                    *id,
+                    Business {
+                        id: *id,
+                        name: name.clone(),
+                        archetype: archetype.clone(),
+                        pitch: pitch.clone(),
+                        owner: rid,
+                        district: district.clone(),
+                        founded: t,
+                        cash_minor: *capital_minor,
+                        fit: *fit,
+                        target_staff: *target_staff,
+                        wage_minor: *wage_minor,
+                        employees: BTreeMap::new(),
+                        stakes: BTreeMap::new(),
+                        reputation: 50.0,
+                        marketing: 0.0,
+                        open: true,
+                        closed: None,
+                        revenue_last: 0,
+                        profit_last: 0,
+                        months_loss: 0,
+                        funding_ask: None,
+                    },
+                );
+                self.push_diary(rid, format!("{}: I founded {} ({}).", t.date_string(), name, archetype));
+                return;
+            }
+            Delta::BusinessCash { id, amount } => {
+                if let Some(b) = self.businesses.get_mut(id) {
+                    b.cash_minor += amount;
+                }
+                return;
+            }
+            Delta::BusinessMarketing { id, boost } => {
+                if let Some(b) = self.businesses.get_mut(id) {
+                    b.marketing = (b.marketing + boost).min(2.0);
+                }
+                return;
+            }
+            Delta::FundingAsk { id, amount_minor, equity_pct } => {
+                if let Some(b) = self.businesses.get_mut(id) {
+                    b.funding_ask = if *amount_minor > 0 { Some((*amount_minor, *equity_pct)) } else { None };
+                }
+                return;
+            }
+            Delta::Stake { business, pct } => {
+                if let Some(b) = self.businesses.get_mut(business) {
+                    *b.stakes.entry(rid).or_insert(0.0) += pct;
+                }
+                return;
+            }
+            Delta::Employ { business, wage_minor } => {
+                self.leave_employer(rid);
+                let name = self.businesses.get(business).map(|b| b.name.clone());
+                if let Some(b) = self.businesses.get_mut(business) {
+                    b.employees.insert(rid, *wage_minor);
+                }
+                if let Some(r) = self.residents.get_mut(&rid) {
+                    r.employer = Some(*business);
+                    r.profession = Some("employee".to_string());
+                    r.wage_minor = *wage_minor;
+                }
+                if let Some(n) = name {
+                    self.push_diary(rid, format!("{}: I started working at {}.", t.date_string(), n));
+                }
+                return;
+            }
+            Delta::CloseBiz { id } => {
+                self.close_business(*id, t, "closed by the owner");
+                return;
+            }
+            Delta::SetJob { .. } => self.leave_employer(rid),
+            _ => {}
+        }
+
         let Some(r) = self.residents.get_mut(&rid) else { return };
         match d {
             Delta::Cash { amount } => r.cash_minor += amount,
@@ -96,6 +382,7 @@ impl World {
                 r.profession = profession.clone();
                 r.wage_minor = *wage_minor;
             }
+            _ => {}
         }
     }
 
@@ -129,10 +416,31 @@ impl World {
                         alive: true,
                         died: None,
                         last_distress: None,
+                        followers: 0,
+                        following: BTreeSet::new(),
+                        inbox: vec![],
+                        last_read: t,
+                        employer: None,
+                        day_counts: (i64::MIN, 0, 0, 0),
+                        wake_at: None,
                     },
                 );
             }
-            Event::Reflected { id, thought, .. } => {
+            Event::Reflected { id, reason, thought, .. } => {
+                if let Some(r) = self.residents.get_mut(id) {
+                    if *reason == WakeReason::Message {
+                        let day = t.0.div_euclid(MIN_PER_DAY);
+                        if r.day_counts.0 != day {
+                            r.day_counts = (day, 0, 0, 0);
+                        }
+                        r.day_counts.3 += 1;
+                    }
+                    r.last_read = t;
+                    // Messages stamped later than now (the sender's clock ran ahead) stay unread and
+                    // keep or get a wake-up; with none left, there is nothing to wake for.
+                    let first_future = r.inbox.iter().filter(|m| m.at > t).map(|m| m.at).min();
+                    r.wake_at = first_future.map(|f| r.wake_at.filter(|w| *w > t).unwrap_or_else(|| message_wake_time(f, *id)));
+                }
                 self.push_diary(*id, format!("{}: I thought: {}", t.date_string(), thought));
             }
             Event::ActionResolved { id, intent, actions } => {
@@ -168,6 +476,29 @@ impl World {
                 }
                 self.push_diary(*id, format!("{}: I am in financial trouble.", t.date_string()));
             }
+            Event::BusinessMonthly { id, revenue_minor, profit_minor, wages, dividends, reputation_d, .. } => {
+                let paid_out: i64 = dividends.iter().map(|(_, a)| *a).sum();
+                if let Some(b) = self.businesses.get_mut(id) {
+                    b.cash_minor += profit_minor - paid_out;
+                    b.revenue_last = *revenue_minor;
+                    b.profit_last = *profit_minor;
+                    b.reputation = (b.reputation + reputation_d).clamp(0.0, 100.0);
+                    b.marketing *= 0.5;
+                    b.months_loss = if b.cash_minor < 0 { b.months_loss + 1 } else { 0 };
+                }
+                for (rid, amount) in wages.iter().chain(dividends.iter()) {
+                    if let Some(r) = self.residents.get_mut(rid) {
+                        r.cash_minor += amount;
+                    }
+                }
+            }
+            Event::BusinessClosed { id, reason } => self.close_business(*id, t, reason),
+            Event::CreatorIncome { id, amount_minor, followers } => {
+                if let Some(r) = self.residents.get_mut(id) {
+                    r.cash_minor += amount_minor;
+                }
+                self.push_diary(*id, format!("{}: sponsors paid me {:.0} UAH ({} followers).", t.date_string(), *amount_minor as f64 / 100.0, followers));
+            }
             Event::Died { id, cause } => {
                 if let Some(r) = self.residents.get_mut(id) {
                     r.alive = false;
@@ -182,6 +513,7 @@ impl World {
     /// What a resident (and, later, the model that plays them) is allowed to see.
     pub fn view(&self, id: ResidentId, now: SimTime) -> ResidentView {
         let r = &self.residents[&id];
+        let name_of = |rid: ResidentId| self.residents.get(&rid).map(|x| x.name.clone()).unwrap_or_else(|| format!("#{rid}"));
         let mut nearby: Vec<NearbyView> = self
             .residents
             .values()
@@ -194,6 +526,81 @@ impl World {
         owns.sort();
         owns.dedup();
         let skip = r.diary.len().saturating_sub(6);
+
+        let mut unread: Vec<&Msg> = r.unread().filter(|m| m.at <= now).collect();
+        let skip_msgs = unread.len().saturating_sub(5);
+        let inbox: Vec<InboxView> = unread
+            .drain(skip_msgs..)
+            .map(|m| InboxView { from_id: m.from, from: name_of(m.from), text: m.text.clone(), date: m.at.date_string() })
+            .collect();
+
+        // Feed: the latest post of each followed account (21 days), plus the week's top post overall.
+        let cutoff = now.plus_days(-21);
+        let mut feed: Vec<PostView> = Vec::new();
+        let mut seen: BTreeSet<ResidentId> = BTreeSet::new();
+        for p in self.posts.iter().rev() {
+            if p.at < cutoff {
+                break;
+            }
+            if r.following.contains(&p.author) && seen.insert(p.author) && feed.len() < 4 {
+                feed.push(PostView { author_id: p.author, author: name_of(p.author), text: p.text.clone(), likes: p.likes, date: p.at.date_string(), trending: false });
+            }
+        }
+        let week = now.plus_days(-7);
+        if let Some(p) = self.posts.iter().filter(|p| p.at >= week && p.author != id && !seen.contains(&p.author)).max_by_key(|p| (p.likes, p.id)) {
+            feed.push(PostView { author_id: p.author, author: name_of(p.author), text: p.text.clone(), likes: p.likes, date: p.at.date_string(), trending: true });
+        }
+
+        let my_business = self.businesses.values().find(|b| b.open && b.owner == id).map(|b| BusinessView {
+            id: b.id,
+            name: b.name.clone(),
+            archetype: b.archetype.clone(),
+            cash_uah: b.cash_minor as f64 / 100.0,
+            employees: b.employees.len(),
+            target_staff: b.target_staff,
+            revenue_last_uah: b.revenue_last as f64 / 100.0,
+            profit_last_uah: b.profit_last as f64 / 100.0,
+            reputation: b.reputation,
+            months_open: b.months_open(now) as u32,
+            seeking_funding: b.funding_ask.is_some(),
+            typical_wage_uah: b.wage_minor as f64 / 100.0,
+        });
+        let employer = r.employer.and_then(|b| self.businesses.get(&b)).map(|b| b.name.clone());
+
+        let mut openings: Vec<&Business> = self
+            .businesses
+            .values()
+            .filter(|b| b.open && b.owner != id && Some(b.id) != r.employer && (b.employees.len() as u32) < b.target_staff && b.cash_minor > 3 * b.wage_minor)
+            .collect();
+        openings.sort_by_key(|b| (b.district != r.district, b.id));
+        let openings: Vec<OpeningView> = openings
+            .into_iter()
+            .take(4)
+            .map(|b| OpeningView { id: b.id, name: b.name.clone(), archetype: b.archetype.clone(), wage_uah: b.wage_minor as f64 / 100.0, district: b.district.clone() })
+            .collect();
+
+        let funding_asks: Vec<FundingView> = if r.cash_minor >= 10_000_000 {
+            self.businesses
+                .values()
+                .filter(|b| b.open && b.owner != id && b.funding_ask.is_some())
+                .take(3)
+                .map(|b| {
+                    let (amount, equity) = b.funding_ask.unwrap();
+                    FundingView {
+                        id: b.id,
+                        name: b.name.clone(),
+                        archetype: b.archetype.clone(),
+                        owner: name_of(b.owner),
+                        ask_uah: amount as f64 / 100.0,
+                        equity_pct: equity * 100.0,
+                        revenue_last_uah: b.revenue_last as f64 / 100.0,
+                    }
+                })
+                .collect()
+        } else {
+            vec![]
+        };
+
         ResidentView {
             id,
             name: r.name.clone(),
@@ -213,12 +620,20 @@ impl World {
             diary: r.diary[skip..].to_vec(),
             nearby,
             owns,
+            followers: r.followers,
+            following: r.following.len() as u32,
+            inbox,
+            feed,
+            my_business,
+            employer,
+            openings,
+            funding_asks,
         }
     }
 
     /// Fingerprint of the whole state, for determinism tests and experiment bookkeeping.
     pub fn digest(&self) -> u64 {
-        fnv1a(&serde_json::to_vec(&(self.seed, &self.residents)).expect("world serializes"))
+        fnv1a(&serde_json::to_vec(&(self.seed, &self.residents, &self.businesses, &self.posts)).expect("world serializes"))
     }
 
     pub fn alive_ids(&self) -> Vec<ResidentId> {

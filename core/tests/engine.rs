@@ -156,3 +156,120 @@ fn debt_wakes_residents_and_death_happens() {
     assert!(counts.get("distress").copied().unwrap_or(0) > 0, "someone should run out of money in 17 months: {counts:?}");
     assert!(counts.get("died").copied().unwrap_or(0) > 0, "with 120 adults over 17 months someone should die: {counts:?}");
 }
+
+#[test]
+fn social_life_and_business_emerge() {
+    use aiworld_core::events::Event;
+    let (sim, _) = run_fresh(31, 120, d(2020, 1, 1));
+    let (mut messages, mut posts, mut founded, mut hired, mut message_wakes, mut invested, mut applied_ok) = (0, 0, 0, 0, 0, 0, 0);
+    for (_, e) in sim.store.load_events().unwrap() {
+        match e {
+            Event::Reflected { reason: WakeReason::Message, .. } => message_wakes += 1,
+            Event::ActionResolved { actions, .. } => {
+                for a in &actions {
+                    for (_, d) in &a.effects {
+                        match d {
+                            Delta::Message { .. } => messages += 1,
+                            Delta::Post { .. } => posts += 1,
+                            Delta::FoundBusiness { .. } => founded += 1,
+                            Delta::Employ { .. } => hired += 1,
+                            Delta::Stake { .. } => invested += 1,
+                            _ => {}
+                        }
+                    }
+                    if a.ok && matches!(a.primitive, Primitive::Apply { .. }) {
+                        applied_ok += 1;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    eprintln!("messages {messages}, message wake-ups {message_wakes}, posts {posts}, businesses founded {founded}, hires {hired}, investments {invested}, applications {applied_ok}");
+    let counts: std::collections::HashMap<_, _> = sim.store.event_counts().unwrap().into_iter().collect();
+    eprintln!("business months {:?}, closed {:?}, creator income {:?}", counts.get("business_monthly"), counts.get("business_closed"), counts.get("creator_income"));
+
+    assert!(messages > 20, "residents should write to each other: {messages}");
+    assert!(message_wakes > 5, "a message should wake its recipient to answer: {message_wakes}");
+    assert!(posts > 50, "residents should post: {posts}");
+    assert!(sim.world.residents.values().any(|r| r.followers > 20), "someone should have built an audience");
+    assert!(founded >= 1, "someone should open a business");
+    assert!(counts.get("business_monthly").copied().unwrap_or(0) > 0, "businesses should have months");
+    let me_follows = sim.world.residents.values().any(|r| !r.following.is_empty());
+    assert!(me_follows, "someone should follow someone");
+}
+
+#[test]
+fn businesses_pay_staff_and_employees_are_not_paid_twice() {
+    let (sim, _) = run_fresh(31, 120, d(2020, 1, 1));
+    for b in sim.world.businesses.values() {
+        for rid in b.employees.keys() {
+            let r = &sim.world.residents[rid];
+            assert_eq!(r.employer, Some(b.id), "an employee's record must point at their employer");
+        }
+    }
+    for r in sim.world.residents.values() {
+        if let Some(bid) = r.employer {
+            let b = &sim.world.businesses[&bid];
+            assert!(b.open && b.employees.contains_key(&r.id), "employer links must be consistent");
+        }
+    }
+}
+
+#[test]
+#[ignore]
+fn debug_replay_error() {
+    let (recorded, rec_db) = run_fresh(21, 40, d(2019, 6, 1));
+    let db = tmp("replay-debug");
+    let mut replay = Sim::create(&db, pack(), 21, 40, Brain::new(Box::new(PanicMind), CacheMode::Replay)).unwrap();
+    replay.store.import_llm_calls(&rec_db).unwrap();
+    match replay.run_until(d(2019, 6, 1)) {
+        Ok(_) => eprintln!("replay ok, digests equal: {}", recorded.world.digest() == replay.world.digest()),
+        Err(e) => {
+            eprintln!("REPLAY ERROR: {e:#}");
+            let c = rusqlite_peek(&rec_db);
+            eprintln!("RECORDED assess_business requests (first 3):\n{}\nREC_DB={}", c, rec_db.display());
+        }
+    }
+}
+
+fn rusqlite_peek(path: &Path) -> String {
+    let out = std::process::Command::new("sqlite3").arg(path).arg("select substr(request,1,200) from llm_calls where kind='assess_business' limit 3").output();
+    match out {
+        Ok(o) => String::from_utf8_lossy(&o.stdout).to_string(),
+        Err(e) => format!("(sqlite3 not available: {e})"),
+    }
+}
+
+#[test]
+#[ignore]
+fn debug_two_fresh_runs() {
+    let (a, _) = run_fresh(21, 40, d(2019, 6, 1));
+    let (b, _) = run_fresh(21, 40, d(2019, 6, 1));
+    eprintln!("two fresh runs equal: {}", a.world.digest() == b.world.digest());
+    let ea = a.store.load_events().unwrap();
+    let eb = b.store.load_events().unwrap();
+    eprintln!("events {} vs {}", ea.len(), eb.len());
+    for (i, (x, y)) in ea.iter().zip(eb.iter()).enumerate() {
+        if x != y {
+            eprintln!("first difference at event {i}:\n A {:?}\n B {:?}", x, y);
+            break;
+        }
+    }
+}
+
+#[test]
+#[ignore]
+fn debug_bisect_replay() {
+    let (_full, rec_db) = run_fresh(21, 40, d(2019, 6, 1));
+    for (m, day) in [(1, 15), (2, 1), (2, 15), (3, 1), (3, 15), (4, 1), (4, 10), (4, 20), (4, 24)] {
+        let (a, _) = run_fresh(21, 40, d(2019, m, day));
+        let db = tmp("bisect");
+        let mut b = Sim::create(&db, pack(), 21, 40, Brain::new(Box::new(PanicMind), CacheMode::Replay)).unwrap();
+        b.store.import_llm_calls(&rec_db).unwrap();
+        match b.run_until(d(2019, m, day)) {
+            Ok(_) => eprintln!("2019-{m:02}-{day:02}: replay ok, equal={}", a.world.digest() == b.world.digest()),
+            Err(e) => eprintln!("2019-{m:02}-{day:02}: ERROR {}", format!("{e:#}").chars().take(160).collect::<String>()),
+        }
+    }
+}

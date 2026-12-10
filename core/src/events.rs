@@ -30,6 +30,20 @@ pub enum Event {
     LivingCosts { id: ResidentId, amount_minor: i64, housing_minor: i64, food_minor: i64, provenance: Provenance },
     Effects { id: ResidentId, cause: String, effects: Vec<(ResidentId, Delta)> },
     Distress { id: ResidentId },
+    /// A business's month: figures computed by code, then paid out to staff and owners.
+    BusinessMonthly {
+        id: BusinessId,
+        revenue_minor: i64,
+        costs_minor: i64,
+        profit_minor: i64,
+        /// Net wages credited to employees.
+        wages: Vec<(ResidentId, i64)>,
+        dividends: Vec<(ResidentId, i64)>,
+        reputation_d: f32,
+    },
+    BusinessClosed { id: BusinessId, reason: String },
+    /// Sponsorship income of a creator with a large enough audience.
+    CreatorIncome { id: ResidentId, amount_minor: i64, followers: u32 },
     Died { id: ResidentId, cause: String },
     Reseeded { seed: u64 },
 }
@@ -45,6 +59,9 @@ impl Event {
             Event::LivingCosts { .. } => "living_costs",
             Event::Effects { .. } => "effects",
             Event::Distress { .. } => "distress",
+            Event::BusinessMonthly { .. } => "business_monthly",
+            Event::BusinessClosed { .. } => "business_closed",
+            Event::CreatorIncome { .. } => "creator_income",
             Event::Died { .. } => "died",
             Event::Reseeded { .. } => "reseeded",
         }
@@ -59,7 +76,9 @@ impl Event {
             | Event::LivingCosts { id, .. }
             | Event::Effects { id, .. }
             | Event::Distress { id }
+            | Event::CreatorIncome { id, .. }
             | Event::Died { id, .. } => Some(*id),
+            Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } => None,
             Event::WorldCreated { .. } | Event::Reseeded { .. } => None,
         }
     }

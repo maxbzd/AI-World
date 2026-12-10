@@ -13,6 +13,19 @@ fn has_word(s: &str, w: &str) -> bool {
     s.split(|c: char| !c.is_alphanumeric()).any(|x| x == w)
 }
 
+/// (what it is, archetype, typical start capital in UAH)
+const IDEAS: [(&str, &str, f64); 7] = [
+    ("cafe", "food_venue", 300_000.0),
+    ("barbershop", "local_service", 120_000.0),
+    ("online souvenir shop", "online_store", 90_000.0),
+    ("delivery app", "software_startup", 200_000.0),
+    ("tutoring center", "education", 150_000.0),
+    ("video studio", "creative_studio", 180_000.0),
+    ("consulting practice", "consulting", 40_000.0),
+];
+
+const TOPICS: [&str; 6] = ["daily life", "fitness", "food", "the city", "work", "humor"];
+
 impl Mind for MockMind {
     fn name(&self) -> &str {
         "mock-v1"
@@ -23,11 +36,30 @@ impl Mind for MockMind {
         let h = fnv1a(serde_json::to_string(req).unwrap().as_bytes());
         let mut rng = Rng::keyed(h, &[1]);
 
+        // Someone wrote: answer questions, and now and then an ordinary note; conversations end.
+        let mut intents: Vec<String> = Vec::new();
+        for m in v.inbox.iter().rev().take(2) {
+            if (m.text.contains('?') || rng.chance(0.2)) && !intents.iter().any(|i| i.ends_with(&m.from)) {
+                intents.push(format!("reply to {}", m.from));
+            }
+        }
+        if req.reason == WakeReason::Message {
+            return Ok(ReflectResponse {
+                thought: format!("{} wrote to me; I should answer.", v.inbox.last().map(|m| m.from.as_str()).unwrap_or("someone")),
+                intents,
+                actions: vec![],
+            });
+        }
+
         if req.reason == WakeReason::Distress || v.cash_uah < 0.0 {
-            let mut intents = vec!["look for a better paid job".to_string()];
+            if let Some(o) = v.openings.first() {
+                intents.push(format!("apply to {}", o.name));
+            }
+            intents.push("look for a better paid job".to_string());
             if v.job.is_some() {
                 intents.push("pick up extra work".to_string());
             }
+            intents.truncate(3);
             return Ok(ReflectResponse {
                 thought: format!("Money is tight: {:.0} UAH. Something has to change.", v.cash_uah),
                 intents,
@@ -50,9 +82,14 @@ impl Mind for MockMind {
         c.push(("get a haircut".into(), 0.3 + (60.0 - v.appearance as f64).max(0.0) / 25.0));
         c.push(("study something new".into(), 0.3 + t.openness as f64));
         c.push(("rest and sleep".into(), 0.3 + (60.0 - v.energy as f64).max(0.0) / 20.0));
+        c.push((format!("post on social media about {}", TOPICS[rng.range(0, TOPICS.len() as i64) as usize]), 0.15 + 1.1 * t.extraversion as f64 + 0.5 * t.openness as f64));
         if !v.nearby.is_empty() {
             let n = rng.pick(&v.nearby).clone();
             c.push((format!("meet {}", n.name), 0.4 + 2.0 * t.extraversion as f64));
+            c.push((format!("message {}", n.name), 0.2 + 1.2 * t.extraversion as f64));
+            if v.following < 6 {
+                c.push((format!("follow {}", n.name), 0.15 + 0.4 * t.extraversion as f64));
+            }
             if v.cash_uah > 3000.0 && t.agreeableness > 0.55 {
                 c.push((format!("help {} with money", n.name), 0.4));
             }
@@ -68,8 +105,44 @@ impl Mind for MockMind {
             c.push(("buy a used car".into(), 0.15));
         }
 
-        let mut intents = Vec::new();
-        for _ in 0..2 {
+        // Work and business.
+        match &v.my_business {
+            None => {
+                if v.cash_uah > 60_000.0 && t.openness > 0.4 && v.age < 65 {
+                    let (idea, _, _) = IDEAS[rng.range(0, IDEAS.len() as i64) as usize];
+                    let boost = if v.job.as_deref() == Some("entrepreneur") { 0.5 } else { 0.0 };
+                    c.push((format!("start a {idea} business called {} {}", v.name.split(' ').next_back().unwrap_or("Local"), idea.split(' ').next_back().unwrap_or("Co")), 0.1 + boost + 0.3 * t.openness as f64));
+                }
+            }
+            Some(b) => {
+                if (b.employees as u32) < b.target_staff && b.cash_uah > 60_000.0 && !v.nearby.is_empty() {
+                    let n = rng.pick(&v.nearby).clone();
+                    c.push((format!("hire {} for my business", n.name), 0.5));
+                }
+                c.push(("advertise my business".into(), 0.2));
+                if !b.seeking_funding && b.cash_uah < 50_000.0 {
+                    c.push(("ask investors for funding".into(), 0.4));
+                }
+            }
+        }
+        if v.cash_uah > 200_000.0 {
+            if let Some(f) = v.funding_asks.first() {
+                c.push((format!("invest in {}", f.name), 0.5));
+            }
+        }
+        if let Some(o) = v.openings.first() {
+            if v.job.is_none() || v.job.as_deref() == Some("unemployed") {
+                c.push((format!("apply to {}", o.name), 1.5));
+            } else {
+                c.push((format!("apply to {}", o.name), 0.1));
+            }
+        }
+
+        let room = 3usize.saturating_sub(intents.len()).min(2);
+        for _ in 0..room.max(if intents.is_empty() { 2 } else { 0 }) {
+            if c.is_empty() {
+                break;
+            }
             let w: Vec<f64> = c.iter().map(|x| x.1).collect();
             let i = rng.weighted(&w);
             intents.push(c.remove(i).0);
@@ -85,15 +158,88 @@ impl Mind for MockMind {
         let c = req.view.nearby.iter().find(|n| n.id == req.to).map(|n| n.closeness as f64).unwrap_or(0.0);
         Ok((0.55 + 0.35 * c + 0.15 * (req.view.traits.agreeableness as f64 - 0.5)).clamp(0.05, 0.98))
     }
+
+    fn assess_business(&self, req: &BusinessRequest) -> Result<f64> {
+        // A stand-in opinion: some ideas are simply better than others, and skill helps.
+        let h = fnv1a(req.pitch.as_bytes()) ^ fnv1a(req.name.as_bytes());
+        let luck = (h % 1000) as f64 / 1000.0;
+        Ok((0.25 + 0.4 * luck + 0.3 * req.view.skill as f64 / 100.0).clamp(0.05, 0.95))
+    }
 }
 
 impl MockMind {
     fn decompose_inner(&self, req: &DecomposeRequest) -> Vec<Primitive> {
         let s = req.intent.to_lowercase();
         let v = &req.view;
-        let named = v.nearby.iter().find(|n| s.contains(&n.name.to_lowercase()));
+        let person = |name_hint: &str| -> Option<(ResidentId, String)> {
+            v.nearby
+                .iter()
+                .map(|n| (n.id, n.name.clone()))
+                .chain(v.inbox.iter().map(|m| (m.from_id, m.from.clone())))
+                .find(|(_, n)| name_hint.contains(&n.to_lowercase()))
+        };
         let buy = |category: &str, tier: Tier| Primitive::Buy { category: category.to_string(), tier };
 
+        // Messaging and social media.
+        if s.starts_with("reply to ") || s.starts_with("message ") {
+            if let Some((id, name)) = person(&s) {
+                let incoming = v.inbox.iter().rev().find(|m| m.from_id == id);
+                let text = match incoming {
+                    Some(m) if m.text.contains('?') => format!("Hi {name}! Yes, that works for me. See you soon."),
+                    Some(_) => format!("Thanks for writing, {name}! Hope you're doing well."),
+                    None => format!("Hi {name}, how is your week going?"),
+                };
+                return vec![Primitive::Message { to: id, text }];
+            }
+            return vec![];
+        }
+        if s.starts_with("post on social media") {
+            let topic = s.rsplit("about ").next().unwrap_or("daily life").trim().to_string();
+            let mood = if v.mood > 60.0 { "feeling good" } else { "a slow week" };
+            return vec![Primitive::Post { text: format!("{} in Kyiv: {mood}, thinking about {topic}.", v.date), topic }];
+        }
+        if s.starts_with("follow ") {
+            if let Some((id, _)) = person(&s) {
+                return vec![Primitive::Follow { who: id }];
+            }
+            return vec![];
+        }
+
+        // Business.
+        if s.starts_with("start a ") && s.contains("business") {
+            let (_, archetype, typical) = IDEAS.iter().find(|(idea, _, _)| s.contains(idea)).copied().unwrap_or(("", "other", 150_000.0));
+            let name = req.intent.split(" called ").nth(1).unwrap_or("Local Co").trim().to_string();
+            let capital = (v.cash_uah * 0.6).min(typical);
+            return vec![Primitive::StartBusiness { name, archetype: archetype.to_string(), pitch: req.intent.clone(), capital_uah: capital }];
+        }
+        if let Some(b) = &v.my_business {
+            if s.starts_with("hire ") {
+                if let Some((id, _)) = person(&s) {
+                    return vec![Primitive::Hire { business: b.id, person: id, wage_uah: b.typical_wage_uah * 1.1 }];
+                }
+                return vec![];
+            }
+            if s.starts_with("advertise") {
+                return vec![Primitive::Advertise { business: b.id, budget_uah: (b.cash_uah * 0.1).clamp(500.0, 20_000.0) }];
+            }
+            if s.starts_with("ask investors") {
+                return vec![Primitive::SeekFunding { business: b.id, amount_uah: 200_000.0, equity_pct: 20.0 }];
+            }
+        }
+        if s.starts_with("apply to ") {
+            if let Some(o) = v.openings.iter().find(|o| s.contains(&o.name.to_lowercase())) {
+                return vec![Primitive::Apply { business: o.id }];
+            }
+            return vec![];
+        }
+        if s.starts_with("invest in ") {
+            if let Some(f) = v.funding_asks.iter().find(|f| s.contains(&f.name.to_lowercase())) {
+                return vec![Primitive::Invest { business: f.id, amount_uah: (v.cash_uah * 0.25).min(f.ask_uah) }];
+            }
+            return vec![];
+        }
+
+        let named = v.nearby.iter().find(|n| s.contains(&n.name.to_lowercase()));
         if s.contains("help") && s.contains("money") {
             if let Some(n) = named {
                 return vec![Primitive::Transfer { to: n.id, amount_minor: 50_000 }];
@@ -148,5 +294,4 @@ impl MockMind {
         }
         vec![]
     }
-
 }

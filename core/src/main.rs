@@ -1,5 +1,5 @@
 use aiworld_core::llm::{list_models, load_providers};
-use aiworld_core::mind::{Brain, CacheMode, Mind, NearbyView, ReflectRequest, ResidentView};
+use aiworld_core::mind::{Brain, CacheMode, InboxView, Mind, NearbyView, ReflectRequest, ResidentView};
 use aiworld_core::mock::MockMind;
 use aiworld_core::model::{Sex, Traits, WakeReason};
 use aiworld_core::pack::Pack;
@@ -164,6 +164,14 @@ fn main() -> Result<()> {
                 diary: vec!["2019-03-05: I wanted to 'go work out' -> trained 1.5h without a gym".into(), "2019-03-08: I wanted to 'get a haircut' -> could not afford haircut (363 UAH)".into()],
                 nearby: vec![NearbyView { id: 7, name: "Ihor Kovalenko".into(), closeness: 0.2 }],
                 owns: vec![],
+                followers: 12,
+                following: 3,
+                inbox: vec![InboxView { from_id: 7, from: "Ihor Kovalenko".into(), text: "Hi Olena, are you free for coffee on Saturday?".into(), date: "2019-03-11".into() }],
+                feed: vec![],
+                my_business: None,
+                employer: None,
+                openings: vec![],
+                funding_asks: vec![],
             };
             for mind in &minds {
                 for i in 0..repeat {

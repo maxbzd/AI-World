@@ -3,6 +3,8 @@
 use serde::{Deserialize, Serialize};
 
 pub type ResidentId = u32;
+pub type BusinessId = u32;
+pub type PostId = u32;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -107,6 +109,8 @@ pub enum Activity {
 pub enum WakeReason {
     Weekly,
     Distress,
+    /// A message is waiting: the recipient is woken a few hours after it arrived.
+    Message,
 }
 
 /// The few basic actions everything else is built from. A resident wants anything in free
@@ -119,6 +123,19 @@ pub enum Primitive {
     Move { to: String },
     Say { to: ResidentId, text: String },
     Transfer { to: ResidentId, amount_minor: i64 },
+    /// A private message; reaches the recipient wherever they are.
+    Message { to: ResidentId, text: String },
+    /// A public post on the social network.
+    Post { text: String, topic: String },
+    Follow { who: ResidentId },
+    /// Open a business. `archetype` names the closest kind (see business.toml); `pitch` is the idea.
+    StartBusiness { name: String, archetype: String, pitch: String, capital_uah: f64 },
+    SeekFunding { business: BusinessId, amount_uah: f64, equity_pct: f64 },
+    Invest { business: BusinessId, amount_uah: f64 },
+    Hire { business: BusinessId, person: ResidentId, wage_uah: f64 },
+    Apply { business: BusinessId },
+    Advertise { business: BusinessId, budget_uah: f64 },
+    CloseBusiness { business: BusinessId },
     Noop,
 }
 
@@ -132,6 +149,32 @@ pub enum Delta {
     MoveTo { district: String },
     GainItem { category: String, tier: Tier, valid_days: i64 },
     SetJob { profession: Option<String>, wage_minor: i64 },
+    /// The subject sends a private message to `to`.
+    Message { to: ResidentId, text: String },
+    /// The subject publishes a post; the engagement numbers were computed by code.
+    Post { id: PostId, text: String, topic: String, likes: u32, comments: u32, new_followers: u32 },
+    Follow { target: ResidentId },
+    /// The subject founds a business. `fit` (0..1) is how well the idea suits the market, rated once.
+    FoundBusiness {
+        id: BusinessId,
+        name: String,
+        archetype: String,
+        pitch: String,
+        fit: f32,
+        capital_minor: i64,
+        district: String,
+        target_staff: u32,
+        wage_minor: i64,
+    },
+    BusinessCash { id: BusinessId, amount: i64 },
+    BusinessMarketing { id: BusinessId, boost: f32 },
+    /// What the business still asks from investors. `amount_minor <= 0` withdraws the ask.
+    FundingAsk { id: BusinessId, amount_minor: i64, equity_pct: f32 },
+    /// The subject gains an ownership share (a fraction, 0..1) of a business.
+    Stake { business: BusinessId, pct: f32 },
+    /// The subject becomes an employee of a business at a base-year monthly wage.
+    Employ { business: BusinessId, wage_minor: i64 },
+    CloseBiz { id: BusinessId },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
