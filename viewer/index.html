@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI World — Киев</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas><div id="vig"></div><div id="labels"></div>
+<div id="banner" hidden></div>
+
+<header>
+  <div>
+    <div id="date">—</div>
+    <div id="sub"><span id="alive">0</span> живых · <span id="dead">0</span> умерших · <span id="digest"></span></div>
+  </div>
+  <div class="bar g">
+    <button id="r7" class="run">+7 дней</button>
+    <button id="r30" class="run">+1 месяц</button>
+    <button id="r90" class="run">+3 месяца</button>
+    <span id="conn" class="conn off"><i></i><b>нет связи</b></span>
+  </div>
+</header>
+
+<nav class="g" aria-label="Масштаб">
+  <button data-v="planet">Планета</button>
+  <button data-v="city" aria-pressed="true">Город</button>
+  <button data-v="person">Человек</button>
+  <button data-v="live">Лента</button>
+</nav>
+
+<div id="tip" hidden></div>
+
+<div id="spark" class="g">
+  <div class="dim">Динамика (по прогонам)</div>
+  <canvas id="sparkc" width="240" height="70"></canvas>
+  <div class="legend"><span style="--c:#ffb454">медиана денег</span><span style="--c:#44e0b0">настроение</span></div>
+</div>
+
+<div id="dock">
+  <div id="feed" class="g" aria-live="polite"><div id="feedl"></div></div>
+</div>
+
+<aside class="sheet g" id="card" aria-label="Житель">
+  <button class="x" id="cx" aria-label="Закрыть">✕</button>
+  <div class="who"><i id="dot"></i><div><h2 id="nm"></h2><div class="dim" id="role"></div></div></div>
+  <div id="money"></div><div class="dim" id="wage"></div>
+  <h3>Тело</h3><div class="bars" id="body"></div>
+  <h3>Черты (Big Five)</h3><div class="bars" id="traits"></div>
+  <h3>Мысли</h3><ul class="lines" id="thoughts"></ul>
+  <h3>Дневник</h3><ul class="lines" id="diary"></ul>
+  <h3>Связи</h3><div class="rel" id="rel"></div>
+</aside>
+
+<aside class="sheet g" id="livepanel" aria-label="Лента событий">
+  <button class="x" id="lx" aria-label="Закрыть">✕</button>
+  <h2>Лента событий</h2>
+  <ul class="lines big" id="livelist"></ul>
+</aside>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

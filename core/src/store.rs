@@ -5,12 +5,23 @@ use crate::events::Event;
 use crate::time::SimTime;
 use anyhow::{Context, Result, bail};
 use rusqlite::{Connection, OptionalExtension, params};
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::path::Path;
+
+struct LlmRow {
+    kind: String,
+    model: String,
+    request: String,
+    response: String,
+}
 
 pub struct Store {
     conn: Connection,
     in_tx: Cell<bool>,
+    /// Model answers received but not yet written. They are written at commit, and also after a
+    /// rollback, so a failed run never loses answers that were already paid for.
+    pending: RefCell<HashMap<String, LlmRow>>,
 }
 
 impl Store {
@@ -52,7 +63,7 @@ impl Store {
     fn connect(path: &Path) -> Result<Store> {
         let conn = Connection::open(path).with_context(|| format!("opening {}", path.display()))?;
         conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;
-        Ok(Store { conn, in_tx: Cell::new(false) })
+        Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
     }
 
     pub fn begin(&self) -> Result<()> {
@@ -63,10 +74,25 @@ impl Store {
         Ok(())
     }
 
+    fn flush_llm(&self) -> Result<()> {
+        for (key, r) in self.pending.borrow_mut().drain() {
+            self.conn.execute(
+                "INSERT OR REPLACE INTO llm_calls (key, kind, model, request, response) VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![key, r.kind, r.model, r.request, r.response],
+            )?;
+        }
+        Ok(())
+    }
+
     pub fn commit(&self) -> Result<()> {
         if self.in_tx.get() {
+            self.flush_llm()?;
             self.conn.execute_batch("COMMIT")?;
             self.in_tx.set(false);
+        } else if !self.pending.borrow().is_empty() {
+            self.conn.execute_batch("BEGIN")?;
+            self.flush_llm()?;
+            self.conn.execute_batch("COMMIT")?;
         }
         Ok(())
     }
@@ -76,7 +102,7 @@ impl Store {
             self.conn.execute_batch("ROLLBACK")?;
             self.in_tx.set(false);
         }
-        Ok(())
+        self.commit() // writes the pending model answers in their own transaction
     }
 
     pub fn append(&self, t: SimTime, ev: &Event) -> Result<i64> {
@@ -118,6 +144,9 @@ impl Store {
 
     /// Returns (request, response) of a cached model call.
     pub fn llm_get(&self, key: &str) -> Result<Option<(String, String)>> {
+        if let Some(r) = self.pending.borrow().get(key) {
+            return Ok(Some((r.request.clone(), r.response.clone())));
+        }
         Ok(self
             .conn
             .query_row("SELECT request, response FROM llm_calls WHERE key=?1", [key], |r| Ok((r.get(0)?, r.get(1)?)))
@@ -125,15 +154,16 @@ impl Store {
     }
 
     pub fn llm_put(&self, key: &str, kind: &str, model: &str, request: &str, response: &str) -> Result<()> {
-        self.conn.execute(
-            "INSERT OR REPLACE INTO llm_calls (key, kind, model, request, response) VALUES (?1, ?2, ?3, ?4, ?5)",
-            params![key, kind, model, request, response],
-        )?;
+        self.pending.borrow_mut().insert(
+            key.to_string(),
+            LlmRow { kind: kind.into(), model: model.into(), request: request.into(), response: response.into() },
+        );
         Ok(())
     }
 
     pub fn llm_call_count(&self) -> Result<i64> {
-        Ok(self.conn.query_row("SELECT COUNT(*) FROM llm_calls", [], |r| r.get(0))?)
+        let stored: i64 = self.conn.query_row("SELECT COUNT(*) FROM llm_calls", [], |r| r.get(0))?;
+        Ok(stored + self.pending.borrow().len() as i64)
     }
 
     /// Copy every cached model call from another world file (used to replay without calling models).

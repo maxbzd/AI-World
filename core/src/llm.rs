@@ -1,0 +1,604 @@
+//! Language-model minds over OpenAI-compatible chat APIs (Groq, Google AI Studio's Gemini
+//! endpoint, and any other provider that speaks the same protocol).
+//!
+//! One call per resident per reflection: the model returns a thought, wishes and the concrete
+//! actions for each wish. Money, time and outcomes stay in code; a wish that names something the
+//! world does not sell, or that the resident cannot afford, is refused by the judge and the
+//! refusal lands in the resident's diary, so the model learns the world's limits from experience.
+
+use crate::mind::*;
+use crate::model::*;
+use crate::pack::{Pack, uah_to_minor};
+use anyhow::{Context, Result, anyhow, bail};
+use serde::Deserialize;
+use serde_json::{Map, Value, json};
+use std::collections::{BTreeMap, VecDeque};
+use std::fs::{File, OpenOptions};
+use std::io::Write;
+use std::path::Path;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use ureq::tls::{RootCerts, TlsConfig};
+
+fn d_rpm() -> u32 {
+    30
+}
+fn d_timeout() -> u64 {
+    90
+}
+fn d_max_tokens() -> u32 {
+    1500
+}
+fn d_temp() -> f64 {
+    0.8
+}
+fn d_attempts() -> u32 {
+    6
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct ProviderConfig {
+    pub name: String,
+    pub base_url: String,
+    pub model: String,
+    /// Name of the environment variable that holds the API key. The key itself never goes in files.
+    pub api_key_env: String,
+    #[serde(default = "d_rpm")]
+    pub rpm: u32,
+    #[serde(default = "d_timeout")]
+    pub timeout_secs: u64,
+    #[serde(default = "d_max_tokens")]
+    pub max_tokens: u32,
+    #[serde(default = "d_temp")]
+    pub temperature: f64,
+    #[serde(default = "d_attempts")]
+    pub max_attempts: u32,
+    /// Tokens per minute the plan allows (0 = do not limit by tokens).
+    #[serde(default)]
+    pub tpm: u32,
+    /// Extra fields merged into every request body (for example `reasoning_effort = "low"`).
+    #[serde(default)]
+    pub extra: Map<String, Value>,
+    /// Ask the model to judge social moves too. Off by default: a cheap heuristic does it.
+    #[serde(default)]
+    pub social_via_model: bool,
+}
+
+#[derive(Deserialize)]
+struct ProvidersFile {
+    mind: Vec<ProviderConfig>,
+}
+
+pub fn load_providers(path: &Path) -> Result<Vec<ProviderConfig>> {
+    let s = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+    Ok(toml::from_str::<ProvidersFile>(&s).with_context(|| format!("parsing {}", path.display()))?.mind)
+}
+
+/// What the world sells and where, as shown to the model in its (static, cacheable) system prompt.
+pub struct WorldMenu {
+    categories: Vec<(String, Vec<(Tier, f64)>)>,
+    districts: Vec<(String, String)>,
+}
+
+/// Paid automatically every month by the simulation; residents must not "buy" them.
+const AUTOMATIC: [&str; 3] = ["groceries_week", "rent_1br_month", "utilities_month"];
+
+impl WorldMenu {
+    pub fn from_pack(p: &Pack) -> Self {
+        let mut by: BTreeMap<String, Vec<(Tier, f64)>> = BTreeMap::new();
+        for it in &p.items {
+            if AUTOMATIC.contains(&it.category.as_str()) {
+                continue;
+            }
+            by.entry(it.category.clone()).or_default().push((it.tier, it.median));
+        }
+        let mut categories: Vec<_> = by.into_iter().collect();
+        for (_, v) in categories.iter_mut() {
+            v.sort_by_key(|(t, _)| *t);
+        }
+        WorldMenu { categories, districts: p.world.district.iter().map(|d| (d.id.clone(), d.name.clone())).collect() }
+    }
+
+    /// Names only, to keep every request small: provider limits are counted in tokens per minute.
+    /// Prices are learned from experience (a refusal says what the thing costs), as for real people.
+    fn text(&self) -> String {
+        let names: Vec<&str> = self.categories.iter().map(|(c, _)| c.as_str()).collect();
+        names.join(", ")
+    }
+}
+
+fn tier_name(t: Tier) -> &'static str {
+    match t {
+        Tier::Budget => "budget",
+        Tier::Standard => "standard",
+        Tier::Premium => "premium",
+    }
+}
+
+fn system_prompt(menu: &WorldMenu) -> String {
+    let districts: Vec<String> = menu.districts.iter().map(|(id, name)| format!("{id} ({name})")).collect();
+    format!(
+        "You play one resident of Kyiv, Ukraine, living an ordinary human life. The simulation moves week by week. \
+Each time, you are shown the resident's situation and you decide, in character, what they do next.\n\n\
+RULES OF THE WORLD\n\
+- Money, time, prices and outcomes are computed by the simulation, not by you. You only choose what the resident wants and tries.\n\
+- Rent, utilities and groceries are paid automatically every month. Never buy them.\n\
+- Stay in character. Personality, age, money, health, energy, mood and recent events must shape the choices. \
+Real people are inconsistent and careful with money, and mostly do ordinary things. Do not be heroic or uniformly cheerful. \
+People with little money cannot afford luxuries; tired or unwell people rest; lonely people reach out or withdraw, depending on who they are.\n\
+- If the resident is in debt, think about income first.\n\
+- Choose 0 to 3 intents for the coming days. Each intent is a short wish plus the concrete actions that carry it out. Doing nothing special is allowed.\n\n\
+ALLOWED ACTIONS (JSON objects)\n\
+{{\"kind\":\"buy\",\"category\":<category from the list below>,\"tier\":\"budget|standard|premium\"}}\n\
+{{\"kind\":\"spend_time\",\"activity\":\"sleep|exercise|socialize|relax|work_extra|study|job_search\",\"minutes\":<15-720>}}\n\
+{{\"kind\":\"move\",\"to\":<district id>}}\n\
+{{\"kind\":\"say\",\"to\":<id of a person listed under People nearby>,\"text\":<what you say>}}\n\
+{{\"kind\":\"transfer\",\"to\":<person id>,\"amount_uah\":<number>}}\n\
+Exercise is much more effective with an active gym membership. Studying raises skill, which helps in job search. \
+A job search can find a better-paid job. Extra work earns a little money at the cost of energy.\n\n\
+THINGS THAT CAN BE BOUGHT (category names; tiers budget/standard/premium, not every item has all three; prices vary, and if you cannot afford something you will find out)\n{}\n\
+DISTRICTS: {}\n\n\
+Reply with ONLY one JSON object, no prose, no markdown:\n\
+{{\"thought\":\"<one or two sentences, first person, what is on my mind>\",\"intents\":[{{\"wish\":\"<short wish>\",\"actions\":[<actions>]}}]}}",
+        menu.text(),
+        districts.join(", ")
+    )
+}
+
+fn level(x: f32) -> &'static str {
+    match x {
+        x if x < 0.25 => "very low",
+        x if x < 0.45 => "low",
+        x if x < 0.55 => "average",
+        x if x < 0.75 => "high",
+        _ => "very high",
+    }
+}
+
+fn user_prompt(req: &ReflectRequest) -> String {
+    let v = &req.view;
+    let t = &v.traits;
+    let mut s = String::new();
+    s.push_str(&format!(
+        "Date: {}\nYou are {}, a {}-year-old {}, living in the {} district of Kyiv.\n",
+        v.date,
+        v.name,
+        v.age,
+        match v.sex {
+            Sex::Female => "woman",
+            Sex::Male => "man",
+        },
+        v.district
+    ));
+    s.push_str(&format!("Occupation: {}. Cash: {:.0} UAH.\n", v.job.as_deref().unwrap_or("none"), v.cash_uah));
+    s.push_str(&format!(
+        "Body and mind (0-100): health {:.0}, energy {:.0}, fitness {:.0}, appearance {:.0}, mood {:.0}, work skill {:.0}.\n",
+        v.health, v.energy, v.fitness, v.appearance, v.mood, v.skill
+    ));
+    s.push_str(&format!(
+        "Personality: openness {}, conscientiousness {}, extraversion {}, agreeableness {}, neuroticism {}.\n",
+        level(t.openness),
+        level(t.conscientiousness),
+        level(t.extraversion),
+        level(t.agreeableness),
+        level(t.neuroticism)
+    ));
+    s.push_str(&format!("Active possessions and memberships: {}.\n", if v.owns.is_empty() { "none".to_string() } else { v.owns.join(", ") }));
+    if v.diary.is_empty() {
+        s.push_str("Recent events: nothing noted yet.\n");
+    } else {
+        s.push_str("Recent events (oldest first):\n");
+        for l in &v.diary {
+            s.push_str(&format!("- {l}\n"));
+        }
+    }
+    if v.nearby.is_empty() {
+        s.push_str("People nearby: nobody you know.\n");
+    } else {
+        s.push_str("People nearby (id, name, closeness -1..1):\n");
+        for n in &v.nearby {
+            s.push_str(&format!("- {} {} ({:+.2})\n", n.id, n.name, n.closeness));
+        }
+    }
+    if req.reason == WakeReason::Distress {
+        s.push_str("\nYou have just realised you are in financial trouble. Decide what to do about it.\n");
+    } else {
+        s.push_str("\nIt is a new week. What do you do?\n");
+    }
+    s
+}
+
+fn extract_json(content: &str) -> Result<Value> {
+    let c = content.trim();
+    let start = c.find('{').ok_or_else(|| anyhow!("no JSON object in the reply"))?;
+    let end = c.rfind('}').ok_or_else(|| anyhow!("unterminated JSON object"))?;
+    if end < start {
+        bail!("malformed JSON object");
+    }
+    serde_json::from_str(&c[start..=end]).context("reply is not valid JSON")
+}
+
+fn parse_tier(v: Option<&Value>) -> Tier {
+    match v.and_then(Value::as_str).map(str::to_lowercase).as_deref() {
+        Some("budget") => Tier::Budget,
+        Some("premium") => Tier::Premium,
+        _ => Tier::Standard,
+    }
+}
+
+fn parse_activity(s: &str) -> Option<Activity> {
+    Some(match s.trim().to_lowercase().as_str() {
+        "sleep" => Activity::Sleep,
+        "exercise" => Activity::Exercise,
+        "socialize" => Activity::Socialize,
+        "relax" => Activity::Relax,
+        "work_extra" => Activity::WorkExtra,
+        "study" => Activity::Study,
+        "job_search" => Activity::JobSearch,
+        _ => return None,
+    })
+}
+
+fn as_id(v: Option<&Value>) -> Option<u32> {
+    match v? {
+        Value::Number(n) => n.as_u64().map(|x| x as u32),
+        Value::String(s) => s.trim().parse().ok(),
+        _ => None,
+    }
+}
+
+fn as_f64(v: Option<&Value>) -> Option<f64> {
+    match v? {
+        Value::Number(n) => n.as_f64(),
+        Value::String(s) => s.trim().replace([' ', ','], "").parse().ok(),
+        _ => None,
+    }
+}
+
+/// Tolerant parser: anything it cannot make sense of becomes `Noop`, which the judge records as
+/// "nothing to do". Validity against the world (categories, money, people) is the judge's job.
+pub fn parse_action(v: &Value) -> Primitive {
+    let kind = v.get("kind").and_then(Value::as_str).unwrap_or("").trim().to_lowercase();
+    match kind.as_str() {
+        "buy" => match v.get("category").and_then(Value::as_str) {
+            Some(c) if !c.trim().is_empty() => Primitive::Buy { category: c.trim().to_string(), tier: parse_tier(v.get("tier")) },
+            _ => Primitive::Noop,
+        },
+        "spend_time" => match v.get("activity").and_then(Value::as_str).and_then(parse_activity) {
+            Some(activity) => Primitive::SpendTime { activity, minutes: as_f64(v.get("minutes")).unwrap_or(60.0) as i64 },
+            None => Primitive::Noop,
+        },
+        "move" => match v.get("to").and_then(Value::as_str) {
+            Some(to) => Primitive::Move { to: to.trim().to_string() },
+            None => Primitive::Noop,
+        },
+        "say" => match (as_id(v.get("to")), v.get("text").and_then(Value::as_str)) {
+            (Some(to), Some(text)) => Primitive::Say { to, text: text.trim().to_string() },
+            _ => Primitive::Noop,
+        },
+        "transfer" => match (as_id(v.get("to")), as_f64(v.get("amount_uah"))) {
+            (Some(to), Some(a)) => Primitive::Transfer { to, amount_minor: uah_to_minor(a) },
+            _ => Primitive::Noop,
+        },
+        _ => Primitive::Noop,
+    }
+}
+
+fn parse_actions(v: Option<&Value>) -> Vec<Primitive> {
+    v.and_then(Value::as_array).map(|a| a.iter().map(parse_action).collect()).unwrap_or_default()
+}
+
+pub fn parse_reflect(content: &str) -> Result<ReflectResponse> {
+    let v = extract_json(content)?;
+    let thought = v.get("thought").and_then(Value::as_str).unwrap_or("").trim().to_string();
+    let arr = v.get("intents").and_then(Value::as_array).ok_or_else(|| anyhow!("the reply has no 'intents' array"))?;
+    let mut intents = Vec::new();
+    let mut actions = Vec::new();
+    for it in arr.iter().take(3) {
+        match it {
+            Value::String(s) if !s.trim().is_empty() => {
+                intents.push(s.trim().to_string());
+                actions.push(vec![]);
+            }
+            Value::Object(o) => {
+                let wish = o.get("wish").or_else(|| o.get("intent")).and_then(Value::as_str).unwrap_or("").trim().to_string();
+                if wish.is_empty() {
+                    continue;
+                }
+                intents.push(wish);
+                actions.push(parse_actions(o.get("actions")));
+            }
+            _ => {}
+        }
+    }
+    if thought.is_empty() && intents.is_empty() {
+        bail!("the reply has neither a thought nor intents");
+    }
+    Ok(ReflectResponse { thought, intents, actions })
+}
+
+fn heuristic_social(req: &SocialRequest) -> f64 {
+    let c = req.view.nearby.iter().find(|n| n.id == req.to).map(|n| n.closeness as f64).unwrap_or(0.0);
+    (0.55 + 0.35 * c + 0.15 * (req.view.traits.agreeableness as f64 - 0.5)).clamp(0.05, 0.98)
+}
+
+pub struct OpenAiCompat {
+    cfg: ProviderConfig,
+    key: String,
+    url: String,
+    agent: ureq::Agent,
+    system: String,
+    next_slot: Mutex<Instant>,
+    window: Mutex<VecDeque<(Instant, u64)>>,
+    log: Option<Mutex<File>>,
+    calls: AtomicU64,
+    retries: AtomicU64,
+    parse_failures: AtomicU64,
+    errors: AtomicU64,
+    prompt_tokens: AtomicU64,
+    completion_tokens: AtomicU64,
+}
+
+impl OpenAiCompat {
+    pub fn new(cfg: ProviderConfig, menu: &WorldMenu, log_path: Option<&Path>) -> Result<Self> {
+        let key = std::env::var(&cfg.api_key_env).unwrap_or_default();
+        if key.trim().is_empty() {
+            bail!(
+                "mind '{}' needs the environment variable {} to hold its API key (PowerShell: $env:{}='...'; bash: export {}=...)",
+                cfg.name,
+                cfg.api_key_env,
+                cfg.api_key_env,
+                cfg.api_key_env
+            );
+        }
+        let agent: ureq::Agent = ureq::Agent::config_builder()
+            .tls_config(TlsConfig::builder().root_certs(RootCerts::PlatformVerifier).build())
+            .timeout_global(Some(Duration::from_secs(cfg.timeout_secs)))
+            .http_status_as_error(false)
+            .build()
+            .into();
+        let log = match log_path {
+            Some(p) => {
+                if let Some(dir) = p.parent().filter(|d| !d.as_os_str().is_empty()) {
+                    std::fs::create_dir_all(dir)?;
+                }
+                Some(Mutex::new(OpenOptions::new().create(true).append(true).open(p).with_context(|| format!("opening {}", p.display()))?))
+            }
+            None => None,
+        };
+        let url = format!("{}/chat/completions", cfg.base_url.trim_end_matches('/'));
+        Ok(OpenAiCompat {
+            key: key.trim().to_string(),
+            url,
+            agent,
+            system: system_prompt(menu),
+            next_slot: Mutex::new(Instant::now()),
+            window: Mutex::new(VecDeque::new()),
+            log,
+            calls: 0.into(),
+            retries: 0.into(),
+            parse_failures: 0.into(),
+            errors: 0.into(),
+            prompt_tokens: 0.into(),
+            completion_tokens: 0.into(),
+            cfg,
+        })
+    }
+
+    fn log_line(&self, entry: Value) {
+        if let Some(f) = &self.log {
+            if let Ok(mut f) = f.lock() {
+                let _ = writeln!(f, "{entry}");
+            }
+        }
+    }
+
+    /// Spaces calls out to stay under the provider's requests-per-minute limit.
+    fn wait_turn(&self) {
+        let gap = Duration::from_secs_f64(60.0 / self.cfg.rpm.max(1) as f64);
+        let mut next = self.next_slot.lock().unwrap();
+        let now = Instant::now();
+        if *next > now {
+            std::thread::sleep(*next - now);
+        }
+        *next = (*next).max(now) + gap;
+    }
+
+    /// Waits until the last minute's token use plus this request fits the tokens-per-minute budget.
+    fn wait_tokens(&self, estimate: u64) {
+        let tpm = self.cfg.tpm as u64;
+        if tpm == 0 {
+            return;
+        }
+        loop {
+            let wait = {
+                let mut w = self.window.lock().unwrap();
+                let now = Instant::now();
+                while w.front().is_some_and(|(t, _)| now.duration_since(*t) >= Duration::from_secs(60)) {
+                    w.pop_front();
+                }
+                let used: u64 = w.iter().map(|(_, n)| n).sum();
+                if used + estimate <= tpm || w.is_empty() {
+                    w.push_back((now, estimate));
+                    return;
+                }
+                // Wait for the oldest entry to leave the window.
+                Duration::from_secs(60).saturating_sub(now.duration_since(w.front().unwrap().0)) + Duration::from_millis(100)
+            };
+            std::thread::sleep(wait);
+        }
+    }
+
+    /// One chat completion with retries on rate limits, server errors and network trouble.
+    fn chat(&self, kind: &str, user: &str) -> Result<String> {
+        let mut body = json!({
+            "model": self.cfg.model,
+            "messages": [
+                {"role": "system", "content": self.system},
+                {"role": "user", "content": user},
+            ],
+            "temperature": self.cfg.temperature,
+            "max_tokens": self.cfg.max_tokens,
+            "response_format": {"type": "json_object"},
+        });
+        for (k, v) in &self.cfg.extra {
+            body[k.as_str()] = v.clone();
+        }
+        let body = body.to_string();
+        let estimate = (body.len() as f64 / 3.2) as u64 + 350;
+        let mut last = String::from("no attempt made");
+        for attempt in 0..self.cfg.max_attempts.max(1) {
+            self.wait_turn();
+            self.wait_tokens(estimate);
+            let t0 = Instant::now();
+            self.calls.fetch_add(1, Relaxed);
+            let backoff = Duration::from_secs((2u64 << attempt.min(5)).min(60));
+            let res = self
+                .agent
+                .post(&self.url)
+                .header("Authorization", format!("Bearer {}", self.key))
+                .header("Content-Type", "application/json")
+                .send(body.as_str());
+            let ms = t0.elapsed().as_millis() as u64;
+            let ts = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
+            let mut resp = match res {
+                Ok(r) => r,
+                Err(e) => {
+                    last = format!("network error: {e}");
+                    self.errors.fetch_add(1, Relaxed);
+                    self.log_line(json!({"ts": ts, "mind": self.cfg.name, "kind": kind, "ms": ms, "error": last}));
+                    std::thread::sleep(backoff);
+                    continue;
+                }
+            };
+            let status = resp.status().as_u16();
+            let retry_after = resp.headers().get("retry-after").and_then(|v| v.to_str().ok()).and_then(|s| s.trim().parse::<f64>().ok());
+            let text = resp.body_mut().read_to_string().unwrap_or_default();
+            if status == 200 {
+                let v: Value = serde_json::from_str(&text).context("the provider returned non-JSON")?;
+                let content = v["choices"][0]["message"]["content"].as_str().unwrap_or("").to_string();
+                let pt = v["usage"]["prompt_tokens"].as_u64().unwrap_or(0);
+                let ct = v["usage"]["completion_tokens"].as_u64().unwrap_or(0);
+                self.prompt_tokens.fetch_add(pt, Relaxed);
+                self.completion_tokens.fetch_add(ct, Relaxed);
+                self.log_line(json!({"ts": ts, "mind": self.cfg.name, "kind": kind, "ms": ms, "status": 200,
+                    "prompt_tokens": pt, "completion_tokens": ct, "finish": v["choices"][0]["finish_reason"], "content": content}));
+                return Ok(content);
+            }
+            let snippet: String = text.chars().take(300).collect();
+            self.log_line(json!({"ts": ts, "mind": self.cfg.name, "kind": kind, "ms": ms, "status": status, "error": snippet}));
+            if status == 429 || status >= 500 {
+                last = format!("HTTP {status}: {snippet}");
+                self.retries.fetch_add(1, Relaxed);
+                let wait = retry_after.map(|s| Duration::from_secs_f64(s.clamp(0.5, 120.0) + 0.5)).unwrap_or(backoff);
+                std::thread::sleep(wait);
+                continue;
+            }
+            self.errors.fetch_add(1, Relaxed);
+            if status == 401 || status == 403 {
+                bail!("{} rejected the API key (HTTP {status}): {snippet}", self.cfg.name);
+            }
+            bail!("{} returned HTTP {status}: {snippet}", self.cfg.name);
+        }
+        bail!("{} gave up after {} attempts; last error: {last}", self.cfg.name, self.cfg.max_attempts)
+    }
+
+    /// Chat plus parsing, retrying when the model's reply is unusable.
+    fn ask<T>(&self, kind: &str, user: &str, parse: impl Fn(&str) -> Result<T>) -> Result<T> {
+        let mut last = anyhow!("no attempt made");
+        for _ in 0..3 {
+            let content = self.chat(kind, user)?;
+            match parse(&content) {
+                Ok(v) => return Ok(v),
+                Err(e) => {
+                    self.parse_failures.fetch_add(1, Relaxed);
+                    self.log_line(json!({"mind": self.cfg.name, "kind": kind, "parse_error": format!("{e:#}"), "content": content}));
+                    last = e;
+                }
+            }
+        }
+        Err(last.context(format!("{} kept returning replies that could not be used for '{kind}'", self.cfg.name)))
+    }
+}
+
+impl Mind for OpenAiCompat {
+    fn name(&self) -> &str {
+        &self.cfg.name
+    }
+
+    fn reflect(&self, req: &ReflectRequest) -> Result<ReflectResponse> {
+        self.ask("reflect", &user_prompt(req), parse_reflect)
+    }
+
+    fn decompose(&self, req: &DecomposeRequest) -> Result<Vec<Primitive>> {
+        let v = &req.view;
+        let prompt = format!(
+            "{}\nThe resident wants: \"{}\"\nTurn this wish into concrete actions. Reply with ONLY {{\"actions\":[<actions>]}}.",
+            user_prompt(&ReflectRequest { view: v.clone(), reason: WakeReason::Weekly }),
+            req.intent
+        );
+        self.ask("decompose", &prompt, |c| Ok(parse_actions(extract_json(c)?.get("actions"))))
+    }
+
+    fn social(&self, req: &SocialRequest) -> Result<f64> {
+        if !self.cfg.social_via_model {
+            return Ok(heuristic_social(req));
+        }
+        let prompt = format!(
+            "{}\nYou say to person {}: \"{}\"\nHow likely is it that this lands well, given who both of you are? Reply with ONLY {{\"probability\":<0..1>}}.",
+            user_prompt(&ReflectRequest { view: req.view.clone(), reason: WakeReason::Weekly }),
+            req.to,
+            req.text
+        );
+        self.ask("social", &prompt, |c| {
+            let v = extract_json(c)?;
+            Ok(as_f64(v.get("probability")).ok_or_else(|| anyhow!("no probability"))?.clamp(0.02, 0.98))
+        })
+    }
+
+    fn usage(&self) -> Option<Usage> {
+        Some(Usage {
+            calls: self.calls.load(Relaxed),
+            retries: self.retries.load(Relaxed),
+            parse_failures: self.parse_failures.load(Relaxed),
+            errors: self.errors.load(Relaxed),
+            prompt_tokens: self.prompt_tokens.load(Relaxed),
+            completion_tokens: self.completion_tokens.load(Relaxed),
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_a_clean_reply() {
+        let r = parse_reflect(
+            r#"{"thought":"I need money.","intents":[{"wish":"get a haircut","actions":[{"kind":"buy","category":"haircut","tier":"budget"}]},
+            {"wish":"call Ihor","actions":[{"kind":"say","to":"12","text":"Hi!"},{"kind":"transfer","to":12,"amount_uah":"1 500"}]}]}"#,
+        )
+        .unwrap();
+        assert_eq!(r.intents, vec!["get a haircut", "call Ihor"]);
+        assert_eq!(r.actions[0], vec![Primitive::Buy { category: "haircut".into(), tier: Tier::Budget }]);
+        assert_eq!(r.actions[1][0], Primitive::Say { to: 12, text: "Hi!".into() });
+        assert_eq!(r.actions[1][1], Primitive::Transfer { to: 12, amount_minor: 150_000 });
+    }
+
+    #[test]
+    fn survives_fences_prose_and_junk_actions() {
+        let r = parse_reflect("Sure!\n```json\n{\"thought\":\"ok\",\"intents\":[\"rest\",{\"wish\":\"x\",\"actions\":[{\"kind\":\"teleport\"},{\"kind\":\"buy\"}]}]}\n```").unwrap();
+        assert_eq!(r.intents, vec!["rest", "x"]);
+        assert!(r.actions[0].is_empty());
+        assert_eq!(r.actions[1], vec![Primitive::Noop, Primitive::Noop]);
+    }
+
+    #[test]
+    fn rejects_empty_and_non_json() {
+        assert!(parse_reflect("I would like to rest.").is_err());
+        assert!(parse_reflect(r#"{"foo":1}"#).is_err());
+        assert!(parse_reflect(r#"{"thought":"","intents":[]}"#).is_err());
+        assert!(parse_reflect(r#"{"thought":"just thinking","intents":[]}"#).is_ok());
+    }
+}

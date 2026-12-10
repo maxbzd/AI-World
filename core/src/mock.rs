@@ -5,6 +5,7 @@
 use crate::mind::*;
 use crate::model::*;
 use crate::rng::{Rng, fnv1a};
+use anyhow::Result;
 
 pub struct MockMind;
 
@@ -17,7 +18,7 @@ impl Mind for MockMind {
         "mock-v1"
     }
 
-    fn reflect(&self, req: &ReflectRequest) -> ReflectResponse {
+    fn reflect(&self, req: &ReflectRequest) -> Result<ReflectResponse> {
         let v = &req.view;
         let h = fnv1a(serde_json::to_string(req).unwrap().as_bytes());
         let mut rng = Rng::keyed(h, &[1]);
@@ -27,10 +28,11 @@ impl Mind for MockMind {
             if v.job.is_some() {
                 intents.push("pick up extra work".to_string());
             }
-            return ReflectResponse {
+            return Ok(ReflectResponse {
                 thought: format!("Money is tight: {:.0} UAH. Something has to change.", v.cash_uah),
                 intents,
-            };
+                actions: vec![],
+            });
         }
 
         let t = &v.traits;
@@ -72,10 +74,21 @@ impl Mind for MockMind {
             let i = rng.weighted(&w);
             intents.push(c.remove(i).0);
         }
-        ReflectResponse { thought: format!("This week I want to {}.", intents.join(" and ")), intents }
+        Ok(ReflectResponse { thought: format!("This week I want to {}.", intents.join(" and ")), intents, actions: vec![] })
     }
 
-    fn decompose(&self, req: &DecomposeRequest) -> Vec<Primitive> {
+    fn decompose(&self, req: &DecomposeRequest) -> Result<Vec<Primitive>> {
+        Ok(self.decompose_inner(req))
+    }
+
+    fn social(&self, req: &SocialRequest) -> Result<f64> {
+        let c = req.view.nearby.iter().find(|n| n.id == req.to).map(|n| n.closeness as f64).unwrap_or(0.0);
+        Ok((0.55 + 0.35 * c + 0.15 * (req.view.traits.agreeableness as f64 - 0.5)).clamp(0.05, 0.98))
+    }
+}
+
+impl MockMind {
+    fn decompose_inner(&self, req: &DecomposeRequest) -> Vec<Primitive> {
         let s = req.intent.to_lowercase();
         let v = &req.view;
         let named = v.nearby.iter().find(|n| s.contains(&n.name.to_lowercase()));
@@ -136,8 +149,4 @@ impl Mind for MockMind {
         vec![]
     }
 
-    fn social(&self, req: &SocialRequest) -> f64 {
-        let c = req.view.nearby.iter().find(|n| n.id == req.to).map(|n| n.closeness as f64).unwrap_or(0.0);
-        (0.55 + 0.35 * c + 0.15 * (req.view.traits.agreeableness as f64 - 0.5)).clamp(0.05, 0.98)
-    }
 }

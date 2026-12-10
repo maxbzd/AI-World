@@ -35,10 +35,14 @@ fn stat(s: Stat, d: f32) -> Delta {
 }
 
 impl Judge<'_> {
-    pub fn resolve(&self, world: &World, who: ResidentId, intent: &str, at: SimTime) -> Result<Vec<ResolvedAction>> {
+    pub fn resolve(&self, world: &World, who: ResidentId, intent: &str, planned: &[Primitive], at: SimTime) -> Result<Vec<ResolvedAction>> {
         let me = &world.residents[&who];
         let view = world.view(who, at);
-        let prims = self.brain.decompose(self.store, &DecomposeRequest { view: view.clone(), intent: intent.to_string() })?;
+        let prims = if planned.is_empty() {
+            self.brain.decompose(self.store, &DecomposeRequest { view: view.clone(), intent: intent.to_string() })?
+        } else {
+            planned.to_vec()
+        };
         if prims.is_empty() {
             let mut a = ResolvedAction::new(Primitive::Noop);
             a.note = "this wish cannot be expressed as world actions yet".into();

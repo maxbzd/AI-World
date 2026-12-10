@@ -7,7 +7,7 @@
 
 use crate::events::Event;
 use crate::judge::Judge;
-use crate::mind::{Brain, ReflectRequest};
+use crate::mind::{Brain, ReflectRequest, ReflectResponse};
 use crate::model::*;
 use crate::pack::{Pack, Profession, uah_to_minor};
 use crate::rng::{Rng, mix};
@@ -147,18 +147,32 @@ impl Sim {
     /// model call), nothing from this run is kept and the file stays at its previous state.
     pub fn run_until(&mut self, until: SimTime) -> Result<RunStats> {
         self.stats = RunStats::default();
-        self.store.begin()?;
-        match self.run_inner(until) {
-            Ok(()) => {
-                self.store.meta_set("now", &until.0.to_string())?;
-                self.store.commit()?;
-                Ok(self.stats.clone())
-            }
-            Err(e) => {
-                self.store.rollback()?;
-                Err(e.context("run failed; the world file was left unchanged, reopen it before continuing"))
+        // The run is committed one simulated month at a time, so a long and expensive run that
+        // fails (rate limit, network) keeps everything before the failing month, and every model
+        // answer already paid for is kept in the call cache either way.
+        while self.world.now < until {
+            let chunk_end = self.world.now.next_monthly(1, 0).min(until);
+            self.store.begin()?;
+            match self.run_inner(chunk_end) {
+                Ok(()) => {
+                    self.store.meta_set("now", &chunk_end.0.to_string())?;
+                    self.store.commit()?;
+                }
+                Err(e) => {
+                    self.store.rollback()?;
+                    return Err(e.context(format!(
+                        "run failed in the month after {}; that month was rolled back (model answers already received are kept), reopen the world to continue",
+                        self.world.now.date_string()
+                    )));
+                }
             }
         }
+        Ok(self.stats.clone())
+    }
+
+    /// Usage counters of the minds, for cost and reliability reports.
+    pub fn usage(&self) -> Vec<(String, crate::mind::Usage)> {
+        self.brain.usage()
     }
 
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
@@ -282,14 +296,16 @@ impl Sim {
         let view = self.world.view(id, t);
         let resp = self.brain.reflect(&self.store, &ReflectRequest { view, reason })?;
         self.stats.reflections += 1;
-        let intents: Vec<String> = resp.intents.iter().take(3).cloned().collect();
-        self.emit(t, Event::Reflected { id, reason, thought: resp.thought, intents: intents.clone() })?;
+        let ReflectResponse { thought, intents, actions: plans } = resp;
+        let intents: Vec<String> = intents.into_iter().take(3).collect();
+        self.emit(t, Event::Reflected { id, reason, thought, intents: intents.clone() })?;
 
         let mut clock = t;
-        for intent in &intents {
+        for (i, intent) in intents.iter().enumerate() {
+            let planned: &[Primitive] = plans.get(i).map(|v| v.as_slice()).unwrap_or(&[]);
             let actions = {
                 let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
-                judge.resolve(&self.world, id, intent, clock)?
+                judge.resolve(&self.world, id, intent, planned, clock)?
             };
             let minutes: i64 = actions.iter().map(|a| a.minutes).sum();
             for a in &actions {

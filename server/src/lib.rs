@@ -1,0 +1,284 @@
+//! AI World network server: exposes one simulation to viewers over HTTP and WebSocket (localhost only).
+
+pub mod adapter;
+mod events_db;
+
+use adapter::{Paths, RunError, RunSpec};
+use axum::{
+    Json, Router,
+    extract::{Query, State, WebSocketUpgrade, ws::{Message, WebSocket}},
+    http::{HeaderMap, HeaderValue, StatusCode, header},
+    response::{IntoResponse, Response},
+    routing::{any, get, post},
+};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use tokio::sync::{broadcast, mpsc, oneshot};
+use tower_http::cors::{AllowOrigin, CorsLayer};
+use tower_http::services::ServeDir;
+
+const WS_CHUNK: i64 = 500;
+
+pub struct Config {
+    pub db: PathBuf,
+    pub pack: PathBuf,
+    pub static_dir: Option<PathBuf>,
+}
+
+enum Cmd {
+    Snapshot(oneshot::Sender<Value>),
+    Run(RunSpec, oneshot::Sender<Result<adapter::RunOutcome, RunError>>),
+}
+
+#[derive(Clone)]
+pub struct AppState {
+    paths: Paths,
+    tx: std::sync::mpsc::Sender<Cmd>,
+    running: Arc<AtomicBool>,
+    bus: broadcast::Sender<Arc<String>>,
+}
+
+/// Errors are rendered as `{"error": "..."}` with the right status.
+pub struct ApiError(StatusCode, String);
+
+impl IntoResponse for ApiError {
+    fn into_response(self) -> Response {
+        (self.0, Json(json!({"error": self.1}))).into_response()
+    }
+}
+
+fn internal(msg: impl ToString) -> ApiError {
+    ApiError(StatusCode::INTERNAL_SERVER_ERROR, msg.to_string())
+}
+
+impl AppState {
+    fn new(cfg: &Config) -> anyhow::Result<AppState> {
+        let paths = Paths { db: cfg.db.clone(), pack: cfg.pack.clone() };
+        let (tx, rx) = std::sync::mpsc::channel::<Cmd>();
+        let p = paths.clone();
+        let (ready_tx, ready_rx) = std::sync::mpsc::channel::<Result<(), String>>();
+        // `Sim` is not Sync (rusqlite), so it lives on one dedicated OS thread.
+        std::thread::Builder::new().name("sim".into()).spawn(move || {
+            // The Sim is created on this thread because it cannot be moved between threads.
+            let mut sim = match adapter::open_sim(&p.db, &p.pack) {
+                Ok(s) => {
+                    let _ = ready_tx.send(Ok(()));
+                    s
+                }
+                Err(e) => {
+                    let _ = ready_tx.send(Err(format!("{e:#}")));
+                    return;
+                }
+            };
+            while let Ok(cmd) = rx.recv() {
+                match cmd {
+                    Cmd::Snapshot(reply) => {
+                        let _ = reply.send(adapter::snapshot(&sim));
+                    }
+                    Cmd::Run(spec, reply) => {
+                        let _ = reply.send(adapter::run(&mut sim, &spec, &p.db, &p.pack));
+                    }
+                }
+            }
+        })?;
+        ready_rx.recv()?.map_err(|e| anyhow::anyhow!(e))?;
+        let (bus, _) = broadcast::channel(16384);
+        Ok(AppState { paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
+    }
+
+    async fn snapshot(&self) -> Result<Value, ApiError> {
+        let (r, rx) = oneshot::channel();
+        self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
+        rx.await.map_err(|_| internal("simulation thread is gone"))
+    }
+
+    async fn db<T: Send + 'static>(&self, f: impl FnOnce(&std::path::Path) -> Result<T, String> + Send + 'static) -> Result<T, ApiError> {
+        let db = self.paths.db.clone();
+        tokio::task::spawn_blocking(move || f(&db))
+            .await
+            .map_err(internal)?
+            .map_err(internal)
+    }
+
+    fn publish(&self, v: Value) {
+        let _ = self.bus.send(Arc::new(v.to_string()));
+    }
+
+    /// Runs the world and pushes the results to every WebSocket client.
+    async fn do_run(&self, spec: RunSpec) -> Result<Value, ApiError> {
+        if self.running.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
+            return Err(ApiError(StatusCode::CONFLICT, "a run is already in progress".into()));
+        }
+        struct Reset(Arc<AtomicBool>);
+        impl Drop for Reset {
+            fn drop(&mut self) {
+                self.0.store(false, Ordering::SeqCst);
+            }
+        }
+        let _reset = Reset(self.running.clone());
+
+        let before = self.db(events_db::last_seq).await?;
+        self.publish(json!({"type": "run_started"}));
+        let (r, rx) = oneshot::channel();
+        self.tx.send(Cmd::Run(spec, r)).map_err(|_| internal("simulation thread is gone"))?;
+        let res = rx.await.map_err(|_| internal("simulation thread is gone"))?;
+        let out = match res {
+            Ok(o) => o,
+            Err(e) => {
+                let (code, msg) = match e {
+                    RunError::BadRequest(m) => (StatusCode::BAD_REQUEST, m),
+                    RunError::Failed(m) => (StatusCode::INTERNAL_SERVER_ERROR, m),
+                };
+                self.publish(json!({"type": "run_failed", "error": msg}));
+                return Err(ApiError(code, msg));
+            }
+        };
+
+        let mut after = before;
+        loop {
+            let a = after;
+            let (evs, last) = self.db(move |db| events_db::events_after(db, a, WS_CHUNK)).await?;
+            if evs.is_empty() {
+                break;
+            }
+            after = last;
+            self.publish(json!({"type": "events", "events": evs, "last_seq": last}));
+        }
+        let world = self.snapshot().await?;
+        self.publish(json!({"type": "state", "world": world}));
+        let stats = out.stats.clone();
+        self.publish(json!({"type": "run_finished", "stats": stats}));
+        Ok(json!({"from": out.from, "to": out.to, "stats": out.stats}))
+    }
+}
+
+async fn api_world(State(s): State<AppState>) -> Result<Json<Value>, ApiError> {
+    Ok(Json(s.snapshot().await?))
+}
+
+#[derive(Deserialize)]
+struct EventsQuery {
+    after: Option<i64>,
+    limit: Option<i64>,
+}
+
+async fn api_events(State(s): State<AppState>, Query(q): Query<EventsQuery>) -> Result<Json<Value>, ApiError> {
+    let after = q.after.unwrap_or(0);
+    let limit = q.limit.unwrap_or(500);
+    if after < 0 || !(1..=5000).contains(&limit) {
+        return Err(ApiError(StatusCode::BAD_REQUEST, "after must be >= 0 and limit within 1..=5000".into()));
+    }
+    let (events, last_seq) = s.db(move |db| events_db::events_after(db, after, limit)).await?;
+    Ok(Json(json!({"events": events, "last_seq": last_seq})))
+}
+
+async fn api_run(State(s): State<AppState>, body: Result<Json<RunSpec>, axum::extract::rejection::JsonRejection>) -> Result<Json<Value>, ApiError> {
+    let Json(spec) = body.map_err(|e| ApiError(StatusCode::BAD_REQUEST, e.body_text()))?;
+    Ok(Json(s.do_run(spec).await?))
+}
+
+async fn api_not_found() -> ApiError {
+    ApiError(StatusCode::NOT_FOUND, "no such API endpoint".into())
+}
+
+fn origin_allowed(origin: &str) -> bool {
+    ["http://localhost", "http://127.0.0.1"].iter().any(|base| match origin.strip_prefix(base) {
+        Some("") => true,
+        Some(rest) => rest.strip_prefix(':').is_some_and(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit())),
+        None => false,
+    })
+}
+
+async fn ws_handler(State(s): State<AppState>, headers: HeaderMap, ws: WebSocketUpgrade) -> Response {
+    if let Some(o) = headers.get(header::ORIGIN)
+        && !o.to_str().is_ok_and(origin_allowed)
+    {
+        return ApiError(StatusCode::FORBIDDEN, "origin not allowed".into()).into_response();
+    }
+    ws.on_upgrade(move |sock| ws_session(s, sock))
+}
+
+async fn ws_session(s: AppState, mut sock: WebSocket) {
+    let mut bus = s.bus.subscribe();
+    let (own_tx, mut own_rx) = mpsc::channel::<String>(16);
+    let last = s.db(events_db::last_seq).await.unwrap_or(0);
+    if sock.send(Message::Text(json!({"type": "hello", "last_seq": last}).to_string().into())).await.is_err() {
+        return;
+    }
+    loop {
+        tokio::select! {
+            m = bus.recv() => match m {
+                Ok(text) => {
+                    if sock.send(Message::Text(text.as_str().into())).await.is_err() { return; }
+                }
+                Err(broadcast::error::RecvError::Lagged(n)) => {
+                    let msg = json!({"type": "lagged", "missed": n}).to_string();
+                    if sock.send(Message::Text(msg.into())).await.is_err() { return; }
+                }
+                Err(_) => return,
+            },
+            Some(text) = own_rx.recv() => {
+                if sock.send(Message::Text(text.into())).await.is_err() { return; }
+            }
+            incoming = sock.recv() => match incoming {
+                Some(Ok(Message::Text(t))) => {
+                    let v: Value = match serde_json::from_str(t.as_str()) {
+                        Ok(v) => v,
+                        Err(e) => { let _ = own_tx.send(json!({"type": "error", "error": format!("bad json: {e}")}).to_string()).await; continue; }
+                    };
+                    if v.get("type").and_then(Value::as_str) == Some("run") {
+                        match serde_json::from_value::<RunSpec>(v) {
+                            Ok(spec) => {
+                                let s2 = s.clone();
+                                let tx = own_tx.clone();
+                                tokio::spawn(async move {
+                                    if let Err(ApiError(_, msg)) = s2.do_run(spec).await {
+                                        let _ = tx.send(json!({"type": "error", "error": msg}).to_string()).await;
+                                    }
+                                });
+                            }
+                            Err(e) => { let _ = own_tx.send(json!({"type": "error", "error": e.to_string()}).to_string()).await; }
+                        }
+                    } else {
+                        let _ = own_tx.send(json!({"type": "error", "error": "unknown message type"}).to_string()).await;
+                    }
+                }
+                Some(Ok(Message::Close(_))) | None | Some(Err(_)) => return,
+                Some(Ok(_)) => {}
+            },
+        }
+    }
+}
+
+pub fn build_app(cfg: &Config) -> anyhow::Result<Router> {
+    let state = AppState::new(cfg)?;
+    let cors = CorsLayer::new()
+        .allow_origin(AllowOrigin::predicate(|o: &HeaderValue, _| o.to_str().is_ok_and(origin_allowed)))
+        .allow_methods([axum::http::Method::GET, axum::http::Method::POST, axum::http::Method::OPTIONS])
+        .allow_headers([header::CONTENT_TYPE]);
+    let mut app = Router::new()
+        .route("/api/world", get(api_world))
+        .route("/api/events", get(api_events))
+        .route("/api/run", post(api_run))
+        .route("/api/{*rest}", any(api_not_found))
+        .route("/ws", get(ws_handler))
+        .with_state(state);
+    if let Some(dir) = &cfg.static_dir {
+        if dir.is_dir() {
+            app = app.fallback_service(ServeDir::new(dir));
+        } else {
+            tracing::warn!("static dir {} does not exist, not serving files", dir.display());
+        }
+    }
+    Ok(app.layer(cors))
+}
+
+/// Serves until the listener's task is dropped. The listener should be bound to 127.0.0.1.
+pub async fn serve(cfg: Config, listener: tokio::net::TcpListener) -> anyhow::Result<()> {
+    let app = build_app(&cfg)?;
+    axum::serve(listener, app).await?;
+    Ok(())
+}

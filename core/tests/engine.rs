@@ -101,15 +101,15 @@ fn fork_continues_identically_unless_reseeded() {
 struct PanicMind;
 impl Mind for PanicMind {
     fn name(&self) -> &str {
-        "panic"
+        "mock-v1" // same cache identity as the mind that recorded the calls
     }
-    fn reflect(&self, _: &ReflectRequest) -> ReflectResponse {
+    fn reflect(&self, _: &ReflectRequest) -> anyhow::Result<ReflectResponse> {
         panic!("the model must not be called during replay")
     }
-    fn decompose(&self, _: &DecomposeRequest) -> Vec<Primitive> {
+    fn decompose(&self, _: &DecomposeRequest) -> anyhow::Result<Vec<Primitive>> {
         panic!("the model must not be called during replay")
     }
-    fn social(&self, _: &SocialRequest) -> f64 {
+    fn social(&self, _: &SocialRequest) -> anyhow::Result<f64> {
         panic!("the model must not be called during replay")
     }
 }

@@ -1,0 +1,52 @@
+# Minds (language models) that can play residents. No secrets here: each entry names the
+# environment variable that holds its API key.
+#
+#   PowerShell:  $env:GROQ_API_KEY = "..."      $env:GOOGLE_API_KEY = "..."
+#   bash:        export GROQ_API_KEY=...        export GOOGLE_API_KEY=...
+#
+# Use one with --mind NAME, or share the population between several with --mind mix:NAME1,NAME2
+# (resident N is played by mind (N-1) mod count: the same people with different brains).
+# rpm / tpm = requests and tokens per minute the plan allows; the client spaces calls to stay
+# under them (Groq's free tier showed 8000 tokens per minute and 1000 requests per day on gpt-oss-20b).
+
+[[mind]]
+name = "groq-gpt-oss-20b"
+base_url = "https://api.groq.com/openai/v1"
+model = "openai/gpt-oss-20b"
+api_key_env = "GROQ_API_KEY"
+rpm = 30
+tpm = 7000
+extra = { reasoning_effort = "low" }
+
+[[mind]]
+name = "groq-gpt-oss-120b"
+base_url = "https://api.groq.com/openai/v1"
+model = "openai/gpt-oss-120b"
+api_key_env = "GROQ_API_KEY"
+rpm = 30
+tpm = 7000
+extra = { reasoning_effort = "low" }
+
+[[mind]]
+name = "groq-qwen3.8-27b"
+base_url = "https://api.groq.com/openai/v1"
+model = "qwen/qwen3.8-27b"
+api_key_env = "GROQ_API_KEY"
+rpm = 30
+tpm = 5000
+
+[[mind]]
+name = "gemini-flash-lite"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-3.5-flash-lite"
+api_key_env = "GOOGLE_API_KEY"
+rpm = 15
+tpm = 200000
+
+[[mind]]
+name = "gemini-flash"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-3.5-flash"
+api_key_env = "GOOGLE_API_KEY"
+rpm = 10
+tpm = 200000

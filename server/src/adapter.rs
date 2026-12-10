@@ -1,0 +1,136 @@
+//! The only module that touches the `aiworld_core` simulation API. Everything else in the server
+//! works with plain `serde_json::Value`s and the small types below.
+
+use aiworld_core::mind::{Brain, CacheMode};
+use aiworld_core::mock::MockMind;
+use aiworld_core::pack::Pack;
+use aiworld_core::sim::Sim;
+use aiworld_core::time::SimTime;
+use serde_json::{Value, json};
+use std::path::{Path, PathBuf};
+
+/// What the client asked for in a run. Exactly one field must be set.
+#[derive(Clone, Debug, Default, serde::Deserialize)]
+pub struct RunSpec {
+    pub days: Option<i64>,
+    pub months: Option<u32>,
+    pub until: Option<String>,
+}
+
+pub struct RunOutcome {
+    pub from: String,
+    pub to: String,
+    pub stats: Value,
+}
+
+#[derive(Debug)]
+pub enum RunError {
+    /// The request itself is wrong (bad date, nothing to run).
+    BadRequest(String),
+    /// The run started and failed; the sim was reopened from the file.
+    Failed(String),
+}
+
+fn brain() -> Brain {
+    Brain::new(Box::new(MockMind), CacheMode::Record)
+}
+
+pub fn open_sim(db: &Path, pack_dir: &Path) -> anyhow::Result<Sim> {
+    Sim::open(db, Pack::load(pack_dir)?, brain())
+}
+
+/// "YYYY-MM-DD HH:MM" for a raw event time.
+pub fn format_time(t: i64) -> String {
+    let st = SimTime(t);
+    let m = st.minute_of_day();
+    format!("{} {:02}:{:02}", st.date_string(), m / 60, m % 60)
+}
+
+pub fn snapshot(sim: &Sim) -> Value {
+    let w = &sim.world;
+    let districts: Vec<Value> = sim.pack.world.district.iter().map(|d| json!({"id": d.id, "name": d.name})).collect();
+    let residents: Vec<Value> = w
+        .residents
+        .values()
+        .map(|r| {
+            let relations: Vec<Value> = r.relations.iter().map(|(id, c)| json!({"with": id, "closeness": c})).collect();
+            json!({
+                "id": r.id,
+                "name": r.name,
+                "sex": serde_json::to_value(r.sex).unwrap_or(Value::Null),
+                "age": r.age(w.now),
+                "alive": r.alive,
+                "district": r.district,
+                "profession": r.profession,
+                "cash_uah": r.cash_minor as f64 / 100.0,
+                "wage_uah": r.wage_minor as f64 / 100.0,
+                "lifestyle": serde_json::to_value(r.lifestyle).unwrap_or(Value::Null),
+                "body": serde_json::to_value(r.body).unwrap_or(Value::Null),
+                "traits": serde_json::to_value(r.traits).unwrap_or(Value::Null),
+                "skill": r.skill,
+                "relations": relations,
+                "diary": r.diary,
+            })
+        })
+        .collect();
+    json!({
+        "seed": w.seed,
+        "now_minutes": w.now.0,
+        "date": w.now.date_string(),
+        "digest": format!("{:016x}", w.digest()),
+        "districts": districts,
+        "residents": residents,
+    })
+}
+
+/// Runs the world. On a failed run the core leaves the file unchanged but the in-memory state is
+/// stale, so the sim is reopened from the file.
+pub fn run(sim: &mut Sim, spec: &RunSpec, db: &Path, pack_dir: &Path) -> Result<RunOutcome, RunError> {
+    let from = sim.world.now;
+    let given = spec.days.is_some() as u8 + spec.months.is_some() as u8 + spec.until.is_some() as u8;
+    if given != 1 {
+        return Err(RunError::BadRequest("specify exactly one of: days, months, until".into()));
+    }
+    if spec.days.is_some_and(|d| d > 36_500) || spec.months.is_some_and(|m| m > 1_200) {
+        return Err(RunError::BadRequest("run too long: at most 36500 days or 1200 months".into()));
+    }
+    let target = if let Some(n) = spec.days {
+        from.plus_days(n)
+    } else if let Some(m) = spec.months {
+        let (y, mo, d) = from.ymd();
+        let total = (y * 12 + mo as i32 - 1) + m as i32;
+        SimTime::from_ymd(total / 12, (total % 12) as u32 + 1, d.min(28))
+    } else {
+        let s = spec.until.as_deref().unwrap_or_default();
+        SimTime::parse(s).ok_or_else(|| RunError::BadRequest(format!("cannot parse date '{s}', expected YYYY-MM-DD")))?
+    };
+    if target <= from {
+        return Err(RunError::BadRequest(format!("world is already at {}, target {} is not later", from.date_string(), target.date_string())));
+    }
+    match sim.run_until(target) {
+        Ok(st) => Ok(RunOutcome {
+            from: from.date_string(),
+            to: target.date_string(),
+            stats: json!({
+                "reflections": st.reflections,
+                "actions_ok": st.actions_ok,
+                "actions_refused": st.actions_refused,
+                "deaths": st.deaths,
+                "distress": st.distress,
+                "events": st.events,
+            }),
+        }),
+        Err(e) => {
+            if let Ok(fresh) = open_sim(db, pack_dir) {
+                *sim = fresh;
+            }
+            Err(RunError::Failed(format!("{e:#}")))
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct Paths {
+    pub db: PathBuf,
+    pub pack: PathBuf,
+}

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aiworld-analysis"
+version = "0.1.0"
+description = "Анализ экспериментов AI World: чтение файла мира (SQLite), метрики, сравнение форков"
+requires-python = ">=3.11"
+dependencies = ["pandas>=2.0", "numpy>=1.26", "matplotlib>=3.8", "duckdb>=1.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["aiworld_analysis"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

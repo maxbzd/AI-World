@@ -1,11 +1,13 @@
-# Professions with gross monthly wages in UAH, base year 2019.
-# ALL WAGES ARE PLACEHOLDERS (see world.toml). hireable = false means a resident cannot find
+# Professions with gross monthly wages in UAH, base year 2019, Kyiv. hireable = false means a resident cannot find
 # this status by job searching (student, unemployed, pensioner).
+# Honesty: every wage is an author estimate (provenance = placeholder), NOT verified. A web search for Kyiv 2019 wages
+# by activity found no readable official Kyiv-by-profession table; only an unverified snippet that Kyivstat reported
+# an all-activity average of about 16,249 UAH for July 2019 (not used as a source here). Replace via the price pipeline.
 
 [[profession]]
 id = "software_developer"
 title = "Software developer"
-weight = 0.05
+weight = 0.04
 min_age = 20
 max_age = 55
 wage_median = 60000.0
@@ -14,9 +16,20 @@ hireable = true
 provenance = "placeholder"
 
 [[profession]]
+id = "it_support"
+title = "IT support / sysadmin"
+weight = 0.015
+min_age = 20
+max_age = 55
+wage_median = 22000.0
+wage_sigma = 0.4
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
 id = "engineer"
 title = "Engineer"
-weight = 0.06
+weight = 0.05
 min_age = 22
 max_age = 65
 wage_median = 18000.0
@@ -26,8 +39,8 @@ provenance = "placeholder"
 
 [[profession]]
 id = "teacher"
-title = "Teacher"
-weight = 0.06
+title = "School teacher"
+weight = 0.05
 min_age = 22
 max_age = 65
 wage_median = 8000.0
@@ -36,9 +49,31 @@ hireable = true
 provenance = "placeholder"
 
 [[profession]]
+id = "university_lecturer"
+title = "University lecturer"
+weight = 0.01
+min_age = 25
+max_age = 70
+wage_median = 11000.0
+wage_sigma = 0.3
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "kindergarten_worker"
+title = "Kindergarten teacher"
+weight = 0.01
+min_age = 20
+max_age = 62
+wage_median = 6500.0
+wage_sigma = 0.2
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
 id = "nurse"
 title = "Nurse"
-weight = 0.04
+weight = 0.025
 min_age = 20
 max_age = 65
 wage_median = 8000.0
@@ -47,9 +82,42 @@ hireable = true
 provenance = "placeholder"
 
 [[profession]]
+id = "doctor"
+title = "Physician"
+weight = 0.02
+min_age = 24
+max_age = 70
+wage_median = 14000.0
+wage_sigma = 0.45
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "dentist"
+title = "Dentist"
+weight = 0.005
+min_age = 24
+max_age = 65
+wage_median = 30000.0
+wage_sigma = 0.6
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "pharmacist"
+title = "Pharmacist"
+weight = 0.008
+min_age = 22
+max_age = 65
+wage_median = 11000.0
+wage_sigma = 0.3
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
 id = "driver"
 title = "Driver"
-weight = 0.07
+weight = 0.04
 min_age = 21
 max_age = 65
 wage_median = 12000.0
@@ -58,9 +126,31 @@ hireable = true
 provenance = "placeholder"
 
 [[profession]]
+id = "taxi_driver"
+title = "Taxi driver"
+weight = 0.01
+min_age = 21
+max_age = 65
+wage_median = 14000.0
+wage_sigma = 0.4
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "courier"
+title = "Courier / delivery"
+weight = 0.01
+min_age = 18
+max_age = 50
+wage_median = 12000.0
+wage_sigma = 0.3
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
 id = "shop_assistant"
 title = "Shop assistant"
-weight = 0.1
+weight = 0.06
 min_age = 18
 max_age = 60
 wage_median = 9000.0
@@ -69,9 +159,20 @@ hireable = true
 provenance = "placeholder"
 
 [[profession]]
+id = "cashier"
+title = "Cashier"
+weight = 0.02
+min_age = 18
+max_age = 60
+wage_median = 7500.0
+wage_sigma = 0.2
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
 id = "waiter"
-title = "Waiter"
-weight = 0.04
+title = "Waiter / bartender"
+weight = 0.025
 min_age = 18
 max_age = 45
 wage_median = 8500.0
@@ -80,9 +181,20 @@ hireable = true
 provenance = "placeholder"
 
 [[profession]]
+id = "cook"
+title = "Cook / chef"
+weight = 0.015
+min_age = 20
+max_age = 60
+wage_median = 11000.0
+wage_sigma = 0.35
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
 id = "office_worker"
 title = "Office worker"
-weight = 0.12
+weight = 0.07
 min_age = 20
 max_age = 62
 wage_median = 14000.0
@@ -91,13 +203,222 @@ hireable = true
 provenance = "placeholder"
 
 [[profession]]
+id = "accountant"
+title = "Accountant"
+weight = 0.02
+min_age = 22
+max_age = 65
+wage_median = 15000.0
+wage_sigma = 0.4
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "manager"
+title = "Manager / team lead"
+weight = 0.025
+min_age = 25
+max_age = 62
+wage_median = 25000.0
+wage_sigma = 0.5
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "sales_manager"
+title = "Sales manager"
+weight = 0.02
+min_age = 20
+max_age = 60
+wage_median = 18000.0
+wage_sigma = 0.5
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "marketer"
+title = "Marketer / SMM"
+weight = 0.01
+min_age = 20
+max_age = 50
+wage_median = 18000.0
+wage_sigma = 0.5
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "lawyer"
+title = "Lawyer"
+weight = 0.008
+min_age = 24
+max_age = 70
+wage_median = 22000.0
+wage_sigma = 0.6
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "bank_clerk"
+title = "Bank clerk"
+weight = 0.01
+min_age = 20
+max_age = 60
+wage_median = 16000.0
+wage_sigma = 0.35
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "civil_servant"
+title = "Civil servant"
+weight = 0.025
+min_age = 22
+max_age = 65
+wage_median = 11000.0
+wage_sigma = 0.3
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "police_officer"
+title = "Police officer"
+weight = 0.01
+min_age = 20
+max_age = 55
+wage_median = 10000.0
+wage_sigma = 0.2
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "military"
+title = "Military servicemember"
+weight = 0.01
+min_age = 19
+max_age = 60
+wage_median = 9500.0
+wage_sigma = 0.3
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "builder"
+title = "Construction worker"
+weight = 0.03
+min_age = 20
+max_age = 60
+wage_median = 13000.0
+wage_sigma = 0.35
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "repairman"
+title = "Plumber / electrician / handyman"
+weight = 0.015
+min_age = 20
+max_age = 65
+wage_median = 13000.0
+wage_sigma = 0.4
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "factory_worker"
+title = "Factory worker"
+weight = 0.03
+min_age = 18
+max_age = 62
+wage_median = 10000.0
+wage_sigma = 0.3
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "security_guard"
+title = "Security guard"
+weight = 0.015
+min_age = 20
+max_age = 65
+wage_median = 7500.0
+wage_sigma = 0.25
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "cleaner"
+title = "Cleaner / janitor"
+weight = 0.012
+min_age = 18
+max_age = 70
+wage_median = 5500.0
+wage_sigma = 0.2
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "hairdresser_beauty"
+title = "Hairdresser / beauty master"
+weight = 0.01
+min_age = 18
+max_age = 60
+wage_median = 10000.0
+wage_sigma = 0.5
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "artist_designer"
+title = "Designer / artist"
+weight = 0.01
+min_age = 20
+max_age = 60
+wage_median = 16000.0
+wage_sigma = 0.6
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "journalist"
+title = "Journalist / editor"
+weight = 0.005
+min_age = 20
+max_age = 65
+wage_median = 12000.0
+wage_sigma = 0.5
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
 id = "entrepreneur"
-title = "Entrepreneur"
-weight = 0.06
+title = "Entrepreneur (self-employed)"
+weight = 0.05
 min_age = 24
 max_age = 70
 wage_median = 25000.0
 wage_sigma = 0.8
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "freelancer"
+title = "Freelancer (non-IT)"
+weight = 0.01
+min_age = 20
+max_age = 60
+wage_median = 12000.0
+wage_sigma = 0.7
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "farmer_agri"
+title = "Agricultural worker"
+weight = 0.005
+min_age = 18
+max_age = 65
+wage_median = 8500.0
+wage_sigma = 0.3
 hireable = true
 provenance = "placeholder"
 

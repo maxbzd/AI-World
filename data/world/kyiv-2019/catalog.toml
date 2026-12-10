@@ -1,6 +1,6 @@
-# Catalog of things that can be bought. Prices are in UAH, base year 2019, city average.
-# ALL ENTRIES ARE PLACEHOLDERS (see world.toml). The price pipeline replaces them; provenance
-# records which are real, derived from data, proposed by a model and validated, or still guesses.
+# Catalog of things that can be bought. Prices are in UAH, base year 2019, Kyiv average.
+# Provenance is honest: 'placeholder' = author estimate, NOT verified (confidence 0.1). Only entries with a
+# concrete named source are 'derived'/'real'. See data/taxonomy/categories.md for the category map.
 
 [[item]]
 category = "groceries_week"
@@ -9,8 +9,10 @@ unit = "week"
 median = 700.0
 sigma = 0.2
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
+minutes = 90
+effects = { energy = 3.0 }
 
 [[item]]
 category = "groceries_week"
@@ -19,8 +21,10 @@ unit = "week"
 median = 1100.0
 sigma = 0.2
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
+minutes = 90
+effects = { energy = 4.0, mood = 1.0 }
 
 [[item]]
 category = "groceries_week"
@@ -29,8 +33,141 @@ unit = "week"
 median = 2200.0
 sigma = 0.25
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
+minutes = 90
+effects = { energy = 5.0, mood = 2.0 }
+
+[[item]]
+category = "restaurant_meal"
+tier = "budget"
+unit = "visit"
+median = 120.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 75
+effects = { energy = 4.0, mood = 2.0 }
+
+[[item]]
+category = "restaurant_meal"
+tier = "standard"
+unit = "visit"
+median = 350.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 75
+effects = { energy = 5.0, mood = 4.0 }
+
+[[item]]
+category = "restaurant_meal"
+tier = "premium"
+unit = "visit"
+median = 1200.0
+sigma = 0.45
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 75
+effects = { energy = 6.0, mood = 7.0 }
+
+[[item]]
+category = "fast_food_meal"
+tier = "standard"
+unit = "visit"
+median = 130.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+effects = { energy = 5.0, mood = 2.0 }
+
+[[item]]
+category = "coffee_cafe"
+tier = "standard"
+unit = "visit"
+median = 60.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 20
+effects = { energy = 3.0, mood = 2.0 }
+
+[[item]]
+category = "food_delivery"
+tier = "standard"
+unit = "order"
+median = 280.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 15
+effects = { energy = 5.0, mood = 3.0 }
+
+[[item]]
+category = "alcohol_evening"
+tier = "standard"
+unit = "evening"
+median = 450.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+effects = { mood = 6.0, health = -1.0 }
+
+[[item]]
+category = "cigarettes_pack"
+tier = "standard"
+unit = "pack"
+median = 40.0
+sigma = 0.25
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10
+effects = { mood = 1.0, health = -0.3 }
+
+[[item]]
+category = "organic_diet_week"
+tier = "standard"
+unit = "week"
+median = 1500.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { health = 2.5 }
+
+[[item]]
+category = "birthday_cake"
+tier = "standard"
+unit = "item"
+median = 450.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 20
+effects = { mood = 3.0 }
+
+[[item]]
+category = "catering_event"
+tier = "standard"
+unit = "event"
+median = 20000.0
+sigma = 0.45
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+effects = { mood = 6.0 }
 
 [[item]]
 category = "rent_1br_month"
@@ -39,8 +176,12 @@ unit = "month"
 median = 6500.0
 sigma = 0.3
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
+minutes = 120
+owned = true
+valid_days = 30
+effects = { mood = 0.5 }
 
 [[item]]
 category = "rent_1br_month"
@@ -49,8 +190,12 @@ unit = "month"
 median = 9500.0
 sigma = 0.3
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
+minutes = 120
+owned = true
+valid_days = 30
+effects = { mood = 1.0 }
 
 [[item]]
 category = "rent_1br_month"
@@ -59,8 +204,132 @@ unit = "month"
 median = 20000.0
 sigma = 0.35
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
+minutes = 120
+owned = true
+valid_days = 30
+effects = { mood = 2.0 }
+
+[[item]]
+category = "rent_room_month"
+tier = "standard"
+unit = "month"
+median = 5000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+valid_days = 30
+effects = { mood = 0.5 }
+
+[[item]]
+category = "rent_2br_month"
+tier = "budget"
+unit = "month"
+median = 9500.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+valid_days = 30
+effects = { mood = 1.0 }
+
+[[item]]
+category = "rent_2br_month"
+tier = "standard"
+unit = "month"
+median = 14000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+valid_days = 30
+effects = { mood = 1.5 }
+
+[[item]]
+category = "rent_2br_month"
+tier = "premium"
+unit = "month"
+median = 32000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+valid_days = 30
+effects = { mood = 3.0 }
+
+[[item]]
+category = "apartment_buy_1br"
+tier = "budget"
+unit = "apartment"
+median = 900000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 480
+owned = true
+effects = { mood = 6.0 }
+
+[[item]]
+category = "apartment_buy_1br"
+tier = "standard"
+unit = "apartment"
+median = 1500000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 480
+owned = true
+effects = { mood = 8.0 }
+
+[[item]]
+category = "apartment_buy_1br"
+tier = "premium"
+unit = "apartment"
+median = 3500000.0
+sigma = 0.39999999999999997
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 480
+owned = true
+effects = { mood = 10.0 }
+
+[[item]]
+category = "apartment_buy_2br"
+tier = "standard"
+unit = "apartment"
+median = 2200000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 480
+owned = true
+effects = { mood = 9.0 }
+
+[[item]]
+category = "mortgage_downpayment"
+tier = "standard"
+unit = "payment"
+median = 400000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+effects = { mood = 3.0 }
 
 [[item]]
 category = "utilities_month"
@@ -69,8 +338,993 @@ unit = "month"
 median = 1800.0
 sigma = 0.2
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
+minutes = 15
+owned = true
+valid_days = 30
+
+[[item]]
+category = "internet_home_month"
+tier = "standard"
+unit = "month"
+median = 180.0
+sigma = 0.25
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10
+owned = true
+valid_days = 30
+effects = { mood = 1.0 }
+
+[[item]]
+category = "mobile_plan_month"
+tier = "budget"
+unit = "month"
+median = 80.0
+sigma = 0.25
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10
+owned = true
+valid_days = 30
+effects = { mood = 0.3 }
+
+[[item]]
+category = "mobile_plan_month"
+tier = "standard"
+unit = "month"
+median = 150.0
+sigma = 0.25
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10
+owned = true
+valid_days = 30
+effects = { mood = 0.6 }
+
+[[item]]
+category = "mobile_plan_month"
+tier = "premium"
+unit = "month"
+median = 350.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10
+owned = true
+valid_days = 30
+effects = { mood = 1.0 }
+
+[[item]]
+category = "tv_streaming_month"
+tier = "standard"
+unit = "month"
+median = 150.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+valid_days = 30
+effects = { mood = 1.5 }
+
+[[item]]
+category = "furniture_set"
+tier = "standard"
+unit = "set"
+median = 25000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+owned = true
+effects = { mood = 4.0 }
+
+[[item]]
+category = "sofa"
+tier = "standard"
+unit = "item"
+median = 14000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+effects = { mood = 3.0 }
+
+[[item]]
+category = "mattress_bed"
+tier = "standard"
+unit = "item"
+median = 9000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { energy = 3.0, health = 1.0 }
+
+[[item]]
+category = "refrigerator"
+tier = "standard"
+unit = "item"
+median = 13000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+effects = { mood = 2.0 }
+
+[[item]]
+category = "washing_machine"
+tier = "standard"
+unit = "item"
+median = 10000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+effects = { mood = 2.0 }
+
+[[item]]
+category = "kitchen_appliances"
+tier = "standard"
+unit = "set"
+median = 5000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { mood = 2.0 }
+
+[[item]]
+category = "air_conditioner_install"
+tier = "standard"
+unit = "item"
+median = 14000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+owned = true
+effects = { mood = 3.0, energy = 2.0 }
+
+[[item]]
+category = "home_repair_cosmetic_m2"
+tier = "standard"
+unit = "m2"
+median = 3000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 480
+effects = { mood = 0.3 }
+
+[[item]]
+category = "home_repair_major_m2"
+tier = "standard"
+unit = "m2"
+median = 6000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 480
+effects = { mood = 0.5 }
+
+[[item]]
+category = "plumber_visit"
+tier = "standard"
+unit = "visit"
+median = 600.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+effects = { mood = 2.0 }
+
+[[item]]
+category = "electrician_visit"
+tier = "standard"
+unit = "visit"
+median = 600.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+effects = { mood = 2.0 }
+
+[[item]]
+category = "cleaning_service"
+tier = "standard"
+unit = "visit"
+median = 900.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+effects = { mood = 3.0 }
+
+[[item]]
+category = "moving_service"
+tier = "standard"
+unit = "move"
+median = 4000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 360
+
+[[item]]
+category = "home_security_alarm"
+tier = "standard"
+unit = "system"
+median = 5000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+effects = { mood = 2.0 }
+
+[[item]]
+category = "home_insurance_year"
+tier = "standard"
+unit = "year"
+median = 600.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+owned = true
+valid_days = 365
+effects = { mood = 1.0 }
+
+[[item]]
+category = "garden_dacha_plot"
+tier = "standard"
+unit = "plot"
+median = 150000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 480
+owned = true
+effects = { mood = 5.0, health = 1.0 }
+
+[[item]]
+category = "transit_pass_month"
+tier = "budget"
+unit = "month"
+median = 300.0
+sigma = 0.15
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+valid_days = 30
+effects = { energy = -1.0 }
+
+[[item]]
+category = "transit_pass_month"
+tier = "standard"
+unit = "month"
+median = 450.0
+sigma = 0.15
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+valid_days = 30
+effects = { energy = -1.0 }
+
+[[item]]
+category = "transit_pass_month"
+tier = "premium"
+unit = "month"
+median = 700.0
+sigma = 0.2
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+valid_days = 30
+effects = { energy = 0.0 }
+
+[[item]]
+category = "taxi_ride"
+tier = "budget"
+unit = "ride"
+median = 70.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 25
+effects = { energy = 1.0 }
+
+[[item]]
+category = "taxi_ride"
+tier = "standard"
+unit = "ride"
+median = 120.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 25
+effects = { energy = 1.0 }
+
+[[item]]
+category = "taxi_ride"
+tier = "premium"
+unit = "ride"
+median = 350.0
+sigma = 0.45
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 25
+effects = { energy = 2.0, mood = 1.0 }
+
+[[item]]
+category = "bike"
+tier = "budget"
+unit = "item"
+median = 3500.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+effects = { fitness = 2.0, mood = 2.0 }
+
+[[item]]
+category = "bike"
+tier = "standard"
+unit = "item"
+median = 9000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+effects = { fitness = 3.0, mood = 3.0 }
+
+[[item]]
+category = "bike"
+tier = "premium"
+unit = "item"
+median = 40000.0
+sigma = 0.39999999999999997
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+effects = { fitness = 4.0, mood = 4.0 }
+
+[[item]]
+category = "scooter_electric"
+tier = "standard"
+unit = "item"
+median = 16000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+risk = 0.015
+risk_health_loss = 8.0
+effects = { mood = 4.0 }
+
+[[item]]
+category = "car_used"
+tier = "budget"
+unit = "item"
+median = 150000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+owned = true
+effects = { mood = 8.0 }
+
+[[item]]
+category = "car_used"
+tier = "standard"
+unit = "item"
+median = 350000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+owned = true
+effects = { mood = 8.0 }
+
+[[item]]
+category = "car_used"
+tier = "premium"
+unit = "item"
+median = 800000.0
+sigma = 0.45
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+owned = true
+effects = { mood = 8.0 }
+
+[[item]]
+category = "car_new"
+tier = "budget"
+unit = "item"
+median = 300000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+owned = true
+effects = { mood = 8.0 }
+
+[[item]]
+category = "car_new"
+tier = "standard"
+unit = "item"
+median = 550000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+owned = true
+effects = { mood = 10.0 }
+
+[[item]]
+category = "car_new"
+tier = "premium"
+unit = "item"
+median = 1500000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+owned = true
+effects = { mood = 12.0 }
+
+[[item]]
+category = "fuel_week"
+tier = "standard"
+unit = "week"
+median = 600.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 20
+effects = { energy = 0.0 }
+
+[[item]]
+category = "car_insurance_osago_year"
+tier = "standard"
+unit = "year"
+median = 1300.0
+sigma = 0.15
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+owned = true
+valid_days = 365
+effects = { mood = 0.5 }
+
+[[item]]
+category = "car_kasko_year"
+tier = "standard"
+unit = "year"
+median = 14000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+valid_days = 365
+effects = { mood = 2.0 }
+
+[[item]]
+category = "car_service_visit"
+tier = "standard"
+unit = "visit"
+median = 2500.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+effects = { mood = 2.0 }
+
+[[item]]
+category = "parking_month"
+tier = "standard"
+unit = "month"
+median = 600.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 5
+owned = true
+valid_days = 30
+
+[[item]]
+category = "driving_school"
+tier = "standard"
+unit = "course"
+median = 7000.0
+sigma = 0.25
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 1800
+effects = { skill = 6.0 }
+
+[[item]]
+category = "intercity_train_ticket"
+tier = "standard"
+unit = "ticket"
+median = 450.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 360
+effects = { mood = 2.0 }
+
+[[item]]
+category = "domestic_flight"
+tier = "standard"
+unit = "ticket"
+median = 2200.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+effects = { mood = 3.0 }
+
+[[item]]
+category = "gp_visit"
+tier = "budget"
+unit = "visit"
+median = 50.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { health = 1.0 }
+
+[[item]]
+category = "gp_visit"
+tier = "standard"
+unit = "visit"
+median = 500.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { health = 2.0 }
+
+[[item]]
+category = "gp_visit"
+tier = "premium"
+unit = "visit"
+median = 1500.0
+sigma = 0.45
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { health = 3.0 }
+
+[[item]]
+category = "specialist_consult"
+tier = "standard"
+unit = "visit"
+median = 700.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { health = 3.0 }
+
+[[item]]
+category = "dentist_checkup_cleaning"
+tier = "budget"
+unit = "visit"
+median = 400.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { health = 1.0, appearance = 1.0 }
+
+[[item]]
+category = "dentist_checkup_cleaning"
+tier = "standard"
+unit = "visit"
+median = 900.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { health = 2.0, appearance = 2.0 }
+
+[[item]]
+category = "dentist_checkup_cleaning"
+tier = "premium"
+unit = "visit"
+median = 2200.0
+sigma = 0.45
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { health = 2.0, appearance = 3.0 }
+
+[[item]]
+category = "dentist_filling"
+tier = "standard"
+unit = "visit"
+median = 1000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 75
+risk = 0.02
+risk_health_loss = 2.0
+effects = { health = 4.0 }
+
+[[item]]
+category = "dental_implant"
+tier = "budget"
+unit = "implant"
+median = 9000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+risk = 0.08
+risk_health_loss = 10.0
+effects = { health = 6.0, appearance = 4.0 }
+
+[[item]]
+category = "dental_implant"
+tier = "standard"
+unit = "implant"
+median = 18000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+risk = 0.04
+risk_health_loss = 10.0
+effects = { health = 8.0, appearance = 6.0 }
+
+[[item]]
+category = "dental_implant"
+tier = "premium"
+unit = "implant"
+median = 40000.0
+sigma = 0.39999999999999997
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+risk = 0.02
+risk_health_loss = 10.0
+effects = { health = 9.0, appearance = 8.0 }
+
+[[item]]
+category = "dental_braces"
+tier = "standard"
+unit = "course"
+median = 40000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 2400
+risk = 0.02
+risk_health_loss = 3.0
+effects = { appearance = 9.0 }
+
+[[item]]
+category = "teeth_whitening"
+tier = "standard"
+unit = "visit"
+median = 3500.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+risk = 0.01
+risk_health_loss = 1.0
+effects = { appearance = 4.0 }
+
+[[item]]
+category = "lab_tests"
+tier = "standard"
+unit = "set"
+median = 800.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { health = 2.0 }
+
+[[item]]
+category = "mri_scan"
+tier = "standard"
+unit = "scan"
+median = 2000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { health = 2.0 }
+
+[[item]]
+category = "ultrasound"
+tier = "standard"
+unit = "scan"
+median = 450.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+effects = { health = 2.0 }
+
+[[item]]
+category = "medicine_pharmacy_basket"
+tier = "standard"
+unit = "basket"
+median = 350.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+effects = { health = 5.0 }
+
+[[item]]
+category = "vitamins_supplements_month"
+tier = "standard"
+unit = "month"
+median = 450.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 5
+valid_days = 30
+effects = { health = 1.0 }
+
+[[item]]
+category = "hospital_stay_day"
+tier = "budget"
+unit = "day"
+median = 500.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 1440
+effects = { health = 6.0 }
+
+[[item]]
+category = "hospital_stay_day"
+tier = "standard"
+unit = "day"
+median = 1800.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 1440
+effects = { health = 8.0 }
+
+[[item]]
+category = "hospital_stay_day"
+tier = "premium"
+unit = "day"
+median = 7000.0
+sigma = 0.55
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 1440
+effects = { health = 10.0 }
+
+[[item]]
+category = "surgery_appendectomy"
+tier = "standard"
+unit = "procedure"
+median = 15000.0
+sigma = 0.45
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+risk = 0.02
+risk_health_loss = 20.0
+effects = { health = 15.0 }
+
+[[item]]
+category = "physiotherapy_session"
+tier = "standard"
+unit = "visit"
+median = 500.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { health = 3.0, fitness = 1.0 }
+
+[[item]]
+category = "massage_session"
+tier = "standard"
+unit = "visit"
+median = 500.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { health = 1.5, mood = 4.0, energy = 4.0 }
+
+[[item]]
+category = "psychologist_session"
+tier = "standard"
+unit = "visit"
+median = 800.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { mood = 6.0 }
+
+[[item]]
+category = "sanatorium_stay_week"
+tier = "standard"
+unit = "week"
+median = 10000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10080
+effects = { health = 8.0, mood = 6.0 }
+
+[[item]]
+category = "eye_exam_glasses"
+tier = "standard"
+unit = "set"
+median = 2500.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { health = 2.0, appearance = 2.0 }
+
+[[item]]
+category = "laser_eye_correction"
+tier = "standard"
+unit = "procedure"
+median = 25000.0
+sigma = 0.25
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+risk = 0.015
+risk_health_loss = 12.0
+effects = { health = 4.0, appearance = 3.0 }
+
+[[item]]
+category = "health_insurance_year"
+tier = "standard"
+unit = "year"
+median = 7000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+owned = true
+valid_days = 365
+effects = { health = 1.0 }
+
+[[item]]
+category = "childbirth_package"
+tier = "standard"
+unit = "birth"
+median = 25000.0
+sigma = 0.45
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 1440
+risk = 0.03
+risk_health_loss = 15.0
+effects = { mood = 12.0 }
+
+[[item]]
+category = "ivf_cycle"
+tier = "standard"
+unit = "cycle"
+median = 70000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+effects = { mood = 3.0 }
+
+[[item]]
+category = "vaccination"
+tier = "standard"
+unit = "visit"
+median = 700.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+effects = { health = 2.0 }
+
+[[item]]
+category = "addiction_rehab_month"
+tier = "standard"
+unit = "month"
+median = 25000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 43200
+risk = 0.2
+risk_health_loss = 3.0
+effects = { health = 10.0, mood = 5.0 }
 
 [[item]]
 category = "haircut"
@@ -79,7 +1333,7 @@ unit = "visit"
 median = 150.0
 sigma = 0.35
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
 effects = { appearance = 3.0, mood = 2.0 }
 
@@ -90,7 +1344,7 @@ unit = "visit"
 median = 300.0
 sigma = 0.35
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
 effects = { appearance = 4.0, mood = 3.0 }
 
@@ -99,92 +1353,160 @@ category = "haircut"
 tier = "premium"
 unit = "visit"
 median = 900.0
-sigma = 0.4
+sigma = 0.39999999999999997
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
 effects = { appearance = 6.0, mood = 4.0 }
 
 [[item]]
-category = "gym_membership_month"
-tier = "budget"
-unit = "month"
-median = 500.0
-sigma = 0.3
-provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
-confidence = 0.1
-minutes = 20
-owned = true
-valid_days = 30
-effects = { mood = 1.0 }
-
-[[item]]
-category = "gym_membership_month"
+category = "hair_coloring"
 tier = "standard"
-unit = "month"
-median = 900.0
-sigma = 0.3
+unit = "visit"
+median = 1200.0
+sigma = 0.4
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
-minutes = 20
-owned = true
-valid_days = 30
-effects = { mood = 1.0 }
+minutes = 150
+risk = 0.005
+risk_health_loss = 1.0
+effects = { appearance = 5.0, mood = 4.0 }
 
 [[item]]
-category = "gym_membership_month"
-tier = "premium"
-unit = "month"
-median = 2500.0
+category = "manicure"
+tier = "standard"
+unit = "visit"
+median = 400.0
 sigma = 0.35
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
-minutes = 20
-owned = true
-valid_days = 30
-effects = { mood = 2.0 }
+minutes = 75
+effects = { appearance = 3.0, mood = 3.0 }
 
 [[item]]
-category = "smartphone"
-tier = "budget"
-unit = "item"
-median = 5000.0
-sigma = 0.25
-provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
-confidence = 0.1
-minutes = 90
-owned = true
-effects = { mood = 4.0 }
-
-[[item]]
-category = "smartphone"
+category = "pedicure"
 tier = "standard"
-unit = "item"
-median = 14000.0
-sigma = 0.25
+unit = "visit"
+median = 450.0
+sigma = 0.35
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
-minutes = 90
-owned = true
-effects = { mood = 6.0 }
+minutes = 75
+effects = { appearance = 3.0, mood = 3.0 }
 
 [[item]]
-category = "smartphone"
-tier = "premium"
-unit = "item"
-median = 32000.0
-sigma = 0.25
+category = "facial_cosmetologist"
+tier = "standard"
+unit = "visit"
+median = 900.0
+sigma = 0.4
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
-minutes = 90
-owned = true
-effects = { mood = 8.0 }
+minutes = 75
+risk = 0.01
+risk_health_loss = 2.0
+effects = { appearance = 4.0, mood = 3.0 }
+
+[[item]]
+category = "botox_filler"
+tier = "standard"
+unit = "procedure"
+median = 5500.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+risk = 0.02
+risk_health_loss = 5.0
+effects = { appearance = 7.0, mood = 3.0 }
+
+[[item]]
+category = "laser_hair_removal_course"
+tier = "standard"
+unit = "course"
+median = 4000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 600
+risk = 0.02
+risk_health_loss = 2.0
+effects = { appearance = 4.0 }
+
+[[item]]
+category = "tattoo"
+tier = "budget"
+unit = "session"
+median = 1500.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+risk = 0.06
+risk_health_loss = 4.0
+effects = { appearance = 3.0, mood = 3.0 }
+
+[[item]]
+category = "tattoo"
+tier = "standard"
+unit = "session"
+median = 4000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+risk = 0.03
+risk_health_loss = 4.0
+effects = { appearance = 4.0, mood = 4.0 }
+
+[[item]]
+category = "tattoo"
+tier = "premium"
+unit = "session"
+median = 15000.0
+sigma = 0.55
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+risk = 0.015
+risk_health_loss = 4.0
+effects = { appearance = 5.0, mood = 5.0 }
+
+[[item]]
+category = "piercing"
+tier = "standard"
+unit = "visit"
+median = 500.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+risk = 0.02
+risk_health_loss = 2.0
+effects = { appearance = 2.0, mood = 1.0 }
+
+[[item]]
+category = "hair_transplant"
+tier = "standard"
+unit = "procedure"
+median = 70000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 480
+risk = 0.04
+risk_health_loss = 8.0
+effects = { appearance = 10.0, mood = 5.0 }
 
 [[item]]
 category = "plastic_surgery_rhinoplasty"
@@ -193,7 +1515,7 @@ unit = "procedure"
 median = 40000.0
 sigma = 0.35
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
 minutes = 300
 risk = 0.1
@@ -207,7 +1529,7 @@ unit = "procedure"
 median = 90000.0
 sigma = 0.35
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
 minutes = 300
 risk = 0.04
@@ -219,9 +1541,9 @@ category = "plastic_surgery_rhinoplasty"
 tier = "premium"
 unit = "procedure"
 median = 220000.0
-sigma = 0.35
+sigma = 0.39999999999999997
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
 minutes = 300
 risk = 0.015
@@ -229,50 +1551,1578 @@ risk_health_loss = 25.0
 effects = { appearance = 15.0, mood = 5.0 }
 
 [[item]]
-category = "car_used"
+category = "plastic_surgery_breast"
+tier = "standard"
+unit = "procedure"
+median = 90000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 300
+risk = 0.04
+risk_health_loss = 25.0
+effects = { appearance = 12.0, mood = 6.0 }
+
+[[item]]
+category = "plastic_surgery_liposuction"
+tier = "standard"
+unit = "procedure"
+median = 65000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+risk = 0.05
+risk_health_loss = 25.0
+effects = { appearance = 8.0, mood = 4.0 }
+
+[[item]]
+category = "plastic_surgery_blepharoplasty"
+tier = "standard"
+unit = "procedure"
+median = 35000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+risk = 0.03
+risk_health_loss = 12.0
+effects = { appearance = 8.0, mood = 4.0 }
+
+[[item]]
+category = "facelift"
+tier = "standard"
+unit = "procedure"
+median = 120000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 360
+risk = 0.05
+risk_health_loss = 25.0
+effects = { appearance = 12.0, mood = 5.0 }
+
+[[item]]
+category = "cosmetics_month"
+tier = "standard"
+unit = "month"
+median = 600.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+valid_days = 30
+effects = { appearance = 2.0 }
+
+[[item]]
+category = "perfume"
+tier = "standard"
+unit = "item"
+median = 1200.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+effects = { appearance = 2.0, mood = 3.0 }
+
+[[item]]
+category = "spa_day"
+tier = "standard"
+unit = "visit"
+median = 2000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 300
+effects = { mood = 8.0, energy = 6.0, appearance = 2.0 }
+
+[[item]]
+category = "wedding_dress_suit"
+tier = "standard"
+unit = "set"
+median = 12000.0
+sigma = 0.45
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+owned = true
+effects = { appearance = 8.0, mood = 4.0 }
+
+[[item]]
+category = "gym_membership_month"
 tier = "budget"
-unit = "item"
-median = 150000.0
-sigma = 0.4
-provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
-confidence = 0.1
-minutes = 240
-owned = true
-effects = { mood = 8.0 }
-
-[[item]]
-category = "car_used"
-tier = "standard"
-unit = "item"
-median = 350000.0
-sigma = 0.4
-provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
-confidence = 0.1
-minutes = 240
-owned = true
-effects = { mood = 8.0 }
-
-[[item]]
-category = "car_used"
-tier = "premium"
-unit = "item"
-median = 800000.0
-sigma = 0.4
-provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
-confidence = 0.1
-minutes = 240
-owned = true
-effects = { mood = 8.0 }
-
-[[item]]
-category = "moving_service"
-tier = "standard"
-unit = "job"
-median = 4000.0
+unit = "month"
+median = 500.0
 sigma = 0.3
 provenance = "placeholder"
-source = "author guess for engine testing; NOT real data; replace via price pipeline"
+source = "author estimate; NOT verified"
 confidence = 0.1
+minutes = 20
+owned = true
+valid_days = 30
+effects = { fitness = 0.5, mood = 1.0 }
+
+[[item]]
+category = "gym_membership_month"
+tier = "standard"
+unit = "month"
+median = 900.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 20
+owned = true
+valid_days = 30
+effects = { fitness = 0.8, mood = 1.0 }
+
+[[item]]
+category = "gym_membership_month"
+tier = "premium"
+unit = "month"
+median = 2500.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 20
+owned = true
+valid_days = 30
+effects = { fitness = 1.0, mood = 2.0 }
+
+[[item]]
+category = "swimming_pool_month"
+tier = "standard"
+unit = "month"
+median = 1000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+valid_days = 30
+effects = { fitness = 0.8, health = 0.4 }
+
+[[item]]
+category = "yoga_classes_month"
+tier = "standard"
+unit = "month"
+median = 900.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 75
+owned = true
+valid_days = 30
+effects = { fitness = 0.5, mood = 2.0 }
+
+[[item]]
+category = "personal_trainer_session"
+tier = "standard"
+unit = "session"
+median = 550.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { fitness = 2.5 }
+
+[[item]]
+category = "martial_arts_month"
+tier = "standard"
+unit = "month"
+median = 900.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+owned = true
+valid_days = 30
+effects = { fitness = 0.9, skill = 0.4 }
+
+[[item]]
+category = "sports_equipment"
+tier = "standard"
+unit = "set"
+median = 2500.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+owned = true
+effects = { fitness = 1.5, mood = 2.0 }
+
+[[item]]
+category = "ski_trip_day"
+tier = "standard"
+unit = "day"
+median = 2500.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 480
+risk = 0.02
+risk_health_loss = 10.0
+effects = { fitness = 3.0, mood = 8.0 }
+
+[[item]]
+category = "marathon_race_entry"
+tier = "standard"
+unit = "entry"
+median = 400.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 300
+risk = 0.01
+risk_health_loss = 5.0
+effects = { fitness = 2.0, mood = 4.0 }
+
+[[item]]
+category = "university_year_tuition"
+tier = "budget"
+unit = "year"
+median = 15000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 2400
+valid_days = 365
+effects = { skill = 8.0 }
+
+[[item]]
+category = "university_year_tuition"
+tier = "standard"
+unit = "year"
+median = 35000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 2400
+valid_days = 365
+effects = { skill = 10.0 }
+
+[[item]]
+category = "university_year_tuition"
+tier = "premium"
+unit = "year"
+median = 90000.0
+sigma = 0.45
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 2400
+valid_days = 365
+effects = { skill = 12.0 }
+
+[[item]]
+category = "masters_degree_year"
+tier = "standard"
+unit = "year"
+median = 45000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 2400
+valid_days = 365
+effects = { skill = 8.0 }
+
+[[item]]
+category = "mba_program"
+tier = "standard"
+unit = "program"
+median = 250000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 4800
+effects = { skill = 10.0, mood = 2.0 }
+
+[[item]]
+category = "language_course_month"
+tier = "standard"
+unit = "month"
+median = 1500.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+valid_days = 30
+effects = { skill = 2.0 }
+
+[[item]]
+category = "it_course"
+tier = "standard"
+unit = "course"
+median = 15000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 2400
+effects = { skill = 9.0 }
+
+[[item]]
+category = "tutor_hour"
+tier = "standard"
+unit = "hour"
+median = 300.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { skill = 1.5 }
+
+[[item]]
+category = "vocational_course"
+tier = "standard"
+unit = "course"
+median = 6000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 1800
+effects = { skill = 6.0 }
+
+[[item]]
+category = "books_purchase"
+tier = "standard"
+unit = "item"
+median = 200.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+effects = { skill = 0.8, mood = 1.5 }
+
+[[item]]
+category = "online_course_subscription_month"
+tier = "standard"
+unit = "month"
+median = 350.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+valid_days = 30
+effects = { skill = 1.5 }
+
+[[item]]
+category = "kindergarten_month"
+tier = "standard"
+unit = "month"
+median = 2500.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 480
+valid_days = 30
+effects = { mood = 2.0 }
+
+[[item]]
+category = "private_school_year"
+tier = "standard"
+unit = "year"
+median = 60000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 2400
+valid_days = 365
+effects = { skill = 8.0 }
+
+[[item]]
+category = "cinema_ticket"
+tier = "standard"
+unit = "ticket"
+median = 130.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 150
+effects = { mood = 4.0 }
+
+[[item]]
+category = "concert_ticket"
+tier = "standard"
+unit = "ticket"
+median = 900.0
+sigma = 0.6
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+effects = { mood = 8.0 }
+
+[[item]]
+category = "theatre_ticket"
+tier = "standard"
+unit = "ticket"
+median = 250.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+effects = { mood = 6.0 }
+
+[[item]]
+category = "museum_ticket"
+tier = "standard"
+unit = "ticket"
+median = 80.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+effects = { mood = 3.0, skill = 0.4 }
+
+[[item]]
+category = "nightclub_evening"
+tier = "standard"
+unit = "evening"
+median = 600.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 300
+risk = 0.03
+risk_health_loss = 3.0
+effects = { mood = 7.0, energy = -3.0 }
+
+[[item]]
+category = "video_game_purchase"
+tier = "standard"
+unit = "item"
+median = 800.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+owned = true
+effects = { mood = 5.0 }
+
+[[item]]
+category = "game_console"
+tier = "standard"
+unit = "item"
+median = 12000.0
+sigma = 0.2
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+effects = { mood = 8.0 }
+
+[[item]]
+category = "hobby_supplies"
+tier = "standard"
+unit = "set"
+median = 1200.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+effects = { mood = 4.0, skill = 1.0 }
+
+[[item]]
+category = "football_stadium_ticket"
+tier = "standard"
+unit = "ticket"
+median = 200.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+effects = { mood = 6.0 }
+
+[[item]]
+category = "musical_instrument"
+tier = "standard"
+unit = "item"
+median = 6000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+effects = { mood = 4.0, skill = 1.5 }
+
+[[item]]
+category = "casino_evening"
+tier = "standard"
+unit = "evening"
+median = 3000.0
+sigma = 0.8
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+risk = 0.1
+risk_health_loss = 0.0
+effects = { mood = 4.0 }
+
+[[item]]
+category = "vacation_turkey_week"
+tier = "budget"
+unit = "week"
+median = 11000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10080
+effects = { mood = 12.0, energy = 10.0, health = 1.0 }
+
+[[item]]
+category = "vacation_turkey_week"
+tier = "standard"
+unit = "week"
+median = 20000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10080
+effects = { mood = 15.0, energy = 12.0, health = 2.0 }
+
+[[item]]
+category = "vacation_turkey_week"
+tier = "premium"
+unit = "week"
+median = 55000.0
+sigma = 0.39999999999999997
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10080
+effects = { mood = 18.0, energy = 14.0, health = 3.0 }
+
+[[item]]
+category = "vacation_egypt_week"
+tier = "standard"
+unit = "week"
+median = 17000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10080
+effects = { mood = 14.0, energy = 11.0 }
+
+[[item]]
+category = "vacation_europe_week"
+tier = "budget"
+unit = "week"
+median = 14000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10080
+effects = { mood = 12.0, energy = 8.0, skill = 0.3 }
+
+[[item]]
+category = "vacation_europe_week"
+tier = "standard"
+unit = "week"
+median = 28000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10080
+effects = { mood = 15.0, energy = 10.0, skill = 0.5 }
+
+[[item]]
+category = "vacation_europe_week"
+tier = "premium"
+unit = "week"
+median = 90000.0
+sigma = 0.45
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10080
+effects = { mood = 18.0, energy = 12.0, skill = 0.8 }
+
+[[item]]
+category = "vacation_domestic_week"
+tier = "standard"
+unit = "week"
+median = 9000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10080
+effects = { mood = 12.0, energy = 10.0 }
+
+[[item]]
+category = "weekend_trip_carpathians"
+tier = "standard"
+unit = "trip"
+median = 5500.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 2880
+effects = { mood = 10.0, energy = 5.0, fitness = 0.5 }
+
+[[item]]
+category = "hotel_night"
+tier = "standard"
+unit = "night"
+median = 1100.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 720
+effects = { mood = 3.0 }
+
+[[item]]
+category = "travel_insurance_trip"
+tier = "standard"
+unit = "trip"
+median = 350.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 15
+effects = { mood = 0.5 }
+
+[[item]]
+category = "foreign_passport"
+tier = "standard"
+unit = "item"
+median = 1100.0
+sigma = 0.15
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+valid_days = 3650
+
+[[item]]
+category = "visa_schengen"
+tier = "standard"
+unit = "item"
+median = 2000.0
+sigma = 0.25
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+owned = true
+valid_days = 365
+
+[[item]]
+category = "emigration_relocation_abroad"
+tier = "standard"
+unit = "move"
+median = 120000.0
+sigma = 0.6
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 14400
+effects = { mood = -2.0, skill = 1.0 }
+
+[[item]]
+category = "wedding_ceremony"
+tier = "budget"
+unit = "event"
+median = 40000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 720
+effects = { mood = 15.0 }
+
+[[item]]
+category = "wedding_ceremony"
+tier = "standard"
+unit = "event"
+median = 120000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 720
+effects = { mood = 20.0 }
+
+[[item]]
+category = "wedding_ceremony"
+tier = "premium"
+unit = "event"
+median = 500000.0
+sigma = 0.55
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 720
+effects = { mood = 25.0 }
+
+[[item]]
+category = "engagement_ring"
+tier = "standard"
+unit = "item"
+median = 18000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+effects = { mood = 8.0 }
+
+[[item]]
+category = "honeymoon_trip"
+tier = "standard"
+unit = "trip"
+median = 30000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10080
+effects = { mood = 15.0, energy = 10.0 }
+
+[[item]]
+category = "birthday_party"
+tier = "standard"
+unit = "event"
+median = 6000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 300
+effects = { mood = 7.0 }
+
+[[item]]
+category = "gift_for_loved_one"
+tier = "standard"
+unit = "item"
+median = 800.0
+sigma = 0.6
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { mood = 3.0 }
+
+[[item]]
+category = "flowers_bouquet"
+tier = "standard"
+unit = "item"
+median = 450.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 15
+effects = { mood = 3.0 }
+
+[[item]]
+category = "funeral_services"
+tier = "standard"
+unit = "event"
+median = 18000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 480
+effects = { mood = -4.0 }
+
+[[item]]
+category = "baby_equipment_set"
+tier = "standard"
+unit = "set"
+median = 18000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 240
+owned = true
+effects = { mood = 5.0 }
+
+[[item]]
+category = "diapers_baby_month"
+tier = "standard"
+unit = "month"
+median = 900.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+valid_days = 30
+effects = { mood = 0.5 }
+
+[[item]]
+category = "nanny_month"
+tier = "standard"
+unit = "month"
+median = 9000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 14400
+valid_days = 30
+effects = { energy = 4.0 }
+
+[[item]]
+category = "elderly_care_month"
+tier = "standard"
+unit = "month"
+median = 9000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 14400
+valid_days = 30
+effects = { mood = 3.0 }
+
+[[item]]
+category = "christening_party"
+tier = "standard"
+unit = "event"
+median = 8000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 300
+effects = { mood = 6.0 }
+
+[[item]]
+category = "notary_service"
+tier = "standard"
+unit = "service"
+median = 1500.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+
+[[item]]
+category = "lawyer_consultation"
+tier = "budget"
+unit = "hour"
+median = 300.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { mood = 1.0 }
+
+[[item]]
+category = "lawyer_consultation"
+tier = "standard"
+unit = "hour"
+median = 800.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { mood = 2.0 }
+
+[[item]]
+category = "lawyer_consultation"
+tier = "premium"
+unit = "hour"
+median = 3000.0
+sigma = 0.55
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { mood = 3.0 }
+
+[[item]]
+category = "lawyer_court_case"
+tier = "standard"
+unit = "case"
+median = 20000.0
+sigma = 0.6
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 2400
+risk = 0.3
+risk_health_loss = 0.0
+effects = { mood = 3.0 }
+
+[[item]]
+category = "divorce_proceedings"
+tier = "standard"
+unit = "case"
+median = 8000.0
+sigma = 0.6
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 1200
+effects = { mood = 2.0 }
+
+[[item]]
+category = "accountant_month"
+tier = "standard"
+unit = "month"
+median = 1500.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+valid_days = 30
+
+[[item]]
+category = "business_registration_fop"
+tier = "standard"
+unit = "registration"
+median = 1500.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+
+[[item]]
+category = "consumer_loan_interest_month"
+tier = "standard"
+unit = "month"
+median = 1200.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10
+valid_days = 30
+effects = { mood = -1.0 }
+
+[[item]]
+category = "life_insurance_year"
+tier = "standard"
+unit = "year"
+median = 3500.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+owned = true
+valid_days = 365
+effects = { mood = 1.0 }
+
+[[item]]
+category = "pension_fund_contribution_month"
+tier = "standard"
+unit = "month"
+median = 1000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 5
+valid_days = 30
+effects = { mood = 0.5 }
+
+[[item]]
+category = "investment_deposit_account"
+tier = "standard"
+unit = "account"
+median = 10000.0
+sigma = 0.8
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+effects = { mood = 1.0 }
+
+[[item]]
+category = "pet_dog_purchase"
+tier = "budget"
+unit = "animal"
+median = 500.0
+sigma = 0.7
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+effects = { mood = 8.0 }
+
+[[item]]
+category = "pet_dog_purchase"
+tier = "standard"
+unit = "animal"
+median = 8000.0
+sigma = 0.7
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+effects = { mood = 10.0 }
+
+[[item]]
+category = "pet_dog_purchase"
+tier = "premium"
+unit = "animal"
+median = 35000.0
+sigma = 0.75
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+effects = { mood = 12.0 }
+
+[[item]]
+category = "pet_cat_purchase"
+tier = "standard"
+unit = "animal"
+median = 3500.0
+sigma = 0.7
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+effects = { mood = 9.0 }
+
+[[item]]
+category = "pet_food_month"
+tier = "standard"
+unit = "month"
+median = 600.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 15
+valid_days = 30
+effects = { mood = 1.0 }
+
+[[item]]
+category = "vet_visit"
+tier = "standard"
+unit = "visit"
+median = 600.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { mood = 2.0 }
+
+[[item]]
+category = "pet_vaccination_neutering"
+tier = "standard"
+unit = "service"
+median = 1200.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+risk = 0.01
+risk_health_loss = 0.0
+effects = { mood = 1.0 }
+
+[[item]]
+category = "smartphone"
+tier = "budget"
+unit = "item"
+median = 5000.0
+sigma = 0.25
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { mood = 4.0 }
+
+[[item]]
+category = "smartphone"
+tier = "standard"
+unit = "item"
+median = 14000.0
+sigma = 0.25
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { mood = 6.0 }
+
+[[item]]
+category = "smartphone"
+tier = "premium"
+unit = "item"
+median = 40999.0
+sigma = 0.3
+provenance = "derived"
+source = "epravda.com.ua 2018-10-19: iPhone XS 64GB Ukrainian launch price 40,999 UAH (flagship proxy for premium tier; cross-check Galaxy S10 RRP 29,990 UAH, news.samsung.com/ua, Mar 2019)"
+confidence = 0.5
+minutes = 90
+owned = true
+effects = { mood = 8.0 }
+
+[[item]]
+category = "laptop"
+tier = "budget"
+unit = "item"
+median = 12000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { skill = 1.0, mood = 3.0 }
+
+[[item]]
+category = "laptop"
+tier = "standard"
+unit = "item"
+median = 25000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { skill = 2.0, mood = 4.0 }
+
+[[item]]
+category = "laptop"
+tier = "premium"
+unit = "item"
+median = 60000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { skill = 3.0, mood = 5.0 }
+
+[[item]]
+category = "desktop_pc"
+tier = "standard"
+unit = "item"
+median = 22000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+effects = { skill = 2.0, mood = 4.0 }
+
+[[item]]
+category = "tablet"
+tier = "standard"
+unit = "item"
+median = 9000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+effects = { mood = 4.0 }
+
+[[item]]
+category = "television"
+tier = "standard"
+unit = "item"
+median = 12000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { mood = 5.0 }
+
+[[item]]
+category = "headphones"
+tier = "standard"
+unit = "item"
+median = 2000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+owned = true
+effects = { mood = 3.0 }
+
+[[item]]
+category = "smartwatch"
+tier = "standard"
+unit = "item"
+median = 4000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+owned = true
+effects = { mood = 3.0, fitness = 0.5 }
+
+[[item]]
+category = "camera"
+tier = "standard"
+unit = "item"
+median = 15000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+effects = { mood = 4.0, skill = 1.0 }
+
+[[item]]
+category = "phone_repair"
+tier = "standard"
+unit = "service"
+median = 1200.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+effects = { mood = 3.0 }
+
+[[item]]
+category = "software_subscription_month"
+tier = "standard"
+unit = "month"
+median = 200.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 5
+owned = true
+valid_days = 30
+effects = { skill = 0.8 }
+
+[[item]]
+category = "clothing_outfit"
+tier = "budget"
+unit = "set"
+median = 800.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+effects = { appearance = 3.0, mood = 2.0 }
+
+[[item]]
+category = "clothing_outfit"
+tier = "standard"
+unit = "set"
+median = 3000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+effects = { appearance = 5.0, mood = 3.0 }
+
+[[item]]
+category = "clothing_outfit"
+tier = "premium"
+unit = "set"
+median = 15000.0
+sigma = 0.55
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+owned = true
+effects = { appearance = 7.0, mood = 4.0 }
+
+[[item]]
+category = "shoes"
+tier = "standard"
+unit = "pair"
+median = 2000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+owned = true
+effects = { appearance = 3.0, mood = 2.0 }
+
+[[item]]
+category = "winter_coat"
+tier = "standard"
+unit = "item"
+median = 4500.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { appearance = 3.0, health = 1.0 }
+
+[[item]]
+category = "suit_business"
+tier = "standard"
+unit = "item"
+median = 7000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { appearance = 5.0 }
+
+[[item]]
+category = "jewelry_item"
+tier = "standard"
+unit = "item"
+median = 6000.0
+sigma = 0.7
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+owned = true
+effects = { appearance = 3.0, mood = 3.0 }
+
+[[item]]
+category = "handbag_watch"
+tier = "standard"
+unit = "item"
+median = 5000.0
+sigma = 0.7
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+owned = true
+effects = { appearance = 4.0, mood = 4.0 }
+
+[[item]]
+category = "church_donation"
+tier = "standard"
+unit = "donation"
+median = 100.0
+sigma = 0.8
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { mood = 2.0 }
+
+[[item]]
+category = "church_wedding_baptism_service"
+tier = "standard"
+unit = "service"
+median = 1500.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 120
+effects = { mood = 4.0 }
+
+[[item]]
+category = "charity_donation"
+tier = "standard"
+unit = "donation"
+median = 300.0
+sigma = 1.0
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 10
+effects = { mood = 3.0 }
+
+[[item]]
+category = "pilgrimage_trip"
+tier = "standard"
+unit = "trip"
+median = 8000.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 4320
+effects = { mood = 8.0, energy = 3.0 }
+
+[[item]]
+category = "traffic_fine"
+tier = "standard"
+unit = "fine"
+median = 340.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+effects = { mood = -3.0 }
+
+[[item]]
+category = "parking_fine"
+tier = "standard"
+unit = "fine"
+median = 510.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 30
+effects = { mood = -2.0 }
+
+[[item]]
+category = "administrative_fine"
+tier = "standard"
+unit = "fine"
+median = 850.0
+sigma = 0.7
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { mood = -4.0 }
+
+[[item]]
+category = "bribe_traffic_police"
+tier = "standard"
+unit = "bribe"
+median = 300.0
+sigma = 0.8
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 15
+risk = 0.15
+risk_health_loss = 0.0
+effects = { mood = -1.0 }
+
+[[item]]
+category = "bribe_official_service"
+tier = "standard"
+unit = "bribe"
+median = 2000.0
+sigma = 1.0
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+risk = 0.2
+risk_health_loss = 0.0
+
+[[item]]
+category = "fake_medical_certificate"
+tier = "standard"
+unit = "document"
+median = 800.0
+sigma = 0.6
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+risk = 0.25
+risk_health_loss = 0.0
+
+[[item]]
+category = "bail_deposit"
+tier = "standard"
+unit = "deposit"
+median = 50000.0
+sigma = 1.0
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 1440
+effects = { mood = -6.0 }
+
+[[item]]
+category = "lost_stolen_replacement"
+tier = "standard"
+unit = "item"
+median = 3000.0
+sigma = 0.8
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+effects = { mood = -3.0 }
+
+[[item]]
+category = "fraud_victim_loss"
+tier = "standard"
+unit = "loss"
+median = 5000.0
+sigma = 1.2
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+effects = { mood = -8.0 }
+
+[[item]]
+category = "business_startup_capital"
+tier = "standard"
+unit = "capital"
+median = 150000.0
+sigma = 0.9
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 2400
+effects = { mood = 3.0, skill = 2.0 }
+
+[[item]]
+category = "dating_evening"
+tier = "standard"
+unit = "evening"
+median = 600.0
+sigma = 0.5
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+confidence = 0.1
+minutes = 180
+effects = { mood = 6.0 }

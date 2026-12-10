@@ -4,6 +4,7 @@
 
 pub mod events;
 pub mod judge;
+pub mod llm;
 pub mod mind;
 pub mod mock;
 pub mod model;

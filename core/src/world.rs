@@ -208,6 +208,7 @@ impl World {
             fitness: r.body.fitness,
             appearance: r.body.appearance,
             skill: r.skill,
+            sex: r.sex,
             traits: r.traits,
             diary: r.diary[skip..].to_vec(),
             nearby,

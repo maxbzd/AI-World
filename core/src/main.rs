@@ -1,10 +1,12 @@
-use aiworld_core::mind::{Brain, CacheMode};
+use aiworld_core::llm::{OpenAiCompat, WorldMenu, load_providers};
+use aiworld_core::mind::{Brain, CacheMode, Mind, NearbyView, ReflectRequest, ResidentView};
 use aiworld_core::mock::MockMind;
+use aiworld_core::model::{Sex, Traits, WakeReason};
 use aiworld_core::pack::Pack;
 use aiworld_core::sim::Sim;
 use aiworld_core::time::SimTime;
 use anyhow::{Context, Result, bail};
-use clap::{Parser, Subcommand};
+use clap::{Args, Parser, Subcommand};
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -14,8 +16,27 @@ struct Cli {
     cmd: Cmd,
 }
 
+#[derive(Args, Clone)]
+struct MindArgs {
+    /// Кто думает за жителей: mock, имя из providers.toml или mix:имя1,имя2
+    #[arg(long, default_value = "mock")]
+    mind: String,
+    #[arg(long, default_value = "providers.toml")]
+    providers: PathBuf,
+    /// Журнал сырых ответов моделей (JSON по строке на вызов)
+    #[arg(long)]
+    llm_log: Option<PathBuf>,
+}
+
 #[derive(Subcommand)]
 enum Cmd {
+    /// Один тестовый вызов модели: проверить ключ, формат ответа и задержку
+    Probe {
+        #[command(flatten)]
+        m: MindArgs,
+        #[arg(long, default_value = "data/world/kyiv-2019")]
+        pack: PathBuf,
+    },
     /// Создать новый мир с первоначальным населением
     New {
         #[arg(long)]
@@ -40,6 +61,8 @@ enum Cmd {
         months: Option<u32>,
         #[arg(long)]
         days: Option<i64>,
+        #[command(flatten)]
+        m: MindArgs,
     },
     /// Скопировать мир в новый файл; с --reseed будущее пойдёт иначе
     Fork {
@@ -65,8 +88,40 @@ enum Cmd {
 }
 
 fn brain() -> Brain {
-    // Пока только заглушка-«разум». Настоящие модели подключаются через тот же трейт Mind.
     Brain::new(Box::new(MockMind), CacheMode::Record)
+}
+
+fn build_minds(m: &MindArgs, pack: &Pack) -> Result<Vec<Box<dyn Mind>>> {
+    if m.mind == "mock" {
+        return Ok(vec![Box::new(MockMind)]);
+    }
+    let names: Vec<String> = match m.mind.strip_prefix("mix:") {
+        Some(list) => list.split(',').map(|s| s.trim().to_string()).collect(),
+        None => vec![m.mind.clone()],
+    };
+    let providers = load_providers(&m.providers)?;
+    let menu = WorldMenu::from_pack(pack);
+    let mut out: Vec<Box<dyn Mind>> = Vec::new();
+    for n in names {
+        if n == "mock" {
+            out.push(Box::new(MockMind));
+            continue;
+        }
+        let cfg = providers.iter().find(|p| p.name == n).cloned().with_context(|| {
+            format!("в {} нет модели '{n}'; есть: {}", m.providers.display(), providers.iter().map(|p| p.name.as_str()).collect::<Vec<_>>().join(", "))
+        })?;
+        out.push(Box::new(OpenAiCompat::new(cfg, &menu, m.llm_log.as_deref())?));
+    }
+    Ok(out)
+}
+
+fn print_usage(sim: &Sim) {
+    for (name, u) in sim.usage() {
+        println!(
+            "Модель {name}: вызовов {}, повторов {}, битых ответов {}, ошибок {}, токенов {} + {}",
+            u.calls, u.retries, u.parse_failures, u.errors, u.prompt_tokens, u.completion_tokens
+        );
+    }
 }
 
 fn main() -> Result<()> {
@@ -81,8 +136,46 @@ fn main() -> Result<()> {
                 println!("ВНИМАНИЕ: часть цен и зарплат — заглушки, а не реальные данные.");
             }
         }
-        Cmd::Run { db, pack, until, months, days } => {
-            let mut sim = Sim::open(&db, Pack::load(&pack)?, brain())?;
+        Cmd::Probe { m, pack } => {
+            let pack = Pack::load(&pack)?;
+            let minds = build_minds(&m, &pack)?;
+            let view = ResidentView {
+                id: 1,
+                name: "Olena Moroz".into(),
+                age: 34,
+                date: "2019-03-12".into(),
+                district: "podilskyi".into(),
+                cash_uah: 8400.0,
+                job: Some("teacher".into()),
+                mood: 42.0,
+                health: 78.0,
+                energy: 51.0,
+                fitness: 33.0,
+                appearance: 48.0,
+                skill: 30.0,
+                sex: Sex::Female,
+                traits: Traits { openness: 0.7, conscientiousness: 0.4, extraversion: 0.3, agreeableness: 0.6, neuroticism: 0.7 },
+                diary: vec!["2019-03-05: I wanted to 'go work out' -> trained 1.5h without a gym".into(), "2019-03-08: I wanted to 'get a haircut' -> could not afford haircut (363 UAH)".into()],
+                nearby: vec![NearbyView { id: 7, name: "Ihor Kovalenko".into(), closeness: 0.2 }],
+                owns: vec![],
+            };
+            for mind in &minds {
+                let t0 = std::time::Instant::now();
+                let r = mind.reflect(&ReflectRequest { view: view.clone(), reason: WakeReason::Weekly });
+                println!("== {} ({} мс)", mind.name(), t0.elapsed().as_millis());
+                match r {
+                    Ok(r) => println!("{}", serde_json::to_string_pretty(&r)?),
+                    Err(e) => println!("ОШИБКА: {e:#}"),
+                }
+                if let Some(u) = mind.usage() {
+                    println!("{u:?}");
+                }
+            }
+        }
+        Cmd::Run { db, pack, until, months, days, m } => {
+            let pack = Pack::load(&pack)?;
+            let minds = build_minds(&m, &pack)?;
+            let mut sim = Sim::open(&db, pack, Brain::mixed(minds, CacheMode::Record))?;
             let from = sim.world.now;
             let target = match (until, months, days) {
                 (Some(s), None, None) => SimTime::parse(&s).with_context(|| format!("не разобрал дату '{s}', нужен формат ГГГГ-ММ-ДД"))?,
@@ -97,7 +190,9 @@ fn main() -> Result<()> {
             if target <= from {
                 bail!("мир уже на дате {}, целевая дата {} не позже", from.date_string(), target.date_string());
             }
-            let st = sim.run_until(target)?;
+            let run = sim.run_until(target);
+            print_usage(&sim);
+            let st = run?;
             println!(
                 "{} → {}: размышлений {}, действий выполнено {}, отказано {}, смертей {}, финансовых кризисов {}, событий записано {}",
                 from.date_string(),
