@@ -216,6 +216,46 @@ impl Sim {
         Ok(())
     }
 
+    /// Gives every living resident without a portrait a full character, written by the casting
+    /// model. Each portrait is committed as soon as it exists, so a long casting that fails or is
+    /// stopped keeps everyone cast so far and continues where it left off.
+    pub fn cast(&mut self, brief: crate::casting::CastBrief, limit: Option<u32>, mut progress: impl FnMut(u32, u32, &str)) -> Result<u32> {
+        let todo: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && r.portrait.is_none()).map(|r| r.id).collect();
+        let total = todo.len() as u32;
+        let mut done = 0u32;
+        for id in todo {
+            if limit.is_some_and(|l| done >= l) {
+                break;
+            }
+            let r = &self.world.residents[&id];
+            let req = crate::casting::CharacterRequest {
+                id,
+                name: r.name.clone(),
+                sex: r.sex,
+                age: r.age(self.world.now),
+                city: r.city.clone(),
+                district: r.district.clone(),
+                profession: r.profession.clone(),
+                wage_uah: r.wage_minor as f64 / 100.0,
+                cash_uah: r.cash_minor as f64 / 100.0,
+                owns_home: r.owns_home,
+                traits: r.traits,
+                languages: r.languages.iter().map(|(k, v)| (k.clone(), *v)).collect(),
+                date: self.world.now.date_string(),
+                brief,
+            };
+            let name = r.name.clone();
+            let portrait = self.brain.create_character(&self.store, &req)?;
+            let t = self.world.now;
+            self.store.begin()?;
+            self.emit(t, Event::Portrait { id, portrait })?;
+            self.store.commit()?;
+            done += 1;
+            progress(done, total, &name);
+        }
+        Ok(done)
+    }
+
     /// Usage counters of the minds, for cost and reliability reports.
     pub fn usage(&self) -> Vec<(String, crate::mind::Usage)> {
         self.brain.usage()

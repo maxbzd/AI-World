@@ -1,0 +1,379 @@
+//! Casting: giving each resident a full character. A strong model writes the portrait; this
+//! module holds the request, the rules that keep the cast in the brief, a lenient reader for the
+//! model's JSON, and a rule-based writer for runs without a model.
+
+use crate::model::*;
+use crate::rng::{Rng, fnv1a};
+use anyhow::{Result, anyhow};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+/// What kind of people the world is populated with.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CastBrief {
+    /// Strikingly beautiful and unusually intelligent people, each with a vivid character.
+    Exceptional,
+    /// Ordinary people with the full range of looks and minds.
+    Realistic,
+}
+
+impl CastBrief {
+    pub fn parse(s: &str) -> Option<CastBrief> {
+        match s {
+            "exceptional" | "ideal" => Some(CastBrief::Exceptional),
+            "realistic" | "ordinary" => Some(CastBrief::Realistic),
+            _ => None,
+        }
+    }
+
+    /// Lower bounds the code enforces whatever the model wrote.
+    pub fn floors(self) -> (f32, f32) {
+        match self {
+            CastBrief::Exceptional => (78.0, 80.0),
+            CastBrief::Realistic => (5.0, 20.0),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct CharacterRequest {
+    pub id: ResidentId,
+    pub name: String,
+    pub sex: Sex,
+    pub age: u32,
+    pub city: String,
+    pub district: String,
+    pub profession: Option<String>,
+    pub wage_uah: f64,
+    pub cash_uah: f64,
+    pub owns_home: bool,
+    pub traits: Traits,
+    pub languages: Vec<(String, f32)>,
+    pub date: String,
+    pub brief: CastBrief,
+}
+
+/// Keeps the cast inside the brief and the numbers inside their ranges.
+pub fn normalize(mut p: Portrait, brief: CastBrief) -> Portrait {
+    let (attr_floor, iq_floor) = brief.floors();
+    p.appearance.attractiveness = p.appearance.attractiveness.clamp(attr_floor, 99.0);
+    p.mind.intelligence = p.mind.intelligence.clamp(iq_floor, 99.0);
+    if !(140.0..=215.0).contains(&p.appearance.height_cm) {
+        p.appearance.height_cm = if p.appearance.height_cm == 0.0 { 172.0 } else { p.appearance.height_cm.clamp(140.0, 215.0) };
+    }
+    p
+}
+
+fn text(v: &Value, key: &str) -> String {
+    match v.get(key) {
+        Some(Value::String(s)) => s.trim().to_string(),
+        Some(Value::Array(a)) => a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join("; "),
+        Some(x) if !x.is_null() && !x.is_object() => x.to_string().trim_matches('"').to_string(),
+        _ => String::new(),
+    }
+}
+
+fn list(v: &Value, key: &str) -> Vec<String> {
+    match v.get(key) {
+        Some(Value::Array(a)) => a
+            .iter()
+            .map(|x| match x {
+                Value::String(s) => s.trim().to_string(),
+                o => o.to_string(),
+            })
+            .filter(|s| !s.is_empty())
+            .collect(),
+        Some(Value::String(s)) => s.split([';', '\n']).map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect(),
+        _ => vec![],
+    }
+}
+
+fn num(v: &Value, key: &str) -> f32 {
+    match v.get(key) {
+        Some(Value::Number(n)) => n.as_f64().unwrap_or(0.0) as f32,
+        Some(Value::String(s)) => s.trim().trim_end_matches(" см").parse::<f32>().unwrap_or(0.0),
+        _ => 0.0,
+    }
+}
+
+fn obj<'a>(v: &'a Value, key: &str) -> &'a Value {
+    v.get(key).filter(|x| x.is_object()).unwrap_or(&Value::Null)
+}
+
+/// Reads the model's JSON, tolerating missing parts and lists written as text. A portrait with no
+/// essence or biography is not usable: asking again is better than a hollow person.
+pub fn portrait_from_json(v: &Value) -> Result<Portrait> {
+    let (a, m, pe, h, d, r, g) = (obj(v, "appearance"), obj(v, "mind"), obj(v, "personality"), obj(v, "history"), obj(v, "daily_life"), obj(v, "relationships"), obj(v, "goals"));
+    let p = Portrait {
+        headline: text(v, "headline"),
+        essence: text(v, "essence"),
+        biography: text(v, "biography"),
+        appearance: Appearance {
+            height_cm: num(a, "height_cm"),
+            build: text(a, "build"),
+            hair: text(a, "hair"),
+            eyes: text(a, "eyes"),
+            skin: text(a, "skin"),
+            face: text(a, "face"),
+            style: text(a, "style"),
+            voice: text(a, "voice"),
+            distinguishing: text(a, "distinguishing"),
+            attractiveness: num(a, "attractiveness"),
+        },
+        mind: MindProfile {
+            intelligence: num(m, "intelligence"),
+            talents: list(m, "talents"),
+            education: text(m, "education"),
+            learning_style: text(m, "learning_style"),
+            way_of_thinking: text(m, "way_of_thinking"),
+        },
+        personality: PersonalityProfile {
+            summary: text(pe, "summary"),
+            temperament: text(pe, "temperament"),
+            values: list(pe, "values"),
+            fears: list(pe, "fears"),
+            dreams: list(pe, "dreams"),
+            flaws: list(pe, "flaws"),
+            quirks: list(pe, "quirks"),
+            humor: text(pe, "humor"),
+            speech_style: text(pe, "speech_style"),
+        },
+        history: History {
+            childhood: text(h, "childhood"),
+            family: text(h, "family"),
+            education_path: text(h, "education_path"),
+            career: text(h, "career"),
+            turning_points: list(h, "turning_points"),
+        },
+        daily_life: DailyLife { home: text(d, "home"), habits: list(d, "habits"), hobbies: list(d, "hobbies"), tastes: text(d, "tastes"), wardrobe: text(d, "wardrobe") },
+        relationships: RelationshipsProfile { love_life: text(r, "love_life"), friends: text(r, "friends"), family_members: list(r, "family_members") },
+        secrets: list(v, "secrets"),
+        goals: Goals { short_term: list(g, "short_term"), long_term: list(g, "long_term") },
+    };
+    if p.essence.len() < 40 {
+        return Err(anyhow!("the portrait has no usable 'essence'"));
+    }
+    if p.biography.len() < 120 {
+        return Err(anyhow!("the portrait has no usable 'biography'"));
+    }
+    Ok(p)
+}
+
+/// The instructions and the person's facts for the casting model.
+pub fn character_prompts(req: &CharacterRequest) -> (String, String) {
+    let brief = match req.brief {
+        CastBrief::Exceptional => "The people of this world are exceptional: strikingly beautiful or handsome, with a face and presence that people remember, and unusually intelligent, quick, witty and capable. Make this one a vivid individual, not a type: beauty and brilliance with their own texture, costs and contradictions (an extraordinary person still has a past, a wound, a flaw, a blind spot). Attractiveness 80-99, intelligence 82-99.",
+        CastBrief::Realistic => "This is an ordinary person with the full range of looks and minds. Be true to life: attractiveness and intelligence anywhere between 15 and 90.",
+    };
+    let system = format!(
+        r#"You are a master novelist and character designer casting the residents of a hyper-realistic life simulation set in Kyiv, Ukraine, at the start of 2019. You write one person at a time, in extraordinary concrete detail: nothing generic, nothing a hundred people could share. Use real Kyiv geography, streets, schools, universities, foods, habits and the realities of Ukrainian life in 2019. {brief} Respect the facts you are given (name, sex, age, district, profession, income, personality scores): your portrait must fit them and deepen them. Reply with ONE JSON object and nothing else. All text fields are in RUSSIAN, except "essence", which is ENGLISH. Schema: {{"headline": one striking line, "essence": 90-130 words in first person English, written as the person would describe themself to a stranger they trust: who they are, how they look and carry themself, how they talk, what drives and scares them, what they want this year (this is what the person's own mind will read every day), "biography": 3 rich paragraphs (700-1000 characters in total at least), "appearance": {{"height_cm": number, "build", "hair", "eyes", "skin", "face", "style", "voice", "distinguishing", "attractiveness": 0-100}}, "mind": {{"intelligence": 0-100, "talents": [3-5 items], "education", "learning_style", "way_of_thinking"}}, "personality": {{"summary", "temperament", "values": [3-5], "fears": [2-3], "dreams": [2-3], "flaws": [2-4], "quirks": [3-4], "humor", "speech_style"}}, "history": {{"childhood", "family", "education_path", "career", "turning_points": [3-5 dated events]}}, "daily_life": {{"home", "habits": [4-6], "hobbies": [3-5], "tastes", "wardrobe"}}, "relationships": {{"love_life", "friends", "family_members": [named relatives with one line each]}}, "secrets": [1-3], "goals": {{"short_term": [2-3], "long_term": [2-3]}}}}. Give every named relative and friend a plausible Ukrainian name. Do not mention that this is a simulation."#
+    );
+    let t = &req.traits;
+    let lvl = |x: f32| if x < 0.35 { "low" } else if x < 0.65 { "medium" } else { "high" };
+    let user = format!(
+        "Write the portrait of this person.
+Name: {}
+Sex: {}
+Age: {} (the date is {})
+Lives in: {}, district {}
+Work: {}; monthly pay about {:.0} UAH; savings about {:.0} UAH; {}
+Personality scores: openness {}, conscientiousness {}, extraversion {}, agreeableness {}, neuroticism {}
+Languages: {}
+Person number: {} (make them unlike anyone else you might write).",
+        req.name,
+        if req.sex == Sex::Male { "male" } else { "female" },
+        req.age,
+        req.date,
+        req.city,
+        req.district,
+        req.profession.clone().unwrap_or_else(|| "no regular job".into()),
+        req.wage_uah,
+        req.cash_uah,
+        if req.owns_home { "owns their flat" } else { "rents" },
+        lvl(t.openness),
+        lvl(t.conscientiousness),
+        lvl(t.extraversion),
+        lvl(t.agreeableness),
+        lvl(t.neuroticism),
+        req.languages.iter().map(|(l, v)| format!("{l} {:.0}%", v * 100.0)).collect::<Vec<_>>().join(", "),
+        req.id
+    );
+    (system, user)
+}
+
+fn pick<'a>(rng: &mut Rng, xs: &[&'a str]) -> &'a str {
+    xs[rng.range(0, xs.len() as i64) as usize]
+}
+
+fn level3(x: f32) -> usize {
+    if x < 0.35 { 0 } else if x < 0.65 { 1 } else { 2 }
+}
+
+/// A complete portrait made by rules, from tables of Russian descriptions. Deterministic, and
+/// good enough to test the whole pipeline; a model writes far better.
+pub fn rule_based(req: &CharacterRequest) -> Portrait {
+    let mut rng = Rng::keyed(fnv1a(req.name.as_bytes()), &[0xC457, req.id as u64]);
+    let he = req.sex == Sex::Male;
+    let exceptional = req.brief == CastBrief::Exceptional;
+    let (af, iqf) = req.brief.floors();
+    let attractiveness = (af + (99.0 - af) * rng.f64() as f32 * if exceptional { 0.9 } else { 1.0 }).min(99.0);
+    let intelligence = (iqf + (99.0 - iqf) * rng.f64() as f32).min(99.0);
+    let t = &req.traits;
+
+    let (height, build) = if he {
+        (rng.range(174, 195) as f32, pick(&mut rng, &["атлетичное сложение", "стройный и жилистый", "широкоплечий, сильный", "поджарый, как бегун"]))
+    } else {
+        (rng.range(162, 183) as f32, pick(&mut rng, &["тонкая и грациозная", "спортивная фигура", "точёная, с прямой осанкой", "гибкая, как танцовщица"]))
+    };
+    let hair = pick(&mut rng, &["густые каштановые волосы", "тёмные волосы с лёгкой волной", "светло-русые, почти золотые волосы", "чёрные блестящие волосы", "медно-рыжие волосы", "пепельный блонд"]);
+    let eyes = pick(&mut rng, &["серо-зелёные глаза", "тёмно-карие, почти чёрные глаза", "ярко-голубые глаза", "янтарные глаза", "серые, очень внимательные глаза"]);
+    let skin = pick(&mut rng, &["чистая светлая кожа", "ровный тёплый загар", "фарфоровая кожа с редкими веснушками", "матовая оливковая кожа"]);
+    let face = pick(&mut rng, &["высокие скулы и чёткая линия подбородка", "правильные, гармоничные черты", "выразительные брови и тонкий нос", "мягкие черты и открытая улыбка"]);
+    let style = pick(&mut rng, &["сдержанная элегантность, ничего лишнего", "минимализм, дорогие простые вещи", "небрежный шик: джинсы и идеально сидящий пиджак", "яркие акценты на спокойной базе", "классика с одной смелой деталью"]);
+    let voice = pick(&mut rng, &["низкий, спокойный голос", "тёплый, чуть хрипловатый голос", "звонкий и быстрый голос", "негромкий голос, которого хочется слушать"]);
+    let mark = pick(&mut rng, &["маленький шрам над бровью", "ямочка на одной щеке", "родинка у уголка губ", "привычка чуть склонять голову, когда слушает", "очень красивые руки", "заметная седая прядь"]);
+
+    let intel_word = if intelligence > 92.0 { "блестящий" } else { "острый" };
+    let thinking = pick(&mut rng, &["быстро видит закономерности и связи между далёкими вещами", "раскладывает проблему на части и находит слабое звено", "мыслит образами и аналогиями", "считает в уме и редко ошибается", "схватывает суть с полуслова"]);
+    let talent = pick(&mut rng, &["математика и логика", "языки", "музыкальный слух", "переговоры и убеждение", "рисование", "память на лица и детали", "техническое чутьё", "умение писать"]);
+    let hobby = pick(&mut rng, &["шахматы", "бег по утрам", "чтение допоздна", "походы в Карпаты", "игра на гитаре", "кино и разбор фильмов", "кулинария", "велосипед по набережной", "йога", "фотография города"]);
+    let hobby2 = pick(&mut rng, &["теннис", "танцы", "садовые эксперименты на балконе", "старые винилы", "программирование для души", "настольные игры с друзьями"]);
+    let fear = pick(&mut rng, &["остаться незамеченным(ой) и прожить не свою жизнь", "потерять близких", "зависимость от чужих решений", "бедность", "публичный провал", "одиночество"]);
+    let dream = pick(&mut rng, &["построить дело, которое переживёт его автора", "объехать полмира и пожить в разных городах", "создать семью и дом, куда хочется возвращаться", "стать лучшим в своём деле", "сделать что-то по-настоящему полезное людям", "написать книгу"]);
+    let flaw = pick(&mut rng, &["нетерпелив(а) к медленным людям", "слишком много на себя берёт", "упрям(а) в споре", "скрывает слабость за шуткой", "трудно просит о помощи", "перфекционист(ка) до изнеможения"]);
+    let quirk = pick(&mut rng, &["всегда носит с собой блокнот", "пьёт чай, а не кофе, и спорит об этом", "заводит будильник на пять минут раньше и ждёт", "разговаривает с собой, когда думает", "помнит дни рождения всех знакомых"]);
+    let hum = pick(&mut rng, &["сухой, почти незаметный юмор", "самоирония", "тёплые шутки без злости", "острый, но добрый сарказм"]);
+    let speech = match level3(t.extraversion) { 0 => "говорит мало и точно, подбирает слова", 1 => "говорит ровно и по делу, с паузами", _ => "говорит живо, легко заводит разговор, жестикулирует" };
+    let temper = match level3(t.neuroticism) { 0 => "очень спокойный человек", 1 => "в целом ровный, с редкими вспышками тревоги", _ => "чувствительный, сильно переживает, но не показывает" };
+    let city = if req.city == "kyiv" { "Киеве" } else { &req.city };
+    let prof = req.profession.clone().unwrap_or_else(|| "без постоянной работы".into());
+    let she_he = if he { "он" } else { "она" };
+    let childhood = pick(&mut rng, &["вырос(ла) в обычной семье на левом берегу, рано научился(ась) полагаться на себя", "детство прошло в старом доме на Подоле среди книг и разговоров взрослых", "школьные годы — в гимназии с углублённой математикой, где его(её) заметили учителя", "много переезжали, поэтому привык(ла) быстро заводить друзей"]);
+    let family = pick(&mut rng, &["мать — врач, отец — инженер; есть младший брат", "родители в разводе, живёт ближе к маме; бабушка в Черниговской области", "большая семья, воскресные обеды, три двоюродные сестры в одном городе", "отец — преподаватель, мать — бухгалтер; единственный ребёнок"]);
+    let love = pick(&mut rng, &["сейчас свободен(на), но не одинок(а): друзей много", "в долгих отношениях, которые оба не торопят", "недавно расстался(ась) и заново учится быть один(а)", "влюбляется редко, зато надолго"]);
+
+    let biography = format!(
+        "{name} — {age}-летн{ya} {job}, живёт в {city} ({district}). {Intel} ум и внешность, которую запоминают: {height:.0} см, {build}, {hair}, {eyes}. {Childhood}. {Family}. Человек {temper}; {speech}. {Hum}. Мечтает {dream}. Боится: {fear}. Недостаток: {flaw}. Любит {hobby} и {hobby2}. {Quirk}. {Love}.",
+        name = req.name,
+        age = req.age,
+        ya = if he { "ий" } else { "яя" },
+        job = prof,
+        city = city,
+        district = req.district,
+        Intel = if intelligence > 92.0 { "Исключительный" } else { "Незаурядный" },
+        height = height,
+        build = build,
+        hair = hair,
+        eyes = eyes,
+        Childhood = capitalize(childhood),
+        Family = capitalize(family),
+        temper = temper,
+        speech = speech,
+        Hum = capitalize(hum),
+        dream = dream,
+        fear = fear,
+        flaw = flaw,
+        hobby = hobby,
+        hobby2 = hobby2,
+        Quirk = capitalize(quirk),
+        Love = capitalize(love),
+    );
+    let essence = format!(
+        "I am {}, {} years old, a {} in Kyiv. People notice me: I am striking to look at and quick of mind. I {} ({}). My dream: {}. My fear: {}. My flaw: {}.",
+        req.name,
+        req.age,
+        req.profession.clone().unwrap_or_else(|| "person looking for a direction".into()),
+        match level3(t.extraversion) { 0 => "keep to myself and speak precisely", 1 => "speak plainly and to the point", _ => "talk easily and make friends fast" },
+        match level3(t.conscientiousness) { 0 => "spontaneous", 1 => "reasonably organised", _ => "disciplined" },
+        "see the Russian portrait",
+        "see the Russian portrait",
+        "see the Russian portrait",
+    );
+    let _ = she_he;
+
+    normalize(
+        Portrait {
+            headline: format!("{}, {} лет: {} ум, {}", req.name, req.age, intel_word, face),
+            essence,
+            biography,
+            appearance: Appearance { height_cm: height, build: build.into(), hair: hair.into(), eyes: eyes.into(), skin: skin.into(), face: face.into(), style: style.into(), voice: voice.into(), distinguishing: mark.into(), attractiveness },
+            mind: MindProfile {
+                intelligence,
+                talents: vec![talent.into()],
+                education: pick(&mut rng, &["высшее, с отличием", "два высших образования", "технический университет и курсы за границей", "гуманитарное высшее и много самообразования"]).into(),
+                learning_style: pick(&mut rng, &["учится на практике", "читает первоисточники", "учится у людей лучше себя", "любит разбирать систему целиком"]).into(),
+                way_of_thinking: thinking.into(),
+            },
+            personality: PersonalityProfile {
+                summary: format!("{}; {}", temper, speech),
+                temperament: temper.into(),
+                values: vec![pick(&mut rng, &["честность", "свобода", "семья", "мастерство", "справедливость", "независимость"]).into(), pick(&mut rng, &["верность слову", "любопытство", "доброта", "результат"]).into()],
+                fears: vec![fear.into()],
+                dreams: vec![dream.into()],
+                flaws: vec![flaw.into()],
+                quirks: vec![quirk.into()],
+                humor: hum.into(),
+                speech_style: speech.into(),
+            },
+            history: History { childhood: childhood.into(), family: family.into(), education_path: String::new(), career: format!("Сейчас: {prof}."), turning_points: vec![] },
+            daily_life: DailyLife {
+                home: if req.owns_home { "своя квартира".into() } else { "съёмное жильё".into() },
+                habits: vec![quirk.into()],
+                hobbies: vec![hobby.into(), hobby2.into()],
+                tastes: pick(&mut rng, &["любит украинскую кухню и хороший кофе", "ценит простую еду и дорогой чай", "гурман: ходит на дегустации", "равнодушен к еде, но обожает сладкое"]).into(),
+                wardrobe: style.into(),
+            },
+            relationships: RelationshipsProfile { love_life: love.into(), friends: "небольшой круг близких и много приятелей".into(), family_members: vec![family.into()] },
+            secrets: vec![pick(&mut rng, &["тайно пишет стихи", "скрывает, насколько ему(ей) одиноко по вечерам", "когда-то отказался(ась) от большой возможности и жалеет", "помогает деньгами человеку, о котором никто не знает"]).into()],
+            goals: Goals { short_term: vec!["разобраться с деньгами и работой".into()], long_term: vec![dream.into()] },
+        },
+        req.brief,
+    )
+}
+
+fn capitalize(s: &str) -> String {
+    let mut c = s.chars();
+    match c.next() {
+        Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
+        None => String::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn req(id: u32, brief: CastBrief) -> CharacterRequest {
+        CharacterRequest {
+            id, name: "Олена Мороз".into(), sex: Sex::Female, age: 31, city: "kyiv".into(), district: "podilskyi".into(),
+            profession: Some("teacher".into()), wage_uah: 12000.0, cash_uah: 30000.0, owns_home: false,
+            traits: Traits { openness: 0.7, conscientiousness: 0.4, extraversion: 0.3, agreeableness: 0.6, neuroticism: 0.7 },
+            languages: vec![("uk".into(), 1.0)], date: "2019-01-01".into(), brief,
+        }
+    }
+
+    #[test]
+    fn rule_based_portraits_are_complete_and_in_the_brief() {
+        for id in 1..40 {
+            let p = rule_based(&req(id, CastBrief::Exceptional));
+            assert!(p.appearance.attractiveness >= 78.0 && p.mind.intelligence >= 80.0, "{p:?}");
+            assert!(p.biography.len() > 300 && p.essence.len() > 80 && !p.personality.values.is_empty());
+        }
+        assert_eq!(rule_based(&req(5, CastBrief::Realistic)), rule_based(&req(5, CastBrief::Realistic)));
+        assert_ne!(rule_based(&req(5, CastBrief::Realistic)), rule_based(&req(6, CastBrief::Realistic)));
+    }
+
+    #[test]
+    fn lenient_reading_accepts_lists_as_text_and_rejects_hollow_replies() {
+        let v: Value = serde_json::from_str(r#"{"essence":"I am a tall quiet engineer who loves chess and hates small talk and noise.","biography":"Длинная биография человека, который вырос в Киеве, учился в политехе, работал в стартапе и мечтает о собственной лаборатории. Он тих, внимателен и очень остроумен в узком кругу, любит бег по утрам и разбирать сложные системы.","appearance":{"height_cm":"187 см","attractiveness":"91","hair":["тёмные","короткие"]},"mind":{"intelligence":96,"talents":"математика; шахматы"},"secrets":"пишет стихи"}"#).unwrap();
+        let p = portrait_from_json(&v).unwrap();
+        assert_eq!(p.appearance.height_cm, 187.0);
+        assert_eq!(p.appearance.hair, "тёмные; короткие");
+        assert_eq!(p.mind.talents.len(), 2);
+        assert_eq!(p.secrets, vec!["пишет стихи"]);
+        let n = normalize(p, CastBrief::Exceptional);
+        assert!(n.appearance.attractiveness >= 91.0);
+        assert!(portrait_from_json(&serde_json::json!({"essence":"short"})).is_err());
+    }
+}

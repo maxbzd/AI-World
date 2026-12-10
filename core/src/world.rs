@@ -94,6 +94,9 @@ pub struct Resident {
     /// Counters of the whole life, for rankings and the dossier.
     #[serde(default)]
     pub life: Lifetime,
+    /// The full written character, once the person has been cast.
+    #[serde(default)]
+    pub portrait: Option<Portrait>,
 }
 
 impl Resident {
@@ -545,6 +548,7 @@ impl World {
                         knowledge: vec![],
                         home_city: self.home_city_name.clone(),
                         life: Lifetime::default(),
+                        portrait: None,
                     },
                 );
             }
@@ -700,6 +704,13 @@ impl World {
                 self.push_diary(*id, format!("{}: died ({cause})", t.date_string()));
             }
             Event::Reseeded { seed } => self.seed = *seed,
+            Event::Portrait { id, portrait } => {
+                if let Some(r) = self.residents.get_mut(id) {
+                    r.body.appearance = clamp100(portrait.appearance.attractiveness);
+                    r.skill = r.skill.max(clamp100(portrait.mind.intelligence * 0.6));
+                    r.portrait = Some(portrait.clone());
+                }
+            }
             Event::God { targets, ops, note } => {
                 for id in targets {
                     for op in ops {
@@ -992,6 +1003,8 @@ impl World {
             legal,
             knowledge: r.knowledge.clone(),
             destinations: vec![],
+            essence: r.portrait.as_ref().map(|p| p.essence.clone()).unwrap_or_default(),
+            intelligence: r.portrait.as_ref().map(|p| p.mind.intelligence).unwrap_or(0.0),
         }
     }
 

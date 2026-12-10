@@ -59,6 +59,21 @@ enum Cmd {
         #[arg(long, default_value_t = 60)]
         residents: u32,
     },
+    /// Написать каждому жителю подробный характер (сильной моделью); можно продолжить с места остановки
+    Cast {
+        #[arg(long)]
+        db: PathBuf,
+        #[arg(long, default_value = "data/world/kyiv-2019")]
+        pack: PathBuf,
+        /// exceptional (красивые и умные люди) или realistic (обычные люди)
+        #[arg(long, default_value = "exceptional")]
+        brief: String,
+        /// Сколько человек обработать за этот запуск (по умолчанию всех)
+        #[arg(long)]
+        limit: Option<u32>,
+        #[command(flatten)]
+        m: MindArgs,
+    },
     /// Прокрутить мир вперёд (до даты, на N месяцев или на N дней)
     Run {
         #[arg(long)]
@@ -179,6 +194,8 @@ fn main() -> Result<()> {
                 legal: vec!["Citizen of UA; lives in kyiv.".into()],
                 knowledge: vec![],
                 destinations: vec![],
+                essence: String::new(),
+                intelligence: 0.0,
             };
             for mind in &minds {
                 for i in 0..repeat {
@@ -195,6 +212,17 @@ fn main() -> Result<()> {
                     println!("{u:?}");
                 }
             }
+        }
+        Cmd::Cast { db, pack, brief, limit, m } => {
+            let pack = Pack::load(&pack)?;
+            let brief = aiworld_core::casting::CastBrief::parse(&brief).with_context(|| format!("неизвестный состав '{brief}': exceptional или realistic"))?;
+            let mut minds = build_minds(&m, &pack)?;
+            let mut b = Brain::new(Box::new(MockMind), CacheMode::Record);
+            b.set_caster(minds.remove(0));
+            let mut sim = Sim::open(&db, pack, b)?;
+            let n = sim.cast(brief, limit, |i, total, name| println!("  [{i}/{total}] {name}"));
+            print_usage(&sim);
+            println!("Описано жителей: {}", n?);
         }
         Cmd::Run { db, pack, until, months, days, m } => {
             let pack = Pack::load(&pack)?;

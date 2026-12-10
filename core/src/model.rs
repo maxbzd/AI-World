@@ -386,3 +386,99 @@ impl GodOp {
         }
     }
 }
+
+// ---- portrait: the full description of a person, written once by a strong model -----------------
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Appearance {
+    pub height_cm: f32,
+    pub build: String,
+    pub hair: String,
+    pub eyes: String,
+    pub skin: String,
+    pub face: String,
+    pub style: String,
+    pub voice: String,
+    pub distinguishing: String,
+    /// 0..100, how striking the person looks. Feeds the body stat `appearance`.
+    pub attractiveness: f32,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct MindProfile {
+    /// 0..100. Lifts the person's work skill and how fast they learn.
+    pub intelligence: f32,
+    pub talents: Vec<String>,
+    pub education: String,
+    pub learning_style: String,
+    pub way_of_thinking: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PersonalityProfile {
+    pub summary: String,
+    pub temperament: String,
+    pub values: Vec<String>,
+    pub fears: Vec<String>,
+    pub dreams: Vec<String>,
+    pub flaws: Vec<String>,
+    pub quirks: Vec<String>,
+    pub humor: String,
+    pub speech_style: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct History {
+    pub childhood: String,
+    pub family: String,
+    pub education_path: String,
+    pub career: String,
+    pub turning_points: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DailyLife {
+    pub home: String,
+    pub habits: Vec<String>,
+    pub hobbies: Vec<String>,
+    pub tastes: String,
+    pub wardrobe: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct RelationshipsProfile {
+    pub love_life: String,
+    pub friends: String,
+    pub family_members: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Goals {
+    pub short_term: Vec<String>,
+    pub long_term: Vec<String>,
+}
+
+/// Everything about who a person is. Written in Russian for the reader, except `essence`, a short
+/// first-person sketch in English that goes into the prompts of the model playing the person.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Portrait {
+    pub headline: String,
+    pub essence: String,
+    pub biography: String,
+    pub appearance: Appearance,
+    pub mind: MindProfile,
+    pub personality: PersonalityProfile,
+    pub history: History,
+    pub daily_life: DailyLife,
+    pub relationships: RelationshipsProfile,
+    pub secrets: Vec<String>,
+    pub goals: Goals,
+}

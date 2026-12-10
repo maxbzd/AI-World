@@ -164,6 +164,12 @@ pub struct ResidentView {
     pub knowledge: Vec<String>,
     /// Other places to go (filled in by the scheduler, which knows the law).
     pub destinations: Vec<DestinationView>,
+    /// A short first-person sketch of who this person is (empty before casting).
+    #[serde(default)]
+    pub essence: String,
+    /// 0..100, from the portrait (0 before casting).
+    #[serde(default)]
+    pub intelligence: f32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -232,6 +238,10 @@ pub trait Mind: Send + Sync {
     fn assess_business(&self, _req: &BusinessRequest) -> Result<f64> {
         Ok(0.5)
     }
+    /// Writes the full portrait of a person. The default is the rule-based writer.
+    fn create_character(&self, req: &crate::casting::CharacterRequest) -> Result<Portrait> {
+        Ok(crate::casting::rule_based(req))
+    }
     fn usage(&self) -> Option<Usage> {
         None
     }
@@ -248,18 +258,20 @@ pub enum CacheMode {
 pub struct Brain {
     minds: Vec<Box<dyn Mind>>,
     mode: CacheMode,
+    /// The strong model that writes characters (otherwise the first mind does).
+    caster: Option<Box<dyn Mind>>,
 }
 
 impl Brain {
     pub fn new(mind: Box<dyn Mind>, mode: CacheMode) -> Self {
-        Brain { minds: vec![mind], mode }
+        Brain { minds: vec![mind], mode, caster: None }
     }
 
     /// Several minds share the population: resident `id` is served by mind `(id - 1) % n`,
     /// which makes "same person, different brain" experiments a matter of configuration.
     pub fn mixed(minds: Vec<Box<dyn Mind>>, mode: CacheMode) -> Self {
         assert!(!minds.is_empty(), "a brain needs at least one mind");
-        Brain { minds, mode }
+        Brain { minds, mode, caster: None }
     }
 
     fn mind_for(&self, resident: ResidentId) -> &dyn Mind {
@@ -301,6 +313,26 @@ impl Brain {
 
     pub fn decompose(&self, store: &Store, req: &DecomposeRequest) -> Result<Vec<Primitive>> {
         self.cached(store, req.view.id, "decompose", req, |m| m.decompose(req))
+    }
+
+    /// Chooses the model that writes characters.
+    pub fn set_caster(&mut self, mind: Box<dyn Mind>) {
+        self.caster = Some(mind);
+    }
+
+    pub fn create_character(&self, store: &Store, req: &crate::casting::CharacterRequest) -> Result<Portrait> {
+        let mind: &dyn Mind = self.caster.as_deref().unwrap_or_else(|| self.minds[0].as_ref());
+        let req_json = serde_json::to_string(req)?;
+        let key = format!("{:016x}", fnv1a(format!("{}\ncharacter\n{req_json}", mind.name()).as_bytes()));
+        if let Some((_, resp)) = store.llm_get(&key)? {
+            return Ok(serde_json::from_str(&resp)?);
+        }
+        if self.mode == CacheMode::Replay {
+            bail!("replay miss: character {key}");
+        }
+        let resp = mind.create_character(req)?;
+        store.llm_put(&key, "character", mind.name(), &req_json, &serde_json::to_string(&resp)?)?;
+        Ok(resp)
     }
 
     pub fn assess_business(&self, store: &Store, req: &BusinessRequest) -> Result<f64> {

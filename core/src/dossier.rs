@@ -134,7 +134,9 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
     let country = pack.country(&r.citizenship).map(|c| c.name.clone()).unwrap_or_else(|| r.citizenship.clone());
     Some(json!({
         "id": r.id, "name": r.name, "sex": r.sex, "age": r.age(now), "born": r.born.date_string(), "alive": r.alive, "died": r.died.map(|d| d.date_string()),
-        "biography": biography(world, pack, r),
+        "biography": r.portrait.as_ref().map(|p| p.biography.clone()).filter(|b| !b.is_empty()).unwrap_or_else(|| biography(world, pack, r)),
+        "facts": biography(world, pack, r),
+        "portrait": r.portrait,
         "residence": {"city": city(pack, &r.city), "city_id": r.city, "district": r.district, "home_city": city(pack, &r.home_city), "owns_home": r.owns_home, "away": r.away_now(now).map(|c| city(pack, c))},
         "body": r.body, "traits": r.traits, "skill": r.skill, "lifestyle": r.lifestyle,
         "work": {"profession": r.profession, "profession_title": r.profession.as_ref().and_then(|p| pack.profession(p)).map(|p| p.title.clone()), "wage_uah": r.wage_minor as f64 / 100.0, "employer": r.employer.and_then(|b| world.businesses.get(&b)).map(|b| json!({"id": b.id, "name": b.name}))},

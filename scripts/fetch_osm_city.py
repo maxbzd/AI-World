@@ -196,7 +196,7 @@ def post(query, tries=6):
         except Exception as ex:
             last = ex
             print('  retry', k + 1, url.split('/')[2], str(ex)[:100], flush=True)
-            if k % 2 == 1: _mirror[0] += 1   # try the next mirror every second failure
+            if k >= 3: _mirror[0] += 1       # stay on the primary mirror for the first failures, then fall over to the others
             time.sleep(min(8 * (k + 1), 40))
     raise Heavy('giving up: %s' % last)
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI World — Киев, Днепр и центр по данным OSM</title>
+<title>AI World — город по данным OSM</title>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#05070f;--glass:rgba(12,17,34,.66);--line:rgba(160,180,255,.15);--text:#eef1ff;--dim:#8d96b8;--amber:#ffb347;--mint:#4de1a6;--war:#ff5470;--d:'Unbounded',system-ui,sans-serif}
@@ -18,13 +18,19 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);fo
 .tag.sel{color:#fff;font-weight:600}
 .tag .demo{color:var(--amber);font-size:9px;margin-left:5px;letter-spacing:.12em}
 #title{position:fixed;z-index:2;left:26px;top:20px;pointer-events:none}
-#title::before{content:'';position:fixed;left:0;top:0;width:560px;height:170px;background:radial-gradient(ellipse at 0 0,rgba(3,5,12,.85),transparent 70%);z-index:-1}
+#title::before{content:'';position:fixed;left:0;top:0;width:640px;height:200px;background:radial-gradient(ellipse at 0 0,rgba(3,5,12,.85),transparent 70%);z-index:-1}
 #kicker{font:500 10px/1 var(--d);letter-spacing:.34em;color:var(--amber);text-transform:uppercase}
 #date{font:300 34px/1.05 var(--d);letter-spacing:-.02em;margin-top:12px;text-shadow:0 2px 24px rgba(0,0,0,.6)}
 #sub{color:var(--dim);font-size:12.5px;margin-top:9px;letter-spacing:.02em}
 #sub b{color:var(--mint);font-weight:600;font-size:15px}
 #sub .demo{display:none;margin-left:10px;padding:1px 8px;border-radius:20px;border:1px solid var(--amber);color:var(--amber);font-size:10px;letter-spacing:.14em}
 #sub.isdemo .demo{display:inline-block}
+#cities{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;max-width:640px;pointer-events:auto}
+#cities a{font:500 11.5px/1 'Onest',system-ui,sans-serif;letter-spacing:.03em;color:var(--dim);text-decoration:none;padding:6px 11px;border-radius:30px;background:rgba(12,17,34,.55);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:color .2s,background .2s,border-color .2s}
+#cities a:hover{color:var(--text);border-color:rgba(255,179,71,.45)}
+#cities a.on{color:#1a1204;background:var(--amber);border-color:var(--amber);font-weight:600}
+body.daymode #cities a{background:rgba(255,255,255,.55);color:#2b3350;border-color:rgba(30,40,80,.25)} body.daymode #cities a.on{background:#ff9d1f;color:#1a1204}
+#country{color:var(--dim);font-size:12.5px;margin-left:10px;letter-spacing:.04em}
 #note{position:fixed;z-index:2;left:26px;bottom:20px;font-size:11px;color:var(--dim);max-width:520px;line-height:1.5;pointer-events:none;text-shadow:0 1px 8px #000}
 #note i{color:var(--amber);font-style:normal}
 #views{position:fixed;z-index:3;left:50%;bottom:20px;transform:translateX(-50%);display:flex;padding:3px;border-radius:30px}
@@ -71,15 +77,16 @@ body.daymode .tag{color:#111;text-shadow:0 0 6px rgba(255,255,255,.85)} body.day
 <div id="title">
   <div id="kicker">AI World · Киев</div>
   <div id="date">—</div>
-  <div id="sub"><b id="alive">0</b> живых<span class="demo">DEMO</span></div>
+  <div id="sub"><b id="alive">0</b> живых<span class="demo">DEMO</span><span id="country"></span></div>
+  <div id="cities" aria-label="Город"></div>
 </div>
 <button id="socbtn" class="sx-toggle sx-btn" aria-pressed="false">Соцсеть</button>
 <div id="soclegend"><div id="lg-biz"></div><div id="lg-arc"></div></div>
 <div id="card" class="g"></div>
 <div id="feed"></div>
-<div id="note"><i>центр Киева 7,2 × 4,3 км: Днепр, Подол, Крещатик, Печерск, левый берег</i><br>геометрия — OpenStreetMap (здания, улицы, вода, парки, мосты); высоты правого берега приблизительные. Районы жителей: реальные — Подольский, Шевченковский, Печерский, Днепровский; остальные — условные якоря у края карты.</div>
-<div id="tod" class="g"><button data-t="night" class="on">Ночь</button><button data-t="dusk">Сумерки</button><button data-t="day">День · 1 июня 2019</button></div>
-<div id="views" class="g"><button data-v="1" class="on"><kbd>1</kbd>Обзор</button><button data-v="2"><kbd>2</kbd>Улица</button><button data-v="3"><kbd>3</kbd>Житель</button><button data-v="4"><kbd>4</kbd>Днепр</button><button data-v="5"><kbd>5</kbd>Мост</button><button data-v="6"><kbd>6</kbd>Парк</button><button data-v="7"><kbd>7</kbd>Лавра</button><button data-v="8"><kbd>8</kbd>Родина-мать</button><button data-v="9"><kbd>9</kbd>Подол</button></div>
+<div id="note"></div>
+<div id="tod" class="g"><button data-t="night" class="on">Ночь</button><button data-t="dusk">Сумерки</button><button data-t="day">День · 1 июня</button></div>
+<div id="views" class="g"></div>
 <div id="loading">загрузка города…</div>
 <div id="err"></div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>

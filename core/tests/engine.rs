@@ -389,3 +389,34 @@ fn rankings_dossiers_and_god_mode_work_and_replay() {
     assert!(again.world.residents[&3].diary.iter().any(|l| l.contains("I thought")), "the whispered person should have reflected");
     assert!(again.world.residents[&3].wake_at.is_none());
 }
+
+#[test]
+fn casting_gives_everyone_a_full_character_and_is_resumable_and_replayable() {
+    use aiworld_core::casting::CastBrief;
+    let db = tmp("cast");
+    let mut sim = Sim::create(&db, pack(), 9, 12, brain()).unwrap();
+    // Partial casting, then resume: nobody is cast twice and nobody is skipped.
+    assert_eq!(sim.cast(CastBrief::Exceptional, Some(5), |_, _, _| {}).unwrap(), 5);
+    let mid = sim.world.residents.values().filter(|r| r.portrait.is_some()).count();
+    assert_eq!(mid, 5);
+    drop(sim);
+    let mut sim = Sim::open(&db, pack(), brain()).unwrap();
+    assert_eq!(sim.world.residents.values().filter(|r| r.portrait.is_some()).count(), 5, "portraits come back from the log");
+    assert_eq!(sim.cast(CastBrief::Exceptional, None, |_, _, _| {}).unwrap(), 7);
+    for r in sim.world.residents.values() {
+        let p = r.portrait.as_ref().expect("everyone is cast");
+        assert!(p.appearance.attractiveness >= 78.0 && p.mind.intelligence >= 80.0);
+        assert!(r.body.appearance >= 78.0, "the portrait sets the appearance stat");
+        assert!(r.skill >= p.mind.intelligence * 0.6 - 0.01);
+        let v = sim.world.view(r.id, sim.world.now);
+        assert!(v.essence.len() > 40 && v.intelligence >= 80.0);
+    }
+    // The cast world lives on, the casting is part of the log, and the dossier carries the portrait.
+    sim.run_until(d(2019, 3, 1)).unwrap();
+    let digest = sim.world.digest();
+    let events = sim.store.events_of(1, false, 50).unwrap();
+    let dos = aiworld_core::dossier::dossier(&sim.world, &pack(), 1, &events).unwrap();
+    assert!(dos["portrait"]["appearance"]["hair"].as_str().unwrap().len() > 3);
+    drop(sim);
+    assert_eq!(Sim::open(&db, pack(), brain()).unwrap().world.digest(), digest);
+}

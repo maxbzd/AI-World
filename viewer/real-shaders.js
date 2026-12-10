@@ -55,7 +55,7 @@ float shadowSun(vec3 wp){
   if(uSunDir.y<.08 || uDay<.2 || distance(wp,cameraPosition)>3000.) return 1.;
   vec2 L=normalize(uSunDir.xz+1e-5); float tanE=uSunDir.y/max(length(uSunDir.xz),1e-3);
   float s=1.;
-  for(int i=1;i<=7;i++){ float t=float(i)*float(i)*1.7+2.; vec2 uv=lcUV(vec3(wp.x+L.x*t,0.,wp.z+L.y*t)); float bh=texture2D(uLC2,uv).a*160.; s=min(s,1.-clamp((bh-(t*tanE+0.4))/1.6,0.,1.)); }
+  for(int i=1;i<=7;i++){ float t=float(i)*float(i)*1.7+2.; vec2 uv=lcUV(vec3(wp.x+L.x*t,0.,wp.z+L.y*t)); float bh=texture2D(uLC2,uv).a*480.; s=min(s,1.-clamp((bh-(t*tanE+0.4))/1.6,0.,1.)); }
   return mix(1.,s,smoothstep(.2,.5,uDay));
 }
 `;
@@ -235,6 +235,7 @@ export function roadMaterial(layer) {
           float tl=1.-smoothstep(150.,400.,dist); float tile=mix(1.,smoothstep(.0,.06,fract(vW.x*.4))*smoothstep(.0,.06,fract(vW.z*.4)),tl);
           vec3 alb=vec3(.22,.215,.205)*(.75+.5*n)*(.82+.18*tile);
           alb=mix(alb,alb*vec3(.9,.85,.8),smoothstep(.85,1.,at)*.5);         // kerb edge
+          alb*=1.-.45*texture2D(uLC1,lcUV(vW)).a;
           col=alb*up+sod*pool*.10*uNight;
         } else {       // asphalt
           float n=mix(fbm(vW.xz*.9),.5,smoothstep(100.,350.,dist));
@@ -243,6 +244,7 @@ export function roadMaterial(layer) {
           float centre=step(abs(tt),.028)*step(fract(s/7.),.5)*step(6.,W);
           float edge=step(.90,abs(tt))*step(abs(tt),.94)*step(5.,W);
           alb=mix(alb,vec3(.55,.55,.5),(centre+edge*.8)*.8*smoothstep(500.,90.,dist));
+          alb*=1.-.38*texture2D(uLC1,lcUV(vW)).a;
           col=alb*up;
           float ps2=exp(-pow((ps-.5)*spacing/(3.5+16.*graze),2.));
           float refl=ps2*(.4+.6*smoothstep(.1,.9,at))*graze;
@@ -269,6 +271,7 @@ export function terrainMaterial() {
         float inside=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
         if(inside>.5){ a=texture2D(uLC1,uv); b=texture2D(uLC2,uv); }
         if(a.r>.5) discard;
+        float ao=a.a*inside;
         vec2 p=vW.xz; float dd=distance(vW,cameraPosition);
         float n=fbm(p*.045), n2=mix(fbm(p*.5),.5,smoothstep(80.,300.,dd)), n3=fbm(p*.012+3.);
         float slope=1.-N.y;
@@ -283,6 +286,7 @@ export function terrainMaterial() {
         alb=mix(alb,ind,b.g); alb=mix(alb,sand,b.r); alb=mix(alb,grass,a.g); alb=mix(alb,forest,a.b);
         alb=mix(wild*1.0,alb,inside);
         alb=mix(alb,vec3(.18,.15,.12)*(.8+.4*n2),smoothstep(.22,.5,slope)*(1.-a.b));   // eroded slopes
+        alb*=1.-.5*ao*(1.-a.g*.5-a.b*.5);                      // contact darkening beside walls
         float ndl=max(dot(N,uSunDir),0.);
         vec3 light=ambient(N)+uSunCol*ndl*shadowSun(vW);
         vec3 col=alb*light;
@@ -365,8 +369,9 @@ export function waterMaterial() {
         vec2 p=vW.xz;
         float wd=distance(vW,cameraPosition);
         float far=smoothstep(500.,2400.,wd);
-        vec2 nx=wave(p*.45,uTime)+wave(p*1.3+11.,uTime*1.3)*.6+(vec2(fbm(p*.08+uTime*.03),fbm(p*.08-uTime*.04+9.))-.5)*.25;
-        nx*=1.-far*.8;
+        float nf=1.-smoothstep(180.,1100.,wd);              // small ripples fade out before they alias into a checker pattern
+        vec2 nx=wave(p*.45,uTime)*(.55+.45*nf)+wave(p*1.3+11.,uTime*1.3)*.6*nf+(vec2(fbm(p*.08+uTime*.03),fbm(p*.08-uTime*.04+9.))-.5)*.25*(.4+.6*nf);
+        nx*=1.-far*.6;
         vec3 N=normalize(vec3(nx.x,1.,nx.y));
         float ndv=max(dot(N,V),0.);
         float fres=.04+.96*pow(1.-ndv,3.5);
@@ -390,9 +395,9 @@ export function waterMaterial() {
         deep=mix(deep,vec3(.05,.10,.09)*(.3+.7*uDay),shore*.55);     // shallows near the banks
         vec3 col=deep+refl*fres*mix(1.5,1.,uDay);
         // lamp glints on ripples (night)
-        float sp=pow(max(dot(R,uMoonDir),0.),400.);
-        col+=vec3(.7,.8,1.)*sp*2.5*(1.-uDay)*uStars;
-        float sparkle=pow(max(sin(p.x*2.3+nx.x*40.+uTime*.9)*sin(p.y*2.1+nx.y*40.-uTime*.7),0.),10.)*(1.-smoothstep(250.,900.,wd));
+        float sp=pow(max(dot(R,uMoonDir),0.),mix(60.,400.,nf));
+        col+=vec3(.7,.8,1.)*sp*mix(.9,2.5,nf)*(1.-uDay)*uStars;
+        float sparkle=pow(max(sin(p.x*2.3+nx.x*40.+uTime*.9)*sin(p.y*2.1+nx.y*40.-uTime*.7),0.),10.)*(1.-smoothstep(90.,380.,wd));
         col+=(vec3(1.,.6,.3)*.10*uNight+uSunCol*.05*uDay)*sparkle*fres;
         col+=vec3(.9,.95,1.)*smoothstep(.5,.0,shore*1.2-.3+fbm(p*.4+uTime*.2)*.3)*.02*shore;  // foam hint
         gl_FragColor=vec4(applyFog(col,vW),1.);
@@ -431,8 +436,11 @@ export function instMaterial(kind) {
         float ndl=max(dot(N,uSunDir),0.);
         vec3 light=ambient(N)+uSunCol*ndl;
         ${kind === 'tree' ? `
-        if(vPart>.5){ N=normalize(mix(N,normalize(vW-vCen),.85)); alb=mix(vec3(.07,.17,.035),vec3(.20,.30,.07),vSeed)*(.7+.5*vSh); alb=mix(alb,vec3(.30,.22,.06),step(.93,vSeed)*.8); }
-        else alb=vec3(.09,.07,.05);
+        if(vPart>.5){
+          if(vPart<1.5) N=normalize(mix(N,normalize(vW-vCen),.85));
+          vec3 b1=mix(vec3(.07,.17,.035),vec3(.20,.30,.07),vSeed), b2=mix(vec3(.035,.09,.055),vec3(.07,.16,.09),vSeed);
+          alb=(vPart>1.5?b2:b1)*(.7+.5*vSh)*vCol;
+        } else alb=vec3(.10,.075,.05)*(.7+.6*vSeed);
         ndl=max(dot(N,uSunDir),0.);
         light=ambient(N)*(.55+.6*vSh)+uSunCol*ndl*(.5+.5*vSh);
         emis+=alb*vec3(1.,.55,.22)*.55*uNight*exp(-max(vW.y-vBase,0.)/7.);` : ''}

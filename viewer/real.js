@@ -1,5 +1,5 @@
-// AI World — night/day city viewer built from real OpenStreetMap geometry of central Kyiv:
-// the Dnipro with banks, islands and bridges, Podil, Khreshchatyk, Pechersk, the left bank (data: viewer/data/city, see scripts/fetch_osm_tiles.py)
+// AI World — night/day city viewer built from real OpenStreetMap geometry (current OSM data, not a historical snapshot).
+// Cities: viewer/data/cities.json + viewer/data/city/<id>/ (see scripts/fetch_osm_city.py); ?city=<id> picks one, default Kyiv.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -8,7 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import * as SH from './real-shaders.js';
 import { Social, kindOf } from './social.js';
-import { CITY, loadCity, landH, toXZ, waterAt, updateTreeLOD, LC } from './real-city.js';
+import { CITY, initCity, loadCity, landH, toXZ, fromXZ, waterAt, updateTreeLOD, LC } from './real-city.js';
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3;
@@ -17,6 +17,16 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const hash = n => { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const q = new URLSearchParams(location.search);
+
+/* ============================================================ which city */
+const CITIES = await fetch('./data/cities.json').then(r => r.json()).catch(() => ({ default: 'kyiv', cities: [] }));
+const CITY_ID = CITIES.cities.some(c => c.id === q.get('city')) ? q.get('city') : (CITIES.default || 'kyiv');
+const CFG = CITIES.cities.find(c => c.id === CITY_ID);
+if (!CFG) throw new Error('data/cities.json has no city ' + CITY_ID + ' — run scripts/fetch_osm_city.py');
+const CINDEX = await fetch('./' + CFG.index).then(r => r.json());
+initCity(CFG, CINDEX);
+const IS_KYIV = CITY_ID === 'kyiv';
+document.title = `AI World — ${CFG.name} по данным OSM`;
 
 /* ============================================================ renderer */
 const canvas = $('gl');
@@ -58,8 +68,26 @@ const TOD = {
   dusk: { fog: [.30, .17, .15], dens: .00040, sun: [-.82, .09, -.57], sunCol: [1.5, .62, .32], ambT: [.09, .11, .21], ambB: [.12, .075, .06], zen: [.018, .04, .13], mid: [.14, .13, .26], tsun: [-.82, .035, -.57], night: .9, day: .3, stars: .2, exp: 1.0, bloomS: .5, bloomT: .8, glow: .8 },
   day: { fog: [.36, .52, .76], dens: .00011, sun: [-.395, .829, .395], sunCol: [1.9, 1.74, 1.5], ambT: [.50, .62, .86], ambB: [.30, .28, .24], zen: [.05, .17, .52], mid: [.16, .34, .70], tsun: [-.395, .829, .395], night: 0, day: 1, stars: 0, exp: .9, bloomS: .14, bloomT: 1.05, glow: 0 },
 };
+// sun direction (x east, y up, z south) for latitude, declination (1 June = +22 deg) and hour angle (deg, + = afternoon)
+function sunAt(latDeg, hourDeg, declDeg = 22) {
+  const r = Math.PI / 180, f = latDeg * r, d = declDeg * r, H = hourDeg * r;
+  const se = Math.sin(f) * Math.sin(d) + Math.cos(f) * Math.cos(d) * Math.cos(H), el = Math.asin(clamp(se, -1, 1));
+  let ca = (Math.sin(d) - se * Math.sin(f)) / (Math.cos(el) * Math.cos(f) || 1e-6); ca = clamp(ca, -1, 1);
+  let az = Math.acos(ca); if (Math.sin(H) > 0) az = 2 * Math.PI - az;      // from north, clockwise: afternoon sun is in the west
+  return { el, az, v: [Math.cos(el) * Math.sin(az), se, -Math.cos(el) * Math.cos(az)] };
+}
+function elevationDir(az, elDeg) { const e = elDeg * Math.PI / 180; return [Math.cos(e) * Math.sin(az), Math.sin(e), -Math.cos(e) * Math.cos(az)]; }
+function applySunLatitude(lat) {
+  const day = sunAt(lat, 32);                                   // early afternoon
+  // dusk: hour angle where the sun stands ~4 deg above the horizon
+  const f = lat * Math.PI / 180, d = 22 * Math.PI / 180, ch = (Math.sin(4 * Math.PI / 180) - Math.sin(f) * Math.sin(d)) / (Math.cos(f) * Math.cos(d));
+  const dusk = sunAt(lat, Math.acos(clamp(ch, -1, 1)) / Math.PI * 180);
+  TOD.day.sun = TOD.day.tsun = day.v; TOD.dusk.sun = elevationDir(dusk.az, 5); TOD.dusk.tsun = elevationDir(dusk.az, 2);
+  TOD.sunInfo = { dayEl: day.el * 180 / Math.PI, duskAz: dusk.az * 180 / Math.PI };
+}
+applySunLatitude(CFG.sun_lat);
 let todName = 'night';
-const todCur = JSON.parse(JSON.stringify(TOD.night));
+const todCur = JSON.parse(JSON.stringify(TOD.night)); delete todCur.sunInfo;
 function applyTod() {
   const c = todCur, U = SH.U;
   U.uFogColor.value.set(...c.fog); U.uFogDensity.value = c.dens;
@@ -70,7 +98,7 @@ function applyTod() {
 }
 function tweenTod(dt, snap) {
   const t = TOD[todName], k = snap ? 1 : 1 - Math.exp(-dt * 2.4);
-  for (const key of Object.keys(t)) { if (Array.isArray(t[key])) for (let i = 0; i < t[key].length; i++) todCur[key][i] += (t[key][i] - todCur[key][i]) * k; else todCur[key] += (t[key] - todCur[key]) * k; }
+  for (const key of Object.keys(todCur)) { if (Array.isArray(t[key])) for (let i = 0; i < t[key].length; i++) todCur[key][i] += (t[key][i] - todCur[key][i]) * k; else todCur[key] += (t[key] - todCur[key]) * k; }
   applyTod();
 }
 function setTod(n) { todName = n; document.querySelectorAll('#tod button').forEach(b => b.classList.toggle('on', b.dataset.t === n)); document.body.classList.toggle('daymode', n === 'day'); }
@@ -98,14 +126,18 @@ waterMesh.frustumCulled = false; waterMesh.renderOrder = 3; scene.add(waterMesh)
 
 /* ============================================================ city load (progressive) */
 const loadEl = $('loading');
-const cityPromise = loadCity(scene, {
-  focus: toXZ(50.4500, 30.5350),
+let cityPromise = null;
+function startCityLoad() {
+  cityPromise = loadCity(scene, {
+  focus: () => [goal.tgt.x, goal.tgt.z],            // tiles are fetched / built nearest to where the camera looks first, re-evaluated for every tile
   glowPoints: (arr, a, b) => { const p = glowPoints(arr, a, b, lampMat); scene.remove(p); return p; },
   status: s => { if (loadEl) loadEl.textContent = s; },
-  terrain: () => { if (loadEl) loadEl.textContent = 'рельеф и Днепр готовы · строю кварталы…'; },
+  terrain: () => { console.log('terrain ready at', Math.round(performance.now()), 'ms'); if (loadEl) loadEl.textContent = 'рельеф и вода готовы · строю кварталы…'; },
   progress: (i, n) => { if (loadEl) loadEl.textContent = `кварталы ${i}/${n}`; },
+  firstTiles: () => { console.log('first tiles at', Math.round(performance.now()), 'ms'); if (loadEl) loadEl.style.display = 'none'; const t = $('loadbar'); if (t) t.style.opacity = '1'; },
 });
-const roads = CITY.roads;
+}
+const roads = CITY.roads;   // filled while tiles stream in; traffic / presets are initialised when the last tile is done
 
 /* ============================================================ walkers on the road graph */
 function buildGraph(list) {
@@ -200,7 +232,9 @@ const DIST_RU = { pecherskyi: 'Печерский', shevchenkivskyi: 'Шевче
 // district anchors in real Kyiv coordinates. REAL = the district really lies here; APPROX = the district is outside the mapped area, anchor is a labelled approximation on its side of the map
 const ANCH_LL = { podilskyi: [50.4640, 30.5170], pecherskyi: [50.4415, 30.5470], shevchenkivskyi: [50.4505, 30.5105], dniprovskyi: [50.4415, 30.5840],      // REAL
   holosiivskyi: [50.4260, 30.5260], solomianskyi: [50.4380, 30.4960], obolonskyi: [50.4680, 30.5400], darnytskyi: [50.4290, 30.5870], sviatoshynskyi: [50.4590, 30.4950], desnianskyi: [50.4690, 30.5880] }; // APPROX
-const ANCHOR = Object.fromEntries(Object.entries(ANCH_LL).map(([k, v]) => [k, toXZ(v[0], v[1])]));
+const ANCHOR = IS_KYIV ? Object.fromEntries(Object.entries(ANCH_LL).map(([k, v]) => [k, toXZ(v[0], v[1])]))
+  // other cities: the sim only has Kyiv residents, so every district anchor is a deterministic spot 150-750 m around the city centre
+  : new Proxy({}, { get: (o, k) => { if (typeof k !== 'string') return undefined; if (!o[k]) { let h = 7; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const a = (h % 1000) / 1000 * 6.283, rr = 150 + ((h >>> 10) % 600); o[k] = [Math.cos(a) * rr, Math.sin(a) * rr]; } return o[k]; } });
 
 const DEMO = (() => {
   const names = [['Олена Коваль', 'teacher', 'podilskyi'], ['Андрій Мельник', 'engineer', 'pecherskyi'], ['Марія Шевчук', 'designer', 'shevchenkivskyi'], ['Богдан Ткачук', 'barista', 'podilskyi'],
@@ -305,7 +339,7 @@ function renderCard() {
   Social.bindCard(card);
   card.classList.add('open');
 }
-function select(r) { R.selected = r; renderCard(); if (r) { setMode(3, r); } }
+function select(r) { R.selected = r; renderCard(); if (r) { setMode(RES_MODE, r); } }
 Social.init({ onOpenResident: id => { const r = R.byId.get(Number(id)); if (r) select(r); }, button: $('socbtn'), moodMax: 100, onChange: () => { if (R.selected) renderCard(); } });
 
 
@@ -451,46 +485,79 @@ function pickSign(x, y) {
 const cam = { tgt: new V3(0, 0, 0), r: 2200, th: 1.25, ph: 0.3 };
 const goal = { tgt: new V3(0, 0, 0), r: 2200, th: 1.25, ph: 0.3 };
 let mode = 1, lastInput = -99;
-const PRESETS = {};
+// view presets come from data/cities.json (type: at | street | resident | bridge | river | statue | kyivbank); missing ones are generated
+const PRESET_LIST = (() => {
+  const list = (CFG.presets && CFG.presets.length ? CFG.presets : [
+    { k: '1', t: 'Обзор', type: 'at', ll: CFG.centre, r: 2200, ph: 0.4, th: 0.8, dy: 10 }, { k: '2', t: 'Улица', type: 'street', near: CFG.centre },
+    { k: '3', t: 'Житель', type: 'resident' }, { k: '4', t: 'Река', type: 'river' }, { k: '5', t: 'Мост', type: 'bridge' }]).slice(0, 9);
+  if (!list.some(p => p.type === 'resident')) list.splice(Math.min(2, list.length), 0, { t: 'Житель', type: 'resident' });
+  return list.slice(0, 9).map((p, i) => ({ ...p, k: String(i + 1) }));
+})();
+const RES_MODE = PRESET_LIST.findIndex(p => p.type === 'resident') + 1;
+
+/* ============================================================ UI: title, city chips, view buttons, note */
+$('kicker').textContent = `AI World · ${CFG.name}`;
+$('country').textContent = [CFG.country, `${CFG.extent_km[0]} × ${CFG.extent_km[1]} км`].filter(Boolean).join(' · ');
+$('note').innerHTML = `<i>${esc(CFG.note || CFG.name)}</i><br>геометрия — OpenStreetMap, <b>текущие данные</b> (не снимок 2019 года): здания, улицы, вода, парки, мосты. Высоты зданий — из тегов <code>height</code> / <code>building:levels</code>, где их нет — оценка по площади; рельеф ${CFG.terrain === 'kyiv' ? 'правого берега приблизителен' : CFG.hills && CFG.hills.length ? 'холмы заданы вручную (в OSM нет высот)' : 'плоский'}.${IS_KYIV ? ' Районы жителей: реальные — Подольский, Шевченковский, Печерский, Днепровский; остальные — условные якоря у края карты.' : ' Жители симуляции пока только киевские — здесь они показаны рядом с центром (условно).'}`;
+$('views').innerHTML = PRESET_LIST.map(p => `<button data-v="${p.k}"${p.k === '1' ? ' class="on"' : ''}><kbd>${p.k}</kbd>${esc(p.t)}</button>`).join('');
+$('cities').innerHTML = CITIES.cities.map(c => `<a href="?city=${c.id}" data-id="${c.id}" class="${c.id === CITY_ID ? 'on' : ''}" title="${esc(c.name_en)} · ${esc(c.country)}">${esc(c.name)}</a>`).join('');
+$('cities').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (a.dataset.id === CITY_ID) return; const u = new URLSearchParams(location.search); u.set('city', a.dataset.id); location.search = u.toString(); });
 function lmByName(re) { return CITY.landmarks.find(l => re.test(l.n)); }
 function bridgeSpot(re, over) { // a real bridge from the OSM road data: name regexp, or the longest bridge over water
   let best = null;
   for (const r of roads) { if (!r.br || r.kind !== 'v' && r.kind !== 'r' && r.kind !== 'p') continue; if (re && !re.test(r.name || '')) continue; if (!re && !waterAt(r.pts[r.pts.length >> 1].x, r.pts[r.pts.length >> 1].z)) continue; if (!best || r.len > best.len) best = r; }
   return best;
 }
-function computePresets() {
-  const mm = toXZ(50.4488, 30.5238);
-  // street: nearest primary/secondary street to Khreshchatyk
+function streetSpot(near) { // a primary / secondary street near the given lat/lon
+  const mm = near ? toXZ(near[0], near[1]) : [0, 0];
   let best = null, bd = 1e12;
-  for (const r of roads) if ((r.cls === 'primary' || r.cls === 'secondary') && r.len > 60 && !r.br)
-    for (let k = 0; k < r.pts.length - 2; k++) { const a = r.pts[k], b = r.pts[k + 2], d = Math.hypot((a.x + b.x) / 2 - mm[0], (a.z + b.z) / 2 - mm[1]); if (d < bd && r.cum[k + 2] - r.cum[k] > 30) { bd = d; best = { a, b }; } }
-  PRESETS.street = best;
-  PRESETS.bridge = bridgeSpot(/метро|metro/i) || bridgeSpot(/патон|paton/i) || bridgeSpot(null);
-  PRESETS.bridge2 = bridgeSpot(/патон|paton/i) || bridgeSpot(/пішох|пешех|pedestrian/i);
+  for (const r of roads) if ((r.cls === 'primary' || r.cls === 'secondary' || r.cls === 'tertiary') && r.len > 60 && !r.br)
+    for (let k = 0; k < r.pts.length - 2; k++) { const a = r.pts[k], b = r.pts[k + 2], d = Math.hypot((a.x + b.x) / 2 - mm[0], (a.z + b.z) / 2 - mm[1]) + (r.cls === 'tertiary' ? 80 : 0); if (d < bd && r.cum[k + 2] - r.cum[k] > 30) { bd = d; best = { a, b }; } }
+  return best;
+}
+function riverSpot() { // a camera over the water, looking along the river, nearest to the city centre
+  const L = CITY.lc; if (!L) return null;
+  let best = null, bd = 1e12;
+  for (let x = LC.x0; x < LC.x0 + LC.w; x += 40) for (let z = LC.z0; z < LC.z0 + LC.h; z += 40) { if (!waterAt(x, z)) continue; const d = Math.hypot(x, z); if (d < bd) { bd = d; best = [x, z]; } }
+  if (!best) return null;
+  // river axis: the direction in which water extends furthest from that point
+  let ax = 0, ext = 0;
+  for (let a = 0; a < 12; a++) { const th = a * Math.PI / 12; let e = 0; for (const sgn of [1, -1]) for (let d = 20; d < 1200; d += 20) { if (!waterAt(best[0] + Math.sin(th) * d * sgn, best[1] + Math.cos(th) * d * sgn)) break; e += 20; } if (e > ext) { ext = e; ax = th; } }
+  const dir = [Math.sin(ax), Math.cos(ax)];
+  // camera sits on whichever end of the axis is still over water
+  let sgn = 1; if (!waterAt(best[0] + dir[0] * 300, best[1] + dir[1] * 300) && waterAt(best[0] - dir[0] * 300, best[1] - dir[1] * 300)) sgn = -1;
+  return { x: best[0] - dir[0] * sgn * 120, z: best[1] - dir[1] * sgn * 120, th: Math.atan2(dir[0] * sgn, dir[1] * sgn), len: ext };
+}
+function computePresets() {
+  PRESET_LIST.forEach((p, i) => {
+    if (p.type === 'street') PRESETS[i] = streetSpot(p.near);
+    else if (p.type === 'bridge') PRESETS[i] = (p.re && bridgeSpot(new RegExp(p.re, 'i'))) || bridgeSpot(null);
+    else if (p.type === 'river') PRESETS[i] = riverSpot();
+  });
   for (const l of CITY.landmarks) if (l.pend) { const r = l.pend === 'metro' ? bridgeSpot(/метро|metro/i) : l.pend === 'paton' ? bridgeSpot(/патон|paton/i) : l.pend === 'podil' ? bridgeSpot(/Подільськ|Подольск/i) : bridgeSpot(/пішох|пешех|pedestrian|парков/i); if (r) { const p = r.pts[r.pts.length >> 1]; l.x = p.x; l.z = p.z; l.y = p.y; l.found = true; } }
 }
 function groundAt(x, z) { return waterAt(x, z) ? 0 : landH(x, z); }
 function setMode(m, resident) {
+  const P = PRESET_LIST[m - 1]; if (!P) return;
   mode = m; R.follow = null;
   document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', +b.dataset.v === m));
   const at = (lat, lon, r, ph, th, dy = 0) => { const [x, z] = toXZ(lat, lon); goal.tgt.set(x, groundAt(x, z) + dy, z); goal.r = r; goal.ph = ph; goal.th = th; };
-  if (m === 1) at(50.4490, 30.5440, 2300, 0.36, 1.15, 10);
-  if (m === 2 && PRESETS.street) {
-    const s = PRESETS.street, dx = s.b.x - s.a.x, dz = s.b.z - s.a.z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l;
-    goal.tgt.set(s.a.x + ux * 40 - uz * 2, s.a.y + 4.5, s.a.z + uz * 40 + ux * 2); goal.r = 52; goal.ph = 0.05; goal.th = Math.atan2(-ux, -uz);
+  const spot = PRESETS[m - 1];
+  if (P.type === 'at') at(P.ll[0], P.ll[1], P.r, P.ph, P.th, P.dy || 0);
+  else if (P.type === 'street') {
+    if (spot) { const s = spot, dx = s.b.x - s.a.x, dz = s.b.z - s.a.z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l; goal.tgt.set(s.a.x + ux * 40 - uz * 2, s.a.y + 4.5, s.a.z + uz * 40 + ux * 2); goal.r = 52; goal.ph = 0.05; goal.th = Math.atan2(-ux, -uz); }
+    else at(CFG.centre[0], CFG.centre[1], 300, 0.2, 0.5, 4);
   }
-  if (m === 3) { R.follow = resident || R.selected || R.list[0]; goal.r = 150; goal.ph = 0.5; if (R.follow) { goal.tgt.set(R.follow.pos.x, R.follow.pos.y + 4, R.follow.pos.z); } }
-  if (m === 4) { const [, z] = toXZ(50.4497, 30.54), j = clamp(Math.floor((z - LC.z0) / LC.px), 0, LC.H - 1), xw = CITY.rowW ? CITY.rowW[j] : -100; goal.tgt.set(xw + 220, 6, z); goal.r = 360; goal.ph = 0.16; goal.th = -1.25; }
-  if (m === 5) { const b = PRESETS.bridge; if (b) { const i0 = Math.floor(b.pts.length * .30), a = b.pts[i0], c = b.pts[Math.min(i0 + 4, b.pts.length - 1)], dx = c.x - a.x, dz = c.z - a.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l; goal.tgt.set(a.x, a.y + 6, a.z); goal.r = 130; goal.ph = 0.16; goal.th = Math.atan2(-ux, -uz); } }
-  if (m === 6) at(50.4448, 30.5370, 520, 0.42, 0.7, 8);          // Mariinsky park / Park Slavy greens
-  if (m === 7) at(50.4343, 30.5562, 620, 0.28, 1.2, 40);        // Pechersk Lavra gold domes
-  if (m === 8) { const l = lmByName(/Родина/); const x = l ? l.x : 700, z = l ? l.z : 2000; goal.tgt.set(x, (l ? l.y : 80) + 60, z); goal.r = 520; goal.ph = 0.08; goal.th = 1.25; }
-  if (m === 9) at(50.4545, 30.5290, 900, 0.5, 1.9, 10);          // Volodymyr hill, Podil, river from the right bank
+  else if (P.type === 'resident') { R.follow = resident || R.selected || R.list[0]; goal.r = 150; goal.ph = 0.5; if (R.follow) { goal.tgt.set(R.follow.pos.x, R.follow.pos.y + 4, R.follow.pos.z); } }
+  else if (P.type === 'kyivbank') { const [, z] = toXZ(50.4497, 30.54), j = clamp(Math.floor((z - LC.z0) / LC.px), 0, LC.H - 1), xw = CITY.rowW ? CITY.rowW[j] : -100; goal.tgt.set(xw + 220, 6, z); goal.r = 360; goal.ph = 0.16; goal.th = -1.25; }
+  else if (P.type === 'bridge') { const b = spot; if (b) { const i0 = Math.floor(b.pts.length * .30), a = b.pts[i0], c = b.pts[Math.min(i0 + 4, b.pts.length - 1)], dx = c.x - a.x, dz = c.z - a.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l; goal.tgt.set(a.x, a.y + 6, a.z); goal.r = 130; goal.ph = 0.16; goal.th = Math.atan2(-ux, -uz); } }
+  else if (P.type === 'river') { if (spot) { goal.tgt.set(spot.x, 6, spot.z); goal.r = 420; goal.ph = 0.15; goal.th = spot.th; } }
+  else if (P.type === 'statue') { const l = lmByName(/Родина/); const x = l ? l.x : 700, z = l ? l.z : 2000; goal.tgt.set(x, (l ? l.y : 80) + 60, z); goal.r = 520; goal.ph = 0.08; goal.th = 1.25; }
 }
 function updateCamera(dt) {
   if (R.follow) goal.tgt.set(R.follow.pos.x, R.follow.pos.y + 4, R.follow.pos.z);
   if (mode === 1 && performance.now() / 1000 - lastInput > 4) goal.th += dt * 0.5 * 0.05 * Math.cos(tAcc * 0.05);
-  const k = 1 - Math.exp(-dt * (mode === 3 ? 3.2 : 2.6));
+  const k = 1 - Math.exp(-dt * (R.follow ? 3.2 : 2.6));
   cam.tgt.lerp(goal.tgt, R.follow ? Math.max(k, 0.1) : k);
   cam.r += (goal.r - cam.r) * k; cam.ph += (goal.ph - cam.ph) * k;
   cam.th += Math.atan2(Math.sin(goal.th - cam.th), Math.cos(goal.th - cam.th)) * k;
@@ -517,7 +584,7 @@ canvas.addEventListener('pointermove', e => {
   if (p.b === 2 || e.shiftKey) { // pan
     if (R.follow) return; const f = cam.r * 0.0016, sx = Math.sin(cam.th), cz = Math.cos(cam.th);
     goal.tgt.x += (-cz * dx + sx * dy) * f; goal.tgt.z += (sx * dx + cz * dy) * f;
-    goal.tgt.x = clamp(goal.tgt.x, -3800, 3800); goal.tgt.z = clamp(goal.tgt.z, -2300, 2300); goal.tgt.y = groundAt(goal.tgt.x, goal.tgt.z);
+    goal.tgt.x = clamp(goal.tgt.x, CITY.bounds[0] - 100, CITY.bounds[1] + 100); goal.tgt.z = clamp(goal.tgt.z, CITY.bounds[2] - 100, CITY.bounds[3] + 100); goal.tgt.y = groundAt(goal.tgt.x, goal.tgt.z);
   } else { goal.th -= dx * 0.0055; goal.ph = clamp(goal.ph + dy * 0.004, 0.02, 1.45); cam.th = goal.th; cam.ph = goal.ph; }
 });
 const up = e => {
@@ -589,8 +656,9 @@ $('err').style.display = 'none';
 setMode(1); cam.tgt.copy(goal.tgt); cam.r = goal.r; cam.th = goal.th; cam.ph = goal.ph;
 setTod(q.get('tod') || 'night'); tweenTod(1, true);
 const clock = new THREE.Clock(); let tAcc = 0, frameN = 0, cityDone = false;
+startCityLoad();
 cityPromise.then(async () => {
-  computePresets(); setMode(mode === 3 ? 3 : mode); initLandmarkLabels(); initTraffic();
+  computePresets(); if (['street', 'bridge', 'river', 'resident', 'statue'].includes(PRESET_LIST[mode - 1] && PRESET_LIST[mode - 1].type)) setMode(mode); initLandmarkLabels(); initTraffic();
   // aviation lights on the tallest buildings
   if (CITY.beacons.length) { CITY.beacons.sort((a, b) => b[1] - a[1]); glowPoints(CITY.beacons.slice(0, 60).map(b => [b[0], b[1], b[2], 5.0, .15, .1, .35 + b[3] * .3, 3.2]), 3, 30); }
   const live = await loadWorld();

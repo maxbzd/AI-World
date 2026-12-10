@@ -212,6 +212,9 @@ fn user_prompt(req: &ReflectRequest) -> String {
         },
         v.district
     ));
+    if !v.essence.is_empty() {
+        s.push_str(&format!("Who you are, in your own words: {}\n", v.essence));
+    }
     s.push_str(&format!("Occupation: {}. Cash: {:.0} UAH.\n", v.job.as_deref().unwrap_or("none"), v.cash_uah));
     s.push_str(&format!(
         "Body and mind (0-100): health {:.0}, energy {:.0}, fitness {:.0}, appearance {:.0}, mood {:.0}, work skill {:.0}.\n",
@@ -722,14 +725,18 @@ impl OpenAiCompat {
 
     /// One chat completion with retries on rate limits, server errors and network trouble.
     fn chat(&self, kind: &str, user: &str) -> Result<String> {
+        self.chat_with(kind, &self.system, user, self.cfg.max_tokens, self.cfg.temperature)
+    }
+
+    fn chat_with(&self, kind: &str, system: &str, user: &str, max_tokens: u32, temperature: f64) -> Result<String> {
         let mut body = json!({
             "model": self.cfg.model,
             "messages": [
-                {"role": "system", "content": self.system},
+                {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
-            "temperature": self.cfg.temperature,
-            "max_tokens": self.cfg.max_tokens,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
             "response_format": {"type": "json_object"},
         });
         for (k, v) in &self.cfg.extra {
@@ -829,9 +836,13 @@ impl OpenAiCompat {
 
     /// Chat plus parsing, retrying when the model's reply is unusable.
     fn ask<T>(&self, kind: &str, user: &str, parse: impl Fn(&str) -> Result<T>) -> Result<T> {
+        self.ask_with(kind, &self.system, user, self.cfg.max_tokens, self.cfg.temperature, parse)
+    }
+
+    fn ask_with<T>(&self, kind: &str, system: &str, user: &str, max_tokens: u32, temperature: f64, parse: impl Fn(&str) -> Result<T>) -> Result<T> {
         let mut last = anyhow!("no attempt made");
         for _ in 0..3 {
-            let content = self.chat(kind, user)?;
+            let content = self.chat_with(kind, system, user, max_tokens, temperature)?;
             match parse(&content) {
                 Ok(v) => return Ok(v),
                 Err(e) => {
@@ -899,6 +910,14 @@ Reply with ONLY {{\"market_fit\":<0..1>,\"comment\":\"<one sentence>\"}}.",
             let v = extract_json(c)?;
             Ok(as_f64(v.get("market_fit")).ok_or_else(|| anyhow!("no market_fit"))?.clamp(0.02, 0.98))
         })
+    }
+
+    fn create_character(&self, req: &crate::casting::CharacterRequest) -> Result<Portrait> {
+        let (system, user) = crate::casting::character_prompts(req);
+        // Portraits are long: allow a generous answer and a livelier temperature than decisions get.
+        let max = self.cfg.max_tokens.max(7000);
+        let p = self.ask_with("character", &system, &user, max, self.cfg.temperature.max(0.9), |c| crate::casting::portrait_from_json(&extract_json(c)?))?;
+        Ok(crate::casting::normalize(p, req.brief))
     }
 
     fn usage(&self) -> Option<Usage> {

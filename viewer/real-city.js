@@ -3,9 +3,10 @@
 import * as THREE from 'three';
 import * as SH from './real-shaders.js';
 
-export const LAT0 = 50.446, LON0 = 30.541;
-export const KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KZ = 110950;
+// per-city projection (set by initCity before anything else is used): local metres, x east / z south, origin = cfg.origin
+export let LAT0 = 50.446, LON0 = 30.541, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KZ = 110950;
 export const toXZ = (lat, lon) => [(lon - LON0) * KX, -(lat - LAT0) * KZ];
+export const fromXZ = (x, z) => [LAT0 - z / KZ, LON0 + x / KX];
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -13,37 +14,42 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 
 const h2 = (i, j) => { const x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return x - Math.floor(x); };
 function vnoise(x, z) { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz); return (h2(i, j) * (1 - u) + h2(i + 1, j) * u) * (1 - v) + (h2(i, j + 1) * (1 - u) + h2(i + 1, j + 1) * u) * v; }
 
+// land-cover raster box (metres); set in initCity from the tile bounds (or cfg.lc_box)
 export const LC = { x0: -6000, z0: -6000, w: 12000, h: 12000, px: 4, W: 0, H: 0 };
-LC.W = Math.ceil(LC.w / LC.px); LC.H = Math.ceil(LC.h / LC.px);
 
 export const CITY = {
+  id: 'kyiv', cfg: null, index: null, bounds: [-3600, 3600, -2800, 2800],
   roads: [], bsites: [], beacons: [], landmarks: [], pois: [], stats: { buildings: 0, tris: 0, trees: 0, lamps: 0 },
-  water: null, lc: null, shadowList: [], lc2: null, tileMeshes: [], treeMeshes: [], ready: false,
-  glowMats: [], rowW: null,
+  water: null, lc: null, shadowList: [], lc2: null, tileMeshes: [], treeMeshes: [], ready: false, terrain: null,
+  glowMats: [], rowW: null, built: 0, total: 0,
 };
+let TERR = { kyiv: true, hills: [] };
+let STYLE = null;      // palette / roof preset
+let HMAX = 200, HMUL = 1, DOMES = 'gold';
 
-/* ---------------------------------------------------------------- landmarks (positions are real lat/lon; names from OSM / well-known) */
-const LM = [
-  { n: 'Софийский собор', l: [50.45288, 30.51450], r: 90, dome: 'gold', big: 1 },
-  { n: 'Михайловский Златоверхий', l: [50.45490, 30.52370], r: 60, dome: 'gold', big: 1 },
-  { n: 'Андреевская церковь', l: [50.45905, 30.51765], r: 45, dome: 'blue', big: 1 },
-  { n: 'Андреевский спуск', l: [50.4588, 30.5195], r: 0, big: 0 },
-  { n: 'Майдан Независимости', l: [50.45010, 30.52360], r: 0, big: 1 },
-  { n: 'Контрактовая площадь', l: [50.46560, 30.51500], r: 0, big: 1 },
-  { n: 'Почтовая площадь', l: [50.45850, 30.52520], r: 0, big: 0 },
-  { n: 'Киево-Печерская лавра', l: [50.43430, 30.55660], r: 220, dome: 'gold', big: 1 },
-  { n: 'Родина-мать', l: [50.42640, 30.56330], r: 0, big: 1, statue: 1 },
-  { n: 'Мост Метро', l: [50.4423, 30.5600], r: 0, big: 0, pend: 'metro' },
-  { n: 'Подольский мостовый переход', l: [50.4712, 30.5470], r: 0, big: 0, pend: 'podil' },
-  { n: 'Мост Патона', l: [50.4307, 30.5758], r: 0, big: 0, pend: 'paton' },
-  { n: 'Пешеходный мост', l: [50.4545, 30.5530], r: 0, big: 0, pend: 'ped' },
-  { n: 'Парк Славы', l: [50.4400, 30.5420], r: 0, big: 0 },
-  { n: 'Мариинский парк', l: [50.4475, 30.5365], r: 0, big: 0 },
-  { n: 'Гидропарк', l: [50.4437, 30.5830], r: 0, big: 0 },
-  { n: 'Русановка', l: [50.4375, 30.5890], r: 0, big: 0 },
-  { n: 'Владимирская горка', l: [50.4562, 30.5290], r: 0, big: 0 },
-  { n: 'Хрещатик', l: [50.4475, 30.5225], r: 0, big: 0 },
-];
+/* ---------------------------------------------------------------- city set-up (called once, before loadCity) */
+const STYLES = {
+  kyiv: { domeP: 1, pitched: 0.55 },
+  central: { domeP: 0.6, pitched: 0.6, roofs: [[.42, .16, .11], [.36, .12, .09], [.46, .20, .13], [.22, .24, .26]] },
+  london: { domeP: 0.3, pitched: 0.5, pal0: [[.55, .42, .30], [.62, .50, .34], [.46, .24, .17], [.58, .56, .50], [.50, .46, .42], [.60, .53, .38], [.40, .30, .24]], roofs: [[.22, .22, .24], [.30, .20, .16], [.18, .19, .21]] },
+  newyork: { domeP: 0, pitched: 0.1, pal0: [[.42, .22, .16], [.50, .26, .18], [.36, .20, .15], [.55, .50, .42], [.60, .56, .50], [.34, .24, .20], [.46, .36, .28]], pal1: [[.45, .30, .22], [.52, .36, .28], [.40, .38, .36]], roofs: [[.16, .16, .17], [.22, .20, .18]] },
+  istanbul: { domeP: 1, pitched: 0.7, pal0: [[.72, .62, .44], [.70, .50, .36], [.66, .58, .50], [.60, .40, .30], [.74, .68, .58], [.58, .52, .46]], roofs: [[.52, .20, .13], [.46, .18, .12], [.56, .26, .16]] },
+  tbilisi: { domeP: 0.7, pitched: 0.6, pal0: [[.64, .48, .32], [.58, .40, .28], [.70, .60, .44], [.52, .44, .36], [.62, .54, .46]], roofs: [[.44, .17, .12], [.38, .30, .26], [.30, .32, .34]] },
+};
+export function initCity(entry, index) {
+  CITY.id = entry.id; CITY.cfg = entry; CITY.index = index;
+  [LAT0, LON0] = index.origin || entry.origin; [KX, KZ] = index.k;
+  CITY.bounds = index.bounds || CITY.bounds;
+  const b = CITY.bounds;
+  if (entry.lc_box) { [LC.x0, LC.z0, LC.w, LC.h] = entry.lc_box; }
+  else { const m = 700; LC.x0 = Math.floor((b[0] - m) / 100) * 100; LC.z0 = Math.floor((b[2] - m) / 100) * 100; LC.w = Math.ceil((b[1] + m) / 100) * 100 - LC.x0; LC.h = Math.ceil((b[3] + m) / 100) * 100 - LC.z0; }
+  LC.px = LC.w * LC.h > 40e6 ? 5 : 4;
+  LC.W = Math.ceil(LC.w / LC.px); LC.H = Math.ceil(LC.h / LC.px);
+  TERR = entry.terrain === 'kyiv' ? { kyiv: true, hills: [] } : { kyiv: false, hills: (entry.hills || []).map(h => { const [x, z] = toXZ(h[0], h[1]); return { x, z, s: h[2] / 1.9, h: h[3] }; }) };
+  STYLE = STYLES[entry.style] || STYLES.central; DOMES = entry.domes || 'gold'; HMAX = entry.hmax || 200; HMUL = entry.h_mul || 1;
+  CITY.landmarks.length = 0;
+  for (const l of entry.landmarks || []) { const [x, z] = toXZ(l.ll[0], l.ll[1]); CITY.landmarks.push({ ...l, l: l.ll, r: l.r || 0, x, z }); }
+}
 
 /* ---------------------------------------------------------------- decode helpers */
 function decode(arr, s) { const out = []; let x = 0, z = 0; for (let i = s; i + 1 < arr.length; i += 2) { x += arr[i]; z += arr[i + 1]; out.push({ x: x / 10, z: z / 10 }); } return out; }
@@ -51,9 +57,14 @@ function decode(arr, s) { const out = []; let x = 0, z = 0; for (let i = s; i + 
 /* ---------------------------------------------------------------- land cover raster + terrain height field */
 let LCD = null;          // {water,park,forest,sand,ind,res,occ}
 let rowW = null;
-const POD = { zP: toXZ(50.4590, 30.52)[1], xP: toXZ(50.4590, 30.5190)[0] };
+const POD = { zP: -(50.4590 - 50.446) * 110950, xP: (30.5190 - 30.541) * 111320 * Math.cos(50.446 * Math.PI / 180) };
 
 export function elev(x, z) {
+  if (!TERR.kyiv) { // hand-placed gaussian hills (OSM has no elevation), flat otherwise
+    let e = 0; for (const h of TERR.hills) { const dx = x - h.x, dz = z - h.z, d2 = dx * dx + dz * dz; if (d2 < 9 * h.s * h.s) e += h.h * Math.exp(-d2 / (2 * h.s * h.s)); }
+    if (e > 0.5) e *= 0.82 + 0.3 * vnoise(x * 0.004 + 3, z * 0.004);
+    return Math.max(e, 0) + 1.2 * (vnoise(x * 0.01, z * 0.01) - 0.5) * (e > 1 ? 1 : 0);
+  }
   const j = clamp(Math.floor((z - LC.z0) / LC.px), 0, LC.H - 1);
   const xw = rowW ? rowW[j] : 800, d = xw - x;
   if (d < 12) return 0;
@@ -83,10 +94,12 @@ function buildLandcover(tiles, wat) {
   for (const r of wat) if (r[0] === 0) { g.beginPath(); ring(decode(r, 2)); g.fill(); }
   g.fillStyle = '#000'; for (const r of wat) if (r[0] === 1) { g.beginPath(); ring(decode(r, 2)); g.fill(); }
   const dn = grab();
-  rowW = new Float32Array(H);
-  for (let j = 0; j < H; j++) { let xi = -1; for (let i = 0; i < W; i++) if (dn[j * W + i] > 127) { xi = i; break; } rowW[j] = xi < 0 ? (j > 0 ? rowW[j - 1] : 900) : LC.x0 + xi * LC.px; }
-  const sm = new Float32Array(H); for (let j = 0; j < H; j++) { let s = 0, c = 0; for (let k = -30; k <= 30; k++) { const q = clamp(j + k, 0, H - 1); s += rowW[q]; c++; } sm[j] = s / c; } rowW = sm;
-  CITY.rowW = rowW;
+  if (TERR.kyiv) {
+    rowW = new Float32Array(H);
+    for (let j = 0; j < H; j++) { let xi = -1; for (let i = 0; i < W; i++) if (dn[j * W + i] > 127) { xi = i; break; } rowW[j] = xi < 0 ? (j > 0 ? rowW[j - 1] : 900) : LC.x0 + xi * LC.px; }
+    const sm = new Float32Array(H); for (let j = 0; j < H; j++) { let s = 0, c = 0; for (let k = -30; k <= 30; k++) { const q = clamp(j + k, 0, H - 1); s += rowW[q]; c++; } sm[j] = s / c; } rowW = sm;
+    CITY.rowW = rowW;
+  }
   // all water
   g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 1; i++); g.closePath();
   const water = new Uint8Array(dn);
@@ -105,15 +118,19 @@ function buildLandcover(tiles, wat) {
   const dB = g.getImageData(0, 0, W, H).data, occ = new Uint8Array(W * H);
   for (let i = 0; i < occ.length; i++) occ[i] = (dB[i * 4] > 100 ? 1 : 0) | (dB[i * 4 + 1] > 100 ? 2 : 0);
   // textures (RGBA); soften the water mask one pixel so shorelines are smooth
-  const mk = (a, b, c) => { const d = new Uint8Array(W * H * 4); for (let i = 0; i < W * H; i++) { d[i * 4] = a[i]; d[i * 4 + 1] = b[i]; d[i * 4 + 2] = c[i]; d[i * 4 + 3] = 255; }
+  const mk = (a, b, c, al) => { const d = new Uint8Array(W * H * 4); for (let i = 0; i < W * H; i++) { d[i * 4] = a[i]; d[i * 4 + 1] = b[i]; d[i * 4 + 2] = c[i]; d[i * 4 + 3] = al ? al[i] : 255; }
     const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
   // built-up density (box blur of the building raster) -> unbuilt land turns into lawn / scrub instead of bare paving
   const wild = new Uint8Array(W * H), tmp = new Uint16Array(W * H), R = 11;
   for (let j = 0; j < H; j++) { let sum = 0; const o = j * W; for (let i = -R; i <= R; i++) sum += (occ[o + clamp(i, 0, W - 1)] & 1); for (let i = 0; i < W; i++) { tmp[o + i] = sum; sum += (occ[o + Math.min(i + R + 1, W - 1)] & 1) - (occ[o + Math.max(i - R, 0)] & 1); } }
   for (let i = 0; i < W; i++) { let sum = 0; for (let j = -R; j <= R; j++) sum += tmp[clamp(j, 0, H - 1) * W + i]; for (let j = 0; j < H; j++) { const dens = sum / ((2 * R + 1) * (2 * R + 1)); const k = j * W + i; wild[k] = clamp((0.16 - dens) / 0.12, 0, 1) * 255; sum += tmp[Math.min(j + R + 1, H - 1) * W + i] - tmp[Math.max(j - R, 0) * W + i]; } }
   for (let k = 0; k < W * H; k++) { if (wild[k] > res[k]) res[k] = wild[k]; if (water[k] > 127 || (occ[k] & 3)) wild[k] = 0; }
-  LCD = { water, park, forest, sand, ind, res, occ, wild };
-  SH.MASK.uLC1.value = mk(water, park, forest); SH.MASK.uLC2.value = mk(sand, ind, res); CITY.lc2 = SH.MASK.uLC2.value;
+  // contact darkening: blurred building mask (alpha of uLC1) darkens ground & asphalt next to walls
+  const ao = new Uint8Array(W * H), tmp2 = new Uint16Array(W * H), RA = 3;
+  for (let j = 0; j < H; j++) { const o = j * W; let sum = 0; for (let i = -RA; i <= RA; i++) sum += (occ[o + clamp(i, 0, W - 1)] & 1); for (let i = 0; i < W; i++) { tmp2[o + i] = sum; sum += (occ[o + Math.min(i + RA + 1, W - 1)] & 1) - (occ[o + Math.max(i - RA, 0)] & 1); } }
+  for (let i = 0; i < W; i++) { let sum = 0; for (let j = -RA; j <= RA; j++) sum += tmp2[clamp(j, 0, H - 1) * W + i]; for (let j = 0; j < H; j++) { ao[j * W + i] = Math.min(255, sum * 255 / ((2 * RA + 1) * (2 * RA + 1)) * 1.3); sum += tmp2[Math.min(j + RA + 1, H - 1) * W + i] - tmp2[Math.max(j - RA, 0) * W + i]; } }
+  LCD = { water, park, forest, sand, ind, res, occ, wild, ao };
+  SH.MASK.uLC1.value = mk(water, park, forest, ao); SH.MASK.uLC2.value = mk(sand, ind, res); CITY.lc2 = SH.MASK.uLC2.value;
   SH.MASK.uLCBox.value.set(LC.x0, LC.z0, LC.w, LC.h);
   CITY.lc = LCD;
 }
@@ -123,7 +140,7 @@ function bakeHeights() {
   g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighten';
   const X = x => (x - LC.x0) / LC.px, Z = z => (z - LC.z0) / LC.px;
   const list = CITY.shadowList.slice().sort((a, b) => a[1] - b[1]);
-  for (const [ring, h] of list) { const v = Math.min(255, Math.round(h / 160 * 255)); g.fillStyle = `rgb(${v},0,0)`; g.beginPath(); g.moveTo(X(ring[0].x), Z(ring[0].z)); for (let i = 1; i < ring.length; i++) g.lineTo(X(ring[i].x), Z(ring[i].z)); g.closePath(); g.fill(); }
+  for (const [ring, h] of list) { const v = Math.min(255, Math.round(h / 480 * 255)); g.fillStyle = `rgb(${v},0,0)`; g.beginPath(); g.moveTo(X(ring[0].x), Z(ring[0].z)); for (let i = 1; i < ring.length; i++) g.lineTo(X(ring[i].x), Z(ring[i].z)); g.closePath(); g.fill(); }
   const d = g.getImageData(0, 0, W, H).data, t = CITY.lc2, td = t.image.data;
   for (let i = 0; i < W * H; i++) td[i * 4 + 3] = d[i * 4];
   t.needsUpdate = true; CITY.shadowList = [];
@@ -223,34 +240,36 @@ function buildBuildings(tile, domes) {
     else if (/^(house|detached|semidetached_house|bungalow|cabin|farm|hut|terrace|villa)/.test(bt)) kind = 4;
     if (!(H > 0)) {
       if (kind === 3) H = 4 + r * 5; else if (kind === 4) H = 5 + r * 3; else if (kind === 5) H = 14 + r * 8;
-      else H = area < 90 ? 4 + r * 3 : area < 220 ? 8 + r * 6 : area < 600 ? 13 + r * 12 : area < 1500 ? 18 + r * 14 : 20 + r * 18;
+      else H = (area < 90 ? 4 + r * 3 : area < 220 ? 8 + r * 6 : area < 600 ? 13 + r * 12 : area < 1500 ? 18 + r * 14 : 20 + r * 18) * HMUL;  // no height tag at all: a guess from the footprint
     }
-    H = clamp(H, 3, 160);
+    H = clamp(H, 3, HMAX);
     if (kind === 0) {
       const apt = /^(apartments|residential|dormitory)/.test(bt);
-      if (H >= 48 || (/^(office|commercial|hotel|retail|skyscraper)/.test(bt) && H >= 28)) kind = 2;
+      if ((H >= 48 && !(sy && sy < 1950)) || (/^(office|commercial|hotel|retail|skyscraper)/.test(bt) && H >= 28 && !(sy && sy < 1950)) || (sy >= 1985 && H >= 30 && !apt)) kind = 2;
       else if (apt && (lv >= 5 || H >= 15) && (!sy || sy >= 1955 || r < .6)) kind = 1;
       else if (sy && sy < 1945) kind = 0;
       else if (H >= 14 && area > 500 && r < 0.40 && !/^(public|civic|school|university|hospital|government)/.test(bt)) kind = 1;
       else if (H < 7 && area < 260) kind = 4;
     }
-    const pal = PAL[kind] || PAL[0];
+    const lm = lmLit(cx, cz);
+    const pal = (kind === 0 && STYLE.pal0) || (kind === 1 && STYLE.pal1) || PAL[kind] || PAL[0];
     let col = parseCol(b[8]) || pal[Math.floor(hash(id * 3.1) * pal.length)];
     const br = 0.85 + hash(id * 7.7) * 0.3; col = [col[0] * br, col[1] * br, col[2] * br];
     // roof colour + shape
     let roofCol = [.14, .135, .13].map(v => v * (.7 + .7 * hash(id * 1.9)));
     let pitched = false;
     const rc = parseCol(b[9]);
-    if (kind === 4 || (kind === 0 && H < 22 && area < 1100 && ring.length <= 12 && hash(id * 2.3) < .55) || /^(gabled|hipped|pitched|dome|pyramidal)/.test(rs)) pitched = true;
+    if (kind === 4 || (kind === 0 && H < 22 && area < 1100 && ring.length <= 12 && hash(id * 2.3) < STYLE.pitched) || /^(gabled|hipped|pitched|dome|pyramidal)/.test(rs)) pitched = true;
     if (kind === 2 || kind === 1 || kind === 3 && area > 700) pitched = false;
-    if (pitched) { const pr = hash(id * 4.4); roofCol = rc || (pr < .4 ? [.36, .12, .09] : pr < .7 ? [.20, .22, .24] : pr < .85 ? [.30, .38, .30] : [.45, .35, .28]); }
+    if (pitched) { const pr = hash(id * 4.4); roofCol = rc || (STYLE.roofs ? STYLE.roofs[Math.floor(pr * STYLE.roofs.length)] : pr < .4 ? [.36, .12, .09] : pr < .7 ? [.20, .22, .24] : pr < .85 ? [.30, .38, .30] : [.45, .35, .28]); }
     else roofCol = rc || (kind === 1 ? [.10, .10, .11] : kind === 2 ? [.17, .18, .2] : hash(id * 8.1) < .22 ? [.30, .11, .08] : hash(id * 8.1) < .4 ? [.14, .22, .16] : roofCol);
-    if (kind === 5) roofCol = rc || (hash(id) < .55 ? [.12, .30, .22] : [.34, .34, .38]);
+    const withDome = kind === 5 && DOMES !== 'none' && (lm ? true : hash(id * 5.9) < STYLE.domeP);
+    if (kind === 5) { roofCol = rc || (hash(id) < .55 ? [.12, .30, .22] : [.34, .34, .38]); if (!withDome && area < 900 && ring.length <= 12) pitched = true; }
     // terrain
     let gmin = 1e9, gmax = -1e9; const gy = ring.map(p => { const h = landH(p.x, p.z); gmin = Math.min(gmin, h); gmax = Math.max(gmax, h); return h; });
     const mh = b[7] / 10 || 0;
     const top = gmax + H, vmin = gmin;
-    const lm = lmLit(cx, cz); const lit = lm && (kind === 5 || area > 500 || lm.big) ? 1 : 0;
+    const lit = lm && (kind === 5 || area > 500 || lm.big) ? 1 : 0;
     const sgn = area0 > 0 ? 1 : -1;
     if (area > 25) CITY.shadowList.push([ring, top - gmin]);
     const fh = FH[kind], cw = CW[kind];
@@ -290,11 +309,14 @@ function buildBuildings(tile, domes) {
     }
     if (area > 70 && H >= 6) CITY.bsites.push([cx, top, cz]);
     if (H > 50 && area > 150) CITY.beacons.push([cx, top + 1.5, cz, r]);
-    if (kind === 5) { // domes
-      const gold = lm ? lm.dome !== 'blue' : hash(id * 5.5) < .7;
+    if (kind === 5 && withDome) { // domes: gold/blue (orthodox), green copper, grey lead (mosques, cathedrals)
+      let ci;
+      if (DOMES === 'gold') { const gold = lm ? lm.dome !== 'blue' : hash(id * 5.5) < .7; ci = gold ? 0 : (hash(id) < .5 ? 1 : 2); }
+      else if (DOMES === 'copper') ci = lm && lm.dome === 'lead' ? 3 : hash(id) < .75 ? 2 : 3;
+      else ci = 3;
       const rr = clamp(Math.sqrt(area) * 0.16, 2.2, 8.5);
-      domes.push([cx, top + (pitched ? 3 : 0.3), cz, rr, gold ? 0 : (hash(id) < .5 ? 1 : 2)]);
-      if (area > 330) for (let q = 0; q < 4; q++) { const sx = q & 1 ? 1 : -1, sz = q & 2 ? 1 : -1; const p = ring.reduce((best, pp) => (pp.x - cx) * sx + (pp.z - cz) * sz > (best.x - cx) * sx + (best.z - cz) * sz ? pp : best, ring[0]); domes.push([cx + (p.x - cx) * .7, top + 0.3, cz + (p.z - cz) * .7, rr * .45, gold ? 0 : 1]); }
+      domes.push([cx, top + (pitched ? 3 : 0.3), cz, rr, ci]);
+      if (area > 330) for (let q = 0; q < 4; q++) { const sx = q & 1 ? 1 : -1, sz = q & 2 ? 1 : -1; const p = ring.reduce((best, pp) => (pp.x - cx) * sx + (pp.z - cz) * sz > (best.x - cx) * sx + (best.z - cz) * sz ? pp : best, ring[0]); domes.push([cx + (p.x - cx) * .7, top + 0.3, cz + (p.z - cz) * .7, rr * .45, ci === 0 ? 0 : ci === 2 ? 2 : ci === 3 ? 3 : 1]); }
     }
   }
   return B;
@@ -425,102 +447,139 @@ function instanced(base, N, mat, center, radius) {
   g.instanceCount = N; g.boundingSphere = new THREE.Sphere(center || new THREE.Vector3(), radius || 1e5);
   const m = new THREE.Mesh(g, mat); m.frustumCulled = true; return m;
 }
-let TREE_GEO = null, DOME_GEO = null, TMAT = null, DMAT = null;
+let TREE_GEOS = null, DOME_GEO = null, TMAT = null, DMAT = null;
 function initInst() {
-  const tr = new THREE.CylinderGeometry(0.04, 0.06, 0.45, 5, 1).translate(0, 0.225, 0);
-  const cn = new THREE.IcosahedronGeometry(0.5, 0).scale(1, 0.85, 1).translate(0, 0.66, 0);
-  TREE_GEO = mergeParts([{ g: tr, m: new THREE.Matrix4(), part: 0, shade: () => .5 }, { g: cn, m: new THREE.Matrix4(), part: 1, shade: y => clamp((y - .3) / .75, 0, 1) }]);
+  const I4 = new THREE.Matrix4(), mat = (sx, sy, sz, tx, ty, tz) => new THREE.Matrix4().compose(new THREE.Vector3(tx, ty, tz), new THREE.Quaternion(), new THREE.Vector3(sx, sy, sz));
+  const trunk = (h, r0, r1) => new THREE.CylinderGeometry(r0, r1, h, 5, 1, true).translate(0, h / 2, 0);
+  const ico = r => new THREE.IcosahedronGeometry(r, 0), cone = (r, h, seg = 7) => new THREE.ConeGeometry(r, h, seg, 1, true);
+  const sh = (y0, y1) => y => clamp((y - y0) / (y1 - y0), 0, 1);
+  TREE_GEOS = [
+    // 0: round broadleaf, three lumps
+    mergeParts([{ g: trunk(.42, .035, .06), m: I4, part: 0, shade: () => .5 }, { g: ico(.5), m: mat(1, .85, 1, 0, .66, 0), part: 1, shade: sh(.25, 1.05) },
+      { g: ico(.34), m: mat(1, .9, 1, .26, .52, .12), part: 1, shade: sh(.25, 1.05) }, { g: ico(.3), m: mat(1, .9, 1, -.2, .84, -.12), part: 1, shade: sh(.25, 1.05) }]),
+    // 1: conifer, three stacked cones
+    mergeParts([{ g: trunk(.2, .03, .045), m: I4, part: 0, shade: () => .5 }, { g: cone(.5, .46), m: mat(1, 1, 1, 0, .35, 0), part: 2, shade: sh(.1, .6) },
+      { g: cone(.37, .42), m: mat(1, 1, 1, 0, .57, 0), part: 2, shade: sh(.35, .8) }, { g: cone(.24, .38), m: mat(1, 1, 1, 0, .81, 0), part: 2, shade: sh(.6, 1.0) }]),
+    // 2: tall oval (poplar / linden)
+    mergeParts([{ g: trunk(.3, .03, .05), m: I4, part: 0, shade: () => .5 }, { g: ico(.5), m: mat(.62, 1.0, .62, 0, .62, 0), part: 1, shade: sh(.1, 1.1) }, { g: ico(.3), m: mat(.7, .8, .7, .06, .96, -.04), part: 1, shade: sh(.1, 1.1) }]),
+    // 3: broad umbrella (plane / maple street tree)
+    mergeParts([{ g: trunk(.5, .04, .07), m: I4, part: 0, shade: () => .5 }, { g: ico(.5), m: mat(1.2, .5, 1.2, 0, .68, 0), part: 1, shade: sh(.4, .95) }, { g: ico(.32), m: mat(1, .6, 1, .32, .6, -.2), part: 1, shade: sh(.4, .95) }]),
+  ];
   const sph = new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI * .62).translate(0, 1.4, 0);
   const drum = new THREE.CylinderGeometry(.78, .85, 1.5, 8, 1, true).translate(0, .75, 0);
   const spire = new THREE.ConeGeometry(.09, 1.6, 4).translate(0, 3.4, 0);
   DOME_GEO = mergeParts([{ g: sph, m: new THREE.Matrix4(), part: 1 }, { g: drum, m: new THREE.Matrix4(), part: 0 }, { g: spire, m: new THREE.Matrix4(), part: 2 }]);
   TMAT = SH.instMaterial('tree'); DMAT = SH.instMaterial('dome');
 }
+// per-shape size ranges: [height lo, hi, width lo, hi]
+const TREE_SZ = [[6, 11, 3.2, 5.2], [8, 14, 2.6, 4.2], [9, 15, 2.4, 3.8], [5, 8.5, 4.6, 7]];
 
 function buildTrees(tile, extraTrees, bounds) {
-  const out = []; // [x,z,scale]
-  for (let i = 0, x = 0, z = 0; i + 1 < tile.t.length; i += 2) { x += tile.t[i]; z += tile.t[i + 1]; out.push([x / 10, z / 10, 1]); }
-  for (const t of extraTrees) out.push(t);
+  const out = []; // [x, z, scale, conifer probability]
+  for (let i = 0, x = 0, z = 0; i + 1 < tile.t.length; i += 2) { x += tile.t[i]; z += tile.t[i + 1]; out.push([x / 10, z / 10, 1, 0.08]); }
+  for (const t of extraTrees) out.push([t[0], t[1], t[2], 0]);
   const [bx0, bx1, bz0, bz1] = bounds, rnd = rng(Math.floor(bx0 * 7 + bz0 * 13) + 5);
-  const scat = (arr, step, prob, sc) => {
+  const scat = (arr, step, prob, sc, con) => {
     for (let x = bx0; x < bx1; x += step) for (let z = bz0; z < bz1; z += step) {
       const px = x + rnd() * step, pz = z + rnd() * step; if (rnd() > prob) continue;
       const i = Math.floor((px - LC.x0) / LC.px), j = Math.floor((pz - LC.z0) / LC.px); if (i < 0 || j < 0 || i >= LC.W || j >= LC.H) continue;
       const k = j * LC.W + i; if (LCD.water[k] > 60 || LCD.occ[k]) continue;
-      if (arr[k] > 127 && (arr !== LCD.wild || !(LCD.ind[k] > 127 || LCD.sand[k] > 127))) out.push([px, pz, sc * (0.8 + rnd() * 0.5)]);
+      if (arr[k] > 127 && (arr !== LCD.wild || !(LCD.ind[k] > 127 || LCD.sand[k] > 127))) out.push([px, pz, sc * (0.8 + rnd() * 0.5), con]);
     }
   };
-  scat(LCD.forest, 9, 0.9, 1.15); scat(LCD.park, 17, 0.8, 1.0); scat(LCD.wild, 16, 0.5, 1.0); scat(LCD.res, 28, 0.25, 0.85);
+  scat(LCD.forest, 9, 0.9, 1.15, .42); scat(LCD.park, 17, 0.8, 1.0, .12); scat(LCD.wild, 16, 0.5, 1.0, .2); scat(LCD.res, 28, 0.25, 0.85, .1);
   return out;
 }
+function treeMeshes(trees, bd, grp) {
+  const groups = [[], [], [], []];
+  trees.forEach((q, i) => {
+    const u = hash(i * 2.17 + q[0] * .031 + q[1] * .017); let k;
+    if (u < q[3]) k = 1; else { const v = hash(i * 5.1 + q[1] * .077 + 3.3); k = v < .46 ? 0 : v < .72 ? 2 : 3; }
+    groups[k].push(q);
+  });
+  let n = 0;
+  groups.forEach((G, k) => {
+    if (!G.length) return;
+    const ctr = new THREE.Vector3((bd[0] + bd[1]) / 2, 40, (bd[2] + bd[3]) / 2);
+    const m = instanced(TREE_GEOS[k], G.length, TMAT, ctr, Math.hypot(bd[1] - bd[0], bd[3] - bd[2]) / 2 + 100);
+    const A = m.geometry.attributes, S = TREE_SZ[k];
+    G.forEach((q, i) => {
+      const sc = q[2], y = landH(q[0], q[1]), a = hash(i * 3.1 + q[0]), b = hash(i * 5.3 + q[1]), c = hash(i * 7.7 + q[0] * .1 + q[1] * .13);
+      const hh = (S[0] + a * (S[1] - S[0])) * sc, ww = (S[2] + b * (S[3] - S[2])) * sc * (0.9 + 0.2 * hash(i * 1.3 + q[1]));
+      A.aPos.setXYZW(i, q[0], y - 0.1, q[1], hash(i) * 6.28); A.aSc.setXYZW(i, ww, hh, ww, c);
+      // colour variation per tree: slightly warmer / cooler / paler; a few already turning
+      const warm = hash(i * 9.1 + q[0]) , aut = k !== 1 && warm > .955;
+      if (aut) A.aCol.setXYZ(i, 1.9 + warm * .3, .95 + b * .2, .35); else A.aCol.setXYZ(i, .82 + a * .34 + (warm - .5) * .2, .88 + c * .24, .78 + b * .3 - (warm - .5) * .2);
+    });
+    m.userData.n = G.length; m.userData.c = new THREE.Vector3((bd[0] + bd[1]) / 2, 0, (bd[2] + bd[3]) / 2); grp.add(m); CITY.treeMeshes.push(m); n += G.length;
+  });
+  return n;
+}
 
-/* ---------------------------------------------------------------- main loader */
+/* ---------------------------------------------------------------- main loader (data -> rasters + terrain -> tiles built nearest-first) */
+const tick = ms => new Promise(r => setTimeout(r, ms));
 export async function loadCity(scene, cb = {}) {
   initInst(); BMAT = SH.buildingMaterial(); RMAT = [SH.roadMaterial(0), SH.roadMaterial(1), SH.roadMaterial(2), SH.roadMaterial(3)];
-  const idx = await (await fetch('./data/city/index.json')).json();
-  const [wat, ...tiles] = await Promise.all([fetch('./data/city/water.json').then(r => r.json()), ...idx.tiles.map(t => fetch(`./data/city/${t.c}_${t.r}.json`).then(r => r.json()))]);
-  cb.status && cb.status('данные загружены: ' + tiles.length + ' тайлов');
-  CITY.tiles = tiles;
-  // landmarks to metres
-  for (const l of LM) { const [x, z] = toXZ(l.l[0], l.l[1]); CITY.landmarks.push({ ...l, x, z }); }
+  const idx = CITY.index, base = `./data/city/${CITY.id}/`;
+  const f0 = cb.focus ? cb.focus() : [0, 0];
+  const dRect = (b, f) => Math.hypot(clamp(f[0], b[0], b[1]) - f[0], clamp(f[1], b[2], b[3]) - f[1]);
+  const ordered = idx.tiles.slice().sort((a, b) => dRect(a.bounds, f0) - dRect(b.bounds, f0));
+  const [wat, ...tiles] = await Promise.all([fetch(base + 'water.json').then(r => r.json()), ...ordered.map(t => fetch(`${base}${t.c}_${t.r}.json`).then(r => r.json()))]);
+  cb.status && cb.status(`данные загружены: ${tiles.length} тайлов`);
+  CITY.tiles = tiles; CITY.total = tiles.length;
+  await tick(0);
   buildLandcover(tiles, wat);
   for (const l of CITY.landmarks) l.y = landH(l.x, l.z);
   const terr = buildTerrain(scene); CITY.terrain = terr;
   cb.terrain && cb.terrain();
-  await new Promise(r => setTimeout(r, 0));
-  const focus = cb.focus || [0, 0];
-  const order = tiles.map((t, i) => ({ t, i, d: Math.hypot((t.bounds[0] + t.bounds[1]) / 2 - focus[0], (t.bounds[2] + t.bounds[3]) / 2 - focus[1]) })).sort((a, b) => a.d - b.d);
-  const allDomes = [];
+  buildMonument(scene);
+  await tick(0);
+  const queue = tiles.slice();
   let nTrees = 0, nLamps = 0;
-  const lampAll = [], poleAll = [];
-  for (const { t } of order) {
-    const grp = new THREE.Group(); const bridges = [];
-    const domes = [];
+  while (queue.length) {
+    const f = cb.focus ? cb.focus() : f0; let bi = 0, bd = 1e18;
+    queue.forEach((t, i) => { const d = dRect(t.bounds, f); if (d < bd) { bd = d; bi = i; } });
+    const t = queue.splice(bi, 1)[0];
+    const grp = new THREE.Group(); const bridges = [], domes = [];
     const B = buildBuildings(t, domes);
     const { lamps, poles, trees: st } = buildRoads(t, grp, bridges);
     const BB = new BBuf(); buildBridgeStructures(bridges, BB);
     for (const bm of [B.mesh(), BB.mesh()]) if (bm) { bm.frustumCulled = true; grp.add(bm); }
-    // landmark statue + extra lit shapes (Motherland monument)
-    // lamps
     if (lamps.length) { const gp = cb.glowPoints(lamps, 1.8, 26); gp.frustumCulled = true; gp.geometry.computeBoundingSphere(); grp.add(gp); nLamps += lamps.length;
       const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(poles, 3)); pg.computeBoundingSphere();
       grp.add(new THREE.LineSegments(pg, new THREE.LineBasicMaterial({ color: 0x0b0f1a, fog: false }))); }
-    // trees
-    let trees = buildTrees(t, st, t.bounds); const bd = t.bounds;
-    for (let i = trees.length - 1; i > 0; i--) { const j = Math.floor(hash(i * 1.37 + bd[0]) * (i + 1)); const tmp = trees[i]; trees[i] = trees[j]; trees[j] = tmp; }
+    let trees = buildTrees(t, st, t.bounds); const bd2 = t.bounds;
+    for (let i = trees.length - 1; i > 0; i--) { const j = Math.floor(hash(i * 1.37 + bd2[0]) * (i + 1)); const tmp = trees[i]; trees[i] = trees[j]; trees[j] = tmp; }
     trees = trees.slice(0, 7500);
-    if (trees.length) {
-      const m = instanced(TREE_GEO, trees.length, TMAT, new THREE.Vector3((bd[0] + bd[1]) / 2, 40, (bd[2] + bd[3]) / 2), Math.hypot(bd[1] - bd[0], bd[3] - bd[2]) / 2 + 100);
-      const A = m.geometry.attributes; trees.forEach((q, i) => { const sc = q[2], y = landH(q[0], q[1]); const hh = (6 + hash(i * 3.1 + q[0]) * 5) * sc, ww = (3.0 + hash(i * 5.3 + q[1]) * 2.2) * sc; A.aPos.setXYZW(i, q[0], y - 0.1, q[1], hash(i) * 6.28); A.aSc.setXYZW(i, ww, hh, ww, hash(i * 7.7 + q[0] * .1)); A.aCol.setXYZ(i, 1, 1, 1); });
-      m.userData.n = trees.length; m.userData.c = new THREE.Vector3((bd[0] + bd[1]) / 2, 0, (bd[2] + bd[3]) / 2); grp.add(m); CITY.treeMeshes.push(m); nTrees += trees.length;
+    if (trees.length) nTrees += treeMeshes(trees, bd2, grp);
+    if (domes.length) {
+      const m = instanced(DOME_GEO, domes.length, DMAT, new THREE.Vector3((bd2[0] + bd2[1]) / 2, 40, (bd2[2] + bd2[3]) / 2), Math.hypot(bd2[1] - bd2[0], bd2[3] - bd2[2]) / 2 + 100); const A = m.geometry.attributes;
+      domes.forEach((d, i) => { A.aPos.setXYZW(i, d[0], d[1], d[2], hash(i) * 6); A.aSc.setXYZW(i, d[3], d[3], d[3], hash(i)); const c = d[4] === 0 ? [1.0, .72, .2] : d[4] === 1 ? [.2, .45, .9] : d[4] === 2 ? [.15, .7, .5] : [.62, .66, .74]; A.aCol.setXYZ(i, c[0], c[1], c[2]); });
+      grp.add(m);
     }
-    for (const d of domes) allDomes.push(d);
-    scene.add(grp); CITY.tileMeshes.push(grp);
-    cb.progress && cb.progress(CITY.tileMeshes.length, tiles.length);
-    await new Promise(r => setTimeout(r, 16));
+    scene.add(grp); CITY.tileMeshes.push(grp); CITY.built = CITY.tileMeshes.length;
+    CITY.stats.trees = nTrees; CITY.stats.lamps = nLamps;
+    cb.progress && cb.progress(CITY.built, tiles.length);
+    if (CITY.built === Math.min(3, tiles.length) && cb.firstTiles) cb.firstTiles();
+    await tick(10);
   }
-  CITY.stats.trees = nTrees; CITY.stats.lamps = nLamps; bakeHeights();
-  // domes (instanced, gold / blue / green)
-  if (allDomes.length) {
-    const m = instanced(DOME_GEO, allDomes.length, DMAT, new THREE.Vector3(), 1e5); const A = m.geometry.attributes;
-    allDomes.forEach((d, i) => { A.aPos.setXYZW(i, d[0], d[1], d[2], hash(i) * 6); A.aSc.setXYZW(i, d[3], d[3], d[3], hash(i)); const c = d[4] === 0 ? [1.0, .72, .2] : d[4] === 1 ? [.2, .45, .9] : [.15, .7, .5]; A.aCol.setXYZ(i, c[0], c[1], c[2]); });
-    m.frustumCulled = false; scene.add(m);
-  }
-  // Motherland monument + a few landmark spires built from simple solids
-  const mon = CITY.landmarks.find(l => l.statue);
-  if (mon) {
-    const B = new BBuf(), c = [.55, .58, .62], y0 = mon.y - 2;
-    B.box(mon.x, mon.z, 38, 26, y0, y0 + 38, 0.3, 91, [.5, .5, .52], 7, 1);
-    B.box(mon.x, mon.z, 24, 16, y0 + 38, y0 + 72, 0.3, 92, c, 7, 1);   // robe
-    B.box(mon.x, mon.z, 15, 10, y0 + 72, y0 + 88, 0.3, 93, c, 7, 1);     // torso
-    B.box(mon.x + 1.5, mon.z + .5, 5, 5, y0 + 86, y0 + 93, 0.3, 94, c, 7, 1); // head
-    const sx = mon.x + Math.cos(.3) * 3.5, sz = mon.z + Math.sin(.3) * 3.5;
-    B.box(sx - 7, sz - 1, 2.2, 2.2, y0 + 82, y0 + 112, 0.3, 95, [.7, .72, .76], 7, 1);   // raised sword arm / blade
-    B.box(sx + 12, sz + 3, 2.5, 14, y0 + 58, y0 + 90, 0.3, 96, [.6, .62, .66], 7, 1);   // shield
-    const mm = B.mesh(); if (mm) { scene.add(mm); mon.h = 112; }
-  }
+  bakeHeights();
   CITY.ready = true; cb.done && cb.done();
   return CITY;
+}
+
+function buildMonument(scene) {   // Motherland monument (Kyiv) built from simple solids
+  const mon = CITY.landmarks.find(l => l.statue);
+  if (!mon) return;
+  const B = new BBuf(), c = [.55, .58, .62], y0 = mon.y - 2;
+  B.box(mon.x, mon.z, 38, 26, y0, y0 + 38, 0.3, 91, [.5, .5, .52], 7, 1);
+  B.box(mon.x, mon.z, 24, 16, y0 + 38, y0 + 72, 0.3, 92, c, 7, 1);   // robe
+  B.box(mon.x, mon.z, 15, 10, y0 + 72, y0 + 88, 0.3, 93, c, 7, 1);     // torso
+  B.box(mon.x + 1.5, mon.z + .5, 5, 5, y0 + 86, y0 + 93, 0.3, 94, c, 7, 1); // head
+  const sx = mon.x + Math.cos(.3) * 3.5, sz = mon.z + Math.sin(.3) * 3.5;
+  B.box(sx - 7, sz - 1, 2.2, 2.2, y0 + 82, y0 + 112, 0.3, 95, [.7, .72, .76], 7, 1);   // raised sword arm / blade
+  B.box(sx + 12, sz + 3, 2.5, 14, y0 + 58, y0 + 90, 0.3, 96, [.6, .62, .66], 7, 1);   // shield
+  const mm = B.mesh(); if (mm) { scene.add(mm); mon.h = 112; }
 }
 
 export function updateTreeLOD(camPos) {

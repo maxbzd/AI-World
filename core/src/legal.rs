@@ -253,6 +253,8 @@ mod tests {
             visitor_until: None,
             knowledge: vec![],
             home_city: "kyiv".into(),
+            life: Default::default(),
+            portrait: None,
         }
     }
 

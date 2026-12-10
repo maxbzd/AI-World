@@ -3,6 +3,7 @@
 //! decide what residents want; they never produce the numbers the world runs on.
 
 pub mod business;
+pub mod casting;
 pub mod dossier;
 pub mod events;
 pub mod judge;

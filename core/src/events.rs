@@ -74,6 +74,8 @@ pub enum Event {
     Died { id: ResidentId, cause: String },
     Reseeded { seed: u64 },
     /// The player acted as God on people (one or many) with the given operations.
+    /// The full written description of a person, made by the casting model.
+    Portrait { id: ResidentId, portrait: crate::model::Portrait },
     God { targets: Vec<ResidentId>, ops: Vec<crate::model::GodOp>, note: String },
 }
 
@@ -97,6 +99,7 @@ impl Event {
             Event::Died { .. } => "died",
             Event::Reseeded { .. } => "reseeded",
             Event::God { .. } => "god",
+            Event::Portrait { .. } => "portrait",
         }
     }
 
@@ -113,6 +116,7 @@ impl Event {
             | Event::Consumption { id, .. }
             | Event::CaseDecided { id, .. }
             | Event::StatusLost { id, .. }
+            | Event::Portrait { id, .. }
             | Event::Died { id, .. } => Some(*id),
             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } => None,
             Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
