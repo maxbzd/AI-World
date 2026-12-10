@@ -167,3 +167,28 @@ rpm = 8
 rate_group = "coarena"
 max_tokens = 3000
 timeout_secs = 120
+
+# Numes (numes.ai): OpenAI-compatible gateway over independent verified providers, API at
+# api.numes.ai (not the site host). Pay per request from a prepaid USD or BTC balance; keys are bound
+# to a currency. GET /models lists 127 models, of which only two are free (":free"): ergo-1.0 and
+# deepseek-v4.1-flash. Numes says it never stores prompts or replies, but the provider that serves a
+# request does receive the messages. Automatic failover stays within the same model.
+[[mind]]
+name = "numes-ergo-free"
+base_url = "https://api.numes.ai/api/v1"
+model = "amazon/ergo-1.0:free"
+api_key_env = "NUMES_API_KEY"
+rpm = 8
+rate_group = "numes"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "numes-deepseek-free"
+base_url = "https://api.numes.ai/api/v1"
+model = "deepseek/deepseek-v4.1-flash:free"
+api_key_env = "NUMES_API_KEY"
+rpm = 8
+rate_group = "numes"
+max_tokens = 3000
+timeout_secs = 120
