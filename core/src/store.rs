@@ -1,0 +1,158 @@
+//! One SQLite file holds a whole world: events, the cache of every model call, and metadata.
+//! Forking a world is copying the file.
+
+use crate::events::Event;
+use crate::time::SimTime;
+use anyhow::{Context, Result, bail};
+use rusqlite::{Connection, OptionalExtension, params};
+use std::cell::Cell;
+use std::path::Path;
+
+pub struct Store {
+    conn: Connection,
+    in_tx: Cell<bool>,
+}
+
+impl Store {
+    pub fn create(path: &Path) -> Result<Store> {
+        if path.exists() {
+            bail!("{} already exists; choose another name or delete it", path.display());
+        }
+        if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
+            std::fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
+        }
+        let s = Self::connect(path)?;
+        s.conn.execute_batch(
+            "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+             CREATE TABLE events (
+                 seq INTEGER PRIMARY KEY AUTOINCREMENT,
+                 t INTEGER NOT NULL,
+                 kind TEXT NOT NULL,
+                 subject INTEGER,
+                 payload TEXT NOT NULL);
+             CREATE INDEX events_subject ON events(subject, seq);
+             CREATE INDEX events_kind ON events(kind, seq);
+             CREATE TABLE llm_calls (
+                 key TEXT PRIMARY KEY,
+                 kind TEXT NOT NULL,
+                 model TEXT NOT NULL,
+                 request TEXT NOT NULL,
+                 response TEXT NOT NULL);",
+        )?;
+        Ok(s)
+    }
+
+    pub fn open(path: &Path) -> Result<Store> {
+        if !path.exists() {
+            bail!("{} does not exist; create a world first", path.display());
+        }
+        Self::connect(path)
+    }
+
+    fn connect(path: &Path) -> Result<Store> {
+        let conn = Connection::open(path).with_context(|| format!("opening {}", path.display()))?;
+        conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;
+        Ok(Store { conn, in_tx: Cell::new(false) })
+    }
+
+    pub fn begin(&self) -> Result<()> {
+        if !self.in_tx.get() {
+            self.conn.execute_batch("BEGIN")?;
+            self.in_tx.set(true);
+        }
+        Ok(())
+    }
+
+    pub fn commit(&self) -> Result<()> {
+        if self.in_tx.get() {
+            self.conn.execute_batch("COMMIT")?;
+            self.in_tx.set(false);
+        }
+        Ok(())
+    }
+
+    pub fn rollback(&self) -> Result<()> {
+        if self.in_tx.get() {
+            self.conn.execute_batch("ROLLBACK")?;
+            self.in_tx.set(false);
+        }
+        Ok(())
+    }
+
+    pub fn append(&self, t: SimTime, ev: &Event) -> Result<i64> {
+        self.conn.execute(
+            "INSERT INTO events (t, kind, subject, payload) VALUES (?1, ?2, ?3, ?4)",
+            params![t.0, ev.kind(), ev.subject(), serde_json::to_string(ev)?],
+        )?;
+        Ok(self.conn.last_insert_rowid())
+    }
+
+    pub fn load_events(&self) -> Result<Vec<(SimTime, Event)>> {
+        let mut st = self.conn.prepare("SELECT t, payload FROM events ORDER BY seq")?;
+        let rows = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (t, payload) = row?;
+            out.push((SimTime(t), serde_json::from_str(&payload).context("corrupt event payload")?));
+        }
+        Ok(out)
+    }
+
+    pub fn event_counts(&self) -> Result<Vec<(String, i64)>> {
+        let mut st = self.conn.prepare("SELECT kind, COUNT(*) FROM events GROUP BY kind ORDER BY COUNT(*) DESC")?;
+        let rows = st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+    }
+
+    pub fn meta_get(&self, key: &str) -> Result<Option<String>> {
+        Ok(self.conn.query_row("SELECT value FROM meta WHERE key=?1", [key], |r| r.get(0)).optional()?)
+    }
+
+    pub fn meta_set(&self, key: &str, value: &str) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            params![key, value],
+        )?;
+        Ok(())
+    }
+
+    /// Returns (request, response) of a cached model call.
+    pub fn llm_get(&self, key: &str) -> Result<Option<(String, String)>> {
+        Ok(self
+            .conn
+            .query_row("SELECT request, response FROM llm_calls WHERE key=?1", [key], |r| Ok((r.get(0)?, r.get(1)?)))
+            .optional()?)
+    }
+
+    pub fn llm_put(&self, key: &str, kind: &str, model: &str, request: &str, response: &str) -> Result<()> {
+        self.conn.execute(
+            "INSERT OR REPLACE INTO llm_calls (key, kind, model, request, response) VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![key, kind, model, request, response],
+        )?;
+        Ok(())
+    }
+
+    pub fn llm_call_count(&self) -> Result<i64> {
+        Ok(self.conn.query_row("SELECT COUNT(*) FROM llm_calls", [], |r| r.get(0))?)
+    }
+
+    /// Copy every cached model call from another world file (used to replay without calling models).
+    pub fn import_llm_calls(&self, other: &Path) -> Result<()> {
+        self.commit()?;
+        self.conn.execute("ATTACH DATABASE ?1 AS src", [other.to_string_lossy().as_ref()])?;
+        let r = self.conn.execute("INSERT OR IGNORE INTO llm_calls SELECT key, kind, model, request, response FROM src.llm_calls", []);
+        self.conn.execute_batch("DETACH DATABASE src")?;
+        r?;
+        Ok(())
+    }
+
+    /// A consistent copy of the whole world in a new file: the fork primitive.
+    pub fn fork_to(&self, out: &Path) -> Result<()> {
+        if out.exists() {
+            bail!("{} already exists", out.display());
+        }
+        self.commit()?;
+        self.conn.execute("VACUUM INTO ?1", [out.to_string_lossy().as_ref()])?;
+        Ok(())
+    }
+}

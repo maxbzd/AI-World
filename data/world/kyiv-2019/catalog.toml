@@ -1,0 +1,278 @@
+# Catalog of things that can be bought. Prices are in UAH, base year 2019, city average.
+# ALL ENTRIES ARE PLACEHOLDERS (see world.toml). The price pipeline replaces them; provenance
+# records which are real, derived from data, proposed by a model and validated, or still guesses.
+
+[[item]]
+category = "groceries_week"
+tier = "budget"
+unit = "week"
+median = 700.0
+sigma = 0.2
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+
+[[item]]
+category = "groceries_week"
+tier = "standard"
+unit = "week"
+median = 1100.0
+sigma = 0.2
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+
+[[item]]
+category = "groceries_week"
+tier = "premium"
+unit = "week"
+median = 2200.0
+sigma = 0.25
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+
+[[item]]
+category = "rent_1br_month"
+tier = "budget"
+unit = "month"
+median = 6500.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+
+[[item]]
+category = "rent_1br_month"
+tier = "standard"
+unit = "month"
+median = 9500.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+
+[[item]]
+category = "rent_1br_month"
+tier = "premium"
+unit = "month"
+median = 20000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+
+[[item]]
+category = "utilities_month"
+tier = "standard"
+unit = "month"
+median = 1800.0
+sigma = 0.2
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+
+[[item]]
+category = "haircut"
+tier = "budget"
+unit = "visit"
+median = 150.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+effects = { appearance = 3.0, mood = 2.0 }
+
+[[item]]
+category = "haircut"
+tier = "standard"
+unit = "visit"
+median = 300.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+effects = { appearance = 4.0, mood = 3.0 }
+
+[[item]]
+category = "haircut"
+tier = "premium"
+unit = "visit"
+median = 900.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+effects = { appearance = 6.0, mood = 4.0 }
+
+[[item]]
+category = "gym_membership_month"
+tier = "budget"
+unit = "month"
+median = 500.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+minutes = 20
+owned = true
+valid_days = 30
+effects = { mood = 1.0 }
+
+[[item]]
+category = "gym_membership_month"
+tier = "standard"
+unit = "month"
+median = 900.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+minutes = 20
+owned = true
+valid_days = 30
+effects = { mood = 1.0 }
+
+[[item]]
+category = "gym_membership_month"
+tier = "premium"
+unit = "month"
+median = 2500.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+minutes = 20
+owned = true
+valid_days = 30
+effects = { mood = 2.0 }
+
+[[item]]
+category = "smartphone"
+tier = "budget"
+unit = "item"
+median = 5000.0
+sigma = 0.25
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { mood = 4.0 }
+
+[[item]]
+category = "smartphone"
+tier = "standard"
+unit = "item"
+median = 14000.0
+sigma = 0.25
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { mood = 6.0 }
+
+[[item]]
+category = "smartphone"
+tier = "premium"
+unit = "item"
+median = 32000.0
+sigma = 0.25
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+minutes = 90
+owned = true
+effects = { mood = 8.0 }
+
+[[item]]
+category = "plastic_surgery_rhinoplasty"
+tier = "budget"
+unit = "procedure"
+median = 40000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+minutes = 300
+risk = 0.1
+risk_health_loss = 25.0
+effects = { appearance = 9.0, mood = 5.0 }
+
+[[item]]
+category = "plastic_surgery_rhinoplasty"
+tier = "standard"
+unit = "procedure"
+median = 90000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+minutes = 300
+risk = 0.04
+risk_health_loss = 25.0
+effects = { appearance = 12.0, mood = 5.0 }
+
+[[item]]
+category = "plastic_surgery_rhinoplasty"
+tier = "premium"
+unit = "procedure"
+median = 220000.0
+sigma = 0.35
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+minutes = 300
+risk = 0.015
+risk_health_loss = 25.0
+effects = { appearance = 15.0, mood = 5.0 }
+
+[[item]]
+category = "car_used"
+tier = "budget"
+unit = "item"
+median = 150000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+minutes = 240
+owned = true
+effects = { mood = 8.0 }
+
+[[item]]
+category = "car_used"
+tier = "standard"
+unit = "item"
+median = 350000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+minutes = 240
+owned = true
+effects = { mood = 8.0 }
+
+[[item]]
+category = "car_used"
+tier = "premium"
+unit = "item"
+median = 800000.0
+sigma = 0.4
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1
+minutes = 240
+owned = true
+effects = { mood = 8.0 }
+
+[[item]]
+category = "moving_service"
+tier = "standard"
+unit = "job"
+median = 4000.0
+sigma = 0.3
+provenance = "placeholder"
+source = "author guess for engine testing; NOT real data; replace via price pipeline"
+confidence = 0.1

@@ -1,0 +1,16 @@
+//! AI World core: a headless, deterministic simulation of human lives.
+//! The core owns the physics (time, money, space, bodies, relationships). Language models only
+//! decide what residents want; they never produce the numbers the world runs on.
+
+pub mod events;
+pub mod judge;
+pub mod mind;
+pub mod mock;
+pub mod model;
+pub mod pack;
+pub mod pricing;
+pub mod rng;
+pub mod sim;
+pub mod store;
+pub mod time;
+pub mod world;

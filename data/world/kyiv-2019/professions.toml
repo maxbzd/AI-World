@@ -1,0 +1,135 @@
+# Professions with gross monthly wages in UAH, base year 2019.
+# ALL WAGES ARE PLACEHOLDERS (see world.toml). hireable = false means a resident cannot find
+# this status by job searching (student, unemployed, pensioner).
+
+[[profession]]
+id = "software_developer"
+title = "Software developer"
+weight = 0.05
+min_age = 20
+max_age = 55
+wage_median = 60000.0
+wage_sigma = 0.5
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "engineer"
+title = "Engineer"
+weight = 0.06
+min_age = 22
+max_age = 65
+wage_median = 18000.0
+wage_sigma = 0.4
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "teacher"
+title = "Teacher"
+weight = 0.06
+min_age = 22
+max_age = 65
+wage_median = 8000.0
+wage_sigma = 0.2
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "nurse"
+title = "Nurse"
+weight = 0.04
+min_age = 20
+max_age = 65
+wage_median = 8000.0
+wage_sigma = 0.25
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "driver"
+title = "Driver"
+weight = 0.07
+min_age = 21
+max_age = 65
+wage_median = 12000.0
+wage_sigma = 0.3
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "shop_assistant"
+title = "Shop assistant"
+weight = 0.1
+min_age = 18
+max_age = 60
+wage_median = 9000.0
+wage_sigma = 0.25
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "waiter"
+title = "Waiter"
+weight = 0.04
+min_age = 18
+max_age = 45
+wage_median = 8500.0
+wage_sigma = 0.3
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "office_worker"
+title = "Office worker"
+weight = 0.12
+min_age = 20
+max_age = 62
+wage_median = 14000.0
+wage_sigma = 0.4
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "entrepreneur"
+title = "Entrepreneur"
+weight = 0.06
+min_age = 24
+max_age = 70
+wage_median = 25000.0
+wage_sigma = 0.8
+hireable = true
+provenance = "placeholder"
+
+[[profession]]
+id = "student"
+title = "Student"
+weight = 0.1
+min_age = 18
+max_age = 24
+wage_median = 1500.0
+wage_sigma = 0.3
+hireable = false
+provenance = "placeholder"
+
+[[profession]]
+id = "unemployed"
+title = "Unemployed"
+weight = 0.05
+min_age = 18
+max_age = 64
+wage_median = 0.0
+wage_sigma = 0.1
+hireable = false
+provenance = "placeholder"
+
+[[profession]]
+id = "pensioner"
+title = "Pensioner"
+weight = 0.2
+min_age = 60
+max_age = 100
+wage_median = 3500.0
+wage_sigma = 0.25
+hireable = false
+provenance = "placeholder"
