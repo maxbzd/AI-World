@@ -8,6 +8,7 @@
 use crate::business;
 use crate::events::Event;
 use crate::judge::Judge;
+use crate::market::{self, Pick};
 use crate::mind::{Brain, InboxView, ReflectRequest, ReflectResponse};
 use crate::model::*;
 use crate::pack::{Pack, Profession, uah_to_minor};
@@ -85,7 +86,7 @@ impl Sim {
         let start = sim.pack.start;
         sim.emit(
             start,
-            Event::WorldCreated { seed, residents, pack: sim.pack.world.name.clone(), pack_hash: sim.pack.hash, start },
+            Event::WorldCreated { seed, residents, pack: sim.pack.world.name.clone(), pack_hash: sim.pack.hash, start, home_city: sim.pack.world.home_city.clone() },
         )?;
         for id in 1..=residents {
             let ev = sim.generate_resident(id);
@@ -248,13 +249,16 @@ impl Sim {
     }
 
     fn month_start(&mut self, t: SimTime) -> Result<()> {
+        self.world.price_level = self.pack.inflation_at(t);
         let dem = self.pack.world.demographics.clone();
         let seed = self.world.seed;
         for id in self.world.alive_ids() {
-            let (age, health, district, lifestyle, owns_home, last_distress, fitness, energy, mood) = {
+            let (age, health, district, lifestyle, owns_home, last_distress, fitness, energy, mood, city) = {
                 let r = &self.world.residents[&id];
-                (r.age(t), r.body.health, r.district.clone(), r.lifestyle, r.owns_home, r.last_distress, r.body.fitness, r.body.energy, r.body.mood)
+                (r.age(t), r.body.health, r.district.clone(), r.lifestyle, r.owns_home, r.last_distress, r.body.fitness, r.body.energy, r.body.mood, r.city.clone())
             };
+            // Housing follows the city's rent, everyday goods follow world prices more than local wages.
+            let (rent_f, util_f, food_f) = (self.pack.city_rent_level(&city), self.pack.city_price_factor(&city, 0.2), self.pack.city_price_factor(&city, 0.6));
 
             // Mortality: Gompertz hazard, worse with poor health.
             let mut rng = Rng::keyed(seed, &[id as u64, t.0 as u64, 0xDEAD]);
@@ -274,18 +278,18 @@ impl Sim {
             if !owns_home {
                 if let Some(it) = self.pack.item_or_standard("rent_1br_month", lifestyle) {
                     let q = self.pack.quote(it, &district, t, &mut crng);
-                    housing += q.minor;
+                    housing += (q.minor as f64 * rent_f).round() as i64;
                     prov = prov.worst(q.provenance);
                 }
             }
             if let Some(it) = self.pack.item_or_standard("utilities_month", lifestyle) {
                 let q = self.pack.quote(it, &district, t, &mut crng);
-                housing += q.minor;
+                housing += (q.minor as f64 * util_f).round() as i64;
                 prov = prov.worst(q.provenance);
             }
             if let Some(it) = self.pack.item_or_standard("groceries_week", lifestyle) {
                 let q = self.pack.quote(it, &district, t, &mut crng);
-                food = q.minor * 4345 / 1000;
+                food = ((q.minor * 4345 / 1000) as f64 * food_f).round() as i64;
                 prov = prov.worst(q.provenance);
             }
             self.emit(t, Event::LivingCosts { id, amount_minor: housing + food, housing_minor: housing, food_minor: food, provenance: prov })?;
@@ -315,7 +319,9 @@ impl Sim {
             }
         }
         self.business_step(t)?;
+        self.consumption_step(t)?;
         self.creator_step(t)?;
+        self.legal_step(t)?;
         Ok(())
     }
 
@@ -323,6 +329,7 @@ impl Sim {
         if !self.world.residents.get(&id).map(|r| r.alive).unwrap_or(false) {
             return Ok(());
         }
+        self.world.price_level = self.pack.inflation_at(t);
         // A message wake-up is moot if the resident was woken another way in the meantime.
         if reason == WakeReason::Message {
             self.queued.remove(&(id, t));
@@ -331,7 +338,8 @@ impl Sim {
                 return Ok(());
             }
         }
-        let view = self.world.view(id, t);
+        let mut view = self.world.view(id, t);
+        view.destinations = crate::legal::destinations(&self.pack, &self.world.residents[&id], t, 8);
         let inbox: Vec<InboxView> = view.inbox.clone();
         let resp = self.brain.reflect(&self.store, &ReflectRequest { view, reason })?;
         self.stats.reflections += 1;
@@ -393,6 +401,149 @@ impl Sim {
             )?;
             if let Some(reason) = business::closure_reason(&self.pack, &self.world.businesses[&id], &mut rng) {
                 self.emit(t, Event::BusinessClosed { id, reason })?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Applications are decided, permits renewed or lost, visitors sent home, languages absorbed.
+    fn legal_step(&mut self, t: SimTime) -> Result<()> {
+        if self.pack.migration.cities.is_empty() {
+            return Ok(());
+        }
+        let seed = self.world.seed;
+        for id in self.world.alive_ids() {
+            let r = self.world.residents[&id].clone();
+            let country = self.pack.country_of_city(&r.city).to_string();
+
+            // 1. Decisions.
+            for case in r.cases.iter().filter(|c| c.open && c.decide_at <= t) {
+                let mut rng = Rng::keyed(seed, &[id as u64, case.id as u64, 0xCA5E]);
+                let approved = rng.chance(case.chance as f64);
+                let (mut permit, mut visa, mut citizenship) = (None, None, None);
+                let note = if approved {
+                    match case.kind.as_str() {
+                        "visa" => {
+                            let stay = self.pack.visa_rule(&r.citizenship, &case.country, t).map(|x| x.stay_days).filter(|d| *d > 0).unwrap_or(90);
+                            visa = Some(Visa { country: case.country.clone(), until: t.plus_days(180), stay_days: stay });
+                            format!("visa to {} granted", case.country)
+                        }
+                        "citizenship" => {
+                            citizenship = Some(case.country.clone());
+                            format!("citizenship of {} granted", case.country)
+                        }
+                        _ => {
+                            let path = self.pack.migration.paths.iter().find(|p| p.id == case.path);
+                            permit = Some(Permit {
+                                country: case.country.clone(),
+                                path: case.path.clone(),
+                                kind: path.map(|p| p.kind.clone()).unwrap_or_default(),
+                                since: t,
+                                until: t.plus_days(730),
+                                allows_work: path.map(|p| p.allows_work).unwrap_or(true),
+                                years_to_citizenship: path.map(|p| p.years_to_citizenship as f32).unwrap_or(0.0),
+                            });
+                            format!("residence permit for {} granted ({})", case.country, case.path)
+                        }
+                    }
+                } else {
+                    format!("the {} application ({}) was refused", case.kind, case.path)
+                };
+                self.emit(t, Event::CaseDecided { id, case: case.id, approved, note, permit, visa, citizenship })?;
+            }
+
+            // 2. A permit running out is renewed when the resident has a life there, else lost.
+            let r = self.world.residents[&id].clone();
+            if let Some(p) = r.permit.clone().filter(|p| p.until <= t.plus_days(31)) {
+                let lives_there = country == p.country;
+                let settled = r.employer.is_some() || r.profession.is_some() || r.cash_minor > uah_to_minor(300_000.0);
+                if lives_there && settled && p.until > t {
+                    let renewed = Permit { until: p.until.plus_days(730), ..p };
+                    self.emit(t, Event::CaseDecided { id, case: 0, approved: true, note: "residence permit renewed".into(), permit: Some(renewed), visa: None, citizenship: None })?;
+                } else if p.until <= t {
+                    let (city, district) = self.return_target(&r);
+                    self.emit(t, Event::StatusLost { id, reason: "the residence permit expired".into(), city, district })?;
+                    continue;
+                }
+            }
+            // 3. A visitor must leave when the allowed stay ends.
+            if let Some(until) = self.world.residents[&id].visitor_until {
+                if until <= t {
+                    let (city, district) = self.return_target(&self.world.residents[&id].clone());
+                    self.emit(t, Event::StatusLost { id, reason: "the permitted stay ended and there was no permit".into(), city, district })?;
+                    continue;
+                }
+            }
+            // 4. Living in a language teaches it, faster with a job among its speakers.
+            let r = self.world.residents[&id].clone();
+            if country != r.citizenship {
+                if let Some(lang) = self.pack.country(&country).and_then(|k| k.languages.first()).cloned() {
+                    let d = if r.employer.is_some() || r.profession.is_some() { 0.035 } else { 0.02 };
+                    self.emit(t, Event::Effects { id, cause: "immersion".into(), effects: vec![(id, Delta::Language { lang, d })] })?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Where a resident who may no longer stay is sent: their home city.
+    fn return_target(&self, r: &crate::world::Resident) -> (String, String) {
+        let home = self.pack.city(&r.home_city);
+        let district = match home {
+            Some(c) if c.id == self.pack.world.home_city => self.pack.world.district[0].id.clone(),
+            Some(c) => c.districts.first().cloned().unwrap_or_else(|| "center".into()),
+            None => self.pack.world.district[0].id.clone(),
+        };
+        (r.home_city.clone(), district)
+    }
+
+    /// Everyone's routine purchases (eating out, coffee, a haircut...) flow to local businesses, or
+    /// to the world outside, by the same choice rule as any other purchase.
+    fn consumption_step(&mut self, t: SimTime) -> Result<()> {
+        if self.pack.routines.is_empty() {
+            return Ok(());
+        }
+        let infl = self.pack.inflation_at(t);
+        let seed = self.world.seed;
+        for id in self.world.alive_ids() {
+            let (city, district, lifestyle, mut cash, away) = {
+                let r = &self.world.residents[&id];
+                (r.city.clone(), r.district.clone(), r.lifestyle, r.cash_minor, r.away_now(t).is_some())
+            };
+            if away {
+                continue; // on a trip: shopping at home is suspended
+            }
+            let mut purchases: std::collections::BTreeMap<BusinessId, i64> = std::collections::BTreeMap::new();
+            let mut outside = 0i64;
+            for (k, leaf) in self.pack.routine_leaves.iter().enumerate() {
+                let Some(leaf) = leaf else { continue };
+                let Some(cat) = self.pack.category(leaf) else { continue };
+                let routine = &self.pack.routines[k];
+                let mean = match lifestyle {
+                    Tier::Budget => routine.visits_budget,
+                    Tier::Standard => routine.visits_standard,
+                    Tier::Premium => routine.visits_premium,
+                };
+                let mut rng = Rng::keyed(seed, &[id as u64, t.0 as u64, 0xC045, k as u64]);
+                let visits = ((mean * rng.lognormal(1.0, 0.35)).round() as u32).min(40);
+                for _ in 0..visits {
+                    let pick = market::choose_seller(&self.pack, &self.world, &city, &district, leaf, &mut rng);
+                    let price = match &pick {
+                        Pick::Business { price_base_minor, .. } => (*price_base_minor as f64 * infl).round() as i64,
+                        Pick::Outside => (self.pack.category_price_base_minor(cat, 0.5, &district) * self.pack.city_price_factor(&city, cat.tradable) * infl * rng.lognormal(1.0, cat.sigma * 0.5)).round() as i64,
+                    };
+                    if cash < price {
+                        continue;
+                    }
+                    cash -= price;
+                    match pick {
+                        Pick::Business { id: bid, .. } => *purchases.entry(bid).or_default() += price,
+                        Pick::Outside => outside += price,
+                    }
+                }
+            }
+            if !purchases.is_empty() || outside > 0 {
+                self.emit(t, Event::Consumption { id, purchases: purchases.into_iter().collect(), outside_minor: outside })?;
             }
         }
         Ok(())
@@ -470,6 +621,13 @@ impl Sim {
         let cash_minor = (base * dem.net_wage_ratio * rng.lognormal(dem.savings_months_median, dem.savings_months_sigma)) as i64;
         let owns_home = rng.chance(dem.homeowner_share);
 
-        Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle }
+        // Mother tongues of a Kyiv resident, and a school-grade smattering of English.
+        let mut languages = std::collections::BTreeMap::new();
+        languages.insert("uk".to_string(), 0.9 + 0.1 * rng.f64() as f32);
+        languages.insert("ru".to_string(), (0.6 + 0.4 * rng.f64()) as f32);
+        languages.insert("en".to_string(), ((0.05 + 0.5 * rng.f64()) * (1.0 - age_f / 120.0)).max(0.0) as f32);
+        let citizenship = "UA".to_string();
+
+        Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages }
     }
 }

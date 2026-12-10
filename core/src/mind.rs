@@ -53,6 +53,43 @@ pub struct BusinessView {
     pub seeking_funding: bool,
     /// What a new hire typically earns here, UAH a month in 2019 money.
     pub typical_wage_uah: f64,
+    pub products: Vec<ProductView>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ProductView {
+    pub id: u32,
+    pub name: String,
+    /// Today's price in UAH.
+    pub price_uah: f64,
+    pub quality: f32,
+}
+
+/// A business a resident could buy from.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ShopView {
+    pub id: BusinessId,
+    pub name: String,
+    pub archetype: String,
+    pub district: String,
+    pub reputation: f32,
+    pub products: Vec<ProductView>,
+}
+
+/// A place the resident could go to, with what the law says about it for their passport today.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct DestinationView {
+    pub city: String,
+    pub name: String,
+    pub country: String,
+    /// Main language id of the country.
+    pub language: String,
+    /// citizen | permit | visitor | need_visa | closed | unknown
+    pub entry: String,
+    pub can_relocate: bool,
+    /// Residence route ids open to this resident.
+    pub routes: Vec<String>,
+    pub summary: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -107,6 +144,17 @@ pub struct ResidentView {
     pub openings: Vec<OpeningView>,
     /// Businesses asking for investment (shown to residents with money to spare).
     pub funding_asks: Vec<FundingView>,
+    /// Places to buy from, closest and best first.
+    pub shops: Vec<ShopView>,
+    pub city: String,
+    pub citizenship: String,
+    pub languages: Vec<(String, f32)>,
+    /// Status lines: permits, visas, applications, offers, trips.
+    pub legal: Vec<String>,
+    /// What the resident has found out about moving abroad.
+    pub knowledge: Vec<String>,
+    /// Other places to go (filled in by the scheduler, which knows the law).
+    pub destinations: Vec<DestinationView>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

@@ -1,0 +1,52 @@
+# What every resident buys now and then without anyone deciding to: the flow that keeps local
+# businesses alive. Each query is classified into a taxonomy leaf when the pack loads (so it works
+# with whatever taxonomy is present; a query that matches nothing is skipped). Visits per month by
+# lifestyle tier. ALL NUMBERS ARE PLACEHOLDERS (engineering guesses), see world.toml.
+
+[[routine]]
+query = "restaurant meal"
+visits_budget = 0.5
+visits_standard = 2.0
+visits_premium = 6.0
+
+[[routine]]
+query = "coffee"
+visits_budget = 1.0
+visits_standard = 4.0
+visits_premium = 10.0
+
+[[routine]]
+query = "fast food"
+visits_budget = 2.0
+visits_standard = 3.0
+visits_premium = 3.0
+
+[[routine]]
+query = "bakery"
+visits_budget = 3.0
+visits_standard = 4.0
+visits_premium = 5.0
+
+[[routine]]
+query = "haircut"
+visits_budget = 0.5
+visits_standard = 0.8
+visits_premium = 1.0
+
+[[routine]]
+query = "taxi ride"
+visits_budget = 0.5
+visits_standard = 2.0
+visits_premium = 6.0
+
+[[routine]]
+query = "cinema ticket"
+visits_budget = 0.2
+visits_standard = 0.8
+visits_premium = 2.0
+
+[[routine]]
+query = "pharmacy medicine"
+visits_budget = 1.0
+visits_standard = 1.0
+visits_premium = 1.5

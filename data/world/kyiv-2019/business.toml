@@ -231,3 +231,368 @@ skill_weight = 0.3
 wage_uah = 12000.0
 target_staff = 2
 provenance = "placeholder"
+
+# ---- Extended archetypes (20 more). Calibration: at target_staff the expected margin is 8-30%;
+# fixed costs were solved from revenue_median x (1 - cogs - 0.05 tax) - target_staff x wage.
+# Sources and provenance: data/taxonomy/ARCHETYPES-NOTES.md. Only wage/margin class are anchored to
+# Ukrstat 2019 and Damodaran (a US dataset); everything else is a placeholder.
+
+# Frontier AI lab. Payroll of ~55k UAH per ML researcher (about 2k USD at 2019 rates), compute is the cogs. Years of losses before revenue; hit-or-miss outcome.
+[[archetype]]
+id = "ai_lab"
+title = "AI research lab or foundation-model company (Anthropic-like): ML research, compute-heavy model training, API and licensing revenue"
+startup_capital_uah = 8000000.0
+min_capital_uah = 600000.0
+fixed_costs_uah = 440000.0
+revenue_median_uah = 2000000.0
+revenue_sigma = 1.9
+cogs_ratio = 0.25
+revenue_per_staff_uah = 185200.0
+maturity_months = 30.0
+monthly_failure_hazard = 0.03
+skill_weight = 0.8
+wage_uah = 55000.0
+target_staff = 12
+provenance = "placeholder"
+
+# Brand electronics (assembly from components, outsourced factory). Gross margin ~40-45%, long certification and tooling cycle.
+[[archetype]]
+id = "hardware_maker"
+title = "Electronics and hardware maker: computers, phones, thermometers, light-bulb and appliance brands, devices"
+startup_capital_uah = 2500000.0
+min_capital_uah = 350000.0
+fixed_costs_uah = 108000.0
+revenue_median_uah = 900000.0
+revenue_sigma = 0.9
+cogs_ratio = 0.55
+revenue_per_staff_uah = 118400.0
+maturity_months = 16.0
+monthly_failure_hazard = 0.025
+skill_weight = 0.4
+wage_uah = 18000.0
+target_staff = 8
+provenance = "placeholder"
+
+# Slow R&D; most ventures fail, a few succeed. Damodaran biotech net margin is negative on average: only a successful one earns a margin.
+[[archetype]]
+id = "biotech_lab"
+title = "Biotech, pharma R&D or diagnostics lab: drug discovery, genetic testing, medical devices R&D"
+startup_capital_uah = 5000000.0
+min_capital_uah = 500000.0
+fixed_costs_uah = 272000.0
+revenue_median_uah = 800000.0
+revenue_sigma = 1.8
+cogs_ratio = 0.2
+revenue_per_staff_uah = 105300.0
+maturity_months = 36.0
+monthly_failure_hazard = 0.025
+skill_weight = 0.7
+wage_uah = 26000.0
+target_staff = 8
+provenance = "placeholder"
+
+# Advertising-funded content producer; thin margins, hits dominate.
+[[archetype]]
+id = "media_company"
+title = "Media company: news site, TV or radio channel, magazine, podcast network, streaming platform"
+startup_capital_uah = 500000.0
+min_capital_uah = 50000.0
+fixed_costs_uah = 89000.0
+revenue_median_uah = 350000.0
+revenue_sigma = 1.0
+cogs_ratio = 0.3
+revenue_per_staff_uah = 58300.0
+maturity_months = 14.0
+monthly_failure_hazard = 0.025
+skill_weight = 0.5
+wage_uah = 16000.0
+target_staff = 6
+provenance = "placeholder"
+
+# Capital-heavy and regulated; staff wage anchored on Ukrstat financial sector (11.3k average in 2019, bank staff higher in Kyiv).
+[[archetype]]
+id = "bank_fintech"
+title = "Bank, payment service, lending, insurance or fintech company"
+startup_capital_uah = 20000000.0
+min_capital_uah = 3000000.0
+fixed_costs_uah = 960000.0
+revenue_median_uah = 3000000.0
+revenue_sigma = 0.7
+cogs_ratio = 0.35
+revenue_per_staff_uah = 227300.0
+maturity_months = 24.0
+monthly_failure_hazard = 0.012
+skill_weight = 0.4
+wage_uah = 16000.0
+target_staff = 15
+provenance = "derived"
+
+# Hit-driven. Kyiv game dev salaries are high versus the market (about 1.2-1.5k USD per month for mid developers). Platform fee 30% is the cogs.
+[[archetype]]
+id = "game_studio"
+title = "Video game or interactive entertainment studio: mobile, PC, console games"
+startup_capital_uah = 1200000.0
+min_capital_uah = 80000.0
+fixed_costs_uah = 40000.0
+revenue_median_uah = 500000.0
+revenue_sigma = 1.9
+cogs_ratio = 0.3
+revenue_per_staff_uah = 83300.0
+maturity_months = 18.0
+monthly_failure_hazard = 0.04
+skill_weight = 0.7
+wage_uah = 35000.0
+target_staff = 6
+provenance = "placeholder"
+
+# Asset-based freight/courier. Trucking net margin ~4% in Damodaran; set a bit higher for a surviving operator.
+[[archetype]]
+id = "logistics"
+title = "Logistics, freight forwarding, courier, delivery, warehousing"
+startup_capital_uah = 1200000.0
+min_capital_uah = 200000.0
+fixed_costs_uah = 38000.0
+revenue_median_uah = 450000.0
+revenue_sigma = 0.5
+cogs_ratio = 0.62
+revenue_per_staff_uah = 75000.0
+maturity_months = 6.0
+monthly_failure_hazard = 0.02
+skill_weight = 0.2
+wage_uah = 11000.0
+target_staff = 6
+provenance = "placeholder"
+
+# Seasonal farming; wage anchored on Ukrstat agriculture (about 7.4k in 2019, rounded up to the end-2019 level).
+[[archetype]]
+id = "agriculture"
+title = "Farm, greenhouse, agro-producer, food processing at farm scale"
+startup_capital_uah = 1500000.0
+min_capital_uah = 250000.0
+fixed_costs_uah = 92000.0
+revenue_median_uah = 500000.0
+revenue_sigma = 0.6
+cogs_ratio = 0.55
+revenue_per_staff_uah = 83300.0
+maturity_months = 12.0
+monthly_failure_hazard = 0.02
+skill_weight = 0.2
+wage_uah = 8000.0
+target_staff = 6
+provenance = "derived"
+
+# Contractor with subcontracting; wage anchored on Ukrstat construction (about 8.9k in 2019, rounded up to the end-2019 level and for Kyiv).
+[[archetype]]
+id = "construction"
+title = "Construction, renovation, building contractor, developer of small projects"
+startup_capital_uah = 1500000.0
+min_capital_uah = 300000.0
+fixed_costs_uah = 204000.0
+revenue_median_uah = 1200000.0
+revenue_sigma = 0.6
+cogs_ratio = 0.6
+revenue_per_staff_uah = 157900.0
+maturity_months = 8.0
+monthly_failure_hazard = 0.02
+skill_weight = 0.25
+wage_uah = 12000.0
+target_staff = 8
+provenance = "derived"
+
+# Wage anchored on Ukrstat accommodation and food (about 7.1k in 2019, rounded up for Kyiv end-2019).
+[[archetype]]
+id = "hospitality"
+title = "Hotel, hostel, guest house, apartment rentals, tourism operator"
+startup_capital_uah = 2000000.0
+min_capital_uah = 400000.0
+fixed_costs_uah = 198000.0
+revenue_median_uah = 500000.0
+revenue_sigma = 0.5
+cogs_ratio = 0.28
+revenue_per_staff_uah = 73500.0
+maturity_months = 8.0
+monthly_failure_hazard = 0.02
+skill_weight = 0.25
+wage_uah = 9500.0
+target_staff = 7
+provenance = "derived"
+
+# Private health care in Kyiv: doctors earn 15-25k, nurses 8-10k, so a blended 15k. Healthcare facilities margin 13% in Damodaran.
+[[archetype]]
+id = "clinic"
+title = "Private clinic, dental practice, medical centre, veterinary clinic"
+startup_capital_uah = 1500000.0
+min_capital_uah = 300000.0
+fixed_costs_uah = 251000.0
+revenue_median_uah = 700000.0
+revenue_sigma = 0.3
+cogs_ratio = 0.2
+revenue_per_staff_uah = 92100.0
+maturity_months = 10.0
+monthly_failure_hazard = 0.012
+skill_weight = 0.4
+wage_uah = 15000.0
+target_staff = 8
+provenance = "placeholder"
+
+# Wage anchored on Ukrstat transport and storage (about 7.4k, rounded up for Kyiv driver pay).
+[[archetype]]
+id = "transport_service"
+title = "Taxi, ride-hailing, passenger transport, car sharing, car rental"
+startup_capital_uah = 700000.0
+min_capital_uah = 120000.0
+fixed_costs_uah = 78000.0
+revenue_median_uah = 350000.0
+revenue_sigma = 0.5
+cogs_ratio = 0.45
+revenue_per_staff_uah = 67300.0
+maturity_months = 4.0
+monthly_failure_hazard = 0.025
+skill_weight = 0.15
+wage_uah = 11000.0
+target_staff = 5
+provenance = "derived"
+
+# Regulated, stable revenue; Damodaran utilities net margin 14%, operating 23%; wage from Ukrstat industry (about 7.4k, higher for Kyiv utilities).
+[[archetype]]
+id = "energy_utility"
+title = "Energy producer or utility: solar plant, heat supply, water and waste company"
+startup_capital_uah = 12000000.0
+min_capital_uah = 1500000.0
+fixed_costs_uah = 610000.0
+revenue_median_uah = 2500000.0
+revenue_sigma = 0.3
+cogs_ratio = 0.45
+revenue_per_staff_uah = 271700.0
+maturity_months = 12.0
+monthly_failure_hazard = 0.008
+skill_weight = 0.1
+wage_uah = 14000.0
+target_staff = 10
+provenance = "derived"
+
+# Distributors earn thin margins (Damodaran distributors net 6% / operating 10%); wage anchored on Ukrstat trade (about 8.3k, rounded up for Kyiv).
+[[archetype]]
+id = "wholesale_trade"
+title = "Wholesale distributor, importer, trading company, supply company"
+startup_capital_uah = 1500000.0
+min_capital_uah = 250000.0
+fixed_costs_uah = 25000.0
+revenue_median_uah = 1800000.0
+revenue_sigma = 0.5
+cogs_ratio = 0.82
+revenue_per_staff_uah = 346200.0
+maturity_months = 8.0
+monthly_failure_hazard = 0.02
+skill_weight = 0.3
+wage_uah = 13000.0
+target_staff = 5
+provenance = "derived"
+
+# Labour-based craft; materials ~30% of revenue.
+[[archetype]]
+id = "repair_workshop"
+title = "Repair workshop: electronics, appliances, auto repair, tailoring, locksmith, small specialist craft"
+startup_capital_uah = 250000.0
+min_capital_uah = 50000.0
+fixed_costs_uah = 31000.0
+revenue_median_uah = 150000.0
+revenue_sigma = 0.4
+cogs_ratio = 0.3
+revenue_per_staff_uah = 41700.0
+maturity_months = 4.0
+monthly_failure_hazard = 0.015
+skill_weight = 0.35
+wage_uah = 12000.0
+target_staff = 3
+provenance = "placeholder"
+
+# Hit-driven nightlife and events; Damodaran entertainment operating margin ~11%.
+[[archetype]]
+id = "entertainment_venue"
+title = "Club, cinema, bar-club, escape room, theatre, event space, amusement venue"
+startup_capital_uah = 900000.0
+min_capital_uah = 150000.0
+fixed_costs_uah = 238000.0
+revenue_median_uah = 600000.0
+revenue_sigma = 0.7
+cogs_ratio = 0.3
+revenue_per_staff_uah = 78900.0
+maturity_months = 8.0
+monthly_failure_hazard = 0.03
+skill_weight = 0.2
+wage_uah = 10000.0
+target_staff = 8
+provenance = "placeholder"
+
+# Membership business with high rent; Kyiv trainers earn about 10k. Ukrstat arts and sports average was higher (about 9.9k) but is a decoded value with uncertain label.
+[[archetype]]
+id = "fitness_club"
+title = "Gym, fitness club, yoga studio, sports school, swimming pool"
+startup_capital_uah = 900000.0
+min_capital_uah = 150000.0
+fixed_costs_uah = 200000.0
+revenue_median_uah = 350000.0
+revenue_sigma = 0.4
+cogs_ratio = 0.08
+revenue_per_staff_uah = 67300.0
+maturity_months = 8.0
+monthly_failure_hazard = 0.02
+skill_weight = 0.3
+wage_uah = 10500.0
+target_staff = 5
+provenance = "placeholder"
+
+# Service business; masters are paid about 11k as a base.
+[[archetype]]
+id = "beauty_salon"
+title = "Beauty salon, nail studio, spa, cosmetology, massage"
+startup_capital_uah = 350000.0
+min_capital_uah = 60000.0
+fixed_costs_uah = 59000.0
+revenue_median_uah = 180000.0
+revenue_sigma = 0.35
+cogs_ratio = 0.2
+revenue_per_staff_uah = 40900.0
+maturity_months = 4.0
+monthly_failure_hazard = 0.015
+skill_weight = 0.35
+wage_uah = 11000.0
+target_staff = 4
+provenance = "placeholder"
+
+# Pharmacy gross margin ~30-35% under regulated markups; licence required.
+[[archetype]]
+id = "pharmacy"
+title = "Pharmacy, drugstore, medical goods retail, optics"
+startup_capital_uah = 800000.0
+min_capital_uah = 150000.0
+fixed_costs_uah = 49000.0
+revenue_median_uah = 450000.0
+revenue_sigma = 0.3
+cogs_ratio = 0.68
+revenue_per_staff_uah = 125000.0
+maturity_months = 5.0
+monthly_failure_hazard = 0.012
+skill_weight = 0.15
+wage_uah = 12000.0
+target_staff = 3
+provenance = "placeholder"
+
+# Damodaran telecom services net 14%, operating 20%; wage anchored on Ukrstat information and telecom (about 13k in 2019).
+[[archetype]]
+id = "telecom"
+title = "Telecom operator, ISP, mobile virtual operator, cloud and data-centre services, hosting"
+startup_capital_uah = 5000000.0
+min_capital_uah = 800000.0
+fixed_costs_uah = 340000.0
+revenue_median_uah = 1200000.0
+revenue_sigma = 0.5
+cogs_ratio = 0.3
+revenue_per_staff_uah = 130400.0
+maturity_months = 18.0
+monthly_failure_hazard = 0.012
+skill_weight = 0.3
+wage_uah = 14000.0
+target_staff = 10
+provenance = "derived"

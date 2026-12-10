@@ -84,6 +84,17 @@ mod tests {
             employer: None,
             day_counts: (0, 0, 0, 0),
             wake_at: None,
+            city: "kyiv".into(),
+            citizenship: "UA".into(),
+            languages: BTreeMap::new(),
+            permit: None,
+            visas: vec![],
+            cases: vec![],
+            offer: None,
+            away: None,
+            visitor_until: None,
+            knowledge: vec![],
+            home_city: "kyiv".into(),
         }
     }
 

@@ -5,6 +5,8 @@
 //! The model is consulted for one open-ended judgement only (does a social move land well).
 //! Everything is reduced to the same few resources: time, money, place, body, relationships.
 
+use crate::legal::{self, Right};
+use crate::market::{self, Pick};
 use crate::mind::*;
 use crate::model::*;
 use crate::pack::{Pack, Profession, uah_to_minor};
@@ -80,7 +82,7 @@ impl Judge<'_> {
             }
             let c = Ctx { world, me, view: &view, at, cash };
             match &p {
-                Primitive::Buy { category, tier } => self.buy(&c, &mut rng, category, *tier, &mut a),
+                Primitive::Buy { category, tier, seller } => self.buy(&c, &mut rng, category, *tier, *seller, &mut a),
                 Primitive::SpendTime { activity, minutes } => self.spend_time(&c, &mut rng, *activity, *minutes, &mut a),
                 Primitive::Move { to } => self.mv(&c, &mut rng, to, &mut a),
                 Primitive::Say { to, text } => self.say(&c, &mut rng, *to, text, &mut a)?,
@@ -97,6 +99,16 @@ impl Judge<'_> {
                 Primitive::Apply { business } => self.apply_for_job(&c, &mut rng, *business, &mut a),
                 Primitive::Advertise { business, budget_uah } => self.advertise(&c, *business, *budget_uah, &mut a),
                 Primitive::CloseBusiness { business } => self.close_business(&c, *business, &mut a),
+                Primitive::AddProduct { business, name, category, price_uah, quality } => self.add_product(&c, *business, name, category, *price_uah, *quality, &mut a),
+                Primitive::SetPrice { business, product, price_uah } => self.set_price(&c, *business, product, *price_uah, &mut a),
+                Primitive::Research { country } => self.research(&c, country, &mut a),
+                Primitive::Travel { city, days } => self.travel(&c, city, *days, &mut a),
+                Primitive::ApplyVisa { country } => self.apply_visa(&c, &mut rng, country, &mut a),
+                Primitive::ApplyResidence { path } => self.apply_residence(&c, &mut rng, path, &mut a),
+                Primitive::SeekForeignJob { country } => self.seek_foreign_job(&c, &mut rng, country, &mut a),
+                Primitive::Relocate { city } => self.relocate(&c, &mut rng, city, &mut a),
+                Primitive::StudyLanguage { language, minutes } => self.study_language(&c, language, *minutes, &mut a),
+                Primitive::ApplyCitizenship { country } => self.apply_citizenship(&c, &mut rng, country, &mut a),
                 Primitive::Noop => a.note = "nothing to do".into(),
             }
             if a.ok {
@@ -108,11 +120,56 @@ impl Judge<'_> {
         Ok(out)
     }
 
-    fn buy(&self, c: &Ctx, rng: &mut Rng, category: &str, tier: Tier, a: &mut ResolvedAction) {
+    fn buy(&self, c: &Ctx, rng: &mut Rng, category: &str, tier: Tier, seller: Option<BusinessId>, a: &mut ResolvedAction) {
         let Some(item) = self.pack.item_or_standard(category, tier) else {
             a.note = format!("'{category}' is not sold in this world yet");
             return;
         };
+        // Businesses run by residents compete for the sale with the world outside.
+        if let Some(leaf) = self.pack.classify(&category.replace('_', " ")).map(|l| l.id.clone()) {
+            let pick = match seller {
+                Some(bid) => match c.world.businesses.get(&bid).filter(|b| b.open) {
+                    Some(b) => match b.products.iter().find(|p| p.category == leaf) {
+                        Some(p) => Pick::Business { id: bid, product: p.id, price_base_minor: p.price_minor, quality: p.quality },
+                        None => {
+                            a.note = format!("{} does not sell that", b.name);
+                            return;
+                        }
+                    },
+                    None => {
+                        a.note = "that business is not open".into();
+                        return;
+                    }
+                },
+                None => market::choose_seller(self.pack, c.world, &c.me.city, &c.me.district, &leaf, rng),
+            };
+            if let Pick::Business { id: bid, price_base_minor, quality, .. } = pick {
+                let b = &c.world.businesses[&bid];
+                let price = (price_base_minor as f64 * self.pack.inflation_at(c.at)).round() as i64;
+                a.minutes = item.minutes;
+                if c.cash < price {
+                    a.note = format!("could not afford {category} at {} ({:.0} UAH)", b.name, price as f64 / 100.0);
+                    return;
+                }
+                a.ok = true;
+                let id = c.me.id;
+                a.effects.push((id, Delta::Cash { amount: -price }));
+                a.effects.push((id, Delta::Sale { business: bid, amount_minor: price }));
+                if item.owned {
+                    a.effects.push((id, Delta::GainItem { category: item.category.clone(), tier: item.tier, valid_days: item.valid_days }));
+                }
+                // Better products please more.
+                let scale = 0.6 + 0.8 * quality;
+                for (k, v) in &item.effects {
+                    if let Some(s) = Stat::parse(k) {
+                        a.effects.push((id, stat(s, *v * scale)));
+                    }
+                }
+                a.price = Some(PriceInfo { category: category.to_string(), tier: item.tier, minor: price, provenance: Provenance::Derived, confidence: 0.5 });
+                a.note = format!("bought {category} at {} for {:.0} UAH", b.name, price as f64 / 100.0);
+                return;
+            }
+        }
         let price = self.pack.quote(item, &c.me.district, c.at, rng);
         a.minutes = item.minutes;
         let uah = price.minor as f64 / 100.0;
@@ -208,7 +265,11 @@ impl Judge<'_> {
                     } else {
                         let w: Vec<f64> = elig.iter().map(|p| p.weight).collect();
                         let prof = elig[rng.weighted(&w)];
-                        let wage = uah_to_minor(rng.lognormal(prof.wage_median, prof.wage_sigma) * (1.0 + c.me.skill as f64 / 200.0));
+                        // Wages follow the country; a newcomer without the language earns less at first.
+                        let local = self.pack.city_wage_level(&c.me.city);
+                        let tongue = self.pack.country(self.pack.country_of_city(&c.me.city)).map(|k| k.languages.iter().map(|l| c.me.languages.get(l).copied().unwrap_or(0.0)).fold(0.0f32, f32::max)).unwrap_or(1.0) as f64;
+                        let newcomer = if self.pack.country_of_city(&c.me.city) == c.me.citizenship { 1.0 } else { 0.55 + 0.45 * tongue };
+                        let wage = uah_to_minor(rng.lognormal(prof.wage_median, prof.wage_sigma) * (1.0 + c.me.skill as f64 / 200.0) * local * newcomer);
                         if wage as f64 > c.me.wage_minor as f64 * 1.03 {
                             fx.push(Delta::SetJob { profession: Some(prof.id.clone()), wage_minor: wage });
                             fx.push(stat(Stat::Mood, 6.0));
@@ -408,11 +469,16 @@ impl Judge<'_> {
                 pitch,
                 fit: fit as f32,
                 capital_minor: capital,
+                city: c.me.city.clone(),
                 district: c.me.district.clone(),
                 target_staff: arch.target_staff,
                 wage_minor: uah_to_minor(arch.wage_uah),
             },
         ));
+        let mut orng = Rng::keyed(c.world.seed, &[0xFE17, id as u64]);
+        for (i, p) in self.pack.default_offerings(&arch.id, &c.me.district, &mut orng).into_iter().enumerate() {
+            a.effects.push((c.me.id, Delta::AddProduct { business: id, id: i as u32 + 1, name: p.name, category: p.category, price_minor: p.price_minor, quality: p.quality }));
+        }
         a.effects.push((c.me.id, stat(Stat::Mood, 4.0)));
         a.note = format!("founded {name} ({}) with {:.0} UAH; market fit rated {:.0}%", arch.id, capital as f64 / 100.0, fit * 100.0);
         Ok(())
@@ -575,5 +641,430 @@ impl Judge<'_> {
         a.effects.push((c.me.id, Delta::CloseBiz { id: business }));
         a.effects.push((c.me.id, stat(Stat::Mood, -5.0)));
         a.note = format!("closed {}", b.name);
+    }
+}
+
+// Products and prices.
+impl Judge<'_> {
+    fn find_category(&self, hint: &str, name: &str) -> Option<&crate::pack::Category> {
+        self.pack.category(hint.trim()).or_else(|| self.pack.classify(hint)).or_else(|| self.pack.classify(name))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn add_product(&self, c: &Ctx, business: BusinessId, name: &str, hint: &str, price_uah: f64, quality: f64, a: &mut ResolvedAction) {
+        let Some(b) = self.owned_business(c, business) else {
+            a.note = "that is not your open business".into();
+            return;
+        };
+        let name = clip(name, 60);
+        if name.is_empty() {
+            a.note = "a product needs a name".into();
+            return;
+        }
+        if b.products.len() >= 12 {
+            a.note = format!("{} already sells a dozen products", b.name);
+            return;
+        }
+        let Some(cat) = self.find_category(hint, &name) else {
+            a.note = format!("could not place '{name}' in the product catalog; describe it as a common kind of product, for example 'LED bulb', 'laptop' or 'espresso'");
+            return;
+        };
+        // What you can make is limited by what you can do: better craft takes more skill.
+        let cap = (0.35 + 0.6 * c.me.skill as f64 / 100.0).min(0.95);
+        let quality = (if quality <= 0.0 { 0.5 } else { quality }).clamp(0.1, 0.95).min(cap) as f32;
+        let infl = self.pack.inflation_at(c.at);
+        let reference = self.pack.category_price_base_minor(cat, quality, &b.district);
+        let price_base = if price_uah <= 0.0 { reference } else { price_uah * 100.0 / infl };
+        if price_base < reference * 0.25 || price_base > reference * 6.0 {
+            a.note = format!(
+                "a {} of that quality sells for about {:.0} UAH (buyers will not believe prices below {:.0} or above {:.0})",
+                cat.title,
+                reference * infl / 100.0,
+                reference * 0.25 * infl / 100.0,
+                reference * 6.0 * infl / 100.0
+            );
+            return;
+        }
+        let id = b.products.iter().map(|p| p.id).max().unwrap_or(0) + 1;
+        a.ok = true;
+        a.minutes = 90;
+        a.effects.push((
+            c.me.id,
+            Delta::AddProduct { business, id, name: name.clone(), category: cat.id.clone(), price_minor: price_base.round() as i64, quality },
+        ));
+        a.note = format!("{} now sells {name} ({}) for {:.0} UAH, quality {:.0}%", b.name, cat.title, price_base * infl / 100.0, quality * 100.0);
+    }
+
+    fn set_price(&self, c: &Ctx, business: BusinessId, product: &str, price_uah: f64, a: &mut ResolvedAction) {
+        let Some(b) = self.owned_business(c, business) else {
+            a.note = "that is not your open business".into();
+            return;
+        };
+        let wanted = product.trim().to_lowercase();
+        let found = b.products.iter().find(|p| p.name.to_lowercase() == wanted || p.id.to_string() == wanted);
+        let Some(p) = found else {
+            a.note = format!("{} has no product '{product}'", b.name);
+            return;
+        };
+        let infl = self.pack.inflation_at(c.at);
+        let price_base = price_uah * 100.0 / infl;
+        if let Some(cat) = self.pack.category(&p.category) {
+            let reference = self.pack.category_price_base_minor(cat, p.quality, &b.district);
+            if price_base < reference * 0.25 || price_base > reference * 6.0 {
+                a.note = format!("a {} sells for about {:.0} UAH; {price_uah:.0} is not believable", cat.title, reference * infl / 100.0);
+                return;
+            }
+        }
+        if price_base < 1.0 {
+            a.note = "a price must be positive".into();
+            return;
+        }
+        a.ok = true;
+        a.minutes = 20;
+        a.effects.push((c.me.id, Delta::SetPrice { business, product: p.id, price_minor: price_base.round() as i64 }));
+        a.note = format!("set the price of {} to {:.0} UAH", p.name, price_uah);
+    }
+}
+
+// Borders, travel and moving between countries.
+impl Judge<'_> {
+    fn world_is_wide(&self) -> bool {
+        !self.pack.migration.cities.is_empty()
+    }
+
+    fn resolve_city(&self, text: &str) -> Option<&crate::pack::CityCfg> {
+        let q = text.trim().to_lowercase();
+        self.pack.migration.cities.iter().find(|c| c.id == q || c.name.to_lowercase() == q)
+    }
+
+    fn resolve_country(&self, text: &str) -> Option<&crate::pack::Country> {
+        let q = text.trim();
+        self.pack
+            .country(&q.to_uppercase())
+            .or_else(|| self.pack.migration.countries.iter().find(|k| k.name.eq_ignore_ascii_case(q)))
+            .or_else(|| self.resolve_city(q).and_then(|c| self.pack.country(&c.country)))
+    }
+
+    fn home_district(&self, city: &crate::pack::CityCfg) -> String {
+        if city.id == self.pack.world.home_city {
+            return self.pack.world.district[0].id.clone();
+        }
+        city.districts.first().cloned().unwrap_or_else(|| "center".to_string())
+    }
+
+    fn no_wider_world(&self, a: &mut ResolvedAction) -> bool {
+        if self.world_is_wide() {
+            return false;
+        }
+        a.note = "this world has no other countries yet".into();
+        true
+    }
+
+    fn research(&self, c: &Ctx, country: &str, a: &mut ResolvedAction) {
+        if self.no_wider_world(a) {
+            return;
+        }
+        let Some(k) = self.resolve_country(country) else {
+            let known: Vec<&str> = self.pack.migration.countries.iter().map(|k| k.id.as_str()).collect();
+            a.note = format!("no such country '{country}'; known: {}", known.join(", "));
+            return;
+        };
+        let note = clip(&legal::describe(self.pack, c.me, &k.id, c.at), 1100);
+        a.ok = true;
+        a.minutes = 45;
+        a.effects.push((c.me.id, Delta::Learned { note }));
+        a.note = format!("researched the rules for {}", k.name);
+    }
+
+    fn trip_cost_minor(&self, c: &Ctx, city: &crate::pack::CityCfg, days: i64) -> (i64, f64) {
+        let infl = self.pack.inflation_at(c.at);
+        let (price, hours) = match self.pack.route(&c.me.city, &city.id) {
+            Some(r) => (r.price_uah_2019, r.hours),
+            None => (6000.0, 8.0),
+        };
+        let stay = days as f64 * 1500.0 * self.pack.city_price_factor(&city.id, 0.3);
+        (((price * 2.0 + stay) * 100.0 * infl).round() as i64, hours)
+    }
+
+    fn travel(&self, c: &Ctx, city: &str, days: i64, a: &mut ResolvedAction) {
+        if self.no_wider_world(a) {
+            return;
+        }
+        let Some(dest) = self.resolve_city(city) else {
+            a.note = format!("no such city '{city}'");
+            return;
+        };
+        if !(1..=60).contains(&days) {
+            a.note = "a trip lasts from 1 to 60 days".into();
+            return;
+        }
+        if dest.id == c.me.city {
+            a.note = format!("already lives in {}", dest.name);
+            return;
+        }
+        match legal::right_to_enter(self.pack, c.me, &dest.country, c.at) {
+            Right::Citizen | Right::Permit { .. } => {}
+            Right::Visitor { days: allowed, .. } if days <= allowed as i64 => {}
+            Right::Visitor { days: allowed, .. } => {
+                a.note = format!("may stay in {} only {allowed} days at a time", dest.name);
+                return;
+            }
+            Right::NeedVisa { fee_uah, .. } => {
+                a.note = format!("needs a visa for {} first (apply_visa, fee about {fee_uah:.0} UAH)", dest.name);
+                return;
+            }
+            Right::Closed => {
+                a.note = format!("the border to {} is closed to them at the moment", dest.name);
+                return;
+            }
+            Right::Unknown => {
+                a.note = format!("nothing is known about entering {}", dest.name);
+                return;
+            }
+        }
+        let (cost, hours) = self.trip_cost_minor(c, dest, days);
+        if c.cash < cost {
+            a.note = format!("cannot afford a {days}-day trip to {} ({:.0} UAH)", dest.name, cost as f64 / 100.0);
+            return;
+        }
+        a.ok = true;
+        a.minutes = (hours * 60.0) as i64;
+        a.effects.push((c.me.id, Delta::Cash { amount: -cost }));
+        a.effects.push((c.me.id, Delta::Trip { city: dest.id.clone(), until: c.at.plus_days(days) }));
+        a.effects.push((c.me.id, stat(Stat::Mood, (2.0 + days as f32 / 2.0).min(9.0))));
+        a.effects.push((c.me.id, stat(Stat::Energy, -4.0)));
+        a.note = format!("travelled to {} for {days} days ({:.0} UAH)", dest.name, cost as f64 / 100.0);
+    }
+
+    fn apply_visa(&self, c: &Ctx, rng: &mut Rng, country: &str, a: &mut ResolvedAction) {
+        if self.no_wider_world(a) {
+            return;
+        }
+        let Some(k) = self.resolve_country(country) else {
+            a.note = format!("no such country '{country}'");
+            return;
+        };
+        match legal::right_to_enter(self.pack, c.me, &k.id, c.at) {
+            Right::NeedVisa { fee_uah, days, success } => {
+                if c.me.cases.iter().any(|x| x.open && x.kind == "visa" && x.country == k.id) {
+                    a.note = format!("already waiting for a visa to {}", k.name);
+                    return;
+                }
+                let fee = uah_to_minor(fee_uah * self.pack.inflation_at(c.at));
+                if c.cash < fee {
+                    a.note = format!("cannot afford the visa fee for {} ({fee_uah:.0} UAH)", k.name);
+                    return;
+                }
+                let chance = (success * (0.85 + 0.15 * c.me.skill as f64 / 100.0)).clamp(0.02, 0.98);
+                let wait = (days as f64 * rng.lognormal(1.0, 0.25)).round().max(1.0) as i64;
+                let case = Case { id: c.me.cases.iter().map(|x| x.id).max().unwrap_or(0) + 1, kind: "visa".into(), path: k.id.clone(), country: k.id.clone(), filed: c.at, decide_at: c.at.plus_days(wait), chance: chance as f32, open: true };
+                a.ok = true;
+                a.minutes = 150;
+                a.effects.push((c.me.id, Delta::Cash { amount: -fee }));
+                a.effects.push((c.me.id, Delta::FileCase { case }));
+                a.note = format!("applied for a visa to {} (fee {fee_uah:.0} UAH, decision in about {wait} days)", k.name);
+            }
+            Right::Citizen => a.note = format!("is a citizen of {}", k.name),
+            Right::Permit { .. } | Right::Visitor { .. } => a.note = format!("needs no visa for {} right now", k.name),
+            Right::Closed => a.note = format!("{} is closed to them; a visa cannot be applied for", k.name),
+            Right::Unknown => a.note = format!("nothing is known about visas for {}", k.name),
+        }
+    }
+
+    fn apply_residence(&self, c: &Ctx, rng: &mut Rng, path: &str, a: &mut ResolvedAction) {
+        if self.no_wider_world(a) {
+            return;
+        }
+        let Some(p) = self.pack.migration.paths.iter().find(|x| x.id.eq_ignore_ascii_case(path.trim())) else {
+            a.note = format!("no residence route '{path}'; research the country to learn the route ids");
+            return;
+        };
+        if p.kind == "citizenship" {
+            a.note = "that is a citizenship route: use apply_citizenship".into();
+            return;
+        }
+        if c.at < p.start_t || c.at > p.end_t || !p.from_countries.iter().any(|f| f == &c.me.citizenship || f == "*") {
+            a.note = format!("route {} is not open to them now", p.id);
+            return;
+        }
+        if c.me.permit.as_ref().is_some_and(|x| x.country == p.to && x.until > c.at) {
+            a.note = format!("already has a residence permit for {}", p.to);
+            return;
+        }
+        if c.me.cases.iter().filter(|x| x.open).count() >= 2 {
+            a.note = "already has two applications waiting".into();
+            return;
+        }
+        let gaps = legal::unmet(p, c.me, c.cash, c.at);
+        if !gaps.is_empty() {
+            a.note = format!("cannot apply by {} yet: needs {}", p.id, gaps.join("; "));
+            return;
+        }
+        let fee = uah_to_minor(p.fee_uah);
+        let chance = legal::success_chance(p, c.me);
+        let months = p.processing_months * rng.lognormal(1.0, 0.25);
+        let case = Case { id: c.me.cases.iter().map(|x| x.id).max().unwrap_or(0) + 1, kind: "residence".into(), path: p.id.clone(), country: p.to.clone(), filed: c.at, decide_at: c.at.plus_days((months * 30.44).round().max(1.0) as i64), chance: chance as f32, open: true };
+        a.ok = true;
+        a.minutes = 240;
+        a.effects.push((c.me.id, Delta::Cash { amount: -fee }));
+        a.effects.push((c.me.id, Delta::FileCase { case }));
+        a.note = format!("applied for residence in {} by {} (fee {:.0} UAH, about {months:.1} months, {:.0}% chance)", p.to, p.id, p.fee_uah, chance * 100.0);
+    }
+
+    fn seek_foreign_job(&self, c: &Ctx, rng: &mut Rng, country: &str, a: &mut ResolvedAction) {
+        if self.no_wider_world(a) {
+            return;
+        }
+        let Some(k) = self.resolve_country(country) else {
+            a.note = format!("no such country '{country}'");
+            return;
+        };
+        if k.id == c.me.citizenship {
+            a.note = "that is the home country: use job_search".into();
+            return;
+        }
+        if c.me.offer.as_ref().is_some_and(|o| o.country == k.id && o.until > c.at) {
+            a.note = format!("already holds a job offer from {}", k.name);
+            return;
+        }
+        let tongue = k.languages.iter().map(|l| c.me.languages.get(l).copied().unwrap_or(0.0)).fold(0.0f32, f32::max) as f64;
+        let english = c.me.languages.get("en").copied().unwrap_or(0.0) as f64;
+        let chance = (0.05 + 0.35 * c.me.skill as f64 / 100.0 + 0.2 * tongue.max(english * 0.8)).clamp(0.02, 0.8);
+        a.ok = true;
+        a.minutes = 240;
+        a.effects.push((c.me.id, stat(Stat::Energy, -3.0)));
+        if rng.chance(chance) {
+            let wage_factor = k.wage_level * (0.6 + 0.4 * tongue.max(english * 0.8)) * (0.8 + 0.4 * c.me.skill as f64 / 100.0);
+            a.effects.push((c.me.id, Delta::GrantOffer { country: k.id.clone(), until: c.at.plus_days(90), wage_factor: wage_factor as f32 }));
+            a.effects.push((c.me.id, stat(Stat::Mood, 6.0)));
+            a.note = format!("got a job offer in {} (valid 90 days)", k.name);
+        } else {
+            a.note = format!("looked for work in {}; no offer yet", k.name);
+        }
+    }
+
+    fn relocate(&self, c: &Ctx, rng: &mut Rng, city: &str, a: &mut ResolvedAction) {
+        if self.no_wider_world(a) {
+            return;
+        }
+        let Some(dest) = self.resolve_city(city) else {
+            a.note = format!("no such city '{city}'");
+            return;
+        };
+        if dest.id == c.me.city {
+            a.note = format!("already lives in {}", dest.name);
+            return;
+        }
+        let right = legal::right_to_enter(self.pack, c.me, &dest.country, c.at);
+        let (visitor_days, may_work) = match &right {
+            Right::Citizen => (None, true),
+            Right::Permit { allows_work } => (None, *allows_work),
+            Right::Visitor { days, work } => (Some(*days as i64), *work),
+            Right::NeedVisa { .. } => {
+                a.note = format!("cannot move to {}: a visa or a residence permit is needed first", dest.name);
+                return;
+            }
+            Right::Closed => {
+                a.note = format!("cannot move to {}: the border is closed to them", dest.name);
+                return;
+            }
+            Right::Unknown => {
+                a.note = format!("cannot move to {}: nothing is known about the rules", dest.name);
+                return;
+            }
+        };
+        // Moving costs the journey, a mover's bill and the first month's rent.
+        let infl = self.pack.inflation_at(c.at);
+        let ticket = self.pack.route(&c.me.city, &dest.id).map(|r| r.price_uah_2019).unwrap_or(6000.0);
+        let mover = self.pack.item("moving_service", Tier::Standard).map(|it| it.median).unwrap_or(4000.0) * if dest.country == c.me.citizenship { 1.0 } else { 2.0 };
+        let rent = self.pack.item("rent_1br_month", c.me.lifestyle).or_else(|| self.pack.item("rent_1br_month", Tier::Standard)).map(|it| it.median).unwrap_or(9500.0) * dest.rent_level;
+        let cost = ((ticket + mover + rent) * 100.0 * infl).round() as i64;
+        if c.cash < cost {
+            a.note = format!("cannot afford to move to {} ({:.0} UAH for the journey, movers and the first rent)", dest.name, cost as f64 / 100.0);
+            return;
+        }
+        a.ok = true;
+        a.minutes = 1200;
+        a.effects.push((c.me.id, Delta::Cash { amount: -cost }));
+        a.effects.push((c.me.id, Delta::MoveCity { city: dest.id.clone(), district: self.home_district(dest) }));
+        a.effects.push((c.me.id, Delta::VisitorUntil { until: visitor_days.map(|d| c.at.plus_days(d)) }));
+        let mut note = format!("moved to {}", dest.name);
+        match c.me.offer.as_ref().filter(|o| o.country == dest.country && o.until > c.at) {
+            Some(o) if may_work => {
+                let base = rng.lognormal(14_000.0, 0.25) * o.wage_factor as f64;
+                a.effects.push((c.me.id, Delta::SetJob { profession: Some("abroad_employee".into()), wage_minor: uah_to_minor(base) }));
+                note.push_str(&format!(" and started a job there at about {:.0} UAH a month", base));
+            }
+            Some(_) => note.push_str("; the job offer cannot be taken up without the right to work"),
+            None => note.push_str("; no job yet"),
+        }
+        if let Some(d) = visitor_days {
+            note.push_str(&format!("; may stay {d} days without a permit"));
+        }
+        a.note = note;
+    }
+
+    fn study_language(&self, c: &Ctx, language: &str, minutes: i64, a: &mut ResolvedAction) {
+        let lang = language.trim().to_lowercase();
+        if lang.len() < 2 || lang.len() > 3 || !lang.chars().all(|ch| ch.is_ascii_lowercase()) {
+            a.note = format!("'{language}' is not a language code (use e.g. en, de, pl)");
+            return;
+        }
+        let minutes = minutes.clamp(30, 240);
+        let hours = minutes as f32 / 60.0;
+        let current = c.me.languages.get(&lang).copied().unwrap_or(0.0);
+        a.ok = true;
+        a.minutes = minutes;
+        // Diminishing returns as the language gets good; curious people learn a little faster.
+        let gain = 0.012 * hours * (0.6 + 0.4 * c.me.traits.openness) * (1.0 - current).max(0.1);
+        a.effects.push((c.me.id, Delta::Language { lang: lang.clone(), d: gain }));
+        a.effects.push((c.me.id, stat(Stat::Energy, -2.0 * hours)));
+        a.effects.push((c.me.id, stat(Stat::Skill, 0.05 * hours)));
+        a.note = format!("studied {lang} for {hours:.1}h (level {:.2})", current + gain);
+    }
+
+    fn apply_citizenship(&self, c: &Ctx, rng: &mut Rng, country: &str, a: &mut ResolvedAction) {
+        if self.no_wider_world(a) {
+            return;
+        }
+        let Some(k) = self.resolve_country(country) else {
+            a.note = format!("no such country '{country}'");
+            return;
+        };
+        let Some(p) = c.me.permit.as_ref().filter(|p| p.country == k.id && p.until > c.at) else {
+            a.note = format!("needs a valid residence permit in {} first", k.name);
+            return;
+        };
+        if p.years_to_citizenship <= 0.0 {
+            a.note = format!("this permit in {} does not lead to citizenship", k.name);
+            return;
+        }
+        let lived = c.at.years_since(p.since);
+        let mut gaps = Vec::new();
+        if lived < p.years_to_citizenship as f64 {
+            gaps.push(format!("{:.1} more years of residence", p.years_to_citizenship as f64 - lived));
+        }
+        let tongue = k.languages.iter().map(|l| c.me.languages.get(l).copied().unwrap_or(0.0)).fold(0.0f32, f32::max);
+        if tongue < 0.5 {
+            gaps.push(format!("a language level of 0.5 in {} (has {tongue:.2})", k.languages.join("/")));
+        }
+        if c.me.cases.iter().any(|x| x.open && x.kind == "citizenship") {
+            gaps.push("the earlier application to be decided".to_string());
+        }
+        let fee = uah_to_minor(6000.0);
+        if c.cash < fee {
+            gaps.push("the fee of 6000 UAH".to_string());
+        }
+        if !gaps.is_empty() {
+            a.note = format!("cannot apply for {} citizenship yet: needs {}", k.name, gaps.join("; "));
+            return;
+        }
+        let wait = (270.0 * rng.lognormal(1.0, 0.2)).round() as i64;
+        let case = Case { id: c.me.cases.iter().map(|x| x.id).max().unwrap_or(0) + 1, kind: "citizenship".into(), path: k.id.clone(), country: k.id.clone(), filed: c.at, decide_at: c.at.plus_days(wait), chance: 0.85, open: true };
+        a.ok = true;
+        a.minutes = 300;
+        a.effects.push((c.me.id, Delta::Cash { amount: -fee }));
+        a.effects.push((c.me.id, Delta::FileCase { case }));
+        a.note = format!("applied for {} citizenship (decision in about {} months)", k.name, wait / 30);
     }
 }

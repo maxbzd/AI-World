@@ -60,6 +60,9 @@ pub struct Names {
 #[derive(Deserialize, Clone, Debug)]
 pub struct WorldFile {
     pub name: String,
+    /// The city the founding population lives in (an id from migration.toml).
+    #[serde(default = "default_home")]
+    pub home_city: String,
     /// "YYYY-MM-DD"
     pub start: String,
     pub currency: String,
@@ -162,6 +165,197 @@ pub struct Archetype {
     pub provenance: Provenance,
 }
 
+/// One node of the taxonomy of everything that can be sold. Groups (`leaf = false`) only organise;
+/// leaves carry a reference price, so any product a resident invents is priced by the leaf it
+/// belongs to, adjusted for its quality, the district and the year.
+#[derive(Deserialize, Clone, Debug)]
+pub struct Category {
+    pub id: String,
+    pub parent: String,
+    pub title: String,
+    pub leaf: bool,
+    pub unit: String,
+    pub median_uah: f64,
+    pub sigma: f64,
+    pub cogs_ratio: f64,
+    pub tradable: f64,
+    pub quality_elasticity: f64,
+    pub sold_by: Vec<String>,
+    pub keywords: Vec<String>,
+    pub provenance: Provenance,
+    pub source: String,
+    pub confidence: f32,
+}
+
+// ---- countries, cities, borders ----------------------------------------------------------------
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct Country {
+    pub id: String,
+    pub name: String,
+    pub currency: String,
+    pub languages: Vec<String>,
+    /// Local services and housing relative to Kyiv 2019.
+    pub price_level: f64,
+    pub tradable_price_level: f64,
+    pub wage_level: f64,
+    #[serde(default)]
+    pub source: String,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct CityCfg {
+    pub id: String,
+    pub name: String,
+    pub country: String,
+    pub rent_level: f64,
+    #[serde(default)]
+    pub population_millions: f64,
+    #[serde(default)]
+    pub districts: Vec<String>,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct Fx {
+    pub currency: String,
+    pub year: i32,
+    pub uah_per_unit: f64,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct Route {
+    pub from: String,
+    pub to: String,
+    pub mode: String,
+    pub hours: f64,
+    pub price_uah_2019: f64,
+}
+
+/// Entry and stay rules for citizens of `from` in country `to`, in force between two dates.
+#[derive(Deserialize, Clone, Debug)]
+pub struct VisaRule {
+    pub from: String,
+    pub to: String,
+    pub start: String,
+    pub end: String,
+    /// visa_free | visa_required | evisa | closed
+    pub entry: String,
+    #[serde(default)]
+    pub stay_days: u32,
+    #[serde(default)]
+    pub work_allowed: bool,
+    #[serde(default)]
+    pub visa_fee_uah: f64,
+    #[serde(default)]
+    pub visa_processing_days: u32,
+    #[serde(default = "one")]
+    pub visa_base_success: f64,
+    #[serde(default)]
+    pub notes: String,
+    #[serde(skip)]
+    pub start_t: SimTime,
+    #[serde(skip)]
+    pub end_t: SimTime,
+}
+
+fn one() -> f64 {
+    1.0
+}
+
+fn default_home() -> String {
+    "kyiv".to_string()
+}
+
+/// A route to live (and perhaps work) in a country for longer.
+#[derive(Deserialize, Clone, Debug)]
+pub struct ResidencePath {
+    pub id: String,
+    pub to: String,
+    pub from_countries: Vec<String>,
+    /// work_permit | student | family | investor | asylum | temporary_protection | citizenship
+    pub kind: String,
+    pub start: String,
+    pub end: String,
+    #[serde(default)]
+    pub needs_job_offer: bool,
+    #[serde(default)]
+    pub min_savings_uah: f64,
+    #[serde(default)]
+    pub needs_languages: BTreeMap<String, f64>,
+    #[serde(default)]
+    pub min_skill: f64,
+    #[serde(default)]
+    pub fee_uah: f64,
+    #[serde(default)]
+    pub processing_months: f64,
+    #[serde(default = "one")]
+    pub base_success: f64,
+    #[serde(default)]
+    pub years_to_permanent: f64,
+    #[serde(default)]
+    pub years_to_citizenship: f64,
+    #[serde(default = "yes_b")]
+    pub allows_work: bool,
+    #[serde(default)]
+    pub notes: String,
+    #[serde(skip)]
+    pub start_t: SimTime,
+    #[serde(skip)]
+    pub end_t: SimTime,
+}
+
+fn yes_b() -> bool {
+    true
+}
+
+#[derive(Deserialize, Default)]
+struct MigrationFile {
+    #[serde(default)]
+    country: Vec<Country>,
+    #[serde(default)]
+    city: Vec<CityCfg>,
+    #[serde(default)]
+    fx: Vec<Fx>,
+    #[serde(default)]
+    route: Vec<Route>,
+    #[serde(default)]
+    visa_rule: Vec<VisaRule>,
+    #[serde(default)]
+    residence_path: Vec<ResidencePath>,
+}
+
+/// The wider world: other countries and cities, how to get there, and the law about staying.
+#[derive(Clone, Debug, Default)]
+pub struct Migration {
+    pub countries: Vec<Country>,
+    pub cities: Vec<CityCfg>,
+    pub fx: Vec<Fx>,
+    pub routes: Vec<Route>,
+    pub visa_rules: Vec<VisaRule>,
+    pub paths: Vec<ResidencePath>,
+}
+
+#[derive(Deserialize)]
+struct TaxonomyFile {
+    category: Vec<Category>,
+}
+
+/// Something every resident buys now and then regardless of what a model decides: it flows to
+/// local businesses by the same choice rule as any purchase.
+#[derive(Deserialize, Clone, Debug)]
+pub struct Routine {
+    /// Free text, classified into a taxonomy leaf when the pack loads ("restaurant meal").
+    pub query: String,
+    pub visits_budget: f64,
+    pub visits_standard: f64,
+    pub visits_premium: f64,
+}
+
+#[derive(Deserialize)]
+struct ConsumptionFile {
+    routine: Vec<Routine>,
+}
+
 #[derive(Deserialize)]
 struct BusinessFile {
     social: SocialCfg,
@@ -185,8 +379,39 @@ pub struct Pack {
     pub professions: Vec<Profession>,
     pub social: SocialCfg,
     pub archetypes: Vec<Archetype>,
+    /// Optional: absent in a minimal pack.
+    pub taxonomy: Vec<Category>,
+    pub routines: Vec<Routine>,
+    /// For each routine, the taxonomy leaf its query classified into (resolved at load).
+    pub routine_leaves: Vec<Option<String>>,
+    /// Optional: absent means a single-city, single-country world.
+    pub migration: Migration,
     pub inflation: Vec<(i32, f64)>,
     pub hash: u64,
+}
+
+/// A product a business is created with or adds: priced in base-year kopiykas for its district.
+#[derive(Clone, Debug)]
+pub struct NewProduct {
+    pub name: String,
+    pub category: String,
+    pub price_minor: i64,
+    pub quality: f32,
+}
+
+fn normalize(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut space = true;
+    for c in s.chars() {
+        if c.is_alphanumeric() {
+            out.extend(c.to_lowercase());
+            space = false;
+        } else if !space {
+            out.push(' ');
+            space = true;
+        }
+    }
+    out.trim_end().to_string()
 }
 
 pub fn uah_to_minor(uah: f64) -> i64 {
@@ -205,11 +430,49 @@ impl Pack {
         let cat_s = read("catalog.toml")?;
         let prof_s = read("professions.toml")?;
         let biz_s = read("business.toml")?;
+        let read_opt = |name: &str| -> Result<Option<String>> {
+            let p = dir.join(name);
+            if p.exists() { Ok(Some(std::fs::read_to_string(&p).with_context(|| format!("reading {}", p.display()))?.replace('\r', ""))) } else { Ok(None) }
+        };
+        let tax_s = read_opt("taxonomy.toml")?;
+        // The wider-world file lives one level up (shared by every city pack) or beside the pack.
+        let mig_s = match read_opt("migration.toml")? {
+            Some(s) => Some(s),
+            None => match dir.parent() {
+                Some(par) if par.join("migration.toml").exists() => Some(std::fs::read_to_string(par.join("migration.toml"))?.replace('\r', "")),
+                _ => None,
+            },
+        };
+        let cons_s = read_opt("consumption.toml")?;
         let world: WorldFile = toml::from_str(&world_s).context("parsing world.toml")?;
         let catalog: CatalogFile = toml::from_str(&cat_s).context("parsing catalog.toml")?;
         let profs: ProfFile = toml::from_str(&prof_s).context("parsing professions.toml")?;
         let biz: BusinessFile = toml::from_str(&biz_s).context("parsing business.toml")?;
-        let hash = fnv1a(format!("{world_s}\u{0}{cat_s}\u{0}{prof_s}\u{0}{biz_s}").as_bytes());
+        let taxonomy: Vec<Category> = match &tax_s {
+            Some(t) => toml::from_str::<TaxonomyFile>(t).context("parsing taxonomy.toml")?.category,
+            None => vec![],
+        };
+        let routines: Vec<Routine> = match &cons_s {
+            Some(t) => toml::from_str::<ConsumptionFile>(t).context("parsing consumption.toml")?.routine,
+            None => vec![],
+        };
+        let migration = match &mig_s {
+            Some(t) => {
+                let f: MigrationFile = toml::from_str(t).context("parsing migration.toml")?;
+                let mut m = Migration { countries: f.country, cities: f.city, fx: f.fx, routes: f.route, visa_rules: f.visa_rule, paths: f.residence_path };
+                for r in &mut m.visa_rules {
+                    r.start_t = SimTime::parse(&r.start).with_context(|| format!("bad visa rule date '{}'", r.start))?;
+                    r.end_t = SimTime::parse(&r.end).with_context(|| format!("bad visa rule date '{}'", r.end))?;
+                }
+                for r in &mut m.paths {
+                    r.start_t = SimTime::parse(&r.start).with_context(|| format!("bad path date '{}'", r.start))?;
+                    r.end_t = SimTime::parse(&r.end).with_context(|| format!("bad path date '{}'", r.end))?;
+                }
+                m
+            }
+            None => Migration::default(),
+        };
+        let hash = fnv1a(format!("{world_s}\u{0}{cat_s}\u{0}{prof_s}\u{0}{biz_s}\u{0}{}\u{0}{}\u{0}{}", tax_s.as_deref().unwrap_or(""), cons_s.as_deref().unwrap_or(""), mig_s.as_deref().unwrap_or("")).as_bytes());
 
         let start = SimTime::parse(&world.start).with_context(|| format!("bad start date '{}'", world.start))?;
         let mut inflation = Vec::new();
@@ -218,8 +481,9 @@ impl Pack {
         }
         inflation.sort_by_key(|(y, _)| *y);
 
-        let pack = Pack { world, start, items: catalog.item, professions: profs.profession, social: biz.social, archetypes: biz.archetype, inflation, hash };
+        let mut pack = Pack { world, start, items: catalog.item, professions: profs.profession, social: biz.social, archetypes: biz.archetype, taxonomy, routines, routine_leaves: vec![], migration, inflation, hash };
         pack.validate()?;
+        pack.routine_leaves = pack.routines.iter().map(|r| pack.classify(&r.query).map(|c| c.id.clone())).collect();
         Ok(pack)
     }
 
@@ -250,6 +514,25 @@ impl Pack {
         if self.archetypes.is_empty() || !self.archetypes.iter().any(|a| a.id == "other") {
             bail!("business.toml must define archetypes, including 'other'");
         }
+        let mut ids = std::collections::BTreeSet::new();
+        for c in &self.taxonomy {
+            if !ids.insert(c.id.as_str()) {
+                bail!("taxonomy: duplicate id {}", c.id);
+            }
+        }
+        for c in &self.taxonomy {
+            if !c.parent.is_empty() && !ids.contains(c.parent.as_str()) {
+                bail!("taxonomy: {} has unknown parent {}", c.id, c.parent);
+            }
+            if c.leaf && c.median_uah <= 0.0 {
+                bail!("taxonomy: leaf {} needs a positive median_uah", c.id);
+            }
+            for a in &c.sold_by {
+                if !self.archetypes.iter().any(|x| &x.id == a) {
+                    bail!("taxonomy: {} is sold by unknown archetype {a}", c.id);
+                }
+            }
+        }
         if !self.world.demographics.age_bands.iter().all(|b| b.min <= b.max && b.weight >= 0.0) {
             bail!("bad age bands");
         }
@@ -259,6 +542,124 @@ impl Pack {
     pub fn district(&self, id_or_name: &str) -> Option<&District> {
         let q = id_or_name.trim().to_lowercase();
         self.world.district.iter().find(|d| d.id.to_lowercase() == q || d.name.to_lowercase() == q)
+    }
+
+    pub fn category(&self, id: &str) -> Option<&Category> {
+        self.taxonomy.iter().find(|c| c.id == id)
+    }
+
+    /// The taxonomy leaf that best matches a free-text name ("LED bulb", "thermometer", "espresso").
+    /// Word-based, so it needs no model; a leaf must score at least 3 to count.
+    pub fn classify(&self, text: &str) -> Option<&Category> {
+        let q = normalize(text);
+        if q.is_empty() {
+            return None;
+        }
+        let padded = format!(" {q} ");
+        let words: std::collections::BTreeSet<&str> = q.split(' ').collect();
+        let mut best: Option<(&Category, i32)> = None;
+        for c in self.taxonomy.iter().filter(|c| c.leaf) {
+            let mut score = 0;
+            let id_n = normalize(&c.id);
+            if id_n == q {
+                score += 100;
+            }
+            for k in &c.keywords {
+                let kn = normalize(k);
+                if kn.is_empty() {
+                    continue;
+                }
+                if q == kn {
+                    score += 10;
+                } else if padded.contains(&format!(" {kn} ")) {
+                    score += 4 * kn.split(' ').count() as i32;
+                }
+            }
+            for w in normalize(&c.title).split(' ').chain(id_n.split(' ')) {
+                if w.len() > 2 && words.contains(w) {
+                    score += 1;
+                }
+            }
+            if score >= 3 && best.is_none_or(|(b, s)| score > s || (score == s && c.id.len() < b.id.len())) {
+                best = Some((c, score));
+            }
+        }
+        best.map(|(c, _)| c)
+    }
+
+    /// Typical price in kopiykas, base-year money, of one unit of a leaf at a given quality (0..1,
+    /// 0.5 = standard) in a district. Tradable goods follow world prices, services follow local ones.
+    pub fn category_price_base_minor(&self, cat: &Category, quality: f32, district: &str) -> f64 {
+        let q = (quality.clamp(0.05, 1.0) / 0.5) as f64;
+        let local = self.world.district.iter().find(|d| d.id == district).map(|d| d.price_index).unwrap_or(1.0);
+        let idx = cat.tradable + (1.0 - cat.tradable) * local;
+        cat.median_uah * 100.0 * libm::pow(q, cat.quality_elasticity) * idx
+    }
+
+    /// What a new business of this kind sells on opening: a handful of the leaves its kind typically
+    /// sells, at market prices.
+    pub fn default_offerings(&self, archetype: &str, district: &str, rng: &mut crate::rng::Rng) -> Vec<NewProduct> {
+        let mut leaves: Vec<&Category> = self.taxonomy.iter().filter(|c| c.leaf && c.sold_by.iter().any(|a| a == archetype)).collect();
+        // Deterministic shuffle, then take a few.
+        for i in (1..leaves.len()).rev() {
+            let j = rng.range(0, i as i64 + 1) as usize;
+            leaves.swap(i, j);
+        }
+        leaves
+            .into_iter()
+            .take(5)
+            .map(|c| {
+                let quality = (0.5 + 0.1 * rng.normal()).clamp(0.2, 0.9) as f32;
+                let price = self.category_price_base_minor(c, quality, district) * rng.lognormal(1.0, 0.08);
+                NewProduct { name: c.title.clone(), category: c.id.clone(), price_minor: price.round().max(1.0) as i64, quality }
+            })
+            .collect()
+    }
+
+    pub fn country(&self, id: &str) -> Option<&Country> {
+        self.migration.countries.iter().find(|c| c.id == id)
+    }
+
+    pub fn city(&self, id: &str) -> Option<&CityCfg> {
+        self.migration.cities.iter().find(|c| c.id == id)
+    }
+
+    /// The country a city is in; Kyiv (the pack's home city) is Ukraine even without a migration file.
+    pub fn country_of_city(&self, city: &str) -> &str {
+        self.city(city).map(|c| c.country.as_str()).unwrap_or("UA")
+    }
+
+    /// The rule in force on `t` for a citizen of `from` entering `to` (the latest-starting wins).
+    pub fn visa_rule(&self, from: &str, to: &str, t: SimTime) -> Option<&VisaRule> {
+        self.migration.visa_rules.iter().filter(|r| r.from == from && r.to == to && r.start_t <= t && t <= r.end_t).max_by_key(|r| r.start_t)
+    }
+
+    /// Residence routes open to a citizen of `from` in country `to` on `t`.
+    pub fn residence_paths(&self, from: &str, to: &str, t: SimTime) -> Vec<&ResidencePath> {
+        self.migration
+            .paths
+            .iter()
+            .filter(|p| p.to == to && p.start_t <= t && t <= p.end_t && p.from_countries.iter().any(|c| c == from || c == "*"))
+            .collect()
+    }
+
+    pub fn route(&self, a: &str, b: &str) -> Option<&Route> {
+        self.migration.routes.iter().find(|r| (r.from == a && r.to == b) || (r.from == b && r.to == a))
+    }
+
+    /// How prices in `city` compare with Kyiv for something that is `tradable` (0..1) on the world market.
+    pub fn city_price_factor(&self, city: &str, tradable: f64) -> f64 {
+        let Some(c) = self.city(city) else { return 1.0 };
+        let Some(k) = self.country(&c.country) else { return 1.0 };
+        tradable * k.tradable_price_level + (1.0 - tradable) * k.price_level
+    }
+
+    pub fn city_wage_level(&self, city: &str) -> f64 {
+        self.city(city).and_then(|c| self.country(&c.country)).map(|k| k.wage_level).unwrap_or(1.0)
+    }
+
+    pub fn city_rent_level(&self, city: &str) -> f64 {
+        self.city(city).map(|c| c.rent_level).unwrap_or(1.0)
     }
 
     pub fn archetype(&self, id: &str) -> Option<&Archetype> {

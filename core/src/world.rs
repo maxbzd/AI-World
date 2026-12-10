@@ -1,7 +1,7 @@
 //! World state: a pure fold over the event log. No dice, no prices, no models in here.
 
 use crate::events::Event;
-use crate::mind::{BusinessView, FundingView, InboxView, NearbyView, OpeningView, PostView, ResidentView};
+use crate::mind::{BusinessView, FundingView, InboxView, NearbyView, OpeningView, PostView, ProductView, ResidentView, ShopView};
 use crate::model::*;
 use crate::rng::{fnv1a, mix};
 use crate::time::{MIN_PER_DAY, SimTime};
@@ -73,6 +73,24 @@ pub struct Resident {
     /// When this resident is next woken to answer a message. Part of the state, so a reopened
     /// world and a world that never stopped agree.
     pub wake_at: Option<SimTime>,
+    /// The city this resident lives in.
+    pub city: String,
+    /// Country of citizenship (ISO alpha-2).
+    pub citizenship: String,
+    /// Skill in each language, 0..1.
+    pub languages: BTreeMap<String, f32>,
+    pub permit: Option<Permit>,
+    pub visas: Vec<Visa>,
+    pub cases: Vec<Case>,
+    pub offer: Option<ForeignOffer>,
+    /// A stay away from home: (city, until).
+    pub away: Option<(String, SimTime)>,
+    /// How long the resident may stay in the country they live in without a permit or citizenship.
+    pub visitor_until: Option<SimTime>,
+    /// What the resident has found out (research on moving abroad), newest last.
+    pub knowledge: Vec<String>,
+    /// Where life began: the city to which a resident without the right to stay is sent back.
+    pub home_city: String,
 }
 
 impl Resident {
@@ -84,6 +102,11 @@ impl Resident {
         self.items.iter().any(|i| {
             i.category == category && (i.valid_days == 0 || i.bought_at.plus_days(i.valid_days) > now)
         })
+    }
+
+    /// The city this resident is visiting right now, if on a trip.
+    pub fn away_now(&self, now: SimTime) -> Option<&str> {
+        self.away.as_ref().filter(|(_, until)| *until > now).map(|(c, _)| c.as_str())
     }
 
     pub fn msgs_today(&self, now: SimTime) -> u32 {
@@ -103,6 +126,16 @@ impl Resident {
     }
 }
 
+/// One thing a business sells. The price is in base-year kopiykas for the business's district.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Product {
+    pub id: u32,
+    pub name: String,
+    pub category: String,
+    pub price_minor: i64,
+    pub quality: f32,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Business {
     pub id: BusinessId,
@@ -110,6 +143,7 @@ pub struct Business {
     pub archetype: String,
     pub pitch: String,
     pub owner: ResidentId,
+    pub city: String,
     pub district: String,
     pub founded: SimTime,
     pub cash_minor: i64,
@@ -131,6 +165,9 @@ pub struct Business {
     pub months_loss: u32,
     /// (amount still asked, equity offered for it) while the owner looks for investors.
     pub funding_ask: Option<(i64, f32)>,
+    pub products: Vec<Product>,
+    /// Cash already received this month from named customers; the monthly step accounts for it.
+    pub sales_month: i64,
 }
 
 impl Business {
@@ -163,6 +200,10 @@ pub struct World {
     pub businesses: BTreeMap<BusinessId, Business>,
     pub posts: Vec<PostRec>,
     pub post_count: u32,
+    /// Price level (inflation) shown in views; set by the scheduler, never part of the state.
+    pub price_level: f64,
+    /// The pack's home city, where the founding population starts.
+    pub home_city_name: String,
 }
 
 impl World {
@@ -280,7 +321,7 @@ impl World {
                 }
                 return;
             }
-            Delta::FoundBusiness { id, name, archetype, pitch, fit, capital_minor, district, target_staff, wage_minor } => {
+            Delta::FoundBusiness { id, name, archetype, pitch, fit, capital_minor, city, district, target_staff, wage_minor } => {
                 self.businesses.insert(
                     *id,
                     Business {
@@ -289,6 +330,7 @@ impl World {
                         archetype: archetype.clone(),
                         pitch: pitch.clone(),
                         owner: rid,
+                        city: city.clone(),
                         district: district.clone(),
                         founded: t,
                         cash_minor: *capital_minor,
@@ -305,6 +347,8 @@ impl World {
                         profit_last: 0,
                         months_loss: 0,
                         funding_ask: None,
+                        products: vec![],
+                        sales_month: 0,
                     },
                 );
                 self.push_diary(rid, format!("{}: I founded {} ({}).", t.date_string(), name, archetype));
@@ -350,10 +394,30 @@ impl World {
                 }
                 return;
             }
+            Delta::AddProduct { business, id, name, category, price_minor, quality } => {
+                if let Some(b) = self.businesses.get_mut(business) {
+                    b.products.push(Product { id: *id, name: name.clone(), category: category.clone(), price_minor: *price_minor, quality: *quality });
+                }
+                return;
+            }
+            Delta::SetPrice { business, product, price_minor } => {
+                if let Some(p) = self.businesses.get_mut(business).and_then(|b| b.products.iter_mut().find(|p| p.id == *product)) {
+                    p.price_minor = *price_minor;
+                }
+                return;
+            }
+            Delta::Sale { business, amount_minor } => {
+                if let Some(b) = self.businesses.get_mut(business) {
+                    b.cash_minor += amount_minor;
+                    b.sales_month += amount_minor;
+                }
+                return;
+            }
             Delta::CloseBiz { id } => {
                 self.close_business(*id, t, "closed by the owner");
                 return;
             }
+            Delta::MoveCity { .. } => self.leave_employer(rid),
             Delta::SetJob { .. } => self.leave_employer(rid),
             _ => {}
         }
@@ -374,6 +438,33 @@ impl World {
                 *e = (*e + d).clamp(-1.0, 1.0);
             }
             Delta::MoveTo { district } => r.district = district.clone(),
+            Delta::MoveCity { city, district } => {
+                let abroad = *city != r.home_city;
+                r.city = city.clone();
+                r.district = district.clone();
+                r.away = None;
+                r.profession = None;
+                r.wage_minor = 0;
+                // Leaving the home country means leaving the flat behind.
+                if abroad {
+                    r.owns_home = false;
+                }
+                r.body.mood = clamp100(r.body.mood - 4.0);
+            }
+            Delta::Trip { city, until } => r.away = Some((city.clone(), *until)),
+            Delta::FileCase { case } => r.cases.push(case.clone()),
+            Delta::Learned { note } => {
+                r.knowledge.push(note.clone());
+                if r.knowledge.len() > 6 {
+                    r.knowledge.remove(0);
+                }
+            }
+            Delta::Language { lang, d } => {
+                let e = r.languages.entry(lang.clone()).or_insert(0.0);
+                *e = (*e + d).clamp(0.0, 1.0);
+            }
+            Delta::GrantOffer { country, until, wage_factor } => r.offer = Some(ForeignOffer { country: country.clone(), until: *until, wage_factor: *wage_factor }),
+            Delta::VisitorUntil { until } => r.visitor_until = *until,
             Delta::GainItem { category, tier, valid_days } => {
                 r.items.retain(|i| i.valid_days == 0 || i.bought_at.plus_days(i.valid_days) > t);
                 r.items.push(OwnedItem { category: category.clone(), tier: *tier, bought_at: t, valid_days: *valid_days });
@@ -388,12 +479,13 @@ impl World {
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
         match ev {
-            Event::WorldCreated { seed, start, .. } => {
+            Event::WorldCreated { seed, start, home_city, .. } => {
+                self.home_city_name = home_city.clone();
                 self.seed = *seed;
                 self.start = *start;
                 self.now = *start;
             }
-            Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle } => {
+            Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages } => {
                 self.residents.insert(
                     *id,
                     Resident {
@@ -423,6 +515,17 @@ impl World {
                         employer: None,
                         day_counts: (i64::MIN, 0, 0, 0),
                         wake_at: None,
+                        city: self.home_city_name.clone(),
+                        citizenship: citizenship.clone(),
+                        languages: languages.clone(),
+                        permit: None,
+                        visas: vec![],
+                        cases: vec![],
+                        offer: None,
+                        away: None,
+                        visitor_until: None,
+                        knowledge: vec![],
+                        home_city: self.home_city_name.clone(),
                     },
                 );
             }
@@ -479,7 +582,9 @@ impl World {
             Event::BusinessMonthly { id, revenue_minor, profit_minor, wages, dividends, reputation_d, .. } => {
                 let paid_out: i64 = dividends.iter().map(|(_, a)| *a).sum();
                 if let Some(b) = self.businesses.get_mut(id) {
-                    b.cash_minor += profit_minor - paid_out;
+                    // Sales to named customers were credited when they happened.
+                    b.cash_minor += profit_minor - paid_out - b.sales_month;
+                    b.sales_month = 0;
                     b.revenue_last = *revenue_minor;
                     b.profit_last = *profit_minor;
                     b.reputation = (b.reputation + reputation_d).clamp(0.0, 100.0);
@@ -491,6 +596,52 @@ impl World {
                         r.cash_minor += amount;
                     }
                 }
+            }
+            Event::Consumption { id, purchases, outside_minor } => {
+                let total: i64 = purchases.iter().map(|(_, a)| *a).sum::<i64>() + outside_minor;
+                if let Some(r) = self.residents.get_mut(id) {
+                    r.cash_minor -= total;
+                }
+                for (b, amount) in purchases {
+                    self.apply_delta(t, *id, &Delta::Sale { business: *b, amount_minor: *amount });
+                }
+            }
+            Event::CaseDecided { id, case, approved, note, permit, visa, citizenship } => {
+                if let Some(r) = self.residents.get_mut(id) {
+                    if let Some(c) = r.cases.iter_mut().find(|c| c.id == *case) {
+                        c.open = false;
+                    }
+                    if *approved {
+                        if let Some(p) = permit {
+                            r.permit = Some(p.clone());
+                        }
+                        if let Some(v) = visa {
+                            r.visas.push(v.clone());
+                        }
+                        if let Some(c) = citizenship {
+                            r.citizenship = c.clone();
+                            r.permit = None;
+                            r.visitor_until = None;
+                        }
+                    } else {
+                        r.body.mood = clamp100(r.body.mood - 8.0);
+                    }
+                }
+                self.push_diary(*id, format!("{}: application {}: {note}", t.date_string(), if *approved { "approved" } else { "rejected" }));
+            }
+            Event::StatusLost { id, reason, city, district } => {
+                self.leave_employer(*id);
+                if let Some(r) = self.residents.get_mut(id) {
+                    r.city = city.clone();
+                    r.district = district.clone();
+                    r.permit = None;
+                    r.visitor_until = None;
+                    r.away = None;
+                    r.profession = None;
+                    r.wage_minor = 0;
+                    r.body.mood = clamp100(r.body.mood - 10.0);
+                }
+                self.push_diary(*id, format!("{}: had to leave: {reason}", t.date_string()));
             }
             Event::BusinessClosed { id, reason } => self.close_business(*id, t, reason),
             Event::CreatorIncome { id, amount_minor, followers } => {
@@ -551,6 +702,8 @@ impl World {
             feed.push(PostView { author_id: p.author, author: name_of(p.author), text: p.text.clone(), likes: p.likes, date: p.at.date_string(), trending: true });
         }
 
+        let level = if self.price_level > 0.0 { self.price_level } else { 1.0 };
+        let product_view = |p: &Product| ProductView { id: p.id, name: p.name.clone(), price_uah: p.price_minor as f64 * level / 100.0, quality: p.quality };
         let my_business = self.businesses.values().find(|b| b.open && b.owner == id).map(|b| BusinessView {
             id: b.id,
             name: b.name.clone(),
@@ -564,6 +717,7 @@ impl World {
             months_open: b.months_open(now) as u32,
             seeking_funding: b.funding_ask.is_some(),
             typical_wage_uah: b.wage_minor as f64 / 100.0,
+            products: b.products.iter().map(&product_view).collect(),
         });
         let employer = r.employer.and_then(|b| self.businesses.get(&b)).map(|b| b.name.clone());
 
@@ -601,6 +755,41 @@ impl World {
             vec![]
         };
 
+        let mut shops: Vec<&Business> = self.businesses.values().filter(|b| b.open && b.owner != id && !b.products.is_empty()).collect();
+        shops.sort_by(|a, b| (a.district != r.district).cmp(&(b.district != r.district)).then(b.reputation.partial_cmp(&a.reputation).unwrap()).then(a.id.cmp(&b.id)));
+        let shops: Vec<ShopView> = shops
+            .into_iter()
+            .take(5)
+            .map(|b| ShopView {
+                id: b.id,
+                name: b.name.clone(),
+                archetype: b.archetype.clone(),
+                district: b.district.clone(),
+                reputation: b.reputation,
+                products: b.products.iter().take(4).map(&product_view).collect(),
+            })
+            .collect();
+
+        let mut legal: Vec<String> = vec![format!("Citizen of {}; lives in {}.", r.citizenship, r.city)];
+        if let Some(p) = &r.permit {
+            legal.push(format!("Residence permit in {} ({}, work {}), valid until {}.", p.country, p.kind, if p.allows_work { "allowed" } else { "not allowed" }, p.until.date_string()));
+        }
+        if let Some(u) = r.visitor_until {
+            legal.push(format!("Staying as a visitor until {}: without a permit they must leave by then.", u.date_string()));
+        }
+        for v in r.visas.iter().filter(|v| v.until > now) {
+            legal.push(format!("Visa for {} valid until {} ({} days a stay).", v.country, v.until.date_string(), v.stay_days));
+        }
+        for c in r.cases.iter().filter(|c| c.open) {
+            legal.push(format!("Waiting for a decision on a {} application ({}), expected around {}.", c.kind, c.path, c.decide_at.date_string()));
+        }
+        if let Some(o) = r.offer.as_ref().filter(|o| o.until > now) {
+            legal.push(format!("Holds a job offer from {} (valid until {}).", o.country, o.until.date_string()));
+        }
+        if let Some(city) = r.away_now(now) {
+            legal.push(format!("Currently on a trip to {city}."));
+        }
+
         ResidentView {
             id,
             name: r.name.clone(),
@@ -628,6 +817,13 @@ impl World {
             employer,
             openings,
             funding_asks,
+            shops,
+            city: r.city.clone(),
+            citizenship: r.citizenship.clone(),
+            languages: r.languages.iter().map(|(k, v)| (k.clone(), *v)).collect(),
+            legal,
+            knowledge: r.knowledge.clone(),
+            destinations: vec![],
         }
     }
 

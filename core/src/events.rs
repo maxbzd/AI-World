@@ -4,10 +4,26 @@ use crate::model::*;
 use crate::time::SimTime;
 use serde::{Deserialize, Serialize};
 
+fn default_home() -> String {
+    "kyiv".to_string()
+}
+
+fn home_country() -> String {
+    "UA".to_string()
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Event {
-    WorldCreated { seed: u64, residents: u32, pack: String, pack_hash: u64, start: SimTime },
+    WorldCreated {
+        seed: u64,
+        residents: u32,
+        pack: String,
+        pack_hash: u64,
+        start: SimTime,
+        #[serde(default = "default_home")]
+        home_city: String,
+    },
     Born {
         id: ResidentId,
         name: String,
@@ -23,6 +39,10 @@ pub enum Event {
         cash_minor: i64,
         owns_home: bool,
         lifestyle: Tier,
+        #[serde(default = "home_country")]
+        citizenship: String,
+        #[serde(default)]
+        languages: std::collections::BTreeMap<String, f32>,
     },
     Reflected { id: ResidentId, reason: WakeReason, thought: String, intents: Vec<String> },
     ActionResolved { id: ResidentId, intent: String, actions: Vec<ResolvedAction> },
@@ -30,6 +50,10 @@ pub enum Event {
     LivingCosts { id: ResidentId, amount_minor: i64, housing_minor: i64, food_minor: i64, provenance: Provenance },
     Effects { id: ResidentId, cause: String, effects: Vec<(ResidentId, Delta)> },
     Distress { id: ResidentId },
+    /// An application was decided (processing time passed, the dice were rolled).
+    CaseDecided { id: ResidentId, case: u32, approved: bool, note: String, permit: Option<Permit>, visa: Option<Visa>, citizenship: Option<String> },
+    /// Legal right to stay ran out: the resident returns to a city they may live in.
+    StatusLost { id: ResidentId, reason: String, city: String, district: String },
     /// A business's month: figures computed by code, then paid out to staff and owners.
     BusinessMonthly {
         id: BusinessId,
@@ -42,6 +66,9 @@ pub enum Event {
         reputation_d: f32,
     },
     BusinessClosed { id: BusinessId, reason: String },
+    /// Routine spending of one resident for a month: what they paid to local businesses and what
+    /// went to the world outside the simulated businesses.
+    Consumption { id: ResidentId, purchases: Vec<(BusinessId, i64)>, outside_minor: i64 },
     /// Sponsorship income of a creator with a large enough audience.
     CreatorIncome { id: ResidentId, amount_minor: i64, followers: u32 },
     Died { id: ResidentId, cause: String },
@@ -59,6 +86,9 @@ impl Event {
             Event::LivingCosts { .. } => "living_costs",
             Event::Effects { .. } => "effects",
             Event::Distress { .. } => "distress",
+            Event::CaseDecided { .. } => "case_decided",
+            Event::StatusLost { .. } => "status_lost",
+            Event::Consumption { .. } => "consumption",
             Event::BusinessMonthly { .. } => "business_monthly",
             Event::BusinessClosed { .. } => "business_closed",
             Event::CreatorIncome { .. } => "creator_income",
@@ -77,6 +107,9 @@ impl Event {
             | Event::Effects { id, .. }
             | Event::Distress { id }
             | Event::CreatorIncome { id, .. }
+            | Event::Consumption { id, .. }
+            | Event::CaseDecided { id, .. }
+            | Event::StatusLost { id, .. }
             | Event::Died { id, .. } => Some(*id),
             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } => None,
             Event::WorldCreated { .. } | Event::Reseeded { .. } => None,

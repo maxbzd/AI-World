@@ -41,7 +41,29 @@ pub fn month(pack: &Pack, world: &World, b: &Business, t: SimTime, rng: &mut Rng
     let lasting = Rng::keyed(pack.hash, &[0x1A7, b.id as u64]).lognormal(1.0, arch.revenue_sigma * 0.85);
     let luck = lasting * rng.lognormal(1.0, 0.2);
     let skill_factor = (1.0 + arch.skill_weight * (owner_skill - 0.3)).max(0.3);
+    // Other businesses of the same kind in the same district share the customers; prices above the
+    // going rate lose units but earn more per unit; better products draw more.
+    let competitors = world.businesses.values().filter(|o| o.open && o.id != b.id && o.archetype == b.archetype && o.city == b.city && o.district == b.district).count() as f64;
+    let competition = 1.0 / (1.0 + 0.25 * competitors);
+    let (price_ratio, avg_quality) = if b.products.is_empty() {
+        (1.0, 0.5)
+    } else {
+        let n = b.products.len() as f64;
+        let ratio: f64 = b
+            .products
+            .iter()
+            .map(|p| pack.category(&p.category).map(|c| p.price_minor as f64 / pack.category_price_base_minor(c, p.quality, &b.district).max(1.0)).unwrap_or(1.0))
+            .sum::<f64>()
+            / n;
+        (ratio.max(0.05), b.products.iter().map(|p| p.quality as f64).sum::<f64>() / n)
+    };
+    let units = libm::pow(price_ratio, -1.2).clamp(0.3, 2.2);
+    let quality_factor = 0.7 + 0.6 * avg_quality;
     let demand = arch.revenue_median_uah * 100.0
+        * competition
+        * units
+        * price_ratio
+        * quality_factor
         * infl
         * libm::sqrt(didx)
         * luck
@@ -53,10 +75,12 @@ pub fn month(pack: &Pack, world: &World, b: &Business, t: SimTime, rng: &mut Rng
     // The owner counts as one and a half workers. A small operation rents smaller premises.
     let staff = 1.5 + b.employees.len() as f64;
     let capacity = arch.revenue_per_staff_uah * 100.0 * infl * staff;
-    let revenue = demand.min(capacity);
+    // Customers from the simulated population come on top of the city's background demand.
+    let revenue = (demand + b.sales_month as f64).min(capacity);
     let scale = 0.35 + 0.65 * (staff / (arch.target_staff as f64 + 1.5)).min(1.0);
 
-    let cogs = revenue * arch.cogs_ratio;
+    // Direct cost follows the units sold, valued at the going price.
+    let cogs = revenue / price_ratio * arch.cogs_ratio;
     let fixed = arch.fixed_costs_uah * 100.0 * infl * didx * scale;
     let gross_wages: f64 = b.employees.values().map(|w| *w as f64 * infl).sum();
     let tax = revenue * pack.social.business_tax_rate;
@@ -117,6 +141,7 @@ mod tests {
             archetype: archetype.into(),
             pitch: String::new(),
             owner: 1,
+            city: "kyiv".into(),
             district: "podilskyi".into(),
             founded,
             cash_minor,
@@ -133,6 +158,8 @@ mod tests {
             profit_last: 0,
             months_loss: 0,
             funding_ask: None,
+            products: vec![],
+            sales_month: 0,
         }
     }
 

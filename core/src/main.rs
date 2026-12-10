@@ -172,6 +172,13 @@ fn main() -> Result<()> {
                 employer: None,
                 openings: vec![],
                 funding_asks: vec![],
+                shops: vec![],
+                city: "kyiv".into(),
+                citizenship: "UA".into(),
+                languages: vec![("uk".into(), 1.0), ("en".into(), 0.4)],
+                legal: vec!["Citizen of UA; lives in kyiv.".into()],
+                knowledge: vec![],
+                destinations: vec![],
             };
             for mind in &minds {
                 for i in 0..repeat {

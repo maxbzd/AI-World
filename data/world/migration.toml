@@ -1,0 +1,6540 @@
+# AI World - migration data. Generated, validated with Python tomllib.
+# provenance: real = found and confirmed via web search this session; derived = author recollection of official rule / computed, not re-verified; placeholder = author estimate.
+# Levels are relative to Kyiv 2019 = 1.0 (UA country levels kept at 1.0, Kyiv-centric). See data/taxonomy/MIGRATION-NOTES.md.
+
+[[country]]
+id = "UA"
+name = "Ukraine"
+currency = "UAH"
+languages = ["uk", "ru"]
+price_level = 1.0
+tradable_price_level = 1.0
+wage_level = 1.0
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "PL"
+name = "Poland"
+currency = "PLN"
+languages = ["pl"]
+price_level = 1.9
+tradable_price_level = 1.4
+wage_level = 2.8
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "DE"
+name = "Germany"
+currency = "EUR"
+languages = ["de"]
+price_level = 3.2
+tradable_price_level = 1.6
+wage_level = 6.5
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "CZ"
+name = "Czechia"
+currency = "CZK"
+languages = ["cs"]
+price_level = 2.2
+tradable_price_level = 1.4
+wage_level = 3.8
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "GB"
+name = "United Kingdom"
+currency = "GBP"
+languages = ["en"]
+price_level = 4.0
+tradable_price_level = 1.7
+wage_level = 7.0
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "US"
+name = "United States"
+currency = "USD"
+languages = ["en", "es"]
+price_level = 4.5
+tradable_price_level = 1.6
+wage_level = 9.0
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "CA"
+name = "Canada"
+currency = "CAD"
+languages = ["en", "fr"]
+price_level = 3.8
+tradable_price_level = 1.7
+wage_level = 7.0
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "TR"
+name = "Turkey"
+currency = "TRY"
+languages = ["tr"]
+price_level = 1.1
+tradable_price_level = 1.2
+wage_level = 1.3
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "AE"
+name = "United Arab Emirates"
+currency = "AED"
+languages = ["ar", "en"]
+price_level = 3.3
+tradable_price_level = 1.4
+wage_level = 5.0
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "GE"
+name = "Georgia"
+currency = "GEL"
+languages = ["ka"]
+price_level = 1.0
+tradable_price_level = 1.2
+wage_level = 0.9
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "IL"
+name = "Israel"
+currency = "ILS"
+languages = ["he", "ar"]
+price_level = 4.0
+tradable_price_level = 1.9
+wage_level = 7.0
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "ES"
+name = "Spain"
+currency = "EUR"
+languages = ["es"]
+price_level = 2.8
+tradable_price_level = 1.5
+wage_level = 4.5
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "IT"
+name = "Italy"
+currency = "EUR"
+languages = ["it"]
+price_level = 3.0
+tradable_price_level = 1.5
+wage_level = 5.0
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "FR"
+name = "France"
+currency = "EUR"
+languages = ["fr"]
+price_level = 3.6
+tradable_price_level = 1.6
+wage_level = 6.0
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "NL"
+name = "Netherlands"
+currency = "EUR"
+languages = ["nl"]
+price_level = 3.8
+tradable_price_level = 1.6
+wage_level = 7.0
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "SE"
+name = "Sweden"
+currency = "SEK"
+languages = ["sv"]
+price_level = 3.8
+tradable_price_level = 1.6
+wage_level = 7.0
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "LT"
+name = "Lithuania"
+currency = "EUR"
+languages = ["lt"]
+price_level = 1.9
+tradable_price_level = 1.3
+wage_level = 2.8
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "PT"
+name = "Portugal"
+currency = "EUR"
+languages = ["pt"]
+price_level = 2.2
+tradable_price_level = 1.4
+wage_level = 3.0
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "EG"
+name = "Egypt"
+currency = "EGP"
+languages = ["ar"]
+price_level = 0.5
+tradable_price_level = 1.0
+wage_level = 0.6
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "TH"
+name = "Thailand"
+currency = "THB"
+languages = ["th"]
+price_level = 0.9
+tradable_price_level = 1.2
+wage_level = 0.8
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "JP"
+name = "Japan"
+currency = "JPY"
+languages = ["ja"]
+price_level = 4.0
+tradable_price_level = 1.7
+wage_level = 6.5
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "RU"
+name = "Russia"
+currency = "RUB"
+languages = ["ru"]
+price_level = 1.2
+tradable_price_level = 1.1
+wage_level = 1.5
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "BY"
+name = "Belarus"
+currency = "BYN"
+languages = ["be", "ru"]
+price_level = 0.8
+tradable_price_level = 1.0
+wage_level = 0.9
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "CN"
+name = "China"
+currency = "CNY"
+languages = ["zh"]
+price_level = 1.3
+tradable_price_level = 1.2
+wage_level = 2.0
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "IN"
+name = "India"
+currency = "INR"
+languages = ["hi", "en"]
+price_level = 0.5
+tradable_price_level = 1.0
+wage_level = 0.5
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "NG"
+name = "Nigeria"
+currency = "NGN"
+languages = ["en"]
+price_level = 0.5
+tradable_price_level = 1.2
+wage_level = 0.4
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[country]]
+id = "BR"
+name = "Brazil"
+currency = "BRL"
+languages = ["pt"]
+price_level = 1.0
+tradable_price_level = 1.3
+wage_level = 1.0
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified"
+
+[[city]]
+id = "kyiv"
+name = "Kyiv"
+country = "UA"
+rent_level = 1.0
+population_millions = 2.9
+districts = ["pecherskyi", "shevchenkivskyi", "podilskyi", "holosiivskyi", "solomianskyi", "obolonskyi", "dniprovskyi", "darnytskyi", "sviatoshynskyi", "desnianskyi"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "lviv"
+name = "Lviv"
+country = "UA"
+rent_level = 0.75
+population_millions = 0.72
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "odesa"
+name = "Odesa"
+country = "UA"
+rent_level = 0.8
+population_millions = 1.0
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "kharkiv"
+name = "Kharkiv"
+country = "UA"
+rent_level = 0.7
+population_millions = 1.4
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "dnipro"
+name = "Dnipro"
+country = "UA"
+rent_level = 0.65
+population_millions = 0.98
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "warsaw"
+name = "Warsaw"
+country = "PL"
+rent_level = 2.8
+population_millions = 1.8
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "krakow"
+name = "Krakow"
+country = "PL"
+rent_level = 2.2
+population_millions = 0.78
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "berlin"
+name = "Berlin"
+country = "DE"
+rent_level = 3.4
+population_millions = 3.7
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "munich"
+name = "Munich"
+country = "DE"
+rent_level = 5.0
+population_millions = 1.5
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "prague"
+name = "Prague"
+country = "CZ"
+rent_level = 2.6
+population_millions = 1.3
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "london"
+name = "London"
+country = "GB"
+rent_level = 7.0
+population_millions = 9.0
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "new_york"
+name = "New York"
+country = "US"
+rent_level = 8.0
+population_millions = 8.4
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "san_francisco"
+name = "San Francisco"
+country = "US"
+rent_level = 9.5
+population_millions = 0.88
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "toronto"
+name = "Toronto"
+country = "CA"
+rent_level = 4.5
+population_millions = 2.9
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "istanbul"
+name = "Istanbul"
+country = "TR"
+rent_level = 1.2
+population_millions = 15.5
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "dubai"
+name = "Dubai"
+country = "AE"
+rent_level = 4.0
+population_millions = 3.3
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "tbilisi"
+name = "Tbilisi"
+country = "GE"
+rent_level = 1.0
+population_millions = 1.1
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "tel_aviv"
+name = "Tel Aviv"
+country = "IL"
+rent_level = 6.0
+population_millions = 0.46
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "barcelona"
+name = "Barcelona"
+country = "ES"
+rent_level = 3.0
+population_millions = 1.6
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "rome"
+name = "Rome"
+country = "IT"
+rent_level = 3.0
+population_millions = 2.8
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "paris"
+name = "Paris"
+country = "FR"
+rent_level = 5.5
+population_millions = 2.2
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "amsterdam"
+name = "Amsterdam"
+country = "NL"
+rent_level = 5.0
+population_millions = 0.87
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "stockholm"
+name = "Stockholm"
+country = "SE"
+rent_level = 3.5
+population_millions = 0.97
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "vilnius"
+name = "Vilnius"
+country = "LT"
+rent_level = 1.9
+population_millions = 0.58
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "lisbon"
+name = "Lisbon"
+country = "PT"
+rent_level = 3.0
+population_millions = 0.5
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "hurghada"
+name = "Hurghada"
+country = "EG"
+rent_level = 0.8
+population_millions = 0.25
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "bangkok"
+name = "Bangkok"
+country = "TH"
+rent_level = 1.6
+population_millions = 10.5
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "tokyo"
+name = "Tokyo"
+country = "JP"
+rent_level = 4.0
+population_millions = 14.0
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "moscow"
+name = "Moscow"
+country = "RU"
+rent_level = 2.2
+population_millions = 12.6
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "minsk"
+name = "Minsk"
+country = "BY"
+rent_level = 1.1
+population_millions = 2.0
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "shanghai"
+name = "Shanghai"
+country = "CN"
+rent_level = 3.0
+population_millions = 24.0
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "mumbai"
+name = "Mumbai"
+country = "IN"
+rent_level = 2.6
+population_millions = 12.5
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "lagos"
+name = "Lagos"
+country = "NG"
+rent_level = 2.5
+population_millions = 14.0
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[city]]
+id = "sao_paulo"
+name = "Sao Paulo"
+country = "BR"
+rent_level = 1.5
+population_millions = 12.3
+districts = ["center", "north", "south"]
+provenance = "placeholder"
+source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+
+[[fx]]
+currency = "USD"
+year = 2019
+uah_per_unit = 25.85
+provenance = "real"
+source = "FRED series XRNCUSUAA618NRUG (annual average UAH per USD; Penn World Table), found via web search; NBU table itself not retrieved, NBU method = mean of monthly values"
+
+[[fx]]
+currency = "USD"
+year = 2020
+uah_per_unit = 26.96
+provenance = "real"
+source = "FRED series XRNCUSUAA618NRUG (annual average UAH per USD; Penn World Table), found via web search; NBU table itself not retrieved, NBU method = mean of monthly values"
+
+[[fx]]
+currency = "USD"
+year = 2021
+uah_per_unit = 27.29
+provenance = "real"
+source = "FRED series XRNCUSUAA618NRUG (annual average UAH per USD; Penn World Table), found via web search; NBU table itself not retrieved, NBU method = mean of monthly values"
+
+[[fx]]
+currency = "USD"
+year = 2022
+uah_per_unit = 32.34
+provenance = "real"
+source = "FRED series XRNCUSUAA618NRUG (annual average UAH per USD; Penn World Table), found via web search; NBU table itself not retrieved, NBU method = mean of monthly values"
+
+[[fx]]
+currency = "USD"
+year = 2023
+uah_per_unit = 36.57
+provenance = "real"
+source = "FRED series XRNCUSUAA618NRUG (annual average UAH per USD; Penn World Table), found via web search; NBU table itself not retrieved, NBU method = mean of monthly values"
+
+[[fx]]
+currency = "EUR"
+year = 2019
+uah_per_unit = 28.94
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "EUR"
+year = 2020
+uah_per_unit = 30.79
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "EUR"
+year = 2021
+uah_per_unit = 32.3
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "EUR"
+year = 2022
+uah_per_unit = 33.98
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "EUR"
+year = 2023
+uah_per_unit = 39.56
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "PLN"
+year = 2019
+uah_per_unit = 6.73
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "PLN"
+year = 2020
+uah_per_unit = 6.91
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "PLN"
+year = 2021
+uah_per_unit = 7.07
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "PLN"
+year = 2022
+uah_per_unit = 7.25
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "PLN"
+year = 2023
+uah_per_unit = 8.71
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "GBP"
+year = 2019
+uah_per_unit = 33.0
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "GBP"
+year = 2020
+uah_per_unit = 34.6
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "GBP"
+year = 2021
+uah_per_unit = 37.5
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "GBP"
+year = 2022
+uah_per_unit = 40.0
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "GBP"
+year = 2023
+uah_per_unit = 45.5
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "CZK"
+year = 2019
+uah_per_unit = 1.129
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "CZK"
+year = 2020
+uah_per_unit = 1.162
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "CZK"
+year = 2021
+uah_per_unit = 1.257
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "CZK"
+year = 2022
+uah_per_unit = 1.382
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "CZK"
+year = 2023
+uah_per_unit = 1.647
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "TRY"
+year = 2019
+uah_per_unit = 4.56
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "TRY"
+year = 2020
+uah_per_unit = 3.85
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "TRY"
+year = 2021
+uah_per_unit = 3.08
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "TRY"
+year = 2022
+uah_per_unit = 1.96
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "TRY"
+year = 2023
+uah_per_unit = 1.54
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "AED"
+year = 2019
+uah_per_unit = 7.04
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "AED"
+year = 2020
+uah_per_unit = 7.34
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "AED"
+year = 2021
+uah_per_unit = 7.43
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "AED"
+year = 2022
+uah_per_unit = 8.81
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "AED"
+year = 2023
+uah_per_unit = 9.96
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "CAD"
+year = 2019
+uah_per_unit = 19.48
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "CAD"
+year = 2020
+uah_per_unit = 20.1
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "CAD"
+year = 2021
+uah_per_unit = 21.76
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "CAD"
+year = 2022
+uah_per_unit = 24.84
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "CAD"
+year = 2023
+uah_per_unit = 27.09
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "ILS"
+year = 2019
+uah_per_unit = 7.26
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "ILS"
+year = 2020
+uah_per_unit = 7.84
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "ILS"
+year = 2021
+uah_per_unit = 8.45
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "ILS"
+year = 2022
+uah_per_unit = 9.63
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "ILS"
+year = 2023
+uah_per_unit = 9.91
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "JPY"
+year = 2019
+uah_per_unit = 0.2372
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "JPY"
+year = 2020
+uah_per_unit = 0.2524
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "JPY"
+year = 2021
+uah_per_unit = 0.2485
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "JPY"
+year = 2022
+uah_per_unit = 0.2459
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[fx]]
+currency = "JPY"
+year = 2023
+uah_per_unit = 0.2603
+provenance = "placeholder"
+source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "lviv"
+mode = "train"
+hours = 5.5
+price_uah_2019 = 450.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "odesa"
+mode = "train"
+hours = 6.5
+price_uah_2019 = 420.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "kharkiv"
+mode = "train"
+hours = 6.0
+price_uah_2019 = 450.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "dnipro"
+mode = "train"
+hours = 6.0
+price_uah_2019 = 400.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "warsaw"
+mode = "flight"
+hours = 2.0
+price_uah_2019 = 3500.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "warsaw"
+mode = "bus"
+hours = 12.0
+price_uah_2019 = 800.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "warsaw"
+mode = "train"
+hours = 11.5
+price_uah_2019 = 900.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "krakow"
+mode = "flight"
+hours = 2.2
+price_uah_2019 = 2800.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "krakow"
+mode = "bus"
+hours = 14.0
+price_uah_2019 = 900.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "berlin"
+mode = "flight"
+hours = 2.5
+price_uah_2019 = 3500.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "berlin"
+mode = "bus"
+hours = 22.0
+price_uah_2019 = 1500.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "munich"
+mode = "flight"
+hours = 2.8
+price_uah_2019 = 4000.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "prague"
+mode = "flight"
+hours = 2.4
+price_uah_2019 = 3500.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "prague"
+mode = "bus"
+hours = 24.0
+price_uah_2019 = 1500.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "london"
+mode = "flight"
+hours = 3.8
+price_uah_2019 = 4200.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "new_york"
+mode = "flight"
+hours = 11.5
+price_uah_2019 = 14500.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "san_francisco"
+mode = "flight"
+hours = 17.5
+price_uah_2019 = 20000.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "toronto"
+mode = "flight"
+hours = 11.0
+price_uah_2019 = 15000.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "istanbul"
+mode = "flight"
+hours = 2.5
+price_uah_2019 = 4000.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "dubai"
+mode = "flight"
+hours = 5.2
+price_uah_2019 = 8500.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "tbilisi"
+mode = "flight"
+hours = 3.5
+price_uah_2019 = 4500.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "tel_aviv"
+mode = "flight"
+hours = 3.5
+price_uah_2019 = 5000.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "barcelona"
+mode = "flight"
+hours = 4.0
+price_uah_2019 = 4500.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "rome"
+mode = "flight"
+hours = 3.5
+price_uah_2019 = 4200.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "paris"
+mode = "flight"
+hours = 3.6
+price_uah_2019 = 4300.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "amsterdam"
+mode = "flight"
+hours = 3.3
+price_uah_2019 = 4200.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "stockholm"
+mode = "flight"
+hours = 3.0
+price_uah_2019 = 3800.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "vilnius"
+mode = "flight"
+hours = 2.2
+price_uah_2019 = 2800.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "vilnius"
+mode = "bus"
+hours = 14.0
+price_uah_2019 = 1100.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "lisbon"
+mode = "flight"
+hours = 6.5
+price_uah_2019 = 5800.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "hurghada"
+mode = "flight"
+hours = 4.8
+price_uah_2019 = 8000.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "bangkok"
+mode = "flight"
+hours = 12.5
+price_uah_2019 = 14000.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "tokyo"
+mode = "flight"
+hours = 17.0
+price_uah_2019 = 22000.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "moscow"
+mode = "train"
+hours = 14.0
+price_uah_2019 = 2200.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "minsk"
+mode = "flight"
+hours = 1.6
+price_uah_2019 = 3200.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "minsk"
+mode = "train"
+hours = 12.0
+price_uah_2019 = 1100.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "shanghai"
+mode = "flight"
+hours = 15.0
+price_uah_2019 = 21000.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "mumbai"
+mode = "flight"
+hours = 14.0
+price_uah_2019 = 18000.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "lagos"
+mode = "flight"
+hours = 15.0
+price_uah_2019 = 24000.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "kyiv"
+to = "sao_paulo"
+mode = "flight"
+hours = 21.0
+price_uah_2019 = 26000.0
+provenance = "placeholder"
+source = "author estimate of 2019 economy fares (typical low-cost/legacy carrier, train or coach); hours include typical connection for long-haul and airport overhead; NOT verified"
+
+[[route]]
+from = "lviv"
+to = "warsaw"
+mode = "bus"
+hours = 9.0
+price_uah_2019 = 650.0
+provenance = "placeholder"
+source = "author estimate of 2019 coach fare incl. border wait; NOT verified"
+
+[[route]]
+from = "lviv"
+to = "warsaw"
+mode = "train"
+hours = 8.0
+price_uah_2019 = 800.0
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+
+[[route]]
+from = "lviv"
+to = "krakow"
+mode = "bus"
+hours = 6.0
+price_uah_2019 = 500.0
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+
+[[visa_rule]]
+from = "UA"
+to = "PL"
+start = "2019-01-01"
+end = "2020-03-14"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "real"
+source = "Schengen visa waiver for Ukrainian biometric passports from 11 Jun 2017, 90/180 days, no work (confirmed via web search: Kyiv Post, Swedish MFA, EMN Belgium)"
+notes = "Short stay only; employment needs permit/declaration (see residence paths)"
+
+[[visa_rule]]
+from = "UA"
+to = "PL"
+start = "2020-03-15"
+end = "2021-05-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "EU external border closed to non-essential travel; Ukraine not on EU safe list in 2020; seasonal workers and permit holders still moved (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "PL"
+start = "2021-06-01"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Reopened with vaccination/test/quarantine conditions varying by state (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "PL"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Visa-free regime unchanged; EU Council Implementing Decision 2022/382 of 4 Mar 2022 (temporary protection) confirmed by web search"
+notes = "From 24 Feb 2022 Ukraine bars most men 18-60 from leaving (martial law) - NOT modelled in schema; see temporary_protection paths"
+
+[[visa_rule]]
+from = "UA"
+to = "DE"
+start = "2019-01-01"
+end = "2020-03-16"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "real"
+source = "Schengen visa waiver for Ukrainian biometric passports from 11 Jun 2017, 90/180 days, no work (confirmed via web search: Kyiv Post, Swedish MFA, EMN Belgium)"
+notes = "Short stay only; employment needs permit/declaration (see residence paths)"
+
+[[visa_rule]]
+from = "UA"
+to = "DE"
+start = "2020-03-17"
+end = "2021-05-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "EU external border closed to non-essential travel; Ukraine not on EU safe list in 2020; seasonal workers and permit holders still moved (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "DE"
+start = "2021-06-01"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Reopened with vaccination/test/quarantine conditions varying by state (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "DE"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Visa-free regime unchanged; EU Council Implementing Decision 2022/382 of 4 Mar 2022 (temporary protection) confirmed by web search"
+notes = "From 24 Feb 2022 Ukraine bars most men 18-60 from leaving (martial law) - NOT modelled in schema; see temporary_protection paths"
+
+[[visa_rule]]
+from = "UA"
+to = "CZ"
+start = "2019-01-01"
+end = "2020-03-16"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "real"
+source = "Schengen visa waiver for Ukrainian biometric passports from 11 Jun 2017, 90/180 days, no work (confirmed via web search: Kyiv Post, Swedish MFA, EMN Belgium)"
+notes = "Short stay only; employment needs permit/declaration (see residence paths)"
+
+[[visa_rule]]
+from = "UA"
+to = "CZ"
+start = "2020-03-17"
+end = "2021-05-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "EU external border closed to non-essential travel; Ukraine not on EU safe list in 2020; seasonal workers and permit holders still moved (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "CZ"
+start = "2021-06-01"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Reopened with vaccination/test/quarantine conditions varying by state (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "CZ"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Visa-free regime unchanged; EU Council Implementing Decision 2022/382 of 4 Mar 2022 (temporary protection) confirmed by web search"
+notes = "From 24 Feb 2022 Ukraine bars most men 18-60 from leaving (martial law) - NOT modelled in schema; see temporary_protection paths"
+
+[[visa_rule]]
+from = "UA"
+to = "ES"
+start = "2019-01-01"
+end = "2020-03-16"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "real"
+source = "Schengen visa waiver for Ukrainian biometric passports from 11 Jun 2017, 90/180 days, no work (confirmed via web search: Kyiv Post, Swedish MFA, EMN Belgium)"
+notes = "Short stay only; employment needs permit/declaration (see residence paths)"
+
+[[visa_rule]]
+from = "UA"
+to = "ES"
+start = "2020-03-17"
+end = "2021-05-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "EU external border closed to non-essential travel; Ukraine not on EU safe list in 2020; seasonal workers and permit holders still moved (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "ES"
+start = "2021-06-01"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Reopened with vaccination/test/quarantine conditions varying by state (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "ES"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Visa-free regime unchanged; EU Council Implementing Decision 2022/382 of 4 Mar 2022 (temporary protection) confirmed by web search"
+notes = "From 24 Feb 2022 Ukraine bars most men 18-60 from leaving (martial law) - NOT modelled in schema; see temporary_protection paths"
+
+[[visa_rule]]
+from = "UA"
+to = "IT"
+start = "2019-01-01"
+end = "2020-03-16"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "real"
+source = "Schengen visa waiver for Ukrainian biometric passports from 11 Jun 2017, 90/180 days, no work (confirmed via web search: Kyiv Post, Swedish MFA, EMN Belgium)"
+notes = "Short stay only; employment needs permit/declaration (see residence paths)"
+
+[[visa_rule]]
+from = "UA"
+to = "IT"
+start = "2020-03-17"
+end = "2021-05-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "EU external border closed to non-essential travel; Ukraine not on EU safe list in 2020; seasonal workers and permit holders still moved (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "IT"
+start = "2021-06-01"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Reopened with vaccination/test/quarantine conditions varying by state (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "IT"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Visa-free regime unchanged; EU Council Implementing Decision 2022/382 of 4 Mar 2022 (temporary protection) confirmed by web search"
+notes = "From 24 Feb 2022 Ukraine bars most men 18-60 from leaving (martial law) - NOT modelled in schema; see temporary_protection paths"
+
+[[visa_rule]]
+from = "UA"
+to = "FR"
+start = "2019-01-01"
+end = "2020-03-16"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "real"
+source = "Schengen visa waiver for Ukrainian biometric passports from 11 Jun 2017, 90/180 days, no work (confirmed via web search: Kyiv Post, Swedish MFA, EMN Belgium)"
+notes = "Short stay only; employment needs permit/declaration (see residence paths)"
+
+[[visa_rule]]
+from = "UA"
+to = "FR"
+start = "2020-03-17"
+end = "2021-05-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "EU external border closed to non-essential travel; Ukraine not on EU safe list in 2020; seasonal workers and permit holders still moved (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "FR"
+start = "2021-06-01"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Reopened with vaccination/test/quarantine conditions varying by state (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "FR"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Visa-free regime unchanged; EU Council Implementing Decision 2022/382 of 4 Mar 2022 (temporary protection) confirmed by web search"
+notes = "From 24 Feb 2022 Ukraine bars most men 18-60 from leaving (martial law) - NOT modelled in schema; see temporary_protection paths"
+
+[[visa_rule]]
+from = "UA"
+to = "NL"
+start = "2019-01-01"
+end = "2020-03-16"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "real"
+source = "Schengen visa waiver for Ukrainian biometric passports from 11 Jun 2017, 90/180 days, no work (confirmed via web search: Kyiv Post, Swedish MFA, EMN Belgium)"
+notes = "Short stay only; employment needs permit/declaration (see residence paths)"
+
+[[visa_rule]]
+from = "UA"
+to = "NL"
+start = "2020-03-17"
+end = "2021-05-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "EU external border closed to non-essential travel; Ukraine not on EU safe list in 2020; seasonal workers and permit holders still moved (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "NL"
+start = "2021-06-01"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Reopened with vaccination/test/quarantine conditions varying by state (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "NL"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Visa-free regime unchanged; EU Council Implementing Decision 2022/382 of 4 Mar 2022 (temporary protection) confirmed by web search"
+notes = "From 24 Feb 2022 Ukraine bars most men 18-60 from leaving (martial law) - NOT modelled in schema; see temporary_protection paths"
+
+[[visa_rule]]
+from = "UA"
+to = "SE"
+start = "2019-01-01"
+end = "2020-03-16"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "real"
+source = "Schengen visa waiver for Ukrainian biometric passports from 11 Jun 2017, 90/180 days, no work (confirmed via web search: Kyiv Post, Swedish MFA, EMN Belgium)"
+notes = "Short stay only; employment needs permit/declaration (see residence paths)"
+
+[[visa_rule]]
+from = "UA"
+to = "SE"
+start = "2020-03-17"
+end = "2021-05-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "EU external border closed to non-essential travel; Ukraine not on EU safe list in 2020; seasonal workers and permit holders still moved (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "SE"
+start = "2021-06-01"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Reopened with vaccination/test/quarantine conditions varying by state (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "SE"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Visa-free regime unchanged; EU Council Implementing Decision 2022/382 of 4 Mar 2022 (temporary protection) confirmed by web search"
+notes = "From 24 Feb 2022 Ukraine bars most men 18-60 from leaving (martial law) - NOT modelled in schema; see temporary_protection paths"
+
+[[visa_rule]]
+from = "UA"
+to = "LT"
+start = "2019-01-01"
+end = "2020-03-16"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "real"
+source = "Schengen visa waiver for Ukrainian biometric passports from 11 Jun 2017, 90/180 days, no work (confirmed via web search: Kyiv Post, Swedish MFA, EMN Belgium)"
+notes = "Short stay only; employment needs permit/declaration (see residence paths)"
+
+[[visa_rule]]
+from = "UA"
+to = "LT"
+start = "2020-03-17"
+end = "2021-05-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "EU external border closed to non-essential travel; Ukraine not on EU safe list in 2020; seasonal workers and permit holders still moved (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "LT"
+start = "2021-06-01"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Reopened with vaccination/test/quarantine conditions varying by state (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "LT"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Visa-free regime unchanged; EU Council Implementing Decision 2022/382 of 4 Mar 2022 (temporary protection) confirmed by web search"
+notes = "From 24 Feb 2022 Ukraine bars most men 18-60 from leaving (martial law) - NOT modelled in schema; see temporary_protection paths"
+
+[[visa_rule]]
+from = "UA"
+to = "PT"
+start = "2019-01-01"
+end = "2020-03-16"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "real"
+source = "Schengen visa waiver for Ukrainian biometric passports from 11 Jun 2017, 90/180 days, no work (confirmed via web search: Kyiv Post, Swedish MFA, EMN Belgium)"
+notes = "Short stay only; employment needs permit/declaration (see residence paths)"
+
+[[visa_rule]]
+from = "UA"
+to = "PT"
+start = "2020-03-17"
+end = "2021-05-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "EU external border closed to non-essential travel; Ukraine not on EU safe list in 2020; seasonal workers and permit holders still moved (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "PT"
+start = "2021-06-01"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Reopened with vaccination/test/quarantine conditions varying by state (not modelled)"
+
+[[visa_rule]]
+from = "UA"
+to = "PT"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Visa-free regime unchanged; EU Council Implementing Decision 2022/382 of 4 Mar 2022 (temporary protection) confirmed by web search"
+notes = "From 24 Feb 2022 Ukraine bars most men 18-60 from leaving (martial law) - NOT modelled in schema; see temporary_protection paths"
+
+[[visa_rule]]
+from = "UA"
+to = "TR"
+start = "2019-01-01"
+end = "2020-03-16"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Turkey-Ukraine visa waiver (90 days in 180) in force since 2012; author recollection, not re-verified"
+notes = "Residence/work permit needed for longer stay"
+
+[[visa_rule]]
+from = "UA"
+to = "TR"
+start = "2020-03-17"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Flights suspended"
+
+[[visa_rule]]
+from = "UA"
+to = "TR"
+start = "2020-06-15"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Tourist short-term residence (ikamet) widely used by Ukrainians from 2022 - see path"
+
+[[visa_rule]]
+from = "UA"
+to = "AE"
+start = "2019-01-01"
+end = "2020-03-16"
+entry = "visa_free"
+stay_days = 30
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Visa-on-arrival for Ukrainians believed free for 30 days (extendable); could be 90 days - author estimate; NOT verified"
+notes = "Verify stay length"
+
+[[visa_rule]]
+from = "UA"
+to = "AE"
+start = "2020-03-17"
+end = "2020-07-06"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Flights suspended; Dubai reopened to tourists 7 Jul 2020 (recollection)"
+
+[[visa_rule]]
+from = "UA"
+to = "AE"
+start = "2020-07-07"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 30
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "PCR test conditions not modelled"
+
+[[visa_rule]]
+from = "UA"
+to = "GE"
+start = "2019-01-01"
+end = "2020-03-17"
+entry = "visa_free"
+stay_days = 360
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Georgia lets Ukrainians stay up to 1 year visa-free; author recollection, not re-verified"
+notes = "Border runs reset the clock; work needs permit in principle"
+
+[[visa_rule]]
+from = "UA"
+to = "GE"
+start = "2020-03-18"
+end = "2021-02-28"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Georgia closed to foreigners; partial reopening via flights in early 2021"
+
+[[visa_rule]]
+from = "UA"
+to = "GE"
+start = "2021-03-01"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 360
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Test/quarantine conditions not modelled"
+
+[[visa_rule]]
+from = "UA"
+to = "IL"
+start = "2019-01-01"
+end = "2020-03-17"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Israel-Ukraine visa waiver since 2011 (90 days); author recollection, not re-verified"
+notes = "Entry can be refused at the border (return risk ~ few %), not modelled"
+
+[[visa_rule]]
+from = "UA"
+to = "IL"
+start = "2020-03-18"
+end = "2021-10-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Israel closed to non-citizens; tourists readmitted from Nov 2021 (recollection)"
+
+[[visa_rule]]
+from = "UA"
+to = "IL"
+start = "2021-11-01"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "After Feb 2022 Israel capped Ukrainian entries/quotas for non-Jewish arrivals; not modelled"
+
+[[visa_rule]]
+from = "UA"
+to = "EG"
+start = "2019-01-01"
+end = "2020-03-18"
+entry = "evisa"
+stay_days = 30
+work_allowed = false
+visa_fee_uah = 646.0
+visa_processing_days = 0
+visa_base_success = 0.98
+provenance = "derived"
+source = "Visa on arrival 25 USD for Ukrainians (30 days); author recollection, not re-verified"
+notes = "Free 15-day Sinai-only stamp for South Sinai (not Hurghada)"
+
+[[visa_rule]]
+from = "UA"
+to = "EG"
+start = "2020-03-19"
+end = "2020-06-30"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "International flights suspended"
+
+[[visa_rule]]
+from = "UA"
+to = "EG"
+start = "2020-07-01"
+end = "9999-12-31"
+entry = "evisa"
+stay_days = 30
+work_allowed = false
+visa_fee_uah = 646.0
+visa_processing_days = 0
+visa_base_success = 0.98
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Charter flights from Ukraine stop after 24 Feb 2022 (airspace closed)"
+
+[[visa_rule]]
+from = "UA"
+to = "TH"
+start = "2019-01-01"
+end = "2019-04-13"
+entry = "evisa"
+stay_days = 15
+work_allowed = false
+visa_fee_uah = 1620.0
+visa_processing_days = 0
+visa_base_success = 0.97
+provenance = "derived"
+source = "Visa on arrival (2000 THB, 15 days) for Ukrainians pre-Apr 2019; author recollection; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "UA"
+to = "TH"
+start = "2019-04-14"
+end = "2020-03-25"
+entry = "visa_free"
+stay_days = 30
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "real"
+source = "Thailand visa-free for Ukrainians from 14 Apr 2019, up to 30 days (confirmed via web search)"
+notes = ""
+
+[[visa_rule]]
+from = "UA"
+to = "TH"
+start = "2020-03-26"
+end = "2021-10-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Thailand closed to foreign tourists; Sandbox/Test-and-Go from mid/late 2021"
+
+[[visa_rule]]
+from = "UA"
+to = "TH"
+start = "2021-11-01"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 30
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Thailand Pass/insurance requirements not modelled"
+
+[[visa_rule]]
+from = "UA"
+to = "JP"
+start = "2019-01-01"
+end = "2020-04-02"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 700.0
+visa_processing_days = 7
+visa_base_success = 0.85
+provenance = "placeholder"
+source = "Tourist visa fee ~3000 JPY; Japanese embassy processing ~5 working days; author estimate; NOT verified"
+notes = "Japan requires visa for Ukrainians; guarantor/itinerary documents"
+
+[[visa_rule]]
+from = "UA"
+to = "JP"
+start = "2020-04-03"
+end = "2022-06-09"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Entry ban on foreign nationals; special admission of Ukrainian evacuees from March 2022 (see path)"
+
+[[visa_rule]]
+from = "UA"
+to = "JP"
+start = "2022-06-10"
+end = "9999-12-31"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 700.0
+visa_processing_days = 14
+visa_base_success = 0.7
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Tourism resumed only gradually (package tours first)"
+
+[[visa_rule]]
+from = "UA"
+to = "RU"
+start = "2019-01-01"
+end = "2020-03-17"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Russia-Ukraine visa-free (CIS agreement) until closure; Ukrainian men 16-60 entry-restricted for Russians in Nov-Dec 2018 martial law; author recollection; NOT verified"
+notes = "Registration/migration card rules not modelled"
+
+[[visa_rule]]
+from = "UA"
+to = "RU"
+start = "2020-03-18"
+end = "9999-12-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine cut air/rail/bus links with Russia in Mar 2020; full-scale war from 24 Feb 2022 (formally still visa-free on Russia side); author synthesis; NOT verified"
+notes = "Reachable only via third countries/Belarus; treat as closed for residents"
+
+[[visa_rule]]
+from = "UA"
+to = "BY"
+start = "2019-01-01"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Belarus-Ukraine visa-free regime; author recollection; NOT verified"
+notes = "Land border partially restricted in 2020-21 (COVID); not modelled"
+
+[[visa_rule]]
+from = "UA"
+to = "BY"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Belarus used as staging ground for invasion; Ukrainian border closed; author synthesis; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "UA"
+to = "CN"
+start = "2019-01-01"
+end = "2020-03-27"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 800.0
+visa_processing_days = 7
+visa_base_success = 0.9
+provenance = "placeholder"
+source = "Chinese L/Z visa for Ukrainians (~30 USD); author estimate; NOT verified"
+notes = "Transit 144h visa-free window not modelled"
+
+[[visa_rule]]
+from = "UA"
+to = "CN"
+start = "2020-03-28"
+end = "2023-03-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "China suspended entry of foreigners with visas from 28 Mar 2020; resumed visas Mar 2023"
+
+[[visa_rule]]
+from = "UA"
+to = "CN"
+start = "2023-03-15"
+end = "9999-12-31"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 800.0
+visa_processing_days = 10
+visa_base_success = 0.85
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "UA"
+to = "IN"
+start = "2019-01-01"
+end = "2020-03-12"
+entry = "evisa"
+stay_days = 30
+work_allowed = false
+visa_fee_uah = 646.0
+visa_processing_days = 4
+visa_base_success = 0.95
+provenance = "derived"
+source = "India e-Tourist visa available to Ukrainians (~25 USD, 30 days); author recollection; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "UA"
+to = "IN"
+start = "2020-03-13"
+end = "2022-11-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "All tourist visas suspended 2020-21; e-visa restored for ~150 countries Nov 2022 (recollection)"
+
+[[visa_rule]]
+from = "UA"
+to = "IN"
+start = "2022-11-15"
+end = "9999-12-31"
+entry = "evisa"
+stay_days = 30
+work_allowed = false
+visa_fee_uah = 646.0
+visa_processing_days = 4
+visa_base_success = 0.93
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "UA"
+to = "NG"
+start = "2019-01-01"
+end = "2020-03-22"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 2585.0
+visa_processing_days = 14
+visa_base_success = 0.8
+provenance = "placeholder"
+source = "Nigeria visa ~100 USD, embassy processing; author estimate; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "UA"
+to = "NG"
+start = "2020-03-23"
+end = "2020-09-04"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Airports closed"
+
+[[visa_rule]]
+from = "UA"
+to = "NG"
+start = "2020-09-05"
+end = "9999-12-31"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 2585.0
+visa_processing_days = 14
+visa_base_success = 0.8
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "UA"
+to = "BR"
+start = "2019-01-01"
+end = "2020-03-28"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Brazil-Ukraine visa waiver (90 days); author recollection; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "UA"
+to = "BR"
+start = "2020-03-29"
+end = "2020-07-28"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Air entry for foreigners banned"
+
+[[visa_rule]]
+from = "UA"
+to = "BR"
+start = "2020-07-29"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "UA"
+to = "GB"
+start = "2019-01-01"
+end = "2022-02-23"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 3135.0
+visa_processing_days = 21
+visa_base_success = 0.85
+provenance = "derived"
+source = "UK Standard Visitor visa 95 GBP (6 months), ~3 weeks; author recollection of gov.uk; NOT verified; refusal rate placeholder"
+notes = "COVID 2020 visa centre suspensions not modelled separately"
+
+[[visa_rule]]
+from = "UA"
+to = "GB"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 3800.0
+visa_processing_days = 30
+visa_base_success = 0.8
+provenance = "placeholder"
+source = "Visitor visa still required; Ukrainian centres closed after 24 Feb 2022, applications via Poland/Moldova; author synthesis; NOT verified"
+notes = "Humanitarian routes: see residence paths (Ukraine Family Scheme, Homes for Ukraine)"
+
+[[visa_rule]]
+from = "UA"
+to = "US"
+start = "2019-01-01"
+end = "2020-03-17"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 4136.0
+visa_processing_days = 45
+visa_base_success = 0.65
+provenance = "derived"
+source = "B1/B2 fee 160 USD (author recollection); Kyiv embassy wait ~1-2 months; refusal rate placeholder; NOT verified"
+notes = "Ukrainian B-visa refusal rate ~30-40% (estimate)"
+
+[[visa_rule]]
+from = "UA"
+to = "US"
+start = "2020-03-18"
+end = "2020-12-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Consular services suspended; Presidential entry bans"
+
+[[visa_rule]]
+from = "UA"
+to = "US"
+start = "2021-01-01"
+end = "2022-02-23"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 4136.0
+visa_processing_days = 180
+visa_base_success = 0.6
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Large interview backlogs"
+
+[[visa_rule]]
+from = "UA"
+to = "US"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 5170.0
+visa_processing_days = 365
+visa_base_success = 0.45
+provenance = "placeholder"
+source = "Kyiv embassy closed; visa services moved (Warsaw); author synthesis; NOT verified"
+notes = "See path us_u4u for the humanitarian route"
+
+[[visa_rule]]
+from = "UA"
+to = "CA"
+start = "2019-01-01"
+end = "2020-03-17"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 3600.0
+visa_processing_days = 30
+visa_base_success = 0.75
+provenance = "derived"
+source = "TRV 100 CAD + biometrics 85 CAD (author recollection); NOT verified; refusal rate placeholder"
+notes = ""
+
+[[visa_rule]]
+from = "UA"
+to = "CA"
+start = "2020-03-18"
+end = "2021-09-06"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Non-essential travel banned; borders reopened to fully vaccinated 7 Sep 2021 (recollection)"
+
+[[visa_rule]]
+from = "UA"
+to = "CA"
+start = "2021-09-07"
+end = "2022-03-16"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 3600.0
+visa_processing_days = 90
+visa_base_success = 0.6
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "Processing backlog"
+
+[[visa_rule]]
+from = "UA"
+to = "CA"
+start = "2022-03-17"
+end = "2023-07-15"
+entry = "evisa"
+stay_days = 1095
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 14
+visa_base_success = 0.9
+provenance = "real"
+source = "CUAET launched 17 Mar 2022; overseas application intake closed 15 Jul 2023 (IRCC, confirmed via web search); success/processing author estimate"
+notes = "Fee-free; open work permit up to 3 years (see path ca_cuaet); stay_days ~ permit validity"
+
+[[visa_rule]]
+from = "UA"
+to = "CA"
+start = "2023-07-16"
+end = "9999-12-31"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 3600.0
+visa_processing_days = 60
+visa_base_success = 0.65
+provenance = "placeholder"
+source = "After CUAET intake closed ordinary TRV applies; author synthesis; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "PL"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "PL"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "PL"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "PL"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "DE"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "DE"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "DE"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "DE"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "CZ"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "CZ"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "CZ"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "CZ"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "GB"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "GB"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "GB"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "GB"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "US"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "US"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "US"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "US"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "CA"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "CA"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "CA"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "CA"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "FR"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "FR"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "FR"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "FR"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "IT"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "IT"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "IT"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "IT"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "ES"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "ES"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "ES"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "ES"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "NL"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "NL"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "NL"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "NL"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "SE"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "SE"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "SE"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "SE"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "LT"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "LT"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "LT"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "LT"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "PT"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "PT"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "PT"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "PT"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "TR"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "TR"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "TR"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "TR"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "IL"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "IL"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "IL"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "IL"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "GE"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "GE"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "GE"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "GE"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "JP"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "JP"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "JP"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "JP"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "BR"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "BR"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "BR"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "BR"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "AE"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "AE"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "AE"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "AE"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Foreigners could keep entering by land under martial law (airspace closed); author synthesis; NOT verified"
+notes = "Land only; extreme danger; practically for volunteers, soldiers, journalists"
+
+[[visa_rule]]
+from = "CN"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "evisa"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 2200.0
+visa_processing_days = 10
+visa_base_success = 0.9
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "CN"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "CN"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "evisa"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 2200.0
+visa_processing_days = 10
+visa_base_success = 0.9
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "CN"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "eVisa services suspended and airspace closed after 24 Feb 2022; author synthesis; NOT verified"
+notes = "Humanitarian/volunteer entries exist but not modelled"
+
+[[visa_rule]]
+from = "IN"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "evisa"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 2200.0
+visa_processing_days = 10
+visa_base_success = 0.8
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "IN"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "IN"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "evisa"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 2200.0
+visa_processing_days = 10
+visa_base_success = 0.8
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "IN"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "eVisa services suspended and airspace closed after 24 Feb 2022; author synthesis; NOT verified"
+notes = "Humanitarian/volunteer entries exist but not modelled"
+
+[[visa_rule]]
+from = "NG"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "evisa"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 2200.0
+visa_processing_days = 10
+visa_base_success = 0.55
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "NG"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "NG"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "evisa"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 2200.0
+visa_processing_days = 10
+visa_base_success = 0.55
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "NG"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "eVisa services suspended and airspace closed after 24 Feb 2022; author synthesis; NOT verified"
+notes = "Humanitarian/volunteer entries exist but not modelled"
+
+[[visa_rule]]
+from = "EG"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "evisa"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 2200.0
+visa_processing_days = 10
+visa_base_success = 0.85
+provenance = "derived"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Work/study needs permit"
+
+[[visa_rule]]
+from = "EG"
+to = "UA"
+start = "2020-03-16"
+end = "2020-06-14"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Ukraine closed border to foreigners 16 Mar 2020; author recollection; NOT verified"
+notes = "COVID"
+
+[[visa_rule]]
+from = "EG"
+to = "UA"
+start = "2020-06-15"
+end = "2022-02-23"
+entry = "evisa"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 2200.0
+visa_processing_days = 10
+visa_base_success = 0.85
+provenance = "placeholder"
+source = "Ukrainian visa policy (visa waiver for 90 days / e-visa since 2016); author recollection; NOT verified"
+notes = "Insurance/test conditions not modelled"
+
+[[visa_rule]]
+from = "EG"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "eVisa services suspended and airspace closed after 24 Feb 2022; author synthesis; NOT verified"
+notes = "Humanitarian/volunteer entries exist but not modelled"
+
+[[visa_rule]]
+from = "RU"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "Ukraine kept visa-free for Russians (with foreign passport from 2015, entry restrictions for men 16-60 during Nov-Dec 2018 martial law); author recollection; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "RU"
+to = "UA"
+start = "2020-03-16"
+end = "9999-12-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "Border and transport links closed Mar 2020; full invasion 2022; author synthesis; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "BY"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author recollection; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "BY"
+to = "UA"
+start = "2020-03-16"
+end = "2022-02-23"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis; NOT verified"
+notes = "Land border restricted in 2020-21 COVID, treat as closed"
+
+[[visa_rule]]
+from = "BY"
+to = "UA"
+start = "2022-02-24"
+end = "9999-12-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "TH"
+to = "UA"
+start = "2019-01-01"
+end = "2020-03-15"
+entry = "evisa"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 2200.0
+visa_processing_days = 10
+visa_base_success = 0.9
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "TH"
+to = "UA"
+start = "2020-03-16"
+end = "9999-12-31"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author estimate; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "PL"
+to = "DE"
+start = "2019-01-01"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 36500
+work_allowed = true
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "EU free movement of workers (Directive 2004/38); author recollection"
+notes = "Registration (Anmeldung) required; COVID intra-EU limits not modelled"
+
+[[visa_rule]]
+from = "DE"
+to = "PL"
+start = "2019-01-01"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 36500
+work_allowed = true
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "EU free movement; author recollection"
+notes = ""
+
+[[visa_rule]]
+from = "PL"
+to = "GB"
+start = "2019-01-01"
+end = "2020-12-31"
+entry = "visa_free"
+stay_days = 36500
+work_allowed = true
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "EU citizens could live/work in UK until end of Brexit transition (31 Dec 2020); author recollection"
+notes = "Settled status scheme for those resident before 2021"
+
+[[visa_rule]]
+from = "PL"
+to = "GB"
+start = "2021-01-01"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 180
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Post-Brexit: visitor 6 months, no work; author recollection"
+notes = "Work needs Skilled Worker visa"
+
+[[visa_rule]]
+from = "GB"
+to = "PL"
+start = "2019-01-01"
+end = "2020-12-31"
+entry = "visa_free"
+stay_days = 36500
+work_allowed = true
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "UK citizens as EU citizens until Brexit transition ended; author recollection"
+notes = ""
+
+[[visa_rule]]
+from = "GB"
+to = "PL"
+start = "2021-01-01"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Post-Brexit Schengen 90/180; author recollection"
+notes = ""
+
+[[visa_rule]]
+from = "US"
+to = "PL"
+start = "2019-01-01"
+end = "2020-03-16"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Schengen waiver for US citizens; author recollection"
+notes = ""
+
+[[visa_rule]]
+from = "US"
+to = "PL"
+start = "2020-03-17"
+end = "2021-06-30"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = "EU did not list US as safe in 2020"
+
+[[visa_rule]]
+from = "US"
+to = "PL"
+start = "2021-07-01"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "US"
+to = "DE"
+start = "2019-01-01"
+end = "2020-03-16"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "derived"
+source = "Schengen waiver for US citizens; author recollection"
+notes = ""
+
+[[visa_rule]]
+from = "US"
+to = "DE"
+start = "2020-03-17"
+end = "2021-06-30"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "US"
+to = "DE"
+start = "2021-07-01"
+end = "9999-12-31"
+entry = "visa_free"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 1.0
+provenance = "placeholder"
+source = "author synthesis of 2020-21 COVID border measures from memory; dates approximate, exemptions (workers, students, residents) not modelled; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "DE"
+to = "US"
+start = "2019-01-01"
+end = "2020-03-13"
+entry = "evisa"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 364.0
+visa_processing_days = 0
+visa_base_success = 0.98
+provenance = "derived"
+source = "ESTA (VWP) 14 USD; author recollection"
+notes = "Entry can be denied at border; ~2%"
+
+[[visa_rule]]
+from = "DE"
+to = "US"
+start = "2020-03-14"
+end = "2021-11-07"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "US Presidential proclamation banned Schengen travellers 14 Mar 2020 - 8 Nov 2021; author recollection; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "DE"
+to = "US"
+start = "2021-11-08"
+end = "9999-12-31"
+entry = "evisa"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 364.0
+visa_processing_days = 0
+visa_base_success = 0.98
+provenance = "placeholder"
+source = "author recollection; NOT verified"
+notes = "Vaccination required"
+
+[[visa_rule]]
+from = "PL"
+to = "US"
+start = "2019-01-01"
+end = "2019-11-10"
+entry = "visa_required"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 4136.0
+visa_processing_days = 30
+visa_base_success = 0.7
+provenance = "placeholder"
+source = "Poland joined US Visa Waiver Program 11 Nov 2019 (author recollection; NOT verified); before that B visa required"
+notes = ""
+
+[[visa_rule]]
+from = "PL"
+to = "US"
+start = "2019-11-11"
+end = "2020-03-13"
+entry = "evisa"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 364.0
+visa_processing_days = 0
+visa_base_success = 0.98
+provenance = "placeholder"
+source = "author recollection; NOT verified"
+notes = ""
+
+[[visa_rule]]
+from = "PL"
+to = "US"
+start = "2020-03-14"
+end = "2021-11-07"
+entry = "closed"
+stay_days = 0
+work_allowed = false
+visa_fee_uah = 0.0
+visa_processing_days = 0
+visa_base_success = 0.0
+provenance = "placeholder"
+source = "as for DE"
+notes = ""
+
+[[visa_rule]]
+from = "PL"
+to = "US"
+start = "2021-11-08"
+end = "9999-12-31"
+entry = "evisa"
+stay_days = 90
+work_allowed = false
+visa_fee_uah = 364.0
+visa_processing_days = 0
+visa_base_success = 0.98
+provenance = "placeholder"
+source = "author recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "pl_work_declaration"
+to = "PL"
+from_countries = ["UA"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 10
+fee_uah = 0.0
+processing_months = 0.3
+base_success = 0.9
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "derived"
+source = "Polish employer declaration (oswiadczenie) for Ukrainians, 6 months in 12; author recollection of Polish law; NOT verified"
+notes = "Employer registers declaration at PUP; no residence rights; can bridge to permit"
+
+[[residence_path]]
+id = "pl_work_permit"
+to = "PL"
+from_countries = ["UA"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { pl = 0.0 }
+min_skill = 20
+fee_uah = 4300.0
+processing_months = 3.0
+base_success = 0.8
+years_to_permanent = 5.0
+years_to_citizenship = 8.0
+allows_work = true
+provenance = "derived"
+source = "Type A work permit + temporary residence card (~640 PLN); author recollection; NOT verified"
+notes = "Residence card (karta pobytu) 1-3 years, renewable"
+
+[[residence_path]]
+id = "pl_student"
+to = "PL"
+from_countries = ["UA"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 56000.0
+needs_languages = { pl = 0.0 }
+min_skill = 50
+fee_uah = 2300.0
+processing_months = 2.0
+base_success = 0.85
+years_to_permanent = 5.0
+years_to_citizenship = 8.0
+allows_work = true
+provenance = "derived"
+source = "Student visa/residence ~340 PLN; funds ~701 PLN/month; author recollection; NOT verified"
+notes = "English-language programmes exist; work allowed"
+
+[[residence_path]]
+id = "pl_family"
+to = "PL"
+from_countries = ["*"]
+kind = "family"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 30000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 2300.0
+processing_months = 6.0
+base_success = 0.8
+years_to_permanent = 3.0
+years_to_citizenship = 8.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Reunification with Polish citizen/resident; requires family attribute"
+
+[[residence_path]]
+id = "pl_temp_protection"
+to = "PL"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-04"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 0.3
+base_success = 0.97
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "real"
+source = "Council Implementing Decision (EU) 2022/382 of 4 Mar 2022 and Polish special act of 12 Mar 2022 (confirmed via web search: EUR-Lex, EUAA, UNHCR); processing/success author estimate"
+notes = "PESEL, work and benefits access; legal stay extended repeatedly (to 30 Sep 2025 in one amendment found); applies to those who left Ukraine on/after 24 Feb 2022"
+
+[[residence_path]]
+id = "pl_citizenship"
+to = "PL"
+from_countries = ["*"]
+kind = "citizenship"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = { pl = 0.6 }
+min_skill = 0
+fee_uah = 1500.0
+processing_months = 24.0
+base_success = 0.85
+years_to_permanent = 0.0
+years_to_citizenship = 8.0
+allows_work = true
+provenance = "derived"
+source = "Polish naturalisation (3 years permanent residence, B1 Polish); fee ~219 PLN; author recollection; NOT verified"
+notes = "Dual citizenship allowed by Poland, forbidden de jure by Ukraine - see notes"
+
+[[residence_path]]
+id = "de_blue_card"
+to = "DE"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { en = 0.5 }
+min_skill = 70
+fee_uah = 5065.0
+processing_months = 2.0
+base_success = 0.85
+years_to_permanent = 2.75
+years_to_citizenship = 8.0
+allows_work = true
+provenance = "derived"
+source = "EU Blue Card Germany (salary threshold ~55,200 EUR / 43,056 shortage in 2019); fee ~100 EUR + visa; author recollection; NOT verified"
+notes = "Needs recognised degree (anabin); settlement after 33 months, 21 with B1 German"
+
+[[residence_path]]
+id = "de_job_seeker"
+to = "DE"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 165000.0
+needs_languages = { en = 0.4 }
+min_skill = 70
+fee_uah = 2170.0
+processing_months = 2.0
+base_success = 0.7
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = false
+provenance = "derived"
+source = "Job seeker visa 6 months, funds ~ 947 EUR/month; author recollection; NOT verified"
+notes = "No work during search; converts to Blue Card/work visa"
+
+[[residence_path]]
+id = "de_student"
+to = "DE"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 250000.0
+needs_languages = { de = 0.5 }
+min_skill = 50
+fee_uah = 2170.0
+processing_months = 3.0
+base_success = 0.75
+years_to_permanent = 6.0
+years_to_citizenship = 8.0
+allows_work = true
+provenance = "derived"
+source = "Blocked account ~8,700 EUR/year; visa 75 EUR; author recollection; NOT verified"
+notes = "German-taught programmes need B2/C1; many Master programmes in English"
+
+[[residence_path]]
+id = "de_ausbildung"
+to = "DE"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { de = 0.5 }
+min_skill = 20
+fee_uah = 2170.0
+processing_months = 3.0
+base_success = 0.7
+years_to_permanent = 4.0
+years_to_citizenship = 8.0
+allows_work = true
+provenance = "derived"
+source = "Vocational training visa; B1 German typical; author recollection; NOT verified"
+notes = "Paid apprenticeship (~900 EUR/month)"
+
+[[residence_path]]
+id = "de_skilled_worker_2020"
+to = "DE"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2020-03-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { de = 0.5 }
+min_skill = 50
+fee_uah = 2170.0
+processing_months = 3.0
+base_success = 0.7
+years_to_permanent = 4.0
+years_to_citizenship = 8.0
+allows_work = true
+provenance = "derived"
+source = "Skilled Immigration Act in force 1 Mar 2020; author recollection; NOT verified"
+notes = "Qualified vocational workers with recognised qualification and job offer"
+
+[[residence_path]]
+id = "de_family"
+to = "DE"
+from_countries = ["*"]
+kind = "family"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = { de = 0.2 }
+min_skill = 0
+fee_uah = 2900.0
+processing_months = 4.0
+base_success = 0.85
+years_to_permanent = 3.0
+years_to_citizenship = 3.0
+allows_work = true
+provenance = "derived"
+source = "Spouse of German citizen; A1 German; author recollection; NOT verified"
+notes = "Naturalisation after 3 yrs residence/2 yrs marriage"
+
+[[residence_path]]
+id = "de_temp_protection"
+to = "DE"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-04"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 1.0
+base_success = 0.97
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "real"
+source = "Council Implementing Decision (EU) 2022/382, 4 Mar 2022 (confirmed via web search); German par. 24 AufenthG; processing/success author estimate"
+notes = "Residence permit under par.24; Buergergeld from mid-2022 (author recollection)"
+
+[[residence_path]]
+id = "de_asylum"
+to = "DE"
+from_countries = ["BY", "RU", "TR", "NG", "CN", "IN", "EG"]
+kind = "asylum"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 12.0
+base_success = 0.3
+years_to_permanent = 5.0
+years_to_citizenship = 8.0
+allows_work = false
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Generic asylum; Ukrainians pre-2022 had ~0 recognition"
+
+[[residence_path]]
+id = "de_citizenship"
+to = "DE"
+from_countries = ["*"]
+kind = "citizenship"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = { de = 0.6 }
+min_skill = 0
+fee_uah = 3500.0
+processing_months = 12.0
+base_success = 0.9
+years_to_permanent = 0.0
+years_to_citizenship = 8.0
+allows_work = true
+provenance = "derived"
+source = "Naturalisation after 8 years residence (7 with integration course) and B1/B2; dual citizenship generally disallowed in 2019-23; author recollection; NOT verified"
+notes = "Reform 2024 not in period"
+
+[[residence_path]]
+id = "cz_employee_card"
+to = "CZ"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 30
+fee_uah = 2825.0
+processing_months = 5.0
+base_success = 0.85
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "derived"
+source = "Employee card (zamestnanecka karta) fee ~2,500 CZK; long queue for Prague interview appointments; author recollection; NOT verified"
+notes = "Job must be on the vacancy register"
+
+[[residence_path]]
+id = "cz_regime_ukraine"
+to = "CZ"
+from_countries = ["UA"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 20
+fee_uah = 2000.0
+processing_months = 1.5
+base_success = 0.9
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "placeholder"
+source = "Czech 'Regime Ukraine' fast-track quota for Ukrainian workers (~10,000/yr, from 2019 expansion); author recollection; NOT verified"
+notes = "Quota-limited, accelerated 30-day processing"
+
+[[residence_path]]
+id = "cz_student"
+to = "CZ"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 60000.0
+needs_languages = { cs = 0.5 }
+min_skill = 50
+fee_uah = 3000.0
+processing_months = 3.0
+base_success = 0.75
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Czech-taught study free; English programmes paid"
+
+[[residence_path]]
+id = "cz_family"
+to = "CZ"
+from_countries = ["*"]
+kind = "family"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = { cs = 0.3 }
+min_skill = 0
+fee_uah = 2825.0
+processing_months = 4.0
+base_success = 0.85
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "cz_temp_protection"
+to = "CZ"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-04"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 0.5
+base_success = 0.97
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "real"
+source = "Council Implementing Decision (EU) 2022/382, 4 Mar 2022 (confirmed via web search); Czech Lex Ukrajina (21 Mar 2022, special long-term visa) author recollection"
+notes = "Special long-term visa then TP status; processing/success estimate"
+
+[[residence_path]]
+id = "gb_tier2_general"
+to = "GB"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "2020-11-30"
+needs_job_offer = true
+min_savings_uah = 31000.0
+needs_languages = { en = 0.6 }
+min_skill = 60
+fee_uah = 40000.0
+processing_months = 1.0
+base_success = 0.8
+years_to_permanent = 5.0
+years_to_citizenship = 6.0
+allows_work = true
+provenance = "derived"
+source = "Tier 2 (General) with CoS, salary >= 30,000 GBP; visa 610 GBP + health surcharge 200 GBP/yr; author recollection; NOT verified"
+notes = "Annual cap on CoS and Resident Labour Market Test"
+
+[[residence_path]]
+id = "gb_skilled_worker"
+to = "GB"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2020-12-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 31000.0
+needs_languages = { en = 0.6 }
+min_skill = 60
+fee_uah = 70000.0
+processing_months = 1.0
+base_success = 0.8
+years_to_permanent = 5.0
+years_to_citizenship = 6.0
+allows_work = true
+provenance = "derived"
+source = "Skilled Worker visa from 1 Dec 2020; author recollection; NOT verified"
+notes = "Salary threshold 25,600 GBP from 2021; post-2022 fees higher"
+
+[[residence_path]]
+id = "gb_student"
+to = "GB"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 450000.0
+needs_languages = { en = 0.6 }
+min_skill = 50
+fee_uah = 21500.0
+processing_months = 1.0
+base_success = 0.8
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "derived"
+source = "Tier 4/Student visa ~348 GBP + surcharge 300 GBP; maintenance ~1,015 GBP/month + tuition; author recollection; NOT verified"
+notes = "Graduate route from Jul 2021 not modelled separately"
+
+[[residence_path]]
+id = "gb_family_spouse"
+to = "GB"
+from_countries = ["*"]
+kind = "family"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 150000.0
+needs_languages = { en = 0.3 }
+min_skill = 0
+fee_uah = 50000.0
+processing_months = 3.0
+base_success = 0.8
+years_to_permanent = 5.0
+years_to_citizenship = 6.0
+allows_work = true
+provenance = "derived"
+source = "Spouse visa ~1,523 GBP + surcharge; income requirement 18,600 GBP; author recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "gb_ukraine_family_scheme"
+to = "GB"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-04"
+end = "2024-02-19"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 1.5
+base_success = 0.8
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "derived"
+source = "UK Ukraine Family Scheme; end 19 Feb 2024 found via web search, start date conflicting (4 Mar vs 30 Mar 2022); NOT verified"
+notes = "Requires family member settled in UK (family attribute)"
+
+[[residence_path]]
+id = "gb_homes_for_ukraine"
+to = "GB"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-18"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 1.0
+base_success = 0.85
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "derived"
+source = "Homes for Ukraine sponsorship scheme, 3-year visa (18 months from Feb 2024) - web search confirmed duration change; start 18 Mar 2022 author recollection (announced 14 Mar); NOT verified"
+notes = "Needs UK host; no route to settlement initially"
+
+[[residence_path]]
+id = "gb_citizenship"
+to = "GB"
+from_countries = ["*"]
+kind = "citizenship"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = { en = 0.6 }
+min_skill = 0
+fee_uah = 44000.0
+processing_months = 6.0
+base_success = 0.9
+years_to_permanent = 0.0
+years_to_citizenship = 6.0
+allows_work = true
+provenance = "derived"
+source = "Naturalisation after ILR + 12 months, fee ~1,330 GBP; author recollection; NOT verified"
+notes = "Life in the UK test"
+
+[[residence_path]]
+id = "us_h1b"
+to = "US"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { en = 0.7 }
+min_skill = 70
+fee_uah = 25000.0
+processing_months = 6.0
+base_success = 0.28
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "derived"
+source = "H-1B cap lottery selection ~ 30-35% in FY2020-21 (author recollection); NOT verified"
+notes = "Registration each March, start 1 Oct"
+
+[[residence_path]]
+id = "us_o1"
+to = "US"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { en = 0.7 }
+min_skill = 90
+fee_uah = 30000.0
+processing_months = 2.0
+base_success = 0.55
+years_to_permanent = 3.0
+years_to_citizenship = 8.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Extraordinary ability; needs advisory opinion, evidence"
+
+[[residence_path]]
+id = "us_dv_lottery"
+to = "US"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = { en = 0.5 }
+min_skill = 30
+fee_uah = 14000.0
+processing_months = 12.0
+base_success = 0.01
+years_to_permanent = 0.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "placeholder"
+source = "Diversity Visa lottery (Green Card); ~1% selection odds per entry, then consular issuance; fee ~330+ USD; author estimate; NOT verified"
+notes = "kind=work_permit is a stand-in: DV grants permanent residence with work rights; Ukraine eligible"
+
+[[residence_path]]
+id = "us_f1_student"
+to = "US"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 1000000.0
+needs_languages = { en = 0.7 }
+min_skill = 60
+fee_uah = 9300.0
+processing_months = 2.0
+base_success = 0.6
+years_to_permanent = 7.0
+years_to_citizenship = 12.0
+allows_work = false
+provenance = "placeholder"
+source = "F-1 fee 160 USD + SEVIS ~200; Ukrainian refusal rate estimate; author estimate; NOT verified"
+notes = "On-campus work only; OPT after graduation"
+
+[[residence_path]]
+id = "us_u4u"
+to = "US"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-04-25"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 1.0
+base_success = 0.85
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "derived"
+source = "Uniting for Ukraine: parole up to two years, US supporter files I-134, work permit via I-765 (confirmed via web search); launch 25 Apr 2022 from recollection; success estimate"
+notes = "Needs US sponsor; arrival via approved travel authorization"
+
+[[residence_path]]
+id = "us_asylum"
+to = "US"
+from_countries = ["*"]
+kind = "asylum"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 24.0
+base_success = 0.35
+years_to_permanent = 1.0
+years_to_citizenship = 6.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Affirmative asylum; EAD after waiting period; backlog years"
+
+[[residence_path]]
+id = "us_family_spouse"
+to = "US"
+from_countries = ["*"]
+kind = "family"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = { en = 0.3 }
+min_skill = 0
+fee_uah = 52000.0
+processing_months = 14.0
+base_success = 0.8
+years_to_permanent = 0.0
+years_to_citizenship = 3.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Marriage to US citizen; green card"
+
+[[residence_path]]
+id = "us_eb5_investor"
+to = "US"
+from_countries = ["*"]
+kind = "investor"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 23300000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 300000.0
+processing_months = 36.0
+base_success = 0.7
+years_to_permanent = 2.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "placeholder"
+source = "EB-5 ~900k USD TEA minimum; author recollection; NOT verified"
+notes = "Long processing; conditional residence 2 years"
+
+[[residence_path]]
+id = "us_citizenship"
+to = "US"
+from_countries = ["*"]
+kind = "citizenship"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = { en = 0.6 }
+min_skill = 0
+fee_uah = 18700.0
+processing_months = 8.0
+base_success = 0.9
+years_to_permanent = 0.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "derived"
+source = "N-400 fee 725 USD, 5 years as permanent resident; author recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "ca_express_entry"
+to = "CA"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 253000.0
+needs_languages = { en = 0.7 }
+min_skill = 70
+fee_uah = 41000.0
+processing_months = 6.0
+base_success = 0.3
+years_to_permanent = 0.0
+years_to_citizenship = 3.0
+allows_work = true
+provenance = "derived"
+source = "Express Entry (FSW/CEC); proof of funds ~12,960 CAD (2019, single); CRS cutoff ~430-470; author recollection; NOT verified"
+notes = "Gives PR directly (kind=work_permit used as stand-in); success depends on CRS points"
+
+[[residence_path]]
+id = "ca_study"
+to = "CA"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 500000.0
+needs_languages = { en = 0.6 }
+min_skill = 50
+fee_uah = 4600.0
+processing_months = 3.0
+base_success = 0.65
+years_to_permanent = 4.0
+years_to_citizenship = 7.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Study permit 150 CAD + biometrics; PGWP then Express Entry"
+
+[[residence_path]]
+id = "ca_cuaet"
+to = "CA"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-17"
+end = "2023-07-15"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 1.5
+base_success = 0.9
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "real"
+source = "CUAET: launched 17 Mar 2022; intake closed 15 Jul 2023; open work permit up to 3 years (confirmed via web search, IRCC); processing/success author estimate"
+notes = "Fee-exempt; PR not provided"
+
+[[residence_path]]
+id = "ca_family_spouse"
+to = "CA"
+from_countries = ["*"]
+kind = "family"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = { en = 0.3 }
+min_skill = 0
+fee_uah = 20500.0
+processing_months = 12.0
+base_success = 0.85
+years_to_permanent = 0.0
+years_to_citizenship = 3.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "ca_citizenship"
+to = "CA"
+from_countries = ["*"]
+kind = "citizenship"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = { en = 0.5 }
+min_skill = 0
+fee_uah = 12300.0
+processing_months = 12.0
+base_success = 0.95
+years_to_permanent = 0.0
+years_to_citizenship = 3.0
+allows_work = true
+provenance = "derived"
+source = "Citizenship after 3 of 5 years as PR (2017 reform); fee 630 CAD; author recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "tr_work_permit"
+to = "TR"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 50
+fee_uah = 16000.0
+processing_months = 2.0
+base_success = 0.7
+years_to_permanent = 8.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Employer needs 5 Turkish employees per foreigner"
+
+[[residence_path]]
+id = "tr_short_term_residence"
+to = "TR"
+from_countries = ["*"]
+kind = "investor"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 50000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 5000.0
+processing_months = 1.0
+base_success = 0.9
+years_to_permanent = 8.0
+years_to_citizenship = 0.0
+allows_work = false
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Short-term residence (ikamet) tourist/property basis; no work; used by Ukrainians in 2022"
+
+[[residence_path]]
+id = "tr_student"
+to = "TR"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 150000.0
+needs_languages = { tr = 0.3 }
+min_skill = 50
+fee_uah = 3000.0
+processing_months = 1.0
+base_success = 0.9
+years_to_permanent = 8.0
+years_to_citizenship = 10.0
+allows_work = false
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "tr_citizenship_investment_250k"
+to = "TR"
+from_countries = ["*"]
+kind = "citizenship"
+start = "2019-01-01"
+end = "2022-06-14"
+needs_job_offer = false
+min_savings_uah = 6460000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 200000.0
+processing_months = 4.0
+base_success = 0.9
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "derived"
+source = "Turkish citizenship by investment: 250k USD property threshold since Sep 2018; author recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "tr_citizenship_investment_400k"
+to = "TR"
+from_countries = ["*"]
+kind = "citizenship"
+start = "2022-06-15"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 12900000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 300000.0
+processing_months = 4.0
+base_success = 0.9
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "derived"
+source = "Raised to 400k USD from 2022; author recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "ae_work_visa"
+to = "AE"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { en = 0.5 }
+min_skill = 40
+fee_uah = 24600.0
+processing_months = 0.5
+base_success = 0.9
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Employer-sponsored; no PR"
+
+[[residence_path]]
+id = "ae_golden_visa_investor"
+to = "AE"
+from_countries = ["*"]
+kind = "investor"
+start = "2019-05-21"
+end = "2022-09-30"
+needs_job_offer = false
+min_savings_uah = 70000000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 30000.0
+processing_months = 2.0
+base_success = 0.9
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "placeholder"
+source = "Golden visa launched 2019 (author recollection); 10M AED threshold; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "ae_golden_visa_property_2m"
+to = "AE"
+from_countries = ["*"]
+kind = "investor"
+start = "2022-10-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 17600000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 30000.0
+processing_months = 2.0
+base_success = 0.9
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "placeholder"
+source = "Golden visa 2M AED property (author recollection); NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "ae_student"
+to = "AE"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 200000.0
+needs_languages = { en = 0.6 }
+min_skill = 50
+fee_uah = 15000.0
+processing_months = 1.0
+base_success = 0.8
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = false
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "ae_family"
+to = "AE"
+from_countries = ["*"]
+kind = "family"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 10000.0
+processing_months = 1.0
+base_success = 0.9
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = false
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Sponsor salary >= 4,000 AED"
+
+[[residence_path]]
+id = "ge_work_residence"
+to = "GE"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 20
+fee_uah = 1800.0
+processing_months = 1.0
+base_success = 0.9
+years_to_permanent = 6.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Visa-free 1 year first"
+
+[[residence_path]]
+id = "ge_property_residence"
+to = "GE"
+from_countries = ["*"]
+kind = "investor"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 2600000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 3000.0
+processing_months = 1.0
+base_success = 0.95
+years_to_permanent = 6.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Property ~100k USD gives residence"
+
+[[residence_path]]
+id = "ge_student"
+to = "GE"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 50000.0
+needs_languages = { ka = 0.0 }
+min_skill = 40
+fee_uah = 1000.0
+processing_months = 1.0
+base_success = 0.9
+years_to_permanent = 6.0
+years_to_citizenship = 10.0
+allows_work = false
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "il_aliyah"
+to = "IL"
+from_countries = ["UA", "RU", "BY"]
+kind = "citizenship"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 3.0
+base_success = 0.9
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "placeholder"
+source = "Law of Return (Jewish ancestry); author recollection; NOT verified"
+notes = "Requires Jewish descent attribute; schema has no such gate - loader must gate eligibility (not modelled)"
+
+[[residence_path]]
+id = "il_work_expert"
+to = "IL"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { en = 0.6 }
+min_skill = 85
+fee_uah = 3500.0
+processing_months = 2.0
+base_success = 0.4
+years_to_permanent = 5.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "B-1 expert visa; salary >= 2x average"
+
+[[residence_path]]
+id = "il_student"
+to = "IL"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 120000.0
+needs_languages = { en = 0.6 }
+min_skill = 50
+fee_uah = 1500.0
+processing_months = 2.0
+base_success = 0.7
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = false
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "es_non_lucrative"
+to = "ES"
+from_countries = ["*"]
+kind = "investor"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 750000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 3000.0
+processing_months = 3.0
+base_success = 0.8
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = false
+provenance = "derived"
+source = "Non-lucrative residence: ~25,800 EUR/year income (400% IPREM); author recollection; NOT verified"
+notes = "No work allowed"
+
+[[residence_path]]
+id = "es_work_permit"
+to = "ES"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { es = 0.3 }
+min_skill = 70
+fee_uah = 6000.0
+processing_months = 3.0
+base_success = 0.7
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Highly-qualified / shortage occupations"
+
+[[residence_path]]
+id = "es_golden_visa"
+to = "ES"
+from_countries = ["*"]
+kind = "investor"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 14500000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 50000.0
+processing_months = 1.5
+base_success = 0.95
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "derived"
+source = "Spain golden visa (Law 14/2013), 500k EUR property; author recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "es_student"
+to = "ES"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 190000.0
+needs_languages = { es = 0.4 }
+min_skill = 40
+fee_uah = 1700.0
+processing_months = 1.5
+base_success = 0.7
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "pt_d7"
+to = "PT"
+from_countries = ["*"]
+kind = "investor"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 220000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 7500.0
+processing_months = 5.0
+base_success = 0.8
+years_to_permanent = 5.0
+years_to_citizenship = 5.0
+allows_work = false
+provenance = "derived"
+source = "D7 passive-income visa; ~635 EUR/month minimum; author recollection; NOT verified"
+notes = "No local work needed"
+
+[[residence_path]]
+id = "pt_golden_visa"
+to = "PT"
+from_countries = ["*"]
+kind = "investor"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 14500000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 60000.0
+processing_months = 6.0
+base_success = 0.9
+years_to_permanent = 5.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "derived"
+source = "Golden residence permit (500k EUR capital transfer; 350k renovation); author recollection; NOT verified"
+notes = "7 days/year physical presence"
+
+[[residence_path]]
+id = "pt_work_permit"
+to = "PT"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { pt = 0.2 }
+min_skill = 40
+fee_uah = 5000.0
+processing_months = 4.0
+base_success = 0.75
+years_to_permanent = 5.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "pt_student"
+to = "PT"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 180000.0
+needs_languages = { pt = 0.4 }
+min_skill = 40
+fee_uah = 3000.0
+processing_months = 2.0
+base_success = 0.75
+years_to_permanent = 5.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "lt_work_permit"
+to = "LT"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 30
+fee_uah = 3500.0
+processing_months = 3.0
+base_success = 0.85
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Lithuania forbids dual citizenship"
+
+[[residence_path]]
+id = "lt_student"
+to = "LT"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 60000.0
+needs_languages = { en = 0.6 }
+min_skill = 40
+fee_uah = 2500.0
+processing_months = 2.0
+base_success = 0.85
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "nl_kennismigrant"
+to = "NL"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { en = 0.6 }
+min_skill = 70
+fee_uah = 9000.0
+processing_months = 1.5
+base_success = 0.9
+years_to_permanent = 5.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "derived"
+source = "Highly skilled migrant, recognised sponsor, salary ~4,500 EUR/month; author recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "nl_student"
+to = "NL"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 313000.0
+needs_languages = { en = 0.6 }
+min_skill = 50
+fee_uah = 5000.0
+processing_months = 2.0
+base_success = 0.85
+years_to_permanent = 5.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "se_work_permit"
+to = "SE"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 40
+fee_uah = 5500.0
+processing_months = 4.0
+base_success = 0.8
+years_to_permanent = 4.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "se_student"
+to = "SE"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 200000.0
+needs_languages = { en = 0.6 }
+min_skill = 50
+fee_uah = 3000.0
+processing_months = 2.0
+base_success = 0.85
+years_to_permanent = 4.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "fr_talent_passport"
+to = "FR"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { fr = 0.2 }
+min_skill = 70
+fee_uah = 7200.0
+processing_months = 2.0
+base_success = 0.7
+years_to_permanent = 4.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Salary >= ~38k EUR"
+
+[[residence_path]]
+id = "fr_salarie"
+to = "FR"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { fr = 0.3 }
+min_skill = 50
+fee_uah = 7200.0
+processing_months = 4.0
+base_success = 0.6
+years_to_permanent = 5.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Labour-market test"
+
+[[residence_path]]
+id = "fr_student"
+to = "FR"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 215000.0
+needs_languages = { fr = 0.5 }
+min_skill = 50
+fee_uah = 1500.0
+processing_months = 2.0
+base_success = 0.75
+years_to_permanent = 6.0
+years_to_citizenship = 8.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "it_decreto_flussi"
+to = "IT"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { it = 0.2 }
+min_skill = 20
+fee_uah = 7000.0
+processing_months = 6.0
+base_success = 0.2
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Annual quota; high competition"
+
+[[residence_path]]
+id = "it_student"
+to = "IT"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 175000.0
+needs_languages = { it = 0.4 }
+min_skill = 40
+fee_uah = 2000.0
+processing_months = 2.0
+base_success = 0.7
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "it_elective_residence"
+to = "IT"
+from_countries = ["*"]
+kind = "investor"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 900000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 5000.0
+processing_months = 4.0
+base_success = 0.7
+years_to_permanent = 5.0
+years_to_citizenship = 10.0
+allows_work = false
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "th_non_b_work"
+to = "TH"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 40
+fee_uah = 8000.0
+processing_months = 1.0
+base_success = 0.8
+years_to_permanent = 3.0
+years_to_citizenship = 10.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "th_elite_privilege"
+to = "TH"
+from_countries = ["*"]
+kind = "investor"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 405000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 405000.0
+processing_months = 2.0
+base_success = 0.95
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = false
+provenance = "placeholder"
+source = "Thailand Privilege/Elite Card ~500k THB entry level; author recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "th_ltr"
+to = "TH"
+from_countries = ["*"]
+kind = "investor"
+start = "2022-09-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 2590000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 50000.0
+processing_months = 2.0
+base_success = 0.8
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "placeholder"
+source = "Long-Term Resident visa launched Sep 2022 (author recollection); NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "jp_work_visa"
+to = "JP"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { ja = 0.3 }
+min_skill = 70
+fee_uah = 700.0
+processing_months = 2.0
+base_success = 0.8
+years_to_permanent = 10.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "COE needed; Japan requires renouncing other citizenship"
+
+[[residence_path]]
+id = "jp_student"
+to = "JP"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 480000.0
+needs_languages = { ja = 0.5 }
+min_skill = 50
+fee_uah = 700.0
+processing_months = 3.0
+base_success = 0.75
+years_to_permanent = 10.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "jp_ukrainian_evacuee"
+to = "JP"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-02"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 0.5
+base_success = 0.9
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "placeholder"
+source = "Japan accepted Ukrainian evacuees on 'designated activities' 1-year status from Mar 2022; author recollection; NOT verified"
+notes = "Requires Japanese sponsor/relative in many cases"
+
+[[residence_path]]
+id = "cn_work_z"
+to = "CN"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 60
+fee_uah = 1500.0
+processing_months = 1.0
+base_success = 0.8
+years_to_permanent = 10.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "cn_student"
+to = "CN"
+from_countries = ["*"]
+kind = "student"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 80000.0
+needs_languages = { zh = 0.2 }
+min_skill = 50
+fee_uah = 800.0
+processing_months = 2.0
+base_success = 0.75
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = false
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "in_employment"
+to = "IN"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { en = 0.6 }
+min_skill = 70
+fee_uah = 1500.0
+processing_months = 2.0
+base_success = 0.7
+years_to_permanent = 0.0
+years_to_citizenship = 12.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "ng_work"
+to = "NG"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { en = 0.6 }
+min_skill = 60
+fee_uah = 15000.0
+processing_months = 3.0
+base_success = 0.6
+years_to_permanent = 0.0
+years_to_citizenship = 15.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Expatriate quota"
+
+[[residence_path]]
+id = "br_work"
+to = "BR"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { pt = 0.1 }
+min_skill = 60
+fee_uah = 5000.0
+processing_months = 2.0
+base_success = 0.7
+years_to_permanent = 4.0
+years_to_citizenship = 4.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "br_investor"
+to = "BR"
+from_countries = ["*"]
+kind = "investor"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 3500000.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 10000.0
+processing_months = 3.0
+base_success = 0.8
+years_to_permanent = 4.0
+years_to_citizenship = 4.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = "Real estate/investment visa"
+
+[[residence_path]]
+id = "ru_work_patent"
+to = "RU"
+from_countries = ["UA"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "2020-03-17"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = { ru = 0.6 }
+min_skill = 10
+fee_uah = 20000.0
+processing_months = 0.3
+base_success = 0.9
+years_to_permanent = 5.0
+years_to_citizenship = 5.0
+allows_work = true
+provenance = "placeholder"
+source = "Patent regime for visa-free nationals; Russian language exam; author recollection; NOT verified"
+notes = "Closed to Ukrainians per visa rules after Mar 2020"
+
+[[residence_path]]
+id = "eg_work_permit"
+to = "EG"
+from_countries = ["*"]
+kind = "work_permit"
+start = "2019-01-01"
+end = "9999-12-31"
+needs_job_offer = true
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 40
+fee_uah = 5000.0
+processing_months = 1.0
+base_success = 0.6
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "placeholder"
+source = "author estimate/recollection; NOT verified"
+notes = ""
+
+[[residence_path]]
+id = "es_temp_protection"
+to = "ES"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-04"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 1.0
+base_success = 0.95
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "real"
+source = "Council Implementing Decision (EU) 2022/382, 4 Mar 2022 (confirmed via web search); national implementation, processing/success author estimate"
+notes = "Residence + work + benefits, national differences not modelled"
+
+[[residence_path]]
+id = "it_temp_protection"
+to = "IT"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-04"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 1.0
+base_success = 0.95
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "real"
+source = "Council Implementing Decision (EU) 2022/382, 4 Mar 2022 (confirmed via web search); national implementation, processing/success author estimate"
+notes = "Residence + work + benefits, national differences not modelled"
+
+[[residence_path]]
+id = "fr_temp_protection"
+to = "FR"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-04"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 1.0
+base_success = 0.95
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "real"
+source = "Council Implementing Decision (EU) 2022/382, 4 Mar 2022 (confirmed via web search); national implementation, processing/success author estimate"
+notes = "Residence + work + benefits, national differences not modelled"
+
+[[residence_path]]
+id = "nl_temp_protection"
+to = "NL"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-04"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 1.0
+base_success = 0.95
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "real"
+source = "Council Implementing Decision (EU) 2022/382, 4 Mar 2022 (confirmed via web search); national implementation, processing/success author estimate"
+notes = "Residence + work + benefits, national differences not modelled"
+
+[[residence_path]]
+id = "se_temp_protection"
+to = "SE"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-04"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 1.0
+base_success = 0.95
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "real"
+source = "Council Implementing Decision (EU) 2022/382, 4 Mar 2022 (confirmed via web search); national implementation, processing/success author estimate"
+notes = "Residence + work + benefits, national differences not modelled"
+
+[[residence_path]]
+id = "lt_temp_protection"
+to = "LT"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-04"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 1.0
+base_success = 0.95
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "real"
+source = "Council Implementing Decision (EU) 2022/382, 4 Mar 2022 (confirmed via web search); national implementation, processing/success author estimate"
+notes = "Residence + work + benefits, national differences not modelled"
+
+[[residence_path]]
+id = "pt_temp_protection"
+to = "PT"
+from_countries = ["UA"]
+kind = "temporary_protection"
+start = "2022-03-04"
+end = "9999-12-31"
+needs_job_offer = false
+min_savings_uah = 0.0
+needs_languages = {}
+min_skill = 0
+fee_uah = 0.0
+processing_months = 1.0
+base_success = 0.95
+years_to_permanent = 0.0
+years_to_citizenship = 0.0
+allows_work = true
+provenance = "real"
+source = "Council Implementing Decision (EU) 2022/382, 4 Mar 2022 (confirmed via web search); national implementation, processing/success author estimate"
+notes = "Residence + work + benefits, national differences not modelled"

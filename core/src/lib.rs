@@ -5,7 +5,9 @@
 pub mod business;
 pub mod events;
 pub mod judge;
+pub mod legal;
 pub mod llm;
+pub mod market;
 pub mod mind;
 pub mod mock;
 pub mod model;

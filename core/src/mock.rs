@@ -120,6 +120,12 @@ impl Mind for MockMind {
                     c.push((format!("hire {} for my business", n.name), 0.5));
                 }
                 c.push(("advertise my business".into(), 0.2));
+                if b.products.len() < 6 {
+                    c.push(("add a new product to my business".into(), 0.5));
+                }
+                if !b.products.is_empty() {
+                    c.push(("change prices at my business".into(), 0.2));
+                }
                 if !b.seeking_funding && b.cash_uah < 50_000.0 {
                     c.push(("ask investors for funding".into(), 0.4));
                 }
@@ -178,7 +184,7 @@ impl MockMind {
                 .chain(v.inbox.iter().map(|m| (m.from_id, m.from.clone())))
                 .find(|(_, n)| name_hint.contains(&n.to_lowercase()))
         };
-        let buy = |category: &str, tier: Tier| Primitive::Buy { category: category.to_string(), tier };
+        let buy = |category: &str, tier: Tier| Primitive::Buy { category: category.to_string(), tier, seller: None };
 
         // Messaging and social media.
         if s.starts_with("reply to ") || s.starts_with("message ") {
@@ -218,6 +224,23 @@ impl MockMind {
                     return vec![Primitive::Hire { business: b.id, person: id, wage_uah: b.typical_wage_uah * 1.1 }];
                 }
                 return vec![];
+            }
+            if s.starts_with("add a new product") {
+                let menu: [&str; 4] = match b.archetype.as_str() {
+                    "food_venue" => ["espresso", "croissant", "burger", "restaurant meal"],
+                    "retail_shop" | "online_store" => ["LED bulb", "digital thermometer", "wireless headphones", "phone case"],
+                    "software_startup" => ["mobile app subscription", "AI model API", "mobile app subscription", "AI model API"],
+                    "consulting" | "agency" => ["consulting hour", "consulting hour", "consulting hour", "consulting hour"],
+                    _ => ["LED bulb", "notebook", "laptop", "espresso"],
+                };
+                let pick = menu[(fnv1a(format!("{}{}", v.date, b.id).as_bytes()) % 4) as usize];
+                return vec![Primitive::AddProduct { business: b.id, name: format!("{pick} by {}", b.name), category: pick.to_string(), price_uah: 0.0, quality: 0.5 + (b.reputation as f64 - 50.0) / 200.0 }];
+            }
+            if s.starts_with("change prices") {
+                return match b.products.first() {
+                    Some(p) => vec![Primitive::SetPrice { business: b.id, product: p.name.clone(), price_uah: p.price_uah * 1.1 }],
+                    None => vec![],
+                };
             }
             if s.starts_with("advertise") {
                 return vec![Primitive::Advertise { business: b.id, budget_uah: (b.cash_uah * 0.1).clamp(500.0, 20_000.0) }];

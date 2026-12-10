@@ -155,6 +155,9 @@ ALLOWED ACTIONS (JSON objects)\n\
 {{\"kind\":\"apply\",\"business\":<id of a business that is hiring>}}\n\
 {{\"kind\":\"advertise\",\"business\":<your business id>,\"budget_uah\":<number>}}\n\
 {{\"kind\":\"close_business\",\"business\":<your business id>}}\n\
+{{\"kind\":\"add_product\",\"business\":<your business id>,\"name\":<product name, may be your own brand>,\"category\":<a common kind of product, such as \"LED bulb\", \"laptop\", \"espresso\", \"AI model API\">,\"price_uah\":<price, or 0 for the going price>,\"quality\":<0..1>}}\n\
+{{\"kind\":\"set_price\",\"business\":<your business id>,\"product\":<product name or number>,\"price_uah\":<number>}}\n\
+For buy you may add \"seller\":<business id from Shops> to choose where to buy.\n\
 Exercise is much more effective with an active gym membership. Studying raises skill, which helps in job search. \
 A job search can find a better-paid job. Extra work earns a little money at the cost of energy.\n\n\
 SOCIAL LIFE AND BUSINESS\n\
@@ -162,7 +165,8 @@ SOCIAL LIFE AND BUSINESS\n\
 - If you have unread messages, answering them is usually the first thing to do; reply to what was actually written.\n\
 - Posts build an audience slowly: most posts get a few likes, followers come with time, skill and a little luck, and only an audience of 500+ that keeps posting earns sponsorship. Posting is not a business plan.\n\
 - You may start ANY business or startup you can describe. Pick the closest kind from BUSINESS KINDS; the real idea goes in the pitch, and its quality matters. Each kind needs a minimum capital that comes from your own cash. New businesses take months to find customers, many fail, and staff cost money; do not put all your savings in. Investors give money only for a share of the company.\n\
-- You may take a job at a business that is hiring (apply), and owners can hire people they know (hire).\n\n\
+- You may take a job at a business that is hiring (apply), and owners can hire people they know (hire).\n\
+- A business can sell ANYTHING: a cafe sells coffee, a shop sells bulbs, a brand can make thermometers or computers or sell access to an AI model. Each product is a common kind of thing with a going price; a price far from it is refused and buyers will not believe it. Customers choose sellers by price against the going rate, quality, reputation and distance, so a cheaper or better seller wins more, never all. Higher quality needs more skill from the owner.\n\n\
 THINGS THAT CAN BE BOUGHT (category names; tiers budget/standard/premium, not every item has all three; prices vary, and if you cannot afford something you will find out)\n{}\n\
 DISTRICTS: {}\n\
 BUSINESS KINDS (id: what it covers; minimum capital in UAH):\n{}\n\
@@ -241,6 +245,19 @@ fn user_prompt(req: &ReflectRequest) -> String {
             if b.seeking_funding { ", looking for investors" } else { "" },
             b.typical_wage_uah
         ));
+    }
+    if let Some(b) = &v.my_business {
+        if !b.products.is_empty() {
+            let list: Vec<String> = b.products.iter().map(|p| format!("{} (#{}) {:.0} UAH, quality {:.0}%", p.name, p.id, p.price_uah, p.quality * 100.0)).collect();
+            s.push_str(&format!("Your business sells: {}.\n", list.join("; ")));
+        }
+    }
+    if !v.shops.is_empty() {
+        s.push_str("Shops you can buy from (closest and best first):\n");
+        for sh in &v.shops {
+            let list: Vec<String> = sh.products.iter().map(|p| format!("{} {:.0} UAH (q{:.0}%)", p.name, p.price_uah, p.quality * 100.0)).collect();
+            s.push_str(&format!("- business id {}: {} ({}, {}), reputation {:.0}: {}\n", sh.id, sh.name, sh.archetype, sh.district, sh.reputation, list.join("; ")));
+        }
     }
     if !v.openings.is_empty() {
         s.push_str("Jobs on offer:\n");
@@ -337,7 +354,7 @@ pub fn parse_action(v: &Value) -> Primitive {
     let kind = v.get("kind").and_then(Value::as_str).unwrap_or("").trim().to_lowercase();
     match kind.as_str() {
         "buy" => match v.get("category").and_then(Value::as_str) {
-            Some(c) if !c.trim().is_empty() => Primitive::Buy { category: c.trim().to_string(), tier: parse_tier(v.get("tier")) },
+            Some(c) if !c.trim().is_empty() => Primitive::Buy { category: c.trim().to_string(), tier: parse_tier(v.get("tier")), seller: as_id(v.get("seller")) },
             _ => Primitive::Noop,
         },
         "spend_time" => match v.get("activity").and_then(Value::as_str).and_then(parse_activity) {
@@ -400,6 +417,27 @@ pub fn parse_action(v: &Value) -> Primitive {
             (Some(business), Some(budget_uah)) => Primitive::Advertise { business, budget_uah },
             _ => Primitive::Noop,
         },
+        "add_product" => match (as_id(v.get("business")), v.get("name").and_then(Value::as_str)) {
+            (Some(business), Some(name)) if !name.trim().is_empty() => Primitive::AddProduct {
+                business,
+                name: name.trim().to_string(),
+                category: v.get("category").and_then(Value::as_str).unwrap_or(name).trim().to_string(),
+                price_uah: as_f64(v.get("price_uah")).unwrap_or(0.0),
+                quality: as_f64(v.get("quality")).unwrap_or(0.5),
+            },
+            _ => Primitive::Noop,
+        },
+        "set_price" => {
+            let product = match v.get("product") {
+                Some(Value::String(s)) => Some(s.trim().to_string()),
+                Some(Value::Number(n)) => Some(n.to_string()),
+                _ => None,
+            };
+            match (as_id(v.get("business")), product, as_f64(v.get("price_uah"))) {
+                (Some(business), Some(product), Some(price_uah)) => Primitive::SetPrice { business, product, price_uah },
+                _ => Primitive::Noop,
+            }
+        }
         "close_business" => match as_id(v.get("business")) {
             Some(business) => Primitive::CloseBusiness { business },
             None => Primitive::Noop,
@@ -825,7 +863,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(r.intents, vec!["get a haircut", "call Ihor"]);
-        assert_eq!(r.actions[0], vec![Primitive::Buy { category: "haircut".into(), tier: Tier::Budget }]);
+        assert_eq!(r.actions[0], vec![Primitive::Buy { category: "haircut".into(), tier: Tier::Budget, seller: None }]);
         assert_eq!(r.actions[1][0], Primitive::Say { to: 12, text: "Hi!".into() });
         assert_eq!(r.actions[1][1], Primitive::Transfer { to: 12, amount_minor: 150_000 });
     }
@@ -858,6 +896,9 @@ mod tests {
               {"kind":"apply","business":4},
               {"kind":"advertise","business":3,"budget_uah":5000},
               {"kind":"close_business","business":3},
+              {"kind":"add_product","business":3,"name":"Podil Light bulb","category":"LED bulb","price_uah":0,"quality":0.7},
+              {"kind":"set_price","business":3,"product":2,"price_uah":75},
+              {"kind":"buy","category":"haircut","tier":"standard","seller":5},
               {"kind":"message","to":7}
             ]}]}"#,
         )
@@ -873,7 +914,10 @@ mod tests {
         assert_eq!(a[7], Primitive::Apply { business: 4 });
         assert_eq!(a[8], Primitive::Advertise { business: 3, budget_uah: 5000.0 });
         assert_eq!(a[9], Primitive::CloseBusiness { business: 3 });
-        assert_eq!(a[10], Primitive::Noop, "a message without text is dropped");
+        assert_eq!(a[10], Primitive::AddProduct { business: 3, name: "Podil Light bulb".into(), category: "LED bulb".into(), price_uah: 0.0, quality: 0.7 });
+        assert_eq!(a[11], Primitive::SetPrice { business: 3, product: "2".into(), price_uah: 75.0 });
+        assert_eq!(a[12], Primitive::Buy { category: "haircut".into(), tier: Tier::Standard, seller: Some(5) });
+        assert_eq!(a[13], Primitive::Noop, "a message without text is dropped");
     }
 
     #[test]

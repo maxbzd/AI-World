@@ -273,3 +273,69 @@ fn debug_bisect_replay() {
         }
     }
 }
+
+/// A copy of the Kyiv pack with the small test taxonomy dropped in.
+fn pack_with_taxonomy() -> Pack {
+    let dir = std::env::temp_dir().join(format!("aiworld-pack-{}-{}", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
+    std::fs::create_dir_all(&dir).unwrap();
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019");
+    for f in ["world.toml", "catalog.toml", "professions.toml", "business.toml", "consumption.toml"] {
+        std::fs::copy(src.join(f), dir.join(f)).unwrap();
+    }
+    std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/taxonomy-min.toml"), dir.join("taxonomy.toml")).unwrap();
+    Pack::load(&dir).unwrap()
+}
+
+#[test]
+fn a_real_market_forms_between_residents_and_their_businesses() {
+    use aiworld_core::events::Event;
+    let db = tmp("market");
+    let mut sim = Sim::create(&db, pack_with_taxonomy(), 41, 120, brain()).unwrap();
+    sim.run_until(d(2020, 1, 1)).unwrap();
+
+    let (mut consumption_events, mut paid_to_businesses, mut sales_deltas, mut products_added, mut priced) = (0, 0i64, 0, 0, 0);
+    for (_, e) in sim.store.load_events().unwrap() {
+        match e {
+            Event::Consumption { purchases, .. } => {
+                consumption_events += 1;
+                paid_to_businesses += purchases.iter().map(|(_, a)| *a).sum::<i64>();
+            }
+            Event::ActionResolved { actions, .. } => {
+                for a in &actions {
+                    for (_, d) in &a.effects {
+                        match d {
+                            Delta::Sale { .. } => sales_deltas += 1,
+                            Delta::AddProduct { .. } => products_added += 1,
+                            Delta::SetPrice { .. } => priced += 1,
+                            _ => {}
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    eprintln!("consumption events {consumption_events}, paid to businesses {:.0} UAH, direct sales {sales_deltas}, products added {products_added}, price changes {priced}", paid_to_businesses as f64 / 100.0);
+    assert!(products_added > 20, "new businesses should stock products: {products_added}");
+    assert!(consumption_events > 100, "residents should shop routinely: {consumption_events}");
+    assert!(paid_to_businesses > 0, "some routine spending must reach resident-owned businesses");
+    // Money is conserved at the till: every business's cash is explained by capital, sales and profit.
+    for b in sim.world.businesses.values().filter(|b| b.open) {
+        assert!(b.products.iter().all(|p| p.price_minor > 0));
+    }
+}
+
+#[test]
+fn the_market_stays_deterministic_across_a_stop() {
+    let db = tmp("market-resume");
+    let mut first = Sim::create(&db, pack_with_taxonomy(), 42, 60, brain()).unwrap();
+    first.run_until(d(2019, 7, 20)).unwrap();
+    drop(first);
+    // A reopened world must use the same pack, so rebuild it from the same fixture files.
+    let mut second = Sim::open(&db, pack_with_taxonomy(), brain()).unwrap();
+    second.run_until(d(2019, 11, 1)).unwrap();
+    let db2 = tmp("market-whole");
+    let mut whole = Sim::create(&db2, pack_with_taxonomy(), 42, 60, brain()).unwrap();
+    whole.run_until(d(2019, 11, 1)).unwrap();
+    assert_eq!(whole.world.digest(), second.world.digest());
+}

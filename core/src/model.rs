@@ -1,5 +1,6 @@
 //! Shared domain types: the vocabulary of the world.
 
+use crate::time::SimTime;
 use serde::{Deserialize, Serialize};
 
 pub type ResidentId = u32;
@@ -118,7 +119,13 @@ pub enum WakeReason {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Primitive {
-    Buy { category: String, tier: Tier },
+    /// `seller` names a business to buy from; without it the buyer is routed by the market.
+    Buy {
+        category: String,
+        tier: Tier,
+        #[serde(default)]
+        seller: Option<BusinessId>,
+    },
     SpendTime { activity: Activity, minutes: i64 },
     Move { to: String },
     Say { to: ResidentId, text: String },
@@ -136,6 +143,24 @@ pub enum Primitive {
     Apply { business: BusinessId },
     Advertise { business: BusinessId, budget_uah: f64 },
     CloseBusiness { business: BusinessId },
+    /// Start selling a new product. `category` is a hint (a taxonomy id or just a common name);
+    /// `price_uah <= 0` means the going market price; `quality` is 0..1 (0.5 = standard).
+    AddProduct { business: BusinessId, name: String, category: String, price_uah: f64, quality: f64 },
+    /// `product` is the product's name or number.
+    SetPrice { business: BusinessId, product: String, price_uah: f64 },
+    /// Find out the real rules for moving to a country (entry, work, residence routes).
+    Research { country: String },
+    /// A trip of some days to a city.
+    Travel { city: String, days: i64 },
+    ApplyVisa { country: String },
+    /// Apply for a residence route (an id from the research notes) to live in its country.
+    ApplyResidence { path: String },
+    /// Look for an employer abroad; success gives a job offer that residence routes may require.
+    SeekForeignJob { country: String },
+    /// Move to a city to live. Needs the right to be there.
+    Relocate { city: String },
+    StudyLanguage { language: String, minutes: i64 },
+    ApplyCitizenship { country: String },
     Noop,
 }
 
@@ -162,6 +187,8 @@ pub enum Delta {
         pitch: String,
         fit: f32,
         capital_minor: i64,
+        #[serde(default)]
+        city: String,
         district: String,
         target_staff: u32,
         wage_minor: i64,
@@ -175,6 +202,61 @@ pub enum Delta {
     /// The subject becomes an employee of a business at a base-year monthly wage.
     Employ { business: BusinessId, wage_minor: i64 },
     CloseBiz { id: BusinessId },
+    /// A business starts selling a product; the price is in base-year kopiykas.
+    AddProduct { business: BusinessId, id: u32, name: String, category: String, price_minor: i64, quality: f32 },
+    SetPrice { business: BusinessId, product: u32, price_minor: i64 },
+    /// A customer paid a business (the customer's cash is a separate Cash delta).
+    Sale { business: BusinessId, amount_minor: i64 },
+    /// The subject moves to live in a city (a district id of that city); work and home are left behind.
+    MoveCity { city: String, district: String },
+    /// A temporary stay away from home.
+    Trip { city: String, until: SimTime },
+    FileCase { case: Case },
+    Learned { note: String },
+    Language { lang: String, d: f32 },
+    GrantOffer { country: String, until: SimTime, wage_factor: f32 },
+    /// Until when the subject may stay in the country they are in as a visitor (None: no limit).
+    VisitorUntil { until: Option<SimTime> },
+}
+
+/// An application waiting for a decision.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Case {
+    pub id: u32,
+    /// visa | residence | citizenship
+    pub kind: String,
+    /// Residence route id, or the destination country for a visa.
+    pub path: String,
+    pub country: String,
+    pub filed: SimTime,
+    pub decide_at: SimTime,
+    pub chance: f32,
+    pub open: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Permit {
+    pub country: String,
+    pub path: String,
+    pub kind: String,
+    pub since: SimTime,
+    pub until: SimTime,
+    pub allows_work: bool,
+    pub years_to_citizenship: f32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Visa {
+    pub country: String,
+    pub until: SimTime,
+    pub stay_days: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ForeignOffer {
+    pub country: String,
+    pub until: SimTime,
+    pub wage_factor: f32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
