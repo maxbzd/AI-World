@@ -51,6 +51,13 @@ vec3 skyColor(vec3 d){
 const LC = /* glsl */`
 uniform sampler2D uLC1, uLC2; uniform vec4 uLCBox;
 vec2 lcUV(vec3 wp){ return (wp.xz-uLCBox.xy)/uLCBox.zw; }
+float shadowSun(vec3 wp){
+  if(uSunDir.y<.08 || uDay<.2 || distance(wp,cameraPosition)>3000.) return 1.;
+  vec2 L=normalize(uSunDir.xz+1e-5); float tanE=uSunDir.y/max(length(uSunDir.xz),1e-3);
+  float s=1.;
+  for(int i=1;i<=7;i++){ float t=float(i)*float(i)*1.7+2.; vec2 uv=lcUV(vec3(wp.x+L.x*t,0.,wp.z+L.y*t)); float bh=texture2D(uLC2,uv).a*160.; s=min(s,1.-clamp((bh-(t*tanE+0.4))/1.6,0.,1.)); }
+  return mix(1.,s,smoothstep(.2,.5,uDay));
+}
 `;
 
 /* ---------------------------------------------------------------- buildings */
@@ -86,7 +93,8 @@ export function buildingMaterial() {
           alb*=.88+.24*h21(floor(vW.xz*1.3));
           light+=vec3(.035,.02,.012)*uNight*uGlow;
           if(kind==6.) alb=vec3(.28,.28,.29)*(.8+.4*n);
-          if(lm>.5) emis+=alb*vec3(1.,.72,.38)*.9*uNight;
+          if(lm>.5) emis+=alb*vec3(1.,.72,.38)*.35*uNight;
+          light*=.62+.38*uDay;
         } else {
           float cw=1.;
           vec2 cell=vec2(vWall.x, vWall.y/fh);
@@ -146,6 +154,9 @@ export function buildingMaterial() {
           }
           if(vWall.y>H-.6) pane=0.;
           if(kind>5.5){ pane=0.; balc=0.; }
+          float lod=smoothstep(260.,1500.,distance(vW,cameraPosition));       // far away: windows average out instead of aliasing
+          pane=mix(pane,.42*step(.5,pane+.5*lod),lod*.8); balc=mix(balc,.3,lod*.6);
+          isOn=mix(isOn,occ*.9,lod*.55);
           float flick=.82+.18*sin(uTime*(.6+h21(id)*1.5)+h21(id.yx)*40.);
           float tv=step(.93,h21(id*2.1+bid))*(.6+.4*sin(uTime*7.+h21(id)*30.));
           vec3 cl=vec3(.55,.75,1.);
@@ -164,7 +175,7 @@ export function buildingMaterial() {
           emis+=alb*vec3(1.,.5,.18)*1.1*exp(-yy/6.)*uNight*uGlow;
           emis+=vec3(.10,.14,.26)*smoothstep(H-.7,H-.1,vWall.y)*.45*uNight;       // cornice catches moonlight
           // lit landmarks: warm floodlights wash the facade from below
-          if(lm>.5) emis+=vCol*vec3(1.,.74,.40)*(1.1*exp(-yy/22.)+.35)*uNight*1.2;
+          if(lm>.5) emis+=vCol*vec3(1.,.74,.40)*(.62*exp(-yy/26.)+.12)*uNight;
           light*=1.;
         }
         vec3 col=alb*light+emis;
@@ -178,7 +189,7 @@ export function buildingMaterial() {
 // layer: 0 pavement, 1 asphalt, 2 glow(additive), 3 tram/rail
 export function roadMaterial(layer) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...U, uLayer: { value: layer } },
+    uniforms: { ...U, ...MASK, uLayer: { value: layer } },
     transparent: layer === 2,
     depthWrite: layer !== 2,
     blending: layer === 2 ? THREE.AdditiveBlending : THREE.NormalBlending,
@@ -186,7 +197,7 @@ export function roadMaterial(layer) {
     vertexShader: /* glsl */`
       attribute vec4 aRoad; varying vec4 vRoad; varying vec3 vW;
       void main(){ vec4 wp=modelMatrix*vec4(position,1.); vW=wp.xyz; vRoad=aRoad; gl_Position=projectionMatrix*viewMatrix*wp; }`,
-    fragmentShader: COMMON + /* glsl */`
+    fragmentShader: COMMON + LC + /* glsl */`
       uniform float uLayer; varying vec4 vRoad; varying vec3 vW;
       void main(){
         float s=vRoad.x, t=vRoad.y, frac=vRoad.z, W=vRoad.w;
@@ -199,7 +210,7 @@ export function roadMaterial(layer) {
         float side=smoothstep(.15,1.,at);
         float pool=poolAlong*(.35+.65*side);
         vec3 sod=vec3(1.,.50,.16);
-        vec3 up=ambient(vec3(0.,1.,0.))+uSunCol*max(uSunDir.y,0.);
+        vec3 up=ambient(vec3(0.,1.,0.))+uSunCol*max(uSunDir.y,0.)*(uLayer<1.5?shadowSun(vW):1.);
         vec3 col;
         float dist=distance(vW,cameraPosition);
         if(uLayer>1.5 && uLayer<2.5){
@@ -266,15 +277,20 @@ export function terrainMaterial() {
         vec3 forest=vec3(.05,.12,.035)*(.7+.6*n2);
         vec3 sand=vec3(.55,.48,.32)*(.85+.3*n2);
         vec3 ind=vec3(.20,.19,.18)*(.8+.4*n2);
-        vec3 yard=mix(urban,grass*.85,.55);
+        vec3 yard=mix(urban,grass*.9,.82);
         vec3 wild=mix(grass,forest,smoothstep(.4,.7,n3));            // outside the mapped area: wooded hills / fields
         vec3 alb=mix(urban,yard,b.b);
         alb=mix(alb,ind,b.g); alb=mix(alb,sand,b.r); alb=mix(alb,grass,a.g); alb=mix(alb,forest,a.b);
         alb=mix(wild*1.0,alb,inside);
         alb=mix(alb,vec3(.18,.15,.12)*(.8+.4*n2),smoothstep(.22,.5,slope)*(1.-a.b));   // eroded slopes
         float ndl=max(dot(N,uSunDir),0.);
-        vec3 light=ambient(N)+uSunCol*ndl;
+        vec3 light=ambient(N)+uSunCol*ndl*shadowSun(vW);
         vec3 col=alb*light;
+        // beyond the mapped slice: far suburbs as scattered lights
+        float outer=1.-inside; if(inside>.5){ vec2 e2=min(uv,1.-uv); outer=1.-smoothstep(0.,.03,min(e2.x,e2.y)); }
+        float cl=smoothstep(.45,.65,fbm(p*.0007+11.))*smoothstep(.5,.2,n3*.0+fbm(p*.0021));
+        float lamp=step(.9,h21(floor(p/80.)))*cl;
+        col+=vec3(1.,.6,.3)*cl*.025*uNight*outer;
         // night: city glow on courtyards, lamp-lit lawns stay dark
         col+=alb*vec3(.9,.45,.15)*.05*uNight*uGlow*(1.-a.g*.7-a.b*.9)*inside;
         gl_FragColor=vec4(applyFog(col,vW),1.);
@@ -305,8 +321,8 @@ export function skyMaterial() {
         float hh=.012+.03*vn(vec2(az*40.,1.))*vn(vec2(az*9.,5.))+.02*step(.97,vn(vec2(az*55.,7.)));
         float inCity=step(h,hh)*step(-.01,h);
         vec3 sil=mix(uFogColor*.55,uFogColor*.9,uDay);
-        vec2 lp=vec2(az*420.,h*420.);
-        float lit=step(.93,h21(floor(lp)))*smoothstep(.0,.004,hh-h)*(1.-uDay)*uNight;
+        vec2 lp=vec2(az*1100.,h*1100.);
+        float lit=step(.985,h21(floor(lp)))*smoothstep(.0,.004,hh-h)*(1.-uDay)*uNight;
         col=mix(col,sil,inCity*.92);
         col+=vec3(1.,.7,.4)*lit*.9;
         // stars + moon
@@ -350,7 +366,6 @@ export function waterMaterial() {
         float wd=distance(vW,cameraPosition);
         float far=smoothstep(500.,2400.,wd);
         vec2 nx=wave(p*.45,uTime)+wave(p*1.3+11.,uTime*1.3)*.6+(vec2(fbm(p*.08+uTime*.03),fbm(p*.08-uTime*.04+9.))-.5)*.25;
-        nx+=vec2(vn(p*3.1+uTime*.9),vn(p*3.3-uTime*.8+4.))*.05-.025;
         nx*=1.-far*.8;
         vec3 N=normalize(vec3(nx.x,1.,nx.y));
         float ndv=max(dot(N,V),0.);
@@ -377,9 +392,9 @@ export function waterMaterial() {
         // lamp glints on ripples (night)
         float sp=pow(max(dot(R,uMoonDir),0.),400.);
         col+=vec3(.7,.8,1.)*sp*2.5*(1.-uDay)*uStars;
-        float sparkle=smoothstep(.78,.95,vn(p*1.9+nx*40.+uTime*.7))*(1.-smoothstep(250.,900.,wd));
+        float sparkle=pow(max(sin(p.x*2.3+nx.x*40.+uTime*.9)*sin(p.y*2.1+nx.y*40.-uTime*.7),0.),10.)*(1.-smoothstep(250.,900.,wd));
         col+=(vec3(1.,.6,.3)*.10*uNight+uSunCol*.05*uDay)*sparkle*fres;
-        col+=vec3(.9,.95,1.)*smoothstep(.5,.0,shore*1.2-.3+vn(p*.8+uTime*.2)*.3)*.02*shore;  // foam hint
+        col+=vec3(.9,.95,1.)*smoothstep(.5,.0,shore*1.2-.3+fbm(p*.4+uTime*.2)*.3)*.02*shore;  // foam hint
         gl_FragColor=vec4(applyFog(col,vW),1.);
       }`,
   });
@@ -397,7 +412,7 @@ export function instMaterial(kind) {
       attribute vec4 aSc;     // scale xyz, w = seed
       attribute vec3 aPart;   // per-vertex: part id, shade
       attribute vec3 aCol;
-      varying vec3 vW; varying vec3 vCol; varying float vPart; varying float vSh; varying float vSeed;
+      varying vec3 vW; varying vec3 vCol; varying float vPart; varying float vSh; varying float vSeed; varying vec3 vCen; varying float vBase;
       uniform float uTime;
       void main(){
         vec3 p=position*aSc.xyz;
@@ -405,10 +420,10 @@ export function instMaterial(kind) {
         float c=cos(aPos.w), s=sin(aPos.w);
         p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);
         vec4 wp=vec4(aPos.xyz+p,1.);
-        vW=wp.xyz; vCol=aCol; vPart=aPart.x; vSh=aPart.y; vSeed=aSc.w;
+        vW=wp.xyz; vCol=aCol; vPart=aPart.x; vSh=aPart.y; vSeed=aSc.w; vCen=aPos.xyz+vec3(0.,.66*aSc.y,0.); vBase=aPos.y;
         gl_Position=projectionMatrix*viewMatrix*wp; }`,
     fragmentShader: COMMON + /* glsl */`
-      varying vec3 vW; varying vec3 vCol; varying float vPart; varying float vSh; varying float vSeed;
+      varying vec3 vW; varying vec3 vCol; varying float vPart; varying float vSh; varying float vSeed; varying vec3 vCen; varying float vBase;
       void main(){
         vec3 N=normalize(cross(dFdx(vW),dFdy(vW))); vec3 V=normalize(cameraPosition-vW); if(dot(N,V)<0.) N=-N;
         vec3 alb=vCol;
@@ -416,9 +431,11 @@ export function instMaterial(kind) {
         float ndl=max(dot(N,uSunDir),0.);
         vec3 light=ambient(N)+uSunCol*ndl;
         ${kind === 'tree' ? `
-        if(vPart>.5){ alb=mix(vec3(.06,.15,.03),vec3(.17,.27,.06),vSeed)*(.7+.5*vSh); alb*=mix(1.,.55,smoothstep(.0,.9,1.-vSh)*.5); alb=mix(alb,vec3(.28,.2,.06),step(.93,vSeed)*.8); }
-        else alb=vec3(.08,.06,.04);
-        light=ambient(N)*(.7+.5*vSh)+uSunCol*ndl*(.55+.45*vSh);` : ''}
+        if(vPart>.5){ N=normalize(mix(N,normalize(vW-vCen),.85)); alb=mix(vec3(.07,.17,.035),vec3(.20,.30,.07),vSeed)*(.7+.5*vSh); alb=mix(alb,vec3(.30,.22,.06),step(.93,vSeed)*.8); }
+        else alb=vec3(.09,.07,.05);
+        ndl=max(dot(N,uSunDir),0.);
+        light=ambient(N)*(.55+.6*vSh)+uSunCol*ndl*(.5+.5*vSh);
+        emis+=alb*vec3(1.,.55,.22)*.55*uNight*exp(-max(vW.y-vBase,0.)/7.);` : ''}
         ${kind === 'dome' ? `
         vec3 R=reflect(-V,N); vec3 gold=vCol;
         alb=gold*(.55+.25*h21(vW.xz));

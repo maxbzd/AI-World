@@ -48,14 +48,15 @@ fn stat(s: Stat, d: f32) -> Delta {
 }
 
 impl Judge<'_> {
-    /// `inbox` is the mail the resident had in front of them when they decided: by now it counts as
-    /// read, but a wish like "reply to Ihor" can only be carried out knowing what Ihor wrote.
-    pub fn resolve(&self, world: &World, who: ResidentId, intent: &str, planned: &[Primitive], at: SimTime, inbox: &[InboxView]) -> Result<Vec<ResolvedAction>> {
+    /// `context` is what the resident had in front of them when they decided (their mail, the places
+    /// they could go): a wish like "reply to Ihor" can only be carried out knowing what Ihor wrote.
+    pub fn resolve(&self, world: &World, who: ResidentId, intent: &str, planned: &[Primitive], at: SimTime, context: &DecisionContext) -> Result<Vec<ResolvedAction>> {
         let me = &world.residents[&who];
         let mut view = world.view(who, at);
-        if !inbox.is_empty() {
-            view.inbox = inbox.to_vec();
+        if !context.inbox.is_empty() {
+            view.inbox = context.inbox.clone();
         }
+        view.destinations = context.destinations.clone();
         let prims = if planned.is_empty() {
             self.brain.decompose(self.store, &DecomposeRequest { view: view.clone(), intent: intent.to_string() })?
         } else {

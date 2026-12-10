@@ -13,12 +13,12 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 
 const h2 = (i, j) => { const x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return x - Math.floor(x); };
 function vnoise(x, z) { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz); return (h2(i, j) * (1 - u) + h2(i + 1, j) * u) * (1 - v) + (h2(i, j + 1) * (1 - u) + h2(i + 1, j + 1) * u) * v; }
 
-export const LC = { x0: -5600, z0: -3600, w: 11200, h: 7200, px: 3.6, W: 0, H: 0 };
+export const LC = { x0: -6000, z0: -6000, w: 12000, h: 12000, px: 4, W: 0, H: 0 };
 LC.W = Math.ceil(LC.w / LC.px); LC.H = Math.ceil(LC.h / LC.px);
 
 export const CITY = {
   roads: [], bsites: [], beacons: [], landmarks: [], pois: [], stats: { buildings: 0, tris: 0, trees: 0, lamps: 0 },
-  water: null, lc: null, tileMeshes: [], treeMeshes: [], ready: false,
+  water: null, lc: null, shadowList: [], lc2: null, tileMeshes: [], treeMeshes: [], ready: false,
   glowMats: [], rowW: null,
 };
 
@@ -34,6 +34,7 @@ const LM = [
   { n: 'Киево-Печерская лавра', l: [50.43430, 30.55660], r: 220, dome: 'gold', big: 1 },
   { n: 'Родина-мать', l: [50.42640, 30.56330], r: 0, big: 1, statue: 1 },
   { n: 'Мост Метро', l: [50.4423, 30.5600], r: 0, big: 0, pend: 'metro' },
+  { n: 'Подольский мостовый переход', l: [50.4712, 30.5470], r: 0, big: 0, pend: 'podil' },
   { n: 'Мост Патона', l: [50.4307, 30.5758], r: 0, big: 0, pend: 'paton' },
   { n: 'Пешеходный мост', l: [50.4545, 30.5530], r: 0, big: 0, pend: 'ped' },
   { n: 'Парк Славы', l: [50.4400, 30.5420], r: 0, big: 0 },
@@ -56,8 +57,8 @@ export function elev(x, z) {
   const j = clamp(Math.floor((z - LC.z0) / LC.px), 0, LC.H - 1);
   const xw = rowW ? rowW[j] : 800, d = xw - x;
   if (d < 12) return 0;
-  let e = 76 * sstep(30, 600, d);
-  e *= 0.72 + 0.28 * vnoise(x * 0.0016 + 3, z * 0.0016);
+  let e = 84 * sstep(25, 420, d);
+  e *= 0.70 + 0.30 * vnoise(x * 0.0016 + 3, z * 0.0016); e += 16 * sstep(450, 1500, d) * vnoise(x * 0.0009 + 9, z * 0.0009);
   e += 8 * (vnoise(x * 0.006, z * 0.006) - 0.5) * sstep(40, 300, d);
   const low = (1 - sstep(POD.zP - 260, POD.zP + 120, z)) * sstep(POD.xP - 150, POD.xP + 380, x);
   e *= 1 - 0.93 * low;
@@ -106,10 +107,26 @@ function buildLandcover(tiles, wat) {
   // textures (RGBA); soften the water mask one pixel so shorelines are smooth
   const mk = (a, b, c) => { const d = new Uint8Array(W * H * 4); for (let i = 0; i < W * H; i++) { d[i * 4] = a[i]; d[i * 4 + 1] = b[i]; d[i * 4 + 2] = c[i]; d[i * 4 + 3] = 255; }
     const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
-  LCD = { water, park, forest, sand, ind, res, occ };
-  SH.MASK.uLC1.value = mk(water, park, forest); SH.MASK.uLC2.value = mk(sand, ind, res);
+  // built-up density (box blur of the building raster) -> unbuilt land turns into lawn / scrub instead of bare paving
+  const wild = new Uint8Array(W * H), tmp = new Uint16Array(W * H), R = 11;
+  for (let j = 0; j < H; j++) { let sum = 0; const o = j * W; for (let i = -R; i <= R; i++) sum += (occ[o + clamp(i, 0, W - 1)] & 1); for (let i = 0; i < W; i++) { tmp[o + i] = sum; sum += (occ[o + Math.min(i + R + 1, W - 1)] & 1) - (occ[o + Math.max(i - R, 0)] & 1); } }
+  for (let i = 0; i < W; i++) { let sum = 0; for (let j = -R; j <= R; j++) sum += tmp[clamp(j, 0, H - 1) * W + i]; for (let j = 0; j < H; j++) { const dens = sum / ((2 * R + 1) * (2 * R + 1)); const k = j * W + i; wild[k] = clamp((0.16 - dens) / 0.12, 0, 1) * 255; sum += tmp[Math.min(j + R + 1, H - 1) * W + i] - tmp[Math.max(j - R, 0) * W + i]; } }
+  for (let k = 0; k < W * H; k++) { if (wild[k] > res[k]) res[k] = wild[k]; if (water[k] > 127 || (occ[k] & 3)) wild[k] = 0; }
+  LCD = { water, park, forest, sand, ind, res, occ, wild };
+  SH.MASK.uLC1.value = mk(water, park, forest); SH.MASK.uLC2.value = mk(sand, ind, res); CITY.lc2 = SH.MASK.uLC2.value;
   SH.MASK.uLCBox.value.set(LC.x0, LC.z0, LC.w, LC.h);
   CITY.lc = LCD;
+}
+
+function bakeHeights() {
+  const { W, H } = LC, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighten';
+  const X = x => (x - LC.x0) / LC.px, Z = z => (z - LC.z0) / LC.px;
+  const list = CITY.shadowList.slice().sort((a, b) => a[1] - b[1]);
+  for (const [ring, h] of list) { const v = Math.min(255, Math.round(h / 160 * 255)); g.fillStyle = `rgb(${v},0,0)`; g.beginPath(); g.moveTo(X(ring[0].x), Z(ring[0].z)); for (let i = 1; i < ring.length; i++) g.lineTo(X(ring[i].x), Z(ring[i].z)); g.closePath(); g.fill(); }
+  const d = g.getImageData(0, 0, W, H).data, t = CITY.lc2, td = t.image.data;
+  for (let i = 0; i < W * H; i++) td[i * 4 + 3] = d[i * 4];
+  t.needsUpdate = true; CITY.shadowList = [];
 }
 
 /* ---------------------------------------------------------------- terrain mesh */
@@ -221,13 +238,13 @@ function buildBuildings(tile, domes) {
     let col = parseCol(b[8]) || pal[Math.floor(hash(id * 3.1) * pal.length)];
     const br = 0.85 + hash(id * 7.7) * 0.3; col = [col[0] * br, col[1] * br, col[2] * br];
     // roof colour + shape
-    let roofCol = [.30, .28, .27].map(v => v * (.8 + .4 * hash(id * 1.9)));
+    let roofCol = [.14, .135, .13].map(v => v * (.7 + .7 * hash(id * 1.9)));
     let pitched = false;
     const rc = parseCol(b[9]);
     if (kind === 4 || (kind === 0 && H < 22 && area < 1100 && ring.length <= 12 && hash(id * 2.3) < .55) || /^(gabled|hipped|pitched|dome|pyramidal)/.test(rs)) pitched = true;
     if (kind === 2 || kind === 1 || kind === 3 && area > 700) pitched = false;
     if (pitched) { const pr = hash(id * 4.4); roofCol = rc || (pr < .4 ? [.36, .12, .09] : pr < .7 ? [.20, .22, .24] : pr < .85 ? [.30, .38, .30] : [.45, .35, .28]); }
-    else roofCol = rc || (kind === 1 ? [.22, .22, .23] : kind === 2 ? [.30, .31, .33] : roofCol);
+    else roofCol = rc || (kind === 1 ? [.10, .10, .11] : kind === 2 ? [.17, .18, .2] : hash(id * 8.1) < .22 ? [.30, .11, .08] : hash(id * 8.1) < .4 ? [.14, .22, .16] : roofCol);
     if (kind === 5) roofCol = rc || (hash(id) < .55 ? [.12, .30, .22] : [.34, .34, .38]);
     // terrain
     let gmin = 1e9, gmax = -1e9; const gy = ring.map(p => { const h = landH(p.x, p.z); gmin = Math.min(gmin, h); gmax = Math.max(gmax, h); return h; });
@@ -235,6 +252,7 @@ function buildBuildings(tile, domes) {
     const top = gmax + H, vmin = gmin;
     const lm = lmLit(cx, cz); const lit = lm && (kind === 5 || area > 500 || lm.big) ? 1 : 0;
     const sgn = area0 > 0 ? 1 : -1;
+    if (area > 25) CITY.shadowList.push([ring, top - gmin]);
     const fh = FH[kind], cw = CW[kind];
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i], c2 = ring[(i + 1) % ring.length], len = Math.hypot(c2.x - a.x, c2.z - a.z); if (len < 0.4) continue;
@@ -362,7 +380,7 @@ function buildRoads(tile, grp, bridges) {
         const x = px - dz * side, z = pz + dx * side;
         if (ped) lamps.push([x, py + 4.2, z, 1.9, 1.35, .8, 0, 1.3]); else { lamps.push([x, py + 7.4, z, 3.4, 1.55, .5, 0, 1.55]); poles.push(x, py, z, x, py + 7.2, z); }
         // street trees between lamps
-        if (!ped && kindR === 'v' && w >= 6 && k % 1 === 0 && hash(x * .13 + z * .71) < .62) { const tx = px - dz * (-side * 1.0 - Math.sign(side) * 1.1) + dx * 11, tz = pz + dx * (-side * 1.0 - Math.sign(side) * 1.1) + dz * 11; trees.push([tx, tz, 0.8]); }
+        if (!ped && kindR === 'v' && w >= 6 && k % 1 === 0 && hash(x * .13 + z * .71) < .62) { const off = -Math.sign(side) * (w / 2 + 1.7), tx = px - dz * off + dx * 11, tz = pz + dx * off + dz * 11; trees.push([tx, tz, 0.8]); }
       }
     }
     if (br) bridges.push(rec);
@@ -429,10 +447,10 @@ function buildTrees(tile, extraTrees, bounds) {
       const px = x + rnd() * step, pz = z + rnd() * step; if (rnd() > prob) continue;
       const i = Math.floor((px - LC.x0) / LC.px), j = Math.floor((pz - LC.z0) / LC.px); if (i < 0 || j < 0 || i >= LC.W || j >= LC.H) continue;
       const k = j * LC.W + i; if (LCD.water[k] > 60 || LCD.occ[k]) continue;
-      if (arr[k] > 127) out.push([px, pz, sc * (0.8 + rnd() * 0.5)]);
+      if (arr[k] > 127 && (arr !== LCD.wild || !(LCD.ind[k] > 127 || LCD.sand[k] > 127))) out.push([px, pz, sc * (0.8 + rnd() * 0.5)]);
     }
   };
-  scat(LCD.forest, 9, 0.9, 1.15); scat(LCD.park, 17, 0.8, 1.0); scat(LCD.res, 26, 0.35, 0.85);
+  scat(LCD.forest, 9, 0.9, 1.15); scat(LCD.park, 17, 0.8, 1.0); scat(LCD.wild, 16, 0.5, 1.0); scat(LCD.res, 28, 0.25, 0.85);
   return out;
 }
 
@@ -468,11 +486,12 @@ export async function loadCity(scene, cb = {}) {
       const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(poles, 3)); pg.computeBoundingSphere();
       grp.add(new THREE.LineSegments(pg, new THREE.LineBasicMaterial({ color: 0x0b0f1a, fog: false }))); }
     // trees
-    const bd = t.bounds, trees = buildTrees(t, st, bd).slice(0, 7000);
+    let trees = buildTrees(t, st, t.bounds); const bd = t.bounds;
     for (let i = trees.length - 1; i > 0; i--) { const j = Math.floor(hash(i * 1.37 + bd[0]) * (i + 1)); const tmp = trees[i]; trees[i] = trees[j]; trees[j] = tmp; }
+    trees = trees.slice(0, 7500);
     if (trees.length) {
       const m = instanced(TREE_GEO, trees.length, TMAT, new THREE.Vector3((bd[0] + bd[1]) / 2, 40, (bd[2] + bd[3]) / 2), Math.hypot(bd[1] - bd[0], bd[3] - bd[2]) / 2 + 100);
-      const A = m.geometry.attributes; trees.forEach((q, i) => { const sc = q[2], y = landH(q[0], q[1]); const hh = (7 + hash(i * 3.1 + q[0]) * 6) * sc, ww = (3.6 + hash(i * 5.3 + q[1]) * 2.6) * sc; A.aPos.setXYZW(i, q[0], y - 0.1, q[1], hash(i) * 6.28); A.aSc.setXYZW(i, ww, hh, ww, hash(i * 7.7 + q[0] * .1)); A.aCol.setXYZ(i, 1, 1, 1); });
+      const A = m.geometry.attributes; trees.forEach((q, i) => { const sc = q[2], y = landH(q[0], q[1]); const hh = (6 + hash(i * 3.1 + q[0]) * 5) * sc, ww = (3.0 + hash(i * 5.3 + q[1]) * 2.2) * sc; A.aPos.setXYZW(i, q[0], y - 0.1, q[1], hash(i) * 6.28); A.aSc.setXYZW(i, ww, hh, ww, hash(i * 7.7 + q[0] * .1)); A.aCol.setXYZ(i, 1, 1, 1); });
       m.userData.n = trees.length; m.userData.c = new THREE.Vector3((bd[0] + bd[1]) / 2, 0, (bd[2] + bd[3]) / 2); grp.add(m); CITY.treeMeshes.push(m); nTrees += trees.length;
     }
     for (const d of domes) allDomes.push(d);
@@ -480,7 +499,7 @@ export async function loadCity(scene, cb = {}) {
     cb.progress && cb.progress(CITY.tileMeshes.length, tiles.length);
     await new Promise(r => setTimeout(r, 16));
   }
-  CITY.stats.trees = nTrees; CITY.stats.lamps = nLamps;
+  CITY.stats.trees = nTrees; CITY.stats.lamps = nLamps; bakeHeights();
   // domes (instanced, gold / blue / green)
   if (allDomes.length) {
     const m = instanced(DOME_GEO, allDomes.length, DMAT, new THREE.Vector3(), 1e5); const A = m.geometry.attributes;
@@ -492,12 +511,12 @@ export async function loadCity(scene, cb = {}) {
   if (mon) {
     const B = new BBuf(), c = [.55, .58, .62], y0 = mon.y - 2;
     B.box(mon.x, mon.z, 38, 26, y0, y0 + 38, 0.3, 91, [.5, .5, .52], 7, 1);
-    B.box(mon.x, mon.z, 16, 11, y0 + 38, y0 + 70, 0.3, 92, c, 7, 1);   // robe
-    B.box(mon.x, mon.z, 9, 7, y0 + 70, y0 + 86, 0.3, 93, c, 7, 1);     // torso
+    B.box(mon.x, mon.z, 24, 16, y0 + 38, y0 + 72, 0.3, 92, c, 7, 1);   // robe
+    B.box(mon.x, mon.z, 15, 10, y0 + 72, y0 + 88, 0.3, 93, c, 7, 1);     // torso
     B.box(mon.x + 1.5, mon.z + .5, 5, 5, y0 + 86, y0 + 93, 0.3, 94, c, 7, 1); // head
     const sx = mon.x + Math.cos(.3) * 3.5, sz = mon.z + Math.sin(.3) * 3.5;
     B.box(sx - 7, sz - 1, 2.2, 2.2, y0 + 82, y0 + 112, 0.3, 95, [.7, .72, .76], 7, 1);   // raised sword arm / blade
-    B.box(sx + 7.5, sz + 2, 1.8, 8, y0 + 66, y0 + 88, 0.3, 96, [.6, .62, .66], 7, 1);   // shield
+    B.box(sx + 12, sz + 3, 2.5, 14, y0 + 58, y0 + 90, 0.3, 96, [.6, .62, .66], 7, 1);   // shield
     const mm = B.mesh(); if (mm) { scene.add(mm); mon.h = 112; }
   }
   CITY.ready = true; cb.done && cb.done();

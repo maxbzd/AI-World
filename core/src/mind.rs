@@ -92,6 +92,15 @@ pub struct DestinationView {
     pub summary: String,
 }
 
+/// What the resident had in front of them when they decided, which the judge needs to carry out a
+/// wish like "reply to Ihor" or "travel to Warsaw": by the time the wish is resolved the mail counts
+/// as read and the scheduler-built lists are not part of a freshly computed view.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct DecisionContext {
+    pub inbox: Vec<InboxView>,
+    pub destinations: Vec<DestinationView>,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct OpeningView {
     pub id: BusinessId,

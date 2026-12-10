@@ -9,7 +9,7 @@ use crate::business;
 use crate::events::Event;
 use crate::judge::Judge;
 use crate::market::{self, Pick};
-use crate::mind::{Brain, InboxView, ReflectRequest, ReflectResponse};
+use crate::mind::{Brain, DecisionContext, ReflectRequest, ReflectResponse};
 use crate::model::*;
 use crate::pack::{Pack, Profession, uah_to_minor};
 use crate::rng::{Rng, mix};
@@ -340,7 +340,7 @@ impl Sim {
         }
         let mut view = self.world.view(id, t);
         view.destinations = crate::legal::destinations(&self.pack, &self.world.residents[&id], t, 8);
-        let inbox: Vec<InboxView> = view.inbox.clone();
+        let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone() };
         let resp = self.brain.reflect(&self.store, &ReflectRequest { view, reason })?;
         self.stats.reflections += 1;
         let ReflectResponse { thought, intents, actions: plans } = resp;
@@ -353,7 +353,7 @@ impl Sim {
             let planned: &[Primitive] = plans.get(i).map(|v| v.as_slice()).unwrap_or(&[]);
             let actions = {
                 let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
-                judge.resolve(&self.world, id, intent, planned, clock, &inbox)?
+                judge.resolve(&self.world, id, intent, planned, clock, &context)?
             };
             let minutes: i64 = actions.iter().map(|a| a.minutes).sum();
             for a in &actions {

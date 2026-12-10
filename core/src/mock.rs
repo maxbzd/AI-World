@@ -144,6 +144,38 @@ impl Mind for MockMind {
             }
         }
 
+        // Looking beyond Kyiv: rare, and only for the curious.
+        if !v.destinations.is_empty() {
+            let d = rng.pick(&v.destinations).clone();
+            let curious = t.openness as f64;
+            let has_permit = v.legal.iter().any(|l| l.starts_with("Residence permit"));
+            let has_offer = v.legal.iter().any(|l| l.contains("job offer"));
+            if matches!(d.entry.as_str(), "citizen" | "permit" | "visitor") && v.cash_uah > 40_000.0 {
+                c.push((format!("travel to {} for a week", d.name), 0.06 + 0.35 * curious));
+            }
+            c.push((format!("research moving to {}", d.country), 0.04 + 0.2 * curious));
+            if curious > 0.5 && v.skill > 35.0 {
+                c.push((format!("look for a job in {}", d.country), 0.06 + 0.1 * curious));
+            }
+            if v.languages.iter().find(|(l, _)| *l == d.language).map(|(_, x)| *x).unwrap_or(0.0) < 0.6 {
+                c.push((format!("learn the language {}", d.language), 0.05 + 0.15 * curious));
+            }
+            if d.entry == "need_visa" && v.cash_uah > 10_000.0 && !v.knowledge.is_empty() {
+                c.push((format!("apply for a visa to {}", d.country), 0.12));
+            }
+            if let Some(route) = d.routes.first() {
+                if has_offer || v.cash_uah > 150_000.0 {
+                    c.push((format!("apply for residence {route}"), 0.2));
+                }
+            }
+            if d.can_relocate && d.entry != "citizen" && (has_offer || has_permit || curious > 0.75) && v.cash_uah > 60_000.0 {
+                c.push((format!("move to {}", d.name), 0.1 + if has_offer || has_permit { 0.4 } else { 0.0 }));
+            }
+            if has_permit {
+                c.push((format!("apply for citizenship of {}", d.country), 0.15));
+            }
+        }
+
         let room = 3usize.saturating_sub(intents.len()).min(2);
         for _ in 0..room.max(if intents.is_empty() { 2 } else { 0 }) {
             if c.is_empty() {
@@ -185,6 +217,39 @@ impl MockMind {
                 .find(|(_, n)| name_hint.contains(&n.to_lowercase()))
         };
         let buy = |category: &str, tier: Tier| Primitive::Buy { category: category.to_string(), tier, seller: None };
+
+        // Borders and moving abroad.
+        let dest_by_name = |text: &str| v.destinations.iter().find(|d| text.contains(&d.name.to_lowercase()));
+        if let Some(rest) = s.strip_prefix("travel to ") {
+            return match dest_by_name(rest) {
+                Some(d) => vec![Primitive::Travel { city: d.city.clone(), days: 7 }],
+                None => vec![],
+            };
+        }
+        if let Some(rest) = s.strip_prefix("research moving to ") {
+            return vec![Primitive::Research { country: rest.trim().to_uppercase() }];
+        }
+        if let Some(rest) = s.strip_prefix("look for a job in ") {
+            return vec![Primitive::SeekForeignJob { country: rest.trim().to_uppercase() }];
+        }
+        if let Some(rest) = s.strip_prefix("learn the language ") {
+            return vec![Primitive::StudyLanguage { language: rest.trim().to_string(), minutes: 120 }];
+        }
+        if let Some(rest) = s.strip_prefix("apply for a visa to ") {
+            return vec![Primitive::ApplyVisa { country: rest.trim().to_uppercase() }];
+        }
+        if let Some(rest) = s.strip_prefix("apply for residence ") {
+            return vec![Primitive::ApplyResidence { path: rest.trim().to_string() }];
+        }
+        if let Some(rest) = s.strip_prefix("apply for citizenship of ") {
+            return vec![Primitive::ApplyCitizenship { country: rest.trim().to_uppercase() }];
+        }
+        if let Some(rest) = s.strip_prefix("move to ") {
+            return match dest_by_name(rest) {
+                Some(d) => vec![Primitive::Relocate { city: d.city.clone() }],
+                None => vec![],
+            };
+        }
 
         // Messaging and social media.
         if s.starts_with("reply to ") || s.starts_with("message ") {

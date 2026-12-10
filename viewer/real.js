@@ -54,9 +54,9 @@ addEventListener('resize', resize);
 
 /* ============================================================ time of day (1 June 2019, Kyiv) */
 const TOD = {
-  night: { fog: [.036, .056, .120], dens: .00048, sun: [-.45, .62, -.64], sunCol: [.17, .22, .36], ambT: [.040, .062, .140], ambB: [.060, .040, .032], zen: [.0015, .003, .012], mid: [.012, .026, .075], tsun: [0, -1, 0], night: 1, day: 0, stars: 1, exp: .95, bloomS: .55, bloomT: .85, glow: 1 },
+  night: { fog: [.036, .056, .120], dens: .00048, sun: [-.45, .62, -.64], sunCol: [.20, .26, .42], ambT: [.052, .078, .170], ambB: [.060, .040, .032], zen: [.0015, .003, .012], mid: [.012, .026, .075], tsun: [0, -1, 0], night: 1, day: 0, stars: 1, exp: 1.08, bloomS: .55, bloomT: .85, glow: 1 },
   dusk: { fog: [.30, .17, .15], dens: .00040, sun: [-.82, .09, -.57], sunCol: [1.5, .62, .32], ambT: [.09, .11, .21], ambB: [.12, .075, .06], zen: [.018, .04, .13], mid: [.14, .13, .26], tsun: [-.82, .035, -.57], night: .9, day: .3, stars: .2, exp: 1.0, bloomS: .5, bloomT: .8, glow: .8 },
-  day: { fog: [.47, .60, .78], dens: .00018, sun: [-.395, .829, .395], sunCol: [1.9, 1.74, 1.5], ambT: [.50, .62, .86], ambB: [.30, .28, .24], zen: [.09, .24, .60], mid: [.24, .42, .74], tsun: [-.395, .829, .395], night: 0, day: 1, stars: 0, exp: .9, bloomS: .14, bloomT: 1.05, glow: 0 },
+  day: { fog: [.36, .52, .76], dens: .00011, sun: [-.395, .829, .395], sunCol: [1.9, 1.74, 1.5], ambT: [.50, .62, .86], ambB: [.30, .28, .24], zen: [.05, .17, .52], mid: [.16, .34, .70], tsun: [-.395, .829, .395], night: 0, day: 1, stars: 0, exp: .9, bloomS: .14, bloomT: 1.05, glow: 0 },
 };
 let todName = 'night';
 const todCur = JSON.parse(JSON.stringify(TOD.night));
@@ -459,7 +459,7 @@ function bridgeSpot(re, over) { // a real bridge from the OSM road data: name re
   return best;
 }
 function computePresets() {
-  const mm = toXZ(50.4490, 30.5240);
+  const mm = toXZ(50.4488, 30.5238);
   // street: nearest primary/secondary street to Khreshchatyk
   let best = null, bd = 1e12;
   for (const r of roads) if ((r.cls === 'primary' || r.cls === 'secondary') && r.len > 60 && !r.br)
@@ -467,20 +467,20 @@ function computePresets() {
   PRESETS.street = best;
   PRESETS.bridge = bridgeSpot(/метро|metro/i) || bridgeSpot(/патон|paton/i) || bridgeSpot(null);
   PRESETS.bridge2 = bridgeSpot(/патон|paton/i) || bridgeSpot(/пішох|пешех|pedestrian/i);
-  for (const l of CITY.landmarks) if (l.pend) { const r = l.pend === 'metro' ? bridgeSpot(/метро|metro/i) : l.pend === 'paton' ? bridgeSpot(/патон|paton/i) : bridgeSpot(/пішох|пешех|pedestrian|парков/i); if (r) { const p = r.pts[r.pts.length >> 1]; l.x = p.x; l.z = p.z; l.y = p.y; l.found = true; } }
+  for (const l of CITY.landmarks) if (l.pend) { const r = l.pend === 'metro' ? bridgeSpot(/метро|metro/i) : l.pend === 'paton' ? bridgeSpot(/патон|paton/i) : l.pend === 'podil' ? bridgeSpot(/Подільськ|Подольск/i) : bridgeSpot(/пішох|пешех|pedestrian|парков/i); if (r) { const p = r.pts[r.pts.length >> 1]; l.x = p.x; l.z = p.z; l.y = p.y; l.found = true; } }
 }
 function groundAt(x, z) { return waterAt(x, z) ? 0 : landH(x, z); }
 function setMode(m, resident) {
   mode = m; R.follow = null;
   document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', +b.dataset.v === m));
   const at = (lat, lon, r, ph, th, dy = 0) => { const [x, z] = toXZ(lat, lon); goal.tgt.set(x, groundAt(x, z) + dy, z); goal.r = r; goal.ph = ph; goal.th = th; };
-  if (m === 1) at(50.4490, 30.5440, 2400, 0.30, 1.15, 10);
+  if (m === 1) at(50.4490, 30.5440, 2300, 0.36, 1.15, 10);
   if (m === 2 && PRESETS.street) {
     const s = PRESETS.street, dx = s.b.x - s.a.x, dz = s.b.z - s.a.z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l;
     goal.tgt.set(s.a.x + ux * 40 - uz * 2, s.a.y + 4.5, s.a.z + uz * 40 + ux * 2); goal.r = 52; goal.ph = 0.05; goal.th = Math.atan2(-ux, -uz);
   }
   if (m === 3) { R.follow = resident || R.selected || R.list[0]; goal.r = 150; goal.ph = 0.5; if (R.follow) { goal.tgt.set(R.follow.pos.x, R.follow.pos.y + 4, R.follow.pos.z); } }
-  if (m === 4) { const [, z] = toXZ(50.4497, 30.54), j = clamp(Math.floor((z - LC.z0) / LC.px), 0, LC.H - 1), xw = CITY.rowW ? CITY.rowW[j] : -100; goal.tgt.set(xw + 260, 0, z); goal.r = 520; goal.ph = 0.10; goal.th = -1.2; }
+  if (m === 4) { const [, z] = toXZ(50.4497, 30.54), j = clamp(Math.floor((z - LC.z0) / LC.px), 0, LC.H - 1), xw = CITY.rowW ? CITY.rowW[j] : -100; goal.tgt.set(xw + 220, 6, z); goal.r = 360; goal.ph = 0.16; goal.th = -1.25; }
   if (m === 5) { const b = PRESETS.bridge; if (b) { const i0 = Math.floor(b.pts.length * .30), a = b.pts[i0], c = b.pts[Math.min(i0 + 4, b.pts.length - 1)], dx = c.x - a.x, dz = c.z - a.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l; goal.tgt.set(a.x, a.y + 6, a.z); goal.r = 130; goal.ph = 0.16; goal.th = Math.atan2(-ux, -uz); } }
   if (m === 6) at(50.4448, 30.5370, 520, 0.42, 0.7, 8);          // Mariinsky park / Park Slavy greens
   if (m === 7) at(50.4343, 30.5562, 620, 0.28, 1.2, 40);        // Pechersk Lavra gold domes
@@ -637,5 +637,5 @@ window.__aiw = {
   screen: i => screenOf(R.list[i].pos, R.list[i].pos.y + 8), goal, cam, camera, CITY, setTod, setMode, tod: () => todName, TOD,
   nBuildings: () => CITY.stats.buildings, roads: () => roads.length, cars: () => cars.length, residents: () => R.list.length, demo: () => R.demo, select: i => select(R.list[i]),
   go: (x, y, z, tx, ty, tz) => { cam.tgt.set(tx, ty, tz); goal.tgt.set(tx, ty, tz); const dx = x - tx, dy = y - ty, dz = z - tz; const r = Math.hypot(dx, dy, dz); cam.r = goal.r = r; cam.ph = goal.ph = Math.asin(dy / r); cam.th = goal.th = Math.atan2(dx, dz); },
-  groundAt, ready: false,
+  groundAt, ready: false, snap: () => { tweenTod(1, true); cam.tgt.copy(goal.tgt); cam.r = goal.r; cam.th = goal.th; cam.ph = goal.ph; },
 };

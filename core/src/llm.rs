@@ -157,6 +157,14 @@ ALLOWED ACTIONS (JSON objects)\n\
 {{\"kind\":\"close_business\",\"business\":<your business id>}}\n\
 {{\"kind\":\"add_product\",\"business\":<your business id>,\"name\":<product name, may be your own brand>,\"category\":<a common kind of product, such as \"LED bulb\", \"laptop\", \"espresso\", \"AI model API\">,\"price_uah\":<price, or 0 for the going price>,\"quality\":<0..1>}}\n\
 {{\"kind\":\"set_price\",\"business\":<your business id>,\"product\":<product name or number>,\"price_uah\":<number>}}\n\
+{{\"kind\":\"research\",\"country\":<country id such as PL, DE, GB, US, or a city>}}\n\
+{{\"kind\":\"travel\",\"city\":<city id from Places to go>,\"days\":<1-60>}}\n\
+{{\"kind\":\"apply_visa\",\"country\":<country id>}}\n\
+{{\"kind\":\"apply_residence\",\"path\":<route id from your research notes or Places to go>}}\n\
+{{\"kind\":\"seek_foreign_job\",\"country\":<country id>}}\n\
+{{\"kind\":\"relocate\",\"city\":<city id>}}\n\
+{{\"kind\":\"study_language\",\"language\":<code such as en, de, pl>,\"minutes\":<30-240>}}\n\
+{{\"kind\":\"apply_citizenship\",\"country\":<country id>}}\n\
 For buy you may add \"seller\":<business id from Shops> to choose where to buy.\n\
 Exercise is much more effective with an active gym membership. Studying raises skill, which helps in job search. \
 A job search can find a better-paid job. Extra work earns a little money at the cost of energy.\n\n\
@@ -166,7 +174,8 @@ SOCIAL LIFE AND BUSINESS\n\
 - Posts build an audience slowly: most posts get a few likes, followers come with time, skill and a little luck, and only an audience of 500+ that keeps posting earns sponsorship. Posting is not a business plan.\n\
 - You may start ANY business or startup you can describe. Pick the closest kind from BUSINESS KINDS; the real idea goes in the pitch, and its quality matters. Each kind needs a minimum capital that comes from your own cash. New businesses take months to find customers, many fail, and staff cost money; do not put all your savings in. Investors give money only for a share of the company.\n\
 - You may take a job at a business that is hiring (apply), and owners can hire people they know (hire).\n\
-- A business can sell ANYTHING: a cafe sells coffee, a shop sells bulbs, a brand can make thermometers or computers or sell access to an AI model. Each product is a common kind of thing with a going price; a price far from it is refused and buyers will not believe it. Customers choose sellers by price against the going rate, quality, reputation and distance, so a cheaper or better seller wins more, never all. Higher quality needs more skill from the owner.\n\n\
+- A business can sell ANYTHING: a cafe sells coffee, a shop sells bulbs, a brand can make thermometers or computers or sell access to an AI model. Each product is a common kind of thing with a going price; a price far from it is refused and buyers will not believe it. Customers choose sellers by price against the going rate, quality, reputation and distance, so a cheaper or better seller wins more, never all. Higher quality needs more skill from the owner.\n\
+- MOVING ABROAD IS HARD AND REAL. Your passport decides what you may do in each country: some allow a visa-free stay of a few weeks without the right to work, others need a visa, a few are closed. Living and working there needs a residence route (a work permit, study, family, protection), and routes ask for things: a job offer from an employer there (look for one with seek_foreign_job), savings, a language level, skills, fees. Applications take months and can be refused. Staying beyond what you are allowed sends you home. Newcomers earn less until they speak the language, leave their flat and job behind, and most people never go. Research a country before you decide; trips are cheap compared with moving. Citizenship comes after years of legal residence and language.\n\n\
 THINGS THAT CAN BE BOUGHT (category names; tiers budget/standard/premium, not every item has all three; prices vary, and if you cannot afford something you will find out)\n{}\n\
 DISTRICTS: {}\n\
 BUSINESS KINDS (id: what it covers; minimum capital in UAH):\n{}\n\
@@ -228,6 +237,28 @@ fn user_prompt(req: &ReflectRequest) -> String {
     s.push_str(&format!("Social network: {} followers, following {} people.\n", v.followers, v.following));
     if let Some(e) = &v.employer {
         s.push_str(&format!("You work at: {e}.\n"));
+    }
+    if !v.languages.is_empty() {
+        let l: Vec<String> = v.languages.iter().map(|(k, x)| format!("{k} {x:.1}")).collect();
+        s.push_str(&format!("You live in {} and are a citizen of {}. Languages (0-1): {}.\n", v.city, v.citizenship, l.join(", ")));
+    }
+    if v.legal.len() > 1 {
+        s.push_str("Your legal situation:\n");
+        for l in v.legal.iter().skip(1) {
+            s.push_str(&format!("- {l}\n"));
+        }
+    }
+    if !v.knowledge.is_empty() {
+        s.push_str("What you have found out about moving abroad:\n");
+        for k in &v.knowledge {
+            s.push_str(&format!("- {k}\n"));
+        }
+    }
+    if !v.destinations.is_empty() {
+        s.push_str("Places to go (city id, country; what the law says for you):\n");
+        for d in &v.destinations {
+            s.push_str(&format!("- {} ({}), {}: {}{}\n", d.city, d.name, d.country, d.summary, if d.routes.is_empty() { String::new() } else { format!("; residence routes: {}", d.routes.join(", ")) }));
+        }
     }
     if let Some(b) = &v.my_business {
         s.push_str(&format!(
@@ -438,6 +469,38 @@ pub fn parse_action(v: &Value) -> Primitive {
                 _ => Primitive::Noop,
             }
         }
+        "research" => match v.get("country").or_else(|| v.get("city")).and_then(Value::as_str) {
+            Some(c) if !c.trim().is_empty() => Primitive::Research { country: c.trim().to_string() },
+            _ => Primitive::Noop,
+        },
+        "travel" => match v.get("city").and_then(Value::as_str) {
+            Some(c) if !c.trim().is_empty() => Primitive::Travel { city: c.trim().to_string(), days: as_f64(v.get("days")).unwrap_or(7.0) as i64 },
+            _ => Primitive::Noop,
+        },
+        "apply_visa" => match v.get("country").and_then(Value::as_str) {
+            Some(c) if !c.trim().is_empty() => Primitive::ApplyVisa { country: c.trim().to_string() },
+            _ => Primitive::Noop,
+        },
+        "apply_residence" => match v.get("path").and_then(Value::as_str) {
+            Some(p) if !p.trim().is_empty() => Primitive::ApplyResidence { path: p.trim().to_string() },
+            _ => Primitive::Noop,
+        },
+        "seek_foreign_job" => match v.get("country").and_then(Value::as_str) {
+            Some(c) if !c.trim().is_empty() => Primitive::SeekForeignJob { country: c.trim().to_string() },
+            _ => Primitive::Noop,
+        },
+        "relocate" => match v.get("city").and_then(Value::as_str) {
+            Some(c) if !c.trim().is_empty() => Primitive::Relocate { city: c.trim().to_string() },
+            _ => Primitive::Noop,
+        },
+        "study_language" => match v.get("language").and_then(Value::as_str) {
+            Some(l) if !l.trim().is_empty() => Primitive::StudyLanguage { language: l.trim().to_string(), minutes: as_f64(v.get("minutes")).unwrap_or(90.0) as i64 },
+            _ => Primitive::Noop,
+        },
+        "apply_citizenship" => match v.get("country").and_then(Value::as_str) {
+            Some(c) if !c.trim().is_empty() => Primitive::ApplyCitizenship { country: c.trim().to_string() },
+            _ => Primitive::Noop,
+        },
         "close_business" => match as_id(v.get("business")) {
             Some(business) => Primitive::CloseBusiness { business },
             None => Primitive::Noop,
@@ -899,6 +962,14 @@ mod tests {
               {"kind":"add_product","business":3,"name":"Podil Light bulb","category":"LED bulb","price_uah":0,"quality":0.7},
               {"kind":"set_price","business":3,"product":2,"price_uah":75},
               {"kind":"buy","category":"haircut","tier":"standard","seller":5},
+              {"kind":"research","country":"DE"},
+              {"kind":"travel","city":"berlin","days":10},
+              {"kind":"apply_visa","country":"GB"},
+              {"kind":"apply_residence","path":"de_blue_card"},
+              {"kind":"seek_foreign_job","country":"PL"},
+              {"kind":"relocate","city":"warsaw"},
+              {"kind":"study_language","language":"de","minutes":120},
+              {"kind":"apply_citizenship","country":"PL"},
               {"kind":"message","to":7}
             ]}]}"#,
         )
@@ -917,7 +988,15 @@ mod tests {
         assert_eq!(a[10], Primitive::AddProduct { business: 3, name: "Podil Light bulb".into(), category: "LED bulb".into(), price_uah: 0.0, quality: 0.7 });
         assert_eq!(a[11], Primitive::SetPrice { business: 3, product: "2".into(), price_uah: 75.0 });
         assert_eq!(a[12], Primitive::Buy { category: "haircut".into(), tier: Tier::Standard, seller: Some(5) });
-        assert_eq!(a[13], Primitive::Noop, "a message without text is dropped");
+        assert_eq!(a[13], Primitive::Research { country: "DE".into() });
+        assert_eq!(a[14], Primitive::Travel { city: "berlin".into(), days: 10 });
+        assert_eq!(a[15], Primitive::ApplyVisa { country: "GB".into() });
+        assert_eq!(a[16], Primitive::ApplyResidence { path: "de_blue_card".into() });
+        assert_eq!(a[17], Primitive::SeekForeignJob { country: "PL".into() });
+        assert_eq!(a[18], Primitive::Relocate { city: "warsaw".into() });
+        assert_eq!(a[19], Primitive::StudyLanguage { language: "de".into(), minutes: 120 });
+        assert_eq!(a[20], Primitive::ApplyCitizenship { country: "PL".into() });
+        assert_eq!(a[21], Primitive::Noop, "a message without text is dropped");
     }
 
     #[test]
