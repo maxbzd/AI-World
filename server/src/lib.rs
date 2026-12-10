@@ -122,9 +122,31 @@ impl AppState {
 
         let before = self.db(events_db::last_seq).await?;
         self.publish(json!({"type": "run_started"}));
+        // While the world runs (minutes, with real models), forward new events as they are committed.
+        let stop = Arc::new(AtomicBool::new(false));
+        let poller = {
+            let (s, stop) = (self.clone(), stop.clone());
+            tokio::spawn(async move {
+                let mut after = before;
+                while !stop.load(Ordering::SeqCst) {
+                    tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
+                    let a = after;
+                    if let Ok((evs, last)) = s.db(move |db| events_db::events_after(db, a, WS_CHUNK)).await {
+                        if !evs.is_empty() {
+                            after = last;
+                            s.publish(json!({"type": "events", "events": evs, "last_seq": last}));
+                        }
+                    }
+                }
+                after
+            })
+        };
         let (r, rx) = oneshot::channel();
         self.tx.send(Cmd::Run(spec, r)).map_err(|_| internal("simulation thread is gone"))?;
-        let res = rx.await.map_err(|_| internal("simulation thread is gone"))?;
+        let res = rx.await.map_err(|_| internal("simulation thread is gone"));
+        stop.store(true, Ordering::SeqCst);
+        let forwarded = poller.await.unwrap_or(before);
+        let res = res?;
         let out = match res {
             Ok(o) => o,
             Err(e) => {
@@ -137,7 +159,7 @@ impl AppState {
             }
         };
 
-        let mut after = before;
+        let mut after = forwarded;
         loop {
             let a = after;
             let (evs, last) = self.db(move |db| events_db::events_after(db, a, WS_CHUNK)).await?;

@@ -43,7 +43,10 @@ fn brain(pack: &Pack) -> anyhow::Result<Brain> {
 pub fn open_sim(db: &Path, pack_dir: &Path) -> anyhow::Result<Sim> {
     let pack = Pack::load(pack_dir)?;
     let b = brain(&pack)?;
-    Sim::open(db, pack, b)
+    let mut sim = Sim::open(db, pack, b)?;
+    // Commit a week at a time so a browser can follow a slow run and a failure loses at most a week.
+    sim.chunk_days = Some(7);
+    Ok(sim)
 }
 
 /// "YYYY-MM-DD HH:MM" for a raw event time.

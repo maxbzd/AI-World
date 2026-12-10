@@ -57,6 +57,9 @@ pub struct Sim {
     /// Message wake-ups already in the queue, so each is queued once.
     queued: BTreeSet<(ResidentId, SimTime)>,
     pub stats: RunStats,
+    /// Commit granularity of `run_until`, in simulated days. `None` commits once a month. A smaller
+    /// step lets a viewer follow a slow run (real models) and bounds what a failure rolls back.
+    pub chunk_days: Option<i64>,
 }
 
 fn weekly_phase(id: ResidentId) -> i64 {
@@ -71,7 +74,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
-        Sim { world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), stats: RunStats::default() }
+        Sim { world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), stats: RunStats::default(), chunk_days: None }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -167,7 +170,11 @@ impl Sim {
         // fails (rate limit, network) keeps everything before the failing month, and every model
         // answer already paid for is kept in the call cache either way.
         while self.world.now < until {
-            let chunk_end = self.world.now.next_monthly(1, 0).min(until);
+            let step_end = match self.chunk_days {
+                Some(d) => self.world.now.plus_days(d.max(1)),
+                None => self.world.now.next_monthly(1, 0),
+            };
+            let chunk_end = step_end.min(until);
             self.store.begin()?;
             match self.run_inner(chunk_end) {
                 Ok(()) => {

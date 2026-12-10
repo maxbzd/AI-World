@@ -1,0 +1,17 @@
+name: windows-build
+on:
+  push:
+    branches: ["claude/**", main]
+  workflow_dispatch: {}
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p aiworld-core -p aiworld-server
+      - run: python scripts/make_zip.py target/release dist/AI-World-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-World-Windows
+          path: dist/AI-World-Windows.zip

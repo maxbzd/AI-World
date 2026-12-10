@@ -9,3 +9,5 @@ __pycache__/
 *.egg-info/
 node_modules/
 .venv/
+/dist/
+/target-win/
