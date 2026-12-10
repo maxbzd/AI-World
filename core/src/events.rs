@@ -73,6 +73,8 @@ pub enum Event {
     CreatorIncome { id: ResidentId, amount_minor: i64, followers: u32 },
     Died { id: ResidentId, cause: String },
     Reseeded { seed: u64 },
+    /// The player acted as God on people (one or many) with the given operations.
+    God { targets: Vec<ResidentId>, ops: Vec<crate::model::GodOp>, note: String },
 }
 
 impl Event {
@@ -94,6 +96,7 @@ impl Event {
             Event::CreatorIncome { .. } => "creator_income",
             Event::Died { .. } => "died",
             Event::Reseeded { .. } => "reseeded",
+            Event::God { .. } => "god",
         }
     }
 
@@ -112,7 +115,7 @@ impl Event {
             | Event::StatusLost { id, .. }
             | Event::Died { id, .. } => Some(*id),
             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } => None,
-            Event::WorldCreated { .. } | Event::Reseeded { .. } => None,
+            Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
         }
     }
 }

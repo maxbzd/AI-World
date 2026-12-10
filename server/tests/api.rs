@@ -294,3 +294,39 @@ async fn static_files_and_cors() {
     req.headers_mut().insert("Origin", "http://evil.example".parse().unwrap());
     assert!(tokio_tungstenite::connect_async(req).await.is_err());
 }
+
+#[tokio::test]
+async fn rankings_dossier_and_god_endpoints() {
+    let s = start().await;
+    let r = http(s.port, "GET", "/api/rankings?limit=3", None, &[]).await;
+    assert_eq!(r.status, 200);
+    let j = r.json();
+    assert!(j["residents"].as_array().unwrap().len() >= 25);
+    assert!(j["residents"][0]["rows"].as_array().unwrap().len() <= 3);
+    let st = http(s.port, "GET", "/api/stats", None, &[]).await.json();
+    assert_eq!(st["population"]["alive"], 12);
+
+    let d = http(s.port, "GET", "/api/resident/1", None, &[]).await;
+    assert_eq!(d.status, 200);
+    let d = d.json();
+    for k in ["biography", "finance", "body", "traits", "legal", "social", "timeline", "relations", "businesses", "languages"] {
+        assert!(d.get(k).is_some(), "missing {k}");
+    }
+    assert_eq!(http(s.port, "GET", "/api/resident/999", None, &[]).await.status, 404);
+
+    let body = r#"{"targets":[1],"ops":[{"op":"set_cash","uah":7777000},{"op":"rename","name":"Тест Тестович"}],"note":"проверка"}"#;
+    let g = http(s.port, "POST", "/api/god", Some(body), &[("Content-Type", "application/json")]).await;
+    assert_eq!(g.status, 200, "{}", String::from_utf8_lossy(&g.body));
+    let d = http(s.port, "GET", "/api/resident/1", None, &[]).await.json();
+    assert_eq!(d["name"], "Тест Тестович");
+    assert_eq!(d["finance"]["cash_uah"], 7777000.0);
+    let top = http(s.port, "GET", "/api/rankings?limit=1", None, &[]).await.json();
+    assert_eq!(top["residents"][0]["rows"][0]["id"], 1);
+
+    for bad in [r#"{"targets":[1],"ops":[{"op":"nonsense"}]}"#, r#"{"ops":[{"op":"kill"}]}"#, r#"not json"#] {
+        let r = http(s.port, "POST", "/api/god", Some(bad), &[("Content-Type", "application/json")]).await;
+        assert_eq!(r.status, 400, "{bad}: {}", String::from_utf8_lossy(&r.body));
+    }
+    let everyone = http(s.port, "POST", "/api/god", Some(r#"{"targets":"all","ops":[{"op":"add_cash","uah":10}]}"#), &[("Content-Type", "application/json")]).await;
+    assert_eq!(everyone.json()["touched"], 12);
+}

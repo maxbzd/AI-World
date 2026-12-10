@@ -194,6 +194,28 @@ impl Sim {
         Ok(self.stats.clone())
     }
 
+    /// The player acts as God on people. Committed at once, as an event like any other.
+    pub fn god(&mut self, targets: Vec<ResidentId>, ops: Vec<GodOp>, note: &str) -> Result<()> {
+        let targets: Vec<ResidentId> = targets.into_iter().filter(|t| self.world.residents.contains_key(t)).collect();
+        if targets.is_empty() || ops.is_empty() {
+            bail!("nothing to do: no such residents or no operations");
+        }
+        let t = self.world.now;
+        self.store.begin()?;
+        let res = self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() });
+        match res {
+            Ok(()) => self.store.commit()?,
+            Err(e) => {
+                self.store.rollback()?;
+                return Err(e);
+            }
+        }
+        for id in targets {
+            self.sync_wake(id);
+        }
+        Ok(())
+    }
+
     /// Usage counters of the minds, for cost and reliability reports.
     pub fn usage(&self) -> Vec<(String, crate::mind::Usage)> {
         self.brain.usage()

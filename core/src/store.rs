@@ -124,6 +124,29 @@ impl Store {
         Ok(out)
     }
 
+    /// Events about one resident (and the God events that touched them), oldest first. Reflections
+    /// are left out unless asked for: they are the bulk of the log. `limit` keeps the newest.
+    pub fn events_of(&self, id: u32, with_reflections: bool, limit: usize) -> Result<Vec<(SimTime, Event)>> {
+        let mut st = self.conn.prepare(
+            "SELECT t, payload FROM (SELECT seq, t, payload FROM events WHERE (subject = ?1 AND (?2 OR kind <> 'reflected') AND kind NOT IN ('payday','living_costs','consumption'))
+                OR kind = 'god' ORDER BY seq DESC LIMIT ?3 * 4) ORDER BY seq",
+        )?;
+        let rows = st.query_map(params![id, with_reflections, limit as i64], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (t, payload) = row?;
+            let ev: Event = serde_json::from_str(&payload).context("corrupt event payload")?;
+            if let Event::God { targets, .. } = &ev {
+                if !targets.contains(&id) {
+                    continue;
+                }
+            }
+            out.push((SimTime(t), ev));
+        }
+        let skip = out.len().saturating_sub(limit);
+        Ok(out.split_off(skip))
+    }
+
     pub fn event_counts(&self) -> Result<Vec<(String, i64)>> {
         let mut st = self.conn.prepare("SELECT kind, COUNT(*) FROM events GROUP BY kind ORDER BY COUNT(*) DESC")?;
         let rows = st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;

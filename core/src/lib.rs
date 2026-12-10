@@ -3,6 +3,7 @@
 //! decide what residents want; they never produce the numbers the world runs on.
 
 pub mod business;
+pub mod dossier;
 pub mod events;
 pub mod judge;
 pub mod legal;
@@ -15,6 +16,7 @@ pub mod pack;
 pub mod pricing;
 pub mod rng;
 pub mod sim;
+pub mod stats;
 pub mod social;
 pub mod store;
 pub mod time;

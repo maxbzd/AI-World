@@ -339,3 +339,53 @@ fn the_market_stays_deterministic_across_a_stop() {
     whole.run_until(d(2019, 11, 1)).unwrap();
     assert_eq!(whole.world.digest(), second.world.digest());
 }
+
+#[test]
+fn rankings_dossiers_and_god_mode_work_and_replay() {
+    use aiworld_core::{dossier, stats};
+    let (mut sim, db) = run_fresh(5, 60, d(2019, 9, 1));
+    let p = pack();
+
+    // Rankings: the richest list is sorted, and every resident's money is accounted for.
+    let r = stats::rankings(&sim.world, &p, 10);
+    let rich = &r["residents"][0]["rows"];
+    let vals: Vec<f64> = rich.as_array().unwrap().iter().map(|x| x["value"].as_f64().unwrap()).collect();
+    assert!(vals.windows(2).all(|w| w[0] >= w[1]), "richest list must be sorted: {vals:?}");
+    assert!(r["residents"].as_array().unwrap().len() >= 25 && !r["businesses"].as_array().unwrap().is_empty());
+    let agg = stats::aggregates(&sim.world, &p);
+    assert_eq!(agg["population"]["alive"].as_u64().unwrap() as usize, sim.world.residents.values().filter(|x| x.alive).count());
+    let g = agg["wealth"]["gini"].as_f64().unwrap();
+    assert!((0.0..=1.0).contains(&g), "gini {g}");
+    // Lifetime counters agree with the event log.
+    let events = sim.store.load_events().unwrap();
+    let paid: i64 = events.iter().filter_map(|(_, e)| match e { aiworld_core::events::Event::Payday { id: 1, amount_minor } => Some(*amount_minor), _ => None }).sum();
+    let wages_from_business: i64 = events.iter().filter_map(|(_, e)| match e { aiworld_core::events::Event::BusinessMonthly { wages, .. } => Some(wages.iter().filter(|(r, _)| *r == 1).map(|(_, a)| *a).sum::<i64>()), _ => None }).sum();
+    assert_eq!(sim.world.residents[&1].life.earned_wages, paid + wages_from_business);
+
+    // God mode: money, a name, a whisper, a death.
+    let before = sim.world.residents[&2].cash_minor;
+    sim.god(vec![1, 2], vec![GodOp::AddCash { uah: 1_000_000.0 }, GodOp::SetStat { stat: "mood".into(), value: 99.0 }], "test").unwrap();
+    assert_eq!(sim.world.residents[&2].cash_minor, before + 100_000_000);
+    assert_eq!(sim.world.residents[&1].body.mood, 99.0);
+    sim.god(vec![3], vec![GodOp::Rename { name: "Тарас Богданов".into() }, GodOp::Whisper { text: "Ты решил сменить профессию".into() }], "").unwrap();
+    assert_eq!(sim.world.residents[&3].name, "Тарас Богданов");
+    assert!(sim.world.residents[&3].wake_at.is_some());
+    sim.god(vec![4], vec![GodOp::Kill], "").unwrap();
+    assert!(!sim.world.residents[&4].alive);
+    let top = stats::rankings(&sim.world, &p, 3);
+    assert!(top["residents"][0]["rows"][0]["value"].as_f64().unwrap() >= 1_000_000.0, "the gift must show up among the richest");
+    let ev = sim.store.events_of(2, false, 100).unwrap();
+    let dos = dossier::dossier(&sim.world, &p, 2, &ev).unwrap();
+    assert!(dos["timeline"].as_array().unwrap().iter().any(|t| t["text"].as_str().unwrap().contains("Бога")));
+    assert!(dos["biography"].as_str().unwrap().len() > 100);
+    assert!(sim.world.residents[&1].life.god_touches == 1);
+
+    // God's work survives reopening (replay) and continuing, and the whisper is answered.
+    let digest = sim.world.digest();
+    drop(sim);
+    let mut again = Sim::open(&db, pack(), brain()).unwrap();
+    assert_eq!(again.world.digest(), digest);
+    again.run_until(d(2019, 9, 10)).unwrap();
+    assert!(again.world.residents[&3].diary.iter().any(|l| l.contains("I thought")), "the whispered person should have reflected");
+    assert!(again.world.residents[&3].wake_at.is_none());
+}

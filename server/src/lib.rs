@@ -28,7 +28,11 @@ pub struct Config {
     pub static_dir: Option<PathBuf>,
 }
 
+/// Work for the simulation thread: a closure over the sim, whose answer goes back as JSON.
+type Job = Box<dyn FnOnce(&mut aiworld_core::sim::Sim) -> Result<Value, (StatusCode, String)> + Send>;
+
 enum Cmd {
+    Query(Job, oneshot::Sender<Result<Value, (StatusCode, String)>>),
     Snapshot(oneshot::Sender<Value>),
     Run(RunSpec, oneshot::Sender<Result<adapter::RunOutcome, RunError>>),
 }
@@ -75,6 +79,9 @@ impl AppState {
             };
             while let Ok(cmd) = rx.recv() {
                 match cmd {
+                    Cmd::Query(job, reply) => {
+                        let _ = reply.send(job(&mut sim));
+                    }
                     Cmd::Snapshot(reply) => {
                         let _ = reply.send(adapter::snapshot(&sim));
                     }
@@ -93,6 +100,12 @@ impl AppState {
         let (r, rx) = oneshot::channel();
         self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
         rx.await.map_err(|_| internal("simulation thread is gone"))
+    }
+
+    async fn query(&self, job: Job) -> Result<Value, ApiError> {
+        let (r, rx) = oneshot::channel();
+        self.tx.send(Cmd::Query(job, r)).map_err(|_| internal("simulation thread is gone"))?;
+        rx.await.map_err(|_| internal("simulation thread is gone"))?.map_err(|(c, m)| ApiError(c, m))
     }
 
     async fn db<T: Send + 'static>(&self, f: impl FnOnce(&std::path::Path) -> Result<T, String> + Send + 'static) -> Result<T, ApiError> {
@@ -205,6 +218,41 @@ async fn api_run(State(s): State<AppState>, body: Result<Json<RunSpec>, axum::ex
     Ok(Json(s.do_run(spec).await?))
 }
 
+#[derive(Deserialize)]
+struct RankQuery {
+    limit: Option<usize>,
+}
+
+async fn api_rankings(State(s): State<AppState>, Query(q): Query<RankQuery>) -> Result<Json<Value>, ApiError> {
+    let limit = q.limit.unwrap_or(10).clamp(1, 200);
+    Ok(Json(s.query(Box::new(move |sim| Ok(adapter::rankings(sim, limit)))).await?))
+}
+
+async fn api_stats(State(s): State<AppState>) -> Result<Json<Value>, ApiError> {
+    Ok(Json(s.query(Box::new(|sim| Ok(adapter::stats(sim)))).await?))
+}
+
+async fn api_resident(State(s): State<AppState>, axum::extract::Path(id): axum::extract::Path<u32>) -> Result<Json<Value>, ApiError> {
+    Ok(Json(s.query(Box::new(move |sim| adapter::dossier(sim, id).map_err(|e| (StatusCode::NOT_FOUND, e)))).await?))
+}
+
+/// God mode: `{"targets": [1,2] | "all", "ops": [{"op": "add_cash", "uah": 5000}, ...], "note": ""}`.
+async fn api_god(State(s): State<AppState>, body: Result<Json<Value>, axum::extract::rejection::JsonRejection>) -> Result<Json<Value>, ApiError> {
+    let Json(body) = body.map_err(|e| ApiError(StatusCode::BAD_REQUEST, e.body_text()))?;
+    if s.running.load(Ordering::SeqCst) {
+        return Err(ApiError(StatusCode::CONFLICT, "a run is in progress; try again when it finishes".into()));
+    }
+    let before = s.db(events_db::last_seq).await?;
+    let out = s.query(Box::new(move |sim| adapter::god(sim, &body).map_err(|e| (StatusCode::BAD_REQUEST, e)))).await?;
+    let (evs, last) = s.db(move |db| events_db::events_after(db, before, WS_CHUNK)).await?;
+    if !evs.is_empty() {
+        s.publish(json!({"type": "events", "events": evs, "last_seq": last}));
+    }
+    let world = s.snapshot().await?;
+    s.publish(json!({"type": "state", "world": world}));
+    Ok(Json(out))
+}
+
 async fn api_not_found() -> ApiError {
     ApiError(StatusCode::NOT_FOUND, "no such API endpoint".into())
 }
@@ -288,6 +336,10 @@ pub fn build_app(cfg: &Config) -> anyhow::Result<Router> {
         .route("/api/world", get(api_world))
         .route("/api/events", get(api_events))
         .route("/api/run", post(api_run))
+        .route("/api/rankings", get(api_rankings))
+        .route("/api/stats", get(api_stats))
+        .route("/api/resident/{id}", get(api_resident))
+        .route("/api/god", post(api_god))
         .route("/api/{*rest}", any(api_not_found))
         .route("/ws", get(ws_handler))
         .with_state(state);

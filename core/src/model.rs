@@ -302,3 +302,87 @@ pub fn clamp01(x: f32) -> f32 {
 pub fn clamp100(x: f32) -> f32 {
     x.clamp(0.0, 100.0)
 }
+
+/// Counters of a whole life, kept by the world as events are applied. Money is in nominal
+/// kopiykas of the day it moved; the rankings and dossiers read them.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Lifetime {
+    pub earned_wages: i64,
+    pub earned_dividends: i64,
+    pub earned_creator: i64,
+    pub earned_business_payout: i64,
+    pub spent_living: i64,
+    pub spent_consumption: i64,
+    pub messages_sent: u32,
+    pub messages_received: u32,
+    pub posts: u32,
+    pub likes_received: u64,
+    pub comments_received: u64,
+    pub trips: u32,
+    pub moves: u32,
+    pub deportations: u32,
+    pub cases_approved: u32,
+    pub cases_refused: u32,
+    pub businesses_founded: u32,
+    pub reflections: u32,
+    pub peak_cash: i64,
+    pub peak_followers: u32,
+    pub god_touches: u32,
+}
+
+/// What the player, as God, can do to a person. Every change goes through the event log, so it
+/// replays, forks and survives like anything else that happens in the world.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case")]
+pub enum GodOp {
+    SetCash { uah: f64 },
+    AddCash { uah: f64 },
+    /// health | energy | fitness | appearance | mood | skill, 0..100
+    SetStat { stat: String, value: f32 },
+    /// openness | conscientiousness | extraversion | agreeableness | neuroticism, 0..1
+    SetTrait { name: String, value: f32 },
+    SetJob { profession: Option<String>, wage_uah: f64 },
+    MoveCity { city: String, district: String },
+    SetCitizenship { country: String },
+    GrantPermit { country: String, years: f64, allows_work: bool },
+    ClearPermit,
+    SetRelation { with: ResidentId, value: f32 },
+    GiveItem { category: String, tier: Tier },
+    SetFollowers { n: u32 },
+    SetLanguage { lang: String, value: f32 },
+    SetAge { years: u32 },
+    SetOwnsHome { value: bool },
+    Rename { name: String },
+    Kill,
+    Revive,
+    /// An inner voice: the person finds the text among their thoughts and is woken to react.
+    Whisper { text: String },
+}
+
+impl GodOp {
+    /// A short plain description for the diary and the event feed.
+    pub fn describe(&self) -> String {
+        match self {
+            GodOp::SetCash { uah } => format!("my savings became {uah:.0} UAH"),
+            GodOp::AddCash { uah } if *uah >= 0.0 => format!("I suddenly received {uah:.0} UAH"),
+            GodOp::AddCash { uah } => format!("I suddenly lost {:.0} UAH", -uah),
+            GodOp::SetStat { stat, value } => format!("my {stat} changed to {value:.0}"),
+            GodOp::SetTrait { name, .. } => format!("my {name} changed"),
+            GodOp::SetJob { profession, .. } => format!("my work became: {}", profession.clone().unwrap_or_else(|| "none".into())),
+            GodOp::MoveCity { city, .. } => format!("I found myself in {city}"),
+            GodOp::SetCitizenship { country } => format!("I became a citizen of {country}"),
+            GodOp::GrantPermit { country, .. } => format!("I was given the right to live in {country}"),
+            GodOp::ClearPermit => "my residence permit vanished".into(),
+            GodOp::SetRelation { .. } => "a relationship changed".into(),
+            GodOp::GiveItem { category, .. } => format!("I was given: {category}"),
+            GodOp::SetFollowers { n } => format!("my audience became {n}"),
+            GodOp::SetLanguage { lang, .. } => format!("my {lang} changed"),
+            GodOp::SetAge { years } => format!("I turned {years}"),
+            GodOp::SetOwnsHome { value } => if *value { "I got a home".into() } else { "I lost my home".into() },
+            GodOp::Rename { name } => format!("I am now called {name}"),
+            GodOp::Kill => "I died".into(),
+            GodOp::Revive => "I came back to life".into(),
+            GodOp::Whisper { .. } => "a voice spoke to me".into(),
+        }
+    }
+}

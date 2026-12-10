@@ -91,6 +91,9 @@ pub struct Resident {
     pub knowledge: Vec<String>,
     /// Where life began: the city to which a resident without the right to stay is sent back.
     pub home_city: String,
+    /// Counters of the whole life, for rankings and the dossier.
+    #[serde(default)]
+    pub life: Lifetime,
 }
 
 impl Resident {
@@ -258,6 +261,7 @@ impl World {
         for (rid, amount) in payouts {
             if let Some(r) = self.residents.get_mut(&rid) {
                 r.cash_minor += amount;
+                r.life.earned_business_payout += amount;
             }
         }
         for e in staff {
@@ -281,8 +285,10 @@ impl World {
                         r.day_counts = (day, 0, 0, 0);
                     }
                     r.day_counts.1 += 1;
+                    r.life.messages_sent += 1;
                 }
                 if let Some(rcv) = self.residents.get_mut(to) {
+                    rcv.life.messages_received += 1;
                     rcv.inbox.push(Msg { from: rid, text: text.clone(), at: t });
                     if rcv.inbox.len() > INBOX_LEN {
                         rcv.inbox.remove(0);
@@ -301,6 +307,10 @@ impl World {
                     }
                     r.day_counts.2 += 1;
                     r.followers += new_followers;
+                    r.life.posts += 1;
+                    r.life.likes_received += *likes as u64;
+                    r.life.comments_received += *comments as u64;
+                    r.life.peak_followers = r.life.peak_followers.max(r.followers);
                 }
                 self.post_count = self.post_count.max(*id);
                 self.posts.push(PostRec { id: *id, author: rid, text: text.clone(), topic: topic.clone(), likes: *likes, comments: *comments, at: t });
@@ -317,6 +327,7 @@ impl World {
                     }
                     if let Some(x) = self.residents.get_mut(target) {
                         x.followers += 1;
+                        x.life.peak_followers = x.life.peak_followers.max(x.followers);
                     }
                 }
                 return;
@@ -351,6 +362,9 @@ impl World {
                         sales_month: 0,
                     },
                 );
+                if let Some(r) = self.residents.get_mut(&rid) {
+                    r.life.businesses_founded += 1;
+                }
                 self.push_diary(rid, format!("{}: I founded {} ({}).", t.date_string(), name, archetype));
                 return;
             }
@@ -450,8 +464,12 @@ impl World {
                     r.owns_home = false;
                 }
                 r.body.mood = clamp100(r.body.mood - 4.0);
+                r.life.moves += 1;
             }
-            Delta::Trip { city, until } => r.away = Some((city.clone(), *until)),
+            Delta::Trip { city, until } => {
+                r.away = Some((city.clone(), *until));
+                r.life.trips += 1;
+            }
             Delta::FileCase { case } => r.cases.push(case.clone()),
             Delta::Learned { note } => {
                 r.knowledge.push(note.clone());
@@ -526,6 +544,7 @@ impl World {
                         visitor_until: None,
                         knowledge: vec![],
                         home_city: self.home_city_name.clone(),
+                        life: Lifetime::default(),
                     },
                 );
             }
@@ -539,6 +558,7 @@ impl World {
                         r.day_counts.3 += 1;
                     }
                     r.last_read = t;
+                    r.life.reflections += 1;
                     // Messages stamped later than now (the sender's clock ran ahead) stay unread and
                     // keep or get a wake-up; with none left, there is nothing to wake for.
                     let first_future = r.inbox.iter().filter(|m| m.at > t).map(|m| m.at).min();
@@ -566,8 +586,18 @@ impl World {
                     .collect();
                 self.push_diary(*id, format!("{}: I wanted to '{}' -> {}", t.date_string(), intent, summary.join("; ")));
             }
-            Event::Payday { id, amount_minor } => self.apply_delta(t, *id, &Delta::Cash { amount: *amount_minor }),
-            Event::LivingCosts { id, amount_minor, .. } => self.apply_delta(t, *id, &Delta::Cash { amount: -*amount_minor }),
+            Event::Payday { id, amount_minor } => {
+                self.apply_delta(t, *id, &Delta::Cash { amount: *amount_minor });
+                if let Some(r) = self.residents.get_mut(id) {
+                    r.life.earned_wages += amount_minor;
+                }
+            }
+            Event::LivingCosts { id, amount_minor, .. } => {
+                self.apply_delta(t, *id, &Delta::Cash { amount: -*amount_minor });
+                if let Some(r) = self.residents.get_mut(id) {
+                    r.life.spent_living += amount_minor;
+                }
+            }
             Event::Effects { effects, .. } => {
                 for (rid, d) in effects {
                     self.apply_delta(t, *rid, d);
@@ -591,9 +621,16 @@ impl World {
                     b.marketing *= 0.5;
                     b.months_loss = if b.cash_minor < 0 { b.months_loss + 1 } else { 0 };
                 }
-                for (rid, amount) in wages.iter().chain(dividends.iter()) {
+                for (rid, amount) in wages {
                     if let Some(r) = self.residents.get_mut(rid) {
                         r.cash_minor += amount;
+                        r.life.earned_wages += amount;
+                    }
+                }
+                for (rid, amount) in dividends {
+                    if let Some(r) = self.residents.get_mut(rid) {
+                        r.cash_minor += amount;
+                        r.life.earned_dividends += amount;
                     }
                 }
             }
@@ -601,6 +638,7 @@ impl World {
                 let total: i64 = purchases.iter().map(|(_, a)| *a).sum::<i64>() + outside_minor;
                 if let Some(r) = self.residents.get_mut(id) {
                     r.cash_minor -= total;
+                    r.life.spent_consumption += total;
                 }
                 for (b, amount) in purchases {
                     self.apply_delta(t, *id, &Delta::Sale { business: *b, amount_minor: *amount });
@@ -612,6 +650,7 @@ impl World {
                         c.open = false;
                     }
                     if *approved {
+                        r.life.cases_approved += 1;
                         if let Some(p) = permit {
                             r.permit = Some(p.clone());
                         }
@@ -624,6 +663,7 @@ impl World {
                             r.visitor_until = None;
                         }
                     } else {
+                        r.life.cases_refused += 1;
                         r.body.mood = clamp100(r.body.mood - 8.0);
                     }
                 }
@@ -639,6 +679,7 @@ impl World {
                     r.away = None;
                     r.profession = None;
                     r.wage_minor = 0;
+                    r.life.deportations += 1;
                     r.body.mood = clamp100(r.body.mood - 10.0);
                 }
                 self.push_diary(*id, format!("{}: had to leave: {reason}", t.date_string()));
@@ -647,6 +688,7 @@ impl World {
             Event::CreatorIncome { id, amount_minor, followers } => {
                 if let Some(r) = self.residents.get_mut(id) {
                     r.cash_minor += amount_minor;
+                    r.life.earned_creator += amount_minor;
                 }
                 self.push_diary(*id, format!("{}: sponsors paid me {:.0} UAH ({} followers).", t.date_string(), *amount_minor as f64 / 100.0, followers));
             }
@@ -658,13 +700,139 @@ impl World {
                 self.push_diary(*id, format!("{}: died ({cause})", t.date_string()));
             }
             Event::Reseeded { seed } => self.seed = *seed,
+            Event::God { targets, ops, note } => {
+                for id in targets {
+                    for op in ops {
+                        self.apply_god(t, *id, op);
+                    }
+                    if let Some(r) = self.residents.get_mut(id) {
+                        r.life.god_touches += 1;
+                    }
+                    let what: Vec<String> = ops.iter().map(|o| o.describe()).collect();
+                    let note = if note.is_empty() { String::new() } else { format!(" ({note})") };
+                    self.push_diary(*id, format!("{}: something outside my control happened: {}{note}.", t.date_string(), what.join(", ")));
+                }
+            }
+        }
+        // Peaks of wealth and audience, noted wherever money or followers may just have changed.
+        let touched: Vec<ResidentId> = match ev {
+            Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),
+            Event::ActionResolved { actions, .. } => actions.iter().flat_map(|a| a.effects.iter().map(|(r, _)| *r)).collect(),
+            Event::God { targets, .. } => targets.clone(),
+            Event::BusinessClosed { .. } => self.residents.keys().copied().collect(),
+            e => e.subject().into_iter().collect(),
+        };
+        for id in touched {
+            if let Some(r) = self.residents.get_mut(&id) {
+                r.life.peak_cash = r.life.peak_cash.max(r.cash_minor);
+                r.life.peak_followers = r.life.peak_followers.max(r.followers);
+            }
+        }
+    }
+
+    /// One of the player's operations on one person.
+    fn apply_god(&mut self, t: SimTime, id: ResidentId, op: &GodOp) {
+        match op {
+            GodOp::MoveCity { city, district } => {
+                self.leave_employer(id);
+                self.apply_delta(t, id, &Delta::MoveCity { city: city.clone(), district: district.clone() });
+                return;
+            }
+            GodOp::SetJob { .. } => self.leave_employer(id),
+            GodOp::Kill => self.leave_employer(id),
+            _ => {}
+        }
+        let Some(r) = self.residents.get_mut(&id) else { return };
+        let minor = |uah: f64| (uah * 100.0).round() as i64;
+        match op {
+            GodOp::SetCash { uah } => r.cash_minor = minor(*uah),
+            GodOp::AddCash { uah } => r.cash_minor += minor(*uah),
+            GodOp::SetStat { stat, value } => match Stat::parse(stat) {
+                Some(Stat::Health) => r.body.health = clamp100(*value),
+                Some(Stat::Energy) => r.body.energy = clamp100(*value),
+                Some(Stat::Fitness) => r.body.fitness = clamp100(*value),
+                Some(Stat::Appearance) => r.body.appearance = clamp100(*value),
+                Some(Stat::Mood) => r.body.mood = clamp100(*value),
+                Some(Stat::Skill) => r.skill = clamp100(*value),
+                None => {}
+            },
+            GodOp::SetTrait { name, value } => {
+                let v = value.clamp(0.0, 1.0);
+                match name.as_str() {
+                    "openness" => r.traits.openness = v,
+                    "conscientiousness" => r.traits.conscientiousness = v,
+                    "extraversion" => r.traits.extraversion = v,
+                    "agreeableness" => r.traits.agreeableness = v,
+                    "neuroticism" => r.traits.neuroticism = v,
+                    _ => {}
+                }
+            }
+            GodOp::SetJob { profession, wage_uah } => {
+                r.profession = profession.clone();
+                r.wage_minor = minor(*wage_uah);
+            }
+            GodOp::SetCitizenship { country } => {
+                r.citizenship = country.clone();
+                r.permit = None;
+                r.visitor_until = None;
+            }
+            GodOp::GrantPermit { country, years, allows_work } => {
+                r.permit = Some(Permit {
+                    country: country.clone(),
+                    path: "god".into(),
+                    kind: "granted".into(),
+                    since: t,
+                    until: t.plus_days((*years * 365.25).round() as i64),
+                    allows_work: *allows_work,
+                    years_to_citizenship: 0.0,
+                });
+                r.visitor_until = None;
+            }
+            GodOp::ClearPermit => r.permit = None,
+            GodOp::SetRelation { with, value } => {
+                r.relations.insert(*with, value.clamp(-1.0, 1.0));
+            }
+            GodOp::GiveItem { category, tier } => r.items.push(OwnedItem { category: category.clone(), tier: *tier, bought_at: t, valid_days: 0 }),
+            GodOp::SetFollowers { n } => {
+                r.followers = *n;
+                r.life.peak_followers = r.life.peak_followers.max(*n);
+            }
+            GodOp::SetLanguage { lang, value } => {
+                r.languages.insert(lang.clone(), value.clamp(0.0, 1.0));
+            }
+            GodOp::SetAge { years } => r.born = t.plus_days(-(*years as i64) * 365 - 180),
+            GodOp::SetOwnsHome { value } => r.owns_home = *value,
+            GodOp::Rename { name } => {
+                if !name.trim().is_empty() {
+                    r.name = name.trim().to_string();
+                }
+            }
+            GodOp::Kill => {
+                r.alive = false;
+                r.died = Some(t);
+            }
+            GodOp::Revive => {
+                r.alive = true;
+                r.died = None;
+                r.body.health = r.body.health.max(40.0);
+            }
+            GodOp::Whisper { text } => {
+                r.inbox.push(Msg { from: 0, text: text.clone(), at: t });
+                if r.inbox.len() > INBOX_LEN {
+                    r.inbox.remove(0);
+                }
+                if r.wake_at.is_none() {
+                    r.wake_at = Some(t.plus_minutes(5));
+                }
+            }
+            GodOp::MoveCity { .. } => {}
         }
     }
 
     /// What a resident (and, later, the model that plays them) is allowed to see.
     pub fn view(&self, id: ResidentId, now: SimTime) -> ResidentView {
         let r = &self.residents[&id];
-        let name_of = |rid: ResidentId| self.residents.get(&rid).map(|x| x.name.clone()).unwrap_or_else(|| format!("#{rid}"));
+        let name_of = |rid: ResidentId| if rid == 0 { "an inner voice".to_string() } else { self.residents.get(&rid).map(|x| x.name.clone()).unwrap_or_else(|| format!("#{rid}")) };
         let mut nearby: Vec<NearbyView> = self
             .residents
             .values()

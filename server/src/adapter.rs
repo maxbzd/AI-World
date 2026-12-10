@@ -71,6 +71,9 @@ pub fn snapshot(sim: &Sim) -> Value {
                 "age": r.age(w.now),
                 "alive": r.alive,
                 "district": r.district,
+                "city": r.city,
+                "citizenship": r.citizenship,
+                "net_worth_uah": aiworld_core::stats::net_worth(w, &sim.pack, r).total_uah,
                 "profession": r.profession,
                 "cash_uah": r.cash_minor as f64 / 100.0,
                 "wage_uah": r.wage_minor as f64 / 100.0,
@@ -185,4 +188,34 @@ pub fn run(sim: &mut Sim, spec: &RunSpec, db: &Path, pack_dir: &Path) -> Result<
 pub struct Paths {
     pub db: PathBuf,
     pub pack: PathBuf,
+}
+
+pub fn rankings(sim: &Sim, limit: usize) -> Value {
+    aiworld_core::stats::rankings(&sim.world, &sim.pack, limit)
+}
+
+pub fn stats(sim: &Sim) -> Value {
+    aiworld_core::stats::aggregates(&sim.world, &sim.pack)
+}
+
+pub fn dossier(sim: &Sim, id: u32) -> Result<Value, String> {
+    let events = sim.store.events_of(id, true, 120).map_err(|e| format!("{e:#}"))?;
+    aiworld_core::dossier::dossier(&sim.world, &sim.pack, id, &events).ok_or_else(|| format!("no resident {id}"))
+}
+
+/// Applies the player's operations. The body is `{"targets": [ids] | "all", "ops": [...], "note": ""}`.
+pub fn god(sim: &mut Sim, body: &Value) -> Result<Value, String> {
+    let ops: Vec<aiworld_core::model::GodOp> = serde_json::from_value(body.get("ops").cloned().unwrap_or(Value::Null)).map_err(|e| format!("bad ops: {e}"))?;
+    let targets: Vec<u32> = match body.get("targets") {
+        Some(Value::String(s)) if s == "all" => sim.world.residents.values().filter(|r| r.alive).map(|r| r.id).collect(),
+        Some(v) => serde_json::from_value(v.clone()).map_err(|e| format!("bad targets: {e}"))?,
+        None => return Err("targets are required (a list of ids or \"all\")".into()),
+    };
+    if targets.len() > 5000 {
+        return Err("too many targets".into());
+    }
+    let note = body.get("note").and_then(|v| v.as_str()).unwrap_or("");
+    let n = targets.iter().filter(|t| sim.world.residents.contains_key(t)).count();
+    sim.god(targets, ops, note).map_err(|e| format!("{e:#}"))?;
+    Ok(json!({"ok": true, "touched": n, "date": sim.world.now.date_string()}))
 }
