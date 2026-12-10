@@ -78,25 +78,27 @@ def parse_counts(js: dict) -> list[int]:
 
 
 def main() -> int:
+    out = {"source": "OSM Overpass (текущие данные)", "districts": {}, "citywide": {}, "failed_districts": []}
     try:
-        js = q(f'[out:json][timeout:60];rel({KYIV_REL});map_to_area->.k;rel(area.k)["admin_level"="10"]["boundary"="administrative"];out tags;')
-        rels = {e["id"]: e["tags"].get("name:uk") or e["tags"].get("name") for e in js["elements"]}
-        rels_en = {e["id"]: e["tags"].get("name:en", "") for e in js["elements"]}
-        # area не покрывает отношение Киева само по себе: берём area.k из relation
-        out = {"source": "OSM Overpass (текущие данные)", "districts": {}, "citywide": {}}
-        for rid, nm in rels.items():
-            did = match_district(f"{nm} {rels_en[rid]}")
-            if not did:
-                print("не сопоставлен район:", rid, nm)
-                continue
-            js2 = q(count_query(f"rel({rid});map_to_area"))
-            out["districts"][did] = dict(zip(AMENITIES, parse_counts(js2)), osm_relation=rid)
-            time.sleep(1)
         js3 = q(count_query(f"rel({KYIV_REL});map_to_area"))
         out["citywide"] = dict(zip(AMENITIES, parse_counts(js3)))
+        js = q(f'[out:json][timeout:60];rel({KYIV_REL});map_to_area->.k;rel(area.k)["admin_level"="10"]["boundary"="administrative"];out tags;')
     except Blocked as e:
         note_blocked("overpass (все зеркала)", str(e))
         return 1
+    rels = {e["id"]: e["tags"].get("name:uk") or e["tags"].get("name") for e in js["elements"]}
+    rels_en = {e["id"]: e["tags"].get("name:en", "") for e in js["elements"]}
+    for rid, nm in rels.items():
+        did = match_district(f"{nm} {rels_en[rid]}")
+        if not did:
+            print("не сопоставлен район:", rid, nm)
+            continue
+        try:
+            js2 = q(count_query(f"rel({rid});map_to_area"))
+            out["districts"][did] = dict(zip(AMENITIES, parse_counts(js2)), osm_relation=rid)
+        except Blocked as e:  # зеркало перегружено (504): повторный запуск продолжит из кэша
+            out["failed_districts"].append(did)
+        time.sleep(1)
     (CACHE / "overpass_districts.json").write_text(json.dumps(out, indent=1, ensure_ascii=False, sort_keys=True))
     print("районов:", len(out["districts"]), "по городу:", out["citywide"])
     return 0
