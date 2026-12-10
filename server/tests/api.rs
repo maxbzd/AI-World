@@ -330,3 +330,16 @@ async fn rankings_dossier_and_god_endpoints() {
     let everyone = http(s.port, "POST", "/api/god", Some(r#"{"targets":"all","ops":[{"op":"add_cash","uah":10}]}"#), &[("Content-Type", "application/json")]).await;
     assert_eq!(everyone.json()["touched"], 12);
 }
+
+#[tokio::test]
+async fn news_and_exchange_endpoints() {
+    let s = start().await;
+    let n = http(s.port, "GET", "/api/news?limit=5", None, &[]).await;
+    assert_eq!(n.status, 200);
+    assert!(n.json()["items"].is_array());
+    let e = http(s.port, "GET", "/api/exchange", None, &[]).await;
+    assert_eq!(e.status, 200);
+    let j = e.json();
+    assert!(j["companies"].is_array() && j["index"]["level"].is_number() && j["market"]["market_cap"].is_number());
+    assert_eq!(http(s.port, "GET", "/api/company/999", None, &[]).await.status, 404);
+}

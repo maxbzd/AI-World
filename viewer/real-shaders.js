@@ -100,7 +100,7 @@ export function buildingMaterial() {
           vec2 cell=vec2(vWall.x, vWall.y/fh);
           vec2 id=floor(cell), f=fract(cell);
           float floorsN=floor(H/fh);
-          float occ=mix(.12,.78,h11(bid*1.7+3.));
+          float occ=mix(.2,.85,h11(bid*1.7+3.));
           float cool=step(.80,h11(bid*3.3+9.));
           float slot=floor(uTime*.035+h21(id.yx+bid)*9.);
           float r=h21(id*1.31+bid*7.7+slot*.37);
@@ -161,7 +161,7 @@ export function buildingMaterial() {
           float tv=step(.93,h21(id*2.1+bid))*(.6+.4*sin(uTime*7.+h21(id)*30.));
           vec3 cl=vec3(.55,.75,1.);
           vec3 wc=mix(warm,cl,max(cool,tv*.9));
-          emis+=wc*(pane+balc*.45)*isOn*inten*flick*uNight*1.1;
+          emis+=wc*(pane+balc*.45)*isOn*inten*flick*uNight*1.3;
           // glass: dark by night, sky/sun reflection by day
           vec3 refl=skyColor(reflect(-V,N))*.9+uSunCol*pow(max(dot(reflect(-V,N),uSunDir),0.),40.)*.7;
           float gl=pane*(1.-isOn*uNight)+balc*.5;
@@ -172,7 +172,7 @@ export function buildingMaterial() {
           // ao + warm street bounce
           float yy=max(vWall.y,0.);
           alb*=.62+.38*smoothstep(0.,7.,yy);
-          emis+=alb*vec3(1.,.5,.18)*1.1*exp(-yy/6.)*uNight*uGlow;
+          emis+=alb*vec3(1.,.5,.18)*1.05*exp(-yy/7.)*uNight*uGlow;
           emis+=vec3(.10,.14,.26)*smoothstep(H-.7,H-.1,vWall.y)*.45*uNight;       // cornice catches moonlight
           // lit landmarks: warm floodlights wash the facade from below
           if(lm>.5) emis+=vCol*vec3(1.,.74,.40)*(.62*exp(-yy/26.)+.12)*uNight;
@@ -216,8 +216,8 @@ export function roadMaterial(layer) {
         if(uLayer>1.5 && uLayer<2.5){
           float fall=1.-smoothstep(frac*.6,1.,at);
           float p=poolAlong*fall*fall;
-          col=sod*p*.20*(.4+.6*smoothstep(.0,.5,fall));
-          col+=sod*.010*fall*fall;
+          col=sod*p*.26*(.4+.6*smoothstep(.0,.5,fall));
+          col+=sod*.018*fall*fall;
           col*=uNight*(1.-smoothstep(900.,2600.,dist));
           gl_FragColor=vec4(applyFog(col,vW)*(1.-fogAmt(vW)),1.); return;
         }
@@ -249,7 +249,7 @@ export function roadMaterial(layer) {
           float ps2=exp(-pow((ps-.5)*spacing/(3.5+16.*graze),2.));
           float refl=ps2*(.4+.6*smoothstep(.1,.9,at))*graze;
           col+=(sod*refl*1.05+vec3(.02,.035,.08)*graze*(.6+.8*n))*uNight*(.4+.6*(1.-uDay));
-          col+=sod*pool*.22*uNight;
+          col+=sod*pool*.27*uNight;
           col+=skyColor(reflect(-V,vec3(0.,1.,0.)))*graze*.12*uDay*(.5+.5*n);
         }
         gl_FragColor=vec4(applyFog(col,vW),1.);
@@ -296,7 +296,7 @@ export function terrainMaterial() {
         float lamp=step(.9,h21(floor(p/80.)))*cl;
         col+=vec3(1.,.6,.3)*cl*.025*uNight*outer;
         // night: city glow on courtyards, lamp-lit lawns stay dark
-        col+=alb*vec3(.9,.45,.15)*.05*uNight*uGlow*(1.-a.g*.7-a.b*.9)*inside;
+        col+=alb*vec3(.9,.45,.15)*.085*uNight*uGlow*(1.-a.g*.7-a.b*.9)*inside*(1.-.6*ao);
         gl_FragColor=vec4(applyFog(col,vW),1.);
       }`,
   });

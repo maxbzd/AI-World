@@ -219,3 +219,24 @@ pub fn god(sim: &mut Sim, body: &Value) -> Result<Value, String> {
     sim.god(targets, ops, note).map_err(|e| format!("{e:#}"))?;
     Ok(json!({"ok": true, "touched": n, "date": sim.world.now.date_string()}))
 }
+
+pub fn exchange(sim: &Sim) -> Result<Value, String> {
+    let q = sim.store.quotes().map_err(|e| format!("{e:#}"))?;
+    Ok(aiworld_core::exchange::exchange(&sim.world, &q, 24))
+}
+
+pub fn company(sim: &Sim, id: u32) -> Result<Value, String> {
+    let q = sim.store.quotes().map_err(|e| format!("{e:#}"))?;
+    aiworld_core::exchange::company(&sim.world, &q, id).ok_or_else(|| format!("no company {id}"))
+}
+
+pub fn news(sim: &Sim, limit: usize, min_importance: u64) -> Result<Value, String> {
+    let q = sim.store.quotes().map_err(|e| format!("{e:#}"))?;
+    let ev = sim.store.news_events(8000).map_err(|e| format!("{e:#}"))?;
+    let items: Vec<Value> = aiworld_core::news::news(&sim.world, &sim.pack, &ev, &q, 5000)
+        .into_iter()
+        .filter(|i| i["importance"].as_u64().unwrap_or(1) >= min_importance)
+        .take(limit)
+        .collect();
+    Ok(json!({"date": sim.world.now.date_string(), "items": items}))
+}

@@ -704,6 +704,7 @@ impl World {
                 self.push_diary(*id, format!("{}: died ({cause})", t.date_string()));
             }
             Event::Reseeded { seed } => self.seed = *seed,
+            Event::Quotes { .. } => {}
             Event::Portrait { id, portrait } => {
                 if let Some(r) = self.residents.get_mut(id) {
                     r.body.appearance = clamp100(portrait.appearance.attractiveness);

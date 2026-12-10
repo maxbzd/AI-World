@@ -147,6 +147,39 @@ impl Store {
         Ok(out.split_off(skip))
     }
 
+    /// All month-end price lists, oldest first.
+    pub fn quotes(&self) -> Result<Vec<(SimTime, Vec<(u32, i64)>)>> {
+        let mut st = self.conn.prepare("SELECT t, payload FROM events WHERE kind = 'quotes' ORDER BY seq")?;
+        let rows = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (t, payload) = row?;
+            if let Event::Quotes { prices } = serde_json::from_str(&payload).context("corrupt event payload")? {
+                out.push((SimTime(t), prices));
+            }
+        }
+        Ok(out)
+    }
+
+    /// Events that make news: the newest `limit` of the kinds a newspaper cares about.
+    pub fn news_events(&self, limit: usize) -> Result<Vec<(i64, SimTime, Event)>> {
+        let mut st = self.conn.prepare(
+            "SELECT seq, t, payload FROM (SELECT seq, t, payload FROM events WHERE
+                kind IN ('case_decided','status_lost','died','business_closed','creator_income','god_never')
+                OR (kind = 'action_resolved' AND (payload LIKE '%\"type\":\"found_business\"%' OR payload LIKE '%\"type\":\"stake\"%'
+                    OR payload LIKE '%\"type\":\"move_city\"%' OR payload LIKE '%\"type\":\"employ\"%' OR payload LIKE '%\"type\":\"post\"%'
+                    OR payload LIKE '%\"type\":\"trip\"%'))
+                ORDER BY seq DESC LIMIT ?1) ORDER BY seq",
+        )?;
+        let rows = st.query_map([limit as i64], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?, r.get::<_, String>(2)?)))?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (seq, t, payload) = row?;
+            out.push((seq, SimTime(t), serde_json::from_str(&payload).context("corrupt event payload")?));
+        }
+        Ok(out)
+    }
+
     pub fn event_counts(&self) -> Result<Vec<(String, i64)>> {
         let mut st = self.conn.prepare("SELECT kind, COUNT(*) FROM events GROUP BY kind ORDER BY COUNT(*) DESC")?;
         let rows = st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;

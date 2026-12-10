@@ -420,3 +420,34 @@ fn casting_gives_everyone_a_full_character_and_is_resumable_and_replayable() {
     drop(sim);
     assert_eq!(Sim::open(&db, pack(), brain()).unwrap().world.digest(), digest);
 }
+
+#[test]
+fn exchange_lists_every_company_and_the_newspaper_reports_the_world() {
+    use aiworld_core::{exchange, news};
+    let (sim, _) = run_fresh(11, 80, d(2020, 1, 1));
+    let q = sim.store.quotes().unwrap();
+    assert!(q.len() >= 10, "a month-end close every month: {}", q.len());
+    let p = pack();
+    let ex = exchange::exchange(&sim.world, &q, 12);
+    let companies = ex["companies"].as_array().unwrap();
+    assert_eq!(companies.len(), sim.world.businesses.len(), "every company is listed");
+    assert!(!companies.is_empty());
+    let mut tickers: Vec<&str> = companies.iter().map(|c| c["ticker"].as_str().unwrap()).collect();
+    tickers.sort();
+    let n = tickers.len();
+    tickers.dedup();
+    assert_eq!(tickers.len(), n, "tickers are unique");
+    assert!(ex["index"]["series"].as_array().unwrap().len() == q.len());
+    let first = companies.iter().find(|c| c["status"] == "open").expect("an open company");
+    let id = first["id"].as_u64().unwrap() as u32;
+    let detail = exchange::company(&sim.world, &q, id).unwrap();
+    assert!(!detail["holders"].as_array().unwrap().is_empty());
+    let total_pct: f64 = detail["holders"].as_array().unwrap().iter().map(|h| h["pct"].as_f64().unwrap()).sum();
+    assert!((total_pct - 100.0).abs() < 0.5, "holders add up to the whole company: {total_pct}");
+    let ev = sim.store.news_events(8000).unwrap();
+    let items = news::news(&sim.world, &p, &ev, &q, 100);
+    assert!(items.len() > 10, "a living world makes news: {}", items.len());
+    let dates: Vec<&str> = items.iter().map(|i| i["date"].as_str().unwrap()).collect();
+    assert!(dates.windows(2).all(|w| w[0] >= w[1]), "newest first");
+    assert!(items.iter().any(|i| i["kind"] == "company"));
+}

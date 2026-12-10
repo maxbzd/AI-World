@@ -76,6 +76,8 @@ pub enum Event {
     /// The player acted as God on people (one or many) with the given operations.
     /// The full written description of a person, made by the casting model.
     Portrait { id: ResidentId, portrait: crate::model::Portrait },
+    /// Month-end share prices of every open company (kopiykas per share).
+    Quotes { prices: Vec<(BusinessId, i64)> },
     God { targets: Vec<ResidentId>, ops: Vec<crate::model::GodOp>, note: String },
 }
 
@@ -100,6 +102,7 @@ impl Event {
             Event::Reseeded { .. } => "reseeded",
             Event::God { .. } => "god",
             Event::Portrait { .. } => "portrait",
+            Event::Quotes { .. } => "quotes",
         }
     }
 
@@ -118,7 +121,7 @@ impl Event {
             | Event::StatusLost { id, .. }
             | Event::Portrait { id, .. }
             | Event::Died { id, .. } => Some(*id),
-            Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } => None,
+            Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } => None,
             Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
         }
     }

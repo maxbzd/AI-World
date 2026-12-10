@@ -385,6 +385,7 @@ impl Sim {
         self.consumption_step(t)?;
         self.creator_step(t)?;
         self.legal_step(t)?;
+        self.market_close(t)?;
         Ok(())
     }
 
@@ -470,6 +471,15 @@ impl Sim {
     }
 
     /// Applications are decided, permits renewed or lost, visitors sent home, languages absorbed.
+    /// The exchange's month-end close: every open company gets a share price from its value.
+    fn market_close(&mut self, t: SimTime) -> Result<()> {
+        let prices: Vec<(BusinessId, i64)> = self.world.businesses.values().filter(|b| b.open).map(|b| (b.id, crate::exchange::price_minor(b))).collect();
+        if !prices.is_empty() {
+            self.emit(t, Event::Quotes { prices })?;
+        }
+        Ok(())
+    }
+
     fn legal_step(&mut self, t: SimTime) -> Result<()> {
         if self.pack.migration.cities.is_empty() {
             return Ok(());

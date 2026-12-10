@@ -253,6 +253,25 @@ async fn api_god(State(s): State<AppState>, body: Result<Json<Value>, axum::extr
     Ok(Json(out))
 }
 
+#[derive(Deserialize)]
+struct NewsQuery {
+    limit: Option<usize>,
+    min: Option<u64>,
+}
+
+async fn api_news(State(s): State<AppState>, Query(q): Query<NewsQuery>) -> Result<Json<Value>, ApiError> {
+    let (limit, min) = (q.limit.unwrap_or(60).clamp(1, 500), q.min.unwrap_or(1));
+    Ok(Json(s.query(Box::new(move |sim| adapter::news(sim, limit, min).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e)))).await?))
+}
+
+async fn api_exchange(State(s): State<AppState>) -> Result<Json<Value>, ApiError> {
+    Ok(Json(s.query(Box::new(|sim| adapter::exchange(sim).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e)))).await?))
+}
+
+async fn api_company(State(s): State<AppState>, axum::extract::Path(id): axum::extract::Path<u32>) -> Result<Json<Value>, ApiError> {
+    Ok(Json(s.query(Box::new(move |sim| adapter::company(sim, id).map_err(|e| (StatusCode::NOT_FOUND, e)))).await?))
+}
+
 async fn api_not_found() -> ApiError {
     ApiError(StatusCode::NOT_FOUND, "no such API endpoint".into())
 }
@@ -340,6 +359,9 @@ pub fn build_app(cfg: &Config) -> anyhow::Result<Router> {
         .route("/api/stats", get(api_stats))
         .route("/api/resident/{id}", get(api_resident))
         .route("/api/god", post(api_god))
+        .route("/api/news", get(api_news))
+        .route("/api/exchange", get(api_exchange))
+        .route("/api/company/{id}", get(api_company))
         .route("/api/{*rest}", any(api_not_found))
         .route("/ws", get(ws_handler))
         .with_state(state);

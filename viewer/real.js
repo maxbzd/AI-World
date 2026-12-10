@@ -64,7 +64,7 @@ addEventListener('resize', resize);
 
 /* ============================================================ time of day (1 June 2019, Kyiv) */
 const TOD = {
-  night: { fog: [.036, .056, .120], dens: .00048, sun: [-.45, .62, -.64], sunCol: [.20, .26, .42], ambT: [.052, .078, .170], ambB: [.060, .040, .032], zen: [.0015, .003, .012], mid: [.012, .026, .075], tsun: [0, -1, 0], night: 1, day: 0, stars: 1, exp: 1.08, bloomS: .55, bloomT: .85, glow: 1 },
+  night: { fog: [.062, .088, .185], dens: .00042, sun: [-.45, .62, -.64], sunCol: [.30, .38, .60], ambT: [.105, .150, .300], ambB: [.105, .072, .060], zen: [.003, .006, .022], mid: [.030, .055, .140], tsun: [0, -1, 0], night: 1, day: 0, stars: 1, exp: 1.12, bloomS: .55, bloomT: .85, glow: 1.25 },
   dusk: { fog: [.30, .17, .15], dens: .00040, sun: [-.82, .09, -.57], sunCol: [1.5, .62, .32], ambT: [.09, .11, .21], ambB: [.12, .075, .06], zen: [.018, .04, .13], mid: [.14, .13, .26], tsun: [-.82, .035, -.57], night: .9, day: .3, stars: .2, exp: 1.0, bloomS: .5, bloomT: .8, glow: .8 },
   day: { fog: [.36, .52, .76], dens: .00011, sun: [-.395, .829, .395], sunCol: [1.9, 1.74, 1.5], ambT: [.50, .62, .86], ambB: [.30, .28, .24], zen: [.05, .17, .52], mid: [.16, .34, .70], tsun: [-.395, .829, .395], night: 0, day: 1, stars: 0, exp: .9, bloomS: .14, bloomT: 1.05, glow: 0 },
 };
@@ -114,7 +114,7 @@ function glowPoints(arr, minPx, maxPx, mat) {
   if (!mat) { mat = SH.glowPointsMaterial(minPx, maxPx); glowMats.push(mat); }
   const pts = new THREE.Points(g, mat); pts.frustumCulled = false; pts.renderOrder = 8; scene.add(pts); return pts;
 }
-const lampMat = SH.glowPointsMaterial(1.8, 26); glowMats.push(lampMat);
+const lampMat = SH.glowPointsMaterial(2.4, 30); glowMats.push(lampMat);
 const bsites = CITY.bsites;
 
 /* ============================================================ sky + the Dnipro (water plane masked by the OSM water raster) */
@@ -499,7 +499,7 @@ const RES_MODE = PRESET_LIST.findIndex(p => p.type === 'resident') + 1;
 /* ============================================================ UI: title, city chips, view buttons, note */
 $('kicker').textContent = `AI World · ${CFG.name}`;
 $('country').textContent = [CFG.country, `${CFG.extent_km[0]} × ${CFG.extent_km[1]} км`].filter(Boolean).join(' · ');
-$('note').innerHTML = `<i>${esc(CFG.note || CFG.name)}</i><br>геометрия — OpenStreetMap, <b>текущие данные</b> (не снимок 2019 года): здания, улицы, вода, парки, мосты. Высоты зданий — из тегов <code>height</code> / <code>building:levels</code>, где их нет — оценка по площади; рельеф ${CFG.terrain === 'kyiv' ? 'правого берега приблизителен' : CFG.hills && CFG.hills.length ? 'холмы заданы вручную (в OSM нет высот)' : 'плоский'}.${IS_KYIV ? ' Районы жителей: реальные — Подольский, Шевченковский, Печерский, Днепровский; остальные — условные якоря у края карты.' : ' Жители симуляции пока только киевские — здесь они показаны рядом с центром (условно).'}`;
+$('note').innerHTML = `<i>${esc(CFG.note || CFG.name)}</i><span class="ico">i</span><div class="more">геометрия — OpenStreetMap, <b>текущие данные</b> (не снимок 2019 года): здания, улицы, вода, парки, мосты. Высоты зданий — из тегов <code>height</code> / <code>building:levels</code>, где их нет — оценка по площади; рельеф ${CFG.terrain === 'kyiv' ? 'правого берега приблизителен' : CFG.hills && CFG.hills.length ? 'холмы заданы вручную (в OSM нет высот)' : 'плоский'}.${IS_KYIV ? ' Районы жителей: реальные — Подольский, Шевченковский, Печерский, Днепровский; остальные — условные якоря у края карты.' : ' Жители симуляции пока только киевские — здесь они показаны рядом с центром (условно).'}</div>`;
 $('views').innerHTML = PRESET_LIST.map(p => `<button data-v="${p.k}"${p.k === '1' ? ' class="on"' : ''}><kbd>${p.k}</kbd>${esc(p.t)}</button>`).join('');
 $('cities').innerHTML = CITIES.cities.map(c => `<a href="?city=${c.id}" data-id="${c.id}" class="${c.id === CITY_ID ? 'on' : ''}" title="${esc(c.name_en)} · ${esc(c.country)}">${esc(c.name)}</a>`).join('');
 $('cities').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (a.dataset.id === CITY_ID) return; const u = new URLSearchParams(location.search); u.set('city', a.dataset.id); location.search = u.toString(); });

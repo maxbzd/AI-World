@@ -6,6 +6,8 @@ pub mod business;
 pub mod casting;
 pub mod dossier;
 pub mod events;
+pub mod exchange;
+pub mod news;
 pub mod judge;
 pub mod legal;
 pub mod llm;

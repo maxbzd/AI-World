@@ -400,7 +400,7 @@ function buildRoads(tile, grp, bridges) {
         const px = a.x + (b.x - a.x) * t, pz = a.z + (b.z - a.z) * t, py = a.y + (b.y - a.y) * t;
         const side = (k % 2 ? 1 : -1) * (ped ? 0 : w / 2 + 0.9);
         const x = px - dz * side, z = pz + dx * side;
-        if (ped) lamps.push([x, py + 4.2, z, 1.9, 1.35, .8, 0, 1.3]); else { lamps.push([x, py + 7.4, z, 3.4, 1.55, .5, 0, 1.55]); poles.push(x, py, z, x, py + 7.2, z); }
+        if (ped) lamps.push([x, py + 4.2, z, 1.9, 1.35, .8, 0, 1.3]); else { lamps.push([x, py + 7.4, z, 3.8, 1.75, .56, 0, 2.1]); poles.push(x, py, z, x, py + 7.2, z); }
         // street trees between lamps
         if (!ped && kindR === 'v' && w >= 6 && k % 1 === 0 && hash(x * .13 + z * .71) < .62) { const off = -Math.sign(side) * (w / 2 + 1.7), tx = px - dz * off + dx * 11, tz = pz + dx * off + dz * 11; trees.push([tx, tz, 0.8]); }
       }

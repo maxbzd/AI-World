@@ -64,7 +64,7 @@ MIRRORS = ['https://maps.mail.ru/osm/tools/overpass/api/interpreter',
            'https://overpass-api.de/api/interpreter',
            'https://overpass.kumi.systems/api/interpreter']
 TILE_KM = 1.15
-BUDGET = int(float(os.environ.get('AIW_BUDGET', 4.9e6)))
+BUDGET = int(float(os.environ.get('AIW_BUDGET', 5.2e6)))   # bytes of tiles per city (~5 MiB)
 CITIES = {k: v for k, v in json.load(open(os.path.join(HERE, 'cities.json'), encoding='utf-8')).items() if not k.startswith('_')}
 
 
@@ -312,7 +312,7 @@ def coast_polygons(coast, wb):
     """coast: Overpass answer; wb=(S,W,N,E). Returns (sea rings, island rings) as lists of (lat, lon)."""
     S, W, N, E = wb
     ways = [[(g['lat'], g['lon']) for g in el['geometry']] for el in coast.get('elements', []) if el['type'] == 'way' and el.get('geometry')]
-    if not ways: return [], []
+    if not ways: return [], [], []
     # join along direction (end of one == start of next)
     starts = {}
     for i, w in enumerate(ways): starts.setdefault(w[0], []).append(i)
