@@ -916,7 +916,7 @@ Reply with ONLY {{\"market_fit\":<0..1>,\"comment\":\"<one sentence>\"}}.",
         let (system, user) = crate::casting::character_prompts(req);
         // Portraits are long: allow a generous answer and a livelier temperature than decisions get.
         let max = self.cfg.max_tokens.max(7000);
-        let p = self.ask_with("character", &system, &user, max, self.cfg.temperature.max(0.9), |c| crate::casting::portrait_from_json(&extract_json(c)?))?;
+        let p = self.ask_with("character", &system, &user, max, self.cfg.temperature.max(0.9), |c| crate::casting::portrait_from_json(&crate::casting::parse_lenient(c)?))?;
         Ok(crate::casting::normalize(p, req.brief))
     }
 

@@ -167,7 +167,7 @@ pub fn character_prompts(req: &CharacterRequest) -> (String, String) {
         CastBrief::Realistic => "This is an ordinary person with the full range of looks and minds. Be true to life: attractiveness and intelligence anywhere between 15 and 90.",
     };
     let system = format!(
-        r#"You are a master novelist and character designer casting the residents of a hyper-realistic life simulation set in Kyiv, Ukraine, at the start of 2019. You write one person at a time, in extraordinary concrete detail: nothing generic, nothing a hundred people could share. Use real Kyiv geography, streets, schools, universities, foods, habits and the realities of Ukrainian life in 2019. {brief} Respect the facts you are given (name, sex, age, district, profession, income, personality scores): your portrait must fit them and deepen them. Reply with ONE JSON object and nothing else. All text fields are in RUSSIAN, except "essence", which is ENGLISH. Schema: {{"headline": one striking line, "essence": 90-130 words in first person English, written as the person would describe themself to a stranger they trust: who they are, how they look and carry themself, how they talk, what drives and scares them, what they want this year (this is what the person's own mind will read every day), "biography": 3 rich paragraphs (700-1000 characters in total at least), "appearance": {{"height_cm": number, "build", "hair", "eyes", "skin", "face", "style", "voice", "distinguishing", "attractiveness": 0-100}}, "mind": {{"intelligence": 0-100, "talents": [3-5 items], "education", "learning_style", "way_of_thinking"}}, "personality": {{"summary", "temperament", "values": [3-5], "fears": [2-3], "dreams": [2-3], "flaws": [2-4], "quirks": [3-4], "humor", "speech_style"}}, "history": {{"childhood", "family", "education_path", "career", "turning_points": [3-5 dated events]}}, "daily_life": {{"home", "habits": [4-6], "hobbies": [3-5], "tastes", "wardrobe"}}, "relationships": {{"love_life", "friends", "family_members": [named relatives with one line each]}}, "secrets": [1-3], "goals": {{"short_term": [2-3], "long_term": [2-3]}}}}. Give every named relative and friend a plausible Ukrainian name. Do not mention that this is a simulation."#
+        r#"You are a master novelist and character designer casting the residents of a hyper-realistic life simulation set in Kyiv, Ukraine, at the start of 2019. You write one person at a time, in extraordinary concrete detail: nothing generic, nothing a hundred people could share. Use real Kyiv geography, streets, schools, universities, foods, habits and the realities of Ukrainian life in 2019. {brief} Respect the facts you are given (name, sex, age, district, profession, income, personality scores): your portrait must fit them and deepen them. Reply with ONE JSON object and nothing else. All text fields are in RUSSIAN, except "essence", which is ENGLISH. Schema: {{"headline": one striking line, "essence": 90-130 words in first person English, written as the person would describe themself to a stranger they trust: who they are, how they look and carry themself, how they talk, what drives and scares them, what they want this year (this is what the person's own mind will read every day), "biography": 3 rich paragraphs (700-1000 characters in total at least), "appearance": {{"height_cm": number, "build", "hair", "eyes", "skin", "face", "style", "voice", "distinguishing", "attractiveness": 0-100}}, "mind": {{"intelligence": 0-100, "talents": [3-5 items], "education", "learning_style", "way_of_thinking"}}, "personality": {{"summary", "temperament", "values": [3-5], "fears": [2-3], "dreams": [2-3], "flaws": [2-4], "quirks": [3-4], "humor", "speech_style"}}, "history": {{"childhood", "family", "education_path", "career", "turning_points": [3-5 dated events]}}, "daily_life": {{"home", "habits": [4-6], "hobbies": [3-5], "tastes", "wardrobe"}}, "relationships": {{"love_life", "friends", "family_members": [named relatives with one line each]}}, "secrets": [1-3], "goals": {{"short_term": [2-3], "long_term": [2-3]}}}}. Give every named relative and friend a plausible Ukrainian name. Every section is a direct key of the one top-level object; never wrap sections in extra braces or arrays. The JSON must be strictly valid. Do not mention that this is a simulation."#
     );
     let t = &req.traits;
     let lvl = |x: f32| if x < 0.35 { "low" } else if x < 0.65 { "medium" } else { "high" };
@@ -200,6 +200,61 @@ Person number: {} (make them unlike anyone else you might write).",
         req.id
     );
     (system, user)
+}
+
+/// Reads the model's reply as JSON. Long answers from fast models often have one typical slip:
+/// a section opened with a stray brace (`...},{"personality":{...}`). That is repaired by
+/// dropping the stray brace and the closing brace that matched it.
+pub fn parse_lenient(content: &str) -> Result<Value> {
+    let c = content.trim();
+    let start = c.find('{').ok_or_else(|| anyhow!("no JSON object in the reply"))?;
+    let end = c.rfind('}').ok_or_else(|| anyhow!("unterminated JSON object"))?;
+    if end < start {
+        return Err(anyhow!("malformed JSON object"));
+    }
+    let mut s: Vec<char> = c[start..=end].chars().collect();
+    for _ in 0..8 {
+        let text: String = s.iter().collect();
+        match serde_json::from_str::<Value>(&text) {
+            Ok(v) => return Ok(v),
+            Err(e) => {
+                // Position of the error as a character index.
+                let byte = line_col_to_byte(&text, e.line(), e.column());
+                let idx = text[..byte.min(text.len())].chars().count().saturating_sub(1);
+                let msg = e.to_string();
+                if msg.contains("key must be a string") || msg.contains("expected value") || msg.contains("property name") {
+                    // Look for a stray `{"` just before or at the error.
+                    if let Some(open) = (idx.saturating_sub(3)..(idx + 3).min(s.len())).find(|&i| s[i] == '{' && s.get(i + 1) == Some(&'"') && i > 0 && s[..i].iter().rev().find(|c| !c.is_whitespace()) == Some(&',')) {
+                        s.remove(open);
+                        // The brace that matched it closes later: drop the last closing brace.
+                        if let Some(close) = s.iter().rposition(|c| *c == '}') {
+                            s.remove(close);
+                        }
+                        continue;
+                    }
+                }
+                if msg.contains("trailing characters") {
+                    if let Some(close) = s.iter().rposition(|c| *c == '}') {
+                        s.remove(close);
+                        continue;
+                    }
+                }
+                return Err(anyhow!("reply is not valid JSON: {msg}"));
+            }
+        }
+    }
+    Err(anyhow!("reply is not valid JSON and could not be repaired"))
+}
+
+fn line_col_to_byte(text: &str, line: usize, col: usize) -> usize {
+    let mut b = 0;
+    for (i, l) in text.split_inclusive('\n').enumerate() {
+        if i + 1 == line {
+            return b + l.char_indices().nth(col.saturating_sub(1)).map(|(o, _)| o).unwrap_or(l.len());
+        }
+        b += l.len();
+    }
+    text.len()
 }
 
 fn pick<'a>(rng: &mut Rng, xs: &[&'a str]) -> &'a str {
@@ -362,6 +417,19 @@ mod tests {
         }
         assert_eq!(rule_based(&req(5, CastBrief::Realistic)), rule_based(&req(5, CastBrief::Realistic)));
         assert_ne!(rule_based(&req(5, CastBrief::Realistic)), rule_based(&req(6, CastBrief::Realistic)));
+    }
+
+    #[test]
+    fn the_stray_brace_slip_of_fast_models_is_repaired() {
+        let bad = r#"```json
+{"essence":"x","mind":{"intelligence":90,"talents":["a"]},{"personality":{"summary":"s","values":["v"]},"history":{"family":"f"},"goals":{"short_term":["g"]}}}
+```"#;
+        let v = parse_lenient(bad).unwrap();
+        assert_eq!(v["personality"]["summary"], "s");
+        assert_eq!(v["goals"]["short_term"][0], "g");
+        assert_eq!(v["mind"]["intelligence"], 90);
+        assert!(parse_lenient("not json at all").is_err());
+        assert!(parse_lenient(r#"{"a": }"#).is_err());
     }
 
     #[test]
