@@ -6,6 +6,7 @@
 <title>AI World — Киев</title>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="stats.css">
 </head>
 <body>
 <canvas id="gl"></canvas><div id="vig"></div><div id="labels"></div>
@@ -21,6 +22,8 @@
     <button id="r30" class="run">+1 месяц</button>
     <button id="r90" class="run">+3 месяца</button>
     <button id="socbtn" class="sx-toggle sx-btn" aria-pressed="false">Соцсеть</button>
+    <button id="rkbtn" class="st-hbtn" aria-pressed="false">Рейтинги</button>
+    <button id="godbtn" class="st-hbtn god" aria-pressed="false" title="Вмешательство в мир (записывается в историю)">Режим Бога</button>
     <span id="conn" class="conn off"><i></i><b>нет связи</b></span>
   </div>
 </header>
@@ -47,6 +50,7 @@
 <aside class="sheet g" id="card" aria-label="Житель">
   <button class="x" id="cx" aria-label="Закрыть">✕</button>
   <div class="who"><i id="dot"></i><div><h2 id="nm"></h2><div class="dim" id="role"></div></div></div>
+  <div class="dossier-row"><button id="dzbtn" class="dz-open">Досье</button><button id="dzgod" class="dz-open god">⚡ Бог</button></div>
   <div id="money"></div><div class="dim" id="wage"></div>
   <h3>Тело</h3><div class="bars" id="body"></div>
   <h3>Черты (Big Five)</h3><div class="bars" id="traits"></div>

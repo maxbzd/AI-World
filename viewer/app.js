@@ -2,6 +2,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { LAND } from './land.js';
 import { Social } from './social.js';
+import { Stats } from './stats.js';
 
 const $ = id => document.getElementById(id);
 const API = location.origin;
@@ -414,6 +415,7 @@ function applyWorld(w, animate) {
   $('digest').textContent = w.digest ? `дайджест ${String(w.digest).slice(0, 8)}` : '';
   Social.setWorld(w);
   recordHistory(); if (S.selected != null) renderCard();
+  Stats.refresh();
 }
 async function getJSON(url, opt) { const r = await fetch(API + url, opt); if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } return r.json(); }
 async function loadWorld(animate) { applyWorld(await getJSON('/api/world'), animate); }
@@ -526,6 +528,10 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 // debug hook for tests
-window.__aiworld = { S, setView, select, Social };
+window.__aiworld = { S, setView, select, Social, Stats };
 Social.init({ onOpenResident: id => select(Number(id)), button: $('socbtn'), moodMax: 1, onChange: () => { if (S.selected != null) renderCard(); } });
+Stats.init({ rankBtn: $('rkbtn'), godBtn: $('godbtn'), social: Social, onChange: () => Stats.refresh(true),
+  onLocate: id => { Social.close(); select(Number(id)); }, onOpenBusiness: id => Social.openBusiness(id) });
+$('dzbtn').onclick = () => { if (S.selected != null) Stats.openDossier(S.selected); };
+$('dzgod').onclick = () => { if (S.selected != null) Stats.openGod({ id: S.selected }); };
 boot();

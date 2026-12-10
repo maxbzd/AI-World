@@ -64,3 +64,9 @@ h3{font:500 12px var(--d);margin:18px 0 8px;color:var(--dim);text-transform:uppe
 .rel button::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--friend);opacity:var(--o,1)}
 .rel button:hover{border-color:var(--lamp)}
 @media (max-width:760px){#spark{display:none}#dock{width:calc(100% - 28px)}#date{font-size:20px}.bar .run{padding:6px 8px}}
+
+.dossier-row{display:flex;gap:6px;margin-top:12px}
+.dz-open{flex:1;padding:7px 10px;border-radius:30px;border:1px solid rgba(122,167,255,.45);background:rgba(122,167,255,.1);font-size:12px;text-align:center}
+.dz-open:hover{background:rgba(122,167,255,.22)}
+.dz-open.god{border-color:rgba(255,84,112,.55);background:rgba(255,84,112,.1);flex:none}
+.dz-open.god:hover{background:rgba(255,84,112,.25)}
