@@ -149,6 +149,9 @@ pub struct Resident {
     pub unsolved: Vec<String>,
     #[serde(default)]
     pub works: Vec<Work>,
+    /// Serving in the army (called up): no civilian decisions, no job.
+    #[serde(default)]
+    pub deployed: bool,
 }
 
 fn default_credit() -> f32 {
@@ -553,6 +556,7 @@ impl World {
             Delta::MoveCity { .. } => self.leave_employer(rid),
             Delta::SetJob { .. } => self.leave_employer(rid),
             Delta::Quit => self.leave_employer(rid),
+            Delta::Mobilize => self.leave_employer(rid),
             Delta::Convict { prison_months, .. } if *prison_months > 0 => self.leave_employer(rid),
             Delta::Raise { wage_minor } => {
                 let biz = self.residents.get(&rid).and_then(|r| r.employer);
@@ -623,6 +627,14 @@ impl World {
                 }
             }
             Delta::StartWork { work } => r.works.push(work.clone()),
+            Delta::Mobilize => {
+                r.deployed = true;
+                r.profession = Some("military".to_string());
+                r.wage_minor = 2_000_000;
+                r.job_since = Some(t);
+                r.away = None;
+                r.body.mood = clamp100(r.body.mood - 10.0);
+            }
             Delta::Unsolved { kind } => {
                 r.unsolved.push(kind.clone());
                 r.life.crimes += 1;
@@ -782,6 +794,7 @@ impl World {
                         jail_until: None,
                         unsolved: vec![],
                         works: vec![],
+                        deployed: false,
                     },
                 );
                 // A child of the world: link the family, and the parents rejoice.
@@ -1442,6 +1455,7 @@ impl World {
             destinations: vec![],
             essence: r.portrait.as_ref().map(|p| p.essence.clone()).unwrap_or_default(),
             intelligence: r.portrait.as_ref().map(|p| p.mind.intelligence).unwrap_or(0.0),
+            situation: crate::history::situation(now, self.home_city_name.is_empty() || r.city == self.home_city_name || r.citizenship == "UA" && r.city == r.home_city),
             works: r
                 .works
                 .iter()

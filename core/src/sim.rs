@@ -381,10 +381,14 @@ impl Sim {
             if health < 15.0 {
                 ill += 0.04;
             }
+            if now_r.deployed {
+                ill += 0.004;
+            }
             let hazard = hazard + ill;
             let monthly = 1.0 - libm::pow(1.0 - hazard.min(0.99), 1.0 / 12.0);
             if rng.chance(monthly) {
-                self.emit(t, Event::Died { id, cause: "natural causes".into() })?;
+                let cause = if self.world.residents[&id].deployed && rng.chance(0.7) { "killed in action" } else { "natural causes" };
+                self.emit(t, Event::Died { id, cause: cause.into() })?;
                 self.stats.deaths += 1;
                 self.estate(t, id)?;
                 continue;
@@ -452,12 +456,13 @@ impl Sim {
         self.health_step(t)?;
         self.law_step(t)?;
         self.work_step(t)?;
+        self.history_step(t)?;
         self.market_close(t)?;
         Ok(())
     }
 
     fn reflect(&mut self, t: SimTime, id: ResidentId, reason: WakeReason) -> Result<()> {
-        if !self.world.residents.get(&id).map(|r| r.alive && r.age(t) >= REFLECT_FROM_AGE && !r.jail_until.is_some_and(|u| u > t)).unwrap_or(false) {
+        if !self.world.residents.get(&id).map(|r| r.alive && r.age(t) >= REFLECT_FROM_AGE && !r.deployed && !r.jail_until.is_some_and(|u| u > t)).unwrap_or(false) {
             return Ok(());
         }
         self.world.price_level = self.pack.inflation_at(t);
@@ -538,6 +543,39 @@ impl Sim {
     }
 
     /// Applications are decided, permits renewed or lost, visitors sent home, languages absorbed.
+    /// What the real history does to people this month: the quarantine and the war weigh on the
+    /// mood, and from March 2022 men of fighting age are called up.
+    fn history_step(&mut self, t: SimTime) -> Result<()> {
+        let lock = crate::history::lockdown(t);
+        let war = crate::history::war(t);
+        if lock <= 0.0 && !war {
+            return Ok(());
+        }
+        let seed = self.world.seed;
+        let ids: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && r.age(t) >= 14).map(|r| r.id).collect();
+        for id in ids {
+            let r = &self.world.residents[&id];
+            let in_ua = self.pack.country_of_city(&r.city) == "UA";
+            let mut mood = -3.0 * lock as f32;
+            if war && in_ua {
+                mood -= 5.0;
+            }
+            let mob = if in_ua && !r.deployed { crate::history::mobilization_chance(r, t) } else { 0.0 };
+            let mut rng = Rng::keyed(seed, &[id as u64, t.0 as u64, 0x3A8]);
+            let mut effects = vec![];
+            if mood.abs() > 0.01 {
+                effects.push((id, Delta::Stat { stat: Stat::Mood, d: mood }));
+            }
+            if mob > 0.0 && rng.chance(mob) {
+                effects.push((id, Delta::Mobilize));
+            }
+            if !effects.is_empty() {
+                self.emit(t, Event::Effects { id, cause: if effects.iter().any(|(_, d)| matches!(d, Delta::Mobilize)) { "mobilized".into() } else { "history".into() }, effects })?;
+            }
+        }
+        Ok(())
+    }
+
     /// Creative works: progress on the one in the making, takings of the published ones.
     fn work_step(&mut self, t: SimTime) -> Result<()> {
         let seed = self.world.seed;

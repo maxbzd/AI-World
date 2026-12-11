@@ -302,6 +302,8 @@ pub enum Delta {
     /// The share of a company held by the public (the exchange's float) changes by `d_pct`
     /// (a fraction); negative when the public sells to people.
     Float { business: BusinessId, d_pct: f32 },
+    /// The subject is called up: they leave their civilian life and serve.
+    Mobilize,
     /// A crime goes unnoticed for now (it may come to light later).
     Unsolved { kind: String },
     /// A conviction: fine, prison (months), and whether it clears an earlier unsolved crime.

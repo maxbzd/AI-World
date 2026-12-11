@@ -204,6 +204,7 @@ fn main() -> Result<()> {
                 law_lines: vec![],
                 market: vec![],
                 works: vec![],
+                situation: vec![],
             };
             for mind in &minds {
                 for i in 0..repeat {

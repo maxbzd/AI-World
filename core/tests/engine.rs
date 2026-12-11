@@ -746,3 +746,55 @@ fn works_get_finished_earn_and_gifts_and_parties_bind_people() {
     let logged: i64 = ev.iter().filter_map(|(_, e)| match e { Event::WorkMonthly { income_minor, .. } => Some(*income_minor), _ => None }).sum();
     assert_eq!(earned, logged, "the takings of the works are the takings in the log");
 }
+
+#[test]
+fn real_history_reaches_the_world() {
+    use aiworld_core::events::Event;
+    use aiworld_core::history;
+    let (sim, _) = run_fresh(17, 100, d(2022, 9, 1));
+    let w = &sim.world;
+    let ev = sim.store.load_events().unwrap();
+    // The pandemic: infections appear only once it has begun, and mostly in its waves.
+    let mut covid_by_month = std::collections::BTreeMap::<(i32, u32), u32>::new();
+    for (t, e) in &ev {
+        if let Event::HealthMonthly { new, .. } = e {
+            for c in new.iter().filter(|c| c.kind == "covid") {
+                let (y, m, _) = t.ymd();
+                *covid_by_month.entry((y, m)).or_default() += 1;
+            }
+        }
+    }
+    assert!(covid_by_month.keys().all(|(y, m)| (*y, *m) >= (2020, 3)), "no covid before March 2020: {covid_by_month:?}");
+    assert!(covid_by_month.values().sum::<u32>() > 10, "the pandemic infects people: {covid_by_month:?}");
+    // The war: men of fighting age stay, some are called up, some die in service, and the news says so.
+    let called = w.residents.values().filter(|r| r.deployed).count();
+    assert!(called > 0, "some men are mobilised");
+    for r in w.residents.values().filter(|r| r.deployed && r.alive) {
+        assert!(r.sex == Sex::Male && r.profession.as_deref() == Some("military"));
+    }
+    let mut left_after_ban = 0;
+    for (t, e) in &ev {
+        if let Event::ActionResolved { id, actions, .. } = e {
+            if *t < d(2022, 2, 24) || !history::exit_ban(&w.residents[id], *t) {
+                continue;
+            }
+            for a in actions.iter().filter(|a| a.ok) {
+                for (_, de) in &a.effects {
+                    match de {
+                        Delta::MoveCity { city, .. } | Delta::Trip { city, .. } if city != "kyiv" && city != "lviv" => left_after_ban += 1,
+                        _ => {}
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(left_after_ban, 0, "men 18-60 do not leave Ukraine under martial law");
+    // Quarantine hurts the places people gather.
+    assert!(history::demand_factor("food_venue", d(2020, 4, 1)) < 0.5 && history::demand_factor("food_venue", d(2019, 4, 1)) == 1.0);
+    assert!(history::demand_factor("online_store", d(2020, 4, 1)) > 1.0);
+    let p = pack();
+    let news = aiworld_core::news::news(w, &p, &sim.store.news_events(8000).unwrap(), &sim.store.quotes().unwrap(), 2000);
+    assert!(news.iter().any(|n| n["kind"] == "world" && n["headline"].as_str().unwrap().contains("вторжение")));
+    let view = w.view(*w.residents.keys().next().unwrap(), w.now);
+    assert!(view.situation.iter().any(|l| l.contains("War") || l.contains("war")), "the model is told about the war: {:?}", view.situation);
+}

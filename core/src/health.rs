@@ -19,7 +19,7 @@ pub struct Kind {
     pub treatment_uah: f64,
 }
 
-pub const KINDS: [Kind; 8] = [
+pub const KINDS: [Kind; 9] = [
     Kind { id: "cold", ru: "ОРВИ", chronic: false, drain: 1.2, heal_untreated: 0.75, heal_treated: 0.92, treatment_uah: 600.0 },
     Kind { id: "flu", ru: "грипп", chronic: false, drain: 2.0, heal_untreated: 0.5, heal_treated: 0.8, treatment_uah: 1200.0 },
     Kind { id: "injury", ru: "травма", chronic: false, drain: 1.8, heal_untreated: 0.3, heal_treated: 0.6, treatment_uah: 2500.0 },
@@ -27,6 +27,7 @@ pub const KINDS: [Kind; 8] = [
     Kind { id: "diabetes", ru: "диабет", chronic: true, drain: 1.2, heal_untreated: 0.0, heal_treated: 0.0, treatment_uah: 2500.0 },
     Kind { id: "heart_disease", ru: "болезнь сердца", chronic: true, drain: 2.2, heal_untreated: 0.0, heal_treated: 0.0, treatment_uah: 4000.0 },
     Kind { id: "cancer", ru: "онкология", chronic: false, drain: 3.5, heal_untreated: 0.01, heal_treated: 0.1, treatment_uah: 40000.0 },
+    Kind { id: "covid", ru: "COVID-19", chronic: false, drain: 2.4, heal_untreated: 0.55, heal_treated: 0.8, treatment_uah: 3500.0 },
     Kind { id: "depression", ru: "депрессия", chronic: false, drain: 0.0, heal_untreated: 0.12, heal_treated: 0.35, treatment_uah: 3000.0 },
 ];
 
@@ -75,6 +76,12 @@ pub fn onsets(r: &Resident, now: SimTime, rng: &mut Rng) -> Vec<Condition> {
     }
     if age >= 35.0 {
         try_kind("cancer", 0.0000007 * (age - 25.0).powf(2.0) * frailty, 3, rng);
+    }
+    // The pandemic: the more widespread it is, the likelier; older and frailer people suffer more.
+    let lvl = crate::history::covid_level(now);
+    if lvl > 0.0 {
+        let s = if age >= 60.0 || r.body.health < 50.0 { 3 } else if age >= 40.0 { 2 } else { 1 };
+        try_kind("covid", 0.05 * lvl * frailty * (1.0 - 0.3 * crate::history::lockdown(now)), s, rng);
     }
     if r.body.mood < 32.0 {
         try_kind("depression", 0.07 + 0.05 * r.traits.neuroticism as f64, 2, rng);

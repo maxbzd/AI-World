@@ -1,3 +1,4 @@
+#![recursion_limit = "1024"]
 //! AI World core: a headless, deterministic simulation of human lives.
 //! The core owns the physics (time, money, space, bodies, relationships). Language models only
 //! decide what residents want; they never produce the numbers the world runs on.
@@ -11,6 +12,7 @@ pub mod events;
 pub mod exchange;
 pub mod news;
 pub mod health;
+pub mod history;
 pub mod i18n;
 pub mod judge;
 pub mod law;

@@ -120,6 +120,7 @@ mod tests {
             jail_until: None,
             unsolved: vec![],
             works: vec![],
+            deployed: false,
         }
     }
 

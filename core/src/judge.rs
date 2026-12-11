@@ -52,6 +52,11 @@ impl Judge<'_> {
     /// they could go): a wish like "reply to Ihor" can only be carried out knowing what Ihor wrote.
     pub fn resolve(&self, world: &World, who: ResidentId, intent: &str, planned: &[Primitive], at: SimTime, context: &DecisionContext) -> Result<Vec<ResolvedAction>> {
         let me = &world.residents[&who];
+        if me.deployed {
+            let mut a = ResolvedAction::new(Primitive::Noop);
+            a.note = "is serving in the army".into();
+            return Ok(vec![a]);
+        }
         if let Some(until) = me.jail_until.filter(|u| *u > at) {
             let mut a = ResolvedAction::new(Primitive::Noop);
             a.note = format!("is in prison until {}", until.date_string());
@@ -62,11 +67,22 @@ impl Judge<'_> {
             view.inbox = context.inbox.clone();
         }
         view.destinations = context.destinations.clone();
+        // A plan of nothing but "noop" (or actions the reader could not make sense of) is no plan.
+        let planned: Vec<Primitive> = planned.iter().filter(|p| !matches!(p, Primitive::Noop)).cloned().collect();
         let prims = if planned.is_empty() {
             self.brain.decompose(self.store, &DecomposeRequest { view: view.clone(), intent: intent.to_string() })?
         } else {
-            planned.to_vec()
+            planned
         };
+        // Something the catalog does not sell is still something a person can buy: the arbiter
+        // prices it.
+        let prims: Vec<Primitive> = prims
+            .into_iter()
+            .map(|p| match &p {
+                Primitive::Buy { category, tier, .. } if self.pack.item_or_standard(category, *tier).is_none() && self.pack.nearest_category(category).is_none() => Primitive::Improvise { wish: format!("buy {category}") },
+                _ => p,
+            })
+            .collect();
         // Nothing in the rules covers this wish: an arbiter says what plausibly happens, and code
         // keeps the answer within what one wish can do.
         let prims = if prims.is_empty() { vec![Primitive::Improvise { wish: intent.to_string() }] } else { prims };

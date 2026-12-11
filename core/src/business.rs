@@ -71,7 +71,8 @@ pub fn month(pack: &Pack, world: &World, b: &Business, t: SimTime, rng: &mut Rng
         * (0.3 + 1.4 * b.fit as f64)
         * (0.6 + b.reputation as f64 / 125.0)
         * (1.0 + b.marketing as f64)
-        * skill_factor;
+        * skill_factor
+        * crate::history::demand_factor(&b.archetype, t);
     // The owner counts as one and a half workers. A small operation rents smaller premises.
     let staff = 1.5 + b.employees.len() as f64;
     let capacity = arch.revenue_per_staff_uah * 100.0 * infl * staff;

@@ -203,6 +203,9 @@ fn user_prompt(req: &ReflectRequest) -> String {
             s.push_str(&format!("- {l}\n"));
         }
     }
+    for line in &v.situation {
+        s.push_str(&format!("World situation: {line}\n"));
+    }
     for line in &v.works {
         s.push_str(&format!("Work: {line}\n"));
     }

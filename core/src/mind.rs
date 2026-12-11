@@ -194,6 +194,9 @@ pub struct ResidentView {
     /// Creative works in the making or out.
     #[serde(default)]
     pub works: Vec<String>,
+    /// What the real world is doing right now (quarantine, war).
+    #[serde(default)]
+    pub situation: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

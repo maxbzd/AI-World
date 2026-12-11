@@ -135,6 +135,12 @@ pub fn news(world: &World, pack: &Pack, events: &[(i64, SimTime, Event)], quotes
             _ => {}
         }
     }
+    // The real history of the days: quarantine, elections, war.
+    for (i, m) in crate::history::timeline().into_iter().enumerate() {
+        if m.at <= world.now {
+            items.push(Item { seq: i64::MAX / 4 + i as i64, n: 0, t: m.at, kind: "world", icon: "🌍", importance: 3, headline: m.title.to_string(), body: m.text.to_string(), people: vec![], businesses: vec![] });
+        }
+    }
     // The exchange: a month with a big move of the index is news.
     let mut level = 1000.0f64;
     for i in 1..quotes.len() {

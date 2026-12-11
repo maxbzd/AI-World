@@ -27,6 +27,10 @@ pub fn right_to_enter(pack: &Pack, r: &Resident, country: &str, t: SimTime) -> R
     if r.citizenship == country {
         return Right::Citizen;
     }
+    // Martial law: men of fighting age do not leave Ukraine.
+    if crate::history::exit_ban(r, t) && pack.country_of_city(&r.city) == "UA" {
+        return Right::Closed;
+    }
     if let Some(p) = &r.permit {
         if p.country == country && p.until > t {
             return Right::Permit { allows_work: p.allows_work };
@@ -278,6 +282,7 @@ mod tests {
             jail_until: None,
             unsolved: vec![],
             works: vec![],
+            deployed: false,
         }
     }
 
