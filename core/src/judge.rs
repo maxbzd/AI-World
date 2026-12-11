@@ -43,6 +43,19 @@ fn clip(s: &str, n: usize) -> String {
     s.trim().chars().take(n).collect()
 }
 
+fn words(s: &str) -> std::collections::BTreeSet<String> {
+    s.to_lowercase().split(|c: char| !c.is_alphanumeric()).filter(|w| w.chars().count() > 2).map(String::from).collect()
+}
+
+/// How alike two texts are, 0..1 (shared words over all words).
+fn similarity(a: &str, b: &str) -> f64 {
+    let (x, y) = (words(a), words(b));
+    if x.is_empty() || y.is_empty() {
+        return 0.0;
+    }
+    x.intersection(&y).count() as f64 / x.union(&y).count() as f64
+}
+
 fn stat(s: Stat, d: f32) -> Delta {
     Delta::Stat { stat: s, d }
 }
@@ -67,6 +80,7 @@ impl Judge<'_> {
             view.inbox = context.inbox.clone();
         }
         view.destinations = context.destinations.clone();
+        view.finance = context.finance.clone();
         // A plan of nothing but "noop" (or actions the reader could not make sense of) is no plan.
         let planned: Vec<Primitive> = planned.iter().filter(|p| !matches!(p, Primitive::Noop)).cloned().collect();
         let prims = if planned.is_empty() {
@@ -106,6 +120,7 @@ impl Judge<'_> {
                 Primitive::SpendTime { activity, minutes } => self.spend_time(&c, &mut rng, *activity, *minutes, &mut a),
                 Primitive::Move { to } => self.mv(&c, &mut rng, to, &mut a),
                 Primitive::Say { to, text } => self.say(&c, &mut rng, *to, text, &mut a)?,
+                Primitive::Meet { who, place } => self.meet(&c, &mut rng, *who, place, &mut a),
                 Primitive::Transfer { to, amount_minor } => self.transfer(&c, *to, *amount_minor, &mut a),
                 Primitive::Message { to, text } => self.message(&c, *to, text, &mut a),
                 Primitive::Post { text, topic } => self.post(&c, &mut rng, &mut alloc, text, topic, &mut a),
@@ -348,7 +363,16 @@ impl Judge<'_> {
                     a.note = "looked for a job, nothing came of it".into();
                 } else {
                     let age = c.view.age;
-                    let elig: Vec<&Profession> = self.pack.professions.iter().filter(|p| p.hireable && p.min_age <= age && age <= p.max_age && crate::education::required_level(&p.id) <= c.me.degree_level).collect();
+                    // A job search turns up work close to what the person already does and earns: nobody goes from
+                    // a security guard's post to a developer's chair in one afternoon.
+                    let mine = (c.me.wage_minor as f64 / 100.0).max(6000.0);
+                    let elig: Vec<&Profession> = self
+                        .pack
+                        .professions
+                        .iter()
+                        .filter(|p| p.hireable && p.min_age <= age && age <= p.max_age && crate::education::required_level(&p.id) <= c.me.degree_level)
+                        .filter(|p| Some(&p.id) == c.me.profession.as_ref() || p.wage_median <= 1.8 * mine)
+                        .collect();
                     if elig.is_empty() {
                         a.note = "no jobs open to this resident".into();
                     } else {
@@ -359,6 +383,7 @@ impl Judge<'_> {
                         let tongue = self.pack.country(self.pack.country_of_city(&c.me.city)).map(|k| k.languages.iter().map(|l| c.me.languages.get(l).copied().unwrap_or(0.0)).fold(0.0f32, f32::max)).unwrap_or(1.0) as f64;
                         let newcomer = if self.pack.country_of_city(&c.me.city) == c.me.citizenship { 1.0 } else { 0.55 + 0.45 * tongue };
                         let wage = uah_to_minor(rng.lognormal(prof.wage_median, prof.wage_sigma) * (1.0 + c.me.skill as f64 / 200.0) * (1.0 + 0.05 * c.me.degree_level as f64) * local * newcomer);
+                        let wage = if c.me.wage_minor > 0 { wage.min((c.me.wage_minor as f64 * 1.6) as i64) } else { wage };
                         if wage as f64 > c.me.wage_minor as f64 * 1.03 {
                             fx.push(Delta::SetJob { profession: Some(prof.id.clone()), wage_minor: wage });
                             fx.push(stat(Stat::Mood, 6.0));
@@ -397,6 +422,62 @@ impl Judge<'_> {
         a.effects.push((c.me.id, Delta::MoveTo { district: d.id.clone() }));
         a.price = cost;
         a.note = format!("moved to {}", d.name);
+    }
+
+    /// Goes to see someone. Travel takes time and a little money; the other person may not be there
+    /// (they never agreed, or something came up), which is what makes a plan made in chat worth keeping.
+    fn meet(&self, c: &Ctx, rng: &mut Rng, who: ResidentId, place: &str, a: &mut ResolvedAction) {
+        let id = c.me.id;
+        let Some(t) = c.world.residents.get(&who).filter(|t| t.alive && who != id) else {
+            a.note = "there is no such person to meet".into();
+            return;
+        };
+        if t.city != c.me.city || c.me.away_now(c.at).is_some() || t.away_now(c.at).is_some() || t.deployed || t.jail_until.is_some_and(|u| u > c.at) {
+            a.note = format!("{} is not here to meet", t.name);
+            return;
+        }
+        let same = t.district == c.me.district;
+        let travel = if same { 15 } else { 50 };
+        let fare = if same { 0 } else { (6000.0 * self.pack.inflation_at(c.at)).round() as i64 };
+        if c.cash < fare {
+            a.note = format!("cannot afford the trip to {}", t.name);
+            return;
+        }
+        let place = {
+            let p = clip(place, 60);
+            if p.is_empty() { "a cafe".to_string() } else { p }
+        };
+        let invited = c.me.threads.get(&who).is_some_and(|th| th.iter().any(|m| !m.out && m.at >= c.at.plus_days(-7)));
+        let know = (c.me.relations.get(&who).copied().unwrap_or(0.0) + t.relations.get(&id).copied().unwrap_or(0.0)) as f64 / 2.0;
+        let p_show = (0.30 + if invited { 0.40 } else { 0.0 } + 0.30 * know.max(0.0) + 0.20 * (t.traits.conscientiousness as f64 - 0.5)).clamp(0.05, 0.95);
+        if !rng.chance(p_show) {
+            a.ok = true;
+            a.minutes = 2 * travel + 45;
+            if fare > 0 {
+                a.effects.push((id, Delta::Cash { amount: -fare }));
+            }
+            a.effects.push((id, stat(Stat::Mood, -2.0)));
+            a.effects.push((id, stat(Stat::Energy, -2.0)));
+            a.effects.push((id, Delta::Relation { with: who, d: -0.03 }));
+            a.note = format!("went to {place} to see {}, but they did not turn up", t.name);
+            return;
+        }
+        let warmth = 0.5 * (c.me.traits.agreeableness as f64 + t.traits.agreeableness as f64);
+        let good = rng.chance((0.45 + 0.4 * warmth + 0.1 * know.max(0.0)).clamp(0.2, 0.95));
+        a.ok = true;
+        a.minutes = 2 * travel + 90;
+        if fare > 0 {
+            a.effects.push((id, Delta::Cash { amount: -fare }));
+        }
+        let (rel, mood) = if good { (0.10, 3.5) } else { (0.01, -0.5) };
+        a.effects.push((id, Delta::Relation { with: who, d: rel }));
+        a.effects.push((who, Delta::Relation { with: id, d: rel }));
+        a.effects.push((id, stat(Stat::Mood, mood)));
+        a.effects.push((who, stat(Stat::Mood, mood)));
+        a.effects.push((id, stat(Stat::Energy, -3.0)));
+        a.effects.push((who, stat(Stat::Energy, -2.0)));
+        a.effects.push((who, Delta::Remember { text: format!("{} came to see me at {place}; it was {}.", c.me.name, if good { "a good meeting" } else { "a stiff, awkward meeting" }) }));
+        a.note = format!("met {} at {place}: {}", t.name, if good { "it went well" } else { "it was awkward" });
     }
 
     fn say(&self, c: &Ctx, rng: &mut Rng, to: ResidentId, text: &str, a: &mut ResolvedAction) -> Result<()> {
@@ -465,12 +546,32 @@ impl Judge<'_> {
                     a.note = "an empty message".into();
                     return;
                 }
+                // A chat is not a loop: after a few lines in a day, and for a line that repeats the last one,
+                // the person has nothing new to say and the conversation rests.
+                let mut fresh_chat = true;
+                if let Some(th) = c.me.threads.get(&to) {
+                    let day = c.at.0.div_euclid(MIN_PER_DAY);
+                    let today_out = th.iter().filter(|m| m.out && m.at.0.div_euclid(MIN_PER_DAY) == day).count();
+                    if today_out >= 4 {
+                        a.note = format!("has already written to {} several times today; waiting for a reply or a meeting", t.name);
+                        return;
+                    }
+                    if th.iter().rev().find(|m| m.out).is_some_and(|m| similarity(&m.text, &text) > 0.7) {
+                        a.note = format!("just said almost the same to {}: nothing new to add", t.name);
+                        return;
+                    }
+                    fresh_chat = !th.iter().any(|m| m.out && m.at >= c.at.plus_minutes(-720));
+                }
                 a.ok = true;
                 a.minutes = (3 + text.chars().count() as i64 / 30).min(25);
+                let shown = clip(&text, 110);
                 a.effects.push((id, Delta::Message { to, text }));
-                a.effects.push((id, Delta::Relation { with: to, d: 0.02 }));
-                a.effects.push((to, Delta::Relation { with: id, d: 0.02 }));
-                a.note = format!("messaged {}", t.name);
+                // Only a fresh conversation brings people closer; ten more lines of the same chat do not.
+                if fresh_chat {
+                    a.effects.push((id, Delta::Relation { with: to, d: 0.02 }));
+                    a.effects.push((to, Delta::Relation { with: id, d: 0.02 }));
+                }
+                a.note = format!("wrote to {}: \"{}\"", t.name, shown);
             }
             _ => a.note = "there is no such person to message".into(),
         }
@@ -1522,6 +1623,10 @@ impl Judge<'_> {
             a.note = format!("no such country '{country}'; known: {}", known.join(", "));
             return;
         };
+        if c.me.knowledge.iter().any(|n| n.starts_with(&format!("{} ({})", k.name, k.id))) {
+            a.note = format!("already knows the rules for {}; the next steps are seek_foreign_job, apply_visa, apply_residence or travel", k.name);
+            return;
+        }
         let note = clip(&legal::describe(self.pack, c.me, &k.id, c.at), 1100);
         a.ok = true;
         a.minutes = 45;

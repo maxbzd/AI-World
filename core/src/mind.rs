@@ -102,6 +102,29 @@ pub struct DestinationView {
 pub struct DecisionContext {
     pub inbox: Vec<InboxView>,
     pub destinations: Vec<DestinationView>,
+    #[serde(default)]
+    pub finance: Vec<String>,
+}
+
+/// Someone the resident knows or lives next to, with enough said about them to decide on.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PersonView {
+    pub id: ResidentId,
+    pub name: String,
+    pub age: u32,
+    pub job: Option<String>,
+    pub district: String,
+    pub closeness: f32,
+    /// How the two know each other and when they last spoke, in words.
+    pub note: String,
+}
+
+/// The recent private conversation with one person, oldest line first.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ThreadView {
+    pub with_id: ResidentId,
+    pub with: String,
+    pub lines: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -203,6 +226,15 @@ pub struct ResidentView {
     /// The person's groups and a few open ones to join.
     #[serde(default)]
     pub groups: Vec<String>,
+    /// Pay, payday, regular costs, savings and debts in plain words (filled in by the scheduler).
+    #[serde(default)]
+    pub finance: Vec<String>,
+    /// People worth knowing about: friends, recent contacts, the nearest neighbours.
+    #[serde(default)]
+    pub people: Vec<PersonView>,
+    /// The last lines of the conversations that matter right now.
+    #[serde(default)]
+    pub threads: Vec<ThreadView>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

@@ -462,7 +462,7 @@ fn exchange_lists_every_company_and_the_newspaper_reports_the_world() {
     use aiworld_core::{exchange, news};
     let (sim, _) = run_fresh(11, 80, d(2020, 1, 1));
     let q = sim.store.quotes().unwrap();
-    assert!(q.len() >= 10, "a month-end close every month: {}", q.len());
+    assert!(q.len() >= 6, "a month-end close every month once the first company is open: {}", q.len());
     let p = pack();
     let ex = exchange::exchange(&sim.world, &q, 12);
     let companies = ex["companies"].as_array().unwrap();
@@ -898,4 +898,27 @@ fn asking_ahead_in_parallel_does_not_change_the_world() {
         assert_eq!(counts0, counts1, "the same events must be recorded (ahead = {k})");
         assert!(made > 0 && used > 0);
     }
+}
+
+#[test]
+fn residents_see_their_money_calendar_and_conversations() {
+    let (sim, _) = run_fresh(5, 30, d(2019, 3, 1));
+    let t = sim.world.now;
+    let mut with_threads = 0;
+    for id in sim.world.residents.keys().copied().collect::<Vec<_>>() {
+        let lines = sim.finance_lines(id, t);
+        assert!(!lines.is_empty(), "everyone gets a money picture");
+        let (housing, food, _) = sim.living_costs(id, t);
+        assert!(housing >= 0 && food >= 0);
+        let v = sim.world.view(id, t);
+        assert!(v.situation.iter().any(|s| s.starts_with("Calendar:")), "the date is part of the view");
+        assert!(v.threads.len() <= 3 && v.people.len() <= 10);
+        for th in &v.threads {
+            assert!(th.lines.len() <= 6);
+        }
+        if !v.threads.is_empty() {
+            with_threads += 1;
+        }
+    }
+    println!("residents with a visible thread: {with_threads}");
 }

@@ -122,6 +122,7 @@ mod tests {
             works: vec![],
             deployed: false,
             real: false,
+            threads: Default::default(),
         }
     }
 

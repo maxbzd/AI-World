@@ -241,6 +241,9 @@ fn main() -> Result<()> {
                 works: vec![],
                 situation: vec![],
                 groups: vec![],
+                finance: vec!["Income: about 7000 UAH a month after tax from your employer (or pension); next payday 2019-03-15.".into(), "Regular costs: about 9500 UAH a month for housing (you rent) and food, charged on the 1st.".into()],
+                people: vec![],
+                threads: vec![],
             };
             for mind in &minds {
                 for i in 0..repeat {

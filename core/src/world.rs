@@ -1,7 +1,7 @@
 //! World state: a pure fold over the event log. No dice, no prices, no models in here.
 
 use crate::events::Event;
-use crate::mind::{BusinessView, FundingView, InboxView, NearbyView, OpeningView, PostView, ProductView, ResidentView, ShopView};
+use crate::mind::{BusinessView, FundingView, InboxView, NearbyView, OpeningView, PersonView, PostView, ProductView, ResidentView, ShopView, ThreadView};
 use crate::model::*;
 use crate::rng::{fnv1a, mix};
 use crate::time::{MIN_PER_DAY, SimTime};
@@ -155,6 +155,30 @@ pub struct Resident {
     /// A real person added by the user: no romance counters, crime, serious illness, death or call-up.
     #[serde(default)]
     pub real: bool,
+    /// The last few private messages with each person, both directions, oldest first.
+    #[serde(default)]
+    pub threads: BTreeMap<ResidentId, Vec<ThreadMsg>>,
+}
+
+/// One message of a conversation, as the resident remembers it.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ThreadMsg {
+    /// True if this resident wrote it.
+    pub out: bool,
+    pub at: SimTime,
+    pub text: String,
+}
+
+const THREAD_LEN: usize = 8;
+
+impl Resident {
+    pub fn remember_msg(&mut self, with: ResidentId, out: bool, at: SimTime, text: &str) {
+        let th = self.threads.entry(with).or_default();
+        th.push(ThreadMsg { out, at, text: text.to_string() });
+        if th.len() > THREAD_LEN {
+            th.remove(0);
+        }
+    }
 }
 
 fn default_credit() -> f32 {
@@ -366,8 +390,10 @@ impl World {
                     }
                     r.day_counts.1 += 1;
                     r.life.messages_sent += 1;
+                    r.remember_msg(*to, true, t, text);
                 }
                 if let Some(rcv) = self.residents.get_mut(to) {
+                    rcv.remember_msg(rid, false, t, text);
                     rcv.life.messages_received += 1;
                     rcv.inbox.push(Msg { from: rid, text: text.clone(), at: t });
                     if rcv.inbox.len() > INBOX_LEN {
@@ -397,6 +423,10 @@ impl World {
                 if self.posts.len() > POSTS_KEEP {
                     self.posts.remove(0);
                 }
+                return;
+            }
+            Delta::Remember { text } => {
+                self.push_diary(rid, format!("{}: {}", t.date_string(), text));
                 return;
             }
             Delta::Follow { target } => {
@@ -825,6 +855,7 @@ impl World {
                         job_since: None,
                         last_raise: None,
                         real: *real,
+                        threads: BTreeMap::new(),
                         mother: *mother,
                         father: *father,
                         children: vec![],
@@ -1362,7 +1393,7 @@ impl World {
         let mut owns: Vec<String> = r.items.iter().filter(|i| r.has_active(&i.category, now)).map(|i| i.category.clone()).collect();
         owns.sort();
         owns.dedup();
-        let skip = r.diary.len().saturating_sub(6);
+        let skip = r.diary.len().saturating_sub(8);
 
         let mut unread: Vec<&Msg> = r.unread().filter(|m| m.at <= now).collect();
         let skip_msgs = unread.len().saturating_sub(5);
@@ -1370,6 +1401,77 @@ impl World {
             .drain(skip_msgs..)
             .map(|m| InboxView { from_id: m.from, from: name_of(m.from), text: m.text.clone(), date: m.at.date_string() })
             .collect();
+
+        // People worth knowing about: friends, recent contacts and the nearest neighbours.
+        let recent = now.plus_days(-21);
+        let mut people: Vec<PersonView> = Vec::new();
+        {
+            let mut ids: Vec<ResidentId> = Vec::new();
+            for (k, th) in &r.threads {
+                if th.last().is_some_and(|m| m.at >= recent) {
+                    ids.push(*k);
+                }
+            }
+            for (k, c) in &r.relations {
+                if *c >= 0.1 && !ids.contains(k) {
+                    ids.push(*k);
+                }
+            }
+            for n in nearby.iter().take(4) {
+                if !ids.contains(&n.id) {
+                    ids.push(n.id);
+                }
+            }
+            for k in ids.into_iter().take(10) {
+                let Some(o) = self.residents.get(&k).filter(|o| o.alive && o.id != id) else { continue };
+                let c = r.relations.get(&k).copied().unwrap_or(0.0);
+                let bond = if c < 0.05 { "barely know each other" } else if c < 0.2 { "acquaintances" } else if c < 0.5 { "friendly" } else { "close" };
+                let last = r.threads.get(&k).and_then(|th| th.last()).map(|m| {
+                    let days = ((now.0 - m.at.0) / MIN_PER_DAY).max(0);
+                    let when = if days == 0 { "today".to_string() } else if days == 1 { "yesterday".to_string() } else { format!("{days} days ago") };
+                    format!("; last message {when}, written by {}", if m.out { "you" } else { "them" })
+                });
+                let place = if o.district == r.district { "lives in your district".to_string() } else { format!("lives in {}", o.district) };
+                people.push(PersonView {
+                    id: o.id,
+                    name: o.name.clone(),
+                    age: o.age(now),
+                    job: o.profession.clone(),
+                    district: o.district.clone(),
+                    closeness: c,
+                    note: format!("{bond}; {place}{}", last.unwrap_or_default()),
+                });
+            }
+        }
+        // The conversations that matter now: people who wrote and wait for an answer, then the latest chats.
+        let mut thread_views: Vec<ThreadView> = Vec::new();
+        {
+            let mut keys: Vec<(bool, SimTime, ResidentId)> = r
+                .threads
+                .iter()
+                .filter_map(|(k, th)| {
+                    let last = th.last()?;
+                    let waiting = th.iter().any(|m| !m.out && m.at > r.last_read && m.at <= now);
+                    (waiting || last.at >= now.plus_days(-5)).then_some((waiting, last.at, *k))
+                })
+                .collect();
+            keys.sort_by(|a, b| b.cmp(a));
+            for (_, _, k) in keys.into_iter().take(3) {
+                let th = &r.threads[&k];
+                let who = name_of(k);
+                let lines = th
+                    .iter()
+                    .filter(|m| m.at <= now)
+                    .rev()
+                    .take(6)
+                    .collect::<Vec<_>>()
+                    .into_iter()
+                    .rev()
+                    .map(|m| format!("{} {}: {}", m.at.date_string(), if m.out { "you".to_string() } else { who.clone() }, m.text.chars().take(160).collect::<String>()))
+                    .collect();
+                thread_views.push(ThreadView { with_id: k, with: who, lines });
+            }
+        }
 
         // Feed: the latest post of each followed account (21 days), plus the week's top post overall.
         let cutoff = now.plus_days(-21);
@@ -1441,11 +1543,11 @@ impl World {
             vec![]
         };
 
-        let mut shops: Vec<&Business> = self.businesses.values().filter(|b| b.open && b.owner != id && !b.products.is_empty()).collect();
+        let mut shops: Vec<&Business> = self.businesses.values().filter(|b| b.open && b.owner != id && !b.products.is_empty() && (b.district == r.district || b.city != r.city || Some(b.id) == r.employer)).collect();
         shops.sort_by(|a, b| (a.district != r.district).cmp(&(b.district != r.district)).then(b.reputation.partial_cmp(&a.reputation).unwrap()).then(a.id.cmp(&b.id)));
         let shops: Vec<ShopView> = shops
             .into_iter()
-            .take(5)
+            .take(4)
             .map(|b| ShopView {
                 id: b.id,
                 name: b.name.clone(),
@@ -1521,7 +1623,14 @@ impl World {
                 }
                 g
             },
-            situation: crate::history::situation(now, self.home_city_name.is_empty() || r.city == self.home_city_name || r.citizenship == "UA" && r.city == r.home_city),
+            situation: {
+                let mut v = crate::calendar::lines(now, r.born);
+                v.extend(crate::history::situation(now, self.home_city_name.is_empty() || r.city == self.home_city_name || r.citizenship == "UA" && r.city == r.home_city));
+                v
+            },
+            finance: vec![],
+            people,
+            threads: thread_views,
             works: r
                 .works
                 .iter()

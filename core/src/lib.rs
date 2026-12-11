@@ -5,6 +5,7 @@
 
 pub mod bank;
 pub mod business;
+pub mod calendar;
 pub mod casting;
 pub mod dossier;
 pub mod education;

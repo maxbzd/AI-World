@@ -455,18 +455,97 @@ impl Sim {
         Ok(())
     }
 
+    /// What a resident pays for housing (rent or a share of it, utilities) and food in the month that
+    /// starts at `t`: the same numbers the monthly step charges and the resident is shown.
+    pub fn living_costs(&self, id: ResidentId, t: SimTime) -> (i64, i64, Provenance) {
+        let dem = &self.pack.world.demographics;
+        let r = &self.world.residents[&id];
+        let (district, lifestyle, owns_home, city) = (r.district.clone(), r.lifestyle, r.owns_home, r.city.clone());
+        let (rent_f, util_f, food_f) = (self.pack.city_rent_level(&city), self.pack.city_price_factor(&city, 0.2), self.pack.city_price_factor(&city, 0.6));
+        let mut crng = Rng::keyed(self.world.seed, &[id as u64, t.0 as u64, 0xC057]);
+        let mut housing = 0i64;
+        let mut food = 0i64;
+        let mut prov = Provenance::Real;
+        if !owns_home {
+            if let Some(it) = self.pack.item_or_standard("rent_1br_month", lifestyle) {
+                let q = self.pack.quote(it, &district, t, &mut crng);
+                let mut rent = (q.minor as f64 * rent_f).round() as i64;
+                // Nobody pays more than about 45% of their pay for a flat on their own: they rent a
+                // room, share a flat with others or live in a cheaper place.
+                let net_income = r.wage_minor as f64 * self.pack.inflation_at(t) * dem.net_wage_ratio;
+                let afford = 0.45 * net_income;
+                if afford > 0.0 && rent as f64 > afford {
+                    let share = if rent as f64 / 2.0 <= afford { 2.0 } else { 3.0 };
+                    rent = (rent as f64 / share).round() as i64;
+                }
+                housing += rent;
+                prov = prov.worst(q.provenance);
+            }
+        }
+        if let Some(it) = self.pack.item_or_standard("utilities_month", lifestyle) {
+            let q = self.pack.quote(it, &district, t, &mut crng);
+            housing += (q.minor as f64 * util_f).round() as i64;
+            prov = prov.worst(q.provenance);
+        }
+        if let Some(it) = self.pack.item_or_standard("groceries_week", lifestyle) {
+            let q = self.pack.quote(it, &district, t, &mut crng);
+            food = ((q.minor * 4345 / 1000) as f64 * food_f).round() as i64;
+            prov = prov.worst(q.provenance);
+        }
+        (housing, food, prov)
+    }
+
+    /// The money picture a person carries in their head: pay, payday, regular costs, savings, debts.
+    pub fn finance_lines(&self, id: ResidentId, t: SimTime) -> Vec<String> {
+        let Some(r) = self.world.residents.get(&id) else { return vec![] };
+        if r.age(t) < 18 {
+            return vec![];
+        }
+        let (y, m, _) = t.ymd();
+        let month_start = SimTime::from_ymd(y, m, 1);
+        let (housing, food, _) = self.living_costs(id, month_start);
+        let dem = &self.pack.world.demographics;
+        let infl = self.pack.inflation_at(t);
+        let net = r.wage_minor as f64 * infl * dem.net_wage_ratio / 100.0;
+        let uah = |minor: i64| minor as f64 / 100.0;
+        let mut v = vec![];
+        let nextpay = t.next_monthly(5, 8 * 60);
+        if net > 0.0 {
+            let who = match r.employer.and_then(|b| self.world.businesses.get(&b)) {
+                Some(b) => format!("from {}", b.name),
+                None => "from your employer (or pension)".to_string(),
+            };
+            v.push(format!("Income: about {:.0} UAH a month after tax {who}; next payday {}.", net, nextpay.date_string()));
+        } else {
+            v.push("Income: no regular pay.".to_string());
+        }
+        let home = if r.owns_home { "you own your flat, so housing is only utilities".to_string() } else { "you rent".to_string() };
+        let costs = uah(housing + food);
+        let minus_loans = crate::bank::monthly_payments(r);
+        v.push(format!("Regular costs: about {:.0} UAH a month for housing ({home}) and food, charged on the 1st{}.", costs, if minus_loans > 0 { format!("; loan payments {:.0} UAH a month on top", uah(minus_loans)) } else { String::new() }));
+        let left = net - costs - uah(minus_loans);
+        if net > 0.0 {
+            v.push(format!("So a month leaves you about {:+.0} UAH before any other spending; cash on hand {:.0} UAH covers {} of regular costs.", left, uah(r.cash_minor), {
+                let per = (costs + uah(minus_loans) - net).max(0.0);
+                if per <= 0.0 { "all".to_string() } else { format!("{:.1} months", (uah(r.cash_minor).max(0.0) / per).min(99.0)) }
+            }));
+        }
+        if r.cash_minor < 0 {
+            v.push(format!("You are overdrawn by {:.0} UAH.", -uah(r.cash_minor)));
+        }
+        v
+    }
+
     fn month_start(&mut self, t: SimTime) -> Result<()> {
         self.world.price_level = self.pack.inflation_at(t);
         self.schedule_new_teens(t);
         let dem = self.pack.world.demographics.clone();
         let seed = self.world.seed;
         for id in self.world.alive_ids() {
-            let (age, health, district, lifestyle, owns_home, last_distress, fitness, energy, mood, city) = {
+            let (age, health, last_distress, fitness, energy, mood) = {
                 let r = &self.world.residents[&id];
-                (r.age(t), r.body.health, r.district.clone(), r.lifestyle, r.owns_home, r.last_distress, r.body.fitness, r.body.energy, r.body.mood, r.city.clone())
+                (r.age(t), r.body.health, r.last_distress, r.body.fitness, r.body.energy, r.body.mood)
             };
-            // Housing follows the city's rent, everyday goods follow world prices more than local wages.
-            let (rent_f, util_f, food_f) = (self.pack.city_rent_level(&city), self.pack.city_price_factor(&city, 0.2), self.pack.city_price_factor(&city, 0.6));
 
             // Mortality: Gompertz hazard, worse with poor health.
             let mut rng = Rng::keyed(seed, &[id as u64, t.0 as u64, 0xDEAD]);
@@ -506,27 +585,7 @@ impl Sim {
             }
 
             // Living costs: housing and food, priced from the pack.
-            let mut crng = Rng::keyed(seed, &[id as u64, t.0 as u64, 0xC057]);
-            let mut housing = 0i64;
-            let mut food = 0i64;
-            let mut prov = Provenance::Real;
-            if !owns_home {
-                if let Some(it) = self.pack.item_or_standard("rent_1br_month", lifestyle) {
-                    let q = self.pack.quote(it, &district, t, &mut crng);
-                    housing += (q.minor as f64 * rent_f).round() as i64;
-                    prov = prov.worst(q.provenance);
-                }
-            }
-            if let Some(it) = self.pack.item_or_standard("utilities_month", lifestyle) {
-                let q = self.pack.quote(it, &district, t, &mut crng);
-                housing += (q.minor as f64 * util_f).round() as i64;
-                prov = prov.worst(q.provenance);
-            }
-            if let Some(it) = self.pack.item_or_standard("groceries_week", lifestyle) {
-                let q = self.pack.quote(it, &district, t, &mut crng);
-                food = ((q.minor * 4345 / 1000) as f64 * food_f).round() as i64;
-                prov = prov.worst(q.provenance);
-            }
+            let (housing, food, prov) = self.living_costs(id, t);
             self.emit(t, Event::LivingCosts { id, amount_minor: housing + food, housing_minor: housing, food_minor: food, provenance: prov })?;
 
             let cash = self.world.residents[&id].cash_minor;
@@ -591,12 +650,19 @@ impl Sim {
             }
             self.world.now = t.at;
             self.world.price_level = self.pack.inflation_at(t.at);
-            let mut view = self.world.view(t.id, t.at);
-            view.destinations = crate::legal::destinations(&self.pack, &self.world.residents[&t.id], t.at, 8);
+            let view = self.full_view(t.id, t.at);
             let _ = self.brain.start_reflect(&self.store, ReflectRequest { view, reason: WakeReason::Weekly });
         }
         self.world.price_level = saved_price;
         self.world.now = saved_now;
+    }
+
+    /// What a resident sees: the world's view plus what only the scheduler knows (the law and the money picture).
+    fn full_view(&self, id: ResidentId, t: SimTime) -> crate::mind::ResidentView {
+        let mut view = self.world.view(id, t);
+        view.destinations = crate::legal::destinations(&self.pack, &self.world.residents[&id], t, 8);
+        view.finance = self.finance_lines(id, t);
+        view
     }
 
     /// (questions asked ahead, how many of the answers were used).
@@ -617,9 +683,8 @@ impl Sim {
                 return Ok(());
             }
         }
-        let mut view = self.world.view(id, t);
-        view.destinations = crate::legal::destinations(&self.pack, &self.world.residents[&id], t, 8);
-        let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone() };
+        let view = self.full_view(id, t);
+        let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), finance: view.finance.clone() };
         let resp = self.brain.reflect(&self.store, &ReflectRequest { view, reason })?;
         self.stats.reflections += 1;
         let ReflectResponse { thought, intents, actions: plans } = resp;
@@ -1269,7 +1334,15 @@ impl Sim {
         };
         let base = wage_minor.max(uah_to_minor(5000.0)) as f64;
         let cash_minor = (base * dem.net_wage_ratio * rng.lognormal(dem.savings_months_median, dem.savings_months_sigma)) as i64;
-        let owns_home = rng.chance(dem.homeowner_share);
+        // Pensioners mostly own the flat they got decades ago; the young mostly rent or live with family.
+        let own_p = if age >= 60 {
+            dem.homeowner_share.max(0.9)
+        } else if age < 26 {
+            dem.homeowner_share * 0.5
+        } else {
+            dem.homeowner_share
+        };
+        let owns_home = rng.chance(own_p);
 
         // Mother tongues of a Kyiv resident, and a school-grade smattering of English.
         let mut languages = std::collections::BTreeMap::new();

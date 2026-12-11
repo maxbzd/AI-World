@@ -399,6 +399,9 @@ pub struct NewProduct {
     pub quality: f32,
 }
 
+/// Words too common in product names to tell one product from another.
+const GENERIC_WORDS: [&str; 14] = ["service", "services", "product", "products", "item", "items", "goods", "set", "kit", "per", "and", "for", "the", "month"];
+
 fn normalize(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut space = true;
@@ -576,7 +579,8 @@ impl Pack {
                 }
             }
             for w in normalize(&c.title).split(' ').chain(id_n.split(' ')) {
-                if w.len() > 2 && words.contains(w) {
+                // Words like "service" or "set" appear in hundreds of titles and say nothing about what the thing is.
+                if w.len() > 2 && words.contains(w) && !GENERIC_WORDS.contains(&w) {
                     score += 1;
                 }
             }
@@ -600,6 +604,14 @@ impl Pack {
     /// sells, at market prices.
     pub fn default_offerings(&self, archetype: &str, district: &str, rng: &mut crate::rng::Rng) -> Vec<NewProduct> {
         let mut leaves: Vec<&Category> = self.taxonomy.iter().filter(|c| c.leaf && c.sold_by.iter().any(|a| a == archetype)).collect();
+        // A neighbourhood shop stocks what a neighbourhood buys every week, not laptops and vape liquid.
+        if archetype == "retail_shop" {
+            const EVERYDAY: [&str; 11] = ["grocery_staples", "produce", "dairy_eggs", "bakery_bread", "drinks_packaged", "household_chemicals_paper", "batteries_power", "school_supplies", "cosmetics", "ready_frozen_food", "meat_fish"];
+            let everyday: Vec<&Category> = leaves.iter().copied().filter(|c| EVERYDAY.contains(&c.parent.as_str())).collect();
+            if everyday.len() >= 5 {
+                leaves = everyday;
+            }
+        }
         // Deterministic shuffle, then take a few.
         for i in (1..leaves.len()).rev() {
             let j = rng.range(0, i as i64 + 1) as usize;

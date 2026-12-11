@@ -45,9 +45,9 @@ find_rate_per_hour = 0.04
 provenance = "placeholder"
 
 [names]
-female = ["Olena", "Iryna", "Natalia", "Oksana", "Kateryna", "Tetiana", "Svitlana", "Yulia", "Anna", "Maria", "Daria", "Olha", "Viktoria", "Halyna", "Liudmyla"]
-male = ["Oleksandr", "Andrii", "Dmytro", "Serhii", "Volodymyr", "Mykola", "Ihor", "Maksym", "Taras", "Bohdan", "Yurii", "Vasyl", "Artem", "Roman", "Pavlo"]
-surname = ["Shevchenko", "Kovalenko", "Bondarenko", "Tkachenko", "Kravchenko", "Melnyk", "Boyko", "Moroz", "Lysenko", "Savchenko", "Marchenko", "Petrenko", "Hrytsenko", "Polishchuk", "Kovalchuk", "Ponomarenko", "Rudenko", "Savchuk", "Klymenko", "Zinchenko"]
+female = ["Олена", "Ірина", "Наталія", "Оксана", "Катерина", "Тетяна", "Світлана", "Юлія", "Анна", "Марія", "Дарія", "Ольга", "Вікторія", "Галина", "Людмила"]
+male = ["Олександр", "Андрій", "Дмитро", "Сергій", "Володимир", "Микола", "Ігор", "Максим", "Тарас", "Богдан", "Юрій", "Василь", "Артем", "Роман", "Павло"]
+surname = ["Шевченко", "Коваленко", "Бондаренко", "Ткаченко", "Кравченко", "Мельник", "Бойко", "Мороз", "Лисенко", "Савченко", "Марченко", "Петренко", "Гриценко", "Поліщук", "Ковальчук", "Пономаренко", "Руденко", "Савчук", "Клименко", "Зінченко"]
 
 # The ten districts of Kyiv. Left bank of the Dnipro: Darnytskyi, Desnianskyi, Dniprovskyi.
 [[district]]

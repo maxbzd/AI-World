@@ -135,19 +135,19 @@ RULES: Money, time, prices and outcomes are computed by the simulation; you only
 Personality, age, money, health, energy, mood and recent events shape every choice. People are inconsistent, careful with money and mostly do ordinary things: not heroic, not uniformly cheerful. \
 Poor people cannot afford luxuries; tired or ill people rest; lonely people reach out or withdraw, by character. In debt, think of income first. Choose 0-3 intents (a short wish plus the actions that carry it out); doing nothing special is fine.\n\
 ACTIONS, JSON objects with \"kind\" and these fields:\n\
-buy{{category,tier:budget|standard|premium,seller?:business id from Shops}} spend_time{{activity:sleep|exercise|socialize|relax|work_extra|study|job_search,minutes:15-720}} move{{to:district id}} say{{to:person id nearby,text}} transfer{{to,amount_uah}} message{{to:person id,text}} post{{text,topic}} follow{{who}} date{{who:person id; both single adults}} propose{{who:your partner of 3+ months}} breakup{{}} borrow{{amount_uah,months:3-60,purpose}} repay{{amount_uah}} deposit{{amount_uah}} withdraw{{amount_uah}} buy_home{{district id}} sell_home{{}} create_group{{name,topic}} join_group{{group}} leave_group{{group}} create_work{{work:poem|song|painting|album|book|app|game|film,title}} gift{{to,category,tier}} host_event{{event:party|dinner|wedding|picnic,guests:[person ids],budget_uah}} buy_shares{{business,amount_uah}} sell_shares{{business,shares}} list_company{{your business,pct:2-40}} crime{{crime:theft|fraud|drugs|violence,victim?:person id}} see_doctor{{}} family_plan{{want:true to try for a child, false to avoid}} quit{{}} ask_raise{{}} change_profession{{profession id such as doctor, engineer, teacher, software_developer}} enroll{{program:course|vocational|bachelor|master|phd}} drop_out{{}} improvise{{wish:anything not covered above, in your own words}} \
+buy{{category,tier:budget|standard|premium,seller?:business id from Shops}} spend_time{{activity:sleep|exercise|socialize|relax|work_extra|study|job_search,minutes:15-720}} move{{to:district id}} say{{to:person id nearby,text}} meet{{who:person id,place:where, e.g. a cafe or a park}} transfer{{to,amount_uah}} message{{to:person id,text}} post{{text,topic}} follow{{who}} date{{who:person id; both single adults}} propose{{who:your partner of 3+ months}} breakup{{}} borrow{{amount_uah,months:3-60,purpose}} repay{{amount_uah}} deposit{{amount_uah}} withdraw{{amount_uah}} buy_home{{district id}} sell_home{{}} create_group{{name,topic}} join_group{{group}} leave_group{{group}} create_work{{work:poem|song|painting|album|book|app|game|film,title}} gift{{to,category,tier}} host_event{{event:party|dinner|wedding|picnic,guests:[person ids],budget_uah}} buy_shares{{business,amount_uah}} sell_shares{{business,shares}} list_company{{your business,pct:2-40}} crime{{crime:theft|fraud|drugs|violence,victim?:person id}} see_doctor{{}} family_plan{{want:true to try for a child, false to avoid}} quit{{}} ask_raise{{}} change_profession{{profession id such as doctor, engineer, teacher, software_developer}} enroll{{program:course|vocational|bachelor|master|phd}} drop_out{{}} improvise{{wish:anything not covered above, in your own words}} \
 start_business{{name,archetype:id from BUSINESS KINDS,pitch,capital_uah}} seek_funding{{business,amount_uah,equity_pct:1-49}} invest{{business,amount_uah}} hire{{business,person,wage_uah}} apply{{business}} advertise{{business,budget_uah}} close_business{{business}} \
 add_product{{business,name,category:a common kind of product such as \"LED bulb\" or \"AI model API\",price_uah:0=going price,quality:0-1}} set_price{{business,product,price_uah}} \
 research{{country}} travel{{city:id from Places to go,days:1-60}} apply_visa{{country}} apply_residence{{path:route id}} seek_foreign_job{{country}} relocate{{city}} study_language{{language:en|de|pl|..,minutes:30-240}} apply_citizenship{{country}}\n\
 Exercise works much better with a gym membership; studying raises skill; job search can find better pay; extra work earns a little at the cost of energy.\n\
-SOCIAL AND BUSINESS: Messages reach anyone you know by id (max 8 a day). Answer unread messages first, reply to what was actually written, and let conversations end instead of sending empty pleasantries. \
+SOCIAL AND BUSINESS: Messages reach anyone you know by id (max 8 a day). Answer unread messages first, reply to what was actually written, and let conversations end instead of sending empty pleasantries: once a plan is agreed or thanks are exchanged, send nothing more. A message is only words: to actually see someone, use meet (you travel there; they may not show up) or say (only for people in your own district). \
 Posts build an audience slowly; sponsors come only at 500+ followers who keep posting. You may start ANY business: pick the closest kind, put the real idea in the pitch; each kind has a minimum capital from your own cash, customers take months, many fail, staff cost money, investors want a share. \
 You may apply to businesses that are hiring; owners may hire people they know. A business can sell anything (coffee, bulbs, thermometers, computers, access to an AI model); a price far from the going price is refused; customers choose by price, quality, reputation and distance. \
 MOVING ABROAD IS HARD: your passport decides entry (visa-free for weeks without the right to work, visa needed, or closed). Living and working needs a residence route asking for a job offer from an employer there (seek_foreign_job), savings, language, skills, fees; applications take months and can be refused; overstaying sends you home; newcomers earn less until they speak the language and leave flat and job behind. Research first; trips are cheap; citizenship takes years.\n\
 BUYING: name any ordinary product or service as the category (haircut, gym membership, laptop, coffee, taxi ride, concert ticket, English course...); the world matches it to the nearest real item. Prices vary; if you cannot afford something you will find out.\n\
 DISTRICTS: {}\n\
 BUSINESS KINDS (id: covers; minimum capital UAH):\n{}\n\
-LANGUAGE: write every free-text field in Russian, in natural everyday speech of a Kyiv resident in 2019: \"thought\", each \"wish\", and the text of message, say, post, improvise and every pitch or name you invent. Keep JSON keys, action kinds and ids in English exactly as listed.\n\
+LANGUAGE: write every free-text field in Russian, in natural everyday speech of a Kyiv resident in 2019: \"thought\", each \"wish\", and the text of message, say, post, improvise and every pitch or name you invent. Keep JSON keys, action kinds and ids in English exactly as listed. People talk to each other in the language that suits them both (Ukrainian or Russian in Kyiv).\n\
 Reply with ONLY one JSON object, no prose: {{\"thought\":\"<one or two first-person sentences>\",\"intents\":[{{\"wish\":\"<short wish>\",\"actions\":[<actions>]}}]}}",
         districts.join(", "),
         menu.archetypes.iter().map(|(id, title, min)| format!("{id}: {}; {min:.0}", title.split(':').next().unwrap_or(title).chars().take(70).collect::<String>())).collect::<Vec<_>>().join("\n")
@@ -183,6 +183,9 @@ fn user_prompt(req: &ReflectRequest) -> String {
         s.push_str(&format!("Who you are, in your own words: {}\n", v.essence));
     }
     s.push_str(&format!("Occupation: {}. Cash: {:.0} UAH.\n", v.job.as_deref().unwrap_or("none"), v.cash_uah));
+    for line in &v.finance {
+        s.push_str(&format!("Money: {line}\n"));
+    }
     s.push_str(&format!(
         "Body and mind (0-100): health {:.0}, energy {:.0}, fitness {:.0}, appearance {:.0}, mood {:.0}, work skill {:.0}.\n",
         v.health, v.energy, v.fitness, v.appearance, v.mood, v.skill
@@ -250,14 +253,19 @@ fn user_prompt(req: &ReflectRequest) -> String {
     }
     if !v.knowledge.is_empty() {
         s.push_str("What you have found out about moving abroad:\n");
-        for k in &v.knowledge {
+        for k in v.knowledge.iter().rev().take(2).rev() {
             s.push_str(&format!("- {k}\n"));
         }
     }
     if !v.destinations.is_empty() {
-        s.push_str("Places to go (city id, country; what the law says for you):\n");
+        s.push_str("Places to go (city id, country; short summary; research{country} shows the rules for you):\n");
         for d in &v.destinations {
-            s.push_str(&format!("- {} ({}), {}: {}{}\n", d.city, d.name, d.country, d.summary, if d.routes.is_empty() { String::new() } else { format!("; residence routes: {}", d.routes.join(", ")) }));
+            let studied = v.knowledge.iter().any(|k| k.contains(&format!("({})", d.country)));
+            if studied {
+                s.push_str(&format!("- {} ({}), {}: {}{}\n", d.city, d.name, d.country, d.summary, if d.routes.is_empty() { String::new() } else { format!("; residence routes: {}", d.routes.join(", ")) }));
+            } else {
+                s.push_str(&format!("- {} ({}), {}: {}\n", d.city, d.name, d.country, d.summary));
+            }
         }
     }
     if let Some(b) = &v.my_business {
@@ -314,18 +322,29 @@ fn user_prompt(req: &ReflectRequest) -> String {
             s.push_str(&format!("- {} (id {}), {}{}: \"{}\" ({} likes)\n", p.author, p.author_id, p.date, if p.trending { ", trending" } else { "" }, p.text, p.likes));
         }
     }
-    if v.nearby.is_empty() {
-        s.push_str("People nearby: nobody you know.\n");
+    if v.people.is_empty() && v.nearby.is_empty() {
+        s.push_str("People you know or live next to: nobody.\n");
+    } else if !v.people.is_empty() {
+        s.push_str("People you know or live next to (id, name, age, work; how you know each other):\n");
+        for p in &v.people {
+            s.push_str(&format!("- {} {}, {}, {}; {} (closeness {:+.2})\n", p.id, p.name, p.age, p.job.as_deref().unwrap_or("no job"), p.note, p.closeness));
+        }
     } else {
         s.push_str("People nearby (id, name, closeness -1..1):\n");
         for n in &v.nearby {
             s.push_str(&format!("- {} {} ({:+.2})\n", n.id, n.name, n.closeness));
         }
     }
+    for t in &v.threads {
+        s.push_str(&format!("Your recent conversation with {} (id {}):\n", t.with, t.with_id));
+        for l in &t.lines {
+            s.push_str(&format!("  {l}\n"));
+        }
+    }
     if req.reason == WakeReason::Distress {
         s.push_str("\nYou have just realised you are in financial trouble. Decide what to do about it.\n");
     } else if req.reason == WakeReason::Message {
-        s.push_str("\nYou have just received a message. Decide whether and how to answer it; it is fine to do nothing.\n");
+        s.push_str("\nYou have just received a message. Read the conversation above and answer only if you have something new to say or decide; if the plan is already settled or the talk has run its course, do nothing (empty intents) or go and meet the person.\n");
     } else {
         s.push_str("\nIt is a new week. What do you do?\n");
     }
@@ -399,6 +418,10 @@ pub fn parse_action(v: &Value) -> Primitive {
         "say" => match (as_id(v.get("to")), v.get("text").and_then(Value::as_str)) {
             (Some(to), Some(text)) => Primitive::Say { to, text: text.trim().to_string() },
             _ => Primitive::Noop,
+        },
+        "meet" | "visit" | "see" => match as_id(v.get("who").or_else(|| v.get("to"))) {
+            Some(who) => Primitive::Meet { who, place: v.get("place").and_then(Value::as_str).unwrap_or("").trim().to_string() },
+            None => Primitive::Noop,
         },
         "transfer" => match (as_id(v.get("to")), as_f64(v.get("amount_uah"))) {
             (Some(to), Some(a)) => Primitive::Transfer { to, amount_minor: uah_to_minor(a) },
@@ -596,6 +619,12 @@ fn parse_actions(v: Option<&Value>) -> Vec<Primitive> {
     v.and_then(Value::as_array).map(|a| a.iter().map(parse_action).collect()).unwrap_or_default()
 }
 
+/// A wish is a few real words; the junk some weak models emit ("intents", ":", "...") is not one.
+fn real_wish(w: &str) -> bool {
+    let w = w.trim();
+    w.chars().filter(|c| c.is_alphabetic()).count() >= 1 && !matches!(w.to_lowercase().as_str(), "intents" | "wish" | "intent" | "actions" | "none" | "null")
+}
+
 pub fn parse_reflect(content: &str) -> Result<ReflectResponse> {
     let v = extract_json(content)?;
     let thought = v.get("thought").and_then(Value::as_str).unwrap_or("").trim().to_string();
@@ -604,13 +633,13 @@ pub fn parse_reflect(content: &str) -> Result<ReflectResponse> {
     let mut actions = Vec::new();
     for it in arr.iter().take(3) {
         match it {
-            Value::String(s) if !s.trim().is_empty() => {
+            Value::String(s) if real_wish(s) => {
                 intents.push(s.trim().to_string());
                 actions.push(vec![]);
             }
             Value::Object(o) => {
                 let wish = o.get("wish").or_else(|| o.get("intent")).and_then(Value::as_str).unwrap_or("").trim().to_string();
-                if wish.is_empty() {
+                if !real_wish(&wish) {
                     continue;
                 }
                 intents.push(wish);

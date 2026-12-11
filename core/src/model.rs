@@ -129,6 +129,9 @@ pub enum Primitive {
     SpendTime { activity: Activity, minutes: i64 },
     Move { to: String },
     Say { to: ResidentId, text: String },
+    /// Go and see a person in the flesh (a coffee, a walk, a visit): travel, time together, a
+    /// chance they are not there. `place` is where, in the resident's words.
+    Meet { who: ResidentId, place: String },
     Transfer { to: ResidentId, amount_minor: i64 },
     /// A private message; reaches the recipient wherever they are.
     Message { to: ResidentId, text: String },
@@ -256,6 +259,8 @@ pub enum Delta {
     SetJob { profession: Option<String>, wage_minor: i64 },
     /// The subject sends a private message to `to`.
     Message { to: ResidentId, text: String },
+    /// A line for the subject's diary about something that happened to them (a visit, a stood-up date).
+    Remember { text: String },
     /// The subject publishes a post; the engagement numbers were computed by code.
     Post { id: PostId, text: String, topic: String, likes: u32, comments: u32, new_followers: u32 },
     Follow { target: ResidentId },
