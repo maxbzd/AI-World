@@ -27,39 +27,43 @@
 - Сначала сделайте 3–4 варианта `title.jpg` и выберите лучший. Остальное можно делать в том же стиле, добавляя в начало промпта фразу: «Same art direction as the reference image» и прикладывая выбранный `title.jpg` как образец.
 - Если результат слишком яркий и «открыточный», допишите: «darker, more muted, less saturated, no glow, no lens flare».
 
+## Настроение (важно)
+
+Это игра про живых людей в живом городе, а не про катастрофу. Картинка должна давать ощущение «тут идёт жизнь»: тёплый свет, зелень, люди, кафе, транспорт. Стиль «Valve» нужен только для качества и аккуратности, мрачность оттуда брать не надо. Слова «Half-Life», «Metro», «dystopian», «gloomy», «fog», «overcast», «abandoned», «Soviet decay» в промптах не используйте: от них получается фильм ужасов.
+
 ## 1. `title.jpg`: главный экран (самое важное)
 
-Слева 40% кадра должно быть спокойным и тёмным: туда ложится меню.
+Слева 35–40% кадра должно быть спокойным, без деталей (небо, размытая листва): туда ложится меню.
 
 ```
-A cinematic wide establishing shot of Kyiv, Ukraine at dusk in winter, 2019. Soviet-era prefabricated nine-storey apartment blocks in the foreground and midground, slightly weathered concrete panels, a few warm yellow lit windows, rooftop antennas. In the far distance, the lattice Kyiv TV tower with a tiny red aircraft light, and the Dnipro river valley under an overcast blue-grey sky with low fog. Realistic matte painting, like the loading screen art of a high-budget AAA game, in the spirit of Half-Life 2 and Metro. Muted desaturated palette: slate blue, graphite, concrete grey, with only small warm orange window accents. Soft diffuse light, subtle film grain, slight atmospheric haze. Composition: the left 40% of the frame is a calm, dark, low-detail area (deep shadow, fog), the detail and the tower sit on the right side. No people, no text, no logos, no watermark. 16:9, 2K.
+A beautiful, warm, lived-in establishing shot of Kyiv, Ukraine, late afternoon golden hour in early September 2019. View from the high bank of the Dnipro river: the wide river sparkling in warm light, a pedestrian bridge, the golden domes of the Kyiv Pechersk Lavra and green chestnut and linden trees on the right, a mix of old stone buildings and modern glass residential towers in the middle distance, tiny cars and a tram on the embankment, a few small distant people walking and cycling. Rich natural colours, warm sunlight with soft long shadows, clear sky with a few soft clouds fading to peach and pale blue. Realistic high-end video game key art, polished and inviting, the feel of a modern life-simulation game: optimistic, calm, full of life. Composition: the left 35% of the frame is open sky and softly blurred tree foliage with very little detail; the city and the river sit on the right and in the centre. No text, no logos, no watermark. 16:9, 2K.
 ```
 
-Вариант с утром (если захотите сменить настроение):
+Запасной вариант (город ближе, улица):
 
 ```
-Same scene and art direction, but early winter morning: cold pale blue light, thin mist between the buildings, a few windows glowing warm, breath-of-city atmosphere, very muted colours. 16:9, 2K.
+A lively street in the Podil district of Kyiv, Ukraine on a sunny late-spring afternoon in 2019: cobblestones, colourful old two- and three-storey houses, outdoor café terraces with people, blossoming chestnut trees, a vintage yellow tram in the distance, an electric scooter rider, a cyclist, warm golden light, rich natural colours. Polished realistic game key art, inviting and full of life. The left 35% of the frame is a softly blurred, low-detail area. No text, no logos, no watermark. 16:9, 2K.
 ```
 
 ## 2. `slot-1.jpg` … `slot-6.jpg`: обложки сохранений
 
 Одинаковый стиль, разные сцены. К каждому добавляйте общую строку:
 
-> Realistic matte painting, muted desaturated palette with a single warm accent, overcast soft light, subtle film grain, AAA game concept art. No people close to the camera, no text, no watermark. 16:10, 1K.
+> Polished realistic video game key art, warm natural light, rich natural colours, lived-in and inviting, people going about everyday life. No text, no logos, no watermark. 16:10, 1K.
 
-1. `slot-1`: `A quiet Kyiv courtyard between Soviet apartment blocks on a grey winter morning, parked cars, bare trees, a playground, warm light in a few windows.`
-2. `slot-2`: `The entrance of a Kyiv metro station in the evening, a long escalator-lit glass pavilion, wet pavement, a few silhouettes of commuters far away.`
-3. `slot-3`: `A busy Kyiv street market in late afternoon, stalls with vegetables and winter clothes, steam from food stalls, blurred crowd, apartment blocks behind.`
-4. `slot-4`: `View from a high-floor apartment window over the left bank of Kyiv at blue hour, city lights beginning to turn on, the Dnipro river and a bridge in the distance.`
-5. `slot-5`: `The Dnipro embankment in Kyiv at sunset, cold orange sky over frozen river edges, a lone bench, distant bridge, golden light reflecting on ice.`
-6. `slot-6`: `A snowy Kyiv street at night, trams and trolleybus wires overhead, yellow street lamps, snow falling, a lit corner shop window.`
+1. `slot-1`: `A green courtyard of a Kyiv residential block on a sunny June morning: blooming lilac, kids on the playground, an elderly couple on a bench, parked small cars, laundry on a balcony.`
+2. `slot-2`: `The glass entrance pavilion of a Kyiv metro station in the morning rush, commuters with coffee and backpacks, bright warm sunlight, trees in the foreground.`
+3. `slot-3`: `A busy Kyiv street market on a sunny Saturday: stalls with fresh vegetables, berries and flowers, friendly vendors, shoppers with bags, warm light.`
+4. `slot-4`: `A cozy modern apartment in Kyiv in the evening, a young person at a desk with a laptop and a cup of tea, big window with a golden sunset view over the city, warm lamp light.`
+5. `slot-5`: `The Dnipro embankment in Kyiv on a warm evening: people jogging, cycling and walking dogs, couples on the grass, the river glowing orange at sunset.`
+6. `slot-6`: `A cosy café on a Kyiv street in the evening, warm yellow light through big windows, friends laughing at a table, blue hour sky, string lights.`
 
 ## 3. Необязательно: иконка программы
 
 Нужна квадратная картинка; я превращу её в `.ico` и вшью в программу.
 
 ```
-A minimal flat app icon, square, rounded corners: a simplified geometric silhouette of a city skyline with a tall lattice TV tower, in off-white on a dark graphite background, one small orange square accent. No gradients, no glow, no text. Clean vector look. 1:1, 1024 px.
+A minimal flat app icon, square, rounded corners: a simplified geometric silhouette of a city skyline with the golden domes of a church and a few apartment blocks, in warm off-white on a dark graphite background, one small orange accent. No gradients, no glow, no text. Clean vector look. 1:1, 1024 px.
 ```
 
 ## Если что-то пошло не так
