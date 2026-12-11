@@ -44,12 +44,19 @@ pub fn net_worth(world: &World, pack: &Pack, r: &Resident) -> NetWorth {
         }
     }
     let home = if r.owns_home {
-        let idx = pack.district(&r.district).map(|d| d.price_index).unwrap_or(1.0);
-        HOME_BASE_UAH * idx * world.price_level.max(1.0)
+        match pack.item_or_standard("apartment_buy_1br", crate::model::Tier::Standard) {
+            Some(it) => pack.expected_minor(it, &r.district, world.now) / 100.0,
+            None => {
+                let idx = pack.district(&r.district).map(|d| d.price_index).unwrap_or(1.0);
+                HOME_BASE_UAH * idx * world.price_level.max(1.0)
+            }
+        }
     } else {
         0.0
     };
-    NetWorth { cash_uah: cash, own_businesses_uah: own, stakes_uah: stakes, home_uah: home, total_uah: cash + own + stakes + home }
+    let deposit = r.deposit_minor as f64 / 100.0;
+    let debt: f64 = r.loans.iter().map(|l| l.principal_minor as f64 / 100.0).sum();
+    NetWorth { cash_uah: cash + deposit, own_businesses_uah: own, stakes_uah: stakes, home_uah: home, total_uah: cash + deposit + own + stakes + home - debt }
 }
 
 /// Hryvnias per US dollar around a date (the nearest year in the pack's table).

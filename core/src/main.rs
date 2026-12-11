@@ -197,6 +197,7 @@ fn main() -> Result<()> {
                 essence: String::new(),
                 intelligence: 0.0,
                 relationship: String::new(),
+                bank: vec![],
             };
             for mind in &minds {
                 for i in 0..repeat {

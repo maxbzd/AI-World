@@ -173,6 +173,9 @@ pub struct ResidentView {
     /// Love life in a sentence (empty for children).
     #[serde(default)]
     pub relationship: String,
+    /// Bank lines: deposit, loans, credit score, home.
+    #[serde(default)]
+    pub bank: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -320,7 +323,7 @@ impl Brain {
         resident: ResidentId,
         kind: &str,
         req: &Q,
-        call: impl FnOnce(&dyn Mind) -> Result<R>,
+        call: impl Fn(&dyn Mind) -> Result<R>,
     ) -> Result<R> {
         let mind = self.mind_for(resident);
         let req_json = serde_json::to_string(req)?;
@@ -334,8 +337,27 @@ impl Brain {
         if self.mode == CacheMode::Replay {
             bail!("replay miss: {kind} {key} is not in the recorded model calls; request: {}", req_json.chars().take(6000).collect::<String>());
         }
-        let resp = call(mind)?;
-        store.llm_put(&key, kind, mind.name(), &req_json, &serde_json::to_string(&resp)?)?;
+        // A mind that keeps failing (rate limit, broken format) must not stop the whole world: the
+        // others are tried in turn, and the answer is filed under the assigned mind's key too, so a
+        // replay finds it.
+        let (resp, served_by) = match call(mind) {
+            Ok(r) => (r, mind.name().to_string()),
+            Err(first) => {
+                let mut out = None;
+                for other in self.minds.iter().filter(|m| m.name() != mind.name()) {
+                    if let Ok(r) = call(other.as_ref()) {
+                        eprintln!("note: {} failed on {kind} for resident {resident} ({first:#}); answered by {}", mind.name(), other.name());
+                        out = Some((r, other.name().to_string()));
+                        break;
+                    }
+                }
+                match out {
+                    Some(x) => x,
+                    None => return Err(first),
+                }
+            }
+        };
+        store.llm_put(&key, kind, &served_by, &req_json, &serde_json::to_string(&resp)?)?;
         Ok(resp)
     }
 

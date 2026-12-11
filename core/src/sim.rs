@@ -292,6 +292,32 @@ impl Sim {
         Ok(())
     }
 
+    /// The bank's month, after wages are paid: interest on deposits, loan instalments, and
+    /// defaults after three missed instalments.
+    fn bank_step(&mut self, t: SimTime) -> Result<()> {
+        let ids: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && (!r.loans.is_empty() || r.deposit_minor > 0)).map(|r| r.id).collect();
+        for id in ids {
+            let r = &self.world.residents[&id];
+            let interest = (r.deposit_minor as f64 * crate::bank::DEPOSIT_APR as f64 / 12.0).round() as i64;
+            let mut avail = r.cash_minor.max(0);
+            let (mut payments, mut missed) = (vec![], vec![]);
+            for l in &r.loans {
+                let (i, p) = crate::bank::month_split(l);
+                if avail >= i + p {
+                    avail -= i + p;
+                    payments.push((l.id, i, p));
+                } else {
+                    missed.push(l.id);
+                }
+            }
+            self.emit(t, Event::BankMonthly { id, deposit_interest_minor: interest, payments, missed })?;
+            if self.world.residents[&id].loans.iter().any(|l| l.missed >= 3) {
+                self.emit(t, Event::Defaulted { id })?;
+            }
+        }
+        Ok(())
+    }
+
     fn payday(&mut self, t: SimTime) -> Result<()> {
         let net = self.pack.world.demographics.net_wage_ratio;
         let infl = self.pack.inflation_at(t);
@@ -308,6 +334,7 @@ impl Sim {
                 self.emit(t, Event::Payday { id, amount_minor: amount })?;
             }
         }
+        self.bank_step(t)?;
         Ok(())
     }
 

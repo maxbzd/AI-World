@@ -486,3 +486,45 @@ fn love_lives_form_break_and_are_counted_honestly() {
     let dos = aiworld_core::dossier::dossier(w, &pack(), 1, &ev).unwrap();
     assert!(dos["love"]["status_ru"].is_string());
 }
+
+#[test]
+fn banks_lend_by_the_rules_and_money_adds_up() {
+    use aiworld_core::events::Event;
+    let (sim, _) = run_fresh(8, 150, d(2020, 3, 1));
+    let w = &sim.world;
+    let ev = sim.store.load_events().unwrap();
+    let loans = ev.iter().filter(|(_, e)| matches!(e, Event::ActionResolved { actions, .. } if actions.iter().any(|a| a.ok && matches!(a.primitive, Primitive::Borrow { .. })))).count();
+    let homes = ev.iter().filter(|(_, e)| matches!(e, Event::ActionResolved { actions, .. } if actions.iter().any(|a| a.ok && matches!(a.primitive, Primitive::BuyHome { .. })))).count();
+    let deposits = w.residents.values().filter(|r| r.deposit_minor > 0).count();
+    assert!(loans > 0 && deposits > 0, "loans {loans}, deposits {deposits}, homes {homes}");
+    for r in w.residents.values() {
+        assert!(r.deposit_minor >= 0);
+        for l in &r.loans {
+            assert!(l.principal_minor > 0 && l.months_left > 0 && l.payment_minor > 0, "{l:?}");
+            assert!(l.apr > 0.0);
+        }
+        assert!((0.0..=100.0).contains(&r.credit));
+        if r.home_value_minor > 0 {
+            assert!(r.owns_home);
+        }
+    }
+    // Instalments leave the person's cash and interest earned stays in the deposit: the counters
+    // of the log agree with the counters of the people.
+    let paid: i64 = ev.iter().filter_map(|(_, e)| match e { Event::BankMonthly { payments, .. } => Some(payments.iter().map(|(_, i, _)| *i).sum::<i64>()), _ => None }).sum();
+    let counted: i64 = w.residents.values().map(|r| r.life.interest_paid).sum();
+    assert_eq!(paid, counted);
+    // A loan that is never repaid early ends by itself: annuity maths leaves no dust.
+    use aiworld_core::bank;
+    let (p, apr, n) = (1_000_000i64, 0.35f32, 12u32);
+    let pay = bank::annuity(p, apr, n);
+    let mut l = Loan { id: 1, kind: "consumer".into(), principal_minor: p, apr, payment_minor: pay, months_left: n, missed: 0 };
+    let mut total = 0;
+    for _ in 0..n {
+        let (i, pr) = bank::month_split(&l);
+        total += i + pr;
+        l.principal_minor -= pr;
+        l.months_left -= 1;
+    }
+    assert_eq!(l.principal_minor, 0);
+    assert!(total >= p && total < p * 13 / 10, "total repaid {total}");
+}

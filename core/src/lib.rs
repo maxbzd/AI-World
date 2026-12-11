@@ -2,6 +2,7 @@
 //! The core owns the physics (time, money, space, bodies, relationships). Language models only
 //! decide what residents want; they never produce the numbers the world runs on.
 
+pub mod bank;
 pub mod business;
 pub mod casting;
 pub mod dossier;

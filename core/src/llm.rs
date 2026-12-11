@@ -135,7 +135,7 @@ RULES: Money, time, prices and outcomes are computed by the simulation; you only
 Personality, age, money, health, energy, mood and recent events shape every choice. People are inconsistent, careful with money and mostly do ordinary things: not heroic, not uniformly cheerful. \
 Poor people cannot afford luxuries; tired or ill people rest; lonely people reach out or withdraw, by character. In debt, think of income first. Choose 0-3 intents (a short wish plus the actions that carry it out); doing nothing special is fine.\n\
 ACTIONS, JSON objects with \"kind\" and these fields:\n\
-buy{{category,tier:budget|standard|premium,seller?:business id from Shops}} spend_time{{activity:sleep|exercise|socialize|relax|work_extra|study|job_search,minutes:15-720}} move{{to:district id}} say{{to:person id nearby,text}} transfer{{to,amount_uah}} message{{to:person id,text}} post{{text,topic}} follow{{who}} date{{who:person id; both single adults}} propose{{who:your partner of 3+ months}} breakup{{}} improvise{{wish:anything not covered above, in your own words}} \
+buy{{category,tier:budget|standard|premium,seller?:business id from Shops}} spend_time{{activity:sleep|exercise|socialize|relax|work_extra|study|job_search,minutes:15-720}} move{{to:district id}} say{{to:person id nearby,text}} transfer{{to,amount_uah}} message{{to:person id,text}} post{{text,topic}} follow{{who}} date{{who:person id; both single adults}} propose{{who:your partner of 3+ months}} breakup{{}} borrow{{amount_uah,months:3-60,purpose}} repay{{amount_uah}} deposit{{amount_uah}} withdraw{{amount_uah}} buy_home{{district id}} sell_home{{}} improvise{{wish:anything not covered above, in your own words}} \
 start_business{{name,archetype:id from BUSINESS KINDS,pitch,capital_uah}} seek_funding{{business,amount_uah,equity_pct:1-49}} invest{{business,amount_uah}} hire{{business,person,wage_uah}} apply{{business}} advertise{{business,budget_uah}} close_business{{business}} \
 add_product{{business,name,category:a common kind of product such as \"LED bulb\" or \"AI model API\",price_uah:0=going price,quality:0-1}} set_price{{business,product,price_uah}} \
 research{{country}} travel{{city:id from Places to go,days:1-60}} apply_visa{{country}} apply_residence{{path:route id}} seek_foreign_job{{country}} relocate{{city}} study_language{{language:en|de|pl|..,minutes:30-240}} apply_citizenship{{country}}\n\
@@ -202,6 +202,9 @@ fn user_prompt(req: &ReflectRequest) -> String {
         for l in &v.diary {
             s.push_str(&format!("- {l}\n"));
         }
+    }
+    for line in &v.bank {
+        s.push_str(&format!("Bank: {line}\n"));
     }
     if !v.relationship.is_empty() {
         s.push_str(&format!("Love life: {}\n", v.relationship));
@@ -396,6 +399,18 @@ pub fn parse_action(v: &Value) -> Primitive {
             None => Primitive::Noop,
         },
         "breakup" | "break_up" => Primitive::Breakup,
+        "borrow" | "take_loan" => match as_f64(v.get("amount_uah")) {
+            Some(amount_uah) => Primitive::Borrow { amount_uah, months: as_f64(v.get("months")).unwrap_or(12.0) as u32, purpose: v.get("purpose").and_then(Value::as_str).unwrap_or("").trim().to_string() },
+            None => Primitive::Noop,
+        },
+        "repay" => as_f64(v.get("amount_uah")).map(|amount_uah| Primitive::Repay { amount_uah }).unwrap_or(Primitive::Noop),
+        "deposit" => as_f64(v.get("amount_uah")).map(|amount_uah| Primitive::Deposit { amount_uah }).unwrap_or(Primitive::Noop),
+        "withdraw" => as_f64(v.get("amount_uah")).map(|amount_uah| Primitive::Withdraw { amount_uah }).unwrap_or(Primitive::Noop),
+        "buy_home" | "buy_flat" => match v.get("district").and_then(Value::as_str) {
+            Some(d) if !d.trim().is_empty() => Primitive::BuyHome { district: d.trim().to_string() },
+            _ => Primitive::Noop,
+        },
+        "sell_home" | "sell_flat" => Primitive::SellHome,
         "improvise" | "other" | "free" => match v.get("wish").or_else(|| v.get("text")).and_then(Value::as_str) {
             Some(w) if !w.trim().is_empty() => Primitive::Improvise { wish: w.trim().to_string() },
             _ => Primitive::Noop,
@@ -1080,7 +1095,7 @@ mod size_tests {
         let pack = Pack::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap();
         let s = system_prompt(&WorldMenu::from_pack(&pack));
         // Roughly 4 characters a token: keep this under about 1700 tokens.
-        assert!(s.len() < 6400, "system prompt grew to {} chars", s.len());
+        assert!(s.len() < 8000, "system prompt grew to {} chars", s.len());
         for (name, want) in [("gym membership", "gym"), ("concert ticket", "concert_ticket"), ("coffee", "coffee_cafe"), ("dentist checkup", "dentist_checkup_cleaning")] {
             assert!(pack.nearest_category(name).is_some_and(|c| c.contains(want)), "{name} -> {:?}", pack.nearest_category(name));
         }

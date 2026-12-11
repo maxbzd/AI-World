@@ -103,6 +103,23 @@ pub struct Resident {
     pub partner: Option<ResidentId>,
     #[serde(default)]
     pub partner_since: Option<SimTime>,
+    #[serde(default)]
+    pub loans: Vec<Loan>,
+    /// Money on the bank deposit.
+    #[serde(default)]
+    pub deposit_minor: i64,
+    /// What the flat the person owns was worth when bought or last revalued (0 if none).
+    #[serde(default)]
+    pub home_value_minor: i64,
+    #[serde(default)]
+    pub bankrupt_until: Option<SimTime>,
+    /// Credit score 0..100.
+    #[serde(default = "default_credit")]
+    pub credit: f32,
+}
+
+fn default_credit() -> f32 {
+    60.0
 }
 
 impl Resident {
@@ -520,6 +537,35 @@ impl World {
                 r.body.mood = clamp100(r.body.mood - 4.0);
                 r.life.moves += 1;
             }
+            Delta::TakeLoan { loan } => {
+                r.loans.push(loan.clone());
+                r.life.loans_taken += 1;
+            }
+            Delta::RepayLoan { id, amount_minor } => {
+                let mut left = *amount_minor;
+                if let Some(l) = r.loans.iter_mut().find(|l| l.id == *id) {
+                    let paid = left.min(l.principal_minor);
+                    l.principal_minor -= paid;
+                    left -= paid;
+                    if l.principal_minor > 0 {
+                        l.payment_minor = crate::bank::annuity(l.principal_minor, l.apr, l.months_left);
+                    }
+                }
+                let _ = left;
+                r.loans.retain(|l| l.principal_minor > 0);
+                r.credit = (r.credit + 1.0).min(100.0);
+            }
+            Delta::DepositMove { amount_minor } => {
+                r.cash_minor -= amount_minor;
+                r.deposit_minor = (r.deposit_minor + amount_minor).max(0);
+            }
+            Delta::Home { owns, value_minor, district } => {
+                r.owns_home = *owns;
+                r.home_value_minor = if *owns { *value_minor } else { 0 };
+                if *owns {
+                    r.district = district.clone();
+                }
+            }
             Delta::Trip { city, until } => {
                 r.away = Some((city.clone(), *until));
                 r.life.trips += 1;
@@ -603,6 +649,11 @@ impl World {
                         marital: Marital::Single,
                         partner: None,
                         partner_since: None,
+                        loans: vec![],
+                        deposit_minor: 0,
+                        home_value_minor: 0,
+                        bankrupt_until: None,
+                        credit: 60.0,
                     },
                 );
             }
@@ -766,6 +817,52 @@ impl World {
             }
             Event::Reseeded { seed } => self.seed = *seed,
             Event::Quotes { .. } => {}
+            Event::BankMonthly { id, deposit_interest_minor, payments, missed } => {
+                if let Some(r) = self.residents.get_mut(id) {
+                    r.deposit_minor += deposit_interest_minor;
+                    r.life.interest_earned += deposit_interest_minor;
+                    for (lid, interest, principal) in payments {
+                        r.cash_minor -= interest + principal;
+                        r.life.interest_paid += interest;
+                        if let Some(l) = r.loans.iter_mut().find(|l| l.id == *lid) {
+                            l.principal_minor -= principal;
+                            l.months_left = l.months_left.saturating_sub(1);
+                        }
+                    }
+                    r.loans.retain(|l| l.principal_minor > 0 && l.months_left > 0);
+                    for lid in missed {
+                        if let Some(l) = r.loans.iter_mut().find(|l| l.id == *lid) {
+                            l.missed += 1;
+                            // A late fee joins the debt.
+                            l.principal_minor += l.payment_minor / 50;
+                        }
+                    }
+                    if !payments.is_empty() && missed.is_empty() {
+                        r.credit = (r.credit + 0.5).min(100.0);
+                    }
+                    if !missed.is_empty() {
+                        r.credit = (r.credit - 8.0 * missed.len() as f32).max(0.0);
+                    }
+                }
+                if !missed.is_empty() {
+                    self.push_diary(*id, format!("{}: I could not make a loan payment.", t.date_string()));
+                }
+            }
+            Event::Defaulted { id } => {
+                if let Some(r) = self.residents.get_mut(id) {
+                    let had_mortgage = r.loans.iter().any(|l| l.kind == "mortgage");
+                    r.loans.clear();
+                    r.credit = 10.0;
+                    r.life.defaults += 1;
+                    r.bankrupt_until = Some(t.plus_days(5 * 365));
+                    r.body.mood = clamp100(r.body.mood - 15.0);
+                    if had_mortgage {
+                        r.owns_home = false;
+                        r.home_value_minor = 0;
+                    }
+                }
+                self.push_diary(*id, format!("{}: I defaulted on my loans; the bank wrote them off.", t.date_string()));
+            }
             Event::CoupleMonth { a, b, times } => {
                 for (me, other) in [(*a, *b), (*b, *a)] {
                     if let Some(r) = self.residents.get_mut(&me) {
@@ -1080,6 +1177,22 @@ impl World {
             destinations: vec![],
             essence: r.portrait.as_ref().map(|p| p.essence.clone()).unwrap_or_default(),
             intelligence: r.portrait.as_ref().map(|p| p.mind.intelligence).unwrap_or(0.0),
+            bank: {
+                let mut b = vec![];
+                if r.deposit_minor > 0 {
+                    b.push(format!("Deposit: {:.0} UAH at {:.0}% a year.", r.deposit_minor as f64 / 100.0, crate::bank::DEPOSIT_APR * 100.0));
+                }
+                for l in &r.loans {
+                    b.push(format!("Loan #{} ({}): owes {:.0} UAH, pays {:.0} UAH a month, {} months left{}.", l.id, l.kind, l.principal_minor as f64 / 100.0, l.payment_minor as f64 / 100.0, l.months_left, if l.missed > 0 { format!(", {} payments missed", l.missed) } else { String::new() }));
+                }
+                if !r.loans.is_empty() || r.life.defaults > 0 {
+                    b.push(format!("Credit score {:.0}/100.", r.credit));
+                }
+                if r.owns_home {
+                    b.push("Owns the flat they live in.".to_string());
+                }
+                b
+            },
             relationship: if r.age(now) < 18 {
                 String::new()
             } else {

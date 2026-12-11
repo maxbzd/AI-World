@@ -98,6 +98,24 @@ impl Mind for MockMind {
                 c.push((format!("help {} with money", n.name), 0.4));
             }
         }
+        let deposit = v.bank.iter().find_map(|l| l.strip_prefix("Deposit: ")).and_then(|r| r.split(' ').next()).and_then(|n| n.parse::<f64>().ok()).unwrap_or(0.0);
+        let has_loans = v.bank.iter().any(|l| l.starts_with("Loan #"));
+        let owns_flat = v.bank.iter().any(|l| l.starts_with("Owns the flat"));
+        if v.age >= 18 && v.cash_uah > 80_000.0 && t.conscientiousness > 0.4 {
+            c.push(("put savings on a bank deposit".into(), 0.1 + 0.3 * t.conscientiousness as f64));
+        }
+        if deposit > 0.0 && v.cash_uah < 3000.0 {
+            c.push(("take money from the deposit".into(), 1.2));
+        }
+        if v.age >= 21 && v.job.is_some() && v.cash_uah < 6000.0 && !has_loans {
+            c.push(("take a bank loan".into(), 0.12 + 0.2 * (1.0 - t.conscientiousness as f64)));
+        }
+        if has_loans && v.cash_uah > 60_000.0 {
+            c.push(("repay my loans".into(), 0.4));
+        }
+        if v.age >= 25 && !owns_flat && v.cash_uah > 300_000.0 && v.job.is_some() {
+            c.push(("buy a flat of my own".into(), 0.15 + 0.2 * t.conscientiousness as f64));
+        }
         if v.relationship.starts_with("In a relationship") {
             c.push(("propose to my partner".into(), 0.12 + 0.3 * t.agreeableness as f64));
             c.push(("break up with my partner".into(), 0.03 + 0.12 * t.neuroticism as f64));
@@ -276,6 +294,21 @@ impl MockMind {
             let topic = s.rsplit("about ").next().unwrap_or("daily life").trim().to_string();
             let mood = if v.mood > 60.0 { "feeling good" } else { "a slow week" };
             return vec![Primitive::Post { text: format!("{} in Kyiv: {mood}, thinking about {topic}.", v.date), topic }];
+        }
+        if s.starts_with("put savings") {
+            return vec![Primitive::Deposit { amount_uah: (v.cash_uah * 0.4).floor() }];
+        }
+        if s.starts_with("take money from the deposit") {
+            return vec![Primitive::Withdraw { amount_uah: 20_000.0 }];
+        }
+        if s.starts_with("take a bank loan") {
+            return vec![Primitive::Borrow { amount_uah: 30_000.0, months: 12, purpose: "living costs".into() }];
+        }
+        if s.starts_with("repay my loans") {
+            return vec![Primitive::Repay { amount_uah: (v.cash_uah * 0.5).floor() }];
+        }
+        if s.starts_with("buy a flat") {
+            return vec![Primitive::BuyHome { district: v.district.clone() }];
         }
         if s.starts_with("ask ") && s.ends_with(" out") {
             if let Some((id, _)) = person(&s) {

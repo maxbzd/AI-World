@@ -167,6 +167,16 @@ pub enum Primitive {
     Propose { who: ResidentId },
     /// End the relationship or marriage.
     Breakup,
+    /// Borrow from the bank for `months`; the bank decides by income, payments already running and credit history.
+    Borrow { amount_uah: f64, months: u32, purpose: String },
+    /// Pay back loans early (the oldest first).
+    Repay { amount_uah: f64 },
+    /// Put money on a deposit that earns interest.
+    Deposit { amount_uah: f64 },
+    Withdraw { amount_uah: f64 },
+    /// Buy a flat in a district (down payment from cash, a mortgage for the rest if needed).
+    BuyHome { district: String },
+    SellHome,
     /// Anything else a person might try: the arbiter says what plausibly happens, code bounds it.
     Improvise { wish: String },
     Noop,
@@ -257,6 +267,27 @@ pub enum Delta {
     Couple { with: ResidentId, status: Marital },
     /// The subject and `with` part (Single, or Divorced if they were married); applied to both.
     Uncouple { with: ResidentId },
+    /// The subject takes a loan (the money arrives as a separate Cash delta).
+    TakeLoan { loan: Loan },
+    /// Early repayment of a loan's principal (the cash leaves in a separate Cash delta).
+    RepayLoan { id: u32, amount_minor: i64 },
+    /// Money moves between cash and the deposit (positive: into the deposit).
+    DepositMove { amount_minor: i64 },
+    /// The subject owns a flat worth `value_minor` in a district; `owns: false` sells it.
+    Home { owns: bool, value_minor: i64, district: String },
+}
+
+/// A loan. `principal_minor` is what is still owed.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Loan {
+    pub id: u32,
+    /// consumer | mortgage
+    pub kind: String,
+    pub principal_minor: i64,
+    pub apr: f32,
+    pub payment_minor: i64,
+    pub months_left: u32,
+    pub missed: u32,
 }
 
 /// An application waiting for a decision.
@@ -379,6 +410,14 @@ pub struct Lifetime {
     pub intimate_times: u32,
     #[serde(default)]
     pub last_intimacy: Option<SimTime>,
+    #[serde(default)]
+    pub loans_taken: u32,
+    #[serde(default)]
+    pub interest_paid: i64,
+    #[serde(default)]
+    pub interest_earned: i64,
+    #[serde(default)]
+    pub defaults: u32,
 }
 
 /// What the player, as God, can do to a person. Every change goes through the event log, so it

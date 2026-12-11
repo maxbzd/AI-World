@@ -80,6 +80,12 @@ pub enum Event {
     Quotes { prices: Vec<(BusinessId, i64)> },
     /// A couple's month together: how often they were intimate (a count, never a description).
     CoupleMonth { a: ResidentId, b: ResidentId, times: u32 },
+    /// A resident's month at the bank: interest earned on the deposit, instalments paid
+    /// (loan, interest, principal), instalments missed (loan ids).
+    BankMonthly { id: ResidentId, deposit_interest_minor: i64, payments: Vec<(u32, i64, i64)>, missed: Vec<u32> },
+    /// Three missed instalments: the loans are written off, the credit record is ruined and a
+    /// mortgaged flat is lost.
+    Defaulted { id: ResidentId },
     God { targets: Vec<ResidentId>, ops: Vec<crate::model::GodOp>, note: String },
 }
 
@@ -106,6 +112,8 @@ impl Event {
             Event::Portrait { .. } => "portrait",
             Event::Quotes { .. } => "quotes",
             Event::CoupleMonth { .. } => "couple_month",
+            Event::BankMonthly { .. } => "bank_monthly",
+            Event::Defaulted { .. } => "defaulted",
         }
     }
 
@@ -123,6 +131,8 @@ impl Event {
             | Event::CaseDecided { id, .. }
             | Event::StatusLost { id, .. }
             | Event::Portrait { id, .. }
+            | Event::BankMonthly { id, .. }
+            | Event::Defaulted { id }
             | Event::Died { id, .. } => Some(*id),
             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } => None,
             Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,

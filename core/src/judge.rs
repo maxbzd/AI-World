@@ -111,6 +111,12 @@ impl Judge<'_> {
                 Primitive::Date { who } => self.date(&c, &mut rng, *who, &mut a),
                 Primitive::Propose { who } => self.propose(&c, &mut rng, *who, &mut a),
                 Primitive::Breakup => self.breakup(&c, &mut a),
+                Primitive::Borrow { amount_uah, months, purpose } => self.borrow(&c, *amount_uah, *months, purpose, &mut a),
+                Primitive::Repay { amount_uah } => self.repay(&c, *amount_uah, &mut a),
+                Primitive::Deposit { amount_uah } => self.deposit(&c, *amount_uah, &mut a),
+                Primitive::Withdraw { amount_uah } => self.withdraw(&c, *amount_uah, &mut a),
+                Primitive::BuyHome { district } => self.buy_home(&c, district, &mut a),
+                Primitive::SellHome => self.sell_home(&c, &mut a),
                 Primitive::Improvise { wish } => self.improvise(&c, wish, &mut a)?,
                 Primitive::Noop => a.note = "nothing to do".into(),
             }
@@ -412,6 +418,151 @@ impl Judge<'_> {
         let mood = (e.likes as f32 / 10.0).min(6.0) - if e.likes == 0 { 1.0 } else { 0.0 };
         a.effects.push((c.me.id, stat(Stat::Mood, mood)));
         a.note = format!("posted: {} likes, {} comments, {} new followers", e.likes, e.comments, e.new_followers);
+    }
+
+    fn income(&self, c: &Ctx) -> i64 {
+        crate::bank::net_income(c.me, self.pack.world.demographics.net_wage_ratio, self.pack.inflation_at(c.at))
+    }
+
+    fn borrow(&self, c: &Ctx, amount_uah: f64, months: u32, purpose: &str, a: &mut ResolvedAction) {
+        let amount = (amount_uah.clamp(0.0, 1_000_000.0) * 100.0).round() as i64;
+        if amount < 100_000 {
+            a.note = "the bank does not lend less than 1000 UAH".into();
+            return;
+        }
+        let months = months.clamp(3, 60);
+        let apr = crate::bank::CONSUMER_APR;
+        let payment = crate::bank::annuity(amount, apr, months);
+        a.minutes = 90;
+        if let Some(why) = crate::bank::refusal(c.me, c.at, self.income(c), payment, 0.4) {
+            a.note = format!("the bank refused a loan of {:.0} UAH: {why}", amount as f64 / 100.0);
+            return;
+        }
+        a.ok = true;
+        let id = crate::bank::new_loan_id(c.me);
+        a.effects.push((c.me.id, Delta::Cash { amount }));
+        a.effects.push((c.me.id, Delta::TakeLoan { loan: Loan { id, kind: "consumer".into(), principal_minor: amount, apr, payment_minor: payment, months_left: months, missed: 0 } }));
+        a.note = format!("borrowed {:.0} UAH for {months} months at {:.0}% ({}): {:.0} UAH a month", amount as f64 / 100.0, apr * 100.0, clip(purpose, 40), payment as f64 / 100.0);
+    }
+
+    fn repay(&self, c: &Ctx, amount_uah: f64, a: &mut ResolvedAction) {
+        if c.me.loans.is_empty() {
+            a.note = "there are no loans to repay".into();
+            return;
+        }
+        let mut left = ((amount_uah.max(0.0) * 100.0).round() as i64).min(c.cash.max(0));
+        if left <= 0 {
+            a.note = "no money to repay with".into();
+            return;
+        }
+        let mut paid = 0;
+        for l in &c.me.loans {
+            if left <= 0 {
+                break;
+            }
+            let p = left.min(l.principal_minor);
+            a.effects.push((c.me.id, Delta::RepayLoan { id: l.id, amount_minor: p }));
+            left -= p;
+            paid += p;
+        }
+        a.ok = true;
+        a.minutes = 20;
+        a.effects.push((c.me.id, Delta::Cash { amount: -paid }));
+        a.note = format!("repaid {:.0} UAH of loans", paid as f64 / 100.0);
+    }
+
+    fn deposit(&self, c: &Ctx, amount_uah: f64, a: &mut ResolvedAction) {
+        let amount = (amount_uah.max(0.0) * 100.0).round() as i64;
+        if amount < 10_000 || amount > c.cash {
+            a.note = if amount > c.cash { "not enough cash for that deposit".into() } else { "the minimum deposit is 100 UAH".into() };
+            return;
+        }
+        a.ok = true;
+        a.minutes = 20;
+        a.effects.push((c.me.id, Delta::DepositMove { amount_minor: amount }));
+        a.note = format!("put {:.0} UAH on a deposit at {:.0}% a year", amount as f64 / 100.0, crate::bank::DEPOSIT_APR * 100.0);
+    }
+
+    fn withdraw(&self, c: &Ctx, amount_uah: f64, a: &mut ResolvedAction) {
+        let amount = ((amount_uah.max(0.0) * 100.0).round() as i64).min(c.me.deposit_minor);
+        if amount <= 0 {
+            a.note = "there is nothing on the deposit".into();
+            return;
+        }
+        a.ok = true;
+        a.minutes = 20;
+        a.effects.push((c.me.id, Delta::DepositMove { amount_minor: -amount }));
+        a.note = format!("took {:.0} UAH from the deposit", amount as f64 / 100.0);
+    }
+
+    fn home_price(&self, district: &str, at: SimTime) -> Option<i64> {
+        let item = self.pack.item_or_standard("apartment_buy_1br", Tier::Standard)?;
+        Some(self.pack.expected_minor(item, district, at).round() as i64)
+    }
+
+    fn buy_home(&self, c: &Ctx, district: &str, a: &mut ResolvedAction) {
+        if c.me.owns_home {
+            a.note = "already owns a home".into();
+            return;
+        }
+        let Some(d) = self.pack.district(district).filter(|_| c.me.city == self.pack.world.home_city) else {
+            a.note = "no such district to buy in".into();
+            return;
+        };
+        let Some(price) = self.home_price(&d.id, c.at) else {
+            a.note = "no flats on the market".into();
+            return;
+        };
+        let fees = (price as f64 * 0.025).round() as i64;
+        let down = ((price as f64 * crate::bank::MIN_DOWN_PAYMENT).round() as i64).max((c.cash * 7 / 10).min(price));
+        a.minutes = 480;
+        if down + fees > c.cash {
+            a.note = format!("a flat in {} costs {:.0} UAH; a 20% down payment plus fees ({:.0} UAH) is more than the cash at hand", d.name, price as f64 / 100.0, (down + fees) as f64 / 100.0);
+            return;
+        }
+        let id = c.me.id;
+        let mortgage = price - down;
+        if mortgage > 0 {
+            let months = 240;
+            let payment = crate::bank::annuity(mortgage, crate::bank::MORTGAGE_APR, months);
+            if let Some(why) = crate::bank::refusal(c.me, c.at, self.income(c), payment, 0.5) {
+                a.note = format!("the bank refused a mortgage of {:.0} UAH: {why}", mortgage as f64 / 100.0);
+                return;
+            }
+            let lid = crate::bank::new_loan_id(c.me);
+            a.effects.push((id, Delta::TakeLoan { loan: Loan { id: lid, kind: "mortgage".into(), principal_minor: mortgage, apr: crate::bank::MORTGAGE_APR, payment_minor: payment, months_left: months, missed: 0 } }));
+        }
+        a.ok = true;
+        a.effects.push((id, Delta::Cash { amount: -(down + fees) }));
+        a.effects.push((id, Delta::Home { owns: true, value_minor: price, district: d.id.clone() }));
+        a.effects.push((id, stat(Stat::Mood, 6.0)));
+        a.note = format!("bought a flat in {} for {:.0} UAH ({:.0} down{})", d.name, price as f64 / 100.0, down as f64 / 100.0, if mortgage > 0 { format!(", mortgage {:.0}", mortgage as f64 / 100.0) } else { String::new() });
+    }
+
+    fn sell_home(&self, c: &Ctx, a: &mut ResolvedAction) {
+        if !c.me.owns_home {
+            a.note = "owns no home to sell".into();
+            return;
+        }
+        let Some(price) = self.home_price(&c.me.district, c.at) else {
+            a.note = "no market for flats".into();
+            return;
+        };
+        let debt: i64 = c.me.loans.iter().filter(|l| l.kind == "mortgage").map(|l| l.principal_minor).sum();
+        let fee = (price as f64 * 0.02).round() as i64;
+        a.minutes = 480;
+        if price - fee < debt {
+            a.note = format!("selling would not cover the mortgage ({:.0} owed)", debt as f64 / 100.0);
+            return;
+        }
+        let id = c.me.id;
+        for l in c.me.loans.iter().filter(|l| l.kind == "mortgage") {
+            a.effects.push((id, Delta::RepayLoan { id: l.id, amount_minor: l.principal_minor }));
+        }
+        a.ok = true;
+        a.effects.push((id, Delta::Cash { amount: price - fee - debt }));
+        a.effects.push((id, Delta::Home { owns: false, value_minor: 0, district: c.me.district.clone() }));
+        a.note = format!("sold the flat for {:.0} UAH ({:.0} after the mortgage and fees); now rents", price as f64 / 100.0, (price - fee - debt) as f64 / 100.0);
     }
 
     fn improvise(&self, c: &Ctx, wish: &str, a: &mut ResolvedAction) -> Result<()> {
