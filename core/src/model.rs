@@ -162,6 +162,10 @@ pub enum Primitive {
     SeekForeignJob { country: String },
     /// Move to a city to live. Needs the right to be there.
     Relocate { city: String },
+    /// Decide to move to a city: from then on the world shows the next step each week (language,
+    /// visa, job offer, savings, the move itself) until the move is done or dropped.
+    PlanMove { city: String },
+    DropMovePlan,
     StudyLanguage { language: String, minutes: i64 },
     ApplyCitizenship { country: String },
     /// Ask someone out. Both must be single adults; the outcome is rolled by code.
@@ -294,6 +298,8 @@ pub enum Delta {
     Sale { business: BusinessId, amount_minor: i64 },
     /// The subject moves to live in a city (a district id of that city); work and home are left behind.
     MoveCity { city: String, district: String },
+    /// Sets or clears the plan to move to a city (a city id).
+    MovePlan { city: Option<String> },
     /// A temporary stay away from home.
     Trip { city: String, until: SimTime },
     FileCase { case: Case },

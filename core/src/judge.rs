@@ -80,6 +80,7 @@ impl Judge<'_> {
             view.inbox = context.inbox.clone();
         }
         view.destinations = context.destinations.clone();
+        view.move_plan = context.move_plan.clone();
         view.finance = context.finance.clone();
         // A plan of nothing but "noop" (or actions the reader could not make sense of) is no plan.
         let planned: Vec<Primitive> = planned.iter().filter(|p| !matches!(p, Primitive::Noop)).cloned().collect();
@@ -142,6 +143,8 @@ impl Judge<'_> {
                 Primitive::ApplyResidence { path } => self.apply_residence(&c, &mut rng, path, &mut a),
                 Primitive::SeekForeignJob { country } => self.seek_foreign_job(&c, &mut rng, country, &mut a),
                 Primitive::Relocate { city } => self.relocate(&c, &mut rng, city, &mut a),
+                Primitive::PlanMove { city } => self.plan_move(&c, city, &mut a),
+                Primitive::DropMovePlan => self.drop_move_plan(&c, &mut a),
                 Primitive::StudyLanguage { language, minutes } => self.study_language(&c, language, *minutes, &mut a),
                 Primitive::ApplyCitizenship { country } => self.apply_citizenship(&c, &mut rng, country, &mut a),
                 Primitive::Date { who } => self.date(&c, &mut rng, *who, &mut a),
@@ -1832,11 +1835,7 @@ impl Judge<'_> {
             }
         };
         // Moving costs the journey, a mover's bill and the first month's rent.
-        let infl = self.pack.inflation_at(c.at);
-        let ticket = self.pack.route(&c.me.city, &dest.id).map(|r| r.price_uah_2019).unwrap_or(6000.0);
-        let mover = self.pack.item("moving_service", Tier::Standard).map(|it| it.median).unwrap_or(4000.0) * if dest.country == c.me.citizenship { 1.0 } else { 2.0 };
-        let rent = self.pack.item("rent_1br_month", c.me.lifestyle).or_else(|| self.pack.item("rent_1br_month", Tier::Standard)).map(|it| it.median).unwrap_or(9500.0) * dest.rent_level;
-        let cost = ((ticket + mover + rent) * 100.0 * infl).round() as i64;
+        let cost = legal::relocation_cost(self.pack, c.me, dest, c.at);
         if c.cash < cost {
             a.note = format!("cannot afford to move to {} ({:.0} UAH for the journey, movers and the first rent)", dest.name, cost as f64 / 100.0);
             return;
@@ -1860,6 +1859,37 @@ impl Judge<'_> {
             note.push_str(&format!("; may stay {d} days without a permit"));
         }
         a.note = note;
+    }
+
+    fn plan_move(&self, c: &Ctx, city: &str, a: &mut ResolvedAction) {
+        if self.no_wider_world(a) {
+            return;
+        }
+        let Some(dest) = self.resolve_city(city) else {
+            a.note = format!("no such city '{city}'");
+            return;
+        };
+        if dest.id == c.me.city {
+            a.note = format!("already lives in {}", dest.name);
+            return;
+        }
+        a.ok = true;
+        a.minutes = 30;
+        a.effects.push((c.me.id, Delta::MovePlan { city: Some(dest.id.clone()) }));
+        a.effects.push((c.me.id, stat(Stat::Mood, 1.0)));
+        let step = legal::next_step(self.pack, c.me, &dest.id, c.at).map(|s| s.text).unwrap_or_default();
+        a.note = format!("decided to move to {}. {step}", dest.name);
+    }
+
+    fn drop_move_plan(&self, c: &Ctx, a: &mut ResolvedAction) {
+        if c.me.move_plan.is_none() {
+            a.note = "has no move planned".into();
+            return;
+        }
+        a.ok = true;
+        a.minutes = 5;
+        a.effects.push((c.me.id, Delta::MovePlan { city: None }));
+        a.note = "gave up the plan to move".into();
     }
 
     fn study_language(&self, c: &Ctx, language: &str, minutes: i64, a: &mut ResolvedAction) {

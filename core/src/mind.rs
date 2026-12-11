@@ -103,7 +103,22 @@ pub struct DecisionContext {
     pub inbox: Vec<InboxView>,
     pub destinations: Vec<DestinationView>,
     #[serde(default)]
+    pub move_plan: Option<MovePlanView>,
+    #[serde(default)]
     pub finance: Vec<String>,
+}
+
+/// A decided move and what to do about it next. `action` is the step as an action the resident can
+/// simply take; `None` means waiting (for a decision, for the money) or nothing more to do.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct MovePlanView {
+    pub city: String,
+    pub name: String,
+    pub text: String,
+    pub action: Option<Primitive>,
+    /// The way is shut (the border is closed to this person): the plan should be dropped.
+    #[serde(default)]
+    pub hopeless: bool,
 }
 
 /// Someone the resident knows or lives next to, with enough said about them to decide on.
@@ -190,6 +205,9 @@ pub struct ResidentView {
     pub knowledge: Vec<String>,
     /// Other places to go (filled in by the scheduler, which knows the law).
     pub destinations: Vec<DestinationView>,
+    /// The move this person has decided on, with the next step worked out by the world.
+    #[serde(default)]
+    pub move_plan: Option<MovePlanView>,
     /// A short first-person sketch of who this person is (empty before casting).
     #[serde(default)]
     pub essence: String,
@@ -645,6 +663,7 @@ pub fn sample_view() -> ResidentView {
         legal: vec!["Citizen of UA; lives in kyiv.".into()],
         knowledge: vec![],
         destinations: vec![],
+        move_plan: None,
         essence: String::new(),
         intelligence: 0.0,
         relationship: String::new(),

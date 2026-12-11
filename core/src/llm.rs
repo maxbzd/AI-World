@@ -169,7 +169,7 @@ ACTIONS, JSON objects with \"kind\" and these fields:\n\
 buy{{category,tier:budget|standard|premium,seller?:business id from Shops}} spend_time{{activity:sleep|exercise|socialize|relax|work_extra|study|job_search,minutes:15-720}} move{{to:district id}} say{{to:person id nearby,text}} meet{{who:person id,place:where, e.g. a cafe or a park}} transfer{{to,amount_uah}} message{{to:person id,text}} post{{text,topic}} follow{{who}} date{{who:person id; both single adults}} propose{{who:your partner of 3+ months}} breakup{{}} borrow{{amount_uah,months:3-60,purpose}} repay{{amount_uah}} deposit{{amount_uah}} withdraw{{amount_uah}} buy_home{{district id}} sell_home{{}} create_group{{name,topic}} join_group{{group}} leave_group{{group}} create_work{{work:poem|song|painting|album|book|app|game|film,title}} gift{{to,category,tier}} host_event{{event:party|dinner|wedding|picnic,guests:[person ids],budget_uah}} buy_shares{{business,amount_uah}} sell_shares{{business,shares}} list_company{{your business,pct:2-40}} crime{{crime:theft|fraud|drugs|violence,victim?:person id}} see_doctor{{}} family_plan{{want:true to try for a child, false to avoid}} quit{{}} ask_raise{{}} change_profession{{profession id such as doctor, engineer, teacher, software_developer}} enroll{{program:course|vocational|bachelor|master|phd}} drop_out{{}} improvise{{wish:anything not covered above, in your own words}} \
 start_business{{name,archetype:id from BUSINESS KINDS,pitch,capital_uah}} seek_funding{{business,amount_uah,equity_pct:1-49}} invest{{business,amount_uah}} hire{{business,person,wage_uah}} apply{{business}} advertise{{business,budget_uah}} close_business{{business}} \
 add_product{{business,name,category:a common kind of product such as \"LED bulb\" or \"AI model API\",price_uah:0=going price,quality:0-1}} set_price{{business,product,price_uah}} \
-research{{country}} travel{{city:id from Places to go,days:1-60}} apply_visa{{country}} apply_residence{{path:route id}} seek_foreign_job{{country}} relocate{{city}} study_language{{language:en|de|pl|..,minutes:30-240}} apply_citizenship{{country}}\n\
+research{{country}} travel{{city:id from Places to go,days:1-60}} apply_visa{{country}} apply_residence{{path:route id}} seek_foreign_job{{country}} relocate{{city}} plan_move{{city:id from Places to go; commits you to a move, the next step is shown every week}} drop_move_plan study_language{{language:en|de|pl|..,minutes:30-240}} apply_citizenship{{country}}\n\
 Exercise works much better with a gym membership; studying raises skill; job search can find better pay; extra work earns a little at the cost of energy.\n\
 SOCIAL AND BUSINESS: Messages reach anyone you know by id (max 8 a day). Answer unread messages first, reply to what was actually written, and let conversations end instead of sending empty pleasantries: once a plan is agreed or thanks are exchanged, send nothing more. A message is only words: to actually see someone, use meet (you travel there; they may not show up) or say (only for people in your own district). \
 Posts build an audience slowly; sponsors come only at 500+ followers who keep posting. You may start ANY business: pick the closest kind, put the real idea in the pitch; each kind has a minimum capital from your own cash, customers take months, many fail, staff cost money, investors want a share. \
@@ -288,7 +288,10 @@ fn user_prompt(req: &ReflectRequest) -> String {
             s.push_str(&format!("- {k}\n"));
         }
     }
-    if !v.destinations.is_empty() {
+    if let Some(p) = &v.move_plan {
+        s.push_str(&format!("You have decided to move to {} ({}). Next step: {}{}\n", p.name, p.city, p.text, if p.hopeless { " (drop_move_plan to give up)" } else { " Take this step in your plan, or drop_move_plan to give up." }));
+    }
+    if !v.destinations.is_empty() && v.move_plan.is_none() {
         s.push_str("Places to go (city id, country; short summary; research{country} shows the rules for you):\n");
         for d in &v.destinations {
             let studied = v.knowledge.iter().any(|k| k.contains(&format!("({})", d.country)));
@@ -544,6 +547,11 @@ pub fn parse_action(v: &Value) -> Primitive {
             _ => Primitive::Noop,
         },
         "sell_home" | "sell_flat" => Primitive::SellHome,
+        "plan_move" | "plan_relocation" => match v.get("city").and_then(Value::as_str) {
+            Some(c) if !c.trim().is_empty() => Primitive::PlanMove { city: c.trim().to_string() },
+            _ => Primitive::Noop,
+        },
+        "drop_move_plan" | "cancel_move" => Primitive::DropMovePlan,
         "improvise" | "other" | "free" => match v.get("wish").or_else(|| v.get("text")).and_then(Value::as_str) {
             Some(w) if !w.trim().is_empty() => Primitive::Improvise { wish: w.trim().to_string() },
             _ => Primitive::Noop,

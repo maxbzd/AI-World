@@ -133,6 +133,70 @@ pub fn describe(pack: &Pack, r: &Resident, country: &str, t: SimTime) -> String 
     s
 }
 
+/// What the move itself costs now: the journey, the movers and the first month's rent (kopiykas).
+pub fn relocation_cost(pack: &Pack, r: &Resident, dest: &crate::pack::CityCfg, t: SimTime) -> i64 {
+    let infl = pack.inflation_at(t);
+    let ticket = pack.route(&r.city, &dest.id).map(|x| x.price_uah_2019).unwrap_or(6000.0);
+    let mover = pack.item("moving_service", Tier::Standard).map(|it| it.median).unwrap_or(4000.0) * if dest.country == r.citizenship { 1.0 } else { 2.0 };
+    let rent = pack.item("rent_1br_month", r.lifestyle).or_else(|| pack.item("rent_1br_month", Tier::Standard)).map(|it| it.median).unwrap_or(9500.0) * dest.rent_level;
+    ((ticket + mover + rent) * 100.0 * infl).round() as i64
+}
+
+/// The next thing to do about a decided move, worked out by the law (never by a model): study the
+/// country, get a visa, find a job offer, learn the language, save, apply for the residence route, move.
+pub fn next_step(pack: &Pack, r: &Resident, city: &str, t: SimTime) -> Option<crate::mind::MovePlanView> {
+    let dest = pack.city(city)?;
+    let mk = |text: String, action: Option<Primitive>, hopeless: bool| crate::mind::MovePlanView { city: dest.id.clone(), name: dest.name.clone(), text, action, hopeless };
+    let country = dest.country.clone();
+    let cname = pack.country(&country).map(|k| k.name.clone()).unwrap_or_else(|| country.clone());
+    let cash = r.cash_minor;
+    let cost = relocation_cost(pack, r, dest, t);
+    let uah = |m: i64| m as f64 / 100.0;
+    let may_move_now = |what: &str| -> crate::mind::MovePlanView {
+        if cash >= cost {
+            mk(format!("{what} The move itself costs about {:.0} UAH and you have it: relocate now.", uah(cost)), Some(Primitive::Relocate { city: dest.id.clone() }), false)
+        } else {
+            mk(format!("{what} The move itself costs about {:.0} UAH (journey, movers, first rent); you have {:.0}. Save {:.0} more first.", uah(cost), uah(cash), uah(cost - cash)), None, false)
+        }
+    };
+    if r.cases.iter().any(|c| c.open && c.country == country) {
+        return Some(mk(format!("Your application for {cname} is still being decided. Wait for the answer."), None, false));
+    }
+    match right_to_enter(pack, r, &country, t) {
+        Right::Closed => Some(mk(format!("The border to {cname} is closed to you now, so this move cannot happen. Drop the plan or pick another city."), Some(Primitive::DropMovePlan), true)),
+        Right::Unknown => Some(mk(format!("Nothing is known about entry rules for {cname}. Research it first."), Some(Primitive::Research { country }), false)),
+        Right::Citizen | Right::Permit { .. } => Some(may_move_now("You have the right to live there.")),
+        Right::NeedVisa { fee_uah, .. } => Some(mk(format!("{cname} needs a visa for your passport (fee {fee_uah:.0} UAH). Apply for it."), Some(Primitive::ApplyVisa { country }), false)),
+        Right::Visitor { days, work } => {
+            if work {
+                return Some(may_move_now(&format!("You can stay {days} days at a time and work there without a permit.")));
+            }
+            if !r.knowledge.iter().any(|k| k.contains(&format!("({country})"))) {
+                return Some(mk(format!("You may enter {cname} for up to {days} days but not work. To live there you need a residence route. Research the country to learn the routes."), Some(Primitive::Research { country }), false));
+            }
+            // Routes you could take to stay and work: the strongest first.
+            let mut paths: Vec<&crate::pack::ResidencePath> = pack.residence_paths(&r.citizenship, &country, t).into_iter().filter(|p| matches!(p.kind.as_str(), "work_permit" | "student" | "investor")).collect();
+            paths.sort_by(|a, b| (unmet(a, r, cash, t).len(), -((success_chance(a, r) * 1000.0) as i64)).cmp(&(unmet(b, r, cash, t).len(), -((success_chance(b, r) * 1000.0) as i64))));
+            let Some(p) = paths.first() else {
+                return Some(mk(format!("No residence route to {cname} is open to you. You can still go for {days} days, but not live there. Drop the plan or choose another city."), Some(Primitive::DropMovePlan), true));
+            };
+            let gaps = unmet(p, r, cash, t);
+            if gaps.is_empty() {
+                return Some(mk(format!("You meet the requirements of route {} ({}). Apply for it.", p.id, p.kind), Some(Primitive::ApplyResidence { path: p.id.clone() }), false));
+            }
+            let action = if gaps.iter().any(|g| g.starts_with("a job offer")) {
+                Some(Primitive::SeekForeignJob { country: country.clone() })
+            } else if let Some(g) = gaps.iter().find(|g| g.contains("at level")) {
+                let lang = g.split_whitespace().next().unwrap_or("en").to_string();
+                Some(Primitive::StudyLanguage { language: lang, minutes: 120 })
+            } else {
+                None
+            };
+            Some(mk(format!("The best route to {cname} for you is {} ({}). Still missing: {}.", p.id, p.kind, gaps.join("; ")), action, false))
+        }
+    }
+}
+
 /// A handful of places the resident might go to, each with today's rules for their passport. Places
 /// they already have business with come first; the rest follow the pack's own order, one city per
 /// country, so the list stays short (a model pays for every line).
@@ -256,6 +320,7 @@ mod tests {
             away: None,
             visitor_until: None,
             knowledge: vec![],
+            move_plan: None,
             home_city: "kyiv".into(),
             life: Default::default(),
             portrait: None,

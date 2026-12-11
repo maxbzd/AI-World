@@ -140,3 +140,25 @@ Tokyo, Japan: an evening street in a lively neighbourhood at blue hour, small iz
 ```
 A minimal flat app icon on a dark graphite rounded-square background (#161b20): a bold off-white circle drawn as a globe with two thin curved meridian lines and one horizontal equator line, and a single small orange (#ee8d1e) dot on its upper right like a map pin. Very simple geometric shapes, strong contrast, centered with generous margin, clean vector look, no gradients, no glow, no shadow, no text.
 ```
+
+## Варианты главного фона (на выбор вместо п. 1)
+
+Какой понравится, сохраните как `title.jpg`. Везде слева 40% кадра спокойные и тёмные: туда ложится меню.
+
+### Вариант A: «Стол стратега»
+
+```
+A top-down, slightly angled macro photograph of a vintage wooden strategist's table at night, lit by a single warm desk lamp from the upper right. A large old paper world map with faded colours and no readable labels covers the right 65% of the table. On it small objects mark different cities: a tiny wooden house model, a toy car, a brass key, a passport with a boarding pass, a small stack of gold coins, a miniature figure of a person with a suitcase, a tiny paper plane, a red thread running between pins on different continents, small sticky notes with no legible writing. At the edge of the table a cup of coffee, a pair of glasses and a pencil. The left 40% of the frame is dark polished wood in deep shadow with a soft vignette and almost no detail, leaving quiet empty space. Shallow depth of field, warm tungsten light with cool blue shadows, rich tactile textures, cinematic, polished high-end video game key art, subtle film grain. No readable text, no letters, no logos, no watermark, no interface. 16:9, 2K.
+```
+
+### Вариант B: «Архипелаг городов»
+
+```
+A stylised, painterly, premium-quality illustration, like the cover of a luxury board game, with realistic soft lighting and fine detail: an archipelago of small floating city islands above a sea of soft golden-pink clouds at sunset. Each island is a lively miniature quarter of a different world city: a Lisbon hillside with a yellow tram and tiled houses, a Tokyo street with glowing paper lanterns and a red tower, a New York brick block with a water tower and a bridge arch, a Berlin riverside with a TV tower, a Kyiv hill with golden domes, a Warsaw old-town square with colourful houses. Warm lit windows, tiny people, trees, boats and bicycles; delicate glowing bridges and drifting paper-plane trails connect the islands. The islands cluster in the right 60% of the frame; the left 40% is open calm dusk sky with soft clouds fading from deep blue to peach, with almost no detail. Soft volumetric light, a harmonious palette of warm amber, teal shadows and deep blue, polished high-end video game key art, subtle grain. No text, no letters, no logos, no watermark, no interface. 16:9, 2K.
+```
+
+### Вариант C: «Один день на одной улице»
+
+```
+A cinematic ultra-wide time-slice photograph of one ordinary city street corner with a café, a tram stop and apartment buildings, in which the time of day changes smoothly from left to right across the frame. The far left is the quiet blue hour before sunrise with an empty street, soft mist and a few lit windows. Moving right: pink sunrise, bright morning with commuters and a tram, warm midday, golden afternoon with people at café tables and children playing, and on the far right a deep-blue night with glowing windows, street lamps and neon signs without readable text, couples walking. The same buildings, tram line and trees are continuous across the whole frame; only the light, sky and activity change. Eye level, 24mm lens, sharp, rich natural colours, the leftmost 35% calm, dark-blue and low in detail with an empty street. Polished high-end video game key art, subtle film grain. No text, no letters, no logos, no watermark, no interface. 16:9, 2K.
+```

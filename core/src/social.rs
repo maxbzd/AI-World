@@ -94,6 +94,7 @@ mod tests {
             away: None,
             visitor_until: None,
             knowledge: vec![],
+            move_plan: None,
             home_city: "kyiv".into(),
             life: Default::default(),
             portrait: None,

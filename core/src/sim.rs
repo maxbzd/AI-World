@@ -662,6 +662,7 @@ impl Sim {
         let mut view = self.world.view(id, t);
         view.destinations = crate::legal::destinations(&self.pack, &self.world.residents[&id], t, 8);
         view.finance = self.finance_lines(id, t);
+        view.move_plan = self.world.residents[&id].move_plan.as_deref().and_then(|c| crate::legal::next_step(&self.pack, &self.world.residents[&id], c, t));
         view
     }
 
@@ -684,7 +685,7 @@ impl Sim {
             }
         }
         let view = self.full_view(id, t);
-        let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), finance: view.finance.clone() };
+        let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
         let resp = self.brain.reflect(&self.store, &ReflectRequest { view, reason })?;
         self.stats.reflections += 1;
         let ReflectResponse { thought, intents, actions: plans } = resp;

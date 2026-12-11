@@ -89,6 +89,9 @@ pub struct Resident {
     pub visitor_until: Option<SimTime>,
     /// What the resident has found out (research on moving abroad), newest last.
     pub knowledge: Vec<String>,
+    /// The city (id) this resident has decided to move to, if any.
+    #[serde(default)]
+    pub move_plan: Option<String>,
     /// Where life began: the city to which a resident without the right to stay is sent back.
     pub home_city: String,
     /// Counters of the whole life, for rankings and the dossier.
@@ -653,7 +656,11 @@ impl World {
                 *e = (*e + d).clamp(-1.0, 1.0);
             }
             Delta::MoveTo { district } => r.district = district.clone(),
+            Delta::MovePlan { city } => r.move_plan = city.clone(),
             Delta::MoveCity { city, district } => {
+                if r.move_plan.as_deref() == Some(city.as_str()) {
+                    r.move_plan = None;
+                }
                 let abroad = *city != r.home_city;
                 r.city = city.clone();
                 r.district = district.clone();
@@ -838,6 +845,7 @@ impl World {
                         away: None,
                         visitor_until: None,
                         knowledge: vec![],
+                        move_plan: None,
                         home_city: self.home_city_name.clone(),
                         life: Lifetime::default(),
                         portrait: None,
@@ -1612,6 +1620,7 @@ impl World {
             legal,
             knowledge: r.knowledge.clone(),
             destinations: vec![],
+            move_plan: None,
             essence: r.portrait.as_ref().map(|p| p.essence.clone()).unwrap_or_default(),
             intelligence: r.portrait.as_ref().map(|p| p.mind.intelligence).unwrap_or(0.0),
             groups: {
