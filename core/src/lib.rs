@@ -10,6 +10,7 @@ pub mod education;
 pub mod events;
 pub mod exchange;
 pub mod news;
+pub mod health;
 pub mod i18n;
 pub mod judge;
 pub mod legal;

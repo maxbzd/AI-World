@@ -431,6 +431,7 @@ impl Sim {
         self.couple_step(t)?;
         self.family_step(t)?;
         self.study_step(t)?;
+        self.health_step(t)?;
         self.market_close(t)?;
         Ok(())
     }
@@ -517,6 +518,45 @@ impl Sim {
     }
 
     /// Applications are decided, permits renewed or lost, visitors sent home, languages absorbed.
+    /// Illness: new conditions, healing, worsening; what the body and mood pay.
+    fn health_step(&mut self, t: SimTime) -> Result<()> {
+        let seed = self.world.seed;
+        let ids: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive).map(|r| r.id).collect();
+        for id in ids {
+            let r = &self.world.residents[&id];
+            let mut rng = Rng::keyed(seed, &[id as u64, t.0 as u64, 0x4EA1]);
+            let (mut ended, mut worsened) = (vec![], vec![]);
+            let (mut health_d, mut mood_d, mut energy_d) = (0.0f32, 0.0f32, 0.0f32);
+            for c in &r.conditions {
+                let Some(k) = crate::health::kind(&c.kind) else { continue };
+                let tr = crate::health::treated(c, t);
+                let heal = if tr { k.heal_treated } else { k.heal_untreated };
+                if !k.chronic && rng.chance(heal) {
+                    ended.push(c.kind.clone());
+                    continue;
+                }
+                // Chronic and serious conditions drain less while under care.
+                let drain = k.drain * c.severity as f32 * if tr { if k.chronic { 0.3 } else { 0.5 } } else { 1.0 };
+                health_d -= drain;
+                energy_d -= drain * 1.5;
+                mood_d -= if c.kind == "depression" { 8.0 } else { drain * 0.8 };
+                if c.kind == "depression" {
+                    energy_d -= 6.0;
+                }
+                // Left alone, a serious illness gets worse now and then.
+                if !tr && c.severity < 3 && !matches!(c.kind.as_str(), "cold") && rng.chance(0.12) {
+                    worsened.push(c.kind.clone());
+                }
+            }
+            let new = crate::health::onsets(r, t, &mut rng);
+            if new.is_empty() && ended.is_empty() && worsened.is_empty() && r.conditions.is_empty() {
+                continue;
+            }
+            self.emit(t, Event::HealthMonthly { id, new, ended, worsened, health_d, mood_d, energy_d })?;
+        }
+        Ok(())
+    }
+
     /// Children turning fourteen start to think for themselves.
     fn schedule_new_teens(&mut self, t: SimTime) {
         let teens: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && r.age(t) >= REFLECT_FROM_AGE && !self.scheduled.contains(&r.id)).map(|r| r.id).collect();

@@ -97,6 +97,9 @@ pub enum Event {
     ChildCosts { id: ResidentId, amount_minor: i64 },
     /// A death's estate: cash and deposits less debts go to the heirs.
     Estate { from: ResidentId, transfers: Vec<(ResidentId, i64)> },
+    /// A resident's health month: new illnesses, ones that ended, ones that got worse, and what
+    /// the body and mood paid for it.
+    HealthMonthly { id: ResidentId, new: Vec<crate::model::Condition>, ended: Vec<String>, worsened: Vec<String>, health_d: f32, mood_d: f32, energy_d: f32 },
     God { targets: Vec<ResidentId>, ops: Vec<crate::model::GodOp>, note: String },
 }
 
@@ -125,6 +128,7 @@ impl Event {
             Event::CoupleMonth { .. } => "couple_month",
             Event::BankMonthly { .. } => "bank_monthly",
             Event::ChildCosts { .. } => "child_costs",
+            Event::HealthMonthly { .. } => "health_monthly",
             Event::Estate { .. } => "estate",
             Event::StudyMonthly { .. } => "study_monthly",
             Event::Defaulted { .. } => "defaulted",
@@ -147,6 +151,7 @@ impl Event {
             | Event::Portrait { id, .. }
             | Event::BankMonthly { id, .. }
             | Event::ChildCosts { id, .. }
+            | Event::HealthMonthly { id, .. }
             | Event::StudyMonthly { id, .. }
             | Event::Defaulted { id }
             | Event::Died { id, .. } => Some(*id),

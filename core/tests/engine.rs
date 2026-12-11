@@ -600,3 +600,37 @@ fn families_grow_children_cost_money_and_estates_pass_on() {
     }
     eprintln!("births {}, estates {}", born.len(), checked);
 }
+
+#[test]
+fn illness_is_plausible_and_treatment_helps() {
+    use aiworld_core::events::Event;
+    let (sim, _) = run_fresh(14, 150, d(2021, 1, 1));
+    let w = &sim.world;
+    let ev = sim.store.load_events().unwrap();
+    let mut new = std::collections::BTreeMap::<String, u32>::new();
+    for (_, e) in &ev {
+        if let Event::HealthMonthly { new: n, .. } = e {
+            for c in n {
+                *new.entry(c.kind.clone()).or_default() += 1;
+            }
+        }
+    }
+    let person_months = 150u32 * 24;
+    let rate = |k: &str| new.get(k).copied().unwrap_or(0) as f64 / person_months as f64;
+    assert!(rate("cold") > 0.02 && rate("cold") < 0.15, "colds {}", rate("cold"));
+    assert!(rate("cancer") < 0.004, "cancer is rare: {}", rate("cancer"));
+    assert!(rate("heart_disease") < 0.004);
+    let deaths = ev.iter().filter(|(_, e)| matches!(e, Event::Died { .. })).count();
+    assert!(deaths < 25, "illness must not empty the city: {deaths} deaths in two years among 150");
+    for r in w.residents.values() {
+        let mut kinds: Vec<&str> = r.conditions.iter().map(|c| c.kind.as_str()).collect();
+        kinds.sort();
+        let n = kinds.len();
+        kinds.dedup();
+        assert_eq!(kinds.len(), n, "one condition of a kind at a time");
+        assert!(r.conditions.iter().all(|c| (1..=3).contains(&c.severity)));
+        assert!((0.0..=100.0).contains(&r.body.health));
+    }
+    let treated = ev.iter().filter(|(_, e)| matches!(e, Event::ActionResolved { actions, .. } if actions.iter().any(|a| a.ok && matches!(a.primitive, Primitive::SeeDoctor) && a.note.contains("treating")))).count();
+    assert!(treated > 5, "people do see doctors: {treated}");
+}

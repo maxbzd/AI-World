@@ -79,6 +79,12 @@ pub fn news(world: &World, pack: &Pack, events: &[(i64, SimTime, Event)], quotes
                 push(&mut items, "family", "👶", 2, format!("У {} родился{} ребёнок: {}", name(*m), "", cname), format!("{}", parents.iter().map(|p| name(*p)).collect::<Vec<_>>().join(" и ")), parents, vec![]);
                 let _ = id;
             }
+            Event::HealthMonthly { id, new, .. } => {
+                for c in new.iter().filter(|c| matches!(c.kind.as_str(), "cancer" | "heart_disease")) {
+                    let ru = crate::health::kind(&c.kind).map(|k| k.ru).unwrap_or("болезнь");
+                    push(&mut items, "health", "🏥", 3, format!("У {} диагностировали: {}", name(*id), ru), String::new(), vec![*id], vec![]);
+                }
+            }
             Event::Estate { from, transfers } => {
                 let total: i64 = transfers.iter().map(|(_, a)| *a).sum();
                 push(&mut items, "family", "📜", 2, format!("{} оставил{} наследство: {}", name(*from), verb(sex(*from), "", "а"), money(total as f64 / 100.0)), transfers.iter().map(|(h, _)| name(*h)).collect::<Vec<_>>().join(", "), transfers.iter().map(|(h, _)| *h).collect(), vec![]);

@@ -138,6 +138,8 @@ pub struct Resident {
     pub pregnant: Option<(SimTime, ResidentId)>,
     #[serde(default)]
     pub family_plan: FamilyPlan,
+    #[serde(default)]
+    pub conditions: Vec<Condition>,
 }
 
 fn default_credit() -> f32 {
@@ -596,6 +598,11 @@ impl World {
                     r.district = district.clone();
                 }
             }
+            Delta::Treated { kinds, until } => {
+                for c in r.conditions.iter_mut().filter(|c| kinds.contains(&c.kind)) {
+                    c.treated_until = Some(*until);
+                }
+            }
             Delta::Pregnant { due, father } => {
                 r.pregnant = Some((*due, *father));
                 r.body.energy = clamp100(r.body.energy - 5.0);
@@ -717,6 +724,7 @@ impl World {
                         children: vec![],
                         pregnant: None,
                         family_plan: FamilyPlan::Neutral,
+                        conditions: vec![],
                     },
                 );
                 // A child of the world: link the family, and the parents rejoice.
@@ -923,6 +931,28 @@ impl World {
             }
             Event::Reseeded { seed } => self.seed = *seed,
             Event::Quotes { .. } => {}
+            Event::HealthMonthly { id, new, ended, worsened, health_d, mood_d, energy_d } => {
+                let mut notes: Vec<String> = vec![];
+                if let Some(r) = self.residents.get_mut(id) {
+                    r.conditions.retain(|c| !ended.contains(&c.kind));
+                    for c in r.conditions.iter_mut().filter(|c| worsened.contains(&c.kind)) {
+                        c.severity = (c.severity + 1).min(3);
+                    }
+                    for c in new {
+                        notes.push(format!("{}: I fell ill ({}).", t.date_string(), c.kind));
+                        r.conditions.push(c.clone());
+                    }
+                    for k in ended {
+                        notes.push(format!("{}: I recovered ({k}).", t.date_string()));
+                    }
+                    r.body.health = clamp100(r.body.health + health_d);
+                    r.body.mood = clamp100(r.body.mood + mood_d);
+                    r.body.energy = clamp100(r.body.energy + energy_d);
+                }
+                for n in notes {
+                    self.push_diary(*id, n);
+                }
+            }
             Event::ChildCosts { id, amount_minor } => {
                 if let Some(r) = self.residents.get_mut(id) {
                     r.cash_minor -= amount_minor;
@@ -1328,6 +1358,11 @@ impl World {
             destinations: vec![],
             essence: r.portrait.as_ref().map(|p| p.essence.clone()).unwrap_or_default(),
             intelligence: r.portrait.as_ref().map(|p| p.mind.intelligence).unwrap_or(0.0),
+            health_lines: r
+                .conditions
+                .iter()
+                .map(|c| format!("{} ({}), since {}, {}.", crate::health::kind(&c.kind).map(|k| k.ru).unwrap_or(&c.kind), crate::health::severity_ru(c.severity), c.since.date_string(), if crate::health::treated(c, now) { "under treatment" } else { "not treated" }))
+                .collect(),
             family: {
                 let mut f = vec![];
                 let kids: Vec<String> = r.children.iter().filter_map(|k| self.residents.get(k)).filter(|k| k.alive).map(|k| format!("{} (id {}, {})", k.name, k.id, k.age(now))).collect();

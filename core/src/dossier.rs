@@ -149,6 +149,7 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
         "relations": relations,
         "legal": {"citizenship": r.citizenship, "citizenship_name": country, "permit": r.permit, "visas": r.visas, "open_cases": r.cases.iter().filter(|c| c.open).collect::<Vec<_>>(), "offer": r.offer, "visitor_until": r.visitor_until.map(|t| t.date_string()), "cases_approved": l.cases_approved, "cases_refused": l.cases_refused, "deportations": l.deportations},
         "mobility": {"trips": l.trips, "moves": l.moves},
+        "health": {"conditions": r.conditions.iter().map(|c| json!({"kind": c.kind, "ru": crate::health::kind(&c.kind).map(|k| k.ru), "severity": c.severity, "severity_ru": crate::health::severity_ru(c.severity), "since": c.since.date_string(), "chronic": c.chronic, "treated": crate::health::treated(c, now)})).collect::<Vec<_>>()},
         "family": {
             "mother": r.mother.and_then(|p| world.residents.get(&p)).map(|p| json!({"id": p.id, "name": p.name, "alive": p.alive})),
             "father": r.father.and_then(|p| world.residents.get(&p)).map(|p| json!({"id": p.id, "name": p.name, "alive": p.alive})),

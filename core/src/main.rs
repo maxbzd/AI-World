@@ -200,6 +200,7 @@ fn main() -> Result<()> {
                 bank: vec![],
                 career: vec![],
                 family: vec![],
+                health_lines: vec![],
             };
             for mind in &minds {
                 for i in 0..repeat {

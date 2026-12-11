@@ -167,6 +167,8 @@ pub enum Primitive {
     Propose { who: ResidentId },
     /// End the relationship or marriage.
     Breakup,
+    /// See a doctor: every condition is treated this month, as far as the money goes.
+    SeeDoctor,
     /// Say what the person wants about children: true to try, false to avoid.
     PlanFamily { want: bool },
     /// Leave the current job.
@@ -279,6 +281,8 @@ pub enum Delta {
     Couple { with: ResidentId, status: Marital },
     /// The subject and `with` part (Single, or Divorced if they were married); applied to both.
     Uncouple { with: ResidentId },
+    /// The conditions listed (by kind) are under treatment until `until`.
+    Treated { kinds: Vec<String>, until: SimTime },
     /// The subject expects a child with `father`, due at `due`.
     Pregnant { due: SimTime, father: ResidentId },
     FamilyPlan { plan: FamilyPlan },
@@ -297,6 +301,17 @@ pub enum Delta {
     DepositMove { amount_minor: i64 },
     /// The subject owns a flat worth `value_minor` in a district; `owns: false` sells it.
     Home { owns: bool, value_minor: i64, district: String },
+}
+
+/// An illness or lasting condition.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Condition {
+    pub kind: String,
+    /// 1 mild, 2 moderate, 3 severe
+    pub severity: u8,
+    pub since: SimTime,
+    pub chronic: bool,
+    pub treated_until: Option<SimTime>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

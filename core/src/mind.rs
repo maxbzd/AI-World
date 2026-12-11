@@ -182,6 +182,9 @@ pub struct ResidentView {
     /// Children, pregnancy, parents.
     #[serde(default)]
     pub family: Vec<String>,
+    /// Illnesses and whether they are being treated.
+    #[serde(default)]
+    pub health_lines: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

@@ -111,6 +111,7 @@ impl Judge<'_> {
                 Primitive::Date { who } => self.date(&c, &mut rng, *who, &mut a),
                 Primitive::Propose { who } => self.propose(&c, &mut rng, *who, &mut a),
                 Primitive::Breakup => self.breakup(&c, &mut a),
+                Primitive::SeeDoctor => self.see_doctor(&c, &mut a),
                 Primitive::PlanFamily { want } => {
                     a.ok = true;
                     a.minutes = 10;
@@ -428,6 +429,43 @@ impl Judge<'_> {
         let mood = (e.likes as f32 / 10.0).min(6.0) - if e.likes == 0 { 1.0 } else { 0.0 };
         a.effects.push((c.me.id, stat(Stat::Mood, mood)));
         a.note = format!("posted: {} likes, {} comments, {} new followers", e.likes, e.comments, e.new_followers);
+    }
+
+    /// A doctor's visit: conditions are treated for the next five weeks, most severe first, as
+    /// far as the money goes. Prices are estimates in base-year money.
+    fn see_doctor(&self, c: &Ctx, a: &mut ResolvedAction) {
+        let mut todo: Vec<&Condition> = c.me.conditions.iter().filter(|x| !crate::health::treated(x, c.at)).collect();
+        a.minutes = 180;
+        if c.me.conditions.is_empty() {
+            a.note = "the doctor found nothing wrong".into();
+            a.ok = true;
+            a.effects.push((c.me.id, stat(Stat::Mood, 1.0)));
+            return;
+        }
+        if todo.is_empty() {
+            a.note = "already under treatment".into();
+            return;
+        }
+        todo.sort_by_key(|x| std::cmp::Reverse(x.severity));
+        let infl = self.pack.inflation_at(c.at);
+        let (mut left, mut spent, mut kinds) = (c.cash.max(0), 0i64, vec![]);
+        for x in todo {
+            let cost = (crate::health::treatment_minor(x) as f64 * infl).round() as i64;
+            if cost <= left {
+                left -= cost;
+                spent += cost;
+                kinds.push(x.kind.clone());
+            }
+        }
+        if kinds.is_empty() {
+            a.note = "could not pay for treatment".into();
+            return;
+        }
+        a.ok = true;
+        a.effects.push((c.me.id, Delta::Cash { amount: -spent }));
+        a.effects.push((c.me.id, Delta::Treated { kinds: kinds.clone(), until: c.at.plus_days(35) }));
+        a.effects.push((c.me.id, stat(Stat::Mood, 2.0)));
+        a.note = format!("saw a doctor: treating {} for {:.0} UAH", kinds.join(", "), spent as f64 / 100.0);
     }
 
     fn quit(&self, c: &Ctx, a: &mut ResolvedAction) {

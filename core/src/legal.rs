@@ -273,6 +273,7 @@ mod tests {
             children: vec![],
             pregnant: None,
             family_plan: Default::default(),
+            conditions: vec![],
         }
     }
 
