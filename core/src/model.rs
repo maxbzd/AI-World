@@ -167,6 +167,9 @@ pub enum Primitive {
     Propose { who: ResidentId },
     /// End the relationship or marriage.
     Breakup,
+    /// Break the law: theft | fraud | drugs | violence. A victim may be named. The outcome (success,
+    /// arrest, sentence) is rolled by code.
+    Crime { crime: String, victim: Option<ResidentId> },
     /// See a doctor: every condition is treated this month, as far as the money goes.
     SeeDoctor,
     /// Say what the person wants about children: true to try, false to avoid.
@@ -281,6 +284,12 @@ pub enum Delta {
     Couple { with: ResidentId, status: Marital },
     /// The subject and `with` part (Single, or Divorced if they were married); applied to both.
     Uncouple { with: ResidentId },
+    /// A crime goes unnoticed for now (it may come to light later).
+    Unsolved { kind: String },
+    /// A conviction: fine, prison (months), and whether it clears an earlier unsolved crime.
+    Convict { kind: String, fine_minor: i64, prison_months: u32, from_unsolved: bool },
+    /// Release from prison.
+    Release,
     /// The conditions listed (by kind) are under treatment until `until`.
     Treated { kinds: Vec<String>, until: SimTime },
     /// The subject expects a child with `father`, due at `due`.
@@ -301,6 +310,15 @@ pub enum Delta {
     DepositMove { amount_minor: i64 },
     /// The subject owns a flat worth `value_minor` in a district; `owns: false` sells it.
     Home { owns: bool, value_minor: i64, district: String },
+}
+
+/// A conviction on a person's record.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Offence {
+    pub kind: String,
+    pub at: SimTime,
+    pub fine_minor: i64,
+    pub prison_months: u32,
 }
 
 /// An illness or lasting condition.
@@ -462,6 +480,10 @@ pub struct Lifetime {
     pub marriages: u32,
     #[serde(default)]
     pub breakups: u32,
+    #[serde(default)]
+    pub crimes: u32,
+    #[serde(default)]
+    pub jail_days: u32,
     /// Times together over the whole life (counted by the monthly couple step).
     #[serde(default)]
     pub intimate_times: u32,

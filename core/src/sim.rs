@@ -432,12 +432,13 @@ impl Sim {
         self.family_step(t)?;
         self.study_step(t)?;
         self.health_step(t)?;
+        self.law_step(t)?;
         self.market_close(t)?;
         Ok(())
     }
 
     fn reflect(&mut self, t: SimTime, id: ResidentId, reason: WakeReason) -> Result<()> {
-        if !self.world.residents.get(&id).map(|r| r.alive && r.age(t) >= REFLECT_FROM_AGE).unwrap_or(false) {
+        if !self.world.residents.get(&id).map(|r| r.alive && r.age(t) >= REFLECT_FROM_AGE && !r.jail_until.is_some_and(|u| u > t)).unwrap_or(false) {
             return Ok(());
         }
         self.world.price_level = self.pack.inflation_at(t);
@@ -518,6 +519,32 @@ impl Sim {
     }
 
     /// Applications are decided, permits renewed or lost, visitors sent home, languages absorbed.
+    /// Release from prison, and crimes that come to light.
+    fn law_step(&mut self, t: SimTime) -> Result<()> {
+        let infl = self.pack.inflation_at(t);
+        let seed = self.world.seed;
+        let ids: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && (r.jail_until.is_some() || !r.unsolved.is_empty())).map(|r| r.id).collect();
+        for id in ids {
+            let r = &self.world.residents[&id];
+            if r.jail_until.is_some_and(|u| u <= t) {
+                self.emit(t, Event::Effects { id, cause: "released".into(), effects: vec![(id, Delta::Release)] })?;
+            }
+            let r = &self.world.residents[&id];
+            let unsolved = r.unsolved.clone();
+            let prior = r.record.len() as u32;
+            for (i, kind) in unsolved.iter().enumerate() {
+                let mut rng = Rng::keyed(seed, &[id as u64, t.0 as u64, i as u64, 0x1A77]);
+                if rng.chance(0.04) {
+                    let (fine, months) = crate::law::sentence(kind, prior, &mut rng);
+                    let fine_minor = (fine * 100.0 * infl).round() as i64;
+                    self.emit(t, Event::Effects { id, cause: "investigation".into(), effects: vec![(id, Delta::Convict { kind: kind.clone(), fine_minor, prison_months: months, from_unsolved: true })] })?;
+                    break;
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Illness: new conditions, healing, worsening; what the body and mood pay.
     fn health_step(&mut self, t: SimTime) -> Result<()> {
         let seed = self.world.seed;

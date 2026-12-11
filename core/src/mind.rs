@@ -185,6 +185,9 @@ pub struct ResidentView {
     /// Illnesses and whether they are being treated.
     #[serde(default)]
     pub health_lines: Vec<String>,
+    /// Criminal record and open (unsolved) crimes.
+    #[serde(default)]
+    pub law_lines: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

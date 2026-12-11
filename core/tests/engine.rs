@@ -634,3 +634,32 @@ fn illness_is_plausible_and_treatment_helps() {
     let treated = ev.iter().filter(|(_, e)| matches!(e, Event::ActionResolved { actions, .. } if actions.iter().any(|a| a.ok && matches!(a.primitive, Primitive::SeeDoctor) && a.note.contains("treating")))).count();
     assert!(treated > 5, "people do see doctors: {treated}");
 }
+
+#[test]
+fn crime_has_consequences_and_prisoners_do_not_act() {
+    use aiworld_core::events::Event;
+    let (sim, _) = run_fresh(3, 150, d(2021, 1, 1));
+    let w = &sim.world;
+    let ev = sim.store.load_events().unwrap();
+    let convictions: Vec<_> = w.residents.values().flat_map(|r| r.record.iter().map(move |o| (r.id, o))).collect();
+    let crimes: u32 = w.residents.values().map(|r| r.life.crimes).sum();
+    assert!(crimes > 0, "someone breaks the law in two years");
+    for (id, o) in &convictions {
+        assert!(o.fine_minor >= 0);
+        assert!(o.fine_minor > 0 || o.prison_months > 0, "a sentence is a fine or prison: {id} {o:?}");
+    }
+    // Prisoners have no job, make no decisions, and are released by the law step.
+    for r in w.residents.values().filter(|r| r.jail_until.is_some_and(|u| u > w.now)) {
+        assert!(r.profession.is_none() && r.wage_minor == 0, "{} works from prison", r.name);
+    }
+    for (t, e) in &ev {
+        if let Event::Reflected { id, .. } = e {
+            let r = &w.residents[id];
+            for o in r.record.iter().filter(|o| o.prison_months > 0) {
+                let (from, to) = (o.at, o.at.plus_days(o.prison_months as i64 * 30));
+                assert!(!(*t > from && *t < to), "{} reflected on {} while in prison ({}..{})", r.name, t.date_string(), from.date_string(), to.date_string());
+            }
+        }
+    }
+    eprintln!("crimes {crimes}, convictions {}", convictions.len());
+}

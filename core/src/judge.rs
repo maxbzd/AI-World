@@ -52,6 +52,11 @@ impl Judge<'_> {
     /// they could go): a wish like "reply to Ihor" can only be carried out knowing what Ihor wrote.
     pub fn resolve(&self, world: &World, who: ResidentId, intent: &str, planned: &[Primitive], at: SimTime, context: &DecisionContext) -> Result<Vec<ResolvedAction>> {
         let me = &world.residents[&who];
+        if let Some(until) = me.jail_until.filter(|u| *u > at) {
+            let mut a = ResolvedAction::new(Primitive::Noop);
+            a.note = format!("is in prison until {}", until.date_string());
+            return Ok(vec![a]);
+        }
         let mut view = world.view(who, at);
         if !context.inbox.is_empty() {
             view.inbox = context.inbox.clone();
@@ -112,6 +117,7 @@ impl Judge<'_> {
                 Primitive::Propose { who } => self.propose(&c, &mut rng, *who, &mut a),
                 Primitive::Breakup => self.breakup(&c, &mut a),
                 Primitive::SeeDoctor => self.see_doctor(&c, &mut a),
+                Primitive::Crime { crime, victim } => self.commit_crime(&c, &mut rng, crime, *victim, &mut a),
                 Primitive::PlanFamily { want } => {
                     a.ok = true;
                     a.minutes = 10;
@@ -429,6 +435,57 @@ impl Judge<'_> {
         let mood = (e.likes as f32 / 10.0).min(6.0) - if e.likes == 0 { 1.0 } else { 0.0 };
         a.effects.push((c.me.id, stat(Stat::Mood, mood)));
         a.note = format!("posted: {} likes, {} comments, {} new followers", e.likes, e.comments, e.new_followers);
+    }
+
+    /// A crime: the dice are rolled here (success, being caught, the sentence). Failing means arrest;
+    /// succeeding may still come to light later, through the monthly step.
+    fn commit_crime(&self, c: &Ctx, rng: &mut Rng, crime: &str, victim: Option<ResidentId>, a: &mut ResolvedAction) {
+        let Some(k) = crate::law::crime(crime) else {
+            a.note = format!("'{crime}' is not something this world has a name for (theft, fraud, drugs, violence)");
+            return;
+        };
+        let me = c.me;
+        let vic = victim.and_then(|v| c.world.residents.get(&v)).filter(|v| v.alive && v.id != me.id);
+        if k.needs_victim && vic.is_none() {
+            a.note = format!("{} needs someone to do it to", k.ru);
+            return;
+        }
+        a.minutes = 240;
+        a.ok = true;
+        let infl = self.pack.inflation_at(c.at);
+        let succeed = (k.success + 0.2 * (me.skill as f64 / 100.0 - 0.5) - 0.1 * me.traits.agreeableness as f64 + 0.05 * me.traits.conscientiousness as f64).clamp(0.15, 0.85);
+        let mut caught = !rng.chance(succeed);
+        let mut take = 0i64;
+        if !caught {
+            if k.take_uah > 0.0 {
+                let mut t = (rng.lognormal(k.take_uah, k.take_sigma) * 100.0 * infl).round() as i64;
+                if let Some(v) = vic {
+                    t = t.min((v.cash_minor.max(0) as f64 * 0.3) as i64);
+                    a.effects.push((v.id, Delta::Cash { amount: -t }));
+                }
+                take = t;
+                a.effects.push((me.id, Delta::Cash { amount: t }));
+            }
+            if let Some(v) = vic {
+                a.effects.push((v.id, Delta::Relation { with: me.id, d: -0.7 }));
+                a.effects.push((v.id, stat(Stat::Mood, -8.0)));
+                if k.id == "violence" {
+                    a.effects.push((v.id, stat(Stat::Health, -(8.0 + 17.0 * rng.f64() as f32))));
+                }
+            }
+            // A victim who knows the culprit often goes to the police.
+            caught = rng.chance(0.04 + if vic.is_some() { 0.25 } else { 0.0 });
+        }
+        if caught {
+            let (fine, months) = crate::law::sentence(k.id, me.record.len() as u32, rng);
+            let fine_minor = (fine * 100.0 * infl).round() as i64;
+            a.effects.push((me.id, Delta::Convict { kind: k.id.to_string(), fine_minor, prison_months: months, from_unsolved: false }));
+            a.note = format!("{}: caught and convicted ({})", k.ru, if months > 0 { format!("{months} months in prison") } else { format!("fine {:.0} UAH", fine_minor as f64 / 100.0) });
+        } else {
+            a.effects.push((me.id, Delta::Unsolved { kind: k.id.to_string() }));
+            a.effects.push((me.id, stat(Stat::Mood, -2.0 + 4.0 * (1.0 - me.traits.agreeableness))));
+            a.note = format!("{}: got away with it{}", k.ru, if take > 0 { format!(" ({:.0} UAH)", take as f64 / 100.0) } else { String::new() });
+        }
     }
 
     /// A doctor's visit: conditions are treated for the next five weeks, most severe first, as

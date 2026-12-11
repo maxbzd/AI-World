@@ -13,6 +13,7 @@ pub mod news;
 pub mod health;
 pub mod i18n;
 pub mod judge;
+pub mod law;
 pub mod legal;
 pub mod llm;
 pub mod market;

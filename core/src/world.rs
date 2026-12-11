@@ -140,6 +140,13 @@ pub struct Resident {
     pub family_plan: FamilyPlan,
     #[serde(default)]
     pub conditions: Vec<Condition>,
+    #[serde(default)]
+    pub record: Vec<Offence>,
+    #[serde(default)]
+    pub jail_until: Option<SimTime>,
+    /// Crimes nobody has noticed yet, by kind.
+    #[serde(default)]
+    pub unsolved: Vec<String>,
 }
 
 fn default_credit() -> f32 {
@@ -530,6 +537,7 @@ impl World {
             Delta::MoveCity { .. } => self.leave_employer(rid),
             Delta::SetJob { .. } => self.leave_employer(rid),
             Delta::Quit => self.leave_employer(rid),
+            Delta::Convict { prison_months, .. } if *prison_months > 0 => self.leave_employer(rid),
             Delta::Raise { wage_minor } => {
                 let biz = self.residents.get(&rid).and_then(|r| r.employer);
                 if let Some(b) = biz.and_then(|b| self.businesses.get_mut(&b)) {
@@ -597,6 +605,34 @@ impl World {
                 if *owns {
                     r.district = district.clone();
                 }
+            }
+            Delta::Unsolved { kind } => {
+                r.unsolved.push(kind.clone());
+                r.life.crimes += 1;
+            }
+            Delta::Convict { kind, fine_minor, prison_months, from_unsolved } => {
+                if *from_unsolved {
+                    if let Some(i) = r.unsolved.iter().position(|k| k == kind) {
+                        r.unsolved.remove(i);
+                    }
+                } else {
+                    r.life.crimes += 1;
+                }
+                r.cash_minor -= fine_minor;
+                r.record.push(Offence { kind: kind.clone(), at: t, fine_minor: *fine_minor, prison_months: *prison_months });
+                r.body.mood = clamp100(r.body.mood - 10.0);
+                if *prison_months > 0 {
+                    r.jail_until = Some(t.plus_days(*prison_months as i64 * 30));
+                    r.life.jail_days += *prison_months * 30;
+                    r.profession = None;
+                    r.wage_minor = 0;
+                    r.job_since = None;
+                    r.away = None;
+                }
+            }
+            Delta::Release => {
+                r.jail_until = None;
+                r.body.mood = clamp100(r.body.mood + 8.0);
             }
             Delta::Treated { kinds, until } => {
                 for c in r.conditions.iter_mut().filter(|c| kinds.contains(&c.kind)) {
@@ -725,6 +761,9 @@ impl World {
                         pregnant: None,
                         family_plan: FamilyPlan::Neutral,
                         conditions: vec![],
+                        record: vec![],
+                        jail_until: None,
+                        unsolved: vec![],
                     },
                 );
                 // A child of the world: link the family, and the parents rejoice.
@@ -1358,6 +1397,13 @@ impl World {
             destinations: vec![],
             essence: r.portrait.as_ref().map(|p| p.essence.clone()).unwrap_or_default(),
             intelligence: r.portrait.as_ref().map(|p| p.mind.intelligence).unwrap_or(0.0),
+            law_lines: {
+                let mut l: Vec<String> = r.record.iter().rev().take(3).map(|o| format!("Convicted of {} in {}{}.", crate::law::ru(&o.kind), o.at.date_string(), if o.prison_months > 0 { format!(", {} months in prison", o.prison_months) } else { format!(", fined {:.0} UAH", o.fine_minor as f64 / 100.0) })).collect();
+                if !r.unsolved.is_empty() {
+                    l.push(format!("{} crime(s) nobody has discovered yet.", r.unsolved.len()));
+                }
+                l
+            },
             health_lines: r
                 .conditions
                 .iter()

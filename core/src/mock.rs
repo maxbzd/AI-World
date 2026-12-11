@@ -123,6 +123,9 @@ impl Mind for MockMind {
                 c.push(("enroll in university".into(), 0.08));
             }
         }
+        if v.age >= 18 && v.cash_uah < 6000.0 && t.agreeableness < 0.5 && t.conscientiousness < 0.55 {
+            c.push(("steal something to get by".into(), 0.05 + 0.4 * (0.5 - t.agreeableness as f64).max(0.0)));
+        }
         if !v.health_lines.is_empty() && v.health_lines.iter().any(|l| l.contains("not treated")) {
             c.push(("see a doctor".into(), 1.5 + 2.0 * (60.0 - v.health as f64).max(0.0) / 60.0));
         }
@@ -314,6 +317,9 @@ impl MockMind {
             let topic = s.rsplit("about ").next().unwrap_or("daily life").trim().to_string();
             let mood = if v.mood > 60.0 { "feeling good" } else { "a slow week" };
             return vec![Primitive::Post { text: format!("{} in Kyiv: {mood}, thinking about {topic}.", v.date), topic }];
+        }
+        if s.starts_with("steal something") {
+            return vec![Primitive::Crime { crime: "theft".into(), victim: None }];
         }
         if s.starts_with("see a doctor") {
             return vec![Primitive::SeeDoctor];

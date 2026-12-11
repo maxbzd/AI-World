@@ -55,6 +55,9 @@ pub fn news(world: &World, pack: &Pack, events: &[(i64, SimTime, Event)], quotes
                             Delta::Stake { business, pct } => {
                                 push(&mut items, "invest", "💰", if *pct >= 0.15 { 2 } else { 1 }, format!("{} вложил{} в «{}»: доля {:.0}%", name(*rid), verb(sex(*rid), "ся", "ась"), biz(*business), pct * 100.0), String::new(), vec![*rid], vec![*business]);
                             }
+                            Delta::Convict { kind, prison_months, fine_minor, .. } => {
+                                push(&mut items, "crime", "⚖", 3, format!("{} задержан{} и осуждён{}: {}", name(*rid), verb(sex(*rid), "", "а"), verb(sex(*rid), "", "а"), crate::law::ru(kind)), if *prison_months > 0 { format!("{prison_months} мес. лишения свободы") } else { format!("штраф {}", money(*fine_minor as f64 / 100.0)) }, vec![*rid], vec![]);
+                            }
                             Delta::Couple { with, status } => {
                                 let married = *status == Marital::Married;
                                 push(&mut items, "love", if married { "💍" } else { "💞" }, if married { 3 } else { 2 }, format!("{} и {} {}", name(*rid), name(*with), if married { "поженились" } else { "теперь пара" }), String::new(), vec![*rid, *with], vec![]);
@@ -91,6 +94,9 @@ pub fn news(world: &World, pack: &Pack, events: &[(i64, SimTime, Event)], quotes
             }
             Event::Effects { effects, .. } => {
                 for (rid, d) in effects {
+                    if let Delta::Convict { kind, prison_months, fine_minor, .. } = d {
+                        push(&mut items, "crime", "⚖", 3, format!("{} осуждён{}: {}", name(*rid), verb(sex(*rid), "", "а"), crate::law::ru(kind)), if *prison_months > 0 { format!("{prison_months} мес. лишения свободы") } else { format!("штраф {}", money(*fine_minor as f64 / 100.0)) }, vec![*rid], vec![]);
+                    }
                     if let Delta::Uncouple { with } = d {
                         push(&mut items, "love", "💔", 2, format!("{} и {} расстались", name(*rid), name(*with)), "Отношения остыли".into(), vec![*rid, *with], vec![]);
                     }

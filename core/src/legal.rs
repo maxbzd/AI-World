@@ -274,6 +274,9 @@ mod tests {
             pregnant: None,
             family_plan: Default::default(),
             conditions: vec![],
+            record: vec![],
+            jail_until: None,
+            unsolved: vec![],
         }
     }
 
