@@ -147,6 +147,7 @@ MOVING ABROAD IS HARD: your passport decides entry (visa-free for weeks without 
 BUYING: name any ordinary product or service as the category (haircut, gym membership, laptop, coffee, taxi ride, concert ticket, English course...); the world matches it to the nearest real item. Prices vary; if you cannot afford something you will find out.\n\
 DISTRICTS: {}\n\
 BUSINESS KINDS (id: covers; minimum capital UAH):\n{}\n\
+LANGUAGE: write every free-text field in Russian, in natural everyday speech of a Kyiv resident in 2019: \"thought\", each \"wish\", and the text of message, say, post, improvise and every pitch or name you invent. Keep JSON keys, action kinds and ids in English exactly as listed.\n\
 Reply with ONLY one JSON object, no prose: {{\"thought\":\"<one or two first-person sentences>\",\"intents\":[{{\"wish\":\"<short wish>\",\"actions\":[<actions>]}}]}}",
         districts.join(", "),
         menu.archetypes.iter().map(|(id, title, min)| format!("{id}: {}; {min:.0}", title.split(':').next().unwrap_or(title).chars().take(70).collect::<String>())).collect::<Vec<_>>().join("\n")
@@ -955,7 +956,7 @@ impl Mind for OpenAiCompat {
             "{}\nThe resident wants to try: \"{}\"\nNo rule of the simulation covers this wish. You are the arbiter: say what PLAUSIBLY happens this week to this particular person with their money, health, skills, city and the law of Ukraine in 2019. \
 Be realistic and a little strict: no miracles, no free money, effort and chance matter; costs are real prices in UAH; things that need an institution, a permit or years are not done in a week (say what first step happens instead); \
 illegal things have realistic consequences (a fine, trouble, a worse mood), not silent success. If it is impossible for them now, say possible=false and why. \
-Reply with ONLY {{\"possible\":true|false,\"outcome\":\"<one or two sentences in English, what happened>\",\"cost_uah\":<0 or more>,\"income_uah\":<0 or more>,\"hours\":<time spent, 0.25-24>,\"mood\":<-8..8>,\"energy\":<-15..15>,\"health\":<-3..3>,\"fitness\":<-2..2>,\"appearance\":<-2..2>,\"skill\":<-1.5..1.5>}}.",
+Reply with ONLY {{\"possible\":true|false,\"outcome\":\"<one or two sentences in Russian, what happened>\",\"cost_uah\":<0 or more>,\"income_uah\":<0 or more>,\"hours\":<time spent, 0.25-24>,\"mood\":<-8..8>,\"energy\":<-15..15>,\"health\":<-3..3>,\"fitness\":<-2..2>,\"appearance\":<-2..2>,\"skill\":<-1.5..1.5>}}.",
             user_prompt(&ReflectRequest { view: req.view.clone(), reason: WakeReason::Weekly }),
             req.wish
         );
