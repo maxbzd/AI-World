@@ -31,6 +31,10 @@ impl Mind for MockMind {
         "mock-v1"
     }
 
+    fn cacheable(&self) -> bool {
+        false
+    }
+
     fn reflect(&self, req: &ReflectRequest) -> Result<ReflectResponse> {
         let v = &req.view;
         let h = fnv1a(serde_json::to_string(req).unwrap().as_bytes());

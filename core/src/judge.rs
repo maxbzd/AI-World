@@ -683,23 +683,28 @@ impl Judge<'_> {
         todo.sort_by_key(|x| std::cmp::Reverse(x.severity));
         let infl = self.pack.inflation_at(c.at);
         let (mut left, mut spent, mut kinds) = (c.cash.max(0), 0i64, vec![]);
+        let mut public = vec![];
         for x in todo {
             let cost = (crate::health::treatment_minor(x) as f64 * infl).round() as i64;
             if cost <= left {
                 left -= cost;
                 spent += cost;
                 kinds.push(x.kind.clone());
+            } else if crate::health::kind(&x.kind).is_some_and(|k| k.treatment_uah <= 3000.0) {
+                // The public clinic treats common illnesses for free (slowly, with queues).
+                public.push(x.kind.clone());
             }
         }
-        if kinds.is_empty() {
-            a.note = "could not pay for treatment".into();
+        if kinds.is_empty() && public.is_empty() {
+            a.note = "could not pay for treatment (the public clinic does not treat this)".into();
             return;
         }
+        kinds.extend(public.clone());
         a.ok = true;
         a.effects.push((c.me.id, Delta::Cash { amount: -spent }));
         a.effects.push((c.me.id, Delta::Treated { kinds: kinds.clone(), until: c.at.plus_days(35) }));
         a.effects.push((c.me.id, stat(Stat::Mood, 2.0)));
-        a.note = format!("saw a doctor: treating {} for {:.0} UAH", kinds.join(", "), spent as f64 / 100.0);
+        a.note = format!("saw a doctor: treating {} for {:.0} UAH{}", kinds.join(", "), spent as f64 / 100.0, if public.is_empty() { String::new() } else { format!(" ({} at the public clinic)", public.join(", ")) });
     }
 
     fn quit(&self, c: &Ctx, a: &mut ResolvedAction) {

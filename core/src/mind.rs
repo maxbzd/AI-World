@@ -298,6 +298,11 @@ pub trait Mind: Send + Sync {
     fn usage(&self) -> Option<Usage> {
         None
     }
+    /// Whether answers are worth keeping in the call cache. A free, deterministic stand-in is
+    /// recomputed instead: storing its calls would only fill the world file.
+    fn cacheable(&self) -> bool {
+        true
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -344,6 +349,9 @@ impl Brain {
         call: impl Fn(&dyn Mind) -> Result<R>,
     ) -> Result<R> {
         let mind = self.mind_for(resident);
+        if !mind.cacheable() {
+            return call(mind);
+        }
         let req_json = serde_json::to_string(req)?;
         let key = format!("{:016x}", fnv1a(format!("{}\n{kind}\n{req_json}", mind.name()).as_bytes()));
         if let Some((stored_req, resp)) = store.llm_get(&key)? {

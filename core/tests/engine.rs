@@ -134,7 +134,25 @@ impl Mind for PanicMind {
 
 #[test]
 fn replay_from_recorded_calls_needs_no_model() {
-    let (recorded, rec_db) = run_fresh(21, 40, d(2019, 6, 1));
+    // A stand-in whose answers are worth recording, as a paid model's would be.
+    struct Recorded(MockMind);
+    impl Mind for Recorded {
+        fn name(&self) -> &str {
+            "mock-v1"
+        }
+        fn reflect(&self, r: &ReflectRequest) -> anyhow::Result<ReflectResponse> {
+            self.0.reflect(r)
+        }
+        fn decompose(&self, r: &DecomposeRequest) -> anyhow::Result<Vec<Primitive>> {
+            self.0.decompose(r)
+        }
+        fn social(&self, r: &SocialRequest) -> anyhow::Result<f64> {
+            self.0.social(r)
+        }
+    }
+    let rec_db = tmp("recorded");
+    let mut recorded = Sim::create(&rec_db, pack(), 21, 40, Brain::new(Box::new(Recorded(MockMind)), CacheMode::Record)).unwrap();
+    recorded.run_until(d(2019, 6, 1)).unwrap();
     assert!(recorded.store.llm_call_count().unwrap() > 0);
 
     let db = tmp("replay");

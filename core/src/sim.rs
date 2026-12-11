@@ -364,6 +364,24 @@ impl Sim {
             // Mortality: Gompertz hazard, worse with poor health.
             let mut rng = Rng::keyed(seed, &[id as u64, t.0 as u64, 0xDEAD]);
             let hazard = dem.mortality_a * libm::exp(dem.mortality_b * age as f64) * (1.0 + (60.0 - health as f64).max(0.0) / 30.0);
+            // Serious illness kills: untreated cancer and heart disease most of all, and a body with
+            // no health left does not last.
+            let now_r = &self.world.residents[&id];
+            let mut ill = 0.0;
+            for c in &now_r.conditions {
+                let tr = crate::health::treated(c, t);
+                ill += match (c.kind.as_str(), tr) {
+                    ("cancer", false) => 0.012 * c.severity as f64,
+                    ("cancer", true) => 0.003 * c.severity as f64,
+                    ("heart_disease", false) => 0.004 * c.severity as f64,
+                    ("heart_disease", true) => 0.001 * c.severity as f64,
+                    _ => 0.0,
+                };
+            }
+            if health < 15.0 {
+                ill += 0.04;
+            }
+            let hazard = hazard + ill;
             let monthly = 1.0 - libm::pow(1.0 - hazard.min(0.99), 1.0 / 12.0);
             if rng.chance(monthly) {
                 self.emit(t, Event::Died { id, cause: "natural causes".into() })?;
