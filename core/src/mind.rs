@@ -198,6 +198,30 @@ pub struct DecomposeRequest {
     pub intent: String,
 }
 
+/// A wish nothing in the world's rules covers (write a novel, adopt a dog, go on a pilgrimage).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ImproviseRequest {
+    pub view: ResidentView,
+    pub wish: String,
+}
+
+/// What an arbiter says happens. Every number is a proposal that code clamps to what one wish can
+/// plausibly do; the narration goes into the person's diary.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Improvisation {
+    pub possible: bool,
+    pub outcome: String,
+    pub cost_uah: f64,
+    pub income_uah: f64,
+    pub hours: f64,
+    pub mood: f32,
+    pub energy: f32,
+    pub health: f32,
+    pub fitness: f32,
+    pub appearance: f32,
+    pub skill: f32,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SocialRequest {
     pub view: ResidentView,
@@ -240,6 +264,11 @@ pub trait Mind: Send + Sync {
     /// are computed by code from the archetype's numbers. Minds without an opinion answer 0.5.
     fn assess_business(&self, _req: &BusinessRequest) -> Result<f64> {
         Ok(0.5)
+    }
+    /// Decides what plausibly happens when a person tries something no rule covers. The default
+    /// (and the mock) answer: a small, harmless pastime.
+    fn improvise(&self, req: &ImproviseRequest) -> Result<Improvisation> {
+        Ok(Improvisation { possible: true, outcome: format!("spent some time on it: {}", req.wish), hours: 2.0, mood: 1.0, ..Default::default() })
     }
     /// Writes the full portrait of a person. The default is the rule-based writer.
     fn create_character(&self, req: &crate::casting::CharacterRequest) -> Result<Portrait> {
@@ -336,6 +365,10 @@ impl Brain {
         let resp = mind.create_character(req)?;
         store.llm_put(&key, "character", mind.name(), &req_json, &serde_json::to_string(&resp)?)?;
         Ok(resp)
+    }
+
+    pub fn improvise(&self, store: &Store, req: &ImproviseRequest) -> Result<Improvisation> {
+        self.cached(store, req.view.id, "improvise", req, |m| m.improvise(req))
     }
 
     pub fn assess_business(&self, store: &Store, req: &BusinessRequest) -> Result<f64> {

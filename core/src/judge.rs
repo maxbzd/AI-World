@@ -62,11 +62,9 @@ impl Judge<'_> {
         } else {
             planned.to_vec()
         };
-        if prims.is_empty() {
-            let mut a = ResolvedAction::new(Primitive::Noop);
-            a.note = "this wish cannot be expressed as world actions yet".into();
-            return Ok(vec![a]);
-        }
+        // Nothing in the rules covers this wish: an arbiter says what plausibly happens, and code
+        // keeps the answer within what one wish can do.
+        let prims = if prims.is_empty() { vec![Primitive::Improvise { wish: intent.to_string() }] } else { prims };
 
         let ih = fnv1a(intent.as_bytes());
         let mut alloc = Alloc { post: world.next_post_id(), biz: world.next_business_id() };
@@ -113,6 +111,7 @@ impl Judge<'_> {
                 Primitive::Date { who } => self.date(&c, &mut rng, *who, &mut a),
                 Primitive::Propose { who } => self.propose(&c, &mut rng, *who, &mut a),
                 Primitive::Breakup => self.breakup(&c, &mut a),
+                Primitive::Improvise { wish } => self.improvise(&c, wish, &mut a)?,
                 Primitive::Noop => a.note = "nothing to do".into(),
             }
             if a.ok {
@@ -413,6 +412,39 @@ impl Judge<'_> {
         let mood = (e.likes as f32 / 10.0).min(6.0) - if e.likes == 0 { 1.0 } else { 0.0 };
         a.effects.push((c.me.id, stat(Stat::Mood, mood)));
         a.note = format!("posted: {} likes, {} comments, {} new followers", e.likes, e.comments, e.new_followers);
+    }
+
+    fn improvise(&self, c: &Ctx, wish: &str, a: &mut ResolvedAction) -> Result<()> {
+        let imp = self.brain.improvise(self.store, &ImproviseRequest { view: c.view.clone(), wish: clip(wish, 240) })?;
+        let me = c.me.id;
+        a.minutes = ((imp.hours.clamp(0.0, 24.0)) * 60.0).round() as i64;
+        let outcome = clip(&imp.outcome, 200);
+        if !imp.possible {
+            a.note = format!("could not do it: {outcome}");
+            return Ok(());
+        }
+        let cost = (imp.cost_uah.clamp(0.0, 10_000_000.0) * 100.0).round() as i64;
+        if cost > c.cash.max(0) {
+            a.note = format!("cannot afford it ({:.0} UAH): {outcome}", cost as f64 / 100.0);
+            a.minutes = 15;
+            return Ok(());
+        }
+        // One wish can earn at most a quarter of a month's pay (at least 500 UAH).
+        let cap = ((c.me.wage_minor as f64 * 0.25).max(50_000.0)) as i64;
+        let income = (imp.income_uah.max(0.0) * 100.0).round() as i64;
+        let income = income.min(cap);
+        a.ok = true;
+        if cost > 0 || income > 0 {
+            a.effects.push((me, Delta::Cash { amount: income - cost }));
+        }
+        for (s, d, cap) in [(Stat::Mood, imp.mood, 8.0), (Stat::Energy, imp.energy, 15.0), (Stat::Health, imp.health, 3.0), (Stat::Fitness, imp.fitness, 2.0), (Stat::Appearance, imp.appearance, 2.0), (Stat::Skill, imp.skill, 1.5)] {
+            let d = d.clamp(-cap, cap);
+            if d.abs() > 0.05 {
+                a.effects.push((me, stat(s, d)));
+            }
+        }
+        a.note = outcome;
+        Ok(())
     }
 
     /// Asking someone out: the chance comes from how well they know each other, looks, sociability,

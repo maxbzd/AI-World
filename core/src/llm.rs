@@ -135,7 +135,7 @@ RULES: Money, time, prices and outcomes are computed by the simulation; you only
 Personality, age, money, health, energy, mood and recent events shape every choice. People are inconsistent, careful with money and mostly do ordinary things: not heroic, not uniformly cheerful. \
 Poor people cannot afford luxuries; tired or ill people rest; lonely people reach out or withdraw, by character. In debt, think of income first. Choose 0-3 intents (a short wish plus the actions that carry it out); doing nothing special is fine.\n\
 ACTIONS, JSON objects with \"kind\" and these fields:\n\
-buy{{category,tier:budget|standard|premium,seller?:business id from Shops}} spend_time{{activity:sleep|exercise|socialize|relax|work_extra|study|job_search,minutes:15-720}} move{{to:district id}} say{{to:person id nearby,text}} transfer{{to,amount_uah}} message{{to:person id,text}} post{{text,topic}} follow{{who}} date{{who:person id; both single adults}} propose{{who:your partner of 3+ months}} breakup{{}} \
+buy{{category,tier:budget|standard|premium,seller?:business id from Shops}} spend_time{{activity:sleep|exercise|socialize|relax|work_extra|study|job_search,minutes:15-720}} move{{to:district id}} say{{to:person id nearby,text}} transfer{{to,amount_uah}} message{{to:person id,text}} post{{text,topic}} follow{{who}} date{{who:person id; both single adults}} propose{{who:your partner of 3+ months}} breakup{{}} improvise{{wish:anything not covered above, in your own words}} \
 start_business{{name,archetype:id from BUSINESS KINDS,pitch,capital_uah}} seek_funding{{business,amount_uah,equity_pct:1-49}} invest{{business,amount_uah}} hire{{business,person,wage_uah}} apply{{business}} advertise{{business,budget_uah}} close_business{{business}} \
 add_product{{business,name,category:a common kind of product such as \"LED bulb\" or \"AI model API\",price_uah:0=going price,quality:0-1}} set_price{{business,product,price_uah}} \
 research{{country}} travel{{city:id from Places to go,days:1-60}} apply_visa{{country}} apply_residence{{path:route id}} seek_foreign_job{{country}} relocate{{city}} study_language{{language:en|de|pl|..,minutes:30-240}} apply_citizenship{{country}}\n\
@@ -396,6 +396,10 @@ pub fn parse_action(v: &Value) -> Primitive {
             None => Primitive::Noop,
         },
         "breakup" | "break_up" => Primitive::Breakup,
+        "improvise" | "other" | "free" => match v.get("wish").or_else(|| v.get("text")).and_then(Value::as_str) {
+            Some(w) if !w.trim().is_empty() => Primitive::Improvise { wish: w.trim().to_string() },
+            _ => Primitive::Noop,
+        },
         "follow" => match as_id(v.get("who").or_else(|| v.get("to"))) {
             Some(who) => Primitive::Follow { who },
             None => Primitive::Noop,
@@ -851,6 +855,38 @@ impl Mind for OpenAiCompat {
             req.intent
         );
         self.ask("decompose", &prompt, |c| Ok(parse_actions(extract_json(c)?.get("actions"))))
+    }
+
+    fn improvise(&self, req: &ImproviseRequest) -> Result<Improvisation> {
+        let prompt = format!(
+            "{}\nThe resident wants to try: \"{}\"\nNo rule of the simulation covers this wish. You are the arbiter: say what PLAUSIBLY happens this week to this particular person with their money, health, skills, city and the law of Ukraine in 2019. \
+Be realistic and a little strict: no miracles, no free money, effort and chance matter; costs are real prices in UAH; things that need an institution, a permit or years are not done in a week (say what first step happens instead); \
+illegal things have realistic consequences (a fine, trouble, a worse mood), not silent success. If it is impossible for them now, say possible=false and why. \
+Reply with ONLY {{\"possible\":true|false,\"outcome\":\"<one or two sentences in English, what happened>\",\"cost_uah\":<0 or more>,\"income_uah\":<0 or more>,\"hours\":<time spent, 0.25-24>,\"mood\":<-8..8>,\"energy\":<-15..15>,\"health\":<-3..3>,\"fitness\":<-2..2>,\"appearance\":<-2..2>,\"skill\":<-1.5..1.5>}}.",
+            user_prompt(&ReflectRequest { view: req.view.clone(), reason: WakeReason::Weekly }),
+            req.wish
+        );
+        self.ask("improvise", &prompt, |c| {
+            let v = extract_json(c)?;
+            let n = |k: &str| as_f64(v.get(k)).unwrap_or(0.0);
+            let outcome = v.get("outcome").and_then(Value::as_str).unwrap_or("").trim().to_string();
+            if outcome.is_empty() {
+                bail!("no outcome");
+            }
+            Ok(Improvisation {
+                possible: v.get("possible").and_then(Value::as_bool).unwrap_or(true),
+                outcome,
+                cost_uah: n("cost_uah"),
+                income_uah: n("income_uah"),
+                hours: n("hours").max(0.25),
+                mood: n("mood") as f32,
+                energy: n("energy") as f32,
+                health: n("health") as f32,
+                fitness: n("fitness") as f32,
+                appearance: n("appearance") as f32,
+                skill: n("skill") as f32,
+            })
+        })
     }
 
     fn social(&self, req: &SocialRequest) -> Result<f64> {

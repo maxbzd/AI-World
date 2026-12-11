@@ -167,6 +167,8 @@ pub enum Primitive {
     Propose { who: ResidentId },
     /// End the relationship or marriage.
     Breakup,
+    /// Anything else a person might try: the arbiter says what plausibly happens, code bounds it.
+    Improvise { wish: String },
     Noop,
 }
 

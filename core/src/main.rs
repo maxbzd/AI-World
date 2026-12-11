@@ -229,6 +229,8 @@ fn main() -> Result<()> {
             let pack = Pack::load(&pack)?;
             let minds = build_minds(&m, &pack)?;
             let mut sim = Sim::open(&db, pack, Brain::mixed(minds, CacheMode::Record))?;
+            // Commit week by week: a long run with real models must not lose paid answers if it dies.
+            sim.chunk_days = Some(7);
             let from = sim.world.now;
             let target = match (until, months, days) {
                 (Some(s), None, None) => SimTime::parse(&s).with_context(|| format!("не разобрал дату '{s}', нужен формат ГГГГ-ММ-ДД"))?,
