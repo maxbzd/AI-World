@@ -50,7 +50,7 @@ pub fn news(world: &World, pack: &Pack, events: &[(i64, SimTime, Event)], quotes
                         match d {
                             Delta::FoundBusiness { id, name: bn, archetype, pitch, capital_minor, city: c, .. } => {
                                 let cap = *capital_minor as f64 / 100.0;
-                                push(&mut items, "company", "🏢", if cap >= 500_000.0 { 2 } else { 1 }, format!("{} открыл{} компанию «{}»", name(*rid), verb(sex(*rid), "", "а"), bn), format!("{} в городе {}. Стартовый капитал {}. {}", archetype, city(c), money(cap), pitch), vec![*rid], vec![*id]);
+                                push(&mut items, "company", "🏢", if cap >= 500_000.0 { 2 } else { 1 }, format!("{} открыл{} компанию «{}»", name(*rid), verb(sex(*rid), "", "а"), bn), format!("{} в городе {}. Стартовый капитал {}. {}", crate::i18n::archetype_ru(archetype), city(c), money(cap), pitch), vec![*rid], vec![*id]);
                             }
                             Delta::Stake { business, pct } => {
                                 push(&mut items, "invest", "💰", if *pct >= 0.15 { 2 } else { 1 }, format!("{} вложил{} в «{}»: доля {:.0}%", name(*rid), verb(sex(*rid), "ся", "ась"), biz(*business), pct * 100.0), String::new(), vec![*rid], vec![*business]);
@@ -77,14 +77,14 @@ pub fn news(world: &World, pack: &Pack, events: &[(i64, SimTime, Event)], quotes
                 }
             }
             Event::StatusLost { id, reason, city: c, .. } => {
-                push(&mut items, "legal", "🚫", 2, format!("{} вынужден{} вернуться в {}", name(*id), verb(sex(*id), "", "а"), city(c)), reason.clone(), vec![*id], vec![]);
+                push(&mut items, "legal", "🚫", 2, format!("{} вынужден{} вернуться в {}", name(*id), verb(sex(*id), "", "а"), city(c)), crate::i18n::reason_ru(reason), vec![*id], vec![]);
             }
             Event::Died { id, cause } => {
                 let age = who(*id).map(|r| r.age(*t)).unwrap_or(0);
-                push(&mut items, "death", "🕯", 3, format!("Умер{} {}, {} лет", verb(sex(*id), "", "ла"), name(*id), age), cause.clone(), vec![*id], vec![]);
+                push(&mut items, "death", "🕯", 3, format!("Умер{} {}, {} лет", verb(sex(*id), "", "ла"), name(*id), age), crate::i18n::reason_ru(cause), vec![*id], vec![]);
             }
             Event::BusinessClosed { id, reason } => {
-                push(&mut items, "company", "📉", 2, format!("Компания «{}» закрылась", biz(*id)), reason.clone(), world.businesses.get(id).map(|b| vec![b.owner]).unwrap_or_default(), vec![*id]);
+                push(&mut items, "company", "📉", 2, format!("Компания «{}» закрылась", biz(*id)), crate::i18n::reason_ru(reason), world.businesses.get(id).map(|b| vec![b.owner]).unwrap_or_default(), vec![*id]);
             }
             Event::CreatorIncome { id, amount_minor, followers } if *amount_minor >= 5_000_000 => {
                 push(&mut items, "social", "🎙", 2, format!("Блогер {} зарабатывает на спонсорах: {} за месяц", name(*id), money(*amount_minor as f64 / 100.0)), format!("{followers} подписчиков"), vec![*id], vec![]);
@@ -95,12 +95,7 @@ pub fn news(world: &World, pack: &Pack, events: &[(i64, SimTime, Event)], quotes
     // The exchange: a month with a big move of the index is news.
     let mut level = 1000.0f64;
     for i in 1..quotes.len() {
-        let prev: std::collections::BTreeMap<u32, i64> = quotes[i - 1].1.iter().copied().collect();
-        let rel: Vec<f64> = quotes[i].1.iter().filter_map(|(b, p)| prev.get(b).filter(|x| **x > 0).map(|x| *p as f64 / *x as f64)).collect();
-        if rel.is_empty() {
-            continue;
-        }
-        let ch = rel.iter().sum::<f64>() / rel.len() as f64 - 1.0;
+        let Some(ch) = crate::exchange::index_change(quotes, i) else { continue };
         level *= 1.0 + ch;
         if ch.abs() >= 0.04 {
             items.push(Item { seq: i64::MAX / 2 + i as i64, n: 0, t: quotes[i].0, kind: "market", icon: if ch > 0.0 { "📈" } else { "📉" }, importance: if ch.abs() >= 0.1 { 3 } else { 2 }, headline: format!("Индекс AIW {} на {:.1}%", if ch > 0.0 { "вырос" } else { "упал" }, ch.abs() * 100.0), body: format!("Уровень индекса {level:.0}, компаний на бирже: {}", quotes[i].1.len()), people: vec![], businesses: vec![] });

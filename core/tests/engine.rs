@@ -438,6 +438,8 @@ fn exchange_lists_every_company_and_the_newspaper_reports_the_world() {
     tickers.dedup();
     assert_eq!(tickers.len(), n, "tickers are unique");
     assert!(ex["index"]["series"].as_array().unwrap().len() == q.len());
+    let last = ex["index"]["level"].as_f64().unwrap();
+    assert!((100.0..=50_000.0).contains(&last), "the index stays a believable market index: {last}");
     let first = companies.iter().find(|c| c["status"] == "open").expect("an open company");
     let id = first["id"].as_u64().unwrap() as u32;
     let detail = exchange::company(&sim.world, &q, id).unwrap();

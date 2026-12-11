@@ -100,6 +100,7 @@ pub fn snapshot(sim: &Sim) -> Value {
                 "id": b.id,
                 "name": b.name,
                 "archetype": b.archetype,
+                "archetype_ru": aiworld_core::i18n::archetype_ru(&b.archetype),
                 "pitch": b.pitch,
                 "owner": b.owner,
                 "owner_name": name(b.owner),

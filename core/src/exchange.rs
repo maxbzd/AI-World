@@ -60,17 +60,35 @@ fn history(quotes: &[(SimTime, Vec<(u32, i64)>)], id: BusinessId) -> Vec<(SimTim
     quotes.iter().filter_map(|(t, p)| p.iter().find(|(b, _)| *b == id).map(|(_, m)| (*t, *m as f64 / 100.0))).collect()
 }
 
-/// Equal-weighted index, base 1000, chained month to month over companies quoted in both months.
+/// A company joins the index after this many month-end quotes, so a newborn shop whose price
+/// leaps from its start-up cash to its first real profit does not move the market.
+const SEASONING: usize = 3;
+
+/// Index change of one month: value-weighted over the seasoned companies quoted in both months,
+/// each one's move limited to a halving or a doubling.
+pub fn index_change(quotes: &[(SimTime, Vec<(u32, i64)>)], i: usize) -> Option<f64> {
+    if i == 0 {
+        return None;
+    }
+    let prev: BTreeMap<u32, i64> = quotes[i - 1].1.iter().copied().collect();
+    let (mut before, mut after) = (0.0, 0.0);
+    for (b, p) in &quotes[i].1 {
+        let seasoned = quotes[..i].iter().filter(|(_, ps)| ps.iter().any(|(x, _)| x == b)).count() >= SEASONING;
+        let Some(q) = prev.get(b).filter(|x| **x > 0 && seasoned) else { continue };
+        let w = *q as f64;
+        before += w;
+        after += w * (*p as f64 / w).clamp(0.5, 2.0);
+    }
+    if before > 0.0 { Some(after / before - 1.0) } else { None }
+}
+
+/// Index series, base 1000, chained month to month.
 fn index_series(quotes: &[(SimTime, Vec<(u32, i64)>)]) -> Vec<(String, f64)> {
     let mut out = vec![];
     let mut level = 1000.0;
-    for (i, (t, prices)) in quotes.iter().enumerate() {
-        if i > 0 {
-            let prev: BTreeMap<u32, i64> = quotes[i - 1].1.iter().copied().collect();
-            let rel: Vec<f64> = prices.iter().filter_map(|(b, p)| prev.get(b).filter(|x| **x > 0).map(|x| *p as f64 / *x as f64)).collect();
-            if !rel.is_empty() {
-                level *= rel.iter().sum::<f64>() / rel.len() as f64;
-            }
+    for (i, (t, _)) in quotes.iter().enumerate() {
+        if let Some(ch) = index_change(quotes, i) {
+            level *= 1.0 + ch;
         }
         out.push((t.date_string(), r2(level)));
     }
@@ -96,7 +114,7 @@ pub fn exchange(world: &World, quotes: &[(SimTime, Vec<(u32, i64)>)], limit_hist
         }
         let spark: Vec<f64> = h.iter().rev().take(limit_history).rev().map(|x| x.1).collect();
         rows.push(json!({
-            "id": b.id, "ticker": tk[&b.id], "name": b.name, "archetype": b.archetype, "city": b.city, "owner": b.owner,
+            "id": b.id, "ticker": tk[&b.id], "name": b.name, "archetype": b.archetype, "archetype_ru": crate::i18n::archetype_ru(&b.archetype), "city": b.city, "owner": b.owner,
             "status": if b.open { "open" } else { "delisted" }, "price": r2(price), "change_1m": r2(change_1m * 100.0), "change_total": r2(since * 100.0),
             "market_cap": r2(cap), "shares": SHARES, "revenue_month": b.revenue_last as f64 / 100.0, "profit_month": b.profit_last as f64 / 100.0,
             "pe": if b.profit_last > 0 { Some(r2(cap / (b.profit_last as f64 / 100.0 * 12.0))) } else { None::<f64> },
@@ -127,7 +145,7 @@ pub fn company(world: &World, quotes: &[(SimTime, Vec<(u32, i64)>)], id: Busines
     let mut holders: Vec<Value> = vec![json!({"id": b.owner, "name": name(b.owner), "pct": r2(owner_pct), "role": "основатель", "value": r2(price * SHARES * owner_pct / 100.0)})];
     holders.extend(b.stakes.iter().map(|(r, s)| json!({"id": r, "name": name(*r), "pct": r2(*s as f64 * 100.0), "role": "инвестор", "value": r2(price * SHARES * *s as f64)})));
     Some(json!({
-        "id": b.id, "ticker": tk[&b.id], "name": b.name, "archetype": b.archetype, "pitch": b.pitch, "city": b.city, "district": b.district,
+        "id": b.id, "ticker": tk[&b.id], "name": b.name, "archetype": b.archetype, "archetype_ru": crate::i18n::archetype_ru(&b.archetype), "pitch": b.pitch, "city": b.city, "district": b.district,
         "owner": {"id": b.owner, "name": name(b.owner)}, "open": b.open, "founded": b.founded.date_string(), "closed": b.closed.map(|t| t.date_string()),
         "price": r2(price), "shares": SHARES, "market_cap": r2(if b.open { price * SHARES } else { 0.0 }),
         "cash": b.cash_minor as f64 / 100.0, "revenue_month": b.revenue_last as f64 / 100.0, "profit_month": b.profit_last as f64 / 100.0,

@@ -8,6 +8,7 @@ pub mod dossier;
 pub mod events;
 pub mod exchange;
 pub mod news;
+pub mod i18n;
 pub mod judge;
 pub mod legal;
 pub mod llm;
