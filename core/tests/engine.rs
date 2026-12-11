@@ -891,7 +891,7 @@ fn asking_ahead_in_parallel_does_not_change_the_world() {
     };
     let (d0, counts0, stats0, t0) = run(0);
     assert_eq!(stats0, (0, 0));
-    for k in [3usize, 6, 8, 12, 24] {
+    for k in [4usize, 6, 8, 12, 24] {
         let (d1, counts1, (made, used), t1) = run(k);
         println!("ahead {k:2}: {t1:>8.2?} (sequential {t0:.2?}); fetched {made}, used {used} = {}%", used * 100 / made.max(1));
         assert_eq!(d0, d1, "the world must be identical with and without asking ahead (ahead = {k})");

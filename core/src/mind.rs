@@ -11,9 +11,9 @@ use crate::store::Store;
 use anyhow::{Result, bail};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
-use std::sync::Mutex;
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+use std::sync::{Arc, Condvar, Mutex};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NearbyView {
@@ -322,7 +322,8 @@ pub enum CacheMode {
     Replay,
 }
 
-pub struct Brain {
+/// The shared state of a `Brain`: what the background threads asking models ahead of time need.
+pub struct BrainCore {
     minds: Vec<Box<dyn Mind>>,
     mode: CacheMode,
     /// The strong model that writes characters (otherwise the first mind does).
@@ -330,11 +331,22 @@ pub struct Brain {
     /// Consecutive failures of each mind and how many calls were skipped while it was benched.
     fails: Vec<AtomicU32>,
     skips: Vec<AtomicU32>,
-    /// Keys of answers fetched ahead of time and not yet used, and the counters that tell how well
-    /// the guesses held up.
-    spec: Mutex<HashSet<String>>,
+    /// Questions being asked ahead of their turn, by cache key.
+    flights: Mutex<HashMap<String, Arc<Flight>>>,
+    /// Questions asked ahead, and how many of those answers were used by the resident's own turn.
     spec_made: AtomicU64,
     spec_used: AtomicU64,
+}
+
+pub struct Brain {
+    core: Arc<BrainCore>,
+}
+
+impl std::ops::Deref for Brain {
+    type Target = BrainCore;
+    fn deref(&self) -> &BrainCore {
+        &self.core
+    }
 }
 
 /// A mind that fails this many calls in a row is benched: its residents are answered by the other
@@ -343,57 +355,25 @@ pub struct Brain {
 const BENCH_AFTER_FAILS: u32 = 6;
 const BENCH_PROBE_EVERY: u32 = 20;
 
-/// A model call worth making ahead of time: the request exactly as the cache will key it.
-pub struct SpecJob {
-    key: String,
+/// A reflection being asked of a model on a background thread, before its resident's turn.
+struct Flight {
     req_json: String,
-    resident: ResidentId,
-}
-
-/// The answer to a `SpecJob`, ready to be filed in the call cache by the thread that owns the store.
-pub struct SpecAnswer {
-    key: String,
-    served_by: String,
-    req_json: String,
-    resp_json: String,
+    /// (mind that answered, answer as JSON) or the reason it failed. `None` while still asking.
+    done: Mutex<Option<std::result::Result<(String, String), String>>>,
+    ready: Condvar,
 }
 
 fn call_key(mind: &str, kind: &str, req_json: &str) -> String {
     format!("{:016x}", fnv1a(format!("{mind}\n{kind}\n{req_json}").as_bytes()))
 }
 
-impl Brain {
-    pub fn new(mind: Box<dyn Mind>, mode: CacheMode) -> Self {
-        Self::mixed(vec![mind], mode)
-    }
-
-    /// Several minds share the population: resident `id` is served by mind `(id - 1) % n`,
-    /// which makes "same person, different brain" experiments a matter of configuration.
-    pub fn mixed(minds: Vec<Box<dyn Mind>>, mode: CacheMode) -> Self {
-        assert!(!minds.is_empty(), "a brain needs at least one mind");
-        let n = minds.len();
-        Brain {
-            minds,
-            mode,
-            caster: None,
-            fails: (0..n).map(|_| AtomicU32::new(0)).collect(),
-            skips: (0..n).map(|_| AtomicU32::new(0)).collect(),
-            spec: Mutex::new(HashSet::new()),
-            spec_made: AtomicU64::new(0),
-            spec_used: AtomicU64::new(0),
-        }
-    }
-
+impl BrainCore {
     fn mind_index(&self, resident: ResidentId) -> usize {
         (resident as usize).saturating_sub(1) % self.minds.len()
     }
 
     fn mind_for(&self, resident: ResidentId) -> &dyn Mind {
         self.minds[self.mind_index(resident)].as_ref()
-    }
-
-    pub fn usage(&self) -> Vec<(String, Usage)> {
-        self.minds.iter().filter_map(|m| m.usage().map(|u| (m.name().to_string(), u))).collect()
     }
 
     /// Asks the resident's own mind; if it fails (rate limit, broken format) the others are tried in
@@ -424,6 +404,35 @@ impl Brain {
             }
         }
     }
+}
+
+impl Brain {
+    pub fn new(mind: Box<dyn Mind>, mode: CacheMode) -> Self {
+        Self::mixed(vec![mind], mode)
+    }
+
+    /// Several minds share the population: resident `id` is served by mind `(id - 1) % n`,
+    /// which makes "same person, different brain" experiments a matter of configuration.
+    pub fn mixed(minds: Vec<Box<dyn Mind>>, mode: CacheMode) -> Self {
+        assert!(!minds.is_empty(), "a brain needs at least one mind");
+        let n = minds.len();
+        Brain {
+            core: Arc::new(BrainCore {
+                minds,
+                mode,
+                caster: None,
+                fails: (0..n).map(|_| AtomicU32::new(0)).collect(),
+                skips: (0..n).map(|_| AtomicU32::new(0)).collect(),
+                flights: Mutex::new(HashMap::new()),
+                spec_made: AtomicU64::new(0),
+                spec_used: AtomicU64::new(0),
+            }),
+        }
+    }
+
+    pub fn usage(&self) -> Vec<(String, Usage)> {
+        self.minds.iter().filter_map(|m| m.usage().map(|u| (m.name().to_string(), u))).collect()
+    }
 
     fn cached<Q: Serialize, R: Serialize + DeserializeOwned>(
         &self,
@@ -443,10 +452,20 @@ impl Brain {
             if stored_req != req_json {
                 bail!("model-call cache key collision for {kind} {key}");
             }
-            if self.spec.lock().unwrap().remove(&key) {
-                self.spec_used.fetch_add(1, Ordering::Relaxed);
-            }
             return Ok(serde_json::from_str(&resp)?);
+        }
+        // The same question may already be on its way: wait for that answer instead of asking again.
+        let flight = self.flights.lock().unwrap().remove(&key);
+        if let Some(f) = flight {
+            let mut done = f.done.lock().unwrap();
+            while done.is_none() {
+                done = f.ready.wait(done).unwrap();
+            }
+            if let Some(Ok((served_by, resp_json))) = done.take() {
+                store.llm_put(&key, kind, &served_by, &req_json, &resp_json)?;
+                self.spec_used.fetch_add(1, Ordering::Relaxed);
+                return Ok(serde_json::from_str(&resp_json)?);
+            }
         }
         if self.mode == CacheMode::Replay {
             bail!("replay miss: {kind} {key} is not in the recorded model calls; request: {}", req_json.chars().take(6000).collect::<String>());
@@ -458,38 +477,61 @@ impl Brain {
         Ok(resp)
     }
 
-    /// Decides whether a weekly reflection is worth asking for ahead of time: only when the call is
-    /// cacheable, the world is recording, and the answer is not already in the cache. Reads the store
-    /// but never writes it, so it runs on the thread that owns the store.
-    pub fn plan_reflect(&self, store: &Store, req: &ReflectRequest) -> Result<Option<SpecJob>> {
-        let mind = self.mind_for(req.view.id);
+    /// Starts asking a weekly reflection of its model on a background thread, so the answer is
+    /// there (or on its way) when the resident's turn comes. Does nothing when the call is not
+    /// cacheable, the world is replaying, or the question is already answered or on its way. The
+    /// answer is filed under the exact request: a resident whose world changed in the meantime
+    /// builds a different request, misses it, and is asked afresh, so asking ahead can waste a call
+    /// but never changes what happens. Returns whether a question was started.
+    pub fn start_reflect(&self, store: &Store, req: ReflectRequest) -> Result<bool> {
+        let resident = req.view.id;
+        let mind = self.mind_for(resident);
         if !mind.cacheable() || self.mode == CacheMode::Replay {
-            return Ok(None);
+            return Ok(false);
         }
-        let req_json = serde_json::to_string(req)?;
+        let req_json = serde_json::to_string(&req)?;
         let key = call_key(mind.name(), "reflect", &req_json);
         if store.llm_get(&key)?.is_some() {
-            return Ok(None);
+            return Ok(false);
         }
-        Ok(Some(SpecJob { key, req_json, resident: req.view.id }))
-    }
-
-    /// Makes the model call for a `SpecJob`. Touches no store, so many can run on threads at once.
-    pub fn run_reflect_job(&self, job: &SpecJob, req: &ReflectRequest) -> Result<SpecAnswer> {
-        let (resp, served_by) = self.call_with_fallback(job.resident, "reflect", |m| m.reflect(req))?;
-        Ok(SpecAnswer { key: job.key.clone(), served_by, req_json: job.req_json.clone(), resp_json: serde_json::to_string(&resp)? })
-    }
-
-    /// Files a fetched-ahead answer in the call cache. When the resident later asks the very same
-    /// question the answer is found there, exactly as if it had been asked in turn.
-    pub fn accept(&self, store: &Store, a: SpecAnswer) -> Result<()> {
-        store.llm_put(&a.key, "reflect", &a.served_by, &a.req_json, &a.resp_json)?;
-        self.spec.lock().unwrap().insert(a.key);
+        let flight = Arc::new(Flight { req_json, done: Mutex::new(None), ready: Condvar::new() });
+        {
+            let mut flights = self.flights.lock().unwrap();
+            if flights.contains_key(&key) {
+                return Ok(false);
+            }
+            flights.insert(key, flight.clone());
+        }
         self.spec_made.fetch_add(1, Ordering::Relaxed);
+        let core = self.core.clone();
+        std::thread::spawn(move || {
+            let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                core.call_with_fallback(resident, "reflect", |m| m.reflect(&req)).and_then(|(resp, served_by)| Ok((served_by, serde_json::to_string(&resp)?))).map_err(|e| format!("{e:#}"))
+            }))
+            .unwrap_or_else(|_| Err("the call panicked".to_string()));
+            *flight.done.lock().unwrap() = Some(outcome);
+            flight.ready.notify_all();
+        });
+        Ok(true)
+    }
+
+    /// Waits for every question still on its way and files the answers nobody asked for in the
+    /// call cache: they were paid for, and a later run of the same world will find them.
+    pub fn finish_flights(&self, store: &Store) -> Result<()> {
+        let flights: Vec<(String, Arc<Flight>)> = self.flights.lock().unwrap().drain().collect();
+        for (key, f) in flights {
+            let mut done = f.done.lock().unwrap();
+            while done.is_none() {
+                done = f.ready.wait(done).unwrap();
+            }
+            if let Some(Ok((served_by, resp_json))) = done.take() {
+                store.llm_put(&key, "reflect", &served_by, &f.req_json, &resp_json)?;
+            }
+        }
         Ok(())
     }
 
-    /// (answers fetched ahead, how many of them were used).
+    /// (questions asked ahead, how many of the answers were used).
     pub fn spec_stats(&self) -> (u64, u64) {
         (self.spec_made.load(Ordering::Relaxed), self.spec_used.load(Ordering::Relaxed))
     }
@@ -504,7 +546,7 @@ impl Brain {
 
     /// Chooses the model that writes characters.
     pub fn set_caster(&mut self, mind: Box<dyn Mind>) {
-        self.caster = Some(mind);
+        Arc::get_mut(&mut self.core).expect("the caster is chosen before the brain is shared").caster = Some(mind);
     }
 
     pub fn create_character(&self, store: &Store, req: &crate::casting::CharacterRequest) -> Result<Portrait> {

@@ -84,7 +84,7 @@ pub struct Sim {
     /// 0 asks one at a time. Answers land in the call cache under the exact request, so the world
     /// that results is the same either way; only the waiting changes.
     pub prefetch: usize,
-    prefetch_left: usize,
+    asked_ahead: BTreeSet<(ResidentId, SimTime)>,
 }
 
 /// Children do not reflect: they live with their parents until this age.
@@ -102,7 +102,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
-        Sim { world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, prefetch_left: 0 }
+        Sim { world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -216,6 +216,7 @@ impl Sim {
                 }
                 Err(e) => {
                     self.store.rollback()?;
+                    self.finish_questions();
                     return Err(e.context(format!(
                         "run failed in the month after {}; that month was rolled back (model answers already received are kept), reopen the world to continue",
                         self.world.now.date_string()
@@ -223,7 +224,20 @@ impl Sim {
                 }
             }
         }
+        self.finish_questions();
         Ok(self.stats.clone())
+    }
+
+    /// Files the answers of questions that were asked ahead but not needed.
+    fn finish_questions(&mut self) {
+        if self.prefetch == 0 {
+            return;
+        }
+        self.asked_ahead.clear();
+        if self.store.begin().is_ok() {
+            let _ = self.brain.finish_flights(&self.store);
+            let _ = self.store.commit();
+        }
     }
 
     /// The player acts as God on people. Committed at once, as an event like any other.
@@ -379,10 +393,8 @@ impl Sim {
                 }
                 TaskKind::Reflect(reason) => {
                     if reason == WakeReason::Weekly && self.prefetch > 0 {
-                        if self.prefetch_left == 0 {
-                            self.prefetch_batch(task, until);
-                        }
-                        self.prefetch_left = self.prefetch_left.saturating_sub(1);
+                        self.top_up_questions(task, until);
+                        self.asked_ahead.remove(&(task.id, task.at));
                     }
                     self.reflect(task.at, task.id, reason)?;
                     let alive = self.world.residents.get(&task.id).map(|r| r.alive).unwrap_or(false);
@@ -561,52 +573,33 @@ impl Sim {
         self.world.residents.get(&id).map(|r| r.alive && r.age(t) >= REFLECT_FROM_AGE && !r.deployed && !r.jail_until.is_some_and(|u| u > t)).unwrap_or(false)
     }
 
-    /// Asks the models, all at once, the questions the next weekly reflections will most likely
-    /// put to them: this task and the ones queued behind it. Each question is built from the world
-    /// as it is now. If an earlier resident's turn changes what a later resident sees, the later
-    /// request differs, misses the cache and is asked again in its turn, so a wrong guess costs one
-    /// extra call and never changes what happens. Different providers run side by side; each
-    /// provider's own rate limit still applies.
-    fn prefetch_batch(&mut self, current: Task, until: SimTime) {
+    /// Keeps the questions of the next `prefetch` weekly reflections on their way to the models.
+    /// Each is built once, from the world as it is when it enters the window, and asked on its own
+    /// thread; different providers answer side by side and each provider's rate limit still
+    /// applies. When a resident's turn comes the answer is usually waiting. If something that
+    /// happened in between changes what the resident sees, the request differs, misses, and is
+    /// asked in turn, so a wrong guess costs one extra call and never changes what happens.
+    fn top_up_questions(&mut self, current: Task, until: SimTime) {
         let mut tasks = vec![current];
         let mut rest: Vec<Task> = self.queue.iter().map(|r| r.0).filter(|t| t.at <= until && t.kind == TaskKind::Reflect(WakeReason::Weekly)).collect();
         rest.sort();
         tasks.extend(rest.into_iter().take(self.prefetch.saturating_sub(1)));
-        self.prefetch_left = tasks.len();
-
         let (saved_price, saved_now) = (self.world.price_level, self.world.now);
-        let mut jobs = Vec::new();
         for t in &tasks {
-            if !self.can_reflect(t.id, t.at) {
+            if !self.asked_ahead.insert((t.id, t.at)) || !self.can_reflect(t.id, t.at) {
                 continue;
             }
             self.world.now = t.at;
             self.world.price_level = self.pack.inflation_at(t.at);
             let mut view = self.world.view(t.id, t.at);
             view.destinations = crate::legal::destinations(&self.pack, &self.world.residents[&t.id], t.at, 8);
-            let req = ReflectRequest { view, reason: WakeReason::Weekly };
-            if let Ok(Some(job)) = self.brain.plan_reflect(&self.store, &req) {
-                jobs.push((job, req));
-            }
+            let _ = self.brain.start_reflect(&self.store, ReflectRequest { view, reason: WakeReason::Weekly });
         }
         self.world.price_level = saved_price;
         self.world.now = saved_now;
-        if jobs.len() < 2 {
-            return;
-        }
-        let brain = &self.brain;
-        let answers: Vec<_> = std::thread::scope(|s| {
-            let handles: Vec<_> = jobs.iter().map(|(job, req)| s.spawn(move || brain.run_reflect_job(job, req))).collect();
-            handles.into_iter().map(|h| h.join()).collect()
-        });
-        for a in answers {
-            if let Ok(Ok(a)) = a {
-                let _ = self.brain.accept(&self.store, a);
-            }
-        }
     }
 
-    /// (answers fetched ahead, how many of them were used).
+    /// (questions asked ahead, how many of the answers were used).
     pub fn prefetch_stats(&self) -> (u64, u64) {
         self.brain.spec_stats()
     }

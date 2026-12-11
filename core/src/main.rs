@@ -120,7 +120,7 @@ enum Cmd {
         days: Option<i64>,
         /// Сколько ближайших недельных размышлений спрашивать у моделей одновременно (0: по одному).
         /// Результат мира не меняется, быстрее идёт только ожидание ответов.
-        #[arg(long, default_value_t = 6)]
+        #[arg(long, default_value_t = 5)]
         parallel: usize,
         #[command(flatten)]
         m: MindArgs,
