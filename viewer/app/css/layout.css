@@ -26,7 +26,7 @@ body.sb-collapsed #app { grid-template-columns: var(--sidebar-w-collapsed) minma
 .sb-foot { padding: var(--s-2); border-top: 1px solid var(--line); display: flex; align-items: center; gap: var(--s-2); }
 .sb-foot .btn { flex: none; }
 .sb-foot .ver { color: var(--text-3); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body.sb-collapsed .brand-name, body.sb-collapsed .nav-group, body.sb-collapsed .nav a span.lbl, body.sb-collapsed .nav a .badge, body.sb-collapsed .sb-foot .ver { display: none; }
+body.sb-collapsed .brand-name, body.sb-collapsed .nav-group, body.sb-collapsed .nav a span.nl, body.sb-collapsed .nav a .badge, body.sb-collapsed .sb-foot .ver { display: none; }
 body.sb-collapsed .nav-group { display: block; height: 1px; padding: 0; margin: var(--s-3) var(--s-3); background: var(--line); font-size: 0; }
 body.sb-collapsed .brand { padding: 0; justify-content: center; }
 body.sb-collapsed .nav a { justify-content: center; padding: 0; }
@@ -43,7 +43,7 @@ body.sb-collapsed .nav a.on::before { left: -8px; }
 .tb-search { height: 34px; width: 260px; flex: none; display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2) 0 var(--s-3); border-radius: var(--r-2); background: var(--bg-inset); border: 1px solid var(--line-2); color: var(--text-3); transition: border-color var(--t-fast), color var(--t-fast); }
 .tb-search:hover { border-color: var(--line-3); color: var(--text-2); }
 .tb-search svg { width: 15px; height: 15px; }
-.tb-search span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-search > span:first-of-type { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb-spacer { flex: 1; min-width: 0; }
 
 /* время */
@@ -58,7 +58,7 @@ body.sb-collapsed .nav a.on::before { left: -8px; }
 .timebox .speed:hover:not(:disabled) { background: var(--bg-4); color: var(--text); }
 .timebox .speed svg { width: 10px; height: 10px; }
 .timebox.busy { border-color: var(--accent-line); }
-.run-state { display: none; align-items: center; gap: var(--s-2); padding: 0 var(--s-2) 0 var(--s-1); font-size: var(--fs-sm); color: var(--accent-hi); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.run-state { display: none; align-items: center; gap: var(--s-2); position: absolute; top: calc(100% + 8px); right: 0; padding: 7px 12px; background: #1b212d; border: 1px solid var(--accent-line); border-radius: var(--r-2); box-shadow: var(--shadow-2); z-index: 30; font-size: var(--fs-sm); color: var(--accent-hi); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .timebox.busy .run-state { display: inline-flex; }
 .conn { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--text-3); white-space: nowrap; padding: 0 var(--s-1); }
 .conn i { width: 8px; height: 8px; border-radius: 50%; background: var(--pos); box-shadow: 0 0 0 3px rgba(73, 198, 143, .15); }
@@ -110,12 +110,12 @@ body.sb-collapsed .nav a.on::before { left: -8px; }
 }
 @media (max-width: 1000px) {
   #app { grid-template-columns: var(--sidebar-w-collapsed) minmax(0, 1fr) !important; }
-  .brand-name, .nav-group, .nav a span.lbl, .nav a .badge, .sb-foot .ver { display: none; }
+  .brand-name, .nav-group, .nav a span.nl, .nav a .badge, .sb-foot .ver { display: none; }
   .nav-group { display: block; height: 1px; padding: 0; margin: var(--s-3); background: var(--line); font-size: 0; }
   .brand { padding: 0; justify-content: center; }
   .nav a { justify-content: center; padding: 0; }
   .sb-foot { justify-content: center; }
-  .tb-search span, .tb-search .kbd { display: none; }
+  .tb-search > span { display: none; }
   .tb-search { width: 34px; padding: 0; justify-content: center; }
   .timebox .speed span, .god-btn span { display: none; }
   #topbar { gap: var(--s-3); padding: 0 var(--s-4); }
@@ -124,3 +124,7 @@ body.sb-collapsed .nav a.on::before { left: -8px; }
   .g2, .g3 { grid-template-columns: minmax(0, 1fr); }
   .tb-date .s { display: none; }
 }
+
+#page-host { min-height: 100%; }
+#view.fill #page-host { height: 100%; min-height: 0; }
+.nav-group:first-child { } body.sb-collapsed .nav-group:first-child { display: none; }

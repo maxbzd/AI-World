@@ -1,0 +1,60 @@
+// Глобальные ящики справа: досье жителя и карточка компании. Управляются маршрутом (?r=… / ?c=…).
+import { bus, R } from '../core/store.js';
+import { route, closeDrawer, drawerBack, drawerDepth } from '../core/router.js';
+import { icon } from './icons.js';
+import { mountResident } from './resident.js';
+import { mountCompany } from './company.js';
+import { godOpen } from './god.js';
+import { toast } from './toast.js';
+
+let scrim, panel, cur = null, restoreFocus = null;
+
+export function mountDrawers() {
+  scrim = document.createElement('div'); scrim.className = 'dr-scrim'; scrim.onclick = () => closeDrawer();
+  panel = document.createElement('aside'); panel.className = 'drawer'; panel.setAttribute('role', 'dialog'); panel.tabIndex = -1; panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Подробности');
+  panel.innerHTML = `<header class="dr-top">
+      <button class="btn ghost icon" data-dr="back" aria-label="Назад" data-tip="Назад">${icon('chevL')}</button>
+      <div class="dr-crumb" id="dr-crumb"></div>
+      <button class="btn ghost icon" data-dr="copy" aria-label="Копировать ссылку" data-tip="Копировать ссылку">${icon('link')}</button>
+      <button class="btn ghost icon" data-dr="close" aria-label="Закрыть" data-tip="Закрыть  Esc">${icon('close')}</button>
+    </header><div class="dr-body" id="dr-body"></div>`;
+  document.body.append(scrim, panel);
+  panel.addEventListener('click', e => {
+    const b = e.target.closest('[data-dr]'); if (!b) return;
+    const a = b.dataset.dr;
+    if (a === 'close') closeDrawer();
+    else if (a === 'back') drawerBack();
+    else if (a === 'copy') { navigator.clipboard?.writeText(location.href).then(() => toast.success('Ссылка скопирована'), () => toast.info('Скопируйте ссылку из адресной строки')); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (cur && !godOpen() && !document.querySelector('.modal-back, .menu')) { e.preventDefault(); closeDrawer(); }
+  });
+  bus.on('route', sync);
+  sync();
+}
+
+function sync() {
+  const want = route.c != null ? { t: 'c', id: route.c } : route.r != null ? { t: 'r', id: route.r } : null;
+  const same = cur && want && cur.t === want.t && cur.id === want.id;
+  if (same) { panel.querySelector('[data-dr=back]').hidden = drawerDepth() === 0; return; }
+  if (cur) { cur.view?.destroy?.(); cur = null; }
+  if (!want) {
+    panel.classList.remove('open'); scrim.classList.remove('open'); document.body.classList.remove('has-drawer');
+    panel.setAttribute('aria-hidden', 'true');
+    if (restoreFocus?.isConnected) restoreFocus.focus({ preventScroll: true }); restoreFocus = null;
+    return;
+  }
+  if (!panel.classList.contains('open')) restoreFocus = document.activeElement;
+  const body = panel.querySelector('#dr-body');
+  body.scrollTop = 0;
+  cur = { ...want, view: null };
+  panel.classList.toggle('wide', want.t === 'r');
+  panel.querySelector('[data-dr=back]').hidden = drawerDepth() === 0;
+  const crumb = panel.querySelector('#dr-crumb');
+  crumb.textContent = want.t === 'r' ? `Досье · №${want.id}` : `Компания · №${want.id}`;
+  cur.view = (want.t === 'r' ? mountResident : mountCompany)(body, want.id, { setTitle: t => { if (cur && cur.id === want.id) crumb.textContent = t; } });
+  panel.classList.add('open'); scrim.classList.add('open'); document.body.classList.add('has-drawer'); panel.removeAttribute('aria-hidden');
+  setTimeout(() => panel.focus({ preventScroll: true }), 30);
+}
+void R;

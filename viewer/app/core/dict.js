@@ -86,3 +86,13 @@ export const avatar = (name, size = 32, alive = true, showStatus = false) => {
   const ini = ((p[0]?.[0] || '?') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
   return `<i class="avatar${alive ? '' : ' dead'}" style="--h:${hueOf(name)};--s:${size}px">${esc(ini)}${showStatus ? '<b class="st"></b>' : ''}</i>`;
 };
+
+const ARCH_RE = new RegExp('\\b(' + Object.keys(ARCH).join('|') + ')\\b', 'g');
+const BODY_REASONS = [[/the owner gave up under market pressure/gi, 'владелец сдался под давлением рынка'], [/ran out of money/gi, 'закончились деньги']];
+/** Тексты новостей иногда содержат английские фразы и коды отраслей — приводим к русскому. */
+export const ruBody = s => {
+  let t = ruify(s).replace(ARCH_RE, m => archName(m).toLowerCase());
+  for (const [re, r] of BODY_REASONS) t = t.replace(re, r);
+  t = t.replace(/\s+start an? [^.]*$/i, '');
+  return t.replace(/^./, c => c.toUpperCase());
+};

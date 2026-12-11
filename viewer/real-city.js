@@ -1,5 +1,5 @@
-// AI World — city builder: packed OSM tiles (viewer/data/city/*.json, see scripts/fetch_osm_tiles.py)
-// -> land cover rasters, terrain (right-bank hills), the real Dnipro, buildings, roads, bridges, trees, lamps, landmarks.
+// AI World — city builder: packed OSM tiles (viewer/data/city/<id>/*.json, see scripts/fetch_osm_city.py)
+// -> land cover rasters, terrain, water, buildings, roads, bridges, trees, lamps, landmarks. Tiles are built nearest-the-camera first.
 import * as THREE from 'three';
 import * as SH from './real-shaders.js';
 

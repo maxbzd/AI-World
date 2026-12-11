@@ -93,7 +93,7 @@ export function ingestEvents(evs, live = true) {
 let wanted = new Set();
 const flush = debounce(() => {
   const w = [...wanted]; wanted = new Set();
-  for (const k of w) { R[k].dirty = true; if (R[k].subs.size) R[k].load(); }
+  for (const k of w) { R[k].dirty = true; if (R[k].subs.size || k === 'exchange' || k === 'news') R[k].load(); }
 }, 350);
 /** Пометить ресурсы устаревшими; те, что сейчас смотрят, перезагрузятся. */
 export function invalidate(...keys) {
