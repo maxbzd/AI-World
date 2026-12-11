@@ -42,7 +42,7 @@ fn d_attempts() -> u32 {
     6
 }
 
-#[derive(Deserialize, Clone, Debug)]
+#[derive(Deserialize, serde::Serialize, Clone, Debug)]
 pub struct ProviderConfig {
     pub name: String,
     pub base_url: String,
@@ -67,7 +67,7 @@ pub struct ProviderConfig {
     pub extra: Map<String, Value>,
     /// Minds with the same group name share one requests-per-minute limiter (for providers that
     /// count limits per key rather than per model).
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rate_group: Option<String>,
     /// Ask the model to judge social moves too. Off by default: a cheap heuristic does it.
     #[serde(default)]
@@ -75,11 +75,42 @@ pub struct ProviderConfig {
     /// Ask the model how well a new business idea fits the market (one small call per founding).
     #[serde(default = "yes")]
     pub assess_via_model: bool,
+    /// Costs money per call (a free tier is not enough): never chosen automatically.
+    #[serde(default)]
+    pub paid: bool,
+    /// Short human title for menus.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
 }
 
-#[derive(Deserialize)]
+/// Keys given by a host program (the desktop app keeps them in its settings file). They win over
+/// environment variables, so nothing secret ever has to be written to the process environment.
+static KEY_STORE: std::sync::RwLock<Option<std::collections::HashMap<String, String>>> = std::sync::RwLock::new(None);
+
+/// Replaces the whole key table (name of the key slot, e.g. `GROQ_API_KEY_2`, to the key).
+pub fn set_api_keys(keys: std::collections::HashMap<String, String>) {
+    *KEY_STORE.write().unwrap() = Some(keys);
+}
+
+/// The key for a slot: the table set by `set_api_keys` first, then the environment variable.
+pub fn api_key(slot: &str) -> String {
+    if let Some(k) = KEY_STORE.read().unwrap().as_ref().and_then(|m| m.get(slot)) {
+        if !k.trim().is_empty() {
+            return k.clone();
+        }
+    }
+    std::env::var(slot).unwrap_or_default()
+}
+
+#[derive(Deserialize, serde::Serialize)]
 struct ProvidersFile {
     mind: Vec<ProviderConfig>,
+}
+
+/// Writes a providers file (what a host program built from the catalogue and the user's keys).
+pub fn save_providers(path: &Path, minds: &[ProviderConfig]) -> Result<()> {
+    let text = toml::to_string(&ProvidersFile { mind: minds.to_vec() }).context("writing providers")?;
+    std::fs::write(path, text).with_context(|| format!("writing {}", path.display()))
 }
 
 pub fn load_providers(path: &Path) -> Result<Vec<ProviderConfig>> {
@@ -669,7 +700,7 @@ fn shared_slot(group: Option<&str>) -> Arc<Mutex<Instant>> {
     }
 }
 
-fn http_agent(timeout_secs: u64) -> ureq::Agent {
+pub fn http_agent(timeout_secs: u64) -> ureq::Agent {
     ureq::Agent::config_builder()
         .tls_config(TlsConfig::builder().root_certs(RootCerts::PlatformVerifier).build())
         .timeout_global(Some(Duration::from_secs(timeout_secs)))
@@ -680,7 +711,7 @@ fn http_agent(timeout_secs: u64) -> ureq::Agent {
 
 /// Asks the provider which models this key can use (`GET {base_url}/models`).
 pub fn list_models(cfg: &ProviderConfig) -> Result<Vec<String>> {
-    let key = std::env::var(&cfg.api_key_env).unwrap_or_default();
+    let key = api_key(&cfg.api_key_env);
     if key.trim().is_empty() {
         bail!("set the environment variable {} to the API key first", cfg.api_key_env);
     }
@@ -732,7 +763,7 @@ pub struct OpenAiCompat {
 
 impl OpenAiCompat {
     pub fn new(cfg: ProviderConfig, menu: &WorldMenu, log_path: Option<&Path>) -> Result<Self> {
-        let key = std::env::var(&cfg.api_key_env).unwrap_or_default();
+        let key = api_key(&cfg.api_key_env);
         if key.trim().is_empty() {
             bail!(
                 "mind '{}' needs the environment variable {} to hold its API key (PowerShell: $env:{}='...'; bash: export {}=...)",

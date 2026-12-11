@@ -496,7 +496,7 @@ fn love_lives_form_break_and_are_counted_honestly() {
     let (sim, _) = run_fresh(5, 120, d(2020, 1, 1));
     let w = &sim.world;
     // Couples are mutual, adult and consistent.
-    for r in w.residents.values().filter(|r| r.partner.is_some()) {
+    for r in w.residents.values().filter(|r| r.alive && r.partner.is_some()) {
         let p = &w.residents[&r.partner.unwrap()];
         assert_eq!(p.partner, Some(r.id), "a partner is mutual");
         assert!(r.age(w.now) >= 18 && p.age(w.now) >= 18, "only adults are couples");

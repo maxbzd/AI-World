@@ -608,3 +608,58 @@ impl Brain {
         self.cached(store, req.view.id, "social", req, |m| m.social(req))
     }
 }
+
+/// A made-up resident for a test question: checks that a key and a model work, and how fast.
+pub fn sample_view() -> ResidentView {
+    ResidentView {
+        id: 1,
+        name: "Olena Moroz".into(),
+        age: 34,
+        date: "2019-03-12".into(),
+        district: "podilskyi".into(),
+        cash_uah: 8400.0,
+        job: Some("teacher".into()),
+        mood: 42.0,
+        health: 78.0,
+        energy: 51.0,
+        fitness: 33.0,
+        appearance: 48.0,
+        skill: 30.0,
+        sex: Sex::Female,
+        traits: Traits { openness: 0.7, conscientiousness: 0.4, extraversion: 0.3, agreeableness: 0.6, neuroticism: 0.7 },
+        diary: vec!["2019-03-05: I wanted to 'go work out' -> trained 1.5h without a gym".into(), "2019-03-08: I wanted to 'get a haircut' -> could not afford haircut (363 UAH)".into()],
+        nearby: vec![NearbyView { id: 7, name: "Ihor Kovalenko".into(), closeness: 0.2 }],
+        owns: vec![],
+        followers: 12,
+        following: 3,
+        inbox: vec![InboxView { from_id: 7, from: "Ihor Kovalenko".into(), text: "Hi Olena, are you free for coffee on Saturday?".into(), date: "2019-03-11".into() }],
+        feed: vec![],
+        my_business: None,
+        employer: None,
+        openings: vec![],
+        funding_asks: vec![],
+        shops: vec![],
+        city: "kyiv".into(),
+        citizenship: "UA".into(),
+        languages: vec![("uk".into(), 1.0), ("en".into(), 0.4)],
+        legal: vec!["Citizen of UA; lives in kyiv.".into()],
+        knowledge: vec![],
+        destinations: vec![],
+        essence: String::new(),
+        intelligence: 0.0,
+        relationship: String::new(),
+        bank: vec![],
+        career: vec![],
+        family: vec![],
+        health_lines: vec![],
+        law_lines: vec![],
+        market: vec![],
+        works: vec![],
+        situation: vec![],
+        groups: vec![],
+        finance: vec!["Income: about 7000 UAH a month after tax from your employer (or pension); next payday 2019-03-15.".into(), "Regular costs: about 9500 UAH a month for housing (you rent) and food, charged on the 1st.".into()],
+        people: vec![],
+        threads: vec![],
+    }
+
+}

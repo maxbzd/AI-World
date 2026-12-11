@@ -1,0 +1,371 @@
+// AI World: меню игры (миры, настройки моделей и ключей, выгрузка, обновления).
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const plural = (n, a, b, c) => { const m = Math.abs(n) % 100, d = m % 10; return m > 10 && m < 20 ? c : d > 1 && d < 5 ? b : d === 1 ? a : c; };
+
+async function api(path, method = 'GET', body) {
+  const opt = { method, headers: { 'X-AIWorld': '1' } };
+  if (body !== undefined) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  let r;
+  try { r = await fetch('/app/api' + path, opt); } catch { throw new Error('Программа не отвечает. Возможно, она закрылась: запустите AI World заново.'); }
+  const t = await r.text();
+  let j = {}; try { j = t ? JSON.parse(t) : {}; } catch { /* not json */ }
+  if (!r.ok) { const e = new Error(j.error || ('Ошибка ' + r.status)); e.status = r.status; throw e; }
+  return j;
+}
+
+const IC = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  worlds: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>',
+  export: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>',
+  exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+  caret: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+};
+
+let ST = null;              // состояние программы
+let SET = null;             // настройки с сервера
+let draft = null;           // несохранённые правки настроек
+let page = 'home';
+let pollTimer = null;
+const extraSlots = {};      // сколько лишних пустых полей ключа открыл пользователь
+const open = new Set();     // раскрытые сервисы
+
+function toast(msg, kind = '') {
+  const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg; $('#toasts').append(t);
+  setTimeout(() => t.remove(), kind === 'bad' ? 9000 : 4200);
+}
+function busy(btn, on) { if (!btn) return; btn.disabled = on; if (on) { btn._h = btn.innerHTML; btn.innerHTML = '<i class="sp"></i> ' + btn.textContent; } else if (btn._h) btn.innerHTML = btn._h; }
+async function act(btn, fn) { busy(btn, true); try { return await fn(); } catch (e) { toast(e.message, 'bad'); } finally { busy(btn, false); } }
+
+function dialog({ title, body, ok = 'Да', cancel = 'Отмена', danger = false, input = null }) {
+  return new Promise(res => {
+    const m = $('#modal'); m.hidden = false;
+    m.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2><div class="muted" style="color:var(--text-2)">${body || ''}</div>${input ? `<div class="field" style="margin-top:14px"><input type="text" id="dlg-in" value="${esc(input.value || '')}" maxlength="60" placeholder="${esc(input.placeholder || '')}"></div>` : ''}<div class="acts"><button id="dlg-no">${esc(cancel)}</button><button id="dlg-ok" class="${danger ? 'danger' : 'primary'}">${esc(ok)}</button></div></div>`;
+    const done = v => { m.hidden = true; m.innerHTML = ''; document.removeEventListener('keydown', key); res(v); };
+    const key = e => { if (e.key === 'Escape') done(null); if (e.key === 'Enter' && input) $('#dlg-ok').click(); };
+    document.addEventListener('keydown', key);
+    $('#dlg-no').onclick = () => done(null);
+    $('#dlg-ok').onclick = () => done(input ? ($('#dlg-in').value.trim() || null) : true);
+    m.onclick = e => { if (e.target === m) done(null); };
+    (input ? $('#dlg-in') : $('#dlg-ok')).focus();
+  });
+}
+
+/* ---------- каркас ---------- */
+function nav() {
+  const w = ST?.world;
+  const items = [
+    w ? { id: 'play', label: 'Продолжить игру', icon: 'play', cls: 'go' } : { id: 'new', label: 'Новая игра', icon: 'plus', cls: 'go' },
+    { id: 'home', label: 'Главное меню', icon: 'home' },
+    ...(w ? [{ id: 'new', label: 'Новая игра', icon: 'plus' }] : []),
+    { id: 'worlds', label: 'Мои миры', icon: 'worlds' },
+    { id: 'settings', label: 'Настройки', icon: 'gear', badge: ST && ST.mode === 'models' && ST.n_minds === 0 ? '!' : '' },
+    { id: 'export', label: 'Выгрузка данных', icon: 'export' },
+    { id: 'about', label: 'О программе', icon: 'info', badge: ST?.update?.newer ? 'новая' : '' },
+    { sp: true },
+    { id: 'quit', label: 'Выход', icon: 'exit', cls: 'danger' },
+  ];
+  $('#nav').innerHTML = items.map(i => i.sp ? '<div class="sp"></div>' : `<a role="button" tabindex="0" data-go="${i.id}" class="${i.cls || ''} ${page === i.id ? 'on' : ''}">${IC[i.icon]}<span>${esc(i.label)}</span>${i.badge ? `<span class="badge">${esc(i.badge)}</span>` : ''}</a>`).join('');
+  $('#ver').textContent = ST ? 'v' + ST.version : '';
+  const c = $('#mode-chip');
+  if (ST) { c.className = 'chip ' + (ST.mode === 'models' ? (ST.n_minds ? 'ok' : 'bad') : 'warn'); c.textContent = ST.mode === 'models' ? (ST.n_minds ? 'ИИ: ' + ST.n_minds : 'нет моделей') : 'без ИИ'; }
+}
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) go(a.dataset.go); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-go]')) { e.preventDefault(); go(e.target.dataset.go); } });
+
+async function go(id) {
+  if (id === 'play') return playNow();
+  if (id === 'quit') return quit();
+  if (draft?.dirty && page === 'settings' && id !== 'settings') {
+    const ok = await dialog({ title: 'Несохранённые настройки', body: 'Вы изменили настройки, но не сохранили их. Уйти без сохранения?', ok: 'Уйти', cancel: 'Остаться', danger: true });
+    if (!ok) return;
+    draft = null;
+  }
+  page = id; location.hash = id; render();
+}
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== page && PAGES[h]) { page = h; render(); } });
+
+async function refreshState() { try { ST = await api('/state'); } catch (e) { if (!ST) toast(e.message, 'bad'); } nav(); }
+
+async function render() {
+  clearInterval(pollTimer);
+  await refreshState();
+  nav();
+  const p = PAGES[page] || PAGES.home;
+  const host = $('#page');
+  host.innerHTML = '';
+  await p(host);
+  if (page === 'home') pollTimer = setInterval(async () => { if ($('#modal').hidden) { const before = JSON.stringify([ST?.world, ST?.job]); await refreshState(); if (page === 'home' && JSON.stringify([ST?.world, ST?.job]) !== before) PAGES.home($('#page')); } }, 3000);
+}
+
+async function playNow() { window.location.href = '/'; }
+
+/* ---------- главная ---------- */
+async function home(host) {
+  const w = ST.world, j = ST.job;
+  let html = `<h1>Добро пожаловать</h1><p class="lead">Город, в котором каждый житель — отдельный ИИ со своими деньгами, делами и людьми. Вы наблюдаете, вмешиваетесь и изучаете, какие решения принимают модели.</p>`;
+  if (ST.update?.newer) html += `<div class="banner"><div><b>Вышла новая версия ${esc(ST.update.latest)}</b><div class="small muted">У вас ${esc(ST.version)}. Скачайте установщик и запустите его — он заменит старую версию, ваши миры и настройки останутся.</div></div><button class="primary" data-go="about" style="margin-left:auto">Подробнее</button></div>`;
+  if (ST.mode === 'mock') html += `<div class="banner"><div><b>Жителей сейчас ведёт встроенная простая логика</b><div class="small muted">Это бесплатно и работает без интернета, но решения однообразны. Чтобы за людей думали настоящие ИИ-модели, добавьте ключ в настройках.</div></div><button data-go="settings" style="margin-left:auto">Настроить модели</button></div>`;
+  else if (ST.n_minds === 0) html += `<div class="banner bad"><div><b>Режим «модели» включён, но нет ни одной готовой модели</b><div class="small muted">Добавьте API-ключ и отметьте хотя бы одну модель — иначе мир не запустится.</div></div><button class="primary" data-go="settings" style="margin-left:auto">Открыть настройки</button></div>`;
+  if (j && j.kind === 'cast') html += `<div class="card"><h2>Пишу характеры жителей…</h2><div class="progress"><i style="width:${j.total ? Math.round(100 * j.done / j.total) : 2}%"></i></div><p class="small muted">${j.finished ? (j.error ? '<span class="res bad">Ошибка: ' + esc(j.error) + '</span>' : 'Готово: описано ' + j.done) : `${j.done} из ${j.total || '…'} ${j.current ? '· ' + esc(j.current) : ''}`}</p>${j.finished ? '<button class="sm" id="job-ok">Понятно</button>' : ''}</div>`;
+  if (w) {
+    html += `<div class="card hero"><div class="row sp"><div><div class="chip ok" style="margin-bottom:8px">${w.running ? '⏵ идёт расчёт' : 'мир открыт'}</div><h1 style="margin:0">${esc(w.name)}</h1><div class="muted">Сейчас в мире: <b style="color:var(--text)">${esc(w.date || '—')}</b></div></div><div class="row"><div class="stat"><b>${w.residents ?? '—'}</b><span>жителей</span></div><div class="stat"><b>${(w.events ?? 0).toLocaleString('ru')}</b><span>событий</span></div></div></div><div class="row" style="margin-top:20px"><button class="primary" id="h-play">${IC.play} Продолжить игру</button><button id="h-close">Закрыть мир и вернуться</button><button data-go="export">Выгрузить всё</button></div></div>`;
+  } else {
+    html += `<div class="card hero"><h1 style="margin:0 0 6px">Начать</h1><p class="muted" style="margin:0 0 18px">Создайте новый мир — стартует 1 января 2019 года в Киеве — или откройте один из прежних.</p><div class="row"><button class="primary" data-go="new">${IC.plus} Новая игра</button><button data-go="worlds">Мои миры</button></div></div>`;
+  }
+  host.innerHTML = html;
+  $('#h-play')?.addEventListener('click', playNow);
+  $('#h-close')?.addEventListener('click', e => act(e.currentTarget, async () => { await api('/world/close', 'POST', {}); await render(); }));
+  $('#job-ok')?.addEventListener('click', async () => { await api('/job', 'DELETE'); render(); });
+}
+
+/* ---------- миры ---------- */
+async function worlds(host) {
+  host.innerHTML = '<h1>Мои миры</h1><p class="lead">Каждый мир — отдельный файл с полной историей. Миры можно копировать (в том числе «ветка с другой случайностью» — те же люди и то же прошлое, но дальше всё сложится иначе).</p><div id="wl"></div>';
+  const { worlds: list, current } = await api('/worlds');
+  const wl = $('#wl');
+  if (!list.length) { wl.innerHTML = `<div class="card empty"><b>Пока нет ни одного мира</b>Создайте первый — это займёт несколько секунд.<div style="margin-top:16px"><button class="primary" data-go="new">${IC.plus} Новая игра</button></div></div>`; return; }
+  wl.innerHTML = list.map(w => `<div class="card wcard ${w.open ? 'open' : ''}" data-id="${esc(w.id)}">
+    <div><div class="row" style="gap:8px"><h2 style="margin:0">${esc(w.name)}</h2>${w.open ? '<span class="chip ok">открыт</span>' : ''}${w.parent ? '<span class="chip info">копия</span>' : ''}</div>
+    <div class="muted small" style="margin-top:4px">В мире: <b style="color:var(--text-2)">${esc(w.date || '—')}</b> · ${w.residents ?? '?'} ${plural(w.residents || 0, 'житель', 'жителя', 'жителей')}${w.alive != null && w.alive !== w.residents ? ` (живых ${w.alive})` : ''} · ${(w.events || 0).toLocaleString('ru')} событий · ${w.size_mb} МБ · создан ${esc(w.created_text)} UTC</div></div>
+    <div class="acts"><button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="export">Выгрузить</button><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></div>`).join('');
+  wl.onclick = async e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const id = b.closest('[data-id]').dataset.id, w = list.find(x => x.id === id);
+    const a = b.dataset.a;
+    if (a === 'play') return act(b, async () => { await api(`/worlds/${id}/open`, 'POST', {}); window.location.href = '/'; });
+    if (a === 'export') { exportTarget = id; return go('export'); }
+    if (a === 'dup' || a === 'fork') {
+      const name = await dialog({ title: a === 'dup' ? 'Копия мира' : 'Ветка с другой случайностью', body: a === 'dup' ? 'Точная копия на сегодняшний день. Дальше копия живёт сама по себе.' : 'Те же люди и то же прошлое, но дальше случайность пойдёт иначе: удобно сравнивать, что получится.', ok: 'Создать', input: { value: w.name + (a === 'dup' ? ' (копия)' : ' (ветка)') } });
+      if (!name) return;
+      return act(b, async () => { await api(`/worlds/${id}/duplicate`, 'POST', { name, reseed: a === 'fork' }); toast('Готово', 'ok'); render(); });
+    }
+    if (a === 'ren') { const name = await dialog({ title: 'Название мира', body: '', ok: 'Сохранить', input: { value: w.name } }); if (!name) return; return act(b, async () => { await api(`/worlds/${id}/rename`, 'POST', { name }); render(); }); }
+    if (a === 'cast') {
+      if (ST.mode !== 'models') return toast('Для этого нужны модели: включите режим «Языковые модели» и добавьте ключ в настройках.', 'bad');
+      const ok = await dialog({ title: 'Написать характеры жителей?', body: 'Первая из выбранных моделей напишет каждому жителю характер, внешность и биографию — по одному запросу на человека. Это тратит запросы вашего ключа (для 40 жителей — 40 запросов). Можно прервать, закрыв программу: потом продолжится с того же места. Мир должен быть закрыт.', ok: 'Начать' });
+      if (!ok) return;
+      return act(b, async () => { await api(`/worlds/${id}/cast`, 'POST', { brief: 'realistic' }); toast('Запущено: ход работы на главной странице', 'ok'); go('home'); });
+    }
+    if (a === 'del') {
+      const ok = await dialog({ title: `Удалить «${w.name}»?`, body: 'Мир и вся его история будут удалены без возможности вернуть. Если там есть что-то ценное, сначала сделайте выгрузку.', ok: 'Удалить навсегда', danger: true });
+      if (!ok) return;
+      return act(b, async () => { await api(`/worlds/${id}`, 'DELETE'); toast('Удалено', 'ok'); render(); });
+    }
+  };
+}
+
+/* ---------- новая игра ---------- */
+async function newWorld(host) {
+  host.innerHTML = `<h1>Новая игра</h1><p class="lead">Киев, 1 января 2019 года. Жителей создаёт генератор по реальной статистике: возраст, профессия, район, зарплата, семья.</p>
+  <div class="card"><div class="field"><label for="nw-name">Название мира</label><input type="text" id="nw-name" maxlength="60" value="Киев 2019"></div>
+  <div class="field"><label for="nw-n">Жителей: <b id="nw-nv">40</b></label><input type="range" id="nw-n" min="10" max="150" step="5" value="40"><div class="small muted">Больше людей — богаче город и дольше (и дороже, если играют модели) идёт каждый день. 40 — хорошее начало.</div></div>
+  <details><summary>Дополнительно</summary><div class="field" style="margin-top:8px"><label for="nw-seed">Зерно случайности (число, можно не заполнять)</label><input type="number" id="nw-seed" placeholder="случайное" min="0"><div class="small muted">Одинаковое зерно и число жителей дают одинаковых людей.</div></div></details></div>
+  <div class="card"><h3>Кто будет думать за жителей</h3><p class="small muted" style="margin:0 0 10px">${ST.mode === 'models' ? (ST.n_minds ? `Языковые модели: ${ST.n_minds} ${plural(ST.n_minds, 'подключение', 'подключения', 'подключений')}. Жители разделятся между ними.` : '<span class="res bad">Модели включены, но нет ни одной готовой — мир не откроется. Добавьте ключ в настройках.</span>') : 'Сейчас — встроенная простая логика (бесплатно). Модели можно подключить в настройках в любой момент, мир не придётся создавать заново.'}</p><button data-go="settings" class="sm">Изменить в настройках</button></div>
+  <div class="row"><button class="primary" id="nw-go">${IC.plus} Создать и открыть</button></div>`;
+  $('#nw-n').oninput = e => { $('#nw-nv').textContent = e.target.value; };
+  $('#nw-go').onclick = e => act(e.currentTarget, async () => {
+    const seed = $('#nw-seed').value.trim();
+    await api('/worlds', 'POST', { name: $('#nw-name').value, residents: +$('#nw-n').value, seed: seed ? +seed : undefined, open: true });
+    window.location.href = '/';
+  });
+}
+
+/* ---------- настройки ---------- */
+function freshDraft() {
+  draft = { keys: {}, mode: SET.mode, paid_ok: SET.paid_ok, parallel: SET.parallel, browser: SET.browser, idle_minutes: SET.idle_minutes, check_updates: SET.check_updates, enabled: null, custom: JSON.parse(JSON.stringify(SET.custom)), dirty: false };
+}
+function markDirty() { draft.dirty = true; const b = $('#savebar'); if (b) b.hidden = false; }
+const slotName = (base, n) => n <= 1 ? base : `${base}_${n}`;
+const customSlot = name => 'CUSTOM_' + name.toUpperCase().replace(/[^A-Z0-9]/g, '_') + '_API_KEY';
+const isOn = m => draft.enabled ? draft.enabled.has(m.name) : m.enabled;
+
+async function settingsPage(host) {
+  SET = await api('/settings');
+  if (!draft) freshDraft();
+  const s = SET;
+  host.innerHTML = `<h1>Настройки</h1><p class="lead">Здесь выбирается, кто думает за жителей, и вставляются API-ключи. Ключи хранятся только на этом компьютере (в папке данных программы) и никогда не попадают в выгрузку.</p>
+  <div class="card"><h2>Кто думает за жителей</h2><div class="choice" id="mode">
+    <button class="opt ${draft.mode === 'mock' ? 'on' : ''}" data-mode="mock"><b>Без моделей (демо)</b><span>Встроенная простая логика. Бесплатно, без интернета и ключей. Решения скромнее и однообразнее.</span></button>
+    <button class="opt ${draft.mode === 'models' ? 'on' : ''}" data-mode="models"><b>Языковые модели (ИИ)</b><span>Каждым жителем думает настоящая модель. Нужен хотя бы один ключ. Жители делятся между всеми подключёнными моделями и ключами.</span></button></div></div>
+  <div id="svcs"></div>
+  <div class="card"><h2>Своя модель</h2><p class="small muted" style="margin:0 0 12px">Любой сервис с «OpenAI-совместимым» API: адрес вида <span class="mono">https://…/v1</span>, имя модели и ключ. Подойдут и локальные (например, LM Studio: <span class="mono">http://localhost:1234/v1</span>).</p>
+    <div id="custom-list"></div>
+    <details><summary>Добавить свою модель</summary><div class="grid two" style="margin-top:10px">
+      <div class="field"><label>Короткое имя (латиница)</label><input type="text" id="c-name" placeholder="my-model" maxlength="40"></div>
+      <div class="field"><label>Имя модели у сервиса</label><input type="text" id="c-model" placeholder="gpt-4o-mini"></div>
+      <div class="field"><label>Адрес API</label><input type="url" id="c-url" placeholder="https://api.example.com/v1"></div>
+      <div class="field"><label>Запросов в минуту</label><input type="number" id="c-rpm" value="10" min="1" max="600"></div>
+      <div class="field" style="grid-column:1/-1"><label>Ключ (если нужен)</label><input type="password" id="c-key" autocomplete="off" placeholder="вставьте ключ"></div></div>
+      <button id="c-add" class="sm">Добавить</button></details></div>
+  <div class="card"><h2>Скорость и расходы</h2>
+    <label class="check"><input type="checkbox" id="paid" ${draft.paid_ok ? 'checked' : ''}><span>Разрешить платные модели<small>Модели с пометкой «платная» тратят деньги. Пока галочки нет, они не используются, даже если включены в списке.</small></span></label>
+    <div class="field"><label for="par">Спрашивать у моделей заранее: <b id="parv">${draft.parallel}</b> запросов одновременно</label><input type="range" id="par" min="0" max="20" value="${draft.parallel}"><div class="small muted">Результат мира не меняется, быстрее идёт только ожидание ответов. 0 — по одному. У бесплатных тарифов большие значения упираются в лимиты ключа.</div></div></div>
+  <div class="card"><h2>Программа</h2>
+    <div class="field"><label for="brw">Где открывать игру</label><select id="brw"><option value="app" ${draft.browser === 'app' ? 'selected' : ''}>Отдельное окно (Edge или Chrome без вкладок)</option><option value="browser" ${draft.browser === 'browser' ? 'selected' : ''}>Вкладка браузера по умолчанию</option></select></div>
+    <div class="field"><label for="idle">Закрываться сама через (минут), если окон нет и ничего не считается</label><input type="number" id="idle" min="1" max="1440" value="${draft.idle_minutes}"></div>
+    <label class="check"><input type="checkbox" id="upd" ${draft.check_updates ? 'checked' : ''}><span>Проверять наличие новой версии<small>Один запрос к GitHub раз в несколько часов. Программа ничего не скачивает сама.</small></span></label></div>
+  <div class="savebar" id="savebar" ${draft.dirty ? '' : 'hidden'}><span>Есть несохранённые изменения</span><span class="row"><button id="rev">Отменить</button><button class="primary" id="sv">Сохранить</button></span></div>`;
+  renderServices();
+  renderCustom();
+
+  $('#mode').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; draft.mode = b.dataset.mode; document.querySelectorAll('#mode .opt').forEach(x => x.classList.toggle('on', x === b)); markDirty(); };
+  $('#paid').onchange = e => { draft.paid_ok = e.target.checked; markDirty(); renderServices(); };
+  $('#par').oninput = e => { draft.parallel = +e.target.value; $('#parv').textContent = e.target.value; markDirty(); };
+  $('#brw').onchange = e => { draft.browser = e.target.value; markDirty(); };
+  $('#idle').onchange = e => { draft.idle_minutes = Math.max(1, +e.target.value || 10); markDirty(); };
+  $('#upd').onchange = e => { draft.check_updates = e.target.checked; markDirty(); };
+  $('#rev').onclick = () => { draft = null; render(); };
+  $('#sv').onclick = e => act(e.currentTarget, saveDraft);
+  $('#c-add').onclick = () => {
+    const name = $('#c-name').value.trim(), url = $('#c-url').value.trim(), model = $('#c-model').value.trim();
+    if (!/^[A-Za-z0-9._-]+$/.test(name)) return toast('Имя: латиница, цифры, - _ .', 'bad');
+    if (!/^https?:\/\//.test(url) || !model) return toast('Нужны адрес (https://…) и имя модели', 'bad');
+    if (draft.custom.some(c => c.name === name) || SET.services.some(x => x.models.some(m => m.name === name))) return toast('Такое имя уже есть', 'bad');
+    draft.custom.push({ name, title: name, base_url: url, model, rpm: +$('#c-rpm').value || 10, max_tokens: 3000 });
+    const key = $('#c-key').value.trim(); if (key) draft.keys[customSlot(name)] = key;
+    if (draft.enabled) draft.enabled.add(name);
+    markDirty(); toast('Добавлено — нажмите «Сохранить»', 'ok'); renderCustom();
+    ['c-name', 'c-url', 'c-model', 'c-key'].forEach(i => { $('#' + i).value = ''; });
+  };
+}
+
+function renderCustom() {
+  $('#custom-list').innerHTML = draft.custom.map((c, i) => `<div class="model"><div class="m"><b>${esc(c.name)}</b><div>${esc(c.model)} · ${esc(c.base_url)} · ${c.rpm}/мин</div></div><button class="sm danger" data-del="${i}">Убрать</button></div>`).join('');
+  $('#custom-list').onclick = e => { const b = e.target.closest('[data-del]'); if (!b) return; const c = draft.custom[+b.dataset.del]; draft.keys[customSlot(c.name)] = ''; draft.custom.splice(+b.dataset.del, 1); markDirty(); renderCustom(); };
+}
+
+function renderServices() {
+  const s = SET, host = $('#svcs');
+  host.innerHTML = '<h2 style="margin:22px 0 10px">Модели и ключи</h2><p class="small muted" style="margin:-4px 0 14px">Откройте сервис, вставьте ключ, нажмите «Проверить». Можно вставить несколько ключей одного сервиса (с разных аккаунтов): тогда жители делятся между ними, и лимиты бесплатных тарифов складываются.</p>' + s.services.map(sv => {
+    const slots = [];
+    for (let n = 1; n <= s.max_keys; n++) { const set = sv.keys[n - 1].set; const typed = draft.keys[slotName(sv.env, n)]; if (set || typed) slots.push(n); }
+    let empties = 1 + (extraSlots[sv.env] || 0);
+    for (let n = 1; n <= s.max_keys && empties > 0; n++) if (!slots.includes(n)) { slots.push(n); empties--; }
+    slots.sort((a, b) => a - b);
+    const nKeys = sv.keys.filter((k, i) => (draft.keys[slotName(sv.env, i + 1)] ?? (k.set ? 'x' : '')) !== '').length;
+    const on = sv.models.filter(m => isOn(m) && (!m.paid || draft.paid_ok)).length;
+    return `<div class="card svc ${open.has(sv.env) ? 'open' : ''}" data-env="${esc(sv.env)}">
+      <div class="svc-h"><span class="t">${esc(sv.title)}</span>${nKeys ? `<span class="chip ok">${nKeys} ${plural(nKeys, 'ключ', 'ключа', 'ключей')}</span>` : '<span class="chip">нет ключа</span>'}${nKeys && on ? `<span class="chip info">моделей включено: ${on}</span>` : ''}<span class="caret">${IC.caret}</span></div>
+      <div class="svc-b">${sv.note ? `<p class="small muted">${esc(sv.note)}</p>` : ''}${sv.url ? `<p class="small"><a href="${esc(sv.url)}" target="_blank" rel="noopener noreferrer">Получить ключ на сайте сервиса ↗</a></p>` : ''}
+      ${slots.map(n => { const k = sv.keys[n - 1], slot = slotName(sv.env, n), t = draft.keys[slot]; return `<div class="keyrow" data-slot="${slot}" data-n="${n}"><span class="n">${n}</span><input type="password" autocomplete="off" spellcheck="false" placeholder="${t === '' ? 'будет удалён' : k.set ? '•••••••• ' + (k.tail || '') + ' (введите, чтобы заменить)' : 'вставьте ключ'}" value="${t && t !== '' ? esc(t) : ''}" aria-label="Ключ ${n} сервиса ${esc(sv.title)}"><button class="sm" data-a="test">Проверить</button><button class="sm danger ghost" data-a="rm" ${(k.set || t) ? '' : 'disabled'}>Удалить</button><div class="res small"></div></div>`; }).join('')}
+      ${slots.length < s.max_keys ? `<button class="sm ghost" data-a="more">+ ещё один ключ</button>` : ''}
+      <div style="margin-top:14px"><h3>Модели</h3>${sv.models.map(m => `<label class="model" style="margin:0;cursor:pointer;font-weight:400;color:var(--text)"><input type="checkbox" data-model="${esc(m.name)}" ${isOn(m) ? 'checked' : ''} ${m.paid && !draft.paid_ok ? 'disabled' : ''}><span class="m"><b>${esc(m.name)}</b> ${m.paid ? '<span class="chip warn">платная</span>' : '<span class="chip ok">бесплатная</span>'}<div>${esc(m.model)} · ${m.rpm}/мин</div></span></label>`).join('')}</div></div></div>`;
+  }).join('');
+  host.onclick = async e => {
+    const card = e.target.closest('.svc'); if (!card) return;
+    const env = card.dataset.env;
+    if (e.target.closest('.svc-h')) { card.classList.toggle('open'); card.classList.contains('open') ? open.add(env) : open.delete(env); return; }
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'more') { extraSlots[env] = (extraSlots[env] || 0) + 1; return renderServices(); }
+    const row = b.closest('.keyrow');
+    if (a === 'rm') { draft.keys[row.dataset.slot] = ''; markDirty(); return renderServices(); }
+    if (a === 'test') {
+      const res = $('.res', row);
+      const sv = SET.services.find(x => x.env === env);
+      const m = sv.models.find(x => isOn(x) && !x.paid) || sv.models.find(x => !x.paid) || sv.models[0];
+      res.className = 'res small'; res.textContent = 'Проверяю…';
+      busy(b, true);
+      try {
+        if (draft.dirty || Object.keys(draft.keys).length) await saveDraft(true);
+        const r = await api('/settings/test', 'POST', { name: m.name, key: +row.dataset.n });
+        res.className = 'res small ' + (r.ok ? 'ok' : 'bad');
+        res.textContent = r.ok ? `✓ Работает: ${m.name}, ответ за ${(r.ms / 1000).toFixed(1)} с` : '✗ ' + (r.error || 'ошибка');
+      } catch (err) { res.className = 'res small bad'; res.textContent = '✗ ' + err.message; }
+      finally { busy(b, false); }
+    }
+  };
+  host.onchange = e => {
+    const mc = e.target.closest('[data-model]');
+    if (mc) { if (!draft.enabled) draft.enabled = new Set(SET.services.flatMap(x => x.models).filter(m => m.enabled).map(m => m.name)); mc.checked ? draft.enabled.add(mc.dataset.model) : draft.enabled.delete(mc.dataset.model); markDirty(); return; }
+  };
+  host.oninput = e => {
+    const row = e.target.closest('.keyrow'); if (!row || e.target.tagName !== 'INPUT') return;
+    draft.keys[row.dataset.slot] = e.target.value.trim(); markDirty();
+  };
+}
+
+async function saveDraft(quiet = false) {
+  const patch = { keys: {}, mode: draft.mode, paid_ok: draft.paid_ok, parallel: draft.parallel, browser: draft.browser, idle_minutes: draft.idle_minutes, check_updates: draft.check_updates, custom: draft.custom };
+  for (const [k, v] of Object.entries(draft.keys)) patch.keys[k] = v;
+  if (draft.enabled) patch.enabled = [...draft.enabled];
+  const r = await api('/settings', 'POST', patch);
+  SET = r;
+  const keepEnabled = draft.enabled, dirty = false;
+  freshDraft(); draft.enabled = keepEnabled; draft.dirty = dirty;
+  await refreshState();
+  const bar = $('#savebar'); if (bar) bar.hidden = true;
+  if (!quiet) { toast(r.world_reopened ? 'Сохранено. Открытый мир перезапущен с новыми настройками.' : 'Сохранено', 'ok'); if (page === 'settings') renderServices(); }
+}
+
+/* ---------- выгрузка ---------- */
+let exportTarget = null;
+async function exportPage(host) {
+  host.innerHTML = '<h1>Выгрузка данных</h1><p class="lead">Одним файлом: все диалоги и встречи, мысли и действия каждого жителя, деньги, таблицы, поведение моделей. Отправьте этот файл на разбор — по нему видно всё, что произошло.</p><div id="ex"></div>';
+  const [{ worlds: list, current }, ex] = await Promise.all([api('/worlds'), api('/exports')]);
+  const target = exportTarget && list.some(w => w.id === exportTarget) ? exportTarget : (current || list[0]?.id);
+  const el = $('#ex');
+  if (!list.length) { el.innerHTML = '<div class="card empty"><b>Выгружать пока нечего</b>Сначала создайте мир и поиграйте.</div>'; return; }
+  el.innerHTML = `<div class="card"><div class="field"><label for="ex-w">Какой мир</label><select id="ex-w">${list.map(w => `<option value="${esc(w.id)}" ${w.id === target ? 'selected' : ''}>${esc(w.name)} — ${esc(w.date || '')}</option>`).join('')}</select></div>
+    <label class="check"><input type="checkbox" id="ex-db" checked><span>Приложить сам файл мира<small>Тогда всю историю можно воспроизвести точь-в-точь. Файл больше, но так надёжнее.</small></span></label>
+    <label class="check"><input type="checkbox" id="ex-calls"><span>Полный журнал запросов к моделям<small>Каждый вопрос модели и её ответ. Без галочки — выборка примерно из 300 запросов. Файл может стать заметно больше.</small></span></label>
+    <p class="small muted">API-ключи в выгрузку не попадают. Если в мире есть люди, которых вы описывали сами, их описания будут в файле.</p>
+    <button class="primary" id="ex-go">${IC.export} Выгрузить всё</button><div id="ex-res" style="margin-top:14px"></div></div>
+    <div class="card"><div class="row sp"><h2 style="margin:0">Прежние выгрузки</h2><button class="sm" id="ex-open">Открыть папку</button></div><div id="ex-list" style="margin-top:8px"></div></div>`;
+  const renderList = list => { $('#ex-list').innerHTML = list.exports.length ? `<table><tr><th>Файл</th><th>Размер</th><th>Когда (UTC)</th><th></th></tr>${list.exports.map(f => `<tr><td class="mono">${esc(f.file)}</td><td>${f.size_mb} МБ</td><td>${esc(f.time)}</td><td style="text-align:right;white-space:nowrap"><a class="btn sm" href="${esc(f.url)}" download>Скачать</a> <button class="sm danger ghost" data-del="${esc(f.file)}">Удалить</button></td></tr>`).join('')}</table>` : '<p class="muted small">Пока ничего нет.</p>'; };
+  renderList(ex);
+  $('#ex-list').onclick = async e => { const b = e.target.closest('[data-del]'); if (!b) return; if (!await dialog({ title: 'Удалить выгрузку?', body: esc(b.dataset.del), ok: 'Удалить', danger: true })) return; await act(b, async () => { await api('/exports/' + encodeURIComponent(b.dataset.del), 'DELETE'); renderList(await api('/exports')); }); };
+  $('#ex-open').onclick = () => api('/open-folder', 'POST', { what: 'exports' }).catch(e => toast(e.message, 'bad'));
+  $('#ex-go').onclick = e => act(e.currentTarget, async () => {
+    $('#ex-res').innerHTML = '<span class="muted">Собираю архив… для большого мира это может занять минуту.</span>';
+    const r = await api('/export', 'POST', { world: $('#ex-w').value, include_db: $('#ex-db').checked, full_calls: $('#ex-calls').checked });
+    $('#ex-res').innerHTML = `<div class="banner ok" style="margin:0"><div><b>Готово: ${esc(r.file)}</b><div class="small muted">${r.size_mb} МБ · лежит в папке выгрузок</div></div><span class="row" style="margin-left:auto"><a class="btn primary" href="${esc(r.url)}" download>Скачать</a><button id="ex-show">Показать в папке</button></span></div>`;
+    $('#ex-show').onclick = () => api('/open-folder', 'POST', { what: 'exports' });
+    renderList(await api('/exports'));
+  });
+}
+
+/* ---------- о программе ---------- */
+async function about(host) {
+  host.innerHTML = `<h1>О программе</h1><p class="lead">AI World ${esc(ST.version)} · работает на вашем компьютере, наружу данные не отправляет (кроме запросов к тем моделям, ключи которых вы вставили).</p>
+  <div class="card"><div class="row sp"><h2 style="margin:0">Обновления</h2><button id="u-check">Проверить сейчас</button></div><div id="u-res" style="margin-top:12px" class="muted">Нажмите «Проверить сейчас».</div></div>
+  <div class="card"><h2>Как обновить и как удалить</h2><ul class="small" style="color:var(--text-2);padding-left:18px;margin:0"><li><b>Обновить:</b> скачайте новый установщик (кнопка выше) и запустите. Он закроет старую версию и заменит её. Ваши миры и настройки лежат отдельно и не пропадают.</li><li><b>Удалить:</b> «Параметры Windows → Приложения → AI World → Удалить». Установщик спросит, удалять ли и ваши миры с настройками.${ST.portable ? '' : ''}</li><li><b>Портативная версия (zip):</b> просто распакуйте в любую папку; всё хранится рядом, в папке <span class="mono">UserData</span>. Удалить — стереть папку целиком.</li></ul></div>
+  <div class="card"><h2>Папки</h2><table><tr><td>Данные (миры, настройки)</td><td class="mono">${esc(ST.data_dir)}</td><td><button class="sm" data-open="data">Открыть</button></td></tr><tr><td>Выгрузки</td><td class="mono">…/exports</td><td><button class="sm" data-open="exports">Открыть</button></td></tr><tr><td>Журналы</td><td class="mono">…/logs</td><td><button class="sm" data-open="logs">Открыть</button></td></tr><tr><td>Программа</td><td></td><td><button class="sm" data-open="install">Открыть</button></td></tr></table></div>
+  <div class="card"><div class="row sp"><h2 style="margin:0">Журнал программы</h2><button class="sm" id="lg">Показать</button></div><pre class="log" id="lgv" hidden></pre></div>`;
+  host.onclick = e => { const b = e.target.closest('[data-open]'); if (b) api('/open-folder', 'POST', { what: b.dataset.open }).catch(err => toast(err.message, 'bad')); };
+  $('#lg').onclick = async e => { const r = await api('/log'); const p = $('#lgv'); p.hidden = false; p.textContent = r.log || '(пусто)'; p.scrollTop = p.scrollHeight; e.target.hidden = true; };
+  const showU = u => {
+    const el = $('#u-res');
+    if (!u.ok) { el.innerHTML = `<span class="res bad">Не удалось проверить: ${esc(u.error || '')}</span>`; return; }
+    if (u.dev_build) { el.innerHTML = 'Это сборка разработчика: сравнение версий недоступно.'; return; }
+    if (u.newer) el.innerHTML = `<div class="banner" style="margin:0"><div><b>Доступна версия ${esc(u.latest)}</b> <span class="muted">(у вас ${esc(u.current)})</span>${u.notes ? `<details><summary>Что нового</summary><pre class="log">${esc(u.notes)}</pre></details>` : ''}</div><span class="row" style="margin-left:auto">${u.download ? `<a class="btn primary" href="${esc(u.download)}">Скачать установщик</a>` : ''}<a class="btn" href="${esc(u.page || '#')}" target="_blank" rel="noopener noreferrer">Страница релиза</a></span></div>`;
+    else el.innerHTML = `<span class="res ok">✓ У вас последняя версия (${esc(u.current)}).</span> <span class="muted small">Проверено ${esc(u.checked || '')} UTC</span>`;
+  };
+  $('#u-check').onclick = e => act(e.currentTarget, async () => { showU(await api('/update?force=1')); await refreshState(); });
+  if (ST.update) showU(ST.update);
+}
+
+async function quit() {
+  const running = ST?.world?.running;
+  const ok = await dialog({ title: 'Выйти из AI World?', body: running ? 'Сейчас идёт расчёт мира. Если выйти, последняя неоконченная неделя расчёта пропадёт (всё остальное сохранено).' : 'Миры и настройки сохранены. Программа закроется.', ok: 'Выйти', danger: !!running });
+  if (!ok) return;
+  try { await api('/quit', 'POST', { force: !!running }); } catch (e) { if (e.status === 409) { try { await api('/quit', 'POST', { force: true }); } catch { /* closing */ } } }
+  clearInterval(pollTimer);
+  document.body.innerHTML = '<div style="height:100%;display:grid;place-items:center;text-align:center;color:#a7aebe;font:16px system-ui"><div><div style="font-size:26px;color:#e9ebf1;margin-bottom:8px">AI World закрыт</div>Это окно можно закрыть.</div></div>';
+}
+
+const PAGES = { home, worlds, new: newWorld, settings: settingsPage, export: exportPage, about };
+
+(async () => {
+  const h = location.hash.slice(1);
+  if (h && PAGES[h]) page = h;
+  const b = document.createElement('script'); b.src = 'hb.js'; document.head.append(b);
+  await render();
+  // Раз в сутки сама проверяет обновления (если не отключено), не мешая работе.
+  if (ST?.check_updates && !ST.update) api('/update').then(async () => { await refreshState(); }).catch(() => {});
+})();

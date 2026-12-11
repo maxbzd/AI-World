@@ -516,7 +516,13 @@ impl MockMind {
                 return vec![Primitive::Transfer { to: n.id, amount_minor: 50_000 }];
             }
         }
-        if has_word(&s, "meet") || has_word(&s, "call") || has_word(&s, "talk") {
+        if has_word(&s, "meet") {
+            if let Some(n) = named {
+                return vec![Primitive::Meet { who: n.id, place: "a cafe".into() }];
+            }
+            return vec![];
+        }
+        if has_word(&s, "call") || has_word(&s, "talk") {
             if let Some(n) = named {
                 return vec![
                     Primitive::Say { to: n.id, text: format!("Hi {}, do you have time to meet this week?", n.name) },

@@ -1,5 +1,6 @@
 // Иконки: инлайновый SVG (24x24, штрих currentColor). Без иконочных шрифтов.
 const P = {
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   overview: '<rect x="3" y="3" width="7.5" height="9" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.8"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="1.8"/><rect x="3" y="15" width="7.5" height="6" rx="1.8"/>',
   world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9z"/>',
   people: '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.4-3.8 3-6 6.2-6s5.8 2.2 6.2 6"/><path d="M16.2 4.9a3.2 3.2 0 0 1 0 6.2"/><path d="M18 14.3c2 .7 3.4 2.6 3.7 5.7"/>',

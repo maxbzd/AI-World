@@ -29,7 +29,7 @@ pub struct Config {
 }
 
 /// Work for the simulation thread: a closure over the sim, whose answer goes back as JSON.
-type Job = Box<dyn FnOnce(&mut aiworld_core::sim::Sim) -> Result<Value, (StatusCode, String)> + Send>;
+pub type Job = Box<dyn FnOnce(&mut aiworld_core::sim::Sim) -> Result<Value, (StatusCode, String)> + Send>;
 
 enum Cmd {
     Query(Job, oneshot::Sender<Result<Value, (StatusCode, String)>>),
@@ -46,7 +46,13 @@ pub struct AppState {
 }
 
 /// Errors are rendered as `{"error": "..."}` with the right status.
-pub struct ApiError(StatusCode, String);
+pub struct ApiError(pub StatusCode, pub String);
+
+impl std::fmt::Display for ApiError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.1)
+    }
+}
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
@@ -96,13 +102,13 @@ impl AppState {
         Ok(AppState { paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
     }
 
-    async fn snapshot(&self) -> Result<Value, ApiError> {
+    pub async fn snapshot(&self) -> Result<Value, ApiError> {
         let (r, rx) = oneshot::channel();
         self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
         rx.await.map_err(|_| internal("simulation thread is gone"))
     }
 
-    async fn query(&self, job: Job) -> Result<Value, ApiError> {
+    pub async fn query(&self, job: Job) -> Result<Value, ApiError> {
         let (r, rx) = oneshot::channel();
         self.tx.send(Cmd::Query(job, r)).map_err(|_| internal("simulation thread is gone"))?;
         rx.await.map_err(|_| internal("simulation thread is gone"))?.map_err(|(c, m)| ApiError(c, m))
@@ -121,7 +127,7 @@ impl AppState {
     }
 
     /// Runs the world and pushes the results to every WebSocket client.
-    async fn do_run(&self, spec: RunSpec) -> Result<Value, ApiError> {
+    pub async fn do_run(&self, spec: RunSpec) -> Result<Value, ApiError> {
         if self.running.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
             return Err(ApiError(StatusCode::CONFLICT, "a run is already in progress".into()));
         }
@@ -264,6 +270,10 @@ async fn api_news(State(s): State<AppState>, Query(q): Query<NewsQuery>) -> Resu
     Ok(Json(s.query(Box::new(move |sim| adapter::news(sim, limit, min).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e)))).await?))
 }
 
+async fn api_usage(State(s): State<AppState>) -> Result<Json<Value>, ApiError> {
+    Ok(Json(s.query(Box::new(|sim| Ok(adapter::usage(sim)))).await?))
+}
+
 async fn api_exchange(State(s): State<AppState>) -> Result<Json<Value>, ApiError> {
     Ok(Json(s.query(Box::new(|sim| adapter::exchange(sim).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e)))).await?))
 }
@@ -363,7 +373,29 @@ async fn ws_session(s: AppState, mut sock: WebSocket) {
 }
 
 pub fn build_app(cfg: &Config) -> anyhow::Result<Router> {
+    Ok(build_app_with_state(cfg)?.0)
+}
+
+impl AppState {
+    /// True while a run is in progress.
+    pub fn is_running(&self) -> bool {
+        self.running.load(Ordering::SeqCst)
+    }
+
+    /// Game date and event count of the world, for a host's status line.
+    pub async fn status(&self) -> Result<Value, ApiError> {
+        let (r, rx) = oneshot::channel();
+        self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
+        let w = rx.await.map_err(|_| internal("simulation thread is gone"))?;
+        let head = self.db(events_db::last_seq).await?;
+        Ok(json!({"date": w["date"], "residents": w["residents"].as_array().map(|a| a.len()).unwrap_or(0), "events": head, "running": self.is_running()}))
+    }
+}
+
+/// The same router, plus a handle for driving runs from the host program.
+pub fn build_app_with_state(cfg: &Config) -> anyhow::Result<(Router, AppState)> {
     let state = AppState::new(cfg)?;
+    let handle = state.clone();
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::predicate(|o: &HeaderValue, _| o.to_str().is_ok_and(origin_allowed)))
         .allow_methods([axum::http::Method::GET, axum::http::Method::POST, axum::http::Method::OPTIONS])
@@ -379,6 +411,7 @@ pub fn build_app(cfg: &Config) -> anyhow::Result<Router> {
         .route("/api/people", post(api_add_person))
         .route("/api/news", get(api_news))
         .route("/api/exchange", get(api_exchange))
+        .route("/api/usage", get(api_usage))
         .route("/api/company/{id}", get(api_company))
         .route("/api/{*rest}", any(api_not_found))
         .route("/ws", get(ws_handler))
@@ -390,7 +423,7 @@ pub fn build_app(cfg: &Config) -> anyhow::Result<Router> {
             tracing::warn!("static dir {} does not exist, not serving files", dir.display());
         }
     }
-    Ok(app.layer(cors))
+    Ok((app.layer(cors), handle))
 }
 
 /// Serves until the listener's task is dropped. The listener should be bound to 127.0.0.1.

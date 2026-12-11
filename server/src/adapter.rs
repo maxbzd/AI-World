@@ -30,10 +30,31 @@ pub enum RunError {
     Failed(String),
 }
 
+/// Who thinks for the residents, chosen by a host program (the desktop app) instead of the environment.
+#[derive(Clone, Debug)]
+pub struct MindChoice {
+    pub spec: String,
+    pub providers: PathBuf,
+    pub log: Option<PathBuf>,
+    /// How many upcoming weekly reflections are asked of the models at once (0: one by one).
+    pub parallel: usize,
+}
+
+static CHOICE: std::sync::RwLock<Option<MindChoice>> = std::sync::RwLock::new(None);
+
+/// Sets (or clears) the choice every world opened from now on uses. Without one the server reads
+/// the environment variables below.
+pub fn set_mind_choice(c: Option<MindChoice>) {
+    *CHOICE.write().unwrap() = c;
+}
+
 /// Who thinks for the residents is chosen with environment variables, so the server's own
 /// interface stays unchanged: AIWORLD_MIND (`mock`, a name from providers.toml, or `mix:a,b`),
 /// AIWORLD_PROVIDERS (default providers.toml), AIWORLD_LLM_LOG (optional raw-answer log file).
 fn brain(pack: &Pack) -> anyhow::Result<Brain> {
+    if let Some(c) = CHOICE.read().unwrap().clone() {
+        return aiworld_core::llm::build_brain(&c.spec, &c.providers, pack, c.log.as_deref(), CacheMode::Record);
+    }
     let spec = std::env::var("AIWORLD_MIND").unwrap_or_else(|_| "mock".into());
     let providers = PathBuf::from(std::env::var("AIWORLD_PROVIDERS").unwrap_or_else(|_| "providers.toml".into()));
     let log = std::env::var("AIWORLD_LLM_LOG").ok().map(PathBuf::from);
@@ -46,6 +67,11 @@ pub fn open_sim(db: &Path, pack_dir: &Path) -> anyhow::Result<Sim> {
     let mut sim = Sim::open(db, pack, b)?;
     // Commit a week at a time so a browser can follow a slow run and a failure loses at most a week.
     sim.chunk_days = Some(7);
+    sim.prefetch = match CHOICE.read().unwrap().as_ref() {
+        Some(c) if c.spec != "mock" => c.parallel,
+        Some(_) => 0,
+        None => std::env::var("AIWORLD_PARALLEL").ok().and_then(|v| v.parse().ok()).unwrap_or(0),
+    };
     Ok(sim)
 }
 
@@ -265,4 +291,14 @@ pub fn add_person(sim: &mut Sim, body: &Value) -> Result<Value, String> {
     };
     let id = sim.add_person(spec).map_err(|e| format!("{e:#}"))?;
     Ok(json!({"ok": true, "id": id, "date": sim.world.now.date_string()}))
+}
+
+/// Calls, retries, bad answers and tokens of every model since this world was opened.
+pub fn usage(sim: &Sim) -> Value {
+    let (made, used) = sim.prefetch_stats();
+    json!({
+        "models": sim.usage().into_iter().map(|(name, u)| json!({"name": name, "usage": u})).collect::<Vec<_>>(),
+        "asked_ahead": made,
+        "asked_ahead_used": used,
+    })
 }

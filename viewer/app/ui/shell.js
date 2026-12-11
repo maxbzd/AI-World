@@ -23,6 +23,7 @@ export const NAV = [
   { id: 'chats', label: 'Переписки', icon: 'chats' },
   { id: 'stats', label: 'Статистика', icon: 'stats' },
   { spacer: true },
+  { id: 'gamemenu', label: 'Меню игры', icon: 'menu', url: '/menu/', local: true },
   { id: 'settings', label: 'Настройки', icon: 'settings' },
 ];
 export const PAGE_TITLES = Object.fromEntries(NAV.filter(n => n.id).map(n => [n.id, n.label]));
@@ -43,7 +44,7 @@ export function renderNav() {
     if (n.group) return `<div class="nav-group">${esc(n.group)}</div>`;
     if (n.spacer) return '<div class="grow"></div>';
     const b = n.badge?.();
-    return `<a href="${href(n.id)}" data-nav="${n.id}" class="${route.page === n.id ? 'on' : ''}" data-tip="${esc(n.label)}" aria-label="${esc(n.label)}"${route.page === n.id ? ' aria-current="page"' : ''}>${icon(n.icon)}<span class="nl">${esc(n.label)}</span>${b ? `<span class="badge">${nf(b)}</span>` : ''}</a>`;
+    return `<a href="${n.url || href(n.id)}" data-nav="${n.id}" class="${route.page === n.id ? 'on' : ''}" data-tip="${esc(n.label)}" aria-label="${esc(n.label)}"${route.page === n.id ? ' aria-current="page"' : ''}>${icon(n.icon)}<span class="nl">${esc(n.label)}</span>${b ? `<span class="badge">${nf(b)}</span>` : ''}</a>`;
   }).join('');
 }
 
