@@ -1,0 +1,135 @@
+# Warsaw, Poland. Monetary amounts are nominal PLN. Section notes identify years and proxies.
+# Unknown template variables remain commented out.
+
+[city]
+# Statistics Poland identifies the city-county as Warsaw. Sources for identifiers and language
+# https://bdl.stat.gov.pl/api/v1/units?level=5&page-size=100&page=3
+# https://www.britannica.com/place/Poland/Languages
+# https://data.iana.org/time-zones/tzdb/zone.tab
+# PLN is the currency code in the NBP exchange-rate tables linked below.
+id = "warsaw"
+name = "Warsaw"
+country = "PL"
+currency = "PLN"
+languages = ["pl"]
+timezone = "Europe/Warsaw"
+# 2019 year-end city-county population. Source
+# https://bdl.stat.gov.pl/api/v1/data/by-unit/071412865000?var-id=72305&year=2019
+population_city = 1790658
+# 2019 functional urban area, Eurostat PL001F.
+# https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_lpop1?indic_ur=DE1001V&cities=PL001F&time=2019
+population_metro = 3217009
+# 2019 city-county geodetic area, 51724 hectares expressed in square kilometres.
+# https://bdl.stat.gov.pl/api/v1/data/by-unit/071412865000?year=2019&var-id=1&var-id=2018
+area_km2 = 517.24
+
+[fx]
+# 2019 unweighted arithmetic means of 251 published NBP Table A business-day rates.
+per_usd = 3.8399
+per_eur = 4.2988
+source_url = "https://api.nbp.pl/api/exchangerates/rates/a/usd/2019-01-01/2019-12-31/?format=json | https://api.nbp.pl/api/exchangerates/rates/a/eur/2019-01-01/2019-12-31/?format=json"
+source_name = "Narodowy Bank Polski, foreign exchange rates API, Table A"
+
+[inflation]
+# Statistics Poland annual-average all-items national CPI, previous year = 100.
+y2019 = 2.3
+y2020 = 3.4
+y2021 = 5.1
+y2022 = 14.4
+y2023 = 11.4
+source_url = "https://bdl.stat.gov.pl/api/v1/data/by-unit/000000000000?var-id=217229&var-id=217230&year=2019&year=2020&year=2021&year=2022&year=2023"
+
+[labor]
+# Poland 2018 SES median for total employees in firms with at least 10 workers.
+# The survey excludes agriculture and public administration. No comparable Warsaw median verified.
+median_gross_monthly = 3814
+# Warsaw city-county, Statistics Poland 2019 average monthly gross pay, series 64428.
+mean_gross_monthly = 6802.6
+minimum_wage_monthly = 2250
+# Warsaw city-county, Statistics Poland 2019 registered unemployment, series 60270.
+unemployment_rate_pct = 1.3
+weekly_hours_full_time = 40
+# 20 working days with less than 10 years of qualifying service and 26 thereafter.
+paid_leave_days_min = 20
+retirement_age_m = 65
+retirement_age_f = 60
+# median_net_monthly omitted. Archived Numbeo publishes a mean net salary.
+source_url = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/earn_ses18_mdeci?geo=PL&unit=NAC | https://bdl.stat.gov.pl/api/v1/data/by-unit/071412865000?var-id=60270&var-id=64428&var-id=2137&year=2019 | https://eli.gov.pl/api/acts/DU/2018/1794/text.html | https://eli.gov.pl/api/acts/DU/2019/1040/text.html | https://eli.gov.pl/api/acts/DU/2017/38/text.html"
+confidence = 0.4
+
+[tax]
+# The 2019 annual return uses 17.75%; the threshold applies to taxable income after deductions.
+# A two-bracket schedule omits the tax-reducing amount, contributions, and reliefs.
+income_brackets = [[85528, 17.75], [0, 32]]
+# 13.71% employee social insurance plus 9% health on gross less those social contributions.
+social_employee_pct = 21.48
+# Standard Labour Fund and FGSP included. Assumes 1.67% employer accident rate,
+# which applies to employers with up to nine insured workers. Rates vary for larger employers.
+social_employer_pct = 20.48
+vat_standard_pct = 23
+property_tax_note = "Municipal annual property tax is assessed on usable floor area and land area, with a Polish 2019 statutory ceiling of PLN 0.79/m² for residential floor area."
+# Secondary-market flat not subject to VAT. VAT treatment differs for developer sales.
+transfer_tax_buy_pct = 2
+source_url = "https://eli.gov.pl/api/acts/DU/2019/1835/text.html | https://eli.gov.pl/api/acts/DU/2019/300/text.html | https://eli.gov.pl/api/acts/DU/2019/1373/text.html | https://eli.gov.pl/api/acts/DU/2019/1482/text.html | https://eli.gov.pl/api/acts/DU/2018/2392/text.html | https://eli.gov.pl/api/acts/DU/2019/1170/text.html | https://eli.gov.pl/api/acts/MP/2018/745/text/O/M20180745.pdf | https://eli.gov.pl/api/acts/DU/2019/1519/text.html"
+confidence = 0.4
+
+[housing]
+# Eurostat 2019 Poland, percentage of people living in an owner-occupied household.
+owner_occupied_share_pct = 84.2
+# Poland, arithmetic mean of 12 monthly ECB new-business rates across initial rate fixation categories.
+mortgage_rate_pct = 4.32
+# KNF Recommendation S, recommended repayment term. The maximum is 35 years.
+mortgage_term_years = 25
+# 80% ordinary cap. Up to 90% with qualifying insurance or collateral on the excess.
+mortgage_max_ltv_pct = 90
+# For the qualifying 90% LTV option. An ordinary loan requires 20%.
+mortgage_min_downpayment_pct = 10
+# Worked secondary-market example for a PLN 500000 flat. Includes 2% PCC, the statutory
+# notary maximum plus VAT, PLN 200 registry, and 3% buyer agent fee plus VAT using a
+# 2019 national-law/Kraków market guide as a proxy. The total is a scenario, not a Warsaw mean.
+buy_transaction_costs_pct = 6.07
+# rent_deposit_months omitted. The statutory maximum does not establish typical practice.
+# rent_agent_fee_months omitted. No representative 2019 Warsaw tenant fee verified.
+# typical_flat_1br_m2 and typical_flat_2br_m2 omitted. No dependable bedroom-specific measures verified.
+rent_regulation_note = "Polish tenant protection typically requires three months' notice of an increase, and increases above the statutory replacement-value threshold require justification and may be challenged."
+foreigners_may_buy = "yes with restrictions: a standalone Warsaw flat is generally exempt from the permit; other acquisitions by non-EEA and non-Swiss buyers may require approval."
+source_url = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_lvho02?geo=PL&time=2019&rskpovth=TOTAL&hhcomp=TOTAL&tenure=OWN | https://data-api.ecb.europa.eu/service/data/MIR/M.PL.B.A2C.A.R.A.2250.PLN.N?startPeriod=2019-01&endPeriod=2019-12&format=csvdata | https://dziennikurzedowy.knf.gov.pl/DU_KNF/2013/23/akt.pdf | https://eli.gov.pl/api/acts/DU/2019/1519/text.html | https://eli.gov.pl/api/acts/DU/2018/272/text.html | https://eli.gov.pl/api/acts/DU/2019/785/text.html | https://arquivo.pt/noFrame/replay/20191118205644id_/https://krakow-info.com/real2buy.htm | https://eli.gov.pl/api/acts/DU/2019/1182/text.html | https://eli.gov.pl/api/acts/DU/2017/2278/text.html"
+confidence = 0.4
+
+[transport]
+# Statistics Poland's annual average for 95-octane in Mazowieckie, the region containing Warsaw.
+fuel_price_per_litre_95 = 5.05
+public_transport_monthly_pass = 110
+public_transport_single_ticket = 4.4
+taxi_start = 8.0
+taxi_per_km = 2.4
+# Eurostat registered private cars per 1000 people, rounded to the nearest whole car.
+car_ownership_per_1000 = 778
+# 2019 entry-price course (PLN 1800), medical (PLN 200), theory and practical exams
+# (PLN 30 and 140) plus the PLN 100 licence fee, assuming first-time passes.
+driving_licence_cost_total = 2270
+annual_vehicle_tax_note = "Private passenger cars are outside the annual transport-vehicle tax, which covers specified heavy goods vehicles, tractor units, trailers and buses."
+# No model-specific representative Warsaw annual insurance price verified here.
+mandatory_insurance_note = "Car holders must maintain statutory third-party liability insurance (OC)."
+source_url = "https://bdl.stat.gov.pl/api/v1/data/by-unit/071400000000?var-id=196398&year=2019 | https://arquivo.pt/noFrame/replay/20190907092553id_/https://www.numbeo.com/cost-of-living/in/Warsaw | https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_ctran?cities=PL001C&time=2019 | https://arquivo.pt/noFrame/replay/20191106151852id_/https://natemat.pl/amp/259455,ile-kosztuje-prawo-jazdy-najtaniej-jest-w-bialymstoku | https://eli.gov.pl/api/acts/DU/2013/83/text.html | https://eli.gov.pl/api/acts/DU/2019/1170/text.html | https://eli.gov.pl/api/acts/DU/2019/2214/text.html"
+confidence = 0.4
+
+[health]
+system_note = "Poland funds publicly guaranteed care through statutory health insurance administered by NFZ, with separate charges for some services and medicines."
+# gp_visit_private omitted. No representative 2019 private Warsaw GP consultation price verified.
+public_coverage_note = "Eligible patients access NFZ-contracted primary care, specialist care and hospital treatment under statutory coverage and referral rules."
+source_url = "https://eli.gov.pl/api/acts/DU/2019/1373/text.html | https://www.nfz.gov.pl/dla-pacjenta/ubezpieczenia-w-nfz/"
+
+[education]
+# Eligible full-time Polish-language degree programmes in public institutions, standard tuition.
+university_year_public_citizen = 0
+# university_year_public_foreigner omitted. Fees depend on eligibility, institution and programme.
+# kindergarten_month_public omitted. Fees depend on attendance hours, age and meals.
+source_url = "https://eli.gov.pl/api/acts/DU/2018/1668/text.html | https://eli.gov.pl/api/acts/DU/2017/2203/text.html | https://study.gov.pl/tuition-fees"
+
+[culture]
+# https://www.britannica.com/place/Poland/Languages
+languages_learn_difficulty_note = "Polish is the main local language. It uses a Latin alphabet with diacritics and inflection to mark grammatical case."
+# typical_foreign_communities omitted pending a Warsaw-specific 2019 ranking.
+# https://www.britannica.com/place/Warsaw
+religion_note = "Roman Catholicism has a prominent historical and cultural presence in Warsaw."
