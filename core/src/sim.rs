@@ -80,6 +80,11 @@ pub struct Sim {
     /// Commit granularity of `run_until`, in simulated days. `None` commits once a month. A smaller
     /// step lets a viewer follow a slow run (real models) and bounds what a failure rolls back.
     pub chunk_days: Option<i64>,
+    /// How many upcoming weekly reflections are asked of the models at once, ahead of their turn.
+    /// 0 asks one at a time. Answers land in the call cache under the exact request, so the world
+    /// that results is the same either way; only the waiting changes.
+    pub prefetch: usize,
+    prefetch_left: usize,
 }
 
 /// Children do not reflect: they live with their parents until this age.
@@ -97,7 +102,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
-        Sim { world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None }
+        Sim { world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, prefetch_left: 0 }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -373,6 +378,12 @@ impl Sim {
                     self.queue.push(Reverse(Task { at: task.at.next_monthly(5, 8 * 60), ..task }));
                 }
                 TaskKind::Reflect(reason) => {
+                    if reason == WakeReason::Weekly && self.prefetch > 0 {
+                        if self.prefetch_left == 0 {
+                            self.prefetch_batch(task, until);
+                        }
+                        self.prefetch_left = self.prefetch_left.saturating_sub(1);
+                    }
                     self.reflect(task.at, task.id, reason)?;
                     let alive = self.world.residents.get(&task.id).map(|r| r.alive).unwrap_or(false);
                     if reason == WakeReason::Weekly && alive {
@@ -546,8 +557,62 @@ impl Sim {
         Ok(())
     }
 
+    fn can_reflect(&self, id: ResidentId, t: SimTime) -> bool {
+        self.world.residents.get(&id).map(|r| r.alive && r.age(t) >= REFLECT_FROM_AGE && !r.deployed && !r.jail_until.is_some_and(|u| u > t)).unwrap_or(false)
+    }
+
+    /// Asks the models, all at once, the questions the next weekly reflections will most likely
+    /// put to them: this task and the ones queued behind it. Each question is built from the world
+    /// as it is now. If an earlier resident's turn changes what a later resident sees, the later
+    /// request differs, misses the cache and is asked again in its turn, so a wrong guess costs one
+    /// extra call and never changes what happens. Different providers run side by side; each
+    /// provider's own rate limit still applies.
+    fn prefetch_batch(&mut self, current: Task, until: SimTime) {
+        let mut tasks = vec![current];
+        let mut rest: Vec<Task> = self.queue.iter().map(|r| r.0).filter(|t| t.at <= until && t.kind == TaskKind::Reflect(WakeReason::Weekly)).collect();
+        rest.sort();
+        tasks.extend(rest.into_iter().take(self.prefetch.saturating_sub(1)));
+        self.prefetch_left = tasks.len();
+
+        let (saved_price, saved_now) = (self.world.price_level, self.world.now);
+        let mut jobs = Vec::new();
+        for t in &tasks {
+            if !self.can_reflect(t.id, t.at) {
+                continue;
+            }
+            self.world.now = t.at;
+            self.world.price_level = self.pack.inflation_at(t.at);
+            let mut view = self.world.view(t.id, t.at);
+            view.destinations = crate::legal::destinations(&self.pack, &self.world.residents[&t.id], t.at, 8);
+            let req = ReflectRequest { view, reason: WakeReason::Weekly };
+            if let Ok(Some(job)) = self.brain.plan_reflect(&self.store, &req) {
+                jobs.push((job, req));
+            }
+        }
+        self.world.price_level = saved_price;
+        self.world.now = saved_now;
+        if jobs.len() < 2 {
+            return;
+        }
+        let brain = &self.brain;
+        let answers: Vec<_> = std::thread::scope(|s| {
+            let handles: Vec<_> = jobs.iter().map(|(job, req)| s.spawn(move || brain.run_reflect_job(job, req))).collect();
+            handles.into_iter().map(|h| h.join()).collect()
+        });
+        for a in answers {
+            if let Ok(Ok(a)) = a {
+                let _ = self.brain.accept(&self.store, a);
+            }
+        }
+    }
+
+    /// (answers fetched ahead, how many of them were used).
+    pub fn prefetch_stats(&self) -> (u64, u64) {
+        self.brain.spec_stats()
+    }
+
     fn reflect(&mut self, t: SimTime, id: ResidentId, reason: WakeReason) -> Result<()> {
-        if !self.world.residents.get(&id).map(|r| r.alive && r.age(t) >= REFLECT_FROM_AGE && !r.deployed && !r.jail_until.is_some_and(|u| u > t)).unwrap_or(false) {
+        if !self.can_reflect(id, t) {
             return Ok(());
         }
         self.world.price_level = self.pack.inflation_at(t);

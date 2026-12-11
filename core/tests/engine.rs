@@ -845,3 +845,57 @@ fn a_real_person_can_be_added_and_is_protected() {
     let again = Sim::open(&db, pack(), brain()).unwrap();
     assert!(again.world.residents[&id].real);
 }
+
+/// A stand-in for a language model: answers like the mock, but its answers are kept in the call
+/// cache (as a real model's are) and each call takes a little time, so asking ahead has something
+/// to overlap.
+struct SlowMock(MockMind);
+
+impl Mind for SlowMock {
+    fn name(&self) -> &str {
+        "slow-mock"
+    }
+    fn cacheable(&self) -> bool {
+        true
+    }
+    fn reflect(&self, req: &ReflectRequest) -> anyhow::Result<ReflectResponse> {
+        std::thread::sleep(std::time::Duration::from_millis(15));
+        self.0.reflect(req)
+    }
+    fn decompose(&self, req: &DecomposeRequest) -> anyhow::Result<Vec<Primitive>> {
+        self.0.decompose(req)
+    }
+    fn social(&self, req: &SocialRequest) -> anyhow::Result<f64> {
+        self.0.social(req)
+    }
+    fn assess_business(&self, req: &BusinessRequest) -> anyhow::Result<f64> {
+        self.0.assess_business(req)
+    }
+    fn improvise(&self, req: &ImproviseRequest) -> anyhow::Result<Improvisation> {
+        self.0.improvise(req)
+    }
+}
+
+/// Asking the models ahead and in parallel must change how long the run takes, never what happens:
+/// the same seed gives the identical world, event for event, with or without it.
+#[test]
+fn asking_ahead_in_parallel_does_not_change_the_world() {
+    let run = |prefetch: usize| {
+        let db = tmp("prefetch");
+        let mut sim = Sim::create(&db, pack(), 11, 40, Brain::new(Box::new(SlowMock(MockMind)), CacheMode::Record)).unwrap();
+        sim.chunk_days = Some(7);
+        sim.prefetch = prefetch;
+        let started = std::time::Instant::now();
+        sim.run_until(d(2019, 3, 1)).unwrap();
+        (sim.world.digest(), sim.store.event_counts().unwrap(), sim.prefetch_stats(), started.elapsed())
+    };
+    let (d0, counts0, stats0, t0) = run(0);
+    assert_eq!(stats0, (0, 0));
+    for k in [3usize, 6, 8, 12, 24] {
+        let (d1, counts1, (made, used), t1) = run(k);
+        println!("ahead {k:2}: {t1:>8.2?} (sequential {t0:.2?}); fetched {made}, used {used} = {}%", used * 100 / made.max(1));
+        assert_eq!(d0, d1, "the world must be identical with and without asking ahead (ahead = {k})");
+        assert_eq!(counts0, counts1, "the same events must be recorded (ahead = {k})");
+        assert!(made > 0 && used > 0);
+    }
+}

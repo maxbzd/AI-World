@@ -118,6 +118,10 @@ enum Cmd {
         months: Option<u32>,
         #[arg(long)]
         days: Option<i64>,
+        /// Сколько ближайших недельных размышлений спрашивать у моделей одновременно (0: по одному).
+        /// Результат мира не меняется, быстрее идёт только ожидание ответов.
+        #[arg(long, default_value_t = 6)]
+        parallel: usize,
         #[command(flatten)]
         m: MindArgs,
     },
@@ -281,12 +285,13 @@ fn main() -> Result<()> {
             print_usage(&sim);
             println!("Описано жителей: {}", n?);
         }
-        Cmd::Run { db, pack, until, months, days, m } => {
+        Cmd::Run { db, pack, until, months, days, parallel, m } => {
             let pack = Pack::load(&pack)?;
             let minds = build_minds(&m, &pack)?;
             let mut sim = Sim::open(&db, pack, Brain::mixed(minds, CacheMode::Record))?;
             // Commit week by week: a long run with real models must not lose paid answers if it dies.
             sim.chunk_days = Some(7);
+            sim.prefetch = parallel;
             let from = sim.world.now;
             let target = match (until, months, days) {
                 (Some(s), None, None) => SimTime::parse(&s).with_context(|| format!("не разобрал дату '{s}', нужен формат ГГГГ-ММ-ДД"))?,
@@ -303,6 +308,10 @@ fn main() -> Result<()> {
             }
             let run = sim.run_until(target);
             print_usage(&sim);
+            let (made, used) = sim.prefetch_stats();
+            if made > 0 {
+                println!("Заранее запрошено ответов: {made}, пригодилось: {used} ({}%), остальные просто остались в кэше", used * 100 / made);
+            }
             let st = run?;
             println!(
                 "{} → {}: размышлений {}, действий выполнено {}, отказано {}, смертей {}, финансовых кризисов {}, событий записано {}",

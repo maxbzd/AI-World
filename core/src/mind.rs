@@ -11,6 +11,9 @@ use crate::store::Store;
 use anyhow::{Result, bail};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NearbyView {
@@ -324,26 +327,102 @@ pub struct Brain {
     mode: CacheMode,
     /// The strong model that writes characters (otherwise the first mind does).
     caster: Option<Box<dyn Mind>>,
+    /// Consecutive failures of each mind and how many calls were skipped while it was benched.
+    fails: Vec<AtomicU32>,
+    skips: Vec<AtomicU32>,
+    /// Keys of answers fetched ahead of time and not yet used, and the counters that tell how well
+    /// the guesses held up.
+    spec: Mutex<HashSet<String>>,
+    spec_made: AtomicU64,
+    spec_used: AtomicU64,
+}
+
+/// A mind that fails this many calls in a row is benched: its residents are answered by the other
+/// minds, and it is tried again only on every `BENCH_PROBE_EVERY`-th call, so a model that answers
+/// with empty text (or is out of quota) stops costing a full round of retries on every resident.
+const BENCH_AFTER_FAILS: u32 = 6;
+const BENCH_PROBE_EVERY: u32 = 20;
+
+/// A model call worth making ahead of time: the request exactly as the cache will key it.
+pub struct SpecJob {
+    key: String,
+    req_json: String,
+    resident: ResidentId,
+}
+
+/// The answer to a `SpecJob`, ready to be filed in the call cache by the thread that owns the store.
+pub struct SpecAnswer {
+    key: String,
+    served_by: String,
+    req_json: String,
+    resp_json: String,
+}
+
+fn call_key(mind: &str, kind: &str, req_json: &str) -> String {
+    format!("{:016x}", fnv1a(format!("{mind}\n{kind}\n{req_json}").as_bytes()))
 }
 
 impl Brain {
     pub fn new(mind: Box<dyn Mind>, mode: CacheMode) -> Self {
-        Brain { minds: vec![mind], mode, caster: None }
+        Self::mixed(vec![mind], mode)
     }
 
     /// Several minds share the population: resident `id` is served by mind `(id - 1) % n`,
     /// which makes "same person, different brain" experiments a matter of configuration.
     pub fn mixed(minds: Vec<Box<dyn Mind>>, mode: CacheMode) -> Self {
         assert!(!minds.is_empty(), "a brain needs at least one mind");
-        Brain { minds, mode, caster: None }
+        let n = minds.len();
+        Brain {
+            minds,
+            mode,
+            caster: None,
+            fails: (0..n).map(|_| AtomicU32::new(0)).collect(),
+            skips: (0..n).map(|_| AtomicU32::new(0)).collect(),
+            spec: Mutex::new(HashSet::new()),
+            spec_made: AtomicU64::new(0),
+            spec_used: AtomicU64::new(0),
+        }
+    }
+
+    fn mind_index(&self, resident: ResidentId) -> usize {
+        (resident as usize).saturating_sub(1) % self.minds.len()
     }
 
     fn mind_for(&self, resident: ResidentId) -> &dyn Mind {
-        self.minds[(resident as usize).saturating_sub(1) % self.minds.len()].as_ref()
+        self.minds[self.mind_index(resident)].as_ref()
     }
 
     pub fn usage(&self) -> Vec<(String, Usage)> {
         self.minds.iter().filter_map(|m| m.usage().map(|u| (m.name().to_string(), u))).collect()
+    }
+
+    /// Asks the resident's own mind; if it fails (rate limit, broken format) the others are tried in
+    /// turn. Returns the answer and the name of the mind that gave it.
+    fn call_with_fallback<R>(&self, resident: ResidentId, kind: &str, call: impl Fn(&dyn Mind) -> Result<R>) -> Result<(R, String)> {
+        let idx = self.mind_index(resident);
+        let mind = self.minds[idx].as_ref();
+        let benched = self.fails[idx].load(Ordering::Relaxed) >= BENCH_AFTER_FAILS && self.skips[idx].fetch_add(1, Ordering::Relaxed) % BENCH_PROBE_EVERY != 0;
+        let first = if benched { Err(anyhow::anyhow!("benched after repeated failures")) } else { call(mind) };
+        match first {
+            Ok(r) => {
+                self.fails[idx].store(0, Ordering::Relaxed);
+                Ok((r, mind.name().to_string()))
+            }
+            Err(first) => {
+                if !benched && self.fails[idx].fetch_add(1, Ordering::Relaxed) + 1 == BENCH_AFTER_FAILS {
+                    eprintln!("note: {} failed {BENCH_AFTER_FAILS} calls in a row ({first:#}); the other minds answer for it, it is retried every {BENCH_PROBE_EVERY}th call", mind.name());
+                }
+                for other in self.minds.iter().filter(|m| m.name() != mind.name()) {
+                    if let Ok(r) = call(other.as_ref()) {
+                        if !benched {
+                            eprintln!("note: {} failed on {kind} for resident {resident} ({first:#}); answered by {}", mind.name(), other.name());
+                        }
+                        return Ok((r, other.name().to_string()));
+                    }
+                }
+                Err(first)
+            }
+        }
     }
 
     fn cached<Q: Serialize, R: Serialize + DeserializeOwned>(
@@ -359,38 +438,60 @@ impl Brain {
             return call(mind);
         }
         let req_json = serde_json::to_string(req)?;
-        let key = format!("{:016x}", fnv1a(format!("{}\n{kind}\n{req_json}", mind.name()).as_bytes()));
+        let key = call_key(mind.name(), kind, &req_json);
         if let Some((stored_req, resp)) = store.llm_get(&key)? {
             if stored_req != req_json {
                 bail!("model-call cache key collision for {kind} {key}");
+            }
+            if self.spec.lock().unwrap().remove(&key) {
+                self.spec_used.fetch_add(1, Ordering::Relaxed);
             }
             return Ok(serde_json::from_str(&resp)?);
         }
         if self.mode == CacheMode::Replay {
             bail!("replay miss: {kind} {key} is not in the recorded model calls; request: {}", req_json.chars().take(6000).collect::<String>());
         }
-        // A mind that keeps failing (rate limit, broken format) must not stop the whole world: the
-        // others are tried in turn, and the answer is filed under the assigned mind's key too, so a
+        // The answer is filed under the assigned mind's key even when another mind gave it, so a
         // replay finds it.
-        let (resp, served_by) = match call(mind) {
-            Ok(r) => (r, mind.name().to_string()),
-            Err(first) => {
-                let mut out = None;
-                for other in self.minds.iter().filter(|m| m.name() != mind.name()) {
-                    if let Ok(r) = call(other.as_ref()) {
-                        eprintln!("note: {} failed on {kind} for resident {resident} ({first:#}); answered by {}", mind.name(), other.name());
-                        out = Some((r, other.name().to_string()));
-                        break;
-                    }
-                }
-                match out {
-                    Some(x) => x,
-                    None => return Err(first),
-                }
-            }
-        };
+        let (resp, served_by) = self.call_with_fallback(resident, kind, call)?;
         store.llm_put(&key, kind, &served_by, &req_json, &serde_json::to_string(&resp)?)?;
         Ok(resp)
+    }
+
+    /// Decides whether a weekly reflection is worth asking for ahead of time: only when the call is
+    /// cacheable, the world is recording, and the answer is not already in the cache. Reads the store
+    /// but never writes it, so it runs on the thread that owns the store.
+    pub fn plan_reflect(&self, store: &Store, req: &ReflectRequest) -> Result<Option<SpecJob>> {
+        let mind = self.mind_for(req.view.id);
+        if !mind.cacheable() || self.mode == CacheMode::Replay {
+            return Ok(None);
+        }
+        let req_json = serde_json::to_string(req)?;
+        let key = call_key(mind.name(), "reflect", &req_json);
+        if store.llm_get(&key)?.is_some() {
+            return Ok(None);
+        }
+        Ok(Some(SpecJob { key, req_json, resident: req.view.id }))
+    }
+
+    /// Makes the model call for a `SpecJob`. Touches no store, so many can run on threads at once.
+    pub fn run_reflect_job(&self, job: &SpecJob, req: &ReflectRequest) -> Result<SpecAnswer> {
+        let (resp, served_by) = self.call_with_fallback(job.resident, "reflect", |m| m.reflect(req))?;
+        Ok(SpecAnswer { key: job.key.clone(), served_by, req_json: job.req_json.clone(), resp_json: serde_json::to_string(&resp)? })
+    }
+
+    /// Files a fetched-ahead answer in the call cache. When the resident later asks the very same
+    /// question the answer is found there, exactly as if it had been asked in turn.
+    pub fn accept(&self, store: &Store, a: SpecAnswer) -> Result<()> {
+        store.llm_put(&a.key, "reflect", &a.served_by, &a.req_json, &a.resp_json)?;
+        self.spec.lock().unwrap().insert(a.key);
+        self.spec_made.fetch_add(1, Ordering::Relaxed);
+        Ok(())
+    }
+
+    /// (answers fetched ahead, how many of them were used).
+    pub fn spec_stats(&self) -> (u64, u64) {
+        (self.spec_made.load(Ordering::Relaxed), self.spec_used.load(Ordering::Relaxed))
     }
 
     pub fn reflect(&self, store: &Store, req: &ReflectRequest) -> Result<ReflectResponse> {
