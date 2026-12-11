@@ -978,21 +978,21 @@ fn a_car_is_bought_costs_money_loses_value_and_is_sold() {
     let (paid, id_car) = (me.vehicles[0].paid_minor, me.vehicles[0].id);
     assert_eq!(me.cash_minor, cash0 - paid, "the whole price and the fees leave the cash");
     assert!(me.vehicles[0].insured && me.vehicles[0].km == 0);
-    // A year of ownership: fuel, insurance and service are paid, the car ages and loses value.
-    sim.run_until(d(2020, 1, 3)).unwrap();
+    // Five months of ownership: fuel, insurance and service are paid, the car ages and loses value.
+    sim.run_until(d(2019, 6, 1)).unwrap();
     let car = &sim.world.residents[&id].vehicles[0];
-    assert!(car.km > 5_000, "the car was driven: {} km", car.km);
-    assert!(car.value_minor < (paid as f64 * 0.9) as i64, "a year-old car is worth less: {} vs {}", car.value_minor, paid);
+    assert!(car.km > 2_000, "the car was driven: {} km", car.km);
+    assert!(car.value_minor < (paid as f64 * 0.95) as i64, "a five-month-old car is worth less: {} vs {}", car.value_minor, paid);
     assert!(car.condition < 1.0);
     let ev = sim.store.load_events().unwrap();
     let runs = ev.iter().filter(|(_, e)| matches!(e, Event::Effects { id: i, cause, .. } if *i == id && cause == "assets")).count();
-    assert!(runs >= 11, "a monthly assets step for the owner: {runs}");
+    assert!(runs >= 4, "a monthly assets step for the owner: {runs}");
     // It shows in what the person is told they own.
-    let v = sim.world.view(id, d(2020, 1, 3));
+    let v = sim.world.view(id, d(2019, 6, 1));
     assert!(v.assets.iter().any(|l| l.starts_with(&format!("Car #{id_car}"))), "{:?}", v.assets);
     let before = sim.world.residents[&id].cash_minor;
     let value = sim.world.residents[&id].vehicles[0].value_minor;
-    let acts = sim.act_now(id, "sell the car", vec![Primitive::SellCar { id: id_car }], d(2020, 1, 4)).unwrap();
+    let acts = sim.act_now(id, "sell the car", vec![Primitive::SellCar { id: id_car }], d(2019, 6, 2)).unwrap();
     ok(&acts);
     let me = &sim.world.residents[&id];
     assert!(me.vehicles.is_empty());

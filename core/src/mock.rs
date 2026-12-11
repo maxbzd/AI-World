@@ -194,19 +194,19 @@ impl Mind for MockMind {
             Some((id, l.contains("not let"), l.contains("flat in")))
         }).collect();
         if v.age >= 21 && v.job.is_some() && cars.is_empty() && v.cash_uah > 100_000.0 {
-            c.push(("buy a used car".into(), 0.1 + 0.1 * (v.cash_uah / 600_000.0).min(1.0)));
+            c.push(("buy a used car".into(), 0.008 + 0.012 * (v.cash_uah / 600_000.0).min(1.0)));
         }
         if v.age >= 25 && v.cash_uah > 1_200_000.0 && cars.len() < 2 && t.openness > 0.4 {
-            c.push(("buy a new car".into(), 0.04 + 0.06 * t.extraversion as f64));
+            c.push(("buy a new car".into(), 0.005 + 0.01 * t.extraversion as f64));
         }
         if !cars.is_empty() && v.cash_uah < 2_000.0 && v.cash_uah > -1e9 {
-            c.push(("sell my car".into(), 0.25));
+            c.push(("sell my car".into(), 0.2));
         }
         if v.age >= 28 && owns_flat && v.cash_uah > 550_000.0 && props.len() < 3 && t.conscientiousness > 0.4 {
-            c.push(("buy another flat to rent out".into(), 0.04 + 0.08 * t.conscientiousness as f64));
+            c.push(("buy another flat to rent out".into(), 0.02 + 0.03 * t.conscientiousness as f64));
         }
         if v.age >= 35 && v.cash_uah > 700_000.0 && props.len() < 3 && t.openness > 0.45 {
-            c.push(("buy a country cottage".into(), 0.03 + 0.05 * t.openness as f64));
+            c.push(("buy a country cottage".into(), 0.012 + 0.02 * t.openness as f64));
         }
         if props.iter().any(|(_, free, flat)| *free && *flat) {
             c.push(("rent out my spare flat".into(), 0.6));
