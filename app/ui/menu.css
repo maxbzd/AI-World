@@ -46,6 +46,8 @@ body.is-sub .vignette { background: rgba(8,10,12,.55); }
 .title { position: relative; min-height: 100vh; display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 40px; align-items: center; padding: 0 7vw; }
 .logo { margin: 0; font: 600 clamp(40px, 5.6vw, 68px)/.98 var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: #eef1f4; padding-top: 22px; position: relative; }
 .logo::before { content: ""; position: absolute; left: 0; top: 0; width: 44px; height: 5px; background: var(--accent); }
+.logo:has(.logo-img)::before { display: none; }
+.logo-img { display: block; width: min(420px, 82vw); height: auto; filter: drop-shadow(0 2px 10px rgba(0,0,0,.55)); }
 .logo-sub { color: var(--text-2); letter-spacing: .3em; text-transform: uppercase; font: 600 11.5px var(--font-display); margin: 16px 0 44px; }
 .menu { display: flex; flex-direction: column; gap: 0; align-items: stretch; }
 .menu button { justify-content: flex-start; text-align: left; font: 600 15px var(--font-display); letter-spacing: .14em; text-transform: uppercase; padding: 11px 0 11px 18px; border: 0; border-left: 2px solid transparent; border-radius: 0; background: transparent; color: var(--text-2); position: relative; gap: 12px; transition: color .1s, padding .12s, border-color .1s; }
