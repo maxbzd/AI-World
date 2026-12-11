@@ -191,6 +191,9 @@ pub struct ResidentView {
     /// The exchange, shown to people with money to invest: a few listed companies.
     #[serde(default)]
     pub market: Vec<String>,
+    /// Creative works in the making or out.
+    #[serde(default)]
+    pub works: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

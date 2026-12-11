@@ -25,6 +25,7 @@ pub mod pricing;
 pub mod rng;
 pub mod sim;
 pub mod stats;
+pub mod works;
 pub mod social;
 pub mod store;
 pub mod time;

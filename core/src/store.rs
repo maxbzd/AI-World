@@ -171,6 +171,7 @@ impl Store {
                     OR payload LIKE '%\"type\":\"float\"%' OR payload LIKE '%\"type\":\"couple\"%' OR payload LIKE '%\"type\":\"uncouple\"%'))
                 OR (kind = 'born' AND payload NOT LIKE '%\"mother\":null%')
                 OR kind = 'estate'
+                OR (kind = 'work_monthly' AND payload NOT LIKE '%\"finished_quality\":null%')
                 OR (kind = 'effects' AND payload LIKE '%\"type\":\"convict\"%')
                 OR (kind = 'action_resolved' AND payload LIKE '%\"type\":\"convict\"%')
                 OR (kind = 'health_monthly' AND (payload LIKE '%\"cancer\"%' OR payload LIKE '%\"heart_disease\"%'))

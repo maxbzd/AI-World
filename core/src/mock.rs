@@ -123,6 +123,21 @@ impl Mind for MockMind {
                 c.push(("enroll in university".into(), 0.08));
             }
         }
+        let making = v.works.iter().any(|w| w.starts_with("In the making"));
+        if v.age >= 16 && !making && t.openness > 0.5 {
+            c.push(("write a song".into(), 0.06 + 0.2 * t.openness as f64));
+            if t.conscientiousness > 0.5 {
+                c.push(("write a book".into(), 0.05 + 0.1 * t.conscientiousness as f64));
+            }
+        }
+        if v.nearby.len() >= 3 && v.cash_uah > 8000.0 && t.extraversion > 0.4 {
+            c.push(("host a party".into(), 0.1 + 0.5 * t.extraversion as f64));
+        }
+        if let Some(n) = v.nearby.first() {
+            if v.cash_uah > 3000.0 && n.closeness > 0.2 && t.agreeableness > 0.4 {
+                c.push((format!("give {} a present", n.name), 0.15 + 0.3 * t.agreeableness as f64));
+            }
+        }
         if let Some(l) = v.market.first() {
             if v.cash_uah > 150_000.0 && !l.contains("free float 0.0%") {
                 c.push(("buy shares on the exchange".into(), 0.12 + 0.2 * t.openness as f64));
@@ -330,6 +345,22 @@ impl MockMind {
             let topic = s.rsplit("about ").next().unwrap_or("daily life").trim().to_string();
             let mood = if v.mood > 60.0 { "feeling good" } else { "a slow week" };
             return vec![Primitive::Post { text: format!("{} in Kyiv: {mood}, thinking about {topic}.", v.date), topic }];
+        }
+        if s.starts_with("write a song") {
+            return vec![Primitive::CreateWork { work: "song".into(), title: format!("Song of {}", v.name) }];
+        }
+        if s.starts_with("write a book") {
+            return vec![Primitive::CreateWork { work: "book".into(), title: format!("Notes of {}", v.name) }];
+        }
+        if s.starts_with("host a party") {
+            let guests: Vec<u32> = v.nearby.iter().take(8).map(|n| n.id).collect();
+            return vec![Primitive::HostEvent { event: "party".into(), guests, budget_uah: (v.cash_uah * 0.08).clamp(1500.0, 20_000.0) }];
+        }
+        if s.starts_with("give ") && s.ends_with(" a present") {
+            if let Some((id, _)) = person(&s) {
+                return vec![Primitive::Gift { to: id, category: "flowers_bouquet".into(), tier: Tier::Standard }];
+            }
+            return vec![];
         }
         if s.starts_with("buy shares on the exchange") {
             if let Some(id) = v.market.first().and_then(|l| l.split("(id ").nth(1)).and_then(|r| r.split(')').next()).and_then(|n| n.trim().parse::<u32>().ok()) {

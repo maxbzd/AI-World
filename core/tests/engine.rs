@@ -12,7 +12,25 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 static N: AtomicU32 = AtomicU32::new(0);
 
+/// Test worlds are large (hundreds of MB for years of life): remove what earlier runs left behind
+/// so repeated test runs cannot fill the disk.
+fn sweep_old_worlds() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        let me = format!("aiworld-test-{}-", std::process::id());
+        if let Ok(rd) = std::fs::read_dir(std::env::temp_dir()) {
+            for e in rd.flatten() {
+                let name = e.file_name().to_string_lossy().to_string();
+                if name.starts_with("aiworld-test-") && !name.starts_with(&me) {
+                    let _ = std::fs::remove_file(e.path());
+                }
+            }
+        }
+    });
+}
+
 fn tmp(label: &str) -> PathBuf {
+    sweep_old_worlds();
     let p = std::env::temp_dir().join(format!("aiworld-test-{}-{}-{label}.db", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
     let _ = std::fs::remove_file(&p);
     p
@@ -684,4 +702,29 @@ fn shares_trade_through_the_float_and_every_share_has_one_holder() {
             assert!(b.owner_share() > 0.5, "the owner keeps the majority of {}", b.name);
         }
     }
+}
+
+#[test]
+fn works_get_finished_earn_and_gifts_and_parties_bind_people() {
+    use aiworld_core::events::Event;
+    let (sim, _) = run_fresh(31, 150, d(2021, 1, 1));
+    let w = &sim.world;
+    let ev = sim.store.load_events().unwrap();
+    let n = |f: &dyn Fn(&Primitive) -> bool| ev.iter().filter(|(_, e)| matches!(e, Event::ActionResolved { actions, .. } if actions.iter().any(|a| a.ok && f(&a.primitive)))).count();
+    let (works, gifts, parties) = (n(&|p| matches!(p, Primitive::CreateWork { .. })), n(&|p| matches!(p, Primitive::Gift { .. })), n(&|p| matches!(p, Primitive::HostEvent { .. })));
+    eprintln!("works {works}, gifts {gifts}, parties {parties}");
+    assert!(works > 0 && gifts > 0 && parties > 0, "works {works}, gifts {gifts}, parties {parties}");
+    let published = w.residents.values().flat_map(|r| r.works.iter()).filter(|x| x.published.is_some()).count();
+    assert!(published > 0, "someone finishes a work in two years");
+    for r in w.residents.values() {
+        assert!(r.works.iter().filter(|x| x.published.is_none()).count() <= 1, "one work at a time");
+        for x in &r.works {
+            assert!((0.0..=100.0).contains(&x.quality));
+            assert!(x.income_minor >= 0);
+            assert!(x.published.is_some() || x.months_left > 0);
+        }
+    }
+    let earned: i64 = w.residents.values().flat_map(|r| r.works.iter()).map(|x| x.income_minor).sum();
+    let logged: i64 = ev.iter().filter_map(|(_, e)| match e { Event::WorkMonthly { income_minor, .. } => Some(*income_minor), _ => None }).sum();
+    assert_eq!(earned, logged, "the takings of the works are the takings in the log");
 }

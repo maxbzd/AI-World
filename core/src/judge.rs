@@ -117,6 +117,9 @@ impl Judge<'_> {
                 Primitive::Propose { who } => self.propose(&c, &mut rng, *who, &mut a),
                 Primitive::Breakup => self.breakup(&c, &mut a),
                 Primitive::SeeDoctor => self.see_doctor(&c, &mut a),
+                Primitive::CreateWork { work, title } => self.create_work(&c, work, title, &mut a),
+                Primitive::Gift { to, category, tier } => self.gift(&c, &mut rng, *to, category, *tier, &mut a),
+                Primitive::HostEvent { event, guests, budget_uah } => self.host_event(&c, &mut rng, event, guests, *budget_uah, &mut a),
                 Primitive::BuyShares { business, amount_uah } => self.buy_shares(&c, *business, *amount_uah, &mut a),
                 Primitive::SellShares { business, shares } => self.sell_shares(&c, *business, *shares, &mut a),
                 Primitive::ListCompany { business, pct } => self.list_company(&c, *business, *pct, &mut a),
@@ -438,6 +441,96 @@ impl Judge<'_> {
         let mood = (e.likes as f32 / 10.0).min(6.0) - if e.likes == 0 { 1.0 } else { 0.0 };
         a.effects.push((c.me.id, stat(Stat::Mood, mood)));
         a.note = format!("posted: {} likes, {} comments, {} new followers", e.likes, e.comments, e.new_followers);
+    }
+
+    fn create_work(&self, c: &Ctx, work: &str, title: &str, a: &mut ResolvedAction) {
+        let Some(k) = crate::works::kind(work) else {
+            a.note = format!("'{work}' is not a kind of work this world knows (poem, song, painting, album, book, app, game, film)");
+            return;
+        };
+        if c.view.age < 14 {
+            a.note = "too young to take on a project like that".into();
+            return;
+        }
+        if c.me.works.iter().any(|w| w.published.is_none()) {
+            a.note = "is already busy with another work".into();
+            return;
+        }
+        a.ok = true;
+        a.minutes = 240;
+        let id = c.me.works.iter().map(|w| w.id).max().unwrap_or(0) + 1;
+        let title = clip(title, 60);
+        let title = if title.trim().is_empty() { format!("Untitled {}", k.id) } else { title };
+        a.effects.push((c.me.id, Delta::StartWork { work: Work { id, title: title.clone(), kind: k.id.to_string(), quality: 0.0, months_left: k.months, published: None, income_minor: 0 } }));
+        a.effects.push((c.me.id, stat(Stat::Mood, 2.0)));
+        a.note = format!("started a {}: \"{title}\" (about {} months)", k.ru, k.months);
+    }
+
+    fn gift(&self, c: &Ctx, rng: &mut Rng, to: ResidentId, category: &str, tier: Tier, a: &mut ResolvedAction) {
+        let Some(t) = c.world.residents.get(&to).filter(|t| t.alive && t.id != c.me.id) else {
+            a.note = "there is nobody to give it to".into();
+            return;
+        };
+        let cat = if self.pack.item_or_standard(category, tier).is_some() { Some(category.to_string()) } else { self.pack.nearest_category(category) };
+        let Some(item) = cat.as_deref().and_then(|k| self.pack.item_or_standard(k, tier)) else {
+            a.note = format!("'{category}' is not sold in this world yet");
+            return;
+        };
+        let q = self.pack.quote(item, &c.me.district, c.at, rng);
+        a.minutes = 60;
+        if c.cash < q.minor {
+            a.note = format!("cannot afford a present for {} ({:.0} UAH)", t.name, q.minor as f64 / 100.0);
+            return;
+        }
+        a.ok = true;
+        let me = c.me.id;
+        let warm = if c.me.partner == Some(to) { 0.05 } else { 0.0 };
+        a.effects.push((me, Delta::Cash { amount: -q.minor }));
+        a.effects.push((me, Delta::Relation { with: to, d: 0.04 }));
+        a.effects.push((to, Delta::Relation { with: me, d: 0.1 + warm }));
+        a.effects.push((to, stat(Stat::Mood, 3.0)));
+        a.effects.push((me, stat(Stat::Mood, 1.0)));
+        a.note = format!("gave {} a present ({}, {:.0} UAH)", t.name, item.category, q.minor as f64 / 100.0);
+    }
+
+    fn host_event(&self, c: &Ctx, rng: &mut Rng, kind: &str, guests: &[ResidentId], budget_uah: f64, a: &mut ResolvedAction) {
+        let me = c.me;
+        let mut invited: Vec<&Resident> = guests.iter().filter_map(|g| c.world.residents.get(g)).filter(|g| g.alive && g.id != me.id && g.city == me.city).collect();
+        invited.sort_by_key(|g| g.id);
+        invited.dedup_by_key(|g| g.id);
+        invited.truncate(12);
+        if invited.is_empty() {
+            a.note = "nobody to invite".into();
+            return;
+        }
+        let cost = ((budget_uah.max(0.0) * 100.0).round() as i64).clamp(0, 5_000_000);
+        let cost = cost.max(30_000 * invited.len() as i64 / 3);
+        a.minutes = 300;
+        if cost > c.cash {
+            a.note = format!("cannot afford to host: about {:.0} UAH needed", cost as f64 / 100.0);
+            return;
+        }
+        let mut came: Vec<ResidentId> = vec![];
+        for g in &invited {
+            let close = (me.relations.get(&g.id).copied().unwrap_or(0.0) + g.relations.get(&me.id).copied().unwrap_or(0.0)) as f64 / 2.0;
+            if rng.chance((0.45 + 0.45 * close + 0.15 * g.traits.extraversion as f64).clamp(0.1, 0.95)) {
+                came.push(g.id);
+            }
+        }
+        a.ok = true;
+        a.effects.push((me.id, Delta::Cash { amount: -cost }));
+        for (i, x) in came.iter().enumerate() {
+            a.effects.push((*x, stat(Stat::Mood, 3.0)));
+            a.effects.push((*x, Delta::Relation { with: me.id, d: 0.08 }));
+            a.effects.push((me.id, Delta::Relation { with: *x, d: 0.08 }));
+            for y in &came[i + 1..] {
+                a.effects.push((*x, Delta::Relation { with: *y, d: 0.04 }));
+                a.effects.push((*y, Delta::Relation { with: *x, d: 0.04 }));
+            }
+        }
+        a.effects.push((me.id, stat(Stat::Mood, if came.is_empty() { -4.0 } else { 3.0 + came.len() as f32 })));
+        a.effects.push((me.id, stat(Stat::Energy, -8.0)));
+        a.note = format!("hosted a {} for {:.0} UAH: {} of {} invited came", clip(kind, 30), cost as f64 / 100.0, came.len(), invited.len());
     }
 
     /// Buying from the public float at the market price plus a 1% spread.

@@ -100,6 +100,8 @@ pub enum Event {
     /// A resident's health month: new illnesses, ones that ended, ones that got worse, and what
     /// the body and mood paid for it.
     HealthMonthly { id: ResidentId, new: Vec<crate::model::Condition>, ended: Vec<String>, worsened: Vec<String>, health_d: f32, mood_d: f32, energy_d: f32 },
+    /// A work's month: progress, and takings once it is out. `quality` is set when it is finished.
+    WorkMonthly { id: ResidentId, work: u32, income_minor: i64, finished_quality: Option<f32> },
     God { targets: Vec<ResidentId>, ops: Vec<crate::model::GodOp>, note: String },
 }
 
@@ -129,6 +131,7 @@ impl Event {
             Event::BankMonthly { .. } => "bank_monthly",
             Event::ChildCosts { .. } => "child_costs",
             Event::HealthMonthly { .. } => "health_monthly",
+            Event::WorkMonthly { .. } => "work_monthly",
             Event::Estate { .. } => "estate",
             Event::StudyMonthly { .. } => "study_monthly",
             Event::Defaulted { .. } => "defaulted",
@@ -152,6 +155,7 @@ impl Event {
             | Event::BankMonthly { id, .. }
             | Event::ChildCosts { id, .. }
             | Event::HealthMonthly { id, .. }
+            | Event::WorkMonthly { id, .. }
             | Event::StudyMonthly { id, .. }
             | Event::Defaulted { id }
             | Event::Died { id, .. } => Some(*id),

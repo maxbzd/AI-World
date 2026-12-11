@@ -119,6 +119,7 @@ mod tests {
             record: vec![],
             jail_until: None,
             unsolved: vec![],
+            works: vec![],
         }
     }
 

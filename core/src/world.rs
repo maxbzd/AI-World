@@ -147,6 +147,8 @@ pub struct Resident {
     /// Crimes nobody has noticed yet, by kind.
     #[serde(default)]
     pub unsolved: Vec<String>,
+    #[serde(default)]
+    pub works: Vec<Work>,
 }
 
 fn default_credit() -> f32 {
@@ -620,6 +622,7 @@ impl World {
                     r.district = district.clone();
                 }
             }
+            Delta::StartWork { work } => r.works.push(work.clone()),
             Delta::Unsolved { kind } => {
                 r.unsolved.push(kind.clone());
                 r.life.crimes += 1;
@@ -778,6 +781,7 @@ impl World {
                         record: vec![],
                         jail_until: None,
                         unsolved: vec![],
+                        works: vec![],
                     },
                 );
                 // A child of the world: link the family, and the parents rejoice.
@@ -984,6 +988,33 @@ impl World {
             }
             Event::Reseeded { seed } => self.seed = *seed,
             Event::Quotes { .. } => {}
+            Event::WorkMonthly { id, work, income_minor, finished_quality } => {
+                let mut done: Option<String> = None;
+                if let Some(r) = self.residents.get_mut(id) {
+                    r.cash_minor += income_minor;
+                    let mut bonus = 0.0f32;
+                    if let Some(w) = r.works.iter_mut().find(|w| w.id == *work) {
+                        w.income_minor += income_minor;
+                        if w.published.is_none() {
+                            w.months_left = w.months_left.saturating_sub(1);
+                            r.body.energy = clamp100(r.body.energy - 3.0);
+                            if let (Some(q), true) = (finished_quality, w.months_left == 0) {
+                                w.quality = *q;
+                                w.published = Some(t);
+                                done = Some(w.title.clone());
+                                bonus = 1.5;
+                            }
+                        }
+                    }
+                    if bonus > 0.0 {
+                        r.skill = clamp100(r.skill + bonus);
+                        r.body.mood = clamp100(r.body.mood + 8.0);
+                    }
+                }
+                if let Some(title) = done {
+                    self.push_diary(*id, format!("{}: I finished and published \"{title}\".", t.date_string()));
+                }
+            }
             Event::HealthMonthly { id, new, ended, worsened, health_d, mood_d, energy_d } => {
                 let mut notes: Vec<String> = vec![];
                 if let Some(r) = self.residents.get_mut(id) {
@@ -1411,6 +1442,16 @@ impl World {
             destinations: vec![],
             essence: r.portrait.as_ref().map(|p| p.essence.clone()).unwrap_or_default(),
             intelligence: r.portrait.as_ref().map(|p| p.mind.intelligence).unwrap_or(0.0),
+            works: r
+                .works
+                .iter()
+                .rev()
+                .take(4)
+                .map(|w| match w.published {
+                    None => format!("In the making: {} \"{}\", {} months left.", crate::works::ru(&w.kind), w.title, w.months_left),
+                    Some(p) => format!("Published {} \"{}\" ({}), quality {:.0}/100, earned {:.0} UAH so far.", crate::works::ru(&w.kind), w.title, p.date_string(), w.quality, w.income_minor as f64 / 100.0),
+                })
+                .collect(),
             market: if r.cash_minor < 2_000_000 || r.age(now) < 18 {
                 vec![]
             } else {

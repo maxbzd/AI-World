@@ -433,6 +433,7 @@ impl Sim {
         self.study_step(t)?;
         self.health_step(t)?;
         self.law_step(t)?;
+        self.work_step(t)?;
         self.market_close(t)?;
         Ok(())
     }
@@ -519,6 +520,43 @@ impl Sim {
     }
 
     /// Applications are decided, permits renewed or lost, visitors sent home, languages absorbed.
+    /// Creative works: progress on the one in the making, takings of the published ones.
+    fn work_step(&mut self, t: SimTime) -> Result<()> {
+        let seed = self.world.seed;
+        let infl = self.pack.inflation_at(t);
+        let ids: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && !r.works.is_empty()).map(|r| r.id).collect();
+        for id in ids {
+            let r = self.world.residents[&id].clone();
+            for w in &r.works {
+                let Some(k) = crate::works::kind(&w.kind) else { continue };
+                let mut rng = Rng::keyed(seed, &[id as u64, w.id as u64, t.0 as u64, 0x3081]);
+                match w.published {
+                    None => {
+                        let finished = if w.months_left <= 1 {
+                            let iq = r.portrait.as_ref().map(|p| p.mind.intelligence as f64).unwrap_or(50.0);
+                            let q = 0.45 * r.skill as f64 + 0.25 * iq + 18.0 * r.traits.openness as f64 + 12.0 * r.traits.conscientiousness as f64 + 12.0 * rng.normal();
+                            Some(q.clamp(5.0, 99.0) as f32)
+                        } else {
+                            None
+                        };
+                        self.emit(t, Event::WorkMonthly { id, work: w.id, income_minor: 0, finished_quality: finished })?;
+                    }
+                    Some(p) => {
+                        let age_m = ((t.0 - p.0) as f64 / (30.44 * 1440.0)).max(0.0);
+                        let q = (w.quality as f64 / 50.0).powi(2);
+                        let reach = (1.0 + r.followers as f64 / 2000.0).sqrt();
+                        let luck = rng.lognormal(1.0, 0.6) * if rng.chance(0.015) { 20.0 } else { 1.0 };
+                        let income = (k.income_uah * 100.0 * infl * q * reach * libm::pow(k.decay, age_m) * luck).round() as i64;
+                        if income >= 100 {
+                            self.emit(t, Event::WorkMonthly { id, work: w.id, income_minor: income, finished_quality: None })?;
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Release from prison, and crimes that come to light.
     fn law_step(&mut self, t: SimTime) -> Result<()> {
         let infl = self.pack.inflation_at(t);

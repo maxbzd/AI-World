@@ -91,6 +91,11 @@ pub fn news(world: &World, pack: &Pack, events: &[(i64, SimTime, Event)], quotes
                     push(&mut items, "health", "🏥", 3, format!("У {} диагностировали: {}", name(*id), ru), String::new(), vec![*id], vec![]);
                 }
             }
+            Event::WorkMonthly { id, work, finished_quality: Some(q), .. } => {
+                if let Some(w) = who(*id).and_then(|r| r.works.iter().find(|w| w.id == *work)) {
+                    push(&mut items, "culture", "🎨", if *q >= 85.0 { 3 } else { 2 }, format!("{} выпустил{}: {} «{}»", name(*id), verb(sex(*id), "", "а"), crate::works::ru(&w.kind), w.title), format!("Оценка критиков: {:.0}/100", q), vec![*id], vec![]);
+                }
+            }
             Event::Estate { from, transfers } => {
                 let total: i64 = transfers.iter().map(|(_, a)| *a).sum();
                 push(&mut items, "family", "📜", 2, format!("{} оставил{} наследство: {}", name(*from), verb(sex(*from), "", "а"), money(total as f64 / 100.0)), transfers.iter().map(|(h, _)| name(*h)).collect::<Vec<_>>().join(", "), transfers.iter().map(|(h, _)| *h).collect(), vec![]);

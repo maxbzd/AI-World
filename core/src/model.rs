@@ -167,6 +167,13 @@ pub enum Primitive {
     Propose { who: ResidentId },
     /// End the relationship or marriage.
     Breakup,
+    /// Start a creative work: poem | song | painting | album | book | app | game | film.
+    CreateWork { work: String, title: String },
+    /// Give someone a present (an ordinary item from the catalog, bought for them).
+    Gift { to: ResidentId, category: String, tier: Tier },
+    /// Host an event (party, dinner, wedding, picnic...) for guests with a budget; who comes is
+    /// rolled by code from how close they are.
+    HostEvent { event: String, guests: Vec<ResidentId>, budget_uah: f64 },
     /// Buy shares of a listed company with up to `amount_uah`.
     BuyShares { business: BusinessId, amount_uah: f64 },
     /// Sell `shares` shares (at most what is held).
@@ -290,6 +297,8 @@ pub enum Delta {
     Couple { with: ResidentId, status: Marital },
     /// The subject and `with` part (Single, or Divorced if they were married); applied to both.
     Uncouple { with: ResidentId },
+    /// The subject starts a work (it takes `months_left` months).
+    StartWork { work: Work },
     /// The share of a company held by the public (the exchange's float) changes by `d_pct`
     /// (a fraction); negative when the public sells to people.
     Float { business: BusinessId, d_pct: f32 },
@@ -319,6 +328,18 @@ pub enum Delta {
     DepositMove { amount_minor: i64 },
     /// The subject owns a flat worth `value_minor` in a district; `owns: false` sells it.
     Home { owns: bool, value_minor: i64, district: String },
+}
+
+/// A creative work, in progress (`published` is None) or out.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Work {
+    pub id: u32,
+    pub title: String,
+    pub kind: String,
+    pub quality: f32,
+    pub months_left: u32,
+    pub published: Option<SimTime>,
+    pub income_minor: i64,
 }
 
 /// A conviction on a person's record.

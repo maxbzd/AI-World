@@ -149,6 +149,7 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
         "relations": relations,
         "legal": {"citizenship": r.citizenship, "citizenship_name": country, "permit": r.permit, "visas": r.visas, "open_cases": r.cases.iter().filter(|c| c.open).collect::<Vec<_>>(), "offer": r.offer, "visitor_until": r.visitor_until.map(|t| t.date_string()), "cases_approved": l.cases_approved, "cases_refused": l.cases_refused, "deportations": l.deportations},
         "mobility": {"trips": l.trips, "moves": l.moves},
+        "works": r.works.iter().map(|w| json!({"id": w.id, "title": w.title, "kind": w.kind, "ru": crate::works::ru(&w.kind), "quality": w.quality, "published": w.published.map(|t| t.date_string()), "months_left": w.months_left, "income_uah": w.income_minor as f64 / 100.0})).collect::<Vec<_>>(),
         "law": {"record": r.record.iter().map(|o| json!({"kind": o.kind, "ru": crate::law::ru(&o.kind), "date": o.at.date_string(), "fine_uah": o.fine_minor as f64 / 100.0, "prison_months": o.prison_months})).collect::<Vec<_>>(), "in_prison_until": r.jail_until.map(|t| t.date_string()), "unsolved": r.unsolved.len(), "crimes": l.crimes, "jail_days": l.jail_days},
         "health": {"conditions": r.conditions.iter().map(|c| json!({"kind": c.kind, "ru": crate::health::kind(&c.kind).map(|k| k.ru), "severity": c.severity, "severity_ru": crate::health::severity_ru(c.severity), "since": c.since.date_string(), "chronic": c.chronic, "treated": crate::health::treated(c, now)})).collect::<Vec<_>>()},
         "family": {
