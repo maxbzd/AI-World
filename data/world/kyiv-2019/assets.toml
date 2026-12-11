@@ -3,7 +3,7 @@
 # (docs/CHATGPT-TASKS.md, tasks B/D) replaces them with sourced numbers.
 provenance = "placeholder"
 
-fuel_price_per_litre = 27.5        # 95-octane, UAH, 2019 average (rough)
+fuel_price_per_litre = 28.0        # A-95, UAH/l; Ukrstat December 2019 average 28.09 (via Ukrinform); Kyiv figure not found
 insurance_year = 1300.0            # compulsory liability (OSAGO), per year
 vehicle_tax_year_frac = 0.0        # Ukraine: luxury-car tax only above a price threshold (not modelled)
 dep_first_year = 0.18              # share of the price lost in the first year
@@ -12,11 +12,11 @@ dep_floor = 0.10                   # a running car is worth at least this share 
 accident_monthly = 0.004           # chance per month of an accident
 breakdown_base_monthly = 0.012     # chance per month of a repair, grows with age and wear
 vacancy_monthly = 0.05             # chance per month that a tenant leaves a let flat
-rent_income_tax = 0.195            # personal income tax + military levy on rent
+rent_income_tax = 0.195            # 18% PIT + 1.5% military levy on gross rent (tax.gov.ua / laudis.ua, 2019); Group 3 single tax 5% is the alternative for entrepreneurs
 agent_fee_rent = 0.05              # share of rent lost to agents, repairs between tenants
-buy_fee = 0.025                    # notary, registration, agent: share of price paid by the buyer
-sell_fee = 0.02
-gains_tax = 0.195                  # on the gain, if sold before gains_tax_years
+buy_fee = 0.025                    # 1% pension-fund levy (first purchase exempt) + notary 3-5k UAH + realtor up to 5% when one is hired (mind.ua 2019): a blended estimate
+sell_fee = 0.02                    # 1% state duty (mind.ua 2019) + agent when used: blended estimate
+gains_tax = 0.065                  # 5% PIT + 1.5% military levy on the SALE PRICE (no cost deduction) if sold within gains_tax_years or as a second sale in a year; 0% otherwise (Tax Code, PwC Tax Summaries Ukraine; checked in two independent reports)
 gains_tax_years = 3.0
 investor_max_ltv = 0.7             # the bank lends at most this share of the price for a second property
 car_loan_apr = 0.26

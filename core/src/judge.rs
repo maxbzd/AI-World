@@ -1231,7 +1231,8 @@ impl Judge<'_> {
         let price = p.value_minor;
         let fee = (price as f64 * cfg.sell_fee).round() as i64;
         let held_years = c.at.years_since(p.bought_at);
-        let tax = if held_years < cfg.gains_tax_years { ((price - p.paid_minor).max(0) as f64 * cfg.gains_tax).round() as i64 } else { 0 };
+        // Ukrainian rule: a flat sold within three years is taxed on the contract price, with no deduction of what was paid.
+        let tax = if held_years < cfg.gains_tax_years { (price as f64 * cfg.gains_tax).round() as i64 } else { 0 };
         let debt: i64 = p.loan.and_then(|l| c.me.loans.iter().find(|x| x.id == l)).map(|l| l.principal_minor).unwrap_or(0);
         a.minutes = 480;
         if price - fee - tax < debt {
