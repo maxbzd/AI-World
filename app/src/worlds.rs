@@ -38,6 +38,11 @@ pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64
     let (src, d2) = (app.pack_src(), dir.clone());
     let made: Result<()> = tokio::task::spawn_blocking(move || {
         copy_dir(&src, &d2.join("pack"))?;
+        // Правила переездов, виз и стран лежат на уровень выше пакета города и общие для всех городов:
+        // кладём копию рядом с пакетом мира, иначе в мире «нет других стран».
+        if let Some(m) = src.parent().map(|p| p.join("migration.toml")).filter(|m| m.exists()) {
+            std::fs::copy(&m, d2.join("pack").join("migration.toml"))?;
+        }
         let pack = Pack::load(&d2.join("pack"))?;
         let sim = Sim::create(&d2.join("world.db"), pack, seed, residents, Brain::new(Box::new(MockMind), CacheMode::Record))?;
         drop(sim);

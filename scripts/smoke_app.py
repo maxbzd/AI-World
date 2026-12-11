@@ -40,6 +40,7 @@ try:
             fail("missing " + p)
     w = call("/app/api/worlds", "POST", {"name": "Smoke", "residents": 20, "seed": 3})
     print("created", w)
+    assert os.path.exists(os.path.join(st["data_dir"], "worlds", w["id"], "pack", "migration.toml")), "в мире нет migration.toml: переезды и визы выключены"
     snap = call("/api/world")
     if len(snap["residents"]) != 20:
         fail("world not open through the proxy")
