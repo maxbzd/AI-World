@@ -4,7 +4,7 @@
 provenance = "placeholder"
 
 fuel_price_per_litre = 28.0        # A-95, UAH/l; Ukrstat December 2019 average 28.09 (via Ukrinform); Kyiv figure not found
-insurance_year = 1300.0            # compulsory liability (OSAGO), per year
+insurance_year = 748.0             # compulsory liability (OSAGO), average e-policy premium 748 UAH (MTSBU, via mind.ua, 2018-19)
 vehicle_tax_year_frac = 0.0        # Ukraine: luxury-car tax only above a price threshold (not modelled)
 dep_first_year = 0.18              # share of the price lost in the first year
 dep_later_year = 0.11              # share of the remaining value lost each later year

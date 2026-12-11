@@ -176,6 +176,10 @@ impl Mind for MockMind {
         }
         if v.job.is_some() && v.mood < 35.0 {
             c.push(("quit my job".into(), 0.05 + 0.1 * t.neuroticism as f64));
+        } else if v.job.is_some() {
+            // Turnover in Kyiv in 2019 was about a third of staff a year (Ukrstat), mostly by choice:
+            // some leave for something better, or for nothing yet, without being miserable.
+            c.push(("quit my job".into(), 0.006 + 0.012 * t.openness as f64));
         }
         if v.relationship.starts_with("In a relationship") {
             c.push(("propose to my partner".into(), 0.12 + 0.3 * t.agreeableness as f64));
