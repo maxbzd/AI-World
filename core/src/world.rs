@@ -427,8 +427,11 @@ impl World {
         for e in staff {
             if let Some(r) = self.residents.get_mut(&e) {
                 r.employer = None;
-                r.profession = None;
-                r.wage_minor = 0;
+                // A man in the army keeps his post when the firm he left behind closes.
+                if !r.deployed {
+                    r.profession = None;
+                    r.wage_minor = 0;
+                }
             }
             self.push_diary(e, format!("{}: {} closed and I lost my job.", t.date_string(), name));
         }
