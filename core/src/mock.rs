@@ -231,6 +231,16 @@ impl Mind for MockMind {
             }
         }
 
+        // A decided move is carried through: the world works out the next step, the person takes it.
+        if let Some(p) = &v.move_plan {
+            if p.action.is_some() {
+                c.push(("follow my move plan".into(), 3.0));
+            }
+        } else if !v.destinations.is_empty() && v.age >= 20 && v.age <= 50 {
+            let d = rng.pick(&v.destinations).clone();
+            c.push((format!("decide to move to {}", d.name), 0.02 + 0.07 * t.openness as f64 * (v.skill as f64 / 100.0 + 0.3)));
+        }
+
         // Looking beyond Kyiv: rare, and only for the curious.
         if !v.destinations.is_empty() {
             let d = rng.pick(&v.destinations).clone();
@@ -305,8 +315,17 @@ impl MockMind {
         };
         let buy = |category: &str, tier: Tier| Primitive::Buy { category: category.to_string(), tier, seller: None };
 
+        if s == "follow my move plan" {
+            return v.move_plan.as_ref().and_then(|p| p.action.clone()).into_iter().collect();
+        }
         // Borders and moving abroad.
         let dest_by_name = |text: &str| v.destinations.iter().find(|d| text.contains(&d.name.to_lowercase()));
+        if let Some(rest) = s.strip_prefix("decide to move to ") {
+            return match dest_by_name(rest) {
+                Some(d) => vec![Primitive::PlanMove { city: d.city.clone() }],
+                None => vec![],
+            };
+        }
         if let Some(rest) = s.strip_prefix("travel to ") {
             return match dest_by_name(rest) {
                 Some(d) => vec![Primitive::Travel { city: d.city.clone(), days: 7 }],

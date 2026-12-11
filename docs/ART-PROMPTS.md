@@ -162,3 +162,37 @@ A stylised, painterly, premium-quality illustration, like the cover of a luxury 
 ```
 A cinematic ultra-wide time-slice photograph of one ordinary city street corner with a café, a tram stop and apartment buildings, in which the time of day changes smoothly from left to right across the frame. The far left is the quiet blue hour before sunrise with an empty street, soft mist and a few lit windows. Moving right: pink sunrise, bright morning with commuters and a tram, warm midday, golden afternoon with people at café tables and children playing, and on the far right a deep-blue night with glowing windows, street lamps and neon signs without readable text, couples walking. The same buildings, tram line and trees are continuous across the whole frame; only the light, sky and activity change. Eye level, 24mm lens, sharp, rich natural colours, the leftmost 35% calm, dark-blue and low in detail with an empty street. Polished high-end video game key art, subtle film grain. No text, no letters, no logos, no watermark, no interface. 16:9, 2K.
 ```
+
+## Логотип: 5 вариантов (на выбор)
+
+Нужен PNG с прозрачным фоном. Если генератор не отдаёт прозрачность, в конец каждого промпта есть запасная фраза с однотонным фоном: пришлите такой файл мне, я вырежу фон сам. Логотип будет лежать на тёмном графитовом фоне.
+
+### Логотип 1: «Орбита»
+
+```
+A premium video game logo, flat vector style: the words "AI WORLD" in bold, wide, geometric sans-serif capital letters, off-white (#F2F4F7), perfectly legible and evenly spaced, where the letter "O" of "WORLD" is replaced by a globe drawn as a thin ring with two curved meridian lines and a tiny orange (#EE8D1E) planet dot orbiting on a thin elliptical orbit line. Clean, confident, minimal, the quality of a big-studio game title, no gradients, no glow, no 3D, no shadow. The logo is centered, isolated on a fully transparent background (PNG with alpha channel), no backdrop of any kind. Canvas 16:9, 2K. If transparency is not possible, use a flat solid pure magenta (#FF00FF) background with no gradient or texture so that it can be removed.
+```
+
+### Логотип 2: «Закат над городами» (знак и надпись)
+
+```
+A premium emblem logo, flat vector style with two colours plus one accent: a circular badge in which a large orange (#EE8D1E) sun disc sits behind a skyline of world-city silhouettes in off-white (#F2F4F7) negative space: a lattice tower, golden church domes, a suspension bridge, a skyscraper, a pagoda roof, a tram pole. Below the badge, the words "AI WORLD" in widely tracked bold sans-serif capital letters, off-white. Balanced symmetrical composition, crisp edges, no gradients, no glow, no shadows, no 3D. Isolated on a fully transparent background (PNG with alpha channel), no backdrop of any kind. Canvas 1:1, 2K. If transparency is not possible, use a flat solid pure magenta (#FF00FF) background with no gradient or texture so that it can be removed.
+```
+
+### Логотип 3: «Монограмма AW»
+
+```
+A premium monogram logo, geometric line-art style: the letters "A" and "W" merged into one symbol, where the "A" is a simple house roof triangle and the "W" is made of two connected route lines with small round pin dots at the vertices, drawn with a uniform thick rounded stroke in off-white (#F2F4F7), with one pin dot in orange (#EE8D1E). Next to the symbol the words "AI WORLD" in clean bold geometric sans-serif capitals, off-white. Elegant, modern, minimal, the feel of a high-end game studio mark, no gradients, no glow, no shadows. Isolated on a fully transparent background (PNG with alpha channel), no backdrop of any kind. Canvas 16:9, 2K. If transparency is not possible, use a flat solid pure magenta (#FF00FF) background with no gradient or texture so that it can be removed.
+```
+
+### Логотип 4: «Остров-город» (объёмный)
+
+```
+A cinematic 3D game title logo rendered like a premium miniature: the words "AI WORLD" in chunky, rounded, slightly glossy 3D capital letters made of warm cream stone with tiny glowing amber windows along their sides, sitting on top of a small floating island with a cluster of tiny colourful city buildings, a tiny tram, trees and a few glowing street lamps, with delicate roots hanging below the island. Soft studio lighting, warm highlights and teal shadows, polished high-end video game key art, crisp clean edges, no text other than "AI WORLD". Isolated on a fully transparent background (PNG with alpha channel), no ground shadow, no backdrop of any kind. Canvas 16:9, 2K. If transparency is not possible, use a flat solid pure magenta (#FF00FF) background with no gradient or texture so that it can be removed.
+```
+
+### Логотип 5: «Карта метро»
+
+```
+A premium wordmark logo in transit-map style, flat vector: the words "AI WORLD" built from thick rounded metro-line strokes of uniform width, turning only at 45 and 90 degrees, in off-white (#F2F4F7) with a few strokes in orange (#EE8D1E) and teal (#2FB5A8), with white-filled round station dots with dark outlines at the joints and endings of the letters. Perfectly legible capital letters, evenly spaced, crisp edges, no gradients, no glow, no shadows, no 3D. Isolated on a fully transparent background (PNG with alpha channel), no backdrop of any kind. Canvas 16:9, 2K. If transparency is not possible, use a flat solid pure magenta (#FF00FF) background with no gradient or texture so that it can be removed.
+```

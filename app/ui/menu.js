@@ -133,7 +133,8 @@ async function home(host) {
   if (ST.update?.newer) cards.push(`<div class="glass" style="border-color:var(--accent-line)"><h3>Вышла версия ${esc(ST.update.latest)}</h3><p class="small muted" style="margin:0 0 10px">У вас ${esc(ST.version)}. Скачайте установщик — он заменит старую версию, миры и настройки останутся.</p><button class="sm primary" data-go="about">Подробнее</button></div>`);
   if (ST.mode === 'mock') cards.push(`<div class="glass"><h3>Сейчас за людей думает простая логика</h3><p class="small muted" style="margin:0 0 10px">Бесплатно и без интернета, но решения однообразны. Подключите ИИ-модели — и жители оживут.</p><button class="sm" data-go="settings">Подключить модели</button></div>`);
   else if (ST.n_minds === 0) cards.push(`<div class="glass" style="border-color:rgba(239,106,94,.5)"><h3>Модели включены, но не готовы</h3><p class="small muted" style="margin:0 0 10px">Добавьте ключ и отметьте хотя бы одну модель — иначе мир не запустится.</p><button class="sm primary" data-go="settings">Открыть настройки</button></div>`);
-  host.innerHTML = `<section class="title"><div><h1 class="logo">AI<br>World</h1><div class="logo-sub">Жизнь города · Киев · 2019</div><nav class="menu" aria-label="Главное меню">${menu}</nav></div><div class="side-cards">${cards.join('')}</div></section><div class="title-foot"><span>v${esc(ST.version)}</span></div><div class="hint">↑ ↓ — выбор · Enter — открыть · Esc — назад</div>`;
+  host.innerHTML = `<section class="title"><div><h1 class="logo">AI<br>World</h1><div class="logo-sub">Жизнь города · Киев · 2019</div><nav class="menu" aria-label="Главное меню">${menu}</nav></div><div class="side-cards">${cards.join('')}</div></section><div class="title-foot"><span>v${esc(ST.version)}</span><button class="link" id="bg-sw" title="Сменить фон меню">Фон: ${localStorage.getItem('aw-bg') === '2' ? 2 : 1}</button></div><div class="hint">↑ ↓ — выбор · Enter — открыть · Esc — назад</div>`;
+  $('#bg-sw')?.addEventListener('click', () => { localStorage.setItem('aw-bg', localStorage.getItem('aw-bg') === '2' ? '1' : '2'); applyBg(); $('#bg-sw').textContent = 'Фон: ' + (localStorage.getItem('aw-bg') === '2' ? 2 : 1); });
   $('.menu button')?.focus({ preventScroll: true });
   $('#h-close')?.addEventListener('click', e => act(e.currentTarget, async () => { await api('/world/close', 'POST', {}); await render(); }));
   $('#job-ok')?.addEventListener('click', async () => { await api('/job', 'DELETE'); render(); });
@@ -383,6 +384,15 @@ async function quit() {
 function loadArt(name) { // пробуем картинку пользователя (папка данных/art), потом встроенную (меню/art); нет — рисуем город сами
   return new Promise(res => { const urls = [`/app/art/${name}`, `art/${name}`]; const next = () => { const u = urls.shift(); if (!u) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = next; im.src = u; }; next(); });
 }
+async function applyBg() { // фон меню: 1 — «стол стратега», 2 — «архипелаг»; своя картинка в папке данных/art важнее встроенной
+  const alt = localStorage.getItem('aw-bg') === '2';
+  const im = (await loadArt(alt ? 'title-alt.jpg' : 'title.jpg')) || (alt ? await loadArt('title.jpg') : null);
+  let d = $('#art-bg');
+  if (!im) { d?.remove(); $('#scene').style.display = ''; return; }
+  $('#scene').style.display = 'none';
+  if (!d) { d = document.createElement('div'); d.id = 'art-bg'; document.body.prepend(d); }
+  d.style.backgroundImage = `url("${im.src}")`;
+}
 function scene() {
   const cv = $('#scene'), g = cv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -445,7 +455,7 @@ function scene() {
     if (!still) requestAnimationFrame(draw);
   }
   build(); addEventListener('resize', () => { build(); if (still) draw(performance.now()); });
-  loadArt('title.jpg').then(im => { if (im) { cv.style.display = 'none'; const d = document.createElement('div'); d.id = 'art-bg'; d.style.backgroundImage = `url("${im.src}")`; document.body.prepend(d); } });
+  applyBg();
   requestAnimationFrame(draw);
 }
 

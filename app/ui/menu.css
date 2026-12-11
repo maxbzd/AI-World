@@ -168,3 +168,7 @@ a { color: var(--info); } a:hover { color: var(--accent-hi); }
 .slot.open { border-left-color: var(--accent); background: #1b2026; }
 @media (max-width: 860px) { .title { grid-template-columns: 1fr; padding-top: 40px; } .side-cards { display: none; } .slot { grid-template-columns: 1fr; } .slot .art { display: none; } #top .crumbs { display: none; } }
 @media (prefers-reduced-motion: reduce) { #page, .toast, #art-bg { animation: none; } }
+
+button.link { background: none; border: 0; padding: 0; color: var(--text-3); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; text-decoration: underline dotted; }
+button.link:hover { color: var(--text); background: none; }
+.title-foot { z-index: 6; }

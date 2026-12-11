@@ -773,16 +773,21 @@ fn real_history_reaches_the_world() {
         assert!(r.sex == Sex::Male && r.profession.as_deref() == Some("military"));
     }
     let mut left_after_ban = 0;
+    let ukraine = pack();
+    let mut at: std::collections::HashMap<u32, String> = Default::default();
     for (t, e) in &ev {
         if let Event::ActionResolved { id, actions, .. } = e {
-            if *t < d(2022, 2, 24) || !history::exit_ban(&w.residents[id], *t) {
-                continue;
-            }
+            let banned = *t >= d(2022, 2, 24) && history::exit_ban(&w.residents[id], *t);
             for a in actions.iter().filter(|a| a.ok) {
                 for (_, de) in &a.effects {
+                    let here = at.get(id).cloned().unwrap_or_else(|| "kyiv".into());
                     match de {
-                        Delta::MoveCity { city, .. } | Delta::Trip { city, .. } if city != "kyiv" && city != "lviv" => left_after_ban += 1,
+                        // Someone already abroad moving on is not leaving Ukraine.
+                        Delta::MoveCity { city, .. } | Delta::Trip { city, .. } if banned && ukraine.country_of_city(&here) == "UA" && ukraine.country_of_city(city) != "UA" => left_after_ban += 1,
                         _ => {}
+                    }
+                    if let Delta::MoveCity { city, .. } = de {
+                        at.insert(*id, city.clone());
                     }
                 }
             }
@@ -921,4 +926,25 @@ fn residents_see_their_money_calendar_and_conversations() {
         }
     }
     println!("residents with a visible thread: {with_threads}");
+}
+
+/// A person can decide to move and be walked through it: the plan is made, the law names each next
+/// step (visa, job offer, language, route), and some people really arrive in their new city.
+#[test]
+fn people_plan_and_complete_moves_between_cities() {
+    let db = tmp("moves");
+    let mut sim = Sim::create(&db, pack(), 9, 100, brain()).unwrap();
+    sim.run_until(d(2020, 9, 1)).unwrap();
+    use aiworld_core::events::Event;
+    let ev = sim.store.load_events().unwrap();
+    let count = |f: &dyn Fn(&Primitive) -> bool| ev.iter().filter(|(_, e)| matches!(e, Event::ActionResolved { actions, .. } if actions.iter().any(|a| a.ok && f(&a.primitive)))).count();
+    let plans = count(&|p| matches!(p, Primitive::PlanMove { .. }));
+    let moves = count(&|p| matches!(p, Primitive::Relocate { .. }));
+    assert!(plans >= 10, "plans {plans}");
+    assert!(moves >= 1, "nobody completed a move in 20 months ({plans} plans)");
+    for r in sim.world.residents.values().filter(|r| r.alive) {
+        if let Some(c) = &r.move_plan {
+            assert_ne!(*c, r.city, "a plan to move to the city one already lives in must be cleared");
+        }
+    }
 }

@@ -435,4 +435,39 @@ mod tests {
         let note = describe(&p, &r, "DE", SimTime::from_ymd(2019, 6, 1));
         assert!(note.contains("Germany") && note.contains("de_blue_card") && note.contains("visa"), "{note}");
     }
+
+    fn real_pack() -> Pack {
+        Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap()
+    }
+
+    #[test]
+    fn a_move_plan_shows_the_next_step_until_the_move_is_possible() {
+        let p = real_pack();
+        let t = SimTime::from_ymd(2019, 6, 1);
+        let mut r = ukrainian();
+        // Within the country: the only thing in the way is money.
+        r.cash_minor = 0;
+        let s = next_step(&p, &r, "lviv", t).unwrap();
+        assert_eq!(s.action, None);
+        assert!(s.text.contains("Save"), "{}", s.text);
+        r.cash_minor = 50_000_000;
+        assert_eq!(next_step(&p, &r, "lviv", t).unwrap().action, Some(Primitive::Relocate { city: "lviv".into() }));
+        // A country that wants a visa: apply for it.
+        assert_eq!(next_step(&p, &r, "london", t).unwrap().action, Some(Primitive::ApplyVisa { country: "GB".into() }));
+        // Visa-free without the right to work: learn the rules first, then follow the best route.
+        let s = next_step(&p, &r, "berlin", t).unwrap();
+        assert_eq!(s.action, Some(Primitive::Research { country: "DE".into() }));
+        r.knowledge.push("Germany (DE): rules".into());
+        let s = next_step(&p, &r, "berlin", t).unwrap();
+        assert!(s.action.is_some() && !s.hopeless, "{:?}", s);
+        // A permit there: the move itself.
+        r.permit = Some(Permit { country: "DE".into(), path: "de_blue_card".into(), kind: "work_permit".into(), since: t, until: t.plus_days(900), allows_work: true, years_to_citizenship: 8.0 });
+        assert_eq!(next_step(&p, &r, "berlin", t).unwrap().action, Some(Primitive::Relocate { city: "berlin".into() }));
+        // An application in the queue: wait.
+        let mut w = ukrainian();
+        w.cases.push(Case { id: 1, kind: "visa".into(), path: "GB".into(), country: "GB".into(), filed: t, decide_at: t.plus_days(20), chance: 0.8, open: true });
+        let s = next_step(&p, &w, "london", t).unwrap();
+        assert_eq!(s.action, None);
+        assert!(s.text.contains("Wait"));
+    }
 }
