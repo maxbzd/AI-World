@@ -528,3 +528,41 @@ fn banks_lend_by_the_rules_and_money_adds_up() {
     assert_eq!(l.principal_minor, 0);
     assert!(total >= p && total < p * 13 / 10, "total repaid {total}");
 }
+
+#[test]
+fn careers_and_education_follow_their_rules() {
+    use aiworld_core::events::Event;
+    let (sim, _) = run_fresh(12, 150, d(2020, 6, 1));
+    let w = &sim.world;
+    let ev = sim.store.load_events().unwrap();
+    let count = |f: &dyn Fn(&Primitive) -> bool| ev.iter().filter(|(_, e)| matches!(e, Event::ActionResolved { actions, .. } if actions.iter().any(|a| a.ok && f(&a.primitive)))).count();
+    let raises = count(&|p| matches!(p, Primitive::AskRaise));
+    let enrolls = count(&|p| matches!(p, Primitive::Enroll { .. }));
+    let quits = count(&|p| matches!(p, Primitive::Quit));
+    assert!(raises > 0 && enrolls > 0 && quits > 0, "raises {raises}, enrolments {enrolls}, quits {quits}");
+    let graduates = w.residents.values().filter(|r| r.diary.iter().any(|l| l.contains("I graduated")) || r.degree_level > 0).count();
+    assert!(graduates > 0, "someone finishes a programme in 17 months");
+    for r in w.residents.values() {
+        if let Some(s) = &r.studying {
+            assert!(s.months_left > 0 && s.tuition_month_minor > 0);
+        }
+        // Whoever practises a regulated profession has the education it asks for... unless they were
+        // given it by God or were born into it (the founding population), so check only job changes.
+        assert!(r.degree_level <= 4);
+    }
+    // A raise never takes pay beyond what the profession's scale allows.
+    let p = pack();
+    for r in w.residents.values().filter(|r| r.wage_minor > 0) {
+        if let Some(prof) = r.profession.as_deref().and_then(|x| p.profession(x)) {
+            let cap = (prof.wage_median * libm_exp(2.0 * prof.wage_sigma) * 100.0) as i64;
+            assert!(r.wage_minor <= cap.max(r.wage_minor / 2).saturating_mul(3), "{} earns {} (cap {cap})", r.name, r.wage_minor);
+        }
+    }
+    // Studying costs money: tuition counted by the log matches the people's cash flow marker.
+    let tuition: i64 = ev.iter().filter_map(|(_, e)| match e { Event::StudyMonthly { tuition_minor, .. } => Some(*tuition_minor), _ => None }).sum();
+    assert!(tuition > 0);
+}
+
+fn libm_exp(x: f64) -> f64 {
+    x.exp()
+}

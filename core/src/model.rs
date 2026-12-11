@@ -167,6 +167,16 @@ pub enum Primitive {
     Propose { who: ResidentId },
     /// End the relationship or marriage.
     Breakup,
+    /// Leave the current job.
+    Quit,
+    /// Ask the employer for a raise.
+    AskRaise,
+    /// Look for work in a different profession (needs the education it asks for).
+    ChangeProfession { profession: String },
+    /// Enrol in education: course | vocational | bachelor | master | phd.
+    Enroll { program: String },
+    /// Stop studying without a diploma.
+    DropOut,
     /// Borrow from the bank for `months`; the bank decides by income, payments already running and credit history.
     Borrow { amount_uah: f64, months: u32, purpose: String },
     /// Pay back loans early (the oldest first).
@@ -267,6 +277,13 @@ pub enum Delta {
     Couple { with: ResidentId, status: Marital },
     /// The subject and `with` part (Single, or Divorced if they were married); applied to both.
     Uncouple { with: ResidentId },
+    /// A raise: the subject's pay becomes `wage_minor` (a business employer pays the new wage too).
+    Raise { wage_minor: i64 },
+    /// The subject leaves their job and is left without one.
+    Quit,
+    /// The subject starts a study programme.
+    Enroll { study: Study },
+    DropOut,
     /// The subject takes a loan (the money arrives as a separate Cash delta).
     TakeLoan { loan: Loan },
     /// Early repayment of a loan's principal (the cash leaves in a separate Cash delta).
@@ -275,6 +292,17 @@ pub enum Delta {
     DepositMove { amount_minor: i64 },
     /// The subject owns a flat worth `value_minor` in a district; `owns: false` sells it.
     Home { owns: bool, value_minor: i64, district: String },
+}
+
+/// A study programme in progress.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Study {
+    pub program: String,
+    pub level: u8,
+    pub months_left: u32,
+    /// Tuition per month, in base-year kopiykas (the world's prices rise with inflation).
+    pub tuition_month_minor: i64,
+    pub skill_bonus: f32,
 }
 
 /// A loan. `principal_minor` is what is still owed.

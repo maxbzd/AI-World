@@ -116,6 +116,19 @@ impl Mind for MockMind {
         if v.age >= 25 && !owns_flat && v.cash_uah > 300_000.0 && v.job.is_some() {
             c.push(("buy a flat of my own".into(), 0.15 + 0.2 * t.conscientiousness as f64));
         }
+        let studying = v.career.iter().any(|l| l.starts_with("Studying"));
+        if v.age >= 17 && v.age <= 40 && !studying && v.cash_uah > 15_000.0 && t.openness > 0.45 {
+            c.push(("enroll in a course".into(), 0.1 + 0.4 * t.openness as f64));
+            if v.cash_uah > 40_000.0 && v.age <= 30 {
+                c.push(("enroll in university".into(), 0.08));
+            }
+        }
+        if v.job.is_some() && v.mood > 45.0 {
+            c.push(("ask my boss for a raise".into(), 0.12 + 0.25 * t.conscientiousness as f64));
+        }
+        if v.job.is_some() && v.mood < 35.0 {
+            c.push(("quit my job".into(), 0.05 + 0.1 * t.neuroticism as f64));
+        }
         if v.relationship.starts_with("In a relationship") {
             c.push(("propose to my partner".into(), 0.12 + 0.3 * t.agreeableness as f64));
             c.push(("break up with my partner".into(), 0.03 + 0.12 * t.neuroticism as f64));
@@ -294,6 +307,18 @@ impl MockMind {
             let topic = s.rsplit("about ").next().unwrap_or("daily life").trim().to_string();
             let mood = if v.mood > 60.0 { "feeling good" } else { "a slow week" };
             return vec![Primitive::Post { text: format!("{} in Kyiv: {mood}, thinking about {topic}.", v.date), topic }];
+        }
+        if s.starts_with("enroll in a course") {
+            return vec![Primitive::Enroll { program: "course".into() }];
+        }
+        if s.starts_with("enroll in university") {
+            return vec![Primitive::Enroll { program: "bachelor".into() }];
+        }
+        if s.starts_with("ask my boss") {
+            return vec![Primitive::AskRaise];
+        }
+        if s.starts_with("quit my job") {
+            return vec![Primitive::Quit];
         }
         if s.starts_with("put savings") {
             return vec![Primitive::Deposit { amount_uah: (v.cash_uah * 0.4).floor() }];

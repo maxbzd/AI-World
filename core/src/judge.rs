@@ -111,6 +111,11 @@ impl Judge<'_> {
                 Primitive::Date { who } => self.date(&c, &mut rng, *who, &mut a),
                 Primitive::Propose { who } => self.propose(&c, &mut rng, *who, &mut a),
                 Primitive::Breakup => self.breakup(&c, &mut a),
+                Primitive::Quit => self.quit(&c, &mut a),
+                Primitive::AskRaise => self.ask_raise(&c, &mut rng, &mut a),
+                Primitive::ChangeProfession { profession } => self.change_profession(&c, &mut rng, profession, &mut a),
+                Primitive::Enroll { program } => self.enroll(&c, program, &mut a),
+                Primitive::DropOut => self.drop_out(&c, &mut a),
                 Primitive::Borrow { amount_uah, months, purpose } => self.borrow(&c, *amount_uah, *months, purpose, &mut a),
                 Primitive::Repay { amount_uah } => self.repay(&c, *amount_uah, &mut a),
                 Primitive::Deposit { amount_uah } => self.deposit(&c, *amount_uah, &mut a),
@@ -270,8 +275,7 @@ impl Judge<'_> {
                     a.note = "looked for a job, nothing came of it".into();
                 } else {
                     let age = c.view.age;
-                    let elig: Vec<&Profession> =
-                        self.pack.professions.iter().filter(|p| p.hireable && p.min_age <= age && age <= p.max_age).collect();
+                    let elig: Vec<&Profession> = self.pack.professions.iter().filter(|p| p.hireable && p.min_age <= age && age <= p.max_age && crate::education::required_level(&p.id) <= c.me.degree_level).collect();
                     if elig.is_empty() {
                         a.note = "no jobs open to this resident".into();
                     } else {
@@ -281,7 +285,7 @@ impl Judge<'_> {
                         let local = self.pack.city_wage_level(&c.me.city);
                         let tongue = self.pack.country(self.pack.country_of_city(&c.me.city)).map(|k| k.languages.iter().map(|l| c.me.languages.get(l).copied().unwrap_or(0.0)).fold(0.0f32, f32::max)).unwrap_or(1.0) as f64;
                         let newcomer = if self.pack.country_of_city(&c.me.city) == c.me.citizenship { 1.0 } else { 0.55 + 0.45 * tongue };
-                        let wage = uah_to_minor(rng.lognormal(prof.wage_median, prof.wage_sigma) * (1.0 + c.me.skill as f64 / 200.0) * local * newcomer);
+                        let wage = uah_to_minor(rng.lognormal(prof.wage_median, prof.wage_sigma) * (1.0 + c.me.skill as f64 / 200.0) * (1.0 + 0.05 * c.me.degree_level as f64) * local * newcomer);
                         if wage as f64 > c.me.wage_minor as f64 * 1.03 {
                             fx.push(Delta::SetJob { profession: Some(prof.id.clone()), wage_minor: wage });
                             fx.push(stat(Stat::Mood, 6.0));
@@ -418,6 +422,129 @@ impl Judge<'_> {
         let mood = (e.likes as f32 / 10.0).min(6.0) - if e.likes == 0 { 1.0 } else { 0.0 };
         a.effects.push((c.me.id, stat(Stat::Mood, mood)));
         a.note = format!("posted: {} likes, {} comments, {} new followers", e.likes, e.comments, e.new_followers);
+    }
+
+    fn quit(&self, c: &Ctx, a: &mut ResolvedAction) {
+        if c.me.profession.is_none() || c.me.wage_minor <= 0 {
+            a.note = "has no job to quit".into();
+            return;
+        }
+        a.ok = true;
+        a.minutes = 60;
+        a.effects.push((c.me.id, Delta::Quit));
+        a.note = format!("quit the job ({})", c.me.profession.clone().unwrap_or_default());
+    }
+
+    /// Asking for a raise: needs half a year in the job and nine months since the last raise;
+    /// the chance rises with skill and diligence. Business employees are paid by their employer.
+    fn ask_raise(&self, c: &Ctx, rng: &mut Rng, a: &mut ResolvedAction) {
+        let me = c.me;
+        if me.profession.is_none() || me.wage_minor <= 0 {
+            a.note = "has no job to ask a raise in".into();
+            return;
+        }
+        let day = crate::time::MIN_PER_DAY;
+        if me.job_since.is_some_and(|s| c.at.0 - s.0 < 180 * day) {
+            a.note = "too soon: less than six months in this job".into();
+            return;
+        }
+        if me.last_raise.is_some_and(|s| c.at.0 - s.0 < 270 * day) {
+            a.note = "had a raise less than nine months ago".into();
+            return;
+        }
+        a.minutes = 60;
+        let p = (0.2 + 0.35 * me.skill as f64 / 100.0 + 0.15 * me.traits.conscientiousness as f64 + 0.05 * me.degree_level as f64 - if me.body.mood < 35.0 { 0.08 } else { 0.0 }).clamp(0.08, 0.75);
+        if rng.chance(p) {
+            let pct = 0.06 + 0.1 * rng.f64();
+            let cap = self.pack.profession(me.profession.as_deref().unwrap_or("")).map(|p| uah_to_minor(p.wage_median * libm::exp(2.0 * p.wage_sigma))).unwrap_or(i64::MAX);
+            let new = ((me.wage_minor as f64 * (1.0 + pct)).round() as i64).min(cap.max(me.wage_minor));
+            if new > me.wage_minor {
+                a.ok = true;
+                a.effects.push((me.id, Delta::Raise { wage_minor: new }));
+                a.note = format!("got a raise: {:.0} -> {:.0} UAH a month (2019 money)", me.wage_minor as f64 / 100.0, new as f64 / 100.0);
+                return;
+            }
+            a.note = "already paid at the top of the scale for this work".into();
+            return;
+        }
+        a.effects.push((me.id, stat(Stat::Mood, -3.0)));
+        a.note = "the boss said no".into();
+    }
+
+    fn change_profession(&self, c: &Ctx, rng: &mut Rng, profession: &str, a: &mut ResolvedAction) {
+        let q = profession.trim().to_lowercase().replace(' ', "_");
+        let Some(p) = self.pack.profession(&q).or_else(|| self.pack.professions.iter().find(|p| p.title.to_lowercase().contains(&profession.trim().to_lowercase()) || q.contains(&p.id))) else {
+            a.note = format!("no such profession as '{profession}'");
+            return;
+        };
+        let age = c.view.age;
+        if !p.hireable || p.min_age > age || age > p.max_age {
+            a.note = format!("cannot work as {} at this age", p.title);
+            return;
+        }
+        let need = crate::education::required_level(&p.id);
+        a.minutes = 240;
+        if need > c.me.degree_level {
+            a.note = format!("work as {} asks for education ({}), this person has {}", p.title, crate::education::level_ru(need), crate::education::level_ru(c.me.degree_level));
+            return;
+        }
+        // Starting afresh in another trade: a lower start, and a real chance of not being hired.
+        if !rng.chance((0.35 + 0.4 * c.me.skill as f64 / 100.0).clamp(0.1, 0.8)) {
+            a.note = format!("looked for work as {} but nobody hired them yet", p.title);
+            return;
+        }
+        let local = self.pack.city_wage_level(&c.me.city);
+        let wage = uah_to_minor(rng.lognormal(p.wage_median, p.wage_sigma) * 0.85 * (1.0 + 0.05 * c.me.degree_level as f64) * local);
+        a.ok = true;
+        a.effects.push((c.me.id, Delta::SetJob { profession: Some(p.id.clone()), wage_minor: wage }));
+        a.effects.push((c.me.id, stat(Stat::Mood, 4.0)));
+        a.note = format!("changed trade: now works as {} at {:.0} UAH a month", p.title, wage as f64 / 100.0);
+    }
+
+    fn enroll(&self, c: &Ctx, program: &str, a: &mut ResolvedAction) {
+        let me = c.me;
+        let Some(p) = crate::education::program(program) else {
+            a.note = format!("no such programme as '{program}' (course, vocational, bachelor, master, phd)");
+            return;
+        };
+        if me.studying.is_some() {
+            a.note = "already studying".into();
+            return;
+        }
+        if c.view.age < p.min_age {
+            a.note = format!("too young for {}", p.title_ru);
+            return;
+        }
+        if p.level >= 3 && me.degree_level < 2 {
+            a.note = format!("{} needs a bachelor's degree first", p.title_ru);
+            return;
+        }
+        if p.level > 0 && p.level <= me.degree_level {
+            a.note = "already has this level of education or higher".into();
+            return;
+        }
+        let tuition = (p.tuition_year_uah * 100.0 / 12.0).round() as i64;
+        let first = (tuition as f64 * self.pack.inflation_at(c.at)).round() as i64;
+        a.minutes = 180;
+        if first * 2 > c.cash {
+            a.note = format!("cannot afford {} (about {:.0} UAH a month)", p.title_ru, first as f64 / 100.0);
+            return;
+        }
+        a.ok = true;
+        a.effects.push((me.id, Delta::Enroll { study: Study { program: p.id.to_string(), level: p.level, months_left: p.months, tuition_month_minor: tuition, skill_bonus: p.skill_bonus } }));
+        a.effects.push((me.id, stat(Stat::Mood, 3.0)));
+        a.note = format!("enrolled: {} ({} months, {:.0} UAH a month)", p.title_ru, p.months, first as f64 / 100.0);
+    }
+
+    fn drop_out(&self, c: &Ctx, a: &mut ResolvedAction) {
+        if c.me.studying.is_none() {
+            a.note = "is not studying".into();
+            return;
+        }
+        a.ok = true;
+        a.minutes = 30;
+        a.effects.push((c.me.id, Delta::DropOut));
+        a.note = "left the programme without a diploma".into();
     }
 
     fn income(&self, c: &Ctx) -> i64 {

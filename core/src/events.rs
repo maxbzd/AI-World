@@ -86,6 +86,8 @@ pub enum Event {
     /// Three missed instalments: the loans are written off, the credit record is ruined and a
     /// mortgaged flat is lost.
     Defaulted { id: ResidentId },
+    /// One month of study: tuition paid, one month closer to the diploma.
+    StudyMonthly { id: ResidentId, tuition_minor: i64 },
     God { targets: Vec<ResidentId>, ops: Vec<crate::model::GodOp>, note: String },
 }
 
@@ -113,6 +115,7 @@ impl Event {
             Event::Quotes { .. } => "quotes",
             Event::CoupleMonth { .. } => "couple_month",
             Event::BankMonthly { .. } => "bank_monthly",
+            Event::StudyMonthly { .. } => "study_monthly",
             Event::Defaulted { .. } => "defaulted",
         }
     }
@@ -132,6 +135,7 @@ impl Event {
             | Event::StatusLost { id, .. }
             | Event::Portrait { id, .. }
             | Event::BankMonthly { id, .. }
+            | Event::StudyMonthly { id, .. }
             | Event::Defaulted { id }
             | Event::Died { id, .. } => Some(*id),
             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } => None,

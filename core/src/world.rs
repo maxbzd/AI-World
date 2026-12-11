@@ -116,6 +116,17 @@ pub struct Resident {
     /// Credit score 0..100.
     #[serde(default = "default_credit")]
     pub credit: f32,
+    /// Highest education reached: 0 none, 1 college, 2 bachelor, 3 master, 4 doctorate.
+    #[serde(default)]
+    pub degree_level: u8,
+    #[serde(default)]
+    pub degree_program: String,
+    #[serde(default)]
+    pub studying: Option<Study>,
+    #[serde(default)]
+    pub job_since: Option<SimTime>,
+    #[serde(default)]
+    pub last_raise: Option<SimTime>,
 }
 
 fn default_credit() -> f32 {
@@ -473,6 +484,7 @@ impl World {
                     r.employer = Some(*business);
                     r.profession = Some("employee".to_string());
                     r.wage_minor = *wage_minor;
+                    r.job_since = Some(t);
                 }
                 if let Some(n) = name {
                     self.push_diary(rid, format!("{}: I started working at {}.", t.date_string(), n));
@@ -504,6 +516,13 @@ impl World {
             }
             Delta::MoveCity { .. } => self.leave_employer(rid),
             Delta::SetJob { .. } => self.leave_employer(rid),
+            Delta::Quit => self.leave_employer(rid),
+            Delta::Raise { wage_minor } => {
+                let biz = self.residents.get(&rid).and_then(|r| r.employer);
+                if let Some(b) = biz.and_then(|b| self.businesses.get_mut(&b)) {
+                    b.employees.insert(rid, *wage_minor);
+                }
+            }
             _ => {}
         }
 
@@ -566,6 +585,22 @@ impl World {
                     r.district = district.clone();
                 }
             }
+            Delta::Raise { wage_minor } => {
+                r.wage_minor = *wage_minor;
+                r.last_raise = Some(t);
+                r.body.mood = clamp100(r.body.mood + 5.0);
+            }
+            Delta::Quit => {
+                r.profession = None;
+                r.wage_minor = 0;
+                r.job_since = None;
+                r.body.mood = clamp100(r.body.mood + 2.0);
+            }
+            Delta::Enroll { study } => r.studying = Some(study.clone()),
+            Delta::DropOut => {
+                r.studying = None;
+                r.body.mood = clamp100(r.body.mood - 6.0);
+            }
             Delta::Trip { city, until } => {
                 r.away = Some((city.clone(), *until));
                 r.life.trips += 1;
@@ -590,6 +625,7 @@ impl World {
             Delta::SetJob { profession, wage_minor } => {
                 r.profession = profession.clone();
                 r.wage_minor = *wage_minor;
+                r.job_since = profession.as_ref().map(|_| t);
             }
             _ => {}
         }
@@ -654,6 +690,11 @@ impl World {
                         home_value_minor: 0,
                         bankrupt_until: None,
                         credit: 60.0,
+                        degree_level: 0,
+                        degree_program: String::new(),
+                        studying: None,
+                        job_since: None,
+                        last_raise: None,
                     },
                 );
             }
@@ -817,6 +858,30 @@ impl World {
             }
             Event::Reseeded { seed } => self.seed = *seed,
             Event::Quotes { .. } => {}
+            Event::StudyMonthly { id, tuition_minor } => {
+                let mut diploma = None;
+                if let Some(r) = self.residents.get_mut(id) {
+                    r.cash_minor -= tuition_minor;
+                    if let Some(s) = r.studying.as_mut() {
+                        s.months_left = s.months_left.saturating_sub(1);
+                        if s.months_left == 0 {
+                            diploma = Some((s.program.clone(), s.level, s.skill_bonus));
+                        }
+                    }
+                    if let Some((program, level, bonus)) = &diploma {
+                        r.studying = None;
+                        r.degree_level = r.degree_level.max(*level);
+                        if *level >= r.degree_level {
+                            r.degree_program = program.clone();
+                        }
+                        r.skill = clamp100(r.skill + bonus);
+                        r.body.mood = clamp100(r.body.mood + 10.0);
+                    }
+                }
+                if let Some((program, _, _)) = diploma {
+                    self.push_diary(*id, format!("{}: I graduated ({program}).", t.date_string()));
+                }
+            }
             Event::BankMonthly { id, deposit_interest_minor, payments, missed } => {
                 if let Some(r) = self.residents.get_mut(id) {
                     r.deposit_minor += deposit_interest_minor;
@@ -1177,6 +1242,19 @@ impl World {
             destinations: vec![],
             essence: r.portrait.as_ref().map(|p| p.essence.clone()).unwrap_or_default(),
             intelligence: r.portrait.as_ref().map(|p| p.mind.intelligence).unwrap_or(0.0),
+            career: {
+                let mut c = vec![];
+                if r.degree_level > 0 {
+                    c.push(format!("Education: {} ({}).", crate::education::level_ru(r.degree_level), r.degree_program));
+                }
+                if let Some(s) = &r.studying {
+                    c.push(crate::education::study_line(s));
+                }
+                if let Some(since) = r.job_since {
+                    c.push(format!("In the current job since {}.", since.date_string()));
+                }
+                c
+            },
             bank: {
                 let mut b = vec![];
                 if r.deposit_minor > 0 {

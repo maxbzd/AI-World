@@ -413,6 +413,7 @@ impl Sim {
         self.creator_step(t)?;
         self.legal_step(t)?;
         self.couple_step(t)?;
+        self.study_step(t)?;
         self.market_close(t)?;
         Ok(())
     }
@@ -499,6 +500,22 @@ impl Sim {
     }
 
     /// Applications are decided, permits renewed or lost, visitors sent home, languages absorbed.
+    /// Students pay tuition and move a month closer to the diploma; those who cannot pay drop out.
+    fn study_step(&mut self, t: SimTime) -> Result<()> {
+        let infl = self.pack.inflation_at(t);
+        let ids: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && r.studying.is_some()).map(|r| r.id).collect();
+        for id in ids {
+            let r = &self.world.residents[&id];
+            let tuition = (r.studying.as_ref().map(|s| s.tuition_month_minor).unwrap_or(0) as f64 * infl).round() as i64;
+            if r.cash_minor < tuition {
+                self.emit(t, Event::Effects { id, cause: "could not pay tuition".into(), effects: vec![(id, Delta::DropOut)] })?;
+            } else {
+                self.emit(t, Event::StudyMonthly { id, tuition_minor: tuition })?;
+            }
+        }
+        Ok(())
+    }
+
     /// A couple's month: how often they were together (a count), and whether they drift apart.
     fn couple_step(&mut self, t: SimTime) -> Result<()> {
         let pairs: Vec<(ResidentId, ResidentId)> = self

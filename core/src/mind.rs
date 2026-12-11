@@ -176,6 +176,9 @@ pub struct ResidentView {
     /// Bank lines: deposit, loans, credit score, home.
     #[serde(default)]
     pub bank: Vec<String>,
+    /// Education and job history lines.
+    #[serde(default)]
+    pub career: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

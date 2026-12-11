@@ -263,6 +263,11 @@ mod tests {
             home_value_minor: 0,
             bankrupt_until: None,
             credit: 60.0,
+            degree_level: 0,
+            degree_program: String::new(),
+            studying: None,
+            job_since: None,
+            last_raise: None,
         }
     }
 
