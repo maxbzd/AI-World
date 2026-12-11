@@ -192,3 +192,262 @@ rpm = 8
 rate_group = "numes"
 max_tokens = 3000
 timeout_secs = 120
+
+# ---- Дополнительные ключи тех же сервисов (по одному ключу = свои независимые лимиты) ----
+# Ключи 2 и 3 лежат в переменных окружения среды: GROQ_API_KEY_2, COARENA_API_KEY_2, GOOGLE_API_KEY_2 и т.д.
+# Каждому ключу своя rate_group, поэтому запросы с разных ключей идут параллельно.
+[[mind]]
+name = "groq-gpt-oss-20b-k2"
+base_url = "https://api.groq.com/openai/v1"
+model = "openai/gpt-oss-20b"
+api_key_env = "GROQ_API_KEY_2"
+rpm = 30
+tpm = 7000
+extra = { reasoning_effort = "low" }
+rate_group = "groq-k2"
+
+[[mind]]
+name = "groq-gpt-oss-20b-k3"
+base_url = "https://api.groq.com/openai/v1"
+model = "openai/gpt-oss-20b"
+api_key_env = "GROQ_API_KEY_3"
+rpm = 30
+tpm = 7000
+extra = { reasoning_effort = "low" }
+rate_group = "groq-k3"
+
+[[mind]]
+name = "groq-gpt-oss-120b-k2"
+base_url = "https://api.groq.com/openai/v1"
+model = "openai/gpt-oss-120b"
+api_key_env = "GROQ_API_KEY_2"
+rpm = 30
+tpm = 7000
+extra = { reasoning_effort = "low" }
+rate_group = "groq-k2"
+
+[[mind]]
+name = "groq-gpt-oss-120b-k3"
+base_url = "https://api.groq.com/openai/v1"
+model = "openai/gpt-oss-120b"
+api_key_env = "GROQ_API_KEY_3"
+rpm = 30
+tpm = 7000
+extra = { reasoning_effort = "low" }
+rate_group = "groq-k3"
+
+[[mind]]
+name = "groq-qwen3.8-27b-k2"
+base_url = "https://api.groq.com/openai/v1"
+model = "qwen/qwen3.8-27b"
+api_key_env = "GROQ_API_KEY_2"
+rpm = 30
+tpm = 5000
+rate_group = "groq-k2"
+
+[[mind]]
+name = "groq-qwen3.8-27b-k3"
+base_url = "https://api.groq.com/openai/v1"
+model = "qwen/qwen3.8-27b"
+api_key_env = "GROQ_API_KEY_3"
+rpm = 30
+tpm = 5000
+rate_group = "groq-k3"
+
+[[mind]]
+name = "gemini-flash-lite-k2"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-3.5-flash-lite"
+api_key_env = "GOOGLE_API_KEY_2"
+rpm = 15
+tpm = 200000
+rate_group = "google-k2"
+
+[[mind]]
+name = "gemini-flash-lite-k3"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-3.5-flash-lite"
+api_key_env = "GOOGLE_API_KEY_3"
+rpm = 15
+tpm = 200000
+rate_group = "google-k3"
+
+[[mind]]
+name = "gemini-flash-k2"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-3.5-flash"
+api_key_env = "GOOGLE_API_KEY_2"
+rpm = 10
+tpm = 200000
+rate_group = "google-k2"
+
+[[mind]]
+name = "gemini-flash-k3"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-3.5-flash"
+api_key_env = "GOOGLE_API_KEY_3"
+rpm = 10
+tpm = 200000
+rate_group = "google-k3"
+
+[[mind]]
+name = "coarena-gpt-6-luna-k2"
+base_url = "https://coarena.ai/api/v1"
+model = "gpt-6-luna"
+api_key_env = "COARENA_API_KEY_2"
+rpm = 8
+max_tokens = 3000
+timeout_secs = 120
+rate_group = "coarena-k2"
+
+[[mind]]
+name = "coarena-gpt-6-luna-k3"
+base_url = "https://coarena.ai/api/v1"
+model = "gpt-6-luna"
+api_key_env = "COARENA_API_KEY_3"
+rpm = 8
+max_tokens = 3000
+timeout_secs = 120
+rate_group = "coarena-k3"
+
+[[mind]]
+name = "coarena-gemini-3-8-flash-k2"
+base_url = "https://coarena.ai/api/v1"
+model = "gemini-3-8-flash"
+api_key_env = "COARENA_API_KEY_2"
+rpm = 8
+max_tokens = 3000
+timeout_secs = 120
+rate_group = "coarena-k2"
+
+[[mind]]
+name = "coarena-gemini-3-8-flash-k3"
+base_url = "https://coarena.ai/api/v1"
+model = "gemini-3-8-flash"
+api_key_env = "COARENA_API_KEY_3"
+rpm = 8
+max_tokens = 3000
+timeout_secs = 120
+rate_group = "coarena-k3"
+
+[[mind]]
+name = "coarena-ergo-1-0-k2"
+base_url = "https://coarena.ai/api/v1"
+model = "ergo-1-0"
+api_key_env = "COARENA_API_KEY_2"
+rpm = 8
+max_tokens = 3000
+timeout_secs = 120
+rate_group = "coarena-k2"
+
+[[mind]]
+name = "coarena-ergo-1-0-k3"
+base_url = "https://coarena.ai/api/v1"
+model = "ergo-1-0"
+api_key_env = "COARENA_API_KEY_3"
+rpm = 8
+max_tokens = 3000
+timeout_secs = 120
+rate_group = "coarena-k3"
+
+
+# ---- Сервисы, подключённые 11.12.2026 (проверены тестовым запросом) ----
+# В облачной среде эти ключи подставляет прокси: перед запуском задайте любое значение переменной,
+# например COHERE_API_KEY=proxy-injected, прокси заменит его настоящим ключом.
+# На своём компьютере поставьте настоящий ключ в переменную окружения.
+
+# OpenRouter: без баланса только бесплатные модели (:free), 50 запросов в сутки на весь аккаунт.
+[[mind]]
+name = "openrouter-nemotron-ultra-free"
+base_url = "https://openrouter.ai/api/v1"
+model = "nvidia/nemotron-3-ultra-550b-a55b:free"
+api_key_env = "OPENROUTER_API_KEY"
+rpm = 8
+rate_group = "openrouter"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "openrouter-gemma-4-31b-free"
+base_url = "https://openrouter.ai/api/v1"
+model = "google/gemma-4-31b-it:free"
+api_key_env = "OPENROUTER_API_KEY"
+rpm = 8
+rate_group = "openrouter"
+max_tokens = 3000
+timeout_secs = 120
+
+# Cohere: OpenAI-совместимый режим /compatibility/v1. Пробный ключ: около 20 запросов в минуту, 1000 в месяц.
+[[mind]]
+name = "cohere-command-a"
+base_url = "https://api.cohere.com/compatibility/v1"
+model = "command-a-03-2025"
+api_key_env = "COHERE_API_KEY"
+rpm = 15
+rate_group = "cohere"
+max_tokens = 3000
+timeout_secs = 120
+
+# Z.AI (GLM): без баланса работают только Flash-модели; они долго «рассуждают», нужен запас токенов.
+[[mind]]
+name = "zai-glm-4.7-flash"
+base_url = "https://api.z.ai/api/paas/v4"
+model = "glm-4.7-flash"
+api_key_env = "ZAI_API_KEY"
+rpm = 8
+rate_group = "zai"
+max_tokens = 6000
+timeout_secs = 180
+
+[[mind]]
+name = "zai-glm-4.5-flash"
+base_url = "https://api.z.ai/api/paas/v4"
+model = "glm-4.5-flash"
+api_key_env = "ZAI_API_KEY"
+rpm = 8
+rate_group = "zai"
+max_tokens = 6000
+timeout_secs = 180
+
+# AnyModel (anymodel.org): ТОЛЬКО бесплатные модели с префиксом am/. Платные pg/... не подключать:
+# у ключа они доступны и могут списывать деньги.
+[[mind]]
+name = "anymodel-nemotron-ultra"
+base_url = "https://anymodel.org/v1"
+model = "am/nemotron-3-ultra-550b-a55b"
+api_key_env = "ANYMODEL_API_KEY"
+rpm = 8
+rate_group = "anymodel"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "anymodel-nemotron-lightning"
+base_url = "https://anymodel.org/v1"
+model = "am/nemotron-3.5-lightning-30b-a3b"
+api_key_env = "ANYMODEL_API_KEY"
+rpm = 8
+rate_group = "anymodel"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "anymodel-laguna-xs"
+base_url = "https://anymodel.org/v1"
+model = "am/laguna-xs-2.1"
+api_key_env = "ANYMODEL_API_KEY"
+rpm = 8
+rate_group = "anymodel"
+max_tokens = 3000
+timeout_secs = 120
+
+# Pollinations (gen.pollinations.ai): расход в pollen, баланс ключ посмотреть не даёт. Осторожно с объёмом.
+[[mind]]
+name = "pollinations-gpt-5.4-nano"
+base_url = "https://gen.pollinations.ai/v1"
+model = "openai/gpt-5.4-nano"
+api_key_env = "POLLINATIONS_API_KEY"
+rpm = 15
+rate_group = "pollinations"
+max_tokens = 3000
+timeout_secs = 120
