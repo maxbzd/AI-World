@@ -6,11 +6,11 @@
 category = "groceries_week"
 tier = "budget"
 unit = "week"
-median = 700.0
+median = 400.0
 sigma = 0.2
-provenance = "placeholder"
-source = "author estimate; NOT verified"
-confidence = 0.1
+provenance = "derived"
+source = "Minimum food basket 1767 UAH/month x12/52 (Economy Nayka 2021, citing Ukrstat household survey)"
+confidence = 0.5
 minutes = 90
 effects = { energy = 3.0 }
 
@@ -18,11 +18,11 @@ effects = { energy = 3.0 }
 category = "groceries_week"
 tier = "standard"
 unit = "week"
-median = 1100.0
+median = 520.0
 sigma = 0.2
-provenance = "placeholder"
-source = "author estimate; NOT verified"
-confidence = 0.1
+provenance = "derived"
+source = "Actual food spending 2219 UAH per equivalent person per month x12/52 (Economy Nayka 2021, citing Ukrstat household survey); Kyiv is dearer, so the city factor applies on top"
+confidence = 0.5
 minutes = 90
 effects = { energy = 4.0, mood = 1.0 }
 
@@ -30,11 +30,11 @@ effects = { energy = 4.0, mood = 1.0 }
 category = "groceries_week"
 tier = "premium"
 unit = "week"
-median = 2200.0
+median = 1000.0
 sigma = 0.25
-provenance = "placeholder"
-source = "author estimate; NOT verified"
-confidence = 0.1
+provenance = "derived"
+source = "About 2x the standard basket (assumption)"
+confidence = 0.3
 minutes = 90
 effects = { energy = 5.0, mood = 2.0 }
 
@@ -173,11 +173,11 @@ effects = { mood = 6.0 }
 category = "rent_1br_month"
 tier = "budget"
 unit = "month"
-median = 6500.0
+median = 5600.0
 sigma = 0.3
-provenance = "placeholder"
-source = "author estimate; NOT verified"
-confidence = 0.1
+provenance = "derived"
+source = "0.75 x Ukrstat Kyiv 1-room average 7538 UAH (tier ratio is an assumption)"
+confidence = 0.4
 minutes = 120
 owned = true
 valid_days = 30
@@ -187,11 +187,11 @@ effects = { mood = 0.5 }
 category = "rent_1br_month"
 tier = "standard"
 unit = "month"
-median = 9500.0
+median = 7500.0
 sigma = 0.3
-provenance = "placeholder"
-source = "author estimate; NOT verified"
-confidence = 0.1
+provenance = "real"
+source = "Ukrstat average consumer prices 2019, 1-room flat rent in Kyiv, 7538 UAH/month (Dec 2019; via 24tv and RBC-Ukraine, cross-checked in two independent research reports, 2026-12)"
+confidence = 0.7
 minutes = 120
 owned = true
 valid_days = 30
@@ -201,11 +201,11 @@ effects = { mood = 1.0 }
 category = "rent_1br_month"
 tier = "premium"
 unit = "month"
-median = 20000.0
+median = 15000.0
 sigma = 0.35
-provenance = "placeholder"
-source = "author estimate; NOT verified"
-confidence = 0.1
+provenance = "derived"
+source = "2.0 x Ukrstat Kyiv 1-room average 7538 UAH; listing sites (Realt.ua, ~19500 UAH all sizes) run higher than Ukrstat"
+confidence = 0.35
 minutes = 120
 owned = true
 valid_days = 30
@@ -620,11 +620,11 @@ effects = { mood = 5.0, health = 1.0 }
 category = "transit_pass_month"
 tier = "budget"
 unit = "month"
-median = 300.0
+median = 390.0
 sigma = 0.15
-provenance = "placeholder"
-source = "author estimate; NOT verified"
-confidence = 0.1
+provenance = "real"
+source = "Kyiv city transport tariff 2018-2019: one ground mode 390 UAH/month (KMDA via newsme.com.ua)"
+confidence = 0.7
 owned = true
 valid_days = 30
 effects = { energy = -1.0 }
@@ -633,11 +633,11 @@ effects = { energy = -1.0 }
 category = "transit_pass_month"
 tier = "standard"
 unit = "month"
-median = 450.0
+median = 610.0
 sigma = 0.15
-provenance = "placeholder"
-source = "author estimate; NOT verified"
-confidence = 0.1
+provenance = "real"
+source = "Kyiv city transport tariff 2018-2019: unlimited metro pass 610 UAH/month (KMDA via newsme.com.ua)"
+confidence = 0.7
 owned = true
 valid_days = 30
 effects = { energy = -1.0 }
@@ -646,11 +646,11 @@ effects = { energy = -1.0 }
 category = "transit_pass_month"
 tier = "premium"
 unit = "month"
-median = 700.0
+median = 1300.0
 sigma = 0.2
-provenance = "placeholder"
-source = "author estimate; NOT verified"
-confidence = 0.1
+provenance = "real"
+source = "Kyiv city transport tariff 2018-2019: pass for all four modes 1300 UAH/month (KMDA via newsme.com.ua)"
+confidence = 0.7
 owned = true
 valid_days = 30
 effects = { energy = 0.0 }

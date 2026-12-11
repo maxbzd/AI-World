@@ -150,10 +150,13 @@ def main():
             if r['id'] in ids: E(f'districts.csv:{i} duplicate id')
             ids.add(r['id'])
             for k in ('rent_1br_month_local', 'buy_price_per_m2_local'):
-                if num(r[k]) in (None, 'bad') or num(r[k]) <= 0: E(f'districts.csv:{i} {k} must be positive')
+                v = num(r[k])
+                if v == 'bad' or (v is not None and v <= 0): E(f'districts.csv:{i} {k} must be positive when given')
+                elif v is None: W(f'districts.csv:{i} {k} empty (no source; the app uses the city average)')
             for k in ('safety_1_5', 'transit_1_5', 'green_1_5'):
                 v = num(r[k])
-                if v in (None, 'bad') or not 1 <= v <= 5: E(f'districts.csv:{i} {k} must be 1..5')
+                if v == 'bad' or (v is not None and not 1 <= v <= 5): E(f'districts.csv:{i} {k} must be 1..5 when given')
+                elif v is None: W(f'districts.csv:{i} {k} empty (no source; the app uses the city average)')
             s = num(r['share_of_city_pct']); tot += s if s not in (None, 'bad') else 0
             check_common('districts.csv', r, i)
             if r.get('source_url'): all_urls.add(r['source_url'])

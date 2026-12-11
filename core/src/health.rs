@@ -66,9 +66,11 @@ pub fn onsets(r: &Resident, now: SimTime, rng: &mut Rng) -> Vec<Condition> {
         }
     };
     let sev = |rng: &mut Rng, lo: i64, hi: i64| rng.range(lo, hi + 1) as u8;
-    try_kind("cold", (0.04 + 0.07 * winter) * frailty * (1.2 - r.body.fitness as f64 / 200.0), 1, rng);
+    // Official counts (Ukraine's public health centre, 2019) are only visits to a doctor, ~0.85% of adults a
+    // month in January, so they are a lower bound; healthy adults really catch a few colds a year.
+    try_kind("cold", (0.03 + 0.05 * winter) * frailty * (1.2 - r.body.fitness as f64 / 200.0), 1, rng);
     let s = sev(rng, 2, 3);
-    try_kind("flu", (0.012 + 0.04 * winter) * frailty, s, rng);
+    try_kind("flu", (0.008 + 0.025 * winter) * frailty, s, rng);
     let s = sev(rng, 1, 3);
     try_kind("injury", 0.008 * (1.4 - r.body.fitness as f64 / 150.0), s, rng);
     if age >= 35.0 {
