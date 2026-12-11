@@ -7,24 +7,34 @@
 Варшава,"Аренда 1-к: квартиры до 38 м², цена в объявлениях, авг 2019",2127,PLN/мес,2019,https://www.bankier.pl/wiadomosc/Ceny-ofertowe-wynajmu-mieszkan-wrzesien-2019-Raport-Bankier-pl-7742587.html,0.6
 Варшава,"Налог на покупку (PCC, платит покупатель, вторичный рынок)",2,% цены,2019,https://www.podatki.gov.pl/media/5851/podatek_od_czyn-_cyw-pr-_od_um-_sprzedazy_2019.pdf,0.9
 Варшава,Комиссия агента при покупке/продаже,не найдено,,2019,,0
-Варшава,"Авто: акциз при регистрации, двигатель ≤2000 см³ (ставка на 2025, та же схема)",3.1,% базы,2025,https://podatki.gov.pl/akcyza/stawki-podatkowe,0.6
-Варшава,"Авто: акциз при регистрации, двигатель >2000 см³ (ставка на 2025)",18.6,% базы,2025,https://podatki.gov.pl/akcyza/stawki-podatkowe,0.6
+Варшава,"Авто: акциз при регистрации, двигатель ≤2000 см³ (ставка на 2025, та же схема)",3.1,% базы,2025,https://podatki.gov.pl/akcyza/stawki-podatkowe,0.3
+Варшава,"Авто: акциз при регистрации, двигатель >2000 см³ (ставка на 2025)",18.6,% базы,2025,https://podatki.gov.pl/akcyza/stawki-podatkowe,0.3
 Варшава,Авто: ежегодный налог,не найдено,,2019,,0
 Варшава,"Авто: средняя полиса OC, Мазовецкое воеводство, 2019",768,PLN/год,2019,https://rankomat.pl/o-nas/biuro-prasowe/wzrost-cen-oc-na-koniec-roku-raport-z-2019-roku,0.6
 Варшава,"Авто: средняя полиса OC, Польша, 2019",689,PLN/год,2019,https://rankomat.pl/o-nas/biuro-prasowe/wzrost-cen-oc-na-koniec-roku-raport-z-2019-roku,0.6
 Варшава,"Бензин 95: средняя по Польше за неделю весной 2019 (BM Reflex, дата недели не указана)",5.27,PLN/л,2019,https://www.bankier.pl/wiadomosc/Benzyna-najdrozsza-od-niemal-5-lat-7675836.html,0.3
-Варшава,"Авто новое, класс мини",не найдено,,2019,,0
-Варшава,"Авто б/у, класс мини",не найдено,,2019,,0
-Варшава,"Авто новое, класс компакт",не найдено,,2019,,0
-Варшава,"Авто б/у, класс компакт",не найдено,,2019,,0
-Варшава,"Авто новое, класс семейный: VW Passat после рестайлинга, цена от",134390,PLN,2019,https://autoblog.spidersweb.pl/volkswagen-passat-lifting-ceny-2019,0.7
-Варшава,"Авто б/у, класс семейный",не найдено,,2019,,0
-Варшава,"Авто новое, класс премиум: средняя цена нового авто премиум-сегмента в Польше (IBRM Samar)",223116,PLN,2019,https://autoblog.spidersweb.pl/srednia-cena-nowego-samochodu-w-polsce-2019,0.7
-Варшава,"Авто б/у, класс премиум",не найдено,,2019,,0
+Варшава,"Авто новое, класс мини: Kia Picanto после рестайлинга, цена от (2020, не 2019)",39990,PLN,2020,https://auto-swiat.pl/wiadomosci/aktualnosci/kia-picanto-po-liftingu-ceny-od-39-990-zl/966l4y4,0.3
+Варшава,"Авто новое, класс мини, цена 2019",не найдено,,2019,,0
+Варшава,"Авто б/у, класс мини, 3 года",не найдено,,2019,,0
+Варшава,"Авто б/у, класс мини, 8 лет",не найдено,,2019,,0
+Варшава,"Авто новое, класс компакт: Toyota Corolla хэтчбек 2019, цена от (опубл. 04.12.2018)",75900,PLN,2019,https://www.se.pl/auto/nowosci/ile-kosztuje-nowa-toyota-corolla-2019-sa-juz-polskie-ceny-wszystkich-wersji-nadwozia-i-wyposazenia-aa-KZ3C-wTof-zARc.html,0.6
+Варшава,"Авто б/у, класс компакт, 3 года",не найдено,,2019,,0
+Варшава,"Авто б/у, класс компакт, 8 лет",не найдено,,2019,,0
+Варшава,"Авто новое, класс семейный: VW Passat после рестайлинга, цена от",134390,PLN,2019,https://autoblog.spidersweb.pl/volkswagen-passat-lifting-ceny-2019,0.6
+Варшава,"Авто б/у, класс семейный, 3 года",не найдено,,2019,,0
+Варшава,"Авто б/у, класс семейный, 8 лет",не найдено,,2019,,0
+Варшава,"Авто новое, класс премиум: средняя цена нового авто премиум-сегмента в Польше (IBRM Samar)",223116,PLN,2019,https://autoblog.spidersweb.pl/srednia-cena-nowego-samochodu-w-polsce-2019,0.6
+Варшава,"Авто б/у, класс премиум, 3 года",не найдено,,2019,,0
+Варшава,"Авто б/у, класс премиум, 8 лет",не найдено,,2019,,0
 Варшава,"Авто новое, класс фургон",не найдено,,2019,,0
-Варшава,"Авто б/у, класс фургон",не найдено,,2019,,0
+Варшава,"Авто б/у, класс фургон, 3 года",не найдено,,2019,,0
+Варшава,"Авто б/у, класс фургон, 8 лет",не найдено,,2019,,0
 Варшава,Авто: ТО в год,не найдено,,2019,,0
-Варшава,"Авто новое: средняя цена нового авто в Польше, все классы (IBRM Samar)",111684,PLN,2019,https://autoblog.spidersweb.pl/srednia-cena-nowego-samochodu-w-polsce-2019,0.7
+Варшава,"Авто новое: средняя цена нового авто в Польше, все классы (IBRM Samar)",111684,PLN,2019,https://autoblog.spidersweb.pl/srednia-cena-nowego-samochodu-w-polsce-2019,0.6
+Варшава,"Авто: средняя полиса OC, город Варшава, 2019",890,PLN/год,2019,https://rankomat.pl/files/2020-01/raport-ranking-ceny-ubezpieczenia-oc-2019-r.pdf,0.6
+Варшава,"Авто: средняя полиса AC (КАСКО), 2019",не найдено,,2019,,0
+Варшава,"Аренда 1-к: квартиры 0–38 м², средняя цена в объявлениях, ноябрь 2019 (Bankier/Otodom)",2111,PLN/мес,2019,https://www.bankier.pl/wiadomosc/Ceny-ofertowe-wynajmu-mieszkan-grudzien-2019-Raport-Bankier-pl-7791997.html,0.6
+Варшава,"Аренда 1-к: центр (Śródmieście) и окраина отдельно, 2019",не найдено,,2019,,0
 Лиссабон,"Жильё: медиана цены сделки, весь город, III кв. 2019 (INE)",3205,EUR/м²,2019,https://eco.sapo.pt/2020/01/30/em-lisboa-e-porto-ha-freguesias-onde-os-precos-das-casas-subiram-40-no-lumiar-cairam/,0.6
 Лиссабон,"Жильё: центр, фрегезия Santo António, III кв. 2019",4889,EUR/м²,2019,https://eco.sapo.pt/2020/01/30/em-lisboa-e-porto-ha-freguesias-onde-os-precos-das-casas-subiram-40-no-lumiar-cairam/,0.6
 Лиссабон,"Жильё: окраина, фрегезия Santa Clara, III кв. 2019",2090,EUR/м²,2019,https://eco.sapo.pt/2020/01/30/em-lisboa-e-porto-ha-freguesias-onde-os-precos-das-casas-subiram-40-no-lumiar-cairam/,0.6
@@ -36,22 +46,32 @@
 Лиссабон,"Аренда 1-к, в месяц",не найдено,,2019,,0
 Лиссабон,"Налог на покупку IMT, собственное жильё: 0% до 92 407 €, затем 2/5/7/8%, свыше 574 323 € — 6% от всей цены",0–8,% цены,2019,https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimt/ra/Pages/cimt17ra_201603.aspx,0.9
 Лиссабон,Гербовый сбор (Imposto do Selo) при покупке,0.8,% цены,2019,https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/selo/ra/Pages/ccod-selo-tabgiselora_201909.aspx,0.9
-Лиссабон,"Комиссия агента при продаже (обычно платит продавец), чаще всего 5% + НДС",5,% цены,2020,https://eco.sapo.pt/2020/08/18/quanto-cobra-uma-imobiliaria-para-vender-uma-casa-e-para-arrendar/,0.6
+Лиссабон,"Комиссия агента при продаже (обычно платит продавец), чаще всего 5% + НДС",5,% цены,2020,https://eco.sapo.pt/2020/08/18/quanto-cobra-uma-imobiliaria-para-vender-uma-casa-e-para-arrendar/,0.3
 Лиссабон,Авто IUC кат. B: часть за объём ≤1250 / 1250–1750 / 1750–2500 / >2500 см³,29.30 / 58.79 / 117.47 / 402.02,EUR/год,2019,https://economiafinancas.com/2018/tabelas-iuc-2019/,0.6
 Лиссабон,Авто IUC кат. B: часть за CO2 ≤120 / 120–180 / 180–250 / >250 г/км (суммируется с частью за объём),60.10 / 90.06 / 195.59 / 335.06,EUR/год,2019,https://economiafinancas.com/2018/tabelas-iuc-2019/,0.6
 Лиссабон,Бензин 95: средняя по Португалии за 2019 (DGEG),1.503,EUR/л,2019,https://www.apren.pt/contents/publicationsothers/combustiveis-fosseis--estatisticas-rapidas-dezembro-de-2019.pdf,0.9
-Лиссабон,Авто: страховка в год,не найдено,,2019,,0
-Лиссабон,"Авто новое, класс мини",не найдено,,2019,,0
-Лиссабон,"Авто б/у, класс мини",не найдено,,2019,,0
-Лиссабон,"Авто новое, класс компакт",не найдено,,2019,,0
-Лиссабон,"Авто б/у, класс компакт",не найдено,,2019,,0
-Лиссабон,"Авто новое, класс семейный",не найдено,,2019,,0
-Лиссабон,"Авто б/у, класс семейный",не найдено,,2019,,0
-Лиссабон,"Авто новое, класс премиум",не найдено,,2019,,0
-Лиссабон,"Авто б/у, класс премиум",не найдено,,2019,,0
+Лиссабон,"Авто: обязательная страховка (RC), средняя премия на 1 авто по Португалии, 2019",141,EUR/год,2019,https://eco.sapo.pt/2020/06/02/ha-oito-milhoes-de-veiculos-a-circular-com-seguro-em-portugal-64-tem-mais-de-dez-anos/,0.6
+Лиссабон,"Авто: добровольная (danos próprios), средняя надбавка в расчёте на все застрахованные авто, 2019",82,EUR/год,2019,https://eco.sapo.pt/2020/06/02/ha-oito-milhoes-de-veiculos-a-circular-com-seguro-em-portugal-64-tem-mais-de-dez-anos/,0.6
+Лиссабон,"Авто: полная страховка (КАСКО) на одно авто с полисом, 2019",не найдено,,2019,,0
+Лиссабон,"Авто новое, класс мини: Kia Picanto 1.0 LX, цена от (статья 2017)",11720,EUR,2017,https://www.aquelamaquina.pt/ensaio/detalhe/ja-guiamos-o-novo-kia-picanto-e-sabemos-os-precos.html,0.3
+Лиссабон,"Авто б/у, класс мини, 3 года",не найдено,,2019,,0
+Лиссабон,"Авто б/у, класс мини, 8 лет",не найдено,,2019,,0
+Лиссабон,"Авто новое, класс компакт: Toyota Corolla 1.2T хэтчбек, цена от (до 27 199)",21299,EUR,2019,https://fleetmagazine.pt/2019/03/14/toyota-corolla-2019-precos-motores-equipamento-e-galeria-de-imagens/,0.6
+Лиссабон,"Авто б/у, класс компакт, 3 года",не найдено,,2019,,0
+Лиссабон,"Авто б/у, класс компакт, 8 лет",не найдено,,2019,,0
+Лиссабон,"Авто новое, класс семейный: Toyota Camry Exclusive, цена от (до 49 690)",43990,EUR,2019,https://razaoautomovel.com/2019/05/toyota-camry-apresentacao-precos,0.6
+Лиссабон,"Авто б/у, класс семейный, 3 года",не найдено,,2019,,0
+Лиссабон,"Авто б/у, класс семейный, 8 лет",не найдено,,2019,,0
+Лиссабон,"Авто новое, класс премиум: BMW 318d (G20), цена от",45200,EUR,2019,https://www.razaoautomovel.com/noticias/quanto-custa-novo-bmw-serie-3-g20/,0.6
+Лиссабон,"Авто новое, класс премиум: BMW 320d Auto (G20)",50000,EUR,2019,https://www.razaoautomovel.com/noticias/quanto-custa-novo-bmw-serie-3-g20/,0.6
+Лиссабон,"Авто б/у, класс премиум, 3 года",не найдено,,2019,,0
+Лиссабон,"Авто б/у, класс премиум, 8 лет",не найдено,,2019,,0
 Лиссабон,"Авто новое, класс фургон",не найдено,,2019,,0
-Лиссабон,"Авто б/у, класс фургон",не найдено,,2019,,0
-Лиссабон,Авто: ТО в год,не найдено,,2019,,0
+Лиссабон,"Авто б/у, класс фургон, 3 года",не найдено,,2019,,0
+Лиссабон,"Авто б/у, класс фургон, 8 лет",не найдено,,2019,,0
+Лиссабон,"Авто: ТО в год, 2019",не найдено,,2019,,0
+Лиссабон,"Авто: ТО у официального дилера в год (DECO PROteste, статья 2025)",250,EUR/год,2025,https://checkupmedia.com/quanto-gastam-os-portugueses-na-manutencao-do-automovel/,0.3
+Лиссабон,"Авто: ТО в независимой мастерской в год (DECO PROteste, статья 2025)",180,EUR/год,2025,https://checkupmedia.com/quanto-gastam-os-portugueses-na-manutencao-do-automovel/,0.3
 Берлин,"Жильё: медиана цены сделки, квартиры, весь город (Gutachterausschuss)",4446,EUR/м²,2019,https://www.berliner-mieterverein.de/magazin/online/panorama/bericht-des-gutachterausschusses-fuer-immobilienwerte-belegt-investoren-unbeeindruckt-vom-mietendeckel-092013b.htm,0.9
 Берлин,"Жильё: цена в объявлениях, квартиры, весь город",4630,EUR/м²,2019,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.6
 Берлин,"Жильё: центр, Mitte, цена в объявлениях",5372,EUR/м²,2019,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.6
@@ -59,43 +79,54 @@
 Берлин,"Аренда: ставка в объявлениях, весь город",10.44,EUR/м²/мес,2019,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.6
 Берлин,"Аренда: центр, Mitte",13.42,EUR/м²/мес,2019,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.6
 Берлин,"Аренда: окраина, Marzahn-Hellersdorf",7.89,EUR/м²/мес,2019,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.6
-Берлин,"Аренда 1-к, в месяц",не найдено,,2019,,0
+Берлин,"Аренда 1-к (до 40 м²), медиана в объявлениях immowelt, данные 2018 (опубл. 06.2019)",460,EUR/мес,2018,https://content.cdn.immowelt.com/iw_group/Redaktion/Pressemitteilungen/2019/2019_06_05_PM_Miete_Wohnungsgroessen.pdf,0.3
+Берлин,"Аренда 1-к: центр и окраина отдельно, 2019",не найдено,,2019,,0
 Берлин,"Налог на покупку (Grunderwerbsteuer Berlin, с 2014)",6,% цены,2019,https://www.berlin.de/sen/finanzen/steuern/informationen-fuer-steuerzahler-/faq-steuern/artikel.9062.php,0.9
 Берлин,"Комиссия маклера: до 2020 в Берлине обычно платит покупатель, обычная ставка до",7.14,% цены (с НДС),2019,https://dserver.bundestag.de/btd/19/158/1915827.pdf,0.6
-Берлин,Нотариус и запись в реестр,не найдено,,2019,,0
+Берлин,"Нотариус и запись в реестр (Grundbuch), вместе ≈1,5% + 0,5% (справка агентства, без даты)",2,% цены,без даты,https://www.von-poll.com/de/kaufnebenkosten/berlin,0.3
 Берлин,"Авто: налог Kfz, бензин, за каждые 100 см³",2,EUR/год,2019,https://foes.de/publikationen/2020/2020-09_FOES_Kfz-Steuerreform.pdf,0.6
 Берлин,"Авто: налог Kfz, дизель, за каждые 100 см³",9.50,EUR/год,2019,https://foes.de/publikationen/2020/2020-09_FOES_Kfz-Steuerreform.pdf,0.6
 Берлин,"Авто: налог Kfz, за каждый г/км CO2 свыше 95",2,EUR/год,2019,https://dserver.bundestag.de/brd/2020/0344-20.pdf,0.9
 Берлин,Бензин Super E10: средняя по Германии за 2019 (ADAC),1.405,EUR/л,2019,https://presse.adac.de/meldungen/adac-ev/verkehr/tanken-2019-etwas-billiger-als-im-vorjahr.html,0.9
 Берлин,"Авто новое: средняя фактически уплаченная цена, Германия, все классы",33580,EUR,2019,https://www.datgroup.com/fileadmin/at/DAT_Report/2020/DAT-Report2020_KURZBERICHT.pdf,0.6
 Берлин,"Авто б/у: средняя цена, Германия, все классы",12470,EUR,2019,https://www.datgroup.com/fileadmin/at/DAT_Report/2020/DAT-Report2020_KURZBERICHT.pdf,0.6
-Берлин,"Авто новое, класс мини: VW up! 1.0 take up!, базовая цена по Германии (ADAC, стенд 10/2018)",10475,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто новое, класс мини: Kia Picanto 1.0 Attract, базовая цена по Германии (ADAC)",9990,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто б/у, класс мини",не найдено,,2019,,0
-Берлин,"Авто новое, класс компакт: VW Golf 1.0 TSI Comfortline (ADAC)",20350,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто новое, класс компакт: Ford Focus 1.0 EcoBoost Trend (ADAC)",18700,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто б/у, класс компакт",не найдено,,2019,,0
-Берлин,"Авто новое, класс семейный: VW Passat 1.5 TSI Comfortline (ADAC)",31725,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто новое, класс семейный (минивэн): Mercedes V 200 d (ADAC)",34990,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто б/у, класс семейный",не найдено,,2019,,0
-Берлин,"Авто новое, класс премиум: BMW 320i (ADAC)",37850,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто новое, класс премиум: Audi A6 40 TDI (ADAC)",49150,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто б/у, класс премиум",не найдено,,2019,,0
-Берлин,"Авто новое, класс фургон: Ford Transit Custom Kombi 2.0 TDCi (ADAC)",34700,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто б/у, класс фургон",не найдено,,2019,,0
-Берлин,Авто: страховка в год (отдельной цифры нет; см. строки «фиксированные расходы ADAC»),не найдено,,2019,,0
-Берлин,"Авто: мастерская/ТО, VW up! (ADAC, 15 000 км/год)",44,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто: мастерская/ТО, VW Golf 1.0 TSI (ADAC)",56,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто: мастерская/ТО, VW Passat 1.5 TSI (ADAC)",64,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто: мастерская/ТО, BMW 320i (ADAC)",70,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто: мастерская/ТО, Ford Transit Custom (ADAC)",71,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто: фиксированные расходы (страховка ОСАГО+каско, налог, 200 €/год прочее), VW up! (ADAC)",102,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто: фиксированные расходы (страховка, налог, прочее), VW Golf 1.0 TSI (ADAC)",115,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто: фиксированные расходы (страховка, налог, прочее), VW Passat 1.5 TSI (ADAC)",124,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто: фиксированные расходы (страховка, налог, прочее), BMW 320i (ADAC)",152,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто: фиксированные расходы (страховка, налог, прочее), Ford Transit Custom (ADAC)",137,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто: потеря стоимости, VW Golf 1.0 TSI, 5 лет (ADAC)",266,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
-Берлин,"Авто: полная стоимость владения, VW Golf 1.0 TSI (ADAC, 15 000 км/год, 5 лет)",526,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.7
+Берлин,"Авто новое, класс мини: VW up! 1.0 take up!, базовая цена по Германии (ADAC, стенд 10/2018)",10475,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто новое, класс мини: Kia Picanto 1.0 Attract, базовая цена по Германии (ADAC)",9990,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто б/у, класс мини, 3 года",не найдено,,2019,,0
+Берлин,"Авто б/у, класс мини, 8 лет",не найдено,,2019,,0
+Берлин,"Авто новое, класс компакт: VW Golf 1.0 TSI Comfortline (ADAC)",20350,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто новое, класс компакт: Ford Focus 1.0 EcoBoost Trend (ADAC)",18700,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто б/у, класс компакт, 3 года",не найдено,,2019,,0
+Берлин,"Авто б/у, класс компакт, 8 лет",не найдено,,2019,,0
+Берлин,"Авто новое, класс семейный: VW Passat 1.5 TSI Comfortline (ADAC)",31725,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто новое, класс семейный (минивэн): Mercedes V 200 d (ADAC)",34990,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто б/у, класс семейный, 3 года",не найдено,,2019,,0
+Берлин,"Авто б/у, класс семейный, 8 лет",не найдено,,2019,,0
+Берлин,"Авто новое, класс премиум: BMW 320i (ADAC)",37850,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто новое, класс премиум: Audi A6 40 TDI (ADAC)",49150,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто б/у, класс премиум, 3 года",не найдено,,2019,,0
+Берлин,"Авто б/у, класс премиум, 8 лет",не найдено,,2019,,0
+Берлин,"Авто новое, класс фургон: Ford Transit Custom Kombi 2.0 TDCi (ADAC)",34700,EUR,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто б/у, класс фургон, 3 года",не найдено,,2019,,0
+Берлин,"Авто б/у, класс фургон, 8 лет",не найдено,,2019,,0
+Берлин,"Авто: ОСАГО (Kfz-Haftpflicht), средний взнос на договор по Германии — мой расчёт: 16,7 млрд € / 66,2 млн договоров (GDV, оценка 2019)",252,EUR/год,2019,https://www.gdv.de/resource/blob/55852/248dc010d8f33a61a7bb2bebe3ec356a/deutsche-versicherungswirtschaft-2019-schaden-und-unfallversicherung-download-data.pdf,0.3
+Берлин,"Авто: полное каско (Vollkasko), средний взнос на договор — мой расчёт: 10,0 млрд € / 30,8 млн (GDV, оценка 2019)",325,EUR/год,2019,https://www.gdv.de/resource/blob/55852/248dc010d8f33a61a7bb2bebe3ec356a/deutsche-versicherungswirtschaft-2019-schaden-und-unfallversicherung-download-data.pdf,0.3
+Берлин,"Авто: мастерская/ТО, VW up! (ADAC, 15 000 км/год)",44,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто: мастерская/ТО, VW Golf 1.0 TSI (ADAC)",56,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто: мастерская/ТО, VW Passat 1.5 TSI (ADAC)",64,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто: мастерская/ТО, BMW 320i (ADAC)",70,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто: мастерская/ТО, Ford Transit Custom (ADAC)",71,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто: фиксированные расходы (страховка ОСАГО+каско, налог, 200 €/год прочее), VW up! (ADAC)",102,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто: фиксированные расходы (страховка, налог, прочее), VW Golf 1.0 TSI (ADAC)",115,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто: фиксированные расходы (страховка, налог, прочее), VW Passat 1.5 TSI (ADAC)",124,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто: фиксированные расходы (страховка, налог, прочее), BMW 320i (ADAC)",152,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто: фиксированные расходы (страховка, налог, прочее), Ford Transit Custom (ADAC)",137,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто: потеря стоимости, VW Golf 1.0 TSI, 5 лет (ADAC)",266,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто: полная стоимость владения, VW Golf 1.0 TSI (ADAC, 15 000 км/год, 5 лет)",526,EUR/мес,2019,https://www.klimavor.at/XooWebKit/bin/download.php/3ae5c_3b41accb2f/ADAC%20Autokosten%C3%BCbersicht%20Herbst%20Winter%202018%202019.pdf,0.6
+Берлин,"Авто б/у: средняя цена покупки, все классы и возрасты, 2019 (DAT-Report 2020)",12470,EUR,2019,https://www.dat.de/fileadmin/user_upload/SPERRFRIST_23_Jan_2020_1430Uhr_DAT-Report2020_Pressemitteilung.pdf,0.6
+Берлин,"Авто б/у: средняя цена у дилера марки, 2019 (DAT)",16470,EUR,2019,https://www.dat.de/fileadmin/user_upload/SPERRFRIST_23_Jan_2020_1430Uhr_DAT-Report2020_Pressemitteilung.pdf,0.6
+Берлин,"Авто б/у: средняя цена у частника, 2019 (DAT)",8530,EUR,2019,https://www.dat.de/fileadmin/user_upload/SPERRFRIST_23_Jan_2020_1430Uhr_DAT-Report2020_Pressemitteilung.pdf,0.6
+Берлин,"Авто новое: средняя фактически уплаченная цена, 2019 (DAT)",33580,EUR,2019,https://www.dat.de/fileadmin/user_upload/SPERRFRIST_23_Jan_2020_1430Uhr_DAT-Report2020_Pressemitteilung.pdf,0.6
 Лондон,"Жильё: центр, Kensington & Chelsea, средняя цена (Attic Self Storage, сент. 2019)",21797,GBP/м²,2019,https://www.propertyinvestortoday.co.uk/breaking-news/2019/09/what-is-the-average-cost-and-size-of-london-homes-by-borough/,0.3
 Лондон,"Жильё: окраина, Barking & Dagenham, средняя цена (тот же источник)",3916,GBP/м²,2019,https://www.propertyinvestortoday.co.uk/breaking-news/2019/09/what-is-the-average-cost-and-size-of-london-homes-by-borough/,0.3
 Лондон,"Аренда: медиана, все типы, Лондон, окт 2018–сент 2019 (ONS)",1450,GBP/мес,2019,https://www.ons.gov.uk/peoplepopulationandcommunity/housing/bulletins/privaterentalmarketsummarystatisticsinengland/october2018toseptember2019,0.9
@@ -109,18 +140,24 @@
 Лондон,Авто: налог VED для машин с ценой от £40k (первые 5 лет),465,GBP/год,2019,https://www.moneysavingexpert.com/news/2019/04/motorists-will-pay-more-car-tax-from-today,0.6
 Лондон,"Бензин ULSP: средняя по Великобритании, декабрь 2019 (BEIS)",124.7,GBX/л,2019,https://assets.publishing.service.gov.uk/media/5dfa6fd8ed915d54ad9dad25/QEP_Q3_2019.pdf,0.9
 Лондон,"Авто: страховка КАСКО, средняя цена предложения по Великобритании, 2019 (Confused.com/WTW)",815,GBP/год,2019,https://uk.finance.yahoo.com/news/car-insurance-premiums-britain-rise-001338383.html,0.6
-Лондон,"Авто новое, класс мини",не найдено,,2019,,0
-Лондон,"Авто б/у, класс мини",не найдено,,2019,,0
+Лондон,"Авто новое, класс мини: VW up!, цена от (дата на странице не указана)",12705,GBP,без даты,https://www.honestjohn.co.uk/volkswagen/up/,0.3
+Лондон,"Авто б/у, класс мини, 3 года",не найдено,,2019,,0
+Лондон,"Авто б/у, класс мини, 8 лет",не найдено,,2019,,0
 Лондон,"Авто новое, класс компакт: VW Golf Match, цена от",20545,GBP,2019,https://www.motoringresearch.com/car-news-list/2019-volkswagen-golf-match-prices-specs/,0.6
-Лондон,"Авто б/у, класс компакт",не найдено,,2019,,0
-Лондон,"Авто новое, класс семейный: VW Passat SE седан, цена от",25370,GBP,2019,https://carbuyer.co.uk/news/167105/volkswagen-passat-2019-facelift-prices-announced,0.7
-Лондон,"Авто новое, класс семейный: VW Passat SE универсал, цена от",27185,GBP,2019,https://carbuyer.co.uk/news/167105/volkswagen-passat-2019-facelift-prices-announced,0.7
-Лондон,"Авто б/у, класс семейный",не найдено,,2019,,0
+Лондон,"Авто б/у, класс компакт, 3 года",не найдено,,2019,,0
+Лондон,"Авто б/у, класс компакт, 8 лет",не найдено,,2019,,0
+Лондон,"Авто новое, класс семейный: VW Passat SE седан, цена от",25370,GBP,2019,https://carbuyer.co.uk/news/167105/volkswagen-passat-2019-facelift-prices-announced,0.6
+Лондон,"Авто новое, класс семейный: VW Passat SE универсал, цена от",27185,GBP,2019,https://carbuyer.co.uk/news/167105/volkswagen-passat-2019-facelift-prices-announced,0.6
+Лондон,"Авто б/у, класс семейный, 3 года",не найдено,,2019,,0
+Лондон,"Авто б/у, класс семейный, 8 лет",не найдено,,2019,,0
 Лондон,"Авто новое, класс премиум",не найдено,,2019,,0
-Лондон,"Авто б/у, класс премиум",не найдено,,2019,,0
+Лондон,"Авто б/у, класс премиум, 3 года",не найдено,,2019,,0
+Лондон,"Авто б/у, класс премиум, 8 лет",не найдено,,2019,,0
 Лондон,"Авто новое, класс фургон",не найдено,,2019,,0
-Лондон,"Авто б/у, класс фургон",не найдено,,2019,,0
+Лондон,"Авто б/у, класс фургон, 3 года",не найдено,,2019,,0
+Лондон,"Авто б/у, класс фургон, 8 лет",не найдено,,2019,,0
 Лондон,Авто: ТО в год,не найдено,,2019,,0
+Лондон,"Авто б/у: средняя цена в объявлениях Auto Trader, все классы, ноябрь 2019",13322,GBP,2019,https://www.am-online.com/news/used-cars/2019/12/23/suv-and-premium-used-car-stock-mitigate-35-value-decline,0.6
 Нью-Йорк,"Авто новое, класс мини (Subcompact), средняя цена сделки по США, дек 2019",16898,USD,2019,https://mediaroom.kbb.com/2020-01-03-Average-New-Vehicle-Prices-Up-Nearly-2-Year-Over-Year-in-December-2019-According-to-Kelley-Blue-Book,0.6
 Нью-Йорк,"Авто новое, класс компакт (Compact), по США, дек 2019",20972,USD,2019,https://mediaroom.kbb.com/2020-01-03-Average-New-Vehicle-Prices-Up-Nearly-2-Year-Over-Year-in-December-2019-According-to-Kelley-Blue-Book,0.6
 Нью-Йорк,"Авто новое, класс семейный (Mid-size Car), по США, дек 2019",26104,USD,2019,https://mediaroom.kbb.com/2020-01-03-Average-New-Vehicle-Prices-Up-Nearly-2-Year-Over-Year-in-December-2019-According-to-Kelley-Blue-Book,0.6
@@ -128,11 +165,16 @@
 Нью-Йорк,"Авто новое, класс премиум (Luxury Car), по США, дек 2019",58379,USD,2019,https://mediaroom.kbb.com/2020-01-03-Average-New-Vehicle-Prices-Up-Nearly-2-Year-Over-Year-in-December-2019-According-to-Kelley-Blue-Book,0.6
 Нью-Йорк,"Авто новое, класс премиум начальный (Entry-level Luxury), по США, дек 2019",42343,USD,2019,https://mediaroom.kbb.com/2020-01-03-Average-New-Vehicle-Prices-Up-Nearly-2-Year-Over-Year-in-December-2019-According-to-Kelley-Blue-Book,0.6
 Нью-Йорк,"Авто новое, класс фургон (Van), по США, дек 2019",35385,USD,2019,https://mediaroom.kbb.com/2020-01-03-Average-New-Vehicle-Prices-Up-Nearly-2-Year-Over-Year-in-December-2019-According-to-Kelley-Blue-Book,0.6
-Нью-Йорк,"Авто б/у, класс мини",не найдено,,2019,,0
-Нью-Йорк,"Авто б/у, класс компакт",не найдено,,2019,,0
-Нью-Йорк,"Авто б/у, класс семейный",не найдено,,2019,,0
-Нью-Йорк,"Авто б/у, класс премиум",не найдено,,2019,,0
-Нью-Йорк,"Авто б/у, класс фургон",не найдено,,2019,,0
+Нью-Йорк,"Авто б/у, класс мини, 3 года",не найдено,,2019,,0
+Нью-Йорк,"Авто б/у, класс мини, 8 лет",не найдено,,2019,,0
+Нью-Йорк,"Авто б/у, класс компакт, 3 года",не найдено,,2019,,0
+Нью-Йорк,"Авто б/у, класс компакт, 8 лет",не найдено,,2019,,0
+Нью-Йорк,"Авто б/у, класс семейный, 3 года",не найдено,,2019,,0
+Нью-Йорк,"Авто б/у, класс семейный, 8 лет",не найдено,,2019,,0
+Нью-Йорк,"Авто б/у, класс премиум, 3 года: BMW 3 Series, средняя цена сделки по США, III кв. 2019 (Edmunds)",23237,USD,2019,https://www.prnewswire.com/news-releases/edmunds-report-reveals-record-savings-more-choices-for-car-shoppers-in-the-used-vehicle-market-300973819.html,0.6
+Нью-Йорк,"Авто б/у, класс премиум, 8 лет",не найдено,,2019,,0
+Нью-Йорк,"Авто б/у, класс фургон, 3 года",не найдено,,2019,,0
+Нью-Йорк,"Авто б/у, класс фургон, 8 лет",не найдено,,2019,,0
 Нью-Йорк,"Авто: страховка полная, малый седан, по США (AAA)",1328,USD/год,2019,https://exchange.aaa.com/wp-content/uploads/2019/09/AAA-Your-Driving-Costs-2019.pdf.,0.6
 Нью-Йорк,"Авто: страховка полная, средний седан, по США (AAA)",1251,USD/год,2019,https://exchange.aaa.com/wp-content/uploads/2019/09/AAA-Your-Driving-Costs-2019.pdf.,0.6
 Нью-Йорк,"Авто: страховка полная, минивэн, по США (AAA)",1103,USD/год,2019,https://exchange.aaa.com/wp-content/uploads/2019/09/AAA-Your-Driving-Costs-2019.pdf.,0.6
@@ -141,6 +183,7 @@
 Нью-Йорк,"Авто: ТО, ремонт и шины, минивэн (8.73 ц/миля × 15 000 миль), по США",1309.5,USD/год,2019,https://exchange.aaa.com/wp-content/uploads/2019/09/AAA-Your-Driving-Costs-2019.pdf.,0.6
 Нью-Йорк,"Авто: регистрация, сборы и налоги, средний седан, по США (AAA)",661,USD/год,2019,https://exchange.aaa.com/wp-content/uploads/2019/09/AAA-Your-Driving-Costs-2019.pdf.,0.6
 Нью-Йорк,Авто: налог/сборы конкретно в этом штате,не найдено,,2019,,0
+Нью-Йорк,"Авто б/у: средняя цена сделки по США, все классы, 2019 (Edmunds)",20618,USD,2019,https://static.ed.edmunds-media.com/unversioned/img/industry-center/insights/2019-used-vehicle-report.pdf,0.6
 Сан-Франциско,"Авто новое, класс мини (Subcompact), средняя цена сделки по США, дек 2019",16898,USD,2019,https://mediaroom.kbb.com/2020-01-03-Average-New-Vehicle-Prices-Up-Nearly-2-Year-Over-Year-in-December-2019-According-to-Kelley-Blue-Book,0.6
 Сан-Франциско,"Авто новое, класс компакт (Compact), по США, дек 2019",20972,USD,2019,https://mediaroom.kbb.com/2020-01-03-Average-New-Vehicle-Prices-Up-Nearly-2-Year-Over-Year-in-December-2019-According-to-Kelley-Blue-Book,0.6
 Сан-Франциско,"Авто новое, класс семейный (Mid-size Car), по США, дек 2019",26104,USD,2019,https://mediaroom.kbb.com/2020-01-03-Average-New-Vehicle-Prices-Up-Nearly-2-Year-Over-Year-in-December-2019-According-to-Kelley-Blue-Book,0.6
@@ -148,11 +191,16 @@
 Сан-Франциско,"Авто новое, класс премиум (Luxury Car), по США, дек 2019",58379,USD,2019,https://mediaroom.kbb.com/2020-01-03-Average-New-Vehicle-Prices-Up-Nearly-2-Year-Over-Year-in-December-2019-According-to-Kelley-Blue-Book,0.6
 Сан-Франциско,"Авто новое, класс премиум начальный (Entry-level Luxury), по США, дек 2019",42343,USD,2019,https://mediaroom.kbb.com/2020-01-03-Average-New-Vehicle-Prices-Up-Nearly-2-Year-Over-Year-in-December-2019-According-to-Kelley-Blue-Book,0.6
 Сан-Франциско,"Авто новое, класс фургон (Van), по США, дек 2019",35385,USD,2019,https://mediaroom.kbb.com/2020-01-03-Average-New-Vehicle-Prices-Up-Nearly-2-Year-Over-Year-in-December-2019-According-to-Kelley-Blue-Book,0.6
-Сан-Франциско,"Авто б/у, класс мини",не найдено,,2019,,0
-Сан-Франциско,"Авто б/у, класс компакт",не найдено,,2019,,0
-Сан-Франциско,"Авто б/у, класс семейный",не найдено,,2019,,0
-Сан-Франциско,"Авто б/у, класс премиум",не найдено,,2019,,0
-Сан-Франциско,"Авто б/у, класс фургон",не найдено,,2019,,0
+Сан-Франциско,"Авто б/у, класс мини, 3 года",не найдено,,2019,,0
+Сан-Франциско,"Авто б/у, класс мини, 8 лет",не найдено,,2019,,0
+Сан-Франциско,"Авто б/у, класс компакт, 3 года",не найдено,,2019,,0
+Сан-Франциско,"Авто б/у, класс компакт, 8 лет",не найдено,,2019,,0
+Сан-Франциско,"Авто б/у, класс семейный, 3 года",не найдено,,2019,,0
+Сан-Франциско,"Авто б/у, класс семейный, 8 лет",не найдено,,2019,,0
+Сан-Франциско,"Авто б/у, класс премиум, 3 года: BMW 3 Series, средняя цена сделки по США, III кв. 2019 (Edmunds)",23237,USD,2019,https://www.prnewswire.com/news-releases/edmunds-report-reveals-record-savings-more-choices-for-car-shoppers-in-the-used-vehicle-market-300973819.html,0.6
+Сан-Франциско,"Авто б/у, класс премиум, 8 лет",не найдено,,2019,,0
+Сан-Франциско,"Авто б/у, класс фургон, 3 года",не найдено,,2019,,0
+Сан-Франциско,"Авто б/у, класс фургон, 8 лет",не найдено,,2019,,0
 Сан-Франциско,"Авто: страховка полная, малый седан, по США (AAA)",1328,USD/год,2019,https://exchange.aaa.com/wp-content/uploads/2019/09/AAA-Your-Driving-Costs-2019.pdf.,0.6
 Сан-Франциско,"Авто: страховка полная, средний седан, по США (AAA)",1251,USD/год,2019,https://exchange.aaa.com/wp-content/uploads/2019/09/AAA-Your-Driving-Costs-2019.pdf.,0.6
 Сан-Франциско,"Авто: страховка полная, минивэн, по США (AAA)",1103,USD/год,2019,https://exchange.aaa.com/wp-content/uploads/2019/09/AAA-Your-Driving-Costs-2019.pdf.,0.6
@@ -161,6 +209,7 @@
 Сан-Франциско,"Авто: ТО, ремонт и шины, минивэн (8.73 ц/миля × 15 000 миль), по США",1309.5,USD/год,2019,https://exchange.aaa.com/wp-content/uploads/2019/09/AAA-Your-Driving-Costs-2019.pdf.,0.6
 Сан-Франциско,"Авто: регистрация, сборы и налоги, средний седан, по США (AAA)",661,USD/год,2019,https://exchange.aaa.com/wp-content/uploads/2019/09/AAA-Your-Driving-Costs-2019.pdf.,0.6
 Сан-Франциско,Авто: налог/сборы конкретно в этом штате,не найдено,,2019,,0
+Сан-Франциско,"Авто б/у: средняя цена сделки по США, все классы, 2019 (Edmunds)",20618,USD,2019,https://static.ed.edmunds-media.com/unversioned/img/industry-center/insights/2019-used-vehicle-report.pdf,0.6
 Нью-Йорк,"Жильё: Манхэттен, средняя цена кооперативы+кондо (Miller Samuel)",1657,USD/фут²,2019,http://www.millersamuel.com/wp-content/uploads/2021/02/manhattan_10yr_2020_v4.pdf,0.6
 Нью-Йорк,"Жильё: Манхэттен, средняя цена кондо",2098,USD/фут²,2019,http://www.millersamuel.com/wp-content/uploads/2021/02/manhattan_10yr_2020_v4.pdf,0.6
 Нью-Йорк,"Жильё: окраина, Квинс, кондо, средняя, IV кв. 2019 (Compass)",1129,USD/фут²,2019,https://Compass.com/ucfe-assets/research/research-v2.3.2/assets/Queens_Quarterly_Market_Insights_Report_Q4_2019.pdf,0.6
@@ -170,48 +219,55 @@
 Нью-Йорк,"Налог города на передачу (RPTT): 1% до $500k, 1.425% выше",1–1.425,% цены,2019,https://www.nyc.gov/site/finance/property/property-real-property-transfer-tax-rptt.page,0.9
 Нью-Йорк,"Налог штата на передачу: 0.4% (жильё до $3M), 0.65% от $3M с июля 2019",0.4–0.65,% цены,2019,https://www.nixonpeabody.com/insights/alerts/2019/04/03/new-york-transfer-tax-increase,0.6
 Нью-Йорк,Mansion tax покупателя: от 1% ($1–2M) до 3.9% (>$25M),1–3.9,% цены,2019,https://www.nixonpeabody.com/insights/alerts/2019/04/03/new-york-transfer-tax-increase,0.6
-Нью-Йорк,Комиссия агента,не найдено,,2019,,0
+Нью-Йорк,"Комиссия агента при продаже, в среднем по США «чуть выше 5%» (CFA 10.2019 со ссылкой на Real Trends); по штату не найдено",5,% цены,2019,https://consumerfed.org/wp-content/uploads/2019/10/Real-Estate-Commissioner-Report.pdf,0.6
 Нью-Йорк,"Бензин regular: средняя за 2019 по 12 месяцам, метро NYC (NYSERDA)",2.613,USD/галлон,2019,https://www.nyserda.ny.gov/Energy-Prices/Motor-Gasoline/Monthly-Average-Motor-Gasoline-Prices,0.9
 Сан-Франциско,Жильё: цена за м² или фут²,не найдено,,2019,,0
 Сан-Франциско,"Жильё: центр, District 7 North, медиана цены кондо (за квартиру, MLS)",1575000,USD,2019,https://activerain.com/blogsview/5459705/san-francisco-real-estate-2019-market-statistics-by-district,0.3
 Сан-Франциско,"Жильё: окраина, District 10 Southeast, медиана цены кондо (за квартиру)",771500,USD,2019,https://activerain.com/blogsview/5459705/san-francisco-real-estate-2019-market-statistics-by-district,0.3
 Сан-Франциско,"Аренда 1-к, медиана в объявлениях, дек 2019 (Zumper)",3490,USD/мес,2019,https://www.housingwire.com/articles/zumper-u-s-rent-price-growth-slows-in-december/,0.6
 Сан-Франциско,"Аренда 1-к, справедливая рыночная ставка HUD FY2019",2255,USD/мес,2019,https://www.HUDUser.gov/portal/datasets/fmr/fmr2019/FY2019_Schedule_B-rev.pdf,0.9
-Сан-Франциско,"Налог на передачу: 0.5% до $250k, 0.68% до $1M, 0.75% до $5M, 2% до $10M, 2.5% выше (памятка 2015)",0.5–2.5,% цены,2015,https://www.sfassessor.org/sites/default/files/notice/ARS_factsheet_PropertyTransfer_Final.pdf,0.6
-Сан-Франциско,Комиссия агента,не найдено,,2019,,0
+Сан-Франциско,"Налог на передачу: 0.5% до $250k, 0.68% до $1M, 0.75% до $5M, 2% до $10M, 2.5% выше (памятка 2015)",0.5–2.5,% цены,2015,https://www.sfassessor.org/sites/default/files/notice/ARS_factsheet_PropertyTransfer_Final.pdf,0.3
+Сан-Франциско,"Комиссия агента при продаже, в среднем по США «чуть выше 5%» (CFA 10.2019 со ссылкой на Real Trends); по штату не найдено",5,% цены,2019,https://consumerfed.org/wp-content/uploads/2019/10/Real-Estate-Commissioner-Report.pdf,0.6
 Сан-Франциско,"Бензин regular: средняя за 2019, Сан-Франциско (EIA)",3.653,USD/галлон,2019,https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMM_EPMR_PTE_Y05SF_DPG&f=A,0.9
 Токио,"Жильё: центр, 23 района, новые квартиры, янв–апр 2019 (REEI)",1177250,JPY/м²,2019,https://resources.realestate.co.jp/news/what-is-the-average-sales-price-for-a-tokyo-apartment-in-2019-and-are-prices-up-compared-to-2018/,0.6
 Токио,"Жильё: окраина, западные пригороды Токио, новые квартиры, янв–апр 2019",784500,JPY/м²,2019,https://resources.realestate.co.jp/news/what-is-the-average-sales-price-for-a-tokyo-apartment-in-2019-and-are-prices-up-compared-to-2018/,0.6
 Токио,Аренда: медиана 1R/1K/1DK у 20 самых дешёвых станций (SUUMO),65000,JPY/мес,2019,https://dime.jp/genre/880378/,0.3
-Токио,"Аренда для одного (25 м²), центр: Акасака-мицукэ / Нагатачо / Омотэсандо (Haseko, данные за 2018, опубл. 10.2019)",151000,JPY/мес,2018,https://www.haseko.co.jp/hc/information/press/20191025_2.html,0.6
-Токио,"Аренда для одного (25 м²), окраина 23 районов: Адачи / Кацусика / Эдогава (Haseko, «7万円台»)",70000–79999,JPY/мес,2018,https://www.haseko.co.jp/hc/information/press/20191025_2.html,0.5
+Токио,"Аренда для одного (25 м²), центр: Акасака-мицукэ / Нагатачо / Омотэсандо (Haseko, данные за 2018, опубл. 10.2019)",151000,JPY/мес,2018,https://www.haseko.co.jp/hc/information/press/20191025_2.html,0.3
+Токио,"Аренда для одного (25 м²), окраина 23 районов: Адачи / Кацусика / Эдогава (Haseko, «7万円台»)",70000–79999,JPY/мес,2018,https://www.haseko.co.jp/hc/information/press/20191025_2.html,0.3
 Токио,"Налог на приобретение (不動産取得税): земля и жильё, льготная ставка; база жилой земли ×½",3,% кадастровой стоимости,2019,https://www.tax.metro.tokyo.lg.jp/book/2020/pdf/202012.pdf,0.9
 Токио,"Комиссия агента, предел: часть цены свыше ¥4 млн, без налога",3,% цены,2019,https://www.mlit.go.jp/common/000005996.pdf,0.6
 Токио,"Авто: налог 自動車税, ≤1000 см³, регистрация до / с 1 окт 2019",29500 / 25000,JPY/год,2019,https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/131410.html,0.9
 Токио,"Авто: налог 自動車税, 1000–1500 см³, до / с 1 окт 2019",34500 / 30500,JPY/год,2019,https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/131410.html,0.9
 Токио,"Авто: налог 自動車税, 1500–2000 см³, до / с 1 окт 2019",39500 / 36000,JPY/год,2019,https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/131410.html,0.9
 Токио,"Авто: налог 自動車税, 2500–3000 см³, до / с 1 окт 2019",51000 / 50000,JPY/год,2019,https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/131410.html,0.9
-Токио,"Бензин регуляр, Токио, за литр (METI, опубл. 02.12.2019)",148,JPY/л,2019,https://oil-stat.com/rank/2019-12-02.html,0.7
-Токио,"Авто: обязательная страховка 自賠責, легковой, за 24 месяца (тариф с апреля 2017)",25830,JPY/24 мес,2019,https://allabout.co.jp/gm/gc/467665/,0.7
+Токио,"Бензин регуляр, Токио, за литр (METI, опубл. 02.12.2019)",148,JPY/л,2019,https://oil-stat.com/rank/2019-12-02.html,0.6
+Токио,"Авто: обязательная страховка 自賠責, легковой, за 24 месяца (тариф с апреля 2017)",25830,JPY/24 мес,2019,https://allabout.co.jp/gm/gc/467665/,0.6
 Токио,Авто: добровольная (полная) страховка в год,не найдено,,2019,,0
-Токио,"Авто новое, класс мини (кэй-кар): Honda N-BOX, цена от, с налогом 10%",1411300,JPY,2019,https://global.honda/jp/news/2019/4191003-n-box.html,0.8
-Токио,"Авто б/у, класс мини",не найдено,,2019,,0
+Токио,"Авто новое, класс мини (кэй-кар): Honda N-BOX, цена от, с налогом 10%",1411300,JPY,2019,https://global.honda/jp/news/2019/4191003-n-box.html,0.6
+Токио,"Авто б/у, класс мини, 3 года",не найдено,,2019,,0
+Токио,"Авто б/у, класс мини, 8 лет",не найдено,,2019,,0
 Токио,"Авто новое, класс компакт: Toyota Corolla седан, цена от (до 2 948 000)",1936000,JPY,2019,https://global.toyota/jp/newsroom/toyota/29375724.html,0.9
-Токио,"Авто б/у, класс компакт",не найдено,,2019,,0
+Токио,"Авто б/у, класс компакт, 3 года",не найдено,,2019,,0
+Токио,"Авто б/у, класс компакт, 8 лет",не найдено,,2019,,0
 Токио,"Авто новое, класс семейный: Toyota Camry, цена от (до 4 648 000)",3456000,JPY,2019,https://global.toyota/jp/newsroom/toyota/29807121.html,0.9
-Токио,"Авто б/у, класс семейный",не найдено,,2019,,0
+Токио,"Авто б/у, класс семейный, 3 года",не найдено,,2019,,0
+Токио,"Авто б/у, класс семейный, 8 лет",не найдено,,2019,,0
 Токио,"Авто новое, класс премиум: BMW 320i SE, цена от (налоговая база не уточнена)",4520000,JPY,2019,https://bestcarweb.jp/newcar/57611,0.6
-Токио,"Авто б/у, класс премиум",не найдено,,2019,,0
-Токио,"Авто новое, класс фургон: Toyota HiAce, цена от (до 3 826 145), пресс-релиз 2016",2262109,JPY,2016,https://global.toyota/jp/newsroom/toyota/30534885.html,0.4
-Токио,"Авто б/у, класс фургон",не найдено,,2019,,0
-Токио,Авто: ТО в год,не найдено,,2019,,0
+Токио,"Авто б/у, класс премиум, 3 года",не найдено,,2019,,0
+Токио,"Авто б/у, класс премиум, 8 лет",не найдено,,2019,,0
+Токио,"Авто новое, класс фургон: Toyota HiAce, цена от (до 3 826 145), пресс-релиз 2016",2262109,JPY,2016,https://global.toyota/jp/newsroom/toyota/30534885.html,0.3
+Токио,"Авто б/у, класс фургон, 3 года",не найдено,,2019,,0
+Токио,"Авто б/у, класс фургон, 8 лет",не найдено,,2019,,0
+Токио,Авто: ТО и ремонт отдельно в год,не найдено,,2019,,0
+Токио,"Авто: все расходы на авто в месяц (страховка, бензин, парковка, ремонт; без налогов), Япония, 2019 (Sony Sonpo)",12400,JPY/мес,2019,https://from.sonysonpo.co.jp/topics/pr/2019/11/20191128_01.html,0.6
+Токио,"Авто б/у: средняя цена покупки, все классы, Япония, 2019 (Car Sensor)",143.6,万円 (10 000 JPY),2019,https://oldrelease.recruit-holdings.co.jp/newsroom/recruit-mp/news/release/2020y/0619_3870/,0.6
 Киев,"Жильё: новостройки, средняя рыночная цена (City One Development)",1468,USD/м²,2019,https://en.interfax.com.ua/news/economic/639129.html,0.6
 Киев,"Жильё: новостройки, центр, Печерский р-н, средняя стартовая цена",1823,USD/м²,2019,https://en.interfax.com.ua/news/economic/639129.html,0.6
 Киев,"Жильё: вторичка, центр, Демиевка, нояб 2019 (агентство Благовест)",1890,USD/м²,2019,https://blagovist.ua/eng/realtystat/1000013/2018-11/2019-11,0.3
 Киев,"Жильё: вторичка, Шевченковский (КПИ), дек 2019 (Благовест)",1720,USD/м²,2019,https://blagovist.ua/eng/realtystat/1003327/2018-12/2019-12,0.3
 Киев,"Жильё: вторичка, окраина, Позняки, дек 2019 (Благовест)",1330,USD/м²,2019,https://blagovist.ua/eng/realtystat/1003438/2018-12/2019-12,0.3
 Киев,"Жильё: вторичка, окраина, Мышеловка, дек 2019 (Благовест)",1050,USD/м²,2019,https://blagovist.ua/eng/realtystat/201326612/2018-12/2019-12,0.3
-Киев,"Аренда 1-к, Держстат, декабрь 2019 (подтверждено через РБК; сайт Держстата и веб-архив недоступны)",7538,UAH/мес,2019,https://www.rbc.ua/ukr/news/gosstat-obnarodoval-reyting-stoimosti-arendy-1578992614.html,0.8
+Киев,"Аренда 1-к, Держстат, декабрь 2019 (подтверждено через РБК; сайт Держстата и веб-архив недоступны)",7538,UAH/мес,2019,https://www.rbc.ua/ukr/news/gosstat-obnarodoval-reyting-stoimosti-arendy-1578992614.html,0.6
 Киев,"Аренда 1-к по объявлениям, средняя по городу ЛУН за 2019",не найдено,,2019,,0
 Киев,"Аренда 1-к по объявлениям, средняя по городу DOM.RIA за 2019",не найдено,,2019,,0
 Киев,"Аренда 1-к по объявлениям OLX, Подол, сент 2019",10700,UAH/мес,2019,https://www.epravda.com.ua/rus/news/2019/09/16/651659/,0.6
@@ -220,7 +276,7 @@
 Киев,"Аренда 1-к по объявлениям OLX, Лесной массив, сент 2019",7000,UAH/мес,2019,https://www.epravda.com.ua/rus/news/2019/09/16/651659/,0.6
 Киев,"Аренда 1-к по объявлениям OLX, около КПИ, сент 2019",6800,UAH/мес,2019,https://www.epravda.com.ua/rus/news/2019/09/16/651659/,0.6
 Киев,"Аренда 1-к по объявлениям, средняя по городу, март 2019 (dengi.ua со ссылкой на 24 канал)",6636,UAH/мес,2019,https://dengi.ua/realty/1818650-cena-s-ema-gde-i-za-skol-ko-mozhno-arendovat-odnokomnatnuju-kvartiru,0.3
-Киев,"Аренда 1-к по объявлениям Flatfy (группа ЛУН), средняя по городу, авг 2018",12000,UAH/мес,2018,https://zaxid.net/skilki_koshtuye_orenda_kvartiri_v_kiyevi_n1466506,0.6
+Киев,"Аренда 1-к по объявлениям Flatfy (группа ЛУН), средняя по городу, авг 2018",12000,UAH/мес,2018,https://zaxid.net/skilki_koshtuye_orenda_kvartiri_v_kiyevi_n1466506,0.3
 Киев,Покупка: сбор в Пенсионный фонд (покупатель; первая покупка освобождена),1,% цены,2019,https://mind.ua/publications/20196891-ne-viddati-zajvogo-yaki-platezhi-obovyazkovi-pri-kupivli-prodazhu-kvartir,0.6
 Киев,Покупка: комиссия риелтора (обычно платит покупатель),5,% цены,2019,https://mind.ua/publications/20196891-ne-viddati-zajvogo-yaki-platezhi-obovyazkovi-pri-kupivli-prodazhu-kvartir,0.6
 Киев,Покупка: нотариус (делят стороны),3000–5000,UAH,2019,https://mind.ua/publications/20196891-ne-viddati-zajvogo-yaki-platezhi-obovyazkovi-pri-kupivli-prodazhu-kvartir,0.6
@@ -229,27 +285,34 @@
 Киев,Продажа: военный сбор,1.5,% цены,2019,https://mind.ua/publications/20196891-ne-viddati-zajvogo-yaki-platezhi-obovyazkovi-pri-kupivli-prodazhu-kvartir,0.6
 Киев,"Авто: транспортный налог, только машины ≤5 лет и дороже 1 564 875 грн",25000,UAH/год,2019,https://medoc.ua/blog/transportnij-podatok--2019,0.6
 Киев,"Бензин А-95: средняя по Украине, декабрь 2019 (Держстат через Укринформ); по Киеву не найдено",28.09,UAH/л,2019,https://www.ukrinform.net/rubric-economy/2855499-gasoline-and-diesel-fuel-dropped-in-prices-in-ukraine.html,0.6
-Киев,"Авто: ОСАГО, средняя премия е-полиса по Украине (договоры 07.02.2018–18.01.2019, МТСБУ)",748,UAH/год,2019,https://mind.ua/news/20193116-mtsbu-zagalna-suma-strahovih-premij-za-e-polisami-z-avtocivilki-sklala-1178-mln-grn,0.5
-Киев,Авто: полная страховка (КАСКО) в год,не найдено,,2019,,0
+Киев,"Авто: ОСАГО, средняя премия е-полиса по Украине (договоры 07.02.2018–18.01.2019, МТСБУ)",748,UAH/год,2019,https://mind.ua/news/20193116-mtsbu-zagalna-suma-strahovih-premij-za-e-polisami-z-avtocivilki-sklala-1178-mln-grn,0.6
+Киев,"Авто: КАСКО, средний взнос на договор по Украине — мой расчёт: 5,8 млрд грн / 0,54 млн договоров, 9 мес. 2019 (УНИАН)",10700,UAH/год,2019,https://www.unian.net/insurance/10834814-zhurnalisty-vyyasnili-skolko-ukraincy-tratyat-na-strahovanie-svoih-avtomobiley.html,0.3
+Киев,"Авто: ОСАГО, средняя цена по Украине «около 20 евро», 9 мес. 2019 (УНИАН)",20,EUR/год,2019,https://www.unian.net/insurance/10834814-zhurnalisty-vyyasnili-skolko-ukraincy-tratyat-na-strahovanie-svoih-avtomobiley.html,0.3
 Киев,"Авто новое, класс мини",не найдено,,2019,,0
-Киев,"Авто б/у, класс мини",не найдено,,2019,,0
+Киев,"Авто б/у, класс мини, 3 года",не найдено,,2019,,0
+Киев,"Авто б/у, класс мини, 8 лет",не найдено,,2019,,0
 Киев,"Авто новое, класс компакт",не найдено,,2019,,0
-Киев,"Авто б/у, класс компакт",не найдено,,2019,,0
+Киев,"Авто б/у, класс компакт, 3 года",не найдено,,2019,,0
+Киев,"Авто б/у, класс компакт, 8 лет",не найдено,,2019,,0
 Киев,"Авто новое, класс семейный",не найдено,,2019,,0
 Киев,"Авто б/у, класс семейный: VW Passat B7 2012 г.в. (7 лет, не 5), диапазон цен на AUTO.RIA",10500–16900,USD,2019,https://auto.ria.com/news/auto/247706/top-10-b-u-avto-chto-pokupayut-na-auto-ria-v-2019-godu.html,0.6
-Киев,"Авто б/у, класс семейный, 5 лет",не найдено,,2019,,0
+Киев,"Авто б/у, класс семейный, 3 года",не найдено,,2019,,0
+Киев,"Авто б/у, класс семейный, 8 лет",не найдено,,2019,,0
 Киев,"Авто новое, класс премиум",не найдено,,2019,,0
-Киев,"Авто б/у, класс премиум",не найдено,,2019,,0
+Киев,"Авто б/у, класс премиум, 3 года",не найдено,,2019,,0
+Киев,"Авто б/у, класс премиум, 8 лет",не найдено,,2019,,0
 Киев,"Авто новое, класс фургон",не найдено,,2019,,0
-Киев,"Авто б/у, класс фургон",не найдено,,2019,,0
+Киев,"Авто б/у, класс фургон, 3 года",не найдено,,2019,,0
+Киев,"Авто б/у, класс фургон, 8 лет",не найдено,,2019,,0
 Киев,Авто: ТО в год,не найдено,,2019,,0
 Киев,"Авто б/у: средняя цена проданных авто на AUTO.RIA, все классы, янв–окт 2019",4800,USD,2019,https://auto.ria.com/news/auto/247706/top-10-b-u-avto-chto-pokupayut-na-auto-ria-v-2019-godu.html,0.6
-Киев,"Авто новое: Peugeot 301 (седан), цена от после снижения",285000,UAH,2019,https://biz.nv.ua/markets/na-pervoy-peredache-50057849.html,0.5
+Киев,"Авто новое: Peugeot 301 (седан), цена от после снижения",285000,UAH,2019,https://biz.nv.ua/markets/na-pervoy-peredache-50057849.html,0.6
 Киев,"Аренда 1-к по объявлениям OLX, Печерский р-н, I полугодие 2019",14500,UAH/мес,2019,https://24tv.ua/kyivnews/ru/arenda_kvartir_v_kieve_ceny_v_raznyh_rajonah_s_nachala_goda__infografika_n1188768,0.6
 Киев,"Аренда 1-к по объявлениям OLX, Шевченковский р-н, I полугодие 2019",9400,UAH/мес,2019,https://24tv.ua/kyivnews/ru/arenda_kvartir_v_kieve_ceny_v_raznyh_rajonah_s_nachala_goda__infografika_n1188768,0.6
 Киев,"Аренда 1-к по объявлениям OLX, Деснянский р-н (окраина), I полугодие 2019",6500,UAH/мес,2019,https://24tv.ua/kyivnews/ru/arenda_kvartir_v_kieve_ceny_v_raznyh_rajonah_s_nachala_goda__infografika_n1188768,0.6
 Киев,"Аренда 1-к по объявлениям OLX, рост за год, I полугодие 2019",43,%,2019,https://24tv.ua/kyivnews/ru/arenda_kvartir_v_kieve_ceny_v_raznyh_rajonah_s_nachala_goda__infografika_n1188768,0.6
-Киев,"Аренда 1-к по объявлениям OLX, Шевченковский р-н, I полугодие 2019 (другая публикация того же исследования)",9800,UAH/мес,2019,https://glavcom.ua/kyiv/news/skilki-koshtuje-orenda-kvartiri-v-kijevi-de-naydeshevshe-i-naydorozhche-615543.html,0.5
+Киев,"Аренда 1-к по объявлениям OLX, Шевченковский р-н, I полугодие 2019 (другая публикация того же исследования)",9800,UAH/мес,2019,https://glavcom.ua/kyiv/news/skilki-koshtuje-orenda-kvartiri-v-kijevi-de-naydeshevshe-i-naydorozhche-615543.html,0.6
 Киев,"Аренда 1-к по объявлениям, средняя по городу Flatfy за 2019",не найдено,,2019,,0
-Киев,"Аренда 1-к, Держстат, в среднем по Украине, декабрь 2019 (Минфин по данным Держстата)",3701.02,UAH/мес,2019,https://index.minfin.com.ua/ua/markets/product-prices/2019-12/,0.8
-Киев,"Аренда 1-к, Держстат, Киев, для сравнения на год позже (Finance.ua 17.01.2021)",7624,UAH/мес,2020,https://news.finance.ua/ua/news/-/485441/orenda-kvartyr-za-rik-podorozhchala-na-5-5-tsiny-po-regionah-ukrayiny-infografika,0.5
+Киев,"Аренда 1-к, Держстат, в среднем по Украине, декабрь 2019 (Минфин по данным Держстата)",3701.02,UAH/мес,2019,https://index.minfin.com.ua/ua/markets/product-prices/2019-12/,0.6
+Киев,"Аренда 1-к, Держстат, Киев, для сравнения на год позже (Finance.ua 17.01.2021)",7624,UAH/мес,2020,https://news.finance.ua/ua/news/-/485441/orenda-kvartyr-za-rik-podorozhchala-na-5-5-tsiny-po-regionah-ukrayiny-infografika,0.3
+Киев,"Аренда 1-к по объявлениям, средняя по городу, февраль 2019 (портал address.ua)",405,USD/мес,2019,https://news.bigmir.net/capital/4788641-v-kieve-snizayutsya-ceny-na-arendu-kvartir,0.6
