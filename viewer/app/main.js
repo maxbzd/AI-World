@@ -13,6 +13,7 @@ import './core/social.js';
 
 const loaders = {
   overview: () => import('./pages/overview.js'),
+  planet: () => import('./pages/planet.js'),
   world: () => import('./pages/world.js'),
   people: () => import('./pages/people.js'),
   rankings: () => import('./pages/rankings.js'),

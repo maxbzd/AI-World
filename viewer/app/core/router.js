@@ -2,7 +2,7 @@
 // Короткие ссылки #/people/12 и #/company/5 разворачиваются в страницу + ящик.
 import { bus } from './store.js';
 
-export const PAGES = ['overview', 'world', 'people', 'rankings', 'business', 'exchange', 'news', 'social', 'chats', 'stats', 'settings'];
+export const PAGES = ['overview', 'planet', 'world', 'people', 'rankings', 'business', 'exchange', 'news', 'social', 'chats', 'stats', 'settings'];
 export const route = { page: 'overview', r: null, c: null, params: {} };
 
 export function parse(hash = location.hash) {

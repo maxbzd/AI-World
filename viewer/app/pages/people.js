@@ -23,6 +23,7 @@ function rowsOf(w) {
 
 export default function mount(host) {
   const page = createPage(host, { fill: true });
+  Object.assign(F, ls.get('peopleFilters', {})); // фильтр мог поменять другой экран (например, планета)
   let vt = null, all = [], shown = [], max = 1, cardsN = 60;
   const save = () => ls.set('peopleFilters', F);
 

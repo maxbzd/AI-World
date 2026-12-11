@@ -11,7 +11,8 @@ import { openGod } from './god.js';
 export const NAV = [
   { group: 'Главное' },
   { id: 'overview', label: 'Обзор', icon: 'overview' },
-  { id: 'world', label: 'Мир', icon: 'world' },
+  { id: 'planet', label: 'Планета', icon: 'world' },
+  { id: 'world', label: 'Город 3D', icon: 'pin' },
   { group: 'Данные' },
   { id: 'people', label: 'Люди', icon: 'people', badge: () => R.world.value ? R.world.value.residents.filter(r => r.alive !== false).length : null },
   { id: 'rankings', label: 'Рейтинги', icon: 'rankings' },
