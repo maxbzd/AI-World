@@ -49,7 +49,7 @@ pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64
         let _ = std::fs::remove_dir_all(&dir);
         return Err(e.context("не удалось создать мир"));
     }
-    write_meta(&dir, &WorldMeta { id: id.clone(), name: clean_name(name), created: now_unix(), seed, residents, version: version(), parent: None })?;
+    write_meta(&dir, &WorldMeta { id: id.clone(), name: clean_name(name), created: now_unix(), seed, residents, version: version(), parent: None, last_opened: 0 })?;
     app.log(&format!("world created: {id} residents={residents} seed={seed}"));
     Ok(id)
 }
@@ -84,7 +84,7 @@ pub async fn duplicate(app: &Arc<App>, id: &str, name: &str, reseed: bool) -> Re
         return Err(e.context("не удалось скопировать мир"));
     }
     let title = if name.trim().is_empty() { format!("{} — {}", meta.name, if reseed { "другая ветка" } else { "копия" }) } else { name.to_string() };
-    write_meta(&dir, &WorldMeta { id: new.clone(), name: clean_name(&title), created: now_unix(), seed: meta.seed, residents: meta.residents, version: version(), parent: Some(id.to_string()) })?;
+    write_meta(&dir, &WorldMeta { id: new.clone(), name: clean_name(&title), created: now_unix(), seed: meta.seed, residents: meta.residents, version: version(), parent: Some(id.to_string()), last_opened: 0 })?;
     app.log(&format!("world duplicated: {id} -> {new} reseed={reseed}"));
     Ok(new)
 }

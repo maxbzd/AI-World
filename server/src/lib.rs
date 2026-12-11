@@ -384,6 +384,11 @@ impl AppState {
 
     /// Game date and event count of the world, for a host's status line.
     pub async fn status(&self) -> Result<Value, ApiError> {
+        // The simulation thread is busy for the whole run and answers nothing meanwhile.
+        if self.is_running() {
+            let head = self.db(events_db::last_seq).await?;
+            return Ok(json!({"running": true, "events": head, "date": Value::Null, "residents": Value::Null}));
+        }
         let (r, rx) = oneshot::channel();
         self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
         let w = rx.await.map_err(|_| internal("simulation thread is gone"))?;

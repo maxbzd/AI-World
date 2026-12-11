@@ -53,6 +53,9 @@ pub struct WorldMeta {
     /// Where it came from, for copies.
     #[serde(default)]
     pub parent: Option<String>,
+    /// Unix time the world was last opened, to offer "continue" for the latest one.
+    #[serde(default)]
+    pub last_opened: u64,
 }
 
 pub struct Current {
@@ -169,6 +172,7 @@ impl App {
                     "open": current.as_deref() == Some(id.as_str()),
                     "parent": meta.parent,
                     "version": meta.version,
+                    "last_opened": meta.last_opened,
                 }),
             ));
         }
@@ -193,6 +197,9 @@ impl App {
         self.apply_settings()?;
         let cfg = aiworld_server::Config { db, pack, static_dir: None };
         let (router, state) = tokio::task::spawn_blocking(move || aiworld_server::build_app_with_state(&cfg)).await.context("поток мира остановился")??;
+        let mut m2 = meta.clone();
+        m2.last_opened = now_unix();
+        let _ = write_meta(&dir, &m2);
         self.log(&format!("world opened: {id} ({})", meta.name));
         *self.current.write().unwrap() = Some(Current { id: id.to_string(), name: meta.name, router, state });
         Ok(())

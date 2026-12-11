@@ -150,6 +150,8 @@ async fn state(State(app): S) -> R {
     let set = app.settings.read().unwrap().clone();
     let n_minds = settings::effective(&app.providers(), &set).map(|v| v.len()).unwrap_or(0);
     let cached = app.update.lock().unwrap().as_ref().map(|x| x.1.clone());
+    let last = app.list_worlds().into_iter().max_by_key(|w| w["last_opened"].as_u64().unwrap_or(0)).filter(|w| w["last_opened"].as_u64().unwrap_or(0) > 0).map(|w| json!({"id": w["id"], "name": w["name"], "date": w["date"], "residents": w["residents"]}));
+    let n_worlds = app.list_worlds().len();
     Ok(Json(json!({
         "app": "aiworld",
         "version": version(),
@@ -158,6 +160,8 @@ async fn state(State(app): S) -> R {
         "portable": app.portable,
         "port": app.port,
         "world": world,
+        "last_world": last,
+        "n_worlds": n_worlds,
         "job": app.job.lock().unwrap().clone(),
         "mode": set.mode,
         "n_minds": n_minds,
@@ -246,10 +250,13 @@ async fn create_world(State(app): S, Json(b): Json<Value>) -> R {
     let n = b["residents"].as_u64().unwrap_or(40) as u32;
     let seed = b["seed"].as_u64();
     let id = worlds::create(&app, &name, n, seed).await.map_err(bad)?;
+    // The world exists in any case; if it cannot be opened (no model is ready) the page says why.
     if b["open"].as_bool().unwrap_or(true) {
-        app.open_world(&id).await.map_err(bad)?;
+        if let Err(e) = app.open_world(&id).await {
+            return Ok(Json(json!({"id": id, "opened": false, "error": format!("{e:#}")})));
+        }
     }
-    Ok(Json(json!({"id": id})))
+    Ok(Json(json!({"id": id, "opened": true})))
 }
 
 async fn open_world(State(app): S, Path(id): Path<String>) -> R {
@@ -307,7 +314,8 @@ async fn export_world(State(app): S, Json(b): Json<Value>) -> R {
     let opts = export::Opts { include_db: b["include_db"].as_bool().unwrap_or(true), full_calls: b["full_calls"].as_bool().unwrap_or(false) };
     let mut live = export::Live::default();
     if let Some((cid, _, st)) = app.current_state() {
-        if cid == id {
+        // While a run is going the simulation answers no questions; the log in the file is enough.
+        if cid == id && !st.is_running() {
             type J = aiworld_server::Job;
             let q = |f: fn(&aiworld_core::sim::Sim) -> Value| -> J { Box::new(move |sim| Ok(f(sim))) };
             live.snapshot = st.query(q(aiworld_server::adapter::snapshot)).await.ok();
