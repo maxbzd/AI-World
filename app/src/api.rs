@@ -78,6 +78,7 @@ async fn attachment(req: Request, next: Next) -> Response {
 pub fn router(app: Arc<App>) -> Router {
     let menu = ServeDir::new(app.menu_dir());
     let dl = ServeDir::new(app.exports_dir());
+    let art = ServeDir::new(app.data.join("art"));
     let api = Router::new()
         .route("/ping", get(ping))
         .route("/heartbeat", post(heartbeat))
@@ -103,6 +104,7 @@ pub fn router(app: Arc<App>) -> Router {
     Router::new()
         .nest("/app/api", api)
         .nest_service("/app/dl", tower::ServiceBuilder::new().layer(middleware::from_fn(attachment)).service(dl))
+        .nest_service("/app/art", tower::ServiceBuilder::new().layer(middleware::from_fn(no_cache)).service(art))
         .nest_service("/menu", tower::ServiceBuilder::new().layer(middleware::from_fn(no_cache)).service(menu))
         .fallback(fallback)
         .layer(middleware::from_fn_with_state(app.clone(), guard))

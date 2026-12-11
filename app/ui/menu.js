@@ -66,7 +66,7 @@ function nav() {
   top.hidden = page === 'home';
   document.body.classList.toggle('is-sub', page !== 'home');
   if (page === 'home') return;
-  top.innerHTML = `<button class="back" data-go="home">← Назад</button><div class="crumbs">${TABS.map(([id, l]) => `<a role="button" tabindex="0" data-go="${id}" class="${page === id ? 'on' : ''}">${esc(l)}${id === 'settings' && ST && ST.mode === 'models' && ST.n_minds === 0 ? '<span class="badge">!</span>' : ''}${id === 'about' && ST?.update?.newer ? '<span class="badge">новая</span>' : ''}</a>`).join('')}</div><div class="grow"></div>${ST ? `<span class="chip ${ST.mode === 'models' ? (ST.n_minds ? 'ok' : 'bad') : 'warn'}">${ST.mode === 'models' ? (ST.n_minds ? 'ИИ: ' + ST.n_minds : 'нет моделей') : 'без ИИ'}</span>` : ''}${ST?.world || ST?.last_world ? `<button class="sm" data-go="play">▶ ${ST?.world ? 'В город' : 'Продолжить'}</button>` : ''}`;
+  top.innerHTML = `<button class="back" data-go="home">← Назад</button><div class="crumbs">${TABS.map(([id, l]) => `<a role="button" tabindex="0" data-go="${id}" class="${page === id ? 'on' : ''}">${esc(l)}${id === 'settings' && ST && ST.mode === 'models' && ST.n_minds === 0 ? '<span class="badge">!</span>' : ''}${id === 'about' && ST?.update?.newer ? '<span class="badge">новая</span>' : ''}</a>`).join('')}</div><div class="grow"></div>${ST ? `<span class="chip ${ST.mode === 'models' ? (ST.n_minds ? 'ok' : 'bad') : 'warn'}">${ST.mode === 'models' ? (ST.n_minds ? 'ИИ: ' + ST.n_minds : 'нет моделей') : 'без ИИ'}</span>` : ''}${ST?.world || ST?.last_world ? `<button class="sm" data-go="play">${ST?.world ? 'В город' : 'Продолжить'}</button>` : ''}`;
 }
 document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) go(a.dataset.go); });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-go]')) { e.preventDefault(); go(e.target.dataset.go); } });
@@ -127,10 +127,10 @@ async function home(host) {
     item('quit', 'Выход', 'exit'),
   ].join('');
   const cards = [];
-  if (j && j.kind === 'cast') cards.push(`<div class="glass"><h3>✍ Пишу характеры жителей</h3><div class="progress"><i style="width:${j.total ? Math.round(100 * j.done / j.total) : 2}%"></i></div><p class="small muted" style="margin:8px 0 0">${j.finished ? (j.error ? '<span class="res bad">Ошибка: ' + esc(j.error) + '</span>' : 'Готово: описано ' + j.done) : `${j.done} из ${j.total || '…'} ${j.current ? '· ' + esc(j.current) : ''}`}</p>${j.finished ? '<button class="sm" id="job-ok" style="margin-top:8px">Понятно</button>' : ''}</div>`);
+  if (j && j.kind === 'cast') cards.push(`<div class="glass"><h3>Пишу характеры жителей</h3><div class="progress"><i style="width:${j.total ? Math.round(100 * j.done / j.total) : 2}%"></i></div><p class="small muted" style="margin:8px 0 0">${j.finished ? (j.error ? '<span class="res bad">Ошибка: ' + esc(j.error) + '</span>' : 'Готово: описано ' + j.done) : `${j.done} из ${j.total || '…'} ${j.current ? '· ' + esc(j.current) : ''}`}</p>${j.finished ? '<button class="sm" id="job-ok" style="margin-top:8px">Понятно</button>' : ''}</div>`);
   const cur = w || l;
   if (cur) cards.push(`<div class="glass slot-now"><div class="row sp" style="margin-bottom:6px"><span class="muted small">${w ? (w.running ? '⏵ идёт расчёт' : 'Мир открыт') : 'Последняя игра'}</span>${w ? '<span class="chip ok">в игре</span>' : ''}</div><div class="when">${esc(ruDate(cur.date))}</div><div style="font-weight:650;margin-top:2px">${esc(cur.name)}</div><div class="muted small" style="margin-top:4px">${cur.residents ?? '?'} ${plural(cur.residents || 0, 'житель', 'жителя', 'жителей')}${w ? ` · ${(w.events ?? 0).toLocaleString('ru')} событий` : ''}</div>${w && !w.running ? '<div class="row" style="margin-top:12px"><button class="sm" id="h-close">Закрыть мир</button></div>' : ''}</div>`);
-  if (ST.update?.newer) cards.push(`<div class="glass" style="border-color:var(--accent-line)"><h3>🎁 Вышла версия ${esc(ST.update.latest)}</h3><p class="small muted" style="margin:0 0 10px">У вас ${esc(ST.version)}. Скачайте установщик — он заменит старую версию, миры и настройки останутся.</p><button class="sm primary" data-go="about">Подробнее</button></div>`);
+  if (ST.update?.newer) cards.push(`<div class="glass" style="border-color:var(--accent-line)"><h3>Вышла версия ${esc(ST.update.latest)}</h3><p class="small muted" style="margin:0 0 10px">У вас ${esc(ST.version)}. Скачайте установщик — он заменит старую версию, миры и настройки останутся.</p><button class="sm primary" data-go="about">Подробнее</button></div>`);
   if (ST.mode === 'mock') cards.push(`<div class="glass"><h3>Сейчас за людей думает простая логика</h3><p class="small muted" style="margin:0 0 10px">Бесплатно и без интернета, но решения однообразны. Подключите ИИ-модели — и жители оживут.</p><button class="sm" data-go="settings">Подключить модели</button></div>`);
   else if (ST.n_minds === 0) cards.push(`<div class="glass" style="border-color:rgba(239,106,94,.5)"><h3>Модели включены, но не готовы</h3><p class="small muted" style="margin:0 0 10px">Добавьте ключ и отметьте хотя бы одну модель — иначе мир не запустится.</p><button class="sm primary" data-go="settings">Открыть настройки</button></div>`);
   host.innerHTML = `<section class="title"><div><h1 class="logo">AI<br>World</h1><div class="logo-sub">Жизнь города · Киев · 2019</div><nav class="menu" aria-label="Главное меню">${menu}</nav></div><div class="side-cards">${cards.join('')}</div></section><div class="title-foot"><span>v${esc(ST.version)}</span></div><div class="hint">↑ ↓ — выбор · Enter — открыть · Esc — назад</div>`;
@@ -146,7 +146,7 @@ async function worlds(host) {
   const wl = $('#wl');
   if (!list.length) { wl.innerHTML = `<div class="card empty"><b>Пока нет ни одного мира</b>Создайте первый — это займёт несколько секунд.<div style="margin-top:16px"><button class="primary" data-go="new">${IC.plus} Новая игра</button></div></div>`; return; }
   wl.innerHTML = list.map(w => `<div class="glass slot ${w.open ? 'open' : ''}" data-id="${esc(w.id)}" style="margin-bottom:14px">
-    <div class="art" style="background:linear-gradient(160deg,hsl(${hue(w.id)} 55% 22%),hsl(${(hue(w.id) + 50) % 360} 60% 9%))"></div>
+    <div class="art" style="background:url(/app/art/slot-${hue(w.id) % 6 + 1}.jpg) center/cover,url(art/slot-${hue(w.id) % 6 + 1}.jpg) center/cover,hsl(${hue(w.id)} 18% 17%)"></div>
     <div><div class="row" style="gap:8px"><div class="when">${esc(ruDate(w.date))}</div>${w.open ? '<span class="chip ok">в игре</span>' : ''}${w.parent ? '<span class="chip info">копия</span>' : ''}</div>
     <div style="font-weight:650;margin-top:2px">${esc(w.name)}</div>
     <div class="muted small" style="margin-top:4px">${w.residents ?? '?'} ${plural(w.residents || 0, 'житель', 'жителя', 'жителей')}${w.alive != null && w.alive !== w.residents ? ` (живых ${w.alive})` : ''} · ${(w.events || 0).toLocaleString('ru')} событий · ${w.size_mb} МБ · создан ${esc(w.created_text)} UTC</div></div>
@@ -379,42 +379,73 @@ async function quit() {
   document.body.innerHTML = '<div style="height:100vh;background:#05070b;;display:grid;place-items:center;text-align:center;color:#a7aebe;font:16px system-ui"><div><div style="font-size:26px;color:#e9ebf1;margin-bottom:8px">AI World закрыт</div>Это окно можно закрыть.</div></div>';
 }
 
-/* ---------- ночной город на фоне ---------- */
+/* ---------- фон: Киев в сумерках (панельные дома, телебашня, туман) ---------- */
+function loadArt(name) { // пробуем картинку пользователя (папка данных/art), потом встроенную (меню/art); нет — рисуем город сами
+  return new Promise(res => { const urls = [`/app/art/${name}`, `art/${name}`]; const next = () => { const u = urls.shift(); if (!u) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = next; im.src = u; }; next(); });
+}
 function scene() {
   const cv = $('#scene'), g = cv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W, H, layers, stars, t0 = performance.now();
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let W, H, layers, stars, fogs, tower, t0 = performance.now();
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // зерно плёнки
+  const gr = $('#grain'); if (gr) { const t = document.createElement('canvas'); t.width = t.height = 128; const gx = t.getContext('2d'), im = gx.createImageData(128, 128); for (let i = 0; i < im.data.length; i += 4) { const v = rnd() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } gx.putImageData(im, 0, 0); gr.style.backgroundImage = `url(${t.toDataURL()})`; }
   function build() {
-    W = cv.width = innerWidth; H = cv.height = innerHeight; seed = 7;
-    stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: rnd() * W, y: rnd() * H * 0.6, r: rnd() * 1.2 + .2, p: rnd() * 6 }));
-    layers = [[.05, '#0c1018', .26, 40, 120], [.12, '#0f1420', .4, 50, 170], [.22, '#131a28', .55, 60, 230]].map(([sp, col, hf, wmin, wmax]) => {
-      const bs = []; let x = -40;
-      while (x < W + 300) { const w = wmin + rnd() * (wmax - wmin) * .5, h = H * hf * (.45 + rnd() * .75); const wins = []; for (let wy = H - h + 14; wy < H - 10; wy += 15) for (let wx = x + 7; wx < x + w - 9; wx += 11) if (rnd() < .38) wins.push([wx, wy, rnd() * 6, rnd() < .12]); bs.push({ x, w, h, wins }); x += w + rnd() * 6; }
+    W = cv.width = innerWidth; H = cv.height = innerHeight; seed = 11;
+    stars = Array.from({ length: Math.round(W * H / 26000) }, () => ({ x: rnd() * W, y: rnd() * H * .45, a: .15 + rnd() * .35 }));
+    const spec = [ // скорость, цвет, высота (доля экрана), мин/макс ширина, доля освещённых окон
+      [.04, '#1d242b', .30, 70, 150, .03], [.1, '#161c22', .42, 90, 190, .05], [.2, '#0f1317', .58, 110, 230, .09]];
+    layers = spec.map(([sp, col, hf, wmin, wmax, lit]) => {
+      const bs = []; let x = -60;
+      while (x < W + 400) {
+        const w = wmin + rnd() * (wmax - wmin), h = H * hf * (.5 + rnd() * .6), step = rnd() < .3;
+        const wins = [], cw = 13, ch = 17;
+        for (let wy = H - h + 16; wy < H - 14; wy += ch) for (let wx = x + 9; wx < x + w - 12; wx += cw) wins.push([wx, wy, rnd() < lit, rnd() * 100]);
+        bs.push({ x, w, h, step, wins }); x += w + 2 + rnd() * 14;
+      }
       return { sp, col, bs, span: x };
     });
+    fogs = Array.from({ length: 5 }, (_, i) => ({ x: rnd() * W, y: H * (.55 + rnd() * .35), r: W * (.35 + rnd() * .3), v: 6 + rnd() * 8, a: .05 + rnd() * .05, i }));
+    tower = { x: W * .66, h: H * .62 };
   }
   function draw(now) {
     const t = (now - t0) / 1000;
-    const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#04060b'); sky.addColorStop(.62, '#0b1020'); sky.addColorStop(1, '#1a1830'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    for (const s of stars) { g.globalAlpha = .35 + .35 * Math.sin(t * .8 + s.p); g.fillStyle = '#fff'; g.fillRect(s.x, s.y, s.r, s.r); }
+    const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#080b0f'); sky.addColorStop(.55, '#161c23'); sky.addColorStop(.82, '#2a2d30'); sky.addColorStop(1, '#3a3330');
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    for (const s of stars) { g.globalAlpha = s.a; g.fillStyle = '#cfd8e0'; g.fillRect(s.x, s.y, 1, 1); }
     g.globalAlpha = 1;
-    const mx = W * .78, my = H * .2; const mg = g.createRadialGradient(mx, my, 4, mx, my, 150); mg.addColorStop(0, 'rgba(255,240,200,.95)'); mg.addColorStop(.12, 'rgba(255,230,170,.35)'); mg.addColorStop(1, 'rgba(255,230,170,0)'); g.fillStyle = mg; g.fillRect(mx - 160, my - 160, 320, 320);
+    // телебашня на дальнем плане
+    const tx = tower.x - (still ? 0 : (t * 0.4) % 1), tb = H, tt = H - tower.h;
+    g.strokeStyle = '#1f272e'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(tx - 22, tb); g.lineTo(tx - 3, tt + 70); g.lineTo(tx - 1, tt); g.moveTo(tx + 22, tb); g.lineTo(tx + 3, tt + 70); g.lineTo(tx + 1, tt); g.stroke();
+    g.lineWidth = 1; g.beginPath(); for (let y = tt + 90; y < tb; y += 34) { const k = (y - tt) / tower.h, hw = 3 + 19 * k; g.moveTo(tx - hw, y); g.lineTo(tx + hw, y + 34); g.moveTo(tx + hw, y); g.lineTo(tx - hw, y + 34); } g.stroke();
+    g.fillStyle = '#1f272e'; g.fillRect(tx - 6, tt + 70, 12, 16);
+    if (Math.sin(t * 2.4) > .2) { g.fillStyle = 'rgba(225,60,45,.9)'; g.beginPath(); g.arc(tx, tt - 2, 2.2, 0, 6.3); g.fill(); g.fillStyle = 'rgba(225,60,45,.15)'; g.beginPath(); g.arc(tx, tt - 2, 9, 0, 6.3); g.fill(); }
     for (const L of layers) {
-      const off = still ? 0 : (t * 14 * L.sp * 10) % L.span;
+      const off = still ? 0 : (t * 90 * L.sp) % L.span;
       for (const copy of [0, 1]) {
         g.save(); g.translate(-off + copy * L.span, 0);
         for (const b of L.bs) {
           g.fillStyle = L.col; g.fillRect(b.x, H - b.h, b.w, b.h);
-          for (const [wx, wy, ph, flick] of b.wins) { const on = flick ? (Math.sin(t * .6 + ph * 9) > .2) : (Math.sin(t * .15 + ph) > -.6); if (on) { g.fillStyle = L.sp > .15 ? 'rgba(255,214,130,.85)' : 'rgba(255,214,130,.45)'; g.fillRect(wx, wy, 4, 6); } }
+          if (b.step) g.fillRect(b.x + b.w * .25, H - b.h - 12, b.w * .35, 12);
+          for (const [wx, wy, lit, ph] of b.wins) {
+            if (!lit) continue;
+            const on = Math.sin(t * .08 + ph) > -.55; if (!on) continue;
+            g.fillStyle = L.sp > .15 ? 'rgba(222,170,98,.8)' : 'rgba(222,170,98,.38)'; g.fillRect(wx, wy, 6, 9);
+          }
         }
         g.restore();
       }
     }
-    const fog = g.createLinearGradient(0, H * .7, 0, H); fog.addColorStop(0, 'rgba(20,24,40,0)'); fog.addColorStop(1, 'rgba(231,181,82,.08)'); g.fillStyle = fog; g.fillRect(0, H * .7, W, H * .3);
+    for (const f of fogs) {
+      const fx = ((f.x + (still ? 0 : t * f.v)) % (W + f.r * 2)) - f.r;
+      const fg = g.createRadialGradient(fx, f.y, 0, fx, f.y, f.r); fg.addColorStop(0, `rgba(150,160,170,${f.a})`); fg.addColorStop(1, 'rgba(150,160,170,0)');
+      g.fillStyle = fg; g.fillRect(fx - f.r, f.y - f.r * .5, f.r * 2, f.r);
+    }
     if (!still) requestAnimationFrame(draw);
   }
   build(); addEventListener('resize', () => { build(); if (still) draw(performance.now()); });
+  loadArt('title.jpg').then(im => { if (im) { cv.style.display = 'none'; const d = document.createElement('div'); d.id = 'art-bg'; d.style.backgroundImage = `url("${im.src}")`; document.body.prepend(d); } });
   requestAnimationFrame(draw);
 }
 
