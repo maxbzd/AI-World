@@ -51,6 +51,9 @@ pub enum Event {
         /// A real person the user added: protected from the darkest storylines.
         #[serde(default)]
         real: bool,
+        /// Where the person lives from birth; absent means the pack's home city.
+        #[serde(default)]
+        city: Option<String>,
     },
     Reflected { id: ResidentId, reason: WakeReason, thought: String, intents: Vec<String> },
     ActionResolved { id: ResidentId, intent: String, actions: Vec<ResolvedAction> },

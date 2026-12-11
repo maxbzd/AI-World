@@ -271,7 +271,7 @@ impl Sim {
             bail!("a person needs a name and an age between 14 and 100");
         }
         let id = self.world.residents.keys().next_back().copied().unwrap_or(0) + 1;
-        let mut ev = self.generate_resident(id);
+        let mut ev = self.generate_resident_in(id, false);
         let now = self.world.now;
         if let Event::Born { name: n, sex, born, district, profession, wage_minor, cash_minor, traits, real, .. } = &mut ev {
             *n = name.clone();
@@ -1095,12 +1095,12 @@ impl Sim {
         let dad = m.pregnant.map(|(_, f)| f).and_then(|f| self.world.residents.get(&f));
         let mut rng = Rng::keyed(self.world.seed, &[id as u64, mom as u64, 0xC41D]);
         let sex = if rng.chance(0.512) { Sex::Male } else { Sex::Female };
-        let names = &self.pack.world.names;
-        let first = if sex == Sex::Female { rng.pick(&names.female) } else { rng.pick(&names.male) };
+        let (fnames, mnames, snames) = self.name_pool(&m.city);
+        let first = if sex == Sex::Female { rng.pick(fnames) } else { rng.pick(mnames) };
         let family = dad.map(|d| d.name.as_str()).unwrap_or(m.name.as_str());
         let mut surname = family.split(' ').next_back().unwrap_or("").to_string();
         if surname.is_empty() {
-            surname = rng.pick(&names.surname).clone();
+            surname = rng.pick(snames).clone();
         }
         let mix = |a: f32, b: f32, rng: &mut Rng| ((a + b) / 2.0 + (norm(rng, 0.0, 0.12, -0.3, 0.3))).clamp(0.02, 0.98);
         let d = dad.unwrap_or(m);
@@ -1138,6 +1138,7 @@ impl Sim {
             mother: Some(mom),
             father: m.pregnant.map(|(_, f)| f),
             real: false,
+            city: Some(m.city.clone()),
         }
     }
 
@@ -1417,7 +1418,38 @@ impl Sim {
 
     /// The birth lottery for the founding population: everything is drawn from the pack's statistics.
     fn generate_resident(&self, id: ResidentId) -> Event {
+        self.generate_resident_in(id, true)
+    }
+
+    /// First, last and family names the people of a city carry (the pack's own for the home city).
+    fn name_pool(&self, city: &str) -> (&Vec<String>, &Vec<String>, &Vec<String>) {
+        match self.pack.start_cities.iter().find(|s| s.city == city) {
+            Some(s) if city != self.pack.world.home_city => (&s.female, &s.male, &s.surname),
+            _ => {
+                let n = &self.pack.world.names;
+                (&n.female, &n.male, &n.surname)
+            }
+        }
+    }
+
+    /// The city a founding resident starts in, drawn from the start shares (a separate stream, so the
+    /// draws for the home city stay the same as in a one-city world).
+    fn start_city_of(&self, id: ResidentId) -> Option<&crate::pack::StartCity> {
+        let mut rng = Rng::keyed(self.world.seed, &[0x5C17, id as u64]);
+        let u = rng.f64();
+        let mut acc = 0.0;
+        for s in &self.pack.start_cities {
+            acc += s.share;
+            if u < acc {
+                return Some(s);
+            }
+        }
+        None
+    }
+
+    fn generate_resident_in(&self, id: ResidentId, spread: bool) -> Event {
         let p = &self.pack;
+        let away = if spread { self.start_city_of(id) } else { None };
         let dem = &p.world.demographics;
         let mut rng = Rng::keyed(self.world.seed, &[0xB012, id as u64]);
 
@@ -1429,8 +1461,12 @@ impl Sim {
         let age_f = age as f64;
 
         let sex = if rng.chance(dem.female_share) { Sex::Female } else { Sex::Male };
-        let first = if sex == Sex::Female { rng.pick(&p.world.names.female) } else { rng.pick(&p.world.names.male) };
-        let name = format!("{} {}", first, rng.pick(&p.world.names.surname));
+        let (fnames, mnames, snames) = match away {
+            Some(s) => (&s.female, &s.male, &s.surname),
+            None => (&p.world.names.female, &p.world.names.male, &p.world.names.surname),
+        };
+        let first = if sex == Sex::Female { rng.pick(fnames) } else { rng.pick(mnames) };
+        let name = format!("{} {}", first, rng.pick(snames));
 
         let traits = Traits {
             openness: norm(&mut rng, 0.5, 0.17, 0.02, 0.98),
@@ -1449,7 +1485,11 @@ impl Sim {
         let skill = norm(&mut rng, 20.0 + 0.6 * (age_f - 18.0).clamp(0.0, 30.0), 8.0, 0.0, 100.0);
 
         let dw: Vec<f64> = p.world.district.iter().map(|d| d.weight).collect();
-        let district = p.world.district[rng.weighted(&dw)].id.clone();
+        let district = match away.and_then(|s| p.city(&s.city)).filter(|c| !c.districts.is_empty()) {
+            Some(c) => rng.pick(&c.districts).clone(),
+            None => p.world.district[rng.weighted(&dw)].id.clone(),
+        };
+        let wage_level = away.map(|s| p.city_wage_level(&s.city)).unwrap_or(1.0);
 
         let elig: Vec<&Profession> = p.professions.iter().filter(|x| x.min_age as i64 <= age && age <= x.max_age as i64).collect();
         let (profession, wage_minor) = if elig.is_empty() {
@@ -1457,10 +1497,11 @@ impl Sim {
         } else {
             let w: Vec<f64> = elig.iter().map(|x| x.weight).collect();
             let prof = elig[rng.weighted(&w)];
-            (Some(prof.id.clone()), uah_to_minor(rng.lognormal(prof.wage_median, prof.wage_sigma)))
+            (Some(prof.id.clone()), uah_to_minor(rng.lognormal(prof.wage_median, prof.wage_sigma) * wage_level))
         };
 
-        let wage_uah = wage_minor as f64 / 100.0;
+        // Lifestyle thresholds are Kyiv wages: compare a foreign wage with what it would be at home.
+        let wage_uah = wage_minor as f64 / 100.0 / wage_level;
         let lifestyle = if wage_uah < dem.standard_wage_uah {
             Tier::Budget
         } else if wage_uah < dem.premium_wage_uah {
@@ -1471,22 +1512,33 @@ impl Sim {
         let base = wage_minor.max(uah_to_minor(5000.0)) as f64;
         let cash_minor = (base * dem.net_wage_ratio * rng.lognormal(dem.savings_months_median, dem.savings_months_sigma)) as i64;
         // Pensioners mostly own the flat they got decades ago; the young mostly rent or live with family.
+        let home_share = away.map(|s| s.homeowner_share).unwrap_or(dem.homeowner_share);
         let own_p = if age >= 60 {
-            dem.homeowner_share.max(0.9)
+            if away.is_some() { (home_share * 1.4).min(0.9) } else { home_share.max(0.9) }
         } else if age < 26 {
-            dem.homeowner_share * 0.5
+            home_share * 0.5
         } else {
-            dem.homeowner_share
+            home_share
         };
         let owns_home = rng.chance(own_p);
 
         // Mother tongues of a Kyiv resident, and a school-grade smattering of English.
         let mut languages = std::collections::BTreeMap::new();
-        languages.insert("uk".to_string(), 0.9 + 0.1 * rng.f64() as f32);
-        languages.insert("ru".to_string(), (0.6 + 0.4 * rng.f64()) as f32);
-        languages.insert("en".to_string(), ((0.05 + 0.5 * rng.f64()) * (1.0 - age_f / 120.0)).max(0.0) as f32);
-        let citizenship = "UA".to_string();
+        let citizenship;
+        if let Some(s) = away {
+            for (lang, [lo, hi]) in &s.languages {
+                let v = lo + (hi - lo) * rng.f64();
+                let v = if lang == "en" { v * (1.0 - age_f / 150.0) } else { v };
+                languages.insert(lang.clone(), v.clamp(0.0, 1.0) as f32);
+            }
+            citizenship = s.citizenship.clone();
+        } else {
+            languages.insert("uk".to_string(), 0.9 + 0.1 * rng.f64() as f32);
+            languages.insert("ru".to_string(), (0.6 + 0.4 * rng.f64()) as f32);
+            languages.insert("en".to_string(), ((0.05 + 0.5 * rng.f64()) * (1.0 - age_f / 120.0)).max(0.0) as f32);
+            citizenship = "UA".to_string();
+        }
 
-        Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother: None, father: None, real: false }
+        Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother: None, father: None, real: false, city: away.map(|s| s.city.clone()) }
     }
 }

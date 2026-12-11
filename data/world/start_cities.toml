@@ -53,7 +53,7 @@ male = ["James", "Thomas", "Oliver", "Harry", "George", "William", "Daniel", "Ma
 surname = ["Smith", "Jones", "Taylor", "Brown", "Williams", "Wilson", "Johnson", "Davies", "Robinson", "Wright", "Thompson", "Evans", "Walker", "White", "Roberts", "Green", "Hall", "Wood", "Jackson", "Clarke"]
 
 [[start]]
-city = "newyork"
+city = "new_york"
 share = 0.12
 citizenship = "US"
 homeowner_share = 0.33
@@ -64,7 +64,7 @@ male = ["Michael", "Christopher", "Matthew", "Joshua", "David", "James", "Daniel
 surname = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson", "Thomas", "Taylor", "Moore", "Jackson", "Lee"]
 
 [[start]]
-city = "sanfrancisco"
+city = "san_francisco"
 share = 0.06
 citizenship = "US"
 homeowner_share = 0.38

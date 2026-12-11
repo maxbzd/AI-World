@@ -908,7 +908,8 @@ impl World {
                 self.start = *start;
                 self.now = *start;
             }
-            Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother, father, real } => {
+            Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother, father, real, city } => {
+                let start_city = city.clone().unwrap_or_else(|| self.home_city_name.clone());
                 self.residents.insert(
                     *id,
                     Resident {
@@ -938,7 +939,7 @@ impl World {
                         employer: None,
                         day_counts: (i64::MIN, 0, 0, 0),
                         wake_at: None,
-                        city: self.home_city_name.clone(),
+                        city: start_city.clone(),
                         citizenship: citizenship.clone(),
                         languages: languages.clone(),
                         permit: None,
@@ -949,7 +950,7 @@ impl World {
                         visitor_until: None,
                         knowledge: vec![],
                         move_plan: None,
-                        home_city: self.home_city_name.clone(),
+                        home_city: start_city.clone(),
                         life: Lifetime::default(),
                         portrait: None,
                         marital: Marital::Single,

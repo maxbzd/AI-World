@@ -215,6 +215,27 @@ pub struct CityCfg {
     pub districts: Vec<String>,
 }
 
+/// A city where part of the founding population lives (start_cities.toml, shared by every pack).
+#[derive(Deserialize, Clone, Debug)]
+pub struct StartCity {
+    pub city: String,
+    pub share: f64,
+    pub citizenship: String,
+    pub homeowner_share: f64,
+    #[serde(default)]
+    pub currency: String,
+    pub languages: BTreeMap<String, [f64; 2]>,
+    pub female: Vec<String>,
+    pub male: Vec<String>,
+    pub surname: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct StartCitiesFile {
+    #[serde(default)]
+    start: Vec<StartCity>,
+}
+
 #[derive(Deserialize, Clone, Debug)]
 pub struct Fx {
     pub currency: String,
@@ -386,6 +407,8 @@ pub struct Pack {
     pub routine_leaves: Vec<Option<String>>,
     /// Optional: absent means a single-city, single-country world.
     pub migration: Migration,
+    /// Other cities where the founding population lives besides the home city.
+    pub start_cities: Vec<StartCity>,
     /// Ownership rules: vehicles and real estate. Absent file means the built-in copy.
     pub assets: crate::assets::AssetsCfg,
     pub inflation: Vec<(i32, f64)>,
@@ -448,6 +471,13 @@ impl Pack {
                 _ => None,
             },
         };
+        let start_s = match read_opt("start_cities.toml")? {
+            Some(s) => Some(s),
+            None => match dir.parent() {
+                Some(par) if par.join("start_cities.toml").exists() => Some(std::fs::read_to_string(par.join("start_cities.toml"))?.replace('\r', "")),
+                _ => None,
+            },
+        };
         let cons_s = read_opt("consumption.toml")?;
         let assets_s = read_opt("assets.toml")?;
         let world: WorldFile = toml::from_str(&world_s).context("parsing world.toml")?;
@@ -478,6 +508,10 @@ impl Pack {
             }
             None => Migration::default(),
         };
+        let start_cities: Vec<StartCity> = match &start_s {
+            Some(t) => toml::from_str::<StartCitiesFile>(t).context("parsing start_cities.toml")?.start,
+            None => vec![],
+        };
         let assets = match &assets_s {
             Some(t) => crate::assets::AssetsCfg::parse(t).context("parsing assets.toml")?,
             None => crate::assets::AssetsCfg::builtin(),
@@ -486,6 +520,10 @@ impl Pack {
         if let Some(a) = &assets_s {
             hash_src.push('\u{0}');
             hash_src.push_str(a);
+        }
+        if let Some(s) = &start_s {
+            hash_src.push('\u{0}');
+            hash_src.push_str(s);
         }
         let hash = fnv1a(hash_src.as_bytes());
 
@@ -496,7 +534,7 @@ impl Pack {
         }
         inflation.sort_by_key(|(y, _)| *y);
 
-        let mut pack = Pack { world, start, items: catalog.item, professions: profs.profession, social: biz.social, archetypes: biz.archetype, taxonomy, routines, routine_leaves: vec![], migration, assets, inflation, hash };
+        let mut pack = Pack { world, start, items: catalog.item, professions: profs.profession, social: biz.social, archetypes: biz.archetype, taxonomy, routines, routine_leaves: vec![], migration, start_cities, assets, inflation, hash };
         pack.validate()?;
         pack.routine_leaves = pack.routines.iter().map(|r| pack.classify(&r.query).map(|c| c.id.clone())).collect();
         Ok(pack)
@@ -505,6 +543,18 @@ impl Pack {
     fn validate(&self) -> Result<()> {
         if self.world.district.is_empty() {
             bail!("pack has no districts");
+        }
+        let share: f64 = self.start_cities.iter().map(|s| s.share).sum();
+        if share >= 1.0 {
+            bail!("start_cities.toml: shares add up to {share}, the home city must keep a part");
+        }
+        for s in &self.start_cities {
+            if self.city(&s.city).is_none() {
+                bail!("start_cities.toml: city '{}' is not in migration.toml", s.city);
+            }
+            if s.female.is_empty() || s.male.is_empty() || s.surname.is_empty() {
+                bail!("start_cities.toml: city '{}' needs name lists", s.city);
+            }
         }
         if self.inflation.is_empty() {
             bail!("pack has no inflation table");
