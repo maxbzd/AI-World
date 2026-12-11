@@ -15,6 +15,16 @@ function loveCard(l) {
     <div class="lv-stat">${donut(items, { size: 124, thick: 16, center: { value: nf(l.couples), label: plural(l.couples, 'пара', 'пары', 'пар') } })}<div class="grow">${legend(items)}</div></div>
     <div class="ws-kpis" style="grid-template-columns:repeat(2,1fr)">${kpi(nf(l.couples), 'пар сейчас', 'love')}${kpi(nf(l.marriages_total), 'браков заключено', 'gold')}${kpi(nf(l.breakups_total), 'расставаний', l.breakups_total ? 'neg' : '')}${kpi(nf(l.intimacy_total), 'близостей всего')}</div></div></div>`;
 }
+function familyCard(s) {
+  const l = s.love, p = s.population, kids = l.children ?? 0, exp = l.expecting ?? 0;
+  const news = R.news.value?.items;
+  const births = news ? news.filter(i => i.kind === 'family' && i.icon === '👶').length : null;
+  const adults = Math.max(0, p.alive - kids);
+  const items = [{ label: 'Взрослые', value: adults, color: '#6fa8e0' }, { label: 'Дети до 18', value: kids, color: '#ee9a62' }];
+  return `<div class="card"><div class="card-b"><div class="row" style="justify-content:space-between"><h3><span class="fam-ico">${icon('heart')}</span>Семья и демография</h3><span class="dim">${nf(p.alive)} ${plural(p.alive, 'живой', 'живых', 'живых')}</span></div>
+    <div class="lv-stat">${donut(items, { size: 124, thick: 16, center: { value: pct(p.alive ? kids / p.alive : 0, 0), label: 'дети' } })}<div class="grow">${legend(items)}</div></div>
+    <div class="ws-kpis" style="grid-template-columns:repeat(2,1fr)">${kpi(nf(kids), plural(kids, 'ребёнок до 18', 'ребёнка до 18', 'детей до 18'), 'gold')}${kpi(nf(exp), exp === 1 ? 'ждёт ребёнка' : 'ждут ребёнка', exp ? 'love' : '')}${kpi(births == null ? '…' : nf(births), 'рождений в новостях')}${kpi(nf(l.married), 'в браке')}</div></div></div>`;
+}
 const toItems = (map, label = k => k, color) => Object.entries(map || {}).sort((a, b) => b[1] - a[1]).map(([k, v], i) => ({ label: label(k), value: v, color: color || PALETTE[i % PALETTE.length] }));
 
 export default function mount(host) {
@@ -53,14 +63,15 @@ export default function mount(host) {
         <div class="card"><div class="card-b"><h3>Бизнес</h3><div class="ws-kpis">${kpi(nf(b.open), 'открыто', 'pos')}${kpi(nf(b.closed), 'закрыто', b.closed ? 'neg' : '')}${kpi(nf(b.staff), 'сотрудников')}${kpi(uahc(b.total_value_uah), 'стоимость всего', 'gold')}</div>
           <div class="lbl">По отраслям</div>${hbars(toItems(b.by_archetype, archName, '#e7b552'))}</div></div>
         ${s.love ? loveCard(s.love) : ''}
+        ${s.love && s.love.children != null ? familyCard(s) : ''}
         <div class="card"><div class="card-b"><h3>Миграция</h3><div class="ws-kpis">${kpi(nf(m.abroad), 'за границей', 'gold')}${kpi(nf(m.with_permit), 'с ВНЖ')}${kpi(nf(m.foreign_citizens), 'иностранцев')}${kpi(nf(m.trips_total), 'поездок')}${kpi(nf(m.moves_total), 'переездов')}${kpi(nf(m.deportations), 'депортаций', m.deportations ? 'neg' : '')}</div></div></div>
         <div class="card"><div class="card-b"><h3>Соцсеть</h3><div class="ws-kpis">${kpi(nf(so.followers_total), 'подписчиков', 'gold')}${kpi(nf(so.posts_total), 'постов')}${kpi(nf(so.likes_total), 'лайков')}${kpi(nf(so.messages_total), 'сообщений')}</div></div></div>
         <div class="card"><div class="card-b"><h3>Самочувствие <span class="dim" style="font-weight:400;font-size:12px">среднее по живым</span></h3><div style="margin-top:var(--s-3)">${hbars(BODY.filter(x => wb[x[0]] != null).map(([k, l, c]) => ({ label: l, value: wb[k], color: c, fmt: nd(wb[k], 0) })), { fmt: v => nd(v, 0) })}</div></div></div>
         <div class="card"><div class="card-b"><h3>Языки <span class="dim" style="font-weight:400;font-size:12px">носителей и знающих</span></h3><div style="margin-top:var(--s-3)">${hbars(toItems(s.languages, langName, '#62cfd6'), { max: 12 })}</div></div></div>
       </div></div>`;
   }
-  page.watch([R.stats], render);
-  R.stats.ensure();
+  page.watch([R.stats, R.news], render);
+  R.stats.ensure(); R.news.ensure();
   return page;
 }
 void esc; void uah;

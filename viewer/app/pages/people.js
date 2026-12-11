@@ -1,7 +1,7 @@
 // ЛЮДИ: поиск, фильтры, сортировка; таблица (виртуализированная) и карточки.
 import { esc, nf, uahc, count, plural, ls, debounce, fuzzyScore } from '../core/util.js';
 import { R } from '../core/store.js';
-import { cityName, distName, profName, avatar } from '../core/dict.js';
+import { cityName, distName, profName, profOf, avatar } from '../core/dict.js';
 import { pageHead, emptyState, errorBox, skeletonRows, createPage } from '../ui/kit.js';
 import { icon } from '../ui/icons.js';
 import { mountVTable } from '../ui/vtable.js';
@@ -9,15 +9,15 @@ import { openResident } from '../core/router.js';
 import { openGod } from '../ui/god.js';
 
 const F = ls.get('peopleFilters', { q: '', city: '', prof: '', status: 'all', age: '', view: 'table', sort: { key: 'nw', dir: -1 } });
-const AGES = [['', 'Любой возраст'], ['0-24', 'до 25'], ['25-39', '25–39'], ['40-59', '40–59'], ['60-200', '60 и старше']];
+const AGES = [['', 'Любой возраст'], ['0-17', 'Дети до 18'], ['18-200', 'Взрослые 18+'], ['0-24', 'до 25'], ['25-39', '25–39'], ['40-59', '40–59'], ['60-200', '60 и старше']];
 const SORTS = [['nw', 'Капитал'], ['name', 'Имя'], ['age', 'Возраст'], ['followers', 'Подписчики'], ['mood', 'Настроение'], ['ties', 'Связи']];
 const moodColor = m => `hsl(${Math.round(Math.max(0, Math.min(100, m)) * 1.15)} 62% 52%)`;
 
 function rowsOf(w) {
   return w.residents.map(r => ({
-    r, id: r.id, name: r.name, age: r.age, alive: r.alive !== false, city: r.city, cityRu: cityName(r.city), prof: r.profession || '', profRu: profName(r.profession),
+    r, id: r.id, name: r.name, age: r.age, alive: r.alive !== false, city: r.city, cityRu: cityName(r.city), prof: r.profession || '', profRu: profOf(r.profession, r.age),
     nw: r.net_worth_uah || 0, mood: r.body?.mood ?? 0, followers: r.followers || 0, ties: (r.relations || []).length, district: r.district,
-    hay: `${r.name} ${profName(r.profession)} ${r.profession || ''} ${cityName(r.city)} ${r.id}`,
+    hay: `${r.name} ${profOf(r.profession, r.age)} ${r.profession || ''} ${cityName(r.city)} ${r.id}`,
   }));
 }
 

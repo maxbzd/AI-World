@@ -43,6 +43,8 @@ export const PROF = {
   farmer_agri: 'Фермер', student: 'Студент', unemployed: 'Безработный', pensioner: 'Пенсионер', employee: 'Наёмный сотрудник',
 };
 export const profName = p => (p == null || p === '' ? 'Без занятости' : PROF[p] || String(p).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()));
+/** Занятие жителя: несовершеннолетние без работы — «Ребёнок» / «Школьник». */
+export const profOf = (profession, age) => (age != null && age < 18 && !profession ? (age < 7 ? 'Ребёнок' : 'Школьник') : profName(profession));
 
 export const ARCH = {
   local_service: ['Услуги', '#6fa8e0'], food_venue: ['Общепит', '#ee9a62'], retail_shop: ['Магазин', '#ee8aa8'], online_store: ['Интернет-магазин', '#b58ce6'],
@@ -79,6 +81,10 @@ export const NEWS_KINDS = {
   death: { ru: 'Утраты', c: '#8a93a6' },
   market: { ru: 'Рынок', c: '#62cfd6' },
   love: { ru: 'Любовь', c: '#e8688f' },
+  family: { ru: 'Семья', c: '#ee9a62' },
+  health: { ru: 'Здоровье', c: '#a9c46a' },
+  crime: { ru: 'Закон', c: '#ef6a5e' },
+  culture: { ru: 'Культура', c: '#7f8cf5' },
 };
 
 // Серверные новости называют страны и города по-английски — приводим к русскому.

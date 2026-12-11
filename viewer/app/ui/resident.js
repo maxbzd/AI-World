@@ -2,12 +2,13 @@
 import { esc, nf, nd, pct, uah, uahc, usd, compact, plural, count, clamp, shortDate, ruDate, signed } from '../core/util.js';
 import { api, errText } from '../core/api.js';
 import { R, resident, gender, isFemale } from '../core/store.js';
-import { cityName, distName, countryName, profName, archName, archRu, archColor, LIFESTYLE, TIER, possName, BODY, TRAITS, langName, avatar } from '../core/dict.js';
+import { cityName, distName, countryName, profName, profOf, archName, archRu, archColor, LIFESTYLE, TIER, possName, BODY, TRAITS, langName, avatar } from '../core/dict.js';
 import { radar, stackbar, legend, PALETTE } from '../charts/svg.js';
 import { icon } from './icons.js';
 import { openGod } from './god.js';
 import { go } from '../core/router.js';
 import { SX } from '../core/social.js';
+import { bankSection, educationSection, familySection, healthSection, lawSection, worksSection } from './resident-life.js';
 
 const TABS = [['portrait', 'Портрет'], ['money', 'Финансы'], ['ties', 'Связи'], ['life', 'Жизнь'], ['chron', 'Хроника']];
 const cache = new Map();                    // id -> {d, ts}
@@ -25,6 +26,7 @@ const plain = v => {
   return String(v);
 };
 const permitText = p => (typeof p === 'object' && p ? `${countryName(p.country)}${p.allows_work === false ? ' · без права работы' : p.allows_work ? ' · можно работать' : ''}${p.years_to_citizenship ? ` · до гражданства ${nd(p.years_to_citizenship, 1)} л.` : ''}` : plain(p));
+const isChild = d => (d.age ?? 99) < 18;
 const empty = t => `<div class="dim" style="padding:4px 0">${esc(t)}</div>`;
 
 /* ---------- вкладки ---------- */
@@ -69,7 +71,9 @@ function tabMoney(d) {
   let out = sec('Капитал', `<div class="nw"><b class="num">${uah(f.net_worth_uah)}</b><span class="dim num">≈ ${usd(f.net_worth_usd)} · курс ${nd(f.usd_rate, 2)}</span></div>${stackbar(comps, { height: 12 })}<div style="margin-top:10px">${legend(comps)}</div>`);
   out += `<div class="two">${sec('Доход за всё время', `<div class="kv big"><span>Итого</span><b class="pos num">${uah(eSum)}</b></div>${earned.map(c => `<div class="kv"><span><i class="dot" style="--c:${c[2]}"></i> ${c[0]}</span><b class="num">${uah(c[1])}</b></div>`).join('')}`)}
     ${sec('Расходы и баланс', `<div class="kv big"><span>Итого</span><b class="num">${uah(spent)}</b></div><div class="kv"><span>Жильё и еда</span><b class="num">${uah(f.spent_living_uah)}</b></div><div class="kv"><span>Покупки</span><b class="num">${uah(f.spent_consumption_uah)}</b></div><div class="kv"><span>Пик наличных</span><b class="num">${uah(f.peak_cash_uah)}</b></div><div class="kv"><span>Баланс</span><b class="num ${eSum - spent >= 0 ? 'pos' : 'neg'}">${eSum - spent >= 0 ? '+' : ''}${uah(eSum - spent)}</b></div>`)}</div>`;
-  out += sec('Работа', `<div class="kv"><span>Профессия</span><b>${esc(profName(wk.profession))}</b></div><div class="kv"><span>Зарплата</span><b class="num">${wk.wage_uah ? uah(wk.wage_uah) + ' / мес' : '—'}</b></div><div class="kv"><span>Работодатель</span><b>${wk.employer ? `<button class="ent" data-c="${wk.employer.id}">${esc(wk.employer.name)}</button>` : '—'}</b></div><div class="kv"><span>Образ жизни</span><b>${esc(LIFESTYLE[d.lifestyle] || d.lifestyle || '—')}</b></div><div class="kv"><span>Навык</span><b class="num">${nd(d.skill, 0)} / 100</b></div>`);
+  out += bankSection(d);
+  if (isChild(d) && !wk.profession && !wk.wage_uah) out += sec('Занятость', `<div class="notice">${icon('info')}<div><b>Ребёнок.</b> Своей работы и зарплаты нет — расходы на содержание несут родители.</div></div>`);
+  else out += sec('Работа', `<div class="kv"><span>Профессия</span><b>${esc(profName(wk.profession))}</b></div><div class="kv"><span>Зарплата</span><b class="num">${wk.wage_uah ? uah(wk.wage_uah) + ' / мес' : '—'}</b></div><div class="kv"><span>Работодатель</span><b>${wk.employer ? `<button class="ent" data-c="${wk.employer.id}">${esc(wk.employer.name)}</button>` : '—'}</b></div><div class="kv"><span>Образ жизни</span><b>${esc(LIFESTYLE[d.lifestyle] || d.lifestyle || '—')}</b></div><div class="kv"><span>Навык</span><b class="num">${nd(d.skill, 0)} / 100</b></div>`);
   if ((d.businesses || []).length) out += sec('Свои бизнесы', d.businesses.map(b => `<button class="biz-row${b.open ? '' : ' closed'}" data-c="${b.id}"><span class="dot" style="--c:${archColor(b.archetype)}"></span><div class="grow"><b>${esc(b.name)}</b><small>${esc(archRu(b))} · основан ${shortDate(b.founded)}${b.open ? '' : ' · закрыт ' + shortDate(b.closed)} · штат ${b.staff}</small></div><div class="right"><b class="num">${uahc(b.value_uah)}</b><small class="num">выручка ${uahc(b.revenue_last_uah)} · <span class="${b.profit_last_uah >= 0 ? 'pos' : 'neg'}">${b.profit_last_uah >= 0 ? '+' : ''}${uahc(b.profit_last_uah)}</span></small></div></button>`).join(''));
   if ((d.stakes || []).length) out += sec('Доли в чужих бизнесах', d.stakes.map(s => `<button class="biz-row${s.open ? '' : ' closed'}" data-c="${s.id}"><span class="dot" style="--c:#b58ce6"></span><div class="grow"><b>${esc(s.name)}</b><small>доля ${nd(s.pct, 1)}%${s.open ? '' : ' · закрыт'}</small></div><div class="right"><b class="num">${uahc(s.value_uah)}</b></div></button>`).join(''));
   return out;
@@ -113,7 +117,8 @@ function tabTies(d) {
 
 function tabLife(d) {
   const lg = d.legal, res = d.residence;
-  let out = sec('Право и гражданство', `<div class="two"><div>
+  let out = familySection(d) + healthSection(d) + educationSection(d, { child: isChild(d) }) + worksSection(d) + lawSection(d);
+  out += sec('Гражданство и документы', `<div class="two"><div>
       <div class="kv"><span>Гражданство</span><b>${esc(countryName(lg.citizenship) || lg.citizenship_name)}</b></div>
       <div class="kv"><span>Вид на жительство</span><b>${lg.permit ? esc(permitText(lg.permit)) : 'нет'}</b></div>
       <div class="kv"><span>Виза до</span><b>${esc(lg.visitor_until || '—')}</b></div>
@@ -152,7 +157,7 @@ function header(d, wr) {
       <div class="chips" style="margin:6px 0 8px">
         <span class="chip ${alive ? 'pos' : 'neg'}">${alive ? 'жив' : 'умер' + (female ? 'ла' : '') + (d.died ? ' ' + shortDate(d.died) : '')}</span>
         <span class="chip">${female ? 'женщина' : 'мужчина'}, ${d.age} ${plural(d.age, 'год', 'года', 'лет')}</span>
-        <span class="chip gold">${esc(profName(d.work?.profession))}</span>
+        <span class="chip ${isChild(d) && !d.work?.profession ? '' : 'gold'}">${esc(profOf(d.work?.profession, d.age))}</span>
         <span class="chip">${icon('pin')}${esc(where)}</span>
         ${d.love && d.love.status_ru && (d.love.adult || d.love.partner) ? `<span class="chip ${d.love.partner ? 'love' : ''}">${icon('love')}${esc(d.love.status_ru)}</span>` : ''}
         ${res.away ? `<span class="chip info">в поездке: ${esc(cityName(res.away))}</span>` : ''}
@@ -183,7 +188,7 @@ export function mountResident(host, id, { setTitle } = {}) {
     if (st.err) { host.innerHTML = `<div class="rs"><div class="errbox"><div class="grow"><b>Не удалось загрузить досье.</b><div style="margin-top:2px">${esc(st.err)}</div></div><button class="btn sm" data-act="retry">Повторить</button></div></div>`; return; }
     if (!d) {
       const nm = quick?.name || `№${id}`;
-      host.innerHTML = `<div class="rh"><div class="rh-av">${avatar(nm, 84, quick?.alive !== false)}</div><div class="rh-main"><h2>${esc(nm)}</h2>${quick ? `<div class="chips" style="margin-top:6px"><span class="chip">${esc(profName(quick.profession))}</span><span class="chip">${esc(cityName(quick.city))}</span></div>` : ''}</div></div><div style="padding:24px"><span class="skel line" style="width:80%"></span><span class="skel line" style="width:92%"></span><span class="skel line" style="width:60%"></span><span class="skel block" style="margin-top:16px"></span></div>`;
+      host.innerHTML = `<div class="rh"><div class="rh-av">${avatar(nm, 84, quick?.alive !== false)}</div><div class="rh-main"><h2>${esc(nm)}</h2>${quick ? `<div class="chips" style="margin-top:6px"><span class="chip">${esc(profOf(quick.profession, quick.age))}</span><span class="chip">${esc(cityName(quick.city))}</span></div>` : ''}</div></div><div style="padding:24px"><span class="skel line" style="width:80%"></span><span class="skel line" style="width:92%"></span><span class="skel line" style="width:60%"></span><span class="skel block" style="margin-top:16px"></span></div>`;
       return;
     }
     setTitle?.(`Досье · ${d.name}`);

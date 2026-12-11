@@ -4,7 +4,7 @@ import { R, state, eventsBuf, watch, bus } from '../core/store.js';
 import { pageHead, kpi, skeletonCards, skeletonBlock, errorBox, emptyState, createPage } from '../ui/kit.js';
 import { icon } from '../ui/icons.js';
 import { sparkline, mountLine, mountColumns, GOLD } from '../charts/svg.js';
-import { avatar, profName } from '../core/dict.js';
+import { avatar, profName, profOf } from '../core/dict.js';
 import { newsItem } from '../ui/news-item.js';
 import { openGod } from '../ui/god.js';
 import { runWorld } from '../core/live.js';
@@ -76,7 +76,7 @@ export default function mount(host) {
         </div>
         <div class="stack">
           <div class="card"><div class="card-h"><h3>Самые богатые</h3><span class="grow"></span><button class="btn sm ghost" data-go="rankings">Рейтинги ${icon('chevR')}</button></div>
-            <div class="card-b" style="padding-top:8px">${rich.map((r, i) => `<button class="rich" data-r="${r.id}"><span class="place">${i + 1}</span>${avatar(r.name, 32, true)}<span class="grow"><b class="ellipsis" style="display:block">${esc(r.name)}</b><small class="dim">${esc(profName(r.profession))}</small></span><span class="right"><b class="num gold">${uahc(r.net_worth_uah)}</b><i class="rbar"><em style="width:${(r.net_worth_uah / topV * 100).toFixed(0)}%"></em></i></span></button>`).join('') || emptyState('people', 'Жителей пока нет')}</div></div>
+            <div class="card-b" style="padding-top:8px">${rich.map((r, i) => `<button class="rich" data-r="${r.id}"><span class="place">${i + 1}</span>${avatar(r.name, 32, true)}<span class="grow"><b class="ellipsis" style="display:block">${esc(r.name)}</b><small class="dim">${esc(profOf(r.profession, r.age))}</small></span><span class="right"><b class="num gold">${uahc(r.net_worth_uah)}</b><i class="rbar"><em style="width:${(r.net_worth_uah / topV * 100).toFixed(0)}%"></em></i></span></button>`).join('') || emptyState('people', 'Жителей пока нет')}</div></div>
           <div class="card"><div class="card-h"><h3>Самые заметные события</h3></div>
             <div class="card-b news-list compact">${nw ? (notable.length ? notable.map(i => newsItem(i, { compact: true })).join('') : '<div class="dim" style="padding:8px 0">Событий высшей важности пока не было.</div>') : '<span class="skel block"></span>'}</div></div>
           <div class="card"><div class="card-h"><h3>Быстрые переходы</h3></div>

@@ -2,7 +2,7 @@
 import { esc, fuzzyScore, ls, uahc, signed, nf, plural } from '../core/util.js';
 import { R } from '../core/store.js';
 import { go, openResident, openCompany } from '../core/router.js';
-import { cityName, profName, avatar } from '../core/dict.js';
+import { cityName, profName, profOf, avatar } from '../core/dict.js';
 import { icon } from './icons.js';
 import { runWorld, setAuto, auto } from '../core/live.js';
 import { openGod } from './god.js';
@@ -42,7 +42,7 @@ function build(q) {
   add(actions().map(a => ({ ...a, score: query ? fuzzyScore(query, a.title + ' ' + a.kw + ' ' + a.sub) : 0.5 })).filter(x => x.score > 0), query ? 4 : 5);
   const w = R.world.value;
   if (w) {
-    let people = w.residents.map(r => ({ type: 'person', r, title: r.name, sub: `${profName(r.profession)} · ${cityName(r.city)}${r.alive === false ? ' · умер' : ''}`, score: query ? fuzzyScore(query, `${r.name} ${profName(r.profession)} ${r.profession || ''} ${cityName(r.city)} ${r.id}`) : 0, run: () => openResident(r.id) }));
+    let people = w.residents.map(r => ({ type: 'person', r, title: r.name, sub: `${profOf(r.profession, r.age)} · ${cityName(r.city)}${r.alive === false ? ' · умер' : ''}`, score: query ? fuzzyScore(query, `${r.name} ${profName(r.profession)} ${r.profession || ''} ${cityName(r.city)} ${r.id}`) : 0, run: () => openResident(r.id) }));
     if (!query) {
       const rec = recent.filter(x => x.t === 'r').map(x => people.find(p => p.r.id === x.id)).filter(Boolean).map(p => ({ ...p, score: 1, recent: true }));
       const top = [...people].sort((a, b) => (b.r.net_worth_uah || 0) - (a.r.net_worth_uah || 0)).slice(0, 5).map(p => ({ ...p, score: 0.5, sub: p.sub + ' · ' + uahc(p.r.net_worth_uah) }));

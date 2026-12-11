@@ -8,10 +8,14 @@ import { api } from '../core/api.js';
 import { openResident } from '../core/router.js';
 
 const GROUPS = [
-  ['Люди · деньги', ['net_worth', 'cash', 'income_total', 'spent_total', 'wage', 'debt', 'investors', 'founders', 'job_creators']],
-  ['Люди · соцсеть', ['followers', 'likes', 'posts', 'messages', 'popular', 'friends']],
-  ['Люди · путешествия и язык', ['trips', 'polyglots', 'paperwork']],
-  ['Люди · характер и здоровье', ['skill', 'health', 'fitness', 'appearance', 'mood_top', 'mood_low', 'oldest', 'youngest', 'openness', 'conscientiousness', 'extraversion', 'agreeableness', 'neuroticism']],
+  ['Деньги и капитал', ['net_worth', 'cash', 'income_total', 'spent_total', 'wage', 'investors', 'founders', 'job_creators']],
+  ['Деньги и банк', ['deposits', 'loans', 'debt']],
+  ['Соцсеть', ['followers', 'likes', 'posts', 'messages', 'popular', 'friends']],
+  ['Путешествия и язык', ['trips', 'polyglots', 'paperwork']],
+  ['Образование и характер', ['education', 'skill', 'appearance', 'mood_top', 'mood_low', 'openness', 'conscientiousness', 'extraversion', 'agreeableness', 'neuroticism']],
+  ['Семья и здоровье', ['children', 'health', 'fitness', 'sick', 'oldest', 'youngest']],
+  ['Закон', ['offenders']],
+  ['Культура', ['creators']],
 ];
 const LOVE_TITLE = 'Отношения и близость';
 const SECTIONS = [['people', 'Люди', 'people'], ['love', 'Отношения', 'love'], ['biz', 'Бизнесы', 'business']];
@@ -38,8 +42,10 @@ function personChip(name, { of = null, size = 22 } = {}) {
 }
 const daysLabel = d => (d >= 365 ? `≈ ${nd(d / 365.25, 1)} ${plural(Math.round(d / 365.25 * 10) / 10, 'год', 'года', 'лет')}` : d >= 60 ? `≈ ${Math.round(d / 30.4)} мес.` : '');
 
+const UNIT_PLURAL = { 'детей': ['ребёнок', 'ребёнка', 'детей'], 'приговоров': ['приговор', 'приговора', 'приговоров'], 'кредитов': ['кредит', 'кредита', 'кредитов'] };
 function fmtVal(v, unit) {
   unit = unit || '';
+  if (UNIT_PLURAL[unit] && Number.isInteger(v)) return `${nf(v)}<small>${plural(v, ...UNIT_PLURAL[unit])}</small>`;
   if (unit.startsWith('грн')) return `${nf(v)}<small>${esc(unit.replace('грн', '₴'))}</small>`;
   const s = unit.includes('0–1') ? nd(v, 2) : unit.includes('0–100') ? nd(v, 1) : Number.isInteger(v) ? nf(v) : nd(v, 1);
   return `${s}<small>${esc(unit)}</small>`;
@@ -108,13 +114,13 @@ export default function mount(host) {
     const known = new Set(GROUPS.flatMap(g => g[1]));
     const groups = GROUPS.map(([t, ids]) => [t, ids.filter(id => r.residents.some(l => l.id === id))]);
     const rest = r.residents.filter(l => !known.has(l.id)).map(l => l.id);
-    if (rest.length) groups.push(['Люди · прочее', rest]);
+    if (rest.length) groups.push(['Прочее', rest]);
     const secGroups = { people: groups.slice(), love: loves.length ? [[LOVE_TITLE, loves.map(l => l.id)]] : [], biz: [['Бизнесы', r.businesses.map(l => l.id)]] };
     if (!byId(S.list)) S.list = 'net_worth';
     const sec = secOf(S.list);
     const L = byId(S.list);
     const isBiz = r.businesses.includes(L), isLove = sec === 'love', forbes = L?.id === 'net_worth';
-    const rows = (L?.rows || []).slice(0, S.limit);
+    const rows = (L?.rows || []).filter(x => L.id !== 'children' || x.value > 0).slice(0, S.limit);
     const top = Math.max(...rows.map(x => Math.abs(x.value)), 1e-9);
     const side = secGroups[sec].filter(g => g[1].length).map(([t, ids]) => `<div class="rk-grp${t === LOVE_TITLE ? ' love' : ''}">${t === LOVE_TITLE ? icon('love') + ' ' : ''}${esc(t)}</div>` + ids.map(id => `<button class="rk-item${id === 'net_worth' ? ' gold' : ''}${id === S.list ? ' on' : ''}" data-l="${esc(id)}">${esc(byId(id)?.title || id)}</button>`).join('')).join('');
     const keep = host.querySelector('.rk-side')?.scrollTop ?? sideScroll;

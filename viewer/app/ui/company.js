@@ -29,7 +29,9 @@ export function mountCompany(host, id, { setTitle } = {}) {
     const chT = q?.change_total ?? (first ? (last / first - 1) * 100 : null);
     const pe = q?.pe;
     const holders = d.holders || [];
-    const don = holders.map((h, i) => ({ label: h.name, value: h.pct, color: PALETTE[i % PALETTE.length], fmt: nd(h.pct, 1) + '%' }));
+    const pub = holders.find(h => h.id === 0), realHolders = holders.filter(h => h.id !== 0);
+    const floatNote = pub ? `<div class="notice float-note">${icon('exchange')}<div><b>${nd(pub.pct, 1)}% акций</b> в свободном обращении (${uahc(pub.value)} по текущей цене). Их покупают и продают жители через биржу, поэтому у этой доли нет конкретного владельца.</div></div>` : '';
+    const don = holders.map((h, i) => ({ label: h.id === 0 ? 'Публика' : h.name, value: h.pct, color: h.id === 0 ? '#8a93a6' : PALETTE[i % PALETTE.length], fmt: nd(h.pct, 1) + '%' }));
     host.innerHTML = `
     <div class="ch">
       <div class="ch-top"><span class="ticker lg">${esc(d.ticker || '—')}</span><span class="chip" style="--c:${archColor(d.archetype)}"><i class="dot" style="--c:${archColor(d.archetype)}"></i>${esc(archRu(d))}</span><span class="chip ${d.open ? 'pos' : 'neg'}">${d.open ? 'торгуется' : 'снята с торгов'}</span>${d.seeking_funding ? '<span class="chip gold">ищет инвестора</span>' : ''}</div>
@@ -43,14 +45,16 @@ export function mountCompany(host, id, { setTitle } = {}) {
     </div>
     <div class="dr-content">
       ${sec('Показатели', `<div class="tiles">
-        ${tile('Капитализация', uahc(d.market_cap))}${tile('Акций', nf(d.shares))}
+        ${tile('Капитализация', uahc(d.market_cap))}${tile('Акций', nf(d.shares), pub ? `${nd(pub.pct, 1)}% в свободном обращении` : '')}
         ${tile('Выручка / мес', uahc(d.revenue_month))}${tile('Прибыль / мес', `<span class="${cls(d.profit_month)}">${d.profit_month > 0 ? '+' : ''}${uahc(d.profit_month)}</span>`)}
         ${tile('Касса', uahc(d.cash))}${tile('P/E', pe ? nd(pe, 1) : '—', pe ? 'цена / годовая прибыль' : '')}
         ${tile('Репутация', nd(d.reputation, 0) + ' / 100')}${tile('Соответствие рынку', pct(d.fit, 0))}
         ${tile('Сотрудники', `${(d.employees || []).length} / ${d.target_staff ?? '—'}`)}${tile('Убыточных месяцев', d.months_loss ?? 0, d.months_loss >= 3 ? 'риск закрытия' : '')}
       </div>`)}
       ${d.seeking_funding ? sec('Ищет финансирование', `<div class="notice">${icon('coin')}<div>Нужно <b>${uah(d.seeking_funding.amount_uah ?? d.seeking_funding.amount ?? 0)}</b> за <b>${nd(d.seeking_funding.equity_pct, 0)}%</b> доли.</div></div>`) : ''}
-      ${sec('Акционеры', holders.length ? `<div class="holders"><div class="donut-wrap">${donut(don, { size: 128, thick: 16, center: { value: String(holders.length), label: plural(holders.length, 'держатель', 'держателя', 'держателей') } })}</div><div class="grow">${holders.map((h, i) => `<button class="holder" data-r="${h.id}"><i class="dot" style="--c:${PALETTE[i % PALETTE.length]}"></i><span class="grow ellipsis">${esc(h.name)}<small class="dim"> · ${esc(h.role)}</small></span><b class="num">${nd(h.pct, 1)}%</b><span class="dim num">${uahc(h.value)}</span></button>`).join('')}</div></div>` : '<div class="dim">Данных об акционерах нет.</div>')}
+      ${sec('Акционеры', holders.length ? `<div class="holders"><div class="donut-wrap">${donut(don, { size: 128, thick: 16, center: { value: String(realHolders.length), label: plural(realHolders.length, 'держатель', 'держателя', 'держателей') } })}</div><div class="grow">${holders.map((h, i) => h.id === 0
+          ? `<div class="holder public" data-tip="Акции в свободном обращении: их можно купить и продать на бирже"><i class="pub-ico"></i><span class="grow ellipsis">Публика<small class="dim"> · свободное обращение</small></span><b class="num">${nd(h.pct, 1)}%</b><span class="dim num">${uahc(h.value)}</span></div>`
+          : `<button class="holder" data-r="${h.id}"><i class="dot" style="--c:${PALETTE[i % PALETTE.length]}"></i><span class="grow ellipsis">${esc(h.name)}<small class="dim"> · ${esc(h.role)}</small></span><b class="num">${nd(h.pct, 1)}%</b><span class="dim num">${uahc(h.value)}</span></button>`).join('')}</div></div>${pub ? floatNote : ''}` : '<div class="dim">Данных об акционерах нет.</div>')}
       ${sec('Сотрудники', (d.employees || []).length ? `<div class="people-grid">${d.employees.map(e => `<button class="rel" data-r="${e.id}">${avatar(e.name, 24)}<span class="ellipsis">${esc(e.name)}</span></button>`).join('')}</div>` : '<div class="dim">Сейчас никто не работает.</div>', String((d.employees || []).length))}
       ${(d.products || []).length ? sec('Продукция', `<div class="tbl-wrap" style="border-radius:10px"><table class="tbl"><thead><tr><th>Название</th><th class="r">Цена</th><th class="r">Качество</th></tr></thead><tbody>${d.products.map(p => `<tr><td>${esc(p.name)}<div class="dim" style="font-size:11px">${esc(String(p.category || '').replace(/_/g, ' '))}</div></td><td class="r num">${uah(p.price)}</td><td class="r num">${pct(p.quality, 0)}</td></tr>`).join('')}</tbody></table></div>`) : ''}
     </div>`;
