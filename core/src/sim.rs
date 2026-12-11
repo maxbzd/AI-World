@@ -385,6 +385,7 @@ impl Sim {
         self.consumption_step(t)?;
         self.creator_step(t)?;
         self.legal_step(t)?;
+        self.couple_step(t)?;
         self.market_close(t)?;
         Ok(())
     }
@@ -471,6 +472,37 @@ impl Sim {
     }
 
     /// Applications are decided, permits renewed or lost, visitors sent home, languages absorbed.
+    /// A couple's month: how often they were together (a count), and whether they drift apart.
+    fn couple_step(&mut self, t: SimTime) -> Result<()> {
+        let pairs: Vec<(ResidentId, ResidentId)> = self
+            .world
+            .residents
+            .values()
+            .filter(|r| r.alive && r.marital.paired())
+            .filter_map(|r| r.partner.filter(|p| *p > r.id).map(|p| (r.id, p)))
+            .filter(|(a, b)| self.world.residents.get(b).is_some_and(|x| x.alive && x.partner == Some(*a)))
+            .collect();
+        for (a, b) in pairs {
+            let (ra, rb) = (&self.world.residents[&a], &self.world.residents[&b]);
+            let married = ra.marital == Marital::Married;
+            let age = (ra.age(t) + rb.age(t)) as f64 / 2.0;
+            let mood = ((ra.body.mood + rb.body.mood) / 2.0) as f64;
+            let vitality = ((ra.body.health + rb.body.health + ra.body.energy + rb.body.energy) / 400.0) as f64;
+            let calm = 1.0 - 0.25 * (ra.traits.neuroticism + rb.traits.neuroticism) as f64 / 2.0;
+            let close = (ra.relations.get(&b).copied().unwrap_or(0.0) + rb.relations.get(&a).copied().unwrap_or(0.0)) as f64 / 2.0;
+            let mean = (if married { 5.0 } else { 6.0 }) * (1.0 - ((age - 30.0) / 60.0).clamp(0.0, 0.7)) * (mood / 60.0).clamp(0.4, 1.3) * vitality.clamp(0.4, 1.1) * calm * (0.6 + 0.6 * close.max(0.0));
+            let mut rng = Rng::keyed(self.world.seed, &[a as u64, b as u64, t.0 as u64, 0xC0AB]);
+            let times = (mean + mean.sqrt() * rng.normal()).round().max(0.0) as u32;
+            self.emit(t, Event::CoupleMonth { a, b, times })?;
+            // Drifting apart: cool relationships end, more easily when only dating.
+            let hazard = if close < 0.15 { if married { 0.04 } else { 0.14 } } else if married { 0.004 } else { 0.015 };
+            if rng.chance(hazard) {
+                self.emit(t, Event::Effects { id: a, cause: "drifted apart".into(), effects: vec![(a, Delta::Uncouple { with: b })] })?;
+            }
+        }
+        Ok(())
+    }
+
     /// The exchange's month-end close: every open company gets a share price from its value.
     fn market_close(&mut self, t: SimTime) -> Result<()> {
         let prices: Vec<(BusinessId, i64)> = self.world.businesses.values().filter(|b| b.open).map(|b| (b.id, crate::exchange::price_minor(b))).collect();

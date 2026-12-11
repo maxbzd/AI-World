@@ -453,3 +453,36 @@ fn exchange_lists_every_company_and_the_newspaper_reports_the_world() {
     assert!(dates.windows(2).all(|w| w[0] >= w[1]), "newest first");
     assert!(items.iter().any(|i| i["kind"] == "company"));
 }
+
+#[test]
+fn love_lives_form_break_and_are_counted_honestly() {
+    use aiworld_core::stats;
+    let (sim, _) = run_fresh(5, 120, d(2020, 1, 1));
+    let w = &sim.world;
+    // Couples are mutual, adult and consistent.
+    for r in w.residents.values().filter(|r| r.partner.is_some()) {
+        let p = &w.residents[&r.partner.unwrap()];
+        assert_eq!(p.partner, Some(r.id), "a partner is mutual");
+        assert!(r.age(w.now) >= 18 && p.age(w.now) >= 18, "only adults are couples");
+        assert!(r.marital.paired() && p.marital == r.marital);
+        assert!(p.alive || !r.alive, "nobody stays partnered to the dead");
+    }
+    let married = w.residents.values().filter(|r| r.marital == Marital::Married).count();
+    let dating = w.residents.values().filter(|r| r.marital == Marital::Dating).count();
+    assert!(dating + married > 4, "couples form: dating {dating}, married {married}");
+    assert!(w.residents.values().any(|r| r.life.breakups > 0), "relationships also end");
+    // The counters of the log match the counters of the people.
+    let log_times: u64 = sim.store.load_events().unwrap().iter().filter_map(|(_, e)| match e { aiworld_core::events::Event::CoupleMonth { times, .. } => Some(*times as u64), _ => None }).sum();
+    let people_times: u64 = w.residents.values().map(|r| r.life.intimate_times as u64).sum();
+    assert_eq!(people_times, log_times * 2, "each time together counts for both people");
+    let r = stats::rankings(w, &pack(), 5);
+    let love = r["love"].as_array().unwrap();
+    assert!(love.len() >= 7);
+    let dry = &love[0]["rows"];
+    let days: Vec<f64> = dry.as_array().unwrap().iter().map(|x| x["value"].as_f64().unwrap()).collect();
+    assert!(days.windows(2).all(|x| x[0] >= x[1]));
+    assert!(stats::aggregates(w, &pack())["love"]["couples"].as_u64().unwrap() > 0);
+    let ev = sim.store.events_of(1, false, 30).unwrap();
+    let dos = aiworld_core::dossier::dossier(w, &pack(), 1, &ev).unwrap();
+    assert!(dos["love"]["status_ru"].is_string());
+}

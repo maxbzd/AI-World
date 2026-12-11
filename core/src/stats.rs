@@ -1,6 +1,7 @@
 //! Statistics of the world: net worth, Forbes-style rankings by many criteria, and aggregates.
 //! Everything here is a pure read of the world state; nothing is written to the log.
 
+use crate::model::Marital;
 use crate::pack::Pack;
 use crate::time::SimTime;
 use crate::world::{Business, Resident, World};
@@ -147,6 +148,31 @@ pub fn rankings(world: &World, pack: &Pack, limit: usize) -> Value {
         lists.push(rank(mk(&|r| (f(r) as f64, String::new())), limit, key, title, "0–1", "Черта характера (Big Five)."));
     }
 
+    // Love life: adults only; closeness and counts are computed by the world, never described.
+    let adults: Vec<&Resident> = alive.iter().copied().filter(|r| r.age(now) >= 18).collect();
+    let months_seen = ((now.0 - world.start.0) as f64 / (30.44 * 1440.0)).max(1.0);
+    let days_since = |r: &Resident| ((now.0 - r.life.last_intimacy.unwrap_or(world.start).0) / 1440).max(0) as f64;
+    let arow = |f: &dyn Fn(&Resident) -> (f64, String)| -> Vec<Row> { adults.iter().map(|r| { let (value, detail) = f(r); Row { id: r.id, name: r.name.clone(), value, detail } }).collect() };
+    let partner_name = |r: &Resident| r.partner.and_then(|p| world.residents.get(&p)).map(|p| p.name.clone()).unwrap_or_else(|| "—".into());
+    let mut love: Vec<Value> = vec![];
+    love.push(rank(arow(&|r| (days_since(r), match r.life.last_intimacy { Some(t) => format!("{} · последний раз {}", r.marital.ru(), t.date_string()), None => format!("{} · за время наблюдения ни разу", r.marital.ru()) })), limit, "love_dry", "Дольше всех без близости", "дней", "С начала наблюдения или с последнего раза."));
+    love.push(rank(arow(&|r| (r.life.intimate_times as f64, format!("{} · партнёр: {}", r.marital.ru(), partner_name(r)))), limit, "love_total", "Самая насыщенная личная жизнь", "раз", "Сколько раз за всё время."));
+    love.push(rank(arow(&|r| (r.life.intimate_times as f64 / months_seen, r.marital.ru().to_string())), limit, "love_rate", "Чаще всего в месяц", "раз/мес", ""));
+    love.push(rank(arow(&|r| (r.partner_since.map(|s| ((now.0 - s.0) / 1440) as f64).unwrap_or(0.0), format!("{} с {}", r.marital.ru(), partner_name(r)))).into_iter().filter(|x| x.value > 0.0).collect(), limit, "love_longest", "Самые долгие отношения", "дней", ""));
+    love.push(rank(arow(&|r| (r.life.partners_total as f64, format!("браков {} · расставаний {}", r.life.marriages, r.life.breakups))), limit, "love_partners", "Больше всего партнёров", "человек", ""));
+    love.push(rank(arow(&|r| (r.life.breakups as f64, String::new())), limit, "love_breakups", "Больше всего расставаний", "раз", ""));
+    let mut couples: Vec<Row> = vec![];
+    for r in adults.iter().filter(|r| r.partner.is_some_and(|p| p > r.id)) {
+        if let Some(p) = r.partner.and_then(|p| world.residents.get(&p)).filter(|p| p.alive) {
+            let close = (r.relations.get(&p.id).copied().unwrap_or(0.0) + p.relations.get(&r.id).copied().unwrap_or(0.0)) as f64 / 2.0 * 100.0;
+            couples.push(Row { id: r.id, name: format!("{} + {}", r.name, p.name), value: close, detail: format!("{} · {} дней вместе", r.marital.ru(), r.partner_since.map(|s| (now.0 - s.0) / 1440).unwrap_or(0)) });
+        }
+    }
+    love.push(rank(couples, limit, "love_couples", "Самые близкие пары", "близость", "Средняя близость партнёров, 0–100."));
+    let mut lonely: Vec<Row> = adults.iter().filter(|r| !r.marital.paired()).map(|r| Row { id: r.id, name: r.name.clone(), value: 100.0 - r.body.mood as f64, detail: format!("{} · настроение {:.0}", r.marital.ru(), r.body.mood) }).collect();
+    lonely.sort_by(|a, b| b.value.partial_cmp(&a.value).unwrap());
+    love.push(rank(lonely, limit, "love_lonely", "Самые одинокие и несчастные", "хандра", "Не в отношениях, с самым плохим настроением."));
+
     let businesses: Vec<&Business> = world.businesses.values().filter(|b| b.open).collect();
     let owner = |b: &Business| world.residents.get(&b.owner).map(|r| r.name.clone()).unwrap_or_default();
     let brow = |f: &dyn Fn(&Business) -> f64| -> Vec<Row> { businesses.iter().map(|b| Row { id: b.id, name: b.name.clone(), value: f(b), detail: format!("{} · владелец {} · {}", b.archetype, owner(b), city_name(pack, &b.city)) }).collect() };
@@ -158,7 +184,7 @@ pub fn rankings(world: &World, pack: &Pack, limit: usize) -> Value {
     biz.push(rank(brow(&|b| b.reputation as f64), limit, "b_rep", "Лучшая репутация", "0–100", ""));
     biz.push(rank(brow(&|b| b.months_open(now)), limit, "b_age", "Самые старые", "мес.", ""));
 
-    json!({"residents": lists, "businesses": biz, "usd_rate": usd, "date": now.date_string()})
+    json!({"residents": lists, "love": love, "businesses": biz, "usd_rate": usd, "date": now.date_string()})
 }
 
 fn gini(sorted: &[f64]) -> f64 {
@@ -251,5 +277,16 @@ pub fn aggregates(world: &World, pack: &Pack) -> Value {
         "social": {"followers_total": alive.iter().map(|r| r.followers as u64).sum::<u64>(), "posts_total": alive.iter().map(|r| r.life.posts as u64).sum::<u64>(), "messages_total": alive.iter().map(|r| r.life.messages_sent as u64).sum::<u64>(), "likes_total": alive.iter().map(|r| r.life.likes_received).sum::<u64>()},
         "wellbeing": {"mood": round2(avg(&|r| r.body.mood as f64)), "health": round2(avg(&|r| r.body.health as f64)), "fitness": round2(avg(&|r| r.body.fitness as f64)), "energy": round2(avg(&|r| r.body.energy as f64))},
         "languages": speakers,
+        "love": {
+            "single": alive.iter().filter(|r| r.age(now) >= 18 && matches!(r.marital, Marital::Single)).count(),
+            "dating": alive.iter().filter(|r| r.marital == Marital::Dating).count(),
+            "married": alive.iter().filter(|r| r.marital == Marital::Married).count(),
+            "divorced": alive.iter().filter(|r| r.marital == Marital::Divorced).count(),
+            "widowed": alive.iter().filter(|r| r.marital == Marital::Widowed).count(),
+            "couples": alive.iter().filter(|r| r.partner.is_some()).count() / 2,
+            "intimacy_total": alive.iter().map(|r| r.life.intimate_times as u64).sum::<u64>() / 2,
+            "breakups_total": alive.iter().map(|r| r.life.breakups as u64).sum::<u64>() / 2,
+            "marriages_total": alive.iter().map(|r| r.life.marriages as u64).sum::<u64>() / 2,
+        },
     })
 }

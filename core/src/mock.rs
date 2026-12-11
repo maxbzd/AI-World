@@ -90,9 +90,17 @@ impl Mind for MockMind {
             if v.following < 6 {
                 c.push((format!("follow {}", n.name), 0.15 + 0.4 * t.extraversion as f64));
             }
+            let single = v.age >= 18 && (v.relationship.starts_with("Single") || v.relationship.starts_with("Divorced") || v.relationship.starts_with("Widowed"));
+            if single && n.closeness > 0.1 {
+                c.push((format!("ask {} out", n.name), 0.1 + 1.6 * n.closeness as f64 + 0.2 * t.extraversion as f64));
+            }
             if v.cash_uah > 3000.0 && t.agreeableness > 0.55 {
                 c.push((format!("help {} with money", n.name), 0.4));
             }
+        }
+        if v.relationship.starts_with("In a relationship") {
+            c.push(("propose to my partner".into(), 0.12 + 0.3 * t.agreeableness as f64));
+            c.push(("break up with my partner".into(), 0.03 + 0.12 * t.neuroticism as f64));
         }
         c.push((
             "buy a new smartphone".into(),
@@ -268,6 +276,19 @@ impl MockMind {
             let topic = s.rsplit("about ").next().unwrap_or("daily life").trim().to_string();
             let mood = if v.mood > 60.0 { "feeling good" } else { "a slow week" };
             return vec![Primitive::Post { text: format!("{} in Kyiv: {mood}, thinking about {topic}.", v.date), topic }];
+        }
+        if s.starts_with("ask ") && s.ends_with(" out") {
+            if let Some((id, _)) = person(&s) {
+                return vec![Primitive::Date { who: id }];
+            }
+            return vec![];
+        }
+        if s.starts_with("propose to my partner") {
+            let partner = v.relationship.split("(id ").nth(1).and_then(|r| r.split(')').next()).and_then(|n| n.trim().parse::<u32>().ok());
+            return partner.map(|who| vec![Primitive::Propose { who }]).unwrap_or_default();
+        }
+        if s.starts_with("break up") {
+            return vec![Primitive::Breakup];
         }
         if s.starts_with("follow ") {
             if let Some((id, _)) = person(&s) {

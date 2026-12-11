@@ -97,6 +97,9 @@ mod tests {
             home_city: "kyiv".into(),
             life: Default::default(),
             portrait: None,
+            marital: Default::default(),
+            partner: None,
+            partner_since: None,
         }
     }
 

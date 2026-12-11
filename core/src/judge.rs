@@ -110,6 +110,9 @@ impl Judge<'_> {
                 Primitive::Relocate { city } => self.relocate(&c, &mut rng, city, &mut a),
                 Primitive::StudyLanguage { language, minutes } => self.study_language(&c, language, *minutes, &mut a),
                 Primitive::ApplyCitizenship { country } => self.apply_citizenship(&c, &mut rng, country, &mut a),
+                Primitive::Date { who } => self.date(&c, &mut rng, *who, &mut a),
+                Primitive::Propose { who } => self.propose(&c, &mut rng, *who, &mut a),
+                Primitive::Breakup => self.breakup(&c, &mut a),
                 Primitive::Noop => a.note = "nothing to do".into(),
             }
             if a.ok {
@@ -410,6 +413,93 @@ impl Judge<'_> {
         let mood = (e.likes as f32 / 10.0).min(6.0) - if e.likes == 0 { 1.0 } else { 0.0 };
         a.effects.push((c.me.id, stat(Stat::Mood, mood)));
         a.note = format!("posted: {} likes, {} comments, {} new followers", e.likes, e.comments, e.new_followers);
+    }
+
+    /// Asking someone out: the chance comes from how well they know each other, looks, sociability,
+    /// distance and age gap. The dice are rolled here; the answer goes into the log.
+    fn date(&self, c: &Ctx, rng: &mut Rng, who: ResidentId, a: &mut ResolvedAction) {
+        let me = c.me;
+        let Some(t) = c.world.residents.get(&who).filter(|t| t.alive && t.id != me.id) else {
+            a.note = "there is no such person".into();
+            return;
+        };
+        let (my_age, their_age) = (me.age(c.at), t.age(c.at));
+        if my_age < 18 || their_age < 18 {
+            a.note = "only adults date".into();
+            return;
+        }
+        if me.marital.paired() {
+            a.note = format!("already in a relationship with {}", me.partner.and_then(|p| c.world.residents.get(&p)).map(|p| p.name.as_str()).unwrap_or("someone"));
+            return;
+        }
+        if t.marital.paired() {
+            a.note = format!("{} is already in a relationship", t.name);
+            return;
+        }
+        if me.city != t.city || me.away_now(c.at).is_some() || t.away_now(c.at).is_some() {
+            a.note = format!("{} is not here to meet", t.name);
+            return;
+        }
+        let know = (me.relations.get(&who).copied().unwrap_or(0.0) + t.relations.get(&me.id).copied().unwrap_or(0.0)) as f64 / 2.0;
+        if know < -0.2 {
+            a.note = format!("{} does not like them enough", t.name);
+            return;
+        }
+        let gap = (my_age as f64 - their_age as f64).abs();
+        let p = (0.12 + 0.55 * know.max(0.0) + 0.25 * (me.body.appearance as f64 / 100.0) + 0.12 * me.traits.extraversion as f64
+            + if me.district == t.district { 0.08 } else { 0.0 }
+            - if gap > 10.0 { 0.15 } else { 0.0 }
+            - if gap > 20.0 { 0.2 } else { 0.0 })
+        .clamp(0.04, 0.9);
+        a.minutes = 120;
+        if rng.chance(p) {
+            a.ok = true;
+            a.effects.push((me.id, Delta::Couple { with: who, status: Marital::Dating }));
+            a.note = format!("{} said yes: they are together now", t.name);
+        } else {
+            a.effects.push((me.id, Delta::Stat { stat: Stat::Mood, d: -3.0 }));
+            a.effects.push((me.id, Delta::Relation { with: who, d: -0.05 }));
+            a.note = format!("{} politely declined", t.name);
+        }
+    }
+
+    fn propose(&self, c: &Ctx, rng: &mut Rng, who: ResidentId, a: &mut ResolvedAction) {
+        let me = c.me;
+        let Some(t) = c.world.residents.get(&who).filter(|t| t.alive) else {
+            a.note = "there is no such person".into();
+            return;
+        };
+        if me.partner != Some(who) || me.marital != Marital::Dating {
+            a.note = "can propose only to the person they are dating".into();
+            return;
+        }
+        if me.partner_since.is_none_or(|s| c.at.0 - s.0 < 90 * crate::time::MIN_PER_DAY) {
+            a.note = "too early to propose: not even three months together".into();
+            return;
+        }
+        let close = me.relations.get(&who).copied().unwrap_or(0.0) as f64;
+        let p = (0.3 + 0.45 * close.max(0.0)).clamp(0.1, 0.85);
+        a.minutes = 90;
+        if rng.chance(p) {
+            a.ok = true;
+            a.effects.push((me.id, Delta::Couple { with: who, status: Marital::Married }));
+            a.note = format!("{} said yes: they are married", t.name);
+        } else {
+            a.effects.push((me.id, Delta::Stat { stat: Stat::Mood, d: -6.0 }));
+            a.note = format!("{} was not ready", t.name);
+        }
+    }
+
+    fn breakup(&self, c: &Ctx, a: &mut ResolvedAction) {
+        let Some(p) = c.me.partner.filter(|p| c.world.residents.contains_key(p)) else {
+            a.note = "there is nobody to part with".into();
+            return;
+        };
+        a.ok = true;
+        a.minutes = 90;
+        let name = c.world.residents[&p].name.clone();
+        a.effects.push((c.me.id, Delta::Uncouple { with: p }));
+        a.note = format!("ended things with {name}");
     }
 
     fn follow(&self, c: &Ctx, who: ResidentId, a: &mut ResolvedAction) {

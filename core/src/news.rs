@@ -55,6 +55,13 @@ pub fn news(world: &World, pack: &Pack, events: &[(i64, SimTime, Event)], quotes
                             Delta::Stake { business, pct } => {
                                 push(&mut items, "invest", "💰", if *pct >= 0.15 { 2 } else { 1 }, format!("{} вложил{} в «{}»: доля {:.0}%", name(*rid), verb(sex(*rid), "ся", "ась"), biz(*business), pct * 100.0), String::new(), vec![*rid], vec![*business]);
                             }
+                            Delta::Couple { with, status } => {
+                                let married = *status == Marital::Married;
+                                push(&mut items, "love", if married { "💍" } else { "💞" }, if married { 3 } else { 2 }, format!("{} и {} {}", name(*rid), name(*with), if married { "поженились" } else { "теперь пара" }), String::new(), vec![*rid, *with], vec![]);
+                            }
+                            Delta::Uncouple { with } => {
+                                push(&mut items, "love", "💔", 2, format!("{} и {} расстались", name(*rid), name(*with)), String::new(), vec![*rid, *with], vec![]);
+                            }
                             Delta::MoveCity { city: c, .. } => {
                                 let abroad = who(*rid).map(|r| *c != r.home_city).unwrap_or(false);
                                 push(&mut items, "move", "🧳", if abroad { 3 } else { 2 }, format!("{} переехал{} в {}", name(*rid), verb(sex(*rid), "", "а"), city(c)), if abroad { "Переезд за границу".into() } else { String::new() }, vec![*rid], vec![]);
@@ -64,6 +71,13 @@ pub fn news(world: &World, pack: &Pack, events: &[(i64, SimTime, Event)], quotes
                             }
                             _ => {}
                         }
+                    }
+                }
+            }
+            Event::Effects { effects, .. } => {
+                for (rid, d) in effects {
+                    if let Delta::Uncouple { with } = d {
+                        push(&mut items, "love", "💔", 2, format!("{} и {} расстались", name(*rid), name(*with)), "Отношения остыли".into(), vec![*rid, *with], vec![]);
                     }
                 }
             }

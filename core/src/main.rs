@@ -196,6 +196,7 @@ fn main() -> Result<()> {
                 destinations: vec![],
                 essence: String::new(),
                 intelligence: 0.0,
+                relationship: String::new(),
             };
             for mind in &minds {
                 for i in 0..repeat {

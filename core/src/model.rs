@@ -161,7 +161,41 @@ pub enum Primitive {
     Relocate { city: String },
     StudyLanguage { language: String, minutes: i64 },
     ApplyCitizenship { country: String },
+    /// Ask someone out. Both must be single adults; the outcome is rolled by code.
+    Date { who: ResidentId },
+    /// Propose marriage to the partner of at least a few months.
+    Propose { who: ResidentId },
+    /// End the relationship or marriage.
+    Breakup,
     Noop,
+}
+
+/// Where a person stands in love and family life.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Marital {
+    #[default]
+    Single,
+    Dating,
+    Married,
+    Divorced,
+    Widowed,
+}
+
+impl Marital {
+    pub fn paired(self) -> bool {
+        matches!(self, Marital::Dating | Marital::Married)
+    }
+
+    pub fn ru(self) -> &'static str {
+        match self {
+            Marital::Single => "не в отношениях",
+            Marital::Dating => "в отношениях",
+            Marital::Married => "в браке",
+            Marital::Divorced => "в разводе",
+            Marital::Widowed => "вдова/вдовец",
+        }
+    }
 }
 
 /// A change to the world. Events carry deltas, so replaying the log needs no dice and no prices.
@@ -217,6 +251,10 @@ pub enum Delta {
     GrantOffer { country: String, until: SimTime, wage_factor: f32 },
     /// Until when the subject may stay in the country they are in as a visitor (None: no limit).
     VisitorUntil { until: Option<SimTime> },
+    /// The subject and `with` become a couple (status Dating or Married); applied to both.
+    Couple { with: ResidentId, status: Marital },
+    /// The subject and `with` part (Single, or Divorced if they were married); applied to both.
+    Uncouple { with: ResidentId },
 }
 
 /// An application waiting for a decision.
@@ -328,6 +366,17 @@ pub struct Lifetime {
     pub peak_cash: i64,
     pub peak_followers: u32,
     pub god_touches: u32,
+    #[serde(default)]
+    pub partners_total: u32,
+    #[serde(default)]
+    pub marriages: u32,
+    #[serde(default)]
+    pub breakups: u32,
+    /// Times together over the whole life (counted by the monthly couple step).
+    #[serde(default)]
+    pub intimate_times: u32,
+    #[serde(default)]
+    pub last_intimacy: Option<SimTime>,
 }
 
 /// What the player, as God, can do to a person. Every change goes through the event log, so it

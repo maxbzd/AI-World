@@ -170,6 +170,9 @@ pub struct ResidentView {
     /// 0..100, from the portrait (0 before casting).
     #[serde(default)]
     pub intelligence: f32,
+    /// Love life in a sentence (empty for children).
+    #[serde(default)]
+    pub relationship: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

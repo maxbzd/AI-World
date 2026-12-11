@@ -78,6 +78,8 @@ pub enum Event {
     Portrait { id: ResidentId, portrait: crate::model::Portrait },
     /// Month-end share prices of every open company (kopiykas per share).
     Quotes { prices: Vec<(BusinessId, i64)> },
+    /// A couple's month together: how often they were intimate (a count, never a description).
+    CoupleMonth { a: ResidentId, b: ResidentId, times: u32 },
     God { targets: Vec<ResidentId>, ops: Vec<crate::model::GodOp>, note: String },
 }
 
@@ -103,6 +105,7 @@ impl Event {
             Event::God { .. } => "god",
             Event::Portrait { .. } => "portrait",
             Event::Quotes { .. } => "quotes",
+            Event::CoupleMonth { .. } => "couple_month",
         }
     }
 
@@ -121,7 +124,7 @@ impl Event {
             | Event::StatusLost { id, .. }
             | Event::Portrait { id, .. }
             | Event::Died { id, .. } => Some(*id),
-            Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } => None,
+            Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } => None,
             Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
         }
     }

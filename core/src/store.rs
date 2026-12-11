@@ -168,7 +168,8 @@ impl Store {
                 kind IN ('case_decided','status_lost','died','business_closed','creator_income','god_never')
                 OR (kind = 'action_resolved' AND (payload LIKE '%\"type\":\"found_business\"%' OR payload LIKE '%\"type\":\"stake\"%'
                     OR payload LIKE '%\"type\":\"move_city\"%' OR payload LIKE '%\"type\":\"employ\"%' OR payload LIKE '%\"type\":\"post\"%'
-                    OR payload LIKE '%\"type\":\"trip\"%'))
+                    OR payload LIKE '%\"type\":\"couple\"%' OR payload LIKE '%\"type\":\"uncouple\"%'))
+                OR (kind = 'effects' AND payload LIKE '%\"type\":\"uncouple\"%')
                 ORDER BY seq DESC LIMIT ?1) ORDER BY seq",
         )?;
         let rows = st.query_map([limit as i64], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?, r.get::<_, String>(2)?)))?;

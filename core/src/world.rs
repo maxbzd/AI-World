@@ -97,6 +97,12 @@ pub struct Resident {
     /// The full written character, once the person has been cast.
     #[serde(default)]
     pub portrait: Option<Portrait>,
+    #[serde(default)]
+    pub marital: Marital,
+    #[serde(default)]
+    pub partner: Option<ResidentId>,
+    #[serde(default)]
+    pub partner_since: Option<SimTime>,
 }
 
 impl Resident {
@@ -335,6 +341,51 @@ impl World {
                 }
                 return;
             }
+            Delta::Couple { with, status } => {
+                for (me, other) in [(rid, *with), (*with, rid)] {
+                    if let Some(r) = self.residents.get_mut(&me) {
+                        let new = r.partner != Some(other);
+                        r.marital = *status;
+                        r.partner = Some(other);
+                        if new {
+                            r.partner_since = Some(t);
+                            r.life.partners_total += 1;
+                        }
+                        if *status == Marital::Married {
+                            r.life.marriages += 1;
+                        }
+                        r.body.mood = clamp100(r.body.mood + 6.0);
+                    }
+                }
+                let (a, b) = (self.residents.get(&rid).map(|r| r.name.clone()), self.residents.get(with).map(|r| r.name.clone()));
+                if let (Some(a), Some(b)) = (a, b) {
+                    let what = if *status == Marital::Married { "we got married" } else { "we became a couple" };
+                    self.push_diary(rid, format!("{}: with {b}, {what}.", t.date_string()));
+                    self.push_diary(*with, format!("{}: with {a}, {what}.", t.date_string()));
+                }
+                return;
+            }
+            Delta::Uncouple { with } => {
+                for (me, other) in [(rid, *with), (*with, rid)] {
+                    if let Some(r) = self.residents.get_mut(&me) {
+                        if r.partner == Some(other) {
+                            r.marital = if r.marital == Marital::Married { Marital::Divorced } else { Marital::Single };
+                            r.partner = None;
+                            r.partner_since = None;
+                            r.life.breakups += 1;
+                            r.body.mood = clamp100(r.body.mood - 8.0);
+                        }
+                        let e = r.relations.entry(other).or_insert(0.0);
+                        *e = (*e - 0.3).clamp(-1.0, 1.0);
+                    }
+                }
+                let (a, b) = (self.residents.get(&rid).map(|r| r.name.clone()), self.residents.get(with).map(|r| r.name.clone()));
+                if let (Some(a), Some(b)) = (a, b) {
+                    self.push_diary(rid, format!("{}: we parted with {b}.", t.date_string()));
+                    self.push_diary(*with, format!("{}: we parted with {a}.", t.date_string()));
+                }
+                return;
+            }
             Delta::FoundBusiness { id, name, archetype, pitch, fit, capital_minor, city, district, target_staff, wage_minor } => {
                 self.businesses.insert(
                     *id,
@@ -549,6 +600,9 @@ impl World {
                         home_city: self.home_city_name.clone(),
                         life: Lifetime::default(),
                         portrait: None,
+                        marital: Marital::Single,
+                        partner: None,
+                        partner_since: None,
                     },
                 );
             }
@@ -697,14 +751,34 @@ impl World {
                 self.push_diary(*id, format!("{}: sponsors paid me {:.0} UAH ({} followers).", t.date_string(), *amount_minor as f64 / 100.0, followers));
             }
             Event::Died { id, cause } => {
+                let partner = self.residents.get(id).and_then(|r| r.partner);
                 if let Some(r) = self.residents.get_mut(id) {
                     r.alive = false;
                     r.died = Some(t);
+                }
+                if let Some(p) = partner.and_then(|p| self.residents.get_mut(&p)) {
+                    p.marital = Marital::Widowed;
+                    p.partner = None;
+                    p.partner_since = None;
+                    p.body.mood = clamp100(p.body.mood - 20.0);
                 }
                 self.push_diary(*id, format!("{}: died ({cause})", t.date_string()));
             }
             Event::Reseeded { seed } => self.seed = *seed,
             Event::Quotes { .. } => {}
+            Event::CoupleMonth { a, b, times } => {
+                for (me, other) in [(*a, *b), (*b, *a)] {
+                    if let Some(r) = self.residents.get_mut(&me) {
+                        if *times > 0 {
+                            r.life.intimate_times += times;
+                            r.life.last_intimacy = Some(t);
+                        }
+                        let e = r.relations.entry(other).or_insert(0.0);
+                        *e = (*e + if *times >= 3 { 0.03 } else if *times == 0 { -0.03 } else { 0.0 }).clamp(-1.0, 1.0);
+                        r.body.mood = clamp100(r.body.mood + (*times as f32 - 2.0).clamp(-2.0, 3.0));
+                    }
+                }
+            }
             Event::Portrait { id, portrait } => {
                 if let Some(r) = self.residents.get_mut(id) {
                     r.body.appearance = clamp100(portrait.appearance.attractiveness);
@@ -1006,6 +1080,17 @@ impl World {
             destinations: vec![],
             essence: r.portrait.as_ref().map(|p| p.essence.clone()).unwrap_or_default(),
             intelligence: r.portrait.as_ref().map(|p| p.mind.intelligence).unwrap_or(0.0),
+            relationship: if r.age(now) < 18 {
+                String::new()
+            } else {
+                match (r.marital, r.partner.and_then(|p| self.residents.get(&p))) {
+                    (Marital::Dating, Some(p)) => format!("In a relationship with {} (id {}) since {}.", p.name, p.id, r.partner_since.map(|s| s.date_string()).unwrap_or_default()),
+                    (Marital::Married, Some(p)) => format!("Married to {} (id {}).", p.name, p.id),
+                    (Marital::Divorced, _) => "Divorced and single.".to_string(),
+                    (Marital::Widowed, _) => "Widowed.".to_string(),
+                    _ => "Single.".to_string(),
+                }
+            },
         }
     }
 
