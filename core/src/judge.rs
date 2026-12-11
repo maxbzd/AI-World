@@ -1593,6 +1593,11 @@ impl Judge<'_> {
             a.note = "an ask needs at least 1000 UAH and 1-49% equity".into();
             return;
         }
+        // A founder with a public float keeps the majority: no round may take control away.
+        if b.float_pct > 0.0 && b.owner_share() - ((equity_pct / 100.0) as f32) < 0.51 {
+            a.note = "a funding round would cost the founder control of a listed company".into();
+            return;
+        }
         a.ok = true;
         a.minutes = 90;
         a.effects.push((c.me.id, Delta::FundingAsk { id: business, amount_minor: uah_to_minor(amount_uah), equity_pct: (equity_pct / 100.0) as f32 }));
@@ -1620,6 +1625,10 @@ impl Judge<'_> {
         let share = equity * (amount as f32 / ask as f32);
         if b.stakes.values().sum::<f32>() + share > 0.8 {
             a.note = "the owner cannot give away more of the company".into();
+            return;
+        }
+        if b.float_pct > 0.0 && b.owner_share() - share < 0.51 {
+            a.note = "the founder of a listed company keeps the majority".into();
             return;
         }
         let remaining = ask - amount;
