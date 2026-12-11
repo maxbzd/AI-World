@@ -22,6 +22,6 @@ set AIWORLD_MIND=%MIND%
 set AIWORLD_LLM_LOG=worlds\llm-log.jsonl
 echo Minds: %AIWORLD_MIND%
 echo Model answers are saved in worlds\kyiv.db, so a repeated run costs nothing.
-start "" http://127.0.0.1:8787/real.html
+start "" http://127.0.0.1:8787/
 aiworld-server.exe --db worlds\kyiv.db
 pause
