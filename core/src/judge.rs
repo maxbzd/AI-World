@@ -111,6 +111,12 @@ impl Judge<'_> {
                 Primitive::Date { who } => self.date(&c, &mut rng, *who, &mut a),
                 Primitive::Propose { who } => self.propose(&c, &mut rng, *who, &mut a),
                 Primitive::Breakup => self.breakup(&c, &mut a),
+                Primitive::PlanFamily { want } => {
+                    a.ok = true;
+                    a.minutes = 10;
+                    a.effects.push((c.me.id, Delta::FamilyPlan { plan: if *want { FamilyPlan::Want } else { FamilyPlan::Avoid } }));
+                    a.note = if *want { "decided to try for a child".into() } else { "decided to avoid having a child for now".into() };
+                }
                 Primitive::Quit => self.quit(&c, &mut a),
                 Primitive::AskRaise => self.ask_raise(&c, &mut rng, &mut a),
                 Primitive::ChangeProfession { profession } => self.change_profession(&c, &mut rng, profession, &mut a),
@@ -953,6 +959,10 @@ impl Judge<'_> {
         };
         if p.employer == Some(business) {
             a.note = format!("{} already works there", p.name);
+            return;
+        }
+        if p.age(c.at) < 16 {
+            a.note = format!("{} is too young to work", p.name);
             return;
         }
         if b.employees.len() as u32 >= b.target_staff * 2 {

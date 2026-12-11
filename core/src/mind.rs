@@ -179,6 +179,9 @@ pub struct ResidentView {
     /// Education and job history lines.
     #[serde(default)]
     pub career: Vec<String>,
+    /// Children, pregnancy, parents.
+    #[serde(default)]
+    pub family: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

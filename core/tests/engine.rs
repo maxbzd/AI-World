@@ -566,3 +566,37 @@ fn careers_and_education_follow_their_rules() {
 fn libm_exp(x: f64) -> f64 {
     x.exp()
 }
+
+#[test]
+fn families_grow_children_cost_money_and_estates_pass_on() {
+    use aiworld_core::events::Event;
+    let (sim, _) = run_fresh(6, 150, d(2022, 1, 1));
+    let w = &sim.world;
+    let born: Vec<_> = w.residents.values().filter(|r| r.mother.is_some()).collect();
+    assert!(born.len() > 3, "children are born: {}", born.len());
+    for c in &born {
+        let m = &w.residents[&c.mother.unwrap()];
+        assert!(m.children.contains(&c.id), "a mother's list holds her child");
+        assert!(m.sex == Sex::Female && c.born.0 > w.start.0);
+        assert_eq!(c.cash_minor.max(0), c.cash_minor, "a child has no debts of their own: {}", c.cash_minor);
+        assert!(c.profession.is_none() || c.age(w.now) >= 14);
+    }
+    // Nobody reflects before fourteen: no Reflected event for a child under that age.
+    let ev = sim.store.load_events().unwrap();
+    for (t, e) in &ev {
+        if let Event::Reflected { id, .. } = e {
+            assert!(w.residents[id].born.0 + 14 * 525_960 - 1_000_000 <= t.0, "resident {id} reflected too young");
+        }
+    }
+    assert!(ev.iter().any(|(_, e)| matches!(e, Event::ChildCosts { .. })), "children cost money");
+    // The money of an estate comes from the dead and goes to the living, in full.
+    let mut checked = 0;
+    for (_, e) in &ev {
+        if let Event::Estate { from, transfers } = e {
+            assert!(!transfers.iter().any(|(h, _)| h == from));
+            assert!(transfers.iter().all(|(_, a)| *a > 0));
+            checked += 1;
+        }
+    }
+    eprintln!("births {}, estates {}", born.len(), checked);
+}

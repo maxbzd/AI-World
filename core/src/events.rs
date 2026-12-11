@@ -43,6 +43,11 @@ pub enum Event {
         citizenship: String,
         #[serde(default)]
         languages: std::collections::BTreeMap<String, f32>,
+        /// Set for a child born in the world.
+        #[serde(default)]
+        mother: Option<ResidentId>,
+        #[serde(default)]
+        father: Option<ResidentId>,
     },
     Reflected { id: ResidentId, reason: WakeReason, thought: String, intents: Vec<String> },
     ActionResolved { id: ResidentId, intent: String, actions: Vec<ResolvedAction> },
@@ -88,6 +93,10 @@ pub enum Event {
     Defaulted { id: ResidentId },
     /// One month of study: tuition paid, one month closer to the diploma.
     StudyMonthly { id: ResidentId, tuition_minor: i64 },
+    /// What a parent pays for a child's month (kopiykas).
+    ChildCosts { id: ResidentId, amount_minor: i64 },
+    /// A death's estate: cash and deposits less debts go to the heirs.
+    Estate { from: ResidentId, transfers: Vec<(ResidentId, i64)> },
     God { targets: Vec<ResidentId>, ops: Vec<crate::model::GodOp>, note: String },
 }
 
@@ -115,6 +124,8 @@ impl Event {
             Event::Quotes { .. } => "quotes",
             Event::CoupleMonth { .. } => "couple_month",
             Event::BankMonthly { .. } => "bank_monthly",
+            Event::ChildCosts { .. } => "child_costs",
+            Event::Estate { .. } => "estate",
             Event::StudyMonthly { .. } => "study_monthly",
             Event::Defaulted { .. } => "defaulted",
         }
@@ -135,10 +146,11 @@ impl Event {
             | Event::StatusLost { id, .. }
             | Event::Portrait { id, .. }
             | Event::BankMonthly { id, .. }
+            | Event::ChildCosts { id, .. }
             | Event::StudyMonthly { id, .. }
             | Event::Defaulted { id }
             | Event::Died { id, .. } => Some(*id),
-            Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } => None,
+            Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } => None,
             Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
         }
     }

@@ -74,6 +74,15 @@ pub fn news(world: &World, pack: &Pack, events: &[(i64, SimTime, Event)], quotes
                     }
                 }
             }
+            Event::Born { id, name: cname, mother: Some(m), father, .. } => {
+                let parents: Vec<ResidentId> = [Some(*m), *father].into_iter().flatten().collect();
+                push(&mut items, "family", "👶", 2, format!("У {} родился{} ребёнок: {}", name(*m), "", cname), format!("{}", parents.iter().map(|p| name(*p)).collect::<Vec<_>>().join(" и ")), parents, vec![]);
+                let _ = id;
+            }
+            Event::Estate { from, transfers } => {
+                let total: i64 = transfers.iter().map(|(_, a)| *a).sum();
+                push(&mut items, "family", "📜", 2, format!("{} оставил{} наследство: {}", name(*from), verb(sex(*from), "", "а"), money(total as f64 / 100.0)), transfers.iter().map(|(h, _)| name(*h)).collect::<Vec<_>>().join(", "), transfers.iter().map(|(h, _)| *h).collect(), vec![]);
+            }
             Event::Effects { effects, .. } => {
                 for (rid, d) in effects {
                     if let Delta::Uncouple { with } = d {

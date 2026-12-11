@@ -127,6 +127,17 @@ pub struct Resident {
     pub job_since: Option<SimTime>,
     #[serde(default)]
     pub last_raise: Option<SimTime>,
+    #[serde(default)]
+    pub mother: Option<ResidentId>,
+    #[serde(default)]
+    pub father: Option<ResidentId>,
+    #[serde(default)]
+    pub children: Vec<ResidentId>,
+    /// (due date, father) while expecting a child.
+    #[serde(default)]
+    pub pregnant: Option<(SimTime, ResidentId)>,
+    #[serde(default)]
+    pub family_plan: FamilyPlan,
 }
 
 fn default_credit() -> f32 {
@@ -585,6 +596,12 @@ impl World {
                     r.district = district.clone();
                 }
             }
+            Delta::Pregnant { due, father } => {
+                r.pregnant = Some((*due, *father));
+                r.body.energy = clamp100(r.body.energy - 5.0);
+                r.body.mood = clamp100(r.body.mood + 4.0);
+            }
+            Delta::FamilyPlan { plan } => r.family_plan = *plan,
             Delta::Raise { wage_minor } => {
                 r.wage_minor = *wage_minor;
                 r.last_raise = Some(t);
@@ -639,7 +656,7 @@ impl World {
                 self.start = *start;
                 self.now = *start;
             }
-            Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages } => {
+            Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother, father } => {
                 self.residents.insert(
                     *id,
                     Resident {
@@ -695,8 +712,38 @@ impl World {
                         studying: None,
                         job_since: None,
                         last_raise: None,
+                        mother: *mother,
+                        father: *father,
+                        children: vec![],
+                        pregnant: None,
+                        family_plan: FamilyPlan::Neutral,
                     },
                 );
+                // A child of the world: link the family, and the parents rejoice.
+                for (parent, other) in [(*mother, *father), (*father, *mother)] {
+                    if let Some(pid) = parent {
+                        if let Some(p) = self.residents.get_mut(&pid) {
+                            p.children.push(*id);
+                            if p.pregnant.is_some() {
+                                p.pregnant = None;
+                            }
+                            p.body.mood = clamp100(p.body.mood + 10.0);
+                            p.relations.insert(*id, 0.9);
+                        }
+                        if let Some(c) = self.residents.get_mut(id) {
+                            c.relations.insert(pid, 0.9);
+                        }
+                        let _ = other;
+                    }
+                }
+                if mother.is_some() || father.is_some() {
+                    let by = mother.or(*father).unwrap_or(0);
+                    let cname = self.residents.get(id).map(|r| r.name.clone()).unwrap_or_default();
+                    for p in [*mother, *father].into_iter().flatten() {
+                        self.push_diary(p, format!("{}: {cname} was born.", t.date_string()));
+                    }
+                    let _ = by;
+                }
             }
             Event::Reflected { id, reason, thought, .. } => {
                 if let Some(r) = self.residents.get_mut(id) {
@@ -843,6 +890,24 @@ impl World {
                 self.push_diary(*id, format!("{}: sponsors paid me {:.0} UAH ({} followers).", t.date_string(), *amount_minor as f64 / 100.0, followers));
             }
             Event::Died { id, cause } => {
+                self.leave_employer(*id);
+                // A business passes to the partner or the oldest living child; with no heir it closes.
+                let heir = self.residents.get(id).and_then(|r| {
+                    r.partner
+                        .filter(|p| self.residents.get(p).is_some_and(|x| x.alive))
+                        .or_else(|| r.children.iter().copied().filter(|k| self.residents.get(k).is_some_and(|x| x.alive && x.age(t) >= 18)).min_by_key(|k| self.residents[k].born))
+                });
+                let owned: Vec<BusinessId> = self.businesses.values().filter(|b| b.open && b.owner == *id).map(|b| b.id).collect();
+                for bid in owned {
+                    match heir {
+                        Some(h) => {
+                            if let Some(b) = self.businesses.get_mut(&bid) {
+                                b.owner = h;
+                            }
+                        }
+                        None => self.close_business(bid, t, "the owner died"),
+                    }
+                }
                 let partner = self.residents.get(id).and_then(|r| r.partner);
                 if let Some(r) = self.residents.get_mut(id) {
                     r.alive = false;
@@ -858,6 +923,27 @@ impl World {
             }
             Event::Reseeded { seed } => self.seed = *seed,
             Event::Quotes { .. } => {}
+            Event::ChildCosts { id, amount_minor } => {
+                if let Some(r) = self.residents.get_mut(id) {
+                    r.cash_minor -= amount_minor;
+                    r.life.spent_living += amount_minor;
+                }
+            }
+            Event::Estate { from, transfers } => {
+                if let Some(r) = self.residents.get_mut(from) {
+                    r.cash_minor = 0;
+                    r.deposit_minor = 0;
+                    r.loans.clear();
+                }
+                let from_name = self.residents.get(from).map(|r| r.name.clone()).unwrap_or_default();
+                for (heir, amount) in transfers {
+                    if let Some(r) = self.residents.get_mut(heir) {
+                        r.cash_minor += amount;
+                        r.body.mood = clamp100(r.body.mood - 6.0);
+                    }
+                    self.push_diary(*heir, format!("{}: I inherited {:.0} UAH from {from_name}.", t.date_string(), *amount as f64 / 100.0));
+                }
+            }
             Event::StudyMonthly { id, tuition_minor } => {
                 let mut diploma = None;
                 if let Some(r) = self.residents.get_mut(id) {
@@ -1242,6 +1328,20 @@ impl World {
             destinations: vec![],
             essence: r.portrait.as_ref().map(|p| p.essence.clone()).unwrap_or_default(),
             intelligence: r.portrait.as_ref().map(|p| p.mind.intelligence).unwrap_or(0.0),
+            family: {
+                let mut f = vec![];
+                let kids: Vec<String> = r.children.iter().filter_map(|k| self.residents.get(k)).filter(|k| k.alive).map(|k| format!("{} (id {}, {})", k.name, k.id, k.age(now))).collect();
+                if !kids.is_empty() {
+                    f.push(format!("Children: {}.", kids.join(", ")));
+                }
+                if let Some((due, _)) = r.pregnant {
+                    f.push(format!("Expecting a baby around {}.", due.date_string()));
+                }
+                if r.family_plan != FamilyPlan::Neutral {
+                    f.push(format!("Wants about children: {}.", if r.family_plan == FamilyPlan::Want { "to have them" } else { "to wait" }));
+                }
+                f
+            },
             career: {
                 let mut c = vec![];
                 if r.degree_level > 0 {

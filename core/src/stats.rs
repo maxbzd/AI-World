@@ -147,6 +147,7 @@ pub fn rankings(world: &World, pack: &Pack, limit: usize) -> Value {
     lists.push(rank(mk(&|r| (r.degree_level as f64 * 10.0 + r.skill as f64 / 10.0, format!("{}{}", crate::education::level_ru(r.degree_level), r.studying.as_ref().map(|x| format!(" · учится: {}", x.program)).unwrap_or_default()))), limit, "education", "Самые образованные", "уровень", "Диплом и навык."));
     lists.push(rank(mk(&|r| (r.deposit_minor as f64 / 100.0, format!("кредитов: {} · рейтинг {:.0}", r.loans.len(), r.credit))), limit, "deposits", "Самые крупные вклады", "грн", ""));
     lists.push(rank(mk(&|r| (r.loans.iter().map(|l| l.principal_minor as f64 / 100.0).sum::<f64>(), format!("кредитов: {} · дефолтов {}", r.loans.len(), r.life.defaults))).into_iter().filter(|x| x.value > 0.0).collect::<Vec<_>>(), limit, "loans", "Самые большие кредиты", "грн", ""));
+    lists.push(rank(mk(&|r| (r.children.len() as f64, r.children.iter().filter_map(|k| world.residents.get(k)).map(|k| k.name.clone()).collect::<Vec<_>>().join(", "))), limit, "children", "Самые большие семьи", "детей", ""));
     lists.push(rank(mk(&|r| (r.life.cases_approved as f64, format!("отказов {}", r.life.cases_refused))), limit, "paperwork", "Победители бюрократии", "одобрений", "Визы, ВНЖ, гражданство."));
     for (key, title, f) in [
         ("openness", "Самые открытые новому", (|r: &Resident| r.traits.openness) as fn(&Resident) -> f32),
@@ -296,6 +297,8 @@ pub fn aggregates(world: &World, pack: &Pack) -> Value {
             "couples": alive.iter().filter(|r| r.partner.is_some()).count() / 2,
             "intimacy_total": alive.iter().map(|r| r.life.intimate_times as u64).sum::<u64>() / 2,
             "breakups_total": alive.iter().map(|r| r.life.breakups as u64).sum::<u64>() / 2,
+            "children": alive.iter().filter(|r| r.age(now) < 18).count(),
+            "expecting": alive.iter().filter(|r| r.pregnant.is_some()).count(),
             "marriages_total": alive.iter().map(|r| r.life.marriages as u64).sum::<u64>() / 2,
         },
     })

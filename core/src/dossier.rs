@@ -149,6 +149,12 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
         "relations": relations,
         "legal": {"citizenship": r.citizenship, "citizenship_name": country, "permit": r.permit, "visas": r.visas, "open_cases": r.cases.iter().filter(|c| c.open).collect::<Vec<_>>(), "offer": r.offer, "visitor_until": r.visitor_until.map(|t| t.date_string()), "cases_approved": l.cases_approved, "cases_refused": l.cases_refused, "deportations": l.deportations},
         "mobility": {"trips": l.trips, "moves": l.moves},
+        "family": {
+            "mother": r.mother.and_then(|p| world.residents.get(&p)).map(|p| json!({"id": p.id, "name": p.name, "alive": p.alive})),
+            "father": r.father.and_then(|p| world.residents.get(&p)).map(|p| json!({"id": p.id, "name": p.name, "alive": p.alive})),
+            "children": r.children.iter().filter_map(|k| world.residents.get(k)).map(|k| json!({"id": k.id, "name": k.name, "age": k.age(now), "alive": k.alive})).collect::<Vec<_>>(),
+            "pregnant_due": r.pregnant.map(|(d, _)| d.date_string()), "plan": r.family_plan,
+        },
         "education": {"level": r.degree_level, "level_ru": crate::education::level_ru(r.degree_level), "program": r.degree_program, "studying": r.studying.as_ref().map(|s| json!({"program": s.program, "months_left": s.months_left, "level": s.level})), "job_since": r.job_since.map(|t| t.date_string()), "last_raise": r.last_raise.map(|t| t.date_string())},
         "love": {
             "status": r.marital, "status_ru": r.marital.ru(), "adult": r.age(now) >= 18,

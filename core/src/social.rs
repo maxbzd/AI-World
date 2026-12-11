@@ -110,6 +110,11 @@ mod tests {
             studying: None,
             job_since: None,
             last_raise: None,
+            mother: None,
+            father: None,
+            children: vec![],
+            pregnant: None,
+            family_plan: Default::default(),
         }
     }
 

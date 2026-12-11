@@ -57,11 +57,16 @@ pub struct Sim {
     queue: BinaryHeap<Reverse<Task>>,
     /// Message wake-ups already in the queue, so each is queued once.
     queued: BTreeSet<(ResidentId, SimTime)>,
+    /// Residents who already have a weekly reflection in the queue (children join at 14).
+    scheduled: BTreeSet<ResidentId>,
     pub stats: RunStats,
     /// Commit granularity of `run_until`, in simulated days. `None` commits once a month. A smaller
     /// step lets a viewer follow a slow run (real models) and bounds what a failure rolls back.
     pub chunk_days: Option<i64>,
 }
+
+/// Children do not reflect: they live with their parents until this age.
+const REFLECT_FROM_AGE: u32 = 14;
 
 fn weekly_phase(id: ResidentId) -> i64 {
     let day = (mix(0xFEED, id as u64) % 7) as i64;
@@ -75,7 +80,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
-        Sim { world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), stats: RunStats::default(), chunk_days: None }
+        Sim { world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -147,9 +152,14 @@ impl Sim {
         self.queued.clear();
         self.queue.push(Reverse(Task { at: now.next_monthly(1, 0), kind: TaskKind::MonthStart, id: 0 }));
         self.queue.push(Reverse(Task { at: now.next_monthly(5, 8 * 60), kind: TaskKind::Payday, id: 0 }));
+        self.scheduled.clear();
         for id in self.world.alive_ids() {
+            if self.world.residents[&id].age(now) < REFLECT_FROM_AGE {
+                continue;
+            }
             let at = now.next_periodic(weekly_phase(id), MIN_PER_WEEK);
             self.queue.push(Reverse(Task { at, kind: TaskKind::Reflect(WakeReason::Weekly), id }));
+            self.scheduled.insert(id);
             self.sync_wake(id);
         }
     }
@@ -340,6 +350,7 @@ impl Sim {
 
     fn month_start(&mut self, t: SimTime) -> Result<()> {
         self.world.price_level = self.pack.inflation_at(t);
+        self.schedule_new_teens(t);
         let dem = self.pack.world.demographics.clone();
         let seed = self.world.seed;
         for id in self.world.alive_ids() {
@@ -357,6 +368,11 @@ impl Sim {
             if rng.chance(monthly) {
                 self.emit(t, Event::Died { id, cause: "natural causes".into() })?;
                 self.stats.deaths += 1;
+                self.estate(t, id)?;
+                continue;
+            }
+            // Minors live at their parents' expense.
+            if age < 18 && self.world.residents[&id].mother.is_some_and(|p| self.world.residents.get(&p).is_some_and(|x| x.alive)) {
                 continue;
             }
 
@@ -413,13 +429,14 @@ impl Sim {
         self.creator_step(t)?;
         self.legal_step(t)?;
         self.couple_step(t)?;
+        self.family_step(t)?;
         self.study_step(t)?;
         self.market_close(t)?;
         Ok(())
     }
 
     fn reflect(&mut self, t: SimTime, id: ResidentId, reason: WakeReason) -> Result<()> {
-        if !self.world.residents.get(&id).map(|r| r.alive).unwrap_or(false) {
+        if !self.world.residents.get(&id).map(|r| r.alive && r.age(t) >= REFLECT_FROM_AGE).unwrap_or(false) {
             return Ok(());
         }
         self.world.price_level = self.pack.inflation_at(t);
@@ -500,6 +517,155 @@ impl Sim {
     }
 
     /// Applications are decided, permits renewed or lost, visitors sent home, languages absorbed.
+    /// Children turning fourteen start to think for themselves.
+    fn schedule_new_teens(&mut self, t: SimTime) {
+        let teens: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && r.age(t) >= REFLECT_FROM_AGE && !self.scheduled.contains(&r.id)).map(|r| r.id).collect();
+        for id in teens {
+            let at = t.next_periodic(weekly_phase(id), MIN_PER_WEEK);
+            self.queue.push(Reverse(Task { at, kind: TaskKind::Reflect(WakeReason::Weekly), id }));
+            self.scheduled.insert(id);
+        }
+    }
+
+    /// Conceptions, births and what children cost their parents.
+    fn family_step(&mut self, t: SimTime) -> Result<()> {
+        let seed = self.world.seed;
+        // Births first: whoever is due.
+        let due: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && r.pregnant.is_some_and(|(d, _)| d <= t)).map(|r| r.id).collect();
+        for mom in due {
+            let next = self.world.residents.keys().next_back().copied().unwrap_or(0) + 1;
+            let ev = self.generate_child(next, mom, t);
+            self.emit(t, ev)?;
+        }
+        // Conceptions: couples with a woman of childbearing age.
+        let couples: Vec<(ResidentId, ResidentId)> = self
+            .world
+            .residents
+            .values()
+            .filter(|r| r.alive && r.sex == Sex::Female && r.pregnant.is_none() && r.marital.paired() && (18..=44).contains(&r.age(t)))
+            .filter_map(|r| r.partner.map(|p| (r.id, p)))
+            .filter(|(_, p)| self.world.residents.get(p).is_some_and(|x| x.alive && x.sex == Sex::Male))
+            .collect();
+        for (mom, dad) in couples {
+            let (m, d) = (&self.world.residents[&mom], &self.world.residents[&dad]);
+            let kids = m.children.len() as f64;
+            let fertility = (1.0 - (m.age(t) as f64 - 27.0).max(0.0) / 20.0).clamp(0.05, 1.0);
+            let plan = match (m.family_plan, d.family_plan) {
+                (FamilyPlan::Avoid, _) | (_, FamilyPlan::Avoid) => 0.03,
+                (FamilyPlan::Want, _) | (_, FamilyPlan::Want) => 1.6,
+                _ => 0.35,
+            };
+            let p = (0.15 * fertility * plan / (1.0 + 0.6 * kids)).min(0.5);
+            let mut rng = Rng::keyed(seed, &[mom as u64, t.0 as u64, 0xBABE]);
+            if rng.chance(p) {
+                let due = t.plus_days(274);
+                self.emit(t, Event::Effects { id: mom, cause: "conception".into(), effects: vec![(mom, Delta::Pregnant { due, father: dad })] })?;
+            }
+        }
+        // What children cost: shared by the parents who are alive.
+        let infl = self.pack.inflation_at(t);
+        let kids: Vec<(ResidentId, Vec<ResidentId>)> = self
+            .world
+            .residents
+            .values()
+            .filter(|c| c.alive && c.age(t) < 18)
+            .map(|c| (c.id, [c.mother, c.father].into_iter().flatten().filter(|p| self.world.residents.get(p).is_some_and(|x| x.alive)).collect::<Vec<_>>()))
+            .filter(|(_, parents)| !parents.is_empty())
+            .collect();
+        for (_, parents) in kids {
+            // About 4,500 UAH a month per child in 2019 prices (food, clothes, school, care): an estimate.
+            let share = (4500.0 * 100.0 * infl / parents.len() as f64).round() as i64;
+            for p in parents {
+                self.emit(t, Event::ChildCosts { id: p, amount_minor: share })?;
+            }
+        }
+        Ok(())
+    }
+
+    fn generate_child(&self, id: ResidentId, mom: ResidentId, t: SimTime) -> Event {
+        let m = &self.world.residents[&mom];
+        let dad = m.pregnant.map(|(_, f)| f).and_then(|f| self.world.residents.get(&f));
+        let mut rng = Rng::keyed(self.world.seed, &[id as u64, mom as u64, 0xC41D]);
+        let sex = if rng.chance(0.512) { Sex::Male } else { Sex::Female };
+        let names = &self.pack.world.names;
+        let first = if sex == Sex::Female { rng.pick(&names.female) } else { rng.pick(&names.male) };
+        let family = dad.map(|d| d.name.as_str()).unwrap_or(m.name.as_str());
+        let mut surname = family.split(' ').next_back().unwrap_or("").to_string();
+        if surname.is_empty() {
+            surname = rng.pick(&names.surname).clone();
+        }
+        let mix = |a: f32, b: f32, rng: &mut Rng| ((a + b) / 2.0 + (norm(rng, 0.0, 0.12, -0.3, 0.3))).clamp(0.02, 0.98);
+        let d = dad.unwrap_or(m);
+        let traits = Traits {
+            openness: mix(m.traits.openness, d.traits.openness, &mut rng),
+            conscientiousness: mix(m.traits.conscientiousness, d.traits.conscientiousness, &mut rng),
+            extraversion: mix(m.traits.extraversion, d.traits.extraversion, &mut rng),
+            agreeableness: mix(m.traits.agreeableness, d.traits.agreeableness, &mut rng),
+            neuroticism: mix(m.traits.neuroticism, d.traits.neuroticism, &mut rng),
+        };
+        let body = Body {
+            health: norm(&mut rng, 96.0, 3.0, 70.0, 100.0),
+            energy: norm(&mut rng, 80.0, 6.0, 50.0, 100.0),
+            fitness: norm(&mut rng, 70.0, 8.0, 40.0, 100.0),
+            appearance: ((m.body.appearance + d.body.appearance) / 2.0 + norm(&mut rng, 0.0, 8.0, -20.0, 20.0)).clamp(5.0, 99.0),
+            mood: 80.0,
+        };
+        let languages: std::collections::BTreeMap<String, f32> = m.languages.iter().filter(|(_, v)| **v >= 0.5).map(|(k, v)| (k.clone(), (*v * 0.9).min(1.0))).collect();
+        Event::Born {
+            id,
+            name: format!("{first} {surname}"),
+            sex,
+            born: t,
+            traits,
+            body,
+            skill: 0.0,
+            district: m.district.clone(),
+            profession: None,
+            wage_minor: 0,
+            cash_minor: 0,
+            owns_home: false,
+            lifestyle: m.lifestyle,
+            citizenship: m.citizenship.clone(),
+            languages,
+            mother: Some(mom),
+            father: m.pregnant.map(|(_, f)| f),
+        }
+    }
+
+    /// What a person leaves behind goes to the partner and the children (parents if there are
+    /// none): cash and deposits less debts.
+    fn estate(&mut self, t: SimTime, id: ResidentId) -> Result<()> {
+        let r = &self.world.residents[&id];
+        let net = r.cash_minor.max(0) + r.deposit_minor - r.loans.iter().map(|l| l.principal_minor).sum::<i64>();
+        if net <= 0 {
+            return Ok(());
+        }
+        let alive = |x: &ResidentId| self.world.residents.get(x).is_some_and(|y| y.alive && *x != id);
+        let partner = r.partner.filter(alive);
+        let kids: Vec<ResidentId> = r.children.iter().copied().filter(alive).collect();
+        let parents: Vec<ResidentId> = [r.mother, r.father].into_iter().flatten().filter(alive).collect();
+        let mut transfers: Vec<(ResidentId, i64)> = vec![];
+        let (partner_share, rest) = match (partner, kids.is_empty()) {
+            (Some(_), true) => (net, 0),
+            (Some(_), false) => (net / 2, net - net / 2),
+            (None, _) => (0, net),
+        };
+        if let Some(p) = partner {
+            transfers.push((p, partner_share));
+        }
+        let others = if !kids.is_empty() { kids } else if partner.is_none() { parents } else { vec![] };
+        if !others.is_empty() && rest > 0 {
+            let each = rest / others.len() as i64;
+            for h in &others {
+                transfers.push((*h, each));
+            }
+        }
+        if !transfers.is_empty() {
+            self.emit(t, Event::Estate { from: id, transfers })?;
+        }
+        Ok(())
+    }
+
     /// Students pay tuition and move a month closer to the diploma; those who cannot pay drop out.
     fn study_step(&mut self, t: SimTime) -> Result<()> {
         let infl = self.pack.inflation_at(t);
@@ -563,6 +729,9 @@ impl Sim {
         let seed = self.world.seed;
         for id in self.world.alive_ids() {
             let r = self.world.residents[&id].clone();
+            if r.age(t) < 18 {
+                continue;
+            }
             let country = self.pack.country_of_city(&r.city).to_string();
 
             // 1. Decisions.
@@ -655,6 +824,9 @@ impl Sim {
         let infl = self.pack.inflation_at(t);
         let seed = self.world.seed;
         for id in self.world.alive_ids() {
+            if self.world.residents[&id].age(t) < 18 {
+                continue;
+            }
             let (city, district, lifestyle, mut cash, away) = {
                 let r = &self.world.residents[&id];
                 (r.city.clone(), r.district.clone(), r.lifestyle, r.cash_minor, r.away_now(t).is_some())
@@ -777,6 +949,6 @@ impl Sim {
         languages.insert("en".to_string(), ((0.05 + 0.5 * rng.f64()) * (1.0 - age_f / 120.0)).max(0.0) as f32);
         let citizenship = "UA".to_string();
 
-        Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages }
+        Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother: None, father: None }
     }
 }

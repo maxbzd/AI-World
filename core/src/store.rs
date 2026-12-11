@@ -169,6 +169,8 @@ impl Store {
                 OR (kind = 'action_resolved' AND (payload LIKE '%\"type\":\"found_business\"%' OR payload LIKE '%\"type\":\"stake\"%'
                     OR payload LIKE '%\"type\":\"move_city\"%' OR payload LIKE '%\"type\":\"employ\"%' OR payload LIKE '%\"type\":\"post\"%'
                     OR payload LIKE '%\"type\":\"couple\"%' OR payload LIKE '%\"type\":\"uncouple\"%'))
+                OR (kind = 'born' AND payload NOT LIKE '%\"mother\":null%')
+                OR kind = 'estate'
                 OR (kind = 'effects' AND payload LIKE '%\"type\":\"uncouple\"%')
                 ORDER BY seq DESC LIMIT ?1) ORDER BY seq",
         )?;

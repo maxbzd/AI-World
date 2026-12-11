@@ -199,6 +199,7 @@ fn main() -> Result<()> {
                 relationship: String::new(),
                 bank: vec![],
                 career: vec![],
+                family: vec![],
             };
             for mind in &minds {
                 for i in 0..repeat {

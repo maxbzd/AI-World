@@ -123,6 +123,10 @@ impl Mind for MockMind {
                 c.push(("enroll in university".into(), 0.08));
             }
         }
+        if v.age >= 22 && v.age <= 40 && (v.relationship.starts_with("In a relationship") || v.relationship.starts_with("Married")) {
+            c.push(("plan to have a baby".into(), 0.12 + 0.2 * t.agreeableness as f64));
+            c.push(("hold off on having children".into(), 0.05 + 0.1 * t.openness as f64));
+        }
         if v.job.is_some() && v.mood > 45.0 {
             c.push(("ask my boss for a raise".into(), 0.12 + 0.25 * t.conscientiousness as f64));
         }
@@ -307,6 +311,12 @@ impl MockMind {
             let topic = s.rsplit("about ").next().unwrap_or("daily life").trim().to_string();
             let mood = if v.mood > 60.0 { "feeling good" } else { "a slow week" };
             return vec![Primitive::Post { text: format!("{} in Kyiv: {mood}, thinking about {topic}.", v.date), topic }];
+        }
+        if s.starts_with("plan to have a baby") {
+            return vec![Primitive::PlanFamily { want: true }];
+        }
+        if s.starts_with("hold off on having children") {
+            return vec![Primitive::PlanFamily { want: false }];
         }
         if s.starts_with("enroll in a course") {
             return vec![Primitive::Enroll { program: "course".into() }];
