@@ -771,7 +771,7 @@ fn real_history_reaches_the_world() {
     let called = w.residents.values().filter(|r| r.deployed).count();
     assert!(called > 0, "some men are mobilised");
     for r in w.residents.values().filter(|r| r.deployed && r.alive) {
-        assert!(r.sex == Sex::Male && r.profession.as_deref() == Some("military"));
+        assert!(r.sex == Sex::Male && r.profession.as_deref() == Some("military"), "deployed resident {} {:?} sex {:?} profession {:?} employer {:?} city {}", r.id, r.name, r.sex, r.profession, r.employer, r.city);
     }
     let mut left_after_ban = 0;
     let ukraine = pack();

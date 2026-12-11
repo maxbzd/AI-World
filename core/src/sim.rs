@@ -1258,7 +1258,8 @@ impl Sim {
         let seed = self.world.seed;
         for id in self.world.alive_ids() {
             let r = self.world.residents[&id].clone();
-            if r.age(t) < 18 {
+            // A man in the army has no paperwork to lose while he serves.
+            if r.age(t) < 18 || r.deployed {
                 continue;
             }
             let country = self.pack.country_of_city(&r.city).to_string();
