@@ -343,3 +343,19 @@ async fn news_and_exchange_endpoints() {
     assert!(j["companies"].is_array() && j["index"]["level"].is_number() && j["market"]["market_cap"].is_number());
     assert_eq!(http(s.port, "GET", "/api/company/999", None, &[]).await.status, 404);
 }
+
+#[tokio::test]
+async fn adding_a_real_person_over_http() {
+    let s = start().await;
+    let ok = r#"{"name":"Максим Тестовый","sex":"male","age":34,"district":"podilskyi","profession":"software_developer","about":"Люблю шахматы и бег по утрам."}"#;
+    let r = http(s.port, "POST", "/api/people", Some(ok), &[("Content-Type", "application/json")]).await;
+    assert_eq!(r.status, 200, "{}", String::from_utf8_lossy(&r.body));
+    let id = r.json()["id"].as_u64().unwrap();
+    let d = http(s.port, "GET", &format!("/api/resident/{id}"), None, &[]).await.json();
+    assert_eq!(d["name"], "Максим Тестовый");
+    assert!(d["biography"].as_str().unwrap().contains("шахмат"));
+    for bad in [r#"{"name":"","sex":"male","age":30}"#, r#"{"name":"X","sex":"robot","age":30}"#, r#"{"name":"X","sex":"male","age":5}"#, r#"{"sex":"male"}"#] {
+        let r = http(s.port, "POST", "/api/people", Some(bad), &[("Content-Type", "application/json")]).await;
+        assert_eq!(r.status, 400, "{bad}");
+    }
+}

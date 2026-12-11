@@ -671,6 +671,10 @@ impl Judge<'_> {
     /// A crime: the dice are rolled here (success, being caught, the sentence). Failing means arrest;
     /// succeeding may still come to light later, through the monthly step.
     fn commit_crime(&self, c: &Ctx, rng: &mut Rng, crime: &str, victim: Option<ResidentId>, a: &mut ResolvedAction) {
+        if c.me.real || victim.and_then(|v| c.world.residents.get(&v)).is_some_and(|v| v.real) {
+            a.note = "this storyline is closed: a real person is involved".into();
+            return;
+        }
         let Some(k) = crate::law::crime(crime) else {
             a.note = format!("'{crime}' is not something this world has a name for (theft, fraud, drugs, violence)");
             return;
@@ -1070,6 +1074,10 @@ impl Judge<'_> {
             a.note = "there is no such person".into();
             return;
         };
+        if me.real || t.real {
+            a.note = "romance is not simulated for real people".into();
+            return;
+        }
         let (my_age, their_age) = (me.age(c.at), t.age(c.at));
         if my_age < 18 || their_age < 18 {
             a.note = "only adults date".into();

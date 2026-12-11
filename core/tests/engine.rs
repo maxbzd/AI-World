@@ -817,3 +817,31 @@ fn groups_form_and_bind_people() {
     }
     assert!(sim.store.load_events().unwrap().iter().any(|(_, e)| matches!(e, Event::GroupMonthly { .. })));
 }
+
+#[test]
+fn a_real_person_can_be_added_and_is_protected() {
+    use aiworld_core::sim::PersonSpec;
+    use aiworld_core::casting::CastBrief;
+    let db = tmp("real");
+    let mut sim = Sim::create(&db, pack(), 41, 60, brain()).unwrap();
+    let id = sim
+        .add_person(PersonSpec { name: "Максим Тестовый".into(), sex: Sex::Male, age: 34, district: Some("podilskyi".into()), profession: Some("software_developer".into()), cash_uah: Some(80_000.0), traits: None, about: "Живу на Подоле, работаю программистом, люблю шахматы и бег по утрам.".into(), real: true, brief: CastBrief::Realistic })
+        .unwrap();
+    let me = &sim.world.residents[&id];
+    assert!(me.real && me.age(sim.world.now) == 34 && me.name == "Максим Тестовый");
+    assert_eq!(me.district, "podilskyi");
+    assert!(me.portrait.is_some(), "a portrait is written at once");
+    assert!(me.portrait.as_ref().unwrap().biography.contains("шахмат"), "the user's own words are in the biography");
+    // Bad input is refused, and the world goes on with the new person in it.
+    assert!(sim.add_person(PersonSpec { name: " ".into(), sex: Sex::Male, age: 30, district: None, profession: None, cash_uah: None, traits: None, about: String::new(), real: true, brief: CastBrief::Realistic }).is_err());
+    sim.run_until(d(2022, 12, 1)).unwrap();
+    let me = &sim.world.residents[&id];
+    assert!(me.alive && !me.deployed, "a real person is not killed or called up");
+    assert!(me.record.is_empty() && me.life.intimate_times == 0 && me.partner.is_none() && me.children.is_empty());
+    assert!(me.conditions.iter().all(|c| !matches!(c.kind.as_str(), "cancer" | "heart_disease" | "diabetes" | "depression")));
+    assert!(me.life.reflections > 20, "the person lives and decides: {}", me.life.reflections);
+    drop(sim);
+    // And the person survives a reopen.
+    let again = Sim::open(&db, pack(), brain()).unwrap();
+    assert!(again.world.residents[&id].real);
+}

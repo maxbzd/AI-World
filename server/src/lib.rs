@@ -272,6 +272,23 @@ async fn api_company(State(s): State<AppState>, axum::extract::Path(id): axum::e
     Ok(Json(s.query(Box::new(move |sim| adapter::company(sim, id).map_err(|e| (StatusCode::NOT_FOUND, e)))).await?))
 }
 
+/// Adds a person from real life (see `adapter::add_person`).
+async fn api_add_person(State(s): State<AppState>, body: Result<Json<Value>, axum::extract::rejection::JsonRejection>) -> Result<Json<Value>, ApiError> {
+    let Json(body) = body.map_err(|e| ApiError(StatusCode::BAD_REQUEST, e.body_text()))?;
+    if s.running.load(Ordering::SeqCst) {
+        return Err(ApiError(StatusCode::CONFLICT, "a run is in progress; try again when it finishes".into()));
+    }
+    let before = s.db(events_db::last_seq).await?;
+    let out = s.query(Box::new(move |sim| adapter::add_person(sim, &body).map_err(|e| (StatusCode::BAD_REQUEST, e)))).await?;
+    let (evs, last) = s.db(move |db| events_db::events_after(db, before, WS_CHUNK)).await?;
+    if !evs.is_empty() {
+        s.publish(json!({"type": "events", "events": evs, "last_seq": last}));
+    }
+    let world = s.snapshot().await?;
+    s.publish(json!({"type": "state", "world": world}));
+    Ok(Json(out))
+}
+
 async fn api_not_found() -> ApiError {
     ApiError(StatusCode::NOT_FOUND, "no such API endpoint".into())
 }
@@ -359,6 +376,7 @@ pub fn build_app(cfg: &Config) -> anyhow::Result<Router> {
         .route("/api/stats", get(api_stats))
         .route("/api/resident/{id}", get(api_resident))
         .route("/api/god", post(api_god))
+        .route("/api/people", post(api_add_person))
         .route("/api/news", get(api_news))
         .route("/api/exchange", get(api_exchange))
         .route("/api/company/{id}", get(api_company))

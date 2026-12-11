@@ -121,6 +121,7 @@ mod tests {
             unsolved: vec![],
             works: vec![],
             deployed: false,
+            real: false,
         }
     }
 

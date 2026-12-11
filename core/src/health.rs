@@ -56,7 +56,11 @@ pub fn onsets(r: &Resident, now: SimTime, rng: &mut Rng) -> Vec<Condition> {
     let frailty = 1.0 + (60.0 - r.body.health as f64).max(0.0) / 40.0;
     let has = |id: &str| r.conditions.iter().any(|c| c.kind == id);
     let mut out = vec![];
+    let real = r.real;
     let mut try_kind = |id: &str, p: f64, sev: u8, rng: &mut Rng| {
+        if real && matches!(id, "cancer" | "heart_disease" | "diabetes" | "depression") {
+            return;
+        }
         if !has(id) && rng.chance(p.min(0.6)) {
             out.push(Condition { kind: id.to_string(), severity: sev, since: now, chronic: kind(id).map(|k| k.chronic).unwrap_or(false), treated_until: None });
         }

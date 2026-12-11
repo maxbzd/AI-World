@@ -55,6 +55,9 @@ pub struct CharacterRequest {
     pub languages: Vec<(String, f32)>,
     pub date: String,
     pub brief: CastBrief,
+    /// What the user wrote about a real person; to be taken as true.
+    #[serde(default)]
+    pub about: String,
 }
 
 /// Keeps the cast inside the brief and the numbers inside their ranges.
@@ -173,6 +176,7 @@ pub fn character_prompts(req: &CharacterRequest) -> (String, String) {
         r#"You are a master novelist and character designer casting the residents of a hyper-realistic life simulation set in Kyiv, Ukraine, at the start of 2019. You write one person at a time, in extraordinary concrete detail: nothing generic, nothing a hundred people could share. Use real Kyiv geography, streets, schools, universities, foods, habits and the realities of Ukrainian life in 2019. {brief} Respect the facts you are given (name, sex, age, district, profession, income, personality scores): your portrait must fit them and deepen them. Reply with ONE JSON object and nothing else. EVERY text value, including every appearance, mind, personality and daily-life field and every list item, must be written in RUSSIAN (never English); the only English field is "essence", which is ENGLISH and goes first after the headline. Schema: {{"headline": one striking line, "essence": 90-130 words in first person English, written as the person would describe themself to a stranger they trust: who they are, how they look and carry themself, how they talk, what drives and scares them, what they want this year (this is what the person's own mind will read every day), "biography": 3 rich paragraphs (700-1000 characters in total at least), "appearance": {{"height_cm": number, "build", "hair", "eyes", "skin", "face", "style", "voice", "distinguishing", "attractiveness": 0-100}}, "mind": {{"intelligence": 0-100, "talents": [3-5 items], "education", "learning_style", "way_of_thinking"}}, "personality": {{"summary", "temperament", "values": [3-5], "fears": [2-3], "dreams": [2-3], "flaws": [2-4], "quirks": [3-4], "humor", "speech_style"}}, "history": {{"childhood", "family", "education_path", "career", "turning_points": [3-5 dated events]}}, "daily_life": {{"home", "habits": [4-6], "hobbies": [3-5], "tastes", "wardrobe"}}, "relationships": {{"love_life", "friends", "family_members": [named relatives with one line each]}}, "secrets": [1-3], "goals": {{"short_term": [2-3], "long_term": [2-3]}}}}. Give every named relative and friend a plausible Ukrainian name. Every section is a direct key of the one top-level object; never wrap sections in extra braces or arrays. The JSON must be strictly valid. Do not mention that this is a simulation."#
     );
     let t = &req.traits;
+    let about = if req.about.trim().is_empty() { String::new() } else { format!("\nA REAL PERSON, described by someone who knows them. Treat every fact below as true, keep the portrait faithful to it, invent only what it leaves open, and be kind and respectful (no humiliating details, no scandal, nothing sexual, no illness or crime):\n{}\n", req.about.trim()) };
     let lvl = |x: f32| if x < 0.35 { "low" } else if x < 0.65 { "medium" } else { "high" };
     let user = format!(
         "Write the portrait of this person.
@@ -183,7 +187,7 @@ Lives in: {}, district {}
 Work: {}; monthly pay about {:.0} UAH; savings about {:.0} UAH; {}
 Personality scores: openness {}, conscientiousness {}, extraversion {}, agreeableness {}, neuroticism {}
 Languages: {}
-Person number: {} (make them unlike anyone else you might write).",
+Person number: {} (make them unlike anyone else you might write).{}",
         req.name,
         if req.sex == Sex::Male { "male" } else { "female" },
         req.age,
@@ -200,7 +204,8 @@ Person number: {} (make them unlike anyone else you might write).",
         lvl(t.agreeableness),
         lvl(t.neuroticism),
         req.languages.iter().map(|(l, v)| format!("{l} {:.0}%", v * 100.0)).collect::<Vec<_>>().join(", "),
-        req.id
+        req.id,
+        about
     );
     (system, user)
 }
@@ -376,6 +381,7 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
     );
     let _ = she_he;
 
+    let biography = if req.about.trim().is_empty() { biography } else { format!("{} {}", req.about.trim(), biography) };
     normalize(
         Portrait {
             headline: format!("{}, {} лет: {} ум, {}", req.name, req.age, intel_word, face),
@@ -433,7 +439,7 @@ mod tests {
             id, name: "Олена Мороз".into(), sex: Sex::Female, age: 31, city: "kyiv".into(), district: "podilskyi".into(), district_name: "Podilskyi".into(),
             profession: Some("teacher".into()), wage_uah: 12000.0, cash_uah: 30000.0, owns_home: false,
             traits: Traits { openness: 0.7, conscientiousness: 0.4, extraversion: 0.3, agreeableness: 0.6, neuroticism: 0.7 },
-            languages: vec![("uk".into(), 1.0)], date: "2019-01-01".into(), brief,
+            languages: vec![("uk".into(), 1.0)], date: "2019-01-01".into(), brief, about: String::new(),
         }
     }
 

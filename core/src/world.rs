@@ -152,6 +152,9 @@ pub struct Resident {
     /// Serving in the army (called up): no civilian decisions, no job.
     #[serde(default)]
     pub deployed: bool,
+    /// A real person added by the user: no romance counters, crime, serious illness, death or call-up.
+    #[serde(default)]
+    pub real: bool,
 }
 
 fn default_credit() -> f32 {
@@ -765,7 +768,7 @@ impl World {
                 self.start = *start;
                 self.now = *start;
             }
-            Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother, father } => {
+            Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother, father, real } => {
                 self.residents.insert(
                     *id,
                     Resident {
@@ -821,6 +824,7 @@ impl World {
                         studying: None,
                         job_since: None,
                         last_raise: None,
+                        real: *real,
                         mother: *mother,
                         father: *father,
                         children: vec![],

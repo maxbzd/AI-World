@@ -48,6 +48,9 @@ pub enum Event {
         mother: Option<ResidentId>,
         #[serde(default)]
         father: Option<ResidentId>,
+        /// A real person the user added: protected from the darkest storylines.
+        #[serde(default)]
+        real: bool,
     },
     Reflected { id: ResidentId, reason: WakeReason, thought: String, intents: Vec<String> },
     ActionResolved { id: ResidentId, intent: String, actions: Vec<ResolvedAction> },

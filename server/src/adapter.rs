@@ -241,3 +241,28 @@ pub fn news(sim: &Sim, limit: usize, min_importance: u64) -> Result<Value, Strin
         .collect();
     Ok(json!({"date": sim.world.now.date_string(), "items": items}))
 }
+
+/// Adds a person from real life. Body: `{"name","sex":"female|male","age","district"?,"profession"?,"cash_uah"?,"about"?,"real"?:true}`.
+pub fn add_person(sim: &mut Sim, body: &Value) -> Result<Value, String> {
+    let name = body.get("name").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    let sex = match body.get("sex").and_then(|v| v.as_str()).unwrap_or("").to_lowercase().as_str() {
+        "female" | "f" => aiworld_core::model::Sex::Female,
+        "male" | "m" => aiworld_core::model::Sex::Male,
+        _ => return Err("sex must be \"female\" or \"male\"".into()),
+    };
+    let age = body.get("age").and_then(|v| v.as_u64()).ok_or("age is required")? as u32;
+    let spec = aiworld_core::sim::PersonSpec {
+        name,
+        sex,
+        age,
+        district: body.get("district").and_then(|v| v.as_str()).map(String::from),
+        profession: body.get("profession").and_then(|v| v.as_str()).map(String::from),
+        cash_uah: body.get("cash_uah").and_then(|v| v.as_f64()),
+        traits: None,
+        about: body.get("about").and_then(|v| v.as_str()).unwrap_or("").chars().take(4000).collect(),
+        real: body.get("real").and_then(|v| v.as_bool()).unwrap_or(true),
+        brief: aiworld_core::casting::CastBrief::Realistic,
+    };
+    let id = sim.add_person(spec).map_err(|e| format!("{e:#}"))?;
+    Ok(json!({"ok": true, "id": id, "date": sim.world.now.date_string()}))
+}

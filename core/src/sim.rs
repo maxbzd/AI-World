@@ -49,6 +49,23 @@ pub struct RunStats {
     pub events: u64,
 }
 
+/// A person to add to the world.
+#[derive(Clone, Debug)]
+pub struct PersonSpec {
+    pub name: String,
+    pub sex: Sex,
+    pub age: u32,
+    pub district: Option<String>,
+    pub profession: Option<String>,
+    pub cash_uah: Option<f64>,
+    pub traits: Option<Traits>,
+    /// Free text from the user: who this is.
+    pub about: String,
+    /// A real person (protected) rather than an invented one.
+    pub real: bool,
+    pub brief: crate::casting::CastBrief,
+}
+
 pub struct Sim {
     pub world: World,
     pub store: Store,
@@ -226,6 +243,72 @@ impl Sim {
         Ok(())
     }
 
+    /// Adds a person from real life: the facts are the user's, the portrait is written (by the
+    /// casting model, or by rules without one) to fit them. Real people are protected: no romance
+    /// counters, crime, serious illness, death or call-up.
+    pub fn add_person(&mut self, spec: PersonSpec) -> Result<ResidentId> {
+        let name = spec.name.trim().to_string();
+        if name.is_empty() || spec.age < 14 || spec.age > 100 {
+            bail!("a person needs a name and an age between 14 and 100");
+        }
+        let id = self.world.residents.keys().next_back().copied().unwrap_or(0) + 1;
+        let mut ev = self.generate_resident(id);
+        let now = self.world.now;
+        if let Event::Born { name: n, sex, born, district, profession, wage_minor, cash_minor, traits, real, .. } = &mut ev {
+            *n = name.clone();
+            *sex = spec.sex;
+            const YEAR_MIN: i64 = 525_960;
+            *born = SimTime(now.0 - spec.age as i64 * YEAR_MIN - (id as i64 * 7919) % YEAR_MIN);
+            if let Some(d) = spec.district.as_deref().and_then(|d| self.pack.district(d)) {
+                *district = d.id.clone();
+            }
+            if let Some(p) = spec.profession.as_deref().and_then(|p| self.pack.profession(p)) {
+                *profession = Some(p.id.clone());
+                *wage_minor = uah_to_minor(p.wage_median);
+            }
+            if let Some(c) = spec.cash_uah {
+                *cash_minor = uah_to_minor(c.max(0.0));
+            }
+            let t = spec.traits.unwrap_or(*traits);
+            *traits = Traits { openness: t.openness.clamp(0.02, 0.98), conscientiousness: t.conscientiousness.clamp(0.02, 0.98), extraversion: t.extraversion.clamp(0.02, 0.98), agreeableness: t.agreeableness.clamp(0.02, 0.98), neuroticism: t.neuroticism.clamp(0.02, 0.98) };
+            *real = spec.real;
+        }
+        self.store.begin()?;
+        self.emit(now, ev)?;
+        self.store.commit()?;
+        // The portrait: written from the user's description. A failing model leaves the person
+        // cast later by `cast`; the person is already in the world.
+        let r = &self.world.residents[&id];
+        let req = crate::casting::CharacterRequest {
+            id,
+            name: r.name.clone(),
+            sex: r.sex,
+            age: r.age(now),
+            city: r.city.clone(),
+            district: r.district.clone(),
+            district_name: self.pack.district(&r.district).map(|d| d.name.clone()).unwrap_or_default(),
+            profession: r.profession.clone(),
+            wage_uah: r.wage_minor as f64 / 100.0,
+            cash_uah: r.cash_minor as f64 / 100.0,
+            owns_home: r.owns_home,
+            traits: r.traits,
+            languages: r.languages.iter().map(|(k, v)| (k.clone(), *v)).collect(),
+            date: now.date_string(),
+            brief: spec.brief,
+            about: spec.about.clone(),
+        };
+        if let Ok(mut portrait) = self.brain.create_character(&self.store, &req) {
+            if !spec.about.trim().is_empty() && portrait.biography.len() < 400 {
+                portrait.biography = format!("{} {}", spec.about.trim(), portrait.biography);
+            }
+            self.store.begin()?;
+            self.emit(now, Event::Portrait { id, portrait })?;
+            self.store.commit()?;
+        }
+        self.schedule_new_teens(now);
+        Ok(id)
+    }
+
     /// Gives every living resident without a portrait a full character, written by the casting
     /// model. Each portrait is committed as soon as it exists, so a long casting that fails or is
     /// stopped keeps everyone cast so far and continues where it left off.
@@ -254,6 +337,7 @@ impl Sim {
                 languages: r.languages.iter().map(|(k, v)| (k.clone(), *v)).collect(),
                 date: self.world.now.date_string(),
                 brief,
+                about: String::new(),
             };
             let name = r.name.clone();
             let portrait = self.brain.create_character(&self.store, &req)?;
@@ -385,7 +469,7 @@ impl Sim {
                 ill += 0.004;
             }
             let hazard = hazard + ill;
-            let monthly = 1.0 - libm::pow(1.0 - hazard.min(0.99), 1.0 / 12.0);
+            let monthly = if now_r.real { 0.0 } else { 1.0 - libm::pow(1.0 - hazard.min(0.99), 1.0 / 12.0) };
             if rng.chance(monthly) {
                 let cause = if self.world.residents[&id].deployed && rng.chance(0.7) { "killed in action" } else { "natural causes" };
                 self.emit(t, Event::Died { id, cause: cause.into() })?;
@@ -728,7 +812,7 @@ impl Sim {
             .world
             .residents
             .values()
-            .filter(|r| r.alive && r.sex == Sex::Female && r.pregnant.is_none() && r.marital.paired() && (18..=44).contains(&r.age(t)))
+            .filter(|r| r.alive && !r.real && r.sex == Sex::Female && r.pregnant.is_none() && r.marital.paired() && (18..=44).contains(&r.age(t)))
             .filter_map(|r| r.partner.map(|p| (r.id, p)))
             .filter(|(_, p)| self.world.residents.get(p).is_some_and(|x| x.alive && x.sex == Sex::Male))
             .collect();
@@ -815,6 +899,7 @@ impl Sim {
             languages,
             mother: Some(mom),
             father: m.pregnant.map(|(_, f)| f),
+            real: false,
         }
     }
 
@@ -1135,6 +1220,6 @@ impl Sim {
         languages.insert("en".to_string(), ((0.05 + 0.5 * rng.f64()) * (1.0 - age_f / 120.0)).max(0.0) as f32);
         let citizenship = "UA".to_string();
 
-        Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother: None, father: None }
+        Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother: None, father: None, real: false }
     }
 }

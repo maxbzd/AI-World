@@ -104,7 +104,7 @@ pub fn exit_ban(r: &Resident, now: SimTime) -> bool {
 
 /// Monthly chance that a man of fighting age in Ukraine is called up (an estimate).
 pub fn mobilization_chance(r: &Resident, t: SimTime) -> f64 {
-    if !war(t) || r.sex != Sex::Male || !(25..=60).contains(&r.age(t)) || r.citizenship != "UA" || r.body.health < 45.0 {
+    if r.real || !war(t) || r.sex != Sex::Male || !(25..=60).contains(&r.age(t)) || r.citizenship != "UA" || r.body.health < 45.0 {
         return 0.0;
     }
     // A wave of volunteers in the first two months, then call-ups at a steady pace.

@@ -74,6 +74,37 @@ enum Cmd {
         #[command(flatten)]
         m: MindArgs,
     },
+    /// Добавить в мир человека из реальной жизни: вы описываете его, модель пишет портрет и играет за него
+    AddPerson {
+        #[arg(long)]
+        db: PathBuf,
+        #[arg(long, default_value = "data/world/kyiv-2019")]
+        pack: PathBuf,
+        #[arg(long)]
+        name: String,
+        /// female или male
+        #[arg(long)]
+        sex: String,
+        #[arg(long)]
+        age: u32,
+        /// Район (например podilskyi)
+        #[arg(long)]
+        district: Option<String>,
+        /// Профессия из пакета данных (например software_developer)
+        #[arg(long)]
+        profession: Option<String>,
+        /// Деньги, грн
+        #[arg(long)]
+        cash: Option<f64>,
+        /// Кто это: рассказ своими словами (факты считаются верными)
+        #[arg(long, default_value = "")]
+        about: String,
+        /// Придуманный персонаж, а не реальный человек (без защитного режима)
+        #[arg(long)]
+        invented: bool,
+        #[command(flatten)]
+        m: MindArgs,
+    },
     /// Прокрутить мир вперёд (до даты, на N месяцев или на N дней)
     Run {
         #[arg(long)]
@@ -222,6 +253,22 @@ fn main() -> Result<()> {
                     println!("{u:?}");
                 }
             }
+        }
+        Cmd::AddPerson { db, pack, name, sex, age, district, profession, cash, about, invented, m } => {
+            let pack = Pack::load(&pack)?;
+            let sex = match sex.to_lowercase().as_str() {
+                "female" | "f" | "ж" | "женщина" => Sex::Female,
+                "male" | "m" | "м" | "мужчина" => Sex::Male,
+                other => bail!("пол: female или male, а не '{other}'"),
+            };
+            let mut minds = build_minds(&m, &pack)?;
+            let mut b = Brain::new(Box::new(MockMind), CacheMode::Record);
+            b.set_caster(minds.remove(0));
+            let mut sim = Sim::open(&db, pack, b)?;
+            let id = sim.add_person(aiworld_core::sim::PersonSpec { name, sex, age, district, profession, cash_uah: cash, traits: None, about, real: !invented, brief: aiworld_core::casting::CastBrief::Realistic })?;
+            let r = &sim.world.residents[&id];
+            println!("Добавлен: #{id} {} ({} лет){}", r.name, r.age(sim.world.now), if r.real { ", реальный человек: защитный режим" } else { "" });
+            println!("Портрет: {}", if r.portrait.is_some() { "написан" } else { "не написан (запустите cast)" });
         }
         Cmd::Cast { db, pack, brief, limit, m } => {
             let pack = Pack::load(&pack)?;
