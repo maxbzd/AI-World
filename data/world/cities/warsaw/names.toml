@@ -1,0 +1,91 @@
+# Warsaw name pools. No public Warsaw ranking for the 1960–2000 birth cohort was verified.
+# The main arrays use national 2019 PESEL counts of living people across all birth years.
+
+# source: https://api.dane.gov.pl/media/resources/20190719/IMIONA_KOBIET.csv
+female = [
+    "Anna", "Maria", "Katarzyna", "Małgorzata", "Agnieszka", "Barbara",
+    "Ewa", "Krystyna", "Elżbieta", "Magdalena", "Joanna", "Zofia",
+    "Aleksandra", "Monika", "Teresa", "Danuta", "Natalia", "Karolina",
+    "Marta", "Beata", "Julia", "Dorota", "Janina", "Jadwiga",
+    "Halina", "Jolanta", "Irena", "Alicja", "Grażyna", "Iwona",
+    "Paulina", "Justyna", "Bożena", "Zuzanna", "Urszula", "Wiktoria",
+    "Renata", "Helena", "Sylwia", "Agata", "Hanna", "Patrycja",
+    "Izabela", "Maja", "Aneta", "Emilia", "Weronika", "Ewelina",
+    "Marianna", "Oliwia", "Stanisława", "Martyna", "Klaudia", "Marzena",
+    "Gabriela", "Dominika", "Kinga", "Edyta", "Wiesława", "Kamila",
+]
+
+# source: https://api.dane.gov.pl/media/resources/20190719/IMIONA_M%C4%98SKIE.csv
+male = [
+    "Piotr", "Krzysztof", "Andrzej", "Tomasz", "Jan", "Paweł",
+    "Michał", "Marcin", "Stanisław", "Jakub", "Adam", "Marek",
+    "Łukasz", "Grzegorz", "Mateusz", "Wojciech", "Mariusz", "Dariusz",
+    "Zbigniew", "Jerzy", "Maciej", "Rafał", "Robert", "Józef",
+    "Kamil", "Jacek", "Tadeusz", "Dawid", "Ryszard", "Szymon",
+    "Kacper", "Janusz", "Bartosz", "Jarosław", "Mirosław", "Sławomir",
+    "Henryk", "Artur", "Sebastian", "Damian", "Patryk", "Kazimierz",
+    "Przemysław", "Daniel", "Karol", "Roman", "Marian", "Wiesław",
+    "Antoni", "Filip", "Adrian", "Arkadiusz", "Aleksander", "Dominik",
+    "Bartłomiej", "Leszek", "Franciszek", "Waldemar", "Mikołaj", "Zdzisław",
+]
+
+# source: https://api.dane.gov.pl/media/resources/20190813/nazwiska_%C5%BCe%C5%84skie.csv | https://api.dane.gov.pl/media/resources/20190813/nazwiska_m%C4%99skie.xlsx
+# Counts from both files are added for identical spellings. Distinct gendered forms retain their own spelling.
+surname = [
+    "Nowak", "Wójcik", "Kowalczyk", "Woźniak", "Kowalska", "Kowalski",
+    "Mazur", "Krawczyk", "Kaczmarek", "Wiśniewska", "Zając", "Wiśniewski",
+    "Król", "Wieczorek", "Wróbel", "Kamińska", "Lewandowska", "Kamiński",
+    "Adamczyk", "Stępień", "Dudek", "Zielińska", "Lewandowski", "Zieliński",
+    "Szymańska", "Pawlak", "Dąbrowska", "Sikora", "Szymański", "Walczak",
+    "Dąbrowski", "Michalak", "Szewczyk", "Baran", "Pietrzak", "Kozłowska",
+    "Marciniak", "Kozłowski", "Duda", "Bąk", "Włodarczyk", "Wilk",
+    "Jankowska", "Jankowski", "Kwiatkowska", "Wojciechowska", "Lis", "Kwiatkowski",
+    "Wojciechowski", "Mazurek", "Kubiak", "Kołodziej", "Piotrowska", "Piotrowski",
+    "Kaźmierczak", "Grabowska", "Grabowski", "Sobczak", "Krupa", "Pawłowska",
+    "Michalska", "Pawłowski", "Mróz", "Michalski", "Szulc", "Kaczmarczyk",
+    "Szymczak", "Błaszczyk", "Kania", "Janik", "Jabłońska", "Szczepaniak",
+    "Nowakowska", "Kozak", "Majewska", "Jabłoński", "Mucha", "Mikołajczyk",
+    "Nowakowski", "Kozioł",
+]
+
+# Ukrainian community proxy. Migration research places Warsaw and Mazowieckie at the
+# centre of pre-2022 immigration and identifies Ukrainians as Poland's leading immigrant group.
+# A complete 2019 Warsaw nationality ranking and names by nationality were not verified.
+# source: https://www.intereconomics.eu/contents/year/2022/number/3/article/the-war-in-ukraine-and-migration-to-poland-outlook-and-challenges.html
+[minority_ukrainian]
+# Given names are attested Ukrainian spellings in alphabetical order. No Warsaw frequency series was available.
+# source: https://en.wiktionary.org/wiki/Category:Ukrainian_female_given_names
+female = [
+    "Аліна", "Алла", "Анастасія", "Ангеліна", "Анна", "Антоніна",
+    "Богдана", "Валентина", "Валерія", "Вероніка", "Вікторія", "Віра",
+    "Владислава", "Галина", "Ганна", "Дарина", "Діана", "Євгенія",
+    "Єлизавета", "Інна", "Ірина", "Катерина", "Лариса", "Лідія",
+    "Лілія", "Любов", "Людмила", "Марина", "Марія", "Марта",
+    "Надія", "Наталія", "Ніна", "Оксана", "Олександра", "Олена",
+    "Ольга", "Руслана", "Світлана", "Софія",
+]
+
+# source: https://en.wiktionary.org/wiki/Category:Ukrainian_male_given_names
+male = [
+    "Анатолій", "Андрій", "Антон", "Артем", "Артур", "Богдан",
+    "Борис", "Вадим", "Валентин", "Валерій", "Василь", "Віктор",
+    "Віталій", "Владислав", "Володимир", "Геннадій", "Георгій", "Гліб",
+    "Григорій", "Данило", "Денис", "Дмитро", "Едуард", "Євген",
+    "Іван", "Ігор", "Ілля", "Кирило", "Костянтин", "Леонід",
+    "Максим", "Микола", "Михайло", "Олег", "Олександр", "Олексій",
+    "Павло", "Петро", "Роман", "Сергій",
+]
+
+# source: https://ridni.org/karta/
+# Frequency in the Ridni Ukrainian surname database. The site does not date this ranking or identify Warsaw residents.
+surname = [
+    "Прізвище", "Мельник", "Шевченко", "Коваленко", "Бондаренко", "Бойко",
+    "Ткаченко", "Кравченко", "Ковальчук", "Коваль", "Олійник", "Шевчук",
+    "Поліщук", "Іванова", "Ткачук", "Савченко", "Бондар", "Марченко",
+    "Руденко", "Мороз", "Лисенко", "Петренко", "Клименко", "Павленко",
+    "Кравчук", "Іванов", "Кузьменко", "Пономаренко", "Савчук", "Василенко",
+    "Левченко", "Харченко", "Сидоренко", "Карпенко", "Гаврилюк", "Швець",
+    "Мельничук", "Попова", "Романюк", "Панченко", "Юрченко", "Мазур",
+    "Хоменко", "Попович", "Павлюк", "Кушнір", "Литвиненко", "Мартинюк",
+    "Гончаренко", "Приходько",
+]
