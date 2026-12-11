@@ -188,8 +188,31 @@ impl Mind for MockMind {
         if v.cash_uah > 100_000.0 && v.appearance < 45.0 {
             c.push(("get a nose job (rhinoplasty)".into(), 0.1 + 0.3 * t.openness as f64));
         }
-        if v.cash_uah > 200_000.0 && !has("car_used") {
-            c.push(("buy a used car".into(), 0.15));
+        let cars: Vec<u32> = v.assets.iter().filter_map(|l| l.strip_prefix("Car #")).filter_map(|r| r.split(':').next()?.parse().ok()).collect();
+        let props: Vec<(u32, bool, bool)> = v.assets.iter().filter_map(|l| {
+            let id = l.strip_prefix("Property #")?.split(':').next()?.parse().ok()?;
+            Some((id, l.contains("not let"), l.contains("flat in")))
+        }).collect();
+        if v.age >= 21 && v.job.is_some() && cars.is_empty() && v.cash_uah > 100_000.0 {
+            c.push(("buy a used car".into(), 0.1 + 0.1 * (v.cash_uah / 600_000.0).min(1.0)));
+        }
+        if v.age >= 25 && v.cash_uah > 1_200_000.0 && cars.len() < 2 && t.openness > 0.4 {
+            c.push(("buy a new car".into(), 0.04 + 0.06 * t.extraversion as f64));
+        }
+        if !cars.is_empty() && v.cash_uah < 2_000.0 && v.cash_uah > -1e9 {
+            c.push(("sell my car".into(), 0.25));
+        }
+        if v.age >= 28 && owns_flat && v.cash_uah > 550_000.0 && props.len() < 3 && t.conscientiousness > 0.4 {
+            c.push(("buy another flat to rent out".into(), 0.04 + 0.08 * t.conscientiousness as f64));
+        }
+        if v.age >= 35 && v.cash_uah > 700_000.0 && props.len() < 3 && t.openness > 0.45 {
+            c.push(("buy a country cottage".into(), 0.03 + 0.05 * t.openness as f64));
+        }
+        if props.iter().any(|(_, free, flat)| *free && *flat) {
+            c.push(("rent out my spare flat".into(), 0.6));
+        }
+        if !props.is_empty() && v.cash_uah < 0.0 {
+            c.push(("sell my property to cover debts".into(), 0.5));
         }
 
         // Work and business.
@@ -571,6 +594,29 @@ impl MockMind {
         }
         if s.contains("rhinoplasty") || s.contains("nose job") {
             return vec![buy("plastic_surgery_rhinoplasty", Tier::Standard)];
+        }
+        if s.starts_with("buy a used car") || s.starts_with("buy a new car") {
+            let used = s.contains("used");
+            let class = if v.cash_uah > 2_500_000.0 { "premium" } else if v.cash_uah > 900_000.0 { "family" } else if v.cash_uah > 300_000.0 { "compact" } else { "mini" };
+            return vec![Primitive::BuyCar { class: class.into(), used }];
+        }
+        if s.starts_with("sell my car") {
+            let id = v.assets.iter().find_map(|l| l.strip_prefix("Car #")?.split(':').next()?.parse().ok());
+            return id.map(|id| vec![Primitive::SellCar { id }]).unwrap_or_default();
+        }
+        if s.starts_with("buy another flat") {
+            return vec![Primitive::BuyProperty { what: "flat".into(), district: v.district.clone() }];
+        }
+        if s.starts_with("buy a country cottage") {
+            return vec![Primitive::BuyProperty { what: "dacha".into(), district: v.district.clone() }];
+        }
+        if s.starts_with("rent out my spare flat") {
+            let id = v.assets.iter().find(|l| l.contains("not let") && l.contains("flat in")).and_then(|l| l.strip_prefix("Property #")?.split(':').next()?.parse().ok());
+            return id.map(|id| vec![Primitive::RentOut { id }]).unwrap_or_default();
+        }
+        if s.starts_with("sell my property") {
+            let id = v.assets.iter().find_map(|l| l.strip_prefix("Property #")?.split(':').next()?.parse().ok());
+            return id.map(|id| vec![Primitive::SellProperty { id }]).unwrap_or_default();
         }
         if has_word(&s, "car") {
             let tier = if v.cash_uah < 300_000.0 { Tier::Budget } else { Tier::Standard };

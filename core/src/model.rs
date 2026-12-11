@@ -218,6 +218,17 @@ pub enum Primitive {
     /// Buy a flat in a district (down payment from cash, a mortgage for the rest if needed).
     BuyHome { district: String },
     SellHome,
+    /// Buy more real estate: a second flat, a house, a cottage, a plot (what: flat | flat2 | house | dacha | land) in a district of the city where the person lives.
+    BuyProperty { what: String, district: String },
+    SellProperty { id: u32 },
+    /// Let a property to tenants, or stop letting it.
+    RentOut { id: u32 },
+    EndRent { id: u32 },
+    /// Live in a property the person owns instead of the current home (the current home, if owned, becomes a property).
+    MoveInto { id: u32 },
+    /// Buy a car (class: mini | compact | family | premium | van), new or used; on credit if the cash is short.
+    BuyCar { class: String, used: bool },
+    SellCar { id: u32 },
     /// Anything else a person might try: the arbiter says what plausibly happens, code bounds it.
     Improvise { wish: String },
     Noop,
@@ -349,6 +360,15 @@ pub enum Delta {
     DepositMove { amount_minor: i64 },
     /// The subject owns a flat worth `value_minor` in a district; `owns: false` sells it.
     Home { owns: bool, value_minor: i64, district: String },
+    PropertyAdd { prop: crate::assets::Property },
+    PropertyDrop { id: u32 },
+    PropertyRent { id: u32, rent_minor: i64, vacant_months: u32 },
+    PropertyValue { id: u32, value_minor: i64 },
+    /// The property becomes the person's home (and the home they had, if owned, becomes a property).
+    MoveIntoProperty { id: u32 },
+    VehicleAdd { v: crate::assets::Vehicle },
+    VehicleDrop { id: u32 },
+    VehicleUpdate { id: u32, value_minor: i64, km: u32, condition: f32, insured: bool },
 }
 
 /// A creative work, in progress (`published` is None) or out.
@@ -504,6 +524,11 @@ pub fn clamp100(x: f32) -> f32 {
 /// kopiykas of the day it moved; the rankings and dossiers read them.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Lifetime {
+    #[serde(default)]
+    pub assets_bought: u32,
+    #[serde(default)]
+    pub assets_sold: u32,
+    #[serde(default)]
     pub earned_wages: i64,
     pub earned_dividends: i64,
     pub earned_creator: i64,

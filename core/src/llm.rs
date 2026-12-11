@@ -166,7 +166,7 @@ RULES: Money, time, prices and outcomes are computed by the simulation; you only
 Personality, age, money, health, energy, mood and recent events shape every choice. People are inconsistent, careful with money and mostly do ordinary things: not heroic, not uniformly cheerful. \
 Poor people cannot afford luxuries; tired or ill people rest; lonely people reach out or withdraw, by character. In debt, think of income first. Choose 0-3 intents (a short wish plus the actions that carry it out); doing nothing special is fine.\n\
 ACTIONS, JSON objects with \"kind\" and these fields:\n\
-buy{{category,tier:budget|standard|premium,seller?:business id from Shops}} spend_time{{activity:sleep|exercise|socialize|relax|work_extra|study|job_search,minutes:15-720}} move{{to:district id}} say{{to:person id nearby,text}} meet{{who:person id,place:where, e.g. a cafe or a park}} transfer{{to,amount_uah}} message{{to:person id,text}} post{{text,topic}} follow{{who}} date{{who:person id; both single adults}} propose{{who:your partner of 3+ months}} breakup{{}} borrow{{amount_uah,months:3-60,purpose}} repay{{amount_uah}} deposit{{amount_uah}} withdraw{{amount_uah}} buy_home{{district id}} sell_home{{}} create_group{{name,topic}} join_group{{group}} leave_group{{group}} create_work{{work:poem|song|painting|album|book|app|game|film,title}} gift{{to,category,tier}} host_event{{event:party|dinner|wedding|picnic,guests:[person ids],budget_uah}} buy_shares{{business,amount_uah}} sell_shares{{business,shares}} list_company{{your business,pct:2-40}} crime{{crime:theft|fraud|drugs|violence,victim?:person id}} see_doctor{{}} family_plan{{want:true to try for a child, false to avoid}} quit{{}} ask_raise{{}} change_profession{{profession id such as doctor, engineer, teacher, software_developer}} enroll{{program:course|vocational|bachelor|master|phd}} drop_out{{}} improvise{{wish:anything not covered above, in your own words}} \
+buy{{category,tier:budget|standard|premium,seller?:business id from Shops}} spend_time{{activity:sleep|exercise|socialize|relax|work_extra|study|job_search,minutes:15-720}} move{{to:district id}} say{{to:person id nearby,text}} meet{{who:person id,place:where, e.g. a cafe or a park}} transfer{{to,amount_uah}} message{{to:person id,text}} post{{text,topic}} follow{{who}} date{{who:person id; both single adults}} propose{{who:your partner of 3+ months}} breakup{{}} borrow{{amount_uah,months:3-60,purpose}} repay{{amount_uah}} deposit{{amount_uah}} withdraw{{amount_uah}} buy_home{{district id}} sell_home{{}} buy_property{{what:flat|flat2|house|dacha|land,district}} sell_property{{id from Assets}} rent_out{{id}} end_rent{{id}} move_into{{id}} buy_car{{class:mini|compact|family|premium|van,used:true|false}} sell_car{{id from Assets}} create_group{{name,topic}} join_group{{group}} leave_group{{group}} create_work{{work:poem|song|painting|album|book|app|game|film,title}} gift{{to,category,tier}} host_event{{event:party|dinner|wedding|picnic,guests:[person ids],budget_uah}} buy_shares{{business,amount_uah}} sell_shares{{business,shares}} list_company{{your business,pct:2-40}} crime{{crime:theft|fraud|drugs|violence,victim?:person id}} see_doctor{{}} family_plan{{want:true to try for a child, false to avoid}} quit{{}} ask_raise{{}} change_profession{{profession id such as doctor, engineer, teacher, software_developer}} enroll{{program:course|vocational|bachelor|master|phd}} drop_out{{}} improvise{{wish:anything not covered above, in your own words}} \
 start_business{{name,archetype:id from BUSINESS KINDS,pitch,capital_uah}} seek_funding{{business,amount_uah,equity_pct:1-49}} invest{{business,amount_uah}} hire{{business,person,wage_uah}} apply{{business}} advertise{{business,budget_uah}} close_business{{business}} \
 add_product{{business,name,category:a common kind of product such as \"LED bulb\" or \"AI model API\",price_uah:0=going price,quality:0-1}} set_price{{business,product,price_uah}} \
 research{{country}} travel{{city:id from Places to go,days:1-60}} apply_visa{{country}} apply_residence{{path:route id}} seek_foreign_job{{country}} relocate{{city}} plan_move{{city:id from Places to go; commits you to a move, the next step is shown every week}} drop_move_plan study_language{{language:en|de|pl|..,minutes:30-240}} apply_citizenship{{country}}\n\
@@ -261,6 +261,11 @@ fn user_prompt(req: &ReflectRequest) -> String {
     }
     for line in &v.career {
         s.push_str(&format!("Career: {line}\n"));
+    }
+    if !v.assets.is_empty() {
+        for line in &v.assets {
+            s.push_str(&format!("Owns: {line}\n"));
+        }
     }
     for line in &v.bank {
         s.push_str(&format!("Bank: {line}\n"));
@@ -547,6 +552,16 @@ pub fn parse_action(v: &Value) -> Primitive {
             _ => Primitive::Noop,
         },
         "sell_home" | "sell_flat" => Primitive::SellHome,
+        "buy_property" | "buy_real_estate" | "buy_house" | "buy_land" | "buy_dacha" | "buy_second_flat" => {
+            let what = v.get("what").or_else(|| v.get("type")).or_else(|| v.get("property")).and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| match kind.as_str() { "buy_house" => "house".into(), "buy_land" => "land".into(), "buy_dacha" => "dacha".into(), _ => "flat".into() });
+            Primitive::BuyProperty { what, district: v.get("district").and_then(Value::as_str).unwrap_or("").trim().to_string() }
+        }
+        "sell_property" => as_id(v.get("id").or_else(|| v.get("property"))).map(|id| Primitive::SellProperty { id }).unwrap_or(Primitive::Noop),
+        "rent_out" | "rent_out_property" | "let_property" => as_id(v.get("id").or_else(|| v.get("property"))).map(|id| Primitive::RentOut { id }).unwrap_or(Primitive::Noop),
+        "end_rent" | "stop_renting_out" => as_id(v.get("id").or_else(|| v.get("property"))).map(|id| Primitive::EndRent { id }).unwrap_or(Primitive::Noop),
+        "move_into" | "move_into_property" => as_id(v.get("id").or_else(|| v.get("property"))).map(|id| Primitive::MoveInto { id }).unwrap_or(Primitive::Noop),
+        "buy_car" => Primitive::BuyCar { class: v.get("class").or_else(|| v.get("type")).and_then(Value::as_str).unwrap_or("compact").trim().to_string(), used: v.get("used").map(|u| u.as_bool().unwrap_or(true)).unwrap_or(true) },
+        "sell_car" => as_id(v.get("id").or_else(|| v.get("car"))).map(|id| Primitive::SellCar { id }).unwrap_or(Primitive::Noop),
         "plan_move" | "plan_relocation" => match v.get("city").and_then(Value::as_str) {
             Some(c) if !c.trim().is_empty() => Primitive::PlanMove { city: c.trim().to_string() },
             _ => Primitive::Noop,
@@ -1241,8 +1256,8 @@ mod size_tests {
     fn the_system_prompt_stays_small() {
         let pack = Pack::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap();
         let s = system_prompt(&WorldMenu::from_pack(&pack));
-        // Roughly 4 characters a token: keep this under about 1700 tokens.
-        assert!(s.len() < 8000, "system prompt grew to {} chars", s.len());
+        // Roughly 4 characters a token: keep this under about 1900 tokens.
+        assert!(s.len() < 8600, "system prompt grew to {} chars", s.len());
         for (name, want) in [("gym membership", "gym"), ("concert ticket", "concert_ticket"), ("coffee", "coffee_cafe"), ("dentist checkup", "dentist_checkup_cleaning")] {
             assert!(pack.nearest_category(name).is_some_and(|c| c.contains(want)), "{name} -> {:?}", pack.nearest_category(name));
         }

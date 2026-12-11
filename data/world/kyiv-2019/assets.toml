@@ -1,0 +1,114 @@
+# Ownership rules and numbers: vehicles and real estate beyond the flat a person lives in.
+# Kyiv, 2019, UAH. Provenance is honest: author estimates, NOT verified; the per-city data pipeline
+# (docs/CHATGPT-TASKS.md, tasks B/D) replaces them with sourced numbers.
+provenance = "placeholder"
+
+fuel_price_per_litre = 27.5        # 95-octane, UAH, 2019 average (rough)
+insurance_year = 1300.0            # compulsory liability (OSAGO), per year
+vehicle_tax_year_frac = 0.0        # Ukraine: luxury-car tax only above a price threshold (not modelled)
+dep_first_year = 0.18              # share of the price lost in the first year
+dep_later_year = 0.11              # share of the remaining value lost each later year
+dep_floor = 0.10                   # a running car is worth at least this share of its price new
+accident_monthly = 0.004           # chance per month of an accident
+breakdown_base_monthly = 0.012     # chance per month of a repair, grows with age and wear
+vacancy_monthly = 0.05             # chance per month that a tenant leaves a let flat
+rent_income_tax = 0.195            # personal income tax + military levy on rent
+agent_fee_rent = 0.05              # share of rent lost to agents, repairs between tenants
+buy_fee = 0.025                    # notary, registration, agent: share of price paid by the buyer
+sell_fee = 0.02
+gains_tax = 0.195                  # on the gain, if sold before gains_tax_years
+gains_tax_years = 3.0
+investor_max_ltv = 0.7             # the bank lends at most this share of the price for a second property
+car_loan_apr = 0.26
+car_loan_months = 48
+car_loan_max_share = 0.4           # of net income
+
+[[vehicle]]
+id = "mini"
+name = "small city car"
+new_price = 290000.0
+fuel_l_per_100 = 5.8
+km_per_year = 9000.0
+service_year_frac = 0.03
+seats = 4
+
+[[vehicle]]
+id = "compact"
+name = "compact car"
+new_price = 520000.0
+fuel_l_per_100 = 6.6
+km_per_year = 12000.0
+service_year_frac = 0.03
+seats = 5
+
+[[vehicle]]
+id = "family"
+name = "family sedan or crossover"
+new_price = 780000.0
+fuel_l_per_100 = 7.8
+km_per_year = 14000.0
+service_year_frac = 0.032
+seats = 5
+
+[[vehicle]]
+id = "premium"
+name = "premium car"
+new_price = 1600000.0
+fuel_l_per_100 = 9.5
+km_per_year = 13000.0
+service_year_frac = 0.04
+seats = 5
+
+[[vehicle]]
+id = "van"
+name = "van or pickup"
+new_price = 900000.0
+fuel_l_per_100 = 9.5
+km_per_year = 18000.0
+service_year_frac = 0.04
+seats = 3
+
+[[property]]
+id = "flat"
+name = "one-bedroom flat"
+area_m2 = 40.0
+price_item = "apartment_buy_1br"
+rent_yield = 0.07
+upkeep_year = 0.007
+tax_year = 0.001
+
+[[property]]
+id = "flat2"
+name = "two-bedroom flat"
+area_m2 = 62.0
+price_item = "apartment_buy_2br"
+rent_yield = 0.065
+upkeep_year = 0.007
+tax_year = 0.0015
+
+[[property]]
+id = "house"
+name = "house with a plot outside the city"
+area_m2 = 120.0
+price = 4200000.0
+rent_yield = 0.04
+upkeep_year = 0.012
+tax_year = 0.0015
+
+[[property]]
+id = "dacha"
+name = "country cottage"
+area_m2 = 55.0
+price = 650000.0
+rent_yield = 0.0
+upkeep_year = 0.015
+tax_year = 0.0005
+
+[[property]]
+id = "land"
+name = "plot of land"
+area_m2 = 1000.0
+price_item = "garden_dacha_plot"
+rent_yield = 0.0
+upkeep_year = 0.002
+tax_year = 0.0005

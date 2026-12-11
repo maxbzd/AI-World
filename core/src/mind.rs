@@ -220,6 +220,9 @@ pub struct ResidentView {
     /// Bank lines: deposit, loans, credit score, home.
     #[serde(default)]
     pub bank: Vec<String>,
+    /// Property and vehicles owned, one line each (with the ids the actions refer to).
+    #[serde(default)]
+    pub assets: Vec<String>,
     /// Education and job history lines.
     #[serde(default)]
     pub career: Vec<String>,
@@ -668,6 +671,7 @@ pub fn sample_view() -> ResidentView {
         intelligence: 0.0,
         relationship: String::new(),
         bank: vec![],
+        assets: vec![],
         career: vec![],
         family: vec![],
         health_lines: vec![],

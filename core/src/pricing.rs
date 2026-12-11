@@ -71,7 +71,7 @@ impl Pack {
         a.1 + (b.1 - a.1) * frac
     }
 
-    fn district_index(&self, district: &str) -> f64 {
+    pub fn district_index(&self, district: &str) -> f64 {
         self.world.district.iter().find(|d: &&District| d.id == district).map(|d| d.price_index).unwrap_or(1.0)
     }
 

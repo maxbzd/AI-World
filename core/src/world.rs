@@ -114,6 +114,11 @@ pub struct Resident {
     /// What the flat the person owns was worth when bought or last revalued (0 if none).
     #[serde(default)]
     pub home_value_minor: i64,
+    /// Real estate other than the home the person lives in.
+    #[serde(default)]
+    pub properties: Vec<crate::assets::Property>,
+    #[serde(default)]
+    pub vehicles: Vec<crate::assets::Vehicle>,
     #[serde(default)]
     pub bankrupt_until: Option<SimTime>,
     /// Credit score 0..100.
@@ -189,6 +194,54 @@ fn default_credit() -> f32 {
 }
 
 impl Resident {
+    /// The next id for something the person buys that is tracked (property, vehicle): never reused.
+    pub fn next_asset_id(&self) -> u32 {
+        self.life.assets_bought + 1
+    }
+
+    /// The flat the person lives in (if they own it) becomes a property they own elsewhere in the world:
+    /// it keeps its mortgage and can be let, sold or lived in again.
+    pub fn home_to_property(&mut self, t: SimTime) {
+        if !self.owns_home {
+            return;
+        }
+        let id = self.next_asset_id();
+        self.life.assets_bought += 1;
+        let mut loan = None;
+        for l in self.loans.iter_mut().filter(|l| l.kind == "mortgage") {
+            l.kind = "mortgage_inv".into();
+            loan.get_or_insert(l.id);
+        }
+        self.properties.push(crate::assets::Property {
+            id,
+            kind: "flat".into(),
+            city: self.city.clone(),
+            district: self.district.clone(),
+            area_m2: 40.0,
+            bought_at: t,
+            paid_minor: self.home_value_minor,
+            value_minor: self.home_value_minor,
+            loan,
+            rent_minor: 0,
+            vacant_months: 0,
+        });
+        self.owns_home = false;
+        self.home_value_minor = 0;
+    }
+
+    /// The person moves into one of their properties and lives there (no rent, no tenants).
+    pub fn move_into_property(&mut self, pos: usize) {
+        let p = self.properties.remove(pos);
+        self.owns_home = true;
+        self.home_value_minor = p.value_minor;
+        self.district = p.district.clone();
+        if let Some(lid) = p.loan {
+            for l in self.loans.iter_mut().filter(|l| l.id == lid) {
+                l.kind = "mortgage".into();
+            }
+        }
+    }
+
     pub fn age(&self, now: SimTime) -> u32 {
         now.years_since(self.born).max(0.0) as u32
     }
@@ -661,15 +714,18 @@ impl World {
                 if r.move_plan.as_deref() == Some(city.as_str()) {
                     r.move_plan = None;
                 }
-                let abroad = *city != r.home_city;
+                // The flat they own stays behind as property; they may rent it out or sell it later.
+                if *city != r.city {
+                    r.home_to_property(t);
+                }
                 r.city = city.clone();
                 r.district = district.clone();
                 r.away = None;
                 r.profession = None;
                 r.wage_minor = 0;
-                // Leaving the home country means leaving the flat behind.
-                if abroad {
-                    r.owns_home = false;
+                // Coming back to a flat they own: they move in.
+                if let Some(pos) = r.properties.iter().position(|p| p.city == *city && matches!(p.kind.as_str(), "flat" | "flat2" | "house")) {
+                    r.move_into_property(pos);
                 }
                 r.body.mood = clamp100(r.body.mood - 4.0);
                 r.life.moves += 1;
@@ -701,6 +757,50 @@ impl World {
                 r.home_value_minor = if *owns { *value_minor } else { 0 };
                 if *owns {
                     r.district = district.clone();
+                }
+            }
+            Delta::PropertyAdd { prop } => {
+                r.life.assets_bought += 1;
+                r.properties.push(prop.clone());
+            }
+            Delta::PropertyDrop { id } => {
+                r.life.assets_sold += 1;
+                r.properties.retain(|p| p.id != *id);
+            }
+            Delta::PropertyRent { id, rent_minor, vacant_months } => {
+                if let Some(p) = r.properties.iter_mut().find(|p| p.id == *id) {
+                    p.rent_minor = *rent_minor;
+                    p.vacant_months = *vacant_months;
+                }
+            }
+            Delta::PropertyValue { id, value_minor } => {
+                if let Some(p) = r.properties.iter_mut().find(|p| p.id == *id) {
+                    p.value_minor = *value_minor;
+                }
+            }
+            Delta::MoveIntoProperty { id } => {
+                if let Some(pos) = r.properties.iter().position(|p| p.id == *id) {
+                    r.home_to_property(t);
+                    if let Some(pos2) = r.properties.iter().position(|p| p.id == *id) {
+                        r.move_into_property(pos2);
+                    }
+                    let _ = pos;
+                }
+            }
+            Delta::VehicleAdd { v } => {
+                r.life.assets_bought += 1;
+                r.vehicles.push(v.clone());
+            }
+            Delta::VehicleDrop { id } => {
+                r.life.assets_sold += 1;
+                r.vehicles.retain(|v| v.id != *id);
+            }
+            Delta::VehicleUpdate { id, value_minor, km, condition, insured } => {
+                if let Some(v) = r.vehicles.iter_mut().find(|v| v.id == *id) {
+                    v.value_minor = *value_minor;
+                    v.km = *km;
+                    v.condition = *condition;
+                    v.insured = *insured;
                 }
             }
             Delta::StartWork { work } => r.works.push(work.clone()),
@@ -855,6 +955,8 @@ impl World {
                         loans: vec![],
                         deposit_minor: 0,
                         home_value_minor: 0,
+                        properties: vec![],
+                        vehicles: vec![],
                         bankrupt_until: None,
                         credit: 60.0,
                         degree_level: 0,
@@ -1167,6 +1269,44 @@ impl World {
                     self.push_diary(*heir, format!("{}: I inherited {:.0} UAH from {from_name}.", t.date_string(), *amount as f64 / 100.0));
                 }
             }
+            Event::Bequest { from, to, properties, vehicles, home } => {
+                let (props, cars) = match self.residents.get_mut(from) {
+                    Some(r) => {
+                        let mut properties = properties.clone();
+                        if *home {
+                            r.home_to_property(t);
+                            if let Some(p) = r.properties.last() {
+                                properties.push(p.id);
+                            }
+                        }
+                        let ps: Vec<_> = r.properties.iter().filter(|p| properties.contains(&p.id)).cloned().collect();
+                        let cs: Vec<_> = r.vehicles.iter().filter(|v| vehicles.contains(&v.id)).cloned().collect();
+                        r.properties.retain(|p| !properties.contains(&p.id));
+                        r.vehicles.retain(|v| !vehicles.contains(&v.id));
+                        (ps, cs)
+                    }
+                    None => (vec![], vec![]),
+                };
+                let from_name = self.residents.get(from).map(|r| r.name.clone()).unwrap_or_default();
+                if let Some(h) = self.residents.get_mut(to) {
+                    let (np, nc) = (props.len(), cars.len());
+                    for mut p in props {
+                        p.id = h.next_asset_id();
+                        h.life.assets_bought += 1;
+                        p.loan = None;
+                        h.properties.push(p);
+                    }
+                    for mut v in cars {
+                        v.id = h.next_asset_id();
+                        h.life.assets_bought += 1;
+                        v.loan = None;
+                        h.vehicles.push(v);
+                    }
+                    if np + nc > 0 {
+                        self.push_diary(*to, format!("{}: I inherited {np} property and {nc} vehicle(s) from {from_name}.", t.date_string()));
+                    }
+                }
+            }
             Event::StudyMonthly { id, tuition_minor } => {
                 let mut diploma = None;
                 if let Some(r) = self.residents.get_mut(id) {
@@ -1225,6 +1365,10 @@ impl World {
             Event::Defaulted { id } => {
                 if let Some(r) = self.residents.get_mut(id) {
                     let had_mortgage = r.loans.iter().any(|l| l.kind == "mortgage");
+                    // The bank takes what the loans were secured on.
+                    let lost: Vec<u32> = r.loans.iter().map(|l| l.id).collect();
+                    r.properties.retain(|p| !p.loan.is_some_and(|l| lost.contains(&l)));
+                    r.vehicles.retain(|v| !v.loan.is_some_and(|l| lost.contains(&l)));
                     r.loans.clear();
                     r.credit = 10.0;
                     r.life.defaults += 1;
@@ -1727,6 +1871,19 @@ impl World {
                     b.push("Owns the flat they live in.".to_string());
                 }
                 b
+            },
+            assets: {
+                let mut v: Vec<String> = vec![];
+                for p in &r.properties {
+                    let tenant = if p.rent_minor > 0 { if p.vacant_months > 0 { format!(", let at {:.0} UAH a month but empty now", p.rent_minor as f64 / 100.0) } else { format!(", let at {:.0} UAH a month", p.rent_minor as f64 / 100.0) } } else { ", not let".to_string() };
+                    let debt = p.loan.and_then(|l| r.loans.iter().find(|x| x.id == l)).map(|l| format!(", mortgage {:.0} UAH left", l.principal_minor as f64 / 100.0)).unwrap_or_default();
+                    v.push(format!("Property #{}: {} in {} ({}), {:.0} m2, worth {:.0} UAH{tenant}{debt}.", p.id, p.kind, p.district, p.city, p.area_m2, p.value_minor as f64 / 100.0));
+                }
+                for c in &r.vehicles {
+                    let debt = c.loan.and_then(|l| r.loans.iter().find(|x| x.id == l)).map(|l| format!(", {:.0} UAH of loan left", l.principal_minor as f64 / 100.0)).unwrap_or_default();
+                    v.push(format!("Car #{}: {} {} ({}), {} km, condition {:.0}%, worth {:.0} UAH{}{debt}.", c.id, c.name, if c.bought_new { "bought new" } else { "bought used" }, c.model_year, c.km, c.condition * 100.0, c.value_minor as f64 / 100.0, if c.insured { "" } else { ", NOT insured" }));
+                }
+                v
             },
             relationship: if r.age(now) < 18 {
                 String::new()

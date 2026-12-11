@@ -386,6 +386,8 @@ pub struct Pack {
     pub routine_leaves: Vec<Option<String>>,
     /// Optional: absent means a single-city, single-country world.
     pub migration: Migration,
+    /// Ownership rules: vehicles and real estate. Absent file means the built-in copy.
+    pub assets: crate::assets::AssetsCfg,
     pub inflation: Vec<(i32, f64)>,
     pub hash: u64,
 }
@@ -447,6 +449,7 @@ impl Pack {
             },
         };
         let cons_s = read_opt("consumption.toml")?;
+        let assets_s = read_opt("assets.toml")?;
         let world: WorldFile = toml::from_str(&world_s).context("parsing world.toml")?;
         let catalog: CatalogFile = toml::from_str(&cat_s).context("parsing catalog.toml")?;
         let profs: ProfFile = toml::from_str(&prof_s).context("parsing professions.toml")?;
@@ -475,7 +478,16 @@ impl Pack {
             }
             None => Migration::default(),
         };
-        let hash = fnv1a(format!("{world_s}\u{0}{cat_s}\u{0}{prof_s}\u{0}{biz_s}\u{0}{}\u{0}{}\u{0}{}", tax_s.as_deref().unwrap_or(""), cons_s.as_deref().unwrap_or(""), mig_s.as_deref().unwrap_or("")).as_bytes());
+        let assets = match &assets_s {
+            Some(t) => crate::assets::AssetsCfg::parse(t).context("parsing assets.toml")?,
+            None => crate::assets::AssetsCfg::builtin(),
+        };
+        let mut hash_src = format!("{world_s}\u{0}{cat_s}\u{0}{prof_s}\u{0}{biz_s}\u{0}{}\u{0}{}\u{0}{}", tax_s.as_deref().unwrap_or(""), cons_s.as_deref().unwrap_or(""), mig_s.as_deref().unwrap_or(""));
+        if let Some(a) = &assets_s {
+            hash_src.push('\u{0}');
+            hash_src.push_str(a);
+        }
+        let hash = fnv1a(hash_src.as_bytes());
 
         let start = SimTime::parse(&world.start).with_context(|| format!("bad start date '{}'", world.start))?;
         let mut inflation = Vec::new();
@@ -484,7 +496,7 @@ impl Pack {
         }
         inflation.sort_by_key(|(y, _)| *y);
 
-        let mut pack = Pack { world, start, items: catalog.item, professions: profs.profession, social: biz.social, archetypes: biz.archetype, taxonomy, routines, routine_leaves: vec![], migration, inflation, hash };
+        let mut pack = Pack { world, start, items: catalog.item, professions: profs.profession, social: biz.social, archetypes: biz.archetype, taxonomy, routines, routine_leaves: vec![], migration, assets, inflation, hash };
         pack.validate()?;
         pack.routine_leaves = pack.routines.iter().map(|r| pack.classify(&r.query).map(|c| c.id.clone())).collect();
         Ok(pack)

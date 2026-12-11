@@ -577,6 +577,7 @@ impl Sim {
                 self.emit(t, Event::Died { id, cause: cause.into() })?;
                 self.stats.deaths += 1;
                 self.estate(t, id)?;
+                self.bequeath(t, id)?;
                 continue;
             }
             // Minors live at their parents' expense.
@@ -622,6 +623,7 @@ impl Sim {
         self.health_step(t)?;
         self.law_step(t)?;
         self.work_step(t)?;
+        self.assets_step(t)?;
         self.group_step(t)?;
         self.history_step(t)?;
         self.market_close(t)?;
@@ -723,6 +725,118 @@ impl Sim {
             clock = clock.plus_minutes(minutes);
         }
         Ok(())
+    }
+
+    /// Owned property and vehicles have their month: values move, tenants pay or leave, cars burn fuel,
+    /// wear out, break down and now and then crash.
+    fn assets_step(&mut self, t: SimTime) -> Result<()> {
+        let cfg = self.pack.assets.clone();
+        let seed = self.world.seed;
+        let infl = self.pack.inflation_at(t);
+        let infl_prev = self.pack.inflation_at(t.plus_days(-30)).max(0.01);
+        let drift = libm::log(infl / infl_prev);
+        let ids: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && (!r.properties.is_empty() || !r.vehicles.is_empty())).map(|r| r.id).collect();
+        for id in ids {
+            let r = &self.world.residents[&id];
+            let mut rng = Rng::keyed(seed, &[id as u64, t.0 as u64, 0xA55E7]);
+            let mut fx: Vec<(ResidentId, Delta)> = vec![];
+            let (mut income, mut costs) = (0i64, 0i64);
+            let mut notes: Vec<String> = vec![];
+            let level_home = |city: &str| crate::assets::home_price_level(&self.pack, city);
+            let _ = level_home;
+            for p in &r.properties {
+                let value = ((p.value_minor as f64) * libm::exp(drift + 0.002 + 0.01 * rng.normal())).round() as i64;
+                fx.push((id, Delta::PropertyValue { id: p.id, value_minor: value }));
+                let kind = cfg.property(&p.kind);
+                let (upkeep, tax) = kind.map(|k| (k.upkeep_year, k.tax_year)).unwrap_or((0.007, 0.001));
+                costs += (value as f64 * (upkeep + tax) / 12.0).round() as i64;
+                if p.rent_minor > 0 {
+                    let rent = ((p.rent_minor as f64) * value as f64 / (p.value_minor.max(1)) as f64).round() as i64;
+                    if p.vacant_months > 0 {
+                        fx.push((id, Delta::PropertyRent { id: p.id, rent_minor: rent, vacant_months: p.vacant_months - 1 }));
+                    } else {
+                        let net = (rent as f64 * (1.0 - cfg.agent_fee_rent) * (1.0 - cfg.rent_income_tax)).round() as i64;
+                        income += net;
+                        if rng.chance(cfg.vacancy_monthly) {
+                            let gap = 1 + rng.range(0, 3) as u32;
+                            fx.push((id, Delta::PropertyRent { id: p.id, rent_minor: rent, vacant_months: gap }));
+                            notes.push(format!("the tenant of property #{} moved out; empty for about {gap} months", p.id));
+                        } else {
+                            fx.push((id, Delta::PropertyRent { id: p.id, rent_minor: rent, vacant_months: 0 }));
+                        }
+                    }
+                }
+            }
+            let city_lvl = crate::assets::car_price_level(&self.pack, &r.city);
+            let mut insure = r.cash_minor > 0;
+            let mut cash_left = r.cash_minor + income - costs;
+            for v in &r.vehicles {
+                let Some(vc) = cfg.vehicle(&v.class) else { continue };
+                let age = v.age(t);
+                let km_month = (vc.km_per_year / 12.0 * rng.lognormal(1.0, 0.2)).round();
+                let km = v.km + km_month as u32;
+                let fuel = km_month * vc.fuel_l_per_100 / 100.0 * cfg.fuel_price_per_litre * 100.0 * infl * self.pack.city_price_factor(&r.city, 0.5);
+                let insurance = if insure { cfg.insurance_year * 100.0 * infl * city_lvl / 12.0 } else { 0.0 };
+                let service = vc.service_year_frac * v.new_price_minor as f64 / 12.0 * (1.0 + 0.04 * age);
+                let serviced = cash_left > 0 || fuel + service < cash_left.abs() as f64 * 0.0;
+                let wear = (0.005 + 0.0003 * age) * if serviced { 0.55 } else { 1.6 };
+                let mut cond = (v.condition as f64 - wear).clamp(0.05, 1.0);
+                let growth = infl / self.pack.inflation_at(v.bought_at).max(0.01);
+                let mut value = (v.new_price_minor as f64 * growth * crate::assets::value_factor(&cfg, age, km as f64, vc.km_per_year, cond)).round() as i64;
+                let mut spent = fuel + insurance + if serviced { service } else { 0.0 };
+                // A repair now and then, more often as the car ages and wears.
+                if rng.chance((cfg.breakdown_base_monthly + 0.004 * age + 0.03 * (1.0 - cond)).min(0.3)) {
+                    let cost = value as f64 * (0.03 + 0.09 * rng.f64()) + 800.0 * 100.0 * infl;
+                    spent += cost;
+                    cond = (cond + 0.06).min(1.0);
+                    notes.push(format!("car #{} broke down; the repair cost {:.0} UAH", v.id, cost / 100.0));
+                }
+                // An accident: the car is damaged; without insurance the other party's repairs are on the driver.
+                if rng.chance(cfg.accident_monthly * if v.insured { 1.0 } else { 1.3 }) {
+                    let frac = 0.04 + 0.3 * rng.f64();
+                    let own = value as f64 * frac;
+                    let other = if rng.chance(0.5) { own * 0.8 } else { 0.0 };
+                    let third = if v.insured { 0.0 } else { other };
+                    spent += own + third;
+                    cond = (cond - frac * 0.4).max(0.05);
+                    value = (value as f64 * (1.0 - frac * 0.3)).round() as i64;
+                    fx.push((id, Delta::Stat { stat: Stat::Mood, d: -5.0 }));
+                    if rng.chance(0.1) {
+                        fx.push((id, Delta::Stat { stat: Stat::Health, d: -(5.0 + 10.0 * rng.f64()) as f32 }));
+                    }
+                    notes.push(format!("a road accident with car #{}: repairs cost {:.0} UAH{}", v.id, (own + third) / 100.0, if v.insured { "" } else { " (no insurance: the other driver's damage too)" }));
+                }
+                costs += spent.round() as i64;
+                cash_left -= spent.round() as i64;
+                insure = cash_left > 0;
+                fx.push((id, Delta::VehicleUpdate { id: v.id, value_minor: value, km, condition: cond as f32, insured: insure }));
+            }
+            if !r.vehicles.is_empty() {
+                fx.push((id, Delta::Stat { stat: Stat::Mood, d: 0.5 }));
+            }
+            fx.push((id, Delta::Cash { amount: income - costs }));
+            for n in notes {
+                fx.push((id, Delta::Remember { text: format!("{}: {n}", t.date_string()) }));
+            }
+            self.emit(t, Event::Effects { id, cause: "assets".into(), effects: fx })?;
+        }
+        Ok(())
+    }
+
+    /// A resident does something now, as if they had decided it: judged by the same rules, recorded as an action.
+    /// Used by tests and by tools that act for a person.
+    pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
+        self.world.price_level = self.pack.inflation_at(t);
+        let view = self.full_view(id, t);
+        let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
+        let actions = {
+            let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
+            judge.resolve(&self.world, id, intent, &prims, t, &context)?
+        };
+        self.store.begin()?;
+        self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
+        self.store.commit()?;
+        Ok(actions)
     }
 
     /// Each open business has its month: sales, costs, wages, payouts; then it may close.
@@ -1029,6 +1143,26 @@ impl Sim {
 
     /// What a person leaves behind goes to the partner and the children (parents if there are
     /// none): cash and deposits less debts.
+    /// Property, the home and vehicles of the dead go to the partner, else the oldest living adult child, else a parent;
+    /// with no heir they are lost.
+    fn bequeath(&mut self, t: SimTime, id: ResidentId, ) -> Result<()> {
+        let r = &self.world.residents[&id];
+        if r.properties.is_empty() && r.vehicles.is_empty() && !r.owns_home {
+            return Ok(());
+        }
+        let alive = |x: &ResidentId| self.world.residents.get(x).is_some_and(|y| y.alive && *x != id);
+        let heir = r
+            .partner
+            .filter(alive)
+            .or_else(|| r.children.iter().copied().filter(alive).filter(|k| self.world.residents[k].age(t) >= 18).min_by_key(|k| self.world.residents[k].born))
+            .or_else(|| [r.mother, r.father].into_iter().flatten().find(alive));
+        if let Some(to) = heir {
+            let (properties, vehicles): (Vec<u32>, Vec<u32>) = (r.properties.iter().map(|p| p.id).collect(), r.vehicles.iter().map(|v| v.id).collect());
+            self.emit(t, Event::Bequest { from: id, to, properties, vehicles, home: r.owns_home })?;
+        }
+        Ok(())
+    }
+
     fn estate(&mut self, t: SimTime, id: ResidentId) -> Result<()> {
         let r = &self.world.residents[&id];
         let net = r.cash_minor.max(0) + r.deposit_minor - r.loans.iter().map(|l| l.principal_minor).sum::<i64>();

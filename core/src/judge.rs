@@ -37,6 +37,9 @@ struct Ctx<'w> {
 struct Alloc {
     post: PostId,
     biz: BusinessId,
+    /// Tracked things (property, vehicles) and loans taken in this wish.
+    assets: u32,
+    loans: u32,
 }
 
 fn clip(s: &str, n: usize) -> String {
@@ -103,7 +106,7 @@ impl Judge<'_> {
         let prims = if prims.is_empty() { vec![Primitive::Improvise { wish: intent.to_string() }] } else { prims };
 
         let ih = fnv1a(intent.as_bytes());
-        let mut alloc = Alloc { post: world.next_post_id(), biz: world.next_business_id() };
+        let mut alloc = Alloc { post: world.next_post_id(), biz: world.next_business_id(), assets: 0, loans: 0 };
         let mut cash = me.cash_minor;
         let mut used = 0i64;
         let mut out = Vec::new();
@@ -213,6 +216,13 @@ impl Judge<'_> {
                 Primitive::Withdraw { amount_uah } => self.withdraw(&c, *amount_uah, &mut a),
                 Primitive::BuyHome { district } => self.buy_home(&c, district, &mut a),
                 Primitive::SellHome => self.sell_home(&c, &mut a),
+                Primitive::BuyProperty { what, district } => self.buy_property(&c, &mut alloc, what, district, &mut a),
+                Primitive::SellProperty { id } => self.sell_property(&c, *id, &mut a),
+                Primitive::RentOut { id } => self.rent_out(&c, &mut rng, *id, &mut a),
+                Primitive::EndRent { id } => self.end_rent(&c, *id, &mut a),
+                Primitive::MoveInto { id } => self.move_into(&c, *id, &mut a),
+                Primitive::BuyCar { class, used } => self.buy_car(&c, &mut rng, &mut alloc, class, *used, &mut a),
+                Primitive::SellCar { id } => self.sell_car(&c, *id, &mut a),
                 Primitive::Improvise { wish } => self.improvise(&c, wish, &mut a)?,
                 Primitive::Noop => a.note = "nothing to do".into(),
             }
@@ -278,7 +288,11 @@ impl Judge<'_> {
                 return;
             }
         }
-        let price = self.pack.quote(item, &c.me.district, c.at, rng);
+        let mut price = self.pack.quote(item, &c.me.district, c.at, rng);
+        // Prices in another city: the catalog is Kyiv's, scaled by what things cost there.
+        if c.me.city != self.pack.world.home_city {
+            price.minor = (price.minor as f64 * self.pack.city_price_factor(&c.me.city, 0.5)).round().max(1.0) as i64;
+        }
         a.minutes = item.minutes;
         let uah = price.minor as f64 / 100.0;
         if c.cash < price.minor {
@@ -1135,6 +1149,238 @@ impl Judge<'_> {
         a.effects.push((id, Delta::Cash { amount: price - fee - debt }));
         a.effects.push((id, Delta::Home { owns: false, value_minor: 0, district: c.me.district.clone() }));
         a.note = format!("sold the flat for {:.0} UAH ({:.0} after the mortgage and fees); now rents", price as f64 / 100.0, (price - fee - debt) as f64 / 100.0);
+    }
+
+    // ---- real estate beyond the home, and vehicles ----
+
+    /// (district id, display name, price index) of a district of the city where the person lives.
+    fn local_district(&self, c: &Ctx, wanted: &str) -> Option<(String, String, f64)> {
+        if c.me.city == self.pack.world.home_city {
+            let d = self.pack.district(wanted).or_else(|| self.pack.district(&c.me.district))?;
+            return Some((d.id.clone(), d.name.clone(), self.pack.district_index(&d.id)));
+        }
+        let city = self.pack.city(&c.me.city)?;
+        let q = wanted.trim().to_lowercase();
+        let name = city.districts.iter().find(|d| d.to_lowercase() == q).or_else(|| city.districts.iter().find(|d| d.to_lowercase() == c.me.district.to_lowercase())).or_else(|| city.districts.first()).cloned().unwrap_or_else(|| city.name.clone());
+        Some((name.clone(), name, 1.0))
+    }
+
+    /// Market price of a kind of property in a district of `city`, in kopiykas of the day.
+    fn property_price(&self, city: &str, kind: &crate::assets::PropertyKind, district: &str, idx: f64, at: SimTime) -> i64 {
+        let base = if kind.price_item.is_empty() { kind.price * 100.0 } else { self.pack.item_or_standard(&kind.price_item, Tier::Standard).map(|i| i.median * 100.0).unwrap_or(kind.price * 100.0) };
+        let _ = district;
+        let spread = if kind.price_item.is_empty() { 0.6 + 0.4 * idx } else { idx };
+        (base * spread * self.pack.inflation_at(at) * crate::assets::home_price_level(self.pack, city)).round() as i64
+    }
+
+    fn buy_property(&self, c: &Ctx, alloc: &mut Alloc, what: &str, district: &str, a: &mut ResolvedAction) {
+        let cfg = &self.pack.assets;
+        let Some(kind) = cfg.property(what) else {
+            a.note = format!("'{what}' is not a kind of property that can be bought (flat, flat2, house, dacha, land)");
+            return;
+        };
+        let Some((did, dname, idx)) = self.local_district(c, district) else {
+            a.note = "no such district to buy in".into();
+            return;
+        };
+        let price = self.property_price(&c.me.city, kind, &did, idx, c.at);
+        let fees = (price as f64 * cfg.buy_fee).round() as i64;
+        a.minutes = 480;
+        let id = c.me.id;
+        let mut loan = None;
+        let mut down = price;
+        if price + fees > c.cash {
+            // Land and cottages are bought with savings; flats and houses can be mortgaged.
+            if !matches!(kind.id.as_str(), "flat" | "flat2" | "house") {
+                a.note = format!("a {} in {} costs {:.0} UAH plus fees; the cash at hand is {:.0}", kind.name, dname, price as f64 / 100.0, c.cash as f64 / 100.0);
+                return;
+            }
+            down = ((price as f64 * (1.0 - cfg.investor_max_ltv)).round() as i64).max((c.cash * 7 / 10).min(price));
+            if down + fees > c.cash {
+                a.note = format!("a {} in {} costs {:.0} UAH; the down payment ({:.0}) plus fees is more than the cash at hand", kind.name, dname, price as f64 / 100.0, down as f64 / 100.0);
+                return;
+            }
+            let mortgage = price - down;
+            let months = 240u32;
+            let payment = crate::bank::annuity(mortgage, crate::bank::MORTGAGE_APR, months);
+            if let Some(why) = crate::bank::refusal(c.me, c.at, self.income(c), payment, 0.5) {
+                a.note = format!("the bank refused a mortgage of {:.0} UAH: {why}", mortgage as f64 / 100.0);
+                return;
+            }
+            let lid = crate::bank::new_loan_id(c.me) + alloc.loans;
+            alloc.loans += 1;
+            a.effects.push((id, Delta::TakeLoan { loan: Loan { id: lid, kind: "mortgage_inv".into(), principal_minor: mortgage, apr: crate::bank::MORTGAGE_APR, payment_minor: payment, months_left: months, missed: 0 } }));
+            loan = Some(lid);
+        }
+        let pid = c.me.next_asset_id() + alloc.assets;
+        alloc.assets += 1;
+        a.ok = true;
+        a.effects.push((id, Delta::Cash { amount: -(down + fees) }));
+        let prop = crate::assets::Property { id: pid, kind: kind.id.clone(), city: c.me.city.clone(), district: did, area_m2: kind.area_m2 as f32, bought_at: c.at, paid_minor: price + fees, value_minor: price, loan, rent_minor: 0, vacant_months: 0 };
+        a.effects.push((id, Delta::PropertyAdd { prop }));
+        a.effects.push((id, stat(Stat::Mood, 4.0)));
+        a.note = format!("bought a {} in {} for {:.0} UAH (property #{pid}; {:.0} paid now{})", kind.name, dname, price as f64 / 100.0, (down + fees) as f64 / 100.0, if loan.is_some() { format!(", mortgage {:.0}", (price - down) as f64 / 100.0) } else { String::new() });
+    }
+
+    fn sell_property(&self, c: &Ctx, pid: u32, a: &mut ResolvedAction) {
+        let cfg = &self.pack.assets;
+        let Some(p) = c.me.properties.iter().find(|p| p.id == pid) else {
+            a.note = format!("owns no property #{pid} (see the list of what you own)");
+            return;
+        };
+        let price = p.value_minor;
+        let fee = (price as f64 * cfg.sell_fee).round() as i64;
+        let held_years = c.at.years_since(p.bought_at);
+        let tax = if held_years < cfg.gains_tax_years { ((price - p.paid_minor).max(0) as f64 * cfg.gains_tax).round() as i64 } else { 0 };
+        let debt: i64 = p.loan.and_then(|l| c.me.loans.iter().find(|x| x.id == l)).map(|l| l.principal_minor).unwrap_or(0);
+        a.minutes = 480;
+        if price - fee - tax < debt {
+            a.note = format!("selling would not cover the mortgage ({:.0} owed)", debt as f64 / 100.0);
+            return;
+        }
+        let id = c.me.id;
+        if let Some(l) = p.loan.and_then(|l| c.me.loans.iter().find(|x| x.id == l)) {
+            a.effects.push((id, Delta::RepayLoan { id: l.id, amount_minor: l.principal_minor }));
+        }
+        a.ok = true;
+        a.effects.push((id, Delta::Cash { amount: price - fee - tax - debt }));
+        a.effects.push((id, Delta::PropertyDrop { id: pid }));
+        a.note = format!("sold property #{pid} for {:.0} UAH ({:.0} after fees{}{})", price as f64 / 100.0, (price - fee - tax - debt) as f64 / 100.0, if tax > 0 { format!(", gains tax {:.0}", tax as f64 / 100.0) } else { String::new() }, if debt > 0 { format!(", mortgage {:.0} repaid", debt as f64 / 100.0) } else { String::new() });
+    }
+
+    fn rent_out(&self, c: &Ctx, rng: &mut Rng, pid: u32, a: &mut ResolvedAction) {
+        let cfg = &self.pack.assets;
+        let Some(p) = c.me.properties.iter().find(|p| p.id == pid) else {
+            a.note = format!("owns no property #{pid}");
+            return;
+        };
+        let kind = cfg.property(&p.kind);
+        if kind.map(|k| k.rent_yield).unwrap_or(0.0) <= 0.0 {
+            a.note = "that cannot be let to tenants".into();
+            return;
+        }
+        if p.rent_minor > 0 {
+            a.note = "already let".into();
+            return;
+        }
+        let y = kind.map(|k| k.rent_yield).unwrap_or(0.06);
+        let rent = (p.value_minor as f64 * y / 12.0 * rng.lognormal(1.0, 0.08)).round() as i64;
+        a.minutes = 180;
+        a.ok = true;
+        a.effects.push((c.me.id, Delta::PropertyRent { id: pid, rent_minor: rent, vacant_months: 1 + rng.range(0, 2) as u32 }));
+        a.note = format!("put property #{pid} up for rent at {rent_uah:.0} UAH a month; a tenant is usually found within a couple of months", rent_uah = rent as f64 / 100.0);
+    }
+
+    fn end_rent(&self, c: &Ctx, pid: u32, a: &mut ResolvedAction) {
+        let Some(p) = c.me.properties.iter().find(|p| p.id == pid) else {
+            a.note = format!("owns no property #{pid}");
+            return;
+        };
+        if p.rent_minor == 0 {
+            a.note = "it is not let".into();
+            return;
+        }
+        a.ok = true;
+        a.minutes = 60;
+        a.effects.push((c.me.id, Delta::PropertyRent { id: pid, rent_minor: 0, vacant_months: 0 }));
+        a.note = format!("stopped letting property #{pid}");
+    }
+
+    fn move_into(&self, c: &Ctx, pid: u32, a: &mut ResolvedAction) {
+        let Some(p) = c.me.properties.iter().find(|p| p.id == pid) else {
+            a.note = format!("owns no property #{pid}");
+            return;
+        };
+        if !matches!(p.kind.as_str(), "flat" | "flat2" | "house") {
+            a.note = "one cannot live there".into();
+            return;
+        }
+        if p.city != c.me.city {
+            a.note = "it is in another city; move there first".into();
+            return;
+        }
+        a.ok = true;
+        a.minutes = 480;
+        a.effects.push((c.me.id, Delta::MoveIntoProperty { id: pid }));
+        a.note = format!("moved into own property #{pid}; no rent to pay now");
+    }
+
+    fn buy_car(&self, c: &Ctx, rng: &mut Rng, alloc: &mut Alloc, class: &str, used: bool, a: &mut ResolvedAction) {
+        let cfg = &self.pack.assets;
+        let Some(vc) = cfg.vehicle(class) else {
+            a.note = format!("'{class}' is not a kind of car on sale (mini, compact, family, premium, van)");
+            return;
+        };
+        if c.me.age(c.at) < 18 {
+            a.note = "too young to drive".into();
+            return;
+        }
+        let infl = self.pack.inflation_at(c.at);
+        let new_price = vc.new_price * 100.0 * infl * crate::assets::car_price_level(self.pack, &c.me.city);
+        let (km, cond, age) = if used {
+            let age = rng.range(2, 11) as f64;
+            let (km, cond) = crate::assets::used_profile(cfg, vc, age, rng);
+            (km, cond, age)
+        } else {
+            (0, 1.0, 0.0)
+        };
+        let factor = crate::assets::value_factor(cfg, age, km as f64, vc.km_per_year, cond as f64);
+        let price = (new_price * factor * rng.lognormal(1.0, if used { 0.08 } else { 0.02 })).round() as i64;
+        let fees = (price as f64 * 0.02).round() as i64;
+        a.minutes = 240;
+        let id = c.me.id;
+        let mut loan = None;
+        let mut down = price;
+        if price + fees > c.cash {
+            down = ((price as f64 * 0.2).round() as i64).max((c.cash * 7 / 10).min(price));
+            if down + fees > c.cash {
+                a.note = format!("a {}{} costs {:.0} UAH; the cash at hand ({:.0}) does not even cover the down payment", if used { "used " } else { "new " }, vc.name, price as f64 / 100.0, c.cash as f64 / 100.0);
+                return;
+            }
+            let credit = price - down;
+            let apr = cfg.car_loan_apr as f32;
+            let payment = crate::bank::annuity(credit, apr, cfg.car_loan_months);
+            if let Some(why) = crate::bank::refusal(c.me, c.at, self.income(c), payment, cfg.car_loan_max_share) {
+                a.note = format!("the bank refused a car loan of {:.0} UAH: {why}", credit as f64 / 100.0);
+                return;
+            }
+            let lid = crate::bank::new_loan_id(c.me) + alloc.loans;
+            alloc.loans += 1;
+            a.effects.push((id, Delta::TakeLoan { loan: Loan { id: lid, kind: "car".into(), principal_minor: credit, apr, payment_minor: payment, months_left: cfg.car_loan_months, missed: 0 } }));
+            loan = Some(lid);
+        }
+        let vid = c.me.next_asset_id() + alloc.assets;
+        alloc.assets += 1;
+        let year = c.at.ymd().0 - age as i32;
+        let v = crate::assets::Vehicle { id: vid, class: vc.id.clone(), name: vc.name.clone(), model_year: year, age_bought: age as f32, new_price_minor: new_price.round() as i64, bought_at: c.at, bought_new: !used, paid_minor: price + fees, value_minor: price, km, condition: cond, insured: true, loan };
+        a.ok = true;
+        a.effects.push((id, Delta::Cash { amount: -(down + fees) }));
+        a.effects.push((id, Delta::VehicleAdd { v }));
+        a.effects.push((id, stat(Stat::Mood, if used { 3.0 } else { 5.0 })));
+        a.note = format!("bought a {}{} (car #{vid}, {year}) for {:.0} UAH{}", if used { format!("used {}-year-old ", age as i32) } else { "new ".into() }, vc.name, price as f64 / 100.0, if loan.is_some() { format!(", on credit ({:.0} down)", down as f64 / 100.0) } else { String::new() });
+    }
+
+    fn sell_car(&self, c: &Ctx, vid: u32, a: &mut ResolvedAction) {
+        let Some(v) = c.me.vehicles.iter().find(|v| v.id == vid) else {
+            a.note = format!("owns no car #{vid}");
+            return;
+        };
+        // A quick sale to a dealer or a buyer from the ads: a few percent under the fair value.
+        let price = (v.value_minor as f64 * 0.94).round() as i64;
+        let debt: i64 = v.loan.and_then(|l| c.me.loans.iter().find(|x| x.id == l)).map(|l| l.principal_minor).unwrap_or(0);
+        a.minutes = 240;
+        if price < debt {
+            a.note = format!("the car is worth less than the loan on it ({:.0} owed)", debt as f64 / 100.0);
+            return;
+        }
+        let id = c.me.id;
+        if let Some(l) = v.loan.and_then(|l| c.me.loans.iter().find(|x| x.id == l)) {
+            a.effects.push((id, Delta::RepayLoan { id: l.id, amount_minor: l.principal_minor }));
+        }
+        a.ok = true;
+        a.effects.push((id, Delta::Cash { amount: price - debt }));
+        a.effects.push((id, Delta::VehicleDrop { id: vid }));
+        a.note = format!("sold car #{vid} for {:.0} UAH{}", price as f64 / 100.0, if debt > 0 { format!(" ({:.0} to the bank)", debt as f64 / 100.0) } else { String::new() });
     }
 
     fn improvise(&self, c: &Ctx, wish: &str, a: &mut ResolvedAction) -> Result<()> {

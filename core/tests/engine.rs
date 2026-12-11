@@ -1,6 +1,7 @@
 //! End-to-end properties the whole project depends on: determinism, resumability, forks,
 //! replay without model calls, and honesty about data provenance.
 
+use aiworld_core::events::Event;
 use aiworld_core::mind::*;
 use aiworld_core::mock::MockMind;
 use aiworld_core::model::*;
@@ -947,4 +948,161 @@ fn people_plan_and_complete_moves_between_cities() {
             assert_ne!(*c, r.city, "a plan to move to the city one already lives in must be cleared");
         }
     }
+}
+
+// ---- cars and real estate ----
+
+fn fresh(seed: u64, n: u32) -> (Sim, PathBuf) {
+    let db = tmp("assets");
+    let sim = Sim::create(&db, pack(), seed, n, brain()).unwrap();
+    (sim, db)
+}
+
+fn ok(actions: &[ResolvedAction]) -> &ResolvedAction {
+    let a = actions.iter().find(|a| a.ok).unwrap_or_else(|| panic!("nothing succeeded: {:?}", actions.iter().map(|a| a.note.clone()).collect::<Vec<_>>()));
+    a
+}
+
+#[test]
+fn a_car_is_bought_costs_money_loses_value_and_is_sold() {
+    let (mut sim, _db) = fresh(21, 12);
+    let id = 1;
+    sim.god(vec![id], vec![GodOp::SetCash { uah: 2_000_000.0 }], "").unwrap();
+    let t0 = d(2019, 1, 3);
+    let cash0 = sim.world.residents[&id].cash_minor;
+    let acts = sim.act_now(id, "buy a new car", vec![Primitive::BuyCar { class: "compact".into(), used: false }], t0).unwrap();
+    let a = ok(&acts);
+    assert!(a.note.contains("new"), "{}", a.note);
+    let me = &sim.world.residents[&id];
+    assert_eq!(me.vehicles.len(), 1);
+    let (paid, id_car) = (me.vehicles[0].paid_minor, me.vehicles[0].id);
+    assert_eq!(me.cash_minor, cash0 - paid, "the whole price and the fees leave the cash");
+    assert!(me.vehicles[0].insured && me.vehicles[0].km == 0);
+    // A year of ownership: fuel, insurance and service are paid, the car ages and loses value.
+    sim.run_until(d(2020, 1, 3)).unwrap();
+    let car = &sim.world.residents[&id].vehicles[0];
+    assert!(car.km > 5_000, "the car was driven: {} km", car.km);
+    assert!(car.value_minor < (paid as f64 * 0.9) as i64, "a year-old car is worth less: {} vs {}", car.value_minor, paid);
+    assert!(car.condition < 1.0);
+    let ev = sim.store.load_events().unwrap();
+    let runs = ev.iter().filter(|(_, e)| matches!(e, Event::Effects { id: i, cause, .. } if *i == id && cause == "assets")).count();
+    assert!(runs >= 11, "a monthly assets step for the owner: {runs}");
+    // It shows in what the person is told they own.
+    let v = sim.world.view(id, d(2020, 1, 3));
+    assert!(v.assets.iter().any(|l| l.starts_with(&format!("Car #{id_car}"))), "{:?}", v.assets);
+    let before = sim.world.residents[&id].cash_minor;
+    let value = sim.world.residents[&id].vehicles[0].value_minor;
+    let acts = sim.act_now(id, "sell the car", vec![Primitive::SellCar { id: id_car }], d(2020, 1, 4)).unwrap();
+    ok(&acts);
+    let me = &sim.world.residents[&id];
+    assert!(me.vehicles.is_empty());
+    assert!(me.cash_minor > before && me.cash_minor < before + value, "sold below the fair value");
+}
+
+#[test]
+fn a_car_on_credit_needs_a_job_and_is_paid_back() {
+    let (mut sim, _db) = fresh(22, 12);
+    let id = sim.world.residents.values().find(|r| r.age(d(2019, 1, 1)) >= 25).map(|r| r.id).expect("an adult");
+    sim.god(vec![id], vec![GodOp::SetJob { profession: Some("engineer".into()), wage_uah: 70_000.0 }, GodOp::SetCash { uah: 150_000.0 }], "").unwrap();
+    let acts = sim.act_now(id, "buy a car on credit", vec![Primitive::BuyCar { class: "compact".into(), used: false }], d(2019, 2, 1)).unwrap();
+    let a = ok(&acts);
+    assert!(a.note.contains("on credit"), "{}", a.note);
+    let me = &sim.world.residents[&id];
+    assert!(me.loans.iter().any(|l| l.kind == "car"));
+    assert_eq!(me.vehicles[0].loan, me.loans.iter().find(|l| l.kind == "car").map(|l| l.id));
+    // Someone with no income is refused.
+    let poor = sim.world.residents.values().find(|r| r.wage_minor == 0 && r.age(d(2019, 1, 1)) >= 18).map(|r| r.id);
+    if let Some(p) = poor {
+        sim.god(vec![p], vec![GodOp::SetCash { uah: 30_000.0 }], "").unwrap();
+        let acts = sim.act_now(p, "buy a car", vec![Primitive::BuyCar { class: "premium".into(), used: false }], d(2019, 2, 1)).unwrap();
+        assert!(!acts[0].ok, "no credit without income: {}", acts[0].note);
+        assert!(sim.world.residents[&p].vehicles.is_empty());
+    }
+}
+
+#[test]
+fn property_is_bought_let_earns_rent_and_is_sold_with_the_mortgage() {
+    let (mut sim, _db) = fresh(23, 12);
+    let id = sim.world.residents.values().find(|r| r.age(d(2019, 1, 1)) >= 25).map(|r| r.id).expect("an adult");
+    sim.god(vec![id], vec![GodOp::SetJob { profession: Some("engineer".into()), wage_uah: 60_000.0 }, GodOp::SetCash { uah: 1_400_000.0 }], "").unwrap();
+    let acts = sim.act_now(id, "buy a flat to let", vec![Primitive::BuyProperty { what: "flat".into(), district: "podilskyi".into() }], d(2019, 1, 5)).unwrap();
+    let a = ok(&acts);
+    assert!(a.note.contains("bought a"), "{}", a.note);
+    let me = &sim.world.residents[&id];
+    assert_eq!(me.properties.len(), 1);
+    let p = me.properties[0].clone();
+    assert_eq!(p.city, "kyiv");
+    let acts = sim.act_now(id, "let it", vec![Primitive::RentOut { id: p.id }], d(2019, 1, 6)).unwrap();
+    ok(&acts);
+    assert!(sim.world.residents[&id].properties[0].rent_minor > 0);
+    // Letting twice or letting land is refused.
+    let again = sim.act_now(id, "let it again", vec![Primitive::RentOut { id: p.id }], d(2019, 1, 7)).unwrap();
+    assert!(!again[0].ok);
+    sim.run_until(d(2019, 12, 1)).unwrap();
+    let ev = sim.store.load_events().unwrap();
+    let rent_months = ev.iter().filter(|(_, e)| matches!(e, Event::Effects { id: i, cause, effects } if *i == id && cause == "assets" && effects.iter().any(|(_, d)| matches!(d, Delta::Cash { amount } if *amount > 0)))).count();
+    assert!(rent_months >= 6, "tenants paid in most months: {rent_months}");
+    let me = &sim.world.residents[&id];
+    let p2 = &me.properties[0];
+    assert!(p2.value_minor != p.value_minor, "the market moved");
+    // Selling pays the mortgage back.
+    let acts = sim.act_now(id, "sell it", vec![Primitive::SellProperty { id: p.id }], d(2019, 12, 2)).unwrap();
+    ok(&acts);
+    let me = &sim.world.residents[&id];
+    assert!(me.properties.is_empty());
+    assert!(!me.loans.iter().any(|l| l.kind == "mortgage_inv"), "the mortgage was repaid from the sale");
+    // Someone else's id is refused.
+    let wrong = sim.act_now(id, "sell it again", vec![Primitive::SellProperty { id: 999 }], d(2019, 12, 3)).unwrap();
+    assert!(!wrong[0].ok);
+}
+
+#[test]
+fn leaving_the_city_keeps_the_flat_and_returning_moves_in() {
+    let (mut sim, _db) = fresh(24, 12);
+    let id = 3;
+    sim.god(vec![id], vec![GodOp::SetOwnsHome { value: true }], "").unwrap();
+    assert!(sim.world.residents[&id].owns_home);
+    let home_city = sim.world.residents[&id].city.clone();
+    let district = sim.world.residents[&id].district.clone();
+    sim.god(vec![id], vec![GodOp::MoveCity { city: "warsaw".into(), district: "centrum".into() }], "").unwrap();
+    let me = &sim.world.residents[&id];
+    assert_eq!(me.city, "warsaw");
+    assert!(!me.owns_home, "no longer lives in it");
+    assert_eq!(me.properties.len(), 1, "but still owns it");
+    assert_eq!((me.properties[0].city.clone(), me.properties[0].district.clone()), (home_city.clone(), district));
+    sim.god(vec![id], vec![GodOp::MoveCity { city: home_city.clone(), district: "pecherskyi".into() }], "").unwrap();
+    let me = &sim.world.residents[&id];
+    assert!(me.owns_home && me.properties.is_empty(), "back home: lives in the flat they own");
+}
+
+#[test]
+fn what_the_dead_owned_goes_to_the_heir() {
+    let (mut sim, _db) = fresh(25, 12);
+    let heir = sim.world.residents.values().find(|r| r.age(d(2019, 1, 1)) >= 20).map(|r| r.id).unwrap();
+    let from = sim.world.residents.values().find(|r| r.id != heir).map(|r| r.id).unwrap();
+    sim.god(vec![from], vec![GodOp::SetCash { uah: 3_000_000.0 }], "").unwrap();
+    sim.act_now(from, "buy", vec![Primitive::BuyProperty { what: "dacha".into(), district: "".into() }, Primitive::BuyCar { class: "mini".into(), used: true }], d(2019, 1, 4)).unwrap();
+    assert_eq!((sim.world.residents[&from].properties.len(), sim.world.residents[&from].vehicles.len()), (1, 1));
+    let (h_p, h_v) = (sim.world.residents[&heir].properties.len(), sim.world.residents[&heir].vehicles.len());
+    sim.world.apply(d(2019, 2, 1), &Event::Bequest { from, to: heir, properties: vec![1], vehicles: vec![2], home: false });
+    assert!(sim.world.residents[&from].properties.is_empty() && sim.world.residents[&from].vehicles.is_empty());
+    assert_eq!((sim.world.residents[&heir].properties.len(), sim.world.residents[&heir].vehicles.len()), (h_p + 1, h_v + 1));
+}
+
+#[test]
+fn people_buy_cars_and_property_on_their_own() {
+    let db = tmp("assets-own");
+    let mut sim = Sim::create(&db, pack(), 31, 150, brain()).unwrap();
+    // A few rich people: second flats and cottages are for those who have the money.
+    let rich: Vec<u32> = sim.world.residents.values().filter(|r| r.age(d(2019, 1, 1)) >= 30).map(|r| r.id).take(25).collect();
+    sim.god(rich.clone(), vec![GodOp::SetJob { profession: Some("manager".into()), wage_uah: 80_000.0 }, GodOp::SetCash { uah: 3_000_000.0 }, GodOp::SetOwnsHome { value: true }], "").unwrap();
+    sim.run_until(d(2020, 6, 1)).unwrap();
+    let ev = sim.store.load_events().unwrap();
+    let n = |f: &dyn Fn(&Primitive) -> bool| ev.iter().filter(|(_, e)| matches!(e, Event::ActionResolved { actions, .. } if actions.iter().any(|a| a.ok && f(&a.primitive)))).count();
+    let cars = n(&|p| matches!(p, Primitive::BuyCar { .. }));
+    let props = n(&|p| matches!(p, Primitive::BuyProperty { .. }));
+    assert!(cars >= 3, "cars bought: {cars}");
+    assert!(props >= 1, "property bought: {props}");
+    let owners = sim.world.residents.values().filter(|r| !r.vehicles.is_empty()).count();
+    assert!(owners >= 2);
 }
