@@ -23,6 +23,34 @@ impl Pack {
         self.item(category, tier).or_else(|| self.item(category, Tier::Standard))
     }
 
+    /// The catalog category a free-text name most resembles ("gym membership" -> a gym item),
+    /// matching words by their first five letters. None when nothing overlaps.
+    pub fn nearest_category(&self, text: &str) -> Option<String> {
+        let stem = |w: &str| w.chars().take(5).collect::<String>().to_lowercase();
+        let words = |t: &str| -> Vec<String> { t.split(|c: char| !c.is_alphanumeric()).filter(|w| w.len() >= 3).map(stem).collect() };
+        let want = words(text);
+        if want.is_empty() {
+            return None;
+        }
+        let mut best: Option<(usize, usize, String)> = None;
+        let mut seen = std::collections::BTreeSet::new();
+        for it in &self.items {
+            if !seen.insert(it.category.clone()) {
+                continue;
+            }
+            let have = words(&it.category);
+            let score = want.iter().filter(|w| have.contains(w)).count();
+            if score == 0 {
+                continue;
+            }
+            let key = (score, usize::MAX - it.category.len());
+            if best.as_ref().is_none_or(|b| key > (b.0, b.1)) {
+                best = Some((score, usize::MAX - it.category.len(), it.category.clone()));
+            }
+        }
+        best.map(|b| b.2)
+    }
+
     /// Price level at time `t`, linearly interpolated between 1 January anchors.
     /// Held flat before the first and after the last anchor.
     pub fn inflation_at(&self, t: SimTime) -> f64 {

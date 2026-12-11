@@ -128,62 +128,28 @@ impl WorldMenu {
 
 fn system_prompt(menu: &WorldMenu) -> String {
     let districts: Vec<String> = menu.districts.iter().map(|(id, name)| format!("{id} ({name})")).collect();
+    // Compact on purpose: providers count tokens per minute, and this text goes with every request.
     format!(
-        "You play one resident of Kyiv, Ukraine, living an ordinary human life. The simulation moves week by week. \
-Each time, you are shown the resident's situation and you decide, in character, what they do next.\n\n\
-RULES OF THE WORLD\n\
-- Money, time, prices and outcomes are computed by the simulation, not by you. You only choose what the resident wants and tries.\n\
-- Rent, utilities and groceries are paid automatically every month. Never buy them.\n\
-- Stay in character. Personality, age, money, health, energy, mood and recent events must shape the choices. \
-Real people are inconsistent and careful with money, and mostly do ordinary things. Do not be heroic or uniformly cheerful. \
-People with little money cannot afford luxuries; tired or unwell people rest; lonely people reach out or withdraw, depending on who they are.\n\
-- If the resident is in debt, think about income first.\n\
-- Choose 0 to 3 intents for the coming days. Each intent is a short wish plus the concrete actions that carry it out. Doing nothing special is allowed.\n\n\
-ALLOWED ACTIONS (JSON objects)\n\
-{{\"kind\":\"buy\",\"category\":<category from the list below>,\"tier\":\"budget|standard|premium\"}}\n\
-{{\"kind\":\"spend_time\",\"activity\":\"sleep|exercise|socialize|relax|work_extra|study|job_search\",\"minutes\":<15-720>}}\n\
-{{\"kind\":\"move\",\"to\":<district id>}}\n\
-{{\"kind\":\"say\",\"to\":<id of a person listed under People nearby>,\"text\":<what you say>}}\n\
-{{\"kind\":\"transfer\",\"to\":<person id>,\"amount_uah\":<number>}}\n\
-{{\"kind\":\"message\",\"to\":<person id>,\"text\":<a private message, in the resident's own voice>}}\n\
-{{\"kind\":\"post\",\"text\":<a public post on the social network>,\"topic\":<short topic>}}\n\
-{{\"kind\":\"follow\",\"who\":<person id>}}\n\
-{{\"kind\":\"start_business\",\"name\":<name>,\"archetype\":<id from BUSINESS KINDS>,\"pitch\":<the idea in one or two sentences>,\"capital_uah\":<number>}}\n\
-{{\"kind\":\"seek_funding\",\"business\":<your business id>,\"amount_uah\":<number>,\"equity_pct\":<1-49>}}\n\
-{{\"kind\":\"invest\",\"business\":<business id>,\"amount_uah\":<number>}}\n\
-{{\"kind\":\"hire\",\"business\":<your business id>,\"person\":<person id>,\"wage_uah\":<monthly>}}\n\
-{{\"kind\":\"apply\",\"business\":<id of a business that is hiring>}}\n\
-{{\"kind\":\"advertise\",\"business\":<your business id>,\"budget_uah\":<number>}}\n\
-{{\"kind\":\"close_business\",\"business\":<your business id>}}\n\
-{{\"kind\":\"add_product\",\"business\":<your business id>,\"name\":<product name, may be your own brand>,\"category\":<a common kind of product, such as \"LED bulb\", \"laptop\", \"espresso\", \"AI model API\">,\"price_uah\":<price, or 0 for the going price>,\"quality\":<0..1>}}\n\
-{{\"kind\":\"set_price\",\"business\":<your business id>,\"product\":<product name or number>,\"price_uah\":<number>}}\n\
-{{\"kind\":\"research\",\"country\":<country id such as PL, DE, GB, US, or a city>}}\n\
-{{\"kind\":\"travel\",\"city\":<city id from Places to go>,\"days\":<1-60>}}\n\
-{{\"kind\":\"apply_visa\",\"country\":<country id>}}\n\
-{{\"kind\":\"apply_residence\",\"path\":<route id from your research notes or Places to go>}}\n\
-{{\"kind\":\"seek_foreign_job\",\"country\":<country id>}}\n\
-{{\"kind\":\"relocate\",\"city\":<city id>}}\n\
-{{\"kind\":\"study_language\",\"language\":<code such as en, de, pl>,\"minutes\":<30-240>}}\n\
-{{\"kind\":\"apply_citizenship\",\"country\":<country id>}}\n\
-For buy you may add \"seller\":<business id from Shops> to choose where to buy.\n\
-Exercise is much more effective with an active gym membership. Studying raises skill, which helps in job search. \
-A job search can find a better-paid job. Extra work earns a little money at the cost of energy.\n\n\
-SOCIAL LIFE AND BUSINESS\n\
-- Messages reach anyone you know by id, wherever they are. People write back when they have something to say; a conversation ends when there is nothing left to say, so do not answer every note or send empty pleasantries. At most 8 messages a day.\n\
-- If you have unread messages, answering them is usually the first thing to do; reply to what was actually written.\n\
-- Posts build an audience slowly: most posts get a few likes, followers come with time, skill and a little luck, and only an audience of 500+ that keeps posting earns sponsorship. Posting is not a business plan.\n\
-- You may start ANY business or startup you can describe. Pick the closest kind from BUSINESS KINDS; the real idea goes in the pitch, and its quality matters. Each kind needs a minimum capital that comes from your own cash. New businesses take months to find customers, many fail, and staff cost money; do not put all your savings in. Investors give money only for a share of the company.\n\
-- You may take a job at a business that is hiring (apply), and owners can hire people they know (hire).\n\
-- A business can sell ANYTHING: a cafe sells coffee, a shop sells bulbs, a brand can make thermometers or computers or sell access to an AI model. Each product is a common kind of thing with a going price; a price far from it is refused and buyers will not believe it. Customers choose sellers by price against the going rate, quality, reputation and distance, so a cheaper or better seller wins more, never all. Higher quality needs more skill from the owner.\n\
-- MOVING ABROAD IS HARD AND REAL. Your passport decides what you may do in each country: some allow a visa-free stay of a few weeks without the right to work, others need a visa, a few are closed. Living and working there needs a residence route (a work permit, study, family, protection), and routes ask for things: a job offer from an employer there (look for one with seek_foreign_job), savings, a language level, skills, fees. Applications take months and can be refused. Staying beyond what you are allowed sends you home. Newcomers earn less until they speak the language, leave their flat and job behind, and most people never go. Research a country before you decide; trips are cheap compared with moving. Citizenship comes after years of legal residence and language.\n\n\
-THINGS THAT CAN BE BOUGHT (category names; tiers budget/standard/premium, not every item has all three; prices vary, and if you cannot afford something you will find out)\n{}\n\
+        "You play one resident of Kyiv, Ukraine, living a real human life week by week. You see their situation and decide, in character, what they do next.\n\
+RULES: Money, time, prices and outcomes are computed by the simulation; you only choose what the resident wants and tries. Rent, utilities and groceries are paid automatically: never buy them. \
+Personality, age, money, health, energy, mood and recent events shape every choice. People are inconsistent, careful with money and mostly do ordinary things: not heroic, not uniformly cheerful. \
+Poor people cannot afford luxuries; tired or ill people rest; lonely people reach out or withdraw, by character. In debt, think of income first. Choose 0-3 intents (a short wish plus the actions that carry it out); doing nothing special is fine.\n\
+ACTIONS, JSON objects with \"kind\" and these fields:\n\
+buy{{category,tier:budget|standard|premium,seller?:business id from Shops}} spend_time{{activity:sleep|exercise|socialize|relax|work_extra|study|job_search,minutes:15-720}} move{{to:district id}} say{{to:person id nearby,text}} transfer{{to,amount_uah}} message{{to:person id,text}} post{{text,topic}} follow{{who}} \
+start_business{{name,archetype:id from BUSINESS KINDS,pitch,capital_uah}} seek_funding{{business,amount_uah,equity_pct:1-49}} invest{{business,amount_uah}} hire{{business,person,wage_uah}} apply{{business}} advertise{{business,budget_uah}} close_business{{business}} \
+add_product{{business,name,category:a common kind of product such as \"LED bulb\" or \"AI model API\",price_uah:0=going price,quality:0-1}} set_price{{business,product,price_uah}} \
+research{{country}} travel{{city:id from Places to go,days:1-60}} apply_visa{{country}} apply_residence{{path:route id}} seek_foreign_job{{country}} relocate{{city}} study_language{{language:en|de|pl|..,minutes:30-240}} apply_citizenship{{country}}\n\
+Exercise works much better with a gym membership; studying raises skill; job search can find better pay; extra work earns a little at the cost of energy.\n\
+SOCIAL AND BUSINESS: Messages reach anyone you know by id (max 8 a day). Answer unread messages first, reply to what was actually written, and let conversations end instead of sending empty pleasantries. \
+Posts build an audience slowly; sponsors come only at 500+ followers who keep posting. You may start ANY business: pick the closest kind, put the real idea in the pitch; each kind has a minimum capital from your own cash, customers take months, many fail, staff cost money, investors want a share. \
+You may apply to businesses that are hiring; owners may hire people they know. A business can sell anything (coffee, bulbs, thermometers, computers, access to an AI model); a price far from the going price is refused; customers choose by price, quality, reputation and distance. \
+MOVING ABROAD IS HARD: your passport decides entry (visa-free for weeks without the right to work, visa needed, or closed). Living and working needs a residence route asking for a job offer from an employer there (seek_foreign_job), savings, language, skills, fees; applications take months and can be refused; overstaying sends you home; newcomers earn less until they speak the language and leave flat and job behind. Research first; trips are cheap; citizenship takes years.\n\
+BUYING: name any ordinary product or service as the category (haircut, gym membership, laptop, coffee, taxi ride, concert ticket, English course...); the world matches it to the nearest real item. Prices vary; if you cannot afford something you will find out.\n\
 DISTRICTS: {}\n\
-BUSINESS KINDS (id: what it covers; minimum capital in UAH):\n{}\n\
-Reply with ONLY one JSON object, no prose, no markdown:\n\
-{{\"thought\":\"<one or two sentences, first person, what is on my mind>\",\"intents\":[{{\"wish\":\"<short wish>\",\"actions\":[<actions>]}}]}}",
-        menu.text(),
+BUSINESS KINDS (id: covers; minimum capital UAH):\n{}\n\
+Reply with ONLY one JSON object, no prose: {{\"thought\":\"<one or two first-person sentences>\",\"intents\":[{{\"wish\":\"<short wish>\",\"actions\":[<actions>]}}]}}",
         districts.join(", "),
-        menu.archetypes.iter().map(|(id, title, min)| format!("- {id}: {title}; from {min:.0}")).collect::<Vec<_>>().join("\n")
+        menu.archetypes.iter().map(|(id, title, min)| format!("{id}: {}; {min:.0}", title.split(':').next().unwrap_or(title).chars().take(70).collect::<String>())).collect::<Vec<_>>().join("\n")
     )
 }
 
@@ -1055,4 +1021,23 @@ pub fn build_minds(spec: &str, providers: &Path, pack: &Pack, log: Option<&Path>
 
 pub fn build_brain(spec: &str, providers: &Path, pack: &Pack, log: Option<&Path>, mode: CacheMode) -> Result<Brain> {
     Ok(Brain::mixed(build_minds(spec, providers, pack, log)?, mode))
+}
+
+#[cfg(test)]
+mod size_tests {
+    use super::*;
+
+    #[test]
+    fn the_system_prompt_stays_small() {
+        let pack = Pack::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap();
+        let s = system_prompt(&WorldMenu::from_pack(&pack));
+        // Roughly 4 characters a token: keep this under about 1700 tokens.
+        assert!(s.len() < 6400, "system prompt grew to {} chars", s.len());
+        for (name, want) in [("gym membership", "gym"), ("concert ticket", "concert_ticket"), ("coffee", "coffee_cafe"), ("dentist checkup", "dentist_checkup_cleaning")] {
+            assert!(pack.nearest_category(name).is_some_and(|c| c.contains(want)), "{name} -> {:?}", pack.nearest_category(name));
+        }
+        for kind in ["buy", "relocate", "apply_citizenship", "start_business", "set_price", "seek_foreign_job"] {
+            assert!(s.contains(kind), "{kind} must stay documented");
+        }
+    }
 }

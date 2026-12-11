@@ -122,6 +122,9 @@ impl Judge<'_> {
     }
 
     fn buy(&self, c: &Ctx, rng: &mut Rng, category: &str, tier: Tier, seller: Option<BusinessId>, a: &mut ResolvedAction) {
+        // The model may name the thing in its own words: take the nearest real item.
+        let resolved = if self.pack.item_or_standard(category, tier).is_some() { None } else { self.pack.nearest_category(category) };
+        let category = resolved.as_deref().unwrap_or(category);
         let Some(item) = self.pack.item_or_standard(category, tier) else {
             a.note = format!("'{category}' is not sold in this world yet");
             return;
