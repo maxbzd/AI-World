@@ -160,6 +160,7 @@ mod tests {
             funding_ask: None,
             products: vec![],
             sales_month: 0,
+            float_pct: 0.0,
         }
     }
 

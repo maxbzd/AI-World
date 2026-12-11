@@ -193,7 +193,7 @@ async fn run_endpoint_and_errors() {
 async fn concurrent_run_gets_409() {
     let s = start().await;
     let port = s.port;
-    let long = tokio::spawn(async move { http(port, "POST", "/api/run", Some(r#"{"months":120}"#), &[]).await });
+    let long = tokio::spawn(async move { http(port, "POST", "/api/run", Some(r#"{"months":600}"#), &[]).await });
     let mut got_409 = false;
     for _ in 0..200 {
         tokio::time::sleep(std::time::Duration::from_millis(20)).await;

@@ -104,6 +104,7 @@ mod tests {
             funding_ask: None,
             products: vec![Product { id: 1, name: "Coffee".into(), category: "test_coffee".into(), price_minor: (ref_price * price_ratio) as i64, quality }],
             sales_month: 0,
+            float_pct: 0.0,
         }
     }
 
