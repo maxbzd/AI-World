@@ -205,6 +205,7 @@ fn main() -> Result<()> {
                 market: vec![],
                 works: vec![],
                 situation: vec![],
+                groups: vec![],
             };
             for mind in &minds {
                 for i in 0..repeat {

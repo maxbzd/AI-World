@@ -135,7 +135,7 @@ RULES: Money, time, prices and outcomes are computed by the simulation; you only
 Personality, age, money, health, energy, mood and recent events shape every choice. People are inconsistent, careful with money and mostly do ordinary things: not heroic, not uniformly cheerful. \
 Poor people cannot afford luxuries; tired or ill people rest; lonely people reach out or withdraw, by character. In debt, think of income first. Choose 0-3 intents (a short wish plus the actions that carry it out); doing nothing special is fine.\n\
 ACTIONS, JSON objects with \"kind\" and these fields:\n\
-buy{{category,tier:budget|standard|premium,seller?:business id from Shops}} spend_time{{activity:sleep|exercise|socialize|relax|work_extra|study|job_search,minutes:15-720}} move{{to:district id}} say{{to:person id nearby,text}} transfer{{to,amount_uah}} message{{to:person id,text}} post{{text,topic}} follow{{who}} date{{who:person id; both single adults}} propose{{who:your partner of 3+ months}} breakup{{}} borrow{{amount_uah,months:3-60,purpose}} repay{{amount_uah}} deposit{{amount_uah}} withdraw{{amount_uah}} buy_home{{district id}} sell_home{{}} create_work{{work:poem|song|painting|album|book|app|game|film,title}} gift{{to,category,tier}} host_event{{event:party|dinner|wedding|picnic,guests:[person ids],budget_uah}} buy_shares{{business,amount_uah}} sell_shares{{business,shares}} list_company{{your business,pct:2-40}} crime{{crime:theft|fraud|drugs|violence,victim?:person id}} see_doctor{{}} family_plan{{want:true to try for a child, false to avoid}} quit{{}} ask_raise{{}} change_profession{{profession id such as doctor, engineer, teacher, software_developer}} enroll{{program:course|vocational|bachelor|master|phd}} drop_out{{}} improvise{{wish:anything not covered above, in your own words}} \
+buy{{category,tier:budget|standard|premium,seller?:business id from Shops}} spend_time{{activity:sleep|exercise|socialize|relax|work_extra|study|job_search,minutes:15-720}} move{{to:district id}} say{{to:person id nearby,text}} transfer{{to,amount_uah}} message{{to:person id,text}} post{{text,topic}} follow{{who}} date{{who:person id; both single adults}} propose{{who:your partner of 3+ months}} breakup{{}} borrow{{amount_uah,months:3-60,purpose}} repay{{amount_uah}} deposit{{amount_uah}} withdraw{{amount_uah}} buy_home{{district id}} sell_home{{}} create_group{{name,topic}} join_group{{group}} leave_group{{group}} create_work{{work:poem|song|painting|album|book|app|game|film,title}} gift{{to,category,tier}} host_event{{event:party|dinner|wedding|picnic,guests:[person ids],budget_uah}} buy_shares{{business,amount_uah}} sell_shares{{business,shares}} list_company{{your business,pct:2-40}} crime{{crime:theft|fraud|drugs|violence,victim?:person id}} see_doctor{{}} family_plan{{want:true to try for a child, false to avoid}} quit{{}} ask_raise{{}} change_profession{{profession id such as doctor, engineer, teacher, software_developer}} enroll{{program:course|vocational|bachelor|master|phd}} drop_out{{}} improvise{{wish:anything not covered above, in your own words}} \
 start_business{{name,archetype:id from BUSINESS KINDS,pitch,capital_uah}} seek_funding{{business,amount_uah,equity_pct:1-49}} invest{{business,amount_uah}} hire{{business,person,wage_uah}} apply{{business}} advertise{{business,budget_uah}} close_business{{business}} \
 add_product{{business,name,category:a common kind of product such as \"LED bulb\" or \"AI model API\",price_uah:0=going price,quality:0-1}} set_price{{business,product,price_uah}} \
 research{{country}} travel{{city:id from Places to go,days:1-60}} apply_visa{{country}} apply_residence{{path:route id}} seek_foreign_job{{country}} relocate{{city}} study_language{{language:en|de|pl|..,minutes:30-240}} apply_citizenship{{country}}\n\
@@ -202,6 +202,9 @@ fn user_prompt(req: &ReflectRequest) -> String {
         for l in &v.diary {
             s.push_str(&format!("- {l}\n"));
         }
+    }
+    for line in &v.groups {
+        s.push_str(&format!("Groups: {line}\n"));
     }
     for line in &v.situation {
         s.push_str(&format!("World situation: {line}\n"));
@@ -420,6 +423,12 @@ pub fn parse_action(v: &Value) -> Primitive {
             None => Primitive::Noop,
         },
         "breakup" | "break_up" => Primitive::Breakup,
+        "create_group" => match v.get("name").and_then(Value::as_str) {
+            Some(n) if !n.trim().is_empty() => Primitive::CreateGroup { name: n.trim().to_string(), topic: v.get("topic").and_then(Value::as_str).unwrap_or("").trim().to_string() },
+            _ => Primitive::Noop,
+        },
+        "join_group" => as_id(v.get("group")).map(|group| Primitive::JoinGroup { group }).unwrap_or(Primitive::Noop),
+        "leave_group" => as_id(v.get("group")).map(|group| Primitive::LeaveGroup { group }).unwrap_or(Primitive::Noop),
         "create_work" | "create" => match v.get("work").or_else(|| v.get("type")).and_then(Value::as_str) {
             Some(w) if !w.trim().is_empty() => Primitive::CreateWork { work: w.trim().to_string(), title: v.get("title").and_then(Value::as_str).unwrap_or("").trim().to_string() },
             _ => Primitive::Noop,

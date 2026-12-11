@@ -456,6 +456,7 @@ impl Sim {
         self.health_step(t)?;
         self.law_step(t)?;
         self.work_step(t)?;
+        self.group_step(t)?;
         self.history_step(t)?;
         self.market_close(t)?;
         Ok(())
@@ -543,6 +544,30 @@ impl Sim {
     }
 
     /// Applications are decided, permits renewed or lost, visitors sent home, languages absorbed.
+    /// Clubs meet: a few pairs of members spend time together each month.
+    fn group_step(&mut self, t: SimTime) -> Result<()> {
+        let seed = self.world.seed;
+        let ids: Vec<u32> = self.world.groups.keys().copied().collect();
+        for gid in ids {
+            let alive: Vec<ResidentId> = self.world.groups[&gid].members.iter().copied().filter(|m| self.world.residents.get(m).is_some_and(|r| r.alive && r.age(t) >= 14)).collect();
+            if alive.len() < 2 {
+                continue;
+            }
+            let mut rng = Rng::keyed(seed, &[gid as u64, t.0 as u64, 0x6A0]);
+            let n = (alive.len() / 2).clamp(1, 4);
+            let mut pairs = vec![];
+            for _ in 0..n {
+                let a = alive[rng.range(0, alive.len() as i64) as usize];
+                let b = alive[rng.range(0, alive.len() as i64) as usize];
+                if a != b {
+                    pairs.push((a.min(b), a.max(b)));
+                }
+            }
+            self.emit(t, Event::GroupMonthly { group: gid, pairs })?;
+        }
+        Ok(())
+    }
+
     /// What the real history does to people this month: the quarantine and the war weigh on the
     /// mood, and from March 2022 men of fighting age are called up.
     fn history_step(&mut self, t: SimTime) -> Result<()> {

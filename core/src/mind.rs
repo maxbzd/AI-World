@@ -197,6 +197,9 @@ pub struct ResidentView {
     /// What the real world is doing right now (quarantine, war).
     #[serde(default)]
     pub situation: Vec<String>,
+    /// The person's groups and a few open ones to join.
+    #[serde(default)]
+    pub groups: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

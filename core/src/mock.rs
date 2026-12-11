@@ -127,6 +127,12 @@ impl Mind for MockMind {
                 c.push(("enroll in university".into(), 0.08));
             }
         }
+        if v.age >= 14 && v.groups.iter().any(|g| g.starts_with("Open group")) && t.extraversion > 0.35 {
+            c.push(("join a local group".into(), 0.1 + 0.3 * t.extraversion as f64));
+        }
+        if v.age >= 16 && !v.groups.iter().any(|g| g.starts_with("Member of")) && t.extraversion > 0.45 && t.openness > 0.4 {
+            c.push(("start a hobby club".into(), 0.05 + 0.1 * t.extraversion as f64));
+        }
         let making = v.works.iter().any(|w| w.starts_with("In the making"));
         if v.age >= 16 && !making && t.openness > 0.5 {
             c.push(("write a song".into(), 0.06 + 0.2 * t.openness as f64));
@@ -349,6 +355,15 @@ impl MockMind {
             let topic = s.rsplit("about ").next().unwrap_or("daily life").trim().to_string();
             let mood = if v.mood > 60.0 { "feeling good" } else { "a slow week" };
             return vec![Primitive::Post { text: format!("{} in Kyiv: {mood}, thinking about {topic}.", v.date), topic }];
+        }
+        if s.starts_with("join a local group") {
+            let id = v.groups.iter().find(|g| g.starts_with("Open group")).and_then(|g| g.split("(id ").nth(1)).and_then(|r| r.split(',').next()).and_then(|n| n.trim().parse::<u32>().ok());
+            return id.map(|group| vec![Primitive::JoinGroup { group }]).unwrap_or_default();
+        }
+        if s.starts_with("start a hobby club") {
+            const CLUBS: [(&str, &str); 6] = [("Kyiv Book Club", "books"), ("Dnipro Runners", "running"), ("Podil Board Games", "games"), ("Startup Breakfast", "startups"), ("Chess in the Park", "chess"), ("Weekend Hikers", "hiking")];
+            let (name, topic) = CLUBS[(v.id as usize) % CLUBS.len()];
+            return vec![Primitive::CreateGroup { name: format!("{name} {}", v.id), topic: topic.into() }];
         }
         if s.starts_with("write a song") {
             return vec![Primitive::CreateWork { work: "song".into(), title: format!("Song of {}", v.name) }];

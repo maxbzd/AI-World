@@ -133,6 +133,44 @@ impl Judge<'_> {
                 Primitive::Propose { who } => self.propose(&c, &mut rng, *who, &mut a),
                 Primitive::Breakup => self.breakup(&c, &mut a),
                 Primitive::SeeDoctor => self.see_doctor(&c, &mut a),
+                Primitive::CreateGroup { name, topic } => {
+                    let mine = c.world.groups.values().filter(|g| g.members.contains(&c.me.id)).count();
+                    let name = clip(name, 50);
+                    if mine >= 4 {
+                        a.note = "already in four groups: no time for more".into();
+                    } else if name.trim().is_empty() {
+                        a.note = "a group needs a name".into();
+                    } else if c.world.groups.values().any(|g| g.name.eq_ignore_ascii_case(&name)) {
+                        a.note = format!("a group called '{name}' already exists: join it instead");
+                    } else {
+                        let id = c.world.groups.keys().next_back().copied().unwrap_or(0) + 1;
+                        a.ok = true;
+                        a.minutes = 120;
+                        a.effects.push((c.me.id, Delta::GroupCreate { id, name: name.clone(), topic: clip(topic, 40) }));
+                        a.note = format!("founded the group \"{name}\"");
+                    }
+                }
+                Primitive::JoinGroup { group } => match c.world.groups.get(group) {
+                    None => a.note = "there is no such group".into(),
+                    Some(g) if g.members.contains(&c.me.id) => a.note = format!("is already in {}", g.name),
+                    Some(g) if c.world.groups.values().filter(|x| x.members.contains(&c.me.id)).count() >= 4 => a.note = format!("cannot join {}: already in four groups", g.name),
+                    Some(g) => {
+                        a.ok = true;
+                        a.minutes = 60;
+                        a.effects.push((c.me.id, Delta::GroupJoin { id: *group }));
+                        a.note = format!("joined {} ({} members)", g.name, g.members.len() + 1);
+                    }
+                },
+                Primitive::LeaveGroup { group } => {
+                    if c.world.groups.get(group).is_some_and(|g| g.members.contains(&c.me.id)) {
+                        a.ok = true;
+                        a.minutes = 10;
+                        a.effects.push((c.me.id, Delta::GroupLeave { id: *group }));
+                        a.note = "left the group".into();
+                    } else {
+                        a.note = "is not in that group".into();
+                    }
+                }
                 Primitive::CreateWork { work, title } => self.create_work(&c, work, title, &mut a),
                 Primitive::Gift { to, category, tier } => self.gift(&c, &mut rng, *to, category, *tier, &mut a),
                 Primitive::HostEvent { event, guests, budget_uah } => self.host_event(&c, &mut rng, event, guests, *budget_uah, &mut a),

@@ -798,3 +798,22 @@ fn real_history_reaches_the_world() {
     let view = w.view(*w.residents.keys().next().unwrap(), w.now);
     assert!(view.situation.iter().any(|l| l.contains("War") || l.contains("war")), "the model is told about the war: {:?}", view.situation);
 }
+
+#[test]
+fn groups_form_and_bind_people() {
+    use aiworld_core::events::Event;
+    let (sim, _) = run_fresh(23, 120, d(2020, 6, 1));
+    let w = &sim.world;
+    assert!(!w.groups.is_empty(), "people found clubs");
+    let joined: usize = w.groups.values().map(|g| g.members.len()).sum();
+    assert!(joined > w.groups.len(), "clubs have more than their founders: {joined} members in {} groups", w.groups.len());
+    for g in w.groups.values() {
+        assert!(g.members.contains(&g.founder) || g.members.len() > 0);
+        assert!(g.members.iter().all(|m| w.residents.contains_key(m)));
+    }
+    for r in w.residents.values() {
+        let n = w.groups.values().filter(|g| g.members.contains(&r.id)).count();
+        assert!(n <= 4, "{} is in {n} groups", r.name);
+    }
+    assert!(sim.store.load_events().unwrap().iter().any(|(_, e)| matches!(e, Event::GroupMonthly { .. })));
+}

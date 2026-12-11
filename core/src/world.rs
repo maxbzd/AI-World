@@ -248,6 +248,17 @@ impl Business {
     }
 }
 
+/// A club or community.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Group {
+    pub id: u32,
+    pub name: String,
+    pub topic: String,
+    pub founder: ResidentId,
+    pub members: BTreeSet<ResidentId>,
+    pub founded: SimTime,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PostRec {
     pub id: PostId,
@@ -268,6 +279,7 @@ pub struct World {
     pub businesses: BTreeMap<BusinessId, Business>,
     pub posts: Vec<PostRec>,
     pub post_count: u32,
+    pub groups: BTreeMap<u32, Group>,
     /// Price level (inflation) shown in views; set by the scheduler, never part of the state.
     pub price_level: f64,
     /// The pack's home city, where the founding population starts.
@@ -494,6 +506,31 @@ impl World {
             Delta::FundingAsk { id, amount_minor, equity_pct } => {
                 if let Some(b) = self.businesses.get_mut(id) {
                     b.funding_ask = if *amount_minor > 0 { Some((*amount_minor, *equity_pct)) } else { None };
+                }
+                return;
+            }
+            Delta::GroupCreate { id, name, topic } => {
+                self.groups.insert(*id, Group { id: *id, name: name.clone(), topic: topic.clone(), founder: rid, members: [rid].into_iter().collect(), founded: t });
+                if let Some(r) = self.residents.get_mut(&rid) {
+                    r.body.mood = clamp100(r.body.mood + 3.0);
+                }
+                self.push_diary(rid, format!("{}: I founded the group \"{}\".", t.date_string(), name));
+                return;
+            }
+            Delta::GroupJoin { id } => {
+                let name = self.groups.get_mut(id).map(|g| {
+                    g.members.insert(rid);
+                    g.name.clone()
+                });
+                if let (Some(n), Some(r)) = (name, self.residents.get_mut(&rid)) {
+                    r.body.mood = clamp100(r.body.mood + 2.0);
+                    self.push_diary(rid, format!("{}: I joined \"{n}\".", t.date_string()));
+                }
+                return;
+            }
+            Delta::GroupLeave { id } => {
+                if let Some(g) = self.groups.get_mut(id) {
+                    g.members.remove(&rid);
                 }
                 return;
             }
@@ -1001,6 +1038,22 @@ impl World {
             }
             Event::Reseeded { seed } => self.seed = *seed,
             Event::Quotes { .. } => {}
+            Event::GroupMonthly { group, pairs } => {
+                let members: Vec<ResidentId> = self.groups.get(group).map(|g| g.members.iter().copied().collect()).unwrap_or_default();
+                for m in members {
+                    if let Some(r) = self.residents.get_mut(&m) {
+                        r.body.mood = clamp100(r.body.mood + 1.5);
+                    }
+                }
+                for (a, b) in pairs {
+                    for (x, y) in [(*a, *b), (*b, *a)] {
+                        if let Some(r) = self.residents.get_mut(&x) {
+                            let e = r.relations.entry(y).or_insert(0.0);
+                            *e = (*e + 0.03).clamp(-1.0, 1.0);
+                        }
+                    }
+                }
+            }
             Event::WorkMonthly { id, work, income_minor, finished_quality } => {
                 let mut done: Option<String> = None;
                 if let Some(r) = self.residents.get_mut(id) {
@@ -1455,6 +1508,15 @@ impl World {
             destinations: vec![],
             essence: r.portrait.as_ref().map(|p| p.essence.clone()).unwrap_or_default(),
             intelligence: r.portrait.as_ref().map(|p| p.mind.intelligence).unwrap_or(0.0),
+            groups: {
+                let mut g: Vec<String> = self.groups.values().filter(|x| x.members.contains(&id)).map(|x| format!("Member of \"{}\" (id {}, {}, {} members).", x.name, x.id, x.topic, x.members.len())).collect();
+                let mut open: Vec<&Group> = self.groups.values().filter(|x| !x.members.contains(&id) && x.members.len() < 40).collect();
+                open.sort_by(|a, b| b.members.len().cmp(&a.members.len()).then(a.id.cmp(&b.id)));
+                if r.age(now) >= 14 && g.len() < 4 {
+                    g.extend(open.into_iter().take(3).map(|x| format!("Open group you could join: \"{}\" (id {}, {}, {} members).", x.name, x.id, x.topic, x.members.len())));
+                }
+                g
+            },
             situation: crate::history::situation(now, self.home_city_name.is_empty() || r.city == self.home_city_name || r.citizenship == "UA" && r.city == r.home_city),
             works: r
                 .works
@@ -1560,7 +1622,7 @@ impl World {
 
     /// Fingerprint of the whole state, for determinism tests and experiment bookkeeping.
     pub fn digest(&self) -> u64 {
-        fnv1a(&serde_json::to_vec(&(self.seed, &self.residents, &self.businesses, &self.posts)).expect("world serializes"))
+        fnv1a(&serde_json::to_vec(&(self.seed, &self.residents, &self.businesses, &self.posts, &self.groups)).expect("world serializes"))
     }
 
     pub fn alive_ids(&self) -> Vec<ResidentId> {

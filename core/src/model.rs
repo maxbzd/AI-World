@@ -167,6 +167,10 @@ pub enum Primitive {
     Propose { who: ResidentId },
     /// End the relationship or marriage.
     Breakup,
+    /// Found a club or community around a topic (book club, football, startups, church...).
+    CreateGroup { name: String, topic: String },
+    JoinGroup { group: u32 },
+    LeaveGroup { group: u32 },
     /// Start a creative work: poem | song | painting | album | book | app | game | film.
     CreateWork { work: String, title: String },
     /// Give someone a present (an ordinary item from the catalog, bought for them).
@@ -302,6 +306,10 @@ pub enum Delta {
     /// The share of a company held by the public (the exchange's float) changes by `d_pct`
     /// (a fraction); negative when the public sells to people.
     Float { business: BusinessId, d_pct: f32 },
+    /// The subject founds a group (id given by the judge).
+    GroupCreate { id: u32, name: String, topic: String },
+    GroupJoin { id: u32 },
+    GroupLeave { id: u32 },
     /// The subject is called up: they leave their civilian life and serve.
     Mobilize,
     /// A crime goes unnoticed for now (it may come to light later).

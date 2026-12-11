@@ -102,6 +102,8 @@ pub enum Event {
     HealthMonthly { id: ResidentId, new: Vec<crate::model::Condition>, ended: Vec<String>, worsened: Vec<String>, health_d: f32, mood_d: f32, energy_d: f32 },
     /// A work's month: progress, and takings once it is out. `quality` is set when it is finished.
     WorkMonthly { id: ResidentId, work: u32, income_minor: i64, finished_quality: Option<f32> },
+    /// A group's month: some members spent time together (pairs grow closer), all enjoy it.
+    GroupMonthly { group: u32, pairs: Vec<(ResidentId, ResidentId)> },
     God { targets: Vec<ResidentId>, ops: Vec<crate::model::GodOp>, note: String },
 }
 
@@ -132,6 +134,7 @@ impl Event {
             Event::ChildCosts { .. } => "child_costs",
             Event::HealthMonthly { .. } => "health_monthly",
             Event::WorkMonthly { .. } => "work_monthly",
+            Event::GroupMonthly { .. } => "group_monthly",
             Event::Estate { .. } => "estate",
             Event::StudyMonthly { .. } => "study_monthly",
             Event::Defaulted { .. } => "defaulted",
@@ -159,7 +162,7 @@ impl Event {
             | Event::StudyMonthly { id, .. }
             | Event::Defaulted { id }
             | Event::Died { id, .. } => Some(*id),
-            Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } => None,
+            Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } | Event::GroupMonthly { .. } => None,
             Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
         }
     }
