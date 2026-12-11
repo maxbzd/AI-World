@@ -115,6 +115,7 @@ button.card, a.card { display: block; width: 100%; text-align: left; cursor: poi
   box-shadow: 0 0 0 1px hsl(var(--h) 40% 45% / .35) inset;
   letter-spacing: 0; user-select: none;
 }
+.avatar.photo { color: transparent; background-size: cover; background-position: center 25%; background-repeat: no-repeat; }
 .avatar.dead { filter: grayscale(.85) brightness(.75); }
 .avatar .st { position: absolute; right: -1px; bottom: -1px; width: 28%; height: 28%; min-width: 7px; min-height: 7px; border-radius: 50%; background: var(--pos); border: 2px solid var(--bg-2); }
 .avatar.dead .st { background: var(--text-3); }

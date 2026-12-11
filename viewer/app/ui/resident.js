@@ -2,10 +2,12 @@
 import { esc, nf, nd, pct, uah, uahc, usd, compact, plural, count, clamp, shortDate, ruDate, signed } from '../core/util.js';
 import { api, errText } from '../core/api.js';
 import { R, resident, gender, isFemale } from '../core/store.js';
+import { setPhoto, removePhoto, hasPhoto } from '../core/photos.js';
 import { cityName, distName, countryName, profName, profOf, archName, archRu, archColor, LIFESTYLE, TIER, possName, BODY, TRAITS, langName, avatar } from '../core/dict.js';
 import { radar, stackbar, legend, PALETTE } from '../charts/svg.js';
 import { icon } from './icons.js';
 import { openGod } from './god.js';
+import { toast } from './toast.js';
 import { go } from '../core/router.js';
 import { SX } from '../core/social.js';
 import { bankSection, educationSection, familySection, healthSection, lawSection, worksSection } from './resident-life.js';
@@ -151,7 +153,7 @@ function header(d, wr) {
   const headline = d.portrait?.headline;
   const nPosts = so.posts || 0, nMsg = (so.messages_sent || 0) + (so.messages_received || 0);
   return `<div class="rh">
-    <div class="rh-av">${avatar(d.name, 84, alive, true)}</div>
+    <div class="rh-av"><button class="rh-photo" data-act="photo" title="${hasPhoto(d.id) ? 'Заменить фото' : 'Добавить фото'} (можно перетащить файл сюда)" aria-label="Фото">${avatar(d.name, 84, alive, true)}<span class="rh-cam">${icon('camera')}</span></button></div>
     <div class="rh-main">
       <h2>${esc(d.name)}</h2>
       <div class="chips" style="margin:6px 0 8px">
@@ -174,6 +176,8 @@ function header(d, wr) {
       <button class="btn god-btn danger" data-act="god">${icon('bolt')}Режим Бога</button>
       ${nPosts ? `<button class="btn" data-go="social" data-gp="a=${d.id}">${icon('social')}Посты · ${nPosts}</button>` : ''}
       ${nMsg ? `<button class="btn" data-go="chats" data-gp="a=${d.id}">${icon('chats')}Переписки</button>` : ''}
+      <button class="btn" data-act="photo">${icon('camera')}${hasPhoto(d.id) ? 'Заменить фото' : 'Добавить фото'}</button>
+      ${hasPhoto(d.id) ? '<button class="btn" data-act="photo-del">Убрать фото</button>' : ''}
     </div>`;
 }
 
@@ -220,12 +224,28 @@ export function mountResident(host, id, { setTitle } = {}) {
     else if (act === 'tl') { st.tl = !st.tl; scrollRestore = (host.closest('.dr-body') || host).scrollTop; render(); }
     else if (act === 'god') openGod({ id });
     else if (act === 'retry') load(false);
+    else if (act === 'photo') pickPhoto();
+    else if (act === 'photo-del') removePhoto(id).then(() => { toast.success('Фото убрано'); render(); }).catch(err => toast.error('Не удалось убрать фото', errText(err)));
   };
+
+  // Фото: кнопка «Добавить фото» или файл, брошенный на карточку.
+  const takePhoto = async file => {
+    if (!file) return;
+    try { await setPhoto(id, file); toast.success('Фото сохранено'); render(); }
+    catch (err) { toast.error('Фото не сохранено', errText(err)); }
+  };
+  const pickPhoto = () => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp,image/*';
+    inp.onchange = () => takePhoto(inp.files?.[0]); inp.click();
+  };
+  host.ondragover = e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); host.classList.add('drop'); } };
+  host.ondragleave = () => host.classList.remove('drop');
+  host.ondrop = e => { host.classList.remove('drop'); const f = e.dataTransfer?.files?.[0]; if (f) { e.preventDefault(); takePhoto(f); } };
 
   const off = R.world.subscribe(() => { const dt = R.world.value?.date; if (dt && dt !== lastDate) { lastDate = dt; load(true); } });
   const onGod = () => load(true); document.addEventListener('aiw:god-applied', onGod);
   const c = cache.get(id); if (c) { st.d = c.d; }
   render(); load(!!c);
-  return { destroy() { dead = true; off(); document.removeEventListener('aiw:god-applied', onGod); host.onclick = null; host.innerHTML = ''; } };
+  return { destroy() { dead = true; off(); document.removeEventListener('aiw:god-applied', onGod); host.onclick = null; host.ondragover = host.ondragleave = host.ondrop = null; host.innerHTML = ''; } };
 }
 void signed; void compact; void pct; void ruDate; void gender; void PALETTE; void SX; void go;

@@ -402,6 +402,18 @@ pub fn build(app: &App, id: &str, opts: &Opts, live: &Live) -> Result<PathBuf> {
         let _ = std::fs::remove_file(&tmp);
         z.start_file("world/meta.json", opt)?;
         z.write_all(&serde_json::to_vec_pretty(&meta)?)?;
+        // The photos people added to residents travel with the world.
+        if let Ok(rd) = std::fs::read_dir(dir.join("photos")) {
+            for e in rd.flatten() {
+                let path = e.path();
+                let Some(name) = path.file_name().and_then(|n| n.to_str()).map(str::to_string) else { continue };
+                if name.starts_with('.') || !path.is_file() {
+                    continue;
+                }
+                z.start_file(format!("world/photos/{name}"), opt)?;
+                z.write_all(&std::fs::read(&path)?)?;
+            }
+        }
     }
     z.finish()?;
     app.log(&format!("export written: {fname}"));

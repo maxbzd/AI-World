@@ -1,7 +1,7 @@
 // Хранилище: ресурсы с кэшем (мир, новости, биржа, статистика, рейтинги), шина событий, состояние подключения и расчёта.
 import { api, errText } from './api.js';
 import { debounce } from './util.js';
-import { noteArch } from './dict.js';
+import { noteArch, photoReg } from './dict.js';
 
 /* ---------- шина ---------- */
 const handlers = new Map();
@@ -33,7 +33,17 @@ export class Resource {
   get errorText() { return this.error ? errText(this.error) : ''; }
 }
 
+/** Имя → id для тех, у кого есть фото (только если имя в мире одно: аватары рисуются по имени). */
+export function syncPhotoNames(w) {
+  photoReg.byName = new Map();
+  if (!w || !photoReg.ver.size) return;
+  const count = new Map();
+  for (const r of w.residents || []) count.set(r.name, (count.get(r.name) || 0) + 1);
+  for (const r of w.residents || []) if (photoReg.ver.has(r.id) && count.get(r.name) === 1) photoReg.byName.set(r.name, r.id);
+}
+
 const decorateWorld = w => {
+  syncPhotoNames(w);
   noteArch(w.businesses);
   w._by = new Map((w.residents || []).map(r => [r.id, r]));
   w._biz = new Map((w.businesses || []).map(b => [b.id, b]));

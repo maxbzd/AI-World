@@ -55,4 +55,7 @@ export const api = {
   events: (after, limit = 500) => get(`/api/events?after=${after}&limit=${limit}`),
   run: spec => post('/api/run', spec, { timeout: 15 * 60 * 1000 }),
   god: body => post('/api/god', body),
+  photos: () => get('/api/photos'),
+  putPhoto: (id, blob) => request(`/api/photo/${id}`, { method: 'PUT', body: blob, headers: { 'content-type': blob.type || 'image/jpeg' } }),
+  delPhoto: id => request(`/api/photo/${id}`, { method: 'DELETE' }),
 };

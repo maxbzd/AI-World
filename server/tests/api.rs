@@ -359,3 +359,50 @@ async fn adding_a_real_person_over_http() {
         assert_eq!(r.status, 400, "{bad}");
     }
 }
+
+async fn http_bytes(port: u16, method: &str, path: &str, body: &[u8], ctype: &str) -> Resp {
+    let mut s = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+    let head = format!("{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\n\r\n", body.len());
+    s.write_all(head.as_bytes()).await.unwrap();
+    s.write_all(body).await.unwrap();
+    let mut raw = Vec::new();
+    s.read_to_end(&mut raw).await.unwrap();
+    let split = raw.windows(4).position(|w| w == b"\r\n\r\n").unwrap();
+    let headers = String::from_utf8_lossy(&raw[..split]).to_string();
+    let status = headers.split_whitespace().nth(1).unwrap().parse().unwrap();
+    let mut body = raw[split + 4..].to_vec();
+    if headers.to_lowercase().contains("transfer-encoding: chunked") {
+        body = dechunk(&body);
+    }
+    Resp { status, headers, body }
+}
+
+#[tokio::test]
+async fn residents_can_have_photos() {
+    let s = start().await;
+    let png: Vec<u8> = [&[0x89u8, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A][..], &[0u8; 40]].concat();
+    let jpg: Vec<u8> = [&[0xFFu8, 0xD8, 0xFF, 0xE0][..], &[1u8; 40]].concat();
+    // None yet.
+    assert_eq!(http(s.port, "GET", "/api/photo/3", None, &[]).await.status, 404);
+    assert_eq!(http(s.port, "GET", "/api/photos", None, &[]).await.json()["photos"], json!({}));
+    // Not a picture: refused.
+    assert_eq!(http_bytes(s.port, "PUT", "/api/photo/3", b"hello, I am not a picture at all", "image/png").await.status, 415);
+    // A PNG is stored and comes back as it was.
+    let r = http_bytes(s.port, "PUT", "/api/photo/3", &png, "image/png").await;
+    assert_eq!(r.status, 200, "{}", String::from_utf8_lossy(&r.body));
+    let g = http(s.port, "GET", "/api/photo/3", None, &[]).await;
+    assert_eq!((g.status, g.header("content-type").as_deref(), g.body.clone()), (200, Some("image/png"), png.clone()));
+    assert!(http(s.port, "GET", "/api/photos", None, &[]).await.json()["photos"].get("3").is_some());
+    // A new picture replaces the old one, whatever its format.
+    assert_eq!(http_bytes(s.port, "PUT", "/api/photo/3", &jpg, "image/jpeg").await.status, 200);
+    let g = http(s.port, "GET", "/api/photo/3", None, &[]).await;
+    assert_eq!((g.header("content-type").as_deref(), g.body), (Some("image/jpeg"), jpg));
+    assert_eq!(http(s.port, "GET", "/api/photos", None, &[]).await.json()["photos"].as_object().unwrap().len(), 1);
+    // Too large: refused. Removing works and is repeatable.
+    let big = vec![0xFFu8; 9 * 1024 * 1024];
+    let r = http_bytes(s.port, "PUT", "/api/photo/4", &[&[0xFFu8, 0xD8, 0xFF][..], &big].concat(), "image/jpeg").await;
+    assert_eq!(r.status, 413);
+    assert_eq!(http(s.port, "DELETE", "/api/photo/3", None, &[]).await.json()["removed"], true);
+    assert_eq!(http(s.port, "DELETE", "/api/photo/3", None, &[]).await.json()["removed"], false);
+    assert_eq!(http(s.port, "GET", "/api/photo/3", None, &[]).await.status, 404);
+}

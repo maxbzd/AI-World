@@ -16,6 +16,11 @@
 .rh { display: flex; gap: var(--s-4); padding: var(--s-5) var(--s-5) var(--s-3); align-items: flex-start;
   background: radial-gradient(120% 120% at 0% 0%, rgba(231, 181, 82, .1), transparent 55%), linear-gradient(180deg, rgba(255, 255, 255, .02), transparent); }
 .rh-av .avatar { box-shadow: 0 0 0 2px var(--bg-1), 0 0 0 3px var(--accent-line), 0 8px 24px rgba(0, 0, 0, .4); }
+.rh-photo { position: relative; display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.rh-cam { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; opacity: 0; transition: opacity var(--t-fast, .15s); }
+.rh-cam svg { width: 26px; height: 26px; }
+.rh-photo:hover .rh-cam, .rh-photo:focus-visible .rh-cam { opacity: 1; }
+.dr-body.drop, .dr-body .drop { outline: 2px dashed var(--accent); outline-offset: -6px; }
 .rh-main { min-width: 0; flex: 1; }
 .rh h2, .ch h2 { font: 700 var(--fs-3xl)/1.15 var(--font-display); letter-spacing: -.02em; }
 .rh-headline { color: var(--text-2); font-size: var(--fs-lg); line-height: 1.5; }

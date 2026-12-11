@@ -1,6 +1,7 @@
 // «Живое» соединение: WebSocket с переподключением, первичная загрузка и запуск расчёта (кнопки времени).
 import { api, errText } from './api.js';
-import { R, bus, state, setConn, setRun, ingestEvents, invalidate, world } from './store.js';
+import { R, bus, state, setConn, setRun, ingestEvents, invalidate, world, syncPhotoNames } from './store.js';
+import { loadPhotos } from './photos.js';
 import { toast } from '../ui/toast.js';
 import { sleep, ruDate, count, plural } from './util.js';
 
@@ -14,6 +15,7 @@ function applyWorld(w) {
   w._by = new Map((w.residents || []).map(r => [r.id, r]));
   w._biz = new Map((w.businesses || []).map(b => [b.id, b]));
   w._dist = new Map((w.districts || []).map(d => [d.id, d.name]));
+  syncPhotoNames(w);
   const changedDate = R.world.value && R.world.value.date !== w.date;
   R.world.set(w);
   bus.emit('world-applied', w);
@@ -71,6 +73,7 @@ export async function boot() {
   const w = R.world.load();
   connect();
   await w;
+  loadPhotos();
   state.serverInfo = { latencyMs: Math.round(performance.now() - t0), checkedAt: Date.now() };
   // недавние события: для графика активности и живой ленты
   try {

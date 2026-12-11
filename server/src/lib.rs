@@ -6,7 +6,8 @@ mod events_db;
 use adapter::{Paths, RunError, RunSpec};
 use axum::{
     Json, Router,
-    extract::{Query, State, WebSocketUpgrade, ws::{Message, WebSocket}},
+    body::Bytes,
+    extract::{DefaultBodyLimit, Path as UrlPath, Query, State, WebSocketUpgrade, ws::{Message, WebSocket}},
     http::{HeaderMap, HeaderValue, StatusCode, header},
     response::{IntoResponse, Response},
     routing::{any, get, post},
@@ -21,6 +22,8 @@ use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::services::ServeDir;
 
 const WS_CHUNK: i64 = 500;
+/// Largest photo accepted (the viewer shrinks pictures before sending; this is a safety limit).
+const PHOTO_MAX_BYTES: usize = 8 * 1024 * 1024;
 
 pub struct Config {
     pub db: PathBuf,
@@ -299,6 +302,86 @@ async fn api_add_person(State(s): State<AppState>, body: Result<Json<Value>, axu
     Ok(Json(out))
 }
 
+// ---- photos of residents: files beside the world, one per person, shown wherever the person is shown ----
+
+fn photos_dir(s: &AppState) -> PathBuf {
+    s.paths.db.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| PathBuf::from(".")).join("photos")
+}
+
+/// The picture formats accepted, recognised by their first bytes (not by what the sender claims).
+fn photo_kind(b: &[u8]) -> Option<(&'static str, &'static str)> {
+    if b.len() > 12 && b.starts_with(&[0xFF, 0xD8, 0xFF]) {
+        Some(("jpg", "image/jpeg"))
+    } else if b.starts_with(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]) {
+        Some(("png", "image/png"))
+    } else if b.len() > 12 && &b[0..4] == b"RIFF" && &b[8..12] == b"WEBP" {
+        Some(("webp", "image/webp"))
+    } else {
+        None
+    }
+}
+
+const PHOTO_EXTS: [(&str, &str); 3] = [("jpg", "image/jpeg"), ("png", "image/png"), ("webp", "image/webp")];
+
+fn photo_path(dir: &std::path::Path, id: u32) -> Option<(PathBuf, &'static str)> {
+    PHOTO_EXTS.iter().map(|(e, m)| (dir.join(format!("{id}.{e}")), *m)).find(|(p, _)| p.is_file())
+}
+
+/// `{"photos": {"<id>": <version>}}`: which residents have a photo and a number that changes when it does.
+async fn api_photos(State(s): State<AppState>) -> Json<Value> {
+    let dir = photos_dir(&s);
+    let mut m = serde_json::Map::new();
+    if let Ok(rd) = std::fs::read_dir(&dir) {
+        for e in rd.flatten() {
+            let path = e.path();
+            let (Some(stem), Some(ext)) = (path.file_stem().and_then(|x| x.to_str()), path.extension().and_then(|x| x.to_str())) else { continue };
+            if !PHOTO_EXTS.iter().any(|(x, _)| *x == ext) || stem.parse::<u32>().is_err() {
+                continue;
+            }
+            let v = e.metadata().and_then(|md| md.modified()).ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
+            m.insert(stem.to_string(), json!(v));
+        }
+    }
+    Json(json!({"photos": m}))
+}
+
+async fn api_photo_get(State(s): State<AppState>, UrlPath(id): UrlPath<u32>) -> Response {
+    let Some((path, mime)) = photo_path(&photos_dir(&s), id) else {
+        return ApiError(StatusCode::NOT_FOUND, "no photo".into()).into_response();
+    };
+    match std::fs::read(&path) {
+        Ok(bytes) => ([(header::CONTENT_TYPE, mime), (header::CACHE_CONTROL, "no-cache")], bytes).into_response(),
+        Err(e) => internal(e).into_response(),
+    }
+}
+
+async fn api_photo_put(State(s): State<AppState>, UrlPath(id): UrlPath<u32>, body: Bytes) -> Result<Json<Value>, ApiError> {
+    if id == 0 || id > 10_000_000 {
+        return Err(ApiError(StatusCode::BAD_REQUEST, "bad resident id".into()));
+    }
+    let Some((ext, _)) = photo_kind(&body) else {
+        return Err(ApiError(StatusCode::UNSUPPORTED_MEDIA_TYPE, "a JPEG, PNG or WebP picture is needed".into()));
+    };
+    let dir = photos_dir(&s);
+    std::fs::create_dir_all(&dir).map_err(internal)?;
+    for (e, _) in PHOTO_EXTS {
+        let _ = std::fs::remove_file(dir.join(format!("{id}.{e}")));
+    }
+    let tmp = dir.join(format!(".{id}.tmp"));
+    std::fs::write(&tmp, &body).map_err(internal)?;
+    std::fs::rename(&tmp, dir.join(format!("{id}.{ext}"))).map_err(internal)?;
+    Ok(Json(json!({"ok": true, "id": id, "bytes": body.len()})))
+}
+
+async fn api_photo_delete(State(s): State<AppState>, UrlPath(id): UrlPath<u32>) -> Json<Value> {
+    let dir = photos_dir(&s);
+    let mut removed = false;
+    for (e, _) in PHOTO_EXTS {
+        removed |= std::fs::remove_file(dir.join(format!("{id}.{e}"))).is_ok();
+    }
+    Json(json!({"ok": true, "removed": removed}))
+}
+
 async fn api_not_found() -> ApiError {
     ApiError(StatusCode::NOT_FOUND, "no such API endpoint".into())
 }
@@ -403,7 +486,7 @@ pub fn build_app_with_state(cfg: &Config) -> anyhow::Result<(Router, AppState)> 
     let handle = state.clone();
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::predicate(|o: &HeaderValue, _| o.to_str().is_ok_and(origin_allowed)))
-        .allow_methods([axum::http::Method::GET, axum::http::Method::POST, axum::http::Method::OPTIONS])
+        .allow_methods([axum::http::Method::GET, axum::http::Method::POST, axum::http::Method::PUT, axum::http::Method::DELETE, axum::http::Method::OPTIONS])
         .allow_headers([header::CONTENT_TYPE]);
     let mut app = Router::new()
         .route("/api/world", get(api_world))
@@ -418,6 +501,8 @@ pub fn build_app_with_state(cfg: &Config) -> anyhow::Result<(Router, AppState)> 
         .route("/api/exchange", get(api_exchange))
         .route("/api/usage", get(api_usage))
         .route("/api/company/{id}", get(api_company))
+        .route("/api/photos", get(api_photos))
+        .route("/api/photo/{id}", get(api_photo_get).put(api_photo_put).delete(api_photo_delete).layer(DefaultBodyLimit::max(PHOTO_MAX_BYTES)))
         .route("/api/{*rest}", any(api_not_found))
         .route("/ws", get(ws_handler))
         .with_state(state);

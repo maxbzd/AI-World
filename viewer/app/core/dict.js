@@ -92,11 +92,16 @@ const en2ru = new Map([...COUNTRIES.map(c => [c[2], c[1]]), ...CITIES.map(c => [
 const en2ruRe = new RegExp('(?<![A-Za-z])(' + [...en2ru.keys()].sort((a, b) => b.length - a.length).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z])', 'g');
 export const ruify = s => String(s ?? '').replace(en2ruRe, m => en2ru.get(m) || m);
 
-/** Аватар: инициалы на цветном градиенте. */
+/** Фото жителей: id → версия файла (меняется при замене фото) и имя → id (по уникальным именам: аватары рисуются по имени). */
+export const photoReg = { ver: new Map(), byName: new Map() };
+
+/** Аватар: фото, если оно загружено, иначе инициалы на цветном градиенте. */
 export const avatar = (name, size = 32, alive = true, showStatus = false) => {
   const p = String(name || '?').trim().split(/\s+/);
   const ini = ((p[0]?.[0] || '?') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
-  return `<i class="avatar${alive ? '' : ' dead'}" style="--h:${hueOf(name)};--s:${size}px">${esc(ini)}${showStatus ? '<b class="st"></b>' : ''}</i>`;
+  const pid = photoReg.byName.get(name);
+  const img = pid != null ? `;background-image:url('/api/photo/${pid}?v=${photoReg.ver.get(pid) || 0}')` : '';
+  return `<i class="avatar${alive ? '' : ' dead'}${pid != null ? ' photo' : ''}" style="--h:${hueOf(name)};--s:${size}px${img}">${esc(ini)}${showStatus ? '<b class="st"></b>' : ''}</i>`;
 };
 
 const ARCH_RE = new RegExp('\\b(' + Object.keys(ARCH).join('|') + ')\\b', 'g');
