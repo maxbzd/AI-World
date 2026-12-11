@@ -4,6 +4,7 @@ import { R, residentName, resident, bus } from '../core/store.js';
 import { route, setParams } from '../core/router.js';
 import { SX, derive, loadHistory } from '../core/social.js';
 import { avatar } from '../core/dict.js';
+import { textMatch } from '../core/translit.js';
 import { pageHead, emptyState, errorBox, skeletonRows, createPage } from '../ui/kit.js';
 import { icon } from '../ui/icons.js';
 
@@ -23,7 +24,7 @@ export default function mount(host) {
     let threads = SX.threads;
     if (author != null) threads = threads.filter(t => t.a === author || t.b === author);
     const ql = q.trim().toLowerCase();
-    if (ql) threads = threads.filter(t => (residentName(t.a) + ' ' + residentName(t.b)).toLowerCase().includes(ql));
+    if (ql) threads = threads.filter(t => textMatch(ql, residentName(t.a) + ' ' + residentName(t.b)));
     if (!sel.key || !SX.threadMap.has(sel.key) || !threads.some(t => t.key === sel.key)) sel.key = threads[0]?.key || null;
     const th = sel.key ? SX.threadMap.get(sel.key) : null;
     const woke = SX.msgs.filter(m => m.woke).length;

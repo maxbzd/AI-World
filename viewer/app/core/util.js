@@ -1,4 +1,5 @@
 // Общие помощники: экранирование, числа, даты, функции-утилиты.
+import { norm } from './translit.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -101,12 +102,21 @@ export const ls = {
 
 /** нечёткое совпадение: все токены запроса встречаются как подстроки, с бонусами за начало слова */
 export function fuzzyScore(query, text) {
+  const cyr = /[\u0400-\u04FF]/.test(query);
+  const s = fuzzyRaw(query, text, !cyr);
+  if (s > 0) return s;
+  // запасной путь: транслит и «звуковое» сворачивание (олена мороз -> Olena Moroz, Melnik -> Melnyk)
+  const qn = norm(query).trim();
+  return qn ? fuzzyRaw(qn, norm(text), !cyr) : 0;
+}
+function fuzzyRaw(query, text, subseq = true) {
   const q = query.toLowerCase().trim(), t = text.toLowerCase();
   if (!q) return 1;
   let score = 0;
   for (const tok of q.split(/\s+/)) {
     const i = t.indexOf(tok);
     if (i >= 0) { score += 10 + (i === 0 ? 8 : /[\s\-_/(]/.test(t[i - 1]) ? 5 : 0) - Math.min(i, 20) * 0.1; continue; }
+    if (!subseq) return 0;
     // подпоследовательность
     let j = 0, gaps = 0, last = -1;
     for (const ch of tok) { const k = t.indexOf(ch, j); if (k < 0) { j = -1; break; } if (last >= 0 && k > last + 1) gaps++; last = k; j = k + 1; }

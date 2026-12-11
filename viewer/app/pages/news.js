@@ -3,6 +3,7 @@ import { esc, nf, ls, debounce, ruDate, dayKey, plural, count, timeOf, shortDate
 import { R, eventsBuf, state } from '../core/store.js';
 import { NEWS_KINDS, ruify } from '../core/dict.js';
 import { describe } from '../core/describe.js';
+import { textMatch } from '../core/translit.js';
 import { pageHead, emptyState, errorBox, skeletonRows, createPage } from '../ui/kit.js';
 import { icon } from '../ui/icons.js';
 import { newsItem, kindMeta } from '../ui/news-item.js';
@@ -20,7 +21,7 @@ export default function mount(host) {
   function filteredNews() {
     const items = R.news.value?.items || [];
     const q = F.q.trim().toLowerCase();
-    return items.filter(i => i.importance >= F.imp && (!F.kinds.length || F.kinds.includes(i.kind)) && (!q || (i.headline + ' ' + (i.body || '')).toLowerCase().includes(q) || ruify(i.headline).toLowerCase().includes(q)));
+    return items.filter(i => i.importance >= F.imp && (!F.kinds.length || F.kinds.includes(i.kind)) && (!q || textMatch(q, i.headline + ' ' + (i.body || '') + ' ' + ruify(i.headline))));
   }
 
   function newsBody() {

@@ -1,6 +1,7 @@
 // Хранилище: ресурсы с кэшем (мир, новости, биржа, статистика, рейтинги), шина событий, состояние подключения и расчёта.
 import { api, errText } from './api.js';
 import { debounce } from './util.js';
+import { noteArch } from './dict.js';
 
 /* ---------- шина ---------- */
 const handlers = new Map();
@@ -33,12 +34,13 @@ export class Resource {
 }
 
 const decorateWorld = w => {
+  noteArch(w.businesses);
   w._by = new Map((w.residents || []).map(r => [r.id, r]));
   w._biz = new Map((w.businesses || []).map(b => [b.id, b]));
   w._dist = new Map((w.districts || []).map(d => [d.id, d.name]));
   return w;
 };
-const decorateExchange = e => { e._by = new Map((e.companies || []).map(c => [c.id, c])); return e; };
+const decorateExchange = e => { noteArch(e.companies); e._by = new Map((e.companies || []).map(c => [c.id, c])); return e; };
 
 export const R = {
   world: new Resource('world', () => api.world().then(decorateWorld)),

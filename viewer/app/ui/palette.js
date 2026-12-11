@@ -1,5 +1,5 @@
 // Командная палитра (Ctrl+K): нечёткий поиск по людям, компаниям, страницам и действиям.
-import { esc, fuzzyScore, ls, uahc, signed, nf } from '../core/util.js';
+import { esc, fuzzyScore, ls, uahc, signed, nf, plural } from '../core/util.js';
 import { R } from '../core/store.js';
 import { go, openResident, openCompany } from '../core/router.js';
 import { cityName, profName, avatar } from '../core/dict.js';
@@ -81,7 +81,7 @@ export function openPalette(initial = '') {
       h += `<button class="pal-it${i === state.idx ? ' on' : ''}" role="option" data-i="${i}">${lead}<span class="pal-t"><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></span><span class="pal-type">${TYPE_RU[it.type]}</span></button>`;
     });
     list.innerHTML = h || `<div class="empty" style="padding:32px"><h4>Ничего не найдено</h4><p>Попробуйте другое слово: имя, профессию, название компании или тикер.</p></div>`;
-    el.querySelector('#pal-cnt').textContent = state.items.length ? `${nf(state.items.length)} результатов` : '';
+    el.querySelector('#pal-cnt').textContent = state.items.length ? `${nf(state.items.length)} ${plural(state.items.length, 'результат', 'результата', 'результатов')}` : '';
     list.querySelector('.pal-it.on')?.scrollIntoView({ block: 'nearest' });
   };
   const choose = i => {

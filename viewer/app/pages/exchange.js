@@ -1,7 +1,7 @@
 // БИРЖА: индекс AIW, статистика рынка, лидеры/аутсайдеры, таблица котировок со спарклайнами.
 import { esc, nf, nd, compact, uahc, signed, cls, ls, debounce, fuzzyScore, monthYear, shortDate, ruDate, signedMoney, plural } from '../core/util.js';
 import { R } from '../core/store.js';
-import { archName, archColor, cityName } from '../core/dict.js';
+import { archName, archRu, archColor, cityName } from '../core/dict.js';
 import { pageHead, emptyState, errorBox, skeletonBlock, createPage } from '../ui/kit.js';
 import { icon } from '../ui/icons.js';
 import { mountVTable } from '../ui/vtable.js';
@@ -18,7 +18,7 @@ export default function mount(host) {
 
   const columns = [
     { key: 'ticker', label: 'Тикер', width: 96, sort: c => c.ticker, render: c => `<span class="ticker">${esc(c.ticker)}</span>` },
-    { key: 'name', label: 'Компания', width: '22%', sort: c => c.name, render: c => `<div class="name-cell"><span class="dot" style="--c:${archColor(c.archetype)}"></span><div><b>${esc(c.name)}</b><small>${esc(archName(c.archetype))} · ${esc(cityName(c.city))}</small></div></div>` },
+    { key: 'name', label: 'Компания', width: '22%', sort: c => c.name, render: c => `<div class="name-cell"><span class="dot" style="--c:${archColor(c.archetype)}"></span><div><b>${esc(c.name)}</b><small>${esc(archRu(c))} · ${esc(cityName(c.city))}</small></div></div>` },
     { key: 'price', label: 'Цена', width: 100, align: 'r', sort: c => c.price, render: c => `<b class="num" style="font-weight:600">${nd(c.price, 2)}</b>` },
     { key: 'change_1m', label: 'Δ месяц', width: 104, align: 'r', sort: c => c.change_1m, render: c => delta(c.change_1m) },
     { key: 'change_total', label: 'Δ всего', width: 104, align: 'r', sort: c => c.change_total, render: c => delta(c.change_total, 0) },
@@ -33,7 +33,7 @@ export default function mount(host) {
   const filtered = ex => {
     let l = ex.companies;
     if (F.status === 'open') l = l.filter(c => c.status === 'open'); else if (F.status === 'delisted') l = l.filter(c => c.status !== 'open');
-    if (F.q.trim()) l = l.map(c => ({ c, s: fuzzyScore(F.q, `${c.name} ${c.ticker} ${archName(c.archetype)}`) })).filter(o => o.s > 0).sort((a, b) => b.s - a.s).map(o => o.c);
+    if (F.q.trim()) l = l.map(c => ({ c, s: fuzzyScore(F.q, `${c.name} ${c.ticker} ${archRu(c)}`) })).filter(o => o.s > 0).sort((a, b) => b.s - a.s).map(o => o.c);
     return l;
   };
 

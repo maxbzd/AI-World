@@ -249,3 +249,44 @@
 .thread .pair .avatar:last-child { position: absolute; right: 0; bottom: 0; box-shadow: 0 0 0 2px var(--bg-2); }
 .thread.on .pair .avatar:last-child { box-shadow: 0 0 0 2px #1d1d1a; }
 .rangebar .pt.mean u { bottom: 38px; color: var(--accent); }
+
+/* любовь и близость: розовый акцент рядом с золотым, только в своих разделах */
+.chip.love { background: var(--love-soft); border-color: var(--love-line); color: var(--love-hi); }
+.chip.never { background: transparent; border-style: dashed; border-color: var(--line-2); color: var(--text-2); font-style: italic; }
+.seg > button.love.on { color: var(--love-hi); }
+.rk-sec { margin-right: var(--s-3); }
+.rk-side .rk-grp.love { color: var(--love-hi); }
+.rk-grp.love svg { width: 14px; height: 14px; vertical-align: -2px; }
+.love-ico { display: inline-flex; vertical-align: -3px; margin-right: 8px; color: var(--love-hi); }
+.love-ico svg { width: 20px; height: 20px; }
+.love-card .rk-item.on, .rk-side[data-sec="love"] .rk-item.on { background: var(--love-soft); color: var(--love-hi); }
+.rk-row.love .bg { background: linear-gradient(90deg, rgba(232, 104, 143, .10), transparent); }
+.rk-row.love.p1 .rk-pl { color: var(--love-hi); }
+.rk-row.love { grid-template-columns: 36px minmax(0, 1.5fr) minmax(0, 1.5fr) auto; padding: 12px var(--s-3); }
+.love-det { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.love-det .chip.person { height: 22px; padding: 0 8px 0 2px; }
+.rk-row.love .couple { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.rk-row.love .couple .chip.person { height: 30px; padding: 0 12px 0 3px; font-size: var(--fs-md); color: var(--text); }
+.rk-row.love .couple .heart { display: inline-flex; color: var(--love); }
+.rk-row.love .couple .heart svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+.chip.person { cursor: pointer; }
+.chip.person:hover { background: var(--bg-4); color: var(--text); text-decoration: none; }
+.chip.person .ellipsis { max-width: 160px; }
+.chip.person .avatar { flex: none; }
+
+/* досье: личная жизнь */
+.lv-head { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-3); }
+.lv-partner { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border: 1px solid var(--love-line); background: var(--love-soft); border-radius: var(--r-pill); color: var(--text); font-weight: 550; cursor: pointer; transition: background var(--t-fast); }
+.lv-partner:hover { background: rgba(232, 104, 143, .2); }
+.lv-since { color: var(--text-2); font-size: var(--fs-md); }
+.lv-last { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3); margin-top: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-2); background: var(--bg-2); }
+.lv-last .ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--love-soft); color: var(--love-hi); flex: none; }
+.lv-last .ico svg { width: 16px; height: 16px; }
+.lv-last b { display: block; font-weight: 600; }
+.lv-last small { color: var(--text-3); }
+.lv-last.never { border-style: dashed; }
+.mini-kpis.four { grid-template-columns: repeat(4, 1fr); }
+
+/* статистика: любовь и семья */
+.lv-stat { display: flex; align-items: center; gap: var(--s-5); margin: var(--s-3) 0; }
+.lv-stat .legend { flex-direction: column; align-items: flex-start; gap: 6px; }

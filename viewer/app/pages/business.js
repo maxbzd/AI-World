@@ -1,7 +1,7 @@
 // БИЗНЕСЫ: сводка, таблица и карточки; клик открывает карточку компании.
 import { esc, nf, uahc, compact, ls, debounce, fuzzyScore, count, shortDate, signedMoney, cls } from '../core/util.js';
 import { R } from '../core/store.js';
-import { archName, archColor, distName } from '../core/dict.js';
+import { archName, archRu, archColor, distName } from '../core/dict.js';
 import { pageHead, kpi, emptyState, errorBox, skeletonRows, createPage } from '../ui/kit.js';
 import { icon } from '../ui/icons.js';
 import { mountVTable } from '../ui/vtable.js';
@@ -20,7 +20,7 @@ export default function mount(host) {
     const w = R.world.value, ex = R.exchange.value;
     return w.businesses.map(b => {
       const c = ex?._by.get(b.id);
-      return { b, id: b.id, name: b.name, open: b.open, arch: b.archetype, archRu: archName(b.archetype), owner: b.owner_name || '', staff: (b.employees || []).length, target: b.target_staff, cash: b.cash_uah, rev: b.revenue_last_uah, profit: b.profit_last_uah, rep: b.reputation, seeking: !!b.seeking_funding, ticker: c?.ticker || '', price: c?.price ?? null, ch: c?.change_1m ?? null, spark: c?.spark || [], district: b.district, founded: b.founded, closed: b.closed, hay: `${b.name} ${b.owner_name || ''} ${archName(b.archetype)} ${c?.ticker || ''}` };
+      return { b, id: b.id, name: b.name, open: b.open, arch: b.archetype, archRu: archRu(b), owner: b.owner_name || '', staff: (b.employees || []).length, target: b.target_staff, cash: b.cash_uah, rev: b.revenue_last_uah, profit: b.profit_last_uah, rep: b.reputation, seeking: !!b.seeking_funding, ticker: c?.ticker || '', price: c?.price ?? null, ch: c?.change_1m ?? null, spark: c?.spark || [], district: b.district, founded: b.founded, closed: b.closed, hay: `${b.name} ${b.owner_name || ''} ${archName(b.archetype)} ${c?.ticker || ''}` };
     });
   }
   const filtered = () => {

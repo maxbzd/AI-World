@@ -1,5 +1,6 @@
 // «Режим Бога»: вмешательство в мир (POST /api/god). Порт из stats.js в новую дизайн-систему.
 import { esc, nf, nd, $, $$, count, plural } from '../core/util.js';
+import { textMatch } from '../core/translit.js';
 import { api, errText } from '../core/api.js';
 import { R, invalidate, state as appState } from '../core/store.js';
 import { CITIES, COUNTRIES, DISTRICTS, LANGS, cityName, countryName } from '../core/dict.js';
@@ -59,7 +60,7 @@ function renderGod(keep) {
   if (keep && $('.gd-ops', box)) snap = capture();
   const aliveN = G.residents.filter(r => r.alive).length;
   const q = G.q.trim().toLowerCase();
-  const list = G.residents.filter(r => !q || r.name.toLowerCase().includes(q) || String(r.id) === q);
+  const list = G.residents.filter(r => !q || textMatch(q, r.name) || String(r.id) === q);
   const oneName = G.one != null ? (G.residents.find(r => r.id === G.one)?.name || G.cur?.name || '№' + G.one) : null;
   box.innerHTML = `
   <div class="modal-h"><span class="god-ico">${icon('bolt')}</span><h3>Режим Бога</h3><button class="btn ghost icon" data-gact="close" aria-label="Закрыть">${icon('close')}</button></div>
@@ -120,7 +121,7 @@ function bind() {
     const act = a.dataset.gact;
     if (act === 'close') closeGod();
     else if (act === 'apply') apply();
-    else if (act === 'selall') { const q = G.q.trim().toLowerCase(); G.residents.filter(r => !q || r.name.toLowerCase().includes(q)).forEach(r => G.sel.add(r.id)); renderGod(true); }
+    else if (act === 'selall') { const q = G.q.trim().toLowerCase(); G.residents.filter(r => !q || textMatch(q, r.name)).forEach(r => G.sel.add(r.id)); renderGod(true); }
     else if (act === 'selnone') { G.sel.clear(); renderGod(true); }
   };
   box.onchange = e => {

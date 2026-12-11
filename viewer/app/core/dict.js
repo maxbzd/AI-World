@@ -53,7 +53,12 @@ export const ARCH = {
   clinic: ['Клиника', '#49c68f'], transport_service: ['Транспорт', '#6fa8e0'], energy_utility: ['Энергетика', '#e7b552'], wholesale_trade: ['Опт', '#8a93a6'], repair_workshop: ['Мастерская', '#6fa8e0'],
   entertainment_venue: ['Развлечения', '#b58ce6'], fitness_club: ['Фитнес', '#49c68f'], beauty_salon: ['Салон красоты', '#ee8aa8'], pharmacy: ['Аптека', '#49c68f'], telecom: ['Связь', '#62cfd6'],
 };
-export const archName = a => (ARCH[a] || [String(a || 'Другое').replace(/_/g, ' ')])[0];
+// Русские названия типов бизнеса приходят с сервера (archetype_ru); словарь выше — запасной вариант.
+const ARCH_SRV = {};
+export const noteArch = list => { for (const x of list || []) if (x && x.archetype && x.archetype_ru) ARCH_SRV[x.archetype] = x.archetype_ru; };
+export const archName = a => ARCH_SRV[a] || (ARCH[a] || [String(a || 'Другое').replace(/_/g, ' ')])[0];
+/** Тип бизнеса для объекта с сервера: archetype_ru, если есть. */
+export const archRu = o => o?.archetype_ru || archName(o?.archetype);
 export const archColor = a => (ARCH[a] || [0, '#8a93a6'])[1];
 
 export const LIFESTYLE = { budget: 'эконом', frugal: 'экономный', standard: 'стандарт', modest: 'скромный', comfortable: 'комфортный', premium: 'премиум', luxury: 'роскошный' };
@@ -73,6 +78,7 @@ export const NEWS_KINDS = {
   legal: { ru: 'Право', c: '#b58ce6' },
   death: { ru: 'Утраты', c: '#8a93a6' },
   market: { ru: 'Рынок', c: '#62cfd6' },
+  love: { ru: 'Любовь', c: '#e8688f' },
 };
 
 // Серверные новости называют страны и города по-английски — приводим к русскому.

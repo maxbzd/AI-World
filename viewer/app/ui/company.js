@@ -2,7 +2,7 @@
 import { esc, nf, nd, uah, uahc, signed, cls, shortDate, monthYear, plural, count, pct, compact } from '../core/util.js';
 import { api, errText } from '../core/api.js';
 import { R, company } from '../core/store.js';
-import { archName, archColor, cityName, distName, avatar } from '../core/dict.js';
+import { archName, archRu, archColor, cityName, distName, avatar } from '../core/dict.js';
 import { mountLine, donut, PALETTE, POS, NEG } from '../charts/svg.js';
 import { icon } from './icons.js';
 
@@ -32,7 +32,7 @@ export function mountCompany(host, id, { setTitle } = {}) {
     const don = holders.map((h, i) => ({ label: h.name, value: h.pct, color: PALETTE[i % PALETTE.length], fmt: nd(h.pct, 1) + '%' }));
     host.innerHTML = `
     <div class="ch">
-      <div class="ch-top"><span class="ticker lg">${esc(d.ticker || '—')}</span><span class="chip" style="--c:${archColor(d.archetype)}"><i class="dot" style="--c:${archColor(d.archetype)}"></i>${esc(archName(d.archetype))}</span><span class="chip ${d.open ? 'pos' : 'neg'}">${d.open ? 'торгуется' : 'снята с торгов'}</span>${d.seeking_funding ? '<span class="chip gold">ищет инвестора</span>' : ''}</div>
+      <div class="ch-top"><span class="ticker lg">${esc(d.ticker || '—')}</span><span class="chip" style="--c:${archColor(d.archetype)}"><i class="dot" style="--c:${archColor(d.archetype)}"></i>${esc(archRu(d))}</span><span class="chip ${d.open ? 'pos' : 'neg'}">${d.open ? 'торгуется' : 'снята с торгов'}</span>${d.seeking_funding ? '<span class="chip gold">ищет инвестора</span>' : ''}</div>
       <h2>${esc(d.name)}</h2>
       <div class="dim" style="margin-top:2px">${icon('pin')} ${esc(cityName(d.city))}${d.district && d.district !== d.city ? ' · ' + esc(distName(d.district)) : ''} · основана ${shortDate(d.founded)}${d.closed ? ' · закрыта ' + shortDate(d.closed) : ''}${d.owner ? ` · владелец <button class="ent" data-r="${d.owner.id}">${esc(d.owner.name)}</button>` : ''}</div>
       ${d.pitch ? `<p class="ch-pitch">«${esc(d.pitch)}»</p>` : ''}
@@ -49,7 +49,7 @@ export function mountCompany(host, id, { setTitle } = {}) {
         ${tile('Репутация', nd(d.reputation, 0) + ' / 100')}${tile('Соответствие рынку', pct(d.fit, 0))}
         ${tile('Сотрудники', `${(d.employees || []).length} / ${d.target_staff ?? '—'}`)}${tile('Убыточных месяцев', d.months_loss ?? 0, d.months_loss >= 3 ? 'риск закрытия' : '')}
       </div>`)}
-      ${d.seeking_funding ? sec('Ищет финансирование', `<div class="notice">${icon('coin')}<div>Нужно <b>${uah(d.seeking_funding.amount_uah ?? d.seeking_funding.amount ?? 0)}</b> за <b>${nd(d.seeking_funding.equity_pct <= 1 ? d.seeking_funding.equity_pct * 100 : d.seeking_funding.equity_pct, 0)}%</b> доли.</div></div>`) : ''}
+      ${d.seeking_funding ? sec('Ищет финансирование', `<div class="notice">${icon('coin')}<div>Нужно <b>${uah(d.seeking_funding.amount_uah ?? d.seeking_funding.amount ?? 0)}</b> за <b>${nd(d.seeking_funding.equity_pct, 0)}%</b> доли.</div></div>`) : ''}
       ${sec('Акционеры', holders.length ? `<div class="holders"><div class="donut-wrap">${donut(don, { size: 128, thick: 16, center: { value: String(holders.length), label: plural(holders.length, 'держатель', 'держателя', 'держателей') } })}</div><div class="grow">${holders.map((h, i) => `<button class="holder" data-r="${h.id}"><i class="dot" style="--c:${PALETTE[i % PALETTE.length]}"></i><span class="grow ellipsis">${esc(h.name)}<small class="dim"> · ${esc(h.role)}</small></span><b class="num">${nd(h.pct, 1)}%</b><span class="dim num">${uahc(h.value)}</span></button>`).join('')}</div></div>` : '<div class="dim">Данных об акционерах нет.</div>')}
       ${sec('Сотрудники', (d.employees || []).length ? `<div class="people-grid">${d.employees.map(e => `<button class="rel" data-r="${e.id}">${avatar(e.name, 24)}<span class="ellipsis">${esc(e.name)}</span></button>`).join('')}</div>` : '<div class="dim">Сейчас никто не работает.</div>', String((d.employees || []).length))}
       ${(d.products || []).length ? sec('Продукция', `<div class="tbl-wrap" style="border-radius:10px"><table class="tbl"><thead><tr><th>Название</th><th class="r">Цена</th><th class="r">Качество</th></tr></thead><tbody>${d.products.map(p => `<tr><td>${esc(p.name)}<div class="dim" style="font-size:11px">${esc(String(p.category || '').replace(/_/g, ' '))}</div></td><td class="r num">${uah(p.price)}</td><td class="r num">${pct(p.quality, 0)}</td></tr>`).join('')}</tbody></table></div>`) : ''}

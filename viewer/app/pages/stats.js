@@ -1,11 +1,20 @@
 // СТАТИСТИКА: сводные карточки мира (порт из stats.js) на диаграммах дизайн-системы.
-import { esc, nf, nd, pct, uah, uahc, clamp, ruDate } from '../core/util.js';
+import { esc, nf, nd, pct, uah, uahc, clamp, ruDate, plural } from '../core/util.js';
+import { icon } from '../ui/icons.js';
 import { R } from '../core/store.js';
 import { cityName, countryName, distName, archName, langName, BODY } from '../core/dict.js';
 import { hbars, donut, legend, PALETTE } from '../charts/svg.js';
 import { pageHead, errorBox, skeletonBlock, createPage } from '../ui/kit.js';
 
 const kpi = (v, l, c = '') => `<div><b class="${c}">${v}</b><small>${l}</small></div>`;
+const LOVE_ST = [['single', 'Не в отношениях', '#6fa8e0'], ['dating', 'В отношениях', '#e8688f'], ['married', 'В браке', '#e7b552'], ['divorced', 'В разводе', '#b58ce6'], ['widowed', 'Вдовы и вдовцы', '#8a93a6']];
+function loveCard(l) {
+  const items = LOVE_ST.map(([k, label, color]) => ({ label, value: l[k] || 0, color }));
+  const adults = items.reduce((a, x) => a + x.value, 0);
+  return `<div class="card"><div class="card-b"><div class="row" style="justify-content:space-between"><h3><span class="love-ico">${icon('love')}</span>Любовь и семья</h3><span class="dim">${nf(adults)} ${plural(adults, 'взрослый', 'взрослых', 'взрослых')}</span></div>
+    <div class="lv-stat">${donut(items, { size: 124, thick: 16, center: { value: nf(l.couples), label: plural(l.couples, 'пара', 'пары', 'пар') } })}<div class="grow">${legend(items)}</div></div>
+    <div class="ws-kpis" style="grid-template-columns:repeat(2,1fr)">${kpi(nf(l.couples), 'пар сейчас', 'love')}${kpi(nf(l.marriages_total), 'браков заключено', 'gold')}${kpi(nf(l.breakups_total), 'расставаний', l.breakups_total ? 'neg' : '')}${kpi(nf(l.intimacy_total), 'близостей всего')}</div></div></div>`;
+}
 const toItems = (map, label = k => k, color) => Object.entries(map || {}).sort((a, b) => b[1] - a[1]).map(([k, v], i) => ({ label: label(k), value: v, color: color || PALETTE[i % PALETTE.length] }));
 
 export default function mount(host) {
@@ -43,6 +52,7 @@ export default function mount(host) {
         <div class="card"><div class="card-b"><h3>Работа</h3><div class="ws-kpis">${kpi(uahc(inc.median_wage_uah), 'медианная зарплата', 'gold')}${kpi(uahc(inc.p90_wage_uah), 'зарплата p90')}${kpi(nf(inc.workers), 'работают')}${kpi(pct(inc.jobless_share, 1), 'безработица', inc.jobless_share > 0.1 ? 'neg' : 'pos')}</div></div></div>
         <div class="card"><div class="card-b"><h3>Бизнес</h3><div class="ws-kpis">${kpi(nf(b.open), 'открыто', 'pos')}${kpi(nf(b.closed), 'закрыто', b.closed ? 'neg' : '')}${kpi(nf(b.staff), 'сотрудников')}${kpi(uahc(b.total_value_uah), 'стоимость всего', 'gold')}</div>
           <div class="lbl">По отраслям</div>${hbars(toItems(b.by_archetype, archName, '#e7b552'))}</div></div>
+        ${s.love ? loveCard(s.love) : ''}
         <div class="card"><div class="card-b"><h3>Миграция</h3><div class="ws-kpis">${kpi(nf(m.abroad), 'за границей', 'gold')}${kpi(nf(m.with_permit), 'с ВНЖ')}${kpi(nf(m.foreign_citizens), 'иностранцев')}${kpi(nf(m.trips_total), 'поездок')}${kpi(nf(m.moves_total), 'переездов')}${kpi(nf(m.deportations), 'депортаций', m.deportations ? 'neg' : '')}</div></div></div>
         <div class="card"><div class="card-b"><h3>Соцсеть</h3><div class="ws-kpis">${kpi(nf(so.followers_total), 'подписчиков', 'gold')}${kpi(nf(so.posts_total), 'постов')}${kpi(nf(so.likes_total), 'лайков')}${kpi(nf(so.messages_total), 'сообщений')}</div></div></div>
         <div class="card"><div class="card-b"><h3>Самочувствие <span class="dim" style="font-weight:400;font-size:12px">среднее по живым</span></h3><div style="margin-top:var(--s-3)">${hbars(BODY.filter(x => wb[x[0]] != null).map(([k, l, c]) => ({ label: l, value: wb[k], color: c, fmt: nd(wb[k], 0) })), { fmt: v => nd(v, 0) })}</div></div></div>

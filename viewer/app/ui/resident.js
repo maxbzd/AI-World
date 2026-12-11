@@ -2,7 +2,7 @@
 import { esc, nf, nd, pct, uah, uahc, usd, compact, plural, count, clamp, shortDate, ruDate, signed } from '../core/util.js';
 import { api, errText } from '../core/api.js';
 import { R, resident, gender, isFemale } from '../core/store.js';
-import { cityName, distName, countryName, profName, archName, archColor, LIFESTYLE, TIER, possName, BODY, TRAITS, langName, avatar } from '../core/dict.js';
+import { cityName, distName, countryName, profName, archName, archRu, archColor, LIFESTYLE, TIER, possName, BODY, TRAITS, langName, avatar } from '../core/dict.js';
 import { radar, stackbar, legend, PALETTE } from '../charts/svg.js';
 import { icon } from './icons.js';
 import { openGod } from './god.js';
@@ -32,13 +32,14 @@ function tabPortrait(d, st) {
   const p = d.portrait, f = isFemale(d);
   if (!p) {
     return sec('Биография', para(d.facts || d.biography || '—')) +
-      `<div class="notice">${icon('info')}<div><b>Подробный портрет ещё не написан.</b> Он появляется после команды <span class="mono">aiworld cast</span> — тогда здесь будут внешность, ум, характер, история, секреты и цели. Пока показана краткая сводка.</div></div>` +
+      loveSection(d) + `<div class="notice">${icon('info')}<div><b>Подробный портрет ещё не написан.</b> Он появляется после команды <span class="mono">aiworld cast</span> — тогда здесь будут внешность, ум, характер, история, секреты и цели. Пока показана краткая сводка.</div></div>` +
       sec('Характер и тело', traitsAndBody(d));
   }
   const a = p.appearance || {}, m = p.mind || {}, ps = p.personality || {}, h = p.history || {}, dl = p.daily_life || {}, rl = p.relationships || {}, g = p.goals || {};
   const apFacts = [['Рост', a.height_cm ? `${nd(a.height_cm, 0)} см` : ''], ['Телосложение', a.build], ['Волосы', a.hair], ['Глаза', a.eyes], ['Кожа', a.skin], ['Лицо', a.face], ['Стиль', a.style], ['Голос', a.voice], ['Приметы', a.distinguishing]].filter(x => x[1]);
   let out = '';
   out += sec('Суть', `<blockquote class="essence">${esc(p.essence || p.biography || d.facts || '')}</blockquote>${p.biography && p.biography !== p.essence ? para(p.biography) : ''}`);
+  out += loveSection(d);
   out += `<div class="two">${sec('Внешность', `${meter('Привлекательность', a.attractiveness ?? d.body?.appearance ?? 0, 100, '#ee8aa8')}${apFacts.length ? `<div class="facts">${apFacts.map(([k, v]) => fact(k, v)).join('')}</div>` : ''}`)}
     ${sec('Ум', `${meter('Интеллект', m.intelligence ?? 0, 100, '#6fa8e0')}<div class="facts">${fact('Образование', m.education)}${fact('Стиль обучения', m.learning_style)}${fact('Образ мышления', m.way_of_thinking)}</div>${m.talents?.length ? `<div style="margin-top:8px"><div class="dim" style="font-size:12px;margin-bottom:4px">Таланты</div>${chipList(m.talents, 'gold')}</div>` : ''}`)}</div>`;
   out += sec('Характер', `${para(ps.summary)}<div class="facts">${fact('Темперамент', ps.temperament)}${fact('Юмор', ps.humor)}${fact('Манера речи', ps.speech_style)}</div>
@@ -69,10 +70,34 @@ function tabMoney(d) {
   out += `<div class="two">${sec('Доход за всё время', `<div class="kv big"><span>Итого</span><b class="pos num">${uah(eSum)}</b></div>${earned.map(c => `<div class="kv"><span><i class="dot" style="--c:${c[2]}"></i> ${c[0]}</span><b class="num">${uah(c[1])}</b></div>`).join('')}`)}
     ${sec('Расходы и баланс', `<div class="kv big"><span>Итого</span><b class="num">${uah(spent)}</b></div><div class="kv"><span>Жильё и еда</span><b class="num">${uah(f.spent_living_uah)}</b></div><div class="kv"><span>Покупки</span><b class="num">${uah(f.spent_consumption_uah)}</b></div><div class="kv"><span>Пик наличных</span><b class="num">${uah(f.peak_cash_uah)}</b></div><div class="kv"><span>Баланс</span><b class="num ${eSum - spent >= 0 ? 'pos' : 'neg'}">${eSum - spent >= 0 ? '+' : ''}${uah(eSum - spent)}</b></div>`)}</div>`;
   out += sec('Работа', `<div class="kv"><span>Профессия</span><b>${esc(profName(wk.profession))}</b></div><div class="kv"><span>Зарплата</span><b class="num">${wk.wage_uah ? uah(wk.wage_uah) + ' / мес' : '—'}</b></div><div class="kv"><span>Работодатель</span><b>${wk.employer ? `<button class="ent" data-c="${wk.employer.id}">${esc(wk.employer.name)}</button>` : '—'}</b></div><div class="kv"><span>Образ жизни</span><b>${esc(LIFESTYLE[d.lifestyle] || d.lifestyle || '—')}</b></div><div class="kv"><span>Навык</span><b class="num">${nd(d.skill, 0)} / 100</b></div>`);
-  if ((d.businesses || []).length) out += sec('Свои бизнесы', d.businesses.map(b => `<button class="biz-row${b.open ? '' : ' closed'}" data-c="${b.id}"><span class="dot" style="--c:${archColor(b.archetype)}"></span><div class="grow"><b>${esc(b.name)}</b><small>${esc(archName(b.archetype))} · основан ${shortDate(b.founded)}${b.open ? '' : ' · закрыт ' + shortDate(b.closed)} · штат ${b.staff}</small></div><div class="right"><b class="num">${uahc(b.value_uah)}</b><small class="num">выручка ${uahc(b.revenue_last_uah)} · <span class="${b.profit_last_uah >= 0 ? 'pos' : 'neg'}">${b.profit_last_uah >= 0 ? '+' : ''}${uahc(b.profit_last_uah)}</span></small></div></button>`).join(''));
+  if ((d.businesses || []).length) out += sec('Свои бизнесы', d.businesses.map(b => `<button class="biz-row${b.open ? '' : ' closed'}" data-c="${b.id}"><span class="dot" style="--c:${archColor(b.archetype)}"></span><div class="grow"><b>${esc(b.name)}</b><small>${esc(archRu(b))} · основан ${shortDate(b.founded)}${b.open ? '' : ' · закрыт ' + shortDate(b.closed)} · штат ${b.staff}</small></div><div class="right"><b class="num">${uahc(b.value_uah)}</b><small class="num">выручка ${uahc(b.revenue_last_uah)} · <span class="${b.profit_last_uah >= 0 ? 'pos' : 'neg'}">${b.profit_last_uah >= 0 ? '+' : ''}${uahc(b.profit_last_uah)}</span></small></div></button>`).join(''));
   if ((d.stakes || []).length) out += sec('Доли в чужих бизнесах', d.stakes.map(s => `<button class="biz-row${s.open ? '' : ' closed'}" data-c="${s.id}"><span class="dot" style="--c:#b58ce6"></span><div class="grow"><b>${esc(s.name)}</b><small>доля ${nd(s.pct, 1)}%${s.open ? '' : ' · закрыт'}</small></div><div class="right"><b class="num">${uahc(s.value_uah)}</b></div></button>`).join(''));
   return out;
 }
+
+function loveSection(d) {
+  const l = d.love; if (!l) return '';
+  const f = isFemale(d);
+  const paired = !!l.partner;
+  const stCls = /married/i.test(l.status) ? 'gold' : paired ? 'love' : /divorced|widowed/i.test(l.status) ? 'neg' : '';
+  const together = l.since ? daysBetweenIso(l.since, R.world.value?.date) : null;
+  let out = `<div class="lv-head"><span class="chip lg ${stCls}">${icon('love')}${esc(l.status_ru || '—')}</span>`;
+  if (l.partner) out += `<button class="lv-partner" data-r="${l.partner.id}">${avatar(l.partner.name, 26)}<span>${esc(l.partner.name)}</span></button>`;
+  if (l.since && l.partner) out += `<span class="lv-since">вместе с ${shortDate(l.since)}${together != null && together >= 0 ? ` · ${durationRu(together)}` : ''}</span>`;
+  out += '</div>';
+  if (l.adult) {
+    out += `<div class="mini-kpis four"><div><b class="num">${nf(l.intimacy_total)}</b><small>близостей всего</small></div><div><b class="num">${nf(l.partners_total)}</b><small>${plural(l.partners_total, 'партнёр', 'партнёра', 'партнёров')}</small></div><div><b class="num">${nf(l.marriages)}</b><small>${plural(l.marriages, 'брак', 'брака', 'браков')}</small></div><div><b class="num">${nf(l.breakups)}</b><small>${plural(l.breakups, 'расставание', 'расставания', 'расставаний')}</small></div></div>`;
+    const dsi = l.days_since_intimacy;
+    out += l.never_observed
+      ? `<div class="lv-last never"><span class="ico">${icon('love')}</span><div><b>За время наблюдения ни разу</b><small>наблюдение идёт ${durationRu(dsi)}</small></div></div>`
+      : `<div class="lv-last"><span class="ico">${icon('love')}</span><div><b>Последний раз ${dsi <= 0 ? 'сегодня' : dsi === 1 ? 'вчера' : `${nf(dsi)} ${plural(dsi, 'день', 'дня', 'дней')} назад`}</b><small>${ruDate(l.last_intimacy)}</small></div></div>`;
+  } else if (l.partners_total || l.marriages || l.breakups) {
+    out += `<div class="dim" style="font-size:var(--fs-sm)">Подробности личной жизни скрыты: ${f ? 'несовершеннолетняя' : 'несовершеннолетний'}.</div>`;
+  }
+  return sec('Личная жизнь', out);
+}
+const daysBetweenIso = (a, b) => { const x = Date.parse(String(a).slice(0, 10)), y = Date.parse(String(b || '').slice(0, 10)); return Number.isFinite(x) && Number.isFinite(y) ? Math.round((y - x) / 864e5) : null; };
+const durationRu = n => (n >= 365 ? `${nd(n / 365.25, 1)} ${plural(Math.round(n / 365.25 * 10) / 10, 'год', 'года', 'лет')}` : n >= 31 ? `${Math.round(n / 30.4)} мес.` : `${nf(n)} ${plural(n, 'день', 'дня', 'дней')}`);
 
 function tabTies(d) {
   const so = d.social, rels = [...(d.relations || [])].sort((a, b) => b.closeness - a.closeness);
@@ -129,6 +154,7 @@ function header(d, wr) {
         <span class="chip">${female ? 'женщина' : 'мужчина'}, ${d.age} ${plural(d.age, 'год', 'года', 'лет')}</span>
         <span class="chip gold">${esc(profName(d.work?.profession))}</span>
         <span class="chip">${icon('pin')}${esc(where)}</span>
+        ${d.love && d.love.status_ru && (d.love.adult || d.love.partner) ? `<span class="chip ${d.love.partner ? 'love' : ''}">${icon('love')}${esc(d.love.status_ru)}</span>` : ''}
         ${res.away ? `<span class="chip info">в поездке: ${esc(cityName(res.away))}</span>` : ''}
       </div>
       ${headline ? `<p class="rh-headline">${esc(headline)}</p>` : `<p class="rh-headline dim">Родил${female ? 'ась' : 'ся'} ${shortDate(d.born)} · №${d.id}</p>`}

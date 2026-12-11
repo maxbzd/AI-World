@@ -41,6 +41,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .pos { color: var(--pos); }
 .neg { color: var(--neg); }
 .gold { color: var(--accent); }
+b.love, .love-t { color: var(--love-hi); }
 .nowrap { white-space: nowrap; }
 .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .right { text-align: right; }

@@ -4,11 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI World — город по данным OSM</title>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#05070f;--glass:rgba(12,17,34,.66);--line:rgba(160,180,255,.15);--text:#eef1ff;--dim:#8d96b8;--amber:#ffb347;--mint:#4de1a6;--war:#ff5470;--d:'Unbounded',system-ui,sans-serif}
+:root{color-scheme:dark;--ink:#05070f;--glass:rgba(12,17,34,.66);--line:rgba(160,180,255,.15);--text:#eef1ff;--dim:#8d96b8;--amber:#ffb347;--mint:#4de1a6;--war:#ff5470;--d:ui-rounded,'SF Pro Rounded','Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);font:400 14px/1.5 'Onest',system-ui,sans-serif}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);font:400 14px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #gl.drag{cursor:grabbing}
 .g{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -26,7 +25,7 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);fo
 #sub .demo{display:none;margin-left:10px;padding:1px 8px;border-radius:20px;border:1px solid var(--amber);color:var(--amber);font-size:10px;letter-spacing:.14em}
 #sub.isdemo .demo{display:inline-block}
 #cities{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;max-width:800px;pointer-events:auto}
-#cities a{font:500 11.5px/1 'Onest',system-ui,sans-serif;letter-spacing:.03em;color:var(--dim);text-decoration:none;padding:6px 11px;border-radius:30px;background:rgba(12,17,34,.55);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:color .2s,background .2s,border-color .2s}
+#cities a{font:500 11.5px/1 system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;letter-spacing:.03em;color:var(--dim);text-decoration:none;padding:6px 11px;border-radius:30px;background:rgba(12,17,34,.55);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:color .2s,background .2s,border-color .2s}
 #cities a:hover{color:var(--text);border-color:rgba(255,179,71,.45)}
 #cities a.on{color:#1a1204;background:var(--amber);border-color:var(--amber);font-weight:600}
 body.daymode #cities a{background:rgba(255,255,255,.55);color:#2b3350;border-color:rgba(30,40,80,.25)} body.daymode #cities a.on{background:#ff9d1f;color:#1a1204}
