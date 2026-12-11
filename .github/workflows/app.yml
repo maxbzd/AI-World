@@ -1,0 +1,96 @@
+name: app
+# Builds, tests and releases the AI World desktop program.
+#   - every push: tests (Linux) and the Windows build with installer, checked by a real install/uninstall
+#   - a push to the working branch or main also publishes a release "v0.2.<run number>" (installer + portable zip)
+on:
+  push:
+    branches: ["claude/**", main]
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AIWORLD_VERSION: 0.2.${{ github.run_number }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --release --workspace
+      - run: cargo build --release -p aiworld-app
+      - run: python3 scripts/stage_app.py target/release/AIWorld stage
+      - run: python3 scripts/smoke_app.py stage/AIWorld
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release -p aiworld-app
+      - name: Stage the program folder and the portable zip
+        run: python scripts/stage_app.py target/release/AIWorld.exe stage dist/AIWorld-portable.zip
+      - name: Smoke test the portable build
+        run: python scripts/smoke_app.py stage/AIWorld.exe
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          $iscc = if (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe") { "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" } else { (Get-Command iscc).Source }
+          & $iscc installer\AIWorld.iss
+          if ($LASTEXITCODE -ne 0) { throw "iscc failed" }
+          Get-ChildItem dist
+      - name: Install silently, smoke test the installed program, then uninstall
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\aw-installed"
+          $p = Start-Process -FilePath dist\AIWorld-Setup.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$dir","/TASKS=","/LOG=$env:RUNNER_TEMP\setup.log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 40; throw "installer exit code $($p.ExitCode)" }
+          if (-not (Test-Path "$dir\AIWorld.exe")) { throw "AIWorld.exe was not installed" }
+          python scripts/smoke_app.py "$dir\AIWorld.exe"
+          if ($LASTEXITCODE -ne 0) { throw "smoke test of the installed program failed" }
+          # Installing the same version again must work as an in-place update.
+          $p = Start-Process -FilePath dist\AIWorld-Setup.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$dir","/TASKS=" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "second install exit code $($p.ExitCode)" }
+          $p = Start-Process -FilePath "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "uninstall exit code $($p.ExitCode)" }
+          Start-Sleep -Seconds 2
+          if (Test-Path "$dir\AIWorld.exe") { throw "AIWorld.exe is still there after uninstall" }
+          "installer, update-in-place and uninstall: ok"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-World-Windows
+          path: |
+            dist/AIWorld-Setup.exe
+            dist/AIWorld-portable.zip
+
+  release:
+    needs: [test, windows]
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/heads/claude/') || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: AI-World-Windows
+          path: dist
+      - name: Publish the release and keep only the latest few
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist
+          NOTES="$(git log -1 --pretty=%B | head -c 1500)"
+          gh release create "v${AIWORLD_VERSION}" dist/AIWorld-Setup.exe dist/AIWorld-portable.zip \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "AI World ${AIWORLD_VERSION}" \
+            --notes "$NOTES" --latest
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[6:][].tagName' \
+            | xargs -r -n1 gh release delete --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
