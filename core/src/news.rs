@@ -52,7 +52,10 @@ pub fn news(world: &World, pack: &Pack, events: &[(i64, SimTime, Event)], quotes
                                 let cap = *capital_minor as f64 / 100.0;
                                 push(&mut items, "company", "🏢", if cap >= 500_000.0 { 2 } else { 1 }, format!("{} открыл{} компанию «{}»", name(*rid), verb(sex(*rid), "", "а"), bn), format!("{} в городе {}. Стартовый капитал {}. {}", crate::i18n::archetype_ru(archetype), city(c), money(cap), pitch), vec![*rid], vec![*id]);
                             }
-                            Delta::Stake { business, pct } => {
+                            Delta::Float { business, d_pct } if *d_pct >= 0.02 && actions.iter().any(|x| x.effects.iter().any(|(_, e)| matches!(e, Delta::BusinessCash { .. }))) => {
+                                push(&mut items, "market", "🔔", 3, format!("«{}» выходит на биржу: {:.0}% акций", biz(*business), d_pct * 100.0), format!("Владелец {}", name(*rid)), vec![*rid], vec![*business]);
+                            }
+                            Delta::Stake { business, pct } if *pct > 0.0 => {
                                 push(&mut items, "invest", "💰", if *pct >= 0.15 { 2 } else { 1 }, format!("{} вложил{} в «{}»: доля {:.0}%", name(*rid), verb(sex(*rid), "ся", "ась"), biz(*business), pct * 100.0), String::new(), vec![*rid], vec![*business]);
                             }
                             Delta::Convict { kind, prison_months, fine_minor, .. } => {

@@ -117,6 +117,9 @@ impl Judge<'_> {
                 Primitive::Propose { who } => self.propose(&c, &mut rng, *who, &mut a),
                 Primitive::Breakup => self.breakup(&c, &mut a),
                 Primitive::SeeDoctor => self.see_doctor(&c, &mut a),
+                Primitive::BuyShares { business, amount_uah } => self.buy_shares(&c, *business, *amount_uah, &mut a),
+                Primitive::SellShares { business, shares } => self.sell_shares(&c, *business, *shares, &mut a),
+                Primitive::ListCompany { business, pct } => self.list_company(&c, *business, *pct, &mut a),
                 Primitive::Crime { crime, victim } => self.commit_crime(&c, &mut rng, crime, *victim, &mut a),
                 Primitive::PlanFamily { want } => {
                     a.ok = true;
@@ -435,6 +438,87 @@ impl Judge<'_> {
         let mood = (e.likes as f32 / 10.0).min(6.0) - if e.likes == 0 { 1.0 } else { 0.0 };
         a.effects.push((c.me.id, stat(Stat::Mood, mood)));
         a.note = format!("posted: {} likes, {} comments, {} new followers", e.likes, e.comments, e.new_followers);
+    }
+
+    /// Buying from the public float at the market price plus a 1% spread.
+    fn buy_shares(&self, c: &Ctx, business: BusinessId, amount_uah: f64, a: &mut ResolvedAction) {
+        let Some(b) = c.world.businesses.get(&business).filter(|b| b.open) else {
+            a.note = "that company is not listed".into();
+            return;
+        };
+        let price = crate::exchange::price_minor(b) as f64;
+        let ask = price * 1.01;
+        let budget = ((amount_uah.max(0.0) * 100.0).round() as i64).min(c.cash.max(0));
+        let want = (budget as f64 / ask).floor() as u32;
+        let available = (b.float_pct as f64 * crate::exchange::SHARES).floor() as u32;
+        a.minutes = 20;
+        if want == 0 {
+            a.note = format!("one share of {} costs {:.2} UAH: not enough money", b.name, ask / 100.0);
+            return;
+        }
+        if available == 0 {
+            a.note = format!("no shares of {} are for sale: the owner has not listed any", b.name);
+            return;
+        }
+        let n = want.min(available);
+        let cost = (ask * n as f64).round() as i64;
+        let pct = n as f32 / crate::exchange::SHARES as f32;
+        a.ok = true;
+        a.effects.push((c.me.id, Delta::Cash { amount: -cost }));
+        a.effects.push((c.me.id, Delta::Stake { business, pct }));
+        a.effects.push((c.me.id, Delta::Float { business, d_pct: -pct }));
+        a.note = format!("bought {n} shares of {} at {:.2} UAH ({:.0} UAH, {:.2}% of the company)", b.name, ask / 100.0, cost as f64 / 100.0, pct * 100.0);
+    }
+
+    fn sell_shares(&self, c: &Ctx, business: BusinessId, shares: u32, a: &mut ResolvedAction) {
+        let Some(b) = c.world.businesses.get(&business) else {
+            a.note = "no such company".into();
+            return;
+        };
+        let held = (b.stakes.get(&c.me.id).copied().unwrap_or(0.0) as f64 * crate::exchange::SHARES + 1e-6).floor() as u32;
+        a.minutes = 20;
+        if !b.open {
+            a.note = format!("{} has closed: its shares are worthless", b.name);
+            return;
+        }
+        if held == 0 {
+            a.note = format!("holds no shares of {}", b.name);
+            return;
+        }
+        let n = shares.min(held).max(1);
+        let bid = crate::exchange::price_minor(b) as f64 * 0.99;
+        let pct = n as f32 / crate::exchange::SHARES as f32;
+        let proceeds = (bid * n as f64).round() as i64;
+        a.ok = true;
+        a.effects.push((c.me.id, Delta::Cash { amount: proceeds }));
+        a.effects.push((c.me.id, Delta::Stake { business, pct: -pct }));
+        a.effects.push((c.me.id, Delta::Float { business, d_pct: pct }));
+        a.note = format!("sold {n} shares of {} at {:.2} UAH ({:.0} UAH)", b.name, bid / 100.0, proceeds as f64 / 100.0);
+    }
+
+    /// An offering: the owner sells part of the company to the public. Needs a track record and the
+    /// owner keeps the majority; the money goes to the company, less a 5% underwriting fee.
+    fn list_company(&self, c: &Ctx, business: BusinessId, pct: f64, a: &mut ResolvedAction) {
+        let Some(b) = self.owned_business(c, business) else {
+            a.note = "that is not your open business".into();
+            return;
+        };
+        a.minutes = 240;
+        if b.months_open(c.at) < 6.0 || b.profit_last <= 0 {
+            a.note = format!("{} is too young or not profitable enough for an offering", b.name);
+            return;
+        }
+        let share = (pct / 100.0).clamp(0.02, 0.4) as f32;
+        if b.owner_share() - share < 0.51 {
+            a.note = "the owner must keep more than half of the company".into();
+            return;
+        }
+        let proceeds = (crate::exchange::price_minor(b) as f64 * crate::exchange::SHARES * share as f64 * 0.95).round() as i64;
+        a.ok = true;
+        a.effects.push((c.me.id, Delta::Float { business, d_pct: share }));
+        a.effects.push((c.me.id, Delta::BusinessCash { id: business, amount: proceeds }));
+        a.effects.push((c.me.id, stat(Stat::Mood, 4.0)));
+        a.note = format!("offered {:.1}% of {} to the public and raised {:.0} UAH", share * 100.0, b.name, proceeds as f64 / 100.0);
     }
 
     /// A crime: the dice are rolled here (success, being caught, the sentence). Failing means arrest;

@@ -663,3 +663,25 @@ fn crime_has_consequences_and_prisoners_do_not_act() {
     }
     eprintln!("crimes {crimes}, convictions {}", convictions.len());
 }
+
+#[test]
+fn shares_trade_through_the_float_and_every_share_has_one_holder() {
+    use aiworld_core::events::Event;
+    let (sim, _) = run_fresh(21, 150, d(2021, 7, 1));
+    let w = &sim.world;
+    let ev = sim.store.load_events().unwrap();
+    let n = |f: &dyn Fn(&Primitive) -> bool| ev.iter().filter(|(_, e)| matches!(e, Event::ActionResolved { actions, .. } if actions.iter().any(|a| a.ok && f(&a.primitive)))).count();
+    let ipos = n(&|p| matches!(p, Primitive::ListCompany { .. }));
+    let buys = n(&|p| matches!(p, Primitive::BuyShares { .. }));
+    let sells = n(&|p| matches!(p, Primitive::SellShares { .. }));
+    eprintln!("ipos {ipos}, buys {buys}, sells {sells}");
+    assert!(ipos > 0 && buys > 0, "ipos {ipos}, buys {buys}");
+    for b in w.businesses.values() {
+        let total = b.owner_share() + b.stakes.values().sum::<f32>() + b.float_pct;
+        assert!((total - 1.0).abs() < 1e-3 || b.owner_share() == 0.0, "{} is held {total} in all", b.name);
+        assert!(b.float_pct >= 0.0 && b.stakes.values().all(|s| *s > 0.0));
+        if b.open && b.float_pct > 0.0 {
+            assert!(b.owner_share() > 0.5, "the owner keeps the majority of {}", b.name);
+        }
+    }
+}

@@ -143,6 +143,9 @@ pub fn company(world: &World, quotes: &[(SimTime, Vec<(u32, i64)>)], id: Busines
     let price = if b.open { price_minor(b) as f64 / 100.0 } else { h.last().map(|x| x.1).unwrap_or(0.0) };
     let owner_pct = b.owner_share() as f64 * 100.0;
     let mut holders: Vec<Value> = vec![json!({"id": b.owner, "name": name(b.owner), "pct": r2(owner_pct), "role": "основатель", "value": r2(price * SHARES * owner_pct / 100.0)})];
+    if b.float_pct > 0.0 {
+        holders.push(json!({"id": 0, "name": "Свободное обращение (публика)", "pct": r2(b.float_pct as f64 * 100.0), "role": "публика", "value": r2(price * SHARES * b.float_pct as f64)}));
+    }
     holders.extend(b.stakes.iter().map(|(r, s)| json!({"id": r, "name": name(*r), "pct": r2(*s as f64 * 100.0), "role": "инвестор", "value": r2(price * SHARES * *s as f64)})));
     Some(json!({
         "id": b.id, "ticker": tk[&b.id], "name": b.name, "archetype": b.archetype, "archetype_ru": crate::i18n::archetype_ru(&b.archetype), "pitch": b.pitch, "city": b.city, "district": b.district,

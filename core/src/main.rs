@@ -202,6 +202,7 @@ fn main() -> Result<()> {
                 family: vec![],
                 health_lines: vec![],
                 law_lines: vec![],
+                market: vec![],
             };
             for mind in &minds {
                 for i in 0..repeat {

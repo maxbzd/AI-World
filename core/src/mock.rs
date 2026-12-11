@@ -123,6 +123,19 @@ impl Mind for MockMind {
                 c.push(("enroll in university".into(), 0.08));
             }
         }
+        if let Some(l) = v.market.first() {
+            if v.cash_uah > 150_000.0 && !l.contains("free float 0.0%") {
+                c.push(("buy shares on the exchange".into(), 0.12 + 0.2 * t.openness as f64));
+            }
+        }
+        if v.cash_uah < 3000.0 && v.market.iter().any(|l| l.contains("you hold")) {
+            c.push(("sell some shares".into(), 1.0));
+        }
+        if let Some(b) = &v.my_business {
+            if v.cash_uah > 0.0 && b.profit_last_uah > 5000.0 {
+                c.push(("take my company public".into(), 0.06));
+            }
+        }
         if v.age >= 18 && v.cash_uah < 6000.0 && t.agreeableness < 0.5 && t.conscientiousness < 0.55 {
             c.push(("steal something to get by".into(), 0.05 + 0.4 * (0.5 - t.agreeableness as f64).max(0.0)));
         }
@@ -317,6 +330,25 @@ impl MockMind {
             let topic = s.rsplit("about ").next().unwrap_or("daily life").trim().to_string();
             let mood = if v.mood > 60.0 { "feeling good" } else { "a slow week" };
             return vec![Primitive::Post { text: format!("{} in Kyiv: {mood}, thinking about {topic}.", v.date), topic }];
+        }
+        if s.starts_with("buy shares on the exchange") {
+            if let Some(id) = v.market.first().and_then(|l| l.split("(id ").nth(1)).and_then(|r| r.split(')').next()).and_then(|n| n.trim().parse::<u32>().ok()) {
+                return vec![Primitive::BuyShares { business: id, amount_uah: (v.cash_uah * 0.3).floor() }];
+            }
+            return vec![];
+        }
+        if s.starts_with("sell some shares") {
+            let held = v.market.iter().find(|l| l.contains("you hold"));
+            if let Some(l) = held {
+                let id = l.split("(id ").nth(1).and_then(|r| r.split(')').next()).and_then(|n| n.trim().parse::<u32>().ok());
+                if let Some(business) = id {
+                    return vec![Primitive::SellShares { business, shares: 1_000_000 }];
+                }
+            }
+            return vec![];
+        }
+        if s.starts_with("take my company public") {
+            return v.my_business.as_ref().map(|b| vec![Primitive::ListCompany { business: b.id, pct: 20.0 }]).unwrap_or_default();
         }
         if s.starts_with("steal something") {
             return vec![Primitive::Crime { crime: "theft".into(), victim: None }];

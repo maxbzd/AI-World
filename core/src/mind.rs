@@ -188,6 +188,9 @@ pub struct ResidentView {
     /// Criminal record and open (unsolved) crimes.
     #[serde(default)]
     pub law_lines: Vec<String>,
+    /// The exchange, shown to people with money to invest: a few listed companies.
+    #[serde(default)]
+    pub market: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

@@ -167,6 +167,12 @@ pub enum Primitive {
     Propose { who: ResidentId },
     /// End the relationship or marriage.
     Breakup,
+    /// Buy shares of a listed company with up to `amount_uah`.
+    BuyShares { business: BusinessId, amount_uah: f64 },
+    /// Sell `shares` shares (at most what is held).
+    SellShares { business: BusinessId, shares: u32 },
+    /// The owner sells `pct` percent of the company to the public: money goes to the company.
+    ListCompany { business: BusinessId, pct: f64 },
     /// Break the law: theft | fraud | drugs | violence. A victim may be named. The outcome (success,
     /// arrest, sentence) is rolled by code.
     Crime { crime: String, victim: Option<ResidentId> },
@@ -284,6 +290,9 @@ pub enum Delta {
     Couple { with: ResidentId, status: Marital },
     /// The subject and `with` part (Single, or Divorced if they were married); applied to both.
     Uncouple { with: ResidentId },
+    /// The share of a company held by the public (the exchange's float) changes by `d_pct`
+    /// (a fraction); negative when the public sells to people.
+    Float { business: BusinessId, d_pct: f32 },
     /// A crime goes unnoticed for now (it may come to light later).
     Unsolved { kind: String },
     /// A conviction: fine, prison (months), and whether it clears an earlier unsolved crime.

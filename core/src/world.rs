@@ -228,6 +228,9 @@ pub struct Business {
     pub products: Vec<Product>,
     /// Cash already received this month from named customers; the monthly step accounts for it.
     pub sales_month: i64,
+    /// The fraction of the company the public holds (shares nobody named owns).
+    #[serde(default)]
+    pub float_pct: f32,
 }
 
 impl Business {
@@ -236,7 +239,7 @@ impl Business {
     }
 
     pub fn owner_share(&self) -> f32 {
-        (1.0 - self.stakes.values().sum::<f32>()).max(0.0)
+        (1.0 - self.stakes.values().sum::<f32>() - self.float_pct).max(0.0)
     }
 }
 
@@ -462,6 +465,7 @@ impl World {
                         funding_ask: None,
                         products: vec![],
                         sales_month: 0,
+                        float_pct: 0.0,
                     },
                 );
                 if let Some(r) = self.residents.get_mut(&rid) {
@@ -490,7 +494,17 @@ impl World {
             }
             Delta::Stake { business, pct } => {
                 if let Some(b) = self.businesses.get_mut(business) {
-                    *b.stakes.entry(rid).or_insert(0.0) += pct;
+                    let e = b.stakes.entry(rid).or_insert(0.0);
+                    *e += pct;
+                    if *e <= 1e-6 {
+                        b.stakes.remove(&rid);
+                    }
+                }
+                return;
+            }
+            Delta::Float { business, d_pct } => {
+                if let Some(b) = self.businesses.get_mut(business) {
+                    b.float_pct = (b.float_pct + d_pct).clamp(0.0, 1.0);
                 }
                 return;
             }
@@ -1397,6 +1411,29 @@ impl World {
             destinations: vec![],
             essence: r.portrait.as_ref().map(|p| p.essence.clone()).unwrap_or_default(),
             intelligence: r.portrait.as_ref().map(|p| p.mind.intelligence).unwrap_or(0.0),
+            market: if r.cash_minor < 2_000_000 || r.age(now) < 18 {
+                vec![]
+            } else {
+                let tk = crate::exchange::tickers(self);
+                let mut open: Vec<&Business> = self.businesses.values().filter(|b| b.open && b.owner != id).collect();
+                open.sort_by(|a, b| crate::exchange::price_minor(b).cmp(&crate::exchange::price_minor(a)).then(a.id.cmp(&b.id)));
+                open.iter()
+                    .filter(|b| b.float_pct > 0.0 || b.stakes.contains_key(&id))
+                    .take(6)
+                    .map(|b| {
+                        let held = (b.stakes.get(&id).copied().unwrap_or(0.0) as f64 * crate::exchange::SHARES).round() as u32;
+                        format!(
+                            "{} {} (id {}): {:.2} UAH a share, free float {:.1}% of the company (shares for sale){}",
+                            tk[&b.id],
+                            b.name,
+                            b.id,
+                            crate::exchange::price_minor(b) as f64 / 100.0,
+                            b.float_pct * 100.0,
+                            if held > 0 { format!(", you hold {held} shares") } else { String::new() }
+                        )
+                    })
+                    .collect()
+            },
             law_lines: {
                 let mut l: Vec<String> = r.record.iter().rev().take(3).map(|o| format!("Convicted of {} in {}{}.", crate::law::ru(&o.kind), o.at.date_string(), if o.prison_months > 0 { format!(", {} months in prison", o.prison_months) } else { format!(", fined {:.0} UAH", o.fine_minor as f64 / 100.0) })).collect();
                 if !r.unsolved.is_empty() {
