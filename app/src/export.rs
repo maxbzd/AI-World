@@ -102,6 +102,8 @@ pub fn build(app: &App, id: &str, opts: &Opts, live: &Live) -> Result<PathBuf> {
     let mut empty_thoughts = 0u64;
     let mut meets = (0u64, 0u64, 0u64); // good, awkward, no-show
     let mut events: Vec<(i64, i64, String, Option<i64>, Value)> = Vec::new();
+    // Per resident: (actions ok, actions refused, messages written, meetings made, distress months, starting cash).
+    let mut per: HashMap<u32, (u64, u64, u64, u64, u64, f64)> = HashMap::new();
     {
         let mut st = conn.prepare("SELECT seq, t, kind, subject, payload FROM events ORDER BY seq")?;
         let rows = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?, r.get::<_, String>(2)?, r.get::<_, Option<i64>>(3)?, r.get::<_, String>(4)?)))?;
@@ -124,7 +126,7 @@ pub fn build(app: &App, id: &str, opts: &Opts, live: &Live) -> Result<PathBuf> {
     for (seq, t, kind, _subject, v) in &events {
         let id = v["id"].as_u64().unwrap_or(0) as u32;
         match kind.as_str() {
-            "born" => timeline.entry(id).or_default().push((*seq, *t, format!("**{}** — появился в мире ({}, {}).", date_of(*t), v["profession"].as_str().unwrap_or("без профессии"), v["district"].as_str().unwrap_or("")))),
+            "born" => { per.entry(id).or_default().5 = v["cash_minor"].as_f64().unwrap_or(0.0) / 100.0; timeline.entry(id).or_default().push((*seq, *t, format!("**{}** — появился в мире ({}, {}).", date_of(*t), v["profession"].as_str().unwrap_or("без профессии"), v["district"].as_str().unwrap_or("")))); }
             "reflected" => {
                 reflections += 1;
                 let thought = v["thought"].as_str().unwrap_or("").trim();
@@ -142,6 +144,7 @@ pub fn build(app: &App, id: &str, opts: &Opts, live: &Live) -> Result<PathBuf> {
                     let k = p["kind"].as_str().unwrap_or("?").to_string();
                     let ok = a["ok"].as_bool().unwrap_or(false);
                     let e = ok_by_kind.entry(k.clone()).or_default();
+                    { let pr = per.entry(id).or_default(); if ok { pr.0 += 1 } else if k != "noop" { pr.1 += 1 } if ok && k == "message" { pr.2 += 1 } if ok && k == "meet" { pr.3 += 1 } }
                     if ok { e.0 += 1 } else { e.1 += 1; *fail_notes.entry((k.clone(), norm_note(a["note"].as_str().unwrap_or("")))).or_default() += 1 }
                     actions_csv.push_str(&format!("{},{},{},{},{},{},{},{},{}\n", date_of(*t), id, csv(&name(id)), csv(intent), k, ok, a["minutes"].as_i64().unwrap_or(0), csv(a["note"].as_str().unwrap_or("")), csv(&clip(&p.to_string(), 300))));
                     match k.as_str() {
@@ -167,7 +170,7 @@ pub fn build(app: &App, id: &str, opts: &Opts, live: &Live) -> Result<PathBuf> {
                 timeline.entry(id).or_default().push((*seq, *t, lines.join("\n")));
             }
             "died" => timeline.entry(id).or_default().push((*seq, *t, format!("**{}** — ✝ умер(ла): {}", date_of(*t), v["cause"].as_str().unwrap_or("")))),
-            "distress" => timeline.entry(id).or_default().push((*seq, *t, format!("**{}** — ⚠ финансовый кризис (деньги кончились)", date_of(*t)))),
+            "distress" => { per.entry(id).or_default().4 += 1; timeline.entry(id).or_default().push((*seq, *t, format!("**{}** — ⚠ финансовый кризис (деньги кончились)", date_of(*t)))); }
             "case_decided" => timeline.entry(id).or_default().push((*seq, *t, format!("**{}** — ⚖ решение по заявлению: {} ({})", date_of(*t), if v["approved"].as_bool().unwrap_or(false) { "одобрено" } else { "отказ" }, clip(v["note"].as_str().unwrap_or(""), 200)))),
             _ => {}
         }
@@ -273,6 +276,50 @@ pub fn build(app: &App, id: &str, opts: &Opts, live: &Live) -> Result<PathBuf> {
         sm.push_str(&format!("- {k}: {n}\n"));
     }
 
+    // ---- which model played whom, and how those people fared
+    let mut model_of: HashMap<u32, String> = HashMap::new();
+    for (k, m, rq, _) in &call_rows {
+        if k == "reflect" {
+            if let Some(i) = serde_json::from_str::<Value>(rq).ok().and_then(|v| v["view"]["id"].as_u64()) {
+                model_of.entry(i as u32).or_insert_with(|| m.clone());
+            }
+        }
+    }
+    let mut score = String::from("# Какая модель как играла\n\nКаждого жителя ведёт одна модель (так распределяются люди между подключёнными моделями). Здесь люди сгруппированы по модели. Это не оценка «ума» — у групп разные люди, — но на достаточно большом числе жителей разница видна.\n\n");
+    let snap_res: HashMap<u32, &Value> = live.snapshot.as_ref().and_then(|w| w["residents"].as_array()).map(|a| a.iter().filter_map(|r| r["id"].as_u64().map(|i| (i as u32, r))).collect()).unwrap_or_default();
+    let mut groups: BTreeMap<String, Vec<u32>> = BTreeMap::new();
+    for (rid, m) in &model_of {
+        groups.entry(m.clone()).or_default().push(*rid);
+    }
+    if groups.is_empty() {
+        score.push_str("Модели в этом мире не вызывались (или журнал вызовов пуст): жителей вела встроенная простая логика.\n");
+    } else {
+        score.push_str("| модель | жителей | действий вышло | отказов | доля отказов | сообщений | встреч | кризисов | деньги: было → стало (среднее, грн) | настроение | здоровье |\n|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|\n");
+        for (m, ids) in &groups {
+            let n = ids.len() as f64;
+            let (mut ok, mut no, mut ms, mut mt, mut ds, mut c0) = (0u64, 0u64, 0u64, 0u64, 0u64, 0f64);
+            let (mut c1, mut mood, mut hp, mut ns) = (0f64, 0f64, 0f64, 0f64);
+            for i in ids {
+                let p = per.get(i).copied().unwrap_or_default();
+                ok += p.0; no += p.1; ms += p.2; mt += p.3; ds += p.4; c0 += p.5;
+                if let Some(r) = snap_res.get(i) {
+                    ns += 1.0;
+                    c1 += r["cash_uah"].as_f64().unwrap_or(0.0);
+                    mood += r["body"]["mood"].as_f64().unwrap_or(0.0);
+                    hp += r["body"]["health"].as_f64().unwrap_or(0.0);
+                }
+            }
+            let share = if ok + no > 0 { 100.0 * no as f64 / (ok + no) as f64 } else { 0.0 };
+            let money = if ns > 0.0 { format!("{:.0} → {:.0}", c0 / n, c1 / ns) } else { format!("{:.0} → ?", c0 / n) };
+            let (mo, he) = if ns > 0.0 { (format!("{:.0}", mood / ns), format!("{:.0}", hp / ns)) } else { ("?".into(), "?".into()) };
+            score.push_str(&format!("| {m} | {} | {ok} | {no} | {share:.0}% | {ms} | {mt} | {ds} | {money} | {mo} | {he} |\n", ids.len()));
+        }
+        score.push_str("\n## Надёжность ответов\n\n| модель | вид запроса | вызовов | пустых/коротких ответов |\n|---|---|---:|---:|\n");
+        for ((m, k), (n, _len, empty)) in &calls_by_model {
+            score.push_str(&format!("| {m} | {k} | {n} | {empty} |\n"));
+        }
+    }
+
     // ---- settings summary (no keys)
     let s = app.settings.read().unwrap().clone();
     let svc = crate::settings::describe(&app.providers(), &s).unwrap_or(Value::Null);
@@ -293,6 +340,7 @@ pub fn build(app: &App, id: &str, opts: &Opts, live: &Live) -> Result<PathBuf> {
     };
     put("README.txt", readme(&meta.name, &peek.date, opts).as_bytes())?;
     put("summary.md", sm.as_bytes())?;
+    put("models/scoreboard.md", score.as_bytes())?;
     put("dialogues/conversations.md", conv.as_bytes())?;
     put("dialogues/messages.csv", dialogues_csv.as_bytes())?;
     put("actions.csv", actions_csv.as_bytes())?;
@@ -365,6 +413,7 @@ fn readme(world: &str, date: &str, o: &Opts) -> String {
         "AI World — выгрузка мира «{world}» на дату {date}\n\
          ======================================================\n\n\
          Этот архив можно отправить для разбора как есть. В нём:\n\n\
+         models/scoreboard.md     — какая модель как играла: отказы, деньги, настроение людей по моделям\n\
          summary.md               — главное: цифры, что получалось и что нет, самые длинные разговоры, поведение моделей\n\
          dialogues/conversations.md — все разговоры и встречи, по парам людей\n\
          dialogues/messages.csv   — то же таблицей\n\
