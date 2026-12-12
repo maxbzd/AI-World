@@ -30,7 +30,7 @@ const CITY_BY_EN = new Map(CITIES.map(c => [c[3], c[1]]));
 DIST_RU.set('center', 'Центр');
 export const cityName = c => CITY_RU.get(c) || CITY_BY_EN.get(c) || c || '—';
 export const countryName = c => COUNTRY_RU.get(c) || c || '—';
-export const distName = d => DIST_RU.get(d) || d || '—';
+export const distName = d => DIST_RU.get(d) || (d ? String(d).replace(/_/g, ' ').replace(/(^|\s)\S/g, c => c.toUpperCase()) : '—');
 export const langName = c => LANG_RU.get(c) || c;
 
 export const PROF = {

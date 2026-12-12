@@ -355,7 +355,7 @@ name = "Warsaw"
 country = "PL"
 rent_level = 2.8
 population_millions = 1.8
-districts = ["center", "north", "south"]
+districts = ["mokotow", "praga_poludnie", "ursynow", "wola", "bielany", "bialoleka", "bemowo", "targowek", "srodmiescie", "ochota", "wawer", "praga_polnoc", "ursus", "other"]
 provenance = "placeholder"
 source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
 
@@ -373,11 +373,11 @@ source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; po
 id = "berlin"
 name = "Berlin"
 country = "DE"
-rent_level = 3.4
-population_millions = 3.7
-districts = ["center", "north", "south"]
+rent_level = 2.1
+population_millions = 3.77
+districts = ["mitte", "friedrichshain_kreuzberg", "pankow", "charlottenburg_wilmersdorf", "spandau", "steglitz_zehlendorf", "tempelhof_schoeneberg", "neukoelln", "treptow_koepenick", "marzahn_hellersdorf", "lichtenberg", "reinickendorf"]
 provenance = "placeholder"
-source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
+source = "rent_level: new-lease asking rent 1br, IBB 2019 district weighted mean 592 EUR net cold = 2.0 x Kyiv (Numbeo ratio 1.96-2.2); districts and population: IBB/Amt fuer Statistik 2019; other numbers still author estimates"
 
 [[city]]
 id = "munich"
@@ -405,7 +405,7 @@ name = "London"
 country = "GB"
 rent_level = 7.0
 population_millions = 9.0
-districts = ["center", "north", "south"]
+districts = ["city_westminster", "kensington_hammersmith", "camden_islington", "hackney_tower_hamlets", "southwark_lambeth", "wandsworth_merton_richmond_kingston", "greenwich_lewisham_bexley", "newham_barking_havering", "redbridge_waltham_forest", "barnet_enfield_haringey", "brent_harrow", "ealing_hillingdon_hounslow", "bromley_croydon_sutton"]
 provenance = "placeholder"
 source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
 
@@ -415,7 +415,7 @@ name = "New York"
 country = "US"
 rent_level = 8.0
 population_millions = 8.4
-districts = ["center", "north", "south"]
+districts = ["lower_manhattan", "midtown_manhattan", "upper_west_east_manhattan", "northern_manhattan", "brooklyn_northwest", "brooklyn_central_east", "brooklyn_southwest", "brooklyn_southeast", "bronx", "queens", "staten_island"]
 provenance = "placeholder"
 source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
 
@@ -455,7 +455,7 @@ name = "Dubai"
 country = "AE"
 rent_level = 4.0
 population_millions = 3.3
-districts = ["center", "north", "south"]
+districts = ["downtown_dubai", "business_bay", "deira", "deira_east", "bur_dubai", "jumeirah", "dubai_marina", "jlt", "al_barsha", "palm_jumeirah", "silicon_oasis", "discovery_gardens", "dubailand", "jvc", "jlt_alt", "jvc_alt"]
 provenance = "placeholder"
 source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
 
@@ -545,7 +545,7 @@ name = "Lisbon"
 country = "PT"
 rent_level = 3.0
 population_millions = 0.5
-districts = ["center", "north", "south"]
+districts = ["ajuda", "alcantara", "alvalade", "areeiro", "arroios", "avenidas_novas", "beato", "belem", "benfica", "campo_de_ourique", "campolide", "carnide", "estrela", "lumiar", "marvila", "misericordia", "olivais", "parque_das_nacoes", "penha_de_franca", "santa_clara", "santa_maria_maior", "santo_antonio", "sao_domingos_de_benfica", "sao_vicente", "santo_antonio_ine", "misericordia_ine"]
 provenance = "placeholder"
 source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
 
@@ -575,7 +575,7 @@ name = "Tokyo"
 country = "JP"
 rent_level = 4.0
 population_millions = 14.0
-districts = ["center", "north", "south"]
+districts = ["chiyoda_chuo_minato", "shinjuku", "shibuya_meguro", "toshima_bunkyo", "taito_sumida_arakawa", "koto_edogawa", "shinagawa_ota", "setagaya", "suginami_nakano", "nerima_itabashi", "kita_adachi", "katsushika"]
 provenance = "placeholder"
 source = "author estimate (Numbeo/OECD/ILO-style recollection); NOT verified; population rounded from memory"
 
