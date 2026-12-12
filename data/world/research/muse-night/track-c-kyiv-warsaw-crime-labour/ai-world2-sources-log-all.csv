@@ -1,0 +1,368 @@
+url,title,what_taken,block,city
+https://kyivcity.gov.ua/img/item/general/7048.pdf,"Гендерний паспорт міста Києва 2020 (КМДА, данные Госстата)",постоянное население по районам 2019 муж.+жен. (тыс.); наличное население 01.01.2020,1,Kyiv
+https://kyiv.tsn.ua/mif-pro-troyeschinu-rozvinchano-policiya-sklala-reyting-naykriminalnishih-rayoniv-kiyeva-1731808.html,TSN: полиция составила рейтинг криминальных районов Киева (2021),преступления по районам 2020; итог Киева 2019: 47411 и 2020: 33955,1,Kyiv
+https://www.dnu.dp.ua/docs/visnik/fgg/program_6204c9699e6b2.pdf,"Havrylenko et al. 2021, green infrastructure of Kyiv (J. Geol. Geograph. Geoecology 30(2))",Greenness Coefficient % по 10 районам (Table 5); зелень м2/чел.,1,Kyiv
+https://old.budport.com.ua/buildnews/15712-chi-dostatno-u-kiyevi-zelenih-zon-doslidzhennya,Budport: DC Evolution о зелёных зонах Киева,альтернативная доля зелени без лесничеств: Hol 47.6 Obo 37.76 Dni 31.02 Dar ~15 Svi 11.65%; Sol 14 м2/чел.,1,Kyiv
+https://ru.wikipedia.org/wiki/%D0%9A%D0%B8%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BC%D0%B5%D1%82%D1%80%D0%BE%D0%BF%D0%BE%D0%BB%D0%B8%D1%82%D0%B5%D0%BD,Киевский метрополитен (ru.wikipedia),станции метро по районам: She11 Pec10 Dar7 Hol7 Obo4 Dni4 Pod3 Svi3 Sol2 Des1; всего 52,1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=32&cur=uah,Realt.ua statistics Holosiivskyi rent 1-room,аренда 1-комн. 2019: 11754 UAH/мес,1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=32&cur=uah,Realt.ua statistics Holosiivskyi resale 1-room,покупка вторичка 1-комн. 2019: 39529 UAH/м2,1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=37&cur=uah,Realt.ua statistics Darnytskyi rent 1-room,аренда 1-комн. 2019: 10383 UAH/мес (проверено live),1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=37&cur=uah,Realt.ua statistics Darnytskyi resale 1-room,покупка 2019: 29906 UAH/м2,1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=38&cur=uah,Realt.ua statistics Desnianskyi rent 1-room,аренда 1-комн. 2019: 6979 UAH/мес,1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=38&cur=uah,Realt.ua statistics Desnianskyi resale 1-room,покупка 2019: 22378 UAH/м2,1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=124&cur=uah,Realt.ua statistics Dniprovskyi rent 1-room,аренда 1-комн. 2019: 9891 UAH/мес,1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=124&cur=uah,Realt.ua statistics Dniprovskyi resale 1-room,покупка 2019: 33820 UAH/м2,1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=40&cur=uah,Realt.ua statistics Obolonskyi rent 1-room,аренда 1-комн. 2019: 11544 UAH/мес,1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=40&cur=uah,Realt.ua statistics Obolonskyi resale 1-room,покупка 2019: 39209 UAH/м2,1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=127&cur=uah,Realt.ua statistics Pecherskyi rent 1-room,аренда 1-комн. 2019: 15729 UAH/мес,1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=127&cur=uah,Realt.ua statistics Pecherskyi resale 1-room,покупка 2019: 58873 UAH/м2,1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=42&cur=uah,Realt.ua statistics Podilskyi rent 1-room,аренда 1-комн. 2019: 10237 UAH/мес,1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=42&cur=uah,Realt.ua statistics Podilskyi resale 1-room,покупка 2019: 33815 UAH/м2,1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=39&cur=uah,Realt.ua statistics Sviatoshynskyi rent 1-room,аренда 1-комн. 2019: 9317 UAH/мес,1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=39&cur=uah,Realt.ua statistics Sviatoshynskyi resale 1-room,покупка 2019: 25201 UAH/м2,1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=31&cur=uah,Realt.ua statistics Solomianskyi rent 1-room,аренда 1-комн. 2019: 12307 UAH/мес,1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=31&cur=uah,Realt.ua statistics Solomianskyi resale 1-room,покупка 2019: 33986 UAH/м2,1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=41&cur=uah,Realt.ua statistics Shevchenkivskyi rent 1-room,аренда 1-комн. 2019: 12745 UAH/мес,1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=41&cur=uah,Realt.ua statistics Shevchenkivskyi resale 1-room,покупка 2019: 41982 UAH/м2,1,Kyiv
+https://en.um.warszawa.pl/districts-of-warsaw,Urząd m.st. Warszawy: Districts of Warsaw,население 18 районов 31.12.2019; итог 1790658,1,Warsaw
+https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultaktualnosci/760/5/21/1/panorama_dzielnic_warszawy_2019.pdf,GUS Urząd Statystyczny w Warszawie: Panorama dzielnic Warszawy w 2019 r.,преступления по районам 2019 (Table 16); структура землепользования с/х и лес % (Table 8); рекреац. га (Table 7); площади районов (Table 6),1,Warsaw
+https://en.wikipedia.org/wiki/List_of_Warsaw_Metro_stations,List of Warsaw Metro stations (en.wikipedia),станции по районам и даты открытия; подсчёт открытых к 31.12.2019,1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa,CleanWhale Warsaw buildings/prices,медиана сделок Варшава 2019: 8580 PLN/м2 (23884 сделки) — контекст,1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/bemowo,CleanWhale Bemowo,медиана сделок 2019: 8430 PLN/м2 (1384),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/bialoleka,CleanWhale Białołęka,медиана сделок 2019: 6570 PLN/м2 (3380),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/bielany,CleanWhale Bielany,медиана сделок 2019: 8810 PLN/м2 (911),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/mokotow,CleanWhale Mokotów,медиана сделок 2019: 9570 PLN/м2 (3676),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/ochota,CleanWhale Ochota,медиана сделок 2019: 9700 PLN/м2 (1050),1,Warsaw
+https://cleanwhale.pl/budynki/warszawa/dzielnica/praga-poludnie,CleanWhale Praga-Południe,медиана сделок 2019: 8380 PLN/м2 (2224),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/praga-polnoc,CleanWhale Praga-Północ,медиана сделок 2019: 9530 PLN/м2 (875),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/rembertow,CleanWhale Rembertów,медиана сделок 2019: 6690 PLN/м2 (242),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/srodmiescie,CleanWhale Śródmieście,медиана сделок 2019: 12460 PLN/м2 (1415),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/targowek,CleanWhale Targówek,медиана сделок 2019: 7460 PLN/м2 (1478),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/ursus,CleanWhale Ursus,медиана сделок 2019: 7090 PLN/м2 (822),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/ursynow,CleanWhale Ursynów,медиана сделок 2019: 9030 PLN/м2 (1166),1,Warsaw
+https://cleanwhale.pl/budynki/warszawa/dzielnica/wawer,CleanWhale Wawer,медиана сделок 2019: 6740 PLN/м2 (544),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/wesola,CleanWhale Wesoła,медиана сделок 2019: 7840 PLN/м2 (404),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/wilanow,CleanWhale Wilanów,медиана сделок 2019: 9410 PLN/м2 (930),1,Warsaw
+https://cleanwhale.pl/budynki/warszawa/dzielnica/wlochy,CleanWhale Włochy,медиана сделок 2019: 7990 PLN/м2 (611),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/wola,CleanWhale Wola,медиана сделок 2019: 10000 PLN/м2 (2357),1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/zoliborz,CleanWhale Żoliborz,медиана сделок 2019: 10820 PLN/м2 (412),1,Warsaw
+https://cdn.uc.assets.prezly.com/91cfb3fa-958e-4086-94cc-153d8cfcd58b/-/inline/no/Warszawa%202020%20-%20Ceny%20mieszka%C5%84%20studenckich.pdf,"OLX: ceny mieszkań studenckich, Warszawa 2020 (данные май-сен 2019)",средняя аренда комнаты на 1 чел. по районам 2019 PLN (не квартира; только в note),1,Warsaw
+https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,Employed population by economic activity and region 2019,city of Kyiv total 1379.9 thousand and sector counts,Block 2 employers,Kyiv
+https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_reg/kp_reg_e/kzp_reg_e_2019.htm,Number of the employed at enterprises by region in 2019,city of Kyiv enterprise employment by size large medium small micro,Block 2 employers,Kyiv
+https://blog.olx.ua/21585/najpopulyarnisha-robitnicha-profesiya-2019-prodavec/,OLX Robota Kyiv blue-collar wages H2 2019,median offered wages by sphere in Kyiv UAH per month,Block 2 employers,Kyiv
+https://www.ukrposhta.ua/en/news/57056-minus-na-pljus-ukrposhta-zminila-zbitok-na-pributok-u-607-mln-grn-u-2019-roci,Ukrposhta 2019 results,over 65000 team nationally and avg FTE salary 7443.1 UAH,Block 2 employers,Kyiv
+https://en.ain.ua/2019/08/05/yuriy-antonyuk-epam-interview/,EPAM Ukraine interview Aug 2019,approx 7500 employees Ukraine and 3000 Kyiv premise,Block 2 employers,Kyiv
+https://dtek.com/content/announces/dtek_esg_eng_pdf_s1056_t3648_pdf_s235_t3719.pdf,DTEK ESG Integrated Report 2019,71694 group staff via search extraction of opened PDF,Block 2 employers,Kyiv
+https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/przeglad_01_2019.pdf,Statistical review of Warsaw Q1 2019,enterprise sector employment shares and wages via search extraction of opened PDF,Block 2 employers,Warsaw
+https://stat.gov.pl/files/gfx/portalinformacyjny/en/defaultaktualnosci/3292/15/2/1/employment_wages_and_salaries_in_the_national_economy_in_2019__preliminary_data.pdf,GUS Employment wages and salaries in national economy 2019,Poland avg wage 4918.17 PLN and section extremes and minimum wage,Block 2 employers,Warsaw
+https://raportzintegrowany.orange.pl/raport2020/en/results/being-digital-and-caring-employer/,Orange Polska Integrated Report 2020 employer page,12034 employees in 2019 nationally,Block 2 employers,Warsaw
+https://en.uw.edu.pl/university-of-warsaw-annual-report-2019/,University of Warsaw Annual Report 2019,7498 employees incl 3834 academic teachers,Block 2 employers,Warsaw
+http://mbc.cyfrowemazowsze.pl/Content/97355/PDF/00106194_Metro-Warszawskie-Sp-z-_Metro-Warszawskie-Sp-z-Roczny-Annual-Report-2019_-.pdf,Metro Warszawskie Annual Report 2019,2642 employees via search extraction of opened PDF,Block 2 employers,Warsaw
+https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,Ukrstat enterprises 2019,380597 enterprises and NACE sector counts,3,Kyiv
+http://www.ukrstat.gov.ua/operativ/operativ2019/ds/kn/kn_e/kn0119_e.html,Ukrstat population 1 Feb 2019,Ukraine 42122657 and Kyiv 2950533 denominators,3,Kyiv
+https://minio.kyivcity.gov.ua/kyivcity/sites/22/richnui%20zvit/2019/kmda_zvit_2019_EN-web.pdf,Kyiv Annual Report 2019,852000 taxpayers; over 8000 industry entities; UAH 233bn industry sales; 321 startups,3,Kyiv
+https://www.researchgate.net/publication/365353527_Development_of_the_infrastructure_of_Turkish_restaurants_in_the_tourist_center_of_Eastern_Europe_the_case_of_Kyiv,Kyiv restaurants infrastructure,2387 Kyiv food venues beginning 2020,3,Kyiv
+https://open4business.com.ua/en/tag/trade-turnover/page/4/,Ukraine trade turnover,Kyiv retail UAH 115.506bn Jan-Jul 2019; Ukraine wholesale UAH 500.32bn Jan-Mar,3,Kyiv
+https://voxukraine.org/en/land-of-entrepreneurs-it-and-beauty-new-businesses-analysis,VoxUkraine new businesses,139646 Kyiv new businesses; wholesale share; hairdressing registrations,3,Kyiv
+https://ibimapublishing.com/articles/JFSR/2021/104815/,Ukraine e-commerce,market over UAH 97bn 2019,3,Kyiv
+https://en.ain.ua/2019/01/30/unit-city-report-on-the-it-sector-of-ukraine/,UNIT.City Ukraine IT,4000 tech companies; 185000 developers,3,Kyiv
+https://clutch.co/press-releases/ukraine-s-highest-rated-business-service-providers-revealed-new-report,Clutch Ukraine B2B 2019,567 development; 82 creative; 72 business support; 34 advertising listed,3,Kyiv
+https://voxukraine.org/en/prices-are-gradually-increasing-but-there-are-a-lot-of-homes-what-is-going-on-with-residential-estate-market,Kyiv residential market,UAH 24000 per sq m; 289 new-builds,3,Kyiv
+http://www.ukrstat.gov.ua/operativ/operativ2005/osv_rik/osv_e/vuz_%20rik_e.htm,Ukrstat higher education,281 universities; 338 colleges 2019/20,3,Kyiv
+https://www.dezeen.com/2019/08/16/six-ukrainian-design-studios/,Dezeen Ukrainian studios,six studios profiled 2019,3,Kyiv
+https://project.liga.net/projects/30_products_ukraine_en/,LIGA 30 products Ukraine,Ajax 1800 employees mid-2021; two Kyiv factories,3,Kyiv
+https://czasopisma.prz.edu.pl/hss/article/download/639/502,Ukraine advertising market,UAH 24771m advertising media market 2019,3,Kyiv
+https://bank.gov.ua/en/news/all/pributok-bankivskoyi-sistemi-u-i-pivrichchi-perevischiv-30-mlrd-grn,NBU banks H1 2019,76 solvent banks; H1 income UAH 121bn,3,Kyiv
+https://wnhub.io/news/other/item-14469,Ukraine game industry,at least 80 studios; 40pct offices Kyiv; 20000 employed,3,Kyiv
+https://www.apk-inform.com/en/news/1507775,Ukraine agriculture 2019,UAH 71.2bn to UAH 31bn ambiguous figure,3,Kyiv
+https://open4business.com.ua/en/tag/construction-work/page/5/,Kyiv construction,Kyiv construction UAH 35.55bn Jan-Nov 2019,3,Kyiv
+https://docslib.org/download/9151020/hotel-market-overview-colliers-international,Colliers Kyiv hotels 2018,about 100 hotels; 10800 rooms; occupancy and ADR,3,Kyiv
+https://opendatabot.ua/en/analytics/moz-licenses-2025,Opendatabot medical licences,2019 table 1540 businesses plus 1989 sole proprietors,3,Kyiv
+https://en.ain.ua/2019/10/16/uber-shuttle-check/,Uber Shuttle Kyiv 2019,fare UAH 15-30; licence dispute,3,Kyiv
+https://www.lowcarbonukraine.com/wp-content/uploads/MEMO_2_eng.pdf,Ukraine electricity monitor 2019,over 210 day-ahead participants,3,Kyiv
+https://www.britishcouncil.org.ua/en/arthouse-club,British Council Arthouse Club,about 500 Ukraine cinemas; 200 film clubs; Poland over 1000 cinemas claim,3,Kyiv
+https://unn.ua/en/news/the-myth-of-excess-pharmacies-why-ukraine-should-not-reduce-its-pharmacy-network,Ukraine pharmacies,23 pharmacy points per 100000 averaged 2019-2021,3,Kyiv
+https://open4business.com.ua/en/tag/mobile-operator/page/4/,Ukraine mobile operators,Kyivstar lifecell Vodafone revenue and EBITDA margins,3,Kyiv
+https://corpsec.io/jurisdiction/ukraine/guides/how-to-register-a-company,Ukraine company registration,LLC state fee UAH 0 in 2026 guide,3,Kyiv
+https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5504/1/24/1/zmiany_strukturalne_grup_podmiotow_gospodarki_narodowej_2019.pdf,GUS REGON 2019,4509900 entities; natural persons shares; 96.3pct under 10 employees,3,Warsaw
+"https://warszawa.stat.gov.pl/opracowania-biezace/opracowania-sygnalne/podmioty-gospodarcze/podmioty-gospodarki-narodowej-w-rejestrze-regon-w-wojewodztwie-mazowieckim-stan-na-koniec-2020-r-,2,14.html?pdf=1",GUS Mazowieckie REGON 2020,887329 entities; 53.6pct in Warsaw; trade repair 21.4pct,3,Warsaw
+https://nip.info.pl/firmy/warszawa,nip.info.pl Warsaw firms,3209 firms per 10k now plus 25.9pct from 2019,3,Warsaw
+https://docslib.org/download/13331709/with-statistics-through-warsaw-2019,With Statistics through Warsaw 2019,Warsaw population 1778000 in 2018 denominator,3,Warsaw
+https://china-cee.eu/2020/03/11/poland-social-briefing-preview-of-polish-demographic-development/,Poland population end-2019,38383000 denominator citing GUS,3,Warsaw
+https://pragmago.com/porada/sme-sector-in-poland-2/,Poland SME sector,2.15m SME 2018; services 52.1pct,3,Warsaw
+https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/internal_market_in_2019.pdf,GUS Internal market 2019,333000 stores; 72400 catering; retail and catering revenues,3,Warsaw
+https://www.cushmanwakefield.com/en/poland/insights/strona-dla-raportu-ecommerce,Poland e-commerce,over 30000 online stores; market over PLN 50bn,3,Warsaw
+https://en.ain.ua/2020/10/08/10-largest-polish-it-companies-of-2019/,Poland IT companies,over 17000 software consultancy companies,3,Warsaw
+https://www.ibisworld.com/poland/industry/management-consultants/200286/,IBISWorld Poland consulting,74020 businesses in 2025,3,Warsaw
+https://www.wisdomlib.org/uploads/journals/mdpi-sust/2022-volume-14-issue-3--2071-1050-14-3-1788-.pdf,Poland manufacturing SME,13943 entities; 903600 employees; PLN 448.5bn sales,3,Warsaw
+https://nbp.pl/wp-content/uploads/2022/11/real_estate_market_2019_Q4.pdf,NBP real estate 2019 Q4,Warsaw prices plus 10.5pct; developer ROE; construction profitability,3,Warsaw
+https://www.studies-in-poland.pl/s/4019/81531-The-2019-2020-academic-year-summary.htm,Poland higher education 2019/20,373 institutions; 93100 teachers; PLN 28170.9m revenues,3,Warsaw
+https://commplace.pl/en/agencje-pr-polska/,Poland PR agencies,PR market over PLN 1.1bn; almost 1000 entities,3,Warsaw
+https://polishgamers.com/polish,Polish Gamers 2019,440 or 476 studios; PLN 1.75bn revenues,3,Warsaw
+https://publikacje.new.stat.gov.pl/en/publications-portal/occupancy-tourist-accommodation-establishments-2019,GUS tourist accommodation 2019,11251 establishments; 2635 hotels; 40.6pct occupancy,3,Warsaw
+https://new.stat.gov.pl/sites/default/files/2025-10/outpatient_health_care_in_2019.pdf,GUS outpatient health care 2019,26300 providers; Mazowieckie 3096 departments,3,Warsaw
+https://phys.org/news/2018-10-warsaw-taxis-anti-uber.html,Warsaw taxis 2018,12500 legal taxis; 8000-9000 unregistered app drivers,3,Warsaw
+https://en.um.warszawa.pl/-/no-excuses-for-dishonest-taxicab-carriers,City of Warsaw taxi inspections,1084 carriers inspected H1 2018; 132 no licence,3,Warsaw
+https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/cinematography_in_2019.pdf,GUS Cinematography 2019,523 indoor cinemas; Mazowieckie 85,3,Warsaw
+https://biuroprasowe.benefitsystems.pl/benefit-systems-with-a-stable-financial-result-for-2019,Benefit Systems 2019,161 own clubs Poland; nearly 4600 facilities,3,Warsaw
+https://ec.europa.eu/eurostat/web/products-eurostat-news/-/ddn-20200612-1,Eurostat hairdressers beauticians,hairdressers beauticians 0.7pct Poland employment 2019,3,Warsaw
+https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/pharmacies_and_pharmaceutical_outlets_in_2019.pdf,GUS pharmacies 2019,12300 pharmacies; 1200 outlets; 65300 employed,3,Warsaw
+https://www.operatorwatch.com/2019/,Poland telecom 2019,4 GSM providers; 137pct penetration,3,Warsaw
+https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/news_release_financial_results_of_non-financial_enterprises_in_2019.pdf,GUS financial results 2019,gross sales profitability 4.6pct firms 50 plus,3,Warsaw
+https://howtopoland.com/guides/start-business,Poland start business,sp z oo capital PLN 5000; JDG PLN 0 in 2026 guide,3,Warsaw
+https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,Statistical Yearbook of Ukraine 2020 Derzhstat,Kyiv and Ukraine offences by type and convictions,4A,Kyiv
+https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%9A%D0%B8%D0%B5%D0%B2%D0%B0,Population of Kyiv,Kyiv population 1 Jan 2019,4A,Kyiv
+https://mr.pl.court.gov.ua/userfiles/media/new_folder_for_uploads/main_site/ogl_2019.pdf,Review of justice administration 2019 Ukraine,convicted Kyiv and Ukraine and court caseload,4A,Kyiv
+https://sud.ua/ru/news/publication/188207-denis-malyuska-bazhaye-schob-vsi-zasudzheni-mali-plan-vidbuvannya-pokarannya-ta-rozshiryaye-zastosuvannya-zastavi-ta-probatsiyi,Sud.ua MinJust probation bill,modal imprisonment term 3-5 years Ukraine 2019,4A,Kyiv
+https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,Statistical Yearbook of Warsaw justice chapter,Warsaw ascertained crimes and detectability by type 2019,4A,Warsaw
+https://www.wikidata.org/wiki/Q270,Warsaw Wikidata,Warsaw population 31 Dec 2019,4A,Warsaw
+"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",Statistical Yearbook of Poland 2020,Poland ascertained crimes 2019 and convicted by penalty 2018,4A,Warsaw
+https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,Kriminalitaet in Berlin 2019 PKS,Berlin offences HZ and AQ by type 2019,4A,Berlin
+https://www.destatis.de/DE/Presse/Pressemitteilungen/2020/10/PD20_429_243.html,Destatis court prosecution 2019,Germany convicted and sanction shares by offence group,4A,Berlin
+https://www.london.gov.uk/sites/default/files/mopac_q3_report_260220.pdf,MOPAC Quarterly Q3 2019/20,London calendar 2019 counts first vintage and sanction detection,4A,London
+https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,MOPAC Quarterly Q3 2020/21,London calendar 2019 counts revised vintage,4A,London
+https://meetings.london.gov.uk/documents/s94487/04c Appendix 3 - MOPAC Report Amendment.pdf,MOPAC Appendix 3 recorded crime,London Nov-Oct rolling counts theft drugs violence with injury,4A,London
+https://www.london.gov.uk/sites/default/files/mopac_quarterly_performance_update_report_q4_0.pdf,MOPAC Quarterly Q4 2019/20,London FY2019/20 counts and sanction detection 8.3 percent,4A,London
+https://www.met.police.uk/SysSiteAssets/media/downloads/force-content/met/about-us/q3-progress-report-met-business-plan-2019-20.pdf,Met Business Plan Q3 2019-20 progress report,London homicide 149 in 2019,4A,London
+https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/bulletins/annualmidyearpopulationestimates/mid2019,ONS mid-2019 population estimates,London population 8961989,4A,London
+https://www.scottishfinancialnews.com/articles/uk-s-fraud-hotspots-revealed,UK fraud hotspots Which Action Fraud,London fraud report rates per 10000,4A,London
+https://assets.publishing.service.gov.uk/media/5ecfc25cd3bf7f45fb32143d/criminal-justice-statistics-quarterly-december-2019.pdf,MoJ Criminal Justice Statistics Dec 2019,England Wales ACSL custody and suspended shares,4A,London
+https://www.nyc.gov:443/assets/planning/download/pdf/planning-level/nyc-population/new-population/current-populatiion-estimattes.pdf,NYC population July 2019,population denominator,Block4B,New York
+https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,NYPD seven major felony,2019 counts by type,Block4B,New York
+https://www.nyc.gov:443/site/nypd/news/pr0106/overall-crime-new-york-city-hits-record-low-2019,NYPD 2019 preliminary,preliminary counts hate shootings,Block4B,New York
+https://www.nyc.gov:443/site/nypd/news/p0106a/overall-crime-new-york-city-reaches-record-low-2020,NYPD 2020 release,revised 2019 comparators,Block4B,New York
+https://www1.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/misdemeanor-offenses-2000-2025.pdf,NYPD misdemeanours,petit larceny assault fraud drugs,Block4B,New York
+https://www.nyc.gov:443/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/non-seven-major-felony-offenses-2000-2020.pdf,NYPD non-major felony,fraud drugs 2019,Block4B,New York
+https://a860-gpp.nyc.gov/downloads/js956h37j?locale=en,NYPD clearance Q4 2019,clearance by type,Block4B,New York
+https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/tables/table-25,FBI Table 25,USA clearance context,Block4B,New York
+https://www.bodiesburied.com/trends/federal-fraud-theft-embezzlement-sentences-southern-district-of-new-york/,SDNY fraud sentences,median 12 months FY2019,Block4B,New York
+https://www.bodiesburied.com/trends/federal-drug-trafficking-sentences-southern-district-of-new-york/,SDNY drug sentences,median 40 months,Block4B,New York
+https://www.bodiesburied.com/trends/federal-robbery-sentences-southern-district-of-new-york/,SDNY robbery sentences,median 48 months,Block4B,New York
+https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd001.pdf,TMPD Table 1,population register,Block4B,Tokyo
+https://www.size-explorer.com/en/compare/cities/gunnison/tokyo,Tokyo population secondary,2019 estimate,Block4B,Tokyo
+https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,TMPD Table 30,recognised cleared by type,Block4B,Tokyo
+https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd029.pdf,TMPD Table 29,priority crimes clearance,Block4B,Tokyo
+https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktb008.pdf,TMPD chart 8,theft special fraud totals,Block4B,Tokyo
+https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktb009.pdf,TMPD chart 9,theft methods,Block4B,Tokyo
+https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd055.pdf,TMPD Table 55,special law drug cleared,Block4B,Tokyo
+https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktb012.pdf,TMPD chart 12,drug persons cleared,Block4B,Tokyo
+https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd041.pdf,TMPD Table 41,vehicle theft recovery,Block4B,Tokyo
+https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd050.pdf,TMPD Table 50,property loss JPY,Block4B,Tokyo
+https://www.stat.go.jp/english/data/nenkan/71nenkan/zenbun/en71/book/pageindices/index713.html,Japan Statistical Yearbook,prosecution disposal 2019,Block4B,Tokyo
+http://citypopulation.de/en/portugal/admin/11__lisboa/,Lisbon district population,census populations,Block4B,Lisbon
+https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,RASI 2019 highlights secondary,Lisbon share and Portugal types,Block4B,Lisbon
+https://en.wikipedia.org/wiki/Illegal_drug_trade_in_Portugal,Crime in Portugal,Lisbon metro homicide and robbery rate,Block4B,Lisbon
+https://www.pordata.pt/en/portugal/crimes+registered+by+the+police+total+and+by+type-3716,PORDATA registered crimes,Portugal broad types,Block4B,Lisbon
+https://portugal.gov.pt/gc22/comunicacao/noticias/criminalidade-violenta-e-grave-teve-o-segundo-melhor-valor-desde-que-ha-registos,Portugal gov RASI,violent serious total,Block4B,Lisbon
+https://www.pordata.pt/en/portugal/crimes+registered+with+the+republican+national+guard+and+the+transit+division+of+the+republican+national+guard+total+and+by+type-257,PORDATA GNR,GNR total,Block4B,Lisbon
+https://www.pordata.pt/en/portugal/crimes+registered+with+the+criminal+investigation+department+total+and+by+type-256,PORDATA PJ,PJ total,Block4B,Lisbon
+https://www.pordata.pt/en/portugal/indicted+persons+total+and+by+category+of+crime+(1984+)-262,PORDATA indicted,indicted persons,Block4B,Lisbon
+https://www.pordata.pt/en/portugal/convicted+prisoners+total+and+by+category+of+crime-274,PORDATA convicted prisoners,prison stock by category,Block4B,Lisbon
+https://www.policiajudiciaria.pt/wp-content/uploads/2019/05/RelatorioAnual2019-EstatisticaTCD.pdf,PJ drug trafficking 2019,seizures Lisbon cocaine price EUR,Block4B,Lisbon
+https://hatecrime.osce.org/node/1454,OSCE Portugal 2019,hate discrimination recorded,Block4B,Lisbon
+https://www.numbeo.com/crime/region_rankings.jsp?title=2019&region=039,Numbeo Lisbon 2019,crime safety index,Block4B,Lisbon
+https://dgrsp.justica.gov.pt/Portals/16/Estatisticas/VE/2019/ve_062019.pdf?ver=2019-08-09-155409-263,DGRSP electronic monitoring,electronic monitoring requests,Block4B,Lisbon
+https://www.khaleejtimes.com/uae/dubai-population-4-million-residents,Dubai population history,2019 population,Block4B,Dubai
+https://www.tesrac.dev/reports/current_crime_statistics_of_dubai__economy/,Dubai crime statistics compilation,major crime rate 2019,Block4B,Dubai
+https://gulfnews.com/uae/reporting-of-crimes-drops-by-19-per-cent-in-dubai-1.68804259,Gulf News reporting drop,19 percent fall 2019,Block4B,Dubai
+https://www.khaleejtimes.com/uae/crime/dubai-among-worlds-safest-cities-as-serious-crimes-decline,Khaleej Dubai serious crimes,2017 rates by type,Block4B,Dubai
+https://dubaigazette.com/dubai-police-seized-1560-kilos-of-drugs-in-2019/,Dubai Gazette drugs 2019,drug cases arrests seizures,Block4B,Dubai
+https://gulfnews.com/amp/uae/crime/1560-kg-of-drugs-worth-dh15-billion-seized-in-dubai-last-year-1.70049608,Gulf News drugs value,AED value,Block4B,Dubai
+https://www.thenationalnews.com/uae/government/25-000-e-crime-reports-registered-in-dubai-as-cyber-attacks-increase-during-pandemic-1.1232985,National e-crime,e-crime reports 2019,Block4B,Dubai
+https://gulfnews.com/amp/story/how-to/your-money/dubai-police-over-800-bank-fraud-cases-in-three-years-1.64942524,Gulf News bank fraud,bank fraud cases,Block4B,Dubai
+https://www.wam.ae/en/article/hszr9ys6-serious-crime-falls-per-cent-bur-dubai,WAM Bur Dubai,reports cheque AED serious fall,Block4B,Dubai
+https://www.thenationalnews.com/uae/courts/more-than-13-000-bounced-cheque-cases-settled-out-of-court-last-year-dubai-prosecutors-say-1.1213809,National penal order,penal order cases fines AED,Block4B,Dubai
+https://symaxlaw.com/public-prosecution/dubai-public-prosecution-application-of-penal-order-initiative-had-a-prominent-result/,Dubai prosecution penal order report,cheque cases execution rate,Block4B,Dubai
+https://gulfnews.com/uae/crime/revealed-top-crimes-committed-in-dubai-1.2169034,Gulf News top crimes,crime ranking,Block4B,Dubai
+https://www.legal500.com/intelligence/united-arab-emirates/criminal-law/what-are-the-penalties-for-theft,Legal500 UAE theft penalties,statutory ranges,Block4B,Dubai
+https://sublege.ae/en/criminal/suspended-sentence-uae/,UAE suspended sentence Art84,eligibility and period,Block4B,Dubai
+https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,Labour force of Ukraine 2019 Ukrstat,Kyiv unemployment youth search duration self-employed hours informal,5A,Kyiv
+https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,Ukrstat employed by economic activity 2019,Kyiv employed by sector counts,5A,Kyiv
+https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,Labour of Ukraine 2019 Ukrstat,Kyiv turnover hiring separation and Ukraine sector turnover,5A,Kyiv
+https://pechersk.kyivcity.gov.ua/news/nelegkiy-poshuk-komu-vdaetsya-znayti-robotu-na-karantini,Kyiv city administration May 2020,applicants per vacancy Kyiv,5A,Kyiv
+https://w3.unece.org/PXWeb/en/Table?IndicatorCode=35,UNECE youth unemployment rate,youth rates UA PL DE UK,5A,Kyiv
+https://w3.unece.org/PXWeb/en/Table?IndicatorCode=35,UNECE youth unemployment rate,youth rate Poland,5A,Warsaw
+https://w3.unece.org/PXWeb/en/Table?IndicatorCode=35,UNECE youth unemployment rate,youth rate Germany,5A,Berlin
+https://w3.unece.org/PXWeb/en/Table?IndicatorCode=35,UNECE youth unemployment rate,youth rate UK,5A,London
+https://roschart.ru/en/dataset/russia-strani-mira-03-2025-3-11-fakticheskaya-prodolzhitelno,Roschart actual weekly hours,Ukraine Poland Germany UK hours 2019,5A,Kyiv
+https://roschart.ru/en/dataset/russia-strani-mira-03-2025-3-11-fakticheskaya-prodolzhitelno,Roschart actual weekly hours,Poland hours,5A,Warsaw
+https://roschart.ru/en/dataset/russia-strani-mira-03-2025-3-11-fakticheskaya-prodolzhitelno,Roschart actual weekly hours,Germany hours,5A,Berlin
+https://roschart.ru/en/dataset/russia-strani-mira-03-2025-3-11-fakticheskaya-prodolzhitelno,Roschart actual weekly hours,UK hours,5A,London
+https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,Statistics of Warsaw December 2019 GUS,registered unemployment offers enterprise sector shares,5A,Warsaw
+https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5475/4/36/1/aktywnosc_ekonomiczna_ludnosci_polski.pdf,Labour force survey Poland Q4 2019 GUS BAEL,unemployment youth own-account hours sector shares Mazowieckie,5A,Warsaw
+https://countryeconomy.com/labour-force-survey/poland?year=2019,CountryEconomy Poland LFS 2019,youth unemployment,5A,Warsaw
+https://ycharts.com/indicators/poland_longterm_unemployment_rate,YCharts Poland long-term unemployment,long-term rate Q4 2019,5A,Warsaw
+https://ec.europa.eu/eurostat/web/products-eurostat-news/-/ddn-20200615-1,Eurostat own-account workers 2019,Poland and Germany own-account shares,5A,Warsaw
+https://ec.europa.eu/eurostat/web/products-eurostat-news/-/ddn-20200615-1,Eurostat own-account workers 2019,Germany own-account share,5A,Berlin
+https://www.lps.polimi.it/wp-content/uploads/2021/03/Matsaganis_MBC-2021.pdf,Matsaganis conference slides OECD self-employment,Poland Germany UK self-employment 2019,5A,Warsaw
+https://www.lps.polimi.it/wp-content/uploads/2021/03/Matsaganis_MBC-2021.pdf,Matsaganis conference slides OECD self-employment,Germany self-employment,5A,Berlin
+https://www.lps.polimi.it/wp-content/uploads/2021/03/Matsaganis_MBC-2021.pdf,Matsaganis conference slides OECD self-employment,UK self-employment,5A,London
+"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,PL,XK,EE",Argos World Bank self-employment series,Poland Germany UK modelled ILO shares 2019,5A,Warsaw
+"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,PL,XK,EE",Argos World Bank self-employment series,Germany share,5A,Berlin
+"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,PL,XK,EE",Argos World Bank self-employment series,UK share,5A,London
+https://new.stat.gov.pl/sites/default/files/2025-10/popyt_na_prace_w_2019_roku.pdf,Demand for labour in 2019 GUS,Poland vacancies end 2019,5A,Warsaw
+https://leasingteam.pl/en/blog/the-impact-of-pay-rises-on-employee-loyalty,LeasingTeam pay rises and loyalty,Poland job change share and search times,5A,Warsaw
+https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,Bundesagentur Berlin-Brandenburg December 2019,Berlin unemployment youth long-term vacancies,5A,Berlin
+https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_nov_2019.pdf,Bundesagentur Berlin-Brandenburg November 2019,Berlin vacancies and unemployed Nov,5A,Berlin
+http://www.biaj.de/images/2022-01-27_Arbeitslose_und_Langzeitarbeitslose_2019_bis_2021.pdf,BIAJ unemployed and long-term unemployed 2019-2021,Berlin annual average and Germany long-term share,5A,Berlin
+https://www.uvb-online.de/system/files/downloads_und_vorschaubilder/arbeitsmarktbericht_mai_2019.pdf,UVB labour market report May 2019,Berlin vacancy duration,5A,Berlin
+https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,Amt fuer Statistik Berlin employment account,Berlin employed self-employed sector counts 2019,5A,Berlin
+https://www.destatis.de/EN/Themes/Economy/Short-Term-Indicators/Long-Term-Series/Labour-Market/lrarb003ga.html,Destatis registered unemployed long series,Germany registered rate dependent basis,5A,Berlin
+https://www.arbeitsagentur.de/datei/ba900094.pdf,Bundesagentur key figures Nov 2019,Germany registered and ILO rates,5A,Berlin
+https://ycharts.com/indicators/germany_longterm_unemployment_rate,YCharts Germany long-term unemployment,long-term rate Q4 2019,5A,Berlin
+https://www.destatis.de/EN/Press/2021/04/PE21_N026_13.html,Destatis working hours 2019,Germany full-time usual hours,5A,Berlin
+https://www.destatis.de/EN/Press/2020/11/PE20_468_133.html,Destatis desired hours 2019,Germany full-time hours alternative,5A,Berlin
+https://ideas.repec.org/a/zbw/iwktre/268513.html,IW-Trends labour mobility abstract,Germany fluctuation coefficient 2019,5A,Berlin
+https://cy.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/regionallabourmarket/december2019/pdf,ONS Regional labour market Dec 2019,London unemployment employment hours services share,5A,London
+https://www.london.gov.uk/media/15398/download,GLA Mayor ESF programme appendices,London youth unemployment 16-19 and 20-24,5A,London
+https://researchbriefings.files.parliament.uk/documents/CBP-8657/CBP-8657.pdf,House of Commons Library claimant count briefing Aug 2019,UK youth long-term self-employed,5A,London
+https://WWW.ONS.GOV.UK/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/uklabourmarket/december2019,ONS Labour market overview Dec 2019,UK vacancies unemployed hours,5A,London
+https://backup.ons.gov.uk/wp-content/uploads/sites/3/2019/08/Vacancies-and-jobs-in-the-UK-August-2019.pdf,ONS Vacancies and jobs Aug 2019,UK vacancies per 100 employee jobs,5A,London
+https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,GLA London Local Skills Report annexes,BRES 2019 sector shares and self-employed share,5A,London
+https://ec.europa.eu/eurostat/web/products-eurostat-news/-/ddn-20180125-1,Eurostat weekly hours news 2018,UK full-time usual hours 2016 chart,5A,London
+https://www.statista.com/chart/20571/average-time-spend-with-one-employer-in-selected-oecd-countries/?srsltid=AfmBOoqM7JfoRRSYarOzYb-cMyKxKmBju4hczwtz--ER5g-zHXWidOZU,Statista OECD tenure chart,UK average tenure 2019,5A,London
+https://www.bls.gov/regions/northeast/data/xg-tables/ro2xglausnyc.htm,BLS LAUS New York City,NYC unemployment rate and levels 2019,5B,New York
+https://www.bls.gov/regions/northeast/news-release/2020/laborunderutilization_newyork_20200304.htm,BLS Alternative Measures of Labor Underutilization in New York 2019,U-1 U-5 U-6 marginally attached discouraged NYC,5B,New York
+https://www.osc.ny.gov/reports/osdc/new-york-citys-uneven-recovery-youth-labor-force-struggling,NY State Comptroller youth labour force NYC,youth unemployment and participation 2019,5B,New York
+https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,NYC Dept of City Planning DP03 ACS 2018,industry shares class of worker unemployment 2018,5B,New York
+https://www.bls.gov/cps/aa2019/cpsaat05.htm,BLS CPS 2019 Table 5,USA unemployment total and age 16-19,5B,New York
+https://www.bls.gov/cps/aa2019/cpsaat30.htm,BLS CPS 2019 Table 30 duration,mean and median duration USA,5B,New York
+https://www.bls.gov/cps/aa2019/cpsaat29.htm,BLS CPS 2019 Table 29 duration distribution,shares under 5 weeks and 27 plus weeks USA,5B,New York
+https://www.bls.gov/opub/ted/2020/median-tenure-with-current-employer-was-4-point-1-years-in-january-2020.htm,BLS TED median tenure January 2020,median tenure and share 12 months or less USA,5B,New York
+https://www.bls.gov/opub/mlr/2020/article/job-openings-hires-and-quits-set-record-highs-in-2019.htm,BLS Monthly Labor Review JOLTS 2019,unemployed per job opening USA,5B,New York
+https://www.bls.gov/news.release/archives/jolts_02112020.htm,BLS JOLTS December 2019 release,openings and sector separations rates Dec 2019,5B,New York
+https://www.bls.gov/news.release/archives/jolts_03172020.htm,BLS JOLTS January 2020 release with 2019 annual estimates,annual separations quits layoffs rates USA,5B,New York
+https://WWW.BLS.GOV/ces/data/employment-and-earnings/2019/summarytable_201912.htm,BLS CES December 2019 Summary Table B,monthly average weekly hours USA 2019,5B,New York
+https://www.sangyo-rodo.metro.tokyo.lg.jp/toukei/Total.pdf,Tokyo Metropolitan Government Industry and Employment in Tokyo Graphic Overview 2020,Tokyo labour force employed unemployed self-employed 2019 and tertiary share 2017,5B,Tokyo
+http://statdb.mol.gov.tw/html/nat/table4.3.pdf,Taiwan MOL International Labor Statistics Table 4-3,Japan unemployment by age 2019,5B,Tokyo
+https://www.apo-tokyo.org/wp-content/uploads/2022/09/Inclusive-Productivity-Engaging-the-Youth.pdf,APO Inclusive Productivity Engaging the Youth,Japan youth unemployment 2019 modelled,5B,Tokyo
+https://www.jil.go.jp/english/jli/documents/2019/015-05.pdf,JILPT Statistical Indicators June 2019,Japan unemployment and openings ratio March 2019,5B,Tokyo
+https://www.jil.go.jp/english/jli/documents/2019/016-05.pdf,JILPT Statistical Indicators July 2019,Japan unemployment April 2019,5B,Tokyo
+https://www.nippon.com/en/articles/-/17921,Nippon.com job openings to applicants ratio Japan,ratio 1.60 in 2019,5B,Tokyo
+https://www.mhlw.go.jp/content/11600000/000617969.pdf,MHLW Working as IT Personnel in Japan,openings ratios Nov 2019 and foreign workers,5B,Tokyo
+https://hardestmarket.com/turnover/,HardestMarket Japan turnover compiling MHLW,hiring and separation rates Japan 2019,5B,Tokyo
+https://www.jil.go.jp/english/jli/documents/2017/001-06.pdf,JILPT What is Japanese Long-Term Employment System,average tenure Japan 2016 by sex and firm size,5B,Tokyo
+http://ra2019.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=481534102&att_display=n&att_download=y,INE Lisbon Metropolitan Area in Figures 2019,AML unemployment youth long-term and levels,5B,Lisbon
+https://www.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=417311478&att_display=n&att_download=y,INE Employment Statistics Q4 and full year 2019,Portugal unemployment youth long-term levels,5B,Lisbon
+https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=354100989&DESTAQUEStema=5414314&DESTAQUESmodo=2,INE Employment Statistics Q2 2019,Portugal Q2 unemployment youth long-term,5B,Lisbon
+https://en.crlaborais.pt/documents/194426/0/EMPLOYMENT+AND+TRAINING+REPORT+2019/33610d60-6c86-4e1f-baa8-59e451700a69,Portugal Employment and Training Report 2019 Executive Summary,mainland self-employed sector shares youth long-term,5B,Lisbon
+https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,PORDATA employment by sector Portugal,sector employment counts 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/employment+total+and+by+situation+in+main+occupation+-35,PORDATA employment by situation Portugal,self-employed and employees counts 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/employment+total+and+full+and+part+time-356,PORDATA employment full and part time Portugal,full-time and part-time counts 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/employment+total+and+by+age+group-31,PORDATA employment by age group Portugal,employed age 15-24 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/employees+total+and+by+contract+type+-844,PORDATA employees by contract type Portugal,permanent and fixed-term counts 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/unemployment+total+and+by+duration+of+job+seeking-360,PORDATA unemployment by duration Portugal,counts under and over 1 year 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/unemployment+total+and+by+type+of+unemployment+-358,PORDATA unemployment by type Portugal,first job and new job counts 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/unemployment+registered+at+the+public+employment+office+seeking+a+new+job+(yearly+average)+total+and+by+large+sectors+of+economic+activity+%e2%80%93+mainland+portugal-320,PORDATA registered unemployment by sector mainland,registered unemployed total and tertiary 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/average+length+of+working+week+by+employees+total+and+by+sector+of+economic+activity-361,PORDATA average working week employees by sector,weekly hours total and sectors Portugal 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/average+length+of+working+week+of+employed+population+total+and+by+occupational+situation-940,PORDATA average working week by occupational situation,weekly hours employed and employers Portugal 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/personnel+employed+in+enterprises+total+and+by+sector+of+economic+activity-2895,PORDATA personnel employed in enterprises Portugal,enterprise personnel total 2019,5B,Lisbon
+https://ec.europa.eu/eurostat/documents/2995521/10059855/3-16092019-AP-EN.pdf/10f37684-2673-26f6-5923-b8509d6e6e25,Eurostat job vacancy rate Q2 2019,Portugal vacancy rates Q2 2019,5B,Lisbon
+https://fred.stlouisfed.org/data/LMJVTTUVPTA647S,FRED OECD unfilled vacancies Portugal,unfilled vacancies 17120.92 in 2019,5B,Lisbon
+https://www.indexmundi.com/facts/portugal/indicator/SL.SRV.EMPL.ZS,IndexMundi Portugal employment in services ILO,services share 69.83 in 2019,5B,Lisbon
+https://www.aarpinternational.org/file%20library/llel/OECD-Retaining-talent-at-all-ages.pdf,OECD Retaining Talent at All Ages 2023,Portugal tenure decline 2012-2019,5B,Lisbon
+https://WWW.DSC.GOV.AE/Public Documents/DUBAI LABOUR FORCE SURVEY 2019 En.pdf,Dubai Statistics Center Labour Force Survey 2019 infographic,Dubai unemployment participation employed 2019,5B,Dubai
+https://www.thenationalnews.com/uae/only-0-5-of-dubai-population-out-of-work-but-emirati-unemployment-on-the-rise-1.862907,The National DSC Labour Force Survey 2018,Dubai unemployment employed sex shares 2018,5B,Dubai
+https://www.urdupoint.com/en/middle-east/unemployment-in-dubai-lowest-worldwide-dubai-624591.html,UrduPoint DSC Labour Force Survey 2018,Dubai participation unemployed nationality rates 2018,5B,Dubai
+https://connector.ae/updates/5146/dubai-records-lowest-unemployment-rate-in-dubai,Connector Dubai DSC 2018,Emirati unemployment Dubai 2018,5B,Dubai
+https://gulfbusiness.com/dubais-unemployment-rate-stood-0-5-2018/,Gulf Business DSC 2018,employed Emiratis Dubai 2018,5B,Dubai
+https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,GLMM UAE private sector labour force by activity and emirate 2019,Dubai private registered workers by activity,5B,Dubai
+https://gulfmigration.grc.net/uae-percentage-distribution-of-employed-population-aged-15-and-above-by-sex-and-sector-of-economic-activity-2021-2/,GLMM UAE employed distribution by sector 2019,UAE sector shares and Emirati sector shares,5B,Dubai
+https://gulfmigration.grc.net/uae-employed-workers-in-the-private-sector-by-nationality-emirati-non-emirati-2018-2022/,GLMM UAE private sector employed by nationality,UAE private employed total Emirati non-Emirati 2019,5B,Dubai
+https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-occupation-2011-2022/,GLMM UAE private sector labour force by occupation,UAE occupation counts 2019,5B,Dubai
+https://link.springer.com/chapter/10.1007/978-981-19-7796-1_30,Springer UAE youth unemployment chapter,UAE youth unemployment by sex 2019,5B,Dubai
+https://form.hrflag.com/WebAPI/UnZipFile/NADIA%20%E8%96%AA%E9%87%91%E8%B0%83%E6%9F%A5%202019-2020%20NADIA%20Salary%20Survey%202019-2020.pdf,Nadia Salary Survey 2019-2020,UAE average staff turnover rises to 9 percent,5B,Dubai
+https://gulfnews.com/business/is-the-uae-still-a-job-hoppers-market-staff-turnover-rates-slowing-down-says-new-report-1.1549180110344,Gulf News Nadia UAE staff turnover,UAE attrition 8 percent in 2018,5B,Dubai
+https://www.thenationalnews.com/business/money/uae-salaries-to-increase-by-4-5-in-2020-new-survey-finds-1.924242,The National Mercer UAE survey,voluntary and involuntary turnover 2019,5B,Dubai
+https://gulfnews.com/uae/do-you-know-how-many-hours-you-have-to-work-in-the-uae-1.1569132691530,Gulf News UAE working hours,statutory 48 hour week UAE,5B,Dubai
+https://geofactbook.com/fact/average-annual-working-hours/2019,GeoFactbook average annual working hours 2019,UAE and Japan annual hours Penn World Table via OWID,5B,Dubai
+https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,IndexMundi self-employed total percent rankings ILO,self-employed shares USA Japan Portugal UAE 2019,5B,New York
+"https://data-explorer.oecd.org/vis?fs[0]=Topic,1%7CEmployment%23JOB%23%7CEmployment%20indicators%23JOB_EMP%23&pg=0&fc=Topic&bp=true&snb=37&vw=tb&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HW%40DF_AVG_ANN_HRS_WKD&df[ag]=OECD.ELS.SAE&df[vs]=1.0&dq=AUS%2BAUT%2BBEL%2BCAN%2BCHL%2BCOL%2BCRI%2BCZE%2BDNK%2BEST%2BFIN%2BFRA%2BDEU%2BGRC%2BHUN%2BISL%2BIRL%2BISR%2BITA%2BJPN%2BKOR%2BLVA%2BLTU%2BLUX%2BMEX%2BNLD%2BNZL%2BNOR%2BPOL%2BPRT%2BSVK%2BSVN%2BESP%2BSWE%2BCHE%2BTUR%2BGBR%2BUSA%2BOECD........_T....&pd=2010,&to[TIME_PERIOD]=false&ly[cl]=TIME_PERIOD&ly[rs]=LABOUR_FORCE_STATUS&ly[rw]=REF_AREA",OECD Data Explorer average annual hours actually worked,annual hours USA Japan Portugal 2019,5B,New York
+https://www.zawya.com/en/economy/gcc/dubai-unemployment-rate-at-just-05-as-population-crosses-35mln-mark-ioropw9t,Dubai population crosses 3.5mln,DSC total 2019,6A,Dubai
+https://www.expatwoman.com/dubai/home/relocation-removals/dubais-population-now-over-31-million-residents,Dubai population over 3.1 million,DSC total sex age Emirati male share 2018,6A,Dubai
+https://indubaimall.ae/what-race-is-dubai/,What race is Dubai,Emirati count and shares occupations sex age,6A,Dubai
+https://hajjency.com/which-nationality-is-majority-in-dubai/,Which nationality is majority in Dubai,nationality shares,6A,Dubai
+https://hajjency.com/what-nationality-are-people-in-dubai/,What nationality are people in Dubai,nationality share ranges,6A,Dubai
+https://hajjency.com/which-nationalities-are-most-in-dubai/,Which nationalities are most in Dubai,Egyptian share,6A,Dubai
+https://geographyworlds.com/blog/population-of-dubai/,Population of Dubai,2025 nationality and sex shares,6A,Dubai
+https://immiguides.com/immigration-guides/dubai-uae/,Dubai UAE immigration guide,ethnic breakdown,6A,Dubai
+https://accel-hrconsulting.com/services/international-recruitment/,International recruitment,workforce nationality table,6A,Dubai
+https://www.skillzme.com/uae-population-statistics-2019-infographics/,UAE Population Statistics 2019,UAE group counts sex expat share,6A,Dubai
+https://www.indexmundi.com/united_arab_emirates/demographics_profile.html,UAE Demographics Profile,2015 ethnic shares,6A,Dubai
+https://en.wikipedia.org/wiki/Demographics_of_the_United_Arab_Emirates,Demographics of UAE,2024 foreign and nationality shares,6A,Dubai
+https://www.luxhabitat.ae/the-journal/how-is-living-in-dubai-for-british-expats/,Living in Dubai for British expats,British residents UAE count,6A,Dubai
+https://www.xydea.com/3560/what-languages-are-spoken-in-dubai/,Languages spoken in Dubai,language speaker shares,6A,Dubai
+https://www.milestoneloc.com/top-languages-spoken-in-dubai/,Top languages spoken in Dubai,English and Tagalog estimates,6A,Dubai
+https://dubaiexpathub.com/living/dubai-facts,Dubai facts,average age,6A,Dubai
+https://indianexpress.com/article/parenting/family/100-baby-boy-and-baby-girl-names-of-2019/,100 baby names 2019,Indian given names,6A,Dubai
+https://forebears.io/india/surnames,India surnames,Indian surnames,6A,Dubai
+https://kidadl.com/name-inspiration/babies/best-pakistani-names-for-girls-and-boys,Pakistani names,Pakistani given names,6A,Dubai
+https://forebears.io/pakistan/surnames,Pakistan surnames,Pakistani surnames,6A,Dubai
+https://gulfnews.com/lifestyle/arabic-names-carry-cultural-significance-1.661762,Arabic names carry cultural significance,Emirati given names,6A,Dubai
+https://surnam.es/united-arab-emirates,UAE surnames,Emirati family names,6A,Dubai
+https://thestylishnames.com/boy-names/bangladeshi-boy-names,Bangladeshi names,Bangladeshi given names,6A,Dubai
+https://forebears.io/bangladesh/surnames,Bangladesh surnames,Bangladeshi surnames,6A,Dubai
+https://www.parenteam.com.ph/article/common-Filipino-names,Common Filipino names,Filipino given names,6A,Dubai
+https://forebears.io/philippines/surnames,Philippines surnames,Filipino surnames,6A,Dubai
+https://nomezo.com/egyptian-names/,Egyptian names,Egyptian given names,6A,Dubai
+https://forebears.io/egypt/surnames,Egypt surnames,Egyptian surnames,6A,Dubai
+https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/ukpopulationbycountryofbirthandnationality/2019,UK population by country of birth and nationality 2019,London non-UK-born and non-British shares,6A,London
+https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,Migration Observatory London profile,foreign-born countries and industries 2017,6A,London
+https://en.wikipedia.org/wiki/Ethnic_groups_in_London,Ethnic groups in London,2021 ethnic shares,6A,London
+https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/language/bulletins/languageenglandandwales/census2021/pdf,Language England and Wales Census 2021,London English and Romanian main language,6A,London
+https://londonwebcam.co.uk/blog/most-spoken-languages-in-london/,Most spoken languages in London,main language counts,6A,London
+https://positivemoney.org/uk/update/how-does-the-housing-crisis-affect-different-ethnic-groups-in-london/,Housing crisis ethnic groups London,homeownership by ethnicity,6A,London
+https://www.ethnicity-facts-figures.service.gov.uk/housing/owning-and-renting/home-ownership/3.1/,Home ownership ethnicity facts,White Other England ownership,6A,London
+https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/ethnicity/articles/ethnicgroupbyageandsexenglandandwales/latest,Ethnic group by age and sex,median age and sex shares,6A,London
+https://www.ok.co.uk/lifestyle/baby-names-most-popular-2019-22580072,Most popular baby names 2019,England Wales given names,6A,London
+https://surnam.es/united-kingdom,UK surnames,British surnames,6A,London
+https://www.namegeneratorcentral.com/polish-name-generator,Polish name generator,Polish given names,6A,London
+https://surnames.behindthename.com/top/lists/poland-masculine,Polish surnames masculine,Polish surnames,6A,London
+https://www.peanut-app.io/blog/nigerian-baby-names,Nigerian names,Nigerian given names,6A,London
+https://surnam.es/nigeria,Nigerian surnames,Nigerian surnames,6A,London
+https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,Furman Center citywide data,NYC 2019 race foreign-born housing,6A,New York
+https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,NYC API immigrant fact sheet,API groups age sex LEP occupation housing 2019,6A,New York
+https://comptroller.nyc.gov/reports/our-immigrant-population-helps-power-nyc-economy/,Our immigrant population,top countries of birth 2015,6A,New York
+https://en.wikipedia.org/wiki/Race_and_ethnicity_in_New_York_City,Race and ethnicity in NYC,2020 census shares,6A,New York
+http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,Top languages NYC 2018 ACS,language and LEP shares,6A,New York
+https://babynamebattles.com/top-names/2019,Top baby names 2019,US given names,6A,New York
+https://www.census.gov/newsroom/blogs/random-samplings/2016/12/what_s_in_a_name.html,Whats in a name,US top surnames,6A,New York
+https://forebears.io/dominican-republic/forenames,Dominican forenames,Dominican given names,6A,New York
+https://surnam.es/dominican-republic,Dominican surnames,Dominican surnames,6A,New York
+https://www.chinadaily.com.cn/a/201901/31/WS5c528e7ea3106c65c34e78cb.html,Most common surnames revealed,Chinese newborn names 2018,6A,New York
+https://en.wikipedia.org/wiki/List_of_common_Chinese_surnames,List of common Chinese surnames,Chinese surnames 2019,6A,New York
+https://bundeswahlleiterin.de/bundestagswahlen/2021/strukturdaten/bund-99/land-11.html,Strukturdaten Berlin,population Germans foreigners 19.2 percent age shares sector shares,6B,Berlin
+http://fr.berlin-translate.de/les-etrangers-vivant-a-berlin/,Les etrangers vivant a Berlin,777345 foreigners about 21 percent top-10 nationalities,6B,Berlin
+https://en.wikipedia.org/wiki/Berlin,Berlin,777345 foreign nationals 542975 migration background Syria Arabic speakers,6B,Berlin
+https://en.wikipedia.org/wiki/Demographics_of_Berlin,Demographics of Berlin,two statistical bases explained; migration context,6B,Berlin
+https://www.behindthename.com/top/lists/germany-berlin/2019?sort=rank_change&direction=reverse,Popular Names in Berlin 2019,newborn names Noah Emil Emilia Emma,6B,Berlin
+https://en.wikipedia.org/wiki/List_of_most_common_surnames_in_Europe,List of most common surnames in Europe,German surnames Muller Schmidt Schneider shares,6B,Berlin
+https://www.weforum.org/stories/youth/flats-houses-types-housing-europe,Types of housing in Europe,Germany owner-occupied 51 percent 2019,6B,Berlin
+https://observatorio-lisboa.eapn.pt/wp-content/uploads/an%C3%A1lise-popula%C3%A3o-estrangeira-2019.pdf,Analise populacao estrangeira Lisboa 2019,foreign residents Lisbon municipality 98841 end-2019,6B,Lisbon
+https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,Lisboa encyclopedia,largest foreign groups 2019 Brazil China Nepal France Italy etc,6B,Lisbon
+https://portugal.gov.pt/gc22/comunicacao/noticias/populacao-estrangeira-residente-em-portugal-aumenta-pelo-quarto-ano-consecutivo,Populacao estrangeira residente em Portugal,Portugal foreigners 590348 Brazilians 151304 district share,6B,Lisbon
+http://citypopulation.de/en/portugal/lisboa/admin/1711106__lisboa/,Lisboa municipality CityPopulation,census 2021 population citizenship country of birth,6B,Lisbon
+https://nomesportugueses.blogspot.com/2019/12/os-nomes-mais-populares-de-2019-em.html,Os nomes mais populares de 2019,Portuguese newborn names Maria Leonor Francisco Joao,6B,Lisbon
+https://pt.wikipedia.org/wiki/Lista_dos_cem_apelidos_mais_frequentes_em_Portugal,Lista dos cem apelidos mais frequentes em Portugal,surnames Silva Santos Ferreira shares,6B,Lisbon
+https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,Employment by sector Portugal,2019 employment total and sectors,6B,Lisbon
+https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19q3e002.htm,Tokyo Statistical Yearbook 2019 index,table 2-4 foreign residents by nationality identified,6B,Tokyo
+https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,Tokyo foreign residents CSV,official foreign total 551683 and nationality breakdown 2018-2020,6B,Tokyo
+https://Www.mdpi.com/2071-1050/13/11/5786,Foreign residents in Tokyo MDPI,Tokyo total population Oct 2019,6B,Tokyo
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7713363/,Foreign nationals in Japan PMC,Japan foreign total 2.82m 2.24 percent nationality totals language sample,6B,Tokyo
+https://www.fun-japan.jp/en/articles/12564,Japanese names and surnames,2019 baby names Ren Himari; surname ranking Sato Suzuki,6B,Tokyo
+https://www.ukrstat.gov.ua/operativ/operativ2019/ds/kn/kn_e/kn1119_e.html,Ukrstat population 1 Dec 2019,Kyiv present and resident population,6B,Kyiv
+https://en.wikipedia.org/wiki/Kyiv,Kyiv,2001 ethnic composition 2015 IRI ethnic and language shares,6B,Kyiv
+https://ouci.dntb.gov.ua/en/works/ldEP0Nm9/,Language behaviour of Kyivans,73.25 percent call Ukrainian native 2019 survey,6B,Kyiv
+https://kiis.com.ua?lang=eng&cat=reports&page=4&t=10,KIIS reports,Ukraine language use 2019 Ukrainian Russian both,6B,Kyiv
+https://www.promoteukraine.org/ukraine-as-a-second-home-just-a-few-statistics-and-personal-stories-of-foreigners-in-ukraine/,Ukraine as a second home,foreigners residence permits Ukraine Sep 2019,6B,Kyiv
+https://www.behindthename.com/top/lists/ukraine-lviv/2019?display=max&sort=rank&direction=reverse,Popular Names Ukraine Lviv 2019,newborn names Matviy Maksym Sofiya Anna,6B,Kyiv
+https://en.wikipedia.org/wiki/ukrainian_surname,Ukrainian surname,surnames Melnyk Shevchenko Kovalenko counts,6B,Kyiv
+https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,Ukrstat employed by economic activity,Kyiv employed total and sectors 2019,6B,Kyiv
+https://euromaidanpress.com/2021/04/14/become-a-true-homeowner-and-update-your-own-condo-building-a-cultural-shift-going-unnoticed-in-ukraine/,Become a true homeowner Ukraine,95 percent own homes 6.7 percent rented,6B,Kyiv
+https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,Warsaw Labour in a Single Shot,population sex age foreign residents by nationality employment structure,6B,Warsaw
+https://citypopulation.de/en/poland/mazowieckie/powiat_m_st_warszawa/1465011__warszawa/,Warszawa CityPopulation,census 2021 population citizenship country of birth,6B,Warsaw
+https://akademiaporodu.pl/lifestyle/najpopularniejsze-imiona-2019/,Najpopularniejsze imiona 2019,Polish newborn names Antoni Jan Zuzanna Julia,6B,Warsaw
+https://www.careersinpoland.com/article/people-and-relations/most-common-surnames-in-poland,Most common surnames in Poland,Nowak Kowalski Wisniewski Jan 2020,6B,Warsaw
+https://www.careersinpoland.com/article/news/more-foreign-residents-in-poland-in-2019,More foreign residents in Poland in 2019,Poland legal foreign residents Ukrainians Belarusians permits,6B,Warsaw
+https://www.ef.com/assetscdn/WIBIwq6RdJvcD9bc8RMd/cefcom-epi-site/reports/2019/ef-epi-2019-english.pdf,EF English Proficiency Index 2019,country and city scores Berlin Lisbon Tokyo Kyiv Warsaw,6B,all
+https://ec.europa.eu/eurostat/web/products-eurostat-news/-/wdn-20211230-1,Eurostat owning or renting,EU and Germany ownership 2020 context,6B,all

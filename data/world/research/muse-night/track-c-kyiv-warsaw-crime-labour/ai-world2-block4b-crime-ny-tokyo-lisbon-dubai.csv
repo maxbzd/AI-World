@@ -1,0 +1,195 @@
+city,category,item,value,unit,year,source_url,confidence,comment
+New York,population,resident population estimate,8336817,persons,2019,https://www.nyc.gov:443/assets/planning/download/pdf/planning-level/nyc-population/new-population/current-populatiion-estimattes.pdf,1.0,Census Bureau 1 Jul 2019; denominator for rates
+New York,registered_rate,homicide murder,3.8,per 100000,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,calc 319/population
+New York,registered_count,homicide murder,319,cases,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,NYPD historical table
+New York,registered_count,homicide murder preliminary,318,cases,2019,https://www.nyc.gov:443/site/nypd/news/pr0106/overall-crime-new-york-city-hits-record-low-2019,1.0,preliminary release; contradicts revised 319
+New York,registered_rate,rape,21.1,per 100000,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,calc 1755/population
+New York,registered_count,rape,1755,cases,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,
+New York,registered_rate,robbery,160.4,per 100000,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,calc 13371/population
+New York,registered_count,robbery,13371,cases,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,
+New York,registered_count,robbery revised comparator,13439,cases,2019,https://www.nyc.gov:443/site/nypd/news/p0106a/overall-crime-new-york-city-reaches-record-low-2020,1.0,2020 release comparator; contradicts historical table
+New York,registered_rate,felony assault,248.3,per 100000,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,calc 20698/population
+New York,registered_count,felony assault,20698,cases,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,
+New York,registered_rate,assault 3 and related misdemeanour,510.2,per 100000,2019,https://www1.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/misdemeanor-offenses-2000-2025.pdf,1.0,calc 42529/population
+New York,registered_count,assault 3 and related,42529,cases,2019,https://www1.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/misdemeanor-offenses-2000-2025.pdf,1.0,
+New York,registered_rate,burglary,129.3,per 100000,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,calc 10783/population
+New York,registered_count,burglary,10783,cases,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,
+New York,registered_rate,theft grand larceny,518.8,per 100000,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,calc 43250/population
+New York,registered_count,theft grand larceny,43250,cases,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,
+New York,registered_rate,theft petit larceny,1071.3,per 100000,2019,https://www1.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/misdemeanor-offenses-2000-2025.pdf,1.0,calc 89314/population
+New York,registered_count,theft petit larceny,89314,cases,2019,https://www1.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/misdemeanor-offenses-2000-2025.pdf,1.0,
+New York,registered_rate,vehicle theft grand larceny auto,65.1,per 100000,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,calc 5430/population
+New York,registered_count,vehicle theft,5430,cases,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,
+New York,registered_rate,fraud forgery theft-fraud identity theft felony,104.2,per 100000,2019,https://www.nyc.gov:443/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/non-seven-major-felony-offenses-2000-2020.pdf,1.0,calc 8684/population
+New York,registered_count,fraud felony category,8684,cases,2019,https://www.nyc.gov:443/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/non-seven-major-felony-offenses-2000-2020.pdf,1.0,
+New York,registered_count,fraud misdemeanour,3180,cases,2019,https://www1.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/misdemeanor-offenses-2000-2025.pdf,1.0,mainly impersonation identity theft
+New York,registered_rate,drug offences felony top-charge arrests,115.0,per 100000,2019,https://www.nyc.gov:443/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/non-seven-major-felony-offenses-2000-2020.pdf,1.0,calc 9587/population; arrests not complaints
+New York,registered_count,drug offences felony top-charge arrests,9587,arrests,2019,https://www.nyc.gov:443/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/non-seven-major-felony-offenses-2000-2020.pdf,1.0,
+New York,registered_count,drug offences misdemeanour top-charge arrests,10854,arrests,2019,https://www1.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/misdemeanor-offenses-2000-2025.pdf,1.0,
+New York,registered_rate,total seven major felony,1146.8,per 100000,2019,https://home4.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/seven-major-felony-offenses-2000-2025.pdf,1.0,calc 95606/population
+New York,registered_count,total misdemeanour offences,256038,cases,2019,https://www1.nyc.gov/assets/nypd/downloads/pdf/analysis_and_planning/historical-crime-data/misdemeanor-offenses-2000-2025.pdf,1.0,
+New York,registered_count,hate crimes,428,cases,2019,https://www.nyc.gov:443/site/nypd/news/pr0106/overall-crime-new-york-city-hits-record-low-2019,1.0,preliminary
+New York,registered_count,shooting incidents table,776,incidents,2019,https://www.nyc.gov:443/site/nypd/news/pr0106/overall-crime-new-york-city-hits-record-low-2019,1.0,text highlights 766; internal discrepancy
+New York,clearance,murder Q4,86.2,percent,2019,https://a860-gpp.nyc.gov/downloads/js956h37j?locale=en,1.0,Q4 2019 citywide UCR
+New York,clearance,rape forcible Q4,46.8,percent,2019,https://a860-gpp.nyc.gov/downloads/js956h37j?locale=en,1.0,Q4 only
+New York,clearance,robbery Q4,47.2,percent,2019,https://a860-gpp.nyc.gov/downloads/js956h37j?locale=en,1.0,Q4 only
+New York,clearance,aggravated assault Q4,69.0,percent,2019,https://a860-gpp.nyc.gov/downloads/js956h37j?locale=en,1.0,Q4 only
+New York,clearance,burglary Q4,33.2,percent,2019,https://a860-gpp.nyc.gov/downloads/js956h37j?locale=en,1.0,Q4 only
+New York,clearance,larceny theft Q4,20.2,percent,2019,https://a860-gpp.nyc.gov/downloads/js956h37j?locale=en,1.0,Q4 only
+New York,clearance,motor vehicle theft Q4,17.6,percent,2019,https://a860-gpp.nyc.gov/downloads/js956h37j?locale=en,1.0,Q4 only
+New York,clearance,total Q4,32.4,percent,2019,https://a860-gpp.nyc.gov/downloads/js956h37j?locale=en,1.0,Q4 only
+New York,clearance,USA murder percent cleared by arrest,61.4,percent,2019,https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/tables/table-25,0.5,country context not NYC
+New York,clearance,USA robbery percent cleared,30.5,percent,2019,https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/tables/table-25,0.5,country
+New York,clearance,USA burglary percent cleared,14.1,percent,2019,https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/tables/table-25,0.5,country
+New York,sentencing,median prison fraud theft embezzlement SDNY federal,12,months,2019,https://www.bodiesburied.com/trends/federal-fraud-theft-embezzlement-sentences-southern-district-of-new-york/,0.2,secondary analysis of USSC; FY2019; 307 sentenced
+New York,sentencing,median prison drug trafficking SDNY federal,40,months,2019,https://www.bodiesburied.com/trends/federal-drug-trafficking-sentences-southern-district-of-new-york/,0.2,FY2019; 608 sentenced
+New York,sentencing,median prison robbery SDNY federal,48,months,2019,https://www.bodiesburied.com/trends/federal-robbery-sentences-southern-district-of-new-york/,0.2,FY2019; 98 sentenced
+New York,suspended,probation only share fraud SDNY 2016-2025,9,percent,2019,https://www.bodiesburied.com/trends/federal-fraud-theft-embezzlement-sentences-southern-district-of-new-york/,0.2,period share not 2019 alone; probation proxy not suspended
+New York,sentencing,median sentence state court theft,,months,2019,,0.2,не найдено; state median by type not in opened pages
+New York,suspended,share suspended sentences state court,,percent,2019,,0.2,не найдено
+New York,clearance,fraud clearance NYC,,percent,2019,,0.2,не найдено in NYPD Q4 UCR table
+Tokyo,population,resident population TMPD jurisdiction,13834925,persons,2020,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd001.pdf,0.7,1 Jan 2020 register; denominator for 2019 rates
+Tokyo,population,estimated population prefecture secondary,13929280,persons,2019,https://www.size-explorer.com/en/compare/cities/gunnison/tokyo,0.2,secondary; differs from TMPD register
+Tokyo,registered_rate,total penal code offences,756.5,per 100000,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,calc 104664/population
+Tokyo,registered_count,total penal code recognised,104664,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,
+Tokyo,registered_rate,homicide,0.8,per 100000,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,calc 105/population
+Tokyo,registered_count,homicide recognised,105,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,infanticide separate 3
+Tokyo,registered_rate,robbery,1.8,per 100000,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd029.pdf,1.0,calc 255/population
+Tokyo,registered_count,robbery recognised,255,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd029.pdf,1.0,
+Tokyo,registered_rate,assault,30.5,per 100000,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,calc 4221/population
+Tokyo,registered_count,assault recognised,4221,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,
+Tokyo,registered_rate,bodily injury,19.4,per 100000,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,calc 2682/population
+Tokyo,registered_count,bodily injury recognised,2682,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,
+Tokyo,registered_rate,burglary intrusion theft,32.9,per 100000,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,calc 4550/population
+Tokyo,registered_count,burglary intrusion theft,4550,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,
+Tokyo,registered_count,empty house burglary,1796,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktb009.pdf,1.0,39.5 percent of intrusion theft
+Tokyo,registered_rate,theft total,534.8,per 100000,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktb008.pdf,1.0,calc 73988/population
+Tokyo,registered_count,theft total recognised,73988,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktb008.pdf,1.0,
+Tokyo,registered_count,non-intrusion theft,69438,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktb009.pdf,1.0,
+Tokyo,registered_count,bicycle theft,31937,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktb009.pdf,1.0,46.0 percent non-intrusion
+Tokyo,registered_count,shoplifting,12750,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktb009.pdf,1.0,
+Tokyo,registered_count,pickpocketing theft method,1463,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktb009.pdf,1.0,priority table scope differs
+Tokyo,registered_rate,fraud,44.4,per 100000,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,calc 6146/population
+Tokyo,registered_count,fraud recognised,6146,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,
+Tokyo,registered_count,special fraud recognised,3815,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktb008.pdf,1.0,
+Tokyo,registered_rate,vehicle theft motor vehicle priority,0.9,per 100000,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd029.pdf,1.0,calc 122/population
+Tokyo,registered_count,motor vehicle theft recognised,122,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd029.pdf,1.0,cleared 161 exceeds recognised
+Tokyo,registered_count,vehicle theft incl bicycle recognised,33288,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd041.pdf,1.0,includes bicycle motorcycle car
+Tokyo,other,vehicle theft recovery rate,37.0,percent,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd041.pdf,1.0,12311 recovered
+Tokyo,registered_rate,drug offences persons cleared,17.6,per 100000,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktb012.pdf,1.0,calc 2438 persons/population; cleared not recognised
+Tokyo,registered_count,drug offences persons cleared,2438,persons,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktb012.pdf,1.0,
+Tokyo,registered_count,stimulants cleared cases,1706,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd055.pdf,1.0,special law cleared
+Tokyo,registered_count,cannabis cleared cases,1024,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd055.pdf,1.0,
+Tokyo,registered_count,narcotics cleared cases,384,cases,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd055.pdf,1.0,
+Tokyo,clearance,total penal code,32.8,percent,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,calc 34309/104664
+Tokyo,clearance,homicide,95.2,percent,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,calc 100/105
+Tokyo,clearance,robbery,98.4,percent,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd029.pdf,1.0,251/255
+Tokyo,clearance,assault,72.6,percent,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,calc 3063/4221
+Tokyo,clearance,bodily injury,85.2,percent,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,calc 2284/2682
+Tokyo,clearance,burglary intrusion theft,85.0,percent,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd029.pdf,1.0,3866/4550
+Tokyo,clearance,theft total,24.4,percent,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,calc cleared intrusion plus non-intrusion
+Tokyo,clearance,fraud,50.3,percent,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd030.pdf,1.0,calc 3089/6146
+Tokyo,clearance,arson,75.5,percent,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd029.pdf,1.0,40/53
+Tokyo,clearance,forced sexual intercourse,95.9,percent,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd029.pdf,1.0,234/244
+Tokyo,other,property crime loss total,20929487,thousand JPY,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd050.pdf,1.0,original units
+Tokyo,other,fraud loss,10745586,thousand JPY,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd050.pdf,1.0,
+Tokyo,other,theft loss,8379613,thousand JPY,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd050.pdf,1.0,
+Tokyo,other,robbery loss,143500,thousand JPY,2019,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/tokei/k_tokei31.files/ktd050.pdf,1.0,
+Tokyo,sentencing,Japan prosecuted share larceny suspects,36.6,percent,2019,https://www.stat.go.jp/english/data/nenkan/71nenkan/zenbun/en71/book/pageindices/index713.html,0.5,calc 32162/87797 disposed; country not Tokyo
+Tokyo,sentencing,Japan prosecuted share fraud suspects,53.1,percent,2019,https://www.stat.go.jp/english/data/nenkan/71nenkan/zenbun/en71/book/pageindices/index713.html,0.5,calc 7863/14813; country
+Tokyo,sentencing,Japan prosecuted share robbery suspects,28.6,percent,2019,https://www.stat.go.jp/english/data/nenkan/71nenkan/zenbun/en71/book/pageindices/index713.html,0.5,calc 337/1177; country
+Tokyo,sentencing,median sentence theft Japan,,months,2019,https://hakusyo1.moj.go.jp/en/69/nfm/n_69_2_2_3_2_2.html,0.5,не найдено; White Paper table is image Excel not extracted
+Tokyo,suspended,fully suspended execution share,,percent,2019,,0.5,не найдено in opened pages
+Tokyo,clearance,drug offences clearance,,percent,2019,,1.0,не найдено; special law gives cleared only
+Lisbon,population,Lisbon district census,2275385,persons,2021,http://citypopulation.de/en/portugal/admin/11__lisboa/,0.2,INE via CityPopulation; neighbouring year denominator
+Lisbon,population,Lisbon municipality census,545796,persons,2021,http://citypopulation.de/en/portugal/admin/11__lisboa/,0.2,neighbouring year
+Lisbon,population,Portugal census,10343066,persons,2021,http://citypopulation.de/en/portugal/admin/11__lisboa/,0.2,denominator national rates
+Lisbon,registered_rate,Lisbon district all crime derived,3687.5,per 100000,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.2,calc 25 percent of 335614 / district pop; secondary RASI summary
+Lisbon,registered_count,Lisbon district share national crime,25,percent,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.2,district not municipality
+Lisbon,registered_rate,homicide Lisbon metropolitan area,0.7,per 100000,2019,https://en.wikipedia.org/wiki/Illegal_drug_trade_in_Portugal,0.2,secondary citing official; metro region
+Lisbon,registered_rate,Portugal all registered crime,3244.8,per 100000,2019,https://www.pordata.pt/en/portugal/crimes+registered+by+the+police+total+and+by+type-3716,0.5,calc 335614/Portugal pop; country not Lisbon
+Lisbon,registered_count,Portugal total registered,335614,cases,2019,https://www.pordata.pt/en/portugal/crimes+registered+by+the+police+total+and+by+type-3716,0.5,country
+Lisbon,registered_count,Portugal against property,172357,cases,2019,https://www.pordata.pt/en/portugal/crimes+registered+by+the+police+total+and+by+type-3716,0.5,country; includes theft burglary fraud
+Lisbon,registered_rate,Portugal against property,1666.4,per 100000,2019,https://www.pordata.pt/en/portugal/crimes+registered+by+the+police+total+and+by+type-3716,0.5,calc country
+Lisbon,registered_count,Portugal against people,86383,cases,2019,https://www.pordata.pt/en/portugal/crimes+registered+by+the+police+total+and+by+type-3716,0.5,country
+Lisbon,registered_count,Portugal violent serious crime,14398,cases,2019,https://portugal.gov.pt/gc22/comunicacao/noticias/criminalidade-violenta-e-grave-teve-o-segundo-melhor-valor-desde-que-ha-registos,0.5,country official RASI summary
+Lisbon,registered_rate,Portugal violent serious,139.2,per 100000,2019,https://portugal.gov.pt/gc22/comunicacao/noticias/criminalidade-violenta-e-grave-teve-o-segundo-melhor-valor-desde-que-ha-registos,0.5,calc country
+Lisbon,registered_count,Portugal homicides,81,cases,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.2,secondary RASI; country
+Lisbon,registered_rate,Portugal homicide,0.8,per 100000,2019,https://docslib.org/download/8687846/2019-rasi-highest-reported-crime,0.2,calc 81/pop; URL in sources log is docslib download page
+Lisbon,registered_rate,Portugal robbery Eurostat,106,per 100000,2019,https://en.wikipedia.org/wiki/Illegal_drug_trade_in_Portugal,0.2,Eurostat via secondary; country
+Lisbon,registered_count,Portugal domestic violence,29498,cases,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.2,country secondary
+Lisbon,registered_count,Portugal minor assaults,23279,cases,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.2,country
+Lisbon,registered_rate,Portugal minor assault,225.1,per 100000,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.2,calc country
+Lisbon,registered_count,Portugal computer communications fraud,16310,cases,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.2,country; gov page says plus 6527
+Lisbon,registered_rate,Portugal computer fraud,157.7,per 100000,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.2,calc country
+Lisbon,registered_count,Portugal pickpocketing theft,9770,cases,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.2,country
+Lisbon,registered_rate,Portugal pickpocketing,94.5,per 100000,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.2,calc country
+Lisbon,registered_count,Portugal criminal damage,17198,cases,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.2,country
+Lisbon,registered_count,GNR registered total Portugal,140959,cases,2019,https://www.pordata.pt/en/portugal/crimes+registered+with+the+republican+national+guard+and+the+transit+division+of+the+republican+national+guard+total+and+by+type-257,0.5,one force only
+Lisbon,registered_count,PJ registered total Portugal,23804,cases,2019,https://www.pordata.pt/en/portugal/crimes+registered+with+the+criminal+investigation+department+total+and+by+type-256,0.5,one force only
+Lisbon,registered_count,Portugal indicted persons total,68126,persons,2019,https://www.pordata.pt/en/portugal/indicted+persons+total+and+by+category+of+crime+(1984+)-262,0.5,not clearance
+Lisbon,registered_count,Portugal indicted against property,14002,persons,2019,https://www.pordata.pt/en/portugal/indicted+persons+total+and+by+category+of+crime+(1984+)-262,0.5,
+Lisbon,registered_count,Portugal convicted prisoners total,10522,persons,2019,https://www.pordata.pt/en/portugal/convicted+prisoners+total+and+by+category+of+crime-274,0.5,prison stock country
+Lisbon,registered_count,Portugal convicted prisoners property,3030,persons,2019,https://www.pordata.pt/en/portugal/convicted+prisoners+total+and+by+category+of+crime-274,0.5,
+Lisbon,registered_count,Portugal convicted prisoners narcotics,1862,persons,2019,https://www.pordata.pt/en/portugal/convicted+prisoners+total+and+by+category+of+crime-274,0.5,trafficking 1408
+Lisbon,registered_count,Portugal drug seizures total,3331,seizures,2019,https://www.policiajudiciaria.pt/wp-content/uploads/2019/05/RelatorioAnual2019-EstatisticaTCD.pdf,0.5,PSP data missing since 2017; incomplete
+Lisbon,registered_count,Portugal cocaine seized,10567.663,kg,2019,https://www.policiajudiciaria.pt/wp-content/uploads/2019/05/RelatorioAnual2019-EstatisticaTCD.pdf,0.5,575 seizures
+Lisbon,registered_count,Lisbon district cocaine seized,2476.97,kg,2019,https://www.policiajudiciaria.pt/wp-content/uploads/2019/05/RelatorioAnual2019-EstatisticaTCD.pdf,0.7,district; 245 seizures
+Lisbon,registered_count,Portugal cannabis seized,3232.995,kg,2019,https://www.policiajudiciaria.pt/wp-content/uploads/2019/05/RelatorioAnual2019-EstatisticaTCD.pdf,0.5,1695 seizures
+Lisbon,other,Portugal cocaine mean price,32.53,EUR per gram,2019,https://www.policiajudiciaria.pt/wp-content/uploads/2019/05/RelatorioAnual2019-EstatisticaTCD.pdf,0.5,79 seizures with price info
+Lisbon,registered_count,Portugal hate discrimination recorded,82,cases,2019,https://hatecrime.osce.org/node/1454,0.5,racial religious discrimination only
+Lisbon,other,Lisbon Numbeo crime index,30.8,index,2019,https://www.numbeo.com/crime/region_rankings.jsp?title=2019&region=039,0.2,crowdsourced perception not registered crime
+Lisbon,other,Lisbon Numbeo safety index,69.2,index,2019,https://www.numbeo.com/crime/region_rankings.jsp?title=2019&region=039,0.2,crowdsourced
+Lisbon,sentencing,Portugal electronic monitoring requests H1,1208,requests,2019,https://dgrsp.justica.gov.pt/Portals/16/Estatisticas/VE/2019/ve_062019.pdf?ver=2019-08-09-155409-263,0.5,Jan-Jun country; not suspended share
+Lisbon,sentencing,Portugal house arrest prison requests H1,437,requests,2019,https://dgrsp.justica.gov.pt/Portals/16/Estatisticas/VE/2019/ve_062019.pdf?ver=2019-08-09-155409-263,0.5,
+Lisbon,registered_rate,Lisbon municipality theft,,per 100000,2019,,0.2,не найдено municipality by type
+Lisbon,registered_rate,Lisbon municipality burglary,,per 100000,2019,,0.2,не найдено
+Lisbon,registered_rate,Lisbon vehicle theft,,per 100000,2019,,0.2,не найдено absolute; RASI only says fell
+Lisbon,clearance,clearance by type Lisbon Portugal,,percent,2019,,0.5,не найдено in opened pages
+Lisbon,sentencing,median sentence by type Portugal,,months,2019,,0.5,не найдено
+Lisbon,suspended,share suspended sentences Portugal,,percent,2019,,0.5,не найдено
+Dubai,population,emirate population,3355000,persons,2019,https://www.khaleejtimes.com/uae/dubai-population-4-million-residents,0.2,3.355 million Dubai Statistics Centre via media; denominator
+Dubai,registered_rate,major crime rate,35.5,per 100000,2019,https://www.tesrac.dev/reports/current_crime_statistics_of_dubai__economy/,0.2,secondary compilation of Dubai Police dashboard; definition unpublished
+Dubai,registered_rate,major crime rate 2013 comparator,58.6,per 100000,2013,https://www.tesrac.dev/reports/current_crime_statistics_of_dubai__economy/,0.2,outside window shown for trend only
+Dubai,other,crime reporting change, -19,percent,2019,https://gulfnews.com/uae/reporting-of-crimes-drops-by-19-per-cent-in-dubai-1.68804259,0.2,vs 2018 Dubai Police via media
+Dubai,registered_rate,theft,12.6,per 100000,2017,https://www.khaleejtimes.com/uae/crime/dubai-among-worlds-safest-cities-as-serious-crimes-decline,0.2,2017 because no 2019 by type found
+Dubai,registered_rate,homicide murder,0.3,per 100000,2017,https://www.khaleejtimes.com/uae/crime/dubai-among-worlds-safest-cities-as-serious-crimes-decline,0.2,2017 no 2019 found
+Dubai,registered_rate,violent aggressive crimes,1.2,per 100000,2017,https://www.khaleejtimes.com/uae/crime/dubai-among-worlds-safest-cities-as-serious-crimes-decline,0.2,2017
+Dubai,registered_rate,robbery,2.1,per 100000,2017,https://www.khaleejtimes.com/uae/crime/dubai-among-worlds-safest-cities-as-serious-crimes-decline,0.2,2017
+Dubai,registered_rate,vehicle theft,1.7,per 100000,2017,https://www.khaleejtimes.com/uae/crime/dubai-among-worlds-safest-cities-as-serious-crimes-decline,0.2,2017
+Dubai,registered_rate,drug cases,14.3,per 100000,2017,https://www.khaleejtimes.com/uae/crime/dubai-among-worlds-safest-cities-as-serious-crimes-decline,0.2,2017
+Dubai,registered_rate,kidnapping,0.1,per 100000,2017,https://www.khaleejtimes.com/uae/crime/dubai-among-worlds-safest-cities-as-serious-crimes-decline,0.2,2017
+Dubai,registered_count,drug related cases,2051,cases,2019,https://dubaigazette.com/dubai-police-seized-1560-kilos-of-drugs-in-2019/,0.2,Dubai Police via media
+Dubai,registered_rate,drug related cases,61.1,per 100000,2019,https://dubaigazette.com/dubai-police-seized-1560-kilos-of-drugs-in-2019/,0.2,calc 2051/population
+Dubai,registered_count,drug suspects arrested,3128,persons,2019,https://dubaigazette.com/dubai-police-seized-1560-kilos-of-drugs-in-2019/,0.2,
+Dubai,other,drugs seized,1560,kg,2019,https://dubaigazette.com/dubai-police-seized-1560-kilos-of-drugs-in-2019/,0.2,
+Dubai,other,drugs seized value,1500000000,AED,2019,https://gulfnews.com/amp/uae/crime/1560-kg-of-drugs-worth-dh15-billion-seized-in-dubai-last-year-1.70049608,0.2,Dh1.5 billion original
+Dubai,other,narcotic pills seized,14800000,pills,2019,https://dubaigazette.com/dubai-police-seized-1560-kilos-of-drugs-in-2019/,0.2,close to 14.8 million
+Dubai,registered_count,e-crime reports,14000,reports,2019,https://www.thenationalnews.com/uae/government/25-000-e-crime-reports-registered-in-dubai-as-cyber-attacks-increase-during-pandemic-1.1232985,0.2,fraud cyber proxy not all fraud
+Dubai,registered_rate,e-crime reports,417.3,per 100000,2019,https://www.thenationalnews.com/uae/government/25-000-e-crime-reports-registered-in-dubai-as-cyber-attacks-increase-during-pandemic-1.1232985,0.2,calc
+Dubai,registered_count,bank fraud cyber attacks 3 years,811,cases,2019,https://gulfnews.com/amp/story/how-to/your-money/dubai-police-over-800-bank-fraud-cases-in-three-years-1.64942524,0.2,three-year total to Jun 2019
+Dubai,registered_count,Bur Dubai criminal reports,20900,reports,2019,https://www.wam.ae/en/article/hszr9ys6-serious-crime-falls-per-cent-bur-dubai,0.7,one station jurisdiction official WAM
+Dubai,registered_count,Bur Dubai reports against anonymous,175,reports,2019,https://www.wam.ae/en/article/hszr9ys6-serious-crime-falls-per-cent-bur-dubai,0.7,not clearance denominator alone
+Dubai,other,Bur Dubai serious crime change,-72,percent,2019,https://www.wam.ae/en/article/hszr9ys6-serious-crime-falls-per-cent-bur-dubai,0.7,vs 2018 jurisdiction
+Dubai,other,Bur Dubai cheque disputes handled value,797433000,AED,2019,https://www.wam.ae/en/article/hszr9ys6-serious-crime-falls-per-cent-bur-dubai,0.7,handled not settled
+Dubai,registered_count,penal order cases settled,29629,cases,2019,https://www.thenationalnews.com/uae/courts/more-than-13-000-bounced-cheque-cases-settled-out-of-court-last-year-dubai-prosecutors-say-1.1213809,0.2,minor offences mainly cheques
+Dubai,other,penal order fines,92900000,AED,2019,https://www.thenationalnews.com/uae/courts/more-than-13-000-bounced-cheque-cases-settled-out-of-court-last-year-dubai-prosecutors-say-1.1213809,0.2,Dh92.9m
+Dubai,registered_count,bounced cheque penal order cases,25958,cases,2019,https://symaxlaw.com/public-prosecution/dubai-public-prosecution-application-of-penal-order-initiative-had-a-prominent-result/,0.2,88 percent of penal order
+Dubai,registered_rate,bounced cheque penal order,773.7,per 100000,2019,https://symaxlaw.com/public-prosecution/dubai-public-prosecution-application-of-penal-order-initiative-had-a-prominent-result/,0.2,calc; disposal not all fraud
+Dubai,other,penal order execution rate,96,percent,2019,https://symaxlaw.com/public-prosecution/dubai-public-prosecution-application-of-penal-order-initiative-had-a-prominent-result/,0.2,28369 executed; not crime clearance
+Dubai,other,top crime rank theft,1,rank,2018,https://gulfnews.com/uae/crime/revealed-top-crimes-committed-in-dubai-1.2169034,0.2,SIRA ranking neighbouring year
+Dubai,other,top crime rank forced robbery,2,rank,2018,https://gulfnews.com/uae/crime/revealed-top-crimes-committed-in-dubai-1.2169034,0.2,
+Dubai,other,top crime rank domestic burglary,3,rank,2018,https://gulfnews.com/uae/crime/revealed-top-crimes-committed-in-dubai-1.2169034,0.2,
+Dubai,other,top crime rank fraud,4,rank,2018,https://gulfnews.com/uae/crime/revealed-top-crimes-committed-in-dubai-1.2169034,0.2,
+Dubai,sentencing,theft statutory imprisonment low,0.5,years,2020,https://www.legal500.com/intelligence/united-arab-emirates/criminal-law/what-are-the-penalties-for-theft,0.2,statutory range not median; page 2020
+Dubai,sentencing,theft statutory imprisonment high,3,years,2020,https://www.legal500.com/intelligence/united-arab-emirates/criminal-law/what-are-the-penalties-for-theft,0.2,not maximum imposed median
+Dubai,sentencing,employee theft statutory low,5,years,2020,https://www.legal500.com/intelligence/united-arab-emirates/criminal-law/what-are-the-penalties-for-theft,0.2,range 5-7 years
+Dubai,suspended,max detention eligible for suspension,1,years,2021,https://sublege.ae/en/criminal/suspended-sentence-uae/,0.2,Art 84 federal law 2021; eligibility not share; no 2019 share found
+Dubai,suspended,suspension period,3,years,2021,https://sublege.ae/en/criminal/suspended-sentence-uae/,0.2,Art 85
+Dubai,registered_rate,burglary 2019,,per 100000,2019,,0.2,не найдено 2019 by type; dashboard did not render
+Dubai,registered_rate,assault 2019,,per 100000,2019,,0.2,не найдено
+Dubai,registered_rate,fraud all types 2019,,per 100000,2019,,0.2,не найдено; e-crime and cheque proxies only
+Dubai,clearance,clearance theft,,percent,2019,,0.2,не найдено
+Dubai,clearance,clearance homicide robbery burglary,,percent,2019,,0.2,не найдено by type
+Dubai,sentencing,median imposed sentence theft robbery fraud,,months,2019,,0.2,не найдено; statutory ranges only
+Dubai,suspended,share suspended sentences,,percent,2019,,0.2,не найдено

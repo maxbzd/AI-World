@@ -1,0 +1,992 @@
+country,indicator,item,year,value,unit,source_url,confidence,comment
+AE,ev_fleet_dubai,dubai_registered_ev,2022,15100,vehicles,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.85,"конец 2022, DEWA через PwC"
+AE,ev_fleet_dubai,dubai_registered_ev,2023,25929,vehicles,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.85,"конец декабря 2023, DEWA через PwC"
+AE,ev_fleet_dubai,dubai_registered_ev,2024,34970,vehicles,https://evlife.world/mena/ev-news/dubais-ev-fleet-grows-to-over-40000/,0.6,"превышено к октябрю 2024, нижняя граница"
+AE,ev_fleet_dubai,dubai_registered_ev,2024,37486,vehicles,https://www.utilities-me.com/news/dubai-ev-growth,0.75,конец 2024 по DEWA/Zawya; противоречит октябрьской цифре как более поздняя дата
+AE,ev_fleet_dubai,dubai_registered_ev,2025,41000,vehicles,https://gulfnews.com/uae/dubais-green-drive-electric-vehicle-fleet-tops-41000-amid-rapid-adoption-1.500281921,0.8,"превышает 41000 к середине 2025, нижняя граница"
+AE,ev_fleet_dubai,dubai_registered_ev,2025,47944,vehicles,https://www.utilities-me.com/news/dubai-ev-growth,0.75,"конец 2025, рост 27.9% к 2024"
+AE,ev_fleet_dubai,dubai_registered_ev,2018,,vehicles,,0,не найдено: точный парк Дубая за год в открытых источниках не найден
+AE,ev_fleet_dubai,dubai_registered_ev,2019,,vehicles,,0,не найдено: точный парк Дубая за год в открытых источниках не найден
+AE,ev_fleet_dubai,dubai_registered_ev,2020,,vehicles,,0,не найдено: точный парк Дубая за год в открытых источниках не найден
+AE,ev_fleet_dubai,dubai_registered_ev,2021,,vehicles,,0,не найдено: точный парк Дубая за год в открытых источниках не найден
+AE,ev_fleet_abu_dhabi,abu_dhabi_ev,2023,2441,vehicles,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.8,конец 2023
+AE,hybrid_fleet_abu_dhabi,abu_dhabi_hybrid,2023,4138,vehicles,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.8,конец 2023
+AE,ev_fleet_share_abu_dhabi,abu_dhabi_ev_share,2023,1.3,percent_max,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.8,менее 1.3% всех авто эмирата
+AE,bev_sales_uae,uae_bev_sales_ptr,2022,15100,vehicles,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.65,"оценка PTR, около"
+AE,bev_sales_uae,uae_bev_sales_ptr,2023,23000,vehicles,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.65,"оценка PTR, около"
+AE,bev_sales_uae,uae_bev_sales_ptr,2024,22900,vehicles,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.65,"оценка PTR, около"
+AE,bev_sales_uae,uae_bev_sales_ptr,2025,37600,vehicles,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.65,"оценка PTR, около"
+AE,phev_sales_uae,uae_phev_sales_ptr,2022,3900,vehicles,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.65,около
+AE,phev_sales_uae,uae_phev_sales_ptr,2025,7500,vehicles,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.65,около
+AE,plugin_sales_uae,uae_plugin_sales_ptr,2024,28800,vehicles,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.65,около
+AE,plugin_sales_uae,uae_plugin_sales_ptr,2025,45100,vehicles,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.65,"около, +57% к 2024"
+AE,plugin_sales_uae,uae_ev_sales_mei_statista,2022,4380,vehicles,https://mei.nus.edu.sg/think_in/gulf-states-give-a-jolt-to-electric-vehicles/,0.45,"противоречие PTR: MEI/Statista, BEV+PHEV; возможно иная методика/охват"
+AE,plugin_sales_uae,uae_ev_sales_mei_statista,2023,28470,vehicles,https://mei.nus.edu.sg/think_in/gulf-states-give-a-jolt-to-electric-vehicles/,0.45,противоречие PTR: MEI/Statista BEV+PHEV
+AE,total_new_vehicle_market_uae,uae_new_vehicles,2025,335800,vehicles,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.65,"около, +5.3%"
+AE,ev_sales_share_uae,uae_ev_share_new_ptr,2025,8,percent,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.6,около 8% нового рынка
+AE,ev_sales_share_uae,uae_ev_penetration_roland_berger,2023,5,percent,https://mei.nus.edu.sg/think_in/gulf-states-give-a-jolt-to-electric-vehicles/,0.6,Roland Berger через MEI
+AE,ev_sales_share_uae,uae_share_new_cars_electric_iea_owid,2022,5.8,percent,https://geofactbook.com/countries/united-arab-emirates/share-of-new-cars-sold-that-are-electric,0.3,"snippet-only: страница не открылась (429), IEA GE0 2025 via OWID по сниппету"
+AE,ev_sales_share_uae,uae_share_new_cars_electric_iea_owid,2023,6.2,percent,https://geofactbook.com/countries/united-arab-emirates/share-of-new-cars-sold-that-are-electric,0.3,"snippet-only: страница не открылась (429), IEA GE0 2025 via OWID по сниппету"
+AE,ev_sales_share_uae,uae_share_new_cars_electric_iea_owid,2024,6.5,percent,https://geofactbook.com/countries/united-arab-emirates/share-of-new-cars-sold-that-are-electric,0.3,"snippet-only: страница не открылась (429), IEA GE0 2025 via OWID по сниппету"
+AE,ev_sales_share_uae,uae_share_new_cars_electric_iea_owid,2025,9,percent,https://geofactbook.com/countries/united-arab-emirates/share-of-new-cars-sold-that-are-electric,0.3,"snippet-only: страница не открылась (429), IEA GE0 2025 via OWID по сниппету"
+AE,ev_sales_share_uae,uae_car_sales_share_ministry,2023,13,percent,https://www.bionixus.com/bionixus-industries/insights/chinese-ev-brands-saudi-uae-consumer-research,0.3,"snippet-only: министерство 18.07.2024, 13% продаж авто; противоречит IEA/Roland Berger"
+AE,ev_fleet_share_uae,uae_ev_share_all_vehicles_ministry,2023,3,percent,https://www.bionixus.com/bionixus-industries/insights/chinese-ev-brands-saudi-uae-consumer-research,0.3,snippet-only: около 3% всех авто
+AE,ev_sales_share_uae,uae_share_new_cars_electric,2018,,percent,,0,не найдено в открытых источниках
+AE,ev_sales_share_uae,uae_share_new_cars_electric,2019,,percent,,0,не найдено в открытых источниках
+AE,ev_sales_share_uae,uae_share_new_cars_electric,2020,,percent,,0,не найдено в открытых источниках
+AE,ev_sales_share_uae,uae_share_new_cars_electric,2021,,percent,,0,не найдено в открытых источниках
+AE,tesla_share_uae_ev_sales,tesla_uae,2025,36,percent,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.6,"около, лидер рынка ОАЭ"
+AE,byd_share_middle_east_ev,byd_middle_east,2025,60,percent,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.6,"около по Ближнему Востоку, не только ОАЭ"
+AE,chinese_brands_share_uae_new_cars,chinese_brands_uae,2024,12,percent_midpoint,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.55,"диапазон 10-14% в источнике, середина диапазона"
+AE,chinese_brands_share_uae_new_cars,chinese_brands_uae,2025,17.5,percent_midpoint,https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,0.55,"диапазон 15-20% за 9 мес 2025, середина"
+AE,charging_stations_dubai,dewa_green_charger_stations,2023,370,stations,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.8,DEWA план рост до 1000 к 2025
+AE,charging_stations_dubai,dewa_green_charger_stations,2023,350,stations,https://evlife.world/mena/ev-news/dubais-ev-fleet-grows-to-over-40000/,0.55,противоречие PwC 370: evlife пишет рост 100 до 350 к 2023
+AE,charging_points_dubai,dewa_green_charger_points,2024,740,points,https://evlife.world/mena/ev-news/dubais-ev-fleet-grows-to-over-40000/,0.65,превышено 740 в декабре 2024
+AE,charging_points_dubai,dewa_green_charger_points,2025,1100,points,https://evlife.world/mena/ev-news/dubais-ev-fleet-grows-to-over-40000/,0.65,"более 1100 с лицензированными операторами, нижняя граница"
+AE,charging_stations_dubai_target,dewa_green_charger_target_2025,2025,1000,stations,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.8,"цель, не факт"
+AE,charging_stations_uae,uae_charging_stations,2023,914,stations,https://mei.nus.edu.sg/think_in/gulf-states-give-a-jolt-to-electric-vehicles/,0.6,по стране
+AE,charging_points_uae,uae_public_charging_points,2023,2000,points,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.7,"около 2000, более 65% медленные; противоречит 914 станций из-за points vs stations"
+AE,charging_stations_abu_dhabi,abu_dhabi_public_stations,2024,250,stations,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.7,"около, на момент отчёта 2024"
+AE,green_charger_users_dubai,dewa_registered_users,2023,11000,users,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.8,более 11000 к середине 2023
+AE,green_charger_users_dubai,dewa_registered_users,2025,20900,users,https://evlife.world/mena/ev-news/dubais-ev-fleet-grows-to-over-40000/,0.6,более 20900 к началу 2025
+AE,green_charger_users_dubai,dewa_registered_users,2025,19000,users,https://gulfnews.com/uae/dubais-green-drive-electric-vehicle-fleet-tops-41000-amid-rapid-adoption-1.500281921,0.7,противоречие: более 19000 к концу июля 2025 по Gulf News/DEWA
+AE,charging_energy_dubai_cumulative,dewa_mwh_supplied,2025,42000,MWh,https://gulfnews.com/uae/dubais-green-drive-electric-vehicle-fleet-tops-41000-amid-rapid-adoption-1.500281921,0.8,более 42000 МВтч к середине 2025 нарастающим итогом
+AE,charging_sessions_dubai,dewa_sessions,2023,1140000,sessions,https://evlife.world/mena/ev-news/dubais-ev-fleet-grows-to-over-40000/,0.55,"более 1.14 млн, +59% к 2022"
+AE,charging_stations_dubai,dewa_green_charger_stations,2018,,stations,,0,не найдено: точное число за год в открытых источниках не найдено
+AE,charging_stations_dubai,dewa_green_charger_stations,2019,,stations,,0,не найдено: точное число за год в открытых источниках не найдено
+AE,charging_stations_dubai,dewa_green_charger_stations,2020,,stations,,0,не найдено: точное число за год в открытых источниках не найдено
+AE,charging_stations_dubai,dewa_green_charger_stations,2021,,stations,,0,не найдено: точное число за год в открытых источниках не найдено
+AE,charging_stations_dubai,dewa_green_charger_stations,2022,,stations,,0,не найдено: точное число за год в открытых источниках не найдено
+AE,ev_price_uae,tesla_model_3_min,2025,167990,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,tesla_model_3_max,2025,219990,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,tesla_model_y_min,2025,178670,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,tesla_model_y_max,2025,239990,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,byd_atto_3,2025,149900,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,byd_seal,2025,164900,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,byd_dolphin,2025,99900,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,mg_4_ev_min,2025,103000,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,mg_4_ev_max,2025,138000,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,nissan_leaf,2025,140000,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,nissan_ariya_min,2025,210000,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,nissan_ariya_max,2025,230000,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,hyundai_ioniq_5_min,2025,153000,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,toyota_bz4x,2025,169900,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,cheapest_new_ev_zotye_e200,2025,38250,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_price_uae,byd_han,2025,231900,AED,https://uae.arabiawheel.com/new-car/electric-cars,0.5,"каталог модельного 2026 г., снимок цен; отнесено к 2025 как ближайший год диапазона, верхняя ориентировочная граница"
+AE,ev_models_on_sale_uae,ev_models_count,2025,116,models,https://uae.arabiawheel.com/new-car/electric-cars,0.5,каталог модельного 2026 г.
+AE,ev_price_uae,mg_zs_ev,2025,103000,AED,https://www.yallamotor.com/news/affordable-electric-hybrid-cars-uae-right-now-54986,0.3,snippet-only
+AE,ev_price_uae,mg_zs_ev_alt,2025,89900,AED,https://www.yallamotor.com/news/affordable-electric-hybrid-cars-uae-right-now-54986,0.3,"snippet-only, противоречие внутри той же выдачи: другая таблица YallaMotor"
+AE,ev_price_uae,nissan_leaf_alt,2025,128000,AED,https://www.yallamotor.com/news/affordable-electric-hybrid-cars-uae-right-now-54986,0.3,"snippet-only, противоречит каталогу 140000"
+AE,ev_price_uae,byd_atto_3_alt,2025,94500,AED,https://www.yallamotor.com/news/affordable-electric-hybrid-cars-uae-right-now-54986,0.3,"snippet-only, противоречит каталогу 149900, вероятно импорт/скидка"
+AE,ev_price_uae_used_import,vw_id4_2022_used_chinese_spec,2025,70000,AED,https://uae.yallamotor.com/used-cars/dubai/volkswagen/ft_electric,0.55,"снимок объявлений 2025-2026, 45 тыс км, объявление Дубай"
+AE,ev_price_uae_used_import,vw_id4_2022_used_xpro,2025,77000,AED,https://uae.yallamotor.com/used-cars/dubai/volkswagen/ft_electric,0.55,"снимок объявлений 2025-2026, 40 тыс км"
+AE,ev_price_uae_used_import,vw_id4_2021_used_chinese_spec,2025,80000,AED,https://uae.yallamotor.com/used-cars/dubai/volkswagen/ft_electric,0.55,"снимок объявлений 2025-2026, 49.9 тыс км"
+AE,ev_price_uae_used_import,vw_id6_2022_used_chinese_spec,2025,95000,AED,https://uae.yallamotor.com/used-cars/dubai/volkswagen/ft_electric,0.55,"снимок объявлений 2025-2026, 60 тыс км"
+AE,ev_price_uae_used_import,vw_id6_2022_used_crozz_pro,2025,115000,AED,https://uae.yallamotor.com/used-cars/dubai/volkswagen/ft_electric,0.55,"снимок объявлений 2025-2026, 41 тыс км, 84 кВтч"
+AE,ev_price_uae_used_import,vw_id7_2023_new_import,2025,90000,AED,https://uae.yallamotor.com/used-cars/dubai/volkswagen/ft_electric,0.55,"снимок объявлений 2025-2026, 0 км, экспорт/импорт"
+AE,petrol_car_price_uae,toyota_rav4_petrol_comparator,2025,120000,AED,https://www.uaemoments.com/electric-vs-fuel-the-real-numbers-for-uae-drivers-840951.html,0.3,snippet-only: бензиновый компаратор
+AE,hybrid_car_price_uae,toyota_corolla_hybrid,2025,89900,AED,https://www.yallamotor.com/news/affordable-electric-hybrid-cars-uae-right-now-54986,0.3,snippet-only
+AE,ev_price_uae,tesla_model_3,2018,,AED,,0,не найдено: цена Model 3 в ОАЭ за год в открытых источниках не найдена
+AE,ev_price_uae,tesla_model_3,2019,,AED,,0,не найдено: цена Model 3 в ОАЭ за год в открытых источниках не найдена
+AE,ev_price_uae,tesla_model_3,2020,,AED,,0,не найдено: цена Model 3 в ОАЭ за год в открытых источниках не найдена
+AE,ev_price_uae,byd_models,2020,,AED,,0,"не найдено: BYD вышел в регион в 2022 по сниппету IEA, цены до этого нет"
+AE,petrol_price_special95_annual_avg,special_95,2023,2.97,AED_per_litre,https://iotee.ae/uae-fuel-prices/,0.75,среднегодовая по месячным ценам комитета
+AE,petrol_price_special95_annual_avg,special_95,2024,2.83,AED_per_litre,https://iotee.ae/uae-fuel-prices/,0.75,среднегодовая по месячным ценам комитета
+AE,petrol_price_special95_annual_avg,special_95,2025,2.55,AED_per_litre,https://iotee.ae/uae-fuel-prices/,0.75,среднегодовая по месячным ценам комитета
+AE,petrol_price_super98_annual_avg,super_98,2023,3.09,AED_per_litre,https://iotee.ae/uae-fuel-prices/,0.75,среднегодовая
+AE,petrol_price_super98_annual_avg,super_98,2024,2.94,AED_per_litre,https://iotee.ae/uae-fuel-prices/,0.75,среднегодовая
+AE,petrol_price_super98_annual_avg,super_98,2025,2.67,AED_per_litre,https://iotee.ae/uae-fuel-prices/,0.75,среднегодовая
+AE,petrol_price_special95_december,special_95_dec,2023,2.85,AED_per_litre,https://brook-drive.rent/uae-fuel-price-history/,0.7,декабрь года
+AE,petrol_price_special95_december,special_95_dec,2024,2.5,AED_per_litre,https://brook-drive.rent/uae-fuel-price-history/,0.7,декабрь года
+AE,petrol_price_special95_december,special_95_dec,2025,2.58,AED_per_litre,https://brook-drive.rent/uae-fuel-price-history/,0.7,декабрь года
+AE,petrol_price_special95_range_min,special_95_min,2018,1.99,AED_per_litre,https://brook-drive.rent/uae-fuel-price-history/,0.55,"годовой диапазон, минимум"
+AE,petrol_price_special95_range_max,special_95_max,2018,2.49,AED_per_litre,https://brook-drive.rent/uae-fuel-price-history/,0.55,"годовой диапазон, максимум"
+AE,petrol_price_special95_range_min,special_95_min,2019,1.89,AED_per_litre,https://brook-drive.rent/uae-fuel-price-history/,0.55,"годовой диапазон, минимум"
+AE,petrol_price_special95_range_max,special_95_max,2019,2.42,AED_per_litre,https://brook-drive.rent/uae-fuel-price-history/,0.55,"годовой диапазон, максимум"
+AE,petrol_price_special95_range_min,special_95_min,2020,1.8,AED_per_litre,https://brook-drive.rent/uae-fuel-price-history/,0.55,"годовой диапазон, минимум"
+AE,petrol_price_special95_range_max,special_95_max,2020,2.12,AED_per_litre,https://brook-drive.rent/uae-fuel-price-history/,0.55,"годовой диапазон, максимум"
+AE,petrol_price_special95,special_95_jan,2021,1.8,AED_per_litre,https://brook-drive.rent/uae-fuel-price-history/,0.65,январь 2021
+AE,petrol_price_special95,special_95_dec,2021,2.66,AED_per_litre,https://brook-drive.rent/uae-fuel-price-history/,0.65,декабрь 2021
+AE,petrol_price_special95_max,special_95_peak_july,2022,4.52,AED_per_litre,https://brook-drive.rent/uae-fuel-price-history/,0.7,рекорд июля 2022
+AE,petrol_price_super98_max,super_98_peak_july,2022,4.63,AED_per_litre,https://brook-drive.rent/uae-fuel-price-history/,0.7,рекорд июля 2022
+AE,electricity_tariff_dewa_residential,dewa_slab_0_2000kwh,2025,23,fils_per_kWh,https://hauslogic.ae/insights/ev-home-charging-dewa-bill-dubai-villa,0.6,"бытовой тариф DEWA, снимок источника 2026, шкала давняя; плюс топливная надбавка"
+AE,electricity_tariff_dewa_residential,dewa_slab_2001_4000kwh,2025,28,fils_per_kWh,https://hauslogic.ae/insights/ev-home-charging-dewa-bill-dubai-villa,0.6,"бытовой тариф DEWA, снимок источника 2026, шкала давняя; плюс топливная надбавка"
+AE,electricity_tariff_dewa_residential,dewa_slab_4001_6000kwh,2025,32,fils_per_kWh,https://hauslogic.ae/insights/ev-home-charging-dewa-bill-dubai-villa,0.6,"бытовой тариф DEWA, снимок источника 2026, шкала давняя; плюс топливная надбавка"
+AE,electricity_tariff_dewa_residential,dewa_slab_over_6000kwh,2025,38,fils_per_kWh,https://hauslogic.ae/insights/ev-home-charging-dewa-bill-dubai-villa,0.6,"бытовой тариф DEWA, снимок источника 2026, шкала давняя; плюс топливная надбавка"
+AE,public_charging_tariff_ac,uae_ac_charging,2024,0.7,AED_per_kWh_plus_VAT,https://www.middleeastbriefing.com/news/uae-leads-middle-east-ev-sales-as-commercial-opportunities/,0.3,"snippet-only: Cabinet Resolution 81 of 2024, медленная зарядка"
+AE,public_charging_tariff_dc,uae_dc_fast_charging,2024,1.2,AED_per_kWh_plus_VAT,https://www.middleeastbriefing.com/news/uae-leads-middle-east-ev-sales-as-commercial-opportunities/,0.3,snippet-only: экспресс-зарядка
+AE,incentive_free_parking_citywide,dubai_ev_parking_exemption_years,2020,2,years,http://devodubai.com/guides/electric-cars,0.6,"освобождение от платы за парковку по всему Дубаю 2 года с июля 2020, завершено"
+AE,incentive_salik_tag_price_ev,salik_tag_ev,2025,0,AED,http://devodubai.com/guides/electric-cars,0.65,"тег Salik бесплатно, но проезд по воротам оплачивается"
+AE,incentive_salik_toll_ev,salik_toll_ev_exempt,2025,0,boolean_exempt,http://devodubai.com/guides/electric-cars,0.65,"0=льготы на проезд нет, платится стандартный тариф; противоречит рекламным сниппетам о полном освобождении"
+AE,incentive_registration,ev_registration_free,2024,0,AED,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.7,"бесплатная регистрация среди льгот по PwC, сумма обычной пошлины не указана"
+AE,incentive_home_charger_subsidy_villa,dewa_villa_subsidy,2025,10000,AED_max,https://hauslogic.ae/insights/ev-home-charging-dewa-bill-dubai-villa,0.55,до 10000 владельцам вилл
+AE,incentive_home_charger_subsidy_apartment,dewa_apartment_subsidy,2025,5000,AED_max,https://hauslogic.ae/insights/ev-home-charging-dewa-bill-dubai-villa,0.55,до 5000 домам с 5+ EV
+AE,policy_target_ev_share_2050,uae_ev_share_roads_target,2023,50,percent_by_2050,https://moei.gov.ae/en/media-center/news/13/7/2023/minister-of-energy-and-infrastructure-outlines-details-of-national-electric-vehicles-policy,0.9,"цель National EV Policy, объявлена 2023"
+AE,policy_target_energy_reduction,transport_energy_reduction_target,2023,40,percent_by_2050,https://moei.gov.ae/en/media-center/news/13/7/2023/minister-of-energy-and-infrastructure-outlines-details-of-national-electric-vehicles-policy,0.85,министр: -40% энергии транспорта к 2050
+AE,policy_target_energy_reduction,transport_energy_reduction_target_alt,2023,20,percent,https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/transport-and-infrastructure/national-electric-vehicles-policy,0.85,противоречие: портал правительства пишет -20%
+AE,policy_target_co2_reduction,transport_co2_reduction,2023,10,million_tonnes_by_2050,https://moei.gov.ae/en/media-center/news/13/7/2023/minister-of-energy-and-infrastructure-outlines-details-of-national-electric-vehicles-policy,0.85,цель к 2050
+AE,policy_target_dubai_ev_2030,dubai_ev_target,2023,42000,vehicles_by_2030,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.8,более 42000 EV в Дубае к 2030
+AE,policy_target_uae_ev_hybrid_share_2030_initial,uae_ev_hybrid_share_initial,2024,10,percent_by_2030,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.75,первоначальная цель 10% авто на дорогах EV/гибрид к 2030
+AE,policy_target_public_sector_ev_2030,public_sector_ev_share,2024,30,percent_by_2030,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.75,цель для госсектора
+AE,federal_government_ev_conversion,federal_agency_vehicles_ev,2024,20,percent,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.75,уже переведено 20% федерального автопарка
+AE,dubai_gov_procurement_ev_hybrid_goal,dubai_gov_procurement,2023,30,percent_by_2030,https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/transport-and-infrastructure/national-electric-vehicles-policy,0.85,цель по состоянию на 2023
+AE,dubai_taxi_eco_target,dubai_taxi_eco_friendly,2023,100,percent_by_2027,https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/transport-and-infrastructure/national-electric-vehicles-policy,0.8,RTA: такси 100% eco-friendly к 2027
+AE,dubai_public_transport_emissions_free_target,rta_public_transport,2024,100,percent_emissions_free_by_2050,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.75,обязательство RTA к 2050
+AE,ev_range_loss_heat_uae,range_loss_at_40c,2024,23,percent,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.7,"падение запаса хода при 40C против 20C, пример 460 до 360 км"
+AE,ev_models_ice_share_uae,ice_models_share_dealers,2024,90,percent_min,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.75,более 90% моделей у дилеров ICE incl hybrid
+AE,uae_charging_points_demand_forecast,charging_points_needed_2035,2024,45000,points_by_2035,https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,0.65,прогноз спроса при выполнении цели политики
+GLOBAL,battery_pack_price_all_segments,bnef_lithium_ion_pack,2018,176,USD_per_kWh,https://daxstreet.com/guide/426991/10-ev-battery-prices-from-2010-to-2026/,0.75,"BloombergNEF survey, средневзвешенная всех сегментов"
+GLOBAL,battery_pack_price_all_segments,bnef_lithium_ion_pack,2019,156,USD_per_kWh,https://daxstreet.com/guide/426991/10-ev-battery-prices-from-2010-to-2026/,0.75,"BloombergNEF survey, средневзвешенная всех сегментов"
+GLOBAL,battery_pack_price_all_segments,bnef_lithium_ion_pack,2020,137,USD_per_kWh,https://daxstreet.com/guide/426991/10-ev-battery-prices-from-2010-to-2026/,0.75,"BloombergNEF survey, средневзвешенная всех сегментов"
+GLOBAL,battery_pack_price_all_segments,bnef_lithium_ion_pack,2021,132,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.75,"BloombergNEF survey, средневзвешенная всех сегментов"
+GLOBAL,battery_pack_price_all_segments,bnef_lithium_ion_pack,2022,151,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.75,"BloombergNEF survey, средневзвешенная всех сегментов"
+GLOBAL,battery_pack_price_all_segments,bnef_lithium_ion_pack,2023,139,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.75,"BloombergNEF survey, средневзвешенная всех сегментов"
+GLOBAL,battery_pack_price_all_segments,bnef_lithium_ion_pack,2024,115,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.75,"BloombergNEF survey, средневзвешенная всех сегментов"
+GLOBAL,battery_pack_price_all_segments,bnef_lithium_ion_pack,2025,108,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.75,"BloombergNEF survey, средневзвешенная всех сегментов"
+GLOBAL,battery_pack_price_all_segments,bnef_lithium_ion_pack_alt,2020,140,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.6,противоречие: около 140 в пересказе против 137
+GLOBAL,battery_pack_price_bev,bnef_bev_pack,2020,126,USD_per_kWh,https://daxstreet.com/guide/426991/10-ev-battery-prices-from-2010-to-2026/,0.75,"BloombergNEF, только BEV"
+GLOBAL,battery_pack_price_bev,bnef_bev_pack,2021,118,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.75,"BloombergNEF, только BEV"
+GLOBAL,battery_pack_price_bev,bnef_bev_pack,2022,138,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.75,"BloombergNEF, только BEV"
+GLOBAL,battery_pack_price_bev,bnef_bev_pack,2023,128,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.75,"BloombergNEF, только BEV"
+GLOBAL,battery_pack_price_bev,bnef_bev_pack,2024,97,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.75,"BloombergNEF, только BEV"
+GLOBAL,battery_pack_price_bev,bnef_bev_pack,2025,99,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.75,"BloombergNEF, только BEV"
+GLOBAL,battery_pack_price_lfp,bnef_lfp_pack,2023,130,USD_per_kWh,https://daxstreet.com/guide/426991/10-ev-battery-prices-from-2010-to-2026/,0.7,LFP пак
+GLOBAL,battery_pack_price_lfp,bnef_lfp_pack,2025,81,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.7,LFP против NMC 128
+GLOBAL,battery_pack_price_nmc,bnef_nmc_pack,2025,128,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.7,NMC пак
+GLOBAL,battery_pack_price_china,bnef_pack_china,2025,84,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.7,"Китай, самый низкий регион"
+GLOBAL,battery_pack_price_china,bnef_pack_china,2024,94,USD_per_kWh,https://evseekers.com/ev-battery-prices-by-year/,0.7,Китай
+GLOBAL,battery_price_change,bnef_pack_yoy,2022,7,percent,https://evseekers.com/ev-battery-prices-by-year/,0.8,единственный рост в истории survey
+GLOBAL,battery_price_change,bnef_pack_yoy,2024,-20,percent,https://evseekers.com/ev-battery-prices-by-year/,0.8,крупнейшее падение с 2017 по BNEF
+GLOBAL,battery_price_change_iea,iea_global_avg_pack_yoy,2024,-25,percent_min,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-affordability,0.8,IEA: более -25%; противоречит BNEF -20 из-за методики/реальных цен
+GLOBAL,median_bev_price_china,china_median_bev_price,2024,24000,USD,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-affordability,0.85,"медианная цена BEV в Китае, около"
+GLOBAL,bev_ice_price_gap_china,china_bev_minus_ice_median,2024,-700,USD,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-affordability,0.85,BEV на 700 долл дешевле ICE медианы
+GLOBAL,bev_models_below_25000_share_china,china_bev_models_under_25k,2024,40,percent,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-affordability,0.8,около 40% моделей
+GLOBAL,bev_cheaper_than_ice_share_china,china_bev_sales_cheaper_than_ice,2018,10,percent,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-affordability,0.8,доля продаж BEV дешевле ICE-аналога
+GLOBAL,bev_cheaper_than_ice_share_china,china_bev_sales_cheaper_than_ice,2024,66,percent_approx,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-affordability,0.75,"почти две трети, записано как 66"
+GLOBAL,bev_price_premium_germany_small,germany_small_bev_premium,2024,45,percent,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-affordability,0.8,около +45% к ICE
+GLOBAL,bev_price_premium_germany_suv,germany_bev_suv_premium,2024,20,percent,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-affordability,0.8,премия BEV SUV
+GLOBAL,bev_price_premium_us_suv,us_bev_suv_premium,2022,50,percent,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-affordability,0.8,средняя премия цены покупки
+GLOBAL,bev_price_premium_us_suv,us_bev_suv_premium,2023,25,percent,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-affordability,0.8,снижение из-за цен Tesla
+GLOBAL,bev_price_premium_us_suv,us_bev_suv_premium,2024,25,percent,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-affordability,0.75,без изменений к 2023 по IEA
+GLOBAL,average_ev_price_global,global_average_ev_price,2018,,USD,,0,"не найдено: единой глобальной средней цены EV в открытых IEA/BNEF страницах нет, есть региональные медианы/премии"
+GLOBAL,average_ev_price_global,global_average_ev_price,2019,,USD,,0,"не найдено: единой глобальной средней цены EV в открытых IEA/BNEF страницах нет, есть региональные медианы/премии"
+GLOBAL,average_ev_price_global,global_average_ev_price,2020,,USD,,0,"не найдено: единой глобальной средней цены EV в открытых IEA/BNEF страницах нет, есть региональные медианы/премии"
+GLOBAL,average_ev_price_global,global_average_ev_price,2021,,USD,,0,"не найдено: единой глобальной средней цены EV в открытых IEA/BNEF страницах нет, есть региональные медианы/премии"
+GLOBAL,average_ev_price_global,global_average_ev_price,2022,,USD,,0,"не найдено: единой глобальной средней цены EV в открытых IEA/BNEF страницах нет, есть региональные медианы/премии"
+GLOBAL,average_ev_price_global,global_average_ev_price,2023,,USD,,0,"не найдено: единой глобальной средней цены EV в открытых IEA/BNEF страницах нет, есть региональные медианы/премии"
+GLOBAL,battery_degradation_rate,geotab_average_degradation,2019,2.3,percent_per_year,https://evmagazine.com/mobility/geotab-reveals-ev-batteries-now-lasting-more-than-20-years,0.8,анализ Geotab 2019
+GLOBAL,battery_degradation_rate,geotab_average_degradation,2024,1.8,percent_per_year,https://evmagazine.com/mobility/geotab-reveals-ev-batteries-now-lasting-more-than-20-years,0.85,"почти 5000 EV, 1.5 млн дней телематики"
+GLOBAL,battery_degradation_rate_best_models,geotab_best_models,2024,1.0,percent_per_year,https://evmagazine.com/mobility/geotab-reveals-ev-batteries-now-lasting-more-than-20-years,0.8,лучшие модели
+GLOBAL,battery_lifespan,geotab_battery_life,2024,20,years_min,https://evmagazine.com/mobility/geotab-reveals-ev-batteries-now-lasting-more-than-20-years,0.75,"20 лет и более, дольше срока службы авто"
+GLOBAL,residual_value_3y,kia_ev6_iseecars,2025,52.05,percent_of_new_price,https://www.iseecars.com/car/kia-ev6/resale-value,0.7,"остаточная стоимость через 3 лет, модель iSeeCars 15 млн авто; год снимка"
+GLOBAL,residual_value_5y,kia_ev6_iseecars,2025,41.76,percent_of_new_price,https://www.iseecars.com/car/kia-ev6/resale-value,0.7,"остаточная стоимость через 5 лет, модель iSeeCars 15 млн авто; год снимка"
+GLOBAL,residual_value_7y,kia_ev6_iseecars,2025,31.45,percent_of_new_price,https://www.iseecars.com/car/kia-ev6/resale-value,0.7,"остаточная стоимость через 7 лет, модель iSeeCars 15 млн авто; год снимка"
+GLOBAL,residual_value_10y,kia_ev6_iseecars,2025,25.88,percent_of_new_price,https://www.iseecars.com/car/kia-ev6/resale-value,0.7,"остаточная стоимость через 10 лет, модель iSeeCars 15 млн авто; год снимка"
+GLOBAL,residual_value_3y,electric_compact_suv_avg_iseecars,2025,55.03,percent_of_new_price,https://www.iseecars.com/car/kia-ev6/resale-value,0.65,выведено 100 минус амортизация 44.97% из источника
+GLOBAL,residual_value_5y,electric_compact_suv_avg_iseecars,2025,40.0,percent_of_new_price,https://www.iseecars.com/car/kia-ev6/resale-value,0.65,выведено 100 минус амортизация 60.0% из источника
+GLOBAL,residual_value_5y,all_cars_avg_iseecars,2025,59.18,percent_of_new_price,https://www.iseecars.com/car/kia-ev6/resale-value,0.65,выведено из амортизации всех авто 40.82%
+GLOBAL,residual_value_5y,all_suv_avg_iseecars,2025,56.2,percent_of_new_price,https://www.iseecars.com/car/kia-ev6/resale-value,0.65,выведено из амортизации SUV 43.8%
+GB,sales_share,bev_share_new_sales,2018,0.7,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, таблица долей по годам"
+GB,sales_share,phev_share_new_sales,2018,1.9,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,SMMT через webuyanycar
+GB,sales_share,hev_share_new_sales,2018,3.4,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, HEV без MHEV в petrol/diesel"
+GB,sales_share,bev_share_new_sales,2019,1.6,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, таблица долей по годам"
+GB,sales_share,phev_share_new_sales,2019,1.5,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,SMMT через webuyanycar
+GB,sales_share,hev_share_new_sales,2019,4.2,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, HEV без MHEV в petrol/diesel"
+GB,sales_share,bev_share_new_sales,2020,6.6,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, таблица долей по годам"
+GB,sales_share,phev_share_new_sales,2020,4.1,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,SMMT через webuyanycar
+GB,sales_share,hev_share_new_sales,2020,6.7,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, HEV без MHEV в petrol/diesel"
+GB,sales_share,bev_share_new_sales,2021,11.6,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, таблица долей по годам"
+GB,sales_share,phev_share_new_sales,2021,7.0,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,SMMT через webuyanycar
+GB,sales_share,hev_share_new_sales,2021,8.9,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, HEV без MHEV в petrol/diesel"
+GB,sales_share,bev_share_new_sales,2022,16.6,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, таблица долей по годам"
+GB,sales_share,phev_share_new_sales,2022,6.3,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,SMMT через webuyanycar
+GB,sales_share,hev_share_new_sales,2022,11.6,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, HEV без MHEV в petrol/diesel"
+GB,sales_share,bev_share_new_sales,2023,16.5,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, таблица долей по годам"
+GB,sales_share,phev_share_new_sales,2023,7.4,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,SMMT через webuyanycar
+GB,sales_share,hev_share_new_sales,2023,12.6,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, HEV без MHEV в petrol/diesel"
+GB,sales_share,bev_share_new_sales,2024,19.6,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, таблица долей по годам"
+GB,sales_share,phev_share_new_sales,2024,8.6,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,SMMT через webuyanycar
+GB,sales_share,hev_share_new_sales,2024,13.4,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, HEV без MHEV в petrol/diesel"
+GB,sales_share,bev_share_new_sales,2025,23.4,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, таблица долей по годам"
+GB,sales_share,phev_share_new_sales,2025,11.1,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,SMMT через webuyanycar
+GB,sales_share,hev_share_new_sales,2025,13.9,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"SMMT через webuyanycar, HEV без MHEV в petrol/diesel"
+GB,residual,residual_value_2y_pct,2025,50,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.5,"август 2025: EV теряют около 50% за 2 года, остаток около 50%"
+GB,residual,residual_value_4y_pct,2025,28,%,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.5,август 2025: сохраняют около 28% на 4 году
+GB,subsidy,ev_subsidy,2025,3750,GBP,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,0.7,"Electric Car Grant band1 максимум, band2 1500 GBP"
+DE,sales_units,bev_sales_units,2019,63281,units,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,KBA через Radial Insights
+DE,sales_share,bev_share_new_sales,2019,1.8,%,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,"KBA, доля посчитана источником"
+DE,sales_units,bev_sales_units,2020,194163,units,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,KBA через Radial Insights
+DE,sales_share,bev_share_new_sales,2020,6.7,%,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,"KBA, доля посчитана источником"
+DE,sales_units,bev_sales_units,2021,355961,units,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,KBA через Radial Insights
+DE,sales_share,bev_share_new_sales,2021,13.6,%,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,"KBA, доля посчитана источником"
+DE,sales_units,bev_sales_units,2022,470559,units,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,KBA через Radial Insights
+DE,sales_share,bev_share_new_sales,2022,17.7,%,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,"KBA, доля посчитана источником"
+DE,sales_units,bev_sales_units,2023,524219,units,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,KBA через Radial Insights
+DE,sales_share,bev_share_new_sales,2023,18.4,%,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,"KBA, доля посчитана источником"
+DE,sales_units,bev_sales_units,2024,380609,units,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,KBA через Radial Insights
+DE,sales_share,bev_share_new_sales,2024,13.5,%,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,"KBA, доля посчитана источником"
+DE,sales_units,bev_sales_units,2025,545142,units,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,KBA через Radial Insights
+DE,sales_share,bev_share_new_sales,2025,19.1,%,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,"KBA, доля посчитана источником"
+DE,fleet,bev_fleet_share,2023,2.9,%,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,"на 1 янв 2024, отнесено к концу 2023"
+DE,fleet,bev_fleet_share,2024,3.3,%,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,на 1 янв 2025
+DE,fleet,bev_fleet_units,2024,1651643,units,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,0.7,на 1 янв 2025
+DE,sales_share,bev_share_new_sales,2023,18,%,https://www.iea.org/reports/global-ev-outlook-2024/trends-in-electric-cars,1.0,"IEA округлённо, противоречие с KBA 18.4 отдельной строкой"
+DE,sales_share,phev_share_new_sales,2023,6,%,https://www.iea.org/reports/global-ev-outlook-2024/trends-in-electric-cars,1.0,IEA округлённо
+DE,sales_share,ev_share_new_sales,2022,30,%,https://www.iea.org/reports/global-ev-outlook-2024/trends-in-electric-cars,1.0,BEV+PHEV IEA
+DE,sales_share,ev_share_new_sales,2023,25,%,https://www.iea.org/reports/global-ev-outlook-2024/trends-in-electric-cars,1.0,"BEV+PHEV IEA, округление"
+GB,sales_share,ev_share_new_sales,2023,25,%,https://www.iea.org/reports/global-ev-outlook-2024/trends-in-electric-cars,1.0,"IEA около 25%, BEV+PHEV"
+DE,sales_units,ev_sales_units_bev_phev,2018,68000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA Global EV Data Explorer через Energia Futura, округлено"
+DE,sales_units,ev_sales_units_bev_phev,2019,110000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA Global EV Data Explorer через Energia Futura, округлено"
+DE,sales_units,ev_sales_units_bev_phev,2020,390000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA Global EV Data Explorer через Energia Futura, округлено"
+DE,sales_units,ev_sales_units_bev_phev,2021,680000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA Global EV Data Explorer через Energia Futura, округлено"
+DE,sales_units,ev_sales_units_bev_phev,2022,830000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA Global EV Data Explorer через Energia Futura, округлено"
+DE,sales_units,ev_sales_units_bev_phev,2023,700000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA Global EV Data Explorer через Energia Futura, округлено"
+DE,sales_units,ev_sales_units_bev_phev,2024,570000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA Global EV Data Explorer через Energia Futura, округлено"
+DE,sales_units,ev_sales_units_bev_phev,2025,860000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA Global EV Data Explorer через Energia Futura, округлено"
+GB,sales_units,ev_sales_units_bev_phev,2018,61000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA через Energia Futura, округлено"
+GB,sales_units,ev_sales_units_bev_phev,2019,75000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA через Energia Futura, округлено"
+GB,sales_units,ev_sales_units_bev_phev,2020,180000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA через Energia Futura, округлено"
+GB,sales_units,ev_sales_units_bev_phev,2021,310000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA через Energia Futura, округлено"
+GB,sales_units,ev_sales_units_bev_phev,2022,370000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA через Energia Futura, округлено"
+GB,sales_units,ev_sales_units_bev_phev,2023,460000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA через Energia Futura, округлено"
+GB,sales_units,ev_sales_units_bev_phev,2024,550000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA через Energia Futura, округлено"
+GB,sales_units,ev_sales_units_bev_phev,2025,700000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA через Energia Futura, округлено"
+PT,sales_units,ev_sales_units_bev_phev,2025,86000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,IEA через Energia Futura
+DE,sales_share,ev_share_new_sales,2025,30,%,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,IEA BEV+PHEV
+GB,sales_share,ev_share_new_sales,2025,35,%,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.5,"IEA BEV+PHEV, противоречие сумме SMMT 34.5"
+DE,fleet,ev_fleet_units_bev_phev,2021,1184200,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+DE,sales_units,ev_sales_units_bev_phev,2021,681400,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+DE,fleet,ev_fleet_units_bev_phev,2022,1877500,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+DE,sales_units,ev_sales_units_bev_phev,2022,832700,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+DE,fleet,ev_fleet_units_bev_phev,2023,2330400,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+DE,sales_units,ev_sales_units_bev_phev,2023,699900,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+DE,fleet,ev_fleet_units_bev_phev,2024,2619000,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+DE,sales_units,ev_sales_units_bev_phev,2024,572500,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+DE,fleet,ev_fleet_units_bev_phev,2025,3157200,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+DE,sales_units,ev_sales_units_bev_phev,2025,856500,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+PT,fleet,ev_fleet_units_bev_phev,2021,85000,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+PT,sales_units,ev_sales_units_bev_phev,2021,28920,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+PT,fleet,ev_fleet_units_bev_phev,2022,119400,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+PT,sales_units,ev_sales_units_bev_phev,2022,34840,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+PT,fleet,ev_fleet_units_bev_phev,2023,184400,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+PT,sales_units,ev_sales_units_bev_phev,2023,65980,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+PT,fleet,ev_fleet_units_bev_phev,2024,254500,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+PT,sales_units,ev_sales_units_bev_phev,2024,72430,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+PT,fleet,ev_fleet_units_bev_phev,2025,339900,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+PT,sales_units,ev_sales_units_bev_phev,2025,90070,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+GB,fleet,ev_fleet_units_bev_phev,2021,731600,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+GB,sales_units,ev_sales_units_bev_phev,2021,305300,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+GB,fleet,ev_fleet_units_bev_phev,2022,1091000,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+GB,sales_units,ev_sales_units_bev_phev,2022,368600,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+GB,fleet,ev_fleet_units_bev_phev,2023,1539300,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+GB,sales_units,ev_sales_units_bev_phev,2023,456000,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+GB,fleet,ev_fleet_units_bev_phev,2024,2082000,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+GB,sales_units,ev_sales_units_bev_phev,2024,549100,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+GB,fleet,ev_fleet_units_bev_phev,2025,2773700,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV+PHEV
+GB,sales_units,ev_sales_units_bev_phev,2025,698500,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,"ZSW новые регистрации BEV+PHEV, расхождение с IEA округлением"
+DE,sales_units,bev_sales_units,2020,194163,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW/KBA
+DE,sales_units,phev_sales_units,2020,200389,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW/KBA
+DE,fleet,bev_fleet_units,2020,309083,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV на конец года
+DE,fleet,phev_fleet_units,2020,279651,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк PHEV
+DE,sales_units,sales_tesla_modely_units,2020,0,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,sales_vw_id3_units,2020,14493,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,sales_fiat500e_units,2020,872,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,bev_sales_units,2021,355961,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW/KBA
+DE,sales_units,phev_sales_units,2021,325438,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW/KBA
+DE,fleet,bev_fleet_units,2021,618460,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV на конец года
+DE,fleet,phev_fleet_units,2021,565742,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк PHEV
+DE,sales_units,sales_tesla_modely_units,2021,4400,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,sales_vw_id3_units,2021,26693,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,sales_fiat500e_units,2021,12516,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,bev_sales_units,2022,470559,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW/KBA
+DE,sales_units,phev_sales_units,2022,362093,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW/KBA
+DE,fleet,bev_fleet_units,2022,1013009,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV на конец года
+DE,fleet,phev_fleet_units,2022,864538,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк PHEV
+DE,sales_units,sales_tesla_modely_units,2022,35426,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,sales_vw_id3_units,2022,23286,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,sales_fiat500e_units,2022,29635,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,bev_sales_units,2023,524219,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW/KBA
+DE,sales_units,phev_sales_units,2023,175724,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW/KBA
+DE,fleet,bev_fleet_units,2023,1408681,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV на конец года
+DE,fleet,phev_fleet_units,2023,921756,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк PHEV
+DE,sales_units,sales_tesla_modely_units,2023,45818,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,sales_vw_id3_units,2023,22270,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,sales_fiat500e_units,2023,22608,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,bev_sales_units,2024,380609,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW/KBA
+DE,sales_units,phev_sales_units,2024,191905,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW/KBA
+DE,fleet,bev_fleet_units,2024,1651643,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк BEV на конец года
+DE,fleet,phev_fleet_units,2024,967343,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW парк PHEV
+DE,sales_units,sales_tesla_modely_units,2024,29896,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,sales_vw_id3_units,2024,20101,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,sales_fiat500e_units,2024,7615,units,https://www.zsw-bw.de/en/media-center/data-service.html,0.7,ZSW продажи модели в DE
+DE,sales_units,bev_sales_units,2025,545142,units,https://www.best-selling-cars.com/europe/2025-full-year-europe-bev-electric-car-sales-per-european-country/,0.7,ACEA через best-selling-cars
+DE,sales_units,bev_sales_units,2024,380609,units,https://www.best-selling-cars.com/europe/2025-full-year-europe-bev-electric-car-sales-per-european-country/,0.7,ACEA через best-selling-cars
+DE,sales_share,bev_share_new_sales,2025,19.1,%,https://www.best-selling-cars.com/europe/2025-full-year-europe-bev-electric-car-sales-per-european-country/,0.7,ACEA
+GB,sales_units,bev_sales_units,2025,473348,units,https://www.best-selling-cars.com/europe/2025-full-year-europe-bev-electric-car-sales-per-european-country/,0.7,ACEA через best-selling-cars
+GB,sales_units,bev_sales_units,2024,381970,units,https://www.best-selling-cars.com/europe/2025-full-year-europe-bev-electric-car-sales-per-european-country/,0.7,ACEA через best-selling-cars
+GB,sales_share,bev_share_new_sales,2025,23.4,%,https://www.best-selling-cars.com/europe/2025-full-year-europe-bev-electric-car-sales-per-european-country/,0.7,ACEA
+PT,sales_units,bev_sales_units,2025,52256,units,https://www.best-selling-cars.com/europe/2025-full-year-europe-bev-electric-car-sales-per-european-country/,0.7,ACEA через best-selling-cars
+PT,sales_units,bev_sales_units,2024,41757,units,https://www.best-selling-cars.com/europe/2025-full-year-europe-bev-electric-car-sales-per-european-country/,0.7,ACEA через best-selling-cars
+PT,sales_share,bev_share_new_sales,2025,23.2,%,https://www.best-selling-cars.com/europe/2025-full-year-europe-bev-electric-car-sales-per-european-country/,0.7,ACEA
+GB,fleet,bev_fleet_share,2024,3.8,%,https://soundingmaps.com/europe-ev-cars/,0.5,"Eurostat/DfT через Sounding Maps, конец 2024; DE в тексте также 3.4 противоречие"
+GB,fleet,bev_fleet_units,2024,1287198,units,https://soundingmaps.com/europe-ev-cars/,0.5,Eurostat/DfT через Sounding Maps
+DE,fleet,bev_fleet_share,2024,3.3,%,https://soundingmaps.com/europe-ev-cars/,0.5,"Eurostat/DfT через Sounding Maps, конец 2024; DE в тексте также 3.4 противоречие"
+DE,fleet,bev_fleet_units,2024,1651643,units,https://soundingmaps.com/europe-ev-cars/,0.5,Eurostat/DfT через Sounding Maps
+PT,fleet,bev_fleet_share,2024,2.7,%,https://soundingmaps.com/europe-ev-cars/,0.5,"Eurostat/DfT через Sounding Maps, конец 2024; DE в тексте также 3.4 противоречие"
+PT,fleet,bev_fleet_units,2024,165316,units,https://soundingmaps.com/europe-ev-cars/,0.5,Eurostat/DfT через Sounding Maps
+DE,charging,charging_points_public,2024,130828,points,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/eafo-analysis-trends-ev-charging-infrastructure-across-europe,1.0,EAFO Q1 2024
+DE,fleet,ev_fleet_units_bev_phev,2024,2592722,units,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/eafo-analysis-trends-ev-charging-infrastructure-across-europe,1.0,EAFO Q1 2024 лёгкий парк M1+N1
+PT,charging,charging_points_public,2024,9071,points,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/eafo-analysis-trends-ev-charging-infrastructure-across-europe,1.0,EAFO Q1 2024
+PT,fleet,ev_fleet_units_bev_phev,2024,215133,units,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/eafo-analysis-trends-ev-charging-infrastructure-across-europe,1.0,EAFO Q1 2024 лёгкий парк M1+N1
+GB,charging,charging_points_public,2024,75074,points,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/eafo-analysis-trends-ev-charging-infrastructure-across-europe,1.0,EAFO Q1 2024
+GB,fleet,ev_fleet_units_bev_phev,2024,1667110,units,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/eafo-analysis-trends-ev-charging-infrastructure-across-europe,1.0,EAFO Q1 2024 лёгкий парк M1+N1
+PT,sales_units,bev_sales_units,2024,41741,units,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/portugal-record-ev-sales-2024,1.0,ACAP через EAFO
+PT,sales_units,phev_sales_units,2024,28346,units,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/portugal-record-ev-sales-2024,1.0,ACAP через EAFO
+PT,sales_share,bev_share_new_sales,2024,19.91,%,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/portugal-record-ev-sales-2024,1.0,лёгкие пассажирские BEV ACAP
+PT,sales_units,sales_tesla_bev_units,2024,9760,units,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/portugal-record-ev-sales-2024,1.0,Tesla все BEV PT
+PT,sales_share,ev_share_new_sales,2024,33.3,%,https://www.jdpower.com/business/news/portugal-packs-a-punch-in-the-european-ev-market/,0.5,EV Volumes через JD Power/Autovista
+PT,sales_share,ev_share_new_sales,2023,33.2,%,https://www.jdpower.com/business/news/portugal-packs-a-punch-in-the-european-ev-market/,0.5,EV Volumes
+PT,sales_share,bev_share_new_sales,2024,20,%,https://www.jdpower.com/business/news/portugal-packs-a-punch-in-the-european-ev-market/,0.5,"округлённо, противоречие ACAP 19.91"
+PT,sales_share,phev_share_new_sales,2024,13.3,%,https://www.jdpower.com/business/news/portugal-packs-a-punch-in-the-european-ev-market/,0.5,EV Volumes
+PT,sales_units,bev_sales_units,2024,41932,units,https://www.jdpower.com/business/news/portugal-packs-a-punch-in-the-european-ev-market/,0.5,"EV Volumes, противоречие ACAP 41741"
+PT,sales_units,phev_sales_units,2024,27950,units,https://www.jdpower.com/business/news/portugal-packs-a-punch-in-the-european-ev-market/,0.5,"EV Volumes, противоречие ACAP"
+DE,sales_share,ev_share_new_sales,2024,20.2,%,https://www.jdpower.com/business/news/portugal-packs-a-punch-in-the-european-ev-market/,0.5,JD Power сравнение стран
+PT,subsidy,ev_subsidy,2024,4000,EUR,https://www.jdpower.com/business/news/portugal-packs-a-punch-in-the-european-ev-market/,0.5,"частные покупатели, с конца 2024 утилизация авто старше 10 лет"
+PT,subsidy,ev_subsidy,2022,4000,EUR,https://www.jdpower.com/business/news/portugal-packs-a-punch-in-the-european-ev-market/,0.5,сумма введена в 2022 по источнику
+PT,charging,charging_points_public,2024,10700,points,https://www.mobie.pt/en/noticias-e-imprensa/mobilidade-eletrica-em-portugal-registou-melhor-ano-de-sempre-e-ultrapassou-todas-as-metas,1.0,"Mobi.E более 10700 на конец дек 2024, нижняя граница"
+PT,charging,charging_stations_public,2024,5700,stations,https://www.mobie.pt/en/noticias-e-imprensa/mobilidade-eletrica-em-portugal-registou-melhor-ano-de-sempre-e-ultrapassou-todas-as-metas,1.0,более 5700 станций
+GB,charging,charging_points_public,2024,64632,devices,https://www.gov.uk/government/statistics/electric-vehicle-public-charging-infrastructure-statistics-july-2024/electric-vehicle-public-charging-infrastructure-statistics-july-2024,1.0,на 1 июля 2024 DfT/Zapmap
+GB,charging,charging_points_public,2023,44020,devices,https://www.gov.uk/government/statistics/electric-vehicle-public-charging-infrastructure-statistics-july-2024/electric-vehicle-public-charging-infrastructure-statistics-july-2024,1.0,"выведено источником: рост на 20612 к 1 июля 2023, значение 64632-20612 помечено как расчёт"
+DE,charging,charging_points_public,2025,172150,points,https://www.vda.de/en/press/press-releases/2025/251104_PM_VDA_E-Charging_Network_Ranking,0.7,на 1 июля 2025 Bundesnetzagentur через VDA
+DE,charging,charging_points_public,2024,142793,points,https://www.vda.de/en/press/press-releases/2025/251104_PM_VDA_E-Charging_Network_Ranking,0.7,"расчёт: 172150-29357 прирост к 1 июля 2024, помечено"
+DE,fleet,ev_fleet_units_bev_phev,2025,2877051,units,https://www.vda.de/en/press/press-releases/2025/251104_PM_VDA_E-Charging_Network_Ranking,0.7,KBA на 1 июля 2025
+DE,energy_price,electricity_price_kwh,2024,0.3943,EUR/kWh,https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20250506-2,1.0,Eurostat H2 2024 домохозяйства 39.43 EUR/100kWh
+GB,energy_price,electricity_price_kwh,2024,0.2862,GBP/kWh,https://www.ofgem.gov.uk/news/new-energy-price-cap-level-january-march-2024-starts-today,1.0,Ofgem cap Q1 2024 28.62p/kWh
+GB,subsidy,ev_subsidy,2018,3500,GBP,https://www.evcompared.co.uk/news/plug-in-car-grant-still-available/,0.5,"Plug-in Car Grant максимум, таблица источника; 2019 без изменения в таблице"
+GB,subsidy,ev_subsidy,2019,3500,GBP,https://www.evcompared.co.uk/news/plug-in-car-grant-still-available/,0.5,"Plug-in Car Grant максимум, таблица источника; 2019 без изменения в таблице"
+GB,subsidy,ev_subsidy,2020,3000,GBP,https://www.evcompared.co.uk/news/plug-in-car-grant-still-available/,0.5,"Plug-in Car Grant максимум, таблица источника; 2019 без изменения в таблице"
+GB,subsidy,ev_subsidy,2021,2500,GBP,https://www.evcompared.co.uk/news/plug-in-car-grant-still-available/,0.5,"Plug-in Car Grant максимум, таблица источника; 2019 без изменения в таблице"
+GB,subsidy,ev_subsidy,2022,0,GBP,https://www.evcompared.co.uk/news/plug-in-car-grant-still-available/,0.5,закрыт для авто 14 июня 2022
+GB,subsidy,ev_subsidy,2023,0,GBP,https://www.evcompared.co.uk/news/plug-in-car-grant-still-available/,0.5,"нет гранта на авто до ECG 2025, источник противоречив про 2023"
+GB,subsidy,ev_subsidy,2024,0,GBP,https://www.evcompared.co.uk/news/plug-in-car-grant-still-available/,0.5,нет гранта на авто
+GB,subsidy,ev_subsidy,2025,3750,GBP,https://www.evcompared.co.uk/news/plug-in-car-grant-still-available/,0.5,"ECG band1, band2 1500"
+PT,subsidy,ev_subsidy,2025,4000,EUR,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/portugal-launches-2025-incentive-programmes-boost-zero-emission-mobility,1.0,"Fundo Ambiental частные, компании до 6000"
+PT,sales_share,bev_share_new_sales,2025,22.5,%,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/portugal-launches-2025-incentive-programmes-boost-zero-emission-mobility,1.0,"январь 2025 только, не год"
+DE,subsidy,ev_subsidy,2018,4000,EUR,https://springerlink.fh-diploma.de/chapter/10.1007/978-3-032-37207-9_13,0.3,"только сниппет поиска, страница не открыта из-за лимита browser.open; Umweltbonus BEV изначально"
+DE,subsidy,ev_subsidy,2020,9000,EUR,https://springerlink.fh-diploma.de/chapter/10.1007/978-3-032-37207-9_13,0.3,"только сниппет поиска, страница не открыта из-за лимита browser.open; максимум с инновационной премией"
+DE,subsidy,ev_subsidy,2023,4500,EUR,https://energy-solutions.co/policy-intelligence/tax-credits-and-subsidies/germany-ev-subsidy-cut,0.3,"только сниппет поиска, страница не открыта из-за лимита browser.open; федеральная часть BEV до 45k, конец дек 2023"
+DE,subsidy,ev_subsidy,2024,0,EUR,https://www.iea.org/reports/global-ev-outlook-2024/trends-in-electric-cars,1.0,IEA: все субсидии DE закончились дек 2023
+DE,subsidy,ev_subsidy,2025,0,EUR,https://www.iea.org/reports/global-ev-outlook-2024/trends-in-electric-cars,0.5,"нет федеральной субсидии в 2025 по IEA контексту, осторожно"
+DE,price,price_vw_id3,2022,43990,EUR,https://www.evspecifications.com/en/comparison/bd237427,0.5,открытая страница; ID.3 Pro S DE сен 2022
+DE,price,price_vw_id3,2021,38850,EUR,https://www.evspecifications.com/en/comparison/bd237427,0.5,открытая страница; ID.3 Pro DE сен 2021
+GB,price,price_vw_id3,2022,38760,GBP,https://www.evspecifications.com/en/comparison/bd237427,0.5,открытая страница; ID.3 Pro S UK сен 2022
+GB,price,price_vw_id3,2021,30880,GBP,https://www.evspecifications.com/en/comparison/bd237427,0.5,открытая страница; ID.3 Pro UK сен 2021
+DE,price,price_tesla_model3,2023,40970,EUR,https://bev-database.com/cars-list/tesla/model-3,0.5,открытая страница; RWD Highland Европа
+DE,price,price_tesla_model3,2025,34990,EUR,https://bev-database.com/cars-list/tesla/model-3,0.5,открытая страница; RWD 2025
+DE,energy_price,petrol_price_litre,2024,1.741,EUR/litre,https://cifraatlas.com/fuel-prices/week/2024-12-30,0.3,"только сниппет поиска, страница не открыта из-за лимита browser.open; неделя 30 дек 2024 EC Weekly Oil Bulletin"
+PT,energy_price,petrol_price_litre,2024,1.719,EUR/litre,https://cifraatlas.com/fuel-prices/week/2024-12-30,0.3,"только сниппет поиска, страница не открыта из-за лимита browser.open; неделя 30 дек 2024"
+PT,energy_price,electricity_price_kwh,2024,0.2626,EUR/kWh,https://europe-data.com/what-eu-country-pays-the-most-for-household-electricity/?utm_source=chatgpt.com,0.5,открытая страница; Eurostat H2 2024 через europe-data
+GB,energy_price,petrol_price_litre,2024,1.363,GBP/litre,https://assets.publishing.service.gov.uk/media/6762955acdb5e64b69e30703/quarterly-energy-prices-december-2024.pdf,0.3,"только сниппет поиска, страница не открыта из-за лимита browser.open; середина дек 2024 136.3p"
+DE,battery,battery_life_years,2024,8,years,https://nestmeister.de/en/ev-charging/ev-battery-life/,0.5,"открытая страница; типичная гарантия 8 лет/160 тыс км до 70%, не срок службы, применимо ко всем странам помечено"
+DE,battery,battery_degradation_pct_per_year,2025,2.3,%/year,https://www.tgpp-autocare.com/blog/3259931_is-it-time-to-switch-to-an-electric-car,0.5,"открытая страница; Geotab 2025 глобально, не страна"
+GB,battery,battery_life_years,2024,8,years,https://nestmeister.de/en/ev-charging/ev-battery-life/,0.5,"открытая страница; типичная гарантия 8 лет/160 тыс км до 70%, не срок службы, применимо ко всем странам помечено"
+GB,battery,battery_degradation_pct_per_year,2025,2.3,%/year,https://www.tgpp-autocare.com/blog/3259931_is-it-time-to-switch-to-an-electric-car,0.5,"открытая страница; Geotab 2025 глобально, не страна"
+PT,battery,battery_life_years,2024,8,years,https://nestmeister.de/en/ev-charging/ev-battery-life/,0.5,"открытая страница; типичная гарантия 8 лет/160 тыс км до 70%, не срок службы, применимо ко всем странам помечено"
+PT,battery,battery_degradation_pct_per_year,2025,2.3,%/year,https://www.tgpp-autocare.com/blog/3259931_is-it-time-to-switch-to-an-electric-car,0.5,"открытая страница; Geotab 2025 глобально, не страна"
+GB,residual,residual_value_3y_pct,2025,60,%,https://www.tgpp-autocare.com/blog/3259931_is-it-time-to-switch-to-an-electric-car,0.5,"открытая страница; потеря 38-42% за 3 года, середина остатка около 60, диапазон в комментарии"
+PT,price,price_tesla_model3,2024,,EUR,,0,не найдено в открытых источниках
+PT,price,price_vw_id3,2024,,EUR,,0,не найдено в открытых источниках
+PT,sales_share,hev_share_new_sales,2024,,EUR,,0,не найдено в открытых источниках
+DE,sales_share,hev_share_new_sales,2024,,EUR,,0,не найдено в открытых источниках
+PT,residual,residual_value_3y_pct,2024,,EUR,,0,не найдено в открытых источниках
+DE,residual,residual_value_5y_pct,2024,,EUR,,0,не найдено в открытых источниках
+GB,price,price_petrol_car_comparable,2024,,GBP,,0,не найдено в открытых источниках
+DE,price,price_petrol_car_comparable,2024,,EUR,,0,не найдено в открытых источниках
+PT,price,price_petrol_car_comparable,2024,,EUR,,0,не найдено в открытых источниках
+DE,charging,charging_points_public,2024,160000,points,https://www.scribd.com/document/936411225/ACEA-Pocket-Guide-2025-2026,0.3,"только сниппет поиска, страница не открыта из-за лимита browser.open; ACEA Pocket Guide EAFO 160.0 тыс, противоречие EAFO Q1/VDA"
+GB,charging,charging_points_public,2024,88100,points,https://www.scribd.com/document/936411225/ACEA-Pocket-Guide-2025-2026,0.3,"только сниппет поиска, страница не открыта из-за лимита browser.open; ACEA 88.1 тыс"
+PT,charging,charging_points_public,2024,12100,points,https://www.scribd.com/document/936411225/ACEA-Pocket-Guide-2025-2026,0.3,"только сниппет поиска, страница не открыта из-за лимита browser.open; ACEA 12.1 тыс, противоречие Mobi.E 10.7 тыс"
+DE,charging,charging_points_public,2025,200800,points,https://www.acea.auto/files/ACEA-Pocket-Guide-2026.pdf,0.3,"только сниппет поиска, страница не открыта из-за лимита browser.open; ACEA 2025 200.8 тыс"
+GB,charging,charging_points_public,2025,103600,points,https://www.acea.auto/files/ACEA-Pocket-Guide-2026.pdf,0.3,"только сниппет поиска, страница не открыта из-за лимита browser.open; ACEA 2025"
+PT,charging,charging_points_public,2025,15600,points,https://www.acea.auto/files/ACEA-Pocket-Guide-2026.pdf,0.3,"только сниппет поиска, страница не открыта из-за лимита browser.open; ACEA 2025"
+PT,sales_share,bev_share_new_sales,2023,18.2,%,https://mdpi-res.com/d_attachment/energies/energies-18-06587/article_deploy/energies-18-06587.pdf,0.3,"только сниппет поиска; ACEA через MDPI, противоречие другим оценкам"
+PT,sales_share,hev_share_new_sales,2023,25.8,%,https://mdpi-res.com/d_attachment/energies/energies-18-06587/article_deploy/energies-18-06587.pdf,0.3,только сниппет поиска
+PT,sales_share,phev_share_new_sales,2023,8,%,https://mdpi-res.com/d_attachment/energies/energies-18-06587/article_deploy/energies-18-06587.pdf,0.3,только сниппет поиска; около 8%
+PT,fleet,ev_fleet_share,2025,6.86,%,https://alternative-fuels-observatory.ec.europa.eu/transport-mode/road/portugal,0.3,только сниппет поиска; EAFO доля AF в лёгком парке 2025
+DE,energy_price,petrol_price_litre,2024,1.707,EUR/litre,https://cifraatlas.com/fuel-prices/week/2024-12-02,0.5,неделя 2 дек 2024 EC Weekly Oil Bulletin через CifraAtlas
+PT,energy_price,petrol_price_litre,2024,1.704,EUR/litre,https://cifraatlas.com/fuel-prices/week/2024-12-02,0.5,неделя 2 дек 2024
+GB,price,price_tesla_model3,2025,49000,GBP,https://www.tgpp-autocare.com/blog/3259931_is-it-time-to-switch-to-an-electric-car,0.5,приблизительная новая цена в таблице остаточной стоимости
+GB,price,price_vw_id4,2025,40800,GBP,https://www.tgpp-autocare.com/blog/3259931_is-it-time-to-switch-to-an-electric-car,0.5,приблизительная новая цена
+GB,price,price_mg4,2025,27000,GBP,https://www.tgpp-autocare.com/blog/3259931_is-it-time-to-switch-to-an-electric-car,0.5,приблизительная новая цена
+GB,battery,battery_life_years,2025,13,years,https://www.tgpp-autocare.com/blog/3259931_is-it-time-to-switch-to-an-electric-car,0.5,"Geotab проекция 13+ лет, глобально"
+DE,price,price_tesla_model3,2019,46380,EUR,https://bev-database.com/cars-list/tesla/model-3,0.5,Standard Range Plus Европа
+DE,price,price_tesla_model3,2020,45560,EUR,https://bev-database.com/cars-list/tesla/model-3,0.5,Standard Range Plus LFP Европа
+DE,price,price_tesla_model3,2021,45560,EUR,https://bev-database.com/cars-list/tesla/model-3,0.5,Standard Range Plus Европа
+DE,price,price_tesla_model3,2022,44668,EUR,https://bev-database.com/cars-list/tesla/model-3,0.5,RWD Европа
+PL,charging,charging_points_public,2018,,points,https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,0.2,не найдено: в открытых страницах Licznik за этот год не получен
+PL,energy_prices,electricity_price_kwh_household_h2,2018,,PLN_per_kWh,https://olmack.com/countries/poland/,0.2,не найдено: таблица Eurostat на странице начинается с 2019-H1
+PL,energy_prices,petrol_price_litre_pb95_year_avg,2018,4.94,PLN_per_litre,https://www.fuel-prices.eu/Poland/29-06-2026/,0.85,"средняя годовая Euro-super 95, EU Weekly Oil Bulletin, все налоги"
+PL,fleet,bev_fleet_passenger,2018,3018,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых BEV на конец года по таблице
+PL,fleet,phev_fleet_passenger,2018,1592,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых PHEV
+PL,fleet,total_passenger_fleet,2018,19911107,units,https://fleetscope.dawidolko.pl/en/electric/,0.7,"весь парк легковых авто, знаменатель для доли EV"
+PL,market_share,plugin_share_new_sales,2018,0.3,percent,https://fleetscope.dawidolko.pl/en/electric/,0.8,доля BEV+PHEV в новых легковых авто
+PL,registrations,bev_registrations_units,2018,694,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,"новые легковые BEV, таблица по годам"
+PL,registrations,hev_registrations_units,2018,12151,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые гибриды без розетки HEV
+PL,registrations,new_passenger_cars_total,2018,540396,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,все новые легковые авто
+PL,registrations,phev_registrations_units,2018,706,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые легковые PHEV
+PL,charging,charging_points_public,2019,,points,https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,0.2,не найдено: в открытых страницах Licznik за этот год не получен
+PL,energy_prices,electricity_price_kwh_household_h2,2019,0.592,PLN_per_kWh,https://olmack.com/countries/poland/,0.8,"Eurostat домохозяйства 2500-4999 кВтч/год, все налоги, второе полугодие"
+PL,energy_prices,petrol_price_litre_pb95_year_avg,2019,5.0,PLN_per_litre,https://www.fuel-prices.eu/Poland/29-06-2026/,0.85,"средняя годовая Euro-super 95, EU Weekly Oil Bulletin, все налоги"
+PL,fleet,bev_fleet_passenger,2019,5196,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых BEV на конец года по таблице
+PL,fleet,phev_fleet_passenger,2019,2381,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых PHEV
+PL,fleet,total_passenger_fleet,2019,20544344,units,https://fleetscope.dawidolko.pl/en/electric/,0.7,"весь парк легковых авто, знаменатель для доли EV"
+PL,market_share,plugin_share_new_sales,2019,0.5,percent,https://fleetscope.dawidolko.pl/en/electric/,0.8,доля BEV+PHEV в новых легковых авто
+PL,registrations,bev_registrations_units,2019,1464,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,"новые легковые BEV, таблица по годам"
+PL,registrations,hev_registrations_units,2019,20951,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые гибриды без розетки HEV
+PL,registrations,new_passenger_cars_total,2019,561153,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,все новые легковые авто
+PL,registrations,phev_registrations_units,2019,1236,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые легковые PHEV
+PL,charging,charging_points_public,2020,,points,https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,0.2,не найдено: в открытых страницах Licznik за этот год не получен
+PL,energy_prices,electricity_price_kwh_household_h2,2020,0.6754,PLN_per_kWh,https://olmack.com/countries/poland/,0.8,"Eurostat домохозяйства 2500-4999 кВтч/год, все налоги, второе полугодие"
+PL,energy_prices,petrol_price_litre_pb95_year_avg,2020,4.44,PLN_per_litre,https://www.fuel-prices.eu/Poland/29-06-2026/,0.85,"средняя годовая Euro-super 95, EU Weekly Oil Bulletin, все налоги"
+PL,fleet,bev_fleet_passenger,2020,9772,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых BEV на конец года по таблице
+PL,fleet,phev_fleet_passenger,2020,8834,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых PHEV
+PL,fleet,total_passenger_fleet,2020,20985865,units,https://fleetscope.dawidolko.pl/en/electric/,0.7,"весь парк легковых авто, знаменатель для доли EV"
+PL,market_share,plugin_share_new_sales,2020,1.9,percent,https://fleetscope.dawidolko.pl/en/electric/,0.8,доля BEV+PHEV в новых легковых авто
+PL,policy,ev_subsidy_zielony_samochod_max,2020,18750,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.8,"Zielony Samochod физлица, до 15% затрат"
+PL,policy,ev_subsidy_zielony_samochod_price_limit,2020,125000,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.8,лимит цены авто 2020
+PL,registrations,bev_registrations_units,2020,3679,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,"новые легковые BEV, таблица по годам"
+PL,registrations,hev_registrations_units,2020,36788,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые гибриды без розетки HEV
+PL,registrations,new_passenger_cars_total,2020,432394,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,все новые легковые авто
+PL,registrations,phev_registrations_units,2020,4499,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые легковые PHEV
+PL,charging,charging_points_public,2021,,points,https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,0.2,не найдено: в открытых страницах Licznik за этот год не получен
+PL,energy_prices,electricity_price_kwh_household_h2,2021,0.7226,PLN_per_kWh,https://olmack.com/countries/poland/,0.8,"Eurostat домохозяйства 2500-4999 кВтч/год, все налоги, второе полугодие"
+PL,energy_prices,petrol_price_litre_pb95_year_avg,2021,5.48,PLN_per_litre,https://www.fuel-prices.eu/Poland/29-06-2026/,0.85,"средняя годовая Euro-super 95, EU Weekly Oil Bulletin, все налоги"
+PL,fleet,bev_fleet_passenger,2021,18132,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых BEV на конец года по таблице
+PL,fleet,phev_fleet_passenger,2021,19206,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых PHEV
+PL,fleet,total_passenger_fleet,2021,21356007,units,https://fleetscope.dawidolko.pl/en/electric/,0.7,"весь парк легковых авто, знаменатель для доли EV"
+PL,market_share,plugin_share_new_sales,2021,3.6,percent,https://fleetscope.dawidolko.pl/en/electric/,0.8,доля BEV+PHEV в новых легковых авто
+PL,policy,ev_subsidy_moj_elektryk_individual,2021,18750,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.8,"Moj elektryk физлица M1, программа с 2021, фундамент 2021-2024"
+PL,policy,ev_subsidy_moj_elektryk_kdr,2021,27000,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.8,Moj elektryk карта большой семьи KDR
+PL,prices,price_dacia_spring,2021,80000,PLN,https://www.superauto.pl/artykuly/najtansze-samochody-elektryczne-na-rynku,0.5,"чуть более 80000 в 2021, округленно вниз"
+PL,registrations,bev_registrations_units,2021,7092,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,"новые легковые BEV, таблица по годам"
+PL,registrations,hev_registrations_units,2021,58097,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые гибриды без розетки HEV
+PL,registrations,new_passenger_cars_total,2021,450831,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,все новые легковые авто
+PL,registrations,phev_registrations_units,2021,9138,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые легковые PHEV
+PL,charging,charging_points_public,2022,,points,https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,0.2,не найдено: в открытых страницах Licznik за этот год не получен
+PL,energy_prices,electricity_price_kwh_household_h2,2022,0.7597,PLN_per_kWh,https://olmack.com/countries/poland/,0.8,"Eurostat домохозяйства 2500-4999 кВтч/год, все налоги, второе полугодие"
+PL,energy_prices,petrol_price_litre_pb95_year_avg,2022,6.66,PLN_per_litre,https://www.fuel-prices.eu/Poland/29-06-2026/,0.85,"средняя годовая Euro-super 95, EU Weekly Oil Bulletin, все налоги"
+PL,fleet,bev_fleet_passenger,2022,30841,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых BEV на конец года по таблице
+PL,fleet,bev_fleet_pspa_september,2022,27000,units,https://www.superauto.pl/artykuly/najtansze-samochody-elektryczne-na-rynku,0.6,более 27000 EV в сентябре 2022 по PSPA; Fleetscope конец года 30841 BEV
+PL,fleet,phev_fleet_passenger,2022,31000,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых PHEV
+PL,fleet,total_passenger_fleet,2022,21458101,units,https://fleetscope.dawidolko.pl/en/electric/,0.7,"весь парк легковых авто, знаменатель для доли EV"
+PL,market_share,plugin_share_new_sales,2022,5.0,percent,https://fleetscope.dawidolko.pl/en/electric/,0.8,доля BEV+PHEV в новых легковых авто
+PL,policy,ev_subsidy_moj_elektryk_individual,2022,18750,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.8,"Moj elektryk физлица M1, программа с 2021, фундамент 2021-2024"
+PL,policy,ev_subsidy_moj_elektryk_kdr,2022,27000,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.8,Moj elektryk карта большой семьи KDR
+PL,prices,price_fiat_500e,2022,140100,PLN,https://www.superauto.pl/artykuly/najtansze-samochody-elektryczne-na-rynku,0.7,блок 2022
+PL,prices,price_smart_eq_fortwo,2022,100896,PLN,https://www.superauto.pl/artykuly/najtansze-samochody-elektryczne-na-rynku,0.7,"базовая, исторический блок 2022"
+PL,registrations,bev_registrations_units,2022,11293,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,"новые легковые BEV, таблица по годам"
+PL,registrations,hev_registrations_units,2022,65617,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые гибриды без розетки HEV
+PL,registrations,new_passenger_cars_total,2022,421565,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,все новые легковые авто
+PL,registrations,phev_registrations_units,2022,9664,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые легковые PHEV
+PL,charging,charging_dc_share,2023,26,percent,https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,0.85,"быстрые DC 26%, AC до 22 кВт 74%"
+PL,charging,charging_points_new_in_year,2023,1513,points,https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,0.85,новые публичные точки за 2023
+PL,charging,charging_points_public,2023,5933,points,https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,0.9,публичные точки конец дек 2023
+PL,charging,charging_stations_public,2023,3282,stations,https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,0.9,станции конец 2023
+PL,energy_prices,electricity_price_kwh_household_h2,2023,0.9643,PLN_per_kWh,https://olmack.com/countries/poland/,0.8,"Eurostat домохозяйства 2500-4999 кВтч/год, все налоги, второе полугодие"
+PL,energy_prices,petrol_price_litre_pb95_year_avg,2023,6.52,PLN_per_litre,https://www.fuel-prices.eu/Poland/29-06-2026/,0.85,"средняя годовая Euro-super 95, EU Weekly Oil Bulletin, все налоги"
+PL,fleet,bev_fleet_passenger,2023,51364,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых BEV на конец года по таблице
+PL,fleet,bev_fleet_passenger,2023,51211,units,https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,0.9,легковые BEV конец 2023; расхождение с Fleetscope 51364 - противоречие
+PL,fleet,bev_fleet_passenger_commercial,2023,57065,units,https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,0.9,"конец дек 2023 BEV легковые+коммерческие, Licznik PZPM/PSPA"
+PL,fleet,hev_fleet_passenger_commercial,2023,679637,units,https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,0.85,гибриды легковые+коммерческие конец 2023
+PL,fleet,phev_fleet_passenger,2023,45900,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых PHEV
+PL,fleet,phev_fleet_passenger,2023,47137,units,https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,0.9,PHEV конец 2023; Fleetscope дает 45900 - противоречие
+PL,fleet,total_passenger_fleet,2023,21796947,units,https://fleetscope.dawidolko.pl/en/electric/,0.7,"весь парк легковых авто, знаменатель для доли EV"
+PL,market_share,plugin_share_new_sales,2023,6.4,percent,https://fleetscope.dawidolko.pl/en/electric/,0.8,доля BEV+PHEV в новых легковых авто
+PL,policy,ev_subsidy_moj_elektryk_individual,2023,18750,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.8,"Moj elektryk физлица M1, программа с 2021, фундамент 2021-2024"
+PL,policy,ev_subsidy_moj_elektryk_kdr,2023,27000,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.8,Moj elektryk карта большой семьи KDR
+PL,prices,price_tesla_model3,2023,219990,PLN,https://moto.co.pl/tesla-model-3-2023-cena-w-polsce-opis-i-dane-techniczne-1182607.html,0.85,"конец января 2023, от, базовая 60 кВтч"
+PL,prices,price_tesla_model3_long_range,2023,254990,PLN,https://moto.co.pl/tesla-model-3-2023-cena-w-polsce-opis-i-dane-techniczne-1182607.html,0.85,Long Range от
+PL,prices,price_tesla_model3_performance,2023,284990,PLN,https://moto.co.pl/tesla-model-3-2023-cena-w-polsce-opis-i-dane-techniczne-1182607.html,0.85,Performance от
+PL,registrations,bev_registrations_units,2023,17078,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,"новые легковые BEV, таблица по годам"
+PL,registrations,hev_registrations_units,2023,92847,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые гибриды без розетки HEV
+PL,registrations,new_passenger_cars_total,2023,477258,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,все новые легковые авто
+PL,registrations,phev_registrations_units,2023,13251,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые легковые PHEV
+PL,charging,charging_dc_share,2024,31,percent,https://www.otomoto.pl/news/licznik-elektromobilnosci-2024-podsumowanie-oml,0.85,"DC 31%, AC до 22 кВт 69%"
+PL,charging,charging_points_public,2024,8659,points,https://www.otomoto.pl/news/licznik-elektromobilnosci-2024-podsumowanie-oml,0.9,публичные точки конец дек 2024
+PL,energy_prices,electricity_price_kwh_household_h2,2024,1.064,PLN_per_kWh,https://olmack.com/countries/poland/,0.8,"Eurostat домохозяйства 2500-4999 кВтч/год, все налоги, второе полугодие"
+PL,energy_prices,petrol_price_litre_pb95_year_avg,2024,6.36,PLN_per_litre,https://www.fuel-prices.eu/Poland/29-06-2026/,0.85,"средняя годовая Euro-super 95, EU Weekly Oil Bulletin, все налоги"
+PL,fleet,bev_fleet_passenger,2024,62182,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых BEV на конец года по таблице
+PL,fleet,bev_fleet_passenger,2024,72589,units,https://www.otomoto.pl/news/licznik-elektromobilnosci-2024-podsumowanie-oml,0.9,Licznik конец дек 2024; противоречит Fleetscope 62182 - отдельная строка
+PL,fleet,hev_fleet_passenger_commercial,2024,954340,units,https://www.otomoto.pl/news/licznik-elektromobilnosci-2024-podsumowanie-oml,0.85,гибриды легковые+доставчие конец 2024
+PL,fleet,phev_fleet_passenger,2024,68866,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых PHEV
+PL,fleet,phev_fleet_passenger,2024,68866,units,https://www.otomoto.pl/news/licznik-elektromobilnosci-2024-podsumowanie-oml,0.9,"Licznik конец 2024, совпадает с Fleetscope"
+PL,fleet,plugin_fleet_passenger,2024,141455,units,https://www.otomoto.pl/news/licznik-elektromobilnosci-2024-podsumowanie-oml,0.9,легковые с розеткой конец 2024
+PL,fleet,total_passenger_fleet,2024,22951213,units,https://fleetscope.dawidolko.pl/en/electric/,0.7,"весь парк легковых авто, знаменатель для доли EV"
+PL,market_share,bev_share_new_sales,2024,3,percent,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/poland-3-decrease-bev-registrations-compared-2023-2024,0.85,доля рынка BEV около 3%
+PL,market_share,business_share_new_car_purchases,2024,70,percent,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/poland-3-decrease-bev-registrations-compared-2023-2024,0.75,бизнес около 70% покупок новых авто в PL
+PL,market_share,plugin_share_new_sales,2024,5.7,percent,https://fleetscope.dawidolko.pl/en/electric/,0.8,доля BEV+PHEV в новых легковых авто
+PL,policy,ev_subsidy_moj_elektryk_individual,2024,18750,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.8,"Moj elektryk физлица M1, программа с 2021, фундамент 2021-2024"
+PL,policy,ev_subsidy_moj_elektryk_kdr,2024,27000,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.8,Moj elektryk карта большой семьи KDR
+PL,policy,ev_subsidy_moj_elektryk_price_limit,2024,225000,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.75,"лимит цены M1 в версии документа, brutto в других источниках"
+PL,registrations,bev_registrations_units,2024,16564,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,"новые легковые BEV, таблица по годам"
+PL,registrations,bev_registrations_units_eafo,2024,16563,units,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/poland-3-decrease-bev-registrations-compared-2023-2024,0.9,"новые легковые BEV, на 1 меньше таблицы Fleetscope 16564 - противоречие двумя строками"
+PL,registrations,hev_registrations_units,2024,121598,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые гибриды без розетки HEV
+PL,registrations,new_passenger_cars_total,2024,554248,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,все новые легковые авто
+PL,registrations,phev_registrations_units,2024,14990,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые легковые PHEV
+PL,registrations_by_model,new_reg_nissan_leaf,2024,449,units,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/poland-3-decrease-bev-registrations-compared-2023-2024,0.9,топ BEV моделей 2024
+PL,registrations_by_model,new_reg_tesla_model3,2024,2136,units,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/poland-3-decrease-bev-registrations-compared-2023-2024,0.9,топ BEV моделей 2024
+PL,registrations_by_model,new_reg_tesla_model_y,2024,2272,units,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/poland-3-decrease-bev-registrations-compared-2023-2024,0.9,топ BEV моделей 2024
+PL,registrations_by_model,new_reg_volvo_ex30,2024,1070,units,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/poland-3-decrease-bev-registrations-compared-2023-2024,0.9,топ BEV моделей 2024
+PL,energy_prices,electricity_price_kwh_household_h2,2025,1.1505,PLN_per_kWh,https://olmack.com/countries/poland/,0.8,"Eurostat домохозяйства 2500-4999 кВтч/год, все налоги, второе полугодие"
+PL,energy_prices,petrol_price_litre_pb95_year_avg,2025,5.94,PLN_per_litre,https://www.fuel-prices.eu/Poland/29-06-2026/,0.85,"средняя годовая Euro-super 95, EU Weekly Oil Bulletin, все налоги"
+PL,fleet,bev_fleet_passenger,2025,122151,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых BEV на конец года по таблице
+PL,fleet,bev_fleet_passenger_eurostat,2025,102710,units,https://olmack.com/countries/poland/,0.7,Eurostat BEV легковые 2025; противоречит Fleetscope 122151 и Licznik сниппету - отдельная строка
+PL,fleet,phev_fleet_passenger,2025,100245,units,https://fleetscope.dawidolko.pl/en/electric/,0.75,парк легковых PHEV
+PL,fleet,total_passenger_fleet,2025,24356010,units,https://fleetscope.dawidolko.pl/en/electric/,0.7,"весь парк легковых авто, знаменатель для доли EV"
+PL,market_share,plugin_share_new_sales,2025,12.9,percent,https://fleetscope.dawidolko.pl/en/electric/,0.8,доля BEV+PHEV в новых легковых авто
+PL,policy,ev_subsidy_budget_moj_elektryk_2,2025,1600000000,PLN,https://alternative-fuels-observatory.ec.europa.eu/general-information/news/poland-3-decrease-bev-registrations-compared-2023-2024,0.7,"бюджет PLN 1.6 млрд под риском недоиспользования, программа 2.0"
+PL,policy,ev_subsidy_naszeauto_base,2025,30000,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.85,NaszEauto физлицо покупка базово
+PL,policy,ev_subsidy_naszeauto_kdr_base,2025,35000,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.85,NaszEauto KDR базово
+PL,policy,ev_subsidy_naszeauto_max_scrappage,2025,40000,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.85,NaszEauto максимум с премией за утилизацию
+PL,policy,ev_subsidy_naszeauto_price_limit_gross_equiv,2025,276750,PLN,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.8,эквивалент brutto при НДС 23% по статье
+PL,policy,ev_subsidy_naszeauto_price_limit_net,2025,225000,PLN_net,https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,0.85,"лимит 225000 netto, НДС неkwalifikowany"
+PL,prices,price_byd_atto2,2025,129900,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,prices,price_byd_dolphin_surf,2025,82700,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,prices,price_byd_seal,2025,215900,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,prices,price_byd_sealion7,2025,219900,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,prices,price_dacia_spring,2025,73500,PLN,https://www.superauto.pl/artykuly/najtansze-samochody-elektryczne-na-rynku,0.75,"осень 2025 Essential после рестайлинга, от"
+PL,prices,price_dacia_spring_wezw,2025,76900,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,prices,price_hyundai_kona_electric,2025,139900,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,prices,price_leapmotor_t03,2025,74900,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,prices,price_mg4,2025,130900,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,prices,price_nissan_leaf,2025,142000,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,prices,price_peugeot_e208,2025,145000,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,prices,price_skoda_octavia_petrol,2025,120000,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,prices,price_toyota_corolla_petrol,2025,123900,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,prices,price_toyota_rav4_petrol,2025,162900,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,prices,price_vw_passat_petrol,2025,153000,PLN,https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,0.75,"сентябрь 2025, от/около; бензиновые - сопоставимые ICE"
+PL,registrations,bev_registrations_units,2025,43311,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,"новые легковые BEV, таблица по годам"
+PL,registrations,hev_registrations_units,2025,128594,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые гибриды без розетки HEV
+PL,registrations,new_passenger_cars_total,2025,600504,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,все новые легковые авто
+PL,registrations,phev_registrations_units,2025,33941,units,https://fleetscope.dawidolko.pl/en/electric/,0.8,новые легковые PHEV
+PL,residual_value,value_loss_3yr_hyundai_kona_electric_de,2025,52.3,percent_loss,https://autopan.pl/blog/elektryk-hybryda-czy-diesel-koszty-utrzymania-2026/,0.65,"немецкий рынок 3 года конец 2022-конец 2025, прокси для PL, не чисто польские данные"
+PL,residual_value,value_loss_3yr_skoda_enyaq_de,2025,51.7,percent_loss,https://autopan.pl/blog/elektryk-hybryda-czy-diesel-koszty-utrzymania-2026/,0.65,"немецкий рынок 3 года конец 2022-конец 2025, прокси для PL, не чисто польские данные"
+PL,residual_value,value_loss_3yr_vw_golf_petrol_de,2025,41.3,percent_loss,https://autopan.pl/blog/elektryk-hybryda-czy-diesel-koszty-utrzymania-2026/,0.65,"немецкий рынок 3 года конец 2022-конец 2025, прокси для PL, не чисто польские данные"
+PL,residual_value,value_loss_3yr_vw_id3_de,2025,51.2,percent_loss,https://autopan.pl/blog/elektryk-hybryda-czy-diesel-koszty-utrzymania-2026/,0.65,"немецкий рынок 3 года конец 2022-конец 2025, прокси для PL, не чисто польские данные"
+PL,residual_value,value_loss_3yr_vw_id4_de,2025,46.1,percent_loss,https://autopan.pl/blog/elektryk-hybryda-czy-diesel-koszty-utrzymania-2026/,0.65,"немецкий рынок 3 года конец 2022-конец 2025, прокси для PL, не чисто польские данные"
+PL,residual_value,value_loss_3yr_vw_tiguan_petrol_de,2025,34.5,percent_loss,https://autopan.pl/blog/elektryk-hybryda-czy-diesel-koszty-utrzymania-2026/,0.65,"немецкий рынок 3 года конец 2022-конец 2025, прокси для PL, не чисто польские данные"
+UA,charging,charging_points_public,2018,,points,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.2,"не найдено: в открытых источниках ряд UA начинается с 2021, официального реестра нет"
+UA,energy_prices,electricity_price_kwh_household,2018,,UAH_per_kWh,https://www.mev.gov.ua/en/storinka/tariffs-and-prices,0.2,не найдено: ряд тарифов населения UA 2018-2022 в открытых страницах не получен
+UA,energy_prices,petrol_price_litre_a95_december,2018,30.43,UAH_per_litre,https://add5000.com/en/petrol-diesel-prices-ukraine-seasonality,0.75,"средняя цена A-95 декабрь, Госстат через обзор"
+UA,fleet,ev_fleet_total,2018,10717,units,https://uk.wikipedia.org/wiki/%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%B1%D1%96%D0%BB%D1%96_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96,0.6,зарегистрировано всего электромобилей накопленно
+UA,fleet,ev_plus_hybrid_fleet,2018,19887,units,https://uk.wikipedia.org/wiki/%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%B1%D1%96%D0%BB%D1%96_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96,0.55,EV+гибриды всего
+UA,fleet,hybrid_fleet_total,2018,9170,units,https://uk.wikipedia.org/wiki/%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%B1%D1%96%D0%BB%D1%96_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96,0.55,зарегистрировано всего электрогибридов
+UA,policy,ev_customs_vat_rate,2018,0,percent,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.85,"освобождение от НДС ввоз/поставка EV, п.64 подраздела 2 раздела XX НК; действует с 01.01.2018 до 31.12.2025, с 01.01.2026 план/факт возврат 20%"
+UA,registrations,bev_registrations_units,2018,5908,units,https://uk.wikipedia.org/wiki/%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%B1%D1%96%D0%BB%D1%96_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96,0.6,"зарегистрировано электромобилей за год, таблица Википедии со ссылкой на статистику регистраций"
+UA,charging,charging_points_public,2019,,points,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.2,"не найдено: в открытых источниках ряд UA начинается с 2021, официального реестра нет"
+UA,energy_prices,petrol_price_litre_a95_december,2019,28.09,UAH_per_litre,https://add5000.com/en/petrol-diesel-prices-ukraine-seasonality,0.75,"средняя цена A-95 декабрь, Госстат через обзор"
+UA,fleet,ev_fleet_total,2019,,units,https://uk.wikipedia.org/wiki/%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%B1%D1%96%D0%BB%D1%96_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96,0.2,не найдено: в таблице н.д. за 2019
+UA,policy,ev_customs_vat_rate,2019,0,percent,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.85,"освобождение от НДС ввоз/поставка EV, п.64 подраздела 2 раздела XX НК; действует с 01.01.2018 до 31.12.2025, с 01.01.2026 план/факт возврат 20%"
+UA,registrations,bev_registrations_units,2019,7542,units,https://uk.wikipedia.org/wiki/%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%B1%D1%96%D0%BB%D1%96_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96,0.6,"зарегистрировано электромобилей за год, таблица Википедии со ссылкой на статистику регистраций"
+UA,charging,charging_points_public,2020,,points,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.2,"не найдено: в открытых источниках ряд UA начинается с 2021, официального реестра нет"
+UA,charging,fast_charging_share,2020,5,percent,https://www.transportenvironment.org/articles/electric-resilience-how-ukraine-became-a-rising-star-in-ev-mobility,0.65,доля быстрых точек 5% в 2020
+UA,energy_prices,petrol_price_litre_a95_december,2020,24.96,UAH_per_litre,https://add5000.com/en/petrol-diesel-prices-ukraine-seasonality,0.75,"средняя цена A-95 декабрь, Госстат через обзор"
+UA,fleet,ev_fleet_total,2020,25853,units,https://uk.wikipedia.org/wiki/%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%B1%D1%96%D0%BB%D1%96_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96,0.6,зарегистрировано всего электромобилей накопленно
+UA,fleet,ev_plus_hybrid_fleet,2020,55051,units,https://uk.wikipedia.org/wiki/%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%B1%D1%96%D0%BB%D1%96_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96,0.55,EV+гибриды всего
+UA,fleet,hybrid_fleet_total,2020,29198,units,https://uk.wikipedia.org/wiki/%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%B1%D1%96%D0%BB%D1%96_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96,0.55,зарегистрировано всего электрогибридов
+UA,market_share,new_share_of_bev_registrations,2020,9,percent,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.65,только 9% новые в 2020
+UA,market_share,used_ev_share,2020,91,percent,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.6,дополнение до 100 от доли новых 9%
+UA,policy,ev_customs_vat_rate,2020,0,percent,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.85,"освобождение от НДС ввоз/поставка EV, п.64 подраздела 2 раздела XX НК; действует с 01.01.2018 до 31.12.2025, с 01.01.2026 план/факт возврат 20%"
+UA,prices,avg_used_ev_price_usd_thousand,2020,37.02,USD_thousand,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.6,"средний б/у EV, источник в USD без пересчета; прокси динамики, не residual value"
+UA,registrations,bev_registrations_rg_units,2020,7500,units,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.65,регистрации EV по отчету; расходится с Укравтопромом/ГСЦ по годам
+UA,registrations,bev_registrations_units,2020,7455,units,https://uk.wikipedia.org/wiki/%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%B1%D1%96%D0%BB%D1%96_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96,0.6,"зарегистрировано электромобилей за год, таблица Википедии со ссылкой на статистику регистраций"
+UA,charging,charging_dc_fast_stations,2021,650,stations,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.5,"публичная сеть, оценки, нет официального реестра"
+UA,charging,charging_ports_public,2021,7700,ports,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.55,"публичная сеть, оценки, нет официального реестра"
+UA,charging,charging_stations_public,2021,3250,stations,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.55,"публичная сеть, оценки, нет официального реестра"
+UA,energy_prices,petrol_price_litre_a95_december,2021,30.47,UAH_per_litre,https://add5000.com/en/petrol-diesel-prices-ukraine-seasonality,0.75,"средняя цена A-95 декабрь, Госстат через обзор"
+UA,fleet,ev_fleet_total,2021,33522,units,https://uk.wikipedia.org/wiki/%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%B1%D1%96%D0%BB%D1%96_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96,0.6,зарегистрировано всего электромобилей накопленно
+UA,policy,ev_customs_vat_rate,2021,0,percent,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.85,"освобождение от НДС ввоз/поставка EV, п.64 подраздела 2 раздела XX НК; действует с 01.01.2018 до 31.12.2025, с 01.01.2026 план/факт возврат 20%"
+UA,prices,avg_new_ev_price_usd_thousand,2021,65.7,USD_thousand,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.6,"средний новый EV, источник в USD без пересчета, не местная валюта"
+UA,prices,avg_used_ev_price_usd_thousand,2021,29.7,USD_thousand,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.6,"средний б/у EV, источник в USD без пересчета; прокси динамики, не residual value"
+UA,registrations,bev_registrations_hsc_units,2021,8996,units,https://kyivobl.hsc.gov.ua/author/7440_chn_pravki/page/7/,0.9,"регистрации в сервисных центрах МВД, тип топлива электро; противоречие с Укравтопромом по уровню - отдельная строка"
+UA,registrations,bev_registrations_rg_units,2021,8870,units,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.65,регистрации EV по отчету; расходится с Укравтопромом/ГСЦ по годам
+UA,registrations,bev_registrations_units,2021,8541,units,https://uk.wikipedia.org/wiki/%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%B1%D1%96%D0%BB%D1%96_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96,0.6,"зарегистрировано электромобилей за год, таблица Википедии со ссылкой на статистику регистраций"
+UA,charging,charging_dc_fast_stations,2022,940,stations,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.5,"официального годового отчета за 2022 не найдено в источнике, оценка"
+UA,charging,charging_ports_public,2022,8900,ports,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.55,"официального годового отчета за 2022 не найдено в источнике, оценка"
+UA,charging,charging_stations_public,2022,3900,stations,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.55,"официального годового отчета за 2022 не найдено в источнике, оценка"
+UA,energy_prices,petrol_price_litre_a95_december,2022,51.34,UAH_per_litre,https://add5000.com/en/petrol-diesel-prices-ukraine-seasonality,0.75,"средняя цена A-95 декабрь, Госстат через обзор"
+UA,fleet,ev_fleet_total,2022,46800,units,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.65,парк конец 2022 по отчету; T&E дает 48417
+UA,fleet,ev_fleet_total_te,2022,48417,units,https://www.transportenvironment.org/articles/electric-resilience-how-ukraine-became-a-rising-star-in-ev-mobility,0.75,BEV парк 2022 по T&E; противоречит ResearchGate 46800 - отдельная строка
+UA,policy,ev_customs_vat_rate,2022,0,percent,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.85,"освобождение от НДС ввоз/поставка EV, п.64 подраздела 2 раздела XX НК; действует с 01.01.2018 до 31.12.2025, с 01.01.2026 план/факт возврат 20%"
+UA,prices,avg_new_ev_price_usd_thousand,2022,52.52,USD_thousand,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.6,"средний новый EV, источник в USD без пересчета, не местная валюта"
+UA,prices,avg_used_ev_price_usd_thousand,2022,27.7,USD_thousand,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.6,"средний б/у EV, источник в USD без пересчета; прокси динамики, не residual value"
+UA,registrations,bev_registrations_hsc_units,2022,13911,units,https://kyivobl.hsc.gov.ua/author/7440_chn_pravki/page/7/,0.9,"регистрации в сервисных центрах МВД, тип топлива электро; противоречие с Укравтопромом по уровню - отдельная строка"
+UA,registrations,bev_registrations_rg_units,2022,13300,units,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.65,регистрации EV по отчету; расходится с Укравтопромом/ГСЦ по годам
+UA,charging,charging_dc_fast_stations,2023,1480,stations,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.5,"публичная сеть, оценки, нет официального реестра"
+UA,charging,charging_ports_public,2023,11300,ports,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.55,"публичная сеть, оценки, нет официального реестра"
+UA,charging,charging_stations_public,2023,4800,stations,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.55,"публичная сеть, оценки, нет официального реестра"
+UA,energy_prices,electricity_price_kwh_household,2023,2.64,UAH_per_kWh,https://www.mev.gov.ua/en/storinka/tariffs-and-prices,0.7,"вывод из прежнего тарифа на странице Минэнерго, действовал до июня 2024"
+UA,energy_prices,petrol_price_litre_a95_december,2023,52.6,UAH_per_litre,https://add5000.com/en/petrol-diesel-prices-ukraine-seasonality,0.75,"средняя цена A-95 декабрь, Госстат через обзор"
+UA,policy,ev_customs_vat_rate,2023,0,percent,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.85,"освобождение от НДС ввоз/поставка EV, п.64 подраздела 2 раздела XX НК; действует с 01.01.2018 до 31.12.2025, с 01.01.2026 план/факт возврат 20%"
+UA,prices,avg_new_ev_price_usd_thousand,2023,36.87,USD_thousand,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.6,"средний новый EV, источник в USD без пересчета, не местная валюта"
+UA,prices,avg_used_ev_price_usd_thousand,2023,23.5,USD_thousand,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.6,"средний б/у EV, источник в USD без пересчета; прокси динамики, не residual value"
+UA,registrations,bev_registrations_hsc_units,2023,37962,units,https://kyivobl.hsc.gov.ua/author/7440_chn_pravki/page/7/,0.9,"регистрации в сервисных центрах МВД, тип топлива электро; противоречие с Укравтопромом по уровню - отдельная строка"
+UA,registrations,bev_registrations_rg_units,2023,37600,units,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.65,регистрации EV по отчету; расходится с Укравтопромом/ГСЦ по годам
+UA,charging,charging_dc_fast_stations,2024,2400,stations,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.5,"публичная сеть, оценки, нет официального реестра"
+UA,charging,charging_ports_public,2024,15000,ports,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.55,"публичная сеть, оценки, нет официального реестра"
+UA,charging,charging_stations_public,2024,8000,stations,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.55,"публичная сеть, оценки, нет официального реестра"
+UA,energy_prices,electricity_price_kwh_household,2024,4.32,UAH_per_kWh,https://www.mev.gov.ua/en/storinka/tariffs-and-prices,0.95,"с 01.06.2024 единый тариф население, постановление 632 от 31.05.2024"
+UA,energy_prices,electricity_price_kwh_household_before_june,2024,2.64,UAH_per_kWh,https://www.mev.gov.ua/en/storinka/tariffs-and-prices,0.9,прежний тариф до повышения в июне 2024
+UA,energy_prices,electricity_price_kwh_night,2024,2.16,UAH_per_kWh,https://www.mev.gov.ua/en/storinka/tariffs-and-prices,0.95,ночной двухзонный 23-07
+UA,energy_prices,petrol_price_litre_a95_december,2024,55.45,UAH_per_litre,https://add5000.com/en/petrol-diesel-prices-ukraine-seasonality,0.75,"средняя цена A-95 декабрь, Госстат через обзор"
+UA,market_share,bev_share_new_passenger_market,2024,14.5,percent,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,"доля EV на рынке новых легковых, база сравнения в статье 2025"
+UA,market_share,new_share_of_bev_registrations,2024,20,percent,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.85,"доля новых среди регистраций BEV, как и в 2023"
+UA,market_share,used_ev_share,2024,80,percent,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.7,"дополнение до 100 от доли новых 20%, в тексте прямо доля новых"
+UA,policy,ev_customs_vat_rate,2024,0,percent,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.85,"освобождение от НДС ввоз/поставка EV, п.64 подраздела 2 раздела XX НК; действует с 01.01.2018 до 31.12.2025, с 01.01.2026 план/факт возврат 20%"
+UA,prices,avg_new_ev_price_usd_thousand,2024,33.53,USD_thousand,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.6,"средний новый EV, источник в USD без пересчета, не местная валюта"
+UA,prices,avg_used_ev_price_usd_thousand,2024,19.7,USD_thousand,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.6,"средний б/у EV, источник в USD без пересчета; прокси динамики, не residual value"
+UA,prices,price_byd_song_plus_listing,2024,1346355,UAH,https://auto.ria.com/uk/auto_byd_song_plus-champion_36508605.html,0.45,"одно объявление AUTO.RIA создано 06.06.2024, основная цена 29675 USD, гривневый эквивалент на странице при открытии, не средняя цена"
+UA,prices,price_skoda_octavia_petrol,2024,,UAH,https://auto.ria.com/uk/auto_byd_song_plus-champion_36508605.html,0.2,не найдено: сопоставимая бензиновая цена UA в UAH с датой 2024 в открытых страницах не получена
+UA,registrations,bev_commercial_registrations,2024,1264,units,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.85,коммерческие BEV
+UA,registrations,bev_registrations_hsc_units,2024,52612,units,https://kyivobl.hsc.gov.ua/author/7440_chn_pravki/page/7/,0.9,"регистрации в сервисных центрах МВД, тип топлива электро; противоречие с Укравтопромом по уровню - отдельная строка"
+UA,registrations,bev_registrations_rg_units,2024,52600,units,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.65,регистрации EV по отчету; расходится с Укравтопромом/ГСЦ по годам
+UA,registrations,bev_registrations_units,2024,51700,units,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.85,"понад 51700, Укравтопром, новые+б/у, легковые+коммерческие"
+UA,registrations,phev_registrations_units,2024,,units,https://www.transportenvironment.org/articles/electric-resilience-how-ukraine-became-a-rising-star-in-ev-mobility,0.3,не найдено: реестр не отделяет PHEV от других гибридов по T&E
+UA,registrations_by_model,new_reg_byd_song_plus,2024,1007,units,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.85,топ моделей регистраций 2024
+UA,registrations_by_model,new_reg_honda_mnv,2024,1279,units,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.85,топ моделей регистраций 2024
+UA,registrations_by_model,new_reg_nissan_ariya,2024,766,units,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.85,топ моделей регистраций 2024
+UA,registrations_by_model,new_reg_vw_id4,2024,1626,units,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.85,топ моделей регистраций 2024
+UA,registrations_by_model,new_reg_zeekr_001,2024,703,units,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.85,топ моделей регистраций 2024
+UA,registrations_by_model,used_reg_hyundai_kona,2024,2337,units,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.85,топ моделей регистраций 2024
+UA,registrations_by_model,used_reg_nissan_leaf,2024,5511,units,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.85,топ моделей регистраций 2024
+UA,registrations_by_model,used_reg_tesla_model3,2024,4639,units,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.85,топ моделей регистраций 2024
+UA,registrations_by_model,used_reg_tesla_model_y,2024,4225,units,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.85,топ моделей регистраций 2024
+UA,registrations_by_model,used_reg_vw_egolf,2024,2479,units,https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,0.85,топ моделей регистраций 2024
+UA,used_import,ev_import_4months_new,2024,5500,units,https://odessa-journal.com/ukrainians-imported-over-100000-cars-in-the-first-four-months-of-2024,0.8,новые за 4 мес 2024
+UA,used_import,ev_import_4months_total,2024,21400,units,https://odessa-journal.com/ukrainians-imported-over-100000-cars-in-the-first-four-months-of-2024,0.8,"янв-апр 2024 импорт EV всего, Госстат через статью"
+UA,used_import,ev_import_4months_used,2024,15900,units,https://odessa-journal.com/ukrainians-imported-over-100000-cars-in-the-first-four-months-of-2024,0.8,б/у за 4 мес 2024
+UA,used_import,ev_import_9months_new,2024,12619,units,https://grinchenko-inform.kubg.edu.ua/electric-car-imports-to-ukraine-reach-nearly-1-billion-in-2024/,0.7,новые за 9 мес
+UA,used_import,ev_import_9months_total,2024,45361,units,https://grinchenko-inform.kubg.edu.ua/electric-car-imports-to-ukraine-reach-nearly-1-billion-in-2024/,0.7,янв-сен 2024 легковые EV импорт
+UA,used_import,ev_import_9months_used,2024,32742,units,https://grinchenko-inform.kubg.edu.ua/electric-car-imports-to-ukraine-reach-nearly-1-billion-in-2024/,0.7,б/у за 9 мес
+UA,used_import,new_ev_import_china_4months,2024,4767,units,https://odessa-journal.com/ukrainians-imported-over-100000-cars-in-the-first-four-months-of-2024,0.8,"страна происхождения импорта EV, 4 мес 2024"
+UA,used_import,new_ev_import_china_9months,2024,11100,units,https://grinchenko-inform.kubg.edu.ua/electric-car-imports-to-ukraine-reach-nearly-1-billion-in-2024/,0.65,"округленно, 9 мес 2024"
+UA,used_import,new_ev_import_germany_4months,2024,139,units,https://odessa-journal.com/ukrainians-imported-over-100000-cars-in-the-first-four-months-of-2024,0.8,"страна происхождения импорта EV, 4 мес 2024"
+UA,used_import,new_ev_import_japan_4months,2024,242,units,https://odessa-journal.com/ukrainians-imported-over-100000-cars-in-the-first-four-months-of-2024,0.8,"страна происхождения импорта EV, 4 мес 2024"
+UA,used_import,used_ev_import_china_4months,2024,1251,units,https://odessa-journal.com/ukrainians-imported-over-100000-cars-in-the-first-four-months-of-2024,0.8,"страна происхождения импорта EV, 4 мес 2024"
+UA,used_import,used_ev_import_china_9months,2024,2100,units,https://grinchenko-inform.kubg.edu.ua/electric-car-imports-to-ukraine-reach-nearly-1-billion-in-2024/,0.65,"округленно, 9 мес 2024"
+UA,used_import,used_ev_import_germany_4months,2024,2614,units,https://odessa-journal.com/ukrainians-imported-over-100000-cars-in-the-first-four-months-of-2024,0.8,"страна происхождения импорта EV, 4 мес 2024"
+UA,used_import,used_ev_import_germany_9months,2024,5200,units,https://grinchenko-inform.kubg.edu.ua/electric-car-imports-to-ukraine-reach-nearly-1-billion-in-2024/,0.65,"округленно, 9 мес 2024"
+UA,used_import,used_ev_import_korea_4months,2024,1775,units,https://odessa-journal.com/ukrainians-imported-over-100000-cars-in-the-first-four-months-of-2024,0.8,"страна происхождения импорта EV, 4 мес 2024"
+UA,used_import,used_ev_import_korea_9months,2024,4200,units,https://grinchenko-inform.kubg.edu.ua/electric-car-imports-to-ukraine-reach-nearly-1-billion-in-2024/,0.65,"округленно, 9 мес 2024"
+UA,used_import,used_ev_import_uk_4months,2024,1739,units,https://odessa-journal.com/ukrainians-imported-over-100000-cars-in-the-first-four-months-of-2024,0.8,"страна происхождения импорта EV, 4 мес 2024"
+UA,used_import,used_ev_import_uk_9months,2024,3200,units,https://grinchenko-inform.kubg.edu.ua/electric-car-imports-to-ukraine-reach-nearly-1-billion-in-2024/,0.65,"округленно, 9 мес 2024"
+UA,used_import,used_ev_import_usa_4months,2024,5967,units,https://odessa-journal.com/ukrainians-imported-over-100000-cars-in-the-first-four-months-of-2024,0.8,"страна происхождения импорта EV, 4 мес 2024"
+UA,used_import,used_ev_import_usa_9months,2024,2600,units,https://grinchenko-inform.kubg.edu.ua/electric-car-imports-to-ukraine-reach-nearly-1-billion-in-2024/,0.4,"противоречие в источнике: названы лидером США с 2.6 тыс при Германии 5.2 тыс, вероятно опечатка; отдельная строка"
+UA,used_import,used_ev_import_usa_share_4months,2024,38,percent,https://odessa-journal.com/ukrainians-imported-over-100000-cars-in-the-first-four-months-of-2024,0.8,более трети б/у EV из США за 4 мес
+UA,used_import,used_ev_share_import_9months,2024,72.2,percent,https://grinchenko-inform.kubg.edu.ua/electric-car-imports-to-ukraine-reach-nearly-1-billion-in-2024/,0.7,доля б/у в импорте за 9 мес
+UA,charging,bev_per_charger,2025,35,bev_per_point,https://www.transportenvironment.org/articles/electric-resilience-how-ukraine-became-a-rising-star-in-ev-mobility,0.65,оценка 35 BEV на зарядку в 2025 против 5 в среднем CEE
+UA,charging,charging_dc_fast_stations,2025,4000,stations,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.5,"октябрь 2025, анализ по картам; противоречит T&E более 8000 точек"
+UA,charging,charging_points_public_te,2025,8000,points,https://www.transportenvironment.org/articles/electric-resilience-how-ukraine-became-a-rising-star-in-ev-mobility,0.6,"более 8000 точек, 211 MW, развернуто с 2020; противоречит ResearchGate 11000 станций/20000 портов окт 2025"
+UA,charging,charging_ports_public,2025,20000,ports,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.55,"октябрь 2025, анализ по картам; противоречит T&E более 8000 точек"
+UA,charging,charging_stations_public,2025,11000,stations,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.55,"октябрь 2025, анализ по картам; противоречит T&E более 8000 точек"
+UA,energy_prices,petrol_price_litre_a95_december,2025,58.74,UAH_per_litre,https://add5000.com/en/petrol-diesel-prices-ukraine-seasonality,0.75,"средняя цена A-95 декабрь, Госстат через обзор"
+UA,energy_prices,public_charging_price_kwh_high,2025,32,UAH_per_kWh,https://www.transportenvironment.org/articles/electric-resilience-how-ukraine-became-a-rising-star-in-ev-mobility,0.65,публичная AC/DC зарядка верхняя граница
+UA,energy_prices,public_charging_price_kwh_low,2025,16,UAH_per_kWh,https://www.transportenvironment.org/articles/electric-resilience-how-ukraine-became-a-rising-star-in-ev-mobility,0.65,"публичная AC/DC зарядка диапазон 16-32 грн/кВтч, нижняя граница"
+UA,fleet,ev_fleet_total_october,2025,194942,units,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.7,зарегистрировано EV на 01.10.2025
+UA,fleet,ev_fleet_total_te_post2025,2025,252000,units,https://www.transportenvironment.org/articles/electric-resilience-how-ukraine-became-a-rising-star-in-ev-mobility,0.55,"более 252000 к моменту брифинга после 2025, не точный конец 2025"
+UA,market_share,bev_share_new_passenger_market,2025,28.3,percent,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,доля EV на рынке новых легковых авто за год
+UA,market_share,new_share_of_bev_registrations,2025,21,percent,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,доля новых в регистрациях BEV
+UA,market_share,used_ev_share,2025,79,percent,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.7,дополнение до 100 от доли новых 21%
+UA,market_share,used_ev_share_first_registrations,2025,79,percent,https://www.transportenvironment.org/articles/electric-resilience-how-ukraine-became-a-rising-star-in-ev-mobility,0.75,"79% первых регистраций BEV - б/у импорт, общая оценка брифинга"
+UA,policy,ev_customs_duty_rate,2025,0,percent,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.9,"пошлина 0% постоянная норма таможенного тарифа, не временная льгота"
+UA,policy,ev_customs_vat_rate,2025,0,percent,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.85,"освобождение от НДС ввоз/поставка EV, п.64 подраздела 2 раздела XX НК; действует с 01.01.2018 до 31.12.2025, с 01.01.2026 план/факт возврат 20%"
+UA,policy,ev_excise_eur_per_kwh,2025,1,EUR_per_kWh,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.9,"акциз 1 евро за 1 кВтч емкости батареи, постоянная норма"
+UA,policy,ev_pension_fee_exemption,2025,0,percent,https://kyivobl.hsc.gov.ua/author/7440_chn_pravki/page/7/,0.9,при первой госрегистрации EV освобождены от пенсионного сбора
+UA,policy,ev_pension_fee_rate,2025,0,percent,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.9,"пенсионный сбор 0% при первой регистрации, у ДВС 3-5%"
+UA,policy,ev_vat_exemption_saving_share,2025,30,percent_of_price,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.6,льгота позволяет экономить около 30% стоимости по оценке статьи
+UA,prices,avg_new_ev_price_usd_thousand,2025,28.3,USD_thousand,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.6,"средний новый EV, источник в USD без пересчета, не местная валюта"
+UA,prices,avg_used_ev_price_usd_thousand,2025,17.5,USD_thousand,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.6,"средний б/у EV, источник в USD без пересчета; прокси динамики, не residual value"
+UA,prices,price_nissan_leaf_used_import_example,2025,715680,UAH,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.6,"пример: Leaf 2 поколения 15000 USD + доставка 2000, до отмены НДС около 715680 грн; не средняя цена"
+UA,registrations,bev_commercial_registrations,2025,2773,units,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,коммерческие BEV
+UA,registrations,bev_passenger_registrations,2025,107470,units,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,легковые BEV
+UA,registrations,bev_registrations_december,2025,32800,units,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,"более 32800 только декабрь 2025, ажиотаж перед отменой льготы НДС"
+UA,registrations,bev_registrations_hsc_8months,2025,47307,units,https://kyivobl.hsc.gov.ua/author/7440_chn_pravki/page/7/,0.9,"только 8 месяцев 2025, не год"
+UA,registrations,bev_registrations_units,2025,110200,units,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,"более 110200, Укравтопром, новые+б/у"
+UA,registrations_by_model,new_reg_byd_song_plus,2025,2948,units,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,топ моделей 2025
+UA,registrations_by_model,new_reg_vw_id_unyx,2025,3162,units,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,топ моделей 2025
+UA,registrations_by_model,used_reg_hyundai_kona,2025,4145,units,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,топ моделей 2025
+UA,registrations_by_model,used_reg_kia_niro,2025,5154,units,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,топ моделей 2025
+UA,registrations_by_model,used_reg_nissan_leaf,2025,7559,units,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,топ моделей 2025
+UA,registrations_by_model,used_reg_tesla_model3,2025,9348,units,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,топ моделей 2025
+UA,registrations_by_model,used_reg_tesla_model_y,2025,10683,units,https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,0.85,топ моделей 2025
+UA,residual_value,residual_value_bev_3yr,2025,,percent,https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,0.2,"не найдено: прямого UA исследования остаточной стоимости не найдено, есть только средние цены б/у в USD"
+UA,policy,ev_customs_vat_rate_planned,2026,20,percent,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.85,"вне диапазона лет как контекст: с 01.01.2026 НДС возвращается, в бюджете-2026 продления нет"
+UA,prices,price_nissan_leaf_used_import_example_after_vat,2026,858816,UAH,https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,0.6,"тот же пример после возврата НДС, контекст 2026"
+US,sales_share,BEV_PHEV_share_new_passenger,2018,2.3,percent,https://scraping-agency.com/stats/vehicles/electric-car-sales-share/united-states/,0.8,IEA Global EV Outlook через Scraping Agency; BEV+PHEV от новых легковых
+US,sales_share,BEV_PHEV_share_new_passenger,2019,2.1,percent,https://scraping-agency.com/stats/vehicles/electric-car-sales-share/united-states/,0.8,IEA Global EV Outlook через Scraping Agency; BEV+PHEV от новых легковых
+US,sales_share,BEV_PHEV_share_new_passenger,2020,2.3,percent,https://scraping-agency.com/stats/vehicles/electric-car-sales-share/united-states/,0.8,IEA Global EV Outlook через Scraping Agency; BEV+PHEV от новых легковых
+US,sales_share,BEV_PHEV_share_new_passenger,2021,4.7,percent,https://scraping-agency.com/stats/vehicles/electric-car-sales-share/united-states/,0.8,IEA Global EV Outlook через Scraping Agency; BEV+PHEV от новых легковых
+US,sales_share,BEV_PHEV_share_new_passenger,2022,7.7,percent,https://scraping-agency.com/stats/vehicles/electric-car-sales-share/united-states/,0.8,IEA Global EV Outlook через Scraping Agency; BEV+PHEV от новых легковых
+US,sales_share,BEV_PHEV_share_new_passenger,2023,9.7,percent,https://scraping-agency.com/stats/vehicles/electric-car-sales-share/united-states/,0.8,IEA Global EV Outlook через Scraping Agency; BEV+PHEV от новых легковых
+US,sales_share,BEV_PHEV_share_new_passenger,2024,10,percent,https://scraping-agency.com/stats/vehicles/electric-car-sales-share/united-states/,0.8,IEA Global EV Outlook через Scraping Agency; BEV+PHEV от новых легковых
+US,sales_share,BEV_PHEV_share_new_passenger,2025,10,percent,https://scraping-agency.com/stats/vehicles/electric-car-sales-share/united-states/,0.8,IEA Global EV Outlook через Scraping Agency; BEV+PHEV от новых легковых
+JP,sales_share,BEV_PHEV_share_new_passenger,2018,1.1,percent,https://geofactbook.com/countries/japan/share-of-new-cars-sold-that-are-electric,0.8,IEA GEVO 2025 via Our World in Data; BEV+PHEV
+JP,sales_share,BEV_PHEV_share_new_passenger,2019,0.9,percent,https://geofactbook.com/countries/japan/share-of-new-cars-sold-that-are-electric,0.8,IEA GEVO 2025 via Our World in Data; BEV+PHEV
+JP,sales_share,BEV_PHEV_share_new_passenger,2020,0.77,percent,https://geofactbook.com/countries/japan/share-of-new-cars-sold-that-are-electric,0.8,IEA GEVO 2025 via Our World in Data; BEV+PHEV
+JP,sales_share,BEV_PHEV_share_new_passenger,2021,1.2,percent,https://geofactbook.com/countries/japan/share-of-new-cars-sold-that-are-electric,0.8,IEA GEVO 2025 via Our World in Data; BEV+PHEV
+JP,sales_share,BEV_PHEV_share_new_passenger,2022,2.8,percent,https://geofactbook.com/countries/japan/share-of-new-cars-sold-that-are-electric,0.8,IEA GEVO 2025 via Our World in Data; BEV+PHEV
+JP,sales_share,BEV_PHEV_share_new_passenger,2023,3.5,percent,https://geofactbook.com/countries/japan/share-of-new-cars-sold-that-are-electric,0.8,IEA GEVO 2025 via Our World in Data; BEV+PHEV
+JP,sales_share,BEV_PHEV_share_new_passenger,2024,2.8,percent,https://geofactbook.com/countries/japan/share-of-new-cars-sold-that-are-electric,0.8,IEA GEVO 2025 via Our World in Data; BEV+PHEV
+JP,sales_share,BEV_PHEV_share_new_passenger,2025,3,percent,https://geofactbook.com/countries/japan/share-of-new-cars-sold-that-are-electric,0.8,IEA GEVO 2025 via Our World in Data; BEV+PHEV
+US,sales_units,BEV_sales,2018,207062,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи BEV
+US,sales_units,PHEV_sales,2018,123883,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи PHEV
+US,sales_share,plug_in_share_light_duty,2018,1.9,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; доля plug-in от новых light-duty; противоречит IEA по знаменателю - отдельная строка
+US,sales_share,HEV_share_light_duty,2018,2.0,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; обычные гибриды HEV без розетки от новых light-duty
+US,sales_units,BEV_sales,2019,233822,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи BEV
+US,sales_units,PHEV_sales,2019,85791,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи PHEV
+US,sales_share,plug_in_share_light_duty,2019,1.9,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; доля plug-in от новых light-duty; противоречит IEA по знаменателю - отдельная строка
+US,sales_share,HEV_share_light_duty,2019,2.4,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; обычные гибриды HEV без розетки от новых light-duty
+US,sales_units,BEV_sales,2020,238540,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи BEV
+US,sales_units,PHEV_sales,2020,69049,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи PHEV
+US,sales_share,plug_in_share_light_duty,2020,2.1,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; доля plug-in от новых light-duty; противоречит IEA по знаменателю - отдельная строка
+US,sales_share,HEV_share_light_duty,2020,3.1,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; обычные гибриды HEV без розетки от новых light-duty
+US,sales_units,BEV_sales,2021,459474,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи BEV
+US,sales_units,PHEV_sales,2021,176117,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи PHEV
+US,sales_share,plug_in_share_light_duty,2021,4.3,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; доля plug-in от новых light-duty; противоречит IEA по знаменателю - отдельная строка
+US,sales_share,HEV_share_light_duty,2021,5.3,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; обычные гибриды HEV без розетки от новых light-duty
+US,sales_units,BEV_sales,2022,747982,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи BEV
+US,sales_units,PHEV_sales,2022,183411,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи PHEV
+US,sales_share,plug_in_share_light_duty,2022,6.8,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; доля plug-in от новых light-duty; противоречит IEA по знаменателю - отдельная строка
+US,sales_share,HEV_share_light_duty,2022,5.6,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; обычные гибриды HEV без розетки от новых light-duty
+US,sales_units,BEV_sales,2023,1164638,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи BEV
+US,sales_units,PHEV_sales,2023,293578,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи PHEV
+US,sales_share,plug_in_share_light_duty,2023,9.4,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; доля plug-in от новых light-duty; противоречит IEA по знаменателю - отдельная строка
+US,sales_share,HEV_share_light_duty,2023,7.6,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; обычные гибриды HEV без розетки от новых light-duty
+US,sales_units,BEV_sales,2024,1243419,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи BEV
+US,sales_units,PHEV_sales,2024,318724,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи PHEV
+US,sales_share,plug_in_share_light_duty,2024,9.9,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; доля plug-in от новых light-duty; противоречит IEA по знаменателю - отдельная строка
+US,sales_share,HEV_share_light_duty,2024,10.1,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; обычные гибриды HEV без розетки от новых light-duty
+US,sales_units,BEV_sales,2025,1239505,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи BEV
+US,sales_units,PHEV_sales,2025,270490,units,https://theenergycollective.com/electric-cars/,0.85,Argonne/DOE; продажи PHEV
+US,sales_share,plug_in_share_light_duty,2025,9.3,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; доля plug-in от новых light-duty; противоречит IEA по знаменателю - отдельная строка
+US,sales_share,HEV_share_light_duty,2025,12.8,percent,https://theenergycollective.com/electric-cars/,0.85,Argonne; обычные гибриды HEV без розетки от новых light-duty
+US,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2018,360000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+US,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2019,330000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+US,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2020,300000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+US,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2021,630000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+US,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2022,990000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+US,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2023,1400000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+US,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2024,1600000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+US,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2025,1500000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+JP,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2018,50000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+JP,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2019,39000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+JP,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2020,29000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+JP,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2021,44000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+JP,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2022,96000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+JP,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2023,140000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+JP,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2024,100000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+JP,sales_units,EV_sales_BEV_PHEV_IEA_rounded,2025,100000,units,https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,0.75,IEA Global EV Data Explorer GEVO 2026 округлено; BEV+PHEV
+US,sales_units,BEV_sales_Cox_KBB,2023,1189051,units,"https://mediaroom.kbb.com/2024-01-16-Americans-Buy-Nearly-1-2-Million-Electric-Vehicles-to-Hit-Record-in-2023,-According-to-Latest-Kelley-Blue-Book-Data?asPDF=1",0.9,"Cox/KBB первоначальная публикация 16.01.2024; только BEV; позже ревизия 1212758 - противоречие, см. сниппетную строку ниже"
+US,sales_share,BEV_share_Cox_KBB,2023,7.6,percent,"https://mediaroom.kbb.com/2024-01-16-Americans-Buy-Nearly-1-2-Million-Electric-Vehicles-to-Hit-Record-in-2023,-According-to-Latest-Kelley-Blue-Book-Data?asPDF=1",0.9,Cox/KBB; только BEV от всех новых авто; против IEA 9.7 BEV+PHEV
+US,sales_share,BEV_share_Cox_KBB,2022,5.9,percent,"https://mediaroom.kbb.com/2024-01-16-Americans-Buy-Nearly-1-2-Million-Electric-Vehicles-to-Hit-Record-in-2023,-According-to-Latest-Kelley-Blue-Book-Data?asPDF=1",0.9,Cox/KBB; только BEV
+US,sales_share,BEV_share_Cox_KBB,2025,7.8,percent,https://theenergycollective.com/electric-cars/,0.8,Cox via Energy Collective; только BEV; против IEA ~10 BEV+PHEV
+US,model_sales,Tesla_Model_Y_sales,2023,394497,units,"https://mediaroom.kbb.com/2024-01-16-Americans-Buy-Nearly-1-2-Million-Electric-Vehicles-to-Hit-Record-in-2023,-According-to-Latest-Kelley-Blue-Book-Data?asPDF=1",0.9,Cox/KBB топ-10 2023
+US,model_sales,Tesla_Model_3_sales,2023,220910,units,"https://mediaroom.kbb.com/2024-01-16-Americans-Buy-Nearly-1-2-Million-Electric-Vehicles-to-Hit-Record-in-2023,-According-to-Latest-Kelley-Blue-Book-Data?asPDF=1",0.9,Cox/KBB
+US,model_sales,Chevrolet_Bolt_EV_EUV_sales,2023,62045,units,"https://mediaroom.kbb.com/2024-01-16-Americans-Buy-Nearly-1-2-Million-Electric-Vehicles-to-Hit-Record-in-2023,-According-to-Latest-Kelley-Blue-Book-Data?asPDF=1",0.9,Cox/KBB Bolt EV/EUV суммарно
+US,model_sales,Ford_Mustang_MachE_sales,2023,40771,units,"https://mediaroom.kbb.com/2024-01-16-Americans-Buy-Nearly-1-2-Million-Electric-Vehicles-to-Hit-Record-in-2023,-According-to-Latest-Kelley-Blue-Book-Data?asPDF=1",0.9,Cox/KBB
+US,model_sales,Tesla_Model_Y_sales,2025,357528,units,https://theenergycollective.com/electric-cars/,0.8,Cox/KBB via Energy Collective
+US,model_sales,Tesla_Model_3_sales,2025,192440,units,https://theenergycollective.com/electric-cars/,0.8,Cox/KBB via Energy Collective
+US,model_sales,Chevrolet_Equinox_EV_sales,2025,57945,units,https://theenergycollective.com/electric-cars/,0.8,Cox/KBB via Energy Collective
+US,model_sales,Ford_Mustang_MachE_sales,2025,51620,units,https://theenergycollective.com/electric-cars/,0.8,Cox/KBB via Energy Collective
+US,sales_units,EV_sales_IEA,2024,1600000,units,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-markets-2,0.9,"IEA GEVO 2025: 1.6 млн, доля >10%; рост +10% после +40% в 2023"
+US,market_share_brand,Tesla_share_of_EV_sales,2020,60,percent,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-markets-2,0.9,IEA: Tesla доля рынка EV US
+US,market_share_brand,Tesla_share_of_EV_sales,2024,38,percent,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-markets-2,0.9,IEA
+US,market_share_brand,Tesla_share_of_EV_sales,2023,55,percent,"https://mediaroom.kbb.com/2024-01-16-Americans-Buy-Nearly-1-2-Million-Electric-Vehicles-to-Hit-Record-in-2023,-According-to-Latest-Kelley-Blue-Book-Data?asPDF=1",0.9,Cox/KBB; 65% в 2022 по тому же источнику
+US,market_share_brand,Tesla_share_of_EV_sales,2022,65,percent,"https://mediaroom.kbb.com/2024-01-16-Americans-Buy-Nearly-1-2-Million-Electric-Vehicles-to-Hit-Record-in-2023,-According-to-Latest-Kelley-Blue-Book-Data?asPDF=1",0.9,Cox/KBB
+JP,sales_units,new_vehicles_total,2021,4448340,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,JAMA/JADA/Zenkeijikyo via trade.gov; все новые авто
+JP,sales_units,new_passenger_cars,2021,3675698,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,Легковые включая kei по таблице trade.gov
+JP,sales_units,kei_sales,2021,1652522,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,Kei-авто
+JP,sales_units,HEV_sales,2021,1441487,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,HV/HEV продажи
+JP,sales_units,BEV_sales,2021,21693,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,EV/BEV включая kei EV
+JP,sales_units,new_vehicles_total,2022,4201320,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,JAMA/JADA/Zenkeijikyo via trade.gov; все новые авто
+JP,sales_units,new_passenger_cars,2022,3448297,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,Легковые включая kei по таблице trade.gov
+JP,sales_units,kei_sales,2022,1638136,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,Kei-авто
+JP,sales_units,HEV_sales,2022,1467683,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,HV/HEV продажи
+JP,sales_units,BEV_sales,2022,58813,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,EV/BEV включая kei EV
+JP,sales_units,new_vehicles_total,2023,4779086,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,JAMA/JADA/Zenkeijikyo via trade.gov; все новые авто
+JP,sales_units,new_passenger_cars,2023,3992727,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,Легковые включая kei по таблице trade.gov
+JP,sales_units,kei_sales,2023,1744919,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,Kei-авто
+JP,sales_units,HEV_sales,2023,1868625,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,HV/HEV продажи
+JP,sales_units,BEV_sales,2023,88535,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,EV/BEV включая kei EV
+JP,sales_units,new_vehicles_total,2024,4421494,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,JAMA/JADA/Zenkeijikyo via trade.gov; все новые авто
+JP,sales_units,new_passenger_cars,2024,3725200,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,Легковые включая kei по таблице trade.gov
+JP,sales_units,kei_sales,2024,1557868,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,Kei-авто
+JP,sales_units,HEV_sales,2024,2040181,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,HV/HEV продажи
+JP,sales_units,BEV_sales,2024,59736,units,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,EV/BEV включая kei EV
+JP,sales_share,HEV_share_passenger,2024,54.8,percent,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,trade.gov: 54.8% новых легковых - HV; противоречит JATO 61.1% - отдельная строка
+JP,sales_share,BEV_share_all_new,2024,1.35,percent,https://www.trade.gov/country-commercial-guides/japan-automotive,0.85,59736 BEV =1.35% всех новых; -32.5% к 2023
+JP,sales_share,HEV_share_JATO,2024,61.1,percent,https://kiraresearch.com/en/insights/automotive-japan-ev-transition-2027,0.7,JATO via KIRA; другой знаменатель/методика против trade.gov 54.8%
+JP,sales_share,HEV_share_JATO,2020,37.1,percent,https://kiraresearch.com/en/insights/automotive-japan-ev-transition-2027,0.7,JATO via KIRA
+JP,sales_units,BEV_sales_KIRA,2023,88099,units,https://kiraresearch.com/en/insights/automotive-japan-ev-transition-2027,0.7,KIRA/JATO пик BEV; близко но не равно trade.gov 88535 - противоречие двумя строками
+JP,sales_units,plug_in_registrations_passenger,2022,96585,units,https://evsworldwide.com/market-intelligence/japan,0.75,JADA+JMVA kei via EVS Worldwide; регистрации легковых plug-in
+JP,sales_units,plug_in_registrations_passenger,2023,140678,units,https://evsworldwide.com/market-intelligence/japan,0.75,JADA+JMVA kei via EVS Worldwide; регистрации легковых plug-in
+JP,sales_units,plug_in_registrations_passenger,2024,102868,units,https://evsworldwide.com/market-intelligence/japan,0.75,JADA+JMVA kei via EVS Worldwide; регистрации легковых plug-in
+JP,sales_units,plug_in_registrations_passenger,2025,101863,units,https://evsworldwide.com/market-intelligence/japan,0.75,JADA+JMVA kei via EVS Worldwide; регистрации легковых plug-in
+JP,sales_units,BEV_registrations,2025,60677,units,https://evsworldwide.com/market-intelligence/japan,0.75,1.58% от 3836372 легковых регистраций
+JP,sales_units,PHEV_registrations,2025,41186,units,https://evsworldwide.com/market-intelligence/japan,0.75,1.07% легковых
+JP,sales_share,plug_in_share_passenger_registrations,2025,2.66,percent,https://evsworldwide.com/market-intelligence/japan,0.75,BEV 1.58 + PHEV 1.07
+JP,sales_share,BEV_share_passenger_registrations,2025,1.58,percent,https://evsworldwide.com/market-intelligence/japan,0.75,JADA+kei
+JP,sales_share,PHEV_share_passenger_registrations,2025,1.07,percent,https://evsworldwide.com/market-intelligence/japan,0.75,JADA+kei
+JP,fleet_units,plug_in_fleet_four_wheel_Mar31,2022,314000,units,https://evsworldwide.com/market-intelligence/japan,0.75,JARC/AIRIA via EVS; на 31 марта; четырехколесные plug-in
+JP,fleet_units,plug_in_fleet_four_wheel_Mar31,2023,373000,units,https://evsworldwide.com/market-intelligence/japan,0.75,JARC/AIRIA via EVS; на 31 марта; четырехколесные plug-in
+JP,fleet_units,plug_in_fleet_four_wheel_Mar31,2024,449000,units,https://evsworldwide.com/market-intelligence/japan,0.75,JARC/AIRIA via EVS; на 31 марта; четырехколесные plug-in
+JP,fleet_units,plug_in_fleet_four_wheel_Mar31,2025,510000,units,https://evsworldwide.com/market-intelligence/japan,0.75,JARC/AIRIA via EVS; на 31 марта; четырехколесные plug-in
+JP,fleet_units,BEV_fleet,2025,222000,units,https://evsworldwide.com/market-intelligence/japan,0.75,Часть plug-in парка 510000 на 31.03.2025
+JP,fleet_units,PHEV_fleet,2025,288000,units,https://evsworldwide.com/market-intelligence/japan,0.75,Часть plug-in парка
+JP,fleet_units,four_wheel_fleet_total,2024,78743000,units,https://evsworldwide.com/market-intelligence/japan,0.75,Весь четырехколесный парк конец 2024; легковые 62.321 млн; plug-in <1%
+JP,fleet_share,plug_in_share_fleet,2024,0.57,percent,https://evsworldwide.com/market-intelligence/japan,0.5,Производное: 449000/78743000*100; источник говорит <1%; помечено как расчетное
+US,fleet_units,BEV_registered,2025,5689100,units,https://theenergycollective.com/electric-cars/,0.75,AFDC/Experian округленно конец 2025
+US,fleet_units,PHEV_registered,2025,1765700,units,https://theenergycollective.com/electric-cars/,0.75,AFDC/Experian округленно
+US,fleet_share,EV_share_light_duty_fleet,2025,2.5,percent,https://theenergycollective.com/electric-cars/,0.8,Alliance for Automotive Innovation; EV от light-duty в эксплуатации конец 2025
+US,charging_points,public_charging_ports_AFDC,2019,75808,ports,https://truedrivingcost.com/articles/ev-charging-infrastructure-growth,0.8,DOE AFDC снимок декабрь; публичные порты
+US,charging_stations,public_charging_locations_AFDC,2019,23951,locations,https://truedrivingcost.com/articles/ev-charging-infrastructure-growth,0.8,DOE AFDC публичные локации; другой датасет AFDC дает 68475 станций в 2023 - противоречие методики
+US,charging_points,public_charging_ports_AFDC,2021,114715,ports,https://truedrivingcost.com/articles/ev-charging-infrastructure-growth,0.8,DOE AFDC снимок декабрь; публичные порты
+US,charging_stations,public_charging_locations_AFDC,2021,46558,locations,https://truedrivingcost.com/articles/ev-charging-infrastructure-growth,0.8,DOE AFDC публичные локации; другой датасет AFDC дает 68475 станций в 2023 - противоречие методики
+US,charging_points,public_charging_ports_AFDC,2022,136307,ports,https://truedrivingcost.com/articles/ev-charging-infrastructure-growth,0.8,DOE AFDC снимок декабрь; публичные порты
+US,charging_stations,public_charging_locations_AFDC,2022,53693,locations,https://truedrivingcost.com/articles/ev-charging-infrastructure-growth,0.8,DOE AFDC публичные локации; другой датасет AFDC дает 68475 станций в 2023 - противоречие методики
+US,charging_points,public_charging_ports_AFDC,2023,168388,ports,https://truedrivingcost.com/articles/ev-charging-infrastructure-growth,0.8,DOE AFDC снимок декабрь; публичные порты
+US,charging_stations,public_charging_locations_AFDC,2023,64641,locations,https://truedrivingcost.com/articles/ev-charging-infrastructure-growth,0.8,DOE AFDC публичные локации; другой датасет AFDC дает 68475 станций в 2023 - противоречие методики
+US,charging_points,public_charging_points_IEA,2018,60800,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA Global EV Data Explorer округлено; slow+fast+ultra-fast точки не станции; расходится с AFDC портами по определению
+US,charging_points,public_charging_points_IEA,2019,77100,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA Global EV Data Explorer округлено; slow+fast+ultra-fast точки не станции; расходится с AFDC портами по определению
+US,charging_points,public_charging_points_IEA,2020,97300,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA Global EV Data Explorer округлено; slow+fast+ultra-fast точки не станции; расходится с AFDC портами по определению
+US,charging_points,public_charging_points_IEA,2021,112600,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA Global EV Data Explorer округлено; slow+fast+ultra-fast точки не станции; расходится с AFDC портами по определению
+US,charging_points,public_charging_points_IEA,2022,128200,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA Global EV Data Explorer округлено; slow+fast+ultra-fast точки не станции; расходится с AFDC портами по определению
+US,charging_points,public_charging_points_IEA,2023,159100,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA Global EV Data Explorer округлено; slow+fast+ultra-fast точки не станции; расходится с AFDC портами по определению
+US,charging_points,public_charging_points_IEA,2024,193000,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA Global EV Data Explorer округлено; slow+fast+ultra-fast точки не станции; расходится с AFDC портами по определению
+US,charging_points,public_charging_points_IEA,2025,240000,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA Global EV Data Explorer округлено; slow+fast+ultra-fast точки не станции; расходится с AFDC портами по определению
+JP,charging_points,public_charging_points_IEA,2018,29700,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA округлено; публичные точки; METI дает 40323 единицы на март 2024 по сниппету - другое определение
+JP,charging_points,public_charging_points_IEA,2019,30900,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA округлено; публичные точки; METI дает 40323 единицы на март 2024 по сниппету - другое определение
+JP,charging_points,public_charging_points_IEA,2020,29900,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA округлено; публичные точки; METI дает 40323 единицы на март 2024 по сниппету - другое определение
+JP,charging_points,public_charging_points_IEA,2021,29000,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA округлено; публичные точки; METI дает 40323 единицы на март 2024 по сниппету - другое определение
+JP,charging_points,public_charging_points_IEA,2022,29400,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA округлено; публичные точки; METI дает 40323 единицы на март 2024 по сниппету - другое определение
+JP,charging_points,public_charging_points_IEA,2023,31600,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA округлено; публичные точки; METI дает 40323 единицы на март 2024 по сниппету - другое определение
+JP,charging_points,public_charging_points_IEA,2024,32000,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA округлено; публичные точки; METI дает 40323 единицы на март 2024 по сниппету - другое определение
+JP,charging_points,public_charging_points_IEA,2025,39000,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA округлено; публичные точки; METI дает 40323 единицы на март 2024 по сниппету - другое определение
+JP,charging_points,CHAdeMO_ports_GoGoEV,2025,12618,ports,https://evsworldwide.com/market-intelligence/japan,0.7,GoGoEV март 2025; только CHAdeMO быстрые
+JP,charging_points,public_fast_points_IEA,2025,11000,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA fast+ultra-fast 2025; JP всего 39000
+US,charging_points,public_fast_ultrafast_IEA,2025,70000,points,https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,0.8,IEA 2025; из 240000 всего
+US,ev_price,Tesla_Model_3_starting_MSRP,2018,49000,USD,https://carcalculus.com/cars/tesla/model-3/1st-generation,0.65,Car Calculus каталог MSRP диапазон нижняя граница; внутригодовые срезы Tesla не отражены; 2021 старт менялся
+US,ev_price,Tesla_Model_3_starting_MSRP,2019,39490,USD,https://carcalculus.com/cars/tesla/model-3/1st-generation,0.65,Car Calculus каталог MSRP диапазон нижняя граница; внутригодовые срезы Tesla не отражены; 2021 старт менялся
+US,ev_price,Tesla_Model_3_starting_MSRP,2020,37990,USD,https://carcalculus.com/cars/tesla/model-3/1st-generation,0.65,Car Calculus каталог MSRP диапазон нижняя граница; внутригодовые срезы Tesla не отражены; 2021 старт менялся
+US,ev_price,Tesla_Model_3_starting_MSRP,2021,41990,USD,https://carcalculus.com/cars/tesla/model-3/1st-generation,0.65,Car Calculus каталог MSRP диапазон нижняя граница; внутригодовые срезы Tesla не отражены; 2021 старт менялся
+US,ev_price,Tesla_Model_3_starting_MSRP,2022,46990,USD,https://carcalculus.com/cars/tesla/model-3/1st-generation,0.65,Car Calculus каталог MSRP диапазон нижняя граница; внутригодовые срезы Tesla не отражены; 2021 старт менялся
+US,ev_price,Tesla_Model_3_starting_MSRP,2023,40240,USD,https://carcalculus.com/cars/tesla/model-3/1st-generation,0.65,Car Calculus каталог MSRP диапазон нижняя граница; внутригодовые срезы Tesla не отражены; 2021 старт менялся
+US,ev_price,Tesla_Model_Y_starting_MSRP,2020,54000,USD,https://carbuzz.com/tesla-model-y-price-history-where-it-started-where-its-going/,0.75,CarBuzz цены Tesla без destination/tax; начальный MSRP Long Range AWD; в течение года снижен до 51000
+US,ev_price,Tesla_Model_Y_starting_MSRP,2021,39990,USD,https://carbuzz.com/tesla-model-y-price-history-where-it-started-where-its-going/,0.75,CarBuzz цены Tesla без destination/tax; Standard Range RWD
+US,ev_price,Tesla_Model_Y_starting_MSRP,2022,62990,USD,https://carbuzz.com/tesla-model-y-price-history-where-it-started-where-its-going/,0.75,CarBuzz цены Tesla без destination/tax; Long Range AWD нижняя диапазона 62990-67440
+US,ev_price,Tesla_Model_Y_starting_MSRP,2023,43000,USD,https://carbuzz.com/tesla-model-y-price-history-where-it-started-where-its-going/,0.75,CarBuzz цены Tesla без destination/tax; Standard Range нижняя 43000-46630
+US,ev_price,Tesla_Model_Y_starting_MSRP,2024,43000,USD,https://carbuzz.com/tesla-model-y-price-history-where-it-started-where-its-going/,0.75,CarBuzz цены Tesla без destination/tax; Standard Range RWD
+US,ev_price,Tesla_Model_Y_starting_MSRP,2025,44990,USD,https://carbuzz.com/tesla-model-y-price-history-where-it-started-where-its-going/,0.75,CarBuzz цены Tesla без destination/tax; Long Range RWD
+US,ev_price,Ford_Mustang_MachE_Select_RWD_MSRP,2021,42895,USD,https://www.speccomparepro.com/generation/ford-mustang-mach-e-2021,0.7,SpecComparePro Select RWD Standard Range; 2023 цена после срезов против fueleconomy 42995 в сниппете - противоречие
+US,ev_price,Ford_Mustang_MachE_Select_RWD_MSRP,2022,43895,USD,https://www.speccomparepro.com/generation/ford-mustang-mach-e-2021,0.7,SpecComparePro Select RWD Standard Range; 2023 цена после срезов против fueleconomy 42995 в сниппете - противоречие
+US,ev_price,Ford_Mustang_MachE_Select_RWD_MSRP,2023,39895,USD,https://www.speccomparepro.com/generation/ford-mustang-mach-e-2021,0.7,SpecComparePro Select RWD Standard Range; 2023 цена после срезов против fueleconomy 42995 в сниппете - противоречие
+US,ev_price,Ford_Mustang_MachE_Select_RWD_MSRP,2024,39995,USD,https://www.speccomparepro.com/generation/ford-mustang-mach-e-2021,0.7,SpecComparePro Select RWD Standard Range; 2023 цена после срезов против fueleconomy 42995 в сниппете - противоречие
+US,ev_price,Ford_Mustang_MachE_Select_RWD_MSRP,2025,37995,USD,https://www.speccomparepro.com/generation/ford-mustang-mach-e-2021,0.7,SpecComparePro Select RWD Standard Range; 2023 цена после срезов против fueleconomy 42995 в сниппете - противоречие
+US,ev_price,Chevrolet_Bolt_EV_starting_MSRP,2018,37495,USD,https://www.carivo.co/cars/chevrolet-bolt-ev-2018,0.65,Carivo/EPA; резкое падение 2022 - ценовой срез GM; производство закончено 2023
+US,ev_price,Chevrolet_Bolt_EV_starting_MSRP,2019,37995,USD,https://www.carivo.co/cars/chevrolet-bolt-ev-2018,0.65,Carivo/EPA; резкое падение 2022 - ценовой срез GM; производство закончено 2023
+US,ev_price,Chevrolet_Bolt_EV_starting_MSRP,2020,39095,USD,https://www.carivo.co/cars/chevrolet-bolt-ev-2018,0.65,Carivo/EPA; резкое падение 2022 - ценовой срез GM; производство закончено 2023
+US,ev_price,Chevrolet_Bolt_EV_starting_MSRP,2021,39245,USD,https://www.carivo.co/cars/chevrolet-bolt-ev-2018,0.65,Carivo/EPA; резкое падение 2022 - ценовой срез GM; производство закончено 2023
+US,ev_price,Chevrolet_Bolt_EV_starting_MSRP,2022,26595,USD,https://www.carivo.co/cars/chevrolet-bolt-ev-2018,0.65,Carivo/EPA; резкое падение 2022 - ценовой срез GM; производство закончено 2023
+US,ev_price,Chevrolet_Bolt_EV_starting_MSRP,2023,26595,USD,https://www.carivo.co/cars/chevrolet-bolt-ev-2018,0.65,Carivo/EPA; резкое падение 2022 - ценовой срез GM; производство закончено 2023
+US,ev_price,Chevrolet_Equinox_EV_LT1_FWD,2025,33600,USD,https://carbuzz.com/tesla-model-y-price-history-where-it-started-where-its-going/,0.7,CarBuzz таблица конкурентов 2025
+US,petrol_car_price,Toyota_Camry_starting_MSRP,2018,23645,USD,https://www.carji.net/toyota/camry,0.7,бензиновый аналог седан; стартовый MSRP без destination
+US,petrol_car_price,Toyota_Camry_starting_MSRP,2019,24095,USD,https://www.carji.net/toyota/camry,0.7,бензиновый аналог седан; стартовый MSRP без destination
+US,petrol_car_price,Toyota_Camry_starting_MSRP,2020,24425,USD,https://www.carji.net/toyota/camry,0.7,бензиновый аналог седан; стартовый MSRP без destination
+US,petrol_car_price,Toyota_Camry_starting_MSRP,2021,25045,USD,https://www.carji.net/toyota/camry,0.7,бензиновый аналог седан; стартовый MSRP без destination
+US,petrol_car_price,Toyota_Camry_starting_MSRP,2022,25845,USD,https://www.carji.net/toyota/camry,0.7,бензиновый аналог седан; стартовый MSRP без destination
+US,petrol_car_price,Toyota_Camry_starting_MSRP,2023,26320,USD,https://www.carji.net/toyota/camry,0.7,бензиновый аналог седан; стартовый MSRP без destination
+US,petrol_car_price,Toyota_Camry_starting_MSRP,2024,26420,USD,https://www.carji.net/toyota/camry,0.7,бензиновый аналог седан; стартовый MSRP без destination
+US,petrol_car_price,Toyota_Camry_starting_MSRP,2025,28700,USD,https://www.carji.net/toyota/camry,0.7,бензиновый аналог седан; стартовый MSRP без destination; 2025 Camry только гибрид - аналог уже не чистый бензин
+JP,ev_price,Nissan_Sakura_starting,2022,2333100,JPY,https://insideevs.com/news/587101/nissan-mitsubishi-debut-sakura-ekx-electric-kei-cars-japan/,0.85,с 10% налогом до субсидий; батарея 20 kWh WLTC 180 км
+JP,ev_price,Mitsubishi_eK_X_EV_starting,2022,2398000,JPY,https://insideevs.com/news/587101/nissan-mitsubishi-debut-sakura-ekx-electric-kei-cars-japan/,0.85,с налогом до субсидий
+JP,ev_price,BYD_Dolphin_standard_starting,2023,3630000,JPY,https://cnevpost.com/2023/09/20/byd-launches-dolphin-in-japan/,0.85,Dolphin standard; long-range 4070000
+JP,ev_price,BYD_Dolphin_long_range,2023,4070000,JPY,https://cnevpost.com/2023/09/20/byd-launches-dolphin-in-japan/,0.85,
+JP,ev_price,BYD_Atto3_starting,2023,4400000,JPY,https://cnevpost.com/2023/09/20/byd-launches-dolphin-in-japan/,0.85,Atto 3 с 31.01.2023
+JP,ev_price,Nissan_Leaf_lowest_list_Japan,2020,3326400,JPY,https://carimports.mw/car/bSUpcQb122MbBy/NISSAN/LEAF/2024/,0.65,manufacturer list price when new Japan; S релиз 2020.8
+JP,ev_price,Nissan_Leaf_lowest_list_Japan,2021,3326400,JPY,https://carimports.mw/car/bSUpcQb122MbBy/NISSAN/LEAF/2024/,0.65,manufacturer list price when new Japan; S релиз 2021.5; X 3825800
+JP,ev_price,Nissan_Leaf_lowest_list_Japan,2022,3709200,JPY,https://carimports.mw/car/bSUpcQb122MbBy/NISSAN/LEAF/2024/,0.65,manufacturer list price when new Japan; X релиз 2022.4; с дек 2022 X 4081000 - рост внутри года
+JP,ev_price,Nissan_Leaf_lowest_list_Japan,2023,4081000,JPY,https://carimports.mw/car/bSUpcQb122MbBy/NISSAN/LEAF/2024/,0.65,manufacturer list price when new Japan; X релиз 2022.12 действовал в 2023; дек 2023 X V Selection 90th 4412100
+JP,ev_price,Nissan_Leaf_lowest_list_Japan,2024,4412100,JPY,https://carimports.mw/car/bSUpcQb122MbBy/NISSAN/LEAF/2024/,0.65,manufacturer list price when new Japan; X V Selection 90th Anniversary релиз 2023.12
+JP,ev_price,Toyota_bZ4X_G_FWD_pre_oct2025,2025,5522000,JPY,https://www.jpchecker.com/blogs/view/toyota-bz4x-grade-guide-2026-g-vs-z-explained-plus-the-new-bz4x-touring,0.75,цена до обновления 09.10.2025; после G FWD 4800000 Z FWD 5500000 Z AWD 6000000 с налогом
+JP,ev_price,Toyota_bZ4X_G_FWD_post_oct2025,2025,4800000,JPY,https://www.jpchecker.com/blogs/view/toyota-bz4x-grade-guide-2026-g-vs-z-explained-plus-the-new-bz4x-touring,0.75,после обновления окт 2025; снижение 500-700 тыс по линейке
+JP,ev_price,Toyota_bZ4X_Z_FWD_pre_oct2025,2024,6022000,JPY,https://www.jpchecker.com/blogs/view/toyota-bz4x-grade-guide-2026-g-vs-z-explained-plus-the-new-bz4x-touring,0.6,до-обновленческая цена как действовавшая до окт 2025; год отнесен условно к 2024
+JP,petrol_car_price,Nissan_Dayz_S_petrol_kei,2019,1273320,JPY,https://carimports.co.zw/car/bXcoZGVAzMCpOY/NISSAN/DAYZ/2020/,0.65,бензиновый kei-аналог Sakura; manufacturer list; S релиз 2019.3
+JP,petrol_car_price,Nissan_Dayz_S_petrol_kei,2020,1327700,JPY,https://carimports.co.zw/car/bXcoZGVAzMCpOY/NISSAN/DAYZ/2020/,0.65,бензиновый kei-аналог Sakura; manufacturer list; S релиз 2020.8
+JP,petrol_car_price,Nissan_Dayz_S_petrol_kei,2022,1332100,JPY,https://carimports.co.zw/car/bXcoZGVAzMCpOY/NISSAN/DAYZ/2020/,0.65,бензиновый kei-аналог Sakura; manufacturer list; S релиз 2022.9
+JP,petrol_car_price,Nissan_Dayz_S_petrol_kei,2023,1437700,JPY,https://carimports.co.zw/car/bXcoZGVAzMCpOY/NISSAN/DAYZ/2020/,0.65,бензиновый kei-аналог Sakura; manufacturer list; S релиз 2023.9
+US,petrol_price,regular_gasoline_annual_avg,2018,2.719,USD_per_gallon,https://fred.stlouisfed.org/data/GASREGA?utm_source=chatgpt.com,0.9,EIA via FRED GASREGA annual regular all formulations
+US,petrol_price,regular_gasoline_annual_avg,2019,2.604,USD_per_gallon,https://fred.stlouisfed.org/data/GASREGA?utm_source=chatgpt.com,0.9,EIA via FRED GASREGA annual regular all formulations
+US,petrol_price,regular_gasoline_annual_avg,2020,2.168,USD_per_gallon,https://fred.stlouisfed.org/data/GASREGA?utm_source=chatgpt.com,0.9,EIA via FRED GASREGA annual regular all formulations
+US,petrol_price,regular_gasoline_annual_avg,2021,3.008,USD_per_gallon,https://fred.stlouisfed.org/data/GASREGA?utm_source=chatgpt.com,0.9,EIA via FRED GASREGA annual regular all formulations
+US,petrol_price,regular_gasoline_annual_avg,2022,3.951,USD_per_gallon,https://fred.stlouisfed.org/data/GASREGA?utm_source=chatgpt.com,0.9,EIA via FRED GASREGA annual regular all formulations
+US,petrol_price,regular_gasoline_annual_avg,2023,3.519,USD_per_gallon,https://fred.stlouisfed.org/data/GASREGA?utm_source=chatgpt.com,0.9,EIA via FRED GASREGA annual regular all formulations
+US,petrol_price,regular_gasoline_annual_avg,2024,3.304,USD_per_gallon,https://fred.stlouisfed.org/data/GASREGA?utm_source=chatgpt.com,0.9,EIA via FRED GASREGA annual regular all formulations
+US,petrol_price,regular_gasoline_annual_avg,2025,3.097,USD_per_gallon,https://fred.stlouisfed.org/data/GASREGA?utm_source=chatgpt.com,0.9,EIA via FRED GASREGA annual regular all formulations
+US,electricity_price,residential_avg,2018,12.87,US_cents_per_kWh,https://www.eia.gov/electricity/Annual/table.php?t=epa_02_04.html,0.3,только сниппет EIA Electric Power Annual; страница не открылась 429
+US,electricity_price,residential_avg,2019,13.01,US_cents_per_kWh,https://www.eia.gov/electricity/Annual/table.php?t=epa_02_04.html,0.3,только сниппет EIA Electric Power Annual; страница не открылась 429
+US,electricity_price,residential_avg,2020,13.15,US_cents_per_kWh,https://www.eia.gov/electricity/Annual/table.php?t=epa_02_04.html,0.3,только сниппет EIA Electric Power Annual; страница не открылась 429
+US,electricity_price,residential_avg,2021,13.66,US_cents_per_kWh,https://www.eia.gov/electricity/Annual/table.php?t=epa_02_04.html,0.3,только сниппет EIA Electric Power Annual; страница не открылась 429
+US,electricity_price,residential_avg,2022,15.04,US_cents_per_kWh,https://www.eia.gov/electricity/Annual/table.php?t=epa_02_04.html,0.3,только сниппет EIA Electric Power Annual; страница не открылась 429
+US,electricity_price,residential_avg,2023,16.0,US_cents_per_kWh,https://www.eia.gov/electricity/Annual/table.php?t=epa_02_04.html,0.3,только сниппет EIA Electric Power Annual; страница не открылась 429
+US,electricity_price,residential_avg,2024,16.48,US_cents_per_kWh,https://www.eia.gov/electricity/Annual/table.php?t=epa_02_04.html,0.3,только сниппет EIA Electric Power Annual; страница не открылась 429
+US,electricity_price,residential_avg,2025,17.23,US_cents_per_kWh,https://www.eia.gov/electricity/Annual/table.php?t=epa_02_04.html,0.3,только сниппет EIA Electric Power Annual; страница не открылась 429
+JP,petrol_price,regular_gasoline_annual_avg,2018,149.9,JPY_per_liter,https://fuel-prices.vallis.info/en/history.html,0.3,только сниппет ANRE/IEEJ via vallis; страница не открылась
+JP,petrol_price,regular_gasoline_annual_avg,2019,146.0,JPY_per_liter,https://fuel-prices.vallis.info/en/history.html,0.3,только сниппет ANRE/IEEJ via vallis; страница не открылась
+JP,petrol_price,regular_gasoline_annual_avg,2020,136.4,JPY_per_liter,https://fuel-prices.vallis.info/en/history.html,0.3,только сниппет ANRE/IEEJ via vallis; страница не открылась
+JP,petrol_price,regular_gasoline_annual_avg,2021,154.7,JPY_per_liter,https://fuel-prices.vallis.info/en/history.html,0.3,только сниппет ANRE/IEEJ via vallis; страница не открылась
+JP,petrol_price,regular_gasoline_annual_avg,2022,170.4,JPY_per_liter,https://fuel-prices.vallis.info/en/history.html,0.3,только сниппет ANRE/IEEJ via vallis; страница не открылась
+JP,petrol_price,regular_gasoline_annual_avg,2023,172.9,JPY_per_liter,https://fuel-prices.vallis.info/en/history.html,0.3,только сниппет ANRE/IEEJ via vallis; страница не открылась
+JP,petrol_price,regular_gasoline_annual_avg,2024,175.0,JPY_per_liter,https://fuel-prices.vallis.info/en/history.html,0.3,только сниппет ANRE/IEEJ via vallis; страница не открылась
+JP,petrol_price,regular_gasoline_annual_avg,2025,176.8,JPY_per_liter,https://fuel-prices.vallis.info/en/history.html,0.3,только сниппет ANRE/IEEJ via vallis; страница не открылась
+JP,electricity_price,household_October_Kansai_model,2021,26.6,JPY_per_kWh,https://olmack.com/countries/japan/,0.65,октябрьское значение модельного счета Kansai 260 kWh с налогом до субсидии; не годовое среднее по стране
+JP,electricity_price,household_October_Kansai_model,2022,28.83,JPY_per_kWh,https://olmack.com/countries/japan/,0.65,октябрьское значение модельного счета Kansai 260 kWh с налогом до субсидии; не годовое среднее по стране
+JP,electricity_price,household_October_Kansai_model,2023,27.14,JPY_per_kWh,https://olmack.com/countries/japan/,0.65,октябрьское значение модельного счета Kansai 260 kWh с налогом до субсидии; не годовое среднее по стране
+JP,electricity_price,household_October_Kansai_model,2024,29.48,JPY_per_kWh,https://olmack.com/countries/japan/,0.65,октябрьское значение модельного счета Kansai 260 kWh с налогом до субсидии; не годовое среднее по стране
+JP,electricity_price,household_October_Kansai_model,2025,29.97,JPY_per_kWh,https://olmack.com/countries/japan/,0.65,октябрьское значение модельного счета Kansai 260 kWh с налогом до субсидии; не годовое среднее по стране
+JP,electricity_price,household_avg,2018,,JPY_per_kWh,,0,не найдено годовое среднее на открытой странице за этот год
+JP,electricity_price,household_avg,2019,,JPY_per_kWh,,0,не найдено годовое среднее на открытой странице за этот год
+JP,electricity_price,household_avg,2020,,JPY_per_kWh,,0,не найдено годовое среднее на открытой странице за этот год
+JP,electricity_price,household_lighting_FY_avg_METI_snippet,2022,34.0,JPY_per_kWh,https://infohandle.net/2026/12/05/japan-electricity-basic-charge-zero-kwh/,0.3,только сниппет METI fiscal year; противоречит октябрьской модельной цене Kansai - другая методика
+JP,electricity_price,household_lighting_FY_avg_METI_snippet,2024,32.8,JPY_per_kWh,https://infohandle.net/2026/12/05/japan-electricity-basic-charge-zero-kwh/,0.3,только сниппет METI FY2024
+US,subsidy,federal_clean_vehicle_credit_max_new,2023,7500,USD,https://www.energy.gov/sites/default/files/2023-08/clean-vehicle-tax-credits_new-cars.pdf,0.9,IRA; полный 7500 или частичный 3750; MSRP кап 80000 SUV/пикап/вэн и 55000 остальные; MAGI 300k/225k/150k; финальная сборка Северная Америка; батарея >=7 kWh; с 01.01.2023
+US,subsidy,federal_clean_vehicle_credit_partial,2023,3750,USD,https://www.energy.gov/sites/default/files/2023-08/clean-vehicle-tax-credits_new-cars.pdf,0.9,половина за батарейные компоненты или критические минералы
+US,subsidy,federal_credit_used_EV_max,2024,4000,USD,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-markets-2,0.85,IEA: с начала 2024 мгновенная скидка в точке продажи до 7500 новый / 4000 б/у
+US,subsidy,federal_credit_new_point_of_sale,2024,7500,USD,https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-markets-2,0.85,eligible ~20 моделей из 110 в 2024 >половины продаж; лизинг commercial с 2023 без локального производства; почти половина EV в лизинг 2024; 27 штатов доп стимулы
+US,subsidy,home_charging_credit_max,2023,1000,USD,https://www.energy.gov/sites/default/files/2023-08/clean-vehicle-tax-credits_new-cars.pdf,0.85,кредит на домашнюю зарядку до 1000
+JP,subsidy,CEV_subsidy_max_BEV,2025,850000,JPY,https://kiraresearch.com/en/insights/automotive-japan-ev-transition-2027,0.75,METI 2025 via KIRA; программа 129.1 млрд JPY; до 850000 eligible BEV
+JP,subsidy,CEV_subsidy_kei_EV,2022,550000,JPY,https://insideevs.com/news/587101/nissan-mitsubishi-debut-sakura-ekx-electric-kei-cars-japan/,0.85,национальная субсидия Sakura и eK X EV 2022
+US,battery_life,modeled_life_moderate_climate_low,2024,12,years,https://theenergycollective.com/electric-cars/,0.75,NREL/AFDC моделируемый срок 12-15 лет умеренный климат; год строки условно 2024 обзора
+US,battery_life,modeled_life_moderate_climate_high,2024,15,years,https://theenergycollective.com/electric-cars/,0.75,NREL/AFDC
+US,battery_life,modeled_life_extreme_climate_low,2024,8,years,https://theenergycollective.com/electric-cars/,0.75,8-12 лет экстремальный климат
+US,battery_life,typical_warranty_years,2024,8,years,https://theenergycollective.com/electric-cars/,0.8,типичная гарантия 8 лет / 100000 миль
+US,battery_life,capacity_retention_3yr,2024,97,percent,https://theenergycollective.com/electric-cars/,0.75,Recurrent сохранение запаса хода через 3 года
+US,battery_life,capacity_retention_5yr,2024,95,percent,https://theenergycollective.com/electric-cars/,0.75,Recurrent через 5 лет
+US,battery_life,replacement_due_failure_avg,2024,2.5,percent,https://theenergycollective.com/electric-cars/,0.75,EPA/Recurrent замены из-за отказа вне крупных отзывов; <0.5% для model year 2016+
+US,residual_value,EV_avg_residual_5yr_iSeeCars,2023,50.9,percent_of_new,https://www.carexpert.com.au/car-news/how-much-more-electric-cars-depreciate-than-petrol-diesel-or-hybrids,0.8,iSeeCars продажи ноя2022-окт2023 обесценение EV 49.1% за 5 лет; рынок 38.8%
+US,residual_value,Tesla_Model_3_residual_5yr_iSeeCars,2023,57.1,percent_of_new,https://www.carexpert.com.au/car-news/how-much-more-electric-cars-depreciate-than-petrol-diesel-or-hybrids,0.8,обесценение Model 3 42.9%; Model X 49.9 Model S 55.5
+US,residual_value,market_avg_residual_5yr_iSeeCars,2023,61.2,percent_of_new,https://www.carexpert.com.au/car-news/how-much-more-electric-cars-depreciate-than-petrol-diesel-or-hybrids,0.8,средний рынок обесценение 38.8%
+US,residual_value,EV_residual_3yr,2024,,percent_of_new,,0,не найдено надежное 3-летнее среднее на открытой странице
+JP,residual_value,EV_residual_3yr,2024,,percent_of_new,,0,не найдено
+JP,residual_value,EV_residual_5yr,2024,,percent_of_new,,0,не найдено процент остаточной стоимости JP на открытой странице
+JP,sales_units,PHEV_sales_IEA_rounded_snippet,2018,23000,units,https://ycharts.com/indicators/japan_plug_in_hybrid_electric_vehicle_sales_cars,0.3,только сниппет IEA via YCharts округлено
+JP,sales_units,PHEV_sales_IEA_rounded_snippet,2019,18000,units,https://ycharts.com/indicators/japan_plug_in_hybrid_electric_vehicle_sales_cars,0.3,только сниппет IEA via YCharts округлено
+JP,sales_units,PHEV_sales_IEA_rounded_snippet,2020,15000,units,https://ycharts.com/indicators/japan_plug_in_hybrid_electric_vehicle_sales_cars,0.3,только сниппет IEA via YCharts округлено
+JP,sales_units,PHEV_sales_IEA_rounded_snippet,2021,23000,units,https://ycharts.com/indicators/japan_plug_in_hybrid_electric_vehicle_sales_cars,0.3,только сниппет IEA via YCharts округлено
+JP,sales_units,PHEV_sales_IEA_rounded_snippet,2022,38000,units,https://ycharts.com/indicators/japan_plug_in_hybrid_electric_vehicle_sales_cars,0.3,только сниппет IEA via YCharts округлено
+JP,sales_units,PHEV_sales_IEA_rounded_snippet,2023,52000,units,https://ycharts.com/indicators/japan_plug_in_hybrid_electric_vehicle_sales_cars,0.3,только сниппет IEA via YCharts округлено
+JP,sales_units,PHEV_sales_IEA_rounded_snippet,2024,43000,units,https://ycharts.com/indicators/japan_plug_in_hybrid_electric_vehicle_sales_cars,0.3,только сниппет IEA via YCharts округлено
+JP,sales_share,HEV_share,2018,,percent,,0,не найдено доля HEV JP 2018 на открытой странице
+JP,sales_share,HEV_share,2019,,percent,,0,не найдено с kei; без kei 38.94% только сниппет рабочего документа
+JP,sales_units,BYD_sales_Japan,2024,2200,units,https://evsworldwide.com/market-intelligence/japan,0.6,EVS: BYD продал >2200 авто в JP в 2024; значение нижняя граница
+JP,charging_target,METI_charging_target_2030,2025,300000,ports,https://evsworldwide.com/market-intelligence/japan,0.75,цель 300000 портов к 2030 включая 30000 публичных быстрых; старая цель 150000 в trade.gov/KIRA
+JP,charging_target,METI_charging_target_2030_old,2024,150000,chargers,https://www.trade.gov/country-commercial-guides/japan-automotive,0.8,trade.gov цель 150000 зарядок к 2030; противоречит обновленной 300000 - две строки

@@ -1,0 +1,320 @@
+city,category,item,value,unit,year,source_url,confidence,comment
+Dubai,population,total population,3355000,people,2019,https://www.zawya.com/en/economy/gcc/dubai-unemployment-rate-at-just-05-as-population-crosses-35mln-mark-ioropw9t,0.7,DSC figure reported by media
+Dubai,population,total population,3136400,people,2018,https://www.expatwoman.com/dubai/home/relocation-removals/dubais-population-now-over-31-million-residents,0.7,DSC infographic reported
+Dubai,share,Emirati citizens count,263450,people,2019,https://indubaimall.ae/what-race-is-dubai/,0.5,page cites Dubai Statistic Centre
+Dubai,share,Emirati citizens,8,percent,2020,https://indubaimall.ae/what-race-is-dubai/,0.5,citing DSC; end 2020 count 271500
+Dubai,share,natives,15,percent,2025,https://indubaimall.ae/what-race-is-dubai/,0.2,contradicts DSC based 8 percent
+Dubai,share,expatriates,85,percent,2025,https://indubaimall.ae/what-race-is-dubai/,0.2,media estimate
+Dubai,share,Indians,27,percent,2025,https://indubaimall.ae/what-race-is-dubai/,0.2,denominator wording ambiguous
+Dubai,share,Pakistanis,12,percent,2025,https://indubaimall.ae/what-race-is-dubai/,0.2,media estimate
+Dubai,share,Bangladeshis,7,percent,2025,https://indubaimall.ae/what-race-is-dubai/,0.2,media estimate
+Dubai,share,Filipinos,6,percent,2025,https://indubaimall.ae/what-race-is-dubai/,0.2,media estimate
+Dubai,sex,sex ratio,223,males per 100 females,2025,https://indubaimall.ae/what-race-is-dubai/,0.2,media estimate
+Dubai,age,age 25-44 share,58.5,percent,2025,https://indubaimall.ae/what-race-is-dubai/,0.2,media estimate
+Dubai,share,Emiratis,11,percent,,https://hajjency.com/which-nationality-is-majority-in-dubai/,0.2,undated agency page read 2026
+Dubai,share,Indians,27,percent,,https://hajjency.com/which-nationality-is-majority-in-dubai/,0.2,undated agency estimate
+Dubai,share,Pakistanis,12,percent,,https://hajjency.com/which-nationality-is-majority-in-dubai/,0.2,undated agency estimate
+Dubai,share,Bangladeshis,7,percent,,https://hajjency.com/which-nationality-is-majority-in-dubai/,0.2,undated agency estimate
+Dubai,share,Filipinos,5,percent,,https://hajjency.com/which-nationality-is-majority-in-dubai/,0.2,undated agency estimate
+Dubai,share,Emiratis,11-12,percent,,https://hajjency.com/what-nationality-are-people-in-dubai/,0.2,undated agency range
+Dubai,share,Indians,27-30,percent,,https://hajjency.com/what-nationality-are-people-in-dubai/,0.2,undated agency range
+Dubai,share,Pakistanis,10-12,percent,,https://hajjency.com/what-nationality-are-people-in-dubai/,0.2,undated agency range
+Dubai,share,Bangladeshis,7-9,percent,,https://hajjency.com/what-nationality-are-people-in-dubai/,0.2,undated agency range
+Dubai,share,Filipinos,5-7,percent,,https://hajjency.com/what-nationality-are-people-in-dubai/,0.2,undated agency range
+Dubai,share,Europeans and Westerners incl British,5-8,percent,,https://hajjency.com/what-nationality-are-people-in-dubai/,0.2,no British only split
+Dubai,share,Egyptians,4,percent,,https://hajjency.com/which-nationalities-are-most-in-dubai/,0.2,undated agency estimate
+Dubai,share,expatriates,85,percent,2025,https://geographyworlds.com/blog/population-of-dubai/,0.2,later estimate; no 2019 official nationality split
+Dubai,share,Emirati nationals,11-15,percent,2025,https://geographyworlds.com/blog/population-of-dubai/,0.2,contradicts DSC based share
+Dubai,share,Indians,30,percent,2025,https://geographyworlds.com/blog/population-of-dubai/,0.2,approx close to 30
+Dubai,share,Pakistanis,15,percent,2025,https://geographyworlds.com/blog/population-of-dubai/,0.2,later estimate
+Dubai,share,Bangladeshis,7.5,percent,2025,https://geographyworlds.com/blog/population-of-dubai/,0.2,later estimate
+Dubai,share,Filipinos,6,percent,2025,https://geographyworlds.com/blog/population-of-dubai/,0.2,later estimate
+Dubai,share,Arab expatriates,10-12,percent,2025,https://geographyworlds.com/blog/population-of-dubai/,0.2,Egypt Jordan Lebanon and others
+Dubai,share,Westerners incl British,3-4,percent,2025,https://geographyworlds.com/blog/population-of-dubai/,0.2,no British only split
+Dubai,sex,male share,71,percent,2025,https://geographyworlds.com/blog/population-of-dubai/,0.2,approx
+Dubai,share,Emiratis,12,percent,2025,https://immiguides.com/immigration-guides/dubai-uae/,0.2,geography ambiguous may be UAE
+Dubai,share,Indians,38,percent,2025,https://immiguides.com/immigration-guides/dubai-uae/,0.2,contradicts 27-30 estimates
+Dubai,share,Pakistanis,15,percent,2025,https://immiguides.com/immigration-guides/dubai-uae/,0.2,geography ambiguous
+Dubai,share,Bangladeshis,9,percent,2025,https://immiguides.com/immigration-guides/dubai-uae/,0.2,geography ambiguous
+Dubai,share,Filipinos,7,percent,2025,https://immiguides.com/immigration-guides/dubai-uae/,0.2,geography ambiguous
+Dubai,share,Egyptians,5,percent,2025,https://immiguides.com/immigration-guides/dubai-uae/,0.2,geography ambiguous
+Dubai,share,others,14,percent,2025,https://immiguides.com/immigration-guides/dubai-uae/,0.2,geography ambiguous
+Dubai,workforce_share,Indians,38,percent,,https://accel-hrconsulting.com/services/international-recruitment/,0.2,workforce table; denominator unclear
+Dubai,workforce_share,Pakistanis,12,percent,,https://accel-hrconsulting.com/services/international-recruitment/,0.2,workforce table
+Dubai,workforce_share,Filipinos,8,percent,,https://accel-hrconsulting.com/services/international-recruitment/,0.2,workforce table
+Dubai,workforce_share,Egyptians,6,percent,,https://accel-hrconsulting.com/services/international-recruitment/,0.2,workforce table
+Dubai,workforce_share,Bangladeshis,7,percent,,https://accel-hrconsulting.com/services/international-recruitment/,0.2,workforce table
+Dubai,workforce_share,European and American,5,percent,,https://accel-hrconsulting.com/services/international-recruitment/,0.2,workforce table
+Dubai,uae_context,Indians in UAE,2600000,people,2019,https://www.skillzme.com/uae-population-statistics-2019-infographics/,0.5,country not Dubai; over 2.6 million
+Dubai,uae_context,Pakistanis in UAE,1200000,people,2019,https://www.skillzme.com/uae-population-statistics-2019-infographics/,0.5,country not Dubai
+Dubai,uae_context,Emiratis in UAE,1080000,people,2019,https://www.skillzme.com/uae-population-statistics-2019-infographics/,0.5,country not Dubai
+Dubai,uae_context,Bangladeshis in UAE,700000,people,2019,https://www.skillzme.com/uae-population-statistics-2019-infographics/,0.5,country not Dubai
+Dubai,uae_context,Filipinos in UAE,535000,people,2019,https://www.skillzme.com/uae-population-statistics-2019-infographics/,0.5,country not Dubai
+Dubai,uae_context,male share UAE,69.5,percent,2019,https://www.skillzme.com/uae-population-statistics-2019-infographics/,0.5,country not Dubai
+Dubai,uae_context,expatriates UAE,88,percent,2018,https://www.skillzme.com/uae-population-statistics-2019-infographics/,0.5,over 88; country
+Dubai,uae_context,Emirati ethnic share UAE,11.6,percent,2015,https://www.indexmundi.com/united_arab_emirates/demographics_profile.html,0.5,CIA estimate; country; no Dubai split published
+Dubai,uae_context,Indian ethnic share UAE,38.2,percent,2015,https://www.indexmundi.com/united_arab_emirates/demographics_profile.html,0.5,CIA estimate; country
+Dubai,uae_context,Bangladeshi ethnic share UAE,9.5,percent,2015,https://www.indexmundi.com/united_arab_emirates/demographics_profile.html,0.5,CIA estimate; country
+Dubai,uae_context,Pakistani ethnic share UAE,9.4,percent,2015,https://www.indexmundi.com/united_arab_emirates/demographics_profile.html,0.5,CIA estimate; country
+Dubai,uae_context,Egyptian ethnic share UAE,10.2,percent,2015,https://www.indexmundi.com/united_arab_emirates/demographics_profile.html,0.5,CIA estimate; country
+Dubai,uae_context,Filipino ethnic share UAE,6.1,percent,2015,https://www.indexmundi.com/united_arab_emirates/demographics_profile.html,0.5,CIA estimate; country
+Dubai,uae_context,foreigners UAE,88.5,percent,2024,https://en.wikipedia.org/wiki/Demographics_of_the_United_Arab_Emirates,0.2,outside priority; latest breakdown found
+Dubai,uae_context,Indians UAE,37.96,percent,2024,https://en.wikipedia.org/wiki/Demographics_of_the_United_Arab_Emirates,0.2,country not Dubai
+Dubai,uae_context,Pakistanis UAE,16.72,percent,2024,https://en.wikipedia.org/wiki/Demographics_of_the_United_Arab_Emirates,0.2,country not Dubai
+Dubai,uae_context,Bangladeshis UAE,7.38,percent,2024,https://en.wikipedia.org/wiki/Demographics_of_the_United_Arab_Emirates,0.2,country not Dubai
+Dubai,uae_context,Filipinos UAE,6.1,percent,2024,https://en.wikipedia.org/wiki/Demographics_of_the_United_Arab_Emirates,0.2,country not Dubai
+Dubai,uae_context,Iranians UAE,4.72,percent,2024,https://en.wikipedia.org/wiki/Demographics_of_the_United_Arab_Emirates,0.2,country not Dubai
+Dubai,uae_context,Egyptians UAE,4.23,percent,2024,https://en.wikipedia.org/wiki/Demographics_of_the_United_Arab_Emirates,0.2,country not Dubai
+Dubai,share,British residents in UAE,240000,people,2018,https://www.luxhabitat.ae/the-journal/how-is-living-in-dubai-for-british-expats/,0.2,over 240000; UAE not Dubai only
+Dubai,share,British share of Dubai,,percent,2019,,0,не найдено
+Dubai,group_sex,Emirati male share,49.5,percent,2018,https://www.expatwoman.com/dubai/home/relocation-removals/dubais-population-now-over-31-million-residents,0.5,DSC data reported
+Dubai,sex,males total,2195480,people,2018,https://www.expatwoman.com/dubai/home/relocation-removals/dubais-population-now-over-31-million-residents,0.5,DSC data reported
+Dubai,sex,females total,940920,people,2018,https://www.expatwoman.com/dubai/home/relocation-removals/dubais-population-now-over-31-million-residents,0.5,DSC data reported
+Dubai,age,age 20-44 share,66.45,percent,2018,https://www.expatwoman.com/dubai/home/relocation-removals/dubais-population-now-over-31-million-residents,0.5,DSC data reported
+Dubai,language,English speakers,80,percent,2023,https://www.xydea.com/3560/what-languages-are-spoken-in-dubai/,0.2,overlap bilingual; outside priority
+Dubai,language,Arabic speakers,10,percent,2023,https://www.xydea.com/3560/what-languages-are-spoken-in-dubai/,0.2,approx
+Dubai,language,Hindi speakers,15,percent,2023,https://www.xydea.com/3560/what-languages-are-spoken-in-dubai/,0.2,approx
+Dubai,language,Urdu speakers,12,percent,2023,https://www.xydea.com/3560/what-languages-are-spoken-in-dubai/,0.2,approx
+Dubai,language,Tagalog speakers,5,percent,2023,https://www.xydea.com/3560/what-languages-are-spoken-in-dubai/,0.2,approx
+Dubai,language,Bengali speakers,3,percent,2023,https://www.xydea.com/3560/what-languages-are-spoken-in-dubai/,0.2,approx
+Dubai,language,Malayalam speakers,8,percent,2023,https://www.xydea.com/3560/what-languages-are-spoken-in-dubai/,0.2,approx
+Dubai,language,English proficient,80-85,percent,2025,https://www.milestoneloc.com/top-languages-spoken-in-dubai/,0.2,contradictory later estimate
+Dubai,language,Tagalog speakers count,819000,people,2025,https://www.milestoneloc.com/top-languages-spoken-in-dubai/,0.2,conflicts Filipino share estimates
+Dubai,group_occupation,Indians,trade/healthcare/engineering/technology,text,2025,https://indubaimall.ae/what-race-is-dubai/,0.2,qualitative
+Dubai,group_occupation,Pakistanis,construction/business/services,text,2025,https://indubaimall.ae/what-race-is-dubai/,0.2,qualitative
+Dubai,group_occupation,Bangladeshis,retail/hospitality/domestic work,text,2025,https://indubaimall.ae/what-race-is-dubai/,0.2,grouped with Filipinos and Nepalese on page
+Dubai,group_occupation,Filipinos,retail/hospitality/domestic work,text,2025,https://indubaimall.ae/what-race-is-dubai/,0.2,grouped on page
+Dubai,group_occupation,Egyptians,media/education/business,text,2025,https://indubaimall.ae/what-race-is-dubai/,0.2,Arab expats grouped
+Dubai,group_occupation,Emiratis,,text,2019,,0,не найдено
+Dubai,group_names_male,Indians,Aahva;Aadiv;Aarav;Aadvik;Aahan;Aakav;Ashvik;Atiksh;Bhuv;Bodhi;Charvik;Dasya;Daiwik;Darsh;Gian;Ivaan;Idhant;Jash;Kabir;Kahaan,names list,2019,https://indianexpress.com/article/parenting/family/100-baby-boy-and-baby-girl-names-of-2019/,0.2,editorial baby list India proxy
+Dubai,group_names_female,Indians,Anika;Aamya;Adah;Anaisha;Bandita;Chaitali;Chetana;Evanshi;Firaki;Gina;Ganika;Hiya;Ila;Ishanvi;Ira;Kaia;Kayra;Keya;Kimaya;Larisa,names list,2019,https://indianexpress.com/article/parenting/family/100-baby-boy-and-baby-girl-names-of-2019/,0.2,editorial baby list India proxy
+Dubai,group_surnames,Indians,Devi;Singh;Kumar;Das;Kaur;Ram;Yadav;Kumari;Lal;Bai;Khatun;Mandal;Ali;Sharma;Ray;Mondal;Khan;Sah;Patel;Prasad,names list,,https://forebears.io/india/surnames,0.2,India proxy; some are name elements
+Dubai,group_names_male,Pakistanis,Ahmed;Ali;Arham;Aryan;Awan;Awj;Ayaan;Aysar;Ayyubi;Cheragh;Darain;Dastageer;Faizan;Gulfaam;Guney;Hamza;Harnail;Hazeem;Huzaifa;Kachela,names list,,https://kidadl.com/name-inspiration/babies/best-pakistani-names-for-girls-and-boys,0.2,editorial list Pakistan proxy
+Dubai,group_names_female,Pakistanis,Alaya;Aleena;Anadia;Anaya;Ansharah;Aqidah;Aqsaa;Arafaa;Arfaana;Aroofa;Aroos;Arubiyyah;Ashofta;Asli;Atafah;Ateebah;Ateefah;Ateef;Ateera;Atfah,names list,,https://kidadl.com/name-inspiration/babies/best-pakistani-names-for-girls-and-boys,0.2,editorial list Pakistan proxy
+Dubai,group_surnames,Pakistanis,Khan;Ali;Hussain;Ahmad;Mohammad;Muhammad;Bakhash;Shah;Bibi;Ahmed;Allah;Iqbal;Ullah;Din;Nawaz;Akhtar;Abbas;Khaw;Mehmood;Aslam,names list,,https://forebears.io/pakistan/surnames,0.2,Pakistan proxy
+Dubai,group_names_male,Emiratis,Mohammad;Ahmad;Eisa;Majid;Tarek;Hamdan;Khalifa;Omar;Rashid;Ammar;Saif;Hussain;Hassan;Abdullah;Abdul Rahman;Faisal;Saeed;Sultan,names list,2018,https://gulfnews.com/lifestyle/arabic-names-carry-cultural-significance-1.661762,0.2,only 18 found on page
+Dubai,group_names_female,Emiratis,Fatima;Aisha;Maitha;Hind;Hessa;Afra;Mariam;Hamdah;Khadijah;Shamma;Asma;Mahrah;Khowla;Amnah;Ameenah;Athijah;Mouza;Azza,names list,2018,https://gulfnews.com/lifestyle/arabic-names-carry-cultural-significance-1.661762,0.2,only 18 found on page
+Dubai,group_surnames,Emiratis,Al Shehhi;Al Zaabi;Al Mansouri;Al Shamsi;Al Balushi;Al Mazroui;Al Zaheri;Al Taniji;Al Khatiri;Al Habsi;Al Muhairi;Al Mazrouei;Al Qasimi;Al Nuaimi;Al Qubaisi;Al Rumaithi;Al Falasi,names list,2026,https://surnam.es/united-arab-emirates,0.2,Al family names selected from UAE resident list; 17 found
+Dubai,group_names_male,Bangladeshis,Ahmed;Rafiq;Arif;Shakil;Tanvir;Imran;Nabil;Farhan;Rahim;Sabbir;Mahir;Zubair;Ibrahim;Yusuf;Umar;Idris;Sulaiman;Aryan;Rafan;Ruhan,names list,,https://thestylishnames.com/boy-names/bangladeshi-boy-names,0.2,combined sections Bangladesh proxy
+Dubai,group_names_female,Bangladeshis,Fatema;Nusrat;Sadia;Riya;Tamanna;Shirin;Puja;Nazmun;Ayesha;Mitu;Sumaiya;Laboni;Maryam;Khadija;Aisha;Zainab;Hafsa;Zara;Nira;Aira,names list,,https://thestylishnames.com/boy-names/bangladeshi-boy-names,0.2,combined sections Bangladesh proxy
+Dubai,group_surnames,Bangladeshis,Akter;Islam;Khatun;Hossain;Rahman;Hasan;Ahmed;Begum;Khan;Uddin;Ali;Alam;Mia;Sultana;Hossen;Chowdhury;Haque;Rana;Miah;Akhter,names list,,https://forebears.io/bangladesh/surnames,0.2,Bangladesh proxy
+Dubai,group_names_male,Filipinos,Nathaniel;Jacob;Gabriel;Nathan;James;Ethan;Angelo;Ezekiel;Joshua;Matthew;Kyle;John Mark;Christian;Daniel;Liam;Noah;Jayden;Zion;Gabriel;Jacob,names list,2020,https://www.parenteam.com.ph/article/common-Filipino-names,0.2,PSA baby lists compiled; duplicates in yearly lists removed in comment only
+Dubai,group_names_female,Filipinos,Althea;Angel;Samantha;Princess;Nathalie;Sofia;Sophia;Angela;Andrea;Chloe;Jasmine;Alexa;Ashley;Janella;Zoey;Zia;Ayesha;Athena;Angel;Samantha,names list,2020,https://www.parenteam.com.ph/article/common-Filipino-names,0.2,PSA baby lists compiled
+Dubai,group_surnames,Filipinos,dela Cruz;Garcia;Reyes;Ramos;Mendoza;Santos;Flores;Gonzales;Bautista;Villanueva;Fernandez;Cruz;de Guzman;Lopez;Perez;Castillo;Francisco;Rivera;Aquino;Castro,names list,,https://forebears.io/philippines/surnames,0.2,Philippines proxy
+Dubai,group_names_male,Egyptians,Mohamed;Mahmoud;Ahmed;Youssef;Omar;Ali;Karim;Yassin;Amr;Sherif;Hany;Hossam;Hesham;Walid;Ashraf;Tamer;Ramy;Shady;Mazen;Seif,names list,2018,https://nomezo.com/egyptian-names/,0.2,Egypt proxy; Mohamed top 2018
+Dubai,group_names_female,Egyptians,Mariam;Malak;Farida;Habiba;Salma;Nour;Menna;Mennatallah;Heba;Noha;Ghada;Samar;Amany;Abeer;Inas;Fayza;Yousra;Reham;Manal;Nashwa,names list,2018,https://nomezo.com/egyptian-names/,0.2,Egypt proxy; Mariam top 2018
+Dubai,group_surnames,Egyptians,Mohamed;Ahmed;Ali;Hassan;Mahmoud;Ibrahim;Salah;Mostafa;Adel;Gamal;Saad;Sayed;Samir;Omar;Hussein;Kamal;Magdy;Salem;Saleh;Ramadan,names list,,https://forebears.io/egypt/surnames,0.2,Egypt proxy
+Dubai,group_language,Indians,Hindi/Malayalam/Tamil/Gujarati,text,2023,https://www.xydea.com/3560/what-languages-are-spoken-in-dubai/,0.2,city language table
+Dubai,group_language,Pakistanis,Urdu/Punjabi,text,,https://hajjency.com/which-nationality-is-majority-in-dubai/,0.2,qualitative
+Dubai,group_language,Emiratis,Gulf Arabic,text,2023,https://www.xydea.com/3560/what-languages-are-spoken-in-dubai/,0.2,Khaleeji dialect
+Dubai,group_language,Bangladeshis,Bengali,text,2023,https://www.xydea.com/3560/what-languages-are-spoken-in-dubai/,0.2,city language table
+Dubai,group_language,Filipinos,Tagalog,text,2023,https://www.xydea.com/3560/what-languages-are-spoken-in-dubai/,0.2,city language table
+Dubai,group_language,Egyptians,Egyptian Arabic,text,2023,https://www.xydea.com/3560/what-languages-are-spoken-in-dubai/,0.2,second Arabic dialect on page
+Dubai,group_english,Indians,,percent,2019,,0,не найдено
+Dubai,group_english,Pakistanis,,percent,2019,,0,не найдено
+Dubai,group_english,Emiratis,,percent,2019,,0,не найдено
+Dubai,group_english,Bangladeshis,,percent,2019,,0,не найдено
+Dubai,group_english,Filipinos,,percent,2019,,0,не найдено
+Dubai,group_english,Egyptians,,percent,2019,,0,не найдено
+Dubai,age,average age all,33,years,,https://dubaiexpathub.com/living/dubai-facts,0.2,approx; year unclear
+Dubai,group_age,Indians,,years,2019,,0,не найдено
+Dubai,group_age,Pakistanis,,years,2019,,0,не найдено
+Dubai,group_age,Emiratis,,years,2019,,0,не найдено
+Dubai,group_age,Bangladeshis,,years,2019,,0,не найдено
+Dubai,group_age,Filipinos,,years,2019,,0,не найдено
+Dubai,group_age,Egyptians,,years,2019,,0,не найдено
+Dubai,group_sex,Indian male share,,percent,2019,,0,не найдено
+Dubai,group_sex,Pakistani male share,,percent,2019,,0,не найдено
+Dubai,group_sex,Bangladeshi male share,,percent,2019,,0,не найдено
+Dubai,group_sex,Filipino male share,,percent,2019,,0,не найдено
+Dubai,group_sex,Egyptian male share,,percent,2019,,0,не найдено
+Dubai,group_housing,Indians own housing,,percent,2019,,0,не найдено
+Dubai,group_housing,Pakistanis own housing,,percent,2019,,0,не найдено
+Dubai,group_housing,Emiratis own housing,,percent,2019,,0,не найдено
+Dubai,group_housing,Bangladeshis own housing,,percent,2019,,0,не найдено
+Dubai,group_housing,Filipinos own housing,,percent,2019,,0,не найдено
+Dubai,group_housing,Egyptians own housing,,percent,2019,,0,не найдено
+London,share,non-UK-born,37,percent,2019,https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/ukpopulationbycountryofbirthandnationality/2019,1.0,ONS APS official
+London,share,non-British nationals,22,percent,2019,https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/ukpopulationbycountryofbirthandnationality/2019,1.0,ONS APS official
+London,share,UK-born,63,percent,2019,https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/ukpopulationbycountryofbirthandnationality/2019,0.7,derived complement
+London,share,British nationals,78,percent,2019,https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/ukpopulationbycountryofbirthandnationality/2019,0.7,derived complement
+London,share,foreign-born,37.7,percent,2017,https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,0.7,APS; detailed table year only
+London,share,EU-born,12,percent,2017,https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,0.7,APS
+London,share,non-EU-born,26,percent,2017,https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,0.7,APS
+London,country_of_birth,India,300000,people,2017,https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,0.7,9 percent of foreign-born
+London,country_of_birth,Poland,177000,people,2017,https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,0.7,5 percent of foreign-born
+London,country_of_birth,Bangladesh,154000,people,2017,https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,0.7,5 percent of foreign-born
+London,country_of_birth,Romania,153000,people,2017,https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,0.7,5 percent of foreign-born
+London,country_of_birth,Pakistan,127000,people,2017,https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,0.7,4 percent of foreign-born
+London,ethnic_share,White British,36.8,percent,2021,https://en.wikipedia.org/wiki/Ethnic_groups_in_London,0.5,census table; nearest ethnic census to 2019
+London,ethnic_share,White Other,14.7,percent,2021,https://en.wikipedia.org/wiki/Ethnic_groups_in_London,0.5,census table
+London,ethnic_share,Black African,7.9,percent,2021,https://en.wikipedia.org/wiki/Ethnic_groups_in_London,0.5,census table
+London,ethnic_share,Indian,7.5,percent,2021,https://en.wikipedia.org/wiki/Ethnic_groups_in_London,0.5,census table
+London,ethnic_share,Other Asian,4.6,percent,2021,https://en.wikipedia.org/wiki/Ethnic_groups_in_London,0.5,census table
+London,ethnic_share,Black Caribbean,3.9,percent,2021,https://en.wikipedia.org/wiki/Ethnic_groups_in_London,0.5,census table
+London,ethnic_share,Bangladeshi,3.7,percent,2021,https://en.wikipedia.org/wiki/Ethnic_groups_in_London,0.5,census table
+London,ethnic_share,Pakistani,3.3,percent,2021,https://en.wikipedia.org/wiki/Ethnic_groups_in_London,0.5,census table
+London,ethnic_share,White Irish,1.8,percent,2021,https://en.wikipedia.org/wiki/Ethnic_groups_in_London,0.5,census table
+London,ethnic_share,Chinese,1.7,percent,2021,https://en.wikipedia.org/wiki/Ethnic_groups_in_London,0.5,census table
+London,ethnic_share,Arab,1.6,percent,2021,https://en.wikipedia.org/wiki/Ethnic_groups_in_London,0.5,census table
+London,language,English main language,78.4,percent,2021,https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/language/bulletins/languageenglandandwales/census2021/pdf,0.7,ONS census; age 3 plus
+London,language,Romanian main language,1.9,percent,2021,https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/language/bulletins/languageenglandandwales/census2021/pdf,0.7,ONS census
+London,language,Spanish main language count,117457,people,2021,https://londonwebcam.co.uk/blog/most-spoken-languages-in-london/,0.2,citing ONS TS024
+London,language,Polish main language count,112068,people,2021,https://londonwebcam.co.uk/blog/most-spoken-languages-in-london/,0.2,citing ONS TS024
+London,language,Bengali main language count,101975,people,2021,https://londonwebcam.co.uk/blog/most-spoken-languages-in-london/,0.2,with Sylheti and Chatgaya
+London,language,Portuguese main language count,94205,people,2021,https://londonwebcam.co.uk/blog/most-spoken-languages-in-london/,0.2,citing ONS TS024
+London,language,Gujarati main language count,82610,people,2021,https://londonwebcam.co.uk/blog/most-spoken-languages-in-london/,0.2,citing ONS TS024
+London,language,Panjabi main language count,74205,people,2021,https://londonwebcam.co.uk/blog/most-spoken-languages-in-london/,0.2,citing ONS TS024
+London,language,Arabic main language count,72102,people,2021,https://londonwebcam.co.uk/blog/most-spoken-languages-in-london/,0.2,citing ONS TS024
+London,housing,all households own home,47,percent,2021,https://positivemoney.org/uk/update/how-does-the-housing-crisis-affect-different-ethnic-groups-in-london/,0.5,census analysis
+London,group_housing,White British own home,59,percent,2021,https://positivemoney.org/uk/update/how-does-the-housing-crisis-affect-different-ethnic-groups-in-london/,0.5,census analysis
+London,group_housing,Indian own home,66,percent,2021,https://positivemoney.org/uk/update/how-does-the-housing-crisis-affect-different-ethnic-groups-in-london/,0.5,census analysis
+London,group_housing,Bangladeshi own home,28,percent,2021,https://positivemoney.org/uk/update/how-does-the-housing-crisis-affect-different-ethnic-groups-in-london/,0.5,census analysis
+London,group_housing,Black African own home,20,percent,2021,https://positivemoney.org/uk/update/how-does-the-housing-crisis-affect-different-ethnic-groups-in-london/,0.5,about 20
+London,group_housing,Black Caribbean own home,35,percent,2021,https://positivemoney.org/uk/update/how-does-the-housing-crisis-affect-different-ethnic-groups-in-london/,0.5,census analysis
+London,group_housing,Pakistani own home,48,percent,2021,https://positivemoney.org/uk/update/how-does-the-housing-crisis-affect-different-ethnic-groups-in-london/,0.5,census analysis
+London,group_housing,Chinese own home,57,percent,2021,https://positivemoney.org/uk/update/how-does-the-housing-crisis-affect-different-ethnic-groups-in-london/,0.5,census analysis
+London,group_housing,White Other own home England,30,percent,2018,https://www.ethnicity-facts-figures.service.gov.uk/housing/owning-and-renting/home-ownership/3.1/,0.5,England not London; 2016-2018 average
+London,age,White median age England and Wales,43,years,2021,https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/ethnicity/articles/ethnicgroupbyageandsexenglandandwales/latest,0.5,country region proxy
+London,age,overall median age England and Wales,40,years,2021,https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/ethnicity/articles/ethnicgroupbyageandsexenglandandwales/latest,0.5,country proxy
+London,sex,Black female share England and Wales,52.6,percent,2021,https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/ethnicity/articles/ethnicgroupbyageandsexenglandandwales/latest,0.5,high level Black group
+London,sex,Chinese female share England and Wales,55.2,percent,2021,https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/ethnicity/articles/ethnicgroupbyageandsexenglandandwales/latest,0.5,country proxy
+London,ethnic_share,White British England and Wales,74.4,percent,2021,https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/ethnicity/articles/ethnicgroupbyageandsexenglandandwales/latest,0.5,country proxy
+London,occupation,foreign-born retail workers,245000,people,2017,https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,0.7,APS
+London,occupation,foreign-born health and social work,237000,people,2017,https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,0.7,APS
+London,occupation,foreign-born professional scientific technical,224000,people,2017,https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,0.7,APS
+London,occupation,foreign-born hospitality,183000,people,2017,https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,0.7,APS
+London,occupation,foreign-born construction,173000,people,2017,https://migrationobservatory.ox.ac.uk/wp-content/uploads/2018/12/Migration-Observatory-Regional-Profile-London.pdf,0.7,APS
+London,group_names_male,White British,Oliver;George;Noah;Arthur;Harry;Leo;Muhammad;Jack;Charlie;Oscar;Jacob;Henry;Thomas;Freddie;Alfie;Theo;William;Theodore;Archie;Joshua,names list,2019,https://www.ok.co.uk/lifestyle/baby-names-most-popular-2019-22580072,0.2,ONS England Wales baby names via media; not ethnic specific
+London,group_names_female,White British,Olivia;Amelia;Isla;Ava;Mia;Isabella;Sophia;Grace;Lily;Freya;Emily;Ivy;Ella;Rosie;Evie;Florence;Poppy;Charlotte;Willow;Evelyn,names list,2019,https://www.ok.co.uk/lifestyle/baby-names-most-popular-2019-22580072,0.2,ONS England Wales baby names via media
+London,group_surnames,White British,Smith;Jones;Williams;Brown;Taylor;Davies;Wilson;Evans;Thomas;Johnson;Roberts;Walker;Wright;Robinson;Thompson;White;Hughes;Patel;Edwards;Green,names list,2026,https://surnam.es/united-kingdom,0.2,UK proxy
+London,group_names_male,White Other Polish proxy,Jan;Piotr;Andrzej;Wojciech;Stanislaw;Kazimierz;Krzysztof;Tomasz;Grzegorz;Antoni;Aleksander,names list,,https://www.namegeneratorcentral.com/polish-name-generator,0.2,only 11 male names extracted; Polish proxy
+London,group_names_female,White Other Polish proxy,Anna;Maria;Katarzyna;Zuzanna;Julia;Maja;Agnieszka;Genowefa;Malgorzata;Jadwiga;Pola;Bogna,names list,,https://www.namegeneratorcentral.com/polish-name-generator,0.2,only 12 female names extracted
+London,group_surnames,White Other Polish proxy,Nowak;Kowalski;Wisniewski;Wojcik;Kowalczyk;Kaminski;Lewandowski;Zielinski;Wozniak;Szymanski;Dabrowski;Kozlowski;Mazur;Jankowski;Kwiatkowski;Wojciechowski;Krawczyk;Kaczmarek;Piotrowski;Grabowski,names list,2025,https://surnames.behindthename.com/top/lists/poland-masculine,0.2,Poland masculine forms
+London,group_names_male,Black African Nigerian proxy,Musa;Abubakar;Adebowale;Chinedu;Chinua;Emeka;Ibrahim;Muhammadu;Ola;Olufela;Oluwa;Sani;Tunde;Umar;Yusuf;Ade;Adebayo;Adebola;Ademola;Adeniyi,names list,,https://www.peanut-app.io/blog/nigerian-baby-names,0.2,editorial list; Nigerian proxy
+London,group_names_female,Black African Nigerian proxy,Adaku;Adanna;Aisha;Amina;Chiamaka;Chioma;Fadekemi;Fatima;Ngozi;Sade;Aanu;Abebi;Abeni;Abike;Abosede;Adaego;Adaeze;Adamma;Adaobi;Adaora,names list,,https://www.peanut-app.io/blog/nigerian-baby-names,0.2,editorial list; Nigerian proxy
+London,group_surnames,Black African Nigerian proxy,Ibrahim;Abubakar;Aliyu;Mohammed;Abdullahi;Musa;Usman;Akpan;Adamu;Bello;Yusuf;Sunday;Muhammed;Isah;Umar;Sani;John;Salisu;Lawal;Udo,names list,2026,https://surnam.es/nigeria,0.2,Nigeria proxy
+London,group_names_male,Indian,Aahva;Aadiv;Aarav;Aadvik;Aahan;Aakav;Ashvik;Atiksh;Bhuv;Bodhi;Charvik;Dasya;Daiwik;Darsh;Gian;Ivaan;Idhant;Jash;Kabir;Kahaan,names list,2019,https://indianexpress.com/article/parenting/family/100-baby-boy-and-baby-girl-names-of-2019/,0.2,India proxy
+London,group_names_female,Indian,Anika;Aamya;Adah;Anaisha;Bandita;Chaitali;Chetana;Evanshi;Firaki;Gina;Ganika;Hiya;Ila;Ishanvi;Ira;Kaia;Kayra;Keya;Kimaya;Larisa,names list,2019,https://indianexpress.com/article/parenting/family/100-baby-boy-and-baby-girl-names-of-2019/,0.2,India proxy
+London,group_surnames,Indian,Devi;Singh;Kumar;Das;Kaur;Ram;Yadav;Kumari;Lal;Bai;Khatun;Mandal;Ali;Sharma;Ray;Mondal;Khan;Sah;Patel;Prasad,names list,,https://forebears.io/india/surnames,0.2,India proxy
+London,group_names_male,Bangladeshi,Ahmed;Rafiq;Arif;Shakil;Tanvir;Imran;Nabil;Farhan;Rahim;Sabbir;Mahir;Zubair;Ibrahim;Yusuf;Umar;Idris;Sulaiman;Aryan;Rafan;Ruhan,names list,,https://thestylishnames.com/boy-names/bangladeshi-boy-names,0.2,Bangladesh proxy
+London,group_names_female,Bangladeshi,Fatema;Nusrat;Sadia;Riya;Tamanna;Shirin;Puja;Nazmun;Ayesha;Mitu;Sumaiya;Laboni;Maryam;Khadija;Aisha;Zainab;Hafsa;Zara;Nira;Aira,names list,,https://thestylishnames.com/boy-names/bangladeshi-boy-names,0.2,Bangladesh proxy
+London,group_surnames,Bangladeshi,Akter;Islam;Khatun;Hossain;Rahman;Hasan;Ahmed;Begum;Khan;Uddin;Ali;Alam;Mia;Sultana;Hossen;Chowdhury;Haque;Rana;Miah;Akhter,names list,,https://forebears.io/bangladesh/surnames,0.2,Bangladesh proxy
+London,group_language,White British,English,text,2021,https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/language/bulletins/languageenglandandwales/census2021/pdf,0.2,city main language context
+London,group_language,White Other,Polish/Romanian/Spanish/Portuguese,text,2021,https://londonwebcam.co.uk/blog/most-spoken-languages-in-london/,0.2,city language counts
+London,group_language,Black African,English/Yoruba/Igbo/Hausa,text,,https://www.peanut-app.io/blog/nigerian-baby-names,0.2,Nigerian proxy qualitative
+London,group_language,Indian,Gujarati/Panjabi/Hindi,text,2021,https://londonwebcam.co.uk/blog/most-spoken-languages-in-london/,0.2,city language counts
+London,group_language,Bangladeshi,Bengali/Sylheti,text,2021,https://londonwebcam.co.uk/blog/most-spoken-languages-in-london/,0.2,city language counts
+London,group_english,White British,,percent,2019,,0,не найдено
+London,group_english,White Other,,percent,2019,,0,не найдено
+London,group_english,Black African,,percent,2019,,0,не найдено
+London,group_english,Indian,,percent,2019,,0,не найдено
+London,group_english,Bangladeshi,,percent,2019,,0,не найдено
+London,group_age,White British,,years,2019,,0,не найдено
+London,group_age,White Other,,years,2019,,0,не найдено
+London,group_age,Black African,,years,2019,,0,не найдено
+London,group_age,Indian,,years,2019,,0,не найдено
+London,group_age,Bangladeshi,,years,2019,,0,не найдено
+London,group_sex,White British male share,,percent,2019,,0,не найдено
+London,group_sex,White Other male share,,percent,2019,,0,не найдено
+London,group_sex,Black African male share,,percent,2019,,0,не найдено
+London,group_sex,Indian male share,,percent,2019,,0,не найдено
+London,group_sex,Bangladeshi male share,,percent,2019,,0,не найдено
+London,group_occupation,White British,,text,2019,,0,не найдено
+London,group_occupation,White Other,,text,2019,,0,не найдено
+London,group_occupation,Black African,,text,2019,,0,не найдено
+London,group_occupation,Indian,,text,2019,,0,не найдено
+London,group_occupation,Bangladeshi,,text,2019,,0,не найдено
+New York,population,total population,8336817,people,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,NYU Furman ACS based
+New York,share,foreign-born,36.2,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,ACS based
+New York,ethnic_share,White,31.9,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,overlap note on page
+New York,ethnic_share,Hispanic,29.1,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,ACS based
+New York,ethnic_share,Black,24.7,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,overlap note on page
+New York,ethnic_share,Asian,14.4,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,ACS based
+New York,group_foreign,Asian foreign-born within group,70.6,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,ACS based
+New York,group_foreign,Black foreign-born within group,31.5,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,ACS based
+New York,group_foreign,Hispanic foreign-born within group,39.1,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,ACS based
+New York,group_foreign,White foreign-born within group,21.5,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,ACS based
+New York,group_housing,White homeownership,41.2,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,ACS based
+New York,group_housing,Asian homeownership,42.2,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,ACS based
+New York,group_housing,Black homeownership,26.6,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,ACS based
+New York,group_housing,Hispanic homeownership,15.9,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,ACS based
+New York,housing,all homeownership,31.9,percent,2019,https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2020/citywide-data/,0.7,ACS based
+New York,ethnic_share,Asian Pacific Islander,14.3,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,Mayor Office ACS PUMS
+New York,immigrant_group,Chinese share of API immigrants,49.4,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,count 417654
+New York,immigrant_group,Asian Indian share of API immigrants,18.0,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,count 151863
+New York,immigrant_group,Korean share of API immigrants,6.6,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,count 55637
+New York,immigrant_group,Filipino share of API immigrants,6.4,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,count 54295
+New York,immigrant_group,Bangladeshi share of API immigrants,6.3,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,count 53291
+New York,immigrant_group,Pakistani share of API immigrants,4.0,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,count 34037
+New York,group_age,API immigrants median age,47,years,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,median not mean
+New York,group_sex,Filipino immigrant female share,61,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,male approx 39 derived
+New York,group_sex,Pakistani immigrant female share,43,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,male approx 57 derived
+New York,group_english,Chinese immigrant limited English,76,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,LEP share
+New York,group_english,Filipino immigrant limited English,27,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,LEP share
+New York,group_occupation,API professional managerial,36,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,immigrant workers
+New York,group_occupation,API service sales,35,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,immigrant workers
+New York,group_housing,API immigrants in owned home,45,percent,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,1.0,owned home residence
+New York,country_of_birth,Dominican Republic share foreign-born,13.7,percent,2015,https://comptroller.nyc.gov/reports/our-immigrant-population-helps-power-nyc-economy/,0.7,ACS 2015; 2019 table not opened
+New York,country_of_birth,China share foreign-born,10.0,percent,2015,https://comptroller.nyc.gov/reports/our-immigrant-population-helps-power-nyc-economy/,0.7,ACS 2015
+New York,country_of_birth,Jamaica share foreign-born,5.6,percent,2015,https://comptroller.nyc.gov/reports/our-immigrant-population-helps-power-nyc-economy/,0.7,ACS 2015
+New York,country_of_birth,Mexico share foreign-born,5.4,percent,2015,https://comptroller.nyc.gov/reports/our-immigrant-population-helps-power-nyc-economy/,0.7,ACS 2015
+New York,country_of_birth,Guyana share foreign-born,4.2,percent,2015,https://comptroller.nyc.gov/reports/our-immigrant-population-helps-power-nyc-economy/,0.7,ACS 2015
+New York,country_of_birth,Ecuador share foreign-born,4.2,percent,2015,https://comptroller.nyc.gov/reports/our-immigrant-population-helps-power-nyc-economy/,0.7,ACS 2015
+New York,country_of_birth,Haiti share foreign-born,2.8,percent,2015,https://comptroller.nyc.gov/reports/our-immigrant-population-helps-power-nyc-economy/,0.7,ACS 2015
+New York,country_of_birth,India share foreign-born,2.7,percent,2015,https://comptroller.nyc.gov/reports/our-immigrant-population-helps-power-nyc-economy/,0.7,ACS 2015
+New York,country_of_birth,Trinidad and Tobago share foreign-born,2.7,percent,2015,https://comptroller.nyc.gov/reports/our-immigrant-population-helps-power-nyc-economy/,0.7,ACS 2015
+New York,country_of_birth,Bangladesh share foreign-born,2.5,percent,2015,https://comptroller.nyc.gov/reports/our-immigrant-population-helps-power-nyc-economy/,0.7,ACS 2015
+New York,share,foreign-born count,3315519,people,2015,https://comptroller.nyc.gov/reports/our-immigrant-population-helps-power-nyc-economy/,0.7,ACS 2015
+New York,ethnic_share,non-Hispanic White,30.9,percent,2020,https://en.wikipedia.org/wiki/Race_and_ethnicity_in_New_York_City,0.5,census table via wiki
+New York,ethnic_share,Hispanic,28.3,percent,2020,https://en.wikipedia.org/wiki/Race_and_ethnicity_in_New_York_City,0.5,page also shows 28.7 elsewhere
+New York,ethnic_share,Black,20.2,percent,2020,https://en.wikipedia.org/wiki/Race_and_ethnicity_in_New_York_City,0.5,census table via wiki
+New York,ethnic_share,Asian,15.6,percent,2020,https://en.wikipedia.org/wiki/Race_and_ethnicity_in_New_York_City,0.5,census table via wiki
+New York,language,speak only English,51.4,percent,2018,http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,0.7,ACS age 5 plus
+New York,language,other language at home,48.6,percent,2018,http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,0.7,ACS age 5 plus
+New York,language,Spanish share of other language,49.2,percent,2018,http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,0.7,count 1879960
+New York,language,Chinese share of other language,12.9,percent,2018,http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,0.7,Mandarin Cantonese incl
+New York,language,Russian share of other language,4.8,percent,2018,http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,0.7,ACS
+New York,language,Bengali share of other language,3.1,percent,2018,http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,0.7,ACS
+New York,language,limited English total,1761502,people,2018,http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,0.7,ACS age 5 plus
+New York,language,Spanish share of LEP,48.5,percent,2018,http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,0.7,ACS
+New York,language,Chinese share of LEP,18.9,percent,2018,http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,0.7,ACS
+New York,group_names_male,White US proxy,Liam;Noah;Oliver;William;Elijah;James;Benjamin;Lucas;Mason;Alexander;Ethan;Jacob;Henry;Michael;Daniel;Logan;Jackson;Sebastian;Jack;Aiden,names list,2019,https://babynamebattles.com/top-names/2019,0.2,US baby names not ethnic specific
+New York,group_names_female,White US proxy,Olivia;Emma;Ava;Sophia;Isabella;Charlotte;Amelia;Mia;Harper;Evelyn;Abigail;Emily;Ella;Elizabeth;Camila;Luna;Sofia;Avery;Mila;Aria,names list,2019,https://babynamebattles.com/top-names/2019,0.2,US baby names not ethnic specific
+New York,group_surnames,White US proxy,Smith;Johnson;Williams;Brown;Jones;Garcia;Rodriguez;Martinez,names list,2010,https://www.census.gov/newsroom/blogs/random-samplings/2016/12/what_s_in_a_name.html,0.2,only 8 named on page; US overall
+New York,group_names_male,Hispanic Dominican proxy,Jose;Juan;Luis;Rafael;Ramon;Francisco;Carlos;Manuel;Miguel;Pedro;Julio;Angel;Felix;Victor;Antonio;Hector;Jorge;Roberto;Domingo;Jesus,names list,,https://forebears.io/dominican-republic/forenames,0.2,Dominican Republic proxy
+New York,group_names_female,Hispanic Dominican proxy,Maria;Ana;Carmen;Rosa;Juana;Altagracia;Mercedes;Rosario;Luz;Ramona;Angela;Margarita;Josefina;Elizabeth;Francisca;Luisa;Milagros;Sandra;Isabel;Martha,names list,,https://forebears.io/dominican-republic/forenames,0.2,Dominican Republic proxy
+New York,group_surnames,Hispanic Dominican proxy,Rodriguez;Perez;Martinez;Garcia;Sanchez;Ramirez;Diaz;Gonzalez;Reyes;Hernandez;Jimenez;Castillo;Santana;De la Cruz;Pena;Gomez;Feliz;Guzman;Mejia;Fernandez,names list,2026,https://surnam.es/dominican-republic,0.2,Dominican Republic proxy
+New York,group_names_male,Black,,names list,2019,,0,не найдено
+New York,group_names_female,Black,,names list,2019,,0,не найдено
+New York,group_surnames,Black,,names list,2019,,0,не найдено
+New York,group_names_male,Asian Chinese,Haoyu;Haoran;Yuxuan;Yuhang;Yuze,names list,2018,https://www.chinadaily.com.cn/a/201901/31/WS5c528e7ea3106c65c34e78cb.html,0.2,only top 5 newborn names found
+New York,group_names_female,Asian Chinese,Zihan;Yinuo;Xinyi;Shihan;Yinuo variant,names list,2018,https://www.chinadaily.com.cn/a/201901/31/WS5c528e7ea3106c65c34e78cb.html,0.2,only top 5 newborn names found
+New York,group_surnames,Asian Chinese,Wang;Li;Zhang;Liu;Chen;Yang;Huang;Zhao;Wu;Zhou;Xu;Sun;Ma;Zhu;Hu;Guo;He;Gao;Lin;Luo,names list,2019,https://en.wikipedia.org/wiki/List_of_common_Chinese_surnames,0.2,China Ministry list via wiki
+New York,group_names_male,Dominican,Jose;Juan;Luis;Rafael;Ramon;Francisco;Carlos;Manuel;Miguel;Pedro;Julio;Angel;Felix;Victor;Antonio;Hector;Jorge;Roberto;Domingo;Jesus,names list,,https://forebears.io/dominican-republic/forenames,0.2,overlaps Hispanic group
+New York,group_names_female,Dominican,Maria;Ana;Carmen;Rosa;Juana;Altagracia;Mercedes;Rosario;Luz;Ramona;Angela;Margarita;Josefina;Elizabeth;Francisca;Luisa;Milagros;Sandra;Isabel;Martha,names list,,https://forebears.io/dominican-republic/forenames,0.2,overlaps Hispanic group
+New York,group_surnames,Dominican,Rodriguez;Perez;Martinez;Garcia;Sanchez;Ramirez;Diaz;Gonzalez;Reyes;Hernandez;Jimenez;Castillo;Santana;De la Cruz;Pena;Gomez;Feliz;Guzman;Mejia;Fernandez,names list,2026,https://surnam.es/dominican-republic,0.2,overlaps Hispanic group
+New York,group_language,White,English/Russian/Italian/Polish,text,2018,http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,0.2,city language table
+New York,group_language,Hispanic,Spanish,text,2018,http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,0.2,city language table
+New York,group_language,Black,English/Haitian Creole/West African languages,text,2018,http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,0.2,city language table
+New York,group_language,Asian Chinese,Mandarin/Cantonese,text,2019,https://www.nyc.gov/assets/immigrants/downloads/pdf/Fact-Sheet-NYCs-API-Immigrant-Population.pdf,0.2,API fact sheet
+New York,group_language,Dominican,Spanish,text,2018,http://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/top_lang_2018sf1yr_nyc.pdf,0.2,city language table
+New York,group_english,White,,percent,2019,,0,не найдено
+New York,group_english,Hispanic,,percent,2019,,0,не найдено
+New York,group_english,Black,,percent,2019,,0,не найдено
+New York,group_english,Dominican,,percent,2019,,0,не найдено
+New York,group_age,White,,years,2019,,0,не найдено
+New York,group_age,Hispanic,,years,2019,,0,не найдено
+New York,group_age,Black,,years,2019,,0,не найдено
+New York,group_age,Dominican,,years,2019,,0,не найдено
+New York,group_sex,White male share,,percent,2019,,0,не найдено
+New York,group_sex,Hispanic male share,,percent,2019,,0,не найдено
+New York,group_sex,Black male share,,percent,2019,,0,не найдено
+New York,group_sex,Asian male share,,percent,2019,,0,не найдено
+New York,group_sex,Dominican male share,,percent,2019,,0,не найдено
+New York,group_occupation,White,,text,2019,,0,не найдено
+New York,group_occupation,Hispanic,,text,2019,,0,не найдено
+New York,group_occupation,Black,,text,2019,,0,не найдено
+New York,group_occupation,Dominican,,text,2019,,0,не найдено
+New York,group_housing,Dominican own housing,,percent,2019,,0,не найдено
+New York,group_housing,Chinese own housing,,percent,2019,,0,не найдено

@@ -1,0 +1,46 @@
+url,title,what_taken,block,city
+https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,Labour force of Ukraine 2019 Ukrstat,Kyiv unemployment youth search duration self-employed hours informal,5A,Kyiv
+https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,Ukrstat employed by economic activity 2019,Kyiv employed by sector counts,5A,Kyiv
+https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,Labour of Ukraine 2019 Ukrstat,Kyiv turnover hiring separation and Ukraine sector turnover,5A,Kyiv
+https://pechersk.kyivcity.gov.ua/news/nelegkiy-poshuk-komu-vdaetsya-znayti-robotu-na-karantini,Kyiv city administration May 2020,applicants per vacancy Kyiv,5A,Kyiv
+https://w3.unece.org/PXWeb/en/Table?IndicatorCode=35,UNECE youth unemployment rate,youth rates UA PL DE UK,5A,Kyiv
+https://w3.unece.org/PXWeb/en/Table?IndicatorCode=35,UNECE youth unemployment rate,youth rate Poland,5A,Warsaw
+https://w3.unece.org/PXWeb/en/Table?IndicatorCode=35,UNECE youth unemployment rate,youth rate Germany,5A,Berlin
+https://w3.unece.org/PXWeb/en/Table?IndicatorCode=35,UNECE youth unemployment rate,youth rate UK,5A,London
+https://roschart.ru/en/dataset/russia-strani-mira-03-2025-3-11-fakticheskaya-prodolzhitelno,Roschart actual weekly hours,Ukraine Poland Germany UK hours 2019,5A,Kyiv
+https://roschart.ru/en/dataset/russia-strani-mira-03-2025-3-11-fakticheskaya-prodolzhitelno,Roschart actual weekly hours,Poland hours,5A,Warsaw
+https://roschart.ru/en/dataset/russia-strani-mira-03-2025-3-11-fakticheskaya-prodolzhitelno,Roschart actual weekly hours,Germany hours,5A,Berlin
+https://roschart.ru/en/dataset/russia-strani-mira-03-2025-3-11-fakticheskaya-prodolzhitelno,Roschart actual weekly hours,UK hours,5A,London
+https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,Statistics of Warsaw December 2019 GUS,registered unemployment offers enterprise sector shares,5A,Warsaw
+https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5475/4/36/1/aktywnosc_ekonomiczna_ludnosci_polski.pdf,Labour force survey Poland Q4 2019 GUS BAEL,unemployment youth own-account hours sector shares Mazowieckie,5A,Warsaw
+https://countryeconomy.com/labour-force-survey/poland?year=2019,CountryEconomy Poland LFS 2019,youth unemployment,5A,Warsaw
+https://ycharts.com/indicators/poland_longterm_unemployment_rate,YCharts Poland long-term unemployment,long-term rate Q4 2019,5A,Warsaw
+https://ec.europa.eu/eurostat/web/products-eurostat-news/-/ddn-20200615-1,Eurostat own-account workers 2019,Poland and Germany own-account shares,5A,Warsaw
+https://ec.europa.eu/eurostat/web/products-eurostat-news/-/ddn-20200615-1,Eurostat own-account workers 2019,Germany own-account share,5A,Berlin
+https://www.lps.polimi.it/wp-content/uploads/2021/03/Matsaganis_MBC-2021.pdf,Matsaganis conference slides OECD self-employment,Poland Germany UK self-employment 2019,5A,Warsaw
+https://www.lps.polimi.it/wp-content/uploads/2021/03/Matsaganis_MBC-2021.pdf,Matsaganis conference slides OECD self-employment,Germany self-employment,5A,Berlin
+https://www.lps.polimi.it/wp-content/uploads/2021/03/Matsaganis_MBC-2021.pdf,Matsaganis conference slides OECD self-employment,UK self-employment,5A,London
+"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,PL,XK,EE",Argos World Bank self-employment series,Poland Germany UK modelled ILO shares 2019,5A,Warsaw
+"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,PL,XK,EE",Argos World Bank self-employment series,Germany share,5A,Berlin
+"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,PL,XK,EE",Argos World Bank self-employment series,UK share,5A,London
+https://new.stat.gov.pl/sites/default/files/2025-10/popyt_na_prace_w_2019_roku.pdf,Demand for labour in 2019 GUS,Poland vacancies end 2019,5A,Warsaw
+https://leasingteam.pl/en/blog/the-impact-of-pay-rises-on-employee-loyalty,LeasingTeam pay rises and loyalty,Poland job change share and search times,5A,Warsaw
+https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,Bundesagentur Berlin-Brandenburg December 2019,Berlin unemployment youth long-term vacancies,5A,Berlin
+https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_nov_2019.pdf,Bundesagentur Berlin-Brandenburg November 2019,Berlin vacancies and unemployed Nov,5A,Berlin
+http://www.biaj.de/images/2022-01-27_Arbeitslose_und_Langzeitarbeitslose_2019_bis_2021.pdf,BIAJ unemployed and long-term unemployed 2019-2021,Berlin annual average and Germany long-term share,5A,Berlin
+https://www.uvb-online.de/system/files/downloads_und_vorschaubilder/arbeitsmarktbericht_mai_2019.pdf,UVB labour market report May 2019,Berlin vacancy duration,5A,Berlin
+https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,Amt fuer Statistik Berlin employment account,Berlin employed self-employed sector counts 2019,5A,Berlin
+https://www.destatis.de/EN/Themes/Economy/Short-Term-Indicators/Long-Term-Series/Labour-Market/lrarb003ga.html,Destatis registered unemployed long series,Germany registered rate dependent basis,5A,Berlin
+https://www.arbeitsagentur.de/datei/ba900094.pdf,Bundesagentur key figures Nov 2019,Germany registered and ILO rates,5A,Berlin
+https://ycharts.com/indicators/germany_longterm_unemployment_rate,YCharts Germany long-term unemployment,long-term rate Q4 2019,5A,Berlin
+https://www.destatis.de/EN/Press/2021/04/PE21_N026_13.html,Destatis working hours 2019,Germany full-time usual hours,5A,Berlin
+https://www.destatis.de/EN/Press/2020/11/PE20_468_133.html,Destatis desired hours 2019,Germany full-time hours alternative,5A,Berlin
+https://ideas.repec.org/a/zbw/iwktre/268513.html,IW-Trends labour mobility abstract,Germany fluctuation coefficient 2019,5A,Berlin
+https://cy.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/regionallabourmarket/december2019/pdf,ONS Regional labour market Dec 2019,London unemployment employment hours services share,5A,London
+https://www.london.gov.uk/media/15398/download,GLA Mayor ESF programme appendices,London youth unemployment 16-19 and 20-24,5A,London
+https://researchbriefings.files.parliament.uk/documents/CBP-8657/CBP-8657.pdf,House of Commons Library claimant count briefing Aug 2019,UK youth long-term self-employed,5A,London
+https://WWW.ONS.GOV.UK/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/uklabourmarket/december2019,ONS Labour market overview Dec 2019,UK vacancies unemployed hours,5A,London
+https://backup.ons.gov.uk/wp-content/uploads/sites/3/2019/08/Vacancies-and-jobs-in-the-UK-August-2019.pdf,ONS Vacancies and jobs Aug 2019,UK vacancies per 100 employee jobs,5A,London
+https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,GLA London Local Skills Report annexes,BRES 2019 sector shares and self-employed share,5A,London
+https://ec.europa.eu/eurostat/web/products-eurostat-news/-/ddn-20180125-1,Eurostat weekly hours news 2018,UK full-time usual hours 2016 chart,5A,London
+https://www.statista.com/chart/20571/average-time-spend-with-one-employer-in-selected-oecd-countries/?srsltid=AfmBOoqM7JfoRRSYarOzYb-cMyKxKmBju4hczwtz--ER5g-zHXWidOZU,Statista OECD tenure chart,UK average tenure 2019,5A,London

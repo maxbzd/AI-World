@@ -1,0 +1,853 @@
+country,indicator,item,year,value,unit,source_url,confidence,comment
+AE,4g_population_coverage,4G,2024,100.0,percent_population,https://www.worlddata.info/asia/arab-emirates/telecommunication.php,0.5,минимум 4G LTE/WiMAX
+AE,5g_population_coverage,5G,2024,99.46,percent_population,https://www.worlddata.info/asia/arab-emirates/telecommunication.php,0.5,вторичный агрегатор
+AE,cashless_transactions_target,Dubai_cashless_strategy,2026,90,percent_transactions_target,https://estasoft.com/blogs/insights/ecommerce-in-dubai-and-the-uae-2026,0.5,цель Дубая к 2026 не факт результат не опубликован
+AE,ecommerce_market_value,ecommerce,2020,17.6,billion_AED,https://estasoft.com/blogs/insights/ecommerce-in-dubai-and-the-uae-2026,0.5,EZDubai/Euromonitor через вторичный обзор разные выпуски
+AE,ecommerce_market_value,ecommerce,2023,27.5,billion_AED,https://estasoft.com/blogs/insights/ecommerce-in-dubai-and-the-uae-2026,0.5,EZDubai четвёртый отчёт
+AE,ecommerce_market_value,ecommerce,2024,32.3,billion_AED,https://estasoft.com/blogs/insights/ecommerce-in-dubai-and-the-uae-2026,0.5,EZDubai пятый отчёт
+AE,ecommerce_market_value,ecommerce,2025,42.2,billion_AED,https://estasoft.com/blogs/insights/ecommerce-in-dubai-and-the-uae-2026,0.5,EZDubai шестой отчёт скачок методики не объяснён
+AE,ecommerce_market_value_globaldata,ecommerce,2022,92.4,billion_AED,https://www.globaldata.com/media/banking/payment-cards-account-40-e-commerce-payments-uae-reveals-globaldata/,0.7,GlobalData методика шире EZDubai противоречие двумя строками
+AE,ecommerce_market_value_globaldata,ecommerce,2023,107.6,billion_AED,https://www.globaldata.com/media/banking/payment-cards-account-40-e-commerce-payments-uae-reveals-globaldata/,0.7,GlobalData оценка против 27.5 EZDubai
+AE,ecommerce_share_retail,ecommerce,2025,15.7,percent_retail_sales,https://estasoft.com/blogs/insights/ecommerce-in-dubai-and-the-uae-2026,0.5,Euromonitor через EZDubai
+AE,fixed_broadband_per_100,fixed_broadband,2018,32.4,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,fixed_broadband_per_100,fixed_broadband,2019,32.5,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,fixed_broadband_per_100,fixed_broadband,2020,34.3,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,fixed_broadband_per_100,fixed_broadband,2021,36.5,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,fixed_broadband_per_100,fixed_broadband,2022,36.8,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,fixed_broadband_per_100,fixed_broadband,2023,37.1,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,fixed_broadband_per_100,fixed_broadband,2024,40.8,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,fixed_download_speed_median,fixed_broadband,2026,382.4,Mbps,https://www.worlddata.info/asia/arab-emirates/telecommunication.php,0.5,Ookla Speedtest август 2026 средняя/медиана формулировка страницы
+AE,food_delivery_average_order,food_delivery,2024,,,https://www.horex.ae/blog/delivery-platform-commission-rates-uae/,0.2,не найдено средний чек в AED в открытых источниках
+AE,food_delivery_commission_max,Deliveroo,2026,35,percent_order_value,https://www.horex.ae/blog/delivery-platform-commission-rates-uae/,0.5,диапазон операторов верхняя граница
+AE,food_delivery_commission_max,Talabat,2026,30,percent_order_value,https://www.horex.ae/blog/delivery-platform-commission-rates-uae/,0.5,типичный диапазон операторов верхняя граница
+AE,food_delivery_commission_min,Deliveroo,2026,25,percent_order_value,https://www.horex.ae/blog/delivery-platform-commission-rates-uae/,0.5,диапазон операторов 25-35 нижняя граница
+AE,food_delivery_commission_min,Talabat,2026,25,percent_order_value,https://www.horex.ae/blog/delivery-platform-commission-rates-uae/,0.5,типичный диапазон операторов 25-30 нижняя граница 2026
+AE,food_delivery_gmv_share,Deliveroo,2024,32,percent_platform_GMV,https://www.horex.ae/blog/delivery-platform-commission-rates-uae/,0.5,GrowDash 2024
+AE,food_delivery_market_share_Dubai,Talabat,2024,76,percent_Dubai_market,https://www.horex.ae/blog/delivery-platform-commission-rates-uae/,0.5,Dubai DET Gastronomy Report методика иная чем доля заказов ОАЭ противоречие двумя строками
+AE,food_delivery_order_share,Deliveroo,2024,25,percent_platform_orders,https://www.horex.ae/blog/delivery-platform-commission-rates-uae/,0.5,GrowDash 2024
+AE,food_delivery_order_share,Talabat,2024,46,percent_platform_orders,https://www.horex.ae/blog/delivery-platform-commission-rates-uae/,0.5,GrowDash Restaurant Index 2024 через вторичный обзор
+AE,food_delivery_subscription_price,Deliveroo_Plus_from,2026,19,AED_per_month,https://rasid.app/prices,0.5,проверено октябрь 2026
+AE,food_delivery_subscription_price,talabat_pro_from,2026,19,AED_per_month,https://rasid.app/prices,0.5,проверено октябрь 2026
+AE,home_internet_price_100mbps,Etisalat_eLife,2026,199,AED_per_month_excl_VAT,https://dubaitweet.com/how-much-does-internet-and-mobile-plans-cost-per-month-in-dubai/,0.5,Дубай без НДС
+AE,home_internet_price_100mbps,du_Home,2026,189,AED_per_month_excl_VAT,https://dubaitweet.com/how-much-does-internet-and-mobile-plans-cost-per-month-in-dubai/,0.5,Дубай 12 месяцев с ТВ без НДС 5%
+AE,home_internet_price_1gbps,Etisalat_eLife,2026,499,AED_per_month_excl_VAT,https://dubaitweet.com/how-much-does-internet-and-mobile-plans-cost-per-month-in-dubai/,0.5,без НДС
+AE,home_internet_price_1gbps,du_Home,2026,469,AED_per_month_excl_VAT,https://dubaitweet.com/how-much-does-internet-and-mobile-plans-cost-per-month-in-dubai/,0.5,другой гид даёт 429 промо противоречие отмечено на странице
+AE,home_wireless_5g_price,Etisalat_Home_Wireless,2026,229,AED_per_month_excl_VAT,https://dubaitweet.com/how-much-does-internet-and-mobile-plans-cost-per-month-in-dubai/,0.5,безлимит до 500 Мбит/с
+AE,internet_banking_users_share,internet_banking,2024,,,https://www.globaldata.com/media/banking/payment-cards-account-40-e-commerce-payments-uae-reveals-globaldata/,0.2,не найдено в открытых источниках
+AE,internet_penetration_itu,internet,2018,98.5,percent_population,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+AE,internet_penetration_itu,internet,2019,99.2,percent_population,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+AE,internet_penetration_itu,internet,2020,100,percent_population,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+AE,internet_penetration_itu,internet,2021,100,percent_population,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+AE,internet_penetration_itu,internet,2022,100,percent_population,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+AE,internet_penetration_itu,internet,2023,100,percent_population,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+AE,internet_penetration_itu,internet,2024,100,percent_population,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+AE,mobile_download_speed_median,mobile_internet,2026,675.51,Mbps,https://www.worlddata.info/asia/arab-emirates/telecommunication.php,0.5,Ookla Speedtest август 2026
+AE,mobile_plan_cost_share_income,mobile_plan_ITU_basket,2025,0.85,percent_income,https://www.worlddata.info/asia/arab-emirates/telecommunication.php,0.5,ITU корзина 140 мин 20 SMS 5 ГБ цена в USD не включена по правилу местной валюты
+AE,mobile_plan_price,Virgin_Mobile_15GB,2026,75,AED_per_month_excl_VAT,https://dubaitweet.com/how-much-does-internet-and-mobile-plans-cost-per-month-in-dubai/,0.5,15 ГБ без контракта
+AE,mobile_plan_price_unlimited_max,postpaid_unlimited,2026,600,AED_per_month_excl_VAT,https://dubaitweet.com/how-much-does-internet-and-mobile-plans-cost-per-month-in-dubai/,0.5,диапазон верхняя граница fair use
+AE,mobile_plan_price_unlimited_min,postpaid_unlimited,2026,400,AED_per_month_excl_VAT,https://dubaitweet.com/how-much-does-internet-and-mobile-plans-cost-per-month-in-dubai/,0.5,диапазон 400-600 нижняя граница
+AE,mobile_subscriptions_per_100,mobile,2018,215,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,mobile_subscriptions_per_100,mobile,2019,209,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,mobile_subscriptions_per_100,mobile,2020,194,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,mobile_subscriptions_per_100,mobile,2021,186,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,mobile_subscriptions_per_100,mobile,2022,196,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,mobile_subscriptions_per_100,mobile,2023,199,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,mobile_subscriptions_per_100,mobile,2024,203,per_100_people,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,mobile_subscriptions_total,mobile,2018,20.08,million_subscriptions,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,mobile_subscriptions_total,mobile,2019,19.6,million_subscriptions,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,mobile_subscriptions_total,mobile,2020,18.37,million_subscriptions,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,mobile_subscriptions_total,mobile,2021,18.24,million_subscriptions,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,mobile_subscriptions_total,mobile,2022,20.04,million_subscriptions,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,mobile_subscriptions_total,mobile,2023,21.22,million_subscriptions,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,mobile_subscriptions_total,mobile,2024,22.41,million_subscriptions,https://countrydata.com/united-arab-emirates/technology.html,0.7,ITU через World Bank
+AE,online_education_users_share,online_education,2024,,,https://www.worlddata.info/asia/arab-emirates/telecommunication.php,0.2,не найдено в открытых источниках по AE
+AE,online_payment_method_users,bank_transfer,2024,37,percent_respondents,https://estasoft.com/blogs/insights/ecommerce-in-dubai-and-the-uae-2026,0.5,Euromonitor опрос
+AE,online_payment_method_users,cash,2024,70,percent_respondents,https://estasoft.com/blogs/insights/ecommerce-in-dubai-and-the-uae-2026,0.5,Euromonitor опрос наличные не выделена оплата при получении
+AE,online_payment_method_users,credit_debit_card,2024,93,percent_respondents,https://estasoft.com/blogs/insights/ecommerce-in-dubai-and-the-uae-2026,0.5,Euromonitor опрос 1005 несколько ответов не доля суммы
+AE,online_payment_method_users,digital_wallet,2024,53,percent_respondents,https://estasoft.com/blogs/insights/ecommerce-in-dubai-and-the-uae-2026,0.5,Euromonitor опрос несколько ответов
+AE,online_payment_share_alternative,Apple_Pay_Google_Pay_PayPal,2023,27.7,percent_ecommerce_value,https://www.globaldata.com/media/banking/payment-cards-account-40-e-commerce-payments-uae-reveals-globaldata/,0.7,альтернативные инструменты включая кошельки
+AE,online_payment_share_alternative,alternative_payments,2022,24.4,percent_ecommerce_value,https://www.globaldata.com/media/banking/payment-cards-account-40-e-commerce-payments-uae-reveals-globaldata/,0.7,GlobalData
+AE,online_payment_share_bank_transfer,bank_transfer,2023,19.2,percent_ecommerce_value,https://www.globaldata.com/media/banking/payment-cards-account-40-e-commerce-payments-uae-reveals-globaldata/,0.7,GlobalData
+AE,online_payment_share_cards,payment_cards,2023,40.8,percent_online_purchases,https://www.globaldata.com/media/banking/payment-cards-account-40-e-commerce-payments-uae-reveals-globaldata/,0.7,GlobalData опрос Q2 2023
+AE,online_payment_share_cash,cash,2023,12.4,percent_ecommerce_purchases,https://www.globaldata.com/media/banking/payment-cards-account-40-e-commerce-payments-uae-reveals-globaldata/,0.7,GlobalData наличные
+AE,online_shoppers_share,online_shopping,2023,88,percent_consumers,https://www.globaldata.com/media/banking/payment-cards-account-40-e-commerce-payments-uae-reveals-globaldata/,0.7,покупали онлайн за 6 месяцев опрос
+AE,online_shopping_monthly_share,online_shopping,2024,70,percent_people,https://estasoft.com/blogs/insights/ecommerce-in-dubai-and-the-uae-2026,0.5,покупают онлайн минимум ежемесячно
+AE,ride_hailing_subscription_price,Careem_Plus,2026,29,AED_per_month,https://rasid.app/prices,0.5,проверено октябрь 2026 подписка не цена поездки
+AE,smartphone_penetration,smartphone,2024,,,https://www.worlddata.info/asia/arab-emirates/telecommunication.php,0.2,не найдено отдельно от мобильных подключений
+AE,smartphone_purchase_share,Dubai_ecommerce,2024,75,percent_purchases_minimum,https://estasoft.com/blogs/insights/ecommerce-in-dubai-and-the-uae-2026,0.5,более 75% покупок в Дубае со смартфонов нижняя граница
+AE,social_media_users,social_media,2018,9.38,million_users,https://enumdigital.com/blog/decoding-uae-social-media-trends-insights-and-statistics-for-2024/,0.5,вторичная таблица январь года по DataReportal
+AE,social_media_users,social_media,2019,9.52,million_users,https://enumdigital.com/blog/decoding-uae-social-media-trends-insights-and-statistics-for-2024/,0.5,вторичная таблица январь
+AE,social_media_users,social_media,2020,9.73,million_users,https://enumdigital.com/blog/decoding-uae-social-media-trends-insights-and-statistics-for-2024/,0.5,вторичная таблица январь
+AE,social_media_users,social_media,2021,9.84,million_users,https://enumdigital.com/blog/decoding-uae-social-media-trends-insights-and-statistics-for-2024/,0.5,вторичная таблица январь
+AE,social_media_users,social_media,2022,10.68,million_users,https://enumdigital.com/blog/decoding-uae-social-media-trends-insights-and-statistics-for-2024/,0.5,вторичная таблица январь
+AE,social_media_users,social_media,2023,10.73,million_users,https://enumdigital.com/blog/decoding-uae-social-media-trends-insights-and-statistics-for-2024/,0.5,вторичная таблица январь
+AE,social_media_users,social_media,2024,11.50,million_users,https://enumdigital.com/blog/decoding-uae-social-media-trends-insights-and-statistics-for-2024/,0.5,идентичности 112.3% населения вторичный источник
+AE,social_platform_users,Facebook,2024,5.29,million_users,https://enumdigital.com/blog/decoding-uae-social-media-trends-insights-and-statistics-for-2024/,0.5,вторичный источник методика не уточнена
+AE,social_platform_users,Instagram,2024,5.28,million_users,https://enumdigital.com/blog/decoding-uae-social-media-trends-insights-and-statistics-for-2024/,0.5,вторичный источник методика не уточнена противоречит рекламному охвату
+AE,social_platform_users,Telegram,2024,,,https://enumdigital.com/blog/decoding-uae-social-media-trends-insights-and-statistics-for-2024/,0.2,не найдено в открытых источниках
+AE,social_platform_users,TikTok,2024,4.73,million_users,https://enumdigital.com/blog/decoding-uae-social-media-trends-insights-and-statistics-for-2024/,0.5,вторичный источник методика не уточнена
+AE,social_platform_users,WhatsApp,2024,5.66,million_users,https://enumdigital.com/blog/decoding-uae-social-media-trends-insights-and-statistics-for-2024/,0.5,вторичный источник активные пользователи
+AE,streaming_subscription_price,Disney_Plus,2026,49.99,AED_per_month,https://rasid.app/prices,0.5,проверено ноябрь 2026
+AE,streaming_subscription_price,Netflix_from,2026,35,AED_per_month,https://rasid.app/prices,0.5,проверено ноябрь 2026 трекер цен
+AE,streaming_subscription_price,Spotify_Premium_Individual,2025,23.99,AED_per_month,https://rasid.app/prices,0.5,с сентября 2025 было 21.99
+AE,streaming_subscription_price,Spotify_Premium_Individual_before_rise,2025,21.99,AED_per_month,https://rasid.app/prices,0.5,до сентября 2025
+AE,taxi_minimum_fare,Dubai_RTA_taxi_app,2026,13,AED,https://www.dubaitripguide.com/careem-vs-uber-dubai/,0.5,минимум при заказе через приложение
+AE,taxi_price_per_km,Dubai_RTA_taxi_via_Careem_Bolt,2026,2.45,AED_per_km,https://www.dubaitripguide.com/careem-vs-uber-dubai/,0.5,тариф RTA на 1 декабря 2026 плюс посадка 9-13 AED через приложение
+DE,5g_coverage,5G,2023,98.1,percent_population,https://www.business-sweden.com/insights/articles/germany-accelerates-digital-expansion-as-of-12-september-2025/?lang=en,0.5,European Commission/Breitbandatlas в обзоре
+DE,5g_coverage,5G,2024,99.1,percent_population,https://www.business-sweden.com/insights/articles/germany-accelerates-digital-expansion-as-of-12-september-2025/?lang=en,0.5,противоречит оценкам около 92-98 по другим методикам
+DE,cash_share_transactions,cash,2021,58,percent,https://www.bundesbank.de/en/press/press-releases/payment-behaviour-in-germany-in-2023-934894,1.0,"Bundesbank, исследование платёжного поведения"
+DE,cash_share_transactions,cash,2023,51,percent,https://www.bundesbank.de/en/press/press-releases/payment-behaviour-in-germany-in-2023-934894,1.0,Bundesbank 2023
+DE,cash_share_turnover,cash,2023,26,percent,https://www.bundesbank.de/en/press/press-releases/payment-behaviour-in-germany-in-2023-934894,1.0,доля в обороте расходов
+DE,cashless_acceptance_share,card_or_smartphone_acceptance,2023,80,percent,https://www.bundesbank.de/en/press/press-releases/payment-behaviour-in-germany-in-2023-934894,1.0,доля офлайн-платежей где можно картой/смартфоном
+DE,debit_card_share_transactions,debit_card,2023,27,percent,https://www.bundesbank.de/en/press/press-releases/payment-behaviour-in-germany-in-2023-934894,1.0,Bundesbank 2023
+DE,debit_card_share_turnover,debit_card,2023,32,percent,https://www.bundesbank.de/en/press/press-releases/payment-behaviour-in-germany-in-2023-934894,1.0,доля в обороте расходов
+DE,ecommerce_goods_sales,online_goods,2021,99.1,billion_EUR,https://ecommercegermany.com/blog/biggest-market-in-dach-german-e-commerce-revenues-shrink-for-the-first-time-ever/,0.5,валовая выручка товаров bevh
+DE,ecommerce_goods_sales,online_goods,2022,90.4,billion_EUR,https://ecommercegermany.com/blog/biggest-market-in-dach-german-e-commerce-revenues-shrink-for-the-first-time-ever/,0.5,валовая выручка товаров bevh
+DE,ecommerce_services_sales,digital_services,2021,8.0,billion_EUR,https://ecommercegermany.com/blog/biggest-market-in-dach-german-e-commerce-revenues-shrink-for-the-first-time-ever/,0.5,цифровые услуги bevh
+DE,ecommerce_services_sales,digital_services,2022,11.25,billion_EUR,https://ecommercegermany.com/blog/biggest-market-in-dach-german-e-commerce-revenues-shrink-for-the-first-time-ever/,0.5,цифровые услуги bevh
+DE,ecommerce_share_retail,online_goods,2021,14.3,percent,https://ecommercegermany.com/blog/biggest-market-in-dach-german-e-commerce-revenues-shrink-for-the-first-time-ever/,0.5,"bevh в пересказе отраслевого блога; вкл. еду, без аптек"
+DE,ecommerce_share_retail,online_goods,2022,11.8,percent,https://ecommercegermany.com/blog/biggest-market-in-dach-german-e-commerce-revenues-shrink-for-the-first-time-ever/,0.5,bevh; противоречит более узким оценкам HDE по другой базе
+DE,fixed_broadband_per_100,fixed_broadband,2018,41,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+DE,fixed_broadband_per_100,fixed_broadband,2019,42.1,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+DE,fixed_broadband_per_100,fixed_broadband,2020,43.3,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+DE,fixed_broadband_per_100,fixed_broadband,2021,44.1,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+DE,fixed_broadband_per_100,fixed_broadband,2022,44.6,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+DE,fixed_broadband_per_100,fixed_broadband,2023,45.4,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+DE,fixed_broadband_per_100,fixed_broadband,2024,45.6,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+DE,fixed_internet_median_download_speed,fixed_broadband,2025,98.33,Mbps,https://datareportal.com/reports/digital-2026-germany,0.7,"Ookla медиана, конец 2025"
+DE,fttp_coverage,FTTP,2023,29.8,percent_households,https://www.business-sweden.com/insights/articles/germany-accelerates-digital-expansion-as-of-12-september-2025/?lang=en,0.5,покрытие домохозяйств
+DE,fttp_coverage,FTTP,2024,36.8,percent_households,https://www.business-sweden.com/insights/articles/germany-accelerates-digital-expansion-as-of-12-september-2025/?lang=en,0.5,покрытие домохозяйств
+DE,internet_penetration,internet_users,2018,87,percent_population,https://worlddiscoverydata.com/indicators/internet-use/country/deu/,0.5,"ITU через World Bank WDI IT.NET.USER.ZS, вторичная компиляция"
+DE,internet_penetration,internet_users,2019,88.1,percent_population,https://worlddiscoverydata.com/indicators/internet-use/country/deu/,0.5,"ITU через World Bank WDI IT.NET.USER.ZS, вторичная компиляция"
+DE,internet_penetration,internet_users,2020,89.8,percent_population,https://worlddiscoverydata.com/indicators/internet-use/country/deu/,0.5,"ITU через World Bank WDI IT.NET.USER.ZS, вторичная компиляция"
+DE,internet_penetration,internet_users,2021,91.4,percent_population,https://worlddiscoverydata.com/indicators/internet-use/country/deu/,0.5,"ITU через World Bank WDI IT.NET.USER.ZS, вторичная компиляция"
+DE,internet_penetration,internet_users,2022,91.6,percent_population,https://worlddiscoverydata.com/indicators/internet-use/country/deu/,0.5,"ITU через World Bank WDI IT.NET.USER.ZS, вторичная компиляция"
+DE,internet_penetration,internet_users,2023,92.5,percent_population,https://worlddiscoverydata.com/indicators/internet-use/country/deu/,0.5,"ITU через World Bank WDI IT.NET.USER.ZS, вторичная компиляция"
+DE,internet_penetration,internet_users,2024,93.5,percent_population,https://worlddiscoverydata.com/indicators/internet-use/country/deu/,0.5,"ITU через World Bank WDI IT.NET.USER.ZS, вторичная компиляция"
+DE,internet_penetration,internet_users,2025,93.5,percent_population,https://datareportal.com/reports/digital-2026-germany,0.7,"DataReportal, конец 2025"
+DE,internet_users,internet_users,2025,78.5,million,https://datareportal.com/reports/digital-2026-germany,0.7,"DataReportal Digital 2026, данные окт 2025"
+DE,messenger_use,messenger_services,2025,83,percent_16_74,https://sendseven.com/de/blog/whatsapp-statistiken-dach-2026,0.5,Destatis/Eurostat в компиляции
+DE,mobile_broadband_connection_share,broadband_mobile_connections,2025,99.0,percent,https://datareportal.com/reports/digital-2026-germany,0.7,3G/4G/5G подключения
+DE,mobile_connections,cellular_connections,2025,110,million,https://datareportal.com/reports/digital-2026-germany,0.7,GSMA Intelligence через DataReportal
+DE,mobile_internet_median_download_speed,mobile_broadband,2025,70.54,Mbps,https://datareportal.com/reports/digital-2026-germany,0.7,"Ookla медиана, конец 2025"
+DE,mobile_payment_share_transactions,mobile_payment,2023,6,percent,https://www.bundesbank.de/en/press/press-releases/payment-behaviour-in-germany-in-2023-934894,1.0,Bundesbank; утроилась к 2021
+DE,mobile_subscriptions_per_100,mobile_cellular,2018,129,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+DE,mobile_subscriptions_per_100,mobile_cellular,2019,128,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+DE,mobile_subscriptions_per_100,mobile_cellular,2020,128,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+DE,mobile_subscriptions_per_100,mobile_cellular,2021,127,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+DE,mobile_subscriptions_per_100,mobile_cellular,2022,124,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+DE,mobile_subscriptions_per_100,mobile_cellular,2023,125,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+DE,mobile_subscriptions_per_100,mobile_cellular,2024,129,per_100_people,https://countrydata.com/germany/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+DE,online_banking_use,internet_banking,2018,58.8,percent_16_74,https://invokely.ai/en/internet-banking-use/germany,0.5,Eurostat isoc_ci_ac_i в компиляции; 2021 разрыв ряда
+DE,online_banking_use,internet_banking,2019,61.1,percent_16_74,https://invokely.ai/en/internet-banking-use/germany,0.5,Eurostat isoc_ci_ac_i в компиляции; 2021 разрыв ряда
+DE,online_banking_use,internet_banking,2020,64.9,percent_16_74,https://invokely.ai/en/internet-banking-use/germany,0.5,Eurostat isoc_ci_ac_i в компиляции; 2021 разрыв ряда
+DE,online_banking_use,internet_banking,2021,50.4,percent_16_74,https://invokely.ai/en/internet-banking-use/germany,0.5,Eurostat isoc_ci_ac_i в компиляции; 2021 разрыв ряда
+DE,online_banking_use,internet_banking,2022,48.6,percent_16_74,https://invokely.ai/en/internet-banking-use/germany,0.5,Eurostat isoc_ci_ac_i в компиляции; 2021 разрыв ряда
+DE,online_banking_use,internet_banking,2023,57.2,percent_16_74,https://invokely.ai/en/internet-banking-use/germany,0.5,Eurostat isoc_ci_ac_i в компиляции; 2021 разрыв ряда
+DE,online_banking_use,internet_banking,2024,66.9,percent_16_74,https://invokely.ai/en/internet-banking-use/germany,0.5,Eurostat isoc_ci_ac_i в компиляции; 2021 разрыв ряда
+DE,online_banking_use,internet_banking,2025,70.7,percent_16_74,https://invokely.ai/en/internet-banking-use/germany,0.5,Eurostat isoc_ci_ac_i в компиляции; 2021 разрыв ряда
+DE,online_retail_payment_share_revenue,PayPal,2025,28.7,percent,https://secpaid.com/blog/launching-telemedicine-platform-germany/,0.5,EHI панель 172 торговцев в пересказе
+DE,online_retail_payment_share_revenue,pay_by_invoice,2025,26.1,percent,https://secpaid.com/blog/launching-telemedicine-platform-germany/,0.5,EHI в пересказе
+DE,ride_hailing_price_per_km,Uber_Bolt,2024,,EUR_per_km,https://sensortower.com/blog/2024-q3-unified-top-5-carpooling and ridesharing apps-units-de-63e3708de1714cfff1489d09,0.5,не найдено сопоставимой цены за км
+DE,ride_hailing_weekly_active_users,Bolt,2024,180,thousand,https://sensortower.com/blog/2024-q3-unified-top-5-carpooling and ridesharing apps-units-de-63e3708de1714cfff1489d09,0.5,Sensor Tower Q3 2024 около
+DE,ride_hailing_weekly_active_users,Uber,2024,775,thousand,https://sensortower.com/blog/2024-q3-unified-top-5-carpooling and ridesharing apps-units-de-63e3708de1714cfff1489d09,0.5,Sensor Tower Q3 2024 конец сентября
+DE,social_media_identities,social_media,2025,64.7,million,https://datareportal.com/reports/digital-2026-germany,0.7,"DataReportal окт 2025, идентичности не уникальные люди"
+DE,social_platform_ad_reach,Facebook,2025,22.8,million,https://www.silkdrive.com/insights/germany-social-media-statistics,0.5,DataReportal Digital 2026 в компиляции; рекламный охват окт 2025
+DE,social_platform_ad_reach,Instagram,2025,31.3,million,https://www.silkdrive.com/insights/germany-social-media-statistics,0.5,DataReportal Digital 2026 в компиляции; рекламный охват окт 2025
+DE,social_platform_ad_reach,TikTok_18plus,2025,23.7,million,https://www.silkdrive.com/insights/germany-social-media-statistics,0.5,DataReportal Digital 2026 в компиляции; рекламный охват окт 2025
+DE,social_platform_ad_reach,X,2025,19.0,million,https://www.silkdrive.com/insights/germany-social-media-statistics,0.5,DataReportal Digital 2026 в компиляции; рекламный охват окт 2025
+DE,social_platform_ad_reach,YouTube,2025,64.7,million,https://www.silkdrive.com/insights/germany-social-media-statistics,0.5,DataReportal Digital 2026 в компиляции; рекламный охват окт 2025
+DE,social_platform_users,Telegram,2024,,million,https://www.silkdrive.com/insights/germany-social-media-statistics,0.5,не найдено в открытых источниках по годам
+DE,streaming_subscription_price,DisneyPlus_Premium,2024,13.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,после повышения окт 2024
+DE,streaming_subscription_price,DisneyPlus_Premium,2025,15.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,после повышения окт 2025
+DE,streaming_subscription_price,DisneyPlus_Standard,2024,9.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,после повышения окт 2024
+DE,streaming_subscription_price,DisneyPlus_Standard,2025,10.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,после повышения окт 2025
+DE,streaming_subscription_price,DisneyPlus_launch,2020,6.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,запуск 24.03.2020 единый тариф
+DE,streaming_subscription_price,Netflix_Premium,2019,15.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,год повышения цены
+DE,streaming_subscription_price,Netflix_Premium,2021,17.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,год повышения цены
+DE,streaming_subscription_price,Netflix_Premium,2024,19.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,год повышения цены
+DE,streaming_subscription_price,Netflix_Premium,2026,21.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,год повышения цены
+DE,streaming_subscription_price,Netflix_Standard,2018,10.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,"хроника повышений; цена на конец года, 2023 противоречит блогам с 13.99 уже в 2023"
+DE,streaming_subscription_price,Netflix_Standard,2019,11.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,"хроника повышений; цена на конец года, 2023 противоречит блогам с 13.99 уже в 2023"
+DE,streaming_subscription_price,Netflix_Standard,2020,11.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,"хроника повышений; цена на конец года, 2023 противоречит блогам с 13.99 уже в 2023"
+DE,streaming_subscription_price,Netflix_Standard,2021,12.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,"хроника повышений; цена на конец года, 2023 противоречит блогам с 13.99 уже в 2023"
+DE,streaming_subscription_price,Netflix_Standard,2022,12.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,"хроника повышений; цена на конец года, 2023 противоречит блогам с 13.99 уже в 2023"
+DE,streaming_subscription_price,Netflix_Standard,2023,12.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,"хроника повышений; цена на конец года, 2023 противоречит блогам с 13.99 уже в 2023"
+DE,streaming_subscription_price,Netflix_Standard,2024,13.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,"хроника повышений; цена на конец года, 2023 противоречит блогам с 13.99 уже в 2023"
+DE,streaming_subscription_price,Netflix_Standard,2025,13.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,"хроника повышений; цена на конец года, 2023 противоречит блогам с 13.99 уже в 2023"
+DE,streaming_subscription_price,Netflix_Standard,2026,15.99,EUR_per_month,https://movieradar.tv/abo-preise,0.5,"хроника повышений; цена на конец года, 2023 противоречит блогам с 13.99 уже в 2023"
+DE,streaming_subscription_price,Spotify_Premium_Family,2026,21.99,EUR_per_month,https://honestlyranked.com/streaming/spotify/,0.5,цена прочитана 09.12.2026
+DE,streaming_subscription_price,Spotify_Premium_Individual,2026,12.99,EUR_per_month,https://honestlyranked.com/streaming/spotify/,0.5,цена прочитана 09.12.2026
+DE,telemedicine_video_consultation_ever_use,video_consultation,2019,5,percent_16plus,https://secpaid.com/blog/launching-telemedicine-platform-germany/,0.5,Bitkom в пересказе; пользовались хотя бы раз
+DE,telemedicine_video_consultation_ever_use,video_consultation,2022,15,percent_16plus,https://secpaid.com/blog/launching-telemedicine-platform-germany/,0.5,Bitkom в пересказе; пользовались хотя бы раз
+DE,telemedicine_video_consultation_ever_use,video_consultation,2023,22,percent_16plus,https://secpaid.com/blog/launching-telemedicine-platform-germany/,0.5,Bitkom в пересказе; пользовались хотя бы раз
+DE,telemedicine_video_consultation_ever_use,video_consultation,2024,27,percent_16plus,https://secpaid.com/blog/launching-telemedicine-platform-germany/,0.5,Bitkom в пересказе; пользовались хотя бы раз
+DE,vhcn_coverage,VHCN,2023,74.7,percent,https://www.business-sweden.com/insights/articles/germany-accelerates-digital-expansion-as-of-12-september-2025/?lang=en,0.5,fixed very high capacity network
+DE,vhcn_coverage,VHCN,2024,77.4,percent,https://www.business-sweden.com/insights/articles/germany-accelerates-digital-expansion-as-of-12-september-2025/?lang=en,0.5,fixed very high capacity network
+DE,whatsapp_daily_use,WhatsApp,2022,68,percent_14plus,https://sendseven.com/de/blog/whatsapp-statistiken-dach-2026,0.5,ARD/ZDF-Onlinestudie в компиляции
+DE,whatsapp_use_internet_users,WhatsApp,2024,73,percent_internet_users_16plus,https://sendseven.com/de/blog/whatsapp-statistiken-dach-2026,0.5,Social-Media-Atlas в компиляции; оценки MAU сильно расходятся 44-67 млн
+DE,whatsapp_weekly_use,WhatsApp,2022,82,percent_14plus,https://sendseven.com/de/blog/whatsapp-statistiken-dach-2026,0.5,ARD/ZDF в компиляции
+GB,adult_learning_participation,learning_last_3_years,2022,42,percent_adults,https://learningandwork.org.uk/adult-participation-in-learning-survey-2022/,0.7,участие в обучении за 3 года
+GB,broadband_average_monthly_price,fixed_broadband_package,2018,30.47,GBP_per_month,https://comms-link.com/broadband/broadband-price-trends-seven-year-analysis-rising-costs/,0.5,средняя цена пакета Independent Advisor в пересказе
+GB,broadband_average_monthly_price,fixed_broadband_package,2019,28.08,GBP_per_month,https://comms-link.com/broadband/broadband-price-trends-seven-year-analysis-rising-costs/,0.5,средняя цена пакета Independent Advisor в пересказе
+GB,broadband_average_monthly_price,fixed_broadband_package,2020,27.35,GBP_per_month,https://comms-link.com/broadband/broadband-price-trends-seven-year-analysis-rising-costs/,0.5,средняя цена пакета Independent Advisor в пересказе
+GB,broadband_average_monthly_price,fixed_broadband_package,2021,27.35,GBP_per_month,https://comms-link.com/broadband/broadband-price-trends-seven-year-analysis-rising-costs/,0.5,средняя цена пакета Independent Advisor в пересказе
+GB,broadband_average_monthly_price,fixed_broadband_package,2022,30.68,GBP_per_month,https://comms-link.com/broadband/broadband-price-trends-seven-year-analysis-rising-costs/,0.5,средняя цена пакета Independent Advisor в пересказе
+GB,broadband_average_monthly_price,fixed_broadband_package,2023,26.9,GBP_per_month,https://comms-link.com/broadband/broadband-price-trends-seven-year-analysis-rising-costs/,0.5,средняя цена пакета Independent Advisor в пересказе
+GB,broadband_average_monthly_price,fixed_broadband_package,2024,30.46,GBP_per_month,https://comms-link.com/broadband/broadband-price-trends-seven-year-analysis-rising-costs/,0.5,средняя цена пакета Independent Advisor в пересказе
+GB,card_transactions,debit_credit_cards,2023,30.2,billion,https://www.ukfinance.org.uk/news-and-insight/press-release/ps1-trillion-worth-uk-card-transactions-in-2024,0.7,"UK Finance, карты UK-эмитентов дома и за рубежом"
+GB,card_transactions,debit_credit_cards,2024,31.4,billion,https://www.ukfinance.org.uk/news-and-insight/press-release/ps1-trillion-worth-uk-card-transactions-in-2024,0.7,UK Finance
+GB,cash_share_all_payments,cash,2022,14,percent,https://www.ukfinance.org.uk/news-and-insight/press-release/one-third-uk-adults-now-use-mobile-contactless-payments,0.7,UK Finance
+GB,cash_share_all_payments,cash,2023,12,percent,https://www.ukfinance.org.uk/news-and-insight/press-release/one-third-uk-adults-now-use-mobile-contactless-payments,0.7,UK Finance
+GB,contactless_average_value,contactless,2024,15.86,GBP,https://www.ukfinance.org.uk/news-and-insight/press-release/ps1-trillion-worth-uk-card-transactions-in-2024,0.7,средний чек бесконтактной операции
+GB,contactless_share_all_payments,contactless,2023,38,percent,https://www.ukfinance.org.uk/news-and-insight/press-release/one-third-uk-adults-now-use-mobile-contactless-payments,0.7,UK Finance Payment Markets 2023
+GB,contactless_transactions,contactless,2022,17.0,billion,https://www.ukfinance.org.uk/news-and-insight/press-release/one-third-uk-adults-now-use-mobile-contactless-payments,0.7,UK Finance
+GB,contactless_transactions,contactless,2023,18.3,billion,https://www.ukfinance.org.uk/news-and-insight/press-release/one-third-uk-adults-now-use-mobile-contactless-payments,0.7,UK Finance
+GB,contactless_transactions,contactless,2024,18.9,billion,https://www.ukfinance.org.uk/news-and-insight/press-release/ps1-trillion-worth-uk-card-transactions-in-2024,0.7,включая зарубежные карты в UK
+GB,credit_card_transactions_value,credit_card,2024,249,billion_GBP,https://www.ukfinance.org.uk/news-and-insight/press-release/ps1-trillion-worth-uk-card-transactions-in-2024,0.7,включая снятие наличных и переводы баланса
+GB,debit_card_share_all_payments,debit_card,2023,51,percent,https://www.ukfinance.org.uk/news-and-insight/press-release/one-third-uk-adults-now-use-mobile-contactless-payments,0.7,UK Finance
+GB,debit_card_spend,debit_card,2024,797,billion_GBP,https://www.ukfinance.org.uk/news-and-insight/press-release/ps1-trillion-worth-uk-card-transactions-in-2024,0.7,UK Finance
+GB,ecommerce_share_retail,online_retail,2018,18.0,percent,https://deploi.ca/shopify/data/uk-online-share-of-retail,0.5,ONS J4MC в пересказе аналитики; доля интернет-продаж в рознице за год
+GB,ecommerce_share_retail,online_retail,2019,19.2,percent,https://deploi.ca/shopify/data/uk-online-share-of-retail,0.5,ONS J4MC в пересказе аналитики; доля интернет-продаж в рознице за год
+GB,ecommerce_share_retail,online_retail,2020,28.1,percent,https://deploi.ca/shopify/data/uk-online-share-of-retail,0.5,ONS J4MC в пересказе аналитики; доля интернет-продаж в рознице за год
+GB,ecommerce_share_retail,online_retail,2021,30.7,percent,https://deploi.ca/shopify/data/uk-online-share-of-retail,0.5,ONS J4MC в пересказе аналитики; доля интернет-продаж в рознице за год
+GB,ecommerce_share_retail,online_retail,2022,26.6,percent,https://deploi.ca/shopify/data/uk-online-share-of-retail,0.5,ONS J4MC в пересказе аналитики; доля интернет-продаж в рознице за год
+GB,ecommerce_share_retail,online_retail,2023,26.7,percent,https://deploi.ca/shopify/data/uk-online-share-of-retail,0.5,ONS J4MC в пересказе аналитики; доля интернет-продаж в рознице за год
+GB,ecommerce_share_retail,online_retail,2024,27.1,percent,https://deploi.ca/shopify/data/uk-online-share-of-retail,0.5,ONS J4MC в пересказе аналитики; доля интернет-продаж в рознице за год
+GB,ecommerce_share_retail,online_retail,2025,27.5,percent,https://deploi.ca/shopify/data/uk-online-share-of-retail,0.5,ONS J4MC в пересказе аналитики; доля интернет-продаж в рознице за год
+GB,fixed_broadband_per_100,fixed_broadband,2018,39.8,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+GB,fixed_broadband_per_100,fixed_broadband,2019,40,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+GB,fixed_broadband_per_100,fixed_broadband,2020,40.6,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+GB,fixed_broadband_per_100,fixed_broadband,2021,41.1,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+GB,fixed_broadband_per_100,fixed_broadband,2022,41.3,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+GB,fixed_broadband_per_100,fixed_broadband,2023,41.4,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+GB,fixed_broadband_per_100,fixed_broadband,2024,42.2,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.NET.BBND.P2
+GB,food_delivery_commission,UberEats_delivered_orders,2026,30,percent,https://aexir.com/uk-takeaway-delivery-statistics,0.5,"опубликованный сервисный сбор без НДС, проверено окт 2026"
+GB,food_delivery_gtv,Deliveroo_UK_Ireland,2024,4488.9,million_GBP,https://aexir.com/uk-takeaway-delivery-statistics,0.5,UK+Ирландия вместе
+GB,food_delivery_orders,Deliveroo_UK_Ireland,2024,162.8,million,https://aexir.com/uk-takeaway-delivery-statistics,0.5,UK+Ирландия вместе
+GB,food_delivery_orders,JustEat_UK_Ireland,2024,242,million,https://aexir.com/uk-takeaway-delivery-statistics,0.5,"UK+Ирландия вместе, отчёт компании в компиляции"
+GB,internet_penetration,internet_users,2018,90.7,percent_population,https://countrydata.com/united-kingdom/technology.html,0.5,"ITU через World Bank, вторичная компиляция"
+GB,internet_penetration,internet_users,2019,92.5,percent_population,https://countrydata.com/united-kingdom/technology.html,0.5,"ITU через World Bank, вторичная компиляция"
+GB,internet_penetration,internet_users,2020,94.8,percent_population,https://countrydata.com/united-kingdom/technology.html,0.5,"ITU через World Bank, вторичная компиляция"
+GB,internet_penetration,internet_users,2021,96.2,percent_population,https://countrydata.com/united-kingdom/technology.html,0.5,"ITU через World Bank, вторичная компиляция"
+GB,internet_penetration,internet_users,2022,95.5,percent_population,https://countrydata.com/united-kingdom/technology.html,0.5,"ITU через World Bank, вторичная компиляция"
+GB,internet_penetration,internet_users,2023,95.4,percent_population,https://countrydata.com/united-kingdom/technology.html,0.5,"ITU через World Bank, вторичная компиляция"
+GB,internet_penetration,internet_users,2024,95.5,percent_population,https://countrydata.com/united-kingdom/technology.html,0.5,"ITU через World Bank, вторичная компиляция"
+GB,internet_penetration,internet_users,2025,97.8,percent_population,https://www.silkdrive.com/insights/uk-social-media-statistics,0.5,"DataReportal; выше ITU-ряда, другая методика"
+GB,internet_users,internet_users,2025,68.1,million,https://www.silkdrive.com/insights/uk-social-media-statistics,0.5,DataReportal Digital 2026 окт 2025 в компиляции
+GB,mobile_banking_use,mobile_banking,2023,60,percent_adults,https://www.ukfinance.org.uk/news-and-insight/press-release/one-third-uk-adults-now-use-mobile-contactless-payments,0.7,UK Finance
+GB,mobile_subscriptions_per_100,mobile_cellular,2018,118,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+GB,mobile_subscriptions_per_100,mobile_cellular,2019,120,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+GB,mobile_subscriptions_per_100,mobile_cellular,2020,117,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+GB,mobile_subscriptions_per_100,mobile_cellular,2021,118,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+GB,mobile_subscriptions_per_100,mobile_cellular,2022,120,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+GB,mobile_subscriptions_per_100,mobile_cellular,2023,123,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+GB,mobile_subscriptions_per_100,mobile_cellular,2024,122,per_100_people,https://countrydata.com/united-kingdom/technology.html,0.5,ITU через World Bank IT.CEL.SETS.P2
+GB,mobile_wallet_registered_share,ApplePay_GooglePay,2022,30,percent_adults,https://www.ukfinance.org.uk/news-and-insight/press-release/one-third-uk-adults-now-use-mobile-contactless-payments,0.7,зарегистрированы для мобильных бесконтактных платежей
+GB,mobile_wallet_registered_share,ApplePay_GooglePay,2023,42,percent_adults,https://www.ukfinance.org.uk/news-and-insight/press-release/one-third-uk-adults-now-use-mobile-contactless-payments,0.7,UK Finance
+GB,online_banking_use,online_banking_computer,2023,62,percent_adults,https://www.ukfinance.org.uk/news-and-insight/press-release/one-third-uk-adults-now-use-mobile-contactless-payments,0.7,через компьютер
+GB,online_learning_share,learning_at_least_partly_online,2022,68,percent,https://learningandwork.org.uk/adult-participation-in-learning-survey-2022/,0.7,Learning and Work Institute; формулировка источника про взрослых/учащихся
+GB,remote_banking_use,remote_banking,2023,87,percent_adults,https://www.ukfinance.org.uk/news-and-insight/press-release/one-third-uk-adults-now-use-mobile-contactless-payments,0.7,онлайн/мобильный/телефонный банк
+GB,social_media_identities,social_media,2025,55.5,million,https://www.silkdrive.com/insights/uk-social-media-statistics,0.5,DataReportal окт 2025
+GB,social_platform_ad_reach,Facebook,2025,38.8,million,https://www.silkdrive.com/insights/uk-social-media-statistics,0.5,рекламный охват DataReportal окт 2025
+GB,social_platform_ad_reach,Instagram,2025,35.5,million,https://www.silkdrive.com/insights/uk-social-media-statistics,0.5,рекламный охват DataReportal окт 2025
+GB,social_platform_ad_reach,TikTok_18plus,2025,26.8,million,https://www.silkdrive.com/insights/uk-social-media-statistics,0.5,рекламный охват DataReportal окт 2025
+GB,social_platform_ad_reach,X,2025,19.0,million,https://www.silkdrive.com/insights/uk-social-media-statistics,0.5,рекламный охват DataReportal окт 2025
+GB,social_platform_ad_reach,YouTube,2025,55.5,million,https://www.silkdrive.com/insights/uk-social-media-statistics,0.5,рекламный охват DataReportal окт 2025
+GB,social_platform_users,Telegram,2024,,million,https://www.silkdrive.com/insights/uk-social-media-statistics,0.5,не найдено в открытых источниках по годам
+GB,streaming_subscribers,Netflix,2024,,million,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,не найдено официального числа подписчиков по стране
+GB,streaming_subscription_price,Netflix_Premium,2018,9.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года
+GB,streaming_subscription_price,Netflix_Premium,2019,11.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года
+GB,streaming_subscription_price,Netflix_Premium,2020,13.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года
+GB,streaming_subscription_price,Netflix_Premium,2022,15.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года
+GB,streaming_subscription_price,Netflix_Premium,2023,17.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года
+GB,streaming_subscription_price,Netflix_Premium,2024,17.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года
+GB,streaming_subscription_price,Netflix_Premium,2025,18.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года
+GB,streaming_subscription_price,Netflix_Standard,2018,7.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года для новых подписчиков по архивным копиям; 2021 в таблице отсутствует
+GB,streaming_subscription_price,Netflix_Standard,2019,8.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года для новых подписчиков по архивным копиям; 2021 в таблице отсутствует
+GB,streaming_subscription_price,Netflix_Standard,2020,9.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года для новых подписчиков по архивным копиям; 2021 в таблице отсутствует
+GB,streaming_subscription_price,Netflix_Standard,2022,10.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года для новых подписчиков по архивным копиям; 2021 в таблице отсутствует
+GB,streaming_subscription_price,Netflix_Standard,2023,10.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года для новых подписчиков по архивным копиям; 2021 в таблице отсутствует
+GB,streaming_subscription_price,Netflix_Standard,2024,10.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года для новых подписчиков по архивным копиям; 2021 в таблице отсутствует
+GB,streaming_subscription_price,Netflix_Standard,2025,12.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года для новых подписчиков по архивным копиям; 2021 в таблице отсутствует
+GB,streaming_subscription_price,Netflix_Standard_with_ads,2023,4.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года
+GB,streaming_subscription_price,Netflix_Standard_with_ads,2024,4.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года
+GB,streaming_subscription_price,Netflix_Standard_with_ads,2025,5.99,GBP_per_month,https://mapsub.com/pricing/netflix-uk-price-history/,0.5,цена на конец года
+GB,streaming_subscription_price,Spotify_Premium_Family,2026,21.99,GBP_per_month,https://honestlyranked.com/streaming/spotify/,0.5,цена прочитана 09.12.2026
+GB,streaming_subscription_price,Spotify_Premium_Individual,2026,12.99,GBP_per_month,https://honestlyranked.com/streaming/spotify/,0.5,цена прочитана 09.12.2026
+GB,takeaway_household_spending_weekly,takeaway_meals_at_home,2025,4.7,GBP_per_week,https://aexir.com/uk-takeaway-delivery-statistics,0.5,"ONS апр 2024-мар 2025, среднее домохозяйство"
+JP,cashless_breakdown_share,code_payments_qr,2024,9.6,percent_cashless_value,https://japonity.com/tech/japan-fintech-revolution-cashless/,0.5,"Кодовые QR-платежи: 13.5 трлн иен, доля в сумме безналичных платежей 2024 года"
+JP,cashless_breakdown_share,electronic_money_suica_etc,2024,4.4,percent_cashless_value,https://japonity.com/tech/japan-fintech-revolution-cashless/,0.5,"Электронные деньги включая Suica: 6.2 трлн иен, доля в сумме безналичных платежей 2024 года"
+JP,cashless_payment_ratio,cashless_total,2018,24.1,percent_consumer_payments,https://japonity.com/tech/japan-fintech-revolution-cashless/,0.5,"Доля безналичных платежей в потребительских платежах по сумме, данные METI на странице, старая методика"
+JP,cashless_payment_ratio,cashless_total,2019,26.8,percent_consumer_payments,https://japonity.com/tech/japan-fintech-revolution-cashless/,0.5,"Доля безналичных платежей в потребительских платежах по сумме, данные METI на странице, старая методика"
+JP,cashless_payment_ratio,cashless_total,2020,29.7,percent_consumer_payments,https://japonity.com/tech/japan-fintech-revolution-cashless/,0.5,"Доля безналичных платежей в потребительских платежах по сумме, данные METI на странице, старая методика"
+JP,cashless_payment_ratio,cashless_total,2021,32.5,percent_consumer_payments,https://japonity.com/tech/japan-fintech-revolution-cashless/,0.5,"Доля безналичных платежей в потребительских платежах по сумме, данные METI на странице, старая методика"
+JP,cashless_payment_ratio,cashless_total,2022,36.0,percent_consumer_payments,https://japonity.com/tech/japan-fintech-revolution-cashless/,0.5,"Доля безналичных платежей в потребительских платежах по сумме, данные METI на странице, старая методика"
+JP,cashless_payment_ratio,cashless_total,2023,39.3,percent_consumer_payments,https://japonity.com/tech/japan-fintech-revolution-cashless/,0.5,"Доля безналичных платежей в потребительских платежах по сумме, данные METI на странице, старая методика"
+JP,cashless_payment_ratio,cashless_total,2024,42.8,percent_consumer_payments,https://japonity.com/tech/japan-fintech-revolution-cashless/,0.5,"Доля безналичных платежей в потребительских платежах по сумме, данные METI на странице, старая методика"
+JP,cashless_payment_value,cashless_total,2018,66.6,JPY_trillion,https://japonity.com/tech/japan-fintech-revolution-cashless/,0.5,"Объём безналичных платежей Японии, данные METI на странице"
+JP,cashless_payment_value,cashless_total,2024,141.0,JPY_trillion,https://japonity.com/tech/japan-fintech-revolution-cashless/,0.5,"Объём безналичных платежей Японии, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_goods,2018,9.3,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce товаров в Японии, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_goods,2019,10.05,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce товаров в Японии, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_goods,2020,12.23,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce товаров в Японии, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_goods,2021,13.29,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce товаров в Японии, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_goods,2022,14.0,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce товаров в Японии, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_goods,2023,14.68,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce товаров в Японии, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_goods,2024,15.22,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce товаров в Японии, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_total,2018,17.98,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce Японии всего, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_total,2019,19.36,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce Японии всего, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_total,2020,19.28,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce Японии всего, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_total,2021,20.7,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce Японии всего, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_total,2022,22.74,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce Японии всего, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_total,2023,24.84,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce Японии всего, данные METI на странице"
+JP,ecommerce_b2c_sales,b2c_total,2024,26.12,JPY_trillion,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"B2C e-commerce Японии всего, данные METI на странице"
+JP,ecommerce_share_goods_sales,ec_ratio_goods,2019,6.76,percent,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"EC ratio: доля онлайна в продажах товаров, прямо указано на странице"
+JP,ecommerce_share_goods_sales,ec_ratio_goods,2020,8.08,percent,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"EC ratio: доля онлайна в продажах товаров, прямо указано на странице"
+JP,ecommerce_share_goods_sales,ec_ratio_goods,2021,8.78,percent,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,EC ratio выведено арифметически из приростов в процентных пунктах на странице от значения 2020 года
+JP,ecommerce_share_goods_sales,ec_ratio_goods,2022,9.13,percent,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,EC ratio выведено арифметически из приростов в процентных пунктах на странице от значения 2020 года
+JP,ecommerce_share_goods_sales,ec_ratio_goods,2023,9.38,percent,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,EC ratio выведено арифметически из приростов в процентных пунктах на странице от значения 2020 года
+JP,ecommerce_share_goods_sales,ec_ratio_goods,2024,9.78,percent,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,"EC ratio: доля онлайна в продажах товаров, прямо указано на странице"
+JP,food_delivery_minimum_order,demae_can,2025,2000,JPY,https://mailmate.jp/blog/japan-food-delivery,0.2,"Минимальный заказ Demae-can около 2000 иен, 2025 год на странице"
+JP,food_delivery_partners,uber_eats_japan,2025,180000,restaurants,https://mailmate.jp/blog/japan-food-delivery,0.2,"Партнёры Uber Eats Japan, около 180 тысяч, 2025 год на странице"
+JP,food_delivery_user_share,demae_can,2025,29,percent_active_users,https://mailmate.jp/blog/japan-food-delivery,0.2,"Доля активных пользователей доставки еды у Demae-can, около 29 процентов, 2025 год на странице"
+JP,food_delivery_user_share,uber_eats_japan,2025,63,percent_active_users,https://mailmate.jp/blog/japan-food-delivery,0.2,"Доля активных пользователей доставки еды у Uber Eats Japan, около 63 процентов, 2025 год на странице"
+JP,home_broadband_price,fixed_broadband,2024,,JPY_per_month,,0.2,не найдено: цена домашнего интернета Японии по годам на открытых страницах не найдена
+JP,internet_penetration,internet_users,2025,88.2,percent_population,https://datareportal.com/reports/digital-2025-japan,0.7,"Интернет-пользователи 109 млн, начало 2025 года"
+JP,internet_use_rate,internet_individuals,2024,85.6,percent_individuals,https://www.soumu.go.jp/johotsusintokei/whitepaper/eng/WP2025/pdf/12-chap1_sec11.pdf,1.0,"Пользование интернетом индивидами в Японии в 2024 году, MIC; через смартфон 74.4 процента, через ПК 46.8 процента"
+JP,median_fixed_speed,fixed_internet,2025,196.42,Mbps,https://datareportal.com/reports/digital-2025-japan,0.7,"Медианная скорость фиксированного домашнего интернета, начало 2025 года"
+JP,median_mobile_speed,mobile_internet,2025,51.95,Mbps,https://datareportal.com/reports/digital-2025-japan,0.7,"Медианная скорость мобильного интернета, начало 2025 года"
+JP,mobile_connections_penetration,mobile_connections,2025,157,percent_population,https://datareportal.com/reports/digital-2025-japan,0.7,"Мобильные подключения 194 млн, начало 2025 года, все broadband 3G/4G/5G"
+JP,mobile_plan_price,mobile_20gb_tokyo_cheapest,2020,8175,JPY_per_month,https://www.nippon.com/en/articles/print/17996,0.2,"Самый дешёвый тариф 20 ГБ в Токио по опросу MIC: март 2020 и март 2021 года, в 2021 году ahamo"
+JP,mobile_plan_price,mobile_20gb_tokyo_cheapest,2021,2973,JPY_per_month,https://www.nippon.com/en/articles/print/17996,0.2,"Самый дешёвый тариф 20 ГБ в Токио по опросу MIC: март 2020 и март 2021 года, в 2021 году ahamo"
+JP,mobile_share_ecommerce_goods,smartphone_purchases,2024,61.7,percent,https://ecommerceviews.com/japan-ecommerce-meti-data/,0.5,Доля смартфонов в онлайн-продажах товаров в 2024 году
+JP,mobile_wallet_transactions,paypay,2024,7.46,billion_transactions,https://japonity.com/tech/japan-fintech-revolution-cashless/,0.5,"Транзакции PayPay в 2024 году, около двух третей рынка QR-платежей по странице"
+JP,mobile_wallet_users,paypay_registered,2023,60,million_users,https://about.paypay.ne.jp/en/pr/20231025/01/,0.7,"Зарегистрированные пользователи PayPay превысили 60 млн 4 октября 2023 года, официальный релиз компании; значение нижняя граница"
+JP,mobile_wallet_users,paypay_registered,2025,70,million_users,https://japonity.com/tech/japan-fintech-revolution-cashless/,0.5,Зарегистрированные пользователи PayPay превысили 70 млн в июле 2025 года; значение нижняя граница
+JP,online_education_share,online_education,2024,,percent,,0.2,не найдено: ряд онлайн-образования Японии по годам на открытых страницах не найден
+JP,smartphone_household_ownership,smartphone_households,2018,79.2,percent_households,https://www.soumu.go.jp/johotsusintokei/whitepaper/eng/WP2025/pdf/12-chap1_sec11.pdf,1.0,"Домохозяйства Японии со смартфоном, MIC Communications Usage Trend Survey, White Paper 2025"
+JP,smartphone_household_ownership,smartphone_households,2019,83.4,percent_households,https://www.soumu.go.jp/johotsusintokei/whitepaper/eng/WP2025/pdf/12-chap1_sec11.pdf,1.0,"Домохозяйства Японии со смартфоном, MIC Communications Usage Trend Survey, White Paper 2025"
+JP,smartphone_household_ownership,smartphone_households,2020,86.8,percent_households,https://www.soumu.go.jp/johotsusintokei/whitepaper/eng/WP2025/pdf/12-chap1_sec11.pdf,1.0,"Домохозяйства Японии со смартфоном, MIC Communications Usage Trend Survey, White Paper 2025"
+JP,smartphone_household_ownership,smartphone_households,2021,88.6,percent_households,https://www.soumu.go.jp/johotsusintokei/whitepaper/eng/WP2025/pdf/12-chap1_sec11.pdf,1.0,"Домохозяйства Японии со смартфоном, MIC Communications Usage Trend Survey, White Paper 2025"
+JP,smartphone_household_ownership,smartphone_households,2022,90.1,percent_households,https://www.soumu.go.jp/johotsusintokei/whitepaper/eng/WP2025/pdf/12-chap1_sec11.pdf,1.0,"Домохозяйства Японии со смартфоном, MIC Communications Usage Trend Survey, White Paper 2025"
+JP,smartphone_household_ownership,smartphone_households,2023,90.6,percent_households,https://www.soumu.go.jp/johotsusintokei/whitepaper/eng/WP2025/pdf/12-chap1_sec11.pdf,1.0,"Домохозяйства Японии со смартфоном, MIC Communications Usage Trend Survey, White Paper 2025"
+JP,smartphone_household_ownership,smartphone_households,2024,90.5,percent_households,https://www.soumu.go.jp/johotsusintokei/whitepaper/eng/WP2025/pdf/12-chap1_sec11.pdf,1.0,"Домохозяйства Японии со смартфоном, MIC Communications Usage Trend Survey, White Paper 2025"
+JP,smartphone_household_ownership,smartphone_households,2025,91.8,percent_households,https://www.soumu.go.jp/main_sosiki/joho_tsusin/eng/pressrelease/2026/5/29_2.html,1.0,"Домохозяйства со смартфоном на конец августа 2025 года, MIC"
+JP,social_media_ad_reach,instagram,2025,57.5,million_users,https://datareportal.com/reports/digital-2025-japan,0.7,"Рекламный охват Instagram, не MAU, начало 2025 года"
+JP,social_media_ad_reach,tiktok_18plus,2025,26.9,million_users,https://datareportal.com/reports/digital-2025-japan,0.7,"Рекламный охват TikTok среди 18+, не MAU, начало 2025 года"
+JP,social_media_penetration,social_media_identities,2025,78.6,percent_population,https://datareportal.com/reports/digital-2025-japan,0.7,"Идентичности в соцсетях 97.0 млн, начало 2025 года"
+JP,social_media_users,instagram,2018,29,million_users,https://hoticeglobal.com/blog/trends/japans-top-social-media-platforms-in-2024/,0.2,Пользователи Instagram в Японии: ноя 2018 и июнь 2019
+JP,social_media_users,instagram,2019,33,million_users,https://hoticeglobal.com/blog/trends/japans-top-social-media-platforms-in-2024/,0.2,Пользователи Instagram в Японии: ноя 2018 и июнь 2019
+JP,social_media_users,instagram,2023,33,million_users,https://hoticeglobal.com/blog/trends/japans-top-social-media-platforms-in-2024/,0.2,Ежемесячные пользователи Instagram в Японии превысили 33 млн в 2023 году; значение нижняя граница
+JP,social_media_users,line,2023,95,million_users,https://hoticeglobal.com/blog/trends/japans-top-social-media-platforms-in-2024/,0.2,Пользователи LINE в Японии более 95 млн в 2023 году; значение нижняя граница
+JP,social_media_users,line,2024,92,million_users,https://hoticeglobal.com/blog/trends/japans-top-social-media-platforms-in-2024/,0.2,"Активные пользователи LINE 92 млн на странице 2024 года, противоречит ряду 95 млн в 2023 году и 97 млн в 2025 году из DataReportal, оставлено отдельной строкой"
+JP,social_media_users,line,2025,97.0,million_users,https://datareportal.com/reports/digital-2025-japan,0.7,"LINE MAU в Японии, начало 2025 года"
+JP,social_media_users,tiktok,2024,27,million_users,https://hoticeglobal.com/blog/trends/japans-top-social-media-platforms-in-2024/,0.2,Пользователи TikTok в Японии в 2024 году
+JP,social_media_users,x_twitter,2024,66,million_users,https://hoticeglobal.com/blog/trends/japans-top-social-media-platforms-in-2024/,0.2,Пользователи X в Японии в 2024 году по заголовку на странице
+JP,social_media_users,x_twitter,2024,45,million_users,https://hoticeglobal.com/blog/trends/japans-top-social-media-platforms-in-2024/,0.2,"Противоречие на той же странице: ежемесячно активных аккаунтов X в Японии более 45 млн; значение нижняя граница, не сглажено с 66 млн"
+JP,streaming_subscription_price,disney_plus_standard,2025,1140,JPY_per_month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.2,Disney+ Standard Япония: апр 2025 и мар 2026 по таблице на странице
+JP,streaming_subscription_price,disney_plus_standard,2026,1250,JPY_per_month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.2,Disney+ Standard Япония: апр 2025 и мар 2026 по таблице на странице
+JP,streaming_subscription_price,netflix_standard,2018,1200,JPY_per_month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.2,"Netflix Standard Япония: авг 2018 без налога, фев 2021 и окт 2024 с налогом"
+JP,streaming_subscription_price,netflix_standard,2021,1490,JPY_per_month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.2,"Netflix Standard Япония: авг 2018 без налога, фев 2021 и окт 2024 с налогом"
+JP,streaming_subscription_price,netflix_standard,2024,1590,JPY_per_month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.2,"Netflix Standard Япония: авг 2018 без налога, фев 2021 и окт 2024 с налогом"
+JP,streaming_subscription_price,netflix_standard_with_ads,2022,790,JPY_per_month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.2,"Netflix Standard with ads Япония: старт ноя 2022, окт 2024"
+JP,streaming_subscription_price,netflix_standard_with_ads,2024,890,JPY_per_month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.2,"Netflix Standard with ads Япония: старт ноя 2022, окт 2024"
+JP,taxi_price_per_km,go_taxi,2024,,JPY_per_km,,0.2,не найдено: цена такси за км и доля GO по годам на открытых страницах не найдены
+JP,telemedicine_use,telemedicine,2024,,percent,,0.2,не найдено: ряд телемедицины Японии по годам на открытых страницах не найден
+PL,atm_transactions,blik,2024,70.4,million,https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,0.7,пресс-релиз оператора BLIK в отраслевом издании
+PL,contactless_share_of_pos,blik,2024,46,percent,https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,0.7,пресс-релиз оператора BLIK в отраслевом издании
+PL,contactless_transactions,blik,2024,263.1,million,https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,0.7,пресс-релиз оператора BLIK в отраслевом издании
+PL,e_prescriptions_issued,all,2024,521,million,https://palyri.com/en/blog/online-prescription-teleconsultation-poland-safety,0.5,Rynek Zdrowia в пересказе
+PL,e_prescriptions_share,all,2024,97.4,percent,https://palyri.com/en/blog/online-prescription-teleconsultation-poland-safety,0.7,"GUS в пересказе, доля электронных рецептов"
+PL,ecommerce_average_payment,blik,2024,148,pln,https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,0.7,пресс-релиз оператора BLIK в отраслевом издании
+PL,ecommerce_payments_count,blik,2024,1.2,billion,https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,0.7,пресс-релиз оператора BLIK в отраслевом издании
+PL,ecommerce_payments_value,blik,2024,172.6,billion_pln,https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,0.7,пресс-релиз оператора BLIK в отраслевом издании
+PL,ecommerce_share_retail,gus_kig,2023,8.7,percent,https://xyz.pl/poland-unpacked/from-scrolling-to-buying-tiktok-shop-to-launch-in-poland-3385/,0.5,KIG по GUS
+PL,ecommerce_share_retail,gus_kig,2024,8.9,percent,https://xyz.pl/poland-unpacked/from-scrolling-to-buying-tiktok-shop-to-launch-in-poland-3385/,0.5,KIG по GUS
+PL,ecommerce_share_retail,kig_estimate,2025,9.1,percent,https://xyz.pl/poland-unpacked/from-scrolling-to-buying-tiktok-shop-to-launch-in-poland-3385/,0.5,оценка KIG
+PL,ecommerce_share_retail,spilno_comparison,2025,22,percent,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.5,"противоречит GUS/KIG 8.9-9.1, иная методика; обе строки сохранены"
+PL,ecommerce_turnover,kig,2025,92,billion_pln,https://xyz.pl/poland-unpacked/from-scrolling-to-buying-tiktok-shop-to-launch-in-poland-3385/,0.5,оборот приближается к 92 млрд PLN
+PL,food_delivery_commission,glovo,2026,30,percent,https://menuthere.com/en/delivery-app-commission,0.5,"опубликованная ставка, курьеры приложения"
+PL,food_delivery_commission,pyszne,2026,20-30,percent,https://menuthere.com/en/delivery-app-commission,0.5,приблизительный диапазон
+PL,food_delivery_commission,uber_eats,2026,30-33,percent,https://menuthere.com/en/delivery-app-commission,0.5,опубликованный диапазон
+PL,food_delivery_monthly_orders,five_platforms,2026,8.15,million_per_month,https://getplace.io/blog/poland-food-delivery-market-share,0.5,"оценка Getplace, июль-сентябрь 2026"
+PL,food_delivery_monthly_orders,glovo,2026,2.45,million_per_month,https://getplace.io/blog/poland-food-delivery-market-share,0.5,оценка Getplace
+PL,food_delivery_monthly_orders,pyszne,2026,2.6,million_per_month,https://getplace.io/blog/poland-food-delivery-market-share,0.5,оценка Getplace
+PL,food_delivery_monthly_orders,uber_eats,2026,2.13,million_per_month,https://getplace.io/blog/poland-food-delivery-market-share,0.5,оценка Getplace
+PL,food_delivery_order_share,glovo,2026,30,percent,https://getplace.io/blog/poland-food-delivery-market-share,0.5,"оценка по объёму заказов, июль-сентябрь 2026"
+PL,food_delivery_order_share,pyszne,2026,32,percent,https://getplace.io/blog/poland-food-delivery-market-share,0.5,"оценка по объёму заказов, июль-сентябрь 2026"
+PL,food_delivery_order_share,uber_eats,2026,26,percent,https://getplace.io/blog/poland-food-delivery-market-share,0.5,"оценка по объёму заказов, июль-сентябрь 2026"
+PL,food_delivery_order_share,wolt_bolt_food_combined,2026,12,percent,https://getplace.io/blog/poland-food-delivery-market-share,0.5,"оценка по объёму заказов, июль-сентябрь 2026"
+PL,internet_penetration,all,2024,88.1,percent,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"DataReportal Digital 2024, начало года"
+PL,internet_penetration,all,2025,89.8,percent,https://datareportal.com/reports/digital-2026-poland,0.7,"DataReportal Digital 2026, октябрь/конец 2025"
+PL,internet_penetration,all,2025,89.8,percent,https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,0.5,"Digital 2025 Poland в пересказе, начало 2025"
+PL,internet_penetration_itu_wb,all,2024,88.6,percent,https://www.visualizedata.org/places/ua/internet-users/,1.0,"World Bank WDI/ITU, таблица стран 2024"
+PL,internet_users,all,2024,35.75,million,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"DataReportal Digital 2024, начало года"
+PL,internet_users,all,2025,34.1,million,https://datareportal.com/reports/digital-2026-poland,0.7,"DataReportal Digital 2026, октябрь/конец 2025"
+PL,internet_users,all,2025,34.5,million,https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,0.5,"Digital 2025 Poland в пересказе, начало 2025"
+PL,marketplace_usage_share_online_shoppers,allegro,2025,88,percent,https://xyz.pl/poland-unpacked/from-scrolling-to-buying-tiktok-shop-to-launch-in-poland-3385/,0.7,Gemius/KIG в пересказе СМИ
+PL,median_fixed_speed,ookla,2024,139.28,mbps,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"DataReportal Digital 2024, начало года"
+PL,median_fixed_speed,ookla,2025,192.22,mbps,https://datareportal.com/reports/digital-2026-poland,0.7,"DataReportal Digital 2026, октябрь/конец 2025"
+PL,median_mobile_speed,ookla,2024,42.12,mbps,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"DataReportal Digital 2024, начало года"
+PL,median_mobile_speed,ookla,2025,93.29,mbps,https://datareportal.com/reports/digital-2026-poland,0.7,"DataReportal Digital 2026, октябрь/конец 2025"
+PL,messenger_users,whatsapp,2024,,,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.2,не найдено на реально открытых страницах блока
+PL,mobile_broadband_share,3g_4g_5g,2025,98.7,percent_of_connections,https://datareportal.com/reports/digital-2026-poland,0.7,"DataReportal Digital 2026, октябрь/конец 2025"
+PL,mobile_connections,all,2024,53.06,million,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"DataReportal Digital 2024, начало года"
+PL,mobile_connections,all,2025,53.8,million,https://datareportal.com/reports/digital-2026-poland,0.7,"DataReportal Digital 2026, октябрь/конец 2025"
+PL,mobile_connections_penetration,all,2024,130.8,percent_of_population,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"DataReportal Digital 2024, начало года"
+PL,mobile_connections_penetration,all,2025,142,percent_of_population,https://datareportal.com/reports/digital-2026-poland,0.7,"DataReportal Digital 2026, октябрь/конец 2025"
+PL,mobile_payment_active_users,blik,2024,18.5,million,https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,0.7,пресс-релиз оператора BLIK в отраслевом издании
+PL,mobile_payment_active_users,blik,2024,17,million,https://www.revolut.com/en-PL/news/revolut_adds_blik_payment_method_in_poland/,0.7,"почти 17 млн на конец Q2 2024; иная дата, чем 18.5 млн за год у оператора"
+PL,mobile_payment_average_transaction,blik,2024,144,pln,https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,0.7,пресс-релиз оператора BLIK в отраслевом издании
+PL,mobile_payment_transactions,blik,2024,2.4,billion,https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,0.7,пресс-релиз оператора BLIK в отраслевом издании
+PL,mobile_payment_value,blik,2024,347.3,billion_pln,https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,0.7,пресс-релиз оператора BLIK в отраслевом издании
+PL,mobile_tariff_price,average,2024,,,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.2,не найдено на реально открытых страницах блока
+PL,neobank_customers,revolut,2024,4,million,https://www.revolut.com/en-PL/news/revolut_adds_blik_payment_method_in_poland/,0.7,"более 4 млн, пресс-релиз Revolut, ноябрь 2024"
+PL,online_education_users,all,2024,,,https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,0.2,не найдено на реально открытых страницах блока
+PL,online_shoppers_foreign_stores,gemius,2025,41,percent_of_internet_users,https://xyz.pl/poland-unpacked/from-scrolling-to-buying-tiktok-shop-to-launch-in-poland-3385/,0.7,Gemius/KIG в пересказе СМИ
+PL,online_shoppers_share_internet_users,gemius,2025,78,percent,https://xyz.pl/poland-unpacked/from-scrolling-to-buying-tiktok-shop-to-launch-in-poland-3385/,0.7,Gemius/KIG в пересказе СМИ
+PL,p2p_average_transfer,blik,2024,158,pln,https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,0.7,пресс-релиз оператора BLIK в отраслевом издании
+PL,p2p_transfers,blik,2024,604.8,million,https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,0.7,пресс-релиз оператора BLIK в отраслевом издании
+PL,population_covered_5g,all,2018,0,percent,https://w3.unece.org/SDG/en/Indicator?id=234,1.0,"UNECE SDG 9.c.1(d), покрытие населения сетью не ниже 5G"
+PL,population_covered_5g,all,2019,0,percent,https://w3.unece.org/SDG/en/Indicator?id=234,1.0,"UNECE SDG 9.c.1(d), покрытие населения сетью не ниже 5G"
+PL,population_covered_5g,all,2020,3.3,percent,https://w3.unece.org/SDG/en/Indicator?id=234,1.0,"UNECE SDG 9.c.1(d), покрытие населения сетью не ниже 5G"
+PL,population_covered_5g,all,2021,23.0,percent,https://w3.unece.org/SDG/en/Indicator?id=234,1.0,"UNECE SDG 9.c.1(d), покрытие населения сетью не ниже 5G"
+PL,population_covered_5g,all,2022,63.0,percent,https://w3.unece.org/SDG/en/Indicator?id=234,1.0,"UNECE SDG 9.c.1(d), покрытие населения сетью не ниже 5G"
+PL,population_covered_5g,all,2023,69.0,percent,https://w3.unece.org/SDG/en/Indicator?id=234,1.0,"UNECE SDG 9.c.1(d), покрытие населения сетью не ниже 5G"
+PL,population_covered_5g,all,2024,91.0,percent,https://w3.unece.org/SDG/en/Indicator?id=234,1.0,"UNECE SDG 9.c.1(d), покрытие населения сетью не ниже 5G"
+PL,pos_transactions,blik,2024,576.8,million,https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,0.7,пресс-релиз оператора BLIK в отраслевом издании
+PL,questionnaire_prescriptions,prescription_mills,2019,0.583,million,https://palyri.com/en/blog/online-prescription-teleconsultation-poland-safety,0.5,рабочая группа Минздрава в пересказе
+PL,questionnaire_prescriptions,prescription_mills,2023,2.85,million,https://palyri.com/en/blog/online-prescription-teleconsultation-poland-safety,0.5,рабочая группа Минздрава в пересказе
+PL,social_media_identities,all,2024,27.9,million,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"DataReportal Digital 2024, начало года"
+PL,social_media_identities,all,2025,27.1,million,https://datareportal.com/reports/digital-2026-poland,0.7,"DataReportal Digital 2026, октябрь/конец 2025"
+PL,social_media_identities,all,2025,29,million,https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,0.5,"Digital 2025 Poland в пересказе, начало 2025"
+PL,social_media_penetration,all,2024,68.8,percent,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"DataReportal Digital 2024, начало года"
+PL,social_media_penetration,all,2025,71.3,percent,https://datareportal.com/reports/digital-2026-poland,0.7,"DataReportal Digital 2026, октябрь/конец 2025"
+PL,social_platform_ad_reach,facebook,2024,17.1,million,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"рекламный охват, начало 2024"
+PL,social_platform_ad_reach,facebook,2025,18.7,million,https://datareportal.com/reports/digital-2026-poland,0.7,"рекламный охват, не MAU, конец 2025"
+PL,social_platform_ad_reach,facebook,2025,18.7,million,https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,0.5,"начало 2025, рекламный охват; отдельно от конца 2025"
+PL,social_platform_ad_reach,instagram,2024,11.0,million,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"рекламный охват, начало 2024"
+PL,social_platform_ad_reach,instagram,2025,12.4,million,https://datareportal.com/reports/digital-2026-poland,0.7,"рекламный охват, не MAU, конец 2025"
+PL,social_platform_ad_reach,instagram,2025,11.3,million,https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,0.5,"начало 2025, рекламный охват; отдельно от конца 2025"
+PL,social_platform_ad_reach,linkedin,2024,6.7,million,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"рекламный охват, начало 2024"
+PL,social_platform_ad_reach,linkedin,2025,9.2,million,https://datareportal.com/reports/digital-2026-poland,0.7,"рекламный охват, не MAU, конец 2025"
+PL,social_platform_ad_reach,linkedin,2025,8.2,million,https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,0.5,"начало 2025, рекламный охват; отдельно от конца 2025"
+PL,social_platform_ad_reach,messenger,2024,15.3,million,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"рекламный охват, начало 2024"
+PL,social_platform_ad_reach,messenger,2025,15.6,million,https://datareportal.com/reports/digital-2026-poland,0.7,"рекламный охват, не MAU, конец 2025"
+PL,social_platform_ad_reach,messenger,2025,15.9,million,https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,0.5,"начало 2025, рекламный охват; отдельно от конца 2025"
+PL,social_platform_ad_reach,pinterest,2024,6.1,million,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"рекламный охват, начало 2024"
+PL,social_platform_ad_reach,pinterest,2025,7.36,million,https://datareportal.com/reports/digital-2026-poland,0.7,"рекламный охват, не MAU, конец 2025"
+PL,social_platform_ad_reach,pinterest,2025,7.14,million,https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,0.5,"начало 2025, рекламный охват; отдельно от конца 2025"
+PL,social_platform_ad_reach,reddit,2025,7.9,million,https://datareportal.com/reports/digital-2026-poland,0.7,"рекламный охват, не MAU, конец 2025"
+PL,social_platform_ad_reach,snapchat,2024,5.61,million,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"рекламный охват, начало 2024"
+PL,social_platform_ad_reach,snapchat,2025,5.71,million,https://datareportal.com/reports/digital-2026-poland,0.7,"рекламный охват, не MAU, конец 2025"
+PL,social_platform_ad_reach,snapchat,2025,5.7,million,https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,0.5,"начало 2025, рекламный охват; отдельно от конца 2025"
+PL,social_platform_ad_reach,tiktok_18plus,2024,11.52,million,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"рекламный охват, начало 2024"
+PL,social_platform_ad_reach,tiktok_18plus,2025,12.4,million,https://datareportal.com/reports/digital-2026-poland,0.7,"рекламный охват, не MAU, конец 2025"
+PL,social_platform_ad_reach,tiktok_18plus,2025,11.4,million,https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,0.5,"начало 2025, рекламный охват; отдельно от конца 2025"
+PL,social_platform_ad_reach,x,2024,5.81,million,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"рекламный охват, начало 2024"
+PL,social_platform_ad_reach,x,2025,4.59,million,https://datareportal.com/reports/digital-2026-poland,0.7,"рекламный охват, не MAU, конец 2025"
+PL,social_platform_ad_reach,x,2025,5.33,million,https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,0.5,"начало 2025, рекламный охват; отдельно от конца 2025"
+PL,social_platform_ad_reach,youtube,2024,27.9,million,https://datareportal.com/reports/digital-2024-poland?rq=poland,0.7,"рекламный охват, начало 2024"
+PL,social_platform_ad_reach,youtube,2025,27.1,million,https://datareportal.com/reports/digital-2026-poland,0.7,"рекламный охват, не MAU, конец 2025"
+PL,social_platform_ad_reach,youtube,2025,29,million,https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,0.5,"начало 2025, рекламный охват; отдельно от конца 2025"
+PL,social_platform_users,tiktok_company_claim,2026,14.2,million,https://xyz.pl/poland-unpacked/from-scrolling-to-buying-tiktok-shop-to-launch-in-poland-3385/,0.2,утверждение компании; противоречит следующей строке той же страницы
+PL,social_platform_users,tiktok_company_claim_alt,2026,16,million,https://xyz.pl/poland-unpacked/from-scrolling-to-buying-tiktok-shop-to-launch-in-poland-3385/,0.2,в той же статье более 16 млн; противоречие двумя строками
+PL,streaming_subscribers,disney_plus,2024,,,https://itscheaper.in/netflix/,0.2,не найдено на реально открытых страницах блока
+PL,streaming_subscription_price,netflix_standard,2026,49,pln_per_month,https://itscheaper.in/netflix/,0.5,проверено 2026-12-02 агрегатором цен
+PL,streaming_subscription_price,spotify_premium,2026,26.99,pln_per_month,https://itscheaper.in/spotify/,0.5,проверено 2026-12-02 агрегатором цен
+PL,taxi_price_per_km,uber_bolt,2024,,,https://getplace.io/blog/poland-food-delivery-market-share,0.2,не найдено на реально открытых страницах блока
+PL,telemedicine_ever_used_share,all,2025,83,percent,https://palyri.com/en/blog/online-prescription-teleconsultation-poland-safety,0.5,опрос Telemedicine Through the Eyes of Poles
+PL,telemedicine_monthly_visits,platforms,2025,3,million_per_month,https://palyri.com/en/blog/online-prescription-teleconsultation-poland-safety,0.5,более 3 млн визитов в месяц
+PT,5g_household_coverage_3_4_3_8ghz,5G,2023,65.2,percent_households,https://digital-strategy.ec.europa.eu/en/factpages/portugal-2024-digital-decade-country-report,1.0,Еврокомиссия Digital Decade отчёт 2024 данные 2023
+PT,basic_digital_skills_share,digital_skills,2023,56,percent_population,https://digital-strategy.ec.europa.eu/en/factpages/portugal-2024-digital-decade-country-report,1.0,минимум базовые навыки
+PT,ecommerce_share_retail,ecommerce,2024,,,https://anacom.pt/render.jsp?contentId=1828833,0.2,не найдено доля розницы ANACOM даёт долю оборота предприятий 20.6 не розницы
+PT,ecommerce_turnover_share,enterprises_10plus,2024,20.6,percent_turnover,https://anacom.pt/render.jsp?contentId=1828833,1.0,ANACOM доля оборота от электронных заказов 2024 не розница
+PT,ehealth_maturity_score,eHealth,2023,86,score,https://digital-strategy.ec.europa.eu/en/factpages/portugal-2024-digital-decade-country-report,1.0,выше среднего ЕС 79.1
+PT,enterprises_ecommerce_orders_share,enterprises_10plus,2024,20.9,percent_enterprises,https://anacom.pt/render.jsp?contentId=1828833,1.0,ANACOM компании получавшие заказы электронно 2024
+PT,fixed_broadband_market_share,MEO,2025,41,percent_fixed_broadband,https://digitao-nomads.com/destinations/portugal/guides/coworking-and-internet-in-portugal/,0.5,ANACOM Q3 2025 через вторичный гид
+PT,fixed_broadband_market_share,NOS,2025,33.4,percent_fixed_broadband,https://digitao-nomads.com/destinations/portugal/guides/coworking-and-internet-in-portugal/,0.5,ANACOM Q3 2025 через вторичный гид
+PT,fixed_broadband_market_share,Vodafone,2025,21.7,percent_fixed_broadband,https://digitao-nomads.com/destinations/portugal/guides/coworking-and-internet-in-portugal/,0.5,ANACOM Q3 2025 через вторичный гид
+PT,fixed_broadband_per_100,fixed_broadband,2018,36.7,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,fixed_broadband_per_100,fixed_broadband,2019,38.4,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,fixed_broadband_per_100,fixed_broadband,2020,40.1,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,fixed_broadband_per_100,fixed_broadband,2021,41.5,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,fixed_broadband_per_100,fixed_broadband,2022,42.9,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,fixed_broadband_per_100,fixed_broadband,2023,44.1,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,fixed_broadband_per_100,fixed_broadband,2024,45.2,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,fixed_download_speed_median,fixed_broadband,2024,154.39,Mbps,https://datareportal.com/reports/digital-2024-portugal,0.7,Ookla медиана начало 2024
+PT,fixed_download_speed_median,fixed_broadband,2025,195.90,Mbps,https://Datareportal.com/reports/digital-2025-portugal,0.7,Ookla медиана начало 2025
+PT,food_delivery_active_users,Bolt_Food,2024,161,thousand_active_users,https://sensortower.com/blog/2024-q4-unified-top-5-food%20delivery%20services-units-pt-63da96fbe1714cfff1c1e5a1,0.5,Sensor Tower конец Q4 2024 пик 187 тыс
+PT,food_delivery_active_users,Glovo,2024,353,thousand_active_users,https://sensortower.com/blog/2024-q4-unified-top-5-food%20delivery%20services-units-pt-63da96fbe1714cfff1c1e5a1,0.5,Sensor Tower конец Q4 2024 пик 430 тыс в ноябре
+PT,food_delivery_active_users,Uber_Eats,2024,508,thousand_active_users,https://sensortower.com/blog/2024-q4-unified-top-5-food%20delivery%20services-units-pt-63da96fbe1714cfff1c1e5a1,0.5,Sensor Tower конец Q4 2024
+PT,ftth_household_coverage,fibre,2026,95.4,percent_households_premises,https://digitao-nomads.com/destinations/portugal/guides/coworking-and-internet-in-portugal/,0.5,около 6.2 млн домов вторичный гид 2026
+PT,home_internet_price_1gbps,Digi,2026,10,EUR_per_month,https://digitao-nomads.com/destinations/portugal/guides/coworking-and-internet-in-portugal/,0.5,минимум 3 месяца
+PT,home_internet_price_1gbps,MEO_M1_Net,2026,29.99,EUR_per_month,https://digitao-nomads.com/destinations/portugal/guides/coworking-and-internet-in-portugal/,0.5,только интернет 24 месяца цены проверены сентябрь 2026
+PT,home_internet_price_1gbps,NOS,2026,30,EUR_per_month,https://digitao-nomads.com/destinations/portugal/guides/coworking-and-internet-in-portugal/,0.5,только интернет 24 месяца
+PT,internet_access_subscribers,fixed_internet_access,2018,3489469,subscribers,https://www.pordata.pt/en/portugal/internet+access+subscribers-2093,1.0,ANACOM/INE через PORDATA
+PT,internet_access_subscribers,fixed_internet_access,2019,3641837,subscribers,https://www.pordata.pt/en/portugal/internet+access+subscribers-2093,1.0,ANACOM/INE через PORDATA
+PT,internet_access_subscribers,fixed_internet_access,2020,3793624,subscribers,https://www.pordata.pt/en/portugal/internet+access+subscribers-2093,1.0,ANACOM/INE через PORDATA
+PT,internet_access_subscribers,fixed_internet_access,2021,3922513,subscribers,https://www.pordata.pt/en/portugal/internet+access+subscribers-2093,1.0,ANACOM/INE через PORDATA
+PT,internet_access_subscribers,fixed_internet_access,2022,4056976,subscribers,https://www.pordata.pt/en/portugal/internet+access+subscribers-2093,1.0,ANACOM/INE через PORDATA
+PT,internet_access_subscribers,fixed_internet_access,2023,4161240,subscribers,https://www.pordata.pt/en/portugal/internet+access+subscribers-2093,1.0,ANACOM/INE через PORDATA
+PT,internet_access_subscribers,fixed_internet_access,2024,4257294,subscribers,https://www.pordata.pt/en/portugal/internet+access+subscribers-2093,1.0,ANACOM/INE пересмотрено
+PT,internet_access_subscribers,fixed_internet_access,2025,4336153,subscribers,https://www.pordata.pt/en/portugal/internet+access+subscribers-2093,1.0,ANACOM/INE через PORDATA
+PT,internet_banking_users_share,internet_banking,2018,38.6,percent_age_16_74,https://invokely.ai/en/internet-banking-use/portugal,0.7,Eurostat isoc_ci_ac_i через агрегатор за 3 месяца до опроса
+PT,internet_banking_users_share,internet_banking,2019,42,percent_age_16_74,https://invokely.ai/en/internet-banking-use/portugal,0.7,Eurostat isoc_ci_ac_i через агрегатор за 3 месяца до опроса
+PT,internet_banking_users_share,internet_banking,2020,47.1,percent_age_16_74,https://invokely.ai/en/internet-banking-use/portugal,0.7,Eurostat isoc_ci_ac_i через агрегатор за 3 месяца до опроса
+PT,internet_banking_users_share,internet_banking,2021,52.8,percent_age_16_74,https://invokely.ai/en/internet-banking-use/portugal,0.7,Eurostat isoc_ci_ac_i через агрегатор за 3 месяца до опроса
+PT,internet_banking_users_share,internet_banking,2022,57.5,percent_age_16_74,https://invokely.ai/en/internet-banking-use/portugal,0.7,Eurostat isoc_ci_ac_i через агрегатор за 3 месяца до опроса
+PT,internet_banking_users_share,internet_banking,2023,58.9,percent_age_16_74,https://invokely.ai/en/internet-banking-use/portugal,0.7,Eurostat isoc_ci_ac_i через агрегатор за 3 месяца до опроса
+PT,internet_banking_users_share,internet_banking,2024,63.5,percent_age_16_74,https://invokely.ai/en/internet-banking-use/portugal,0.7,Eurostat isoc_ci_ac_i через агрегатор за 3 месяца до опроса
+PT,internet_banking_users_share,internet_banking,2025,65.2,percent_age_16_74,https://invokely.ai/en/internet-banking-use/portugal,0.7,Eurostat isoc_ci_ac_i через агрегатор за 3 месяца до опроса
+PT,internet_penetration,internet,2024,86.4,percent_population,https://datareportal.com/reports/digital-2024-portugal,0.7,январь 2024
+PT,internet_penetration,internet,2025,89.0,percent_population,https://Datareportal.com/reports/digital-2025-portugal,0.7,январь 2025
+PT,internet_penetration_itu,internet,2018,74.7,percent_population,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+PT,internet_penetration_itu,internet,2019,75.3,percent_population,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+PT,internet_penetration_itu,internet,2020,78.3,percent_population,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+PT,internet_penetration_itu,internet,2021,82.3,percent_population,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+PT,internet_penetration_itu,internet,2022,84.5,percent_population,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+PT,internet_penetration_itu,internet,2023,85.8,percent_population,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+PT,internet_penetration_itu,internet,2024,88.5,percent_population,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank агрегатор таблица по годам
+PT,internet_users,internet,2024,8.84,million_users,https://datareportal.com/reports/digital-2024-portugal,0.7,январь 2024 DataReportal
+PT,internet_users,internet,2025,9.27,million_users,https://Datareportal.com/reports/digital-2025-portugal,0.7,январь 2025
+PT,mobile_broadband_share,mobile_connections,2025,98.5,percent_connections,https://Datareportal.com/reports/digital-2025-portugal,0.7,3G/4G/5G подключения GSMA
+PT,mobile_connections,mobile,2024,14.26,million_connections,https://datareportal.com/reports/digital-2024-portugal,0.7,GSMA начало 2024
+PT,mobile_connections,mobile,2025,14.0,million_connections,https://Datareportal.com/reports/digital-2025-portugal,0.7,GSMA начало 2025
+PT,mobile_connections_penetration,mobile,2024,139.3,percent_population,https://datareportal.com/reports/digital-2024-portugal,0.7,начало 2024
+PT,mobile_connections_penetration,mobile,2025,135,percent_population,https://Datareportal.com/reports/digital-2025-portugal,0.7,начало 2025
+PT,mobile_download_speed_median,mobile_internet,2024,85.96,Mbps,https://datareportal.com/reports/digital-2024-portugal,0.7,Ookla медиана начало 2024
+PT,mobile_download_speed_median,mobile_internet,2025,79.72,Mbps,https://Datareportal.com/reports/digital-2025-portugal,0.7,Ookla медиана начало 2025
+PT,mobile_plan_price,NOS_prepaid_55GB,2026,10,EUR_per_month,https://digitao-nomads.com/destinations/portugal/guides/coworking-and-internet-in-portugal/,0.5,предоплата 55 ГБ сентябрь 2026
+PT,mobile_plan_price,Woo_100GB,2026,5,EUR_per_month,https://digitao-nomads.com/destinations/portugal/guides/coworking-and-internet-in-portugal/,0.5,100 ГБ без привязки акция до сентября 2026
+PT,mobile_subscribers_equipment,mobile_service,2018,13465579,subscribers,https://www.pordata.pt/en/portugal/subscribers+++equipments+for+mobile+service+users-1180,1.0,ANACOM/INE через PORDATA оборудование
+PT,mobile_subscribers_equipment,mobile_service,2019,13615449,subscribers,https://www.pordata.pt/en/portugal/subscribers+++equipments+for+mobile+service+users-1180,1.0,ANACOM/INE через PORDATA
+PT,mobile_subscribers_equipment,mobile_service,2020,13589210,subscribers,https://www.pordata.pt/en/portugal/subscribers+++equipments+for+mobile+service+users-1180,1.0,ANACOM/INE через PORDATA
+PT,mobile_subscribers_equipment,mobile_service,2021,14390340,subscribers,https://www.pordata.pt/en/portugal/subscribers+++equipments+for+mobile+service+users-1180,1.0,ANACOM/INE через PORDATA
+PT,mobile_subscribers_equipment,mobile_service,2022,14906434,subscribers,https://www.pordata.pt/en/portugal/subscribers+++equipments+for+mobile+service+users-1180,1.0,ANACOM/INE через PORDATA
+PT,mobile_subscribers_equipment,mobile_service,2023,14721126,subscribers,https://www.pordata.pt/en/portugal/subscribers+++equipments+for+mobile+service+users-1180,1.0,ANACOM/INE через PORDATA
+PT,mobile_subscribers_equipment,mobile_service,2024,14714368,subscribers,https://www.pordata.pt/en/portugal/subscribers+++equipments+for+mobile+service+users-1180,1.0,ANACOM/INE пересмотрено
+PT,mobile_subscribers_equipment,mobile_service,2025,14467950,subscribers,https://www.pordata.pt/en/portugal/subscribers+++equipments+for+mobile+service+users-1180,1.0,ANACOM/INE через PORDATA
+PT,mobile_subscriptions_per_100,mobile,2018,115,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,mobile_subscriptions_per_100,mobile,2019,115,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,mobile_subscriptions_per_100,mobile,2020,114,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,mobile_subscriptions_per_100,mobile,2021,120,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,mobile_subscriptions_per_100,mobile,2022,123,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,mobile_subscriptions_per_100,mobile,2023,123,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,mobile_subscriptions_per_100,mobile,2024,124,per_100_people,https://countrydata.com/portugal/technology.html,0.7,ITU через World Bank
+PT,mobile_subscriptions_total_itu,mobile,2018,11.86,million_subscriptions,https://countrydata.com/portugal/technology.html,0.7,ITU методика отличается от ANACOM оборудование противоречие двумя строками
+PT,mobile_subscriptions_total_itu,mobile,2019,11.91,million_subscriptions,https://countrydata.com/portugal/technology.html,0.7,ITU методика отличается от ANACOM оборудование противоречие двумя строками
+PT,mobile_subscriptions_total_itu,mobile,2020,11.85,million_subscriptions,https://countrydata.com/portugal/technology.html,0.7,ITU методика отличается от ANACOM оборудование противоречие двумя строками
+PT,mobile_subscriptions_total_itu,mobile,2021,12.45,million_subscriptions,https://countrydata.com/portugal/technology.html,0.7,ITU методика отличается от ANACOM оборудование противоречие двумя строками
+PT,mobile_subscriptions_total_itu,mobile,2022,12.79,million_subscriptions,https://countrydata.com/portugal/technology.html,0.7,ITU методика отличается от ANACOM оборудование противоречие двумя строками
+PT,mobile_subscriptions_total_itu,mobile,2023,12.83,million_subscriptions,https://countrydata.com/portugal/technology.html,0.7,ITU методика отличается от ANACOM оборудование противоречие двумя строками
+PT,mobile_subscriptions_total_itu,mobile,2024,12.94,million_subscriptions,https://countrydata.com/portugal/technology.html,0.7,ITU методика отличается от ANACOM оборудование противоречие двумя строками
+PT,mobile_wallet_bank_coverage,MB_WAY,2024,95,percent_market_coverage,https://xsolla.com/blog/xsolla-expands-payment-coverage-in-portugal-with-mb-way,0.5,28 банков
+PT,mobile_wallet_cards_linked,MB_WAY,2024,11,million_cards,https://xsolla.com/blog/xsolla-expands-payment-coverage-in-portugal-with-mb-way,0.5,связанные карты
+PT,mobile_wallet_transactions,MB_WAY,2024,496,million_transactions,https://xsolla.com/blog/xsolla-expands-payment-coverage-in-portugal-with-mb-way,0.5,за 2024
+PT,mobile_wallet_users,MB_WAY,2024,6,million_users,https://xsolla.com/blog/xsolla-expands-payment-coverage-in-portugal-with-mb-way,0.5,компания партнёр округлённо год публикации неясен транзакции за 2024
+PT,never_bought_online_share,online_shopping,2025,25.9,percent_age_16_74,https://anacom.pt/render.jsp?contentId=1828833,1.0,ANACOM 2025
+PT,online_buyers_share,online_shopping,2025,50,percent_age_16_74,https://anacom.pt/render.jsp?contentId=1828833,1.0,ANACOM покупки онлайн за 3 месяца 2025
+PT,online_course_users_share,online_education,2025,17.46,percent_individuals,https://autario.com/data/individuals-using-the-internet-for-doing-an-online-course-eurostat,0.7,Eurostat tin00103 через агрегатор онлайн-курс любого предмета
+PT,online_food_delivery_buyers_share,home_delivered_meals,2025,39.2,percent_online_buyers,https://anacom.pt/render.jsp?contentId=1828833,1.0,ANACOM доставка еды среди онлайн-покупателей 2025
+PT,online_music_buyers_share,music,2025,26.5,percent_online_buyers,https://anacom.pt/render.jsp?contentId=1828833,1.0,ANACOM 2025
+PT,online_sellers_share,online_selling,2025,11.9,percent_age_16_74,https://anacom.pt/render.jsp?contentId=1828833,1.0,ANACOM продавали онлайн 2025
+PT,online_streaming_buyers_share,movies_series_sport,2025,39.6,percent_online_buyers,https://anacom.pt/render.jsp?contentId=1828833,1.0,ANACOM цифровые покупки видео 2025
+PT,online_transport_buyers_share,transport_services,2025,42.3,percent_online_buyers,https://anacom.pt/render.jsp?contentId=1828833,1.0,ANACOM транспортные услуги онлайн 2025
+PT,ride_hailing_surge_cap,Uber_Bolt,2026,2,times_72h_average,https://starna.app/en/portugal/lisbon/ride-hailing,0.5,потолок surge двукратно к среднему за 72 часа
+PT,social_media_penetration,social_media,2024,72.6,percent_population,https://datareportal.com/reports/digital-2024-portugal,0.7,январь 2024
+PT,social_media_penetration,social_media,2025,71.9,percent_population,https://Datareportal.com/reports/digital-2025-portugal,0.7,январь 2025
+PT,social_media_users,social_media,2024,7.43,million_users,https://datareportal.com/reports/digital-2024-portugal,0.7,идентичности январь 2024
+PT,social_media_users,social_media,2025,7.49,million_users,https://Datareportal.com/reports/digital-2025-portugal,0.7,идентичности январь 2025
+PT,social_platform_users,Facebook,2024,5.95,million_users,https://datareportal.com/reports/digital-2024-portugal,0.7,рекламный охват Meta начало 2024 не MAU
+PT,social_platform_users,Facebook,2025,6.20,million_users,https://Datareportal.com/reports/digital-2025-portugal,0.7,рекламный охват начало 2025
+PT,social_platform_users,Facebook_Messenger,2024,4.75,million_users,https://datareportal.com/reports/digital-2024-portugal,0.7,рекламный охват начало 2024
+PT,social_platform_users,Instagram,2024,5.80,million_users,https://datareportal.com/reports/digital-2024-portugal,0.7,рекламный охват Meta начало 2024
+PT,social_platform_users,Instagram,2025,6.00,million_users,https://Datareportal.com/reports/digital-2025-portugal,0.7,рекламный охват начало 2025
+PT,social_platform_users,LinkedIn,2024,4.90,million_members,https://datareportal.com/reports/digital-2024-portugal,0.7,зарегистрированные участники начало 2024
+PT,social_platform_users,Messenger,2025,4.45,million_users,https://Datareportal.com/reports/digital-2025-portugal,0.7,рекламный охват начало 2025
+PT,social_platform_users,Pinterest,2024,2.52,million_users,https://datareportal.com/reports/digital-2024-portugal,0.7,рекламный охват начало 2024
+PT,social_platform_users,Snapchat,2024,1.04,million_users,https://datareportal.com/reports/digital-2024-portugal,0.7,рекламный охват начало 2024
+PT,social_platform_users,TikTok,2024,3.67,million_users_18plus,https://datareportal.com/reports/digital-2024-portugal,0.7,рекламный охват 18+ начало 2024
+PT,social_platform_users,TikTok,2025,3.68,million_users_18plus,https://Datareportal.com/reports/digital-2025-portugal,0.7,рекламный охват 18+ начало 2025
+PT,social_platform_users,WhatsApp,2024,,,https://datareportal.com/reports/digital-2024-portugal,0.2,не найдено на открытой странице DataReportal WhatsApp не выделен
+PT,social_platform_users,X,2024,2.01,million_users,https://datareportal.com/reports/digital-2024-portugal,0.7,рекламный охват начало 2024 осторожно
+PT,social_platform_users,X,2025,1.86,million_users,https://Datareportal.com/reports/digital-2025-portugal,0.7,рекламный охват начало 2025
+PT,social_platform_users,YouTube,2024,7.43,million_users,https://datareportal.com/reports/digital-2024-portugal,0.7,рекламный охват Google начало 2024
+PT,social_platform_users,YouTube,2025,7.49,million_users,https://Datareportal.com/reports/digital-2025-portugal,0.7,рекламный охват начало 2025
+PT,streaming_subscription_price,Netflix_Basic,2025,8.99,EUR_per_month,https://www.avforums.com/news/netflix-announces-monthly-price-increases-for-the-us-and-other-regions.22452/,0.2,СМИ январь 2025 после повышения
+PT,streaming_subscription_price,Netflix_Premium,2025,17.99,EUR_per_month,https://www.avforums.com/news/netflix-announces-monthly-price-increases-for-the-us-and-other-regions.22452/,0.2,СМИ январь 2025
+PT,streaming_subscription_price,Netflix_Standard,2025,12.99,EUR_per_month,https://www.avforums.com/news/netflix-announces-monthly-price-increases-for-the-us-and-other-regions.22452/,0.2,СМИ январь 2025
+PT,streaming_subscription_price,Spotify_Premium,2025,,,https://www.avforums.com/news/netflix-announces-monthly-price-increases-for-the-us-and-other-regions.22452/,0.2,не найдено цена Spotify PT в открытых источниках
+PT,taxi_flag_fall_day,Lisbon_taxi,2026,3.25,EUR,https://starna.app/en/portugal/lisbon/ride-hailing,0.5,включает первые 990 м будни 06-21
+PT,taxi_price_per_km_day,Lisbon_taxi,2026,0.53,EUR_per_km,https://starna.app/en/portugal/lisbon/ride-hailing,0.5,дневной тариф до 4 пассажиров обновлено август 2026 Uber/Bolt цена свободная
+PT,taxi_price_per_km_night,Lisbon_taxi,2026,0.64,EUR_per_km,https://starna.app/en/portugal/lisbon/ride-hailing,0.5,ночь и выходные
+PT,teleconsultation_share_doctor_consultations,telemedicine,2024,26,percent_doctor_consultations,https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Healthcare_activities_statistics_-_consultations,1.0,Eurostat округлённо покрытие неполное
+UA,active_cards,all,2024,58.8,million,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,active_contactless_cards,all,2024,35,million,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,average_online_payment,all,2023,490,uah,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,сравнительное значение НБУ за 2023
+UA,average_online_payment,all,2024,561,uah,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,average_retail_transaction,all,2023,325,uah,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,сравнительное значение НБУ за 2023
+UA,average_retail_transaction,all,2024,330,uah,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,card_transactions_count,all,2024,8654.4,million,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,card_transactions_value,all,2024,6577.4,billion_uah,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,cashless_share_by_number,all,2024,94.6,percent,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,cashless_share_by_value,all,2024,64.5,percent,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,cashless_transactions_count,all,2024,8184.8,million,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,cashless_transactions_value,all,2024,4243.5,billion_uah,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,contactless_nfc_share_retail_cashless,all,2024,95,percent,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,contactless_terminals_share,all,2024,97.5,percent,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,ecommerce_average_order_value,evo_prom,2023,1225,uah,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.5,"средний чек онлайн-заказа, 2024 приблизительно"
+UA,ecommerce_average_order_value,evo_prom,2024,1300,uah,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.5,"средний чек онлайн-заказа, 2024 приблизительно"
+UA,ecommerce_average_order_value,evo_prom,2025,1320,uah,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.5,"средний чек онлайн-заказа, 2024 приблизительно"
+UA,ecommerce_online_purchases,evo_prom,2022,151,billion_uah,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.5,оценка EVO/Prom в аналитическом обзоре
+UA,ecommerce_online_purchases,evo_prom,2023,182,billion_uah,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.5,оценка EVO/Prom в аналитическом обзоре
+UA,ecommerce_online_purchases,evo_prom,2024,239,billion_uah,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.5,оценка EVO/Prom в аналитическом обзоре
+UA,ecommerce_online_purchases,evo_prom,2025,256,billion_uah,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.5,оценка EVO/Prom в аналитическом обзоре
+UA,ecommerce_share_retail,evo_prom,2021,9,percent,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.5,оценка EVO/Prom; 2022 дан диапазон 11-12
+UA,ecommerce_share_retail,evo_prom,2024,10,percent,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.5,оценка EVO/Prom; 2022 дан диапазон 11-12
+UA,ecommerce_share_retail,evo_prom,2025,10,percent,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.5,оценка EVO/Prom; 2022 дан диапазон 11-12
+UA,food_delivery_commission,bolt_food,2026,20-35,percent,https://menuthere.com/en/delivery-app-commission,0.5,"приблизительный диапазон, по договору"
+UA,food_delivery_commission,glovo,2026,30,percent,https://menuthere.com/en/delivery-app-commission,0.5,"опубликованная ставка малого бизнеса, без НДС"
+UA,internet_penetration,all,2021,67.6,percent,https://datareportal.com/reports/digital-2021-ukraine,0.7,"DataReportal Digital 2021, январь"
+UA,internet_penetration,all,2025,89.6,percent,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"пересказ DataReportal Digital 2026, октябрь/конец 2025"
+UA,internet_penetration_itu_wb,all,2018,62.6,percent,https://www.visualizedata.org/places/ua/internet-users/,1.0,"World Bank WDI IT.NET.USER.ZS, источник ITU; методика отличается от DataReportal"
+UA,internet_penetration_itu_wb,all,2019,70.1,percent,https://www.visualizedata.org/places/ua/internet-users/,1.0,"World Bank WDI IT.NET.USER.ZS, источник ITU; методика отличается от DataReportal"
+UA,internet_penetration_itu_wb,all,2020,75.0,percent,https://www.visualizedata.org/places/ua/internet-users/,1.0,"World Bank WDI IT.NET.USER.ZS, источник ITU; методика отличается от DataReportal"
+UA,internet_penetration_itu_wb,all,2021,79.2,percent,https://www.visualizedata.org/places/ua/internet-users/,1.0,"World Bank WDI IT.NET.USER.ZS, источник ITU; методика отличается от DataReportal"
+UA,internet_penetration_itu_wb,all,2022,80.5,percent,https://www.visualizedata.org/places/ua/internet-users/,1.0,"World Bank WDI IT.NET.USER.ZS, источник ITU; методика отличается от DataReportal"
+UA,internet_penetration_itu_wb,all,2023,81.6,percent,https://www.visualizedata.org/places/ua/internet-users/,1.0,"World Bank WDI IT.NET.USER.ZS, источник ITU; методика отличается от DataReportal"
+UA,internet_penetration_itu_wb,all,2024,82.5,percent,https://www.visualizedata.org/places/ua/internet-users/,1.0,"World Bank WDI IT.NET.USER.ZS, источник ITU; методика отличается от DataReportal"
+UA,internet_users,all,2021,29.47,million,https://datareportal.com/reports/digital-2021-ukraine,0.7,"DataReportal Digital 2021, январь"
+UA,internet_users,all,2025,35.3,million,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"пересказ DataReportal Digital 2026, октябрь/конец 2025"
+UA,median_fixed_speed,ookla,2025,88.01,mbps,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"пересказ DataReportal Digital 2026, октябрь/конец 2025"
+UA,median_mobile_speed,ookla,2025,58.73,mbps,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"пересказ DataReportal Digital 2026, октябрь/конец 2025"
+UA,mobile_connections,all,2021,60.78,million,https://datareportal.com/reports/digital-2021-ukraine,0.7,"DataReportal Digital 2021, январь"
+UA,mobile_connections,all,2025,55,million,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"пересказ DataReportal Digital 2026, октябрь/конец 2025"
+UA,mobile_connections_penetration,all,2021,139.4,percent_of_population,https://datareportal.com/reports/digital-2021-ukraine,0.7,"DataReportal Digital 2021, январь"
+UA,mobile_connections_penetration,all,2025,140,percent_of_population,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"пересказ DataReportal Digital 2026, октябрь/конец 2025"
+UA,mobile_tariff_price,kyivstar_vse_razom_light_contract,2026,370,uah_per_month,https://mezha.ua/en/articles/tarifi-mobilnih-operatoriv-na-pochatku-2026-roku-porivnyuyemo-kyivstar-vodafone-ta-lifecell-308001/,0.2,"тарифы на январь 2026, обзор СМИ; пакеты могут включать домашний интернет"
+UA,mobile_tariff_price,kyivstar_vse_razom_top_contract,2026,750,uah_per_month,https://mezha.ua/en/articles/tarifi-mobilnih-operatoriv-na-pochatku-2026-roku-porivnyuyemo-kyivstar-vodafone-ta-lifecell-308001/,0.2,"тарифы на январь 2026, обзор СМИ; пакеты могут включать домашний интернет"
+UA,mobile_tariff_price,lifecell_lifeset_s_package,2026,100,uah_per_4weeks,https://mezha.ua/en/articles/tarifi-mobilnih-operatoriv-na-pochatku-2026-roku-porivnyuyemo-kyivstar-vodafone-ta-lifecell-308001/,0.2,"тарифы на январь 2026, обзор СМИ; пакеты могут включать домашний интернет"
+UA,mobile_tariff_price,lifecell_maxi_identified,2026,250,uah_per_4weeks,https://mezha.ua/en/articles/tarifi-mobilnih-operatoriv-na-pochatku-2026-roku-porivnyuyemo-kyivstar-vodafone-ta-lifecell-308001/,0.2,"тарифы на январь 2026, обзор СМИ; пакеты могут включать домашний интернет"
+UA,mobile_tariff_price,vodafone_flexx_go_contract,2026,270,uah_per_month,https://mezha.ua/en/articles/tarifi-mobilnih-operatoriv-na-pochatku-2026-roku-porivnyuyemo-kyivstar-vodafone-ta-lifecell-308001/,0.2,"тарифы на январь 2026, обзор СМИ; пакеты могут включать домашний интернет"
+UA,mobile_tariff_price,vodafone_gigacombo_package,2026,350,uah_per_month,https://mezha.ua/en/articles/tarifi-mobilnih-operatoriv-na-pochatku-2026-roku-porivnyuyemo-kyivstar-vodafone-ta-lifecell-308001/,0.2,"тарифы на январь 2026, обзор СМИ; пакеты могут включать домашний интернет"
+UA,neobank_active_cards,monobank,2025,9.77,million,https://en.wikipedia.org/wiki/Monobank_(Ukraine),0.7,НБУ на 01.01.2025 в пересказе
+UA,neobank_customers,monobank,2025,10,million,https://en.wikipedia.org/wiki/Monobank_(Ukraine),0.5,около 10 млн клиентов
+UA,neobank_users,monobank,2018,0.6,million,https://en.wikipedia.org/wiki/Monobank_(Ukraine),0.5,около 600 тыс. на декабрь 2018
+UA,online_education_users,all,2024,,,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.2,не найдено на реально открытых страницах блока
+UA,online_payments_share_cashless_number,all,2024,13.6,percent,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,online_payments_share_cashless_value,all,2024,14.7,percent,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,online_purchases_via_smartphone_share,all,2025,60,percent,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.5,около 60% покупок со смартфона
+UA,online_shoppers,all,2024,11,million,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.5,около 11 млн онлайн-покупателей
+UA,parcel_deliveries,nova_post,2023,412,million,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.7,данные Nova Post в обзоре
+UA,parcel_deliveries,nova_post,2024,480,million,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.7,данные Nova Post в обзоре
+UA,parcel_deliveries,nova_post,2025,522,million,https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,0.7,данные Nova Post в обзоре
+UA,payment_terminals,all,2024,496.6,thousand,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+UA,platform_use_share_survey,instagram,2024,40,percent,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.5,"Internews, города 50k+, 18-65, хотя бы раз в месяц"
+UA,platform_use_share_survey,instagram,2025,38,percent,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.5,"Internews, города 50k+, 18-65, хотя бы раз в месяц"
+UA,platform_use_share_survey,tiktok,2024,27,percent,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.5,"Internews, города 50k+, 18-65, хотя бы раз в месяц"
+UA,platform_use_share_survey,tiktok,2025,30,percent,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.5,"Internews, города 50k+, 18-65, хотя бы раз в месяц"
+UA,platform_use_share_survey,whatsapp,2024,20,percent,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.5,"Internews, города 50k+, 18-65, хотя бы раз в месяц"
+UA,platform_use_share_survey,whatsapp,2025,21,percent,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.5,"Internews, города 50k+, 18-65, хотя бы раз в месяц"
+UA,population_covered_5g,all,2021,0,percent,https://w3.unece.org/SDG/en/Indicator?id=234,1.0,UNECE SDG; за 2022-2024 в таблице нет данных
+UA,ride_hailing_active_drivers,uklon,2025,100000,drivers,https://dev.ua/en/news/kyivstaruklon-1742411091,0.5,активные водители-партнёры
+UA,ride_hailing_average_check,uklon,2022,126,uah,https://dev.ua/en/news/kyivstaruklon-1742411091,0.5,со слов сооснователя
+UA,ride_hailing_average_check,uklon_valentines_day,2025,192,uah,https://dev.ua/en/news/kyivstaruklon-1742411091,0.5,"14 февраля 2025, не среднегодовой"
+UA,ride_hailing_commission_kyiv,uklon,2025,23,percent,https://dev.ua/en/news/kyivstaruklon-1742411091,0.5,комиссия платформы в Киеве
+UA,ride_hailing_monthly_orders,uklon,2025,10,million_per_month,https://dev.ua/en/news/kyivstaruklon-1742411091,0.5,более 10 млн заказов в месяц
+UA,ride_hailing_payments_cumulative_monobank,bolt,2025,101,million,https://dev.ua/en/news/kyivstaruklon-1742411091,0.2,"дашборд monobank, март 2025, накопленные платежи"
+UA,ride_hailing_payments_cumulative_monobank,uber,2025,30.9,million,https://dev.ua/en/news/kyivstaruklon-1742411091,0.2,"дашборд monobank, март 2025, накопленные платежи"
+UA,ride_hailing_payments_cumulative_monobank,uklon,2025,125.5,million,https://dev.ua/en/news/kyivstaruklon-1742411091,0.2,"дашборд monobank, март 2025, накопленные платежи"
+UA,smartphone_penetration,all,2024,,,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.2,не найдено на реально открытых страницах блока
+UA,social_media_identities,all,2025,23,million,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"пересказ DataReportal Digital 2026, октябрь/конец 2025"
+UA,social_media_penetration,all,2021,58.9,percent,https://datareportal.com/reports/digital-2021-ukraine,0.7,"DataReportal Digital 2021, январь"
+UA,social_media_penetration,all,2025,58.5,percent,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"пересказ DataReportal Digital 2026, октябрь/конец 2025"
+UA,social_media_users,all,2021,25.7,million,https://datareportal.com/reports/digital-2021-ukraine,0.7,"DataReportal Digital 2021, январь"
+UA,social_platform_ad_reach,facebook,2025,14.2,million,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"рекламный охват, октябрь 2025"
+UA,social_platform_ad_reach,instagram,2025,12.6,million,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"рекламный охват, октябрь 2025"
+UA,social_platform_ad_reach,linkedin,2025,6.3,million,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"рекламный охват, октябрь 2025"
+UA,social_platform_ad_reach,messenger,2025,7.6,million,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"рекламный охват, октябрь 2025"
+UA,social_platform_ad_reach,tiktok_18plus,2025,19,million,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"рекламный охват, октябрь 2025"
+UA,social_platform_ad_reach,x,2025,1.79,million,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"рекламный охват, октябрь 2025"
+UA,social_platform_ad_reach,youtube,2025,23,million,https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,0.5,"рекламный охват, октябрь 2025"
+UA,streaming_subscribers,disney_plus,2024,,,https://itscheaper.in/netflix/,0.2,не найдено на реально открытых страницах блока
+UA,streaming_subscription_price,netflix_standard,2026,229,uah_per_month,https://itscheaper.in/netflix/,0.5,проверено 2026-12-02 агрегатором цен
+UA,streaming_subscription_price,spotify_premium,2026,129,uah_per_month,https://itscheaper.in/spotify/,0.5,проверено 2026-12-02 агрегатором цен
+UA,telegram_news_use_share,internews_urban_18_65,2022,60,percent,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.5,"InMind/Internews, города 50k+, 18-65, новости из Telegram"
+UA,telegram_news_use_share,internews_urban_18_65,2023,72,percent,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.5,"InMind/Internews, города 50k+, 18-65, новости из Telegram"
+UA,telegram_news_use_share,internews_urban_18_65,2024,73,percent,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.5,"InMind/Internews, города 50k+, 18-65, новости из Telegram"
+UA,telegram_news_use_share,internews_urban_18_65,2025,72,percent,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.5,"InMind/Internews, города 50k+, 18-65, новости из Telegram"
+UA,telegram_use_share,internews_urban_18_65,2024,81,percent,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.5,"хотя бы раз в месяц, городская выборка 18-65"
+UA,telegram_use_share,internews_urban_18_65,2025,81,percent,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.5,"хотя бы раз в месяц, городская выборка 18-65"
+UA,telegram_use_share,internews_urban_18_65,2026,78,percent,https://adsly.pro/guides/telegram-users-in-ukraine-2026/,0.5,"хотя бы раз в месяц, городская выборка 18-65"
+UA,tokenized_cards_nfc,all,2024,16.5,million,https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,1.0,статистика НБУ в пересказе Ассоциации украинских банков
+US,ecommerce_sales,ecommerce,2018,497.7,USD_billion,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Объём e-commerce продаж США, данные Census Bureau на странице"
+US,ecommerce_sales,ecommerce,2019,560.1,USD_billion,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Объём e-commerce продаж США, данные Census Bureau на странице"
+US,ecommerce_sales,ecommerce,2020,794.6,USD_billion,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Объём e-commerce продаж США, данные Census Bureau на странице"
+US,ecommerce_sales,ecommerce,2021,936.0,USD_billion,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Объём e-commerce продаж США, данные Census Bureau на странице"
+US,ecommerce_sales,ecommerce,2022,996.6,USD_billion,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Объём e-commerce продаж США, данные Census Bureau на странице"
+US,ecommerce_sales,ecommerce,2023,1084.7,USD_billion,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Объём e-commerce продаж США, данные Census Bureau на странице"
+US,ecommerce_sales,ecommerce,2024,1167.4,USD_billion,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Объём e-commerce продаж США, данные Census Bureau на странице"
+US,ecommerce_sales,ecommerce,2025,1229.8,USD_billion,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Объём e-commerce продаж США, данные Census Bureau на странице"
+US,ecommerce_share_retail,ecommerce,2018,9.7,percent,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Годовая доля e-commerce в розничных продажах, среднее кварталов, данные Census Bureau на странице"
+US,ecommerce_share_retail,ecommerce,2019,10.6,percent,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Годовая доля e-commerce в розничных продажах, среднее кварталов, данные Census Bureau на странице"
+US,ecommerce_share_retail,ecommerce,2020,14.5,percent,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Годовая доля e-commerce в розничных продажах, среднее кварталов, данные Census Bureau на странице"
+US,ecommerce_share_retail,ecommerce,2021,14.7,percent,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Годовая доля e-commerce в розничных продажах, среднее кварталов, данные Census Bureau на странице"
+US,ecommerce_share_retail,ecommerce,2022,14.4,percent,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Годовая доля e-commerce в розничных продажах, среднее кварталов, данные Census Bureau на странице"
+US,ecommerce_share_retail,ecommerce,2023,15.3,percent,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Годовая доля e-commerce в розничных продажах, среднее кварталов, данные Census Bureau на странице"
+US,ecommerce_share_retail,ecommerce,2024,16.1,percent,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Годовая доля e-commerce в розничных продажах, среднее кварталов, данные Census Bureau на странице"
+US,ecommerce_share_retail,ecommerce,2025,16.3,percent,https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,0.5,"Годовая доля e-commerce в розничных продажах, среднее кварталов, данные Census Bureau на странице"
+US,food_delivery_orders,doordash,2018,83,million_orders,https://www.demandsage.com/doordash-statistics/,0.5,"Заказы DoorDash глобально, включая Wolt"
+US,food_delivery_orders,doordash,2019,263,million_orders,https://www.demandsage.com/doordash-statistics/,0.5,"Заказы DoorDash глобально, включая Wolt"
+US,food_delivery_orders,doordash,2020,816,million_orders,https://www.demandsage.com/doordash-statistics/,0.5,"Заказы DoorDash глобально, включая Wolt"
+US,food_delivery_orders,doordash,2021,1390,million_orders,https://www.demandsage.com/doordash-statistics/,0.5,"Заказы DoorDash глобально, включая Wolt"
+US,food_delivery_orders,doordash,2022,1736,million_orders,https://www.demandsage.com/doordash-statistics/,0.5,"Заказы DoorDash глобально, включая Wolt"
+US,food_delivery_orders,doordash,2023,2161,million_orders,https://www.demandsage.com/doordash-statistics/,0.5,"Заказы DoorDash глобально, включая Wolt"
+US,food_delivery_orders,doordash,2024,2600,million_orders,https://www.demandsage.com/doordash-statistics/,0.5,"Заказы DoorDash глобально, включая Wolt"
+US,food_delivery_users,doordash,2018,4,million_users,https://www.demandsage.com/doordash-statistics/,0.5,"Пользователи DoorDash глобально, включая Wolt, не только США"
+US,food_delivery_users,doordash,2019,10,million_users,https://www.demandsage.com/doordash-statistics/,0.5,"Пользователи DoorDash глобально, включая Wolt, не только США"
+US,food_delivery_users,doordash,2020,20,million_users,https://www.demandsage.com/doordash-statistics/,0.5,"Пользователи DoorDash глобально, включая Wolt, не только США"
+US,food_delivery_users,doordash,2021,25,million_users,https://www.demandsage.com/doordash-statistics/,0.5,"Пользователи DoorDash глобально, включая Wolt, не только США"
+US,food_delivery_users,doordash,2022,32,million_users,https://www.demandsage.com/doordash-statistics/,0.5,"Пользователи DoorDash глобально, включая Wolt, не только США"
+US,food_delivery_users,doordash,2023,37,million_users,https://www.demandsage.com/doordash-statistics/,0.5,"Пользователи DoorDash глобально, включая Wolt, не только США"
+US,food_delivery_users,doordash,2024,42,million_users,https://www.demandsage.com/doordash-statistics/,0.5,"Пользователи DoorDash глобально, включая Wolt, не только США"
+US,grocery_delivery_average_order_value,instacart,2025,112,USD,https://www.teardown.ai/companies/instacart,0.5,Средний чек Instacart в четвёртом квартале 2025 года
+US,grocery_delivery_gtv,instacart,2019,5.2,USD_billion,https://www.teardown.ai/companies/instacart,0.5,"Gross transaction value Instacart, Северная Америка, округлено на странице"
+US,grocery_delivery_gtv,instacart,2020,20.7,USD_billion,https://www.teardown.ai/companies/instacart,0.5,"Gross transaction value Instacart, Северная Америка, округлено на странице"
+US,grocery_delivery_gtv,instacart,2021,24.9,USD_billion,https://www.teardown.ai/companies/instacart,0.5,"Gross transaction value Instacart, Северная Америка, округлено на странице"
+US,grocery_delivery_gtv,instacart,2022,28.8,USD_billion,https://www.teardown.ai/companies/instacart,0.5,"Gross transaction value Instacart, Северная Америка, округлено на странице"
+US,grocery_delivery_gtv,instacart,2023,30.3,USD_billion,https://www.teardown.ai/companies/instacart,0.5,"Gross transaction value Instacart, Северная Америка, округлено на странице"
+US,grocery_delivery_gtv,instacart,2024,33.5,USD_billion,https://www.teardown.ai/companies/instacart,0.5,"Gross transaction value Instacart, Северная Америка, округлено на странице"
+US,grocery_delivery_gtv,instacart,2025,37.2,USD_billion,https://www.teardown.ai/companies/instacart,0.5,"Gross transaction value Instacart, Северная Америка, округлено на странице"
+US,grocery_delivery_orders,instacart,2020,200,million_orders,https://www.teardown.ai/companies/instacart,0.5,"Заказы Instacart, округлено на странице кроме 2025 года"
+US,grocery_delivery_orders,instacart,2021,223,million_orders,https://www.teardown.ai/companies/instacart,0.5,"Заказы Instacart, округлено на странице кроме 2025 года"
+US,grocery_delivery_orders,instacart,2022,263,million_orders,https://www.teardown.ai/companies/instacart,0.5,"Заказы Instacart, округлено на странице кроме 2025 года"
+US,grocery_delivery_orders,instacart,2023,273,million_orders,https://www.teardown.ai/companies/instacart,0.5,"Заказы Instacart, округлено на странице кроме 2025 года"
+US,grocery_delivery_orders,instacart,2024,294,million_orders,https://www.teardown.ai/companies/instacart,0.5,"Заказы Instacart, округлено на странице кроме 2025 года"
+US,grocery_delivery_orders,instacart,2025,338.8,million_orders,https://www.teardown.ai/companies/instacart,0.5,"Заказы Instacart, округлено на странице кроме 2025 года"
+US,home_broadband_penetration,home_broadband,2018,65,percent_adults,https://www.pewresearch.org/short-reads/2026/01/08/internet-use-smartphone-ownership-digital-divides-in-u-s/,0.7,"Доля взрослых США с домашним широкополосным интернетом, Pew Research"
+US,home_broadband_penetration,home_broadband,2019,73,percent_adults,https://www.pewresearch.org/short-reads/2026/01/08/internet-use-smartphone-ownership-digital-divides-in-u-s/,0.7,"Доля взрослых США с домашним широкополосным интернетом, Pew Research"
+US,home_broadband_penetration,home_broadband,2021,77,percent_adults,https://www.pewresearch.org/short-reads/2026/01/08/internet-use-smartphone-ownership-digital-divides-in-u-s/,0.7,"Доля взрослых США с домашним широкополосным интернетом, Pew Research"
+US,home_broadband_penetration,home_broadband,2023,80,percent_adults,https://www.pewresearch.org/short-reads/2026/01/08/internet-use-smartphone-ownership-digital-divides-in-u-s/,0.7,"Доля взрослых США с домашним широкополосным интернетом, Pew Research"
+US,home_broadband_penetration,home_broadband,2024,79,percent_adults,https://www.pewresearch.org/short-reads/2026/01/08/internet-use-smartphone-ownership-digital-divides-in-u-s/,0.7,"Доля взрослых США с домашним широкополосным интернетом, Pew Research"
+US,home_broadband_penetration,home_broadband,2025,78,percent_adults,https://www.pewresearch.org/short-reads/2026/01/08/internet-use-smartphone-ownership-digital-divides-in-u-s/,0.7,"Доля взрослых США с домашним широкополосным интернетом, Pew Research"
+US,internet_penetration,internet_users,2025,93.1,percent_population,https://datareportal.com/reports/digital-2025-united-states-of-america,0.7,"Интернет-пользователи 322 млн, начало 2025 года"
+US,median_fixed_speed,fixed_internet,2025,262.59,Mbps,https://datareportal.com/reports/digital-2025-united-states-of-america,0.7,"Медианная скорость фиксированного домашнего интернета, начало 2025 года"
+US,median_mobile_speed,mobile_internet,2025,123.63,Mbps,https://datareportal.com/reports/digital-2025-united-states-of-america,0.7,"Медианная скорость мобильного интернета, начало 2025 года"
+US,mobile_connections_penetration,mobile_connections,2025,119,percent_population,https://datareportal.com/reports/digital-2025-united-states-of-america,0.7,"Мобильные подключения, начало 2025 года, 411 млн подключений"
+US,mobile_wallet_use,phone_or_tablet_payment,2025,73,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,Платили телефоном или планшетом хотя бы раз за 12 месяцев; в 2024 году 71 процент
+US,online_banking_use,online_banking,2024,,percent,,0.2,не найдено: отдельный ряд онлайн-банка США по годам на открытых страницах не найден
+US,online_education_share,students_any_distance_course,2018,35.3,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты degree-granting вузов США с хотя бы одним дистанционным курсом, осень, NCES/IPEDS на странице"
+US,online_education_share,students_any_distance_course,2019,37.0,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты degree-granting вузов США с хотя бы одним дистанционным курсом, осень, NCES/IPEDS на странице"
+US,online_education_share,students_any_distance_course,2020,74.7,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты degree-granting вузов США с хотя бы одним дистанционным курсом, осень, NCES/IPEDS на странице"
+US,online_education_share,students_any_distance_course,2021,60.0,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты degree-granting вузов США с хотя бы одним дистанционным курсом, осень, NCES/IPEDS на странице"
+US,online_education_share,students_any_distance_course,2022,54.2,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты degree-granting вузов США с хотя бы одним дистанционным курсом, осень, NCES/IPEDS на странице"
+US,online_education_share,students_any_distance_course,2023,54.2,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты degree-granting вузов США с хотя бы одним дистанционным курсом, осень, NCES/IPEDS на странице"
+US,online_education_share,students_any_distance_course,2024,54.7,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты degree-granting вузов США с хотя бы одним дистанционным курсом, осень, NCES/IPEDS на странице"
+US,online_education_share,students_fully_distance,2018,16.6,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты, учившиеся полностью дистанционно, осень"
+US,online_education_share,students_fully_distance,2019,17.5,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты, учившиеся полностью дистанционно, осень"
+US,online_education_share,students_fully_distance,2020,46.7,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты, учившиеся полностью дистанционно, осень"
+US,online_education_share,students_fully_distance,2021,30.3,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты, учившиеся полностью дистанционно, осень"
+US,online_education_share,students_fully_distance,2022,26.4,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты, учившиеся полностью дистанционно, осень"
+US,online_education_share,students_fully_distance,2023,26.2,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты, учившиеся полностью дистанционно, осень"
+US,online_education_share,students_fully_distance,2024,26.5,percent_students,https://www.onlinelearningstatistics.com/,0.5,"Студенты, учившиеся полностью дистанционно, осень"
+US,payment_share_by_number,cash,2018,25.9,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля наличных в числе потребительских платежей, октябрь года, данные Federal Reserve / Atlanta Fed на странице"
+US,payment_share_by_number,cash,2019,25.8,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля наличных в числе потребительских платежей, октябрь года, данные Federal Reserve / Atlanta Fed на странице"
+US,payment_share_by_number,cash,2020,18.6,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля наличных в числе потребительских платежей, октябрь года, данные Federal Reserve / Atlanta Fed на странице"
+US,payment_share_by_number,cash,2021,19.4,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля наличных в числе потребительских платежей, октябрь года, данные Federal Reserve / Atlanta Fed на странице"
+US,payment_share_by_number,cash,2022,17.4,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля наличных в числе потребительских платежей, октябрь года, данные Federal Reserve / Atlanta Fed на странице"
+US,payment_share_by_number,cash,2023,16.0,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля наличных в числе потребительских платежей, октябрь года, данные Federal Reserve / Atlanta Fed на странице"
+US,payment_share_by_number,cash,2024,14.0,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля наличных в числе потребительских платежей, октябрь года, данные Federal Reserve / Atlanta Fed на странице"
+US,payment_share_by_number,cash,2025,13.6,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля наличных в числе потребительских платежей, октябрь года, данные Federal Reserve / Atlanta Fed на странице"
+US,payment_share_by_number,credit_card,2018,23.1,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля кредитных карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,credit_card,2019,23.9,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля кредитных карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,credit_card,2020,26.9,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля кредитных карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,credit_card,2021,28.3,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля кредитных карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,credit_card,2022,31.3,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля кредитных карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,credit_card,2023,32.4,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля кредитных карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,credit_card,2024,34.5,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля кредитных карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,credit_card,2025,34.1,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля кредитных карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,debit_card,2018,28.1,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля дебетовых карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,debit_card,2019,30.5,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля дебетовых карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,debit_card,2020,28.2,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля дебетовых карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,debit_card,2021,29.3,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля дебетовых карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,debit_card,2022,29.2,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля дебетовых карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,debit_card,2023,29.8,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля дебетовых карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,debit_card,2024,29.6,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля дебетовых карт в числе потребительских платежей, октябрь года"
+US,payment_share_by_number,debit_card,2025,31.0,percent,https://digitaltreed.com/statistics/payments/how-americans-pay,0.5,"Доля дебетовых карт в числе потребительских платежей, октябрь года"
+US,population_covered_5g,5g_coverage,2021,94.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.7,"Доля населения в зоне покрытия 5G, ряд UNECE / ITU"
+US,population_covered_5g,5g_coverage,2022,97.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.7,"Доля населения в зоне покрытия 5G, ряд UNECE / ITU"
+US,population_covered_5g,5g_coverage,2023,96.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.7,"Доля населения в зоне покрытия 5G, ряд UNECE / ITU"
+US,population_covered_5g,5g_coverage,2024,96.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.7,"Доля населения в зоне покрытия 5G, ряд UNECE / ITU"
+US,rideshare_market_share,lyft,2018,29,percent,https://www.autoinsurance.com/research/rideshare-statistics/,0.5,"Доля Lyft на рынке rideshare США, Bloomberg Second Measure, те же месяцы что у Uber"
+US,rideshare_market_share,lyft,2019,29,percent,https://www.autoinsurance.com/research/rideshare-statistics/,0.5,"Доля Lyft на рынке rideshare США, Bloomberg Second Measure, те же месяцы что у Uber"
+US,rideshare_market_share,lyft,2020,29,percent,https://www.autoinsurance.com/research/rideshare-statistics/,0.5,"Доля Lyft на рынке rideshare США, Bloomberg Second Measure, те же месяцы что у Uber"
+US,rideshare_market_share,lyft,2021,32,percent,https://www.autoinsurance.com/research/rideshare-statistics/,0.5,"Доля Lyft на рынке rideshare США, Bloomberg Second Measure, те же месяцы что у Uber"
+US,rideshare_market_share,lyft,2023,26,percent,https://www.autoinsurance.com/research/rideshare-statistics/,0.5,"Доля Lyft на рынке rideshare США, Bloomberg Second Measure, те же месяцы что у Uber"
+US,rideshare_market_share,lyft,2024,24,percent,https://www.autoinsurance.com/research/rideshare-statistics/,0.5,"Доля Lyft на рынке rideshare США, Bloomberg Second Measure, те же месяцы что у Uber"
+US,rideshare_market_share,uber,2018,69,percent,https://www.autoinsurance.com/research/rideshare-statistics/,0.5,"Доля Uber на рынке rideshare США, Bloomberg Second Measure; месяцы: окт 2018, окт 2019, окт 2020, май 2021, сен 2023, мар 2024"
+US,rideshare_market_share,uber,2019,70,percent,https://www.autoinsurance.com/research/rideshare-statistics/,0.5,"Доля Uber на рынке rideshare США, Bloomberg Second Measure; месяцы: окт 2018, окт 2019, окт 2020, май 2021, сен 2023, мар 2024"
+US,rideshare_market_share,uber,2020,71,percent,https://www.autoinsurance.com/research/rideshare-statistics/,0.5,"Доля Uber на рынке rideshare США, Bloomberg Second Measure; месяцы: окт 2018, окт 2019, окт 2020, май 2021, сен 2023, мар 2024"
+US,rideshare_market_share,uber,2021,68,percent,https://www.autoinsurance.com/research/rideshare-statistics/,0.5,"Доля Uber на рынке rideshare США, Bloomberg Second Measure; месяцы: окт 2018, окт 2019, окт 2020, май 2021, сен 2023, мар 2024"
+US,rideshare_market_share,uber,2023,74,percent,https://www.autoinsurance.com/research/rideshare-statistics/,0.5,"Доля Uber на рынке rideshare США, Bloomberg Second Measure; месяцы: окт 2018, окт 2019, окт 2020, май 2021, сен 2023, мар 2024"
+US,rideshare_market_share,uber,2024,76,percent,https://www.autoinsurance.com/research/rideshare-statistics/,0.5,"Доля Uber на рынке rideshare США, Bloomberg Second Measure; месяцы: окт 2018, окт 2019, окт 2020, май 2021, сен 2023, мар 2024"
+US,smartphone_ownership,smartphone,2018,77,percent_adults,https://www.pewresearch.org/short-reads/2026/01/08/internet-use-smartphone-ownership-digital-divides-in-u-s/,0.7,"Доля взрослых США, владеющих смартфоном, Pew Research"
+US,smartphone_ownership,smartphone,2019,81,percent_adults,https://www.pewresearch.org/short-reads/2026/01/08/internet-use-smartphone-ownership-digital-divides-in-u-s/,0.7,"Доля взрослых США, владеющих смартфоном, Pew Research"
+US,smartphone_ownership,smartphone,2021,85,percent_adults,https://www.pewresearch.org/short-reads/2026/01/08/internet-use-smartphone-ownership-digital-divides-in-u-s/,0.7,"Доля взрослых США, владеющих смартфоном, Pew Research"
+US,smartphone_ownership,smartphone,2023,90,percent_adults,https://www.pewresearch.org/short-reads/2026/01/08/internet-use-smartphone-ownership-digital-divides-in-u-s/,0.7,"Доля взрослых США, владеющих смартфоном, Pew Research"
+US,smartphone_ownership,smartphone,2024,91,percent_adults,https://www.pewresearch.org/short-reads/2026/01/08/internet-use-smartphone-ownership-digital-divides-in-u-s/,0.7,"Доля взрослых США, владеющих смартфоном, Pew Research"
+US,smartphone_ownership,smartphone,2025,91,percent_adults,https://www.pewresearch.org/short-reads/2026/01/08/internet-use-smartphone-ownership-digital-divides-in-u-s/,0.7,"Доля взрослых США, владеющих смартфоном, Pew Research"
+US,social_media_ad_reach,instagram,2025,172,million_users,https://datareportal.com/reports/digital-2025-united-states-of-america,0.7,"Рекламный охват Instagram, не MAU, начало 2025 года"
+US,social_media_ad_reach,tiktok_18plus,2025,136,million_users,https://datareportal.com/reports/digital-2025-united-states-of-america,0.7,"Рекламный охват TikTok среди 18+, не MAU, начало 2025 года"
+US,social_media_penetration,social_media_identities,2025,73.0,percent_population,https://datareportal.com/reports/digital-2025-united-states-of-america,0.7,"Идентичности в соцсетях 253 млн, начало 2025 года"
+US,social_media_use_share,instagram,2018,35,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих Instagram, Pew"
+US,social_media_use_share,instagram,2019,37,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих Instagram, Pew"
+US,social_media_use_share,instagram,2021,40,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих Instagram, Pew"
+US,social_media_use_share,instagram,2023,47,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих Instagram, Pew"
+US,social_media_use_share,instagram,2024,50,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих Instagram, Pew"
+US,social_media_use_share,instagram,2025,50,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих Instagram, Pew"
+US,social_media_use_share,tiktok,2021,21,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих TikTok, Pew; до 2021 года не измерялся"
+US,social_media_use_share,tiktok,2023,33,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих TikTok, Pew; до 2021 года не измерялся"
+US,social_media_use_share,tiktok,2024,33,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих TikTok, Pew; до 2021 года не измерялся"
+US,social_media_use_share,tiktok,2025,37,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих TikTok, Pew; до 2021 года не измерялся"
+US,social_media_use_share,whatsapp,2018,22,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих WhatsApp, Pew"
+US,social_media_use_share,whatsapp,2019,20,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих WhatsApp, Pew"
+US,social_media_use_share,whatsapp,2021,23,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих WhatsApp, Pew"
+US,social_media_use_share,whatsapp,2023,29,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих WhatsApp, Pew"
+US,social_media_use_share,whatsapp,2024,30,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих WhatsApp, Pew"
+US,social_media_use_share,whatsapp,2025,32,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих WhatsApp, Pew"
+US,social_media_use_share,x_twitter,2018,24,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих X / Twitter, Pew"
+US,social_media_use_share,x_twitter,2019,22,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих X / Twitter, Pew"
+US,social_media_use_share,x_twitter,2021,23,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих X / Twitter, Pew"
+US,social_media_use_share,x_twitter,2023,22,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих X / Twitter, Pew"
+US,social_media_use_share,x_twitter,2024,21,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих X / Twitter, Pew"
+US,social_media_use_share,x_twitter,2025,21,percent_adults,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,0.7,"Доля взрослых США, когда-либо использующих X / Twitter, Pew"
+US,streaming_subscription_price,disney_plus_premium,2019,6.99,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Disney+ Premium без рекламы в США за месяц
+US,streaming_subscription_price,disney_plus_premium,2020,6.99,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Disney+ Premium без рекламы в США за месяц
+US,streaming_subscription_price,disney_plus_premium,2021,7.99,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Disney+ Premium без рекламы в США за месяц
+US,streaming_subscription_price,disney_plus_premium,2022,10.99,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Disney+ Premium без рекламы в США за месяц
+US,streaming_subscription_price,disney_plus_premium,2023,13.99,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Disney+ Premium без рекламы в США за месяц
+US,streaming_subscription_price,disney_plus_premium,2024,15.99,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Disney+ Premium без рекламы в США за месяц
+US,streaming_subscription_price,disney_plus_premium,2025,18.99,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Disney+ Premium без рекламы в США за месяц
+US,streaming_subscription_price,netflix_standard,2018,10.99,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Netflix Standard в США за месяц
+US,streaming_subscription_price,netflix_standard,2019,12.99,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Netflix Standard в США за месяц
+US,streaming_subscription_price,netflix_standard,2020,13.99,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Netflix Standard в США за месяц
+US,streaming_subscription_price,netflix_standard,2021,13.99,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Netflix Standard в США за месяц
+US,streaming_subscription_price,netflix_standard,2022,15.49,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Netflix Standard в США за месяц
+US,streaming_subscription_price,netflix_standard,2023,15.49,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Netflix Standard в США за месяц
+US,streaming_subscription_price,netflix_standard,2024,15.49,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Netflix Standard в США за месяц
+US,streaming_subscription_price,netflix_standard,2025,17.99,USD_per_month,https://www.cabletv.com/news/streaming-service-price-increases,0.2,Цена Netflix Standard в США за месяц
+US,streaming_subscription_price,spotify_premium_individual,2018,9.99,USD_per_month,https://www.jamwise.org/p/spotify-price-increase-history/,0.2,"Цена Spotify Premium Individual в США; 9.99 держалась до июля 2023, повышения в июле 2023, июле 2024 и феврале 2026"
+US,streaming_subscription_price,spotify_premium_individual,2023,10.99,USD_per_month,https://www.jamwise.org/p/spotify-price-increase-history/,0.2,"Цена Spotify Premium Individual в США; 9.99 держалась до июля 2023, повышения в июле 2023, июле 2024 и феврале 2026"
+US,streaming_subscription_price,spotify_premium_individual,2024,11.99,USD_per_month,https://www.jamwise.org/p/spotify-price-increase-history/,0.2,"Цена Spotify Premium Individual в США; 9.99 держалась до июля 2023, повышения в июле 2023, июле 2024 и феврале 2026"
+US,streaming_subscription_price,spotify_premium_individual,2025,11.99,USD_per_month,https://www.jamwise.org/p/spotify-price-increase-history/,0.2,"Цена Spotify Premium Individual в США; 9.99 держалась до июля 2023, повышения в июле 2023, июле 2024 и феврале 2026"
+US,streaming_subscription_price,spotify_premium_individual,2026,12.99,USD_per_month,https://www.jamwise.org/p/spotify-price-increase-history/,0.2,"Цена Spotify Premium Individual в США; 9.99 держалась до июля 2023, повышения в июле 2023, июле 2024 и феврале 2026"
+US,taxi_price_per_km,uber_lyft,2024,,USD_per_km,,0.2,не найдено: цена такси или rideshare за км по годам на открытых страницах не найдена
+US,telemedicine_use,adults_telehealth_12m,2021,37.0,percent_adults,https://www.markstudios.com/research/healthcare-video-statistics,0.5,"Взрослые США, использовавшие телемедицину за 12 месяцев, CDC/NCHS на странице"
+US,telemedicine_use,adults_telehealth_12m,2022,30.1,percent_adults,https://www.markstudios.com/research/healthcare-video-statistics,0.5,"Взрослые США, использовавшие телемедицину за 12 месяцев, CDC/NCHS на странице"
+US,telemedicine_use,medicare_ffs_beneficiaries,2020,47.91,percent,https://www.markstudios.com/research/healthcare-video-statistics,0.5,"Доля бенефициариев Medicare fee-for-service с телемедициной, CMS на странице"
+US,telemedicine_use,medicare_ffs_beneficiaries,2021,34.2,percent,https://www.markstudios.com/research/healthcare-video-statistics,0.5,"Доля бенефициариев Medicare fee-for-service с телемедициной, CMS на странице"
+US,telemedicine_use,medicare_ffs_beneficiaries,2022,29.44,percent,https://www.markstudios.com/research/healthcare-video-statistics,0.5,"Доля бенефициариев Medicare fee-for-service с телемедициной, CMS на странице"
+US,telemedicine_use,medicare_ffs_beneficiaries,2023,24.99,percent,https://www.markstudios.com/research/healthcare-video-statistics,0.5,"Доля бенефициариев Medicare fee-for-service с телемедициной, CMS на странице"
+US,telemedicine_use,medicare_ffs_beneficiaries,2024,24.67,percent,https://www.markstudios.com/research/healthcare-video-statistics,0.5,"Доля бенефициариев Medicare fee-for-service с телемедициной, CMS на странице"
+US,telemedicine_use,medicare_ffs_beneficiaries,2025,23.25,percent,https://www.markstudios.com/research/healthcare-video-statistics,0.5,"Доля бенефициариев Medicare fee-for-service с телемедициной, CMS на странице"

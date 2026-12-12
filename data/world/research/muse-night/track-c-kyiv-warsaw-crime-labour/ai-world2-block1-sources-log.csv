@@ -1,0 +1,49 @@
+url,title,what_taken,block,city
+https://kyivcity.gov.ua/img/item/general/7048.pdf,"Гендерний паспорт міста Києва 2020 (КМДА, данные Госстата)","постоянное население по районам 2019 муж.+жен. (тыс.); наличное население 01.01.2020",1,Kyiv
+https://kyiv.tsn.ua/mif-pro-troyeschinu-rozvinchano-policiya-sklala-reyting-naykriminalnishih-rayoniv-kiyeva-1731808.html,"TSN: полиция составила рейтинг криминальных районов Киева (2021)","преступления по районам 2020; итог Киева 2019: 47411 и 2020: 33955",1,Kyiv
+https://www.dnu.dp.ua/docs/visnik/fgg/program_6204c9699e6b2.pdf,"Havrylenko et al. 2021, green infrastructure of Kyiv (J. Geol. Geograph. Geoecology 30(2))","Greenness Coefficient % по 10 районам (Table 5); зелень м2/чел.",1,Kyiv
+https://old.budport.com.ua/buildnews/15712-chi-dostatno-u-kiyevi-zelenih-zon-doslidzhennya,"Budport: DC Evolution о зелёных зонах Киева","альтернативная доля зелени без лесничеств: Hol 47.6 Obo 37.76 Dni 31.02 Dar ~15 Svi 11.65%; Sol 14 м2/чел.",1,Kyiv
+https://ru.wikipedia.org/wiki/%D0%9A%D0%B8%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BC%D0%B5%D1%82%D1%80%D0%BE%D0%BF%D0%BE%D0%BB%D0%B8%D1%82%D0%B5%D0%BD,"Киевский метрополитен (ru.wikipedia)","станции метро по районам: She11 Pec10 Dar7 Hol7 Obo4 Dni4 Pod3 Svi3 Sol2 Des1; всего 52",1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=32&cur=uah,"Realt.ua statistics Holosiivskyi rent 1-room","аренда 1-комн. 2019: 11754 UAH/мес",1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=32&cur=uah,"Realt.ua statistics Holosiivskyi resale 1-room","покупка вторичка 1-комн. 2019: 39529 UAH/м2",1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=37&cur=uah,"Realt.ua statistics Darnytskyi rent 1-room","аренда 1-комн. 2019: 10383 UAH/мес (проверено live)",1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=37&cur=uah,"Realt.ua statistics Darnytskyi resale 1-room","покупка 2019: 29906 UAH/м2",1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=38&cur=uah,"Realt.ua statistics Desnianskyi rent 1-room","аренда 1-комн. 2019: 6979 UAH/мес",1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=38&cur=uah,"Realt.ua statistics Desnianskyi resale 1-room","покупка 2019: 22378 UAH/м2",1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=124&cur=uah,"Realt.ua statistics Dniprovskyi rent 1-room","аренда 1-комн. 2019: 9891 UAH/мес",1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=124&cur=uah,"Realt.ua statistics Dniprovskyi resale 1-room","покупка 2019: 33820 UAH/м2",1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=40&cur=uah,"Realt.ua statistics Obolonskyi rent 1-room","аренда 1-комн. 2019: 11544 UAH/мес",1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=40&cur=uah,"Realt.ua statistics Obolonskyi resale 1-room","покупка 2019: 39209 UAH/м2",1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=127&cur=uah,"Realt.ua statistics Pecherskyi rent 1-room","аренда 1-комн. 2019: 15729 UAH/мес",1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=127&cur=uah,"Realt.ua statistics Pecherskyi resale 1-room","покупка 2019: 58873 UAH/м2",1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=42&cur=uah,"Realt.ua statistics Podilskyi rent 1-room","аренда 1-комн. 2019: 10237 UAH/мес",1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=42&cur=uah,"Realt.ua statistics Podilskyi resale 1-room","покупка 2019: 33815 UAH/м2",1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=39&cur=uah,"Realt.ua statistics Sviatoshynskyi rent 1-room","аренда 1-комн. 2019: 9317 UAH/мес",1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=39&cur=uah,"Realt.ua statistics Sviatoshynskyi resale 1-room","покупка 2019: 25201 UAH/м2",1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=31&cur=uah,"Realt.ua statistics Solomianskyi rent 1-room","аренда 1-комн. 2019: 12307 UAH/мес",1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=31&cur=uah,"Realt.ua statistics Solomianskyi resale 1-room","покупка 2019: 33986 UAH/м2",1,Kyiv
+https://realt.ua/en/statistics?rooms=1&region=41&cur=uah,"Realt.ua statistics Shevchenkivskyi rent 1-room","аренда 1-комн. 2019: 12745 UAH/мес",1,Kyiv
+https://realt.ua/en/statistics?type=sale&rooms=1&region=41&cur=uah,"Realt.ua statistics Shevchenkivskyi resale 1-room","покупка 2019: 41982 UAH/м2",1,Kyiv
+https://en.um.warszawa.pl/districts-of-warsaw,"Urząd m.st. Warszawy: Districts of Warsaw","население 18 районов 31.12.2019; итог 1790658",1,Warsaw
+https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultaktualnosci/760/5/21/1/panorama_dzielnic_warszawy_2019.pdf,"GUS Urząd Statystyczny w Warszawie: Panorama dzielnic Warszawy w 2019 r.","преступления по районам 2019 (Table 16); структура землепользования с/х и лес % (Table 8); рекреац. га (Table 7); площади районов (Table 6)",1,Warsaw
+https://en.wikipedia.org/wiki/List_of_Warsaw_Metro_stations,"List of Warsaw Metro stations (en.wikipedia)","станции по районам и даты открытия; подсчёт открытых к 31.12.2019",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa,"CleanWhale Warsaw buildings/prices","медиана сделок Варшава 2019: 8580 PLN/м2 (23884 сделки) — контекст",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/bemowo,"CleanWhale Bemowo","медиана сделок 2019: 8430 PLN/м2 (1384)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/bialoleka,"CleanWhale Białołęka","медиана сделок 2019: 6570 PLN/м2 (3380)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/bielany,"CleanWhale Bielany","медиана сделок 2019: 8810 PLN/м2 (911)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/mokotow,"CleanWhale Mokotów","медиана сделок 2019: 9570 PLN/м2 (3676)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/ochota,"CleanWhale Ochota","медиана сделок 2019: 9700 PLN/м2 (1050)",1,Warsaw
+https://cleanwhale.pl/budynki/warszawa/dzielnica/praga-poludnie,"CleanWhale Praga-Południe","медиана сделок 2019: 8380 PLN/м2 (2224)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/praga-polnoc,"CleanWhale Praga-Północ","медиана сделок 2019: 9530 PLN/м2 (875)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/rembertow,"CleanWhale Rembertów","медиана сделок 2019: 6690 PLN/м2 (242)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/srodmiescie,"CleanWhale Śródmieście","медиана сделок 2019: 12460 PLN/м2 (1415)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/targowek,"CleanWhale Targówek","медиана сделок 2019: 7460 PLN/м2 (1478)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/ursus,"CleanWhale Ursus","медиана сделок 2019: 7090 PLN/м2 (822)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/ursynow,"CleanWhale Ursynów","медиана сделок 2019: 9030 PLN/м2 (1166)",1,Warsaw
+https://cleanwhale.pl/budynki/warszawa/dzielnica/wawer,"CleanWhale Wawer","медиана сделок 2019: 6740 PLN/м2 (544)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/wesola,"CleanWhale Wesoła","медиана сделок 2019: 7840 PLN/м2 (404)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/wilanow,"CleanWhale Wilanów","медиана сделок 2019: 9410 PLN/м2 (930)",1,Warsaw
+https://cleanwhale.pl/budynki/warszawa/dzielnica/wlochy,"CleanWhale Włochy","медиана сделок 2019: 7990 PLN/м2 (611)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/wola,"CleanWhale Wola","медиана сделок 2019: 10000 PLN/м2 (2357)",1,Warsaw
+https://cleanwhale.pl/budynki/en/warszawa/dzielnica/zoliborz,"CleanWhale Żoliborz","медиана сделок 2019: 10820 PLN/м2 (412)",1,Warsaw
+https://cdn.uc.assets.prezly.com/91cfb3fa-958e-4086-94cc-153d8cfcd58b/-/inline/no/Warszawa%202020%20-%20Ceny%20mieszka%C5%84%20studenckich.pdf,"OLX: ceny mieszkań studenckich, Warszawa 2020 (данные май-сен 2019)","средняя аренда комнаты на 1 чел. по районам 2019 PLN (не квартира; только в note)",1,Warsaw

@@ -1,0 +1,53 @@
+archetype,businesses_per_100k_inhabitants,typical_employees,typical_monthly_revenue_local,typical_gross_margin_pct,startup_cost_local,licence_or_registration_note,year,source_url,confidence
+local_service,11749.7,,,,,Poland REGON 4509900 entities end-2019 excl private farms; all entities not local-service only,2019,https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5504/1/24/1/zmiany_strukturalne_grup_podmiotow_gospodarki_narodowej_2019.pdf,0.5
+local_service,26750,,,,,Derived Warsaw entities: Mazowieckie 887329 end-2020 times 53.6pct in Warsaw; neighbouring year,2020,"https://warszawa.stat.gov.pl/opracowania-biezace/opracowania-sygnalne/podmioty-gospodarcze/podmioty-gospodarki-narodowej-w-rejestrze-regon-w-wojewodztwie-mazowieckim-stan-na-koniec-2020-r-,2,14.html?pdf=1",0.7
+local_service,25490,,,,,Derived from nip.info.pl GUS BDL: 3209 firms per 10k now plus 25.9pct from 2019; derived low confidence,2019,https://nip.info.pl/firmy/warszawa,0.2
+local_service,5601.4,,,,,Poland SME 2.15m in 2018; SME only contradicts REGON total by definition; neighbouring year,2018,https://pragmago.com/porada/sme-sector-in-poland-2/,0.2
+food_venue,188.6,,58576,,,Poland catering establishments about 72400; revenues PLN 50.9bn 2019; revenue derived mean,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/internal_market_in_2019.pdf,0.5
+food_venue,,,,,,Catering mix restaurants 27.7pct bars 27.1pct outlets 38.9pct canteens 6.3pct; Warsaw count не найдено,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/internal_market_in_2019.pdf,0.5
+retail_shop,867.6,,229600,,,Poland stores slightly over 333000; retail sales PLN 917.7bn; revenue derived mean per store-month,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/internal_market_in_2019.pdf,0.5
+wholesale_trade,,,,,,Poland wholesale in trading companies PLN 1481.0bn 2019 aggregate; business count не найдено,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/internal_market_in_2019.pdf,0.5
+online_store,78.2,,138889,,,Poland over 30000 online stores May 2019; market over PLN 50bn; revenue derived approximate mean,2019,https://www.cushmanwakefield.com/en/poland/insights/strona-dla-raportu-ecommerce,0.2
+software_startup,44.3,,,,,Poland over 17000 software consultancy companies; IT market over EUR 10bn not converted,2019,https://en.ain.ua/2020/10/08/10-largest-polish-it-companies-of-2019/,0.2
+consulting,979.6,,,,,Derived Poland natural persons in professional scientific technical: 11.7pct of 3213600 REGON natural persons,2019,https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5504/1/24/1/zmiany_strukturalne_grup_podmiotow_gospodarki_narodowej_2019.pdf,0.5
+consulting,,,,,,IBISWorld 74020 management consulting businesses in Poland in 2025; outside range because 2019 count не найдено,2025,https://www.ibisworld.com/poland/industry/management-consultants/200286/,0.2
+manufacturing,36.3,64.8,2681000,,,Poland small medium production 13943 entities; 903600 employees; PLN 448.5bn sales; derived means,2019,https://www.wisdomlib.org/uploads/journals/mdpi-sust/2022-volume-14-issue-3--2071-1050-14-3-1788-.pdf,0.2
+real_estate,,,,20,,Developer ROE about 20pct 2019 Q4; ROE not gross margin,2019,https://nbp.pl/wp-content/uploads/2022/11/real_estate_market_2019_Q4.pdf,0.5
+real_estate,,,,,,Warsaw hedonic prices plus 10.5pct year-on-year 2019 Q4; agency count не найдено,2019,https://nbp.pl/wp-content/uploads/2022/11/real_estate_market_2019_Q4.pdf,0.5
+education,1.0,249.6,6294000,,,Poland 373 higher education institutions 2019/20; 93100 academic teachers; revenues PLN 28170.9m; derived means,2019,https://www.studies-in-poland.pl/s/4019/81531-The-2019-2020-academic-year-summary.htm,0.5
+agency,2.6,,91667,,,Poland PR market over PLN 1.1bn and almost 1000 entities 2019; revenue derived mean,2019,https://commplace.pl/en/agencje-pr-polska/,0.2
+creative_studio,,,,,,Warsaw creative studio count 2019 не найдено,2019,https://commplace.pl/en/agencje-pr-polska/,0.2
+hardware_maker,,,,,,Warsaw hardware maker count 2019 не найдено,2019,https://www.wisdomlib.org/uploads/journals/mdpi-sust/2022-volume-14-issue-3--2071-1050-14-3-1788-.pdf,0.2
+media_company,,,,,,Warsaw media company count and revenue 2019 не найдено,2019,https://commplace.pl/en/agencje-pr-polska/,0.2
+bank_fintech,1.6,,,,,Snippet only: 61 commercial plus 549 cooperative banks Poland 2019; page lines not verified,2019,https://nbp.pl/wp-content/uploads/2024/03/fsd_2022.pdf,0.3
+game_studio,1.1,,331439,,,Poland 440 studios estimate A; global revenues PLN 1.75bn 2019; revenue derived mean,2019,https://polishgamers.com/polish,0.2
+game_studio,1.2,,306372,,,Poland 476 studios estimate B contradicts row above; revenue derived mean,2019,https://polishgamers.com/polish,0.2
+logistics,156.3,,,,,Snippet only: over 60000 TFL entities registered Poland about 2020,2020,https://www.mdpi.com/2071-1050/13/1/359/xml,0.3
+logistics,86.0,,,,,Snippet only: about 33000 Polish transport companies 2017 via GUS; contradicts row above by definition,2017,https://www.mdpi.com/2071-1050/13/1/359/xml,0.3
+agriculture,3647.6,,,,,Snippet only: over 1400000 farms Poland 2019; REGON excludes private farms,2019,https://kwalifikacje.edu.pl/wp-content/uploads/Sektorowa-Rama-Kwalifikacji-Rolnictwo-EN_online_ost.pdf,0.3
+construction,1289.5,,,,,Derived Poland natural persons in construction: 15.4pct of 3213600 REGON natural persons,2019,https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5504/1/24/1/zmiany_strukturalne_grup_podmiotow_gospodarki_narodowej_2019.pdf,0.5
+construction,,,,8,,Construction profitability about 8pct Q2 2019 firms 9-49 persons; profitability not gross margin,2019,https://nbp.pl/wp-content/uploads/2022/11/real_estate_market_2019_Q4.pdf,0.5
+construction,,,,5,,Construction profitability about 5pct Q3 2019 firms over 49 persons; profitability not gross margin,2019,https://nbp.pl/wp-content/uploads/2022/11/real_estate_market_2019_Q4.pdf,0.5
+hospitality,29.3,,,,,Poland 11251 tourist accommodation establishments 31 Jul 2019,2019,https://publikacje.new.stat.gov.pl/en/publications-portal/occupancy-tourist-accommodation-establishments-2019,0.5
+hospitality,6.9,,,,,Poland 2635 hotels 2019; bed occupancy 40.6pct; margin не найдено,2019,https://publikacje.new.stat.gov.pl/en/publications-portal/occupancy-tourist-accommodation-establishments-2019,0.5
+clinic,68.5,,,,,Poland 26300 ambulatory care providers end-2019; 1461 population per provider,2019,https://new.stat.gov.pl/sites/default/files/2025-10/outpatient_health_care_in_2019.pdf,0.5
+clinic,,,,,,Mazowieckie 3096 outpatient departments 2019; Warsaw-only count не найдено,2019,https://new.stat.gov.pl/sites/default/files/2025-10/outpatient_health_care_in_2019.pdf,0.5
+transport_service,703.0,,,,,Warsaw 12500 legal taxis Oct 2018; neighbouring year union figure via AFP,2018,https://phys.org/news/2018-10-warsaw-taxis-anti-uber.html,0.2
+transport_service,450.0,,,,,Warsaw 8000-9000 unregistered app drivers Oct 2018; value is lower bound 8000,2018,https://phys.org/news/2018-10-warsaw-taxis-anti-uber.html,0.2
+transport_service,,,,,,Warsaw city inspected 1084 taxi carriers H1 2018; 132 lacked licence; licence required,2018,https://en.um.warszawa.pl/-/no-excuses-for-dishonest-taxicab-carriers,0.7
+energy_utility,,,,,,Poland energy utility count 2019 не найдено on opened GUS landing page,2019,https://publikacje.new.stat.gov.pl/en/publications-portal/energy-statistics-2024-and-2025,0.5
+repair_workshop,1942.5,,,,,Derived Poland natural persons trade repair motor vehicles: 23.2pct of 3213600; repair-only не найдено,2019,https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5504/1/24/1/zmiany_strukturalne_grup_podmiotow_gospodarki_narodowej_2019.pdf,0.5
+entertainment_venue,1.4,,,,,Poland 523 indoor cinemas end-2019; Mazowieckie 85,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/cinematography_in_2019.pdf,0.5
+entertainment_venue,2.6,,,,,British Council says Poland over 1000 cinemas; contradicts GUS 523 by definition or year,2019,https://www.britishcouncil.org.ua/en/arthouse-club,0.2
+fitness_club,0.4,,,,,Benefit Systems 161 own clubs in Poland end-2019; one operator only,2019,https://biuroprasowe.benefitsystems.pl/benefit-systems-with-a-stable-financial-result-for-2019,0.2
+fitness_club,12.0,,,,,Nearly 4600 sports recreation facilities accessible via MultiSport; facilities not clubs only,2019,https://biuroprasowe.benefitsystems.pl/benefit-systems-with-a-stable-financial-result-for-2019,0.2
+beauty_salon,,,,,,Hairdressers beauticians 0.7pct of Poland employment 2019; enterprise count не найдено,2019,https://ec.europa.eu/eurostat/web/products-eurostat-news/-/ddn-20200612-1,0.5
+pharmacy,35.2,4.8,,,,Poland 12300 pharmacies plus 1200 outlets end-2019; 65300 employed; employees derived mean,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/pharmacies_and_pharmaceutical_outlets_in_2019.pdf,0.5
+telecom,0.01,,,,,Poland 4 GSM network providers 2019; mobile penetration 137pct mid-2019,2019,https://www.operatorwatch.com/2019/,0.2
+local_service,,,,4.6,,Poland non-financial enterprises 50 plus employees gross sales profitability 4.6pct 2019; margin proxy only,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/news_release_financial_results_of_non-financial_enterprises_in_2019.pdf,0.5
+local_service,,,,,,Poland REGON expected employment under 10 persons in 96.3pct entities 2019; typical exact не найдено,2019,https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5504/1/24/1/zmiany_strukturalne_grup_podmiotow_gospodarki_narodowej_2019.pdf,0.5
+local_service,,,,,5000,Poland sp z oo minimum share capital PLN 5000; S24 fees PLN 275 in 2026 guide; 2019 fees не найдено,2026,https://howtopoland.com/guides/start-business,0.2
+local_service,,,,,0,Poland sole proprietor JDG via CEIDG PLN 0 and no capital in 2026 guide; 2019 fee не найдено,2026,https://howtopoland.com/guides/start-business,0.2
+local_service,2919.2,,,,,Derived Poland SME services 52.1pct of 2.15m SME in 2018; neighbouring year,2018,https://pragmago.com/porada/sme-sector-in-poland-2/,0.2
+bank_fintech,,,,,,Snippet only: commercial bank assets PLN 1790.0bn Poland 2019; per-bank revenue не найдено,2019,https://nbp.pl/wp-content/uploads/2024/03/fsd_2022.pdf,0.3
+retail_shop,,,,,,Mazowieckie REGON largest share trade repair 21.4pct in 2020; Warsaw retail-only count не найдено,2020,"https://warszawa.stat.gov.pl/opracowania-biezace/opracowania-sygnalne/podmioty-gospodarcze/podmioty-gospodarki-narodowej-w-rejestrze-regon-w-wojewodztwie-mazowieckim-stan-na-koniec-2020-r-,2,14.html?pdf=1",0.7

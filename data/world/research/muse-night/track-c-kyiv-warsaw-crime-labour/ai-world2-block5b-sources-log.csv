@@ -1,0 +1,58 @@
+url,title,what_taken,block,city
+https://www.bls.gov/regions/northeast/data/xg-tables/ro2xglausnyc.htm,BLS LAUS New York City,NYC unemployment rate and levels 2019,5B,New York
+https://www.bls.gov/regions/northeast/news-release/2020/laborunderutilization_newyork_20200304.htm,BLS Alternative Measures of Labor Underutilization in New York 2019,U-1 U-5 U-6 marginally attached discouraged NYC,5B,New York
+https://www.osc.ny.gov/reports/osdc/new-york-citys-uneven-recovery-youth-labor-force-struggling,NY State Comptroller youth labour force NYC,youth unemployment and participation 2019,5B,New York
+https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,NYC Dept of City Planning DP03 ACS 2018,industry shares class of worker unemployment 2018,5B,New York
+https://www.bls.gov/cps/aa2019/cpsaat05.htm,BLS CPS 2019 Table 5,USA unemployment total and age 16-19,5B,New York
+https://www.bls.gov/cps/aa2019/cpsaat30.htm,BLS CPS 2019 Table 30 duration,mean and median duration USA,5B,New York
+https://www.bls.gov/cps/aa2019/cpsaat29.htm,BLS CPS 2019 Table 29 duration distribution,shares under 5 weeks and 27 plus weeks USA,5B,New York
+https://www.bls.gov/opub/ted/2020/median-tenure-with-current-employer-was-4-point-1-years-in-january-2020.htm,BLS TED median tenure January 2020,median tenure and share 12 months or less USA,5B,New York
+https://www.bls.gov/opub/mlr/2020/article/job-openings-hires-and-quits-set-record-highs-in-2019.htm,BLS Monthly Labor Review JOLTS 2019,unemployed per job opening USA,5B,New York
+https://www.bls.gov/news.release/archives/jolts_02112020.htm,BLS JOLTS December 2019 release,openings and sector separations rates Dec 2019,5B,New York
+https://www.bls.gov/news.release/archives/jolts_03172020.htm,BLS JOLTS January 2020 release with 2019 annual estimates,annual separations quits layoffs rates USA,5B,New York
+https://WWW.BLS.GOV/ces/data/employment-and-earnings/2019/summarytable_201912.htm,BLS CES December 2019 Summary Table B,monthly average weekly hours USA 2019,5B,New York
+https://www.sangyo-rodo.metro.tokyo.lg.jp/toukei/Total.pdf,Tokyo Metropolitan Government Industry and Employment in Tokyo Graphic Overview 2020,Tokyo labour force employed unemployed self-employed 2019 and tertiary share 2017,5B,Tokyo
+http://statdb.mol.gov.tw/html/nat/table4.3.pdf,Taiwan MOL International Labor Statistics Table 4-3,Japan unemployment by age 2019,5B,Tokyo
+https://www.apo-tokyo.org/wp-content/uploads/2022/09/Inclusive-Productivity-Engaging-the-Youth.pdf,APO Inclusive Productivity Engaging the Youth,Japan youth unemployment 2019 modelled,5B,Tokyo
+https://www.jil.go.jp/english/jli/documents/2019/015-05.pdf,JILPT Statistical Indicators June 2019,Japan unemployment and openings ratio March 2019,5B,Tokyo
+https://www.jil.go.jp/english/jli/documents/2019/016-05.pdf,JILPT Statistical Indicators July 2019,Japan unemployment April 2019,5B,Tokyo
+https://www.nippon.com/en/articles/-/17921,Nippon.com job openings to applicants ratio Japan,ratio 1.60 in 2019,5B,Tokyo
+https://www.mhlw.go.jp/content/11600000/000617969.pdf,MHLW Working as IT Personnel in Japan,openings ratios Nov 2019 and foreign workers,5B,Tokyo
+https://hardestmarket.com/turnover/,HardestMarket Japan turnover compiling MHLW,hiring and separation rates Japan 2019,5B,Tokyo
+https://www.jil.go.jp/english/jli/documents/2017/001-06.pdf,JILPT What is Japanese Long-Term Employment System,average tenure Japan 2016 by sex and firm size,5B,Tokyo
+http://ra2019.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=481534102&att_display=n&att_download=y,INE Lisbon Metropolitan Area in Figures 2019,AML unemployment youth long-term and levels,5B,Lisbon
+https://www.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=417311478&att_display=n&att_download=y,INE Employment Statistics Q4 and full year 2019,Portugal unemployment youth long-term levels,5B,Lisbon
+https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=354100989&DESTAQUEStema=5414314&DESTAQUESmodo=2,INE Employment Statistics Q2 2019,Portugal Q2 unemployment youth long-term,5B,Lisbon
+https://en.crlaborais.pt/documents/194426/0/EMPLOYMENT+AND+TRAINING+REPORT+2019/33610d60-6c86-4e1f-baa8-59e451700a69,Portugal Employment and Training Report 2019 Executive Summary,mainland self-employed sector shares youth long-term,5B,Lisbon
+https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,PORDATA employment by sector Portugal,sector employment counts 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/employment+total+and+by+situation+in+main+occupation+-35,PORDATA employment by situation Portugal,self-employed and employees counts 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/employment+total+and+full+and+part+time-356,PORDATA employment full and part time Portugal,full-time and part-time counts 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/employment+total+and+by+age+group-31,PORDATA employment by age group Portugal,employed age 15-24 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/employees+total+and+by+contract+type+-844,PORDATA employees by contract type Portugal,permanent and fixed-term counts 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/unemployment+total+and+by+duration+of+job+seeking-360,PORDATA unemployment by duration Portugal,counts under and over 1 year 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/unemployment+total+and+by+type+of+unemployment+-358,PORDATA unemployment by type Portugal,first job and new job counts 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/unemployment+registered+at+the+public+employment+office+seeking+a+new+job+(yearly+average)+total+and+by+large+sectors+of+economic+activity+%e2%80%93+mainland+portugal-320,PORDATA registered unemployment by sector mainland,registered unemployed total and tertiary 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/average+length+of+working+week+by+employees+total+and+by+sector+of+economic+activity-361,PORDATA average working week employees by sector,weekly hours total and sectors Portugal 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/average+length+of+working+week+of+employed+population+total+and+by+occupational+situation-940,PORDATA average working week by occupational situation,weekly hours employed and employers Portugal 2019,5B,Lisbon
+https://www.pordata.pt/en/portugal/personnel+employed+in+enterprises+total+and+by+sector+of+economic+activity-2895,PORDATA personnel employed in enterprises Portugal,enterprise personnel total 2019,5B,Lisbon
+https://ec.europa.eu/eurostat/documents/2995521/10059855/3-16092019-AP-EN.pdf/10f37684-2673-26f6-5923-b8509d6e6e25,Eurostat job vacancy rate Q2 2019,Portugal vacancy rates Q2 2019,5B,Lisbon
+https://fred.stlouisfed.org/data/LMJVTTUVPTA647S,FRED OECD unfilled vacancies Portugal,unfilled vacancies 17120.92 in 2019,5B,Lisbon
+https://www.indexmundi.com/facts/portugal/indicator/SL.SRV.EMPL.ZS,IndexMundi Portugal employment in services ILO,services share 69.83 in 2019,5B,Lisbon
+https://www.aarpinternational.org/file%20library/llel/OECD-Retaining-talent-at-all-ages.pdf,OECD Retaining Talent at All Ages 2023,Portugal tenure decline 2012-2019,5B,Lisbon
+"https://WWW.DSC.GOV.AE/Public Documents/DUBAI LABOUR FORCE SURVEY 2019 En.pdf",Dubai Statistics Center Labour Force Survey 2019 infographic,Dubai unemployment participation employed 2019,5B,Dubai
+https://www.thenationalnews.com/uae/only-0-5-of-dubai-population-out-of-work-but-emirati-unemployment-on-the-rise-1.862907,The National DSC Labour Force Survey 2018,Dubai unemployment employed sex shares 2018,5B,Dubai
+https://www.urdupoint.com/en/middle-east/unemployment-in-dubai-lowest-worldwide-dubai-624591.html,UrduPoint DSC Labour Force Survey 2018,Dubai participation unemployed nationality rates 2018,5B,Dubai
+https://connector.ae/updates/5146/dubai-records-lowest-unemployment-rate-in-dubai,Connector Dubai DSC 2018,Emirati unemployment Dubai 2018,5B,Dubai
+https://gulfbusiness.com/dubais-unemployment-rate-stood-0-5-2018/,Gulf Business DSC 2018,employed Emiratis Dubai 2018,5B,Dubai
+https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,GLMM UAE private sector labour force by activity and emirate 2019,Dubai private registered workers by activity,5B,Dubai
+https://gulfmigration.grc.net/uae-percentage-distribution-of-employed-population-aged-15-and-above-by-sex-and-sector-of-economic-activity-2021-2/,GLMM UAE employed distribution by sector 2019,UAE sector shares and Emirati sector shares,5B,Dubai
+https://gulfmigration.grc.net/uae-employed-workers-in-the-private-sector-by-nationality-emirati-non-emirati-2018-2022/,GLMM UAE private sector employed by nationality,UAE private employed total Emirati non-Emirati 2019,5B,Dubai
+https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-occupation-2011-2022/,GLMM UAE private sector labour force by occupation,UAE occupation counts 2019,5B,Dubai
+https://link.springer.com/chapter/10.1007/978-981-19-7796-1_30,Springer UAE youth unemployment chapter,UAE youth unemployment by sex 2019,5B,Dubai
+https://form.hrflag.com/WebAPI/UnZipFile/NADIA%20%E8%96%AA%E9%87%91%E8%B0%83%E6%9F%A5%202019-2020%20NADIA%20Salary%20Survey%202019-2020.pdf,Nadia Salary Survey 2019-2020,UAE average staff turnover rises to 9 percent,5B,Dubai
+https://gulfnews.com/business/is-the-uae-still-a-job-hoppers-market-staff-turnover-rates-slowing-down-says-new-report-1.1549180110344,Gulf News Nadia UAE staff turnover,UAE attrition 8 percent in 2018,5B,Dubai
+https://www.thenationalnews.com/business/money/uae-salaries-to-increase-by-4-5-in-2020-new-survey-finds-1.924242,The National Mercer UAE survey,voluntary and involuntary turnover 2019,5B,Dubai
+https://gulfnews.com/uae/do-you-know-how-many-hours-you-have-to-work-in-the-uae-1.1569132691530,Gulf News UAE working hours,statutory 48 hour week UAE,5B,Dubai
+https://geofactbook.com/fact/average-annual-working-hours/2019,GeoFactbook average annual working hours 2019,UAE and Japan annual hours Penn World Table via OWID,5B,Dubai
+https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,IndexMundi self-employed total percent rankings ILO,self-employed shares USA Japan Portugal UAE 2019,5B,New York
+"https://data-explorer.oecd.org/vis?fs[0]=Topic,1%7CEmployment%23JOB%23%7CEmployment%20indicators%23JOB_EMP%23&pg=0&fc=Topic&bp=true&snb=37&vw=tb&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HW%40DF_AVG_ANN_HRS_WKD&df[ag]=OECD.ELS.SAE&df[vs]=1.0&dq=AUS%2BAUT%2BBEL%2BCAN%2BCHL%2BCOL%2BCRI%2BCZE%2BDNK%2BEST%2BFIN%2BFRA%2BDEU%2BGRC%2BHUN%2BISL%2BIRL%2BISR%2BITA%2BJPN%2BKOR%2BLVA%2BLTU%2BLUX%2BMEX%2BNLD%2BNZL%2BNOR%2BPOL%2BPRT%2BSVK%2BSVN%2BESP%2BSWE%2BCHE%2BTUR%2BGBR%2BUSA%2BOECD........_T....&pd=2010,&to[TIME_PERIOD]=false&ly[cl]=TIME_PERIOD&ly[rs]=LABOUR_FORCE_STATUS&ly[rw]=REF_AREA",OECD Data Explorer average annual hours actually worked,annual hours USA Japan Portugal 2019,5B,New York

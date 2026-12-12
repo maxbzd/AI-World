@@ -1,0 +1,665 @@
+country,indicator,item,year,value,unit,source_url,confidence,comment
+AE,subscribers,5G,2024,,million,,0,не найдено: число 5G-абонентов ОАЭ на открытой странице регулятора не найдено
+AE,robotaxi_driverless_trial_permit,Baidu_Apollo_Go_Dubai,2025,1,event,https://www.khaleejtimes.com/uae/transport/dubai-self-driving-robotaxis-autonomous-vehicle-data-safety,0.85,2025: Apollo Go получил первое разрешение эмирата на полностью беспилотные испытания без страховочного водителя
+AE,subscription_price,ChatGPT_Plus,2023,,AED_per_month,,0,не найдено: цена ChatGPT Plus в AED не найдена
+AE,autonomous_trips_target,Dubai_Autonomous_Transportation_Strategy,2025,25,percent,https://www.khaleejtimes.com/uae/transport/dubai-self-driving-robotaxis-autonomous-vehicle-data-safety,0.7,"Цель: 25% всех поездок автономны к 2030; год цели вне периода, событие стратегии до 2025"
+AE,regulation_av_law,Dubai_Law_No_9_autonomous_vehicles,2023,1,event,https://www.khaleejtimes.com/uae/transport/dubai-self-driving-robotaxis-autonomous-vehicle-data-safety,0.85,"Закон Дубая №9 2023 о лицензировании автономных машин, регулятор RTA"
+AE,driverless_taxis_plan,Dubai_RTA,2025,4000,vehicles,https://www.khaleejtimes.com/uae/transport/dubai-self-driving-robotaxis-autonomous-vehicle-data-safety,0.6,"План около 4000 беспилотных такси по Дубаю; план, не флот"
+AE,robotaxi_rollout_locations,Dubai_RTA_robotaxi,2025,65,locations,https://www.khaleejtimes.com/uae/transport/dubai-self-driving-robotaxis-autonomous-vehicle-data-safety,0.8,RTA определил 65 локаций в двух операционных зонах начального развёртывания
+AE,permits_issued,Dubai_RTA_escooter_permit,2023,50000,permits_approx,https://www.wam.ae/en/details/1395303139307,0.85,Около 50 тыс. разрешений с конца апреля 2022 к марту 2023
+AE,regulation_fine_no_permit,Dubai_RTA_permit,2022,200,AED,https://www.rta.ae/wps/portal/rta/ae/home/news-and-media/all-news/NewsDetails/online-platform-for-issuing-free-e-scooter-driving-permits,0.3,СНИППЕТ: штраф 200 дирхамов без разрешения; с правами исключение
+AE,regulation_min_age,Dubai_RTA_permit,2022,16,years,https://www.rta.ae/wps/portal/rta/ae/home/news-and-media/all-news/NewsDetails/online-platform-for-issuing-free-e-scooter-driving-permits,0.3,СНИППЕТ: разрешение RTA с 16 лет; платформа с 28 апреля 2022
+AE,sharing_launch,Dubai_RTA_trial,2020,2020,year,https://www.wam.ae/en/details/1395303139307,0.9,Пробная эксплуатация RTA с октября 2020
+AE,track_length,Dubai_bike_escooter_tracks,2023,390,km,https://www.wam.ae/en/details/1395303139307,0.9,Длина треков выросла со 185 до 390 км
+AE,districts_count,Dubai_escooter_zones,2023,21,districts,https://www.wam.ae/en/details/1395303139307,0.9,21 район после добавления 11 новых в 2023
+AE,trips,Dubai_shared_escooters,2021,500000,trips,https://www.wam.ae/en/details/1395303139307,0.9,500 тыс. поездок шеринга в 2021
+AE,riders,Dubai_shared_escooters,2022,557000,riders_lower_bound,https://www.wam.ae/en/details/1395303139307,0.9,Более 557 тыс. пользователей в 2022
+AE,trips,Dubai_shared_escooters,2022,1000000,trips_approx,https://www.wam.ae/en/details/1395303139307,0.9,Около 1 млн поездок в 2022; вдвое больше 2021
+AE,trips,Dubai_shared_escooters,2023,1300000,trips_lower_bound,https://wow-emirates.com/all-you-want-to-know-about-dubais-e-scooter-permits/,0.5,Более 1.3 млн поездок в 2023 по RTA в пересказе гайда; низкая надёжность
+AE,subscription_price,Starlink_residential,2024,,AED_per_month,,0,"не найдено: residential Starlink в ОАЭ до 2025 не было, только maritime-лицензия"
+AE,price_per_minute,Tier_Lime_Dubai,2025,0.5,AED/min,https://wow-emirates.com/all-you-want-to-know-about-dubais-e-scooter-permits/,0.5,Гайд 2025: 0.50 дирхама/мин; проверять в приложении
+AE,price_unlock,Tier_Lime_Dubai,2025,3,AED,https://wow-emirates.com/all-you-want-to-know-about-dubais-e-scooter-permits/,0.5,Гайд 2025: разблокировка 3 дирхама у Tier и Lime
+AE,crypto_ownership_share,Triple-A_UAE,2024,25.3,percent_population,https://cryptoprosperity.org/percentage-of-crypto-investors-in-the-world/,0.7,Самая высокая доля в таблице Triple-A
+AE,regulation_date,UAE_AI_Ethics_Principles,2022,2022-12,date,https://epicuae.org/explainers/ai-regulation-uae-qatar-bahrain-oman-kuwait,0.9,необязывающие принципы и гайдлайны
+AE,regulation_principles_count,UAE_Charter_AI,2024,12,principles,https://epicuae.org/explainers/ai-regulation-uae-qatar-bahrain-oman-kuwait,0.9,число принципов хартии
+AE,regulation_date,UAE_Charter_AI_Development_Use,2024,2024-06,date,https://epicuae.org/explainers/ai-regulation-uae-qatar-bahrain-oman-kuwait,0.9,хартия из 12 принципов
+AE,regulation_law_number,UAE_PDPL,2021,44,decree_law_number,https://worldwatch.global/uae/ai,0.3,только сниппет поиска; противоречие: источник называет PDPL как Decree-Law 44/2021 вместо 45/2021
+AE,regulation_date,UAE_PDPL_in_force,2022,2022-01-02,date,https://epicuae.org/explainers/ai-regulation-uae-qatar-bahrain-oman-kuwait,0.85,Federal Decree-Law 45/2021 в силе с этой даты; противоречие по номеру ниже
+AE,regulation_date,VARA_established_Dubai_Law4_2022,2022,2022-03,date,https://www.vara.ae/en/about-vara/,0.95,VARA создана в марте 2022 после закона 4 2022 Дубая; исключен DIFC
+AE,robotaxi_pilot,WeRide_Uber_Dubai,2025,1,event,https://www.khaleejtimes.com/uae/transport/dubai-self-driving-robotaxis-autonomous-vehicle-data-safety,0.8,"Пилот WeRide через Uber в Umm Suqeim и Jumeirah, специалист-водитель пока на борту"
+AE,crypto_ownership_share_national,crypto_owners_national_survey,2024,,percent,,0,"не найдено: национальный опрос владения криптой ОАЭ не найден, есть только Triple-A"
+AE,rooftop_solar_contractors,dewa_certified_companies,2025,111,companies,https://solarquarter.com/2025/06/25/shams-dubai-rooftop-solar-initiative-connects-over-725-mw-to-grid-across-8430-buildings/,0.85,Сертифицированные DEWA компании
+AE,5g_launch,first_operator_Etisalat_smartphone,2019,2019-05-31,date,https://www.emirates247.com/news/emirates/etisalat-launches-first-5g-network-in-mena-region-2019-05-31-1.684842,0.8,Открытая страница опубликована 31.05.2019 запуск сегодня; FWA был раньше в 2018 по другим источникам
+AE,installations,heat_pump,2023,,units,,0,"не найдено: данные по тепловым насосам ОАЭ не найдены, тема климатически нетипична"
+AE,starlink_availability,maritime_only_licence_TDRA,2024,2024-06-12,date,https://hurst-first.com/blog/starlink-uae-licence-availability-2026/,0.75,Открытая страница; лицензия TDRA No2 2024 только maritime с 12.06.2024
+AE,mobile_speed,median_mobile_download_Ookla_Dec,2025,672.68,Mbps,https://germanpedia.com/eu-fastest-internet-speed/,0.8,Открытая таблица Ookla Speedtest Global Index декабрь 2025 все технологии не только 5G
+AE,5g_coverage,populated_areas_covered_5g,2025,99.5,percent_populated_areas,https://germanpedia.com/eu-fastest-internet-speed/,0.6,Открытая страница; >99.5% населённых территорий без точной даты в тексте
+AE,5g_coverage,population_covered_5g,2024,99.46,percent_population,https://globalrankings.golla.tw/en/rankings/five-g/2024/,0.3,СНИППЕТ только; ITU через Our World in Data
+AE,starlink_availability,residential_service_available,2025,0,boolean,https://ts2.tech/en/starlink-global-availability-and-impact-report/,0.7,Открытая страница mid-2025 UAE pending approval residential нет
+AE,price_installation_5kw,rooftop_solar_5kw,2024,,AED,,0,не найдено: цена бытовой установки 5 кВт Дубай не найдена
+AE,rooftop_solar_requests,shams_connection_requests,2024,1700,requests,https://solarquarter.com/2025/06/25/shams-dubai-rooftop-solar-initiative-connects-over-725-mw-to-grid-across-8430-buildings/,0.85,"Более 1700 заявок через Hab Reeh, плюс 30% к году"
+AE,rooftop_solar_buildings,shams_dubai_connected_buildings,2025,8430,buildings,https://solarquarter.com/2025/06/25/shams-dubai-rooftop-solar-initiative-connects-over-725-mw-to-grid-across-8430-buildings/,0.85,DEWA Shams Dubai
+AE,rooftop_solar_capacity,shams_dubai_connected_capacity,2025,725,MW,https://solarquarter.com/2025/06/25/shams-dubai-rooftop-solar-initiative-connects-over-725-mw-to-grid-across-8430-buildings/,0.85,"DEWA Shams Dubai, более 725 МВт к июню 2025, дома и коммерческие здания вместе"
+AE,rooftop_solar_limit,shams_dubai_max_per_plot,2022,1,MW_per_plot,https://www.surgepv.com/solar-compliance/uae/guides/ci-solar-uae,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Лимит Shams Dubai на участок, нетто-учет по тарифу потребителя, не feed-in"
+DE,5g_share,5g_share_of_mobile_subscriptions_mid2024,2024,28,percent,https://resources.telegeography.com/5g-potential-in-europe,0.8,Открытая таблица TeleGeography середина 2024
+DE,5g_subscribers,5g_subscriptions_mid2024,2024,33300000,subscriptions,https://resources.telegeography.com/5g-potential-in-europe,0.8,Открытая таблица TeleGeography середина 2024
+DE,price_monthly,Alexa_Plus,2026,22.99,EUR/month,https://useandlike.com/news/alexa-plus-cost-features-explained/,0.3,только сниппет поиска; Германия в списке стран с ценой 22.99 EUR
+DE,availability_delay_date,Apple_Intelligence_EU,2024,2024-06-21,date,https://techxplore.com/news/2024-06-apple-delays-rollout-ai-features.pdf,0.3,только сниппет поиска; Apple отложила Apple Intelligence в ЕС из-за DMA
+DE,vr_headset_price,Apple_Vision_Pro,2024,3999,EUR,https://www.fastcompany.com/91154522/apple-vision-pro-sales-supply-chain-idc-asia-europe-price-cost?partner=rss&utm_source=rss&utm_medium=feed&utm_campaign=rss+fastcompany&utm_content=rss,0.9,Цена Германии июль 2024
+DE,sharing_launch,Berlin_escooter_sharing,2019,2019,year,https://www.berlin.de/en/getting-around/electric-scooter-sharing/,0.9,С середины июня 2019 аренда через приложение в Берлине
+DE,price_unlock,Dott_Tier_Berlin,2024,1,EUR,https://www.berlin.de/en/getting-around/electric-scooter-sharing/5782900-5887714-tier.en.html,0.85,Активация 1 евро в Берлине; страница обновлена ноябрь 2024
+DE,crypto_investment_only_share,ECB_Germany_investment_only,2024,82,percent_crypto_users,https://www.zawya.com/en/world/uk-and-europe/cryptocurrencies-growing-more-popular-in-eurozone-ecb-pdg9tmya,0.85,Только как инвестицию
+DE,crypto_ownership_share,ECB_SPACE_Germany,2024,6,percent_respondents,https://www.zawya.com/en/world/uk-and-europe/cryptocurrencies-growing-more-popular-in-eurozone-ecb-pdg9tmya,0.85,Опрос ECB платежных привычек; публикация AFP через Zawya
+DE,regulation_date,EU_AI_Act_GPAI_obligations,2025,2025-08-02,date,https://connectontech.bakermckenzie.com/eu-ai-act-published-dates-for-action/,0.9,обязательства GPAI становятся применимыми; противоречие со строкой Legal500 ниже
+DE,regulation_date,EU_AI_Act_entry_into_force,2024,2024-08-01,date,https://connectontech.bakermckenzie.com/eu-ai-act-published-dates-for-action/,0.9,вступил в силу; применим в Германии как в ЕС
+DE,regulation_date,EU_AI_Act_prohibited_systems_ban,2025,2025-02-02,date,https://connectontech.bakermckenzie.com/eu-ai-act-published-dates-for-action/,0.9,запрет prohibited systems и AI literacy
+DE,crypto_investing_share,Eurobarometer_Germany,2022,6,percent_population,https://www.visualcapitalist.com/cp/crypto-popularity-in-europeans-union-nations/,0.8,Eurobarometer
+DE,regulation_ordinance,Germany_AFGBV,2022,1,event,https://automobilisto.de/en/magazine/market/future-of-driving-in-germany-evs-autonomous-2030,0.8,"Постановление 2022 уточнило одобрение и зоны работы, KBA"
+DE,regulation_av_act_in_force,Germany_Autonomous_Driving_Act,2021,1,event,https://automobilisto.de/en/magazine/market/future-of-driving-in-germany-evs-autonomous-2030,0.85,"28 июля 2021: закон об автономном вождении в силе, Level 4 в определённых зонах с одобрения KBA"
+DE,regulation_liability_cap_personal,Germany_StVG_automated,2021,10000000,EUR,https://automobilisto.de/en/magazine/market/future-of-driving-in-germany-evs-autonomous-2030,0.75,Лимит ответственности за вред личности 10 млн евро для автоматизированной/автономной функции
+DE,regulation_liability_cap_property,Germany_StVG_automated,2021,2000000,EUR,https://automobilisto.de/en/magazine/market/future-of-driving-in-germany-evs-autonomous-2030,0.75,Лимит за имущественный ущерб 2 млн евро для автоматизированной/автономной функции
+DE,private_avg_price,Germany_ebike_ZIV,2023,2950,EUR,https://ebikes-international.com/german-market-report-for-2023-shows-ebikes-at-53-surpass-bicycle-sales-at-47/,0.9,Средняя цена e-bike 2950 евро
+DE,private_sales,Germany_ebikes_ZIV,2023,2.1,million_units,https://ebikes-international.com/german-market-report-for-2023-shows-ebikes-at-53-surpass-bicycle-sales-at-47/,0.9,Продажи e-bike в Германии 2.1 млн; впервые больше обычных велосипедов
+DE,private_sales_share,Germany_ebikes_ZIV,2023,53,percent,https://ebikes-international.com/german-market-report-for-2023-shows-ebikes-at-53-surpass-bicycle-sales-at-47/,0.9,Доля e-bike 53% рынка велосипедов
+DE,private_stock,Germany_ebikes_ZIV,2023,11,million_units_approx,https://ebikes-international.com/german-market-report-for-2023-shows-ebikes-at-53-surpass-bicycle-sales-at-47/,0.85,Парк около 11 млн e-bike из 84 млн велосипедов
+DE,trips,Germany_escooter_sharing_members,2022,75.1,million_trips,https://www.cleanenergywire.org/news/demand-electric-scooters-micromobility-growing-despite-criticisms-germany,0.3,СНИППЕТ: 75.1 млн поездок у членов Plattform Shared Mobility в Германии
+DE,trips,Germany_escooter_sharing_members,2023,80,million_trips,https://www.cleanenergywire.org/news/demand-electric-scooters-micromobility-growing-despite-criticisms-germany,0.3,СНИППЕТ: 80 млн поездок в 2023 несмотря на уход Tier из ассоциации
+DE,price_per_minute,Lime_Berlin,2019,0.2,EUR/min,https://www.the-berliner.com/berlin/e-scooter-test-drive/,0.3,СНИППЕТ: Lime 0.20 евро/мин плюс 1 евро база в 2019
+DE,trips,Lime_Berlin_first_11_weeks,2019,1000000,rides,https://www.the-berliner.com/berlin/e-scooter-test-drive/,0.3,СНИППЕТ: Lime заявил 1 млн поездок за 11 недель с запуска в Берлине
+DE,level3_approval_speed,Mercedes_Drive_Pilot_Germany,2024,95,km_per_h,https://automobilisto.de/en/magazine/market/future-of-driving-in-germany-evs-autonomous-2030,0.85,"Декабрь 2024: одобрение KBA Drive Pilot Level 3 до 95 км/ч, S-Class и EQS"
+DE,regulation_date,MiCA_entry_into_force,2023,2023-06-29,date,https://www.dlapiper.com/en/insights/publications/2023/06/new-regulatory-framework-for-cryptoassets-in-the-eu,0.95,Вступление в силу регламента ЕС 2023/1114
+DE,regulation_date,MiCA_full_application_CASP,2024,2024-12-30,date,https://www.dlapiper.com/en/insights/publications/2023/06/new-regulatory-framework-for-cryptoassets-in-the-eu,0.95,MiCA применяется во всех странах ЕС; стабильные монеты раньше
+DE,regulation_date,MiCA_stablecoin_application,2024,2024-06-30,date,https://www.dlapiper.com/en/insights/publications/2023/06/new-regulatory-framework-for-cryptoassets-in-the-eu,0.95,ART и EMT включая стейблкоины
+DE,crypto_portfolio_share,SBI_FERI_Germany,2024,3.21,percent_financial_assets,https://sbiferi.co.jp/assets/pdf/wp/wpe20250901_1.pdf,0.85,Средняя доля в портфеле
+DE,crypto_holding_probability,SBI_FERI_survey_Germany,2024,19.34,percent_households,https://sbiferi.co.jp/assets/pdf/wp/wpe20250901_1.pdf,0.85,Опрос октябрь 2024; методика отличается от ECB
+DE,subscribers,Starlink,2024,,subscribers,,0,не найдено: SpaceX не раскрывает абонентов Starlink по Германии
+DE,delivery_robot_presence,Starship_Germany,2024,1,country_presence,https://en.wikipedia.org/wiki/Starship_Technologies,0.7,Германия среди стран работы в октябре 2024; офис в Гамбурге
+DE,fleet,Tier_Berlin,2019,2300,scooters,https://www.the-berliner.com/berlin/e-scooter-test-drive/,0.3,СНИППЕТ: к концу августа 2019 у Tier около 2300 самокатов в Берлине
+DE,price_per_minute,Tier_Berlin,2019,0.15,EUR/min,https://www.the-berliner.com/berlin/e-scooter-test-drive/,0.3,СНИППЕТ: Tier 0.15 евро/мин в 2019
+DE,sharing_launch,Tier_Berlin,2019,2019,year,https://www.berlin.de/en/getting-around/electric-scooter-sharing/5782900-5887714-tier.en.html,0.9,Tier предлагает шеринг в Берлине с июня 2019
+DE,operator_rebrand,Tier_to_Dott_Berlin,2024,2024,year,https://www.berlin.de/en/getting-around/electric-scooter-sharing/5782900-5887714-tier.en.html,0.9,С 21 октября 2024 Tier работает только как Dott после слияния
+DE,crypto_ownership_share,Triple-A_Germany,2024,8.3,percent_population,https://cryptoprosperity.org/percentage-of-crypto-investors-in-the-world/,0.6,Triple-A; выше опроса ECB
+DE,5g_coverage,area_covered_5g_at_least_one_operator,2024,93,percent_area,https://arrigo.app/blog/esim-germany-for-canadians,0.3,СНИППЕТ только; Bundesnetzagentur площадь не население
+DE,5g_coverage,area_covered_5g_at_least_one_operator,2025,95,percent_area,https://arrigo.app/blog/esim-germany-for-canadians,0.3,СНИППЕТ только; Bundesnetzagentur октябрь 2025 площадь
+DE,heat_pump_subsidy,beg_base_rate,2024,30,percent,https://www.brunner.de/en/service/subsidies/,0.8,BEG с 2024 через KfW; бонусы суммируются до потолка 70%
+DE,heat_pump_subsidy,beg_eligible_cost_cap_first_unit,2024,30000,EUR,https://www.brunner.de/en/service/subsidies/,0.8,BEG с 2024 через KfW; бонусы суммируются до потолка 70%
+DE,heat_pump_subsidy,beg_income_bonus,2024,30,percent,https://www.brunner.de/en/service/subsidies/,0.8,BEG с 2024 через KfW; бонусы суммируются до потолка 70%
+DE,heat_pump_subsidy,beg_max_grant_first_unit,2024,21000,EUR,https://www.brunner.de/en/service/subsidies/,0.8,BEG с 2024 через KfW; бонусы суммируются до потолка 70%
+DE,heat_pump_subsidy,beg_max_rate,2024,70,percent,https://www.brunner.de/en/service/subsidies/,0.8,BEG с 2024 через KfW; бонусы суммируются до потолка 70%
+DE,heat_pump_subsidy,beg_speed_bonus,2024,20,percent,https://www.brunner.de/en/service/subsidies/,0.8,BEG с 2024 через KfW; бонусы суммируются до потолка 70%
+DE,regulation_min_age,eKFV,2019,14,years,https://www.bmv.de/SharedDocs/EN/Articles/StV/Roadtraffic/light-electric-vehicles-faq.html?nn=187598,0.95,Минимум 14 лет; права не нужны; страховка обязательна
+DE,regulation_power_limit,eKFV,2019,500,W,https://www.bmv.de/SharedDocs/EN/Articles/StV/Roadtraffic/light-electric-vehicles-faq.html?nn=187598,0.95,Номинальная мощность до 500 Вт
+DE,regulation_speed_limit,eKFV,2019,20,km/h,https://www.bmv.de/SharedDocs/EN/Articles/StV/Roadtraffic/light-electric-vehicles-faq.html?nn=187598,0.95,eKFV с 15 июня 2019: макс. конструктивная скорость 20 км/ч
+DE,feed_in_tariff,eeg_full_feed_in_up_to_10kwp,2023,13.0,EUR_cent_per_kWh,https://greenion.de/en/eeg-verguetung-tabelle,0.85,"EEG, полная подача в сеть, до 10 кВтп"
+DE,feed_in_tariff,eeg_surplus_up_to_10kwp,2023,8.2,EUR_cent_per_kWh,https://greenion.de/en/eeg-verguetung-tabelle,0.85,"EEG, частичная подача в сеть, до 10 кВтп; ставка периода ввода, фиксируется на срок поддержки"
+DE,feed_in_tariff,eeg_surplus_up_to_10kwp,2024,8.11,EUR_cent_per_kWh,https://greenion.de/en/eeg-verguetung-tabelle,0.85,"EEG, частичная подача в сеть, до 10 кВтп; ставка периода ввода, фиксируется на срок поддержки"
+DE,feed_in_tariff,eeg_surplus_up_to_10kwp,2025,7.94,EUR_cent_per_kWh,https://greenion.de/en/eeg-verguetung-tabelle,0.85,"EEG, частичная подача в сеть, до 10 кВтп; ставка периода ввода, фиксируется на срок поддержки"
+DE,feed_in_tariff,eeg_surplus_up_to_10kwp_aug2024,2024,8.03,EUR_cent_per_kWh,https://greenion.de/en/eeg-verguetung-tabelle,0.85,"EEG с 1 авг 2024, частичная подача, до 10 кВтп"
+DE,5g_launch,first_operator_Vodafone,2019,2019-07,date_month,https://resources.telegeography.com/5g-potential-in-europe,0.8,Открытая страница; Vodafone июль 2019 после аукциона июня 2019
+DE,starlink_price,hardware_kit_MediaSaturn,2023,449,EUR,https://www.advanced-television.com/2023/08/23/germany-mediasaturn-starts-selling-starlink/,0.3,СНИППЕТ только; август 2023 с налогами
+DE,heat_pump_price,heat_pump_installation_average_offer,2024,36000,EUR,https://heatpumpswatch.org/heat-pump-installation-costs-germany-vs-europe/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Среднее реальных предложений 2024/25, диапазон 20000-63000"
+DE,heat_pump_sales_change,heat_pump_sales_yoy,2024,-48,percent,https://www.pv-magazine.com/2025/02/20/heat-pump-sales-dropped-across-large-european-markets-in-2024/,0.85,EHPA предварительные данные 2024
+DE,heat_pump_market_share,heat_pump_share_heating_market,2023,33,percent,https://www.carbonbrief.org/guest-post-heat-pumps-gained-european-market-share-in-2023-despite-falling-sales,0.8,Доля тепловых насосов в рынке отопления
+DE,heat_pump_sales,heat_pumps_sold,2022,276000,units,https://www.carbonbrief.org/guest-post-heat-pumps-gained-european-market-share-in-2023-despite-falling-sales,0.85,EHPA через Carbon Brief
+DE,heat_pump_sales,heat_pumps_sold,2023,439000,units,https://www.carbonbrief.org/guest-post-heat-pumps-gained-european-market-share-in-2023-despite-falling-sales,0.85,"EHPA, рост 60% к 2022"
+DE,heat_pump_sales,heat_pumps_sold,2024,193000,units,https://www.strategicrevenueinsights.com/blogs/are-heat-pump-sales-recovering-in-2026,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Продажи 2024 по вторичному обзору"
+DE,heat_pump_sales,heat_pumps_sold,2025,299000,units,https://www.strategicrevenueinsights.com/blogs/are-heat-pump-sales-recovering-in-2026,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Продажи 2025, плюс 55%"
+DE,mobile_speed,median_mobile_download_Ookla_Dec,2025,76.9,Mbps,https://germanpedia.com/eu-fastest-internet-speed/,0.8,Открытая таблица Ookla Speedtest Global Index декабрь 2025 все технологии не только 5G
+DE,solar_installations,new_solar_systems,2023,1000000,units,https://www.cleanenergywire.org/news/germanys-solar-additions-jump-new-record-1-million-new-systems-2023,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Более 1 млн новых систем"
+DE,5g_coverage,population_covered_5g,2021,91.1,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+DE,5g_coverage,population_covered_5g,2022,94.8,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+DE,5g_coverage,population_covered_5g,2023,95.9,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+DE,5g_coverage,population_covered_5g,2024,98.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+DE,starlink_price,residential_monthly,2021,99,EUR_per_month,https://telecom.economictimes.indiatimes.com/news/germany-readies-subsidies-for-satellite-internet-providers-such-as-starlink/83134303,0.3,СНИППЕТ только; 2021
+DE,starlink_price,residential_monthly_after_cut,2022,80,EUR_per_month,https://www.jamaicaobserver.com/2022/10/18/starlink-cuts-internet-rates-in-some-markets/,0.3,СНИППЕТ только; снижение 99->80 октябрь 2022
+DE,rooftop_solar_capacity,residential_solar_added,2023,7,GW,https://www.cleanenergywire.org/news/germanys-solar-additions-jump-new-record-1-million-new-systems-2023,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Около половины добавленной мощности, жилой сегмент"
+DE,solar_price,rooftop_price_midpoint_10kwp,2025,1200,EUR_per_kWp,https://www.surgepv.com/blog/solar-installation-cost-per-kwp-europe,0.7,"Середина диапазона 900-1500 EUR/kWp на конец 2025, Fraunhofer ISE через обзор; для 5 кВт ориентир 6000 EUR без батареи"
+DE,starlink_availability,service_since,2021,2021-03,date_month,https://en.wikipedia.org/wiki/List_of_Countries_with_Starlink_availability,0.3,СНИППЕТ только точный месяц; TS2 открытая подтверждает since 2021
+DE,solar_additions,solar_capacity_added_total,2022,7.5,GW,https://www.cleanenergywire.org/news/germanys-solar-additions-jump-new-record-1-million-new-systems-2023,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. BSW оценка 2022"
+DE,solar_additions,solar_capacity_added_total,2023,14,GW,https://www.cleanenergywire.org/news/germanys-solar-additions-jump-new-record-1-million-new-systems-2023,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. BSW через Clean Energy Wire, около 14 ГВт"
+DE,solar_additions,solar_capacity_added_total,2024,17,GW,https://balkangreenenergynews.com/germanys-pv-capacity-tops-100-gw-but-home-solar-growth-slows/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. BSW около 17 ГВт, около 1 млн систем"
+GB,5g_share,5g_share_of_mobile_subscriptions_mid2024,2024,40,percent,https://resources.telegeography.com/5g-potential-in-europe,0.8,Открытая таблица TeleGeography середина 2024
+GB,5g_subscribers,5g_subscriptions_mid2024,2024,37235000,subscriptions,https://resources.telegeography.com/5g-potential-in-europe,0.8,Открытая таблица TeleGeography середина 2024
+GB,event_date,AI_Safety_Summit_Bletchley,2023,2023-11,date,https://www.whitecase.com/insight-our-thinking/uks-context-based-ai-regulation-framework-governments-response,0.85,первый международный AI Safety Summit в Bletchley Park в ноябре
+GB,price_monthly,Alexa_Plus,2026,19.99,GBP/month,https://useandlike.com/news/alexa-plus-cost-features-explained/,0.3,только сниппет поиска; цена после раннего доступа по Amazon international
+GB,vr_headset_price,Apple_Vision_Pro,2024,3499,GBP,https://www.fastcompany.com/91154522/apple-vision-pro-sales-supply-chain-idc-asia-europe-price-cost?partner=rss&utm_source=rss&utm_medium=feed&utm_campaign=rss+fastcompany&utm_content=rss,0.9,Цена Великобритании июль 2024
+GB,chainalysis_adoption_rank,Chainalysis_Global_Index,2024,12,rank,https://www.chainalysis.com/blog/2024-global-crypto-adoption-index/,0.95,Великобритания 12 место
+GB,price_monthly,Claude_Pro,2023,18,GBP/month,https://techcrunch.com/2023/09/07/anthropic-launches-a-paid-plan-for-its-ai-powered-chatbot/,0.9,цена в Великобритании в местной валюте
+GB,price_unlock,Dott_Lime_Tier_London,2021,1,GBP,https://www.wired-gov.net/wg/news.nsf/articles/Londons+trial+of+rental+escooters+begins+08062021103300?open,0.3,СНИППЕТ: у всех трёх операторов разблокировка 1 фунт при запуске
+GB,price_per_minute,Dott_London,2021,0.15,GBP/min,https://www.wired-gov.net/wg/news.nsf/articles/Londons+trial+of+rental+escooters+begins+08062021103300?open,0.3,СНИППЕТ: Dott 15 пенсов/мин при запуске
+GB,crypto_awareness_share,FCA_YouGov_UK_adults,2024,93,percent_adults,https://www.fca.org.uk/publications/fca-research/research-note-cryptoassets-consumer-research-2024,0.95,Слышали о криптоактивах
+GB,crypto_owners,FCA_YouGov_UK_adults,2024,7,million_adults,https://www.fca.org.uk/publications/fca-research/research-note-cryptoassets-consumer-research-2024,0.9,Экстраполяция FCA около 7 млн
+GB,crypto_ownership_share,FCA_YouGov_UK_adults,2024,12,percent_adults,https://www.fca.org.uk/publications/fca-research/research-note-cryptoassets-consumer-research-2024,0.95,Август 2024; выборка 2199 взрослых
+GB,regulation_date,FCA_financial_promotions_regime,2023,2023-10-08,date,https://www.fca.org.uk/firms/cryptoassets/marketing-uk-consumers,0.95,Режим финансовых промоций для криптоактивов
+GB,availability_date,Google_Bard,2023,2023-03-21,date,https://zds.es/en/what-is-google-gemini,0.3,только сниппет поиска; публичный доступ США и Великобритания
+GB,metaverse_launch_date,Horizon_Worlds_UK,2022,2022-06-17,date,https://vrarwiki.com/wiki/Horizon_Worlds,0.85,Запуск в Великобритании
+GB,price_per_minute,Lime_London,2021,0.16,GBP/min,https://www.wired-gov.net/wg/news.nsf/articles/Londons+trial+of+rental+escooters+begins+08062021103300?open,0.3,СНИППЕТ: Lime 16 пенсов/мин при запуске
+GB,price_per_minute,Lime_London_phase2,2024,0.16,GBP/min,https://www.richmond.gov.uk/escooters,0.85,Lime 16 пенсов/мин
+GB,price_unlock,Lime_London_phase2,2024,1,GBP,https://www.richmond.gov.uk/escooters,0.85,Lime 1 фунт разблокировка на странице Richmond; фаза 2
+GB,sharing_launch,London_rental_trial,2021,2021,year,https://www.richmond.gov.uk/escooters,0.95,Триал TfL начался 7 июня 2021
+GB,regulation_min_age,London_trial,2024,18,years,https://www.richmond.gov.uk/escooters,0.9,Минимум 18 лет и водительское удостоверение
+GB,boroughs_count,London_trial,2025,11,boroughs,https://tfl.gov.uk/info-for/media/press-releases/2025/may/tfl-publishes-new-data-on-london-s-e-scooter-rental-trial-as-wandsworth-joins-to-cover-even-more-of-the-capital,0.95,11 боро после присоединения Wandsworth; площадь около 300 км2
+GB,fleet,London_trial,2025,4000,vehicles_lower_bound,https://tfl.gov.uk/info-for/media/press-releases/2025/may/tfl-publishes-new-data-on-london-s-e-scooter-rental-trial-as-wandsworth-joins-to-cover-even-more-of-the-capital,0.9,Флот более 4000 ТС в мае 2025
+GB,parking_bays,London_trial,2025,1300,bays,https://tfl.gov.uk/info-for/media/press-releases/2025/may/tfl-publishes-new-data-on-london-s-e-scooter-rental-trial-as-wandsworth-joins-to-cover-even-more-of-the-capital,0.9,1300 парковочных мест к маю 2025
+GB,regulation_speed_limit,London_trial,2025,12.5,mph,https://tfl.gov.uk/info-for/media/press-releases/2025/may/tfl-publishes-new-data-on-london-s-e-scooter-rental-trial-as-wandsworth-joins-to-cover-even-more-of-the-capital,0.95,Лимит триала 12.5 mph; частные самокаты на дорогах нелегальны
+GB,trips_cumulative,London_trial,2025,5000000,trips_lower_bound,https://tfl.gov.uk/info-for/media/press-releases/2025/may/tfl-publishes-new-data-on-london-s-e-scooter-rental-trial-as-wandsworth-joins-to-cover-even-more-of-the-capital,0.9,Более 5 млн поездок с запуска к маю 2025; более 10 млн км
+GB,delivery_robot_launch,Starship_Milton_Keynes,2018,1,event,https://en.wikipedia.org/wiki/Starship_Technologies,0.85,Апрель 2018: запуск в Милтон-Кинсе с Co-op и Tesco
+GB,delivery_robot_town_centre,Starship_Milton_Keynes,2020,1,event,https://en.wikipedia.org/wiki/Starship_Technologies,0.8,Март 2020: первый сервис роботов-доставщиков в центре британского города
+GB,delivery_robot_cities,Starship_UK,2023,7,cities,https://en.wikipedia.org/wiki/Starship_Technologies,0.8,Март 2023: доставка в семи британских городах
+GB,price_per_minute,Tier_London,2021,0.15,GBP/min,https://www.wired-gov.net/wg/news.nsf/articles/Londons+trial+of+rental+escooters+begins+08062021103300?open,0.3,СНИППЕТ: Tier 15 пенсов/мин при запуске
+GB,regulation_av_act_royal_assent,UK_Automated_Vehicles_Act,2024,1,event,https://www.publicsector.co.uk/article/8d0e5caa0d81501244cb76d67a1623d7,0.95,"20 мая 2024: Automated Vehicles Act стал законом, Royal Assent"
+GB,regulation_rollout_earliest,UK_self-driving_rollout,2024,2026,year,https://www.publicsector.co.uk/article/8d0e5caa0d81501244cb76d67a1623d7,0.7,Правительство: машины могли выйти на дороги уже в 2026; вторичное законодательство ещё нужно
+GB,av_direct_investment,UK_self-driving_sector,2022,475000000,GBP,https://www.publicsector.co.uk/article/8d0e5caa0d81501244cb76d67a1623d7,0.75,2018-2022: 475 млн фунтов прямых инвестиций и 1500 рабочих мест
+GB,av_industry_potential,UK_self-driving_sector,2024,42000000000,GBP,https://www.publicsector.co.uk/article/8d0e5caa0d81501244cb76d67a1623d7,0.6,Оценка потенциала отрасли до 42 млрд фунтов к 2035
+GB,av_jobs_potential,UK_self-driving_sector,2024,38000,jobs,https://www.publicsector.co.uk/article/8d0e5caa0d81501244cb76d67a1623d7,0.6,Потенциал 38 тыс. квалифицированных рабочих мест к 2035
+GB,regulation_principles_count,UK_AI_Regulation,2023,5,principles,https://www.whitecase.com/insight-our-thinking/uks-context-based-ai-regulation-framework-governments-response,0.9,пять межсекторальных принципов
+GB,regulation_date,UK_AI_Regulation_White_Paper,2023,2023-03,date,https://www.whitecase.com/insight-our-thinking/uks-context-based-ai-regulation-framework-governments-response,0.9,март 2023; принципы для существующих регуляторов без нового единого регулятора
+GB,regulation_date,UK_AI_White_Paper_response,2024,2024-02-06,date,https://www.whitecase.com/insight-our-thinking/uks-context-based-ai-regulation-framework-governments-response,0.9,ответ правительства на консультацию
+GB,price_per_minute,Voi_London_phase2,2024,0.17,GBP/min,https://www.richmond.gov.uk/escooters,0.85,Voi 17 пенсов/мин
+GB,price_unlock,Voi_London_phase2,2024,0.49,GBP,https://www.richmond.gov.uk/escooters,0.85,Voi 0.49 фунта разблокировка
+GB,av_trials_cities,Wayve_Oxa_London_Oxford,2024,2,cities,https://www.publicsector.co.uk/article/8d0e5caa0d81501244cb76d67a1623d7,0.8,Испытания Wayve и Oxa в Лондоне и Оксфорде на момент закона
+GB,heat_pump_subsidy,boiler_upgrade_scheme_grant,2023,7500,GBP,https://www.carbonbrief.org/guest-post-heat-pumps-gained-european-market-share-in-2023-despite-falling-sales,0.85,BUS после повышения в октябре 2023
+GB,heat_pump_subsidy,boiler_upgrade_scheme_grant_before_oct2023,2023,5000,GBP,https://www.carbonbrief.org/guest-post-heat-pumps-gained-european-market-share-in-2023-despite-falling-sales,0.85,BUS до повышения в октябре 2023
+GB,5g_launch,first_operator_EE,2019,2019-05-30,date,https://5g-ppp.eu/newsletter-17/,0.3,СНИППЕТ только точная дата; TeleGeography открытая подтверждает май 2019 EE первый
+GB,starlink_price,hardware_kit_beta,2021,439,GBP,https://m.hexus.net/ce/news/internet/147226-uk-customers-start-test-spacex-starlink-internet-services/,0.3,СНИППЕТ только; плюс доставка 54 GBP
+GB,heat_pump_sales_change,heat_pump_sales_yoy_ehpa,2024,63,percent,https://www.pv-magazine.com/2025/02/20/heat-pump-sales-dropped-across-large-european-markets-in-2024/,0.85,"EHPA предварительные данные, единственный рост среди 13 рынков"
+GB,heat_pump_market_share,heat_pump_share_heating_market,2023,3,percent,https://www.carbonbrief.org/guest-post-heat-pumps-gained-european-market-share-in-2023-despite-falling-sales,0.8,Без воздух-воздух
+GB,heat_pump_sales,heat_pumps_sold_excl_air_air,2023,60000,units,https://www.carbonbrief.org/guest-post-heat-pumps-gained-european-market-share-in-2023-despite-falling-sales,0.8,"Heat Pump Association, без воздух-воздух, около 60000"
+GB,solar_price,home_solar_average_cost,2023,9994,GBP,https://www.solarpowerportal.co.uk/battery-storage/mcs-bess-and-heat-pumps-drive-record-year-for-small-scale-renewables-in-2024,0.85,"Средняя стоимость домашней установки MCS, размер не уточнен"
+GB,solar_price,home_solar_average_cost,2024,8198,GBP,https://www.solarpowerportal.co.uk/battery-storage/mcs-bess-and-heat-pumps-drive-record-year-for-small-scale-renewables-in-2024,0.85,"Средняя за 2024, от 9238 в январе до 7561 в декабре"
+GB,heat_pump_installations,mcs_certified_heat_pump_installations,2024,60000,units,https://www.solarpowerportal.co.uk/battery-storage/mcs-bess-and-heat-pumps-drive-record-year-for-small-scale-renewables-in-2024,0.8,"Почти 60000, плюс 43% к 2023"
+GB,rooftop_solar_installations,mcs_certified_solar_installations,2023,198362,units,https://www.solarpowerportal.co.uk/battery-storage/mcs-bess-and-heat-pumps-drive-record-year-for-small-scale-renewables-in-2024,0.9,MCS сертифицированные установки
+GB,rooftop_solar_installations,mcs_certified_solar_installations,2024,184462,units,https://www.solarpowerportal.co.uk/battery-storage/mcs-bess-and-heat-pumps-drive-record-year-for-small-scale-renewables-in-2024,0.9,"MCS, минус 7% к 2023"
+GB,solar_price,median_cost_0_4kw,2024,1910,GBP_per_kW,https://www.surgepv.com/blog/solar-installation-cost-per-kwp-europe,0.7,DESNZ медиана 2023/24 для 0-4 кВт через обзор; год отнесен к 2024
+GB,solar_price,median_cost_0_4kw,2025,1667,GBP_per_kW,https://www.surgepv.com/blog/solar-installation-cost-per-kwp-europe,0.7,DESNZ медиана 2024/25 для 0-4 кВт через обзор; год отнесен к 2025
+GB,mobile_speed,median_mobile_download,2024,71,Mbps,https://thecitizenshipdesk.com/reference/internet-speed-by-country,0.3,СНИППЕТ только; Ookla full-year 2024 вторичная таблица
+GB,5g_coverage,population_covered_5g,2021,46.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+GB,5g_coverage,population_covered_5g,2022,67.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+GB,5g_coverage,population_covered_5g,2023,85.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+GB,5g_coverage,premises_5g_outdoor_at_least_one_operator,2024,92,percent_premises,https://www.ofcom.org.uk/phones-and-broadband/coverage-and-speeds/connected-nations-update-spring-2024,0.9,Ofcom открытая страница; январь 2024 high confidence
+GB,5g_coverage,premises_5g_outdoor_at_least_one_operator,2024,95,percent_premises,https://ui-test.ofcom.org.uk/full-fibre-broadband.html,0.3,СНИППЕТ только; Ofcom Connected Nations 2024 high confidence верх диапазона 90-95
+GB,regulation_private_fine,private_escooter_UK,2024,300,GBP,https://www.richmond.gov.uk/escooters,0.9,Штраф до 300 фунтов и до 6 баллов за частный самокат
+GB,starlink_price,residential_monthly_beta,2021,89,GBP_per_month,https://m.hexus.net/ce/news/internet/147226-uk-customers-start-test-spacex-starlink-internet-services/,0.3,СНИППЕТ только; beta январь 2021
+GB,starlink_price,residential_monthly_standard,2023,75,GBP_per_month,https://fe-rn.org/2023/05/18/starlink-offers-affordable-broadband-to-rural-uk/,0.3,СНИППЕТ только; май 2023 hardware ordinarily 460 GBP
+GB,export_scheme,seg_registered_installations_2024_25,2025,270395,units,https://www.theecoexperts.co.uk/solar-panels/smart-export-guarantee,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. SEG 2024-25, год отнесен к 2025; тарифы SEG задают поставщики, единого тарифа нет"
+GB,starlink_availability,service_since,2021,2021-01,date_month,https://en.wikipedia.org/wiki/List_of_Countries_with_Starlink_availability,0.3,СНИППЕТ только точный месяц; TS2 открытая подтверждает since 2021
+GB,starlink_subscribers,starlink_connections_Ofcom,2023,42000,connections,https://ui-test.ofcom.org.uk/full-fibre-broadband.html,0.3,СНИППЕТ только; Ofcom предыдущий год к 2024
+GB,starlink_subscribers,starlink_connections_Ofcom,2024,87000,connections,https://ui-test.ofcom.org.uk/full-fibre-broadband.html,0.3,СНИППЕТ только; Ofcom 2024
+GLOBAL,5g_subscribers,5g_connections_worldwide,2022,1000000000,connections,https://www.aap.com.au/aapreleases/cision20240228ae47820/,0.85,GSMA открытая страница; превышен 1 млрд конец 2022 нижняя граница
+GLOBAL,5g_subscribers,5g_connections_worldwide,2023,1600000000,connections,https://www.aap.com.au/aapreleases/cision20240228ae47820/,0.9,GSMA Intelligence открытая страница конец 2023
+GLOBAL,devices_sold,Amazon_Alexa,2023,500,million_devices,https://voicebot.ai/2023/05/17/alexa-enabled-device-sales-pass-500m-as-amazon-unveils-new-and-upgraded-echo-devices/,0.3,только сниппет поиска; продажи устройств с Alexa превысили 500 млн в мае 2023
+GLOBAL,usage_growth_percent,Amazon_Alexa,2023,35,percent,https://voicebot.ai/2023/05/17/alexa-enabled-device-sales-pass-500m-as-amazon-unveils-new-and-upgraded-echo-devices/,0.3,только сниппет поиска; использование выросло на 35 процентов за год
+GLOBAL,smartwatch_market_share,Apple_Counterpoint,2023,25,percent_shipments,https://www.digitaltrends.com/wearables/apple-lead-global-smartwatch-market-2024-lower-shipment-counterpoint-report/,0.85,Доля отгрузок Counterpoint
+GLOBAL,smartwatch_market_share,Apple_Counterpoint,2024,22,percent_shipments,https://www.digitaltrends.com/wearables/apple-lead-global-smartwatch-market-2024-lower-shipment-counterpoint-report/,0.85,Доля отгрузок Counterpoint
+GLOBAL,smartwatch_shipments_change,Apple_Counterpoint_yoy,2024,-19,percent_yoy,https://www.digitaltrends.com/wearables/apple-lead-global-smartwatch-market-2024-lower-shipment-counterpoint-report/,0.85,Отгрузки Apple Watch упали на 19 процентов
+GLOBAL,vr_headset_shipments,Apple_Vision_Pro_Treeview,2025,85000,units,https://coopboardgames.com/statistics/meta-quest-vs-playstation-vr2-sales-comparison/,0.6,Оценка Treeview за 2025
+GLOBAL,robotaxi_autonomous_km,Baidu_Apollo_Go,2025,130000000,km,https://technologymagazine.com/articles/how-baidus-apollo-go-targets-global-robotaxi-expansion,0.3,СНИППЕТ: флот прошёл 130 млн автономных км
+GLOBAL,robotaxi_rides_cumulative,Baidu_Apollo_Go,2025,9000000,rides,https://www.manilatimes.net/2025/02/18/tmt-newswire/pr-newswire/baidu-announces-fourth-quarter-and-fiscal-year-2024-results/2057310,0.9,Январь 2025: накопленные поездки публике превысили 9 млн
+GLOBAL,robotaxi_rides_quarter,Baidu_Apollo_Go_China,2024,1100000,rides,https://www.manilatimes.net/2025/02/18/tmt-newswire/pr-newswire/baidu-announces-fourth-quarter-and-fiscal-year-2024-results/2057310,0.9,"Q4 2024: более 1,1 млн поездок, +36% год к году"
+GLOBAL,robotaxi_cities,Baidu_Apollo_Go_China,2025,12,cities,https://technologymagazine.com/articles/how-baidus-apollo-go-targets-global-robotaxi-expansion,0.3,СНИППЕТ: работа примерно в 12 городах Китая
+GLOBAL,robotaxi_driverless_share,Baidu_Apollo_Go_China,2025,100,percent,https://www.manilatimes.net/2025/02/18/tmt-newswire/pr-newswire/baidu-announces-fourth-quarter-and-fiscal-year-2024-results/2057310,0.9,С февраля 2025: 100% полностью беспилотных операций по Китаю
+GLOBAL,robotaxi_testing_permit,Baidu_Apollo_Go_Hong_Kong,2024,1,event,https://www.manilatimes.net/2025/02/18/tmt-newswire/pr-newswire/baidu-announces-fourth-quarter-and-fiscal-year-2024-results/2057310,0.9,"Ноябрь 2024: разрешения на тесты в Гонконге, первый правосторонний руль/левостороннее движение рынок"
+GLOBAL,rename_date,Bard_to_Gemini,2024,2024-02-08,date,https://9to5google.com/2024/02/08/google-gemini-advanced/,0.9,Bard переименован в Gemini
+GLOBAL,rename_date,Bing_Chat_to_Microsoft_Copilot,2023,2023-11-15,date,https://simple.wikipedia.org/wiki/Microsoft_Copilot,0.3,только сниппет поиска; переименование в Copilot
+GLOBAL,nft_all_time_sales,Bitcoin_Ordinals_CryptoSlam,2024,4.9,billion_USD,https://axis-intelligence.com/nft-statistics/,0.75,Накопленно к концу 2024
+GLOBAL,launch_date,ChatGPT,2022,2022-11-30,date,https://scroll.in/article/print/1059879,0.3,только сниппет поиска; запуск ChatGPT
+GLOBAL,users_mau,ChatGPT,2023,100,million_users,https://techcrunch.com/2025/03/06/chatgpt-doubled-its-weekly-active-users-in-under-6-months-thanks-to-new-releases/,0.85,100 млн MAU за два месяца после релиза в ноябре 2022
+GLOBAL,users_wau,ChatGPT,2023,100,million_users,https://techcrunch.com/2025/03/06/chatgpt-doubled-its-weekly-active-users-in-under-6-months-thanks-to-new-releases/,0.85,ноябрь 2023
+GLOBAL,users_wau,ChatGPT,2024,200,million_users,https://techcrunch.com/2025/03/06/chatgpt-doubled-its-weekly-active-users-in-under-6-months-thanks-to-new-releases/,0.85,август 2024
+GLOBAL,users_wau,ChatGPT,2024,300,million_users,https://techcrunch.com/2025/03/06/chatgpt-doubled-its-weekly-active-users-in-under-6-months-thanks-to-new-releases/,0.85,декабрь 2024
+GLOBAL,users_wau,ChatGPT,2025,400,million_users,https://techcrunch.com/2025/03/06/chatgpt-doubled-its-weekly-active-users-in-under-6-months-thanks-to-new-releases/,0.85,февраль 2025
+GLOBAL,users_wau_mobile,ChatGPT,2025,175,million_users,https://techcrunch.com/2025/03/06/chatgpt-doubled-its-weekly-active-users-in-under-6-months-thanks-to-new-releases/,0.8,мобильные из 400 млн WAU по a16z
+GLOBAL,users_by_country,Claude,2024,,users,,0,не найдено: пользователи Claude по странам Anthropic не раскрывает
+GLOBAL,launch_date,Claude_1,2023,2023-03-14,date,https://en.wikipedia.org/wiki/Claude_(chatbot),0.85,первая версия Claude
+GLOBAL,launch_date,Claude_2,2023,2023-07-11,date,https://en.wikipedia.org/wiki/Claude_(chatbot),0.85,доступна широкой публике в отличие от Claude 1
+GLOBAL,launch_date,Claude_2_1,2023,2023-11-21,date,https://en.wikipedia.org/wiki/Claude_(chatbot),0.85,контекст 200000 токенов
+GLOBAL,launch_date,Claude_3,2024,2024-03-04,date,https://en.wikipedia.org/wiki/Claude_(chatbot),0.85,семейство Haiku Sonnet Opus
+GLOBAL,launch_date,Claude_3_5_Haiku,2024,2024-10-22,date,https://en.wikipedia.org/wiki/Claude_(chatbot),0.8,таблица версий
+GLOBAL,launch_date,Claude_3_5_Sonnet,2024,2024-06-20,date,https://en.wikipedia.org/wiki/Claude_(chatbot),0.85,вместе с Artifacts
+GLOBAL,launch_date,Claude_3_7_Sonnet,2025,2025-02-24,date,https://en.wikipedia.org/wiki/Claude_(chatbot),0.85,гибридная reasoning-модель; превью Claude Code
+GLOBAL,launch_date,Claude_4,2025,2025-05-22,date,https://en.wikipedia.org/wiki/Claude_(chatbot),0.85,Sonnet 4 и Opus 4
+GLOBAL,launch_date,Claude_Haiku_4_5,2025,2025-10-15,date,https://en.wikipedia.org/wiki/Claude_(chatbot),0.85,таблица версий
+GLOBAL,launch_date,Claude_Instant_1_2,2023,2023-08-09,date,https://en.wikipedia.org/wiki/Claude_(chatbot),0.8,таблица версий
+GLOBAL,launch_date,Claude_Opus_4_1,2025,2025-08-05,date,https://en.wikipedia.org/wiki/Claude_(chatbot),0.85,доступ платным пользователям и API
+GLOBAL,launch_date,Claude_Opus_4_5,2025,2025-11-24,date,https://en.wikipedia.org/wiki/Claude_(chatbot),0.85,таблица версий
+GLOBAL,launch_date,Claude_Sonnet_4_5,2025,2025-09-29,date,https://en.wikipedia.org/wiki/Claude_(chatbot),0.85,таблица версий
+GLOBAL,nft_sales_volume,CryptoSlam_H1,2025,2.82,billion_USD,https://axis-intelligence.com/nft-statistics/,0.75,Только первое полугодие 2025
+GLOBAL,nft_sales_volume,CryptoSlam_annual_sales,2021,15.7,billion_USD,https://axis-intelligence.com/nft-statistics/,0.75,CryptoSlam через Axis; методики агрегаторов различаются
+GLOBAL,nft_sales_volume,CryptoSlam_annual_sales,2022,23.7,billion_USD,https://axis-intelligence.com/nft-statistics/,0.75,CryptoSlam через Axis; методики агрегаторов различаются
+GLOBAL,nft_sales_volume,CryptoSlam_annual_sales,2023,8.7,billion_USD,https://axis-intelligence.com/nft-statistics/,0.75,CryptoSlam через Axis; методики агрегаторов различаются
+GLOBAL,nft_sales_volume,CryptoSlam_annual_sales,2024,8.83,billion_USD,https://axis-intelligence.com/nft-statistics/,0.75,CryptoSlam через Axis; методики агрегаторов различаются
+GLOBAL,nft_sales_count,DappRadar_Q3,2025,18.1,million_sales,https://axis-intelligence.com/nft-statistics/,0.75,Только Q3 2025
+GLOBAL,nft_trading_volume,DappRadar_Q3,2025,1.58,billion_USD,https://axis-intelligence.com/nft-statistics/,0.75,Только Q3 2025
+GLOBAL,crypto_ownership_share,ECB_eurozone,2022,4,percent_respondents,https://www.zawya.com/en/world/uk-and-europe/cryptocurrencies-growing-more-popular-in-eurozone-ecb-pdg9tmya,0.85,Еврозона 2022
+GLOBAL,crypto_ownership_share,ECB_eurozone,2024,9,percent_respondents,https://www.zawya.com/en/world/uk-and-europe/cryptocurrencies-growing-more-popular-in-eurozone-ecb-pdg9tmya,0.85,Еврозона в целом не мир; country GLOBAL условно для агрегата
+GLOBAL,regulation_date,EU_AI_Act_GPAI_obligations,2025,2025-08-01,date,https://www.legal500.com/intelligence/european-union/technology/eu%27s-ai-act-%E2%80%93-coming-to-an-ai-near-you,0.3,только сниппет поиска; противоречие: Legal500 даёт 1 августа 2025 вместо 2 августа
+GLOBAL,regulation_date,EU_AI_Act_generally_applicable,2026,2026-08-02,date,https://connectontech.bakermckenzie.com/eu-ai-act-published-dates-for-action/,0.85,общая применимость и Annex III по исходному графику страницы
+GLOBAL,regulation_date,EU_AI_Act_published_official_journal,2024,2024-07-12,date,https://connectontech.bakermckenzie.com/eu-ai-act-published-dates-for-action/,0.9,публикация в Official Journal
+GLOBAL,nft_all_time_sales,Ethereum_CryptoSlam,2024,44.9,billion_USD,https://axis-intelligence.com/nft-statistics/,0.75,Накопленно к концу 2024
+GLOBAL,launch_date,Gemini_1_0,2023,2023-12-06,date,https://en.wikipedia.org/wiki/Google_Gemini,0.3,только сниппет поиска; Ultra Pro Nano
+GLOBAL,availability_countries,Gemini_Advanced,2024,150,countries,https://9to5google.com/2024/02/08/google-gemini-advanced/,0.85,на английском в 150 странах и территориях
+GLOBAL,price_monthly,Gemini_Advanced_Google_One_AI_Premium,2024,19.99,USD/month,https://9to5google.com/2024/02/08/google-gemini-advanced/,0.9,доступ к Gemini Ultra 1.0
+GLOBAL,users_mau,Gemini_app,2025,450,million_users,https://www.moneycontrol.com/artificial-intelligence/google-s-gemini-now-has-over-650-million-monthly-active-users-says-ceo-sundar-pichai-article-13641067.html,0.3,только сниппет поиска; июль 2025 более 450 млн
+GLOBAL,users_mau,Gemini_app,2025,650,million_users,https://www.moneycontrol.com/artificial-intelligence/google-s-gemini-now-has-over-650-million-monthly-active-users-says-ceo-sundar-pichai-article-13641067.html,0.3,только сниппет поиска; октябрь 2025 более 650 млн
+GLOBAL,users_mau,Gemini_app,2025,350,million_users,https://www.moneycontrol.com/artificial-intelligence/google-s-gemini-now-has-over-650-million-monthly-active-users-says-ceo-sundar-pichai-article-13641067.html,0.3,только сниппет поиска; март 2025 около 350 млн
+GLOBAL,code_share_percent,GitHub_Copilot,2022,40,percent,https://www.theregister.com/software/2022/06/21/github-copilot-launches-with-10/month-subscription-fee/701788,0.8,почти 40 процентов кода в файлах где включён; популярные языки типа Python
+GLOBAL,free_trial_days,GitHub_Copilot,2022,60,days,https://www.theregister.com/software/2022/06/21/github-copilot-launches-with-10/month-subscription-fee/701788,0.9,бесплатный пробный период при GA
+GLOBAL,price_monthly,GitHub_Copilot,2022,10,USD/month,https://www.theregister.com/software/2022/06/21/github-copilot-launches-with-10/month-subscription-fee/701788,0.9,или 100 USD в год; студентам и мейнтейнерам бесплатно
+GLOBAL,price_yearly,GitHub_Copilot,2022,100,USD/year,https://www.theregister.com/software/2022/06/21/github-copilot-launches-with-10/month-subscription-fee/701788,0.9,годовая цена при GA
+GLOBAL,launch_date,GitHub_Copilot_GA,2022,2022-06-21,date,https://www.theregister.com/software/2022/06/21/github-copilot-launches-with-10/month-subscription-fee/701788,0.9,общедоступен после года технического превью
+GLOBAL,devices,Google_Assistant,2019,1000,million_devices,https://voicebot.ai/2020/01/07/google-assistant-has-more-than-500-million-monthly-active-users-and-is-available-in-more-than-90-countries/,0.85,более 1 млрд устройств в январе 2019
+GLOBAL,availability_countries,Google_Assistant,2020,90,countries,https://voicebot.ai/2020/01/07/google-assistant-has-more-than-500-million-monthly-active-users-and-is-available-in-more-than-90-countries/,0.9,более 90 стран и 30 языков
+GLOBAL,users_mau,Google_Assistant,2020,500,million_users,https://voicebot.ai/2020/01/07/google-assistant-has-more-than-500-million-monthly-active-users-and-is-available-in-more-than-90-countries/,0.9,более 500 млн MAU; объявлено 7 января 2020
+GLOBAL,announcement_date,Google_Bard,2023,2023-02-06,date,https://en.wikipedia.org/wiki/Google_Gemini,0.3,только сниппет поиска; анонс Bard на LaMDA
+GLOBAL,metaverse_mau,Horizon_Worlds_Oct_below,2022,200000,monthly_active_users_upper_bound,https://vrarwiki.com/wiki/Horizon_Worlds,0.7,WSJ внутренние документы; ниже 200000 в октябре 2022
+GLOBAL,metaverse_mau,Horizon_Worlds_plus_Venues_Feb,2022,300000,monthly_active_users,https://vrarwiki.com/wiki/Horizon_Worlds,0.8,Февраль 2022 Worlds и Venues вместе
+GLOBAL,smartwatch_shipments_change,Huawei_Counterpoint_yoy,2024,35,percent_yoy,https://www.digitaltrends.com/wearables/apple-lead-global-smartwatch-market-2024-lower-shipment-counterpoint-report/,0.8,Рост отгрузок Huawei
+GLOBAL,vr_headset_lifetime_units,Meta_Quest_2_Treeview,2025,20,million_units,https://coopboardgames.com/statistics/meta-quest-vs-playstation-vr2-sales-comparison/,0.65,Накопленно к Q4 2025 оценка
+GLOBAL,vr_headset_lifetime_units,Meta_Quest_3S_Treeview,2025,1.75,million_units,https://coopboardgames.com/statistics/meta-quest-vs-playstation-vr2-sales-comparison/,0.65,Накопленно к Q3 2025 оценка
+GLOBAL,vr_headset_lifetime_units,Meta_Quest_3_Treeview,2025,3.26,million_units,https://coopboardgames.com/statistics/meta-quest-vs-playstation-vr2-sales-comparison/,0.65,Накопленно к Q3 2025 оценка
+GLOBAL,vr_headset_shipments,Meta_Quest_Treeview,2025,2.3,million_units,https://coopboardgames.com/statistics/meta-quest-vs-playstation-vr2-sales-comparison/,0.65,Оценка Treeview
+GLOBAL,quest_cumulative_sold,Meta_Quest_all_by_Feb2023,2023,20,million_units_lower_bound,https://spawnpoint.be/meta-gaming-2026/,0.7,Более 20 млн к февралю 2023
+GLOBAL,reality_labs_operating_loss,Meta_Reality_Labs,2022,13.7,billion_USD,https://www.gamedeveloper.com/business/meta-s-speculative-reality-labs-division-continues-to-excel-at-losing-billions,0.9,Операционный убыток сегмента Meta
+GLOBAL,reality_labs_operating_loss,Meta_Reality_Labs,2023,16.1,billion_USD,https://www.gamedeveloper.com/business/meta-s-speculative-reality-labs-division-continues-to-excel-at-losing-billions,0.9,Операционный убыток сегмента Meta
+GLOBAL,reality_labs_operating_loss,Meta_Reality_Labs,2024,17.7,billion_USD,https://www.gamedeveloper.com/business/meta-s-speculative-reality-labs-division-continues-to-excel-at-losing-billions,0.9,Операционный убыток сегмента Meta
+GLOBAL,reality_labs_operating_loss,Meta_Reality_Labs,2025,19.19,billion_USD,https://spawnpoint.be/meta-gaming-2026/,0.8,2025 по вторичной сводке отчетов Meta
+GLOBAL,reality_labs_revenue,Meta_Reality_Labs,2025,2.21,billion_USD,https://spawnpoint.be/meta-gaming-2026/,0.8,Выручка 2025
+GLOBAL,reality_labs_revenue,Meta_Reality_Labs_Q4,2024,1.1,billion_USD,https://www.gamedeveloper.com/business/meta-s-speculative-reality-labs-division-continues-to-excel-at-losing-billions,0.9,Только Q4 2024
+GLOBAL,price_monthly,Microsoft_365_Copilot,2024,30,USD/user/month,https://www.itechguides.com/microsoft-copilot-pro-launched-what-copilot-now-on-microsoft-365-meant-and-what-changed-by-2026/,0.85,расширение на организации всех размеров в январе 2024; снят минимум 300 мест
+GLOBAL,launch_date,Microsoft_Copilot_Bing_Chat,2023,2023-02-07,date,https://en.wikipedia.org/wiki/Bing_Chat,0.3,только сниппет поиска; запуск как Bing Chat
+GLOBAL,users_by_country,Midjourney,2024,,users,,0,не найдено: пользователи Midjourney по странам не раскрываются
+GLOBAL,price_monthly,Midjourney_Basic,2026,10,USD/month,https://gptprompts.ai/midjourney-pricing,0.75,цены проверены в 2026; бесплатного тарифа нет
+GLOBAL,price_monthly,Midjourney_Mega,2026,120,USD/month,https://gptprompts.ai/midjourney-pricing,0.75,цены проверены в 2026
+GLOBAL,price_monthly,Midjourney_Pro,2026,60,USD/month,https://gptprompts.ai/midjourney-pricing,0.75,цены проверены в 2026; stealth mode
+GLOBAL,price_monthly,Midjourney_Standard,2026,30,USD/month,https://gptprompts.ai/midjourney-pricing,0.75,цены проверены в 2026
+GLOBAL,launch_date,Midjourney_open_beta,2022,2022-07-12,date,https://kenerateai.com/blogs/history-of-ai-image-generators,0.3,только сниппет поиска; открытая бета через Discord
+GLOBAL,robotaxi_fleet_plan,Nuro_Uber_Lucid,2025,20000,vehicles,https://en.wikipedia.org/wiki/Nuro,0.6,"Июль 2025: план не менее 20 тыс. роботакси за шесть лет, первый запуск ожидался в 2026"
+GLOBAL,nft_marketplace_share,OpenSea_Ethereum_volume_start,2022,97,percent,https://axis-intelligence.com/nft-statistics/,0.7,Около 97 в начале 2022
+GLOBAL,nft_marketplace_share,OpenSea_Ethereum_volume_summer,2024,13,percent,https://axis-intelligence.com/nft-statistics/,0.7,Около 13 летом 2024
+GLOBAL,vr_headset_shipments,PlayStation_VR2_Treeview,2023,1.699,million_units,https://coopboardgames.com/statistics/meta-quest-vs-playstation-vr2-sales-comparison/,0.65,Оценка Treeview; Sony итог не публикует
+GLOBAL,vr_headset_shipments,PlayStation_VR2_Treeview,2024,0.8,million_units,https://coopboardgames.com/statistics/meta-quest-vs-playstation-vr2-sales-comparison/,0.65,Оценка Treeview; Sony итог не публикует
+GLOBAL,vr_headset_shipments,PlayStation_VR2_Treeview,2025,1.3,million_units,https://coopboardgames.com/statistics/meta-quest-vs-playstation-vr2-sales-comparison/,0.65,Оценка Treeview; Sony итог не публикует
+GLOBAL,nft_all_time_sales,Solana_CryptoSlam,2024,6.1,billion_USD,https://axis-intelligence.com/nft-statistics/,0.75,Накопленно к концу 2024
+GLOBAL,launch_date,Stable_Diffusion,2022,2022-08-22,date,https://kenerateai.com/blogs/history-of-ai-image-generators,0.3,только сниппет поиска; публичный релиз с открытыми весами
+GLOBAL,launch_date,Stable_Diffusion_2_0,2022,2022-11-24,date,https://www.tellworld.net/news?kind=1&tag=developer-tools%2Cinteroperability%2Cgenerative&page=8,0.3,только сниппет поиска; релиз 2.0
+GLOBAL,delivery_robot_deliveries_cumulative,Starship,2024,7000000,deliveries,https://en.wikipedia.org/wiki/Starship_Technologies,0.8,Октябрь 2024: 7 млн доставок
+GLOBAL,delivery_robot_fleet,Starship,2024,2000,robots,https://en.wikipedia.org/wiki/Starship_Technologies,0.8,Октябрь 2024: более 2000 роботов в мире
+GLOBAL,delivery_robot_locations,Starship,2024,100,locations,https://en.wikipedia.org/wiki/Starship_Technologies,0.75,"Октябрь 2024: более 100 локаций в US, GB, DE, FI, EE"
+GLOBAL,delivery_robot_miles,Starship,2024,8500000,miles,https://en.wikipedia.org/wiki/Starship_Technologies,0.8,"Октябрь 2024: более 8,5 млн миль"
+GLOBAL,delivery_robot_deliveries_cumulative,Starship,2025,9000000,deliveries,https://en.wikipedia.org/wiki/Starship_Technologies,0.8,Октябрь 2025: 9 млн доставок
+GLOBAL,delivery_robot_fleet,Starship,2025,2700,robots,https://en.wikipedia.org/wiki/Starship_Technologies,0.8,Октябрь 2025: 2700 роботов
+GLOBAL,delivery_robot_locations,Starship,2025,270,locations,https://en.wikipedia.org/wiki/Starship_Technologies,0.8,Октябрь 2025: 270 локаций в 7 странах
+GLOBAL,delivery_robot_cost,Starship_robot,2018,5500,USD,https://en.wikipedia.org/wiki/Starship_Technologies,0.6,В 2018 компания называла стоимость робота 5500 долл.
+GLOBAL,delivery_robot_payload,Starship_robot,2024,9.1,kg,https://en.wikipedia.org/wiki/Starship_Technologies,0.8,"Грузоподъёмность до 20 фунтов (9,1 кг), скорость 6 км/ч"
+GLOBAL,crypto_owners,Triple-A_global_owners,2023,420,million_people,https://cryptoprosperity.org/percentage-of-crypto-investors-in-the-world/,0.7,Оценка Triple-A за 2023
+GLOBAL,crypto_owners,Triple-A_global_owners,2024,562,million_people,https://cryptoprosperity.org/percentage-of-crypto-investors-in-the-world/,0.7,Оценка Triple-A; вторичная публикация таблицы
+GLOBAL,crypto_ownership_share,Triple-A_global_share,2024,6.8,percent_population,https://cryptoprosperity.org/percentage-of-crypto-investors-in-the-world/,0.7,Доля населения мира по Triple-A
+GLOBAL,crypto_ownership_share,Triple-A_worldwide_average_table,2024,6.9,percent_population,https://cryptoprosperity.org/percentage-of-crypto-investors-in-the-world/,0.6,Среднее в таблице; в тексте 6.8 расхождение источника
+GLOBAL,ridehail_trips_context,Uber,2025,13500000000,trips,https://techcrunch.com/2026/03/27/waymo-skyrocketing-ridership-in-one-chart/,0.85,"Контекст масштаба: Uber 13,5 млрд поездок в 2025 включая доставку"
+GLOBAL,drone_deliveries_cumulative,Wing,2023,300000,deliveries,https://uasfeed.com/article/wing-alphabet-drone-delivery-explained,0.3,СНИППЕТ: к марту 2023 300 тыс. коммерческих доставок в 10 локациях трёх континентов
+GLOBAL,smartwatch_shipments_change,Xiaomi_Counterpoint_yoy,2024,135,percent_yoy,https://www.digitaltrends.com/wearables/apple-lead-global-smartwatch-market-2024-lower-shipment-counterpoint-report/,0.8,Рост отгрузок Xiaomi
+GLOBAL,drone_autonomous_miles,Zipline,2024,70000000,miles,https://www.volz-servos.com/company/news/detail/volz-servos-zipline-to-a-one-in-a-million-milestone-and-beyond/,0.85,Апрель 2024: 70 млн коммерческих автономных миль
+GLOBAL,drone_deliveries_cumulative,Zipline,2024,1000000,deliveries,https://www.volz-servos.com/company/news/detail/volz-servos-zipline-to-a-one-in-a-million-milestone-and-beyond/,0.9,"Апрель 2024: миллионная коммерческая доставка, пакет IV-жидкости в Гане"
+GLOBAL,drone_hospitals_served,Zipline,2024,4700,hospitals,https://www.siliconinvestor.com/readmsg.aspx?msgid=34642241,0.3,СНИППЕТ: клиенты включают более 4700 больниц
+GLOBAL,drone_deliveries_per_day,Zipline_Ghana,2024,1000,deliveries_per_day,https://www.volz-servos.com/company/news/detail/volz-servos-zipline-to-a-one-in-a-million-milestone-and-beyond/,0.7,В день миллионной доставки было более тысячи доставок; нижняя граница
+GLOBAL,starlink_subscribers,consumer_subscribers_June,2025,6000000,subscribers,https://orbiteconomics.com/starlink-subscribers/,0.85,Открытая страница 30.06.2025
+GLOBAL,starlink_subscribers,consumer_subscribers_year_end,2023,2300000,subscribers,https://orbiteconomics.com/starlink-subscribers/,0.85,Открытая страница по SEC filings SpaceX конец года
+GLOBAL,starlink_subscribers,consumer_subscribers_year_end,2024,4400000,subscribers,https://orbiteconomics.com/starlink-subscribers/,0.85,Открытая страница по SEC filings SpaceX конец года
+GLOBAL,starlink_subscribers,consumer_subscribers_year_end,2025,8900000,subscribers,https://orbiteconomics.com/starlink-subscribers/,0.85,Открытая страница по SEC filings SpaceX конец года
+GLOBAL,heat_pump_sales,heat_pumps_sold_13_markets,2023,2600000,units,https://www.pv-magazine.com/2025/02/20/heat-pump-sales-dropped-across-large-european-markets-in-2024/,0.85,"EHPA 13 рынков, около 85% Европы, агрегат не страна; агрегат ЕС (EHPA), не отдельная страна"
+GLOBAL,heat_pump_sales,heat_pumps_sold_13_markets,2024,2000000,units,https://www.pv-magazine.com/2025/02/20/heat-pump-sales-dropped-across-large-european-markets-in-2024/,0.85,"EHPA 13 рынков, агрегат не страна; агрегат ЕС (EHPA), не отдельная страна"
+GLOBAL,5g_launch,operators_launched_5g_countries,2024,101,countries,https://www.aap.com.au/aapreleases/cision20240228ae47820/,0.9,GSMA январь 2024 261 оператор в 101 стране
+JP,5g_subscribers,5g_mobile_subscriptions,2024,112100000,subscriptions,https://menafn.com/1112020500/Telecom-Services-Market-Size-Share-Growth-Forecast-2034,0.3,СНИППЕТ только; MIC по вторичному источнику
+JP,5g_subscribers,5g_subscriptions_March,2023,69800000,subscriptions,https://www.statista.com/topics/10343/5g-in-japan/,0.3,СНИППЕТ только; Statista март 2023
+JP,5g_subscribers,5g_subscriptions_per_100_inhabitants,2024,79.8,per_100_inhabitants,https://www.datanext.ai/dataset/5g-subscriptions-by-country/,0.3,СНИППЕТ только; OECD
+JP,price_monthly,Alexa_Plus,2026,3000,JPY/month,https://useandlike.com/news/alexa-plus-cost-features-explained/,0.3,только сниппет поиска; цена в Японии в местной валюте
+JP,vr_headset_price,Apple_Vision_Pro,2024,599800,JPY,https://www.fastcompany.com/91154522/apple-vision-pro-sales-supply-chain-idc-asia-europe-price-cost?partner=rss&utm_source=rss&utm_medium=feed&utm_campaign=rss+fastcompany&utm_content=rss,0.9,Цена Японии июнь 2024
+JP,av_demonstration_start,Eiheiji_Fukui,2018,1,event,https://japannews.yomiuri.co.jp/business/economy/20230530-112732/,0.85,"Демонстрационные тесты в Эихэйдзи начались в 2018, Level 3 сервис в 2021"
+JP,level4_remote_monitor_capacity,Eiheiji_Fukui,2023,3,vehicles_per_operator,https://japannews.yomiuri.co.jp/business/economy/20230530-112732/,0.9,"Один удалённый оператор следит до трёх картов, оператора в машине нет"
+JP,level4_route_length,Eiheiji_Fukui,2023,2,km,https://japannews.yomiuri.co.jp/business/economy/20230530-112732/,0.9,"Маршрут около 2 км по пешеходной тропе, 7-местный электрокар"
+JP,level4_service_launch,Eiheiji_Fukui,2023,1,event,https://japannews.yomiuri.co.jp/business/economy/20230530-112732/,0.9,"Май 2023: первый сервис Level 4, лицензия оператора 11 мая"
+JP,regulation_level4_approval,Eiheiji_Fukui_Level_4,2023,1,event,https://japannews.yomiuri.co.jp/business/economy/20230530-112732/,0.9,Март 2023: первое в Японии одобрение Level 4 для Эихэйдзи
+JP,regulation_revised_road_traffic_law,Japan_Level_4,2023,1,event,https://japannews.yomiuri.co.jp/business/economy/20230530-112732/,0.9,Апрель 2023: пересмотренный закон снял запрет на публичных дорогах
+JP,level4_locations_target,Japan_autonomous_transport,2025,50,locations,https://japannews.yomiuri.co.jp/business/economy/20230530-112732/,0.6,Цель правительства к 2025 расширить сервисы примерно до 50 локаций; план 2023 года
+JP,regulation_date,Japan_AI_Act_cabinet_approved,2025,2025-02-28,date,https://www.whitecase.com/insight-our-thinking/ai-watch-global-regulatory-tracker-japan,0.85,одобрен кабинетом до парламента
+JP,regulation_date,Japan_AI_Act_enacted,2025,2025-05-28,date,https://www.whitecase.com/insight-our-thinking/ai-watch-global-regulatory-tracker-japan,0.9,первый закон Японии прямо об ИИ; фокус на продвижении и принципах
+JP,trial_operators,Japan_escooter_trial,2023,15,operators,https://www.asahi.com/ajw/articles/14818632,0.85,15 операторов шеринга в пилоте в 19 префектурах к январю 2023
+JP,regulation_date,Japan_stablecoin_PSA_amendment_approved,2022,2022-06-03,date,https://www.legal500.com/intelligence/japan/technology/blockchain-%26-cryptocurrency-regulation-2024-japan-chapter,0.9,Одобрено 3 июня 2022
+JP,regulation_date,Japan_stablecoin_PSA_amendment_effective,2023,2023-06-01,date,https://www.legal500.com/intelligence/japan/technology/blockchain-%26-cryptocurrency-regulation-2024-japan-chapter,0.9,Поправки Payment Services Act о стейблкоинах
+JP,app_downloads,Luup_Japan,2023,1000000,downloads_lower_bound,https://techcrunch.com/2023/04/26/luup-raises-30m-ahead-of-japans-new-micromobility-rules/,0.85,Более 1 млн загрузок приложения
+JP,fleet,Luup_Japan,2023,10000,vehicles_approx,https://techcrunch.com/2023/04/26/luup-raises-30m-ahead-of-japans-new-micromobility-rules/,0.85,Около 10000 e-scooter и e-bike суммарно в апреле 2023
+JP,ports_count,Luup_Japan,2023,3000,ports,https://techcrunch.com/2023/04/26/luup-raises-30m-ahead-of-japans-new-micromobility-rules/,0.85,3000 портов в шести городах в 2023
+JP,ports_count,Luup_Japan,2024,7900,ports,https://www.fun-japan.jp/en/articles/13652,0.8,7900 портов по стране к июню 2024
+JP,price_per_minute,Luup_Tokyo,2024,15,JPY/min,https://www.fun-japan.jp/en/articles/13652,0.8,15 иен/мин в большинстве зон в 2024
+JP,price_unlock,Luup_Tokyo,2024,50,JPY,https://www.fun-japan.jp/en/articles/13652,0.8,Базовый тариф 50 иен в большинстве зон в 2024
+JP,sharing_launch,Luup_escooters_Japan,2021,2021,year,https://techcrunch.com/2023/04/26/luup-raises-30m-ahead-of-japans-new-micromobility-rules/,0.9,Luup запустил шеринг e-scooter в 2021; e-bike раньше
+JP,av_data_collection,Nuro_Japan,2025,1,event,https://en.wikipedia.org/wiki/Nuro,0.8,"Апрель 2025: первая международная инициатива сбора данных в Японии, не коммерческое такси"
+JP,crypto_portfolio_share,SBI_FERI_Japan,2024,0.56,percent_financial_assets,https://sbiferi.co.jp/assets/pdf/wp/wpe20250901_1.pdf,0.9,Средняя доля в портфеле домохозяйств
+JP,crypto_holding_probability,SBI_FERI_survey_Japan,2024,4.75,percent_households,https://sbiferi.co.jp/assets/pdf/wp/wpe20250901_1.pdf,0.9,Опрос октябрь 2024 около 10000 домохозяйств Японии
+JP,subscribers,Starlink,2024,,subscribers,,0,не найдено: SpaceX не раскрывает абонентов Starlink по Японии
+JP,solar_additions,distributed_generation_added,2021,3551,MW,https://www.pv-magazine.com/2022/12/06/japan-on-track-to-hit-90-gw-of-pv-capacity-by-end-2023/,0.9,Распределенная генерация из добавленной мощности
+JP,5g_launch,first_operator_NTT_Docomo,2020,2020-03-25,date,https://ssw.web.Docomo.ne.jp/orex/en/pressrelease/20200318.html,0.95,Открытый пресс-релиз Docomo; коммерческий запуск
+JP,feed_in_tariff,fit_residential_below_10kw,2024,16,JPY_per_kWh,https://www.pv-magazine.com/2024/03/21/japan-unveils-2024-feed-in-tariff-levels-for-residential-commercial-pv/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. METI через pv-magazine"
+JP,feed_in_tariff,fit_residential_below_10kw,2025,15,JPY_per_kWh,https://www.pv-magazine.com/2024/03/21/japan-unveils-2024-feed-in-tariff-levels-for-residential-commercial-pv/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. METI через pv-magazine"
+JP,feed_in_tariff,fit_residential_up_to_10kw_surplus,2022,17,JPY_per_kWh,https://www.pv-magazine.com/2022/12/06/japan-on-track-to-hit-90-gw-of-pv-capacity-by-end-2023/,0.9,"FIT только за излишки, до 10 кВт"
+JP,feed_in_tariff,fit_residential_up_to_10kw_surplus,2023,16,JPY_per_kWh,https://www.pv-magazine.com/2022/12/06/japan-on-track-to-hit-90-gw-of-pv-capacity-by-end-2023/,0.9,"FIT только за излишки, до 10 кВт"
+JP,starlink_price,hardware_kit_launch,2022,73000,JPY,https://newslines.org/starlink/?order=asc,0.3,СНИППЕТ только; запуск октябрь 2022
+JP,installations,heat_pump,2023,,units,,0,не найдено: продажи тепловых насосов Япония в сопоставимом виде не найдены
+JP,5g_speed,median_5g_download_Rakuten_Q3,2025,128.39,Mbps,https://www.ookla.com/articles/japan-5g-q3-2025,0.9,Ookla открытая страница Q3 2025 лучший оператор Rakuten
+JP,5g_speed,median_5g_download_SoftBank_Q3,2025,127.45,Mbps,https://www.ookla.com/articles/japan-5g-q3-2025,0.9,Ookla открытая страница Q3 2025
+JP,mobile_speed,median_download_all_tech_SoftBank_Q3,2025,62.05,Mbps,https://www.ookla.com/articles/japan-5g-q3-2025,0.9,Ookla открытая страница все технологии
+JP,5g_coverage,population_covered_5g,2023,96.6,percent_population,https://quanticdata.io/best/mobile-proxies/japan/,0.3,СНИППЕТ только; ITU/MIC
+JP,5g_coverage,population_covered_5g,2025,98.4,percent_population,https://www.ookla.com/articles/japan-5g-q3-2025,0.85,MIC через Ookla открытая страница; конец FY2024 = 31.03.2025
+JP,solar_additions,pv_capacity_added_total,2021,6545.2,MW,https://www.pv-magazine.com/2022/12/06/japan-on-track-to-hit-90-gw-of-pv-capacity-by-end-2023/,0.9,IEA-PVPS
+JP,solar_capacity_cumulative,pv_capacity_cumulative_total,2021,78.4,GW,https://www.pv-magazine.com/2022/12/06/japan-on-track-to-hit-90-gw-of-pv-capacity-by-end-2023/,0.9,"IEA-PVPS, вся солнечная мощность"
+JP,starlink_price,residential_monthly_launch,2022,12300,JPY_per_month,https://ts2.tech/en/starlink-global-availability-and-impact-report/,0.85,Открытая страница TS2 запуск октябрь 2022
+JP,solar_price,residential_pv_price_up_to_10kw,2020,231,JPY_per_W,https://www.pv-magazine.com/2022/12/06/japan-on-track-to-hit-90-gw-of-pv-capacity-by-end-2023/,0.9,IEA-PVPS; для 5 кВт ориентир 1155000 JPY
+JP,solar_price,residential_pv_price_up_to_10kw,2021,220,JPY_per_W,https://www.pv-magazine.com/2022/12/06/japan-on-track-to-hit-90-gw-of-pv-capacity-by-end-2023/,0.9,IEA-PVPS; для 5 кВт ориентир 1100000 JPY
+JP,starlink_availability,service_since,2022,2022-10,date_month,https://ts2.tech/en/starlink-global-availability-and-impact-report/,0.85,Открытая страница; октябрь 2022 первая страна Азии
+JP,regulation_min_age,specified_small_motorized_bicycle,2023,16,years,https://www.asahi.com/ajw/articles/14818632,0.95,Минимум 16 лет; шлем рекомендован но не обязателен
+JP,regulation_sidewalk_speed,specified_small_motorized_bicycle,2023,6,km/h,https://www.asahi.com/ajw/articles/14818632,0.9,По тротуару не более 6 км/ч
+JP,regulation_speed_limit,specified_small_motorized_bicycle,2023,20,km/h,https://www.asahi.com/ajw/articles/14818632,0.95,С 1 июля 2023 класс до 20 км/ч без прав
+JP,5g_availability,time_on_5g_Docomo_Q3,2025,38.4,percent_time,https://www.ookla.com/articles/japan-5g-q3-2025,0.9,Ookla 5G Availability пользователи с 5G устройствами
+PL,5g_share,5g_share_of_mobile_subscriptions_mid2024,2024,19,percent,https://resources.telegeography.com/5g-potential-in-europe,0.8,Открытая таблица TeleGeography середина 2024
+PL,5g_subscribers,5g_subscriptions_mid2024,2024,9850000,subscriptions,https://resources.telegeography.com/5g-potential-in-europe,0.8,Открытая таблица TeleGeography середина 2024
+PL,availability_delay_date,Apple_Intelligence_EU,2024,2024-06-21,date,https://techxplore.com/news/2024-06-apple-delays-rollout-ai-features.pdf,0.3,только сниппет поиска; задержка для пользователей ЕС включая Польшу
+PL,crypto_ownership_share,CBOS_Poland,2025,6.6,percent_adults,https://www.techtiper.com/how-many-poles-invest-bitcoin-nbp-cools-crypto-enthusiasm/,0.4,Год на странице явно не указан; включая связанные активы
+PL,crypto_portfolio_average,CBOS_average_portfolio,2025,20000,PLN,https://www.techtiper.com/how-many-poles-invest-bitcoin-nbp-cools-crypto-enthusiasm/,0.4,Средний портфель; год не указан на странице
+PL,crypto_invested_total,CBOS_total_invested,2025,40,billion_PLN,https://www.techtiper.com/how-many-poles-invest-bitcoin-nbp-cools-crypto-enthusiasm/,0.4,Оценка CBOS; год не указан на странице
+PL,subscription_price,ChatGPT_Plus,2023,,PLN_per_month,,0,не найдено: цена ChatGPT Plus в PLN на открытой странице не найдена
+PL,regulation_date,EU_AI_Act_entry_into_force,2024,2024-08-01,date,https://connectontech.bakermckenzie.com/eu-ai-act-published-dates-for-action/,0.9,вступил в силу; применим в Польше как в ЕС
+PL,regulation_date,EU_AI_Act_prohibited_systems_ban,2025,2025-02-02,date,https://connectontech.bakermckenzie.com/eu-ai-act-published-dates-for-action/,0.9,запрет prohibited systems и AI literacy
+PL,crypto_investing_share,Eurobarometer_Poland,2022,8,percent_population,https://www.visualcapitalist.com/cp/crypto-popularity-in-europeans-union-nations/,0.8,Eurobarometer
+PL,regulation_date,MiCA_full_application_CASP,2024,2024-12-30,date,https://www.dlapiper.com/en/insights/publications/2023/06/new-regulatory-framework-for-cryptoassets-in-the-eu,0.95,MiCA применяется во всех странах ЕС; стабильные монеты раньше
+PL,bitcoin_ownership_share,NBP_Ipsos_BTC,2025,3.5,percent_respondents,https://www.techtiper.com/how-many-poles-invest-bitcoin-nbp-cools-crypto-enthusiasm/,0.4,Год опроса не указан на странице
+PL,ether_ownership_share,NBP_Ipsos_ETH,2025,2.2,percent_respondents,https://www.techtiper.com/how-many-poles-invest-bitcoin-nbp-cools-crypto-enthusiasm/,0.4,Год опроса не указан на странице
+PL,crypto_ownership_share,NBP_Ipsos_Poland,2025,6.4,percent_adults,https://www.techtiper.com/how-many-poles-invest-bitcoin-nbp-cools-crypto-enthusiasm/,0.4,Год опроса на открытой странице явно не указан; отнесено к 2025 осторожно
+PL,commercial_robotaxi_status,Poland,2025,0,commercial_services,https://polandinsight.com/poland-prepares-for-autonomous-vehicle-testing-with-new-legislation-69290/,0.8,"Февраль 2025: полное одобрение эксплуатации невозможно, коммерческое использование через годы; пилоты Гданьск и Краков"
+PL,regulation_testing_rules,Poland_autonomous_vehicle_testing,2018,1,event,https://polandinsight.com/poland-prepares-for-autonomous-vehicle-testing-with-new-legislation-69290/,0.85,С 2018 правила тестирования автономных машин на публичных дорогах
+PL,regulation_min_age,Poland_escooter_law,2021,10,years,https://www.nik.gov.pl/en/news/new-rules-for-scooters-a-follow-up-of-nik-s-recommendation.html,0.95,Минимум 10 лет; младше только в жилой зоне со взрослым
+PL,regulation_speed_limit,Poland_escooter_law,2021,20,km/h,https://www.nik.gov.pl/en/news/new-rules-for-scooters-a-follow-up-of-nik-s-recommendation.html,0.95,С 20 мая 2021 лимит 20 км/ч на веломаршрутах
+PL,cities_count,Poland_escooter_towns,2022,149,towns,https://mdpi-res.com/d_attachment/energies/energies-16-00554/article_deploy/energies-16-00554.pdf,0.3,СНИППЕТ: шеринг в 149 городах Польши в июне 2022
+PL,fleet,Poland_shared_escooters,2022,72000,scooters_lower_bound,https://mdpi-res.com/d_attachment/energies/energies-16-00554/article_deploy/energies-16-00554.pdf,0.3,СНИППЕТ: более 72000 шеринговых самокатов в Польше в июне 2022
+PL,subscribers,Starlink,2024,,subscribers,,0,не найдено: SpaceX не раскрывает абонентов Starlink по Польше
+PL,sharing_launch,Warsaw_first_shared_escooters,2018,2018,year,https://www.wne.uw.edu.pl/application/files/1716/9744/7297/WNE_WP425.pdf,0.3,СНИППЕТ: первые шеринговые самокаты в Варшаве в конце 2018
+PL,operators_count,Warsaw_operators_2020,2020,5,operators,https://pmc.ncbi.nlm.nih.gov/articles/PMC7708937/,0.9,В августе 2020 в Варшаве FreeNow; Blinkee; Bolt; Dott; Lime
+PL,fleet,Warsaw_shared_escooters,2022,15000,scooters_lower_bound,https://mdpi-res.com/d_attachment/energies/energies-16-00554/article_deploy/energies-16-00554.pdf,0.3,СНИППЕТ: более 15000 в Варшаве; 21% рынка Польши (июнь 2022)
+PL,fleet,Warsaw_shared_escooters_alt,2022,21000,scooters_approx,https://www.wne.uw.edu.pl/application/files/1716/9744/7297/WNE_WP425.pdf,0.3,СНИППЕТ: около 21 тыс. в Варшаве в 2022 по SmartRide; расходится с MDPI
+PL,subsidy,czyste_powietrze_air_water_basic_max,2024,20000,PLN,https://besteon.pl/en/clean-air-my-heat-my-electricity-a-comparison-of-heat-pump-subsidies/,0.75,"Максимум по программе; Czyste Powietrze зависит от дохода, Moj Prad 6.0 до 50% затрат"
+PL,subsidy,czyste_powietrze_air_water_highest_max,2024,60000,PLN,https://besteon.pl/en/clean-air-my-heat-my-electricity-a-comparison-of-heat-pump-subsidies/,0.75,"Максимум по программе; Czyste Powietrze зависит от дохода, Moj Prad 6.0 до 50% затрат"
+PL,subsidy,czyste_powietrze_air_water_increased_max,2024,32000,PLN,https://besteon.pl/en/clean-air-my-heat-my-electricity-a-comparison-of-heat-pump-subsidies/,0.75,"Максимум по программе; Czyste Powietrze зависит от дохода, Moj Prad 6.0 до 50% затрат"
+PL,subsidy,czyste_powietrze_ground_highest_max,2024,90000,PLN,https://besteon.pl/en/clean-air-my-heat-my-electricity-a-comparison-of-heat-pump-subsidies/,0.75,"Максимум по программе; Czyste Powietrze зависит от дохода, Moj Prad 6.0 до 50% затрат"
+PL,price_unlock_plus_minute,e_scooter_sharing_Warsaw,2022,,PLN,,0,не найдено: историческая цена Варшавы в PLN на открытой странице не найдена
+PL,5g_launch,first_operator_Plus_Polkomtel,2020,2020-05-11,date,https://grupapolsatplus.pl/en/archive/plus-launches-first-and-only-commercial-5g-network-poland,0.9,Открытая страница оператора; 2.6 GHz 7 городов 100 станций
+PL,starlink_price,hardware_kit,2022,2720,PLN,https://docs.google.com/spreadsheets/d/1tuhyh6kbyDQ2D418ug_AgS1ZM_8MDDznrjWzDthU61w/edit,0.3,СНИППЕТ только; неофициальная таблица цен
+PL,heat_pump_market_share,heat_pump_share_heating_market,2018,10,percent,https://www.carbonbrief.org/guest-post-heat-pumps-gained-european-market-share-in-2023-despite-falling-sales,0.8,Доля в рынке отопления
+PL,heat_pump_market_share,heat_pump_share_heating_market,2023,40,percent,https://www.carbonbrief.org/guest-post-heat-pumps-gained-european-market-share-in-2023-despite-falling-sales,0.8,"Доля в рынке отопления, плато после роста"
+PL,heat_pump_sales,heat_pumps_sold,2022,208000,units,https://www.carbonbrief.org/guest-post-heat-pumps-gained-european-market-share-in-2023-despite-falling-sales,0.85,EHPA через Carbon Brief
+PL,heat_pump_sales,heat_pumps_sold,2023,129000,units,https://www.carbonbrief.org/guest-post-heat-pumps-gained-european-market-share-in-2023-despite-falling-sales,0.8,"EHPA через Carbon Brief; GSR дает 113000, расхождение методик/ревизий"
+PL,5g_coverage,households_in_5g_coverage,2024,60,percent_households,https://cms.law/en/int/expert-guides/cms-expert-guide-to-5g-regulation-and-law?compare=usa%2Cpoland&focus=poland,0.3,СНИППЕТ только; UKE конец августа 2024 >60% домохозяйств C-band
+PL,mobile_speed,median_mobile_download_Ookla_Dec,2025,103.08,Mbps,https://germanpedia.com/eu-fastest-internet-speed/,0.8,Открытая таблица Ookla Speedtest Global Index декабрь 2025 все технологии не только 5G
+PL,solar_price,microinstallation_price_average,2024,4069,PLN_per_kW,https://www.surgepv.com/blog/solar-installation-cost-per-kwp-europe,0.7,"IEO через обзор, средний размер 10.3 кВт; для 5 кВт ориентир 20345 PLN"
+PL,subsidy_budget,moj_prad_6_budget_initial,2024,400000000,PLN,https://www.pv-magazine.com/2024/09/05/poland-relaunches-residential-solar-storage-rebate-scheme/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Начальный бюджет шестой редакции"
+PL,subsidy,moj_prad_heat_storage_max,2024,5000,PLN,https://besteon.pl/en/clean-air-my-heat-my-electricity-a-comparison-of-heat-pump-subsidies/,0.75,"Максимум по программе; Czyste Powietrze зависит от дохода, Moj Prad 6.0 до 50% затрат"
+PL,subsidy,moj_prad_pv_max,2024,7000,PLN,https://besteon.pl/en/clean-air-my-heat-my-electricity-a-comparison-of-heat-pump-subsidies/,0.75,"Максимум по программе; Czyste Powietrze зависит от дохода, Moj Prad 6.0 до 50% затрат"
+PL,subsidy,moj_prad_storage_max,2024,16000,PLN,https://besteon.pl/en/clean-air-my-heat-my-electricity-a-comparison-of-heat-pump-subsidies/,0.75,"Максимум по программе; Czyste Powietrze зависит от дохода, Moj Prad 6.0 до 50% затрат"
+PL,subsidy,moje_cieplo_air_water_max,2024,7000,PLN,https://besteon.pl/en/clean-air-my-heat-my-electricity-a-comparison-of-heat-pump-subsidies/,0.75,"Максимум по программе; Czyste Powietrze зависит от дохода, Moj Prad 6.0 до 50% затрат"
+PL,subsidy,moje_cieplo_ground_max,2024,21000,PLN,https://besteon.pl/en/clean-air-my-heat-my-electricity-a-comparison-of-heat-pump-subsidies/,0.75,"Максимум по программе; Czyste Powietrze зависит от дохода, Moj Prad 6.0 до 50% затрат"
+PL,5g_coverage,population_covered_5g,2020,3.3,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+PL,5g_coverage,population_covered_5g,2021,23.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+PL,5g_coverage,population_covered_5g,2022,63.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+PL,5g_coverage,population_covered_5g,2023,69.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+PL,5g_coverage,population_covered_5g,2024,91.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+PL,microinstallation_capacity,res_microinstallation_capacity,2024,12.7,GW,"https://www.ure.gov.pl/en/markets/electricity/elctricitymrket/292,dok.html",0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. URE, 99.7% фотоэлектрика по экспорту"
+PL,microinstallations,res_microinstallations_connected,2024,1544574,units,"https://www.ure.gov.pl/en/markets/electricity/elctricitymrket/292,dok.html",0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. URE конец 2024"
+PL,starlink_price,residential_monthly_after_increase,2022,335,PLN_per_month,https://docs.google.com/spreadsheets/d/1tuhyh6kbyDQ2D418ug_AgS1ZM_8MDDznrjWzDthU61w/edit,0.3,СНИППЕТ только; после 20.10.2022
+PL,starlink_price,residential_monthly_before_increase,2022,220,PLN_per_month,https://docs.google.com/spreadsheets/d/1tuhyh6kbyDQ2D418ug_AgS1ZM_8MDDznrjWzDthU61w/edit,0.3,СНИППЕТ только; до повышения 20.10.2022
+PL,starlink_availability,service_since,2021,2021-09,date_month,https://ts2.tech/en/starlink-global-availability-and-impact-report/,0.7,Открытая страница TS2 секция Польши сентябрь 2021
+PL,solar_additions,solar_capacity_added_total,2023,4.6,GW,https://reglobal.org/solar-power-outlook-for-eu-and-turkiye/,0.85,"SolarPower Europe, весь рынок, не только крыши"
+PT,5g_subscribers,5g_mobile_internet_users_Q4,2024,4100000,users,https://www.telecompaper.com/news/5g-grows-to-nearly-third-of-mobile-users-in-portugal--1530377,0.85,Открытая страница по ANACOM Q4 2024
+PT,5g_share,5g_share_mobile_users_Q4,2024,31.7,percent,https://www.telecompaper.com/news/5g-grows-to-nearly-third-of-mobile-users-in-portugal--1530377,0.85,ANACOM через Telecompaper открытая страница; 38.5% mobile internet users
+PT,5g_share,5g_share_of_mobile_subscriptions_mid2024,2024,18,percent,https://resources.telegeography.com/5g-potential-in-europe,0.8,Открытая таблица TeleGeography середина 2024
+PT,5g_subscribers,5g_subscriptions_mid2024,2024,2992000,subscriptions,https://resources.telegeography.com/5g-potential-in-europe,0.8,Открытая таблица TeleGeography середина 2024
+PT,availability_delay_date,Apple_Intelligence_EU,2024,2024-06-21,date,https://techxplore.com/news/2024-06-apple-delays-rollout-ai-features.pdf,0.3,только сниппет поиска; задержка для пользователей ЕС включая Португалию
+PT,regulation_date,EU_AI_Act_entry_into_force,2024,2024-08-01,date,https://connectontech.bakermckenzie.com/eu-ai-act-published-dates-for-action/,0.9,вступил в силу; применим в Португалии как в ЕС
+PT,regulation_date,EU_AI_Act_prohibited_systems_ban,2025,2025-02-02,date,https://connectontech.bakermckenzie.com/eu-ai-act-published-dates-for-action/,0.9,запрет prohibited systems и AI literacy
+PT,crypto_investing_share,Eurobarometer_Portugal,2022,12,percent_population,https://www.visualcapitalist.com/cp/crypto-popularity-in-europeans-union-nations/,0.8,Eurobarometer через Visual Capitalist; инвестировали в крипту
+PT,fleet,Hive_Lisbon,2018,600,scooters,https://portugalreports.com/2018/11/mytaxi-hive-e-scooters-lisbon/,0.3,СНИППЕТ: Hive вывел 600 доклесс-самокатов в Лиссабоне в 2018
+PT,price_per_minute,Hive_Lisbon,2018,0.15,EUR/min,https://portugalreports.com/2018/11/mytaxi-hive-e-scooters-lisbon/,0.3,СНИППЕТ: Hive 1 евро за поездку плюс 0.15 евро/мин
+PT,sharing_launch,Lime_Lisbon_first,2018,2018,year,https://mdpi-res.com/d_attachment/sustainability/sustainability-15-16467/article_deploy/sustainability-15-16467.pdf,0.3,СНИППЕТ: первая система Португалии Lime в Лиссабоне в октябре 2018
+PT,regulation_speed_limit,Lisbon_agreement,2023,20,km/h,https://lisbohemian.com/lisbon-e-scooter-ban-council-vote-moedas/,0.3,СНИППЕТ: лимит 20 км/ч и парковка только в хотспотах
+PT,regulation_fleet_cap_summer,Lisbon_agreement_per_operator,2023,1750,scooters_per_operator,https://lisbohemian.com/lisbon-e-scooter-ban-council-vote-moedas/,0.3,СНИППЕТ: протокол 9 января 2023; кап 1750 на оператора апрель-октябрь
+PT,regulation_fleet_cap_winter,Lisbon_agreement_per_operator,2023,1500,scooters_per_operator,https://lisbohemian.com/lisbon-e-scooter-ban-council-vote-moedas/,0.3,СНИППЕТ: кап 1500 на оператора зимой
+PT,fleet,Lisbon_all_operators,2019,2500,vehicles_approx,https://mdpi-res.com/d_attachment/sustainability/sustainability-15-16467/article_deploy/sustainability-15-16467.pdf,0.3,СНИППЕТ: около 2500 ТС у десяти операторов через шесть месяцев
+PT,operators_count,Lisbon_operators,2019,10,operators,https://mdpi-res.com/d_attachment/sustainability/sustainability-15-16467/article_deploy/sustainability-15-16467.pdf,0.3,СНИППЕТ: десять операторов в Лиссабоне к апрелю 2019
+PT,regulation_date,MiCA_full_application_CASP,2024,2024-12-30,date,https://www.dlapiper.com/en/insights/publications/2023/06/new-regulatory-framework-for-cryptoassets-in-the-eu,0.95,MiCA применяется во всех странах ЕС; стабильные монеты раньше
+PT,commercial_robotaxi_status,Portugal,2025,0,commercial_services,https://theportugalpost.com/posts/portugal-opens-roads-to-driverless-cars-what-you-need-to-know-about-autonomous-vehicle-testing,0.2,СНИППЕТ: рамка тестов по сниппету появилась позже периода; коммерческий сервис в 2018-2025 не найден
+PT,subscription_price,Starlink_residential,2023,,EUR_per_month,,0,не найдено: надёжная историческая цена Starlink в Португалии в EUR на открытой странице не найдена
+PT,price_per_minute,Voi_Lisbon,2018,0.15,EUR/min,https://www.eu-startups.com/2018/12/voi-expands-to-lisbon/,0.9,Voi 0.15 евро/мин
+PT,price_unlock,Voi_Lisbon,2018,1,EUR,https://www.eu-startups.com/2018/12/voi-expands-to-lisbon/,0.9,Voi разблокировка 1 евро
+PT,sharing_launch,Voi_Lisbon,2018,2018,year,https://www.eu-startups.com/2018/12/voi-expands-to-lisbon/,0.9,Voi запустился в Лиссабоне 3 декабря 2018
+PT,crypto_ownership_share_national,crypto_owners_national_survey,2024,,percent,,0,не найдено: национальный опрос владения криптой Португалия без пейволла не найден
+PT,subsidy,edificios_mais_sustentaveis_cap,2023,7500,EUR,https://www.extrusal.pt/en/new-program-to-support-energy-efficiency-in-homes-4553/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Потолок на получателя"
+PT,subsidy,edificios_mais_sustentaveis_rate,2023,85,percent,https://www.extrusal.pt/en/new-program-to-support-energy-efficiency-in-homes-4553/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Возмещение до 85% инвестиций"
+PT,subsidy,edificios_pv_with_storage_cap,2023,3000,EUR,https://www.extrusal.pt/en/new-program-to-support-energy-efficiency-in-homes-4553/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Лимит на фотоэлектрику с накопителем"
+PT,subsidy,edificios_pv_without_storage_cap,2023,1000,EUR,https://www.extrusal.pt/en/new-program-to-support-energy-efficiency-in-homes-4553/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Лимит на фотоэлектрику без накопителя"
+PT,5g_launch,first_operator_NOS,2021,2021-11,date_month,https://alertify.eu/nos-5g-portugal/,0.3,СНИППЕТ только; NOS первый после аукциона ANACOM окт 2021 точный день спорен 26.11/дек
+PT,installations,heat_pump,2023,,units,,0,не найдено: продажи тепловых насосов Португалия не найдены
+PT,mobile_speed,median_mobile_download_Ookla_Dec,2025,152.22,Mbps,https://germanpedia.com/eu-fastest-internet-speed/,0.8,Открытая таблица Ookla Speedtest Global Index декабрь 2025 все технологии не только 5G
+PT,5g_coverage,population_covered_5g,2021,35.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+PT,5g_coverage,population_covered_5g,2022,90.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+PT,5g_coverage,population_covered_5g,2023,98.1,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+PT,5g_coverage,population_covered_5g,2024,98.7,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+PT,solar_capacity_cumulative,pv_capacity_cumulative_total,2024,5.66,GW,https://www.pv-magazine.com/2025/03/26/portugal-adds-1-77-gw-of-solar-in-2024/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. DGEG накопленная мощность"
+PT,paid_robotaxi_service,robotaxi,2025,,service_status,,0,не найдено: платный роботакси-сервис в Португалии не найден
+PT,price_installation_5kw,rooftop_solar_5kw,2024,,EUR,,0,не найдено: единая цена установки 5 кВт Португалия не найдена
+PT,starlink_availability,service_since,2021,2021-08,date_month,https://en.wikipedia.org/wiki/List_of_Countries_with_Starlink_availability,0.3,СНИППЕТ только; август 2021
+PT,solar_additions,solar_capacity_added_total,2023,1.5,GW,https://reglobal.org/solar-power-outlook-for-eu-and-turkiye/,0.85,"SolarPower Europe, весь рынок"
+PT,solar_additions,solar_capacity_added_total,2023,1.3,GW,https://www.pv-magazine.com/2025/03/26/portugal-adds-1-77-gw-of-solar-in-2024/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. DGEG через pv-magazine, расходится с SPE 1.5"
+PT,solar_additions,solar_capacity_added_total,2024,1.77,GW,https://www.pv-magazine.com/2025/03/26/portugal-adds-1-77-gw-of-solar-in-2024/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. DGEG рекорд 2024"
+PT,solar_self_consumption_capacity,upac_installed_capacity,2024,1.8,GW,https://www.erse.pt/en/communication/highlights/erse-releases-2024-electricity-self-consumption-report/,0.9,"UPAC, в основном фотоэлектрика"
+PT,solar_self_consumption,upac_self_consumers,2024,237000,units,https://www.erse.pt/en/communication/highlights/erse-releases-2024-electricity-self-consumption-report/,0.9,"Материковая Португалия, конец 2024"
+PT,solar_self_consumption,upac_surplus_injected,2024,536,GWh,https://www.erse.pt/en/communication/highlights/erse-releases-2024-electricity-self-consumption-report/,0.9,"Излишки в сеть, 27% выработки самопотребления"
+PT,solar_self_consumption_growth,upac_units_growth_per_year_2021_2024,2024,44,percent_per_year,https://www.erse.pt/en/communication/highlights/erse-releases-2024-electricity-self-consumption-report/,0.85,Средний рост числа UPAC 2021-2024
+UA,launch_date,5G_commercial,2025,,date,,0,не найдено: коммерческий запуск 5G в Украине до конца 2025 не состоялся/не подтверждён
+UA,price_day,Bolt_Kyiv,2020,600,UAH/day,https://en.ain.ua/2020/08/07/bolt-e-scooters-in-kyiv/,0.95,Аренда на день при запуске
+UA,price_per_minute,Bolt_Kyiv,2020,4.9,UAH/min,https://en.ain.ua/2020/08/07/bolt-e-scooters-in-kyiv/,0.95,Минута при запуске
+UA,price_unlock,Bolt_Kyiv,2020,29,UAH,https://en.ain.ua/2020/08/07/bolt-e-scooters-in-kyiv/,0.95,Разблокировка при запуске
+UA,sharing_launch,Bolt_Kyiv,2020,2020,year,https://en.ain.ua/2020/08/07/bolt-e-scooters-in-kyiv/,0.95,Запуск 7 августа 2020 после теста в UNIT.City
+UA,trips,Bolt_Ukraine,2024,1000000,rides_lower_bound,https://www.liga.net/en/economics/opinion/ot-igrushki-k-transportu-kak-elektrosamokaty-menyayut-oblik-gorodov-ukrainiy,0.8,Более миллиона поездок Bolt за 2024; заявление главы Bolt UA
+UA,cities_count,Bolt_Ukraine,2025,15,cities,https://www.liga.net/en/economics/opinion/ot-igrushki-k-transportu-kak-elektrosamokaty-menyayut-oblik-gorodov-ukrainiy,0.8,К 2025 сервис в 15 городах Украины
+UA,trip_distance_avg,Bolt_Ukraine,2025,2.7,km,https://www.liga.net/en/economics/opinion/ot-igrushki-k-transportu-kak-elektrosamokaty-menyayut-oblik-gorodov-ukrainiy,0.8,Средняя дистанция 2.7 км
+UA,trip_duration_avg,Bolt_Ukraine,2025,9,min,https://www.liga.net/en/economics/opinion/ot-igrushki-k-transportu-kak-elektrosamokaty-menyayut-oblik-gorodov-ukrainiy,0.8,Средняя поездка 9 минут
+UA,chainalysis_adoption_rank,Chainalysis_Global_Index,2024,6,rank,https://www.chainalysis.com/blog/2024-global-crypto-adoption-index/,0.95,Украина 6 место
+UA,availability_date,ChatGPT,2023,2023-02-18,date,https://english.nv.ua/life/chatgpt-now-officially-available-in-ukraine-says-information-technology-minister-fedorov-50305145.html,0.3,только сниппет поиска; официально доступен в Украине кроме оккупированных территорий
+UA,subscription_price,ChatGPT_Plus,2023,,UAH_per_month,,0,"не найдено: цена ChatGPT Plus в UAH не найдена, биллинг в USD"
+UA,availability_date,Claude,2024,2024-05-14,date,https://mezha.ua/en/2024/05/14/anthropic-launches-claude-ai-bot-across-europe-including-ukraine/,0.3,только сниппет поиска; запуск в Европе включая Украину; дата из URL статьи
+UA,fleet_demand_estimate,Kyiv_all_operators,2020,5000,scooters_lower_bound,https://en.ain.ua/2020/10/26/scroll-scooters-launches-in-kyiv/,0.7,Оценка Bolt: городу нужно 5000-7000 самокатов; нижняя граница
+UA,price_per_minute,Scroll_Bird_Kyiv,2020,4,UAH/min,https://en.ain.ua/2020/10/26/scroll-scooters-launches-in-kyiv/,0.9,Минута Scroll
+UA,price_unlock,Scroll_Bird_Kyiv,2020,10,UAH,https://en.ain.ua/2020/10/26/scroll-scooters-launches-in-kyiv/,0.9,Разблокировка Scroll
+UA,sharing_launch,Scroll_Bird_Kyiv,2020,2020,year,https://en.ain.ua/2020/10/26/scroll-scooters-launches-in-kyiv/,0.9,Запуск в октябре 2020; партнёр Bird; третий сервис Киева
+UA,crypto_ownership_share,Triple-A_Ukraine,2024,10.2,percent_population,https://cryptoprosperity.org/percentage-of-crypto-investors-in-the-world/,0.7,Triple-A
+UA,commercial_robotaxi_status,Ukraine,2025,0,commercial_services,https://tech.liga.net/en/transport-tech/article/a-step-towards-driverless-taxis-why-and-how-uklon-is-testing-remote-control-at-boryspil-airport,0.2,"СНИППЕТ: закон не разрешает полностью беспилотные машины на улицах, нужен водитель; прямое подтверждение именно на 2025 не открыто"
+UA,regulation_date,Ukraine_AI_Roadmap,2023,2023-10,date,https://2024.ukrainianlawfirms.com/reviews/ai-regulation/,0.9,дорожная карта регулирования ИИ представлена в октябре 2023
+UA,regulation_date,Ukraine_AI_program_concept_approved,2024,2024-04,date,https://2024.ukrainianlawfirms.com/reviews/ai-regulation/,0.85,концепция программы использования ИИ до 2026 одобрена в апреле 2024
+UA,regulation_years,Ukraine_AI_sui_generis_rights,2022,25,years,https://2024.ukrainianlawfirms.com/reviews/ai-regulation/,0.85,срок sui generis прав с года после создания
+UA,regulation_date,Ukraine_Bletchley_Declaration_signed,2023,2023-11,date,https://2024.ukrainianlawfirms.com/reviews/ai-regulation/,0.9,Украина присоединилась к декларации в ноябре 2023
+UA,regulation_target_percent,Ukraine_EU_AI_Act_harmonization,2026,20,percent,https://2024.ukrainianlawfirms.com/reviews/ai-regulation/,0.8,цель гармонизации к 2026 по странице
+UA,regulation_in_force,Ukraine_Law_On_Virtual_Assets,2025,0,boolean_0_no_1_yes,https://thepublic.info/en/news/the-legalisation-of-cryptocurrency-how-does-it-not-work-in-ukraine,0.7,Статус not yet in force; статья позже 2025 но вывод о периоде до 2025 осторожный
+UA,regulation_date,Ukraine_Law_On_Virtual_Assets_passed,2022,2022-02-17,date,https://thepublic.info/en/news/the-legalisation-of-cryptocurrency-how-does-it-not-work-in-ukraine,0.85,Принят но не вступил в силу по открытой странице
+UA,regulation_date,Ukraine_copyright_AI_amendments,2022,2022-12,date,https://2024.ukrainianlawfirms.com/reviews/ai-regulation/,0.85,поправки о sui generis правах на AI-работы
+UA,operators_count,Ukraine_escooter_providers,2022,26,providers,https://pmc.ncbi.nlm.nih.gov/articles/PMC12484279/,0.85,26 провайдеров в Украине в 2021-2022
+UA,operators_exit,Ukraine_escooter_providers,2023,4,providers,https://pmc.ncbi.nlm.nih.gov/articles/PMC12484279/,0.85,Четыре оператора ушли из Украины в 2023 на фоне войны
+UA,operators_exit,Ukraine_escooter_providers,2024,5,providers,https://pmc.ncbi.nlm.nih.gov/articles/PMC12484279/,0.85,Ещё пять операторов ушли в 2024
+UA,5g_launch,commercial_5g_launched,2024,0,boolean,https://resources.telegeography.com/5g-potential-in-europe,0.8,Открытая страница; Украина в списке рынков без первого запуска 5G на середину 2024
+UA,starlink_war_use,daily_active_users,2022,150000,users_per_day,https://open4business.com.ua/en/tag/starlink-en/page/4/,0.3,СНИППЕТ только; Федоров/Apptopia 150 тыс активных в день 2022
+UA,starlink_availability,emergency_activation_war,2022,2022-02,date_month,https://ts2.tech/en/starlink-global-availability-and-impact-report/,0.85,Открытая страница; активация февраль 2022 после вторжения
+UA,5g_launch,first_5g_tests_Kyivstar_Kyiv,2024,2024-02,date_month,https://app.researchpool.com/index.php/company/kyiv-bmg5331n1011-kyivstar-group-ltd-TDPu0TCNK8/press/kyivstar-group-ltd-kyiv-kyivstar-launches-5g-pilot-program-in-lviv-2n6T0emZ8H,0.3,СНИППЕТ только; первые тесты Kyivstar февраль 2024 пилот Львов только 2026 вне периода
+UA,feed_in_tariff,green_tariff_household_solar,2020,0.1626,EUR_per_kWh,http://tetapk.vsau.org/storage/articles/January2026/Dyn13isXieODTOHCO4HL.pdf,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Зеленый тариф домохозяйств, деноминация в евро"
+UA,feed_in_tariff,green_tariff_household_solar,2024,0.1464,EUR_per_kWh,http://tetapk.vsau.org/storage/articles/January2026/Dyn13isXieODTOHCO4HL.pdf,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Зеленый тариф домохозяйств, деноминация в евро"
+UA,feed_in_tariff_change,green_tariff_reduction_solar,2020,-15,percent,https://www.iea.org/reports/policy-options-to-accelerate-distributed-solar-pv-in-ukraine/distributed-solar-pv-in-ukraine,0.85,Зеленый тариф снижен на 15% для солнечных установок в 2020
+UA,starlink_price,hardware_kit_special,2022,385,USD,https://mind.ua/en/publications/20249580-starlink-in-ukraine-how-to-connect-what-are-the-costs-traps-and-pitfalls,0.85,Открытая страница; спеццена оборудование USD
+UA,installations,heat_pump,2023,,units,,0,не найдено: продажи тепловых насосов Украина не найдены
+UA,household_solar_capacity,household_spp_capacity_cumulative,2018,157,MW,https://en.wikipedia.org/wiki/Renewable_energy_in_Ukraine,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Домашние СЭС накопленная мощность"
+UA,household_solar_capacity,household_spp_capacity_cumulative,2019,553,MW,https://en.wikipedia.org/wiki/Renewable_energy_in_Ukraine,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Домашние СЭС накопленная мощность"
+UA,household_solar_capacity,household_spp_capacity_cumulative,2020,779,MW,https://en.wikipedia.org/wiki/Renewable_energy_in_Ukraine,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Домашние СЭС накопленная мощность"
+UA,household_solar_capacity,household_spp_capacity_cumulative,2021,1205,MW,https://en.wikipedia.org/wiki/Renewable_energy_in_Ukraine,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Домашние СЭС накопленная мощность"
+UA,rooftop_solar_households,households_with_solar_fixed_tariff,2025,70000,households,https://www.iea.org/reports/policy-options-to-accelerate-distributed-solar-pv-in-ukraine/distributed-solar-pv-in-ukraine,0.8,"IEA: около 70000 домохозяйств с установками по фиксированному тарифу, отчет без точной даты среза в тексте"
+UA,regulation_speed_limit,light_personal_evehicle,2023,25,km/h,https://pmc.ncbi.nlm.nih.gov/articles/PMC12484279/,0.85,Закон 2023: лёгкий персональный электротранспорт до 25 км/ч
+UA,5g_coverage,population_covered_5g,2021,0.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+UA,starlink_price,residential_monthly_approx_UAH,2022,3500,UAH_per_month,https://gagadget.com/en/138100-starlink-in-ukraine-speed-price-and-how-to-connect-amp/,0.3,СНИППЕТ только; 120 USD = 3500/3900 UAH до спеццены приблизительный пересчёт источника
+UA,starlink_price,residential_monthly_special,2022,60,USD_per_month,https://mind.ua/en/publications/20249580-starlink-in-ukraine-how-to-connect-what-are-the-costs-traps-and-pitfalls,0.85,Открытая страница; спеццена с 24.08.2022 биллинг в USD не UAH
+UA,paid_robotaxi_service,robotaxi,2025,,service_status,,0,не найдено: платный роботакси-сервис в Украине не найден
+UA,price_installation_5kw,rooftop_solar_5kw,2024,,UAH,,0,не найдено: единая цена установки 5 кВт в UAH на открытой странице не найдена
+UA,starlink_terminals,terminals_in_Ukraine_July,2022,12000,terminals,https://www.blacksea-caspia.eu/en/poland-has-handed-over-another-five-thousand-starlink-terminals-ukraine-ministry-digital,0.3,СНИППЕТ только; Федоров конец июля 2022
+UA,starlink_terminals,terminals_operating_Nov,2022,23000,terminals,https://mind.ua/en/publications/20249580-starlink-in-ukraine-how-to-connect-what-are-the-costs-traps-and-pitfalls,0.85,Открытая страница Mind ноябрь 2022 >23000
+UA,starlink_terminals,terminals_received_from_donors_over,2022,20000,terminals,https://open4business.com.ua/en/tag/starlink-en/page/4/,0.3,СНИППЕТ только; >20000 от доноров к ноябрю 2022
+UA,starlink_war_use,typical_speed_range_low,2022,50,Mbps,https://mind.ua/en/publications/20249580-starlink-in-ukraine-how-to-connect-what-are-the-costs-traps-and-pitfalls,0.85,Открытая страница; скорость 50-150 Mbps задержка 20-40 мс
+UA,solar_subsidy,zero_interest_loan_max,2025,10000,EUR,https://www.iea.org/reports/policy-options-to-accelerate-distributed-solar-pv-in-ukraine/distributed-solar-pv-in-ukraine,0.8,"Беспроцентный кредит домохозяйствам до 10000 EUR на 10 лет, деноминация программы в евро"
+US,5g_subscribers,5g_connections_Q3,2025,341000000,connections,https://www.computerweekly.com/news/366636303/US-nears-universal-adoption-as-North-America-leads-5G,0.3,СНИППЕТ только; 5G Americas/Omdia Q3 2025
+US,5g_subscribers,5g_subscriptions_per_100_inhabitants,2024,80.3,per_100_inhabitants,https://www.datanext.ai/dataset/5g-subscriptions-by-country/,0.3,СНИППЕТ только; OECD
+US,announcement_date,Alexa_Plus,2025,2025-02-26,date,https://www.aboutamazon.com/news/devices/amazon-2025-devices-alexa-event-live-updates,0.95,анонс Alexa+; роллаут в США в ближайшие недели
+US,price_monthly,Alexa_Plus,2025,19.99,USD/month,https://www.aboutamazon.com/news/devices/amazon-2025-devices-alexa-event-live-updates,0.95,бесплатно для членов Prime
+US,drone_delivery_launch,Amazon_Prime_Air,2022,1,event,https://www.grocerydive.com/news/amazon-launches-same-day-drone-delivery-tolleson-arizona/732420/,0.85,Запуск Prime Air в 2022; к 2024 тысячи доставок менее чем за час
+US,drone_delivery_operating_city,Amazon_Prime_Air_College_Station,2024,1,city,https://www.grocerydive.com/news/amazon-launches-same-day-drone-delivery-tolleson-arizona/732420/,0.85,"В ноябре 2024 также работал College Station, Техас"
+US,drone_delivery_items,Amazon_Prime_Air_Tolleson,2024,50000,items,https://www.grocerydive.com/news/amazon-launches-same-day-drone-delivery-tolleson-arizona/732420/,0.9,"Более 50 тыс. товаров, вес до 5 фунтов, доставка менее часа"
+US,drone_delivery_launch,Amazon_Prime_Air_Tolleson_Phoenix,2024,1,event,https://www.grocerydive.com/news/amazon-launches-same-day-drone-delivery-tolleson-arizona/732420/,0.9,Ноябрь 2024: запуск в Толлесоне у Финикса на MK30
+US,delivery_robot_shutdown,Amazon_Scout,2022,1,event,https://www.engadget.com/amazon-ends-scout-robot-test-113516997.html,0.9,"Октябрь 2022: полевые тесты прекращены, программа переориентирована"
+US,employees_affected,Amazon_Scout,2022,400,people,https://www.engadget.com/amazon-ends-scout-robot-test-113516997.html,0.75,Команда около 400 человек распущена/переведена
+US,delivery_robot_pilot_fleet,Amazon_Scout_Seattle,2019,6,robots,https://www.engadget.com/amazon-ends-scout-robot-test-113516997.html,0.85,"2019: шесть роботов к северу от Сиэтла, с сопровождающим сотрудником"
+US,acquisition_price,Amazon_Zoox,2020,1200000000,USD,https://techxplore.com/news/2025-09-amazon-zoox-robotaxi-las-vegas.html,0.8,"Amazon купил Zoox за 1,2 млрд долл. пятью годами ранее от 2025"
+US,vr_headset_launch_price,Apple_Vision_Pro,2024,3499,USD,https://www.fastcompany.com/91154522/apple-vision-pro-sales-supply-chain-idc-asia-europe-price-cost?partner=rss&utm_source=rss&utm_medium=feed&utm_campaign=rss+fastcompany&utm_content=rss,0.95,Запуск США 2 февраля 2024
+US,vr_headset_sales_cumulative,Apple_Vision_Pro_IDC_below_Jul2024,2024,300000,units_upper_bound,https://www.fastcompany.com/91154522/apple-vision-pro-sales-supply-chain-idc-asia-europe-price-cost?partner=rss&utm_source=rss&utm_medium=feed&utm_campaign=rss+fastcompany&utm_content=rss,0.7,IDC через Fast Company; менее 300000 к июлю 2024
+US,smartwatch_launch_price,Apple_Watch_SE_2,2022,249,USD,https://www.macobserver.com/tips/round-ups/apple-watch-price-history-399-249-799/,0.85,Стартовая цена США базовая конфигурация
+US,smartwatch_launch_price,Apple_Watch_SE_3,2025,249,USD,https://www.macobserver.com/tips/round-ups/apple-watch-price-history-399-249-799/,0.85,Стартовая цена США базовая конфигурация
+US,smartwatch_launch_price,Apple_Watch_Series_10,2024,399,USD,https://www.macobserver.com/tips/round-ups/apple-watch-price-history-399-249-799/,0.85,Стартовая цена США базовая конфигурация
+US,smartwatch_launch_price,Apple_Watch_Series_11,2025,399,USD,https://www.macobserver.com/tips/round-ups/apple-watch-price-history-399-249-799/,0.85,Стартовая цена США базовая конфигурация
+US,smartwatch_launch_price,Apple_Watch_Series_7,2021,399,USD,https://www.macobserver.com/tips/round-ups/apple-watch-price-history-399-249-799/,0.85,Стартовая цена США базовая конфигурация
+US,smartwatch_launch_price,Apple_Watch_Series_8,2022,399,USD,https://www.macobserver.com/tips/round-ups/apple-watch-price-history-399-249-799/,0.85,Стартовая цена США базовая конфигурация
+US,smartwatch_launch_price,Apple_Watch_Series_9,2023,399,USD,https://www.macobserver.com/tips/round-ups/apple-watch-price-history-399-249-799/,0.85,Стартовая цена США базовая конфигурация
+US,smartwatch_launch_price,Apple_Watch_Ultra,2022,799,USD,https://www.macobserver.com/tips/round-ups/apple-watch-price-history-399-249-799/,0.85,Стартовая цена США базовая конфигурация
+US,smartwatch_launch_price,Apple_Watch_Ultra_2,2023,799,USD,https://www.macobserver.com/tips/round-ups/apple-watch-price-history-399-249-799/,0.85,Стартовая цена США базовая конфигурация
+US,smartwatch_launch_price,Apple_Watch_Ultra_3,2025,799,USD,https://www.macobserver.com/tips/round-ups/apple-watch-price-history-399-249-799/,0.85,Стартовая цена США базовая конфигурация
+US,price_per_minute,Bird_NYC,2021,0.39,USD/min,https://www.nyc.gov:443/html/dot/html/pr2021/pr21-015.shtml,0.95,Bird 0.39 доллара/мин; разблокировка 1 доллар
+US,chainalysis_adoption_rank,Chainalysis_Global_Index,2024,4,rank,https://www.chainalysis.com/blog/2024-global-crypto-adoption-index/,0.95,151 страна; топ-20 таблица
+US,launch_date,ChatGPT_Plus,2023,2023-02-01,date,https://techcrunch.com/2023/02/01/openai-launches-chatgpt-plus-starting-at-20-per-month/,0.3,только сниппет поиска; дата публикации статьи о запуске
+US,price_monthly,ChatGPT_Plus,2023,20,USD/month,https://techcrunch.com/2023/02/01/openai-launches-chatgpt-plus-starting-at-20-per-month/,0.9,пилотная подписка; сначала только США
+US,price_monthly,Claude_Pro,2023,20,USD/month,https://techcrunch.com/2023/09/07/anthropic-launches-a-paid-plan-for-its-ai-powered-chatbot/,0.9,запуск 7 сентября 2023; 5x использования
+US,price_monthly,Copilot_Pro,2024,20,USD/month,https://www.itechguides.com/microsoft-copilot-pro-launched-what-copilot-now-on-microsoft-365-meant-and-what-changed-by-2026/,0.85,запуск 15 января 2024 для физлиц
+US,robotaxi_fleet_plan,Cruise,2022,5000,vehicles,https://en.wikipedia.org/wiki/Cruise_Origin,0.6,План увеличить флот до 5000; не реализовано
+US,employees,Cruise,2023,3800,people,https://en.wikipedia.org/wiki/Cruise_Origin,0.7,Численность сотрудников в 2023
+US,robotaxi_recall,Cruise,2023,950,vehicles,https://en.wikipedia.org/wiki/Cruise_Origin,0.8,8 ноября 2023: отзыв 950 машин для обновления ПО
+US,robotaxi_suspension,Cruise,2023,1,event,https://en.wikipedia.org/wiki/Cruise_Origin,0.9,Октябрь 2023: DMV приостановил разрешения после инцидента с пешеходом; затем остановка по стране
+US,robotaxi_driverless_permit,Cruise_California,2021,1,event,https://en.wikipedia.org/wiki/Cruise_Origin,0.8,Сентябрь 2021: разрешение DMV Калифорнии на такси без водителя
+US,robotaxi_paid_permit,Cruise_California,2022,1,event,https://en.wikipedia.org/wiki/Cruise_Origin,0.85,Июнь 2022: первое в Калифорнии разрешение взимать плату за беспилотные поездки
+US,robotaxi_funding_stop,Cruise_GM,2024,1,event,https://en.wikipedia.org/wiki/Cruise_Origin,0.9,Декабрь 2024: GM прекратил финансирование роботакси Cruise
+US,robotaxi_vehicle_cost_plan,Cruise_Origin,2020,50000,USD,https://en.wikipedia.org/wiki/Cruise_Origin,0.6,"Оценка стоимости производства Origin при масштабе, около 50 тыс. долл."
+US,robotaxi_vehicle_lifespan_plan,Cruise_Origin,2020,1000000,miles,https://en.wikipedia.org/wiki/Cruise_Origin,0.6,Проектный срок службы Origin 1 млн миль
+US,robotaxi_fleet,Cruise_San_Francisco,2022,100,vehicles,https://en.wikipedia.org/wiki/Cruise_Origin,0.8,Сентябрь 2022: 100 роботакси в Сан-Франциско
+US,robotaxi_public_launch,Cruise_San_Francisco,2022,1,event,https://en.wikipedia.org/wiki/Cruise_Origin,0.8,Февраль 2022: сервис открыт публике
+US,robotaxi_24h_approval,Cruise_San_Francisco,2023,1,event,https://en.wikipedia.org/wiki/Cruise_Origin,0.8,Август 2023: круглосуточный сервис в Сан-Франциско
+US,regulation_date,Executive_Order_14110,2023,2023-10-30,date,https://www.legal500.com/intelligence/united-states/technology/a-new-executive-order-has-been-issued-on-artificial-intelligence,0.9,указ Байдена о безопасном ИИ
+US,regulation_date,Executive_Order_14110_revoked,2025,2025-01-20,date,https://www.legal500.com/intelligence/united-states/technology/a-new-executive-order-has-been-issued-on-artificial-intelligence,0.9,отменён Трампом
+US,regulation_date,Executive_Order_14179,2025,2025-01-20,date,https://oecd.ai/en/dashboards/policy-initiatives/executive-order-14179-removing-barriers-to-american-leadership-in-ai,0.3,только сниппет поиска; противоречие: OECD датирует подписание 20 января вместо 23 января
+US,regulation_date,Executive_Order_Removing_Barriers_AI,2025,2025-01-23,date,https://www.legal500.com/intelligence/united-states/technology/a-new-executive-order-has-been-issued-on-artificial-intelligence,0.9,новый указ Трампа; противоречие со строкой OECD ниже
+US,crypto_use_or_hold_share,Fed_SHED_any_use,2021,12,percent_adults,https://walnutinvest.com/stats/crypto-ownership-statistics,0.8,Fed SHED через вторичную сводку; использовали или держали за год
+US,crypto_use_or_hold_share,Fed_SHED_any_use,2022,10,percent_adults,https://walnutinvest.com/stats/crypto-ownership-statistics,0.8,Fed SHED через вторичную сводку; использовали или держали за год
+US,crypto_use_or_hold_share,Fed_SHED_any_use,2023,7,percent_adults,https://walnutinvest.com/stats/crypto-ownership-statistics,0.8,Fed SHED через вторичную сводку; использовали или держали за год
+US,crypto_use_or_hold_share,Fed_SHED_any_use,2024,8,percent_adults,https://walnutinvest.com/stats/crypto-ownership-statistics,0.8,Fed SHED через вторичную сводку; использовали или держали за год
+US,crypto_use_or_hold_share,Fed_SHED_any_use,2025,10,percent_adults,https://walnutinvest.com/stats/crypto-ownership-statistics,0.8,Fed SHED через вторичную сводку; использовали или держали за год
+US,crypto_investment_share,Fed_SHED_as_investment,2025,9,percent_adults,https://walnutinvest.com/stats/crypto-ownership-statistics,0.8,Держали как инвестицию
+US,crypto_payment_share,Fed_SHED_for_transactions,2025,2,percent_adults,https://walnutinvest.com/stats/crypto-ownership-statistics,0.8,Использовали для покупок или платежей
+US,availability_date,Google_Bard,2023,2023-03-21,date,https://zds.es/en/what-is-google-gemini,0.3,только сниппет поиска; публичный доступ США и Великобритания
+US,metaverse_launch_date,Horizon_Worlds_public_launch_US_CA,2021,2021-12-09,date,https://vrarwiki.com/wiki/Horizon_Worlds,0.85,Публичный запуск США и Канада 18+
+US,price_per_minute,Lime_NYC,2021,0.3,USD/min,https://www.nyc.gov:443/html/dot/html/pr2021/pr21-015.shtml,0.95,Lime 0.30 доллара/мин; разблокировка 1 доллар
+US,vr_headset_launch_price,Meta_Quest_2,2020,299,USD,https://spawnpoint.be/meta-gaming-2026/,0.85,Стартовая цена США
+US,vr_headset_launch_price,Meta_Quest_3,2023,499,USD,https://spawnpoint.be/meta-gaming-2026/,0.85,Стартовая цена США
+US,vr_headset_launch_price,Meta_Quest_3S,2024,299,USD,https://spawnpoint.be/meta-gaming-2026/,0.85,Стартовая цена США
+US,vr_headset_launch_price,Meta_Quest_Pro,2022,1499,USD,https://spawnpoint.be/meta-gaming-2026/,0.85,Стартовая цена США
+US,discount_rides,NYC_Bronx_discount_program,2022,17000,rides_approx,https://www.nyc.gov:443/html/dot/html/pr2022/expand-e-scooter-pilot-in-the-bronx.shtml,0.85,Почти 17 тыс. льготных поездок; 950 аккаунтов к марту 2022
+US,fleet,NYC_Bronx_phase2,2022,6000,scooters,https://www.nyc.gov:443/html/dot/html/pr2022/expand-e-scooter-pilot-in-the-bronx.shtml,0.9,Фаза 2 удваивает флот с 3000 до 6000
+US,trips,NYC_Bronx_pilot_first_year,2022,480000,trips_lower_bound,https://www.nyc.gov:443/html/dot/html/pr2022/expand-e-scooter-pilot-in-the-bronx.shtml,0.9,Более 480 тыс. поездок менее чем за год к расширению 2022
+US,fleet,NYC_East_Bronx_phase1,2021,3000,scooters_up_to,https://www.nyc.gov:443/html/dot/html/pr2021/pr21-015.shtml,0.9,До 3000 самокатов в фазе 1
+US,sharing_launch,NYC_East_Bronx_pilot,2021,2021,year,https://www.nyc.gov:443/html/dot/html/pr2021/pr21-015.shtml,0.9,Пилот East Bronx; операторы Bird; Lime; Veo выбраны в 2021
+US,layoffs,Nuro,2023,340,people,https://en.wikipedia.org/wiki/Nuro,0.8,"Май 2023: сокращение около 30%, примерно 340 сотрудников, пауза коммерческой экспансии"
+US,valuation,Nuro,2025,6000000000,USD,https://en.wikipedia.org/wiki/Nuro,0.8,Август 2025: оценка 6 млрд долл. при раунде 203 млн
+US,delivery_partnership,Nuro_Dominos_Houston,2019,1,event,https://en.wikipedia.org/wiki/Nuro,0.8,17 июня 2019: партнёрство с Domino Pizza для Хьюстона
+US,business_pivot_licensing,Nuro_Driver,2024,1,event,https://en.wikipedia.org/wiki/Nuro,0.9,Сентябрь 2024: поворот от собственных доставщиков к лицензированию Level 4 системы
+US,delivery_vehicle_pilot,Nuro_Kroger_Scottsdale,2018,1,event,https://en.wikipedia.org/wiki/Nuro,0.85,"16 августа 2018: пилот Kroger в Скоттсдейле, сначала Prius"
+US,delivery_vehicle_launch,Nuro_R1_Kroger,2018,1,event,https://en.wikipedia.org/wiki/Nuro,0.85,18 декабря 2018: R1 введён в пилот
+US,delivery_vehicle_testing,Nuro_R2_Houston,2020,1,event,https://en.wikipedia.org/wiki/Nuro,0.8,"Февраль 2020: тесты R2 в Хьюстоне, без руля, зеркал и педалей"
+US,delivery_partnership_years,Nuro_Uber_Eats,2022,10,years,https://en.wikipedia.org/wiki/Nuro,0.85,"Сентябрь 2022: 10-летнее партнёрство Uber/Nuro, старт Калифорния и Техас"
+US,vr_headset_launch_price,Oculus_Quest,2019,399,USD,https://spawnpoint.be/meta-gaming-2026/,0.85,Стартовая цена США
+US,vr_headset_launch_price,PlayStation_VR2,2023,549.99,USD,https://coopboardgames.com/statistics/meta-quest-vs-playstation-vr2-sales-comparison/,0.85,Запуск 22 февраля 2023
+US,vr_headset_price,PlayStation_VR2_RRP_cut,2025,399.99,USD,https://coopboardgames.com/statistics/meta-quest-vs-playstation-vr2-sales-comparison/,0.85,Снижение RRP с марта 2025
+US,crypto_portfolio_share,SBI_FERI_US,2024,3.95,percent_financial_assets,https://sbiferi.co.jp/assets/pdf/wp/wpe20250901_1.pdf,0.85,Средняя доля в портфеле
+US,crypto_holding_probability,SBI_FERI_survey_US,2024,22.81,percent_households,https://sbiferi.co.jp/assets/pdf/wp/wpe20250901_1.pdf,0.85,Опрос октябрь 2024; методика отличается от SHED
+US,delivery_robot_daily_active,Serve_Robotics,2024,59,robots,https://www.sec.gov/Archives/edgar/data/0001832483/000183248325000107/serv-20250930xex991earning.htm,0.9,Q3 2024: в среднем 59 активных роботов в день
+US,delivery_robot_daily_active,Serve_Robotics,2025,312,robots,https://www.sec.gov/Archives/edgar/data/0001832483/000183248325000107/serv-20250930xex991earning.htm,0.9,Q3 2025: в среднем 312 активных роботов в день
+US,delivery_robot_deliveries_cumulative,Serve_Robotics,2025,100000,deliveries,https://www.sec.gov/Archives/edgar/data/0001832483/000183248325000107/serv-20250930xex991earning.htm,0.85,К ноябрю 2025: значительно более 100 тыс. доставок партнёрам Uber Eats и 7-Eleven
+US,delivery_robot_fleet,Serve_Robotics,2025,1000,robots,https://www.sec.gov/Archives/edgar/data/0001832483/000183248325000107/serv-20250930xex991earning.htm,0.9,Q3 2025: порог 1000 развёрнутых роботов пройден
+US,delivery_robot_fleet,Serve_Robotics,2025,2000,robots,https://stockhouse.com/news/press-releases/2025/12/12/serve-robotics-builds-2-000-autonomous-delivery-robots-creating-largest-sidewalk,0.3,"СНИППЕТ: 12 декабря 2025 объявлено о 2000 роботах, крупнейший тротуарный флот US"
+US,delivery_robot_population_reach,Serve_Robotics,2025,3000000,people,https://www.sec.gov/Archives/edgar/data/0001832483/000183248325000107/serv-20250930xex991earning.htm,0.85,Q3 2025: районы работы охватывают более 3 млн человек
+US,delivery_robot_restaurants,Serve_Robotics,2025,3600,restaurants,https://www.sec.gov/Archives/edgar/data/0001832483/000183248325000107/serv-20250930xex991earning.htm,0.9,Q3 2025: доставка для более чем 3600 ресторанов
+US,revenue_quarter,Serve_Robotics,2025,687000,USD,https://www.sec.gov/Archives/edgar/data/0001832483/000183248325000107/serv-20250930xex991earning.htm,0.9,Выручка Q3 2025: 687 тыс. долл.
+US,delivery_robot_spinoff,Serve_Robotics_Uber,2021,1,event,https://www.sec.gov/Archives/edgar/data/0001832483/000183248325000107/serv-20250930xex991earning.htm,0.9,Выделилась из Uber в 2021
+US,delivery_robot_campus_fleet,Starship_George_Mason_University,2019,25,robots,https://en.wikipedia.org/wiki/Starship_Technologies,0.8,"Январь 2019: 25 роботов, крупнейший кампусный флот того времени"
+US,robotaxi_flat_fare,Tesla_Austin,2025,4.2,USD,https://www.techspot.com/news/108410-tesla-robotaxis-launch-austin-420-invite-only-service.html,0.9,"Фиксированный тариф 4,20 долл. на старте"
+US,robotaxi_fleet_max,Tesla_Austin,2025,20,vehicles,https://www.techspot.com/news/108410-tesla-robotaxis-launch-austin-420-invite-only-service.html,0.7,Флот на старте от 10 до 20 Model Y; здесь верхняя граница
+US,robotaxi_fleet_min,Tesla_Austin,2025,10,vehicles,https://www.techspot.com/news/108410-tesla-robotaxis-launch-austin-420-invite-only-service.html,0.7,Флот на старте от 10 до 20 Model Y; здесь нижняя граница
+US,robotaxi_paid_launch_invite,Tesla_Austin,2025,1,event,https://www.techspot.com/news/108410-tesla-robotaxis-launch-austin-420-invite-only-service.html,0.85,"22 июня 2025: запуск в Остине только по приглашениям, монитор безопасности на пассажирском сиденье"
+US,robotaxi_service_hours,Tesla_Austin,2025,18,hours_per_day,https://www.techspot.com/news/108410-tesla-robotaxis-launch-austin-420-invite-only-service.html,0.8,Работа с 6:00 до полуночи
+US,robotaxi_cameras,Tesla_Robotaxi,2025,8,cameras,https://www.techspot.com/news/108410-tesla-robotaxis-launch-austin-420-invite-only-service.html,0.8,"Система FSD и восемь камер, без лидара в описании"
+US,regulation_state_permit_law,Texas_self-driving_permits,2025,1,event,https://www.techspot.com/news/108410-tesla-robotaxis-launch-austin-420-invite-only-service.html,0.8,Новый закон Техаса о разрешениях штата вступает в силу 1 сентября 2025
+US,crypto_ownership_share,Triple-A_US,2024,15.5,percent_population,https://cryptoprosperity.org/percentage-of-crypto-investors-in-the-world/,0.7,Triple-A; методика отличается от Fed SHED
+US,private_imports,US_ebike_imports_LEVA,2023,990000,units,https://leva-eu.com/tag/e-bikes/page/20/,0.3,СНИППЕТ: импорт e-bike в США 990 тыс. в 2023; минус 10% к 2022
+US,price_per_minute,Veo_NYC,2021,0.39,USD/min,https://www.nyc.gov:443/html/dot/html/pr2021/pr21-015.shtml,0.95,Veo 0.39 доллара/мин
+US,price_unlock,Veo_NYC,2021,1,USD,https://www.nyc.gov:443/html/dot/html/pr2021/pr21-015.shtml,0.95,Veo разблокировка 1 доллар
+US,robotaxi_paid_rides_per_week,Waymo,2024,50000,rides_per_week,https://techcrunch.com/2026/03/27/waymo-skyrocketing-ridership-in-one-chart/,0.9,Май 2024: 50 тыс. платных поездок в неделю
+US,robotaxi_paid_rides_per_week,Waymo,2024,100000,rides_per_week,https://marketstory.com/data/robotaxi-tracker,0.3,"СНИППЕТ: август 2024, 100 тыс. поездок в неделю"
+US,robotaxi_cities,Waymo,2025,5,cities,https://techxplore.com/news/2025-09-amazon-zoox-robotaxi-las-vegas.html,0.8,"Сентябрь 2025 перечислены SF Bay Area, Лос-Анджелес, Финикс, Атланта, Остин"
+US,robotaxi_fleet,Waymo,2025,3067,vehicles,https://techcrunch.com/2026/03/27/waymo-skyrocketing-ridership-in-one-chart/,0.85,"Декабрь 2025: данные NHTSA, 3067 роботакси 5-го поколения"
+US,robotaxi_fleet_lower_bound,Waymo,2025,1500,vehicles,https://www.techspot.com/news/108410-tesla-robotaxis-launch-austin-420-invite-only-service.html,0.7,Июнь 2025: более 1500 беспилотных машин в нескольких штатах
+US,robotaxi_paid_rides_per_week,Waymo,2025,200000,rides_per_week,https://marketstory.com/data/robotaxi-tracker,0.3,"СНИППЕТ: февраль 2025, 200 тыс. поездок в неделю"
+US,robotaxi_paid_rides_per_week,Waymo,2025,250000,rides_per_week,https://marketstory.com/data/robotaxi-tracker,0.3,"СНИППЕТ: апрель 2025, 250 тыс. поездок в неделю"
+US,robotaxi_public_launch,Waymo_Atlanta,2025,1,event,https://marketstory.com/data/robotaxi-tracker,0.3,СНИППЕТ: первые поездки 24 июня 2025
+US,robotaxi_public_launch,Waymo_Austin,2025,1,event,https://marketstory.com/data/robotaxi-tracker,0.3,"СНИППЕТ: первые поездки 4 марта 2025, через Uber"
+US,robotaxi_public_launch,Waymo_Los_Angeles,2024,1,event,https://marketstory.com/data/robotaxi-tracker,0.3,СНИППЕТ: первые поездки 12 ноября 2024
+US,robotaxi_paid_launch,Waymo_One_Phoenix,2018,1,event,https://newatlas.com/automotive/waymo-one-fully-driverless-phoenix/,0.8,Запуск Waymo One в Финиксе; в каждой машине страховочный водитель
+US,robotaxi_driverless_public_launch,Waymo_Phoenix,2020,1,event,https://newatlas.com/automotive/waymo-one-fully-driverless-phoenix/,0.9,8 октября 2020 полностью беспилотные поездки открыты публике в Финиксе
+US,robotaxi_service_area,Waymo_Phoenix_Chandler,2020,50,sq_mile,https://newatlas.com/automotive/waymo-one-fully-driverless-phoenix/,0.7,Начальная зона около 50 кв. миль вокруг Чандлера
+US,robotaxi_public_launch,Waymo_San_Francisco,2024,1,event,https://marketstory.com/data/robotaxi-tracker,0.3,СНИППЕТ: первые поездки 25 июня 2024
+US,drone_delivery_expansion_plan,Wing_Walmart,2025,100,stores,https://wing.com/news/wing-and-walmart-announce-world-s-largest-drone-delivery-expansion-ever,0.7,"План добавить 100 магазинов Walmart в Атланте, Шарлотт, Хьюстоне, Орландо, Тампе"
+US,drone_delivery_fulfillment_time,Wing_Walmart,2025,19,minutes,https://wing.com/news/wing-and-walmart-announce-world-s-largest-drone-delivery-expansion-ever,0.85,Среднее время выполнения менее 19 минут; тысячи доставок в неделю
+US,drone_delivery_first_walmart,Wing_Walmart_Dallas_Fort_Worth,2023,1,event,https://wing.com/news/wing-and-walmart-announce-world-s-largest-drone-delivery-expansion-ever,0.9,Осень 2023: первая совместная локация Wing и Walmart
+US,drone_delivery_population_reach,Wing_Walmart_Dallas_Fort_Worth,2025,2000000,people,https://wing.com/news/wing-and-walmart-announce-world-s-largest-drone-delivery-expansion-ever,0.8,Июнь 2025: охват почти 2 млн человек
+US,drone_delivery_stores,Wing_Walmart_Dallas_Fort_Worth,2025,18,stores,https://wing.com/news/wing-and-walmart-announce-world-s-largest-drone-delivery-expansion-ever,0.9,Июнь 2025: 18 Supercenter в Dallas-Fort Worth
+US,robotaxi_production_ambition,Zoox_Hayward,2025,10000,vehicles_per_year,https://techxplore.com/news/2025-09-amazon-zoox-robotaxi-las-vegas.html,0.6,"Надежда производить до 10 тыс. роботакси в год; план, не факт"
+US,robotaxi_max_trip,Zoox_Las_Vegas,2025,4.8,km,https://techxplore.com/news/2025-09-amazon-zoox-robotaxi-las-vegas.html,0.85,"Самая длинная поездка около 3 миль (4,8 км), до 4 пассажиров"
+US,robotaxi_pickup_locations,Zoox_Las_Vegas,2025,5,locations,https://techxplore.com/news/2025-09-amazon-zoox-robotaxi-las-vegas.html,0.9,Пять точек посадки/высадки на Стрипе
+US,robotaxi_public_launch_free,Zoox_Las_Vegas,2025,1,event,https://techxplore.com/news/2025-09-amazon-zoox-robotaxi-las-vegas.html,0.9,"10 сентября 2025: запуск в Лас-Вегасе, поездки бесплатны первые месяцы, плата ещё не разрешена"
+US,robotaxi_fleet,Zoox_Las_Vegas_San_Francisco,2025,50,vehicles,https://techxplore.com/news/2025-09-amazon-zoox-robotaxi-las-vegas.html,0.8,"Около 50 машин в Лас-Вегасе и Сан-Франциско, большинство в Неваде"
+US,heat_pump_shipments,air_source_heat_pump_shipments,2024,4120000,units,https://www.statista.com/topics/13411/heat-pumps-in-the-united-states/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Statista/AHRI отгрузки воздух-воздух"
+US,heat_pump_subsidy,energy_efficient_home_improvement_credit_cap,2024,2000,USD_per_year,https://www.nrdc.org/stories/consumer-guide-inflation-reduction-act?gad_source=1&,0.85,Дополнительный лимит кредита на тепловые насосы в год
+US,5g_launch,first_mobile_hotspot_operator_ATT,2018,2018-12,date_month,https://www.mobileworldlive.com/verizon/verizon-stakes-5g-claim-with-mobile-launch/,0.85,Открытая страница; AT&T декабрь 2018 только hotspot select customers
+US,5g_launch,first_smartphone_operator_Verizon,2019,2019-04-03,date,https://www.mobileworldlive.com/verizon/verizon-stakes-5g-claim-with-mobile-launch/,0.9,Открытая страница; Chicago Minneapolis
+US,starlink_price,hardware_kit_beta,2020,499,USD,https://www.engadget.com/2319572/how-much-starlink-cost-2020-vs-2026/,0.9,Открытая страница
+US,starlink_price,hardware_kit_new_users,2022,599,USD,https://www.engadget.com/2319572/how-much-starlink-cost-2020-vs-2026/,0.9,Открытая страница
+US,heat_pump_subsidy,hear_rebate_heat_pump_max,2024,8000,USD,https://www.nrdc.org/stories/consumer-guide-inflation-reduction-act?gad_source=1&,0.8,"HEAR для семей с низким и средним доходом, до 8000 на насос"
+US,heat_pump_shipments,heat_pump_shipments,2023,3600000,units,https://gsr.dididigital.de/modules/energy_supply/02_market_and_industry_trends/04_heatpumps,0.85,"Отгрузки, минус 17% к 2022, несмотря на IRA"
+US,mobile_speed,median_mobile_download,2024,97,Mbps,https://thecitizenshipdesk.com/reference/internet-speed-by-country,0.3,СНИППЕТ только; Ookla full-year 2024 вторичная таблица
+US,5g_coverage,population_covered_5g,2021,94.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+US,5g_coverage,population_covered_5g,2022,97.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+US,5g_coverage,population_covered_5g,2023,96.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+US,5g_coverage,population_covered_5g,2024,96.0,percent_population,https://w3.unece.org/SDG/en/Indicator?id=234,0.9,UNECE/ITU SDG 9.c.1 открытая таблица; доля населения в зоне 5G
+US,starlink_availability,public_beta_launch,2020,2020-10,date_month,https://www.engadget.com/2319572/how-much-starlink-cost-2020-vs-2026/,0.9,Открытая страница public beta октябрь 2020
+US,solar_subsidy,residential_clean_energy_credit_itc,2024,30,percent,https://www.nrdc.org/stories/consumer-guide-inflation-reduction-act?gad_source=1&,0.85,IRA Residential Clean Energy Credit на солнечные системы и геотермальные насосы
+US,starlink_price,residential_monthly,2022,110,USD_per_month,https://www.engadget.com/2319572/how-much-starlink-cost-2020-vs-2026/,0.9,Открытая страница повышение март 2022
+US,starlink_price,residential_monthly_beta,2020,99,USD_per_month,https://www.engadget.com/2319572/how-much-starlink-cost-2020-vs-2026/,0.9,Открытая страница
+US,starlink_price,residential_monthly_limited_capacity,2023,120,USD_per_month,https://www.engadget.com/2319572/how-much-starlink-cost-2020-vs-2026/,0.85,Открытая страница; 90 USD excess capacity / 120 limited
+US,solar_price,residential_pv_benchmark_mmp,2023,2.68,USD_per_Wdc,https://www.scribd.com/document/694808952/NREL-Solar-Cost,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. NREL бенчмарк 8 кВт; для 5 кВт ориентир 13400 USD"
+US,residential_solar_additions,residential_solar_capacity_added,2023,6.8,GWdc,https://seia.org/research-resources/solar-market-insight-report-2023-year-review/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. SEIA/Wood Mackenzie жилой сегмент"
+US,residential_solar_additions,residential_solar_capacity_added,2024,4.7,GW,https://www.pv-magazine.com/2025/03/14/u-s-residential-solar-declined-31-in-2024/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. Wood Mackenzie, минус 31% к 2023"
+US,solar_price,rooftop_solar_average_install_cost,2024,20000,USD,https://www.nrdc.org/stories/consumer-guide-inflation-reduction-act?gad_source=1&,0.7,"Средняя стоимость установки на крышу около 20000, размер не уточнен"
+US,solar_additions,solar_capacity_added_total,2023,32.4,GWdc,https://seia.org/research-resources/solar-market-insight-report-2023-year-review/,0.3,"Сниппет поиска, страница не открывалась; требует проверки по первоисточнику. SEIA весь рынок"
+US,starlink_subscribers,subscribers_mid2025_over,2025,2000000,subscribers,https://techblog.comsoc.org/2025/12/30/starlink-doubles-subscriber-base-expands-to-to-42-new-countries-territories-other-markets/,0.3,СНИППЕТ только; >2 млн середина 2025 нижняя граница

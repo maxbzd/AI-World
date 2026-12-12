@@ -1,0 +1,247 @@
+city,category,item,value,unit,year,source_url,confidence,comment
+Berlin,population,total population 31 Dec,3669.5,thousand persons,2019,https://bundeswahlleiterin.de/bundestagswahlen/2021/strukturdaten/bund-99/land-11.html,1.0,official population update
+Berlin,citizenship,German citizens,2963.4,thousand persons,2019,https://bundeswahlleiterin.de/bundestagswahlen/2021/strukturdaten/bund-99/land-11.html,1.0,official population update
+Berlin,citizenship,foreigners share,19.2,percent,2019,https://bundeswahlleiterin.de/bundestagswahlen/2021/strukturdaten/bund-99/land-11.html,1.0,official population update; contradicts register figure below
+Berlin,citizenship,German citizens share,80.8,percent,2019,https://bundeswahlleiterin.de/bundestagswahlen/2021/strukturdaten/bund-99/land-11.html,0.9,derived as 100 minus 19.2
+Berlin,citizenship,registered foreign nationals,777345,persons,2019,https://en.wikipedia.org/wiki/Berlin,0.7,Einwohnerregister basis; December 2019; differs from population update
+Berlin,citizenship,foreigners share register basis,21,percent,2019,http://fr.berlin-translate.de/les-etrangers-vivant-a-berlin/,0.2,about 21 percent; secondary source
+Berlin,migration_background,German citizens with migration background,542975,persons,2019,https://en.wikipedia.org/wiki/Berlin,0.7,December 2019 register basis
+Berlin,migration_background,foreigners plus German citizens with migration background,1320320,persons,2019,https://en.wikipedia.org/wiki/Berlin,0.6,derived sum of 777345 and 542975
+Berlin,nationality,countries of origin of foreign residents,190,countries,2019,http://fr.berlin-translate.de/les-etrangers-vivant-a-berlin/,0.2,about 190 nations
+Berlin,nationality_top,Turkey,101000,persons,2019,http://fr.berlin-translate.de/les-etrangers-vivant-a-berlin/,0.2,rounded; list said to exclude refugees; may be outdated
+Berlin,nationality_top,Poland,47000,persons,2019,http://fr.berlin-translate.de/les-etrangers-vivant-a-berlin/,0.2,rounded secondary list
+Berlin,nationality_top,Italy,20000,persons,2019,http://fr.berlin-translate.de/les-etrangers-vivant-a-berlin/,0.2,rounded secondary list
+Berlin,nationality_top,Serbia,19000,persons,2019,http://fr.berlin-translate.de/les-etrangers-vivant-a-berlin/,0.2,rounded secondary list
+Berlin,nationality_top,Russia,17500,persons,2019,http://fr.berlin-translate.de/les-etrangers-vivant-a-berlin/,0.2,rounded secondary list
+Berlin,nationality_top,Bulgaria,16000,persons,2019,http://fr.berlin-translate.de/les-etrangers-vivant-a-berlin/,0.2,rounded secondary list
+Berlin,nationality_top,France,15000,persons,2019,http://fr.berlin-translate.de/les-etrangers-vivant-a-berlin/,0.2,rounded secondary list
+Berlin,nationality_top,USA,14500,persons,2019,http://fr.berlin-translate.de/les-etrangers-vivant-a-berlin/,0.2,rounded secondary list
+Berlin,nationality_top,Vietnam,14000,persons,2019,http://fr.berlin-translate.de/les-etrangers-vivant-a-berlin/,0.2,rounded secondary list
+Berlin,nationality_top,United Kingdom,11500,persons,2019,http://fr.berlin-translate.de/les-etrangers-vivant-a-berlin/,0.2,rounded secondary list
+Berlin,nationality_top,Syria at least,40000,persons,2019,https://en.wikipedia.org/wiki/Berlin,0.2,at least 40000 Syrian citizens; absent from secondary top-10 above; contradiction flagged
+Berlin,language,Arabic speakers more than,150000,persons,2019,https://en.wikipedia.org/wiki/Berlin,0.2,estimate could be higher than 150000; year not exact on page
+Berlin,migration_background,Turkish and Turkish-German residents at least,180000,persons,2019,https://en.wikipedia.org/wiki/Berlin,0.2,at least; year not exact on page
+Berlin,age_sex,age under 18 share,16.5,percent,2019,https://bundeswahlleiterin.de/bundestagswahlen/2021/strukturdaten/bund-99/land-11.html,1.0,31 Dec 2019 all residents
+Berlin,age_sex,age 25-34 share,16.7,percent,2019,https://bundeswahlleiterin.de/bundestagswahlen/2021/strukturdaten/bund-99/land-11.html,1.0,31 Dec 2019 all residents
+Berlin,age_sex,age 35-59 share,34.8,percent,2019,https://bundeswahlleiterin.de/bundestagswahlen/2021/strukturdaten/bund-99/land-11.html,1.0,31 Dec 2019 all residents
+Berlin,age_sex,age 60-74 share,14.4,percent,2019,https://bundeswahlleiterin.de/bundestagswahlen/2021/strukturdaten/bund-99/land-11.html,1.0,31 Dec 2019 all residents
+Berlin,age_sex,age 75 and over share,10.3,percent,2019,https://bundeswahlleiterin.de/bundestagswahlen/2021/strukturdaten/bund-99/land-11.html,1.0,31 Dec 2019 all residents
+Berlin,names,newborn boy name Noah,258,newborns,2019,https://www.behindthename.com/top/lists/germany-berlin/2019?sort=rank_change&direction=reverse,0.2,most popular boy name Berlin 2019; newborns not adults
+Berlin,names,newborn boy name Emil,227,newborns,2019,https://www.behindthename.com/top/lists/germany-berlin/2019?sort=rank_change&direction=reverse,0.2,second boy name; newborns
+Berlin,names,newborn girl name Emilia,239,newborns,2019,https://www.behindthename.com/top/lists/germany-berlin/2019?sort=rank_change&direction=reverse,0.2,most popular girl name Berlin 2019; newborns
+Berlin,names,newborn girl name Emma,232,newborns,2019,https://www.behindthename.com/top/lists/germany-berlin/2019?sort=rank_change&direction=reverse,0.2,second girl name; newborns
+Berlin,surnames,surname Muller share Germany,0.95,percent,,https://en.wikipedia.org/wiki/List_of_most_common_surnames_in_Europe,0.3,country level; no year given on page; no 2019 Berlin surname ranking found
+Berlin,surnames,surname Schmidt share Germany,0.69,percent,,https://en.wikipedia.org/wiki/List_of_most_common_surnames_in_Europe,0.3,country level; no year given on page
+Berlin,surnames,surname Schneider share Germany,0.40,percent,,https://en.wikipedia.org/wiki/List_of_most_common_surnames_in_Europe,0.3,country level; no year given on page
+Berlin,english,EF EPI city score Berlin,65.51,score,2019,https://www.ef.com/assetscdn/WIBIwq6RdJvcD9bc8RMd/cefcom-epi-site/reports/2019/ef-epi-2019-english.pdf,0.2,test score not share speaking English
+Berlin,english,EF EPI score Germany,63.77,score,2019,https://www.ef.com/assetscdn/WIBIwq6RdJvcD9bc8RMd/cefcom-epi-site/reports/2019/ef-epi-2019-english.pdf,0.3,country test score; rank 10 of 100
+Berlin,housing,owner-occupied share Germany,51,percent,2019,https://www.weforum.org/stories/youth/flats-houses-types-housing-europe,0.5,country level Eurostat via WEF; Berlin city much lower
+Berlin,housing,owner-occupiers share Berlin,15,percent,,https://www.businesstimes.com.sg/property/berlins-property-owning-classes-under-attack,0.3,search snippet only; year not stated in snippet
+Berlin,occupation,public and private services share of socially insured employees,32.0,percent,2020,https://bundeswahlleiterin.de/bundestagswahlen/2021/strukturdaten/bund-99/land-11.html,0.7,30 June 2020 neighbouring year; all employees not by nationality
+Berlin,occupation,trade hospitality transport share of employees,20.8,percent,2020,https://bundeswahlleiterin.de/bundestagswahlen/2021/strukturdaten/bund-99/land-11.html,0.7,30 June 2020 neighbouring year
+Berlin,occupation,manufacturing and producing sector share of employees,13.2,percent,2020,https://bundeswahlleiterin.de/bundestagswahlen/2021/strukturdaten/bund-99/land-11.html,0.7,30 June 2020 neighbouring year
+Berlin,english,share speaking English,,percent,2019,,0.0,не найдено; only EF test score found
+Berlin,language,share of foreign residents speaking German,,percent,2019,,0.0,не найдено
+Berlin,age_sex,average age by nationality,,years,2019,,0.0,не найдено
+Berlin,age_sex,share of men by nationality,,percent,2019,,0.0,не найдено
+Berlin,occupation,typical occupations by nationality,,text,2019,,0.0,не найдено at city level by nationality
+Berlin,housing,share living in own housing by nationality,,percent,2019,,0.0,не найдено
+Lisbon,citizenship,foreign residents in municipality,98841,persons,2019,https://observatorio-lisboa.eapn.pt/wp-content/uploads/an%C3%A1lise-popula%C3%A3o-estrangeira-2019.pdf,0.7,end-2019 SEF data via observatory; PDF text extraction partly garbled
+Lisbon,citizenship,foreign residents in municipality,50047,persons,2014,https://observatorio-lisboa.eapn.pt/wp-content/uploads/an%C3%A1lise-popula%C3%A3o-estrangeira-2019.pdf,0.7,baseline year outside 2018-2020 shown for change
+Lisbon,citizenship,growth of foreign residents 2014 to 2019,97.5,percent,2019,https://observatorio-lisboa.eapn.pt/wp-content/uploads/an%C3%A1lise-popula%C3%A3o-estrangeira-2019.pdf,0.7,municipality of Lisbon
+Lisbon,citizenship,foreign nationality share of city residents,17.5,percent,2019,https://geographyworlds.com/blog/lisbon-capital-city/,0.3,search snippet only; about 17.5 percent
+Lisbon,nationality_top,Brazil,16962,persons,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.2,largest foreign groups table; secondary mirror
+Lisbon,nationality_top,China,9527,persons,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.2,secondary mirror
+Lisbon,nationality_top,Nepal,7707,persons,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.2,secondary mirror
+Lisbon,nationality_top,France,7319,persons,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.2,secondary mirror
+Lisbon,nationality_top,Italy,7059,persons,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.2,secondary mirror
+Lisbon,nationality_top,Bangladesh,4707,persons,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.2,secondary mirror
+Lisbon,nationality_top,Spain,4444,persons,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.2,secondary mirror
+Lisbon,nationality_top,Germany,3806,persons,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.2,secondary mirror
+Lisbon,nationality_top,India,3260,persons,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.2,secondary mirror
+Lisbon,nationality_top,Angola,2722,persons,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.2,secondary mirror
+Lisbon,nationality_top,United Kingdom,2683,persons,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.2,secondary mirror
+Lisbon,nationality_top,Cabo Verde,2670,persons,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.2,secondary mirror
+Lisbon,nationality_top,Brazil share of foreign residents,17.16,percent,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.4,derived 16962 of 98841 foreign residents
+Lisbon,nationality_top,China share of foreign residents,9.64,percent,2019,https://please.untaint.us?url=https%3A%2F%2Fencyclopedia.thefreedictionary.com%2FLisboa%23cite_note-Carvalho2007-60,0.4,derived 9527 of 98841 foreign residents
+Lisbon,citizenship,foreign residents in Portugal,590348,persons,2019,https://portugal.gov.pt/gc22/comunicacao/noticias/populacao-estrangeira-residente-em-portugal-aumenta-pelo-quarto-ano-consecutivo,0.5,country level SEF RIFA 2019 end-2019
+Lisbon,nationality_top,Brazilians in Portugal,151304,persons,2019,https://portugal.gov.pt/gc22/comunicacao/noticias/populacao-estrangeira-residente-em-portugal-aumenta-pelo-quarto-ano-consecutivo,0.5,country level
+Lisbon,nationality_top,Brazilian share of foreign residents in Portugal,25.6,percent,2019,https://portugal.gov.pt/gc22/comunicacao/noticias/populacao-estrangeira-residente-em-portugal-aumenta-pelo-quarto-ano-consecutivo,0.5,country level
+Lisbon,citizenship,share of Portugal foreigners in Lisbon Faro Setubal districts,68.6,percent,2019,https://portugal.gov.pt/gc22/comunicacao/noticias/populacao-estrangeira-residente-em-portugal-aumenta-pelo-quarto-ano-consecutivo,0.5,three districts together 405089 people; not city only
+Lisbon,population,municipality census population,545796,persons,2021,http://citypopulation.de/en/portugal/lisboa/admin/1711106__lisboa/,0.5,Census 2021 outside 2018-2020; no 2019 municipal total opened; INE via CityPopulation
+Lisbon,citizenship,Portuguese citizens census,490463,persons,2021,http://citypopulation.de/en/portugal/lisboa/admin/1711106__lisboa/,0.5,Census 2021 outside preferred years
+Lisbon,citizenship,EU citizens census,12412,persons,2021,http://citypopulation.de/en/portugal/lisboa/admin/1711106__lisboa/,0.5,Census 2021
+Lisbon,citizenship,citizens of American countries census,18514,persons,2021,http://citypopulation.de/en/portugal/lisboa/admin/1711106__lisboa/,0.5,Census 2021
+Lisbon,citizenship,citizens of Asia and Oceania census,13509,persons,2021,http://citypopulation.de/en/portugal/lisboa/admin/1711106__lisboa/,0.5,Census 2021
+Lisbon,population,born in Portugal census,453998,persons,2021,http://citypopulation.de/en/portugal/lisboa/admin/1711106__lisboa/,0.5,Census 2021 country of birth
+Lisbon,population,born in Africa census,29292,persons,2021,http://citypopulation.de/en/portugal/lisboa/admin/1711106__lisboa/,0.5,Census 2021 country of birth
+Lisbon,names,newborn girl name Maria Portugal,5198,newborns,2019,https://nomesportugueses.blogspot.com/2019/12/os-nomes-mais-populares-de-2019-em.html,0.3,country level Jan to early Dec 2019; newborns
+Lisbon,names,newborn girl name Leonor Portugal,1451,newborns,2019,https://nomesportugueses.blogspot.com/2019/12/os-nomes-mais-populares-de-2019-em.html,0.3,country level newborns
+Lisbon,names,newborn boy name Francisco Portugal,1618,newborns,2019,https://nomesportugueses.blogspot.com/2019/12/os-nomes-mais-populares-de-2019-em.html,0.3,country level newborns
+Lisbon,names,newborn boy name Joao Portugal,1544,newborns,2019,https://nomesportugueses.blogspot.com/2019/12/os-nomes-mais-populares-de-2019-em.html,0.3,country level newborns; Joao with tilde in source
+Lisbon,surnames,surname Silva share Portugal,9.44,percent,,https://pt.wikipedia.org/wiki/Lista_dos_cem_apelidos_mais_frequentes_em_Portugal,0.2,SPIE list; references 2013; people often have several surnames so shares sum over 100
+Lisbon,surnames,surname Santos share Portugal,5.96,percent,,https://pt.wikipedia.org/wiki/Lista_dos_cem_apelidos_mais_frequentes_em_Portugal,0.2,SPIE list; old data; no 2019 ranking found
+Lisbon,surnames,surname Ferreira share Portugal,5.25,percent,,https://pt.wikipedia.org/wiki/Lista_dos_cem_apelidos_mais_frequentes_em_Portugal,0.2,SPIE list; old data
+Lisbon,english,EF EPI city score Lisbon,64.50,score,2019,https://www.ef.com/assetscdn/WIBIwq6RdJvcD9bc8RMd/cefcom-epi-site/reports/2019/ef-epi-2019-english.pdf,0.2,test score not share speaking English
+Lisbon,english,EF EPI score Portugal,63.14,score,2019,https://www.ef.com/assetscdn/WIBIwq6RdJvcD9bc8RMd/cefcom-epi-site/reports/2019/ef-epi-2019-english.pdf,0.3,country test score rank 12
+Lisbon,occupation,employment total Portugal,4789.9,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country level INE via PORDATA; not by nationality
+Lisbon,occupation,manufacturing employment Portugal,831.0,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country level
+Lisbon,occupation,wholesale and retail trade employment Portugal,707.8,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country level
+Lisbon,occupation,accommodation and food service employment Portugal,323.6,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country level
+Lisbon,occupation,health and social work employment Portugal,472.6,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country level
+Lisbon,housing,owner-occupied share Portugal,74.7,percent,2017,https://www.housingagency.ie/wp-content/uploads/2026/05/2020-WP-2-Residential-Satisfaction-in-Ireland-by-Housing-Tenure-2019-ENHR-Working-Paper-.pdf,0.3,search snippet only; 2017 Eurostat table outside preferred years; no 2019 city figure opened
+Lisbon,age_sex,average age of foreign residents,,years,2019,,0.0,не найдено
+Lisbon,age_sex,share of men among foreign residents,,percent,2019,,0.0,не найдено; observatory PDF extraction garbled on sex split
+Lisbon,occupation,typical occupations by nationality,,text,2019,,0.0,не найдено at city level by nationality
+Lisbon,housing,share living in own housing by nationality,,percent,2019,,0.0,не найдено
+Lisbon,language,share of foreign residents speaking Portuguese,,percent,2019,,0.0,не найдено; Brazilians native Portuguese speakers by origin but no measured share opened
+Lisbon,english,share speaking English,,percent,2019,,0.0,не найдено; only EF test score found
+Tokyo,population,total population Tokyo-to October,13920663,persons,2019,https://Www.mdpi.com/2071-1050/13/11/5786,0.7,October 2019; prefecture not 23 wards only
+Tokyo,citizenship,foreign residents 1 Jan,551683,persons,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,1.0,Tokyo Metropolitan Government Basic Resident Register
+Tokyo,citizenship,foreigners share,3.96,percent,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,0.8,derived 551683 of 13920663; Jan vs Oct date mismatch
+Tokyo,citizenship,Japanese citizens share,96.04,percent,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,0.8,derived as 100 minus 3.96
+Tokyo,nationality_top,China,213767,persons,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,1.0,1 Jan 2019 official
+Tokyo,nationality_top,Republic of Korea,92418,persons,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,1.0,1 Jan 2019 official
+Tokyo,nationality_top,Vietnam,36227,persons,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,1.0,1 Jan 2019 official
+Tokyo,nationality_top,Philippines,33219,persons,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,1.0,1 Jan 2019 official
+Tokyo,nationality_top,Nepal,27290,persons,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,1.0,1 Jan 2019 official
+Tokyo,nationality_top,Taiwan,19726,persons,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,1.0,Taiwan counted separately from China since Jan 2017
+Tokyo,nationality_top,USA,18508,persons,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,1.0,1 Jan 2019 official
+Tokyo,nationality_top,India,12130,persons,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,1.0,1 Jan 2019 official
+Tokyo,nationality_top,Myanmar,10395,persons,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,1.0,1 Jan 2019 official
+Tokyo,nationality_top,Thailand,8101,persons,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,1.0,1 Jan 2019 official
+Tokyo,nationality_top,others,79902,persons,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,1.0,all other nationalities combined
+Tokyo,nationality_top,China share of foreign residents,38.75,percent,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,0.9,derived 213767 of 551683
+Tokyo,nationality_top,Korea share of foreign residents,16.75,percent,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,0.9,derived 92418 of 551683
+Tokyo,nationality_top,Vietnam share of foreign residents,6.57,percent,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,0.9,derived 36227 of 551683
+Tokyo,nationality_top,Philippines share of foreign residents,6.02,percent,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,0.9,derived 33219 of 551683
+Tokyo,nationality_top,Nepal share of foreign residents,4.95,percent,2019,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,0.9,derived 27290 of 551683
+Tokyo,citizenship,foreign residents 1 Jan,577329,persons,2020,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,0.7,neighbouring year in same official CSV
+Tokyo,citizenship,foreign residents 1 Jan,521500,persons,2018,https://www.toukei.metro.tokyo.lg.jp/tnenkan/2019/tn19qv020400.csv,0.7,neighbouring year in same official CSV
+Tokyo,citizenship,foreign nationals in Japan more than,2820000,persons,2019,https://pmc.ncbi.nlm.nih.gov/articles/PMC7713363/,0.5,country level Ministry of Justice via article; over 2.82 million
+Tokyo,citizenship,foreign share of Japan population,2.24,percent,2019,https://pmc.ncbi.nlm.nih.gov/articles/PMC7713363/,0.5,country level
+Tokyo,nationality_top,Chinese in Japan,790000,persons,2019,https://pmc.ncbi.nlm.nih.gov/articles/PMC7713363/,0.5,country level about 0.79 million
+Tokyo,nationality_top,Koreans in Japan,450000,persons,2019,https://pmc.ncbi.nlm.nih.gov/articles/PMC7713363/,0.5,country level about 0.45 million
+Tokyo,nationality_top,Vietnamese in Japan,370000,persons,2019,https://pmc.ncbi.nlm.nih.gov/articles/PMC7713363/,0.5,country level about 0.37 million
+Tokyo,names,newborn boy name Ren rank Japan,1,rank,2019,https://www.fun-japan.jp/en/articles/12564,0.2,country level most popular boy name 2019; newborns
+Tokyo,names,newborn girl name Himari rank Japan,1,rank,2019,https://www.fun-japan.jp/en/articles/12564,0.2,tied first with Haruka and Hinata readings; newborns
+Tokyo,surnames,surname Sato bearers Japan,1798000,persons,,https://www.fun-japan.jp/en/articles/12564,0.2,page ranking data as of Oct 2026; no 2019 surname ranking found; outside period
+Tokyo,surnames,surname Suzuki bearers Japan,1745000,persons,,https://www.fun-japan.jp/en/articles/12564,0.2,ranking as of Oct 2026 on page; outside period
+Tokyo,surnames,surname Takahashi bearers Japan,1361000,persons,,https://www.fun-japan.jp/en/articles/12564,0.2,ranking as of Oct 2026 on page; outside period
+Tokyo,english,EF EPI city score Tokyo,52.58,score,2019,https://www.ef.com/assetscdn/WIBIwq6RdJvcD9bc8RMd/cefcom-epi-site/reports/2019/ef-epi-2019-english.pdf,0.2,test score not share speaking English
+Tokyo,english,EF EPI score Japan,51.51,score,2019,https://www.ef.com/assetscdn/WIBIwq6RdJvcD9bc8RMd/cefcom-epi-site/reports/2019/ef-epi-2019-english.pdf,0.3,country test score rank 53
+Tokyo,language,foreign psychiatric patients unable to speak Japanese,22.9,percent,2019,https://pmc.ncbi.nlm.nih.gov/articles/PMC7713363/,0.2,clinical sample Keihin 2016-2019; not general foreign population
+Tokyo,age_sex,average age of foreign residents,,years,2019,,0.0,не найдено
+Tokyo,age_sex,share of men by nationality,,percent,2019,,0.0,не найдено in opened official table
+Tokyo,occupation,typical occupations by nationality,,text,2019,,0.0,не найдено at Tokyo level by nationality
+Tokyo,housing,share living in own housing Tokyo,,percent,2019,,0.0,не найдено for 2019 in opened pages
+Tokyo,housing,share living in own housing by nationality,,percent,2019,,0.0,не найдено
+Tokyo,language,share of foreign residents speaking Japanese,,percent,2019,,0.0,не найдено for general population
+Tokyo,english,share speaking English,,percent,2019,,0.0,не найдено; only EF test score found
+Kyiv,population,present population 1 Dec,2966278,persons,2019,https://www.ukrstat.gov.ua/operativ/operativ2019/ds/kn/kn_e/kn1119_e.html,1.0,Ukrstat city of Kyiv
+Kyiv,population,resident population 1 Dec,2924971,persons,2019,https://www.ukrstat.gov.ua/operativ/operativ2019/ds/kn/kn_e/kn1119_e.html,1.0,Ukrstat city of Kyiv
+Kyiv,population,average present population Jan-Nov,2958549,persons,2019,https://www.ukrstat.gov.ua/operativ/operativ2019/ds/kn/kn_e/kn1119_e.html,1.0,Ukrstat
+Kyiv,nationality_top,ethnic Ukrainians share,82.2,percent,2001,https://en.wikipedia.org/wiki/Kyiv,0.5,2001 census; last Ukrainian census; no 2019 ethnic census found
+Kyiv,nationality_top,ethnic Russians share,13.1,percent,2001,https://en.wikipedia.org/wiki/Kyiv,0.5,2001 census 337300 persons
+Kyiv,nationality_top,Jews share,0.7,percent,2001,https://en.wikipedia.org/wiki/Kyiv,0.5,2001 census 17900 persons
+Kyiv,nationality_top,Belarusians share,0.6,percent,2001,https://en.wikipedia.org/wiki/Kyiv,0.5,2001 census 16500 persons
+Kyiv,nationality_top,Poles share,0.3,percent,2001,https://en.wikipedia.org/wiki/Kyiv,0.5,2001 census 6900 persons
+Kyiv,nationality_top,Armenians share,0.2,percent,2001,https://en.wikipedia.org/wiki/Kyiv,0.5,2001 census 4900 persons
+Kyiv,nationality_top,Azerbaijanis share,0.1,percent,2001,https://en.wikipedia.org/wiki/Kyiv,0.5,2001 census 2600 persons
+Kyiv,nationality_top,Tatars share,0.1,percent,2001,https://en.wikipedia.org/wiki/Kyiv,0.5,2001 census 2500 persons
+Kyiv,nationality_top,Georgians share,0.1,percent,2001,https://en.wikipedia.org/wiki/Kyiv,0.5,2001 census 2400 persons
+Kyiv,nationality_top,Moldovans share,0.1,percent,2001,https://en.wikipedia.org/wiki/Kyiv,0.5,2001 census 1900 persons
+Kyiv,nationality_top,ethnic Ukrainian share IRI study,94,percent,2015,https://en.wikipedia.org/wiki/Kyiv,0.2,2015 survey outside preferred years; contradicts 2001 census due to method and change
+Kyiv,nationality_top,ethnic Russian share IRI study,5,percent,2015,https://en.wikipedia.org/wiki/Kyiv,0.2,2015 survey; show both with 2001 census
+Kyiv,language,native language Ukrainian share,75,percent,2001,https://en.wikipedia.org/wiki/Kyiv,0.5,approx 75 percent 2001 census
+Kyiv,language,native language Russian share,25,percent,2001,https://en.wikipedia.org/wiki/Kyiv,0.5,approx 25 percent 2001 census
+Kyiv,language,home language Ukrainian share,27,percent,2015,https://en.wikipedia.org/wiki/Kyiv,0.2,2015 IRI study outside preferred years
+Kyiv,language,home language Russian share,32,percent,2015,https://en.wikipedia.org/wiki/Kyiv,0.2,2015 IRI study
+Kyiv,language,home language Ukrainian and Russian equally share,40,percent,2015,https://en.wikipedia.org/wiki/Kyiv,0.2,2015 IRI study
+Kyiv,language,Kyivans calling Ukrainian native language,73.25,percent,2019,https://ouci.dntb.gov.ua/en/works/ldEP0Nm9/,0.5,survey of 400 Kyivans aged 18-65 in 2019
+Kyiv,language,speak mostly or only Ukrainian with relatives Ukraine,46,percent,2019,https://kiis.com.ua?lang=eng&cat=reports&page=4&t=10,0.5,country level KIIS Feb-Mar 2019
+Kyiv,language,speak mostly or only Russian with relatives Ukraine,28.1,percent,2019,https://kiis.com.ua?lang=eng&cat=reports&page=4&t=10,0.5,country level KIIS 2019
+Kyiv,language,speak Ukrainian and Russian equally Ukraine,24.9,percent,2019,https://kiis.com.ua?lang=eng&cat=reports&page=4&t=10,0.5,country level KIIS 2019
+Kyiv,citizenship,foreigners with permanent residence permits Ukraine,280872,persons,2019,https://www.promoteukraine.org/ukraine-as-a-second-home-just-a-few-statistics-and-personal-stories-of-foreigners-in-ukraine/,0.3,country level September 2019 media compilation
+Kyiv,citizenship,foreigners with temporary residence permits Ukraine,114394,persons,2019,https://www.promoteukraine.org/ukraine-as-a-second-home-just-a-few-statistics-and-personal-stories-of-foreigners-in-ukraine/,0.3,country level September 2019
+Kyiv,citizenship,foreigners with residence permits total Ukraine,395266,persons,2019,https://www.promoteukraine.org/ukraine-as-a-second-home-just-a-few-statistics-and-personal-stories-of-foreigners-in-ukraine/,0.3,derived sum permanent plus temporary; almost 400000 on page
+Kyiv,names,newborn boy name Matviy share Lviv,7.09,percent,2019,https://www.behindthename.com/top/lists/ukraine-lviv/2019?display=max&sort=rank&direction=reverse,0.2,Lviv not Kyiv; regional proxy; newborns
+Kyiv,names,newborn boy name Maksym share Lviv,6.56,percent,2019,https://www.behindthename.com/top/lists/ukraine-lviv/2019?display=max&sort=rank&direction=reverse,0.2,Lviv proxy newborns
+Kyiv,names,newborn girl name Sofiya share Lviv,8.06,percent,2019,https://www.behindthename.com/top/lists/ukraine-lviv/2019?display=max&sort=rank&direction=reverse,0.2,Lviv proxy newborns
+Kyiv,names,newborn girl name Anna share Lviv,6.64,percent,2019,https://www.behindthename.com/top/lists/ukraine-lviv/2019?display=max&sort=rank&direction=reverse,0.2,Lviv proxy newborns
+Kyiv,surnames,surname Melnyk bearers Ukraine,107878,persons,2013,https://en.wikipedia.org/wiki/ukrainian_surname,0.2,Ridni data 2011-2013 country level; no 2019 ranking found
+Kyiv,surnames,surname Shevchenko bearers Ukraine,106340,persons,2013,https://en.wikipedia.org/wiki/ukrainian_surname,0.2,Ridni 2011-2013; Kyiv among predominant regions
+Kyiv,surnames,surname Kovalenko bearers Ukraine,88632,persons,2013,https://en.wikipedia.org/wiki/ukrainian_surname,0.2,Ridni 2011-2013; Kyiv among predominant regions
+Kyiv,english,EF EPI city score Kyiv,53.51,score,2019,https://www.ef.com/assetscdn/WIBIwq6RdJvcD9bc8RMd/cefcom-epi-site/reports/2019/ef-epi-2019-english.pdf,0.2,listed as Kiev; test score not share speaking English
+Kyiv,english,EF EPI score Ukraine,52.13,score,2019,https://www.ef.com/assetscdn/WIBIwq6RdJvcD9bc8RMd/cefcom-epi-site/reports/2019/ef-epi-2019-english.pdf,0.3,country test score rank 49
+Kyiv,occupation,employed population city of Kyiv total,1379.9,thousand persons,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,Ukrstat aged 15-70; not by nationality
+Kyiv,occupation,wholesale retail trade and vehicle repair employment Kyiv,374.9,thousand persons,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,Ukrstat city of Kyiv
+Kyiv,occupation,industry employment Kyiv,103.8,thousand persons,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,Ukrstat city of Kyiv
+Kyiv,occupation,education employment Kyiv,120.0,thousand persons,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,Ukrstat city of Kyiv
+Kyiv,occupation,professional scientific technical employment Kyiv,117.4,thousand persons,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,Ukrstat city of Kyiv
+Kyiv,occupation,information and communication employment Kyiv,95.5,thousand persons,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,Ukrstat city of Kyiv
+Kyiv,occupation,public administration and defence employment Kyiv,95.4,thousand persons,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,Ukrstat city of Kyiv
+Kyiv,housing,citizens owning homes Ukraine,95,percent,2021,https://euromaidanpress.com/2021/04/14/become-a-true-homeowner-and-update-your-own-condo-building-a-cultural-shift-going-unnoticed-in-ukraine/,0.2,country level 2021 article outside preferred years; no 2019 Kyiv figure opened
+Kyiv,housing,rented housing share Ukraine,6.7,percent,2021,https://euromaidanpress.com/2021/04/14/become-a-true-homeowner-and-update-your-own-condo-building-a-cultural-shift-going-unnoticed-in-ukraine/,0.2,country level 2021 article
+Kyiv,citizenship,foreign citizens share in Kyiv,,percent,2019,,0.0,не найдено
+Kyiv,nationality_top,top foreign nationalities in Kyiv 2019,,persons,2019,,0.0,не найдено; only ethnic census 2001 and country permits found
+Kyiv,age_sex,average age by ethnic group,,years,2019,,0.0,не найдено
+Kyiv,age_sex,share of men by ethnic group,,percent,2019,,0.0,не найдено
+Kyiv,occupation,typical occupations by ethnic group,,text,2019,,0.0,не найдено
+Kyiv,housing,share living in own housing by ethnic group,,percent,2019,,0.0,не найдено
+Kyiv,english,share speaking English,,percent,2019,,0.0,не найдено; only EF test score found
+Warsaw,population,total population,1790658,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,secondary compilation citing official data; 31 Dec 2019 context
+Warsaw,nationality_top,Ukraine,14765,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,registered foreign residents; far below foreign-born estimates
+Warsaw,nationality_top,Belarus,3448,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,registered foreign residents
+Warsaw,nationality_top,Vietnam,2957,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,registered foreign residents
+Warsaw,nationality_top,Russia,1882,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,registered foreign residents
+Warsaw,nationality_top,India,1837,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,registered foreign residents
+Warsaw,nationality_top,France,1080,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,registered foreign residents
+Warsaw,nationality_top,China,1000,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,registered foreign residents rounded
+Warsaw,nationality_top,Italy,891,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,registered foreign residents
+Warsaw,nationality_top,Turkey,845,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,registered foreign residents
+Warsaw,nationality_top,United Kingdom,818,persons,2019,https://www.dejavu.org/cgi-bin/get.cgi?ver=95&url=http://web.archive.org%2Fweb%2F20200617011229%2Fhttps%3A%2F%2Fen.wikipedia.org%2Fwiki%2FWarsaw,0.3,search snippet only; foreign residents 6 June 2019 list
+Warsaw,nationality_top,Germany,760,persons,2019,https://www.dejavu.org/cgi-bin/get.cgi?ver=95&url=http://web.archive.org%2Fweb%2F20200617011229%2Fhttps%3A%2F%2Fen.wikipedia.org%2Fwiki%2FWarsaw,0.3,search snippet only
+Warsaw,population,foreign-born residents estimate,40000,persons,2019,https://www.dejavu.org/cgi-bin/get.cgi?ver=95&url=http://web.archive.org%2Fweb%2F20200617011229%2Fhttps%3A%2F%2Fen.wikipedia.org%2Fwiki%2FWarsaw,0.3,search snippet only; estimate contradicts registered counts
+Warsaw,population,foreign-born residents high estimate,150000,persons,2019,https://www.dejavu.org/cgi-bin/get.cgi?ver=95&url=http://web.archive.org%2Fweb%2F20200617011229%2Fhttps%3A%2F%2Fen.wikipedia.org%2Fwiki%2FWarsaw,0.3,search snippet only; some estimates 60000 to 150000
+Warsaw,nationality_top,Ukrainian registered residents share of city population,0.82,percent,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.4,derived 14765 of 1790658
+Warsaw,age_sex,females per 100 males,117,women per 100 men,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,31 Dec 2019 all residents
+Warsaw,age_sex,males,824339,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,all residents
+Warsaw,age_sex,females,966319,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,all residents
+Warsaw,age_sex,male share,46.04,percent,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.4,derived 824339 of 1790658
+Warsaw,age_sex,pre-working age share,18.3,percent,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,economic age groups
+Warsaw,age_sex,working age share,57.3,percent,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,economic age groups
+Warsaw,age_sex,post-working age share,24.4,percent,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,economic age groups
+Warsaw,age_sex,age 0-17,327772,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,all residents
+Warsaw,age_sex,age 18-64,1092934,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,all residents
+Warsaw,age_sex,age 65 and over,369952,persons,2019,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,all residents
+Warsaw,age_sex,median age Warszawski stoleczny region,40.8,years,2019,https://data.pispace.eu/regions/warszawski-stoeczny/regional-median-age,0.3,search snippet only; region not city proper
+Warsaw,population,census population,1860281,persons,2021,https://citypopulation.de/en/poland/mazowieckie/powiat_m_st_warszawa/1465011__warszawa/,0.5,Census 2021 outside preferred years; GUS via CityPopulation
+Warsaw,citizenship,Polish citizens census,1839073,persons,2021,https://citypopulation.de/en/poland/mazowieckie/powiat_m_st_warszawa/1465011__warszawa/,0.5,Census 2021
+Warsaw,citizenship,other citizenship census,21160,persons,2021,https://citypopulation.de/en/poland/mazowieckie/powiat_m_st_warszawa/1465011__warszawa/,0.5,Census 2021; much lower than foreign-born estimates
+Warsaw,population,born in Poland census,1803077,persons,2021,https://citypopulation.de/en/poland/mazowieckie/powiat_m_st_warszawa/1465011__warszawa/,0.5,Census 2021 country of birth
+Warsaw,population,born in other country census,55836,persons,2021,https://citypopulation.de/en/poland/mazowieckie/powiat_m_st_warszawa/1465011__warszawa/,0.5,Census 2021 country of birth
+Warsaw,names,newborn boy name Antoni Poland,8550,newborns,2019,https://akademiaporodu.pl/lifestyle/najpopularniejsze-imiona-2019/,0.3,country level Ministry data via article; newborns
+Warsaw,names,newborn boy name Jan Poland,8032,newborns,2019,https://akademiaporodu.pl/lifestyle/najpopularniejsze-imiona-2019/,0.3,country level newborns
+Warsaw,names,newborn girl name Zuzanna Poland,8456,newborns,2019,https://akademiaporodu.pl/lifestyle/najpopularniejsze-imiona-2019/,0.3,country level newborns
+Warsaw,names,newborn girl name Julia Poland,8189,newborns,2019,https://akademiaporodu.pl/lifestyle/najpopularniejsze-imiona-2019/,0.3,country level newborns
+Warsaw,surnames,surname Nowak bearers Poland,203980,persons,2020,https://www.careersinpoland.com/article/people-and-relations/most-common-surnames-in-poland,0.5,Ministry of Digital Affairs Jan 2020 neighbouring year country level
+Warsaw,surnames,surname Kowalski Kowalska bearers Poland,137981,persons,2020,https://www.careersinpoland.com/article/people-and-relations/most-common-surnames-in-poland,0.5,Jan 2020 country level
+Warsaw,surnames,surname Wisniewski Wisniewska bearers Poland,109896,persons,2020,https://www.careersinpoland.com/article/people-and-relations/most-common-surnames-in-poland,0.5,Jan 2020; diacritics in source
+Warsaw,english,EF EPI city score Warsaw,64.68,score,2019,https://www.ef.com/assetscdn/WIBIwq6RdJvcD9bc8RMd/cefcom-epi-site/reports/2019/ef-epi-2019-english.pdf,0.2,test score not share speaking English
+Warsaw,english,EF EPI score Poland,63.76,score,2019,https://www.ef.com/assetscdn/WIBIwq6RdJvcD9bc8RMd/cefcom-epi-site/reports/2019/ef-epi-2019-english.pdf,0.3,country test score rank 11
+Warsaw,occupation,trade and motor vehicle repair employment share,21.8,percent,2020,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,August 2020 neighbouring year; all employees not by nationality
+Warsaw,occupation,transport and storage employment share,20.8,percent,2020,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,August 2020
+Warsaw,occupation,industry employment share,17.3,percent,2020,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,August 2020
+Warsaw,occupation,information and communication employment share,10.2,percent,2020,https://www.labour-in-a-single-shot.net/en/workshops-II/warsaw/,0.5,August 2020
+Warsaw,citizenship,legal foreign residents in Poland,423000,persons,2020,https://www.careersinpoland.com/article/news/more-foreign-residents-in-poland-in-2019,0.3,beginning 2020 Office for Foreigners via media; excludes visa and visa-free stays
+Warsaw,nationality_top,Ukrainians in Poland,214700,persons,2019,https://www.careersinpoland.com/article/news/more-foreign-residents-in-poland-in-2019,0.3,country level legal residents
+Warsaw,nationality_top,Belarusians in Poland,25600,persons,2019,https://www.careersinpoland.com/article/news/more-foreign-residents-in-poland-in-2019,0.3,country level legal residents
+Warsaw,citizenship,issued permits Mazowieckie voivodeship,117000,permits,2019,https://www.careersinpoland.com/article/news/more-foreign-residents-in-poland-in-2019,0.3,region containing Warsaw; not city only
+Warsaw,housing,owner-occupied share Poland,84.2,percent,2017,https://www.housingagency.ie/wp-content/uploads/2026/05/2020-WP-2-Residential-Satisfaction-in-Ireland-by-Housing-Tenure-2019-ENHR-Working-Paper-.pdf,0.3,search snippet only; 2017 Eurostat table outside preferred years
+Warsaw,age_sex,average age of Ukrainian residents,,years,2019,,0.0,не найдено
+Warsaw,age_sex,share of men among Ukrainian residents,,percent,2019,,0.0,не найдено
+Warsaw,occupation,typical occupations of Ukrainian residents,,text,2019,,0.0,не найдено in opened 2019 sources
+Warsaw,housing,share of foreign residents living in own housing,,percent,2019,,0.0,не найдено
+Warsaw,language,share of Ukrainian residents speaking Polish,,percent,2019,,0.0,не найдено
+Warsaw,english,share speaking English,,percent,2019,,0.0,не найдено; only EF test score found
