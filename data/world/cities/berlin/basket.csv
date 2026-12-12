@@ -1,0 +1,193 @@
+key,unit,priority,tier,price_local,low_local,high_local,year,source_url,source_name,confidence,note
+alcohol_evening,evening,core,standard,7.0,5.8,8.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.4,"Berlin snapshot 7 September 2019, row “Domestic Beer (0.5 liter draught)”. Two half-litre drinks, calculated as 2 × the displayed prices."
+apartment_buy_1br,apartment,core,standard,255741.6,160024.8,293829.6,2019,https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/ibb_wohnungsmarktbericht_2019.pdf,IBB Wohnungsmarktbericht 2019,0.4,"1-bedroom benchmark, 55.2 m² size proxy from the 2018 microcensus mean for 1-person Berlin renter households (pp. 79–80). City median asking price 4633 EUR/m² × 55.2 m². Bounds use the lowest and highest district medians, Marzahn-Hellersdorf 2899 and Charlottenburg-Wilmersdorf 5323 EUR/m² (fig. 65 and text, p. 61)."
+apartment_buy_2br,apartment,core,standard,341915.4,213946.2,392837.4,2019,https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/ibb_wohnungsmarktbericht_2019.pdf,IBB Wohnungsmarktbericht 2019,0.4,"2-bedroom benchmark, 73.8 m² size proxy from the 2018 microcensus mean for 2-person Berlin renter households (pp. 79–80). City median asking price 4633 EUR/m² × 73.8 m². Bounds use the lowest and highest district medians, Marzahn-Hellersdorf 2899 and Charlottenburg-Wilmersdorf 5323 EUR/m² (fig. 65 and text, p. 61)."
+bike,item,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+car_insurance_osago_year,year,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+car_kasko_year,year,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+car_new,item,core,standard,19520.0,17000.0,28000.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “Volkswagen Golf 1.4 90 KW Trendline (Or Equivalent New Car)”. "
+car_service_visit,visit,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+car_used,item,core,standard,8990,,,2019,https://arquivo.pt/noFrame/replay/20191218113337id_/https://www.pkw.de/autokatalog/vw/golf/6,PKW.de (Arquivo.pt),0.4,"Reference German dealer asking price for a VW Golf VI 1.4 TSI Style, first registered 10/2011 (30390 km), in the 18 December 2019 snapshot. A comparable lower or upper market price was not available."
+childbirth_package,birth,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+cigarettes_pack,pack,core,standard,6.4,6.0,7.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “Cigarettes 20 Pack (Marlboro)”. "
+cinema_ticket,ticket,core,standard,10.0,9.0,14.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “Cinema, International Release, 1 Seat”. "
+cleaning_service,visit,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+clothing_outfit,set,core,standard,159.18,110.0,210.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.4,Casual two-piece outfit of jeans and mid-range trainers. Each amount sums the corresponding Numbeo prices. No shirt price was available.
+coffee_cafe,visit,core,standard,2.7,2.2,3.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “Cappuccino (regular)”. "
+concert_ticket,ticket,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+dentist_checkup_cleaning,visit,core,standard,114.3,,,2019,https://www.gesetze-im-internet.de/goz_1987/anlage_1.html,Federal dental fee schedule GOZ,0.4,"Illustrative private fee for GOZ 0010 examination plus GOZ 1040 professional cleaning of 28 teeth. At the standard multiplier: EUR 12.94 + 28 × EUR 3.62, each item computed at EUR 0.0562421 per point × 2.3. §5: https://www.gesetze-im-internet.de/goz_1987/__5.html. A comparable lower or upper market price was not available."
+dentist_filling,visit,core,standard,68.17,27.55,83.05,2019,https://www.gesetze-im-internet.de/goz_1987/anlage_1.html,Federal dental fee schedule GOZ,0.4,"Illustrative private single-surface bonded composite fee (GOZ 2060, 527 points), with simple one-surface filling (2050, 213 points) and three-surface composite (2100, 642 points) as bounds. Points × EUR 0.0562421 × 2.3. §5: https://www.gesetze-im-internet.de/goz_1987/__5.html."
+domestic_flight,ticket,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+driving_school,course,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+elderly_care_month,month,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+electrician_visit,visit,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+fast_food_meal,visit,core,standard,7.25,6.5,8.5,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “McMeal at McDonalds (or Equivalent Combo Meal)”. "
+food_delivery,order,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+foreign_passport,item,core,standard,60,37.5,,2019,https://www.buzer.de/gesetz/7923/al189956-0.htm,"Passverordnung, historical fee table",1.0,Ordinary 32-page passport for domestic applicants at least 24 years old. Lower is the fee below age 24. A comparable lower or upper market price was not available.
+fuel_week,week,core,standard,10.62,,,2019,https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/DEHeft_derivate_00063713/2150100197004.pdf,Destatis Laufende Wirtschaftsrechnungen 2019,0.4,"German national one-person household mean, including households without a car. Table 2.1 p. 42 line 35: EUR 46/month for vehicle fuels and lubricants × 12 ÷ 52. A comparable lower or upper market price was not available."
+funeral_services,event,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+furniture_set,set,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+gp_visit,visit,core,standard,21.44,,,2019,https://www.gesetze-im-internet.de/go__1982/anlage.html,Federal GOÄ,0.4,"Illustrative privately billed standard consultation and symptom-focused examination, GOÄ items 1 and 5. Each billed at EUR 10.72 (80 points × EUR 0.0582873 × 2.3), rounded per item. Multiplier and point value in §5: https://www.gesetze-im-internet.de/go__1982/__5.html. A comparable lower or upper market price was not available."
+groceries_week,week,core,standard,42.0,,,2019,https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/DEHeft_derivate_00063713/2150100197004.pdf,Destatis Laufende Wirtschaftsrechnungen 2019,0.4,"German national one-person household mean. Table 2.1 p. 42, line 4: EUR 182 per month for food and nonalcoholic drinks × 12 ÷ 52. A comparable lower or upper market price was not available."
+gym_membership_month,month,core,standard,27.18,20.0,50.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “Fitness Club, Monthly Fee for 1 Adult”. "
+haircut,visit,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+health_insurance_year,year,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+home_insurance_year,year,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+home_repair_cosmetic_m2,m2,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+home_repair_major_m2,m2,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+hospital_stay_day,day,core,standard,10,,,2019,https://www.gesetze-im-internet.de/sgb_5/__39.html,SGB V §§39 and 61,1.0,"Patient copayment for statutory insurance inpatient stay, age 18 or over, per calendar day subject to annual limits. Amount in §61: https://www.gesetze-im-internet.de/sgb_5/__61.html. A comparable lower or upper market price was not available."
+hotel_night,night,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+intercity_train_ticket,ticket,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+internet_home_month,month,core,standard,30.79,20.0,40.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “Internet (60 Mbps or More, Unlimited Data, Cable/ADSL)”. "
+kindergarten_month,month,core,standard,195.94,50.0,300.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “Preschool (or Kindergarten), Full Day, Private, Monthly for 1 Child”. Private provider. Publicly funded care is a separate category."
+lab_tests,set,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+language_course_month,month,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+laptop,item,core,standard,1249,,1499,2019,https://www.apple.com/de/newsroom/2019/07/macbook-air-and-macbook-pro-updated-for-back-to-school-season/,"Apple Germany, July 2019",0.4,"Reference mainstream portable MacBook Air, German list price including VAT. High is entry 13-inch MacBook Pro. A comparable lower or upper market price was not available."
+lawyer_consultation,hour,core,standard,190,,,2019,https://www.gesetze-im-internet.de/rvg/__34.html,German Lawyers’ Remuneration Act §34,0.4,"Initial consumer consultation statutory fee cap before VAT in the absence of a fee agreement, a per-session proxy for the requested hour. A comparable lower or upper market price was not available."
+life_insurance_year,year,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+manicure,visit,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+masters_degree_year,year,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+mattress_bed,item,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+medicine_pharmacy_basket,basket,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+mobile_plan_month,month,core,standard,14.07,8.66,21.66,2019,https://arquivo.pt/noFrame/replay/20190908110122id_/https://www.alditalk.de/,ALDI TALK Germany (Arquivo.pt),0.4,"Archived 8 September 2019 prepaid call-and-data offers M, S and L. Prices EUR 12.99, 7.99 and 19.99 per four weeks × 13 ÷ 12 to express a calendar month. Starter fees excluded."
+moving_service,move,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+mri_scan,scan,core,standard,251.8,,,2019,https://www.gesetze-im-internet.de/go__1982/anlage.html,Federal GOÄ,0.4,"Illustrative private single-joint scan, GOÄ item 5729: 2400 points × EUR 0.0582873 × 1.8, before add-ons. §5: https://www.gesetze-im-internet.de/go__1982/__5.html. A comparable lower or upper market price was not available."
+museum_ticket,ticket,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+nanny_month,month,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+notary_service,service,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+parking_month,month,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+personal_trainer_session,session,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+pet_dog_purchase,animal,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+pet_food_month,month,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+plumber_visit,visit,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+private_school_year,year,core,standard,7189.05,3000.0,12504.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “International Primary School, Yearly for 1 Child”. "
+psychologist_session,visit,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+refrigerator,item,core,standard,549,249,880,2019,https://arquivo.pt/noFrame/replay/20191229210924id_/https://www.idealo.de/preisvergleich/ProductCategory/2800.html,Idealo Germany (Arquivo.pt),0.4,"2019 advertised starting prices for Siemens KG39EVI4A standard, Bomann KG 322 budget and Siemens KI87SAD40 higher-end fridge-freezers."
+rent_1br_month,month,core,standard,576.84,500.11,811.44,2019,https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/ibb_wohnungsmarktbericht_2019.pdf,IBB Wohnungsmarktbericht 2019,0.4,"1-bedroom net cold rent proxy, 55.2 m² × citywide all-size median asking rent 10.45 EUR/m² (p. 65). Bounds use the lower and upper tercile medians of 9.06 and 14.70 EUR/m². The reference area is the 2018 microcensus Berlin mean for 1-person renter households, pp. 79–80."
+rent_2br_month,month,core,standard,771.21,668.63,1084.86,2019,https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/ibb_wohnungsmarktbericht_2019.pdf,IBB Wohnungsmarktbericht 2019,0.4,"2-bedroom net cold rent proxy, 73.8 m² × citywide all-size median asking rent 10.45 EUR/m² (p. 65). Bounds use the lower and upper tercile medians of 9.06 and 14.70 EUR/m². The reference area is the 2018 microcensus Berlin mean for 2-person renter households, pp. 79–80."
+rent_room_month,month,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+restaurant_meal,visit,core,standard,8.0,7.0,12.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “Meal, Inexpensive Restaurant”. A regular inexpensive sit-down meal for one."
+scooter_electric,item,core,standard,499.9,499,799,2019,https://arquivo.pt/noFrame/replay/20191119041703id_/https://www.mediamarkt.de/de/category/_e-scooter-698534.html,MediaMarkt Germany (Arquivo.pt),0.4,"19 November 2019 German advertised prices for three road-approved scooters: Iconbit IK-1972K Tracer, Technostar TES 200 E-Rich and Ninebot Max G30D."
+shoes,pair,core,standard,81.33,60.0,110.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “1 Pair of Nike Running Shoes (Mid-Range)”. "
+smartphone,item,core,standard,488.29,289.7,749,2019,https://arquivo.pt/noFrame/replay/20191231022153id_/https://www.idealo.de/,Idealo Germany (Arquivo.pt),0.4,"Archived 31 December 2019 offers: Samsung Galaxy S10e (standard), Samsung Galaxy A80 (low) and Apple iPhone 11 (high). Each is the advertised starting price."
+sofa,item,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+specialist_consult,visit,core,standard,20.11,,,2019,https://www.gesetze-im-internet.de/go__1982/anlage.html,Federal GOÄ,0.4,Illustrative specialist visit with detailed advice under item 3 only (150 points × EUR 0.0582873 × 2.3). §5: https://www.gesetze-im-internet.de/go__1982/__5.html. A comparable lower or upper market price was not available.
+suit_business,item,core,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+tablet,item,core,standard,379,,519,2019,https://www.apple.com/de/newsroom/2019/09/apple-introduces-new-version-of-the-most-popular-ipad-starting-at-329/,"Apple Germany, September 2019",0.4,"Reference iPad 7th generation Wi-Fi, German launch price including VAT. High is the corresponding cellular model. A comparable lower or upper market price was not available."
+taxi_ride,ride,core,standard,13.9,12.5,16.5,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.4,"Illustrative 5 km daytime ride: start charge plus 5 × per-kilometre charge, without waiting."
+television,item,core,standard,502.01,298.32,2249,2019,https://arquivo.pt/noFrame/replay/20191231022153id_/https://www.idealo.de/,Idealo Germany (Arquivo.pt),0.4,"31 December 2019 advertised starting prices: Samsung GQ-Q60R standard, Samsung RU7099 budget and Sony KD-75XG9505 premium 4K sets."
+accountant_month,month,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+addiction_rehab_month,month,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+administrative_fine,fine,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+air_conditioner_install,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+baby_equipment_set,set,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+bail_deposit,deposit,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+birthday_cake,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+birthday_party,event,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+books_purchase,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+botox_filler,procedure,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+bribe_official_service,bribe,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+bribe_traffic_police,bribe,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+business_registration_fop,registration,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+business_startup_capital,capital,extra,standard,25000,1,,2019,https://www.gesetze-im-internet.de/gmbhg/__5.html,GmbHG §§5 and 5a,0.4,"Legal minimum stated capital for a GmbH, distinct from actual startup costs. Low is the EUR 1 minimum for the separate UG form, derived from §5 whole-euro shares and §5a: https://www.gesetze-im-internet.de/gmbhg/__5a.html. A comparable lower or upper market price was not available."
+camera,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+casino_evening,evening,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+catering_event,event,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+charity_donation,donation,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+christening_party,event,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+church_donation,donation,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+church_wedding_baptism_service,service,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+consumer_loan_interest_month,month,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+cosmetics_month,month,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+dating_evening,evening,extra,standard,40.0,30.0,55.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “Meal for 2 People, Mid-range Restaurant, Three-course”. Dinner for two."
+dental_braces,course,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+dental_implant,implant,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+desktop_pc,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+diapers_baby_month,month,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+divorce_proceedings,case,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+emigration_relocation_abroad,move,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+engagement_ring,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+eye_exam_glasses,set,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+facelift,procedure,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+facial_cosmetologist,visit,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+fake_medical_certificate,document,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+flowers_bouquet,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+football_stadium_ticket,ticket,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+fraud_victim_loss,loss,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+game_console,item,extra,standard,339,319,399,2019,https://arquivo.pt/noFrame/replay/20191119044655id_/https://www.mediamarkt.de/de/category/_playstation-4-konsolen-464534.html,MediaMarkt Germany (Arquivo.pt),0.4,"19 November 2019 advertised prices: PlayStation 4 Slim 1TB, PlayStation 4 500 GB Crash Team Racing bundle, and PlayStation 4 Pro 1TB standalone."
+garden_dacha_plot,plot,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+gift_for_loved_one,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+hair_coloring,visit,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+hair_transplant,procedure,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+handbag_watch,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+headphones,item,extra,standard,179,,279,2019,https://www.apple.com/de/newsroom/2019/10/apple-reveals-new-airpods-pro-available-october-30/,"Apple Germany, October 2019",0.4,"Reference AirPods with standard charging case, high AirPods Pro. German retail list prices including VAT. A comparable lower or upper market price was not available."
+hobby_supplies,set,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+home_security_alarm,system,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+honeymoon_trip,trip,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+investment_deposit_account,account,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+it_course,course,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+ivf_cycle,cycle,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+jewelry_item,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+kitchen_appliances,set,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+laser_eye_correction,procedure,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+laser_hair_removal_course,course,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+lawyer_court_case,case,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+lost_stolen_replacement,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+marathon_race_entry,entry,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+martial_arts_month,month,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+massage_session,visit,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+mba_program,program,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+mortgage_downpayment,payment,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+musical_instrument,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+nightclub_evening,evening,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+online_course_subscription_month,month,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+organic_diet_week,week,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+parking_fine,fine,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+pedicure,visit,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+pension_fund_contribution_month,month,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+perfume,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+pet_cat_purchase,animal,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+pet_vaccination_neutering,service,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+phone_repair,service,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+physiotherapy_session,visit,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+piercing,visit,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+pilgrimage_trip,trip,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+plastic_surgery_blepharoplasty,procedure,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+plastic_surgery_breast,procedure,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+plastic_surgery_liposuction,procedure,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+plastic_surgery_rhinoplasty,procedure,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+sanatorium_stay_week,week,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+ski_trip_day,day,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+smartwatch,item,extra,standard,449,229,549,2019,https://www.apple.com/de/newsroom/2019/09/apple-unveils-apple-watch-series-5/,"Apple Germany, September 2019",0.4,"Series 5 GPS as standard, Series 3 GPS as low and Series 5 GPS + Cellular as high. German launch prices including VAT."
+software_subscription_month,month,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+spa_day,visit,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+sports_equipment,set,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+surgery_appendectomy,procedure,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+swimming_pool_month,month,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+tattoo,session,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+teeth_whitening,visit,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+theatre_ticket,ticket,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+traffic_fine,fine,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+transit_pass_month,month,extra,standard,81.0,70.0,81.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “Monthly Pass (Regular Price)”. "
+travel_insurance_trip,trip,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+tutor_hour,hour,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+tv_streaming_month,month,extra,standard,4.99,,,2019,https://www.apple.com/de/newsroom/2019/09/apple-introduces-dual-camera-iphone-11/,"Apple Germany, September 2019",0.4,"Apple TV+ German subscription launch offer, available from November 2019. A comparable lower or upper market price was not available."
+ultrasound,scan,extra,standard,26.81,,,2019,https://www.gesetze-im-internet.de/go__1982/anlage.html,Federal GOÄ,0.4,"Illustrative private scan of one organ, GOÄ item 410: 200 points × EUR 0.0582873 × 2.3, before add-ons. §5: https://www.gesetze-im-internet.de/go__1982/__5.html. A comparable lower or upper market price was not available."
+university_year_tuition,year,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+utilities_month,month,extra,standard,248.91,161.5,340.0,2019,https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin,Numbeo Berlin (Arquivo.pt),0.7,"Berlin snapshot 7 September 2019, row “Basic (Electricity, Heating, Cooling, Water, Garbage) for 85m2 Apartment”. Utility bill for the survey’s reference 85 m² apartment."
+vacation_domestic_week,week,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+vacation_egypt_week,week,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+vacation_europe_week,week,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+vacation_turkey_week,week,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+vaccination,visit,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+vet_visit,visit,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+video_game_purchase,item,extra,standard,34.99,,,2019,https://arquivo.pt/noFrame/replay/20191231022153id_/https://www.idealo.de/,Idealo Germany (Arquivo.pt),0.4,31 December 2019 reference advertised offer for FIFA 20 for PlayStation 4. A comparable lower or upper market price was not available.
+visa_schengen,item,extra,standard,60,35,,2019,https://www.legislation.gov.uk/eur/2009/810/article/16/adopted,"Schengen Visa Code, Article 16",1.0,Standard short-stay visa application fee in 2019. Low is the fee for children aged six to under twelve. Waivers and other categories apply. A comparable lower or upper market price was not available.
+vitamins_supplements_month,month,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+vocational_course,course,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+washing_machine,item,extra,standard,389,329,599,2019,https://arquivo.pt/noFrame/replay/20191119032153id_/https://www.mediamarkt.de/de/category/_waschmaschinen-459521.html,MediaMarkt Germany (Arquivo.pt),0.4,"19 November 2019 German advertised prices including VAT: Bosch WAN28121, Beko WML 81434 NPS and Siemens WM14W5FCB."
+wedding_ceremony,event,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+wedding_dress_suit,set,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+weekend_trip_carpathians,trip,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+winter_coat,item,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.
+yoga_classes_month,month,extra,standard,,,,2019,,,,No reliable 2019 Berlin price and no comparable nearby-year observation verified.

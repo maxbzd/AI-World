@@ -1,0 +1,129 @@
+# Berlin name pools. A Berlin register ranking by the 1960–2000 birth cohort was unavailable.
+# Given names use Knud Bielefeld's 2019 national weighted sample for the 1945–2000 birth
+# cohorts, which contains the target cohort. A slash-delimited spelling group contributes
+# the first spelling displayed in the source and retains the group's published rank.
+# Surnames use the national ranked list, which does not report a birth cohort or a 2019 snapshot.
+
+# source: https://www.beliebte-vornamen.de/49519-erwachsene.htm
+female = [
+  "Sabine", "Susanne", "Petra", "Monika", "Claudia",
+  "Birgit", "Andrea", "Stefanie", "Karin", "Katrin",
+  "Julia", "Anna", "Nicole", "Anja", "Gabriele",
+  "Angelika", "Martina", "Brigitte", "Heike", "Sandra",
+  "Renate", "Barbara", "Christina", "Katharina", "Christine",
+  "Kerstin", "Ursula", "Maria", "Ute", "Sarah",
+  "Marion", "Silvia", "Melanie", "Ulrike", "Bettina",
+  "Jutta", "Silke", "Tanja", "Christiane", "Elke",
+  "Nadine", "Ingrid", "Daniela", "Angela", "Jennifer",
+  "Anke", "Cornelia", "Nina", "Sonja", "Katja",
+  "Regina", "Britta", "Eva", "Annika", "Beate",
+  "Jessica", "Manuela", "Gisela", "Anne", "Lisa",
+]
+
+# source: https://www.beliebte-vornamen.de/49519-erwachsene.htm
+male = [
+  "Michael", "Thomas", "Andreas", "Peter", "Stefan",
+  "Christian", "Hans", "Klaus", "Jan", "Wolfgang",
+  "Frank", "Matthias", "Jürgen", "Alexander", "Martin",
+  "Bernd", "Markus", "Thorsten", "Uwe", "Jens",
+  "Jörg", "Ralf", "Sven", "Daniel", "Sebastian",
+  "Rainer", "Manfred", "Oliver", "Holger", "Dirk",
+  "Tobias", "Philipp", "Carsten", "Florian", "Dieter",
+  "Christoph", "Dennis", "Joachim", "Patrick", "Marc",
+  "Carl", "Andre", "Marco", "Tim", "Kai",
+  "Marcel", "Robert", "Werner", "Lars", "Rolf",
+  "Günter", "Norbert", "Lucas", "Volker", "Gerhard",
+  "Felix", "Nils", "Benjamin", "Ulrich", "Olaf",
+]
+
+# source: https://de.wikipedia.org/wiki/Liste_der_h%C3%A4ufigsten_Familiennamen_in_Deutschland
+surname = [
+  "Müller", "Schmidt", "Schneider", "Fischer", "Weber",
+  "Meyer", "Wagner", "Schulz", "Bauer", "Becker",
+  "Meier", "Hoffmann", "Koch", "Klein", "Richter",
+  "Wolf", "Schwarz", "Schäfer", "Huber", "Neumann",
+  "Maier", "Mayer", "Schröder", "Braun", "Berger",
+  "Schmid", "Zimmermann", "Schmitz", "Schmitt", "Hofmann",
+  "Krüger", "Hartmann", "Werner", "Fuchs", "Lange",
+  "Lehmann", "König", "Kaiser", "Krause", "Walter",
+  "Schulze", "Lang", "Keller", "Peters", "Herrmann",
+  "Winkler", "Frank", "Sommer", "Steiner", "Jung",
+  "Köhler", "Baumann", "Winter", "Roth", "Vogel",
+  "Scholz", "Möller", "Gruber", "Graf", "Schubert",
+  "Engel", "Schuster", "Stein", "Friedrich", "Beck",
+  "Hahn", "Lorenz", "Martin", "Peter", "Simon",
+  "Moser", "Albrecht", "Franke", "Günther", "Haas",
+  "Ludwig", "Schumacher", "Kraus", "Thomas", "Vogt",
+]
+
+# Turkish-origin community, the largest single-country origin in the 2019 Berlin register.
+# The Berlin register reports 182483 Turkish-origin residents, including 98940 Turkish nationals
+# (tables 9–10, pp. 16–18).
+# source: https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/BBHeft_derivate_00021579/SB_A01-05-00_2019h02_BE.pdf
+# Names use TÜİK's 2019 counts for Türkiye across all ages as a proxy for the Berlin community.
+# Each array begins with the 30 published national ranks. Additional names are ordered by the
+# sum of their published 2019 top-list counts in the eight cited provinces. This is a partial
+# provincial frequency ranking because names below the local publication cutoffs are absent.
+
+[minority_turkish]
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=&value1=2
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=ADANA&value1=2
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=ANKARA&value1=2
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=BURSA&value1=2
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=GAZ%C4%B0ANTEP&value1=2
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=KONYA&value1=2
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=TRABZON&value1=2
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=%C4%B0STANBUL&value1=2
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=%C4%B0ZM%C4%B0R&value1=2
+female = [
+  "Fatma", "Ayşe", "Emine", "Hatice", "Zeynep",
+  "Elif", "Meryem", "Merve", "Zehra", "Esra",
+  "Özlem", "Yasemin", "Büşra", "Sultan", "Hülya",
+  "Melek", "Dilek", "Kübra", "Rabia", "Leyla",
+  "Songül", "Sevim", "Aysel", "Fadime", "Hacer",
+  "Şerife", "Tuğba", "Havva", "Aynur", "Hanife",
+  "Sibel", "Filiz", "Derya", "Ebru", "Sevgi",
+  "Arzu", "Zeliha", "Ayşegül", "Yağmur", "Selma",
+]
+
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=&value1=1
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=ADANA&value1=1
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=ANKARA&value1=1
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=BURSA&value1=1
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=GAZ%C4%B0ANTEP&value1=1
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=KONYA&value1=1
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=TRABZON&value1=1
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=%C4%B0STANBUL&value1=1
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanIsimler&value=%C4%B0ZM%C4%B0R&value1=1
+male = [
+  "Mehmet", "Mustafa", "Ahmet", "Ali", "Hüseyin",
+  "Hasan", "Murat", "İbrahim", "Yusuf", "İsmail",
+  "Ömer", "Ramazan", "Osman", "Abdullah", "Fatih",
+  "Emre", "Halil", "Süleyman", "Hakan", "Adem",
+  "Kadir", "Mahmut", "Recep", "Furkan", "Burak",
+  "Muhammed", "Serkan", "Metin", "Salih", "Yasin",
+  "Gökhan", "Uğur", "Onur", "Orhan", "Enes",
+  "Kemal", "Mehmet ali", "Mert", "İbrahim halil", "Mevlüt",
+]
+
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanSoyIsimler&value=
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanSoyIsimler&value=ADANA
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanSoyIsimler&value=ANKARA
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanSoyIsimler&value=BURSA
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanSoyIsimler&value=GAZ%C4%B0ANTEP
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanSoyIsimler&value=KONYA
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanSoyIsimler&value=TRABZON
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanSoyIsimler&value=%C4%B0STANBUL
+# source: https://nip.tuik.gov.tr/Export/ExportExcel?name=EnCokKullanilanSoyIsimler&value=%C4%B0ZM%C4%B0R
+surname = [
+  "Yılmaz", "Kaya", "Demir", "Çelik", "Yıldız",
+  "Şahin", "Yıldırım", "Öztürk", "Aydın", "Özdemir",
+  "Arslan", "Doğan", "Kılıç", "Aslan", "Çetin",
+  "Kara", "Kurt", "Koç", "Polat", "Şimşek",
+  "Korkmaz", "Özkan", "Çakır", "Özcan", "Yavuz",
+  "Erdoğan", "Can", "Acar", "Güneş", "Aktaş",
+  "Güler", "Şen", "Ünal", "Kaplan", "Koçak",
+  "Turan", "Yalçın", "Bozkurt", "Bulut", "Yüksel",
+  "Bayram", "Avcı", "Taş", "Mutlu", "Kılınç",
+  "Çalışkan", "Yaşar", "Sarı", "Ceylan", "Ateş",
+]
