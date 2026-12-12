@@ -7,6 +7,8 @@
 # homeowner_share: share of adults living in a flat they own (city level, not national).
 
 provenance = "placeholder"
+# Surnames (top 40) and the newborn first names (born_*) of Warsaw, Berlin, London, New York, Tokyo and Lisbon come from the
+# Muse research (data/world/research/muse-night, track B block 1); adult first names and the rest are still author estimates.
 
 [[start]]
 city = "warsaw"
@@ -17,7 +19,10 @@ currency = "PLN"
 languages = { pl = [0.9, 1.0], en = [0.1, 0.65], ru = [0.0, 0.4] }
 female = ["Anna", "Katarzyna", "Małgorzata", "Agnieszka", "Barbara", "Ewa", "Krystyna", "Magdalena", "Elżbieta", "Joanna", "Maria", "Aleksandra", "Monika", "Zofia", "Marta", "Dorota", "Beata", "Natalia", "Paulina", "Karolina"]
 male = ["Piotr", "Krzysztof", "Andrzej", "Tomasz", "Paweł", "Jan", "Michał", "Marcin", "Stanisław", "Jakub", "Adam", "Marek", "Łukasz", "Grzegorz", "Mateusz", "Wojciech", "Mariusz", "Dariusz", "Rafał", "Kamil"]
-surname = ["Nowak", "Kowalski", "Wiśniewski", "Wójcik", "Kowalczyk", "Kamiński", "Lewandowski", "Zieliński", "Szymański", "Woźniak", "Dąbrowski", "Kozłowski", "Jankowski", "Mazur", "Kwiatkowski", "Krawczyk", "Piotrowski", "Grabowski", "Pawłowski", "Michalski"]
+surname = ["Nowak", "Kowalski", "Wiśniewski", "Wójcik", "Kowalczyk", "Kamiński", "Lewandowski", "Zieliński", "Szymański", "Woźniak", "Dąbrowski", "Kozłowski", "Mazur", "Jankowski", "Kwiatkowski", "Wojciechowski", "Krawczyk", "Kaczmarek", "Piotrowski", "Grabowski", "Pawłowski", "Król", "Zając", "Michalski", "Wróbel", "Wieczorek", "Jabłoński", "Nowakowski", "Majewski", "Olszewski", "Jaworski", "Malinowski", "Adamczyk", "Stępień", "Dudek", "Górski", "Nowicki", "Pawlak", "Sikora", "Witkowski"]
+# newborn names of 2019 (young skew): used for children born in the world, not for the adult founders
+born_female = ["Zuzanna", "Julia", "Zofia", "Maja", "Hanna", "Lena", "Alicja", "Maria", "Oliwia", "Amelia", "Wiktoria", "Aleksandra", "Antonina", "Laura", "Emilia", "Pola", "Marcelina", "Natalia", "Liliana", "Iga", "Helena", "Michalina", "Gabriela", "Anna", "Nadia", "Klara", "Kornelia", "Milena", "Jagoda", "Łucja"]
+born_male = ["Antoni", "Jan", "Jakub", "Aleksander", "Szymon", "Franciszek", "Filip", "Mikołaj", "Wojciech", "Adam", "Kacper", "Stanisław", "Marcel", "Leon", "Michał", "Nikodem", "Tymon", "Ignacy", "Wiktor", "Igor", "Oliwier", "Piotr", "Maksymilian", "Miłosz", "Tymoteusz", "Bartosz", "Oskar", "Mateusz", "Julian", "Dawid"]
 
 [[start]]
 city = "lisbon"
@@ -28,7 +33,10 @@ currency = "EUR"
 languages = { pt = [0.9, 1.0], en = [0.2, 0.75], es = [0.1, 0.5] }
 female = ["Maria", "Ana", "Inês", "Catarina", "Sofia", "Beatriz", "Mariana", "Joana", "Rita", "Teresa", "Marta", "Sara", "Helena", "Carolina", "Filipa", "Cláudia", "Patrícia", "Sandra", "Diana", "Raquel"]
 male = ["João", "José", "António", "Manuel", "Pedro", "Miguel", "Tiago", "Rui", "Carlos", "Nuno", "Ricardo", "Paulo", "Bruno", "André", "Diogo", "Luís", "Francisco", "Gonçalo", "Hugo", "Rafael"]
-surname = ["Silva", "Santos", "Ferreira", "Pereira", "Oliveira", "Costa", "Rodrigues", "Martins", "Jesus", "Sousa", "Fernandes", "Gonçalves", "Gomes", "Lopes", "Marques", "Alves", "Almeida", "Ribeiro", "Pinto", "Carvalho"]
+surname = ["Silva", "Santos", "Ferreira", "Pereira", "Oliveira", "Costa", "Rodrigues", "Martins", "Jesus", "Sousa", "Fernandes", "Gonçalves", "Gomes", "Lopes", "Marques", "Alves", "Almeida", "Ribeiro", "Pinto", "Carvalho", "Teixeira", "Moreira", "Correia", "Mendes", "Nunes", "Soares", "Vieira", "Monteiro", "Cardoso", "Rocha", "Neves", "Raposo", "Coelho", "Cruz", "Cunha", "Pires", "Ramos", "Reis", "Simões", "Antunes"]
+# newborn names of 2019 (young skew): used for children born in the world, not for the adult founders
+born_female = ["Maria", "Leonor", "Matilde", "Beatriz", "Carolina", "Sofia", "Alice", "Mariana", "Ana", "Benedita", "Francisca", "Margarida", "Inês", "Clara", "Lara", "Laura", "Madalena", "Vitória", "Diana", "Joana", "Eva", "Camila", "Íris", "Mafalda", "Constança", "Gabriela", "Letícia", "Bianca", "Sara", "Luana"]
+born_male = ["João", "Francisco", "Santiago", "Afonso", "Duarte", "Tomás", "Martim", "Rodrigo", "Lourenço", "Gabriel", "Miguel", "Lucas", "Pedro", "Dinis", "Vicente", "Guilherme", "Salvador", "Gonçalo", "Rafael", "Mateus", "Gustavo", "Tiago", "Diogo", "Diego", "José", "Manuel", "Henrique", "Simão", "Bernardo", "David"]
 
 [[start]]
 city = "berlin"
@@ -39,18 +47,24 @@ currency = "EUR"
 languages = { de = [0.9, 1.0], en = [0.3, 0.85], tr = [0.0, 0.2] }
 female = ["Anna", "Maria", "Sabine", "Petra", "Monika", "Claudia", "Susanne", "Andrea", "Katrin", "Julia", "Sandra", "Nicole", "Stefanie", "Christina", "Anja", "Birgit", "Heike", "Jana", "Lisa", "Sarah"]
 male = ["Michael", "Thomas", "Andreas", "Stefan", "Christian", "Markus", "Jürgen", "Frank", "Peter", "Matthias", "Daniel", "Sebastian", "Tobias", "Jan", "Florian", "Martin", "Alexander", "Lukas", "Felix", "Jonas"]
-surname = ["Müller", "Schmidt", "Schneider", "Fischer", "Weber", "Meyer", "Wagner", "Becker", "Schulz", "Hoffmann", "Schäfer", "Koch", "Bauer", "Richter", "Klein", "Wolf", "Schröder", "Neumann", "Schwarz", "Zimmermann"]
+surname = ["Müller", "Schmidt", "Schneider", "Fischer", "Weber", "Meyer", "Wagner", "Becker", "Schulz", "Hoffmann", "Koch", "Richter", "Bauer", "Schäfer", "Klein", "Wolf", "Schröder", "Neumann", "Schwarz", "Braun", "Zimmermann", "Hofmann", "Lange", "Hartmann", "Krüger", "Krause", "Lehmann", "Schmitz", "Meier", "Schmitt", "Werner", "Schmid", "Schulze", "Maier", "Herrmann", "Mayer", "Köhler", "Walter", "König", "Huber"]
+# newborn names of 2019 (young skew): used for children born in the world, not for the adult founders
+born_female = ["Emilia", "Emma", "Charlotte", "Mia", "Ella", "Mila", "Lina", "Anna", "Lea", "Lena", "Clara", "Lara", "Sophia", "Hannah", "Hanna", "Sophie", "Mira", "Ida", "Johanna", "Leonie", "Emily", "Marie", "Leni", "Paula", "Frieda", "Laura", "Nora", "Amelie", "Maria", "Lia"]
+born_male = ["Noah", "Emil", "Leon", "Elias", "Felix", "Anton", "Paul", "Maximilian", "Adam", "Oskar", "Ben", "Jonas", "Liam", "Leo", "Theodor", "Jonathan", "Jakob", "Alexander", "Theo", "Louis", "Karl", "Leonard", "Milan", "David", "Henry", "Lukas", "Luca", "Finn", "Ali", "Moritz"]
 
 [[start]]
 city = "london"
 share = 0.12
 citizenship = "GB"
-homeowner_share = 0.50
+homeowner_share = 0.47
 currency = "GBP"
 languages = { en = [0.95, 1.0], fr = [0.0, 0.4], pl = [0.0, 0.1] }
 female = ["Emily", "Charlotte", "Sophie", "Olivia", "Hannah", "Rebecca", "Laura", "Sarah", "Jessica", "Katie", "Emma", "Amy", "Lucy", "Rachel", "Claire", "Helen", "Victoria", "Joanne", "Zoe", "Georgia"]
 male = ["James", "Thomas", "Oliver", "Harry", "George", "William", "Daniel", "Matthew", "Joshua", "Luke", "Ben", "Jack", "Samuel", "Adam", "Andrew", "David", "Michael", "Paul", "Mark", "Simon"]
-surname = ["Smith", "Jones", "Taylor", "Brown", "Williams", "Wilson", "Johnson", "Davies", "Robinson", "Wright", "Thompson", "Evans", "Walker", "White", "Roberts", "Green", "Hall", "Wood", "Jackson", "Clarke"]
+surname = ["Patel", "Smith", "Jones", "Williams", "Brown", "Khan", "Shah", "Taylor", "Ahmed", "Ali", "Begum", "Singh", "Johnson", "Thomas", "Wilson", "White", "Davies", "Thompson", "Lewis", "Martin", "Harris", "Evans", "Lee", "Edwards", "Hussain", "Clarke", "King", "Green", "Wright", "Roberts", "Robinson", "Davis", "James", "Walker", "Hall", "Clark", "Jackson", "Moore", "Allen", "Baker"]
+# newborn names of 2019 (young skew): used for children born in the world, not for the adult founders
+born_female = ["Amelia", "Olivia", "Isla", "Ava", "Mia", "Isabella", "Sophia", "Grace", "Lily", "Freya", "Emily", "Ivy", "Ella", "Rosie", "Evie", "Florence", "Poppy", "Charlotte", "Willow", "Evelyn", "Elsie", "Phoebe", "Sophie", "Sienna", "Alice", "Sofia", "Ruby", "Isabelle", "Harper", "Matilda"]
+born_male = ["Muhammad", "Oliver", "George", "Noah", "Arthur", "Harry", "Leo", "Jack", "Charlie", "Oscar", "Jacob", "Henry", "Thomas", "Freddie", "Alfie", "Theo", "William", "Theodore", "Archie", "Joshua", "Alexander", "James", "Isaac", "Edward", "Lucas", "Tommy", "Finley", "Max", "Logan", "Ethan"]
 
 [[start]]
 city = "new_york"
@@ -61,7 +75,10 @@ currency = "USD"
 languages = { en = [0.9, 1.0], es = [0.0, 0.7] }
 female = ["Jennifer", "Jessica", "Ashley", "Emily", "Sarah", "Samantha", "Amanda", "Stephanie", "Nicole", "Elizabeth", "Michelle", "Lauren", "Megan", "Rachel", "Danielle", "Maria", "Christina", "Alexandra", "Olivia", "Taylor"]
 male = ["Michael", "Christopher", "Matthew", "Joshua", "David", "James", "Daniel", "Robert", "John", "Joseph", "Andrew", "Ryan", "Brandon", "Justin", "Anthony", "Kevin", "Jason", "Eric", "Steven", "Nicholas"]
-surname = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson", "Thomas", "Taylor", "Moore", "Jackson", "Lee"]
+surname = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson", "Thomas", "Taylor", "Moore", "Jackson", "Martin", "Lee", "Perez", "Thompson", "White", "Harris", "Sanchez", "Clark", "Ramirez", "Lewis", "Robinson", "Walker", "Young", "Allen", "King", "Wright", "Scott", "Torres", "Nguyen", "Hill", "Flores"]
+# newborn names of 2019 (young skew): used for children born in the world, not for the adult founders
+born_female = ["Emma", "Olivia", "Sophia", "Mia", "Isabella", "Leah", "Ava", "Chloe", "Amelia", "Charlotte", "NYC ranks 11-50", "Olivia [USA fallback rank 1]", "Emma [USA fallback rank 2]", "Ava [USA fallback rank 3]", "Sophia [USA fallback rank 4]", "Isabella [USA fallback rank 5]", "Charlotte [USA fallback rank 6]", "Amelia [USA fallback rank 7]", "Mia [USA fallback rank 8]", "Harper [USA fallback rank 9]", "Evelyn [USA fallback rank 10]", "Abigail [USA fallback rank 11]", "Emily [USA fallback rank 12]", "Ella [USA fallback rank 13]", "Elizabeth [USA fallback rank 14]", "Camila [USA fallback rank 15]", "Luna [USA fallback rank 16]", "Sofia [USA fallback rank 17]", "Avery [USA fallback rank 18]", "Mila [USA fallback rank 19]"]
+born_male = ["Liam", "Noah", "Ethan", "Jacob", "Lucas", "Aiden", "Daniel", "Michael", "David", "Matthew", "NYC ranks 11-50", "Liam [USA fallback rank 1]", "Noah [USA fallback rank 2]", "Oliver [USA fallback rank 3]", "William [USA fallback rank 4]", "Elijah [USA fallback rank 5]", "James [USA fallback rank 6]", "Benjamin [USA fallback rank 7]", "Lucas [USA fallback rank 8]", "Mason [USA fallback rank 9]", "Alexander [USA fallback rank 10]", "Ethan [USA fallback rank 11]", "Jacob [USA fallback rank 12]", "Henry [USA fallback rank 13]", "Michael [USA fallback rank 14]", "Daniel [USA fallback rank 15]", "Logan [USA fallback rank 16]", "Jackson [USA fallback rank 17]", "Sebastian [USA fallback rank 18]", "Jack [USA fallback rank 19]"]
 
 [[start]]
 city = "san_francisco"
@@ -83,4 +100,7 @@ currency = "JPY"
 languages = { ja = [0.95, 1.0], en = [0.05, 0.5] }
 female = ["Yui", "Aoi", "Hina", "Sakura", "Mio", "Rina", "Haruka", "Yuki", "Misaki", "Ayaka", "Mai", "Nanami", "Emi", "Kaori", "Yoko", "Keiko", "Naoko", "Tomoko", "Megumi", "Ayumi"]
 male = ["Haruto", "Yuto", "Sota", "Ren", "Kenta", "Takumi", "Daiki", "Shota", "Naoki", "Kazuki", "Hiroshi", "Takashi", "Kenji", "Satoshi", "Masaru", "Yuji", "Ryo", "Taro", "Kosuke", "Atsushi"]
-surname = ["Sato", "Suzuki", "Takahashi", "Tanaka", "Watanabe", "Ito", "Yamamoto", "Nakamura", "Kobayashi", "Kato", "Yoshida", "Yamada", "Sasaki", "Yamaguchi", "Matsumoto", "Inoue", "Kimura", "Hayashi", "Shimizu", "Saito"]
+surname = ["Sato", "Suzuki", "Takahashi", "Tanaka", "Watanabe", "Ito", "Nakamura", "Kobayashi", "Yamamoto", "Kato", "Yoshida", "Yamada", "Sasaki", "Yamaguchi", "Matsumoto", "Inoue", "Kimura", "Shimizu", "Hayashi", "Saito", "Yamazaki", "Nakajima", "Mori", "Abe", "Ikeda", "Hashimoto", "Ishikawa", "Yamashita", "Ogawa", "Ishii", "Hasegawa", "Goto", "Okada", "Kondo", "Maeda", "Fujita", "Endo", "Aoki", "Sakamoto", "Murakami"]
+# newborn names of 2019 (young skew): used for children born in the world, not for the adult founders
+born_female = ["Mei", "Ema", "Yui", "Mio", "Aoi", "Himari", "Tsumugi", "Akari", "Honoka", "Ichika", "Koharu", "Sana", "Rio", "Hana", "Riko", "Sara", "Hina", "Sakura", "Iroha", "Rin", "Yua", "Yuna", "Hinata", "Yuzuki", "Miyu", "Kanna", "Hikari", "Ena", "Momoka", "Kotoha"]
+born_male = ["Haruto", "Souta", "Haruki", "Minato", "Riku", "Aoto", "Yuito", "Yuuto", "Aoi", "Itsuki", "Hinata", "Souma", "Kouki", "Sousuke", "Haru", "Kaito", "Sora", "Asahi", "Kanata", "Hayato", "Yuusei", "Ren", "Ayato", "Eito", "Rikuto", "Yuuma", "Hiroto", "Ritsuki", "Haruma", "Rui"]

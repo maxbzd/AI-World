@@ -1,0 +1,829 @@
+city,category,item,value,unit,year,source_url,confidence,comment
+Ukraine,cafe,revenue,0.708,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция I оборот 77863.2 млн грн x доля малых 63.1% / 69410 малых субъектов; прокси для кафе
+Ukraine,cafe,revenue,12,mln UAH/year,2019,https://raiffeisen.ua/en/biznesu/blog/simeyniy-startap-gastro-proekt-haryok-59,0.3,единичный кейс: кафе Kharyok Харьков; план 1 млн грн/мес
+Ukraine,cafe,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,в Укрстате нет доли себестоимости по секции I
+Ukraine,cafe,rent_share,10,%,2019,https://raiffeisen.ua/en/biznesu/blog/simeyniy-startap-gastro-proekt-haryok-59,0.4,единичный кейс Kharyok; доля аренды в выручке
+Ukraine,cafe,wage_share,9.7,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция I зарплата малых 9628.6x49.3% / оборот малых; занижено т.к. оборот включает ФОП без зарплат
+Ukraine,cafe,net_margin,20,%,2019,https://raiffeisen.ua/en/biznesu/blog/simeyniy-startap-gastro-proekt-haryok-59,0.4,единичный кейс Kharyok; плановая рентабельность
+Ukraine,cafe,net_margin,-8.0,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. все предприятия; операционная рентабельность секции I; противоречит кейсу 20%
+Ukraine,cafe,startup_investment,25000-50000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Binokl Kava классическая кав'ярня; каталог 2027 г. не 2019
+Ukraine,cafe,payback_years,10-18,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Binokl Kava; месяцы
+Ukraine,cafe,employees,3.22,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция I занятые 281.7 тыс. x 79.3% / 69410 малых субъектов
+Ukraine,restaurant,revenue,0.708,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция I как для cafe; прокси
+Ukraine,restaurant,direct_cost_share,30,%,2022,http://www.l-h.cat/proves/webs/lhturisme/detallNoticia_3.aspx?fAWMkJe7v24xxypNFGhE0mfMaqazCqlgibo0Qnr5w59vsqp0j3PXZLjrRzZ5oypuGYC,0.3,универсальное правило 30/30/10 для ресторанов; не данные UA/PL 2019
+Ukraine,restaurant,rent_share,10,%,2022,http://www.l-h.cat/proves/webs/lhturisme/detallNoticia_3.aspx?fAWMkJe7v24xxypNFGhE0mfMaqazCqlgibo0Qnr5w59vsqp0j3PXZLjrRzZ5oypuGYC,0.3,универсальное правило 30/30/10; не данные UA/PL 2019
+Ukraine,restaurant,wage_share,9.7,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция I как для cafe
+Ukraine,restaurant,wage_share,30,%,2022,http://www.l-h.cat/proves/webs/lhturisme/detallNoticia_3.aspx?fAWMkJe7v24xxypNFGhE0mfMaqazCqlgibo0Qnr5w59vsqp0j3PXZLjrRzZ5oypuGYC,0.3,универсальное правило; противоречит статистике 9.7% (статистика занижена из-за ФОП)
+Ukraine,restaurant,net_margin,10,%,2022,http://www.l-h.cat/proves/webs/lhturisme/detallNoticia_3.aspx?fAWMkJe7v24xxypNFGhE0mfMaqazCqlgibo0Qnr5w59vsqp0j3PXZLjrRzZ5oypuGYC,0.3,универсальное правило 30/30/10
+Ukraine,restaurant,net_margin,-8.0,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция I; противоречит правилу 10%
+Ukraine,restaurant,startup_investment,60000-180000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Pizza Celentano Ristorante; каталог 2027 г.
+Ukraine,restaurant,startup_investment,200000-500000,EUR,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Chornomorka основной городской формат; другой бренд/формат
+Ukraine,restaurant,payback_years,12,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Pizza Celentano; от 12 мес
+Ukraine,restaurant,payback_years,36,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Chornomorka; около 36 мес
+Ukraine,restaurant,employees,3.22,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция I как для cafe
+Ukraine,hair salon,revenue,0.188,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция S микро: оборот 26092.2 млн грн x 82.0% / 113646 микро; прокси (парикмахерские 96.02 в S)
+Ukraine,hair salon,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не публикуется по секции S
+Ukraine,hair salon,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,hair salon,wage_share,4.4,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция S микро зарплата 2151.4x43.3% / оборот микро; занижено из-за ФОП
+Ukraine,hair salon,net_margin,1.5,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция S
+Ukraine,hair salon,startup_investment,8000-11000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Express Stryzhka; каталог 2027 г.
+Ukraine,hair salon,startup_investment,8000-20000,USD,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор бизнес-идей 2026: перукарня 8-20 тыс. долл.
+Ukraine,hair salon,payback_years,12-14,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Express Stryzhka
+Ukraine,hair salon,payback_years,8-14,months,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор 2026: перукарня/барбершоп
+Ukraine,hair salon,employees,1.29,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция S занятые 161.2 тыс. x 90.8% микро / 113646 микро
+Ukraine,beauty salon,revenue,0.188,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция S микро как для hair salon
+Ukraine,beauty salon,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,beauty salon,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,beauty salon,wage_share,4.4,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция S микро как для hair salon
+Ukraine,beauty salon,net_margin,1.5,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция S
+Ukraine,beauty salon,startup_investment,38500-75000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Fast Line Studio; каталог 2027 г.
+Ukraine,beauty salon,payback_years,24,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Fast Line Studio; около 24 мес
+Ukraine,beauty salon,employees,1.29,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция S микро как для hair salon
+Ukraine,corner shop,revenue,1.459,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция G оборот 4345851.2 млн грн x 27.9% / 830823 малых; прокси (вся торговля G)
+Ukraine,corner shop,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено; в торговле выручка включает покупную стоимость товаров
+Ukraine,corner shop,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,corner shop,wage_share,3.2,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция G зарплата малых 133385.9x29.4% / оборот малых; занижено из-за ФОП
+Ukraine,corner shop,net_margin,12.2,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция G; операционная рентабельность
+Ukraine,corner shop,startup_investment,80000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Fora от 80000 долл.; каталог 2027 г.
+Ukraine,corner shop,payback_years,24-36,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Fora
+Ukraine,corner shop,employees,2.01,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция G занятые 2385.3 тыс. x 70.0% / 830823 малых
+Ukraine,grocery store,revenue,1.459,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция G как для corner shop
+Ukraine,grocery store,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,grocery store,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,grocery store,wage_share,3.2,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция G как для corner shop
+Ukraine,grocery store,net_margin,12.2,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция G
+Ukraine,grocery store,startup_investment,15000-40000,USD,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор 2026: продуктовый магазин біля дому
+Ukraine,grocery store,startup_investment,80000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Fora от 80000 долл.; другой формат (сеть)
+Ukraine,grocery store,payback_years,12-24,months,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор 2026
+Ukraine,grocery store,payback_years,24-36,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Fora
+Ukraine,grocery store,employees,2.01,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция G как для corner shop
+Ukraine,pharmacy,revenue,1.459,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.5,расчёт: секция G как для corner shop; слабый прокси (аптеки 47.73 в G но выручка выше средней)
+Ukraine,pharmacy,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено для Украины; для Польши COGS ~75% см. строку Poland pharmacy
+Ukraine,pharmacy,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,pharmacy,wage_share,3.2,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.5,расчёт: секция G; слабый прокси для аптек
+Ukraine,pharmacy,net_margin,12.2,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция G
+Ukraine,pharmacy,startup_investment,25000-120000,USD,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор 2026: аптечный пункт 25-60 тыс.; полноценная аптека 70-120 тыс.
+Ukraine,pharmacy,payback_years,18-30,months,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор 2026
+Ukraine,pharmacy,employees,2.01,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.5,расчёт: секция G; слабый прокси для аптек
+Ukraine,auto repair shop,revenue,1.459,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция G (ремонт авто в G); прокси
+Ukraine,auto repair shop,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,auto repair shop,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,auto repair shop,wage_share,3.2,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция G
+Ukraine,auto repair shop,net_margin,12.2,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция G
+Ukraine,auto repair shop,startup_investment,10000-60000,USD,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор 2026: СТО/шиномонтаж
+Ukraine,auto repair shop,payback_years,10-18,months,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор 2026
+Ukraine,auto repair shop,employees,2.01,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция G
+Ukraine,dry cleaner,revenue,0.188,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция S микро как для hair salon (химчистки 96.01 в S)
+Ukraine,dry cleaner,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,dry cleaner,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,dry cleaner,wage_share,4.4,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция S микро
+Ukraine,dry cleaner,net_margin,1.5,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция S
+Ukraine,dry cleaner,startup_investment,85000-300000,EUR,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза KIMS; зависит от own plant vs collection point; каталог 2027 г.
+Ukraine,dry cleaner,payback_years,36-50,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза KIMS
+Ukraine,dry cleaner,employees,1.29,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция S микро
+Ukraine,laundromat,revenue,0.188,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция S микро как для hair salon (прачечные 96.01 в S)
+Ukraine,laundromat,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,laundromat,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,laundromat,wage_share,4.4,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция S микро
+Ukraine,laundromat,net_margin,1.5,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция S
+Ukraine,laundromat,startup_investment,не найдено,USD,2019,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.0,в каталоге есть химчистка KIMS но не прачечная самообслуживания
+Ukraine,laundromat,payback_years,не найдено,months,2019,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.0,не найдено
+Ukraine,laundromat,employees,1.29,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция S микро
+Ukraine,gym,revenue,0.563,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция R микро: оборот 14948.4 млн грн x 54.9% / 14577 микро; прокси (спорт 93.13 в R)
+Ukraine,gym,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,gym,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,gym,wage_share,4.3,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция R микро зарплата 4828.0x7.3% / оборот микро
+Ukraine,gym,net_margin,-2.8,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция R
+Ukraine,gym,startup_investment,30000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Malibu фитнес от 30000 долл.; каталог 2027 г.
+Ukraine,gym,payback_years,12,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Malibu; от 12 мес
+Ukraine,gym,employees,1.67,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция R занятые 50.9 тыс. x 47.7% микро / 14577 микро
+Ukraine,kindergarten,revenue,0.521,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.65,расчёт: секция P оборот 9905.6 млн грн x 80.8% / 15367 малых; прокси (образование P; детсады 85.10 в P)
+Ukraine,kindergarten,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,kindergarten,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,kindergarten,wage_share,13.6,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция P зарплата малых 1988.9x54.6% / оборот малых
+Ukraine,kindergarten,net_margin,3.0,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция P
+Ukraine,kindergarten,startup_investment,41000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Totosha от 41000 долл.; каталог 2027 г.
+Ukraine,kindergarten,payback_years,18-36,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Totosha
+Ukraine,kindergarten,employees,2.25,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.65,расчёт: секция P занятые 41.1 тыс. x 84.2% / 15367 малых
+Ukraine,tutoring center,revenue,0.521,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.65,расчёт: секция P как для kindergarten
+Ukraine,tutoring center,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,tutoring center,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,tutoring center,wage_share,13.6,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция P
+Ukraine,tutoring center,net_margin,3.0,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция P
+Ukraine,tutoring center,startup_investment,10000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза English University от 10000 долл.; каталог 2027 г.
+Ukraine,tutoring center,startup_investment,11000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза LaLaEnglish от 11000 долл.; другой бренд
+Ukraine,tutoring center,payback_years,12,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза English University; около 12 мес
+Ukraine,tutoring center,payback_years,11,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза LaLaEnglish; от 11 мес
+Ukraine,tutoring center,employees,2.25,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.65,расчёт: секция P
+Ukraine,web development studio,revenue,0.964,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция J оборот 334865.3 млн грн x 59.2% / 205736 малых; прокси (весь IT/телеком J)
+Ukraine,web development studio,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,web development studio,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,web development studio,wage_share,3.9,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция J зарплата малых 27041.3x28.4% / оборот малых; сильно занижено из-за ФОП в IT
+Ukraine,web development studio,net_margin,18.7,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция J
+Ukraine,web development studio,startup_investment,60000,UAH,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза CitySites сайты 60000 грн; каталог 2027 г.; не веб-студия разработки
+Ukraine,web development studio,payback_years,не найдено,months,2019,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.0,для CitySites окупность индивидуальная; для веб-студии не найдено
+Ukraine,web development studio,employees,1.36,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция J занятые 370.1 тыс. x 75.4% / 205736 малых
+Ukraine,construction crew,revenue,1.565,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция F МИКРО: оборот 394919.4 млн грн x 20.1% / 50715 микро; доля малых засекречена (к/с)
+Ukraine,construction crew,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,construction crew,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,construction crew,wage_share,4.8,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция F микро зарплата 25986.4x14.7% / оборот микро
+Ukraine,construction crew,net_margin,3.4,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция F
+Ukraine,construction crew,startup_investment,не найдено,USD,2019,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.0,в каталоге франшиз строительной бригады нет
+Ukraine,construction crew,payback_years,не найдено,months,2019,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.0,не найдено
+Ukraine,construction crew,employees,2.25,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция F занятые 344.4 тыс. x 33.2% микро / 50715 микро
+Ukraine,freight transport,revenue,1.587,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция H оборот 603015.8 млн грн x 25.0% / 94984 малых; прокси (весь транспорт H)
+Ukraine,freight transport,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,freight transport,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,freight transport,wage_share,6.1,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция H зарплата малых 104063.9x8.9% / оборот малых
+Ukraine,freight transport,net_margin,2.4,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция H
+Ukraine,freight transport,startup_investment,129000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,партнёрство Nova Poshta грузовое отделение 129000 долл.; каталог 2027 г.; логистика а не автопарк
+Ukraine,freight transport,payback_years,12,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,Nova Poshta около 1 года у 86% партнёров; все форматы
+Ukraine,freight transport,employees,2.65,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция H занятые 907.1 тыс. x 27.7% / 94984 малых
+Ukraine,taxi,revenue,1.587,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция H как для freight transport; слабый прокси (такси 49.32 в H)
+Ukraine,taxi,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,taxi,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,taxi,wage_share,6.1,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция H; слабый прокси
+Ukraine,taxi,net_margin,2.4,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция H
+Ukraine,taxi,startup_investment,не найдено,USD,2019,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.0,не найдено
+Ukraine,taxi,payback_years,не найдено,months,2019,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.0,не найдено
+Ukraine,taxi,employees,2.65,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция H; слабый прокси
+Ukraine,food delivery,revenue,1.587,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция H как для freight transport; слабый прокси (доставка еды в H/I)
+Ukraine,food delivery,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,food delivery,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,food delivery,wage_share,6.1,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция H; слабый прокси
+Ukraine,food delivery,net_margin,2.4,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция H
+Ukraine,food delivery,startup_investment,10000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза FoodEx доставка готовой еды; каталог 2027 г.
+Ukraine,food delivery,startup_investment,25000-40000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза BUDUSUSHI суши+доставка; другой бренд
+Ukraine,food delivery,payback_years,12-14,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза FoodEx
+Ukraine,food delivery,payback_years,8,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза BUDUSUSHI; от 8 мес
+Ukraine,food delivery,employees,2.65,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция H; слабый прокси
+Ukraine,hotel or hostel,revenue,0.708,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция I как для cafe (гостиницы 55 и общепит 56 в одной секции I)
+Ukraine,hotel or hostel,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,hotel or hostel,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,hotel or hostel,wage_share,9.7,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция I
+Ukraine,hotel or hostel,net_margin,-8.0,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция I
+Ukraine,hotel or hostel,startup_investment,200000-2500000,UAH,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Dream Hostel; каталог 2027 г.
+Ukraine,hotel or hostel,payback_years,9-30,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Dream Hostel
+Ukraine,hotel or hostel,employees,3.22,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.7,расчёт: секция I
+Ukraine,bakery,revenue,2.237,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: ПРОМЫШЛЕННОСТЬ B-E оборот 3289388.9 млн грн x 8.5% / 124981 малых; слабый прокси (пекарни 10.71 в C)
+Ukraine,bakery,direct_cost_share,50,%,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.3,обзор 2026: валовая маржа пекарни 50%+; значит COGS около 50%
+Ukraine,bakery,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,bakery,wage_share,7.9,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.5,расчёт: промышленность зарплата малых 284928.3x7.7% / оборот малых; слабый прокси
+Ukraine,bakery,net_margin,5.6,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. промышленность B-E
+Ukraine,bakery,startup_investment,25000-50000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза BoKhlib Grab&Go от 25000; Sit&Eat от 50000; каталог 2027 г.
+Ukraine,bakery,startup_investment,10000-25000,USD,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор 2026: минипекарня 10-25 тыс. долл.
+Ukraine,bakery,payback_years,12-24,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза BoKhlib
+Ukraine,bakery,payback_years,8-14,months,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор 2026
+Ukraine,bakery,employees,3.77,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: промышленность занятые 2254.4 тыс. x 20.9% / 124981 малых; слабый прокси
+Ukraine,flower shop,revenue,1.459,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция G как для corner shop; слабый прокси
+Ukraine,flower shop,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,flower shop,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,flower shop,wage_share,3.2,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция G
+Ukraine,flower shop,net_margin,12.2,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция G
+Ukraine,flower shop,startup_investment,не найдено,USD,2019,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.0,не найдено
+Ukraine,flower shop,payback_years,не найдено,months,2019,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.0,не найдено
+Ukraine,flower shop,employees,2.01,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция G
+Ukraine,online shop,revenue,1.459,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция G как для corner shop; слабый прокси (онлайн-торговля в G)
+Ukraine,online shop,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,online shop,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,online shop,wage_share,3.2,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция G
+Ukraine,online shop,net_margin,12.2,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция G
+Ukraine,online shop,startup_investment,10000-20000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Rozetka Pick-Up пункты выдачи; каталог 2027 г.
+Ukraine,online shop,startup_investment,2000-15000,USD,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор 2026: интернет-магазин
+Ukraine,online shop,payback_years,8-14,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза Rozetka Pick-Up
+Ukraine,online shop,payback_years,6-12,months,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор 2026
+Ukraine,online shop,employees,2.01,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция G
+Ukraine,electronics repair,revenue,0.188,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция S микро (ремонт компьютеров 95.1 в S95); прокси
+Ukraine,electronics repair,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,electronics repair,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,electronics repair,wage_share,4.4,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция S микро
+Ukraine,electronics repair,net_margin,1.5,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция S
+Ukraine,electronics repair,startup_investment,3000-15000,USD,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор 2026: ремонт техники
+Ukraine,electronics repair,payback_years,6-12,months,2026,https://inventure.com.ua/uk/analytics/articles/biznes-ideyi-perevireni-rokami:-yakij-biznes-vidkriti-u-2026-roci,0.35,обзор 2026
+Ukraine,electronics repair,employees,1.29,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция S микро
+Ukraine,medical clinic,revenue,0.314,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.5,расчёт: секция Q МИКРО: оборот 58517.3 млн грн x 14.5% / 26996 микро; доля малых засекречена; 2019 скачок учёта в Q
+Ukraine,medical clinic,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,medical clinic,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,medical clinic,wage_share,9.2,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.4,расчёт: секция Q микро зарплата 43518.1x1.8% / оборот микро; ненадёжно из-за скачка учёта 2018-2019
+Ukraine,medical clinic,net_margin,-14.1,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция Q; отрицательная рентабельность сомнительна для частных клиник
+Ukraine,medical clinic,startup_investment,50000-100000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза DILA лаборатория; каталог 2027 г.; не клиника полного цикла
+Ukraine,medical clinic,startup_investment,15000-30000,USD,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза CSD LAB студия от 15000; офис от 30000; лаборатория
+Ukraine,medical clinic,payback_years,24-30,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза DILA по форматам 24/28/30 мес
+Ukraine,medical clinic,payback_years,12-24,months,2027,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.3,франшиза CSD LAB студия от 12 мес; офис от 24 мес
+Ukraine,medical clinic,employees,1.89,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.4,расчёт: секция Q занятые 631.3 тыс. x 8.1% микро / 26996 микро; ненадёжно из-за скачка учёта
+Ukraine,law firm,revenue,0.712,mln UAH/year,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция M МИКРО: оборот 395448.2 млн грн x 23.7% / 131565 микро; доля малых засекречена
+Ukraine,law firm,direct_cost_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,law firm,rent_share,не найдено,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.0,не найдено
+Ukraine,law firm,wage_share,4.7,%,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.55,расчёт: секция M микро зарплата 34699.9x12.7% / оборот микро
+Ukraine,law firm,net_margin,7.3,%,2019,https://ck.ukrstat.gov.ua/source/arch/2020/ren_operd_19.pdf,0.25,только Черкасская обл. секция M
+Ukraine,law firm,startup_investment,не найдено,USD,2019,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.0,не найдено
+Ukraine,law firm,payback_years,не найдено,months,2019,https://inventure.com.ua/en/analytics/articles/the-best-franchises-in-ukraine-in-2020-according-to-inventure,0.0,не найдено
+Ukraine,law firm,employees,1.48,persons,2019,http://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/12/Dsvsmm_19.pdf,0.6,расчёт: секция M занятые 339.9 тыс. x 57.3% микро / 131565 микро
+Poland,cafe,revenue,0.86,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция I затраты на 1 предприятие 0.8 млн зл / 0.931 (общий уровень затрат); все размеры предприятий
+Poland,cafe,direct_cost_share,30,%,2022,http://www.l-h.cat/proves/webs/lhturisme/detallNoticia_3.aspx?fAWMkJe7v24xxypNFGhE0mfMaqazCqlgibo0Qnr5w59vsqp0j3PXZLjrRzZ5oypuGYC,0.3,универсальное правило 30/30/10; не данные PL 2019
+Poland,cafe,rent_share,10,%,2022,http://www.l-h.cat/proves/webs/lhturisme/detallNoticia_3.aspx?fAWMkJe7v24xxypNFGhE0mfMaqazCqlgibo0Qnr5w59vsqp0j3PXZLjrRzZ5oypuGYC,0.3,универсальное правило 30/30/10
+Poland,cafe,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: доля зарплат в затратах 8.9% всех предприятий x 0.931; по секции I не публикуется
+Poland,cafe,wage_share,30,%,2022,http://www.l-h.cat/proves/webs/lhturisme/detallNoticia_3.aspx?fAWMkJe7v24xxypNFGhE0mfMaqazCqlgibo0Qnr5w59vsqp0j3PXZLjrRzZ5oypuGYC,0.3,универсальное правило; противоречит статистике 8.3% (статистика без ФОП и части занятости)
+Poland,cafe,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,100% минус общий уровень затрат 93.1% всех нефинансовых предприятий; не секция I
+Poland,cafe,net_margin,10,%,2022,http://www.l-h.cat/proves/webs/lhturisme/detallNoticia_3.aspx?fAWMkJe7v24xxypNFGhE0mfMaqazCqlgibo0Qnr5w59vsqp0j3PXZLjrRzZ5oypuGYC,0.3,универсальное правило 30/30/10
+Poland,cafe,startup_investment,40000,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.3,франшиза Bike Cafe мобильная кофейня; дата страницы не указана; год условный
+Poland,cafe,startup_investment,200000,PLN,2018,https://www.ers.edu.pl/pdf-92857-26963?filename=OCENA-PRZEDSIEWZIECIA-INW.pdf,0.35,оценка франшизы кафе в Варшаве; предложения 80000-550000 зл; условия 2015 г.
+Poland,cafe,payback_years,6,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.3,франшиза Bike Cafe; около 6 мес; дата страницы не указана
+Poland,cafe,employees,3.2,persons,2019,http://wbj.pl/show-me-the-money/post/132044,0.7,микропредприятия секции I по GUS 2019; среднее число работающих на компанию
+Poland,restaurant,revenue,0.86,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция I как для cafe
+Poland,restaurant,direct_cost_share,30,%,2022,http://www.l-h.cat/proves/webs/lhturisme/detallNoticia_3.aspx?fAWMkJe7v24xxypNFGhE0mfMaqazCqlgibo0Qnr5w59vsqp0j3PXZLjrRzZ5oypuGYC,0.3,универсальное правило 30/30/10
+Poland,restaurant,rent_share,10,%,2022,http://www.l-h.cat/proves/webs/lhturisme/detallNoticia_3.aspx?fAWMkJe7v24xxypNFGhE0mfMaqazCqlgibo0Qnr5w59vsqp0j3PXZLjrRzZ5oypuGYC,0.3,универсальное правило 30/30/10
+Poland,restaurant,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель как для cafe
+Poland,restaurant,wage_share,30,%,2022,http://www.l-h.cat/proves/webs/lhturisme/detallNoticia_3.aspx?fAWMkJe7v24xxypNFGhE0mfMaqazCqlgibo0Qnr5w59vsqp0j3PXZLjrRzZ5oypuGYC,0.3,универсальное правило; противоречит статистике 8.3%
+Poland,restaurant,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%; не секция I
+Poland,restaurant,net_margin,10,%,2022,http://www.l-h.cat/proves/webs/lhturisme/detallNoticia_3.aspx?fAWMkJe7v24xxypNFGhE0mfMaqazCqlgibo0Qnr5w59vsqp0j3PXZLjrRzZ5oypuGYC,0.3,универсальное правило 30/30/10
+Poland,restaurant,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,для ресторана полного цикла в источниках PL 2019 не найдено; см. cafe
+Poland,restaurant,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,restaurant,employees,3.2,persons,2019,http://wbj.pl/show-me-the-money/post/132044,0.7,микропредприятия секции I по GUS 2019
+Poland,hair salon,revenue,0.2,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.8,прямая цифра GUS: выручка на 1 предприятие секции S (прочая деятельность услуг) 0.2 млн зл; все размеры
+Poland,hair salon,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,hair salon,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,hair salon,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель; по секции S не публикуется
+Poland,hair salon,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,hair salon,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,в источниках PL 2019 не найдено; ориентир UA см. строку Ukraine hair salon
+Poland,hair salon,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,hair salon,employees,0.6,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.6,среднее число занятых на 1 предприятие секции S; все размеры; много ФОП без наёмных
+Poland,beauty salon,revenue,0.2,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.8,прямая цифра GUS секция S как для hair salon
+Poland,beauty salon,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,beauty salon,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,beauty salon,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель
+Poland,beauty salon,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,beauty salon,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,beauty salon,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,beauty salon,employees,0.6,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.6,среднее число занятых на 1 предприятие секции S
+Poland,corner shop,revenue,3.87,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция G затраты на 1 предприятие 3.6 млн зл / 0.931; все размеры
+Poland,corner shop,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,corner shop,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,corner shop,wage_share,4.4,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: доля зарплат в затратах торговли 4.7% x 0.931
+Poland,corner shop,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%; для торговли уровень затрат выше среднего
+Poland,corner shop,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,только депозит Żabka около 5000 зл; полная инвестиция не найдена
+Poland,corner shop,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,corner shop,employees,не найдено,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,по секции G не публикуется; в среднем по всем предприятиям 4.5 чел.
+Poland,grocery store,revenue,3.87,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция G как для corner shop
+Poland,grocery store,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,grocery store,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,grocery store,wage_share,4.4,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: торговля 4.7% затрат x 0.931
+Poland,grocery store,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,grocery store,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,только депозит Żabka около 5000 зл
+Poland,grocery store,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,grocery store,employees,не найдено,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,по секции G не публикуется; в среднем 4.5 чел.
+Poland,pharmacy,revenue,1728000,PLN/year,2018,https://www.mdpi.com/1660-4601/17/23/8751,0.6,индивидуальная аптека 144000 зл/мес x 12; 2018 г.; сетевые 273500 зл/мес
+Poland,pharmacy,direct_cost_share,75,%,2018,https://www.mdpi.com/1660-4601/17/23/8751,0.5,расчёт: 100% минус средняя маржа аптеки 25%; по сегментам 18.5-29.5%
+Poland,pharmacy,rent_share,не найдено,%,2018,https://www.mdpi.com/1660-4601/17/23/8751,0.0,не найдено
+Poland,pharmacy,wage_share,4.4,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: торговля 4.7% затрат x 0.931; слабый прокси для аптек
+Poland,pharmacy,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.35,общий уровень затрат 93.1%; в статье MDPI рентабельность аптек названа одной из самых низких в Европе
+Poland,pharmacy,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено; ориентир UA см. строку Ukraine pharmacy
+Poland,pharmacy,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,pharmacy,employees,не найдено,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,по секции G не публикуется; в MDPI: 67100 занятых в аптеках на конец 2018 г. всего по стране
+Poland,auto repair shop,revenue,3.87,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция G (ремонт авто в G); все размеры
+Poland,auto repair shop,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,auto repair shop,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,auto repair shop,wage_share,4.4,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: торговля
+Poland,auto repair shop,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,auto repair shop,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,auto repair shop,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,auto repair shop,employees,не найдено,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,по секции G не публикуется
+Poland,dry cleaner,revenue,0.2,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.8,прямая цифра GUS секция S как для hair salon
+Poland,dry cleaner,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,dry cleaner,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,dry cleaner,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель
+Poland,dry cleaner,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,dry cleaner,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,dry cleaner,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,dry cleaner,employees,0.6,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.6,среднее число занятых на 1 предприятие секции S
+Poland,laundromat,revenue,0.2,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.8,прямая цифра GUS секция S как для hair salon
+Poland,laundromat,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,laundromat,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,laundromat,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель
+Poland,laundromat,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,laundromat,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,laundromat,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,laundromat,employees,0.6,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.6,среднее число занятых на 1 предприятие секции S
+Poland,gym,revenue,1.4,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция R затраты на 1 предприятие 1.3 млн зл / 0.931; все размеры
+Poland,gym,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,gym,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,gym,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель
+Poland,gym,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,gym,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено; средняя франшиза PL 2018 40000 долл. см. выводы
+Poland,gym,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,gym,employees,не найдено,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,по секции R не публикуется; в среднем 4.5 чел.
+Poland,kindergarten,revenue,0.2,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.8,прямая цифра GUS: выручка на 1 предприятие секции P (образование) 0.2 млн зл; все размеры
+Poland,kindergarten,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,kindergarten,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,kindergarten,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель; для образования доля зарплат выше средней
+Poland,kindergarten,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,kindergarten,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,kindergarten,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,kindergarten,employees,0.7,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.6,среднее число занятых на 1 предприятие секции P; много ФОП без наёмных
+Poland,tutoring center,revenue,0.2,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.8,прямая цифра GUS секция P как для kindergarten
+Poland,tutoring center,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,tutoring center,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,tutoring center,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель
+Poland,tutoring center,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,tutoring center,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,tutoring center,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,tutoring center,employees,0.7,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.6,среднее число занятых на 1 предприятие секции P
+Poland,web development studio,revenue,1.29,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция J затраты на 1 предприятие 1.2 млн зл / 0.931; все размеры
+Poland,web development studio,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,web development studio,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,web development studio,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель; для IT доля зарплат выше средней
+Poland,web development studio,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,web development studio,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,web development studio,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,web development studio,employees,1.4,persons,2019,http://wbj.pl/show-me-the-money/post/132044,0.7,микропредприятия секции J по GUS 2019; среднее число работающих на компанию
+Poland,construction crew,revenue,0.97,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция F затраты на 1 предприятие 0.9 млн зл / 0.931; все размеры
+Poland,construction crew,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,construction crew,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,construction crew,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель
+Poland,construction crew,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,construction crew,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,construction crew,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,construction crew,employees,не найдено,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,по секции F не публикуется; в среднем 4.5 чел.
+Poland,freight transport,revenue,1.93,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция H затраты на 1 предприятие 1.8 млн зл / 0.931; все размеры
+Poland,freight transport,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,freight transport,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,freight transport,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель
+Poland,freight transport,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,freight transport,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,freight transport,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,freight transport,employees,не найдено,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,по секции H не публикуется; в среднем 4.5 чел.
+Poland,taxi,revenue,1.93,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция H как для freight transport; слабый прокси
+Poland,taxi,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,taxi,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,taxi,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель; слабый прокси
+Poland,taxi,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,taxi,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,taxi,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,taxi,employees,не найдено,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,по секции H не публикуется
+Poland,food delivery,revenue,1.93,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция H; слабый прокси
+Poland,food delivery,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,food delivery,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,food delivery,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель; слабый прокси
+Poland,food delivery,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,food delivery,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено; в источнике есть Telepizza но без цифр инвестиций в сниппете
+Poland,food delivery,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,food delivery,employees,не найдено,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,по секции H не публикуется
+Poland,hotel or hostel,revenue,0.86,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция I как для cafe (гостиницы 55 и общепит 56 в одной секции I)
+Poland,hotel or hostel,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,hotel or hostel,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,hotel or hostel,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель
+Poland,hotel or hostel,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,hotel or hostel,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,hotel or hostel,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,hotel or hostel,employees,3.2,persons,2019,http://wbj.pl/show-me-the-money/post/132044,0.7,микропредприятия секции I по GUS 2019
+Poland,bakery,revenue,8.6,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.8,прямая цифра GUS: выручка на 1 предприятие промышленности 8.6 млн зл; слабый прокси (пекарни 10.71 в C)
+Poland,bakery,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено для PL; ориентир UA 50% см. строку Ukraine bakery
+Poland,bakery,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,bakery,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель; слабый прокси
+Poland,bakery,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,bakery,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,bakery,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,bakery,employees,13.5,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.7,среднее число работающих на 1 предприятие промышленности; все размеры; для пекарни завышено
+Poland,flower shop,revenue,3.87,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция G; слабый прокси
+Poland,flower shop,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,flower shop,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,flower shop,wage_share,4.4,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: торговля
+Poland,flower shop,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,flower shop,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,flower shop,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,flower shop,employees,не найдено,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,по секции G не публикуется
+Poland,online shop,revenue,3.87,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция G; слабый прокси (онлайн-торговля в G)
+Poland,online shop,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,online shop,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,online shop,wage_share,4.4,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: торговля
+Poland,online shop,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,online shop,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,online shop,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,online shop,employees,не найдено,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,по секции G не публикуется
+Poland,electronics repair,revenue,0.2,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.8,прямая цифра GUS секция S (ремонт 95 в S); все размеры
+Poland,electronics repair,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,electronics repair,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,electronics repair,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель
+Poland,electronics repair,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,electronics repair,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,electronics repair,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,electronics repair,employees,0.6,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.6,среднее число занятых на 1 предприятие секции S
+Poland,medical clinic,revenue,0.32,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция Q затраты на 1 предприятие 0.3 млн зл / 0.931; все размеры
+Poland,medical clinic,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,medical clinic,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,medical clinic,wage_share,21.1,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: доля зарплат в затратах здравоохранения 22.7% x 0.931
+Poland,medical clinic,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,medical clinic,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,medical clinic,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,medical clinic,employees,не найдено,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,по секции Q не публикуется; в среднем 4.5 чел.
+Poland,law firm,revenue,0.54,mln PLN/year,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,расчёт: секция M затраты на 1 предприятие 0.5 млн зл / 0.931; все размеры
+Poland,law firm,direct_cost_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,law firm,rent_share,не найдено,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,не найдено
+Poland,law firm,wage_share,8.3,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.5,расчёт: общий показатель; для юрфирм доля зарплат выше средней
+Poland,law firm,net_margin,6.9,%,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.4,общий уровень затрат 93.1%
+Poland,law firm,startup_investment,не найдено,PLN,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,law firm,payback_years,не найдено,months,2019,https://progressholding.pl/en/franchise-your-business-in-poland/,0.0,не найдено
+Poland,law firm,employees,не найдено,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/dzialalnosc_przedsiebiorstw_niefinansowych_w_2019.pdf,0.0,по секции M не публикуется; в среднем 4.5 чел.
+USA,cafe,revenue,375000,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/coffee-shops-cafes/,0.85,median sold coffee shops and cafes n=1013
+USA,cafe,net_margin,21.0,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/coffee-shops-cafes/,0.7,SDE/revenue; SDE incl owner pay; not pure net profit
+USA,cafe,startup_investment,150000,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/coffee-shops-cafes/,0.6,median sale price of existing business; proxy for startup cost
+USA,cafe,payback_years,2.2,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/coffee-shops-cafes/,0.6,average earnings multiple
+USA,restaurant,revenue,718271,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/restaurants/,0.85,median sold restaurants n=8692
+USA,restaurant,net_margin,16.8,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/restaurants/,0.7,SDE/revenue; SDE incl owner pay; not pure net profit
+USA,restaurant,startup_investment,220000,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/restaurants/,0.6,median sale price of existing business; proxy for startup cost
+USA,restaurant,payback_years,2.15,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/restaurants/,0.6,average earnings multiple
+USA,hair salon,revenue,298401,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/hair-salon-barber-shop/,0.85,median sold hair salons and barber shops n=879
+USA,hair salon,revenue,51167,USD/year,2019,https://www.scribd.com/document/474501922/IBISWorld-Industry-Report-Hair-Nail-Salons-in-the-US-2019,0.6,derived 61.4bn USD / 1.2m businesses; incl nonemployers; conflicts with BizBuySell median above
+USA,hair salon,direct_cost_share,13.8,% of revenue,2019,https://www.scribd.com/document/474501922/IBISWorld-Industry-Report-Hair-Nail-Salons-in-the-US-2019,0.7,purchases share of revenue per IBISWorld cost structure
+USA,hair salon,rent_share,15.6,% of revenue,2019,https://www.scribd.com/document/474501922/IBISWorld-Industry-Report-Hair-Nail-Salons-in-the-US-2019,0.65,rent and utilities combined; rent alone not split
+USA,hair salon,wage_share,43.4,% of revenue,2019,https://www.scribd.com/document/474501922/IBISWorld-Industry-Report-Hair-Nail-Salons-in-the-US-2019,0.85,IBISWorld cost structure; also 26.7bn/61.4bn = 43.5%
+USA,hair salon,net_margin,23.5,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/hair-salon-barber-shop/,0.7,SDE/revenue 70225/298401; SDE incl owner pay
+USA,hair salon,net_margin,11.0,% of revenue,2019,https://www.scribd.com/document/474501922/IBISWorld-Industry-Report-Hair-Nail-Salons-in-the-US-2019,0.85,EBIT margin per IBISWorld; conflicts with SDE-based 23.5% above; different definition
+USA,hair salon,startup_investment,115500,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/hair-salon-barber-shop/,0.6,median sale price of existing business; proxy
+USA,hair salon,startup_investment,32000,USD,2019,https://www.scribd.com/document/474501922/IBISWorld-Industry-Report-Hair-Nail-Salons-in-the-US-2019,0.6,upper end of IBISWorld range 0-32000 USD; inventory about 14000 USD
+USA,hair salon,payback_years,2.04,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/hair-salon-barber-shop/,0.6,average earnings multiple
+USA,hair salon,employees,1.4,persons,2019,https://www.scribd.com/document/474501922/IBISWorld-Industry-Report-Hair-Nail-Salons-in-the-US-2019,0.6,derived 1.7m employment / 1.2m businesses; incl nonemployers
+USA,beauty salon,revenue,441132,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/hair-salon-barber-shop/,0.55,proxy: BizBuySell Other Beauty and Personal Care category
+USA,beauty salon,net_margin,24.0,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/hair-salon-barber-shop/,0.55,SDE/revenue 106000/441132 proxy category; SDE incl owner pay
+USA,beauty salon,startup_investment,195000,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/hair-salon-barber-shop/,0.55,median sale price proxy category
+USA,beauty salon,payback_years,2.3,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/hair-salon-barber-shop/,0.55,average earnings multiple proxy category
+USA,corner shop,revenue,660500,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.6,proxy: BizBuySell Convenience Stores
+USA,corner shop,net_margin,18.1,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.6,SDE/revenue 119495/660500 proxy; SDE incl owner pay
+USA,corner shop,startup_investment,210000,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.6,median sale price proxy category
+USA,corner shop,payback_years,2.39,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.6,average earnings multiple proxy category
+USA,grocery store,revenue,1380000,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.85,median sold grocery stores and supermarkets
+USA,grocery store,net_margin,13.9,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.7,SDE/revenue 192408/1380000; SDE incl owner pay
+USA,grocery store,startup_investment,390000,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.6,median sale price of existing business; proxy
+USA,grocery store,payback_years,2.66,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.6,average earnings multiple; median multiple is 2.25
+USA,pharmacy,revenue,1334270,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.85,median sold pharmacies
+USA,pharmacy,net_margin,11.2,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.7,SDE/revenue 150000/1334270; SDE incl owner pay
+USA,pharmacy,startup_investment,325000,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.6,median sale price of existing business; proxy
+USA,pharmacy,payback_years,2.79,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.6,average earnings multiple
+USA,auto repair shop,revenue,819431,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/auto-repair-and-service/,0.85,median sold auto repair and service shops n=1286
+USA,auto repair shop,net_margin,22.2,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/auto-repair-and-service/,0.7,SDE/revenue 182133/819431; SDE incl owner pay
+USA,auto repair shop,startup_investment,410000,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/auto-repair-and-service/,0.6,median sale price of existing business; proxy
+USA,auto repair shop,payback_years,2.82,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/auto-repair-and-service/,0.6,average earnings multiple; median multiple is 2.31
+USA,dry cleaner,revenue,360000,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/dry-cleaners/,0.85,median sold dry cleaners n=559
+USA,dry cleaner,net_margin,36.8,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/dry-cleaners/,0.7,SDE/revenue 132513/360000; SDE incl owner pay
+USA,dry cleaner,startup_investment,250000,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/dry-cleaners/,0.6,median sale price of existing business; proxy
+USA,dry cleaner,payback_years,2.09,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/dry-cleaners/,0.6,average earnings multiple; median multiple is 1.91
+USA,laundromat,revenue,219878,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/laundromats-coin-laundry/,0.85,median sold laundromats n=855
+USA,laundromat,net_margin,34.8,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/laundromats-coin-laundry/,0.7,SDE/revenue 76560/219878; SDE incl owner pay
+USA,laundromat,startup_investment,250000,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/laundromats-coin-laundry/,0.6,median sale price of existing business; proxy
+USA,laundromat,payback_years,3.65,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/laundromats-coin-laundry/,0.6,average earnings multiple; median multiple is 3.50
+USA,gym,revenue,400000,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/gym-fitness-center/,0.85,median sold gyms and fitness centers n=400
+USA,gym,net_margin,24.8,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/gym-fitness-center/,0.7,SDE/revenue 99389/400000; SDE incl owner pay
+USA,gym,startup_investment,210500,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/gym-fitness-center/,0.6,median sale price of existing business; proxy
+USA,gym,payback_years,2.55,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/gym-fitness-center/,0.6,average earnings multiple; median multiple is 2.42
+USA,bakery,revenue,545567,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/bakery/,0.85,median sold bakeries
+USA,bakery,net_margin,19.2,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/bakery/,0.7,SDE/revenue 104527/545567; SDE incl owner pay
+USA,bakery,startup_investment,205482,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/bakery/,0.6,median sale price of existing business; proxy
+USA,bakery,payback_years,2.4,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/bakery/,0.6,average earnings multiple; median multiple is 2.18
+USA,flower shop,revenue,478290,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.85,median sold flower shops
+USA,flower shop,net_margin,22.2,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.7,SDE/revenue 106066/478290; SDE incl owner pay
+USA,flower shop,startup_investment,189000,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.6,median sale price of existing business; proxy
+USA,flower shop,payback_years,2.01,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/retail-business/,0.6,average earnings multiple
+USA,medical clinic,revenue,790052,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/gym-fitness-center/,0.6,proxy: BizBuySell Medical Practices in health sector table
+USA,medical clinic,net_margin,28.8,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/gym-fitness-center/,0.6,SDE/revenue 227196/790052 proxy; SDE incl owner pay
+USA,medical clinic,startup_investment,485000,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/gym-fitness-center/,0.6,median sale price proxy category
+USA,medical clinic,payback_years,2.37,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/gym-fitness-center/,0.6,average earnings multiple proxy category
+USA,law firm,revenue,921000,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/laundromats-coin-laundry/,0.85,median sold Legal Services and Law Firms in service sector table
+USA,law firm,net_margin,30.6,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/laundromats-coin-laundry/,0.7,SDE/revenue 281411/921000; SDE incl owner pay
+USA,law firm,startup_investment,500000,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/laundromats-coin-laundry/,0.6,median sale price of existing business; proxy
+USA,law firm,payback_years,1.96,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/laundromats-coin-laundry/,0.6,average earnings multiple
+USA,freight transport,revenue,1954881,USD/year,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/auto-repair-and-service/,0.6,proxy: BizBuySell Trucking Companies in automotive sector table
+USA,freight transport,net_margin,20.5,% of revenue,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/auto-repair-and-service/,0.6,SDE/revenue 400000/1954881 proxy; SDE incl owner pay
+USA,freight transport,startup_investment,1137500,USD,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/auto-repair-and-service/,0.6,median sale price proxy category
+USA,freight transport,payback_years,3.0,years,2021-2025,https://www.bizbuysell.com/learning-center/valuation-benchmarks/auto-repair-and-service/,0.6,average earnings multiple proxy category
+USA,cafe,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,cafe,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,cafe,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,cafe,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,restaurant,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,restaurant,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,restaurant,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,restaurant,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,beauty salon,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,beauty salon,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,beauty salon,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,beauty salon,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,corner shop,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,corner shop,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,corner shop,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,corner shop,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,grocery store,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,grocery store,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,grocery store,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,grocery store,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,pharmacy,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,pharmacy,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,pharmacy,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,pharmacy,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,auto repair shop,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,auto repair shop,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,auto repair shop,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,auto repair shop,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,dry cleaner,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,dry cleaner,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,dry cleaner,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,dry cleaner,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,laundromat,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,laundromat,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,laundromat,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,laundromat,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,gym,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,gym,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,gym,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,gym,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,bakery,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,bakery,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,bakery,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,bakery,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,flower shop,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,flower shop,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,flower shop,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,flower shop,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,medical clinic,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,medical clinic,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,medical clinic,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,medical clinic,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,law firm,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,law firm,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,law firm,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,law firm,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,freight transport,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,freight transport,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,freight transport,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,freight transport,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,kindergarten,revenue,не найдено,—,—,,0.0,not found in allowed open sources; BizBuySell day-care benchmarks not opened
+USA,kindergarten,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,kindergarten,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,kindergarten,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,kindergarten,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+USA,kindergarten,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+USA,kindergarten,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+USA,kindergarten,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,tutoring center,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+USA,tutoring center,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,tutoring center,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,tutoring center,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,tutoring center,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+USA,tutoring center,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+USA,tutoring center,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+USA,tutoring center,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,web development studio,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+USA,web development studio,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,web development studio,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,web development studio,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,web development studio,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+USA,web development studio,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+USA,web development studio,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+USA,web development studio,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,construction crew,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+USA,construction crew,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,construction crew,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,construction crew,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,construction crew,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+USA,construction crew,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+USA,construction crew,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+USA,construction crew,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,taxi,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+USA,taxi,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,taxi,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,taxi,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,taxi,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+USA,taxi,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+USA,taxi,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+USA,taxi,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,food delivery,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+USA,food delivery,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,food delivery,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,food delivery,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,food delivery,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+USA,food delivery,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+USA,food delivery,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+USA,food delivery,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,hotel or hostel,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+USA,hotel or hostel,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,hotel or hostel,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,hotel or hostel,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,hotel or hostel,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+USA,hotel or hostel,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+USA,hotel or hostel,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+USA,hotel or hostel,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,online shop,revenue,не найдено,—,—,,0.0,not found in allowed open sources; BizBuySell e-commerce page linked but not opened
+USA,online shop,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,online shop,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,online shop,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,online shop,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+USA,online shop,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+USA,online shop,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+USA,online shop,employees,не найдено,—,—,,0.0,not found in allowed open sources
+USA,electronics repair,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+USA,electronics repair,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,electronics repair,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,electronics repair,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+USA,electronics repair,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+USA,electronics repair,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+USA,electronics repair,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+USA,electronics repair,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hair salon,revenue,6700000000,EUR/year total sector,2017,https://www.destatis.de/EN/Press/2020/05/PE20_N022_53211.html,0.8,sector total turnover NOT per firm; per-firm revenue not found
+Germany,hair salon,employees,240000,persons total sector,2017,https://www.destatis.de/EN/Press/2020/05/PE20_N022_53211.html,0.8,sector total persons engaged NOT per firm; turnover per person over 28000 EUR/year
+Germany,cafe,revenue,не найдено,—,—,,0.0,not found; Eurostat SBS / Destatis per-firm values not extracted
+Germany,cafe,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,cafe,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,cafe,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,cafe,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,cafe,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,cafe,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,cafe,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,restaurant,revenue,не найдено,—,—,,0.0,not found; Destatis annual survey 2019 exists but per-firm table not opened
+Germany,restaurant,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,restaurant,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,restaurant,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,restaurant,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,restaurant,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,restaurant,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,restaurant,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hair salon,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hair salon,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hair salon,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hair salon,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hair salon,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hair salon,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,beauty salon,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,beauty salon,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,beauty salon,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,beauty salon,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,beauty salon,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,beauty salon,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,beauty salon,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,beauty salon,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,corner shop,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,corner shop,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,corner shop,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,corner shop,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,corner shop,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,corner shop,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,corner shop,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,corner shop,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,grocery store,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,grocery store,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,grocery store,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,grocery store,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,grocery store,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,grocery store,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,grocery store,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,grocery store,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,pharmacy,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,pharmacy,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,pharmacy,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,pharmacy,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,pharmacy,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,pharmacy,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,pharmacy,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,pharmacy,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,auto repair shop,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,auto repair shop,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,auto repair shop,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,auto repair shop,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,auto repair shop,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,auto repair shop,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,auto repair shop,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,auto repair shop,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,dry cleaner,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,dry cleaner,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,dry cleaner,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,dry cleaner,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,dry cleaner,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,dry cleaner,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,dry cleaner,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,dry cleaner,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,laundromat,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,laundromat,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,laundromat,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,laundromat,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,laundromat,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,laundromat,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,laundromat,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,laundromat,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,gym,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,gym,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,gym,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,gym,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,gym,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,gym,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,gym,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,gym,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,kindergarten,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,kindergarten,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,kindergarten,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,kindergarten,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,kindergarten,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,kindergarten,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,kindergarten,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,kindergarten,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,tutoring center,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,tutoring center,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,tutoring center,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,tutoring center,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,tutoring center,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,tutoring center,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,tutoring center,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,tutoring center,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,web development studio,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,web development studio,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,web development studio,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,web development studio,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,web development studio,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,web development studio,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,web development studio,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,web development studio,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,construction crew,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,construction crew,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,construction crew,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,construction crew,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,construction crew,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,construction crew,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,construction crew,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,construction crew,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,freight transport,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,freight transport,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,freight transport,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,freight transport,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,freight transport,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,freight transport,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,freight transport,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,freight transport,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,taxi,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,taxi,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,taxi,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,taxi,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,taxi,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,taxi,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,taxi,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,taxi,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,food delivery,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,food delivery,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,food delivery,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,food delivery,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,food delivery,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,food delivery,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,food delivery,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,food delivery,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hotel or hostel,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hotel or hostel,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hotel or hostel,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hotel or hostel,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hotel or hostel,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hotel or hostel,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hotel or hostel,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,hotel or hostel,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,bakery,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,bakery,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,bakery,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,bakery,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,bakery,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,bakery,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,bakery,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,bakery,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,flower shop,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,flower shop,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,flower shop,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,flower shop,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,flower shop,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,flower shop,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,flower shop,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,flower shop,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,online shop,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,online shop,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,online shop,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,online shop,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,online shop,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,online shop,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,online shop,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,online shop,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,electronics repair,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,electronics repair,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,electronics repair,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,electronics repair,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,electronics repair,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,electronics repair,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,electronics repair,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,electronics repair,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,medical clinic,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,medical clinic,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,medical clinic,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,medical clinic,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,medical clinic,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,medical clinic,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,medical clinic,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,medical clinic,employees,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,law firm,revenue,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,law firm,direct_cost_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,law firm,rent_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,law firm,wage_share,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,law firm,net_margin,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,law firm,startup_investment,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,law firm,payback_years,не найдено,—,—,,0.0,not found in allowed open sources
+Germany,law firm,employees,не найдено,—,—,,0.0,not found in allowed open sources

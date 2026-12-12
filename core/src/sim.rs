@@ -1095,7 +1095,14 @@ impl Sim {
         let dad = m.pregnant.map(|(_, f)| f).and_then(|f| self.world.residents.get(&f));
         let mut rng = Rng::keyed(self.world.seed, &[id as u64, mom as u64, 0xC41D]);
         let sex = if rng.chance(0.512) { Sex::Male } else { Sex::Female };
-        let (fnames, mnames, snames) = self.name_pool(&m.city);
+        let (mut fnames, mut mnames, snames) = self.name_pool(&m.city);
+        // Children get the first names of their own generation (the newborn lists), not their parents'.
+        if let Some(sc) = self.pack.start_cities.iter().find(|s| s.city == m.city && m.city != self.pack.world.home_city) {
+            if !sc.born_female.is_empty() && !sc.born_male.is_empty() {
+                fnames = &sc.born_female;
+                mnames = &sc.born_male;
+            }
+        }
         let first = if sex == Sex::Female { rng.pick(fnames) } else { rng.pick(mnames) };
         let family = dad.map(|d| d.name.as_str()).unwrap_or(m.name.as_str());
         let mut surname = family.split(' ').next_back().unwrap_or("").to_string();

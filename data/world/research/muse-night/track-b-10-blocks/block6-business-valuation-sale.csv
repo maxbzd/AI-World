@@ -1,0 +1,64 @@
+city,category,item,value,unit,year,source_url,confidence,comment
+USA,all,sde_multiple,2.0,x SDE (median),2019,https://kellybusinessadvisors.com/wp-content/uploads/2020/05/MarketPulse-report-Q4_2019.pdf,0.95,IBBA Market Pulse Q4 2019; deals under $500k; n=300 brokers
+USA,all,sde_multiple,2.8,x SDE (median),2019,https://kellybusinessadvisors.com/wp-content/uploads/2020/05/MarketPulse-report-Q4_2019.pdf,0.95,IBBA Market Pulse Q4 2019; deals $500k-$1M
+USA,all,sde_multiple,3.3,x SDE (median),2019,https://kellybusinessadvisors.com/wp-content/uploads/2020/05/MarketPulse-report-Q4_2019.pdf,0.95,IBBA Market Pulse Q4 2019; deals $1M-$2M
+USA,all,sde_multiple,2.07,x SDE (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.11 all industries; 559 deals in 2019
+USA,all,revenue_multiple,0.43,x revenue (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.9 all industries; sale price excl. inventory
+USA,all,sde_multiple,1.87,x SDE (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.2; gross sales $0-$300k
+USA,all,sde_multiple,1.87,x SDE (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.2; gross sales $300k-$700k
+USA,all,sde_multiple,2.47,x SDE (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.2; gross sales over $700k
+USA,all,revenue_multiple,0.60,x revenue (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.2; gross sales $0-$300k
+USA,all,revenue_multiple,0.38,x revenue (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.2; gross sales $300k-$700k
+USA,all,revenue_multiple,0.37,x revenue (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.2; gross sales over $700k
+USA,manufacturing,sde_multiple,2.66,x SDE (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.11 SIC 2011-3999
+USA,manufacturing,revenue_multiple,0.55,x revenue (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.9 SIC 2011-3999
+USA,retail,sde_multiple,1.98,x SDE (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.11 SIC 5211-5999
+USA,retail,revenue_multiple,0.33,x revenue (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.9 SIC 5211-5999
+USA,services,sde_multiple,2.03,x SDE (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.11 SIC 7011-9999
+USA,services,revenue_multiple,0.54,x revenue (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.9,BIZCOMPS Exh.9 SIC 7011-9999
+USA,construction,sde_multiple,1.96,x SDE (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.85,BIZCOMPS Exh.11 SIC 1521-1799
+USA,construction,revenue_multiple,0.36,x revenue (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.85,BIZCOMPS Exh.9 SIC 1521-1799
+USA,wholesale,sde_multiple,2.52,x SDE (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.85,BIZCOMPS Exh.11 SIC 5012-5199
+USA,wholesale,revenue_multiple,0.34,x revenue (median),2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.85,BIZCOMPS Exh.9 SIC 5012-5199
+USA,food service,sde_multiple,2.27,x SDE (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell sector avg; sales Q3 2021-Q2 2026; NOT 2019
+USA,food service,revenue_multiple,0.42,x revenue (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell sector avg; sales Q3 2021-Q2 2026; NOT 2019
+USA,retail,sde_multiple,2.63,x SDE (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell sector avg; sales Q3 2021-Q2 2026; NOT 2019
+USA,retail,revenue_multiple,0.55,x revenue (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell sector avg; sales Q3 2021-Q2 2026; NOT 2019
+USA,services,sde_multiple,2.61,x SDE (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell sector avg; sales Q3 2021-Q2 2026; NOT 2019
+USA,services,revenue_multiple,0.83,x revenue (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell sector avg; sales Q3 2021-Q2 2026; NOT 2019
+USA,online,sde_multiple,3.28,x SDE (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell Online and Technology; sales Q3 2021-Q2 2026; NOT 2019
+USA,online,revenue_multiple,1.09,x revenue (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell Online and Technology; sales Q3 2021-Q2 2026; NOT 2019
+USA,manufacturing,sde_multiple,3.04,x SDE (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell sector avg; sales Q3 2021-Q2 2026; NOT 2019
+USA,manufacturing,revenue_multiple,0.73,x revenue (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell sector avg; sales Q3 2021-Q2 2026; NOT 2019
+USA,medical,sde_multiple,2.72,x SDE (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.8,BizBuySell Health Care and Fitness sector; sales Q3 2021-Q2 2026; NOT 2019
+USA,medical,revenue_multiple,0.75,x revenue (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.8,BizBuySell Health Care and Fitness sector; sales Q3 2021-Q2 2026; NOT 2019
+USA,beauty,sde_multiple,2.12,x SDE (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell Beauty and Personal Care; sales Q3 2021-Q2 2026; NOT 2019
+USA,beauty,revenue_multiple,0.54,x revenue (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell Beauty and Personal Care; sales Q3 2021-Q2 2026; NOT 2019
+USA,all,sde_multiple,2.58,x SDE (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell all sectors; sales Q3 2021-Q2 2026; NOT 2019
+USA,all,revenue_multiple,0.67,x revenue (average),2026,https://www.bizbuysell.com/learning-center/industry-valuation-multiples/,0.85,BizBuySell all sectors; sales Q3 2021-Q2 2026; NOT 2019
+USA,all,time_to_sell_months,8.6,months (average),2019,https://kellybusinessadvisors.com/wp-content/uploads/2020/05/MarketPulse-report-Q4_2019.pdf,0.95,IBBA Q4 2019; up from 6.4 months in 2013; 60-120 days in due diligence after LOI
+USA,all,time_to_sell_months,7,months,2019,https://kellybusinessadvisors.com/wp-content/uploads/2020/05/MarketPulse-report-Q4_2019.pdf,0.9,IBBA Q4 2019; deals under $500k and $500k-$1M
+USA,all,time_to_sell_months,9,months,2019,https://kellybusinessadvisors.com/wp-content/uploads/2020/05/MarketPulse-report-Q4_2019.pdf,0.9,IBBA Q4 2019; deals $1M-$2M and $2M-$5M
+USA,all,time_to_sell_months,11,months,2019,https://kellybusinessadvisors.com/wp-content/uploads/2020/05/MarketPulse-report-Q4_2019.pdf,0.9,IBBA Q4 2019; deals $5M-$50M
+USA,all,time_to_sell_months,6-12,months,2026,https://www.bizbuysell.com/learning-center/article/how-long-sell-business/,0.6,BizBuySell general rule after listing; page updated 2026; median time on market ~200 days
+USA,all,discount_pct,15,percent of asking price,2019,https://www.ibba.org/press-releases/ibba-q1-2019-market-pulse-report/,0.95,IBBA Q1 2019; deals under $500k sold at 85% of asking (was 91% in Q1 2017)
+USA,all,discount_pct,-1,percent of asking price,2019,https://www.ibba.org/press-releases/ibba-q1-2019-market-pulse-report/,0.95,IBBA Q1 2019; deals $5M-$50M sold at 101% of benchmark (premium not discount)
+USA,all,debt_role,seller financing 13% of price; cash at close 83%,qualitative,2019,https://kellybusinessadvisors.com/wp-content/uploads/2020/05/MarketPulse-report-Q4_2019.pdf,0.9,IBBA Q4 2019; deals under $500k; seller financing 11-15% across sizes
+USA,all,debt_role,debt and debt-like items deducted dollar-for-dollar from price,qualitative,2026,http://Saltcreekadvisory.com/articles/selling-a-business-with-debt-2026,0.7,Advisory guide; Equity Value = EV + Cash - Debt - Debt-like items +/- working capital adjustment
+USA,retail,lease_role,rent 11% of annual gross sales,percent of revenue,2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.85,BIZCOMPS Exh.14 median rent/sales 2019; highest of all groups
+USA,services,lease_role,rent 5% of annual gross sales,percent of revenue,2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.85,BIZCOMPS Exh.14 median rent/sales 2019; lowest in period
+USA,all,lease_role,rent 6% of annual gross sales,percent of revenue,2019,https://www.bvresources.com/docs/default-source/free-downloads/bdrfall.pdf?sfvrsn=f8ecc0b2_10,0.85,BIZCOMPS Exh.14 median rent/sales 2019 all industries
+USA,all,lease_role,below-market lease adds value (rent saving x remaining months); above-market lease reduces price,qualitative,2026,https://www.adastraequity.com/can-i-sell-my-business/can-you-sell-your-business-with-a-lease,0.6,Advisory page; example $2000/mo saving x 60 months = $120000 extra value
+USA,all,lease_role,lease under 3 years may make business unbankable for SBA; landlord consent takes 15-30 days,qualitative,2026,https://www.adastraequity.com/can-i-sell-my-business/can-you-sell-your-business-with-a-lease,0.6,Advisory page; lenders usually require lease term >= loan term (10 years incl. options)
+UK,all,sde_multiple,5.5,x EBITDA (median),2018,https://www.armstrongwatson.co.uk/news/2019/01/new-years-resolutions-2019-year-sell-your-business,0.8,UK200Group SME Valuation Index; EBITDA multiple NOT SDE; avg deal size 4.4m GBP; published Jan 2019
+Germany,all,sde_multiple,5.9,x EBITDA (average),2019,https://www.brookz.eu/barometer/h1-2019,0.85,Brookz Barometer H1-2019; EBITDA multiple NOT SDE; revenues EUR 0.5-30m; 19.2% above Dutch avg 4.95x
+Germany,online,sde_multiple,8.0,x EBITDA (average),2019,https://www.brookz.eu/barometer/h1-2019,0.85,Brookz H1-2019; IT Online and E-commerce; highest sector in DE and NL
+Germany,services,sde_multiple,5.7,x EBITDA (average),2019,https://www.brookz.eu/barometer/h1-2019,0.8,Brookz H1-2019; Automotive Transport and Logistics sector
+Germany,wholesale,sde_multiple,5.2,x EBITDA (average),2019,https://www.brookz.eu/barometer/h1-2019,0.8,Brookz H1-2019; Wholesale; only sector where DE < NL (5.65x)
+Germany,all,time_to_sell_months,6-12,months,2019,https://www.brookz.eu/barometer/h1-2019,0.85,Brookz H1-2019; more than half of sales processes took 6-12 months
+Germany,all,time_to_sell_months,3.6,months,2019,https://www.brookz.eu/barometer/h1-2019,0.85,Brookz H1-2019; average LOI signing to closing only (not full process)
+Poland,all,sde_multiple,4.5-6.5,x EBITDA,2026,https://www.businessbroking.net/articles/valuing-polish-llc-sp-z-o-o-ebitda-multiples,0.5,Advisory guide; EBITDA multiple NOT SDE; profitable SMEs; no 2019 data found
+Poland,online,sde_multiple,6.0-8.0,x EBITDA,2026,https://www.businessbroking.net/articles/valuing-polish-llc-sp-z-o-o-ebitda-multiples,0.5,Advisory guide; IT software and specialised services with recurring revenue; no 2019 data
+Poland,all,debt_role,equity value = EV minus interest-bearing debt tax arrears and contingent liabilities,qualitative,2026,https://www.businessbroking.net/articles/valuing-polish-llc-sp-z-o-o-ebitda-multiples,0.5,Advisory guide; share deals transfer 5-year tax and ZUS liabilities
+Ukraine,all,time_to_sell_months,3-12,months,2026,https://inventure.com.ua/en/analytics/articles/sale-of-a-business-in-ukraine:-how-to-prepare-a-company-for-sale-and-find-an-investor,0.5,InVenture guide; depends on asset complexity; no 2019 data found
+Ukraine,all,discount_pct,20-30,percent of potential value,2026,https://inventure.com.ua/en/analytics/articles/sale-of-a-business-in-ukraine:-how-to-prepare-a-company-for-sale-and-find-an-investor,0.5,InVenture guide; value lost by unprepared sellers (not asking-price discount); no 2019 data

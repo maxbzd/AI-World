@@ -1,0 +1,54 @@
+city,category,item,value,unit,year,source_url,confidence,comment
+USA,all,marketing_share_pct,9.8,% of revenue,2019,https://cmosurvey.org/top-ten-results-from-the-cmo-survey-august-2019/,0.9,CMO Survey Aug 2019 n=341 US marketers; marketing = 12% of firm budget
+USA,B2B product,marketing_share_pct,9.0,% of revenue,2019,https://designatwork.com/how-much-small-mid-sized-business-spend-marketing/,0.75,Aggregated CMO Survey Aug 2019 + Feb 2020
+USA,B2B service,marketing_share_pct,7.9,% of revenue,2019,https://designatwork.com/how-much-small-mid-sized-business-spend-marketing/,0.75,Aggregated CMO Survey Aug 2019 + Feb 2020
+USA,B2C product,marketing_share_pct,11.9,% of revenue,2019,https://designatwork.com/how-much-small-mid-sized-business-spend-marketing/,0.75,Aggregated CMO Survey Aug 2019 + Feb 2020
+USA,B2C service,marketing_share_pct,4.8,% of revenue,2019,https://designatwork.com/how-much-small-mid-sized-business-spend-marketing/,0.75,Aggregated CMO Survey Aug 2019 + Feb 2020; anomalously low vs B2C product
+USA,retail,marketing_share_pct,6.93,% of revenue,2019,https://designatwork.com/how-much-small-mid-sized-business-spend-marketing/,0.75,Retail/Wholesale; aggregated CMO Aug 2019 + Feb 2020
+USA,services,marketing_share_pct,9.09,% of revenue,2019,https://designatwork.com/how-much-small-mid-sized-business-spend-marketing/,0.75,Consumer Services; aggregated CMO Aug 2019 + Feb 2020
+USA,food service,marketing_share_pct,10.92,% of revenue,2019,https://designatwork.com/how-much-small-mid-sized-business-spend-marketing/,0.75,Consumer Packaged Goods as proxy; no separate restaurant row in CMO Survey
+USA,beauty,marketing_share_pct,8.12,% of revenue,2019,https://designatwork.com/how-much-small-mid-sized-business-spend-marketing/,0.75,Healthcare as proxy; no separate beauty row in CMO Survey
+USA,all,marketing_share_pct,10.5,% of revenue,2019,https://echo-factory.com/marketing-budgets/,0.6,Gartner CMO Spend Survey 2019-2020 via secondary source; contradicts CMO Survey 9.8% — show both do not average
+Canada,all,marketing_share_pct,2-5,% of revenue B2B,2019,https://www.bdc.ca/en/articles-tools/marketing-sales-export/marketing/what-average-marketing-budget-for-small-business,0.85,BDC rule of thumb B2B
+Canada,all,marketing_share_pct,5-10,% of revenue B2C,2019,https://www.bdc.ca/en/articles-tools/marketing-sales-export/marketing/what-average-marketing-budget-for-small-business,0.85,BDC rule of thumb B2C
+Canada,all,channel_price,30000,CAD per year,2019,https://www.bdc.ca/en/articles-tools/marketing-sales-export/marketing/what-average-marketing-budget-for-small-business,0.85,Average small business marketing spend just over CAD 30000/yr; 2019 survey 1400+ businesses; 20-49 staff ~2x
+Canada,search ads,channel_price,1000,CAD per month,2019,https://www.bdc.ca/en/articles-tools/marketing-sales-export/marketing/what-average-marketing-budget-for-small-business,0.7,BDC: plan minimum CAD 1000/month for Google Ads to be effective
+USA,online,cac,141,USD per customer,2019,https://blog.abhishekanand.info/analyzing-the-cost-how-to-calculate-and-optimize-customer-acquisition-cost/,0.5,E-commerce CAC per HubSpot 2019 study via secondary blog; primary HubSpot report not found open
+USA,services,cac,395,USD per customer,2019,https://blog.abhishekanand.info/analyzing-the-cost-how-to-calculate-and-optimize-customer-acquisition-cost/,0.5,SaaS CAC per HubSpot 2019 study via secondary blog; primary HubSpot report not found open
+USA,all,cac,19.68,USD per action,2019,https://www.wordstream.com/blog/ws/2019/11/12/facebook-ad-benchmarks?ref=collabs.io,0.9,Facebook CPA all industries; median; 8287 US accounts Nov 2016-Jul 2019; CPA as CAC proxy
+USA,food service,cac,12.91,USD per action,2019,https://www.wordstream.com/blog/ws/2019/11/12/facebook-ad-benchmarks?ref=collabs.io,0.9,Facebook CPA Food & Drink
+USA,beauty,cac,38.33,USD per action,2019,https://www.wordstream.com/blog/ws/2019/11/12/facebook-ad-benchmarks?ref=collabs.io,0.9,Facebook CPA Beauty & Fitness
+USA,all,cac,48.96,USD per action,2018,https://www.wordstream.com/blog/ws/2016/02/29/google-adwords-industry-benchmarks,0.85,Google Ads CPA search all industries; data Aug 2017-Jan 2018; 14197 US accounts
+USA,online,cac,45.27,USD per action,2018,https://www.wordstream.com/blog/ws/2016/02/29/google-adwords-industry-benchmarks,0.85,Google Ads CPA search E-Commerce; data Aug 2017-Jan 2018
+USA,services,cac,90.7,USD per action,2018,https://www.wordstream.com/blog/ws/2016/02/29/google-adwords-industry-benchmarks,0.85,Google Ads CPA search Consumer Services; data Aug 2017-Jan 2018
+USA,search ads,channel_price,2.69,USD per click,2018,https://www.wordstream.com/blog/ws/2016/02/29/google-adwords-industry-benchmarks,0.85,Google Ads CPC search all industries; data Aug 2017-Jan 2018
+USA,online,channel_price,1.16,USD per click,2018,https://www.wordstream.com/blog/ws/2016/02/29/google-adwords-industry-benchmarks,0.85,Google Ads CPC search E-Commerce
+USA,food service,channel_price,1.53,USD per click,2018,https://www.wordstream.com/blog/ws/2016/02/29/google-adwords-industry-benchmarks,0.85,Google Ads CPC search Travel & Hospitality as proxy for food/hospitality
+USA,services,channel_price,6.4,USD per click,2018,https://www.wordstream.com/blog/ws/2016/02/29/google-adwords-industry-benchmarks,0.85,Google Ads CPC search Consumer Services
+USA,search ads,conversion_pct,3.75,%,2018,https://www.wordstream.com/blog/ws/2016/02/29/google-adwords-industry-benchmarks,0.85,Google Ads CVR search all industries
+USA,online,conversion_pct,2.81,%,2018,https://www.wordstream.com/blog/ws/2016/02/29/google-adwords-industry-benchmarks,0.85,Google Ads CVR search E-Commerce
+USA,services,conversion_pct,6.64,%,2018,https://www.wordstream.com/blog/ws/2016/02/29/google-adwords-industry-benchmarks,0.85,Google Ads CVR search Consumer Services
+USA,social media,channel_price,1.68,USD per click,2019,https://www.wordstream.com/blog/ws/2019/11/12/facebook-ad-benchmarks?ref=collabs.io,0.9,Facebook CPC all industries
+USA,food service,channel_price,0.42,USD per click,2019,https://www.wordstream.com/blog/ws/2019/11/12/facebook-ad-benchmarks?ref=collabs.io,0.9,Facebook CPC Food & Drink
+USA,beauty,channel_price,1.85,USD per click,2019,https://www.wordstream.com/blog/ws/2019/11/12/facebook-ad-benchmarks?ref=collabs.io,0.9,Facebook CPC Beauty & Fitness
+USA,social media,conversion_pct,9.11,%,2019,https://www.wordstream.com/blog/ws/2019/11/12/facebook-ad-benchmarks?ref=collabs.io,0.9,Facebook CVR all industries
+USA,food service,conversion_pct,3.98,%,2019,https://www.wordstream.com/blog/ws/2019/11/12/facebook-ad-benchmarks?ref=collabs.io,0.9,Facebook CVR Food & Drink
+USA,beauty,conversion_pct,11.65,%,2019,https://www.wordstream.com/blog/ws/2019/11/12/facebook-ad-benchmarks?ref=collabs.io,0.9,Facebook CVR Beauty & Fitness
+USA,social media,channel_price,8.4,USD per 1000 impressions,2019,https://www.scribd.com/document/433732333/Media-Benchmark,0.5,Facebook News Feed median CPM Q1 2019 AdStage via Scribd index-only; CPC News Feed 0.63 in same report
+UK,search ads,channel_price,-13,% vs US average CPC,2015,https://www.wordstream.com/blog/average-cost-per-click,0.6,WordStream Keyword Planner estimates English keywords; 2015 data nearest available by-country
+Germany,search ads,channel_price,-31,% vs US average CPC,2015,https://www.wordstream.com/blog/average-cost-per-click,0.6,WordStream Keyword Planner estimates; 2015 data
+Poland,search ads,channel_price,-81,% vs US average CPC,2015,https://www.wordstream.com/blog/average-cost-per-click,0.6,WordStream Keyword Planner estimates; 2015 data
+Ukraine,search ads,channel_price,-92,% vs US average CPC,2015,https://www.wordstream.com/blog/average-cost-per-click,0.6,WordStream Keyword Planner estimates; 2015 data
+UK,email,channel_price,42,GBP return per 1 GBP spent,2019,https://media.dma.org.uk/reports/pdfs/Marketer_email_tracker_2019_V2-id-56.pdf,0.7,DMA Marketer Email Tracker 2019; self-reported ROI just over £42 (up from £32); B2C ~£48 B2B ~£36 per secondary summary
+UK,flyers,channel_price,25-40,GBP per 1000 leaflets,2022,https://leafletdistributionteam.co.uk/blog/how-much-does-leaflet-advertising-cost/,0.6,Shared distribution UK; page publ. 2022 upd. 2023 — nearest found not 2019
+UK,flyers,channel_price,60-90,GBP per 1000 leaflets,2022,https://leafletdistributionteam.co.uk/blog/how-much-does-leaflet-advertising-cost/,0.6,Solus distribution UK; page publ. 2022 upd. 2023
+UK,flyers,channel_price,55.95,GBP per 5000 leaflets,2022,https://leafletdistributionteam.co.uk/blog/how-much-does-leaflet-advertising-cost/,0.6,Print 5000 A5 double-sided 135gsm incl VAT
+USA,influencers,channel_price,1643,USD per Instagram post,2019,https://yougov.com/articles/26439-average-cost-influencer-instagram-post-has-risen-4,0.7,IZEA via YouGov; avg sponsored IG post 2019 up 44% vs 2018; 84% of micro-influencers charge <$250/post
+USA,influencers,channel_price,172,USD per Instagram post,2019,https://rfgcreative.com/misc/how-much-instagram-post.html,0.45,Klear 2019 survey of 2500 influencers via eMarketer via secondary page; micro 5k-30k followers; nano 100 power 507 celebrity 2085
+USA,word of mouth,conversion_pct,83,%,2019,https://www.getthereferral.com/blog/10-statistics-about-referrals-and-mobile-you-should-know-0,0.5,Nielsen: 83% trust referrals from people they know; WOM primary factor in 20-50% of purchases (McKinsey) via same page
+Berlin,flyers,channel_price,52.5,EUR per 1000 inserts,2019,https://verlagsservice-lezinsky.de/wp-content/uploads/2019/01/VSL_Beilagen_2019.pdf,0.95,Berliner Woche insert distribution up to 20g +VAT; +3.20 EUR per extra 10g; min order 8600 / 451.50 EUR; valid 2019
+Berlin,flyers,channel_price,342,EUR per 1000 flyers hand-to-hand,2026,https://oppizi.com/pl/en/flyering-poland/warsaw-flyer-distribution/,0.5,Oppizi current undated page; print 0.06-0.14 EUR/flyer; mission 90-100 EUR/3h for 400-600 flyers
+Berlin,flyers,conversion_pct,1.3-5.5,%,2026,https://oppizi.com/pl/en/flyering-poland/warsaw-flyer-distribution/,0.5,Oppizi tracked flyer conversion range across campaigns: 1.3% Uber to 5.5% Just Eat; current undated page
+Warsaw,flyers,channel_price,1776,PLN per 1000 flyers hand-to-hand,2026,https://oppizi.com/pl/en/flyering-poland/warsaw-flyer-distribution/,0.35,Index-only search snippet; page undated; Warsaw URL rendered Germany content when opened — verify before use
+Kyiv,SMS,channel_price,1.289,UAH per SMS,2026,https://sms-fly.ua/en/prices/,0.5,Index-only current price 1-1000 SMS/mo incl VAT; no 2019 Ukraine SMS price found
+Kyiv,flyers,channel_price,30,UAH per 1000 leaflets,2026,https://kiev.avizinfo.com.ua/ru-i-offer-i-category-i-reklama-i-id-i-48878-i-windowMode-i-tcpdfV2-i-printMode-i-P-i-razdacha-rasprostranenie-vashej-reklamy-kiev.html,0.3,Index-only undated classified ad: mailbox distribution 30 UAH/1000 min 5000; hand-out 25 UAH/hour; no 2019 Kyiv price found

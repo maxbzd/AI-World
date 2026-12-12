@@ -228,6 +228,11 @@ pub struct StartCity {
     pub female: Vec<String>,
     pub male: Vec<String>,
     pub surname: Vec<String>,
+    /// First names given to children born in the world (2019 newborn lists); empty = the adult lists.
+    #[serde(default)]
+    pub born_female: Vec<String>,
+    #[serde(default)]
+    pub born_male: Vec<String>,
 }
 
 #[derive(Deserialize)]

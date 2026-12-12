@@ -1,0 +1,262 @@
+city,category,item,value,unit,year,source_url,confidence,comment
+Ukraine,taxes,CIT general rate,18,%,2019,https://nexia.dk.ua/upload/files/Tax.%20Nexia%20DK_compressed(1).pdf,0.95,Guide valid 1 Mar 2019
+Ukraine,taxes,PIT standard rate,18,%,2019,https://nexia.dk.ua/upload/files/Tax.%20Nexia%20DK_compressed(1).pdf,0.95,Flat rate
+Ukraine,taxes,VAT standard rate,20,%,2019,https://nexia.dk.ua/upload/files/Tax.%20Nexia%20DK_compressed(1).pdf,0.95,Standard rate
+Ukraine,taxes,Single tax group 1 max,10,% of subsistence minimum,2019,https://nexia.dk.ua/upload/files/Tax.%20Nexia%20DK_compressed(1).pdf,0.9,Approx USD 7 per month in 2019
+Ukraine,taxes,Single tax group 2 max,20,% of minimum salary,2019,https://nexia.dk.ua/upload/files/Tax.%20Nexia%20DK_compressed(1).pdf,0.9,Approx USD 30 per month in 2019
+Ukraine,taxes,Single tax group 3 VAT payer,3,% of gross income,2019,https://nexia.dk.ua/upload/files/Tax.%20Nexia%20DK_compressed(1).pdf,0.95,-
+Ukraine,taxes,Single tax group 3 non-VAT payer,5,% of gross income,2019,https://nexia.dk.ua/upload/files/Tax.%20Nexia%20DK_compressed(1).pdf,0.95,Max income UAH 5m per year
+Ukraine,taxes,Unified social contribution,22,%,2019,https://nexia.dk.ua/upload/files/Tax.%20Nexia%20DK_compressed(1).pdf,0.9,On employment income
+Ukraine,taxes,Military fee,1.5,%,2019,https://nexia.dk.ua/upload/files/Tax.%20Nexia%20DK_compressed(1).pdf,0.9,On PIT-subject income
+Ukraine,taxes,Immovable property tax max rate,62.6,UAH per sq m per year,2019,https://tax.gov.ua/en/mass-media/regional-news/406076.html,0.85,Max 1.5% of min wage 4173 UAH; exempt apartment up to 60 sq m / house up to 120 sq m
+Ukraine,taxes,Immovable property tax Kyiv rate,не найдено,-,2019,не найдено,0.0,Kyiv local rate for 2019 not found on opened pages
+Ukraine,registration,Time to start a business,6.5,days,2019,https://www.indexmundi.com/facts/ukraine/time-required-to-start-a-business,0.95,World Bank Doing Business via IndexMundi; LLC in largest city
+Ukraine,registration,Cost to start a business,0.5,% of GNI per capita,2019,https://www.Indexmundi.Com/facts/ukraine/indicator/IC.REG.COST.PC.ZS,0.8,World Bank Doing Business via IndexMundi
+Ukraine,fines,Speeding over 20 km/h,255-340,UAH,2019,https://discover-ukraine.info/tips/western-ukraine/lutsk?driving-guide,0.6,Page undated; rates are pre-2021 tariff (340/1700 from 2021)
+Ukraine,fines,Speeding over 50 km/h,510-680,UAH,2019,https://discover-ukraine.info/tips/western-ukraine/lutsk?driving-guide,0.6,Plus possible community service 30-40 hours; pre-2021 tariff
+Ukraine,fines,Parking in forbidden place,255-340,UAH,2019,https://discover-ukraine.info/tips/western-ukraine/lutsk?driving-guide,0.6,Page undated; pre-2021 tariff
+Ukraine,fines,Late tax payment up to 30 days,10,% of tax debt,2019,https://dlf.ua/wp-content/uploads/pdf/747/747_l.pdf,0.75,Tax Code art 126.1; 20% if over 30 days; source is 2014 DLF note - rule still cited in 2020 Crowe guide
+Ukraine,fines,Late tax payment over 30 days,20,% of tax debt,2019,https://dlf.ua/wp-content/uploads/pdf/747/747_l.pdf,0.75,See previous row; reduced to 5%/10% only from 2021
+Ukraine,crime,Total registered crimes (national),444130,crimes,2019,https://en.wikipedia.org/wiki/Crime_in_Ukraine,0.6,Index only; national total not Kyiv
+Ukraine,crime,Murder rate (national),3.4,per 100000 residents,2019,https://en.wikipedia.org/wiki/Crime_in_Ukraine,0.6,Index only; national not Kyiv
+Ukraine,crime,Theft per 100000 Kyiv,не найдено,-,2019,не найдено,0.0,No Kyiv by-type police rate found
+Ukraine,crime,Robbery per 100000 Kyiv,не найдено,-,2019,не найдено,0.0,No Kyiv by-type police rate found
+Ukraine,crime,Share of crimes solved,не найдено,-,2019,не найдено,0.0,No 2019 clearance rate found for Ukraine/Kyiv
+Ukraine,crime,Theft max punishment Art 185 part 1,3,years imprisonment,2019,https://nobili.ua/en/news/blog/limitation-criminal-proceedings-001-1/,0.9,Also fine 50-100 non-taxable minima or community service 80-240 hours
+Ukraine,crime,Robbery max punishment Art 187,не найдено,-,2019,не найдено,0.0,Article number known but term not verified on opened page
+Ukraine,crime,Fraud max punishment Art 190,не найдено,-,2019,не найдено,0.0,Term not verified on opened page
+Poland,taxes,CIT small taxpayers,9,%,2019,https://www.internationaltaxreview.com/article/2a68raha94goaj1n49qym/poland-poland-reforms-income-taxes-for-2019,0.95,Revenues up to EUR 1.2m; also start-ups in 2019
+Poland,taxes,CIT general rate,19,%,2019,https://www.internationaltaxreview.com/article/2a68raha94goaj1n49qym/poland-poland-reforms-income-taxes-for-2019,0.9,Rate cut from 19% to 9% for small taxpayers
+Poland,taxes,PIT first bracket Jan-Sep 2019,18,%,2019,https://grantthornton.pl/en/article/all-about-pit-2019-in-poland/,0.95,Cut to 17% from 1 Oct 2019
+Poland,taxes,PIT first bracket Oct-Dec 2019,17,%,2019,https://grantthornton.pl/en/article/all-about-pit-2019-in-poland/,0.95,Blended 2019 settlement rate 17.75%
+Poland,taxes,PIT second bracket over PLN 85528,32,%,2019,https://grantthornton.pl/en/article/all-about-pit-2019-in-poland/,0.95,Unchanged in 2019 reform
+Poland,taxes,VAT standard rate,не найдено,-,2019,не найдено,0.0,Not verified on opened page (23% commonly cited but no source opened)
+Poland,taxes,Property tax Warsaw residential,0.79,PLN per sq m per year,2019,https://okeask.com/en/category/useful-info/1638467848-real-estate-tax-rates-in-warsaw-for-2022,0.85,Secondary table citing Warsaw Council resolutions
+Poland,taxes,Property tax Warsaw business buildings,23.47,PLN per sq m per year,2019,https://okeask.com/en/category/useful-info/1638467848-real-estate-tax-rates-in-warsaw-for-2022,0.85,Secondary table; land for business 0.93 PLN per sq m
+Poland,registration,Time to start a business,37,days,2019,https://geofactbook.com/countries/poland/time-required-to-start-a-business,0.85,World Bank via Our World in Data; secondary mirror
+Poland,registration,Cost to start a business,не найдено,-,2019,не найдено,0.0,Doing Business cost % GNI not verified for Poland
+Poland,fines,Speeding max ticket fine,500,PLN,2019,https://logistyka.net.pl/en/officer-i-do-not-accept-or-on-the-irrevocability-of-a-penalty-ticket/,0.9,Published 6 Feb 2019; phone use 200 PLN in same article
+Poland,fines,Parking fine 2019,не найдено,-,2019,не найдено,0.0,Only post-2022 tariff (100-300 PLN) found; not used for 2019
+Poland,fines,Late tax payment penalty,не найдено,-,2019,не найдено,0.0,Not verified on opened page
+Poland,crime,Theft per 100000 Warsaw,не найдено,-,2019,не найдено,0.0,No Warsaw by-type police rate found
+Poland,crime,Robbery per 100000 Warsaw,не найдено,-,2019,не найдено,0.0,No Warsaw by-type police rate found
+Poland,crime,Share of crimes solved,не найдено,-,2019,не найдено,0.0,No 2019 detection rate found for Poland/Warsaw
+Poland,crime,Theft punishment Art 278 para 1,3 months-5 years,years imprisonment,2019,https://eucpn.org/sites/default/files/document/files/po_pl_vc_0.pdf,0.9,Penal Code 1997 in force in 2019; lesser case up to 1 year
+Poland,crime,Robbery punishment Art 280 para 1,2-12,years imprisonment,2019,https://eucpn.org/sites/default/files/document/files/po_pl_vc_0.pdf,0.9,Armed robbery minimum 3 years
+Poland,crime,Fraud punishment Art 286 para 1,6 months-8 years,years imprisonment,2019,https://eucpn.org/sites/default/files/document/files/po_pl_vc_0.pdf,0.9,Lesser case up to 2 years
+Germany,taxes,Income tax basic allowance,9168,EUR per year,2019,https://www.oecd.org/en/publications/2020/04/taxing-wages-2020_6a65f91b/full-report/component-21.html,0.95,OECD Taxing Wages 2020 (2019 rules); T=0 up to EUR 9168
+Germany,taxes,Income tax 42% bracket from,55961,EUR per year,2019,https://www.oecd.org/en/publications/2020/04/taxing-wages-2020_6a65f91b/full-report/component-21.html,0.95,42% up to EUR 265326
+Germany,taxes,Income tax 45% bracket from,265327,EUR per year,2019,https://www.oecd.org/en/publications/2020/04/taxing-wages-2020_6a65f91b/full-report/component-21.html,0.95,Rich tax
+Germany,taxes,Solidarity surcharge,5.5,% of income tax,2019,https://www.oecd.org/en/publications/2020/04/taxing-wages-2020_6a65f91b/full-report/component-21.html,0.95,Exemption EUR 972 single
+Germany,taxes,Corporation tax flat rate,15,%,2019,https://www.firma.de/en/accountancy/self-employed-germany-tax-guide-calculator/,0.8,Plus solidarity 0.825% = 15.825% total; page published Apr 2019 updated 2026
+Germany,taxes,VAT standard rate,19,%,2019,https://www.firma.de/en/accountancy/self-employed-germany-tax-guide-calculator/,0.8,Reduced rate 7%; page published Apr 2019
+Germany,taxes,Trade tax Berlin effective rate,14.35,% of profit above EUR 24500,2019,https://allaboutberlin.com/guides/gewerbesteuer,0.7,3.5% x Hebesatz 410%; page updated 2026 - Hebesatz assumed same in 2019
+Germany,taxes,Trade tax allowance sole trader,24500,EUR profit per year,2019,https://allaboutberlin.com/guides/gewerbesteuer,0.7,See previous row
+Germany,taxes,Property tax revenue per capita,175,EUR per capita per year,2019,https://www.ifo.de/en/topics/property-tax,0.8,ifo Dec 2019: total about EUR 14bn per year; about 15% of municipal tax revenue
+Germany,taxes,Property tax Berlin Hebesatz,не найдено,-,2019,не найдено,0.0,810% cited only in secondary search snippet not opened
+Germany,registration,Time to start a business,8,days,2019,https://www.IndexMundi.com/facts/germany/indicator/IC.REG.DURS,0.95,World Bank Doing Business via IndexMundi
+Germany,fines,Speeding 2019 tariff,не найдено,-,2019,не найдено,0.0,Current BKatV (16-20 km/h innerorts EUR 70) is post-Nov 2021 reform; 2019 tariff not verified
+Germany,fines,Parking fine range,10-70,EUR,2023,https://visitukraine.today/blog/1712/parking-rules-in-germany-why-a-car-may-be-towed-and-a-hefty-fine-may-be-issued,0.6,Nearest verified year 2023 not 2019; disabled bay EUR 50 in same source
+Germany,fines,Late tax payment penalty,не найдено,-,2019,не найдено,0.0,Saumniszuschlag not verified on opened page
+Germany,crime,Total recorded offences Berlin,513426,cases,2019,https://cran.rstudio.com/web/packages/pksR/vignettes/pksR.html,0.9,BKA PKS via pksR vignette; HZ 14086 per 100000
+Germany,crime,Total recorded offences Berlin per 100000,14086,per 100000 residents,2019,https://cran.rstudio.com/web/packages/pksR/vignettes/pksR.html,0.9,Haufigkeitszahl; excl offences against foreigners law 13583 per 100000
+Germany,crime,Theft per 100000 Berlin,не найдено,-,2019,не найдено,0.0,District PKS by-type table not opened
+Germany,crime,Robbery per 100000 Berlin,не найдено,-,2019,не найдено,0.0,District PKS by-type table not opened
+Germany,crime,Share of crimes solved Berlin,44.7,%,2019,https://www.quora.com/What-is-the-crime-rate-like-in-Munich-and-Berlin-What-is-it-like-living-there-or-visiting-as-a-tourist,0.5,Secondary retelling of PKS 2020 (46.1% in 2020 up from 44.7% in 2019); primary PDF not opened
+Germany,crime,Theft max punishment StGB 242,5,years imprisonment,2019,https://kanzlei-bsvh.de/en/criminal-law/property-offences,0.9,Fine or up to 5 years; serious case 3 months-10 years
+Germany,crime,Fraud max punishment StGB 263,5,years imprisonment,2019,https://kanzlei-bsvh.de/en/criminal-law/property-offences,0.9,Serious case 6 months-10 years
+Germany,crime,Robbery minimum punishment StGB 249,1,year imprisonment,2019,https://siyavash.de/law/financial-and-property-crimes-in-german-criminal-law--0a3ddc37-ea5d-4cb3-8ee2-00bc652060ea,0.8,Index only; imprisonment not less than 1 year
+UK,taxes,Corporation tax rate,19,%,2019,https://rsaccountancy.co.uk/business-tax-rates-2019/,0.95,Tax year 2019/20; flat regardless of profit
+UK,taxes,Income tax personal allowance,12500,GBP per year,2019,https://rsaccountancy.co.uk/business-tax-rates-2019/,0.95,Tax year 2019/20
+UK,taxes,Income tax basic rate,20,%,2019,https://rsaccountancy.co.uk/business-tax-rates-2019/,0.95,Income GBP 12501-50000
+UK,taxes,Income tax higher rate,40,%,2019,https://rsaccountancy.co.uk/business-tax-rates-2019/,0.95,Income above GBP 50001
+UK,taxes,Income tax additional rate,45,%,2019,https://rsaccountancy.co.uk/business-tax-rates-2019/,0.95,Income above GBP 150001
+UK,taxes,VAT standard rate,20,%,2019,https://rsaccountancy.co.uk/business-tax-rates-2019/,0.95,Registration threshold GBP 85000 turnover
+UK,taxes,National Insurance Class 4,9,%,2019,https://rsaccountancy.co.uk/business-tax-rates-2019/,0.9,Profits GBP 8632-50000; 2% above GBP 50000
+UK,taxes,Council tax England average Band D,1750,GBP per year,2019,https://assets.publishing.service.gov.uk/media/5ce7e58fe5274a487e2d0e2e/Council_tax_levels_set_by_local_authorities_in_England_2019-20_Revised.pdf,0.95,2019-20; up GBP 78 / 4.7% on 2018-19
+UK,taxes,Council tax London average Band D,1477,GBP per year,2019,https://assets.publishing.service.gov.uk/media/5ce7e58fe5274a487e2d0e2e/Council_tax_levels_set_by_local_authorities_in_England_2019-20_Revised.pdf,0.95,2019-20 area average; England average 1750
+UK,registration,Time to start a business,4.5,days,2019,https://geofactbook.com/countries/united-kingdom/time-required-to-start-a-business,0.85,World Bank via Our World in Data; secondary mirror
+UK,fines,Speeding fixed penalty minimum,100,GBP,2019,https://www.drivingelectric.com:443/your-questions-answered/1444/uk-speeding-fines-explained,0.9,11 Dec 2019; plus at least 3 points; max GBP 1000 (GBP 2500 motorway)
+UK,fines,Speeding Band A court fine,25-75,% of weekly income,2019,https://www.drivingelectric.com:443/your-questions-answered/1444/uk-speeding-fines-explained,0.9,3 points; Band C 125-175% and 6 points
+UK,fines,Parking London higher level PCN,130,GBP,2019,https://www.enfield.gov.uk/services/parking/pay-a-pcn,0.85,Discounted to GBP 65 within 14 days; charges unchanged since 2010 until Apr 2025 rise
+UK,fines,Self-assessment late filing initial penalty,100,GBP,2019,https://www.gov.uk/self-assessment-tax-returns/penalties,0.85,2018/19 return deadline 31 Jan 2020; then GBP 10/day after 3 months up to GBP 900
+UK,crime,Total recorded offences London Met area,863834,offences,2019,https://policestatistics.co.uk/police-forces/metropolitan-police,0.9,Year ending Mar 2019; 95.2 per 1000 residents excl fraud; Home Office data
+UK,crime,Total recorded offences London per 1000,95.2,per 1000 residents,2019,https://policestatistics.co.uk/police-forces/metropolitan-police,0.9,Year ending Mar 2019; England and Wales 84.1 per 1000
+UK,crime,Theft per 100000 London,не найдено,-,2019,не найдено,0.0,By-type 2019 rate for Met area not extracted from opened pages
+UK,crime,Robbery per 100000 London,не найдено,-,2019,не найдено,0.0,By-type 2019 rate for Met area not extracted from opened pages
+UK,crime,Share of crimes charged/summonsed England and Wales,7,%,2019,https://assets.publishing.service.gov.uk/media/5f0f1d56d3bf7f03a6f62bfb/crime-outcomes-1920-hosb1720.pdf,0.85,Year ending Mar 2020; down from 8% previous year; London-specific rate not found
+UK,crime,Theft max punishment Theft Act 1968 s7,7,years imprisonment,2019,https://www.thelawpages.com/court-cases/maximums.php,0.85,On indictment; statute unchanged since 1968
+UK,crime,Robbery max punishment Theft Act 1968 s8,Life,life imprisonment,2019,https://www.thelawpages.com/court-cases/maximums.php,0.85,Maximum life
+UK,crime,Fraud max punishment Fraud Act 2006,10,years imprisonment,2019,https://www.thelawpages.com/court-cases/maximums.php,0.85,ss 1-4 Fraud Act 2006
+Kyiv,crime,Crime Index Numbeo,48.0,index points,2019,https://www.numbeo.com/crime/region_rankings.jsp?title=2019&displayColumn=0&region=150,0.8,Crowdsourced perception not police rate; not comparable to per-100k
+Warsaw,crime,Crime Index Numbeo,26.6,index points,2019,https://www.numbeo.com/crime/region_rankings.jsp?title=2019&displayColumn=0&region=150,0.8,Crowdsourced perception not police rate
+Berlin,crime,Crime Index Numbeo,39.8,index points,2019,https://www.numbeo.com/crime/region_rankings.jsp?title=2019&displayColumn=0&region=150,0.8,Crowdsourced perception not police rate
+London,crime,Crime Index Numbeo,51.5,index points,2019,https://www.numbeo.com/crime/region_rankings.jsp?title=2019&displayColumn=0&region=150,0.8,Crowdsourced perception not police rate
+USA,taxes,federal corporate income tax rate,21,%,2019,https://www.mccarter.com/insights/tax-reform-key-implications-for-u-s-based-businesses/,0.95,Flat rate from 1 Jan 2018 under TCJA; C corporations
+USA,taxes,qualified business income deduction pass-through,20,%,2019,https://www.mccarter.com/insights/tax-reform-key-implications-for-u-s-based-businesses/,0.9,Section 199A deduction up to 20% of QBI; top marginal effect 37% to 29.6%
+USA,taxes,self-employment tax rate,15.3,%,2019,https://legalclarity.org/is-uber-considered-self-employment-irs-rules-and-taxes/,0.7,12.4% Social Security + 2.9% Medicare; later IRS-topic summary; rate long-standing
+USA,taxes,Doing Business total tax and contribution rate,36.6,% of profit,2019,https://www.doingbusiness.org/content/dam/doingBusiness/country/u/united-states/USA.pdf,0.95,DB2020 data as of 1 May 2019; 11 payments; 175 hours per year
+USA,taxes,failure-to-file penalty,5,% per month,2019,https://www.keepertax.com/late-filing-penalty-calculator,0.8,Up to 25% of unpaid tax; reduced to 4.5% when failure-to-pay also applies
+USA,taxes,failure-to-pay penalty,0.5,% per month,2019,https://www.keepertax.com/late-filing-penalty-calculator,0.8,Up to 25% of unpaid tax; 0.25% under approved instalment plan
+New York,taxes,property tax Class 1 rate 2018-19,20.919,%,2019,https://www.nyc.gov/site/finance/property/property-tax-rates.page,0.98,Nominal rate on assessed value; Class 1 = 1-3 family homes
+New York,taxes,property tax Class 1 rate 2019-20,21.167,%,2019,https://www.nyc.gov/site/finance/property/property-tax-rates.page,0.98,Nominal rate on assessed value; next tax year
+New York,taxes,property tax Class 4 rate 2018-19,10.514,%,2019,https://www.nyc.gov/site/finance/property/property-tax-rates.page,0.98,Class 4 = commercial/industrial property
+New York,registration,starting a business procedures,6,number,2019,https://www.doingbusiness.org/content/dam/doingBusiness/country/u/united-states/USA.pdf,0.98,DB2020; New York City; men and women both 6
+New York,registration,starting a business time,4,days,2019,https://www.doingbusiness.org/content/dam/doingBusiness/country/u/united-states/USA.pdf,0.98,DB2020; New York City
+New York,registration,starting a business cost,1.2,% of income per capita,2019,https://www.doingbusiness.org/content/dam/doingBusiness/country/u/united-states/USA.pdf,0.98,DB2020; official costs only
+USA,registration,registering property procedures,4,number,2019,https://www.doingbusiness.org/content/dam/doingBusiness/country/u/united-states/USA.pdf,0.95,DB2020 national profile
+USA,registration,registering property time,15,days,2019,https://www.doingbusiness.org/content/dam/doingBusiness/country/u/united-states/USA.pdf,0.95,DB2020 national profile
+USA,registration,registering property cost,2.4,% of property value,2019,https://www.doingbusiness.org/content/dam/doingBusiness/country/u/united-states/USA.pdf,0.95,DB2020 national profile
+New York,fines,parking general no parking Manhattan,65,USD,2019,https://www.nyc.gov/site/finance/vehicles/services-violation-codes.page,0.65,Current NYC DOF table accessed 2026; 2019 amount not archived on page
+New York,fines,parking general no parking other areas,60,USD,2019,https://www.nyc.gov/site/finance/vehicles/services-violation-codes.page,0.65,Current NYC DOF table accessed 2026; 2019 amount not archived on page
+New York,fines,parking no standing,115,USD,2019,https://www.nyc.gov/site/finance/vehicles/services-violation-codes.page,0.65,Current NYC DOF table accessed 2026; includes USD15 state surcharge
+New York,fines,parking expired meter Manhattan,65,USD,2019,https://www.nyc.gov/site/finance/vehicles/services-violation-codes.page,0.65,Current NYC DOF table accessed 2026; USD35 in other areas
+New York,fines,speeding school zone camera,50,USD,2019,https://www.nyc.gov/site/finance/vehicles/services-violation-codes.page,0.65,Code 36 in current NYC DOF table
+New York,fines,speeding 1-10 mph over limit,45-150,USD,2019,https://www.licriminallaw.com/practice-areas/traffic-tickets/new-york-vehicle-and-traffic-law/vtl-1180-speeding/,0.75,VTL 1180 first offence; plus USD93 state surcharge in town/village courts
+New York,fines,speeding 11-30 mph over limit,90-300,USD,2019,https://www.licriminallaw.com/practice-areas/traffic-tickets/new-york-vehicle-and-traffic-law/vtl-1180-speeding/,0.75,VTL 1180; up to 15 days imprisonment also possible
+New York,fines,speeding over 30 mph over limit,180-600,USD,2019,https://www.licriminallaw.com/practice-areas/traffic-tickets/new-york-vehicle-and-traffic-law/vtl-1180-speeding/,0.75,VTL 1180; up to 30 days imprisonment also possible
+USA,crime,clearance violent crime,45.5,%,2019,https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/tables/table-25,0.98,FBI Table 25 national; not NYC-specific
+USA,crime,clearance property crime,17.2,%,2019,https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/tables/table-25,0.98,FBI Table 25 national; not NYC-specific
+USA,crime,clearance robbery,30.5,%,2019,https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/tables/table-25,0.98,FBI Table 25 national
+USA,crime,clearance larceny-theft,18.4,%,2019,https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/tables/table-25,0.98,FBI Table 25 national
+USA,crime,clearance burglary,14.1,%,2019,https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/tables/table-25,0.98,FBI Table 25 national
+USA,crime,clearance cities 1000000 and over violent,42.5,%,2019,https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/tables/table-25,0.95,FBI Table 25 size class proxy for NYC; not NYC itself
+USA,crime,clearance cities 1000000 and over property,11.6,%,2019,https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/topic-pages/tables/table-25,0.95,FBI Table 25 size class proxy for NYC; not NYC itself
+New York,crime,felony assault reported count,20864,cases,2019,https://thefactum.ai/articles/7b27af4a-319d-44eb-9015-9ccbfac3c0c2,0.6,Secondary summary of CBS/NYPD analysis; count only; no per-100k on page
+New York,crime,theft per 100000,не найдено,per 100000,2019,не найдено,0.0,Searched NYPD CompStat and FBI Table 8; city per-100k by type not extracted
+New York,crime,robbery per 100000,не найдено,per 100000,2019,не найдено,0.0,Searched NYPD CompStat and FBI Table 8; city per-100k by type not extracted
+New York,crime,fraud per 100000,не найдено,per 100000,2019,не найдено,0.0,Fraud is not a UCR index crime; no NYC 2019 rate found
+New York,crime,violence per 100000,не найдено,per 100000,2019,не найдено,0.0,Only felony-assault count 20864 found; no rate found
+USA,crime,petit larceny max imprisonment,364,days,2019,https://www.thelawtoknow.com/criminal-penalties/state/new-york,0.8,NY Penal Law Class A misdemeanor; cap cut from 1 year on 12 Apr 2019
+USA,crime,grand larceny 4th degree max imprisonment,4,years,2019,https://www.matthewcohan.com/new-york-criminal-defense/ny-theft-larceny,0.8,Property over USD1000; Class E felony
+USA,crime,grand larceny 3rd degree max imprisonment,7,years,2019,https://www.matthewcohan.com/new-york-criminal-defense/ny-theft-larceny,0.8,Property over USD3000; Class D felony
+USA,crime,grand larceny 2nd degree max imprisonment,15,years,2019,https://www.matthewcohan.com/new-york-criminal-defense/ny-theft-larceny,0.8,Property over USD50000; Class C felony
+USA,crime,grand larceny 1st degree max imprisonment,25,years,2019,https://www.matthewcohan.com/new-york-criminal-defense/ny-theft-larceny,0.8,Property over USD1000000; Class B felony
+USA,crime,robbery 3rd degree imprisonment,2-7,years,2019,https://www.thelawtoknow.com/criminal-penalties/state/new-york,0.8,Class D violent felony; determinate term
+USA,crime,robbery 2nd degree imprisonment,3.5-15,years,2019,https://www.thelawtoknow.com/criminal-penalties/state/new-york,0.8,Class C violent felony; mandatory minimum 3.5 years
+USA,crime,robbery 1st degree imprisonment,5-25,years,2019,https://www.thelawtoknow.com/criminal-penalties/state/new-york,0.8,Class B violent felony; mandatory minimum 5 years
+Japan,taxes,national corporate tax standard rate,23.2,%,2019,https://www.asahitax.jp/english/japan-tax-guide/ii-corporation-taxes/,0.95,Fiscal years beginning on or after 1 Apr 2018
+Japan,taxes,national corporate tax SME first 8m yen FY to 31 Mar 2019,15,%,2019,https://www.asahitax.jp/english/japan-tax-guide/ii-corporation-taxes/,0.95,Capital JPY100m or less; first JPY8m taxable income
+Japan,taxes,national corporate tax SME first 8m yen FY from 1 Apr 2019,19,%,2019,https://www.asahitax.jp/english/japan-tax-guide/ii-corporation-taxes/,0.95,Same Asahi table; 15% measure expired 31 Mar 2019; contradiction with many guides still citing 15%
+Japan,taxes,effective corporate tax Tokyo large,30.62,%,2019,https://www.asahitax.jp/english/japan-tax-guide/ii-corporation-taxes/,0.9,FY beginning on or after 1 Apr 2018; Tokyo basis
+Japan,taxes,effective corporate tax Tokyo SME over 8m yen,34.59,%,2019,https://www.asahitax.jp/english/japan-tax-guide/ii-corporation-taxes/,0.9,FY beginning on or after 1 Apr 2018; Tokyo basis
+Japan,taxes,local corporation tax rate to 30 Sep 2019,4.4,%,2019,https://www.asahitax.jp/english/japan-tax-guide/ii-corporation-taxes/,0.95,Percent of national corporation tax amount
+Japan,taxes,local corporation tax rate from 1 Oct 2019,10.3,%,2019,https://www.asahitax.jp/english/japan-tax-guide/ii-corporation-taxes/,0.95,Percent of national corporation tax amount
+Japan,taxes,consumption tax to 30 Sep 2019,8,%,2019,https://www.nta.go.jp/english/taxes/consumption_tax/01.htm,0.98,NTA; national 6.3% + local 1.7%
+Japan,taxes,consumption tax standard from 1 Oct 2019,10,%,2019,https://www.nta.go.jp/english/taxes/consumption_tax/01.htm,0.98,NTA; national 7.8% + local 2.2%
+Japan,taxes,consumption tax reduced from 1 Oct 2019,8,%,2019,https://www.nta.go.jp/english/taxes/consumption_tax/01.htm,0.98,Food and drink excl alcohol and dining out; newspapers by subscription
+Japan,taxes,consumption tax exemption threshold base period,10000000,JPY,2019,https://www.nta.go.jp/english/taxes/consumption_tax/01.htm,0.95,Exempt if taxable sales in base period <= JPY10m
+Japan,taxes,Doing Business total tax and contribution rate,46.7,% of profit,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/j/japan/JPN.pdf,0.95,DB2020 data as of 1 May 2019; 19 payments; 129 hours per year
+Japan,taxes,fixed asset tax,1.4,%,2019,https://www.jetro.go.jp/en/invest/setting_up/section3/page8.html,0.98,JETRO; of assessed value; owner as of 1 Jan
+Japan,taxes,city planning tax,0.3,%,2019,https://www.jetro.go.jp/en/invest/setting_up/section3/page8.html,0.98,JETRO; land and structures in city planning zones
+Tokyo,registration,starting a business procedures,8,number,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/j/japan/JPN.pdf,0.98,DB2020; Tokyo; Godo Kaisha
+Tokyo,registration,starting a business time,11.5,days,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/j/japan/JPN.pdf,0.98,DB2020; Tokyo; national average in summary is 11 days
+Tokyo,registration,starting a business cost,7.5,% of income per capita,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/j/japan/JPN.pdf,0.98,DB2020; Tokyo; paid-in minimum capital JPY1
+Japan,registration,registering property procedures,6,number,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/j/japan/JPN.pdf,0.95,DB2020 national profile
+Japan,registration,registering property time,13,days,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/j/japan/JPN.pdf,0.95,DB2020 national profile
+Japan,registration,registering property cost,5.3,% of property value,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/j/japan/JPN.pdf,0.95,DB2020 national profile
+Japan,fines,speeding ordinary car under 15 km/h over,9000,JPY,2019,https://blog.gaijinpot.com/what-happens-if-you-get-a-traffic-ticket-in-japan/?fbclid=IwZXh0bgNhZW0CMTEAAR1VpbS3QbHymUzcs5Z_zrD_MR23DN8dEjy9LUP0KFiZALWG4-2xds0RVQY_aem_AReYnaYSYN0KsVbMVAyaJZe63FfSMpPzaZg-c1xAW22iu1aDIKQ2zcqd-u7i_oDDsu6pUasPxbG7OMD3lghLUNc8,0.7,Tokyo Metropolitan Police table via GaijinPot; blue-ticket levy
+Japan,fines,speeding ordinary car 15-20 km/h over,12000,JPY,2019,https://blog.gaijinpot.com/what-happens-if-you-get-a-traffic-ticket-in-japan/?fbclid=IwZXh0bgNhZW0CMTEAAR1VpbS3QbHymUzcs5Z_zrD_MR23DN8dEjy9LUP0KFiZALWG4-2xds0RVQY_aem_AReYnaYSYN0KsVbMVAyaJZe63FfSMpPzaZg-c1xAW22iu1aDIKQ2zcqd-u7i_oDDsu6pUasPxbG7OMD3lghLUNc8,0.7,Same table; 1 point
+Japan,fines,speeding ordinary car 20-25 km/h over,15000,JPY,2019,https://blog.gaijinpot.com/what-happens-if-you-get-a-traffic-ticket-in-japan/?fbclid=IwZXh0bgNhZW0CMTEAAR1VpbS3QbHymUzcs5Z_zrD_MR23DN8dEjy9LUP0KFiZALWG4-2xds0RVQY_aem_AReYnaYSYN0KsVbMVAyaJZe63FfSMpPzaZg-c1xAW22iu1aDIKQ2zcqd-u7i_oDDsu6pUasPxbG7OMD3lghLUNc8,0.7,Same table; 2 points
+Japan,fines,speeding ordinary car 25-30 km/h over,18000,JPY,2019,https://blog.gaijinpot.com/what-happens-if-you-get-a-traffic-ticket-in-japan/?fbclid=IwZXh0bgNhZW0CMTEAAR1VpbS3QbHymUzcs5Z_zrD_MR23DN8dEjy9LUP0KFiZALWG4-2xds0RVQY_aem_AReYnaYSYN0KsVbMVAyaJZe63FfSMpPzaZg-c1xAW22iu1aDIKQ2zcqd-u7i_oDDsu6pUasPxbG7OMD3lghLUNc8,0.7,Same table; 3 points; 30 km/h over is red ticket criminal case
+Tokyo,fines,parking fine,не найдено,JPY,2019,не найдено,0.0,Searched Tokyo parking fine; no usable 2019 amount found
+Japan,fines,tax failure-to-file additional tax,15,%,2019,https://www.nta.go.jp/english/taxes/others/01/14001.htm,0.98,NTA No.14001; 20% on excess over JPY500000
+Japan,fines,tax failure-to-file voluntary before audit,5,%,2019,https://www.nta.go.jp/english/taxes/others/01/14001.htm,0.98,NTA No.14001
+Japan,fines,tax understatement additional tax,10,%,2019,https://www.nta.go.jp/english/taxes/others/01/14001.htm,0.98,NTA No.14001; 15% on excess over greater of original tax or JPY500000
+Japan,fines,tax heavy additional tax fraud,35-40,%,2019,https://www.nta.go.jp/english/taxes/others/01/14001.htm,0.98,NTA No.14001; 35% understatement substitute; 40% failure-to-file substitute
+Japan,fines,tax delinquent tax first 2 months 2018-2020,2.6,% per year,2019,https://www.nta.go.jp/english/taxes/others/01/14001.htm,0.98,NTA No.14001 table 2018-2020
+Japan,fines,tax delinquent tax after 2 months 2018-2020,8.9,% per year,2019,https://www.nta.go.jp/english/taxes/others/01/14001.htm,0.98,NTA No.14001 table 2018-2020
+Japan,crime,penal code offences known to police,748559,cases,2019,https://www.npa.go.jp/english/bureau/criminal_affairs/index.html,0.98,NPA national; down 8.4% from 2018
+Japan,crime,larceny known to police,532565,cases,2019,https://www.npa.go.jp/english/bureau/criminal_affairs/index.html,0.98,NPA national
+Japan,crime,penal code offences cleared,294206,cases,2019,https://www.npa.go.jp/english/bureau/criminal_affairs/index.html,0.98,NPA national; cleared larceny 180897 cases
+Japan,crime,intellectual offences known,36031,cases,2019,https://www.npa.go.jp/english/bureau/criminal_affairs/index.html,0.95,NPA national; includes fraud-type offences; cleared 19096
+Tokyo,crime,total criminal offences reported,105000,cases,2019,https://link.springer.com/article/10.1057/s41300-021-00118-w,0.5,Secondary academic summary; Tokyo total only; no breakdown by type on page
+Tokyo,crime,theft per 100000,не найдено,per 100000,2019,не найдено,0.0,Searched TMPD and Tokyo Statistical Yearbook 2019; per-100k by type not extracted
+Tokyo,crime,robbery per 100000,не найдено,per 100000,2019,не найдено,0.0,Searched TMPD and NPA; Tokyo robbery count not found in usable form
+Tokyo,crime,fraud per 100000,не найдено,per 100000,2019,не найдено,0.0,National intellectual offences only; no Tokyo fraud rate found
+Tokyo,crime,violence per 100000,не найдено,per 100000,2019,не найдено,0.0,No Tokyo violent-offence rate by type found
+Japan,crime,clearance rate penal code,не найдено,%,2019,не найдено,0.0,Counts known and cleared are on NPA page; no % published there; not calculated here
+Japan,crime,theft max imprisonment,10,years,2019,https://en.wikisource.org/wiki/Penal_Code_(Japan),0.85,Penal Code Art 235; or fine up to JPY500000
+Japan,crime,robbery minimum imprisonment,5,years,2019,https://en.wikisource.org/wiki/Penal_Code_(Japan),0.85,Penal Code Art 236; definite term not less than 5 years; no stated maximum in article
+Japan,crime,robbery causing injury imprisonment,6,years minimum,2019,https://en.wikisource.org/wiki/Penal_Code_(Japan),0.8,Penal Code Art 240; life or definite term not less than 6 years; death if victim dies
+Japan,crime,fraud max imprisonment,10,years,2019,https://legalclarity.org/japan-crime-rate-statistics-laws-and-safety-data/,0.8,Penal Code Art 246 via secondary summary
+Portugal,taxes,corporate income tax IRC standard mainland,21,%,2019,https://docslib.org/download/4667255/taxation-in-portugal-made-easy-why-you-shouldnt-be,0.95,2019 WhyPortugal guide; Madeira 20%; Azores 16.8%
+Portugal,taxes,corporate income tax SME first tranche 2019,17,%,2019,https://docslib.org/download/4667255/taxation-in-portugal-made-easy-why-you-shouldnt-be,0.9,2019 guide: 17% on first EUR15000 mainland
+Portugal,taxes,corporate income tax SME first tranche later sources,17,%,2026,https://www.invarsia.pt/taxes_in_portugal_&_social_security_contribution.html,0.7,Later sources say first EUR25000 or EUR50000; threshold changed over time; do not use for 2019
+Portugal,taxes,municipal surcharge max,1.5,%,2019,https://docslib.org/download/4667255/taxation-in-portugal-made-easy-why-you-shouldnt-be,0.95,2019 guide; reduced rate possible if prior turnover under EUR150000
+Portugal,taxes,state surtax 1.5-7.5m profit,3,%,2019,https://docslib.org/download/4667255/taxation-in-portugal-made-easy-why-you-shouldnt-be,0.95,2019 guide; 5% 7.5-35m; 9% over 35m
+Portugal,taxes,VAT standard mainland,23,%,2019,https://docslib.org/download/4667255/taxation-in-portugal-made-easy-why-you-shouldnt-be,0.95,2019 guide; intermediate 13%; reduced 6%
+Portugal,taxes,simplified IRS turnover limit,200000,EUR per year,2019,https://marclant.pt/en/freelancer-taxes-portugal,0.7,IRS Code Art 28; later page; regime structure stable
+Portugal,taxes,simplified IRS coefficient liberal professions,75,%,2019,https://marclant.pt/en/freelancer-taxes-portugal,0.7,Taxable share of gross fees; 35% other services; 15% sales of goods
+Portugal,taxes,simplified IRS coefficient other services,35,%,2019,https://marclant.pt/en/freelancer-taxes-portugal,0.7,Taxable share of gross income
+Portugal,taxes,simplified IRC turnover limit,200000,EUR per year,2019,https://faccounting.pt/en/2023/07/31/1157/simplified-irc-regime/,0.7,Also balance sheet <= EUR500000; coefficients 0.04 sales; 0.75 professional; 0.10 other services
+Portugal,taxes,Doing Business total tax and contribution rate,39.8,% of profit,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/p/portugal/PRT.pdf,0.95,DB2020 data as of 1 May 2019; 8 payments; 243 hours per year
+Lisbon,taxes,IMI urban property tax,0.3-0.45,%,2019,https://www.immoabroad.com/portugal/what-is-imi-guide-to-portuguese-property-tax-explained,0.75,Of VPT; municipality sets rate in band; Lisbon cited at 0.3% in later guides
+Portugal,taxes,IMI rural property tax,0.8,%,2019,https://www.immoabroad.com/portugal/what-is-imi-guide-to-portuguese-property-tax-explained,0.75,Fixed rate for rural property
+Lisbon,registration,starting a business procedures,6,number,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/p/portugal/PRT.pdf,0.98,DB2020; Lisbon; Sociedade por Quotas
+Lisbon,registration,starting a business time,6.5,days,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/p/portugal/PRT.pdf,0.98,DB2020; Lisbon
+Lisbon,registration,starting a business cost,1.9,% of income per capita,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/p/portugal/PRT.pdf,0.98,DB2020; Lisbon; paid-in minimum capital 0%
+Portugal,registration,registering property procedures,1,number,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/p/portugal/PRT.pdf,0.95,DB2020 national profile
+Portugal,registration,registering property time,10,days,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/p/portugal/PRT.pdf,0.95,DB2020 national profile
+Portugal,registration,registering property cost,7.3,% of property value,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/p/portugal/PRT.pdf,0.95,DB2020 national profile
+Portugal,fines,speeding town up to 20 km/h over,60-300,EUR,2019,https://www.multa-online.pt/en/traffic-fine-amounts/,0.75,Codigo da Estrada Art 27; minor offence
+Portugal,fines,speeding town 20-40 km/h over,120-600,EUR,2019,https://www.multa-online.pt/en/traffic-fine-amounts/,0.75,Serious; loss of 2 points; driving ban 1 month to 1 year
+Portugal,fines,speeding town 40-60 km/h over,300-1500,EUR,2019,https://www.multa-online.pt/en/traffic-fine-amounts/,0.75,Very serious; loss of 4 points; ban 2 months to 2 years
+Portugal,fines,speeding town over 60 km/h over,500-2500,EUR,2019,https://www.multa-online.pt/en/traffic-fine-amounts/,0.75,Very serious; loss of 4 points; ban 2 months to 2 years
+Portugal,fines,parking prohibited,30-150,EUR,2019,https://2portugal.app/en/guide/traffic-fine.html,0.7,Minimum EUR30 if paid in first 15 working days; EUR60-300 if blocking entrance or disabled space
+Portugal,fines,late IRS return fine,150-3750,EUR,2026,https://hometaxabroad.com/guides/portugal-irs-late-filing-fine,0.6,RGIT Art 116; nearest usable page is 2026; 2019 range not separately verified
+Portugal,fines,tax fraud imprisonment,3,years max,2019,https://chambers.com/practice-guides/guides/international-fraud-asset-tracing-2026/portugal/law-and-practice,0.75,Tax fraud RGIT Art 103; advantage >= EUR15000; or fine; lower amounts are misdemeanour
+Portugal,crime,crimes registered total,335614,cases,2019,https://www.pordata.pt/en/portugal/crimes+registered+by+the+police+total+and+by+type-3716,0.98,PORDATA DGPJ/MJ; against people 86383; against property 172357
+Portugal,crime,crimes against property,172357,cases,2019,https://www.pordata.pt/en/portugal/crimes+registered+by+the+police+total+and+by+type-3716,0.98,PORDATA DGPJ/MJ
+Portugal,crime,crimes against people,86383,cases,2019,https://www.pordata.pt/en/portugal/crimes+registered+by+the+police+total+and+by+type-3716,0.98,PORDATA DGPJ/MJ
+Portugal,crime,domestic violence reported,29498,cases,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.7,RASI 2019 summary; highest reported crime in Portugal in 2019
+Portugal,crime,computer and communications fraud,16310,cases,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.7,RASI 2019 summary; national count
+Portugal,crime,pickpocketing,9770,cases,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.7,RASI 2019 summary; down from 12377 in 2018
+Portugal,crime,murder rate,0.7,per 100000,2019,https://en.wikipedia.org/wiki/Illegal_drug_trade_in_Portugal,0.6,Wikipedia Crime in Portugal citing official data; national; Lisbon metro also 0.7
+Portugal,crime,robbery rate,106,per 100000,2019,https://en.wikipedia.org/wiki/Illegal_drug_trade_in_Portugal,0.6,Eurostat 2019 via Wikipedia; national; definition may include snatch robbery
+Lisbon,crime,share of national crime,25,%,2019,https://docslib.org/download/8687846/2019-rasi-highlights-domestic-violence-as-highest-reported-crime,0.6,RASI 2019 summary; Lisbon district share; not a per-100k rate
+Lisbon,crime,theft per 100000,не найдено,per 100000,2019,не найдено,0.0,Searched RASI 2019 PORDATA INE; Lisbon theft per-100k not found
+Lisbon,crime,robbery per 100000,не найдено,per 100000,2019,не найдено,0.0,Searched RASI 2019 PORDATA INE; Lisbon robbery per-100k not found
+Lisbon,crime,fraud per 100000,не найдено,per 100000,2019,не найдено,0.0,National computer fraud count only; no Lisbon rate found
+Lisbon,crime,violence per 100000,не найдено,per 100000,2019,не найдено,0.0,Violent and serious crime national 14398 cases in RASI summary; no Lisbon rate found
+Portugal,crime,clearance share,не найдено,%,2019,не найдено,0.0,Searched RASI 2019 and DGPJ; no clearance share found
+Portugal,crime,fraud max imprisonment,3,years,2019,https://chambers.com/practice-guides/guides/international-fraud-asset-tracing-2026/portugal/law-and-practice,0.8,Penal Code Art 217; up to 3 years or fine
+Portugal,crime,theft punishment,не найдено,years,2019,не найдено,0.0,Penal Code Art 203 cited but no term found in opened sources
+Portugal,crime,robbery punishment,не найдено,years,2019,не найдено,0.0,Penal Code Art 210 cited but no term found in opened sources
+UAE,taxes,corporate tax most businesses,0,%,2019,https://bridges.global/blog/residency/uae-no-tax-myths/,0.85,No federal corporate tax before 2023; 9% above AED375000 only from June 2023
+UAE,taxes,VAT standard rate,5,%,2019,https://bridges.global/blog/residency/uae-no-tax-myths/,0.9,In force since 1 Jan 2018
+UAE,taxes,VAT mandatory registration threshold,375000,AED turnover per year,2019,https://bridges.global/blog/residency/uae-no-tax-myths/,0.85,Voluntary registration from AED187500
+UAE,taxes,personal income tax,0,%,2019,https://bridges.global/blog/residency/uae-no-tax-myths/,0.85,No personal income tax in 2019
+UAE,taxes,Doing Business total tax and contribution rate,15.9,% of profit,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/u/united-arab-emirates/ARE.pdf,0.95,DB2020 data as of 1 May 2019; 5 payments; 116 hours per year
+Dubai,taxes,annual property tax,0,%,2019,https://legalclarity.org/does-dubai-have-property-tax-fees-and-costs-explained/,0.75,No traditional annual property tax; fees below instead
+Dubai,taxes,DLD property transfer fee,4,%,2019,https://legalclarity.org/property-tax-in-dubai-transfer-fees-vat-and-more/,0.75,Of sale price; split 2% buyer + 2% seller by law unless agreed otherwise
+Dubai,taxes,mortgage registration fee,0.25,%,2019,https://legalclarity.org/property-tax-in-dubai-transfer-fees-vat-and-more/,0.7,Of loan amount plus AED290 admin charges
+Dubai,taxes,housing fee residential,5,%,2019,https://legalclarity.org/property-tax-in-dubai-transfer-fees-vat-and-more/,0.7,Of annual rental value via DEWA bill; commercial 10%
+Dubai,registration,starting a business procedures men,2,number,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/u/united-arab-emirates/ARE.pdf,0.98,DB2020 Dubai; women 3 procedures
+Dubai,registration,starting a business time men,3.5,days,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/u/united-arab-emirates/ARE.pdf,0.98,DB2020 Dubai; women 4.5 days; summary average 4 days
+Dubai,registration,starting a business cost,17.2,% of income per capita,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/u/united-arab-emirates/ARE.pdf,0.98,DB2020 Dubai; paid-in minimum capital 0%
+UAE,registration,registering property procedures,2,number,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/u/united-arab-emirates/ARE.pdf,0.95,DB2020 national profile; see comment on cost contradiction
+UAE,registration,registering property time,1.5,days,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/u/united-arab-emirates/ARE.pdf,0.95,DB2020 national profile
+UAE,registration,registering property cost,0.2,% of property value,2019,https://archive.doingbusiness.org/content/dam/doingBusiness/country/u/united-arab-emirates/ARE.pdf,0.7,DB2020 case definition; contradicts DLD 4% transfer fee row above; both shown not averaged
+Dubai,fines,speeding under 20 km/h over,300,AED,2019,https://www.cars24.ae/blog/traffic-fine-in-dubai/,0.6,Later guide repeating bands; 2019 schedule not separately archived
+Dubai,fines,speeding over 80 km/h over,3000,AED,2019,https://www.cars24.ae/blog/traffic-fine-in-dubai/,0.6,Plus 23 black points and vehicle confiscation 60 days
+Dubai,fines,speeding 40-59 km/h over,1500,AED,2019,https://www.yallamotor.com/news/dubai-traffic-fines-guide-9614,0.6,Plus 6 black points and impoundment 15 days in later guide
+Dubai,fines,parking improper,500,AED,2019,https://www.mymoneysouq.com/financial-blog/7-dubai-rta-fines-you-must-know-about/?amp=1,0.7,Improper parking; pavement AED400; disabled space AED1000
+Dubai,fines,parking non-payment of tariff,150,AED,2019,https://www.edarabia.com/list-rta-traffic-fines-dubai/,0.7,RTA list; exceeding parking time AED100
+Dubai,fines,VAT late filing first offence,1000,AED,2019,https://www.arabianbusiness.com/politics-economics/387181-uae-approves-full-list-of-penalties-under-vat,0.85,Cabinet Resolution 40 of 2017; repeat AED2000 within 24 months
+Dubai,fines,VAT late payment immediate,2,%,2019,https://www.arabianbusiness.com/politics-economics/387181-uae-approves-full-list-of-penalties-under-vat,0.85,Of unpaid tax; 4% on day 7; 1% daily after 1 month up to 300%
+Dubai,crime,theft per 100000,9.1,per 100000,2019,https://www.dubaisbest.com/what-are-dangers-in-dubai/,0.8,Table citing Dubai Police 2013-2019; secondary compilation
+Dubai,crime,robbery per 100000,2.9,per 100000,2019,https://www.dubaisbest.com/what-are-dangers-in-dubai/,0.8,Table citing Dubai Police 2013-2019; secondary compilation
+Dubai,crime,burglary per 100000,2.5,per 100000,2019,https://www.dubaisbest.com/what-are-dangers-in-dubai/,0.8,Table citing Dubai Police 2013-2019; secondary compilation
+Dubai,crime,aggravated assault per 100000,1.2,per 100000,2019,https://www.dubaisbest.com/what-are-dangers-in-dubai/,0.8,Table citing Dubai Police 2013-2019; secondary compilation
+Dubai,crime,murder per 100000,0.2,per 100000,2019,https://www.dubaisbest.com/what-are-dangers-in-dubai/,0.8,Table citing Dubai Police 2013-2019; secondary compilation
+Dubai,crime,grand auto theft per 100000,1.8,per 100000,2019,https://www.dubaisbest.com/what-are-dangers-in-dubai/,0.8,Table citing Dubai Police 2013-2019; secondary compilation
+Dubai,crime,rape per 100000,0.3,per 100000,2019,https://www.dubaisbest.com/what-are-dangers-in-dubai/,0.8,Table citing Dubai Police 2013-2019; secondary compilation
+Dubai,crime,total major crime per 100000,35.5,per 100000,2019,https://www.tesrac.dev/reports/current_crime_statistics_of_dubai__economy/,0.6,Secondary compilation from Dubai Police dashboard; sum of table rows is lower; use with caution
+Dubai,crime,fraud per 100000,не найдено,per 100000,2019,не найдено,0.0,Fraud listed among top Dubai crimes but no 2019 per-100k rate found
+Dubai,crime,clearance share,не найдено,%,2019,не найдено,0.0,Searched Dubai Police statistics; no clearance share found
+UAE,crime,petty theft max imprisonment,0.5,years,2025,https://saraadvocates.com/uae-laws/theft-case-in-dubai-punishment/,0.55,Post-2021 Penal Code Arts 381-398; fine up to AED5000; not the 2019 code
+UAE,crime,grand theft max imprisonment,7,years,2025,https://saraadvocates.com/uae-laws/theft-case-in-dubai-punishment/,0.55,Post-2021 code; property AED3000 or more; fine up to AED30000
+UAE,crime,aggravated theft max imprisonment,10,years,2025,https://saraadvocates.com/uae-laws/theft-case-in-dubai-punishment/,0.55,Post-2021 code; fine up to AED50000
+UAE,crime,robbery max imprisonment,15,years,2025,https://saraadvocates.com/uae-laws/theft-case-in-dubai-punishment/,0.55,Post-2021 code; fine up to AED200000; life possible with severe violence
+UAE,crime,theft by fraud max imprisonment,3,years,2025,https://saraadvocates.com/uae-laws/theft-case-in-dubai-punishment/,0.55,Post-2021 code; fine up to AED10000
