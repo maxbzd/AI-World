@@ -173,7 +173,9 @@ def main():
         for i, r in enumerate(rs, 2):
             if r['condition'] not in ('new', 'used_3y', 'used_8y', 'used_15y'): E(f'vehicles.csv:{i} condition must be new|used_3y|used_8y|used_15y')
             conds[r['condition']] += 1; classes.add(r['class'])
-            if num(r['price_local']) in (None, 'bad') or num(r['price_local']) <= 0: E(f'vehicles.csv:{i} price_local must be positive')
+            pl = num(r['price_local'])
+            if pl is None and not r['price_local'].strip(): W(f'vehicles.csv:{i} price_local empty (no verified price; the row is skipped)')
+            elif pl in (None, 'bad') or pl <= 0: E(f'vehicles.csv:{i} price_local must be positive')
             f = num(r['fuel_l_per_100'])
             if f in (None, 'bad') or not 2 <= f <= 25: E(f'vehicles.csv:{i} fuel_l_per_100 out of range 2..25 (electric: put 0 and say so in note)') if f != 0 else None
             check_common('vehicles.csv', r, i)
