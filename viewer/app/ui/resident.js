@@ -1,3 +1,4 @@
+import { intentRu, thoughtRu } from '../core/intent-ru.js';
 // Досье жителя: герой-шапка с портретом, вкладки «Портрет / Финансы / Связи / Жизнь / Хроника».
 import { esc, nf, nd, pct, uah, uahc, usd, compact, plural, count, clamp, shortDate, ruDate, signed } from '../core/util.js';
 import { api, errText } from '../core/api.js';
@@ -66,6 +67,15 @@ function handset(d) {
   };
   show(0);dialog.showModal();
 }
+function convictions(d) {
+  if(!d.beliefs?.length)return '';
+  return sec('Убеждения', `<div class="convictions">${d.beliefs.map(b=>`
+    <article><div><b>${esc(b.title)}</b><span>${b.score} / 100</span></div>
+    <div class="axis" aria-hidden="true"><i style="left:${b.score}%"></i></div>
+    <strong>${esc(b.stance)}</strong><small>${esc(b.reason)}</small></article>`).join('')}</div>
+    <details><summary>Что значат эти оценки?</summary>
+    ${para('50 — нейтральная позиция. Доверие зависит от близких связей, конфликтов и расставаний. Снижение наличных и неплатежи усиливают стремление к запасу. Поездки и одобренные заявления поощряют перемены. Опыт влияет на решения, исходные черты характера сохраняются.')}</details>`);
+}
 function observe(d) {
   const mind = d.reflection, home = d.residence || {};
   const frequency = [[1,'Каждую неделю'],[2,'Раз в две недели'],[4,'Раз в четыре недели'],[0,'Только местная логика решений']];
@@ -74,7 +84,8 @@ function observe(d) {
     <p class="rp">${esc(home.away ? cityName(home.away) : home.city)} · ${esc(distName(home.district))}</p>
     ${meter('Настроение',d.body?.mood||0,100,'#efa941')}${meter('Энергия',d.body?.energy||0,100,'#74ccba')}`)
     + (d.stipend?sec('Ежемесячная выплата',uahc(d.stipend)):'')
-    + sec('Последнее решение', mind ? para(mind.date)+para(mind.thought)+chipList(mind.intents) : empty('Пока нет решений'))
+    + sec('Последнее решение', mind ? para(mind.date)+para(thoughtRu(mind.thought,mind.intents))+chipList(mind.intents.map(intentRu)) : empty('Пока нет решений'))
+    + convictions(d)
     + sec('Долгая память', (d.portrait?.memories||[]).map((m,i)=>para(m)+`<button class="btn sm" data-act="memory" data-index="${i}">Изменить воспоминание</button>`).join('') || empty('Нет воспоминаний'))
     + sec('Входящие', mail ? `<ul class="diary">${mail}</ul>`:empty('Нет сообщений'))
     + sec('Плановые решения ИИ',`<select class="select" data-pace>${frequency.map(([n,t])=>`<option value="${n}" ${n===(d.attention??1)?'selected':''}>${t}</option>`).join('')}</select>
@@ -189,7 +200,7 @@ function tabLife(d) {
 function tabChron(d, st) {
   const tl = d.timeline || [], show = st.tl ? tl : tl.slice(0, 25);
   const diary = [...(d.diary || [])].slice(-24).reverse();
-  return sec('Хроника жизни', `<ul class="tl">${show.map(t => `<li><i>${esc(t.icon || '•')}</i><time class="num">${shortDate(t.date)}</time><span>${esc(t.text)}</span></li>`).join('') || '<li><span class="dim">пока пусто</span></li>'}</ul>${tl.length > 25 ? `<button class="btn sm" data-act="tl" style="margin-top:8px">${st.tl ? 'свернуть' : `показать все · ${tl.length}`}</button>` : ''}`, { sub: `${tl.length} записей` })
+  return sec('Хроника жизни', `<ul class="tl">${show.map(t => `<li><i>${esc(t.icon || '•')}</i><time class="num">${shortDate(t.date)}</time><span>${esc(thoughtRu(t.text))}</span></li>`).join('') || '<li><span class="dim">пока пусто</span></li>'}</ul>${tl.length > 25 ? `<button class="btn sm" data-act="tl" style="margin-top:8px">${st.tl ? 'свернуть' : `показать все · ${tl.length}`}</button>` : ''}`, { sub: `${tl.length} записей` })
     + sec('Дневник', `<ul class="diary">${diary.length ? diary.map(t => `<li>${esc(t)}</li>`).join('') : '<li class="dim">пусто</li>'}</ul>`);
 }
 

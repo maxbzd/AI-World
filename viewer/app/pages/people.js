@@ -8,7 +8,7 @@ import { mountVTable } from '../ui/vtable.js';
 import { openResident } from '../core/router.js';
 import { openGod } from '../ui/god.js';
 
-const F = ls.get('peopleFilters', { q: '', city: '', prof: '', status: 'all', age: '', view: 'table', sort: { key: 'nw', dir: -1 } });
+const F = { q: '', city: '', prof: '', status: 'all', age: '', view: innerWidth<=720?'cards':'table', sort: { key: 'nw', dir: -1 } };
 const AGES = [['', 'Любой возраст'], ['0-17', 'Дети до 18'], ['18-200', 'Взрослые 18+'], ['0-24', 'до 25'], ['25-39', '25–39'], ['40-59', '40–59'], ['60-200', '60 и старше']];
 const SORTS = [['nw', 'Капитал'], ['name', 'Имя'], ['age', 'Возраст'], ['followers', 'Подписчики'], ['mood', 'Настроение'], ['ties', 'Связи']];
 const moodColor = m => `hsl(${Math.round(Math.max(0, Math.min(100, m)) * 1.15)} 62% 52%)`;
@@ -24,6 +24,7 @@ function rowsOf(w) {
 export default function mount(host) {
   const page = createPage(host, { fill: true });
   Object.assign(F, ls.get('peopleFilters', {})); // фильтр мог поменять другой экран (например, планета)
+  if (!F.sort || !SORTS.some(([k])=>k===F.sort.key)) F.sort={key:'nw',dir:-1};
   let vt = null, all = [], shown = [], max = 1, cardsN = 60;
   const save = () => ls.set('peopleFilters', F);
 

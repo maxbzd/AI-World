@@ -1,3 +1,4 @@
+import { timelines } from './compare.js';
 // AI World: меню игры (миры, настройки моделей и ключей, выгрузка, обновления).
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -147,25 +148,12 @@ async function worlds(host) {
   const wl = $('#wl');
   if (!list.length) { wl.innerHTML = `<div class="card empty"><b>Пока нет ни одного мира</b>Создайте первый — это займёт несколько секунд.<div style="margin-top:16px"><button class="primary" data-go="new">${IC.plus} Новая игра</button></div></div>`; return; }
   wl.innerHTML = list.map(w => `<div class="glass slot ${w.open ? 'open' : ''}" data-id="${esc(w.id)}" style="margin-bottom:14px">
-    <div class="art" style="background:url(/app/art/slot-${hue(w.id) % 6 + 1}.jpg) center/cover,url(art/slot-${hue(w.id) % 6 + 1}.jpg) center/cover,hsl(${hue(w.id)} 18% 17%)"></div>
+    <div class="art" style="background:url(art/city-${['kyiv','berlin','warsaw','tokyo','london','lisbon'][hue(w.id)%6]}.jpg) center/cover,hsl(${hue(w.id)} 18% 17%)"></div>
     <div><div class="row" style="gap:8px"><div class="when">${esc(ruDate(w.date))}</div>${w.open ? '<span class="chip ok">в игре</span>' : ''}${w.parent ? `<span class="chip info">↳ ${esc(list.find(x=>x.id===w.parent)?.name||'Исходный мир удалён')}</span>` : ''}</div>
     <div style="font-weight:650;margin-top:2px">${esc(w.name)}</div>
     <div class="muted small" style="margin-top:4px">${w.residents ?? '?'} ${plural(w.residents || 0, 'житель', 'жителя', 'жителей')}${w.alive != null && w.alive !== w.residents ? ` (живых ${w.alive})` : ''} · ${(w.events || 0).toLocaleString('ru')} событий · ${w.size_mb} МБ · создан ${esc(w.created_text)} UTC</div></div>
     <div class="acts" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:330px"><button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="export">Выгрузить</button><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork" title="Те же люди и прошлое, другая случайность дальше">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></div>`).join('');
-  if(list.length>1){
-    const compare=document.createElement('details');
-    const choices=list.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${esc(ruDate(x.date))}</option>`).join('');
-    compare.className='card';
-    compare.style.marginBottom='18px';
-    compare.innerHTML=`<summary>Сравнить временные линии</summary><div class="row" style="flex-wrap:wrap;margin:15px 0"><select aria-label="Исходный мир">${choices}</select><select aria-label="Вторая линия">${choices}</select></div><div class="muted"></div>`;
-    const [left,right]=compare.querySelectorAll('select');
-    right.value=list.find(x=>x.id===list[0].parent)?.id||list[1].id;
-    compare.onchange=()=>{
-      const [a,b]=[left,right].map(el=>list.find(x=>x.id===el.value));
-      compare.querySelector('.muted').innerHTML=[['Население',a.residents,b.residents],['Живы',a.alive,b.alive],['События',a.events,b.events]].map(([title,x,y])=>`<p>${title}　${x??'—'} → ${y??'—'}　<b>${x==null||y==null?'':(y>x?'+':'')+(y-x)}</b></p>`).join('');
-    };
-    compare.onchange();wl.before(compare);
-  }
+  if(list.length>1) timelines(list,wl,api,ruDate);
   wl.onclick = async e => {
     const b = e.target.closest('button[data-a]'); if (!b) return;
     const id = b.closest('[data-id]').dataset.id, w = list.find(x => x.id === id);
@@ -398,7 +386,7 @@ async function quit() {
 
 /* ---------- фон: Киев в сумерках (панельные дома, телебашня, туман) ---------- */
 function loadArt(name) { // пробуем картинку пользователя (папка данных/art), потом встроенную (меню/art); нет — рисуем город сами
-  return new Promise(res => { const urls = [`/app/art/${name}`, `art/${name}`]; const next = () => { const u = urls.shift(); if (!u) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = next; im.src = u; }; next(); });
+  return new Promise(res => { const urls = [`art/${name}`, `/app/art/${name}`]; const next = () => { const u = urls.shift(); if (!u) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = next; im.src = u; }; next(); });
 }
 async function applyBg() { // фон меню: 1 — «стол стратега», 2 — «архипелаг»; своя картинка в папке данных/art важнее встроенной
   const alt = localStorage.getItem('aw-bg') === '2';

@@ -6,6 +6,7 @@
 
 mod api;
 mod studio;
+mod compare;
 mod app;
 mod export;
 mod settings;

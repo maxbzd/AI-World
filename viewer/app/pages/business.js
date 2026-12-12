@@ -9,7 +9,7 @@ import { openCompany } from '../core/router.js';
 import { sparkline } from '../charts/svg.js';
 import { SX, loadHistory } from '../core/social.js';
 
-const F = ls.get('bizFilters', { q: '', status: 'open', arch: '', view: 'table' });
+const F = ls.get('bizFilters', { q: '', status: 'open', arch: '', view: innerWidth<=720?'cards':'table' });
 
 export default function mount(host) {
   const page = createPage(host, { fill: true });

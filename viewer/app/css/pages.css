@@ -322,3 +322,66 @@
 .planet-tip { position: absolute; pointer-events: none; background: rgba(14,17,23,.92); border: 1px solid var(--line-3); border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
 .planet-hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); color: var(--text-3); font-size: 11.5px; pointer-events: none; }
 @media (max-width: 900px) { .planet-hud { width: 220px; } .planet-card { width: 260px; } }
+
+/* Shared surfaces, focus states and the city navigator */
+:root{--bg-0:#0a0f14;--bg-1:#0e151c;--bg-2:#141d26;--bg-3:#1c2833;--bg-4:#25323f;--text-2:#b0beca;--text-3:#90a2b1;--accent:#f3b35b;--accent-hi:#ffcd84;--line:#d5eaff16}
+#view{background:radial-gradient(ellipse at 45% 0,#1e34404a,transparent 65%),var(--bg-0)}
+.card,.kpi{border-color:var(--line);box-shadow:0 4px 14px #00000014}
+.page-h h1{letter-spacing:-.035em}
+.nav a.on,.nav a[aria-current=page]{background:linear-gradient(90deg,#efab4b25,#efab4b08)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.places,.follow-strip{margin-bottom:var(--s-4)}
+.places>div:first-child,.follow-strip,.follow-strip button{display:flex;align-items:center;gap:12px}
+.places h2{font-size:var(--fs-xl);margin:0}
+.places small,.follow-strip small,.convictions small{color:var(--text-2);font-size:var(--fs-sm)}
+.places .btn{margin-left:auto}
+.place-strip,.follow-strip{overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity;padding:8px 2px}
+.place-strip{display:flex;gap:12px}
+.place-tile{position:relative;flex:1 0 170px;text-align:left;border-radius:13px;overflow:hidden;isolation:isolate;border:1px solid #ffffff21;min-height:128px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;background:#182831;scroll-snap-align:start}
+.place-tile:before,.place-tile:after{position:absolute;inset:0;content:'';z-index:-1}
+.place-tile:before{background:var(--art) center/cover;transition:transform .24s ease}
+.place-tile:after{background:linear-gradient(180deg,#09141c10,#07101950 30%,#081017f7)}
+.place-tile:hover:before{transform:scale(1.06)}
+.place-tile:hover{border-color:var(--accent)}
+.place-tile span{font-size:19px;font-weight:650;color:white;letter-spacing:-.02em}
+.place-tile small{color:#e1e7eb;margin-top:4px}
+.follow-strip button{white-space:nowrap;border-radius:24px;border:1px solid var(--line-2);background:var(--bg-2);padding:6px 14px 6px 7px;gap:8px}
+.follow-strip button:first-child{padding:12px;color:var(--accent)}
+.follow-strip button:hover{background:var(--bg-4)}
+.convictions{display:grid;gap:10px;margin-bottom:12px}
+.convictions article{padding:16px;border:1px solid var(--line-2);background:var(--bg-1);border-radius:12px}
+.convictions article>div:first-child{display:flex;justify-content:space-between;gap:8px}
+.convictions span{color:var(--accent);font-variant-numeric:tabular-nums}
+.convictions small{display:block;margin-top:6px}
+.convictions strong{font-size:15px;font-weight:550}
+.convictions .axis{height:5px;background:linear-gradient(90deg,#649aba,#516071 49%,#ddd 50%,#516071 51%,#f3b35b);position:relative;margin:15px 0;border-radius:6px}
+.axis i{position:absolute;top:50%;transform:translate(-50%,-50%);height:13px;width:13px;border-radius:50%;background:white;border:3px solid #203142;box-shadow:0 0 0 1px #fff}
+@media(max-width:720px){
+ :root{--pad-x:12px}
+ .places>div:first-child small{display:none}
+ .page-h .grow{min-width:100%}
+ .page-h .actions{flex-wrap:wrap}
+ .g5,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #topbar{overflow-x:auto;scrollbar-width:thin}
+ #topbar>*{flex-shrink:0}
+ .place-tile{flex-basis:155px;min-height:118px;padding:10px}
+}
+@media(prefers-reduced-motion:reduce){.place-tile:before{transition:none}}
+@media(max-width:720px){
+ .set-grid,.ws-grid,.pcards,.bcards{grid-template-columns:minmax(0,1fr)}
+ .set-grid .kv,.ws-grid .row,.lv-stat,.filters .seg{flex-wrap:wrap}
+ .set-grid .kv>b,.ws-grid .kv>b{min-width:0;overflow-wrap:anywhere}
+ .set-grid .card-b,.ws-grid .card-b{padding:12px}
+ .filters>*{max-width:100%}
+ .filters .select{min-width:0;flex:1 0 42%;max-width:100%}
+ .filters .seg button{font-size:11px;padding-inline:7px}
+ .filters .seg{max-width:100%}
+ .filters .search-box{flex:1 0 100%}
+ .page.fit .filters{max-height:32vh;overflow-y:auto}
+ .page.fit .page-h{margin-bottom:12px;gap:8px}
+ .page.fit .page-h .grow{min-width:100px}
+ .g5>.kpi:last-child{grid-column:1/-1}
+ .ws-grid .table-wrap,.set-grid .card{overflow-x:auto}
+ .page-h h1{overflow-wrap:anywhere}
+ .convictions article{padding:12px}
+}

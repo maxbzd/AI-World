@@ -696,6 +696,7 @@ impl Sim {
     /// What a resident sees: the world's view plus what only the scheduler knows (the law and the money picture).
     fn full_view(&self, id: ResidentId, t: SimTime) -> crate::mind::ResidentView {
         let mut view = self.world.view(id, t);
+        crate::beliefs::inform(&self.world.residents[&id], &mut view);
         if let Some(person) = &self.world.residents[&id].portrait {
             for memory in person.memories.iter().take(24) {
                 view.essence.push_str(&format!("\nMy recollection: {}",memory.chars().take(420).collect::<String>()));

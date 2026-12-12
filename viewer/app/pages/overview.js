@@ -4,7 +4,9 @@ import { R, state, eventsBuf, watch, bus } from '../core/store.js';
 import { pageHead, kpi, skeletonCards, skeletonBlock, errorBox, emptyState, createPage } from '../ui/kit.js';
 import { icon } from '../ui/icons.js';
 import { sparkline, mountLine, mountColumns, GOLD } from '../charts/svg.js';
-import { avatar, profName, profOf } from '../core/dict.js';
+import { go } from '../core/router.js';
+import { ls } from '../core/util.js';
+import { avatar, profName, profOf, cityName } from '../core/dict.js';
 import { newsItem } from '../ui/news-item.js';
 import { openGod } from '../ui/god.js';
 import { runWorld } from '../core/live.js';
@@ -27,6 +29,24 @@ function activityData() {
   const out = [];
   for (let i = 0; i < days; i++) { const k = addDays(from, i); out.push({ label: dayMonth(k), full: shortDate(k), value: m.get(k) || 0 }); }
   return out;
+}
+
+const photos = {kyiv:'kyiv',new_york:'newyork',san_francisco:'sanfrancisco',warsaw:'warsaw',berlin:'berlin',tokyo:'tokyo',london:'london',lisbon:'lisbon'};
+function places(residents){
+  const cities=new Map();
+  for(const r of residents)if(r.alive!==false){
+    const group=cities.get(r.city)||{id:r.city,n:0,mood:0};
+    group.n++;group.mood+=r.body?.mood||0;
+    cities.set(r.city,group);
+  }
+  const favourites=residents.filter(r=>r.observed);
+  const tiles=[...cities.values()].sort((a,b)=>b.n-a.n).map(c=>{
+    const art=Object.hasOwn(photos,c.id)?'city-'+photos[c.id]:'title';
+    return `<button data-place="${esc(c.id)}" class="place-tile" style="--art:url('/menu/art/${art}.jpg')">
+    <span>${esc(cityName(c.id))}</span><small>${count(c.n,'житель','жителя','жителей')} · настроение ${Math.round(c.mood/c.n)}</small></button>`;
+  }).join('');
+  return `${favourites.length?`<div class="follow-strip"><button data-favourites>★ Подписки · ${favourites.length}</button>${favourites.slice(0,12).map(r=>`<button data-r="${r.id}">${avatar(r.name,28,r.alive,true)}${esc(r.name)}<small>${r.alive===false?'Умер':esc(cityName(r.city))}</small></button>`).join('')}</div>`:''}
+    ${tiles?`<section class="places"><div><h2>Города</h2><small>Выберите город, чтобы увидеть жителей</small><button class="btn sm" data-go="planet">На карте →</button></div><div class="place-strip">${tiles}</div></section>`:''}`;
 }
 
 export default function mount(host) {
@@ -65,6 +85,7 @@ export default function mount(host) {
         ${kpi({ label: 'Индекс AIW', ic: 'exchange', value: ex?.index ? compact(ex.index.level, 1) : '—', foot: ex?.index ? `<span class="delta ${cls(ex.index.change_1m)}">${signed(ex.index.change_1m)}</span><span class="dim">за месяц</span>` : '<span class="dim">появится после первого месяца</span>', spark: idxS.length > 1 ? sparkline(idxS.map(p => Math.log10(Math.max(p[1], 1))), { w: 84, h: 30 }) : '' })}
         ${kpi({ label: 'Настроение', ic: 'heart', value: mood != null ? nd(mood, 0) : '—', unit: '/ 100', foot: st ? `<span>безработица ${nd(st.income.jobless_share * 100, 1)}%</span>` : '' })}
       </div>
+      ${places(w.residents)}
       <div class="grid g-main">
         <div class="stack">
           <div class="card"><div class="card-h"><h3>Индекс AIW</h3><span class="sub">${idxS.length ? `${monthYear(idxS[0][0])} — ${monthYear(idxS[idxS.length - 1][0])}` : ''}</span><span class="grow"></span><button class="btn sm ghost" data-go="exchange">Открыть биржу ${icon('chevR')}</button></div>
@@ -84,6 +105,10 @@ export default function mount(host) {
         </div>
       </div>
     </div>`;
+    host.querySelectorAll('[data-place],[data-favourites]').forEach(b=>b.onclick=()=>{
+      ls.set('peopleFilters',{...ls.get('peopleFilters',{}),q:'',age:'',prof:'',city:b.dataset.place||'',status:b.hasAttribute('data-favourites')?'watch':'alive',view:'cards'});
+      go('people');
+    });
     host.querySelector('#ov-god').onclick = () => openGod({});
     host.querySelector('#ov-month').onclick = () => runWorld('month');
     const ie = host.querySelector('#ov-idx');

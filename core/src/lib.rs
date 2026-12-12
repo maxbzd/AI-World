@@ -5,6 +5,7 @@
 
 pub mod assets;
 pub mod bank;
+pub mod beliefs;
 pub mod business;
 pub mod calendar;
 pub mod casting;

@@ -138,6 +138,19 @@ try:
     assert len([n for n in archive.namelist() if n.startswith("residents/") and n.endswith(".md")])==19
     call("/api/run", "POST", {"days": 7})
     print("studio ok: create, validate, edit, delete, add, photos, reopen, export, run")
+    branch = call(f"/app/api/worlds/{new_id}/duplicate", "POST", {"name":"Вторая жизнь","reseed":True})["id"]
+    initial = call("/api/resident/1")["beliefs"]
+    call("/api/god","POST",{"targets":[1],"ops":[{"op":"rename","name":"Элина"},{"op":"set_relation","with":21,"value":-1}]})
+    changed = call("/api/resident/1")["beliefs"]
+    assert initial[0]["score"] > changed[0]["score"]
+    comparison = call(f"/app/api/compare/{new_id}/{branch}")
+    assert comparison["shared"]==19
+    row = next(r for r in comparison["rows"] if r["left"]["id"]==1)
+    assert row["left"]["name"]=="Элина" and row["right"]["name"]=="Анна"
+    assert row["right"]["beliefs"][0]==initial[0]["score"]
+    assert row["left"]["beliefs"][0]==changed[0]["score"]
+    assert call("/api/resident/1")["name"]=="Элина"
+    print("beliefs and branch comparison OK")
     # a second start must not start a second server
     call("/app/api/quit", "POST", {})
     for _ in range(40):

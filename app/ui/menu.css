@@ -174,3 +174,38 @@ a { color: var(--info); } a:hover { color: var(--accent-hi); }
 button.link { background: none; border: 0; padding: 0; color: var(--text-3); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; text-decoration: underline dotted; }
 button.link:hover { color: var(--text); background: none; }
 .title-foot { z-index: 6; }
+
+.paths {margin-bottom:18px; overflow-wrap:anywhere}
+.paths summary{cursor:pointer;font-weight:650;color:var(--accent);padding:6px 0}
+.paths :is(input,select){min-width:0;width:100%}
+.paths-controls,.path-stats,.path-filter,.path-line,.path-body{display:grid;gap:12px;align-items:center}
+.paths-controls{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);margin-block:18px}
+.path-stats{grid-template-columns:repeat(3,1fr);margin-bottom:18px}
+.path-stats div{padding:12px;background:#ffffff08;border-radius:8px;color:var(--text-2)}
+.path-stats b{display:block;color:var(--text);font-size:18px;font-variant-numeric:tabular-nums}
+.path-filter{grid-template-columns:1fr 1fr;margin:16px 0}
+.path-body{grid-template-columns:minmax(175px,28%) 1fr;align-items:start}
+.path-list{max-height:615px;overflow:auto;display:grid;gap:4px}
+.paths .path-list button{display:block;text-align:left;height:auto;white-space:normal;padding:11px}
+.paths small{display:block;color:var(--text-2);margin-top:5px;font-weight:400}
+.paths [aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent-line)}
+.path-line{grid-template-columns:1fr 1fr 1fr;font-variant-numeric:tabular-nums;padding:10px;border-bottom:1px solid var(--line-2);font-size:13px}
+.path-line span{color:var(--text-2)}
+.path-names{background:var(--bg-3);border-radius:8px 8px 0 0}
+.path-names b:first-of-type{color:#87c6ef}
+.path-names b:last-of-type,.path-line.different div:last-child{color:#ffb966}
+.path-line.different{background:#eca4440c}
+@media(max-width:720px){
+.path-body{grid-template-columns:100%}.path-list{max-height:150px}
+.path-line{padding:9px 4px;gap:7px;font-size:12px}.path-stats div{padding:6px;font-size:11px}.path-stats b{font-size:13px}
+}
+.paths input[type=search]{font:inherit;padding:10px 12px;color:var(--text);background:var(--bg-inset);border:1px solid var(--line-2);border-radius:5px}
+.paths input[type=search]:focus{outline:1px solid var(--accent)}
+@media(max-width:620px){
+ .paths-controls{grid-template-columns:minmax(0,1fr) 40px;gap:6px}
+ .paths-controls select:last-child{grid-row:2;grid-column:1}
+ .paths-controls button{grid-column:2;grid-row:1/3;padding:6px}
+ .path-filter{grid-template-columns:1fr;gap:6px}
+ .paths.card{padding:10px}
+ .path-stats{gap:4px}
+}
