@@ -27,7 +27,7 @@ fn new_id(app: &App) -> String {
 
 /// A new world with its first residents. Its own copy of the data pack is kept next to it, so a
 /// later version of the program, with changed data, can still open it.
-pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64>) -> Result<String> {
+pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64>, studio: bool) -> Result<String> {
     if !(5..=300).contains(&residents) {
         bail!("жителей может быть от 5 до 300");
     }
@@ -47,6 +47,7 @@ pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64
         }
         let pack = Pack::load(&d2.join("pack"))?;
         let sim = Sim::create(&d2.join("world.db"), pack, seed, residents, Brain::new(Box::new(MockMind), CacheMode::Record))?;
+        if studio { sim.store.meta_set("studio", "pending")?; }
         drop(sim);
         Ok(())
     })

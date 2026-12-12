@@ -284,6 +284,7 @@ mod tests {
 
     pub fn ukrainian() -> Resident {
         Resident {
+            observed: None, attention: None, stipend: None,
             id: 1,
             name: "T".into(),
             sex: Sex::Female,

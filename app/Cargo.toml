@@ -12,6 +12,7 @@ path = "src/main.rs"
 aiworld-core = { path = "../core" }
 aiworld-server = { path = "../server" }
 anyhow = "1"
+base64 = "0.22"
 axum = { version = "0.8.9", features = ["ws"] }
 rusqlite = { version = "0.44", features = ["bundled"] }
 serde = { version = "1.0.230", features = ["derive"] }

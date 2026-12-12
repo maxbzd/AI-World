@@ -268,3 +268,20 @@
 .float-note { margin-top: var(--s-3); }
 .fam-ico { display: inline-flex; vertical-align: -3px; margin-right: 8px; color: #ee9a62; }
 .fam-ico svg { width: 20px; height: 20px; }
+
+/* Personal activity */
+.resident-phone {
+  width:min(390px,94vw); height:min(660px,90dvh);margin:auto;border:5px solid #33383f;
+  border-radius:36px;background:linear-gradient(155deg,#253547,#121722 65%);
+  padding:24px 16px;color:#f4f6fa;box-shadow:0 32px 110px #000b;
+}
+.resident-phone[open]{display:flex;flex-direction:column;gap:18px}
+.resident-phone::backdrop{background:#04070dc9;backdrop-filter:blur(7px)}
+.resident-phone .phone-top,.resident-phone nav,.resident-phone article:has(button){
+  display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;overflow-wrap:anywhere
+}
+.resident-phone .phone-scroll{overflow:auto;flex:1}
+.resident-phone article{overflow-wrap:anywhere;background:#ffffff0c;border-radius:16px;padding:14px;margin-bottom:10px}
+.resident-phone article small{color:#9ec6f3}
+@media(prefers-reduced-motion:no-preference){.resident-phone[open]{animation:phone-in .18s ease-out}}
+@keyframes phone-in{from{opacity:0;transform:translateY(14px)}}

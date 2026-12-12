@@ -73,6 +73,71 @@ try:
     lst = call("/app/api/worlds")["worlds"]
     if len(lst) != 1:
         fail("expected one world after the copy was deleted")
+    # Desktop character studio. Confirmed profiles must replace the draft even
+    # in exports and the save browser, both of which read raw birth events.
+    import base64, copy, urllib.error
+    def rejected(path, payload):
+        try:
+            call(path, "POST", payload)
+        except urllib.error.HTTPError as err:
+            assert err.code in (400, 409), err
+        else:
+            fail("unexpectedly accepted " + path)
+    for path in ("studio.html", "studio.js", "studio.css"):
+        assert call("/menu/" + path, raw=True)
+    new_id = call("/app/api/worlds", "POST", {"name": "Studio", "residents": 20, "seed": 2019, "studio": True})["id"]
+    route = f"/app/api/studio/{new_id}/"
+    rejected("/api/run", {"days": 1})
+    draft = call(route + "prepare", "POST", {"offline": True})
+    people = draft["people"]
+    assert len(people) == 20 and all(p["portrait"]["biography"] for p in people)
+    assert all(p["district"] in draft["cities"][p["city"]] for p in people)
+    people.pop()
+    people.pop()
+    first = people[0]
+    first.update(name="Анна", city="berlin", district=draft["cities"]["berlin"][0], skill=3, cash=123.45)
+    first["portrait"]["biography"] = "Любит тёплый дождь."
+    added = copy.deepcopy(first)
+    added.update(id=21, name="Максим")
+    people.append(added)
+    photo = bytes.fromhex("ffd8ffe000104a46494600010100ffd9")
+    payload = dict(people=people, revision=draft["revision"], photos={"1":"data:image/jpeg;base64," + base64.b64encode(photo).decode()})
+    rejected(route + "start", dict(payload, revision="stale"))
+    rejected(route + "start", dict(payload, people=[first,first]))
+    first["age"]=25
+    added.update(age=50,cash=5000000)
+    industry=min(draft["industries"],key=lambda x:x["min"])
+    link=dict(from_id=1,to=21,kind="Родитель",story="Старый дом",scores=[90,80,90,0,70,0])
+    link["from"]=link.pop("from_id")
+    firm=dict(owner=21,name="Весна",kind=industry["id"],capital=1000000)
+    rejected(route+"start",dict(payload,scenario={"links":[link,link]}))
+    rejected(route+"start",dict(payload,scenario={"firms":[dict(firm,owner=1)]}))
+    payload["scenario"]=dict(links=[link],firms=[firm])
+    call(route + "start", "POST", payload)
+    call("/api/god","POST",dict(targets=[1],ops=[dict(op="observe",enabled=True),dict(op="attention",weeks=4),dict(op="memory",text="Тишина")]))
+    rejected(route + "start", payload)
+    call("/app/api/world/close", "POST", {})
+    call(f"/app/api/worlds/{new_id}/open", "POST", {})
+    assert call("/api/photo/1", raw=True) == photo
+    residents = {r["id"]:r for r in call("/api/world")["residents"]}
+    assert residents[1]["observed"] and residents[1]["attention"]==4
+    memories=call("/api/resident/1")["portrait"]["memories"]
+    assert memories[0]=="Тишина" and "Старый дом" in memories[1]
+    assert residents[21]["cash_uah"]==4000000 and residents[21]["owns_businesses"]
+    assert len(residents)==19 and 20 not in residents and residents[21]["name"]=="Максим"
+    assert residents[1]["city"]=="berlin" and residents[1]["cash_uah"]==123.45
+    assert next(w for w in call("/app/api/worlds")["worlds"] if w["id"]==new_id)["residents"]==19
+    assert call("/api/usage","POST",{"limit":30})["decision_limit"]==30
+    call("/api/god","POST",dict(targets=[1,21],ops=[dict(op="meeting",text="Встреча в парке"),dict(op="stipend",uah=2000),dict(op="shock",percent=10)]))
+    who=call("/api/resident/1")
+    assert "Встреча в парке" in who["portrait"]["memories"][0] and who["stipend"]==2000
+    assert who["family"]["mother"] or who["family"]["father"]
+    call("/api/god","POST",dict(targets=[1],ops=[dict(op="memory",replace=0,text="Встреча в кино")]))
+    assert call("/api/resident/1")["portrait"]["memories"][0]=="Встреча в кино"
+    archive = zipfile.ZipFile(io.BytesIO(call(call("/app/api/export", "POST", {})["url"], raw=True)))
+    assert len([n for n in archive.namelist() if n.startswith("residents/") and n.endswith(".md")])==19
+    call("/api/run", "POST", {"days": 7})
+    print("studio ok: create, validate, edit, delete, add, photos, reopen, export, run")
     # a second start must not start a second server
     call("/app/api/quit", "POST", {})
     for _ in range(40):

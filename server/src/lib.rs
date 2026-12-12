@@ -273,6 +273,15 @@ async fn api_news(State(s): State<AppState>, Query(q): Query<NewsQuery>) -> Resu
     Ok(Json(s.query(Box::new(move |sim| adapter::news(sim, limit, min).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e)))).await?))
 }
 
+async fn decision_limit(State(s): State<AppState>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
+    let limit=body["limit"].as_u64().filter(|n|*n<=10000000).ok_or_else(||ApiError(StatusCode::BAD_REQUEST,"Проверьте лимит".into()))?;
+    Ok(Json(s.query(Box::new(move |sim|{
+        sim.store.meta_set("decision_limit",&limit.to_string()).map_err(|e|(StatusCode::INTERNAL_SERVER_ERROR,e.to_string()))?;
+        sim.decision_limit=limit;
+        Ok(adapter::usage(sim))
+    })).await?))
+}
+
 async fn api_usage(State(s): State<AppState>) -> Result<Json<Value>, ApiError> {
     Ok(Json(s.query(Box::new(|sim| Ok(adapter::usage(sim)))).await?))
 }
@@ -499,7 +508,7 @@ pub fn build_app_with_state(cfg: &Config) -> anyhow::Result<(Router, AppState)> 
         .route("/api/people", post(api_add_person))
         .route("/api/news", get(api_news))
         .route("/api/exchange", get(api_exchange))
-        .route("/api/usage", get(api_usage))
+        .route("/api/usage", get(api_usage).post(decision_limit))
         .route("/api/company/{id}", get(api_company))
         .route("/api/photos", get(api_photos))
         .route("/api/photo/{id}", get(api_photo_get).put(api_photo_put).delete(api_photo_delete).layer(DefaultBodyLimit::max(PHOTO_MAX_BYTES)))

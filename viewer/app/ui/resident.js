@@ -12,7 +12,7 @@ import { go } from '../core/router.js';
 import { SX } from '../core/social.js';
 import { bankSection, educationSection, familySection, healthSection, lawSection, worksSection } from './resident-life.js';
 
-const TABS = [['portrait', 'Портрет'], ['money', 'Финансы'], ['ties', 'Связи'], ['life', 'Жизнь'], ['chron', 'Хроника']];
+const TABS = [['portrait', 'Портрет'], ['observe','Наблюдение'], ['money', 'Финансы'], ['ties', 'Связи'], ['life', 'Жизнь'], ['chron', 'Хроника']];
 const cache = new Map();                    // id -> {d, ts}
 const ui = { tab: 'portrait' };
 
@@ -32,6 +32,55 @@ const isChild = d => (d.age ?? 99) < 18;
 const empty = t => `<div class="dim" style="padding:4px 0">${esc(t)}</div>`;
 
 /* ---------- вкладки ---------- */
+function handset(d) {
+  const dialog=document.createElement('dialog');
+  dialog.className='resident-phone';
+  document.body.append(dialog);
+  dialog.onclose=()=>dialog.remove();
+  function show(tab) {
+    const messages=(d.mail||[]).map(m=>`<article><small>${esc(m.sender)} · ${esc(m.date)}</small>${para(m.text)}</article>`).join('');
+    const posts=(d.social?.recent_posts||[]).map(m=>`<article><small>${esc(m.date)} · ♥ ${nf(m.likes)}</small>${para(m.text)}</article>`).join('');
+    const contacts=(d.relations||[]).map(x=>`<article>${esc(x.name)} <button data-call="${x.id}" class="btn sm">Звонок</button></article>`).join('');
+    dialog.innerHTML=`<div class="phone-top"><b>${esc(d.name)}</b><button class="btn sm" data-exit>Закрыть</button></div>
+      <nav>${['Входящие','Посты','Контакты'].map((label,i)=>`<button class="btn sm ${tab===i?'primary':''}" data-mode="${i}">${label}</button>`).join('')}</nav>
+      <div class="phone-scroll">${[messages,posts,contacts][tab]||empty('Пока пусто')}</div>
+      ${tab===0?'<button class="btn" data-threads>Вся переписка →</button>':''}`;
+  }
+  dialog.onkeydown=e=>e.stopPropagation();
+  dialog.onclick=async e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-exit'))return dialog.close();
+    if(b.hasAttribute('data-threads')){dialog.close();return go('chats',{a:d.id})}
+    if(b.dataset.mode)return show(+b.dataset.mode);
+    if(b.dataset.call){
+      const id=+b.dataset.call;
+      const text=prompt('Режим Бога · что произошло во время звонка? Оба собеседника запомнят разговор, близость вырастет на 0,1.')?.trim();
+      if(!text)return;
+      b.disabled=true;
+      try{
+        await api.god({targets:[d.id,id],ops:[{op:'meeting',text:'Телефонный разговор. '+text}]});
+        document.dispatchEvent(new CustomEvent('aiw:god-applied'));
+        toast.success('Разговор добавлен в память обоих жителей');dialog.close();
+      }catch(err){b.disabled=false;toast.error('Не удалось позвонить',errText(err))}
+    }
+  };
+  show(0);dialog.showModal();
+}
+function observe(d) {
+  const mind = d.reflection, home = d.residence || {};
+  const frequency = [[1,'Каждую неделю'],[2,'Раз в две недели'],[4,'Раз в четыре недели'],[0,'Только местная логика решений']];
+  const mail = (d.mail || []).map(m => `<li><b>${esc(m.sender)}</b> · ${esc(m.date)}${para(m.text)}</li>`).join('');
+  return sec('Наблюдение', `<button class="btn sm" data-act="phone">Телефон</button> <button class="btn sm" data-act="watch">${d.observed?'★ Отписаться':'☆ Следить за событиями'}</button>
+    <p class="rp">${esc(home.away ? cityName(home.away) : home.city)} · ${esc(distName(home.district))}</p>
+    ${meter('Настроение',d.body?.mood||0,100,'#efa941')}${meter('Энергия',d.body?.energy||0,100,'#74ccba')}`)
+    + (d.stipend?sec('Ежемесячная выплата',uahc(d.stipend)):'')
+    + sec('Последнее решение', mind ? para(mind.date)+para(mind.thought)+chipList(mind.intents) : empty('Пока нет решений'))
+    + sec('Долгая память', (d.portrait?.memories||[]).map((m,i)=>para(m)+`<button class="btn sm" data-act="memory" data-index="${i}">Изменить воспоминание</button>`).join('') || empty('Нет воспоминаний'))
+    + sec('Входящие', mail ? `<ul class="diary">${mail}</ul>`:empty('Нет сообщений'))
+    + sec('Плановые решения ИИ',`<select class="select" data-pace>${frequency.map(([n,t])=>`<option value="${n}" ${n===(d.attention??1)?'selected':''}>${t}</option>`).join('')}</select>
+      <button class="btn sm" data-act="pace">Применить</button>${para('В остальные недели работает встроенная логика. Важные события и новые письма могут вызвать внеплановое решение. Настройка касается решений персонажа, другие запросы мира оплачиваются отдельно.')}`);
+}
+
 function tabPortrait(d, st) {
   const p = d.portrait, f = isFemale(d);
   if (!p) {
@@ -197,7 +246,7 @@ export function mountResident(host, id, { setTitle } = {}) {
     }
     setTitle?.(`Досье · ${d.name}`);
     const tabs = `<div class="tabs dr-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${ui.tab === k ? 'on' : ''}" aria-selected="${ui.tab === k}">${l}</button>`).join('')}</div>`;
-    const content = ui.tab === 'portrait' ? tabPortrait(d, st) : ui.tab === 'money' ? tabMoney(d) : ui.tab === 'ties' ? tabTies(d) : ui.tab === 'life' ? tabLife(d) : tabChron(d, st);
+    const content = ui.tab === 'observe' ? observe(d) : ui.tab === 'portrait' ? tabPortrait(d, st) : ui.tab === 'money' ? tabMoney(d) : ui.tab === 'ties' ? tabTies(d) : ui.tab === 'life' ? tabLife(d) : tabChron(d, st);
     const body = host.closest('.dr-body') || host;
     const keep = scrollRestore ?? null; scrollRestore = null;
     host.innerHTML = header(d) + tabs + `<div class="dr-content">${content}</div>`;
@@ -220,6 +269,24 @@ export function mountResident(host, id, { setTitle } = {}) {
     if (t) { ui.tab = t.dataset.tab; const body = host.closest('.dr-body'); const stick = host.querySelector('.dr-tabs'); render(); if (body && stick) body.scrollTop = Math.min(body.scrollTop, host.querySelector('.dr-tabs').offsetTop); return; }
     const a = e.target.closest('[data-act]'); if (!a) return;
     const act = a.dataset.act;
+    if(act==='phone')return handset(st.d);
+    if(act==='memory'){
+      const replace=+a.dataset.index;
+      const text=prompt('Новое воспоминание. Записи дневника останутся в истории.',st.d.portrait.memories[replace])?.trim();
+      if(!text)return;
+      api.god({targets:[id],ops:[{op:'memory',replace,text}]}).then(()=>load(true)).catch(err=>toast.error('Не удалось изменить память',errText(err)));
+      return;
+    }
+    if (act === 'watch' || act === 'pace') {
+      const operation = act === 'watch' ? {op:'observe',enabled:!st.d.observed} : {op:'attention',weeks:+host.querySelector('[data-pace]').value};
+      a.disabled=true;
+      api.god({targets:[id],ops:[operation]}).then(async()=>{
+        await load(true);
+        await R.world.load();
+        toast.success('Настройки сохранены');
+      }).catch(err=>{a.disabled=false;toast.error('Не удалось сохранить',errText(err))});
+      return;
+    }
     if (act === 'secret') { st.secret = !st.secret; scrollRestore = (host.closest('.dr-body') || host).scrollTop; render(); }
     else if (act === 'tl') { st.tl = !st.tl; scrollRestore = (host.closest('.dr-body') || host).scrollTop; render(); }
     else if (act === 'god') openGod({ id });

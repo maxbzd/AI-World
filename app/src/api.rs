@@ -85,6 +85,9 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/state", get(state))
         .route("/settings", get(get_settings).post(post_settings))
         .route("/settings/test", post(test_model))
+        .route("/studio/{id}/prepare", post(crate::studio::prepare))
+        .route("/studio/{id}/start", post(crate::studio::start).layer(axum::extract::DefaultBodyLimit::max(40 * 1024 * 1024)))
+        .route("/studio/{id}/chat", post(crate::studio::chat))
         .route("/worlds", get(list_worlds).post(create_world))
         .route("/worlds/{id}/open", post(open_world))
         .route("/worlds/{id}/duplicate", post(duplicate_world))
@@ -114,6 +117,14 @@ pub fn router(app: Arc<App>) -> Router {
 /// `/api/*` and `/ws` belong to the open world; everything else is the viewer's files.
 async fn fallback(State(app): S, req: Request) -> Response {
     let path = req.uri().path().to_string();
+    if path == "/" || (path.starts_with("/api/") && req.method() != Method::GET) || path == "/ws" {
+        if let Some((id, _, state)) = app.current_state() {
+            if crate::studio::pending(&state).await {
+                if path == "/" { return Redirect::temporary(&format!("/menu/studio.html?id={id}")).into_response(); }
+                return ApiErr(StatusCode::CONFLICT, "Сначала подтвердите состав жителей".into()).into_response();
+            }
+        }
+    }
     if path.starts_with("/api/") || path == "/ws" {
         app.touch();
         return match app.current_router() {
@@ -251,7 +262,7 @@ async fn create_world(State(app): S, Json(b): Json<Value>) -> R {
     let name = b["name"].as_str().unwrap_or("").to_string();
     let n = b["residents"].as_u64().unwrap_or(40) as u32;
     let seed = b["seed"].as_u64();
-    let id = worlds::create(&app, &name, n, seed).await.map_err(bad)?;
+    let id = worlds::create(&app, &name, n, seed, b["studio"].as_bool() == Some(true)).await.map_err(bad)?;
     // The world exists in any case; if it cannot be opened (no model is ready) the page says why.
     if b["open"].as_bool().unwrap_or(true) {
         if let Err(e) = app.open_world(&id).await {

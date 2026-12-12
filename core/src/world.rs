@@ -40,6 +40,12 @@ pub struct Msg {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Resident {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attention: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stipend: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed: Option<bool>,
     pub id: ResidentId,
     pub name: String,
     pub sex: Sex,
@@ -481,6 +487,17 @@ impl World {
                 self.posts.push(PostRec { id: *id, author: rid, text: text.clone(), topic: topic.clone(), likes: *likes, comments: *comments, at: t });
                 if self.posts.len() > POSTS_KEEP {
                     self.posts.remove(0);
+                }
+                return;
+            }
+            Delta::Parent { parent, mother } => {
+                if let Some(child) = self.residents.get_mut(&rid) {
+                    if *mother { child.mother = Some(*parent); } else { child.father = Some(*parent); }
+                    child.relations.entry(*parent).or_insert(0.6);
+                }
+                if let Some(adult) = self.residents.get_mut(parent) {
+                    if !adult.children.contains(&rid) { adult.children.push(rid); }
+                    adult.relations.entry(rid).or_insert(0.6);
                 }
                 return;
             }
@@ -926,6 +943,9 @@ impl World {
                         cash_minor: *cash_minor,
                         owns_home: *owns_home,
                         lifestyle: *lifestyle,
+                        attention: None,
+                        stipend: None,
+                        observed: None,
                         relations: BTreeMap::new(),
                         items: vec![],
                         diary: vec![],
@@ -1398,18 +1418,31 @@ impl World {
                     }
                 }
             }
-            Event::Portrait { id, portrait } => {
+            Event::Portrait { id, portrait, initial_skill } => {
                 if let Some(r) = self.residents.get_mut(id) {
                     r.body.appearance = clamp100(portrait.appearance.attractiveness);
-                    r.skill = r.skill.max(clamp100(portrait.mind.intelligence * 0.6));
+                    r.skill = initial_skill.unwrap_or_else(|| r.skill.max(clamp100(portrait.mind.intelligence * 0.6)));
                     r.portrait = Some(portrait.clone());
                 }
             }
             Event::God { targets, ops, note } => {
                 for id in targets {
                     for op in ops {
-                        self.apply_god(t, *id, op);
+                        if let GodOp::Meeting { text } = op {
+                            let others:Vec<_>=targets.iter().filter(|who|*who!=id).filter_map(|who|self.residents.get(who).map(|r|(*who,r.name.clone()))).collect();
+                            let names=others.iter().map(|(_,name)|name.as_str()).collect::<Vec<_>>().join(", ");
+                            if let Some(r)=self.residents.get_mut(id) {
+                                for (who,_) in others {
+                                    let value=r.relations.entry(who).or_default();
+                                    *value=(*value+0.1).min(1.);
+                                }
+                                r.portrait.get_or_insert_with(Portrait::default).memories.insert(0,format!("{} · Встреча с {names}. {text}",t.date_string()));
+                            }
+                        } else {
+                            self.apply_god(t, *id, op);
+                        }
                     }
+                    if ops.iter().all(|op|matches!(op,GodOp::Observe{..}|GodOp::Attention{..})){continue;}
                     if let Some(r) = self.residents.get_mut(id) {
                         r.life.god_touches += 1;
                     }
@@ -1520,6 +1553,17 @@ impl World {
                 r.alive = true;
                 r.died = None;
                 r.body.health = r.body.health.max(40.0);
+            }
+            GodOp::Attention { weeks } => r.attention = Some(*weeks),
+            GodOp::Observe { enabled } => r.observed = Some(*enabled),
+            GodOp::Meeting { .. } => {}
+            GodOp::Stipend { uah } => r.stipend = (*uah>0).then_some(*uah),
+            GodOp::Shock { percent } => r.cash_minor -= (r.cash_minor.max(0) as i128 * i128::from(*percent)/100) as i64,
+            GodOp::Memory { text, replace } => {
+                let memories = &mut r.portrait.get_or_insert_with(Portrait::default).memories;
+                if let Some(i)=*replace {
+                    if let Some(old)=memories.get_mut(i){*old=text.clone();}
+                } else { memories.insert(0, text.clone()); }
             }
             GodOp::Whisper { text } => {
                 r.inbox.push(Msg { from: 0, text: text.clone(), at: t });

@@ -276,6 +276,7 @@ pub enum Delta {
     Message { to: ResidentId, text: String },
     /// A line for the subject's diary about something that happened to them (a visit, a stood-up date).
     Remember { text: String },
+    Parent { parent: ResidentId, mother: bool },
     /// The subject publishes a post; the engagement numbers were computed by code.
     Post { id: PostId, text: String, topic: String, likes: u32, comments: u32, new_followers: u32 },
     Follow { target: ResidentId },
@@ -602,6 +603,12 @@ pub enum GodOp {
     Revive,
     /// An inner voice: the person finds the text among their thoughts and is woken to react.
     Whisper { text: String },
+    Memory { text: String, #[serde(default)] replace: Option<usize> },
+    Meeting { text: String },
+    Stipend { uah: u32 },
+    Shock { percent: u8 },
+    Attention { weeks: u8 },
+    Observe { enabled: bool },
 }
 
 impl GodOp {
@@ -627,6 +634,11 @@ impl GodOp {
             GodOp::Rename { name } => format!("I am now called {name}"),
             GodOp::Kill => "I died".into(),
             GodOp::Revive => "I came back to life".into(),
+            GodOp::Meeting { text } => format!("Встреча: {text}"),
+            GodOp::Stipend { uah } => format!("Ежемесячная выплата: {uah} ₴"),
+            GodOp::Shock { percent } => format!("Потеряно {percent}% наличных"),
+            GodOp::Memory { .. } => "I remembered something".into(),
+            GodOp::Observe { .. } | GodOp::Attention { .. } => String::new(),
             GodOp::Whisper { .. } => "a voice spoke to me".into(),
         }
     }
@@ -715,6 +727,8 @@ pub struct Goals {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Portrait {
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub memories: Vec<String>,
     pub headline: String,
     pub essence: String,
     pub biography: String,

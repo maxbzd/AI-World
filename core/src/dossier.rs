@@ -137,6 +137,12 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
         "biography": r.portrait.as_ref().map(|p| p.biography.clone()).filter(|b| !b.is_empty()).unwrap_or_else(|| biography(world, pack, r)),
         "facts": biography(world, pack, r),
         "portrait": r.portrait,
+        "stipend":r.stipend,"observed":r.observed, "attention":r.attention,
+        "mail": r.inbox.iter().rev().filter(|m|m.at<=now).take(12).map(|m|json!({"sender":name(m.from),"text":m.text,"date":m.at.date_string()})).collect::<Vec<_>>(),
+        "reflection": events.iter().rev().find_map(|(t,e)|match e{
+            Event::Reflected{id:who,thought,intents,..} if *who==id=>Some(json!({"date":t.date_string(),"thought":thought,"intents":intents})),
+            _=>None
+        }),
         "residence": {"city": city(pack, &r.city), "city_id": r.city, "district": r.district, "home_city": city(pack, &r.home_city), "owns_home": r.owns_home, "away": r.away_now(now).map(|c| city(pack, c))},
         "body": r.body, "traits": r.traits, "skill": r.skill, "lifestyle": r.lifestyle,
         "work": {"profession": r.profession, "profession_title": r.profession.as_ref().and_then(|p| pack.profession(p)).map(|p| p.title.clone()), "wage_uah": r.wage_minor as f64 / 100.0, "employer": r.employer.and_then(|b| world.businesses.get(&b)).map(|b| json!({"id": b.id, "name": b.name}))},

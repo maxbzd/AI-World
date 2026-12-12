@@ -113,6 +113,33 @@ impl Store {
         Ok(self.conn.last_insert_rowid())
     }
 
+    /// Only used inside the initial roster transaction. Never rewrite a played save.
+    pub(crate) fn replace_draft(&self, t: SimTime, roster: &[Event]) -> Result<()> {
+        if !self.in_tx.get() || self.meta_get("studio")?.as_deref() != Some("pending") {
+            bail!("Мир уже запущен");
+        }
+        let mut header = Vec::new();
+        for (at, mut event) in self.load_events()? {
+            match &mut event {
+                Event::WorldCreated { residents, .. } => {
+                    *residents = roster.iter().filter(|e| matches!(e, Event::Born { .. })).count() as u32;
+                    header.push((at, event));
+                }
+                Event::Reseeded { .. } => header.push((at, event)),
+                Event::Born { .. } | Event::Portrait { .. } if at == t => {}
+                _ => bail!("Мир уже содержит игровые события"),
+            }
+        }
+        if !matches!(header.first(), Some((_, Event::WorldCreated { .. }))) {
+            bail!("Нет начальных данных мира");
+        }
+        self.conn.execute("DELETE FROM events", [])?;
+        self.conn.execute("DELETE FROM sqlite_sequence WHERE name='events'", [])?;
+        for (at, ev) in header { self.append(at, &ev)?; }
+        for ev in roster { self.append(t, ev)?; }
+        Ok(())
+    }
+
     pub fn load_events(&self) -> Result<Vec<(SimTime, Event)>> {
         let mut st = self.conn.prepare("SELECT t, payload FROM events ORDER BY seq")?;
         let rows = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?;

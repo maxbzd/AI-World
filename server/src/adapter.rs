@@ -109,7 +109,7 @@ pub fn snapshot(sim: &Sim) -> Value {
                 "skill": r.skill,
                 "relations": relations,
                 "diary": r.diary,
-                "followers": r.followers,
+                "observed": r.observed, "attention":r.attention, "followers": r.followers,
                 "following": r.following.iter().collect::<Vec<_>>(),
                 "unread_messages": r.unread().filter(|m| m.at <= w.now).count(),
                 "employer": r.employer.and_then(|b| w.businesses.get(&b)).map(|b| json!({"id": b.id, "name": b.name})),
@@ -298,7 +298,7 @@ pub fn usage(sim: &Sim) -> Value {
     let (made, used) = sim.prefetch_stats();
     json!({
         "models": sim.usage().into_iter().map(|(name, u)| json!({"name": name, "usage": u})).collect::<Vec<_>>(),
-        "asked_ahead": made,
+        "decision_limit":sim.decision_limit, "asked_ahead": made,
         "asked_ahead_used": used,
     })
 }

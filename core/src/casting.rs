@@ -112,6 +112,7 @@ fn obj<'a>(v: &'a Value, key: &str) -> &'a Value {
 pub fn portrait_from_json(v: &Value) -> Result<Portrait> {
     let (a, m, pe, h, d, r, g) = (obj(v, "appearance"), obj(v, "mind"), obj(v, "personality"), obj(v, "history"), obj(v, "daily_life"), obj(v, "relationships"), obj(v, "goals"));
     let p = Portrait {
+            memories: vec![],
         headline: text(v, "headline"),
         essence: text(v, "essence"),
         biography: text(v, "biography"),
@@ -173,7 +174,7 @@ pub fn character_prompts(req: &CharacterRequest) -> (String, String) {
         CastBrief::Realistic => "This is an ordinary person with the full range of looks and minds. Be true to life: attractiveness and intelligence anywhere between 15 and 90.",
     };
     let system = format!(
-        r#"You are a master novelist and character designer casting the residents of a hyper-realistic life simulation set in Kyiv, Ukraine, at the start of 2019. You write one person at a time, in extraordinary concrete detail: nothing generic, nothing a hundred people could share. Use real Kyiv geography, streets, schools, universities, foods, habits and the realities of Ukrainian life in 2019. {brief} Respect the facts you are given (name, sex, age, district, profession, income, personality scores): your portrait must fit them and deepen them. Reply with ONE JSON object and nothing else. EVERY text value, including "essence", every appearance, mind, personality and daily-life field and every list item, must be written in RUSSIAN (never English); "essence" goes first after the headline. Schema: {{"headline": one striking line, "essence": 90-130 words in first person, in Russian, written as the person would describe themself to a stranger they trust: who they are, how they look and carry themself, how they talk, what drives and scares them, what they want this year (this is what the person's own mind will read every day), "biography": 3 rich paragraphs (700-1000 characters in total at least), "appearance": {{"height_cm": number, "build", "hair", "eyes", "skin", "face", "style", "voice", "distinguishing", "attractiveness": 0-100}}, "mind": {{"intelligence": 0-100, "talents": [3-5 items], "education", "learning_style", "way_of_thinking"}}, "personality": {{"summary", "temperament", "values": [3-5], "fears": [2-3], "dreams": [2-3], "flaws": [2-4], "quirks": [3-4], "humor", "speech_style"}}, "history": {{"childhood", "family", "education_path", "career", "turning_points": [3-5 dated events]}}, "daily_life": {{"home", "habits": [4-6], "hobbies": [3-5], "tastes", "wardrobe"}}, "relationships": {{"love_life", "friends", "family_members": [named relatives with one line each]}}, "secrets": [1-3], "goals": {{"short_term": [2-3], "long_term": [2-3]}}}}. Give every named relative and friend a plausible Ukrainian name. Every section is a direct key of the one top-level object; never wrap sections in extra braces or arrays. The JSON must be strictly valid. Do not mention that this is a simulation."#
+        r#"You are a master novelist and character designer casting the residents of a hyper-realistic life simulation set in the specified city at the start of 2019. You write one person at a time, in extraordinary concrete detail: nothing generic, nothing a hundred people could share. Use the real local geography, streets, schools, universities, foods, habits and culture of the supplied city in 2019. {brief} Respect the facts you are given (name, sex, age, district, profession, income, personality scores): your portrait must fit them and deepen them. Reply with ONE JSON object and nothing else. EVERY text value, including "essence", every appearance, mind, personality and daily-life field and every list item, must be written in RUSSIAN (never English); "essence" goes first after the headline. Schema: {{"headline": one striking line, "essence": 90-130 words in first person, in Russian, written as the person would describe themself to a stranger they trust: who they are, how they look and carry themself, how they talk, what drives and scares them, what they want this year (this is what the person's own mind will read every day), "biography": 3 rich paragraphs (700-1000 characters in total at least), "appearance": {{"height_cm": number, "build", "hair", "eyes", "skin", "face", "style", "voice", "distinguishing", "attractiveness": 0-100}}, "mind": {{"intelligence": 0-100, "talents": [3-5 items], "education", "learning_style", "way_of_thinking"}}, "personality": {{"summary", "temperament", "values": [3-5], "fears": [2-3], "dreams": [2-3], "flaws": [2-4], "quirks": [3-4], "humor", "speech_style"}}, "history": {{"childhood", "family", "education_path", "career", "turning_points": [3-5 dated events]}}, "daily_life": {{"home", "habits": [4-6], "hobbies": [3-5], "tastes", "wardrobe"}}, "relationships": {{"love_life", "friends", "family_members": [named relatives with one line each]}}, "secrets": [1-3], "goals": {{"short_term": [2-3], "long_term": [2-3]}}}}. Give every named relative and friend a name appropriate to their family and city. Every section is a direct key of the one top-level object; never wrap sections in extra braces or arrays. The JSON must be strictly valid. Do not mention that this is a simulation."#
     );
     let t = &req.traits;
     let about = if req.about.trim().is_empty() { String::new() } else { format!("\nA REAL PERSON, described by someone who knows them. Treat every fact below as true, keep the portrait faithful to it, invent only what it leaves open, and be kind and respectful (no humiliating details, no scandal, nothing sexual, no illness or crime):\n{}\n", req.about.trim()) };
@@ -335,11 +336,15 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
     let hum = pick(&mut rng, &["сухой, почти незаметный юмор", "самоирония", "тёплые шутки без злости", "острый, но добрый сарказм"]);
     let speech = match level3(t.extraversion) { 0 => "говорит мало и точно, подбирает слова", 1 => "говорит ровно и по делу, с паузами", _ => "говорит живо, легко заводит разговор, жестикулирует" };
     let temper = match level3(t.neuroticism) { 0 => "очень спокойный человек", 1 => "в целом ровный, с редкими вспышками тревоги", _ => "чувствительный, сильно переживает, но не показывает" };
-    let city = if req.city == "kyiv" { "Киеве" } else { &req.city };
+    let city = match req.city.as_str() {
+        "kyiv" => "Киеве", "berlin" => "Берлине", "warsaw" => "Варшаве", "london" => "Лондоне",
+        "new_york" => "Нью-Йорке", "tokyo" => "Токио", "lisbon" => "Лиссабоне", "san_francisco" => "Сан-Франциско",
+        other => other,
+    };
     let prof = req.profession.clone().unwrap_or_else(|| "без постоянной работы".into());
-    let she_he = if he { "он" } else { "она" };
-    let childhood = pick(&mut rng, &["вырос(ла) в обычной семье на левом берегу, рано научился(ась) полагаться на себя", "детство прошло в старом доме на Подоле среди книг и разговоров взрослых", "школьные годы — в гимназии с углублённой математикой, где его(её) заметили учителя", "много переезжали, поэтому привык(ла) быстро заводить друзей"]);
-    let family = pick(&mut rng, &["мать — врач, отец — инженер; есть младший брат", "родители в разводе, живёт ближе к маме; бабушка в Черниговской области", "большая семья, воскресные обеды, три двоюродные сестры в одном городе", "отец — преподаватель, мать — бухгалтер; единственный ребёнок"]);
+
+    let childhood = pick(&mut rng, &["вырос(ла) в обычной семье на левом берегу, рано научился(ась) полагаться на себя", "детство прошло в старом доме среди книг и разговоров взрослых", "школьные годы — в гимназии с углублённой математикой, где его(её) заметили учителя", "много переезжали, поэтому привык(ла) быстро заводить друзей"]);
+    let family = pick(&mut rng, &["мать — врач, отец — инженер; есть младший брат", "родители в разводе, живёт ближе к маме; бабушка за городом", "большая семья, воскресные обеды, три двоюродные сестры в одном городе", "отец — преподаватель, мать — бухгалтер; единственный ребёнок"]);
     let love = pick(&mut rng, &["сейчас свободен(на), но не одинок(а): друзей много", "в долгих отношениях, которые оба не торопят", "недавно расстался(ась) и заново учится быть один(а)", "влюбляется редко, зато надолго"]);
 
     let biography = format!(
@@ -369,21 +374,21 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
         Love = capitalize(love),
     );
     let essence = format!(
-        "I am {}, {} years old, a {} in Kyiv. People notice me: I am striking to look at and quick of mind. I {} ({}). My dream: {}. My fear: {}. My flaw: {}.",
+        "I am {}, {} years old, a {} in {}. I {} ({}). My dream: {}. My fear: {}. My flaw: {}.",
         req.name,
         req.age,
         req.profession.clone().unwrap_or_else(|| "person looking for a direction".into()),
+        req.city.replace('_', " "),
         match level3(t.extraversion) { 0 => "keep to myself and speak precisely", 1 => "speak plainly and to the point", _ => "talk easily and make friends fast" },
         match level3(t.conscientiousness) { 0 => "spontaneous", 1 => "reasonably organised", _ => "disciplined" },
-        "see the Russian portrait",
-        "see the Russian portrait",
-        "see the Russian portrait",
+        dream, fear, flaw,
     );
-    let _ = she_he;
+
 
     let biography = if req.about.trim().is_empty() { biography } else { format!("{} {}", req.about.trim(), biography) };
     normalize(
         Portrait {
+            memories: vec![],
             headline: format!("{}, {} лет: {} ум, {}", req.name, req.age, intel_word, face),
             essence,
             biography,
@@ -406,7 +411,21 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
                 humor: hum.into(),
                 speech_style: speech.into(),
             },
-            history: History { childhood: childhood.into(), family: family.into(), education_path: String::new(), career: format!("Сейчас: {prof}."), turning_points: vec![] },
+            history: History {
+                childhood: childhood.into(),
+                family: family.into(),
+                education_path: format!("Ещё в школе выделялось одно увлечение — {talent}. Учителя советовали развивать его дальше."),
+                career: format!("Сейчас: {prof}."),
+                turning_points: vec![
+                    pick(&mut rng, &[
+                        "Переезд в другой район оборвал школьную дружбу. С тех пор особенно дорожит редкими встречами.",
+                        "После первой неудачи на конкурсе пришлось заново учиться принимать критику.",
+                        "Долгая болезнь близкого человека изменила отношение к деньгам и работе.",
+                        "В летнем лагере впервые получилось собрать собственную команду и довести общее дело до конца.",
+                    ]).into(),
+                    format!("Новый круг друзей появился благодаря общему интересу — {hobby2}."),
+                ],
+            },
             daily_life: DailyLife {
                 home: if req.owns_home { "своя квартира".into() } else { "съёмное жильё".into() },
                 habits: vec![quirk.into()],

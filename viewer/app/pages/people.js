@@ -29,7 +29,7 @@ export default function mount(host) {
 
   function apply() {
     let list = all;
-    if (F.status === 'alive') list = list.filter(x => x.alive); else if (F.status === 'dead') list = list.filter(x => !x.alive);
+    if (F.status === 'watch') list = list.filter(x=>x.r.observed); else if (F.status === 'alive') list = list.filter(x => x.alive); else if (F.status === 'dead') list = list.filter(x => !x.alive);
     if (F.city) list = list.filter(x => x.city === F.city);
     if (F.prof) list = list.filter(x => x.prof === F.prof);
     if (F.age) { const [a, b] = F.age.split('-').map(Number); list = list.filter(x => x.age >= a && x.age <= b); }
@@ -37,7 +37,7 @@ export default function mount(host) {
     shown = list;
   }
   const columns = [
-    { key: 'name', label: 'Человек', width: '28%', sort: x => x.name, render: x => `<div class="name-cell">${avatar(x.name, 32, x.alive, true)}<div><b>${esc(x.name)}</b><small>${esc(x.profRu)}</small></div></div>` },
+    { key: 'name', label: 'Человек', width: '28%', sort: x => x.name, render: x => `<div class="name-cell">${avatar(x.name, 32, x.alive, true)}<div><b title="${esc(x.cityRu)} · ${esc(x.profRu)} · ${x.age}">${x.r.observed?'★ ':''}${esc(x.name)}</b><small>${esc(x.profRu)}</small></div></div>` },
     { key: 'age', label: 'Возраст', width: 84, align: 'r', sort: x => x.age, render: x => `<span class="num">${x.age}</span>` },
     { key: 'city', label: 'Город', width: '13%', sort: x => x.cityRu, render: x => `<span>${esc(x.cityRu)}</span>${x.city === 'kyiv' && x.district ? `<small class="dim" style="display:block;font-size:11px">${esc(distName(x.district))}</small>` : ''}` },
     { key: 'nw', label: 'Капитал', width: 150, align: 'r', sort: x => x.nw, render: x => `<span class="nw-cell"><b class="num" style="font-weight:550">${uahc(x.nw)}</b><i><em style="width:${Math.max(1.5, x.nw / max * 100).toFixed(1)}%"></em></i></span>` },
@@ -58,7 +58,7 @@ export default function mount(host) {
         <select class="select" id="pp-city" aria-label="Город"><option value="">Все города</option>${cities.map(c => `<option value="${esc(c)}"${F.city === c ? ' selected' : ''}>${esc(cityName(c))}</option>`).join('')}</select>
         <select class="select" id="pp-prof" aria-label="Профессия"><option value="">Любая профессия</option>${profs.map(p => `<option value="${esc(p)}"${F.prof === p ? ' selected' : ''}>${esc(profName(p))}</option>`).join('')}</select>
         <select class="select" id="pp-age" aria-label="Возраст">${AGES.map(([v, l]) => `<option value="${v}"${F.age === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
-        <div class="seg" id="pp-status">${[['all', 'Все'], ['alive', 'Живые'], ['dead', 'Умершие']].map(([v, l]) => `<button data-v="${v}" class="${F.status === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <div class="seg" id="pp-status">${[['all', 'Все'], ['alive', 'Живые'], ['dead', 'Умершие'], ['watch','★ Подписки']].map(([v, l]) => `<button data-v="${v}" class="${F.status === v ? 'on' : ''}">${l}</button>`).join('')}</div>
         <span class="grow"></span>
         <span class="count-line" id="pp-count"></span>
         <select class="select" id="pp-sort" aria-label="Сортировка" style="display:none">${SORTS.map(([k, l]) => `<option value="${k}"${F.sort.key === k ? ' selected' : ''}>↓ ${l}</option>`).join('')}</select>

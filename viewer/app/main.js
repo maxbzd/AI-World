@@ -10,6 +10,29 @@ import { mountDrawers } from './ui/drawers.js';
 import { icon } from './ui/icons.js';
 import { applySettings } from './core/settings.js';
 import './core/social.js';
+import { toast } from './ui/toast.js';
+
+let watched = new Map();
+R.world.subscribe(() => {
+  const snapshot = R.world.value;
+  if (!snapshot) return;
+  const next = new Map(), updates = [];
+  for (const r of snapshot.residents) {
+    if (!r.observed) continue;
+    const before = watched.get(r.id);
+    const latest = r.diary?.at(-1);
+    if (before && before.name === r.name) {
+      const change = before.alive && !r.alive ? 'Умер' : before.city !== r.city ? 'Переезд' :
+        before.profession !== r.profession ? 'Смена работы' :
+        before.unread_messages < r.unread_messages ? 'Новое сообщение' :
+        latest && latest !== before.diary?.at(-1) ? latest : '';
+      if (change) updates.push(r.name+' · '+change);
+    }
+    next.set(r.id,r);
+  }
+  watched = next;
+  if (updates.length) toast.info('Подписки · '+updates.length,updates.slice(0,3).join(' / '),7000);
+});
 
 const loaders = {
   overview: () => import('./pages/overview.js'),

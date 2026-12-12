@@ -58,6 +58,7 @@ mod tests {
 
     fn person(followers: u32, skill: f32) -> Resident {
         Resident {
+            observed: None, attention: None, stipend: None,
             id: 1,
             name: "T".into(),
             sex: Sex::Female,

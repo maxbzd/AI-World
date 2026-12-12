@@ -88,7 +88,13 @@ pub enum Event {
     Reseeded { seed: u64 },
     /// The player acted as God on people (one or many) with the given operations.
     /// The full written description of a person, made by the casting model.
-    Portrait { id: ResidentId, portrait: crate::model::Portrait },
+    Portrait {
+        id: ResidentId,
+        portrait: crate::model::Portrait,
+        // A manually chosen starting skill takes priority over the intelligence bonus.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        initial_skill: Option<f32>,
+    },
     /// Month-end share prices of every open company (kopiykas per share).
     Quotes { prices: Vec<(BusinessId, i64)> },
     /// A couple's month together: how often they were intimate (a count, never a description).

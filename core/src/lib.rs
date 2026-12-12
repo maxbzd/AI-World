@@ -32,5 +32,6 @@ pub mod stats;
 pub mod works;
 pub mod social;
 pub mod store;
+pub mod studio;
 pub mod time;
 pub mod world;

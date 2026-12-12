@@ -51,6 +51,16 @@ function opsHtml(D) {
     ${fr(`<label><input type="checkbox" data-ck="rename">Переименовать</label><input class="input" type="text" data-f="rename" value="${esc(D?.name || '')}" placeholder="новое имя">`)}</div></section>
   <section class="op off" data-op="life"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Жизнь и смерть</span><small>kill / revive</small></div><div class="op-b">
     ${fr(`<select class="select" data-f="life"><option value="kill">Убить</option><option value="revive">Воскресить</option></select><span class="dim">потребует подтверждения</span>`)}</div></section>
+  <section class="op off" data-op="meeting"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Устроить встречу</span><small>2–12 человек</small></div><div class="op-b">
+    ${fr(`<textarea class="input" data-f="meeting" maxlength="900" placeholder="Выберите группу и опишите общее событие…"></textarea>`)}</div></section>
+  <section class="op off" data-op="stipend"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Ежемесячная выплата</span><small>₴ на человека</small></div><div class="op-b">
+    ${fr(`<input type="number" class="input" data-f="stipend" min="0" max="1000000" value="2000"><small>0 — отменить выплату</small>`)}</div></section>
+  <section class="op off" data-op="shock"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Финансовый кризис</span><small>Потеря наличных, %</small></div><div class="op-b">
+    ${fr(range('shock',1,100,1,15))}</div></section>
+  <section class="op off" data-op="memory"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Долгая память</span><small>Личный опыт</small></div><div class="op-b">
+    ${fr(`<textarea class="input" data-f="memory" maxlength="1400" placeholder="Что запомнит каждый выбранный житель? Например, встречу в кафе или чужой секрет."></textarea>`)}</div></section>
+  <section class="op off" data-op="attention"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Частота плановых решений ИИ</span></div><div class="op-b">
+    ${fr(`<select class="select" data-f="attention"><option value="1">Каждую неделю</option><option value="2">Раз в две недели</option><option value="4">Раз в четыре недели</option><option value="0">Местная логика решений</option></select>`)}</div></section>
   <section class="op off" data-op="whisper"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Внутренний голос</span><small>whisper</small></div><div class="op-b">
     ${fr(`<textarea class="input" data-f="whisper" placeholder="Сообщение, которое человек услышит в голове. Он отреагирует на ближайшей мысли."></textarea>`)}</div></section>`;
 }
@@ -174,6 +184,23 @@ function collect() {
   if (ck('home')) ops.push({ op: 'set_owns_home', value: $('[data-f=home]', m).value === 'true' });
   if (ck('rename')) { const n = $('[data-f=rename]', m).value.trim(); need(n, 'Имя не может быть пустым'); ops.push({ op: 'rename', name: n }); }
   if (on('life')) ops.push({ op: $('[data-f=life]', S('life')).value });
+  if(on('shock'))ops.push({op:'shock',percent:+$('[data-rg=shock]',box).value});
+  if(on('stipend')){
+    const uah=$('[data-f=stipend]',box).valueAsNumber;
+    need(Number.isInteger(uah)&&uah>=0&&uah<=1000000,'Проверьте сумму выплаты');
+    ops.push({op:'stipend',uah});
+  }
+  if(on('meeting')){
+    const text=$('[data-f=meeting]',box).value.trim();
+    need(targetCount()>=2&&targetCount()<=12&&text,'Выберите от 2 до 12 участников и опишите встречу');
+    ops.push({op:'meeting',text});
+  }
+  if (on('memory')) {
+    const text = $('[data-f=memory]',box).value.trim();
+    need(text,'Заполните воспоминание');
+    ops.push({op:'memory',text});
+  }
+  if (on('attention')) ops.push({op:'attention',weeks:+$('[data-f=attention]',box).value});
   if (on('whisper')) { const t = $('[data-f=whisper]', S('whisper')).value.trim(); need(t, 'Внутренний голос: введите текст'); ops.push({ op: 'whisper', text: t }); }
   return ops;
 }
@@ -198,6 +225,17 @@ async function apply() {
   const n = targetCount(); if (!n) { toast.error('Не выбрано ни одного жителя'); return; }
   const targets = G.mode === 'all' ? 'all' : G.mode === 'one' ? [G.one] : [...G.sel];
   const risky = [];
+  for (const op of ops) {
+    if(op.op==='meeting')risky.push('Знакомство и общая память для '+n+' чел. Близость вырастет на 0,1. '+esc(op.text));
+    if(op.op==='stipend')risky.push('Ежемесячно из внешнего источника · '+nf(n*op.uah)+' ₴ на выбранную группу. Новые жители автоматически в неё не попадут.');
+    if(op.op==='shock'){
+      const cash=G.residents.filter(r=>targets==='all'||targets.includes(r.id)).reduce((sum,r)=>sum+Math.max(0,r.cash_uah||0),0);
+      risky.push('Группа потеряет '+op.percent+'% положительных остатков наличных, примерно '+nf(cash*op.percent/100)+' ₴. Вклады сохранятся.');
+    }
+    if(op.op==='memory') risky.push('Новое воспоминание получат '+n+' чел. · '+esc(op.text));
+    if(op.op==='add_cash') risky.push('Суммарное изменение средств · '+nf(n*op.uah)+' ₴');
+    if(op.op==='attention') risky.push('Изменится частота плановых решений у '+n+' чел. Влияние на расход зависит от модели и событий.');
+  }
   if (G.mode === 'all') risky.push(`Операции будут применены ко <b>всем ${n}</b> жителям мира.`);
   if (ops.some(o => o.op === 'kill')) risky.push('Среди операций — <b>убийство</b>.');
   if (ops.some(o => o.op === 'revive')) risky.push('Среди операций — <b>воскрешение</b>.');
@@ -230,9 +268,9 @@ export async function openGod(o = {}) {
   back.addEventListener('mousedown', e => { if (e.target === back) closeGod(); });
   document.addEventListener('keydown', onKey, true);
   const w = R.world.value;
-  G.residents = (w?.residents || []).map(r => ({ id: r.id, name: r.name, city: r.city, alive: r.alive !== false, nw: r.net_worth_uah }));
+  G.residents = (w?.residents || []).map(r => ({ id: r.id, name: r.name, city: r.city, alive: r.alive !== false, nw: r.net_worth_uah, cash_uah: r.cash_uah }));
   renderGod();
-  if (!w) R.world.ensure().then(v => { if (v && G.open) { G.residents = v.residents.map(r => ({ id: r.id, name: r.name, city: r.city, alive: r.alive !== false, nw: r.net_worth_uah })); renderGod(true); } });
+  if (!w) R.world.ensure().then(v => { if (v && G.open) { G.residents = v.residents.map(r => ({ id: r.id, name: r.name, city: r.city, alive: r.alive !== false, nw: r.net_worth_uah, cash_uah: r.cash_uah })); renderGod(true); } });
   if (one != null) api.resident(one).then(d => { if (G.open && G.one === one) { G.cur = d; renderGod(true); } }).catch(() => {});
 }
 function onKey(e) { if (e.key === 'Escape' && !document.querySelector('.modal-back[style*="760"]')) { e.stopPropagation(); e.preventDefault(); closeGod(); } }

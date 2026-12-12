@@ -16,6 +16,7 @@ dependencies = [
  "aiworld-server",
  "anyhow",
  "axum",
+ "base64 0.22.1",
  "rusqlite",
  "serde",
  "serde_json",

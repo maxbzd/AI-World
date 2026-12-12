@@ -84,6 +84,8 @@ pub struct Sim {
     /// 0 asks one at a time. Answers land in the call cache under the exact request, so the world
     /// that results is the same either way; only the waiting changes.
     pub prefetch: usize,
+    /// Soft request ceiling per open session. Zero means unlimited.
+    pub decision_limit: u64,
     asked_ahead: BTreeSet<(ResidentId, SimTime)>,
 }
 
@@ -102,7 +104,8 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
-        Sim { world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
+        Sim { decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -168,7 +171,7 @@ impl Sim {
         Ok(())
     }
 
-    fn rebuild_queue(&mut self) {
+    pub(crate) fn rebuild_queue(&mut self) {
         let now = self.world.now;
         self.queue.clear();
         self.queued.clear();
@@ -246,6 +249,17 @@ impl Sim {
         if targets.is_empty() || ops.is_empty() {
             bail!("nothing to do: no such residents or no operations");
         }
+        for op in &ops {
+            match op {
+                GodOp::Meeting{..} if !(2..=12).contains(&targets.len()) || targets.iter().collect::<BTreeSet<_>>().len()!=targets.len() || targets.iter().any(|id|!self.world.residents[id].alive)=>bail!("Выберите от 2 до 12 живых участников"),
+                GodOp::Memory{replace:Some(i),..} if targets.len()!=1 || self.world.residents[&targets[0]].portrait.as_ref().is_none_or(|p|*i>=p.memories.len())=>bail!("Проверьте воспоминание"),
+                GodOp::Stipend{uah} if *uah>1_000_000 => bail!("Слишком большая выплата"),
+                GodOp::Shock{percent} if *percent>100 => bail!("Проверьте процент"),
+                GodOp::Memory{text,..}|GodOp::Meeting{text} if text.trim().is_empty() || text.len()>6000 => bail!("Invalid memory"),
+                GodOp::Attention{weeks} if !matches!(*weeks,0|1|2|4) => bail!("Invalid interval"),
+                _ => {}
+            }
+        }
         let t = self.world.now;
         self.store.begin()?;
         let res = self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() });
@@ -321,7 +335,7 @@ impl Sim {
                 portrait.biography = format!("{} {}", spec.about.trim(), portrait.biography);
             }
             self.store.begin()?;
-            self.emit(now, Event::Portrait { id, portrait })?;
+            self.emit(now, Event::Portrait { id, portrait, initial_skill: None })?;
             self.store.commit()?;
         }
         self.schedule_new_teens(now);
@@ -331,7 +345,11 @@ impl Sim {
     /// Gives every living resident without a portrait a full character, written by the casting
     /// model. Each portrait is committed as soon as it exists, so a long casting that fails or is
     /// stopped keeps everyone cast so far and continues where it left off.
-    pub fn cast(&mut self, brief: crate::casting::CastBrief, limit: Option<u32>, mut progress: impl FnMut(u32, u32, &str)) -> Result<u32> {
+    pub fn cast(&mut self, brief: crate::casting::CastBrief, limit: Option<u32>, progress: impl FnMut(u32, u32, &str)) -> Result<u32> {
+        self.cast_batch(brief, limit, false, progress)
+    }
+
+    pub fn cast_batch(&mut self, brief: crate::casting::CastBrief, limit: Option<u32>, offline: bool, mut progress: impl FnMut(u32, u32, &str)) -> Result<u32> {
         let todo: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && r.portrait.is_none()).map(|r| r.id).collect();
         let total = todo.len() as u32;
         let mut done = 0u32;
@@ -359,10 +377,10 @@ impl Sim {
                 about: String::new(),
             };
             let name = r.name.clone();
-            let portrait = self.brain.create_character(&self.store, &req)?;
+            let portrait = if offline { crate::casting::rule_based(&req) } else { self.brain.create_character(&self.store, &req)? };
             let t = self.world.now;
             self.store.begin()?;
-            self.emit(t, Event::Portrait { id, portrait })?;
+            self.emit(t, Event::Portrait { id, portrait, initial_skill: None })?;
             self.store.commit()?;
             done += 1;
             progress(done, total, &name);
@@ -392,7 +410,7 @@ impl Sim {
                     self.queue.push(Reverse(Task { at: task.at.next_monthly(5, 8 * 60), ..task }));
                 }
                 TaskKind::Reflect(reason) => {
-                    if reason == WakeReason::Weekly && self.prefetch > 0 {
+                    if reason == WakeReason::Weekly && self.prefetch > 0 && self.decision_limit==0 {
                         self.top_up_questions(task, until);
                         self.asked_ahead.remove(&(task.id, task.at));
                     }
@@ -440,6 +458,10 @@ impl Sim {
         let infl = self.pack.inflation_at(t);
         for id in self.world.alive_ids() {
             let r = &self.world.residents[&id];
+            if let Some(uah)=r.stipend {
+                self.emit(t,Event::Effects{id,cause:"stipend".into(),effects:vec![(id,Delta::Cash{amount:i64::from(uah)*100})]})?;
+            }
+            let r=&self.world.residents[&id];
             // Employees of a business are paid by it, in the business's monthly step.
             if r.employer.is_some() {
                 continue;
@@ -630,6 +652,18 @@ impl Sim {
         Ok(())
     }
 
+    // Background weeks run the same action pipeline with the local mind.
+    fn over_limit(&self)->bool {
+        self.decision_limit>0 && self.usage().iter().map(|(_,u)|u.calls).sum::<u64>()>=self.decision_limit
+    }
+
+    fn local_week(&self, id:ResidentId, t:SimTime)->bool {
+        let Some(r)=self.world.residents.get(&id) else {return false};
+        let weeks = r.attention.unwrap_or(1);
+        weeks == 0 || (weeks > 1 && r.unread().next().is_none()
+            && (t.0.div_euclid(MIN_PER_WEEK)+i64::from(id)).rem_euclid(i64::from(weeks)) != 0)
+    }
+
     fn can_reflect(&self, id: ResidentId, t: SimTime) -> bool {
         self.world.residents.get(&id).map(|r| r.alive && r.age(t) >= REFLECT_FROM_AGE && !r.deployed && !r.jail_until.is_some_and(|u| u > t)).unwrap_or(false)
     }
@@ -647,7 +681,7 @@ impl Sim {
         tasks.extend(rest.into_iter().take(self.prefetch.saturating_sub(1)));
         let (saved_price, saved_now) = (self.world.price_level, self.world.now);
         for t in &tasks {
-            if !self.asked_ahead.insert((t.id, t.at)) || !self.can_reflect(t.id, t.at) {
+            if self.local_week(t.id,t.at) || !self.asked_ahead.insert((t.id, t.at)) || !self.can_reflect(t.id, t.at) {
                 continue;
             }
             self.world.now = t.at;
@@ -662,6 +696,14 @@ impl Sim {
     /// What a resident sees: the world's view plus what only the scheduler knows (the law and the money picture).
     fn full_view(&self, id: ResidentId, t: SimTime) -> crate::mind::ResidentView {
         let mut view = self.world.view(id, t);
+        if let Some(person) = &self.world.residents[&id].portrait {
+            for memory in person.memories.iter().take(24) {
+                view.essence.push_str(&format!("\nMy recollection: {}",memory.chars().take(420).collect::<String>()));
+            }
+            for secret in person.secrets.iter().take(8) {
+                view.essence.push_str(&format!("\nPrivate, unknown to others: {}",secret.chars().take(300).collect::<String>()));
+            }
+        }
         view.destinations = crate::legal::destinations(&self.pack, &self.world.residents[&id], t, 8);
         view.finance = self.finance_lines(id, t);
         view.move_plan = self.world.residents[&id].move_plan.as_deref().and_then(|c| crate::legal::next_step(&self.pack, &self.world.residents[&id], c, t));
@@ -688,7 +730,11 @@ impl Sim {
         }
         let view = self.full_view(id, t);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
-        let resp = self.brain.reflect(&self.store, &ReflectRequest { view, reason })?;
+        let background = self.over_limit() || self.world.residents[&id].attention == Some(0)
+            || (reason == WakeReason::Weekly && self.local_week(id,t));
+        let local = background.then(|| Brain::new(Box::new(crate::mock::MockMind), crate::mind::CacheMode::Record));
+        let mind = local.as_ref().unwrap_or(&self.brain);
+        let resp = mind.reflect(&self.store, &ReflectRequest { view, reason })?;
         self.stats.reflections += 1;
         let ReflectResponse { thought, intents, actions: plans } = resp;
         let intents: Vec<String> = intents.into_iter().take(3).collect();
@@ -699,7 +745,7 @@ impl Sim {
         for (i, intent) in intents.iter().enumerate() {
             let planned: &[Primitive] = plans.get(i).map(|v| v.as_slice()).unwrap_or(&[]);
             let actions = {
-                let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
+                let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
                 judge.resolve(&self.world, id, intent, planned, clock, &context)?
             };
             let minutes: i64 = actions.iter().map(|a| a.minutes).sum();
@@ -1454,7 +1500,7 @@ impl Sim {
         None
     }
 
-    fn generate_resident_in(&self, id: ResidentId, spread: bool) -> Event {
+    pub(crate) fn generate_resident_in(&self, id: ResidentId, spread: bool) -> Event {
         let p = &self.pack;
         let away = if spread { self.start_city_of(id) } else { None };
         let dem = &p.world.demographics;

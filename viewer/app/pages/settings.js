@@ -2,7 +2,7 @@
 import { esc, nf, ruDate, ls, count } from '../core/util.js';
 import { R, state, bus, eventsBuf } from '../core/store.js';
 import { settings, setSetting } from '../core/settings.js';
-import { get, ORIGIN } from '../core/api.js';
+import { get, post, ORIGIN } from '../core/api.js';
 import { pageHead, createPage } from '../ui/kit.js';
 import { icon } from '../ui/icons.js';
 import { toast } from '../ui/toast.js';
@@ -12,7 +12,26 @@ const KEYS = [['Ctrl K', 'Командная палитра: поиск люде
 
 export default function mount(host) {
   const page = createPage(host);
-  let ping = null;
+  let ping = null, usage=null, draftLimit;
+  async function costs(limit) {
+    try {
+      usage = await (limit===undefined ? get('/api/usage') : post('/api/usage',{limit}));
+      if(limit!==undefined){draftLimit=undefined;toast.success('Лимит сохранён')}
+      render();
+    } catch(e){toast.error('Расход недоступен',e.message)}
+  }
+  function budget(){
+    if(!usage)return '';
+    const sum=k=>usage.models.reduce((n,x)=>n+x.usage[k],0);
+    return `<div class="card"><div class="card-h"><h3>ИИ · с открытия мира</h3><span class="grow"></span><button class="btn sm" id="usage-refresh">Обновить</button></div><div class="card-b">
+      <div class="kv"><span>Запросы</span><b>${nf(sum('calls'))} / ${usage.decision_limit||'∞'}</b></div>
+      <div class="kv"><span>Токены · вход / выход</span><b>${nf(sum('prompt_tokens'))} / ${nf(sum('completion_tokens'))}</b></div>
+      ${usage.models.map(m=>`<div class="kv"><span>${esc(m.name)}</span><b>${nf(m.usage.calls)} зап.</b></div>`).join('')}
+      <label>Порог запросов на сеанс <input id="limit" class="input" type="number" min="0" max="10000000" value="${esc(String(draftLimit??usage.decision_limit))}"></label>
+      <button class="btn sm" id="limit-save">Сохранить</button>
+      <p class="muted">После порога новые решения жителей переходят на встроенную логику. 0 — без ограничения. Это не денежный лимит. Текущие запросы могут превысить порог. Редактор и генерация изображений в счётчик не входят.</p>
+    </div></div>`;
+  }
   async function measure() {
     const t0 = performance.now();
     try { await get('/api/news?limit=1'); ping = { ok: true, ms: Math.round(performance.now() - t0) }; } catch { ping = { ok: false }; }
@@ -23,6 +42,7 @@ export default function mount(host) {
     host.innerHTML = `<div class="page">
       ${pageHead('Настройки', 'Сервер, внешний вид и справка')}
       <div class="set-grid">
+        ${budget()}
         <div class="card"><div class="card-h"><h3>Сервер и данные</h3><span class="grow"></span><button class="btn sm" id="st-ping">${icon('refresh')}Проверить</button></div><div class="card-b">
           <div class="kv"><span>Адрес</span><b class="mono">${esc(ORIGIN)}</b></div>
           <div class="kv"><span>API</span><b><span class="status-dot${ping && !ping.ok ? ' bad' : ''}"></span>${ping ? (ping.ok ? `отвечает · ${ping.ms} мс` : 'не отвечает') : 'не проверялось'}</b></div>
@@ -51,6 +71,11 @@ export default function mount(host) {
         </div></div>
       </div></div>`;
     const $ = s => host.querySelector(s);
+    if(usage){
+      $('#usage-refresh').onclick=()=>costs();
+      $('#limit').oninput=e=>draftLimit=e.target.value;
+      $('#limit-save').onclick=()=>{if($('#limit').reportValidity()&&$('#limit').value!=='')costs(+$('#limit').value)};
+    }
     $('#st-ping').onclick = measure;
     $('#st-density').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { setSetting('density', b.dataset.v); render(); } };
     $('#st-motion').onclick = () => { setSetting('motion', !settings.motion); render(); };
@@ -59,7 +84,7 @@ export default function mount(host) {
   }
   page.watch([R.world], render);
   page.cleanup(bus.on('conn', render));
-  measure();
+  measure();costs();
   return page;
 }
 void ls; void count;
