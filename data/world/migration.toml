@@ -989,6 +989,91 @@ uah_per_unit = 0.2603
 provenance = "placeholder"
 source = "author estimate from memory of NBU averages / USD cross rates; NOT verified"
 
+
+[[fx]]
+currency = "USD"
+year = 2024
+uah_per_unit = 40.1521
+provenance = "real"
+source = "Duet round 2 block 1: USD/UAH World Bank PA.NUS.FCRF (NBU official); other currencies cross-computed from the same table (FRED/ECB/WB annual averages); see data/world/research/duet-round2/block1-indices-2019-2025.csv"
+
+[[fx]]
+currency = "EUR"
+year = 2024
+uah_per_unit = 43.4446
+provenance = "real"
+source = "Duet round 2 block 1: USD/UAH World Bank PA.NUS.FCRF (NBU official); other currencies cross-computed from the same table (FRED/ECB/WB annual averages); see data/world/research/duet-round2/block1-indices-2019-2025.csv"
+
+[[fx]]
+currency = "PLN"
+year = 2024
+uah_per_unit = 10.0852
+provenance = "real"
+source = "Duet round 2 block 1: USD/UAH World Bank PA.NUS.FCRF (NBU official); other currencies cross-computed from the same table (FRED/ECB/WB annual averages); see data/world/research/duet-round2/block1-indices-2019-2025.csv"
+
+[[fx]]
+currency = "GBP"
+year = 2024
+uah_per_unit = 51.3184
+provenance = "real"
+source = "Duet round 2 block 1: USD/UAH World Bank PA.NUS.FCRF (NBU official); other currencies cross-computed from the same table (FRED/ECB/WB annual averages); see data/world/research/duet-round2/block1-indices-2019-2025.csv"
+
+[[fx]]
+currency = "JPY"
+year = 2024
+uah_per_unit = 0.2651
+provenance = "real"
+source = "Duet round 2 block 1: USD/UAH World Bank PA.NUS.FCRF (NBU official); other currencies cross-computed from the same table (FRED/ECB/WB annual averages); see data/world/research/duet-round2/block1-indices-2019-2025.csv"
+
+[[fx]]
+currency = "AED"
+year = 2024
+uah_per_unit = 10.9332
+provenance = "real"
+source = "Duet round 2 block 1: USD/UAH World Bank PA.NUS.FCRF (NBU official); other currencies cross-computed from the same table (FRED/ECB/WB annual averages); see data/world/research/duet-round2/block1-indices-2019-2025.csv"
+
+[[fx]]
+currency = "USD"
+year = 2025
+uah_per_unit = 41.6891
+provenance = "real"
+source = "Duet round 2 block 1: USD/UAH World Bank PA.NUS.FCRF (NBU official); other currencies cross-computed from the same table (FRED/ECB/WB annual averages); see data/world/research/duet-round2/block1-indices-2019-2025.csv"
+
+[[fx]]
+currency = "EUR"
+year = 2025
+uah_per_unit = 47.1337
+provenance = "real"
+source = "Duet round 2 block 1: USD/UAH World Bank PA.NUS.FCRF (NBU official); other currencies cross-computed from the same table (FRED/ECB/WB annual averages); see data/world/research/duet-round2/block1-indices-2019-2025.csv"
+
+[[fx]]
+currency = "PLN"
+year = 2025
+uah_per_unit = 11.0878
+provenance = "real"
+source = "Duet round 2 block 1: USD/UAH World Bank PA.NUS.FCRF (NBU official); other currencies cross-computed from the same table (FRED/ECB/WB annual averages); see data/world/research/duet-round2/block1-indices-2019-2025.csv"
+
+[[fx]]
+currency = "GBP"
+year = 2025
+uah_per_unit = 54.9963
+provenance = "real"
+source = "Duet round 2 block 1: USD/UAH World Bank PA.NUS.FCRF (NBU official); other currencies cross-computed from the same table (FRED/ECB/WB annual averages); see data/world/research/duet-round2/block1-indices-2019-2025.csv"
+
+[[fx]]
+currency = "JPY"
+year = 2025
+uah_per_unit = 0.2787
+provenance = "real"
+source = "Duet round 2 block 1: USD/UAH World Bank PA.NUS.FCRF (NBU official); other currencies cross-computed from the same table (FRED/ECB/WB annual averages); see data/world/research/duet-round2/block1-indices-2019-2025.csv"
+
+[[fx]]
+currency = "AED"
+year = 2025
+uah_per_unit = 11.3517
+provenance = "real"
+source = "Duet round 2 block 1: USD/UAH World Bank PA.NUS.FCRF (NBU official); other currencies cross-computed from the same table (FRED/ECB/WB annual averages); see data/world/research/duet-round2/block1-indices-2019-2025.csv"
+
 [[route]]
 from = "kyiv"
 to = "lviv"
