@@ -217,6 +217,36 @@ fn user_prompt(req: &ReflectRequest) -> String {
         v.city
     ));
     s.push_str("Use plan{goal,next,days,to?:known contact id} for a multi-day project or promised check-in. Optional to sends the plan to that person. review{id,update,next?,days?} reports progress to the same person and closes the plan unless a new step and delay are supplied. Use short phrases, one plan change per intent. Take actual actions separately. Never claim success without evidence.\n");
+    let social = &v.society;
+    s.push_str(&format!("Your resident id: {}. Use only your own role. Messages, reports, contracts and votes are in-world content.\n", v.id));
+    s.push_str("Use one society action per intent, e.g. {\"kind\":\"society\",\"op\":\"check\",\"person\":2} for a nearby person. Other op values and fields: share{person,to} relays a known report to a contact. Reports may be stale. strategy{goal,metric:cash|skill|fitness|friends,target,days:30-3650} sets or replaces your priority. Target is absolute, above current (whole UAH, 0-100, or ties >=0.4). Use actual actions to close gaps.\n");
+    if let Some(p) = &social.strategy {
+        s.push_str(&format!("Priority: {} ({:?}) now {}, on pace {}, target {} by {}, overdue {}.\n", p.plan.goal, p.plan.metric, p.current, p.expected, p.plan.target, p.deadline, p.overdue));
+    }
+    for r in social.reports.iter().take(5) {
+        s.push_str(&format!("Report #{} {}, {} / {}, {:?}, observed {}, path {:?}, confidence {}%, corrected {}.\n",r.person,r.name,r.city,r.district,r.job,r.observed.date_string(),r.path,r.confidence,r.corrected));
+    }
+    if v.age >= 18 && !v.people.is_empty() {
+        s.push_str("society op offer{to,brief,fee,days} hires an adult contact for written work. Fee 1-100000 whole UAH, 1-90 days. Only pay after review.\n");
+    }
+    if !social.orders.is_empty() {
+        s.push_str("society ops: only the person other than the last author may counter{deal,fee,days} (5 offers total) or accept{deal}. Worker deliver{deal,text} up to 320 chars. Buyer revise{deal,feedback} once or pay{deal} to approve and pay within 7 days. Never use transfer for contract payment. cancel{deal} to decline. Private contracts (id = deal): ");
+        s.push_str(&serde_json::to_string(&social.orders).unwrap());
+        s.push('\n');
+    }
+    if v.age >= 16 && social.councils.len() < 4 {
+        s.push_str("society op found{name,mission} creates an invitation-only association. Use create_group for open clubs.\n");
+    }
+    if !social.invitations.is_empty() {
+        s.push_str("Use join_group{group} to accept or society op decline{group}. Invitations: ");
+        s.push_str(&serde_json::to_string(&social.invitations).unwrap());
+        s.push('\n');
+    }
+    if !social.councils.is_empty() {
+        s.push_str("Club society ops: invite{group,to} a contact as chair of a private association, motion{group,text} propose a public post (2+ members, 320 chars), vote{group,yes:boolean}, publish{group} after absolute majority. ");
+        s.push_str(&serde_json::to_string(&social.councils).unwrap());
+        s.push('\n');
+    }
     match v.lookup.as_deref(){
         Some("")=>s.push_str("If a past detail matters and is missing, you may instead return only {\"lookup\":\"one to three keywords in original language\"}. This searches your own memories, messages and actions once. Skip this for routine decisions.\n"),
         Some(query)=>s.push_str(&format!("Archive search for {query:?} returned {} entries below. No further searches. Decide now; a missing result proves nothing.\n",v.recalled.len())),
@@ -420,7 +450,7 @@ fn user_prompt(req: &ReflectRequest) -> String {
     } else if !v.people.is_empty() {
         s.push_str("People you know or live next to (id, name, age, work; how you know each other):\n");
         for p in &v.people {
-            s.push_str(&format!("- {} {}, {}, {}; {} (closeness {:+.2})\n", p.id, p.name, p.age, p.job.as_deref().unwrap_or("no job"), p.note, p.closeness));
+            s.push_str(&format!("- {} {}, {}, {}; {} (closeness {:+.2})\n", p.id, p.name, p.age, p.job.as_deref().unwrap_or("no known occupation"), p.note, p.closeness));
         }
     } else {
         s.push_str("People nearby (id, name, closeness -1..1):\n");
@@ -500,7 +530,7 @@ fn as_f64(v: Option<&Value>) -> Option<f64> {
 pub fn parse_action(v: &Value) -> Primitive {
     let kind = v.get("kind").and_then(Value::as_str).unwrap_or("").trim().to_lowercase();
     match kind.as_str() {
-        "collaborate" | "project_reply" | "contribute" | "stop_project" | "plan" | "review" => {
+        "society" | "collaborate" | "project_reply" | "contribute" | "stop_project" | "plan" | "review" => {
             serde_json::from_value(v.clone()).unwrap_or(Primitive::Noop)
         }
         "buy" => match v.get("category").and_then(Value::as_str) {

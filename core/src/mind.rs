@@ -167,6 +167,8 @@ pub struct ResidentView {
     /// None: off. Empty: may ask. Non-empty: final pass with the results in recalled.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lookup: Option<String>,
+    #[serde(default)]
+    pub society: crate::society::Perspective,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub projects: Vec<crate::projects::Project>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -688,6 +690,7 @@ impl Brain {
 pub fn sample_view() -> ResidentView {
     ResidentView {
         lookup: None,
+        society: Default::default(),
         projects: vec![],
         expecting: vec![],
         recalled: vec![],

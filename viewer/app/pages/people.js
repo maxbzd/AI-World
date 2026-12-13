@@ -1,3 +1,4 @@
+import { societyFilters } from '../ui/resident-society.js';
 // ЛЮДИ: поиск, фильтры, сортировка; таблица (виртуализированная) и карточки.
 import { esc, nf, uahc, count, plural, ls, debounce, fuzzyScore } from '../core/util.js';
 import { R } from '../core/store.js';
@@ -31,7 +32,7 @@ export default function mount(host) {
   function apply() {
     let list = all;
     if (F.status === 'watch') list = list.filter(x=>x.r.observed); else if (F.status === 'alive') list = list.filter(x => x.alive); else if (F.status === 'dead') list = list.filter(x => !x.alive);
-    if (['has_plans','has_promises','has_projects','has_drafts'].includes(F.status)) {
+    if (['has_plans','has_promises','has_projects','has_drafts'].includes(F.status) || societyFilters.some(([key]) => key === F.status)) {
       list = list.filter(x => x.r[F.status] && (x.alive || F.status === 'has_drafts'));
     }
     if (F.city) list = list.filter(x => x.city === F.city);
@@ -62,7 +63,7 @@ export default function mount(host) {
         <select class="select" id="pp-city" aria-label="Город"><option value="">Все города</option>${cities.map(c => `<option value="${esc(c)}"${F.city === c ? ' selected' : ''}>${esc(cityName(c))}</option>`).join('')}</select>
         <select class="select" id="pp-prof" aria-label="Профессия"><option value="">Любая профессия</option>${profs.map(p => `<option value="${esc(p)}"${F.prof === p ? ' selected' : ''}>${esc(profName(p))}</option>`).join('')}</select>
         <select class="select" id="pp-age" aria-label="Возраст">${AGES.map(([v, l]) => `<option value="${v}"${F.age === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
-        <select class="select" id="pp-status" aria-label="Статус и дела">${[['all', 'Все жители'], ['alive','Живые'], ['dead','Умершие'], ['watch','★ Подписки'], ['has_plans','Есть планы'], ['has_promises','Дали обещание'], ['has_projects','Общие проекты'], ['has_drafts','Готовые черновики']].map(([v,l]) => `<option value="${v}"${F.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+        <select class="select" id="pp-status" aria-label="Статус и дела">${[['all', 'Все жители'], ['alive','Живые'], ['dead','Умершие'], ['watch','★ Подписки'], ['has_plans','Есть планы'], ['has_promises','Дали обещание'], ['has_projects','Общие проекты'], ['has_drafts','Готовые черновики'], ...societyFilters].map(([v,l]) => `<option value="${v}"${F.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <span class="grow"></span>
         <span class="count-line" id="pp-count"></span>
         <select class="select" id="pp-sort" aria-label="Сортировка" style="display:none">${SORTS.map(([k, l]) => `<option value="${k}"${F.sort.key === k ? ' selected' : ''}>↓ ${l}</option>`).join('')}</select>

@@ -1,3 +1,4 @@
+import { society, societyFilters } from './resident-society.js';
 import { intentRu, thoughtRu } from '../core/intent-ru.js';
 // Досье жителя: герой-шапка с портретом, вкладки «Портрет / Финансы / Связи / Жизнь / Хроника».
 import { ls, esc, nf, nd, pct, uah, uahc, usd, compact, plural, count, clamp, shortDate, ruDate, signed } from '../core/util.js';
@@ -131,7 +132,7 @@ function agenda(d) {
 
 function decisionContext(m) {
   const reason = {weekly:'План недели', distress:'Финансовые трудности', message:'Новое сообщение', deadline:'Срок по плану'}[m.reason];
-  const mode = m.source === 'mock-v1' ? 'Местная логика' : m.source;
+  const mode = m.source === 'mock-v1' ? 'Встроенные правила · без ИИ' : m.source;
   const recalled = (m.recalled || []).map(memoryLine).join('');
   const lookup = m.lookup ? para('Поиск в архиве · ' + m.lookup + (recalled ? '' : ' · совпадений нет')) : '';
   return chipList([reason, mode].filter(Boolean)) + lookup + (recalled ?
@@ -139,7 +140,7 @@ function decisionContext(m) {
       ${para('До трёх воспоминаний из контекста решения.')}${recalled}</details>` : '');
 }
 
-function observe(d) {
+function observe(d, selected) {
   const mind = d.reflection, home = d.residence || {};
   const frequency = [[1,'Каждую неделю'],[2,'Раз в две недели'],[4,'Раз в четыре недели'],[0,'Только местная логика решений']];
   const mail = (d.mail || []).map(m => `<li><b>${esc(m.sender)}</b> · ${esc(m.date)}${para(m.text)}</li>`).join('');
@@ -148,6 +149,7 @@ function observe(d) {
     ${meter('Настроение',d.body?.mood||0,100,'#efa941')}${meter('Энергия',d.body?.energy||0,100,'#74ccba')}`)
     + (d.stipend?sec('Ежемесячная выплата',uahc(d.stipend)):'')
     + sec('Последнее решение', mind ? para(mind.date)+para(thoughtRu(mind.thought,mind.intents))+chipList(mind.intents.map(intentRu))+decisionContext(mind) : empty('Пока нет решений'))
+    + society(d, selected)
     + projects(d)
     + agenda(d)
     + (d.expecting?.length ? sec('Ждёт ответа по обещанию', d.expecting.map(para).join('')) : '')
@@ -309,9 +311,11 @@ function header(d, wr) {
 }
 
 export function mountResident(host, id, { setTitle } = {}) {
-  if (route.page === 'people' && ['has_plans','has_projects','has_drafts','has_promises'].includes(ls.get('peopleFilters', {}).status)) {
+  let selected = route.page === 'people' ? ls.get('peopleFilters', {}).status : null;
+  if (['has_plans','has_projects','has_drafts','has_promises'].includes(selected) || societyFilters.some(([key]) => key === selected)) {
     ui.tab = 'observe';
   }
+  let showSociety = societyFilters.some(([key]) => key === selected);
   const st = { secret: false, tl: false, d: null, err: null, loading: true };
   let dead = false, lastDate = R.world.value?.date, scrollRestore = null;
   const quick = resident(id);
@@ -327,7 +331,7 @@ export function mountResident(host, id, { setTitle } = {}) {
     }
     setTitle?.(`Досье · ${d.name}`);
     const tabs = `<div class="tabs dr-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${ui.tab === k ? 'on' : ''}" aria-selected="${ui.tab === k}">${l}</button>`).join('')}</div>`;
-    const content = ui.tab === 'observe' ? observe(d) : ui.tab === 'portrait' ? tabPortrait(d, st) : ui.tab === 'money' ? tabMoney(d) : ui.tab === 'ties' ? tabTies(d) : ui.tab === 'life' ? tabLife(d) : tabChron(d, st);
+    const content = ui.tab === 'observe' ? observe(d, selected) : ui.tab === 'portrait' ? tabPortrait(d, st) : ui.tab === 'money' ? tabMoney(d) : ui.tab === 'ties' ? tabTies(d) : ui.tab === 'life' ? tabLife(d) : tabChron(d, st);
     const body = host.closest('.dr-body') || host;
     const keep = scrollRestore ?? null; scrollRestore = null;
     const expanded = new Map([...host.querySelectorAll('details[data-keep]')].map(el => [el.dataset.keep, el.open]));
@@ -336,6 +340,10 @@ export function mountResident(host, id, { setTitle } = {}) {
       if (expanded.has(node.dataset.keep)) node.open = expanded.get(node.dataset.keep);
     }
     if (keep != null) body.scrollTop = keep;
+    if (showSociety && !st.loading && ui.tab === 'observe') {
+      showSociety = false;
+      host.querySelector('.society')?.scrollIntoView({ block:'start' });
+    }
   };
 
   const load = async (silent) => {
@@ -350,6 +358,16 @@ export function mountResident(host, id, { setTitle } = {}) {
   };
 
   host.onclick = e => {
+    const panel = e.target.closest('[data-soc]');
+    if (panel) {
+      selected = panel.dataset.soc;
+      const body = host.closest('.dr-body') || host;
+      const top = body.scrollTop;
+      host.querySelector('.society').outerHTML = society(st.d, selected);
+      body.scrollTop = top;
+      host.querySelector('[data-soc][aria-pressed=true]')?.focus({preventScroll:true});
+      return;
+    }
     const t = e.target.closest('[data-tab]');
     if (t) { ui.tab = t.dataset.tab; const body = host.closest('.dr-body'); const stick = host.querySelector('.dr-tabs'); render(); if (body && stick) body.scrollTop = Math.min(body.scrollTop, host.querySelector('.dr-tabs').offsetTop); return; }
     const a = e.target.closest('[data-act]'); if (!a) return;

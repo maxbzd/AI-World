@@ -112,6 +112,10 @@ impl Agenda {
                 }
                 (peer, 5)
             }
+            Society { .. } if a.ok => (a.effects.iter().find_map(|(_, delta)| match delta {
+                crate::model::Delta::Message { to, .. } => Some(*to),
+                _ => None,
+            }), 4),
             Message { to, .. } | Say { to, .. } | Transfer { to, .. } => (Some(*to), 2),
             Meet { who, .. } | Date { who } | Propose { who } => (Some(*who), 4),
             SpendTime { .. } | Buy { .. } | Move { .. } | Follow { .. } if a.ok => return,

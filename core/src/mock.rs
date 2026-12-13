@@ -102,6 +102,244 @@ fn shared_step(v: &ResidentView, reason: WakeReason, rng: &mut Rng) -> Option<Re
     )
 }
 
+/// Offline residents see the same limited information as a model. Only handle
+/// briefs we can actually write, and never agree to arbitrary counter-prices.
+fn society_step(v: &ResidentView, reason: WakeReason, rng: &mut Rng) -> Option<ReflectResponse> {
+    use crate::society::{Action::*, Metric, Outcome, Phase};
+    if !matches!(reason, WakeReason::Weekly | WakeReason::Message) {
+        return None;
+    }
+    let step = |wish: &str, p| {
+        Some(ReflectResponse {
+            lookup: None,
+            thought: wish.into(),
+            intents: vec![wish.into()],
+            actions: vec![vec![p]],
+        })
+    };
+    let act = |wish: &str, action| step(wish, Primitive::Society { action });
+    let s = &v.society;
+    const BRIEF: &str = "Составить три вопроса для интервью с новым жителем района.";
+    for o in &s.orders {
+        let d = &o.deal;
+        let deal = d.id;
+        match d.phase {
+            Phase::Offered if d.terms().author != v.id => {
+                if d.brief != BRIEF
+                    || (d.buyer == v.id && (d.terms().fee > 350 || v.cash_uah < 1000.))
+                {
+                    return act("Сейчас не смогу взяться за этот заказ.", Cancel { deal });
+                }
+                if d.worker == v.id && d.terms().fee < 300 && d.history.len() == 1 {
+                    return act(
+                        "На подготовку уйдёт час. Предложу свою цену.",
+                        Counter {
+                            deal,
+                            fee: 300,
+                            days: 12,
+                        },
+                    );
+                }
+                return act("Цена и срок меня устраивают.", Accept { deal });
+            }
+            Phase::Working if d.worker == v.id && d.brief == BRIEF && v.energy >= 25. => {
+                let text = if d.feedback.is_some() {
+                    "Что удивило вас в первый день? Где вы познакомились с соседями? Куда пригласите друзей в выходные?"
+                } else {
+                    "Почему вы выбрали наш район? Какое место уже стало любимым? Чего пока не хватает рядом с домом?"
+                };
+                return act(
+                    "Подготовлю вопросы и отправлю заказчику.",
+                    Deliver {
+                        deal,
+                        text: text.into(),
+                    },
+                );
+            }
+            Phase::Delivered
+                if d.buyer == v.id && d.brief == BRIEF && v.cash_uah >= d.terms().fee as f64 =>
+            {
+                if d.result
+                    .as_ref()
+                    .is_some_and(|s| s.matches('?').count() >= 3)
+                {
+                    return act("Все три вопроса на месте. Оплачу работу.", Pay { deal });
+                }
+                if d.feedback.is_none() {
+                    return act(
+                        "Попрошу дополнить список.",
+                        Revise {
+                            deal,
+                            feedback: "Нужны три отдельных вопроса.".into(),
+                        },
+                    );
+                }
+            }
+            _ => {}
+        }
+    }
+    if reason != WakeReason::Weekly || v.cash_uah < 0. || v.age < 14 {
+        return None;
+    }
+    if let Some(i) = s.invitations.first() {
+        let group = i.group;
+        if s.councils.len() < 4 && rng.chance(0.75) {
+            return step("Мне близка эта цель. Присоединюсь.", Primitive::JoinGroup { group });
+        }
+        return act("Не готов участвовать.", Decline { group });
+    }
+    if v.age >= 16 && s.councils.is_empty() && rng.chance(0.018)
+        && v.people.iter().any(|p| p.closeness >= 0.15 && p.age >= 14) {
+        return act("Хочу собрать соседей для взаимопомощи.", Found {
+            name: format!("Соседский круг №{}", v.id),
+            mission: "Организуем обмен книгами и вещами, помогаем новым соседям обжиться.".into(),
+        });
+    }
+    for c in &s.councils {
+        let group = c.group;
+        if c.mission.is_some() && c.chair == v.id && c.members < 4 && rng.chance(if c.members == 1 {0.5} else {0.1}) {
+            if let Some(p) = v.people.iter().find(|p| p.age >= 14 && p.closeness >= 0.15 && !c.team.contains(&p.id)) {
+                return act("Приглашу знакомого в наше объединение.", Invite { group, to: p.id });
+            }
+        }
+        if c.can_vote {
+            return act(
+                "Решу, поддерживать ли обращение клуба.",
+                Vote {
+                    group,
+                    yes: rng.chance(0.55 + 0.4 * v.traits.agreeableness as f64),
+                },
+            );
+        }
+        if c.outcome == Some(Outcome::Approved) {
+            return act(
+                "Большинство за. Опубликую согласованный текст.",
+                Publish { group },
+            );
+        }
+        if c.members >= 2
+            && matches!(c.outcome, None | Some(Outcome::Expired | Outcome::Rejected))
+            && rng.chance(0.24)
+        {
+            return act("Вынесу на голосование приглашение для новичков.",Motion{group,text:"В субботу проведём открытую встречу. Напишите нам, если хотите присоединиться или предложить тему для разговора.".into()});
+        }
+    }
+    if v.age >= 18 && s.orders.is_empty() && v.cash_uah > 1500. && rng.chance(0.04) {
+        if let Some(p) = v.people.iter().find(|p| p.closeness >= 0.15 && p.age >= 18) {
+            return act(
+                "Поручу знакомому подготовить интервью.",
+                Offer {
+                    to: p.id,
+                    brief: BRIEF.into(),
+                    fee: 250,
+                    days: 10,
+                },
+            );
+        }
+    }
+    if rng.chance(0.09) {
+        if let Some(r) = s
+            .reports
+            .iter()
+            .find(|r| r.path.len() > 1 && v.nearby.iter().any(|n| n.id == r.person))
+        {
+            return act(
+                "Слышал это от других. Лучше уточнить лично.",
+                Check { person: r.person },
+            );
+        }
+        for r in s
+            .reports
+            .iter()
+            .filter(|r| r.confidence >= 35 && r.path.len() < 4)
+        {
+            if let Some(p) = v
+                .people
+                .iter()
+                .find(|p| p.closeness >= 0.15 && !r.path.contains(&p.id) && p.id != r.person)
+            {
+                return act(
+                    "Поделюсь новостями о знакомом.",
+                    Share {
+                        person: r.person,
+                        to: p.id,
+                    },
+                );
+            }
+        }
+        if let Some(n) = v.nearby.first() {
+            return act("Узнаю, чем сейчас занят сосед.", Check { person: n.id });
+        }
+    }
+    if let Some(p) = &s.strategy {
+        if !p.overdue && p.current < p.plan.target {
+            let behind = p.current < p.expected;
+            if v.energy > 35. && rng.chance(if behind { 0.23 } else { 0.045 }) {
+                let activity = match p.plan.metric {
+                    Metric::Cash if v.job.is_some() => Activity::WorkExtra,
+                    Metric::Cash => Activity::JobSearch,
+                    Metric::Skill => Activity::Study,
+                    Metric::Fitness => Activity::Exercise,
+                    Metric::Friends => {
+                        let n = v.nearby.iter().find(|p| p.closeness < 0.4)?;
+                        return step(
+                            "Хочу лучше узнать соседей.",
+                            Primitive::Say {
+                                to: n.id,
+                                text: "Как вы обычно проводите выходные?".into(),
+                            },
+                        );
+                    }
+                };
+                let wish = if behind {
+                    "Отстаю от плана, выделю больше времени."
+                } else {
+                    "Продолжу двигаться к цели."
+                };
+                return step(
+                    wish,
+                    Primitive::SpendTime {
+                        activity,
+                        minutes: if behind { 120 } else { 60 },
+                    },
+                );
+            }
+            return None;
+        }
+    }
+    if rng.chance(if s.strategy.is_none() { 0.1 } else { 0.3 }) {
+        let (metric, goal, target) = if v.traits.openness > 0.55 && v.skill < 90. {
+            (
+                Metric::Skill,
+                "Поднять квалификацию для смены работы",
+                v.skill as i64 + 6,
+            )
+        } else if v.fitness < 50. && v.traits.conscientiousness > 0.5 {
+            (
+                Metric::Fitness,
+                "Вернуться в форму к следующему сезону",
+                v.fitness as i64 + 8,
+            )
+        } else {
+            (
+                Metric::Cash,
+                "Создать запас на случай потери работы",
+                v.cash_uah as i64 + 5000,
+            )
+        };
+        return act(
+            "Определю приоритет на полгода.",
+            Strategy {
+                goal: goal.into(),
+                metric,
+                target,
+                days: 180,
+            },
+        );
+    }
+    None
+}
+
 impl Mind for MockMind {
     fn name(&self) -> &str {
         "mock-v1"
@@ -117,6 +355,9 @@ impl Mind for MockMind {
         let mut rng = Rng::keyed(h, &[1]);
 
         if let Some(step) = shared_step(v, req.reason, &mut rng) {
+            return Ok(step);
+        }
+        if let Some(step) = society_step(v, req.reason, &mut Rng::keyed(h, &[2])) {
             return Ok(step);
         }
         if req.reason == WakeReason::Deadline {

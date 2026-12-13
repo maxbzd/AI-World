@@ -1,3 +1,4 @@
+import { societyFilters } from '../ui/resident-society.js';
 // ОБЗОР: сводка мира — ключевые показатели, индекс, активность, богатые, новости, быстрые переходы.
 import { esc, nf, nd, uahc, compact, signed, cls, count, plural, ruDate, monthYear, shortDate, dayMonth, dayKey, addDays } from '../core/util.js';
 import { R, state, eventsBuf, watch, bus } from '../core/store.js';
@@ -37,7 +38,8 @@ function activityLinks(residents) {
     ['has_plans','Строят планы'],
     ['has_promises','Дали обещание'],
     ['has_projects','Работают вместе'],
-    ['has_drafts','Закончили черновик']
+    ['has_drafts','Закончили черновик'],
+    ...societyFilters
   ];
   const links = groups.map(([key,label]) => {
     const matching = residents.filter(r => r[key] && (r.alive !== false || key === 'has_drafts'));

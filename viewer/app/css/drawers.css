@@ -296,3 +296,26 @@
 .draft-entry { border-left:2px solid var(--line-2); padding-left:12px; margin:14px 0; }
 .draft-entry small { color:var(--text-2); display:block; margin-bottom:4px; }
 .draft-entry .rp { margin-bottom:3px; }
+
+/* The private view has its own navigation inside the observation tab. */
+.society { scroll-margin-top:56px; }
+.soc-nav,.soc-team { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.soc-nav { margin-bottom:12px; }
+.soc-nav button {
+  border-radius:9px; padding:9px 12px; border:1px solid var(--line-2);
+  background:var(--bg-1); color:var(--text-2); font-size:var(--fs-sm);
+}
+.soc-nav button:hover,.soc-nav button[aria-pressed=true] {
+  color:var(--accent); border-color:var(--accent); background:color-mix(in srgb,var(--accent) 9%,transparent);
+}
+.society .soc-top { align-items:baseline; margin-bottom:8px; }
+.society .soc-top span { font-size:var(--fs-sm); }
+.society .soc-top .soc-good { color:#74ccba; }
+.society .person-ref { background:none; color:inherit; padding:2px 0; text-align:left; overflow-wrap:anywhere; max-width:100%; }
+.society .person-ref:hover { color:var(--accent); }
+.soc-team { font-size:var(--fs-sm); margin-top:6px; }
+.soc-amount { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 12px; margin:8px 0; }
+.soc-amount b { font-variant-numeric:tabular-nums; }
+.soc-bar { position:relative; margin:12px 0; background:var(--line-2); height:6px; border-radius:4px; }
+.soc-bar i { display:block; border-radius:inherit; height:100%; background:#74ccba; }
+.soc-bar em { position:absolute; top:-3px; width:2px; height:12px; border-radius:2px; background:var(--text); }

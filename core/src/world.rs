@@ -357,6 +357,12 @@ pub struct Group {
     pub founded: SimTime,
 }
 
+impl Group {
+    pub fn chair(&self) -> Option<ResidentId> {
+        if self.members.contains(&self.founder) { Some(self.founder) } else { self.members.first().copied() }
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PostRec {
     pub id: PostId,
@@ -370,6 +376,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub society: crate::society::Society,
     pub projects: crate::projects::Projects,
     pub agendas: BTreeMap<ResidentId, crate::agenda::Agenda>,
     pub now: SimTime,
@@ -380,6 +387,7 @@ pub struct World {
     pub posts: Vec<PostRec>,
     pub post_count: u32,
     pub groups: BTreeMap<u32, Group>,
+    pub last_group: u32,
     /// Price level (inflation) shown in views; set by the scheduler, never part of the state.
     pub price_level: f64,
     /// The pack's home city, where the founding population starts.
@@ -387,6 +395,26 @@ pub struct World {
 }
 
 impl World {
+    fn leave_group(&mut self, group: u32, id: ResidentId) {
+        if let Some(g) = self.groups.get_mut(&group) {
+            g.members.remove(&id);
+            self.society.leave(group, id, g.members.is_empty());
+            if g.members.is_empty() {
+                self.groups.remove(&group);
+            }
+        }
+    }
+
+    fn close_commitments(&mut self, id: ResidentId, t: SimTime) {
+        self.projects.close_for(id, t);
+        self.society.close_for(id, t);
+        let groups: Vec<_> = self.groups.values().filter(|g| g.members.contains(&id)).map(|g| g.id).collect();
+        for group in groups {
+            self.leave_group(group, id);
+        }
+        self.leave_employer(id);
+    }
+
     fn push_diary(&mut self, id: ResidentId, line: String) {
         if let Some(r) = self.residents.get_mut(&id) {
             r.diary.push(line);
@@ -636,6 +664,7 @@ impl World {
                 return;
             }
             Delta::GroupCreate { id, name, topic } => {
+                self.last_group = self.last_group.max(*id);
                 self.groups.insert(*id, Group { id: *id, name: name.clone(), topic: topic.clone(), founder: rid, members: [rid].into_iter().collect(), founded: t });
                 if let Some(r) = self.residents.get_mut(&rid) {
                     r.body.mood = clamp100(r.body.mood + 3.0);
@@ -655,9 +684,7 @@ impl World {
                 return;
             }
             Delta::GroupLeave { id } => {
-                if let Some(g) = self.groups.get_mut(id) {
-                    g.members.remove(&rid);
-                }
+                self.leave_group(*id, rid);
                 return;
             }
             Delta::Stake { business, pct } => {
@@ -1066,6 +1093,9 @@ impl World {
             }
             Event::ActionResolved { id, intent, actions } => {
                 for a in actions {
+                    self.society.record(&self.residents, &self.groups, *id, t, a);
+                }
+                for a in actions {
                     if let Some(project) = self.projects.record(*id, t, a) {
                         if let Primitive::Contribute { entry, .. } = &a.primitive {
                             let peer = project.team[1 - project.side(*id).unwrap()];
@@ -1212,8 +1242,7 @@ impl World {
                 self.push_diary(*id, format!("{}: sponsors paid me {:.0} UAH ({} followers).", t.date_string(), *amount_minor as f64 / 100.0, followers));
             }
             Event::Died { id, cause } => {
-                self.projects.close_for(*id, t);
-                self.leave_employer(*id);
+                self.close_commitments(*id, t);
                 // A business passes to the partner or the oldest living child; with no heir it closes.
                 let heir = self.residents.get(id).and_then(|r| {
                     r.partner
@@ -1516,7 +1545,7 @@ impl World {
                 return;
             }
             GodOp::SetJob { .. } => self.leave_employer(id),
-            GodOp::Kill => self.leave_employer(id),
+            GodOp::Kill => self.close_commitments(id, t),
             _ => {}
         }
         let Some(r) = self.residents.get_mut(&id) else { return };
@@ -1660,6 +1689,7 @@ impl World {
             .map(|m| InboxView { from_id: m.from, from: name_of(m.from), text: m.text.clone(), date: m.at.date_string() })
             .collect();
 
+        let society = self.society.view(self, id, now, false);
         // People worth knowing about: friends, recent contacts and the nearest neighbours.
         let recent = now.plus_days(-21);
         let mut people: Vec<PersonView> = Vec::new();
@@ -1689,19 +1719,20 @@ impl World {
                     let when = if days == 0 { "today".to_string() } else if days == 1 { "yesterday".to_string() } else { format!("{days} days ago") };
                     format!("; last message {when}, written by {}", if m.out { "you" } else { "them" })
                 });
-                let place = if o.city != r.city {
-                    format!("lives in {}", o.city)
-                } else if o.district == r.district {
-                    "lives in your district".to_string()
+                let report = society.reports.iter().find(|r| r.person == k && r.confidence > 0);
+                let place = if r.can_talk_here(o, now) {
+                    "nearby".to_owned()
+                } else if let Some(obs) = report {
+                    format!("last known in {} / {} ({}% confidence)", obs.city, obs.district, obs.confidence)
                 } else {
-                    format!("lives in {}", o.district)
+                    "whereabouts unknown".to_owned()
                 };
                 people.push(PersonView {
                     id: o.id,
                     name: o.name.clone(),
                     age: o.age(now),
-                    job: o.profession.clone(),
-                    district: o.district.clone(),
+                    job: report.and_then(|r| r.job.clone()),
+                    district: report.map(|r| r.district.clone()).unwrap_or_default(),
                     closeness: c,
                     note: format!("{bond}; {place}{}", last.unwrap_or_default()),
                 });
@@ -1844,6 +1875,7 @@ impl World {
 
         ResidentView {
             lookup: None,
+            society,
             projects: self.projects.for_member(id).filter(|p| p.open()).cloned().collect(),
             expecting: self.expected_reports(id).into_iter().take(6).collect(),
             recalled: vec![],
@@ -1886,7 +1918,7 @@ impl World {
             intelligence: r.portrait.as_ref().map(|p| p.mind.intelligence).unwrap_or(0.0),
             groups: {
                 let mut g: Vec<String> = self.groups.values().filter(|x| x.members.contains(&id)).map(|x| format!("Member of \"{}\" (id {}, {}, {} members).", x.name, x.id, x.topic, x.members.len())).collect();
-                let mut open: Vec<&Group> = self.groups.values().filter(|x| !x.members.contains(&id) && x.members.len() < 40).collect();
+                let mut open: Vec<&Group> = self.groups.values().filter(|x| !x.members.contains(&id) && x.members.len() < 40 && self.society.may_join(id,x.id,now)).collect();
                 open.sort_by(|a, b| b.members.len().cmp(&a.members.len()).then(a.id.cmp(&b.id)));
                 if r.age(now) >= 14 && g.len() < 4 {
                     g.extend(open.into_iter().take(3).map(|x| format!("Open group you could join: \"{}\" (id {}, {}, {} members).", x.name, x.id, x.topic, x.members.len())));
@@ -2025,8 +2057,10 @@ impl World {
                 &self.businesses,
                 &self.posts,
                 &self.groups,
+                self.last_group,
                 &self.agendas,
                 &self.projects,
+                &self.society,
             ))
             .expect("world serializes"),
         )

@@ -395,3 +395,6 @@
 .life-strip span { font-size:var(--fs-sm); color:var(--text-2); }
 .life-strip svg { grid-area:1/2/3/3; align-self:center; color:var(--accent); }
 .life-strip button:hover, .life-strip button:focus-visible { border-color:var(--accent); }
+@media(min-width:980px) {
+  .life-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(22%,220px),1fr)); }
+}

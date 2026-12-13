@@ -120,6 +120,10 @@ pub enum WakeReason {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Primitive {
+    Society {
+        #[serde(flatten)]
+        action: crate::society::Action,
+    },
     Collaborate {
         with: ResidentId,
         title: String,

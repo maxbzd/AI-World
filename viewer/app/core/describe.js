@@ -62,7 +62,7 @@ export function describe(ev) {
         const k = a.primitive || {}, ok = a.ok !== false;
         const fx = ok ? effects(a) : [];
         if (fx.length) { out.push(...fx); continue; }
-        if (['plan','review','contribute','collaborate','project_reply','stop_project'].includes(k.kind)) {
+        if (['society','plan','review','contribute','collaborate','project_reply','stop_project'].includes(k.kind)) {
           out.push({ text: `${who} · ${short(a.note || p.intent || 'Планы', 155)}`, kind: ok ? 'work' : 'bad', subject: sid });
         } else if (k.kind === 'buy') {
           const item = k.item || k.name || k.what || k.good || 'покупку';

@@ -4,6 +4,7 @@ Usage from the project root: AIWORLD_HOME=$PWD python scripts/smoke_residents.py
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -11,6 +12,31 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 import time
 from urllib.request import Request, urlopen
+
+
+def contract_reply(provider, prompt):
+    # The local fixture only sees what the engine sends each side.
+    actor = int(re.search(r'Your resident id: (\d+)', prompt).group(1))
+    tag = 'Private contracts (id = deal): '
+    orders = json.loads(prompt.split(tag, 1)[1].splitlines()[0]) if tag in prompt else []
+    if orders and actor not in (1, 2):
+        provider.leak = True
+    if actor == 1 and not provider.offered:
+        provider.offered = True
+        return dict(op='offer', to=2, fee=150, days=7, brief='План встречи')
+    if not orders:
+        return None
+    order = orders[0]
+    deal = order['id']
+    if order['phase'] == 'offered' and order['history'][-1]['author'] != actor:
+        if actor == 2:
+            return dict(op='counter', deal=deal, fee=200, days=10)
+        return dict(op='accept', deal=deal)
+    if order['phase'] == 'working' and actor == 2:
+        return dict(op='deliver', deal=deal, text='В субботу в парке обсудим книги.')
+    if order['phase'] == 'delivered' and actor == 1:
+        return dict(op='pay', deal=deal)
+    return None
 
 
 class Models(BaseHTTPRequestHandler):
@@ -22,14 +48,23 @@ class Models(BaseHTTPRequestHandler):
         system, prompt = [m['content'] for m in payload['messages']]
         model = payload['model']
         answer = dict(thought='Вернусь к заметкам', intents=[])
-        if 'A check-in is due' in prompt:
+        if 'Priority: Финансовая подушка' in prompt:
+            self.server.counts[model, 'strategy'] += 1
+        if self.server.trade:
+            action = contract_reply(self.server, prompt)
+            if action:
+                self.server.counts['trade', action['op']] += 1
+                answer['intents'] = [dict(wish='Согласовать встречу', actions=[dict(kind='society', **action)])]
+        elif 'A check-in is due' in prompt:
             self.server.counts[model, 'deadline'] += 1
             action = dict(kind='review', id=1, update='Готов черновик')
             answer['intents'] = [dict(wish='Закрыть план', actions=[action])]
         elif 'Archive search for' in prompt:
             self.server.counts[model, 'searched'] += 1
             action = dict(kind='plan', goal='Новый рассказ', next='Написать черновик', days=1)
-            answer['intents'] = [dict(wish='Запланировать рассказ', actions=[action])]
+            goal = dict(kind='society', op='strategy', goal='Финансовая подушка',
+                        metric='cash', target=10000000, days=365)
+            answer['intents'] = [dict(wish='Запланировать рассказ', actions=[action, goal])]
         elif 'If a past detail matters' in prompt and 'lookup field' in system:
             self.server.counts[model, 'search'] += 1
             answer = dict(lookup='рассказ')
@@ -53,6 +88,7 @@ def call(path, body=None):
 if __name__ == '__main__':
     with TemporaryDirectory() as temp, HTTPServer(('127.0.0.1', 0), Models) as provider:
         provider.counts = Counter()
+        provider.trade = provider.offered = provider.leak = False
         Thread(target=provider.serve_forever, daemon=True).start()
         names = ['planner', 'reviewer']
         models = [dict(name=n, model=n, base_url=f'http://127.0.0.1:{provider.server_port}/v1', rpm=600)
@@ -90,11 +126,23 @@ if __name__ == '__main__':
             assert counts['reviewer','deadline'] > 0 and not counts['planner','deadline'], counts
             residents = [call('/api/resident/'+str(i)) for i in range(1,11)]
             assert any((d.get('reflection') or {}).get('source')=='reviewer' for d in residents)
+            assert counts['reviewer','strategy'] > 0, counts
+            assert any((d['society']['strategy'] or {}).get('goal') == 'Финансовая подушка' for d in residents)
             before = counts['planner','search']
             call('/app/api/settings', dict(allow_lookup=False))
             call('/api/run', dict(days=7))
             assert counts['planner','normal'] and counts['planner','search']==before, counts
-            print('Personal archive, model routing, source attribution and opt-out OK', counts)
+            call('/api/god', dict(targets=[1,2], ops=[dict(op='set_age', years=30),
+                 dict(op='set_cash', uah=50000), dict(op='set_stat', stat='energy', value=90)]))
+            call('/api/god', dict(targets=[1], ops=[{'op':'set_relation','with':2,'value':0.7}]))
+            provider.trade = True
+            call('/api/run', dict(days=18))
+            orders = [call('/api/resident/'+str(i))['society']['orders'] for i in (1,2,3)]
+            assert not provider.leak and not orders[2]
+            assert orders[0] and orders[0] == orders[1], counts
+            deal = orders[0][0]
+            assert deal['phase']=='paid' and [x['fee'] for x in deal['history']]==[150,200], (counts, deal)
+            print('Archive, routing, strategy, opt-out and two-party negotiation OK', counts)
         finally:
             app.terminate()
             app.wait()

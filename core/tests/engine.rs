@@ -1455,3 +1455,367 @@ fn memory_lookup_is_private_bounded_routed_and_replayable() {
     replay.run_until(end).unwrap();
     assert_eq!(sim.world.digest(), replay.world.digest());
 }
+mod society {
+    use super::*;
+    use aiworld_core::society::{
+        Action::{self, *},
+        Metric, Outcome, Phase,
+    };
+
+    fn setup() -> (Sim, PathBuf) {
+        let (mut s, path) = fresh(8, 5);
+        s.god(
+            vec![1, 2, 3, 4, 5],
+            vec![
+                GodOp::SetAge { years: 30 },
+                GodOp::SetCash { uah: 1000. },
+                GodOp::SetStat {
+                    stat: "energy".into(),
+                    value: 90.,
+                },
+            ],
+            "",
+        )
+        .unwrap();
+        for (a, b) in [(1, 2), (2, 3), (3, 1), (1, 4)] {
+            s.god(
+                vec![a],
+                vec![GodOp::SetRelation {
+                    with: b,
+                    value: 0.5,
+                }],
+                "",
+            )
+            .unwrap();
+        }
+        (s, path)
+    }
+    fn run(s: &mut Sim, id: u32, action: Action) -> bool {
+        let p = Primitive::Society { action };
+        let encoded = serde_json::to_value(&p).unwrap();
+        assert_eq!(aiworld_core::llm::parse_action(&encoded), p);
+        s.act_now(id, "проверка", vec![p], s.world.now).unwrap()[0].ok
+    }
+    fn reload(s: Sim, path: &Path) -> Sim {
+        let digest = s.world.digest();
+        drop(s);
+        let s = Sim::open(path, pack_home(), brain()).unwrap();
+        assert_eq!(s.world.digest(), digest);
+        s
+    }
+    #[test]
+    fn association_needs_consent_and_survives_founder_exit() {
+        let (mut s, path) = setup();
+        let t = s.world.now;
+        assert!(run(
+            &mut s,
+            1,
+            Found {
+                name: "Мастерская".into(),
+                mission: "Учим рисовать".into()
+            }
+        ));
+        assert!(
+            s.world
+                .view(3, t)
+                .groups
+                .iter()
+                .all(|g| !g.contains("Мастерская"))
+        );
+        let join = Primitive::JoinGroup { group: 1 };
+        assert!(!s.act_now(2, "клуб", vec![join.clone()], t).unwrap()[0].ok);
+        assert!(run(&mut s, 1, Invite { group: 1, to: 2 }));
+        assert!(run(&mut s, 1, Invite { group: 1, to: 4 }));
+        assert!(run(&mut s, 4, Decline { group: 1 }));
+        assert!(!s.world.society.may_join(4, 1, t));
+        assert!(!s.world.society.may_join(2, 1, t.plus_days(22)));
+        let mut s = reload(s, &path);
+        assert!(s.world.view(2, t).society.councils.is_empty());
+        ok(&s.act_now(2, "клуб", vec![join], t).unwrap());
+        assert!(s.world.view(2, t).society.invitations.is_empty());
+        assert!(run(
+            &mut s,
+            1,
+            Offer {
+                to: 2,
+                brief: "Эскиз".into(),
+                fee: 150,
+                days: 8
+            }
+        ));
+        s.god(vec![1], vec![GodOp::Kill], "").unwrap();
+        let mut s = reload(s, &path);
+        let v = s.world.view(2, t);
+        assert_eq!(v.society.councils[0].chair, 2);
+        assert!(v.society.orders.is_empty());
+        ok(&s.act_now(2, "выйти", vec![Primitive::LeaveGroup { group: 1 }], t).unwrap());
+        assert!(s.world.groups.is_empty());
+        let mut s = reload(s, &path);
+        let new = Primitive::CreateGroup { name: "Чтение".into(), topic: "книги".into() };
+        ok(&s.act_now(2, "создать", vec![new], t).unwrap());
+        assert!(s.world.groups.contains_key(&2));
+    }
+    #[test]
+    fn report_is_local_decays_and_can_be_corrected() {
+        let (mut s, path) = setup();
+        let t = s.world.now;
+        let me = &s.world.residents[&1];
+        let here = GodOp::MoveCity {
+            city: me.city.clone(),
+            district: me.district.clone(),
+        };
+        s.god(
+            vec![4],
+            vec![
+                here.clone(),
+                GodOp::SetJob {
+                    profession: Some("teacher".into()),
+                    wage_uah: 1000.,
+                },
+            ],
+            "",
+        )
+        .unwrap();
+        assert!(
+            s.world
+                .view(1, t)
+                .people
+                .iter()
+                .find(|r| r.id == 4)
+                .unwrap()
+                .job
+                .is_none()
+        );
+        assert!(!run(&mut s, 1, Share { person: 4, to: 2 }));
+        assert!(run(&mut s, 1, Check { person: 4 }));
+        assert!(run(&mut s, 1, Share { person: 4, to: 2 }));
+        assert!(run(&mut s, 2, Share { person: 4, to: 3 }));
+        assert!(!run(&mut s, 3, Share { person: 4, to: 1 }));
+        let mut s = reload(s, &path);
+        let report = &s.world.view(3, t).society.reports[0];
+        assert_eq!(report.path, vec![1, 2, 3]);
+        assert!(report.confidence < s.world.view(2, t).society.reports[0].confidence);
+        assert!(s.world.view(5, t).society.reports.is_empty());
+        assert_eq!(
+            s.world.view(3, t.plus_days(200)).society.reports[0].confidence,
+            0
+        );
+        s.god(
+            vec![4],
+            vec![GodOp::SetJob {
+                profession: None,
+                wage_uah: 0.,
+            }],
+            "",
+        )
+        .unwrap();
+        assert_eq!(
+            s.world.view(3, t).society.reports[0].job.as_deref(),
+            Some("teacher")
+        );
+        s.god(vec![3], vec![here], "").unwrap();
+        assert!(run(&mut s, 3, Check { person: 4 }));
+        let new = &s.world.view(3, t).society.reports[0];
+        assert!(new.corrected && new.job.is_none() && new.confidence == 100);
+    }
+    #[test]
+    fn counter_requires_consent_and_payment_is_atomic() {
+        let (mut s, path) = setup();
+        assert!(run(
+            &mut s,
+            1,
+            Offer {
+                to: 2,
+                brief: "Подготовить план".into(),
+                fee: 150,
+                days: 8
+            }
+        ));
+        assert!(!run(&mut s, 1, Accept { deal: 1 }));
+        assert!(!run(&mut s, 3, Accept { deal: 1 }));
+        assert!(run(
+            &mut s,
+            2,
+            Counter {
+                deal: 1,
+                fee: 250,
+                days: 14
+            }
+        ));
+        assert!(!run(&mut s, 2, Accept { deal: 1 }));
+        assert!(run(&mut s, 1, Accept { deal: 1 }));
+        assert!(!run(&mut s, 1, Pay { deal: 1 }));
+        assert!(run(
+            &mut s,
+            2,
+            Deliver {
+                deal: 1,
+                text: "В субботу встретимся.".into()
+            }
+        ));
+        assert!(run(
+            &mut s,
+            1,
+            Revise {
+                deal: 1,
+                feedback: "Уточните место.".into()
+            }
+        ));
+        assert!(run(
+            &mut s,
+            2,
+            Deliver {
+                deal: 1,
+                text: "Жду всех у библиотеки в полдень.".into()
+            }
+        ));
+        let mut s = reload(s, &path);
+        assert!(s.world.view(3, s.world.now).society.orders.is_empty());
+        assert!(!run(&mut s, 2, Pay { deal: 1 }));
+        s.god(vec![1], vec![GodOp::SetCash { uah: 200. }], "")
+            .unwrap();
+        assert!(!run(&mut s, 1, Pay { deal: 1 }));
+        s.god(vec![1], vec![GodOp::SetCash { uah: 300. }], "")
+            .unwrap();
+        let pay = Primitive::Society {
+            action: Pay { deal: 1 },
+        };
+        let result = s
+            .act_now(1, "оплата", vec![pay.clone(), pay], s.world.now)
+            .unwrap();
+        assert!(result[0].ok && !result[1].ok);
+        assert!(!run(&mut s, 1, Pay { deal: 1 }));
+        let s = reload(s, &path);
+        assert_eq!(s.world.residents[&1].cash_minor, 5000);
+        assert_eq!(s.world.residents[&2].cash_minor, 125000);
+        assert_eq!(
+            s.world.society.view(&s.world, 1, s.world.now, true).orders[0]
+                .deal
+                .phase,
+            Phase::Paid
+        );
+    }
+    #[test]
+    fn priorities_measure_reality_and_quotes_expire() {
+        let (mut s, path) = setup();
+        let t = s.world.now;
+        assert!(run(
+            &mut s,
+            1,
+            Strategy {
+                goal: "Резерв".into(),
+                metric: Metric::Cash,
+                target: 2000,
+                days: 100
+            }
+        ));
+        assert!(run(
+            &mut s,
+            1,
+            Offer {
+                to: 2,
+                brief: "План".into(),
+                fee: 100,
+                days: 10
+            }
+        ));
+        let mut s = reload(s, &path);
+        let v = s.world.view(1, t.plus_days(50));
+        assert!(v.society.orders.is_empty());
+        let p = v.society.strategy.unwrap();
+        assert_eq!((p.current, p.expected), (1000, 1500));
+        assert!(
+            s.world
+                .view(1, t.plus_days(100))
+                .society
+                .strategy
+                .unwrap()
+                .overdue
+        );
+        s.god(vec![1], vec![GodOp::AddCash { uah: 1000. }], "")
+            .unwrap();
+        let p = s.world.view(1, t.plus_days(100)).society.strategy.unwrap();
+        assert_eq!(p.current, p.plan.target);
+        assert!(!p.overdue);
+        assert!(
+            !s.act_now(
+                2,
+                "принять",
+                vec![Primitive::Society {
+                    action: Accept { deal: 1 }
+                }],
+                t.plus_days(15)
+            )
+            .unwrap()[0]
+                .ok
+        );
+    }
+    #[test]
+    fn club_publishes_only_the_approved_text_once() {
+        let (mut s, path) = setup();
+        let t = s.world.now;
+        let create = Primitive::CreateGroup {
+            name: "Соседи".into(),
+            topic: "двор".into(),
+        };
+        let actions = s
+            .act_now(1, "клуб", vec![create.clone(), create], t)
+            .unwrap();
+        assert!(actions[0].ok && !actions[1].ok);
+        let join = Primitive::JoinGroup { group: 1 };
+        for id in [2, 3] {
+            ok(&s.act_now(id, "клуб", vec![join.clone()], t).unwrap());
+        }
+        assert!(run(
+            &mut s,
+            1,
+            Motion {
+                group: 1,
+                text: "Принесите книги на обмен".into()
+            }
+        ));
+        ok(&s.act_now(4, "клуб", vec![join], t).unwrap());
+        assert!(!run(
+            &mut s,
+            4,
+            Vote {
+                group: 1,
+                yes: true
+            }
+        ));
+        assert!(!run(
+            &mut s,
+            1,
+            Vote {
+                group: 1,
+                yes: true
+            }
+        ));
+        assert!(!run(&mut s, 1, Publish { group: 1 }));
+        assert!(run(
+            &mut s,
+            2,
+            Vote {
+                group: 1,
+                yes: true
+            }
+        ));
+        let mut s = reload(s, &path);
+        assert!(!run(&mut s, 5, Publish { group: 1 }));
+        assert!(run(&mut s, 3, Publish { group: 1 }));
+        assert!(!run(&mut s, 2, Publish { group: 1 }));
+        let s = reload(s, &path);
+        assert_eq!(
+            s.world.view(1, t).society.councils[0].outcome,
+            Some(Outcome::Published)
+        );
+        assert!(
+            s.world
+                .posts
+                .last()
+                .unwrap()
+                .text
+                .contains("Принесите книги на обмен")
+        );
+    }
+}

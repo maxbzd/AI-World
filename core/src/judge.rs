@@ -110,6 +110,7 @@ impl Judge<'_> {
         let mut cash = me.cash_minor;
         let mut changed_plan = false;
         let mut changed_project = false;
+        let mut changed_society = false;
         let mut used = 0i64;
         let mut out = Vec::new();
         for (i, p) in prims.into_iter().take(MAX_PRIMITIVES).enumerate() {
@@ -121,7 +122,60 @@ impl Judge<'_> {
                 continue;
             }
             let c = Ctx { world, me, view: &view, at, cash };
+            let social = matches!(p, Primitive::Society { .. } | Primitive::CreateGroup { .. }
+                | Primitive::JoinGroup { .. } | Primitive::LeaveGroup { .. });
+            if social && changed_society {
+                a.note = "Один шаг по общественным делам на намерение".into();
+                out.push(a);
+                continue;
+            }
             match &p {
+                Primitive::Society { action } => {
+                    use crate::society::{Action, Change};
+                    match world.society.validate(world, who, at, cash, action) {
+                        Err(reason) => a.note = reason.into(),
+                        Ok(Change::Found(id, name)) => {
+                            a.ok = true;
+                            a.minutes = 120;
+                            a.note = format!("Создана организация «{name}»");
+                            a.effects.push((who, Delta::GroupCreate { id, name, topic: "по приглашению".into() }));
+                        }
+                        Ok(Change::Local(note)) => {
+                            a.ok = true;
+                            a.minutes = 20;
+                            a.note = note;
+                        }
+                        Ok(Change::Mail(to, text)) => {
+                            self.message(&c, to, &text, &mut a);
+                            if a.ok {
+                                a.note = text;
+                                if matches!(action, Action::Deliver { .. }) {
+                                    a.minutes += 60;
+                                    a.effects.push((who, stat(Stat::Energy, -6.0)));
+                                }
+                            }
+                        }
+                        Ok(Change::Payment(to, amount)) => {
+                            a.ok = true;
+                            a.minutes = 10;
+                            a.note = format!("Работа принята · оплачено {} ₴", amount / 100);
+                            a.effects.push((who, Delta::Cash { amount: -amount }));
+                            a.effects.push((to, Delta::Cash { amount }));
+                            a.effects.push((to, Delta::Remember { text: a.note.clone() }));
+                            for (id, with) in [(who, to), (to, who)] {
+                                a.effects.push((id, Delta::Relation { with, d: 0.05 }));
+                            }
+                        }
+                        Ok(Change::Publish(text, topic)) => {
+                            self.post(&c, &mut rng, &mut alloc, &text, &topic, &mut a);
+                            if a.ok { a.note = format!("Решение опубликовано · {text}"); }
+                        }
+                    }
+                    if a.ok && used + a.minutes > MIN_PER_DAY {
+                        a = ResolvedAction::new(p.clone());
+                        a.note = "Сегодня уже не хватит времени".into();
+                    }
+                }
                 Primitive::Buy { category, tier, seller } => self.buy(&c, &mut rng, category, *tier, *seller, &mut a),
                 Primitive::SpendTime { activity, minutes } => self.spend_time(&c, &mut rng, *activity, *minutes, &mut a),
                 Primitive::Move { to } => self.mv(&c, &mut rng, to, &mut a),
@@ -166,7 +220,7 @@ impl Judge<'_> {
                     } else if c.world.groups.values().any(|g| g.name.eq_ignore_ascii_case(&name)) {
                         a.note = format!("a group called '{name}' already exists: join it instead");
                     } else {
-                        let id = c.world.groups.keys().next_back().copied().unwrap_or(0) + 1;
+                        let id = c.world.last_group + 1;
                         a.ok = true;
                         a.minutes = 120;
                         a.effects.push((c.me.id, Delta::GroupCreate { id, name: name.clone(), topic: clip(topic, 40) }));
@@ -175,6 +229,8 @@ impl Judge<'_> {
                 }
                 Primitive::JoinGroup { group } => match c.world.groups.get(group) {
                     None => a.note = "there is no such group".into(),
+                    Some(_) if !world.society.may_join(who, *group, at) => a.note = "Нужно действующее приглашение".into(),
+                    Some(g) if g.members.len() >= 40 => a.note = "В группе нет мест".into(),
                     Some(g) if g.members.contains(&c.me.id) => a.note = format!("is already in {}", g.name),
                     Some(g) if c.world.groups.values().filter(|x| x.members.contains(&c.me.id)).count() >= 4 => a.note = format!("cannot join {}: already in four groups", g.name),
                     Some(g) => {
@@ -279,6 +335,7 @@ impl Judge<'_> {
                 Primitive::Noop => a.note = "nothing to do".into(),
             }
             if a.ok {
+                changed_society |= social;
                 used += a.minutes;
                 cash += a.cash_delta_for(who);
             }
