@@ -682,7 +682,7 @@ fn illness_is_plausible_and_treatment_helps() {
 #[test]
 fn crime_has_consequences_and_prisoners_do_not_act() {
     use aiworld_core::events::Event;
-    let (sim, _) = run_fresh(3, 150, d(2021, 1, 1));
+    let (sim, _) = run_fresh(4, 150, d(2021, 1, 1));
     let w = &sim.world;
     let ev = sim.store.load_events().unwrap();
     let convictions: Vec<_> = w.residents.values().flat_map(|r| r.record.iter().map(move |o| (r.id, o))).collect();
@@ -980,7 +980,7 @@ fn ok(actions: &[ResolvedAction]) -> &ResolvedAction {
 
 #[test]
 fn a_car_is_bought_costs_money_loses_value_and_is_sold() {
-    let (mut sim, _db) = fresh(21, 12);
+    let (mut sim, _db) = fresh(22, 12);
     let id = 1;
     sim.god(vec![id], vec![GodOp::SetCash { uah: 2_000_000.0 }], "").unwrap();
     let t0 = d(2019, 1, 3);
