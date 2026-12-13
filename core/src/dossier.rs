@@ -137,11 +137,18 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
         "biography": r.portrait.as_ref().map(|p| p.biography.clone()).filter(|b| !b.is_empty()).unwrap_or_else(|| biography(world, pack, r)),
         "facts": biography(world, pack, r),
         "portrait": r.portrait,
+        "projects":world.projects.for_member(id).filter(|p|p.open()).chain(
+            world.projects.for_member(id).filter(|p|!p.open()).take(6)
+        ).collect::<Vec<_>>(),
+        "plans":world.agendas.get(&id).map(|a|&a.active),
+        "expecting":world.expected_reports(id),
+        "episodes":world.agendas.get(&id).map(|a|a.history()),
+        "today":world.now.date_string(),
         "beliefs":crate::beliefs::derive(r),
         "stipend":r.stipend,"observed":r.observed, "attention":r.attention,
         "mail": r.inbox.iter().rev().filter(|m|m.at<=now).take(12).map(|m|json!({"sender":name(m.from),"text":m.text,"date":m.at.date_string()})).collect::<Vec<_>>(),
         "reflection": events.iter().rev().find_map(|(t,e)|match e{
-            Event::Reflected{id:who,thought,intents,..} if *who==id=>Some(json!({"date":t.date_string(),"thought":thought,"intents":intents})),
+            Event::Reflected{id:who,thought,intents,reason,recalled,source,lookup} if *who==id=>Some(json!({"date":t.date_string(),"reason":reason,"lookup":lookup,"recalled":recalled,"source":source,"thought":thought,"intents":intents})),
             _=>None
         }),
         "residence": {"city": city(pack, &r.city), "city_id": r.city, "district": r.district, "home_city": city(pack, &r.home_city), "owns_home": r.owns_home, "away": r.away_now(now).map(|c| city(pack, c))},

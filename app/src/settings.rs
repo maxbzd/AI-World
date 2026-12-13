@@ -50,6 +50,10 @@ pub struct Settings {
     #[serde(default = "d_parallel")]
     pub parallel: usize,
     #[serde(default)]
+    pub allow_lookup: bool,
+    #[serde(default)]
+    pub routes: std::collections::BTreeMap<String, String>,
+    #[serde(default)]
     pub custom: Vec<Custom>,
     /// `app`: its own window (Edge or Chrome without tabs); `browser`: a tab of the default browser.
     #[serde(default = "d_browser")]
@@ -79,7 +83,19 @@ fn yes() -> bool {
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { keys: HashMap::new(), mode: d_mode(), enabled: None, paid_ok: false, parallel: d_parallel(), custom: vec![], browser: d_browser(), idle_minutes: d_idle(), check_updates: true }
+        Settings {
+            allow_lookup: false,
+            routes: Default::default(),
+            keys: HashMap::new(),
+            mode: d_mode(),
+            enabled: None,
+            paid_ok: false,
+            parallel: d_parallel(),
+            custom: vec![],
+            browser: d_browser(),
+            idle_minutes: d_idle(),
+            check_updates: true,
+        }
     }
 }
 
@@ -172,6 +188,8 @@ fn custom_config(c: &Custom) -> ProviderConfig {
         tpm: 0,
         extra: Default::default(),
         rate_group: None,
+        allow_lookup: false,
+        preferred_tasks: vec![],
         social_via_model: false,
         assess_via_model: true,
         paid: false,
@@ -208,6 +226,13 @@ pub fn effective(providers: &Path, s: &Settings) -> Result<Vec<ProviderConfig>> 
                 continue;
             }
             let mut v = m.clone();
+            v.allow_lookup = s.allow_lookup;
+            v.preferred_tasks = s
+                .routes
+                .iter()
+                .filter(|(_, name)| **name == m.name)
+                .map(|(task, _)| task.clone())
+                .collect();
             if n > 1 {
                 v.name = format!("{}-k{n}", m.name);
                 v.api_key_env = slot;
@@ -278,6 +303,8 @@ pub fn describe(providers: &Path, s: &Settings) -> Result<Value> {
         "mode": s.mode,
         "paid_ok": s.paid_ok,
         "parallel": s.parallel,
+        "allow_lookup": s.allow_lookup,
+        "routes": s.routes,
         "browser": s.browser,
         "idle_minutes": s.idle_minutes,
         "check_updates": s.check_updates,
@@ -322,6 +349,19 @@ pub fn apply_patch(s: &mut Settings, patch: &Value) -> Result<()> {
     }
     if let Some(b) = patch.get("paid_ok").and_then(Value::as_bool) {
         s.paid_ok = b;
+    }
+    if let Some(v) = patch.get("allow_lookup").and_then(Value::as_bool) {
+        s.allow_lookup = v;
+    }
+    if let Some(v) = patch.get("routes") {
+        s.routes = serde_json::from_value(v.clone()).context("Неверные назначения моделей")?;
+        s.routes.retain(|k, v| {
+            !v.is_empty()
+                && matches!(
+                    k.as_str(),
+                    "reflect" | "message" | "urgent" | "improvise" | "decompose" | "assess_business" | "social"
+                )
+        });
     }
     if let Some(n) = patch.get("parallel").and_then(Value::as_u64) {
         s.parallel = (n as usize).min(30);
@@ -380,8 +420,13 @@ mod tests {
         s.keys.insert("GROQ_API_KEY".into(), "a".into());
         s.keys.insert("GROQ_API_KEY_2".into(), "b".into());
         s.keys.insert("CROWLLM_API_KEY".into(), "c".into());
+        s.routes.insert("message".into(), "groq-gpt-oss-20b".into());
         let minds = effective(&providers(), &s).unwrap();
-        let groq: Vec<_> = minds.iter().filter(|m| m.name.starts_with("groq-gpt-oss-20b")).collect();
+        let groq: Vec<_> = minds
+            .iter()
+            .filter(|m| m.name.starts_with("groq-gpt-oss-20b"))
+            .collect();
+        assert!(groq.iter().all(|m| m.preferred_tasks == ["message"]));
         assert_eq!(groq.len(), 2, "one mind per key");
         assert_eq!(groq[1].name, "groq-gpt-oss-20b-k2");
         assert_eq!(groq[1].api_key_env, "GROQ_API_KEY_2");

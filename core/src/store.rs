@@ -234,12 +234,16 @@ impl Store {
 
     /// Returns (request, response) of a cached model call.
     pub fn llm_get(&self, key: &str) -> Result<Option<(String, String)>> {
+        Ok(self.llm_get_with_model(key)?.map(|(req,resp,_)|(req,resp)))
+    }
+
+    pub(crate) fn llm_get_with_model(&self,key:&str)->Result<Option<(String,String,String)>> {
         if let Some(r) = self.pending.borrow().get(key) {
-            return Ok(Some((r.request.clone(), r.response.clone())));
+            return Ok(Some((r.request.clone(), r.response.clone(), r.model.clone())));
         }
         Ok(self
             .conn
-            .query_row("SELECT request, response FROM llm_calls WHERE key=?1", [key], |r| Ok((r.get(0)?, r.get(1)?)))
+            .query_row("SELECT request, response, model FROM llm_calls WHERE key=?1", [key], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
             .optional()?)
     }
 

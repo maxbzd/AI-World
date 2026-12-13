@@ -55,7 +55,18 @@ pub enum Event {
         #[serde(default)]
         city: Option<String>,
     },
-    Reflected { id: ResidentId, reason: WakeReason, thought: String, intents: Vec<String> },
+    Reflected {
+        id: ResidentId,
+        reason: WakeReason,
+        thought: String,
+        intents: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        recalled: Vec<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        lookup: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        source: Option<String>,
+    },
     ActionResolved { id: ResidentId, intent: String, actions: Vec<ResolvedAction> },
     Payday { id: ResidentId, amount_minor: i64 },
     LivingCosts { id: ResidentId, amount_minor: i64, housing_minor: i64, food_minor: i64, provenance: Provenance },

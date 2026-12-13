@@ -3,6 +3,7 @@
 //! The core owns the physics (time, money, space, bodies, relationships). Language models only
 //! decide what residents want; they never produce the numbers the world runs on.
 
+pub mod agenda;
 pub mod assets;
 pub mod bank;
 pub mod beliefs;
@@ -27,6 +28,8 @@ pub mod mock;
 pub mod model;
 pub mod pack;
 pub mod pricing;
+pub mod projects;
+mod recall;
 pub mod rng;
 pub mod sim;
 pub mod stats;

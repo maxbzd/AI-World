@@ -201,12 +201,54 @@ async function newWorld(host) {
 
 /* ---------- настройки ---------- */
 function freshDraft() {
-  draft = { keys: {}, mode: SET.mode, paid_ok: SET.paid_ok, parallel: SET.parallel, browser: SET.browser, idle_minutes: SET.idle_minutes, check_updates: SET.check_updates, enabled: null, custom: JSON.parse(JSON.stringify(SET.custom)), dirty: false };
+  draft = { keys: {}, allow_lookup: !!SET.allow_lookup, routes: {...SET.routes}, mode: SET.mode, paid_ok: SET.paid_ok, parallel: SET.parallel, browser: SET.browser, idle_minutes: SET.idle_minutes, check_updates: SET.check_updates, enabled: null, custom: JSON.parse(JSON.stringify(SET.custom)), dirty: false };
 }
-function markDirty() { draft.dirty = true; const b = $('#savebar'); if (b) b.hidden = false; }
+function markDirty() { draft.dirty = true; routeNotes(); const b = $('#savebar'); if (b) b.hidden = false; }
 const slotName = (base, n) => n <= 1 ? base : `${base}_${n}`;
 const customSlot = name => 'CUSTOM_' + name.toUpperCase().replace(/[^A-Z0-9]/g, '_') + '_API_KEY';
 const isOn = m => draft.enabled ? draft.enabled.has(m.name) : m.enabled;
+
+const jobs = [
+  ['reflect','Планы на неделю'], ['message','Переписка'],
+  ['urgent','Кризисы и сроки обещаний'], ['decompose','Разбор намерений на действия'],
+  ['improvise','Нестандартные поступки'], ['assess_business','Оценка бизнес-идей'],
+  ['social','Оценка общения']
+];
+
+function routeModels() {
+  const models = SET.services.filter(s => !s.custom).flatMap(s =>
+    s.models.map(m => ({...m, service:s.title, env:s.env, keys:s.keys})));
+  for (const custom of draft.custom) {
+    const svc = SET.services.find(s => s.custom && s.models.some(m => m.name === custom.name));
+    models.push({...custom, service:'Своя модель', enabled:svc?.models[0]?.enabled ?? true,
+      env:customSlot(custom.name), keys:svc?.keys || [{set:false}]});
+  }
+  return models;
+}
+
+function routeControls() {
+  const models = routeModels();
+  return jobs.map(([task,title]) => {
+    const selected = draft.routes[task];
+    const options = models.map(m => `<option value="${esc(m.name)}" ${selected===m.name?'selected':''}>${esc(m.service)} · ${esc(m.title||m.model)}${m.paid?' · платная':''}</option>`).join('');
+    return `<div class="field"><label for="route-${task}">${title}</label>
+      <select id="route-${task}" data-route="${task}" aria-describedby="note-${task}"><option value="">Автоматически</option>${options}</select>
+      <small id="note-${task}" class="small muted"></small></div>`;
+  }).join('');
+}
+
+function routeNotes() {
+  const models = routeModels();
+  for (const [job] of jobs) {
+    const el = $('#note-' + job);
+    if (!el) continue;
+    const m = models.find(m => m.name === draft.routes[job]);
+    const hasKey = m?.keys.some((k,i) => draft.keys[slotName(m.env,i+1)] ?? k.set);
+    el.textContent = !m ? '' : m.paid && !draft.paid_ok ? 'Платные модели запрещены'
+      : !isOn(m) ? 'Модель выключена' : !hasKey ? 'Не указан ключ'
+      : draft.mode === 'mock' ? 'Назначение сохранится для режима с ИИ' : 'Выбрана для этой задачи';
+  }
+}
 
 async function settingsPage(host) {
   SET = await api('/settings');
@@ -226,8 +268,12 @@ async function settingsPage(host) {
       <div class="field"><label>Запросов в минуту</label><input type="number" id="c-rpm" value="10" min="1" max="600"></div>
       <div class="field" style="grid-column:1/-1"><label>Ключ (если нужен)</label><input type="password" id="c-key" autocomplete="off" placeholder="вставьте ключ"></div></div>
       <button id="c-add" class="sm">Добавить</button></details></div>
+  <div class="card"><details><summary>Модели для разных задач</summary>
+    <p class="small muted">Укажите предпочтения для режима с ИИ. Если модель выключена, недоступна или нет ключа, игра выбирает из подключённых моделей. Назначение не включает платный доступ. Часть оценок выполняют встроенные правила.</p>
+    <div class="task-routes" id="task-routes"></div></details></div>
   <div class="card"><h2>Скорость и расходы</h2>
     <label class="check"><input type="checkbox" id="paid" ${draft.paid_ok ? 'checked' : ''}><span>Разрешить платные модели<small>Модели с пометкой «платная» тратят деньги. Пока галочки нет, они не используются, даже если включены в списке.</small></span></label>
+    <label class="check"><input type="checkbox" id="allow-lookup" ${draft.allow_lookup ? 'checked' : ''}><span>Поиск в личном архиве<small>Если жителю не хватает сведений, он сможет поискать в своих воспоминаниях, переписках и действиях. После поиска понадобится ещё один запрос к модели. Это может увеличить расходы.</small></span></label>
     <div class="field"><label for="par">Спрашивать у моделей заранее: <b id="parv">${draft.parallel}</b> запросов одновременно</label><input type="range" id="par" min="0" max="20" value="${draft.parallel}"><div class="small muted">Результат мира не меняется, быстрее идёт только ожидание ответов. 0 — по одному. У бесплатных тарифов большие значения упираются в лимиты ключа.</div></div></div>
   <div class="card"><h2>Программа</h2>
     <div class="field"><label for="brw">Где открывать игру</label><select id="brw"><option value="app" ${draft.browser === 'app' ? 'selected' : ''}>Отдельное окно (Edge или Chrome без вкладок)</option><option value="browser" ${draft.browser === 'browser' ? 'selected' : ''}>Вкладка браузера по умолчанию</option></select></div>
@@ -236,8 +282,8 @@ async function settingsPage(host) {
   <div class="savebar" id="savebar" ${draft.dirty ? '' : 'hidden'}><span>Есть несохранённые изменения</span><span class="row"><button id="rev">Отменить</button><button class="primary" id="sv">Сохранить</button></span></div>`;
   renderServices();
   renderCustom();
-
   $('#mode').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; draft.mode = b.dataset.mode; document.querySelectorAll('#mode .opt').forEach(x => x.classList.toggle('on', x === b)); markDirty(); };
+  $('#allow-lookup').onchange = e => { draft.allow_lookup = e.target.checked; markDirty(); };
   $('#paid').onchange = e => { draft.paid_ok = e.target.checked; markDirty(); renderServices(); };
   $('#par').oninput = e => { draft.parallel = +e.target.value; $('#parv').textContent = e.target.value; markDirty(); };
   $('#brw').onchange = e => { draft.browser = e.target.value; markDirty(); };
@@ -259,8 +305,17 @@ async function settingsPage(host) {
 }
 
 function renderCustom() {
+  const routes = $('#task-routes');
+  routes.innerHTML = routeControls();
+  routes.onchange = e => {
+    if (e.target.dataset.route) {
+      draft.routes[e.target.dataset.route] = e.target.value;
+      markDirty();
+    }
+  };
+  routeNotes();
   $('#custom-list').innerHTML = draft.custom.map((c, i) => `<div class="model"><div class="m"><b>${esc(c.name)}</b><div>${esc(c.model)} · ${esc(c.base_url)} · ${c.rpm}/мин</div></div><button class="sm danger" data-del="${i}">Убрать</button></div>`).join('');
-  $('#custom-list').onclick = e => { const b = e.target.closest('[data-del]'); if (!b) return; const c = draft.custom[+b.dataset.del]; draft.keys[customSlot(c.name)] = ''; draft.custom.splice(+b.dataset.del, 1); markDirty(); renderCustom(); };
+  $('#custom-list').onclick = e => { const b = e.target.closest('[data-del]'); if (!b) return; const c = draft.custom[+b.dataset.del]; draft.keys[customSlot(c.name)] = ''; draft.custom.splice(+b.dataset.del, 1); for (const [task] of jobs) if (draft.routes[task]===c.name) delete draft.routes[task]; markDirty(); renderCustom(); };
 }
 
 function renderServices() {
@@ -315,7 +370,7 @@ function renderServices() {
 }
 
 async function saveDraft(quiet = false) {
-  const patch = { keys: {}, mode: draft.mode, paid_ok: draft.paid_ok, parallel: draft.parallel, browser: draft.browser, idle_minutes: draft.idle_minutes, check_updates: draft.check_updates, custom: draft.custom };
+  const patch = { keys: {}, allow_lookup: draft.allow_lookup, routes: draft.routes, mode: draft.mode, paid_ok: draft.paid_ok, parallel: draft.parallel, browser: draft.browser, idle_minutes: draft.idle_minutes, check_updates: draft.check_updates, custom: draft.custom };
   for (const [k, v] of Object.entries(draft.keys)) patch.keys[k] = v;
   if (draft.enabled) patch.enabled = [...draft.enabled];
   const r = await api('/settings', 'POST', patch);
@@ -325,7 +380,7 @@ async function saveDraft(quiet = false) {
   await refreshState();
   const bar = $('#savebar'); if (bar) bar.hidden = true;
   if (!quiet && r.mode === 'models' && !r.n_minds) toast('Режим «Языковые модели» включён, но нет ни одной готовой модели (нужен ключ и хотя бы одна отмеченная модель). Пока мир не откроется — добавьте ключ или вернитесь к режиму «Без моделей».', 'bad');
-  else if (!quiet) { toast(r.world_reopened ? 'Сохранено. Открытый мир перезапущен с новыми настройками.' : 'Сохранено', 'ok'); if (page === 'settings') renderServices(); }
+  else if (!quiet) { toast(r.world_reopened ? 'Сохранено. Открытый мир перезапущен с новыми настройками.' : 'Сохранено', 'ok'); if (page === 'settings') { renderServices(); renderCustom(); } }
 }
 
 /* ---------- выгрузка ---------- */

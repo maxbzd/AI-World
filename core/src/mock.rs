@@ -26,6 +26,82 @@ const IDEAS: [(&str, &str, f64); 7] = [
 
 const TOPICS: [&str; 6] = ["daily life", "fitness", "food", "the city", "work", "humor"];
 
+/// Offline demonstration uses the same invitations, limits and effort as model decisions.
+fn shared_step(v: &ResidentView, reason: WakeReason, rng: &mut Rng) -> Option<ReflectResponse> {
+    use crate::projects::Status;
+    let answer = |wish: &str, action| {
+        Some(ReflectResponse {
+            lookup: None,
+            thought: wish.into(),
+            intents: vec![wish.into()],
+            actions: vec![vec![action]],
+        })
+    };
+    if !matches!(reason, WakeReason::Weekly | WakeReason::Message) {
+        return None;
+    }
+    if let Some(p) = v
+        .projects
+        .iter()
+        .find(|p| p.status == Status::Invited && p.team[1] == v.id)
+    {
+        let accept = v.energy >= 25.0 && v.cash_uah >= 0.0 && rng.chance(0.75);
+        return answer(
+            if accept {
+                "Хочу поработать вместе."
+            } else {
+                "Сейчас не возьмусь за новый проект."
+            },
+            Primitive::ProjectReply { project: p.id, accept },
+        );
+    }
+    if reason != WakeReason::Weekly || v.cash_uah < 0.0 || v.energy < 32.0 {
+        return None;
+    }
+    for p in &v.projects {
+        let side = p.side(v.id)?;
+        if p.status != Status::Active || p.effort[side] >= 120 {
+            continue;
+        }
+        let entry=match (p.title.as_str(),side){
+            ("Голоса района",0)=>"Начнём у ближайшей остановки. Спросим прохожих, где они впервые почувствовали себя здесь дома.".into(),
+            ("Голоса района",_)=>"Запишем ответы на телефон с разрешения собеседников. Перед публикацией каждый сможет прослушать и удалить свою запись.".into(),
+            ("Киноклуб по пятницам",0)=>"Пробный показ для восьми человек. Выберем короткометражку со свободной лицензией и оставим полчаса на разговор.".into(),
+            ("Киноклуб по пятницам",_)=>"Каждый зритель приносит вопрос о фильме. В конце голосуем за тему следующего показа и выбираем ведущего.".into(),
+            (_,0)=>format!("Моя часть «{}» — описание задачи и два варианта решения для жителей {}. Сравним стоимость и доступность.",p.title,v.city),
+            (_,_)=>format!("Предлагаю небольшое испытание «{}» среди знакомых. Запишем, что оказалось полезным, а что нужно изменить.",p.title),
+        };
+        return answer(
+            "Пора закончить свою часть общего черновика.",
+            Primitive::Contribute {
+                project: p.id,
+                entry,
+                minutes: 120 - p.effort[side],
+            },
+        );
+    }
+    if !v.projects.is_empty() || !rng.chance(0.035) {
+        return None;
+    }
+    let peer = v.people.iter().find(|p| p.age >= 14 && p.closeness >= 0.25)?;
+    let (title, brief) = if rng.chance(0.5) {
+        (
+            "Киноклуб по пятницам",
+            "Составим программу первого вечера и правила обсуждения.",
+        )
+    } else {
+        ("Голоса района", "Придумаем, как собрать аудиоистории наших соседей.")
+    };
+    answer(
+        "Хочу предложить знакомому общее дело.",
+        Primitive::Collaborate {
+            with: peer.id,
+            title: title.into(),
+            brief: brief.into(),
+        },
+    )
+}
+
 impl Mind for MockMind {
     fn name(&self) -> &str {
         "mock-v1"
@@ -40,6 +116,49 @@ impl Mind for MockMind {
         let h = fnv1a(serde_json::to_string(req).unwrap().as_bytes());
         let mut rng = Rng::keyed(h, &[1]);
 
+        if let Some(step) = shared_step(v, req.reason, &mut rng) {
+            return Ok(step);
+        }
+        if req.reason == WakeReason::Deadline {
+            let mut intents = Vec::new();
+            let mut actions = Vec::new();
+            for plan in v.plans.iter().filter(|p| p.date <= v.date).take(3) {
+                intents.push(plan.goal.clone());
+                let mut step = Vec::new();
+                let mut next = None;
+                let update = if plan.goal == "Вернуться к занятиям" && plan.to.is_none() {
+                    if v.energy < 25.0 && plan.steps < 2 {
+                        next = Some("Повторить материал после отдыха".into());
+                        "Сначала восстановлю силы"
+                    } else {
+                        step.push(Primitive::SpendTime {
+                            activity: Activity::Study,
+                            minutes: 45,
+                        });
+                        "Выделяю время на занятие"
+                    }
+                } else if plan.steps == 0 {
+                    next = Some(plan.next.clone());
+                    "Пока нет подтверждения результата, нужно ещё время"
+                } else {
+                    "Пока не могу подтвердить результат"
+                };
+                step.push(Primitive::Review {
+                    id: plan.id,
+                    update: update.into(),
+                    next,
+                    days: 3,
+                });
+                actions.push(step);
+            }
+            return Ok(ReflectResponse {
+                lookup: None,
+                thought: "Пора свериться с планами и обещаниями.".into(),
+                intents,
+                actions,
+            });
+        }
+
         // Someone wrote: answer questions, and now and then an ordinary note; conversations end.
         let mut intents: Vec<String> = Vec::new();
         for m in v.inbox.iter().rev().take(2) {
@@ -49,7 +168,11 @@ impl Mind for MockMind {
         }
         if req.reason == WakeReason::Message {
             return Ok(ReflectResponse {
-                thought: format!("{} wrote to me; I should answer.", v.inbox.last().map(|m| m.from.as_str()).unwrap_or("someone")),
+                lookup: None,
+                thought: format!(
+                    "{} wrote to me; I should answer.",
+                    v.inbox.last().map(|m| m.from.as_str()).unwrap_or("someone")
+                ),
                 intents,
                 actions: vec![],
             });
@@ -65,6 +188,7 @@ impl Mind for MockMind {
             }
             intents.truncate(3);
             return Ok(ReflectResponse {
+                lookup: None,
                 thought: format!("Money is tight: {:.0} UAH. Something has to change.", v.cash_uah),
                 intents,
                 actions: vec![],
@@ -309,7 +433,41 @@ impl Mind for MockMind {
             let i = rng.weighted(&w);
             intents.push(c.remove(i).0);
         }
-        Ok(ReflectResponse { thought: format!("This week I want to {}.", intents.join(" and ")), intents, actions: vec![] })
+        if v.plans.is_empty() && intents.iter().any(|i| i == "study something new") && rng.chance(0.4) {
+            let actions = intents
+                .iter()
+                .map(|i| {
+                    if i == "study something new" {
+                        vec![
+                            Primitive::SpendTime {
+                                activity: Activity::Study,
+                                minutes: 60,
+                            },
+                            Primitive::Plan {
+                                goal: "Вернуться к занятиям".into(),
+                                next: "Повторить материал".into(),
+                                days: 4,
+                                to: None,
+                            },
+                        ]
+                    } else {
+                        vec![]
+                    }
+                })
+                .collect();
+            return Ok(ReflectResponse {
+                lookup: None,
+                thought: "Хочу закрепить то, что сейчас изучаю.".into(),
+                intents,
+                actions,
+            });
+        }
+        Ok(ReflectResponse {
+            lookup: None,
+            thought: format!("This week I want to {}.", intents.join(" and ")),
+            intents,
+            actions: vec![],
+        })
     }
 
     fn decompose(&self, req: &DecomposeRequest) -> Result<Vec<Primitive>> {

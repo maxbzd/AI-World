@@ -209,3 +209,7 @@ button.link:hover { color: var(--text); background: none; }
  .paths.card{padding:10px}
  .path-stats{gap:4px}
 }
+
+.task-routes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:14px 18px; }
+.task-routes .field { margin:0; min-width:0; }
+.task-routes small:not(:empty) { display:block; margin-top:5px; }

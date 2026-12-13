@@ -1159,3 +1159,299 @@ fn the_founding_population_lives_in_several_cities() {
     let ny = by_city.get("new_york").map(mean).unwrap_or(0.0);
     assert!(ny > 3.0 * kyiv_mean, "New York mean {ny} vs Kyiv {kyiv_mean}");
 }
+
+#[test]
+fn agenda_survives_reopen_and_wakes_once_per_deadline() {
+    let (mut sim, db) = fresh(8, 5);
+    let t = sim.world.now;
+    let plan = Primitive::Plan {
+        goal: "Киноклуб".into(),
+        next: "Узнать цену".into(),
+        to: None,
+        days: 2,
+    };
+    ok(&sim.act_now(1, "Клуб", vec![plan.clone()], t).unwrap());
+    assert!(!sim.act_now(1, "Клуб", vec![plan], t).unwrap()[0].ok);
+    assert!(sim.world.view(2, t).plans.is_empty());
+    drop(sim);
+    let mut sim = Sim::open(&db, pack_home(), brain()).unwrap();
+    assert_eq!(sim.world.view(1, t).plans[0].due, t.plus_days(2));
+    sim.run_until(t.plus_days(2)).unwrap();
+    assert_eq!(sim.world.view(1, t).plans[0].steps, 1);
+    sim.run_until(t.plus_days(5)).unwrap();
+    assert!(sim.world.view(1, t).plans.is_empty());
+    assert_eq!(
+        sim.store
+            .load_events()
+            .unwrap()
+            .iter()
+            .filter(|(_, e)| matches!(
+                e,
+                Event::Reflected {
+                    id: 1,
+                    reason: WakeReason::Deadline,
+                    ..
+                }
+            ))
+            .count(),
+        2
+    );
+}
+
+#[test]
+fn agenda_checkin_reaches_only_the_contact_and_never_transfers_cash() {
+    let (mut sim, _) = fresh(8, 5);
+    let t = sim.world.now;
+    let cash = sim.world.residents[&1].cash_minor;
+    ok(&sim
+        .act_now(
+            1,
+            "Контакт",
+            vec![Primitive::Message {
+                to: 2,
+                text: "Есть время обсудить идею?".into(),
+            }],
+            t,
+        )
+        .unwrap());
+    let p = Primitive::Plan {
+        goal: "Собрать команду".into(),
+        next: "Ищу помещение".into(),
+        days: 1,
+        to: Some(2),
+    };
+    ok(&sim.act_now(1, "Встреча", vec![p], t).unwrap());
+    assert!(
+        sim.world.residents[&2]
+            .inbox
+            .last()
+            .unwrap()
+            .text
+            .contains("Ищу помещение")
+    );
+    assert!(sim.world.residents[&3].inbox.is_empty());
+    assert_eq!(sim.world.expected_reports(2).len(), 1);
+    assert!(sim.world.expected_reports(3).is_empty());
+    assert_eq!(sim.world.residents[&1].cash_minor, cash);
+    let bad = Primitive::Review {
+        id: 1,
+        update: "готово".into(),
+        next: None,
+        days: 0,
+    };
+    assert!(!sim.act_now(2, "Чужой план", vec![bad], t).unwrap()[0].ok);
+    assert_eq!(sim.world.view(1, t).plans.len(), 1);
+    let close = Primitive::Review {
+        id: 1,
+        update: "Помещение не удалось найти".into(),
+        next: None,
+        days: 0,
+    };
+    ok(&sim.act_now(1, "Отмена", vec![close], t).unwrap());
+    assert!(sim.world.expected_reports(2).is_empty());
+}
+
+#[test]
+fn same_district_name_does_not_allow_a_conversation_across_cities() {
+    let (mut sim, _) = fresh(9, 3);
+    let t = sim.world.now;
+    let district = sim.world.residents[&1].district.clone();
+    let friend = sim.world.residents.get_mut(&2).unwrap();
+    friend.district = district;
+    friend.city = "berlin".into();
+    assert!(!sim.world.view(1, t).nearby.iter().any(|p| p.id == 2));
+    let hello = "Как прошла поездка?".to_string();
+    let result = sim
+        .act_now(
+            1,
+            "Поздороваться",
+            vec![Primitive::Say {
+                to: 2,
+                text: hello.clone(),
+            }],
+            t,
+        )
+        .unwrap();
+    assert!(!result[0].ok);
+    ok(&sim
+        .act_now(1, "Написать", vec![Primitive::Message { to: 2, text: hello }], t)
+        .unwrap());
+}
+
+#[test]
+fn shared_draft_requires_consent_and_real_contributions() {
+    let (mut sim, db) = fresh(8, 5);
+    let t = sim.world.now;
+    let mut act = |who, p| sim.act_now(who, "Киноклуб", vec![p], t).unwrap().remove(0);
+    assert!(
+        act(
+            1,
+            Primitive::Message {
+                to: 2,
+                text: "Давно не виделись".into()
+            }
+        )
+        .ok
+    );
+    assert!(
+        act(
+            1,
+            Primitive::Collaborate {
+                with: 2,
+                title: "Клуб".into(),
+                brief: "Составим программу вечера".into()
+            }
+        )
+        .ok
+    );
+    let reply = Primitive::ProjectReply {
+        project: 1,
+        accept: true,
+    };
+    let entry = Primitive::Contribute {
+        project: 1,
+        entry: "Начать с короткометражки".into(),
+        minutes: 120,
+    };
+    assert!(!act(1, entry.clone()).ok);
+    assert!(!act(1, reply.clone()).ok);
+    assert!(!act(3, reply.clone()).ok);
+    assert!(act(2, reply.clone()).ok);
+    assert!(!act(2, reply).ok);
+    assert!(!act(3, entry.clone()).ok);
+    assert!(act(1, entry.clone()).ok);
+    assert!(!act(2, entry).ok);
+    assert!(sim.world.view(3, t).projects.is_empty());
+    assert_eq!(sim.world.view(2, t).projects[0].effort, [120, 0]);
+    let digest = sim.world.digest();
+    drop(sim);
+    let mut sim = Sim::open(&db, pack_home(), brain()).unwrap();
+    assert_eq!(sim.world.digest(), digest);
+    let result = sim
+        .act_now(
+            2,
+            "Закончить черновик",
+            vec![Primitive::Contribute {
+                project: 1,
+                entry: "В конце проведём дискуссию".into(),
+                minutes: 120,
+            }],
+            t,
+        )
+        .unwrap();
+    assert_eq!(ok(&result).minutes, 120);
+    assert!(sim.world.view(1, t).projects.is_empty());
+    let p = sim.world.projects.for_member(2).next().unwrap();
+    assert_eq!(p.status, aiworld_core::projects::Status::Finished);
+    assert_eq!(p.entries.len(), 2);
+}
+
+#[test]
+fn memory_lookup_is_private_bounded_routed_and_replayable() {
+    struct Reader(&'static str);
+    impl Mind for Reader {
+        fn name(&self) -> &str {
+            self.0
+        }
+        fn prefers(&self, task: &str) -> bool {
+            task == self.0
+        }
+        fn allows_lookup(&self) -> bool {
+            true
+        }
+        fn reflect(&self, req: &ReflectRequest) -> anyhow::Result<ReflectResponse> {
+            assert_eq!(
+                self.0,
+                match req.reason {
+                    WakeReason::Weekly => "reflect",
+                    WakeReason::Message => "message",
+                    WakeReason::Deadline | WakeReason::Distress => "urgent",
+                }
+            );
+            let lookup = match req.view.lookup.as_deref() {
+                Some("") => Some("Маяк".to_string()),
+                Some("Маяк") => {
+                    let hits = req.view.recalled.join(" ");
+                    if req.view.id == 1 {
+                        assert!(hits.contains("Маяк"));
+                        assert!(!hits.contains("посторонний"));
+                    } else if req.view.id == 3 {
+                        assert!(!hits.contains("личный"));
+                    }
+                    None
+                }
+                _ => panic!("unexpected archive access"),
+            };
+            Ok(ReflectResponse {
+                lookup,
+                thought: "Вспоминаю".into(),
+                intents: vec![],
+                actions: vec![],
+            })
+        }
+        fn decompose(&self, _: &DecomposeRequest) -> anyhow::Result<Vec<Primitive>> {
+            unreachable!()
+        }
+        fn social(&self, _: &SocialRequest) -> anyhow::Result<f64> {
+            unreachable!()
+        }
+    }
+    let minds = |mode| {
+        Brain::mixed(
+            vec![
+                Box::new(Reader("message")),
+                Box::new(Reader("urgent")),
+                Box::new(Reader("reflect")),
+            ],
+            mode,
+        )
+    };
+    let start = |mode, db: &Path| {
+        let mut sim = Sim::create(db, pack_home(), 8, 3, minds(mode)).unwrap();
+        let t = sim.world.now;
+        for (who, title) in [(1, "Маяк личный"), (3, "Маяк посторонний")] {
+            ok(&sim
+                .act_now(
+                    who,
+                    title,
+                    vec![Primitive::Plan {
+                        goal: title.into(),
+                        next: "Встретиться".into(),
+                        days: 1,
+                        to: None,
+                    }],
+                    t,
+                )
+                .unwrap());
+        }
+        ok(&sim
+            .act_now(
+                1,
+                "Написать",
+                vec![Primitive::Message {
+                    to: 2,
+                    text: "Можно поговорить?".into(),
+                }],
+                t,
+            )
+            .unwrap());
+        sim
+    };
+    let db = tmp("lookup");
+    let mut sim = start(CacheMode::Record, &db);
+    let end = sim.world.now.plus_days(8);
+    sim.run_until(end).unwrap();
+    let events = sim.store.load_events().unwrap();
+    for reason in [WakeReason::Weekly, WakeReason::Message, WakeReason::Deadline] {
+        assert!(
+            events
+                .iter()
+                .any(|(_, e)| matches!(e,Event::Reflected{reason:r,lookup:Some(q),..} if *r==reason&&q=="Маяк"))
+        );
+    }
+    assert_eq!(sim.store.llm_call_count().unwrap(), sim.stats.reflections as i64 * 2);
+    let mut replay = start(CacheMode::Replay, &tmp("replay-lookup"));
+    replay.store.import_llm_calls(&db).unwrap();
+    replay.run_until(end).unwrap();
+    assert_eq!(sim.world.digest(), replay.world.digest());
+}

@@ -32,6 +32,23 @@ function activityData() {
 }
 
 const photos = {kyiv:'kyiv',new_york:'newyork',san_francisco:'sanfrancisco',warsaw:'warsaw',berlin:'berlin',tokyo:'tokyo',london:'london',lisbon:'lisbon'};
+function activityLinks(residents) {
+  const groups = [
+    ['has_plans','Строят планы'],
+    ['has_promises','Дали обещание'],
+    ['has_projects','Работают вместе'],
+    ['has_drafts','Закончили черновик']
+  ];
+  const links = groups.map(([key,label]) => {
+    const matching = residents.filter(r => r[key] && (r.alive !== false || key === 'has_drafts'));
+    if (!matching.length) return '';
+    return `<button data-life="${key}"><span>${label}</span>
+      <b>${count(matching.length,'житель','жителя','жителей')}</b>
+      ${icon('chevR')}</button>`;
+  }).join('');
+  return links ? `<section class="life-strip" aria-label="Дела жителей">${links}</section>` : '';
+}
+
 function places(residents){
   const cities=new Map();
   for(const r of residents)if(r.alive!==false){
@@ -85,6 +102,7 @@ export default function mount(host) {
         ${kpi({ label: 'Индекс AIW', ic: 'exchange', value: ex?.index ? compact(ex.index.level, 1) : '—', foot: ex?.index ? `<span class="delta ${cls(ex.index.change_1m)}">${signed(ex.index.change_1m)}</span><span class="dim">за месяц</span>` : '<span class="dim">появится после первого месяца</span>', spark: idxS.length > 1 ? sparkline(idxS.map(p => Math.log10(Math.max(p[1], 1))), { w: 84, h: 30 }) : '' })}
         ${kpi({ label: 'Настроение', ic: 'heart', value: mood != null ? nd(mood, 0) : '—', unit: '/ 100', foot: st ? `<span>безработица ${nd(st.income.jobless_share * 100, 1)}%</span>` : '' })}
       </div>
+      ${activityLinks(w.residents)}
       ${places(w.residents)}
       <div class="grid g-main">
         <div class="stack">
@@ -105,8 +123,8 @@ export default function mount(host) {
         </div>
       </div>
     </div>`;
-    host.querySelectorAll('[data-place],[data-favourites]').forEach(b=>b.onclick=()=>{
-      ls.set('peopleFilters',{...ls.get('peopleFilters',{}),q:'',age:'',prof:'',city:b.dataset.place||'',status:b.hasAttribute('data-favourites')?'watch':'alive',view:'cards'});
+    host.querySelectorAll('[data-place],[data-favourites],[data-life]').forEach(b=>b.onclick=()=>{
+      ls.set('peopleFilters',{...ls.get('peopleFilters',{}),q:'',age:'',prof:'',city:b.dataset.place||'',status:b.dataset.life||(b.hasAttribute('data-favourites')?'watch':'alive'),view:'cards'});
       go('people');
     });
     host.querySelector('#ov-god').onclick = () => openGod({});

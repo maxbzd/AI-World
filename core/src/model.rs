@@ -109,6 +109,7 @@ pub enum Activity {
 #[serde(rename_all = "snake_case")]
 pub enum WakeReason {
     Weekly,
+    Deadline,
     Distress,
     /// A message is waiting: the recipient is woken a few hours after it arrived.
     Message,
@@ -119,6 +120,36 @@ pub enum WakeReason {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Primitive {
+    Collaborate {
+        with: ResidentId,
+        title: String,
+        brief: String,
+    },
+    ProjectReply {
+        project: u32,
+        accept: bool,
+    },
+    Contribute {
+        project: u32,
+        entry: String,
+        minutes: u32,
+    },
+    StopProject {
+        project: u32,
+    },
+    Plan {
+        goal: String,
+        next: String,
+        days: u32,
+        to: Option<ResidentId>,
+    },
+    Review {
+        id: u32,
+        update: String,
+        next: Option<String>,
+        #[serde(default)]
+        days: u32,
+    },
     /// `seller` names a business to buy from; without it the buyer is routed by the market.
     Buy {
         category: String,

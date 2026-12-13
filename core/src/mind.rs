@@ -164,6 +164,17 @@ pub struct FundingView {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ResidentView {
+    /// None: off. Empty: may ask. Non-empty: final pass with the results in recalled.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lookup: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub projects: Vec<crate::projects::Project>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub expecting: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub recalled: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub plans: Vec<crate::agenda::Plan>,
     pub id: ResidentId,
     pub name: String,
     pub age: u32,
@@ -266,6 +277,8 @@ pub struct ReflectRequest {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReflectResponse {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lookup: Option<String>,
     pub thought: String,
     /// Free-text things the resident wants to do now. At most three are acted on.
     pub intents: Vec<String>,
@@ -337,6 +350,12 @@ pub struct BusinessRequest {
 pub trait Mind: Send + Sync {
     /// Identity used in the call cache: change the model, change the name.
     fn name(&self) -> &str;
+    fn allows_lookup(&self) -> bool {
+        false
+    }
+    fn prefers(&self, _task: &str) -> bool {
+        false
+    }
     /// The resident reflects on their life and decides what to do.
     fn reflect(&self, req: &ReflectRequest) -> Result<ReflectResponse>;
     /// Turn a free-text wish into basic world actions.
@@ -421,18 +440,29 @@ fn call_key(mind: &str, kind: &str, req_json: &str) -> String {
 }
 
 impl BrainCore {
-    fn mind_index(&self, resident: ResidentId) -> usize {
-        (resident as usize).saturating_sub(1) % self.minds.len()
+    fn mind_index(&self, resident: ResidentId, kind: &str) -> usize {
+        let slot = (resident as usize).saturating_sub(1);
+        let candidates = || self.minds.iter().enumerate().filter(|(_, m)| m.prefers(kind));
+        let n = candidates().count();
+        if n == 0 {
+            slot % self.minds.len()
+        } else {
+            candidates().nth(slot % n).unwrap().0
+        }
     }
-
-    fn mind_for(&self, resident: ResidentId) -> &dyn Mind {
-        self.minds[self.mind_index(resident)].as_ref()
+    fn mind_for(&self, resident: ResidentId, kind: &str) -> &dyn Mind {
+        self.minds[self.mind_index(resident, kind)].as_ref()
     }
 
     /// Asks the resident's own mind; if it fails (rate limit, broken format) the others are tried in
     /// turn. Returns the answer and the name of the mind that gave it.
-    fn call_with_fallback<R>(&self, resident: ResidentId, kind: &str, call: impl Fn(&dyn Mind) -> Result<R>) -> Result<(R, String)> {
-        let idx = self.mind_index(resident);
+    fn call_with_fallback<R>(
+        &self,
+        resident: ResidentId,
+        kind: &str,
+        call: impl Fn(&dyn Mind) -> Result<R>,
+    ) -> Result<(R, String)> {
+        let idx = self.mind_index(resident, kind);
         let mind = self.minds[idx].as_ref();
         let benched = self.fails[idx].load(Ordering::Relaxed) >= BENCH_AFTER_FAILS && self.skips[idx].fetch_add(1, Ordering::Relaxed) % BENCH_PROBE_EVERY != 0;
         let first = if benched { Err(anyhow::anyhow!("benched after repeated failures")) } else { call(mind) };
@@ -483,6 +513,23 @@ impl Brain {
         }
     }
 
+    fn task(&self, reason: WakeReason) -> &'static str {
+        let task = match reason {
+            WakeReason::Weekly => "reflect",
+            WakeReason::Message => "message",
+            WakeReason::Deadline | WakeReason::Distress => "urgent",
+        };
+        if self.minds.iter().any(|m| m.prefers(task) || m.prefers("reflect")) {
+            task
+        } else {
+            "reflect"
+        }
+    }
+
+    pub fn allows_lookup(&self, id: ResidentId, reason: WakeReason) -> bool {
+        self.mind_for(id, self.task(reason)).allows_lookup()
+    }
+
     pub fn usage(&self) -> Vec<(String, Usage)> {
         self.minds.iter().filter_map(|m| m.usage().map(|u| (m.name().to_string(), u))).collect()
     }
@@ -494,18 +541,18 @@ impl Brain {
         kind: &str,
         req: &Q,
         call: impl Fn(&dyn Mind) -> Result<R>,
-    ) -> Result<R> {
-        let mind = self.mind_for(resident);
+    ) -> Result<(R,String)> {
+        let mind = self.mind_for(resident, kind);
         if !mind.cacheable() {
-            return call(mind);
+            return Ok((call(mind)?,mind.name().to_owned()));
         }
         let req_json = serde_json::to_string(req)?;
         let key = call_key(mind.name(), kind, &req_json);
-        if let Some((stored_req, resp)) = store.llm_get(&key)? {
+        if let Some((stored_req, resp, served_by)) = store.llm_get_with_model(&key)? {
             if stored_req != req_json {
                 bail!("model-call cache key collision for {kind} {key}");
             }
-            return Ok(serde_json::from_str(&resp)?);
+            return Ok((serde_json::from_str(&resp)?,served_by));
         }
         // The same question may already be on its way: wait for that answer instead of asking again.
         let flight = self.flights.lock().unwrap().remove(&key);
@@ -517,7 +564,7 @@ impl Brain {
             if let Some(Ok((served_by, resp_json))) = done.take() {
                 store.llm_put(&key, kind, &served_by, &req_json, &resp_json)?;
                 self.spec_used.fetch_add(1, Ordering::Relaxed);
-                return Ok(serde_json::from_str(&resp_json)?);
+                return Ok((serde_json::from_str(&resp_json)?,served_by));
             }
         }
         if self.mode == CacheMode::Replay {
@@ -527,7 +574,7 @@ impl Brain {
         // replay finds it.
         let (resp, served_by) = self.call_with_fallback(resident, kind, call)?;
         store.llm_put(&key, kind, &served_by, &req_json, &serde_json::to_string(&resp)?)?;
-        Ok(resp)
+        Ok((resp,served_by))
     }
 
     /// Starts asking a weekly reflection of its model on a background thread, so the answer is
@@ -537,8 +584,11 @@ impl Brain {
     /// builds a different request, misses it, and is asked afresh, so asking ahead can waste a call
     /// but never changes what happens. Returns whether a question was started.
     pub fn start_reflect(&self, store: &Store, req: ReflectRequest) -> Result<bool> {
+        if req.reason != WakeReason::Weekly {
+            return Ok(false);
+        }
         let resident = req.view.id;
-        let mind = self.mind_for(resident);
+        let mind = self.mind_for(resident, "reflect");
         if !mind.cacheable() || self.mode == CacheMode::Replay {
             return Ok(false);
         }
@@ -590,11 +640,15 @@ impl Brain {
     }
 
     pub fn reflect(&self, store: &Store, req: &ReflectRequest) -> Result<ReflectResponse> {
-        self.cached(store, req.view.id, "reflect", req, |m| m.reflect(req))
+        Ok(self.reflect_with_source(store,req)?.0)
+    }
+
+    pub fn reflect_with_source(&self, store: &Store, req: &ReflectRequest) -> Result<(ReflectResponse,String)> {
+        self.cached(store, req.view.id, self.task(req.reason), req, |m| m.reflect(req))
     }
 
     pub fn decompose(&self, store: &Store, req: &DecomposeRequest) -> Result<Vec<Primitive>> {
-        self.cached(store, req.view.id, "decompose", req, |m| m.decompose(req))
+        Ok(self.cached(store, req.view.id, "decompose", req, |m| m.decompose(req))?.0)
     }
 
     /// Chooses the model that writes characters.
@@ -618,21 +672,26 @@ impl Brain {
     }
 
     pub fn improvise(&self, store: &Store, req: &ImproviseRequest) -> Result<Improvisation> {
-        self.cached(store, req.view.id, "improvise", req, |m| m.improvise(req))
+        Ok(self.cached(store, req.view.id, "improvise", req, |m| m.improvise(req))?.0)
     }
 
     pub fn assess_business(&self, store: &Store, req: &BusinessRequest) -> Result<f64> {
-        self.cached(store, req.view.id, "assess_business", req, |m| m.assess_business(req))
+        Ok(self.cached(store, req.view.id, "assess_business", req, |m| m.assess_business(req))?.0)
     }
 
     pub fn social(&self, store: &Store, req: &SocialRequest) -> Result<f64> {
-        self.cached(store, req.view.id, "social", req, |m| m.social(req))
+        Ok(self.cached(store, req.view.id, "social", req, |m| m.social(req))?.0)
     }
 }
 
 /// A made-up resident for a test question: checks that a key and a model work, and how fast.
 pub fn sample_view() -> ResidentView {
     ResidentView {
+        lookup: None,
+        projects: vec![],
+        expecting: vec![],
+        recalled: vec![],
+        plans: vec![],
         id: 1,
         name: "Olena Moroz".into(),
         age: 34,

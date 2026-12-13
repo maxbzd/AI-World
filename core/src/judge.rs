@@ -108,6 +108,8 @@ impl Judge<'_> {
         let ih = fnv1a(intent.as_bytes());
         let mut alloc = Alloc { post: world.next_post_id(), biz: world.next_business_id(), assets: 0, loans: 0 };
         let mut cash = me.cash_minor;
+        let mut changed_plan = false;
+        let mut changed_project = false;
         let mut used = 0i64;
         let mut out = Vec::new();
         for (i, p) in prims.into_iter().take(MAX_PRIMITIVES).enumerate() {
@@ -224,6 +226,56 @@ impl Judge<'_> {
                 Primitive::BuyCar { class, used } => self.buy_car(&c, &mut rng, &mut alloc, class, *used, &mut a),
                 Primitive::SellCar { id } => self.sell_car(&c, *id, &mut a),
                 Primitive::Improvise { wish } => self.improvise(&c, wish, &mut a)?,
+                Primitive::Collaborate { .. }
+                | Primitive::ProjectReply { .. }
+                | Primitive::Contribute { .. }
+                | Primitive::StopProject { .. } => {
+                    use crate::projects::Change;
+                    if changed_project {
+                        a.note = "Один шаг совместной работы на намерение".into();
+                    } else {
+                        match world.projects.validate(world, who, at, &p) {
+                            Err(reason) => a.note = reason.into(),
+                            Ok(Change::Mail(to, text)) => {
+                                self.message(&c, to, &text, &mut a);
+                                if a.ok {
+                                    a.note = text;
+                                }
+                            }
+                            Ok(Change::Work {
+                                partner,
+                                finished,
+                                minutes,
+                            }) => {
+                                if used + i64::from(minutes) > MIN_PER_DAY {
+                                    a.note = "Сегодня уже не хватит времени".into();
+                                } else {
+                                    a.minutes = minutes.into();
+                                    a.ok = true;
+                                    a.effects.push((who, stat(Stat::Energy, -(minutes as f32) / 10.0)));
+                                    a.effects.push((who, stat(Stat::Skill, minutes as f32 / 600.0)));
+                                    a.note = format!("Вклад в общий черновик · {minutes} мин");
+                                    if finished {
+                                        a.note.push_str(" · Работа завершена");
+                                        for (id, with) in [(who, partner), (partner, who)] {
+                                            a.effects.push((id, Delta::Relation { with, d: 0.06 }));
+                                            a.effects.push((id, stat(Stat::Mood, 4.0)));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        changed_project = a.ok;
+                    }
+                }
+                Primitive::Plan { .. } | Primitive::Review { .. } => {
+                    if changed_plan {
+                        a.note = "Один шаг планирования на намерение".into();
+                    } else {
+                        self.plan(&c, &p, &mut a);
+                        changed_plan = a.ok;
+                    }
+                }
                 Primitive::Noop => a.note = "nothing to do".into(),
             }
             if a.ok {
@@ -500,7 +552,7 @@ impl Judge<'_> {
     fn say(&self, c: &Ctx, rng: &mut Rng, to: ResidentId, text: &str, a: &mut ResolvedAction) -> Result<()> {
         let id = c.me.id;
         match c.world.residents.get(&to) {
-            Some(t) if t.alive && to != id && t.district == c.me.district => {
+            Some(t) if c.me.can_talk_here(t, c.at) => {
                 let p = self.brain.social(self.store, &SocialRequest { view: c.view.clone(), to, text: text.to_string() })?;
                 a.ok = true;
                 a.minutes = 30;
@@ -548,6 +600,63 @@ impl Judge<'_> {
 impl Judge<'_> {
     fn owned_business<'w>(&self, c: &Ctx<'w>, id: BusinessId) -> Option<&'w crate::world::Business> {
         c.world.businesses.get(&id).filter(|b| b.open && b.owner == c.me.id)
+    }
+
+    fn plan(&self, c: &Ctx, p: &Primitive, a: &mut ResolvedAction) {
+        let empty = crate::agenda::Agenda::default();
+        let agenda = c.world.agendas.get(&c.me.id).unwrap_or(&empty);
+        if let Err(reason) = agenda.validate(p) {
+            a.note = reason.into();
+            return;
+        }
+        let (to, note) = match p {
+            Primitive::Plan { goal, next, days, to } => {
+                let date = c.at.plus_days(*days as i64).date_string();
+                (
+                    *to,
+                    format!("{goal} · К {date} сообщу, как идёт дело. Следующий шаг — {next}"),
+                )
+            }
+            Primitive::Review { id, update, next, days } => {
+                let old = agenda.active.iter().find(|x| x.id == *id).unwrap();
+                let status = next
+                    .as_ref()
+                    .map(|s| format!("Дальше — {s}. Сверимся {}", c.at.plus_days(*days as i64).date_string()))
+                    .unwrap_or_else(|| "Закрываю план".into());
+                let recipient = old.to.filter(|id| c.world.residents.get(id).is_some_and(|r| r.alive));
+                (recipient, format!("{} · {update}. {status}", old.goal))
+            }
+            _ => return,
+        };
+        if let Some(to) = to {
+            if note.chars().count() > 400 {
+                a.note = "Сократите сообщение до 400 символов".into();
+                return;
+            }
+            if !c.me.relations.contains_key(&to) && !c.me.threads.contains_key(&to) {
+                a.note = "Сначала познакомьтесь".into();
+                return;
+            }
+            self.message(c, to, &note, a);
+            if !a.ok {
+                return;
+            }
+            if let Primitive::Review { id, .. } = p {
+                let plan = agenda.active.iter().find(|x| x.id == *id).unwrap();
+                if c.at.date_string() > plan.date {
+                    a.effects.push((
+                        to,
+                        Delta::Relation {
+                            with: c.me.id,
+                            d: -0.05,
+                        },
+                    ));
+                }
+            }
+        }
+        a.ok = true;
+        a.minutes += 5;
+        a.note = note;
     }
 
     fn message(&self, c: &Ctx, to: ResidentId, text: &str, a: &mut ResolvedAction) {

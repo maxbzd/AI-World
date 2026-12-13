@@ -385,3 +385,13 @@
  .page-h h1{overflow-wrap:anywhere}
  .convictions article{padding:12px}
 }
+
+.life-strip { display:flex; gap:10px; margin-bottom:var(--s-4); overflow:auto; }
+.life-strip button {
+  display:grid; grid-template-columns:1fr auto; gap:4px 16px;
+  flex:1 0 165px; padding:12px 16px; border:1px solid var(--line-2);
+  border-radius:12px; text-align:left; background:var(--bg-1); color:var(--text);
+}
+.life-strip span { font-size:var(--fs-sm); color:var(--text-2); }
+.life-strip svg { grid-area:1/2/3/3; align-self:center; color:var(--accent); }
+.life-strip button:hover, .life-strip button:focus-visible { border-color:var(--accent); }

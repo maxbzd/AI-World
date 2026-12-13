@@ -31,6 +31,9 @@ export default function mount(host) {
   function apply() {
     let list = all;
     if (F.status === 'watch') list = list.filter(x=>x.r.observed); else if (F.status === 'alive') list = list.filter(x => x.alive); else if (F.status === 'dead') list = list.filter(x => !x.alive);
+    if (['has_plans','has_promises','has_projects','has_drafts'].includes(F.status)) {
+      list = list.filter(x => x.r[F.status] && (x.alive || F.status === 'has_drafts'));
+    }
     if (F.city) list = list.filter(x => x.city === F.city);
     if (F.prof) list = list.filter(x => x.prof === F.prof);
     if (F.age) { const [a, b] = F.age.split('-').map(Number); list = list.filter(x => x.age >= a && x.age <= b); }
@@ -59,7 +62,7 @@ export default function mount(host) {
         <select class="select" id="pp-city" aria-label="Город"><option value="">Все города</option>${cities.map(c => `<option value="${esc(c)}"${F.city === c ? ' selected' : ''}>${esc(cityName(c))}</option>`).join('')}</select>
         <select class="select" id="pp-prof" aria-label="Профессия"><option value="">Любая профессия</option>${profs.map(p => `<option value="${esc(p)}"${F.prof === p ? ' selected' : ''}>${esc(profName(p))}</option>`).join('')}</select>
         <select class="select" id="pp-age" aria-label="Возраст">${AGES.map(([v, l]) => `<option value="${v}"${F.age === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
-        <div class="seg" id="pp-status">${[['all', 'Все'], ['alive', 'Живые'], ['dead', 'Умершие'], ['watch','★ Подписки']].map(([v, l]) => `<button data-v="${v}" class="${F.status === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <select class="select" id="pp-status" aria-label="Статус и дела">${[['all', 'Все жители'], ['alive','Живые'], ['dead','Умершие'], ['watch','★ Подписки'], ['has_plans','Есть планы'], ['has_promises','Дали обещание'], ['has_projects','Общие проекты'], ['has_drafts','Готовые черновики']].map(([v,l]) => `<option value="${v}"${F.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <span class="grow"></span>
         <span class="count-line" id="pp-count"></span>
         <select class="select" id="pp-sort" aria-label="Сортировка" style="display:none">${SORTS.map(([k, l]) => `<option value="${k}"${F.sort.key === k ? ' selected' : ''}>↓ ${l}</option>`).join('')}</select>
@@ -73,7 +76,7 @@ export default function mount(host) {
     $('#pp-city').onchange = e => { F.city = e.target.value; save(); body(); };
     $('#pp-prof').onchange = e => { F.prof = e.target.value; save(); body(); };
     $('#pp-age').onchange = e => { F.age = e.target.value; save(); body(); };
-    $('#pp-status').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; F.status = b.dataset.v; save(); $('#pp-status').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); body(); };
+    $('#pp-status').onchange = e => { F.status = e.target.value; save(); body(); };
     $('#pp-view').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; F.view = b.dataset.v; save(); $('#pp-view').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); body(true); };
     $('#pp-sort').onchange = e => { F.sort = { key: e.target.value, dir: e.target.value === 'name' ? 1 : -1 }; save(); body(); };
     $('#pp-god').onclick = () => openGod({});

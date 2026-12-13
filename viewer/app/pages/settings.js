@@ -26,6 +26,9 @@ export default function mount(host) {
     return `<div class="card"><div class="card-h"><h3>ИИ · с открытия мира</h3><span class="grow"></span><button class="btn sm" id="usage-refresh">Обновить</button></div><div class="card-b">
       <div class="kv"><span>Запросы</span><b>${nf(sum('calls'))} / ${usage.decision_limit||'∞'}</b></div>
       <div class="kv"><span>Токены · вход / выход</span><b>${nf(sum('prompt_tokens'))} / ${nf(sum('completion_tokens'))}</b></div>
+      <div class="kv"><span>Повторы · ошибки формата · ошибки API</span><b>${nf(sum('retries'))} · ${nf(sum('parse_failures'))} · ${nf(sum('errors'))}</b></div>
+      ${usage.asked_ahead ? `<div class="kv"><span>Пригодились запросы, сделанные заранее</span><b>${nf(usage.asked_ahead_used)} из ${nf(usage.asked_ahead)}</b></div>` : ''}
+      ${sum('substituted') ? `<div class="kv"><span>Провайдер заменил модель</span><b>${nf(sum('substituted'))}</b></div>` : ''}
       ${usage.models.map(m=>`<div class="kv"><span>${esc(m.name)}</span><b>${nf(m.usage.calls)} зап.</b></div>`).join('')}
       <label>Порог запросов на сеанс <input id="limit" class="input" type="number" min="0" max="10000000" value="${esc(String(draftLimit??usage.decision_limit))}"></label>
       <button class="btn sm" id="limit-save">Сохранить</button>

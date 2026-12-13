@@ -1,6 +1,6 @@
 import { intentRu, thoughtRu } from '../core/intent-ru.js';
 // Досье жителя: герой-шапка с портретом, вкладки «Портрет / Финансы / Связи / Жизнь / Хроника».
-import { esc, nf, nd, pct, uah, uahc, usd, compact, plural, count, clamp, shortDate, ruDate, signed } from '../core/util.js';
+import { ls, esc, nf, nd, pct, uah, uahc, usd, compact, plural, count, clamp, shortDate, ruDate, signed } from '../core/util.js';
 import { api, errText } from '../core/api.js';
 import { R, resident, gender, isFemale } from '../core/store.js';
 import { setPhoto, removePhoto, hasPhoto } from '../core/photos.js';
@@ -9,7 +9,7 @@ import { radar, stackbar, legend, PALETTE } from '../charts/svg.js';
 import { icon } from './icons.js';
 import { openGod } from './god.js';
 import { toast } from './toast.js';
-import { go } from '../core/router.js';
+import { go, route } from '../core/router.js';
 import { SX } from '../core/social.js';
 import { bankSection, educationSection, familySection, healthSection, lawSection, worksSection } from './resident-life.js';
 
@@ -76,6 +76,69 @@ function convictions(d) {
     <details><summary>Что значат эти оценки?</summary>
     ${para('50 — нейтральная позиция. Доверие зависит от близких связей, конфликтов и расставаний. Снижение наличных и неплатежи усиливают стремление к запасу. Поездки и одобренные заявления поощряют перемены. Опыт влияет на решения, исходные черты характера сохраняются.')}</details>`);
 }
+function projects(d) {
+  if (!d.projects?.length) return '';
+  const labels = { invited:'Приглашение', active:'В работе', finished:'Готово', declined:'Отказ', stopped:'Остановлено' };
+  const name = id => id === d.id ? d.name : resident(id)?.name || d.relations?.find(x => x.id === id)?.name || '№' + id;
+  const card = p => {
+    const person = p.team.find(id => id !== d.id);
+    const authors = p.team.map((id,i) => meter(esc(name(id)), p.effort[i], 120, i ? '#74ccba':'#efa941', x => x + ' / 120 мин')).join('');
+    const notes = p.entries.map(e => `<div class="draft-entry"><small>${esc(name(e.author))} · ${esc(e.date)} · ${e.minutes} мин</small>${para(e.text)}</div>`).join('');
+    return `<article>
+      <div><b>${esc(p.title)}</b><span>${labels[p.status]}</span></div>
+      <small>${esc(p.updated)} · <button class="btn sm" data-r="${person}">${esc(name(person))} →</button></small>
+      ${para(p.brief)}
+      ${['active','finished'].includes(p.status) ? authors : ''}
+      ${notes ? `<details data-keep="draft-${p.id}"><summary>Читать черновик · ${p.entries.length}</summary>${notes}</details>` : ''}
+    </article>`;
+  };
+  const current = d.projects.filter(p => ['invited','active'].includes(p.status));
+  const past = d.projects.filter(p => !current.includes(p));
+  return sec('Совместные проекты', `<div class="convictions joint-drafts">${current.map(card).join('')}
+    ${past.length ? `<details data-keep="archive" ${current.length ? '' : 'open'}><summary>Недавние проекты · ${past.length}</summary>${past.map(card).join('')}</details>` : ''}
+    </div>`);
+}
+
+function memoryLine(text) {
+  const [date,status,intent,...rest] = text.split(' · ');
+  if (!['Отказ','Действие'].includes(status) || !intent) return para(text);
+  const note = rest.join(' · ')
+    .replace(/^already paid at the top of the scale for this work$/, 'зарплата уже на верхней границе для этой должности')
+    .replace(/^wrote to (.+?): "(.*)"$/, 'сообщение для $1 «$2»')
+    .replace(/^posted: (\d+) likes, (\d+) comments, (\d+) new followers$/, 'публикация · лайков $1, комментариев $2, новых подписчиков $3')
+    .replace(/^met (.+) at (.+): it went well$/, 'удачная встреча · $1 · $2')
+    .replace(/^met (.+) at (.+): it was awkward$/, 'неловкая встреча · $1 · $2')
+    .replace(/^talked with (.+) and it went well$/, 'приятный разговор · $1')
+    .replace(/^(.+) politely declined$/, '$1 · вежливый отказ');
+  return `<div class="draft-entry"><small>${esc(date)} · ${status}</small>${para(intentRu(intent))}${para(note)}</div>`;
+}
+
+function agenda(d) {
+  const plans = [...(d.plans || [])].sort((a,b) => a.due - b.due);
+  if (!plans.length) return '';
+  const cards = plans.map(p => {
+    const person = d.relations?.find(x => x.id === p.to);
+    const status = p.date < d.today ? 'Срок прошёл' : p.date === d.today ? 'Сегодня' : 'К сроку';
+    const who = p.to == null ? 'Личная цель' : 'Обещание · ' + (person?.name || '#' + p.to);
+    return `<article>
+      <div><b>${esc(who)}</b><span>${status} · ${esc(p.date)}</span></div>
+      <strong>${esc(p.goal)}</strong>${para(p.next)}
+      <small>Обновлений плана — ${p.steps}</small>
+    </article>`;
+  }).join('');
+  return sec('Планы и обещания', `<div class="convictions">${cards}</div>`, {sub: plans.length});
+}
+
+function decisionContext(m) {
+  const reason = {weekly:'План недели', distress:'Финансовые трудности', message:'Новое сообщение', deadline:'Срок по плану'}[m.reason];
+  const mode = m.source === 'mock-v1' ? 'Местная логика' : m.source;
+  const recalled = (m.recalled || []).map(memoryLine).join('');
+  const lookup = m.lookup ? para('Поиск в архиве · ' + m.lookup + (recalled ? '' : ' · совпадений нет')) : '';
+  return chipList([reason, mode].filter(Boolean)) + lookup + (recalled ?
+    `<details><summary>Что было в памяти при решении</summary>
+      ${para('До трёх воспоминаний из контекста решения.')}${recalled}</details>` : '');
+}
+
 function observe(d) {
   const mind = d.reflection, home = d.residence || {};
   const frequency = [[1,'Каждую неделю'],[2,'Раз в две недели'],[4,'Раз в четыре недели'],[0,'Только местная логика решений']];
@@ -84,7 +147,11 @@ function observe(d) {
     <p class="rp">${esc(home.away ? cityName(home.away) : home.city)} · ${esc(distName(home.district))}</p>
     ${meter('Настроение',d.body?.mood||0,100,'#efa941')}${meter('Энергия',d.body?.energy||0,100,'#74ccba')}`)
     + (d.stipend?sec('Ежемесячная выплата',uahc(d.stipend)):'')
-    + sec('Последнее решение', mind ? para(mind.date)+para(thoughtRu(mind.thought,mind.intents))+chipList(mind.intents.map(intentRu)) : empty('Пока нет решений'))
+    + sec('Последнее решение', mind ? para(mind.date)+para(thoughtRu(mind.thought,mind.intents))+chipList(mind.intents.map(intentRu))+decisionContext(mind) : empty('Пока нет решений'))
+    + projects(d)
+    + agenda(d)
+    + (d.expecting?.length ? sec('Ждёт ответа по обещанию', d.expecting.map(para).join('')) : '')
+    + (d.episodes?.length ? sec('Личный опыт', `<details><summary>Недавние события · ${d.episodes.length}</summary>${d.episodes.map(memoryLine).join('')}</details>`) : '')
     + convictions(d)
     + sec('Долгая память', (d.portrait?.memories||[]).map((m,i)=>para(m)+`<button class="btn sm" data-act="memory" data-index="${i}">Изменить воспоминание</button>`).join('') || empty('Нет воспоминаний'))
     + sec('Входящие', mail ? `<ul class="diary">${mail}</ul>`:empty('Нет сообщений'))
@@ -242,6 +309,9 @@ function header(d, wr) {
 }
 
 export function mountResident(host, id, { setTitle } = {}) {
+  if (route.page === 'people' && ['has_plans','has_projects','has_drafts','has_promises'].includes(ls.get('peopleFilters', {}).status)) {
+    ui.tab = 'observe';
+  }
   const st = { secret: false, tl: false, d: null, err: null, loading: true };
   let dead = false, lastDate = R.world.value?.date, scrollRestore = null;
   const quick = resident(id);
@@ -260,7 +330,11 @@ export function mountResident(host, id, { setTitle } = {}) {
     const content = ui.tab === 'observe' ? observe(d) : ui.tab === 'portrait' ? tabPortrait(d, st) : ui.tab === 'money' ? tabMoney(d) : ui.tab === 'ties' ? tabTies(d) : ui.tab === 'life' ? tabLife(d) : tabChron(d, st);
     const body = host.closest('.dr-body') || host;
     const keep = scrollRestore ?? null; scrollRestore = null;
+    const expanded = new Map([...host.querySelectorAll('details[data-keep]')].map(el => [el.dataset.keep, el.open]));
     host.innerHTML = header(d) + tabs + `<div class="dr-content">${content}</div>`;
+    for (const node of host.querySelectorAll('details[data-keep]')) {
+      if (expanded.has(node.dataset.keep)) node.open = expanded.get(node.dataset.keep);
+    }
     if (keep != null) body.scrollTop = keep;
   };
 

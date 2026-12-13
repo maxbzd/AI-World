@@ -285,3 +285,14 @@
 .resident-phone article small{color:#9ec6f3}
 @media(prefers-reduced-motion:no-preference){.resident-phone[open]{animation:phone-in .18s ease-out}}
 @keyframes phone-in{from{opacity:0;transform:translateY(14px)}}
+
+/* Shared drafts and the resident's record of events. */
+.joint-drafts, .draft-entry, .convictions article { overflow-wrap:anywhere; min-width:0; }
+.joint-drafts summary { padding:10px 0; cursor:pointer; }
+.joint-drafts article > div:first-child { flex-wrap:wrap; }
+.joint-drafts article + article { margin-top:10px; }
+.joint-drafts .mrow { grid-template-columns:minmax(0,1fr) minmax(36px,1fr) auto; }
+.joint-drafts article > small { margin-bottom:12px; }
+.draft-entry { border-left:2px solid var(--line-2); padding-left:12px; margin:14px 0; }
+.draft-entry small { color:var(--text-2); display:block; margin-bottom:4px; }
+.draft-entry .rp { margin-bottom:3px; }

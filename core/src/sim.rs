@@ -167,6 +167,26 @@ impl Sim {
     fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
         self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
+        if let Event::ActionResolved { id, actions, .. } = &ev {
+            for a in actions.iter().filter(|a| a.ok) {
+                if let Primitive::Plan { days, .. }
+                | Primitive::Review {
+                    days, next: Some(_), ..
+                } = &a.primitive
+                {
+                    self.queue.push(Reverse(Task {
+                        at: t.plus_days(*days as i64),
+                        kind: TaskKind::Reflect(WakeReason::Deadline),
+                        id: *id,
+                    }));
+                }
+                for (_, d) in &a.effects {
+                    if let Delta::Message { to, .. } = d {
+                        self.sync_wake(*to);
+                    }
+                }
+            }
+        }
         self.stats.events += 1;
         Ok(())
     }
@@ -185,6 +205,17 @@ impl Sim {
             let at = now.next_periodic(weekly_phase(id), MIN_PER_WEEK);
             self.queue.push(Reverse(Task { at, kind: TaskKind::Reflect(WakeReason::Weekly), id }));
             self.scheduled.insert(id);
+            if let Some(agenda) = self.world.agendas.get(&id) {
+                for p in &agenda.active {
+                    if p.due > now {
+                        self.queue.push(Reverse(Task {
+                            at: p.due,
+                            kind: TaskKind::Reflect(WakeReason::Deadline),
+                            id,
+                        }));
+                    }
+                }
+            }
             self.sync_wake(id);
         }
     }
@@ -686,8 +717,17 @@ impl Sim {
             }
             self.world.now = t.at;
             self.world.price_level = self.pack.inflation_at(t.at);
-            let view = self.full_view(t.id, t.at);
-            let _ = self.brain.start_reflect(&self.store, ReflectRequest { view, reason: WakeReason::Weekly });
+            let mut view = self.full_view(t.id, t.at);
+            if self.brain.allows_lookup(t.id, WakeReason::Weekly) {
+                view.lookup = Some(String::new());
+            }
+            let _ = self.brain.start_reflect(
+                &self.store,
+                ReflectRequest {
+                    view,
+                    reason: WakeReason::Weekly,
+                },
+            );
         }
         self.world.price_level = saved_price;
         self.world.now = saved_now;
@@ -697,10 +737,11 @@ impl Sim {
     fn full_view(&self, id: ResidentId, t: SimTime) -> crate::mind::ResidentView {
         let mut view = self.world.view(id, t);
         crate::beliefs::inform(&self.world.residents[&id], &mut view);
-        if let Some(person) = &self.world.residents[&id].portrait {
-            for memory in person.memories.iter().take(24) {
-                view.essence.push_str(&format!("\nMy recollection: {}",memory.chars().take(420).collect::<String>()));
-            }
+        let portrait = self.world.residents[&id].portrait.as_ref();
+        let empty = crate::agenda::Agenda::default();
+        let agenda = self.world.agendas.get(&id).unwrap_or(&empty);
+        view.recalled = agenda.recall(&view, portrait.map_or(&[], |p| p.memories.as_slice()), t);
+        if let Some(person) = portrait {
             for secret in person.secrets.iter().take(8) {
                 view.essence.push_str(&format!("\nPrivate, unknown to others: {}",secret.chars().take(300).collect::<String>()));
             }
@@ -721,6 +762,23 @@ impl Sim {
             return Ok(());
         }
         self.world.price_level = self.pack.inflation_at(t);
+        if reason == WakeReason::Deadline {
+            if !self
+                .world
+                .agendas
+                .get(&id)
+                .is_some_and(|a| a.active.iter().any(|p| p.due == t))
+            {
+                return Ok(());
+            }
+            while self
+                .queue
+                .peek()
+                .is_some_and(|r| r.0.id == id && r.0.at == t && r.0.kind == TaskKind::Reflect(reason))
+            {
+                self.queue.pop();
+            }
+        }
         // A message wake-up is moot if the resident was woken another way in the meantime.
         if reason == WakeReason::Message {
             self.queued.remove(&(id, t));
@@ -735,11 +793,49 @@ impl Sim {
             || (reason == WakeReason::Weekly && self.local_week(id,t));
         let local = background.then(|| Brain::new(Box::new(crate::mock::MockMind), crate::mind::CacheMode::Record));
         let mind = local.as_ref().unwrap_or(&self.brain);
-        let resp = mind.reflect(&self.store, &ReflectRequest { view, reason })?;
+        let mut req = ReflectRequest { view, reason };
+        if mind.allows_lookup(id, reason) {
+            req.view.lookup = Some(String::new());
+        }
+        let (mut resp,mut source) = mind.reflect_with_source(&self.store, &req)?;
+        let mut lookup = None;
+        if let Some(query) = resp.lookup.take().filter(|_| req.view.lookup.is_some()) {
+            if !self.over_limit() {
+                req.view.recalled = crate::recall::search(&self.store, &self.world, &req.view, t, &query)?;
+                req.view.lookup = Some(query.clone());
+                lookup = Some(query);
+                (resp,source) = mind.reflect_with_source(&self.store, &req)?;
+            } else {
+                resp.thought = "Вернусь к этому позже.".into();
+            }
+        }
+        let recalled = req
+            .view
+            .recalled
+            .iter()
+            .take(3)
+            .map(|s| s.chars().take(160).collect())
+            .collect();
         self.stats.reflections += 1;
-        let ReflectResponse { thought, intents, actions: plans } = resp;
+        let ReflectResponse {
+            thought,
+            intents,
+            actions: plans,
+            ..
+        } = resp;
         let intents: Vec<String> = intents.into_iter().take(3).collect();
-        self.emit(t, Event::Reflected { id, reason, thought, intents: intents.clone() })?;
+        self.emit(
+            t,
+            Event::Reflected {
+                id,
+                reason,
+                thought,
+                recalled,
+                lookup,
+                source: Some(source),
+                intents: intents.clone(),
+            },
+        )?;
         self.sync_wake(id);
 
         let mut clock = t;
@@ -757,18 +853,7 @@ impl Sim {
                     self.stats.actions_refused += 1;
                 }
             }
-            let recipients: BTreeSet<ResidentId> = actions
-                .iter()
-                .flat_map(|a| a.effects.iter())
-                .filter_map(|(_, d)| match d {
-                    Delta::Message { to, .. } => Some(*to),
-                    _ => None,
-                })
-                .collect();
             self.emit(clock, Event::ActionResolved { id, intent: intent.clone(), actions })?;
-            for to in recipients {
-                self.sync_wake(to);
-            }
             clock = clock.plus_minutes(minutes);
         }
         Ok(())

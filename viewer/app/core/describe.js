@@ -1,4 +1,5 @@
 // События симуляции -> короткие русские фразы (порт из viewer/app.js и social.js).
+import { thoughtRu } from './intent-ru.js';
 import { resident, residentName, isFemale, gender, businessName, world } from './store.js';
 import { nf, short, count, plural } from './util.js';
 import { distName } from './dict.js';
@@ -54,14 +55,16 @@ export function describe(ev) {
   const out = [];
   switch (ev.kind) {
     case 'reflected':
-      out.push({ text: p.thought ? `${who} размышляет: «${short(p.thought, 120)}»` : `${who} обдумывает своё положение${p.reason ? ` (${p.reason})` : ''}`, kind: 'think', subject: sid });
+      out.push({ text: p.thought ? `${who} размышляет: «${short(thoughtRu(p.thought,p.intents), 120)}»` : `${who} обдумывает своё положение${p.reason ? ` (${p.reason})` : ''}`, kind: 'think', subject: sid });
       break;
     case 'action_resolved':
       for (const a of p.actions || []) {
         const k = a.primitive || {}, ok = a.ok !== false;
         const fx = ok ? effects(a) : [];
         if (fx.length) { out.push(...fx); continue; }
-        if (k.kind === 'buy') {
+        if (['plan','review','contribute','collaborate','project_reply','stop_project'].includes(k.kind)) {
+          out.push({ text: `${who} · ${short(a.note || p.intent || 'Планы', 155)}`, kind: ok ? 'work' : 'bad', subject: sid });
+        } else if (k.kind === 'buy') {
           const item = k.item || k.name || k.what || k.good || 'покупку';
           out.push({ text: ok ? `${who} ${gender(r, 'купил', 'купила')} ${item}${a.price ? ' за ' + grn(a.price) : ''}` : `${who} ${gender(r, 'не смог', 'не смогла')} купить ${item}${a.note ? ` (${a.note})` : ''}`, kind: ok ? 'money' : 'bad', subject: sid });
         } else if (k.kind === 'move') {
@@ -90,7 +93,7 @@ export function describe(ev) {
     case 'distress': out.push({ text: `${who} в тяжёлом положении${p.reason ? ': ' + p.reason : ''}`, kind: 'bad', subject: sid }); break;
     case 'died': out.push({ text: `${who} ${gender(r, 'умер', 'умерла')}${p.cause ? ' — ' + p.cause : ''}`, kind: 'bad', subject: sid }); break;
     case 'born': out.push({ text: `В городе ${gender(r, 'родился', 'родилась')} ${p.name || who}`, kind: 'good', subject: sid }); break;
-    case 'world_created': out.push({ text: 'Мир создан. Киев, 2019 год', kind: 'sys' }); break;
+    case 'world_created': out.push({ text: 'Мир создан', kind: 'sys' }); break;
     case 'reseeded': out.push({ text: 'Мир пересоздан с новым зерном', kind: 'sys' }); break;
     case 'quotes': out.push({ text: 'Биржа: обновлены котировки за месяц', kind: 'invest' }); break;
     case 'business_monthly': case 'effects': case 'consumption': case 'case_decided': break;

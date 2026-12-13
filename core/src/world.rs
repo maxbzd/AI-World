@@ -258,6 +258,15 @@ impl Resident {
         })
     }
 
+    pub fn can_talk_here(&self, other: &Resident, now: SimTime) -> bool {
+        self.id != other.id
+            && self.city == other.city
+            && self.district == other.district
+            && [self, other].iter().all(|r| {
+                r.alive && !r.deployed && r.away_now(now).is_none() && !r.jail_until.is_some_and(|until| until > now)
+            })
+    }
+
     /// The city this resident is visiting right now, if on a trip.
     pub fn away_now(&self, now: SimTime) -> Option<&str> {
         self.away.as_ref().filter(|(_, until)| *until > now).map(|(c, _)| c.as_str())
@@ -361,6 +370,8 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub projects: crate::projects::Projects,
+    pub agendas: BTreeMap<ResidentId, crate::agenda::Agenda>,
     pub now: SimTime,
     pub start: SimTime,
     pub seed: u64,
@@ -448,6 +459,12 @@ impl World {
         // Changes that touch more than one entity are handled first.
         match d {
             Delta::Message { to, text } => {
+                self.agendas.entry(*to).or_default().remember(
+                    t,
+                    format!("От #{} · {}", rid, text.chars().take(300).collect::<String>()),
+                    Some(rid),
+                    2,
+                );
                 let day = t.0.div_euclid(MIN_PER_DAY);
                 if let Some(r) = self.residents.get_mut(&rid) {
                     if r.day_counts.0 != day {
@@ -955,7 +972,7 @@ impl World {
                         followers: 0,
                         following: BTreeSet::new(),
                         inbox: vec![],
-                        last_read: t,
+                        last_read: t.plus_minutes(-1),
                         employer: None,
                         day_counts: (i64::MIN, 0, 0, 0),
                         wake_at: None,
@@ -1049,6 +1066,27 @@ impl World {
             }
             Event::ActionResolved { id, intent, actions } => {
                 for a in actions {
+                    if let Some(project) = self.projects.record(*id, t, a) {
+                        if let Primitive::Contribute { entry, .. } = &a.primitive {
+                            let peer = project.team[1 - project.side(*id).unwrap()];
+                            let update = format!("«{}» · {} · {}", project.title, a.note, entry);
+                            self.agendas.entry(peer).or_default().remember(t, update, Some(*id), 4);
+                        }
+                    }
+                    self.agendas.entry(*id).or_default().record(t, intent, a);
+                    if a.ok && matches!(a.primitive, Primitive::Plan { .. } | Primitive::Review { .. }) {
+                        for (_, delta) in &a.effects {
+                            if let Delta::Message { to, .. } = delta {
+                                let waiting = self.agendas[id].active.iter().any(|p| p.to == Some(*to));
+                                let contacts = &mut self.agendas.entry(*to).or_default().waiting;
+                                if waiting {
+                                    contacts.insert(*id);
+                                } else {
+                                    contacts.remove(id);
+                                }
+                            }
+                        }
+                    }
                     for (rid, d) in &a.effects {
                         self.apply_delta(t, *rid, d);
                     }
@@ -1174,6 +1212,7 @@ impl World {
                 self.push_diary(*id, format!("{}: sponsors paid me {:.0} UAH ({} followers).", t.date_string(), *amount_minor as f64 / 100.0, followers));
             }
             Event::Died { id, cause } => {
+                self.projects.close_for(*id, t);
                 self.leave_employer(*id);
                 // A business passes to the partner or the oldest living child; with no heir it closes.
                 let heir = self.residents.get(id).and_then(|r| {
@@ -1579,13 +1618,32 @@ impl World {
     }
 
     /// What a resident (and, later, the model that plays them) is allowed to see.
+    pub fn expected_reports(&self, id: ResidentId) -> Vec<String> {
+        let mut reports = Vec::new();
+        if let Some(agenda) = self.agendas.get(&id) {
+            for sender in &agenda.waiting {
+                let Some(person) = self.residents.get(sender).filter(|r| r.alive) else {
+                    continue;
+                };
+                for plan in self.agendas[sender].active.iter().filter(|p| p.to == Some(id)) {
+                    reports.push((
+                        plan.due,
+                        format!("{} · {} (#{}): {}", plan.date, person.name, sender, plan.goal),
+                    ));
+                }
+            }
+        }
+        reports.sort();
+        reports.into_iter().map(|(_, s)| s).collect()
+    }
+
     pub fn view(&self, id: ResidentId, now: SimTime) -> ResidentView {
         let r = &self.residents[&id];
         let name_of = |rid: ResidentId| if rid == 0 { "an inner voice".to_string() } else { self.residents.get(&rid).map(|x| x.name.clone()).unwrap_or_else(|| format!("#{rid}")) };
         let mut nearby: Vec<NearbyView> = self
             .residents
             .values()
-            .filter(|o| o.alive && o.id != id && o.district == r.district)
+            .filter(|o| r.can_talk_here(o, now))
             .map(|o| NearbyView { id: o.id, name: o.name.clone(), closeness: r.relations.get(&o.id).copied().unwrap_or(0.0) })
             .collect();
         nearby.sort_by(|a, b| b.closeness.partial_cmp(&a.closeness).unwrap().then(a.id.cmp(&b.id)));
@@ -1631,7 +1689,13 @@ impl World {
                     let when = if days == 0 { "today".to_string() } else if days == 1 { "yesterday".to_string() } else { format!("{days} days ago") };
                     format!("; last message {when}, written by {}", if m.out { "you" } else { "them" })
                 });
-                let place = if o.district == r.district { "lives in your district".to_string() } else { format!("lives in {}", o.district) };
+                let place = if o.city != r.city {
+                    format!("lives in {}", o.city)
+                } else if o.district == r.district {
+                    "lives in your district".to_string()
+                } else {
+                    format!("lives in {}", o.district)
+                };
                 people.push(PersonView {
                     id: o.id,
                     name: o.name.clone(),
@@ -1779,6 +1843,11 @@ impl World {
         }
 
         ResidentView {
+            lookup: None,
+            projects: self.projects.for_member(id).filter(|p| p.open()).cloned().collect(),
+            expecting: self.expected_reports(id).into_iter().take(6).collect(),
+            recalled: vec![],
+            plans: self.agendas.get(&id).map(|a| a.active.clone()).unwrap_or_default(),
             id,
             name: r.name.clone(),
             age: r.age(now),
@@ -1949,7 +2018,18 @@ impl World {
 
     /// Fingerprint of the whole state, for determinism tests and experiment bookkeeping.
     pub fn digest(&self) -> u64 {
-        fnv1a(&serde_json::to_vec(&(self.seed, &self.residents, &self.businesses, &self.posts, &self.groups)).expect("world serializes"))
+        fnv1a(
+            &serde_json::to_vec(&(
+                self.seed,
+                &self.residents,
+                &self.businesses,
+                &self.posts,
+                &self.groups,
+                &self.agendas,
+                &self.projects,
+            ))
+            .expect("world serializes"),
+        )
     }
 
     pub fn alive_ids(&self) -> Vec<ResidentId> {
