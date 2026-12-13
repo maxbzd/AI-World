@@ -223,6 +223,7 @@ pub struct Path {
     pub booking: Option<Booking>,
     pub pending: Option<Choice>,
     pub last_player: Option<Entry>,
+    pub study_model: bool,
     pub last_session: Option<SimTime>,
     pub last_week: Option<SimTime>,
     pub days: Vec<(SimTime, String)>,
@@ -232,6 +233,9 @@ pub struct Path {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "change", rename_all = "snake_case")]
 pub enum Change {
+    StudyModel {
+        enabled: bool,
+    },
     Busy,
     Turn {
         choice: Option<Choice>,
@@ -282,6 +286,7 @@ impl Path {
     }
     pub fn apply(&mut self, t: SimTime, change: &Change) {
         match change {
+            Change::StudyModel { enabled } => self.study_model = *enabled,
             Change::Busy => self.last_session = Some(t),
             Change::Played { entry } => {
                 self.pending = None;
@@ -387,7 +392,7 @@ pub fn delta(change: Change) -> Delta {
 fn stat(stat: Stat, d: f32) -> Delta {
     Delta::Stat { stat, d }
 }
-fn skill(w: &World, id: u32, key: &str, t: SimTime) -> Skill {
+pub(crate) fn skill(w: &World, id: u32, key: &str, t: SimTime) -> Skill {
     w.paths
         .get(&id)
         .and_then(|p| p.skills.get(key))
@@ -1215,6 +1220,48 @@ pub fn free_time(w: &World, r: &Resident, t: SimTime, end: SimTime) -> Option<Re
     (a.ok && t.plus_minutes(a.minutes) <= end).then_some(a)
 }
 
+// The rule-based planner still decides whether and what to study. This bounded
+// second choice can only change the format, without adding cost or time.
+fn study_format(
+    w: &World,
+    r: &Resident,
+    t: SimTime,
+    key: &str,
+    original: &'static str,
+) -> &'static str {
+    let mut rng = rng_for(w, r, t.0 as u64 ^ 0x57D1);
+    if !rng.chance(0.45) {
+        return original;
+    }
+    let forecast = crate::lab::forecast(w, r, t, key);
+    let formats = crate::lab::FORMATS;
+    let from = formats.iter().position(|f| *f == original).unwrap();
+    let cost_time = |k: &str| {
+        let &(_, _, minutes, fee) = ACTIVITIES.iter().find(|a| a.0 == k).unwrap();
+        (priced(w, r, t, k, fee), minutes)
+    };
+    let (budget, time) = cost_time(original);
+    let weights: Vec<f64> = formats
+        .iter()
+        .enumerate()
+        .map(|(i, k)| {
+            let (cost, duration) = cost_time(k);
+            let gain = forecast[i].gain - forecast[from].gain;
+            let chance = forecast[i].probability - forecast[from].probability;
+            if cost <= budget && duration <= time && gain > 0.08 && chance > 0.10 {
+                gain as f64
+            } else {
+                0.
+            }
+        })
+        .collect();
+    if weights.iter().any(|x| *x > 0.) {
+        formats[rng.weighted(&weights)]
+    } else {
+        original
+    }
+}
+
 pub fn habit(w: &World, r: &Resident, t: SimTime) -> Choice {
     let empty = Path::default();
     let p = w.paths.get(&r.id).unwrap_or(&empty);
@@ -1320,6 +1367,11 @@ pub fn habit(w: &World, r: &Resident, t: SimTime) -> Choice {
             key = name;
         }
     }
+    let k = if p.study_model && learning(k) {
+        study_format(w, r, t, key, k)
+    } else {
+        k
+    };
     Choice {
         activity: k.into(),
         subject: if learning(k) {
@@ -1495,7 +1547,8 @@ pub fn dossier(w: &World, r: &Resident) -> Value {
     };
     let skills=SUBJECTS.iter().map(|&(k,label,group)|{
         let x=skill(w,r.id,k,t);
-        json!({"id":k,"name":label,"group":group,"level":x.level(),"state":x,"loss":p.skills.get(k).map_or(0.,|v|v.level()-x.level())})
+        let forecasts=crate::lab::FORMATS.into_iter().zip(crate::lab::forecast(w,r,t,k)).collect::<BTreeMap<_,_>>();
+        json!({"id":k,"name":label,"group":group,"forecast":forecasts,"level":x.level(),"state":x,"loss":p.skills.get(k).map_or(0.,|v|v.level()-x.level())})
     }).collect::<Vec<_>>();
     let activities=ACTIVITIES.iter().map(|&(k,label,minutes,fee)|json!({"id":k,"label":label,"minutes":minutes,"cost":priced(w,r,t,k,fee)/100,"learn":learning(k)})).collect::<Vec<_>>();
     let contacts=w.residents.values().filter(|b|b.alive&&b.id!=r.id).map(|b|json!({"id":b.id,"name":b.name,"local":together(r,b,t),"bond":p.ties.get(&b.id),"date":!r.real&&!b.real&&r.age(t)>=18&&b.age(t)>=18})).collect::<Vec<_>>();
@@ -1507,7 +1560,7 @@ pub fn dossier(w: &World, r: &Resident) -> Value {
         .collect::<Vec<_>>();
     let booking=p.booking.as_ref().map(|b|json!({"date":fmt(b.when),"place":b.place,"name":w.residents[&if b.host==r.id{b.guest}else{b.host}].name}));
     json!({"style":STYLES[style(w,r)],"fatigue":p.fatigue,"company":p.company,"warmth":(!r.real&&r.age(t)>=18&&need(w,r)>0.).then_some(p.warmth),"drive":p.ambition,
-        "activities":activities,"skills":skills,"contacts":contacts,"history":history,"years":p.years,"booking":booking,"next":fmt(next),
+        "study_model":p.study_model,"study_version":crate::lab::VERSION,"activities":activities,"skills":skills,"contacts":contacts,"history":history,"years":p.years,"booking":booking,"next":fmt(next),
         "days":p.days.iter().map(|(day,label)|(day.date_string(),label)).collect::<Vec<_>>(),
         "enabled":available(r,t),"pending":p.pending,"last":p.last_player,"library":p.library,"course":p.course_until.filter(|u|*u>t).map(|u|u.date_string()),"suggestion":habit(w,r,next)})
 }

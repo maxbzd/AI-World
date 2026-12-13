@@ -284,3 +284,90 @@ fn model_and_player_choices_have_the_same_rules() {
     drop(s);
     std::fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn study_advice_is_private_to_one_resident_and_survives_replay() {
+    use aiworld_core::lab;
+    let (mut s, path) = fixture("study-setting");
+    let t = s.world.now;
+    let before = s.world.digest();
+    let forecasts = lab::forecast(&s.world, &s.world.residents[&1], t, "sales");
+    assert!(
+        forecasts
+            .iter()
+            .all(|x| (0.0..=1.).contains(&x.probability) && x.gain.is_finite())
+    );
+    assert_eq!(s.world.digest(), before);
+    assert!(s.set_study_model(999, true).is_err());
+    s.set_turn(1, Some(action("book"))).unwrap();
+    s.set_study_model(1, true).unwrap();
+    assert!(!s.world.paths.get(&2).is_some_and(|p| p.study_model));
+    let digest = s.world.digest();
+    drop(s);
+    let mut s = Sim::open(&path, pack(), brain()).unwrap();
+    assert_eq!(digest, s.world.digest());
+    assert!(s.world.paths[&1].study_model);
+    assert_eq!(s.world.paths[&1].pending, Some(action("book")));
+    s.run_until(t.plus_days(7)).unwrap();
+    let played = s.world.paths[&1].last_player.as_ref().unwrap();
+    assert_eq!((&*played.activity, &*played.subject), ("book", "sales"));
+    s.set_study_model(1, false).unwrap();
+    drop(s);
+    let s = Sim::open(&path, pack(), brain()).unwrap();
+    assert!(!s.world.paths[&1].study_model);
+    drop(s);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn study_model_can_only_switch_to_a_shorter_or_equal_affordable_lesson() {
+    use aiworld_core::{lab, life};
+    let (mut s, path) = fixture("study-bounds");
+    // Some residents have no qualifying alternatives at all. Exercise
+    // the same bounds across ten different personalities and energy levels.
+    let mut changed = 0;
+    let mut retained = 0;
+    for id in 1..=10 {
+        s.world.residents.get_mut(&id).unwrap().cash_minor = 100_000_000;
+        let r = &s.world.residents[&id];
+        let t = s.world.now;
+        let d = life::dossier(&s.world, r);
+        let constraints = |k: &str| {
+            let a = d["activities"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|a| a["id"] == k)
+                .unwrap();
+            (a["cost"].as_i64().unwrap(), a["minutes"].as_i64().unwrap())
+        };
+        let original: Vec<_> = (0..256)
+            .map(|i| life::habit(&s.world, r, t.plus_days(i)))
+            .collect();
+        s.set_study_model(id, true).unwrap();
+        let r = &s.world.residents[&id];
+
+        for (i, a) in original.iter().enumerate() {
+            let now = t.plus_days(i as i64);
+            let b = life::habit(&s.world, r, now);
+            if *a == b {
+                retained += 1;
+                continue;
+            }
+            changed += 1;
+            assert_eq!(a.subject, b.subject);
+            let from = lab::FORMATS.iter().position(|k| *k == a.activity).unwrap();
+            let to = lab::FORMATS.iter().position(|k| *k == b.activity).unwrap();
+            let prob = lab::forecast(&s.world, r, now, &a.subject);
+            assert!(prob[to].probability - prob[from].probability > 0.10);
+            assert!(prob[to].gain - prob[from].gain > 0.08);
+            let (cost, duration) = constraints(&a.activity);
+            let (new_cost, new_duration) = constraints(&b.activity);
+            assert!(new_cost <= cost && new_duration <= duration);
+        }
+    }
+    assert!(retained > 0);
+    assert!(changed > 0);
+    drop(s);
+    std::fs::remove_file(path).unwrap();
+}

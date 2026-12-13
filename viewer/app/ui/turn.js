@@ -70,6 +70,33 @@ function track(p,key){
     ${s.minutes===0?'<p>Занятий пока не было. Здесь учитывается опыт с начала наблюдения.</p>':''}
   </div>`;
 }
+function forecast(p,skill,act,cash,saving){
+  if(!skill.forecast?.[act.id] || typeof skill.forecast[act.id].gain!=='number')return '';
+  const chance=p=>p>.99?'&gt;99%':p<.01?'&lt;1%':Math.round(100*p)+'%';
+  const names={book:'Книга',course:'Курс',video:'Лекция',mentor:'Наставник',practice:'Практика',conference:'Конференция'};
+  const rows=p.activities.filter(a=>a.learn).map(a=>{
+    const {probability,gain}=skill.forecast[a.id];
+    const pct=Math.round(100*probability);
+    const costly=a.cost>0&&a.cost>cash;
+    return `<button type="button" data-turn="format" data-first="${a.id}" aria-pressed="${act.id===a.id}" ${saving?'disabled':''}>
+      <span>${names[a.id]}</span><strong>${chance(probability)}</strong>
+      <i><i style="width:${pct}%"></i></i>
+      <small>Опыт ≈ ${gain>=0.005?'+':''}${round(Math.abs(gain)<.005?0:gain)}</small>
+      <small class="${costly?'turn-warn':''}">${a.minutes} мин · ${a.cost?uah(a.cost):'бесплатно'}${costly?' · не хватает денег':''}</small>
+    </button>`;
+  }).join('');
+  return `<details class="lab" data-keep="forecast">
+    <summary><span>AI World Lab</span> Шанс прогресса <b>${chance(skill.forecast[act.id].probability)}</b></summary>
+    <p>Сравните занятия по навыку «${esc(skill.name)}». Выберите карточку, чтобы поменять формат хода.</p>
+    <div class="lab-choices">${rows}</div>
+    <p>Процент показывает шанс получить больше 0,01 опыта. Ниже — среднее изменение опыта с учётом возможных потерь. Оба прогноза приблизительные и зависят от состояния жителя.</p>
+    <div class="lab-mode">
+      <span>Помогать жителю выбирать формат</span>
+      <button type="button" role="switch" aria-label="Помогать жителю выбирать формат" aria-checked="${p.study_model}" data-turn="model" ${saving?'disabled':''}>${p.study_model?'Вкл':'Выкл'}</button>
+    </div>
+    <p>Эксперимент. В свободное время житель иногда сменит формат, если оба прогноза заметно лучше. Тема та же, занятие не дольше и не дороже. Ваш ход не изменится.</p>
+  </details>`;
+}
 function journal(p,activity){
   const records=p.history.map(({event:e,date})=>`<li><div class="turn-line"><b>${esc(activity(e.activity))} ${delta(e.change)}</b><small>${ruDate(date)} · ${e.minutes} мин</small></div>${esc(e.note)}</li>`);
   const bonds=p.contacts.filter(x=>x.bond).map(({name,bond:b})=>`<li><b>${esc(name)}</b> · встреч ${b.meetings}<p>Доверие ${round(b.trust)} · симпатия ${round(b.affection)} · уважение ${round(b.respect)} · обида ${round(b.hurt)}</p></li>`);
@@ -108,7 +135,7 @@ export function turnPanel(d,st){
     <div class="turn-cats">${categories.map(g=>`<button data-turn="category" data-first="${g[2].split(' ')[0]}" aria-pressed="${group===g}">${icon(g[1])} ${g[0]}</button>`).join('')}</div>
     <div class="turn-fields"><label>Действие<select data-pick="activity">${options(choices,act.id)}</select></label>${fields}</div>
     ${['message','invite'].includes(act.id)?`<label>${act.id==='message'?'Сообщение':'Место встречи'}<input data-pick="text" maxlength="${act.id==='message'?320:80}" value="${esc(draft.text)}" placeholder="${act.id==='message'?'Напишите пару слов…':'Прогулка по парку'}"></label>`:''}
-    ${act.learn?track(p,skill.id):''}
+    ${act.learn?forecast(p,skill,act,d.finance.cash_uah,st.saving)+track(p,skill.id):''}
     ${act.cost>d.finance.cash_uah && act.cost>0?'<p class="turn-warn">Сейчас на это не хватает денег. Если к моменту хода сумма не изменится, действие сорвётся.</p>':''}
     ${contact&&!who?'<p class="turn-warn">Сейчас нет подходящего собеседника. Можно выбрать другое действие.</p>':''}
     ${act.id==='invite'&&p.booking?'<p class="turn-warn">Следующее приглашение можно отправить после запланированной встречи.</p>':''}
@@ -165,7 +192,19 @@ export function bindTurn(host,st,refresh,load){
     if(!button||st.saving)return;
     const op=button.dataset.turn;
     sync();
-    if(op==='category'||op==='skill'||op==='resume'){
+    if(op==='model'){
+      const id=st.d.id, enabled=!st.d.personal.study_model;
+      st.saving=true;
+      refresh();
+      try{
+        const updated=await api.studyModel(id,enabled);
+        if(st.d?.id===id)st.d=updated;
+        toast.success(enabled?'Помощь с учёбой включена':'Помощь с учёбой выключена');
+      }catch(err){toast.error('Настройка не сохранена',errText(err));}
+      finally{st.saving=false;refresh();}
+      return;
+    }
+    if(op==='category'||op==='skill'||op==='resume'||op==='format'){
       st.turn.activity=op==='category'&&button.dataset.first==='invite'&&!st.d.personal.contacts.some(x=>x.local)?'message':button.dataset.first||'practice';
       st.turn.text='';
       if(op==='skill'){

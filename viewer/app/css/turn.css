@@ -45,3 +45,19 @@
 .turn-log details p,.turn-panel details p {margin:5px 0 10px}
 .turn-panel label:only-child {flex-grow:1}
 .turn-log .turn-line small {font-variant-numeric:tabular-nums}
+.turn-panel .lab {border:1px solid var(--accent-line);border-radius:12px;padding:10px 12px;background:var(--bg-2)}
+.turn-panel .lab summary {font-size:12px;font-weight:550;line-height:1.7;padding:0}
+.lab summary span {font-weight:700;letter-spacing:.04em;color:var(--accent-hi);margin-right:7px}
+.lab summary b {font-variant-numeric:tabular-nums;color:var(--pos)}
+.lab-choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lab-choices button {display:grid;grid-template-columns:1fr auto;gap:6px 2px;font-size:12px;align-content:start;border-radius:8px;border:1px solid var(--line-2);background:var(--bg-inset);padding:9px;text-align:left}
+.lab-choices button:hover,.lab-choices button[aria-pressed=true] {border-color:var(--accent);background:var(--accent-soft)}
+.lab-choices strong {color:var(--pos);font-variant-numeric:tabular-nums}
+.lab-choices i {grid-column:1/-1;display:block;height:4px;background:var(--bg-4);border-radius:5px}
+.lab-choices i i {background:var(--pos)}
+.turn-panel .lab-choices small {grid-column:1/-1;font-size:11px}
+.lab-mode {display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:12px;padding-top:10px;border-top:1px solid var(--line-2)}
+.lab-mode button {color:var(--text-2);background:var(--bg-4);border-radius:30px;padding:6px 12px;min-width:58px}
+.lab-mode button[aria-checked=true] {color:var(--bg-inset);background:var(--pos)}
+@container (max-width: 525px){.lab-choices {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width: 355px){.lab-choices button{grid-template-columns:1fr}}

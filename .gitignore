@@ -11,3 +11,5 @@ node_modules/
 .venv/
 /dist/
 /target-win/
+
+/lab/run/

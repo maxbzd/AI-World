@@ -165,6 +165,20 @@ impl Sim {
         self.brain = brain;
     }
 
+    pub fn set_study_model(&mut self, id: u32, enabled: bool) -> Result<()> {
+        if !self.world.residents.contains_key(&id) {
+            bail!("Житель не найден");
+        }
+        if self.world.paths.get(&id).is_some_and(|p|p.study_model) == enabled {
+            return Ok(());
+        }
+        let change = crate::life::Change::StudyModel { enabled };
+        self.emit(self.world.now, Event::Effects {
+            id, cause: "AI World Lab · формат учёбы".into(),
+            effects: vec![(id, crate::life::delta(change))],
+        })
+    }
+
     pub fn set_turn(&mut self,id:u32,choice:Option<crate::life::Choice>)->Result<()> {
         let now=self.world.now;
         let Some(r)=self.world.residents.get(&id) else{bail!("Житель не найден")};

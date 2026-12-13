@@ -54,6 +54,7 @@ export const api = {
   exchange: () => get('/api/exchange'),
   events: (after, limit = 500) => get(`/api/events?after=${after}&limit=${limit}`),
   run: spec => post('/api/run', spec, { timeout: 15 * 60 * 1000 }),
+  studyModel: (id,enabled) => post(`/api/resident/${id}/study-model`,{enabled}),
   turn: (id,choice) => post(`/api/resident/${id}/turn`,{choice}),
   god: body => post('/api/god', body),
   photos: () => get('/api/photos'),

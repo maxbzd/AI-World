@@ -246,6 +246,20 @@ async fn api_resident(State(s): State<AppState>, axum::extract::Path(id): axum::
 }
 
 #[derive(Deserialize)]
+struct StudyModel {
+    enabled: bool,
+}
+async fn api_study_model(State(s): State<AppState>, UrlPath(id): UrlPath<u32>, Json(turn): Json<StudyModel>) -> Result<Json<Value>, ApiError> {
+    if s.running.load(Ordering::SeqCst) {
+        return Err(ApiError(StatusCode::CONFLICT, "Дождитесь окончания расчёта".into()));
+    }
+    Ok(Json(s.query(Box::new(move |sim| {
+        sim.set_study_model(id, turn.enabled).map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+        adapter::dossier(sim,id).map_err(|e|(StatusCode::NOT_FOUND,e))
+    })).await?))
+}
+
+#[derive(Deserialize)]
 struct PlayerTurn {
     choice: Option<aiworld_core::life::Choice>,
 }
@@ -519,6 +533,7 @@ pub fn build_app_with_state(cfg: &Config) -> anyhow::Result<(Router, AppState)> 
         .route("/api/stats", get(api_stats))
         .route("/api/resident/{id}", get(api_resident))
         .route("/api/resident/{id}/turn", post(api_turn))
+        .route("/api/resident/{id}/study-model", post(api_study_model))
         .route("/api/god", post(api_god))
         .route("/api/people", post(api_add_person))
         .route("/api/news", get(api_news))

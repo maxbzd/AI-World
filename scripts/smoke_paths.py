@@ -44,6 +44,16 @@ def verify(page, base):
     page.click("[data-first=book]")
     page.select_option("[data-pick=activity]","practice")
     page.select_option("[data-pick=subject]","marketing")
+    page.click(".lab summary")
+    assert page.locator(".lab-choices button").count()==6
+    page.click(".lab [data-first=video]")
+    assert page.input_value("[data-pick=activity]")=="video"
+    assert page.input_value("[data-pick=subject]")=="marketing"
+    page.click(".lab [data-first=practice]")
+    page.click("[data-turn=model]")
+    page.wait_for_selector('[data-turn=model][aria-checked=true]:enabled')
+    assert page.request.get(base+"/api/resident/1").json()["personal"]["study_model"]
+    assert not page.request.get(base+"/api/resident/2").json()["personal"]["study_model"]
     page.click("[data-turn=save]")
     page.wait_for_selector("[data-turn=cancel]")
     page.click("[data-turn=cancel]")
@@ -53,8 +63,18 @@ def verify(page, base):
     personal=page.request.get(base+"/api/resident/1").json()["personal"]
     assert personal["last"]["subject"]=="marketing" and personal["pending"] is None
     assert len(personal["skills"])==92
+    assert personal["study_model"] and personal["last"]["activity"]=="practice"
+    assert all(len(x["forecast"])==6 for x in personal["skills"])
+    assert all(0<=y["probability"]<=1 and isinstance(y["gain"],float)
+               for x in personal["skills"] for y in x["forecast"].values())
+    assert page.locator(".lab-choices").get_by_text("Опыт ≈",exact=False).count()==6
+    if not page.locator(".lab").evaluate("n=>n.open"):
+        page.click(".lab summary")
     page.set_viewport_size({"width":390, "height":844})
     assert page.locator(".turn-panel").evaluate("n=>n.scrollWidth<=n.clientWidth")
+    assert page.locator(".lab").evaluate("n=>n.scrollWidth<=n.clientWidth")
+    page.click("[data-turn=model]")
+    page.wait_for_selector('[data-turn=model][aria-checked=false]:enabled')
     page.click('[data-keep="skills"] > summary')
     page.fill("[data-skill-search]","ПЕРЕГОВОРЫ")
     assert page.locator("[data-skill-group] [data-key]:visible").count()==1
