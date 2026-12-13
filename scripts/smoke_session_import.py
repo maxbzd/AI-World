@@ -43,7 +43,7 @@ def check(browser, data):
     page.route('**/*', loopback)
     page.goto(origin)
     page.locator('#Groq').wait_for(timeout=4000)
-    assert page.locator('#rows article').count() == 13
+    assert page.locator('#rows article').count() == 14
     for bad in [{'Mistral':['no-consent']}, {'Cloudflare':['no-id']},
                 {'Groq':['one'],'Pollinations':['paid']}, {'paid_ok':True}]:
         assert ctx.request.post(local + '/session', headers=valid, data=bad).status == 400
@@ -54,6 +54,9 @@ def check(browser, data):
         page.set_viewport_size({'width':width, 'height':800})
         assert page.evaluate('document.body.scrollWidth <= innerWidth')
     page.locator('#all').click()
+    page.locator('#search').fill('Kitani')
+    assert page.locator('#rows article:visible').count() == 1
+    assert page.locator('#Kitani').is_visible()
     page.locator('#search').fill('Mistral Small 4')
     assert page.locator('#rows article:visible').count() == 1
     page.locator('#all').click()
@@ -81,18 +84,18 @@ def check(browser, data):
     assert ctx.request.get(desktop).json()['keys'] == 0
     page.locator('#account').fill('a'*32)
     page.locator('#all').click()
-    for name in ['Cerebras', 'Vercel', 'CrowLLM', 'ZAI', 'Coarena', 'Numes', 'AnyModel', 'OpenRouter', 'Cohere']:
+    for name in ['Kitani', 'Cerebras', 'Vercel', 'CrowLLM', 'ZAI', 'Coarena', 'Numes', 'AnyModel', 'OpenRouter', 'Cohere']:
         page.locator('#'+name).fill('synthetic-'+name)
     page.locator('#selected').click()
-    assert page.locator('#rows article:visible').count() == 13
+    assert page.locator('#rows article:visible').count() == 14
     with page.expect_response('**/session') as result:
         page.locator('#save').click()
     assert result.value.status == 200, result.value.status
-    assert result.value.json() == {'count':62}
+    assert result.value.json() == {'count':63}
     page.locator('#done').wait_for(timeout=3000)
     page.reload()
     page.locator('#done').wait_for(timeout=3000)
-    assert ctx.request.get(desktop).json()['keys'] == 62
+    assert ctx.request.get(desktop).json()['keys'] == 63
     assert ctx.request.post(local + '/session', headers=valid, data={'Groq':['second']}).status == 409
     assert not any(b'gsk_synthetic' in p.read_bytes() for p in Path(data).rglob('*') if p.is_file())
     assert not failures, failures

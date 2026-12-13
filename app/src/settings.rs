@@ -142,6 +142,7 @@ pub(crate) const SERVICES: &[Info] = &[
     Info { id: "Groq", tier: "Квота", env: "GROQ_API_KEY", title: "Groq", url: "https://console.groq.com/keys", note: "На Free квота общая для организации. Проверьте лимиты запросов и токенов в консоли." },
     Info { id: "Google", tier: "Квота", env: "GOOGLE_API_KEY", title: "Google AI Studio (Gemini)", url: "https://aistudio.google.com/apikey", note: "Ключи одного проекта могут использовать общую квоту." },
     Info { id: "Mistral", tier: "Кредиты API", env: "MISTRAL_API_KEY", title: "Mistral AI", url: "https://console.mistral.ai/api-keys", note: "Free не включает API. Убедитесь, что у вас есть кредиты и оплата сверх квоты отключена. Иначе возможны списания." },
+    Info { id: "Kitani", tier: "Квота", env: "KITANI_API_KEY", title: "Kitani", url: "https://kitani.ai/dashboard/api-keys", note: "Free после подтверждения почты. Общий лимит 20 запросов в минуту и 200 в сутки по UTC. Используйте аккаунт без платного баланса. Независимые узлы могут видеть запросы и ответы." },
     Info { id: "Cloudflare", tier: "Квота", env: "CLOUDFLARE_API_KEY", title: "Cloudflare Workers AI", url: "https://developers.cloudflare.com/workers-ai/get-started/rest-api/", note: "На Workers Free доступно 10 000 нейронов в день. Нужен токен Workers AI для указанного аккаунта. На Paid превышение оплачивается." },
     Info { id: "Vercel", tier: "Квота", env: "VERCEL_AI_API_KEY", title: "Vercel AI Gateway", url: "https://vercel.com/d?to=%2F%5Bteam%5D%2F~%2Fai-gateway%2Fapi-keys", note: "Ежемесячные кредиты на Free. Используйте ключ AI Gateway команды без купленных кредитов." },
     Info { id: "Cerebras", tier: "Пробный", env: "CEREBRAS_API_KEY", title: "Cerebras", url: "https://cloud.cerebras.ai/", note: "Пробные 5 $ на 30 дней для новых аккаунтов после проверки способа оплаты. Без ежемесячного продления." },
@@ -192,6 +193,7 @@ fn custom_config(c: &Custom) -> ProviderConfig {
         model: c.model.clone(),
         api_key_env: custom_slot(c),
         rpm: c.rpm.max(1),
+        rpd: 0,
         timeout_secs: 120,
         max_tokens: c.max_tokens.max(500),
         json_mode: true,
@@ -560,6 +562,17 @@ mod tests {
         );
         assert!(last.rate_group.is_some());
         assert!(!minds[1].name.ends_with("-k2"));
+    }
+
+    #[test]
+    fn kitani_free_models_share_an_account_budget() {
+        let mut s = Settings::default();
+        apply_patch(&mut s, &json!({"keys":{"KITANI_API_KEY":"a","KITANI_API_KEY_50":"b"}})).unwrap();
+        let models = effective(&providers(), &s).unwrap();
+        assert_eq!(models.len(), 8);
+        assert!(models.iter().all(|m| !m.paid && m.rate_group.as_deref() == Some("kitani")
+            && m.base_url == "https://api.kitani.ai/v1" && m.rpm == 20 && m.rpd == 200
+            && m.output_cap == Some(4096) && !m.json_mode));
     }
 
     #[test]

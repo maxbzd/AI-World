@@ -55,6 +55,9 @@ pub struct ProviderConfig {
     pub api_key_env: String,
     #[serde(default = "d_rpm")]
     pub rpm: u32,
+    /// Per-process ceiling for one UTC day, shared by rate_group. Zero means no local cap.
+    #[serde(default)]
+    pub rpd: u32,
     #[serde(default = "d_timeout")]
     pub timeout_secs: u64,
     #[serde(default = "d_max_tokens")]
@@ -818,13 +821,28 @@ fn heuristic_social(req: &SocialRequest) -> f64 {
 /// Slots of the same model share both request pacing and the rolling token budget.
 struct RateWindow {
     next: Instant,
+    day: u64,
+    requests: u32,
     tokens: VecDeque<(Instant, u64)>,
+}
+
+impl RateWindow {
+    fn reserve_daily(&mut self, day: u64, limit: u32) -> bool {
+        if limit == 0 { return true; }
+        if day > self.day {
+            self.day = day;
+            self.requests = 0;
+        }
+        if self.requests >= limit { return false; }
+        self.requests += 1;
+        true
+    }
 }
 
 fn shared_slot(group: Option<&str>) -> Arc<Mutex<RateWindow>> {
     type Slot = Arc<Mutex<RateWindow>>;
     static GROUPS: OnceLock<Mutex<HashMap<String, Slot>>> = OnceLock::new();
-    let fresh = || Arc::new(Mutex::new(RateWindow { next: Instant::now(), tokens: VecDeque::new() }));
+    let fresh = || Arc::new(Mutex::new(RateWindow { next: Instant::now(), day: 0, requests: 0, tokens: VecDeque::new() }));
     match group {
         None => fresh(),
         Some(g) => GROUPS.get_or_init(Default::default).lock().unwrap().entry(g.to_string()).or_insert_with(fresh).clone(),
@@ -967,7 +985,7 @@ impl OpenAiCompat {
     }
 
     /// Reserve both budgets together so a wait for tokens cannot release a burst of calls.
-    fn wait_turn(&self, estimate: u64) {
+    fn wait_turn(&self, estimate: u64) -> Result<()> {
         let gap = Duration::from_secs_f64(60.0 / self.cfg.rpm.max(1) as f64);
         let tpm = u64::from(self.cfg.tpm);
         let minute = Duration::from_secs(60);
@@ -978,6 +996,10 @@ impl OpenAiCompat {
                 while w.tokens.front().is_some_and(|(at, _)| now.duration_since(*at) >= minute) {
                     w.tokens.pop_front();
                 }
+                // Long provider cooldowns should release the worker for a different model.
+                if self.cfg.rpd > 0 && w.next.saturating_duration_since(now) > Duration::from_secs(120) {
+                    bail!("{}: сервис временно ограничил запросы, попробуйте позже", self.cfg.name);
+                }
                 let mut ready = w.next;
                 if tpm > 0 && w.tokens.iter().map(|(_, n)| n).sum::<u64>().saturating_add(estimate) > tpm {
                     if let Some((at, _)) = w.tokens.front() {
@@ -985,9 +1007,13 @@ impl OpenAiCompat {
                     }
                 }
                 if ready <= now {
+                    let day = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs() / 86400;
+                    if !w.reserve_daily(day, self.cfg.rpd) {
+                        bail!("{}: исчерпан суточный лимит запросов до 00:00 UTC", self.cfg.name);
+                    }
                     w.next = now + gap;
                     if tpm > 0 { w.tokens.push_back((now, estimate)); }
-                    return;
+                    return Ok(());
                 }
                 ready - now
             };
@@ -1027,7 +1053,10 @@ impl OpenAiCompat {
         let body = body.to_string();
         let mut last = String::from("no attempt made");
         for attempt in 0..self.cfg.max_attempts.max(1) {
-            self.wait_turn(self.estimate(body.len()));
+            if let Err(err) = self.wait_turn(self.estimate(body.len())) {
+                self.errors.fetch_add(1, Relaxed);
+                return Err(err);
+            }
             let t0 = Instant::now();
             self.calls.fetch_add(1, Relaxed);
             let backoff = Duration::from_secs((2u64 << attempt.min(5)).min(60));
@@ -1096,6 +1125,20 @@ impl OpenAiCompat {
                 bail!("{} cannot use model '{}' with this key or plan (the provider says it has no one serving it): {snippet}", self.cfg.name, self.cfg.model);
             }
             let lower = text.to_lowercase();
+            if status == 429 && self.cfg.rpd > 0 {
+                // A Kitani Retry-After applies to all four models and every key.
+                let delay = retry_after.filter(|v| v.is_finite() && *v > 0.0);
+                if let Some(seconds) = delay {
+                    let mut w = self.limiter.lock().unwrap();
+                    w.next = w.next.max(Instant::now() + Duration::from_secs_f64(seconds.min(86400.0) + 0.5));
+                }
+                if delay.is_none_or(|v| v > 120.0) || attempt + 1 >= self.cfg.max_attempts {
+                    self.errors.fetch_add(1, Relaxed);
+                    bail!("{}: достигнут лимит сервиса (HTTP 429). Проверьте квоту и размер запроса.", self.cfg.name);
+                }
+                self.retries.fetch_add(1, Relaxed);
+                continue;
+            }
             if status == 429 && (lower.contains("per day") || lower.contains("daily") || lower.contains("used up") || retry_after.is_some_and(|s| s > 600.0)) {
                 // A daily quota resets in hours: waiting and retrying in this run is pointless.
                 self.errors.fetch_add(1, Relaxed);
@@ -1430,6 +1473,19 @@ pub fn build_brain(spec: &str, providers: &Path, pack: &Pack, log: Option<&Path>
 #[cfg(test)]
 mod size_tests {
     use super::*;
+
+    #[test]
+    fn daily_requests_are_shared_until_utc_rollover() {
+        let a = shared_slot(Some("test-daily-group"));
+        let b = shared_slot(Some("test-daily-group"));
+        assert!(a.lock().unwrap().reserve_daily(412, 2));
+        assert!(b.lock().unwrap().reserve_daily(412, 2));
+        assert!(!a.lock().unwrap().reserve_daily(412, 2));
+        assert!(b.lock().unwrap().reserve_daily(413, 2));
+        assert!(a.lock().unwrap().reserve_daily(413, 0));
+        assert!(a.lock().unwrap().reserve_daily(413, 2));
+        assert!(!b.lock().unwrap().reserve_daily(413, 2));
+    }
 
     #[test]
     fn the_system_prompt_stays_small() {

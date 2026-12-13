@@ -539,3 +539,64 @@ rpm = 8
 rate_group = "openrouter"
 max_tokens = 3000
 timeout_secs = 120
+
+# Kitani Free · https://kitani.ai/docs/free-tier · one budget per account, UTC reset.
+[[mind]]
+name = "kitani-qwen4-35b-a3b"
+title = "Qwen4 35B A3B"
+base_url = "https://api.kitani.ai/v1"
+model = "qwen/qwen4-35b-a3b"
+api_key_env = "KITANI_API_KEY"
+rate_group = "kitani"
+rpm = 20
+rpd = 200
+max_tokens = 3000
+output_cap = 4096
+json_mode = false
+max_attempts = 2
+timeout_secs = 120
+
+[[mind]]
+name = "kitani-qwen4-35b-a3b-uncensored"
+title = "Qwen4 35B Uncensored"
+base_url = "https://api.kitani.ai/v1"
+model = "qwen/qwen4-35b-a3b-uncensored"
+api_key_env = "KITANI_API_KEY"
+rate_group = "kitani"
+rpm = 20
+rpd = 200
+max_tokens = 3000
+output_cap = 4096
+json_mode = false
+max_attempts = 2
+timeout_secs = 120
+
+[[mind]]
+name = "kitani-qwen4-35b-a3b-abliterated"
+title = "Qwen4 35B Abliterated"
+base_url = "https://api.kitani.ai/v1"
+model = "qwen/qwen4-35b-a3b-abliterated"
+api_key_env = "KITANI_API_KEY"
+rate_group = "kitani"
+rpm = 20
+rpd = 200
+max_tokens = 3000
+output_cap = 4096
+json_mode = false
+max_attempts = 2
+timeout_secs = 120
+
+[[mind]]
+name = "kitani-qwen3.8-27b-uncensored"
+title = "Qwen3.8 27B Uncensored"
+base_url = "https://api.kitani.ai/v1"
+model = "qwen/qwen3.8-27b-uncensored"
+api_key_env = "KITANI_API_KEY"
+rate_group = "kitani"
+rpm = 20
+rpd = 200
+max_tokens = 3000
+output_cap = 4096
+json_mode = false
+max_attempts = 2
+timeout_secs = 120

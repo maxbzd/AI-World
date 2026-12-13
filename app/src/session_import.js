@@ -92,8 +92,8 @@ function createRow({id:name, title, tier, models, note, url}) {
     article.querySelector('.row').before(id);
     article.querySelector('a').textContent = 'Как подключить';
   }
+  if (name === 'Kitani' || name === 'Mistral') article.querySelector('details').open = true;
   if (name === 'Mistral') {
-    article.querySelector('details').open = true;
     const terms = document.createElement('label');
     terms.className = 'terms';
     const consent = document.createElement('input');
