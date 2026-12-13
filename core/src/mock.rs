@@ -476,13 +476,13 @@ impl Mind for MockMind {
         if deposit > 0.0 && v.cash_uah < 3000.0 {
             c.push(("take money from the deposit".into(), 1.2));
         }
-        if v.age >= 21 && v.job.is_some() && v.cash_uah < 6000.0 && !has_loans {
+        if v.age >= 21 && v.job.is_some() && v.cash_uah < 6000.0 && !has_loans && v.options.as_ref().is_none_or(|o| o.can_borrow_30k) {
             c.push(("take a bank loan".into(), 0.12 + 0.2 * (1.0 - t.conscientiousness as f64)));
         }
         if has_loans && v.cash_uah > 60_000.0 {
             c.push(("repay my loans".into(), 0.4));
         }
-        if v.age >= 25 && !owns_flat && v.cash_uah > 300_000.0 && v.job.is_some() {
+        if v.age >= 25 && !owns_flat && v.cash_uah > 300_000.0 && v.job.is_some() && v.options.as_ref().is_none_or(|o| o.can_buy_home) {
             c.push(("buy a flat of my own".into(), 0.15 + 0.2 * t.conscientiousness as f64));
         }
         let studying = v.career.iter().any(|l| l.starts_with("Studying"));
@@ -536,7 +536,7 @@ impl Mind for MockMind {
             c.push(("plan to have a baby".into(), 0.12 + 0.2 * t.agreeableness as f64));
             c.push(("hold off on having children".into(), 0.05 + 0.1 * t.openness as f64));
         }
-        if v.job.is_some() && v.mood > 45.0 {
+        if v.job.is_some() && v.mood > 45.0 && v.options.as_ref().is_none_or(|o| o.can_ask_raise) {
             c.push(("ask my boss for a raise".into(), 0.12 + 0.25 * t.conscientiousness as f64));
         }
         if v.job.is_some() && v.mood < 35.0 {
@@ -637,22 +637,25 @@ impl Mind for MockMind {
         if !v.destinations.is_empty() {
             let d = rng.pick(&v.destinations).clone();
             let curious = t.openness as f64;
-            let has_permit = v.legal.iter().any(|l| l.starts_with("Residence permit"));
-            let has_offer = v.legal.iter().any(|l| l.contains("job offer"));
+            let has_permit = d.entry == "permit";
+            let has_offer = d.has_offer;
             if matches!(d.entry.as_str(), "citizen" | "permit" | "visitor") && v.cash_uah > 40_000.0 {
                 c.push((format!("travel to {} for a week", d.name), 0.06 + 0.35 * curious));
             }
-            c.push((format!("research moving to {}", d.country), 0.04 + 0.2 * curious));
-            if curious > 0.5 && v.skill > 35.0 {
+            let researched = crate::legal::researched(&v.knowledge, &d.country);
+            if !researched {
+                c.push((format!("research moving to {}", d.country), 0.04 + 0.2 * curious));
+            }
+            if !has_offer && curious > 0.5 && v.skill > 35.0 {
                 c.push((format!("look for a job in {}", d.country), 0.06 + 0.1 * curious));
             }
             if v.languages.iter().find(|(l, _)| *l == d.language).map(|(_, x)| *x).unwrap_or(0.0) < 0.6 {
                 c.push((format!("learn the language {}", d.language), 0.05 + 0.15 * curious));
             }
-            if d.entry == "need_visa" && v.cash_uah > 10_000.0 && !v.knowledge.is_empty() {
+            if d.entry == "need_visa" && v.cash_uah > 10_000.0 && researched {
                 c.push((format!("apply for a visa to {}", d.country), 0.12));
             }
-            if let Some(route) = d.routes.first() {
+            if let Some(route) = d.eligible_routes.first() {
                 if has_offer || v.cash_uah > 150_000.0 {
                     c.push((format!("apply for residence {route}"), 0.2));
                 }
@@ -665,6 +668,17 @@ impl Mind for MockMind {
             }
         }
 
+        // Keep habits possible but let past choices matter. Protect recovery and
+        // scheduled commitments from the novelty preference.
+        for (wish, weight) in &mut c {
+            if matches!(wish.as_str(), "rest and sleep" | "see a doctor" | "follow my move plan" | "repay my loans") {
+                continue;
+            }
+            let marker = format!("I wanted to '{wish}' ->");
+            if v.diary.iter().rev().take(4).any(|line| line.contains(&marker)) {
+                *weight *= 0.35;
+            }
+        }
         let room = 3usize.saturating_sub(intents.len()).min(2);
         for _ in 0..room.max(if intents.is_empty() { 2 } else { 0 }) {
             if c.is_empty() {
@@ -788,9 +802,31 @@ impl MockMind {
             if let Some((id, name)) = person(&s) {
                 let incoming = v.inbox.iter().rev().find(|m| m.from_id == id);
                 let text = match incoming {
-                    Some(m) if m.text.contains('?') => format!("Hi {name}! Yes, that works for me. See you soon."),
-                    Some(_) => format!("Thanks for writing, {name}! Hope you're doing well."),
-                    None => format!("Hi {name}, how is your week going?"),
+                    Some(m) if m.text.contains('?') => {
+                        let msg = m.text.to_lowercase();
+                        if ["деньг", "одолж", "занять", "money", "lend"].iter().any(|q| msg.contains(q)) {
+                            "Не хочу ничего обещать, пока не разберусь со своими расходами.".into()
+                        } else if v.energy < 35.0 {
+                            "Сейчас совсем нет сил обсуждать это. Дай мне немного времени.".into()
+                        } else if ["кофе", "встрет", "увид", "coffee", "meet"].iter().any(|q| msg.contains(q)) {
+                            if v.nearby.iter().any(|n| n.id == id) {
+                                "Давай сначала прогуляемся по району. В выходные тебе удобно?".into()
+                            } else {
+                                "Давай пока здесь спишемся. Пока не знаю, получится ли приехать.".into()
+                            }
+                        } else {
+                            if v.job.is_some() && v.energy < 55. {
+                                "Работа отнимает много сил. Стараюсь оставлять вечера свободными.".into()
+                            } else if v.mood < 45. {
+                                "Неделя выдалась непростой, пока прихожу в себя.".into()
+                            } else {
+                                format!("{name}, давай обсудим это при встрече, если будет время.")
+                            }
+                        }
+                    }
+                    Some(_) => format!("Спасибо за сообщение, {name}. Радуюсь, когда ты пишешь."),
+                    None if v.energy < 40. => format!("{name}, как ты отдыхаешь после долгого дня?"),
+                    None => format!("{name}, привет! Что у тебя интересного за неделю?"),
                 };
                 return vec![Primitive::Message { to: id, text }];
             }
@@ -798,17 +834,30 @@ impl MockMind {
         }
         if s.starts_with("post on social media") {
             let topic = s.rsplit("about ").next().unwrap_or("daily life").trim().to_string();
-            let mood = if v.mood > 60.0 { "feeling good" } else { "a slow week" };
-            return vec![Primitive::Post { text: format!("{} in Kyiv: {mood}, thinking about {topic}.", v.date), topic }];
+            let city = v.city.replace('_', " ");
+            let text = match topic.as_str() {
+                "fitness" if v.energy < 40.0 => "Когда сил мало, даже прогулка вокруг дома считается тренировкой.".into(),
+                "fitness" if v.owns.iter().any(|item| item == "gym_membership_month") => "Абонемент есть. Теперь бы найти компанию для тренировок. Кто ходит в зал по утрам?".into(),
+                "fitness" => "Хочу двигаться чаще. С чего вам было проще начать, с ходьбы или с зарядки?".into(),
+                "food" if v.cash_uah < 3000. => "Что готовите, когда до зарплаты ещё далеко, а бюджет совсем маленький?".into(),
+                "food" => format!("Где вкусно поесть в моём районе? {city}, подскажите свои любимые места."),
+                "work" if v.job.is_none() => "Если начинать с нуля, какую профессию вы бы сейчас выбрали?".into(),
+                "work" => "У кого получается не думать о работе после конца рабочего дня? Поделитесь секретом.".into(),
+                "the city" => format!("{city} пешком. Какой маршрут вы показали бы гостям в первую очередь?"),
+                "humor" => "Расписание на выходные почти готово. Осталось уговорить себя его соблюдать.".into(),
+                _ if v.mood < 45. => "Бывают недели, когда просто хочется тишины. Что помогает вам переключиться?".into(),
+                _ => format!("Сегодня есть время пройтись по району. Кто ещё поблизости? #{city}"),
+            };
+            return vec![Primitive::Post { text, topic }];
         }
         if s.starts_with("join a local group") {
             let id = v.groups.iter().find(|g| g.starts_with("Open group")).and_then(|g| g.split("(id ").nth(1)).and_then(|r| r.split(',').next()).and_then(|n| n.trim().parse::<u32>().ok());
             return id.map(|group| vec![Primitive::JoinGroup { group }]).unwrap_or_default();
         }
         if s.starts_with("start a hobby club") {
-            const CLUBS: [(&str, &str); 6] = [("Kyiv Book Club", "books"), ("Dnipro Runners", "running"), ("Podil Board Games", "games"), ("Startup Breakfast", "startups"), ("Chess in the Park", "chess"), ("Weekend Hikers", "hiking")];
+            const CLUBS: [(&str, &str); 6] = [("Книжный клуб", "books"), ("Утренние пробежки", "running"), ("Вечер настолок", "games"), ("Завтрак предпринимателей", "startups"), ("Шахматы в парке", "chess"), ("Походы выходного дня", "hiking")];
             let (name, topic) = CLUBS[(v.id as usize) % CLUBS.len()];
-            return vec![Primitive::CreateGroup { name: format!("{name} {}", v.id), topic: topic.into() }];
+            return vec![Primitive::CreateGroup { name: format!("{name} · {}", v.city.replace('_', " ")), topic: topic.into() }];
         }
         if s.starts_with("write a song") {
             return vec![Primitive::CreateWork { work: "song".into(), title: format!("Song of {}", v.name) }];
@@ -1038,5 +1087,26 @@ impl MockMind {
             return vec![Primitive::SpendTime { activity: Activity::Sleep, minutes: 480 }];
         }
         vec![]
+    }
+}
+
+#[cfg(test)]
+mod decision_tests {
+    use super::*;
+
+    #[test]
+    fn money_question_is_not_automatic_consent() {
+        let mut view = sample_view();
+        view.inbox[0].text = "Можешь одолжить денег?".into();
+        let a = MockMind.decompose(&DecomposeRequest { view, intent: "reply to Ihor Kovalenko".into() }).unwrap();
+        assert!(matches!(a.as_slice(), [Primitive::Message { to: 7, text }] if text.contains("расходами")));
+    }
+
+    #[test]
+    fn city_post_matches_the_resident() {
+        let mut view = sample_view();
+        view.city = "new_york".into();
+        let a = MockMind.decompose(&DecomposeRequest { view, intent: "post on social media about the city".into() }).unwrap();
+        assert!(matches!(a.as_slice(), [Primitive::Post { text, .. }] if text.contains("new york") && !text.contains("Kyiv")));
     }
 }

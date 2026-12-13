@@ -19,6 +19,24 @@ use anyhow::Result;
 
 const MAX_PRIMITIVES: usize = 4;
 
+pub(crate) fn raise_block(me: &Resident, at: SimTime) -> Option<&'static str> {
+    if me.profession.is_none() || me.wage_minor <= 0 {
+        Some("has no job to ask a raise in")
+    } else if me.job_since.is_some_and(|s| at.0 - s.0 < 180 * MIN_PER_DAY) {
+        Some("too soon: less than six months in this job")
+    } else if me.last_raise.is_some_and(|s| at.0 - s.0 < 270 * MIN_PER_DAY) {
+        Some("had a raise less than nine months ago")
+    } else {
+        None
+    }
+}
+
+pub(crate) fn wage_cap(pack: &Pack, me: &Resident) -> i64 {
+    pack.profession(me.profession.as_deref().unwrap_or(""))
+        .map(|p| uah_to_minor(p.wage_median * libm::exp(2.0 * p.wage_sigma)))
+        .unwrap_or(i64::MAX)
+}
+
 pub struct Judge<'a> {
     pub pack: &'a Pack,
     pub brain: &'a Brain,
@@ -1064,24 +1082,15 @@ impl Judge<'_> {
     /// the chance rises with skill and diligence. Business employees are paid by their employer.
     fn ask_raise(&self, c: &Ctx, rng: &mut Rng, a: &mut ResolvedAction) {
         let me = c.me;
-        if me.profession.is_none() || me.wage_minor <= 0 {
-            a.note = "has no job to ask a raise in".into();
-            return;
-        }
-        let day = crate::time::MIN_PER_DAY;
-        if me.job_since.is_some_and(|s| c.at.0 - s.0 < 180 * day) {
-            a.note = "too soon: less than six months in this job".into();
-            return;
-        }
-        if me.last_raise.is_some_and(|s| c.at.0 - s.0 < 270 * day) {
-            a.note = "had a raise less than nine months ago".into();
+        if let Some(reason) = raise_block(me, c.at) {
+            a.note = reason.into();
             return;
         }
         a.minutes = 60;
         let p = (0.2 + 0.35 * me.skill as f64 / 100.0 + 0.15 * me.traits.conscientiousness as f64 + 0.05 * me.degree_level as f64 - if me.body.mood < 35.0 { 0.08 } else { 0.0 }).clamp(0.08, 0.75);
         if rng.chance(p) {
             let pct = 0.06 + 0.1 * rng.f64();
-            let cap = self.pack.profession(me.profession.as_deref().unwrap_or("")).map(|p| uah_to_minor(p.wage_median * libm::exp(2.0 * p.wage_sigma))).unwrap_or(i64::MAX);
+            let cap = wage_cap(self.pack, me);
             let new = ((me.wage_minor as f64 * (1.0 + pct)).round() as i64).min(cap.max(me.wage_minor));
             if new > me.wage_minor {
                 a.ok = true;
@@ -2048,7 +2057,7 @@ impl Judge<'_> {
             a.note = format!("no such country '{country}'; known: {}", known.join(", "));
             return;
         };
-        if c.me.knowledge.iter().any(|n| n.starts_with(&format!("{} ({})", k.name, k.id))) {
+        if legal::researched(&c.me.knowledge, &k.id) {
             a.note = format!("already knows the rules for {}; the next steps are seek_foreign_job, apply_visa, apply_residence or travel", k.name);
             return;
         }

@@ -1874,6 +1874,7 @@ impl World {
         }
 
         ResidentView {
+            options: None,
             lookup: None,
             society,
             projects: self.projects.for_member(id).filter(|p| p.open()).cloned().collect(),

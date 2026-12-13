@@ -226,6 +226,34 @@ function routeModels() {
   return models;
 }
 
+// Only choose already enabled models with a configured key. Keep the user's
+// existing choice when none of the tested options for a task is available.
+function suggestRoutes() {
+  const available = new Set(routeModels().filter(m => !m.paid && isOn(m) &&
+    m.keys.some((k,i) => draft.keys[slotName(m.env,i+1)] ?? k.set)).map(m => m.name));
+  const command = 'cohere-command-a', lite = 'gemini-flash-lite';
+  const large = 'groq-gpt-oss-120b', small = 'groq-gpt-oss-20b';
+  const preferences = {
+    reflect: [command, 'anymodel-laguna-xs', large],
+    message: [command, 'groq-qwen3.8-27b', lite],
+    urgent: [large, command],
+    decompose: [lite, small, command],
+    improvise: [lite, command],
+    assess_business: [large, command]
+  };
+  let count = 0;
+  for (const [job, choices] of Object.entries(preferences)) {
+    const name = choices.find(x => available.has(x));
+    if (!name) continue;
+    draft.routes[job] = name;
+    count++;
+  }
+  if (!count) return toast('Включите модель с ключом у Cohere, Groq, Google или AnyModel.', 'warn');
+  renderCustom();
+  markDirty();
+  toast(`Подобрано назначений — ${count} из 6. Проверьте выбор и нажмите «Сохранить».`, 'ok');
+}
+
 function routeControls() {
   const models = routeModels();
   return jobs.map(([task,title]) => {
@@ -273,6 +301,8 @@ async function settingsPage(host) {
       <button id="c-add" class="sm">Добавить</button></details></div>
   <div class="card"><details><summary>Модели для разных задач</summary>
     <p class="small muted">Укажите предпочтения для режима с ИИ. Если модель выключена, недоступна или нет ключа, игра выбирает из подключённых моделей. Назначение не включает платный доступ. Часть оценок выполняют встроенные правила.</p>
+    <button class="sm" id="suggest-routes">Подобрать по ролям</button>
+    <p class="small muted">Для шести задач подберём модели из уже включённых. Оценку общения оставим как есть. Тариф и режим игры сохранятся.</p>
     <div class="task-routes" id="task-routes"></div></details></div>
   <div class="card"><h2>Скорость и расходы</h2>
     <label class="check"><input type="checkbox" id="paid" ${draft.paid_ok ? 'checked' : ''}><span>Разрешить платные модели<small>Пока галочки нет, модели с пометкой «платная» выключены. Расход по остальным ключам зависит от тарифа. Проверьте ограничения в личном кабинете сервиса.</small></span></label>
@@ -286,6 +316,7 @@ async function settingsPage(host) {
   renderServices();
   renderCustom();
   $('#mode').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; draft.mode = b.dataset.mode; document.querySelectorAll('#mode .opt').forEach(x => x.classList.toggle('on', x === b)); markDirty(); };
+  $('#suggest-routes').onclick = suggestRoutes;
   $('#allow-lookup').onchange = e => { draft.allow_lookup = e.target.checked; markDirty(); };
   $('#paid').onchange = e => { draft.paid_ok = e.target.checked; markDirty(); renderServices(); };
   $('#par').oninput = e => { draft.parallel = +e.target.value; $('#parv').textContent = e.target.value; markDirty(); };

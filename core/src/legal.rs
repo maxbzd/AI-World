@@ -142,6 +142,11 @@ pub fn relocation_cost(pack: &Pack, r: &Resident, dest: &crate::pack::CityCfg, t
     ((ticket + mover + rent) * 100.0 * infl).round() as i64
 }
 
+pub(crate) fn researched(knowledge: &[String], country: &str) -> bool {
+    let suffix = format!(" ({country})");
+    knowledge.iter().any(|k| k.split_once(": ").is_some_and(|(title, _)| title.ends_with(&suffix)))
+}
+
 /// The next thing to do about a decided move, worked out by the law (never by a model): study the
 /// country, get a visa, find a job offer, learn the language, save, apply for the residence route, move.
 pub fn next_step(pack: &Pack, r: &Resident, city: &str, t: SimTime) -> Option<crate::mind::MovePlanView> {
@@ -164,6 +169,10 @@ pub fn next_step(pack: &Pack, r: &Resident, city: &str, t: SimTime) -> Option<cr
     }
     match right_to_enter(pack, r, &country, t) {
         Right::Closed => Some(mk(format!("The border to {cname} is closed to you now, so this move cannot happen. Drop the plan or pick another city."), Some(Primitive::DropMovePlan), true)),
+        Right::Unknown if researched(&r.knowledge, &country) => Some(mk(
+            format!("Research found no entry rules for your passport in {cname}. Choose another destination."),
+            Some(Primitive::DropMovePlan), true,
+        )),
         Right::Unknown => Some(mk(format!("Nothing is known about entry rules for {cname}. Research it first."), Some(Primitive::Research { country }), false)),
         Right::Citizen | Right::Permit { .. } => Some(may_move_now("You have the right to live there.")),
         Right::NeedVisa { fee_uah, .. } => Some(mk(format!("{cname} needs a visa for your passport (fee {fee_uah:.0} UAH). Apply for it."), Some(Primitive::ApplyVisa { country }), false)),
@@ -171,7 +180,7 @@ pub fn next_step(pack: &Pack, r: &Resident, city: &str, t: SimTime) -> Option<cr
             if work {
                 return Some(may_move_now(&format!("You can stay {days} days at a time and work there without a permit.")));
             }
-            if !r.knowledge.iter().any(|k| k.contains(&format!("({country})"))) {
+            if !researched(&r.knowledge, &country) {
                 return Some(mk(format!("You may enter {cname} for up to {days} days but not work. To live there you need a residence route. Research the country to learn the routes."), Some(Primitive::Research { country }), false));
             }
             // Routes you could take to stay and work: the strongest first.
@@ -242,7 +251,17 @@ pub fn destinations(pack: &Pack, r: &Resident, t: SimTime, limit: usize) -> Vec<
                 Right::Unknown => ("unknown", false, "rules unknown".to_string()),
             };
             let k = pack.country(&c.country);
-            let routes: Vec<String> = pack.residence_paths(&r.citizenship, &c.country, t).iter().filter(|p| p.kind != "citizenship").take(3).map(|p| p.id.clone()).collect();
+            let paths = pack.residence_paths(&r.citizenship, &c.country, t);
+            let can_apply = entry != "permit" && r.cases.iter().filter(|x| x.open).count() < 2
+                && !r.cases.iter().any(|x| x.open && x.country == c.country);
+            let mut routes = Vec::new();
+            let mut eligible_routes = Vec::new();
+            for path in paths.into_iter().filter(|p| p.kind != "citizenship").take(3) {
+                routes.push(path.id.clone());
+                if can_apply && unmet(path, r, r.cash_minor, t).is_empty() {
+                    eligible_routes.push(path.id.clone());
+                }
+            }
             let route = pack.route(&r.city, &c.id).map(|x| format!("{:.0}h, about {:.0} UAH", x.hours, x.price_uah_2019)).unwrap_or_else(|| "no direct route known".into());
             crate::mind::DestinationView {
                 city: c.id.clone(),
@@ -252,6 +271,8 @@ pub fn destinations(pack: &Pack, r: &Resident, t: SimTime, limit: usize) -> Vec<
                 entry: entry.to_string(),
                 can_relocate,
                 routes,
+                eligible_routes,
+                has_offer: r.offer.as_ref().is_some_and(|o| o.country == c.country && o.until > t),
                 summary: format!(
                     "{line}; travel {route}; costs {:.0}% and wages {:.0}% of Kyiv",
                     k.map(|k| k.price_level * 100.0).unwrap_or(100.0),
@@ -404,6 +425,9 @@ mod tests {
         r.languages.insert("de".into(), 0.6);
         r.offer = Some(ForeignOffer { country: "DE".into(), until: t.plus_days(60), wage_factor: 1.0 });
         assert!(unmet(path, &r, r.cash_minor, t).is_empty());
+        let places = destinations(&p, &r, t, 8);
+        assert!(places.iter().any(|d| d.has_offer && d.eligible_routes.contains(&path.id)));
+        assert!(places.iter().filter(|d| d.country != "DE").all(|d| !d.has_offer));
     }
 
     #[test]
@@ -426,6 +450,7 @@ mod tests {
         let by = |id: &str| d.iter().find(|x| x.city == id).unwrap_or_else(|| panic!("{id} missing in {d:?}"));
         assert_eq!(by("warsaw").entry, "visitor");
         assert_eq!(by("london").entry, "need_visa");
+        assert!(by("berlin").eligible_routes.is_empty());
         assert!(by("berlin").routes.contains(&"de_blue_card".to_string()));
         assert!(d.iter().all(|x| x.city != "kyiv"), "the home city is not a destination");
         assert!(d.iter().filter(|x| x.country == "UA").count() == 1, "one city per country: Lviv stands for Ukraine");
@@ -441,6 +466,17 @@ mod tests {
 
     fn real_pack() -> Pack {
         Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap()
+    }
+
+    #[test]
+    fn missing_entry_rule_does_not_loop_forever() {
+        let p = real_pack();
+        let t = SimTime::from_ymd(2019, 6, 1);
+        let mut r = ukrainian();
+        r.citizenship = "XX".into();
+        assert_eq!(next_step(&p, &r, "berlin", t).unwrap().action, Some(Primitive::Research { country: "DE".into() }));
+        r.knowledge.push(describe(&p, &r, "DE", t));
+        assert_eq!(next_step(&p, &r, "berlin", t).unwrap().action, Some(Primitive::DropMovePlan));
     }
 
     #[test]

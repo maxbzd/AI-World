@@ -737,7 +737,15 @@ impl Sim {
     fn full_view(&self, id: ResidentId, t: SimTime) -> crate::mind::ResidentView {
         let mut view = self.world.view(id, t);
         crate::beliefs::inform(&self.world.residents[&id], &mut view);
-        let portrait = self.world.residents[&id].portrait.as_ref();
+        let me = &self.world.residents[&id];
+        let income = crate::bank::net_income(me, self.pack.world.demographics.net_wage_ratio, self.pack.inflation_at(t));
+        let payment = crate::bank::annuity(3_000_000, crate::bank::CONSUMER_APR, 12);
+        view.options = Some(crate::mind::DecisionOptions {
+            can_ask_raise: crate::judge::raise_block(me, t).is_none() && me.wage_minor < crate::judge::wage_cap(&self.pack, me),
+            can_buy_home: !me.owns_home && me.city == self.pack.world.home_city && self.pack.district(&me.district).is_some(),
+            can_borrow_30k: crate::bank::refusal(me, t, income, payment, 0.4).is_none(),
+        });
+        let portrait = me.portrait.as_ref();
         let empty = crate::agenda::Agenda::default();
         let agenda = self.world.agendas.get(&id).unwrap_or(&empty);
         view.recalled = agenda.recall(&view, portrait.map_or(&[], |p| p.memories.as_slice()), t);

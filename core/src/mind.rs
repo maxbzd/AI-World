@@ -92,6 +92,11 @@ pub struct DestinationView {
     pub can_relocate: bool,
     /// Residence route ids open to this resident.
     pub routes: Vec<String>,
+    /// Subset for which the resident currently meets the requirements.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub eligible_routes: Vec<String>,
+    #[serde(default)]
+    pub has_offer: bool,
     pub summary: String,
 }
 
@@ -163,7 +168,17 @@ pub struct FundingView {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct DecisionOptions {
+    pub can_ask_raise: bool,
+    pub can_buy_home: bool,
+    pub can_borrow_30k: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ResidentView {
+    /// Known constraints at decision time. Execution still checks the current state independently.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub options: Option<DecisionOptions>,
     /// None: off. Empty: may ask. Non-empty: final pass with the results in recalled.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lookup: Option<String>,
@@ -694,6 +709,7 @@ impl Brain {
 /// A made-up resident for a test question: checks that a key and a model work, and how fast.
 pub fn sample_view() -> ResidentView {
     ResidentView {
+        options: None,
         lookup: None,
         society: Default::default(),
         projects: vec![],
