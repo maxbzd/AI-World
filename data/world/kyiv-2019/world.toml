@@ -10,12 +10,18 @@ name = "kyiv-2019"
 start = "2019-01-01"
 currency = "UAH"
 
-# Price level on 1 January of each year, base 2019 = 1.0. PLACEHOLDER.
+# Price level on 1 January of each year, base 2019 = 1.0, chained from Ukrainian CPI December-on-December
+# (4.1% 2019, 5.0% 2020, 10.0% 2021, 26.6% 2022, 5.1% 2023, 12.0% 2024, 8.0% 2025; index.minfin.com.ua, NBU).
+# 2026 uses the 11.8% reading (confidence 0.5). Source table: data/world/research/duet-round2/block1-indices-2019-2025.csv.
 [inflation]
-2019 = 1.00
-2020 = 1.04
-2021 = 1.09
-2022 = 1.20
+2019 = 1.000
+2020 = 1.041
+2021 = 1.093
+2022 = 1.202
+2023 = 1.522
+2024 = 1.600
+2025 = 1.792
+2026 = 1.935
 
 [demographics]
 # Founding population is adults only for now; children and births come with the family model.

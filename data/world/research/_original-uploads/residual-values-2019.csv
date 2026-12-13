@@ -1,0 +1,82 @@
+город_или_страна,показатель,значение,единица,год,URL,уверенность,формула
+США,"Остаточная стоимость, все машины, 3 года",61.8,% от цены новой,2019,https://electrek.co/2019/06/17/tesla-holds-value-better-than-average-car-study/,0.6,"100 − 38,2 (средняя потеря iSeeCars, июнь 2019)"
+США,"Остаточная стоимость, все машины, 5 лет (модели 2014 года, продажи янв–окт 2019)",50.4,% от цены новой,2019,https://247wallst.com/special-report/2019/12/17/cars-that-keep-their-value-the-longest/,0.6,"100 − 49,6 (iSeeCars)"
+США,"Остаточная стоимость, все машины модели 2019 года, 5 лет, прогноз KBB",39,% от цены новой,2019,https://mediaroom.kbb.com/2019-01-23-Kelley-Blue-Book-Names-2019-Best-Resale-Value-Award-Winners,0.6,
+США,"Остаточная стоимость, класс компакт (Honda Civic), 5 лет",55.8,% от цены новой,2019,https://247wallst.com/special-report/2019/12/17/cars-that-keep-their-value-the-longest/,0.6,"100 − 44,2 (iSeeCars)"
+США,"Остаточная стоимость, класс семейный (VW Passat), 3 года",56.8,% от цены новой,2020,https://www.iseecars.com/best-used-car-bargains-2019-study,0.3,"100 − 43,2 (iSeeCars: модели 2017 года, продажи янв–июн 2020)"
+США,"Остаточная стоимость, класс семейный (VW Passat), 3 года",49.3,% от цены новой,2018,https://www.autoremarketing.com/ar/analysis/bmw-luxury-models-top-bargain-list-high-depreciating-used-cars-after-3-years/,0.3,"100 − 50,7 (iSeeCars, 11.06.2018)"
+США,"Остаточная стоимость, класс премиум (BMW 3), 3 года",46.6,% от цены новой,2020,https://www.iseecars.com/best-used-car-bargains-2019-study,0.3,"100 − 53,4 (iSeeCars, продажи 2020)"
+США,"Остаточная стоимость, класс премиум (BMW 3), 3 года",50.2,% от цены новой,2018,https://www.autoremarketing.com/ar/analysis/bmw-luxury-models-top-bargain-list-high-depreciating-used-cars-after-3-years/,0.3,"100 − 49,8 (iSeeCars, 11.06.2018)"
+США,"Остаточная стоимость, класс премиум (Audi A4), 3 года",49.0,% от цены новой,2020,https://www.iseecars.com/best-used-car-bargains-2019-study,0.3,"100 − 51,0"
+США,"Остаточная стоимость, класс премиум (Audi A6), 3 года",44.2,% от цены новой,2020,https://www.iseecars.com/best-used-car-bargains-2019-study,0.3,"100 − 55,8"
+США,"Остаточная стоимость, класс мини, 3 и 8 лет",не найдено,,2019,,0,
+США,"Остаточная стоимость, класс компакт, 3 года",не найдено,,2019,,0,
+США,"Остаточная стоимость, класс фургон, 3 и 8 лет",не найдено,,2019,,0,
+США,"Остаточная стоимость, все классы, 8 лет",не найдено,,2019,,0,
+Великобритания,"Остаточная стоимость, класс мини (Kia Picanto 1.0 Wave), 3 года, прогноз HPI",47.1,% от цены новой,2019,https://www.home.hpicheck.com/blog/2019/04/15/,0.6,
+Великобритания,"Остаточная стоимость, класс мини (Toyota Aygo, Skoda Citigo), 3 года, прогноз HPI",около 40,% от цены новой,2019,https://www.home.hpicheck.com/blog/2019/04/15/,0.6,
+Великобритания,"Остаточная стоимость, класс мини (Peugeot 108 1.0 Allure), 3 года, прогноз HPI",31.4,% от цены новой,2019,https://www.home.hpicheck.com/blog/2019/04/15/,0.6,
+Великобритания,"Остаточная стоимость, класс компакт (Toyota Prius), 3 года, прогноз HPI",до 60,% от цены новой,2019,https://www.home.hpicheck.com/blog/2019/04/15/,0.6,
+Великобритания,"Остаточная стоимость, класс компакт (Fiat Tipo, Peugeot 308, Skoda Rapid), 3 года, прогноз HPI",около 25,% от цены новой,2019,https://www.home.hpicheck.com/blog/2019/04/15/,0.6,100 − «около трёх четвертей» потери
+Великобритания,"Остаточная стоимость, классы семейный, премиум, фургон; 8 лет",не найдено,,2019,,0,
+Польша,"Остаточная стоимость, класс мини (Toyota Aygo), 3 года / 60 тыс. км, Eurotax",61.4,% от цены новой,2019,https://www.auto-swiat.pl/uzywane/co-warto-kupic/te-samochody-traca-najmniej-na-wartosci/hb8lsbj,0.6,"100 − 38,6"
+Польша,"Остаточная стоимость, класс семейный (сегмент D: Mercedes C, Peugeot 508), 3 года, Eurotax",около 52,% от цены новой,2019,https://www.auto-swiat.pl/uzywane/co-warto-kupic/te-samochody-traca-najmniej-na-wartosci/hb8lsbj,0.6,100 − «около 48»
+Польша,"Остаточная стоимость, класс премиум (высший класс), 3 года, Eurotax",51–55,% от цены новой,2019,https://www.auto-swiat.pl/uzywane/co-warto-kupic/te-samochody-traca-najmniej-na-wartosci/hb8lsbj,0.6,100 − «от 45 до почти 49»
+Польша,"Остаточная стоимость, класс мини (Kia Picanto), 3 года / 60 тыс. км, Info-Ekspert",65.1,% от цены новой,2022,https://www.auto-swiat.pl/uzywane/jakie-samochody-traca-najmniej-na-wartosci-sprawdzilismy-ile-jestes-w-plecy-na-ponad/5k7pt83,0.3,"100 − 34,9"
+Польша,"Остаточная стоимость, класс мини (VW up!), 3 года, Info-Ekspert",64.5,% от цены новой,2022,https://www.auto-swiat.pl/uzywane/jakie-samochody-traca-najmniej-na-wartosci-sprawdzilismy-ile-jestes-w-plecy-na-ponad/5k7pt83,0.3,"100 − 35,5"
+Польша,"Остаточная стоимость, класс мини (Toyota Aygo), 3 года, Info-Ekspert",67.2,% от цены новой,2022,https://www.auto-swiat.pl/uzywane/jakie-samochody-traca-najmniej-na-wartosci-sprawdzilismy-ile-jestes-w-plecy-na-ponad/5k7pt83,0.3,"100 − 32,8"
+Польша,"Остаточная стоимость, класс компакт (Toyota Corolla), 3 года, Info-Ekspert",72.9,% от цены новой,2022,https://www.auto-swiat.pl/uzywane/jakie-samochody-traca-najmniej-na-wartosci-sprawdzilismy-ile-jestes-w-plecy-na-ponad/5k7pt83,0.3,"100 − 27,1"
+Польша,"Остаточная стоимость, класс компакт (VW Golf), 3 года, Info-Ekspert",68.1,% от цены новой,2022,https://www.auto-swiat.pl/uzywane/jakie-samochody-traca-najmniej-na-wartosci-sprawdzilismy-ile-jestes-w-plecy-na-ponad/5k7pt83,0.3,"100 − 31,9"
+Польша,"Остаточная стоимость, класс компакт (Ford Focus), 3 года, Info-Ekspert",66.0,% от цены новой,2022,https://www.auto-swiat.pl/uzywane/jakie-samochody-traca-najmniej-na-wartosci-sprawdzilismy-ile-jestes-w-plecy-na-ponad/5k7pt83,0.3,100 − 34
+Польша,"Остаточная стоимость, класс семейный (VW Passat), 3 года, Info-Ekspert",65.9,% от цены новой,2022,https://www.auto-swiat.pl/uzywane/jakie-samochody-traca-najmniej-na-wartosci-sprawdzilismy-ile-jestes-w-plecy-na-ponad/5k7pt83,0.3,"100 − 34,1"
+Польша,"Остаточная стоимость, класс премиум (BMW 3), 3 года, Info-Ekspert",65.4,% от цены новой,2022,https://www.auto-swiat.pl/uzywane/jakie-samochody-traca-najmniej-na-wartosci-sprawdzilismy-ile-jestes-w-plecy-na-ponad/5k7pt83,0.3,"100 − 34,6"
+Польша,"Остаточная стоимость, класс премиум (Audi A4), 3 года, Info-Ekspert",64.8,% от цены новой,2022,https://www.auto-swiat.pl/uzywane/jakie-samochody-traca-najmniej-na-wartosci-sprawdzilismy-ile-jestes-w-plecy-na-ponad/5k7pt83,0.3,"100 − 35,2"
+Польша,"Остаточная стоимость, класс премиум (Audi A6), 3 года, Info-Ekspert",66.2,% от цены новой,2022,https://www.auto-swiat.pl/uzywane/jakie-samochody-traca-najmniej-na-wartosci-sprawdzilismy-ile-jestes-w-plecy-na-ponad/5k7pt83,0.3,"100 − 33,8"
+Польша,"Остаточная стоимость, класс компакт и фургон, 3 года; все классы 8 лет",не найдено,,2019,,0,
+Германия,"Остаточная стоимость, все машины, бензин, 3 года, DAT",57.0,% от прейскурантной цены новой,2019,https://www.fuhrpark.de/sites/default/files/2019-08/DAT_Diesel-Barometer_Juli19_Bestand_1.pdf,0.6,
+Германия,"Остаточная стоимость, все машины, дизель, 3 года, DAT",52.4,% от прейскурантной цены новой,2019,https://www.fuhrpark.de/sites/default/files/2019-08/DAT_Diesel-Barometer_Juli19_Bestand_1.pdf,0.6,
+Германия,"Остаточная стоимость, все машины, 1 год, ADAC",75–80,% от цены новой,без даты,https://www.adac.de/fahrzeugwelt/faq/faq-auto/neuwagen-und-wertverlust/,0.3,100 − «20–25%»
+Германия,"Остаточная стоимость, все машины, 3 года, ADAC",от 50,% от цены новой,без даты,https://www.adac.de/fahrzeugwelt/faq/faq-auto/neuwagen-und-wertverlust/,0.3,100 − «до 50%»
+Германия,"Остаточная стоимость, класс семейный (Mittelklasse), 1 год, калькулятор Stiftung Mercator",75,% от цены новой,2020,https://www.bundestag.de/resource/blob/698462/7d7dcf5e73b867b7c49b3e7bb2794eec/WD-5-024-20-pdf.pdf,0.3,100 − 25
+Германия,"Остаточная стоимость, класс семейный (Mittelklasse), 3 года, калькулятор Stiftung Mercator",50,% от цены новой,2020,https://www.bundestag.de/resource/blob/698462/7d7dcf5e73b867b7c49b3e7bb2794eec/WD-5-024-20-pdf.pdf,0.3,100 − (25 + 15 + 10)
+Германия,"Остаточная стоимость, класс семейный (Mittelklasse), 5 лет, калькулятор Stiftung Mercator",40,% от цены новой,2020,https://www.bundestag.de/resource/blob/698462/7d7dcf5e73b867b7c49b3e7bb2794eec/WD-5-024-20-pdf.pdf,0.3,100 − (25 + 15 + 10 + 5 + 5)
+Германия,"Остаточная стоимость, класс семейный (Mittelklasse), 8 лет, калькулятор Stiftung Mercator",25,% от цены новой,2020,https://www.bundestag.de/resource/blob/698462/7d7dcf5e73b867b7c49b3e7bb2794eec/WD-5-024-20-pdf.pdf,0.3,100 − (25 + 15 + 10 + 5 × 5)
+Германия,"Остаточная стоимость, класс мини (VW up! 1.0 high up!), 5 лет / 75 тыс. км, ADAC",26.1,% от цены новой,2019,https://foes.de/publikationen/2019/2019-12_FOES_Autovergleich.pdf,0.3,1 − 166 €/мес × 60 / 13 475 €
+Германия,"Остаточная стоимость, класс компакт (VW Golf 1.5 TSI DSG), 5 лет / 75 тыс. км, ADAC",22.8,% от цены новой,2019,https://foes.de/publikationen/2019/2019-12_FOES_Autovergleich.pdf,0.3,1 − 364 €/мес × 60 / 28 295 €
+Германия,"Остаточная стоимость, класс премиум (BMW 335d Gran Turismo), 5 лет / 75 тыс. км, ADAC",29.5,% от цены новой,2019,https://foes.de/publikationen/2019/2019-12_FOES_Autovergleich.pdf,0.3,1 − 720 €/мес × 60 / 61 250 €
+Германия,"Остаточная стоимость, класс фургон; все классы 8 лет по оценщикам",не найдено,,2019,,0,
+Япония,"Остаточная стоимость, класс компакт (Toyota Aqua), 1 год",58.8,% от цены новой,2019,https://bestcarweb.jp/feature/column/59149,0.6,данные на январь 2019
+Япония,"Остаточная стоимость, класс компакт (Nissan Note e-POWER), 1 год",64.7,% от цены новой,2019,https://bestcarweb.jp/feature/column/59149,0.6,
+Япония,"Остаточная стоимость, класс компакт (Nissan Note e-POWER), 3 года",60.3,% от цены новой,2019,https://bestcarweb.jp/feature/column/59149,0.6,
+Япония,"Остаточная стоимость, класс компакт (Toyota Prius), возраст не указан",69.9,% от цены новой,2019,https://bestcarweb.jp/feature/column/59149,0.3,
+Япония,"Остаточная стоимость, класс семейный, минивэн (Toyota Vellfire), 1 год",79.7,% от цены новой,2019,https://bestcarweb.jp/feature/column/59149,0.6,
+Япония,"Остаточная стоимость, класс семейный, минивэн (Toyota Vellfire), 5 лет",55–60,% от цены новой,2019,https://bestcarweb.jp/feature/column/59149,0.6,
+Япония,"Остаточная стоимость, классы мини, премиум, фургон; 8 лет",не найдено,,2019,,0,
+Украина,"Остаточная стоимость, все классы",не найдено,,2019,,0,
+Киев (Украина),Средняя цена б/у Daewoo Lanos по объявлениям AUTO.RIA (год выпуска не указан),85897,грн,2019,https://texty.org.ua/fragments/96717/Shukajut_audi_bachat_cinu_zitkhajut_i_kupujut-96717/,0.6,статья 25.09.2019
+Киев (Украина),Средняя цена б/у Audi A6 по объявлениям AUTO.RIA (год выпуска не указан),202123,грн,2019,https://texty.org.ua/fragments/96717/Shukajut_audi_bachat_cinu_zitkhajut_i_kupujut-96717/,0.6,статья 25.09.2019
+Киев (Украина),Цена новой Toyota Camry,898300,грн,2019,https://texty.org.ua/fragments/96717/Shukajut_audi_bachat_cinu_zitkhajut_i_kupujut-96717/,0.6,статья 25.09.2019
+Киев (Украина),"Цена б/у Skoda Octavia A7, Renault Logan, Toyota Camry 2012–2016 по объявлениям 2019",не найдено,,2019,,0,
+Токио,ТО и ремонт в год,не найдено,,2019,,0,
+Токио,"Добровольная страховка в год, компакт (средняя по Японии)",55000,иен,2025,https://www.sompo-direct.co.jp/otona/oshiete/tips/car-cost-annual.html,0.3,
+Токио,"Добровольная страховка в год, обычная легковая (средняя по Японии)",75000,иен,2025,https://www.sompo-direct.co.jp/otona/oshiete/tips/car-cost-annual.html,0.3,
+Токио,"Добровольная страховка в год, 2019",не найдено,,2019,,0,
+Токио,"Техосмотр (сякэн) в пересчёте на год, компакт",22500,иен,без даты,https://www.sompo-direct.co.jp/otona/oshiete/tips/car-cost-annual.html,0.3,около 45 000 иен раз в 2 года / 2
+Лиссабон,"ТО в год, 2019",не найдено,,2019,,0,
+Варшава,"Аренда 1-комнатной, Śródmieście, 2019",не найдено,,2019,,0,
+Варшава,"Аренда 1-комнатной, окраина, 2019",не найдено,,2019,,0,
+Берлин,"Медианная запрашиваемая аренда, Mitte (центр), все размеры",13.42,€/м² в месяц без отопления,2019,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.6,
+Берлин,"Медианная запрашиваемая аренда, Marzahn-Hellersdorf (окраина), все размеры",7.89,€/м² в месяц без отопления,2019,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.6,
+Берлин,"Аренда 1-комнатной 40 м², центр (Mitte), расчёт",536.8,€/мес без отопления,2019,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.3,"13,42 €/м² × 40 м²"
+Берлин,"Аренда 1-комнатной 40 м², окраина (Marzahn-Hellersdorf), расчёт",315.6,€/мес без отопления,2019,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.3,"7,89 €/м² × 40 м²"
+Нью-Йорк,Налог с продаж штата Нью-Йорк (касается и машин),4,%,2015,https://www.nysac.org/media/le0kbcmm/2019-nysac-sales-tax-report.pdf,0.3,ставки на 01.12.2015
+Нью-Йорк,"Налог с продаж в городе Нью-Йорк, итого",8.875,%,2015,https://www.nysac.org/media/le0kbcmm/2019-nysac-sales-tax-report.pdf,0.3,"4 (штат) + 4,5 (город) + 0,375 (MCTD)"
+Нью-Йорк,"Налог с продаж в городе Нью-Йорк, итого (Publication 718)",8.875,%,2025,https://www.tax.ny.gov/pdf/publications/sales/pub718.pdf,0.3,8⅞% в публикации от 01.03.2025
+Нью-Йорк,Сбор MCTD при регистрации машины,25,$ в год,без даты,https://dmv.ny.gov/registration/estimate-registration-fees-and-taxes,0.3,$50 за 2 года
+Сан-Франциско,Налог с продаж штата Калифорния (часть штата),6.0,%,2019,https://cdtfa.ca.gov/taxes-and-fees/sales-use-tax-rates-history.htm,0.9,действует с 01.01.2017
+Сан-Франциско,Минимальная ставка налога с продаж и использования в Калифорнии (без районных налогов),7.25,%,2019,https://cdtfa.ca.gov/taxes-and-fees/Archive-Rates-07-1-2019-12-31-2019.pdf,0.9,июль–декабрь 2019
+Сан-Франциско,"Налог с продаж и использования в Сан-Франциско, итого (машина платит по адресу регистрации)",8.5,%,2019,https://cdtfa.ca.gov/taxes-and-fees/Archive-Rates-07-1-2019-12-31-2019.pdf,0.9,июль–декабрь 2019
+Сан-Франциско,Ежегодный сбор VLF в Калифорнии,0.65,% от стоимости машины в год,без даты,https://dmv.ca.gov/portal/vehicle-registration/registration-fees/,0.6,
+Сан-Франциско,Регистрационный сбор DMV,65,$ в год,без даты,https://www.dmv.ca.gov/portal/driver-education-and-safety/educational-materials/fast-facts/registration-related-fees-ffvr-34/,0.3,
+Сан-Франциско,Сбор CHP,29,$ в год,без даты,https://www.dmv.ca.gov/portal/driver-education-and-safety/educational-materials/fast-facts/registration-related-fees-ffvr-34/,0.3,
+Сан-Франциско,"Сбор TIF, машина $25 000–34 999",112,$ в год,без даты,https://www.dmv.ca.gov/portal/driver-education-and-safety/educational-materials/fast-facts/registration-related-fees-ffvr-34/,0.3,
