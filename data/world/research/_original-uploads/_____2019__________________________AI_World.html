@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Киев 2019 — реализм первого месяца AI World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f8; --surface:#fff; --surface2:#eef2f5; --ink:#14202b; --muted:#5b6b7a;
+  --line:#d7e0e7; --accent:#175f9e; --accent-soft:#e3eef7;
+  --bad:#b42318; --bad-bg:#fdecea; --ok:#16703c; --ok-bg:#e6f4ea;
+  --warn:#8a5a00; --warn-bg:#fff3d6; --none:#5b6b7a; --none-bg:#e9eef2;
+  --bar:#175f9e; --bar-sim:#d64541; --bar-real:#2e8b57;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e151c;--surface:#16212c;--surface2:#1c2a38;--ink:#e8eff5;--muted:#9db0c0;--line:#2b3d4e;--accent:#6db3e8;--accent-soft:#1d3448;--bad:#ff9a8f;--bad-bg:#3a1f1c;--ok:#7fd6a4;--ok-bg:#173326;--warn:#ffd27a;--warn-bg:#3a2f14;--none:#9db0c0;--none-bg:#223140;--bar:#6db3e8;--bar-sim:#ff7a6e;--bar-real:#5ec98d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:var(--accent);text-underline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
+.mono{font-family:"IBM Plex Mono",monospace}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.12;margin:6px 0 10px;letter-spacing:-.02em}
+h2{font-size:22px;margin:38px 0 6px;letter-spacing:-.01em}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:8px 0}
+.lede{font-size:17px;color:var(--muted);max-width:760px}
+.meta{font-size:13px;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;margin:16px 0}
+.verdict{border-left:4px solid var(--bad);background:var(--surface);padding:14px 16px;border-radius:0 12px 12px 0;margin:18px 0}
+.verdict strong{font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .n{font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:600;line-height:1.1}
+.kpi .l{font-size:13px;color:var(--muted);margin-top:4px}
+.kpi.bad .n{color:var(--bad)} .kpi.ok .n{color:var(--ok)}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
+button{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(prefers-color-scheme:dark){button[aria-pressed="true"]{color:#0e151c}}
+button.primary{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.table{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.thead,.row{display:grid;grid-template-columns:1.15fr 1.35fr .95fr 1.1fr;gap:14px;padding:13px 16px}
+.thead{background:var(--surface2);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.row{border-top:1px solid var(--line);font-size:14.5px;align-items:start}
+.row .sim{font-weight:600}
+.row small{color:var(--muted);display:block;margin-top:3px;font-size:13px}.row>div{min-width:0;overflow-wrap:anywhere}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin-bottom:5px}
+.b-bad{background:var(--bad-bg);color:var(--bad)} .b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-warn{background:var(--warn-bg);color:var(--warn)} .b-none{background:var(--none-bg);color:var(--none)}
+@media(max-width:820px){
+  .thead{display:none}
+  .row{grid-template-columns:1fr;gap:7px;padding:15px 16px}
+  .row>div::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.grid2>*{min-width:0}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
+.card h3{margin-top:0}
+.bars{margin:12px 0 4px}
+.bar-row{display:grid;grid-template-columns:190px 1fr 92px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.bar-track{background:var(--surface2);border-radius:6px;height:18px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;background:var(--bar)}
+.bar-fill.sim{background:var(--bar-sim)} .bar-fill.real{background:var(--bar-real)}
+.bar-val{font-family:"IBM Plex Mono",monospace;text-align:right;font-size:12.5px}
+@media(max-width:560px){.bar-row{grid-template-columns:118px 1fr 78px;font-size:12px}}
+ul{margin:8px 0;padding-left:20px} li{margin:5px 0}
+.num{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
+.note{font-size:13.5px;color:var(--muted)}
+.src{font-size:13.5px}
+.src li{margin:8px 0;overflow-wrap:anywhere}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin:10px 0}
+summary{min-height:40px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+table.mini{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0;table-layout:fixed}table.mini td,table.mini th{overflow-wrap:anywhere}
+table.mini th,table.mini td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+table.mini th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:640px){table.mini{font-size:13px}table.mini th,table.mini td{padding:7px 4px}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<p class="note" style="margin:0">AI World · месяц 1 · 40 жителей · Киев, январь 2019 · сверка с официальной статистикой 2019 года</p>
+<h1>Реализм первого месяца: где симуляция далека от Киева-2019</h1>
+<p class="lede">Главная проблема — не зарплаты и не пенсии, а <b>аренда</b>. Вторая — болезни: 10 случаев в один день вместо ожидаемых ~0,3–1 за месяц. А вот нули по бракам, рождениям и разводам — это как раз реалистично.</p>
+
+<div class="verdict"><strong>Короткий вывод.</strong> Аренда в симуляции (9 774–13 777 грн/мес) в 1,3–1,8 раза выше средней киевской однушки (7 538 грн, Укрстат) и составляет 62–87% средней киевской зарплаты против реальных 47,8%. Для пенсионеров это 2,7–2,9 средней киевской пенсии. Отсюда и дефицит у 20 из 40 жителей. Еда одного человека (3 948 грн) — ~2,2× минимальной продуктовой корзины. Болезни завышены в ~10–30 раз. Всё остальное либо в норме, либо для этого вообще нет официального бенчмарка.</div>
+
+<div class="kpis">
+  <div class="kpi bad"><div class="n">1,3–1,8×</div><div class="l">аренда в симуляции vs средняя однушка в Киеве, 7 538 грн (Укрстат, 2019)</div></div>
+  <div class="kpi bad"><div class="n">~2,2×</div><div class="l">еда одного жителя, 3 948 грн, vs минимальная корзина ~1 767 грн</div></div>
+  <div class="kpi bad"><div class="n">10–30×</div><div class="l">болезни: 10 за месяц vs ожидаемые ~0,3–1 ОРВИ на 40 взрослых</div></div>
+  <div class="kpi ok"><div class="n">0,03</div><div class="l">ожидаемых браков на 40 человек за месяц — ноль в симуляции в норме</div></div>
+</div>
+
+<div class="meta"><b>Как читать.</b> Ожидаемое на 40 человек за месяц = годовой показатель ÷ 12 × 40. Значение 0,03 означает «один случай примерно раз в 33 месяца для группы из 40» — то есть ноль в первом месяце ожидаем. Все числа — в исходных единицах и валюте, с годом. «Derived / производное» — расчёт из опубликованной цифры, а не сама опубликованная цифра. Все источники прочитаны по индексу (текст PDF и результаты поиска, декабрь 2026), а не проверены вживую в браузере.</div>
+
+<h2>Главная таблица: симуляция → реальность → насколько мы далеки</h2>
+<div class="toolbar" role="group" aria-label="Фильтр по вердикту">
+  <button data-f="all" aria-pressed="true">Все строки</button>
+  <button data-f="bad" aria-pressed="false">Далеко от реальности</button>
+  <button data-f="ok" aria-pressed="false">В норме / на грани</button>
+  <button data-f="none" aria-pressed="false">Нет бенчмарка</button>
+  <span style="flex:1"></span>
+  <button class="primary" id="csvBtn">Скачать CSV</button>
+  <button class="primary" id="mdBtn">Копировать markdown</button>
+</div>
+
+<div class="table" id="mainTable">
+  <div class="thead"><div>Показатель в симуляции</div><div>Показатель в реальности (2019)</div><div>Источник</div><div>Насколько мы далеки</div></div>
+</div>
+<p class="note" id="rowCount"></p>
+
+<h2>Деньги: аренда съедает всё</h2>
+<div class="card">
+  <h3>Аренда vs доходы, грн/мес</h3>
+  <div class="bars" id="rentBars"></div>
+  <p class="note">Средняя зарплата Киева 2019 — 15 776 грн gross (январь — 13 721, декабрь — 18 869); net ≈ 12 700 грн (производное: минус НДФЛ 18% + военный сбор 1,5%). Средняя однушка — 7 538 грн = 47,8% средней gross-зарплаты, 54,9% январской, ~59% net (производное). Аренда уборщицы одна — 2,4× её net-зарплаты: в реальности человек с таким доходом так не снимает, аренда в симуляции задана как для зарабатывающих выше среднего.</p>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Зарплата уборщицы: низкая, но правдоподобная</h3>
+    <p>Net <span class="num">5 705 грн</span> — это 36% средней gross-зарплаты Киева (45% от net-средней), но на 70% выше net-минималки (~3 360 грн, производное от 4 173 грн gross). Ниже законного пола не падает. Дефицит создаёт аренда, а не зарплата.</p>
+    <p class="note">Медиану Укрстат не публикует. Вторичная оценка по Украине, октябрь 2019: медиана 7 661 грн gross, 6 244 грн после налогов, при средней 10 727 грн в том месяце. Официальная медиана по Киеву за 2019 — <b>не найдено</b>.</p>
+  </div>
+  <div class="card">
+    <h3>Пенсии в норме — комбинация с арендой нет</h3>
+    <p>Дарья: <span class="num">3 074 грн</span> = 84% средней киевской пенсии на 1 янв 2019 (3 677 грн) и 116% средней по Украине (2 646 грн). Юрий: <span class="num">2 103 грн</span> = 57% киевской средней, 79% украинской, но выше минимальной пенсии для утративших трудоспособность (1 497 грн).</p>
+    <p class="note">Средняя пенсия: Украина — 2 645,66 грн (1 янв 2019), 3 019,62 (1 окт 2019), 3 082,98 (1 янв 2020). Киев — 3 677 (1 янв), 4 148 (1 июл), 4 167 (1 окт 2019), ~на 39% выше украинской. Источник — Пенсионный фонд Украины через прессу.</p>
+  </div>
+</div>
+
+<details>
+<summary>Расходы домохозяйств, транспорт и еда — детали</summary>
+<h3>Расходы домохозяйств (Украина, 2019, на домохозяйство в месяц)</h3>
+<p>Два ряда Укрстата расходятся по уровню, потому что измеряют разное. Показываем оба:</p>
+<table class="mini">
+<tr><th>Ряд</th><th>Всего</th><th>Еда</th><th>Жильё + коммуналка</th><th>Транспорт</th></tr>
+<tr><td>A. Структура совокупных расходов, таблица Укрстата 2010–2019</td><td class="num">12 767,7 грн</td><td>48,7% (~6 218 грн, производное)</td><td>12,3% (~1 570 грн); справочно «оплата жилья и коммунальных» 10,5% (~1 341 грн)</td><td>5,1% (~651 грн)</td></tr>
+<tr><td>B. <i>Ukraine in Figures 2019</i>, Укрстат, 2020</td><td class="num">9 670,2 грн</td><td>51,7% с общепитом, алкоголем и табаком (~4 999 грн)</td><td>13,0% оплата жилья и коммунальных (~1 257 грн)</td><td>отдельно в прочитанной сводке не дан</td></tr>
+</table>
+<p class="note"><b>Какому верить:</b> обоим — это один Укрстат. Разница в определениях: совокупные расходы включают неденежное потребление (своё производство, поступления в натуре), ряд B — денежные расходы (совокупные ресурсы — 12 118,5 грн; потребительские расходы 91,3%). Доли брать из A, денежные суммы — из B. Вторичная статья (Sciendo, 2021, по данным Казначейства/НБУ): еда 46,6%, жильё 14,6%, транспорт 4,8% — близко, но Укрстат первичнее. Структура расходов именно по Киеву — <b>не найдено</b>, цифры выше — по Украине. На человека Укрстат в прочитанных источниках не публикует, только на домохозяйство.</p>
+<p class="note">Важно: жилищные 1 257–1 570 грн — в основном коммуналка, а не аренда: большинство домохозяйств живут в своих квартирах, поэтому среднее занижает нагрузку арендатора. И всё же аренда 13 777 грн — это ~9–11× среднего платежа домохозяйства за жильё и коммуналку. Еда уборщицы (3 948 грн на одного) — ~64–79% того, что среднее <i>целое домохозяйство</i> тратит на еду (4 999–6 218 грн).</p>
+
+<h3>Транспорт, Киев 2019</h3>
+<ul>
+<li>Одна поездка — <span class="num">8 грн</span> (метро, автобус, трамвай, троллейбус, фуникулёр, городская электричка), с 14 июля 2018 и весь 2019 без изменений. Тариф КГГА.</li>
+<li>Метро по бесконтактной оплате оптом: 1–9 поездок — 8,00 грн; 10–19 — 7,70; 20–29 — 7,40; 30–39 — 7,10; 40–49 — 6,80; 50 — 6,50 грн/поездка.</li>
+<li>Проездные (тариф 2018, действовал в 2019): безлимитное метро — <span class="num">610 грн/мес</span> (полмесяца — 305); один вид наземного — 390; 4 вида — 1 300; метро 46 поездок — 290, 62 — 390; наземный + метро 46 — 570, 62 — 670; 4 вида 46 поездок — 1 020 грн.</li>
+<li>Средние траты на транспорт на человека напрямую не опубликованы; производное из ряда A — ~651 грн на домохозяйство в месяц. Проездной метро 610 грн = 3,9% средней gross-зарплаты Киева и 14,6% минималки.</li>
+</ul>
+<p class="note">Ориентир для симуляции: обычная дорога на работу — ~390–610 грн/мес на человека, не кратно больше.</p>
+
+<h3>Еда: минимальная корзина</h3>
+<p>Официальной цены минимальной продуктовой корзины за 2019 от Укрстата или министерства — <b>не найдено</b>. Вторичные оценки расходятся:</p>
+<ul>
+<li><span class="num">1 767 грн/мес</span> — среднегодовая стоимость минимальной корзины для трудоспособного, 2019; фактические траты на еду — 2 219 грн на эквивалентного человека (125,6% корзины). <i>Economy Nayka</i>, 2021, со ссылкой на обследование домохозяйств Укрстата. Самая достоверная из вторичных.</li>
+<li>2 027,0 грн/мес на человека, 2019 — диссертация (dspace.unu.edu.ua). Конфликтует с 1 767; другая корзина/методика, не сведено.</li>
+<li>1 785 грн в июне 2019 — UNIAN (журналисты). 1 524 грн в январе 2019 — Picodi по ценам Numbeo (коммерческий источник).</li>
+</ul>
+<p class="note">Еда в симуляции 3 948 грн на одного — ~2,2× корзины 1 767 грн, ~1,8× фактических 2 219 грн и ~1,9× даже самой высокой оценки 2 027 грн. Оговорка о сравнимости: домохозяйство из одного человека не имеет экономии масштаба.</p>
+
+<h3>Минимумы 2019</h3>
+<p>Минимальная зарплата — <span class="num">4 173 грн/мес</span> с 1 января 2019 (25,13 грн/час). Прожиточный минимум на человека: 1 853 грн (1 янв), 1 936 (1 июл), 2 027 (1 дек); для трудоспособных — 1 921 / 2 007 / 2 102; для утративших трудоспособность — 1 497 / 1 564 / 1 638 грн. Закон «О Государственном бюджете Украины на 2019 год» № 2629-VIII от 23 ноября 2018, ст. 7–8. Фактический прожиточный минимум Минсоцполитики в мае 2019 — 3 691 грн, примерно вдвое выше официального (VoxUkraine, 2019).</p>
+</details>
+
+<details>
+<summary>Аренда: почему источники расходятся в разы</summary>
+<ul>
+<li><b>Укрстат, средние потребительские цены 2019: однушка в Киеве — 7 538 грн/мес.</b> По Украине однушка — 3 701 грн (в 2018 — 3 352, +10,4%). Официальное обследование, самый достоверный «типичный» ориентир.</li>
+<li>Realt.ua (агрегатор объявлений, цены предложения, не сделки): средняя аренда квартиры в Киеве в 2019 — <b>$722/мес</b> по всем размерам; по районам, напр., Деснянский $313, Дарницкий $495, Голосеевский $643. Это ~19 500 грн при ~27 грн/$ (производное) — намного выше Укрстата, потому что смешивает все размеры, берёт цены предложения и перекошен дорогими центральными объявлениями.</li>
+<li>OLX Недвижимость, дайджест Q2 2019: медиана по Украине — однушка 3 800 грн, двушка 4 700, трёшка 5 800 грн.</li>
+</ul>
+<p class="note"><b>Вывод по расхождению:</b> для типичной однушки верить Укрстату (7 538 грн). Realt.ua отвечает на другой вопрос — «сколько просят в объявлениях в среднем по всем квартирам».</p>
+</details>
+
+<h2>События месяца: нули в норме, болезни — нет</h2>
+<div class="card">
+  <h3>Ожидаемо на 40 человек за 1 месяц vs симуляция</h3>
+  <div class="bars" id="eventBars"></div>
+  <p class="note">Браки, рождения и разводы посчитаны от грубых коэффициентов на всё население Киева (не на неженатых взрослых и не на женщин детородного возраста), поэтому это грубые групповые ожидания, а не точные вероятности. Приём/увольнения — по киевским коэффициентам оборота кадров; шкала линейная, поэтому болезнь в симуляции визуально давит всё остальное — в этом и суть.</p>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Работа: ноль за месяц правдоподобен, вечно пустой поиск — нет</h3>
+    <p>Укрстат, <i>Труд Украины в 2019 году</i> (2020). Покрытие: только юрлица и обособленные подразделения с 10+ сотрудниками — малый бизнес и неформальная занятость вне цифр.</p>
+    <ul>
+      <li>Принято в 2019: Украина 2 100 тыс., Киев 375 тыс. Уволено: Украина 2 431 тыс., Киев 409 тыс. Среднесписочно по Украине — 7 443,0 тыс.</li>
+      <li>Коэффициент приёма: Украина 28,2%, Киев 32,6% в год. Увольнений: 32,7% и 35,5%. Из увольнений по текучести (по собственному желанию и т.п.): Украина 28,6% штата (2 129,1 тыс.), Киев 33,4% (384,4 тыс.); по сокращению: 1,6% и 1,3%.</li>
+      <li>Пересчёт: 28,2% ÷ 12 ≈ 2,35%/мес приёма и 2,73%/мес увольнений по Украине → на 40 занятых ≈ <span class="num">0,94 приёма и 1,09 увольнения</span> в месяц. По Киеву — ≈1,09 и 1,18.</li>
+    </ul>
+    <p class="note">Приём включает вход из безработицы и неактивности, так что это верхняя граница именно переходов с работы на работу. Отдельный показатель «доля занятых, сменивших работу за год» не найден; коэффициенты оборота — официальный прокси. Средний стаж на одном месте в годах официально — <b>не найдено</b>; есть только коммерческий опрос grc.ua (сентябрь 2020, не 2019): 40% — 5+ лет у одного работодателя, ~треть — 2–4 года, 3% меняют работодателя каждые полгода; типичный поиск работы — 1 месяц, у каждого десятого — 6+ месяцев.</p>
+  </div>
+  <div class="card">
+    <h3>Болезни: самое нереалистичное место</h3>
+    <p>Центр общественного здоровья Минздрава Украины, еженедельные бюллетени «Грипп и ОРВИ в Украине».</p>
+    <ul>
+      <li>Неделя 4, 2019 (21–27 января): 198 708 заболевших гриппом/ОРВИ по стране, 516,2 на 100 000; 58,5% — дети до 17. С 1 окт 2018 к 27 янв переболело 7,7% населения; в Киеве — 222 310 человек.</li>
+      <li>Неделя 5: 212 619, 552,3/100 000. Неделя 6: 209 493, 544,2/100 000; в Киеве за неделю 14 114 заболевших, 152 госпитализированы (84,2% — дети).</li>
+      <li>Сезон 2018–2019 целиком: переболело 13,3% населения, госпитализировано 3,2% заболевших, 75,1% заболевших — дети до 17. Сезон 2019–2020: 4,9 млн (12,9%), госпитализировано 160 181 (3,3%).</li>
+      <li>Оценка на январь 2019 (производное): ~4,3 недели × ~200 000 ≈ 860 000 случаев ≈ 2,0% населения за месяц; взрослые — ~41,5% случаев → ~0,85%/мес у взрослых → <span class="num">≈0,34 эпизода ОРВИ на 40 взрослых</span>. С не-ОРВИ болезнями порядок — ~0,3–1 эпизод на 40 взрослых в зимний месяц. Официальной заболеваемости по всем причинам за месяц не найдено.</li>
+      <li>Больничные (Фонд социального страхования, 2019): пособия по временной нетрудоспособности, беременности и погребению получили 2 424 431 застрахованный из 12,5 млн, выплачено 14,5 млрд грн, из них >9,9 млрд — по временной нетрудоспособности. Производное: ~19,4% застрахованных получили хоть одно такое пособие за год (включая декретные) → ~1,6%/мес → ≈0,65 человека на 40 занятых в месяц, верхняя граница. ФСС платит с 6-го дня, короткие больничные за счёт работодателя сюда не попадают.</li>
+    </ul>
+    <p class="note">10 болезней на 40 человек за месяц (25%) — примерно в 10–30 раз выше реального ожидания по ОРВИ. И все в один день (день 32) неправдоподобно: реальная заболеваемость идёт эпидемической кривой неделями (~200 000 случаев в неделю по стране в январе), а большинство заболевших — дети, тогда как жители симуляции — взрослые. Среднее число дней больничного на занятого в год официально — <b>не найдено</b>; доля болеющих в конкретном месяце официально не публикуется.</p>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Браки, разводы, рождения — Киев, 2019</h3>
+    <p>Укрстат, <i>Естественное движение населения Украины за 2019 год</i> (2020).</p>
+    <ul>
+      <li><b>Браки: 27 998, 9,5 на 1 000 населения</b> (Украина: 237 858, 6,3/1 000). Январь–июль 2019 по Киеву: 13 552, 7,9/1 000. Ожидаемо на 40 за месяц: <span class="num">0,032</span> — один брак примерно раз в 31 месяц.</li>
+      <li>Средний возраст вступления в брак (все браки, Украина): мужчины 32,81, женщины 30,10; в городах — 33,31 и 30,69. Медиана: 29,62 и 27,05. Первый брак в среднем: мужчины 28,6, женщины 26,0 года (монография ИДСД по данным Укрстата; countryeconomy.com даёт 28,0 / 24,9 — расхождение, фигура ИДСД/Укрстата достовернее).</li>
+      <li><b>Разводы: всего 11 144, 3,8 на 1 000</b> = 4 297 в ЗАГСе + 6 604 судебных + 243 отдельных производства (Украина: 138 005 = 38 472 + 98 830 + 703; 3,6/1 000). Ожидаемо: <span class="num">0,013</span> — один развод примерно раз в 79 месяцев.</li>
+      <li><b>Рождения: 32 503 живорождённых, 11,0 на 1 000</b> (всего рождений 32 634, включая 131 мертворождённого; Украина — 308 817, 8,1/1 000). Население Киева: 2 951 тыс. на 1 янв 2019, 2 967 тыс. на 1 янв 2020; смертей 33 137 (11,2/1 000), естественная убыль −634. Ожидаемо: <span class="num">0,037</span> — одно рождение примерно раз в 27 месяцев.</li>
+    </ul>
+    <p class="note"><b>Поправка про разводы:</b> широко цитируемые 38 472 развода (NV / TSN / Минюст) — это только ЗАГС, не итог. Итог Укрстата 138 005 достовернее: он включает судебные разводы, а их большинство.</p>
+  </div>
+  <div class="card">
+    <h3>Ссоры и общение: бенчмарка нет</h3>
+    <p><b>Частота «ссор» — не найдено.</b> Такого официального показателя в просмотренных источниках не существует. Ближайшее — домашнее насилие, но это другое явление (обращения в полицию, а не ссоры), и выдавать его за частоту ссор нельзя:</p>
+    <ul>
+      <li>Украина, 2019: заявлений/сообщений о домашнем насилии в полицию — 141 814 (113 403 от женщин, 80%); админпротоколов по ст. 173-2 — 106 721; уголовных производств по ст. 126-1 — 1 068 зарегистрировано, 759 направлено в суд. Источники: Нацполиция / OHCHR / Генпрокуратура.</li>
+      <li>По Киеву отдельно за 2019 — <b>не найдено</b>.</li>
+    </ul>
+    <p><b>Частота социальных контактов — не найдено.</b> Ни Укрстат, ни КМИС, ни Eurostat опроса о том, как часто украинцы встречаются с друзьями/роднёй или пишут/звонят, за 2019 в выполненных поисках не нашлось. Таблица Eurostat EU-SILC <span class="mono">ilc_scp09</span> есть по странам ЕС, Украины в ней за 2019 нет. Опросы КМИС 2019 были о политике и ксенофобии. World Values Survey 2020 по Украине — доверие и счастье (30,1% считают, что большинству людей можно доверять), частоты встреч в доступных сводках нет, и это 2020 год.</p>
+    <p class="note">Следствие: 25 из 780 пар изменились за месяц (3%), 13 из 40 жителей без единого сообщения или разговора, 53% действий — просто «провести время» — сравнить не с чем. Любая оценка тут была бы «на глаз», а это запрещено правилами исследования.</p>
+  </div>
+</div>
+
+<h2>Что чинить первым</h2>
+<div class="card">
+<ol style="margin:6px 0;padding-left:20px">
+<li><b>Аренду.</b> Типичная однушка — 7 538 грн, а не 9 774–13 777. Пенсионер на средней киевской пенсии (3 677 грн) рыночную аренду не тянет в принципе — в реальности такие люди живут в своём жилье, с роднёй или сдают комнату; симуляции нужен этот механизм, а не только снижение цены.</li>
+<li><b>Болезни.</b> ~0,3–1 эпизод ОРВИ на 40 взрослых в зимний месяц, размазанный эпидемической кривой по неделям, ~3,2% — госпитализация. Не 10 в один день.</li>
+<li><b>Еду одного человека.</b> Ориентир — корзина ~1 767 грн и фактические ~2 219 грн на эквивалентного человека; 3 948 грн завышено примерно вдвое.</li>
+<li><b>Поиск работы.</b> Ноль смен за месяц допустим (ожидаемо ~1 приём и ~1 увольнение на 40 занятых), но поиск, который никогда ничего не даёт, противоречит годовому коэффициенту приёма 28,2–32,6%.</li>
+<li><b>Не трогать нули</b> по бракам, рождениям и разводам в первом месяце — ожидаемые значения 0,03 / 0,04 / 0,01.</li>
+</ol>
+</div>
+
+<h2>В чём мы не уверены: не найдено</h2>
+<p class="note">Явно «не найдено» после документированных поисков. Оценок «на глаз» вместо этих цифр нет.</p>
+<div class="card"><ol style="margin:6px 0;padding-left:20px">
+<li>Официальная медианная зарплата по Киеву, 2019 — Укрстат медиану не публикует; есть только вторичная оценка по Украине за октябрь 2019 (7 661 грн gross).</li>
+<li>Структура расходов домохозяйств именно по Киеву, 2019 — нашлись только общеукраинские цифры.</li>
+<li>Официальная цена минимальной продуктовой корзины за 2019 от Укрстата или министерства — только конфликтующие вторичные оценки 1 524–2 027 грн/мес.</li>
+<li>Средний стаж на одном месте работы в годах (официально) — только коммерческий опрос 2020 года.</li>
+<li>Среднее число дней больничного на занятого в год (официально).</li>
+<li>Доля населения, болеющего в конкретном месяце (официальная месячная цифра) — не публикуется; есть только производная оценка по недельным бюллетеням гриппа/ОРВИ (~2,0% в январе 2019, только ОРВИ).</li>
+<li>Обращения о домашнем насилии по Киеву, 2019 — только общеукраинские данные полиции.</li>
+<li>Официальная частота «ссор» / домашних конфликтов — такого показателя не существует.</li>
+<li>Частота социальных контактов (официальный опрос, 2019) — данных Укрстата/КМИС/Eurostat по Украине не найдено.</li>
+<li>Цены киевских переездов (мувинга), 2019 — цены 2019 года не нашлось; сегодняшние коммерческие цены доказательством за 2019 не являются. Поэтому 10 500 грн за два переезда оценить нельзя.</li>
+<li>Зарплата уборщицы в Киеве, 2019 — цифры именно за 2019 не нашлось; сегодняшние вакансии не доказательство.</li>
+<li>Расходы домохозяйств на человека в грн — Укрстат публикует на домохозяйство; строки на человека в прочитанных источниках нет.</li>
+</ol>
+<p class="note"><b>Прочие оговорки.</b> Все цифры — чтения по индексу (текст PDF / результаты поиска, декабрь 2026), не проверка вживую в браузере. Оборот кадров Укрстата — только юрлица с 10+ сотрудниками. Коэффициенты естественного движения — на всё население, для группы из 40 взрослых это грубые ожидания. Средние расходы домохозяйств определяются собственниками жилья и занижают нагрузку арендатора; правильный бенчмарк аренды — средняя однушка Укрстата, а не доля жилья в структуре расходов.</p></div>
+
+<h2>Источники</h2>
+<ol class="src">
+<li>Укрстат, <i>Естественное движение населения Украины за 2019 год</i>, Киев, 2020 — <a href="http://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/06/zb_prn_2019.pdf">http://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/06/zb_prn_2019.pdf</a> (браки, разводы, рождения)</li>
+<li>Укрстат, <i>Труд Украины в 2019 году</i>, Киев, 2020 — <a href="https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf">https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf</a> (оборот кадров)</li>
+<li>Укрстат, <i>Ukraine in Figures 2019</i>, Киев, 2020 — <a href="https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/07/zb_Ukraine%20in%20figures_e.pdf">https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/07/zb_Ukraine%20in%20figures_e.pdf</a> (расходы, население)</li>
+<li>Укрстат, «Структура совокупных расходов, 2010–2019» — <a href="https://www.uz.ukrstat.gov.ua/statinfo/vitrat/2020/struct_vitrat_2010-2019.pdf">https://www.uz.ukrstat.gov.ua/statinfo/vitrat/2020/struct_vitrat_2010-2019.pdf</a></li>
+<li>Укрстат, средние потребительские цены 2019 (аренда), через 24tv — <a href="https://24tv.ua/economy/orenda_kvartir_kiyiv_lviv_odesa_tsina_yak_koshtuye_orenda_v_ukrayini_n1266226">https://24tv.ua/economy/orenda_kvartir_kiyiv_lviv_odesa_tsina_yak_koshtuye_orenda_v_ukrayini_n1266226</a></li>
+<li>Realt.ua, статистика аренды по Киеву, 2019 (объявления, цены предложения) — <a href="https://realt.ua/en/statistics?type=rent&rooms=0&region=-3">https://realt.ua/en/statistics?type=rent&amp;rooms=0&amp;region=-3</a></li>
+<li>OLX Недвижимость, дайджест аренды Q2 2019 — <a href="https://blog.olx.ua/20877/trikimnatna-kvartira-vs-budinok-dajdzhest-z-orendi-neruxomosti/">https://blog.olx.ua/20877/trikimnatna-kvartira-vs-budinok-dajdzhest-z-orendi-neruxomosti/</a></li>
+<li>КГГА, тариф общественного транспорта 2018 (действовал в 2019), через newsme.com.ua / infoportal.kiev.ua</li>
+<li>Закон Украины «О Государственном бюджете Украины на 2019 год» № 2629-VIII от 23 ноября 2018, ст. 7–8 (минимальная зарплата, прожиточный минимум)</li>
+<li>Пенсионный фонд Украины, через Gazeta.ua — <a href="https://gazeta.ua/articles/economics/_skilki-ukrayinciv-mayut-pensiyu-bilshe-10-tisyach-griven/892384">https://gazeta.ua/articles/economics/_skilki-ukrayinciv-mayut-pensiyu-bilshe-10-tisyach-griven/892384</a>; Liga — <a href="https://biz.ligazakon.net/news/188326_zrostannya-pensy-de-ukrants-otrimuyut-nayvishch-viplati">https://biz.ligazakon.net/news/188326_zrostannya-pensy-de-ukrants-otrimuyut-nayvishch-viplati</a>; TSN — <a href="https://tsn.ua/groshi/pensiyi-suddiv-stanovlyat-ponad-45-tisyach-griven-reshti-v-serednomu-dodali-po-14-griven-1427805.html">https://tsn.ua/groshi/pensiyi-suddiv-stanovlyat-ponad-45-tisyach-griven-reshti-v-serednomu-dodali-po-14-griven-1427805.html</a>; Finance.ua — <a href="https://news.finance.ua/ru/news/-/458239/na-skolko-vozrosla-srednyaya-pensiya-v-3-kvartale-2019-goda">https://news.finance.ua/ru/news/-/458239/na-skolko-vozrosla-srednyaya-pensiya-v-3-kvartale-2019-goda</a></li>
+<li>VoxUkraine, 2019, прожиточный минимум — <a href="https://voxukraine.org/en/what-will-change-after-subsistence-minimum-rises-on-july-1">https://voxukraine.org/en/what-will-change-after-subsistence-minimum-rises-on-july-1</a></li>
+<li>Центр общественного здоровья Украины, «Грипп и ОРВИ в Украине», недельные бюллетени, недели 4–6, 2019 — <a href="https://phc.org.ua/sites/default/files/uploads/files/I%D0%BD%D1%84%D0%BE%D1%80%D0%BC.%D0%B1%D1%8E%D0%BB%D0%B5%D1%82%D0%B5%D0%BD%D1%8C%2004%20%D1%82%D0%B8%D0%B6%D0%B4%D0%B5%D0%BD%D1%8C%202019.pdf">https://phc.org.ua/sites/default/files/uploads/files/I%D0%BD%D1%84%D0%BE%D1%80%D0%BC.%D0%B1%D1%8E%D0%BB%D0%B5%D1%82%D0%B5%D0%BD%D1%8C%2004%20%D1%82%D0%B8%D0%B6%D0%B4%D0%B5%D0%BD%D1%8C%202019.pdf</a> (неделя 4)</li>
+<li>Фонд социального страхования Украины, итоги 2019 (через пресс-релизы ФСС / ternopilcity.gov.ua)</li>
+<li><i>Economy Nayka</i>, 2021, минимальная продуктовая корзина (со ссылкой на обследование домохозяйств Укрстата) — <a href="http://www.economy.nayka.com.ua/pdf/9_2021/7.pdf">http://www.economy.nayka.com.ua/pdf/9_2021/7.pdf</a></li>
+<li>ИДСД, «Население Украины. Демографические тенденции 2002–2019» (средний возраст первого брака, по данным Укрстата)</li>
+<li>Национальная полиция Украины / OHCHR / Генпрокуратура, статистика домашнего насилия 2019 — <a href="https://docstore.ohchr.org">https://docstore.ohchr.org</a> и <a href="https://dostup.pravda.com.ua/request/95733/response/347009/attach/3/29.pdf">https://dostup.pravda.com.ua/request/95733/response/347009/attach/3/29.pdf</a></li>
+<li>UNIAN, июнь 2019, минимальная продуктовая корзина</li>
+<li>Wikipedia, «Доходы населения Украины» (медианная зарплата, октябрь 2019, вторичный источник)</li>
+</ol>
+<p class="note">Зарплаты Киева и Украины за 2019 — Укрстат через пресс-сводки со ссылкой на Укрстат (Radio Svoboda / UNIAN, 2019–2020; таблица Injobe со ссылкой на годовую таблицу Укрстата по Киеву).</p>
+
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+var ROWS=[
+ {cat:"ok",badge:"В норме",sim:"Зарплата уборщицы Людмилы Шевченко — 5 705 грн/мес net",real:"Средняя зарплата Киева 15 776 грн gross (~12 700 net, производное); минималка 4 173 gross (~3 360 net); медиана по Украине, окт. 2019 — 7 661 gross",src:"Укрстат (средняя зарплата) через пресс-сводки Radio Svoboda / UNIAN, 2019–2020 (URL этих сводок в исследовании не зафиксирован — не выдумываем); медиана — Wikipedia, «Доходы населения Украины», вторичная оценка, окт. 2019; Закон Украины «О Государственном бюджете Украины на 2019 год» № 2629-VIII от 23.11.2018, ст. 7–8 (минималка)",gap:"Низкая, но правдоподобная; выше законного пола"},
+ {cat:"bad",badge:"Далеко",sim:"Аренда уборщицы — 13 777 грн/мес",real:"Средняя однушка в Киеве — 7 538 грн/мес (Укрстат) = 47,8% средней gross-зарплаты",src:"Укрстат, средние потребительские цены 2019, через 24tv, https://24tv.ua/economy/orenda_kvartir_kiyiv_lviv_odesa_tsina_yak_koshtuye_orenda_v_ukrayini_n1266226",gap:"1,8× средней аренды; 2,4× её net-зарплаты — нереалистично"},
+ {cat:"bad",badge:"Далеко",sim:"Пенсионерка Дарья: пенсия 3 074 грн, аренда 10 782 грн",real:"Средняя пенсия Киева 3 677 грн (1 янв 2019); однушка 7 538 грн",src:"Пенсионный фонд Украины через Gazeta.ua, https://gazeta.ua/articles/economics/_skilki-ukrayinciv-mayut-pensiyu-bilshe-10-tisyach-griven/892384 ; аренда — Укрстат через 24tv, https://24tv.ua/economy/orenda_kvartir_kiyiv_lviv_odesa_tsina_yak_koshtuye_orenda_v_ukrayini_n1266226",gap:"Пенсия в норме (84% киевской средней); аренда — 2,9× средней киевской пенсии"},
+ {cat:"bad",badge:"Далеко",sim:"Пенсионер Юрий Кравченко: пенсия 2 103 грн, аренда 9 774 грн",real:"Средняя пенсия Киева 3 677 грн; по Украине 2 646 грн; минимальная 1 497 грн",src:"Пенсионный фонд Украины через Gazeta.ua, https://gazeta.ua/articles/economics/_skilki-ukrayinciv-mayut-pensiyu-bilshe-10-tisyach-griven/892384 ; минимальная пенсия — Закон № 2629-VIII от 23.11.2018, ст. 7–8",gap:"Пенсия низкая, но в диапазоне (57% киевской средней); аренда — 2,7× средней киевской пенсии"},
+ {cat:"bad",badge:"Далеко",sim:"Еда — 3 948 грн/мес на одного человека",real:"Минимальная продуктовая корзина ~1 767 грн (академический источник со ссылкой на Укрстат); фактические траты на еду 2 219 грн на эквивалентного человека",src:"Economy Nayka, 2021, http://www.economy.nayka.com.ua/pdf/9_2021/7.pdf",gap:"~2,2× корзины — завышено"},
+ {cat:"none",badge:"Нет прямого бенчмарка",sim:"20 из 40 жителей: расходы > доходов в месяце 1",real:"Средние расходы домохозяйства 9 670–12 768 грн/мес; средняя зарплата Киева 15 776 грн gross",src:"Укрстат, Ukraine in Figures 2019 (Киев, 2020), https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/07/zb_Ukraine%20in%20figures_e.pdf ; Укрстат, «Структура совокупных расходов, 2010–2019», https://www.uz.ukrstat.gov.ua/statinfo/vitrat/2020/struct_vitrat_2010-2019.pdf",gap:"Напрямую не сравнимо; в симуляции дефицит вызван арендой выше средней"},
+ {cat:"none",badge:"Не найдено",sim:"Отношения: 25 из 780 пар изменились (3%); 13 из 40 — ноль сообщений и разговоров за месяц",real:"Не найдено — официального опроса о частоте контактов за 2019 нет",src:"Поиски по Укрстату / КМИС / Eurostat",gap:"Бенчмарка не существует"},
+ {cat:"ok",badge:"В норме",sim:"Свидания, браки, дети, группы, подарки, праздники, поездки, кредиты, преступления: 0 за месяц",real:"Киев 2019: браки 9,5/1 000 в год; рождения 11,0/1 000; разводы 3,8/1 000. Ожидаемо на 40 за месяц: браки 0,032, рождения 0,037, разводы 0,013",src:"Укрстат, «Естественное движение населения Украины за 2019 год», Киев, 2020, http://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/06/zb_prn_2019.pdf",gap:"Ноль — ожидаемый исход, симуляция права"},
+ {cat:"bad",badge:"Далеко",sim:"Болезни: 10 случаев, все в один день (день 32)",real:"Январь 2019: грипп/ОРВИ ~2,0% населения за месяц (производное из недельных бюллетеней); у взрослых ~0,85%/мес; госпитализация ~3,2% случаев. Ожидаемо ~0,3–1 эпизод на 40 взрослых, размазано по неделям",src:"Центр общественного здоровья Украины, «Грипп и ОРВИ в Украине», бюллетени недель 4–6, 2019; неделя 4: https://phc.org.ua/sites/default/files/uploads/files/I%D0%BD%D1%84%D0%BE%D1%80%D0%BC.%D0%B1%D1%8E%D0%BB%D0%B5%D1%82%D0%B5%D0%BD%D1%8C%2004%20%D1%82%D0%B8%D0%B6%D0%B4%D0%B5%D0%BD%D1%8C%202019.pdf",gap:"В ~10–30 раз больше, а всплеск в один день неправдоподобен"},
+ {cat:"none",badge:"Не найдено",sim:"Один житель потратил 10 500 грн на два переезда внутри Киева",real:"Не найдено — цены киевского мувинга за 2019 не нашлось",src:"—",gap:"Бенчмарка 2019 года нет, оценить нельзя"},
+ {cat:"ok",badge:"На грани",sim:"Смен работы нет; поиск работы ничего не даёт",real:"Коэффициент приёма 28,2% (Украина) / 32,6% (Киев) в год; увольнений 32,7% / 35,5%; типичный поиск работы ~1 месяц (опрос 2020). Ожидаемо ~1 приём и ~1 увольнение на 40 занятых в месяц",src:"Укрстат, «Труд Украины в 2019 году», Киев, 2020, https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf ; опрос grc.ua через Gazeta.ua, сентябрь 2020 (не 2019)",gap:"Ноль за один месяц правдоподобен; вечно пустой поиск — нет"},
+ {cat:"none",badge:"Нет бенчмарка",sim:"53% всех действий — просто «провести время»",real:"Официального бенчмарка долей использования времени в такой форме нет",src:"—",gap:"Сравнивать не с чем"}
+];
+var table=document.getElementById('mainTable');
+function badgeClass(c){return c==='bad'?'b-bad':c==='ok'?'b-ok':'b-none'}
+ROWS.forEach(function(r){
+  var d=document.createElement('div');d.className='row';d.dataset.cat=r.cat;
+  d.innerHTML='<div data-l="Симуляция" class="sim"></div><div data-l="Реальность, 2019"></div><div data-l="Источник"></div><div data-l="Насколько далеки"><span class="badge '+badgeClass(r.cat)+'">'+r.badge+'</span><div></div></div>';
+  d.children[0].textContent=r.sim; d.children[1].textContent=r.real;
+  r.src.split(/(https?:\/\/[^\s;]+)/g).forEach(function(part){
+    if(/^https?:/.test(part)){var a=document.createElement('a');a.href=part;a.textContent=part;d.children[2].appendChild(a);}
+    else d.children[2].appendChild(document.createTextNode(part));
+  });
+  d.children[3].children[1].textContent=r.gap;
+  table.appendChild(d);
+});
+var countEl=document.getElementById('rowCount');
+function setFilter(f){
+  var shown=0;
+  table.querySelectorAll('.row').forEach(function(row){
+    var on=(f==='all'||row.dataset.cat===f);
+    row.style.display=on?'':'none'; if(on)shown++;
+  });
+  countEl.textContent='Показано строк: '+shown+' из '+ROWS.length+'.';
+  document.querySelectorAll('[data-f]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.f===f))});
+}
+document.querySelectorAll('[data-f]').forEach(function(b){b.addEventListener('click',function(){setFilter(b.dataset.f)})});
+setFilter('all');
+
+function bars(elId,data,max){
+  var el=document.getElementById(elId);
+  data.forEach(function(d){
+    var row=document.createElement('div');row.className='bar-row';
+    var pct=Math.max(0.6,Math.min(100,d.v/max*100));
+    row.innerHTML='<div></div><div class="bar-track"><div class="bar-fill '+(d.cls||'')+'" style="width:'+pct+'%"></div></div><div class="bar-val"></div>';
+    row.children[0].textContent=d.label; row.children[2].textContent=d.text;
+    el.appendChild(row);
+  });
+}
+bars('rentBars',[
+ {label:'Средняя зарплата Киева, gross',v:15776,text:'15 776'},
+ {label:'Средняя зарплата Киева, net (производное)',v:12700,text:'~12 700'},
+ {label:'Аренда уборщицы (симуляция)',v:13777,text:'13 777',cls:'sim'},
+ {label:'Аренда Дарьи (симуляция)',v:10782,text:'10 782',cls:'sim'},
+ {label:'Аренда Юрия (симуляция)',v:9774,text:'9 774',cls:'sim'},
+ {label:'Средняя однушка, Киев (Укрстат)',v:7538,text:'7 538',cls:'real'},
+ {label:'Зарплата уборщицы, net (симуляция)',v:5705,text:'5 705',cls:'sim'},
+ {label:'Средняя пенсия Киева, 1 янв 2019',v:3677,text:'3 677',cls:'real'},
+ {label:'Пенсия Дарьи (симуляция)',v:3074,text:'3 074',cls:'sim'},
+ {label:'Пенсия Юрия (симуляция)',v:2103,text:'2 103',cls:'sim'}
+],15776);
+bars('eventBars',[
+ {label:'Болезни в симуляции (все в 1 день)',v:10,text:'10',cls:'sim'},
+ {label:'Увольнения, ожидаемо (Киев)',v:1.18,text:'~1,18',cls:'real'},
+ {label:'Приёмы на работу, ожидаемо (Киев)',v:1.09,text:'~1,09',cls:'real'},
+ {label:'ОРВИ у взрослых, ожидаемо',v:0.34,text:'~0,34',cls:'real'},
+ {label:'Рождения, ожидаемо',v:0.037,text:'0,037',cls:'real'},
+ {label:'Браки, ожидаемо',v:0.032,text:'0,032',cls:'real'},
+ {label:'Разводы, ожидаемо',v:0.013,text:'0,013',cls:'real'}
+],10);
+
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2200)}
+function csvCell(s){return '"'+String(s).replace(/"/g,'""')+'"'}
+document.getElementById('csvBtn').addEventListener('click',function(){
+  var lines=['Показатель в симуляции,Показатель в реальности (2019),Источник,Насколько мы далеки'];
+  ROWS.forEach(function(r){lines.push([r.sim,r.real,r.src,r.gap].map(csvCell).join(','))});
+  var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kiev-2019-realizm-ai-world.csv';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast('CSV скачан');
+});
+document.getElementById('mdBtn').addEventListener('click',function(){
+  var md='| Показатель в симуляции | Показатель в реальности (2019) | Источник | Насколько мы далеки |\n|---|---|---|---|\n';
+  ROWS.forEach(function(r){md+='| '+[r.sim,r.real,r.src,r.gap].map(function(s){return s.replace(/\|/g,'\\|')}).join(' | ')+' |\n'});
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(md).then(function(){toast('Markdown-таблица скопирована')},function(){toast('Не удалось скопировать')});
+  }else toast('Буфер обмена недоступен');
+});
+</script>
+</body>
+</html>

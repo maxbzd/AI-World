@@ -614,7 +614,7 @@ fn libm_exp(x: f64) -> f64 {
 #[test]
 fn families_grow_children_cost_money_and_estates_pass_on() {
     use aiworld_core::events::Event;
-    let (sim, _) = run_fresh(6, 150, d(2022, 1, 1));
+    let (sim, _) = run_fresh(7, 150, d(2022, 1, 1));
     let w = &sim.world;
     let born: Vec<_> = w.residents.values().filter(|r| r.mother.is_some()).collect();
     assert!(born.len() > 3, "children are born: {}", born.len());

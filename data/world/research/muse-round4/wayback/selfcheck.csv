@@ -1,0 +1,240 @@
+block,city,item_id,value_local,currency,status_row,source_url,http_status,value_found_verbatim,note
+wages,Rome,wage_manager_monthly,7171,EUR,found,https://web.archive.org/web/20190821014032id_/http://www.salaryexplorer.com/salary-survey.php?loc=1173&loctype=3,200,yes,"matched 7,171"
+wages,Paris,wage_nurse_senior_monthly,2443.69,EUR,estimate,https://web.archive.org/web/20200108083718id_/http://www.salaryexplorer.com/salary-survey.php?loc=883&loctype=3,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Bangkok,wage_engineer_monthly,37500.0,THB,found,https://anyflip.com/ieeba/qakc/basic/51-100,Remote end closed connection without response,error,retry fetch failed: HTTP Error 403: Forbidden
+wages,Sao Paulo,wage_cleaner_monthly,998,BRL,found,https://www.salgueiro.pe.gov.br/noticias_2019/20190312_01/not.htm,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Amsterdam,washing_machine,539,EUR,found,https://web.archive.org/web/20191113233830id_/https://www.coolblue.nl/wasmachines,200,yes,matched 539
+wages,Paris,wage_cashier_monthly,2946,EUR,found,https://web.archive.org/web/20200108083718id_/http://www.salaryexplorer.com/salary-survey.php?loc=883&loctype=3,200,yes,"matched 2,946"
+wages,Kharkiv,wage_nurse_junior_monthly,2785,UAH,found,https://lica.com.ua/1/text/997349,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Rome,wage_engineer_monthly,3763,EUR,found,https://web.archive.org/web/20190821014032id_/http://www.salaryexplorer.com/salary-survey.php?loc=1173&loctype=3,200,yes,"matched 3,763"
+prices,Sao Paulo,tomatoes_1kg,6.0186,BRL,found,https://web.archive.org/web/20190722161521id_/https://www.numbeo.com/cost-of-living/in/Sao-Paulo,200,yes,matched 6.0
+wages,Hurghada,wage_engineer_junior_monthly,8512.0,USD,estimate,https://www.robertwalters.com/content/dam/robertwalters/global/files/salary-survey/salary-survey-2019-middle-east-and-africa.pdf,HTTP Error 404: Not Found,error,retry fetch failed: HTTP Error 404: Not Found
+prices,Rome,cleaning_hour,10.00,EUR,found,https://web.archive.org/web/20190518131213id_/https://www.expatistan.com/cost-of-living/rome,200,yes,matched 10
+rent,Mumbai,share_owner_occupied_pct,63.8,,found,https://www.pib.gov.in/PressReleasePage.aspx?PRID=1593252&reg=3&lang=2,200,yes,matched 64
+rent,Tokyo,utilities_85m2_monthly,19409.76,JPY,found,https://web.archive.org/web/20190723035818id_/https://www.numbeo.com/cost-of-living/in/Tokyo,200,yes,"matched 19,409.76"
+prices,Minsk,haircut_men,18.00,BYN,found,https://web.archive.org/web/20190519021856id_/https://www.expatistan.com/cost-of-living/minsk,200,yes,matched 18
+prices,Barcelona,lunch_inexpensive_restaurant,12.00,EUR,found,https://web.archive.org/web/20190716122234id_/https://www.numbeo.com/cost-of-living/in/Barcelona,200,yes,retry matched 12.0
+wages,Barcelona,wage_accountant_monthly,2289,EUR,found,https://web.archive.org/web/20190718014629id_/http://www.salaryexplorer.com/salary-survey.php?loc=203&loctype=1,200,yes,"matched 2,289"
+rent,New York,buy_per_m2_citywide,10363.97,USD,estimate,https://web.archive.org/web/20190718044427id_/https://www.numbeo.com/cost-of-living/in/New-York,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Mumbai,eggs_10,55.17,INR,found,https://web.archive.org/web/20190722162450id_/https://www.numbeo.com/cost-of-living/in/Mumbai,200,yes,retry matched 55
+wages,Moscow,wage_lawyer_senior_monthly,87536.66,,estimate,http://hhcdn.ru/file/16738520.pdf,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Minsk,wage_journalist_monthly,1327.2,BYN,estimate,https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_NB_A&format=csv,200,yes,"matched 1,327"
+prices,Moscow,bread_white_500g,39.86,RUB,found,https://web.archive.org/web/20190716211753id_/https://www.numbeo.com/cost-of-living/in/Moscow,200,yes,matched 40
+rent,Amsterdam,rent_per_m2_citywide_monthly,20.73,EUR,found,https://order.perssupport.nl/file/pressrelease/2e8f8831-a5d6-4bea-b2de-1fea449b6941/7f6a0d56-dc9c-462e-a128-0c8522372198/RapportagetransactieshuurwoningenH22019.pdf,200,yes,matched 21
+wages,Odesa,wage_lawyer_junior_monthly,250,USD,found,https://investinlviv.com/wp-content/uploads/2020/06/New-Shared-Service-Center-Destination.-Ukraine_2019.pdf,200,yes,matched 250
+wages,Kharkiv,wage_plumber_monthly,10500.0,UAH,estimate,https://web.archive.org/web/20191022010645id_/https://www.work.ua/salary-%D0%B5%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%BD%D1%82%D0%B5%D1%80/,200,yes,matched 10 500
+wages,Rome,wage_soldier_monthly,1746.99,EUR,estimate,https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_NB_A&format=csv,200,yes,matched 1 747
+wages,Moscow,wage_cleaner_monthly,30000,RUB,found,https://subsidii.net/centr-zanyatosti-naseleniya/novosti-centr-zanyatosti-naseleniya/top-10-samyh-vysokooplachivaemyh-professij-v-rossii-v-2019-godu.html,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Vilnius,wage_accountant_junior_monthly,2694.59,LTL,estimate,https://web.archive.org/web/20190727203806id_/http://www.salaryexplorer.com/salary-survey.php?loc=124&loctype=1,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+rent,Prague,utilities_85m2_monthly,4290.07,CZK,found,https://web.archive.org/web/20190704021626id_/https://www.numbeo.com/cost-of-living/in/Prague,200,yes,"matched 4,290"
+wages,Rome,wage_salesperson_monthly,2777,EUR,found,https://web.archive.org/web/20190821014032id_/http://www.salaryexplorer.com/salary-survey.php?loc=1173&loctype=3,200,yes,"matched 2,777"
+prices,Toronto,car_new_compact_vw_golf_class,25000.00,CAD,found,https://web.archive.org/web/20190701000224id_/https://www.numbeo.com/cost-of-living/in/Toronto,200,yes,"matched 25,000"
+prices,Paris,kindergarten_monthly,851.36,EUR,found,https://web.archive.org/web/20190717051633id_/https://www.numbeo.com/cost-of-living/in/Paris,200,yes,matched 851.36
+prices,Istanbul,laptop_midrange,3998.88,TRY,found,https://web.archive.org/web/20190710124903id_/https://www.hepsiburada.com/laptop-notebook-dizustu-bilgisayarlar-c-98,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,San Francisco,wage_programmer_junior_monthly,9323.33,,estimate,https://web.archive.org/web/20200412172636id_/https://www.bls.gov/oes/special.requests/oesm19ma.zip,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Kharkiv,wage_lawyer_monthly,10000,UAH,found,https://web.archive.org/web/20191015064507id_/https://www.work.ua/salary-kyiv-%D1%8E%D1%80%D0%B8%D1%81%D1%82/,200,yes,matched 10 000
+wages,Krakow,wage_taxi_driver_monthly,3314.6,,found,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5474/4/9/1/struktura_wynagrodzen_wedlug_zawodow_w_pazdzierniku_2018.pdf,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Stockholm,wage_engineer_monthly,50500,SEK,found,https://www.statistikdatabasen.scb.se/Resources/PX/bulk/ssd/sv/TAB4262_sv.zip,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Lagos,lunch_inexpensive_restaurant,600.00,NGN,found,https://web.archive.org/web/20190716091000id_/https://www.numbeo.com/cost-of-living/in/Lagos,200,yes,matched 600.0
+rent,Krakow,mortgage_rate_avg_2019_pct,4.07,,found,https://web.archive.org/web/20190716212130id_/https://www.numbeo.com/cost-of-living/in/Krakow-Cracow,200,yes,matched 4.07
+prices,Tbilisi,potatoes_1kg,1.11,GEL,found,https://web.archive.org/web/20190907092405id_/https://www.numbeo.com/cost-of-living/in/Tbilisi,200,yes,matched 1.1
+prices,Dnipro,pork_1kg,111.4208,UAH,found,https://www.ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/03/zb_ISC_2019.pdf,<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1000)>,error,retry fetch failed: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (
+rent,New York,rent_1br_outside_centre_monthly,2004.92,USD,found,https://web.archive.org/web/20190718044427id_/https://www.numbeo.com/cost-of-living/in/New-York,200,yes,"matched 2,004.9"
+wages,Krakow,wage_farmer_monthly,3624.27,,found,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5474/4/9/1/struktura_wynagrodzen_wedlug_zawodow_w_pazdzierniku_2018.pdf,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,San Francisco,dentist_filling,159,USD,found,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Tel Aviv,haircut_men,67.00,ILS,found,https://web.archive.org/web/20190520082346id_/https://www.expatistan.com/cost-of-living/tel-aviv,200,yes,matched 67
+prices,Stockholm,tomatoes_1kg,33.07,SEK,found,https://web.archive.org/web/20190620141309id_/https://www.numbeo.com/cost-of-living/in/Stockholm,200,yes,matched 33
+rent,Tokyo,rent_1br_outside_centre_monthly,75795.45,JPY,found,https://web.archive.org/web/20190723035818id_/https://www.numbeo.com/cost-of-living/in/Tokyo,200,yes,"matched 75,795"
+prices,Toronto,sugar_1kg,0.95,CAD,found,https://www150.statcan.gc.ca/n1/tbl/csv/18100245-eng.zip,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Dnipro,wage_police_officer_monthly,9000,UAH,found,https://www.kmu.gov.ua/en/news/pitannya-finansuvannya-armiyi-odin-z-prioritetiv-proektu-derzhbyudzhetu-na-2019-rik-premyer-ministr,200,yes,matched 9000
+prices,San Francisco,cappuccino_cafe,4.52,USD,found,https://web.archive.org/web/20190718044912id_/https://www.numbeo.com/cost-of-living/in/San-Francisco,200,yes,matched 4.5
+prices,Rome,electricity_kwh,0.2321,EUR,found,https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_204?format=JSON&lang=EN&time=2019-S1&time=2019-S2,IncompleteRead(40960 bytes read),error,retry fetch failed: IncompleteRead(43986 bytes read)
+wages,Stockholm,wage_taxi_driver_monthly,24300,SEK,found,https://www.statistikdatabasen.scb.se/Resources/PX/bulk/ssd/sv/TAB4262_sv.zip,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Barcelona,wage_engineer_monthly,3020,EUR,found,https://web.archive.org/web/20190718014629id_/http://www.salaryexplorer.com/salary-survey.php?loc=203&loctype=1,200,yes,"matched 3,020"
+prices,Stockholm,potatoes_1kg,11.44,SEK,found,https://web.archive.org/web/20190620141309id_/https://www.numbeo.com/cost-of-living/in/Stockholm,200,yes,matched 11
+prices,Munich,utilities_85m2_monthly,242.89,EUR,found,https://web.archive.org/web/20190907092439id_/https://www.numbeo.com/cost-of-living/in/Munich,200,yes,matched 242.89
+prices,Lagos,water_15l,181.25,NGN,found,https://web.archive.org/web/20190716091000id_/https://www.numbeo.com/cost-of-living/in/Lagos,200,yes,matched 181.2
+wages,Istanbul,wage_police_officer_monthly,4766,TRY,found,https://m.haber7.com/guncel/haber/2830956-memurlarin-2019-ocak-temmuz-zamli-maaslariogretmen-polis-hemsire,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Istanbul,meal_for_two_midrange,100.00,TRY,found,https://web.archive.org/web/20190720160647id_/https://www.numbeo.com/cost-of-living/in/Istanbul,200,yes,matched 100.0
+wages,Vilnius,wage_doctor_senior_monthly,1434.2,EUR,found,https://jp.lt/kyla-gydytoju-rezidentu-darbo-uzmokestis/,HTTP Error 403: Forbidden,error,retry fetch failed: HTTP Error 403: Forbidden
+wages,Paris,wage_electrician_monthly,1689.94,EUR,estimate,https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_NB_A&format=csv,200,yes,matched 1 690
+wages,Tel Aviv,wage_teacher_junior_monthly,7772,ILS,found,https://fs.knesset.gov.il/24/Committees/24_cs_bg_625886.pdf,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Paris,wage_cook_junior_monthly,4353.16,EUR,estimate,https://web.archive.org/web/20200108083718id_/http://www.salaryexplorer.com/salary-survey.php?loc=883&loctype=3,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Toronto,wage_programmer_monthly,6621.33,CAD,found,https://open.canada.ca/data/dataset/adad580f-76b0-4502-bd05-20c125de9116/resource/3abae67c-78a7-4e06-b2b2-fe9870100381/download/hrdc-drhc.netnc_common-communseb-dgcelmic-cimtdma-dmawages2019load-fileopen-data2a71-das-wage201.csv,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Hurghada,wage_plumber_monthly,2830.77,EGP,estimate,https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_NB_A&format=csv,200,yes,matched 2831
+prices,San Francisco,parking_hour_centre,5.5,USD,found,https://cdn2.hubspot.net/hubfs/5540406/Parkopedia-Global-Parking-Index-2019_Final_V2.pdf,200,yes,matched 5.5
+wages,Tbilisi,wage_accountant_junior_monthly,3260.09,GEL,estimate,https://web.archive.org/web/20190727211002id_/http://www.salaryexplorer.com/salary-survey.php?loc=80&loctype=1,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+rent,Toronto,rent_studio_citywide_monthly,1148,CAD,found,https://www03.cmhc-schl.gc.ca/hmip-pimh/en/TableMapChart/TableMatchingCriteria?GeographyType=CensusSubDivision&GeographyId=3520005&CategoryLevel1=Primary%20Rental%20Market&CategoryLevel2=Average%20Rent%20%28%24%29&ColumnField=2&RowField=TIMESERIES,Remote end closed connection without response,error,retry fetch failed: Remote end closed connection without response
+prices,Kharkiv,paracetamol_pack,8.535,UAH,found,https://www.ceicdata.com/datapage/charts/o_ukraine_average-consumer-price-antipyretic-and-analgesics-of-domestic-brands/?type=area&from=2019-01-01&to=2019-12-01&lang=en,200,yes,matched 8.5
+prices,Lviv,taxi_km,7.00,UAH,found,https://web.archive.org/web/20190716203913id_/https://www.numbeo.com/cost-of-living/in/Lviv,200,yes,"retry matched 7,0"
+rent,Odesa,agent_fee_pct_of_rent,50,,found,https://web.archive.org/web/20190824075650id_/https://kievintlrealty.com/agency-fees-kiev,200,yes,matched 50
+wages,Mumbai,wage_engineer_monthly,56100,INR,found,https://tabsalary.com/india/pay-matrix/,200,yes,"matched 56,100"
+prices,Stockholm,gasoline_1l,15.55,SEK,found,https://web.archive.org/web/20190620141309id_/https://www.numbeo.com/cost-of-living/in/Stockholm,200,yes,retry matched 16
+prices,Istanbul,gym_monthly,157.20,TRY,found,https://web.archive.org/web/20190720160647id_/https://www.numbeo.com/cost-of-living/in/Istanbul,200,yes,matched 157.20
+prices,Barcelona,milk_1l,0.83,EUR,found,https://web.archive.org/web/20190716122234id_/https://www.numbeo.com/cost-of-living/in/Barcelona,200,yes,matched 0.8
+prices,Shanghai,chicken_fillet_1kg,35.67,CNY,found,https://web.archive.org/web/20190717084213id_/https://www.numbeo.com/cost-of-living/in/Shanghai,200,yes,matched 36
+prices,Tbilisi,cigarettes_pack20,5.00,GEL,found,https://web.archive.org/web/20190907092405id_/https://www.numbeo.com/cost-of-living/in/Tbilisi,200,yes,matched 5.00
+wages,Lagos,wage_cook_senior_monthly,53177.75,,found,https://circularportal.online/wp-content/uploads/2024/01/20191114-Implementation-of-the-new-national-minimum-wage-in-the-federal-public-sector-the-Consolidated-Public-Service-Salary-Structure-CONPSS-NSIWC.pdf,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Sao Paulo,fastfood_combo,27.00,BRL,found,https://web.archive.org/web/20190722161521id_/https://www.numbeo.com/cost-of-living/in/Sao-Paulo,200,yes,matched 27.0
+wages,Lviv,wage_university_lecturer_monthly,5561,UAH,found,https://lica.com.ua/1/text/997349,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Tel Aviv,chicken_fillet_1kg,34.88,ILS,found,https://web.archive.org/web/20190620141313id_/https://www.numbeo.com/cost-of-living/in/Tel-Aviv-Yafo,200,yes,retry matched 35
+wages,Munich,wage_driver_monthly,2379,EUR,found,https://web.archive.org/web/20190819042026id_/https://www.gehaltsvergleich.com/gehalt/Berufskraftfahrer-Berufskraftfahrerin,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+rent,Warsaw,rent_1br_centre_monthly,2478.57,PLN,found,https://web.archive.org/web/20190722033817id_/https://www.numbeo.com/cost-of-living/in/Warsaw,200,yes,"matched 2,478.57"
+wages,Stockholm,wage_plumber_monthly,37400,SEK,found,https://www.statistikdatabasen.scb.se/Resources/PX/bulk/ssd/sv/TAB4262_sv.zip,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Munich,wage_lawyer_junior_monthly,2973.0,,estimate,https://web.archive.org/web/20190716122014id_/https://www.gehaltsvergleich.com/gehalt/Rechtsanwalt-Rechtsanwaeltin-Uni,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Tbilisi,wage_doctor_senior_monthly,1176.43,GEL,estimate,https://www.geostat.ge/media/70812/QuarterlyBull_2025_I_Eng.pdf,200,yes,matched 1176
+wages,Toronto,wage_police_officer_monthly,7666.53,CAD,found,https://open.canada.ca/data/dataset/adad580f-76b0-4502-bd05-20c125de9116/resource/3abae67c-78a7-4e06-b2b2-fe9870100381/download/hrdc-drhc.netnc_common-communseb-dgcelmic-cimtdma-dmawages2019load-fileopen-data2a71-das-wage201.csv,200,yes,matched 4 680
+prices,Kharkiv,cleaning_hour,152.00,UAH,found,https://web.archive.org/web/20190520152410id_/https://www.expatistan.com/cost-of-living/kharkiv,200,yes,matched 152
+wages,Sao Paulo,wage_manager_monthly,14000.0,BRL,found,https://www.robertwalters.com/content/dam/robertwalters/global/files/salary-survey/salary-survey-2019-brazil.pdf,HTTP Error 404: Not Found,error,retry fetch failed: HTTP Error 404: Not Found
+prices,Stockholm,fastfood_combo,80.00,SEK,found,https://web.archive.org/web/20190620141309id_/https://www.numbeo.com/cost-of-living/in/Stockholm,200,yes,matched 80.00
+wages,Amsterdam,wage_cook_senior_monthly,4016,EUR,found,https://web.archive.org/web/20190721223024id_/http://www.salaryexplorer.com/salary-survey.php?loc=152&loctype=1,200,yes,"matched 4,016"
+wages,Barcelona,wage_lawyer_senior_monthly,6003.4,EUR,estimate,http://www.idescat.cat/indicadors/?id=basics&n=10403&col=3&lang=en&f=csv,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Lviv,cigarettes_pack20,38.00,UAH,found,https://web.archive.org/web/20190716203913id_/https://www.numbeo.com/cost-of-living/in/Lviv,200,yes,matched 38
+prices,Dnipro,primary_school_private_monthly,23529.87,UAH,found,https://web.archive.org/web/20190721154952id_/https://www.numbeo.com/cost-of-living/in/Dnipropetrovsk,200,yes,matched 25 000
+wages,Moscow,wage_programmer_junior_monthly,56138.02,,estimate,http://hhcdn.ru/file/16738520.pdf,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Lviv,wage_teacher_junior_monthly,5400,UAH,found,https://www.kmu.gov.ua/en/news/volodimir-grojsman-uryad-sistemno-zbilshuye-zarplati-vikladachiv-po-vsij-osvitnij-lanci-vid-sadochka-do-vishchoyi-shkoli,200,yes,"matched 5,400"
+wages,Tbilisi,wage_salesperson_junior_monthly,3818.47,GEL,estimate,https://web.archive.org/web/20190727211002id_/http://www.salaryexplorer.com/salary-survey.php?loc=80&loctype=1,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Tbilisi,wage_cashier_monthly,3545,GEL,found,https://web.archive.org/web/20190727211002id_/http://www.salaryexplorer.com/salary-survey.php?loc=80&loctype=1,200,yes,"matched 3,545"
+prices,Odesa,cappuccino_cafe,29.90,UAH,found,https://web.archive.org/web/20190721233601id_/https://www.numbeo.com/cost-of-living/in/Odesa,200,yes,matched 29.9
+wages,Kharkiv,wage_driver_monthly,11000,UAH,found,https://web.archive.org/web/20191119141010id_/https://www.work.ua/salary-%D0%B2%D0%BE%D0%B4%D1%96%D0%B9/,200,yes,matched 11000
+rent,Hurghada,rent_1br_outside_centre_monthly,1440.0,EGP,found,https://web.archive.org/web/20191016150900id_/https://www.numbeo.com/cost-of-living/in/Hurghada-Egypt,200,yes,"matched 1,440"
+wages,Shanghai,wage_cleaner_monthly,5019.33,CNY,estimate,https://www.stats.gov.cn/english/PressRelease/202105/t20210520_1817728.html,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Sao Paulo,haircut_women,22.96,USD,estimate,https://www.mapsofworld.com/answers/economics/much-haircut-cost-around-world/,200,yes,matched 22.96
+prices,Istanbul,pasta_500g,1.6,TRY,found,https://web.archive.org/web/20190717030938id_/https://www.migros.com.tr/,200,yes,"matched 1,6"
+rent,Bangkok,share_owner_occupied_pct,81,,found,http://www.nicmr.com/nicmr/english/report/repo/2013/2013sum08.pdf,200,yes,matched 81
+wages,Vilnius,wage_manager_monthly,8858,LTL,found,https://web.archive.org/web/20190727203806id_/http://www.salaryexplorer.com/salary-survey.php?loc=124&loctype=1,200,yes,"matched 8,858"
+wages,Munich,wage_construction_worker_monthly,1998,EUR,found,https://web.archive.org/web/20190720133554id_/https://www.gehaltsvergleich.com/gehalt/Bauarbeiter-Bauarbeiterin,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+rent,Mumbai,rent_1br_centre_monthly,39955.56,INR,found,https://web.archive.org/web/20190722162450id_/https://www.numbeo.com/cost-of-living/in/Mumbai,200,yes,"matched 39,955.56"
+prices,San Francisco,water_15l,1.66,USD,found,https://web.archive.org/web/20190718044912id_/https://www.numbeo.com/cost-of-living/in/San-Francisco,200,yes,matched 1.66
+prices,Amsterdam,public_transport_single,3.00,EUR,found,https://web.archive.org/web/20190720224723id_/https://www.numbeo.com/cost-of-living/in/Amsterdam,200,yes,matched 3.0
+prices,Lviv,cola_033l_shop,11.92,UAH,found,https://web.archive.org/web/20190716203913id_/https://www.numbeo.com/cost-of-living/in/Lviv,200,yes,matched 12
+wages,Barcelona,wage_cook_monthly,2692,EUR,found,https://web.archive.org/web/20190718014629id_/http://www.salaryexplorer.com/salary-survey.php?loc=203&loctype=1,200,yes,"matched 2,692"
+prices,Moscow,potatoes_1kg,37.21,RUB,found,https://web.archive.org/web/20190716211753id_/https://www.numbeo.com/cost-of-living/in/Moscow,200,yes,matched 37
+wages,Tbilisi,wage_factory_worker_monthly,1121.6,GEL,estimate,https://www.geostat.ge/media/70812/QuarterlyBull_2025_I_Eng.pdf,200,yes,matched 1122
+prices,Istanbul,butter_200g,7.96,TRY,found,https://web.archive.org/web/20190919004455id_/https://www.migros.com.tr/tereyag-margarin-c-6f,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Vilnius,taxi_start,1.00,EUR,found,https://web.archive.org/web/20190723031335id_/https://www.numbeo.com/cost-of-living/in/Vilnius,200,yes,matched 1.0
+wages,Dnipro,wage_waiter_monthly,10000,UAH,found,https://web.archive.org/web/20191122195609id_/https://www.work.ua/salary-odesa-waiter/,200,yes,matched 10 000
+prices,San Francisco,rice_1kg,4.30,USD,found,https://web.archive.org/web/20190718044912id_/https://www.numbeo.com/cost-of-living/in/San-Francisco,200,yes,matched 4.3
+wages,Dnipro,wage_security_guard_monthly,7000,UAH,found,https://web.archive.org/web/20191022005450id_/https://www.work.ua/salary-%D0%BE%D1%85%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D1%86%D1%8C/,200,yes,matched 7000
+wages,Hurghada,wage_hairdresser_monthly,2268.27,EGP,estimate,https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_NB_A&format=csv,200,yes,matched 2268.27
+prices,Lviv,cheese_hard_1kg,144.20,UAH,found,https://web.archive.org/web/20190716203913id_/https://www.numbeo.com/cost-of-living/in/Lviv,200,yes,retry matched 110
+wages,Rome,wage_electrician_monthly,1343.52,EUR,estimate,https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_NB_A&format=csv,200,yes,matched 1 344
+prices,Dnipro,beef_1kg,132.15,UAH,found,https://web.archive.org/web/20190721154952id_/https://www.numbeo.com/cost-of-living/in/Dnipropetrovsk,200,yes,matched 150
+prices,San Francisco,utilities_85m2_monthly,129.20,USD,found,https://web.archive.org/web/20190718044912id_/https://www.numbeo.com/cost-of-living/in/San-Francisco,200,yes,matched 129.20
+wages,Sao Paulo,wage_nurse_senior_monthly,4967.25,BRL,estimate,https://www.metro.sp.gov.br/2019/09/24/24-09-2019-metro-de-sao-paulo-abre-concurso-para-preenchimento-de-50-vagas-de-nivel-superior/,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+rent,Minsk,rent_1br_citywide_monthly,307.41,USD,estimate,https://web.archive.org/web/20190708060141id_/https://www.numbeo.com/cost-of-living/in/Minsk,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+rent,Istanbul,buy_per_m2_citywide,4701.86,TRY,found,https://www.ceicdata.com/en/turkey/housing-unit-price/housing-unit-price,200,yes,"matched 4,701.86"
+prices,Lviv,laptop_midrange,13499,UAH,found,https://web.archive.org/web/20190701022856id_/https://rozetka.com.ua/notebooks/c80004/,200,yes,matched 13 499
+wages,Mumbai,wage_marketer_monthly,297083.33,INR,found,https://www.businesstoday.in/jobs/story/bengaluru-is-top-paying-city-in-india-it-highest-paying-industry-says-report-salary-trends-cost-to-company-ctc-240648-2019-12-19,HTTP Error 403: Forbidden,error,retry fetch failed: HTTP Error 403: Forbidden
+wages,Dnipro,wage_marketer_monthly,15000,UAH,found,https://web.archive.org/web/20190921214957id_/https://www.work.ua/salary-odesa-%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%B5%D1%80%20%D0%B7%20%D1%96%D0%BD%D1%82%D0%B5%D1%80%D0%BD%D0%B5%D1%82-%D1%80%D0%B5%D0%BA%D0%BB%D0%B0%D0%BC%D0%B8/,200,yes,matched 15000
+prices,Hurghada,cheese_hard_1kg,42.79,EGP,found,https://web.archive.org/web/20191016150900id_/https://www.numbeo.com/cost-of-living/in/Hurghada-Egypt,200,yes,matched 35
+prices,Istanbul,beer_05l_bar,15.85,TRY,found,https://web.archive.org/web/20190720160647id_/https://www.numbeo.com/cost-of-living/in/Istanbul,200,yes,matched 16
+wages,Krakow,wage_cashier_monthly,2600,PLN,found,https://web.archive.org/web/20190719064917id_/https://wynagrodzenia.pl/moja-placa/ile-zarabia-kasjer,200,yes,matched 2 600
+prices,Munich,tv_43in,408.00,EUR,found,https://web.archive.org/web/20190607080502id_/https://www.expatistan.com/cost-of-living/munich,200,yes,matched 408
+wages,Rome,wage_taxi_driver_monthly,1384.42,EUR,estimate,https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_NB_A&format=csv,200,yes,matched 1 384
+prices,Munich,rice_1kg,1.81,EUR,found,https://web.archive.org/web/20190907092439id_/https://www.numbeo.com/cost-of-living/in/Munich,200,yes,matched 1.81
+wages,Paris,wage_courier_monthly,1690.91,EUR,estimate,https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_NB_A&format=csv,200,yes,matched 1 690.9
+rent,Paris,rent_1br_citywide_monthly,990.93,EUR,estimate,https://web.archive.org/web/20190717051633id_/https://www.numbeo.com/cost-of-living/in/Paris,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Dnipro,wage_lawyer_junior_monthly,225,USD,found,https://investinlviv.com/wp-content/uploads/2020/06/New-Shared-Service-Center-Destination.-Ukraine_2019.pdf,200,yes,matched 225
+prices,Vilnius,cinema_ticket,7.00,EUR,found,https://web.archive.org/web/20190723031335id_/https://www.numbeo.com/cost-of-living/in/Vilnius,200,yes,matched 7.00
+prices,Krakow,jeans_levis,230.72,PLN,found,https://web.archive.org/web/20190716212130id_/https://www.numbeo.com/cost-of-living/in/Krakow-Cracow,200,yes,matched 230.72
+prices,Prague,sugar_1kg,12.8492,CZK,found,https://data.csu.gov.cz/api/dotaz/v1/data/sady/CEN0101D?format=CSV,200,yes,matched 12.8
+prices,Tbilisi,haircut_men,14.00,GEL,found,https://web.archive.org/web/20190518124257id_/https://www.expatistan.com/cost-of-living/tbilisi,200,yes,matched 14
+prices,Minsk,onions_1kg,0.5071,USD,found,https://web.archive.org/web/20190708060141id_/https://www.numbeo.com/cost-of-living/in/Minsk,200,yes,matched 0.5
+wages,Amsterdam,wage_nurse_monthly,3498.3,EUR,found,https://opendata.cbs.nl/ODataApi/odata/85517NED/TypedDataSet?$format=json&$filter=Perioden%20eq%20%272019JJ00%27,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Minsk,wage_waiter_monthly,624.8,BYN,estimate,https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_NB_A&format=csv,200,yes,matched 624.8
+wages,Krakow,wage_cook_senior_monthly,2997.36,,found,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5474/4/9/1/struktura_wynagrodzen_wedlug_zawodow_w_pazdzierniku_2018.pdf,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Rome,kindergarten_monthly,524.73,EUR,found,https://web.archive.org/web/20190620141534id_/https://www.numbeo.com/cost-of-living/in/Rome,200,yes,matched 524.73
+wages,Munich,wage_cook_junior_monthly,1711.0,,estimate,https://web.archive.org/web/20190716101010id_/https://www.gehaltsvergleich.com/gehalt/Koch-Koechin,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Mumbai,wage_hairdresser_monthly,10399.2,INR,found,https://capindia.in/minimum-wages-maharashtra-2019/,200,yes,matched 10399.20
+rent,Rome,rent_1br_centre_monthly,1031.14,EUR,found,https://web.archive.org/web/20190722161237id_/https://www.numbeo.com/cost-of-living/in/Rome,200,yes,"matched 1,031"
+prices,Vilnius,electricity_kwh,0.1255,EUR,found,https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_204?format=JSON&lang=EN&time=2019-S1&time=2019-S2,200,yes,matched 0.1
+prices,Munich,taxi_km,1.90,EUR,found,https://web.archive.org/web/20190907092439id_/https://www.numbeo.com/cost-of-living/in/Munich,200,yes,matched 1.90
+prices,Barcelona,potatoes_1kg,1.01,EUR,found,https://web.archive.org/web/20190716122234id_/https://www.numbeo.com/cost-of-living/in/Barcelona,200,yes,retry matched 1.0
+wages,Istanbul,wage_cleaner_monthly,3246,TRY,found,https://m.haber7.com/guncel/haber/2830956-memurlarin-2019-ocak-temmuz-zamli-maaslariogretmen-polis-hemsire,200,no,retry: value not verbatim (converted/PDF/API)
+rent,Berlin,agent_fee_pct_of_rent,0,,found,https://gangway.de/aerger-als-mieter-welche-rechte-habe-ich/,200,yes,"matched 0,0"
+prices,Bangkok,beef_1kg,398.57,THB,found,https://web.archive.org/web/20190720220726id_/https://www.numbeo.com/cost-of-living/in/Bangkok,200,yes,matched 200
+rent,Rome,mortgage_rate_avg_2019_pct,2.13,,found,https://web.archive.org/web/20190722161237id_/https://www.numbeo.com/cost-of-living/in/Rome,200,yes,retry matched 2.1
+wages,Hurghada,wage_teacher_junior_monthly,1923.53,EGP,estimate,https://dailynewsegypt.com/2019/05/20/average-weekly-wage-in-egypt-amounts-to-egp-1104-in-2018-capmas/,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Mumbai,paracetamol_pack,93,INR,found,https://web.archive.org/web/20190520020047id_/https://www.expatistan.com/cost-of-living/mumbai,200,yes,matched 93
+wages,Toronto,wage_marketer_monthly,5250.27,CAD,found,https://open.canada.ca/data/dataset/adad580f-76b0-4502-bd05-20c125de9116/resource/3abae67c-78a7-4e06-b2b2-fe9870100381/download/hrdc-drhc.netnc_common-communseb-dgcelmic-cimtdma-dmawages2019load-fileopen-data2a71-das-wage201.csv,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Rome,haircut_women,38.11,USD,estimate,https://www.mapsofworld.com/answers/economics/how-much-does-a-haircut-cost-around-the-world/,HTTP Error 404: Not Found,error,retry fetch failed: HTTP Error 404: Not Found
+prices,Barcelona,cappuccino_cafe,1.83,EUR,found,https://web.archive.org/web/20190716122234id_/https://www.numbeo.com/cost-of-living/in/Barcelona,200,yes,"matched 1,83"
+wages,Minsk,wage_doctor_senior_monthly,1044.2,BYN,estimate,http://audiolang.info/en/salary-in-belarus/,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+rent,Dubai,share_owner_occupied_pct,28,,found,https://gulfnews.com/business/property/vast-majority-of-uae-residents-aspire-to-own-a-home-in-five-years-1.1986731,200,yes,matched 28
+wages,Stockholm,wage_cashier_monthly,21100,SEK,found,https://www.statistikdatabasen.scb.se/Resources/PX/bulk/ssd/sv/TAB4262_sv.zip,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Vilnius,wage_marketer_monthly,1521.53,EUR,estimate,https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_NB_A&format=csv,200,yes,matched 1 521.5
+wages,Lviv,wage_driver_junior_monthly,13622.0,UAH,estimate,https://web.archive.org/web/20191119141010id_/https://www.work.ua/salary-%D0%B2%D0%BE%D0%B4%D1%96%D0%B9/,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Toronto,wage_nurse_senior_monthly,7020.0,,estimate,https://open.canada.ca/data/dataset/adad580f-76b0-4502-bd05-20c125de9116/resource/3abae67c-78a7-4e06-b2b2-fe9870100381/download/hrdc-drhc.netnc_common-communseb-dgcelmic-cimtdma-dmawages2019load-fileopen-data2a71-das-wage201.csv,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Moscow,washing_machine,23773.14,RUB,found,https://www.ceicdata.com/en/russia/average-consumer-price-electrical-goods/avg-consumer-price-electrical-goods-energy-saving-lamp,200,yes,"matched 23,773.14"
+prices,Amsterdam,flour_1kg,0.8,EUR,estimate,https://opendata.cbs.nl/ODataApi/odata/80346eng/TypedDataSet?$format=json,200,yes,matched 0.8
+wages,Sao Paulo,wage_construction_worker_monthly,998,BRL,found,https://www.salgueiro.pe.gov.br/noticias_2019/20190312_01/not.htm,200,yes,"matched 998,0"
+wages,Rome,wage_driver_junior_monthly,1347.04,EUR,estimate,https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_NB_A&format=csv,200,yes,matched 1 347
+prices,Amsterdam,haircut_men,29.00,EUR,found,https://web.archive.org/web/20190519030535id_/https://www.expatistan.com/cost-of-living/amsterdam,200,yes,matched 29
+rent,Bangkok,buy_per_m2_citywide,141800,THB,found,https://www.propdna.net/news-en/nexus-sums-bangkoks-property-market-2019-steady-condo-market-good-absorbtion-rate-office-buildings-shopping-malls-keep-growing,200,yes,"matched 141,800"
+prices,Minsk,cigarettes_pack20,1.51,USD,found,https://web.archive.org/web/20190708060141id_/https://www.numbeo.com/cost-of-living/in/Minsk,200,yes,"matched 1,5"
+wages,Kharkiv,wage_salesperson_junior_monthly,8092.0,UAH,estimate,https://web.archive.org/web/20191018140946id_/https://www.work.ua/salary-%D0%BF%D1%80%D0%BE%D0%B4%D0%B0%D0%B2%D0%B5%D1%86%D1%8C/,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Mumbai,wage_cook_senior_monthly,10399.2,INR,found,https://capindia.in/minimum-wages-maharashtra-2019/,200,yes,matched 10399.20
+prices,Shanghai,utilities_85m2_monthly,449.26,CNY,found,https://web.archive.org/web/20190717084213id_/https://www.numbeo.com/cost-of-living/in/Shanghai,200,yes,matched 449
+wages,Barcelona,wage_nurse_senior_monthly,3474.9,EUR,estimate,http://www.idescat.cat/indicadors/?id=basics&n=10403&col=3&lang=en&f=csv,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Dnipro,wage_factory_worker_monthly,12000,UAH,found,https://web.archive.org/web/20191020030809id_/https://www.work.ua/salary-%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%82%D0%BE%D1%80%20%D0%BD%D0%B0%20%D0%B2%D0%B8%D1%80%D0%BE%D0%B1%D0%BD%D0%B8%D1%86%D1%82%D0%B2%D0%BE/,200,yes,retry matched 12 000
+prices,Sao Paulo,doctor_private_visit,294.00,BRL,found,https://web.archive.org/web/20190810113821id_/https://expatistan.com/cost-of-living/sao-paulo,200,yes,matched 294
+wages,Paris,wage_accountant_monthly,3560,EUR,found,https://web.archive.org/web/20200108083718id_/http://www.salaryexplorer.com/salary-survey.php?loc=883&loctype=3,200,yes,"matched 3,560"
+wages,Moscow,wage_driver_senior_monthly,149063.4,,estimate,http://hhcdn.ru/file/16738520.pdf,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Kharkiv,public_transport_monthly,300.00,UAH,found,https://web.archive.org/web/20190907091719id_/https://www.numbeo.com/cost-of-living/in/Kharkiv,200,yes,matched 300.0
+wages,Prague,wage_lawyer_junior_monthly,40000.0,,found,https://www.readkong.com/html/page/salary-guide-2019-czech-republic-labour-market-trends-2641381/1?clickable=1&115741,200,yes,matched 40000
+wages,Krakow,wage_salesperson_monthly,2990,PLN,found,https://web.archive.org/web/20190819140247id_/https://wynagrodzenia.pl/moja-placa/ile-zarabia-sprzedawca,200,yes,matched 2 990
+prices,Rome,gym_monthly,50.23,EUR,found,https://web.archive.org/web/20190620141534id_/https://www.numbeo.com/cost-of-living/in/Rome,200,yes,matched 50
+wages,Vilnius,wage_salesperson_monthly,3276,LTL,found,https://web.archive.org/web/20190727203806id_/http://www.salaryexplorer.com/salary-survey.php?loc=124&loctype=1,200,yes,"matched 3,276"
+prices,Istanbul,cleaning_hour,32.00,TRY,found,https://web.archive.org/web/20190518173702id_/https://www.expatistan.com/cost-of-living/istanbul,200,yes,matched 32
+prices,Toronto,gym_monthly,55.16,CAD,found,https://web.archive.org/web/20190701000224id_/https://www.numbeo.com/cost-of-living/in/Toronto,200,yes,matched 55
+prices,Barcelona,jeans_levis,76.79,EUR,found,https://web.archive.org/web/20190716122234id_/https://www.numbeo.com/cost-of-living/in/Barcelona,200,yes,matched 76.79
+prices,Istanbul,eggs_10,8.85,TRY,found,https://web.archive.org/web/20190720160647id_/https://www.numbeo.com/cost-of-living/in/Istanbul,200,yes,"retry matched 5,3"
+wages,Krakow,wage_programmer_monthly,8200,PLN,found,https://web.archive.org/web/20190819170306id_/https://wynagrodzenia.pl/moja-placa/ile-zarabia-programista-java,200,yes,matched 8200
+prices,Hurghada,laptop_midrange,9178,EGP,found,https://web.archive.org/web/20190710130253id_/https://www.jumia.com.eg/laptops/,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Kharkiv,washing_machine,8673.3,UAH,found,https://lv.ukrstat.gov.ua/ukr/publ/2023/ZB1320230101.pdf,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Krakow,sugar_1kg,2.53,PLN,found,https://bdl.stat.gov.pl/api/v1/data/by-variable/4994?unit-level=0&year=2019&format=json,200,yes,matched 2.53
+prices,Prague,laptop_midrange,12990,CZK,found,https://web.archive.org/web/20190703021817id_/https://www.mall.cz/notebooky,200,yes,matched 12 990
+rent,Hurghada,rent_deposit_months,1,,found,https://web.archive.org/web/20190719203634id_/https://www.expatfocus.com/destinations/egypt/guide/renting-property,200,yes,"matched 1,0"
+wages,Stockholm,wage_cook_monthly,28500,SEK,found,https://www.statistikdatabasen.scb.se/Resources/PX/bulk/ssd/sv/TAB4262_sv.zip,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Sao Paulo,beer_05l_shop,4.88,BRL,found,https://web.archive.org/web/20190722161521id_/https://www.numbeo.com/cost-of-living/in/Sao-Paulo,200,yes,matched 4.88
+rent,Krakow,utilities_85m2_monthly,711.22,PLN,found,https://web.archive.org/web/20190716212130id_/https://www.numbeo.com/cost-of-living/in/Krakow-Cracow,200,yes,matched 711.22
+wages,Minsk,wage_driver_monthly,850,BYN,found,http://audiolang.info/en/salary-in-belarus/,200,yes,matched 850
+prices,San Francisco,car_new_compact_vw_golf_class,22000.00,USD,found,https://web.archive.org/web/20190718044912id_/https://www.numbeo.com/cost-of-living/in/San-Francisco,200,yes,"matched 22,000"
+wages,Vilnius,wage_salesperson_senior_monthly,8506,LTL,found,https://web.archive.org/web/20190727203806id_/http://www.salaryexplorer.com/salary-survey.php?loc=124&loctype=1,200,yes,"retry matched 8,506"
+prices,Paris,haircut_women,48.26,USD,estimate,https://www.mapsofworld.com/answers/economics/how-much-does-a-haircut-cost-around-the-world/,HTTP Error 404: Not Found,error,retry fetch failed: HTTP Error 404: Not Found
+prices,Munich,mobile_plan_monthly,22.19,USD,found,http://www.itu.ch/en/ITU-D/Statistics/Documents/publications/prices2019/ITU_ICTpriceTrends_2019.pdf,200,yes,matched 22
+wages,Bangkok,wage_construction_worker_monthly,9750,THB,found,https://gps-legal.com/business-advisory/how-thailands-minimum-wage-affects-foreign-employees/,200,yes,"matched 9,750"
+wages,Odesa,wage_taxi_driver_monthly,10786.3,UAH,estimate,https://web.archive.org/web/20191119141010id_/https://www.work.ua/salary-%D0%B2%D0%BE%D0%B4%D1%96%D0%B9/,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+prices,Tel Aviv,beef_1kg,73.00,ILS,found,https://web.archive.org/web/20190620141313id_/https://www.numbeo.com/cost-of-living/in/Tel-Aviv-Yafo,200,yes,matched 73
+prices,Mumbai,wine_075l_shop,600.00,INR,found,https://web.archive.org/web/20190722162450id_/https://www.numbeo.com/cost-of-living/in/Mumbai,200,yes,"matched 600,0"
+wages,Prague,wage_salesperson_monthly,24069,CZK,found,https://web.archive.org/web/20191018163809id_/https://www.platy.cz/platy/obchod/prodavac,<urlopen error timed out>,error,retry fetch failed: Remote end closed connection without response
+wages,Prague,wage_programmer_senior_monthly,56612.47,,estimate,https://csu.gov.cz/docs/107508/e256e121-6fd1-cbc4-4e7f-a21ecef60d57/300002200436.pdf?version=1.0,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+rent,Amsterdam,share_owner_occupied_pct,68.9,,found,https://pmc.ncbi.nlm.nih.gov/articles/PMC8073340/table/ijerph-18-04278-t005/,200,yes,matched 68.9
+wages,Tbilisi,wage_cook_junior_monthly,4914.7,GEL,estimate,https://web.archive.org/web/20190727211002id_/http://www.salaryexplorer.com/salary-survey.php?loc=80&loctype=1,200,no,retry: value not verbatim (converted/PDF/API)
+wages,Lviv,wage_cleaner_monthly,6000,UAH,found,https://web.archive.org/web/20191020223826id_/https://www.work.ua/salary-kharkiv-%D0%BF%D1%80%D0%B8%D0%B1%D0%B8%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D1%8F/,<urlopen error Remote end closed connection without response>,error,retry fetch failed: Remote end closed connection without response
+prices,Vilnius,taxi_km,0.63,EUR,found,https://web.archive.org/web/20190723031335id_/https://www.numbeo.com/cost-of-living/in/Vilnius,200,yes,retry matched 0.6
+prices,Vilnius,sneakers_nike,75.77,EUR,found,https://web.archive.org/web/20190723031335id_/https://www.numbeo.com/cost-of-living/in/Vilnius,200,yes,retry matched 75.77
+wages,Barcelona,wage_soldier_monthly,1380.78,EUR,estimate,http://www.idescat.cat/indicadors/?id=basics&n=10403&col=3&lang=en&f=csv,<urlopen error timed out>,error,retry fetch failed: Remote end closed connection without response
+wages,Istanbul,wage_electrician_monthly,4083.42,TRY,estimate,https://www.muhasebenews.com/en/annual-average-gross-earnings-in-turkey-was-49-001-tl-in-2018/,<urlopen error timed out>,error,retry fetch failed: IncompleteRead(6321 bytes read)
+prices,Amsterdam,cigarettes_pack20,7.00,EUR,found,https://web.archive.org/web/20190720224723id_/https://www.numbeo.com/cost-of-living/in/Amsterdam,200,yes,"retry matched 7,0"
+prices,Tbilisi,internet_home_monthly,45.67,GEL,found,https://web.archive.org/web/20190907092405id_/https://www.numbeo.com/cost-of-living/in/Tbilisi,200,yes,retry matched 46
+wages,Paris,wage_marketer_monthly,4583.33,EUR,found,https://www.robertwalters.com/content/dam/robert-walters/global/files/salary-survey/salary-survey-2019-europe.pdf,200,no,retry: value not verbatim (converted/PDF/API)
+wages,Istanbul,wage_manager_monthly,17593,TRY,found,https://web.archive.org/web/20190721222905id_/http://www.salaryexplorer.com/salary-survey.php?loc=2383&loctype=3,200,no,value string not found verbatim (may be converted/range/PDF/binary)
+wages,Istanbul,wage_taxi_driver_monthly,4083.42,TRY,estimate,https://www.muhasebenews.com/en/annual-average-gross-earnings-in-turkey-was-49-001-tl-in-2018/,IncompleteRead(0 bytes read),error,retry fetch failed: IncompleteRead(0 bytes read)
+prices,Bangkok,fastfood_combo,172.50,THB,found,https://web.archive.org/web/20190720220726id_/https://www.numbeo.com/cost-of-living/in/Bangkok,200,yes,retry matched 172
+prices,Vilnius,cigarettes_pack20,3.75,EUR,found,https://web.archive.org/web/20190723031335id_/https://www.numbeo.com/cost-of-living/in/Vilnius,200,yes,retry matched 3.75
+wages,Kharkiv,wage_accountant_junior_monthly,235,USD,found,https://investinlviv.com/wp-content/uploads/2020/06/New-Shared-Service-Center-Destination.-Ukraine_2019.pdf,200,yes,retry matched 235
+prices,Stockholm,beer_05l_shop,17.26,SEK,found,https://web.archive.org/web/20190620141309id_/https://www.numbeo.com/cost-of-living/in/Stockholm,IncompleteRead(19465 bytes read),error,retry fetch failed: Remote end closed connection without response
+wages,Toronto,wage_driver_senior_monthly,4545.66,,estimate,https://open.canada.ca/data/dataset/adad580f-76b0-4502-bd05-20c125de9116/resource/3abae67c-78a7-4e06-b2b2-fe9870100381/download/hrdc-drhc.netnc_common-communseb-dgcelmic-cimtdma-dmawages2019load-fileopen-data2a71-das-wage201.csv,200,no,retry: value not verbatim (converted/PDF/API)
+rent,Warsaw,rent_1br_outside_centre_monthly,1889.33,PLN,found,https://web.archive.org/web/20190722033817id_/https://www.numbeo.com/cost-of-living/in/Warsaw,200,yes,"retry matched 1,889.33"
+rent,Tel Aviv,utilities_85m2_monthly,729.09,ILS,found,https://web.archive.org/web/20190620141313id_/https://www.numbeo.com/cost-of-living/in/Tel-Aviv-Yafo,200,yes,retry matched 729
+wages,Bangkok,wage_cook_monthly,12847,THB,estimate,https://www.nationthailand.com/business/30378740,IncompleteRead(83614 bytes read),error,retry fetch failed: IncompleteRead(93224 bytes read)
+prices,Rome,apples_1kg,1.79,EUR,found,https://web.archive.org/web/20190620141534id_/https://www.numbeo.com/cost-of-living/in/Rome,200,yes,retry matched 1.8
+prices,Prague,onions_1kg,20.46,CZK,found,https://web.archive.org/web/20190704021626id_/https://www.numbeo.com/cost-of-living/in/Prague,200,yes,retry matched 20
+prices,Moscow,milk_1l,68.83,RUB,found,https://web.archive.org/web/20190716211753id_/https://www.numbeo.com/cost-of-living/in/Moscow,200,yes,retry matched 69
+wages,Tbilisi,wage_police_officer_monthly,4963,GEL,found,https://web.archive.org/web/20190727211002id_/http://www.salaryexplorer.com/salary-survey.php?loc=80&loctype=1,200,yes,"retry matched 4,963"
+wages,Tel Aviv,wage_cook_monthly,6028,ILS,estimate,https://www.cbs.gov.il/he/publications/DocLib/2022/1870_income_over_15_2019/e_print.pdf,<urlopen error Remote end closed connection without response>,error,retry fetch failed: <urlopen error Remote end closed connection without response>
+prices,San Francisco,cleaning_hour,39.00,USD,found,https://web.archive.org/web/20190702170839id_/https://www.expatistan.com/cost-of-living/san-francisco,200,yes,retry matched 39
+rent,Minsk,utilities_85m2_monthly,47.63,USD,found,https://web.archive.org/web/20190708060141id_/https://www.numbeo.com/cost-of-living/in/Minsk,200,yes,retry matched 48
+wages,San Francisco,wage_taxi_driver_monthly,3418.13,USD,found,https://web.archive.org/web/20200812011525id_/https://www.bls.gov/oes/2019/may/oes_41860.htm,200,no,retry: value not verbatim (converted/PDF/API)
