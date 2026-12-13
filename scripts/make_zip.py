@@ -11,7 +11,7 @@ stage.mkdir(parents=True)
 
 for exe in ("aiworld.exe", "aiworld-server.exe"):
     shutil.copy2(exe_dir / exe, stage / exe)
-shutil.copytree(root / "data", stage / "data", ignore=shutil.ignore_patterns("*.pyc"))
+shutil.copytree(root / "data", stage / "data", ignore=shutil.ignore_patterns("*.pyc", "research"))
 shutil.copytree(root / "viewer", stage / "viewer", ignore=shutil.ignore_patterns("node_modules", "*.pyc", "mock-server.mjs"))
 shutil.copy2(root / "providers.toml", stage / "providers.toml")
 for f in (root / "dist-template").iterdir():

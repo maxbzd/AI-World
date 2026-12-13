@@ -476,7 +476,7 @@ fn user_prompt(req: &ReflectRequest) -> String {
         if !options.can_ask_raise && v.job.is_some() { s.push_str("A raise is unavailable under your current employment terms.\n"); }
         if !options.can_buy_home { s.push_str("buy_home is unavailable in your situation.\n"); }
     }
-    s.push_str("Use move only to change home to a listed district, never to visit a place. Never target yourself or invent contact IDs. A feed post is not a personal acquaintance. Meet only in the same city. If their city is unknown, ask before arranging a time. Different cities: stay in touch by message.\n");
+    s.push_str("Use move only to change home to a listed district, never to visit a place. Never target yourself or invent contact IDs. A feed post is not a personal acquaintance. Use research only for unknown immigration rules, never for hobbies or jobs. Meet only in the same city. If their city is unknown, ask before arranging a time. Different cities: stay in touch by message.\n");
     if v.people.is_empty() && v.nearby.is_empty() {
         s.push_str("No personal contacts yet. To reach others try a public post or an open club.\n");
     } else if !v.people.is_empty() {
@@ -1263,7 +1263,7 @@ impl Mind for OpenAiCompat {
     fn improvise(&self, req: &ImproviseRequest) -> Result<Improvisation> {
         let prompt = format!(
             "{}\nThe resident wants to try: \"{}\"\nNo rule of the simulation covers this wish. You are the arbiter: say what PLAUSIBLY happens this week to this particular person with their money, health, skills, city and local rules at the given date. \
-Be realistic and a little strict: no miracles, no free money, effort and chance matter; costs are real prices in UAH; things that need an institution, a permit or years are not done in a week (say what first step happens instead); \
+Bank deposits, withdrawals, transfers and loans require separate actions. Never report them as completed by improvising. For these return possible=false and name the required action and missing amount. Be realistic and a little strict: no miracles, no free money, effort and chance matter; costs are real prices in UAH; things that need an institution, a permit or years are not done in a week (say what first step happens instead); \
 illegal things have realistic consequences (a fine, trouble, a worse mood), not silent success. If it is impossible for them now, say possible=false and why. \
 Reply with ONLY {{\"possible\":true|false,\"outcome\":\"<one or two sentences in Russian, what happened>\",\"cost_uah\":<0 or more>,\"income_uah\":<0 or more>,\"hours\":<time spent, 0.25-24>,\"mood\":<-8..8>,\"energy\":<-15..15>,\"health\":<-3..3>,\"fitness\":<-2..2>,\"appearance\":<-2..2>,\"skill\":<-1.5..1.5>}}.",
             user_prompt(&ReflectRequest { view: req.view.clone(), reason: WakeReason::Weekly }),

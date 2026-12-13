@@ -194,6 +194,24 @@ function traitsAndBody(d) {
   return `<div class="two"><div class="center">${radar(items, { size: 230 })}</div><div>${BODY.map(([k, l, c]) => meter(l, d.body?.[k] ?? 0, 100, c)).join('')}<hr class="sep" style="margin:10px 0">${items.map(i => meter(i.full, i.value, 1, '#6fa8e0', v => nd(v, 2))).join('')}</div></div>`;
 }
 
+function marketSection(d) {
+  const market = d.local_market;
+  if (!market?.prices?.length && !market?.wage) return '';
+  const labels = {
+    coffee_cafe: 'Капучино', cinema_ticket: 'Кино · билет', gym_membership_month: 'Спортзал · месяц',
+    internet_home_month: 'Домашний интернет · месяц', mobile_plan_month: 'Мобильная связь · месяц',
+    transit_pass_month: 'Проездной · месяц', fast_food_meal: 'Обед в фастфуде',
+    cigarettes_pack: 'Сигареты · пачка', dentist_filling: 'Пломба', laptop: 'Ноутбук',
+    smartphone: 'Смартфон', groceries_week: 'Продукты · неделя'
+  };
+  const wage = market.wage;
+  const scope = {city: 'город', region: 'регион', proxy: 'сопоставимая выборка'};
+  const benchmark = wage ? `<div class="kv big"><span>Зарплата по профессии · ${scope[wage.scope] || 'оценка'}</span><b class="num">${uah(wage.uah)} / мес</b></div>` : '';
+  const prices = [...market.prices].sort((a,b) => (labels[a.category] || a.category).localeCompare(labels[b.category] || b.category, 'ru')).map(p => `<div class="kv"><span>${esc(labels[p.category] || p.category)}</span><b class="num">${uahc(p.uah)}</b></div>`).join('');
+  return sec('Цены в городе · ' + esc(cityName(d.residence.city_id)), benchmark + prices +
+    '<p class="rp dim">Ориентиры для стандартных товаров и услуг в гривнах. За основу взяты данные 2019 года с поправкой на игровую инфляцию. Сумма чека зависит от места и качества покупки.</p>');
+}
+
 function tabMoney(d) {
   const f = d.finance, wk = d.work;
   const comps = [['Наличные', f.cash_uah, '#6fa8e0'], ['Свои бизнесы', f.own_businesses_uah, '#e7b552'], ['Доли в чужих', f.stakes_uah, '#b58ce6'], ['Жильё', f.home_uah, '#49c68f']].map(c => ({ label: c[0], value: c[1], color: c[2], fmt: uah(c[1]) }));
@@ -203,6 +221,7 @@ function tabMoney(d) {
   out += `<div class="two">${sec('Доход за всё время', `<div class="kv big"><span>Итого</span><b class="pos num">${uah(eSum)}</b></div>${earned.map(c => `<div class="kv"><span><i class="dot" style="--c:${c[2]}"></i> ${c[0]}</span><b class="num">${uah(c[1])}</b></div>`).join('')}`)}
     ${sec('Расходы и баланс', `<div class="kv big"><span>Итого</span><b class="num">${uah(spent)}</b></div><div class="kv"><span>Жильё и еда</span><b class="num">${uah(f.spent_living_uah)}</b></div><div class="kv"><span>Покупки</span><b class="num">${uah(f.spent_consumption_uah)}</b></div><div class="kv"><span>Пик наличных</span><b class="num">${uah(f.peak_cash_uah)}</b></div><div class="kv"><span>Баланс</span><b class="num ${eSum - spent >= 0 ? 'pos' : 'neg'}">${eSum - spent >= 0 ? '+' : ''}${uah(eSum - spent)}</b></div>`)}</div>`;
   out += bankSection(d);
+  out += marketSection(d);
   if (isChild(d) && !wk.profession && !wk.wage_uah) out += sec('Занятость', `<div class="notice">${icon('info')}<div><b>Ребёнок.</b> Своей работы и зарплаты нет — расходы на содержание несут родители.</div></div>`);
   else out += sec('Работа', `<div class="kv"><span>Профессия</span><b>${esc(profName(wk.profession))}</b></div><div class="kv"><span>Зарплата</span><b class="num">${wk.wage_uah ? uah(wk.wage_uah) + ' / мес' : '—'}</b></div><div class="kv"><span>Работодатель</span><b>${wk.employer ? `<button class="ent" data-c="${wk.employer.id}">${esc(wk.employer.name)}</button>` : '—'}</b></div><div class="kv"><span>Образ жизни</span><b>${esc(LIFESTYLE[d.lifestyle] || d.lifestyle || '—')}</b></div><div class="kv"><span>Навык</span><b class="num">${nd(d.skill, 0)} / 100</b></div>`);
   if ((d.businesses || []).length) out += sec('Свои бизнесы', d.businesses.map(b => `<button class="biz-row${b.open ? '' : ' closed'}" data-c="${b.id}"><span class="dot" style="--c:${archColor(b.archetype)}"></span><div class="grow"><b>${esc(b.name)}</b><small>${esc(archRu(b))} · основан ${shortDate(b.founded)}${b.open ? '' : ' · закрыт ' + shortDate(b.closed)} · штат ${b.staff}</small></div><div class="right"><b class="num">${uahc(b.value_uah)}</b><small class="num">выручка ${uahc(b.revenue_last_uah)} · <span class="${b.profit_last_uah >= 0 ? 'pos' : 'neg'}">${b.profit_last_uah >= 0 ? '+' : ''}${uahc(b.profit_last_uah)}</span></small></div></button>`).join(''));

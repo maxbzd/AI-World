@@ -10,7 +10,7 @@ if stage.exists():
     shutil.rmtree(stage)
 stage.mkdir(parents=True)
 shutil.copy2(exe, stage / exe.name)
-shutil.copytree(root / "data", stage / "data", ignore=shutil.ignore_patterns("*.pyc"))
+shutil.copytree(root / "data", stage / "data", ignore=shutil.ignore_patterns("*.pyc", "research"))
 shutil.copytree(root / "viewer", stage / "viewer", ignore=shutil.ignore_patterns("node_modules", "*.pyc", "mock-server.mjs", "README.md"))
 shutil.copytree(root / "app" / "ui", stage / "menu")
 shutil.copy2(root / "providers.toml", stage / "providers.toml")

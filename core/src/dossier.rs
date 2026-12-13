@@ -121,6 +121,17 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
     let now = world.now;
     let usd = usd_rate(pack, now);
     let nw = net_worth(world, pack, r);
+    let local_market = pack.city_catalog.get(&r.city).map(|catalog| {
+        let inflation = pack.inflation_at(now);
+        let prices: Vec<_> = catalog.prices.iter().map(|(key, obs)| {
+            json!({"category":key, "uah":obs.uah * inflation, "confidence":obs.confidence,
+                "sources":obs.sources})
+        }).collect();
+        let wage = r.profession.as_ref().and_then(|key| catalog.wages.get(key)).map(|obs| {
+            json!({"uah":obs.uah * inflation, "scope":obs.scope, "sources":obs.sources})
+        });
+        json!({"prices":prices, "wage":wage})
+    });
     let name = |i: ResidentId| if i == 0 { "Голос свыше".to_string() } else { world.residents.get(&i).map(|x| x.name.clone()).unwrap_or_else(|| format!("#{i}")) };
     let mut rel: Vec<(&ResidentId, &f32)> = r.relations.iter().collect();
     rel.sort_by(|a, b| b.1.partial_cmp(a.1).unwrap());
@@ -152,6 +163,7 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
             Event::Reflected{id:who,thought,intents,reason,recalled,source,lookup} if *who==id=>Some(json!({"date":t.date_string(),"reason":reason,"lookup":lookup,"recalled":recalled,"source":source,"thought":thought,"intents":intents})),
             _=>None
         }),
+        "local_market": local_market,
         "residence": {"city": city(pack, &r.city), "city_id": r.city, "district": r.district, "home_city": city(pack, &r.home_city), "owns_home": r.owns_home, "away": r.away_now(now).map(|c| city(pack, c))},
         "body": r.body, "traits": r.traits, "skill": r.skill, "lifestyle": r.lifestyle,
         "work": {"profession": r.profession, "profession_title": r.profession.as_ref().and_then(|p| pack.profession(p)).map(|p| p.title.clone()), "wage_uah": r.wage_minor as f64 / 100.0, "employer": r.employer.and_then(|b| world.businesses.get(&b)).map(|b| json!({"id": b.id, "name": b.name}))},

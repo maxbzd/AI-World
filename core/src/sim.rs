@@ -541,8 +541,8 @@ impl Sim {
             prov = prov.worst(q.provenance);
         }
         if let Some(it) = self.pack.item_or_standard("groceries_week", lifestyle) {
-            let q = self.pack.quote(it, &district, t, &mut crng);
-            food = ((q.minor * 4345 / 1000) as f64 * food_f).round() as i64;
+            let q = self.pack.local_quote(&city, it, &district, t, &mut crng, food_f);
+            food = q.minor * 4345 / 1000;
             prov = prov.worst(q.provenance);
         }
         (housing, food, prov)
@@ -756,6 +756,15 @@ impl Sim {
         }
         view.destinations = crate::legal::destinations(&self.pack, &self.world.residents[&id], t, 8);
         view.finance = self.finance_lines(id, t);
+        if let Some(catalog) = self.pack.city_catalog.get(&me.city) {
+            let levels = ["groceries_week", "transit_pass_month", "gym_membership_month", "cinema_ticket"]
+                .iter().filter_map(|key| catalog.prices.get(*key).map(|v|
+                    format!("{key} {:.0}", v.uah * self.pack.inflation_at(t))))
+                .collect::<Vec<_>>();
+            if !levels.is_empty() {
+                view.finance.push(format!("Local standard prices, approximate UAH: {}. Food already budgeted.", levels.join(", ")));
+            }
+        }
         view.move_plan = self.world.residents[&id].move_plan.as_deref().and_then(|c| crate::legal::next_step(&self.pack, &self.world.residents[&id], c, t));
         view
     }
@@ -1633,7 +1642,13 @@ impl Sim {
 
         let dw: Vec<f64> = p.world.district.iter().map(|d| d.weight).collect();
         let district = match away.and_then(|s| p.city(&s.city)).filter(|c| !c.districts.is_empty()) {
-            Some(c) => rng.pick(&c.districts).clone(),
+            Some(c) => match p.city_catalog.get(&c.id).filter(|d| !d.districts.is_empty()) {
+                Some(data) => {
+                    let weights: Vec<_> = c.districts.iter().map(|d| data.districts[d] as f64).collect();
+                    c.districts[rng.weighted(&weights)].clone()
+                }
+                None => rng.pick(&c.districts).clone(),
+            },
             None => p.world.district[rng.weighted(&dw)].id.clone(),
         };
         let wage_level = away.map(|s| p.city_wage_level(&s.city)).unwrap_or(1.0);
@@ -1644,7 +1659,8 @@ impl Sim {
         } else {
             let w: Vec<f64> = elig.iter().map(|x| x.weight).collect();
             let prof = elig[rng.weighted(&w)];
-            (Some(prof.id.clone()), uah_to_minor(rng.lognormal(prof.wage_median, prof.wage_sigma) * wage_level))
+            let median = away.map_or(prof.wage_median, |s| p.local_wage(&s.city, prof));
+            (Some(prof.id.clone()), uah_to_minor(rng.lognormal(median, prof.wage_sigma)))
         };
 
         // Lifestyle thresholds are Kyiv wages: compare a foreign wage with what it would be at home.

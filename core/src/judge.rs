@@ -33,8 +33,17 @@ pub(crate) fn raise_block(me: &Resident, at: SimTime) -> Option<&'static str> {
 
 pub(crate) fn wage_cap(pack: &Pack, me: &Resident) -> i64 {
     pack.profession(me.profession.as_deref().unwrap_or(""))
-        .map(|p| uah_to_minor(p.wage_median * libm::exp(2.0 * p.wage_sigma)))
+        .map(|p| uah_to_minor(pack.local_wage(&me.city, p) * libm::exp(2.0 * p.wage_sigma)))
         .unwrap_or(i64::MAX)
+}
+
+// Improvise can change cash and mood but cannot create a bank ledger entry.
+// Catch explicit savings claims in the supported narration languages.
+fn claims_deposit(outcome: &str) -> bool {
+    let text = outcome.to_lowercase().replace('ё', "е");
+    ["на сберегательн", "на накопительн", "на депозит", "на банковский вклад",
+     "into a savings account", "to a savings account", "deposited money", "aufs sparkonto"]
+        .iter().any(|term| text.contains(term))
 }
 
 pub struct Judge<'a> {
@@ -415,11 +424,8 @@ impl Judge<'_> {
                 return;
             }
         }
-        let mut price = self.pack.quote(item, &c.me.district, c.at, rng);
-        // Prices in another city: the catalog is Kyiv's, scaled by what things cost there.
-        if c.me.city != self.pack.world.home_city {
-            price.minor = (price.minor as f64 * self.pack.city_price_factor(&c.me.city, 0.5)).round().max(1.0) as i64;
-        }
+        let price = self.pack.local_quote(&c.me.city, item, &c.me.district, c.at, rng,
+            self.pack.city_price_factor(&c.me.city, 0.5));
         a.minutes = item.minutes;
         let uah = price.minor as f64 / 100.0;
         if c.cash < price.minor {
@@ -515,7 +521,7 @@ impl Judge<'_> {
                         .professions
                         .iter()
                         .filter(|p| p.hireable && p.min_age <= age && age <= p.max_age && crate::education::required_level(&p.id) <= c.me.degree_level)
-                        .filter(|p| Some(&p.id) == c.me.profession.as_ref() || p.wage_median <= 1.8 * mine)
+                        .filter(|p| Some(&p.id) == c.me.profession.as_ref() || self.pack.local_wage(&c.me.city, p) <= 1.8 * mine)
                         .collect();
                     if elig.is_empty() {
                         a.note = "no jobs open to this resident".into();
@@ -523,10 +529,9 @@ impl Judge<'_> {
                         let w: Vec<f64> = elig.iter().map(|p| p.weight).collect();
                         let prof = elig[rng.weighted(&w)];
                         // Wages follow the country; a newcomer without the language earns less at first.
-                        let local = self.pack.city_wage_level(&c.me.city);
                         let tongue = self.pack.country(self.pack.country_of_city(&c.me.city)).map(|k| k.languages.iter().map(|l| c.me.languages.get(l).copied().unwrap_or(0.0)).fold(0.0f32, f32::max)).unwrap_or(1.0) as f64;
                         let newcomer = if self.pack.country_of_city(&c.me.city) == c.me.citizenship { 1.0 } else { 0.55 + 0.45 * tongue };
-                        let wage = uah_to_minor(rng.lognormal(prof.wage_median, prof.wage_sigma) * (1.0 + c.me.skill as f64 / 200.0) * (1.0 + 0.05 * c.me.degree_level as f64) * local * newcomer);
+                        let wage = uah_to_minor(rng.lognormal(self.pack.local_wage(&c.me.city, prof), prof.wage_sigma) * (1.0 + c.me.skill as f64 / 200.0) * (1.0 + 0.05 * c.me.degree_level as f64) * newcomer);
                         let wage = if c.me.wage_minor > 0 { wage.min((c.me.wage_minor as f64 * 1.6) as i64) } else { wage };
                         if wage as f64 > c.me.wage_minor as f64 * 1.03 {
                             fx.push(Delta::SetJob { profession: Some(prof.id.clone()), wage_minor: wage });
@@ -1127,8 +1132,7 @@ impl Judge<'_> {
             a.note = format!("looked for work as {} but nobody hired them yet", p.title);
             return;
         }
-        let local = self.pack.city_wage_level(&c.me.city);
-        let wage = uah_to_minor(rng.lognormal(p.wage_median, p.wage_sigma) * 0.85 * (1.0 + 0.05 * c.me.degree_level as f64) * local);
+        let wage = uah_to_minor(rng.lognormal(self.pack.local_wage(&c.me.city, p), p.wage_sigma) * 0.85 * (1.0 + 0.05 * c.me.degree_level as f64));
         a.ok = true;
         a.effects.push((c.me.id, Delta::SetJob { profession: Some(p.id.clone()), wage_minor: wage }));
         a.effects.push((c.me.id, stat(Stat::Mood, 4.0)));
@@ -1566,6 +1570,10 @@ impl Judge<'_> {
         let outcome = clip(&imp.outcome, 200);
         if !imp.possible {
             a.note = format!("could not do it: {outcome}");
+            return Ok(());
+        }
+        if claims_deposit(&imp.outcome) {
+            a.note = "Деньги остались на руках. Для вклада укажите сумму в deposit {amount_uah}.".into();
             return Ok(());
         }
         let cost = (imp.cost_uah.clamp(0.0, 10_000_000.0) * 100.0).round() as i64;
@@ -2385,5 +2393,14 @@ impl Judge<'_> {
         a.effects.push((c.me.id, Delta::Cash { amount: -fee }));
         a.effects.push((c.me.id, Delta::FileCase { case }));
         a.note = format!("applied for {} citizenship (decision in about {} months)", k.name, wait / 30);
+    }
+}
+
+#[cfg(test)]
+mod narration_tests {
+    #[test]
+    fn narrated_savings_need_a_real_transaction() {
+        assert!(super::claims_deposit("Я перевела часть накоплений на сберегательный счёт."));
+        assert!(!super::claims_deposit("Сравнила проценты по разным вкладам."));
     }
 }

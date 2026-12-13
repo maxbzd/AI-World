@@ -414,6 +414,7 @@ pub struct Pack {
     pub migration: Migration,
     /// Other cities where the founding population lives besides the home city.
     pub start_cities: Vec<StartCity>,
+    pub city_catalog: BTreeMap<String, crate::city_catalog::CityCatalog>,
     /// Ownership rules: vehicles and real estate. Absent file means the built-in copy.
     pub assets: crate::assets::AssetsCfg,
     pub inflation: Vec<(i32, f64)>,
@@ -530,6 +531,14 @@ impl Pack {
             hash_src.push('\u{0}');
             hash_src.push_str(s);
         }
+        let city_catalog = match read_opt("city_catalog.json")? {
+            Some(text) => {
+                hash_src.push_str("\0city_catalog.json\0");
+                hash_src.push_str(&text);
+                serde_json::from_str(&text).context("parsing city_catalog.json")?
+            }
+            None => BTreeMap::new(),
+        };
         let hash = fnv1a(hash_src.as_bytes());
 
         let start = SimTime::parse(&world.start).with_context(|| format!("bad start date '{}'", world.start))?;
@@ -539,8 +548,9 @@ impl Pack {
         }
         inflation.sort_by_key(|(y, _)| *y);
 
-        let mut pack = Pack { world, start, items: catalog.item, professions: profs.profession, social: biz.social, archetypes: biz.archetype, taxonomy, routines, routine_leaves: vec![], migration, start_cities, assets, inflation, hash };
+        let mut pack = Pack { world, start, items: catalog.item, professions: profs.profession, social: biz.social, archetypes: biz.archetype, taxonomy, routines, routine_leaves: vec![], migration, start_cities, city_catalog, assets, inflation, hash };
         pack.validate()?;
+        pack.validate_catalog()?;
         pack.routine_leaves = pack.routines.iter().map(|r| pack.classify(&r.query).map(|c| c.id.clone())).collect();
         Ok(pack)
     }
