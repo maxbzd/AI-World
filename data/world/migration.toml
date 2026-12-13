@@ -18,22 +18,22 @@ id = "PL"
 name = "Poland"
 currency = "PLN"
 languages = ["pl"]
-price_level = 1.9
-tradable_price_level = 1.4
+price_level = 2.1
+tradable_price_level = 1.2
 wage_level = 2.5
 provenance = "derived"
-source = "wage_level derived 2019: median over 29-35 professions of (Muse wages v2, mid level, found, gross value_2019 x FX 2019) / (pack Kyiv wage_median); see data/world/research/muse-round2/wages and docs/MUSE-ROUND2-REVIEW.md. Other levels in this row unchanged and unverified."
+source = "price levels derived 2019: median over 35 goods (tradable) and 25 services of city/Kyiv price ratio, unified 60-item basket, local price x FX 2019; wage_level from the earlier wages v2 pass; see data/world/research/muse-round3 and docs/MUSE-ROUND2-REVIEW.md. Other fields in the row are unverified."
 
 [[country]]
 id = "DE"
 name = "Germany"
 currency = "EUR"
 languages = ["de"]
-price_level = 3.2
-tradable_price_level = 1.6
+price_level = 3.6
+tradable_price_level = 1.5
 wage_level = 7.2
 provenance = "derived"
-source = "wage_level derived 2019: median over 29-35 professions of (Muse wages v2, mid level, found, gross value_2019 x FX 2019) / (pack Kyiv wage_median); see data/world/research/muse-round2/wages and docs/MUSE-ROUND2-REVIEW.md. Other levels in this row unchanged and unverified."
+source = "price levels derived 2019: median over 35 goods (tradable) and 25 services of city/Kyiv price ratio, unified 60-item basket, local price x FX 2019; wage_level from the earlier wages v2 pass; see data/world/research/muse-round3 and docs/MUSE-ROUND2-REVIEW.md. Other fields in the row are unverified."
 
 [[country]]
 id = "CZ"
@@ -51,22 +51,22 @@ id = "GB"
 name = "United Kingdom"
 currency = "GBP"
 languages = ["en"]
-price_level = 4.0
-tradable_price_level = 1.7
+price_level = 4.2
+tradable_price_level = 1.4
 wage_level = 7.0
 provenance = "derived"
-source = "wage_level derived 2019: median over 29-35 professions of (Muse wages v2, mid level, found, gross value_2019 x FX 2019) / (pack Kyiv wage_median); see data/world/research/muse-round2/wages and docs/MUSE-ROUND2-REVIEW.md. Other levels in this row unchanged and unverified."
+source = "price levels derived 2019: median over 35 goods (tradable) and 25 services of city/Kyiv price ratio, unified 60-item basket, local price x FX 2019; wage_level from the earlier wages v2 pass; see data/world/research/muse-round3 and docs/MUSE-ROUND2-REVIEW.md. Other fields in the row are unverified."
 
 [[country]]
 id = "US"
 name = "United States"
 currency = "USD"
 languages = ["en", "es"]
-price_level = 4.5
-tradable_price_level = 1.6
+price_level = 5.4
+tradable_price_level = 1.7
 wage_level = 10.0
 provenance = "derived"
-source = "wage_level derived 2019: median over 29-35 professions of (Muse wages v2, mid level, found, gross value_2019 x FX 2019) / (pack Kyiv wage_median); see data/world/research/muse-round2/wages and docs/MUSE-ROUND2-REVIEW.md. Other levels in this row unchanged and unverified."
+source = "price levels derived 2019: median over 35 goods (tradable) and 25 services of city/Kyiv price ratio, unified 60-item basket, local price x FX 2019; wage_level from the earlier wages v2 pass; see data/world/research/muse-round3 and docs/MUSE-ROUND2-REVIEW.md. Other fields in the row are unverified."
 
 [[country]]
 id = "CA"
@@ -95,11 +95,11 @@ id = "AE"
 name = "United Arab Emirates"
 currency = "AED"
 languages = ["ar", "en"]
-price_level = 3.3
-tradable_price_level = 1.4
+price_level = 3.7
+tradable_price_level = 1.9
 wage_level = 6.0
 provenance = "derived"
-source = "wage_level derived 2019: median over 29-35 professions of (Muse wages v2, mid level, found, gross value_2019 x FX 2019) / (pack Kyiv wage_median); see data/world/research/muse-round2/wages and docs/MUSE-ROUND2-REVIEW.md. Other levels in this row unchanged and unverified."
+source = "price levels derived 2019: median over 35 goods (tradable) and 25 services of city/Kyiv price ratio, unified 60-item basket, local price x FX 2019; wage_level from the earlier wages v2 pass; see data/world/research/muse-round3 and docs/MUSE-ROUND2-REVIEW.md. Other fields in the row are unverified."
 
 [[country]]
 id = "GE"
@@ -194,11 +194,11 @@ id = "PT"
 name = "Portugal"
 currency = "EUR"
 languages = ["pt"]
-price_level = 2.2
-tradable_price_level = 1.4
+price_level = 2.3
+tradable_price_level = 1.5
 wage_level = 3.5
 provenance = "derived"
-source = "wage_level derived 2019: median over 29-35 professions of (Muse wages v2, mid level, found, gross value_2019 x FX 2019) / (pack Kyiv wage_median); see data/world/research/muse-round2/wages and docs/MUSE-ROUND2-REVIEW.md. Other levels in this row unchanged and unverified."
+source = "price levels derived 2019: median over 35 goods (tradable) and 25 services of city/Kyiv price ratio, unified 60-item basket, local price x FX 2019; wage_level from the earlier wages v2 pass; see data/world/research/muse-round3 and docs/MUSE-ROUND2-REVIEW.md. Other fields in the row are unverified."
 
 [[country]]
 id = "EG"
@@ -227,11 +227,11 @@ id = "JP"
 name = "Japan"
 currency = "JPY"
 languages = ["ja"]
-price_level = 4.0
-tradable_price_level = 1.7
+price_level = 3.9
+tradable_price_level = 2.5
 wage_level = 7.0
 provenance = "derived"
-source = "wage_level derived 2019: median over 29-35 professions of (Muse wages v2, mid level, found, gross value_2019 x FX 2019) / (pack Kyiv wage_median); see data/world/research/muse-round2/wages and docs/MUSE-ROUND2-REVIEW.md. Other levels in this row unchanged and unverified."
+source = "price levels derived 2019: median over 35 goods (tradable) and 25 services of city/Kyiv price ratio, unified 60-item basket, local price x FX 2019; wage_level from the earlier wages v2 pass; see data/world/research/muse-round3 and docs/MUSE-ROUND2-REVIEW.md. Other fields in the row are unverified."
 
 [[country]]
 id = "RU"
