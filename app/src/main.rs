@@ -10,6 +10,7 @@ mod compare;
 mod app;
 mod export;
 mod settings;
+mod session_import;
 mod update;
 mod worlds;
 
@@ -149,6 +150,7 @@ fn fatal(data: &std::path::Path, msg: &str) -> ! {
 
 fn main() {
     let mut session_settings = false;
+    let mut import_origin = None;
     let mut args = std::env::args().skip(1);
     let (mut port_arg, mut data_arg, mut no_browser) = (None::<u16>, None::<String>, false);
     while let Some(a) = args.next() {
@@ -161,13 +163,20 @@ fn main() {
             "--data" => data_arg = args.next(),
             "--no-browser" => no_browser = true,
             "--session-settings" => session_settings = true,
+            "--session-import" => import_origin = Some(args.next().unwrap_or_default()),
             "--help" | "-h" => {
-                println!("AI World {}\n\nПараметры:\n  --port N        порт на 127.0.0.1 (по умолчанию 8787..8797)\n  --data ПАПКА    где хранить миры и настройки\n  --no-browser    не открывать окно\n  --session-settings    не читать и не записывать файл настроек\n  --version       показать версию", version());
+                println!("AI World {}\n\nПараметры:\n  --port N        порт на 127.0.0.1 (по умолчанию 8787..8797)\n  --data ПАПКА    где хранить миры и настройки\n  --no-browser    не открывать окно\n  --session-settings    не читать и не записывать файл настроек\n  --session-import URL    разовый импорт через личный HTTPS-просмотр Codex вместе с --session-settings\n  --version       показать версию", version());
                 return;
             }
             _ => {}
         }
     }
+    let preview = import_origin.map(|url| {
+        session_import::Preview::parse(&url, session_settings).unwrap_or_else(|| {
+            eprintln!("Нужны --session-settings и адрес личного HTTPS-просмотра Codex.");
+            std::process::exit(2);
+        })
+    });
     if no_browser {
         unsafe { std::env::set_var("AIWORLD_NO_BROWSER", "1") };
     }
@@ -183,7 +192,12 @@ fn main() {
         None => PORTS.collect(),
     };
     let settings = if session_settings {
-        settings::Settings { mode: "models".into(), check_updates: false, ..Default::default() }
+        let mut settings = settings::Settings { mode: "models".into(), check_updates: false, ..Default::default() };
+        if preview.is_some() {
+            // The import page does not send the desktop window's heartbeat.
+            settings.idle_minutes = 120;
+        }
+        settings
     } else {
         settings::Settings::load(&data.join("settings.json"))
     };
@@ -231,6 +245,16 @@ fn main() {
     let url = format!("http://127.0.0.1:{port}/menu/");
     let router = api::router(app.clone());
     rt.block_on(async move {
+        if let Some(preview) = preview {
+            let import_listener = tokio::net::TcpListener::bind(("0.0.0.0", preview.port)).await
+                .unwrap_or_else(|e| fatal(&data, &format!("Не удалось открыть порт импорта: {e}")));
+            let imports = preview.router(app.clone());
+            tokio::spawn(async move {
+                if let Err(e) = axum::serve(import_listener, imports).await {
+                    eprintln!("Импорт остановлен: {e}");
+                }
+            });
+        }
         // Closes itself when its window is gone for a while and nothing is being computed.
         let a = app.clone();
         tokio::spawn(async move {

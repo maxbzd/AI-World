@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI World · Подключение моделей</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#0c0f12;color:#f3f5f7;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color-scheme:dark}
+main{width:min(100% - 32px,680px);margin:clamp(24px,7vh,80px) auto 40px}
+header,footer,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{font-size:14px;color:#b2bbc5;padding-bottom:20px;border-bottom:1px solid #313a43}
+strong{color:#ffa83a;letter-spacing:2px}
+h1{font-size:clamp(26px,5vw,34px);letter-spacing:-.7px;margin:25px 0 6px}
+p{margin:0 0 20px;color:#b2bbc5}
+article{background:#161b20;padding:14px 18px 16px;margin-bottom:10px;border:1px solid #2c353d;border-radius:12px}
+article:focus-within{border-color:#ee8d1e}
+.line{margin-bottom:10px}
+label{font-weight:600}
+small,output{font-size:14px;color:#b2bbc5}
+button,input{border-radius:7px;background:#262e36;color:inherit;border:1px solid #3b454e;font:inherit;padding:10px 12px}
+button{cursor:pointer;font-size:14px;font-weight:600;min-height:44px}
+button:hover{background:#333e49}
+input[type=password]{width:100%;min-width:0;background:#0c0f12;min-height:44px}
+input::placeholder{color:#95a1ad}
+:focus-visible{outline:2px solid #ffa83a;outline-offset:2px}
+button:disabled{opacity:.48;cursor:default}
+footer{margin-top:22px;flex-wrap:wrap}
+#save{background:#ffa83a;color:#191308;border:0;font-size:16px;padding:12px 24px}
+#save:hover:enabled{background:#ffbe6d}
+#note{font-size:14px;margin-top:18px}
+#message{color:#ff998c;margin:12px 0 0}
+#done{border-left:3px solid #8bc34a;padding:14px 18px;background:#18241d;margin-top:28px}
+#done p{margin:6px 0 0}
+.active{color:#b5db80}
+@media(max-width:520px){article{padding:12px}.row{gap:6px}button{padding:8px}#save{width:100%}input[type=password]{padding:8px}.line{flex-wrap:wrap}header{font-size:13px}}
+</style>
+<main>
+<header><strong>AI WORLD</strong><span>Временный сеанс</span></header>
+<h1>Подключить модели</h1>
+<div id="panel" hidden>
+<p>Для старта хватит одного ключа. Вставьте список по одному ключу на строку или выберите TXT на устройстве. Заполните только нужные сервисы.</p>
+<div id="rows"></div>
+<template id="service">
+  <article>
+    <div class="line"><label></label><output></output></div>
+    <div class="row">
+      <input type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Ключ или список">
+      <input type="file" accept=".txt,text/plain" hidden>
+      <button type="button" class="file">TXT</button>
+      <button type="button" class="clear" hidden>Убрать</button>
+    </div>
+  </article>
+</template>
+<footer><span id="total" aria-live="polite"></span><button id="save" disabled>Сохранить в сеансе</button></footer>
+<p id="note">После сохранения импорт закроется. AI World получит ключи в память облачного приложения до его остановки. Платные модели в игре выключены. Используйте временные ключи без подключённой оплаты.</p>
+</div>
+<p id="message" role="alert"></p>
+<div id="done" hidden><b></b><p>Импорт закрыт. Вернитесь в чат и напишите «Готово». Сами ключи отправлять не нужно.</p></div>
+<noscript>Для импорта включите JavaScript.</noscript>
+</main>
+<script src="/import.js"></script>
+</html>
