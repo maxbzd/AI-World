@@ -40,6 +40,31 @@ def verify(page, base):
     page.click("[data-tab=observe]")
     page.wait_for_selector(".convictions")
     assert page.locator(".convictions article").count()==3
+    page.click("[data-tab=turn]")
+    page.click("[data-first=book]")
+    page.select_option("[data-pick=activity]","practice")
+    page.select_option("[data-pick=subject]","marketing")
+    page.click("[data-turn=save]")
+    page.wait_for_selector("[data-turn=cancel]")
+    page.click("[data-turn=cancel]")
+    page.wait_for_selector("[data-turn=cancel]",state="detached")
+    page.click("[data-turn=play]")
+    page.locator(".turn-note").filter(has_text="Ваш прошлый ход").wait_for(timeout=30000)
+    personal=page.request.get(base+"/api/resident/1").json()["personal"]
+    assert personal["last"]["subject"]=="marketing" and personal["pending"] is None
+    assert len(personal["skills"])==92
+    page.set_viewport_size({"width":390, "height":844})
+    assert page.locator(".turn-panel").evaluate("n=>n.scrollWidth<=n.clientWidth")
+    page.click('[data-keep="skills"] > summary')
+    page.fill("[data-skill-search]","ПЕРЕГОВОРЫ")
+    assert page.locator("[data-skill-group] [data-key]:visible").count()==1
+    page.click('[data-skill-group] [data-key="negotiation"]')
+    assert page.input_value("[data-pick=subject]")=="negotiation"
+    page.click("[data-first=invite]")
+    page.select_option("[data-pick=activity]","message")
+    page.fill("[data-pick=text]","Привет! Как дела?")
+    page.click("[data-turn=save]")
+    page.wait_for_selector("[data-turn=cancel]")
 
 
 if __name__=="__main__":
@@ -64,7 +89,7 @@ if __name__=="__main__":
                     time.sleep(.15)
             verify(page,base)
             assert not errors,errors
-            print("Paths, filters and beliefs OK")
+            print("Paths, filters, beliefs and player turn OK")
         finally:
             proc.terminate()
             proc.wait()

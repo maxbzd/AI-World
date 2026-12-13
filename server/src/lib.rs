@@ -245,6 +245,20 @@ async fn api_resident(State(s): State<AppState>, axum::extract::Path(id): axum::
     Ok(Json(s.query(Box::new(move |sim| adapter::dossier(sim, id).map_err(|e| (StatusCode::NOT_FOUND, e)))).await?))
 }
 
+#[derive(Deserialize)]
+struct PlayerTurn {
+    choice: Option<aiworld_core::life::Choice>,
+}
+async fn api_turn(State(s): State<AppState>, UrlPath(id): UrlPath<u32>, Json(turn): Json<PlayerTurn>) -> Result<Json<Value>, ApiError> {
+    if s.running.load(Ordering::SeqCst) {
+        return Err(ApiError(StatusCode::CONFLICT, "Дождитесь окончания расчёта".into()));
+    }
+    Ok(Json(s.query(Box::new(move |sim| {
+        sim.set_turn(id, turn.choice).map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+        adapter::dossier(sim,id).map_err(|e|(StatusCode::NOT_FOUND,e))
+    })).await?))
+}
+
 /// God mode: `{"targets": [1,2] | "all", "ops": [{"op": "add_cash", "uah": 5000}, ...], "note": ""}`.
 async fn api_god(State(s): State<AppState>, body: Result<Json<Value>, axum::extract::rejection::JsonRejection>) -> Result<Json<Value>, ApiError> {
     let Json(body) = body.map_err(|e| ApiError(StatusCode::BAD_REQUEST, e.body_text()))?;
@@ -504,6 +518,7 @@ pub fn build_app_with_state(cfg: &Config) -> anyhow::Result<(Router, AppState)> 
         .route("/api/rankings", get(api_rankings))
         .route("/api/stats", get(api_stats))
         .route("/api/resident/{id}", get(api_resident))
+        .route("/api/resident/{id}/turn", post(api_turn))
         .route("/api/god", post(api_god))
         .route("/api/people", post(api_add_person))
         .route("/api/news", get(api_news))

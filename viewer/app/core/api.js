@@ -54,6 +54,7 @@ export const api = {
   exchange: () => get('/api/exchange'),
   events: (after, limit = 500) => get(`/api/events?after=${after}&limit=${limit}`),
   run: spec => post('/api/run', spec, { timeout: 15 * 60 * 1000 }),
+  turn: (id,choice) => post(`/api/resident/${id}/turn`,{choice}),
   god: body => post('/api/god', body),
   photos: () => get('/api/photos'),
   putPhoto: (id, blob) => request(`/api/photo/${id}`, { method: 'PUT', body: blob, headers: { 'content-type': blob.type || 'image/jpeg' } }),

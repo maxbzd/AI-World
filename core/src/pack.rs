@@ -681,6 +681,14 @@ impl Pack {
     /// sells, at market prices.
     pub fn default_offerings(&self, archetype: &str, district: &str, rng: &mut crate::rng::Rng) -> Vec<NewProduct> {
         let mut leaves: Vec<&Category> = self.taxonomy.iter().filter(|c| c.leaf && c.sold_by.iter().any(|a| a == archetype)).collect();
+        // Small and older city packs may have no lessons or studio services.
+        // Such teams can still offer an hour of one-to-one professional advice
+        // when the local catalog has a price for that service.
+        if leaves.is_empty() && matches!(archetype, "education" | "creative_studio") {
+            if let Some(hour) = self.category("consulting_hour").filter(|c| c.leaf) {
+                leaves.push(hour);
+            }
+        }
         // A neighbourhood shop stocks what a neighbourhood buys every week, not laptops and vape liquid.
         if archetype == "retail_shop" {
             const EVERYDAY: [&str; 11] = ["grocery_staples", "produce", "dairy_eggs", "bakery_bread", "drinks_packaged", "household_chemicals_paper", "batteries_power", "school_supplies", "cosmetics", "ready_frozen_food", "meat_fish"];

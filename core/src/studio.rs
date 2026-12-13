@@ -158,6 +158,10 @@ impl Scenario {
                 effects: vec![
                     (from, Delta::Relation { with: to, d }),
                     (from, Delta::Remember { text: memory }),
+                    (from, crate::life::delta(crate::life::Change::Tie{
+                        other:to,trust:trust/50.-1.,affection:(like+attachment)/100.-1.,
+                        respect:respect/50.-1.,hurt:hurt/100.
+                    })),
                 ],
             });
         }

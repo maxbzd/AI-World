@@ -136,6 +136,7 @@ impl Judge<'_> {
         let mut alloc = Alloc { post: world.next_post_id(), biz: world.next_business_id(), assets: 0, loans: 0 };
         let mut cash = me.cash_minor;
         let mut changed_plan = false;
+        let mut leisure = false;
         let mut changed_project = false;
         let mut changed_society = false;
         let mut used = 0i64;
@@ -151,6 +152,9 @@ impl Judge<'_> {
             let c = Ctx { world, me, view: &view, at, cash };
             let social = matches!(p, Primitive::Society { .. } | Primitive::CreateGroup { .. }
                 | Primitive::JoinGroup { .. } | Primitive::LeaveGroup { .. });
+            if leisure && matches!(p,Primitive::SpendTime{activity:Activity::Study,..}){
+                a.note="На сегодня уже есть планы".into();out.push(a);continue
+            }
             if social && changed_society {
                 a.note = "Один шаг по общественным делам на намерение".into();
                 out.push(a);
@@ -201,6 +205,14 @@ impl Judge<'_> {
                     if a.ok && used + a.minutes > MIN_PER_DAY {
                         a = ResolvedAction::new(p.clone());
                         a.note = "Сегодня уже не хватит времени".into();
+                    }
+                }
+                Primitive::Leisure { choice } => {
+                    if leisure { a.note = "На сегодня уже есть планы".into(); }
+                    else {
+                        crate::life::resolve(world,me,at,cash,choice,&mut a);
+                        if used+a.minutes>MIN_PER_DAY{a=ResolvedAction::new(p.clone());a.note="Не хватит времени".into();}
+                        leisure=a.ok;
                     }
                 }
                 Primitive::Buy { category, tier, seller } => self.buy(&c, &mut rng, category, *tier, *seller, &mut a),
@@ -336,7 +348,7 @@ impl Judge<'_> {
                                     a.minutes = minutes.into();
                                     a.ok = true;
                                     a.effects.push((who, stat(Stat::Energy, -(minutes as f32) / 10.0)));
-                                    a.effects.push((who, stat(Stat::Skill, minutes as f32 / 600.0)));
+
                                     a.note = format!("Вклад в общий черновик · {minutes} мин");
                                     if finished {
                                         a.note.push_str(" · Работа завершена");
@@ -362,6 +374,8 @@ impl Judge<'_> {
                 Primitive::Noop => a.note = "nothing to do".into(),
             }
             if a.ok {
+                leisure |= matches!(p,Primitive::SpendTime{activity:Activity::Study,..});
+                crate::life::enrich(world,me,at,&mut a);
                 changed_society |= social;
                 used += a.minutes;
                 cash += a.cash_delta_for(who);
@@ -415,7 +429,7 @@ impl Judge<'_> {
                 // Better products please more.
                 let scale = 0.6 + 0.8 * quality;
                 for (k, v) in &item.effects {
-                    if let Some(s) = Stat::parse(k) {
+                    if let Some(s) = Stat::parse(k).filter(|s| *s != Stat::Skill) {
                         a.effects.push((id, stat(s, *v * scale)));
                     }
                 }
@@ -445,7 +459,7 @@ impl Judge<'_> {
             a.note = format!("bought {category} for {uah:.0} UAH, but it went wrong");
         } else {
             for (k, v) in &item.effects {
-                if let Some(s) = Stat::parse(k) {
+                if let Some(s) = Stat::parse(k).filter(|s| *s != Stat::Skill) {
                     a.effects.push((id, stat(s, *v)));
                 }
             }
@@ -486,10 +500,10 @@ impl Judge<'_> {
                 a.note = "relaxed".into();
             }
             Activity::Study => {
-                fx.push(stat(Stat::Skill, 0.5 * h));
-                fx.push(stat(Stat::Energy, -4.0 * h));
-                fx.push(stat(Stat::Mood, -0.3 * h));
-                a.note = format!("studied {h:.0}h");
+                let choice=crate::life::Choice{activity:"book".into(),subject:crate::life::field(c.me).into(),..Default::default()};
+                a.ok=false;a.minutes=0;
+                crate::life::resolve(c.world,c.me,c.at,c.cash,&choice,a);
+                return;
             }
             Activity::WorkExtra => {
                 if c.me.profession.is_none() || c.me.wage_minor <= 0 {
@@ -508,7 +522,7 @@ impl Judge<'_> {
             }
             Activity::JobSearch => {
                 fx.push(stat(Stat::Energy, -2.0 * h));
-                let p = (self.pack.world.labor.find_rate_per_hour * h as f64 * (1.0 + c.me.skill as f64 / 100.0)).min(0.7);
+                let p = (self.pack.world.labor.find_rate_per_hour * h as f64 * (1.0 + crate::life::effective(c.world,c.me,"networking",c.at) as f64 / 100.0)).min(0.7);
                 if !rng.chance(p) {
                     a.note = "looked for a job, nothing came of it".into();
                 } else {
@@ -531,7 +545,7 @@ impl Judge<'_> {
                         // Wages follow the country; a newcomer without the language earns less at first.
                         let tongue = self.pack.country(self.pack.country_of_city(&c.me.city)).map(|k| k.languages.iter().map(|l| c.me.languages.get(l).copied().unwrap_or(0.0)).fold(0.0f32, f32::max)).unwrap_or(1.0) as f64;
                         let newcomer = if self.pack.country_of_city(&c.me.city) == c.me.citizenship { 1.0 } else { 0.55 + 0.45 * tongue };
-                        let wage = uah_to_minor(rng.lognormal(self.pack.local_wage(&c.me.city, prof), prof.wage_sigma) * (1.0 + c.me.skill as f64 / 200.0) * (1.0 + 0.05 * c.me.degree_level as f64) * newcomer);
+                        let wage = uah_to_minor(rng.lognormal(self.pack.local_wage(&c.me.city, prof), prof.wage_sigma) * (1.0 + crate::life::effective(c.world,c.me,crate::life::profession_field(&prof.id),c.at) as f64 / 200.0) * (1.0 + 0.05 * c.me.degree_level as f64) * newcomer);
                         let wage = if c.me.wage_minor > 0 { wage.min((c.me.wage_minor as f64 * 1.6) as i64) } else { wage };
                         if wage as f64 > c.me.wage_minor as f64 * 1.03 {
                             fx.push(Delta::SetJob { profession: Some(prof.id.clone()), wage_minor: wage });
@@ -596,7 +610,8 @@ impl Judge<'_> {
             let p = clip(place, 60);
             if p.is_empty() { "a cafe".to_string() } else { p }
         };
-        let invited = c.me.threads.get(&who).is_some_and(|th| th.iter().any(|m| !m.out && m.at >= c.at.plus_days(-7)));
+        let invited = c.world.paths.get(&id).and_then(|p|p.booking.as_ref())
+            .is_some_and(|b|b.when==c.at&&(b.host==who||b.guest==who));
         let know = (c.me.relations.get(&who).copied().unwrap_or(0.0) + t.relations.get(&id).copied().unwrap_or(0.0)) as f64 / 2.0;
         let p_show = (0.30 + if invited { 0.40 } else { 0.0 } + 0.30 * know.max(0.0) + 0.20 * (t.traits.conscientiousness as f64 - 0.5)).clamp(0.05, 0.95);
         if !rng.chance(p_show) {
@@ -793,7 +808,9 @@ impl Judge<'_> {
             a.note = "an empty post".into();
             return;
         }
-        let e = social::post_engagement(&self.pack.social, c.me, c.world.seed, rng);
+        let craft = 0.7 * crate::life::effective(c.world, c.me, "writing", c.at)
+            + 0.3 * crate::life::effective(c.world, c.me, "marketing", c.at);
+        let e = social::engagement_at(&self.pack.social, c.me, craft, c.world.seed, rng);
         a.ok = true;
         a.minutes = (15 + text.chars().count() as i64 / 12).min(90);
         let id = alloc.post;
@@ -1092,7 +1109,7 @@ impl Judge<'_> {
             return;
         }
         a.minutes = 60;
-        let p = (0.2 + 0.35 * me.skill as f64 / 100.0 + 0.15 * me.traits.conscientiousness as f64 + 0.05 * me.degree_level as f64 - if me.body.mood < 35.0 { 0.08 } else { 0.0 }).clamp(0.08, 0.75);
+        let p = (0.2 + 0.35 * crate::life::effective(c.world,me,"negotiation",c.at) as f64 / 100.0 + 0.15 * me.traits.conscientiousness as f64 + 0.05 * me.degree_level as f64 - if me.body.mood < 35.0 { 0.08 } else { 0.0 }).clamp(0.08, 0.75);
         if rng.chance(p) {
             let pct = 0.06 + 0.1 * rng.f64();
             let cap = wage_cap(self.pack, me);
@@ -1128,7 +1145,7 @@ impl Judge<'_> {
             return;
         }
         // Starting afresh in another trade: a lower start, and a real chance of not being hired.
-        if !rng.chance((0.35 + 0.4 * c.me.skill as f64 / 100.0).clamp(0.1, 0.8)) {
+        if !rng.chance((0.35 + 0.4 * crate::life::effective(c.world,c.me,crate::life::profession_field(&p.id),c.at) as f64 / 100.0).clamp(0.1, 0.8)) {
             a.note = format!("looked for work as {} but nobody hired them yet", p.title);
             return;
         }
@@ -1590,7 +1607,7 @@ impl Judge<'_> {
         if cost > 0 || income > 0 {
             a.effects.push((me, Delta::Cash { amount: income - cost }));
         }
-        for (s, d, cap) in [(Stat::Mood, imp.mood, 8.0), (Stat::Energy, imp.energy, 15.0), (Stat::Health, imp.health, 3.0), (Stat::Fitness, imp.fitness, 2.0), (Stat::Appearance, imp.appearance, 2.0), (Stat::Skill, imp.skill, 1.5)] {
+        for (s, d, cap) in [(Stat::Mood, imp.mood, 8.0), (Stat::Energy, imp.energy, 15.0), (Stat::Health, imp.health, 3.0), (Stat::Fitness, imp.fitness, 2.0), (Stat::Appearance, imp.appearance, 2.0)] {
             let d = d.clamp(-cap, cap);
             if d.abs() > 0.05 {
                 a.effects.push((me, stat(s, d)));
@@ -1863,6 +1880,7 @@ impl Judge<'_> {
         let better = offer_base as f64 > p.wage_minor as f64 * 1.15;
         let mut chance = if jobless { 0.7 } else if better { 0.5 } else { 0.08 };
         chance *= 0.7 + 0.3 * p.traits.agreeableness as f64;
+        chance *= 1.+0.004*(crate::life::effective(c.world,c.me,"hiring",c.at)-c.me.skill) as f64;
         a.ok = true;
         a.minutes = 45;
         if rng.chance(chance) {
@@ -1919,7 +1937,8 @@ impl Judge<'_> {
         }
         let arch = self.pack.archetype(&b.archetype).or_else(|| self.pack.archetype("other")).expect("other archetype");
         let reference = arch.revenue_median_uah * 100.0 * 0.1;
-        let boost = (0.5 * (budget as f64 / reference).min(1.0)) as f32;
+        let aptitude = crate::life::effective(c.world,c.me,"marketing",c.at);
+        let boost = (0.5 * (budget as f64 / reference).min(1.0)) as f32 * (1.0 + (aptitude-c.me.skill)*0.009);
         a.ok = true;
         a.minutes = 60;
         a.effects.push((c.me.id, Delta::Cash { amount: -budget }));
@@ -1966,7 +1985,7 @@ impl Judge<'_> {
             return;
         };
         // What you can make is limited by what you can do: better craft takes more skill.
-        let cap = (0.35 + 0.6 * c.me.skill as f64 / 100.0).min(0.95);
+        let cap = (0.35 + 0.6 * crate::life::effective(c.world,c.me,"product",c.at) as f64 / 100.0).min(0.95);
         let quality = (if quality <= 0.0 { 0.5 } else { quality }).clamp(0.1, 0.95).min(cap) as f32;
         let infl = self.pack.inflation_at(c.at);
         let reference = self.pack.category_price_base_minor(cat, quality, &b.district);
@@ -2346,7 +2365,7 @@ impl Judge<'_> {
         let gain = 0.012 * hours * (0.6 + 0.4 * c.me.traits.openness) * (1.0 - current).max(0.1);
         a.effects.push((c.me.id, Delta::Language { lang: lang.clone(), d: gain }));
         a.effects.push((c.me.id, stat(Stat::Energy, -2.0 * hours)));
-        a.effects.push((c.me.id, stat(Stat::Skill, 0.05 * hours)));
+
         a.note = format!("studied {lang} for {hours:.1}h (level {:.2})", current + gain);
     }
 

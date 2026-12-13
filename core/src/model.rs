@@ -120,6 +120,7 @@ pub enum WakeReason {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Primitive {
+    Leisure { #[serde(flatten)] choice: crate::life::Choice },
     Society {
         #[serde(flatten)]
         action: crate::society::Action,
@@ -301,6 +302,7 @@ impl Marital {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Delta {
+    Life { record: Box<crate::life::Change> },
     Cash { amount: i64 },
     Stat { stat: Stat, d: f32 },
     Relation { with: ResidentId, d: f32 },

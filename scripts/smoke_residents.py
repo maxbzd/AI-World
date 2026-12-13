@@ -50,7 +50,15 @@ class Models(BaseHTTPRequestHandler):
         answer = dict(thought='Вернусь к заметкам', intents=[])
         if 'Priority: Финансовая подушка' in prompt:
             self.server.counts[model, 'strategy'] += 1
-        if self.server.trade:
+        if self.server.learning:
+            actor = int(re.search(r'Your resident id: (\d+)', prompt).group(1))
+            self.server.counts['learning', actor] += 1
+            if 'leisure{' in system and 'Work topic' in prompt and 'missing company' in prompt:
+                self.server.counts['learning','context'] += 1
+            answer['intents'] = [dict(wish='Пора тренироваться', actions=[
+                dict(kind='leisure', activity='practice', subject='negotiation')
+            ])]
+        elif self.server.trade:
             action = contract_reply(self.server, prompt)
             if action:
                 self.server.counts['trade', action['op']] += 1
@@ -88,6 +96,7 @@ def call(path, body=None):
 if __name__ == '__main__':
     with TemporaryDirectory() as temp, HTTPServer(('127.0.0.1', 0), Models) as provider:
         provider.counts = Counter()
+        provider.learning = False
         provider.trade = provider.offered = provider.leak = False
         Thread(target=provider.serve_forever, daemon=True).start()
         names = ['planner', 'reviewer']
@@ -143,6 +152,23 @@ if __name__ == '__main__':
             deal = orders[0][0]
             assert deal['phase']=='paid' and [x['fee'] for x in deal['history']]==[150,200], (counts, deal)
             print('Archive, routing, strategy, opt-out and two-party negotiation OK', counts)
+            provider.trade = False
+            call('/app/api/settings', dict(mode='mock'))
+            call('/app/api/worlds', dict(name='Practice', residents=10, seed=4))
+            provider.learning = True
+            call('/app/api/settings', dict(mode='models', allow_lookup=False, parallel=3))
+            call('/api/resident/1/turn', dict(choice=dict(activity='book',subject='sales')))
+            call('/api/run', dict(days=7))
+            player = call('/api/resident/1')['personal']
+            assert player['last']['activity']=='book' and player['pending'] is None
+            assert not counts['learning',1], 'A queued human turn should skip the model request'
+            assert counts['learning','context'] >= 8, counts
+            trainee = call('/api/resident/3')['personal']
+            skill = next(s for s in trainee['skills'] if s['id']=='negotiation')
+            assert skill['state']['attempts']==1,skill
+            call('/api/run', dict(days=7))
+            assert counts['learning',1], 'The next weekly choice should be automatic again'
+            print('Player turn, model context and practice OK')
         finally:
             app.terminate()
             app.wait()

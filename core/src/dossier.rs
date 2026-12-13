@@ -156,6 +156,7 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
         "expecting":world.expected_reports(id),
         "episodes":world.agendas.get(&id).map(|a|a.history()),
         "today":world.now.date_string(),
+        "personal":crate::life::dossier(world,r),
         "beliefs":crate::beliefs::derive(r),
         "stipend":r.stipend,"observed":r.observed, "attention":r.attention,
         "mail": r.inbox.iter().rev().filter(|m|m.at<=now).take(12).map(|m|json!({"sender":name(m.from),"text":m.text,"date":m.at.date_string()})).collect::<Vec<_>>(),

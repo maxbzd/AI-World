@@ -1,3 +1,4 @@
+import { turnPanel, bindTurn } from './turn.js';
 import { society, societyFilters } from './resident-society.js';
 import { intentRu, thoughtRu } from '../core/intent-ru.js';
 // Досье жителя: герой-шапка с портретом, вкладки «Портрет / Финансы / Связи / Жизнь / Хроника».
@@ -14,7 +15,7 @@ import { go, route } from '../core/router.js';
 import { SX } from '../core/social.js';
 import { bankSection, educationSection, familySection, healthSection, lawSection, worksSection } from './resident-life.js';
 
-const TABS = [['portrait', 'Портрет'], ['observe','Наблюдение'], ['money', 'Финансы'], ['ties', 'Связи'], ['life', 'Жизнь'], ['chron', 'Хроника']];
+const TABS = [['portrait', 'Портрет'], ['turn','Мой ход'], ['observe','Наблюдение'], ['money', 'Финансы'], ['ties', 'Связи'], ['life', 'Жизнь'], ['chron', 'Хроника']];
 const cache = new Map();                    // id -> {d, ts}
 const ui = { tab: 'portrait' };
 
@@ -132,7 +133,7 @@ function agenda(d) {
 
 function decisionContext(m) {
   const reason = {weekly:'План недели', distress:'Финансовые трудности', message:'Новое сообщение', deadline:'Срок по плану'}[m.reason];
-  const mode = m.source === 'mock-v1' ? 'Встроенные правила · без ИИ' : m.source;
+  const mode = m.source === 'player' ? 'Ваш ход' : m.source === 'mock-v1' ? 'Встроенные правила · без ИИ' : m.source;
   const recalled = (m.recalled || []).map(memoryLine).join('');
   const lookup = m.lookup ? para('Поиск в архиве · ' + m.lookup + (recalled ? '' : ' · совпадений нет')) : '';
   return chipList([reason, mode].filter(Boolean)) + lookup + (recalled ?
@@ -350,11 +351,12 @@ export function mountResident(host, id, { setTitle } = {}) {
     }
     setTitle?.(`Досье · ${d.name}`);
     const tabs = `<div class="tabs dr-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${ui.tab === k ? 'on' : ''}" aria-selected="${ui.tab === k}">${l}</button>`).join('')}</div>`;
-    const content = ui.tab === 'observe' ? observe(d, selected) : ui.tab === 'portrait' ? tabPortrait(d, st) : ui.tab === 'money' ? tabMoney(d) : ui.tab === 'ties' ? tabTies(d) : ui.tab === 'life' ? tabLife(d) : tabChron(d, st);
+    const content = ui.tab === 'turn' ? turnPanel(d,st) : ui.tab === 'observe' ? observe(d, selected) : ui.tab === 'portrait' ? tabPortrait(d, st) : ui.tab === 'money' ? tabMoney(d) : ui.tab === 'ties' ? tabTies(d) : ui.tab === 'life' ? tabLife(d) : tabChron(d, st);
     const body = host.closest('.dr-body') || host;
     const keep = scrollRestore ?? null; scrollRestore = null;
     const expanded = new Map([...host.querySelectorAll('details[data-keep]')].map(el => [el.dataset.keep, el.open]));
     host.innerHTML = header(d) + tabs + `<div class="dr-content">${content}</div>`;
+    if (ui.tab==='turn') bindTurn(host,st,()=>{scrollRestore=body.scrollTop; render()},load);
     for (const node of host.querySelectorAll('details[data-keep]')) {
       if (expanded.has(node.dataset.keep)) node.open = expanded.get(node.dataset.keep);
     }

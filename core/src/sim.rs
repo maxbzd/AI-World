@@ -29,6 +29,7 @@ const DISTRESS_COOLDOWN_DAYS: i64 = 60;
 enum TaskKind {
     MonthStart,
     Payday,
+    Meeting,
     Reflect(WakeReason),
 }
 
@@ -92,7 +93,7 @@ pub struct Sim {
 /// Children do not reflect: they live with their parents until this age.
 const REFLECT_FROM_AGE: u32 = 14;
 
-fn weekly_phase(id: ResidentId) -> i64 {
+pub(crate) fn weekly_phase(id: ResidentId) -> i64 {
     let day = (mix(0xFEED, id as u64) % 7) as i64;
     let minute = (mix(0xBEEF, id as u64) % (14 * 60)) as i64;
     day * MIN_PER_DAY + 7 * 60 + minute
@@ -164,6 +165,13 @@ impl Sim {
         self.brain = brain;
     }
 
+    pub fn set_turn(&mut self,id:u32,choice:Option<crate::life::Choice>)->Result<()> {
+        let now=self.world.now;
+        let Some(r)=self.world.residents.get(&id) else{bail!("Житель не найден")};
+        if let Some(c)=&choice{c.validate(&self.world,r,now).map_err(anyhow::Error::msg)?;}
+        self.emit(now,Event::Effects{id,cause:"Ход игрока".into(),effects:vec![(id,crate::life::delta(crate::life::Change::Turn{choice}))]})
+    }
+
     fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
         self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
@@ -180,7 +188,12 @@ impl Sim {
                         id: *id,
                     }));
                 }
-                for (_, d) in &a.effects {
+                for (rid, d) in &a.effects {
+                    if let Delta::Life{record}=d {
+                        if let crate::life::Change::Calendar{booking:Some(b),..}=record.as_ref(){
+                            if b.host==*rid{self.queue.push(Reverse(Task{at:b.when,kind:TaskKind::Meeting,id:*rid}));}
+                        }
+                    }
                     if let Delta::Message { to, .. } = d {
                         self.sync_wake(*to);
                     }
@@ -198,6 +211,11 @@ impl Sim {
         self.queue.push(Reverse(Task { at: now.next_monthly(1, 0), kind: TaskKind::MonthStart, id: 0 }));
         self.queue.push(Reverse(Task { at: now.next_monthly(5, 8 * 60), kind: TaskKind::Payday, id: 0 }));
         self.scheduled.clear();
+        for (&id,p) in &self.world.paths {
+            if let Some(b)=p.booking.as_ref().filter(|b|b.host==id&&b.when>now){
+                self.queue.push(Reverse(Task{at:b.when,kind:TaskKind::Meeting,id}));
+            }
+        }
         for id in self.world.alive_ids() {
             if self.world.residents[&id].age(now) < REFLECT_FROM_AGE {
                 continue;
@@ -435,6 +453,11 @@ impl Sim {
                 TaskKind::MonthStart => {
                     self.month_start(task.at)?;
                     self.queue.push(Reverse(Task { at: task.at.next_monthly(1, 0), ..task }));
+                }
+                TaskKind::Meeting => {
+                    if let Some(effects)=crate::life::rendezvous(&self.world,task.id,task.at){
+                        self.emit(task.at,Event::Effects{id:task.id,cause:"Встреча".into(),effects})?;
+                    }
                 }
                 TaskKind::Payday => {
                     self.payday(task.at)?;
@@ -712,7 +735,7 @@ impl Sim {
         tasks.extend(rest.into_iter().take(self.prefetch.saturating_sub(1)));
         let (saved_price, saved_now) = (self.world.price_level, self.world.now);
         for t in &tasks {
-            if self.local_week(t.id,t.at) || !self.asked_ahead.insert((t.id, t.at)) || !self.can_reflect(t.id, t.at) {
+            if self.world.paths.get(&t.id).is_some_and(|p|p.pending.is_some()) || self.local_week(t.id,t.at) || !self.asked_ahead.insert((t.id, t.at)) || !self.can_reflect(t.id, t.at) {
                 continue;
             }
             self.world.now = t.at;
@@ -737,6 +760,12 @@ impl Sim {
     fn full_view(&self, id: ResidentId, t: SimTime) -> crate::mind::ResidentView {
         let mut view = self.world.view(id, t);
         crate::beliefs::inform(&self.world.residents[&id], &mut view);
+        if let Some(path)=self.world.paths.get(&id){
+            let tr=&mut view.traits;
+            tr.conscientiousness=(tr.conscientiousness+path.ambition/160.-path.fatigue/400.).clamp(0.,1.);
+            tr.extraversion=(tr.extraversion+path.company/400.-path.fatigue/600.).clamp(0.,1.);
+        }
+        view.essence.push_str(&format!("\n{}",crate::life::context(&self.world,&self.world.residents[&id],t)));
         let me = &self.world.residents[&id];
         let income = crate::bank::net_income(me, self.pack.world.demographics.net_wage_ratio, self.pack.inflation_at(t));
         let payment = crate::bank::annuity(3_000_000, crate::bank::CONSUMER_APR, 12);
@@ -775,7 +804,10 @@ impl Sim {
     }
 
     fn reflect(&mut self, t: SimTime, id: ResidentId, reason: WakeReason) -> Result<()> {
+        let weekly=reason==WakeReason::Weekly;
+        let player=if weekly{self.world.paths.get(&id).and_then(|p|p.pending.clone())}else{None};
         if !self.can_reflect(id, t) {
+            if player.is_some(){ self.set_turn(id,None)?; }
             return Ok(());
         }
         self.world.price_level = self.pack.inflation_at(t);
@@ -814,7 +846,9 @@ impl Sim {
         if mind.allows_lookup(id, reason) {
             req.view.lookup = Some(String::new());
         }
-        let (mut resp,mut source) = mind.reflect_with_source(&self.store, &req)?;
+        let (mut resp,mut source) = if let Some(c)=&player {
+            (ReflectResponse{lookup:None,thought:format!("Мой выбор — {}",c.label()),intents:vec![c.label()],actions:vec![vec![c.primitive()]]},"player".to_string())
+        }else{mind.reflect_with_source(&self.store, &req)?};
         let mut lookup = None;
         if let Some(query) = resp.lookup.take().filter(|_| req.view.lookup.is_some()) {
             if !self.over_limit() {
@@ -826,6 +860,15 @@ impl Sim {
                 resp.thought = "Вернусь к этому позже.".into();
             }
         }
+        if weekly {
+            let effects=crate::life::week(&self.world,&self.world.residents[&id],t);
+            self.emit(t,Event::Effects{id,cause:"Ритм недели".into(),effects})?;
+        }
+        // A free-text plan can become a study session during decomposition. Settle
+        // optional routines only after all the resident's explicit plans are known.
+        let allow_routine = weekly && player.is_none() && resp.intents.len() < 3
+            && !resp.actions.iter().flatten().any(|p| matches!(p,
+                Primitive::Leisure { .. } | Primitive::SpendTime { activity: Activity::Study, .. }));
         let recalled = req
             .view
             .recalled
@@ -858,10 +901,16 @@ impl Sim {
         let mut clock = t;
         for (i, intent) in intents.iter().enumerate() {
             let planned: &[Primitive] = plans.get(i).map(|v| v.as_slice()).unwrap_or(&[]);
-            let actions = {
+            let mut actions = {
                 let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
                 judge.resolve(&self.world, id, intent, planned, clock, &context)?
             };
+            if let (Some(c),Some(a))=(&player,actions.first_mut()){
+                let entry=crate::life::Entry{at:t,activity:c.activity.clone(),subject:c.subject.clone(),note:a.note.clone(),minutes:a.minutes,change:a.effects.iter().find_map(|(_,d)|match d{
+                    Delta::Life{record}=>match record.as_ref(){crate::life::Change::Session{entry,..}=>Some(entry.change),_=>None},_=>None
+                }).unwrap_or_default()};
+                a.effects.push((id,crate::life::delta(crate::life::Change::Played{entry})));
+            }
             let minutes: i64 = actions.iter().map(|a| a.minutes).sum();
             for a in &actions {
                 if a.ok {
@@ -872,6 +921,17 @@ impl Sim {
             }
             self.emit(clock, Event::ActionResolved { id, intent: intent.clone(), actions })?;
             clock = clock.plus_minutes(minutes);
+        }
+        if allow_routine && clock < t.plus_days(1) {
+            let me = &self.world.residents[&id];
+            if let Some(action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
+                let intent = match &action.primitive {
+                    Primitive::Leisure { choice } => choice.label(),
+                    _ => unreachable!(),
+                };
+                self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
+                self.stats.actions_ok += 1;
+            }
         }
         Ok(())
     }
@@ -1086,7 +1146,7 @@ impl Sim {
                     None => {
                         let finished = if w.months_left <= 1 {
                             let iq = r.portrait.as_ref().map(|p| p.mind.intelligence as f64).unwrap_or(50.0);
-                            let q = 0.45 * r.skill as f64 + 0.25 * iq + 18.0 * r.traits.openness as f64 + 12.0 * r.traits.conscientiousness as f64 + 12.0 * rng.normal();
+                            let q = 0.45 * crate::life::effective(&self.world,&r,crate::life::creative_field(&w.kind),t) as f64 + 0.25 * iq + 18.0 * r.traits.openness as f64 + 12.0 * r.traits.conscientiousness as f64 + 12.0 * rng.normal();
                             Some(q.clamp(5.0, 99.0) as f32)
                         } else {
                             None
@@ -1389,7 +1449,9 @@ impl Sim {
             let mean = (if married { 5.0 } else { 6.0 }) * (1.0 - ((age - 30.0) / 60.0).clamp(0.0, 0.7)) * (mood / 60.0).clamp(0.4, 1.3) * vitality.clamp(0.4, 1.1) * calm * (0.6 + 0.6 * close.max(0.0));
             let mut rng = Rng::keyed(self.world.seed, &[a as u64, b as u64, t.0 as u64, 0xC0AB]);
             let times = (mean + mean.sqrt() * rng.normal()).round().max(0.0) as u32;
-            self.emit(t, Event::CoupleMonth { a, b, times })?;
+            if times>0 && crate::life::willingness(&self.world,ra,rb,t){
+                self.emit(t, Event::CoupleMonth { a, b, times })?;
+            }
             // Drifting apart: cool relationships end, more easily when only dating.
             let hazard = if close < 0.15 { if married { 0.04 } else { 0.14 } } else if married { 0.004 } else { 0.015 };
             if rng.chance(hazard) {

@@ -376,6 +376,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
     pub projects: crate::projects::Projects,
     pub agendas: BTreeMap<ResidentId, crate::agenda::Agenda>,
@@ -484,6 +485,10 @@ impl World {
     }
 
     fn apply_delta(&mut self, t: SimTime, rid: ResidentId, d: &Delta) {
+        if let Delta::Life { record } = d {
+            self.paths.entry(rid).or_default().apply(t, record);
+            return;
+        }
         // Changes that touch more than one entity are handled first.
         match d {
             Delta::Message { to, text } => {
@@ -2062,6 +2067,7 @@ impl World {
                 &self.agendas,
                 &self.projects,
                 &self.society,
+                &self.paths,
             ))
             .expect("world serializes"),
         )

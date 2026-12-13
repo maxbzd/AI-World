@@ -35,7 +35,7 @@ pub fn month(pack: &Pack, world: &World, b: &Business, t: SimTime, rng: &mut Rng
     let age = b.months_open(t);
     // Customers take time to arrive: demand ramps up to maturity.
     let ramp = libm::pow(((age + 1.0) / arch.maturity_months).min(1.0), 1.5);
-    let owner_skill = world.residents.get(&b.owner).map(|r| r.skill as f64 / 100.0).unwrap_or(0.0);
+    let owner_skill = world.residents.get(&b.owner).map(|r| ["sales","strategy","management","pricing"].iter().map(|key|crate::life::effective(world,r,key,world.now) as f64).sum::<f64>()/400.0).unwrap_or(0.0);
     // How the idea is received is mostly a lasting trait of the business (a hit stays a hit, a dud
     // stays a dud); only a little of it changes month to month.
     let lasting = Rng::keyed(pack.hash, &[0x1A7, b.id as u64]).lognormal(1.0, arch.revenue_sigma * 0.85);

@@ -22,6 +22,7 @@ pub mod i18n;
 pub mod judge;
 pub mod law;
 pub mod legal;
+pub mod life;
 pub mod llm;
 pub mod market;
 pub mod mind;

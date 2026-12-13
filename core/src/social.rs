@@ -16,12 +16,20 @@ pub struct Engagement {
 
 /// How good a post is (0.05..1): craft and charm of its author, times a bit of luck.
 pub fn post_quality(author: &Resident, rng: &mut Rng) -> f64 {
-    let base = 0.25 + 0.35 * author.skill as f64 / 100.0 + 0.2 * author.traits.extraversion as f64 + 0.2 * author.traits.openness as f64;
+    quality_at(author, author.skill, rng)
+}
+
+fn quality_at(author: &Resident, craft: f32, rng: &mut Rng) -> f64 {
+    let base = 0.25 + 0.35 * craft as f64 / 100.0 + 0.2 * author.traits.extraversion as f64 + 0.2 * author.traits.openness as f64;
     (base * rng.lognormal(1.0, 0.3)).clamp(0.05, 1.0)
 }
 
 pub fn post_engagement(cfg: &SocialCfg, author: &Resident, world_seed: u64, rng: &mut Rng) -> Engagement {
-    let q = post_quality(author, rng);
+    engagement_at(cfg, author, author.skill, world_seed, rng)
+}
+
+pub(crate) fn engagement_at(cfg: &SocialCfg, author: &Resident, craft: f32, world_seed: u64, rng: &mut Rng) -> Engagement {
+    let q = quality_at(author, craft, rng);
     // Each account has a lasting appeal (niche, voice, talent): most stay small, a few take off.
     let appeal = Rng::keyed(world_seed, &[0xA99EA1, author.id as u64]).lognormal(1.0, cfg.appeal_sigma);
     let mut luck = rng.lognormal(1.0, 1.0);
