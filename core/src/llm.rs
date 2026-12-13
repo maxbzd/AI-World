@@ -809,10 +809,16 @@ fn heuristic_social(req: &SocialRequest) -> f64 {
     (0.55 + 0.35 * c + 0.15 * (req.view.traits.agreeableness as f64 - 0.5)).clamp(0.05, 0.98)
 }
 
-/// One limiter slot per rate group, shared by every mind in the group; ungrouped minds get their own.
-fn shared_slot(group: Option<&str>) -> Arc<Mutex<Instant>> {
-    static GROUPS: OnceLock<Mutex<HashMap<String, Arc<Mutex<Instant>>>>> = OnceLock::new();
-    let fresh = || Arc::new(Mutex::new(Instant::now()));
+/// Slots of the same model share both request pacing and the rolling token budget.
+struct RateWindow {
+    next: Instant,
+    tokens: VecDeque<(Instant, u64)>,
+}
+
+fn shared_slot(group: Option<&str>) -> Arc<Mutex<RateWindow>> {
+    type Slot = Arc<Mutex<RateWindow>>;
+    static GROUPS: OnceLock<Mutex<HashMap<String, Slot>>> = OnceLock::new();
+    let fresh = || Arc::new(Mutex::new(RateWindow { next: Instant::now(), tokens: VecDeque::new() }));
     match group {
         None => fresh(),
         Some(g) => GROUPS.get_or_init(Default::default).lock().unwrap().entry(g.to_string()).or_insert_with(fresh).clone(),
@@ -865,8 +871,7 @@ pub struct OpenAiCompat {
     url: String,
     agent: ureq::Agent,
     system: String,
-    next_slot: Arc<Mutex<Instant>>,
-    window: Mutex<VecDeque<(Instant, u64)>>,
+    limiter: Arc<Mutex<RateWindow>>,
     log: Option<Mutex<File>>,
     calls: AtomicU64,
     retries: AtomicU64,
@@ -911,8 +916,7 @@ impl OpenAiCompat {
             url,
             agent,
             system: system_prompt(menu),
-            next_slot: shared_slot(cfg.rate_group.as_deref()),
-            window: Mutex::new(VecDeque::new()),
+            limiter: shared_slot(cfg.rate_group.as_deref()),
             log,
             calls: 0.into(),
             retries: 0.into(),
@@ -934,17 +938,6 @@ impl OpenAiCompat {
         }
     }
 
-    /// Spaces calls out to stay under the provider's requests-per-minute limit.
-    fn wait_turn(&self) {
-        let gap = Duration::from_secs_f64(60.0 / self.cfg.rpm.max(1) as f64);
-        let mut next = self.next_slot.lock().unwrap();
-        let now = Instant::now();
-        if *next > now {
-            std::thread::sleep(*next - now);
-        }
-        *next = (*next).max(now) + gap;
-    }
-
     /// Tokens this call is expected to use: the learned average, or a guess from the text length.
     fn estimate(&self, body_len: usize) -> u64 {
         match self.avg_tokens.load(Relaxed) {
@@ -953,26 +946,30 @@ impl OpenAiCompat {
         }
     }
 
-    /// Waits until the last minute's token use plus this request fits the tokens-per-minute budget.
-    fn wait_tokens(&self, estimate: u64) {
-        let tpm = self.cfg.tpm as u64;
-        if tpm == 0 {
-            return;
-        }
+    /// Reserve both budgets together so a wait for tokens cannot release a burst of calls.
+    fn wait_turn(&self, estimate: u64) {
+        let gap = Duration::from_secs_f64(60.0 / self.cfg.rpm.max(1) as f64);
+        let tpm = u64::from(self.cfg.tpm);
+        let minute = Duration::from_secs(60);
         loop {
             let wait = {
-                let mut w = self.window.lock().unwrap();
+                let mut w = self.limiter.lock().unwrap();
                 let now = Instant::now();
-                while w.front().is_some_and(|(t, _)| now.duration_since(*t) >= Duration::from_secs(60)) {
-                    w.pop_front();
+                while w.tokens.front().is_some_and(|(at, _)| now.duration_since(*at) >= minute) {
+                    w.tokens.pop_front();
                 }
-                let used: u64 = w.iter().map(|(_, n)| n).sum();
-                if used + estimate <= tpm || w.is_empty() {
-                    w.push_back((now, estimate));
+                let mut ready = w.next;
+                if tpm > 0 && w.tokens.iter().map(|(_, n)| n).sum::<u64>().saturating_add(estimate) > tpm {
+                    if let Some((at, _)) = w.tokens.front() {
+                        ready = ready.max(*at + minute);
+                    }
+                }
+                if ready <= now {
+                    w.next = now + gap;
+                    if tpm > 0 { w.tokens.push_back((now, estimate)); }
                     return;
                 }
-                // Wait for the oldest entry to leave the window.
-                Duration::from_secs(60).saturating_sub(now.duration_since(w.front().unwrap().0)) + Duration::from_millis(100)
+                ready - now
             };
             std::thread::sleep(wait);
         }
@@ -1008,8 +1005,7 @@ impl OpenAiCompat {
         let body = body.to_string();
         let mut last = String::from("no attempt made");
         for attempt in 0..self.cfg.max_attempts.max(1) {
-            self.wait_turn();
-            self.wait_tokens(self.estimate(body.len()));
+            self.wait_turn(self.estimate(body.len()));
             let t0 = Instant::now();
             self.calls.fetch_add(1, Relaxed);
             let backoff = Duration::from_secs((2u64 << attempt.min(5)).min(60));
@@ -1034,6 +1030,8 @@ impl OpenAiCompat {
             let status = resp.status().as_u16();
             let retry_after = resp.headers().get("retry-after").and_then(|v| v.to_str().ok()).and_then(|s| s.trim().parse::<f64>().ok());
             let text = resp.body_mut().read_to_string().unwrap_or_default();
+            // Some providers echo the rejected credential in an error. Redact before logging.
+            let text = if status != 200 { text.replace(&self.key, "***") } else { text };
             if status == 200 {
                 let v: Value = serde_json::from_str(&text).context("the provider returned non-JSON")?;
                 let content = v["choices"][0]["message"]["content"].as_str().unwrap_or("").to_string();
@@ -1120,6 +1118,9 @@ impl OpenAiCompat {
 }
 
 impl Mind for OpenAiCompat {
+    fn fallback_identity(&self) -> (&str, &str) {
+        (&self.url, &self.cfg.model)
+    }
     fn allows_lookup(&self) -> bool {
         self.cfg.allow_lookup
     }

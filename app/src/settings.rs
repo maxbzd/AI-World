@@ -1,6 +1,5 @@
 //! The user's settings: API keys (several per service), which models play, and the custom models.
-//! Everything lives in one JSON file in the user's data folder; keys never leave it (not in the
-//! export, not in logs, not in answers of the local API, which shows only the last four characters).
+//! Session mode skips the settings file. The local API returns only masked key metadata.
 
 use aiworld_core::llm::ProviderConfig;
 use anyhow::{Context, Result, bail};
@@ -9,9 +8,8 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::path::Path;
 
-/// How many keys one service can have. Keys are used side by side: the residents are split between
-/// them, so the limits of the free tiers add up.
-pub const MAX_KEYS: usize = 4;
+/// Storage limit per service. Multiple keys can share one provider quota.
+pub const MAX_KEYS: usize = 50;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Custom {
@@ -132,8 +130,8 @@ struct Info {
 }
 
 const SERVICES: &[Info] = &[
-    Info { env: "GROQ_API_KEY", title: "Groq", url: "https://console.groq.com/keys", note: "Бесплатный тариф, очень быстрый. Есть суточный лимит токенов — поэтому ключей лучше несколько (с разных аккаунтов)." },
-    Info { env: "GOOGLE_API_KEY", title: "Google AI Studio (Gemini)", url: "https://aistudio.google.com/apikey", note: "Бесплатный тариф даёт всего около 20 запросов в сутки на модель — годится для проверки, не для длинных забегов." },
+    Info { env: "GROQ_API_KEY", title: "Groq", url: "https://console.groq.com/keys", note: "Проверьте лимиты запросов и токенов для вашей организации." },
+    Info { env: "GOOGLE_API_KEY", title: "Google AI Studio (Gemini)", url: "https://aistudio.google.com/apikey", note: "Ключи одного проекта могут использовать общую квоту." },
     Info { env: "COARENA_API_KEY", title: "Coarena", url: "https://coarena.ai", note: "Бесплатно до 1 $ в сутки на четырёх моделях, 10 запросов в минуту на ключ." },
     Info { env: "OPENROUTER_API_KEY", title: "OpenRouter", url: "https://openrouter.ai/keys", note: "Без баланса работают только модели с пометкой :free, около 50 запросов в сутки на весь аккаунт." },
     Info { env: "COHERE_API_KEY", title: "Cohere", url: "https://dashboard.cohere.com/api-keys", note: "Пробный ключ: около 20 запросов в минуту и 1000 в месяц." },
@@ -213,14 +211,12 @@ pub fn is_enabled(s: &Settings, m: &ProviderConfig) -> bool {
 }
 
 /// The minds a run will use: each switched-on model once for every key the user has for its
-/// service (a second key makes `<name>-k2`, with its own request spacing).
+/// service. Interleave models so a large key list does not monopolise a small world.
 pub fn effective(providers: &Path, s: &Settings) -> Result<Vec<ProviderConfig>> {
     let mut out = Vec::new();
-    for m in all_models(providers, s)? {
-        if !is_enabled(s, &m) {
-            continue;
-        }
-        for n in 1..=MAX_KEYS {
+    let models = all_models(providers, s)?;
+    for n in 1..=MAX_KEYS {
+        for m in models.iter().filter(|m| is_enabled(s, m)) {
             let slot = slot_name(&m.api_key_env, n);
             if s.key(&slot).is_empty() {
                 continue;
@@ -233,10 +229,11 @@ pub fn effective(providers: &Path, s: &Settings) -> Result<Vec<ProviderConfig>> 
                 .filter(|(_, name)| **name == m.name)
                 .map(|(task, _)| task.clone())
                 .collect();
+            // Keep the configured limiter shared across slots of the same model.
+            v.rate_group.get_or_insert_with(|| format!("model:{}", m.name));
             if n > 1 {
                 v.name = format!("{}-k{n}", m.name);
                 v.api_key_env = slot;
-                v.rate_group = m.rate_group.as_ref().map(|g| format!("{g}-k{n}"));
             }
             out.push(v);
         }
@@ -316,27 +313,69 @@ pub fn describe(providers: &Path, s: &Settings) -> Result<Value> {
     }))
 }
 
+fn validate_key(value: &str) -> Result<()> {
+    if value.len() > 400 || value.chars().any(|c| !c.is_ascii_graphic()) {
+        bail!("Вставьте только ключ без пробелов, до 400 символов");
+    }
+    Ok(())
+}
+
+/// Match a pasted list against the current draft without saving or echoing secrets.
+/// Indices refer to the original lines, including any blank rows.
+pub fn preview_import(s: &Settings, base: &str, lines: &[Value]) -> Result<Value> {
+    let mut seen = std::collections::HashSet::new();
+    let mut free = Vec::new();
+    for n in 1..=MAX_KEYS {
+        let value = s.key(&slot_name(base, n));
+        if value.is_empty() { free.push(n); } else { seen.insert(value); }
+    }
+    let mut rows = Vec::new();
+    let mut duplicates = 0;
+    for (i, line) in lines.iter().enumerate() {
+        let value = line.as_str().context("Нужен список строк")?.trim();
+        if value.is_empty() { continue; }
+        validate_key(value).with_context(|| format!("Строка №{}", i + 1))?;
+        if seen.insert(value) { rows.push(i); } else { duplicates += 1; }
+    }
+    if rows.len() > free.len() {
+        bail!("Новых ключей — {}, свободных мест — {} из {MAX_KEYS}. Список не добавлен.", rows.len(), free.len());
+    }
+    let placements: Vec<_> = rows.into_iter().zip(free).collect();
+    Ok(json!({"placements":placements,"duplicates":duplicates}))
+}
+
 /// Applies a change from the settings page. Fields that are absent stay as they are. `keys` maps a
 /// slot to a new key, or to an empty string to delete it; a slot that is not mentioned is kept.
 pub fn apply_patch(s: &mut Settings, patch: &Value) -> Result<()> {
-    if let Some(keys) = patch.get("keys").and_then(Value::as_object) {
-        for (slot, v) in keys {
-            if !split_slot(slot).0.ends_with("_KEY") || slot.len() > 80 || !slot.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
-                bail!("неизвестное поле ключа «{slot}»");
+    if let Some(keys) = patch.get("keys") {
+        let mut next = s.keys.clone();
+        let mut changed = std::collections::HashSet::new();
+        for (slot, value) in keys.as_object().context("Нужен набор ключей")? {
+            let (base, n) = split_slot(slot);
+            if !base.ends_with("_KEY") || slot_name(&base, n) != *slot || slot.len() > 80
+                || !slot.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+                bail!("Номер ключа должен быть от 1 до {MAX_KEYS}");
             }
-            let v = v.as_str().unwrap_or("").trim();
-            if v.is_empty() {
-                s.keys.remove(slot);
+            let value = value.as_str().context("Значение ключа должно быть строкой")?.trim();
+            if value.is_empty() {
+                next.remove(slot);
             } else {
-                if v.chars().any(|c| c.is_whitespace() || c.is_control()) {
-                    bail!("в ключе не должно быть пробелов и переводов строки: проверьте, что вставлен только сам ключ");
-                }
-                if v.len() > 400 {
-                    bail!("ключ слишком длинный: проверьте, что вставлен только он");
-                }
-                s.keys.insert(slot.clone(), v.to_string());
+                validate_key(value)?;
+                changed.insert(base);
+                next.insert(slot.clone(), value.to_string());
             }
         }
+        for base in changed {
+            let mut seen = HashMap::new();
+            for n in 1..=MAX_KEYS {
+                if let Some(value) = next.get(&slot_name(&base, n)) {
+                    if let Some(prev) = seen.insert(value.trim(), n) {
+                        bail!("Повтор ключа в полях №{prev} и №{n} ({base})");
+                    }
+                }
+            }
+        }
+        s.keys = next;
     }
     if let Some(m) = patch.get("mode").and_then(Value::as_str) {
         if m != "mock" && m != "models" {
@@ -404,6 +443,78 @@ mod tests {
 
     fn providers() -> PathBuf {
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../providers.toml")
+    }
+
+    #[test]
+    fn import_fills_gaps_and_ignores_duplicates_without_echoing_keys() {
+        let mut s = Settings::default();
+        let base = "GROQ_API_KEY";
+        apply_patch(&mut s, &json!({"keys":{"GROQ_API_KEY_2":"example-2"}})).unwrap();
+        let lines = json!(["", "example-1", "example-2", "example-1", " example-3 "]);
+        let plan = preview_import(&s, base, lines.as_array().unwrap()).unwrap();
+        assert_eq!(plan, json!({"placements":[[1,1],[4,3]],"duplicates":2}));
+        assert_eq!(s.keys.len(), 1);
+        let invalid = json!(["ok", "invalid pasted secret"]);
+        let err = preview_import(&s, base, invalid.as_array().unwrap()).unwrap_err();
+        assert!(!format!("{err:#}").contains("invalid pasted secret"));
+        assert!(apply_patch(&mut s, &json!({"keys":{"GROQ_API_KEY_3":"example-2"}})).is_err());
+        for slot in [
+            "GROQ_API_KEY_51",
+            "GROQ_API_KEY_02",
+            "GROQ_API_KEY_0",
+            "GROQ_API_KEY_1",
+        ] {
+            assert!(apply_patch(&mut s, &json!({"keys":{(slot):"x"}})).is_err());
+        }
+        assert_eq!(s.keys.len(), 1);
+    }
+
+    #[test]
+    fn fifty_slots_are_routable_and_isolated_by_service() {
+        let mut s = Settings::default();
+        let base = "GROQ_API_KEY";
+        let lines: Vec<_> = (1..=50)
+            .map(|n| json!(format!("example-token-{n:03}")))
+            .collect();
+        let plan = preview_import(&s, base, &lines).unwrap();
+        assert_eq!(plan["placements"][49], json!([49, 50]));
+        let keys: HashMap<_, _> = lines
+            .iter()
+            .enumerate()
+            .map(|(i, key)| (slot_name(base, i + 1), key))
+            .collect();
+        apply_patch(&mut s, &json!({"keys":keys})).unwrap();
+        assert!(preview_import(&s, base, &[json!("extra")]).is_err());
+        assert_eq!(
+            preview_import(&s, "GOOGLE_API_KEY", &[json!("other")]).unwrap()["placements"][0],
+            json!([0, 1])
+        );
+        assert_eq!(split_slot("GROQ_API_KEY_50"), (base.to_string(), 50));
+        let masked = describe(&providers(), &s).unwrap();
+        assert!(!masked.to_string().contains("example-token"));
+        let service = masked["services"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|m| m["env"] == base)
+            .unwrap();
+        assert_eq!(service["n_keys"], 50);
+        let minds = effective(&providers(), &s).unwrap();
+        let last = minds
+            .iter()
+            .find(|m| m.name == "groq-gpt-oss-20b-k50")
+            .unwrap();
+        assert_eq!(last.api_key_env, "GROQ_API_KEY_50");
+        assert_eq!(
+            last.rate_group,
+            minds
+                .iter()
+                .find(|m| m.name == "groq-gpt-oss-20b")
+                .unwrap()
+                .rate_group
+        );
+        assert!(last.rate_group.is_some());
+        assert!(!minds[1].name.ends_with("-k2"));
     }
 
     #[test]

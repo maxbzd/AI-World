@@ -213,3 +213,38 @@ button.link:hover { color: var(--text); background: none; }
 .task-routes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:14px 18px; }
 .task-routes .field { margin:0; min-width:0; }
 .task-routes small:not(:empty) { display:block; margin-top:5px; }
+
+/* Large key lists stay within their service. */
+button.svc-h { width:100%; border:0; background:transparent; text-align:left; flex-wrap:wrap; gap:8px; }
+.svc-h .t { overflow-wrap:anywhere; }
+.import-tools,.key-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+.import-tools { padding:12px 0 14px; }
+.import-tools b { font-size:15px; color:#fff; }
+.import-tools .small { margin:4px 0 0; }
+.import-tools button { border-color:var(--accent-line); color:var(--accent-hi); padding:8px 14px; }
+.key-tools { margin-block:6px 12px; }
+.key-list { max-height:clamp(170px,32vh,340px); overflow:auto; overscroll-behavior:contain; }
+.keyrow { grid-template-columns:22px minmax(0,1fr) auto auto; padding:4px; gap:6px; margin:0; }
+.keyrow .res:empty { display:none; }
+.keyrow .res { overflow-wrap:anywhere; }
+.keyrow input { min-width:0; }
+.key-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:18px 0; }
+.key-summary div { background:var(--bg-inset); padding:12px 8px; font-size:12px; text-align:center; }
+.key-summary b { color:var(--text); display:block; font-size:19px; font-variant-numeric:tabular-nums; }
+.key-summary div:first-child b { color:var(--pos); }
+#savebar { bottom:0; z-index:3; }
+@media(max-width:620px) {
+  .sub { padding:66px 10px 22px; }
+  .panel { padding:16px 10px; }
+  button.svc-h,.svc-b { padding:12px; }
+  .svc-h .t { width:100%; }
+  .keyrow { grid-template-columns:22px minmax(0,1fr) auto; padding-bottom:10px; }
+  .keyrow input { grid-column:2/-1; }
+  .keyrow button[data-a=test] { grid-column:2; }
+  .key-list { max-height:245px; }
+  #savebar { flex-wrap:wrap; gap:6px; padding:10px; }
+  #savebar .row { flex:1; justify-content:flex-end; }
+}
+#toasts { pointer-events:none; max-width:calc(100vw - 32px); }
+body:has(#savebar:not([hidden])) #toasts { bottom:104px; }
+.svc { scroll-margin-top:62px; }

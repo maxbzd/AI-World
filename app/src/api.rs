@@ -84,6 +84,7 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/heartbeat", post(heartbeat))
         .route("/state", get(state))
         .route("/settings", get(get_settings).post(post_settings))
+        .route("/settings/import-preview", post(preview_import))
         .route("/settings/test", post(test_model))
         .route("/studio/{id}/prepare", post(crate::studio::prepare))
         .route("/studio/{id}/start", post(crate::studio::start).layer(axum::extract::DefaultBodyLimit::max(40 * 1024 * 1024)))
@@ -172,6 +173,7 @@ async fn state(State(app): S) -> R {
         "os": std::env::consts::OS,
         "data_dir": app.data.display().to_string(),
         "portable": app.portable,
+        "session_settings": app.session_settings,
         "port": app.port,
         "world": world,
         "last_world": last,
@@ -190,13 +192,26 @@ async fn get_settings(State(app): S) -> R {
     settings::describe(&app.providers(), &s).map(Json).map_err(fail)
 }
 
+async fn preview_import(State(app): S, Json(body): Json<Value>) -> R {
+    let mut s = app.settings.read().unwrap().clone();
+    let base = body["env"].as_str().ok_or_else(|| bad("Выберите сервис"))?;
+    if !settings::all_models(&app.providers(), &s).map_err(fail)?.iter().any(|m| m.api_key_env == base) {
+        return Err(bad("Неизвестный сервис"));
+    }
+    let lines = body["lines"].as_array().ok_or_else(|| bad("Нужен список ключей"))?;
+    settings::apply_patch(&mut s, &json!({"keys":body["keys"]})).map_err(bad)?;
+    settings::preview_import(&s, base, lines).map(Json).map_err(bad)
+}
+
 async fn post_settings(State(app): S, Json(patch): Json<Value>) -> R {
     if app.is_running() {
         return Err(ApiErr(StatusCode::CONFLICT, "идёт расчёт мира: сначала остановите его (в мире кнопка «Авто»), затем меняйте настройки".into()));
     }
     let mut s = app.settings.read().unwrap().clone();
     settings::apply_patch(&mut s, &patch).map_err(bad)?;
-    s.save(&app.settings_path()).map_err(fail)?;
+    if !app.session_settings {
+        s.save(&app.settings_path()).map_err(fail)?;
+    }
     aiworld_core::llm::set_api_keys(s.keys.clone());
     *app.settings.write().unwrap() = s;
     app.log("settings saved");
@@ -219,10 +234,18 @@ async fn post_settings(State(app): S, Json(patch): Json<Value>) -> R {
 /// One real, tiny question to one model with one key: does it answer, how fast.
 async fn test_model(State(app): S, Json(body): Json<Value>) -> R {
     let name = body["name"].as_str().unwrap_or("").to_string();
-    let n = body["key"].as_u64().unwrap_or(1).clamp(1, settings::MAX_KEYS as u64) as usize;
+    let n = match body.get("key") {
+        None => 1,
+        Some(v) => v.as_u64().filter(|n| (1..=settings::MAX_KEYS as u64).contains(n))
+            .ok_or_else(|| bad("Неверный номер ключа"))? as usize,
+    };
     let s = app.settings.read().unwrap().clone();
     let all = settings::all_models(&app.providers(), &s).map_err(fail)?;
     let mut cfg = all.iter().find(|m| m.name == name).cloned().ok_or_else(|| bad(format!("нет модели «{name}»")))?;
+    if cfg.paid && !s.paid_ok {
+        return Err(bad("Проверка платных моделей отключена"));
+    }
+    cfg.rate_group.get_or_insert_with(|| format!("model:{}", cfg.name));
     let slot = settings::slot_name(&cfg.api_key_env, n);
     let key = s.key(&slot).to_string();
     if key.is_empty() {

@@ -83,6 +83,7 @@ pub struct App {
     pub root: PathBuf,
     pub port: u16,
     pub portable: bool,
+    pub session_settings: bool,
     pub settings: RwLock<Settings>,
     pub current: RwLock<Option<Current>>,
     /// Unix time of the last sign of life of a window.

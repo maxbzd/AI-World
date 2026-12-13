@@ -252,12 +252,15 @@ function routeNotes() {
 
 async function settingsPage(host) {
   SET = await api('/settings');
-  if (!draft) freshDraft();
+  if (!draft) {
+    freshDraft();
+    if (ST.session_settings && !open.size) open.add('GROQ_API_KEY');
+  }
   const s = SET;
-  host.innerHTML = `<h1>Настройки</h1><p class="lead">Здесь выбирается, кто думает за жителей, и вставляются API-ключи. Ключи хранятся только на этом компьютере (в папке данных программы) и никогда не попадают в выгрузку.</p>
+  host.innerHTML = `<h1>Настройки</h1><p class="lead">${ST.session_settings ? '<span class="chip info">Временный сеанс</span> Ключи и настройки действуют до закрытия программы. В файл настроек они не записываются.' : 'Ключи сохраняются в папке данных программы без шифрования. В выгрузку мира они не попадают.'}</p>
   <div class="card"><h2>Кто думает за жителей</h2><div class="choice" id="mode">
     <button class="opt ${draft.mode === 'mock' ? 'on' : ''}" data-mode="mock"><b>Без моделей (демо)</b><span>Встроенная простая логика. Бесплатно, без интернета и ключей. Решения скромнее и однообразнее.</span></button>
-    <button class="opt ${draft.mode === 'models' ? 'on' : ''}" data-mode="models"><b>Языковые модели (ИИ)</b><span>Каждым жителем думает настоящая модель. Нужен хотя бы один ключ. Жители делятся между всеми подключёнными моделями и ключами.</span></button></div></div>
+    <button class="opt ${draft.mode === 'models' ? 'on' : ''}" data-mode="models"><b>Языковые модели (ИИ)</b><span>Жители принимают решения с помощью подключённых моделей. Нужен хотя бы один ключ.</span></button></div></div>
   <div id="svcs"></div>
   <div class="card"><h2>Своя модель</h2><p class="small muted" style="margin:0 0 12px">Любой сервис с «OpenAI-совместимым» API: адрес вида <span class="mono">https://…/v1</span>, имя модели и ключ. Подойдут и локальные (например, LM Studio: <span class="mono">http://localhost:1234/v1</span>).</p>
     <div id="custom-list"></div>
@@ -315,57 +318,178 @@ function renderCustom() {
   };
   routeNotes();
   $('#custom-list').innerHTML = draft.custom.map((c, i) => `<div class="model"><div class="m"><b>${esc(c.name)}</b><div>${esc(c.model)} · ${esc(c.base_url)} · ${c.rpm}/мин</div></div><button class="sm danger" data-del="${i}">Убрать</button></div>`).join('');
-  $('#custom-list').onclick = e => { const b = e.target.closest('[data-del]'); if (!b) return; const c = draft.custom[+b.dataset.del]; draft.keys[customSlot(c.name)] = ''; draft.custom.splice(+b.dataset.del, 1); for (const [task] of jobs) if (draft.routes[task]===c.name) delete draft.routes[task]; markDirty(); renderCustom(); };
+  $('#custom-list').onclick = e => { const b = e.target.closest('[data-del]'); if (!b) return; const c = draft.custom[+b.dataset.del]; for (let n=1; n<=SET.max_keys; n++) draft.keys[slotName(customSlot(c.name), n)] = ''; draft.custom.splice(+b.dataset.del, 1); for (const [task] of jobs) if (draft.routes[task]===c.name) delete draft.routes[task]; markDirty(); renderCustom(); };
+}
+
+function keyCount(sv) {
+  return sv.keys.filter((k,i) => draft.keys[slotName(sv.env,i+1)] ?? k.set).length;
+}
+
+function keyRow(sv,n) {
+  const slot = slotName(sv.env,n), saved = sv.keys[n-1], typed = draft.keys[slot];
+  const present = typed ?? saved.set;
+  const label = typed ? '••••••••  новый ключ' : typed === '' && saved.set ? 'будет удалён' :
+    saved.set ? '••••••••  ' + saved.tail + '  ·  заменить' : 'Вставьте ключ или список';
+  return `<div class="keyrow" data-slot="${esc(slot)}" data-n="${n}">
+    <span class="n">${n}</span>
+    <input type="password" autocomplete="off" spellcheck="false" placeholder="${esc(label)}" aria-label="Ключ ${n} сервиса ${esc(sv.title)}">
+    <button class="sm" data-a="test" ${present ? '' : 'disabled'}>Проверить</button>
+    <button class="sm danger ghost" data-a="rm" ${present ? '' : 'disabled'}>Удалить</button>
+    <div class="res small" role="status"></div>
+  </div>`;
+}
+
+// A multiline paste goes straight to validation. Never put the clipboard contents into markup.
+async function importKeys(card, text) {
+  if (card.inert || !card.isConnected) return;
+  const env = card.dataset.env, sv = SET.services.find(x => x.env === env);
+  const lines = text.split(/\r\n?|\n/);
+  const current = draft;
+  card.inert = true;
+  try {
+    const keys = Object.fromEntries(Object.entries(draft.keys).filter(([k]) => k === env || k.startsWith(env + '_')));
+    const {placements, duplicates} = await api('/settings/import-preview','POST',{env,lines,keys});
+    if (current !== draft || !card.isConnected) return;
+    if (!placements.length) return toast(duplicates ? 'Все ключи уже добавлены' : 'В списке нет ключей', 'bad');
+    const ok = await dialog({
+      title:'Импорт · ' + sv.title,
+      body:`<div class="key-summary">
+        <div><b>${placements.length}</b>Новых</div><div><b>${duplicates}</b>Повторов</div>
+        <div><b>${keyCount(sv)+placements.length} / ${SET.max_keys}</b>Итого</div>
+        </div>Ключи займут свободные места. Повторы пропустим. Чтобы применить изменения, нажмите «Сохранить» в настройках.`,
+      ok:'Добавить'
+    });
+    if (!ok || current !== draft || !card.isConnected) return;
+    for (const [i,n] of placements) draft.keys[slotName(env,n)] = lines[i].trim();
+    extraSlots[env] = 0;
+    markDirty();
+    renderServices();
+    toast(`Добавлено · ${placements.length}. Нажмите «Сохранить».`, 'ok');
+  } catch (err) {
+    toast(err.message, 'bad');
+  } finally {
+    card.inert = false;
+  }
 }
 
 function renderServices() {
   const s = SET, host = $('#svcs');
-  host.innerHTML = '<h2 style="margin:22px 0 10px">Модели и ключи</h2><p class="small muted" style="margin:-4px 0 14px">Откройте сервис, вставьте ключ, нажмите «Проверить». Можно вставить несколько ключей одного сервиса (с разных аккаунтов): тогда жители делятся между ними, и лимиты бесплатных тарифов складываются.</p>' + s.services.map(sv => {
+  host.innerHTML = `<h2 style="margin:22px 0 10px">Модели и ключи</h2>
+    <p class="small muted">До ${s.max_keys} ключей на сервис. Вставьте список по одному ключу на строку или выберите TXT. Квоты зависят от провайдера и могут быть общими.</p>`
+    + s.services.filter(sv => !sv.custom || draft.custom.some(c => customSlot(c.name) === sv.env)).map(sv => {
     const slots = [];
     for (let n = 1; n <= s.max_keys; n++) { const set = sv.keys[n - 1].set; const typed = draft.keys[slotName(sv.env, n)]; if (set || typed) slots.push(n); }
     let empties = 1 + (extraSlots[sv.env] || 0);
     for (let n = 1; n <= s.max_keys && empties > 0; n++) if (!slots.includes(n)) { slots.push(n); empties--; }
     slots.sort((a, b) => a - b);
-    const nKeys = sv.keys.filter((k, i) => (draft.keys[slotName(sv.env, i + 1)] ?? (k.set ? 'x' : '')) !== '').length;
+    const nKeys = keyCount(sv);
     const on = sv.models.filter(m => isOn(m) && (!m.paid || draft.paid_ok)).length;
     return `<div class="card svc ${open.has(sv.env) ? 'open' : ''}" data-env="${esc(sv.env)}">
-      <div class="svc-h"><span class="t">${esc(sv.title)}</span>${nKeys ? `<span class="chip ok">${nKeys} ${plural(nKeys, 'ключ', 'ключа', 'ключей')}</span>` : '<span class="chip">нет ключа</span>'}${nKeys && on ? `<span class="chip info">моделей включено: ${on}</span>` : ''}<span class="caret">${IC.caret}</span></div>
-      <div class="svc-b">${sv.note ? `<p class="small muted">${esc(sv.note)}</p>` : ''}${sv.url ? `<p class="small"><a href="${esc(sv.url)}" target="_blank" rel="noopener noreferrer">Получить ключ на сайте сервиса ↗</a></p>` : ''}
-      ${slots.map(n => { const k = sv.keys[n - 1], slot = slotName(sv.env, n), t = draft.keys[slot]; return `<div class="keyrow" data-slot="${slot}" data-n="${n}"><span class="n">${n}</span><input type="password" autocomplete="off" spellcheck="false" placeholder="${t === '' ? 'будет удалён' : k.set ? '•••••••• ' + (k.tail || '') + ' (введите, чтобы заменить)' : 'вставьте ключ'}" value="${t && t !== '' ? esc(t) : ''}" aria-label="Ключ ${n} сервиса ${esc(sv.title)}"><button class="sm" data-a="test">Проверить</button><button class="sm danger ghost" data-a="rm" ${(k.set || t) ? '' : 'disabled'}>Удалить</button><div class="res small"></div></div>`; }).join('')}
-      ${slots.length < s.max_keys ? `<button class="sm ghost" data-a="more">+ ещё один ключ</button>` : ''}
+      <button type="button" class="svc-h" aria-expanded="${open.has(sv.env)}">
+        <span class="t">${esc(sv.title)}</span>
+        <span data-count class="chip ${nKeys ? 'ok' : ''}">${nKeys} / ${s.max_keys}</span>
+        <span data-on class="chip info" ${nKeys ? '' : 'hidden'}>Включено моделей · ${on}</span>
+        <span class="caret">${IC.caret}</span>
+      </button>
+      <div class="svc-b">
+        <div class="import-tools">
+          <div><b>Добавить ключи</b><div class="small muted">По одному на строку · повторы пропускаются</div></div>
+          <button class="sm" data-a="file">Загрузить TXT</button>
+          <input type="file" accept=".txt,text/plain" hidden>
+        </div>
+        <div class="key-list">${slots.map(n => keyRow(sv,n)).join('')}</div>
+        <div class="key-tools">
+          ${slots.length < s.max_keys ? '<button class="sm ghost" data-a="more">+ Ещё одно поле</button>' : ''}
+          ${sv.url ? `<a class="small" href="${esc(sv.url)}" target="_blank" rel="noopener noreferrer">Получить ключ →</a>` : ''}
+        </div>
+        ${sv.note ? `<p class="small muted">${esc(sv.note)}</p>` : ''}
       <div style="margin-top:14px"><h3>Модели</h3>${sv.models.map(m => `<label class="model" style="margin:0;cursor:pointer;font-weight:400;color:var(--text)"><input type="checkbox" data-model="${esc(m.name)}" ${isOn(m) ? 'checked' : ''} ${m.paid && !draft.paid_ok ? 'disabled' : ''}><span class="m"><b>${esc(m.name)}</b> ${m.paid ? '<span class="chip warn">платная</span>' : '<span class="chip ok">бесплатная</span>'}<div>${esc(m.model)} · ${m.rpm}/мин</div></span></label>`).join('')}</div></div></div>`;
   }).join('');
+  host.onpaste = e => {
+    if (!e.target.closest('.keyrow input')) return;
+    const text = e.clipboardData.getData('text/plain');
+    if (!/[\r\n]/.test(text)) return;
+    e.preventDefault();
+    importKeys(e.target.closest('.svc'), text);
+  };
   host.onclick = async e => {
     const card = e.target.closest('.svc'); if (!card) return;
     const env = card.dataset.env;
-    if (e.target.closest('.svc-h')) { card.classList.toggle('open'); card.classList.contains('open') ? open.add(env) : open.delete(env); return; }
+    if (e.target.closest('.svc-h')) { $('.svc-h',card).setAttribute('aria-expanded',card.classList.toggle('open')); card.classList.contains('open') ? open.add(env) : open.delete(env); return; }
     const b = e.target.closest('button[data-a]'); if (!b) return;
     const a = b.dataset.a;
+    if (a === 'file') return $('input[type=file]',card).click();
     if (a === 'more') { extraSlots[env] = (extraSlots[env] || 0) + 1; return renderServices(); }
     const row = b.closest('.keyrow');
-    if (a === 'rm') { draft.keys[row.dataset.slot] = ''; markDirty(); return renderServices(); }
+    if (a === 'rm') {
+      const y = $('.key-list',card).scrollTop;
+      draft.keys[row.dataset.slot] = '';
+      markDirty();
+      renderServices();
+      $(`[data-env="${CSS.escape(env)}"] .key-list`,host).scrollTop = y;
+      return;
+    }
     if (a === 'test') {
-      const res = $('.res', row);
+      let res = $('.res', row);
       const sv = SET.services.find(x => x.env === env);
       const m = sv.models.find(x => isOn(x) && !x.paid) || sv.models.find(x => !x.paid) || sv.models[0];
+      if (m.paid && !draft.paid_ok) return toast('Проверка платных моделей отключена', 'bad');
       res.className = 'res small'; res.textContent = 'Проверяю…';
       busy(b, true);
       try {
-        if (draft.dirty || Object.keys(draft.keys).length) await saveDraft(true);
+        if (draft.dirty || Object.keys(draft.keys).length) {
+          const y = $('.key-list',card).scrollTop;
+          await saveDraft(true);
+          renderServices();
+          const updated = host.querySelector(`[data-slot="${CSS.escape(row.dataset.slot)}"]`);
+          if (!updated) return;
+          updated.closest('.key-list').scrollTop = y;
+          res = $('.res',updated);
+          res.textContent = 'Проверяю…';
+          updated.querySelector('[data-a=test]').disabled = true;
+        }
         const r = await api('/settings/test', 'POST', { name: m.name, key: +row.dataset.n });
         res.className = 'res small ' + (r.ok ? 'ok' : 'bad');
         res.textContent = r.ok ? `✓ Работает: ${m.name}, ответ за ${(r.ms / 1000).toFixed(1)} с` : '✗ ' + (r.error || 'ошибка');
       } catch (err) { res.className = 'res small bad'; res.textContent = '✗ ' + err.message; }
-      finally { busy(b, false); }
+      finally {
+        busy(b, false);
+        if (res.isConnected && !b.isConnected) res.parentElement.querySelector('[data-a=test]').disabled = false;
+      }
     }
   };
-  host.onchange = e => {
+  host.onchange = async e => {
+    if (e.target.type === 'file') {
+      const file = e.target.files[0], card = e.target.closest('.svc');
+      e.target.value = '';
+      if (!file) return;
+      if (file.size > 65536) return toast('Выберите текстовый файл до 64 КБ', 'bad');
+      try { await importKeys(card, await file.text()); }
+      catch { toast('Не удалось прочитать файл', 'bad'); }
+      return;
+    }
     const mc = e.target.closest('[data-model]');
-    if (mc) { if (!draft.enabled) draft.enabled = new Set(SET.services.flatMap(x => x.models).filter(m => m.enabled).map(m => m.name)); mc.checked ? draft.enabled.add(mc.dataset.model) : draft.enabled.delete(mc.dataset.model); markDirty(); return; }
+    if (mc) { if (!draft.enabled) draft.enabled = new Set(SET.services.flatMap(x => x.models).filter(m => m.enabled).map(m => m.name)); mc.checked ? draft.enabled.add(mc.dataset.model) : draft.enabled.delete(mc.dataset.model); markDirty();
+      const card = mc.closest('.svc');
+      $('[data-on]',card).textContent = 'Включено моделей · ' + card.querySelectorAll('[data-model]:checked:not(:disabled)').length;
+      return;
+    }
   };
   host.oninput = e => {
     const row = e.target.closest('.keyrow'); if (!row || e.target.tagName !== 'INPUT') return;
-    draft.keys[row.dataset.slot] = e.target.value.trim(); markDirty();
+    const card = row.closest('.svc');
+    const sv = SET.services.find(s => s.env === card.dataset.env);
+    const value = e.target.value.trim();
+    if (value) draft.keys[row.dataset.slot] = value;
+    else delete draft.keys[row.dataset.slot];
+    const present = value || sv.keys[+row.dataset.n - 1].set;
+    for (const button of row.querySelectorAll('button')) button.disabled = !present;
+    $('.res',row).textContent = '';
+    const n = keyCount(sv);
+    $('[data-count]',card).textContent = n + ' / ' + SET.max_keys;
+    $('[data-count]',card).classList.toggle('ok', n > 0);
+    $('[data-on]',card).hidden = !n;
+    markDirty();
   };
 }
 

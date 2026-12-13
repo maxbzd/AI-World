@@ -352,6 +352,10 @@ pub struct BusinessRequest {
 pub trait Mind: Send + Sync {
     /// Identity used in the call cache: change the model, change the name.
     fn name(&self) -> &str;
+    /// A change of key alone does not make a different fallback model.
+    fn fallback_identity(&self) -> (&str, &str) {
+        ("", self.name())
+    }
     fn allows_lookup(&self) -> bool {
         false
     }
@@ -477,7 +481,8 @@ impl BrainCore {
                 if !benched && self.fails[idx].fetch_add(1, Ordering::Relaxed) + 1 == BENCH_AFTER_FAILS {
                     eprintln!("note: {} failed {BENCH_AFTER_FAILS} calls in a row ({first:#}); the other minds answer for it, it is retried every {BENCH_PROBE_EVERY}th call", mind.name());
                 }
-                for other in self.minds.iter().filter(|m| m.name() != mind.name()) {
+                let mut tried = std::collections::HashSet::from([mind.fallback_identity()]);
+                for other in self.minds.iter().filter(|m| tried.insert(m.fallback_identity())) {
                     if let Ok(r) = call(other.as_ref()) {
                         if !benched {
                             eprintln!("note: {} failed on {kind} for resident {resident} ({first:#}); answered by {}", mind.name(), other.name());

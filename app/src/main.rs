@@ -148,6 +148,7 @@ fn fatal(data: &std::path::Path, msg: &str) -> ! {
 }
 
 fn main() {
+    let mut session_settings = false;
     let mut args = std::env::args().skip(1);
     let (mut port_arg, mut data_arg, mut no_browser) = (None::<u16>, None::<String>, false);
     while let Some(a) = args.next() {
@@ -159,8 +160,9 @@ fn main() {
             "--port" => port_arg = args.next().and_then(|v| v.parse().ok()),
             "--data" => data_arg = args.next(),
             "--no-browser" => no_browser = true,
+            "--session-settings" => session_settings = true,
             "--help" | "-h" => {
-                println!("AI World {}\n\nПараметры:\n  --port N        порт на 127.0.0.1 (по умолчанию 8787..8797)\n  --data ПАПКА    где хранить миры и настройки\n  --no-browser    не открывать окно\n  --version       показать версию", version());
+                println!("AI World {}\n\nПараметры:\n  --port N        порт на 127.0.0.1 (по умолчанию 8787..8797)\n  --data ПАПКА    где хранить миры и настройки\n  --no-browser    не открывать окно\n  --session-settings    не читать и не записывать файл настроек\n  --version       показать версию", version());
                 return;
             }
             _ => {}
@@ -180,9 +182,13 @@ fn main() {
         Some(p) => vec![p],
         None => PORTS.collect(),
     };
-    let settings = settings::Settings::load(&data.join("settings.json"));
+    let settings = if session_settings {
+        settings::Settings { mode: "models".into(), check_updates: false, ..Default::default() }
+    } else {
+        settings::Settings::load(&data.join("settings.json"))
+    };
     for p in &ports {
-        if is_ours(*p) {
+        if !session_settings && is_ours(*p) {
             open_ui(&format!("http://127.0.0.1:{p}/menu/"), &settings.browser);
             return;
         }
@@ -206,6 +212,7 @@ fn main() {
         root: root.clone(),
         port,
         portable,
+        session_settings,
         settings: std::sync::RwLock::new(settings.clone()),
         current: std::sync::RwLock::new(None),
         last_seen: std::sync::atomic::AtomicU64::new(now_unix()),
