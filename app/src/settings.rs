@@ -44,6 +44,11 @@ pub struct Settings {
     /// Paid models are never used unless this is on.
     #[serde(default)]
     pub paid_ok: bool,
+    /// Narrow consent in a temporary session. Never restored from settings.json.
+    #[serde(skip)]
+    pub mistral_credits: bool,
+    #[serde(default)]
+    pub cloudflare_account_id: String,
     /// How many weekly reflections are asked of the models at the same time.
     #[serde(default = "d_parallel")]
     pub parallel: usize,
@@ -88,6 +93,8 @@ impl Default for Settings {
             mode: d_mode(),
             enabled: None,
             paid_ok: false,
+            mistral_credits: false,
+            cloudflare_account_id: String::new(),
             parallel: d_parallel(),
             custom: vec![],
             browser: d_browser(),
@@ -122,26 +129,32 @@ impl Settings {
 }
 
 /// What the program knows about a service besides what `providers.toml` says.
-struct Info {
-    env: &'static str,
-    title: &'static str,
-    url: &'static str,
-    note: &'static str,
+pub(crate) struct Info {
+    pub id: &'static str,
+    pub tier: &'static str,
+    pub env: &'static str,
+    pub title: &'static str,
+    pub url: &'static str,
+    pub note: &'static str,
 }
 
-const SERVICES: &[Info] = &[
-    Info { env: "GROQ_API_KEY", title: "Groq", url: "https://console.groq.com/keys", note: "Проверьте лимиты запросов и токенов для вашей организации." },
-    Info { env: "GOOGLE_API_KEY", title: "Google AI Studio (Gemini)", url: "https://aistudio.google.com/apikey", note: "Ключи одного проекта могут использовать общую квоту." },
-    Info { env: "COARENA_API_KEY", title: "Coarena", url: "https://coarena.ai", note: "Бесплатно до 1 $ в сутки на четырёх моделях, 10 запросов в минуту на ключ." },
-    Info { env: "OPENROUTER_API_KEY", title: "OpenRouter", url: "https://openrouter.ai/keys", note: "Без баланса работают только модели с пометкой :free, около 50 запросов в сутки на весь аккаунт." },
-    Info { env: "COHERE_API_KEY", title: "Cohere", url: "https://dashboard.cohere.com/api-keys", note: "Пробный ключ: около 20 запросов в минуту и 1000 в месяц." },
-    Info { env: "ZAI_API_KEY", title: "Z.AI (GLM)", url: "https://z.ai", note: "Бесплатны только Flash-модели; они долго «рассуждают»." },
-    Info { env: "ANYMODEL_API_KEY", title: "AnyModel", url: "https://anymodel.org", note: "Используются ТОЛЬКО бесплатные модели (am/…). Платные этого сервиса в программу не подключены." },
-    Info { env: "CROWLLM_API_KEY", title: "CrowLLM", url: "https://crowllm.com", note: "Бесплатные модели с суффиксом :free — 10 запросов в минуту на ключ. Остальные платные." },
-    Info { env: "NUMES_API_KEY", title: "Numes", url: "https://numes.ai", note: "Оплата за запрос с предоплаченного баланса." },
-    Info { env: "POLLINATIONS_API_KEY", title: "Pollinations", url: "https://pollinations.ai", note: "Расход идёт в условных «pollen»; баланс по ключу не виден, будьте осторожны с объёмом." },
-    Info { env: "AGENTROUTER_API_KEY", title: "AgentRouter", url: "https://agentrouter.org", note: "Сайт за защитой от ботов; может не принимать это приложение." },
-    Info { env: "ONEAIAPIKEY_API_KEY", title: "OneAIAPIKey", url: "https://oneaiapikey.com", note: "Нужна платная подписка." },
+pub(crate) const SERVICES: &[Info] = &[
+    Info { id: "Groq", tier: "Квота", env: "GROQ_API_KEY", title: "Groq", url: "https://console.groq.com/keys", note: "На Free квота общая для организации. Проверьте лимиты запросов и токенов в консоли." },
+    Info { id: "Google", tier: "Квота", env: "GOOGLE_API_KEY", title: "Google AI Studio (Gemini)", url: "https://aistudio.google.com/apikey", note: "Ключи одного проекта могут использовать общую квоту." },
+    Info { id: "Mistral", tier: "Кредиты API", env: "MISTRAL_API_KEY", title: "Mistral AI", url: "https://console.mistral.ai/api-keys", note: "Free не включает API. Убедитесь, что у вас есть кредиты и оплата сверх квоты отключена. Иначе возможны списания." },
+    Info { id: "Cloudflare", tier: "Квота", env: "CLOUDFLARE_API_KEY", title: "Cloudflare Workers AI", url: "https://developers.cloudflare.com/workers-ai/get-started/rest-api/", note: "На Workers Free доступно 10 000 нейронов в день. Нужен токен Workers AI для указанного аккаунта. На Paid превышение оплачивается." },
+    Info { id: "Vercel", tier: "Квота", env: "VERCEL_AI_API_KEY", title: "Vercel AI Gateway", url: "https://vercel.com/d?to=%2F%5Bteam%5D%2F~%2Fai-gateway%2Fapi-keys", note: "Ежемесячные кредиты на Free. Используйте ключ AI Gateway команды без купленных кредитов." },
+    Info { id: "Cerebras", tier: "Пробный", env: "CEREBRAS_API_KEY", title: "Cerebras", url: "https://cloud.cerebras.ai/", note: "Пробные 5 $ на 30 дней для новых аккаунтов после проверки способа оплаты. Без ежемесячного продления." },
+    Info { id: "Coarena", tier: "Проверить тариф", env: "COARENA_API_KEY", title: "Coarena", url: "https://coarena.ai", note: "Проверьте доступность моделей и условия бесплатной квоты в кабинете." },
+    Info { id: "OpenRouter", tier: "Квота", env: "OPENROUTER_API_KEY", title: "OpenRouter", url: "https://openrouter.ai/keys", note: "Без баланса работают только модели с пометкой :free, около 50 запросов в сутки на весь аккаунт." },
+    Info { id: "Cohere", tier: "Пробный", env: "COHERE_API_KEY", title: "Cohere", url: "https://dashboard.cohere.com/api-keys", note: "Пробный ключ: около 20 запросов в минуту и 1000 в месяц." },
+    Info { id: "ZAI", tier: "Квота", env: "ZAI_API_KEY", title: "Z.AI (GLM)", url: "https://z.ai", note: "GLM-4.7-Flash и GLM-4.5-Flash указаны в тарифах как бесплатные." },
+    Info { id: "AnyModel", tier: "Проверить тариф", env: "ANYMODEL_API_KEY", title: "AnyModel", url: "https://anymodel.org", note: "Используются ТОЛЬКО бесплатные модели (am/…). Платные этого сервиса в программу не подключены." },
+    Info { id: "CrowLLM", tier: "Квота", env: "CROWLLM_API_KEY", title: "CrowLLM", url: "https://crowllm.com", note: "Бесплатные модели с суффиксом :free — 10 запросов в минуту на ключ. Остальные платные." },
+    Info { id: "Numes", tier: "Проверить тариф", env: "NUMES_API_KEY", title: "Numes", url: "https://numes.ai", note: "Выбраны только модели :free. Проверьте доступность и условия в кабинете." },
+    Info { id: "Pollinations", tier: "Платный", env: "POLLINATIONS_API_KEY", title: "Pollinations", url: "https://pollinations.ai", note: "Расход идёт в условных «pollen»; баланс по ключу не виден, будьте осторожны с объёмом." },
+    Info { id: "AgentRouter", tier: "Платный", env: "AGENTROUTER_API_KEY", title: "AgentRouter", url: "https://agentrouter.org", note: "Сайт за защитой от ботов; может не принимать это приложение." },
+    Info { id: "OneAIAPIKey", tier: "Платный", env: "ONEAIAPIKEY_API_KEY", title: "OneAIAPIKey", url: "https://oneaiapikey.com", note: "Нужна платная подписка." },
 ];
 
 /// `GROQ_API_KEY_2` -> (`GROQ_API_KEY`, 2); a name without a suffix is key number 1.
@@ -181,6 +194,8 @@ fn custom_config(c: &Custom) -> ProviderConfig {
         rpm: c.rpm.max(1),
         timeout_secs: 120,
         max_tokens: c.max_tokens.max(500),
+        json_mode: true,
+        output_cap: None,
         temperature: 0.8,
         max_attempts: 6,
         tpm: 0,
@@ -198,15 +213,29 @@ fn custom_config(c: &Custom) -> ProviderConfig {
 /// Everything the program can offer: the catalogue plus the user's own models.
 pub fn all_models(providers: &Path, s: &Settings) -> Result<Vec<ProviderConfig>> {
     let mut v = catalogue(providers)?;
+    if valid_account(&s.cloudflare_account_id) {
+        for model in v.iter_mut().filter(|m| m.api_key_env == "CLOUDFLARE_API_KEY") {
+            model.base_url = model.base_url.replace("{account_id}", &s.cloudflare_account_id);
+        }
+    }
     v.extend(s.custom.iter().map(custom_config));
     Ok(v)
+}
+
+pub fn valid_account(id: &str) -> bool {
+    id.len() == 32 && id.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+pub fn credits_allowed(s: &Settings, m: &ProviderConfig) -> bool {
+    s.mistral_credits && m.name == "mistral-small-4" && m.api_key_env == "MISTRAL_API_KEY"
+        && m.base_url == "https://api.mistral.ai/v1" && m.model == "mistral-small-latest"
 }
 
 /// A model is on when the user switched it on, or (no choice made yet) when it is free.
 pub fn is_enabled(s: &Settings, m: &ProviderConfig) -> bool {
     match &s.enabled {
-        Some(list) => list.contains(&m.name) && (!m.paid || s.paid_ok),
-        None => !m.paid,
+        Some(list) => list.contains(&m.name) && (!m.paid || s.paid_ok || credits_allowed(s, m)),
+        None => !m.paid || credits_allowed(s, m),
     }
 }
 
@@ -218,7 +247,7 @@ pub fn effective(providers: &Path, s: &Settings) -> Result<Vec<ProviderConfig>> 
     for n in 1..=MAX_KEYS {
         for m in models.iter().filter(|m| is_enabled(s, m)) {
             let slot = slot_name(&m.api_key_env, n);
-            if s.key(&slot).is_empty() {
+            if s.key(&slot).is_empty() || m.base_url.contains("{account_id}") {
                 continue;
             }
             let mut v = m.clone();
@@ -281,7 +310,7 @@ pub fn describe(providers: &Path, s: &Settings) -> Result<Value> {
         let list: Vec<Value> = models
             .iter()
             .filter(|x| x.api_key_env == m.api_key_env)
-            .map(|x| json!({"name": x.name, "model": x.model, "title": x.title, "paid": x.paid, "enabled": is_enabled(s, x), "rpm": x.rpm}))
+            .map(|x| json!({"name": x.name, "model": x.model, "title": x.title, "paid": x.paid, "credits": credits_allowed(s, x), "enabled": is_enabled(s, x), "rpm": x.rpm}))
             .collect();
         services.push(json!({
             "env": m.api_key_env,
@@ -299,6 +328,7 @@ pub fn describe(providers: &Path, s: &Settings) -> Result<Value> {
     Ok(json!({
         "mode": s.mode,
         "paid_ok": s.paid_ok,
+        "cloudflare_account_id": s.cloudflare_account_id,
         "parallel": s.parallel,
         "allow_lookup": s.allow_lookup,
         "routes": s.routes,
@@ -375,7 +405,22 @@ pub fn apply_patch(s: &mut Settings, patch: &Value) -> Result<()> {
                 }
             }
         }
+        // Replacing a direct Mistral credential must not transfer consent to another account.
+        if s.mistral_credits && next.iter().any(|(slot, key)|
+            split_slot(slot).0 == "MISTRAL_API_KEY" && s.keys.get(slot) != Some(key)) {
+            s.mistral_credits = false;
+        }
         s.keys = next;
+    }
+    if let Some(id) = patch.get("cloudflare_account_id") {
+        let id = id.as_str().context("Нужен Account ID Cloudflare")?.trim();
+        if !id.is_empty() && !valid_account(id) {
+            bail!("Account ID Cloudflare должен содержать 32 шестнадцатеричных символа");
+        }
+        s.cloudflare_account_id = id.to_ascii_lowercase();
+    }
+    if !valid_account(&s.cloudflare_account_id) && s.keys.keys().any(|k| split_slot(k).0 == "CLOUDFLARE_API_KEY") {
+        bail!("Укажите Account ID Cloudflare для токенов Workers AI");
     }
     if let Some(m) = patch.get("mode").and_then(Value::as_str) {
         if m != "mock" && m != "models" {

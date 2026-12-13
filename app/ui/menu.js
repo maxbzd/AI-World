@@ -201,7 +201,7 @@ async function newWorld(host) {
 
 /* ---------- настройки ---------- */
 function freshDraft() {
-  draft = { keys: {}, allow_lookup: !!SET.allow_lookup, routes: {...SET.routes}, mode: SET.mode, paid_ok: SET.paid_ok, parallel: SET.parallel, browser: SET.browser, idle_minutes: SET.idle_minutes, check_updates: SET.check_updates, enabled: null, custom: JSON.parse(JSON.stringify(SET.custom)), dirty: false };
+  draft = { keys: {}, cloudflare_account_id: SET.cloudflare_account_id || "", allow_lookup: !!SET.allow_lookup, routes: {...SET.routes}, mode: SET.mode, paid_ok: SET.paid_ok, parallel: SET.parallel, browser: SET.browser, idle_minutes: SET.idle_minutes, check_updates: SET.check_updates, enabled: null, custom: JSON.parse(JSON.stringify(SET.custom)), dirty: false };
 }
 function markDirty() { draft.dirty = true; routeNotes(); const b = $('#savebar'); if (b) b.hidden = false; }
 const slotName = (base, n) => n <= 1 ? base : `${base}_${n}`;
@@ -244,7 +244,7 @@ function routeNotes() {
     if (!el) continue;
     const m = models.find(m => m.name === draft.routes[job]);
     const hasKey = m?.keys.some((k,i) => draft.keys[slotName(m.env,i+1)] ?? k.set);
-    el.textContent = !m ? '' : m.paid && !draft.paid_ok ? 'Платные модели запрещены'
+    el.textContent = !m ? '' : m.paid && !m.credits && !draft.paid_ok ? 'Платные модели запрещены'
       : !isOn(m) ? 'Модель выключена' : !hasKey ? 'Не указан ключ'
       : draft.mode === 'mock' ? 'Назначение сохранится для режима с ИИ' : 'Выбрана для этой задачи';
   }
@@ -275,7 +275,7 @@ async function settingsPage(host) {
     <p class="small muted">Укажите предпочтения для режима с ИИ. Если модель выключена, недоступна или нет ключа, игра выбирает из подключённых моделей. Назначение не включает платный доступ. Часть оценок выполняют встроенные правила.</p>
     <div class="task-routes" id="task-routes"></div></details></div>
   <div class="card"><h2>Скорость и расходы</h2>
-    <label class="check"><input type="checkbox" id="paid" ${draft.paid_ok ? 'checked' : ''}><span>Разрешить платные модели<small>Модели с пометкой «платная» тратят деньги. Пока галочки нет, они не используются, даже если включены в списке.</small></span></label>
+    <label class="check"><input type="checkbox" id="paid" ${draft.paid_ok ? 'checked' : ''}><span>Разрешить платные модели<small>Пока галочки нет, модели с пометкой «платная» выключены. Расход по остальным ключам зависит от тарифа. Проверьте ограничения в личном кабинете сервиса.</small></span></label>
     <label class="check"><input type="checkbox" id="allow-lookup" ${draft.allow_lookup ? 'checked' : ''}><span>Поиск в личном архиве<small>Если жителю не хватает сведений, он сможет поискать в своих воспоминаниях, переписках и действиях. После поиска понадобится ещё один запрос к модели. Это может увеличить расходы.</small></span></label>
     <div class="field"><label for="par">Спрашивать у моделей заранее: <b id="parv">${draft.parallel}</b> запросов одновременно</label><input type="range" id="par" min="0" max="20" value="${draft.parallel}"><div class="small muted">Результат мира не меняется, быстрее идёт только ожидание ответов. 0 — по одному. У бесплатных тарифов большие значения упираются в лимиты ключа.</div></div></div>
   <div class="card"><h2>Программа</h2>
@@ -348,7 +348,7 @@ async function importKeys(card, text) {
   card.inert = true;
   try {
     const keys = Object.fromEntries(Object.entries(draft.keys).filter(([k]) => k === env || k.startsWith(env + '_')));
-    const {placements, duplicates} = await api('/settings/import-preview','POST',{env,lines,keys});
+    const {placements, duplicates} = await api('/settings/import-preview','POST',{env,lines,keys,cloudflare_account_id:draft.cloudflare_account_id});
     if (current !== draft || !card.isConnected) return;
     if (!placements.length) return toast(duplicates ? 'Все ключи уже добавлены' : 'В списке нет ключей', 'bad');
     const ok = await dialog({
@@ -383,7 +383,7 @@ function renderServices() {
     for (let n = 1; n <= s.max_keys && empties > 0; n++) if (!slots.includes(n)) { slots.push(n); empties--; }
     slots.sort((a, b) => a - b);
     const nKeys = keyCount(sv);
-    const on = sv.models.filter(m => isOn(m) && (!m.paid || draft.paid_ok)).length;
+    const on = sv.models.filter(m => isOn(m) && (!m.paid || m.credits || draft.paid_ok)).length;
     return `<div class="card svc ${open.has(sv.env) ? 'open' : ''}" data-env="${esc(sv.env)}">
       <button type="button" class="svc-h" aria-expanded="${open.has(sv.env)}">
         <span class="t">${esc(sv.title)}</span>
@@ -392,6 +392,7 @@ function renderServices() {
         <span class="caret">${IC.caret}</span>
       </button>
       <div class="svc-b">
+        ${sv.env === 'CLOUDFLARE_API_KEY' ? `<label>Account ID Cloudflare<input type="text" data-account autocomplete="off" placeholder="32 символа из кабинета Cloudflare" value="${esc(draft.cloudflare_account_id)}"></label>` : ''}
         <div class="import-tools">
           <div><b>Добавить ключи</b><div class="small muted">По одному на строку · повторы пропускаются</div></div>
           <button class="sm" data-a="file">Загрузить TXT</button>
@@ -403,7 +404,7 @@ function renderServices() {
           ${sv.url ? `<a class="small" href="${esc(sv.url)}" target="_blank" rel="noopener noreferrer">Получить ключ →</a>` : ''}
         </div>
         ${sv.note ? `<p class="small muted">${esc(sv.note)}</p>` : ''}
-      <div style="margin-top:14px"><h3>Модели</h3>${sv.models.map(m => `<label class="model" style="margin:0;cursor:pointer;font-weight:400;color:var(--text)"><input type="checkbox" data-model="${esc(m.name)}" ${isOn(m) ? 'checked' : ''} ${m.paid && !draft.paid_ok ? 'disabled' : ''}><span class="m"><b>${esc(m.name)}</b> ${m.paid ? '<span class="chip warn">платная</span>' : '<span class="chip ok">бесплатная</span>'}<div>${esc(m.model)} · ${m.rpm}/мин</div></span></label>`).join('')}</div></div></div>`;
+      <div style="margin-top:14px"><h3>Модели</h3>${sv.models.map(m => `<label class="model" style="margin:0;cursor:pointer;font-weight:400;color:var(--text)"><input type="checkbox" data-model="${esc(m.name)}" ${isOn(m) ? 'checked' : ''} ${m.paid && !m.credits && !draft.paid_ok ? 'disabled' : ''}><span class="m"><b>${esc(m.name)}</b> ${m.credits ? '<span class="chip warn">кредиты API</span>' : m.paid ? '<span class="chip warn">платная</span>' : '<span class="chip ok">по тарифу ключа</span>'}<div>${esc(m.model)} · ${m.rpm}/мин</div></span></label>`).join('')}</div></div></div>`;
   }).join('');
   host.onpaste = e => {
     if (!e.target.closest('.keyrow input')) return;
@@ -433,7 +434,7 @@ function renderServices() {
       let res = $('.res', row);
       const sv = SET.services.find(x => x.env === env);
       const m = sv.models.find(x => isOn(x) && !x.paid) || sv.models.find(x => !x.paid) || sv.models[0];
-      if (m.paid && !draft.paid_ok) return toast('Проверка платных моделей отключена', 'bad');
+      if (m.paid && !m.credits && !draft.paid_ok) return toast('Проверка платных моделей отключена', 'bad');
       res.className = 'res small'; res.textContent = 'Проверяю…';
       busy(b, true);
       try {
@@ -476,6 +477,7 @@ function renderServices() {
     }
   };
   host.oninput = e => {
+    if (e.target.matches('[data-account]')) { draft.cloudflare_account_id = e.target.value.trim(); markDirty(); return; }
     const row = e.target.closest('.keyrow'); if (!row || e.target.tagName !== 'INPUT') return;
     const card = row.closest('.svc');
     const sv = SET.services.find(s => s.env === card.dataset.env);
@@ -494,7 +496,7 @@ function renderServices() {
 }
 
 async function saveDraft(quiet = false) {
-  const patch = { keys: {}, allow_lookup: draft.allow_lookup, routes: draft.routes, mode: draft.mode, paid_ok: draft.paid_ok, parallel: draft.parallel, browser: draft.browser, idle_minutes: draft.idle_minutes, check_updates: draft.check_updates, custom: draft.custom };
+  const patch = { keys: {}, cloudflare_account_id: draft.cloudflare_account_id, allow_lookup: draft.allow_lookup, routes: draft.routes, mode: draft.mode, paid_ok: draft.paid_ok, parallel: draft.parallel, browser: draft.browser, idle_minutes: draft.idle_minutes, check_updates: draft.check_updates, custom: draft.custom };
   for (const [k, v] of Object.entries(draft.keys)) patch.keys[k] = v;
   if (draft.enabled) patch.enabled = [...draft.enabled];
   const r = await api('/settings', 'POST', patch);

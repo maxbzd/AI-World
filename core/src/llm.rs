@@ -59,6 +59,12 @@ pub struct ProviderConfig {
     pub timeout_secs: u64,
     #[serde(default = "d_max_tokens")]
     pub max_tokens: u32,
+    /// An upstream hard limit, including longer character generation and editing calls.
+    #[serde(default)]
+    pub output_cap: Option<u32>,
+    /// Some chat endpoints require prompted JSON without the response_format parameter.
+    #[serde(default = "yes")]
+    pub json_mode: bool,
     #[serde(default = "d_temp")]
     pub temperature: f64,
     #[serde(default = "d_attempts")]
@@ -834,13 +840,27 @@ pub fn http_agent(timeout_secs: u64) -> ureq::Agent {
         .into()
 }
 
+// The desktop app expands this template from the settings. Standalone CLI runs
+// instead supply the account ID separately from the Workers AI token.
+fn endpoint(cfg: &ProviderConfig, resource: &str) -> Result<String> {
+    let base = cfg.base_url.trim_end_matches('/');
+    if base == "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1" {
+        let id = std::env::var("CLOUDFLARE_ACCOUNT_ID").unwrap_or_default();
+        if id.len() != 32 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
+            bail!("Cloudflare Workers AI requires a 32-digit hexadecimal CLOUDFLARE_ACCOUNT_ID");
+        }
+        return Ok(format!("{}/{resource}", base.replace("{account_id}", &id)));
+    }
+    Ok(format!("{base}/{resource}"))
+}
+
 /// Asks the provider which models this key can use (`GET {base_url}/models`).
 pub fn list_models(cfg: &ProviderConfig) -> Result<Vec<String>> {
     let key = api_key(&cfg.api_key_env);
     if key.trim().is_empty() {
         bail!("set the environment variable {} to the API key first", cfg.api_key_env);
     }
-    let url = format!("{}/models", cfg.base_url.trim_end_matches('/'));
+    let url = endpoint(cfg, "models")?;
     let mut resp = http_agent(cfg.timeout_secs)
         .get(&url)
         .header("Authorization", format!("Bearer {}", key.trim()))
@@ -910,7 +930,7 @@ impl OpenAiCompat {
             }
             None => None,
         };
-        let url = format!("{}/chat/completions", cfg.base_url.trim_end_matches('/'));
+        let url = endpoint(&cfg, "chat/completions")?;
         Ok(OpenAiCompat {
             key: key.trim().to_string(),
             url,
@@ -996,9 +1016,11 @@ impl OpenAiCompat {
                 {"role": "user", "content": user},
             ],
             "temperature": temperature,
-            "max_tokens": max_tokens,
-            "response_format": {"type": "json_object"},
+            "max_tokens": max_tokens.min(self.cfg.output_cap.unwrap_or(u32::MAX)),
         });
+        if self.cfg.json_mode {
+            body["response_format"] = json!({"type": "json_object"});
+        }
         for (k, v) in &self.cfg.extra {
             body[k.as_str()] = v.clone();
         }
@@ -1087,6 +1109,9 @@ impl OpenAiCompat {
                 continue;
             }
             self.errors.fetch_add(1, Relaxed);
+            if status == 402 && self.cfg.name.starts_with("mistral-small-4") {
+                bail!("Mistral API (HTTP 402). Проверьте, доступен ли API на вашем тарифе и остались ли кредиты. Можно выбрать другой сервис.");
+            }
             if status == 401 || status == 403 {
                 bail!("{} rejected the API key (HTTP {status}): {snippet}", self.cfg.name);
             }

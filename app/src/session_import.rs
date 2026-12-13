@@ -54,7 +54,7 @@ impl Preview {
                 }),
             )
             .route("/session", get(status).post(import))
-            .layer(DefaultBodyLimit::max(192 * 1024))
+            .layer(DefaultBodyLimit::max(640 * 1024))
             .layer(middleware::from_fn_with_state(self.origin, guard))
             .with_state(app)
     }
@@ -85,7 +85,27 @@ async fn guard(
 
 async fn status(State(app): State<Arc<App>>) -> Json<Value> {
     app.touch();
-    Json(json!({"count": app.settings.read().unwrap().keys.len(), "limit": settings::MAX_KEYS}))
+    let models = settings::catalogue(&app.providers()).unwrap_or_default();
+    let services: Vec<_> = settings::SERVICES
+        .iter()
+        .map(|info| {
+            let available: Vec<_> = models
+                .iter()
+                .filter(|m| {
+                    m.api_key_env == info.env
+                        && !m.model.is_empty()
+                        && (!m.paid || (info.id == "Mistral" && m.name == "mistral-small-4"))
+                })
+                .map(|m| m.title.as_deref().unwrap_or(&m.model))
+                .collect();
+            json!({"id":info.id, "title":info.title, "tier":info.tier, "note":info.note,
+               "url":info.url, "models":available})
+        })
+        .collect();
+    Json(
+        json!({"count": app.settings.read().unwrap().keys.len(), "limit": settings::MAX_KEYS,
+                "services":services}),
+    )
 }
 
 type Error = (StatusCode, Json<Value>);
@@ -101,13 +121,17 @@ fn batch(body: &Value) -> Result<Value, Error> {
     let mut patch = json!({"keys": {}});
     let mut seen = HashSet::new();
     for (service, lines) in body.as_object().ok_or_else(invalid)? {
-        let base = match service.as_str() {
-            "Groq" => "GROQ_API_KEY",
-            "Google" => "GOOGLE_API_KEY",
-            "Cohere" => "COHERE_API_KEY",
-            "OpenRouter" => "OPENROUTER_API_KEY",
-            _ => return Err(invalid()),
-        };
+        if matches!(
+            service.as_str(),
+            "cloudflare_account_id" | "mistral_credits"
+        ) {
+            continue;
+        }
+        let info = settings::SERVICES
+            .iter()
+            .find(|info| info.id == service)
+            .ok_or_else(invalid)?;
+        let base = info.env;
         let mut n = 0;
         for value in lines.as_array().ok_or_else(invalid)? {
             let key = value.as_str().ok_or_else(invalid)?.trim();
@@ -127,6 +151,19 @@ fn batch(body: &Value) -> Result<Value, Error> {
     if seen.is_empty() {
         return Err(invalid());
     }
+    if patch["keys"].get("CLOUDFLARE_API_KEY").is_some() {
+        let id = body["cloudflare_account_id"]
+            .as_str()
+            .ok_or_else(invalid)?
+            .trim();
+        if !settings::valid_account(id) {
+            return Err(invalid());
+        }
+        patch["cloudflare_account_id"] = json!(id);
+    }
+    if patch["keys"].get("MISTRAL_API_KEY").is_some() != (body["mistral_credits"] == true) {
+        return Err(invalid());
+    }
     Ok(patch)
 }
 
@@ -134,7 +171,8 @@ async fn import(
     State(app): State<Arc<App>>,
     body: Result<Json<Value>, JsonRejection>,
 ) -> Result<Json<Value>, Error> {
-    let patch = batch(&body.map_err(|_| invalid())?.0)?;
+    let Json(body) = body.map_err(|_| invalid())?;
+    let patch = batch(&body)?;
     let _guard = app.switch.lock().await;
     let mut s = app.settings.write().unwrap();
     if !app.session_settings
@@ -149,7 +187,19 @@ async fn import(
             Json(json!({"error":"Импорт в этот сеанс уже закрыт."})),
         ));
     }
-    settings::apply_patch(&mut s, &patch).map_err(|_| invalid())?;
+    // Commit only if every supplied service has an eligible model in this installation.
+    let mut next = s.clone();
+    settings::apply_patch(&mut next, &patch).map_err(|_| invalid())?;
+    next.mistral_credits = body["mistral_credits"] == true;
+    let models = settings::effective(&app.providers(), &next).map_err(|_| invalid())?;
+    if next.keys.keys().any(|slot| {
+        !models
+            .iter()
+            .any(|m| &m.api_key_env == slot && !m.model.is_empty())
+    }) {
+        return Err(invalid());
+    }
+    *s = next;
     aiworld_core::llm::set_api_keys(s.keys.clone());
     app.touch();
     Ok(Json(json!({"count":s.keys.len()})))
@@ -175,11 +225,63 @@ mod tests {
     }
 
     #[test]
+    fn credits_only_enable_the_direct_mistral_model() {
+        let providers = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../providers.toml");
+        let patch = batch(&json!({"Mistral":["one"],"mistral_credits":true,
+            "Cloudflare":["two"],"cloudflare_account_id":"0123456789abcdef0123456789abcdef",
+            "Vercel":["three"],"Cerebras":["four"],"CrowLLM":["five"],"Pollinations":["six"]}))
+        .unwrap();
+        let mut s = settings::Settings::default();
+        settings::apply_patch(&mut s, &patch).unwrap();
+        assert!(
+            settings::effective(&providers, &s)
+                .unwrap()
+                .iter()
+                .all(|m| !m.paid)
+        );
+        s.mistral_credits = true;
+        let active = settings::effective(&providers, &s).unwrap();
+        let paid: Vec<_> = active
+            .iter()
+            .filter(|m| m.paid)
+            .map(|m| m.name.as_str())
+            .collect();
+        assert_eq!(paid, ["mistral-small-4"]);
+        assert!(
+            !serde_json::to_value(&s)
+                .unwrap()
+                .as_object()
+                .unwrap()
+                .contains_key("mistral_credits")
+        );
+        assert!(active.iter().any(|m| m.base_url == "https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/v1" && !m.json_mode));
+        assert!(
+            active
+                .iter()
+                .any(|m| m.model == "mistral/mistral-small" && m.output_cap == Some(4000))
+        );
+        assert_eq!(
+            active
+                .iter()
+                .filter(|m| m.model.contains("mistral"))
+                .count(),
+            4
+        );
+        assert!(active.iter().any(|m| m.api_key_env == "CEREBRAS_API_KEY"));
+        settings::apply_patch(&mut s, &json!({"keys":{"MISTRAL_API_KEY":"replacement"}})).unwrap();
+        assert!(!s.mistral_credits);
+    }
+
+    #[test]
     fn strict_batch() {
         for input in [
             json!({}),
             json!({"Groq":[""]}),
             json!({"paid_ok":true}),
+            json!({"Mistral":["no-consent"]}),
+            json!({"Groq":["example"],"mistral_credits":true}),
+            json!({"Cloudflare":["missing"]}),
+            json!({"Cloudflare":["bad"],"cloudflare_account_id":"not-an-id"}),
             json!({"Google":["same"],"Groq":["same"]}),
             json!({"Cohere":[false]}),
         ] {

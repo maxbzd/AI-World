@@ -48,7 +48,7 @@ tpm = 200000
 [[mind]]
 name = "gemini-flash"
 base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
-model = "gemini-3.5-flash"
+model = "gemini-3.8-flash"
 api_key_env = "GOOGLE_API_KEY"
 rpm = 10
 tpm = 200000
@@ -76,6 +76,7 @@ rpm = 20
 # often returned truncated JSON.
 [[mind]]
 name = "crow-laguna-free"
+title = "Laguna XS 2.1"
 base_url = "https://crowllm.com/v1"
 model = "laguna-xs-2.1:free"
 api_key_env = "CROWLLM_API_KEY"
@@ -85,6 +86,7 @@ timeout_secs = 120
 
 [[mind]]
 name = "crow-nemotron-lightning-free"
+title = "Nemotron Lightning"
 base_url = "https://crowllm.com/v1"
 model = "nemotron-3.5-lightning-30b-a3b:free"
 api_key_env = "CROWLLM_API_KEY"
@@ -198,9 +200,9 @@ rate_group = "numes"
 max_tokens = 3000
 timeout_secs = 120
 
-# ---- Дополнительные ключи тех же сервисов (по одному ключу = свои независимые лимиты) ----
+# ---- Дополнительные ключи тех же сервисов (старые записи для CLI) ----
 # Ключи 2 и 3 лежат в переменных окружения среды: GROQ_API_KEY_2, COARENA_API_KEY_2, GOOGLE_API_KEY_2 и т.д.
-# Каждому ключу своя rate_group, поэтому запросы с разных ключей идут параллельно.
+# В игре лимиты модели общие для всех ключей. Квоты провайдера могут быть общими на весь аккаунт.
 [[mind]]
 name = "groq-gpt-oss-20b-k2"
 base_url = "https://api.groq.com/openai/v1"
@@ -280,7 +282,7 @@ rate_group = "google-k3"
 [[mind]]
 name = "gemini-flash-k2"
 base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
-model = "gemini-3.5-flash"
+model = "gemini-3.8-flash"
 api_key_env = "GOOGLE_API_KEY_2"
 rpm = 10
 tpm = 200000
@@ -289,7 +291,7 @@ rate_group = "google-k2"
 [[mind]]
 name = "gemini-flash-k3"
 base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
-model = "gemini-3.5-flash"
+model = "gemini-3.8-flash"
 api_key_env = "GOOGLE_API_KEY_3"
 rpm = 10
 tpm = 200000
@@ -357,15 +359,14 @@ rate_group = "coarena-k3"
 
 
 # ---- Сервисы, подключённые 11.12.2026 (проверены тестовым запросом) ----
-# В облачной среде эти ключи подставляет прокси: перед запуском задайте любое значение переменной,
-# например COHERE_API_KEY=proxy-injected, прокси заменит его настоящим ключом.
-# На своём компьютере поставьте настоящий ключ в переменную окружения.
+# В приложении ключи добавляют через настройки. Для CLI укажите их через переменные окружения.
 
 # OpenRouter: без баланса только бесплатные модели (:free), 50 запросов в сутки на весь аккаунт.
 [[mind]]
 name = "openrouter-nemotron-ultra-free"
 base_url = "https://openrouter.ai/api/v1"
 model = "nvidia/nemotron-3-ultra-550b-a55b:free"
+json_mode = false
 api_key_env = "OPENROUTER_API_KEY"
 rpm = 8
 rate_group = "openrouter"
@@ -455,5 +456,86 @@ model = "openai/gpt-5.4-nano"
 api_key_env = "POLLINATIONS_API_KEY"
 rpm = 15
 rate_group = "pollinations"
+max_tokens = 3000
+timeout_secs = 120
+
+# Direct Mistral API requires API access on the organization. Disabled by default.
+[[mind]]
+name = "mistral-small-4"
+title = "Mistral Small 4"
+paid = true
+base_url = "https://api.mistral.ai/v1"
+model = "mistral-small-latest"
+api_key_env = "MISTRAL_API_KEY"
+rpm = 6
+rate_group = "mistral"
+max_tokens = 3500
+
+# Workers AI. Account ID is supplied separately in the app, not as part of the token.
+[[mind]]
+name = "cloudflare-mistral-small-3.1"
+title = "Mistral Small 3.1"
+base_url = "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1"
+model = "@cf/mistralai/mistral-small-3.1-24b-instruct"
+api_key_env = "CLOUDFLARE_API_KEY"
+rpm = 6
+rate_group = "cloudflare"
+json_mode = false
+max_tokens = 3000
+
+[[mind]]
+name = "cloudflare-llama-3.3"
+title = "Llama 3.3 70B"
+base_url = "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1"
+model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+api_key_env = "CLOUDFLARE_API_KEY"
+rpm = 6
+rate_group = "cloudflare"
+max_tokens = 3000
+
+# Vercel AI Gateway free tier credits apply only on eligible accounts.
+[[mind]]
+name = "vercel-mistral-small"
+title = "Mistral Small"
+base_url = "https://ai-gateway.vercel.sh/v1"
+model = "mistral/mistral-small"
+api_key_env = "VERCEL_AI_API_KEY"
+rpm = 5
+rate_group = "vercel"
+max_tokens = 3000
+output_cap = 4000
+
+# Cerebras trial credits expire. Use a trial account without purchased credits.
+[[mind]]
+name = "cerebras-gpt-oss-120b"
+title = "GPT-OSS 120B"
+base_url = "https://api.cerebras.ai/v1"
+model = "gpt-oss-120b"
+api_key_env = "CEREBRAS_API_KEY"
+rpm = 5
+tpm = 30000
+rate_group = "cerebras"
+max_tokens = 3500
+extra = { reasoning_effort = "low" }
+
+[[mind]]
+name = "crow-mistral-large-free"
+title = "Mistral Large 4"
+base_url = "https://crowllm.com/v1"
+model = "mistral-large-4-1t-a52b:free"
+api_key_env = "CROWLLM_API_KEY"
+rpm = 8
+rate_group = "crowllm"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "openrouter-gemma-4-26b-free"
+title = "Gemma 4 26B"
+base_url = "https://openrouter.ai/api/v1"
+model = "google/gemma-4-26b-a4b-it:free"
+api_key_env = "OPENROUTER_API_KEY"
+rpm = 8
+rate_group = "openrouter"
 max_tokens = 3000
 timeout_secs = 120

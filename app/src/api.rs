@@ -199,7 +199,9 @@ async fn preview_import(State(app): S, Json(body): Json<Value>) -> R {
         return Err(bad("Неизвестный сервис"));
     }
     let lines = body["lines"].as_array().ok_or_else(|| bad("Нужен список ключей"))?;
-    settings::apply_patch(&mut s, &json!({"keys":body["keys"]})).map_err(bad)?;
+    let mut patch = json!({"keys":body["keys"]});
+    if let Some(id) = body.get("cloudflare_account_id") { patch["cloudflare_account_id"] = id.clone(); }
+    settings::apply_patch(&mut s, &patch).map_err(bad)?;
     settings::preview_import(&s, base, lines).map(Json).map_err(bad)
 }
 
@@ -242,7 +244,7 @@ async fn test_model(State(app): S, Json(body): Json<Value>) -> R {
     let s = app.settings.read().unwrap().clone();
     let all = settings::all_models(&app.providers(), &s).map_err(fail)?;
     let mut cfg = all.iter().find(|m| m.name == name).cloned().ok_or_else(|| bad(format!("нет модели «{name}»")))?;
-    if cfg.paid && !s.paid_ok {
+    if cfg.paid && !s.paid_ok && !settings::credits_allowed(&s, &cfg) {
         return Err(bad("Проверка платных моделей отключена"));
     }
     cfg.rate_group.get_or_insert_with(|| format!("model:{}", cfg.name));
