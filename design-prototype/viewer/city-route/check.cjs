@@ -11,13 +11,13 @@ const {spawnSync} = require('node:child_process');
 const dir = path.resolve(process.argv[2] || 'viewer');
 const testCase = process.argv[3];
 if (!testCase) {
-  for (const name of ['planet', 'newyork', 'unsupported', 'retry']) {
+  for (const name of ['planet', 'newyork', 'unsupported', 'retry', 'camera', 'still']) {
     const child = spawnSync(process.execPath, [__filename, dir, name], {stdio:'inherit'});
     if (child.status !== 0) process.exit(1);
   }
   process.exit(0);
 }
-const hashes = {planet:'#/planet', newyork:'#/world?city=new_york', unsupported:'#/world?city=paris', retry:'#/world?city=tbilisi'};
+const hashes = {camera:'#/planet',still:'#/planet',baseline:'#/planet',planet:'#/planet', newyork:'#/world?city=new_york', unsupported:'#/world?city=paris', retry:'#/world?city=tbilisi'};
 const read = file => fs.readFileSync(path.join(dir, file), 'utf8');
 const dom = new JSDOM(read('index.html'), {url:'https://world.test/'+hashes[testCase]});
 const w = dom.window;
@@ -26,13 +26,24 @@ for (const k of ['addEventListener','removeEventListener','dispatchEvent']) glob
 global.CSS = {escape:v=>String(v)};
 global.ResizeObserver = class {observe(){} unobserve(){} disconnect(){}};
 global.WebSocket = class {close(){}};
-global.requestAnimationFrame = () => 1;
+let loop, selectedMarker;
+global.requestAnimationFrame = fn => { if (fn.name==='loop') loop=fn; return 1; };
 global.cancelAnimationFrame = () => {};
-w.HTMLCanvasElement.prototype.getContext = () => null;
+// Capture the selected point drawn by the real projection, not a second implementation of its math.
+const pen = {
+  setTransform(){},clearRect(){},createRadialGradient(){return {addColorStop(){}};},fillRect(){},
+  beginPath(){},fill(){},setLineDash(){},moveTo(){},lineTo(){},fillText(){},
+  arc(x,y){this.point=[x,y];},
+  stroke(){ if(this.strokeStyle==='#fff' && this.lineWidth===2) selectedMarker=this.point; }
+};
+w.HTMLCanvasElement.prototype.getContext = () => pen;
+Object.defineProperty(w.HTMLElement.prototype,'clientWidth',{get:()=>1440});
+Object.defineProperty(w.HTMLElement.prototype,'clientHeight',{get:()=>800});
+w.matchMedia=()=>({matches:testCase==='still'});
 w.HTMLElement.prototype.scrollIntoView = () => {};
 w.HTMLDialogElement.prototype.showModal = function(){ this.open=true; };
 w.HTMLDialogElement.prototype.close = function(){ this.open=false; this.dispatchEvent(new Event('close')); };
-const cities = ['tbilisi', 'new_york', 'paris', 'kyiv'];
+const cities = ['tbilisi', 'new_york', 'paris', 'kyiv', 'berlin'];
 const residents = cities.map((city,i)=>({id:i+1,alive:true,city,name:'Житель '+(i+1),age:30,body:{mood:64},relations:[],diary:[]}));
 const world = {date:'2019-01-01', residents, businesses:[], districts:[]};
 const fixture = {'/api/world':world,'/api/news':{date:world.date,items:[]},'/api/events':{last_seq:0,events:[]},'/api/photos':{photos:[]},'/api/exchange':{date:world.date,companies:[]},'/data/cities.json':JSON.parse(read('data/cities.json'))};
@@ -55,18 +66,35 @@ const checkCity = async id=>{
   assert.equal($('#wd-frame').hidden,false);
   assert.equal($('#wd-open').getAttribute('href'),expected);
   assert.equal($('#wd-cities [aria-pressed=true]').dataset.id,id);
-  assert.equal($('#wd-frame').cityWorld.snapshot.residents.length,4);
+  assert.equal($('#wd-frame').cityWorld.snapshot.residents.length,5);
 };
 async function run(){
   for(const module of document.querySelectorAll('script[type=module][src]')) {
     await import(pathToFileURL(path.join(dir,module.getAttribute('src'))).href);
   }
   assert.ok(w.__aiw?.PAGES.includes('world'));
+  if (['baseline','camera','still'].includes(testCase)) {
+    await wait(()=>$('#pl-list [data-id=tbilisi]') && loop);
+    const frames=testCase==='still'?1:120;
+    for(const city of ['tbilisi','berlin','new_york']){
+      click('#pl-list [data-id='+city+']');
+      assert.equal($('#pl-list .on').dataset.id,city);
+      for(let i=0;i<frames;i++){selectedMarker=null; loop(i*1000/60);}
+      console.log(testCase,city,selectedMarker?.map(n=>+n.toFixed(2))||'not visible');
+      if (testCase!=='baseline') {
+        assert.ok(selectedMarker,'selected point must be on visible hemisphere');
+        const [x,y]=selectedMarker;
+        assert.ok(Math.hypot(x-555,y-400)<0.5,'point must align with globe centre (555, 400)');
+      }
+    }
+    return;
+  }
   if(testCase==='planet'){
     await wait(()=>$('#pl-list [data-id=tbilisi]'));
     click('#pl-list [data-id=tbilisi]');
     await wait(()=>$('#pl-card [data-go=world]'));
     assert.equal(location.hash,'#/planet?city=tbilisi');
+    await wait(()=>document.activeElement===$('#pl-card [data-go=world]'));
     const historyLength=history.length;
     click('#pl-card [data-go=world]');
     await checkCity('tbilisi');
@@ -76,6 +104,7 @@ async function run(){
     history.back();
     await wait(()=>$('#pl-list [data-id=tbilisi].on'));
     assert.equal(location.hash,'#/planet?city=tbilisi');
+    await wait(()=>document.activeElement===$('#pl-card [data-go=world]'));
     assert.equal($('#pl-card').hidden,false);
     click('#pl-card [data-go=world]');
     await wait(()=>location.hash==='#/world?city=tbilisi' && $('#world-host').classList.contains('on'));
@@ -87,6 +116,7 @@ async function run(){
     await wait(()=>$('#pl-card button[disabled]'));
     assert.ok(!$('#pl-card [data-go=world]'));
     assert.match($('#pl-card').textContent,/Нет 3D-модели/);
+    assert.equal(document.activeElement,$('#pl-card [data-go=people]'));
     click('#pl-list [data-id=new_york]');
     click('#pl-card [data-go=world]');
     await checkCity('newyork');

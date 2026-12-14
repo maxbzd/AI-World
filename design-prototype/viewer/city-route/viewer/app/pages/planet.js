@@ -83,6 +83,26 @@ export default function mount(host) {
   let W = 0, H = 0, dpr = 1, S = { cities: [], flows: [] }, sel = null, hover = null;
   let rotLon = 30 * RAD, rotLat = 25 * RAD, vLon = 0.0016, zoom = 1, dragging = false, last = null, idle = 0, target = null;
   let catalogue, catalogError = false, alive = true;
+  let returnFocus, focusGoal;
+  // proj() вычитает rotLon из долготы точки; противоположный знак скрыл бы западное полушарие.
+  const centreOn = id => [GEO[id][1] * RAD, GEO[id][0] * RAD];
+  const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const still = () => media?.matches || document.body.classList.contains('no-motion');
+  function focusAction() {
+    if (!focusGoal || !sel || route.r != null || route.c != null) return;
+    const current = document.activeElement;
+    if (current !== document.body && !listEl.contains(current) && !cardEl.contains(current)) {
+      focusGoal = null; // Пользователь уже перешёл к другому элементу.
+      return;
+    }
+    const pending = !catalogue && !catalogError && focusGoal === 'world';
+    const destination = cardEl.hidden || pending ? listEl.querySelector('.pl-row.on') :
+      cardEl.querySelector('[data-go="' + focusGoal + '"]') || cardEl.querySelector('[data-go=people]');
+    if (destination) {
+      destination.focus({preventScroll:true});
+      if (!pending) focusGoal = null;
+    }
+  }
   function restore() {
     if (route.page !== 'planet') return;
     const city = planetId(route.params.city);
@@ -93,21 +113,21 @@ export default function mount(host) {
     if (sel && priorCamera?.city === sel) {
       ({ rotLon, rotLat, zoom } = priorCamera);
       target = priorCamera.target;
+      focusGoal = priorCamera.returnFocus;
     } else if (sel) {
-      rotLon = -GEO[sel][1] * RAD;
-      rotLat = Math.max(-0.9, Math.min(0.9, GEO[sel][0] * RAD * 0.9));
+      [rotLon,rotLat] = centreOn(sel);
     }
     renderCard(); renderList();
   }
   page.cleanup(bus.on('route', restore));
   page.cleanup(() => {
     alive = false;
-    priorCamera = sel ? {city:sel, rotLon, rotLat, zoom, target} : null;
+    priorCamera = sel ? {city:sel, rotLon, rotLat, zoom, target, returnFocus} : null;
   });
   async function loadCatalogue() {
     catalogError = false;
     try { catalogue = await readModels(); } catch { catalogError = true; }
-    if (alive) renderCard();
+    if (alive) { renderCard(); focusAction(); }
   }
   const stars = Array.from({ length: 160 }, (_, i) => [((i * 7919) % 1000) / 1000, ((i * 104729) % 1000) / 1000, 0.3 + ((i * 31) % 10) / 14]);
 
@@ -202,14 +222,17 @@ export default function mount(host) {
 
   function loop(now) {
     if (!dragging) {
-      if (target) {
+      if (still()) {
+        if (target) [rotLon,rotLat] = target;
+        target = null;
+      } else if (target) {
         let dl = target[0] - rotLon; dl = Math.atan2(Math.sin(dl), Math.cos(dl));
         rotLon += dl * 0.07; rotLat += (target[1] - rotLat) * 0.07;
-        if (Math.abs(dl) < 0.002 && Math.abs(target[1] - rotLat) < 0.002) target = null;
+        if (Math.abs(dl) < 0.002 && Math.abs(target[1] - rotLat) < 0.002) { [rotLon,rotLat] = target; target = null; }
       } else if (!sel && performance.now() - idle > 2500) rotLon -= vLon * 3;
       else rotLon += vLon * 0.0;
     }
-    draw(now);
+    draw(still() ? 0 : now);
     raf = requestAnimationFrame(loop);
   }
   let raf = requestAnimationFrame(loop);
@@ -239,14 +262,21 @@ export default function mount(host) {
     const params = { ...route.params };
     if (sel) params.city = sel; else delete params.city;
     setParams(params);
-    if (id && fly) { const g = GEO[id]; target = [-g[1] * RAD, Math.max(-0.9, Math.min(0.9, g[0] * RAD * 0.9))]; }
+    target = id && fly ? centreOn(id) : null;
     renderCard(); renderList();
   }
 
   function renderList() {
     listEl.innerHTML = S.cities.length ? S.cities.map(c => `<button class="pl-row${sel === c.id ? ' on' : ''}" data-id="${c.id}"><span class="pl-dot${c.id === 'kyiv' ? ' home' : ''}"></span><span class="pl-nm">${esc(cityName(c.id))}<small>${esc(countryName(CITY_COUNTRY[c.id]))}</small></span><b>${nf(c.n)}</b></button>`).join('') : '<div class="dim" style="padding:12px">Жителей пока нет</div>';
   }
-  page.on(listEl, 'click', e => { const b = e.target.closest('[data-id]'); if (b) select(sel === b.dataset.id ? null : b.dataset.id, true); });
+  page.on(listEl, 'click', e => {
+    const b = e.target.closest('[data-id]'); if (!b) return;
+    const id = b.dataset.id, closing = sel === id;
+    focusGoal = !closing && e.detail === 0 ? 'world' : null;
+    select(closing ? null : id, true);
+    if (closing && e.detail === 0) listEl.querySelector('[data-id="' + id + '"]')?.focus({preventScroll:true});
+    else focusAction();
+  });
 
   function renderCard() {
     const c = S.cities.find(x => x.id === sel);
@@ -267,6 +297,7 @@ export default function mount(host) {
     if (e.target.closest('.pc-x')) return select(null, false);
     const b = e.target.closest('[data-go]'); if (!b) return;
     if (b.dataset.go === 'people') ls.set('peopleFilters', { ...ls.get('peopleFilters', {}), city: sel, q: '', prof: '', age: '', status: 'all' });
+    returnFocus = e.detail === 0 ? b.dataset.go : null;
     e.preventDefault(); // main.js также обслуживает data-go — не создавать второй маршрут.
     go(b.dataset.go, b.dataset.go === 'world' ? { city: sel } : {});
   });
@@ -276,7 +307,12 @@ export default function mount(host) {
     S = { ...stats(w), hits: S.hits };
     const total = S.cities.reduce((a, c) => a + c.n, 0);
     subEl.textContent = w ? `${nf(total)} ${plural(total, 'житель', 'жителя', 'жителей')} · ${S.cities.length} ${plural(S.cities.length, 'город', 'города', 'городов')}` : 'загрузка…';
+    const previous = document.activeElement;
+    const focusedCity = listEl.contains(previous) && previous.dataset.id;
+    if (cardEl.contains(previous) && previous.dataset.go) focusGoal = previous.dataset.go;
     renderList(); renderCard();
+    if (focusedCity && !focusGoal) listEl.querySelector('[data-id="' + focusedCity + '"]')?.focus({preventScroll:true});
+    focusAction();
   }
   restore();
   loadCatalogue();
