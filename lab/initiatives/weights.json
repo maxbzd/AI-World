@@ -18,6 +18,7 @@
     "other_adults",
     "other_matching_jobs"
   ],
+  "ordering": "pool_if_adoption_exceeds_publication",
   "mean": [
     0.3121367521367521,
     0.2547008547008547,
