@@ -27,6 +27,9 @@ struct Args {
     people: u32,
     #[arg(long, default_value_t = 5, value_parser = clap::value_parser!(u32).range(1..))]
     weeks: u32,
+    /// Записать дополнительные признаки, известные до решения, для протокола v2.
+    #[arg(long)]
+    context: bool,
 }
 
 fn fresh(seed: u64, people: u32) -> Result<Sim> {
@@ -67,11 +70,19 @@ fn catalog(w: &World) -> Result<Vec<ActivityInfo>> {
 }
 
 #[derive(Debug, PartialEq, Serialize)]
+struct Context {
+    relevant_to_skill: bool,
+    x: [f32; 7],
+}
+
+#[derive(Debug, PartialEq, Serialize)]
 struct Offer {
     action: String,
     minutes: i64,
     price_minor: i64,
     x: [f32; 16],
+    #[serde(skip_serializing_if = "Option::is_none")]
+    context: Option<Context>,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -220,8 +231,47 @@ fn offer(
             minutes: item.minutes,
             price_minor,
             x: features(w, r, topic, &item.id),
+            context: None,
         },
     ))
+}
+
+// Только своё досье, доступный журнал и отношение самого жителя к
+// кандидату. Нет признаков собеседника, будущего ответа, абсолютного
+// времени или внутренних баллов привычки. ID используется только для поиска.
+fn context(w: &World, r: &Resident, item: &ActivityInfo, c: &Choice, topic: &str) -> Context {
+    let matching_topic = match c.activity.as_str() {
+        "walk" => Some("recovery"),
+        "sport" => Some("fitness"),
+        "party" => Some("networking"),
+        "chores" => Some("cleaning"),
+        _ => None,
+    };
+    let path = w.paths.get(&r.id);
+    let weeks_ago = w.now.plus_days(-28);
+    let sessions = path
+        .into_iter()
+        .flat_map(|p| p.history.iter())
+        .filter(|e| e.activity == c.activity && e.at >= weeks_ago && e.at <= w.now)
+        .count();
+    let trust = |v: f32| (v + 1.) * 0.5;
+    let own_bond = if c.activity == "invite" {
+        path.and_then(|p| p.ties.get(&c.who))
+    } else {
+        None
+    };
+    Context {
+        relevant_to_skill: item.learn || matching_topic == Some(topic),
+        x: [
+            r.skill / 100.,
+            sessions.min(8) as f32 / 8.,
+            u8::from(r.age(w.now) >= 18) as f32,
+            trust(r.relations.get(&c.who).copied().unwrap_or_default()),
+            trust(own_bond.map_or(0., |b| b.trust)),
+            own_bond.map_or(0., |b| b.hurt),
+            own_bond.map_or(0, |b| b.meetings.min(4)) as f32 / 4.,
+        ],
+    }
 }
 
 fn levels(w: &World, id: u32, topic: &str) -> [f64; 3] {
@@ -301,6 +351,7 @@ fn point(
     start: SimTime,
     menu: &[ActivityInfo],
     normal: Option<&ResolvedAction>,
+    with_context: bool,
 ) -> Result<Option<Point>> {
     let r = &w.residents[&id];
     let at = w.now;
@@ -327,14 +378,26 @@ fn point(
     let mut excluded = BTreeMap::new();
     let mut ordinary = "wait".to_owned();
     for item in menu {
-        let (choice, proposal) = match offer(w, r, end, item, &subject, peer) {
+        let (choice, mut proposal) = match offer(w, r, end, item, &subject, peer) {
             Ok(v) => v,
             Err(reason) => {
                 excluded.insert(item.id.clone(), reason);
                 continue;
             }
         };
+        if with_context {
+            proposal.context = Some(context(w, r, item, &choice, &subject));
+        }
         let (result, action) = branch(w, id, &subject, end, &choice, &proposal)?;
+        if let Some(ctx) = &proposal.context {
+            ensure!(
+                ctx.relevant_to_skill || result.delta[0] == 0.,
+                "Действие поменяло навык, хотя не затрагивает тему"
+            );
+            if choice.activity == "invite" {
+                ensure!(result.delta == [0., 0., if result.declined { 0. } else { 0.75 }]);
+            }
+        }
         if normal.is_some_and(|a| *a == action) {
             ordinary = choice.activity;
         }
@@ -365,7 +428,7 @@ fn point(
     }))
 }
 
-fn generate(seed: u64, people: u32, weeks: u32) -> Result<Sample> {
+fn generate(seed: u64, people: u32, weeks: u32, with_context: bool) -> Result<Sample> {
     let mut sim = fresh(seed, people)?;
     let menu = catalog(&sim.world)?;
     let initial = format!("{:016x}", sim.world.digest());
@@ -437,7 +500,7 @@ fn generate(seed: u64, people: u32, weeks: u32) -> Result<Sample> {
             ordinary.as_ref() == logged,
             "Досуг отличается от исходного журнала"
         );
-        if let Some(p) = point(&w, *id, *start, &menu, ordinary.as_ref())? {
+        if let Some(p) = point(&w, *id, *start, &menu, ordinary.as_ref(), with_context)? {
             points.push(p);
         }
     }
@@ -464,7 +527,7 @@ fn main() -> Result<()> {
             .ok_or_else(|| anyhow::anyhow!("seed вне диапазона"))?;
         println!(
             "{}",
-            serde_json::to_string(&generate(seed, args.people, args.weeks)?)?
+            serde_json::to_string(&generate(seed, args.people, args.weeks, args.context)?)?
         );
     }
     Ok(())
@@ -492,13 +555,13 @@ mod tests {
 
     fn examine(w: &World, start: SimTime, menu: &[ActivityInfo]) -> Result<Option<Point>> {
         let normal = life::free_time(w, &w.residents[&1], w.now, start.plus_days(1));
-        point(w, 1, start, menu, normal.as_ref())
+        point(w, 1, start, menu, normal.as_ref(), false)
     }
 
     #[test]
     fn repeat_fresh_world_and_replay_weekly_clock() -> Result<()> {
-        let a = generate(25000, 8, 2)?;
-        let b = generate(25000, 8, 2)?;
+        let a = generate(25000, 8, 2, false)?;
+        let b = generate(25000, 8, 2, false)?;
         ensure!(serde_json::to_vec(&a)? == serde_json::to_vec(&b)?);
         ensure!(a.points.iter().any(|p| p.at > p.start));
         for p in a.points {

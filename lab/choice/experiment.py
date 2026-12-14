@@ -29,7 +29,7 @@ def splits(ranges):
 
 
 class Dataset:
-    def __init__(self, path, seeds):
+    def __init__(self, path, seeds, *, parameters=PLAN):
         raw = Path(path).read_bytes()
         worlds = [json.loads(line) for line in raw.splitlines()]
         if [w["seed"] for w in worlds] != list(seeds):
@@ -40,7 +40,8 @@ class Dataset:
         if (len(self.seeds) != len(worlds) or len(self.initial) != len(worlds)
                 or not self.counts.all()
                 or len({w["pack"] for w in worlds}) != 1
-                or any(w["people"] != PLAN["people"] or w["weeks"] != PLAN["weeks"] for w in worlds)):
+                or any(w["people"] != parameters["people"] or w["weeks"] != parameters["weeks"]
+                       for w in worlds)):
             raise ValueError("Повтор, пустой мир или разные параметры")
         self.keys = []
         groups, habitual = [], []
@@ -75,11 +76,10 @@ class Dataset:
                     self.declined[i, j] = outcome["declined"]
         if len(set(self.keys)) != n or not np.isfinite(self.delta).all():
             raise ValueError("Дубликат решения или неконечный результат")
-        self.menu = encode(groups)
-        self.groups = groups
+        self.menu, self.groups = self.encode_groups(groups)
         self.net = self.menu.net(self.delta)
         self.oracle = self.net.max(axis=1)
-        self.rule = simple_rule(groups)
+        self.rule = simple_rule(self.groups)
         self.ordinary = np.repeat(np.array(habitual)[:, None], len(GOALS), axis=1)
         self.summary = {
             "worlds": len(worlds), "pack": worlds[0]["pack"],
@@ -89,6 +89,9 @@ class Dataset:
             "invitations": int(self.menu.allowed[:, ACTIONS.index("invite")].sum()),
             "wait_strictly_best": (self.net[:, 1:].max(axis=1) < 0).sum(axis=0).tolist(),
         }
+
+    def encode_groups(self, groups):
+        return encode(groups), groups
 
     def world_means(self, values):
         starts = self.counts.cumsum() - self.counts
@@ -194,11 +197,18 @@ def paired(values, draws):
     return [round(float(x), 7) for x in (values.mean(), lo, hi)]
 
 
-def evaluate(data, models):
+def evaluate(data, models, *, extra_scores=None):
     cfg = PLAN["bootstrap"]
     n = len(data.counts)
     draws = np.random.default_rng(cfg["seed"]).integers(n, size=(cfg["samples"], n))
     scores = {k: data.predictions(v) for k, v in models.items()}
+    if extra_scores is not None:
+        for name, s in extra_scores.items():
+            if (name in scores or name in {"ordinary", "random", "rule", "oracle"}
+                    or s.shape != data.net.shape or np.isnan(s).any() or np.isposinf(s).any()
+                    or not np.isneginf(s[~data.menu.allowed]).all() or (s[:, 0] != 0.).any()):
+                raise ValueError("Несовместимый прогноз дополнительной политики")
+        scores.update(extra_scores)
     policies = {
         "ordinary": data.ordinary, "random": None, "rule": data.rule,
         **{k: s.argmax(axis=1) for k, s in scores.items()},
