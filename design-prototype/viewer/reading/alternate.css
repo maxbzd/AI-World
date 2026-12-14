@@ -1,0 +1,25 @@
+/* Вариант B: поперечная полоса управления над материалом, без боковой рейки. */
+.rd .rd-layout { display:flex; flex-direction:column; gap:22px; align-items:stretch }
+.rd .rd-rail { position:static; max-height:none; flex-flow:row wrap; width:100%; align-items:center; padding:14px 17px; gap:12px 20px }
+.rd .rd-rail .search-box { width:300px }
+.rd .rd-kinds { width:100%; display:flex; flex-wrap:wrap; gap:6px }
+.rd .rd-kinds .kind-btn { width:auto; padding:4px 8px; gap:7px; font-size:13px; min-height:29px }
+.rd .rd-rail .kind-btn { width:auto }
+.rd .rd-rail .rd-found { margin-left:auto }
+.rd .rd-rail section { border:0; padding:0; display:flex; gap:15px; align-items:center; max-width:100% }
+.rd .rd-rail section:last-child { width:100% }
+.rd .rd-rail h3 { margin-bottom:0; font-size:16px; white-space:nowrap }
+.rd .rd-rail h3 small { display:none }
+.rd .rd-bloggers { display:flex; overflow:auto; flex:1 }
+.rd .rd-blogger { min-width:200px; border-left:1px solid var(--line); padding:0 8px }
+.rd .rd-blogger .blogger { padding:3px }
+.rd .rd-main { max-width:950px; width:100%; margin:auto }
+.rd .chat-layout { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr) }
+.rd .rd-contacts { flex-direction:row; align-items:center; border:0; border-bottom:1px solid var(--line-2) }
+.rd .rd-contacts>.search-box { width:220px }
+.rd .chat-list { display:flex; overflow:auto; border:0 }
+.rd .thread { width:300px; flex:none; padding:12px; border-left:1px solid var(--line); border-bottom:0 }
+.rd .thread .pair { flex-direction:column }
+.rd .thread .pair .avatar+.avatar { margin:-12px 0 0 10px }
+.rd .chat-pane { max-width:1010px; width:100%; margin:auto; height:100% }
+.rd .rd-contacts>.rd-found { flex-direction:column; padding:0 12px; gap:0 }
