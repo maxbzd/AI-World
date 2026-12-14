@@ -111,6 +111,14 @@ impl Sim {
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
     pub fn create(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain) -> Result<Sim> {
+        Self::create_roster(db, pack, seed, residents, brain, false)
+    }
+
+    pub fn create_studio(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain) -> Result<Sim> {
+        Self::create_roster(db, pack, seed, residents, brain, true)
+    }
+
+    fn create_roster(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain, studio: bool) -> Result<Sim> {
         let store = Store::create(db)?;
         store.begin()?;
         let mut sim = Sim::new(store, pack, brain);
@@ -120,7 +128,7 @@ impl Sim {
             Event::WorldCreated { seed, residents, pack: sim.pack.world.name.clone(), pack_hash: sim.pack.hash, start, home_city: sim.pack.world.home_city.clone() },
         )?;
         for id in 1..=residents {
-            let ev = sim.generate_resident(id);
+            let ev = if studio { sim.studio_birth(id) } else { sim.generate_resident(id) };
             sim.emit(start, ev)?;
         }
         sim.store.meta_set("now", &start.0.to_string())?;
@@ -1260,7 +1268,7 @@ impl Sim {
     }
 
     /// Children turning fourteen start to think for themselves.
-    fn schedule_new_teens(&mut self, t: SimTime) {
+    pub(crate) fn schedule_new_teens(&mut self, t: SimTime) {
         let teens: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && r.age(t) >= REFLECT_FROM_AGE && !self.scheduled.contains(&r.id)).map(|r| r.id).collect();
         for id in teens {
             let at = t.next_periodic(weekly_phase(id), MIN_PER_WEEK);
@@ -1370,6 +1378,7 @@ impl Sim {
             skill: 0.0,
             district: m.district.clone(),
             profession: None,
+            occupation: None,
             wage_minor: 0,
             cash_minor: 0,
             owns_home: false,
@@ -1789,6 +1798,6 @@ impl Sim {
             citizenship = "UA".to_string();
         }
 
-        Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother: None, father: None, real: false, city: away.map(|s| s.city.clone()) }
+        Event::Born { id, name, sex, born, traits, body, skill, district, profession, occupation: None, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother: None, father: None, real: false, city: away.map(|s| s.city.clone()) }
     }
 }

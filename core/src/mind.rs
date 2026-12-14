@@ -203,6 +203,8 @@ pub struct ResidentView {
     pub district: String,
     pub cash_uah: f64,
     pub job: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub occupation: Option<crate::model::Occupation>,
     pub mood: f32,
     pub health: f32,
     pub energy: f32,
@@ -729,6 +731,7 @@ pub fn sample_view() -> ResidentView {
         district: "podilskyi".into(),
         cash_uah: 8400.0,
         job: Some("teacher".into()),
+        occupation: None,
         mood: 42.0,
         health: 78.0,
         energy: 51.0,

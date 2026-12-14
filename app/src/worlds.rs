@@ -28,8 +28,9 @@ fn new_id(app: &App) -> String {
 /// A new world with its first residents. Its own copy of the data pack is kept next to it, so a
 /// later version of the program, with changed data, can still open it.
 pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64>, studio: bool) -> Result<String> {
-    if !(5..=300).contains(&residents) {
-        bail!("жителей может быть от 5 до 300");
+    let limit = aiworld_core::studio::MAX_FOUNDERS;
+    if !(5..=limit).contains(&(residents as usize)) {
+        bail!("жителей может быть от 5 до {limit}");
     }
     let id = new_id(app);
     let dir = app.world_dir(&id);
@@ -46,7 +47,12 @@ pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64
             }
         }
         let pack = Pack::load(&d2.join("pack"))?;
-        let sim = Sim::create(&d2.join("world.db"), pack, seed, residents, Brain::new(Box::new(MockMind), CacheMode::Record))?;
+        let brain = Brain::new(Box::new(MockMind), CacheMode::Record);
+        let sim = if studio {
+            Sim::create_studio(&d2.join("world.db"), pack, seed, residents, brain)?
+        } else {
+            Sim::create(&d2.join("world.db"), pack, seed, residents, brain)?
+        };
         if studio { sim.store.meta_set("studio", "pending")?; }
         drop(sim);
         Ok(())

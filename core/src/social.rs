@@ -76,6 +76,7 @@ mod tests {
             skill,
             district: "podilskyi".into(),
             profession: None,
+            occupation: None,
             wage_minor: 0,
             cash_minor: 0,
             owns_home: true,

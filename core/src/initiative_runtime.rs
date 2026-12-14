@@ -58,7 +58,7 @@ fn select(v: &ResidentView, rng: &mut Rng) -> Option<&'static Need> {
     if pool.is_empty() {
         return None;
     }
-    let field = crate::life::profession_field(v.job.as_deref().unwrap_or(""));
+    let field = v.occupation.as_ref().map_or_else(|| crate::life::profession_field(v.job.as_deref().unwrap_or("")), |job| job.field.as_str());
     let weights: Vec<_> = pool
         .iter()
         .map(|n| {

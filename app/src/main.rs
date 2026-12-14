@@ -6,6 +6,7 @@
 
 mod api;
 mod studio;
+mod studio_model;
 mod compare;
 mod app;
 mod export;
@@ -22,7 +23,11 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-const PORTS: std::ops::RangeInclusive<u16> = 8787..=8797;
+const PREVIEW: bool = match option_env!("AIWORLD_PREVIEW") {
+    Some(v) => matches!(v.as_bytes(), [b'1']),
+    None => false,
+};
+const PORTS: std::ops::RangeInclusive<u16> = if PREVIEW { 8877..=8887 } else { 8787..=8797 };
 
 pub fn open_path(path: &str) {
     #[cfg(windows)]
@@ -119,9 +124,9 @@ fn data_dir(root: &std::path::Path, arg: Option<String>) -> (PathBuf, bool) {
     #[cfg(all(unix, not(target_os = "macos")))]
     let base = std::env::var("XDG_DATA_HOME").map(PathBuf::from).or_else(|_| std::env::var("HOME").map(|h| PathBuf::from(h).join(".local/share"))).unwrap_or_else(|_| PathBuf::from("."));
     #[cfg(windows)]
-    let name = "AI World";
+    let name = if PREVIEW { "AI World Preview" } else { "AI World" };
     #[cfg(not(windows))]
-    let name = "ai-world";
+    let name = if PREVIEW { "ai-world-preview" } else { "ai-world" };
     (base.join(name), false)
 }
 
@@ -191,7 +196,7 @@ fn main() {
         Some(p) => vec![p],
         None => PORTS.collect(),
     };
-    let settings = if session_settings {
+    let mut settings = if session_settings {
         let mut settings = settings::Settings { mode: "models".into(), check_updates: false, ..Default::default() };
         if preview.is_some() {
             // The import page does not send the desktop window's heartbeat.
@@ -201,6 +206,7 @@ fn main() {
     } else {
         settings::Settings::load(&data.join("settings.json"))
     };
+    if PREVIEW { settings.check_updates = false; }
     for p in &ports {
         if !session_settings && is_ours(*p) {
             open_ui(&format!("http://127.0.0.1:{p}/menu/"), &settings.browser);

@@ -89,6 +89,8 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/studio/{id}/prepare", post(crate::studio::prepare))
         .route("/studio/{id}/start", post(crate::studio::start).layer(axum::extract::DefaultBodyLimit::max(40 * 1024 * 1024)))
         .route("/studio/{id}/chat", post(crate::studio::chat))
+        .route("/studio/{id}/create-character", post(crate::studio::create_character))
+        .route("/studio/{id}/preview", post(crate::studio::validate_scenario).layer(axum::extract::DefaultBodyLimit::max(40 * 1024 * 1024)))
         .route("/worlds", get(list_worlds).post(create_world))
         .route("/compare/{left}/{right}", get(compare_worlds))
         .route("/worlds/{id}/open", post(open_world))
@@ -173,6 +175,7 @@ async fn state(State(app): S) -> R {
         "os": std::env::consts::OS,
         "data_dir": app.data.display().to_string(),
         "portable": app.portable,
+        "max_founders": aiworld_core::studio::MAX_FOUNDERS,
         "session_settings": app.session_settings,
         "port": app.port,
         "world": world,
@@ -286,12 +289,16 @@ async fn compare_worlds(State(app): S, Path((left,right)): Path<(String,String)>
 
 async fn list_worlds(State(app): S) -> R {
     app.touch();
-    Ok(Json(json!({"worlds": app.list_worlds(), "current": app.current_state().map(|c| c.0)})))
+    Ok(Json(json!({"worlds": app.list_worlds(), "current": app.current_state().map(|c| c.0), "max_founders": aiworld_core::studio::MAX_FOUNDERS})))
 }
 
 async fn create_world(State(app): S, Json(b): Json<Value>) -> R {
     let name = b["name"].as_str().unwrap_or("").to_string();
-    let n = b["residents"].as_u64().unwrap_or(40) as u32;
+    let n = match b.get("residents") {
+        None => 40,
+        Some(raw) => raw.as_u64().and_then(|n| u32::try_from(n).ok())
+            .ok_or_else(|| bad(anyhow::anyhow!("Число жителей должно быть целым")))?,
+    };
     let seed = b["seed"].as_u64();
     let id = worlds::create(&app, &name, n, seed, b["studio"].as_bool() == Some(true)).await.map_err(bad)?;
     // The world exists in any case; if it cannot be opened (no model is ready) the page says why.

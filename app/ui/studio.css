@@ -858,3 +858,13 @@
   background: #17212b;
   padding: 12px;
 }
+
+/* Keep large rosters manageable; pages do not replace the current dossier. */
+.st-pager[hidden] { display: none; }
+.st-pager, .st-quick { justify-content: space-between; gap: .35rem; }
+.st-pager { margin: 3px 0; }
+.st-pager span { font-variant-numeric: tabular-nums; opacity: .75; }
+.st-preview details { padding: .45rem .65rem; margin: .35rem 0; }
+.st-preview p { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .15rem; }
+.st-draft-note { min-height: 1.2em; white-space: pre-wrap; }
+.workshop label textarea { width: 100%; }

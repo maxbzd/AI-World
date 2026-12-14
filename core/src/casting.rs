@@ -303,7 +303,11 @@ fn level3(x: f32) -> usize {
 /// A complete portrait made by rules, from tables of Russian descriptions. Deterministic, and
 /// good enough to test the whole pipeline; a model writes far better.
 pub fn rule_based(req: &CharacterRequest) -> Portrait {
-    let mut rng = Rng::keyed(fnv1a(req.name.as_bytes()), &[0xC457, req.id as u64]);
+    let mut rng = Rng::keyed(fnv1a(req.name.as_bytes()), &[
+        0xC457, req.id as u64, u64::from(req.age),
+        fnv1a(req.city.as_bytes()), fnv1a(req.district.as_bytes()),
+        fnv1a(req.profession.as_deref().unwrap_or("").as_bytes()),
+    ]);
     let he = req.sex == Sex::Male;
     let exceptional = req.brief == CastBrief::Exceptional;
     let (af, iqf) = req.brief.floors();
@@ -312,9 +316,9 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
     let t = &req.traits;
 
     let (height, build) = if he {
-        (rng.range(174, 195) as f32, pick(&mut rng, &["атлетичное сложение", "стройный и жилистый", "широкоплечий, сильный", "поджарый, как бегун"]))
+        (rng.range(174, 195) as f32, pick(&mut rng, &["сложение средней плотности", "тонкие запястья и сутулые плечи", "широкоплечий, сильный", "мягкое телосложение", "поджарый, как бегун", "обычная фигура, плечи расслаблены"]))
     } else {
-        (rng.range(162, 183) as f32, pick(&mut rng, &["тонкая и грациозная", "спортивная фигура", "точёная, с прямой осанкой", "гибкая, как танцовщица"]))
+        (rng.range(162, 183) as f32, pick(&mut rng, &["сложение средней плотности", "спортивная фигура", "плотное сложение, устойчивая походка", "гибкая, как танцовщица", "мягкое телосложение", "тонкие запястья и сутулые плечи"]))
     };
     let hair = pick(&mut rng, &["густые каштановые волосы", "тёмные волосы с лёгкой волной", "светло-русые, почти золотые волосы", "чёрные блестящие волосы", "медно-рыжие волосы", "пепельный блонд"]);
     let eyes = pick(&mut rng, &["серо-зелёные глаза", "тёмно-карие, почти чёрные глаза", "ярко-голубые глаза", "янтарные глаза", "серые, очень внимательные глаза"]);
@@ -324,7 +328,6 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
     let voice = pick(&mut rng, &["низкий, спокойный голос", "тёплый, чуть хрипловатый голос", "звонкий и быстрый голос", "негромкий голос, которого хочется слушать"]);
     let mark = pick(&mut rng, &["маленький шрам над бровью", "ямочка на одной щеке", "родинка у уголка губ", "привычка чуть склонять голову, когда слушает", "очень красивые руки", "заметная седая прядь"]);
 
-    let intel_word = if intelligence > 92.0 { "блестящий" } else { "острый" };
     let thinking = pick(&mut rng, &["быстро видит закономерности и связи между далёкими вещами", "раскладывает проблему на части и находит слабое звено", "мыслит образами и аналогиями", "считает в уме и редко ошибается", "схватывает суть с полуслова"]);
     let talent = pick(&mut rng, &["математика и логика", "языки", "музыкальный слух", "переговоры и убеждение", "рисование", "память на лица и детали", "техническое чутьё", "умение писать"]);
     let hobby = pick(&mut rng, &["шахматы", "бег по утрам", "чтение допоздна", "походы в Карпаты", "игра на гитаре", "кино и разбор фильмов", "кулинария", "велосипед по набережной", "йога", "фотография города"]);
@@ -339,13 +342,62 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
     let city = match req.city.as_str() {
         "kyiv" => "Киеве", "berlin" => "Берлине", "warsaw" => "Варшаве", "london" => "Лондоне",
         "new_york" => "Нью-Йорке", "tokyo" => "Токио", "lisbon" => "Лиссабоне", "san_francisco" => "Сан-Франциско",
+        "lviv" => "Львове", "prague" => "Праге", "tbilisi" => "Тбилиси", "istanbul" => "Стамбуле",
         other => other,
     };
     let prof = req.profession.clone().unwrap_or_else(|| "без постоянной работы".into());
 
-    let childhood = pick(&mut rng, &["вырос(ла) в обычной семье на левом берегу, рано научился(ась) полагаться на себя", "детство прошло в старом доме среди книг и разговоров взрослых", "школьные годы — в гимназии с углублённой математикой, где его(её) заметили учителя", "много переезжали, поэтому привык(ла) быстро заводить друзей"]);
+    let childhood = pick(&mut rng, &[
+        "В семейном альбоме много снимков двора, где соседи менялись вещами и собирались за общим столом",
+        "Первые самостоятельные поездки были к родным. Было важно добраться без подсказок",
+        "В доме жили сразу несколько поколений. Свободное место за столом доставалось тому, кто приходил первым",
+        "Старые отделения почты и киоски запомнились по прогулкам с близкими",
+        "Годы прошли между несколькими адресами. От каждого осталось по одному любимому занятию",
+        "По пятницам собирались на кухне и обсуждали, что не получилось за неделю",
+        "Взрослые часто работали допоздна; соседская библиотека была местом, где можно было дождаться их возвращения",
+        "Менять местами полки и придумывать домашние каталоги всегда было увлекательнее уборки",
+    ]);
+    let childhood = if req.age < 7 { "Привычные дорожки, звуки и голоса близких задают ощущение дома" } else { childhood };
+    let study = match req.age {
+        0..=6 => "Пока учится дома через игру, наблюдения и вопросы",
+        7..=17 => "Школа, пробует разные занятия, многое ещё выбирает",
+        _ => pick(&mut rng, &[
+            "Профессиональное училище и практика у наставника",
+            "Вуз, но навыки из работы оказались полезнее диплома",
+            "Учёба после перерыва; многое освоено самостоятельно",
+            "Школа и обучение на рабочем месте",
+            "Несколько прикладных курсов без полного высшего",
+            "Высшее образование и короткие вечерние курсы",
+        ]),
+    };
+    let near_goal = match req.age {
+        0..=6 => "научиться самостоятельно собирать любимую игру",
+        7..=17 => pick(&mut rng, &["выбрать занятие после уроков", "вместе с другом сделать вещь для школьной выставки", "съездить в библиотеку и выбрать книгу самостоятельно"]),
+        65.. => pick(&mut rng, &["позвонить старому знакомому", "найти удобный способ добираться на встречи", "разобрать коробку памятных вещей и подписать фотографии", "вернуться к любимому ремеслу"]),
+        _ if req.profession.is_none() => pick(&mut rng, &["посчитать, на сколько хватит запаса", "собрать первые примеры своей работы для заказчика", "попросить человека из знакомых рассказать о своей работе"]),
+        _ => pick(&mut rng, &[
+            "закрыть одну рабочую задачу без сверхурочных", "договориться о предсказуемом графике",
+            "отложить деньги на независимый проект", "дойти до конца начатого курса",
+            "вернуться к близкому человеку, с которым давно не виделись",
+            "проверить одну необычную идею на практике", "перестроить быт так, чтобы оставался свободный вечер",
+            "сравнить расходы и выбрать более спокойный район",
+        ]),
+    };
+    let dream = match req.age {
+        0..=6 => "узнать, как устроен город за знакомым двором",
+        7..=17 => "найти людей и занятия, с которыми хочется остаться надолго",
+        _ => dream,
+    };
     let family = pick(&mut rng, &["мать — врач, отец — инженер; есть младший брат", "родители в разводе, живёт ближе к маме; бабушка за городом", "большая семья, воскресные обеды, три двоюродные сестры в одном городе", "отец — преподаватель, мать — бухгалтер; единственный ребёнок"]);
-    let love = pick(&mut rng, &["сейчас свободен(на), но не одинок(а): друзей много", "в долгих отношениях, которые оба не торопят", "недавно расстался(ась) и заново учится быть один(а)", "влюбляется редко, зато надолго"]);
+    // A prose portrait is not evidence of a partner or other events in the simulation.
+    let love = if req.age < 18 { "Пока важнее семья и дружба" } else { pick(&mut rng, &[
+        "Пока нет готового ответа, сколько места в жизни отводить отношениям",
+        "Ищет близости, но дорожит временем наедине с собой",
+        "Предпочитает узнавать людей постепенно, не по первому впечатлению",
+        "Доверяет тем, с кем можно говорить и не торопиться",
+        "Старается не строить жизнь по чужому сценарию",
+        "Может быть счастливым человеком и без пары",
+    ]) };
 
     let biography = format!(
         "{name} — {age}-летн{ya} {job}, живёт в {city} ({district}). {Intel} ум и внешность, которую запоминают: {height:.0} см, {build}, {hair}, {eyes}. {Childhood}. {Family}. Человек {temper}; {speech}. {Hum}. Мечтает {dream}. Боится: {fear}. Недостаток: {flaw}. Любит {hobby} и {hobby2}. {Quirk}. {Love}.",
@@ -373,30 +425,39 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
         Quirk = capitalize(quirk),
         Love = capitalize(love),
     );
-    let essence = format!(
-        "I am {}, {} years old, a {} in {}. I {} ({}). My dream: {}. My fear: {}. My flaw: {}.",
-        req.name,
-        req.age,
-        req.profession.clone().unwrap_or_else(|| "person looking for a direction".into()),
-        req.city.replace('_', " "),
-        match level3(t.extraversion) { 0 => "keep to myself and speak precisely", 1 => "speak plainly and to the point", _ => "talk easily and make friends fast" },
-        match level3(t.conscientiousness) { 0 => "spontaneous", 1 => "reasonably organised", _ => "disciplined" },
-        dream, fear, flaw,
-    );
+    let opening = match level3(t.extraversion) {
+        0 => "Сначала я присматриваюсь к людям. Мне легче сказать одну точную вещь, чем поддерживать разговор ради приличия.",
+        1 => "Люблю, когда есть время выслушать и спокойно ответить. Не со всеми надо соглашаться, чтобы работать вместе.",
+        _ => "Мне проще взяться за дело с кем-нибудь вместе. Бывает, я от разговора увлекаюсь сильнее, чем от самого задания.",
+    };
+    let counter = match level3(t.conscientiousness) {
+        0 => "Планы у меня меняются; иногда именно из этого выходит что-то хорошее.",
+        1 => "Не хочу расписать каждую минуту наперёд, но важное записываю.",
+        _ => "Если обещание дано сгоряча, всё равно считаю его делом, а не словами.",
+    };
+    let essence = format!("Я {name}, живу в {city}. {opening} {counter} Хочу {near_goal}. Если получится, смогу {dream}.", name = req.name);
+    let biography = format!("{biography}\n\nСейчас важнее всего {near_goal}. Образование: {study}.");
 
 
     let biography = if req.about.trim().is_empty() { biography } else { format!("{} {}", req.about.trim(), biography) };
-    normalize(
+    let mut portrait = normalize(
         Portrait {
             memories: vec![],
-            headline: format!("{}, {} лет: {} ум, {}", req.name, req.age, intel_word, face),
+            headline: match rng.range(0, 6) {
+                0 if req.age >= 18 => format!("От работы к увлечению: {prof} и {hobby}"),
+                1 => format!("Главное на ближайшее время — {near_goal}"),
+                2 => format!("Из {district}: {hobby2} и разговоры об этом", district = req.district_name),
+                3 => format!("Привычка, по которой узнают: {quirk}"),
+                4 => format!("Мечта вместо готового плана: {dream}"),
+                _ => format!("{}, {} лет, увлечение — {hobby}", req.name, req.age),
+            },
             essence,
             biography,
             appearance: Appearance { height_cm: height, build: build.into(), hair: hair.into(), eyes: eyes.into(), skin: skin.into(), face: face.into(), style: style.into(), voice: voice.into(), distinguishing: mark.into(), attractiveness },
             mind: MindProfile {
                 intelligence,
                 talents: vec![talent.into()],
-                education: pick(&mut rng, &["высшее, с отличием", "два высших образования", "технический университет и курсы за границей", "гуманитарное высшее и много самообразования"]).into(),
+                education: study.into(),
                 learning_style: pick(&mut rng, &["учится на практике", "читает первоисточники", "учится у людей лучше себя", "любит разбирать систему целиком"]).into(),
                 way_of_thinking: thinking.into(),
             },
@@ -414,8 +475,8 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
             history: History {
                 childhood: childhood.into(),
                 family: family.into(),
-                education_path: format!("Ещё в школе выделялось одно увлечение — {talent}. Учителя советовали развивать его дальше."),
-                career: format!("Сейчас: {prof}."),
+                education_path: if req.age < 7 { study.into() } else { format!("{study}. Любимая область — {talent}.") },
+                career: if req.age < 14 { "Ещё нет профессии".into() } else { format!("Сейчас: {prof}. Следующий шаг — {near_goal}.") },
                 turning_points: vec![
                     pick(&mut rng, &[
                         "Переезд в другой район оборвал школьную дружбу. С тех пор особенно дорожит редкими встречами.",
@@ -435,10 +496,20 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
             },
             relationships: RelationshipsProfile { love_life: love.into(), friends: "небольшой круг близких и много приятелей".into(), family_members: vec![family.into()] },
             secrets: vec![pick(&mut rng, &["тайно пишет стихи", "скрывает, насколько ему(ей) одиноко по вечерам", "когда-то отказался(ась) от большой возможности и жалеет", "помогает деньгами человеку, о котором никто не знает"]).into()],
-            goals: Goals { short_term: vec!["разобраться с деньгами и работой".into()], long_term: vec![dream.into()] },
+            goals: Goals { short_term: vec![near_goal.into()], long_term: vec![dream.into()] },
         },
         req.brief,
-    )
+    );
+    if req.age < 16 {
+        portrait.appearance.height_cm = (60. + req.age as f32 * 6.8 + rng.range(-4, 5) as f32).clamp(48., 172.);
+        portrait.appearance.build = "Растёт, телосложение меняется с возрастом".into();
+        // Do not describe adulthood or school milestones for preschool children.
+        if req.age < 7 {
+            portrait.history.turning_points = vec!["Первое любимое место для игр рядом с домом".into()];
+            portrait.secrets.clear();
+        }
+    }
+    portrait
 }
 
 fn capitalize(s: &str) -> String {

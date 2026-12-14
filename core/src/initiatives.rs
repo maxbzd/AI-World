@@ -693,7 +693,7 @@ pub fn offline(v: &ResidentView, rng: &mut Rng) -> Option<ReflectResponse> {
     }
     if rng.chance(0.12 + 0.12 * v.traits.openness as f64) {
         // Prefer useful and affordable publications, leaving room for curiosity.
-        let field = life::profession_field(v.job.as_deref().unwrap_or(""));
+        let field = v.occupation.as_ref().map_or_else(|| life::profession_field(v.job.as_deref().unwrap_or("")), |job| job.field.as_str());
         let items: Vec<_> = v.initiatives.iter().filter(|c| {
             c.stage == Stage::Published && !v.sources.contains(&c.id)
                 && !c.team(v.id) && v.cash_uah >= c.fee_uah as f64 * 10.

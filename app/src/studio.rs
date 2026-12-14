@@ -1,4 +1,5 @@
 //! Pre-game roster for a single desktop save.
+use crate::studio_model;
 use crate::{
     app::{App, read_meta, write_meta},
     settings,
@@ -55,6 +56,8 @@ fn model(app: &App) -> Option<llm::ProviderConfig> {
 #[derive(Deserialize)]
 pub struct Prepare {
     offline: bool,
+    #[serde(default)]
+    admit: bool,
 }
 pub async fn prepare(
     State(app): State<Arc<App>>,
@@ -62,51 +65,64 @@ pub async fn prepare(
     Json(req): Json<Prepare>,
 ) -> Reply {
     let state = active(&app, &id)?;
+    if state.is_running() {
+        return Err(ApiError(
+            StatusCode::CONFLICT,
+            "Дождитесь окончания хода мира".into(),
+        ));
+    }
     let editor = model(&app).map(|c| c.name);
     let name = read_meta(&app.world_dir(&id)).ok_or_else(conflict)?.name;
     state
-        .query(Box::new(move |sim| {
-            prepare_cast(sim, req.offline, editor, name)
-        }))
+        .query(Box::new(move |sim| prepare_cast(sim, req, editor, name)))
         .await
         .map(Json)
 }
 fn prepare_cast(
     sim: &mut Sim,
-    offline: bool,
+    req: Prepare,
     editor: Option<String>,
     name: String,
 ) -> Result<Value, Error> {
-    if !editing(sim) || !sim.studio_open() {
+    if req.admit == sim.studio_open() || (req.admit && editing(sim)) {
         return Err((StatusCode::CONFLICT, "Подготовка мира уже завершена".into()));
     }
-    let rules = offline || editor.is_none();
-    sim.cast_batch(
-        CastBrief::Realistic,
-        (!rules).then_some(1),
-        rules,
-        |_, _, _| {},
-    )
-    .map_err(|_| {
-        (
-            StatusCode::BAD_GATEWAY,
-            "Не удалось получить портрет. Уже созданные жители сохранены.".into(),
+    let rules = req.offline || editor.is_none();
+    if !req.admit {
+        sim.cast_batch(
+            CastBrief::Realistic,
+            Some(if rules { 100 } else { 1 }),
+            rules,
+            |_, _, _| {},
         )
-    })?;
+        .map_err(|_| {
+            (
+                StatusCode::BAD_GATEWAY,
+                "Не удалось получить портрет. Уже созданные жители сохранены.".into(),
+            )
+        })?;
+    }
     let w = &sim.world;
     let remaining = w
         .residents
         .values()
         .filter(|r| r.portrait.is_none())
         .count();
-    if remaining > 0 {
+    if !req.admit && remaining > 0 {
         return Ok(json!({"remaining":remaining,"total":w.residents.len()}));
     }
-    let people: Vec<_> = w
+    let people: Vec<_> = if req.admit {
+        vec![]
+    } else {
+        w.residents
+            .values()
+            .map(|r| Founder::from_resident(r, w.now))
+            .collect()
+    };
+    let next_id = w
         .residents
-        .values()
-        .map(|r| Founder::from_resident(r, w.now))
-        .collect();
+        .last_key_value()
+        .map_or(1, |(&id, _)| id.saturating_add(1));
     let jobs: BTreeMap<_, _> = sim
         .pack
         .professions
@@ -114,11 +130,15 @@ fn prepare_cast(
         .map(|p| (&p.id, &p.title))
         .collect();
     Ok(
-        json!({"industries":sim.pack.archetypes.iter().map(|a|json!({"id":a.id,"title":a.title,"min":a.min_capital_uah})).collect::<Vec<_>>(),"people":people,"template":sim.blank_founder(),"revision":format!("{:016x}",w.digest()),"jobs":jobs,"editor":editor,"name":name,"cities":sim.studio_districts(),"date":w.now.date_string()}),
+        json!({"industries":sim.pack.archetypes.iter().map(|a|json!({"id":a.id,"title":a.title,"min":a.min_capital_uah})).collect::<Vec<_>>(),"people":people,"template":sim.blank_founder(),"revision":format!("{:016x}",w.digest()),"jobs":jobs,"editor":editor,"name":name,"cities":sim.studio_districts(),"date":w.now.date_string(),"next_id":next_id,
+          "max_people":if req.admit { aiworld_core::studio::MAX_ADMISSIONS } else { aiworld_core::studio::MAX_FOUNDERS },
+          "fields":aiworld_core::life::SUBJECTS,"admit":req.admit}),
     )
 }
 #[derive(Deserialize)]
 pub struct Start {
+    #[serde(default)]
+    admit: bool,
     #[serde(default)]
     scenario: aiworld_core::studio::Scenario,
     people: Vec<Founder>,
@@ -133,15 +153,22 @@ pub async fn start(
     let _lock = app.switch.lock().await;
     let state = active(&app, &id)?;
     let dir = app.world_dir(&id);
-    let count = req.people.len() as u32;
+    if state.is_running() {
+        return Err(ApiError(
+            StatusCode::CONFLICT,
+            "Дождитесь окончания хода мира".into(),
+        ));
+    }
     let dest = dir.join("photos");
-    state
+    let count = state
         .query(Box::new(move |sim| {
             commit(sim, req, &dest).map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))
         }))
         .await?;
     if let Some(mut meta) = read_meta(&dir) {
-        meta.residents = count;
+        if let Some(n) = count.as_u64() {
+            meta.residents = n as u32;
+        }
         if let Err(e) = write_meta(&dir, &meta) {
             app.log(&format!("studio metadata: {e}"));
         }
@@ -149,7 +176,7 @@ pub async fn start(
     Ok(Json(json!({"ok":true})))
 }
 fn commit(sim: &mut Sim, req: Start, dest: &std::path::Path) -> anyhow::Result<Value> {
-    anyhow::ensure!(editing(sim), "Состав уже утверждён");
+    anyhow::ensure!(editing(sim) != req.admit, "Режим редактора изменился");
     // Only brand new worlds enter the studio. The viewer reads these files via /api/photo.
     let mut written = Vec::new();
     let result = (|| -> anyhow::Result<()> {
@@ -169,7 +196,11 @@ fn commit(sim: &mut Sim, req: Start, dest: &std::path::Path) -> anyhow::Result<V
             written.push(path);
             std::io::Write::write_all(&mut f, &bytes)?;
         }
-        sim.start_scenario(req.people, &req.revision, req.scenario)
+        if req.admit {
+            sim.admit_founders(req.people, &req.revision)
+        } else {
+            sim.start_scenario(req.people, &req.revision, req.scenario)
+        }
     })();
     if let Err(e) = result {
         for path in written {
@@ -177,10 +208,54 @@ fn commit(sim: &mut Sim, req: Start, dest: &std::path::Path) -> anyhow::Result<V
         }
         return Err(e);
     }
-    Ok(Value::Null)
+    Ok(json!(sim.world.residents.len()))
 }
+
+#[derive(Deserialize)]
+pub struct ValidateScenario {
+    #[serde(default)]
+    generated: Vec<u32>,
+    scenario: aiworld_core::studio::Scenario,
+    people: Vec<Founder>,
+    revision: String,
+}
+
+pub async fn validate_scenario(
+    State(app): State<Arc<App>>,
+    Path(id): Path<String>,
+    Json(req): Json<ValidateScenario>,
+) -> Reply {
+    let state = active(&app, &id)?;
+    state
+        .query(Box::new(move |sim| {
+            if req.generated.len() > 5 {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    "Попросите режиссёра добавить не больше пяти героев за раз".into(),
+                ));
+            }
+            for id in req.generated {
+                let p = req
+                    .people
+                    .iter()
+                    .find(|p| p.id == id)
+                    .ok_or_else(|| (StatusCode::BAD_REQUEST, "Нет нового героя".into()))?;
+                studio_model::complete(p).map_err(proposal_error)?;
+            }
+            sim.studio_validate(req.people, &req.revision, req.scenario)
+                .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+            Ok(json!({"ok":true}))
+        }))
+        .await
+        .map(Json)
+}
+
 #[derive(Deserialize)]
 pub struct Chat {
+    #[serde(default)]
+    admit: bool,
+    #[serde(default)]
+    scope: Option<String>,
     #[serde(default)]
     scene: Option<Value>,
     #[serde(default)]
@@ -195,8 +270,17 @@ pub async fn chat(
     Json(req): Json<Chat>,
 ) -> Reply {
     let state = active(&app, &id)?;
-    if !pending(&state).await {
+    if state.is_running() || pending(&state).await == req.admit {
         return Err(conflict());
+    }
+    if req.message.len() > 24_000
+        || req.history.len() > 24
+        || serde_json::to_vec(&req.history).is_ok_and(|v| v.len() > 96_000)
+    {
+        return Err(ApiError(
+            StatusCode::BAD_REQUEST,
+            "Слишком длинный запрос редактора".into(),
+        ));
     }
     let cfg = model(&app).ok_or_else(|| {
         ApiError(
@@ -205,16 +289,155 @@ pub async fn chat(
         )
     })?;
     let dir = app.world_dir(&id).join("pack");
-    tokio::task::spawn_blocking(move || ask_editor(dir, cfg, req))
+    let admit = req.admit;
+    let special =
+        req.image_model.is_some() || req.scene.as_ref().is_some_and(|s| s["director"] == true);
+    let person = req.person.clone();
+    let scope = req.scope.clone();
+    let locks: Vec<String> = req
+        .scene
+        .as_ref()
+        .and_then(|s| s.get("locks"))
+        .and_then(|x| serde_json::from_value(x.clone()).ok())
+        .unwrap_or_default();
+    let proposed = tokio::task::spawn_blocking(move || ask_editor(dir, cfg, req))
         .await
         .map_err(|_| conflict())?
+        .map_err(model_failure)?;
+    let current = active(&app, &id)?;
+    if current.is_running() || pending(&current).await == admit {
+        return Err(conflict());
+    }
+    if special {
+        return Ok(Json(proposed));
+    }
+    current
+        .query(Box::new(move |sim| {
+            studio_model::edit(sim, person, proposed, &locks, scope.as_deref())
+                .map_err(proposal_error)
+        }))
+        .await
         .map(Json)
-        .map_err(|_| {
-            ApiError(
-                StatusCode::BAD_GATEWAY,
-                "Нет ответа. Проверьте выбранную модель и ключ в настройках.".into(),
-            )
-        })
+}
+
+fn proposal_error(e: anyhow::Error) -> Error {
+    (
+        StatusCode::UNPROCESSABLE_ENTITY,
+        format!(
+            "Черновик не изменён. {}",
+            e.to_string().chars().take(280).collect::<String>()
+        ),
+    )
+}
+fn model_failure(_: anyhow::Error) -> ApiError {
+    ApiError(
+        StatusCode::BAD_GATEWAY,
+        "Модель не вернула читаемый JSON. Попробуйте уточнить сообщение или выбрать другую модель."
+            .into(),
+    )
+}
+
+#[derive(Deserialize)]
+pub struct CreateCharacter {
+    revision: String,
+    id: u32,
+    #[serde(default)]
+    message: String,
+    #[serde(default)]
+    admit: bool,
+    #[serde(default)]
+    random: Option<u32>,
+    #[serde(default)]
+    history: Vec<Value>,
+}
+
+pub async fn create_character(
+    State(app): State<Arc<App>>,
+    Path(id): Path<String>,
+    Json(req): Json<CreateCharacter>,
+) -> Reply {
+    let state = active(&app, &id)?;
+    let revision = req.revision;
+    let admit = req.admit;
+    let number = req.id;
+    let random = req.random;
+    if state.is_running() {
+        return Err(conflict());
+    }
+    if random.is_none()
+        && (req.message.trim().is_empty()
+            || req.message.len() > 24_000
+            || req.history.len() > 10
+            || serde_json::to_vec(&req.history).is_ok_and(|v| v.len() > 32_000))
+    {
+        return Err(ApiError(
+            StatusCode::BAD_REQUEST,
+            "Кратко опишите одного персонажа".into(),
+        ));
+    }
+    let revision0 = revision.clone();
+    let context = state.query(Box::new(move |sim| {
+        fresh(sim, &revision0, admit, number)?;
+        if let Some(seed) = random {
+            if seed == 0 { return Err((StatusCode::BAD_REQUEST, "Неверный номер варианта".into())); }
+            let mut p = sim.studio_random_founder(seed);
+            p.id = number;
+            p.validate(sim).map_err(proposal_error)?;
+            return Ok(json!({"reply":"Новый герой по встроенным правилам","person":p}));
+        }
+        Ok(json!({
+            "message": req.message, "history": req.history, "date": sim.world.now.date_string(),
+            "jobs": sim.pack.professions.iter().map(|p| (&p.id,&p.title)).collect::<BTreeMap<_,_>>(),
+            "cities": sim.studio_districts(), "fields": aiworld_core::life::SUBJECTS,
+            "sample": studio_model::sample(sim)
+        }))
+    })).await?;
+    if random.is_some() {
+        return Ok(Json(context));
+    }
+    let cfg = model(&app).ok_or_else(|| {
+        ApiError(
+            StatusCode::BAD_REQUEST,
+            "Для создания по описанию подключите модель. Без неё доступен случайный персонаж."
+                .into(),
+        )
+    })?;
+    let dir = app.world_dir(&id).join("pack");
+    let proposal = tokio::task::spawn_blocking(move || {
+        let pack = Pack::load(&dir)?;
+        llm::OpenAiCompat::new(cfg, &llm::WorldMenu::from_pack(&pack), None)?
+            .create_studio_character(&context)
+    })
+    .await
+    .map_err(|_| conflict())?
+    .map_err(model_failure)?;
+    let state = active(&app, &id)?;
+    if state.is_running() {
+        return Err(conflict());
+    }
+    state
+        .query(Box::new(move |sim| {
+            fresh(sim, &revision, admit, number)?;
+            studio_model::creation(sim, proposal, number).map_err(proposal_error)
+        }))
+        .await
+        .map(Json)
+}
+
+fn fresh(sim: &Sim, revision: &str, admit: bool, id: u32) -> Result<(), Error> {
+    if admit == sim.studio_open()
+        || (admit && editing(sim))
+        || revision != format!("{:016x}", sim.world.digest())
+        || id == 0
+        || id >= 10_000_000
+        || sim.world.residents.contains_key(&id)
+    {
+        return Err((
+            StatusCode::CONFLICT,
+            "Мир или номер нового жителя изменился. Обновите страницу.".into(),
+        ));
+    }
+    Ok(())
 }
 fn ask_editor(
     dir: std::path::PathBuf,
@@ -247,5 +470,5 @@ fn ask_editor(
         .iter()
         .map(|c| (&c.id, &c.districts))
         .collect();
-    client.edit_character(&json!({"scene":req.scene,"date":pack.start.date_string(),"jobs":jobs,"cities":cities,"person":req.person,"history":req.history,"message":req.message}))
+    client.edit_character(&json!({"scene":req.scene,"date":pack.start.date_string(),"jobs":jobs,"cities":cities,"fields":aiworld_core::life::SUBJECTS,"scope":req.scope,"person":req.person,"history":req.history,"message":req.message}))
 }

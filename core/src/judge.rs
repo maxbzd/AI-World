@@ -189,6 +189,11 @@ impl Judge<'_> {
                                 if matches!(action, Action::Deliver { .. }) {
                                     a.minutes += 60;
                                     a.effects.push((who, stat(Stat::Energy, -6.0)));
+                                    if let Some(job) = &c.me.occupation
+                                        && job.schedule == WorkSchedule::Freelance
+                                    {
+                                        a.effects.push((who, crate::life::experience(c.world, c.me, c.at, &job.field, "work", 60)));
+                                    }
                                 }
                             }
                         }
@@ -553,7 +558,8 @@ impl Judge<'_> {
                     return;
                 }
                 let net = self.pack.world.demographics.net_wage_ratio;
-                let hourly = c.me.wage_minor as f64 * self.pack.inflation_at(c.at) * net / 160.0;
+                let monthly_hours = if c.me.occupation.as_ref().is_some_and(|j| j.schedule == WorkSchedule::PartTime) { 80.0 } else { 160.0 };
+                let hourly = c.me.wage_minor as f64 * self.pack.inflation_at(c.at) * net / monthly_hours;
                 let income = (hourly * h as f64 * 1.2).round() as i64;
                 fx.push(Delta::Cash { amount: income });
                 fx.push(stat(Stat::Energy, -6.0 * h));
@@ -1130,7 +1136,7 @@ impl Judge<'_> {
     }
 
     fn quit(&self, c: &Ctx, a: &mut ResolvedAction) {
-        if c.me.profession.is_none() || c.me.wage_minor <= 0 {
+        if c.me.profession.is_none() || (c.me.occupation.is_none() && c.me.wage_minor <= 0) {
             a.note = "has no job to quit".into();
             return;
         }

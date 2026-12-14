@@ -2,7 +2,11 @@ import { norm } from '/app/core/translit.js';
 import { esc } from '/app/core/util.js';
 import { avatar, cityName, profName, distName, LANGS, langName, COUNTRIES } from '/app/core/dict.js';
 
-const worldId = new URLSearchParams(location.search).get('id');
+const query = new URLSearchParams(location.search);
+const worldId = query.get('id');
+const admit = query.has('add');
+const schedules = { full_time: 'Будни · 8 часов', part_time: 'Будни · 4 часа',
+  shifts: 'Смены 2/2 · 11 часов', freelance: 'Заказы · без оклада' };
 const photos = {};
 const labels = {
   city: 'Город',
@@ -11,6 +15,7 @@ const labels = {
   age: 'Возраст',
   district: 'Район',
   profession: 'Профессия',
+  occupation: 'Навык и график',
   wage: 'Зарплата, ₴ / мес.',
   cash: 'Накопления, ₴',
   owns_home: 'Своё жильё',
@@ -28,7 +33,7 @@ const labels = {
   fitness: 'Физическая форма',
   mood: 'Настроение',
   headline: 'Коротко о герое',
-  essence: 'Внутренний голос для модели · на английском',
+  essence: 'Внутренний голос для модели',
   biography: 'Биография',
   height_cm: 'Рост, см',
   build: 'Телосложение',
@@ -72,7 +77,7 @@ const labels = {
   long_term: 'Долгосрочные цели',
 };
 const title = (k) => labels[k.split('.').at(-1)] || langName(k.split('.').at(-1));
-const read = (p, k) => k.split('.').reduce((o, a) => o[a], p);
+const read = (p, k) => k.split('.').reduce((o, a) => o?.[a], p);
 function write(p, k, v) {
   const path = k.split('.'),
     last = path.pop();
@@ -99,6 +104,7 @@ const sections = (p) => {
       'age',
       'sex',
       'profession',
+      ...(p.occupation ? ['occupation'] : []),
       'city',
       'district',
       'portrait.headline',
@@ -135,7 +141,7 @@ async function api(path, body) {
     );
   return response.json();
 }
-function draft(key, action, value) {
+function draft(key, action, value, expected) {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open('aiworld-studio', 1);
     req.onupgradeneeded = () => req.result.createObjectStore('drafts');
@@ -144,9 +150,17 @@ function draft(key, action, value) {
       const db = req.result,
         tx = db.transaction('drafts', 'readwrite'),
         store = tx.objectStore('drafts');
-      const result = action === 'put' ? store.put(value, key) : store[action](key);
-      tx.oncomplete = () => resolve(result.result);
-      tx.onabort = () => reject(tx.error);
+      let result, conflict = false;
+      if (action === 'put') {
+        store.get(key).onsuccess = ({target}) => {
+          if ((target.result?.stamp ?? null) !== expected) {
+            conflict = true;
+            tx.abort();
+          } else result = store.put(value, key);
+        };
+      } else result = store[action](key);
+      tx.oncomplete = () => resolve(result?.result);
+      tx.onabort = () => reject(conflict ? Error('Черновик открыт в другой вкладке. Обновите страницу, чтобы не заменить чужие изменения.') : tx.error);
       db.close();
     };
   });
@@ -158,7 +172,7 @@ async function prepare(offline = false) {
     (root.innerHTML = `<div class="st-welcome"><div><strong>AI WORLD　 /　 НОВАЯ ИГРА</strong>${html}</div></div>`);
   const progress = (done, total) =>
     splash(
-      `<h1>Создаём жителей</h1><p>Пишем биографии, выбираем черты характера и цели.</p><progress ${total ? 'max="' + total + '" value="' + done + '"' : ''}></progress><small>${total ? done + ' из ' + total : 'Готовим первые досье…'}</small>${!offline ? btn('offline', 'Завершить по правилам') : ''} <a href="/menu/#worlds">К мирам</a>`,
+      `<h1>${admit ? 'Открываем редактор' : 'Создаём жителей'}</h1><p>${admit ? 'Новый герой добавится без замены прежних жителей.' : offline ? 'Готовим досье по встроенным правилам.' : 'Пишем биографии, черты характера и цели.'}</p><progress ${total ? 'max="' + total + '" value="' + done + '"' : ''}></progress><small>${total ? done + ' из ' + total : 'Готовим первые досье…'}</small>${!admit && !offline ? btn('offline', 'Завершить по правилам') : ''} <a href="/menu/#worlds">К мирам</a>`,
     );
   progress();
   root.onclick = (e) => {
@@ -167,16 +181,16 @@ async function prepare(offline = false) {
       e.target.disabled = true;
       e.target.textContent = 'После текущего портрета…';
     }
-    if (e.target.dataset.do === 'retry') prepare();
+    if (e.target.dataset.do === 'retry') prepare(offline);
     if (e.target.dataset.do === 'rules') prepare(true);
   };
   try {
     let data;
     do {
-      data = await api('prepare', { offline });
+      data = await api('prepare', { offline, admit });
       if (data.remaining) progress(data.total - data.remaining, data.total);
     } while (data.remaining);
-    const key = worldId + ':' + data.revision;
+    const key = worldId + ':' + data.revision + (admit ? ':add' : '');
     editor(data, key, await draft(key, 'get').catch(() => null));
   } catch (err) {
     splash(
@@ -184,10 +198,10 @@ async function prepare(offline = false) {
     );
   }
 }
-prepare(new URLSearchParams(location.search).has('rules'));
+prepare(!query.has('models') || admit);
 
 function editor(data, key, saved) {
-  const { revision, jobs } = data;
+  const { revision, jobs, max_people: cap } = data;
   // Localise generated job and district identifiers once, before the first edit.
   for (const x of data.people) {
     const portrait = x.portrait;
@@ -205,10 +219,11 @@ function editor(data, key, saved) {
     search = '',
     chats = saved?.chats || {},
     timer,
-    writing,
+    writing = Promise.resolve(),
+    stamp = saved?.stamp ?? null,
     next =
       Math.max(
-        0,
+        data.next_id - 1,
         ...people.map((x) => x.id),
         ...data.people.map((x) => x.id),
         ...Object.keys(chats).map(Number),
@@ -216,7 +231,16 @@ function editor(data, key, saved) {
   Object.assign(photos, saved?.photos);
   const undo = [],
     pending = new Set(),
-    messagesInProgress = new Map();
+    messagesInProgress = new Map(),
+    fieldScopes = new Map();
+  let listPage = 0;
+  const pageSize = 60;
+  const workLabels = Object.fromEntries(data.fields.map(([key, title]) => [key, title]));
+  const catalogue = (p) => p == null || Object.hasOwn(jobs, p);
+  const jobLabel = (person) => person.occupation ? person.profession : profName(person.profession);
+  const validTitle = v => typeof v === 'string' && v === v.trim()
+    && [...v].length >= 2 && [...v].length <= 120 && /[\p{L}]/u.test(v)
+    && !/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/u.test(v);
   const options = {
     sex: { female: 'Женский', male: 'Мужской' },
     lifestyle: { budget: 'Экономный', standard: 'Обычный', premium: 'Высокий' },
@@ -226,16 +250,14 @@ function editor(data, key, saved) {
         .flat()
         .map((d) => [d, distName(d)]),
     ),
-    profession: {
-      '': 'Без занятости',
-      ...Object.fromEntries(Object.keys(jobs).map((j) => [j, profName(j)])),
-    },
     citizenship: Object.fromEntries(COUNTRIES.map(([c, n]) => [c, n])),
   };
-  root.innerHTML = `<div class="st-bar"><a href="/menu/#worlds" class="leave">← Миры</a><strong>ПЕРСОНАЖИ</strong><span>${esc(data.name)}　 /　 1 января 2019</span><small role="status"></small>${btn('undo', '↶ Отменить')}${btn('start', 'Войти в мир　 →', 'gold')}</div>
- <div class="st-layout"><div class="st-sidebar"><div class="st-row"><h2>Персонажи <sup></sup></h2>${btn('add', '＋ Создать')}</div>
- <input type="search" placeholder="Имя, город, профессия" aria-label="Найти персонажа"><div class="st-list"></div></div>
- <div class="st-main"></div><div class="st-chat"></div></div>`;
+  root.innerHTML = `<div class="st-bar"><a href="/menu/#worlds" class="leave">← Миры</a><strong>ПЕРСОНАЖИ</strong><span>${esc(data.name)}　 /　 ${esc(data.date)}</span><small role="status"></small>${btn('undo', '↶ Отменить')}${btn('start', admit ? 'Добавить в мир' : 'Войти в мир　 →', 'gold')}</div>
+  <div class="st-layout"><div class="st-sidebar"><div class="st-row"><h2>${admit ? 'Новые жители' : 'Персонажи'} <sup></sup></h2>${btn('create', '✦ Новый герой', 'ai')}</div>
+  <div class="st-row st-quick">${btn('add', 'Пустая карточка')}${btn('random', 'Случайный')}</div>
+  <input type="search" placeholder="Имя, город, профессия или №" aria-label="Найти персонажа">
+  <div class="st-row st-pager" hidden>${btn('page-prev', '‹')}<span></span>${btn('page-next', '›')}</div><div class="st-list"></div></div>
+  <div class="st-main"></div><div class="st-chat"></div></div>`;
   let scenario = saved?.scenario ?? { links: [], firms: [] },
     locks = saved?.locks ?? {},
     versions = saved?.versions ?? [],
@@ -250,7 +272,7 @@ function editor(data, key, saved) {
     scores: [...values],
   });
   // A shared past is seeded once. Each participant holds a separate memory.
-  if (!saved) {
+  if (!saved && !admit) {
     const waiting = new Map();
     for (const x of people) {
       const y = waiting.get(x.city);
@@ -328,7 +350,7 @@ function editor(data, key, saved) {
       firms: scenario.firms.filter((f) => ids.has(f.owner)),
     };
   }
-  const locked = (id, k) => locks[id]?.includes(k);
+  const locked = (id, k) => locks[id]?.some(path => k === path || k.startsWith(path + '.'));
   const snapshot = () => ({ people, scenario, photos: { ...photos }, id: p?.id, locks });
   function checkpoint() {
     undo.push({ snapshot: structuredClone(snapshot()) });
@@ -382,8 +404,15 @@ function editor(data, key, saved) {
   }
   function audit(xs, scene) {
     const errors = [],
+      badJob = xs.find(x => catalogue(x.profession) ? !!x.occupation :
+        (!validTitle(x.profession) || x.age < 18 || !x.occupation ||
+        !Object.hasOwn(workLabels, x.occupation.field) ||
+        !Object.hasOwn(schedules, x.occupation.schedule) ||
+        (x.occupation.schedule === 'freelance' && x.wage !== 0))),
       index = new Map(xs.map((x) => [x.id, x])),
       budget = new Map(xs.map((x) => [x.id, x.cash]));
+    if (xs.length < 1 || xs.length > cap) errors.push('Допустимый размер состава: от 1 до ' + cap);
+    if (badJob) errors.push(badJob.name + ': проверьте свободную профессию, навык, график и оклад.');
     const pairs = new Map(),
       parents = new Map();
     for (const l of scene.links) {
@@ -665,13 +694,21 @@ function editor(data, key, saved) {
     const find = (id) => state.people.find((x) => x.id === id);
     const resolve = (id) => ids.get(id) ?? id;
     const edited = new Set();
-    for (const { id, changes } of result.people || []) {
+    if (typeof result.reply !== 'string' || !['people','links','firms'].every(k => Array.isArray(result[k]))
+        || result.people.length > 20 || result.links.length > 80 || result.firms.length > 20)
+      throw Error('Режиссёр вернул слишком большой или неверный черновик.');
+    if (Array.isArray(result.questions) && result.questions.length) {
+      if (!result.questions.every(q => typeof q === 'string')) throw Error('Некорректное уточнение.');
+      return { state, entries, questions: result.questions.slice(0, 8) };
+    }
+    for (const { id, changes } of result.people) {
       if (edited.has(id)) throw Error('Повтор персонажа в плане');
       edited.add(id);
       if (!Number.isInteger(id) || ids.has(id)) throw Error('Ошибка номера героя');
       let x = find(id);
       if (id < 0) {
-        if (!changes?.name) throw Error('Нет имени нового героя');
+        if (!changes?.name || !changes['portrait.biography'] || !changes['portrait.essence'])
+          throw Error('Нужно полное описание нового героя. Для отдельного героя используйте «Новый герой».');
         x = blank();
         x.id = serial++;
         ids.set(id, x.id);
@@ -691,7 +728,8 @@ function editor(data, key, saved) {
       const from = resolve(l.from),
         to = resolve(l.to);
       if (!find(from) || !find(to)) throw Error('Участник связи не найден. Уточните имена.');
-      state.scenario.links = state.scenario.links.filter((x) => x.from !== from || x.to !== to);
+      if (state.scenario.links.some(x => x.from === from && x.to === to))
+        throw Error('Связь уже задана. Измените её отдельно; режиссёр не заменит её автоматически.');
       state.scenario.links.push({ ...l, from, to });
       entries.push(
         `<article>${esc(find(from)?.name)} → ${esc(find(to)?.name)} · ${esc(l.kind)}<p>${esc(l.story)} · ${esc(l.scores.join(' / '))}</p></article>`,
@@ -709,13 +747,14 @@ function editor(data, key, saved) {
     state.scenario.firms = state.scenario.firms.filter((f) => find(f.owner));
     const errors = audit(state.people, state.scenario);
     if (errors.length) throw Error(errors.join('\n'));
-    return { state, entries };
+    return { state, entries, revision: localRevision(), generated: [...ids.values()] };
   }
+  const localRevision = () => JSON.stringify({people, scenario, locks});
   function director(proposal) {
     const entries = proposal?.entries || [];
     modal(
       '✦ Режиссёр мира',
-      `<p>Создавайте семьи, конфликты и компании. Модель получит состав, связи и тайны этого мира.</p>
+      `<p>Создавайте семьи, конфликты и компании. Модель получит часть состава и сведения о связях. Укажите имена существующих героев или опишите новых.</p>
     ${conversation
       .slice(-8)
       .map(
@@ -723,10 +762,17 @@ function editor(data, key, saved) {
           `<article><strong>${m.role === 'user' ? 'Вы' : 'Режиссёр'}</strong><p>${esc(m.text)}</p></article>`,
       )
       .join('')}
+    ${(proposal?.questions || []).map(x => `<p>${esc(x)}</p>`).join('')}
     ${entries.length ? `<details open><summary>Предложенные изменения · ${entries.length}</summary>${entries.join('')}</details>${command('accept', 'Применить всё', 'gold')} ${command('decline', 'Отклонить')}` : ''}
     ${data.editor ? `<textarea maxlength="6000" rows="4" placeholder="Создай двух братьев в Берлине. Один владеет кафе, другой скрывает от него долги…"></textarea>${command('ask', 'Отправить', 'ai')}` : '<p>Для диалога подключите модель в настройках.</p>'}`,
       async (a, b) => {
         if (a === 'accept') {
+          if (proposal.revision !== localRevision()) throw Error('Состав изменился. Запросите новый черновик.');
+          b.disabled = true;
+          try {
+            await api('preview', { people: proposal.state.people, scenario: proposal.state.scenario, revision, generated: proposal.generated });
+          } finally { b.disabled = false; }
+          if (!panel.open || !b.isConnected || proposal.revision !== localRevision()) return;
           checkpoint();
           restore(proposal.state);
           conversation.push({ role: 'user', text: 'Правки приняты' });
@@ -744,10 +790,12 @@ function editor(data, key, saved) {
         q('textarea').disabled = true;
         const scene = {
           director: true,
-          locks,
+          locks: Object.fromEntries(Object.entries(locks).filter(([id]) => Number(id) === p.id)),
           industries: data.industries,
-          ...liveScene(),
-          cast: people.map(({ id, name, age, city, profession, cash, portrait }) => ({
+          links: liveScene().links.slice(0, 48),
+          firms: liveScene().firms.slice(0, 20),
+          count: people.length,
+          cast: [...new Set([p, ...people.filter(x => message.toLowerCase().includes(x.name.toLowerCase())), ...people])].slice(0, 40).map(({ id, name, age, city, profession, cash, portrait }) => ({
             id,
             name,
             age,
@@ -755,18 +803,20 @@ function editor(data, key, saved) {
             profession,
             cash,
             headline: portrait.headline,
-            secrets: portrait.secrets,
           })),
         };
         try {
-          const result = await api('chat', { person: p, history: conversation.slice(-12), message, scene });
+          const mark = localRevision();
+          const result = await api('chat', { person: p, history: boundedHistory(conversation, 6), message, scene });
           if (!panel.open || !b.isConnected) return;
-          conversation.push(
-            { role: 'user', text: message },
-            { role: 'assistant', text: result.reply, plan: result },
-          );
+          if (mark !== localRevision()) throw Error('Состав изменился во время запроса.');
+          const proposed = plan(result);
+          if (proposed.entries.length)
+            await api('preview', { people: proposed.state.people, scenario: proposed.state.scenario, revision, generated: proposed.generated });
+          if (!panel.open || !b.isConnected || mark !== localRevision()) return;
+          conversation.push({ role: 'user', text: message }, { role: 'assistant', text: result.reply });
           save();
-          director(plan(result));
+          director(proposed);
         } finally {
           b.disabled = false;
           b.textContent = 'Отправить';
@@ -783,29 +833,29 @@ function editor(data, key, saved) {
     timer = setTimeout(flush, 200);
   }
   function flush() {
-    writing = draft(key, 'put', {
-      scenario,
-      locks,
-      versions,
-      conversation,
-      people,
-      photos,
-      chats,
-      selected: p?.id,
-      tab,
-    }).then(
-      () => (status.textContent = '✓ Черновик на устройстве'),
-      () => (status.textContent = 'Черновик не сохранён'),
-    );
+    const value = structuredClone({
+      scenario, locks, versions, conversation, people, photos, chats,
+      selected: p?.id, tab, stamp: crypto.randomUUID(),
+    });
+    writing = writing.catch(() => {}).then(async () => {
+      try {
+        await draft(key, 'put', value, stamp);
+        stamp = value.stamp;
+        status.textContent = '✓ Черновик на устройстве';
+        return true;
+      } catch (error) {
+        status.textContent = error?.message || 'Черновик не сохранён';
+        return false;
+      }
+    });
+    return writing;
   }
   root.addEventListener('click', async (e) => {
     const link = e.target.closest('a');
     if (link) {
       e.preventDefault();
       clearTimeout(timer);
-      flush();
-      await writing;
-      location.href = link.href;
+      if (await flush()) location.href = link.href;
     }
   });
   const picture = (x, n) =>
@@ -815,26 +865,25 @@ function editor(data, key, saved) {
   function list() {
     $('sup').textContent = people.length;
     $('[data-do=undo]').disabled = !undo.length;
-    $('.st-list').innerHTML =
-      people
-        .filter(
-          (x) =>
-            !search ||
-            norm(
-              [x.name, profName(x.profession), cityName(x.city), options.district[x.district], x.id].join(
-                ' ',
-              ),
-            ).includes(norm(search)),
-        )
-        .map(
-          (x) =>
-            `<button data-pick="${x.id}" aria-pressed="${x === p}">${picture(x, 40)}<span><b>${esc(x.name) || 'Без имени'}</b><small>${pending.has(x.id) ? '✦ Соавтор пишет…' : chats[x.id]?.at(-1)?.proposal ? '✦ Есть предложение' : esc(cityName(x.city)) + ' · ' + esc(profName(x.profession))}</small></span></button>`,
-        )
-        .join('') || '<p>Никого не нашли</p>';
+    const rows = people.filter(x => !search || norm(
+      [x.name, jobLabel(x), cityName(x.city), options.district[x.district], x.id].join(' ')
+    ).includes(norm(search.replace(/^№\s*/, ''))));
+    const pages = Math.max(1, Math.ceil(rows.length / pageSize));
+    listPage = Math.max(0, Math.min(pages - 1, listPage));
+    const pager = $('.st-pager');
+    pager.hidden = pages <= 1;
+    pager.querySelector('span').textContent = (listPage + 1) + ' / ' + pages;
+    pager.querySelector('[data-do=page-prev]').disabled = listPage <= 0;
+    pager.querySelector('[data-do=page-next]').disabled = listPage + 1 >= pages;
+    $('.st-list').innerHTML = rows.slice(listPage * pageSize, (listPage + 1) * pageSize).map(
+      x => `<button data-pick="${x.id}" aria-pressed="${x === p}">${picture(x,40)}<span><b>${esc(x.name) || 'Без имени'}</b><small>${pending.has(x.id) ? '✦ Соавтор пишет…' : chats[x.id]?.at(-1)?.proposal ? '✦ Есть предложение' : esc(cityName(x.city)) + ' · ' + esc(jobLabel(x))}</small></span></button>`
+    ).join('') || '<p>Никого не нашли</p>';
   }
   $('input[type=search]').oninput = (e) => {
     search = e.target.value.trim().toLowerCase();
+    listPage = 0;
     list();
+    $('.st-list').scrollTop = 0;
   };
   function remember() {
     undo.push({ person: structuredClone(p), photo: photos[p.id], index: people.indexOf(p) });
@@ -847,7 +896,13 @@ function editor(data, key, saved) {
       array = Array.isArray(v);
     let input,
       wide = false;
-    if (options[k])
+    if (k === 'profession') {
+      input = `<input ${attr} list="studio-professions" maxlength="120" value="${esc(v ?? '')}" placeholder="Впишите любую профессию"><datalist id="studio-professions">${Object.keys(jobs).map(id => `<option value="${esc(id)}">${esc(profName(id))}</option>`).join('')}</datalist><small>Можно оставить пустым или придумать своё название.</small>`;
+    } else if (k === 'occupation') {
+      const choices = (which, labels, text) => `<select data-work="${which}" aria-label="${text}">${Object.entries(labels).map(([id, name]) => `<option value="${esc(id)}" ${id === v[which] ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select>`;
+      input = choices('field', workLabels, 'Рабочий навык') + choices('schedule', schedules, 'График работы')
+        + '<small>Выбранный навык развивается в работе. Для заказов нет оклада: деньги приходят за принятый результат.</small>';
+    } else if (options[k])
       input = `<select ${attr}>${Object.entries(options[k])
         .filter(([id]) => k !== 'district' || data.cities[p.city].includes(id))
         .map(
@@ -866,7 +921,7 @@ function editor(data, key, saved) {
       );
       input = `<textarea ${attr} rows="${k === 'portrait.biography' ? 6 : 3}">${esc(array ? v.join('\n') : v)}</textarea>`;
     }
-    return `<label class="${wide ? 'wide' : ''}"> <span class="st-caption">${esc(title(k))}${array ? ' · по строке на пункт' : ''}${data.editor ? `<button type="button" data-lock="${esc(k)}" title="Защитить от правок ИИ" aria-pressed="${!!locked(p.id, k)}">${locked(p.id, k) ? '◆' : '◇'}</button><button type="button" data-do="ask" data-field="${esc(title(k))}" title="Обсудить с ИИ" aria-label="Обсудить с ИИ поле ${esc(title(k))}">✦</button>` : ''}${k.startsWith('languages.') ? `<button type="button" data-do="removeLanguage" data-lang="${esc(k.slice(10))}" title="Убрать язык">×</button>` : ''}</span>${input}</label>`;
+    return `<label class="${wide ? 'wide' : ''}"> <span class="st-caption">${esc(title(k))}${array ? ' · по строке на пункт' : ''}${data.editor ? `<button type="button" data-lock="${esc(k)}" title="Защитить от правок ИИ" aria-pressed="${!!locked(p.id, k)}">${locked(p.id, k) ? '◆' : '◇'}</button><button type="button" data-do="ask" data-path="${esc(k)}" data-field="${esc(title(k))}" title="Обсудить с ИИ" aria-label="Обсудить с ИИ поле ${esc(title(k))}">✦</button>` : ''}${k.startsWith('languages.') ? `<button type="button" data-do="removeLanguage" data-lang="${esc(k.slice(10))}" title="Убрать язык">×</button>` : ''}</span>${input}</label>`;
   }
   function render() {
     $('[data-do=start]').disabled = !p;
@@ -895,11 +950,11 @@ function editor(data, key, saved) {
     root.style.setProperty('--sky', 'url("art/' + image + '.jpg")');
     $('.st-main').innerHTML =
       `<div class="st-head"><div class="st-row">${btn('back', '‹ Список', 'mobile')}<button data-do="photo" title="Загрузить фото">${picture(p, 76)}<small>Фото ＋</small></button><input type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="st-identity"><strong>ДОСЬЕ　 /　 № ${String(p.id).padStart(3, '0')}</strong><h1></h1><small></small></div>${btn('chat', '✦ Соавтор', 'ai')}</div>
- <div class="st-row tools">${btn('card', 'Досье')}${btn('network', 'Связи и бизнес')}${btn('director', '✦ Режиссёр', 'ai')}${photos[p.id] ? btn('clear', 'Убрать фото') : ''}${btn('copy', 'Дублировать')}${btn('delete', 'Удалить', 'danger')}</div></div>
+ <div class="st-row tools">${btn('card', 'Досье')}${admit ? '' : btn('network', 'Связи и бизнес') + btn('director', '✦ Режиссёр', 'ai')}${photos[p.id] ? btn('clear', 'Убрать фото') : ''}${btn('copy', 'Дублировать')}${btn('delete', 'Удалить', 'danger')}</div></div>
  <div class="st-tabs">${Object.keys(groups)
    .map((t) => btn(t, t, t === tab ? 'active' : ''))
    .join('')}</div>
- <div class="st-fields">${groups[tab].map(field).join('')}${
+ <div class="st-fields">${(groups[tab] || groups.Профиль).map(field).join('')}${
    tab === 'Языки'
      ? `<label>Добавить язык<select id="lang"><option value="">Выберите язык</option>${LANGS.filter(
          ([c]) => !(c in p.languages),
@@ -929,15 +984,40 @@ function editor(data, key, saved) {
   function identity() {
     $('.st-identity h1').textContent = p.name || 'Без имени';
     $('.st-identity small').textContent =
-      profName(p.profession) + '　·　' + cityName(p.city) + ' / ' + options.district[p.district];
+      jobLabel(p) + '　·　' + cityName(p.city) + ' / ' + options.district[p.district];
   }
   let editing;
   root.onfocusout = () => (editing = null);
+  root.addEventListener('change', e => {
+    const el = e.target;
+    if (el.dataset.k === 'profession' && p) {
+      const text = el.value.trim();
+      const job = Object.keys(jobs).find(id => profName(id).toLowerCase() === text.toLowerCase());
+      const v = job || text || null;
+      if (!catalogue(v) && !validTitle(v)) {
+        el.value = p.profession ?? '';
+        alert('Название профессии должно содержать от 2 до 120 знаков, без управляющих символов.');
+        return;
+      }
+      remember();
+      p.profession = v;
+      if (catalogue(v)) delete p.occupation;
+      else p.occupation ||= { field: 'service', schedule: 'full_time' };
+      if (!v) p.wage = 0;
+      render(); save();
+    }
+    if (el.dataset.work && p?.occupation) {
+      remember();
+      p.occupation[el.dataset.work] = el.value;
+      if (p.occupation.schedule === 'freelance') p.wage = 0;
+      save();
+    }
+  });
   root.oninput = (e) => {
     const el = e.target,
       k = el.dataset.k;
     if (el.matches('form textarea')) messagesInProgress.set(p.id, el.value);
-    if (!k) return;
+    if (!k || k === 'profession') return;
     if (!el.validity.valid) return;
     if (editing !== el) {
       remember();
@@ -1003,15 +1083,20 @@ function editor(data, key, saved) {
     }
   };
 
+  const boundedHistory = (items, n) => items.slice(-n).map(m => ({
+    role: m.role, text: String(m.text || '').slice(0, 1200), result: m.result,
+  }));
   const history = () => (chats[p.id] ??= []);
   const last = () => history().at(-1);
   const display = (k, v) =>
     esc(
-      options[k]?.[v ?? ''] ??
+      (k === 'occupation' && v ? (workLabels[v.field] || v.field) + ' · ' + schedules[v.schedule] :
+        k === 'profession' ? (catalogue(v) ? profName(v) : v) : options[k]?.[v ?? '']) ??
         (Array.isArray(v) ? v.join(' · ') : typeof v === 'boolean' ? (v ? 'Да' : 'Нет') : v),
     ) || '—';
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   function chat() {
+    const scope = fieldScopes.get(p.id);
     const wait = pending.has(p.id),
       proposal = last()?.proposal;
     const room = $('.st-chat');
@@ -1027,6 +1112,7 @@ function editor(data, key, saved) {
    )
    .join('')}
  ${wait ? '<p>Соавтор пишет…</p>' : ''}
+ ${scope ? `<p>Только поле «${esc(title(scope))}». ${btn('scope-clear', 'Разрешить другие поля')}</p>` : ''}
  ${proposal ? `<div class="st-diff">${proposal.map(({ k, old, v }) => `<b>${esc(title(k))}</b><del>${display(k, old)}</del><div>${display(k, v)}</div>`).join('')}${btn('apply', 'Применить', 'gold')} ${btn('reject', 'Отклонить')}</div>` : ''}</div>
  ${data.editor ? `<form><textarea aria-label="Сообщение соавтору" placeholder="Что обсудим или изменим?" rows="3" maxlength="6000">${esc(existing)}</textarea><button class="ai" ${wait ? 'disabled' : ''}>Отправить　 ↑</button></form>` : ''}`;
     if (data.editor && history().length) $('.st-log').scrollTop = $('.st-log').scrollHeight;
@@ -1035,15 +1121,18 @@ function editor(data, key, saved) {
     const allowed = Object.values(sections(person)).flat();
     const proposal = [];
     if (changes?.city && !Object.hasOwn(data.cities, changes.city)) throw Error('Город не найден');
-    if (changes?.city && data.cities[changes.city] && !changes.district)
-      changes.district = data.cities[changes.city][0];
     if (changes?.district && !data.cities[changes.city || person.city]?.includes(changes.district))
       throw Error('Район не соответствует городу. Уточните запрос.');
     for (const [k, v] of Object.entries(changes || {})) {
       if (locked(person.id, k)) throw Error('Защищено от правок ИИ · ' + title(k));
-      if (!allowed.includes(k)) throw Error('Неизвестное поле в ответе модели. Попросите уточнить правку.');
+      if (!(allowed.includes(k) || k === 'occupation' || /^languages\.[a-z]{2}$/.test(k))
+          || ['id','real','portrait.memories','body.appearance'].includes(k))
+        throw Error('Неизвестное или защищённое поле. Уточните правку.');
       const old = read(person, k);
-      let ok = options[k]
+      let ok = k === 'occupation' ? v === null || (Object.hasOwn(workLabels, v?.field) && Object.hasOwn(schedules, v?.schedule))
+        : k === 'profession' ? v === null || validTitle(v)
+        : k.startsWith('languages.') ? typeof v === 'number'
+        : options[k]
         ? (typeof v === 'string' || v === null) &&
           Object.hasOwn(options[k], v ?? '') &&
           v !== '' &&
@@ -1065,9 +1154,8 @@ function editor(data, key, saved) {
     if (!message || pending.has(id)) return;
     const messages = history(),
       person = structuredClone(p);
-    const context = messages
-      .slice(-24)
-      .map(({ role, text, result, changes }) => ({ role, text, result, changes }));
+    const context = boundedHistory(messages, 12);
+    const scope = fieldScopes.get(id);
     if (last()?.proposal) {
       delete last().proposal;
       last().result = 'Отправлено уточнение';
@@ -1082,12 +1170,15 @@ function editor(data, key, saved) {
     try {
       const { reply, changes } = await api('chat', {
         person,
+        scope, admit,
         history: context,
         message,
         scene: { locks: locks[id], links: liveScene().links.filter((l) => l.from === id) },
       });
       if (typeof reply !== 'string') throw Error('Модель вернула неполный ответ. Попробуйте ещё раз.');
-      messages.push({ role: 'assistant', text: reply, changes, proposal: validate(person, changes) });
+      const proposal = validate(person, changes);
+      if (scope && proposal?.some(({ k }) => k !== scope)) throw Error('Ответ вышел за границы поля.');
+      messages.push({ role: 'assistant', text: reply, changes, proposal });
     } catch (err) {
       messages.push({ role: 'error', text: err.message });
     } finally {
@@ -1128,6 +1219,7 @@ function editor(data, key, saved) {
       name: 'Новый персонаж',
       age: 25,
       profession: null,
+      occupation: null,
       wage: 0,
       cash: 5000,
       skill: 50,
@@ -1138,7 +1230,75 @@ function editor(data, key, saved) {
     });
     return x;
   }
+  function createDraft(random = false) {
+    if (people.length >= cap) return alert('Достигнут предел: ' + cap);
+    let proposed = null, message = '', note = '', history = [];
+    const number = next;
+    const view = () => modal('Новый герой', `
+      <p>Создаётся отдельное вымышленное досье. Другие жители не изменятся.</p>
+      ${data.editor ? `<label>Описание<textarea aria-label="Описание нового героя" maxlength="6000" rows="4" placeholder="Марта, 29 лет, живёт на Оболони, координирует соседские доставки. По вечерам учится и копит на своё дело.">${esc(message)}</textarea></label>
+        <small>В модель уйдут только это описание и условия мира, не карточки других жителей.</small>
+        ${command('draft-model', 'Подготовить полное досье', 'ai')}` : '<p>Для создания по тексту подключите модель в настройках. Случайный и ручной варианты работают без неё.</p>'}
+      ${command('draft-random', 'Случайный по правилам')}
+      <p role="status" class="st-draft-note">${esc(note)}</p>
+      ${proposed ? `<article><strong>${esc(proposed.name)}</strong><p>${esc(proposed.age)} лет · ${esc(jobLabel(proposed))} · ${esc(cityName(proposed.city))}</p></article>
+      <div class="st-preview">${Object.entries(sections(proposed)).map(([group, paths], i) => `<details ${i === 0 ? 'open' : ''}><summary>${esc(group)}</summary>
+        ${paths.filter(k => k !== 'real').map(k => `<div><b>${esc(title(k))}</b><p>${display(k, read(proposed,k))}</p></div>`).join('')}</details>`).join('')}</div>
+      ${command('draft-add', 'Добавить в состав', 'gold')}` : ''}
+    `, async (action, b) => {
+      if (action === 'draft-add') {
+        if (!proposed || next !== number || people.length >= cap || byId(proposed.id))
+          throw Error('Состав изменился. Откройте новый черновик.');
+        const x = structuredClone(proposed);
+        next++;
+        undo.push({ added: x.id, previous: p?.id });
+        if (undo.length > 50) undo.shift();
+        people.unshift(x);
+        listPage = 0;
+        search = '';
+        $('input[type=search]').value = '';
+        select(x);
+        return done();
+      }
+      const offline = action === 'draft-random';
+      message = q('textarea')?.value.trim() || '';
+      if (!offline && !message) {
+        q('.st-draft-note').textContent = 'Опишите хотя бы одну характерную деталь.';
+        q('textarea')?.focus();
+        return;
+      }
+      // A revised or failed request must not leave an older candidate applicable.
+      proposed = null;
+      q('[data-tool=draft-add]')?.setAttribute('disabled','');
+      const buttons = [...panel.querySelectorAll('[data-tool^=draft-]')];
+      for (const btn of buttons) btn.disabled = true;
+      const textarea = q('textarea');
+      if (textarea) textarea.disabled = true;
+      q('.st-draft-note').textContent = offline ? 'Подбираем нового героя…' : 'Модель пишет полное досье…';
+      try {
+        const result = await api('create-character', { revision, admit, id: number,
+          message: offline ? '' : message,
+          random: offline ? crypto.getRandomValues(new Uint32Array(1))[0] || 1 : null,
+          history: offline ? [] : boundedHistory(history, 8) });
+        if (!panel.open || !b.isConnected) return;
+        if (!offline) history.push({role:'user',text:message}, {role:'assistant',text:result.reply});
+        note = result.reply;
+        proposed = result.person;
+        view();
+        if (proposed) q('[data-tool=draft-add]').focus();
+      } catch (err) {
+        if (!panel.open || !b.isConnected) return;
+        note = err.message;
+        view();
+      } finally { for (const btn of buttons) btn.disabled = false; if (textarea) textarea.disabled = false; }
+    });
+    view();
+    if (random) q('[data-tool=draft-random]').click();
+    else q('textarea')?.focus();
+  }
+
   function add(copy) {
+    if (people.length >= cap) return alert('Достигнут предел: ' + cap);
     const x = structuredClone(copy ? p : data.template);
     x.id = next++;
     if (copy) {
@@ -1146,7 +1306,9 @@ function editor(data, key, saved) {
       if (photos[p.id]) photos[x.id] = photos[p.id];
     } else Object.assign(x, blank(), { id: x.id });
     undo.push({ added: x.id, previous: p?.id });
+    if (undo.length > 50) undo.shift();
     people.unshift(x);
+    listPage = 0;
     search = '';
     $('input[type=search]').value = '';
     select(x);
@@ -1162,6 +1324,17 @@ function editor(data, key, saved) {
       locks[p.id] = locked(p.id, k) ? locks[p.id].filter((x) => x !== k) : [...(locks[p.id] || []), k];
       save();
       render();
+      return;
+    }
+    if (a === 'scope-clear') {
+      fieldScopes.delete(p.id);
+      return chat();
+    }
+    if (a === 'create' || a === 'random') return createDraft(a === 'random');
+    if (a === 'page-prev' || a === 'page-next') {
+      listPage += a === 'page-next' ? 1 : -1;
+      list();
+      $('.st-list').scrollTop = 0;
       return;
     }
     if (a === 'network') return network();
@@ -1182,6 +1355,8 @@ function editor(data, key, saved) {
     }
     if (a === 'ask') {
       e.preventDefault();
+      fieldScopes.set(p.id, b.dataset.path);
+      chat();
       const input = $('form textarea');
       input.value =
         (input.value.trim() ? input.value + '\n' : '') +
@@ -1247,9 +1422,8 @@ function editor(data, key, saved) {
       if (
         !confirm(
           (outstanding ? 'Есть предложения ИИ, которые не будут применены. ' : '') +
-            'Начать игру? Жителей в мире — ' +
-            people.length +
-            '. После запуска начальный состав будет зафиксирован.',
+            (admit ? 'Добавить новых жителей? Их число: ' + people.length + '. Остальная история не изменится.'
+              : 'Начать игру? Жителей в мире — ' + people.length + '. Начальный состав будет зафиксирован.'),
         )
       )
         return;
@@ -1257,8 +1431,8 @@ function editor(data, key, saved) {
       root.inert = true;
       status.textContent = 'Подготовка мира…';
       try {
-        await api('start', { revision, people, photos, scenario: liveScene() });
-        await writing;
+        if (!await flush()) throw Error(status.textContent);
+        await api('start', { revision, people, photos, scenario: liveScene(), admit });
         await draft(key, 'delete').catch(() => {});
         location.replace('/');
       } catch (err) {
@@ -1307,7 +1481,7 @@ function editor(data, key, saved) {
         }
         remember();
         for (const { k, v } of m.proposal) write(p, k, v);
-        p.body.appearance = p.portrait.appearance.attractiveness;
+        if (Object.hasOwn(proposed, 'portrait.appearance.attractiveness')) p.body.appearance = p.portrait.appearance.attractiveness;
         tab = Object.keys(sections(p)).find((t) => sections(p)[t].includes(m.proposal[0].k));
       }
       if (a === 'apply') root.classList.remove('talk');
@@ -1322,6 +1496,7 @@ function editor(data, key, saved) {
     render();
     save();
   };
+  if (p) listPage = Math.floor(people.indexOf(p) / pageSize);
   render();
   $('.st-list [aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
 }

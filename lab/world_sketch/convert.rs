@@ -152,6 +152,7 @@ impl NewPerson {
             city: self.city,
             district: self.district,
             profession: None,
+            occupation: None,
             wage: 0.,
             cash: NEW_CASH as f64,
             owns_home: false,

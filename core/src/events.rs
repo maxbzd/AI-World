@@ -34,6 +34,8 @@ pub enum Event {
         skill: f32,
         district: String,
         profession: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        occupation: Option<Occupation>,
         /// Gross monthly wage in base-year (2019) kopiykas.
         wage_minor: i64,
         cash_minor: i64,

@@ -13,6 +13,8 @@ pub struct Founder {
     pub city: String,
     pub district: String,
     pub profession: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub occupation: Option<Occupation>,
     pub wage: f64,
     pub cash: f64,
     pub owns_home: bool,
@@ -158,10 +160,16 @@ impl Scenario {
                 effects: vec![
                     (from, Delta::Relation { with: to, d }),
                     (from, Delta::Remember { text: memory }),
-                    (from, crate::life::delta(crate::life::Change::Tie{
-                        other:to,trust:trust/50.-1.,affection:(like+attachment)/100.-1.,
-                        respect:respect/50.-1.,hurt:hurt/100.
-                    })),
+                    (
+                        from,
+                        crate::life::delta(crate::life::Change::Tie {
+                            other: to,
+                            trust: trust / 50. - 1.,
+                            affection: (like + attachment) / 100. - 1.,
+                            respect: respect / 50. - 1.,
+                            hurt: hurt / 100.,
+                        }),
+                    ),
                 ],
             });
         }
@@ -248,6 +256,15 @@ impl Scenario {
     }
 }
 
+pub const MAX_FOUNDERS: usize = 1_000;
+pub const MAX_ADMISSIONS: usize = 20;
+
+pub fn valid_work_title(title: &str) -> bool {
+    title.trim() == title && (2..=120).contains(&title.chars().count())
+        && title.chars().any(char::is_alphabetic)
+        && !title.chars().any(|c| c.is_control() || matches!(c, '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}' | '\u{feff}'))
+}
+
 impl Founder {
     pub fn from_resident(r: &Resident, now: SimTime) -> Self {
         Self {
@@ -258,6 +275,7 @@ impl Founder {
             city: r.city.clone(),
             district: r.district.clone(),
             profession: r.profession.clone(),
+            occupation: r.occupation.clone(),
             wage: r.wage_minor as f64 / 100.,
             cash: r.cash_minor as f64 / 100.,
             owns_home: r.owns_home,
@@ -290,6 +308,7 @@ impl Founder {
             city: Some(self.city.clone()),
             district: self.district.clone(),
             profession: self.profession.clone(),
+            occupation: self.occupation.clone(),
             wage_minor: (self.wage * 100.).round() as i64,
             cash_minor: (self.cash * 100.).round() as i64,
             owns_home: self.owns_home,
@@ -315,12 +334,36 @@ impl Founder {
                 && sim
                     .studio_districts()
                     .get(&self.city)
-                    .is_some_and(|ds| ds.contains(&self.district))
+                    .is_some_and(|ds| ds.contains(&self.district)),
+            "Проверьте возраст, город и район"
+        );
+        match (&self.profession, &self.occupation) {
+            (None, None) => {}
+            (Some(p), None) => ensure!(
+                sim.pack.profession(p).is_some(),
+                "Для свободной профессии выберите навык и график"
+            ),
+            (Some(title), Some(job)) => ensure!(
+                self.age >= 18
+                    && sim.pack.profession(title).is_none()
+                    && valid_work_title(title)
+                    && crate::life::SUBJECTS
+                        .iter()
+                        .any(|(key, _, _)| *key == job.field)
+                    && (job.schedule != WorkSchedule::Freelance || self.wage == 0.0),
+                "Проверьте название, навык и график; для работы по заказам оклад равен нулю"
+            ),
+            (None, Some(_)) => anyhow::bail!("Укажите название профессии"),
+        }
+        ensure!(
+            self.languages.len() <= 32
                 && self
-                    .profession
-                    .as_ref()
-                    .is_none_or(|p| sim.pack.profession(p).is_some()),
-            "Проверьте возраст, район и профессию"
+                    .languages
+                    .keys()
+                    .all(|k| k.len() == 2 && k.bytes().all(|x| x.is_ascii_lowercase()))
+                && self.citizenship.len() == 2
+                && self.citizenship.bytes().all(|x| x.is_ascii_uppercase()),
+            "Проверьте коды языков и гражданства"
         );
         ensure!(
             [self.cash, self.wage]
@@ -396,6 +439,139 @@ impl Sim {
         w.apply(self.world.now, &self.generate_resident_in(1, false));
         Founder::from_resident(&w.residents[&1], self.world.now)
     }
+    /// Mix specializations into desktop casts without changing old saves or lab scenarios.
+    /// Jobs still inherit the local base salary; the specialization sets practice and schedule.
+    pub(crate) fn studio_birth(&self, id: u32) -> Event {
+        use crate::rng::Rng;
+        let mut event = self.generate_resident_in(id, true);
+        if let Event::Born {
+            profession: Some(p),
+            occupation,
+            wage_minor,
+            born,
+            ..
+        } = &mut event
+        {
+            let mut r = Rng::keyed(self.world.seed, &[0xCA5780, id.into()]);
+            if self.world.start.0 - born.0 < 18 * 525960 || !r.chance(0.50) {
+                return event;
+            }
+            let options: &[(&str, &str)] = match p.as_str() {
+                "software_developer" => &[
+                    ("Инженер тестирования приложений", "coding"),
+                    ("Разработчик музыкальных инструментов", "music"),
+                    ("Специалист по доступности интерфейсов", "design"),
+                ],
+                "it_support" => &[
+                    ("Техник компьютерного класса", "repair"),
+                    ("Администратор школьной сети", "coding"),
+                ],
+                "engineer" => &[
+                    ("Наладчик вентиляции", "engineering"),
+                    ("Инженер по испытаниям материалов", "evidence"),
+                    ("Специалист по городской акустике", "engineering"),
+                ],
+                "teacher" | "university_lecturer" => &[
+                    ("Преподаватель разговорного украинского", "teaching"),
+                    ("Наставник технического кружка", "mentoring"),
+                    ("Методист вечерней школы", "planning"),
+                ],
+                "driver" | "courier" | "taxi_driver" => &[
+                    ("Координатор соседских доставок", "logistics"),
+                    ("Диспетчер пассажирских рейсов", "transport"),
+                    ("Курьер книжных магазинов", "navigation"),
+                ],
+                "repairman" | "builder" | "factory_worker" => &[
+                    ("Мастер реставрации окон", "repair"),
+                    ("Техник театральной сцены", "mechanics"),
+                    ("Сборщик выставочных стендов", "construction"),
+                ],
+                "shop_assistant" | "cashier" => &[
+                    ("Консультант по настольным играм", "retail"),
+                    ("Оценщик подержанных книг", "negotiation"),
+                ],
+                "cook" | "waiter" => &[
+                    ("Пекарь ночной смены", "cooking"),
+                    ("Организатор банкетов", "hospitality"),
+                    ("Кофейный обжарщик", "cooking"),
+                ],
+                "office_worker" | "manager" => &[
+                    ("Координатор городской библиотеки", "operations"),
+                    ("Администратор студии танца", "service"),
+                    ("Менеджер музейных выставок", "projects"),
+                ],
+                "artist_designer" | "journalist" | "marketer" => &[
+                    ("Архивист городских звуков", "music"),
+                    ("Мастер кукольных декораций", "design"),
+                    ("Редактор районного альманаха", "editing"),
+                    ("Картограф выставок", "navigation"),
+                ],
+                "farmer_agri" => &[
+                    ("Семеновод городской теплицы", "agriculture"),
+                    ("Координатор садового кооператива", "operations"),
+                ],
+                "cleaner" | "security_guard" => &[
+                    ("Дежурный читального зала", "service"),
+                    ("Администратор ночной смены", "operations"),
+                ],
+                _ => &[],
+            };
+            if !options.is_empty() {
+                let (title, field) = *r.pick(options);
+                let schedule = if title.contains("ночной смены") || r.chance(0.13) {
+                    WorkSchedule::Shifts
+                } else if r.chance(0.27) {
+                    WorkSchedule::PartTime
+                } else {
+                    WorkSchedule::FullTime
+                };
+                if schedule == WorkSchedule::PartTime {
+                    *wage_minor /= 2;
+                }
+                *p = title.into();
+                *occupation = Some(Occupation {
+                    field: field.into(),
+                    schedule,
+                });
+            }
+        }
+        event
+    }
+
+    pub fn studio_random_founder(&self, seed: u32) -> Founder {
+        let mut w = crate::world::World::default();
+        w.home_city_name = self.pack.world.home_city.clone();
+        w.apply(self.world.now, &self.studio_birth(seed));
+        let mut person = Founder::from_resident(&w.residents[&seed], self.world.now);
+        // Founder birthdays are drawn around the pack start, not the current clock.
+        person.age = w.residents[&seed].age(self.world.start);
+        let req = crate::casting::CharacterRequest {
+            id: seed,
+            name: person.name.clone(),
+            sex: person.sex,
+            age: person.age,
+            district: person.district.clone(),
+            district_name: self
+                .pack
+                .district(&person.district)
+                .map(|d| d.name.clone())
+                .unwrap_or_default(),
+            city: person.city.clone(),
+            profession: person.profession.clone(),
+            wage_uah: person.wage,
+            cash_uah: person.cash,
+            owns_home: person.owns_home,
+            traits: person.traits,
+            languages: person.languages.clone().into_iter().collect(),
+            date: self.world.now.date_string(),
+            brief: crate::casting::CastBrief::Realistic,
+            about: String::new(),
+        };
+        person.portrait = crate::casting::rule_based(&req);
+        person.body.appearance = person.portrait.appearance.attractiveness;
+        person
+    }
+
     pub fn studio_open(&self) -> bool {
         self.world.now == self.world.start
             && self.store.meta_get("studio").ok().flatten().as_deref() == Some("pending")
@@ -404,6 +580,78 @@ impl Sim {
                 .residents
                 .values()
                 .all(|r| r.alive && r.diary.is_empty() && r.mother.is_none() && r.father.is_none())
+    }
+
+    pub fn studio_validate(
+        &self,
+        mut people: Vec<Founder>,
+        revision: &str,
+        scenario: Scenario,
+    ) -> Result<()> {
+        self.validate_roster(&people, revision, false)?;
+        scenario.events(self, &mut people)?;
+        Ok(())
+    }
+
+    fn validate_roster(&self, people: &[Founder], revision: &str, admit: bool) -> Result<()> {
+        ensure!(
+            revision == format!("{:016x}", self.world.digest())
+                && if admit {
+                    !self.studio_open()
+                } else {
+                    self.studio_open()
+                },
+            "Мир изменился. Обновите страницу"
+        );
+        let limit = if admit { MAX_ADMISSIONS } else { MAX_FOUNDERS };
+        ensure!(
+            (1..=limit).contains(&people.len()),
+            "Нужны 1–{limit} жителей"
+        );
+        let mut ids = BTreeSet::new();
+        for p in people {
+            p.validate(self)?;
+            ensure!(
+                ids.insert(p.id) && (!admit || !self.world.residents.contains_key(&p.id)),
+                "Повтор номера жителя"
+            );
+        }
+        Ok(())
+    }
+
+    /// Adds confirmed fictional residents to a running save without replacing its history.
+    pub fn admit_founders(&mut self, people: Vec<Founder>, revision: &str) -> Result<()> {
+        self.validate_roster(&people, revision, true)?;
+        let t = self.world.now;
+        let events: Vec<_> = people
+            .into_iter()
+            .flat_map(|p| {
+                [
+                    p.birth(t, None),
+                    Event::Portrait {
+                        id: p.id,
+                        portrait: p.portrait,
+                        initial_skill: Some(p.skill),
+                    },
+                ]
+            })
+            .collect();
+        self.store.begin()?;
+        let result = (|| -> Result<()> {
+            for event in &events {
+                self.store.append(t, event)?;
+            }
+            self.store.commit()
+        })();
+        if let Err(e) = result {
+            let _ = self.store.rollback();
+            return Err(e);
+        }
+        for event in &events {
+            self.world.apply(t, event);
+        }
+        self.schedule_new_teens(t);
+        Ok(())
     }
 
     pub fn start_cast(&mut self, people: Vec<Founder>, revision: &str) -> Result<()> {
@@ -415,16 +663,7 @@ impl Sim {
         revision: &str,
         scenario: Scenario,
     ) -> Result<()> {
-        ensure!(
-            self.studio_open() && revision == format!("{:016x}", self.world.digest()),
-            "Мир изменился. Обновите страницу"
-        );
-        ensure!(!people.is_empty(), "Добавьте хотя бы одного жителя");
-        let mut ids = BTreeSet::new();
-        for p in &people {
-            p.validate(self)?;
-            ensure!(ids.insert(p.id), "Повтор номера жителя");
-        }
+        self.validate_roster(&people, revision, false)?;
         // Until confirmation the generated population is a draft. Record standard
         // birth and portrait events so history, exports and the save browser agree.
         let mut roster = Vec::with_capacity(2 * people.len());

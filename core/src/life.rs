@@ -108,8 +108,11 @@ pub const SUBJECTS: &[(&str, &str, &str)] = &[
 fn topic(key: &str) -> Option<&'static str> {
     SUBJECTS.iter().find(|s| s.0 == key).map(|s| s.1)
 }
-pub fn field(r: &Resident) -> &'static str {
-    profession_field(r.profession.as_deref().unwrap_or(""))
+pub fn field(r: &Resident) -> &str {
+    r.occupation.as_ref().map_or_else(
+        || profession_field(r.profession.as_deref().unwrap_or("")),
+        |job| job.field.as_str(),
+    )
 }
 pub fn profession_field(job: &str) -> &'static str {
     for (part, key) in [
@@ -1098,15 +1101,15 @@ pub fn week(w: &World, r: &Resident, t: SimTime) -> Vec<(u32, Delta)> {
             continue;
         }
         let mut rng = rng_for(w, r, day.0 as u64 ^ 0xDA);
-        let work = day.weekday() < 5 && r.profession.is_some();
+        let work_minutes = r.occupation.as_ref().map_or_else(
+            || if day.weekday() < 5 && r.profession.is_some() { 480 } else { 0 },
+            |job| job.schedule.minutes(day),
+        );
+        let work = work_minutes > 0;
         let study = r.studying.is_some() && day.weekday() < 5;
         let chores = !r.children.is_empty() && rng.chance(0.33);
-        let busy = if work {
-            working += 1;
-            480
-        } else {
-            0
-        } + if study { 150 } else { 0 }
+        working += work_minutes;
+        let busy = work_minutes + if study { 150 } else { 0 }
             + if chores { 90 } else { 0 };
         let rest = rng.chance((0.09 + p.fatigue as f64 * 0.006).min(0.8));
         let habit = if rest {
@@ -1198,7 +1201,7 @@ pub fn week(w: &World, r: &Resident, t: SimTime) -> Vec<(u32, Delta)> {
         }
     }
     if working > 0 {
-        fx.push((r.id, experience(w, r, t, field(r), "work", working * 9)))
+        fx.push((r.id, experience(w, r, t, field(r), "work", (working * 9 / 480).max(1))))
     }
     fx
 }

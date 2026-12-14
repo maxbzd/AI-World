@@ -4,7 +4,7 @@ name: app
 #   - a push to the working branch or main also publishes a release "v0.2.<run number>" (installer + portable zip)
 on:
   push:
-    branches: ["claude/**", main]
+    branches: ["claude/**", main, ai/initiatives-v1-studio-next]
     tags: ["v*"]
   workflow_dispatch: {}
 
@@ -14,6 +14,11 @@ concurrency:
 
 env:
   AIWORLD_VERSION: 0.2.${{ github.run_number }}
+  # This one branch only produces test artifacts. It must not share AppId,
+  # ports or the installation/saves directory with the ordinary release.
+  AIWORLD_PREVIEW: ${{ github.ref == 'refs/heads/ai/initiatives-v1-studio-next' && '1' || '0' }}
+  CARGO_PROFILE_RELEASE_LTO: ${{ github.ref == 'refs/heads/ai/initiatives-v1-studio-next' && 'false' || 'thin' }}
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: ${{ github.ref == 'refs/heads/ai/initiatives-v1-studio-next' && '16' || '1' }}
 
 jobs:
   test:
@@ -65,6 +70,21 @@ jobs:
           Start-Sleep -Seconds 2
           if (Test-Path "$dir\AIWorld.exe") { throw "AIWorld.exe is still there after uninstall" }
           "installer, update-in-place and uninstall: ok"
+      - name: Record installer hash and signature
+        if: env.AIWORLD_PREVIEW == '1'
+        shell: pwsh
+        run: |
+          $file = Get-Item dist/AIWorld-Setup.exe
+          $hash = (Get-FileHash -Algorithm SHA256 $file.FullName).Hash.ToLowerInvariant()
+          $sig = (Get-AuthenticodeSignature $file.FullName).Status.ToString()
+          $manifest = [ordered]@{ file=$file.Name; bytes=$file.Length; sha256=$hash; signature=$sig; head_sha=$env:GITHUB_SHA; version=$env:AIWORLD_VERSION }
+          $manifest | ConvertTo-Json -Compress | Tee-Object -FilePath dist/installer.json
+      - uses: actions/upload-artifact@v4
+        if: env.AIWORLD_PREVIEW == '1'
+        with:
+          name: AI-World-Installer-Manifest
+          path: dist/installer.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: AI-World-Windows

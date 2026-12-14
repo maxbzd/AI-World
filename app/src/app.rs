@@ -197,7 +197,8 @@ impl App {
         let pack = if pack.is_dir() { pack } else { self.pack_src() };
         self.apply_settings()?;
         let cfg = aiworld_server::Config { db, pack, static_dir: None };
-        let (router, state) = tokio::task::spawn_blocking(move || aiworld_server::build_app_with_state(&cfg)).await.context("поток мира остановился")??;
+        let save_id = id.to_owned();
+        let (router, state) = tokio::task::spawn_blocking(move || aiworld_server::build_app_with_world_id(&cfg, Some(save_id))).await.context("поток мира остановился")??;
         let mut m2 = meta.clone();
         m2.last_opened = now_unix();
         let _ = write_meta(&dir, &m2);

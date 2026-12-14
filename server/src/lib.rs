@@ -42,6 +42,7 @@ enum Cmd {
 
 #[derive(Clone)]
 pub struct AppState {
+    world_id: Option<String>,
     paths: Paths,
     tx: std::sync::mpsc::Sender<Cmd>,
     running: Arc<AtomicBool>,
@@ -68,7 +69,7 @@ fn internal(msg: impl ToString) -> ApiError {
 }
 
 impl AppState {
-    fn new(cfg: &Config) -> anyhow::Result<AppState> {
+    fn new(cfg: &Config, world_id: Option<String>) -> anyhow::Result<AppState> {
         let paths = Paths { db: cfg.db.clone(), pack: cfg.pack.clone() };
         let (tx, rx) = std::sync::mpsc::channel::<Cmd>();
         let p = paths.clone();
@@ -102,13 +103,15 @@ impl AppState {
         })?;
         ready_rx.recv()?.map_err(|e| anyhow::anyhow!(e))?;
         let (bus, _) = broadcast::channel(16384);
-        Ok(AppState { paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
+        Ok(AppState { world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
     }
 
     pub async fn snapshot(&self) -> Result<Value, ApiError> {
         let (r, rx) = oneshot::channel();
         self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
-        rx.await.map_err(|_| internal("simulation thread is gone"))
+        let mut world = rx.await.map_err(|_| internal("simulation thread is gone"))?;
+        if let Some(id) = &self.world_id { world["world_id"] = json!(id); }
+        Ok(world)
     }
 
     pub async fn query(&self, job: Job) -> Result<Value, ApiError> {
@@ -519,7 +522,12 @@ impl AppState {
 
 /// The same router, plus a handle for driving runs from the host program.
 pub fn build_app_with_state(cfg: &Config) -> anyhow::Result<(Router, AppState)> {
-    let state = AppState::new(cfg)?;
+    build_app_with_world_id(cfg, None)
+}
+
+/// Optional stable, host-owned save ID. The snapshot never exposes the filesystem path.
+pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Result<(Router, AppState)> {
+    let state = AppState::new(cfg, id)?;
     let handle = state.clone();
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::predicate(|o: &HeaderValue, _| o.to_str().is_ok_and(origin_allowed)))

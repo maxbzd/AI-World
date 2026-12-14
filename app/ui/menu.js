@@ -152,13 +152,17 @@ async function worlds(host) {
     <div><div class="row" style="gap:8px"><div class="when">${esc(ruDate(w.date))}</div>${w.open ? '<span class="chip ok">в игре</span>' : ''}${w.parent ? `<span class="chip info">↳ ${esc(list.find(x=>x.id===w.parent)?.name||'Исходный мир удалён')}</span>` : ''}</div>
     <div style="font-weight:650;margin-top:2px">${esc(w.name)}</div>
     <div class="muted small" style="margin-top:4px">${w.residents ?? '?'} ${plural(w.residents || 0, 'житель', 'жителя', 'жителей')}${w.alive != null && w.alive !== w.residents ? ` (живых ${w.alive})` : ''} · ${(w.events || 0).toLocaleString('ru')} событий · ${w.size_mb} МБ · создан ${esc(w.created_text)} UTC</div></div>
-    <div class="acts" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:330px"><button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="export">Выгрузить</button><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork" title="Те же люди и прошлое, другая случайность дальше">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></div>`).join('');
+    <div class="acts" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:330px"><button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="add-resident">Добавить жителя</button><button class="sm" data-a="export">Выгрузить</button><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork" title="Те же люди и прошлое, другая случайность дальше">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></div>`).join('');
   if(list.length>1) timelines(list,wl,api,ruDate);
   wl.onclick = async e => {
     const b = e.target.closest('button[data-a]'); if (!b) return;
     const id = b.closest('[data-id]').dataset.id, w = list.find(x => x.id === id);
     const a = b.dataset.a;
     if (a === 'play') return act(b, async () => { await api(`/worlds/${id}/open`, 'POST', {}); window.location.href = '/'; });
+    if (a === 'add-resident') return act(b, async () => {
+      await api(`/worlds/${id}/open`, 'POST', {});
+      window.location.href = '/menu/studio.html?id=' + encodeURIComponent(id) + '&add=1&rules=1';
+    });
     if (a === 'export') { exportTarget = id; return go('export'); }
     if (a === 'dup' || a === 'fork') {
       const name = await dialog({ title: a === 'dup' ? 'Копия мира' : 'Ветка с другой случайностью', body: a === 'dup' ? 'Точная копия на сегодняшний день. Дальше копия живёт сама по себе.' : 'Те же люди и то же прошлое, но дальше случайность пойдёт иначе: удобно сравнивать, что получится.', ok: 'Создать', input: { value: w.name + (a === 'dup' ? ' (копия)' : ' (ветка)') } });
@@ -184,18 +188,26 @@ async function worlds(host) {
 async function newWorld(host) {
   host.innerHTML = `<h1>Новая игра</h1><p class="lead">1 января 2019 года. Жители начнут в разных городах. Перед первым днём вы сможете изменить каждого, добавить своих персонажей и обсудить их с ИИ.</p>
   <div class="card"><div class="field"><label for="nw-name">Название мира</label><input type="text" id="nw-name" maxlength="60" value="Киев 2019"></div>
-  <div class="field"><label for="nw-n">Жителей: <b id="nw-nv">40</b></label><input type="range" id="nw-n" min="10" max="150" step="5" value="40"><div class="small muted">Больше людей — богаче город и дольше (и дороже, если играют модели) идёт каждый день. 40 — хорошее начало.</div></div>
+  <div class="field"><label for="nw-n">Жителей на старте</label><input type="number" id="nw-n" min="5" max="${ST.max_founders || 1000}" step="1" value="40" required><div class="small muted">От 5 до ${ST.max_founders || 1000}. Для знакомства — 20–80. Большие миры считаются дольше; добавлять жителей можно и после старта.</div></div>
   <details><summary>Дополнительно</summary><div class="field" style="margin-top:8px"><label for="nw-seed">Зерно случайности (число, можно не заполнять)</label><input type="number" id="nw-seed" placeholder="случайное" min="0"><div class="small muted">Одинаковое зерно и число жителей дают одинаковых людей.</div></div></details></div>
   <div class="card"><h3>Кто будет думать за жителей</h3><p class="small muted" style="margin:0 0 10px">${ST.mode === 'models' ? (ST.n_minds ? `Языковые модели: ${ST.n_minds} ${plural(ST.n_minds, 'подключение', 'подключения', 'подключений')}. Жители разделятся между ними.` : '<span class="res bad">Модели включены, но нет ни одной готовой — мир не откроется. Добавьте ключ в настройках.</span>') : 'Сейчас — встроенная простая логика (бесплатно). Модели можно подключить в настройках в любой момент, мир не придётся создавать заново.'}</p><button data-go="settings" class="sm">Изменить в настройках</button></div>
-  ${ST.mode === 'models' && ST.n_minds ? '<div class="card"><label for="nw-rules"><input type="checkbox" id="nw-rules"> Быстро создать досье по правилам</label><p class="small muted">Иначе модель напишет каждое досье отдельно. Провайдер может брать плату за запросы. Чат доступен в обоих случаях.</p></div>' : ''}
+  ${ST.mode === 'models' && ST.n_minds ? '<div class="card"><label for="nw-rules"><input type="checkbox" id="nw-rules" checked> Быстро создать досье по правилам</label><p class="small muted">Иначе модель напишет каждое досье отдельно. Провайдер может брать плату за запросы. Чат доступен в обоих случаях.</p></div>' : ''}
   <div class="row"><button class="primary" id="nw-go">${IC.plus} Запустить игру →</button><span class="muted small">Сначала — редактор персонажей</span></div>`;
-  $('#nw-n').oninput = e => { $('#nw-nv').textContent = e.target.value; };
+
   $('#nw-go').onclick = e => act(e.currentTarget, async () => {
+    const count = $('#nw-n');
+    if (!count.reportValidity()) return;
     const seed = $('#nw-seed').value.trim();
+    if (seed && (!Number.isSafeInteger(Number(seed)) || Number(seed) < 0)) {
+      return toast('Зерно должно быть целым неотрицательным числом.', 'warn');
+    }
+    if (+count.value > 150 && ST.mode === 'models' && $('#nw-rules')?.checked === false) {
+      if (!await dialog({title:'Создать досье моделью?', body:'Для этого состава понадобится не менее '+count.value+' запросов, платных у некоторых провайдеров. Можно начать по правилам и поручить модели отдельных героев.', ok:'Создать моделью'})) return;
+    }
     const r = await api('/worlds', 'POST', { name: $('#nw-name').value, residents: +$('#nw-n').value, seed: seed ? +seed : undefined, studio: true, open: true });
     if (r.opened === false) { toast('Мир создан, но не открылся: ' + r.error, 'bad'); return go('settings'); }
     const rules = ST.mode !== 'models' || $('#nw-rules')?.checked;
-    window.location.href = '/menu/studio.html?id=' + encodeURIComponent(r.id) + (rules ? '&rules=1' : '');
+    window.location.href = '/menu/studio.html?id=' + encodeURIComponent(r.id) + (rules ? '' : '&models=1');
   });
 }
 

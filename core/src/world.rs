@@ -55,6 +55,8 @@ pub struct Resident {
     pub skill: f32,
     pub district: String,
     pub profession: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub occupation: Option<Occupation>,
     pub wage_minor: i64,
     pub cash_minor: i64,
     pub owns_home: bool,
@@ -480,6 +482,7 @@ impl World {
                 // A man in the army keeps his post when the firm he left behind closes.
                 if !r.deployed {
                     r.profession = None;
+                    r.occupation = None;
                     r.wage_minor = 0;
                 }
             }
@@ -729,6 +732,7 @@ impl World {
                 if let Some(r) = self.residents.get_mut(&rid) {
                     r.employer = Some(*business);
                     r.profession = Some("employee".to_string());
+                    r.occupation = None;
                     r.wage_minor = *wage_minor;
                     r.job_since = Some(t);
                 }
@@ -803,6 +807,7 @@ impl World {
                 r.district = district.clone();
                 r.away = None;
                 r.profession = None;
+                r.occupation = None;
                 r.wage_minor = 0;
                 // Coming back to a flat they own: they move in.
                 if let Some(pos) = r.properties.iter().position(|p| p.city == *city && matches!(p.kind.as_str(), "flat" | "flat2" | "house")) {
@@ -888,6 +893,7 @@ impl World {
             Delta::Mobilize => {
                 r.deployed = true;
                 r.profession = Some("military".to_string());
+                r.occupation = None;
                 r.wage_minor = 2_000_000;
                 r.job_since = Some(t);
                 r.away = None;
@@ -912,6 +918,7 @@ impl World {
                     r.jail_until = Some(t.plus_days(*prison_months as i64 * 30));
                     r.life.jail_days += *prison_months * 30;
                     r.profession = None;
+                    r.occupation = None;
                     r.wage_minor = 0;
                     r.job_since = None;
                     r.away = None;
@@ -939,6 +946,7 @@ impl World {
             }
             Delta::Quit => {
                 r.profession = None;
+                r.occupation = None;
                 r.wage_minor = 0;
                 r.job_since = None;
                 r.body.mood = clamp100(r.body.mood + 2.0);
@@ -971,6 +979,7 @@ impl World {
             }
             Delta::SetJob { profession, wage_minor } => {
                 r.profession = profession.clone();
+                r.occupation = None;
                 r.wage_minor = *wage_minor;
                 r.job_since = profession.as_ref().map(|_| t);
             }
@@ -986,7 +995,7 @@ impl World {
                 self.start = *start;
                 self.now = *start;
             }
-            Event::Born { id, name, sex, born, traits, body, skill, district, profession, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother, father, real, city } => {
+            Event::Born { id, name, sex, born, traits, body, skill, district, profession, occupation, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother, father, real, city } => {
                 let start_city = city.clone().unwrap_or_else(|| self.home_city_name.clone());
                 self.residents.insert(
                     *id,
@@ -1000,6 +1009,7 @@ impl World {
                         skill: *skill,
                         district: district.clone(),
                         profession: profession.clone(),
+                        occupation: occupation.clone(),
                         wage_minor: *wage_minor,
                         cash_minor: *cash_minor,
                         owns_home: *owns_home,
@@ -1247,6 +1257,7 @@ impl World {
                     r.visitor_until = None;
                     r.away = None;
                     r.profession = None;
+                    r.occupation = None;
                     r.wage_minor = 0;
                     r.life.deportations += 1;
                     r.body.mood = clamp100(r.body.mood - 10.0);
@@ -1595,6 +1606,7 @@ impl World {
             }
             GodOp::SetJob { profession, wage_uah } => {
                 r.profession = profession.clone();
+                r.occupation = None;
                 r.wage_minor = minor(*wage_uah);
             }
             GodOp::SetCitizenship { country } => {
@@ -1910,6 +1922,7 @@ impl World {
             district: r.district.clone(),
             cash_uah: r.cash_minor as f64 / 100.0,
             job: r.profession.clone(),
+            occupation: r.occupation.clone(),
             mood: r.body.mood,
             health: r.body.health,
             energy: r.body.energy,

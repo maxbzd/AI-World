@@ -49,6 +49,45 @@ pub enum Sex {
     Male,
 }
 
+/// A fictional occupation described by a title and a separate, simulated work pattern.
+/// Catalogue professions need no extra occupation in old or new saves.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Occupation {
+    pub field: String,
+    pub schedule: WorkSchedule,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WorkSchedule {
+    FullTime,
+    PartTime,
+    Shifts,
+    Freelance,
+}
+
+impl WorkSchedule {
+    pub fn minutes(self, day: SimTime) -> i64 {
+        match self {
+            Self::FullTime if day.weekday() < 5 => 480,
+            Self::PartTime if day.weekday() < 5 => 240,
+            // An illustrative 2-on / 2-off rotation, tied to the calendar.
+            Self::Shifts if day.0.div_euclid(1440).rem_euclid(4) < 2 => 660,
+            _ => 0,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::FullTime => "Полная занятость",
+            Self::PartTime => "Неполный день",
+            Self::Shifts => "Смены 2/2",
+            Self::Freelance => "Заказы без оклада",
+        }
+    }
+}
+
 /// Big Five, each 0..1.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Traits {
