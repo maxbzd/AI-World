@@ -127,7 +127,15 @@ export default function mount(host) {
   async function loadCatalogue() {
     catalogError = false;
     try { catalogue = await readModels(); } catch { catalogError = true; }
-    if (alive) { renderCard(); focusAction(); }
+    if (!alive) return;
+    // Ответ каталога может прийти ПОСЛЕ восстановления карточки при «Назад».
+    const current = document.activeElement;
+    if (cardEl.contains(current)) {
+      if (current.dataset.go) focusGoal = current.dataset.go;
+      else if (current.hasAttribute('data-check-city')) focusGoal = 'world';
+    }
+    renderCard();
+    focusAction();
   }
   const stars = Array.from({ length: 160 }, (_, i) => [((i * 7919) % 1000) / 1000, ((i * 104729) % 1000) / 1000, 0.3 + ((i * 31) % 10) / 14]);
 
@@ -269,6 +277,11 @@ export default function mount(host) {
   function renderList() {
     listEl.innerHTML = S.cities.length ? S.cities.map(c => `<button class="pl-row${sel === c.id ? ' on' : ''}" data-id="${c.id}"><span class="pl-dot${c.id === 'kyiv' ? ' home' : ''}"></span><span class="pl-nm">${esc(cityName(c.id))}<small>${esc(countryName(CITY_COUNTRY[c.id]))}</small></span><b>${nf(c.n)}</b></button>`).join('') : '<div class="dim" style="padding:12px">Жителей пока нет</div>';
   }
+  page.on(listEl, 'focusin', e => {
+    // Пока подгружался каталог, игрок уже мог перейти Tab на соседний город.
+    const id = e.target.closest('[data-id]')?.dataset.id;
+    if (id && id !== sel) focusGoal = null;
+  });
   page.on(listEl, 'click', e => {
     const b = e.target.closest('[data-id]'); if (!b) return;
     const id = b.dataset.id, closing = sel === id;

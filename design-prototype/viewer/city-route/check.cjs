@@ -11,13 +11,13 @@ const {spawnSync} = require('node:child_process');
 const dir = path.resolve(process.argv[2] || 'viewer');
 const testCase = process.argv[3];
 if (!testCase) {
-  for (const name of ['planet', 'newyork', 'unsupported', 'retry', 'camera', 'still']) {
+  for (const name of ['planet', 'newyork', 'unsupported', 'retry', 'camera', 'still', 'pending']) {
     const child = spawnSync(process.execPath, [__filename, dir, name], {stdio:'inherit'});
     if (child.status !== 0) process.exit(1);
   }
   process.exit(0);
 }
-const hashes = {camera:'#/planet',still:'#/planet',baseline:'#/planet',planet:'#/planet', newyork:'#/world?city=new_york', unsupported:'#/world?city=paris', retry:'#/world?city=tbilisi'};
+const hashes = {pending:'#/planet',camera:'#/planet',still:'#/planet',baseline:'#/planet',planet:'#/planet', newyork:'#/world?city=new_york', unsupported:'#/world?city=paris', retry:'#/world?city=tbilisi'};
 const read = file => fs.readFileSync(path.join(dir, file), 'utf8');
 const dom = new JSDOM(read('index.html'), {url:'https://world.test/'+hashes[testCase]});
 const w = dom.window;
@@ -49,9 +49,12 @@ const world = {date:'2019-01-01', residents, businesses:[], districts:[]};
 const fixture = {'/api/world':world,'/api/news':{date:world.date,items:[]},'/api/events':{last_seq:0,events:[]},'/api/photos':{photos:[]},'/api/exchange':{date:world.date,companies:[]},'/data/cities.json':JSON.parse(read('data/cities.json'))};
 const calls=[];
 let catalogueAttempts=0;
+let allowCatalogue;
+const gate=new Promise(resolve=>{allowCatalogue=resolve;});
 global.fetch=async (input,options={})=>{
   const p = new URL(input,location.origin).pathname;
   calls.push([options.method||'GET',p]);
+  if (p==='/data/cities.json' && testCase==='pending') await gate;
   if (p==='/data/cities.json' && ++catalogueAttempts===1 && testCase==='retry') return Response.json(null,{status:503});
   if (p in fixture) return Response.json(fixture[p]);
   return Response.json({error:'not part of test fixture'},{status:404});
@@ -89,7 +92,16 @@ async function run(){
     }
     return;
   }
-  if(testCase==='planet'){
+  if(testCase==='pending'){
+    await wait(()=>$('#pl-list [data-id=tbilisi]'));
+    click('#pl-list [data-id=tbilisi]');
+    await wait(()=>document.activeElement===$('#pl-list [data-id=tbilisi]'));
+    const another=$('#pl-list [data-id=paris]');
+    another.focus();
+    allowCatalogue();
+    await wait(()=>$('#pl-card [data-go=world]'));
+    assert.equal(document.activeElement,another,'late response cannot steal focus from another city');
+  } else if(testCase==='planet'){
     await wait(()=>$('#pl-list [data-id=tbilisi]'));
     click('#pl-list [data-id=tbilisi]');
     await wait(()=>$('#pl-card [data-go=world]'));
@@ -129,6 +141,9 @@ async function run(){
     click('#pl-list [data-id=paris]'); click('#pl-card [data-go=people]');
     await wait(()=>$('#pp-city')?.value==='paris');
     assert.equal(document.querySelectorAll('tr.clickable[data-i]').length,1);
+    history.back();
+    await wait(()=>$('#pl-list [data-id=paris].on') && $('#pl-card button[disabled]')?.textContent.includes('Нет 3D-модели'));
+    assert.equal(document.activeElement,$('#pl-card [data-go=people]'),'retain focus after catalogue refresh');
   } else if (testCase==='newyork'){
     await checkCity('newyork');
     assert.equal($('#wd-planet').getAttribute('href'),'#/planet?city=new_york');
