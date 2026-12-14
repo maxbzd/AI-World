@@ -242,6 +242,15 @@ impl Registry {
         visible
     }
 
+    /// Private weekly memory. Keep the public shelf and dossier unchanged.
+    pub(crate) fn recall_work(&self, v: &mut ResidentView, t: SimTime) {
+        let who = v.id;
+        v.initiatives.extend(self.personal(who)
+            .filter(|i| !i.card.active() && i.card.team(who) && i.card.updated <= t)
+            .take(2)
+            .map(|i| i.card.clone()));
+    }
+
     fn slots(&self, who: ResidentId) -> usize {
         self.personal(who).filter(|i| i.card.active()).count()
     }
@@ -564,6 +573,8 @@ pub fn resolve(
     Ok(a)
 }
 
+mod ideas;
+
 /// Procedural composition for offline play. LLMs may supply entirely different text.
 pub fn concept(v: &ResidentView, rng: &mut Rng) -> Action {
     let track = match rng.weighted(&[
@@ -577,160 +588,7 @@ pub fn concept(v: &ResidentView, rng: &mut Rng) -> Action {
         2 => Track::Civic,
         _ => Track::Art,
     };
-    let targets = [
-        (
-            "Ночная смена",
-            "Люди со сменной работой пропускают дневные занятия",
-        ),
-        (
-            "Новый адрес",
-            "После переезда трудно найти собеседника по интересам",
-        ),
-        (
-            "Первый заказ",
-            "Начинающим мастерам не хватает первых заказов и отзывов",
-        ),
-        (
-            "Звуки улиц",
-            "Пожилые соседи хотят сохранить память об исчезающих местах",
-        ),
-        (
-            "По пути",
-            "Жители окраин тратят слишком много времени на дорогу",
-        ),
-        (
-            "Общий двор",
-            "Соседям негде обмениваться инструментами и опытом",
-        ),
-        (
-            "Два языка",
-            "Новым жителям трудно объясняться в местных магазинах",
-        ),
-        (
-            "Первая сцена",
-            "У начинающих артистов нет места для репетиций",
-        ),
-        (
-            "Второй шанс",
-            "Вещи выбрасывают, потому что трудно найти мастера",
-        ),
-        (
-            "Тихий час",
-            "Фрилансерам не хватает тихих мест рядом с домом",
-        ),
-    ];
-    let profession = life::profession_field(v.job.as_deref().unwrap_or(""));
-    let familiar = match profession {
-        "medicine" | "hospitality" => 0,
-        "teaching" => 1,
-        "retail" | "marketing" | "sales" => 2,
-        "journalism" => 3,
-        "driving" => 4,
-        "construction" => 5,
-        "coding" | "design" => 9,
-        "mechanics" | "engineering" => 8,
-        _ if v.languages.len() > 1 => 6,
-        _ if v.job.is_none() => 2,
-        _ => 7,
-    };
-    let target = if rng.chance(0.62 - 0.32 * v.traits.openness as f64) {
-        targets[familiar]
-    } else {
-        *rng.pick(&targets)
-    };
-    let medium = *rng.pick(&[
-        ("карта", "карту мест с заметками жителей", "navigation"),
-        (
-            "обмен",
-            "обмен свободными часами между соседями",
-            "planning",
-        ),
-        (
-            "маршрут",
-            "звуковой маршрут с историями участников",
-            "music",
-        ),
-        (
-            "мастерская",
-            "передвижную мастерскую с записью по районам",
-            "craft",
-        ),
-        ("пары", "подбор пар по навыкам и расписанию", "coding"),
-        (
-            "архив",
-            "архив коротких рассказов с поиском по теме",
-            "writing",
-        ),
-        ("клуб", "клуб с меняющимися ведущими", "mentoring"),
-        (
-            "игра",
-            "кооперативную игру с заданиями от участников",
-            "design",
-        ),
-    ]);
-    let method = match track {
-        Track::Research => format!(
-            "Проверить, меняет ли участие в проекте «{}» число повторных встреч. Сравнить с обычным расписанием.",
-            medium.0
-        ),
-        Track::Venture => format!(
-            "Предложить {} по подписке. Измерить, сколько людей захотят продлить доступ.",
-            medium.1
-        ),
-        Track::Civic => format!(
-            "Организовать {} с добровольцами. Собрать отзывы участников.",
-            medium.1
-        ),
-        Track::Art => format!(
-            "Превратить {} в совместный спектакль. Зрители выбирают продолжение.",
-            medium.1
-        ),
-    };
-    let field = if v.job.is_some() && rng.chance(0.45) {
-        profession
-    } else if track == Track::Research {
-        "statistics"
-    } else {
-        medium.2
-    };
-    let parent = v.initiatives.iter().find(|c| {
-        c.stage == Stage::Published
-            && v.sources.contains(&c.id)
-            && c.method != method
-            && rng.chance(0.65)
-    });
-    let invite = if rng.chance(0.16 + 0.48 * v.traits.extraversion as f64) {
-        v.people
-            .iter()
-            .filter(|p| {
-                p.age >= 18
-                    && p.closeness >= 0.
-                    && (p.closeness >= 0.10 || v.threads.iter().any(|t| t.with_id == p.id))
-            })
-            .max_by_key(|p| {
-                let related = p.job.as_deref().is_some_and(|j| life::profession_field(j) == field);
-                (p.closeness * 100.) as i32 + if related { 30 } else { 0 }
-            })
-            .map(|p| p.id)
-    } else {
-        None
-    };
-    let (name, need) = parent.map_or((target.0, target.1), |c| {
-        (c.title.as_str(), c.need.as_str())
-    });
-    Action::Propose {
-        title: format!(
-            "{} · {}",
-            name.chars().take(42).collect::<String>(),
-            medium.0
-        ),
-        need: need.to_string(),
-        method,
-        field: field.into(),
-        track,
-        parent: parent.map(|p| p.id),
-        invite,
-    }
+    ideas::choose(v, rng, track)
 }
 
 pub fn offline(v: &ResidentView, rng: &mut Rng) -> Option<ReflectResponse> {

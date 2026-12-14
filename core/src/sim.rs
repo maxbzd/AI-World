@@ -754,7 +754,7 @@ impl Sim {
             }
             self.world.now = t.at;
             self.world.price_level = self.pack.inflation_at(t.at);
-            let mut view = self.full_view(t.id, t.at);
+            let mut view = self.reflection_view(t.id, t.at, WakeReason::Weekly);
             if self.brain.allows_lookup(t.id, WakeReason::Weekly) {
                 view.lookup = Some(String::new());
             }
@@ -768,6 +768,14 @@ impl Sim {
         }
         self.world.price_level = saved_price;
         self.world.now = saved_now;
+    }
+
+    fn reflection_view(&self, id: ResidentId, t: SimTime, reason: WakeReason) -> crate::mind::ResidentView {
+        let mut view = self.full_view(id, t);
+        if reason == WakeReason::Weekly && view.age >= 18 {
+            self.world.initiatives.recall_work(&mut view, t);
+        }
+        view
     }
 
     /// What a resident sees: the world's view plus what only the scheduler knows (the law and the money picture).
@@ -850,7 +858,7 @@ impl Sim {
                 return Ok(());
             }
         }
-        let view = self.full_view(id, t);
+        let view = self.reflection_view(id, t, reason);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
         let background = self.over_limit() || self.world.residents[&id].attention == Some(0)
             || (reason == WakeReason::Weekly && self.local_week(id,t));

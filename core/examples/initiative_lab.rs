@@ -45,6 +45,9 @@ fn main() -> Result<()> {
         let mut published = 0;
         let mut stopped = 0;
         let mut derivatives = 0;
+        let mut transfers = 0;
+        let mut published_teams = 0;
+        let mut sample = None;
         let mut collaborations = 0;
         let mut trials = 0;
         let mut failed_trials = 0;
@@ -68,6 +71,9 @@ fn main() -> Result<()> {
             }
             if c.stage == Stage::Published {
                 published += 1;
+                if c.partner.is_some() {
+                    published_teams += 1;
+                }
                 ensure!(c.owner_work && (c.partner.is_none() || c.partner_work));
                 ensure!(idea.steps.iter().filter(|s| s.passed).count() == 3);
                 uses += c.users;
@@ -89,6 +95,15 @@ fn main() -> Result<()> {
                         || src.partner == Some(c.owner)
                 );
                 derivatives += 1;
+                if c.need != src.need {
+                    transfers += 1;
+                    if sample.is_none() {
+                        sample = Some(json!({
+                            "from": src.title, "source_method": src.method,
+                            "to": c.title, "method": c.method, "stage": c.stage,
+                        }));
+                    }
+                }
             }
         }
         println!(
@@ -98,6 +113,7 @@ fn main() -> Result<()> {
                 "proposals":registry.items.len(),"published":published,"stopped":stopped,"uses":uses,
                 "paid":paid,"derivatives":derivatives,"teams":collaborations,"trials":trials,
                 "failed_trials":failed_trials,"fields":fields.len(),"needs":needs.len(),
+                "transfers":transfers,"published_teams":published_teams,"example":sample,
                 "distinct_pairs":pairs.len(),"tracks":tracks,
             })
         );
