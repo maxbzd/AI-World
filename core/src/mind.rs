@@ -185,6 +185,10 @@ pub struct ResidentView {
     #[serde(default)]
     pub society: crate::society::Perspective,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub initiatives: Vec<crate::initiatives::Card>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sources: Vec<u32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub projects: Vec<crate::projects::Project>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub expecting: Vec<String>,
@@ -712,6 +716,8 @@ pub fn sample_view() -> ResidentView {
         options: None,
         lookup: None,
         society: Default::default(),
+        initiatives: vec![],
+        sources: vec![],
         projects: vec![],
         expecting: vec![],
         recalled: vec![],

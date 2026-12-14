@@ -357,6 +357,11 @@ impl Mind for MockMind {
         if let Some(step) = shared_step(v, req.reason, &mut rng) {
             return Ok(step);
         }
+        if req.reason == WakeReason::Weekly {
+            if let Some(step) = crate::initiatives::offline(v, &mut Rng::keyed(h, &[0x1dea])) {
+                return Ok(step);
+            }
+        }
         if let Some(step) = society_step(v, req.reason, &mut Rng::keyed(h, &[2])) {
             return Ok(step);
         }

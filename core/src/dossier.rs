@@ -149,6 +149,9 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
         "facts": biography(world, pack, r),
         "portrait": r.portrait,
         "society":world.society.view(world,id,now,true),
+        "initiatives":world.initiatives.personal(id).filter(|i|i.card.updated<=now).take(24).collect::<Vec<_>>(),
+        "initiative_sources":world.initiatives.source_ids(id,now),
+        "initiative_shelf":world.initiatives.view(id,now),
         "projects":world.projects.for_member(id).filter(|p|p.open()).chain(
             world.projects.for_member(id).filter(|p|!p.open()).take(6)
         ).collect::<Vec<_>>(),

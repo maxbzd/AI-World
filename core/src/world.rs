@@ -378,6 +378,7 @@ pub struct PostRec {
 pub struct World {
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
+    pub initiatives: crate::initiatives::Registry,
     pub projects: crate::projects::Projects,
     pub agendas: BTreeMap<ResidentId, crate::agenda::Agenda>,
     pub now: SimTime,
@@ -407,6 +408,7 @@ impl World {
     }
 
     fn close_commitments(&mut self, id: ResidentId, t: SimTime) {
+        self.initiatives.close_for(id, t);
         self.projects.close_for(id, t);
         self.society.close_for(id, t);
         let groups: Vec<_> = self.groups.values().filter(|g| g.members.contains(&id)).map(|g| g.id).collect();
@@ -485,6 +487,10 @@ impl World {
     }
 
     fn apply_delta(&mut self, t: SimTime, rid: ResidentId, d: &Delta) {
+        if let Delta::Initiative { record } = d {
+            self.initiatives.apply(rid, t, record);
+            return;
+        }
         if let Delta::Life { record } = d {
             self.paths.entry(rid).or_default().apply(t, record);
             return;
@@ -1882,6 +1888,8 @@ impl World {
             options: None,
             lookup: None,
             society,
+            sources: self.initiatives.source_ids(id,now),
+            initiatives: self.initiatives.view(id,now),
             projects: self.projects.for_member(id).filter(|p| p.open()).cloned().collect(),
             expecting: self.expected_reports(id).into_iter().take(6).collect(),
             recalled: vec![],
@@ -2065,6 +2073,7 @@ impl World {
                 &self.groups,
                 self.last_group,
                 &self.agendas,
+                &self.initiatives,
                 &self.projects,
                 &self.society,
                 &self.paths,

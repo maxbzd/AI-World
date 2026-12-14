@@ -125,6 +125,7 @@ pub enum Primitive {
         #[serde(flatten)]
         action: crate::society::Action,
     },
+    Initiative { action: crate::initiatives::Action },
     Collaborate {
         with: ResidentId,
         title: String,
@@ -302,6 +303,7 @@ impl Marital {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Delta {
+    Initiative { record: Box<crate::initiatives::Record> },
     Life { record: Box<crate::life::Change> },
     Cash { amount: i64 },
     Stat { stat: Stat, d: f32 },

@@ -137,6 +137,7 @@ impl Judge<'_> {
         let mut cash = me.cash_minor;
         let mut changed_plan = false;
         let mut leisure = false;
+        let mut initiative = false;
         let mut changed_project = false;
         let mut changed_society = false;
         let mut used = 0i64;
@@ -144,6 +145,11 @@ impl Judge<'_> {
         for (i, p) in prims.into_iter().take(MAX_PRIMITIVES).enumerate() {
             let mut rng = Rng::keyed(world.seed, &[who as u64, at.0 as u64, i as u64, ih]);
             let mut a = ResolvedAction::new(p.clone());
+            if initiative {
+                a.note = "После инициативы нужен отдельный ход".into();
+                out.push(a);
+                continue;
+            }
             if used >= MIN_PER_DAY {
                 a.note = "no time left today".into();
                 out.push(a);
@@ -321,6 +327,19 @@ impl Judge<'_> {
                 Primitive::BuyCar { class, used } => self.buy_car(&c, &mut rng, &mut alloc, class, *used, &mut a),
                 Primitive::SellCar { id } => self.sell_car(&c, *id, &mut a),
                 Primitive::Improvise { wish } => self.improvise(&c, wish, &mut a)?,
+                Primitive::Initiative { action } => {
+                    if initiative || used > 0 || leisure {
+                        a.note = "Выделите отдельное намерение для инициативы".into();
+                    } else {
+                        match crate::initiatives::resolve(world, who, at, cash, action) {
+                            Ok(resolved) => {
+                                a = resolved;
+                                initiative = true;
+                            }
+                            Err(reason) => a.note = reason.into(),
+                        }
+                    }
+                }
                 Primitive::Collaborate { .. }
                 | Primitive::ProjectReply { .. }
                 | Primitive::Contribute { .. }

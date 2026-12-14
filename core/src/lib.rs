@@ -19,6 +19,7 @@ pub mod news;
 pub mod health;
 pub mod history;
 pub mod i18n;
+pub mod initiatives;
 pub mod judge;
 pub mod law;
 pub mod lab;
