@@ -1,0 +1,97 @@
+diff --git a/viewer/index.html b/viewer/index.html
+--- a/viewer/index.html
++++ b/viewer/index.html
+@@ -7,2 +7,36 @@
+ <title>AI World</title>
++<style>
++html.launch-seam::before {
++  content:"";position:fixed;inset:0;z-index:960;pointer-events:none;
++  background:
++    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 530 370' fill='none' stroke='%23e5bb80' stroke-opacity='.45'%3E%3Cellipse cx='267' cy='184' rx='225' ry='131' transform='rotate(-16 267 184)'/%3E%3Cellipse cx='267' cy='184' rx='174' ry='147' transform='rotate(60 267 184)' stroke-dasharray='3 5'/%3E%3Cellipse cx='267' cy='184' rx='49' ry='172' transform='rotate(58 267 184)'/%3E%3Ccircle cx='267' cy='184' r='34'/%3E%3Ccircle cx='267' cy='184' r='23' fill='%23cf9c56' fill-opacity='.25'/%3E%3C/svg%3E") 89% center / min(49vw,720px) auto no-repeat,
++    radial-gradient(ellipse at 69% 48%,#85536c58,transparent 55%),
++    linear-gradient(97deg,#111323 11%,#18192bef 44%,#131524b8 100%),
++    url("/menu/art/title-alt.jpg") center 57%/cover,#111323;
++}
++html.launch-seam.launch-seam-out::before {opacity:0;transition:opacity 165ms ease}
++@media(prefers-reduced-motion:reduce){html.launch-seam::before {display:none}}
++</style>
++<script>
++(() => {
++  try {
++    const motion=matchMedia('(prefers-reduced-motion: reduce)');
++    const pass=JSON.parse(sessionStorage.getItem('aiworld.launch.v1'));
++    if (!pass?.worldId || pass.expires<=Date.now() || location.pathname!=='/' || motion.matches) return;
++    const root=document.documentElement;
++    root.classList.add('launch-seam');
++    const stop=e=>{if(e.key==='Escape') release();};
++    const release=()=>{
++      if (!root.classList.contains('launch-seam') || root.classList.contains('launch-seam-out')) return;
++      clearTimeout(maximum);
++      window.removeEventListener('keydown',stop);
++      root.classList.add('launch-seam-out');
++      setTimeout(()=>root.classList.remove('launch-seam','launch-seam-out'),175);
++    };
++    const maximum=setTimeout(release,820);
++    window.addEventListener('keydown',stop);
++    window.addEventListener('aiw:scene-painted',release,{once:true});
++  } catch { /* no transition is required to open the world */ }
++})();
++</script>
+ <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e7b552'/%3E%3Cpath d='M9 22l7-13 7 13M11.6 17.5h8.8' fill='none' stroke='%2315110a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+diff --git a/app/ui/launch.js b/app/ui/launch.js
+--- a/app/ui/launch.js
++++ b/app/ui/launch.js
+@@ -64,7 +64,7 @@
+   const facts = [unit(people.length,'житель','жителя','жителей'),unit(cities.length,'город','города','городов')].join(' · ');
+   panel.innerHTML=`<header class="opening-bar">
+     <img src="/menu/mark.svg" alt="AI World"><span>СТУДИЯ <i>→</i> СЦЕНА</span>
+-    <button type="button" id="opening-skip">Пропустить <kbd>Esc</kbd></button>
++    <button type="button" id="opening-skip" aria-label="Пропустить заставку. Запуск продолжится.">Пропустить заставку <kbd>Esc</kbd></button>
+   </header>
+   <div class="opening-stage">
+     <div class="opening-copy">
+diff --git a/app/ui/studio.js b/app/ui/studio.js
+--- a/app/ui/studio.js
++++ b/app/ui/studio.js
+@@ -1795,7 +1795,7 @@
+         root.inert=false;
+         root.removeAttribute('aria-busy');
+         status.dataset.tone='bad';
+-        status.textContent='Игра не запустилась';
++        status.textContent='Запуск не подтверждён';
+         const message=$('.st-start-error');
+         message.textContent=err.message||'Не удалось подтвердить состав.';
+         message.hidden=false;
+diff --git a/viewer/app/launch-arrival.js b/viewer/app/launch-arrival.js
+--- a/viewer/app/launch-arrival.js
++++ b/viewer/app/launch-arrival.js
+@@ -10,6 +10,29 @@
+   sessionStorage.removeItem(key);
+ } catch { /* no preview when storage is unavailable */ }
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
++if (document.documentElement.classList.contains('launch-seam')) {
++  const page=document.getElementById('page-host');
++  let observer,clearWorld,t;
++  function clearBridge() {
++    observer?.disconnect();clearWorld?.();clearTimeout(t);
++    window.dispatchEvent(new Event('aiw:scene-painted'));
++  }
++  function readyForScene() {
++    // Yield at the real scene's first layout, even if the full simulation snapshot took longer.
++    if (R.world.error || page?.querySelector('.errbox') ||
++        (R.world.value && page?.querySelector('h1'))) {
++      requestAnimationFrame(clearBridge);
++    }
++  }
++  if (page) {
++    observer=new MutationObserver(readyForScene);
++    observer.observe(page,{childList:true,subtree:true});
++  }
++  clearWorld=R.world.subscribe(readyForScene);
++  t=setTimeout(clearBridge,820);
++  readyForScene();
++}
++
+ if (seed?.worldId && seed.expires > Date.now() && !motion.matches && location.pathname === '/') {
+   const css=document.createElement('link');
+   css.rel='stylesheet'; css.href='/menu/launch.css';
