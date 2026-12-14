@@ -34,17 +34,20 @@ function person(d, id) {
 }
 
 function trials(d, card, steps) {
-  const total = amount(card.attempts) ? card.attempts : steps?.length;
+  const total = amount(card.attempts) ? card.attempts : null;
   if (!steps?.length) {
     return total ? `<p class="idea-meta">Попыток: ${nf(total)} · журнал недоступен</p>` : '';
   }
+  const partial = total !== steps.length;
+  const shown = total > steps.length ? `${nf(steps.length)} из ${nf(total)}` : nf(steps.length);
   const failed = steps.filter(s => s.passed === false).length;
   return `<details class="idea-trials" data-keep="trials-${card.id}">
-    <summary>История попыток · ${nf(total)}${failed ? `<span class="neg">Неудачных: ${failed}</span>` : ''}${icon('chevD')}</summary>
+    <summary>История попыток · ${shown}${failed ? `<span class="neg">Неудачных: ${failed}</span>` : ''}${icon('chevD')}</summary>
+    ${partial ? '<p class="idea-meta">Показаны только известные попытки. Общие затраты неизвестны.</p>' : ''}
     <ol>${steps.map(s => `<li>
-      <div>${s.passed === true ? '<b class="pos">Удачно</b>' : s.passed === false ? '<b class="neg">Неудача</b>' : ''}
+      <div>${s.passed === true ? '<b class="pos">Удачно</b>' : s.passed === false ? '<b class="neg">Неудача</b>' : '<b>Итог неизвестен</b>'}
         <span>${stamp(s.at)}</span><strong>${money(s.cost_minor)}</strong></div>
-      <p>${person(d, s.who)} · ${esc(s.note)}</p>
+      <p>${validId(s.who) ? person(d, s.who) : 'Автор не указан'}${s.note ? ' · ' + esc(s.note) : ''}</p>
     </li>`).join('')}</ol>
   </details>`;
 }
@@ -58,12 +61,13 @@ function idea(d, { card: c, steps }, cards, open) {
   const published = c.stage === 'published';
   const source = cards.get(c.parent)?.card;
   const parent = source ? `<button class="ent" data-source="${source.id}">№${source.id} ${esc(source.title)} ${icon('link')}</button>` : '№' + c.parent;
-  const complete = steps && (c.attempts == null || c.attempts === steps.length);
+  const complete = steps && c.attempts === steps.length;
+  const knownAuthors = complete && steps.length && steps.every(s => validId(s.who));
   const cost = complete && steps.every(s => amount(s.cost_minor))
     ? money(steps.reduce((sum, s) => sum + s.cost_minor, 0)) : '—';
   const price = !amount(c.fee_uah) ? '—' : c.fee_uah ? uah(c.fee_uah) : 'Бесплатно';
   const author = (id, worked) => {
-    const contribution = complete && steps.length
+    const contribution = knownAuthors
       ? count(steps.filter(s => s.who === id).length, 'попытка', 'попытки', 'попыток')
       : worked === true ? 'есть вклад' : '';
     return person(d, id) + (contribution ? `<small> · ${contribution}</small>` : '');
@@ -72,7 +76,7 @@ function idea(d, { card: c, steps }, cards, open) {
 
   return `<details class="idea" data-keep="idea-${c.id}"${open ? ' open' : ''}>
     <summary>
-      <span><small>${esc(meta.join(' · '))}</small><b>${esc(c.title)}</b></span>
+      <span><small>${esc(meta.join(' · '))}</small><b>${esc(c.title || 'Без названия')}</b></span>
       <span class="chip ${tone}">${stage}</span>${icon('chevD')}
     </summary>
     <div class="idea-body">
@@ -87,8 +91,8 @@ function idea(d, { card: c, steps }, cards, open) {
         ${validId(c.invite) ? `<dt>Приглашение</dt><dd>${person(d, c.invite)} · ждём ответа</dd>` : ''}
       </dl>
       ${steps || published ? `<div class="idea-stats">
-        ${steps ? `<span>Затраты<b>${cost}</b></span>` : ''}
-        ${published ? `<span>Применения<b>${amount(c.users) ? nf(c.users) : '—'}</b></span><span title="Цена первого применения">Цена<b>${price}</b></span>` : ''}
+        ${steps ? `<span title="Расходы на все попытки, включая неудачные">Затраты<b>${cost}</b></span>` : ''}
+        ${published ? `<span title="Сколько жителей впервые применили результат">Применения<b>${amount(c.users) ? nf(c.users) : '—'}</b></span><span title="Цена первого применения">Цена<b>${price}</b></span>` : ''}
       </div>` : ''}
       ${published && c.track === 'research' ? '<p class="idea-meta">Публикация в игре не подтверждает научное открытие.</p>' : ''}
       ${trials(d, c, steps)}
@@ -97,14 +101,14 @@ function idea(d, { card: c, steps }, cards, open) {
   </details>`;
 }
 
-export function initiatives(d) {
+export function initiatives(d, openFirst = true) {
   const team = c => c.owner === d.id || c.partner === d.id;
   const own = c => team(c) || c.invite === d.id;
   const cards = new Map();
   for (const item of list(d.initiatives)) {
     const c = item?.card;
     if (!validId(c?.id) || !own(c)) continue;
-    const steps = team(c) && Array.isArray(item.steps) ? item.steps.filter(Boolean) : null;
+    const steps = team(c) && Array.isArray(item.steps) ? item.steps.filter(s => s && typeof s === 'object') : null;
     cards.set(c.id, { card: c, steps });
   }
   for (const c of list(d.initiative_shelf)) {
@@ -123,8 +127,43 @@ export function initiatives(d) {
   }).join('');
   return `<section class="rs ideas">
     <h4>Идеи и разработки${personal.length ? `<small>${personal.length}</small>` : ''}</h4>
-    ${personal.map((item, i) => idea(d, item, cards, i === 0)).join('') || `<p class="muted">${empty}</p>`}
+    ${personal.map((item, i) => idea(d, item, cards, openFirst && i === 0)).join('') || `<p class="muted">${empty}</p>`}
     ${used ? `<h4>Недавно применённые идеи</h4>${used}` : ''}
     ${shelf.length ? `<h4>Другие публикации</h4>${shelf.map(item => idea(d, item, cards, false)).join('')}` : ''}
   </section>`;
+}
+
+// Позицию запоминаем относительно читаемой карточки, а не только в пикселях:
+// после перемотки наверху может появиться новая идея. Текст досье не сохраняем.
+export function rememberIdeas(host) {
+  const section = host.querySelector('.ideas');
+  if (!section) return null;
+  const view = { top: host.scrollTop, expanded: new Map() };
+  const edge = host.querySelector('.dr-tabs').getBoundingClientRect().bottom;
+  const bottom = host.getBoundingClientRect().bottom;
+  const focus = document.activeElement;
+  const focused = focus?.closest('.ideas details');
+  for (const el of section.querySelectorAll('details[data-keep]')) {
+    const key = el.dataset.keep;
+    view.expanded.set(key, el.open);
+    const rect = el.getBoundingClientRect();
+    if (rect.bottom > edge && rect.top < bottom && (el === focused || (view.top && !view.anchor))) {
+      view.anchor = { key, y: rect.top };
+    }
+    if (el === focused) {
+      const index = [...el.querySelectorAll('summary,button')].indexOf(focus);
+      view.focus = { key, index, resident: focus.dataset.r, source: focus.dataset.source };
+    }
+  }
+  return view;
+}
+
+export function restoreIdeas(host, view, focusTab) {
+  const byKey = key => host.querySelector(`.ideas [data-keep="${key}"]`);
+  const anchor = view.anchor && byKey(view.anchor.key);
+  host.scrollTop = anchor ? host.scrollTop + anchor.getBoundingClientRect().top - view.anchor.y : view.top;
+  if (focusTab || !view.focus) return;
+  const { key, index, resident, source } = view.focus;
+  const el = byKey(key)?.querySelectorAll('summary,button')[index];
+  if (el && el.dataset.r === resident && el.dataset.source === source) el.focus({ preventScroll: true });
 }

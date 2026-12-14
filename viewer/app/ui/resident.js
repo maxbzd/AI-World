@@ -1,4 +1,4 @@
-import { initiatives } from './resident-initiatives.js';
+import { initiatives, rememberIdeas, restoreIdeas } from './resident-initiatives.js';
 import { turnPanel, bindTurn } from './turn.js';
 import { society, societyFilters } from './resident-society.js';
 import { intentRu, thoughtRu } from '../core/intent-ru.js';
@@ -339,11 +339,12 @@ export function mountResident(host, id, { setTitle, resume } = {}) {
   if (resume && (resume.id !== id || resume.seed !== R.world.value?.seed)) resume = null;
   if (resume) ui.tab = 'ideas';
   let showSociety = !resume && societyFilters.some(([key]) => key === selected);
-  const st = { secret: false, tl: false, d: null, err: null, loading: true };
+  const st = { secret: false, tl: false, d: null, err: null, loading: true, stale: false };
   let dead = false, lastDate = R.world.value?.date, scrollRestore = null;
   let request = 0, seed = R.world.value?.seed;
   const expandedState = () => new Map([...host.querySelectorAll('details[data-keep]')].map(el => [el.dataset.keep, el.open]));
-  const checkpoint = () => ui.tab === 'ideas' && st.d ? { id, seed, top: host.scrollTop, expanded: expandedState() } : null;
+  let ideasView = resume?.ideas;
+  const checkpoint = () => ui.tab === 'ideas' && st.d ? { id, seed, ideas: rememberIdeas(host) } : null;
 
   const render = () => {
     if (dead) return;
@@ -355,19 +356,28 @@ export function mountResident(host, id, { setTitle, resume } = {}) {
       host.innerHTML = `<div class="rh"><div class="rh-av">${avatar(nm, 84, quick?.alive !== false)}</div><div class="rh-main"><h2>${esc(nm)}</h2>${quick ? `<div class="chips" style="margin-top:6px"><span class="chip">${esc(profOf(quick.profession, quick.age))}</span><span class="chip">${esc(cityName(quick.city))}</span></div>` : ''}</div></div><div style="padding:24px"><span class="skel line" style="width:80%"></span><span class="skel line" style="width:92%"></span><span class="skel line" style="width:60%"></span><span class="skel block" style="margin-top:16px"></span></div>`;
       return;
     }
-    setTitle?.(`Досье · ${d.name}`);
+    setTitle?.(`Досье · ${d.name}${st.stale ? ' · данные не обновлены' : ''}`);
+    const focusTab = host.querySelector('.dr-tabs button:focus');
+    ideasView = rememberIdeas(host) ?? ideasView;
+    const backToIdeas = ui.tab === 'ideas' && ideasView;
     const tabs = `<div class="tabs dr-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${ui.tab === k ? 'on' : ''}" aria-selected="${ui.tab === k}">${l}</button>`).join('')}</div>`;
-    const content = ui.tab === 'turn' ? turnPanel(d,st) : ui.tab === 'observe' ? observe(d, selected) : ui.tab === 'ideas' ? initiatives(d) : ui.tab === 'portrait' ? tabPortrait(d, st) : ui.tab === 'money' ? tabMoney(d) : ui.tab === 'ties' ? tabTies(d) : ui.tab === 'life' ? tabLife(d) : tabChron(d, st);
+    const content = ui.tab === 'turn' ? turnPanel(d,st) : ui.tab === 'observe' ? observe(d, selected) : ui.tab === 'ideas' ? initiatives(d, !ideasView?.expanded.size) : ui.tab === 'portrait' ? tabPortrait(d, st) : ui.tab === 'money' ? tabMoney(d) : ui.tab === 'ties' ? tabTies(d) : ui.tab === 'life' ? tabLife(d) : tabChron(d, st);
     const body = host.closest('.dr-body') || host;
-    const keep = resume?.top ?? scrollRestore;
-    const expanded = resume?.expanded ?? expandedState();
-    resume = scrollRestore = null;
-    host.innerHTML = header(d) + tabs + `<div class="dr-content">${content}</div>`;
+    const expanded = backToIdeas ? ideasView.expanded : expandedState();
+    const stale = st.stale ? '<div class="notice" role="status">Не удалось обновить досье. Показаны предыдущие данные. <button class="btn sm" data-act="retry">Повторить</button></div>' : '';
+    host.innerHTML = header(d) + tabs + `<div class="dr-content">${stale}${content}</div>`;
     if (ui.tab==='turn') bindTurn(host,st,()=>{scrollRestore=body.scrollTop; render()},load);
     for (const node of host.querySelectorAll('details[data-keep]')) {
       if (expanded.has(node.dataset.keep)) node.open = expanded.get(node.dataset.keep);
     }
-    if (keep != null) body.scrollTop = keep;
+    if (backToIdeas) restoreIdeas(host, ideasView, focusTab);
+    else if (scrollRestore != null) body.scrollTop = scrollRestore;
+    scrollRestore = null;
+    const active = host.querySelector('.dr-tabs button.on');
+    const strip = active.parentElement;
+    if (active.offsetLeft + active.offsetWidth > strip.clientWidth)
+      strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+    if (focusTab) active.focus({ preventScroll: true });
     if (showSociety && !st.loading && ui.tab === 'observe') {
       showSociety = false;
       host.querySelector('.society')?.scrollIntoView({ block:'start' });
@@ -379,10 +389,20 @@ export function mountResident(host, id, { setTitle, resume } = {}) {
     if (!silent) { st.loading = true; st.err = null; render(); }
     try {
       const d = await api.resident(id); if (dead || current !== request) return;
-      st.d = d; st.err = null; cache.set(id, { d, version: R.world.version });
-    } catch (e) { if (dead || current !== request) return; if (!st.d) st.err = e.status === 404 ? 'Житель не найден.' : errText(e); }
+      if (d?.id !== id) { st.d = null; throw new Error('Сервер не передал досье этого жителя.'); }
+      st.d = d; st.err = null; st.stale = false;
+      cache.set(id, { d, version: R.world.version });
+    } catch (e) {
+      if (dead || current !== request) return;
+      cache.delete(id);
+      if (!st.d || e.status === 404) {
+        st.d = ideasView = null;
+        setTitle?.(`Досье · №${id}`);
+        st.err = e.status === 404 ? 'Житель не найден.' : errText(e);
+      } else st.stale = true;
+    }
     st.loading = false;
-    if (silent) scrollRestore = (host.closest('.dr-body') || host).scrollTop;
+    scrollRestore = silent && st.d ? host.scrollTop : null;
     render();
   };
 
@@ -408,7 +428,14 @@ export function mountResident(host, id, { setTitle, resume } = {}) {
       return;
     }
     const t = e.target.closest('[data-tab]');
-    if (t) { ui.tab = t.dataset.tab; const body = host.closest('.dr-body'); const stick = host.querySelector('.dr-tabs'); render(); if (body && stick) body.scrollTop = Math.min(body.scrollTop, host.querySelector('.dr-tabs').offsetTop); return; }
+    if (t) {
+      if (ui.tab === t.dataset.tab) return;
+      ui.tab = t.dataset.tab;
+      const restoring = ui.tab === 'ideas' && ideasView;
+      render();
+      if (!restoring) host.scrollTop = Math.min(host.scrollTop, host.querySelector('.dr-tabs').offsetTop);
+      return;
+    }
     const a = e.target.closest('[data-act]'); if (!a) return;
     const act = a.dataset.act;
     if(act==='phone')return handset(st.d);
@@ -457,7 +484,11 @@ export function mountResident(host, id, { setTitle, resume } = {}) {
     const changedWorld = seed != null && w.seed !== seed;
     seed = w.seed;
     lastDate = w.date;
-    if (changedWorld) { st.d = null; resume = null; }
+    if (changedWorld) {
+      st.d = ideasView = null;
+      st.stale = false;
+      setTitle?.(`Досье · №${id}`);
+    }
     load(!changedWorld);
   });
   const onGod = () => load(true); document.addEventListener('aiw:god-applied', onGod);

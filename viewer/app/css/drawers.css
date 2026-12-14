@@ -343,7 +343,7 @@
 .idea-body { display:grid; gap:var(--s-3); padding:0 var(--s-4) var(--s-3); }
 .idea dl { display:grid; grid-template-columns:100px minmax(0,1fr); gap:6px var(--s-3); }
 .idea dt { padding-top:1px; }
-.idea .ent { color:var(--accent-hi); max-width:100%; overflow-wrap:anywhere; }
+.idea .ent { color:var(--accent-hi); max-width:100%; overflow-wrap:anywhere; scroll-margin-top:52px; }
 .idea-stats { display:flex; flex-wrap:wrap; gap:var(--s-2); }
 .idea-meta { display:flex; flex-wrap:wrap; gap:var(--s-1) var(--s-4); }
 .idea-meta:empty { display:none; }
@@ -355,6 +355,7 @@
 .idea-stats b { display:block; font-size:var(--fs-lg); font-weight:600; color:var(--text); }
 .idea-trials { border-block:1px solid var(--line-2); }
 .idea-trials summary { padding:10px 0; color:var(--accent-hi); font-weight:550; }
+.idea-trials > .idea-meta { padding:var(--s-2) 0; }
 .idea-trials summary span { font-size:var(--fs-sm); }
 .idea-trials summary svg, .idea-trials strong { margin-left:auto; }
 .idea-trials li { padding:var(--s-2) 0; border-top:1px solid var(--line); }

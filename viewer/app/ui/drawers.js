@@ -60,6 +60,6 @@ function sync() {
   crumb.textContent = want.t === 'r' ? `Досье · №${want.id}` : `Компания · №${want.id}`;
   cur.view = (want.t === 'r' ? mountResident : mountCompany)(body, want.id, { resume, setTitle: t => { if (cur && cur.id === want.id) crumb.textContent = t; } });
   panel.classList.add('open'); scrim.classList.add('open'); document.body.classList.add('has-drawer'); panel.removeAttribute('aria-hidden');
-  setTimeout(() => panel.focus({ preventScroll: true }), 30);
+  if (!body.contains(document.activeElement)) panel.focus({ preventScroll: true });
 }
 void R;
