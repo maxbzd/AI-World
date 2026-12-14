@@ -21,18 +21,20 @@ def invoke(*args):
 class Selection(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = atlas.validate()
+        cls.catalog = atlas.validate()
+        cls.rows = cls.catalog.rows
 
     def test_merged_baseline(self):
-        self.assertEqual(105, len(self.rows))
-        self.assertEqual(43, len({r["source_id"] for r in self.rows}))
-        self.assertEqual(75, len(atlas.select(self.rows, None, 2019)))
+        self.assertEqual(107, len(self.rows))
+        self.assertEqual(45, len({r["source_id"] for r in self.rows}))
+        self.assertEqual(42, len(self.catalog.evidence))
+        self.assertEqual(76, len(atlas.select(self.rows, None, 2019)))
         original = atlas.base.validate(atlas.base.CATALOG)
         self.assertEqual(original, self.rows[:65])
 
     def test_first_of_january(self):
-        for year, counts in [(2018, [4, 0, 5, 2]), (2019, [5, 8, 8, 6]),
-                             (2020, [8, 10, 8, 7]), (2025, [10, 10, 10, 10])]:
+        for year, counts in [(2018, [5, 0, 5, 2]), (2019, [6, 8, 8, 6]),
+                             (2020, [9, 11, 8, 7]), (2025, [11, 11, 10, 10])]:
             with self.subTest(year=year):
                 visible = atlas.select(self.rows, None, year)
                 by_city = Counter(row["city"] for row in visible)
@@ -54,6 +56,57 @@ class Selection(unittest.TestCase):
         self.assertIn("задач 0", result.stdout)
         self.assertNotIn("kyiv.", result.stdout)
         self.assertNotIn("prague.", result.stdout)
+
+    def test_pool_for_every_publication_boundary(self):
+        for row in self.rows:
+            item, city, year = row["id"], row["city"], row["available_year"]
+            with self.subTest(item=item):
+                before = {r["id"] for r in atlas.select(self.rows, city, year - 1)}
+                after = {r["id"] for r in atlas.select(self.rows, city, year)}
+                self.assertNotIn(item, before)
+                self.assertIn(item, after)
+                self.assertLess(before, after)
+
+    def test_safe_json_pool(self):
+        command = ("--pool-json", "--city", "lviv", "--year", "2019")
+        result = invoke(*command)
+        self.assertEqual(0, result.returncode, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(6, len(data))
+        self.assertEqual(sorted(row["id"] for row in data), [row["id"] for row in data])
+        self.assertEqual({"lviv"}, {row["city"] for row in data})
+        self.assertTrue(all(row["available_year"] <= 2019 for row in data))
+        self.assertNotIn("lviv.hostel-quiet", result.stdout)
+        for row in data:
+            self.assertEqual({"id", "city", "topic", "available_year", "problem", "audience", "game"},
+                             set(row))
+            self.assertEqual({"visible_when", "skills", "constraints", "check"}, set(row["game"]))
+
+    def test_json_missing_city_is_empty_not_kyiv(self):
+        result = invoke("--pool-json", "--city", "lisbon", "--year", "2019")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual([], json.loads(result.stdout))
+
+    def test_json_pool_requires_both_gates(self):
+        for flag in (("--city", "prague"), ("--year", "2020"), ()):
+            result = invoke("--pool-json", *flag)
+            self.assertEqual(2, result.returncode)
+            self.assertEqual("", result.stdout)
+
+    def test_editor_evidence_separate_from_pool(self):
+        result = invoke("--inspect", "lviv.public-toilets")
+        self.assertEqual(0, result.returncode, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual("lviv-life-survey", data["source"]["id"])
+        self.assertEqual("2017-06..2017-07", data["period"])
+        self.assertEqual("2017-12", data["source"]["published"])
+        self.assertEqual("measurement", data["kind"])
+        self.assertIn("1,95", data["fact"])
+        self.assertIn("с. 16", data["locator"])
+        self.assertNotIn("game", data)
+        self.assertEqual(2, invoke("--inspect", "lviv.public-toilets", "--year", "2017").returncode)
+        self.assertEqual(2, invoke("--inspect", "lviv.public-toilets", "--pool-json").returncode)
+        self.assertEqual(1, invoke("--inspect", "kyiv.central-walk").returncode)
 
     def test_year_bounds(self):
         for year in ("0", "10000"):
@@ -144,6 +197,42 @@ class DamagedCatalog(unittest.TestCase):
                 atlas.check_dates({"basis": "data", "period": period, "checked": checked},
                                   published, self.item)
 
+    def test_data_range_must_fit_publication(self):
+        cases = [("2018", "2018-06-01"), ("2018-06", "2018-06-01"),
+                 ("2016..2018", "2018-06-01"), ("2018..2017", "2018-12-31"),
+                 ("2018-02-29..2018-03-01", "2018-06-01"), ("2018-12-31", "2018-12")]
+        for period, published in cases:
+            with self.subTest(period=period, published=published), self.assertRaises(ValueError):
+                atlas.check_dates({"period": period, "checked": "2020-01-01", "basis": "data"},
+                                  published, self.item)
+        for period, published in [("2016-02-29", "2016-03-01"), ("2017-06..2017-07", "2017-12"),
+                                  ("2018", "2018-12-31"), ("2018-11", "2018-12")]:
+            with self.subTest(period=period, published=published):
+                atlas.check_dates({"period": period, "checked": "2020-01-01", "basis": "data"},
+                                  published, self.item)
+
+    def test_report_with_month_precision_does_not_claim_month_of_measurements(self):
+        published = "2019-10"
+        meta = {"period": "2019-10", "basis": "report", "checked": "2020-01-01"}
+        atlas.check_dates(meta, published, self.item)
+        meta["basis"] = "data"
+        with self.assertRaisesRegex(ValueError, "период данных закончился"):
+            atlas.check_dates(meta, published, self.item)
+
+    def test_report_range_rejected_even_with_matching_start(self):
+        meta = self.table[self.item]
+        meta.update(period="2016-11-17..2016-11-17", basis="report")
+        with self.assertRaisesRegex(ValueError, "датой выпуска"):
+            atlas.check_dates(meta, self.sources[0]["published"], self.item)
+
+    def test_wrong_evidence_kind(self):
+        self.table[self.item]["kind"] = "certainty"
+        self.reject("тип доказательства")
+
+    def test_scope_not_empty(self):
+        self.table[self.item]["scope"] = "  "
+        self.reject("trimmed text")
+
     def test_report_not_fieldwork(self):
         meta = self.table[self.item]
         meta.update(period="2015", basis="report")
@@ -153,6 +242,29 @@ class DamagedCatalog(unittest.TestCase):
     def test_document_fragment_is_not_a_second_source(self):
         self.sources[1]["url"] = self.sources[0]["url"] + "#page=2"
         self.reject("повтор URL")
+
+    def test_url_alias_is_not_a_second_source(self):
+        source = self.sources[0]["url"]
+        alias = source.replace("www.ebrd.com", "WWW.EBRD.com:443", 1).replace("/lviv-", "/%6cviv-", 1)
+        self.sources[1]["url"] = alias + "?utm_source=test#page=2"
+        self.reject("повтор URL")
+
+    def test_keep_query_document_ids(self):
+        root = "https://example.com/file"
+        self.assertEqual(atlas.document(root + "?version=1&lang=cs"),
+                         atlas.document(root + "?lang=cs&utm_source=test&version=1"))
+        self.assertNotEqual(atlas.document(root + "?version=1"), atlas.document(root + "?version=2"))
+        self.assertNotEqual(atlas.document(root + "?id=1&id=2"), atlas.document(root + "?id=2&id=1"))
+
+    def test_same_publication_on_another_url(self):
+        original = self.sources[0]
+        self.sources[1].update(publisher=original["publisher"], title=original["title"],
+                               published=original["published"])
+        for row in self.rows:
+            if row["source_id"] == self.sources[1]["id"]:
+                row["available_year"] = int(original["published"][:4]) + 1
+                self.table[row["id"]].update(period="2016-11", basis="report")
+        self.reject("повтор названия и даты")
 
     def test_unrelated_city_added_to_source(self):
         self.sources[0]["cities"].append("prague")

@@ -71,11 +71,11 @@
       },
       "lviv.hostel-quiet": {
         "locator": "Абзац «Уже традиційно», выбор типа размещения.",
-        "fact": "В 2018 году во Львове на хостелы пришлось 28,4% ответов о размещении. Шум и режим сна не изучались."
+        "fact": "В исследовании туристов за 2018 год доля тех, кто выбрал хостел, составила 28,4%. Это не число ночёвок; шум и режим сна не изучались."
       },
       "lviv.courtyard-pin": {
         "locator": "Абзац «Серед мобільних додатків» о навигации.",
-        "fact": "В обзоре за 2018 год для Google Maps как средства ориентации во Львове указана доля свыше 90%. Число ошибок сервиса не приводится."
+        "fact": "Обзор за 2018 год называет Google Maps основным приложением для ориентации туристов. База расчёта доли свыше 90% не названа, число ошибок не приводится."
       }
     }
   },
@@ -104,7 +104,7 @@
     "cities": [
       "prague"
     ],
-    "publisher": "Český statistický úřad, Krajská správa ČSÚ v hl. m. Praze",
+    "publisher": "Český statistický úřad",
     "title": "Čísla z první ruky za rok 2017: Praha (330122-18)",
     "published": "2018-06-29",
     "url": "https://csu.gov.cz/docs/107508/8b92cba1-00b5-7e43-71bd-481790ac6112/33012218c.pdf?version=1.0",
@@ -368,14 +368,14 @@
     "cities": [
       "tbilisi"
     ],
-    "publisher": "UNICEF Georgia",
-    "title": "UNICEF and National Assessment and Examination Centre complete an assessment of quality of pre-school programmes in Georgia",
-    "published": "2018-06-25",
-    "url": "https://www.unicef.org/georgia/press-releases/unicef-and-national-assessment-and-examination-centre-complete-assessment-quality",
+    "publisher": "UNICEF Georgia / National Assessment and Examination Centre",
+    "title": "Study on Quality of Early Childhood Education and Care in Georgia (summary)",
+    "published": "2018-06",
+    "url": "https://www.unicef.org/georgia/media/1236/file/Preschool%20Quality%20Study.pdf#page=6",
     "evidence": {
       "tbilisi.circle-time": {
-        "locator": "Список проблем, пункт «Number of children per classroom», пример Tbilisi.",
-        "fact": "В опубликованной в июне 2018 года оценке на группу в Тбилиси приходилось в среднем 39 детей, в некоторых группах до 60. Сроки полевого сбора в сообщении не указаны."
+        "locator": "Печатная с. 6, §1 Accessibility → Enrolment, абзац о Tbilisi; методология на с. 5.",
+        "fact": "В опубликованной в июне 2018 года оценке государственных дошкольных услуг для группы в Тбилиси указано в среднем 39 детей, в отдельных группах до 60. Резюме не уточняет период полевого этапа."
       }
     }
   },
@@ -444,6 +444,38 @@
       "tbilisi.driver-course": {
         "locator": "Promoting women’s inclusion and safety, абзац «The bus extension project».",
         "fact": "По описанию ЕБРР от июля 2024 года проект расширения автобусной сети предусматривал обучение для привлечения женщин к работе водителями. Итог найма не указан."
+      }
+    }
+  },
+  {
+    "id": "lviv-life-survey",
+    "cities": [
+      "lviv"
+    ],
+    "publisher": "Комунальна установа «Інститут міста» / Соціологічна агенція «Фама»",
+    "title": "Якість життя у Львові. Соціальний моніторинг 2017",
+    "published": "2017-12",
+    "url": "https://api.city-institute.org/uploads/Yakist_zhittya_2017_stisnuto_b1fbb94938.pdf",
+    "evidence": {
+      "lviv.public-toilets": {
+        "locator": "Печатная с. 16, раздел «Благоустрій, екологія та екологічна свідомість»; сроки — с. 80, «ІІ. Процес збору даних».",
+        "fact": "В львовском опросе июня–июля 2017 года состояние и наличие общественных уборных получило 1,95 из 5. Это субъективная оценка, не подсчёт действующих адресов."
+      }
+    }
+  },
+  {
+    "id": "prague-waste-report",
+    "cities": [
+      "prague"
+    ],
+    "publisher": "Hlavní město Praha / ISES, s.r.o.",
+    "title": "Vyhodnocení plnění Plánu odpadového hospodářství hlavního města Prahy za rok 2018",
+    "published": "2019-10",
+    "url": "https://praha.eu/documents/d/odpady/vyhodnoceni_poh_hm_praha_za_2018_3056787#page=53",
+    "evidence": {
+      "prague.electronics-return": {
+        "locator": "Печатная с. 52 (лист 53 PDF), раздел 5 «Závěry a doporučení», абзац «Plněny jsou cíle» о приёмных дворах.",
+        "fact": "В выводах октябрьского отчёта 2019 года в Праге указаны 20 городских и 3 районных приёмных двора в системе возврата использованной электротехники. Даты подключения и условия приёма каждого двора не приведены."
       }
     }
   }
