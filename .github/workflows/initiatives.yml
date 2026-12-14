@@ -1,0 +1,17 @@
+name: Initiative checks
+on:
+  push:
+    branches: [ai/initiatives-v1, 'ai/initiatives-v1-*']
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo test --locked -p aiworld-core --test initiatives
+      - run: cargo test --locked -p aiworld-core --lib --test personal
+      - run: cargo check --locked --workspace
