@@ -1,0 +1,396 @@
+--- a/viewer/app/pages/stats.js
++++ b/viewer/app/pages/stats.js
+@@ -1,77 +1,207 @@
+-// СТАТИСТИКА: сводные карточки мира (порт из stats.js) на диаграммах дизайн-системы.
+-import { esc, nf, nd, pct, uah, uahc, clamp, ruDate, plural } from '../core/util.js';
+-import { icon } from '../ui/icons.js';
++// The world at a date. Data are the game's actual aggregates, not a historical series.
++import { esc, nf, nd, pct, uahc, clamp, ruDate, count, ls } from '../core/util.js';
+ import { R } from '../core/store.js';
+ import { cityName, countryName, distName, archName, langName, BODY } from '../core/dict.js';
+-import { hbars, donut, legend, PALETTE } from '../charts/svg.js';
+-import { pageHead, errorBox, skeletonBlock, createPage } from '../ui/kit.js';
++import { errorBox, skeletonBlock, createPage } from '../ui/kit.js';
++import { href } from '../core/router.js';
+ 
+-const kpi = (v, l, c = '') => `<div><b class="${c}">${v}</b><small>${l}</small></div>`;
+-const LOVE_ST = [['single', 'Не в отношениях', '#6fa8e0'], ['dating', 'В отношениях', '#e8688f'], ['married', 'В браке', '#e7b552'], ['divorced', 'В разводе', '#b58ce6'], ['widowed', 'Вдовы и вдовцы', '#8a93a6']];
+-function loveCard(l) {
+-  const items = LOVE_ST.map(([k, label, color]) => ({ label, value: l[k] || 0, color }));
+-  const adults = items.reduce((a, x) => a + x.value, 0);
+-  return `<div class="card"><div class="card-b"><div class="row" style="justify-content:space-between"><h3><span class="love-ico">${icon('love')}</span>Любовь и семья</h3><span class="dim">${nf(adults)} ${plural(adults, 'взрослый', 'взрослых', 'взрослых')}</span></div>
+-    <div class="lv-stat">${donut(items, { size: 124, thick: 16, center: { value: nf(l.couples), label: plural(l.couples, 'пара', 'пары', 'пар') } })}<div class="grow">${legend(items)}</div></div>
+-    <div class="ws-kpis" style="grid-template-columns:repeat(2,1fr)">${kpi(nf(l.couples), 'пар сейчас', 'love')}${kpi(nf(l.marriages_total), 'браков заключено', 'gold')}${kpi(nf(l.breakups_total), 'расставаний', l.breakups_total ? 'neg' : '')}${kpi(nf(l.intimacy_total), 'близостей всего')}</div></div></div>`;
+-}
+-function familyCard(s) {
+-  const l = s.love, p = s.population, kids = l.children ?? 0, exp = l.expecting ?? 0;
+-  const news = R.news.value?.items;
+-  const births = news ? news.filter(i => i.kind === 'family' && i.icon === '👶').length : null;
+-  const adults = Math.max(0, p.alive - kids);
+-  const items = [{ label: 'Взрослые', value: adults, color: '#6fa8e0' }, { label: 'Дети до 18', value: kids, color: '#ee9a62' }];
+-  return `<div class="card"><div class="card-b"><div class="row" style="justify-content:space-between"><h3><span class="fam-ico">${icon('heart')}</span>Семья и демография</h3><span class="dim">${nf(p.alive)} ${plural(p.alive, 'живой', 'живых', 'живых')}</span></div>
+-    <div class="lv-stat">${donut(items, { size: 124, thick: 16, center: { value: pct(p.alive ? kids / p.alive : 0, 0), label: 'дети' } })}<div class="grow">${legend(items)}</div></div>
+-    <div class="ws-kpis" style="grid-template-columns:repeat(2,1fr)">${kpi(nf(kids), plural(kids, 'ребёнок до 18', 'ребёнка до 18', 'детей до 18'), 'gold')}${kpi(nf(exp), exp === 1 ? 'ждёт ребёнка' : 'ждут ребёнка', exp ? 'love' : '')}${kpi(births == null ? '…' : nf(births), 'рождений в новостях')}${kpi(nf(l.married), 'в браке')}</div></div></div>`;
+-}
+-const toItems = (map, label = k => k, color) => Object.entries(map || {}).sort((a, b) => b[1] - a[1]).map(([k, v], i) => ({ label: label(k), value: v, color: color || PALETTE[i % PALETTE.length] }));
++const SCREENS = [
++  ['people','Население','Кто живёт в мире'],
++  ['places','География','Где живут жители'],
++  ['money','Экономика','Работа и капитал'],
++  ['family','Семья','Из чего складываются семьи'],
++  ['body','Самочувствие','Как себя чувствуют жители'],
++  ['talk','Общение','Языки и общение'],
++];
++// Engraved marks identify the six topics without adding new instructions or decorative assets.
++const MARK = {
++  people:'M22 53v-7a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v7M13 51v-4a6 6 0 0 1 5-6m33 10v-4a6 6 0 0 0-5-6M27 27a5 5 0 1 0 10 0 5 5 0 1 0-10 0m-15 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0m32 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
++  places:'M11 32h42M32 11v42m-16-32c9 4 23 4 32 0m-32 22c9-4 23-4 32 0M32 11a13 21 0 1 1 0 42 13 21 0 1 1 0-42m0 0a21 21 0 1 1 0 42 21 21 0 1 1 0-42',
++  money:'M13 22h38M13 42h38m-32-7V18m13 14V13m13 22V19m-26 30v-5m13 8v-9m13 5v-5',
++  family:'M29 26a10 10 0 1 0-20 0c0 12 20 23 23 25 3-2 23-13 23-25a10 10 0 1 0-20 0M24 35h16',
++  body:'M9 34h14l4-13 8 23 5-10h15',
++  talk:'M11 19h33v21H26l-8 7v-7h-7zm38 9h4v21h-6v5l-6-5H28v-4m-9-18h16m-16 6h11',
++};
++const seal = k => `<div class="cs-seal" aria-hidden="true"><svg viewBox="0 0 104 104" focusable="false"><circle cx="52" cy="52" r="50" fill="none"/><circle cx="52" cy="52" r="36" fill="none" stroke-dasharray="1 3"/><path d="${MARK[k]}" transform="translate(20 20)" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
++const peopleCount = n => count(n,'человек','человека','человек');
++const AGE = ['0–17','18–29','30–44','45–59','60–74','75+'];
++const LOVE = [['single','Не в отношениях'],['dating','В отношениях'],['married','В браке'],['divorced','В разводе'],['widowed','Вдовы и вдовцы']];
++const fmt = (v,f=nf) => Number.isFinite(v) ? f(v) : '—';
++const metric = (v,l) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`;
++const number = (v,l) => metric(fmt(v),l);
++const money = (v,l) => metric(fmt(v,uahc),l);
++const metrics = (...entries) => `<dl class="cs-metrics">${entries.join('')}</dl>`;
++const section = (title,body,sub='',str='') => `<section class="cs-section ${str}"><h3>${esc(title)}</h3>${sub ? `<p class="cs-note">${esc(sub)}</p>`:''}${body}</section>`;
++const link = (page,label) => `<a class="btn sm cs-link" href="${href(page)}">${esc(label)} <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8h9m-4-4 4 4-4 4"/></svg></a>`;
++const empty = (text='Для этой выборки пока нет записей.') => `<p class="cs-empty">${esc(text)}</p>`;
++const method = (title,plain) => `<details class="cs-explain"><summary>${esc(title)}</summary><p>${esc(plain)}</p></details>`;
++const entries = (obj,label=k=>k) => Object.entries(obj||{}).filter(([,n])=>Number.isFinite(n)).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[label(k),n]);
++function shareBar(rows, limit=100) {
++  return `<div class="cs-strip" aria-hidden="true">${rows.map(([_,x],i)=>x>0?`<i class="cs-color-${i%6}" style="--w:${clamp(x/limit,0,1)*100}%"></i>`:'').join('')}</div>`;
++}
++function bars(rows,{denom=null,scale=null,tone='gold',compact=8,categorical=false,fmtLabel=n=>nf(n)}={}) {
++  if (!rows.length) return empty();
++  const maximum = Number.isFinite(scale) && scale>0 ? scale : Math.max(1,...rows.map(([,n])=>n));
++  const one = ([label,n],i)=>`<li${categorical?' class="cs-color-'+i%6+'"':''}><span>${esc(label)}</span><i class="cs-bar-bg" aria-hidden="true"><i style="--w:${clamp(n/maximum,0,1)*100}%"></i></i>
++    <b>${esc(fmtLabel(n))}</b>${Number.isFinite(denom)&&denom>0 ? `<small>${pct(n/denom,1)}</small>` : ''}</li>`;
++  const list = a=>`<ol class="cs-bars ${tone}" data-share="${Boolean(denom)}">${a.map(one).join('')}</ol>`;
++  return list(rows.slice(0,compact)) + (rows.length>compact ?
++    `<details class="cs-explain cs-rest"><summary>Ещё ${rows.length-compact}</summary>${list(rows.slice(compact))}</details>`:'');
++}
++function about(s,k) {
++  const p=s.population||{}, w=s.wealth||{}, inc=s.income||{}, l=s.love||{}, m=s.migration||{}, so=s.social||{}, wb=s.wellbeing||{};
++  const n=p.alive, total=Number.isFinite(p.dead)&&Number.isFinite(n)?p.dead+n:null, cityKeys=entries(p.by_city,cityName);
++  if (k==='people') return {label:'Живых жителей',value:fmt(n),facts:[
++       Number.isFinite(total)?`${peopleCount(total)} в истории мира`:'',Number.isFinite(n)&&n>0&&Number.isFinite(p.mean_age)?`Средний возраст ${nd(p.mean_age,1)}`:''],
++       note:'Группы по возрасту и полу учитывают только живых. Полная численность включает умерших.',cta:link('people','Каталог жителей')};
++  if (k==='places') return {label:'Города с жителями',value:fmt(p.by_city?cityKeys.length:null),facts:[
++    cityKeys[0] ? `${esc(cityKeys[0][0])} · ${peopleCount(cityKeys[0][1])}`:'', Number.isFinite(m.abroad)?`${peopleCount(m.abroad)} не в домашнем городе`:''],
++    note:'Место проживания не равно гражданству. «Не в домашнем городе» не означает выезд за границу.',cta:link('planet','Открыть планету')};
++  if (k==='money') return {label:'Медианный капитал',value:n?fmt(w.median_uah,uahc):'—',facts:[
++    Number.isFinite(inc.workers)?`${count(inc.workers,'житель','жителя','жителей')} 18–64 лет`:'', Number.isFinite(s.usd_rate)?`Курс в игре ${nd(s.usd_rate,2)} ₴/$`:''],
++    note:'Капитал включает активы, зарплата относится к работе. Медиана показывает центр распределения, а не общий капитал.',cta:link('rankings','Сравнить жителей')};
++  if (k==='family') return {label:'Пары сейчас',value:fmt(l.couples),facts:[Number.isFinite(l.children)?`${count(l.children,'ребёнок','ребёнка','детей')} до 18 лет`:'',Number.isFinite(l.expecting)?`${nf(l.expecting)} ожидают ребёнка`:''],
++    note:'Число нынешних пар и число событий в истории — разные показатели.',cta:link('news','Открыть новости')};
++  if (k==='body') return {label:'Среднее настроение',value:n?fmt(wb.mood,x=>nd(x,0))+' / 100':'—',facts:[Number.isFinite(n)?`В выборке: ${peopleCount(n)}`:''],
++    note:'Здесь средние значения по живым, а не оценка конкретного человека.',cta:link('people','Найти жителя')};
++  return {label:'Сообщения',value:fmt(so.messages_total),facts:[Number.isFinite(so.posts_total)?`${count(so.posts_total,'публикация','публикации','публикаций')}`:'',s.languages?`${count(Object.keys(s.languages).length,'язык','языка','языков')} с уровнем от 50%`:''],
++    note:'Счётчики суммируются у живущих. Один человек может знать несколько языков.',cta:link('social','Открыть соцсеть')};
++}
++function body(s,k) {
++  const p=s.population||{}, w=s.wealth||{}, inc=s.income||{}, b=s.business||{}, l=s.love, m=s.migration||{}, so=s.social||{}, wb=s.wellbeing||{};
++  const n=p.alive;
++  if (k==='people') {
++    const sex = entries(p.by_sex,q=>({Female:'Женщины',female:'Женщины',Male:'Мужчины',male:'Мужчины'})[q]||q);
++    const age = AGE.map(k=>[k,p.by_age?.[k]||0]);
++    const high = Math.max(1,...age.map(([,v])=>v));
++    const shape = n ? `<ol class="cs-age">${age.map(([a,v])=>`<li><b>${fmt(v)}</b><div><i style="--v:${clamp(v/high,0,1)*100}%"></i></div><span>${a}</span></li>`).join('')}</ol>` : empty('Нет жителей в выборке.');
++    return section('Возраст',shape,'Число живых по возрастным группам.','cs-wide') +
++      section('Состав',n?shareBar(sex,n)+bars(sex,{denom:n,scale:n,tone:'blue',categorical:true}):empty(),'Доля от живого населения.') +
++      section('Всего в мире',metrics(number(p.alive,'живых'),number(p.dead,'умерших'),metric(n?fmt(p.mean_age,v=>nd(v,1)):'—','средний возраст живых')),'Данные по умершим не входят в график возраста.');
++  }
++  if (k==='places') return section('Города',bars(entries(p.by_city,cityName),{denom:n,scale:n,tone:'gold'}),'Доля живых жителей по текущему месту.') +
++    section('Страны проживания',bars(entries(p.by_country,countryName),{denom:n,scale:n,tone:'blue'}),'Где находятся жители, независимо от паспорта.') +
++    section('Гражданство',bars(entries(p.by_citizenship,countryName),{denom:n,scale:n,tone:'plum'}),'По стране гражданства, а не по месту проживания.') +
++    section('Районы',bars(entries(p.by_district,distName),{denom:n,scale:n,tone:'green'}),'Учитываются названия районов из мира.') +
++    section('Поездки и переезды',metrics(number(m.abroad,'не в домашнем городе'),number(m.with_permit,'с ВНЖ'),number(m.foreign_citizens,'гражданство не Украины'),number(m.trips_total,'поездок'),number(m.moves_total,'переездов'),number(m.deportations,'депортаций')),'Накопленные счётчики поездок относятся к живущим.','cs-wide');
++  if (k==='money') {
++    const axis=[w.p10_uah,w.median_uah,w.mean_uah,w.p90_uah];
++    const lo = Math.min(0,...axis.filter(Number.isFinite)), hi=Math.max(1,...axis.filter(Number.isFinite));
++    const x=v=>clamp((v-lo)/(hi-lo),0,1)*100;
++    const range=n&&axis.every(Number.isFinite)?`<div class="cs-axis" aria-hidden="true"><span> ${esc(uahc(lo))}</span><div>
++      <i style="--lo:${x(axis[0])}%;--width:${Math.max(0,x(axis[3])-x(axis[0]))}%"></i>
++      <b style="--x:${x(axis[1])}%"></b><em style="--x:${x(axis[2])}%"></em></div><span>${esc(uahc(hi))}</span></div>`:'';
++    const decile = Number.isFinite(n) && n>0 ? Math.max(1,Math.floor(n/10)) : null;
++    // The engine uses max(total, 1) for shares and returns a placeholder Gini at non-positive wealth.
++    const concentration = n>0 && w.total_uah>=1;
++    const validGini = n>1 && w.total_uah>0;
++    return section('Распределение капитала',range+metrics(
++      metric(n?fmt(w.p10_uah,uahc):'—','граница нижних 10%'),
++      metric(n?fmt(w.median_uah,uahc):'—','медиана · центр выборки'),
++      metric(n?fmt(w.mean_uah,uahc):'—','средний капитал'),
++      metric(n?fmt(w.p90_uah,uahc):'—','граница верхних 10%')
++    )+method('Как читать шкалу','Подсвеченный отрезок между границами нижних и верхних 10%. Светлая метка показывает медиану, золотая — среднее. Это сравнение распределения, а не изменение по дням.'),'Наличные и вклады, оценки жилья и бизнеса за вычетом кредитов. В гривнах.','cs-wide') +
++    section('Кому принадлежит капитал',metrics(
++      money(w.total_uah,'весь капитал'),metric(validGini?fmt(w.gini,v=>nd(v,2)):'—','индекс Джини'),
++      metric(concentration?fmt(w.top1_share,v=>pct(v,0)):'—','доля самого богатого'),
++      metric(concentration?fmt(w.top10pct_share,v=>pct(v,0)):'—',decile===1?'верхняя группа: 1 житель':decile?'верхняя группа: '+nf(decile)+' чел.':'верхняя группа'),
++      number(w.in_debt,'с отрицательными наличными')
++    ),concentration?'В верхней группе 10% выборки с округлением вниз, но не менее одного человека.':'Для долей нужен общий капитал не ниже 1 гривны.') +
++    section('Работа и зарплаты',metrics(
++      metric(n?fmt(inc.median_wage_uah,uahc):'—','медианная зарплата'),metric(n?fmt(inc.p90_wage_uah,uahc):'—','граница верхних 10% зарплат'),
++      number(inc.workers,'жителей 18–64 лет'),metric(inc.workers?fmt(inc.jobless_share,v=>pct(v,1)):'—','без работы в этой группе')
++    ),'Зарплаты рассчитаны по всем живым, включая нулевые. Без работы: нет профессии и работодателя.') +
++    section('Бизнес',metrics(number(b.open,'открыто'),number(b.closed,'закрыто'),number(b.staff,'сотрудников'),money(b.total_value_uah,'стоимость открытых'))+bars(entries(b.by_archetype,archName),{tone:'gold'}),'Распределение по отраслям учитывает открытые компании.','cs-wide');
++  }
++  if (k==='family') {
++    if (!l) return section('Семьи',empty(),'','cs-wide');
++    const status=LOVE.map(([k,label])=>[label,l[k]]).filter(([,v])=>Number.isFinite(v));
++    const sum=status.reduce((n,[,x])=>n+x,0);
++    const news=R.news.error?null:R.news.value?.items;
++    const births=Array.isArray(news)?news.filter(x=>x.kind==='family' && x.icon==='👶').length:null;
++    const generations=Number.isFinite(n)&&Number.isFinite(l.children)?[['Дети до 18',l.children],['Взрослые',Math.max(0,n-l.children)]]:[];
++    return section('Семейное положение',sum?shareBar(status,sum)+bars(status,{denom:sum,scale:sum,tone:'plum',categorical:true}):empty(),'Включены жители с перечисленными статусами, одиночки учитываются с 18 лет.') +
++    section('Дети и новые семьи',(n&&generations.length?shareBar(generations,n)+bars(generations,{denom:n,scale:n,tone:'plum',categorical:true}):'')+
++      metrics(number(l.expecting,'ожидают ребёнка'),number(l.married,'в браке'),number(births,'рождений в полученной сводке'))+
++      method('Как считаются рождения','Это только события в последней полученной сводке. Прочерк означает, что сводка ещё не получена.'),'Доля детей и взрослых среди всех живых.') +
++    section('Состояние и накопленные события',metrics(number(l.couples,'пар сейчас'),number(l.marriages_total,'браков заключено'),number(l.breakups_total,'расставаний'),number(l.intimacy_total,'случаев близости')),'Счётчики событий, не прогноз.','cs-wide');
++  }
++  if (k==='body') return section('Оценки состояния',n?bars(BODY.filter(([k])=>Number.isFinite(wb[k])).map(([k,l])=>[l,wb[k]]),{scale:100,tone:'green',fmtLabel:v=>nd(v,1)+' / 100'}):empty('Нет живых жителей для расчёта средних.'),'Одна шкала 0–100 для сравнения показателей.','cs-wide') +
++    section('Размер выборки',metrics(number(n,'живых жителей')),'Средние не означают, что любой отдельный житель чувствует себя так же.','cs-wide');
++  return section('Итоги общения',metrics(number(so.followers_total,'подписчиков суммарно'),number(so.posts_total,'публикаций'),number(so.likes_total,'отметок «нравится»'),number(so.messages_total,'сообщений')),'Суммы по живущим. Подписчики не обязательно уникальны.') +
++    section('Языки',bars(entries(s.languages,langName),{scale:n,tone:'blue'}),'Уровень владения не ниже 50%. Один человек может знать несколько языков.');
++}
+ 
+ export default function mount(host) {
+-  const page = createPage(host);
++  const p=createPage(host);
++  if (!document.getElementById('census-style')) {
++    const link=document.createElement('link');
++    link.id='census-style';link.rel='stylesheet';link.href=new URL('../css/census.css',import.meta.url);
++    document.head.append(link);
++  }
++  let category=ls.get('census-view','people'), entered=false, returningRetry=false;
++  const accordionKey = el => el.closest('.cs-section')?.querySelector('h3')?.textContent + '/' + el.querySelector('summary')?.textContent;
++  const heading = (date, caption) => `<header class="cs-head">
++    <div><span>СВОДКА МИРА${date?' / '+esc(ruDate(date)):''}</span><h1>Статистика мира</h1></div><p>${caption}</p>
++  </header>`;
++  const scrollView = host.closest('#view');
++  if (!SCREENS.some(x=>x[0]===category)) category='people';
+   function render() {
+-    const s = R.stats.value;
+-    if (!s) { host.innerHTML = `<div class="page">${pageHead('Статистика', 'Загружаю…')}${R.stats.error ? errorBox(R.stats, 'статистику') : skeletonBlock(300)}</div>`; return; }
+-    const p = s.population, w = s.wealth, inc = s.income, b = s.business, m = s.migration, so = s.social, wb = s.wellbeing;
+-    const SEX = { Female: ['Женщины', '#ee8aa8'], female: ['Женщины', '#ee8aa8'], Male: ['Мужчины', '#6fa8e0'], male: ['Мужчины', '#6fa8e0'] };
+-    const sexItems = Object.entries(p.by_sex || {}).map(([k, v]) => ({ label: (SEX[k] || [k])[0], value: v, color: (SEX[k] || [0, '#8a93a6'])[1] }));
+-    const ageOrder = Object.keys(p.by_age || {});
+-    const ageItems = ageOrder.map(k => ({ label: k, value: p.by_age[k], color: '#6fa8e0' }));
+-    const maxW = Math.max(w.p90_uah, w.mean_uah, w.median_uah, 1) * 1.05, minW = Math.min(0, w.p10_uah);
+-    const pos = v => clamp((v - minW) / (maxW - minW)) * 100;
+-    host.innerHTML = `<div class="page">
+-      ${pageHead('Статистика мира', `Агрегаты по всем жителям · данные на <b>${ruDate(s.date)}</b> · курс ${nd(s.usd_rate, 2)} ₴/$`)}
+-      <div class="ws-grid">
+-        <div class="card"><div class="card-b"><div class="row" style="justify-content:space-between"><h3>Население</h3><span class="dim">${nf(p.alive + p.dead)} всего</span></div>
+-          <div class="ws-kpis">${kpi(nf(p.alive), 'живых', 'pos')}${kpi(nf(p.dead), 'умерших', p.dead ? 'neg' : '')}${kpi(nd(p.mean_age, 1), 'средний возраст')}</div>
+-          <div class="row" style="gap:var(--s-5);align-items:center;margin:var(--s-3) 0">${donut(sexItems, { size: 116, thick: 15, center: { value: nf(p.alive + p.dead), label: 'жителей' } })}<div class="grow">${legend(sexItems)}</div></div>
+-          <h3 style="font-size:var(--fs-sm);color:var(--text-2);margin:var(--s-4) 0 var(--s-2)">По возрасту</h3>${hbars(ageItems, { color: '#6fa8e0' })}</div></div>
+-        <div class="card"><div class="card-b"><h3 style="margin-bottom:var(--s-3)">География</h3>
+-          <div class="lbl" style="margin-top:0">По городам</div>${hbars(toItems(p.by_city, cityName, '#49c68f'))}
+-          <div class="lbl" style="margin-top:var(--s-4)">По странам проживания</div>${hbars(toItems(p.by_country, countryName, '#62cfd6'))}
+-          <div class="lbl" style="margin-top:var(--s-4)">Гражданство</div>${hbars(toItems(p.by_citizenship, countryName, '#b58ce6'))}</div></div>
+-        <div class="card"><div class="card-b"><h3 style="margin-bottom:var(--s-3)">По районам</h3>${hbars(toItems(p.by_district, distName, '#e7b552'))}</div></div>
+-        <div class="card wide"><div class="card-b"><div class="row" style="justify-content:space-between"><h3>Богатство</h3><span class="dim">чистый капитал жителей</span></div>
+-          <div class="ws-kpis">${kpi(nd(w.gini, 2), 'индекс Джини', w.gini > 0.5 ? 'neg' : 'gold')}${kpi(uahc(w.median_uah), 'медиана', 'gold')}${kpi(uahc(w.mean_uah), 'среднее')}${kpi(pct(w.top1_share, 0), 'доля топ-1%', 'neg')}${kpi(pct(w.top10pct_share, 0), 'доля топ-10%', 'neg')}${kpi(nf(w.in_debt), 'в долгах', w.in_debt ? 'neg' : '')}${kpi(uahc(w.total_uah), 'всего в мире')}</div>
+-          <div class="rangebar"><div class="tr"></div><div class="rg" style="left:${pos(w.p10_uah)}%;width:${pos(w.p90_uah) - pos(w.p10_uah)}%"></div>
+-            <div class="pt" style="left:${pos(w.p10_uah)}%"><u>p10</u><s>${uahc(w.p10_uah)}</s></div>
+-            <div class="pt" style="left:${pos(w.median_uah)}%"><u>медиана</u><s>${uahc(w.median_uah)}</s></div>
+-            <div class="pt mean" style="left:${pos(w.mean_uah)}%;background:var(--accent)"><u>среднее</u></div>
+-            <div class="pt" style="left:${pos(w.p90_uah)}%"><u>p90</u><s>${uahc(w.p90_uah)}</s></div></div>
+-          <div class="dim" style="font-size:12px">Шкала от p10 до p90; золотая метка — среднее. Чем дальше среднее от медианы, тем сильнее неравенство.</div></div></div>
+-        <div class="card"><div class="card-b"><h3>Работа</h3><div class="ws-kpis">${kpi(uahc(inc.median_wage_uah), 'медианная зарплата', 'gold')}${kpi(uahc(inc.p90_wage_uah), 'зарплата p90')}${kpi(nf(inc.workers), 'работают')}${kpi(pct(inc.jobless_share, 1), 'безработица', inc.jobless_share > 0.1 ? 'neg' : 'pos')}</div></div></div>
+-        <div class="card"><div class="card-b"><h3>Бизнес</h3><div class="ws-kpis">${kpi(nf(b.open), 'открыто', 'pos')}${kpi(nf(b.closed), 'закрыто', b.closed ? 'neg' : '')}${kpi(nf(b.staff), 'сотрудников')}${kpi(uahc(b.total_value_uah), 'стоимость всего', 'gold')}</div>
+-          <div class="lbl">По отраслям</div>${hbars(toItems(b.by_archetype, archName, '#e7b552'))}</div></div>
+-        ${s.love ? loveCard(s.love) : ''}
+-        ${s.love && s.love.children != null ? familyCard(s) : ''}
+-        <div class="card"><div class="card-b"><h3>Миграция</h3><div class="ws-kpis">${kpi(nf(m.abroad), 'за границей', 'gold')}${kpi(nf(m.with_permit), 'с ВНЖ')}${kpi(nf(m.foreign_citizens), 'иностранцев')}${kpi(nf(m.trips_total), 'поездок')}${kpi(nf(m.moves_total), 'переездов')}${kpi(nf(m.deportations), 'депортаций', m.deportations ? 'neg' : '')}</div></div></div>
+-        <div class="card"><div class="card-b"><h3>Соцсеть</h3><div class="ws-kpis">${kpi(nf(so.followers_total), 'подписчиков', 'gold')}${kpi(nf(so.posts_total), 'постов')}${kpi(nf(so.likes_total), 'лайков')}${kpi(nf(so.messages_total), 'сообщений')}</div></div></div>
+-        <div class="card"><div class="card-b"><h3>Самочувствие <span class="dim" style="font-weight:400;font-size:12px">среднее по живым</span></h3><div style="margin-top:var(--s-3)">${hbars(BODY.filter(x => wb[x[0]] != null).map(([k, l, c]) => ({ label: l, value: wb[k], color: c, fmt: nd(wb[k], 0) })), { fmt: v => nd(v, 0) })}</div></div></div>
+-        <div class="card"><div class="card-b"><h3>Языки <span class="dim" style="font-weight:400;font-size:12px">носителей и знающих</span></h3><div style="margin-top:var(--s-3)">${hbars(toItems(s.languages, langName, '#62cfd6'), { max: 12 })}</div></div></div>
++    const s=R.stats.value;
++    const focused=host.querySelector(':focus');
++    const tab=focused?.dataset.csTab;
++    const detailsKey=focused?.matches('summary')?accordionKey(focused.parentElement):null;
++    if (focused?.matches('[data-retry="stats"]')) returningRetry=true;
++    const ctaFocused=focused?.matches('.cs-link');
++    if (!s) {
++      host.innerHTML=`<div class="page census">${heading(null,R.stats.error?'Данные пока недоступны.':'Запрашиваем снимок мира…')}${R.stats.error?'<div role="status">'+errorBox(R.stats,'статистику')+'</div>':skeletonBlock(250)}</div>`;
++      if (returningRetry && R.stats.error && document.activeElement===document.body) {
++        host.querySelector('[data-retry="stats"]')?.focus({preventScroll:true}); returningRetry=false;
++      }
++      return;
++    }
++    const keep=new Set([...host.querySelectorAll('details[open]')].map(accordionKey));
++    const index=Math.max(0,SCREENS.findIndex(x=>x[0]===category)), ctr=about(s,category);
++    host.innerHTML=`<div class="page census">
++      ${heading(s.date,'Расселение, экономика и жизнь людей <b>на дату снимка</b>.')}
++      ${R.stats.error?`<div class="cs-stale" role="status">Показываем последний полученный снимок. <button class="btn sm" data-retry="stats">Повторить запрос</button></div>`:''}
++      <nav class="cs-tabs" role="tablist" aria-label="Разделы статистики">${SCREENS.map(([k,t])=>`<button class="btn sm" type="button" role="tab" id="cs-tab-${k}" aria-controls="cs-panel" aria-selected="${k===category}" tabindex="${k===category?0:-1}" data-cs-tab="${k}">${t}</button>`).join('')}</nav>
++      <div id="cs-panel" class="${entered?'cs-enter':''}" role="tabpanel" aria-labelledby="cs-tab-${category}">
++        <article class="cs-cover ${category}">
++          ${seal(category)}<div class="cs-main-value"><div><small>${String(index+1).padStart(2,'0')} / ${SCREENS.length}</small><span>${esc(ctr.label)}</span></div><b>${esc(ctr.value)}</b></div>
++          <div class="cs-context"><h2>${SCREENS[index][2]}</h2><p>${esc(ctr.note)}</p><div>${ctr.facts.filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</div></div>
++          <div class="cs-rule-actions">${ctr.cta}</div>
++        </article>
++        <div class="cs-grid">${body(s,category)}</div>
+       </div></div>`;
+-  }
+-  page.watch([R.stats, R.news], render);
+-  R.stats.ensure(); R.news.ensure();
+-  return page;
+-}
+-void esc; void uah;
++    entered=false;
++    for (const x of host.querySelectorAll('details')) {
++      if (keep.has(accordionKey(x))) x.open=true;
++      if (detailsKey && detailsKey===accordionKey(x)) x.querySelector('summary')?.focus({preventScroll:true});
++    }
++    if (ctaFocused) host.querySelector('.cs-link')?.focus({preventScroll:true});
++    if (returningRetry) {
++      if (document.activeElement===document.body) host.querySelector('[data-retry="stats"],[role=tab][aria-selected=true]')?.focus({preventScroll:true});
++      returningRetry=false;
++    }
++    if (tab) host.querySelector('[data-cs-tab="'+tab+'"]')?.focus({preventScroll:true});
++  }
++  p.on(host,'click',e=>{
++    const val=e.target.closest('[data-cs-tab]')?.dataset.csTab;
++    if (!val || val===category) return;
++    category=val;ls.set('census-view',category);entered=true;
++    render();
++    if (scrollView) scrollView.scrollTop=0;
++    host.querySelector('[data-cs-tab="'+category+'"]')?.focus({preventScroll:true});
++  });
++  p.on(host,'keydown',e=>{
++    const a=e.target.closest('[data-cs-tab]');if(!a||!['Home','End','ArrowLeft','ArrowRight'].includes(e.key))return;
++    const group=[...host.querySelectorAll('[data-cs-tab]')],i=group.indexOf(a),n=group.length;
++    const j={Home:0,End:n-1,ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n}[e.key];
++    e.preventDefault();group[j]?.focus();
++  });
++  p.watch([R.stats,R.news],render);
++  R.stats.ensure();R.news.ensure();
++  return p;
++}
++
+--- /dev/null
++++ b/viewer/app/css/census.css
+@@ -0,0 +1,113 @@
++/* A statistical atlas: one snapshot, a choice of questions, no invented history. */
++.census {
++ --cs-bg:#151829;--cs-page:#181a2e;--cs-rule:#e7dcf030;--cs-text:#fff1df;--cs-muted:#cec8d9;--cs-gold:#ffd197;--cs-blue:#9acff0;--cs-green:#87cdb3;--cs-plum:#d1a6dc;
++ color:var(--cs-text);padding-block:24px 52px;animation:none;
++}
++.census .cs-head {display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:0 0 16px}
++.census .cs-head span {font-size:10.5px;font-weight:650;letter-spacing:.16em;color:var(--cs-gold);text-transform:uppercase}
++.census h1,.census h2,.census h3 {font-family:Georgia,"Times New Roman",serif;color:var(--cs-text);letter-spacing:-.022em}
++.census .cs-head h1 {font-size:clamp(32px,3.25vw,55px);line-height:1.03;margin:5px 0 0;font-weight:700}
++.census .cs-head p {max-width:31ch;margin:0 0 3px;color:var(--cs-muted);font-size:13.5px;text-align:right}
++.census .cs-head p b {color:var(--cs-text);font-weight:650}
++.census .cs-tabs {position:sticky;top:0;z-index:2;background:#201d30;min-height:50px;display:flex;align-items:stretch;gap:4px;padding:0 5px;overflow:auto;border-top:1px solid var(--cs-rule);border-bottom:1px solid var(--cs-rule);scrollbar-width:thin}
++.census .cs-tabs button {flex:none;min-height:46px;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--cs-muted);padding:7px clamp(10px,1.3vw,20px);font-size:14px;white-space:nowrap}
++.census .cs-tabs button[aria-selected=true] {border-bottom-color:var(--cs-gold);color:var(--cs-gold);background:linear-gradient(0deg,#ffd09719,transparent)}
++.census .cs-tabs button:hover:not([aria-selected=true]) {color:var(--cs-text);background:#efd4ff12}
++.census .cs-link:hover {color:var(--cs-gold);border-color:var(--cs-gold)}
++.census :is(button,a,summary):focus-visible {outline:2px solid #a2d6fa;outline-offset:3px}
++.census .cs-tabs button:focus-visible {outline-offset:-5px}
++.census .cs-cover {
++ position:relative;isolation:isolate;min-height:176px;margin:14px 0 15px;border:1px solid var(--cs-rule);border-radius:18px;
++ overflow:hidden;background:linear-gradient(100deg,#343048,#222338 51%,#1c1f35);
++ display:grid;grid-template-columns:minmax(190px,.75fr) minmax(230px,1.2fr) auto;gap:22px;align-items:center;padding:clamp(18px,2.15vw,36px);
++}
++.census .cs-seal {position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
++.census .cs-seal svg {position:absolute;right:clamp(22px,5vw,78px);top:50%;translate:0 -56%;width:clamp(120px,16vw,238px);height:auto;color:var(--cs-gold);opacity:.32;stroke:currentColor;stroke-width:1}
++.census .cs-seal svg circle:first-child {opacity:.42}
++.census .cs-seal svg circle:nth-child(2) {opacity:.5}
++.census .cs-seal svg path {opacity:.72}
++.census .cs-cover.money {background:linear-gradient(100deg,#3b2e3c,#21223a 55%,#1b1d30)}
++.census .cs-cover.places {background:linear-gradient(100deg,#233849,#22243a 55%,#1b1d30)}
++.census .cs-cover.family {background:linear-gradient(101deg,#442c45,#28253e 54%,#1b1d30)}
++.census .cs-cover.body {background:linear-gradient(101deg,#233b3c,#22283c 54%,#1b1d30)}
++.census .cs-cover.talk {background:linear-gradient(101deg,#2b3452,#252741 55%,#1b1d30)}
++.census .cs-main-value {align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--cs-rule);padding-right:clamp(12px,2vw,36px)}
++.census .cs-main-value>div {display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
++.census .cs-main-value small {color:var(--cs-gold);font-size:10px;letter-spacing:.11em;font-weight:700;white-space:nowrap}
++.census .cs-main-value span {color:var(--cs-muted);font-size:13px;font-weight:650}
++.census .cs-main-value>b {color:var(--cs-text);font:700 clamp(29px,4.9vw,75px)/1.13 Georgia,serif;letter-spacing:-.055em;text-wrap:balance;overflow-wrap:anywhere}
++.census .cs-context {min-width:0}
++.census .cs-context h2 {font-size:clamp(22px,2.1vw,36px);line-height:1.12;margin:0}
++.census .cs-context p {font-size:13.5px;color:var(--cs-muted);max-width:49ch;margin:8px 0 10px;line-height:1.48}
++.census .cs-context>div {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
++.census .cs-context>div span {white-space:normal;color:#fdf0db;background:#1817286b;border:1px solid #eedbc645;border-radius:20px;padding:4px 8px;font-size:12px}
++.census .cs-rule-actions {align-self:end}
++.census .cs-link {border:1px solid #f0c2836b;border-radius:20px;color:var(--cs-text);padding:7px 12px;font-weight:650;font-size:13px;gap:6px;white-space:normal;max-width:190px}
++.census .cs-link svg {color:var(--cs-gold);flex:none}
++.census .cs-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 15px;align-items:start}
++.census .cs-section {min-width:0;padding:17px clamp(15px,1.9vw,27px) 20px;background:linear-gradient(108deg,#c2acd408,transparent 66%),var(--cs-bg);border:1px solid var(--cs-rule);border-radius:13px;}
++.census .cs-section.cs-wide {grid-column:1/-1}
++.census .cs-section h3 {font-size:clamp(18px,1.75vw,27px);margin:0;font-weight:650}
++.census .cs-note,.census .cs-empty {color:var(--cs-muted);font-size:13px;line-height:1.45;margin:4px 0 12px}
++.census .cs-empty {margin:11px 0 0;border-left:2px solid var(--cs-gold);background:#c9aa9920;border-radius:4px;padding:9px 10px}
++.census .cs-bars {--series:var(--cs-gold);list-style:none;padding:0;margin:12px 0 0}
++.census .cs-bars.blue{--series:var(--cs-blue)}
++.census .cs-bars.green{--series:var(--cs-green)}
++.census .cs-bars.plum{--series:var(--cs-plum)}
++.census .cs-bars li {display:grid;grid-template-columns:minmax(115px,.85fr) minmax(20px,1fr) 55px;gap:6px 10px;align-items:center;min-height:30px;border-top:1px solid #ffffff12;font-size:13px}
++.census .cs-bars[data-share=true] li {grid-template-columns:minmax(90px,.85fr) minmax(20px,1fr) 32px 48px}
++.census .cs-bars li:first-child {border-top:0}
++.census .cs-bars li>span {color:var(--cs-muted);overflow-wrap:anywhere}
++.census .cs-bars li>b,.census .cs-bars li>small {text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
++.census .cs-bars li>small {color:var(--cs-muted)}
++.census .cs-bar-bg {height:6px;border-radius:50px;background:#ede0ff1b;overflow:hidden}
++.census .cs-bar-bg i {display:block;height:100%;width:var(--w);border-radius:50px;transform-origin:left;background:var(--segment,var(--series))}
++.census .cs-bars.green li b {white-space:nowrap}
++.census .cs-bars.green li {grid-template-columns:minmax(115px,.64fr) minmax(20px,1fr) 82px}
++.census .cs-bars.green[data-share=true] li {grid-template-columns:minmax(90px,.85fr) minmax(20px,1fr) 32px 48px}
++.census .cs-strip {height:10px;display:flex;border-radius:40px;margin:16px 0 7px;overflow:hidden;background:#e6d5ff19}
++.census .cs-strip>i {flex:none;width:var(--w);background:var(--segment,var(--cs-gold))}
++.census .cs-color-0{--segment:var(--cs-gold)}.census .cs-color-1{--segment:var(--cs-blue)}.census .cs-color-2{--segment:var(--cs-plum)}.census .cs-color-3{--segment:var(--cs-green)}.census .cs-color-4{--segment:#f2a59b}.census .cs-color-5{--segment:#cacea4}
++.census .cs-age {
++ list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:0;margin:14px 0 1px;
++ background:repeating-linear-gradient(180deg,transparent 0,transparent 31px,#d3c0f513 32px,#d3c0f513 33px,transparent 34px);
++}
++.census .cs-age li {display:grid;grid-template-rows:auto 72px auto;justify-items:center;align-items:end;gap:4px;min-width:0;color:var(--cs-muted);font-size:13px}
++.census .cs-age li b {font-size:15px;color:var(--cs-text)}
++.census .cs-age li div {height:72px;width:min(66px,72%);position:relative;border-bottom:1px solid #d3c0f552}
++.census .cs-age li i {position:absolute;inset:auto 0 0;height:var(--v);background:linear-gradient(#ffd4a2,#7c64ab 116%);border-radius:5px 5px 0 0;transform-origin:bottom}
++.census .cs-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));gap:9px 16px;margin:11px 0 5px}
++.census .cs-metrics>div {border-top:1px solid var(--cs-rule);min-width:0;padding-top:7px;display:flex;flex-direction:column-reverse}
++.census .cs-metrics dt {color:var(--cs-muted);font-size:12.5px}
++.census .cs-metrics dd {font-size:19px;font-weight:650;margin:0;color:var(--cs-text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
++.census .cs-explain {border:1px solid var(--cs-rule);border-radius:8px;padding:9px 11px;margin:12px 0 0;color:var(--cs-muted);font-size:13px}
++.census .cs-explain:open {background:#bbadff0a}
++.census .cs-explain summary {cursor:pointer;color:var(--cs-gold)}
++.census .cs-explain p {margin:7px 0 3px;line-height:1.4}
++.census .cs-axis {display:grid;grid-template-columns:auto minmax(30px,1fr) auto;gap:9px;align-items:center;margin:14px 0;color:var(--cs-muted);font-size:12px}
++.census .cs-axis div {height:8px;border-radius:30px;background:#a69db326;position:relative}
++.census .cs-axis div i {position:absolute;top:0;bottom:0;left:var(--lo);width:var(--width);background:#a6b8dc86;border-radius:30px}
++.census .cs-axis div :is(b,em) {position:absolute;top:-4px;left:var(--x);height:16px;width:3px;background:var(--cs-text);border-radius:12px}
++.census .cs-axis div em {background:var(--cs-gold);height:14px;top:3px}
++.census .cs-stale {display:flex;align-items:center;justify-content:space-between;gap:8px;color:#ffcfb3;padding:10px 12px;margin:0 0 10px;border:1px solid #ffb69b5c;border-radius:9px}
++body:not(.no-motion) .census .cs-enter .cs-bar-bg i {animation:cs-profile .22s cubic-bezier(.2,.71,.22,1) both}
++body:not(.no-motion) .census .cs-enter .cs-age li i {animation:cs-age .25s cubic-bezier(.2,.71,.22,1) both}
++@keyframes cs-profile {from{transform:scaleX(.87);opacity:.78}to{transform:scaleX(1);opacity:1}}
++@keyframes cs-age {from{transform:scaleY(.88);opacity:.78}to{transform:scaleY(1);opacity:1}}
++@media(prefers-reduced-motion:reduce){.census .cs-enter *{animation:none!important}}
++@media(max-width:1090px){
++ .census .cs-cover{grid-template-columns:minmax(140px,.7fr) minmax(240px,1.3fr);min-height:158px;gap:12px 17px}
++ .census .cs-rule-actions{grid-column:2}
++ .census .cs-seal svg{opacity:.12;right:24px}
++ .census .cs-bars li,.census .cs-bars[data-share=true] li{gap:4px 5px}
++}
++@media(max-width:730px){
++ .census .cs-grid,.census .cs-cover {grid-template-columns:minmax(0,1fr)}
++ .census .cs-rule-actions{grid-column:1}
++ .census .cs-main-value{border-right:0;border-bottom:1px solid var(--cs-rule);padding:0 0 8px}
++ .census .cs-head{display:block}
++ .census .cs-head p{text-align:left;margin-top:8px}
++ .census .cs-age{gap:3px}
++ .census .cs-age li{font-size:11px}
++}
++
