@@ -45,7 +45,7 @@ for (const r of world.residents) {
 const byId = id => world.residents.find(r => r.id === id);
 const fmtDate = d => d.toISOString().slice(0, 10);
 const snapshot = () => ({
-  seed: world.seed, now_minutes: world.now_minutes, date: fmtDate(world.date), digest: crypto.createHash('sha1').update(JSON.stringify(world.residents)).digest('hex').slice(0, 16),
+  businesses: [], seed: world.seed, now_minutes: world.now_minutes, date: fmtDate(world.date), digest: crypto.createHash('sha1').update(JSON.stringify(world.residents)).digest('hex').slice(0, 16),
   districts: DISTRICTS.map(([id, name]) => ({ id, name })), residents: world.residents.map(wire),
 });
 function emit(kind, subject, payload, minutesOfDay) {
@@ -130,6 +130,11 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const json = (code, o) => { res.writeHead(code, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }); res.end(JSON.stringify(o)); };
+  // The shared app shell polls these even when only the map is open.
+  if (url.pathname === '/api/news') return json(200, { date: fmtDate(world.date), items: [] });
+  if (url.pathname === '/api/exchange') return json(200, { date: fmtDate(world.date), companies: [] });
+  if (url.pathname === '/api/photos') return json(200, { photos: [] });
+  if (url.pathname === '/menu/hb.js') { res.writeHead(204); return res.end(); }
   if (url.pathname === '/api/world') return json(200, snapshot());
   if (url.pathname === '/api/events') {
     const after = Number(url.searchParams.get('after') || 0), limit = Number(url.searchParams.get('limit') || 200);

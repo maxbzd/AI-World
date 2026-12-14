@@ -1,0 +1,53 @@
+Map data © OpenStreetMap contributors, January 2019
+Additional Tbilisi building outlines © OpenStreetMap contributors, January 2025
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+The derived databases in these city directories are available under the
+Open Database License (ODbL) 1.0. They include the index, gzipped JSON
+groups (g*.bin) and place names, overview maps and derived skyline and
+lighting records. The New York life.bin file contains road and path centre
+lines and derived open-space locations from the same OpenStreetMap extract.
+Vehicle schedules, light cycles, boats and pedestrians are illustrative.
+Some building heights and all lamp positions are synthetic.
+New Jersey is included as distant scenery only. Geofabrik extracts:
+https://download.geofabrik.de/europe/poland/mazowieckie-190101.osm.pbf
+https://download.geofabrik.de/north-america/us/new-york-190101.osm.pbf
+https://download.geofabrik.de/europe/germany/berlin-190101.osm.pbf
+https://download.geofabrik.de/europe/united-kingdom/england/greater-london-190101.osm.pbf
+https://download.geofabrik.de/europe/czech-republic-190101.osm.pbf
+https://download.geofabrik.de/europe/georgia-190101.osm.pbf
+https://download.geofabrik.de/europe/georgia/georgia-250101.osm.pbf
+https://download.geofabrik.de/europe/turkey-190101.osm.pbf
+https://download.geofabrik.de/europe/ukraine/ukraine-190101.osm.pbf
+https://download.geofabrik.de/north-america/us/new-jersey-190101.osm.pbf
+
+Relief is smoothed and resampled from Mapzen Terrain Tiles, Skadi.
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Elevation sources include SRTM (NASA/JPL), USGS and other contributors
+as listed in the terrain attribution above. Tile names by city and the
+rebuild procedure are in scripts/atlas/prepare.sh in the source distribution.
+
+shore.bin, pavement.bin and avenues.bin are derived from the above OpenStreetMap
+databases, licensed under ODbL 1.0. Vegetation placement is illustrative.
+
+New York buildings3d.bin: NYC Open Data, Office of Technology and Innovation,
+3-D Building Model, CityGML delivery areas 12 and 19. Selected, triangulated,
+reprojected and matched to the OpenStreetMap panorama. Combined database
+available under ODbL 1.0. Facade materials and lighting are illustrative.
+https://data.cityofnewyork.us/City-Government/3-D-Building-Model/tnru-abg2
+https://s-media.nyc.gov/agencies/oti/DA_WISE_GML.zip
+https://www.nyc.gov/opendata/get-started/FAQs
+
+New York, pavement.bin: part of the 2015 Street Tree Census - Tree Data,
+NYC Parks / NYC Open Data. Reprojected, filtered against the OSM street
+map, crown radius estimated. Additional trees on piers and in parks are
+procedural. The combined database is available under ODbL 1.0.
+https://data.cityofnewyork.us/d/uvpi-gqnh
+
+New York, coverage.bin links the packaged 2019 OpenStreetMap building rows
+to the simplified skyline. Derived database under ODbL 1.0.
+https://www.openstreetmap.org/copyright
+Additional schematic buildings and paths on Roosevelt Island, stadium
+interiors and bridge structures are artistic approximations.
