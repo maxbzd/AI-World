@@ -2,7 +2,10 @@ import { storeyModel } from './storey.js';
 import * as T from '../vendor/three.module.min.js';
 import { icon } from '../app/ui/icons.js';
 import { roomModel } from './roomModel.js';
-import { kinds, shift, ledger, companies, inhabitants, companyKind, districtAt } from './venues.js';
+import { kinds, shift, ledger, zonesFor } from './venues.js';
+import { allocate, inventory, matches, roomId, roster } from './addresses.js';
+import { buildings } from './architecture.js';
+import { readCell } from './ground.js';
 import { floorplan, unitType } from './floorplan.js';
 const $ = (s) => document.querySelector(s);
 const money = (x) => Math.round(x || 0).toLocaleString('ru-RU') + ' ₴';
@@ -46,25 +49,9 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     <div id="sheetContent"></div>
   </section>`;
   const history = new Map(),
-    assignments = new Map(),
-    occupied = new Set(),
-    progressByUnit = new Map();
-  let roomKey, worldSeed;
-  function assign(rows, prefix) {
-    if (!plan) return rows[0] || null;
-    const key = prefix + roomKey;
-    const current = assignments.get(key);
-    if (current != null) return rows.find((r) => r.id === current) || null;
-    if (whole) return null;
-    for (let j = 0; j < rows.length; j++) {
-      const row = rows[(seed + j) % rows.length];
-      if (occupied.has(prefix + row.id)) continue;
-      occupied.add(prefix + row.id);
-      assignments.set(key, row.id);
-      return row;
-    }
-    return null;
-  }
+    progressByUnit = new Map(),
+    zones = zonesFor(city);
+  let roomKey, scope, rows, stock, addresses, request, preview, notice;
   const camera = new T.PerspectiveCamera(32, 1, 0.08, 180);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let whole = false,
@@ -82,7 +69,7 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     company,
     resident,
     world,
-    district;
+    zone;
   let dirty = true,
     film = false,
     moving = !reduced,
@@ -111,6 +98,78 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     dirty = true;
     $('#roomFilm').setAttribute('aria-pressed', false);
   }
+  function cancelRequest() {
+    request?.abort();
+    request = null;
+    notice = '';
+  }
+  function readWorld() {
+    world = host?.cityWorld?.snapshot;
+    const next = roster(world, city);
+    if (scope !== next.key) {
+      scope = next.key;
+      progress = 0.42;
+      history.clear();
+      progressByUnit.clear();
+      preview = null;
+      cancelRequest();
+    }
+    rows = next;
+    addresses = allocate(rows, stock);
+  }
+  // Cache only one district's geometry; occupants are always from readWorld().
+  // A gallery jump is cancelled on another selection or world update.
+  async function locate(target, jump) {
+    cancelRequest();
+    if (stock?.zone !== target) {
+      const controller = new AbortController();
+      request = controller;
+      sync();
+      try {
+        if (!idx.cells?.includes(target.cell)) throw Error('Нет участка ' + target.cell);
+        const data = await readCell(target.cell, controller.signal);
+        if (controller.signal.aborted) return;
+        const b = data.b.filter(([id]) => target.ids.includes(id));
+        // No elevations are needed to compute horizontal floor plans.
+        const { mesh, homes } = buildings({ b }, () => 0, false, true);
+        mesh.geometry.dispose();
+        stock = inventory(target, idx.districts, homes);
+      } catch {
+        if (controller.signal.aborted) return;
+        stock = null;
+      }
+      request = null;
+      if (world !== host?.cityWorld?.snapshot) {
+        onWorld();
+        return;
+      }
+      addresses = allocate(rows, stock);
+    }
+    if (!stock) notice = 'Не удалось проверить план района.';
+    else if (jump) {
+      const slot = addresses.actors.get(kind + '/' + jump.id);
+      if (slot) {
+        enter(stock.plans.get(slot.building).home, kind, slot);
+        return;
+      }
+      notice = 'В этом районе нет подходящего свободного помещения.';
+    }
+    sync();
+  }
+  function occupant() {
+    if (whole || rows.key == null) return;
+    if (!plan) {
+      const list = rows.groups[kind];
+      const item = list.find((a) => a.id === preview) || list[0];
+      preview = item?.id;
+      return item;
+    }
+    if (!zone || stock?.zone !== zone || !matches(stock, building, plan)) return;
+    return addresses.rooms.get(roomId(building.id, floor, index));
+  }
+  function isOpen(hr) {
+    return shift(kind, hr, company) && !!(resident || company || (account && !account.data.closed));
+  }
   function choose() {
     let key;
     if (plan) {
@@ -124,7 +183,7 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
       seed = 0;
       key = 'gallery';
     }
-    account = ledger('aiw.room.v1.' + city + '.' + key + '.' + kind, storage);
+    account = host?.cityWorld ? null : ledger('aiw.room.v1.' + city + '.' + key + '.' + kind, storage);
     roomKey = key + '-' + kind;
     progress = progressByUnit.get(roomKey) ?? 0.42;
     signature = '';
@@ -132,42 +191,37 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     sync();
   }
   function sync() {
-    world = host?.cityWorld?.snapshot;
-    if (worldSeed !== world?.seed) {
-      assignments.clear();
-      occupied.clear();
-      worldSeed = world?.seed;
-    }
-    const all = companies(world, city, district).filter((b) => companyKind(b) === kind);
-    company = assign(all, 'b');
-    const residents = inhabitants(world, city, district);
-    resident = kind === 'flat' ? assign(residents, 'r') : null;
-    title = company?.name || resident?.name || names[kind][plan ? (seed >>> 6) % 4 : city === 'kyiv' ? 0 : 1];
-    const open = shift(kind, getHour(), company) && (!!company || !account.data.closed);
+    const actor = occupant();
+    resident = kind === 'flat' ? actor : null;
+    company = kind === 'flat' ? null : actor;
+    const empty = !account && !actor;
+    if (actor) title = actor.name || labels[kind] + ' № ' + actor.id;
+    else if (account) title = names[kind][plan ? (seed >>> 6) % 4 : city === 'kyiv' ? 0 : 1];
+    else title = request ? 'Проверка адреса…' : 'Нет привязки';
+    const open = isOpen(getHour());
     const night = getHour() < 6 || getHour() >= 19;
-    const staff = company ? 1 + company.employees.length : kind === 'office' ? 3 : 2;
+    const staff = company
+      ? [company.owner, ...(company.employees || [])].filter((id) => rows.people.has(id)).length
+      : empty ? 0 : kind === 'office' ? 3 : 2;
     const sig = JSON.stringify([whole, kind, seed, title, night, open, staff]);
     if (sig !== signature) {
       model?.dispose();
       model = whole
         ? storeyModel(plan, building, floor, index)
-        : roomModel({ kind, title, seed, night, open, staff });
+        // The 'flat' preset always draws a person. Use its unoccupied layout instead.
+        : roomModel({ kind: empty && kind === 'flat' ? 'vacant' : kind, title, seed, night, open, staff });
       signature = sig;
       dirty = true;
     }
     $('#roomCity').textContent = cityName + '  /  ' + labels[kind] + (plan ? '  /  № ' + (index + 1) : '');
     $('#roomName').textContent = title;
+    const source = account ? 'demo' : !plan ? 'gallery' : actor ? 'world' : 'empty';
+    const state = account ? 'Демо' : !plan ? 'Галерея' : actor ? 'Условный адрес' : 'Без привязки';
     $('#roomState').textContent =
-      (kind === 'flat' ? (resident ? 'Житель мира' : 'Жилое помещение') : open ? 'Открыто' : 'Закрыто') +
-      (plan
-        ? '   ·   ≈ ' + metres(plan.units[index].area)
-        : company
-          ? '   ·   Компания мира'
-          : kind !== 'flat'
-            ? '   ·   Локальная смена'
-            : '');
+      state + (kind !== 'flat' && !empty ? (open ? ' · Открыто' : ' · Закрыто') : '') +
+      (plan ? ' · ≈ ' + metres(plan.units[index].area) : '');
     $('#roomState').classList.toggle('isClosed', !open);
-    $('#roomInfo span').textContent = kind === 'flat' ? 'Дом' : company ? 'Бизнес' : 'Смена';
+    $('#roomInfo span').textContent = kind === 'flat' ? 'Дом' : account ? 'Смена' : 'Бизнес';
     $('#roomMotion').innerHTML = icon(moving ? 'pause' : 'play');
     $('#roomMotion').setAttribute('aria-pressed', moving);
     for (const b of ui.querySelectorAll('[data-room]'))
@@ -187,6 +241,8 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
       $('#roomState').textContent = 'Нажмите на помещение, чтобы войти';
     }
     api.room = {
+      source,
+      district: actor?.district,
       whole,
       kind,
       title,
@@ -214,9 +270,12 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     $('#roomSheet').hidden = !mode;
     $('#roomInfo').setAttribute('aria-pressed', mode === 'info');
     $('#planToggle').setAttribute('aria-pressed', mode === 'plan');
-    if (!mode) return;
     const content = $('#sheetContent');
     content.replaceChildren();
+    if (!mode) {
+      if (!plan) cancelRequest();
+      return;
+    }
     const line = (l, v) => {
       const row = document.createElement('div');
       row.className = 'roomRow';
@@ -235,7 +294,13 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     const action = (name, fn) => {
       const b = document.createElement('button');
       b.textContent = name;
-      b.onclick = fn;
+      b.onclick = () => {
+        if (!plan && request) {
+          cancelRequest();
+          sync();
+        }
+        fn();
+      };
       content.append(b);
       return b;
     };
@@ -307,17 +372,57 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
       return;
     }
     $('#sheetTitle').textContent = title;
+    const actor = resident || company;
+    if (!account && !actor) {
+      note(request ? 'Проверяем план района…' : notice ||
+        (plan ? 'Для помещения нет подтверждённой игровой привязки.' : 'Нет подходящих записей мира.'));
+      if (plan) action('В галерею', () => enter(null, kind));
+      return;
+    }
+    if (account) note('Демо-интерьер. Здесь нет записей игрового мира.');
+    else if (!plan) {
+      note('Предпросмотр записи мира. Перейдите по условному адресу, чтобы увидеть помещение на плане.');
+      const list = rows.groups[kind];
+      if (list.length > 1) {
+        const select = document.createElement('select');
+        select.id = 'roomActor';
+        select.setAttribute('aria-label', kind === 'flat' ? 'Житель' : 'Компания');
+        for (const item of list) select.add(new Option(item.name + ' · № ' + item.id, item.id));
+        select.value = actor.id;
+        select.onchange = () => {
+          cancelRequest();
+          preview = Number(select.value);
+          sync();
+        };
+        content.append(select);
+      }
+      const target = zones?.get(actor.district);
+      if (target) {
+        action(request ? 'Проверка адреса…' : 'Открыть условный адрес', () => locate(target, actor))
+          .disabled = !!request;
+      } else note('Район не определён.');
+      if (notice) note(notice);
+    } else {
+      line('Этаж / помещение', floor + ' / ' + (index + 1));
+      note('Игровая привязка к условному помещению. Это не реальный адрес.');
+      action('В галерею', () => {
+        preview = actor.id;
+        enter(null, kind);
+      });
+    }
     if (kind !== 'flat') line('Часы работы', kinds[kind][2] + ':00 – ' + kinds[kind][3] + ':00');
     if (company) {
-      line('Владелец', company.owner_name);
-      line('Сотрудники', company.employees.length);
+      const owner = rows.people.get(company.owner);
+      if (owner) line('Владелец', owner.name);
+      const employees = (company.employees || []).filter((id) => rows.people.has(id));
+      line('Сотрудники', employees.length);
       line('Касса', money(company.cash_uah));
       line('Выручка', money(company.revenue_last_uah));
       line('Прибыль', money(company.profit_last_uah));
       note('Данные симуляции · ' + world.date + '. Посетители и часы работы показаны условно.');
       action('Карточка компании', () => host.cityWorld.openCompany(company.id));
-      for (const id of [company.owner, ...company.employees]) {
-        const r = world._by.get(id);
+      for (const id of [company.owner, ...employees]) {
+        const r = rows.people.get(id);
         if (r) action(r.name, () => host.cityWorld.openResident(id));
       }
     } else if (kind === 'flat') {
@@ -362,22 +467,27 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     }
   }
   function select(i) {
-    index = i;
+    index = cap(i, 0, plan.units.length - 1);
     choose();
   }
   function storey(n) {
     floor = cap(n, 1, plan.floors);
     select(history.get(building.id)?.[floor] ?? index);
   }
-  function enter(home, type = 'cafe') {
+  function enter(home, type = 'cafe', slot) {
+    const next = slot ? stock.plans.get(home.id).plan : home ? floorplan(home) : null;
+    if (home && !next?.units.length) return false;
+    cancelRequest();
+    readWorld();
     whole = false;
-    plan = home ? floorplan(home) : null;
-    if (home && !plan) return false;
+    plan = next;
     building = home;
-    district = home && city === 'kyiv' ? districtAt(idx.districts, home.x, home.z) : null;
+    zone = home && zones && [...zones.values()].find((z) => z.ids.includes(home.id));
     active = true;
-    floor = plan ? history.get(home.id)?.floor || 1 : 1;
-    index = plan ? history.get(home.id)?.[floor] || 0 : 0;
+    const saved = history.get(home?.id);
+    floor = plan ? cap(slot?.floor ?? saved?.floor ?? 1, 1, plan.floors) : 1;
+    index = plan ? cap(slot?.index ?? saved?.[floor] ?? 0, 0, plan.units.length - 1) : 0;
+    if (!home && kind !== type) preview = null;
     kind = type;
     ui.hidden = false;
     document.body.classList.add('indoors');
@@ -389,14 +499,18 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
       for (let i = 1; i <= plan.floors; i++) list.add(new Option('Этаж ' + i + ' / ' + plan.floors, i));
     }
     $('#toStreet').hidden = !exit;
-    mode = plan ? 'plan' : '';
+    mode = slot ? 'info' : plan ? 'plan' : '';
     choose();
-    sheet(mode);
+    if (!mode) sheet('');
+    if (zone && rows.key != null && stock?.zone !== zone) locate(zone);
     return true;
   }
   function close() {
     if (!active || !exit) return;
     active = false;
+    cancelRequest();
+    sheet('');
+    world = rows = addresses = resident = company = null;
     model.dispose();
     model = null;
     ui.hidden = true;
@@ -415,7 +529,7 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
         String(Math.floor(minute / 60)).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0');
       if (
         api.room.night !== (hr < 6 || hr >= 19) ||
-        api.room.open !== (shift(kind, hr, company) && (!!company || !account.data.closed))
+        api.room.open !== isOpen(hr)
       )
         sync();
     }
@@ -501,8 +615,8 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
       triangles: renderer.info.render.triangles,
       film,
       moving,
-      sales: company ? null : account.data.sales,
-      stock: company ? null : account.data.stock,
+      sales: account?.data.sales ?? null,
+      stock: account?.data.stock ?? null,
       progress,
       textures: renderer.info.memory.textures,
       geometries: renderer.info.memory.geometries,
@@ -637,17 +751,27 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
   $('#floorNumber').onchange = (e) => storey(+e.target.value);
   for (const b of ui.querySelectorAll('[data-room]'))
     b.onclick = () => {
+      cancelRequest();
+      preview = null;
       kind = b.dataset.room;
       choose();
     };
   function onWorld() {
-    if (active) sync();
+    if (!active) return;
+    if (!plan) cancelRequest();
+    readWorld();
+    if (host?.cityWorld) account = null;
+    if (zone && rows.key != null && stock?.zone !== zone && !request) locate(zone);
+    else sync();
   }
   host?.addEventListener('cityworld', onWorld);
   addEventListener(
     'pagehide',
     (e) => {
-      if (!e.persisted) host?.removeEventListener('cityworld', onWorld);
+      if (!e.persisted) {
+        cancelRequest();
+        host?.removeEventListener('cityworld', onWorld);
+      }
     },
     { once: true },
   );
