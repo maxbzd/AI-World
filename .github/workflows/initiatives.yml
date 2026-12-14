@@ -2,6 +2,9 @@ name: Initiative checks
 on:
   push:
     branches: [ai/initiatives-v1, 'ai/initiatives-v1-*']
+    paths:
+      - 'core/**'
+      - '.github/workflows/initiatives.yml'
 permissions:
   contents: read
 jobs:
@@ -14,4 +17,17 @@ jobs:
           persist-credentials: false
       - run: cargo test --locked -p aiworld-core --test initiatives
       - run: cargo test --locked -p aiworld-core --lib --test personal
+      - name: Replay offline worlds and check determinism
+        run: |
+          cargo build --locked -p aiworld-core --example initiative_lab
+          target/debug/examples/initiative_lab | tee /tmp/first.jsonl
+          target/debug/examples/initiative_lab > /tmp/second.jsonl
+          cmp /tmp/first.jsonl /tmp/second.jsonl
       - run: cargo check --locked --workspace
+      - name: Review formatting for new modules
+        run: |
+          for f in core/src/initiatives.rs core/tests/initiatives.rs core/examples/initiative_lab.rs; do
+            echo "FORMAT_BEGIN $f"
+            rustfmt --edition 2024 --emit stdout "$f"
+            echo FORMAT_END
+          done

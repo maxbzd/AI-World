@@ -84,6 +84,14 @@ fn shared_step(v: &ResidentView, reason: WakeReason, rng: &mut Rng) -> Option<Re
         return None;
     }
     let peer = v.people.iter().find(|p| p.age >= 14 && p.closeness >= 0.25)?;
+    if rng.chance(0.75) {
+        if let crate::initiatives::Action::Propose {title,need,method,..} =
+            crate::initiatives::concept(v,rng) {
+            let brief=format!("{} · {}",need,method).chars().take(220).collect();
+            return answer("Предложу совместный черновик.",
+                Primitive::Collaborate { with:peer.id,title,brief });
+        }
+    }
     let (title, brief) = if rng.chance(0.5) {
         (
             "Киноклуб по пятницам",

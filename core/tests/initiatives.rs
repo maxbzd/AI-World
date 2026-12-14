@@ -101,3 +101,36 @@ fn original_events_survive_reopening() {
     drop(reopened);
     std::fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn refusal_withdrawal_and_death_close_only_the_right_slots() {
+    let mut s=start();
+    assert!(act(&mut s,1,0,propose(Some(2))));
+    assert!(act(&mut s,2,1,Action::Reply{id:1,accept:false}));
+    assert_eq!(s.world.initiatives.personal(2).count(),0);
+    assert!(!act(&mut s,2,2,work(1)));
+    assert!(act(&mut s,1,2,work(1)));
+    s.world.initiatives.close_for(1,s.world.start.plus_days(3));
+    assert_eq!(s.world.initiatives.items[&1].card.stage,Stage::Stopped);
+    assert!(!act(&mut s,1,4,work(2)));
+}
+
+#[test]
+fn offline_ideas_are_reproducible_and_not_a_single_script() {
+    use aiworld_core::{mind::sample_view, initiatives::concept, rng::Rng};
+    use std::collections::BTreeSet;
+    let v=sample_view();
+    let mut pairs=BTreeSet::new();
+    for seed in 0..100 {
+        let f=||concept(&v,&mut Rng::keyed(seed,&[1]));
+        assert_eq!(f(),f());
+        match f() {
+            Action::Propose{title,need,method,..}=>{
+                assert!(title.chars().count()<=64 && method.chars().count()<=240);
+                pairs.insert((need,method));
+            }
+            _=>panic!("expected proposal"),
+        }
+    }
+    assert!(pairs.len()>35);
+}

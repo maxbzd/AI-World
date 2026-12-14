@@ -93,7 +93,7 @@ pub struct Registry {
     pub items: BTreeMap<u32, Idea>,
     own: BTreeMap<ResidentId, BTreeSet<u32>>,
     public: Vec<u32>,
-    adopted: BTreeMap<ResidentId, BTreeSet<u32>>,
+    adopted: BTreeMap<ResidentId, BTreeMap<u32, SimTime>>,
     last: BTreeMap<ResidentId, SimTime>,
 }
 
@@ -119,7 +119,7 @@ impl Registry {
                 if let Some(s) = step { idea.steps.push(s.clone()); }
             }
             Record::Use { id } => {
-                if self.adopted.entry(who).or_default().insert(*id) {
+                if self.adopted.entry(who).or_default().insert(*id,t).is_none() {
                     if let Some(item) = self.items.get_mut(id) { item.card.users += 1; }
                 }
             }
@@ -147,12 +147,14 @@ impl Registry {
     }
 
     pub fn used(&self, who: ResidentId, id: u32) -> bool {
-        self.adopted.get(&who).is_some_and(|ids| ids.contains(&id))
+        self.adopted.get(&who).is_some_and(|ids| ids.contains_key(&id))
     }
 
     pub fn source_ids(&self, who: ResidentId, t: SimTime) -> Vec<u32> {
-        self.adopted.get(&who).into_iter().flatten().rev().copied()
-            .filter(|id| self.items[id].card.updated <= t).take(12).collect()
+        let mut sources:Vec<_>=self.adopted.get(&who).into_iter().flatten()
+            .filter_map(|(&id,&at)| (at<=t).then_some((at,id))).collect();
+        sources.sort_unstable_by(|a,b|b.cmp(a));
+        sources.into_iter().take(12).map(|(_,id)|id).collect()
     }
 
     pub fn view(&self, who: ResidentId, t: SimTime) -> Vec<Card> {
@@ -160,7 +162,7 @@ impl Registry {
             .filter(|i| i.card.active() && i.card.updated <= t)
             .map(|i| i.card.clone()).collect();
         // A small public shelf plus one recently used source for follow-up ideas.
-        let last = self.adopted.get(&who).and_then(|ids| ids.last()).copied();
+        let last = self.source_ids(who,t).first().copied();
         if let Some(id) = last {
             let c = &self.items[&id].card;
             if c.updated <= t { visible.push(c.clone()); }
@@ -201,7 +203,7 @@ pub fn resolve(w: &World, who: ResidentId, t: SimTime, cash: i64, action: &Actio
 {
     let book = &w.initiatives;
     let r = w.residents.get(&who).ok_or("Нет участника")?;
-    if !r.alive || r.age(t) < 18 { return Err("Инициативы доступны взрослым жителям"); }
+    if !life::available(r,t) || r.age(t) < 18 { return Err("Инициативы доступны взрослым жителям"); }
     if book.last.get(&who).is_some_and(|last| t.0-last.0 < MIN_PER_DAY) {
         return Err("Следующий шаг возможен через сутки");
     }
@@ -375,7 +377,7 @@ pub fn concept(v: &ResidentView, rng: &mut Rng) -> Action {
     ]) {
         0=>Track::Venture, 1=>Track::Research, 2=>Track::Civic, _=>Track::Art,
     };
-    let target=*rng.pick(&[
+    let targets=[
         ("Ночная смена","Люди со сменной работой пропускают дневные занятия"),
         ("Новый адрес","После переезда трудно найти собеседника по интересам"),
         ("Первый заказ","Начинающим мастерам не хватает первых заказов и отзывов"),
@@ -386,7 +388,24 @@ pub fn concept(v: &ResidentView, rng: &mut Rng) -> Action {
         ("Первая сцена","У начинающих артистов нет места для репетиций"),
         ("Второй шанс","Вещи выбрасывают, потому что трудно найти мастера"),
         ("Тихий час","Фрилансерам не хватает тихих мест рядом с домом"),
-    ]);
+    ];
+    let profession=life::profession_field(v.job.as_deref().unwrap_or(""));
+    let familiar=match profession {
+        "medicine"|"hospitality"=>0,
+        "teaching"=>1,
+        "retail"|"marketing"|"sales"=>2,
+        "journalism"=>3,
+        "driving"=>4,
+        "construction"=>5,
+        "coding"|"design"=>9,
+        "mechanics"|"engineering"=>8,
+        _ if v.languages.len()>1=>6,
+        _ if v.job.is_none()=>2,
+        _=>7,
+    };
+    let target=if rng.chance(0.62-0.32*v.traits.openness as f64) {
+        targets[familiar]
+    } else { *rng.pick(&targets) };
     let medium=*rng.pick(&[
         ("карта","карту мест с заметками жителей","navigation"),
         ("обмен","обмен свободными часами между соседями","planning"),
@@ -404,7 +423,7 @@ pub fn concept(v: &ResidentView, rng: &mut Rng) -> Action {
         Track::Art=>format!("Превратить {} в совместный спектакль. Зрители выбирают продолжение.",medium.1),
     };
     let field=if v.job.is_some() && rng.chance(0.45) {
-        life::profession_field(v.job.as_deref().unwrap_or(""))
+        profession
     } else if track==Track::Research { "statistics" } else { medium.2 };
     let parent=v.initiatives.iter().find(|c| c.stage==Stage::Published && v.sources.contains(&c.id)
         && c.method!=method && rng.chance(0.65));
@@ -431,7 +450,13 @@ pub fn offline(v: &ResidentView, rng: &mut Rng) -> Option<ReflectResponse> {
     }
     for c in &v.initiatives {
         let id=c.id;
-        if !c.team(v.id) || !c.active() || c.invite.is_some() { continue; }
+        if !c.team(v.id) || !c.active() { continue; }
+        if c.invite.is_some() {
+            if v.id==c.owner && SimTime::parse(&v.date).is_some_and(|t| t>=c.created.plus_days(21)) {
+                return answer("Приглашение осталось без ответа. Закрою замысел.".into(),Action::Stop{id});
+            }
+            continue;
+        }
         if c.stage==Stage::Ready {
             if c.owner!=v.id { continue; }
             let fee_uah=if c.track==Track::Venture {rng.range(1,11) as u16*10} else {0};
@@ -447,7 +472,14 @@ pub fn offline(v: &ResidentView, rng: &mut Rng) -> Option<ReflectResponse> {
             Stage::Prototype=>"Собрать пробную версию",
             _=>"Проверить результат по отзывам и издержкам",
         };
-        let note=format!("{} · попытка {} · {}",task,c.attempts+1,c.method.chars().take(130).collect::<String>());
+        let angles=[
+            "Начну с самого простого случая.", "Сравню с тем, как это делают сейчас.",
+            "Уберу самый дорогой этап.", "Проверю, справится ли новичок без подсказки.",
+            "Разделю задачу на две независимые части.", "Учту ограничения по времени.",
+            "Проверю идею для другой аудитории.", "Сравню две версии по затратам.",
+            "Проверю, получится ли повторить результат.",
+        ];
+        let note=format!("{}. {} {}",task,angles.get(c.attempts as usize)? ,c.method.chars().take(90).collect::<String>());
         return answer(format!("{} для «{}».",task,c.title),Action::Work {id,note});
     }
     if rng.chance(0.12+0.12*v.traits.openness as f64) {
