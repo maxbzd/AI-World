@@ -1,0 +1,534 @@
+diff --git a/viewer/app/css/world-motion.css b/viewer/app/css/world-motion.css
+new file mode 100644
+index 0000000..4d89f03
+--- /dev/null
++++ b/viewer/app/css/world-motion.css
+@@ -0,0 +1,35 @@
++/* Transient presentation only. Authentic controls and data are underneath. */
++.wm-token {
++ position:fixed; z-index:455; pointer-events:none;
++ display:grid; place-items:center; overflow:hidden; user-select:none; isolation:isolate;
++ border-radius:12px; background:transparent; border:0;
++ transform-origin:center;
++}
++.wm-actor {
++ border-radius:50%; border:1px solid var(--wm-ink,#b5efda); box-shadow:0 0 8px #b5efda6b;
++ font-weight:700; line-height:1; background-repeat:no-repeat; background-size:cover;
++}
++.wm-echo { border-radius:50%; border:2px solid var(--wm-ink,#b4f0db); box-shadow:0 0 8px #a9edd885; }
++.wm-edge { border:1px solid var(--wm-ink,#f5cf91); }
++.wm-tab { z-index:43; border-radius:0 0 3px 3px; background:var(--wm-ink,#ffd58c); transform-origin:left center; }
++#play-tabs[data-wm-active] a[aria-current]::before { opacity:0; }
++body[data-wm-ready]:not(.no-motion) .avp-node:active .avatar{transform:scale(.95)}
++@media (prefers-reduced-motion: reduce) {
++ .wm-token{display:none!important}
++ #play-tabs[data-wm-active] a[aria-current]::before{opacity:1}
++ body[data-wm-ready]:not(.no-motion) .avp-node:active .avatar{transform:none}
++}
++.no-motion .wm-token { display:none!important }
++.no-motion #play-tabs[data-wm-active] a[aria-current]::before{opacity:1}
++
++
++/* A whole page fading up from zero makes a ready scene look unloaded. Keep
++   controls still; the chapter title and the actual portraits do the moving. */
++#page-host .page { animation-name:none; }
++.wm-wait {
++  position:fixed; z-index:35; pointer-events:none;
++  top:calc(var(--topbar-h) + 14px); left:50%; transform:translateX(-50%);
++  padding:7px 15px; border:1px solid var(--accent-line);
++  border-radius:var(--r-pill); background:var(--bg-1);
++  box-shadow:var(--shadow-2); color:var(--accent-hi); font-size:var(--fs-sm);
++}
+diff --git a/viewer/app/main.js b/viewer/app/main.js
+index ec1d97e..35debb2 100644
+--- a/viewer/app/main.js
++++ b/viewer/app/main.js
+@@ -1,5 +1,5 @@
+ // AI World — единый интерфейс. Точка входа: каркас, маршрутизация, ящики, глобальные горячие клавиши.
+-import { $, ls } from './core/util.js';
++import { $, ls, esc } from './core/util.js';
+ import { bus, R, state } from './core/store.js';
+ import { route, initRouter, go, openResident, openCompany, PAGES } from './core/router.js';
+ import { boot } from './core/live.js';
+@@ -7,6 +7,7 @@ import { initTooltips } from './ui/tooltip.js';
+ import { mountShell, PAGE_TITLES, markNewsSeen, toggleSidebar } from './ui/shell.js';
+ import { initPaletteHotkeys } from './ui/palette.js';
+ import { mountDrawers } from './ui/drawers.js';
++import { mountWorldMotion, landChapter } from './ui/world-motion.js';
+ import { icon } from './ui/icons.js';
+ import { applySettings } from './core/settings.js';
+ import './core/social.js';
+@@ -49,31 +50,65 @@ const loaders = {
+   settings: () => import('./pages/settings.js'),
+ };
+ 
+-let current = null, token = 0, host;
++let current = null, pending = null, host;
++
++// Do not discard the live frame while the next chapter's module is in flight.
++// Only the outgoing pane is inert. The dock, menu and time controls remain live.
++function waitForPage(id, view, outgoing) {
++  const label = document.createElement('div');
++  label.className = 'wm-wait';
++  label.setAttribute('role', 'status');
++  label.textContent = 'Открываем: ' + PAGE_TITLES[id] + '…';
++  const show = () => view.append(label);
++  let timer;
++  if (outgoing.childElementCount) timer = setTimeout(show, 300);
++  else show();
++  view.setAttribute('aria-busy', 'true');
++  outgoing.inert = true;
++  return { id, finish() {
++    clearTimeout(timer);
++    label.remove();
++    view.removeAttribute('aria-busy');
++    outgoing.inert = false;
++  } };
++}
+ 
+ async function showPage() {
+   const id = route.page;
+-  if (current && current.id === id) return;
+-  const t = ++token;
+-  if (current) { try { current.inst?.destroy?.(); } catch (e) { console.error(e); } current = null; }
+-  const view = $('#view');
+-  const isWorld = id === 'world';
+-  document.querySelector('.world-host')?.classList.toggle('on', isWorld);
+-  host.hidden = isWorld;
+-  host.innerHTML = '';
+-  view.scrollTop = 0;
++  if (pending?.id === id) return;
++  pending?.finish();
++  pending = null;
+   document.title = `${PAGE_TITLES[id] || 'AI World'} — AI World`;
++  if (current?.id === id) return; // Back during import; the original pane is still mounted.
++  const view = $('#view'), city = $('#world-host');
++  const before = current?.id;
++  const ticket = pending = waitForPage(id, view, host.hidden ? city : host);
++  function replace(isWorld) {
++    ticket.finish();
++    if (current) { try { current.inst?.destroy?.(); } catch (e) { console.error(e); } current = null; }
++    city.classList.toggle('on', isWorld);
++    host.hidden = isWorld;
++    host.replaceChildren();
++    view.scrollTop = 0;
++  }
+   try {
+     const mod = await loaders[id]();
+-    if (t !== token) return;
++    if (pending !== ticket) return;
++    // One synchronous handoff. Mount into the live host so tables can measure it.
++    replace(id === 'world');
+     const inst = mod.default(host, { route });
+     current = { id, inst };
+     if (id === 'news') markNewsSeen();
+   } catch (e) {
++    if (pending !== ticket) return;
+     console.error('[page]', id, e);
+-    if (t !== token) return;
+-    host.innerHTML = `<div class="page"><div class="errbox">${icon('alert')}<div class="grow"><b>Не удалось открыть страницу.</b><div style="font-size:12px">${String(e.message || e)}</div></div><button class="btn sm" onclick="location.reload()">Перезагрузить</button></div></div>`;
++    replace(false); // A failed 3D import must not leave the error under a hidden host.
++    host.innerHTML = `<div class="page"><div class="errbox" role="alert">${icon('alert')}<div class="grow"><b>Не удалось открыть страницу.</b><div style="font-size:12px">${esc(String(e.message || e))}</div></div><button class="btn sm" onclick="location.reload()">Перезагрузить</button></div></div>`;
++    return;
++  } finally {
++    if (pending === ticket) pending = null;
+   }
++  if (before && current?.id === id) landChapter(host, id, before);
+ }
+ 
+ function init() {
+@@ -83,6 +118,7 @@ function init() {
+   initTooltips();
+   mountShell();
+   mountDrawers();
++  mountWorldMotion();
+   initPaletteHotkeys();
+ 
+   // глобальные ссылки на сущности
+diff --git a/viewer/app/ui/drawers.js b/viewer/app/ui/drawers.js
+index 9b53f25..7f8c67d 100644
+--- a/viewer/app/ui/drawers.js
++++ b/viewer/app/ui/drawers.js
+@@ -7,7 +7,7 @@ import { mountCompany } from './company.js';
+ import { godOpen } from './god.js';
+ import { toast } from './toast.js';
+ 
+-let scrim, panel, cur = null, restoreFocus = null;
++let scrim, panel, cur = null, restoreFocus = null, closing = null;
+ const trail = []; // Состояние ящиков, к которым можно вернуться кнопкой «Назад».
+ 
+ export function mountDrawers() {
+@@ -37,21 +37,42 @@ export function mountDrawers() {
+ 
+ function sync() {
+   const want = route.c != null ? { t: 'c', id: route.c } : route.r != null ? { t: 'r', id: route.r } : null;
++  if (!cur && !want && closing) return; // Let the existing inert exit finish.
+   const same = cur && want && cur.t === want.t && cur.id === want.id;
+   if (same) { panel.querySelector('[data-dr=back]').hidden = drawerDepth() === 0; return; }
+   const depth = drawerDepth();
+   if (cur && depth > cur.depth) trail[cur.depth] = cur.view?.checkpoint?.();
+   const resume = trail[depth];
+   trail.splice(depth);
++  const body = panel.querySelector('#dr-body');
++  const leaving = cur && !want;
++  // Views tear down subscriptions and clear the body immediately. Keep the same
++  // nodes (never cloned IDs) for the inert exit only, including a scrolled dossier.
++  const nodes = leaving ? [...body.childNodes] : null;
++  const scroll = body.scrollTop;
++  closing = null;
+   if (cur) { cur.view?.destroy?.(); cur = null; }
+   if (!want) {
+     panel.classList.remove('open'); scrim.classList.remove('open'); document.body.classList.remove('has-drawer');
+-    panel.setAttribute('aria-hidden', 'true');
++    panel.inert = true;
+     if (restoreFocus?.isConnected) restoreFocus.focus({ preventScroll: true }); restoreFocus = null;
++    panel.setAttribute('aria-hidden', 'true');
++    const slide = leaving && panel.getAnimations?.().find(a => a.transitionProperty === 'transform');
++    if (slide && nodes.length) {
++      closing = slide;
++      body.replaceChildren(...nodes);
++      body.scrollTop = scroll;
++      const clear = () => {
++        if (closing !== slide) return; // A new drawer superseded the exit.
++        closing = null;
++        body.replaceChildren();
++      };
++      slide.finished.then(clear, clear);
++    }
+     return;
+   }
+   if (!panel.classList.contains('open')) restoreFocus = document.activeElement;
+-  const body = panel.querySelector('#dr-body');
++  panel.inert = false;
+   body.scrollTop = 0;
+   cur = { ...want, depth, view: null };
+   panel.classList.toggle('wide', want.t === 'r');
+diff --git a/viewer/app/ui/world-motion.js b/viewer/app/ui/world-motion.js
+new file mode 100644
+index 0000000..80450a7
+--- /dev/null
++++ b/viewer/app/ui/world-motion.js
+@@ -0,0 +1,323 @@
++// Scope motion for an already-running AI World. Presentational only: no route, timer, focus, data, save or endpoint writes.
++import { bus, R, resident } from '../core/store.js';
++import { route } from '../core/router.js';
++import { cityName } from '../core/dict.js';
++import { planetId } from '../core/city-route.js';
++import { ruDate } from '../core/util.js';
++
++const treatment = 'hybrid';
++const time = { actor: 270, echo: 178, tab: 220, date: 192, filter: 174 };
++const ease = 'cubic-bezier(.22,.76,.36,1)';
++const inside = new Set(['overview','planet','world','people']);
++const precision = ms => performance.now() - ms;
++const xy = (x,y) => 'translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0)';
++const parentQuery = (selector,root=document)=>root.querySelector(selector);
++const active = new Set();
++const jobs=new WeakMap();
++const media = matchMedia('(prefers-reduced-motion: reduce)');
++let sheet, photoTrail=null, pre=null, seq=0, lastDate=null, swipe=null, installed=false, styled=false;
++const allow = () => styled && !media.matches && !document.body.classList.contains('no-motion') && !document.hidden && !!Element.prototype.animate;
++
++function cancelEffects(){
++  seq++;
++  for(const control of [...active])control.finish();
++  if(swipe){swipe.removeAttribute('data-wm-active');swipe=null;}
++}
++function passive(el,name,frames,duration,finallyDo,delay=0){
++  if(!allow()||!el){finallyDo?.();return null;}
++  jobs.get(el)?.finish();
++  let a;
++  try{a=el.animate(frames,{duration,delay,easing:ease,fill:'both'});}catch(_){finallyDo?.();return null;}
++  let ended=false,entry;
++  const cleanup=()=>{
++    if(ended)return;ended=true;
++    active.delete(entry);jobs.delete(el);el.removeAttribute('data-wm-anim');
++    finallyDo?.();
++    try{a.cancel()}catch(_){}
++  };
++  entry={finish:cleanup};active.add(entry);jobs.set(el,entry);
++  el.dataset.wmAnim=name;
++  a.finished.then(cleanup,cleanup);
++  return a;
++}
++function stamp(node,final=false){
++  if(!node?.isConnected||node.hidden||!node.clientWidth||!node.clientHeight)return null;
++  let r=node.getBoundingClientRect(), dx=0,dy=0;
++  if(final){
++    const drawer=node.closest('.drawer.open');
++    if(drawer){
++      const t=getComputedStyle(drawer).transform;
++      if(t&&t!=='none')try{const m=new DOMMatrixReadOnly(t);dx=-m.e;dy=-m.f;}catch(_){}
++    }
++  }
++  const p={x:r.left+dx,y:r.top+dy,w:r.width,h:r.height};
++  if(p.x+p.w<0||p.x>innerWidth||p.y+p.h<0||p.y>innerHeight||p.w<3||p.h<3)return null;
++  return p;
++}
++function ornament(kind,pos,color){
++  if(!pos||!allow())return null;
++  const node=document.createElement('span');
++  node.className='wm-token wm-'+kind;
++  node.ariaHidden='true';node.dataset.wmOrnament=kind;
++  node.style.left=pos.x+'px';node.style.top=pos.y+'px';
++  node.style.width=pos.w+'px';node.style.height=pos.h+'px';
++  if(color)node.style.setProperty('--wm-ink',color);
++  document.body.append(node);
++  return node;
++}
++function accent(el,final=false,box=false){
++  let p=stamp(el,final);
++  if(!p)return;
++  if(box)p={x:p.x-2,y:p.y-2,w:p.w+4,h:p.h+4};
++  const ring=ornament(box?'edge':'echo',p,box?'#f1d197':'#a9efdf');
++  if(!ring)return;
++  passive(ring,'echo',[
++    {opacity:.08,transform:'scale(.94)'},
++    {opacity:.72,transform:'scale(1.02)',offset:.38},
++    {opacity:0,transform:'scale(1.09)'}
++  ],time.echo,()=>ring.remove());
++}
++function settled(el,shape='actor'){
++  if(!el?.isConnected||!allow())return;
++  const old=getComputedStyle(el).boxShadow;
++  const shadow=old&&old!=='none'?old+', ':'';
++  const color=shape==='waypoint'?'255,212,153':'171,233,219';
++  // This rim belongs to the element that is actually visible, including while its parent is sliding.
++  passive(el,'arrival',[
++    {boxShadow:shadow+'0 0 0 0 rgba('+color+',0.16)'},
++    {boxShadow:shadow+'0 0 0 3px rgba('+color+',0.50)',offset:.40},
++    {boxShadow:shadow+'0 0 0 6px rgba('+color+',0)'}
++  ],time.echo);
++}
++function avatarStyle(el){
++  if(!el)return null;
++  const css=getComputedStyle(el);
++  return {name:el.textContent.trim().slice(0,8),color:css.color,fontFamily:css.fontFamily,
++    fontRatio:parseFloat(css.fontSize)/Math.max(el.offsetWidth,1),backgroundImage:css.backgroundImage,backgroundColor:css.backgroundColor,backgroundPosition:css.backgroundPosition};
++}
++const cx = b => b.x+b.w/2, cy=b=>b.y+b.h/2;
++function journey(origin,target,paint,arrival){
++  const length=origin&&target?Math.hypot(cx(target)-cx(origin),cy(target)-cy(origin)):null;
++  if(length==null||length<30||length>494){
++    settled(arrival);return;
++  }
++  const token=ornament('actor',origin,'#aeeddb');
++  if(!token)return;
++  token.textContent=paint.name;
++  token.style.fontSize=origin.w*paint.fontRatio+'px';
++  for(const k of ['color','fontFamily','backgroundImage','backgroundColor','backgroundPosition'])token.style[k]=paint[k];
++  const dx=cx(target)-cx(origin),dy=cy(target)-cy(origin);
++  const ratio=target.w/origin.w;
++  const sx=Math.max(.37,Math.min(ratio,2.7));
++  const arc = Math.min(28,Math.abs(dx)*.062);
++  const frames=[
++    {opacity:.98,transform:xy(0,0)+' scale(1)'},
++    {opacity:1,transform:xy(dx*.68,dy*.68-arc)+' scale('+((sx+1)/2).toFixed(2)+')',offset:.54},
++    {opacity:.12,transform:xy(dx,dy)+' scale('+sx.toFixed(2)+')',offset:.94},
++    {opacity:0,transform:xy(dx,dy)+' scale('+sx.toFixed(2)+')'}
++  ];
++  const current=seq;
++  passive(token,'actor',frames,time.actor,()=>{
++    token.remove();
++    if(current===seq)settled(arrival);
++  });
++}
++const key = r => [r.page,r.r,r.c,planetId(r.params?.city)].join('|');
++function during(id,fn,limit=240){
++  const t=performance.now();
++  const poll=()=>{
++    if(id!==seq||!allow()||precision(t)>limit)return;
++    if(fn()!==true)requestAnimationFrame(poll);
++  };
++  requestAnimationFrame(poll);
++}
++function residentIntent(e){
++  const ctl=e.target.closest('[data-r],[data-scene-open]');
++  if(!ctl || ctl.closest('.drawer') || !inside.has(route.page))return null;
++  const value=ctl.getAttribute('data-r')||ctl.getAttribute('data-scene-open');
++  const id=Number(value);
++  if(!value||!Number.isSafeInteger(id)||id<0||!resident(id))return null;
++  const av=ctl.querySelector('.avatar')||ctl.closest('tr.clickable')?.querySelector('.avatar');
++  return {tag:'r',id,node:ctl,av,origin:stamp(av),mark:ctl,t:performance.now()};
++}
++function cityIntent(e){
++  const toWorld=e.target.closest('#pl-card [data-go=world]');
++  const toPlanet=e.target.closest('#wd-planet');
++  if(!toWorld&&!toPlanet)return null;
++  const city=planetId(route.params?.city);
++  if(!city)return null;
++  const id=toWorld?'world':'planet';
++  const node=toWorld?parentQuery('#pl-card .pc-h b'):parentQuery('#wd-cities [aria-pressed=true]');
++  if(!node)return null;
++  if(!toWorld&&planetId(node.dataset.id)!==city)return null;
++  return {tag:'city',city,id,node,origin:stamp(node),t:performance.now()};
++}
++function remember(e){
++  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0||!(e.target instanceof Element)||!allow())return;
++  pre=residentIntent(e)||cityIntent(e);
++}
++function animateResident(r,prev,epoch,seed){
++  if(r.r!=null&&r.r!==prev.r&&r.c==null&&inside.has(r.page)){
++    const src=seed?.tag==='r'&&seed.id===r.r?seed:null;
++    photoTrail={id:r.r,origin:src?.origin,node:src?.node,av:src?.av,paint:avatarStyle(src?.av),page:r.page};
++    if(src?.mark)accent(src.av||src.mark,false,!src.av);
++    during(epoch,()=>{
++      const element=parentQuery('.drawer.open .rh-av .avatar');
++      const target=stamp(element,true);
++      if(!target)return false;
++      photoTrail.end=target;
++      if(src?.origin&&photoTrail.paint){
++        journey(src.origin,target,photoTrail.paint,element);
++      }else settled(element);
++      return true;
++    },230);
++    return;
++  }
++  if(prev.r!=null&&r.r==null&&r.c==null&&r.page===prev.page&&photoTrail?.id===prev.r&&photoTrail.page===r.page){
++    const p=photoTrail;photoTrail=null;
++    during(epoch,()=>{
++      const recovered=[...document.querySelectorAll('#overview-population [data-r]')].find(b=>Number(b.dataset.r)===p.id);
++      const origin=p.av?.isConnected?p.av:recovered?.querySelector('.avatar');
++      const el=origin|| (p.node?.isConnected?p.node:null);
++      if(!stamp(el))return true;
++      if(p.paint&&p.end&&origin?.isConnected)journey(p.end,stamp(origin),p.paint,origin);
++      else accent(el,false,!origin);
++      return true;
++    },100);
++  }else if(r.page!==prev.page||r.c!=null||!inside.has(r.page))photoTrail=null;
++}
++function animatePlace(r,prev,epoch,seed){
++  if(!(['world','planet'].includes(r.page)&&['world','planet'].includes(prev.page)&&r.page!==prev.page))return;
++  const city=planetId(r.params.city);
++  const same=seed?.tag==='city'&&r.page===seed.id&&city===seed.city;
++  if(!city||(!same&&city!==planetId(prev.params.city)))return;
++  if(same)accent(seed.node,false,true);
++  during(epoch,()=>{
++    const item=r.page==='planet'?parentQuery('#pl-card:not([hidden]) .pc-h b'):parentQuery('#wd-cities [aria-pressed=true]');
++    if(!item)return false;
++    if(r.page==='world'){
++      if(planetId(item.dataset.id)!==city||!parentQuery('#wd-frame:not([hidden])'))return false;
++    }else if(item.textContent.trim()!==cityName(city))return false;
++    const dest=stamp(item);
++    if(dest)settled(item,'waypoint');
++    return !!dest;
++  },300);
++}
++// A quiet match cut: in the catalogue portraits resolve in reading order;
++// on the scene they settle outwards from each city's own centre. Move only
++// the ink, never a click target, and never the entire page.
++export function landChapter(host,id,before){
++  if(!allow()||host.hidden||route.r!=null||route.c!=null)return;
++  const dock=parentQuery('#play-tabs');
++  const order=Array.from(dock?.children||[],b=>b.dataset.page);
++  const direction=order.indexOf(id)<order.indexOf(before)?-1:1;
++  const title=parentQuery('.page-h h1',host);
++  if(title)passive(title,'chapter',[
++    {opacity:.79,transform:xy(12*direction,0)},
++    {opacity:1,transform:xy(0,0)}
++  ],196);
++  if(!['overview','people'].includes(id))return;
++  const scene=id==='overview';
++  const selector=scene?'.avp-node .avatar':'#pp-body .avatar';
++  const portraits=[...host.querySelectorAll(selector)].slice(0,scene?24:10);
++  const entries=portraits.map(el=>{
++    const p=stamp(el);
++    if(!p)return null;
++    const c=scene&&stamp(el.closest('.avp-orbit'));
++    const x=c?(cx(c)-cx(p))*.16:-11;
++    const y=c?(cy(c)-cy(p))*.16:0;
++    return {el,x,y};
++  }).filter(Boolean);
++  entries.forEach(({el,x,y},i)=>{
++    const delay=entries.length<2?0:Math.round(i*90/(entries.length-1));
++    passive(el,'portrait',[
++      {opacity:.60,transform:xy(x,y)+' scale(.86)'},
++      {opacity:1,transform:xy(0,0)+' scale(1)'}
++    ],178,null,delay);
++  });
++}
++function animateDock(prev,r){
++  if(r.page===prev.page)return;
++  const dock=parentQuery('#play-tabs');
++  const get=page=>[...dock?.children||[]].find(el=>el.dataset.page===page);
++  const a=stamp(get(prev.page)),b=stamp(get(r.page));
++  if(!dock||!a||!b||!allow())return;
++  const window=stamp(dock);
++  const trim=({x,w})=>x>=window.x-1&&x+w<=window.x+window.w+1;
++  if(!window||!trim(a)||!trim(b))return;
++  const token=ornament('tab',{x:b.x+3,y:b.y,w:b.w-6,h:3},'#ffd18c');
++  if(!token)return;
++  // Within one dock, not a screen-wide swipe.
++  swipe=dock;dock.dataset.wmActive='true';
++  passive(token,'tab',[
++    {opacity:.92,transform:xy(a.x-b.x,0)+' scaleX('+((a.w-6)/(b.w-6)).toFixed(3)+')'},
++    {opacity:1,transform:xy(0,0)+' scaleX(1)'}
++  ],time.tab,()=>{
++    token.remove();dock.removeAttribute('data-wm-active');if(swipe===dock)swipe=null;
++  });
++}
++function changed({route:r,prev}){
++  if(!prev)return;
++  const seed=pre&&precision(pre.t)<650?pre:null;
++  pre=null;
++  if(key(r)===key(prev))return;
++  cancelEffects();
++  if(!allow()||!installed){photoTrail=null;return;}
++  const epoch=seq;
++  animateResident(r,prev,epoch,seed);
++  animatePlace(r,prev,epoch,seed);
++  animateDock(prev,r);
++}
++function newDate(){
++  const day=R.world.value?.date;
++  const before=lastDate;
++  lastDate=day||lastDate;
++  if(!day||!before||day===before||!inside.has(route.page)||!allow())return;
++  const epoch=seq;
++  during(epoch,()=>{
++    if(R.world.value?.date!==day)return true;
++    const date=parentQuery('#tb-date');
++    if(!date||date.textContent.trim()!==ruDate(day))return false;
++    passive(date,'date',[
++      {transform:'translateY(4px)',opacity:.52, color:'var(--accent-hi)'},
++      {transform:'translateY(0)',opacity:1,color:'inherit'}
++    ],time.date);
++    return true;
++  },240);
++}
++function fieldChanged(e){
++  if(!allow()||route.page!=='overview'||route.r!=null)return;
++  const node=e.target.closest('#overview-population [data-pop-key]');
++  const code=node?.dataset.popKey||'';
++  if(e.type==='change'&&!['town','flag'].includes(code))return;
++  if(e.type==='click'&&!['outside','clear','next','prev'].includes(code)&&!(/^[lr]p[0-9]+$/.test(code)))return;
++  const pos=node.closest('.avp .avp-group')?.getAttribute('aria-label');
++  const at=seq;
++  during(at,()=>{
++    const groups=[...document.querySelectorAll('#overview-population .avp-orbit')];
++    const follow=pos?groups.filter(g=>g.closest('.avp-group')?.getAttribute('aria-label')===pos):groups;
++    for(const el of follow.slice(0,3)){
++      if(!stamp(el))continue;
++      passive(el,'focus group',[{opacity:.56,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],time.filter);
++    }
++    return true;
++  },180);
++}
++export function mountWorldMotion(){
++  if(installed)return;
++  installed=true;
++  sheet=document.createElement('link');
++  sheet.rel='stylesheet';sheet.href=new URL('../css/world-motion.css',import.meta.url);
++  sheet.addEventListener('load',()=>{styled=true;document.body.dataset.wmReady=treatment;},{once:true});
++  document.head.append(sheet);
++  document.addEventListener('click',remember,true);
++  document.addEventListener('click',fieldChanged,true);
++  document.addEventListener('change',fieldChanged,true);
++  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelEffects()});
++  window.addEventListener('resize',cancelEffects,{passive:true});
++  media.addEventListener?.('change',()=>{if(media.matches){cancelEffects();photoTrail=null;pre=null}});
++  new MutationObserver(()=>{if(document.body.classList.contains('no-motion')){cancelEffects();photoTrail=null;pre=null}}).
++    observe(document.body,{attributes:true,attributeFilter:['class']});
++  bus.on('route',changed);
++  R.world.subscribe(newDate);
++}
