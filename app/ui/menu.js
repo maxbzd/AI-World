@@ -160,7 +160,8 @@ async function worlds(host) {
     const a = b.dataset.a;
     if (a === 'play') return act(b, async () => { await api(`/worlds/${id}/open`, 'POST', {}); window.location.href = '/'; });
     if (a === 'add-resident') return act(b, async () => {
-      await api(`/worlds/${id}/open`, 'POST', {});
+      if (ST.world?.running) return toast('Дождитесь окончания расчёта мира.', 'warn');
+      if (!w.open) await api(`/worlds/${id}/open`, 'POST', {});
       window.location.href = '/menu/studio.html?id=' + encodeURIComponent(id) + '&add=1&rules=1';
     });
     if (a === 'export') { exportTarget = id; return go('export'); }

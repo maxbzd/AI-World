@@ -185,6 +185,9 @@ impl App {
     pub async fn open_world(self: &Arc<Self>, id: &str) -> Result<()> {
         let _g = self.switch.lock().await;
         check_id(id)?;
+        if self.is_running() {
+            bail!("Дождитесь окончания расчёта текущего мира");
+        }
         let dir = self.world_dir(id);
         let meta = read_meta(&dir).with_context(|| format!("нет мира «{id}»"))?;
         let db = dir.join("world.db");

@@ -10,10 +10,11 @@ import subprocess
 import sys
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import Thread
+from threading import Event, Thread
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -81,9 +82,18 @@ class Provider(BaseHTTPRequestHandler):
     def do_POST(self):
         payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         system, raw = [x["content"] for x in payload["messages"]]
-        ctx = json.loads(raw)
-        assert set(ctx) & {"sample", "person"}, ctx.keys()
-        response = fixture(ctx, system)
+        try:
+            ctx = json.loads(raw)
+        except json.JSONDecodeError:
+            ctx = {}
+        if set(ctx) & {"sample", "person"}:
+            response = fixture(ctx, system)
+        else:
+            # Hold a real reflection to prove opening another copy while time
+            # advances is rejected, not just a timing-dependent UI check.
+            self.server.reflecting.set()
+            self.server.release_reflection.wait(15)
+            response = {"thought":"Жду следующего хода", "intents":[]}
         out = json.dumps({"model": "studio-fixture", "choices": [
             {"message": {"content": response if isinstance(response, str) else json.dumps(response)}}
         ]}).encode()
@@ -254,6 +264,18 @@ def run(exe, base, provider, user_dir):
             assert counts["двойной ключ"] == 3, counts
             print("Browser: full creation, missing shape, clarification, final correction, locks, invalid scenario, duplicate-key rejection, replay and adding into existing save")
             browser.close()
+        call("/app/api/settings", {"mode":"models"})
+        with ThreadPoolExecutor(max_workers=1) as ex:
+            pending_run = ex.submit(call, "/api/run", {"days":7})
+            try:
+                assert provider.reflecting.wait(15), "No model reflection reached the local fixture"
+                assert "Дождитесь" in call(f"/app/api/worlds/{world}/open", {}, 400)
+                call(f"/app/api/studio/{world}/prepare", {"offline":True,"admit":True}, 409)
+            finally:
+                provider.release_reflection.set()
+            pending_run.result(timeout=80)
+        assert call("/api/world")["world_id"] == world
+        print("Editor and direct API reject reopening the world during an active round")
     finally:
         app.terminate()
         app.wait(timeout=12)
@@ -261,6 +283,8 @@ def run(exe, base, provider, user_dir):
 
 if __name__ == "__main__":
     with TemporaryDirectory(prefix="aiworld-studio-test-") as temp, ThreadingHTTPServer(("127.0.0.1",0), Provider) as models:
+        models.reflecting = Event()
+        models.release_reflection = Event()
         Thread(target=models.serve_forever, daemon=True).start()
         run(str(Path(sys.argv[1]).resolve()), f"http://127.0.0.1:{port()}", models, temp)
         models.shutdown()

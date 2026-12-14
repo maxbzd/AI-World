@@ -375,7 +375,7 @@ fn malformed_json_duplicate_keys_and_array_shorthand_are_rejected() -> Result<()
     reject(&s, &v, "управляющих символов")?;
     let mut v = packet();
     v["add"][0]["district"] = json!("not-kyiv");
-    reject(&s, &v, "Проверьте возраст, район и профессию")
+    reject(&s, &v, "Проверьте возраст, город и район")
 }
 
 #[test]
