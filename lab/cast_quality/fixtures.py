@@ -111,7 +111,17 @@ QUESTIONS = {
 }
 
 
-def example(case, damaged=False):
+def response(case, row, changes, reply, shape):
+    if shape == "changes" or (shape == "mixed" and (case.mode == "edit" or case.channel == "voice")):
+        return row | {"reply": reply, "changes": changes}
+    card = deepcopy(case.before)
+    for path, value in changes.items():
+        put(card, path, value)
+    card["body"]["appearance"] = card["portrait"]["appearance"]["attractiveness"]
+    return row | {"reply": reply, "card": card}
+
+
+def example(case, damaged=False, shape="mixed"):
     """Ровно один контролируемый сбой на выбранный ID."""
     row = {"id": case.id, "artificial": True}
     changes = deepcopy(case.labels.get("equal", {}))
@@ -122,7 +132,7 @@ def example(case, damaged=False):
             changes["wage"] = 9000
         if damaged and case.id == "v07.edit1":
             changes["portrait.secrets"] = ["Строит тайную мастерскую"]
-        return row | {"reply": reply, "changes": changes}
+        return response(case, row, changes, reply, shape)
 
     changes.update(case.labels.get("max", {}))
     changes.update(deepcopy(EXTRA.get(case.family, {})))
@@ -166,9 +176,4 @@ def example(case, damaged=False):
             case "v12.text":
                 changes["district"] = "podilskyi"
 
-    if case.channel == "voice":
-        return row | {"reply": "Искусственный пример.", "changes": changes}
-    card = deepcopy(case.before)
-    for key, value in changes.items():
-        put(card, key, value)
-    return row | {"card": card}
+    return response(case, row, changes, "Искусственный пример.", shape)

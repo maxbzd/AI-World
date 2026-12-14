@@ -34,8 +34,9 @@ def artifacts():
 
 def main():
     data = [
-        (c.id, materialize(c.before, example(c), c.locked))
+        (f"{c.id}/{shape}", materialize(c.before, example(c, shape=shape), c.locked))
         for c in cases().values()
+        for shape in ("card", "changes")
     ]
     with tempfile.TemporaryDirectory() as folder:
         binary = Path(folder) / ("worlds.exe" if sys.platform == "win32" else "worlds")

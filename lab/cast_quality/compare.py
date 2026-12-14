@@ -1,9 +1,14 @@
 """Два строго полных набора JSONL, парное сравнение без выбрасывания брака."""
 
+import hashlib
 import json
 from pathlib import Path
 
+from .cards import CITIES, COUNTRIES, JOBS, LANGUAGES
 from .scoring import evaluate
+
+PROTOCOL = 2
+MAX_LINE_BYTES = 1024 * 1024
 
 
 def unique_keys(pairs):
@@ -22,8 +27,11 @@ def invalid_number(value):
 def read_rows(path, cases):
     result = {}
     with Path(path).open("rb") as stream:
-        for n, raw in enumerate(stream, 1):
+        lines = iter(lambda: stream.readline(MAX_LINE_BYTES + 1), b"")
+        for n, raw in enumerate(lines, 1):
             try:
+                if len(raw) > MAX_LINE_BYTES:
+                    raise ValueError("строка длиннее 1 МиБ")
                 row = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_keys,
                                  parse_constant=invalid_number)
                 # Также отсекаем 1e999 (inf) и одиночные суррогаты \ud800.
@@ -67,6 +75,17 @@ def summary(rows):
     return stats
 
 
+def fingerprint(cases):
+    """Порядок файлов не важен. Правила, исходники и каталог должны быть теми же."""
+    spec = {
+        "protocol": PROTOCOL,
+        "cases": [(case.prompt(), case.split, case.labels) for _, case in sorted(cases.items())],
+        "catalog": [CITIES, sorted(COUNTRIES), sorted(LANGUAGES), sorted(JOBS)],
+    }
+    canonical = json.dumps(spec, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def compare(cases, a, b):
     rows = []
     for key, case in cases.items():
@@ -94,7 +113,8 @@ def compare(cases, a, b):
                 "voice_only": [k for k, p in families.items() if p["voice"] and not p["text"]],
             }
     return {
-        "protocol": 1,
+        "protocol": PROTOCOL,
+        "benchmark_sha256": fingerprint(cases),
         "artificial_rows": {s: sum(row[s]["artificial"] for row in rows) for s in "AB"},
         "groups": groups, "channels": channels, "rows": rows,
     }

@@ -4,11 +4,13 @@ import argparse
 import json
 import sys
 import unittest
+from pathlib import Path
 
 from .cards import CITIES, COUNTRIES, JOBS, LANGUAGES
 from .compare import compare, read_rows, render
 from .corpus import cases
 from .fixtures import example
+from .review import sheets
 
 
 def dump(value):
@@ -16,7 +18,9 @@ def dump(value):
 
 
 def check():
-    suite = unittest.defaultTestLoader.loadTestsFromName("lab.cast_quality.test_cast_quality")
+    suite = unittest.defaultTestLoader.loadTestsFromNames(
+        ["lab.cast_quality.test_cast_quality", "lab.cast_quality.test_quality_audit"]
+    )
     if not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful():
         return 1
     batch = cases()
@@ -35,11 +39,16 @@ def main():
     prompts = sub.add_parser("prompts", help="входы редактора в JSONL без разметки")
     fixtures = sub.add_parser("fixtures", help="искусственная выгрузка JSONL для проверки")
     fixtures.add_argument("kind", choices=("clean", "damaged"))
+    fixtures.add_argument("--format", choices=("mixed", "card", "changes"), default="mixed")
     pair = sub.add_parser("compare", help="сопоставить полные выгрузки A и B")
-    pair.add_argument("a", metavar="A.jsonl")
-    pair.add_argument("b", metavar="B.jsonl")
     pair.add_argument("--json", action="store_true", help="весь отчёт в JSON")
-    for child in (prompts, fixtures, pair):
+    review = sub.add_parser("review", help="выдать слепой лист для ручной оценки")
+    review.add_argument("--key-file", type=Path, required=True, help="новый файл ключа для координатора")
+    review.add_argument("--seed", help="секрет для повторения раскладки; иначе случайный")
+    for child in (pair, review):
+        child.add_argument("a", metavar="A.jsonl")
+        child.add_argument("b", metavar="B.jsonl")
+    for child in (prompts, fixtures, pair, review):
         child.add_argument("--split", choices=("all", "dev", "control"), default="all")
     args = parser.parse_args()
     if args.action == "check":
@@ -49,18 +58,28 @@ def main():
               "languages": sorted(LANGUAGES), "professions": sorted(JOBS)})
         return 0
     batch = cases(args.split)
-    if args.action == "compare":
+    if args.action in {"compare", "review"}:
         try:
-            report = compare(batch, read_rows(args.a, batch), read_rows(args.b, batch))
+            a, b = read_rows(args.a, batch), read_rows(args.b, batch)
+            if args.action == "compare":
+                report = compare(batch, a, b)
+                if args.json:
+                    dump(report)
+                else:
+                    print(*render(report), sep="\n")
+            else:
+                records, key = sheets(batch, a, b, args.seed)
+                with args.key_file.open("x", encoding="utf-8") as stream:
+                    json.dump(key, stream, ensure_ascii=False, sort_keys=True)
+                    stream.write("\n")
+                for record in records:
+                    dump(record)
         except (OSError, ValueError) as exc:
             parser.error(str(exc))
-        if args.json:
-            dump(report)
-        else:
-            print(*render(report), sep="\n")
     else:
         for case in batch.values():
-            dump(case.prompt() if args.action == "prompts" else example(case, args.kind == "damaged"))
+            dump(case.prompt() if args.action == "prompts"
+                 else example(case, args.kind == "damaged", args.format))
     return 0
 
 
