@@ -1,0 +1,78 @@
+{
+  "metadata": {
+    "engine_fnv1a": "b3f1d1f877e4e9c4",
+    "features": [
+      "venture",
+      "research",
+      "civic",
+      "art",
+      "has_parent",
+      "invited",
+      "energy",
+      "health",
+      "mood",
+      "fatigue",
+      "conscientiousness",
+      "openness",
+      "field_skill",
+      "log1p_cash_uah",
+      "other_adults",
+      "other_matching_jobs"
+    ],
+    "generator_fnv1a": "7563ed852fab9616",
+    "horizon_weeks": 26,
+    "people": 16,
+    "schema": "initiatives-v1",
+    "weeks": 78,
+    "pack": "72b2483360f80273",
+    "sha256": "ce42a319361d2fb4199c69cf169e556d981626a040f932af78d547e211b068bf"
+  },
+  "worlds": 16,
+  "proposals": 339,
+  "first": 12001,
+  "last": 12016,
+  "scores": {
+    "track": {
+      "published": {
+        "count": 235,
+        "observed": 0.6932153392330384,
+        "expected": 0.7036467020353981,
+        "brier": 0.20711011395291293
+      },
+      "adopted": {
+        "count": 222,
+        "observed": 0.6548672566371682,
+        "expected": 0.6793746439528023,
+        "brier": 0.22101121622604317
+      }
+    },
+    "logistic": {
+      "published": {
+        "count": 235,
+        "observed": 0.6932153392330384,
+        "expected": 0.6884271749760571,
+        "brier": 0.18818880266343999
+      },
+      "adopted": {
+        "count": 222,
+        "observed": 0.6548672566371682,
+        "expected": 0.6623435088004328,
+        "brier": 0.2010144326548967
+      }
+    },
+    "network": {
+      "published": {
+        "count": 235,
+        "observed": 0.6932153392330384,
+        "expected": 0.6886717707966844,
+        "brier": 0.1917768433174366
+      },
+      "adopted": {
+        "count": 222,
+        "observed": 0.6548672566371682,
+        "expected": 0.6586337486162255,
+        "brier": 0.2058063459537054
+      }
+    }
+  }
+}
