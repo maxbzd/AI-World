@@ -5,7 +5,7 @@ use crate::{
     initiatives::{Action, Card, Record, Stage, Track},
     life::SUBJECTS,
     mind::ResidentView,
-    model::{Activity, Delta, Primitive, ResidentId, ResolvedAction},
+    model::{Activity, Delta, Primitive, ResidentId, ResolvedAction, Stat},
     projects::Status,
     time::{MIN_PER_DAY, SimTime},
 };
@@ -113,12 +113,20 @@ pub struct IntentPlan {
     owner: ResidentId,
     goal: String,
     scope: String,
+    #[serde(deserialize_with = "restore_steps")]
     steps: Vec<Step>,
+    // A coauthor can finish a stage while an independent prerequisite is pending.
+    #[serde(default)]
+    deferred_trials: BTreeSet<u8>,
+    #[serde(default)]
+    retry_trial: bool,
     done: BTreeSet<u8>,
     latest: Option<Decision>,
     last_serial: Option<u64>,
     card: Option<Card>,
     private_plan: Option<u32>,
+    #[serde(default)]
+    private_revision: u32,
     refused: BTreeSet<ResidentId>,
     refusals: u8,
     blocked_cash: Option<f64>,
@@ -165,7 +173,7 @@ fn contact(v: &ResidentView, peer: ResidentId) -> bool {
         })
 }
 
-fn check_proposal(v: &ResidentView, action: &Action) -> Result<(), &'static str> {
+fn check_proposal(v: Option<&ResidentView>, action: &Action) -> Result<(), &'static str> {
     let Action::Propose {
         title,
         need,
@@ -186,6 +194,9 @@ fn check_proposal(v: &ResidentView, action: &Action) -> Result<(), &'static str>
     {
         return Err("Нужны название, потребность, способ и известный навык");
     }
+    // A saved proposal can already be a real card. Recheck live references
+    // when first ingesting a blueprint and immediately before proposing.
+    let Some(v) = v else { return Ok(()) };
     if v.initiatives.iter().any(|c| {
         c.owner == v.id
             && (norm(&c.title) == norm(title)
@@ -213,7 +224,7 @@ fn check_proposal(v: &ResidentView, action: &Action) -> Result<(), &'static str>
 
 // At most eight vertices. Keep the input order as the deterministic tie-breaker.
 // Reachability matters: a trial being later in the array is not a dependency.
-fn validate(specs: &[Spec], v: &ResidentView) -> Result<(), &'static str> {
+fn validate(specs: &[Spec], v: Option<&ResidentView>) -> Result<(), &'static str> {
     if !(1..=8).contains(&specs.len()) {
         return Err("Нужно от одного до восьми шагов");
     }
@@ -242,9 +253,13 @@ fn validate(specs: &[Spec], v: &ResidentView) -> Result<(), &'static str> {
             }
             Task::AwaitReply { project, peer } => {
                 if !s.after.is_empty()
-                    || *peer == v.id
-                    || !v.projects.iter().any(|p| {
-                        p.id == *project && p.team == [v.id, *peer] && p.status == Status::Invited
+                    || v.is_some_and(|v| {
+                        *peer == v.id
+                            || !v.projects.iter().any(|p| {
+                                p.id == *project
+                                    && p.team == [v.id, *peer]
+                                    && p.status == Status::Invited
+                            })
                     })
                 {
                     return Err("Нет такого исходящего приглашения");
@@ -327,7 +342,12 @@ fn validate(specs: &[Spec], v: &ResidentView) -> Result<(), &'static str> {
             } => reached(Stage::Testing),
             Task::Publish { .. } => reached(Stage::Ready),
             Task::CloseCheck {} => {
-                reached(Stage::Published) && previous().any(|t| matches!(t, Task::Check { .. }))
+                reached(Stage::Published)
+                    && previous().any(|t| matches!(t, Task::Check { .. }))
+                    && specs
+                        .iter()
+                        .filter(|p| matches!(p.task, Task::Check { .. }))
+                        .all(|p| ancestors.contains(&p.id))
             }
             _ => true,
         };
@@ -336,6 +356,24 @@ fn validate(specs: &[Spec], v: &ResidentView) -> Result<(), &'static str> {
         }
     }
     Ok(())
+}
+
+// Check the same structural invariants on restart as on the model path. A
+// trusted save may be stale or truncated; this does not authenticate its origin.
+fn restore_steps<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Step>, D::Error> {
+    use serde::de::Error;
+    let mut steps = Vec::<Step>::deserialize(d)?;
+    let specs: Vec<_> = steps.iter().map(|s| s.spec.clone()).collect();
+    validate(&specs, None).map_err(D::Error::custom)?;
+    let track = track(&specs);
+    for (step, spec) in steps.iter_mut().zip(specs) {
+        let expected = Step::compile(spec, track);
+        if step.resources != expected.resources {
+            return Err(D::Error::custom("Неверные ресурсы шага"));
+        }
+        step.criterion = expected.criterion;
+    }
+    Ok(steps)
 }
 
 fn track(specs: &[Spec]) -> Track {
@@ -375,9 +413,9 @@ impl Step {
                     m,
                     cost,
                     match target {
-                        Stage::Prototype => "Успешное испытание перевело карточку в Prototype",
-                        Stage::Testing => "Успешное испытание перевело карточку в Testing",
-                        _ => "Успешное испытание перевело карточку в Ready",
+                        Stage::Prototype => "Успешная проба и переход в Prototype",
+                        Stage::Testing => "Успешная проба и переход в Testing",
+                        _ => "Успешная проба и переход в Ready",
                     },
                 )
             }
@@ -426,7 +464,10 @@ fn chain(tasks: Vec<Task>) -> Vec<Spec> {
 }
 
 fn clarify() -> Vec<Spec> {
-    chain(vec![Task::Check {question:"Какой один наблюдаемый результат нужен, сколько есть времени и средств, чьё нужно согласие?".into()}])
+    let question = "Какой один наблюдаемый результат нужен, сколько есть времени и средств, чьё нужно согласие?";
+    chain(vec![Task::Check {
+        question: question.into(),
+    }])
 }
 
 fn agenda<'a>(v: &'a ResidentView, goal: &str) -> Option<&'a Plan> {
@@ -434,7 +475,7 @@ fn agenda<'a>(v: &'a ResidentView, goal: &str) -> Option<&'a Plan> {
     v.plans.iter().find(|p| p.goal.trim().to_lowercase() == key)
 }
 
-fn offline(goal: &str, v: &ResidentView) -> (Vec<Spec>, String) {
+fn offline(goal: &str) -> (Vec<Spec>, String) {
     let lower = goal.to_lowercase();
     let words: Vec<_> = lower.split(|c: char| !c.is_alphanumeric()).collect();
     let has = |stems: &[&str]| words.iter().any(|w| stems.iter().any(|p| w.starts_with(p)));
@@ -528,7 +569,7 @@ fn offline(goal: &str, v: &ResidentView) -> (Vec<Spec>, String) {
         invite: None,
         parent: None,
     };
-    let mut tasks = vec![
+    let tasks = vec![
         Task::Check {
             question: question.into(),
         },
@@ -546,16 +587,17 @@ fn offline(goal: &str, v: &ResidentView) -> (Vec<Spec>, String) {
             note: format!("Повторить в другом случае и отметить исключения: {method}"),
         },
         Task::Publish { fee_uah: 0 },
+        Task::CloseCheck {},
     ];
-    if agenda(v, goal).is_none() {
-        tasks.push(Task::CloseCheck {});
-    }
     (chain(tasks), PILOT.into())
 }
 
 fn read_model(raw: &str) -> Result<Vec<Spec>, &'static str> {
     if raw.len() > 16384 {
         return Err("Слишком длинный JSON");
+    }
+    if !raw.trim_start().starts_with('{') {
+        return Err("Ожидается объект плана");
     }
     let b: Blueprint = serde_json::from_str(raw)
         .map_err(|_| "Недопустимый формат плана или неподдерживаемая операция")?;
@@ -566,6 +608,8 @@ impl IntentPlan {
     /// Invalid model output fails closed to a private question, not to a guessed effect.
     pub fn new(goal: &str, v: &ResidentView, model_json: Option<&str>) -> Self {
         let goal = goal.split_whitespace().collect::<Vec<_>>().join(" ");
+        // An unsolicited model payload must not turn an empty goal into an invitation.
+        let model_json = model_json.filter(|_| !goal.is_empty());
         let goal = if goal.is_empty() {
             "Уточнить цель".to_owned()
         } else {
@@ -575,11 +619,11 @@ impl IntentPlan {
             Some(raw) => {
                 read_model(raw).map(|s| (s, "Только подтверждённые критерии шагов.".into()))
             }
-            None => Ok(offline(&goal, v)),
+            None => Ok(offline(&goal)),
         };
         let (specs, mut scope) = input
             .and_then(|(s, scope)| {
-                validate(&s, v)?;
+                validate(&s, Some(v))?;
                 Ok((s, scope))
             })
             .unwrap_or_else(|e| (clarify(), format!("{e}. {QUESTION}")));
@@ -592,11 +636,14 @@ impl IntentPlan {
             goal,
             scope,
             steps: specs.into_iter().map(|s| Step::compile(s, kind)).collect(),
+            deferred_trials: BTreeSet::new(),
+            retry_trial: false,
             done: BTreeSet::new(),
             latest: None,
             last_serial: None,
             card: None,
             private_plan: None,
+            private_revision: 0,
             refused: BTreeSet::new(),
             refusals: 0,
             blocked_cash: None,
@@ -605,6 +652,38 @@ impl IntentPlan {
         };
         plan.rebudget(v);
         plan
+    }
+
+    /// Start a new iteration of the same goal after clarification. Never discard
+    /// refusals, replay protection or a registered work in progress via model JSON.
+    pub fn revise(&self, v: &ResidentView, model_json: Option<&str>) -> Result<Self, &'static str> {
+        if self.owner != v.id {
+            return Err("План принадлежит другому жителю");
+        }
+        if self.refusals >= 2 {
+            return Err("После двух отказов автоматический перезапуск запрещён");
+        }
+        if self.card.as_ref().is_some_and(active) {
+            return Err("Сначала завершите или остановите действующую инициативу");
+        }
+        let mut revised = Self::new(&self.goal, v, model_json);
+        revised.last_serial = self.last_serial;
+        revised.refusals = self.refusals;
+        revised.refused.clone_from(&self.refused);
+        if self.owned_check(v).is_ok() {
+            revised.private_plan = self.private_plan;
+            revised.private_revision = self.private_revision;
+        }
+        for s in &mut revised.steps {
+            if let Task::Propose {
+                action: Action::Propose { invite, .. },
+            } = &mut s.spec.task
+                && invite.is_some_and(|id| self.refused(id))
+            {
+                *invite = None;
+            }
+        }
+        Ok(revised)
     }
 
     pub fn steps(&self) -> &[Step] {
@@ -669,15 +748,23 @@ impl IntentPlan {
         }
     }
 
-    fn observe(&mut self, v: &ResidentView, r: Receipt<'_>) {
+    fn observe(&mut self, v: &ResidentView, now: SimTime, r: Receipt<'_>) {
         if self.last_serial.is_some_and(|n| r.serial <= n) {
             return;
         }
-        self.last_serial = Some(r.serial);
         let a = r.action;
+        // An out-of-time record must not advance the replay cursor. The same
+        // serial can legitimately be delivered once the simulated clock catches up.
+        if save(r.actor, a).is_some_and(|(card, _)| card.updated > now) {
+            return;
+        }
+        self.last_serial = Some(r.serial);
         // A reply to a shared draft affects only the precise outstanding invitation.
         if let Primitive::ProjectReply { project, accept } = a.primitive
             && a.ok
+            && a.effects.iter().any(|(id, d)| {
+                *id == r.actor && matches!(d,Delta::Message{to,..} if *to==self.owner)
+            })
             && let Some(s) = self.steps.iter().find(|s| {
                 !self.completed(s.spec.id)
                     && s.spec.task
@@ -693,8 +780,16 @@ impl IntentPlan {
             }
             return;
         }
-        if r.actor != self.owner {
-            self.observe_partner(r.actor, a);
+        // A resident can explicitly stop this work outside the planner.
+        if r.actor != self.owner
+            || matches!(
+                a.primitive,
+                Primitive::Initiative {
+                    action: Action::Stop { .. }
+                }
+            )
+        {
+            self.observe_initiative(r.actor, a);
             return;
         }
         let Some(p) = self
@@ -724,170 +819,236 @@ impl IntentPlan {
             }
             return;
         }
+        let recorded = match &a.primitive {
+            Primitive::Plan { .. } | Primitive::Review { .. } => self.record_check(v, &a.primitive),
+            Primitive::SpendTime { minutes, .. } => {
+                a.minutes == *minutes
+                    && a.effects.iter().any(|(id, d)| {
+                        *id == self.owner
+                            && matches!(
+                                d,
+                                Delta::Stat {
+                                    stat: Stat::Energy,
+                                    ..
+                                }
+                            )
+                    })
+            }
+            Primitive::Initiative { .. } => self.observe_initiative(r.actor, a),
+            _ => false,
+        };
+        if !recorded {
+            return;
+        }
         if recovery {
             if matches!(
                 a.primitive,
                 Primitive::Plan { .. } | Primitive::Review { .. }
             ) {
                 self.reviewed.insert(step);
-                self.retry = None;
             }
-            return;
+        } else {
+            self.done.insert(step);
         }
-        let recorded = match &a.primitive {
-            Primitive::Plan { goal, next, .. } => {
-                if let Some(p) = agenda(v, goal).filter(|p| p.to.is_none() && p.next == *next) {
-                    self.private_plan = Some(p.id);
-                    true
-                } else {
-                    false
-                }
+        self.retry = None;
+    }
+
+    fn record_check(&mut self, v: &ResidentView, primitive: &Primitive) -> bool {
+        match primitive {
+            Primitive::Plan {
+                goal,
+                next,
+                to: None,
+                ..
+            } => {
+                let Some(p) =
+                    agenda(v, goal).filter(|p| p.to.is_none() && p.steps == 0 && p.next == *next)
+                else {
+                    return false;
+                };
+                self.private_plan = Some(p.id);
+                self.private_revision = p.steps;
+                true
             }
             Primitive::Review {
                 id,
                 next: Some(next),
                 ..
-            } => agenda(v, &self.goal)
-                .is_some_and(|p| p.id == *id && p.to.is_none() && p.next == *next),
+            } if self.private_plan == Some(*id) => {
+                let Some(p) = v.plans.iter().find(|p| {
+                    p.id == *id
+                        && p.to.is_none()
+                        && p.next == *next
+                        && self.private_revision.checked_add(1) == Some(p.steps)
+                }) else {
+                    return false;
+                };
+                self.private_revision = p.steps;
+                true
+            }
             Primitive::Review { id, next: None, .. } => {
                 self.private_plan == Some(*id) && !v.plans.iter().any(|p| p.id == *id)
             }
-            Primitive::SpendTime { minutes, .. } => a.minutes == *minutes,
-            Primitive::Initiative { action } => {
-                let Some((c, trial)) = save(self.owner, a) else {
-                    return;
-                };
-                match action {
-                    Action::Propose {
-                        title,
-                        method,
-                        need,
-                        track,
-                        field,
-                        parent,
-                        invite,
-                    } if c.owner == self.owner
-                        && c.stage == Stage::Draft
-                        && c.attempts == 0
-                        && trial.is_none()
-                        && c.title == title.trim()
-                        && c.method == method.trim()
-                        && c.need == need.trim()
-                        && c.field == *field
-                        && c.track == *track
-                        && c.parent == *parent
-                        && c.invite == *invite
-                        && c.partner.is_none() =>
-                    {
-                        self.card = Some(c.clone());
-                        true
-                    }
-                    Action::Work { .. } => {
-                        self.trial(self.owner, action, c, trial);
-                        return;
-                    }
-                    Action::Publish { id, fee_uah }
-                        if self
-                            .card
-                            .as_ref()
-                            .is_some_and(|old| old.id == *id && old.stage == Stage::Ready)
-                            && c.id == *id
-                            && c.owner == self.owner
-                            && c.stage == Stage::Published
-                            && c.fee_uah == *fee_uah
-                            && trial.is_none() =>
-                    {
-                        self.card = Some(c.clone());
-                        true
-                    }
-                    _ => false,
-                }
-            }
             _ => false,
-        };
-        if recorded {
-            self.done.insert(step);
-            self.retry = None;
         }
     }
 
-    fn observe_partner(&mut self, actor: ResidentId, a: &ResolvedAction) {
-        let Some(old) = self.card.as_ref() else {
-            return;
-        };
+    // Only a matching, unambiguous Save advances the tracked card. The caller
+    // supplies committed actions; do not use text or the latest view as proof.
+    fn observe_initiative(&mut self, actor: ResidentId, a: &ResolvedAction) -> bool {
         let Primitive::Initiative { action } = &a.primitive else {
-            return;
+            return false;
         };
         let Some((c, trial)) = save(actor, a) else {
-            return;
+            return false;
         };
-        if !a.ok || c.id != old.id || c.owner != self.owner {
-            return;
+        if !a.ok || c.owner != self.owner {
+            return false;
         }
+        if let Action::Propose {
+            title,
+            method,
+            need,
+            track,
+            field,
+            parent,
+            invite,
+        } = action
+        {
+            if actor != self.owner
+                || self.card.is_some()
+                || c.id == 0
+                || c.stage != Stage::Draft
+                || c.created != c.updated
+                || c.attempts != 0
+                || trial.is_some()
+                || c.owner_work
+                || c.partner_work
+                || c.fee_uah != 0
+                || c.users != 0
+                || c.partner.is_some()
+                || c.title != title.trim()
+                || c.method != method.trim()
+                || c.need != need.trim()
+                || c.field != *field
+                || c.track != *track
+                || c.parent != *parent
+                || c.invite != *invite
+            {
+                return false;
+            }
+            self.card = Some(c.clone());
+            return true;
+        }
+        let Some(old) = self.card.as_ref() else {
+            return false;
+        };
+        if c.id != old.id || c.updated < old.updated || !active(old) {
+            return false;
+        }
+        let mut expected = old.clone();
+        let mut declined = false;
+        let mut attempt = None;
+        expected.updated = c.updated;
         match action {
             Action::Reply { id, accept }
-                if *id == c.id
-                    && old.invite == Some(actor)
-                    && c.invite.is_none()
-                    && c.partner == accept.then_some(actor)
-                    && c.stage == old.stage
+                if *id == old.id && old.invite == Some(actor) && trial.is_none() =>
+            {
+                expected.invite = None;
+                expected.partner = accept.then_some(actor);
+                declined = !*accept;
+            }
+            Action::Work { id, note }
+                if *id == old.id
+                    && old.invite.is_none()
+                    && (actor == self.owner || old.partner == Some(actor)) =>
+            {
+                let (Some(t), Some(target)) = (trial, next_stage(old.stage)) else {
+                    return false;
+                };
+                let (minutes, base) = trial_cost(old.track);
+                let charges = a.effects.iter().filter_map(|(id, d)| match d {
+                    Delta::Cash { amount } if *id == actor => Some(*amount),
+                    _ => None,
+                });
+                if t.who != actor
+                    || t.note != note.trim()
+                    || t.at != c.updated
+                    || t.at.0.saturating_sub(old.updated.0) < MIN_PER_DAY
+                    || old.attempts >= 9
+                    || a.minutes != i64::from(minutes)
+                    || t.cost_minor < i64::from(base) * 100
+                    || (base == 0 && t.cost_minor != 0)
+                    || charges.ne((t.cost_minor > 0).then(|| -t.cost_minor))
+                {
+                    return false;
+                }
+                expected.attempts += 1;
+                expected.owner_work |= actor == self.owner;
+                expected.partner_work |= actor != self.owner;
+                if t.passed {
+                    expected.stage = target;
+                }
+                // The ninth trial may pass but still end in Stopped, not Ready.
+                if expected.attempts == 9 && expected.stage != Stage::Ready {
+                    expected.stage = Stage::Stopped;
+                }
+                attempt = Some(t.passed && c.stage == target);
+            }
+            Action::Publish { id, fee_uah }
+                if actor == self.owner
+                    && *id == old.id
+                    && old.stage == Stage::Ready
                     && trial.is_none() =>
             {
-                self.card = Some(c.clone());
-                if !accept {
-                    self.decline(actor);
-                }
-            }
-            Action::Work { .. } if old.partner == Some(actor) => {
-                self.trial(actor, action, c, trial)
+                expected.stage = Stage::Published;
+                expected.fee_uah = *fee_uah;
             }
             Action::Stop { id }
-                if old.partner == Some(actor) && *id == c.id && c.stage == Stage::Stopped =>
+                if *id == old.id
+                    && (actor == self.owner || old.partner == Some(actor))
+                    && trial.is_none() =>
             {
-                self.card = Some(c.clone());
+                expected.invite = None;
+                expected.stage = Stage::Stopped;
             }
-            _ => {}
+            _ => return false,
         }
+        if expected != *c {
+            return false;
+        }
+        if declined {
+            self.decline(actor);
+        }
+        if let Some(advanced) = attempt {
+            if advanced
+                && let Some(s) = self
+                    .steps
+                    .iter()
+                    .find(|s| matches!(s.spec.task,Task::Trial{target,..} if target==c.stage))
+            {
+                self.deferred_trials.insert(s.spec.id);
+            }
+            self.retry_trial = !advanced;
+            self.blocked_cash = None;
+            self.retry = None;
+        }
+        self.card = Some(expected);
+        // Work/Reply/Stop are observations, not automatic completion of our pending step.
+        matches!(action, Action::Publish { .. })
     }
 
-    fn trial(
-        &mut self,
-        actor: ResidentId,
-        action: &Action,
-        c: &Card,
-        trial: Option<&crate::initiatives::Step>,
-    ) {
-        let (Some(old), Action::Work { id, note }, Some(t)) = (&self.card, action, trial) else {
-            return;
-        };
-        if old.id != *id
-            || c.id != *id
-            || c.owner != self.owner
-            || c.partner != old.partner
-            || t.who != actor
-            || t.note != note.trim()
-            || t.at != c.updated
-            || old.attempts.checked_add(1) != Some(c.attempts)
-        {
-            return;
+    fn unlock_trials(&mut self) {
+        // A partner can supply proof before a separate branch (a question,
+        // session, etc.) has finished. Never skip that branch or lose the proof.
+        while let Some(step) = self.steps.iter().find(|s| {
+            self.deferred_trials.contains(&s.spec.id)
+                && matches!(s.spec.task, Task::Trial { .. })
+                && self.ready(s)
+        }) {
+            self.deferred_trials.remove(&step.spec.id);
+            self.done.insert(step.spec.id);
         }
-        let Some(target) = next_stage(old.stage) else {
-            return;
-        };
-        if t.passed && c.stage == target {
-            if let Some(s) = self.steps.iter().find(|s| {
-                self.ready(s) && matches!(s.spec.task, Task::Trial{target:t,..} if t==target)
-            }) {
-                self.done.insert(s.spec.id);
-            }
-        } else if t.passed || (c.stage != old.stage && c.stage != Stage::Stopped) {
-            return;
-        }
-        // A failed trial consumes resources too. Keep the next note unique but
-        // leave the dependency locked even when ResolvedAction.ok was true.
-        self.card = Some(c.clone());
-        self.blocked_cash = None;
-        self.retry = None;
     }
 
     /// Re-evaluate against a fresh view, optionally after one committed event.
@@ -904,7 +1065,8 @@ impl IntentPlan {
         if self.refusals < 2
             && let Some(r) = previous
         {
-            self.observe(v, r);
+            self.observe(v, now, r);
+            self.unlock_trials();
         }
         self.rebudget(v);
         let decision = self.decide(v, now);
@@ -997,29 +1159,58 @@ impl IntentPlan {
         }
     }
 
-    // Reviews of plans with a recipient send mail in Judge::plan, even though
-    // the Review primitive itself has no recipient. Never use those as notes.
+    // Reviews with a recipient send mail even though Review itself has no `to`.
+    // A matching title is not ownership, nor is an old id proof that nobody
+    // revised the reminder while we were working.
+    fn owned_check(&self, v: &ResidentView) -> Result<u32, Block> {
+        let p = v
+            .plans
+            .iter()
+            .find(|p| Some(p.id) == self.private_plan)
+            .ok_or(Block::Wait(
+                "Личного напоминания, созданного этим планом, больше нет",
+            ))?;
+        if p.to.is_some() || p.steps != self.private_revision {
+            return Err(Block::Wait(
+                "Личный план изменён вне планировщика. Оставить запись без изменений",
+            ));
+        }
+        Ok(p.id)
+    }
+
     fn check(&self, v: &ResidentView, what: &str) -> Result<Primitive, Block> {
-        match agenda(v, &self.goal) {
-            Some(p) if p.to.is_some() => Err(Block::Wait(
-                "Существующий план связан с перепиской; нужна отдельная личная цель",
-            )),
-            Some(p) => Ok(Primitive::Review {
-                id: p.id,
+        if self.private_plan.is_some() {
+            return Ok(Primitive::Review {
+                id: self.owned_check(v)?,
                 update: "Уточняю условия, результат пока не подтверждён".into(),
                 next: Some(what.into()),
                 days: 1,
-            }),
-            None if v.plans.len() >= 6 => Err(Block::Wait(
-                "Нет места в ежедневнике: сначала завершить один личный план",
-            )),
-            None => Ok(Primitive::Plan {
-                goal: clip(&self.goal, 150),
-                next: what.into(),
-                to: None,
-                days: 1,
-            }),
+            });
         }
+        if v.plans.len() >= 6 {
+            return Err(Block::Wait(
+                "Нет места в ежедневнике: сначала завершить один личный план",
+            ));
+        }
+        let mut goal = clip(&self.goal, 150);
+        if let Some(existing) = agenda(v, &goal) {
+            if existing.to.is_some() {
+                return Err(Block::Wait(
+                    "Существующий план связан с перепиской; нужна отдельная личная цель",
+                ));
+            }
+            // Even identical prefixes of long goals can refer to unrelated notes.
+            goal = (2..=6)
+                .map(|i| format!("{} · {}", clip(&self.goal, 146), i))
+                .find(|name| agenda(v, name).is_none())
+                .ok_or(Block::Wait("Нужна отдельная личная цель"))?;
+        }
+        Ok(Primitive::Plan {
+            goal,
+            next: what.into(),
+            to: None,
+            days: 1,
+        })
     }
 
     fn candidate(&self, v: &ResidentView, now: SimTime, s: &Step) -> Result<Primitive, Block> {
@@ -1051,13 +1242,8 @@ impl IntentPlan {
                 });
             }
             Task::CloseCheck {} => {
-                let p = agenda(v, &self.goal)
-                    .filter(|p| p.to.is_none() && self.private_plan == Some(p.id))
-                    .ok_or(Wait(
-                        "Личного напоминания, созданного этим планом, больше нет",
-                    ))?;
                 return Ok(Primitive::Review {
-                    id: p.id,
+                    id: self.owned_check(v)?,
                     update: "Опубликован игровой результат, не подтверждение внешнего эффекта"
                         .into(),
                     next: None,
@@ -1094,13 +1280,18 @@ impl IntentPlan {
                 {
                     *invite = None;
                 }
-                check_proposal(v, &a).map_err(Check)?;
+                check_proposal(Some(v), &a).map_err(Check)?;
                 a
             }
             Task::Trial { .. } | Task::Publish { .. } => {
                 let Some(old) = self.card.as_ref() else {
                     return Err(Wait("Нет подтверждённого замысла"));
                 };
+                if old.stage == Stage::Stopped && old.attempts == 9 {
+                    return Err(Check(
+                        "Девять проб без готового результата. Работу остановили; проверить другой способ",
+                    ));
+                }
                 let Some(c) = v
                     .initiatives
                     .iter()
@@ -1145,9 +1336,14 @@ impl IntentPlan {
                                 "Не хватает средств. Составить бесплатный макет на бумаге и пересчитать бюджет до новой пробы",
                             ));
                         }
+                        let approach = if self.retry_trial {
+                            format!("Повторить на другом примере: {}", clip(note, 170))
+                        } else {
+                            note.clone()
+                        };
                         Action::Work {
                             id: c.id,
-                            note: format!("{} · проба {}", note, c.attempts + 1),
+                            note: format!("{approach} · проба {}", c.attempts + 1),
                         }
                     }
                     Task::Publish { fee_uah }
@@ -1198,14 +1394,12 @@ fn next_stage(stage: Stage) -> Option<Stage> {
 }
 
 fn save(who: ResidentId, a: &ResolvedAction) -> Option<(&Card, Option<&crate::initiatives::Step>)> {
-    a.effects.iter().find_map(|(id, d)| {
-        if *id == who
-            && let Delta::Initiative { record } = d
-            && let Record::Save { card, step } = record.as_ref()
-        {
-            Some((card, step.as_ref()))
-        } else {
-            None
-        }
-    })
+    let mut records = a.effects.iter().filter_map(|(id, d)| match d {
+        Delta::Initiative { record } => Some((*id, record.as_ref())),
+        _ => None,
+    });
+    let (id, Record::Save { card, step }) = records.next()? else {
+        return None;
+    };
+    (id == who && records.next().is_none()).then_some((card, step.as_ref()))
 }

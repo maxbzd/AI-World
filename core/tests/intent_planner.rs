@@ -338,6 +338,7 @@ fn two_replies_to_real_outstanding_drafts_pause_the_intent() {
     let paused = save(&p).next(&s.world.view(1, t), t, None);
     assert_eq!(paused.state, State::Paused);
     assert!(paused.reason.contains("отказа"));
+    assert!(p.revise(&s.world.view(1, t), None).is_err());
 }
 
 #[test]
@@ -440,6 +441,9 @@ fn a_failed_trial_is_not_a_success_even_with_ok_and_a_success_claim() {
             }
         ));
         assert_ne!(work, again);
+        assert!(
+            matches!(&again,Primitive::Initiative{action:Action::Work{note,..}}if note.contains("другом примере"))
+        );
         assert!(!p.completed(2));
         assert!(act(&mut s, 1, t, again).ok);
         return;
@@ -693,4 +697,356 @@ fn documented_model_example_reaches_publication_and_closes_only_its_check() {
     assert_eq!(d.state, State::Finished);
     assert_eq!(s.world.initiatives.items[&1].card.stage, Stage::Published);
     assert!(s.world.view(1, t).plans.is_empty());
+}
+
+#[test]
+fn review_private_check_never_rewrites_an_existing_goal() {
+    let mut s = start(701);
+    let t = s.world.start;
+    let goal = "Открыть школу";
+    assert!(
+        act(
+            &mut s,
+            1,
+            t,
+            Primitive::Plan {
+                goal: goal.into(),
+                next: "Моя отдельная заметка".into(),
+                to: None,
+                days: 14
+            }
+        )
+        .ok
+    );
+    let v = s.world.view(1, t);
+    let original = v.plans[0].clone();
+    let mut p = IntentPlan::new(goal, &v, None);
+    let mut d = p.next(&v, t, None);
+    for n in 1..=15 {
+        if d.state == State::Finished {
+            break;
+        }
+        let now = t.plus_days(n);
+        let r = act(&mut s, 1, now, suggested(d));
+        let fresh = s.world.view(1, now);
+        assert_eq!(fresh.plans.first(), Some(&original));
+        d = p.next(&fresh, now.plus_days(1), receipt(n as u64, 1, &r));
+    }
+    assert_eq!(d.state, State::Finished);
+    assert_eq!(s.world.view(1, t.plus_days(16)).plans, vec![original]);
+}
+
+#[test]
+fn review_do_not_close_a_note_edited_outside_the_plan() {
+    let mut s = start(701);
+    let t = s.world.start;
+    let v = s.world.view(1, t);
+    let mut p = IntentPlan::new("Независимая школа", &v, None);
+    let first = act(&mut s, 1, t, suggested(p.next(&v, t, None)));
+    let mut d = p.next(&s.world.view(1, t), t, receipt(1, 1, &first));
+    let manual = act(
+        &mut s,
+        1,
+        t,
+        Primitive::Review {
+            id: 1,
+            update: "Изменились планы".into(),
+            next: Some("Сохранить мои заметки".into()),
+            days: 10,
+        },
+    );
+    assert!(manual.ok);
+    for n in 2..=14 {
+        if d.suggestion.is_none() {
+            break;
+        }
+        let now = t.plus_days(n);
+        let action = suggested(d);
+        assert!(
+            !matches!(action, Primitive::Review { id: 1, .. }),
+            "external revision must be preserved"
+        );
+        let r = act(&mut s, 1, now, action);
+        assert!(r.ok);
+        d = p.next(
+            &s.world.view(1, now),
+            now.plus_days(1),
+            receipt(n as u64, 1, &r),
+        );
+    }
+    assert_eq!(d.state, State::Waiting);
+    assert!(d.reason.contains("измен"));
+    assert_eq!(
+        s.world.view(1, t.plus_days(15)).plans[0].next,
+        "Сохранить мои заметки"
+    );
+}
+
+#[test]
+fn review_reply_needs_the_recorded_message_not_a_boolean() {
+    let mut s = start(702);
+    let t = s.world.start;
+    assert!(
+        act(
+            &mut s,
+            1,
+            t,
+            Primitive::Collaborate {
+                with: 2,
+                title: "Настольный театр".into(),
+                brief: "Набросок".into()
+            }
+        )
+        .ok
+    );
+    let v = s.world.view(1, t);
+    let raw =
+        json!({"steps":[{"id":1,"task":{"op":"await_reply","peer":2,"project":1}}]}).to_string();
+    let mut p = IntentPlan::new("Театр", &v, Some(&raw));
+    let mut fake = ResolvedAction::new(Primitive::ProjectReply {
+        project: 1,
+        accept: false,
+    });
+    fake.ok = true;
+    fake.note = "Отказ".into();
+    assert_eq!(p.next(&v, t, receipt(1, 2, &fake)).state, State::Waiting);
+    assert!(!p.refused(2) && !p.completed(1));
+    let actual = act(&mut s, 2, t, fake.primitive);
+    p.next(&s.world.view(1, t), t, receipt(2, 2, &actual));
+    assert!(p.refused(2) && p.completed(1));
+    let next_model = json!({"steps":[proposal(Some(2))]}).to_string();
+    let view = s.world.view(1, t);
+    let mut revised = save(&p).revise(&view, Some(&next_model)).unwrap();
+    assert!(revised.refused(2));
+    assert!(matches!(
+        suggested(revised.next(&view, t, None)),
+        Primitive::Initiative {
+            action: Action::Propose { invite: None, .. }
+        }
+    ));
+}
+
+#[test]
+fn review_deferred_partner_trial_unlocks_only_after_its_other_dependencies() {
+    let mut s = start(701);
+    let t = s.world.start;
+    let v = s.world.view(1, t);
+    let raw=json!({"steps":[proposal(Some(2)),
+        {"id":2,"after":[1],"task":{"op":"session","activity":"relax","minutes":15}},
+        {"id":3,"after":[1,2],"task":{"op":"trial","target":"prototype","note":"Проверить замысел"}},
+        {"id":4,"after":[3],"task":{"op":"trial","target":"testing","note":"Сравнить условия"}}
+    ]}).to_string();
+    let mut p = IntentPlan::new("Проверка", &v, Some(&raw));
+    let draft = act(&mut s, 1, t, suggested(p.next(&v, t, None)));
+    p.next(&s.world.view(1, t), t, receipt(1, 1, &draft));
+    let t = t.plus_days(1);
+    let reply = act(
+        &mut s,
+        2,
+        t,
+        Primitive::Initiative {
+            action: Action::Reply {
+                id: 1,
+                accept: true,
+            },
+        },
+    );
+    assert!(reply.ok);
+    p.next(&s.world.view(1, t), t, receipt(2, 2, &reply));
+    let t = t.plus_days(1);
+    let trial = act(
+        &mut s,
+        2,
+        t,
+        Primitive::Initiative {
+            action: Action::Work {
+                id: 1,
+                note: "Ранний прототип".into(),
+            },
+        },
+    );
+    assert_eq!(s.world.initiatives.items[&1].card.stage, Stage::Prototype);
+    let session = suggested(p.next(&s.world.view(1, t), t, receipt(3, 2, &trial)));
+    assert!(!p.completed(3));
+    let mut p = save(&p);
+    let r = act(&mut s, 1, t, session);
+    let t = t.plus_days(1);
+    let d = p.next(&s.world.view(1, t), t, receipt(4, 1, &r));
+    assert!(p.completed(2) && p.completed(3) && !p.completed(4));
+    assert_eq!(d.suggestion.unwrap().step, 4);
+}
+
+#[test]
+fn review_conflicting_or_future_trial_records_never_unlock_the_next_stage() {
+    let mut s = start(701);
+    let (mut p, _) = open(&mut s, None);
+    let t = s.world.start.plus_days(1);
+    let before = s.world.view(1, t);
+    let r = act(&mut s, 1, t, suggested(p.next(&before, t, None)));
+    assert!(r.ok && s.world.initiatives.items[&1].card.stage == Stage::Prototype);
+    let changed = |mode: u8| {
+        let mut altered = r.clone();
+        for (_, delta) in &mut altered.effects {
+            if let Delta::Initiative { record } = delta
+                && let Record::Save {
+                    card,
+                    step: Some(step),
+                } = record.as_mut()
+            {
+                match mode {
+                    0 => card.field = "finance".into(),
+                    1 => {
+                        step.at = t.plus_days(2);
+                        card.updated = step.at;
+                    }
+                    2 => card.owner_work = false,
+                    _ => step.cost_minor = 0,
+                }
+            }
+        }
+        altered
+    };
+    let mut duplicate = r.clone();
+    duplicate.effects.extend_from_slice(&r.effects);
+    for bad in [changed(0), changed(1), changed(2), changed(3), duplicate] {
+        let mut pending = save(&p);
+        pending.next(&before, t, receipt(2, 1, &bad));
+        assert!(!pending.completed(2));
+    }
+    p.next(&s.world.view(1, t), t, receipt(2, 1, &r));
+    assert!(p.completed(2));
+}
+
+#[test]
+fn review_invalid_saved_graph_is_rejected_before_it_can_be_scheduled() {
+    let p = IntentPlan::new("Независимая школа", &sample_view(), None);
+    let raw = serde_json::to_value(&p).unwrap();
+    let mut broken = raw.clone();
+    broken["steps"][0]["spec"]["after"] = json!([2]);
+    assert!(serde_json::from_value::<IntentPlan>(broken).is_err());
+    let mut broken = raw.clone();
+    broken["steps"][1]["resources"]["minutes"] = json!(0);
+    assert!(serde_json::from_value::<IntentPlan>(broken).is_err());
+    let mut broken = raw;
+    broken["steps"][2]["spec"]["after"] = json!([89]);
+    assert!(serde_json::from_value::<IntentPlan>(broken).is_err());
+}
+
+#[test]
+fn review_empty_goal_does_not_delegate_a_decision_to_model_text() {
+    let v = sample_view();
+    let raw = json!({"steps":[proposal(None)]}).to_string();
+    let mut plan = IntentPlan::new(" \n  ", &v, Some(&raw));
+    assert!(matches!(
+        suggested(plan.next(&v, SimTime::parse(&v.date).unwrap(), None)),
+        Primitive::Plan { to: None, .. }
+    ));
+}
+
+#[test]
+fn review_restore_pending_plan_from_json_and_receipt_from_reopened_store() {
+    use aiworld_core::events::Event;
+    let pack = || {
+        Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap()
+    };
+    let brain = || Brain::new(Box::new(MockMind), CacheMode::Record);
+    let path = std::env::temp_dir().join(format!("intent-plan-{}.sqlite", std::process::id()));
+    let mut s = Sim::create(&path, pack(), 7103, 12, brain()).unwrap();
+    let t = s.world.start;
+    let who = s
+        .world
+        .residents
+        .values()
+        .find(|r| r.age(t) >= 18 && r.cash_minor >= 10_000 && r.body.energy >= 30.)
+        .unwrap()
+        .id;
+    let v = s.world.view(who, t);
+    let mut p = model(&v, None);
+    let first = suggested(p.next(&v, t, None));
+    let snapshot = serde_json::to_string(&p).unwrap();
+    assert!(act(&mut s, who, t, first).ok);
+    drop(s);
+    let s = Sim::open(&path, pack(), brain()).unwrap();
+    let events = s.store.load_events().unwrap();
+    let (_, Event::ActionResolved { id, actions, .. }) = events.last().unwrap() else {
+        panic!("missing logged resolution")
+    };
+    let mut p: IntentPlan = serde_json::from_str(&snapshot).unwrap();
+    let t = t.plus_days(1);
+    let fresh = s.world.view(who, t);
+    let next = p.next(&fresh, t, receipt(1, *id, &actions[0]));
+    assert_eq!(next, save(&p).next(&fresh, t, receipt(1, *id, &actions[0])));
+    assert!(matches!(
+        suggested(next),
+        Primitive::Initiative {
+            action: Action::Work { id: 1, .. }
+        }
+    ));
+    drop(s);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn review_passing_the_ninth_trial_without_readiness_is_still_a_stop() {
+    // The first eight trials miss. The final one passes but does not reach Ready.
+    let mut s = start(537);
+    let me = s.world.residents.get_mut(&1).unwrap();
+    me.skill = 0.;
+    me.traits.conscientiousness = 0.;
+    let (mut p, _) = open(&mut s, None);
+    let mut t = s.world.start;
+    let mut last = None;
+    for n in 1..=9 {
+        t = t.plus_days(1);
+        let first = p.next(&s.world.view(1, t), t, None);
+        let trial = act(&mut s, 1, t, suggested(first));
+        assert!(trial.ok);
+        last = Some(p.next(&s.world.view(1, t), t, receipt(n + 1, 1, &trial)));
+        assert!(!p.completed(2));
+    }
+    let item = &s.world.initiatives.items[&1];
+    assert!(item.steps.last().unwrap().passed);
+    assert_eq!(item.card.stage, Stage::Stopped);
+    let d = last.unwrap();
+    assert!(d.reason.contains("Девять") && d.suggestion.unwrap().recovery);
+    assert!(save(&p).revise(&s.world.view(1, t), None).is_ok());
+}
+
+#[test]
+fn review_only_a_confirmed_stop_allows_replacing_live_work() {
+    let mut s = start(707);
+    let (mut plan, _) = open(&mut s, None);
+    let t = s.world.start.plus_days(1);
+    let stop = act(
+        &mut s,
+        1,
+        t,
+        Primitive::Initiative {
+            action: Action::Stop { id: 1 },
+        },
+    );
+    assert!(stop.ok);
+    let v = s.world.view(1, t);
+    assert!(
+        plan.revise(&v, None).is_err(),
+        "a missing card is not proof of a stop"
+    );
+    plan.next(&v, t, receipt(2, 1, &stop));
+    assert!(plan.revise(&v, None).is_ok());
+}
+
+#[test]
+fn review_an_early_delivery_cannot_consume_the_real_future_receipt() {
+    let mut s = start(701);
+    let (mut p, _) = open(&mut s, None);
+    let now = s.world.start.plus_days(1);
+    let before = s.world.view(1, now);
+    let next = suggested(p.next(&before, now, None));
+    let later = now.plus_days(1);
+    let actual = act(&mut s, 1, later, next);
+    p.next(&before, now, receipt(2, 1, &actual));
+    assert!(!p.completed(2));
+    let mut p = save(&p);
+    p.next(&s.world.view(1, later), later, receipt(2, 1, &actual));
+    assert!(p.completed(2));
 }
