@@ -4,6 +4,7 @@ on:
     branches: [ai/initiatives-v1, 'ai/initiatives-v1-*']
     paths:
       - 'core/**'
+      - 'server/**'
       - 'viewer/app/**'
       - 'scripts/*initiative*'
       - 'data/initiative-needs/**'
@@ -23,7 +24,7 @@ jobs:
       - run: python3 -m unittest discover -s data/initiative-needs
       - run: cargo test --locked -p aiworld-core --test initiatives --test initiative_integration --test discovery --test intent_planner
       - run: cargo test --locked -p aiworld-core --example initiative_dataset
-      - run: cargo test --locked -p aiworld-core --test engine a_real_market_forms_between_residents_and_their_businesses
+      - run: cargo test --locked -p aiworld-core --test engine -- a_real_market_forms_between_residents_and_their_businesses social_life_and_business_emerge stop_and_resume_equals_one_long_run
       - run: cargo test --locked -p aiworld-core --lib --test personal
       - name: Replay offline worlds and check determinism
         shell: bash
@@ -34,6 +35,7 @@ jobs:
           target/debug/examples/initiative_lab > /tmp/second.jsonl
           cmp /tmp/first.jsonl /tmp/second.jsonl
           target/debug/examples/initiative_lab --seed 8101 --worlds 8
+      - run: cargo test --locked -p aiworld-server --lib
       - run: cargo check --locked --workspace
 
   portable:

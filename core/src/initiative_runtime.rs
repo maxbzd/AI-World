@@ -195,6 +195,30 @@ pub(crate) fn offline(w: &World, v: &ResidentView, now: SimTime, r: &mut Reflect
     {
         *p = step;
     }
+    // A real adoption creates one opportunity on the following weekly turn.
+    // Follow is its own optional, judged intent; it never awards followers directly.
+    if r.intents.len() < 3
+        && v.following < 12
+        && let Some(c) = v
+            .initiatives
+            .iter()
+            .find(|c| c.stage == Stage::Published && v.sources.contains(&c.id))
+        && w.initiatives.recent_use(v.id, c.id, now)
+        && c.owner != v.id
+        && w.residents.get(&c.owner).is_some_and(|p| p.alive)
+        && w.residents
+            .get(&v.id)
+            .is_some_and(|p| !p.following.contains(&c.owner))
+        && Rng::keyed(w.seed, &[0x51de, v.id.into(), c.id.into()])
+            .chance(0.3 + 0.55 * v.traits.openness as f64)
+    {
+        r.actions.resize_with(r.intents.len(), Vec::new);
+        r.intents.push(format!(
+            "Хочу следить за новыми работами автора «{}».",
+            c.title
+        ));
+        r.actions.push(vec![Primitive::Follow { who: c.owner }]);
+    }
     if r.intents.len() >= 3
         || r.actions
             .iter()
@@ -275,9 +299,20 @@ pub(crate) fn details(w: &World, id: ResidentId, t: SimTime) -> Value {
                     .count();
                 json!({"done":done,"total":plan.steps().len()})
             });
-        let origin=needs().iter().find(|n|n.problem==c.need && n.available_year<=c.created.ymd().0)
- .map(|n|json!({"city":n.city,"id":n.id,"source":n.source_id,"year":n.available_year,"check":n.game.check}));
-        out.insert(c.id.to_string(),json!({"progress":progress,"origin":origin,"baseline":rates(c.track),"finding":visible.findings.get(&c.id)}));
+        let origin = needs()
+            .iter()
+            .find(|n| n.problem == c.need && n.available_year <= c.created.ymd().0)
+            .map(|n| {
+                json!({"city":n.city, "id":n.id, "source":n.source_id,
+                "year":n.available_year, "check":n.game.check, "audience":n.audience})
+            });
+        out.insert(
+            c.id.to_string(),
+            json!({
+                "progress":progress, "origin":origin, "baseline":rates(c.track),
+                "finding":visible.findings.get(&c.id)
+            }),
+        );
     }
     Value::Object(out)
 }

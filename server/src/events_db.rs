@@ -32,9 +32,49 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     let mut last = after;
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
-        let payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
     }
     Ok((out, last))
+}
+
+// The SQLite log is trusted replay input. The public event feed can show
+// an action and its costs, but never the hidden truth or individual verdict.
+fn public_effects(payload: &mut Value) {
+    fn redact(record: &mut Value) {
+        if let Some(effects) = record.get_mut("effects").and_then(Value::as_array_mut) {
+            for pair in effects {
+                if let Some(change) = pair.get_mut(1).and_then(Value::as_object_mut)
+                    && change.get("type").and_then(Value::as_str) == Some("discovery")
+                {
+                    change.remove("event");
+                }
+            }
+        }
+    }
+    redact(payload);
+    if let Some(actions) = payload.get_mut("actions").and_then(Value::as_array_mut) {
+        for action in actions {
+            redact(action);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn replay_only_research_values_are_absent_from_public_events() {
+        let mut payload = json!({"actions":[{"effects":[
+            [1,{"type":"cash","amount":-2000}],
+            [1,{"type":"discovery","event":{"change":{"registered":{"sound":true}}}}]
+        ]}], "effects":[[2,{"type":"discovery","event":{"change":{"reviewed":{"result":"supports"}}}}]]});
+        public_effects(&mut payload);
+        assert_eq!(payload["actions"][0]["effects"][0][1]["amount"],-2000);
+        assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
+        assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
+    }
 }

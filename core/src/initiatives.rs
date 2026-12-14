@@ -203,6 +203,11 @@ impl Registry {
             .is_some_and(|ids| ids.contains_key(&id))
     }
 
+    pub(crate) fn recent_use(&self, who: ResidentId, id: u32, now: SimTime) -> bool {
+        self.adopted.get(&who).and_then(|items| items.get(&id))
+            .is_some_and(|at| *at < now && now <= at.plus_days(7))
+    }
+
     pub fn source_ids(&self, who: ResidentId, t: SimTime) -> Vec<u32> {
         let mut sources: Vec<_> = self
             .adopted

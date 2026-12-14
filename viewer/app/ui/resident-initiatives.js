@@ -66,7 +66,7 @@ function details(d, c) {
   if (p && amount(p.done) && validId(p.total) && p.done <= p.total)
     lines.push(`Этапы плана · ${p.done} из ${p.total}`);
   if (origin?.check && origin.source && amount(origin.year))
-    lines.push(`Как проверить · ${esc(origin.check)} <small>(${esc(origin.source)}, ${origin.year})</small>`);
+    lines.push(`${!String(c.method).includes(origin.check) ? 'Как проверить · ' + esc(origin.check) + ' · ' : ''}Источник наблюдения · ${esc(origin.source)}, ${origin.year}`);
   if (b && [b.published, b.adopted].every(n => Number.isFinite(n) && n >= 0 && n <= 1) && b.adopted <= b.published)
     lines.push(`За 26 недель в прошлых симуляциях этого направления опубликовали ${Math.round(100 * b.published)}% идей, применили ${Math.round(100 * b.adopted)}%.`);
   if (c.track === 'research' && FINDINGS.has(f?.status) &&
@@ -78,6 +78,13 @@ function details(d, c) {
 function idea(d, { card: c, steps }, cards, open) {
   const [stage, tone] = STAGES.get(c.stage) || ['Стадия неизвестна', ''];
   const track = TRACKS.get(c.track);
+  // The engine limits identifiers to 64 characters. Recover the full
+  // audience label only for a matching catalogue title.
+  const audience = d.initiative_details?.[c.id]?.origin?.audience;
+  let title = c.title || 'Без названия';
+  const parts = String(title).split(' · ');
+  if (parts.length === 3 && typeof audience === 'string' && audience.startsWith(parts[2]))
+    title = [parts[0], parts[1], audience].join(' · ');
   const subject = list(d.personal?.skills).find(s => s?.id === c.field)?.name;
   const role = validId(c.invite) ? 'Приглашение' : c.partner === d.id ? 'Соавтор' : '';
   const meta = ['№' + c.id, track, subject, role].filter(Boolean);
@@ -99,7 +106,7 @@ function idea(d, { card: c, steps }, cards, open) {
 
   return `<details class="idea" data-keep="idea-${c.id}"${open ? ' open' : ''}>
     <summary>
-      <span><small>${esc(meta.join(' · '))}</small><b>${esc(c.title || 'Без названия')}</b></span>
+      <span><small>${esc(meta.join(' · '))}</small><b>${esc(title)}</b></span>
       <span class="chip ${tone}">${stage}</span>${icon('chevD')}
     </summary>
     <div class="idea-body">
