@@ -285,10 +285,24 @@ async function settingsPage(host) {
     if (ST.session_settings && !open.size) open.add('GROQ_API_KEY');
   }
   const s = SET;
-  host.innerHTML = `<h1>Настройки</h1><p class="lead">${ST.session_settings ? '<span class="chip info">Временный сеанс</span> Ключи и настройки действуют до закрытия программы. В файл настроек они не записываются.' : 'Ключи сохраняются в папке данных программы без шифрования. В выгрузку мира они не попадают.'}</p>
+  host.innerHTML = `<h1>Настройки</h1><p class="lead">${ST.session_settings ? '<span class="chip info">Временный сеанс</span> Ключи и настройки действуют до закрытия программы. В файл настроек они не записываются.' : 'Обычные ключи сохраняются без шифрования в папке данных программы. Ключ SandBase действует только до выхода. В выгрузку мира ключи не попадают.'}</p>
   <div class="card"><h2>Кто думает за жителей</h2><div class="choice" id="mode">
     <button class="opt ${draft.mode === 'mock' ? 'on' : ''}" data-mode="mock"><b>Без моделей (демо)</b><span>Встроенная простая логика. Бесплатно, без интернета и ключей. Решения скромнее и однообразнее.</span></button>
     <button class="opt ${draft.mode === 'models' ? 'on' : ''}" data-mode="models"><b>Языковые модели (ИИ)</b><span>Жители принимают решения с помощью подключённых моделей. Нужен хотя бы один ключ.</span></button></div></div>
+  <div class="card" id="sandbase">
+    <details><summary>SandBase · DeepSeek V4.1 Flash <span class="chip info" id="sb-state"></span></summary>
+    <p>Тексты для вымышленных взрослых персонажей. В редакторе новой игры нажмите «Тексты». Режим «Без моделей» можно оставить: жители не используют этот ключ.</p>
+    <p class="small muted">Только <a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-free" target="_blank" rel="noopener noreferrer">бесплатная версия :free</a>. До 20 запросов в минуту и 200 в сутки по UTC на организацию. Перед отправкой игра проверит цену.</p>
+    <div class="field"><label for="sb-key">Ключ SandBase · до выхода из программы</label>
+      <input type="password" id="sb-key" autocomplete="off" spellcheck="false" maxlength="400"></div>
+    <div class="row" style="flex-wrap:wrap">
+      <button class="sm" id="sb-check">Проверить ключ и цену</button>
+      <button class="sm ghost" id="sb-clear">Убрать ключ</button>
+      <a class="small" href="https://www.sandbase.ai/docs/api-reference/authentication" target="_blank" rel="noopener noreferrer">Как получить ключ</a>
+    </div>
+    <p class="small muted" id="sb-result" role="status"></p>
+    </details>
+  </div>
   <div id="svcs"></div>
   <div class="card"><h2>Своя модель</h2><p class="small muted" style="margin:0 0 12px">Любой сервис с «OpenAI-совместимым» API: адрес вида <span class="mono">https://…/v1</span>, имя модели и ключ. Подойдут и локальные (например, LM Studio: <span class="mono">http://localhost:1234/v1</span>).</p>
     <div id="custom-list"></div>
@@ -313,6 +327,7 @@ async function settingsPage(host) {
     <div class="field"><label for="idle">Закрываться сама через (минут), если окон нет и ничего не считается</label><input type="number" id="idle" min="1" max="1440" value="${draft.idle_minutes}"></div>
     <label class="check"><input type="checkbox" id="upd" ${draft.check_updates ? 'checked' : ''}><span>Проверять наличие новой версии<small>Один запрос к GitHub раз в несколько часов. Программа ничего не скачивает сама.</small></span></label></div>
   <div class="savebar" id="savebar" ${draft.dirty ? '' : 'hidden'}><span>Есть несохранённые изменения</span><span class="row"><button id="rev">Отменить</button><button class="primary" id="sv">Сохранить</button></span></div>`;
+  renderWriter();
   renderServices();
   renderCustom();
   $('#mode').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; draft.mode = b.dataset.mode; document.querySelectorAll('#mode .opt').forEach(x => x.classList.toggle('on', x === b)); markDirty(); };
@@ -336,6 +351,49 @@ async function settingsPage(host) {
     markDirty(); toast('Добавлено — нажмите «Сохранить»', 'ok'); renderCustom();
     ['c-name', 'c-url', 'c-model', 'c-key'].forEach(i => { $('#' + i).value = ''; });
   };
+}
+
+function renderWriter() {
+  const input = $('#sb-key'), check = $('#sb-check'), clear = $('#sb-clear'), note = $('#sb-result');
+  if (!input) return;
+  const slot = 'SANDBASE_API_KEY';
+  const update = () => {
+    const pending = Object.hasOwn(draft.keys, slot), ready = SET.sandbase_ready;
+    $('#sb-state').textContent = pending ? 'Не сохранено' : ready ? 'Ключ на сеанс' : 'Выключено';
+    input.placeholder = ready ? 'Ключ добавлен. Введите новый для замены' : 'Вставьте ключ и нажмите «Сохранить»';
+    check.disabled = pending || !ready;
+    clear.disabled = !(draft.keys[slot] ?? ready);
+    note.textContent = pending ? 'Нажмите «Сохранить». Ключ не записывается в файл.' :
+      'Проверка запрашивает только сведения о модели. Текст не отправляется.';
+  };
+  input.value = draft.keys[slot] || '';
+  input.onpaste = (event) => {
+    const value = event.clipboardData?.getData('text/plain')?.trim();
+    if (value && (/\s/.test(value) || value.length > 400)) {
+      event.preventDefault();
+      note.textContent = 'Вставьте один ключ без пробелов, до 400 знаков.';
+    }
+  };
+  input.oninput = () => {
+    if (input.value.trim()) draft.keys[slot] = input.value.trim();
+    else delete draft.keys[slot];
+    markDirty(); update();
+  };
+  clear.onclick = () => {
+    input.value = '';
+    draft.keys[slot] = '';
+    markDirty(); update();
+  };
+  check.onclick = async () => {
+    check.disabled = true;
+    note.textContent = 'Проверяю цену…';
+    try {
+      await api('/settings/sandbase', 'POST');
+      note.textContent = 'В каталоге SandBase указано $0 за вход и выход. Генерацию не запускали.';
+    } catch (err) { note.textContent = err.message; }
+    finally { check.disabled = !SET.sandbase_ready || Object.hasOwn(draft.keys, slot); }
+  };
+  update();
 }
 
 function renderCustom() {
@@ -534,6 +592,7 @@ async function saveDraft(quiet = false) {
   SET = r;
   const keepEnabled = draft.enabled, dirty = false;
   freshDraft(); draft.enabled = keepEnabled; draft.dirty = dirty;
+  renderWriter();
   await refreshState();
   const bar = $('#savebar'); if (bar) bar.hidden = true;
   if (!quiet && r.mode === 'models' && !r.n_minds) toast('Режим «Языковые модели» включён, но нет ни одной готовой модели (нужен ключ и хотя бы одна отмеченная модель). Пока мир не откроется — добавьте ключ или вернитесь к режиму «Без моделей».', 'bad');
