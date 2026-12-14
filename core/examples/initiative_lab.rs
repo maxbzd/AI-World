@@ -28,9 +28,15 @@ fn main() -> Result<()> {
     ensure!(args.worlds > 0 && args.people > 0 && args.weeks > 0);
     let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019");
     for offset in 0..args.worlds {
-        let seed = args.seed.checked_add(u64::from(offset)).expect("seed overflow");
+        let seed = args
+            .seed
+            .checked_add(u64::from(offset))
+            .expect("seed overflow");
         let mut sim = Sim::create(
-            Path::new(":memory:"), Pack::load(&pack)?, seed, args.people,
+            Path::new(":memory:"),
+            Pack::load(&pack)?,
+            seed,
+            args.people,
             Brain::new(Box::new(MockMind), CacheMode::Record),
         )?;
         let until = sim.world.now.plus_days(i64::from(args.weeks) * 7);
@@ -53,33 +59,48 @@ fn main() -> Result<()> {
             fields.insert(&c.field);
             needs.insert(&c.need);
             pairs.insert((&c.need, &c.method));
-            tracks.insert(format!("{:?}",c.track));
+            tracks.insert(format!("{:?}", c.track));
             ensure!(c.attempts as usize == idea.steps.len() && c.attempts <= 9);
             trials += idea.steps.len();
             failed_trials += idea.steps.iter().filter(|s| !s.passed).count();
-            if c.stage == Stage::Stopped { stopped += 1; }
+            if c.stage == Stage::Stopped {
+                stopped += 1;
+            }
             if c.stage == Stage::Published {
                 published += 1;
                 ensure!(c.owner_work && (c.partner.is_none() || c.partner_work));
                 ensure!(idea.steps.iter().filter(|s| s.passed).count() == 3);
                 uses += c.users;
-                if c.fee_uah > 0 { paid += c.users; }
-            } else { ensure!(c.users == 0); }
-            if c.partner.is_some() { collaborations += 1; }
+                if c.fee_uah > 0 {
+                    paid += c.users;
+                }
+            } else {
+                ensure!(c.users == 0);
+            }
+            if c.partner.is_some() {
+                collaborations += 1;
+            }
             if let Some(parent) = c.parent {
                 let src = &registry.items[&parent].card;
                 ensure!(parent < c.id && src.stage == Stage::Published && src.updated <= c.created);
-                ensure!(registry.used(c.owner,parent) || src.owner==c.owner || src.partner==Some(c.owner));
+                ensure!(
+                    registry.used(c.owner, parent)
+                        || src.owner == c.owner
+                        || src.partner == Some(c.owner)
+                );
                 derivatives += 1;
             }
         }
-        println!("{}",json!({
-            "seed":seed,"weeks":args.weeks,"people":args.people,"digest":format!("{:016x}",sim.world.digest()),
-            "proposals":registry.items.len(),"published":published,"stopped":stopped,"uses":uses,
-            "paid":paid,"derivatives":derivatives,"teams":collaborations,"trials":trials,
-            "failed_trials":failed_trials,"fields":fields.len(),"needs":needs.len(),
-            "distinct_pairs":pairs.len(),"tracks":tracks,
-        }));
+        println!(
+            "{}",
+            json!({
+                "seed":seed,"weeks":args.weeks,"people":args.people,"digest":format!("{:016x}",sim.world.digest()),
+                "proposals":registry.items.len(),"published":published,"stopped":stopped,"uses":uses,
+                "paid":paid,"derivatives":derivatives,"teams":collaborations,"trials":trials,
+                "failed_trials":failed_trials,"fields":fields.len(),"needs":needs.len(),
+                "distinct_pairs":pairs.len(),"tracks":tracks,
+            })
+        );
     }
     Ok(())
 }
