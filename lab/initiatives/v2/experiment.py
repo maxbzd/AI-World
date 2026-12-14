@@ -185,6 +185,18 @@ def evaluate(train, worlds, model, frozen, rng):
                 paired=paired(y, pred, index, draws, model["selected"]))
 
 
+def passes(evaluations, selected, reference):
+    """Pre-registered gate; cannot select a different winner on test or transfer."""
+    for part in ("test", "transfer"):
+        paired_result = evaluations[part]["paired"]
+        if paired_result is None:
+            return False
+        comparison = paired_result[f"{selected}_minus_{reference}"]
+        if comparison["brier"]["mean"]["ci95"][1] >= 0 or comparison["log_loss"]["mean"]["delta"] > 0:
+            return False
+    return True
+
+
 def fixtures(rows, model):
     x = v1.features(rows)
     chosen = v1.fixtures(x, {t: {} for t in TARGETS})
@@ -228,15 +240,22 @@ def run(directory):
     rng = np.random.default_rng(PROTOCOL["bootstrap"]["seed"])
     evaluations = {part: evaluate(train, read(part), model, frozen, rng)
                    for part in ("test", "transfer")}
-    # This is an audit artifact, not a data shard. Store full precision but avoid
-    # thousands of lines of repeating per-method keys with deep indentation.
+    # Record both decisions, including a failed transfer, without changing weights.
+    evaluations["passes_vs"] = {m: passes(evaluations, best, m) for m in ("v1_track", "v1_logistic")}
     with (directory / "evaluation.json").open("x", encoding="utf8") as out:
         json.dump(evaluations, out, indent=1, allow_nan=False)
         out.write("\n")
     source = [HERE.parent / "train.py", FROZEN, Path(PROTOCOL["generator"]),
-              Path("Cargo.lock"), Path("data/initiative-needs/needs.jsonl"),
+              Path("Cargo.lock"), Path("Cargo.toml"), Path("core/Cargo.toml"),
+              Path("data/initiative-needs/needs.jsonl"), Path("lab/study-v1.json"),
+              Path("data/world/migration.toml"), Path("data/world/start_cities.toml"),
+              *sorted(Path("data/world/kyiv-2019").glob("*.*")),
               *[HERE / n for n in ("protocol.md", "generate.py", "experiment.py", "infer.py")]]
     manifest = dict(protocol=PROTOCOL, **generation, **STAMP, counts=counts,
+                    rules={"cohort": "accepted Propose with full 26-week follow-up; both unconditional",
+                           "unit": "one row per proposal; split and bootstrap whole worlds",
+                           "selection": "min validation mean Brier, mean log loss, then candidate order",
+                           "details": "lab/initiatives/v2/protocol.md"},
                     evaluated_utc=now(), python=platform.python_version(), platform=platform.platform(),
                     numpy=np.__version__, scipy=scipy.__version__, sklearn=sklearn.__version__,
                     checkout=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),

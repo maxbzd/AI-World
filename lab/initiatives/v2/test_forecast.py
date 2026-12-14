@@ -186,6 +186,21 @@ class ModelTests(unittest.TestCase):
         scores["v1_track"] = y
         self.assertEqual(ex.select(y, scores)[0], "track")
 
+    def test_transfer_cannot_be_ignored_or_reselect_model(self):
+        results = {part: {"paired": {"joint_minus_v1_track": {
+            "brier": {"mean": {"ci95": [-.02, -.001]}},
+            "log_loss": {"mean": {"delta": 0.}}
+        }}} for part in ("test", "transfer")}
+        self.assertTrue(ex.passes(results, "joint", "v1_track"))
+        check = results["transfer"]["paired"]["joint_minus_v1_track"]
+        check["brier"]["mean"]["ci95"][1] = 0.
+        self.assertFalse(ex.passes(results, "joint", "v1_track"))
+        check["brier"]["mean"]["ci95"][1] = -.001
+        check["log_loss"]["mean"]["delta"] = .00001
+        self.assertFalse(ex.passes(results, "joint", "v1_track"))
+        results["transfer"]["paired"] = None
+        self.assertFalse(ex.passes(results, "joint", "v1_track"))
+
     def test_zero_observations_and_last_calibration_bin(self):
         self.assertEqual(ex.summary([], {}), {"n": 0})
         y = np.array([[0, 0], [1, 1]])
