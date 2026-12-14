@@ -116,6 +116,7 @@ enum Reason {
     Shortage,
     Default,
     Progress,
+    Recovery,
 }
 
 impl Reason {
@@ -129,15 +130,62 @@ impl Reason {
             Self::Setbacks => "Несколько недель без результата: пересмотр приоритетов",
             Self::Shortage => "Нехватка денег повторяется не первый месяц",
             Self::Default => "После списания долга нужно восстановить устойчивость",
-            Self::Progress => "Подтверждённый прогресс выделил новый интерес",
+            Self::Progress => "Повторные успехи выделили долгосрочный интерес",
+            Self::Recovery => "Регулярный доход и повторные успехи позволили сменить приоритет",
         }
     }
 }
 
+/// Rolling evidence for *distinct* days. Bit zero denotes the latest day.
+/// Two u64s (rather than u128 in JSON) cover the longest window, 0..=100.
+/// No activity ids, amounts or text are retained.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-struct Setbacks {
-    first_day: i64,
-    count: u8,
+#[serde(untagged, deny_unknown_fields)]
+enum Days {
+    One(i64),
+    Recent { last: i64, bits: [u64; 2] },
+    // Checkpoints of the first prototype stored only the start and count.
+    Legacy { first_day: i64, count: u8 },
+}
+
+impl Days {
+    fn at(self, day: i64, limit: u32) -> u128 {
+        let (last, bits) = match self {
+            Self::One(t) | Self::Legacy { first_day: t, .. } => (t, 1),
+            Self::Recent { last, bits } => {
+                (last, u128::from(bits[0]) | (u128::from(bits[1]) << 64))
+            }
+        };
+        // A gap can be years, not just one machine word.
+        let age = day.saturating_sub(last);
+        if !(0..=i64::from(limit)).contains(&age) {
+            return 0;
+        }
+        (bits << age) & ((1u128 << (limit + 1)) - 1)
+    }
+
+    fn record(slot: &mut Option<Self>, day: i64) -> Self {
+        let mask = slot.map_or(0, |x| x.at(day, 100)) | 1;
+        let next = if mask == 1 {
+            Self::One(day)
+        } else {
+            Self::Recent {
+                last: day,
+                bits: [mask as u64, (mask >> 64) as u64],
+            }
+        };
+        *slot = Some(next);
+        next
+    }
+
+    fn sustained(self, day: i64, count: u32, span: u32, limit: u32) -> bool {
+        let bits = self.at(day, limit);
+        if bits.count_ones() < count {
+            return false;
+        }
+        let oldest = 127 - bits.leading_zeros();
+        oldest - bits.trailing_zeros() >= span
+    }
 }
 
 /// Private checkpoint from the game, not a model response. No biography,
@@ -154,8 +202,14 @@ pub struct Ambitions {
     last_day: [Option<i64>; 5],
     aim: Option<Aim>,
     reason: Reason,
-    failures: Option<Setbacks>,
-    shortage_day: Option<i64>,
+    failures: Option<Days>,
+    shortage_day: Option<Days>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pressure_day: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    paydays: Option<Days>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    candidate: Option<(Motive, Days)>,
 }
 
 fn check_view(v: &ResidentView, now: SimTime) -> Result<(), &'static str> {
@@ -209,6 +263,9 @@ impl Ambitions {
             reason: Reason::Undecided,
             failures: None,
             shortage_day: None,
+            pressure_day: None,
+            paydays: None,
+            candidate: None,
         };
         if let Some(m) = state.leader(None) {
             state.switch(Some(m), Reason::Inclination);
@@ -237,6 +294,9 @@ impl Ambitions {
         self.aim = motive.map(|motive| Aim { motive, plan: None });
         self.reason = why;
         self.failures = None;
+        self.pressure_day = None;
+        self.paydays = None;
+        self.candidate = None;
     }
 
     fn check(&self, v: &ResidentView, now: SimTime) -> Result<(), &'static str> {
@@ -257,15 +317,16 @@ impl Ambitions {
         self.check(v, now)?;
         if let Some((id, motive)) = plan {
             private_plan(v, id).ok_or("Нет такого личного плана")?;
+            self.switch(Some(motive), Reason::Chosen);
             self.aim = Some(Aim {
                 plan: Some(id),
                 motive,
             });
-            self.reason = Reason::Chosen;
-            self.failures = None;
         } else {
             self.switch(None, Reason::Paused);
         }
+        // An explicit decision starts a fresh review period.
+        self.shortage_day = None;
         self.last_start = now;
         self.through = now;
         Ok(())
@@ -298,7 +359,7 @@ impl Ambitions {
             };
             let recent = self
                 .failures
-                .is_some_and(|s| now.0.div_euclid(MIN_PER_DAY).saturating_sub(s.first_day) <= 90);
+                .is_some_and(|s| s.at(now.0.div_euclid(MIN_PER_DAY), 90) != 0);
             let step = if plan.is_none() && recent {
                 match motive {
                     Mastery => "Разбить упражнение на части",
@@ -324,6 +385,31 @@ impl Ambitions {
         })
     }
 
+    /// Sim may append the rest of a timed session (including its next
+    /// intent) before the scheduler gets to the monthly tick. Recognise
+    /// only the actual same-day ticks, never reorder arbitrary actions,
+    /// cross a date boundary or reopen a checkpoint made by follow().
+    fn delayed_tick(&self, at: SimTime, event: &Event) -> bool {
+        if self.through <= self.last_start
+            || at.0.div_euclid(MIN_PER_DAY) != self.through.0.div_euclid(MIN_PER_DAY)
+        {
+            return false;
+        }
+        // Calendar slots from Sim::rebuild_queue, not evidence of success:
+        // the owner, journal sequence and complete result are still required.
+        let slot = (at.ymd().2, at.minute_of_day());
+        match event {
+            Event::Distress { .. }
+            | Event::StudyMonthly { .. }
+            | Event::WorkMonthly { .. }
+            | Event::CreatorIncome { .. } => slot == (1, 0),
+            Event::Payday { .. } | Event::BankMonthly { .. } | Event::Defaulted { .. } => {
+                slot == (5, 8 * 60)
+            }
+            _ => false,
+        }
+    }
+
     /// Feed only committed events, in ascending stable journal sequence (starting at 1).
     /// A bundle is not observable until all its minutes have elapsed. Retry a
     /// future entry before advancing the owner's stream. Ignored events return false.
@@ -333,7 +419,7 @@ impl Ambitions {
         if event.subject() != Some(self.owner)
             || seq <= self.serial
             || at > now
-            || at < self.last_start
+            || (at < self.last_start && !self.delayed_tick(at, event))
             || now < self.through
         {
             return false;
@@ -347,23 +433,26 @@ impl Ambitions {
                     return false;
                 }
                 let day = at.0.div_euclid(MIN_PER_DAY);
-                let first = self.shortage_day.get_or_insert(day);
-                let gap = day.saturating_sub(*first);
-                if matches!(event, Event::Defaulted { .. }) {
-                    self.switch(Some(Security), Reason::Default);
-                    self.shortage_day = None;
-                } else if gap > 100 {
-                    *first = day;
-                } else if gap >= 28 {
-                    self.switch(Some(Security), Reason::Shortage);
-                    self.shortage_day = None;
-                }
+                self.alert(day, matches!(event, Event::Defaulted { .. }));
             }
-            Event::StudyMonthly { .. } => results[Mastery as usize] = Some(true),
+            Event::Payday { amount_minor, .. }
+            | Event::CreatorIncome { amount_minor, .. }
+            | Event::WorkMonthly {
+                work: 1..,
+                income_minor: amount_minor,
+                finished_quality: None,
+                ..
+            } if *amount_minor > 0 && self.emergency() => {
+                Days::record(&mut self.paydays, at.0.div_euclid(MIN_PER_DAY));
+            }
+            Event::StudyMonthly { tuition_minor, .. } if *tuition_minor >= 0 => {
+                results[Mastery as usize] = Some(true)
+            }
             Event::WorkMonthly {
+                work,
                 finished_quality: Some(q),
                 ..
-            } if q.is_finite() => {
+            } if *work > 0 && (0.0..=100.0).contains(q) => {
                 results[Creation as usize] = Some(true);
             }
             Event::ActionResolved { actions, .. } => {
@@ -376,7 +465,8 @@ impl Ambitions {
                     }
                     end = SimTime(finish);
                     if let Primitive::Review { id, next: None, .. } = a.primitive {
-                        closed |= a.ok && self.aim.and_then(|x| x.plan) == Some(id);
+                        closed |=
+                            a.ok && a.minutes > 0 && self.aim.and_then(|x| x.plan) == Some(id);
                     }
                     if let Some((m, success)) = outcome(self.owner, at, a) {
                         // A real gain outweighs a failed attempt in the same bundle.
@@ -393,6 +483,7 @@ impl Ambitions {
         end = end.max(self.through);
         let day = end.0.div_euclid(MIN_PER_DAY);
         let previous = self.aim.map(|a| a.motive);
+        let previous_day = previous.and_then(|m| self.last_day[m as usize]);
         for m in MOTIVES {
             let i = m as usize;
             if let Some(success) = results[i]
@@ -410,42 +501,112 @@ impl Ambitions {
         }
         if closed {
             self.switch(None, Reason::Closed);
-        } else if let Some(m) = previous
-            && let Some(success) = results[m as usize]
-        {
-            self.reconsider(day, success, m);
-        } else if previous.is_none()
-            && self.reason != Reason::Paused
-            && let Some(m) = self.leader(None)
-            && results[m as usize] == Some(true)
-        {
-            self.switch(Some(m), Reason::Progress);
+        } else {
+            if let Some(m) = previous
+                && let Some(success) = results[m as usize]
+            {
+                self.reconsider(day, success, m, previous_day);
+            }
+            if self.aim.map(|a| a.motive) == previous {
+                self.consider_progress(day, &results);
+            }
         }
         self.serial = seq;
-        self.last_start = at;
+        self.last_start = self.last_start.max(at);
         self.through = end;
         true
     }
 
-    fn reconsider(&mut self, day: i64, success: bool, motive: Motive) {
+    fn emergency(&self) -> bool {
+        matches!(self.reason, Reason::Shortage | Reason::Default)
+    }
+
+    fn under_pressure(&self, day: i64) -> bool {
+        self.pressure_day
+            .is_some_and(|last| (0..=100).contains(&day.saturating_sub(last)))
+    }
+
+    fn alert(&mut self, day: i64, default: bool) {
+        let signals = Days::record(&mut self.shortage_day, day);
+        self.paydays = None;
+        // One alert may reinforce an existing concern, never create one.
+        if default
+            || self.aim.is_some_and(|a| a.motive == Security)
+            || signals.sustained(day, 2, 28, 100)
+        {
+            // If the owner already chose this direction, keep the wording,
+            // plan and reason. A missed payment does not close a plan.
+            if self.aim.map(|a| a.motive) != Some(Security) {
+                self.switch(
+                    Some(Security),
+                    if default {
+                        Reason::Default
+                    } else {
+                        Reason::Shortage
+                    },
+                );
+            }
+            self.candidate = None;
+            self.shortage_day = None;
+            self.pressure_day = Some(day);
+        }
+    }
+
+    fn reconsider(&mut self, day: i64, success: bool, motive: Motive, previous_day: Option<i64>) {
         if success {
             self.failures = None;
             return;
         }
-        let streak = self.failures.get_or_insert(Setbacks {
-            first_day: day,
-            count: 0,
-        });
-        let span = day.saturating_sub(streak.first_day);
-        if span > 90 {
-            *streak = Setbacks {
-                first_day: day,
-                count: 1,
-            };
-        } else {
-            streak.count = streak.count.saturating_add(1);
-            if streak.count >= 3 && span >= 14 {
-                self.switch(self.leader(Some(motive)), Reason::Setbacks);
+        if let Some(Days::Legacy { count, .. }) = self.failures
+            && count >= 2
+            && let Some(last) = previous_day
+        {
+            // Only the first and latest days are known; never invent the rest.
+            Days::record(&mut self.failures, last);
+        }
+        let streak = Days::record(&mut self.failures, day);
+        // Repeatedly not finding a job is not relief from financial distress.
+        if streak.sustained(day, 3, 14, 90)
+            && !(motive == Security && (self.under_pressure(day) || self.emergency()))
+        {
+            self.switch(self.leader(Some(motive)), Reason::Setbacks);
+        }
+    }
+
+    fn consider_progress(&mut self, day: i64, results: &[Option<bool>; 5]) {
+        // Paychecks are evidence of a regular inflow, not proof of solvency.
+        // Only an emergency *override* can expire this way; an original
+        // financial priority or an explicit plan never disappears on a timer.
+        let recovering = self.emergency()
+            && !self.under_pressure(day)
+            && self.paydays.is_some_and(|d| d.sustained(day, 3, 56, 100));
+        if self.reason == Reason::Paused || (self.aim.is_some() && !recovering) {
+            self.candidate = None;
+            return;
+        }
+        let leader = self.leader(None).filter(|&m| !recovering || m != Security);
+        if self
+            .candidate
+            .is_some_and(|(m, _)| Some(m) != leader || results[m as usize] == Some(false))
+        {
+            self.candidate = None;
+        }
+        if let Some(m) = leader
+            && results[m as usize] == Some(true)
+        {
+            let mut evidence = self.candidate.map(|(_, days)| days);
+            let days = Days::record(&mut evidence, day);
+            if days.sustained(day, 3, 28, 90) {
+                self.switch(
+                    Some(m),
+                    if recovering {
+                        Reason::Recovery
+                    } else {
+                        Reason::Progress
+                    },
+                );
+            } else {
+                self.candidate = Some((m, days));
             }
         }
     }
@@ -464,6 +625,7 @@ fn outcome(owner: ResidentId, at: SimTime, a: &ResolvedAction) -> Option<(Motive
                     && *who == owner
                     && *with == peer
                     && peer != owner
+                    && peer != 0
                     && d.is_finite()
                     && *d != 0. =>
             {
@@ -496,7 +658,9 @@ fn outcome(owner: ResidentId, at: SimTime, a: &ResolvedAction) -> Option<(Motive
                     step: Some(s),
                 } = record.as_ref()
                     && card.id == *id
-                    && (card.owner == owner || card.partner == Some(owner))
+                    && card.invite.is_none()
+                    && ((card.owner == owner && card.owner_work)
+                        || (card.partner == Some(owner) && card.partner_work))
                     && card.created <= at
                     && card.updated == at
                     && s.who == owner
@@ -513,8 +677,9 @@ fn outcome(owner: ResidentId, at: SimTime, a: &ResolvedAction) -> Option<(Motive
                 | Primitive::Leisure { .. },
                 Delta::Life { record },
             ) => {
-                if let Change::Session { entry, .. } = record.as_ref()
+                if let Change::Session { entry, skill, .. } = record.as_ref()
                     && entry.at == at
+                    && skill.as_ref().is_none_or(|s| s.at == at)
                     && entry.change.is_finite()
                     && entry.minutes > 0
                     && entry.minutes == a.minutes
@@ -534,8 +699,13 @@ fn outcome(owner: ResidentId, at: SimTime, a: &ResolvedAction) -> Option<(Motive
                     }
                 }
             }
-            (Primitive::StudyLanguage { .. }, Delta::Language { d, .. })
-                if d.is_finite() && *d > 0. =>
+            (Primitive::StudyLanguage { language, minutes }, Delta::Language { lang, d })
+                if language.trim().eq_ignore_ascii_case(lang)
+                    && (2..=3).contains(&lang.len())
+                    && lang.bytes().all(|b| b.is_ascii_lowercase())
+                    && a.minutes == (*minutes).clamp(30, 240)
+                    && d.is_finite()
+                    && *d > 0. =>
             {
                 return Some((m, true));
             }
@@ -555,10 +725,10 @@ fn outcome(owner: ResidentId, at: SimTime, a: &ResolvedAction) -> Option<(Motive
                     ..
                 },
                 Delta::SetJob {
-                    profession: Some(_),
-                    ..
+                    profession: Some(job),
+                    wage_minor,
                 },
-            ) => return Some((m, true)),
+            ) => return (!job.trim().is_empty() && *wage_minor > 0).then_some((m, true)),
             (
                 Primitive::SpendTime {
                     activity: Activity::WorkExtra,
@@ -568,19 +738,34 @@ fn outcome(owner: ResidentId, at: SimTime, a: &ResolvedAction) -> Option<(Motive
             ) if *amount > 0 => return Some((m, true)),
             (
                 Primitive::SpendTime {
-                    activity: Activity::Exercise | Activity::Relax,
+                    activity: Activity::Exercise,
                     ..
                 },
                 Delta::Stat {
-                    stat: Stat::Fitness | Stat::Energy,
+                    stat: Stat::Fitness,
+                    d,
+                },
+            )
+            | (
+                Primitive::SpendTime {
+                    activity: Activity::Relax,
+                    ..
+                },
+                Delta::Stat {
+                    stat: Stat::Energy,
                     d,
                 },
             ) if d.is_finite() && *d > 0. => return Some((m, true)),
-            (_, Delta::Relation { d, .. }) if m == Connection && d.is_finite() && *d > 0. => {
+            (_, Delta::Relation { with, d })
+                if m == Connection && *with != owner && *with != 0 && d.is_finite() && *d > 0. =>
+            {
                 return Some((m, true));
             }
-            (Primitive::CreateWork { .. }, Delta::StartWork { work })
-                if work.published.is_none() =>
+            (Primitive::CreateWork { work: kind, .. }, Delta::StartWork { work })
+                if work.id > 0
+                    && work.published.is_none()
+                    && crate::works::kind(kind)
+                        .is_some_and(|k| k.id == work.kind && k.months == work.months_left) =>
             {
                 return Some((m, true));
             }

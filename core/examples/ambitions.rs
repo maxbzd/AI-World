@@ -1,15 +1,15 @@
 //! Offline paired lab. No player data, API keys, or changes to Sim's policy.
 use aiworld_core::{
-    ambitions::{Ambitions, MOTIVES, Slot},
+    ambitions::{Ambitions, MOTIVES, Motive::Security, Slot},
     events::Event,
     life,
     mind::{Brain, CacheMode, ResidentView},
     mock::MockMind,
-    model::{Activity, Primitive, Traits},
+    model::{Activity, Delta, Primitive, ResolvedAction, Stat, Traits},
     pack::Pack,
     rng::Rng,
     sim::Sim,
-    time::SimTime,
+    time::{MIN_PER_DAY, SimTime},
 };
 use anyhow::{Result, ensure};
 use serde_json::{Value, json};
@@ -67,6 +67,68 @@ fn pair(v: &ResidentView, now: SimTime, events: &[(SimTime, Event)]) -> Result<V
     Ok(Value::Array(path))
 }
 
+/// Synthetic counterfactuals, not economic forecasts. Identical failed job
+/// searches and subsequent paychecks; only one extra distress signal differs.
+fn recovery_pair(v: &ResidentView, start: SimTime) -> Result<Value> {
+    let branch = |relapse: bool| -> Result<Vec<Value>> {
+        let mut a = Ambitions::new(v, start).map_err(anyhow::Error::msg)?;
+        let mut view = v.clone();
+        let mut path = vec![];
+        let id = v.id;
+        for d in [
+            5, 65, 66, 73, 80, 110, 140, 170, 180, 185, 200, 210, 230, 240,
+        ] {
+            let event = match d {
+                185 if !relapse => continue,
+                5 | 65 | 185 => Event::Distress { id },
+                66 | 73 | 80 => {
+                    let mut search = ResolvedAction::new(Primitive::SpendTime {
+                        activity: Activity::JobSearch,
+                        minutes: 60,
+                    });
+                    search.ok = true;
+                    search.minutes = 60;
+                    search.effects.push((
+                        id,
+                        Delta::Stat {
+                            stat: Stat::Energy,
+                            d: -2.,
+                        },
+                    ));
+                    Event::ActionResolved {
+                        id,
+                        intent: String::new(),
+                        actions: vec![search],
+                    }
+                }
+                180 | 210 | 240 => Event::StudyMonthly {
+                    id,
+                    tuition_minor: 5000,
+                },
+                _ => Event::Payday {
+                    id,
+                    amount_minor: 1_000_000,
+                },
+            };
+            let at = start.plus_days(d);
+            let now = at.plus_minutes(60);
+            let used = a.observe(d as u64, at, &event, now);
+            // The old version ignores paydays. Keep the same probe executable
+            // against both revisions, without duplicating either policy.
+            ensure!(used || matches!(event, Event::Payday { .. }));
+            if matches!(d, 65 | 80 | 240) {
+                view.date = now.date_string();
+                let o = a.outlook(&view, now).map_err(anyhow::Error::msg)?;
+                let weights = menu().map(|p| o.weight(Slot::Optional, &p, 1.));
+                path.push(json!({"day":d, "goal":o.focus.map(|f|f.motive),
+                    "p_search":weights[Security as usize]/weights.iter().sum::<f64>()}));
+            }
+        }
+        Ok(path)
+    };
+    Ok(json!({"steady_income":branch(false)?, "renewed_pressure":branch(true)?, "p_base":0.2}))
+}
+
 fn controlled_pairs() -> Result<()> {
     let mut s = sim(41001)?;
     let t = s.world.start;
@@ -107,7 +169,8 @@ fn controlled_pairs() -> Result<()> {
         "{}",
         json!({"profiles_and_streams": {
             "learner_stress":pressure,"social_stress":social,"learner_study":steady,
-            "order":MOTIVES,"base":[1,1,1,1,1]
+            "order":MOTIVES,"base":[1,1,1,1,1],
+            "job_search":recovery_pair(&a,t)?
         }})
     );
     Ok(())
@@ -176,75 +239,168 @@ fn holdout() -> Result<()> {
     Ok(())
 }
 
-/// Two years of actual journal rows. State is read only after the run:
-/// no feedback into the world, and no retrospective personality regeneration.
-fn replay() -> Result<()> {
-    let mut s = sim(41002)?;
+/// Re-read real journals. No feedback into the game and no hindsight from
+/// the final world: only advance the date on the initial view (no custom
+/// Agenda is selected in this lab). Observe results at bundle completion.
+fn replay(seed: u64, years: i32) -> Result<()> {
+    let mut s = sim(seed)?;
     let start = s.world.start;
-    let end = SimTime::from_ymd(2021, 1, 1);
-    let states = s
+    let end = SimTime::from_ymd(2019 + years, 1, 1);
+    let residents: Vec<_> = s
         .world
         .alive_ids()
         .into_iter()
-        .map(|id| {
-            let v = s.world.view(id, start);
-            let a = Ambitions::new(&v, start).map_err(anyhow::Error::msg)?;
-            let before = a
-                .outlook(&v, start)
-                .map_err(anyhow::Error::msg)?
-                .focus
-                .map(|f| f.motive);
-            Ok((id, a, before))
-        })
-        .collect::<Result<Vec<_>>>()?;
+        .map(|id| s.world.view(id, start))
+        .collect();
     s.run_until(end)?;
     let digest = s.world.digest();
     let rows = s.store.load_events()?;
-    let mut applied = 0;
-    let mut changed = 0;
-    let mut max_bytes = 0;
+    let journal = aiworld_core::rng::fnv1a(&serde_json::to_vec(&rows)?);
+    let (mut applied, mut changed, mut max_bytes) = (0, 0, 0);
+    let (mut transitions, mut returns, mut money_returns) = (0, 0, 0);
+    let (mut probes, mut focused, mut search_ppm) = (0, 0, 0u64);
+    let mut final_goals = [0; 6];
     let mut first = None;
-    for (id, mut a, before) in states {
+    let mut bounce = None;
+    let mut resumed = None;
+    let choices = menu();
+    for mut v in residents {
+        let id = v.id;
+        let mut a = Ambitions::new(&v, start).map_err(anyhow::Error::msg)?;
         let mut checkpoint = a.clone();
-        let v = s.world.view(id, end);
+        let before = a
+            .outlook(&v, start)
+            .map_err(anyhow::Error::msg)?
+            .focus
+            .map(|f| f.motive);
+        let mut current = before;
+        let mut last_switch = None;
+        let mut now = start;
+        let mut alerts = Vec::new();
+        let mut crisis = None;
+        let mut accepted = 0;
         for (i, (at, event)) in rows.iter().enumerate() {
-            if i == rows.len() / 2 {
-                checkpoint = serde_json::from_slice(&serde_json::to_vec(&checkpoint)?)?;
-            }
             if event.subject() != Some(id) {
                 continue;
             }
+            let minutes = match event {
+                Event::ActionResolved { actions, .. } => actions.iter().map(|a| a.minutes).sum(),
+                _ => 0,
+            };
+            let finish = at.plus_minutes(minutes);
+            if finish > end {
+                break;
+            }
+            now = now.max(finish);
+            v.date = now.date_string();
+            let day = now.0.div_euclid(MIN_PER_DAY);
+            // Label the probe from the input stream, not the model. A crisis
+            // needs two alerts 28–100 days apart, or a default. Probe only
+            // at the next monthly cost records, before any new distress.
+            if matches!(event, Event::Distress { .. })
+                || matches!(event, Event::BankMonthly { missed, .. } if !missed.is_empty())
+            {
+                if alerts
+                    .iter()
+                    .rev()
+                    .take_while(|&&d| day - d <= 100)
+                    .any(|&d| day - d >= 28)
+                {
+                    crisis = Some(day);
+                }
+                alerts.push(day);
+            }
+            if matches!(event, Event::Defaulted { .. }) {
+                crisis = Some(day);
+            }
+            if matches!(event, Event::LivingCosts { .. })
+                && crisis.is_some_and(|d| (1..=90).contains(&(day - d)))
+            {
+                let o = a.outlook(&v, now).map_err(anyhow::Error::msg)?;
+                // Hypothetical five-way probe, never scheduled. Use exact
+                // probabilities, not a noisy estimate from a single draw.
+                let w = choices.each_ref().map(|p| o.weight(Slot::Optional, p, 1.));
+                search_ppm += (1e6 * w[Security as usize] / w.iter().sum::<f64>()).round() as u64;
+                probes += 1;
+                focused += i32::from(current == Some(Security));
+            }
             let seq = i as u64 + 1;
-            let used = a.observe(seq, *at, event, end);
-            ensure!(used == checkpoint.observe(seq, *at, event, end));
-            if used {
-                applied += 1;
-                ensure!(!checkpoint.observe(seq, *at, event, end));
+            let used = a.observe(seq, *at, event, now);
+            ensure!(used == checkpoint.observe(seq, *at, event, now));
+            if !used {
+                continue;
+            }
+            applied += 1;
+            accepted += 1;
+            if accepted % 13 == 0 {
+                checkpoint = serde_json::from_slice(&serde_json::to_vec(&checkpoint)?)?;
+            }
+            ensure!(!checkpoint.observe(seq, *at, event, now) && a == checkpoint);
+            max_bytes = max_bytes.max(serde_json::to_vec(&a)?.len());
+            let o = a.outlook(&v, now).map_err(anyhow::Error::msg)?;
+            let next = o.focus.map(|f| f.motive);
+            if current != next {
+                transitions += 1;
+                if let Some((prior, d)) = last_switch
+                    && prior == next
+                    && day - d <= 60
+                {
+                    returns += 1;
+                    money_returns += i32::from(next == Some(Security));
+                    bounce.get_or_insert(
+                        json!({"id":id,"from":d,"to":day,"during":current,"returned":next}),
+                    );
+                }
+                if current == Some(Security) && crisis.is_some_and(|d| day - d > 100) {
+                    resumed.get_or_insert(json!({"id":id,"day":day,"to":next,"reason":o.reason}));
+                }
+                last_switch = Some((current, day));
+                current = next;
             }
         }
         ensure!(a == checkpoint);
-        max_bytes = max_bytes.max(serde_json::to_vec(&a)?.len());
-        let o = a.outlook(&v, end).map_err(anyhow::Error::msg)?;
-        let after = o.focus.map(|f| f.motive);
-        if before != after {
+        final_goals[current.map_or(5, |m| m as usize)] += 1;
+        if before != current {
             changed += 1;
-            first.get_or_insert(json!({"id":id,"from":before,"to":after,"reason":o.reason}));
+            first.get_or_insert(json!({"id":id,"from":before,"to":current,
+               "reason":a.outlook(&v,now).map_err(anyhow::Error::msg)?.reason}));
         }
     }
     ensure!(s.world.digest() == digest && applied > 0);
     println!(
         "{}",
         json!({
-            "replay":41002,"from":start.date_string(),"to":end.date_string(),"initial":16,
-            "applied":applied,"different_final_focus":changed,"example":first,
-            "max_state_bytes":max_bytes,"checkpoint_and_duplicate_match":true,
+            "replay":seed, "from":start.date_string(), "to":end.date_string(),
+            "journal_fnv64":format!("{journal:016x}"), "initial":16, "applied":applied,
+            "different_final_focus":changed, "final_goals_then_none": final_goals, "example":first,
+            "transitions":transitions, "returns_60d":returns, "security_returns_60d":money_returns,
+            "example_return":bounce, "example_after_pressure":resumed,
+            "probes":probes, "security_focus":focused, "search_ppm_sum":search_ppm,
+            "base_ppm":200000, "max_state_bytes":max_bytes, "checkpoint_and_duplicate_match":true,
         })
     );
     Ok(())
 }
 
 fn main() -> Result<()> {
-    controlled_pairs()?;
-    holdout()?;
-    replay()
+    match std::env::args().nth(1).as_deref() {
+        Some("--long") => {
+            for seed in [41002, 41003].into_iter().chain(72001..=72008) {
+                replay(seed, 5)?;
+            }
+        }
+        // Fresh worlds after debugging a delayed monthly row on 72005.
+        Some("--confirm") => {
+            for seed in 73001..=73004 {
+                replay(seed, 5)?;
+            }
+        }
+        None => {
+            controlled_pairs()?;
+            holdout()?;
+            replay(41002, 2)?;
+        }
+        _ => anyhow::bail!("usage: ambitions [--long | --confirm]"),
+    }
+    Ok(())
 }

@@ -740,3 +740,457 @@ fn a_decade_of_confirmed_study_is_bounded_and_cannot_crowd_out_other_interests()
     assert_eq!(o.weight(Slot::Optional, &spend(Activity::Study), 1.), 1.35);
     assert!(o.weight(Slot::Optional, &spend(Activity::Relax), 1.) >= 0.8);
 }
+
+/// Compare an uninterrupted fold to a restored one with repeated delivery.
+/// The synthetic rows below all finish within their given day.
+fn commit(a: &mut Ambitions, seq: u64, d: i64, event: &Event) {
+    let mut copy = restore(a);
+    let now = day(d + 1);
+    assert!(a.observe(seq, day(d), event, now));
+    assert!(copy.observe(seq, day(d), event, now));
+    assert!(!copy.observe(seq, day(d), event, now));
+    assert_eq!(*a, copy);
+}
+
+fn study() -> Event {
+    Event::StudyMonthly {
+        id: 1,
+        tuition_minor: 100,
+    }
+}
+
+fn missed_search() -> Event {
+    let mut action = ResolvedAction::new(spend(Activity::JobSearch));
+    action.ok = true;
+    action.minutes = 60;
+    action.effects.push((
+        1,
+        Delta::Stat {
+            stat: Stat::Energy,
+            d: -2.,
+        },
+    ));
+    resolved(1, vec![action])
+}
+
+#[test]
+fn a_new_interest_needs_a_month_of_progress_and_a_setback_interrupts_it() {
+    let mut v = learner();
+    v.traits.openness = 0.8;
+    v.traits.conscientiousness = 0.8;
+    v.traits.neuroticism = 0.76;
+    let mut a = Ambitions::new(&v, day(0)).unwrap();
+    assert_eq!(aim(&a, day(0)), None);
+    for (i, d) in [1, 1, 15, 28].into_iter().enumerate() {
+        commit(&mut a, i as u64 + 1, d, &study());
+        assert_eq!(aim(&a, day(d + 1)), None);
+    }
+    let mut interrupted = restore(&a);
+    commit(&mut interrupted, 5, 29, &refusal());
+    commit(&mut a, 5, 29, &study());
+    assert_eq!(aim(&a, day(30)), Some(Mastery));
+    commit(&mut interrupted, 6, 30, &study());
+    assert_eq!(aim(&interrupted, day(31)), None);
+    interrupted.follow(&view(day(31)), day(31), None).unwrap();
+    for d in [40, 70, 100, 130] {
+        commit(&mut interrupted, d as u64, d, &study());
+    }
+    assert_eq!(aim(&interrupted, day(131)), None);
+}
+
+#[test]
+fn rolling_windows_retain_the_middle_evidence_when_the_oldest_day_expires() {
+    for (schedule, expected) in [
+        (vec![0, 84, 91, 98], Some(Security)),
+        (vec![0, 1, 90], Some(Security)),
+        (vec![0, 1, 91], Some(Mastery)),
+        (vec![0, 63, 64, 163], Some(Security)),
+        (vec![0, 1, 10_000], Some(Mastery)),
+    ] {
+        let mut a = Ambitions::new(&learner(), day(0)).unwrap();
+        for (i, d) in schedule.iter().enumerate() {
+            commit(&mut a, i as u64 + 1, *d, &refusal());
+        }
+        assert_eq!(aim(&a, day(10_001)), expected, "{schedule:?}");
+    }
+    for (schedule, expected) in [
+        ([0, 27, 101], Some(Security)),
+        ([0, 0, 100], Some(Security)),
+        ([0, 0, 101], Some(Mastery)),
+        ([0, 27, 27], Some(Mastery)),
+        ([0, 27, 28], Some(Security)),
+    ] {
+        let mut a = Ambitions::new(&learner(), day(0)).unwrap();
+        for (i, d) in schedule.into_iter().enumerate() {
+            commit(&mut a, i as u64 + 1, d, &Event::Distress { id: 1 });
+        }
+        assert_eq!(aim(&a, day(102)), expected, "{schedule:?}");
+    }
+}
+
+#[test]
+fn bounded_windows_agree_with_a_literal_history_of_distinct_days() {
+    for (event, span, limit, count) in [
+        (refusal(), 14, 90, 3),
+        (Event::Distress { id: 1 }, 28, 100, 2),
+    ] {
+        for seed in 0..128 {
+            let mut rng = Rng::keyed(seed, &[8407]);
+            let mut a = Ambitions::new(&learner(), day(0)).unwrap();
+            let mut history = BTreeSet::new();
+            let mut d = 0;
+            for seq in 1..=32 {
+                d += *rng.pick(&[0, 1, 7, 13, 14, 27, 28, 63, 64, 90, 91, 100, 101, 128]);
+                history.insert(d);
+                history.retain(|old| d - *old <= limit);
+                let switch = history.len() >= count && d - history.first().unwrap() >= span;
+                assert!(a.observe(seq, day(d), &event, day(d)));
+                assert_eq!(
+                    aim(&a, day(d)) == Some(Security),
+                    switch,
+                    "seed {seed}: {history:?}"
+                );
+                if switch {
+                    break;
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn checkpoint_from_the_first_prototype_preserves_known_streak_dates() {
+    let mut a = Ambitions::new(&learner(), day(0)).unwrap();
+    commit(&mut a, 1, 0, &refusal());
+    commit(&mut a, 2, 7, &refusal());
+    commit(&mut a, 3, 9, &Event::Distress { id: 1 });
+    let mut json = serde_json::to_value(&a).unwrap();
+    json["failures"] = serde_json::json!({"first_day":0,"count":2});
+    json["shortage_day"] = serde_json::json!(9);
+    let mut legacy: Ambitions = serde_json::from_value(json).unwrap();
+    for state in [&mut a, &mut legacy] {
+        commit(state, 4, 14, &refusal());
+        assert_eq!(aim(state, day(15)), Some(Security));
+    }
+    assert_eq!(a, legacy);
+}
+
+#[test]
+fn repeated_search_setbacks_during_distress_change_the_step_not_the_priority() {
+    let mut a = Ambitions::new(&learner(), day(0)).unwrap();
+    commit(&mut a, 1, 0, &Event::Defaulted { id: 1 });
+    let v = view(day(1));
+    let step = a.outlook(&v, day(1)).unwrap().focus.unwrap().step;
+    for d in [2, 9, 16, 61, 100, 130, 150, 170] {
+        commit(&mut a, d as u64, d, &missed_search());
+        assert_eq!(aim(&a, day(d + 1)), Some(Security));
+    }
+    let current = view(day(171));
+    let o = a.outlook(&current, day(171)).unwrap();
+    assert_ne!(o.focus.unwrap().step, step);
+    // The same series without distress is allowed to change a financial goal.
+    let mut v = learner();
+    v.traits.openness = 0.68;
+    v.traits.neuroticism = 1.;
+    let mut original = Ambitions::new(&v, day(0)).unwrap();
+    assert_eq!(aim(&original, day(0)), Some(Security));
+    let mut strained = restore(&original);
+    commit(&mut strained, 1, 0, &Event::Distress { id: 1 });
+    for d in [2, 9, 16] {
+        for state in [&mut original, &mut strained] {
+            commit(state, d as u64, d, &missed_search());
+        }
+    }
+    assert_ne!(aim(&original, day(17)), Some(Security));
+    assert_eq!(aim(&strained, day(17)), Some(Security));
+}
+
+#[test]
+fn a_decade_of_crises_and_recovery_needs_earnings_and_another_sustained_interest() {
+    let mut a = Ambitions::new(&learner(), day(0)).unwrap();
+    let pressure = Event::Distress { id: 1 };
+    let missed = Event::BankMonthly {
+        id: 1,
+        deposit_interest_minor: 0,
+        payments: vec![],
+        missed: vec![2],
+    };
+    let income = Event::Payday {
+        id: 1,
+        amount_minor: 925674831,
+    };
+    for year in 0..10 {
+        let t = year * 365;
+        let seq = (t + 1) as u64;
+        commit(&mut a, seq, t, &pressure);
+        assert_eq!(aim(&a, day(t + 1)), Some(Mastery));
+        commit(&mut a, seq + 1, t + 60, &missed);
+        assert_eq!(aim(&a, day(t + 61)), Some(Security));
+        for d in [61, 75, 93] {
+            commit(&mut a, seq + d as u64, t + d, &missed_search());
+        }
+        let mut no_income = restore(&a);
+        for d in [110, 140, 170] {
+            commit(&mut a, seq + d as u64, t + d, &income);
+            commit(&mut no_income, seq + d as u64, t + 110, &income);
+        }
+        assert!(!serde_json::to_string(&a).unwrap().contains("925674831"));
+        let mut relapse = restore(&a);
+        let mut quiet = restore(&a);
+        commit(&mut relapse, seq + 171, t + 171, &pressure);
+        for d in [172, 186, 200] {
+            for state in [&mut a, &mut no_income, &mut relapse] {
+                commit(state, seq + d as u64, t + d, &study());
+            }
+        }
+        assert_eq!(aim(&a, day(t + 201)), Some(Mastery));
+        for state in [&mut no_income, &mut relapse, &mut quiet] {
+            assert_eq!(aim(state, day(t + 201)), Some(Security));
+        }
+    }
+}
+
+#[test]
+fn existing_financial_plan_keeps_its_owners_own_words_after_an_emergency() {
+    let mut v = learner();
+    let goal = "Собрать резерв для переезда";
+    v.plans.push(aiworld_core::agenda::Plan {
+        id: 42,
+        goal: goal.into(),
+        next: "Проверить семейный бюджет".into(),
+        to: None,
+        due: day(300),
+        date: day(300).date_string(),
+        steps: 0,
+    });
+    let mut state = Ambitions::new(&v, day(0)).unwrap();
+    state.follow(&v, day(0), Some((42, Security))).unwrap();
+    let before = state.outlook(&v, day(0)).unwrap();
+    commit(&mut state, 1, 1, &Event::Defaulted { id: 1 });
+    commit(&mut state, 2, 31, &Event::Distress { id: 1 });
+    let mut later = v.clone();
+    later.date = day(32).date_string();
+    assert_eq!(state.outlook(&later, day(32)).unwrap(), before);
+    assert!(!serde_json::to_string(&state).unwrap().contains(goal));
+    later.id = 2;
+    assert!(state.outlook(&later, day(32)).is_err());
+    later.id = 1;
+    later.plans[0].to = Some(2);
+    assert!(state.outlook(&later, day(32)).unwrap().focus.is_none());
+    state.follow(&later, day(32), None).unwrap();
+    commit(&mut state, 3, 62, &Event::Distress { id: 1 });
+    assert_eq!(aim(&state, day(63)), None);
+}
+
+#[test]
+fn mismatched_effects_and_unconfirmed_income_cannot_drive_a_revision() {
+    let mut a = Ambitions::new(&learner(), day(0)).unwrap();
+    commit(&mut a, 1, 1, &Event::Defaulted { id: 1 });
+    let pristine = restore(&a);
+    let applied = |action, delta| {
+        let mut x = ResolvedAction::new(action);
+        x.ok = true;
+        x.minutes = 60;
+        x.effects = vec![(1, delta)];
+        resolved(1, vec![x])
+    };
+    let language = Primitive::StudyLanguage {
+        language: " EN ".into(),
+        minutes: 60,
+    };
+    for event in [
+        applied(
+            language.clone(),
+            Delta::Language {
+                lang: "fr".into(),
+                d: 1.,
+            },
+        ),
+        applied(
+            spend(Activity::JobSearch),
+            Delta::SetJob {
+                profession: Some("teacher".into()),
+                wage_minor: 0,
+            },
+        ),
+        applied(
+            spend(Activity::Relax),
+            Delta::Stat {
+                stat: Stat::Fitness,
+                d: 2.,
+            },
+        ),
+        applied(
+            spend(Activity::Socialize),
+            Delta::Relation { with: 1, d: 0.1 },
+        ),
+        applied(
+            Primitive::CreateWork {
+                work: "poem".into(),
+                title: "A".into(),
+            },
+            Delta::StartWork {
+                work: aiworld_core::model::Work {
+                    id: 1,
+                    title: "B".into(),
+                    kind: "book".into(),
+                    months_left: 6,
+                    published: None,
+                    income_minor: 0,
+                    quality: 0.,
+                },
+            },
+        ),
+        Event::Payday {
+            id: 2,
+            amount_minor: 1_000_000,
+        },
+        Event::Payday {
+            id: 1,
+            amount_minor: 0,
+        },
+        Event::StudyMonthly {
+            id: 1,
+            tuition_minor: -1,
+        },
+        Event::WorkMonthly {
+            id: 1,
+            work: 1,
+            income_minor: 0,
+            finished_quality: Some(f32::INFINITY),
+        },
+    ] {
+        assert!(!a.observe(2, day(5), &event, day(6)));
+        assert_eq!(a, pristine);
+    }
+    let valid = applied(
+        language,
+        Delta::Language {
+            lang: "en".into(),
+            d: 0.01,
+        },
+    );
+    commit(&mut a, 2, 5, &valid);
+}
+
+#[test]
+fn confirmed_income_counts_days_not_transfers_and_ignores_follower_counts() {
+    let mut base = Ambitions::new(&learner(), day(0)).unwrap();
+    commit(&mut base, 1, 0, &Event::Defaulted { id: 1 });
+    let income = |d| Event::CreatorIncome {
+        id: 1,
+        followers: d,
+        amount_minor: 300,
+    };
+    let other = Event::WorkMonthly {
+        id: 1,
+        work: 12,
+        income_minor: 20,
+        finished_quality: None,
+    };
+    let mut on_time = restore(&base);
+    let mut brief = restore(&base);
+    for (state, days) in [(&mut on_time, [45, 73, 101]), (&mut brief, [98, 99, 101])] {
+        commit(state, 2, days[0], &income(10));
+        commit(state, 3, days[1], &other);
+        commit(state, 4, days[2], &income(200));
+        for d in [102, 116, 130] {
+            commit(state, d as u64, d, &study());
+        }
+    }
+    assert_eq!(aim(&on_time, day(131)), Some(Mastery));
+    assert_eq!(aim(&brief, day(131)), Some(Security));
+    let mut first = restore(&base);
+    let mut second = restore(&base);
+    commit(&mut first, 2, 50, &income(42));
+    commit(&mut second, 2, 50, &income(42_000));
+    assert_eq!(first, second);
+}
+
+#[test]
+fn distress_cannot_outvote_a_player_required_action_sleep_or_consent() {
+    let mut a = Ambitions::new(&learner(), day(0)).unwrap();
+    commit(&mut a, 1, 0, &Event::Defaulted { id: 1 });
+    let v = view(day(1));
+    let o = a.outlook(&v, day(1)).unwrap();
+    let search = spend(Activity::JobSearch);
+    assert!(o.weight(Slot::Optional, &search, 1.) > 1.);
+    for slot in [Slot::Player, Slot::Required] {
+        for p in [&search, &spend(Activity::Study), &spend(Activity::Relax)] {
+            assert_eq!(o.weight(slot, p, 0.37), 0.37);
+        }
+    }
+    for p in [
+        Primitive::Leisure {
+            choice: Choice {
+                activity: "invite".into(),
+                who: 2,
+                ..Default::default()
+            },
+        },
+        Primitive::Society {
+            action: aiworld_core::society::Action::Accept { deal: 1 },
+        },
+        Primitive::Society {
+            action: aiworld_core::society::Action::Pay { deal: 1 },
+        },
+        Primitive::ProjectReply {
+            project: 1,
+            accept: false,
+        },
+        Primitive::Initiative {
+            action: Action::Reply {
+                id: 1,
+                accept: true,
+            },
+        },
+        Primitive::Propose { who: 2 },
+        Primitive::Repay { amount_uah: 750. },
+        spend(Activity::Sleep),
+    ] {
+        assert_eq!(o.weight(Slot::Optional, &p, 2.5), 2.5);
+        assert_eq!(o.weight(Slot::Optional, &p, 0.), 0.);
+    }
+}
+
+#[test]
+fn late_month_start_after_a_timed_bundle_is_observed_once_without_rewinding() {
+    let mut a = Ambitions::new(&learner(), day(0)).unwrap();
+    let pressure = Event::Distress { id: 1 };
+    commit(&mut a, 1, 0, &pressure);
+    let tick = SimTime::from_ymd(2019, 2, 1);
+    let t = tick.plus_minutes(10);
+    let end = t.plus_minutes(60);
+    assert!(a.observe(2, t, &missed_search(), end));
+    let original = restore(&a);
+    assert!(!a.observe(3, tick, &pressure, end.plus_minutes(-1)));
+    assert!(!a.observe(3, tick, &Event::Distress { id: 2 }, end));
+    assert!(!a.observe(3, tick.plus_minutes(1), &pressure, end));
+    assert!(!a.observe(3, tick, &refusal(), end));
+    assert!(!a.observe(3, day(0), &pressure, end));
+    assert_eq!(a, original);
+    assert!(a.observe(3, tick, &pressure, end));
+    assert_eq!(aim(&a, end), Some(Security));
+    let saved = restore(&a);
+    assert!(!a.observe(3, tick, &pressure, end));
+    assert!(!a.observe(4, tick.plus_minutes(5), &refusal(), end));
+    assert!(a.outlook(&view(end), end.plus_minutes(-1)).is_err());
+    assert_eq!(a, saved);
+    a.follow(&view(end), end, None).unwrap();
+    assert!(!a.observe(5, tick, &pressure, end));
+}
+
+#[test]
+fn a_late_bank_tick_has_its_own_slot_and_cannot_replace_a_player_decision() {
+    let mut a = Ambitions::new(&learner(), day(0)).unwrap();
+    let tick = day(4).plus_minutes(8 * 60);
+    let end = tick.plus_minutes(70);
+    let default = Event::Defaulted { id: 1 };
+    assert!(a.observe(1, tick.plus_minutes(10), &missed_search(), end));
+    assert!(!a.observe(2, tick.plus_minutes(-1), &default, end));
+    assert!(a.observe(2, tick, &default, end));
+    assert_eq!(aim(&a, end), Some(Security));
+    let v = view(end);
+    let o = a.outlook(&v, end).unwrap();
+    assert_eq!(o.weight(Slot::Player, &spend(Activity::Study), 1.), 1.);
+}
