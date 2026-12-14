@@ -15,6 +15,7 @@ use std::io::{self, Read};
 const KYIV: &[u8] = include_bytes!("../../lab/world_sketch/kyiv.ru.json");
 const STUDIO: &[u8] = include_bytes!("../../lab/world_sketch/studio.uk.json");
 const CLARIFY: &[u8] = include_bytes!("../../lab/world_sketch/clarify.uk.json");
+const QUESTIONS: &[u8] = include_bytes!("../../lab/world_sketch/questions.uk.json");
 
 #[derive(Clone, Copy, ValueEnum)]
 enum Sample {
@@ -24,6 +25,8 @@ enum Sample {
     Studio,
     /// Две тёзки и вопрос, который нельзя пропустить.
     Clarify,
+    /// Только запрос уточнения, без изменений в прежнем составе.
+    Questions,
 }
 
 #[derive(Parser)]
@@ -41,7 +44,7 @@ struct Args {
 
 fn main() -> Result<()> {
     let args = Args::parse();
-    let mut session = Session::new(matches!(args.sample, Sample::Studio))?;
+    let mut session = Session::new(matches!(args.sample, Sample::Studio | Sample::Questions))?;
     let request = session.request()?;
     let mut buffer = Vec::new();
     let response = if args.stdin {
@@ -54,6 +57,7 @@ fn main() -> Result<()> {
             Sample::Kyiv => KYIV,
             Sample::Studio => STUDIO,
             Sample::Clarify => CLARIFY,
+            Sample::Questions => QUESTIONS,
         }
     };
     let preview = request.preview(&session, response)?;

@@ -106,9 +106,12 @@ impl Proposal {
             line(s, 400, "Комментарий")?;
         }
         ensure!(
-            !p.add.is_empty() || !p.edit.is_empty() || !p.links.is_empty() || !p.firms.is_empty(),
-            "Нет изменений. {}",
-            p.questions.join(" ")
+            !p.add.is_empty()
+                || !p.edit.is_empty()
+                || !p.links.is_empty()
+                || !p.firms.is_empty()
+                || !p.questions.is_empty(),
+            "Нет ни изменений, ни вопросов"
         );
         Ok(p)
     }

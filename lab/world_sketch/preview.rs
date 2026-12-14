@@ -5,7 +5,7 @@ use aiworld_core::{
     casting::CastBrief,
     mind::{Brain, CacheMode},
     mock::MockMind,
-    model::Sex,
+    model::{Marital, Sex},
     pack::Pack,
     rng::fnv1a,
     sim::{PersonSpec, Sim},
@@ -25,13 +25,19 @@ struct Temp(PathBuf);
 impl Temp {
     fn new() -> Result<Self> {
         static NEXT: AtomicU64 = AtomicU64::new(0);
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
         loop {
             let dir = std::env::temp_dir().join(format!(
                 "aiworld-sketch-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
-            match fs::create_dir(&dir) {
+            match builder.create(&dir) {
                 Ok(()) => return Ok(Self(dir)),
                 Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
                 Err(e) => return Err(e.into()),
@@ -155,6 +161,16 @@ impl Request {
     pub fn preview(self, session: &Session, response: &[u8]) -> Result<Preview> {
         self.check(session)?;
         let plan = convert(&session.sim, &self.draft, response)?;
+        if plan.draft == self.draft {
+            let mut text = String::from("В ответе только уточнения, без изменений.\n");
+            describe_notes(&mut text, &plan)?;
+            return Ok(Preview {
+                request: self,
+                text,
+                outcome: Outcome::NeedsAnswers { tried: false },
+            });
+        }
+
         // Never approve a draft that would silently discard an original hero.
         let ids: BTreeSet<_> = self.draft.people.iter().map(|p| p.id).collect();
         ensure!(
@@ -173,7 +189,7 @@ impl Request {
         let mut trial = scratch.open()?;
         let (ledger, balances) = costs(&plan.draft, self.draft.scene.firms.len())?;
         if let Err(e) = plan.draft.start(&mut trial, &self.revision) {
-            bail!("Пакет отклонён ядром: {e}\n{ledger}");
+            bail!("Пакет отклонён ядром: {e}\nРасчёт без списаний:\n{ledger}");
         }
         let digest = trial.world.digest();
         drop(trial);
@@ -193,72 +209,89 @@ impl Request {
             );
         }
         let text = describe(&self.draft, &plan, &ledger, &replay)?;
-        let mut preview = Preview {
-            request: self,
-            draft: plan.draft,
-            text,
-            digest,
-            blocked: !plan.questions.is_empty(),
-            code: String::new(),
+        let outcome = if plan.questions.is_empty() {
+            // A mix-up guard, not authentication. No new payload will be
+            // deserialized or mapped to a different cast at approval.
+            let bytes = serde_json::to_vec(&(
+                &self.revision,
+                self.pack_hash,
+                &self.draft,
+                &plan.draft,
+                &text,
+                digest,
+            ))?;
+            Outcome::Ready {
+                draft: plan.draft,
+                digest,
+                code: format!("{:016x}", fnv1a(&bytes)),
+            }
+        } else {
+            Outcome::NeedsAnswers { tried: true }
         };
-        preview.code = preview.checksum()?;
-        Ok(preview)
+        Ok(Preview {
+            request: self,
+            text,
+            outcome,
+        })
     }
+}
+
+enum Outcome {
+    NeedsAnswers {
+        tried: bool,
+    },
+    Ready {
+        draft: Draft,
+        digest: u64,
+        code: String,
+    },
 }
 
 pub struct Preview {
     request: Request,
-    draft: Draft,
     text: String,
-    digest: u64,
-    blocked: bool,
-    code: String,
+    outcome: Outcome,
 }
 
 impl Preview {
-    // A local mix-up guard, not authentication. No client-supplied payload
-    // is deserialized or re-resolved into a different roster at approval.
-    fn checksum(&self) -> Result<String> {
-        let bytes = serde_json::to_vec(&(
-            &self.request.revision,
-            self.request.pack_hash,
-            &self.request.draft,
-            &self.draft,
-            &self.text,
-            self.digest,
-            self.blocked,
-        ))?;
-        Ok(format!("{:016x}", fnv1a(&bytes)))
-    }
-
     pub fn render(&self) -> String {
-        let status = if self.blocked {
-            "Сначала ответьте на вопросы. Подтверждение закрыто.".into()
-        } else {
-            format!(
-                "Для учебного запуска повторите команду с --approve {}",
-                self.code
-            )
-        };
-        format!(
-            "Предпросмотр · ревизия {}\n{}Проверено на копии. Исходный мир не изменён.\n{status}",
-            self.request.revision, self.text
-        )
+        let revision = &self.request.revision;
+        let text = &self.text;
+        let checked = "Проверено на копии. Исходный мир не изменён.";
+        let blocked = "Сначала ответьте на вопросы. Подтверждение закрыто.";
+        match &self.outcome {
+            Outcome::NeedsAnswers { tried: false } => format!(
+                "Уточнение · ревизия {revision}\n{text}Нет сценария для пробного запуска. Исходный мир не изменён.\n{blocked}"
+            ),
+            Outcome::NeedsAnswers { tried: true } => {
+                format!("Предпросмотр · ревизия {revision}\n{text}{checked}\n{blocked}")
+            }
+            Outcome::Ready { code, .. } => format!(
+                "Предпросмотр · ревизия {revision}\n{text}{checked}\nДля учебного запуска повторите команду с --approve {code}"
+            ),
+        }
     }
 
     pub fn approve(&self, session: &mut Session, code: &str) -> Result<()> {
         self.request.check(session)?;
-        ensure!(!self.blocked, "Нужно ответить на вопросы");
-        ensure!(
-            code == self.code && self.checksum()? == self.code,
-            "Код не от этого предпросмотра"
-        );
-        self.draft.start(&mut session.sim, &self.request.revision)
+        let Outcome::Ready {
+            draft,
+            code: expected,
+            ..
+        } = &self.outcome
+        else {
+            bail!("Нужно ответить на вопросы");
+        };
+        ensure!(code == expected, "Код не от этого предпросмотра");
+        draft.start(&mut session.sim, &self.request.revision)
     }
 
     pub fn verify_started(&self, sim: &Sim) -> Result<()> {
+        let Outcome::Ready { digest, .. } = &self.outcome else {
+            bail!("Этот ответ не подлежит утверждению");
+        };
         ensure!(
-            sim.world.digest() == self.digest
+            sim.world.digest() == *digest
                 && sim.store.meta_get("studio")?.as_deref() == Some("started"),
             "Записанный мир отличается от предпросмотра"
         );
@@ -266,13 +299,18 @@ impl Preview {
     }
 
     #[cfg(test)]
-    pub fn code(&self) -> &str {
-        &self.code
+    pub fn code(&self) -> Option<&str> {
+        match &self.outcome {
+            Outcome::Ready { code, .. } => Some(code),
+            Outcome::NeedsAnswers { .. } => None,
+        }
     }
 }
 
 fn money(minor: i64) -> String {
-    format!("{:.2} ₴", minor as f64 / 100.)
+    let abs = minor.unsigned_abs();
+    let sign = if minor < 0 { "-" } else { "" };
+    format!("{sign}{}.{:02} ₴", abs / 100, abs % 100)
 }
 
 fn costs(d: &Draft, existing: usize) -> Result<(String, BTreeMap<u32, i64>)> {
@@ -281,8 +319,9 @@ fn costs(d: &Draft, existing: usize) -> Result<(String, BTreeMap<u32, i64>)> {
         .iter()
         .map(|p| (p.id, (p.cash * 100.).round() as i64))
         .collect();
+    let names: BTreeMap<_, _> = d.people.iter().map(|p| (p.id, p.name.as_str())).collect();
     let mut out = format!(
-        "Фирмы: {}. У каждой один владелец. Текст досье не создаёт фирму.\n",
+        "Фирмы в плане старта: {}. У каждой один владелец. Текст досье не создаёт фирму.\n",
         d.scene.firms.len()
     );
     for (i, f) in d.scene.firms.iter().enumerate() {
@@ -294,8 +333,12 @@ fn costs(d: &Draft, existing: usize) -> Result<(String, BTreeMap<u32, i64>)> {
         *balance = balance.checked_sub(amount).context("Проверьте баланс")?;
         writeln!(
             out,
-            "  {} «{}» ({}) · #{}: {} − {} = {}{}",
-            if i < existing { "была" } else { "+" },
+            "  {} «{}» ({}) · #{}: {} − {} = {}{} · {}",
+            if i < existing {
+                "ранее в черновике"
+            } else {
+                "+"
+            },
             f.name,
             f.kind,
             f.owner,
@@ -306,7 +349,8 @@ fn costs(d: &Draft, existing: usize) -> Result<(String, BTreeMap<u32, i64>)> {
                 " · дефицит"
             } else {
                 ""
-            }
+            },
+            names.get(&f.owner).context("Владелец отсутствует")?,
         )?;
     }
     Ok((out, balances))
@@ -327,6 +371,18 @@ fn describe(origin: &Draft, plan: &Plan, ledger: &str, replay: &Sim) -> Result<S
     let mut seen = BTreeMap::new();
     for p in &d.people {
         let r = w.residents.get(&p.id).context("Житель не появился")?;
+        ensure!(
+            r.name == p.name.trim()
+                && r.age(w.now) == p.age
+                && r.sex == p.sex
+                && r.city == p.city
+                && r.district == p.district
+                && r.portrait
+                    .as_ref()
+                    .is_some_and(|x| x.biography == p.portrait.biography),
+            "После запуска изменился профиль #{}",
+            p.id
+        );
         let remaining = money(r.cash_minor);
         if let Some(old) = origin.people.iter().find(|x| x.id == p.id) {
             if old.portrait.biography == p.portrait.biography {
@@ -372,24 +428,57 @@ fn describe(origin: &Draft, plan: &Plan, ledger: &str, replay: &Sim) -> Result<S
     }
     for (i, l) in d.scene.links.iter().enumerate() {
         let old = i < origin.scene.links.len();
-        let parent = l.kind.trim().to_lowercase() == "родитель";
-        if !parent && i > origin.scene.links.len() {
+        let kind = l.kind.trim().to_lowercase();
+        let a = w.residents.get(&l.from).context("Нет участника связи")?;
+        let b = w.residents.get(&l.to).context("Нет адресата связи")?;
+        ensure!(
+            a.relations.contains_key(&b.id),
+            "После запуска нет связи #{} → #{}",
+            a.id,
+            b.id
+        );
+        let parent_role = match kind.as_str() {
+            "родитель" => {
+                let (id, role) = if b.sex == Sex::Female {
+                    (a.mother, "мать")
+                } else {
+                    (a.father, "отец")
+                };
+                ensure!(
+                    id == Some(b.id) && b.children.contains(&a.id),
+                    "После запуска изменилось направление родства #{} → #{}",
+                    a.id,
+                    b.id
+                );
+                Some(role)
+            }
+            "брак" | "пара" => {
+                let marital = if kind == "брак" {
+                    Marital::Married
+                } else {
+                    Marital::Dating
+                };
+                ensure!(
+                    a.partner == Some(b.id)
+                        && b.partner == Some(a.id)
+                        && a.marital == marital
+                        && b.marital == marital,
+                    "После запуска изменился статус пары #{} ↔ #{}",
+                    a.id,
+                    b.id
+                );
+                None
+            }
+            _ => None,
+        };
+        if parent_role.is_none() && i > origin.scene.links.len() {
             let prev = &d.scene.links[i - 1];
             if prev.from == l.to && prev.to == l.from {
                 continue;
             }
         }
-        let a = w.residents.get(&l.from).context("Нет участника связи")?;
-        let b = w.residents.get(&l.to).context("Нет адресата связи")?;
-        let (arrow, role) = if parent {
-            (
-                "→",
-                if b.sex == Sex::Female {
-                    "мать"
-                } else {
-                    "отец"
-                },
-            )
+        let (arrow, role) = if let Some(role) = parent_role {
+            ("→", role)
         } else if old {
             ("→", l.kind.as_str())
         } else {
@@ -422,11 +511,16 @@ fn describe(origin: &Draft, plan: &Plan, ledger: &str, replay: &Sim) -> Result<S
         out,
         "Допущения: новые герои без места работы, по {NEW_CASH} ₴; вклад в новую фирму — минимум по отрасли. Шкалы связей заданы кодом."
     )?;
+    describe_notes(&mut out, plan)?;
+    Ok(out)
+}
+
+fn describe_notes(out: &mut String, plan: &Plan) -> std::fmt::Result {
     for note in &plan.assumptions {
         writeln!(out, "  ! {note}")?;
     }
     for question in &plan.questions {
         writeln!(out, "  ? {question}")?;
     }
-    Ok(out)
+    Ok(())
 }

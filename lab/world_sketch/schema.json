@@ -18,7 +18,8 @@
     {"properties": {"add": {"minItems": 1}}},
     {"properties": {"edit": {"minItems": 1}}},
     {"properties": {"links": {"minItems": 1}}},
-    {"properties": {"firms": {"minItems": 1}}}
+    {"properties": {"firms": {"minItems": 1}}},
+    {"properties": {"questions": {"minItems": 1}}}
   ],
   "$defs": {
     "line": {
@@ -30,8 +31,8 @@
       "type": "array", "maxItems": 16,
       "items": {"$ref": "#/$defs/line", "maxLength": 400}
     },
-    "alias": {"type": "string", "pattern": "^@[a-z][a-z0-9_-]{0,31}$"},
-    "existing": {"type": "string", "pattern": "^#[1-9][0-9]{0,6}$"},
+    "alias": {"type": "string", "pattern": "^@[a-z][a-z0-9_-]{0,31}(?![\\s\\S])"},
+    "existing": {"type": "string", "pattern": "^#[1-9][0-9]{0,6}(?![\\s\\S])"},
     "ref": {"oneOf": [{"$ref": "#/$defs/alias"}, {"$ref": "#/$defs/existing"}]},
     "person": {
       "type": "object", "additionalProperties": false,
@@ -40,7 +41,10 @@
         "id": {"$ref": "#/$defs/alias"},
         "name": {"$ref": "#/$defs/line", "maxLength": 120},
         "sex": {"enum": ["female", "male"]},
-        "age": {"type": "integer", "minimum": 18, "maximum": 120},
+        "age": {
+          "type": "integer", "minimum": 18, "maximum": 120,
+          "description": "Записывать целым числом без точки и экспоненты, например 31 (не 31.0 и не 3.1e1). Лексику проверяет парсер."
+        },
         "city": {"const": "kyiv"},
         "district": {"enum": [
           "pecherskyi", "shevchenkivskyi", "podilskyi", "holosiivskyi", "solomianskyi",
@@ -72,7 +76,7 @@
       "required": ["name", "kind", "owner"],
       "properties": {
         "name": {"$ref": "#/$defs/line", "maxLength": 64, "description": "Не более 240 байт UTF-8."},
-        "kind": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "ID из business.toml."},
+        "kind": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(?![\\s\\S])", "description": "ID из business.toml."},
         "owner": {"$ref": "#/$defs/ref"}
       }
     }

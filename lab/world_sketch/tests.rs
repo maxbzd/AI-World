@@ -49,7 +49,7 @@ fn accept(s: &mut Session, v: &Value) -> Result<Sim> {
     let before = snapshot(s)?;
     let p = preview(s, v)?;
     assert_eq!(before, snapshot(s)?);
-    p.approve(s, p.code())?;
+    p.approve(s, p.code().unwrap())?;
     let loaded = s.reopen()?;
     p.verify_started(&loaded)?;
     Ok(loaded)
@@ -297,7 +297,7 @@ fn stale_response_or_deletion_after_preview_is_rejected() -> Result<()> {
     s.draft.people.remove(0);
     let before = snapshot(&s)?;
     assert!(request.preview(&s, STUDIO).is_err());
-    assert!(p.approve(&mut s, p.code()).is_err());
+    assert!(p.approve(&mut s, p.code().unwrap()).is_err());
     assert_eq!(before, snapshot(&s)?);
     reject(&s, &packet(), "Персонаж удалён")
 }
@@ -308,10 +308,10 @@ fn independent_world_revision_is_checked_at_both_stages() -> Result<()> {
     let p = s.request()?.preview(&s, KYIV)?;
     let second = s.request()?;
     let mut other = Session::new(false)?;
-    assert!(p.approve(&mut other, p.code()).is_err());
+    assert!(p.approve(&mut other, p.code().unwrap()).is_err());
     s.sim.world.seed += 1;
     assert!(second.preview(&s, KYIV).is_err());
-    assert!(p.approve(&mut s, p.code()).is_err());
+    assert!(p.approve(&mut s, p.code().unwrap()).is_err());
     assert!(s.sim.studio_open());
     Ok(())
 }
@@ -323,12 +323,13 @@ fn unresolved_question_wrong_preview_and_second_confirmation_are_blocked() -> Re
     let p = s.request()?.preview(&s, KYIV)?;
     let before = snapshot(&s)?;
     assert!(!question.render().contains("--approve"));
-    assert!(question.approve(&mut s, question.code()).is_err());
+    assert!(question.code().is_none());
+    assert!(question.approve(&mut s, "yes").is_err());
     assert!(p.approve(&mut s, "other").is_err());
     assert_eq!(before, snapshot(&s)?);
-    p.approve(&mut s, p.code())?;
+    p.approve(&mut s, p.code().unwrap())?;
     let committed = snapshot(&s)?;
-    assert!(p.approve(&mut s, p.code()).is_err());
+    assert!(p.approve(&mut s, p.code().unwrap()).is_err());
     assert_eq!(committed, snapshot(&s)?);
     Ok(())
 }
@@ -345,7 +346,7 @@ fn sqlite_failure_inside_replace_draft_rolls_back() -> Result<()> {
         WHEN (SELECT COUNT(*) FROM events)=3
         BEGIN SELECT RAISE(ABORT,'simulated write failure'); END;",
     )?;
-    let err = p.approve(&mut s, p.code()).unwrap_err();
+    let err = p.approve(&mut s, p.code().unwrap()).unwrap_err();
     assert!(
         format!("{err:#}").contains("simulated write failure"),
         "{err:#}"
@@ -421,9 +422,167 @@ fn external_writer_cannot_be_overwritten_by_an_old_preview() -> Result<()> {
         &aiworld_core::events::Event::Reseeded { seed: 1402 },
     )?;
     let before = snapshot(&s)?;
-    let error = p.approve(&mut s, p.code()).unwrap_err();
+    let error = p.approve(&mut s, p.code().unwrap()).unwrap_err();
     assert!(error.to_string().contains("Сохранённый мир изменился"));
     assert_eq!(before, snapshot(&s)?);
     assert_eq!(s.reopen()?.world.seed, 1402);
+    Ok(())
+}
+
+#[test]
+fn clarification_only_is_not_reported_as_a_verified_draft() -> Result<()> {
+    // No inhabitants: a scenario start would fail even on a copy. The
+    // question is still returned to the player as a non-applyable result.
+    let mut s = Session::new(false)?;
+    let before = snapshot(&s)?;
+    let question = s.request()?.preview(&s, QUESTIONS)?;
+    let text = question.render();
+    assert!(text.starts_with("Уточнение · ревизия"));
+    assert!(text.contains("На кого оформити студію"));
+    assert!(text.contains("Нет сценария для пробного запуска"));
+    assert!(!text.contains("Проверено на копии"));
+    assert!(question.code().is_none());
+    assert!(question.approve(&mut s, "yes").is_err());
+    assert_eq!(before, snapshot(&s)?);
+
+    let mut v: Value = serde_json::from_slice(QUESTIONS)?;
+    v["questions"] = json!([]);
+    reject(&s, &v, "Нет ни изменений, ни вопросов")
+}
+
+#[test]
+fn answering_about_namesakes_requires_a_new_preview_of_the_full_plan() -> Result<()> {
+    let mut s = Session::new(false)?;
+    let original = s.request()?.preview(&s, CLARIFY)?;
+    let mut resolved: Value = serde_json::from_slice(CLARIFY)?;
+    resolved["questions"] = json!([]);
+    resolved["firms"] = json!([{
+        "name": "Хвилина", "kind": "repair_workshop", "owner": "@repair"
+    }]);
+    let before = snapshot(&s)?;
+    let next = preview(&s, &resolved)?;
+    let text = next.render();
+    assert!(text.contains("@repair → #2 Леся Сад"));
+    assert!(text.contains("«Хвилина» (repair_workshop) · #2"));
+    let code = next.code().unwrap();
+    assert!(original.approve(&mut s, code).is_err());
+    assert_eq!(before, snapshot(&s)?);
+    next.approve(&mut s, code)?;
+    let loaded = s.reopen()?;
+    next.verify_started(&loaded)?;
+    assert_eq!(loaded.world.residents.len(), 2);
+    assert_eq!(loaded.world.businesses.len(), 1);
+    assert_eq!(loaded.world.businesses[&1].owner, 2);
+    Ok(())
+}
+
+#[test]
+fn distinct_mother_and_father_are_kept_in_the_right_direction() -> Result<()> {
+    let mut s = Session::new(false)?;
+    let mut v = people_only();
+    let mark = v["add"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|p| p["id"] == "@mark")
+        .unwrap();
+    mark["age"] = json!(52);
+    v["links"] = json!([
+        relation("@son", "@olha", "child_of"),
+        relation("@son", "@mark", "child_of")
+    ]);
+    let text = preview(&s, &v)?.render();
+    assert!(text.contains("#5 Лев Клён → #4 Ольга Клён (мать)"));
+    assert!(text.contains("#5 Лев Клён → #3 Марк Рута (отец)"));
+    let sim = accept(&mut s, &v)?;
+    let son = &sim.world.residents[&5];
+    assert_eq!((son.mother, son.father), (Some(4), Some(3)));
+    assert!(son.children.is_empty());
+    for id in [3, 4] {
+        let parent = &sim.world.residents[&id];
+        assert_eq!(parent.children, [5]);
+        assert!(parent.mother.is_none() && parent.father.is_none());
+    }
+    Ok(())
+}
+
+#[test]
+fn age_is_an_integer_token_and_ids_cannot_have_a_line_suffix() -> Result<()> {
+    let s = Session::new(false)?;
+    let kyiv = std::str::from_utf8(KYIV)?;
+    for age in ["34.0", "3.4e1", "\"34\""] {
+        let invalid = kyiv.replace("\"age\":34", &format!("\"age\":{age}"));
+        rejected(&s, invalid.as_bytes(), "invalid type")?;
+    }
+    let mut v = packet();
+    v["add"][0]["id"] = json!("@lada\n");
+    reject(&s, &v, "временный ID")?;
+    v["add"][0]["id"] = json!("@lada");
+    v["firms"][1]["owner"] = json!("@olha\n");
+    reject(&s, &v, "Неизвестный ID")?;
+    v["firms"][1]["owner"] = json!("@olha");
+    v["firms"][1]["kind"] = json!("repair_workshop\n");
+    reject(&s, &v, "Неизвестная сфера бизнеса")?;
+    let studio = Session::new(true)?;
+    let mut v: Value = serde_json::from_slice(STUDIO)?;
+    v["edit"][0]["id"] = json!("#1\n");
+    reject(&studio, &v, "Правка требует")?;
+    Ok(())
+}
+
+#[test]
+fn full_capacity_and_first_excess_follow_the_same_limits() -> Result<()> {
+    let people: Vec<_> = (0..32)
+        .map(|i| {
+            json!({
+                "id": format!("@p{i:02}"), "name": format!("Персонаж {i:02}"),
+                "sex": "female", "age": 30, "city": "kyiv", "district": "podilskyi",
+                "biography": "Ведёт учебное дело."
+            })
+        })
+        .collect();
+    let firms: Vec<_> = (0..32)
+        .map(|i| json!({
+            "name": format!("Контора {i:02}"), "kind": "consulting", "owner": format!("@p{i:02}")
+        }))
+        .collect();
+    let mut links = Vec::new();
+    'pairs: for a in 0..32 {
+        for b in a + 1..32 {
+            links.push(relation(
+                &format!("@p{a:02}"),
+                &format!("@p{b:02}"),
+                "friends",
+            ));
+            if links.len() == 128 {
+                break 'pairs;
+            }
+        }
+    }
+    let mut s = Session::new(false)?;
+    let v = json!({
+        "schema":"world-sketch/1", "add":people, "edit":[], "links":links, "firms":firms,
+        "assumptions":[], "questions":[]
+    });
+    // Check the bounds before any expansion or use of duplicate entries.
+    for field in ["add", "links", "firms"] {
+        let mut excess = v.clone();
+        let list = excess[field].as_array_mut().unwrap();
+        list.push(list[0].clone());
+        reject(&s, &excess, "Слишком большой пакет")?;
+    }
+    let text = preview(&s, &v)?.render();
+    assert_eq!(text.matches("(Друзья)").count(), 128);
+    let w = accept(&mut s, &v)?.world;
+    assert_eq!((w.residents.len(), w.businesses.len()), (32, 32));
+    assert_eq!(
+        w.residents
+            .values()
+            .map(|r| r.relations.len())
+            .sum::<usize>(),
+        256
+    );
+    assert!(w.residents.values().all(|r| r.cash_minor == 7_500_000));
+    assert!(w.businesses.values().all(|b| b.cash_minor == 500_000));
     Ok(())
 }
