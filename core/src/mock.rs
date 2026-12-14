@@ -611,9 +611,12 @@ impl Mind for MockMind {
                     let n = rng.pick(&v.nearby).clone();
                     c.push((format!("hire {} for my business", n.name), 0.5));
                 }
-                c.push(("advertise my business".into(), 0.2));
+                if !b.products.is_empty() {
+                    c.push(("advertise my business".into(), 0.2));
+                }
                 if b.products.len() < 6 {
-                    c.push(("add a new product to my business".into(), 0.5));
+                    let urgency = match b.products.len() { 0 => 5.0, 1 => 2.0, _ => 0.8 };
+                    c.push(("add a new product to my business".into(), urgency));
                 }
                 if !b.products.is_empty() {
                     c.push(("change prices at my business".into(), 0.2));
@@ -988,7 +991,10 @@ impl MockMind {
                     "consulting" | "agency" => ["consulting hour", "consulting hour", "consulting hour", "consulting hour"],
                     _ => ["LED bulb", "notebook", "laptop", "espresso"],
                 };
-                let pick = menu[(fnv1a(format!("{}{}", v.date, b.id).as_bytes()) % 4) as usize];
+                let start = (fnv1a(format!("{}{}", v.date, b.id).as_bytes()) % 4) as usize;
+                let pick = (0..menu.len()).map(|i| menu[(start + i) % menu.len()])
+                    .find(|name| !b.products.iter().any(|p| p.name.starts_with(name)))
+                    .unwrap_or(menu[start]);
                 return vec![Primitive::AddProduct { business: b.id, name: format!("{pick} by {}", b.name), category: pick.to_string(), price_uah: 0.0, quality: 0.5 + (b.reputation as f64 - 50.0) / 200.0 }];
             }
             if s.starts_with("change prices") {

@@ -379,6 +379,8 @@ pub struct World {
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
     pub initiatives: crate::initiatives::Registry,
+    pub initiative_plans: BTreeMap<u32, crate::intent_planner::IntentPlan>,
+    pub discovery: crate::discovery::Discovery,
     pub projects: crate::projects::Projects,
     pub agendas: BTreeMap<ResidentId, crate::agenda::Agenda>,
     pub now: SimTime,
@@ -487,6 +489,10 @@ impl World {
     }
 
     fn apply_delta(&mut self, t: SimTime, rid: ResidentId, d: &Delta) {
+        if let Delta::Discovery { event } = d {
+            self.discovery.record((**event).clone()).expect("invalid discovery event in trusted log");
+            return;
+        }
         if let Delta::Initiative { record } = d {
             self.initiatives.apply(rid, t, record);
             return;
@@ -1104,6 +1110,9 @@ impl World {
             }
             Event::ActionResolved { id, intent, actions } => {
                 for a in actions {
+                    if matches!(a.primitive, Primitive::Initiative { .. }) {
+                        crate::intent_planner::IntentPlan::record(&mut self.initiative_plans, *id, a);
+                    }
                     self.society.record(&self.residents, &self.groups, *id, t, a);
                 }
                 for a in actions {
@@ -2074,6 +2083,8 @@ impl World {
                 self.last_group,
                 &self.agendas,
                 &self.initiatives,
+                &self.initiative_plans,
+                &self.discovery,
                 &self.projects,
                 &self.society,
                 &self.paths,

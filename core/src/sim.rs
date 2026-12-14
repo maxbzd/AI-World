@@ -882,6 +882,9 @@ impl Sim {
                 resp.thought = "Вернусь к этому позже.".into();
             }
         }
+        if weekly && player.is_none() && source == "mock-v1" {
+            crate::initiative_runtime::offline(&self.world, &req.view, t, &mut resp);
+        }
         if weekly {
             let effects=crate::life::week(&self.world,&self.world.residents[&id],t);
             self.emit(t,Event::Effects{id,cause:"Ритм недели".into(),effects})?;

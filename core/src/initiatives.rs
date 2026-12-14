@@ -588,6 +588,9 @@ pub fn concept(v: &ResidentView, rng: &mut Rng) -> Action {
         2 => Track::Civic,
         _ => Track::Art,
     };
+    if rng.chance(0.35) && let Some(local) = crate::initiative_runtime::local_idea(v, rng, track) {
+        return local;
+    }
     ideas::choose(v, rng, track)
 }
 

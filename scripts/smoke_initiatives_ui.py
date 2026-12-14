@@ -387,6 +387,13 @@ def play_world(browser, base, screenshots):
             if card['invite'] == d['id']:
                 expect(idea.locator('.idea-trials')).to_have_count(0)
                 continue
+            extra = d['initiative_details'][str(card['id'])]
+            assert extra['progress']['done'] <= extra['progress']['total']
+            assert 0 <= extra['baseline']['adopted'] <= extra['baseline']['published'] <= 1
+            expect(idea).to_contain_text('Этапы плана')
+            expect(idea).to_contain_text('За 26 недель')
+            if extra['origin']:
+                expect(idea).to_contain_text(extra['origin']['check'])
             checked += 1
             expect(idea.locator('.idea-trials li')).to_have_count(len(steps))
             expect(idea.locator('.idea-trials b.neg')).to_have_count(sum(not s['passed'] for s in steps))

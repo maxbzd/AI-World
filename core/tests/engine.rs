@@ -22,7 +22,12 @@ fn sweep_old_worlds() {
         if let Ok(rd) = std::fs::read_dir(std::env::temp_dir()) {
             for e in rd.flatten() {
                 let name = e.file_name().to_string_lossy().to_string();
-                if name.starts_with("aiworld-test-") && !name.starts_with(&me) {
+                // Another cargo invocation can be between closing and reopening its save.
+                // Never sweep fresh databases or their live WAL files.
+                if name.starts_with("aiworld-test-") && !name.starts_with(&me)
+                    && e.metadata().and_then(|m| m.modified()).ok()
+                        .and_then(|mtime| mtime.elapsed().ok())
+                        .is_some_and(|age| age.as_secs() > 86400) {
                     let _ = std::fs::remove_file(e.path());
                 }
             }

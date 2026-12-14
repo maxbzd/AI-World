@@ -327,6 +327,27 @@ impl Judge<'_> {
                 Primitive::BuyCar { class, used } => self.buy_car(&c, &mut rng, &mut alloc, class, *used, &mut a),
                 Primitive::SellCar { id } => self.sell_car(&c, *id, &mut a),
                 Primitive::Improvise { wish } => self.improvise(&c, wish, &mut a)?,
+                Primitive::Discovery { action } => {
+                    if i > 0 || used > 0 {
+                        a.note = "Для научного шага нужно отдельное намерение".into();
+                    } else {
+                        match world.discovery.validate_at(world, at, who, MIN_PER_DAY - used, action) {
+                            Ok(event) => {
+                                a.minutes = event.cost().minutes;
+                                a.effects = event.debits();
+                                a.effects.push((who, Delta::Discovery { event: Box::new(event) }));
+                                a.ok = true;
+                                initiative = true;
+                                a.note = match action {
+                                    crate::discovery::Action::Register { id, .. } => format!("Исследование №{id} зарегистрировано"),
+                                    crate::discovery::Action::Review { id, .. } => format!("Проведена независимая проверка №{id}"),
+                                    crate::discovery::Action::Withdraw { id } => format!("Публикация №{id} отозвана"),
+                                };
+                            }
+                            Err(reason) => a.note = reason.into(),
+                        }
+                    }
+                }
                 Primitive::Initiative { action } => {
                     if initiative || used > 0 || leisure {
                         a.note = "Выделите отдельное намерение для инициативы".into();

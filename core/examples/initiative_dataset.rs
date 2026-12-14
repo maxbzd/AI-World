@@ -222,6 +222,8 @@ fn engine_hash(root: &Path) -> Result<u64> {
         "Cargo.lock",
         "core/Cargo.toml",
         "lab/study-v1.json",
+        "data/initiative-needs/needs.jsonl",
+        "lab/initiatives/weights.json",
     ]
     .map(PathBuf::from)
     .to_vec();

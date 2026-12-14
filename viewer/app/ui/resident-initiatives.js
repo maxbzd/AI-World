@@ -52,6 +52,29 @@ function trials(d, card, steps) {
   </details>`;
 }
 
+const FINDINGS = new Map([
+  ['unverified', 'Пока без подтверждения'], ['confirmed', 'Подтверждено в симуляции'],
+  ['refuted', 'Опровергнуто'], ['disputed', 'Есть разногласия'],
+  ['needs_review', 'Нужна повторная проверка'], ['withdrawn', 'Отозвано'],
+]);
+
+function details(d, c) {
+  const extra = d.initiative_details?.[c.id];
+  if (!extra) return '';
+  const { progress: p, baseline: b, origin, finding: f } = extra;
+  const lines = [];
+  if (p && amount(p.done) && validId(p.total) && p.done <= p.total)
+    lines.push(`Этапы плана · ${p.done} из ${p.total}`);
+  if (origin?.check && origin.source && amount(origin.year))
+    lines.push(`Как проверить · ${esc(origin.check)} <small>(${esc(origin.source)}, ${origin.year})</small>`);
+  if (b && [b.published, b.adopted].every(n => Number.isFinite(n) && n >= 0 && n <= 1) && b.adopted <= b.published)
+    lines.push(`За 26 недель в прошлых симуляциях этого направления опубликовали ${Math.round(100 * b.published)}% идей, применили ${Math.round(100 * b.adopted)}%.`);
+  if (c.track === 'research' && FINDINGS.has(f?.status) &&
+      [f.supporting, f.contrary, f.inconclusive].every(amount))
+    lines.push(`${FINDINGS.get(f.status)} · за ${f.supporting}, против ${f.contrary}, без вывода ${f.inconclusive}`);
+  return lines.map(text => `<p class="idea-meta idea-detail">${text}</p>`).join('');
+}
+
 function idea(d, { card: c, steps }, cards, open) {
   const [stage, tone] = STAGES.get(c.stage) || ['Стадия неизвестна', ''];
   const track = TRACKS.get(c.track);
@@ -95,6 +118,7 @@ function idea(d, { card: c, steps }, cards, open) {
         ${published ? `<span title="Сколько жителей впервые применили результат">Применения<b>${amount(c.users) ? nf(c.users) : '—'}</b></span><span title="Цена первого применения">Цена<b>${price}</b></span>` : ''}
       </div>` : ''}
       ${published && c.track === 'research' ? '<p class="idea-meta">Публикация в игре не подтверждает научное открытие.</p>' : ''}
+      ${details(d, c)}
       ${trials(d, c, steps)}
       <div class="idea-meta">${created ? `<span>Начало: ${created}</span>` : ''}${updated && updated !== created ? `<span>Обновлено: ${updated}</span>` : ''}</div>
     </div>

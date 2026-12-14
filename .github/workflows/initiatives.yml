@@ -4,6 +4,10 @@ on:
     branches: [ai/initiatives-v1, 'ai/initiatives-v1-*']
     paths:
       - 'core/**'
+      - 'viewer/app/**'
+      - 'scripts/*initiative*'
+      - 'data/initiative-needs/**'
+      - 'lab/initiatives/**'
       - '.github/workflows/initiatives.yml'
 permissions:
   contents: read
@@ -15,7 +19,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: cargo test --locked -p aiworld-core --test initiatives
+      - run: python3 scripts/check_initiative_needs.py
+      - run: python3 -m unittest discover -s data/initiative-needs
+      - run: cargo test --locked -p aiworld-core --test initiatives --test initiative_integration --test discovery --test intent_planner
+      - run: cargo test --locked -p aiworld-core --example initiative_dataset
+      - run: cargo test --locked -p aiworld-core --test engine a_real_market_forms_between_residents_and_their_businesses
       - run: cargo test --locked -p aiworld-core --lib --test personal
       - name: Replay offline worlds and check determinism
         shell: bash
@@ -27,3 +35,23 @@ jobs:
           cmp /tmp/first.jsonl /tmp/second.jsonl
           target/debug/examples/initiative_lab --seed 8101 --worlds 8
       - run: cargo check --locked --workspace
+
+  portable:
+    if: github.ref == 'refs/heads/ai/initiatives-v1-integrated'
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo build --locked --release -p aiworld-app
+      - run: python scripts/stage_app.py target/release/AIWorld.exe stage dist/AIWorld-portable.zip
+      - run: python scripts/smoke_app.py stage/AIWorld.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AIWorld-Windows-Integrated
+          path: dist/AIWorld-portable.zip
+          if-no-files-found: error

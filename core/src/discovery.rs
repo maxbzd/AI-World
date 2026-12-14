@@ -90,6 +90,7 @@ pub struct Paper {
 impl Paper {
     fn from_world(
         w: &World,
+        at: SimTime,
         who: ResidentId,
         id: u32,
         domain: Domain,
@@ -108,7 +109,7 @@ impl Paper {
                     c.id == key
                         && c.stage == Stage::Published
                         && c.created <= c.updated
-                        && c.updated <= w.now
+                        && c.updated <= at
                 })
                 .ok_or("Нет доступной опубликованной работы")
         };
@@ -362,7 +363,11 @@ impl Discovery {
         minutes_left: i64,
         action: &Action,
     ) -> Result<Event> {
-        let at = w.now;
+        self.validate_at(w, w.now, who, minutes_left, action)
+    }
+
+    pub(crate) fn validate_at(&self, w: &World, at: SimTime, who: ResidentId,
+        minutes_left: i64, action: &Action) -> Result<Event> {
         if at < w.start {
             return Err("Дата раньше начала мира");
         }
@@ -401,7 +406,7 @@ impl Discovery {
                 opposes,
             } => {
                 skill(domain.skill())?;
-                let paper = Paper::from_world(w, who, id, domain, sources, opposes)?;
+                let paper = Paper::from_world(w, at, who, id, domain, sources, opposes)?;
                 let sound = match opposes {
                     Some(other) => !self.get(other)?.sound,
                     None => Rng::keyed(w.seed, &[0x51c1, id.into()]).range(0, 100) < 65,

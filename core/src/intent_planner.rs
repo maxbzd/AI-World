@@ -631,8 +631,14 @@ impl IntentPlan {
         if model_json.is_some() && specs.iter().any(|s| matches!(s.task, Task::Propose { .. })) {
             scope = PILOT.into();
         }
-        let mut plan = Self {
-            owner: v.id,
+        let mut plan = Self::build(v.id, goal, scope, specs, kind);
+        plan.rebudget(v);
+        plan
+    }
+
+    fn build(owner: ResidentId, goal: String, scope: String, specs: Vec<Spec>, kind: Track) -> Self {
+        Self {
+            owner,
             goal,
             scope,
             steps: specs.into_iter().map(|s| Step::compile(s, kind)).collect(),
@@ -649,9 +655,42 @@ impl IntentPlan {
             blocked_cash: None,
             reviewed: BTreeSet::new(),
             retry: None,
-        };
-        plan.rebudget(v);
-        plan
+        }
+    }
+
+    /// Only replay checked Save records. Never issue a suggestion while folding the log.
+    pub(crate) fn record(plans: &mut std::collections::BTreeMap<u32, Self>, actor: ResidentId, a: &ResolvedAction) {
+        let Some((card, _)) = save(actor, a) else { return };
+        if !a.ok { return; }
+        if let Primitive::Initiative { action: action @ Action::Propose { method, .. } } = &a.primitive {
+            let focus = clip(method, 125);
+            let tasks = chain(vec![
+                Task::Propose { action: action.clone() },
+                Task::Trial { target: Stage::Prototype, note: format!("Собрать минимальный образец. {focus}") },
+                Task::Trial { target: Stage::Testing, note: format!("Сравнить с исходным вариантом. {focus}") },
+                Task::Trial { target: Stage::Ready, note: format!("Проверить повторяемость и записать ограничения. {focus}") },
+                Task::Publish { fee_uah: 0 },
+            ]);
+            if validate(&tasks, None).is_err() { return; }
+            let mut plan = Self::build(actor, card.title.clone(), PILOT.into(), tasks, card.track);
+            if plan.observe_initiative(actor, a) {
+                plan.done.insert(1);
+                plans.entry(card.id).or_insert(plan);
+            }
+        } else if let Some(plan) = plans.get_mut(&card.id) {
+            if plan.observe_initiative(actor, a) && card.stage == Stage::Published {
+                plan.done.insert(5);
+            }
+            plan.unlock_trials();
+        }
+    }
+
+    /// Choose the next work session only after the resident has decided to work.
+    /// The owner's publish price and decisions to stop remain their own.
+    pub(crate) fn work(&self, v: &ResidentView, now: SimTime) -> Option<Primitive> {
+        let suggestion = self.decide(v, now).suggestion?;
+        matches!(suggestion.primitive, Primitive::Initiative { action: Action::Work { .. } })
+            .then_some(suggestion.primitive)
     }
 
     /// Start a new iteration of the same goal after clarification. Never discard
