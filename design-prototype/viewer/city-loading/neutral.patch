@@ -1,0 +1,110 @@
+--- a/viewer/kyiv.html
++++ b/viewer/kyiv.html
+@@ -3,16 +3,16 @@
+   <head>
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width,initial-scale=1" />
+-    <title>AI World · Киев 2019</title>
++    <title>AI World · 3D</title>
+     <link rel="stylesheet" href="./kyiv/view.css" />
+     <link rel="icon" href="data:," />
+   </head>
+   <body>
+-    <canvas id="city" tabindex="0" aria-label="Киев в 3D"></canvas>
++    <canvas id="city" tabindex="0" aria-label="Город в 3D"></canvas>
+     <header>
+       <section id="finder" class="glass">
+-        <button id="atlas" title="Карта районов (M)" aria-label="Карта Киева">
+-          <i data-icon="map"></i><span id="cityName">Киев</span><i data-icon="chevD"></i>
++        <button id="atlas" title="Карта районов (M)" aria-label="Карта города">
++          <i data-icon="map"></i><span id="cityName">Город</span><i data-icon="chevD"></i>
+         </button>
+         <label
+           ><i data-icon="search"></i
+@@ -20,7 +20,7 @@
+             id="search"
+             type="search"
+             placeholder="Адрес"
+-            aria-label="Поиск по украинскому названию"
++            aria-label="Поиск по местному названию"
+             autocomplete="off"
+         /></label>
+         <div id="results" class="glass" hidden></div>
+@@ -41,7 +41,6 @@
+           id="classic"
+           target="_blank"
+           rel="noopener"
+-          href="./real.html?city=kyiv&embed=1"
+           title="Жители и связи"
+           aria-label="Жители и связи"
+           ><i data-icon="people"></i
+@@ -82,16 +81,16 @@
+       >
+     </section>
+     <aside class="glass panel" id="overview" hidden>
+-      <div class="head"><b>Районы Киева</b><button id="close" aria-label="Закрыть">✕</button></div>
+-      <div id="map"><svg viewBox="0 0 46080 46080" aria-label="Карта Киева"></svg><i></i></div>
++      <div class="head"><b>Районы города</b><button id="close" aria-label="Закрыть">✕</button></div>
++      <div id="map"><svg viewBox="0 0 46080 46080" aria-label="Карта города"></svg><i></i></div>
+       <div id="districts"></div>
+       <small>Нажмите на карту, чтобы переместиться</small>
+     </aside>
+     <div id="location">
+-      <div><em></em>КИЕВ &nbsp; / &nbsp; УКРАИНА</div>
++      <div><em></em>…</div>
+       <b></b><span></span>
+     </div>
+-    <div class="glass" id="status" role="status">Загрузка карты Киева…</div>
++    <div class="glass" id="status" role="status">Загрузка карты…</div>
+     <footer>
+       <div id="dock" class="glass">
+         <button id="prev" title="Предыдущее место" aria-label="Предыдущее место">
+@@ -123,8 +122,8 @@
+         <button id="street"><i data-icon="people"></i>Улица</button
+         ><button id="blocks"><i data-icon="building"></i>Квартал</button
+         ><button id="high"><i data-icon="layers"></i>С высоты</button
+-        ><button id="banks"><i data-icon="layers"></i>Оба берега</button
+-        ><button id="whole"><i data-icon="map"></i>Весь Киев</button>
++        ><button id="banks"><i data-icon="layers"></i>Панорама</button
++        ><button id="whole"><i data-icon="map"></i>Весь город</button>
+         <small
+           >Нажмите на дом вблизи, чтобы выбрать этаж. Перетащите для перемещения. Правая кнопка вращает
+           камеру. H скрывает интерфейс.</small
+@@ -145,7 +144,7 @@
+     </div>
+     <div id="source">
+       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+-        >© OpenStreetMap contributors · 2019</a
++        >© OpenStreetMap contributors</a
+       >
+       ·
+       <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>
+--- a/viewer/kyiv/main.js
++++ b/viewer/kyiv/main.js
+@@ -37,9 +37,25 @@
+   const { height, mesh, tile } = makeGround(idx, dem),
+     { size: S, half: H } = idx;
+   const metadata = directory.cities.find((row) => row.id === city);
++  if (!metadata?.name) throw new Error('Город не найден в каталоге.');
+   const cityName = metadata.name;
+   api.city = city;
+-  if (!isKyiv) {
++  // Until the catalogue confirms the city, the static shell is deliberately neutral.
++  if (isKyiv) {
++    document.title = 'AI World · ' + cityName + ' 2019';
++    canvas.setAttribute('aria-label', cityName + ' в 3D');
++    $('#cityName').textContent = cityName;
++    $('#atlas').setAttribute('aria-label', 'Карта Киева');
++    $('#search').setAttribute('aria-label', 'Поиск по украинскому названию');
++    $('#map svg').setAttribute('aria-label', 'Карта Киева');
++    $('#overview b').textContent = 'Районы Киева';
++    $('#location div').lastChild.textContent =
++      cityName.toUpperCase() + '  /  ' + metadata.country.toUpperCase();
++    $('#source a').textContent = '© OpenStreetMap contributors · 2019';
++    $('#classic')?.setAttribute('href', './real.html?city=kyiv&embed=1');
++    $('#whole').lastChild.textContent = 'Весь Киев';
++    $('#banks').lastChild.textContent = 'Оба берега';
++  } else {
+     profile.x = (profile.hero[2] - idx.origin[1]) * idx.k[0];
+     profile.z = (idx.origin[0] - profile.hero[1]) * idx.k[1];
+     const years = idx.date.slice(0, 4) + (idx.infill ? ' + ' + idx.infill.date.slice(0, 4) : '');
