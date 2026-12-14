@@ -1,0 +1,675 @@
+diff --git a/app/ui/menu.js b/app/ui/menu.js
+--- a/app/ui/menu.js
++++ b/app/ui/menu.js
+@@ -1,4 +1,4 @@
+-import { timelines } from './compare.js';
++import { mountWorldShelf, preferWorld } from './world-shelf.js';
+ // AI World: меню игры (миры, настройки моделей и ключей, выгрузка, обновления).
+ const $ = (s, r = document) => r.querySelector(s);
+ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+@@ -59,7 +59,6 @@
+ /* ---------- каркас ---------- */
+ const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+ const ruDate = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : '—'; };
+-const hue = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+ 
+ const TABS = [['worlds', 'Мои миры'], ['new', 'Новая игра'], ['settings', 'Настройки'], ['export', 'Выгрузка'], ['about', 'О программе']];
+ function nav() {
+@@ -143,20 +142,24 @@
+ 
+ /* ---------- миры ---------- */
+ async function worlds(host) {
+-  host.innerHTML = '<h1>Мои миры</h1><p class="lead">Сохранения. Каждый мир — отдельный файл с полной историей. «Копия» — точная копия на сегодня, «Ветка» — те же люди и прошлое, но дальше случайность пойдёт иначе.</p><div id="wl"></div>';
+-  const { worlds: list, current } = await api('/worlds');
+-  const wl = $('#wl');
+-  if (!list.length) { wl.innerHTML = `<div class="card empty"><b>Пока нет ни одного мира</b>Создайте первый — это займёт несколько секунд.<div style="margin-top:16px"><button class="primary" data-go="new">${IC.plus} Новая игра</button></div></div>`; return; }
+-  wl.innerHTML = list.map(w => `<div class="glass slot ${w.open ? 'open' : ''}" data-id="${esc(w.id)}" style="margin-bottom:14px">
+-    <div class="art" style="background:url(art/city-${['kyiv','berlin','warsaw','tokyo','london','lisbon'][hue(w.id)%6]}.jpg) center/cover,hsl(${hue(w.id)} 18% 17%)"></div>
+-    <div><div class="row" style="gap:8px"><div class="when">${esc(ruDate(w.date))}</div>${w.open ? '<span class="chip ok">в игре</span>' : ''}${w.parent ? `<span class="chip info">↳ ${esc(list.find(x=>x.id===w.parent)?.name||'Исходный мир удалён')}</span>` : ''}</div>
+-    <div style="font-weight:650;margin-top:2px">${esc(w.name)}</div>
+-    <div class="muted small" style="margin-top:4px">${w.residents ?? '?'} ${plural(w.residents || 0, 'житель', 'жителя', 'жителей')}${w.alive != null && w.alive !== w.residents ? ` (живых ${w.alive})` : ''} · ${(w.events || 0).toLocaleString('ru')} событий · ${w.size_mb} МБ · создан ${esc(w.created_text)} UTC</div></div>
+-    <div class="acts" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:330px"><button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="add-resident">Добавить жителя</button><button class="sm" data-a="export">Выгрузить</button><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork" title="Те же люди и прошлое, другая случайность дальше">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></div>`).join('');
+-  if(list.length>1) timelines(list,wl,api,ruDate);
++  host.innerHTML = '<div class="wa-empty" role="status">Читаем сохранения…</div>';
++  let saved;
++  try { saved=await api('/worlds'); }
++  catch (err) {
++    if (!host.isConnected) return;
++    host.innerHTML = `<div class="wa-empty" role="alert"><h1>Не удалось открыть сохранения</h1><p>${esc(err.message)}</p><button type="button" id="wa-retry">Повторить</button></div>`;
++    host.querySelector('#wa-retry').onclick=()=>worlds(host);
++    return
++  }
++  if (!host.isConnected) return;
++  const { worlds: list, current } = saved;
++  mountWorldShelf(host,list,{current,api,date:ruDate});
++  const wl = host.querySelector('#wl');
++  if (!wl) return;
+   wl.onclick = async e => {
+     const b = e.target.closest('button[data-a]'); if (!b) return;
+-    const id = b.closest('[data-id]').dataset.id, w = list.find(x => x.id === id);
++    const id = b.closest('[data-id]')?.dataset.id, w = list.find(x => x.id === id);
++    if (!w) return;
+     const a = b.dataset.a;
+     if (a === 'play') return act(b, async () => { await api(`/worlds/${id}/open`, 'POST', {}); window.location.href = '/'; });
+     if (a === 'add-resident') return act(b, async () => {
+@@ -166,9 +169,13 @@
+     });
+     if (a === 'export') { exportTarget = id; return go('export'); }
+     if (a === 'dup' || a === 'fork') {
+-      const name = await dialog({ title: a === 'dup' ? 'Копия мира' : 'Ветка с другой случайностью', body: a === 'dup' ? 'Точная копия на сегодняшний день. Дальше копия живёт сама по себе.' : 'Те же люди и то же прошлое, но дальше случайность пойдёт иначе: удобно сравнивать, что получится.', ok: 'Создать', input: { value: w.name + (a === 'dup' ? ' (копия)' : ' (ветка)') } });
+-      if (!name) return;
+-      return act(b, async () => { await api(`/worlds/${id}/duplicate`, 'POST', { name, reseed: a === 'fork' }); toast('Готово', 'ok'); render(); });
++      const name = await dialog({ title: a === 'dup' ? 'Скопировать «' + w.name + '»?' : 'Создать ветку от «' + w.name + '»?', body: a === 'dup' ? 'Точная копия на сегодняшний день. Дальше копия живёт сама по себе.' : 'Те же люди и то же прошлое, но дальше случайность пойдёт иначе: удобно сравнивать, что получится.', ok: 'Создать', input: { value: w.name + (a === 'dup' ? ' (копия)' : ' (ветка)') } });
++      if (!name) { b.focus({preventScroll:true}); return; }
++      return act(b, async () => {
++        const created=await api(`/worlds/${id}/duplicate`, 'POST', { name, reseed: a === 'fork' });
++        if (created?.id) preferWorld(created.id);
++        toast('Готово', 'ok'); render();
++      });
+     }
+     if (a === 'ren') { const name = await dialog({ title: 'Название мира', body: '', ok: 'Сохранить', input: { value: w.name } }); if (!name) return; return act(b, async () => { await api(`/worlds/${id}/rename`, 'POST', { name }); render(); }); }
+     if (a === 'cast') {
+@@ -179,7 +186,7 @@
+     }
+     if (a === 'del') {
+       const ok = await dialog({ title: `Удалить «${w.name}»?`, body: 'Мир и вся его история будут удалены без возможности вернуть. Если там есть что-то ценное, сначала сделайте выгрузку.', ok: 'Удалить навсегда', danger: true });
+-      if (!ok) return;
++      if (!ok) { b.focus({preventScroll:true}); return; }
+       return act(b, async () => { await api(`/worlds/${id}`, 'DELETE'); toast('Удалено', 'ok'); render(); });
+     }
+   };
+diff --git a/app/ui/index.html b/app/ui/index.html
+--- a/app/ui/index.html
++++ b/app/ui/index.html
+@@ -7,6 +7,7 @@
+ <title>AI World — меню</title>
+ <link rel="icon" type="image/png" href="art/icon.png">
+ <link rel="stylesheet" href="menu.css">
++<link rel="stylesheet" href="world-shelf.css">
+ </head>
+ <body>
+ <canvas id="scene" aria-hidden="true"></canvas>
+diff --git a/app/ui/world-shelf.js b/app/ui/world-shelf.js
+new file mode 100644
+--- /dev/null
++++ b/app/ui/world-shelf.js
+@@ -0,0 +1,374 @@
++// Two futures. Read-only comparison of actual saved worlds and the server's paired residents.
++// World-changing actions are delegated to the existing menu handler.
++import { cityName, profName } from '/app/core/dict.js';
++import { esc } from '/app/core/util.js';
++const nf=new Intl.NumberFormat('ru-RU');
++const number=x=>Number.isFinite(x)?nf.format(x):'—';
++const pluralResidents=n=>number(n)+(n%100!==11&&n%10===1?' жителя':' жителей');
++const clean=s=>String(s??'').toLocaleLowerCase('ru-RU').replace(/ё/g,'е').trim();
++const idQuery=s=>/^(?:[№#]\s*)?(\d+)$/.exec(s)?.[1];
++const caret='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
++const PAGE=14;
++const cache={selected:null, counterpart:null, mode:'library', filter:'', person:null};
++export function preferWorld(id){cache.selected=id;cache.counterpart=null;cache.mode='library';cache.filter='';cache.person=null;}
++
++export function indexWorlds(list){
++ const by=new Map(list.map(w=>[w.id,w]));
++ const chain=(id)=>{
++   const found=new Set();
++   while(id&&!found.has(id)){found.add(id);id=by.get(id)?.parent}
++   return found;
++ };
++ const hints=new Map(list.map(w=>[w.id,chain(w.id)]));
++ const related=(a,b)=>a!==b&&hints.get(b)&&[...(hints.get(a)||[])].some(id=>hints.get(b)?.has(id));
++ // Roots missing from disk are informational links, never selectable phantom saves.
++ const forest=[],walked=new Set();
++ const children=new Map();
++ for(const w of list){if(w.parent&&by.has(w.parent)){const group=children.get(w.parent)||[];group.push(w);children.set(w.parent,group)}}
++ function add(w,depth){
++   if(walked.has(w.id))return;
++   const queue=[[w,depth]];
++   for(let n=0;n<queue.length;n++){
++     const [x,l]=queue[n];if(walked.has(x.id))continue;walked.add(x.id);forest.push({w:x,depth:l});
++     // Stack order preserves a family as a contiguous branch without recursive depth.
++     const tail=(children.get(x.id)||[]).map(child=>[child,l+1]);
++     if(tail.length)queue.splice(n+1,0,...tail);
++   }
++ }
++ list.filter(w=>!w.parent||!by.has(w.parent)).forEach(w=>add(w,0));
++ for(const w of list)add(w,0); // corrupt/cyclic provenance cannot hide a saved world
++ return {by,forest,related,children};
++}
++const primary=new Set(['Статус','Город','Работа','Партнёр','Дети','Основано компаний']);
++const props=[
++ ['Имя', p=>p.name], ['Статус',p=>p.alive===true?'Живёт':p.alive===false?'Умер':'—'],
++ ['Возраст',p=>p.age], ['Город',p=>cityName(p.city)], ['Работа',p=>profName(p.job)],
++ ['Наличные',p=>Number.isFinite(p.cash)?number(p.cash)+' ₴':null],
++ ['Партнёр',p=>p.partner||'Нет'], ['Дети',p=>p.children], ['Основано компаний',p=>p.businesses],
++ ['Переезды',p=>p.moves], ['Здоровье',p=>p.health], ['Настроение',p=>p.mood],
++ ['Доверие',p=>p.beliefs?.[0]], ['Ценность запаса',p=>p.beliefs?.[1]], ['Готовность к переменам',p=>p.beliefs?.[2]],
++ ['Последняя запись',p=>p.last||null]
++];
++const val=(read,p)=>p?read(p)??null:null;
++export function compareRows(data){
++ return (Array.isArray(data.rows)?data.rows:[]).flatMap((r,index)=>{
++   if(!r?.left&&!r?.right)return [];
++   const both=Boolean(r.left&&r.right);
++   const fields=props.map(([label,read])=>{
++     const a=val(read,r.left),b=val(read,r.right);
++     return {label,a,b,diff:both&&a!==b,big:primary.has(label)};
++   });
++   return [{...r,index,both, fields, interesting:fields.filter(f=>f.big&&f.diff), count:fields.filter(f=>f.diff).length}];
++ }).sort((a,b)=>b.interesting.length-a.interesting.length||b.count-a.count||Number(b.both)-Number(a.both)||a.index-b.index);
++}
++const sample=r=>r.left||r.right;
++function matchRows(r,s,filter){
++ const n=clean(s);
++ if(n){
++   const q=idQuery(n);
++   return [r.left,r.right].some(x=>x&&(q?Number(q)===x.id:clean(x.name).includes(n)));
++ }
++ if(filter==='major')return r.interesting.length>0;
++ if(filter==='diff')return r.count>0;
++ if(filter==='single')return !r.both;
++ return true
++}
++const art={kyiv:'kyiv',berlin:'berlin',warsaw:'warsaw',tokyo:'tokyo',london:'london',lisbon:'lisbon',new_york:'newyork',san_francisco:'sanfrancisco'};
++function action(k,label,cls=''){return `<button type="button" data-a="${k}" class="${cls}">${esc(label)}${k==='play'?caret:''}</button>`;}
++function provenance(w,idx){
++ if(!w.parent)return 'Самостоятельный мир';
++ const parent=idx.by.get(w.parent)?.name;
++ return parent?'Из мира «'+parent+'»':'Источник больше не в списке';
++}
++
++export function mountWorldShelf(host,list,{current,api,date}){
++ if(!list.length){
++   host.innerHTML=`<div class="wa-zero"><span>АРХИВ</span><h1>Мои миры</h1><p>Первое сохранение появится, когда вы создадите мир.</p><button type="button" class="primary" data-go="new">Новая игра</button></div>`;
++   return
++ }
++ host.classList.add('wa-wrap');
++ const idx=indexWorlds(list);
++ const active=idx.by.has(current)?current:list.find(w=>w.open)?.id;
++ if(!idx.by.has(cache.selected))cache.selected=active||list[0].id;
++ let left=cache.selected,right=cache.counterpart;
++ // After a split, the same number may identify two different people.
++ // A single-sided selection belongs to its save, not to a screen column.
++ const key=r=>(r.both?'both':'world:'+(r.left?left:right))+':'+sample(r).id;
++ let mode=cache.mode,worldQuery=cache.filter,compareVersion=0,pick=cache.person;
++ let rows=[], data=null, search='', filter='all', offset=0;
++ const pair=id=>id!==left&&idx.by.has(id);
++ if(!pair(right))right=null;
++ if(mode==='compare'&&!right)mode='library';
++ host.innerHTML=`<div class="wa-shell" id="wl">
++   <header class="wa-intro"><div><span>Сохранения · ${number(list.length)}</span><h1>Мои миры</h1></div>
++     <button class="wa-new" type="button" data-go="new">＋ Новая игра</button></header>
++   <div class="wa-workbench"><aside class="wa-vault" aria-label="Сохранения">
++     <div class="wa-vault-head"><h2>Миры и ветки</h2><p>Выбор не открывает игру</p></div>
++     ${list.length>1?'<label class="wa-search"><span>Поиск сохранения</span><input type="search" placeholder="Название мира" data-wa-search></label>':''}
++     <div class="wa-forest" aria-label="Список сохранений"></div>
++   </aside><section class="wa-desk" aria-label="Выбранное сохранение"></section></div>
++ </div>`;
++ const root=host.querySelector('.wa-shell'),forest=root.querySelector('.wa-forest'),sheet=root.querySelector('.wa-desk');
++ const query=root.querySelector('[data-wa-search]');
++ if(query)query.value=worldQuery;
++ const remember=()=>Object.assign(cache,{selected:left,counterpart:right,mode,filter:worldQuery,person:pick});
++ const focus=(which)=>root.querySelector(which)?.focus({preventScroll:true});
++ function renderRail(){
++   const activeId=forest.contains(document.activeElement)?document.activeElement?.dataset.waWorld:null;
++   const q=clean(worldQuery), matches=idx.forest.filter(({w})=>!q||clean(w.name).includes(q));
++   const tab=matches.find(({w})=>w.id===left)?.w.id||matches[0]?.w.id;
++   forest.innerHTML=matches.length?matches.map(({w,depth})=>`<button type="button" data-wa-world="${esc(w.id)}" style="--wa-depth:${Math.min(depth,3)}"
++     tabindex="${tab===w.id?0:-1}" aria-pressed="${left===w.id}" title="${esc(provenance(w,idx))}">
++     <i aria-hidden="true" class="${depth?'branch':''}"></i><span><b>${esc(w.name)}</b><small>${esc(date(w.date))}${active===w.id?' · В игре':''}</small></span>
++     ${right===w.id&&mode==='compare'?'<em class="wa-badge">Б</em>':left===w.id&&mode==='compare'?'<em class="wa-badge">А</em>':''}
++    </button>`).join(''):'<p class="wa-empty">Такого сохранения нет.</p>';
++   if(activeId)focus('[data-wa-world="'+CSS.escape(activeId)+'"]');
++ }
++ function choose(id){
++   if(!idx.by.has(id)||id===left)return;
++   left=id;right=pair(right)?right:null;pick=null;data=null;
++   search='';filter='all';offset=0;
++   if(mode==='compare'&&!right)mode='library';
++   remember();renderRail();mode==='compare'?renderCompare():renderLibrary()
++ }
++ function network(w){
++   const parent=idx.by.get(w.parent),kids=idx.children.get(w.id)||[];
++   return `<div class="wa-stems" aria-label="Происхождение сохранения">
++     <svg aria-hidden="true" viewBox="0 0 400 180" preserveAspectRatio="none">
++       <path d="M0 88H222" class="wa-track"></path>
++       ${kids.slice(0,4).map((_,i)=>{const y=31+i*(118/Math.max(1,Math.min(4,kids.length)-1));return `<path d="M222 88C284 88 291 ${y} 350 ${y}H400" class="wa-hair"></path>`}).join('')}
++     </svg>
++     <span class="wa-cap wa-origin">${esc(parent?parent.name:'Начало линии')}</span>
++     <span class="wa-cap wa-desc">${kids.length?'Ответвлений: '+number(kids.length):'Отдельное сохранение'}</span>
++     <i aria-hidden="true" class="wa-node"></i>
++   </div>`
++ }
++ // Any saves can be compared as worlds. Only a common history can identify a person.
++ function partners(chosen){
++   const groups=[[],[]];
++   for(const w of list)if(pair(w.id)){
++     groups[idx.related(left,w.id)?0:1].push(`<option value="${esc(w.id)}"${w.id===chosen?' selected':''}>${esc(w.name)} · ${esc(date(w.date))}</option>`);
++   }
++   return groups.map((entries,i)=>entries.length?`<optgroup label="${i?'Другие миры · только показатели':'Общая история · миры и люди'}">${entries.join('')}</optgroup>`:'').join('');
++ }
++ function setAction(id){
++   const shared=idx.related(left,id);
++   sheet.querySelector('[data-wa-explain]').textContent=shared?'Сравните показатели миров и судьбы одних и тех же людей.':'У миров разная история. Можно сравнить их показатели, но не людей.';
++   const btn=sheet.querySelector('[data-wa-open]');
++   btn.toggleAttribute('data-wa-compare',shared);
++   btn.toggleAttribute('data-wa-summary',!shared);
++   btn.innerHTML=(shared?'Сравнить':'Сравнить миры')+' '+caret;
++ }
++ function renderLibrary(){
++   compareVersion++;data=null;
++   const w=idx.by.get(left);
++   const available=idx.by.get(right)||list.find(x=>idx.related(left,x.id))||list.find(x=>pair(x.id));
++   sheet.innerHTML=`<div class="wa-library" data-id="${esc(w.id)}">
++     <div class="wa-cover">
++       ${network(w)}
++       <div class="wa-cover-copy"><span class="wa-kicker">${active===w.id?'Сейчас открыт':'Выбранное сохранение'}</span>
++       <h2>${esc(w.name)}</h2><p>${esc(provenance(w,idx))}</p>
++       <div class="wa-dmy"><b>${esc(date(w.date))}</b><small>Дата в игре</small></div></div>
++     </div>
++     <div class="wa-ops">
++       ${action('play',active===w.id?'Продолжить':'Открыть мир','wa-play')}
++       ${action('add-resident','Добавить жителя')}
++       <details class="wa-more"><summary>Управление</summary><div class="wa-pop">
++        ${action('ren','Переименовать')}${action('cast','Характеры')}${action('export','Выгрузить')}${action('del','Удалить мир','danger')}
++       </div></details>
++     </div>
++     <dl class="wa-facts">
++       <div><dt>Жителей</dt><dd>${number(w.residents)}</dd></div><div><dt>Живых</dt><dd>${number(w.alive)}</dd></div>
++       <div><dt>Записей в журнале</dt><dd>${number(w.events)}</dd></div><div><dt>На диске</dt><dd>${number(w.size_mb)} <small>МБ</small></dd></div>
++     </dl>
++     <div class="wa-footer-deck">
++       <section class="wa-card"><h3>Другой ход событий</h3><p>Оригинал не меняется. Копия повторяет его сейчас, ветка меняет случайность будущих событий.</p>
++         <div class="wa-actions">${action('dup','Создать копию')}${action('fork','Создать ветку','wa-fork')}</div>
++       </section>
++       <section class="wa-card"><h3>Две линии рядом</h3>
++          ${available?`<p data-wa-explain></p><label class="wa-compare-pick"><span>С чем сравнить</span><select data-wa-partner>
++          ${partners(available.id)}</select></label><button type="button" data-wa-open></button>`:
++          '<p>С этим миром пока нет общей линии. Для сопоставления людей создайте копию или ветку.</p>'}
++       </section>
++     </div>
++     <div class="wa-born">${w.created_text?'Создано '+esc(w.created_text)+' UTC':''}</div>
++   </div>`;
++   if(available)setAction(available.id);
++   remember();
++ }
++ function diagram(a,b,d){
++   const same=d?.dates?.length===2&&d.dates[0]===d.dates[1];
++   const cap=d?d.split?'Первое различие в журнале':'Журналы совпадают': 'Общий источник';
++   const note=d?d.split?date(d.split):'Расхождения не найдено':'Считаем…';
++   return `<div class="wa-crossing">
++    <svg aria-hidden="true" viewBox="0 0 640 172" preserveAspectRatio="none">
++      <path d="M0 85H255" class="wa-core"/>
++      <path d="M255 85C327 85 338 31 445 31H640" class="wa-wire-a${d&&!d.split?' wa-same':''}"/>
++      <path d="M255 85C327 85 338 141 445 141H640" class="wa-wire-b${d&&!d.split?' wa-same':''}"/>
++      <circle cx="255" cy="85" r="6" fill="#f5e3c6"/>
++    </svg>
++    <div class="wa-cross-start"><b>${d?number(d.shared):'—'}</b><small>Общих жителей</small></div>
++    <div class="wa-cross-split"><small>${esc(cap)}</small><b>${esc(note)}</b>${d?.last?`<span>Последняя общая запись: ${esc(date(d.last))}</span>`:''}</div>
++    <div class="wa-cross-end"><div><small>А</small><b>${esc(a.name)}</b><span>${esc(date(d?.dates?.[0]||a.date))}</span></div>
++    <div><small>Б</small><b>${esc(b.name)}</b><span>${esc(date(d?.dates?.[1]||b.date))}</span></div></div>
++   </div>
++   ${d&&!same?'<div class="wa-caution">Снимки на разные даты. Отличие может объясняться ходом времени.</div>':''}`
++ }
++ function totals(w){
++   return `<span class="wa-totals"><span>Население <strong>${number(w.residents)}</strong></span><span>Живы <strong>${number(w.alive)}</strong></span><span>События <strong>${number(w.events)}</strong></span></span>`;
++ }
++ function sides(a,b){
++   return `<div class="wa-lanes"><div><small>Линия А</small><b>${esc(a.name)} · ${esc(date(a.date))}</b>${totals(a)}</div>
++     <button class="wa-swap" type="button" data-wa-swap aria-label="Поменять линии местами">⇄</button>
++     <label><small>Линия Б</small><select aria-label="Вторая линия" data-wa-change>${partners(b.id)}</select>${totals(b)}</label></div>`
++ }
++ async function renderCompare(focusId,refresh=false){
++   const a=idx.by.get(left),b=idx.by.get(right);
++   if(!a||!b||!pair(right)){mode='library';renderLibrary();return}
++   const shared=idx.related(a.id,b.id);
++   const request=++compareVersion;
++   sheet.innerHTML=`<div class="wa-compare">
++    <div class="wa-comp-head"><div><span>Сохранения / сравнение</span><h2>${shared?'Два будущих':'Два мира'}</h2></div><button type="button" data-wa-back>‹ К сохранению</button></div>
++    ${sides(a,b)}
++    <div class="wa-vectors">${shared?diagram(a,b,null):''}</div>
++    <div data-wa-body class="wa-cmp-body" aria-busy="true"><p class="wa-empty" role="status">Читаем сохранения…</p></div>
++   </div>`;
++   if(focusId)focus(focusId);
++   rows=[];data=null;remember();renderRail();
++   try{
++     if(refresh){
++       const fresh=await api('/worlds');
++       if(request!==compareVersion||!root.isConnected||mode!=='compare')return;
++       const next=[a,b].map(w=>fresh.worlds.find(x=>x.id===w.id));
++       if(!next.every(Boolean))throw Error('Список миров изменился. Откройте «Мои миры» заново.');
++       // Refresh only the menu's in-memory list, never the saves or the active world.
++       Object.assign(a,next[0]);Object.assign(b,next[1]);
++       sheet.querySelector('.wa-lanes').outerHTML=sides(a,b);renderRail();
++     }
++     if(!shared){
++       const os=sheet.querySelector('[data-wa-body]');
++       os.removeAttribute('aria-busy');
++       os.innerHTML=`<div class="wa-fates-head"><div><h3>Независимые истории</h3><p>Сопоставить людей нельзя: одинаковые номера в разных мирах могут принадлежать разным людям.</p></div>
++        <button type="button" data-wa-refresh>Обновить снимки</button></div>
++        ${a.date&&b.date&&a.date!==b.date?'<p class="wa-caution">Снимки на разные даты. Отличие может объясняться ходом времени.</p>':''}`;
++       return;
++     }
++     const d=await api('/compare/'+encodeURIComponent(a.id)+'/'+encodeURIComponent(b.id));
++     if(request!==compareVersion||!root.isConnected||mode!=='compare')return;
++     data=d;rows=compareRows(d);
++     sheet.querySelector('.wa-vectors').innerHTML=diagram(a,b,d);
++     workspace(a,b);
++   }catch(err){
++     if(request!==compareVersion||!root.isConnected)return;
++     sheet.querySelector('.wa-vectors').replaceChildren();
++     const os=sheet.querySelector('[data-wa-body]');
++     os.removeAttribute('aria-busy');
++     os.innerHTML=`<div class="wa-empty" role="alert"><b>Не удалось сравнить сохранения.</b><p>${esc(err?.message||'Попробуйте позже.')}</p><button type="button" data-wa-refresh>Повторить</button></div>`
++   }
++ }
++ function workspace(a,b){
++   const e=sheet.querySelector('[data-wa-body]');
++   const big=rows.filter(x=>x.interesting.length).length,diff=rows.filter(x=>x.count>0).length,single=rows.filter(x=>!x.both).length;
++   e.removeAttribute('aria-busy');
++   if(!rows.length){e.innerHTML='<p class="wa-empty">В этих снимках нет записей о жителях.</p>';return}
++   if(!search&&filter==='all'&&!pick) filter=big?'major':diff?'diff':'all';
++   const label=(v,t)=>`<button type="button" role="button" data-wa-filter="${v}" aria-pressed="${filter===v}">${t}</button>`;
++   e.innerHTML=`<div class="wa-fates-head">
++      <div><h3>Жители двух линий</h3><p>${big?'Город, работа, семья или статус различаются у '+pluralResidents(big):diff?'В показанных полях есть отличия.':single===rows.length?'Сопоставленных жителей пока нет.':'Сопоставленные жители пока совпадают в показанных полях.'}</p></div>
++      <button type="button" data-wa-refresh>Обновить снимки</button>
++    </div>
++    <div class="wa-compare-controls"><label class="wa-search"><span>Найти жителя</span><input data-wa-person type="search" placeholder="Имя или №" value="${esc(search)}"></label>
++    <div class="wa-tabs" aria-label="Фильтр сравнения">
++      ${label('major','Главное · '+number(big))}${label('diff','Все отличия · '+number(diff))}
++      ${label('single','Одна линия · '+number(single))}${label('all','Все · '+number(rows.length))}
++    </div></div>
++    <div class="wa-pair"><div class="wa-person-rail"><div class="wa-find-state" aria-live="polite"></div><div class="wa-person-list"></div><div class="wa-pager"></div></div>
++    <div class="wa-fields"></div></div>`;
++   updatePeople(a,b,true)
++ }
++ function fields(row,a,b){
++   if(!row)return '<p class="wa-empty">Житель не найден.</p>';
++   const detailed=filter==='major'&&!search?row.fields.filter(x=>x.diff&&x.big):filter==='diff'&&!search?row.fields.filter(x=>x.diff):row.fields;
++   const base=sample(row);
++   const names=row.left?.name!==row.right?.name&&row.both?row.left.name+' / '+row.right.name:base.name;
++   return `<section class="wa-read" aria-label="${esc(names)}">
++      <div class="wa-person-hero"><div><small>№ ${esc(base.id)} · ${row.both?'Один человек из общей истории':row.left?'Только линия А':'Только линия Б'}</small><h4>${esc(names)}</h4></div>
++        ${row.both?'<span>Отличий: '+number(row.count)+'</span>':''}
++      </div>
++      ${row.both?'':'<p class="wa-caution">В другой линии нет сопоставимой записи. Это не означает, что человек умер.</p>'}
++      <div class="wa-separate">
++        ${[row.left,row.right].map((p,i)=>{
++          const city=p?.city, photo=Object.hasOwn(art,city)?art[city]:null;
++          return `<div class="wa-moment"${photo?` style="--wa-city:url('art/city-${photo}.jpg')"`:''}>
++             <small>${i?'Б':'А'} · ${esc(i?b.name:a.name)}</small><b>${p?esc(cityName(city)):'Нет сопоставимой записи'}</b>
++             ${p?`<span>${esc(profName(p.job))}</span>`:''}
++          </div>`
++        }).join('')}
++      </div>
++      <table><thead><tr><th scope="col">Запись</th><th scope="col">А · ${esc(a.name)}</th><th scope="col">Б · ${esc(b.name)}</th></tr></thead><tbody>
++       ${detailed.map(f=>`<tr${f.diff?' class="wa-different"':''}><th scope="row">${esc(f.label)}${f.diff?'<span class="wa-sr"> · отличается</span>':''}</th><td>${esc(f.a??'—')}</td><td>${esc(f.b??'—')}</td></tr>`).join('')}
++      </tbody></table>
++    </section>`
++ }
++ function updatePeople(a,b,keep=true){
++   const all=rows.filter(r=>matchRows(r,search,filter)), n=all.length;
++   if(keep&&pick&&all.some(x=>key(x)===pick))offset=Math.floor(all.findIndex(x=>key(x)===pick)/PAGE);
++   offset=Math.max(0,Math.min(offset,Math.ceil(n/PAGE)-1));
++   const window=all.slice(offset*PAGE,(offset+1)*PAGE);
++   const row=window.find(x=>key(x)===pick)||window[0];pick=row?key(row):null;remember();
++   const list=sheet.querySelector('.wa-person-list');
++   list.innerHTML=window.map(r=>{
++     const x=sample(r),k=key(r),description=r.both?r.interesting[0]?.label||(r.count?'Отличий: '+number(r.count):'Без отличий'):r.left?'Только А':'Только Б';
++     return `<button type="button" data-wa-key="${esc(k)}" aria-pressed="${k===pick}"><small>№ ${esc(x.id)} · ${esc(description)}</small><b>${esc(x.name)}</b></button>`;
++   }).join('')||'<div class="wa-empty">Никого в этом отборе.</div>';
++   sheet.querySelector('.wa-fields').innerHTML=fields(row,a,b);
++   sheet.querySelector('.wa-find-state').textContent=(search?'Поиск по всем людям · ':'')+number(n);
++   sheet.querySelector('.wa-pager').innerHTML=n>PAGE?`<button type="button" data-wa-pg="-1" aria-label="Предыдущие жители"${offset===0?' disabled':''}>‹</button><span>${number(offset*PAGE+1)}–${number(Math.min(n,(offset+1)*PAGE))} из ${number(n)}</span><button type="button" data-wa-pg="1" aria-label="Следующие жители"${(offset+1)*PAGE>=n?' disabled':''}>›</button>`:'';
++   sheet.querySelectorAll('[data-wa-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.waFilter===filter&&!search)));
++ }
++ root.addEventListener('click',e=>{
++   const b=e.target.closest('button');
++   if(!b)return;
++   if(b.dataset.waWorld){choose(b.dataset.waWorld);return}
++   if(b.hasAttribute('data-wa-open')){
++     right=sheet.querySelector('[data-wa-partner]')?.value;
++     mode='compare';search='';filter='all';offset=0;pick=null;renderCompare('[data-wa-back]');return
++   }
++   if(b.hasAttribute('data-wa-back')){
++     mode='library';renderLibrary();renderRail();focus('[data-wa-open]');return
++   }
++   if(b.hasAttribute('data-wa-swap')){
++     [left,right]=[right,left];renderCompare('[data-wa-swap]');return
++   }
++   if(b.hasAttribute('data-wa-refresh')){renderCompare('[data-wa-back]',true);return}
++   if(!data||mode!=='compare')return;
++   if(b.dataset.waFilter){filter=b.dataset.waFilter;offset=0;search='';sheet.querySelector('[data-wa-person]').value='';updatePeople(idx.by.get(left),idx.by.get(right));return}
++   if(b.dataset.waPg){offset+=Number(b.dataset.waPg);updatePeople(idx.by.get(left),idx.by.get(right),false);focus('[data-wa-key][aria-pressed="true"]');return}
++   if(b.dataset.waKey){pick=b.dataset.waKey;updatePeople(idx.by.get(left),idx.by.get(right));focus('[data-wa-key="'+CSS.escape(pick||'')+'"]')}
++ });
++ root.addEventListener('input',e=>{
++   if(e.target.hasAttribute('data-wa-search')){worldQuery=e.target.value;remember();renderRail()}
++   if(e.target.hasAttribute('data-wa-person')&&data){search=e.target.value;offset=0;updatePeople(idx.by.get(left),idx.by.get(right))}
++ });
++ root.addEventListener('change',e=>{
++   if(e.target.hasAttribute('data-wa-change')&&pair(e.target.value)){
++     right=e.target.value;search='';filter='all';offset=0;pick=null;renderCompare('[data-wa-change]')
++   }
++   if(e.target.hasAttribute('data-wa-partner')&&pair(e.target.value)){right=e.target.value;setAction(right);remember();}
++ });
++ root.addEventListener('keydown',e=>{
++   if(e.key==='Escape'&&mode==='compare'){
++     e.preventDefault();e.stopPropagation();
++     mode='library';renderLibrary();renderRail();focus('[data-wa-open]');return
++   }
++   const x=e.target.closest('[data-wa-world]');
++   if(!x||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
++   const bs=[...forest.querySelectorAll('[data-wa-world]')], i=bs.indexOf(x), n=bs.length;
++   if(n===0)return;
++   e.preventDefault();e.stopPropagation();
++   const t=e.key==='Home'?0:e.key==='End'?n-1:Math.max(0,Math.min(n-1,i+(e.key==='ArrowDown'?1:-1)));
++   bs.forEach((b,k)=>b.tabIndex=k===t?0:-1);bs[t].focus();
++ });
++ renderRail();
++ if(mode==='compare')renderCompare();else renderLibrary();
++}
+diff --git a/app/ui/world-shelf.css b/app/ui/world-shelf.css
+new file mode 100644
+--- /dev/null
++++ b/app/ui/world-shelf.css
+@@ -0,0 +1,200 @@
++/* Separate world shelf. No styling outside the native «Мои миры» route. */
++.wa-wrap.panel {
++  --wa-base:#0d1621; --wa-deep:#101e2a; --wa-layer:#172633; --wa-ink:#fff1df;
++  --wa-mute:#c2c8ce; --wa-dim:#a6b3ba; --wa-amber:#ffcc93; --wa-pool:#a0e8df;
++  --wa-edge:#becbdd32; --wa-edge-hi:#becbdd62;
++  --wa-serif:Georgia,"Times New Roman",serif;
++  position:relative; max-width:1640px;padding:clamp(15px,2.5vw,37px);color:var(--wa-ink);
++  background:radial-gradient(ellipse 75% 480px at 12% 1%,#2d3442af,transparent 89%), var(--wa-base);
++  border-radius:16px;border:1px solid var(--wa-edge);box-shadow:0 16px 90px #030910a8;
++}
++.wa-shell * { box-sizing:border-box }
++.wa-shell button,.wa-shell select,.wa-shell input{font-family:inherit}
++.wa-shell button{min-height:38px;border-radius:9px;color:var(--wa-ink);border-color:var(--wa-edge);background:#20313e98}
++.wa-shell button:focus-visible,.wa-shell input:focus-visible,.wa-shell summary:focus-visible,.wa-shell select:focus-visible{
++ outline:2px solid var(--wa-pool);outline-offset:3px
++}
++.wa-shell button:hover { border-color:var(--wa-amber);background:#2a3b48 }
++.wa-shell button:disabled:hover{border-color:var(--wa-edge);background:#20313e98}
++.wa-shell :is(h1,h2,h3,h4,p){margin:0;text-transform:none}
++.wa-shell :is(h1,h2,h3,h4)::before,.wa-shell :is(h1,h2,h3,h4)::after { content:none!important;display:none!important }
++.wa-intro { display:flex;align-items:end;justify-content:space-between;gap:12px;padding-bottom:19px;border-bottom:1px solid var(--wa-edge); }
++.wa-intro span,.wa-kicker,.wa-comp-head span { color:var(--wa-amber);font-size:11px;font-weight:730;letter-spacing:.16em;text-transform:uppercase; }
++.wa-intro h1,.wa-zero h1 { font:650 clamp(31px,4vw,63px)/.97 var(--wa-serif);text-transform:none;letter-spacing:-.045em;color:var(--wa-ink);margin-top:8px;padding:0 }
++.wa-intro .wa-new { font-weight:650;min-width:max-content }
++.wa-workbench { display:grid;grid-template-columns:clamp(214px,21vw,342px) minmax(0,1fr); gap:22px;padding-top:20px; }
++.wa-vault { min-width:0;border-right:1px solid var(--wa-edge);padding-right:18px; }
++.wa-vault-head { margin-bottom:19px; }
++.wa-vault-head h2 { color:var(--wa-ink);font:650 23px/1.1 var(--wa-serif); }
++.wa-vault-head p,.wa-card p,.wa-fates-head p,.wa-empty { color:var(--wa-mute);font-size:13px;line-height:1.5;margin-top:6px; }
++.wa-search{display:grid;gap:6px;margin:0 0 10px;min-width:0;}
++.wa-search span,.wa-compare-pick span{color:var(--wa-dim);font-size:11.5px;font-weight:650}
++.wa-search input,.wa-compare-pick select,.wa-lanes select{min-width:0;width:100%;height:38px;border:1px solid var(--wa-edge);
++ border-radius:8px;background:#101c28;color:var(--wa-ink);padding:0 9px;font-size:13px;box-sizing:border-box}
++.wa-forest{display:flex;flex-direction:column;gap:5px;max-height:calc(100dvh - 260px);min-height:130px;overflow:auto;padding:3px 4px 4px 3px;scrollbar-width:thin}
++.wa-shell .wa-forest button{display:grid;grid-template-columns:19px minmax(0,1fr) auto;align-items:center;column-gap:7px;text-align:left;padding:8px 7px 8px calc(4px + var(--wa-depth)*14px);min-height:52px;white-space:normal}
++.wa-forest button span{display:grid;gap:4px}
++.wa-forest button b,.wa-cover-copy h2,.wa-comp-head h2{overflow-wrap:anywhere}
++.wa-forest button small{color:var(--wa-mute);font-size:11.5px}
++.wa-forest button i{display:block;margin-inline:auto;width:8px;height:8px;border-radius:50%;border:1px solid var(--wa-amber);background:#0f1b27}
++.wa-forest button .branch{border-radius:0;box-shadow:-4px 4px 0 -2px var(--wa-amber);width:6px;height:6px;transform:rotate(-45deg)}
++.wa-forest button[aria-pressed=true]{border-color:#ffc8929e;background:linear-gradient(120deg,#9b69503b,#273244c8)}
++.wa-forest button[aria-pressed=true] i{background:var(--wa-amber)}
++.wa-badge{color:var(--wa-pool);font-style:normal;font-size:12px}
++.wa-desk {min-width:0}
++.wa-cover {overflow:hidden;position:relative;isolation:isolate;border:1px solid var(--wa-edge);border-radius:14px;
++ min-height:191px;display:grid;align-items:center;background:radial-gradient(ellipse at 73% 15%,#8b614547 0,transparent 68%),linear-gradient(150deg,#382f32,#162c37 80%);}
++.wa-cover-copy {padding:19px clamp(16px,3.4vw,56px);z-index:1;max-width:74%}
++.wa-cover-copy h2 {font:650 clamp(27px,4.3vw,62px)/1.06 var(--wa-serif);letter-spacing:-.042em;margin:5px 0; }
++.wa-cover-copy p{color:var(--wa-mute);font-size:13px}
++.wa-dmy{display:flex;align-items:baseline;gap:8px 11px;flex-wrap:wrap;margin-top:17px}
++.wa-dmy b {color:var(--wa-amber);font-size:16px}
++.wa-dmy small {color:var(--wa-dim);font-size:11px}
++.wa-stems{position:absolute;inset:0 0 0 39%;z-index:-1;opacity:.89;mask-image:linear-gradient(90deg,transparent,#000 31%);}
++.wa-stems svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
++.wa-stems path{fill:none;stroke:#e5b680;stroke-width:2.1}
++.wa-stems path.wa-hair{stroke:#9ed7d2a0;stroke-width:1.2}
++.wa-node{position:absolute;left:55%;top:49%;transform:translate(-50%,-50%);border:1px solid #ffcf9f;width:13px;height:13px;
++ background:#f3c595;border-radius:50%;box-shadow:0 0 0 5px #f0b58425,0 0 35px #f0b584;}
++.wa-cap{position:absolute;color:var(--wa-mute);font:600 10px ui-monospace,Consolas,monospace;max-width:39%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
++.wa-origin{left:23%;top:42%}.wa-desc{right:9%;top:16%}
++.wa-ops {display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:11px;}
++.wa-shell button.wa-play{background:linear-gradient(110deg,#ffdaab,#f6ba84);color:#251c18;border-color:#ffdbb2;font-weight:780;min-width:145px;justify-content:space-between;display:inline-flex;align-items:center;gap:8px}
++.wa-shell button.wa-play:hover {background:#ffe3bd;border-color:#ffe3bd}
++.wa-shell button svg { width:17px;height:17px;flex:none; }
++.wa-more{margin-left:auto;position:relative;}
++.wa-more summary{border:1px solid var(--wa-edge);padding:9px 12px;cursor:pointer;border-radius:9px;font-size:13px;}
++.wa-pop{position:absolute;z-index:5;right:0;top:calc(100% + 5px);display:grid;gap:5px;padding:9px;min-width:165px;background:#17242f;border:1px solid var(--wa-edge-hi);box-shadow:0 14px 38px #051019ad;border-radius:8px;}
++.wa-pop button {text-align:left;}
++.wa-pop button.danger {color:#ffb4ae}
++.wa-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0 0;border-bottom:1px solid var(--wa-edge);padding:8px 0 14px}
++.wa-facts dt{color:var(--wa-dim);font-size:11.5px;margin-bottom:4px;line-height:1.3}
++.wa-facts dd{color:var(--wa-ink);margin:0;font:650 22px/1.2 var(--wa-serif);font-variant-numeric:tabular-nums}
++.wa-facts dd small{font:600 11px system-ui;}
++.wa-footer-deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:14px}
++.wa-card {min-width:0;background:#1b2a367d;border:1px solid var(--wa-edge);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;}
++.wa-card h3,.wa-fates-head h3{color:var(--wa-ink);font:650 22px/1.17 var(--wa-serif); }
++.wa-card p{margin:0;max-width:46ch}
++.wa-actions {display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
++.wa-compare-pick{display:grid;gap:4px}
++.wa-shell .wa-card button[data-wa-open]{display:inline-flex;gap:15px;align-items:center;justify-content:center;color:var(--wa-pool);align-self:flex-start; }
++.wa-shell .wa-card button.wa-fork{color:var(--wa-amber); }
++.wa-born {margin-top:9px;text-align:right;color:var(--wa-dim);font-size:11px}
++.wa-comp-head {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
++.wa-comp-head h2{font:650 clamp(25px,3vw,45px)/1 var(--wa-serif);letter-spacing:-.035em;margin-top:5px}
++.wa-lanes{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
++.wa-lanes div,.wa-lanes label{min-width:0;display:grid;gap:2px;padding:7px 9px;border:1px solid var(--wa-edge);border-radius:8px;background:#0d1824}
++.wa-lanes b{overflow-wrap:anywhere;min-height:30px;align-content:center}
++.wa-lanes label{margin:0;font:inherit;letter-spacing:normal;text-transform:none}
++.wa-lanes select{height:30px;font-weight:650}
++.wa-shell .wa-lanes select:focus-visible{outline-offset:0}
++.wa-lanes small{font-weight:650;letter-spacing:.06em}
++.wa-totals{display:flex;flex-wrap:wrap;gap:3px clamp(9px,1.3vw,23px);font-size:11.5px;color:var(--wa-mute);margin-top:3px}
++.wa-totals>span{white-space:nowrap}
++.wa-totals strong{margin-left:2px;color:var(--wa-ink);font-size:13px;font-variant-numeric:tabular-nums}
++.wa-lanes small {font-size:10px;text-transform:uppercase;letter-spacing:.08em}
++.wa-lanes div small {color:var(--wa-amber)}.wa-lanes label small{color:var(--wa-pool)}
++.wa-shell .wa-swap{font-size:24px;padding:0 9px;min-height:40px}
++.wa-vectors{margin-top:9px}
++.wa-crossing{min-height:141px;position:relative;isolation:isolate;border:1px solid var(--wa-edge);border-radius:11px;
++ padding:12px 15px;display:grid;grid-template-columns:minmax(91px,.75fr) minmax(118px,1fr) minmax(142px,1.05fr);gap:9px;align-items:center;
++ background:radial-gradient(ellipse at 65% 50%,#4a4c473a 0,transparent 70%),linear-gradient(125deg,#21313e,#122532)}
++.wa-crossing svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.7}
++.wa-crossing path{fill:none;stroke-width:1.5;stroke-dasharray:680;stroke-dashoffset:0;animation:wa-mark .52s ease both}
++.wa-core{stroke:#e0cbab}.wa-wire-a{stroke:var(--wa-amber)}.wa-wire-b{stroke:var(--wa-pool)}
++.wa-crossing path.wa-same{stroke:#c1d4cc}
++@keyframes wa-mark{from{stroke-dashoffset:680}to{stroke-dashoffset:0}}
++.wa-cross-start,.wa-cross-split,.wa-cross-end>div{background:#162732e9;border-radius:5px;padding:6px 9px;overflow-wrap:anywhere; min-width:0;}
++.wa-cross-start b { display:block;font:620 32px/1 var(--wa-serif); }
++.wa-cross-start small,.wa-cross-split small,.wa-cross-end span,.wa-cross-split span {color:var(--wa-dim);font-size:11px;display:block}
++.wa-cross-split b {display:block;color:var(--wa-ink);font-size:14px;margin:2px 0}
++.wa-cross-end{display:grid;gap:8px}
++.wa-cross-end small{font-size:12px;color:var(--wa-amber);padding-right:8px}.wa-cross-end>div+div small{color:var(--wa-pool)}
++.wa-cross-end b{font-size:14px}
++.wa-caution { color:var(--wa-amber);font-size:11.5px;margin:6px 0; }
++.wa-fates-head {margin:13px 0 8px;display:flex;gap:9px;align-items:center;justify-content:space-between}
++.wa-fates-head p{margin-top:3px}
++.wa-fates-head button{white-space:nowrap}
++.wa-compare-controls{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px;padding-bottom:9px;border-bottom:1px solid var(--wa-edge)}
++.wa-compare-controls .wa-search{width:clamp(144px,18vw,290px);margin:0}
++.wa-tabs{display:flex;gap:4px;flex-wrap:wrap}
++.wa-tabs button{font-size:11.5px;padding:6px 9px}
++.wa-tabs button[aria-pressed=true]{border-color:#a0e8df8a;color:var(--wa-pool);background:#33595370}
++.wa-pair{display:grid;grid-template-columns:clamp(137px,18vw,271px) minmax(0,1fr);gap:13px;margin-top:10px}
++.wa-person-rail{min-width:0}
++.wa-person-list{max-height:350px;min-height:38px;overflow:auto;display:grid;gap:4px;padding:4px;scrollbar-width:thin}
++.wa-shell .wa-person-list button{text-align:left;padding:6px 8px;white-space:normal;overflow-wrap:anywhere}
++.wa-person-list button small{color:var(--wa-dim);font-size:10px;display:block}
++.wa-person-list button[aria-pressed=true]{border-color:#ffc892a4;background:#7c5d493d}
++.wa-find-state{padding:0 4px;color:var(--wa-dim);font-size:11px}
++.wa-pager{display:flex;justify-content:space-between;align-items:center;margin-top:5px;gap:3px;color:var(--wa-dim);font-size:11px}
++.wa-pager button{padding:1px 7px;min-height:29px}
++.wa-fields{min-width:0}
++.wa-read{border:1px solid var(--wa-edge);border-radius:11px;background:#11212d;overflow:hidden}
++.wa-person-hero{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:12px;background:linear-gradient(100deg,#3b3b3d85,#192d37);overflow-wrap:anywhere}
++.wa-person-hero small,.wa-person-hero span{color:var(--wa-mute);font-size:11px}
++.wa-person-hero h4{font:650 20px/1.15 var(--wa-serif);margin-top:3px}
++.wa-read .wa-caution{padding:1px 10px;color:var(--wa-mute)}
++.wa-read table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;white-space:normal;overflow-wrap:anywhere;}
++.wa-read :is(th,td){padding:7px 8px;border:0;border-bottom:1px solid var(--wa-edge);vertical-align:top;font-size:12px;font-weight:530}
++.wa-read thead th{color:var(--wa-dim);font-size:11px;height:auto}
++.wa-read thead th:nth-child(2){color:var(--wa-amber)}.wa-read thead th:nth-child(3){color:var(--wa-pool)}
++.wa-read tbody tr.wa-different th {color:var(--wa-amber);font-weight:710;}
++.wa-read tbody tr.wa-different{background:#ffc4880d}
++.wa-read tr:last-child :is(th,td){border-bottom:0}
++.wa-sr{width:1px;height:1px;clip-path:inset(50%);overflow:hidden;position:absolute;white-space:nowrap;}
++.wa-empty {padding:13px 8px}
++.wa-zero{padding:22px;}
++.wa-zero span{color:var(--accent);font:600 12px system-ui;letter-spacing:.2em}
++.wa-zero p{margin:16px 0;}
++@media(max-width:1020px){
++ .wa-workbench{grid-template-columns:190px minmax(0,1fr);gap:14px}
++ .wa-vault{padding-right:10px}
++ .wa-cover-copy{max-width:85%}
++ .wa-fates-head{align-items:flex-start}
++}
++@media(max-width:760px){
++ .wa-workbench{grid-template-columns:1fr}
++ .wa-wrap.panel{padding:18px}
++ .wa-vault{padding-right:0;border-right:none}
++ .wa-forest{max-height:220px;min-height:0}
++ .wa-crossing{padding:7px;gap:3px}
++}
++@media(max-width:485px){.wa-ops{align-items:flex-start}.wa-footer-deck{grid-template-columns:1fr}.wa-pair{grid-template-columns:1fr}.wa-crossing{grid-template-columns:1fr;gap:5px}.wa-crossing svg{display:none}.wa-cross-end{grid-template-columns:1fr 1fr}.wa-fates-head button{white-space:normal}}
++@media(prefers-reduced-motion:reduce){.wa-crossing path{animation:none}}
++
++.wa-comp-head h2 { color:var(--wa-ink); }
++.wa-separate { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid var(--wa-edge); }
++.wa-moment { padding:11px min(1.5vw,18px);min-width:0;min-height:97px;display:flex;flex-direction:column;justify-content:end;position:relative;
++ overflow-wrap:anywhere;background:linear-gradient(90deg,#221914e8,#2219147d),var(--wa-city,linear-gradient(130deg,#593c33,#262724)) center 46%/cover; }
++.wa-moment+div{background:linear-gradient(90deg,#10292de8,#11242c8e),var(--wa-city,linear-gradient(130deg,#1b494b,#26343c)) center 46%/cover;border-left:1px solid var(--wa-edge); }
++.wa-moment small{color:var(--wa-amber);font-size:10px;margin-bottom:2px}
++.wa-moment+div small{color:var(--wa-pool);}
++.wa-moment b{color:var(--wa-ink);font:650 clamp(17px,2vw,25px)/1.06 var(--wa-serif);letter-spacing:-.01em}
++.wa-moment span{color:var(--wa-mute);font-size:11.5px;margin-top:3px}
++
++.wa-cover-copy h2{color:var(--wa-ink)}
++.wa-shell:has(.wa-compare) .wa-intro h1{font-size:clamp(30px,3vw,51px)}
++.wa-shell:has(.wa-compare) .wa-intro{padding-bottom:11px}
++.wa-shell:has(.wa-compare) .wa-intro h1{margin-top:4px}
++.wa-shell:has(.wa-compare) .wa-workbench{padding-top:14px}
++@media(max-width:1500px){
++ .wa-wrap.panel{padding:16px clamp(16px,2.2vw,28px)}
++ .wa-intro{padding-bottom:12px}
++ .wa-intro h1{font-size:clamp(32px,3.5vw,48px);margin-top:5px}
++ .wa-workbench{padding-top:14px;gap:16px}
++ .wa-cover{min-height:153px}
++ .wa-cover-copy{padding-block:12px}
++ .wa-cover-copy h2{font-size:clamp(25px,3.48vw,49px)}
++ .wa-dmy{margin-top:10px}
++ .wa-facts{margin-top:9px;padding-block:5px 8px}
++ .wa-card{padding:11px;gap:6px}
++ .wa-crossing{min-height:110px;padding-block:7px}
++ .wa-comp-head{margin-bottom:5px}
++ .wa-comp-head h2{font-size:33px}
++ .wa-vectors{margin-top:6px}
++ .wa-fates-head{margin-block:8px 6px}
++ .wa-fates-head h3{font-size:20px}
++ .wa-compare-controls{padding-bottom:5px}
++ .wa-moment{min-height:80px}
++}
