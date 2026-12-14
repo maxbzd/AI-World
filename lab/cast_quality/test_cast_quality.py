@@ -9,7 +9,7 @@ from collections import Counter
 from copy import deepcopy
 from pathlib import Path
 
-from .cards import CITIES, LANGUAGES, ROOT, TURNS, Invalid, blank, materialize, put
+from .cards import CITIES, LANGUAGES, ROOT, TURNS, Invalid, blank, leaves, materialize, put
 from .compare import compare, paired, read_rows
 from .corpus import cases
 from .fixtures import example
@@ -116,6 +116,18 @@ class CardTests(unittest.TestCase):
                 result = altered("v01.text", {path: value})
                 self.assertFalse(result["schema"])
                 self.assertEqual((result["facts"], result["total"]), (0, 7))
+
+    def test_each_leaf_rejects_wrong_type_in_both_formats(self):
+        case = BATCH["v01.edit1"]
+        invalid = {str: 1, list: [7], int: False, float: False, bool: 1, type(None): False}
+        for key, value in leaves(case.before).items():
+            with self.subTest(key=key):
+                bad = invalid[type(value)]
+                patch = {"age": 35, key: bad}
+                card = snapshot(case)
+                put(card, key, bad)
+                for response in ({"card": card}, {"reply": "", "changes": patch}):
+                    self.assertFalse(evaluate(case, {"id": case.id, **response})["schema"])
 
     def test_missing_or_forged_nested_shape(self):
         for key in ("portrait", "traits", "body", "languages"):
