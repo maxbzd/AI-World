@@ -1,0 +1,20 @@
+Kyiv, 1 January 2019
+
+Map data © OpenStreetMap contributors. The OpenStreetMap-derived database
+in this directory is available under the Open Database License (ODbL) 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Extract provided by Geofabrik. The modified database is included as
+index.json and gzip-compressed JSON in places.bin and *_*.bin.
+Derived overview layers: panorama.png (land cover, heights, road classes),
+gzip-compressed skyline.bin (building proxies) and lights.bin (synthetic
+samples along mapped roads). The lights do not represent surveyed lamps.
+https://download.geofabrik.de/europe/ukraine/ukraine-190101.osm.pbf
+
+Elevation (relief.bin): Mapzen Terrain Tiles, Skadi, tile N50E030.
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Source data includes SRTM (NASA/JPL). Elevations are smoothed and resampled.
+
+shore.bin, pavement.bin and avenues.bin are derived from the above OpenStreetMap
+databases, licensed under ODbL 1.0. Vegetation placement is illustrative.
