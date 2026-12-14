@@ -1,0 +1,189 @@
+{
+  "protocol": {
+    "base": "4fa53a8ffa71eca72666850e529f683d3827ddec",
+    "registered_utc": "2026-12-14",
+    "generator": "core/examples/initiative_dataset.rs",
+    "pack": "72b2483360f80273",
+    "weeks": 78,
+    "horizon_weeks": 26,
+    "splits": {
+      "train": {
+        "seed": 9010001,
+        "worlds": 128,
+        "people": 16
+      },
+      "validation": {
+        "seed": 9010129,
+        "worlds": 32,
+        "people": 16
+      },
+      "test": {
+        "seed": 9010161,
+        "worlds": 48,
+        "people": 16
+      },
+      "transfer": {
+        "seed": 9010209,
+        "worlds": 48,
+        "people": 20
+      }
+    },
+    "candidates": [
+      "track",
+      "logistic",
+      "joint",
+      "network"
+    ],
+    "frozen": [
+      "v1_track",
+      "v1_logistic",
+      "v1_network"
+    ],
+    "bootstrap": {
+      "draws": 5000,
+      "seed": 90126
+    },
+    "log_loss_epsilon": 1e-12,
+    "calibration_bins": 10
+  },
+  "start_utc": "2026-12-14T13:16:06+00:00",
+  "end_utc": "2026-12-14T13:22:30+00:00",
+  "protocol_sha256": "3e77f9902499e7d25924621c1074189911565bd93f58b694fdb286a37ebfccfa",
+  "shard_worlds": 8,
+  "repetitions": 2,
+  "shards_sha256": {
+    "train-9010001.jsonl": "09853c3fcd47c3a5d9ff520ab53b3339b668b06b4e15e1f50aafc9dddaa8abdd",
+    "train-9010009.jsonl": "d9b226058eca97dee37f2e867e91acab82ca414211a9a82709e2b333fc914ee4",
+    "train-9010017.jsonl": "252fe7d09b734e2368cad52e167df22d355cf7d70a38830ae8c2a4b849abe3ce",
+    "train-9010025.jsonl": "2dbf730d717e277087902ab0d96f5bd068774a66da1f707b58d3055e4e9fb3a7",
+    "train-9010033.jsonl": "1d34744e7487a25a7aaa9e4a213799698e6888012ed21b0335e04e9875211e30",
+    "train-9010041.jsonl": "6152eda3ba68c8a386861fae7ccbd94bdb868000d86533000fd66798b7a2b1e2",
+    "train-9010049.jsonl": "fbc1c22ac398010ae30537c50b5558fe9ee94c7d406c8b32c024f972c63089c5",
+    "train-9010057.jsonl": "ee88f2e4c047ff4f666f90ea001c542abd7d3588f462299d12362f00a2924af3",
+    "train-9010065.jsonl": "fc480d2f5f34b650f25e48d735ff3929115f895d8b10b49e3b218586903d0de1",
+    "train-9010073.jsonl": "7d80a67df4c7a768bea16d26cd4b4ae0d658eea7acff9131bec547a64f15a084",
+    "train-9010081.jsonl": "01758d4dd373d0fb2e7c179da31ea44cf26a8372c73402b7aa66f565c5d3064e",
+    "train-9010089.jsonl": "b078ac572338fcda775d9fde651999846191748a2eb5b1cc05418db36ea56c8d",
+    "train-9010097.jsonl": "8ee388fa835f55123adddfa12bfd96168d0d9d8d2bb0612db752457e550b0254",
+    "train-9010105.jsonl": "34d802707c595d490e24302d93ed8edf9e8778c777689f73b0ab8b2c311761ee",
+    "train-9010113.jsonl": "50f100e6c4272936d935ed9cd4dd3e5cc9698b5be4d2c5b987a9dbbc32736dab",
+    "train-9010121.jsonl": "0b6439a8db7ae6a9a571b0864a38e991b5ea2caea1ac29a7be16492069703225",
+    "validation-9010129.jsonl": "7fa2c98d4bea873e485653aabfb651a7ec47e1273dcd27732c214bb23b80b36a",
+    "validation-9010137.jsonl": "2105acdf8822150f1706b402ac0570d24b24112da584776d84c9abe11f68a98d",
+    "validation-9010145.jsonl": "cebfeb92e8ea8948a93dffff3e74082a0fcc16ee5ddb81ff1c95d3840219d515",
+    "validation-9010153.jsonl": "e1b27bc00915b63d92d1d2a26b4bb7e7b9927c54ea718e2378ae14e862ec2fd2",
+    "test-9010161.jsonl": "771c8fab0956ec24115927bd42688cd949dcb16e819c297cc0c9f30b1f7b472e",
+    "test-9010169.jsonl": "4cf2bab96100c6d50fc7bcd9854423ca4ecb2d316d0a92643f87592f306ff2e4",
+    "test-9010177.jsonl": "cff289f08825d66aabfcd141df6d6b88f96edc86183153e2cfa5b19b7e60997e",
+    "test-9010185.jsonl": "7940e18e4e28a88c9e408aecca79893c4d1977a0f0d0c8d0c5bbefd4498dae3a",
+    "test-9010193.jsonl": "4253c2914023898b37955d6ff6daab65442c4253be66b8b9a9b1ccdb92d59b38",
+    "test-9010201.jsonl": "843b7a8ec1396132a265d0da61065db24a5d262267de286eda232d982c3202cd",
+    "transfer-9010209.jsonl": "a1f5704bf9832b70a41a7df29ce2dc50b4b2b9f191bf15cb0292b4d8aafc275a",
+    "transfer-9010217.jsonl": "adf1d331214a4eb425890b8a85a58abb03a17da0a8f5b3c8db99dd9ee4f61987",
+    "transfer-9010225.jsonl": "757f5de6261f1d779d2092a07d00fb5123aa90fdfe5031577d62009fb301bd9d",
+    "transfer-9010233.jsonl": "2d306d0de6b9a119603b1673c0f819eac56596c4ded11a45890c6608eefd6066",
+    "transfer-9010241.jsonl": "3191e9d851d831d1492ba2acb33b16d8f9da694e141c1377295313c73e966b49",
+    "transfer-9010249.jsonl": "5127b69757e0b142006d1ab483bb6984e2ed97f437512b8ad30f2f800745c49f"
+  },
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "binary_sha256": "a28bc4feefddf7462216ad7040d144036e2870cb27b6e4bbe8e782d6815b5a4d",
+  "engine_fnv1a": "b3f1d1f877e4e9c4",
+  "generator_fnv1a": "7563ed852fab9616",
+  "pack": "72b2483360f80273",
+  "weeks": 78,
+  "horizon_weeks": 26,
+  "counts": {
+    "train": {
+      "first": 9010001,
+      "last": 9010128,
+      "worlds": 128,
+      "accepted": 3619,
+      "complete": 2572,
+      "censored": 1047,
+      "published": 1814,
+      "adopted": 1730,
+      "stopped": 439,
+      "positive_net": 177
+    },
+    "validation": {
+      "first": 9010129,
+      "last": 9010160,
+      "worlds": 32,
+      "accepted": 915,
+      "complete": 642,
+      "censored": 273,
+      "published": 440,
+      "adopted": 421,
+      "stopped": 110,
+      "positive_net": 35
+    },
+    "test": {
+      "first": 9010161,
+      "last": 9010208,
+      "worlds": 48,
+      "accepted": 1361,
+      "complete": 967,
+      "censored": 394,
+      "published": 701,
+      "adopted": 674,
+      "stopped": 151,
+      "positive_net": 62
+    },
+    "transfer": {
+      "first": 9010209,
+      "last": 9010256,
+      "worlds": 48,
+      "accepted": 1701,
+      "complete": 1207,
+      "censored": 494,
+      "published": 867,
+      "adopted": 838,
+      "stopped": 197,
+      "positive_net": 80
+    }
+  },
+  "rules": {
+    "cohort": "accepted Propose with full 26-week follow-up; both unconditional",
+    "unit": "one row per proposal; split and bootstrap whole worlds",
+    "selection": "min validation mean Brier, mean log loss, then candidate order",
+    "details": "lab/initiatives/v2/protocol.md"
+  },
+  "evaluated_utc": "2026-12-14T13:22:38+00:00",
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "sklearn": "1.8.0",
+  "checkout": "9bafae4be8c7998e995834f56921c0ff8bacb7e0",
+  "source_sha256": {
+    "lab/initiatives/train.py": "00daf1e65ef6d9e54140c733aaa202d975fe393e709f73bc3080b8c5b637e88e",
+    "lab/initiatives/weights.json": "aa7c4cd07de19e48fa42dc2400800adcdd405aef4cb109d39be10325999847c4",
+    "core/examples/initiative_dataset.rs": "8b4f13ea0c5ea7d7da358ae438a3e67a9c3f3dc55cd07856eef6ac7d72ce32f4",
+    "Cargo.lock": "c7c50f2c0399b1e374344249ea27868a9d26fadce6afe0adcb703250db4789fb",
+    "Cargo.toml": "84529d61978c20a2e5579c0a814469620d442b6391860974b1652dc80e0718b7",
+    "core/Cargo.toml": "83262194045812c38bbbb5300a46fdf40d9d54239938a865b055d937700b5a1d",
+    "data/initiative-needs/needs.jsonl": "01638e026ecd092f016f7c2544735240cc61e1d0feaa769aa7e75ed5619028cc",
+    "lab/study-v1.json": "9b1268e95dc11204583ac908e3f0b12bbbb42186faa2900ac330015a0c954cf7",
+    "data/world/migration.toml": "945b1a0d40d00bbae95dfbb26299980653cf4b38e387faf5b791e7cabf99d6cd",
+    "data/world/start_cities.toml": "a3733fe859c0e9092651b9791af20361da63f52a90565226212c91ca0d803655",
+    "data/world/kyiv-2019/assets.toml": "e97d00043fad9d1fb45682545b8a71eac45eae72c5b05acac50463ad7301acae",
+    "data/world/kyiv-2019/business.toml": "205e64dd509ed59c3073d2dbc5b3a100c4ae34fef7b1788dc7af6382698ccea9",
+    "data/world/kyiv-2019/catalog.toml": "6374a4dad5b14cc0b91854c4ab55d9e4a80ac07940dc3eeb70d4a6b0a27b1aa8",
+    "data/world/kyiv-2019/city_catalog.json": "772d7e90bc6f39c5198e4da92e89d1c486efa37ab1c423f24fb04889b25c1887",
+    "data/world/kyiv-2019/consumption.toml": "ff17dafc64691320346b6cd1dff75b8114d020c9f67f68129a075f43593abe79",
+    "data/world/kyiv-2019/professions.toml": "7d27679c2551b6946b6dbab9bfea6c34e25d39116247ab7511c15a98e5a12262",
+    "data/world/kyiv-2019/taxonomy.toml": "495d1d4a55ca22a68b4c33b715f141b38c72c551d3721619ba986d0419057aab",
+    "data/world/kyiv-2019/world.toml": "8e937e56e9098514ecfab4ebd3fbe8d61bc06c96a3dca508be968032aad47109",
+    "lab/initiatives/v2/protocol.md": "981b240b86a014ef0d47a577c3781aa10a46b7480beb182b67ed51e2a06588de",
+    "lab/initiatives/v2/generate.py": "6cc6fa99c8dc92ab8c23a9d88a5ad249a639fe773fcd7ca362e3542bd55f7571",
+    "lab/initiatives/v2/experiment.py": "5e538847e919dc5624a37fad661b5fdf003a78ca9893c03eba25e06d9a3a9717",
+    "lab/initiatives/v2/infer.py": "ad7673f482ffe6af970f11f8dd73298a7bc8b80be9b2453e5202d98839d7e1a3"
+  },
+  "result_sha256": {
+    "weights.json": "57bbb49d3988cb86e2c3e03f24f8f4141d9c707888663915b2a30fb4da431b38",
+    "validation.json": "1c1a761a7b5551815be1ee0464da78559725c7cd1d034308f9dd39af39e3ccde",
+    "evaluation.json": "5e4578d2cec6f5be1be8bf018a60742ecf71541987f1711f877c12a197a90b05",
+    "fixtures.json": "00bc86eef80f6dedbb6855bb6d22925a24ea5aa130933b12d18fe8e26da9fd87"
+  }
+}

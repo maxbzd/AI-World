@@ -223,14 +223,46 @@ class ModelTests(unittest.TestCase):
 
 
 class ExportTests(unittest.TestCase):
+    def test_published_report_denominators_and_calibration(self):
+        report = json.loads((ex.HERE / "evaluation.json").read_text())
+        counts = json.loads((ex.HERE / "manifest.json").read_text())["counts"]
+        validation = json.loads((ex.HERE / "validation.json").read_text())
+        best = validation["selected"]
+        for ref, passed in report["passes_vs"].items():
+            self.assertEqual(ex.passes(report, best, ref), passed)
+        for part in ("test", "transfer"):
+            all_rows = report[part]["overall"]
+            groups = report[part]["groups"]
+            n = all_rows["n"]
+            self.assertEqual(n, counts[part]["complete"])
+            self.assertEqual(n, sum(groups[k]["n"] for k in FEATURES[:4]))
+            self.assertEqual(n, groups["rare"]["n"] + groups["common"]["n"])
+            for key in TARGETS:
+                self.assertEqual(all_rows[key]["successes"], counts[part][key])
+                self.assertAlmostEqual(all_rows[key]["rate"], counts[part][key] / n)
+                for method in ex.CANDIDATES + ex.PROTOCOL["frozen"]:
+                    rec = all_rows[key][method]
+                    bins = rec["bins"]
+                    self.assertEqual(sum(b["n"] for b in bins), n)
+                    observed = sum(b["n"] * b["rate"] for b in bins)
+                    self.assertAlmostEqual(observed, counts[part][key])
+                    ece = sum(b["n"] * abs(b["p"] - b["rate"]) for b in bins) / n
+                    self.assertAlmostEqual(ece, rec["ece"])
+                    p = all_rows["published"][method]["predicted"]
+                    a = all_rows["adopted"][method]["predicted"]
+                    checked(p, a)
+
     def test_exported_pairs_and_checksums(self):
         def read(name):
             return json.loads((ex.HERE / name).read_text())
 
         manifest = read("manifest.json")
         self.assertEqual(generate.sha(ex.HERE / "protocol.json"), manifest["protocol_sha256"])
+        # Future merges may change the engine and city packs. Only the full
+        # reproduction, not this fixture test, requires the historical checkout.
         for name, digest in manifest["source_sha256"].items():
-            self.assertEqual(generate.sha(Path(name)), digest)
+            if name.startswith("lab/initiatives/v2/"):
+                self.assertEqual(generate.sha(Path(name)), digest)
         for name, digest in manifest["result_sha256"].items():
             self.assertEqual(generate.sha(ex.HERE / name), digest)
         model = read("weights.json")
