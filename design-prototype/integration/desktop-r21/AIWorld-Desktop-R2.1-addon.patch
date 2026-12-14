@@ -1,0 +1,901 @@
+diff --git a/viewer/app/css/pages.css b/viewer/app/css/pages.css
+index bd0adf671ca854b8094482099af8daa0874dca26..1ce13bf041f6d81feca2e7c9116b506cc6657835 100644
+--- a/viewer/app/css/pages.css
++++ b/viewer/app/css/pages.css
+@@ -291,37 +291,98 @@
+ .lv-stat { display: flex; align-items: center; gap: var(--s-5); margin: var(--s-3) 0; }
+ .lv-stat .legend { flex-direction: column; align-items: flex-start; gap: 6px; }
+ 
+-/* планета */
+-.planet { position: relative; height: 100%; min-height: 520px; overflow: hidden; background: #04060b; border-radius: var(--r-3, 12px); }
+-.planet-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+-.planet-cv:active { cursor: grabbing; }
+-.planet-hud { position: absolute; top: 14px; right: 14px; bottom: 14px; width: 300px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+-.planet-title { pointer-events: auto; background: rgba(14,17,23,.72); backdrop-filter: blur(10px); border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+-.planet-title b { font-family: var(--font-display); font-size: 18px; letter-spacing: .02em; }
+-.planet-title span { color: var(--text-2); font-size: 12px; }
+-.planet-list { pointer-events: auto; flex: 1; min-height: 0; overflow: auto; background: rgba(14,17,23,.72); backdrop-filter: blur(10px); border: 1px solid var(--line-2); border-radius: 12px; padding: 6px; }
+-.pl-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; background: transparent; color: var(--text); border-radius: 8px; cursor: pointer; text-align: left; font: inherit; }
+-.pl-row:hover { background: var(--bg-3); }
+-.pl-row.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line); }
+-.pl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--info); box-shadow: 0 0 8px var(--info); flex: none; }
+-.pl-dot.home { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+-.pl-nm { flex: 1; display: flex; flex-direction: column; font-size: 13px; line-height: 1.2; }
+-.pl-nm small { color: var(--text-3); font-size: 11px; }
+-.pl-row b { font-variant-numeric: tabular-nums; font-size: 13px; }
+-.planet-card { position: absolute; left: 18px; bottom: 18px; width: 320px; background: rgba(14,17,23,.82); backdrop-filter: blur(12px); border: 1px solid var(--accent-line); border-radius: 14px; padding: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+-.pc-h { display: flex; align-items: baseline; gap: 8px; }
+-.pc-h b { font-family: var(--font-display); font-size: 20px; }
+-.pc-h span { color: var(--text-2); font-size: 12px; flex: 1; }
+-.pc-x { border: 0; background: transparent; color: var(--text-2); font-size: 20px; cursor: pointer; line-height: 1; }
+-.pc-k { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+-.pc-k div { display: flex; flex-direction: column; }
+-.pc-k b { font-size: 18px; font-variant-numeric: tabular-nums; }
+-.pc-k small { color: var(--text-3); font-size: 11px; }
+-.pc-p { color: var(--text-2); font-size: 12px; margin-bottom: 10px; }
+-.pc-b { display: flex; gap: 8px; }
+-.planet-tip { position: absolute; pointer-events: none; background: rgba(14,17,23,.92); border: 1px solid var(--line-3); border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+-.planet-hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); color: var(--text-3); font-size: 11.5px; pointer-events: none; }
+-@media (max-width: 900px) { .planet-hud { width: 220px; } .planet-card { width: 260px; } }
++/* Планета: цвет отмечает выбор, размер — число жителей. */
++.planet {
++  --pl-rim:clamp(17px,2.35vw,44px);
++  --pl-side:clamp(280px,22vw,336px);
++  position:relative; height:100%; overflow:hidden; background:#0b0d1a;
++}
++.planet-cv { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:none }
++.planet-cv:active { cursor:grabbing }
++.planet-title {
++  position:absolute; left:var(--pl-rim); top:var(--pl-rim); pointer-events:none;
++  text-shadow:0 1px 5px #070912,0 1px 10px #070912;
++}
++.planet-title h1 { font:700 clamp(32px,3.05vw,54px)/1.06 var(--serif,Georgia,serif); letter-spacing:-.032em; margin:0 }
++.planet-title span { display:block; color:var(--text-2); font-size:14px; margin-top:7px; font-variant-numeric:tabular-nums; }
++.planet-hint { margin-top:13px; color:#b8c9df; font-size:12px; line-height:1.62; }
++.planet-hud {
++  position:absolute; top:var(--pl-rim); right:var(--pl-rim); width:var(--pl-side);
++  max-height:calc(100% - 2 * var(--pl-rim)); display:flex; flex-direction:column;
++  border:1px solid var(--line-2); border-radius:18px;
++  background:linear-gradient(165deg,#3430499c,transparent 80%),#0e1021d9; backdrop-filter:blur(12px);
++  box-shadow:0 12px 48px #05081736;
++}
++.pl-head { display:flex; justify-content:space-between; align-items:baseline; margin:0 18px; padding:14px 0 11px; border-bottom:1px solid var(--line-2); }
++.pl-head b { font:700 23px/1.2 var(--serif,Georgia,serif); letter-spacing:-.015em; }
++.pl-head small { color:var(--text-3); font-size:12px; }
++.planet-list { flex:1 1 auto; min-height:0; overflow:auto; padding:8px; }
++.pl-row {
++  display:flex; align-items:center; gap:12px; width:100%; padding:8px 11px;
++  border:0; background:transparent; color:var(--text); border-radius:10px;
++  cursor:pointer; text-align:left; font:inherit; transition:background-color var(--t-fast);
++}
++.pl-row:hover { background:#c8d8ff10; }
++.pl-row.on { background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent-line); }
++.pl-row:focus-visible { outline-offset:-1px; }
++.pl-dot { width:7px; height:7px; border-radius:50%; background:#9ddafa; box-shadow:0 0 7px #90ccee5c; flex:none; }
++.pl-row.on .pl-dot { background:var(--accent); box-shadow:0 0 0 3px #ffcc7933,0 0 10px #ffcc7990; }
++.pl-nm { flex:1; display:flex; flex-direction:column; gap:2px; font-size:14px; line-height:1.2; }
++.pl-nm small { color:var(--text-3); font-size:12px; }
++.pl-row b { font-variant-numeric:tabular-nums; font-size:15px; min-width:2.1ch; text-align:right; }
++.pl-row.on :is(.pl-nm,b) { color:var(--accent-hi); }
++.pl-model { font:650 11px/1.35 var(--font-display); letter-spacing:.045em; color:#a5d8fa; }
++.planet .planet-card {
++  position:absolute; left:var(--pl-rim); bottom:var(--pl-rim);
++  width:clamp(295px,23vw,364px); max-height:calc(100% - 2 * var(--pl-rim)); overflow:auto;
++  background:linear-gradient(165deg,#41304394,transparent 85%),#111323eb;
++  backdrop-filter:blur(14px); border:1px solid #ffce893f; border-radius:18px;
++  padding:16px 18px 18px; box-shadow:0 12px 40px #05071d47;
++}
++.planet .pc-h { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
++.planet .pc-h b { font:700 27px/1.12 var(--serif,Georgia,serif); color:var(--accent-hi); letter-spacing:-.02em; }
++.planet .pc-h span { color:var(--text-2); font-size:12px; flex:1; }
++.planet .pc-x { width:28px; height:28px; border-radius:50%; border:0; background:transparent; color:var(--text-2); font-size:22px; cursor:pointer; line-height:1; }
++.pc-x:hover { background:var(--bg-3); color:var(--text); }
++.pc-k { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0; }
++.pc-k div { display:flex; flex-direction:column; }
++.pc-k b { font-size:19px; font-variant-numeric:tabular-nums; }
++.pc-k small { color:var(--text-3); font-size:12px; }
++.pc-p { color:var(--text-2); font-size:12px; line-height:1.47; margin-bottom:14px; }
++.pc-b { display:flex; gap:8px; flex-wrap:wrap; }
++.pc-b .btn { flex:1 0 auto; }
++.pc-b [data-go="world"] { background:var(--accent); color:var(--text-inv,#1d192e); border-color:var(--accent); font-weight:700; }
++.pc-b [data-go="world"]:hover { background:var(--accent-hi); }
++.planet-tip { position:absolute; pointer-events:none; background:#101023f2; border:1px solid var(--line-3); border-radius:8px; padding:6px 10px; font-size:12px; white-space:nowrap; }
++@media (max-width:1150px), (max-height:725px) {
++  .planet { --pl-rim:16px; --pl-side:266px; }
++  .planet-title h1 { font-size:32px; }
++  .planet-hint { margin-top:8px; }
++  .pl-row { padding:6px 10px; }
++  .planet .planet-card { width:272px; padding:13px 14px 14px; }
++  .planet .pc-h b { font-size:24px; }
++  .pc-k { gap:8px; margin:10px 0; }
++  .pc-k small { font-size:11px; }
++  .pc-p { margin-bottom:10px; }
++}
++@media (max-width:900px) {
++  .planet { --pl-side:210px; --pl-rim:10px; }
++  .pl-row { gap:8px; padding:6px; }
++  .pl-nm { font-size:12px; }
++  .pl-nm small,.pl-model { font-size:10px; }
++  .planet .planet-card { width:244px; }
++}
++@media (max-height:575px) { .planet-hint { display:none; } }
++.planet-key { display:grid; gap:7px; margin-top:23px; font-size:13px; color:var(--text-2); }
++.planet-key div { display:flex; align-items:center; gap:10px; }
++.planet-key :is(i,b) { width:22px; text-align:center; font-size:12px; color:#a5d8fa; }
++.planet-key i { display:flex; gap:4px; align-items:center; justify-content:center; }
++.planet-key i::before,.planet-key i::after { content:''; width:5px; height:5px; border-radius:50%; background:#a8e2ff; }
++.planet-key i::after { width:10px; height:10px; }
++.planet-hint { padding-top:13px; border-top:1px solid var(--line-2); margin-top:18px; }
++@media (max-height:710px) { .planet-key { margin-top:13px; gap:5px; } .planet-hint { margin-top:9px; padding-top:8px; } }
++@media (max-height:635px) { .planet-hint { display:none; } }
++@media (max-height:565px) { .planet-key { display:none; } }
+ 
+ /* Shared surfaces, focus states and the city navigator */
+ :root{--bg-0:#0a0f14;--bg-1:#0e151c;--bg-2:#141d26;--bg-3:#1c2833;--bg-4:#25323f;--text-2:#b0beca;--text-3:#90a2b1;--accent:#f3b35b;--accent-hi:#ffcd84;--line:#d5eaff16}
+diff --git a/viewer/app/desktop.css b/viewer/app/desktop.css
+index 110819cb84e768602b97eb3e3c2cf832fa519ccf..662f90bc9cc691ce4dc5ee2b5bbca355c7ef5894 100644
+--- a/viewer/app/desktop.css
++++ b/viewer/app/desktop.css
+@@ -211,3 +211,37 @@ body.sb-collapsed #play-menu .nav a { min-height:37px }
+   .desktop-play .set-grid { grid-template-columns:1fr }
+   .desktop-play .news-side { max-height:none }
+ }
++
++/* Лента итогов: меняет размер области просмотра, но не накрывает её и нижние вкладки. */
++.desktop-play #toasts { bottom:calc(var(--dock-h) + 12px) }
++.desktop-play :is(#main, .drawer) > #toasts {
++  position:static; z-index:auto; flex:none; margin:0 var(--rim); gap:0; align-items:stretch;
++  max-height:calc(3 * var(--s-5)); overflow:auto; overscroll-behavior:contain;
++  scrollbar-width:thin; pointer-events:auto;
++}
++@media (min-height:820px) {
++  .desktop-play :is(#main, .drawer) > #toasts { max-height:calc(5 * var(--s-5)) }
++}
++.desktop-play .drawer > #toasts:not(:empty) { margin:0 12px; border-top:1px solid var(--line-2) }
++/* У полноэкранных таблиц уже есть отступ 24px: отдаём его первой строке без сдвига данных. */
++.desktop-play #main:has(> #toasts:not(:empty)) .page.fit { padding-bottom:0 }
++.desktop-play :is(#main, .drawer) > #toasts .toast {
++  --signal:var(--info); flex:none; justify-content:center; align-items:center;
++  gap:8px; min-width:0; max-width:none; min-height:var(--s-5); padding:0 6px;
++  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--signal) 7%,transparent),transparent);
++  border:none; border-radius:0; box-shadow:none; animation:receipt-in var(--t) var(--ease);
++  font-size:13px; line-height:1.4; overflow-wrap:anywhere;
++}
++.desktop-play :is(#main, .drawer) > #toasts .toast.success { --signal:var(--pos) }
++.desktop-play :is(#main, .drawer) > #toasts .toast.error { --signal:var(--neg) }
++.desktop-play :is(#main, .drawer) > #toasts .toast.out { transform:none; pointer-events:none }
++.desktop-play :is(#main, .drawer) > #toasts .t-ico { width:16px; height:16px; align-self:flex-start; margin:4px 0 0 }
++.desktop-play :is(#main, .drawer) > #toasts .t-body {
++  flex:0 1 auto; display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:0 12px;
++}
++.desktop-play :is(#main, .drawer) > #toasts .t-title { color:var(--signal) }
++.desktop-play :is(#main, .drawer) > #toasts .t-msg { font-size:inherit; margin:0 }
++.desktop-play :is(#main, .drawer) > #toasts .t-x {
++  position:sticky; top:0; align-self:flex-start; width:26px; height:24px; outline-offset:-2px;
++}
++@keyframes receipt-in { from { opacity:0; clip-path:inset(0 34% round 10px) } to { clip-path:inset(0) } }
+diff --git a/viewer/app/pages/people.js b/viewer/app/pages/people.js
+index 83d8c5dce07044795b02087f1e9ce48e92a7715d..f8861de7e76dd3da5188a4b493cbd17b366216a9 100644
+--- a/viewer/app/pages/people.js
++++ b/viewer/app/pages/people.js
+@@ -2,6 +2,7 @@ import { societyFilters } from '../ui/resident-society.js';
+ // ЛЮДИ: поиск, фильтры, сортировка; таблица (виртуализированная) и карточки.
+ import { esc, nf, uahc, count, plural, ls, debounce, fuzzyScore } from '../core/util.js';
+ import { R } from '../core/store.js';
++import { lifeTerms } from '../ui/resident-terms.js';
+ import { cityName, distName, profName, profOf, avatar } from '../core/dict.js';
+ import { pageHead, emptyState, errorBox, skeletonRows, createPage } from '../ui/kit.js';
+ import { icon } from '../ui/icons.js';
+@@ -49,7 +50,7 @@ export default function mount(host) {
+     { key: 'mood', label: 'Настроение', width: 150, sort: x => x.mood, render: x => `<span class="mood-cell"><span class="meter" style="--v:${x.mood};--c:${moodColor(x.mood)}"><i></i></span><b class="num">${Math.round(x.mood)}</b></span>` },
+     { key: 'followers', label: 'Подписчики', width: 120, align: 'r', sort: x => x.followers, render: x => `<span class="num">${nf(x.followers)}</span>` },
+     { key: 'ties', label: 'Связи', width: 84, align: 'r', sort: x => x.ties, render: x => `<span class="num">${x.ties}</span>` },
+-    { key: 'status', label: 'Статус', width: 104, align: 'c', sort: x => (x.alive ? 1 : 0), render: x => x.alive ? '<span class="chip pos">жив</span>' : '<span class="chip">умер</span>' },
++    { key: 'status', label: 'Статус', width: 104, align: 'c', sort: x => (x.alive ? 1 : 0), render: x => x.alive ? `<span class="chip pos">${lifeTerms(x.r).alive}</span>` : `<span class="chip">${lifeTerms(x.r).dead}</span>` },
+   ];
+ 
+   function shell() {
+diff --git a/viewer/app/pages/planet.js b/viewer/app/pages/planet.js
+index 2d29b599cd982068c5b3570880800a3721645bf5..0deef7e5ff6dab72f1eb741ea07fa2df9e4f4213 100644
+--- a/viewer/app/pages/planet.js
++++ b/viewer/app/pages/planet.js
+@@ -1,5 +1,5 @@
+ // ПЛАНЕТА: вращающийся глобус с городами мира. Точки городов растут с числом жителей,
+-// дуги показывают, кто живёт вдали от родины. Земля — из растра 2° (land.js).
++// дуги связывают гражданство и город проживания. Земля — из растра 2° (land.js).
+ import { esc, nf, plural, ls } from '../core/util.js';
+ import { bus, R } from '../core/store.js';
+ import { cityName, countryName, profName } from '../core/dict.js';
+@@ -68,14 +68,21 @@ let priorCamera;
+ export default function mount(host) {
+   const page = createPage(host, { fill: true });
+   host.innerHTML = `<div class="planet">
+-    <canvas class="planet-cv"></canvas>
++    <canvas class="planet-cv" role="img" aria-label="Глобус. Чем крупнее точка, тем больше жителей. Все города доступны в списке."></canvas>
++    <div class="planet-title">
++      <h1>Планета</h1><span id="pl-sub"></span>
++      <div class="planet-key">
++        <div><i aria-hidden="true"></i>Число жителей</div>
++        <div id="pl-has-3d" hidden><b>3D</b>Есть модель города</div>
++      </div>
++      <div class="planet-hint">Тяните, чтобы повернуть<br>Масштаб — колёсиком мыши</div>
++    </div>
+     <div class="planet-hud">
+-      <div class="planet-title"><b>Планета</b><span id="pl-sub"></span></div>
+-      <div class="planet-list" id="pl-list"></div>
++      <div class="pl-head"><b>Города</b><small>Жители</small></div>
++      <div class="planet-list" id="pl-list" role="group" aria-label="Города мира"></div>
+     </div>
+     <div class="planet-card" id="pl-card" hidden></div>
+     <div class="planet-tip" id="pl-tip" hidden></div>
+-    <div class="planet-hint">Тяни, чтобы вращать · колесо — масштаб · клик по городу — подробности</div>
+   </div>`;
+   const root = host.querySelector('.planet'), cv = host.querySelector('.planet-cv'), ctx = cv.getContext('2d');
+   const listEl = host.querySelector('#pl-list'), cardEl = host.querySelector('#pl-card'), tipEl = host.querySelector('#pl-tip'), subEl = host.querySelector('#pl-sub');
+@@ -88,6 +95,13 @@ export default function mount(host) {
+   const centreOn = id => [GEO[id][1] * RAD, GEO[id][0] * RAD];
+   const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+   const still = () => media?.matches || document.body.classList.contains('no-motion');
++  function rememberCardFocus() {
++    const active = document.activeElement;
++    if (!cardEl.contains(active)) return;
++    if (active.matches('.pc-x')) focusGoal = 'close';
++    else if (active.hasAttribute('data-check-city')) focusGoal = 'world';
++    else if (active.dataset.go) focusGoal = active.dataset.go;
++  }
+   function focusAction() {
+     if (!focusGoal || !sel || route.r != null || route.c != null) return;
+     const current = document.activeElement;
+@@ -96,8 +110,9 @@ export default function mount(host) {
+       return;
+     }
+     const pending = !catalogue && !catalogError && focusGoal === 'world';
++    const selector = focusGoal === 'close' ? '.pc-x' : '[data-go="' + focusGoal + '"]';
+     const destination = cardEl.hidden || pending ? listEl.querySelector('.pl-row.on') :
+-      cardEl.querySelector('[data-go="' + focusGoal + '"]') || cardEl.querySelector('[data-go=people]');
++      cardEl.querySelector(selector) || cardEl.querySelector('[data-check-city]') || cardEl.querySelector('[data-go=people]');
+     if (destination) {
+       destination.focus({preventScroll:true});
+       if (!pending) focusGoal = null;
+@@ -109,6 +124,7 @@ export default function mount(host) {
+     const next = Object.hasOwn(GEO, city) ? city : null;
+     if (sel === next) return;
+     sel = next;
++    slots.clear();
+     target = null;
+     if (sel && priorCamera?.city === sel) {
+       ({ rotLon, rotLat, zoom } = priorCamera);
+@@ -129,25 +145,176 @@ export default function mount(host) {
+     try { catalogue = await readModels(); } catch { catalogError = true; }
+     if (!alive) return;
+     // Ответ каталога может прийти ПОСЛЕ восстановления карточки при «Назад».
+-    const current = document.activeElement;
+-    if (cardEl.contains(current)) {
+-      if (current.dataset.go) focusGoal = current.dataset.go;
+-      else if (current.hasAttribute('data-check-city')) focusGoal = 'world';
+-    }
++    rememberCardFocus();
++    renderModels();
+     renderCard();
+     focusAction();
+   }
+   const stars = Array.from({ length: 160 }, (_, i) => [((i * 7919) % 1000) / 1000, ((i * 104729) % 1000) / 1000, 0.3 + ((i * 31) % 10) / 14]);
+ 
++  // Reserve the real HUD and every projected dot before placing any names.
++  // Only labels move. Drop a secondary name if it cannot fit; its dot and row stay active.
++  let blocked = [], mapRoom = 0;
++  const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
++  const panels = [...root.querySelectorAll('.planet-title,.planet-hud,.planet-card')];
++  const slots = new Map(), widths = new Map();
++  function measurePanels() {
++    const base = root.getBoundingClientRect();
++    blocked = panels.filter(el => !el.hidden).map(el => {
++      const r = el.getBoundingClientRect();
++      return {x:r.left-base.left, y:r.top-base.top, w:r.width, h:r.height};
++    });
++    // The hemispheres get equal margins, with the right directory and left
++    // card kept clear at the default zoom, even before a city is chosen.
++    const sidebar = root.querySelector('.planet-hud').getBoundingClientRect();
++    mapRoom = Math.max(180, sidebar.left-base.left-W/2-34);
++    slots.clear();
++  }
++  const panelSize = new ResizeObserver(measurePanels);
++  for (const panel of panels) panelSize.observe(panel);
++  page.cleanup(() => panelSize.disconnect());
++  const overlaps = (a,b,gap=4) => a.x < b.x+b.w+gap && b.x < a.x+a.w+gap &&
++    a.y < b.y+b.h+gap && b.y < a.y+a.h+gap;
++  const contains = (r,x,y) => x>=r.x && y>=r.y && x<=r.x+r.w && y<=r.y+r.h;
++  // Clip the leader itself, not its bounding box. A diagonal can pass beside
++  // another label even if their bounding boxes intersect in a crowded region.
++  function cuts(line,box) {
++    const {x,y,u,v}=line;
++    let lo=0,hi=1;
++    for(const [start,delta,min,max] of [
++      [x,u-x,box.x-2,box.x+box.w+2],
++      [y,v-y,box.y-2,box.y+box.h+2],
++    ]){
++      if(!delta){if(start<min || start>max)return false;continue;}
++      const a=(min-start)/delta, b=(max-start)/delta;
++      lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));
++      if(hi<lo)return false;
++    }
++    return true;
++  }
++  const directions = [[0,-1],[1,0],[-1,0],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]];
++
++  function labels(points) {
++    const occupied = blocked.concat(points.map(p => {
++      const d=p.r+5;
++      return {x:p.x-d,y:p.y-d,w:d*2,h:d*2};
++    }));
++    const result = [];
++    for (const point of points) {
++      const {c,x,y,r,on} = point;
++      if (blocked.some(b=>contains(b,x,y))) continue;
++      const name = cityName(c.id);
++      const font = on ? '700 14px system-ui,sans-serif' : '600 12px system-ui,sans-serif';
++      const key = name+font;
++      if (!widths.has(key)) {
++        ctx.font=font;
++        widths.set(key,Math.ceil(ctx.measureText(name).width));
++      }
++      const h=on?30:22, w=widths.get(key)+(on?24:14);
++      const preferred = on ? [0,3,1,2,4,5,6,7] : [1,2,0,3,4,5,6,7];
++      const previous = slots.get(c.id);
++      const trySlots = previous===undefined ? preferred : [previous,...preferred.filter(k=>k!==previous)];
++      let done=false;
++      for (const extra of [0,22,46,68]) {
++        for (const slot of trySlots) {
++          const [dx,dy]=directions[slot];
++          const d=(on?28:17)+r+extra;
++          const a=Math.round(x+dx*(d+w/2)-w/2);
++          const b=Math.round(y+dy*(d+h/2)-h/2);
++          const box={x:a,y:b,w,h};
++          if (a<8 || b<8 || a+w>W-8 || b+h>H-8 || occupied.some(q=>overlaps(q,box))) continue;
++          const tx=clamp(x,a+h/2,a+w-h/2), ty=b+h/2;
++          const k=h*.5/Math.hypot(tx-x,ty-y);
++          const u=tx+(x-tx)*k, v=ty+(y-ty)*k;
++          const trace={x,y,u,v};
++          if (result.some(q=>cuts(trace,q)||cuts(q.trace,box))) continue;
++          if (!on && points.some(p=>{
++            if(p===point)return false;
++            const ax=u-x, ay=v-y;
++            const t=clamp(((p.x-x)*ax+(p.y-y)*ay)/(ax*ax+ay*ay),0,1);
++            return Math.hypot(p.x-x-t*ax,p.y-y-t*ay)<p.r+3;
++          })) continue;
++          result.push({...box,point,u,v,font,name,trace});
++          occupied.push(box);
++          slots.set(c.id,slot);
++          done=true;
++          break;
++        }
++        if (done) break;
++      }
++    }
++    return result;
++  }
++
++  function placeTip(x,y) {
++    const w=tipEl.offsetWidth, h=tipEl.offsetHeight;
++    const clear=({x,y})=>x>4 && y>4 && x+w<W-4 && y+h<H-4;
++    const bodies=(S.hits||[]).map(p=>({x:p.x-p.r,y:p.y-p.r,w:p.r*2,h:p.r*2}));
++    const busy=[...blocked,...S.labels||[],...bodies];
++    const options=[[14,-h-12],[-w-14,-h-12],[14,14],[-w-14,14],[-w*.5,-h-76],[-w*.5,76]];
++    const slot=options.map(([u,v])=>({x:x+u,y:y+v,w,h})).find(b=>clear(b)&&!busy.some(a=>overlaps(a,b)));
++    tipEl.style.left = (slot?.x??clamp(x+14,4,W-w-4))+'px';
++    tipEl.style.top = (slot?.y??clamp(y+14,4,H-h-4))+'px';
++  }
++
++  function drawCities(now,cx,cy,Rr) {
++    const max=Math.max(1,...S.cities.map(c=>c.n)), points=[];
++    for(const c of S.cities) {
++      const p=proj(vec(...GEO[c.id]));
++      if(p[2]<=.05)continue;
++      const x=cx+p[0]*Rr,y=cy-p[1]*Rr;
++      if(x<0||y<0||x>W||y>H)continue;
++      const on=c.id===sel, r=(3.5+11*Math.sqrt(c.n/max))*.55;
++      const point={c,x,y,r,on};
++      if(on)points.unshift(point);else points.push(point);
++    }
++    S.hits=points;
++    S.labels=labels(points);
++    ctx.save();
++    for(const box of S.labels){
++      const {point,u,v}=box;
++      ctx.beginPath();
++      ctx.moveTo(point.x,point.y);ctx.lineTo(u,v);
++      ctx.lineWidth=point.on?1.4:1;
++      ctx.strokeStyle=point.on?'#ffcf89':'#adddf8be';
++      ctx.stroke();
++    }
++    // Paint the selected point last; its coordinates are identical to picking.
++    for(const {x,y,r,on,c} of [...points].reverse()) {
++      const pulse=.5+.5*Math.sin(now/620+c.n);
++      const col=on?'255,202,112':'128,210,252';
++      const glow=ctx.createRadialGradient(x,y,0,x,y,5*r);
++      glow.addColorStop(0,'rgba('+col+','+(on ? .74 : .43)+')');
++      glow.addColorStop(1,'rgba('+col+',0)');
++      ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,5*r,0,2*Math.PI);ctx.fill();
++      ctx.beginPath();ctx.arc(x,y,r+2.2+pulse*1.1,0,2*Math.PI);
++      ctx.lineWidth=on?2:1;ctx.strokeStyle=on?'#ffe3ac':'#b1e5ffaf';ctx.stroke();
++      ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=on?'#ffd187':'#a8e2ff';ctx.fill();
++      ctx.strokeStyle='#121930';ctx.lineWidth=1.5;ctx.stroke();
++    }
++    ctx.textAlign='center';ctx.textBaseline='middle';
++    for(const {x,y,w,h,point,font,name} of S.labels){
++      ctx.beginPath();
++      if(ctx.roundRect)ctx.roundRect(x,y,w,h,h/2);else ctx.rect(x,y,w,h);
++      ctx.fillStyle=point.on?'#ffd38b':'#10182ce8';ctx.fill();
++      ctx.lineWidth=1;ctx.strokeStyle=point.on?'#ffe6c2':'#a4d6f547';ctx.stroke();
++      ctx.font=font;
++      ctx.fillStyle=point.on?'#21192c':'#edf6ff';
++      ctx.fillText(name,x+w/2,y+h/2+.5);
++    }
++    ctx.restore();
++  }
++
+   function size() {
+     dpr = Math.min(2, window.devicePixelRatio || 1);
+     W = root.clientWidth; H = root.clientHeight;
+     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
++    measurePanels();
+   }
+   const ro = new ResizeObserver(size); ro.observe(root); size();
+ 
+-  const radius = () => Math.min(W - 360 > 300 ? W - 360 : W, H) * 0.42 * zoom;
+-  const centre = () => [W > 900 ? (W - 330) / 2 : W / 2, H / 2];
++  const radius = () => Math.min(mapRoom,H * .42) * zoom;
++  const centre = () => [W / 2, H / 2];
+   // поворот: сначала вокруг вертикали (долгота), потом наклон (широта)
+   function proj(v) {
+     const cl = Math.cos(rotLon), sl = Math.sin(rotLon), ca = Math.cos(rotLat), sa = Math.sin(rotLat);
+@@ -167,13 +334,13 @@ export default function mount(host) {
+     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+     ctx.clearRect(0, 0, W, H);
+     const bg = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.7);
+-    bg.addColorStop(0, '#0d1424'); bg.addColorStop(1, '#04060b'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
++    bg.addColorStop(0, '#18223c'); bg.addColorStop(1, '#0b0c19'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+     for (const [x, y, a] of stars) { ctx.fillStyle = `rgba(255,255,255,${0.25 + 0.35 * a * (0.6 + 0.4 * Math.sin(now / 900 + x * 40))})`; ctx.fillRect(x * W, y * H, a > 0.9 ? 1.6 : 1, a > 0.9 ? 1.6 : 1); }
+ 
+     const [cx, cy] = centre(), Rr = radius();
+     // атмосфера и океан
+     const halo = ctx.createRadialGradient(cx, cy, Rr * 0.96, cx, cy, Rr * 1.28);
+-    halo.addColorStop(0, 'rgba(110,170,255,.38)'); halo.addColorStop(1, 'rgba(110,170,255,0)');
++    halo.addColorStop(0, 'rgba(107,177,242,.33)'); halo.addColorStop(1, 'rgba(107,177,242,0)');
+     ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, Rr * 1.28, 0, 7); ctx.fill();
+     const sea = ctx.createRadialGradient(cx - Rr * 0.35, cy - Rr * 0.4, Rr * 0.1, cx, cy, Rr);
+     sea.addColorStop(0, '#16335c'); sea.addColorStop(0.6, '#0b1d38'); sea.addColorStop(1, '#060f20');
+@@ -189,17 +356,25 @@ export default function mount(host) {
+     for (const v of DOTS) {
+       const p = proj(v); if (p[2] <= 0.03) continue;
+       const lit = Math.max(0, v[0] * sun[0] + v[1] * sun[1] + v[2] * sun[2]);
+-      const l = Math.min(1, lit * 1.5), edge = Math.min(1, p[2] * 2.5), r = Math.max(0.9, cell * 0.46 * (0.55 + 0.45 * p[2]));
+-      ctx.fillStyle = `rgba(${Math.round(70 + 130 * l)},${Math.round(118 + 112 * l)},${Math.round(112 + 60 * l)},${(0.7 + 0.3 * l) * edge})`;
++      const l = Math.min(1, lit * 1.5), edge = Math.min(1, p[2] * 2.5), r = Math.max(0.9, cell * 0.43 * (0.55 + 0.45 * p[2]));
++      ctx.fillStyle = `rgba(${Math.round(64 + 106 * l)},${Math.round(106 + 98 * l)},${Math.round(145 + 71 * l)},${(0.66 + 0.25 * l) * edge})`;
+       ctx.beginPath(); ctx.arc(cx + p[0] * Rr, cy - p[1] * Rr, r, 0, 7); ctx.fill();
+     }
+ 
+-    // дуги переездов
++    // Тихая шкала по краю сферы, вне географического слоя.
++    ctx.save(); ctx.translate(cx,cy); ctx.beginPath();
++    for(let i=0;i<120;i++){
++      const a=i*Math.PI/60, u=Math.cos(a),v=Math.sin(a), edge=Rr+(i%10?10:15);
++      ctx.moveTo(u*(Rr+6),v*(Rr+6));ctx.lineTo(u*edge,v*edge);
++    }
++    ctx.lineWidth=1;ctx.strokeStyle='#aedbfd59';ctx.stroke();ctx.restore();
++
++    // Связи гражданства и места жительства, без новых данных о переездах.
+     const pos = id => { const g = GEO[id]; return g && vec(g[0], g[1]); };
+     for (const [k, n] of S.flows) {
+       const [a, b] = k.split('>'), va = pos(a), vb = pos(b); if (!va || !vb) continue;
+       const hot = sel && (sel === a || sel === b);
+-      ctx.strokeStyle = hot ? 'rgba(243,201,122,.9)' : 'rgba(231,181,82,.32)'; ctx.lineWidth = hot ? 1.8 : 0.6 + Math.min(1.6, Math.log2(n + 1) * 0.5);
++      ctx.strokeStyle = hot ? 'rgba(243,201,122,.9)' : 'rgba(172,217,250,.38)'; ctx.lineWidth = hot ? 1.8 : 0.6 + Math.min(1.6, Math.log2(n + 1) * 0.5);
+       ctx.setLineDash([5, 6]); ctx.lineDashOffset = -now / 60; ctx.beginPath();
+       let pen = false;
+       for (let i = 0; i <= 40; i++) {
+@@ -210,22 +385,7 @@ export default function mount(host) {
+     }
+     ctx.setLineDash([]);
+ 
+-    // города
+-    const max = Math.max(1, ...S.cities.map(c => c.n));
+-    hover = null; const hits = [], placed = [];
+-    for (const c of S.cities) {
+-      const v = pos(c.id); if (!v) continue; const p = proj(v); if (p[2] <= 0.05) continue;
+-      const x = cx + p[0] * Rr, y = cy - p[1] * Rr, r = 3.5 + 11 * Math.sqrt(c.n / max), pulse = 0.5 + 0.5 * Math.sin(now / 500 + c.n);
+-      const home = c.id === 'kyiv', on = sel === c.id, col = home ? '231,181,82' : '122,167,232';
+-      const glow = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
+-      glow.addColorStop(0, `rgba(${col},${0.5 + 0.2 * pulse})`); glow.addColorStop(1, `rgba(${col},0)`);
+-      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, 7); ctx.fill();
+-      ctx.fillStyle = `rgb(${col})`; ctx.beginPath(); ctx.arc(x, y, r * 0.55, 0, 7); ctx.fill();
+-      ctx.strokeStyle = on ? '#fff' : `rgba(${col},.9)`; ctx.lineWidth = on ? 2 : 1; ctx.beginPath(); ctx.arc(x, y, r * 0.55 + 2 + pulse * 2, 0, 7); ctx.stroke();
+-      if (p[2] > 0.25 && (on || !placed.some(q => Math.abs(q[0] - x) < 70 && Math.abs(q[1] - y) < 16))) { placed.push([x, y]); ctx.font = '600 12px system-ui,sans-serif'; ctx.fillStyle = 'rgba(233,235,241,.95)'; ctx.textAlign = 'left'; ctx.fillText(cityName(c.id), x + r * 0.55 + 6, y + 4); }
+-      hits.push([c, x, y, Math.max(12, r)]);
+-    }
+-    S.hits = hits;
++    drawCities(now,cx,cy,Rr);
+   }
+ 
+   function loop(now) {
+@@ -237,7 +397,7 @@ export default function mount(host) {
+         let dl = target[0] - rotLon; dl = Math.atan2(Math.sin(dl), Math.cos(dl));
+         rotLon += dl * 0.07; rotLat += (target[1] - rotLat) * 0.07;
+         if (Math.abs(dl) < 0.002 && Math.abs(target[1] - rotLat) < 0.002) { [rotLon,rotLat] = target; target = null; }
+-      } else if (!sel && performance.now() - idle > 2500) rotLon -= vLon * 3;
++      } else if (!sel && !hover && performance.now() - idle > 2500) rotLon -= vLon * 3;
+       else rotLon += vLon * 0.0;
+     }
+     draw(still() ? 0 : now);
+@@ -248,25 +408,34 @@ export default function mount(host) {
+ 
+   /* взаимодействие */
+   const pt = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+-  const pick = (x, y) => (S.hits || []).map(h => [h, Math.hypot(h[1] - x, h[2] - y)]).filter(([h, d]) => d < h[3] + 6).sort((a, b) => a[1] - b[1])[0]?.[0][0];
++  const pick = (x,y) => {
++    const box=S.labels?.find(b=>contains(b,x,y));
++    if(box)return box.point.c;
++    return (S.hits||[]).map(p=>[p,Math.hypot(x-p.x,y-p.y)])
++      .filter(([p,d])=>d<Math.max(12,p.r/.55)+6).sort((a,b)=>a[1]-b[1])[0]?.[0].c;
++  };
++  function hideTip() { hover=null; tipEl.hidden=true; cv.style.cursor=''; }
+   let moved = 0;
+-  page.on(cv, 'pointerdown', e => { dragging = true; moved = 0; last = pt(e); idle = performance.now(); target = null; cv.setPointerCapture(e.pointerId); });
++  page.on(cv, 'pointerdown', e => { hideTip(); dragging = true; moved = 0; last = pt(e); idle = performance.now(); target = null; cv.setPointerCapture(e.pointerId); });
+   page.on(cv, 'pointermove', e => {
+     const p = pt(e);
+     if (dragging && last) {
+       const dx = p[0] - last[0], dy = p[1] - last[1]; moved += Math.abs(dx) + Math.abs(dy);
+       rotLon -= dx / radius() * 1.0; rotLat = Math.max(-1.2, Math.min(1.2, rotLat + dy / radius() * 1.0)); last = p; idle = performance.now();
+     } else {
+-      const c = pick(p[0], p[1]); cv.style.cursor = c ? 'pointer' : 'grab';
+-      if (c) { tipEl.hidden = false; tipEl.style.left = p[0] + 14 + 'px'; tipEl.style.top = p[1] + 10 + 'px'; tipEl.innerHTML = `<b>${esc(cityName(c.id))}</b> · ${nf(c.n)} ${plural(c.n, 'житель', 'жителя', 'жителей')}`; } else tipEl.hidden = true;
++      const c = pick(p[0], p[1]); hover=c?.id; cv.style.cursor = c ? 'pointer' : 'grab';
++      if (c) { tipEl.hidden = false; tipEl.innerHTML = `<b>${esc(cityName(c.id))}</b> · ${nf(c.n)} ${plural(c.n, 'житель', 'жителя', 'жителей')}`;
++        placeTip(...p);
++      } else tipEl.hidden = true;
+     }
+   });
+   page.on(cv, 'pointerup', e => { dragging = false; if (moved < 5) { const p = pt(e), c = pick(p[0], p[1]); select(c ? c.id : null, !!c); } });
+-  page.on(cv, 'pointerleave', () => { tipEl.hidden = true; });
+-  page.on(cv, 'wheel', e => { e.preventDefault(); zoom = Math.max(0.6, Math.min(2.4, zoom * (e.deltaY < 0 ? 1.08 : 0.92))); idle = performance.now(); }, { passive: false });
++  page.on(cv, 'pointerleave', hideTip);
++  page.on(cv, 'pointercancel', () => { dragging=false; hideTip(); });
++  page.on(cv, 'wheel', e => { e.preventDefault(); hideTip(); zoom = Math.max(0.6, Math.min(2.4, zoom * (e.deltaY < 0 ? 1.08 : 0.92))); idle = performance.now(); }, { passive: false });
+ 
+   function select(id, fly = true) {
+-    sel = id; idle = performance.now();
++    hideTip(); slots.clear(); sel = id; idle = performance.now();
+     const params = { ...route.params };
+     if (sel) params.city = sel; else delete params.city;
+     setParams(params);
+@@ -275,7 +444,21 @@ export default function mount(host) {
+   }
+ 
+   function renderList() {
+-    listEl.innerHTML = S.cities.length ? S.cities.map(c => `<button class="pl-row${sel === c.id ? ' on' : ''}" data-id="${c.id}"><span class="pl-dot${c.id === 'kyiv' ? ' home' : ''}"></span><span class="pl-nm">${esc(cityName(c.id))}<small>${esc(countryName(CITY_COUNTRY[c.id]))}</small></span><b>${nf(c.n)}</b></button>`).join('') : '<div class="dim" style="padding:12px">Жителей пока нет</div>';
++    listEl.innerHTML = S.cities.length ? S.cities.map(c => `<button class="pl-row${sel === c.id ? ' on' : ''}" data-id="${c.id}" aria-pressed="${sel===c.id}"><span class="pl-dot"></span><span class="pl-nm">${esc(cityName(c.id))}<small>${esc(countryName(CITY_COUNTRY[c.id]))}</small></span><span class="pl-model" title="Есть 3D-модель" hidden>3D</span><b>${nf(c.n)}</b></button>`).join('') : '<div class="dim" style="padding:12px">Жителей пока нет</div>';
++    renderModels();
++    const selected=listEl.querySelector('.pl-row.on');
++    if (selected && !listEl.matches(':focus-within')) {
++      const rect=selected.getBoundingClientRect(), pane=listEl.getBoundingClientRect();
++      if (rect.top<pane.top) listEl.scrollTop+=rect.top-pane.top-6;
++      else if (rect.bottom>pane.bottom) listEl.scrollTop+=rect.bottom-pane.bottom+6;
++    }
++  }
++  // Late catalogue responses must not replace focused buttons or advertise fallback models.
++  function renderModels() {
++    host.querySelector('#pl-has-3d').hidden = !catalogue || !S.cities.some(c => resolveModel(catalogue,c.id));
++    for(const tag of listEl.querySelectorAll('.pl-model')) {
++      tag.hidden = !catalogue || !resolveModel(catalogue,tag.closest('[data-id]').dataset.id);
++    }
+   }
+   page.on(listEl, 'focusin', e => {
+     // Пока подгружался каталог, игрок уже мог перейти Tab на соседний город.
+@@ -301,13 +484,19 @@ export default function mount(host) {
+       : catalogError ? '<button class="btn" data-check-city>Проверить 3D снова</button>'
+       : '<button class="btn" disabled>' + (catalogue ? 'Нет 3D-модели' : 'Проверка 3D…') + '</button>';
+     cardEl.innerHTML = `<div class="pc-h"><b>${esc(cityName(c.id))}</b><span>${esc(countryName(CITY_COUNTRY[c.id]))}</span><button class="pc-x" aria-label="Закрыть">×</button></div>
+-      <div class="pc-k"><div><b>${nf(c.n)}</b><small>жителей</small></div><div><b>${Math.round(c.ages / c.n)}</b><small>средний возраст</small></div><div><b>${Math.round(100 * c.foreign / c.n)}%</b><small>иностранцы</small></div><div><b>${money(median(c.wealth))}</b><small>медиана капитала, ₴</small></div></div>
++      <div class="pc-k"><div><b>${nf(c.n)}</b><small>${plural(c.n,'житель','жителя','жителей')}</small></div><div><b>${Math.round(c.ages / c.n)}</b><small>средний возраст</small></div><div><b>${Math.round(100 * c.foreign / c.n)}%</b><small>иностранцы</small></div><div><b>${money(median(c.wealth))}</b><small>медиана капитала, ₴</small></div></div>
+       ${profs ? `<div class="pc-p">${profs}</div>` : ''}
+       <div class="pc-b"><button class="btn" data-go="people">Люди</button>${model}</div>`;
+   }
+   page.on(cardEl, 'click', e => {
+     if (e.target.closest('[data-check-city]')) { loadCatalogue(); return; }
+-    if (e.target.closest('.pc-x')) return select(null, false);
++    if (e.target.closest('.pc-x')) {
++      const id=sel;
++      focusGoal=null;
++      select(null,false);
++      if (e.detail===0 && id) listEl.querySelector('[data-id="' + id + '"]')?.focus();
++      return;
++    }
+     const b = e.target.closest('[data-go]'); if (!b) return;
+     if (b.dataset.go === 'people') ls.set('peopleFilters', { ...ls.get('peopleFilters', {}), city: sel, q: '', prof: '', age: '', status: 'all' });
+     returnFocus = e.detail === 0 ? b.dataset.go : null;
+@@ -317,12 +506,13 @@ export default function mount(host) {
+ 
+   function refresh() {
+     const w = R.world.value;
+-    S = { ...stats(w), hits: S.hits };
++    hideTip();
++    S = stats(w);
+     const total = S.cities.reduce((a, c) => a + c.n, 0);
+     subEl.textContent = w ? `${nf(total)} ${plural(total, 'житель', 'жителя', 'жителей')} · ${S.cities.length} ${plural(S.cities.length, 'город', 'города', 'городов')}` : 'загрузка…';
+     const previous = document.activeElement;
+     const focusedCity = listEl.contains(previous) && previous.dataset.id;
+-    if (cardEl.contains(previous) && previous.dataset.go) focusGoal = previous.dataset.go;
++    rememberCardFocus();
+     renderList(); renderCard();
+     if (focusedCity && !focusGoal) listEl.querySelector('[data-id="' + focusedCity + '"]')?.focus({preventScroll:true});
+     focusAction();
+diff --git a/viewer/app/ui/resident-terms.js b/viewer/app/ui/resident-terms.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..e02df5d5ccf6e24ca0cd74935d6d2f6cdf788f32
+--- /dev/null
++++ b/viewer/app/ui/resident-terms.js
+@@ -0,0 +1,11 @@
++// У краткой сводки и досье один словарь. Неполные данные не раскрывают пол.
++const female = { alive:'жива', dead:'умерла', label:'женщина', born:'Родилась' };
++const male = { alive:'жив', dead:'умер', label:'мужчина', born:'Родился' };
++const neutral = { alive:'в живых', dead:'нет в живых', label:'', born:'Дата рождения:' };
++export function lifeTerms(person) {
++  switch (String(person?.sex ?? '').trim().toLowerCase()) {
++    case 'female': case 'f': case 'ж': case 'женщина': case 'женский': return female;
++    case 'male': case 'm': case 'м': case 'мужчина': case 'мужской': return male;
++    default: return neutral;
++  }
++}
+diff --git a/viewer/app/ui/resident.js b/viewer/app/ui/resident.js
+index 5f6b4910189a60397b6d1768c45716c7b44043a2..5720b1479c99954d9b2158ab1eeea3e40ed347cd 100644
+--- a/viewer/app/ui/resident.js
++++ b/viewer/app/ui/resident.js
+@@ -6,6 +6,7 @@ import { intentRu, thoughtRu } from '../core/intent-ru.js';
+ import { ls, esc, nf, nd, pct, uah, uahc, usd, compact, plural, count, clamp, shortDate, ruDate, signed } from '../core/util.js';
+ import { api, errText } from '../core/api.js';
+ import { R, resident, gender, isFemale } from '../core/store.js';
++import { lifeTerms } from './resident-terms.js';
+ import { setPhoto, removePhoto, hasPhoto } from '../core/photos.js';
+ import { cityName, distName, countryName, profName, profOf, archName, archRu, archColor, LIFESTYLE, TIER, possName, BODY, TRAITS, langName, avatar } from '../core/dict.js';
+ import { radar, stackbar, legend, PALETTE } from '../charts/svg.js';
+@@ -297,7 +298,7 @@ function tabChron(d, st) {
+ /* ---------- сборка ---------- */
+ function header(d, wr) {
+   const f = d.finance, so = d.social;
+-  const female = isFemale(d), alive = d.alive !== false;
++  const terms = lifeTerms(d), alive = d.alive !== false;
+   const res = d.residence;
+   const where = `${cityName(res.city_id || res.city)}${res.district && res.district !== res.city_id && res.district !== 'center' ? ' · ' + distName(res.district) : ''}`;
+   const headline = d.portrait?.headline;
+@@ -307,14 +308,14 @@ function header(d, wr) {
+     <div class="rh-main">
+       <h2>${esc(d.name)}</h2>
+       <div class="chips" style="margin:6px 0 8px">
+-        <span class="chip ${alive ? 'pos' : 'neg'}">${alive ? 'жив' : 'умер' + (female ? 'ла' : '') + (d.died ? ' ' + shortDate(d.died) : '')}</span>
+-        <span class="chip">${female ? 'женщина' : 'мужчина'}, ${d.age} ${plural(d.age, 'год', 'года', 'лет')}</span>
++        <span class="chip ${alive ? 'pos' : 'neg'}">${alive ? terms.alive : terms.dead + (d.died ? (terms.label ? ' ' : ' · ') + shortDate(d.died) : '')}</span>
++        <span class="chip">${terms.label ? terms.label + ', ' : ''}${d.age} ${plural(d.age, 'год', 'года', 'лет')}</span>
+         <span class="chip ${isChild(d) && !d.work?.profession ? '' : 'gold'}">${esc(profOf(d.work?.profession, d.age))}</span>
+         <span class="chip">${icon('pin')}${esc(where)}</span>
+         ${d.love && d.love.status_ru && (d.love.adult || d.love.partner) ? `<span class="chip ${d.love.partner ? 'love' : ''}">${icon('love')}${esc(d.love.status_ru)}</span>` : ''}
+         ${res.away ? `<span class="chip info">в поездке: ${esc(cityName(res.away))}</span>` : ''}
+       </div>
+-      ${headline ? `<p class="rh-headline">${esc(headline)}</p>` : `<p class="rh-headline dim">Родил${female ? 'ась' : 'ся'} ${shortDate(d.born)} · №${d.id}</p>`}
++      ${headline ? `<p class="rh-headline">${esc(headline)}</p>` : `<p class="rh-headline dim">${d.born ? terms.born + ' ' + shortDate(d.born) + ' · ' : ''}№${d.id}</p>`}
+     </div></div>
+     <div class="rh-kpis">
+       <div><b class="num gold">${uahc(f.net_worth_uah)}</b><small>капитал</small></div>
+diff --git a/viewer/app/ui/toast.js b/viewer/app/ui/toast.js
+index eedb1c9fc896cda92498e8e269fe68b7ec918376..ab92e2ad32d34db3291928786c44f2564cf4072d 100644
+--- a/viewer/app/ui/toast.js
++++ b/viewer/app/ui/toast.js
+@@ -1,12 +1,24 @@
+-// Уведомления (тосты) в правом нижнем углу.
++// Уведомления: лента в настольном интерфейсе, плавающие карточки в обычном.
+ import { esc } from '../core/util.js';
+ import { icon } from './icons.js';
+ 
+-let host;
++let host, previous;
++function place() {
++  const dock = document.querySelector('.desktop-play #main > #play-tabs');
++  const drawer = dock && document.querySelector('.drawer.open');
++  if (drawer) {
++    if (host.parentElement !== drawer) drawer.append(host);
++  } else if (dock && host.nextElementSibling !== dock) dock.before(host);
++  else if (!host.isConnected) document.body.appendChild(host);
++}
+ function ensure() {
+-  if (host) return host;
+-  host = document.createElement('div'); host.id = 'toasts'; host.setAttribute('aria-live', 'polite');
+-  document.body.appendChild(host); return host;
++  if (!host) {
++    host = document.createElement('div'); host.id = 'toasts'; host.setAttribute('aria-live', 'polite');
++    // Одна и та же лента переезжает в досье вместе с активными сообщениями.
++    new MutationObserver(place).observe(document.body, {attributes:true, attributeFilter:['class']});
++  }
++  place();
++  return host;
+ }
+ const ICONS = { success: 'check', error: 'alert', info: 'info' };
+ 
+@@ -15,18 +27,56 @@ function show(kind, title, msg = '', ms) {
+   // не дублируем одинаковые подряд
+   const key = kind + title + msg;
+   const dup = [...h.children].find(c => c.dataset.key === key);
+-  if (dup) { dup.remove(); }
++  if (dup?.contains(document.activeElement)) return () => dup.querySelector('.t-x').click();
++  // Прокручивали список до конца? При нескольких сообщениях сохраняем последнюю строку.
++  const pinned = h.parentElement?.id === 'main' ? [...document.querySelectorAll('#view .vt, #view .cards-scroll')]
++    .filter(list => list.clientHeight && list.scrollTop > 0 && list.scrollHeight - list.clientHeight - list.scrollTop < 1) : [];
++  dup?.remove();
+   const el = document.createElement('div');
+   el.className = `toast ${kind}`; el.dataset.key = key; el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+   el.innerHTML = `${icon(ICONS[kind], 't-ico')}<div class="t-body"><div class="t-title">${esc(title)}</div>${msg ? `<div class="t-msg">${esc(msg)}</div>` : ''}</div><button class="t-x" aria-label="Закрыть">${icon('close')}</button>`;
+-  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 220); };
+-  el.querySelector('.t-x').onclick = close;
++  const button = el.querySelector('.t-x');
++  button.setAttribute('aria-label', 'Закрыть: ' + title);
++  let t;
++  const close = () => {
++    if (el.classList.contains('out')) return;
++    clearTimeout(t);
++    el.classList.add('out');
++    if (button === document.activeElement) {
++      const next = [...h.querySelectorAll('.toast:not(.out) .t-x')].at(-1);
++      if (next) next.focus();
++      else {
++        const panel = h.closest('.drawer.open');
++        const back = previous?.isConnected && !previous.disabled && (!panel || panel.contains(previous))
++          ? previous : panel?.querySelector('[data-dr=close]') || document.querySelector('#play-tabs [aria-current]') || document.getElementById('play-open');
++        previous = null;
++        back?.focus({preventScroll:true});
++      }
++    }
++    button.disabled = true;
++    if (parseFloat(getComputedStyle(el).transitionDuration)) setTimeout(() => el.remove(), 220);
++    else el.remove();
++  };
++  button.onclick = close;
+   h.appendChild(el);
+-  while (h.children.length > 5) h.firstChild.remove();
++  while (h.children.length > 5) h.querySelector('.toast:not(:focus-within)').remove();
+   const life = ms ?? (kind === 'error' ? 7000 : 4200);
+-  let t = setTimeout(close, life);
+-  el.onmouseenter = () => clearTimeout(t);
+-  el.onmouseleave = () => { t = setTimeout(close, 2000); };
++  for (const list of pinned) list.scrollTop = list.scrollHeight;
++  if (!h.matches(':hover, :focus-within') && h.scrollHeight > h.clientHeight) {
++    h.scrollTop += el.getBoundingClientRect().top - h.getBoundingClientRect().top;
++  }
++  const pause = () => clearTimeout(t);
++  const resume = () => {
++    pause();
++    if (!el.matches(':hover, :focus-within, .out')) t = setTimeout(close, 2000);
++  };
++  t = setTimeout(close, life);
++  button.onfocus = e => {
++    pause();
++    if (!h.contains(e.relatedTarget)) previous = e.relatedTarget;
++  };
++  el.onmouseenter = pause;
++  el.onmouseleave = button.onblur = resume;
+   return close;
+ }
+ export const toast = {
+diff --git a/viewer/kyiv.html b/viewer/kyiv.html
+index 704550c73cb9ef827ac1c87e883d7ea2bcdf9d21..41a5d3320a2bf772b265be4fd3a9a8a51fc624b6 100644
+--- a/viewer/kyiv.html
++++ b/viewer/kyiv.html
+@@ -3,16 +3,16 @@
+   <head>
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width,initial-scale=1" />
+-    <title>AI World · Киев 2019</title>
++    <title>AI World · 3D</title>
+     <link rel="stylesheet" href="./kyiv/view.css" />
+     <link rel="icon" href="data:," />
+   </head>
+   <body>
+-    <canvas id="city" tabindex="0" aria-label="Киев в 3D"></canvas>
++    <canvas id="city" tabindex="0" aria-label="Город в 3D"></canvas>
+     <header>
+       <section id="finder" class="glass">
+-        <button id="atlas" title="Карта районов (M)" aria-label="Карта Киева">
+-          <i data-icon="map"></i><span id="cityName">Киев</span><i data-icon="chevD"></i>
++        <button id="atlas" title="Карта районов (M)" aria-label="Карта города">
++          <i data-icon="map"></i><span id="cityName">Город</span><i data-icon="chevD"></i>
+         </button>
+         <label
+           ><i data-icon="search"></i
+@@ -20,7 +20,7 @@
+             id="search"
+             type="search"
+             placeholder="Адрес"
+-            aria-label="Поиск по украинскому названию"
++            aria-label="Поиск по местному названию"
+             autocomplete="off"
+         /></label>
+         <div id="results" class="glass" hidden></div>
+@@ -41,7 +41,6 @@
+           id="classic"
+           target="_blank"
+           rel="noopener"
+-          href="./real.html?city=kyiv&embed=1"
+           title="Жители и связи"
+           aria-label="Жители и связи"
+           ><i data-icon="people"></i
+@@ -82,16 +81,16 @@
+       >
+     </section>
+     <aside class="glass panel" id="overview" hidden>
+-      <div class="head"><b>Районы Киева</b><button id="close" aria-label="Закрыть">✕</button></div>
+-      <div id="map"><svg viewBox="0 0 46080 46080" aria-label="Карта Киева"></svg><i></i></div>
++      <div class="head"><b>Районы города</b><button id="close" aria-label="Закрыть">✕</button></div>
++      <div id="map"><svg viewBox="0 0 46080 46080" aria-label="Карта города"></svg><i></i></div>
+       <div id="districts"></div>
+       <small>Нажмите на карту, чтобы переместиться</small>
+     </aside>
+     <div id="location">
+-      <div><em></em>КИЕВ &nbsp; / &nbsp; УКРАИНА</div>
++      <div><em></em>…</div>
+       <b></b><span></span>
+     </div>
+-    <div class="glass" id="status" role="status">Загрузка карты Киева…</div>
++    <div class="glass" id="status" role="status">Загрузка карты…</div>
+     <footer>
+       <div id="dock" class="glass">
+         <button id="prev" title="Предыдущее место" aria-label="Предыдущее место">
+@@ -123,8 +122,8 @@
+         <button id="street"><i data-icon="people"></i>Улица</button
+         ><button id="blocks"><i data-icon="building"></i>Квартал</button
+         ><button id="high"><i data-icon="layers"></i>С высоты</button
+-        ><button id="banks"><i data-icon="layers"></i>Оба берега</button
+-        ><button id="whole"><i data-icon="map"></i>Весь Киев</button>
++        ><button id="banks"><i data-icon="layers"></i>Панорама</button
++        ><button id="whole"><i data-icon="map"></i>Весь город</button>
+         <small
+           >Нажмите на дом вблизи, чтобы выбрать этаж. Перетащите для перемещения. Правая кнопка вращает
+           камеру. H скрывает интерфейс.</small
+@@ -145,7 +144,7 @@
+     </div>
+     <div id="source">
+       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+-        >© OpenStreetMap contributors · 2019</a
++        >© OpenStreetMap contributors</a
+       >
+       ·
+       <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>
+diff --git a/viewer/kyiv/main.js b/viewer/kyiv/main.js
+index bbdcb588d87cf9ad6f1e05477e6c1377e7958953..cc30ffb4db53230db07d6cbaeeb6761186bed188 100644
+--- a/viewer/kyiv/main.js
++++ b/viewer/kyiv/main.js
+@@ -37,9 +37,25 @@ async function start() {
+   const { height, mesh, tile } = makeGround(idx, dem),
+     { size: S, half: H } = idx;
+   const metadata = directory.cities.find((row) => row.id === city);
++  if (!metadata?.name) throw new Error('Город не найден в каталоге.');
+   const cityName = metadata.name;
+   api.city = city;
+-  if (!isKyiv) {
++  // Until the catalogue confirms the city, the static shell is deliberately neutral.
++  if (isKyiv) {
++    document.title = 'AI World · ' + cityName + ' 2019';
++    canvas.setAttribute('aria-label', cityName + ' в 3D');
++    $('#cityName').textContent = cityName;
++    $('#atlas').setAttribute('aria-label', 'Карта Киева');
++    $('#search').setAttribute('aria-label', 'Поиск по украинскому названию');
++    $('#map svg').setAttribute('aria-label', 'Карта Киева');
++    $('#overview b').textContent = 'Районы Киева';
++    $('#location div').lastChild.textContent =
++      cityName.toUpperCase() + '  /  ' + metadata.country.toUpperCase();
++    $('#source a').textContent = '© OpenStreetMap contributors · 2019';
++    $('#classic')?.setAttribute('href', './real.html?city=kyiv&embed=1');
++    $('#whole').lastChild.textContent = 'Весь Киев';
++    $('#banks').lastChild.textContent = 'Оба берега';
++  } else {
+     profile.x = (profile.hero[2] - idx.origin[1]) * idx.k[0];
+     profile.z = (idx.origin[0] - profile.hero[1]) * idx.k[1];
+     const years = idx.date.slice(0, 4) + (idx.infill ? ' + ' + idx.infill.date.slice(0, 4) : '');

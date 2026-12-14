@@ -1,0 +1,19 @@
+Base Git commit  baf7050efa3c7a346de0c929912dfc392110dcfe
+Desktop R2  b7f20b0c9e01a5d0dff27311d77fdf6a56a29d06aa4126420f9c6541ac6a55d4
+Linux binary used for QA, not included  c9b569c75dd8c5bb39ca47970dae90bc81a534937316345a4913b163bad33318
+Desktop R2.1 add-on  760d91048bbd096f53c5a7cc00736cb8c3e0f5502324266c8b97078380b5b480
+
+Source layer SHA-256. Distinct sets of paths; no extra UI edits.
+Planet finder-3  76f85711febee5839fa5368c3cbe36dc2923b34b544a33687e6de56785cf0e8b
+  viewer/app/css/pages.css
+  viewer/app/pages/planet.js
+Notice Rail tray-4  820cef125cbe7d13297db4ca37c0e7430690f4d6e1fc3a434ef03de03defb994
+  viewer/app/desktop.css
+  viewer/app/ui/toast.js
+Neutral city loading  66fe2dc55c69c5d98c6d148e60d4a4bc07be0cedf73c0a14674000f324582535
+  viewer/kyiv.html
+  viewer/kyiv/main.js
+Resident status  e1463318b4ca8d0fdcd120c136960da838708584f5d1b21ec1b229697dfbe87f
+  viewer/app/ui/resident-terms.js
+  viewer/app/ui/resident.js
+  viewer/app/pages/people.js
