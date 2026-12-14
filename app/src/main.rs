@@ -9,6 +9,7 @@ mod studio;
 mod compare;
 mod app;
 mod export;
+mod sandbase;
 mod settings;
 mod session_import;
 mod update;
