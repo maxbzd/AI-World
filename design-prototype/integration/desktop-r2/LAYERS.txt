@@ -1,0 +1,63 @@
+Base commit  baf7050efa3c7a346de0c929912dfc392110dcfe
+Patch SHA-256  b7f20b0c9e01a5d0dff27311d77fdf6a56a29d06aa4126420f9c6541ac6a55d4
+Linux binary used for QA, not included  c9b569c75dd8c5bb39ca47970dae90bc81a534937316345a4913b163bad33318
+
+Inputs, ordered (overlay hash = source manifest SHA-256)
+01  Integrated (Desktop V2, City V4, E5.1, Reading A, Prelaunch)  [patch · AIWorld-Integrated.patch]  49aff3e82dfd159cd0f881ea53bad33a3175c061107fc94916dd520ec481a4ce
+02  Studio Cast  [patch · studio-cast.patch]  0803732f27c4694aacf148018bbcd3c6d673419abb2ff0fde919a9c378a86802
+03  Studio Revision  [patch · studio-revision.patch]  51dbdb35ef0f1d2daabe6a02032783b9a545a928d25a0ce5b729975e1d126658
+04  Atlas  [patch · studio-launch.patch]  1c39a81bf91aaab70c5ea5a8d83d8c323d8600299694f3ce3a570f23a441720a
+05  Atlas B.1 handoff  [patch · launch-handoff.patch]  2c412af1c08ecd815e959783690cbe1259fe6f3df30a2487ae0579f7dca78a1a
+06  World Motion V5.1  [patch · World-Motion.patch]  5c61a2c7e9de63005046e8fa66f50b97caf252967bd101820c18e247dc568602
+07  Economy C  [overlay · SHA256.txt]  882203d359d6a320c1a5bc131bcb35d3158571b94e6d19fb428171b33cee57ad
+08  Short motion: Reading + Economy  [overlay · SHA256.txt]  c7241e9ab96ef4b03ee7a139e13dab0c675b8166ead65dc86cf5af23076f28b9
+09  World Census R2a  [patch · AIWorld-World-Census.patch]  ecc463e6f9b1682034b4de9970a386a3e56f8970d897a55369efb649406f8a90
+10  God Workbench V5  [overlay · SHA256SUMS]  8c99278a455b14e30df6a5bfb9b986c15208988f125601f78f7b7c9f15986122
+
+Output paths and ordered layer numbers. Last entry is authoritative.
+app/ui/foyer.css  01
+app/ui/index.html  01
+app/ui/launch.css  04
+app/ui/launch.js  04 -> 05
+app/ui/mark.svg  01
+app/ui/menu.js  01
+app/ui/studio-cast.css  02 -> 03
+app/ui/studio.html  01 -> 02 -> 04
+app/ui/studio.js  01 -> 02 -> 03 -> 04 -> 05
+viewer/app/core/city-route.js  01
+viewer/app/core/router.js  01
+viewer/app/css/census.css  09
+viewer/app/css/economy.css  07
+viewer/app/css/pages.css  01
+viewer/app/css/population.css  01
+viewer/app/css/reading.css  01
+viewer/app/css/world-motion.css  06
+viewer/app/desktop.css  01
+viewer/app/desktop.js  01
+viewer/app/launch-arrival.js  04 -> 05
+viewer/app/main.js  06
+viewer/app/pages/business.js  07
+viewer/app/pages/chats.js  01
+viewer/app/pages/exchange.js  07
+viewer/app/pages/news.js  01
+viewer/app/pages/overview.js  01
+viewer/app/pages/people.js  01
+viewer/app/pages/planet.js  01
+viewer/app/pages/rankings.js  07
+viewer/app/pages/scene-lines.js  01
+viewer/app/pages/settings.js  01
+viewer/app/pages/social.js  01
+viewer/app/pages/stats.js  09
+viewer/app/pages/world.js  01
+viewer/app/ui/drawers.js  06
+viewer/app/ui/economy.js  07 -> 08
+viewer/app/ui/flow.js  08
+viewer/app/ui/god-workbench.css  10
+viewer/app/ui/god.js  10
+viewer/app/ui/palette.js  01
+viewer/app/ui/population.js  01
+viewer/app/ui/reading.js  01 -> 08
+viewer/app/ui/resident.js  01
+viewer/app/ui/shell.js  01
+viewer/app/ui/world-motion.js  06
+viewer/index.html  01 -> 04 -> 05
