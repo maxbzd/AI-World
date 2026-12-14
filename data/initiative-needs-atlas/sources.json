@@ -1,0 +1,450 @@
+[
+  {
+    "id": "lviv-tram",
+    "cities": [
+      "lviv"
+    ],
+    "publisher": "European Bank for Reconstruction and Development",
+    "title": "Lviv completes new, EBRD-financed fast tram line and introduces e-ticket system",
+    "published": "2016-11-17",
+    "url": "https://www.ebrd.com/home/news-and-events/news/2016/lviv-completes-new-ebrdfinanced-fast-tram-line-and-introduces-eticket-system.html",
+    "evidence": {
+      "lviv.sykhiv-clock": {
+        "locator": "Сообщение об открытии линии, абзац «The new line» и комментарий директора ЕБРР в Украине (Sevki Acuner).",
+        "fact": "В ноябре 2016 года сообщили о завершении трамвайной линии с Сыхова в центр. Представитель банка оценил поездку примерно в 25 минут; это не замер от двери до двери."
+      },
+      "lviv.fare-transition": {
+        "locator": "Абзац «At the same time» о Lvivavtodor и комментарий директора ЕБРР в Украине о подписании проекта AFC.",
+        "fact": "Объявлен проект автоматизированной оплаты с электронными картами и оборудованием. Подписание не означает приём карт во всех вагонах."
+      }
+    }
+  },
+  {
+    "id": "lviv-streets",
+    "cities": [
+      "lviv"
+    ],
+    "publisher": "European Bank for Reconstruction and Development",
+    "title": "EBRD and EU making Lviv a better place to live",
+    "published": "2013-07-19",
+    "url": "https://www.ebrd.com/home/news-and-events/news/2013/ebrd-and-eu-making-lviv-a-better-place-to-live.html",
+    "evidence": {
+      "lviv.cobbles": {
+        "locator": "Абзац «The first results» о реконструкции трамвайных путей.",
+        "fact": "По сообщению от июля 2013 года при перестройке путей во Львове сохраняли брусчатку. Состояние каждого участка и повреждения при доставке не измерялись."
+      },
+      "lviv.shared-heat": {
+        "locator": "Абзац «The EBRD loan will finance» о мерах со стороны потребителей и гранте E5P.",
+        "fact": "В программу 2013 года вошла поддержка индивидуальных тепловых пунктов. Перечня подключённых домов и показаний квартир в сообщении нет."
+      }
+    }
+  },
+  {
+    "id": "lviv-landfill",
+    "cities": [
+      "lviv"
+    ],
+    "publisher": "European Bank for Reconstruction and Development",
+    "title": "EBRD and international donors improve solid waste management in Lviv",
+    "published": "2018-06-01",
+    "url": "https://www.ebrd.com/home/news-and-events/news/2018/ebrd-and-international-donors-improve-solid-waste-management-in-lviv.html",
+    "evidence": {
+      "lviv.waste-progress": {
+        "locator": "Абзац «The funds will be used» о назначении средств.",
+        "fact": "В июне 2018 года объявлены планы восстановления полигона в Грибовичах и строительства завода механико-биологической обработки во Львове. Завершение работ в сообщении не подтверждено."
+      }
+    }
+  },
+  {
+    "id": "lviv-tourism",
+    "cities": [
+      "lviv"
+    ],
+    "publisher": "Управління туризму Львівської міської ради / Lviv.Travel",
+    "title": "У Львові підрахували звідки приїжджали та скільки витрачали туристи у 2018 році",
+    "published": "2019-05-24",
+    "url": "https://lviv.travel/ua/news/u-lvovi-pidrakhuvali-zvidki-priyizhdzhali-ta-skilki-vitrachali-turisti-u-2018-rotsi",
+    "evidence": {
+      "lviv.return-visit": {
+        "locator": "Абзац «Серед опитаних туристів», доля повторных визитов.",
+        "fact": "В 2018 году 51% участников опроса гостей Львова уже посещали город. Это не доля жителей и не оценка интереса к отдельным музеям."
+      },
+      "lviv.hostel-quiet": {
+        "locator": "Абзац «Уже традиційно», выбор типа размещения.",
+        "fact": "В 2018 году во Львове на хостелы пришлось 28,4% ответов о размещении. Шум и режим сна не изучались."
+      },
+      "lviv.courtyard-pin": {
+        "locator": "Абзац «Серед мобільних додатків» о навигации.",
+        "fact": "В обзоре за 2018 год для Google Maps как средства ориентации во Львове указана доля свыше 90%. Число ошибок сервиса не приводится."
+      }
+    }
+  },
+  {
+    "id": "lviv-polytechnic",
+    "cities": [
+      "lviv"
+    ],
+    "publisher": "Національний університет «Львівська політехніка»",
+    "title": "Щоб усі студенти Львівської політехніки могли вчитися без обмежень",
+    "published": "2020-09-15",
+    "url": "https://lpnu.ua/news/shchob-usi-studenty-lvivskoi-politekhniky-mohly-vchytysia-bez-obmezhen",
+    "evidence": {
+      "lviv.campus-turn": {
+        "locator": "Интервью, ответ о трёх направлениях доступности, абзацы о тактильной плитке и первом корпусе.",
+        "fact": "В сентябре 2020 года для корпуса №1 готовили проект тактильной плитки и контрастных полос. Об установке этих элементов там ещё не сообщалось."
+      },
+      "lviv.say-no": {
+        "locator": "Интервью, ответ на вопрос «Як дізнаєтеся про студентів з інвалідністю…», правило согласия.",
+        "fact": "Служба «Без обмежень» описала правило: спросить самого человека о помощи и уважать отказ. Доля нарушений неизвестна."
+      }
+    }
+  },
+  {
+    "id": "prague-numbers",
+    "cities": [
+      "prague"
+    ],
+    "publisher": "Český statistický úřad, Krajská správa ČSÚ v hl. m. Praze",
+    "title": "Čísla z první ruky za rok 2017: Praha (330122-18)",
+    "published": "2018-06-29",
+    "url": "https://csu.gov.cz/docs/107508/8b92cba1-00b5-7e43-71bd-481790ac6112/33012218c.pdf?version=1.0",
+    "evidence": {
+      "prague.new-neighbours": {
+        "locator": "С. 10, Stěhování podle věku, первая таблица, Praha × 65 a více; сноска 1.",
+        "fact": "В 2017 году в Прагу переехали 999 человек от 65 лет. Берётся строка города, а не сумма округов с внутригородскими переездами; одиночество не измерялось."
+      },
+      "prague.first-vacancy": {
+        "locator": "С. 15, Neumístění uchazeči o zaměstnání k 31. 12. 2017, Praha: absolventi škol a mladiství и вакансии для этой группы.",
+        "fact": "На 31 декабря 2017 года в Праге было 653 зарегистрированных соискателя из числа выпускников и несовершеннолетних и 5 804 вакансии с пометкой для этой категории. Совпадение условий не установлено."
+      },
+      "prague.lunch-days": {
+        "locator": "С. 22, Průměrné spotřebitelské ceny, последняя строка Oběd ve školní jídelně (5. — 9. ročník), Praha.",
+        "fact": "Средняя декабрьская цена обеда для 5–9-х классов в пражской школьной столовой в 2017 году была 27,63 кроны за меню. Это не единый тариф."
+      },
+      "prague.club-fee": {
+        "locator": "С. 22, Průměrné spotřebitelské ceny, Poplatek za školní družinu, колонки Praha и ČR.",
+        "fact": "В декабре 2017 года средняя плата за группу продлённого дня составила 258,13 кроны в Праге и 154,01 в стране."
+      },
+      "prague.move-in": {
+        "locator": "С. 25, Dokončené byty v letech 2012–2017, таблица 57 městských částí, Praha 5 × 2016 и 2017.",
+        "fact": "В городской части Praha 5 завершили 41 квартиру в 2016 году и 418 в 2017-м. Это не данные обо всём административном округе и не число заселений."
+      },
+      "prague.court-hour": {
+        "locator": "С. 22, Průměrné spotřebitelské ceny, Pronájem kurtu na squash, Praha.",
+        "fact": "Час аренды корта для сквоша в Праге в декабре 2017 года в среднем стоил 313,84 кроны. Условия отмены не указаны."
+      }
+    }
+  },
+  {
+    "id": "prague-litacka",
+    "cities": [
+      "prague"
+    ],
+    "publisher": "Pražská integrovaná doprava (ROPID)",
+    "title": "PID Lítačka od 27.8.2018",
+    "published": "2018-08-25",
+    "url": "https://pid.cz/pid-litacka-od-27-8-2018/",
+    "evidence": {
+      "prague.receipt-hour": {
+        "locator": "Раздел Novinky, абзац после перечня, про физические пункты продаж.",
+        "fact": "В объявлении PID при покупке в пункте продаж требовалось иметь при себе чек в течение первого часа после записи электронного купона."
+      }
+    }
+  },
+  {
+    "id": "prague-metro",
+    "cities": [
+      "prague"
+    ],
+    "publisher": "Pražská integrovaná doprava (ROPID)",
+    "title": "Od září pojede častěji metro o víkendech, do Letňan nově každým metrem",
+    "published": "2018-07-17",
+    "url": "https://pid.cz/od-zari-pojede-casteji-metro-vikendech-letnan-nove-kazdym-metrem/",
+    "evidence": {
+      "prague.weekend-c": {
+        "locator": "Раздел Posílení provozu metra o víkendech, абзац «Jednotný interval 7,5 minuty» о линии C.",
+        "fact": "По оценке PID, интервал 7,5 минуты по выходным не отвечал спросу в центре на линиях B и C. Для C с сентября объявили 5 минут."
+      }
+    }
+  },
+  {
+    "id": "prague-ferries",
+    "cities": [
+      "prague"
+    ],
+    "publisher": "Pražská integrovaná doprava (ROPID)",
+    "title": "Sezonní přívozy začnou jezdit opět v sobotu 23. března 2019",
+    "published": "2019-03-21",
+    "url": "https://pid.cz/sezonni-privozy-zacnou-jezdit-opet-v-sobotu-23-brezna-2019/",
+    "evidence": {
+      "prague.ferry-deck": {
+        "locator": "Второй абзац «Rok 2018», объём перевозок, велосипеды и замещающие переправы.",
+        "fact": "За 2018 год на паромах Праги учли 1 170 000 пассажиров, более десятой части с велосипедами. Почти половина трафика связана с временной заменой переходов."
+      }
+    }
+  },
+  {
+    "id": "prague-tourism",
+    "cities": [
+      "prague"
+    ],
+    "publisher": "Český statistický úřad",
+    "title": "Z cestovního ruchu nejvíce profituje Praha",
+    "published": "2019-11-08",
+    "url": "https://csu.gov.cz/produkty/z-cestovniho-ruchu-nejvice-profituje-praha",
+    "evidence": {
+      "prague.shift-notes": {
+        "locator": "Комментарий Зденека Лейсека, последнее предложение о Праге и Карловарском крае.",
+        "fact": "В Праге в 2017 году в туризме работал каждый тринадцатый занятый. Это доля среди занятых города, а не его вклад в туризм страны."
+      }
+    }
+  },
+  {
+    "id": "istanbul-heritage",
+    "cities": [
+      "istanbul"
+    ],
+    "publisher": "World Heritage Committee, UNESCO",
+    "title": "Decisions adopted during the 41st session of the World Heritage Committee (WHC/17/41.COM/18)",
+    "published": "2017-07-12",
+    "url": "https://whc.unesco.org/document/159798",
+    "evidence": {
+      "istanbul.shore-detour": {
+        "locator": "Печатная с. 131, решение 41 COM 7B.52, пункт 4.",
+        "fact": "Комитет отметил, что восьмиполосная дорога к тоннелю Евразия с развязками у Еникапы и Саматьи отделила южную окраину исторического полуострова от моря."
+      },
+      "istanbul.timber-craft": {
+        "locator": "Печатная с. 131, решение 41 COM 7B.52, пункт 8.",
+        "fact": "Комитет констатировал ухудшение состояния османских деревянных домов Стамбула и снос части зданий при обновлении кварталов. Число домов не указано."
+      },
+      "istanbul.late-assessment": {
+        "locator": "Печатная с. 131, решение 41 COM 7B.52, пункты 5–6.",
+        "fact": "Для рассмотренных работ, включая изменение берега в Еникапы, оценка влияния на наследие и диалог с Комитетом последовали после одобрения проектов; менять их было уже трудно."
+      }
+    }
+  },
+  {
+    "id": "istanbul-rail",
+    "cities": [
+      "istanbul"
+    ],
+    "publisher": "European Bank for Reconstruction and Development",
+    "title": "EBRD co-finances the Istanbul Metro’s expansion",
+    "published": "2017-06-29",
+    "url": "https://www.ebrd.com/home/news-and-events/news/2017/ebrd-cofinances-the-istanbul-metros-expansion.html",
+    "evidence": {
+      "istanbul.future-station": {
+        "locator": "Абзац «As part of this ambitious urban development plan» о линии Atakoy Ikitelli.",
+        "fact": "В 2017 году шло строительство линии Атакёй — Икителли длиной по проекту 13,4 км с 12 станциями. Ожидаемое открытие не равно вводу в эксплуатацию."
+      }
+    }
+  },
+  {
+    "id": "istanbul-school",
+    "cities": [
+      "istanbul"
+    ],
+    "publisher": "World Bank",
+    "title": "How Can You Save the Lives of Children in Case of an Earthquake?",
+    "published": "2018-11-29",
+    "url": "https://www.worldbank.org/en/region/eca/brief/how-can-you-save-the-lives-of-children-in-case-of-an-earthquake",
+    "evidence": {
+      "istanbul.school-works": {
+        "locator": "Абзац «Children are our future», показатели стамбульского ISMEP.",
+        "fact": "Согласно сводке о стамбульской программе, к ноябрю 2018 года укрепили более 780 школ, ещё 270 построили заново. Данных об отдельном классе нет."
+      }
+    }
+  },
+  {
+    "id": "istanbul-childcare",
+    "cities": [
+      "istanbul"
+    ],
+    "publisher": "World Bank",
+    "title": "Investing in women and the next generation: The case for expanding childcare in Turkey",
+    "published": "2015-09-25",
+    "url": "https://blogs.worldbank.org/en/developmenttalk/investing-women-and-next-generation-case-expanding-childcare-turkey",
+    "evidence": {
+      "istanbul.childcare-hours": {
+        "locator": "Абзацы перед Figure 1 о Beyoğlu и примечание 4 о центрах при школах.",
+        "fact": "В обзоре для Бейоглу указаны четыре частных центра присмотра за детьми примерно на 200 мест. Только один из них был отдельным аккредитованным детским садом. Год подсчёта не указан."
+      }
+    }
+  },
+  {
+    "id": "istanbul-expo",
+    "cities": [
+      "istanbul"
+    ],
+    "publisher": "International Labour Organization",
+    "title": "Seminars on state aids and incentives for employment held in cooperation with the ILO, İHKİB and UİB",
+    "published": "2018-05-14",
+    "url": "https://www.ilo.org/resource/news/seminars-state-aids-and-incentives-employment-held-cooperation-ilo-ihkib",
+    "evidence": {
+      "istanbul.expo-budget": {
+        "locator": "Абзац «The first of the seminars», вторая часть встречи в здании внешней торговли Стамбула.",
+        "fact": "8 мая 2018 года в Стамбуле ассоциация экспортёров одежды İHKİB рассказала предприятиям о поддержке дизайна и участия в выставках. Сумм выплат в сообщении нет."
+      }
+    }
+  },
+  {
+    "id": "istanbul-referral",
+    "cities": [
+      "istanbul"
+    ],
+    "publisher": "UNICEF Türkiye",
+    "title": "A Partnership for Refugee Children in Turkey",
+    "published": "2018-06-11",
+    "url": "https://www.unicef.org/turkiye/en/stories/partnership-refugee-children-turkey",
+    "evidence": {
+      "istanbul.first-referral": {
+        "locator": "Абзац «In the afternoon» о визите в центр Красного Полумесяца в Sultanbeyli.",
+        "fact": "30 мая 2018 года в Султанбейли делегация встретилась с семьями беженцев из программы CCTE. Компонент защиты детей предусматривал направление к профильным службам. Охват программы указан для нескольких провинций."
+      }
+    }
+  },
+  {
+    "id": "istanbul-apprentices",
+    "cities": [
+      "istanbul"
+    ],
+    "publisher": "International Labour Organization",
+    "title": "Applications started in Istanbul for Work-Based Learning Programme (WBL/ISMEP)",
+    "published": "2022-10-20",
+    "url": "https://www.ilo.org/resource/news/applications-started-istanbul-work-based-learning-programme-wblismep",
+    "evidence": {
+      "istanbul.application-trip": {
+        "locator": "Абзац «Marked for implementation» и раздел JOB-SEEKERS, список документов и сведений, пп. 1–5.",
+        "fact": "В октябре 2022 года программа обучения на работе в Кючюкчекмедже принимала заявки и из других районов Стамбула. В перечне были сведения о стаже и контакты."
+      },
+      "istanbul.mentor-load": {
+        "locator": "Раздел ENTERPRISES WISHING TO PARTICIPATE, первые три условия участия.",
+        "fact": "В стамбульском наборе ISMEP в октябре 2022 года от предприятия требовали потребности в новых работниках, возможности обучать на месте и намерения сохранить занятость после программы."
+      }
+    }
+  },
+  {
+    "id": "tbilisi-yards",
+    "cities": [
+      "tbilisi"
+    ],
+    "publisher": "UNDP Georgia",
+    "title": "Greening Tbilisi Courtyards",
+    "published": "2018-06-22",
+    "url": "https://www.undp.org/georgia/press-releases/greening-tbilisi-courtyards",
+    "evidence": {
+      "tbilisi.dry-weekend": {
+        "locator": "Абзац «Three courtyards», первое предложение; дата посещения в абзаце «On 22 June 2018».",
+        "fact": "По сообщению за июнь 2018 года жители и районная администрация изменили планировку и озеленили три двора Сабуртало общей площадью 2 000 м²."
+      },
+      "tbilisi.young-designers": {
+        "locator": "Абзац «Three courtyards», второе предложение об участии детей в мастерских.",
+        "fact": "В сообщении за июнь 2018 года упомянуто участие детей из уязвимых семей в занятиях по ландшафтному дизайну в рамках дворовой инициативы в Сабуртало."
+      }
+    }
+  },
+  {
+    "id": "tbilisi-bus",
+    "cities": [
+      "tbilisi"
+    ],
+    "publisher": "European Bank for Reconstruction and Development",
+    "title": "Green buses on the streets of green city Tbilisi",
+    "published": "2017-12-19",
+    "url": "https://www.ebrd.com/home/news-and-events/news/2017/green-buses-on-the-streets-of-green-city-tbilisi.html",
+    "evidence": {
+      "tbilisi.boarding-space": {
+        "locator": "International teamwork, абз. 1; Phasing out polluting vehicles, абз. 1–2.",
+        "fact": "В обзоре 2017 года ЕБРР описывает закупку Тбилиси 143 автобусов на сжатом природном газе и обновление парка низкопольными машинами."
+      },
+      "tbilisi.airport-meeting": {
+        "locator": "Phasing out polluting vehicles, абз. 3, пример «Tbilisi’s airport».",
+        "fact": "В декабре 2017 года ЕБРР сообщил, что новые автобусы связали аэропорт Тбилиси с центром города. Время работы в публикации не приводится."
+      }
+    }
+  },
+  {
+    "id": "tbilisi-preschool",
+    "cities": [
+      "tbilisi"
+    ],
+    "publisher": "UNICEF Georgia",
+    "title": "UNICEF and National Assessment and Examination Centre complete an assessment of quality of pre-school programmes in Georgia",
+    "published": "2018-06-25",
+    "url": "https://www.unicef.org/georgia/press-releases/unicef-and-national-assessment-and-examination-centre-complete-assessment-quality",
+    "evidence": {
+      "tbilisi.circle-time": {
+        "locator": "Список проблем, пункт «Number of children per classroom», пример Tbilisi.",
+        "fact": "В опубликованной в июне 2018 года оценке на группу в Тбилиси приходилось в среднем 39 детей, в некоторых группах до 60. Сроки полевого сбора в сообщении не указаны."
+      }
+    }
+  },
+  {
+    "id": "tbilisi-hall",
+    "cities": [
+      "tbilisi"
+    ],
+    "publisher": "UNDP Georgia",
+    "title": "Building an inclusive and equal society",
+    "published": "2018-12-03",
+    "url": "https://www.undp.org/georgia/press-releases/building-inclusive-and-equal-society",
+    "evidence": {
+      "tbilisi.entry-counter": {
+        "locator": "Первый абзац о визите в Тбилиси и абзац «The Public Service Hall is one of the few».",
+        "fact": "3 декабря 2018 года ПРООН описала приспособление пространства тбилисского Дома юстиции для людей на колясках и посетителей с нарушениями зрения и слуха."
+      }
+    }
+  },
+  {
+    "id": "tbilisi-sign",
+    "cities": [
+      "tbilisi"
+    ],
+    "publisher": "UNDP Georgia",
+    "title": "‘How Are You?’: A Simple Question, A Deep Connection",
+    "published": "2019-09-23",
+    "url": "https://www.undp.org/georgia/stories/sign-language",
+    "evidence": {
+      "tbilisi.sign-shifts": {
+        "locator": "Абзац «In Tbilisi, 20 Public Service Hall operators».",
+        "fact": "По сообщению в сентябре 2019 года в Тбилиси 20 операторов Дома юстиции прошли специальное обучение жестовому языку. Разбивка по сменам не дана."
+      }
+    }
+  },
+  {
+    "id": "tbilisi-plastics",
+    "cities": [
+      "tbilisi"
+    ],
+    "publisher": "UNDP Georgia",
+    "title": "Changing waste management practices in Georgian cities",
+    "published": "2021-09-08",
+    "url": "https://www.undp.org/georgia/press-releases/changing-waste-management-practices-georgian-cities",
+    "evidence": {
+      "tbilisi.plastic-at-home": {
+        "locator": "Абзацы «UNDP’s behavioural experiment» и «The USD 34,000 project».",
+        "fact": "В сентябре 2021 года ПРООН анонсировала пилот на сентябрь–декабрь: до 40 контейнеров для пластика в Тбилиси и Батуми вместе. Городской доли и результата установки здесь нет."
+      }
+    }
+  },
+  {
+    "id": "tbilisi-transport",
+    "cities": [
+      "tbilisi"
+    ],
+    "publisher": "European Bank for Reconstruction and Development",
+    "title": "Tbilisi gets greener and more inclusive",
+    "published": "2024-07-16",
+    "url": "https://www.ebrd.com/home/news-and-events/news/2024/tbilisi-gets-greener-and-more-inclusive.html",
+    "evidence": {
+      "tbilisi.fault-location": {
+        "locator": "Promoting women’s inclusion and safety, слова представителя TTC «To improve service quality».",
+        "fact": "В июле 2024 года представитель транспортной компании Тбилиси описал обновление горячей линии, в том числе для сообщений о неисправностях инфраструктуры."
+      },
+      "tbilisi.driver-course": {
+        "locator": "Promoting women’s inclusion and safety, абзац «The bus extension project».",
+        "fact": "По описанию ЕБРР от июля 2024 года проект расширения автобусной сети предусматривал обучение для привлечения женщин к работе водителями. Итог найма не указан."
+      }
+    }
+  }
+]

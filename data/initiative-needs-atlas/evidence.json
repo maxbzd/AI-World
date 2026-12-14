@@ -1,0 +1,242 @@
+{
+  "lviv.sykhiv-clock": {
+    "period": "2016-11-17",
+    "basis": "report",
+    "unit": "минуты; проектная оценка",
+    "checked": "2026-12-14"
+  },
+  "lviv.fare-transition": {
+    "period": "2016-11-17",
+    "basis": "report",
+    "unit": "проект оплаты проезда",
+    "checked": "2026-12-14"
+  },
+  "lviv.cobbles": {
+    "period": "2013-07",
+    "basis": "report",
+    "unit": "участки улиц с трамвайными путями",
+    "checked": "2026-12-14"
+  },
+  "lviv.shared-heat": {
+    "period": "2013-07",
+    "basis": "report",
+    "unit": "оборудование по проекту",
+    "checked": "2026-12-14"
+  },
+  "lviv.waste-progress": {
+    "period": "2018-06-01",
+    "basis": "report",
+    "unit": "объекты проекта",
+    "checked": "2026-12-14"
+  },
+  "lviv.return-visit": {
+    "period": "2018",
+    "basis": "data",
+    "unit": "% опрошенных гостей",
+    "checked": "2026-12-14"
+  },
+  "lviv.hostel-quiet": {
+    "period": "2018",
+    "basis": "data",
+    "unit": "% опрошенных гостей",
+    "checked": "2026-12-14"
+  },
+  "lviv.courtyard-pin": {
+    "period": "2018",
+    "basis": "data",
+    "unit": "% по формулировке обзора; точная база расчёта не приведена",
+    "checked": "2026-12-14"
+  },
+  "lviv.campus-turn": {
+    "period": "2020-09-15",
+    "basis": "report",
+    "unit": "проект одного учебного корпуса",
+    "checked": "2026-12-14"
+  },
+  "lviv.say-no": {
+    "period": "2020-09-15",
+    "basis": "report",
+    "unit": "правило университетской службы",
+    "checked": "2026-12-14"
+  },
+  "prague.new-neighbours": {
+    "period": "2017",
+    "basis": "data",
+    "unit": "человек в возрасте 65 лет и старше",
+    "checked": "2026-12-14"
+  },
+  "prague.first-vacancy": {
+    "period": "2017-12-31",
+    "basis": "data",
+    "unit": "зарегистрированные соискатели и вакансии",
+    "checked": "2026-12-14"
+  },
+  "prague.lunch-days": {
+    "period": "2017-12",
+    "basis": "data",
+    "unit": "чешские кроны за одно меню",
+    "checked": "2026-12-14"
+  },
+  "prague.club-fee": {
+    "period": "2017-12",
+    "basis": "data",
+    "unit": "чешские кроны в месяц",
+    "checked": "2026-12-14"
+  },
+  "prague.move-in": {
+    "period": "2017",
+    "basis": "data",
+    "unit": "завершённые квартиры",
+    "checked": "2026-12-14"
+  },
+  "prague.court-hour": {
+    "period": "2017-12",
+    "basis": "data",
+    "unit": "чешские кроны за час",
+    "checked": "2026-12-14"
+  },
+  "prague.receipt-hour": {
+    "period": "2018-08-25",
+    "basis": "report",
+    "unit": "час после записи проездного",
+    "checked": "2026-12-14"
+  },
+  "prague.weekend-c": {
+    "period": "2018-07-17",
+    "basis": "report",
+    "unit": "минуты между поездами",
+    "checked": "2026-12-14"
+  },
+  "prague.ferry-deck": {
+    "period": "2018",
+    "basis": "data",
+    "unit": "перевезённые пассажиры и доля поездок с велосипедом",
+    "checked": "2026-12-14"
+  },
+  "prague.shift-notes": {
+    "period": "2017",
+    "basis": "data",
+    "unit": "доля занятых в городе",
+    "checked": "2026-12-14"
+  },
+  "istanbul.shore-detour": {
+    "period": "2017-07",
+    "basis": "report",
+    "unit": "полосы дороги и развязки",
+    "checked": "2026-12-14"
+  },
+  "istanbul.timber-craft": {
+    "period": "2017-07",
+    "basis": "report",
+    "unit": "группа исторических домов",
+    "checked": "2026-12-14"
+  },
+  "istanbul.late-assessment": {
+    "period": "2017-07",
+    "basis": "report",
+    "unit": "порядок согласования проектов",
+    "checked": "2026-12-14"
+  },
+  "istanbul.future-station": {
+    "period": "2017-06",
+    "basis": "report",
+    "unit": "км трассы и проектные станции",
+    "checked": "2026-12-14"
+  },
+  "istanbul.school-works": {
+    "period": "2018-11",
+    "basis": "report",
+    "unit": "школы, накопительный итог проекта к публикации",
+    "checked": "2026-12-14"
+  },
+  "istanbul.childcare-hours": {
+    "period": "2015-09",
+    "basis": "report",
+    "unit": "частные центры и оценка числа мест",
+    "checked": "2026-12-14"
+  },
+  "istanbul.expo-budget": {
+    "period": "2018-05-08",
+    "basis": "data",
+    "unit": "темы стамбульского семинара",
+    "checked": "2026-12-14"
+  },
+  "istanbul.first-referral": {
+    "period": "2018-05-30",
+    "basis": "data",
+    "unit": "описанный этап сопровождения семей",
+    "checked": "2026-12-14"
+  },
+  "istanbul.application-trip": {
+    "period": "2022-10",
+    "basis": "report",
+    "unit": "пункты перечня для соискателей",
+    "checked": "2026-12-14"
+  },
+  "istanbul.mentor-load": {
+    "period": "2022-10",
+    "basis": "report",
+    "unit": "три условия участия работодателя",
+    "checked": "2026-12-14"
+  },
+  "tbilisi.dry-weekend": {
+    "period": "2018-06",
+    "basis": "report",
+    "unit": "дворы и м² суммарной площади",
+    "checked": "2026-12-14"
+  },
+  "tbilisi.young-designers": {
+    "period": "2018-06",
+    "basis": "report",
+    "unit": "описанное участие в занятиях",
+    "checked": "2026-12-14"
+  },
+  "tbilisi.boarding-space": {
+    "period": "2017-12",
+    "basis": "report",
+    "unit": "автобусы закупки и тип пола",
+    "checked": "2026-12-14"
+  },
+  "tbilisi.airport-meeting": {
+    "period": "2017-12",
+    "basis": "report",
+    "unit": "описанная связь аэропорта и центра",
+    "checked": "2026-12-14"
+  },
+  "tbilisi.circle-time": {
+    "period": "2018-06",
+    "basis": "report",
+    "unit": "дети на дошкольную группу",
+    "checked": "2026-12-14"
+  },
+  "tbilisi.entry-counter": {
+    "period": "2018-12-03",
+    "basis": "data",
+    "unit": "публичное учреждение и виды адаптации",
+    "checked": "2026-12-14"
+  },
+  "tbilisi.sign-shifts": {
+    "period": "2019-09",
+    "basis": "report",
+    "unit": "операторы со специальной подготовкой",
+    "checked": "2026-12-14"
+  },
+  "tbilisi.plastic-at-home": {
+    "period": "2021-09-08",
+    "basis": "report",
+    "unit": "планируемые контейнеры на два города",
+    "checked": "2026-12-14"
+  },
+  "tbilisi.fault-location": {
+    "period": "2024-07",
+    "basis": "report",
+    "unit": "назначение обновлённой горячей линии",
+    "checked": "2026-12-14"
+  },
+  "tbilisi.driver-course": {
+    "period": "2024-07",
+    "basis": "report",
+    "unit": "направление подготовки водителей",
+    "checked": "2026-12-14"
+  }
+}
