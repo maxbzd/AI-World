@@ -8,6 +8,7 @@ import { godOpen } from './god.js';
 import { toast } from './toast.js';
 
 let scrim, panel, cur = null, restoreFocus = null;
+const trail = []; // Состояние ящиков, к которым можно вернуться кнопкой «Назад».
 
 export function mountDrawers() {
   scrim = document.createElement('div'); scrim.className = 'dr-scrim'; scrim.onclick = () => closeDrawer();
@@ -38,6 +39,10 @@ function sync() {
   const want = route.c != null ? { t: 'c', id: route.c } : route.r != null ? { t: 'r', id: route.r } : null;
   const same = cur && want && cur.t === want.t && cur.id === want.id;
   if (same) { panel.querySelector('[data-dr=back]').hidden = drawerDepth() === 0; return; }
+  const depth = drawerDepth();
+  if (cur && depth > cur.depth) trail[cur.depth] = cur.view?.checkpoint?.();
+  const resume = trail[depth];
+  trail.splice(depth);
   if (cur) { cur.view?.destroy?.(); cur = null; }
   if (!want) {
     panel.classList.remove('open'); scrim.classList.remove('open'); document.body.classList.remove('has-drawer');
@@ -48,12 +53,12 @@ function sync() {
   if (!panel.classList.contains('open')) restoreFocus = document.activeElement;
   const body = panel.querySelector('#dr-body');
   body.scrollTop = 0;
-  cur = { ...want, view: null };
+  cur = { ...want, depth, view: null };
   panel.classList.toggle('wide', want.t === 'r');
   panel.querySelector('[data-dr=back]').hidden = drawerDepth() === 0;
   const crumb = panel.querySelector('#dr-crumb');
   crumb.textContent = want.t === 'r' ? `Досье · №${want.id}` : `Компания · №${want.id}`;
-  cur.view = (want.t === 'r' ? mountResident : mountCompany)(body, want.id, { setTitle: t => { if (cur && cur.id === want.id) crumb.textContent = t; } });
+  cur.view = (want.t === 'r' ? mountResident : mountCompany)(body, want.id, { resume, setTitle: t => { if (cur && cur.id === want.id) crumb.textContent = t; } });
   panel.classList.add('open'); scrim.classList.add('open'); document.body.classList.add('has-drawer'); panel.removeAttribute('aria-hidden');
   setTimeout(() => panel.focus({ preventScroll: true }), 30);
 }

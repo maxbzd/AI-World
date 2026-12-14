@@ -1,7 +1,8 @@
+import { initiatives } from './resident-initiatives.js';
 import { turnPanel, bindTurn } from './turn.js';
 import { society, societyFilters } from './resident-society.js';
 import { intentRu, thoughtRu } from '../core/intent-ru.js';
-// Досье жителя: герой-шапка с портретом, вкладки «Портрет / Финансы / Связи / Жизнь / Хроника».
+// Досье жителя: шапка с портретом и вкладки.
 import { ls, esc, nf, nd, pct, uah, uahc, usd, compact, plural, count, clamp, shortDate, ruDate, signed } from '../core/util.js';
 import { api, errText } from '../core/api.js';
 import { R, resident, gender, isFemale } from '../core/store.js';
@@ -15,8 +16,8 @@ import { go, route } from '../core/router.js';
 import { SX } from '../core/social.js';
 import { bankSection, educationSection, familySection, healthSection, lawSection, worksSection } from './resident-life.js';
 
-const TABS = [['portrait', 'Портрет'], ['turn','Мой ход'], ['observe','Наблюдение'], ['money', 'Финансы'], ['ties', 'Связи'], ['life', 'Жизнь'], ['chron', 'Хроника']];
-const cache = new Map();                    // id -> {d, ts}
+const TABS = [['portrait', 'Портрет'], ['turn','Мой ход'], ['observe','Наблюдение'], ['ideas', 'Идеи'], ['money', 'Финансы'], ['ties', 'Связи'], ['life', 'Жизнь'], ['chron', 'Хроника']];
+const cache = new Map();                    // id -> {d, version}
 const ui = { tab: 'portrait' };
 
 const sec = (title, inner, { sub = '', cls = '' } = {}) => `<section class="rs ${cls}"><h4>${title}${sub ? `<small>${sub}</small>` : ''}</h4>${inner}</section>`;
@@ -330,31 +331,37 @@ function header(d, wr) {
     </div>`;
 }
 
-export function mountResident(host, id, { setTitle } = {}) {
+export function mountResident(host, id, { setTitle, resume } = {}) {
   let selected = route.page === 'people' ? ls.get('peopleFilters', {}).status : null;
   if (['has_plans','has_projects','has_drafts','has_promises'].includes(selected) || societyFilters.some(([key]) => key === selected)) {
     ui.tab = 'observe';
   }
-  let showSociety = societyFilters.some(([key]) => key === selected);
+  if (resume && (resume.id !== id || resume.seed !== R.world.value?.seed)) resume = null;
+  if (resume) ui.tab = 'ideas';
+  let showSociety = !resume && societyFilters.some(([key]) => key === selected);
   const st = { secret: false, tl: false, d: null, err: null, loading: true };
   let dead = false, lastDate = R.world.value?.date, scrollRestore = null;
-  const quick = resident(id);
+  let request = 0, seed = R.world.value?.seed;
+  const expandedState = () => new Map([...host.querySelectorAll('details[data-keep]')].map(el => [el.dataset.keep, el.open]));
+  const checkpoint = () => ui.tab === 'ideas' && st.d ? { id, seed, top: host.scrollTop, expanded: expandedState() } : null;
 
   const render = () => {
     if (dead) return;
     const d = st.d;
     if (st.err) { host.innerHTML = `<div class="rs"><div class="errbox"><div class="grow"><b>Не удалось загрузить досье.</b><div style="margin-top:2px">${esc(st.err)}</div></div><button class="btn sm" data-act="retry">Повторить</button></div></div>`; return; }
     if (!d) {
+      const quick = resident(id);
       const nm = quick?.name || `№${id}`;
       host.innerHTML = `<div class="rh"><div class="rh-av">${avatar(nm, 84, quick?.alive !== false)}</div><div class="rh-main"><h2>${esc(nm)}</h2>${quick ? `<div class="chips" style="margin-top:6px"><span class="chip">${esc(profOf(quick.profession, quick.age))}</span><span class="chip">${esc(cityName(quick.city))}</span></div>` : ''}</div></div><div style="padding:24px"><span class="skel line" style="width:80%"></span><span class="skel line" style="width:92%"></span><span class="skel line" style="width:60%"></span><span class="skel block" style="margin-top:16px"></span></div>`;
       return;
     }
     setTitle?.(`Досье · ${d.name}`);
     const tabs = `<div class="tabs dr-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${ui.tab === k ? 'on' : ''}" aria-selected="${ui.tab === k}">${l}</button>`).join('')}</div>`;
-    const content = ui.tab === 'turn' ? turnPanel(d,st) : ui.tab === 'observe' ? observe(d, selected) : ui.tab === 'portrait' ? tabPortrait(d, st) : ui.tab === 'money' ? tabMoney(d) : ui.tab === 'ties' ? tabTies(d) : ui.tab === 'life' ? tabLife(d) : tabChron(d, st);
+    const content = ui.tab === 'turn' ? turnPanel(d,st) : ui.tab === 'observe' ? observe(d, selected) : ui.tab === 'ideas' ? initiatives(d) : ui.tab === 'portrait' ? tabPortrait(d, st) : ui.tab === 'money' ? tabMoney(d) : ui.tab === 'ties' ? tabTies(d) : ui.tab === 'life' ? tabLife(d) : tabChron(d, st);
     const body = host.closest('.dr-body') || host;
-    const keep = scrollRestore ?? null; scrollRestore = null;
-    const expanded = new Map([...host.querySelectorAll('details[data-keep]')].map(el => [el.dataset.keep, el.open]));
+    const keep = resume?.top ?? scrollRestore;
+    const expanded = resume?.expanded ?? expandedState();
+    resume = scrollRestore = null;
     host.innerHTML = header(d) + tabs + `<div class="dr-content">${content}</div>`;
     if (ui.tab==='turn') bindTurn(host,st,()=>{scrollRestore=body.scrollTop; render()},load);
     for (const node of host.querySelectorAll('details[data-keep]')) {
@@ -368,17 +375,28 @@ export function mountResident(host, id, { setTitle } = {}) {
   };
 
   const load = async (silent) => {
-    if (!silent) { st.loading = true; st.err = null; const c = cache.get(id); if (c) { st.d = c.d; } render(); }
+    const current = ++request;
+    if (!silent) { st.loading = true; st.err = null; render(); }
     try {
-      const d = await api.resident(id); if (dead) return;
-      st.d = d; st.err = null; cache.set(id, { d, ts: Date.now() });
-    } catch (e) { if (dead) return; if (!st.d) st.err = e.status === 404 ? 'Житель не найден.' : errText(e); }
+      const d = await api.resident(id); if (dead || current !== request) return;
+      st.d = d; st.err = null; cache.set(id, { d, version: R.world.version });
+    } catch (e) { if (dead || current !== request) return; if (!st.d) st.err = e.status === 404 ? 'Житель не найден.' : errText(e); }
     st.loading = false;
     if (silent) scrollRestore = (host.closest('.dr-body') || host).scrollTop;
     render();
   };
 
   host.onclick = e => {
+    const source = e.target.closest('.ideas [data-source]');
+    if (source) {
+      const target = host.querySelector(`[data-keep="idea-${source.dataset.source}"]`);
+      if (target) {
+        target.open = true;
+        target.querySelector('summary').focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'start' });
+      }
+      return;
+    }
     const panel = e.target.closest('[data-soc]');
     if (panel) {
       selected = panel.dataset.soc;
@@ -433,10 +451,19 @@ export function mountResident(host, id, { setTitle } = {}) {
   host.ondragleave = () => host.classList.remove('drop');
   host.ondrop = e => { host.classList.remove('drop'); const f = e.dataTransfer?.files?.[0]; if (f) { e.preventDefault(); takePhoto(f); } };
 
-  const off = R.world.subscribe(() => { const dt = R.world.value?.date; if (dt && dt !== lastDate) { lastDate = dt; load(true); } });
+  const off = R.world.subscribe(() => {
+    const w = R.world.value;
+    if (!w || (w.date === lastDate && w.seed === seed)) return;
+    const changedWorld = seed != null && w.seed !== seed;
+    seed = w.seed;
+    lastDate = w.date;
+    if (changedWorld) { st.d = null; resume = null; }
+    load(!changedWorld);
+  });
   const onGod = () => load(true); document.addEventListener('aiw:god-applied', onGod);
-  const c = cache.get(id); if (c) { st.d = c.d; }
-  render(); load(!!c);
-  return { destroy() { dead = true; off(); document.removeEventListener('aiw:god-applied', onGod); host.onclick = null; host.ondragover = host.ondragleave = host.ondrop = null; host.innerHTML = ''; } };
+  const c = cache.get(id);
+  if (c?.version === R.world.version) { st.d = c.d; render(); }
+  load(!!st.d);
+  return { checkpoint, destroy() { dead = true; off(); document.removeEventListener('aiw:god-applied', onGod); host.onclick = null; host.ondragover = host.ondragleave = host.ondrop = null; host.innerHTML = ''; } };
 }
 void signed; void compact; void pct; void ruDate; void gender; void PALETTE; void SX; void go;
