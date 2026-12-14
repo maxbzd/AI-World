@@ -1,0 +1,626 @@
+diff --git a/app/ui/studio.js b/app/ui/studio.js
+--- a/app/ui/studio.js
++++ b/app/ui/studio.js
+@@ -5,6 +5,16 @@
+ const query = new URLSearchParams(location.search);
+ const worldId = query.get('id');
+ const admit = query.has('add');
++// The first-run film is optional. A failed media/module load cannot block the Studio.
++let firstLight = null;
++if (!admit) import('./firstlight.js').then(x=>{ firstLight=x; }).catch(()=>{});
++// Do not animate back, resume, admissions or a disabled/previous opening.
++addEventListener('pageswap',e=>{
++  const veil=document.querySelector('.firstlight[data-phase=viewer]');
++  if(admit||!veil||veil.hasAttribute('data-motion')||veil.hasAttribute('data-compact'))
++    e.viewTransition?.skipTransition();
++});
++
+ const schedules = { full_time: 'Будни · 8 часов', part_time: 'Будни · 4 часа',
+   shifts: 'Смены 2/2 · 11 часов', freelance: 'Заказы · без оклада' };
+ const photos = {};
+@@ -1406,6 +1416,7 @@
+       return;
+     }
+     if (a === 'start') {
++      if (root.inert) return;
+       const problems = audit(people, liveScene());
+       if (problems.length) return alert(problems.join('\n'));
+       const invalid = people.find((x) => !x.name.trim());
+@@ -1430,14 +1441,20 @@
+       clearTimeout(timer);
+       root.inert = true;
+       status.textContent = 'Подготовка мира…';
++      let film=null;
++      try { film=firstLight?.beginLaunch({people,title:data.name,date:data.date}); } catch { /* fall back to original loading */ }
+       try {
+         if (!await flush()) throw Error(status.textContent);
++        film?.phase('commit');
+         await api('start', { revision, people, photos, scenario: liveScene(), admit });
++        film?.phase('viewer');
+         await draft(key, 'delete').catch(() => {});
++        film?.handoff();
+         location.replace('/');
+       } catch (err) {
+-        root.inert = false;
+-        alert(err.message);
++        const restore=()=>{root.inert=false;b.focus({preventScroll:true});};
++        if (film) film.failure(err.message,restore);
++        else { restore(); alert(err.message); }
+         save();
+       }
+       return;
+diff --git a/app/ui/studio.html b/app/ui/studio.html
+--- a/app/ui/studio.html
++++ b/app/ui/studio.html
+@@ -7,6 +7,7 @@
+ <link rel="icon" href="art/icon.png">
+ <link rel="stylesheet" href="menu.css">
+ <link rel="stylesheet" href="studio.css">
++<link rel="stylesheet" href="firstlight.css">
+ </head>
+ <body>
+ <div id="studio"></div>
+diff --git a/app/ui/firstlight.js b/app/ui/firstlight.js
+new file mode 100644
+--- /dev/null
++++ b/app/ui/firstlight.js
+@@ -0,0 +1,342 @@
++import { LAND } from '/land.js';
++import { cityName } from '/app/core/dict.js';
++import { ruDate, nf } from '/app/core/util.js';
++
++// First Light / opening takes data from the accepted cast, never from a scripted story.
++const KEY='aiw.first-light.v1', LIFETIME=20000;
++const GEO={kyiv:[50.45,30.52],lviv:[49.84,24.03],odesa:[46.48,30.73],kharkiv:[49.99,36.23],dnipro:[48.46,35.05],
++  warsaw:[52.23,21.01],krakow:[50.06,19.94],berlin:[52.52,13.4],munich:[48.14,11.58],prague:[50.08,14.44],
++  london:[51.51,-.13],new_york:[40.71,-74],san_francisco:[37.77,-122.42],toronto:[43.65,-79.38],
++  istanbul:[41.01,28.98],dubai:[25.2,55.27],tbilisi:[41.72,44.79],tel_aviv:[32.09,34.78],
++  barcelona:[41.39,2.17],rome:[41.9,12.5],paris:[48.86,2.35],amsterdam:[52.37,4.9],stockholm:[59.33,18.07],
++  vilnius:[54.69,25.28],lisbon:[38.72,-9.14],hurghada:[27.26,33.81],bangkok:[13.76,100.5],tokyo:[35.68,139.69],
++  moscow:[55.75,37.62],minsk:[53.9,27.57],shanghai:[31.23,121.47],mumbai:[19.08,72.88],lagos:[6.52,3.38],sao_paulo:[-23.55,-46.63]};
++const TAU=Math.PI*2, RAD=Math.PI/180, clip=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
++const smooth=(x)=>{x=clip(x);return x*x*(3-2*x)};
++const vec=(lat,lon)=>{const c=Math.cos(lat*RAD);return [c*Math.sin(lon*RAD),Math.sin(lat*RAD),c*Math.cos(lon*RAD)]};
++const keep=(s,n)=>typeof s==='string'?s.slice(0,n):'';
++const bytes=Uint8Array.from(atob(LAND),x=>x.charCodeAt(0));
++const bit=(row,col)=>{const p=row*180+((col+180)%180);return row>=0&&row<90&&(bytes[p>>3]&(1<<(p&7)))!==0};
++const ground=[];
++for(let row=8;row<79;row++)for(let col=0;col<180;col++){
++  if(!bit(row,col) || (row<13&&col%2))continue;
++  ground.push([...vec(89-2*row,-179+2*col),!bit(row-1,col)||!bit(row+1,col)||!bit(row,col-1)||!bit(row,col+1)]);
++}
++const mesh=[];
++for(let lat=-60;lat<=60;lat+=15)mesh.push(Array.from({length:91},(_,i)=>vec(lat,i*4-180)));
++for(let lon=-180;lon<180;lon+=15)mesh.push(Array.from({length:49},(_,i)=>vec(i*3.6-86.4,lon)));
++
++function hash(i){let x=(i+36170913)>>>0;x=Math.imul(x^(x>>>16),0x45d9f3b);x=Math.imul(x^(x>>>16),0x45d9f3b);return ((x^(x>>>16))>>>0)/4294967296}
++const stars=Array.from({length:320},(_,i)=>[hash(i*7+19),hash(i*11+7621),hash(i*13+9101)]);
++const headline='Первый свет';
++const STAGES={
++  draft:['Проверяем черновик','Начальный состав ещё не зафиксирован.'],
++  commit:['Фиксируем начальный состав','Ждём подтверждения от игры.'],
++  viewer:['Открываем сцену','Состав зафиксирован. Ждём первый снимок мира.'],
++  ready:['Мир открыт','Можно играть.'],
++  error:['Мир не открылся',''],
++};
++const pad=n=>String(n).padStart(2,'0');
++export function tally(people){
++  const count=new Map();let total=0,unknown=0;
++  for(const p of Array.isArray(people)?people:[]){
++    if(!p||p.alive===false)continue;
++    total++;
++    const k=keep(p.city,80).trim();
++    if(k)count.set(k,(count.get(k)||0)+1);else unknown++;
++  }
++  const places=[...count].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
++  return {total,places,unknown};
++}
++function model(data={}) {
++  const points=Array.isArray(data.places)?data.places.filter(p=>Array.isArray(p)&&keep(p[0],80)&&Number.isInteger(p[1])&&p[1]>0).slice(0,120):[];
++  return {
++    title:keep(data.title,80)||'Мой мир',date:keep(data.date,40),total:Number.isSafeInteger(data.total)&&data.total>=0?data.total:0,
++    unknown:Number.isSafeInteger(data.unknown)&&data.unknown>=0?data.unknown:0, places:points, cityCount:Number.isInteger(data.cityCount)?data.cityCount:points.length,
++    epoch:Number.isFinite(data.epoch)?data.epoch:Date.now(), committed:Number.isFinite(data.committed)?data.committed:0, skip:data.skip===true
++  };
++}
++
++export function consumeHandoff(){
++  try{
++    const raw=sessionStorage.getItem(KEY);
++    if(!raw)return null;
++    sessionStorage.removeItem(KEY);
++    const obj=JSON.parse(raw), elapsed=Date.now()-obj.committed;
++    if(obj.v!==1||!Number.isFinite(elapsed)||elapsed<0||elapsed>LIFETIME||obj.skip)return null;
++    // If the browser supplies a referrer, the opening must actually come from Studio.
++    if(document.referrer){
++      const before=new URL(document.referrer);
++      if(before.origin!==location.origin||before.pathname!=='/menu/studio.html')return null;
++    }
++    return model(obj);
++  }catch{return null}
++}
++function makeGlobe(node,state,stopped){
++  const ctx=node.getContext('2d',{alpha:true,desynchronized:true});
++  if(!ctx)return {draw(){},stop(){}};
++  let W=0,H=0,res=1,raf=0,lost=false;
++  const points=()=>state.data.places.flatMap(([id,n])=>Object.hasOwn(GEO,id)?[{id,n,v:vec(...GEO[id])}]:[]);
++  let cities=points();
++  const axes=()=>{
++    const dir=cities.reduce((a,t)=>a.map((v,j)=>v+t.v[j]*Math.sqrt(t.n)),[0,0,0]);
++    return Math.hypot(...dir)>.01?[Math.atan2(dir[0],dir[2]),clip(Math.atan2(dir[1],Math.hypot(dir[0],dir[2])),-.65,.94)]:[.41,.56];
++  };
++  let [yaw,pitch]=axes();
++  const fit=()=>{
++    W=node.clientWidth;H=node.clientHeight;if(!W||!H)return false;
++    res=Math.min(devicePixelRatio||1,1.6,Math.sqrt(2950000/(W*H)));
++    const w=Math.round(W*res),h=Math.round(H*res);
++    if(node.width!==w)node.width=w;if(node.height!==h)node.height=h;
++    ctx.setTransform(res,0,0,res,0,0);return true
++  };
++  function sphere(now){
++    if(lost||!W||!H)return;
++    ctx.clearRect(0,0,W,H);
++    const elapsed=Math.max(0,now-state.data.epoch);
++    const x=state.motion?smooth((elapsed+70)/1540):1;
++    const small=W<850, high=H>1000;
++    const cx=W*(small?.64:.735)+mix(48,0,x), cy=H*(small?.31:.468)+mix(24,0,x);
++    const R=Math.min(H*(small?.43:.488),W*(small?.465:.331))*mix(.92,1.04,x);
++    // Camera centres on the weighted directions of inhabited positions, not a fixed city.
++    const ay=yaw+mix(-.68,.14,x), ap=pitch+mix(-.09,.12,x);
++    const sy=Math.sin(ay),cyaw=Math.cos(ay),sp=Math.sin(ap),cp=Math.cos(ap);
++    const screen=(a)=>{
++      const dx=cyaw*a[0]-sy*a[2], q=sy*a[0]+cyaw*a[2];
++      return [dx,cp*a[1]-sp*q,sp*a[1]+cp*q]
++    };
++    const dx=cx+R*.66, dy=cy-R*.74;
++    const dusk=ctx.createRadialGradient(dx,dy,6,cx,cy,R*1.54);
++    dusk.addColorStop(0,'#f5a45f74');dusk.addColorStop(.49,'#e99d5c29');
++    dusk.addColorStop(.72,'#75434518');dusk.addColorStop(1,'#12152b00');
++    ctx.fillStyle=dusk;ctx.fillRect(cx-R*1.6,cy-R*1.63,3.2*R,3.26*R);
++    for(const [sx,y,z] of stars){
++      let xx=sx*W, yy=y*H;
++      if((xx-cx)**2+(yy-cy)**2<R*R)continue;
++      ctx.globalAlpha=.14+z*.52;ctx.fillStyle=z>.77?'#f8cb98':'#a3cabf';
++      ctx.fillRect(xx,yy,z>.91?1.6:1,z>.91?1.6:1);
++    }
++    ctx.globalAlpha=1;
++    ctx.save();ctx.translate(cx,cy);ctx.rotate(-.31);
++    for(let i=0;i<3;i++){
++      ctx.lineWidth=i===0?1.05:.65;
++      ctx.strokeStyle=['#fac18e48','#fac18e21','#91cdc629'][i];
++      ctx.beginPath();ctx.ellipse(0,0,R*(1.16+i*.13),R*(.675+i*.081),0,0,TAU);ctx.stroke();
++    }
++    ctx.restore();
++    ctx.save();
++    ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.clip();
++    const ocean=ctx.createRadialGradient(cx+R*.51,cy-R*.52,R*.06,cx-R*.21,cy+R*.19,R*1.24);
++    ocean.addColorStop(0,'#355453');ocean.addColorStop(.49,'#1c3b40');ocean.addColorStop(.77,'#102832');ocean.addColorStop(1,'#0a151f');
++    ctx.fillStyle=ocean;ctx.fillRect(cx-R,cy-R,2*R,2*R);
++    ctx.lineWidth=.75;ctx.strokeStyle='#b1d6ba36';ctx.beginPath();
++    for(const trail of mesh){
++      let live=false;
++      for(const point of trail){
++        const [a,b,z]=screen(point);
++        if(z<0){live=false;continue}
++        if(live)ctx.lineTo(cx+a*R,cy-b*R);else{ctx.moveTo(cx+a*R,cy-b*R);live=true}
++      }
++    }
++    ctx.stroke();
++    const dark=[],mid=[],warm=[],edge=[];
++    for(const p of ground){
++      const [a,b,z]=screen(p);if(z<.012)continue;
++      const gold=a*.45+b*.64+z*.22;
++      const radius=clip(R*.0044,1.1,2.25)*mix(.34,1,z);
++      (p[3]?edge:gold>.38?warm:gold>.04?mid:dark).push([cx+a*R,cy-b*R,radius]);
++    }
++    for(const [bucket,color] of [[dark,'#3b736f'],[mid,'#72a295'],[warm,'#bbac80'],[edge,'#cfb17e']]){
++      ctx.beginPath();
++      for(const [a,b,s] of bucket){ctx.moveTo(a+s,b);ctx.arc(a,b,s,0,TAU)}
++      ctx.fillStyle=color;ctx.fill()
++    }
++    const soft=ctx.createLinearGradient(cx-R,cy+R,cx+R,cy-R);
++    soft.addColorStop(0,'#07101de6');soft.addColorStop(.43,'#07101d35');
++    soft.addColorStop(.72,'#25443e11');soft.addColorStop(1,'#fec2787a');
++    ctx.fillStyle=soft;ctx.fillRect(cx-R,cy-R,2*R,2*R);
++    const edgeV=ctx.createRadialGradient(cx,cy, R*.71, cx,cy,R);
++    edgeV.addColorStop(0,'#07111d00');edgeV.addColorStop(.88,'#0d19212c');edgeV.addColorStop(1,'#14262991');
++    ctx.fillStyle=edgeV;ctx.fillRect(cx-R,cy-R,2*R,2*R);
++    ctx.restore();
++    const rim=ctx.createLinearGradient(cx-R*.7,cy+R,cx+R*.9,cy-R*.75);
++    rim.addColorStop(0,'#6c9f9f3e');rim.addColorStop(.54,'#739a9570');rim.addColorStop(.83,'#e0b488ca');rim.addColorStop(1,'#ffe3b2');
++    ctx.strokeStyle=rim;ctx.lineWidth=1.4;
++    ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.stroke();
++    ctx.globalAlpha=.17;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R+.9,0,TAU);ctx.stroke();ctx.globalAlpha=1;
++    ctx.save();ctx.translate(cx,cy);ctx.rotate(-.31);
++    ctx.strokeStyle='#f5cf9f84';ctx.lineWidth=1.15;ctx.beginPath();ctx.ellipse(0,0,R*1.16,R*.675,0, .05,2.75);ctx.stroke();
++    ctx.restore();
++    const light=ctx.createRadialGradient(dx,dy,1,dx,dy,Math.max(6,R*.53));
++    light.addColorStop(0,'#ffe8b448');light.addColorStop(.22,'#ffe8b411');light.addColorStop(1,'#ffb27b00');
++    ctx.fillStyle=light;ctx.fillRect(dx-R*.53,dy-R*.53,R*1.06,R*1.06);
++    let drawn=[];
++    for(let i=0;i<cities.length;i++){
++      const t=cities[i], [a,b,z]=screen(t.v);
++      if(z<.11)continue;
++      const gain=state.motion?smooth((elapsed-195-i*35)/590):1;
++      const xx=cx+a*R,yy=cy-b*R, rr=clip(2+Math.sqrt(t.n)*.42,3,7);
++      if(gain<.02)continue;
++      ctx.globalAlpha=gain;
++      const halo=ctx.createRadialGradient(xx,yy,0,xx,yy,rr*3.8);
++      halo.addColorStop(0,'#ffd394a9');halo.addColorStop(1,'#edaa6800');
++      ctx.fillStyle=halo;ctx.fillRect(xx-rr*3.8,yy-rr*3.8,rr*7.6,rr*7.6);
++      ctx.beginPath();ctx.arc(xx,yy,rr*.56,0,TAU);ctx.fillStyle='#fff7d2';ctx.fill();
++      ctx.beginPath();ctx.arc(xx,yy,rr*1.6,0,TAU);ctx.strokeStyle='#f9c080ae';ctx.lineWidth=.8;ctx.stroke();
++      if(i<4&&!small&&xx>W*.51&&!drawn.some(p=>Math.hypot(xx-p[0],yy-p[1])<33)){
++        const side=xx>W*.84?-1:1,z0=xx+side*(rr+7),z1=xx+side*(rr+24),yy1=yy+((i%2)?-14:15);
++        ctx.lineWidth=.6;ctx.strokeStyle='#e8c599bd';ctx.beginPath();ctx.moveTo(z0,yy);ctx.lineTo(z1,yy1);ctx.lineTo(z1+side*9,yy1);ctx.stroke();
++        ctx.textAlign=side>0?'left':'right';ctx.textBaseline='middle';ctx.font='600 12px system-ui';ctx.fillStyle='#ffe6c2';ctx.fillText(cityName(t.id),z1+side*16,yy1);drawn.push([xx,yy]);
++      }
++      ctx.globalAlpha=1
++    }
++    if(high||!small){
++      ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle='#dfb78b90';ctx.font='10px ui-monospace, monospace';
++      ctx.fillText('R E S I D E N C E    M A P',cx,Math.min(H-138,cy+R+36));
++    }
++  }
++  function step(){
++    raf=0;
++    if(lost||document.hidden)return;
++    sphere(Date.now());
++    if(state.motion&&Date.now()-state.data.epoch<2160&&!stopped())raf=requestAnimationFrame(step);
++  }
++  function wake(){if(raf)cancelAnimationFrame(raf);step()}
++  function resize(){if(fit())wake()}
++  const ro=new ResizeObserver(resize);ro.observe(node);document.addEventListener('visibilitychange',wake);
++  fit();wake();
++  return {
++    draw(replace=false){if(replace){cities=points();[yaw,pitch]=axes()}wake()},
++    stop(){lost=true;if(raf)cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener('visibilitychange',wake)}
++  }
++}
++
++function panel(spec,which,options={}){
++  const data=model(spec), reduce=matchMedia('(prefers-reduced-motion: reduce)');
++  const state={data,motion:!reduce.matches&&!data.skip,phase:which,skipped:data.skip,complete:false,closed:false};
++  const el=document.createElement('aside');
++  el.className='firstlight';el.style.setProperty('--fl-carry','-'+Math.max(0,Math.min(560,Date.now()-data.epoch))+'ms');el.setAttribute('aria-modal','true');el.setAttribute('role','dialog');
++  el.setAttribute('aria-labelledby','fl-title');el.setAttribute('aria-describedby','fl-status');
++  el.innerHTML=`<canvas class="fl-globe" aria-hidden="true"></canvas><div class="fl-gauze" aria-hidden="true"></div>
++    <header class="fl-head"><span class="fl-brand" aria-label="AI World"><b>Ai</b>WORLD</span><div class="fl-divider" aria-hidden="true"></div><span>Вход в мир</span></header>
++    <div class="fl-title-pack">
++      <div class="fl-index"><i aria-hidden="true"></i><span>Начало симуляции</span></div>
++      <h1 id="fl-title">Первый<span>свет</span></h1>
++      <div class="fl-meta"><b data-fl-name></b><time data-fl-date></time></div>
++      <div class="fl-metrics"><div><strong data-fl-total></strong><span>Жителей</span></div><div><strong data-fl-number></strong><span>Городов</span></div></div>
++    </div>
++    <aside class="fl-cities" aria-label="Где начинается игра"><h2>Города на старте</h2><ul></ul><span class="fl-other"></span></aside>
++    <footer class="fl-footer"><div class="fl-state">
++      <div class="fl-stages" aria-hidden="true"><i></i><i></i><i></i></div>
++      <div id="fl-status" role="status" aria-live="polite"><strong></strong><span></span></div>
++    </div><button class="fl-skip" type="button" data-fl-skip>Пропустить заставку <span aria-hidden="true">↵</span></button></footer>`;
++  document.body.append(el);
++  if(!state.motion)el.dataset.motion='off';
++  const $=s=>el.querySelector(s);
++  const skip=$('[data-fl-skip]'), title=$('#fl-title');
++  const nap=options.nap||(()=>{});
++  let errorClose=null,graphic,exitTimer,capTimer;
++  try{graphic=makeGlobe($('.fl-globe'),state,()=>state.complete||state.closed)}
++  catch {el.dataset.art='fallback'}
++  function update(){
++    $('[data-fl-name]').textContent=state.data.title;
++    $('[data-fl-date]').textContent=state.data.date?ruDate(state.data.date):'';
++    $('[data-fl-total]').textContent=nf(state.data.total);
++    $('[data-fl-number]').textContent=nf(state.data.cityCount);
++    $('.fl-cities ul').replaceChildren(...state.data.places.slice(0,4).map(([id,n],i)=>{
++      const item=document.createElement('li');
++      const idx=document.createElement('small'),loc=document.createElement('b'),val=document.createElement('span');
++      idx.textContent=pad(i+1);loc.textContent=cityName(id);val.textContent=nf(n);
++      item.append(idx,loc,val);return item;
++    }));
++    const more=Math.max(0,state.data.cityCount-Math.min(state.data.places.length,4));
++    $('.fl-other').textContent=(more?'Ещё городов: '+nf(more):'')+
++      (state.data.unknown?(more?' · ':'')+'Без указания города: '+nf(state.data.unknown):'');
++    $('.fl-cities').hidden=!state.data.places.length&&!state.data.unknown;
++  }
++  function phase(k,detail) {
++    if(state.closed||!STAGES[k])return;
++    state.phase=k;el.dataset.phase=k;
++    const [label,note]=STAGES[k];
++    $('#fl-status strong').textContent=label;$('#fl-status span').textContent=detail||note;
++  }
++  function close(){
++    if(state.closed)return;
++    state.closed=true;
++    clearTimeout(exitTimer);clearTimeout(capTimer);
++    graphic?.stop();reduce.removeEventListener?.('change',adjust);
++    el.remove();nap();
++  }
++  function reveal(){
++    if(state.closed||state.complete)return;
++    state.complete=true;
++    if(!state.motion||state.skipped)return close();
++    const wait=Math.max(0,Math.min(1720, state.data.epoch+1720-Date.now()));
++    exitTimer=setTimeout(()=>{
++      if(state.closed)return;
++      el.dataset.leaving='';
++      exitTimer=setTimeout(close,430);
++    },wait)
++  }
++  function stopMotion(){
++    if(errorClose){close();errorClose();return}
++    state.skipped=true;state.motion=false;
++    if(which==='viewer'){close();return}
++    el.dataset.compact='';el.dataset.motion='off';
++    skip.hidden=true;graphic?.stop();
++    $('.fl-footer').setAttribute('tabindex','-1');$('.fl-footer').focus({preventScroll:true});
++  }
++  function adjust(){
++    if(reduce.matches){
++      state.motion=false;el.dataset.motion='off';
++      if(state.complete)close();else graphic?.draw()
++    }
++  }
++  reduce.addEventListener?.('change',adjust);
++  skip.addEventListener('click',stopMotion);
++  el.addEventListener('keydown',e=>{
++    if(e.key==='Escape'){e.preventDefault();stopMotion();return}
++    if(e.key==='Tab'){e.preventDefault();(skip.hidden?$('.fl-footer'):skip).focus({preventScroll:true})}
++  });
++  phase(which);update();skip.focus({preventScroll:true});
++  if(options.cap)capTimer=setTimeout(close,options.cap);
++  return {
++    phase,close,
++    setConfirmed(world){
++      if(state.closed)return;
++      const changed=tally(world.residents);
++      state.data=model({...state.data,...changed,cityCount:changed.places.length,date:world.date||state.data.date});
++      update();graphic?.draw(true);phase('ready');reveal();
++    },
++    handoff(){
++      const skip=state.skipped||!state.motion;
++      let still='';
++      // Optional low-res last globe frame for browsers that cannot take a navigation snapshot.
++      // Text and the real stage remain DOM; no artwork file, person, or data leaves this tab.
++      if(!skip)try{
++        const original=$('.fl-globe'), card=document.createElement('canvas');
++        const scale=Math.min(1,1060/original.width);
++        card.width=Math.round(original.width*scale);card.height=Math.round(original.height*scale);
++        card.getContext('2d').drawImage(original,0,0,card.width,card.height);
++        const url=card.toDataURL('image/webp',.72);
++        if(url.startsWith('data:image/webp;base64,')&&url.length<215000)still=url;
++      }catch{}
++      try{sessionStorage.setItem(KEY,JSON.stringify({v:1,...state.data,committed:Date.now(),skip,still}))}catch{}
++    },
++    failure(message,onDismiss){
++      if(state.closed){onDismiss?.();return}
++      errorClose=onDismiss||(()=>{});state.motion=false;
++      el.dataset.motion='off';el.dataset.compact='';graphic?.stop();
++      phase('error',keep(message,420)||'Сохранение осталось в Студии.');
++      const status=$('#fl-status');status.setAttribute('role','alert');status.setAttribute('aria-live','assertive');
++      skip.hidden=false;skip.textContent='Вернуться к составу';skip.focus({preventScroll:true});
++    },
++  };
++}
++export function beginLaunch(details) {
++  const t=tally(details.people);
++  const props={...t,cityCount:t.places.length,date:details.date,title:details.title,epoch:Date.now()};
++  return panel(props,'draft')
++}
++export function enterLaunch(props,opts){return panel(props,'viewer',opts)}
++
+diff --git a/app/ui/firstlight.css b/app/ui/firstlight.css
+new file mode 100644
+--- /dev/null
++++ b/app/ui/firstlight.css
+@@ -0,0 +1,110 @@
++/* First Light: a self-contained in-game opening. All selectors stay inside the veil. */
++.firstlight, .firstlight * { box-sizing:border-box }
++.firstlight {
++  --fl-air:#0a121e; --fl-gold:#f2ba86; --fl-paper:#fff2d8; --fl-mist:#c5cbbf; --fl-cut:#a8b6aa45; --fl-amber:#f1b883;
++  --fl-edge:clamp(27px,5.6vw,110px);
++  position:fixed; z-index:1600; inset:0; overflow:hidden; color:var(--fl-paper);
++  isolation:isolate; background:
++    radial-gradient(ellipse 62% 72% at 75% 44%,#22383b 3%,#13242e 55%,#0c1826 81%,transparent 100%),
++    linear-gradient(135deg,#100f17,#081521 72%,#182329);
++  font:500 14px/1.35 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
++  animation:fl-in .24s ease both; text-align:left;
++}
++.firstlight[data-motion=off] { animation:none }
++.firstlight[data-leaving] { animation:fl-reveal .43s cubic-bezier(.34,.04,.65,1) both; pointer-events:none }
++@keyframes fl-in { from {opacity:0;transform:scale(1.01)} to {opacity:1;transform:none} }
++@keyframes fl-reveal { from {opacity:1;transform:none;filter:brightness(1);mask-position:right} 39% {opacity:.87;filter:brightness(1.11)} to {opacity:0;transform:scale(1.022);filter:brightness(1.04);mask-position:left} }
++.firstlight[data-leaving]{mask-image:linear-gradient(102deg,transparent 7%,#000 47%);mask-size:205% 100%;mask-repeat:no-repeat;}
++.fl-globe,.fl-gauze { position:absolute;inset:0;width:100%;height:100%;pointer-events:none }
++.fl-gauze { background:linear-gradient(90deg,#0b111d 0%,#0a141fe6 17%,#10202a32 49%,transparent 64%),
++  linear-gradient(0deg,#091421 0%,#091421a6 12%,transparent 35%),linear-gradient(180deg,#0a121e9c,transparent 23%); }
++.fl-head,.fl-footer { position:absolute;inset-inline:var(--fl-edge);display:flex;align-items:center;gap:16px; }
++.fl-head { top:0; height:clamp(73px,12vh,115px); border-bottom:1px solid var(--fl-cut); }
++.fl-head .fl-brand { margin:0; color:var(--fl-paper); font-weight:900; font-size:21px; letter-spacing:-.075em; text-decoration:none; }
++.fl-brand b { margin-right:.05em;color:var(--fl-gold) }
++.fl-head > span:not(.fl-brand) { color:var(--fl-mist);font-size:12px;letter-spacing:.15em;text-transform:uppercase }
++.fl-divider { width:1px;height:19px;background:var(--fl-cut); }
++.fl-title-pack { position:absolute; top:clamp(117px,22vh,250px); left:var(--fl-edge); right:49%;animation:fl-imprint .55s cubic-bezier(.19,.76,.35,1) var(--fl-carry,0ms) both; }
++@keyframes fl-imprint {from{opacity:.22;transform:translateY(17px)}to{opacity:1;transform:none}}
++.firstlight[data-motion=off] .fl-title-pack { animation:none }
++.fl-index { display:flex;gap:12px;align-items:center;margin:0 0 clamp(15px,3vh,35px);color:var(--fl-gold);
++  font:650 11px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.21em;text-transform:uppercase; }
++.fl-index::before { content:"01";display:inline-grid;place-items:center;width:30px;height:25px;border:1px solid #ddb78b55;border-radius:3px;font-size:10px;color:var(--fl-paper) }
++.fl-index i { width:24px;height:1px;background:#e7b18688 }
++.firstlight h1 { margin:0;padding:0;border:0;text-transform:uppercase;color:var(--fl-paper);font:700 clamp(54px,min(10.1vw,16vh),166px)/.75 Georgia,"Times New Roman",serif;
++  letter-spacing:-.085em;text-wrap:balance;text-shadow:0 2px 58px #031017bf; }
++.firstlight h1::before,.firstlight h1::after { content:none!important;display:none!important }
++.firstlight h1 span { display:block;margin:.08em 0 0 .38em;color:var(--fl-gold);font-weight:500;font-style:italic;letter-spacing:-.058em }
++.fl-meta { margin-top:clamp(22px,5vh,55px);display:flex;gap:5px 14px;flex-wrap:wrap;align-items:baseline;color:var(--fl-mist);font-size:14px }
++.fl-meta b { color:var(--fl-paper);font-weight:680; max-width:100%;overflow-wrap:anywhere }
++.fl-meta time:not(:empty)::before { content:"/";margin-right:14px;color:#d3ac83a6 }
++.fl-metrics { display:flex;align-items:center;gap:18px;margin-top:clamp(18px,3vh,33px);width:max-content;max-width:100%;border-top:1px solid var(--fl-cut);padding-top:10px; }
++.fl-metrics div { display:grid;gap:4px;min-width:90px;color:var(--fl-mist); }
++.fl-metrics div+div { padding-left:17px;border-left:1px solid var(--fl-cut) }
++.fl-metrics strong { color:var(--fl-paper);font:500 34px/.98 Georgia,"Times New Roman",serif;font-variant-numeric:lining-nums tabular-nums; }
++.fl-metrics span { color:var(--fl-mist);font-size:12px; }
++.fl-cities {
++  position:absolute; inset:auto var(--fl-edge) max(110px,17vh) auto;width:clamp(160px,16vw,258px);padding:12px 0 9px;
++  background:linear-gradient(90deg,#0d1b2500,#0e1c26df 20%,#132127cf);
++  border-top:1px solid #e0be9363;color:var(--fl-mist);
++}
++.fl-cities h2 { margin:0 0 5px; padding-left:13px;color:var(--fl-gold);font:650 10px/1.4 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.17em }
++.fl-cities ul { margin:0;padding:0;list-style:none }
++.fl-cities li { min-height:27px;display:grid;align-items:baseline;grid-template-columns:16px minmax(0,1fr) auto;
++  gap:9px;padding:5px 7px 3px 13px;border-bottom:1px solid #a8b6aa22; }
++.fl-cities li small { color:#d3ab84;font:550 9px/1.1 ui-monospace,Consolas,monospace; }
++.fl-cities li b { font-weight:680;color:var(--fl-paper);overflow-wrap:anywhere;font-size:13px; }
++.fl-cities li span { color:var(--fl-gold);font-variant-numeric:tabular-nums;font-size:12px }
++.fl-other { padding-left:13px;display:block;padding-top:6px;color:var(--fl-mist);font-size:11px }
++.fl-other:empty { display:none }
++.fl-footer {
++  bottom:0;min-height:clamp(80px,12vh,119px); justify-content:space-between;
++  border-top:1px solid var(--fl-cut);gap:18px;
++}
++.fl-state { display:flex;align-items:center;gap:17px;min-width:0;padding-block:12px; }
++.fl-stages { display:flex;align-items:center;gap:5px; flex:none;--current:var(--fl-gold) }
++.fl-stages i { width:27px;height:2px;background:#a2b1a752;border-radius:8px }
++.firstlight[data-phase=draft] .fl-stages :nth-child(1),
++.firstlight[data-phase=commit] .fl-stages :nth-child(2),
++.firstlight[data-phase=viewer] .fl-stages :nth-child(3) { background:var(--current);box-shadow:0 0 14px #f1b87995 }
++.firstlight:is([data-phase=viewer],[data-phase=commit]) .fl-stages :nth-child(1),
++.firstlight[data-phase=viewer] .fl-stages :nth-child(2),
++.firstlight[data-phase=ready] .fl-stages i { background:#8fbdab }
++#fl-status { display:grid;gap:3px;font-size:14px;color:var(--fl-paper);overflow-wrap:anywhere }
++#fl-status span { color:var(--fl-mist);font-size:12px;max-width:58ch }
++.firstlight .fl-skip {
++  appearance:none;min-height:42px;border:1px solid #f2c19370;color:var(--fl-paper);background:#101b26;
++  display:inline-flex;align-items:center;justify-content:center;gap:11px;white-space:nowrap;
++  padding:8px 13px;border-radius:6px;font:650 13px system-ui;cursor:pointer;
++}
++.firstlight .fl-skip span { color:var(--fl-gold);padding-left:4px;font-size:16px; }
++.firstlight .fl-skip:hover { border-color:var(--fl-gold);background:#2c2a2a; }
++.firstlight :focus-visible { outline:2px solid #cce3c6;outline-offset:3px }
++.firstlight [hidden] { display:none!important }
++.firstlight[data-art=fallback] .fl-gauze {
++  background:radial-gradient(ellipse at 75% 27%,#b37c4baf 0,transparent 23%),radial-gradient(circle at 72% 47%,#35585d 0,#172632 35%,#d8906230 35.3%,transparent 35.7%);
++}
++.firstlight[data-compact] { background:#0b121e65;animation:none }
++.firstlight[data-compact] :is(.fl-head,.fl-globe,.fl-gauze,.fl-title-pack,.fl-cities) { display:none!important }
++.firstlight[data-compact] .fl-footer {
++  top:auto;bottom:var(--fl-edge);left:auto;right:var(--fl-edge);min-height:0;width:min(540px,calc(100vw - 2*var(--fl-edge)));
++  padding:12px 17px;border:1px solid var(--fl-cut);border-radius:10px;background:#17222d;
++}
++.firstlight[data-phase=error] .fl-stages { display:none }
++.firstlight[data-phase=error] .fl-footer { width:min(720px,calc(100vw - 2*var(--fl-edge)));flex-wrap:wrap }
++.firstlight[data-phase=error] #fl-status strong { color:#ffd4bc }
++@media(max-width:850px){
++  .fl-gauze{background:linear-gradient(90deg,#091421da,transparent 64%),linear-gradient(0deg,#091421,transparent 65%)}
++  .fl-title-pack{right:12%;top:24vh}
++  .fl-cities{display:none}
++  .fl-state{gap:10px}
++  .fl-stages i{width:15px}
++  .firstlight h1{font-size:min(17vw,15vh)}
++}
++@media(max-height:670px){.fl-title-pack{top:19vh}.fl-meta{margin-top:19px}.fl-metrics{margin-top:14px}.fl-head{height:61px}.fl-cities{bottom:94px}}
++@media(prefers-reduced-motion:reduce){.firstlight,.firstlight[data-leaving]{animation:none!important}}
++
++/* Same-origin navigation snapshot only for the first opening. Other navigations are skipped in JS. */
++@view-transition { navigation: auto; }
++.firstlight[data-phase=viewer],.firstlight[data-phase=ready]:not([data-leaving]) { animation:none; }
++
+diff --git a/viewer/index.html b/viewer/index.html
+--- a/viewer/index.html
++++ b/viewer/index.html
+@@ -13,6 +13,15 @@
+ <link rel="stylesheet" href="app/css/drawers.css">
+ <link rel="stylesheet" href="app/css/turn.css">
+ <link rel="stylesheet" href="app/css/pages.css">
++<style>
++@view-transition { navigation: auto; }
++@keyframes fl-hold-previous { 0%,82%{opacity:1}100%{opacity:0} }
++::view-transition-image-pair(root){isolation:isolate}
++::view-transition-old(root){z-index:2;mix-blend-mode:normal;animation:fl-hold-previous .48s linear both}
++::view-transition-new(root){z-index:1;mix-blend-mode:normal;animation:none}
++@media(prefers-reduced-motion:reduce){::view-transition-old(root){animation:none;opacity:0}}
++</style>
++<script type="module" blocking="render" src="app/firstlight-in.js"></script>
+ </head>
+ <body>
+ <div id="app">
+diff --git a/viewer/app/firstlight-in.js b/viewer/app/firstlight-in.js
+new file mode 100644
+--- /dev/null
++++ b/viewer/app/firstlight-in.js
+@@ -0,0 +1,78 @@
++// Optional opening on a real Studio→game navigation. Ordinary resumes and direct
++// viewer routes perform no work, fetch no opening assets and keep their exact timing.
++const KEY='aiw.first-light.v1';
++function transferData(){
++  try {
++    const d=JSON.parse(sessionStorage.getItem(KEY));
++    const age=Date.now()-d?.committed;
++    if(d?.v!==1||!Number.isFinite(age)||age<0||age>20000||d.skip||matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
++    if(document.referrer){
++      const page=new URL(document.referrer);
++      if(page.origin!==location.origin||page.pathname!=='/menu/studio.html')return null;
++    }
++    return d;
++  } catch { return null }
++}
++const incoming=transferData();
++addEventListener('pagereveal',e=>{if(!incoming)e.viewTransition?.skipTransition()});
++async function transfer(){
++  if(!incoming){
++    try {sessionStorage.removeItem(KEY)}catch{}
++    return
++  }
++  const root=document.getElementById('app');
++  if(!root)return;
++  const veil=document.createElement('div');
++  veil.setAttribute('aria-hidden','true');
++  veil.style.cssText='position:fixed;inset:0;z-index:1599;background:#0a1420;isolation:isolate';
++  // Preserve the preceding atmosphere while the module and stylesheet initialise.
++  if(typeof incoming.still==='string'&&incoming.still.length<215000&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(incoming.still)){
++    const lastFrame=document.createElement('img');
++    lastFrame.alt='';
++    lastFrame.src=incoming.still;
++    lastFrame.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.94;z-index:-1';
++    veil.append(lastFrame);
++  }
++  const logo=document.createElement('strong');
++  logo.textContent='AiWORLD';
++  logo.style.cssText='position:absolute;top:5%;left:5.6%;color:#fff2d8;font:800 21px system-ui';
++  const heading=document.createElement('h1');
++  heading.style.cssText='position:absolute;top:27%;left:5.6%;color:#fff2d8;font:700 clamp(54px,min(10.1vw,16vh),166px)/.75 Georgia,serif;letter-spacing:-.085em';
++  heading.textContent='ПЕРВЫЙ';
++  const light=document.createElement('em');light.textContent='СВЕТ';light.style.cssText='display:block;margin:.08em 0 0 .38em;color:#f2ba86;font-weight:500;letter-spacing:-.058em';
++  heading.append(light);veil.append(logo,heading);
++  const old=root.inert;
++  const remove=()=>{veil.remove();root.inert=old};
++  root.inert=true;document.body.append(veil);
++  let expired=false;
++  const watchdog=setTimeout(()=>{expired=true;remove();try{sessionStorage.removeItem(KEY)}catch{}},1500);
++  try{
++    const [{ consumeHandoff, enterLaunch },{ R }]=await Promise.all([import('/menu/firstlight.js'),import('./core/store.js')]);
++    if(expired)return;
++    const props=consumeHandoff();
++    if(!props||matchMedia('(prefers-reduced-motion: reduce)').matches){remove();return}
++    const style=document.createElement('link');style.rel='stylesheet';style.href='/menu/firstlight.css';
++    await new Promise((ok,no)=>{style.onload=ok;style.onerror=no;document.head.append(style)});
++    if(expired)return;
++    let off,walk,done=false;
++    const finish=()=>{
++      off?.();walk?.disconnect();remove();document.getElementById('view')?.focus({preventScroll:true});
++    };
++    const film=enterLaunch(props,{cap:5300,nap:finish});veil.remove();
++    const check=()=>{
++      if(done||!R.world.value||R.world.error||!document.querySelector('#page-host .page-h h1'))return;
++      done=true;off?.();walk?.disconnect();
++      // Let the actual page paint once below the closing veil.
++      requestAnimationFrame(()=>film.setConfirmed(R.world.value));
++    };
++    off=R.world.subscribe(check);
++    walk=new MutationObserver(check);
++    const host=document.getElementById('page-host');if(host)walk.observe(host,{childList:true,subtree:true});
++    check();
++  }catch{remove()}
++  finally{clearTimeout(watchdog)}
++}
++if(incoming){
++  await Promise.race([transfer(),new Promise(resolve=>setTimeout(resolve,1200))]);
++} else transfer();
++
