@@ -3214,8 +3214,8 @@ function lifePulse(d){
  const filtered=sel!=null&&d.effect[sel]?.size;
  if(filtered){
   lifeLink('showLifeGroup','Открыть записи группы',859,674,266);
-  lifeLink('lifeGroup:reset','Сбросить',1247,674,133)
- }else lifeLink('records','За период · '+d.source.length+' записей',858,674,270);
+  lifeLink('lifeGroup:reset','Сбросить · Esc',1195,674,185)
+ }else lifeLink('records','За период · '+entries(d.source.length),858,674,270);
  spoken=range()+'. '+entries(d.source.length)+'. '+plural(d.all.size,'житель','жителя','жителей')+'.'
 }
 function lifeWatch(d){
@@ -4380,6 +4380,9 @@ window.addEventListener('keydown',e=>{
     const first=nav.querySelector('button[data-act^="event:"]');
     if(first){e.preventDefault();if(e.key==='Enter')first.click();else first.focus()}
   }return
+ }
+ if(e.key==='Escape'&&!state.places&&!state.view&&state.tab==='stage'&&lifeMode()==='pulse'&&state.memory.lifeGroup!=null){
+  e.preventDefault();dispatch('lifeGroup:reset');return
  }
  if(e.key==='Escape'){e.preventDefault();dispatch(state.places?'cityMenuClose':stack.length?'back':state.tab==='stage'?'menu':'homeView');return}
  if(e.target?.matches?.('button,[role="button"],[role="slider"],a')){if(e.key===' '||e.key==='Enter')return}
