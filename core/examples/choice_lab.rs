@@ -610,6 +610,30 @@ mod tests {
     }
 
     #[test]
+    fn habitual_action_may_not_fit_but_short_alternatives_do() -> Result<()> {
+        let (mut sim, menu) = setup()?;
+        let w = &mut sim.world;
+        let t = w.now;
+        // В конце окна привычное действие может не поместиться. Нельзя
+        // добавить ему время или выдать другую ветку за обычное поведение.
+        for day in 0..32 {
+            w.now = t.plus_days(day);
+            let start = w.now.plus_days(-1).plus_minutes(45);
+            let p = examine(w, start, &menu)?.unwrap();
+            assert_eq!(p.excluded["walk"], "time");
+            assert!(p.options.iter().any(|c| c.offer.action == "video"));
+            if p.ordinary == "wait" {
+                assert!(life::free_time(w, &w.residents[&1], w.now, p.end).is_none());
+                assert!(p.options.len() >= 2);
+                // После потери одной минуты остаётся только приглашение.
+                assert!(examine(w, start.plus_minutes(-1), &menu)?.is_none());
+                return Ok(());
+            }
+        }
+        anyhow::bail!("Не найдено контрольное состояние")
+    }
+
+    #[test]
     fn invitation_costs_time_even_if_declined() -> Result<()> {
         let (mut sim, menu) = setup()?;
         let w = &mut sim.world;

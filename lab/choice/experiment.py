@@ -34,9 +34,11 @@ class Dataset:
         worlds = [json.loads(line) for line in raw.splitlines()]
         if [w["seed"] for w in worlds] != list(seeds):
             raise ValueError("Ожидались полные миры своего диапазона в порядке seed")
+        self.seeds = {w["seed"] for w in worlds}
         self.initial = {w["initial"] for w in worlds}
         self.counts = np.array([len(w["points"]) for w in worlds])
-        if (len(self.initial) != len(worlds) or not self.counts.all()
+        if (len(self.seeds) != len(worlds) or len(self.initial) != len(worlds)
+                or not self.counts.all()
                 or len({w["pack"] for w in worlds}) != 1
                 or any(w["people"] != PLAN["people"] or w["weeks"] != PLAN["weeks"] for w in worlds)):
             raise ValueError("Повтор, пустой мир или разные параметры")
@@ -98,11 +100,13 @@ class Dataset:
 
 
 def independent(*sets):
-    seen = set()
+    seen, seeds = set(), set()
     for part in sets:
-        if seen & part.initial or part.summary["pack"] != sets[0].summary["pack"]:
+        if (seeds & part.seeds or seen & part.initial
+                or part.summary["pack"] != sets[0].summary["pack"]):
             raise ValueError("Пересечение исходных состояний или смена мира")
         seen.update(part.initial)
+        seeds.update(part.seeds)
 
 
 def learning_curves(x, y, cfg):
