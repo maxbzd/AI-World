@@ -101,7 +101,6 @@ const anchors = {
     north: [2012278, '3_-9', 927363672, 927365632, 159611684],
     south: [2012258, '14_6', 116224240, 116219844, 124729372],
   },
-
 };
 export const cityKey = (id) => (id === 'new_york' ? 'newyork' : id);
 const zones = new Map();
@@ -134,10 +133,11 @@ export function districtAt(districts, x, z) {
   for (const { relation, district } of zonesFor('kyiv').values())
     if (insideDistrict(districts, relation, x, z)) return district;
 }
-const place = (row) => cityKey(row?.city_id || row?.city) || inferredCity.get(row?.district);
+// Only an explicit city or an unambiguous district can establish a location.
+export const recordCity = (row) => cityKey(row?.city_id || row?.city) || inferredCity.get(row?.district);
 export function inhabitants(world, city, district) {
   return (world?.residents || []).filter(
-    (r) => r.alive !== false && place(r) === cityKey(city) && (!district || district === r.district),
+    (r) => r.alive !== false && recordCity(r) === cityKey(city) && (!district || district === r.district),
   );
 }
 export function companies(world, city, district) {
@@ -145,7 +145,7 @@ export function companies(world, city, district) {
     if (b.open === false || b.closed || (district && district !== b.district)) return false;
     // Old gallery fixtures without a district can preview the owner's city;
     // a move of the owner must never move an actual business address.
-    return (place(b) || (!b.district && place(world._by?.get(b.owner)))) === cityKey(city);
+    return (recordCity(b) || (!b.district && recordCity(world._by?.get(b.owner)))) === cityKey(city);
   });
 }
 export function companyKind(b) {
