@@ -130,7 +130,8 @@ def run(exe, base, provider, user_dir):
         with sync_playwright() as pw:
             chromium = os.environ.get("CHROMIUM") or "/usr/bin/chromium"
             browser = pw.chromium.launch(executable_path=chromium, args=["--disable-dev-shm-usage"])
-            page = browser.new_page(viewport={"width":1360,"height":920})
+            context = browser.new_context(viewport={"width":1360,"height":920})
+            page = context.new_page()
             page.set_default_timeout(20000)
             js_errors = []
             page.on("pageerror", lambda error: js_errors.append(str(error)))
