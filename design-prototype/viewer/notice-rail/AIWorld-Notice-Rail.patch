@@ -1,0 +1,140 @@
+diff --git a/viewer/app/desktop.css b/viewer/app/desktop.css
+index 110819cb84e768602b97eb3e3c2cf832fa519ccf..662f90bc9cc691ce4dc5ee2b5bbca355c7ef5894 100644
+--- a/viewer/app/desktop.css
++++ b/viewer/app/desktop.css
+@@ -211,3 +211,37 @@ body.sb-collapsed #play-menu .nav a { min-height:37px }
+   .desktop-play .set-grid { grid-template-columns:1fr }
+   .desktop-play .news-side { max-height:none }
+ }
++
++/* Лента итогов: меняет размер области просмотра, но не накрывает её и нижние вкладки. */
++.desktop-play #toasts { bottom:calc(var(--dock-h) + 12px) }
++.desktop-play :is(#main, .drawer) > #toasts {
++  position:static; z-index:auto; flex:none; margin:0 var(--rim); gap:0; align-items:stretch;
++  max-height:calc(3 * var(--s-5)); overflow:auto; overscroll-behavior:contain;
++  scrollbar-width:thin; pointer-events:auto;
++}
++@media (min-height:820px) {
++  .desktop-play :is(#main, .drawer) > #toasts { max-height:calc(5 * var(--s-5)) }
++}
++.desktop-play .drawer > #toasts:not(:empty) { margin:0 12px; border-top:1px solid var(--line-2) }
++/* У полноэкранных таблиц уже есть отступ 24px: отдаём его первой строке без сдвига данных. */
++.desktop-play #main:has(> #toasts:not(:empty)) .page.fit { padding-bottom:0 }
++.desktop-play :is(#main, .drawer) > #toasts .toast {
++  --signal:var(--info); flex:none; justify-content:center; align-items:center;
++  gap:8px; min-width:0; max-width:none; min-height:var(--s-5); padding:0 6px;
++  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--signal) 7%,transparent),transparent);
++  border:none; border-radius:0; box-shadow:none; animation:receipt-in var(--t) var(--ease);
++  font-size:13px; line-height:1.4; overflow-wrap:anywhere;
++}
++.desktop-play :is(#main, .drawer) > #toasts .toast.success { --signal:var(--pos) }
++.desktop-play :is(#main, .drawer) > #toasts .toast.error { --signal:var(--neg) }
++.desktop-play :is(#main, .drawer) > #toasts .toast.out { transform:none; pointer-events:none }
++.desktop-play :is(#main, .drawer) > #toasts .t-ico { width:16px; height:16px; align-self:flex-start; margin:4px 0 0 }
++.desktop-play :is(#main, .drawer) > #toasts .t-body {
++  flex:0 1 auto; display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:0 12px;
++}
++.desktop-play :is(#main, .drawer) > #toasts .t-title { color:var(--signal) }
++.desktop-play :is(#main, .drawer) > #toasts .t-msg { font-size:inherit; margin:0 }
++.desktop-play :is(#main, .drawer) > #toasts .t-x {
++  position:sticky; top:0; align-self:flex-start; width:26px; height:24px; outline-offset:-2px;
++}
++@keyframes receipt-in { from { opacity:0; clip-path:inset(0 34% round 10px) } to { clip-path:inset(0) } }
+diff --git a/viewer/app/ui/toast.js b/viewer/app/ui/toast.js
+index eedb1c9fc896cda92498e8e269fe68b7ec918376..ab92e2ad32d34db3291928786c44f2564cf4072d 100644
+--- a/viewer/app/ui/toast.js
++++ b/viewer/app/ui/toast.js
+@@ -1,12 +1,24 @@
+-// Уведомления (тосты) в правом нижнем углу.
++// Уведомления: лента в настольном интерфейсе, плавающие карточки в обычном.
+ import { esc } from '../core/util.js';
+ import { icon } from './icons.js';
+ 
+-let host;
++let host, previous;
++function place() {
++  const dock = document.querySelector('.desktop-play #main > #play-tabs');
++  const drawer = dock && document.querySelector('.drawer.open');
++  if (drawer) {
++    if (host.parentElement !== drawer) drawer.append(host);
++  } else if (dock && host.nextElementSibling !== dock) dock.before(host);
++  else if (!host.isConnected) document.body.appendChild(host);
++}
+ function ensure() {
+-  if (host) return host;
+-  host = document.createElement('div'); host.id = 'toasts'; host.setAttribute('aria-live', 'polite');
+-  document.body.appendChild(host); return host;
++  if (!host) {
++    host = document.createElement('div'); host.id = 'toasts'; host.setAttribute('aria-live', 'polite');
++    // Одна и та же лента переезжает в досье вместе с активными сообщениями.
++    new MutationObserver(place).observe(document.body, {attributes:true, attributeFilter:['class']});
++  }
++  place();
++  return host;
+ }
+ const ICONS = { success: 'check', error: 'alert', info: 'info' };
+ 
+@@ -15,18 +27,56 @@ function show(kind, title, msg = '', ms) {
+   // не дублируем одинаковые подряд
+   const key = kind + title + msg;
+   const dup = [...h.children].find(c => c.dataset.key === key);
+-  if (dup) { dup.remove(); }
++  if (dup?.contains(document.activeElement)) return () => dup.querySelector('.t-x').click();
++  // Прокручивали список до конца? При нескольких сообщениях сохраняем последнюю строку.
++  const pinned = h.parentElement?.id === 'main' ? [...document.querySelectorAll('#view .vt, #view .cards-scroll')]
++    .filter(list => list.clientHeight && list.scrollTop > 0 && list.scrollHeight - list.clientHeight - list.scrollTop < 1) : [];
++  dup?.remove();
+   const el = document.createElement('div');
+   el.className = `toast ${kind}`; el.dataset.key = key; el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+   el.innerHTML = `${icon(ICONS[kind], 't-ico')}<div class="t-body"><div class="t-title">${esc(title)}</div>${msg ? `<div class="t-msg">${esc(msg)}</div>` : ''}</div><button class="t-x" aria-label="Закрыть">${icon('close')}</button>`;
+-  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 220); };
+-  el.querySelector('.t-x').onclick = close;
++  const button = el.querySelector('.t-x');
++  button.setAttribute('aria-label', 'Закрыть: ' + title);
++  let t;
++  const close = () => {
++    if (el.classList.contains('out')) return;
++    clearTimeout(t);
++    el.classList.add('out');
++    if (button === document.activeElement) {
++      const next = [...h.querySelectorAll('.toast:not(.out) .t-x')].at(-1);
++      if (next) next.focus();
++      else {
++        const panel = h.closest('.drawer.open');
++        const back = previous?.isConnected && !previous.disabled && (!panel || panel.contains(previous))
++          ? previous : panel?.querySelector('[data-dr=close]') || document.querySelector('#play-tabs [aria-current]') || document.getElementById('play-open');
++        previous = null;
++        back?.focus({preventScroll:true});
++      }
++    }
++    button.disabled = true;
++    if (parseFloat(getComputedStyle(el).transitionDuration)) setTimeout(() => el.remove(), 220);
++    else el.remove();
++  };
++  button.onclick = close;
+   h.appendChild(el);
+-  while (h.children.length > 5) h.firstChild.remove();
++  while (h.children.length > 5) h.querySelector('.toast:not(:focus-within)').remove();
+   const life = ms ?? (kind === 'error' ? 7000 : 4200);
+-  let t = setTimeout(close, life);
+-  el.onmouseenter = () => clearTimeout(t);
+-  el.onmouseleave = () => { t = setTimeout(close, 2000); };
++  for (const list of pinned) list.scrollTop = list.scrollHeight;
++  if (!h.matches(':hover, :focus-within') && h.scrollHeight > h.clientHeight) {
++    h.scrollTop += el.getBoundingClientRect().top - h.getBoundingClientRect().top;
++  }
++  const pause = () => clearTimeout(t);
++  const resume = () => {
++    pause();
++    if (!el.matches(':hover, :focus-within, .out')) t = setTimeout(close, 2000);
++  };
++  t = setTimeout(close, life);
++  button.onfocus = e => {
++    pause();
++    if (!h.contains(e.relatedTarget)) previous = e.relatedTarget;
++  };
++  el.onmouseenter = pause;
++  el.onmouseleave = button.onblur = resume;
+   return close;
+ }
+ export const toast = {
