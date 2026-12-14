@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI World: одна строка needs.jsonl или весь sources.json",
+  "oneOf": [
+    {"$ref": "#/$defs/need"},
+    {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/source"}}
+  ],
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "slug": {"type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9]*(-[a-z0-9]+)*$"},
+    "need": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "city", "topic", "available_year", "source_id", "signal", "problem", "audience", "game"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "city": {"$ref": "#/$defs/key"},
+        "topic": {"enum": ["быт", "городская среда", "городские услуги", "доступность", "досуг", "жильё", "культура", "малый бизнес", "образование", "одиночество", "питание", "семья", "соседство", "транспорт", "труд", "уход", "финансы", "экология"]},
+        "available_year": {"type": "integer", "minimum": 1901, "maximum": 9999},
+        "source_id": {"$ref": "#/$defs/slug"},
+        "signal": {"$ref": "#/$defs/text"},
+        "problem": {"$ref": "#/$defs/text", "maxLength": 180},
+        "audience": {"$ref": "#/$defs/text"},
+        "game": {"$ref": "#/$defs/game"}
+      }
+    },
+    "game": {
+      "type": "object", "additionalProperties": false,
+      "required": ["visible_when", "skills", "constraints", "check"],
+      "properties": {
+        "visible_when": {"$ref": "#/$defs/text"},
+        "skills": {"type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": {"$ref": "#/$defs/key"}},
+        "constraints": {"$ref": "#/$defs/text"},
+        "check": {"$ref": "#/$defs/text"}
+      }
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "cities", "publisher", "title", "published", "url", "evidence"],
+      "properties": {
+        "id": {"$ref": "#/$defs/slug"},
+        "cities": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/key"}},
+        "publisher": {"$ref": "#/$defs/text"},
+        "title": {"$ref": "#/$defs/text"},
+        "published": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$"},
+        "url": {"type": "string", "format": "uri", "pattern": "^https://\\S+$"},
+        "evidence": {
+          "type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {"$ref": "#/$defs/citation"}
+        }
+      }
+    },
+    "citation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["locator", "fact"],
+      "properties": {"locator": {"$ref": "#/$defs/text"}, "fact": {"$ref": "#/$defs/text"}}
+    }
+  }
+}
