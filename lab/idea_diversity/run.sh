@@ -21,7 +21,18 @@ opts=(--locked --config 'profile.dev.package.aiworld-core.opt-level=1' -p aiworl
 cargo test "${opts[@]}" --lib initiatives::ideas >&2
 cargo test "${opts[@]}" --test initiatives --test initiative_integration >&2
 cargo test "${opts[@]}" --example idea_diversity >&2
-for seed in 17101 95101; do
-    cargo run "${opts[@]}" --example idea_diversity -- --seed "$seed" > "$tmp/$seed.jsonl"
-done
-python3 "$lab/compare.py" "$tmp/17101.jsonl" "$tmp/95101.jsonl" "$@"
+if [[ ${1:-} == --v2 ]]; then
+    shift
+    for seed in 17101 95101 96701; do
+        worlds=12
+        if [[ $seed == 96701 ]]; then worlds=18; fi
+        cargo run "${opts[@]}" --example idea_diversity -- \
+            --v2 --seed "$seed" --worlds "$worlds" > "$tmp/$seed.jsonl"
+    done
+    python3 "$lab/compare_v2.py" "$tmp/17101.jsonl" "$tmp/95101.jsonl" "$tmp/96701.jsonl" "$@"
+else
+    for seed in 17101 95101; do
+        cargo run "${opts[@]}" --example idea_diversity -- --seed "$seed" > "$tmp/$seed.jsonl"
+    done
+    python3 "$lab/compare.py" "$tmp/17101.jsonl" "$tmp/95101.jsonl" "$@"
+fi

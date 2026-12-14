@@ -18,6 +18,9 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, path::Path};
 
+#[path = "../../lab/idea_diversity/v2.rs"]
+mod v2;
+
 #[derive(Deserialize)]
 struct Local {
     id: String,
@@ -249,15 +252,44 @@ fn judge(w: &World, id: ResidentId, t: SimTime, a: &Action) -> Result<Option<&'s
     match initiatives::resolve(w, id, t, w.residents[&id].cash_minor, a) {
         Err(e) => Ok(Some(e)),
         Ok(r) => {
-            ensure!(r.ok && r.minutes == 30 && r.cash_delta_for(id) == 0);
-            ensure!(r.effects.iter().any(|(who,d)| *who==id && matches!(d,Delta::Initiative{record}
-                if matches!(record.as_ref(),Record::Save{card,step:None} if card.owner==id && card.created==t && card.stage==Stage::Draft))));
+            ensure!(r.ok && r.minutes == 30 && r.price.is_none());
+            // Propose разрешает только создание наброска и трату энергии.
+            // Одной проверки net cash недостаточно: два перевода могут
+            // компенсироваться арифметически, оставаясь побочным эффектом.
+            let [
+                (
+                    one,
+                    Delta::Stat {
+                        stat: aiworld_core::model::Stat::Energy,
+                        d,
+                    },
+                ),
+                (two, Delta::Initiative { record }),
+            ] = r.effects.as_slice()
+            else {
+                anyhow::bail!("Посторонние эффекты предложения");
+            };
+            ensure!(*one == id && *two == id && *d == -3.);
+            ensure!(matches!(record.as_ref(),Record::Save{card,step:None}
+                if card.owner==id && card.created==t && card.stage==Stage::Draft
+                    && card.users==0 && card.attempts==0));
             Ok(None)
         }
     }
 }
 
+#[cfg(test)]
 fn run(lib: &Library, seed: u64, people: u32, weeks: u32) -> Result<Value> {
+    run_ex(lib, None, seed, people, weeks)
+}
+
+fn run_ex(
+    lib: &Library,
+    policy: Option<&v2::Policy>,
+    seed: u64,
+    people: u32,
+    weeks: u32,
+) -> Result<Value> {
     let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019");
     let mut sim = Sim::create(
         Path::new(":memory:"),
@@ -325,8 +357,15 @@ fn run(lib: &Library, seed: u64, people: u32, weeks: u32) -> Result<Value> {
                     Ok(b) => judge(&replay, *id, at, b)?,
                     Err(_) => None,
                 };
-                rows.push(json!({"id":rows.len()+1,"created":at,"owner":id,"city":v.city,
-                    "a":old,"a_error":old_error,"b":choice.as_ref().ok(),"b_error":error,"pass":choice.err()}));
+                let mut row = json!({"id":rows.len()+1,"created":at,"owner":id,"city":v.city,
+                    "a":old,"a_error":old_error,"b":choice.as_ref().ok(),"b_error":error,"pass":choice.err()});
+                if let Some(p) = policy {
+                    row["balanced"] =
+                        p.outcome(lib, &situation, seed, old, old_error, &replay, true)?;
+                    row["flat"] =
+                        p.outcome(lib, &situation, seed, old, old_error, &replay, false)?;
+                }
+                rows.push(row);
             }
         }
         // Единственная запись в копию мира — исходное событие, даже если B лучше.
@@ -337,9 +376,12 @@ fn run(lib: &Library, seed: u64, people: u32, weeks: u32) -> Result<Value> {
         replay.digest() == digest && accepted == sim.world.initiatives.items.len(),
         "расхождение с журналом {seed}"
     );
-    Ok(
-        json!({"seed":seed,"people":people,"weeks":weeks,"initial":initial,"digest":digest,"until":until,"rows":rows}),
-    )
+    let mut w = json!({"seed":seed,"people":people,"weeks":weeks,"initial":initial,"digest":digest,"until":until,"rows":rows});
+    if policy.is_some() {
+        w["schema"] = json!("idea-diversity/v2");
+        w["pack"] = json!("kyiv-2019");
+    }
+    Ok(w)
 }
 
 #[derive(Parser)]
@@ -350,11 +392,15 @@ struct Args {
     worlds: u32,
     #[arg(long,default_value_t=52,value_parser=clap::value_parser!(u32).range(1..=104))]
     weeks: u32,
+    /// Сохранить также две версии второй итерации и диагностические свидетельства.
+    #[arg(long)]
+    v2: bool,
 }
 
 fn main() -> Result<()> {
     let args = Args::parse();
     let library = Library::load();
+    let revised = args.v2.then(|| v2::Policy::load(&library)).transpose()?;
     for n in 0..args.worlds {
         let seed = args
             .seed
@@ -362,7 +408,13 @@ fn main() -> Result<()> {
             .ok_or_else(|| anyhow::anyhow!("seed"))?;
         println!(
             "{}",
-            run(&library, seed, [12, 24, 48][n as usize % 3], args.weeks)?
+            run_ex(
+                &library,
+                revised.as_ref(),
+                seed,
+                [12, 24, 48][n as usize % 3],
+                args.weeks
+            )?
         );
     }
     Ok(())
