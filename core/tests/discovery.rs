@@ -170,6 +170,14 @@ fn real_research_publication_is_not_yet_a_discovery() {
     assert_eq!(view.bonus_bps(Domain::Transit), 0);
     assert!(book.validate(&sim.world, 2, 120, &review(1)).is_ok());
     assert!(book.validate(&sim.world, 2, 60, &critique(1)).is_ok());
+    accept(&mut book, &mut sim.world, 2, review(1));
+    accept(&mut book, &mut sim.world, 3, critique(1));
+    let checked = book.view(2, sim.world.now);
+    let f = &checked.findings[&1];
+    assert_eq!(f.supporting + f.contrary + f.inconclusive, 2);
+    assert_eq!(f.my_review.unwrap().1, Method::Replicate);
+    assert_eq!(sim.world.residents[&2].cash_minor, 988_000);
+    assert_eq!(sim.world.residents[&3].cash_minor, 996_000);
 }
 
 #[test]
@@ -450,6 +458,8 @@ fn hidden_parent_and_shared_authorship_prevent_false_independence() {
     assert_eq!(b.view(2, w.now).findings[&3].paper.sources, vec![11]);
     w.now = w.now.plus_days(1);
     assert!(b.validate(&w, 8, 120, &critique(3)).is_err());
+    assert!(b.validate(&w, 5, 120, &critique(3)).is_err());
+    assert!(b.validate(&w, 5, 120, &Action::Withdraw { id: 3 }).is_err());
 
     // Distinct primary papers, but the same author: not two independent teams.
     publish(&mut b, &mut w, 1, 1, &[]);
@@ -471,4 +481,185 @@ fn cheaper_critique_can_be_inconclusive_where_replication_would_find_an_error() 
     assert_eq!(other.view(5, w.now).findings[&20].contrary, 1);
     w.now = w.now.plus_days(1);
     assert!(b.validate(&w, 5, 120, &review(20)).is_err());
+}
+
+#[test]
+fn non_research_ancestors_are_not_independent_reviewers_or_teams() {
+    let mut w = start().world;
+    let mut b = Discovery::default();
+    // Two different initiatives conceal a common contributor behind research cards.
+    for (parent, child, owner) in [(100, 11, 3), (101, 1, 4)] {
+        let source = paper(&mut w, parent, 1);
+        source.track = Track::Civic;
+        source.partner = Some(2);
+        paper(&mut w, child, owner).parent = Some(parent);
+        accept(&mut b, &mut w, owner, register(child, &[]));
+    }
+    confirm(&mut b, &mut w, 11, [8, 9]);
+    confirm(&mut b, &mut w, 1, [10, 11]);
+    publish(&mut b, &mut w, 4, 5, &[1, 11]);
+    confirm(&mut b, &mut w, 4, [12, 13]);
+    // The two apparent teams have the same underlying authors.
+    assert_eq!(b.view(1, w.now).bonus_bps(Domain::Transit), 0);
+    for who in [1, 2] {
+        for id in [1, 11, 4] {
+            assert!(b.validate(&w, who, 120, &review(id)).is_err());
+            assert!(b.validate(&w, who, 120, &Action::Withdraw { id }).is_err());
+        }
+    }
+    // The restriction survives reloading, but doesn't block unrelated research.
+    let copy: Discovery = serde_json::from_str(&serde_json::to_string(&b).unwrap()).unwrap();
+    assert!(copy.validate(&w, 2, 120, &review(4)).is_err());
+    publish(&mut b, &mut w, 12, 7, &[]);
+    assert!(b.validate(&w, 2, 120, &review(12)).is_ok());
+}
+
+#[test]
+fn future_skill_cannot_make_a_resident_eligible_early() {
+    let mut w = start().world;
+    let mut b = Discovery::default();
+    publish(&mut b, &mut w, 11, 1, &[]);
+    w.residents.get_mut(&8).unwrap().skill = 0.;
+    let tomorrow = w.now.plus_days(1);
+    for (key, at) in [("transport", w.now), ("testing", tomorrow)] {
+        w.paths.entry(8).or_default().skills.insert(
+            key.to_string(),
+            aiworld_core::life::Skill {
+                theory: 100.,
+                practice: 100.,
+                at,
+                ..Default::default()
+            },
+        );
+    }
+    assert!(b.validate(&w, 8, 120, &review(11)).is_err());
+    w.now = tomorrow;
+    assert!(b.validate(&w, 8, 120, &review(11)).is_ok());
+    assert!(b.validate(&w, 8, 120, &critique(11)).is_err());
+}
+
+#[test]
+fn budgets_reject_invalid_energy_and_accept_the_exact_boundary() {
+    let mut w = start().world;
+    let mut b = Discovery::default();
+    publish(&mut b, &mut w, 11, 1, &[]);
+    for energy in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+        w.residents.get_mut(&8).unwrap().body.energy = energy;
+        assert!(b.validate(&w, 8, 120, &review(11)).is_err());
+    }
+    let r = w.residents.get_mut(&8).unwrap();
+    r.cash_minor = 12_000;
+    r.body.energy = 22.;
+    accept(&mut b, &mut w, 8, review(11));
+    assert_eq!(w.residents[&8].body.energy, 10.);
+    assert_eq!(w.residents[&8].cash_minor, 0);
+}
+
+#[test]
+fn replay_rejects_disguised_research_links_and_inconsistent_opposition() {
+    let mut w = start().world;
+    let mut b = Discovery::default();
+    publish(&mut b, &mut w, 11, 1, &[]);
+    publish(&mut b, &mut w, 1, 2, &[]);
+    paper(&mut w, 4, 3);
+    accept(
+        &mut b,
+        &mut w,
+        3,
+        Action::Register {
+            id: 4,
+            domain: Domain::Transit,
+            sources: vec![],
+            opposes: Some(11),
+        },
+    );
+    let log = serde_json::to_value(&b).unwrap();
+    for (i, j) in [(0, 1), (1, 11)] {
+        let mut damaged = json!([log[0], log[1]]);
+        // An external origin cannot double as an existing or future research node.
+        damaged[i]["change"]["registered"]["paper"]["origin"] = json!(j);
+        assert!(serde_json::from_value::<Discovery>(damaged).is_err());
+    }
+    let mut damaged = log.clone();
+    damaged[2]["change"]["registered"]["sound"] = log[0]["change"]["registered"]["sound"].clone();
+    assert!(serde_json::from_value::<Discovery>(damaged).is_err());
+}
+
+#[test]
+fn inherited_sources_share_the_limit_and_intermediate_cycles_are_rejected() {
+    let mut w = start().world;
+    let mut b = Discovery::default();
+    for id in 1..=5 {
+        publish(&mut b, &mut w, id, id, &[]);
+    }
+    paper(&mut w, 6, 6).parent = Some(5);
+    assert!(b.validate(&w, 6, 120, &register(6, &[1, 2, 3, 4])).is_err());
+    // Explicitly listing the fourth, inherited parent neither duplicates nor drops it.
+    let implicit = b.validate(&w, 6, 120, &register(6, &[3, 1, 2])).unwrap();
+    let explicit = b.validate(&w, 6, 120, &register(6, &[5, 2, 1, 3])).unwrap();
+    assert_eq!(implicit, explicit);
+    b.record(implicit).unwrap();
+    assert_eq!(
+        b.view(6, w.now).findings[&6].paper.sources,
+        vec![1, 2, 3, 5]
+    );
+
+    paper(&mut w, 7, 7).parent = Some(8);
+    for (id, next) in [(8, 9), (9, 8)] {
+        let c = paper(&mut w, id, id);
+        c.track = Track::Art;
+        c.parent = Some(next);
+    }
+    assert!(b.validate(&w, 7, 120, &register(7, &[])).is_err());
+    w.initiatives.items.get_mut(&9).unwrap().card.parent = Some(99);
+    assert!(b.validate(&w, 7, 120, &register(7, &[])).is_err());
+}
+
+#[test]
+fn seeded_review_permutations_and_historical_views_survive_withdrawal() {
+    let template = start().world;
+    let mut activated = 0;
+    for seed in 0..64 {
+        let mut w = template.clone();
+        w.seed = seed;
+        let mut b = Discovery::default();
+        publish(&mut b, &mut w, 20, 1, &[]);
+        publish(&mut b, &mut w, 11, 2, &[]);
+        let (mut fork, mut fork_world) = (b.clone(), w.clone());
+        let reviews = [(20, 8), (20, 9), (11, 10), (11, 11)];
+        for (id, who) in reviews {
+            accept(&mut b, &mut w, who, review(id));
+        }
+        for (id, who) in reviews.into_iter().rev() {
+            accept(&mut fork, &mut fork_world, who, review(id));
+        }
+        let start = w.now;
+        let first = b.view(8, start);
+        assert_eq!(first, fork.view(8, start));
+
+        w.now = start.plus_days(1);
+        publish(&mut b, &mut w, 4, 3, &[20, 11]);
+        for who in [12, 13] {
+            accept(&mut b, &mut w, who, review(4));
+        }
+        let second = b.view(8, w.now);
+        // No opposing votes in a two-review quorum: both checks must support
+        // each of the two inputs AND the new work, irrespective of latent truth.
+        let eligible = [20, 11, 4]
+            .iter()
+            .all(|id| second.findings[id].supporting == 2);
+        assert_eq!(
+            second.bonus_bps(Domain::Transit),
+            if eligible { 100 } else { 0 }
+        );
+        activated += u32::from(eligible);
+
+        w.now = start.plus_days(2);
+        accept(&mut b, &mut w, 1, Action::Withdraw { id: 20 });
+        let restored: Discovery = serde_json::from_slice(&serde_json::to_vec(&b).unwrap()).unwrap();
+        assert_eq!(restored.view(8, start), first);
+        assert_eq!(restored.view(8, start.plus_days(1)), second);
+        assert_eq!(restored.view(8, w.now).bonus_bps(Domain::Transit), 0);
+    }
+    assert!((1..64).contains(&activated));
 }

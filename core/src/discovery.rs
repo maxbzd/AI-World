@@ -81,6 +81,10 @@ pub struct Paper {
     pub opposes: Option<u32>,
     // Common provenance through a non-research initiative is not independent work.
     pub origin: Option<u32>,
+    /// Contributors along non-research links. They cannot review their own
+    /// underlying work, but do not gain withdrawal rights over a derivative.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub via_authors: BTreeSet<ResidentId>,
 }
 
 impl Paper {
@@ -121,6 +125,7 @@ impl Paper {
             sources: sources.to_vec(),
             opposes,
             origin: None,
+            via_authors: BTreeSet::new(),
         };
         // The caller cannot erase a parent by leaving 'sources' empty. Follow
         // intermediate works of other tracks to the nearest research ancestor.
@@ -140,6 +145,8 @@ impl Paper {
                 }
                 break;
             }
+            paper.via_authors.insert(src.owner);
+            paper.via_authors.extend(src.partner);
             if src.parent.is_none() {
                 paper.origin = Some(parent);
             }
@@ -308,6 +315,9 @@ pub struct Discovery {
     events: Vec<Event>,
     #[serde(skip)]
     nodes: BTreeMap<u32, Node>,
+    // An origin outside research must never become a second, unlinked research node.
+    #[serde(skip)]
+    external_origins: BTreeSet<u32>,
     // Authorship or one check excludes the resident from checking the same roots.
     #[serde(skip)]
     involved: BTreeMap<ResidentId, BTreeSet<u32>>,
@@ -353,12 +363,29 @@ impl Discovery {
         action: &Action,
     ) -> Result<Event> {
         let at = w.now;
+        if at < w.start {
+            return Err("Дата раньше начала мира");
+        }
         let r = w
             .residents
             .get(&who)
-            .filter(|r| life::available(r, at) && r.age(at) >= 18)
+            .filter(|r| {
+                r.id == who
+                    && at.0.checked_sub(r.born.0).is_some()
+                    && life::available(r, at)
+                    && r.age(at) >= 18
+            })
             .ok_or("Нужен доступный взрослый участник")?;
         let skill = |key| {
+            // Skill::current decays previous experience, but cannot reconstruct
+            // a snapshot from before the most recent training session.
+            if w.paths
+                .get(&who)
+                .and_then(|p| p.skills.get(key))
+                .is_some_and(|s| s.at > at || at.0.checked_sub(s.at.0).is_none())
+            {
+                return Err("Навык недоступен на эту дату");
+            }
             let level = life::effective(w, r, key, at);
             if level >= 25. {
                 Ok(level as u32)
@@ -407,6 +434,7 @@ impl Discovery {
         let cost = event.cost();
         if cost.minutes > minutes_left
             || cost.minor > r.cash_minor.max(0)
+            || !r.body.energy.is_finite()
             || r.body.energy < 10. + f32::from(cost.energy)
         {
             return Err("Недостаточно времени, денег или сил");
@@ -428,17 +456,22 @@ impl Discovery {
             return Err("Не чаще одного действия в сутки");
         }
         let independent = |who, n: &Node| {
-            self.involved
-                .get(&who)
-                .is_none_or(|roots| n.roots.is_disjoint(roots))
+            !n.authors.contains(&who)
+                && self
+                    .involved
+                    .get(&who)
+                    .is_none_or(|roots| n.roots.is_disjoint(roots))
         };
         match &e.change {
-            Change::Registered { paper: p, .. } => {
+            Change::Registered { paper: p, sound } => {
                 if p.owner != e.who
                     || p.partner == Some(e.who)
                     || p.published > e.at
                     || self.nodes.contains_key(&p.id)
-                    || p.origin == Some(p.id)
+                    || self.external_origins.contains(&p.id)
+                    || p.origin
+                        .is_some_and(|id| id == p.id || self.nodes.contains_key(&id))
+                    || (!p.via_authors.is_empty() && p.origin.is_none() && p.sources.is_empty())
                 {
                     return Err("Некорректная или повторная публикация");
                 }
@@ -454,6 +487,7 @@ impl Discovery {
                 if let Some(other) = p.opposes {
                     let n = self.get(other)?;
                     if !n.paper.primary()
+                        || *sound == n.sound
                         || !p.sources.is_empty()
                         || p.origin.is_some()
                         || p.domain != n.paper.domain
@@ -495,11 +529,13 @@ impl Discovery {
                 }
                 if let Some(origin) = p.origin {
                     roots.insert(origin);
+                    self.external_origins.insert(origin);
                 }
                 if roots.is_empty() {
                     // Opposite answers to one question are not two independent inputs.
                     roots.insert(p.opposes.unwrap_or(p.id));
                 }
+                authors.extend(&p.via_authors);
                 for author in p.team() {
                     authors.insert(author);
                     self.involved.entry(author).or_default().extend(&roots);
