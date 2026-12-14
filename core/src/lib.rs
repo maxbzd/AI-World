@@ -20,6 +20,7 @@ pub mod health;
 pub mod history;
 pub mod i18n;
 pub mod initiatives;
+pub mod intent_planner;
 pub mod judge;
 pub mod law;
 pub mod lab;
