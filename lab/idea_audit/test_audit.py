@@ -30,7 +30,19 @@ def proposal(i, need=NEED, method=METHOD):
 
 def world(rows, seed=1):
     return {"schema": "idea-audit/v1", "seed": seed, "people": 12, "weeks": 52,
-            "until": 2 * audit.HORIZON, "pack": "abc", "initial": "def", "rows": rows}
+            "until": 2 * audit.HORIZON, "pack": "abc", "initial": "def",
+            "catalog": "0000000000000000", "rows": rows}
+
+
+def reference_fixture():
+    refs = audit.catalogs()
+    digest, index = next(iter(refs.items()))
+    n = next(n for entries in index.values() for n in entries if n["available_year"] <= 2019)
+    entry = proposal(99, n["problem"], n["game"]["check"] + " " + n["game"]["constraints"])
+    entry.update(city=n["city"], origin="catalog_match", catalog=digest,
+                 observation={k: n[k] for k in ("id", "signal", "source_id", "available_year")})
+    entry["hypothesis"].update(check=n["game"]["check"], audience=n["audience"])
+    return refs, entry
 
 
 class Audit(unittest.TestCase):
@@ -207,3 +219,170 @@ class Audit(unittest.TestCase):
                 path.write_text(json.dumps(world([row])), encoding="utf-8")
                 with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "результаты"):
                     audit.load(path)
+
+    def test_timing_contrast_and_safe_reordering(self):
+        text = "Отправлять уведомление до согласования заявки"
+        sig = sim.signature(text, True)
+        for method in ("Уведомление отправлять перед согласованием заявки", text):
+            self.assertGreaterEqual(sim.similarity(sig, sim.signature(method, True)), self.t)
+        self.assertEqual(sim.similarity(sig, sim.signature(text.replace(" до ", " после "), True)), 0)
+
+    def test_reversed_route_is_not_the_same_bag(self):
+        first = "Перевозить ящики из депо в ателье"
+        same = "В ателье перевозить ящики из депо"
+        reverse = "Перевозить ящики из ателье в депо"
+        sig = sim.signature(first, True)
+        self.assertEqual(sig.original, sim.signature(reverse, True).original)
+        self.assertEqual(sim.similarity(sig, sim.signature(reverse, True)), 0)
+        self.assertEqual(sim.similarity(sig, sim.signature(same, True)), 1)
+        self.assertEqual(self.measure([proposal(1, method=first), proposal(2, method=reverse)])
+                         ["combinations"], 2)
+
+    def test_negation_cannot_claim_motif(self):
+        method = "Передавать задание от утренней группы вечерней"
+        rows = [proposal(1, method=method), proposal(2, method="Не " + method)]
+        result = self.measure(rows)
+        self.assertEqual(result["known_motif_rows"], 1)
+        self.assertEqual(result["combinations"], 2)
+
+    def test_compare_finds_replacement_without_change_in_counts(self):
+        a = {1: world([proposal(1), proposal(2)])}
+        b = {1: world([proposal(1, method=OTHER), proposal(2, method=OTHER)])}
+        result = audit.compare(a, b, self.t)
+        self.assertEqual(result["delta"]["combinations"], 0)
+        change = result["composition"]["pairs"]
+        self.assertEqual((change["only_before"], change["only_after"], change["shared"]), (1, 1, 0))
+        self.assertEqual(change["after_examples"][0]["method"], OTHER)
+        self.assertEqual(change["after_examples"][0]["proposals"], 2)
+        self.assertEqual(result["matched_volume"], [{"n": 2, "before": 1, "after": 1, "delta": 0}])
+
+    def test_composition_treats_cosmetic_edit_as_the_same_pair(self):
+        a = {1: world([proposal(1)])}
+        b = {1: world([proposal(1, method=" ".join(reversed(METHOD.split())) + " x901")])}
+        b[1]["catalog"] = "0000000000000001"
+        result = audit.compare(a, b, self.t)
+        self.assertEqual(result["composition"]["literal_pairs"]["jaccard"], 0)
+        self.assertEqual(result["composition"]["pairs"]["jaccard"], 1)
+        self.assertEqual(result["catalog_changes"], [1])
+
+    def test_frozen_classes_are_preferred(self):
+        g = audit.Groups(0.55)
+        a = g.assign(sim.signature("день ночь комната"))
+        g.freeze()
+        b = g.assign(sim.signature("день дверь окно"))
+        self.assertNotEqual(a, b)
+        self.assertEqual(g.assign(sim.signature("день ночь дверь окно")), a)
+
+    def test_rarefaction_by_seed_includes_world_without_proposals(self):
+        r = audit.report({1: world([proposal(i) for i in range(1, 11)]),
+                          2: world([proposal(1, method=OTHER)], 2), 3: world([], 3)}, self.t)
+        self.assertEqual([x["n"] for x in r["world_sensitivity"]], [1, 2, 3])
+        self.assertEqual([x["expected_combinations"] for x in r["world_sensitivity"]],
+                         [0.6667, 1.3333, 2.0])
+
+    def test_volume_matches_smaller_series(self):
+        a = {1: world([proposal(1), proposal(2, method=OTHER)])}
+        b = {1: world([proposal(1), proposal(2), proposal(3, method=OTHER)])}
+        actual, = audit.compare(a, b, self.t)["matched_volume"]
+        self.assertEqual(actual["n"], 2)
+        self.assertEqual(actual["before"], 2)
+        self.assertEqual(actual["after"], 1.6667)
+
+    def test_blind_is_a_third_disjoint_sample(self):
+        blind = sim.read_pairs(sim.BLIND, splits=("blind",))["blind"]
+        self.assertEqual(len(blind), 36)
+        self.assertEqual(sum(row[2] for row in blind), 18)
+        families = {r[1] for part in self.parts.values() for r in part}
+        self.assertTrue(families.isdisjoint({r[1] for r in blind}))
+
+    def test_invalid_records_point_to_line(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "run.jsonl"
+            row = proposal(1)
+            row["outcome"]["users"] = "17"
+            for invalid in ("{", json.dumps(world([row], 2))):
+                path.write_text(json.dumps(world([], 1)) + "\n" + invalid, encoding="utf-8")
+                with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, r"run\.jsonl:2:"):
+                    audit.load(path)
+
+    def test_explicit_method_exclusion_is_not_a_trivial_edit(self):
+        method = "Показывать расписание с разбивкой по районам"
+        unclear = "Показывать расписание без разбивки по районам"
+        self.assertEqual(sim.similarity(sim.signature(method, True), sim.signature(unclear, True)), 0)
+
+    def test_structural_template_check_reports_conflicts_and_unknowns(self):
+        step = "Передавать задание от утренней группы вечерней"
+        p = proposal(1, method=step + ". Сравнить долю в пробной и контрольной группах.")
+        q = proposal(2, method=step + ". Вместе с соседями проверить долю до и после запуска.")
+        unknown = proposal(3, method=step + ". Написать список до передачи.")
+        rows = audit.classify({1: world([p, q, unknown])}, self.t)
+        check = audit.template_check(rows)
+        self.assertEqual((check["checked"], check["unknown"], check["split_keys"]), (2, 1, 0))
+        rows[1]["pair"] = (100, 101)
+        self.assertEqual(audit.template_check(rows)["split_keys"], 1)
+        refs, entry = reference_fixture()
+        entry["pair"] = rows[0]["pair"]
+        result = audit.template_check(rows + [entry], refs)
+        self.assertEqual(result["catalog_verified"], 1)
+        self.assertEqual(result["merged_clusters"], 1)
+
+    def test_moving_negation_changes_method_but_reordering_clauses_does_not(self):
+        first = sim.signature("Показывать расписание, не скрывать маршруты", True)
+        reordered = sim.signature("Не скрывать маршруты, показывать расписание", True)
+        opposite = sim.signature("Не показывать расписание, скрывать маршруты", True)
+        self.assertEqual(first.original, opposite.original)
+        self.assertEqual(sim.similarity(first, opposite), 0)
+        self.assertEqual(sim.similarity(first, reordered), 1)
+
+    def test_catalog_claim_must_match_reference_bytes_and_all_fields(self):
+        refs, row = reference_fixture()
+        row["pair"] = (0, 0)
+        self.assertEqual(audit.template_check([row], refs)["checked"], 1)
+        for changes in (
+            {"observation": {"id": "fabricated", "available_year": 9999}},
+            {"city": "wrong-city"},
+            {"catalog": "0000000000000000"},
+            {"hypothesis": {**row["hypothesis"], "method": "Чужой способ. " + row["hypothesis"]["method"]}},
+        ):
+            result = audit.template_check([{**row, **changes}], refs)
+            self.assertEqual(result["checked"], 0)
+            self.assertEqual(result["unknown"], 1)
+
+    def test_missing_catalog_digest_is_not_an_identical_catalog(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "run.jsonl"
+            w = world([])
+            del w["catalog"]
+            path.write_text(json.dumps(w), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "хеш каталога"):
+                audit.load(path)
+
+    def test_compare_uses_same_classes_when_proposal_order_changes(self):
+        p = ("день ночь комната", "день ночь дверь", "день дверь окно")
+        q = (p[1], p[0], p[2])
+        a, b = ({1: world([proposal(i, method=m) for i, m in enumerate(methods, 1)])}
+                for methods in (p, q))
+        # Standalone greedy grouping really is sensitive to first occurrence.
+        self.assertNotEqual(audit.report(a, self.t)["overall"]["combinations"],
+                            audit.report(b, self.t)["overall"]["combinations"])
+        result = audit.compare(a, b, self.t)
+        self.assertEqual(result["delta"]["combinations"], 0)
+        self.assertEqual(result["matched_volume"][0]["delta"], 0)
+        self.assertEqual(result["composition"]["pairs"]["jaccard"], 1.0)
+
+    def test_another_catalog_is_verified_only_with_its_matching_bytes(self):
+        _, row = reference_fixture()
+        with tempfile.TemporaryDirectory() as d:
+            h, obs = row["hypothesis"], row["observation"]
+            patch = {**obs, "id": "other-version", "city": row["city"], "audience": h["audience"],
+                     "problem": h["need"], "game": {"check": h["check"], "constraints": "Новое ограничение."}}
+            path = Path(d) / "needs.jsonl"
+            path.write_text(json.dumps(patch, ensure_ascii=False) + "\n", encoding="utf-8")
+            refs = audit.catalogs([path])
+            digest = next(tag for tag in refs if tag != row["catalog"])
+            row["catalog"] = digest
+            row["hypothesis"]["method"] = h["check"] + " " + patch["game"]["constraints"]
+            row["observation"]["id"] = patch["id"]
+            row["pair"] = (0, 0)
+            self.assertEqual(audit.template_check([row])["catalog_verified"], 0)
+            self.assertEqual(audit.template_check([row], refs)["catalog_verified"], 1)

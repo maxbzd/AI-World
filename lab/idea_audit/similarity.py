@@ -2,8 +2,10 @@
 import csv
 import re
 from pathlib import Path
+from typing import NamedTuple
 
 PAIRS = Path(__file__).with_name("pairs.tsv")
+BLIND = Path(__file__).with_name("blind.tsv")
 
 # Только известные части шаблонов, не «всё после первой точки».
 # В местном предложении сохраняем конкретную проверку и её ограничения.
@@ -26,6 +28,12 @@ STOP = set("для чтобы там где или при что как это �
            "тот эту его еще лишь очень уже пока тоже сразу новый новая лучший "
            "проект идея вариант тест".split())
 NEGATIVE = {"не", "нет", "без", "ни", "нельзя"}
+TIMING = {"до": "before", "перед": "before", "после": "after"}
+MOVEMENT = ("перенос", "перенест", "перевоз", "перевез", "переда",
+            "достав", "перемещ", "перемест", "отправл", "отправи")
+WORD = re.compile(r"\b[а-я]+\b")
+# Короткая область действия: не переносим маркер на следующую часть фразы.
+PART = re.compile(r"[.!?,;:]+|\b(?:и|или|но|а)\b")
 # Короткие основы и немного общих глагольных синонимов. Не используем
 # заголовки, город, направление, имена, принадлежность к каталогу или исходы.
 ALIASES = (
@@ -43,41 +51,99 @@ def stem(word):
     return word[:4]
 
 
+def informative(w):
+    return len(w) >= 3 and w not in STOP and w not in NEGATIVE and re.search("[аеёиоуыэюя]", w)
+
+
 def words_of(s):
-    return set(re.findall(r"\b[а-я]+\b", CITIES.sub(" ", s))) - STOP
+    return set(WORD.findall(CITIES.sub(" ", s))) - STOP
+
+
+def scope(s):
+    """Якоря отрицания и времени; не полноценный синтаксический разбор."""
+    negated, before, after = set(), set(), set()
+    when = {"before": before, "after": after}
+    for part in PART.split(s):
+        words = WORD.findall(part)
+        for i, word in enumerate(words[:-1]):
+            # Два ближайших слова покрывают «без письменного согласия» и
+            # «после завершения работ», не отменяя всю карточку из-за «без».
+            near = {stem(w) for w in words[i + 1:i + 3] if informative(w)}
+            if word in NEGATIVE:
+                negated.update(near)
+            elif word in TIMING:
+                when[TIMING[word]].update(near)
+    return frozenset(negated), frozenset(before), frozenset(after)
+
+
+def route(s):
+    if not any(word.startswith(MOVEMENT) for word in WORD.findall(s)):
+        return None
+    # Только явная пара «из/от X → в/на/к Y», независимо от места в предложении.
+    source = {stem(w) for w in re.findall(r"\b(?:из|от) ([а-я]+)\b", s) if informative(w)}
+    target = {stem(w) for w in re.findall(r"\b(?:в|на|к) ([а-я]+)\b", s) if informative(w)}
+    if len(source) == len(target) == 1 and source != target:
+        return next(iter(source)), next(iter(target))
+    return None
+
+
+class Signature(NamedTuple):
+    negated: frozenset
+    terms: frozenset
+    original: frozenset
+    before: frozenset
+    after: frozenset
+    route: tuple | None
+    exclusion: bool
+
+    def intervention_key(self):
+        return self.negated, self.terms, self.before, self.after, self.route, self.exclusion
 
 
 def signature(text, method=False):
     s = " ".join(text.casefold().replace("ё", "е").split())
     # Если перемешали даже слова рамки, остаётся равенство полных мешков.
-    original = frozenset(words_of(s)) if method else None
+    original = frozenset(words_of(s))
     if method:
         s = PROTOCOL.sub(" ", INTRO.sub("", s))
-    words = words_of(s)
-    terms = {stem(w) for w in words - NEGATIVE
-             if len(w) >= 3 and re.search("[аеёиоуыэюя]", w)}
+    terms = frozenset(stem(w) for w in words_of(s) if informative(w))
     # Номер выпуска, эмодзи или одно общее слово сами не образуют идею.
     if len(terms) < 2:
         return None
-    return frozenset(words & NEGATIVE), frozenset(terms), original
+    negated, before, after = scope(CITIES.sub(" ", s))
+    return Signature(negated, terms, original, before, after, route(s) if method else None,
+                     method and "без" in words_of(s))
 
 
 def similarity(a, b):
     if not a or not b:
         return 0.0
-    if a[2] and a[2] == b[2]:
-        return 1.0
-    if a[0] != b[0]:
+    if ((a.before - a.after) & (b.after - b.before)
+            or (a.after - a.before) & (b.before - b.after)):
         return 0.0
-    return 2 * len(a[1] & b[1]) / (len(a[1]) + len(b[1]))
+    if a.route and b.route and a.route == b.route[::-1]:
+        return 0.0
+    if (a.negated & (b.terms - b.negated) or b.negated & (a.terms - a.negated)):
+        return 0.0
+    if a.original == b.original:
+        return 1.0
+    # В способе «без X» явно ограничивает вмешательство. При другой
+    # явной форме отрицания оставляем решение проверке области действия.
+    if a.exclusion != b.exclusion:
+        no_exclusion = b if a.exclusion else a
+        if not no_exclusion.original & NEGATIVE:
+            return 0.0
+    return 2 * len(a.terms & b.terms) / (len(a.terms) + len(b.terms))
 
 
-def read_pairs(path=PAIRS):
-    parts = {"dev": [], "test": []}
+def read_pairs(path=PAIRS, *, splits=("dev", "test")):
+    parts = {k: [] for k in splits}
     family_split = {}
     with path.open(encoding="utf-8", newline="") as f:
         for line, row in enumerate(csv.DictReader(f, delimiter="\t"), 2):
-            part, family = row["split"], row["family"]
+            part, family = row.get("split", "blind"), row["family"]
+            if part not in parts:
+                raise ValueError(f"неизвестная выборка в строке {line}: {part}")
             if part != family_split.setdefault(family, part):
                 raise ValueError(f"семейство {family} попало в обе выборки")
             if row["same"] not in {"0", "1"}:
@@ -90,6 +156,17 @@ def read_pairs(path=PAIRS):
         if len({label for _, _, label, _ in pairs}) != 2:
             raise ValueError(f"для {part} нужны оба класса")
     return parts
+
+
+def validation():
+    parts = read_pairs()
+    threshold = tune(parts["dev"])
+    blind = read_pairs(BLIND, splits=("blind",))["blind"]
+    if {r[1] for r in blind} & {r[1] for group in parts.values() for r in group}:
+        raise ValueError("семейство слепой проверки попало в исходную разметку")
+    return threshold, {"threshold": threshold,
+                       **{k: evaluate(v, threshold) for k, v in parts.items()},
+                       "blind": evaluate(blind, threshold)}
 
 
 def evaluate(pairs, threshold):
