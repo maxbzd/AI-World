@@ -1,0 +1,19 @@
+{
+  "base": "4fa53a8ffa71eca72666850e529f683d3827ddec",
+  "registered_utc": "2026-12-14",
+  "generator": "core/examples/initiative_dataset.rs",
+  "pack": "72b2483360f80273",
+  "weeks": 78,
+  "horizon_weeks": 26,
+  "splits": {
+    "train":      {"seed": 9010001, "worlds": 128, "people": 16},
+    "validation": {"seed": 9010129, "worlds": 32,  "people": 16},
+    "test":       {"seed": 9010161, "worlds": 48,  "people": 16},
+    "transfer":   {"seed": 9010209, "worlds": 48,  "people": 20}
+  },
+  "candidates": ["track", "logistic", "joint", "network"],
+  "frozen": ["v1_track", "v1_logistic", "v1_network"],
+  "bootstrap": {"draws": 5000, "seed": 90126},
+  "log_loss_epsilon": 1e-12,
+  "calibration_bins": 10
+}

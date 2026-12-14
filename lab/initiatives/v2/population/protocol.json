@@ -1,0 +1,68 @@
+{
+  "schema": "initiatives-v2-population",
+  "registered_utc": "2026-12-14",
+  "simulator_base": "4fa53a8ffa71eca72666850e529f683d3827ddec",
+  "frozen_run": "fc4d4bc42658f115378afa9a16969f176553b2cd",
+  "weeks": 78,
+  "horizon_weeks": 26,
+  "shard_worlds": 8,
+  "cohorts": {
+    "train16": {
+      "seed": 9020001,
+      "worlds": 64,
+      "people": 16
+    },
+    "train20": {
+      "seed": 9020065,
+      "worlds": 64,
+      "people": 20
+    },
+    "validate16": {
+      "seed": 9020129,
+      "worlds": 16,
+      "people": 16
+    },
+    "validate20": {
+      "seed": 9020145,
+      "worlds": 16,
+      "people": 20
+    },
+    "test16": {
+      "seed": 9020161,
+      "worlds": 40,
+      "people": 16
+    },
+    "test20": {
+      "seed": 9020201,
+      "worlds": 40,
+      "people": 20
+    },
+    "transfer12": {
+      "seed": 9020241,
+      "worlds": 40,
+      "people": 12
+    },
+    "transfer18": {
+      "seed": 9020281,
+      "worlds": 40,
+      "people": 18
+    }
+  },
+  "candidates": [
+    "mixed_none",
+    "mixed_share",
+    "mixed_raw"
+  ],
+  "comparators": [
+    "anchor_share",
+    "v1_track",
+    "v1_logistic",
+    "v2_logistic"
+  ],
+  "bootstrap": {
+    "draws": 5000,
+    "seed": 90226,
+    "alpha": 0.05
+  },
+  "max_abs_gap": 0.03
+}
