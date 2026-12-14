@@ -2,13 +2,13 @@ use aiworld_core::{
     discovery::{Action, Domain, Method, Status},
     events::Event,
     initiatives::{Card, Record, Stage, Track},
-    life::Skill,
+    life::{Choice, Skill},
     mind::{Brain, CacheMode},
     mock::MockMind,
     model::{Primitive, ResolvedAction},
     pack::Pack,
     sim::Sim,
-    time::SimTime,
+    time::{MIN_PER_DAY, SimTime},
     world::World,
 };
 use std::{collections::BTreeSet, path::Path};
@@ -38,7 +38,12 @@ fn act(sim: &mut Sim, who: u32, action: Action) -> ResolvedAction {
 // Same published card, before any of the weekly decisions. All tests below
 // still go through the real judge, and offline decisions through Sim::reflect.
 fn fixture() -> Sim {
+    registered_after(0)
+}
+
+fn registered_after(minutes: i64) -> Sim {
     let mut sim = start(33, 40);
+    sim.run_until(sim.world.now.plus_minutes(minutes)).unwrap();
     let w = &mut sim.world;
     for r in w.residents.values_mut() {
         r.born = SimTime::from_ymd(1990, 1, 1);
@@ -168,6 +173,183 @@ fn offline_residents_can_revisit_a_confirmed_paper_without_everyone_piling_on() 
     assert!(all.len() > 2 && all.len() < 30, "{}", all.len());
     let unique: BTreeSet<_> = all.iter().map(|r| r.1).collect();
     assert_eq!(unique.len(), all.len());
+    // No forced reviews after the first two: actual MockMind volunteers
+    // overturn the consensus through the same judge as manual actions.
+    assert_eq!(
+        sim.world.discovery.view(0, sim.world.now).findings[&20].status,
+        Status::Refuted
+    );
+    assert_eq!(
+        sim.world.discovery.view(0, start).findings[&20].status,
+        Status::Confirmed
+    );
+}
+
+// Only resident 3 has the skills for a voluntary check. Their weekly turn
+// is at minute 2182 and the ordinary participation draw misses.
+fn one_volunteer(sim: &mut Sim) {
+    for r in sim.world.residents.values_mut() {
+        if r.id != 3 {
+            r.skill = 0.;
+        }
+    }
+    sim.run_until(sim.world.start.plus_days(2)).unwrap();
+}
+
+#[test]
+fn first_review_after_one_day_but_not_one_minute_earlier() {
+    let mut old_enough = registered_after(2182 - MIN_PER_DAY);
+    let mut too_new = registered_after(2182 - MIN_PER_DAY + 1);
+    one_volunteer(&mut old_enough);
+    one_volunteer(&mut too_new);
+    let seen = reviews(&old_enough);
+    assert_eq!(seen.len(), 1);
+    let (at, reviewer, _) = seen[0];
+    assert_eq!(reviewer, 3);
+    let f = &old_enough
+        .world
+        .discovery
+        .view(0, old_enough.world.now)
+        .findings[&20];
+    assert_eq!(at, f.registered.plus_days(1));
+    assert!(reviews(&too_new).is_empty());
+}
+
+#[test]
+fn inconclusive_result_already_counts_as_a_first_observation() {
+    let mut sim = fixture();
+    assert!(
+        act(
+            &mut sim,
+            5,
+            Action::Review {
+                id: 20,
+                method: Method::Critique
+            }
+        )
+        .ok
+    );
+    let f = &sim.world.discovery.view(0, sim.world.now).findings[&20];
+    assert_eq!((f.supporting, f.contrary, f.inconclusive), (0, 0, 1));
+    assert!(f.my_review.is_none());
+    one_volunteer(&mut sim);
+    let seen = reviews(&sim);
+    assert_eq!(seen.len(), 1);
+    assert_eq!(seen[0].1, 5);
+}
+
+#[test]
+fn waiting_cannot_override_player_choice_budget_reserve_or_withdrawal() {
+    let mut control = fixture();
+    one_volunteer(&mut control);
+    assert_eq!(reviews(&control).len(), 1);
+
+    let mut player = fixture();
+    player
+        .set_turn(
+            3,
+            Some(Choice {
+                activity: "practice".into(),
+                subject: "sales".into(),
+                ..Default::default()
+            }),
+        )
+        .unwrap();
+    one_volunteer(&mut player);
+    assert!(reviews(&player).is_empty());
+    assert_eq!(
+        player.world.paths[&3]
+            .last_player
+            .as_ref()
+            .unwrap()
+            .activity,
+        "practice"
+    );
+
+    let mut saved = fixture();
+    saved.world.residents.get_mut(&3).unwrap().cash_minor = 29_999;
+    assert!(
+        saved
+            .world
+            .discovery
+            .validate(
+                &saved.world,
+                3,
+                120,
+                &Action::Review {
+                    id: 20,
+                    method: Method::Replicate,
+                }
+            )
+            .is_ok()
+    );
+    one_volunteer(&mut saved);
+    assert!(reviews(&saved).is_empty());
+
+    let mut withdrawn = fixture();
+    assert!(act(&mut withdrawn, 2, Action::Withdraw { id: 20 }).ok);
+    one_volunteer(&mut withdrawn);
+    assert!(reviews(&withdrawn).is_empty());
+}
+
+#[test]
+fn checking_a_source_does_not_leave_a_second_vote_on_its_unchecked_derivative() {
+    let mut sim = fixture();
+    let mut child = sim.world.initiatives.items[&20].card.clone();
+    child.id = 21;
+    child.owner = 4;
+    child.partner = None;
+    child.partner_work = false;
+    child.parent = Some(20);
+    sim.world.initiatives.apply(
+        4,
+        sim.world.now,
+        &Record::Save {
+            card: child,
+            step: None,
+        },
+    );
+    assert!(
+        act(
+            &mut sim,
+            4,
+            Action::Register {
+                id: 21,
+                domain: Domain::Transit,
+                sources: vec![],
+                opposes: None,
+            }
+        )
+        .ok
+    );
+    assert!(
+        act(
+            &mut sim,
+            3,
+            Action::Review {
+                id: 20,
+                method: Method::Critique,
+            }
+        )
+        .ok
+    );
+    one_volunteer(&mut sim);
+    // The resident's daily cooldown has expired; common roots still matter.
+    let view = sim.world.discovery.view(3, sim.world.now);
+    let child = &view.findings[&21];
+    assert_eq!(child.paper.sources, vec![20]);
+    assert!(child.my_review.is_none());
+    assert_eq!(child.supporting + child.contrary + child.inconclusive, 0);
+    let check = Action::Review {
+        id: 21,
+        method: Method::Replicate,
+    };
+    assert!(
+        sim.world
+            .discovery
+            .validate(&sim.world, 3, 120, &check)
+            .is_err()
+    );
 }
 
 #[test]
