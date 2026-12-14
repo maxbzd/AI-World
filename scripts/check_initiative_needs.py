@@ -74,6 +74,33 @@ def keys(values, allowed, where):
         raise ValueError(f"{where}: repeated key")
 
 
+def check_url(value, sid):
+    """Only the shape of a public HTTPS link is checkable offline."""
+    try:
+        url = urlsplit(value)
+        # urlsplit alone accepts invalid ports. Accessing .port checks syntax and range.
+        port = url.port
+    except ValueError as exc:
+        raise ValueError(f"{sid}: invalid HTTPS URL") from exc
+    host = url.hostname or ""
+    label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+    if (not value.startswith("https://") or url.username is not None or port == 0
+            or url.netloc.endswith(":") or len(host) > 253
+            or not re.fullmatch(rf"(?:{label}\.)+{label}", host)
+            or re.search(r'[\s\\<>"{}|^]|%(?![0-9a-fA-F]{2})', value)):
+        raise ValueError(f"{sid}: invalid HTTPS URL")
+
+
+def check_period(text, published_year, where):
+    # In catalog prose, group thousands with a space to distinguish counts from years.
+    for start, end in re.findall(r"\b(19[0-9]{2}|2[0-9]{3})(?:/([0-9]{2}))?\b", text):
+        year = int(start)
+        if end and int(end) == (year + 1) % 100:  # e.g. the 2018/19 survey
+            year += 1
+        if year > published_year:
+            raise ValueError(f"{where}: year {year} after publication in {published_year}")
+
+
 def check_sources(sources, cities, defs):
     if not isinstance(sources, list) or not sources:
         raise ValueError("sources.json: expected a non-empty array")
@@ -86,10 +113,7 @@ def check_sources(sources, cities, defs):
         if not re.fullmatch(defs["slug"]["pattern"], sid) or sid in indexed:
             raise ValueError(f"{where}: invalid or duplicate source id {sid!r}")
         keys(source["cities"], cities, f"{sid}.cities")
-        url = urlsplit(source["url"])
-        if (url.scheme != "https" or not url.hostname or "." not in url.hostname
-                or url.username is not None or re.search(r"\s", source["url"])):
-            raise ValueError(f"{sid}: invalid HTTPS URL")
+        check_url(source["url"], sid)
         published = source["published"]
         if not re.fullmatch(defs["source"]["properties"]["published"]["pattern"], published):
             raise ValueError(f"{sid}: expected YYYY-MM or YYYY-MM-DD")
@@ -106,6 +130,7 @@ def check_sources(sources, cities, defs):
             raise ValueError(f"{sid}: missing evidence")
         for need_id, citation in evidence.items():
             record(citation, f"{sid}.{need_id}", defs["citation"])
+            check_period(citation["fact"], stamp.year, f"{sid}.{need_id}.fact")
             citations.add((sid, need_id))
     return indexed, citations
 
@@ -115,23 +140,31 @@ def check_distinct(seen, value, field, where):
     if not words:
         raise ValueError(f"{where}: empty {field}")
     phrase, tokens = " ".join(words), set(words)
+    compact = "".join(words)  # initiatives::norm ignores spaces too.
     for other, old, old_tokens in seen:
         overlap = len(tokens & old_tokens) / len(tokens | old_tokens)
-        matcher = SequenceMatcher(None, old, phrase, autojunk=False)
-        if overlap >= 0.8 or (matcher.quick_ratio() >= 0.88 and matcher.ratio() >= 0.88):
+        # SequenceMatcher can depend on argument order. Use a stable orientation.
+        matcher = SequenceMatcher(None, *sorted((old, phrase)), autojunk=False)
+        if (old.replace(" ", "") == compact or overlap >= 0.8
+                or (matcher.quick_ratio() >= 0.88 and matcher.ratio() >= 0.88)):
             raise ValueError(f"{where}: duplicate or near-duplicate {field} of {other}")
     seen.append((where, phrase, tokens))
 
 
 def validate(directory):
     defs = decode((directory / "schema.json").read_text("utf-8"), "schema.json")["$defs"]
+    for name in ("need", "game", "source", "citation"):
+        if set(defs[name]["required"]) != set(defs[name]["properties"]):
+            raise ValueError(f"schema.json: {name} must require all its properties")
     cities, skills = engine_keys()
     sources = decode((directory / "sources.json").read_text("utf-8"), "sources.json")
     indexed, unused = check_sources(sources, cities, defs)
     topics = defs["need"]["properties"]["topic"]["enum"]
     seen = {"problem": [], "signal": []}
     rows = {}
-    for line_no, line in enumerate((directory / "needs.jsonl").read_text("utf-8").splitlines(), 1):
+    # Split only physical lines: str.splitlines() also treats VT and U+2028 as delimiters.
+    text = (directory / "needs.jsonl").read_text("utf-8")
+    for line_no, line in enumerate(text.removesuffix("\n").split("\n"), 1):
         where = f"needs.jsonl:{line_no}"
         need = decode(line, where)
         record(need, where, defs["need"], ("available_year", "game"))
@@ -158,6 +191,10 @@ def validate(directory):
             raise ValueError(f"{where}: more than three skills")
         if len(need["problem"]) > 180 or not re.search("[А-Яа-яЁё]", need["problem"]):
             raise ValueError(f"{where}: expected a Russian problem of at most 180 characters")
+        for field in ("signal", "problem", "audience"):
+            check_period(need[field], available - 1, f"{where}.{field}")
+        for field in ("visible_when", "constraints", "check"):
+            check_period(game[field], available - 1, f"{where}.game.{field}")
         for field, history in seen.items():
             check_distinct(history, need[field], field, where)
         rows[item] = need
@@ -169,7 +206,7 @@ def validate(directory):
         raise ValueError("need at least 60 observations in 5 cities including kyiv, berlin and warsaw")
     if len(themes) < 10 or not REQUIRED_TOPICS <= themes:
         raise ValueError(f"need 10 topics, including {sorted(REQUIRED_TOPICS - themes)}")
-    return list(rows.values()), len(indexed)
+    return list(rows.values())
 
 
 def main():
@@ -177,15 +214,18 @@ def main():
     parser.add_argument("directory", nargs="?", type=Path, default=CATALOG)
     parser.add_argument("--year", type=int, help="summarize only observations known by this year")
     args = parser.parse_args()
+    if args.year is not None and not 1 <= args.year <= 9999:
+        parser.error("--year must be between 1 and 9999")
     try:
-        rows, sources = validate(args.directory)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+        rows = validate(args.directory)
+    except (OSError, ValueError, KeyError, TypeError, re.error) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
-    print(f"OK: {len(rows)} observations, {sources} sources")
     if args.year is not None:
         rows = [r for r in rows if r["available_year"] <= args.year]
         print(f"Known by {args.year}: {len(rows)}")
+    sources = {r["source_id"] for r in rows}
+    print(f"OK: {len(rows)} observations, {len(sources)} sources")
     for field in ("city", "topic", "available_year"):
         counts = Counter(r[field] for r in rows)
         print(field + ":", ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
