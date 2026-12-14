@@ -5,13 +5,15 @@ from pathlib import Path
 
 import numpy as np
 
-from model import ACTIONS, FEATURES, GOALS, HERE, PLAN, Menu, encode, predict
+from model import ACTIONS, FEATURES, GOALS, HERE, Menu, encode, predict
 
 V2_PATH = HERE / "protocol_v2.json"
 V2 = json.loads(V2_PATH.read_text(encoding="utf-8"))
 SCHEMA = [*FEATURES, *V2["context"], "relevant_to_skill"]
 INVITE = ACTIONS.index("invite")
 STRUCT = V2["structural"]
+LEARNING = frozenset({"book", "course", "video", "practice", "mentor", "conference"})
+INCIDENTAL = frozenset({"walk", "sport", "party", "chores"})
 
 
 @dataclass
@@ -50,8 +52,8 @@ def visible(groups):
                 raise ValueError("Неверные признаки контекста")
             # Четыре действия дают попутную практику, но только по своей теме.
             # Остальные виды досуга без учёбы не могут увеличить нужный навык.
-            if (a in PLAN["actions"][:6] and not touch
-                    or a not in PLAN["actions"][:6] + ["walk", "sport", "party", "chores"] and touch):
+            if (a in LEARNING and not touch
+                    or a not in (LEARNING | INCIDENTAL) and touch):
                 raise ValueError("Неверная связь действия с учебной темой")
             ext[i, j], relevant[i, j] = v, touch
 

@@ -9,9 +9,18 @@ import numpy as np
 from model import ACTIONS, FEATURES, GOALS, PLAN, choose, encode, load_weights, predict, simple_rule
 
 
+def canonical_bytes(path):
+    """LF при проверке текстовых артефактов, даже если Git выдал CRLF."""
+    return Path(path).read_bytes().replace(b"\r\n", b"\n")
+
+
+def text_sha256(path):
+    return hashlib.sha256(canonical_bytes(path)).hexdigest()
+
+
 def dump(path, data):
     Path(path).write_text(json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2)
-                          + "\n", encoding="utf-8")
+                          + "\n", encoding="utf-8", newline="\n")
 
 
 def splits(ranges):
@@ -187,7 +196,7 @@ def fit(train, validation, directory):
     return {
         "ridge": validation_loss(validation, ridge), "mlp": curve,
         "selected_epoch": int(np.argmin(curve)) + 1,
-        "weights_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "weights_sha256": text_sha256(path),
     }
 
 

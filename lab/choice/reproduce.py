@@ -1,6 +1,5 @@
 """Из корня: python3 lab/choice/reproduce.py [--out <новый каталог>]."""
 import argparse
-import hashlib
 import json
 import os
 import subprocess
@@ -11,7 +10,7 @@ from pathlib import Path
 for var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[var] = "1"
 
-from experiment import Dataset, dump, evaluate, fit, independent, splits
+from experiment import Dataset, canonical_bytes, dump, evaluate, fit, independent, splits, text_sha256
 from model import HERE, PLAN, load_weights
 
 ROOT = HERE.parents[1]
@@ -52,7 +51,7 @@ def run(out):
         test = sample("test")
         independent(train, validation, test)
         result = {
-            "protocol_sha256": hashlib.sha256((HERE / "protocol.json").read_bytes()).hexdigest(),
+            "protocol_sha256": text_sha256(HERE / "protocol.json"),
             "selection": selection,
             "samples": {"train": train.summary, "validation": validation.summary, "test": test.summary},
             "test": evaluate(test, frozen),
@@ -63,7 +62,7 @@ def run(out):
             print(name, *scores["regret"])
         for name in ("weights.json", "fixtures.json", "evaluation.json"):
             ref = HERE / name
-            if ref.exists() and ref.read_bytes() != (out / name).read_bytes():
+            if ref.exists() and canonical_bytes(ref) != canonical_bytes(out / name):
                 print(f"{name} отличается от эталона (проверьте версии и BLAS)", file=sys.stderr)
 
 

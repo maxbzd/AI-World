@@ -1,12 +1,11 @@
 """Из корня: python3 lab/choice/reproduce_v2.py [--out <новый каталог>]."""
 import argparse
-import hashlib
 import subprocess
 import tempfile
 from pathlib import Path
 
 from reproduce import ROOT, executable  # устанавливает один поток до импорта NumPy
-from experiment import dump, independent, splits
+from experiment import canonical_bytes, dump, independent, splits, text_sha256
 from experiment_v2 import ContextDataset, compare, fit_v2, reference
 from model import HERE, PLAN
 from model_v2 import V2, V2_PATH, load_v2
@@ -44,7 +43,7 @@ def run(out):
         shifted = sample("stress", stress, stress_config)
         independent(train, val, test, shifted)
         result = {
-            "protocol_sha256": hashlib.sha256(V2_PATH.read_bytes()).hexdigest(),
+            "protocol_sha256": text_sha256(V2_PATH),
             "reference_sha256": V2["reference_weights_sha256"],
             "selection": selection,
             "samples": {k: s.summary for k, s in zip(
@@ -58,7 +57,7 @@ def run(out):
         for file in ("weights_v2.json", "fixtures_v2.json", "evaluation_v2.json"):
             committed = HERE / file
             if committed.exists():
-                print(file, "совпадает" if committed.read_bytes() == (out / file).read_bytes()
+                print(file, "совпадает" if canonical_bytes(committed) == canonical_bytes(out / file)
                       else "отличается от сохранённого (проверьте версии и BLAS)")
 
 

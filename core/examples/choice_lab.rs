@@ -697,6 +697,50 @@ mod tests {
     }
 
     #[test]
+    fn context_is_own_visible_history_and_same_goal() -> Result<()> {
+        let (mut sim, menu) = setup()?;
+        let w = &mut sim.world;
+        let t = w.now;
+        let walk = menu.iter().find(|a| a.id == "walk").unwrap();
+        let invite = menu.iter().find(|a| a.id == "invite").unwrap();
+        let history = &mut w.paths.entry(1).or_default().history;
+        for minutes in [-28 * MIN_PER_DAY, 1, -29 * MIN_PER_DAY] {
+            history.push(life::Entry {
+                at: t.plus_minutes(minutes),
+                activity: "walk".into(),
+                subject: "recovery".into(),
+                note: String::new(),
+                change: 0.,
+                minutes: 60,
+            });
+        }
+        let c = Choice {
+            activity: "walk".into(),
+            ..Default::default()
+        };
+        let walk_recovery = context(w, &w.residents[&1], walk, &c, "recovery");
+        assert!(walk_recovery.relevant_to_skill);
+        assert_eq!(walk_recovery.x[1], 1. / 8.);
+        assert!(!context(w, &w.residents[&1], walk, &c, "coding").relevant_to_skill);
+        let c = Choice {
+            activity: "invite".into(),
+            who: 2,
+            ..Default::default()
+        };
+        let before = context(w, &w.residents[&1], invite, &c, "recovery");
+        let peer = w.residents.get_mut(&2).unwrap();
+        peer.relations.insert(1, 0.7);
+        peer.body.mood = 100.;
+        peer.traits.extraversion = 1.;
+        assert_eq!(before, context(w, &w.residents[&1], invite, &c, "recovery"));
+        w.residents.get_mut(&1).unwrap().relations.insert(2, 0.4);
+        let after = context(w, &w.residents[&1], invite, &c, "recovery");
+        assert_eq!(after.x[3], 0.7);
+        assert!(!after.relevant_to_skill);
+        Ok(())
+    }
+
+    #[test]
     fn invitation_costs_time_even_if_declined() -> Result<()> {
         let (mut sim, menu) = setup()?;
         let w = &mut sim.world;

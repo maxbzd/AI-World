@@ -1,11 +1,8 @@
 """Тренировка только на train/validation и оценка замороженного прогноза."""
-import hashlib
-import json
-
 import numpy as np
 
-from experiment import Dataset, dump, evaluate, independent, learning_curves, paired
-from model import ACTIONS, GOALS, HERE, PLAN, load_weights
+from experiment import Dataset, dump, evaluate, independent, learning_curves, paired, text_sha256
+from model import ACTIONS, GOALS, HERE, load_weights
 from model_v2 import INVITE, SCHEMA, STRUCT, V2, load_v2, scores, sigmoid, visible
 
 
@@ -91,14 +88,14 @@ def fit_v2(train, validation, out):
     dump(out / "fixtures_v2.json", fixtures)
     return {
         "mlp_validation_regret": curve, "selected_epoch": int(np.argmin(curve)) + 1,
-        "weights_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "weights_sha256": text_sha256(path),
         "validation_brier_gain": gain, "personalize": personalize,
     }
 
 
 def reference():
     path = HERE / "weights.json"
-    if hashlib.sha256(path.read_bytes()).hexdigest() != V2["reference_weights_sha256"]:
+    if text_sha256(path) != V2["reference_weights_sha256"]:
         raise ValueError("Исходный эталон v1 изменён")
     return load_weights(path)
 
