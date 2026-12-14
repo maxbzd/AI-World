@@ -80,6 +80,23 @@ class SupersedingControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "свидетельство"):
             c.validate_record(r, 1, 0, 200)
 
+    def test_numeric_alias_cannot_masquerade_as_existing_reference(self):
+        r = pair()
+        r["a"]["invite"] = r["b"]["invite"] = 1
+        for arm in c.POLICIES:
+            r[arm]["action"]["invite"] = 1
+        c.validate_record(r, 1, 0, 200)
+        r["flat"]["action"]["invite"] = True
+        with self.assertRaisesRegex(ValueError, "ID ссылки"):
+            c.validate_record(r, 1, 0, 200)
+        r["a"]["parent"] = 1
+        for arm in c.POLICIES:
+            r[arm] = dict(mode="protected", action=copy.deepcopy(r["a"]), error=None, evidence=None, **{"pass": None})
+        c.validate_record(r, 1, 0, 200)
+        r["balanced"]["action"]["parent"] = 1.0
+        with self.assertRaisesRegex(ValueError, "ID ссылки"):
+            c.validate_record(r, 1, 0, 200)
+
     def test_reserve_abstention_is_not_a_success(self):
         r = pair()
         r["flat"] = dict(mode="abstain", action=None, error=None, evidence=None, **{"pass": "нет резерва"})

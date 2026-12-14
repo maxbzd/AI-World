@@ -53,10 +53,16 @@ def optional_text(value):
 
 def validate_outcome(r, arm):
     result = r[arm]
-    CHECK(set(result) == {"mode", "action", "error", "pass", "evidence"}, "неверная запись варианта")
+    CHECK(isinstance(result, dict) and set(result) == {"mode", "action", "error", "pass", "evidence"},
+          "неверная запись варианта")
     p, error, abstained, facts = (result[key] for key in ("action", "error", "pass", "evidence"))
     CHECK(optional_text(error) and optional_text(abstained), "неверный тип вердикта")
     a = r["a"]
+    if p is not None:
+        CHECK(isinstance(p, dict) and set(p) == set(a)
+              and isinstance(p["method"], str) and p["op"] == "propose"
+              and all(p[k] is None or uint(p[k], 1, (1 << 32) - 1) for k in ("invite", "parent")),
+              "неверное действие или ID ссылки")
     if a["parent"] is not None:
         CHECK(result["mode"] == "protected" and p == a and error == r["a_error"]
               and facts is None and abstained is None, "переписана исходная ссылка")
@@ -68,7 +74,7 @@ def validate_outcome(r, arm):
 
     CHECK(result["mode"] == "candidate" and abstained is None and isinstance(facts, dict),
           "несогласованный результат")
-    CHECK(set(p) == set(a) and p["op"] == "propose" and p["parent"] is None,
+    CHECK(p["parent"] is None,
           "неверное действие или приписан новый источник")
     CHECK(all(p[k] == a[k] for k in ("need", "track", "invite")), "нарушена пара")
     CHECK(set(facts) == {"profession", "practice", "learned"}
@@ -222,13 +228,15 @@ def analyze(worlds, full_report=False):
     common = lambda r: all(accepted(r, k) for k in ("b", *POLICIES))
     overlap = {arm: summary(project(worlds, arm, common)) for arm in ("b", *POLICIES)}
     open_rows = [r for r in attempts if common(r) and accepted(r, "a") and r["balanced"]["mode"] == "candidate"]
+    before_judge = [r for r in attempts if all(r[k]["mode"] == "candidate" for k in POLICIES)]
+    def fits(rows):
+        return {"n": len(rows), "evidence": {a: sum(evidence(r, a) for r in rows) for a in POLICIES},
+                "different_choices": sum(r["flat"]["action"] != r["balanced"]["action"] for r in rows)}
     links = sum(r["a"]["parent"] is not None and accepted(r, "a") for r in attempts)
     protect = sum(r["balanced"]["mode"] == "protected" and accepted(r, "balanced") for r in attempts)
     return {"attempts":len(attempts), "counts": counts, "links_a": links, "links_preserved": protect,
-            "primary":primary, "changed":changed, "same_support":overlap, "ablation":{
-                "n": len(open_rows), "evidence": {a: sum(evidence(r, a) for r in open_rows) for a in POLICIES},
-                "different_choices": sum(r["flat"]["action"] != r["balanced"]["action"] for r in open_rows),
-            }}
+            "primary":primary, "changed":changed, "same_support":overlap,
+            "ablation": {"before_judge": fits(before_judge), "all_accepted": fits(open_rows)}}
 
 
 def criteria(summary):
@@ -247,7 +255,8 @@ def criteria(summary):
         "coordination": t["broad_mix"].get("coordination", 0) <= s["broad_mix"].get("coordination", 0),
         "protect_links": summary["links_preserved"] == summary["links_a"],
         "rename_control": primary["control_changes"] == summary["changed"]["control_changes"] == 0,
-        "personal_fit": summary["ablation"]["evidence"]["balanced"] > summary["ablation"]["evidence"]["flat"],
+        "personal_fit": all(f["evidence"]["balanced"] > f["evidence"]["flat"]
+                            for f in summary["ablation"].values()),
     }
 
 
@@ -257,24 +266,26 @@ def near_and_far(worlds):
     borderline = v1.borderline(changed, near)
     # Не брать те же прямые строки либо дубликаты текста. Для качества
     # отдельно 12 непохожих пар: город/обычная × Art/Civic/другое.
-    excluded = {v1.digest(r["a"]["need"] + "\n" + r["a"]["method"] + "\n" + r["b"]["method"])
-                for _, kind, _, pair in near + borderline
-                for r, _ in pair if kind == "ab" or pair[0][0] is pair[1][0]}
+    def text_key(pair):
+        return pair[0][0]["a"]["need"], tuple(sorted(r[k]["method"] for r, k in pair))
+    excluded = {text_key(pair) for _, _, _, pair in near + borderline}
     groups = defaultdict(list)
     for r in flatten(changed):
         score = v1.audit.similarity(*(v1.audit.signature(r[k + "_step"], True) for k in ("a", "b")))
         tag = v1.digest(r["a"]["need"] + "\n" + r["a"]["method"] + "\n" + r["b"]["method"])
-        if tag in excluded:
-            continue
         a, b = (r, "a"), (r, "b")
         pair = [a, b] if int(tag[0], 16) % 2 else [b, a]
+        if text_key(pair) in excluded:
+            continue
         track = r["a"]["track"]
         groups[r["kind"], track if track in ("art", "civic") else "other"].append(
             (score, v1.digest(v1.render_pair(pair)), pair))
     far = []
-    used = set()
     for kind in KINDS:
         for track in ("art", "civic", "other"):
+            # Потребность уникальна внутри страты, а не между стратами:
+            # иначе ранняя Art может исчерпать оба варианта поздней Civic.
+            used = set()
             candidates = sorted(groups[kind, track], key=lambda p: (p[0], p[1]))
             n = 0
             for score, tag, pair in candidates:
@@ -337,6 +348,10 @@ def main():
     cli.add_argument("holdout", type=Path)
     cli.add_argument("--blind", action="store_true", help="вывод слепой анкеты вместо отчёта")
     args = cli.parse_args()
+    manifest = HERE / "frozen_v2.json"
+    expected = json.loads(manifest.read_text(encoding="utf-8")) if manifest.exists() else None
+    if expected is not None:
+        CHECK(file_digest(args.holdout) == expected["holdout"], "отложенный вход отличается от оригинала")
     held = load(args.holdout, *HOLDS)
     sample = near_and_far(held)
     if args.blind:
@@ -348,8 +363,7 @@ def main():
     primary = analyze(held, True)
     review = read_editorial(sample, HERE / "review_v2.tsv")
     hashes = {k: file_digest(getattr(args, k)) for k in ("calibration", "regression", "holdout")}
-    expected = json.loads((HERE / "frozen_v2.json").read_text(encoding="utf-8"))
-    CHECK(hashes == expected, "прогон отличается от опубликованных контрольных хешей")
+    CHECK(expected is not None and hashes == expected, "прогон отличается от опубликованных контрольных хешей")
     gates = criteria(primary)
     verdict = all(gates.values()) and all(all(x.values()) for x in review["gates"].values())
     report = dict(sha256=hashes, threshold=v1.THRESHOLD, calibration=analyze(cal),
