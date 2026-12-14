@@ -1,0 +1,64 @@
+diff --git a/viewer/app/ui/resident-terms.js b/viewer/app/ui/resident-terms.js
+new file mode 100644
+--- /dev/null
++++ b/viewer/app/ui/resident-terms.js
+@@ -0,0 +1,11 @@
++// У краткой сводки и досье один словарь. Неполные данные не раскрывают пол.
++const female = { alive:'жива', dead:'умерла', label:'женщина', born:'Родилась' };
++const male = { alive:'жив', dead:'умер', label:'мужчина', born:'Родился' };
++const neutral = { alive:'в живых', dead:'нет в живых', label:'', born:'Дата рождения:' };
++export function lifeTerms(person) {
++  switch (String(person?.sex ?? '').trim().toLowerCase()) {
++    case 'female': case 'f': case 'ж': case 'женщина': case 'женский': return female;
++    case 'male': case 'm': case 'м': case 'мужчина': case 'мужской': return male;
++    default: return neutral;
++  }
++}
+diff --git a/viewer/app/ui/resident.js b/viewer/app/ui/resident.js
+--- a/viewer/app/ui/resident.js
++++ b/viewer/app/ui/resident.js
+@@ -7,4 +7,5 @@
+ import { api, errText } from '../core/api.js';
+ import { R, resident, gender, isFemale } from '../core/store.js';
++import { lifeTerms } from './resident-terms.js';
+ import { setPhoto, removePhoto, hasPhoto } from '../core/photos.js';
+ import { cityName, distName, countryName, profName, profOf, archName, archRu, archColor, LIFESTYLE, TIER, possName, BODY, TRAITS, langName, avatar } from '../core/dict.js';
+@@ -298,5 +299,5 @@
+ function header(d, wr) {
+   const f = d.finance, so = d.social;
+-  const female = isFemale(d), alive = d.alive !== false;
++  const terms = lifeTerms(d), alive = d.alive !== false;
+   const res = d.residence;
+   const where = `${cityName(res.city_id || res.city)}${res.district && res.district !== res.city_id && res.district !== 'center' ? ' · ' + distName(res.district) : ''}`;
+@@ -308,6 +309,6 @@
+       <h2>${esc(d.name)}</h2>
+       <div class="chips" style="margin:6px 0 8px">
+-        <span class="chip ${alive ? 'pos' : 'neg'}">${alive ? 'жив' : 'умер' + (female ? 'ла' : '') + (d.died ? ' ' + shortDate(d.died) : '')}</span>
+-        <span class="chip">${female ? 'женщина' : 'мужчина'}, ${d.age} ${plural(d.age, 'год', 'года', 'лет')}</span>
++        <span class="chip ${alive ? 'pos' : 'neg'}">${alive ? terms.alive : terms.dead + (d.died ? (terms.label ? ' ' : ' · ') + shortDate(d.died) : '')}</span>
++        <span class="chip">${terms.label ? terms.label + ', ' : ''}${d.age} ${plural(d.age, 'год', 'года', 'лет')}</span>
+         <span class="chip ${isChild(d) && !d.work?.profession ? '' : 'gold'}">${esc(profOf(d.work?.profession, d.age))}</span>
+         <span class="chip">${icon('pin')}${esc(where)}</span>
+@@ -315,5 +316,5 @@
+         ${res.away ? `<span class="chip info">в поездке: ${esc(cityName(res.away))}</span>` : ''}
+       </div>
+-      ${headline ? `<p class="rh-headline">${esc(headline)}</p>` : `<p class="rh-headline dim">Родил${female ? 'ась' : 'ся'} ${shortDate(d.born)} · №${d.id}</p>`}
++      ${headline ? `<p class="rh-headline">${esc(headline)}</p>` : `<p class="rh-headline dim">${d.born ? terms.born + ' ' + shortDate(d.born) + ' · ' : ''}№${d.id}</p>`}
+     </div></div>
+     <div class="rh-kpis">
+diff --git a/viewer/app/pages/people.js b/viewer/app/pages/people.js
+--- a/viewer/app/pages/people.js
++++ b/viewer/app/pages/people.js
+@@ -3,4 +3,5 @@
+ import { esc, nf, uahc, count, plural, ls, debounce, fuzzyScore } from '../core/util.js';
+ import { R } from '../core/store.js';
++import { lifeTerms } from '../ui/resident-terms.js';
+ import { cityName, distName, profName, profOf, avatar } from '../core/dict.js';
+ import { pageHead, emptyState, errorBox, skeletonRows, createPage } from '../ui/kit.js';
+@@ -50,5 +51,5 @@
+     { key: 'followers', label: 'Подписчики', width: 120, align: 'r', sort: x => x.followers, render: x => `<span class="num">${nf(x.followers)}</span>` },
+     { key: 'ties', label: 'Связи', width: 84, align: 'r', sort: x => x.ties, render: x => `<span class="num">${x.ties}</span>` },
+-    { key: 'status', label: 'Статус', width: 104, align: 'c', sort: x => (x.alive ? 1 : 0), render: x => x.alive ? '<span class="chip pos">жив</span>' : '<span class="chip">умер</span>' },
++    { key: 'status', label: 'Статус', width: 104, align: 'c', sort: x => (x.alive ? 1 : 0), render: x => x.alive ? `<span class="chip pos">${lifeTerms(x.r).alive}</span>` : `<span class="chip">${lifeTerms(x.r).dead}</span>` },
+   ];
+ 
