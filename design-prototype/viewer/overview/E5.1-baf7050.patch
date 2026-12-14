@@ -1,0 +1,807 @@
+diff --git a/viewer/index.html b/viewer/index.html
+--- a/viewer/index.html
++++ b/viewer/index.html
+@@ -13,6 +13,7 @@
+ <link rel="stylesheet" href="app/css/drawers.css">
+ <link rel="stylesheet" href="app/css/turn.css">
+ <link rel="stylesheet" href="app/css/pages.css">
++<link rel="stylesheet" href="app/css/population.css">
+ </head>
+ <body>
+ <div id="app">
+diff --git a/viewer/app/pages/overview.js b/viewer/app/pages/overview.js
+--- a/viewer/app/pages/overview.js
++++ b/viewer/app/pages/overview.js
+@@ -1,11 +1,13 @@
++import { mountPopulation } from '../ui/population.js';
++import { mountSceneLines } from './scene-lines.js';
+ import { societyFilters } from '../ui/resident-society.js';
+ // ОБЗОР: сводка мира — ключевые показатели, индекс, активность, богатые, новости, быстрые переходы.
+ import { esc, nf, nd, uahc, compact, signed, cls, count, plural, ruDate, monthYear, shortDate, dayMonth, dayKey, addDays } from '../core/util.js';
+-import { R, state, eventsBuf, watch, bus } from '../core/store.js';
++import { R, resident, state, eventsBuf, watch, bus } from '../core/store.js';
+ import { pageHead, kpi, skeletonCards, skeletonBlock, errorBox, emptyState, createPage } from '../ui/kit.js';
+ import { icon } from '../ui/icons.js';
+ import { sparkline, mountLine, mountColumns, GOLD } from '../charts/svg.js';
+-import { go } from '../core/router.js';
++import { go, openResident } from '../core/router.js';
+ import { ls } from '../core/util.js';
+ import { avatar, profName, profOf, cityName } from '../core/dict.js';
+ import { newsItem } from '../ui/news-item.js';
+@@ -37,7 +39,7 @@
+   const groups = [
+     ['has_plans','Строят планы'],
+     ['has_promises','Дали обещание'],
+-    ['has_projects','Работают вместе'],
++    ['has_projects','Есть открытый проект'],
+     ['has_drafts','Закончили черновик'],
+     ...societyFilters
+   ];
+@@ -70,18 +72,51 @@
+ 
+ export default function mount(host) {
+   const page = createPage(host);
+-  let idx = null, act = null;
++  const brief = document.createElement('div');
++  brief.className = 'page scene-brief';
++  brief.innerHTML = '<div data-scene-head></div><div class="scene-surface"><div id="overview-population"></div><div data-scene-lines></div></div>';
++  const head = brief.querySelector('[data-scene-head]');
++  const stage = mountSceneLines(brief.querySelector('[data-scene-lines]'));
++  const rest = document.createElement('div');
++  host.replaceChildren(brief, rest);
++  let idx = null, act = null, openLedger = false;
++  function peopleFilter({status='alive',city=''}) {
++    ls.set('peopleFilters',{...ls.get('peopleFilters',{}),q:'',age:'',prof:'',city,status,view:'cards'});
++    go('people');
++  }
++  const population=mountPopulation(brief.querySelector('#overview-population'),{goPeople:peopleFilter});
++  page.cleanup(()=>population.destroy());
++  page.on(brief, 'click', e=>{
++    const a=e.target.closest('[data-scene-open]');
++    if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.button===0) {
++      e.preventDefault();
++      const id=Number(a.dataset.sceneOpen);
++      if (!resident(id) || resident(id).alive===false) { stage.refresh(); return; }
++      openResident(id,{params:{scene:a.dataset.sceneWhere,line:a.dataset.sceneLine,owner:id}});
++      return;
++    }
++    const b=e.target.closest('[data-scene-filter]');
++    if (b) peopleFilter({status:b.dataset.sceneFilter});
++  });
++  page.cleanup(bus.on('route', ({route,prev})=>{
++    const from = prev?.params;
++    if (prev?.page === 'overview' && route.page === 'overview' && prev.r != null && route.r == null &&
++         ['promise','project'].includes(from?.scene)) stage.focus(from.scene+':'+from.line);
++  }));
++  page.cleanup(()=>stage.destroy());
+   const destroyCharts = () => { idx?.destroy(); idx = null; act?.destroy(); act = null; };
+   page.cleanup(destroyCharts);
+   page.watch([R.world, R.stats, R.exchange, R.news], render);
+-  page.watch(['events'], () => { if (act) act.update({ data: activityData() }); });
++  page.watch(['events'], () => { if (act) act.update({ data: activityData() }); stage.refresh(); });
++  page.cleanup(bus.on('run', ()=>stage.refresh()));
+   R.world.ensure(); R.stats.ensure(); R.exchange.ensure(); R.news.ensure();
+ 
+   function render() {
+     destroyCharts();
+     const w = R.world.value, st = R.stats.value, ex = R.exchange.value, nw = R.news.value;
+     if (!w) {
+-      host.innerHTML = `<div class="page">${pageHead('Обзор', 'Загружаю мир…')}${R.world.error ? errorBox(R.world, 'мир') : skeletonCards(4) + '<div style="height:16px"></div>' + skeletonBlock(260)}</div>`;
++      brief.hidden = true;
++      rest.innerHTML = `<div class="page">${pageHead('Обзор', 'Загружаю мир…')}${R.world.error ? errorBox(R.world, 'мир') : skeletonCards(4) + '<div style="height:16px"></div>' + skeletonBlock(260)}</div>`;
+       return;
+     }
+     const alive = w.residents.filter(r => r.alive !== false).length, dead = w.residents.length - alive;
+@@ -90,13 +125,34 @@
+     const cities = new Set(w.residents.map(r => r.city)).size;
+     const rich = [...w.residents].filter(r => r.alive !== false).sort((a, b) => b.net_worth_uah - a.net_worth_uah).slice(0, 5);
+     const topV = rich[0]?.net_worth_uah || 1;
+-    const items = nw?.items || [];
++    const seenIds = new Set();
++    const items = (nw?.items||[]).filter(i=>{
++      if (i.id == null) return true;
++      const key=String(i.id);
++      if (seenIds.has(key)) return false;
++      seenIds.add(key); return true;
++    });
+     const latest = items.filter(i => i.importance >= 2).slice(0, 6);
+-    const notable = items.filter(i => i.importance >= 3).slice(0, 5);
++    const prefix = new Set(latest);
++    const notable = items.filter(i => i.importance >= 3 && !prefix.has(i)).slice(0, 5);
+     const mood = st?.wellbeing?.mood;
+ 
+-    host.innerHTML = `<div class="page">
+-      ${pageHead('Обзор', `Мир на <b>${ruDate(w.date)}</b> · ${count(w.residents.length, 'житель', 'жителя', 'жителей')} в ${count(cities, 'городе', 'городах', 'городах')}`, `<button class="btn" id="ov-god">${icon('bolt')}Режим Бога</button><button class="btn primary" id="ov-month">${icon('clock')}Прокрутить месяц</button>`)}
++    brief.hidden = false;
++    const label = esc(ruDate(w.date))+' · '+count(w.residents.length,'житель','жителя','жителей')+' · '+count(cities,'город','города','городов');
++    if (head.dataset.label!==label) { head.dataset.label=label; head.innerHTML=pageHead('Сцена',label); }
++    population.set(w);
++    stage.set(w,{error:R.world.error});
++    const summary = rest.querySelector('.scene-ledger>summary:focus');
++    openLedger = rest.querySelector('.scene-ledger')?.open ?? openLedger;
++    rest.innerHTML = `<div class="page scene-rest">
++      ${activityLinks(w.residents)}
++      ${places(w.residents)}
++      <details class="scene-ledger"${openLedger?' open':''}>
++      <summary>Сводки мира и архив новостей</summary>
++      <div class="row" style="margin-bottom:var(--s-4)">
++        <button class="btn" id="ov-god">${icon('bolt')}Режим Бога</button>
++        <button class="btn" id="ov-month">${icon('clock')}Прокрутить месяц</button>
++      </div>
+       <div class="grid g5" style="margin-bottom:var(--s-4)">
+         ${kpi({ label: 'Население', ic: 'people', value: nf(alive), foot: `<span class="${dead ? 'neg' : 'dim'}">${nf(dead)} ${plural(dead, 'умер', 'умерло', 'умерло')}</span><span class="dim">·</span><span>ср. возраст ${st ? nd(st.population.mean_age, 0) : '—'}</span>` })}
+         ${kpi({ label: 'Капитал жителей', ic: 'coin', value: st ? compact(st.wealth.total_uah) : '—', unit: '₴', foot: st ? `<span>медиана ${uahc(st.wealth.median_uah)}</span><span class="dim">·</span><span>Джини ${nd(st.wealth.gini, 2)}</span>` : '' })}
+@@ -104,8 +160,6 @@
+         ${kpi({ label: 'Индекс AIW', ic: 'exchange', value: ex?.index ? compact(ex.index.level, 1) : '—', foot: ex?.index ? `<span class="delta ${cls(ex.index.change_1m)}">${signed(ex.index.change_1m)}</span><span class="dim">за месяц</span>` : '<span class="dim">появится после первого месяца</span>', spark: idxS.length > 1 ? sparkline(idxS.map(p => Math.log10(Math.max(p[1], 1))), { w: 84, h: 30 }) : '' })}
+         ${kpi({ label: 'Настроение', ic: 'heart', value: mood != null ? nd(mood, 0) : '—', unit: '/ 100', foot: st ? `<span>безработица ${nd(st.income.jobless_share * 100, 1)}%</span>` : '' })}
+       </div>
+-      ${activityLinks(w.residents)}
+-      ${places(w.residents)}
+       <div class="grid g-main">
+         <div class="stack">
+           <div class="card"><div class="card-h"><h3>Индекс AIW</h3><span class="sub">${idxS.length ? `${monthYear(idxS[0][0])} — ${monthYear(idxS[idxS.length - 1][0])}` : ''}</span><span class="grow"></span><button class="btn sm ghost" data-go="exchange">Открыть биржу ${icon('chevR')}</button></div>
+@@ -118,16 +172,16 @@
+         <div class="stack">
+           <div class="card"><div class="card-h"><h3>Самые богатые</h3><span class="grow"></span><button class="btn sm ghost" data-go="rankings">Рейтинги ${icon('chevR')}</button></div>
+             <div class="card-b" style="padding-top:8px">${rich.map((r, i) => `<button class="rich" data-r="${r.id}"><span class="place">${i + 1}</span>${avatar(r.name, 32, true)}<span class="grow"><b class="ellipsis" style="display:block">${esc(r.name)}</b><small class="dim">${esc(profOf(r.profession, r.age))}</small></span><span class="right"><b class="num gold">${uahc(r.net_worth_uah)}</b><i class="rbar"><em style="width:${(r.net_worth_uah / topV * 100).toFixed(0)}%"></em></i></span></button>`).join('') || emptyState('people', 'Жителей пока нет')}</div></div>
+-          <div class="card"><div class="card-h"><h3>Самые заметные события</h3></div>
+-            <div class="card-b news-list compact">${nw ? (notable.length ? notable.map(i => newsItem(i, { compact: true })).join('') : '<div class="dim" style="padding:8px 0">Событий высшей важности пока не было.</div>') : '<span class="skel block"></span>'}</div></div>
++          ${notable.length?`<div class="card"><div class="card-h"><h3>Другие заметные события</h3></div>
++            <div class="card-b news-list compact">${notable.map(i=>newsItem(i,{compact:true})).join('')}</div></div>`:''}
+           <div class="card"><div class="card-h"><h3>Быстрые переходы</h3></div>
+             <div class="card-b short-grid">${SHORTCUTS.map(([id, ic, t, d]) => `<button class="shortcut" data-go="${id}">${icon(ic)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div></div>
+         </div>
+       </div>
+-    </div>`;
++    </details></div>`;
++    if (summary) rest.querySelector('.scene-ledger>summary').focus({preventScroll:true});
+     host.querySelectorAll('[data-place],[data-favourites],[data-life]').forEach(b=>b.onclick=()=>{
+-      ls.set('peopleFilters',{...ls.get('peopleFilters',{}),q:'',age:'',prof:'',city:b.dataset.place||'',status:b.dataset.life||(b.hasAttribute('data-favourites')?'watch':'alive'),view:'cards'});
+-      go('people');
++      peopleFilter({city:b.dataset.place||'', status:b.dataset.life||(b.hasAttribute('data-favourites')?'watch':'alive')});
+     });
+     host.querySelector('#ov-god').onclick = () => openGod({});
+     host.querySelector('#ov-month').onclick = () => runWorld('month');
+diff --git a/viewer/app/pages/scene-lines.js b/viewer/app/pages/scene-lines.js
+new file mode 100644
+--- /dev/null
++++ b/viewer/app/pages/scene-lines.js
+@@ -0,0 +1,178 @@
++// The Scene selects up to two verifiable open threads. No mutations and no new endpoint.
++import { api } from '../core/api.js';
++import { eventsBuf, state } from '../core/store.js';
++import { href } from '../core/router.js';
++import { addDays, dayKey, esc, shortDate } from '../core/util.js';
++import { avatar } from '../core/dict.js';
++import { icon } from '../ui/icons.js';
++
++const WINDOW = 7;                       // editorial recency, not a simulation deadline
++const CANDIDATES = 3;                   // at most 6 dossier GETs for a snapshot
++const iso = /^\d{4}-\d{2}-\d{2}$/;
++const residentId = v => Number.isInteger(v) && v > 0;
++const text = v => typeof v === 'string' && v.trim() !== '';
++const order = (a,b) => b.date.localeCompare(a.date) || b.seq - a.seq;
++const valid = (d, id, today) => d?.id === id && d.today === today;
++
++export function sceneSignals(w, events) {
++  const today = dayKey(w.date), from = addDays(today, -(WINDOW - 1));
++  const alive = new Map(w.residents.filter(r => r.alive !== false).map(r => [r.id,r]));
++  const promises = new Map(), projects = new Map();
++  const fresh = d => iso.test(d) && d >= from && d <= today;
++  const append = (m,id,v) => m.has(id) ? m.get(id).push(v) : m.set(id,[v]);
++  for (const e of events) {
++    if (e.kind !== 'action_resolved' || !fresh(dayKey(e.date))) continue;
++    if (Number.isFinite(e.t) && Number.isFinite(w.now_minutes) && e.t > w.now_minutes) continue;
++    const id = e.payload?.id ?? e.subject, person = alive.get(id);
++    if (!person) continue;
++    const actions = Array.isArray(e.payload?.actions) ? e.payload.actions : [];
++    for (const a of actions) {
++      const p = a.primitive;
++      if (a.ok !== true || !p) continue;
++      const s = { p, date: dayKey(e.date), seq: e.seq || 0 };
++      if (person.has_promises === true &&
++          (p.kind === 'plan' && alive.has(p.to) && text(p.goal) && text(p.next) ||
++           p.kind === 'review' && residentId(p.id) && text(p.next))) append(promises,id,s);
++      if (person.has_projects === true && (
++          p.kind === 'contribute' || (p.kind === 'project_reply' && p.accept === true)) &&
++          residentId(p.project)) append(projects,id,s);
++    }
++  }
++  for (const map of [promises,projects]) for (const records of map.values()) records.sort(order);
++  const promiseIds = [...promises.keys()].sort((a,b) => order(promises.get(a)[0],promises.get(b)[0]) || a-b).slice(0,CANDIDATES);
++  const projectPeople = [...alive.values()].filter(r => r.has_projects === true);
++  const projectIds = projectPeople.sort((a,b) => {
++    const x=projects.get(a.id)?.[0], y=projects.get(b.id)?.[0];
++    return x && y ? order(x,y) || a.id-b.id : Boolean(y)-Boolean(x) || a.id-b.id;
++  }).slice(0,CANDIDATES).map(r => r.id);
++  return { population:w.residents.length, alive, today, fresh, promises, promiseIds, projectIds, request: [...new Set([...promiseIds,...projectIds])] };
++}
++
++export function chooseSceneLines(s, records) {
++  const get = id => {
++    const d = records.get(id);
++    return valid(d,id,s.today) && d.alive !== false ? d : null;
++  };
++  const promises = [], projects = new Map();
++  for (const id of s.promiseIds) {
++    const d = get(id);
++    for (const plan of Array.isArray(d?.plans) ? d.plans : []) {
++      if (!residentId(plan.id) || !s.alive.has(plan.to) || plan.to === id || !text(plan.goal) || !text(plan.next)) continue;
++      // Plan creation has no ID in the event payload. Match the author, recipient and
++      // exact text against current active plans. Review has a stable author-scoped ID.
++      const proof = s.promises.get(id).find(({p}) => p.kind==='review' ?
++        p.id===plan.id && p.next===plan.next : p.to===plan.to && p.goal===plan.goal && p.next===plan.next
++      );
++      if (proof) promises.push({ kind:'promise', who:id, peer:plan.to, ref:plan.id, title:plan.goal, detail:plan.next, date:proof.date, seq:proof.seq });
++    }
++  }
++  for (const id of s.projectIds) {
++    const d = get(id);
++    for (const p of Array.isArray(d?.projects) ? d.projects : []) {
++      if (p.status !== 'active' || !residentId(p.id) || !s.fresh(p.updated) ||
++          !Array.isArray(p.team) || p.team.length !== 2 || !p.team.includes(id) ||
++          p.team[0] === p.team[1] || !p.team.every(n=>s.alive.has(n)) || !text(p.title)) continue;
++      const line = {
++        kind:'project', who:p.team[0], peer:p.team[1], openId:id, ref:p.id, title:p.title, detail:p.brief,
++        last:(Array.isArray(p.entries)?p.entries:[]).filter(e=>p.team.includes(e.author)&&text(e.text)&&iso.test(e.date)&&e.date<=p.updated).sort((a,b)=>a.date.localeCompare(b.date)).at(-1), date:p.updated, seq:0
++      };
++      const before = projects.get(p.id);
++      if (!before || order(line,before)<0 || (order(line,before)===0&&line.openId===line.who)) projects.set(line.ref,line);
++    }
++  }
++  return [promises.sort(order)[0], [...projects.values()].sort(order)[0]].filter(Boolean);
++}
++const keyed = key => 'data-scene-key="'+esc(key)+'"';
++const openLink = l => href('overview',{r:l.openId??l.who,params:{scene:l.kind,line:l.ref,owner:l.openId??l.who}});
++function card(l,s) {
++  const a=s.alive.get(l.who), b=s.alive.get(l.peer), promise=l.kind==='promise';
++  const last=l.last;
++  const stamp=promise ? 'Запись о плане' : 'Обновлён проект';
++  const names=promise ? a.name+' → '+b.name : a.name+' · '+b.name;
++  const body=promise ?
++    '<span>Следующий шаг в плане</span><p>'+esc(l.detail)+'</p>' :
++    last ? '<span>'+esc(s.alive.get(last.author).name)+' · запись от '+esc(shortDate(last.date))+'</span><p>'+esc(last.text)+'</p>' :
++    '<span>Черновик пока без записей</span><p>'+esc(l.detail || '')+'</p>';
++  return `<article class="scene-read ${l.kind}" aria-label="${promise?'Открытое обещание':'Совместный проект'}: ${esc(l.title)}" data-line="${l.kind}">
++    <div class="scene-stamp"><span>${promise?'Открытое обещание':'Совместный проект'}</span><time datetime="${esc(l.date)}" title="${stamp}">${esc(shortDate(l.date))}</time></div>
++    <h3>${esc(l.title)}</h3>
++    <div class="scene-between" aria-label="${esc(names)}">
++      <span aria-hidden="true">${avatar(a.name,32)} <b>${esc(a.name)}</b></span>
++      <div aria-hidden="true" class="scene-thread">${icon(promise?'chevR':'link')}</div>
++      <span aria-hidden="true">${avatar(b.name,32)} <b>${esc(b.name)}</b></span>
++    </div>
++    <div class="scene-particular">${body}</div>
++    <a href="${esc(openLink(l))}" data-scene-open="${l.openId??l.who}" data-scene-where="${l.kind}" data-scene-line="${l.ref}" ${keyed(l.kind+':'+l.ref)} aria-label="${promise?'Открыть обещание':'Открыть проект'}: ${esc(l.title)}">${promise?'Открыть обещание':'Открыть проект'} ${icon('chevR')}</a>
++  </article>`;
++}
++
++function layer(s, records, loading, stale) {
++  const lines=stale?[]:chooseSceneLines(s,records);
++  const bad=stale||s.request.some(id=>records.has(id)&&!valid(records.get(id),id,s.today));
++  return `<section class="scene-curation" aria-labelledby="scene-now">
++    <div class="scene-curation-head">
++      <div><h2 id="scene-now">За чем следить</h2><p>Открытые дела из записей за неделю мира</p></div>
++      <nav aria-label="К остальному миру" class="scene-outs">
++        ${s.population?`<button class="btn ghost" type="button" data-scene-filter="alive" ${keyed('people')}>${icon('people')} Жители</button>`: ''}
++        <a class="btn ghost" href="${href('planet')}" ${keyed('planet')}>${icon('world')} Планета</a>
++        <a class="btn ghost" href="${href('news')}" ${keyed('archive')}>${icon('news')} Архив новостей</a>
++      </nav>
++    </div>
++    ${lines.length?`<div class="scene-grid ${lines.length===1?'solo':''}">${lines.map(l=>card(l,s)).join('')}</div>`:
++      `<div class="scene-calm" role="status"><i aria-hidden="true"></i>
++        <div><h3>${loading?'Ищем продолжения':bad?'Не удалось сверить детали':s.population?'Свежих продолжений пока нет':'В мире пока нет жителей'}</h3>
++        <p>${loading?'Сверяем недавние записи с досье жителей.':bad?'Откройте архив. Неподтверждённые дела здесь не показываются.':s.population?'Загляните в города или откройте досье жителя.':'Обещания и совместные дела появятся, когда мир населится.'}</p></div>
++      </div>`}
++  </section>`;
++}
++
++export function mountSceneLines(root) {
++  let snap=null, stale=false, token='', records=new Map(), pending=new Set(), html='', disposed=false;
++  const refresh=() => {
++    if (disposed || !snap || !root.isConnected) return;
++    const s=sceneSignals(snap,eventsBuf.list);
++    const budget=Math.max(0,CANDIDATES*2 - pending.size - records.size);
++    const queue=state.run.active||stale?[]:s.request.filter(id=>!records.has(id)&&!pending.has(id)).slice(0,budget);
++    const loading=!stale&&(pending.size>0 || queue.length>0);
++    const next=layer(s,records,loading,stale);
++    if (next!==html) {
++      const focused=root.contains(document.activeElement)?document.activeElement.dataset.sceneKey:null;
++      root.innerHTML=next; html=next;
++      if (focused) focus(focused);
++    }
++    if (state.run.active) return;
++    for (const id of queue) {
++      pending.add(id);
++      const current=records;
++      api.resident(id).then(d=>{
++        if (disposed || current!==records) return;
++        // Keep only fields needed to establish/open the scene card. The rest is dossier-only.
++        records.set(id,valid(d,id,s.today)?{id:d.id,today:d.today,alive:d.alive,plans:d.plans,projects:d.projects}:null);
++      },()=>{
++        if (!disposed && current===records) records.set(id,null);
++      }).finally(()=>{
++        if (disposed || current!==records) return;
++        pending.delete(id);
++        refresh();
++      });
++    }
++  };
++  function focus(key){
++    const b=root.querySelector('[data-scene-key="'+CSS.escape(key)+'"]') ||
++      root.querySelector('[data-scene-key="people"],[data-scene-key="archive"]');
++    b?.focus({preventScroll:true});
++  }
++  return {
++    set(w,{error=false}={}) {
++      stale=Boolean(error);
++      const stamp=w ? `${w.seed}:${w.date}:${w.digest??w.now_minutes}` : '';
++      if (token!==stamp) { token=stamp; records=new Map(); pending=new Set(); }
++      snap=w;
++      refresh();
++    },
++    refresh,
++    focus,
++    destroy(){disposed=true;records.clear();pending.clear();},
++  };
++}
++
+diff --git a/viewer/app/ui/population.js b/viewer/app/ui/population.js
+new file mode 100644
+--- /dev/null
++++ b/viewer/app/ui/population.js
+@@ -0,0 +1,220 @@
++// Population lens for Overview. Reads the already loaded world only; no event inference,
++// position, rank, fictitious names or simulation mutations. data-r uses the standard drawer.
++import { esc, nf, count, ls, hueOf } from '../core/util.js';
++import { avatar, cityName, profOf } from '../core/dict.js';
++import { go, route } from '../core/router.js';
++import { bus } from '../core/store.js';
++import { societyFilters } from './resident-society.js';
++
++const GROUPS = [
++  ['has_plans', 'Планы'], ['has_promises', 'Обещания'], ['has_projects', 'Проекты'],
++  ['has_drafts', 'Черновики'], ...societyFilters
++];
++const CITY_PAGE = 3, PEOPLE_PAGE = 8;
++const counter = n => count(n,'житель','жителя','жителей');
++const safeId = id => (typeof id === 'number' || (typeof id === 'string' && /^\d+$/.test(id)))
++  && Number.isSafeInteger(Number(id)) && Number(id) >= 0;
++const listName = r => r.name || 'Житель №' + r.id;
++const place = key => key ? cityName(key) : 'Город не указан';
++const occupation = r => r.profession != null || (Number.isFinite(r.age) && r.age < 18) ? profOf(r.profession, r.age) : 'Занятие не указано';
++const locationKey = r => r.city == null ? '' : String(r.city).trim();
++const details = r => GROUPS.filter(([flag]) => !!r[flag]).map(([,text]) => text);
++const personLabel = r => [listName(r), occupation(r), place(locationKey(r)), '№' + r.id, r.observed === true ? 'Есть подписка' : '', ...details(r)].filter(Boolean).join(' · ');
++const selected = yes => yes ? ' selected' : '';
++const range = (start,end,total) => start < end ? nf(start + 1) + (end === start + 1 ? '' : '–' + nf(end)) + ' из ' + nf(total) : '0';
++const catalog = () => {
++  ls.set('peopleFilters',{...ls.get('peopleFilters',{}),city:'',status:'alive',q:'',age:'',prof:'',view:'cards'});
++  go('people');
++};
++const pages = (page,n,size) => Math.max(0, Math.min(page, Math.ceil(n/size)-1));
++
++export function mountPopulation(root,{goPeople = catalog} = {}) {
++  let rows = [], worldKey, city = null, flag = '', outside = false;
++  let cityPage = 0, focusId = null, returnId = null, host = null, ctrl = null;
++  let cities = [], groups = [], shown = [], total = 0;
++  const byId = new Map(), cursors = new Map(), starts = new Map();
++  const focusKey = () => host?.contains(document.activeElement) ? document.activeElement.dataset.popKey : '';
++  const refocus = key => {
++    if (!key || !host?.isConnected || route.r != null || route.c != null) return;
++    const target = [...host.querySelectorAll('[data-pop-key]')].find(b => b.dataset.popKey === key && !b.disabled);
++    (target || host.querySelector('[data-pop-key=town]'))?.focus({preventScroll:true});
++  };
++  const stop = bus.on('route', () => {
++    if (returnId == null || route.page !== 'overview' || route.r != null || route.c != null) return;
++    const id = returnId; returnId = null;
++    queueMicrotask(() => {
++      // If a world refresh replaced the opener, the normal drawer restoration has no live node.
++      if (!host || (document.activeElement !== document.body && !document.activeElement?.closest('.drawer'))) return;
++      refocus('r' + id);
++    });
++  });
++  function arrange() {
++    const matches = new Map();
++    for (const r of rows) {
++      if (outside && r.observed !== false && r.observed !== null) continue;
++      if (flag && !r[flag]) continue;
++      const k = locationKey(r);
++      if (!matches.has(k)) matches.set(k, []);
++      matches.get(k).push(r);
++    }
++    groups = cities.filter(k => (city == null || k === city) && matches.has(k))
++      .map(k => ({ k, rows:matches.get(k) }));
++    total = groups.reduce((sum,g) => sum + g.rows.length,0);
++    cityPage = pages(cityPage,groups.length,CITY_PAGE);
++    shown = groups.slice(cityPage * CITY_PAGE, (cityPage+1) * CITY_PAGE);
++    for (const g of shown) {
++      const first = pages(starts.get(g.k)||0, g.rows.length, PEOPLE_PAGE);
++      starts.set(g.k, first); g.offset = first * PEOPLE_PAGE;
++      g.visible = g.rows.slice(g.offset,g.offset+PEOPLE_PAGE);
++      if (!g.visible.some(r=>+r.id===cursors.get(g.k))) cursors.set(g.k,+g.visible[0].id);
++    }
++    if (!shown.some(g=>g.visible.some(r=>+r.id===focusId))) focusId = null;
++  }
++  function nextPrev(key,delta,label,blocked,slot='') {
++    return '<button type="button" class="avp-step" data-pop-step="'+delta+'" data-slot="'+slot+'" data-pop-key="'+key+'" aria-label="'+esc(label)+'"'+(blocked?' disabled':'')+'>'+(delta<0?'‹':'›')+'</button>';
++  }
++  function orbit(g,i) {
++    const n = g.rows.length, title = place(g.k);
++    const person = (r,j) => {
++      const a = j * 2 * Math.PI / g.visible.length;
++      const at = 'left:'+(50+38*Math.sin(a)).toFixed(3)+'%;top:'+(50-38*Math.cos(a)).toFixed(3)+'%';
++      const id = Number(r.id);
++      return '<button type="button" class="avp-node'+(id===focusId?' avp-selected':'')+'" data-pop-key="r'+id+'" data-r="'+id+'" tabindex="'+(id===cursors.get(g.k)?0:-1)+'" style="'+at+'" aria-label="'+esc(personLabel(r))+'">'
++        +avatar(listName(r),34,true)+(r.observed===true?'<span class="avp-watch" aria-hidden="true">★</span>':'')+'</button>';
++    };
++    return '<div class="avp-group" role="group" aria-label="'+esc(title)+' · '+counter(n)+'" style="--city-h:'+hueOf(String(title))+'">'
++      +'<div class="avp-orbit"><div class="avp-city"><strong>'+esc(title)+'</strong><span>'+(flag||outside?'В отборе: '+nf(n):counter(n))+'</span></div>'
++      +g.visible.map(person).join('')+'</div>'
++      +(n>PEOPLE_PAGE?'<div class="avp-turn">'+nextPrev('lp'+i,-1,'Предыдущие жители: '+title,g.offset===0,i)
++      +'<span>'+range(g.offset,g.offset+g.visible.length,n)+'</span>'+nextPrev('rp'+i,1,'Следующие жители: '+title,g.offset+g.visible.length>=n,i)+'</div>':'')
++      +'</div>';
++  }
++  function profile() {
++    const r = byId.get(focusId);
++    if (!r) {
++      const first = GROUPS.map(([k,l])=>[l,groups.reduce((n,g)=>n+g.rows.filter(r=>r[k]).length,0)]).filter(([,n])=>n>0).slice(0,3);
++      const stats = first.map(([l,n])=>'<span>'+esc(l)+' <b>'+nf(n)+'</b></span>').join('');
++      return '<strong>Кого узнать ближе?</strong><p>Выберите портрет, чтобы открыть досье. Стрелки переключают жителей в круге.</p>'
++        +(stats?'<div class="avp-counts">'+stats+'</div>':'');
++    }
++    const info = details(r);
++    return '<div class="avp-who">'+avatar(listName(r),44,true)+'<span><strong>'+esc(listName(r))+'</strong>'
++      +'<small>'+esc(place(locationKey(r)))+' · №'+Number(r.id)+'</small></span></div>'
++      +'<p>'+esc(occupation(r))+(Number.isFinite(r.age)?' · '+count(r.age,'год','года','лет'):'')+(r.observed===true?' · ★ Есть подписка':'')+'</p>'
++      +(info.length?'<div class="avp-traits">'+info.map(v=>'<span>'+esc(v)+'</span>').join('')+'</div>':'')
++      +'<button type="button" data-pop-profile data-pop-key="profile" data-r="'+Number(r.id)+'">Открыть досье →</button>';
++  }
++  function paint(focus='') {
++    if (!host) return;
++    arrange();
++    const known = rows.some(r=>r.observed===null || typeof r.observed==='boolean');
++    const canFilter = outside || city != null || !!flag;
++    const filterOptions = GROUPS.filter(([k])=>flag===k||rows.some(r=>r[k])).map(([k,l])=>
++      '<option value="'+k+'"'+selected(flag===k)+'>'+esc(l)+'</option>').join('');
++    const townOptions = cities.map((c,i)=>'<option value="'+i+'"'+selected(c===city)+'>'+esc(place(c))+'</option>').join('');
++    const empty = rows.length?'Такого сочетания сейчас нет.':'Нет живых жителей с доступным досье.';
++    const body = shown.length?'<div class="avp-body" data-cities="'+shown.length+'">'+shown.map(orbit).join('')
++      +'<aside class="avp-context" aria-live="polite" aria-atomic="true">'+profile()+'</aside></div>'
++      :'<div class="avp-empty">'+empty+'</div>';
++    const pager = groups.length>CITY_PAGE?'<div class="avp-turn avp-towns">'
++      +nextPrev('prev',-1,'Предыдущие города',cityPage===0)
++      +'<span>Города '+range(cityPage*CITY_PAGE,cityPage*CITY_PAGE+shown.length,groups.length)+'</span>'
++      +nextPrev('next',1,'Следующие города',cityPage*CITY_PAGE+shown.length>=groups.length)+'</div>':'';
++    host.innerHTML = '<section class="avp" aria-label="Жители по городам">'
++      +'<div class="avp-head"><div><h2>Жители мира</h2><small aria-live="polite">'+(canFilter?'В отборе: '+nf(total)+' из '+nf(rows.length):'Живых: '+nf(rows.length))+'</small></div>'
++      +'<div class="avp-controls"><select data-pop-key="town" aria-label="Город проживания"><option value="-1">Все города</option>'+townOptions+'</select>'
++      +(filterOptions?'<select data-pop-key="flag" aria-label="Дела жителей"><option value="">Все дела</option>'+filterOptions+'</select>':'')
++      +(known||outside?'<button type="button" data-pop-key="outside" aria-pressed="'+outside+'">Без подписки</button>':'')
++      +(canFilter?'<button type="button" data-pop-key="clear">Сбросить</button>':'')+'</div></div>'
++      +body+'<div class="avp-foot">'+pager+'<button type="button" data-pop-key="all">Весь каталог жителей →</button></div></section>';
++    refocus(focus);
++  }
++  function preview(b) {
++    if (!b || !host?.contains(b)) return;
++    const id = Number(b.dataset.r), row = byId.get(id);
++    if (!row) return;
++    const old = b.closest('.avp-group')?.querySelector('.avp-node[tabindex="0"]');
++    if (old && old !== b) old.tabIndex = -1;
++    b.tabIndex = 0; cursors.set(locationKey(row),id);
++    if (focusId === id) return;
++    host.querySelector('.avp-selected')?.classList.remove('avp-selected');
++    b.classList.add('avp-selected');
++    focusId = id;
++    host.querySelector('.avp-context').innerHTML = profile();
++  }
++  function filtersChanged(key) {
++    cityPage=0; starts.clear(); focusId=null;
++    paint(key);
++  }
++  function clear() { city=null; flag=''; outside=false; filtersChanged('town'); }
++  function click(e) {
++    const b = e.target.closest('button[data-pop-key]');
++    if (!b || b.disabled || e.defaultPrevented) return;
++    const key = b.dataset.popKey;
++    if (b.hasAttribute('data-r')) {
++      returnId = Number(b.dataset.r);
++      if (b.classList.contains('avp-node')) preview(b);
++      return; // The document's data-r handler owns navigation.
++    }
++    if (key==='all') return goPeople({city:'',status:'alive'});
++    if (key==='outside') { outside=!outside; return filtersChanged(key); }
++    if (key==='clear') return clear();
++    if (b.dataset.popStep) {
++      const step=+b.dataset.popStep, n=b.dataset.slot;
++      if(n==='') cityPage+=step;
++      else {
++        const k=shown[+n]?.k;
++        if(k==null) return;
++        starts.set(k,(starts.get(k)||0)+step);
++      }
++      paint();
++      const next=host.querySelector('[data-pop-key="'+key+'"]');
++      refocus(next?.disabled?(n===''?(step===1?'prev':'next'):(step===1?'lp':'rp')+n):key);
++    }
++  }
++  function bind(next) {
++    ctrl?.abort(); ctrl = new AbortController(); host=next;
++    const on=(type,fn)=>host.addEventListener(type,fn,{signal:ctrl.signal});
++    on('pointerover',e=>{if(e.pointerType!=='touch')preview(e.target.closest('.avp-node'))});
++    on('focusin',e=>preview(e.target.closest('.avp-node')));
++    on('change',e=>{
++      const key=e.target.dataset.popKey;
++      if (key==='town') city=cities[Number(e.target.value)] ?? null;
++      else if(key==='flag') flag=e.target.value;
++      else return;
++      filtersChanged(key);
++    });
++    on('click',click);
++    on('keydown',e=>{
++      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.shiftKey || route.r!=null || route.c!=null) return;
++      const current=e.target.closest('.avp-node');
++      if(!current)return;
++      const nodes=[...current.closest('.avp-group').querySelectorAll('.avp-node')];
++      const i=nodes.indexOf(current), offset={ArrowLeft:-1,ArrowUp:-1,ArrowDown:1,ArrowRight:1}[e.key];
++      const j=e.key==='Home'?0:e.key==='End'?nodes.length-1:offset?(i+offset+nodes.length)%nodes.length:-1;
++      if(j>=0){e.preventDefault();nodes[j].focus()}
++    });
++  }
++  return {
++    set(world,newRoot=host || root) {
++      if (!newRoot) return;
++      const prev=focusKey();
++      if (host !== newRoot) bind(newRoot);
++      if (worldKey!==world?.seed) {
++        worldKey=world?.seed; city=null; flag=''; outside=false; focusId=returnId=null; cityPage=0;
++        cursors.clear(); starts.clear();
++      }
++      byId.clear();
++      for(const r of world?.residents || []){
++        if(!r || r.alive===false || !safeId(r.id) || byId.has(+r.id)) continue;
++        byId.set(+r.id,r);
++      }
++      rows=[...byId.values()].sort((a,b)=>Number(a.id)-Number(b.id));
++      cities=[...new Set(rows.map(locationKey))].sort((a,b)=>a&&b?String(place(a)).localeCompare(place(b),'ru'):(a?-1:b?1:0));
++      if(city!=null&&!cities.includes(city))cities.push(city); // never silently broaden a disappeared filter
++      paint(prev);
++    },
++    destroy(){ stop();ctrl?.abort();host=null;byId.clear();starts.clear();cursors.clear(); }
++  };
++}
++
+diff --git a/viewer/app/ui/resident.js b/viewer/app/ui/resident.js
+--- a/viewer/app/ui/resident.js
++++ b/viewer/app/ui/resident.js
+@@ -87,7 +87,7 @@
+     const person = p.team.find(id => id !== d.id);
+     const authors = p.team.map((id,i) => meter(esc(name(id)), p.effort[i], 120, i ? '#74ccba':'#efa941', x => x + ' / 120 мин')).join('');
+     const notes = p.entries.map(e => `<div class="draft-entry"><small>${esc(name(e.author))} · ${esc(e.date)} · ${e.minutes} мин</small>${para(e.text)}</div>`).join('');
+-    return `<article>
++    return `<article data-scene-project="${esc(p.id)}" tabindex="-1">
+       <div><b>${esc(p.title)}</b><span>${labels[p.status]}</span></div>
+       <small>${esc(p.updated)} · <button class="btn sm" data-r="${person}">${esc(name(person))} →</button></small>
+       ${para(p.brief)}
+@@ -123,7 +123,7 @@
+     const person = d.relations?.find(x => x.id === p.to);
+     const status = p.date < d.today ? 'Срок прошёл' : p.date === d.today ? 'Сегодня' : 'К сроку';
+     const who = p.to == null ? 'Личная цель' : 'Обещание · ' + (person?.name || '#' + p.to);
+-    return `<article>
++    return `<article data-scene-promise="${esc(p.id)}" tabindex="-1">
+       <div><b>${esc(who)}</b><span>${status} · ${esc(p.date)}</span></div>
+       <strong>${esc(p.goal)}</strong>${para(p.next)}
+       <small>Обновлений плана — ${p.steps}</small>
+@@ -336,6 +336,10 @@
+   if (['has_plans','has_projects','has_drafts','has_promises'].includes(selected) || societyFilters.some(([key]) => key === selected)) {
+     ui.tab = 'observe';
+   }
++  const takeScene = route.page==='overview' && Number(route.params.owner)===id && ['promise','project'].includes(route.params.scene) &&
++    /^\d+$/.test(route.params.line||'') ? { kind: route.params.scene, ref: route.params.line } : null;
++  let jumpPending = Boolean(takeScene);
++  if (takeScene) ui.tab = 'observe';
+   if (resume && (resume.id !== id || resume.seed !== R.world.value?.seed)) resume = null;
+   if (resume) ui.tab = 'ideas';
+   let showSociety = !resume && societyFilters.some(([key]) => key === selected);
+@@ -378,6 +382,16 @@
+     if (active.offsetLeft + active.offsetWidth > strip.clientWidth)
+       strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+     if (focusTab) active.focus({ preventScroll: true });
++    if (jumpPending && !st.loading && ui.tab === 'observe') {
++      jumpPending = false;
++      const target = host.querySelector(`[data-scene-${takeScene.kind}="${takeScene.ref}"]`);
++      // A card may become historical while a drawer is opening. Show the recorded entry,
++      // never a different current story. If gone, the existing Observation tab is safe.
++      const detail=target?.closest('details');
++      if(detail)detail.open=true;
++      (target||active).focus({preventScroll:true});
++      target?.scrollIntoView({block:'nearest',behavior:'instant'});
++    }
+     if (showSociety && !st.loading && ui.tab === 'observe') {
+       showSociety = false;
+       host.querySelector('.society')?.scrollIntoView({ block:'start' });
+diff --git a/viewer/app/css/population.css b/viewer/app/css/population.css
+new file mode 100644
+--- /dev/null
++++ b/viewer/app/css/population.css
+@@ -0,0 +1,83 @@
++/* The overview field uses existing resident avatars and the app's theme tokens. */
++.avp {
++  margin: 0 0 var(--s-5);
++  border: 1px solid var(--line-2);
++  border-radius: var(--r-3);
++  background: radial-gradient(ellipse at 20% 100%, var(--info-soft), transparent 62%), var(--bg-2);
++  color: var(--text);
++  padding: 18px 22px 14px;
++  container: resident-field / inline-size;
++}
++.avp :where(button,select){min-height:34px;}
++.avp :where(button,select):focus-visible{outline:2px solid var(--accent-hi);outline-offset:2px}
++.avp-head,.avp-controls,.avp-foot,.avp-turn,.avp-who,.avp-counts span {
++  display:flex;align-items:center;gap:10px;min-width:0;
++}
++.avp-head,.avp-controls,.avp-foot{flex-wrap:wrap;}
++.avp-head,.avp-counts span{justify-content:space-between;}
++.avp h2{font-family:var(--font-display);font-size:21px;line-height:1.3;}
++.avp small,.avp p,.avp-turn,.avp-city span,.avp-counts,.avp-empty{color:var(--text-2);font-size:13px}
++.avp-controls select,.avp-controls button {
++  font-size:13px;border-radius:var(--r-pill);border:1px solid var(--line-2);background:var(--bg-3);
++  padding:5px 12px;max-width:210px;text-overflow:ellipsis;cursor:pointer;
++}
++.avp-controls select{padding-right:7px;}
++.avp-controls button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-hi);border-color:var(--accent-line)}
++.avp-controls button:hover,.avp-controls select:hover,.avp-step:not(:disabled):hover{border-color:var(--accent)}
++.avp-body {
++  display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(220px,1.25fr);
++  align-items:start;gap:12px;padding:12px 0;
++}
++.avp-body[data-cities="2"] {grid-template-columns:1fr 1fr minmax(230px,1.25fr)}
++.avp-body[data-cities="1"] {grid-template-columns:minmax(200px,340px) 1fr}
++.avp-group{display:grid;justify-items:center;min-width:0;gap:3px;}
++.avp-orbit{position:relative;width:min(100%,214px);aspect-ratio:1;isolation:isolate;}
++.avp-orbit::before,.avp-orbit::after {
++  content:'';position:absolute;pointer-events:none;border-radius:50%;z-index:-1;
++  inset:12%;border:1px solid hsl(var(--city-h) 70% 74% / .34);
++  background:radial-gradient(circle,hsl(var(--city-h) 68% 47% / .18),transparent 67%);
++}
++.avp-orbit::after{inset:20%;background:none;border-color:hsl(var(--city-h) 60% 74% / .14)}
++.avp-node {
++  position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;
++  border-radius:50%;width:40px;height:40px;
++}
++.avp-node .avatar,.avp-context .avatar{font-style:normal}
++.avp-node .avatar{box-shadow:0 0 0 1px var(--line-3),0 2px 5px #0005;transition:box-shadow .14s,transform .14s;}
++.avp-node:is(.avp-selected,:hover,:focus-visible) .avatar{transform:scale(1.08);box-shadow:0 0 0 2px var(--accent-hi),0 2px 12px var(--accent-soft)}
++.avp-watch{position:absolute;right:0;top:1px;border-radius:50%;font-size:11px;color:var(--accent-hi);background:var(--bg-1);width:15px;height:15px;text-align:center}
++.avp-city{position:absolute;inset:24%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;}
++.avp-city strong {font-size:15px;line-height:1.2;overflow-wrap:anywhere;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
++.avp-city span{font-size:12px;line-height:1.3;margin-top:5px;}
++.avp-turn{gap:7px;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px}
++.avp-step{border-radius:50%;min-height:30px;width:30px;border:1px solid var(--line-2);text-align:center;line-height:1;font-size:21px;color:var(--text)}
++.avp-step:disabled{opacity:.33}
++.avp-context{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:10px;border-left:1px solid var(--line-2);padding:8px 0 8px 20px;overflow-wrap:anywhere}
++.avp-context strong{font-size:17px;line-height:1.35;}
++.avp-context p{line-height:1.55;}
++.avp-counts b{color:var(--text);font-variant-numeric:tabular-nums;}
++.avp-who>span{display:grid;gap:4px;}
++.avp-traits {display:flex;gap:5px;flex-wrap:wrap}
++.avp-traits span{font-size:12px;padding:3px 8px;border:1px solid var(--line-2);border-radius:var(--r-1);color:var(--text-2)}
++.avp [data-pop-profile],.avp [data-pop-key=all]{color:var(--accent-hi);font-weight:600;width:fit-content;font-size:14px;}
++.avp [data-pop-profile]:hover,.avp [data-pop-key=all]:hover{text-decoration:underline}
++.avp-foot{border-top:1px solid var(--line-2);padding-top:10px}
++.avp-foot [data-pop-key=all]{margin-left:auto;}
++.avp-empty {padding:30px 0;}
++@container resident-field (max-width: 870px) {
++  .avp-body,.avp-body[data-cities="2"]{grid-template-columns:repeat(3,minmax(0,1fr))}
++  .avp-body[data-cities="2"] {grid-template-columns:1fr 1fr}
++  .avp-context{grid-column:1/-1;border-left:0;padding:10px 0 0;border-top:1px solid var(--line-2);flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
++  .avp-context p{max-width:420px;}
++  .avp-counts{display:none}
++  .avp-body[data-cities="1"]{grid-template-columns:1fr 1fr}
++  .avp-body[data-cities="1"] .avp-context{grid-column:auto;border:0;justify-content:center;align-items:start;flex-direction:column}
++}
++@container resident-field (max-width: 560px){
++  .avp-body,.avp-body[data-cities="2"],.avp-body[data-cities="1"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,174px),1fr));}
++  .avp-head{align-items:flex-start}
++  .avp-controls select,.avp-controls button{max-width:100%;}
++  .avp-controls{gap:6px;}
++  .avp-body[data-cities="1"] .avp-context{grid-column:1/-1;}
++}
++@media (prefers-reduced-motion:reduce){.avp-node .avatar{transition:none}.avp-node:is(.avp-selected,:hover,:focus-visible) .avatar{transform:none}}
+diff --git a/viewer/app/css/pages.css b/viewer/app/css/pages.css
+--- a/viewer/app/css/pages.css
++++ b/viewer/app/css/pages.css
+@@ -398,3 +398,78 @@
+ @media(min-width:980px) {
+   .life-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(22%,220px),1fr)); }
+ }
++
++/* Overview: current threads, visible world, quiet archive. No global rules. */
++.page.scene-brief { padding-bottom: 0; }
++.page.scene-brief .page-h { margin-bottom: 16px; }
++.page.scene-rest { padding-top: 14px; }
++.scene-curation { container-type:inline-size; }
++.scene-curation-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:8px 22px; padding:0 1px 16px; }
++.scene-curation-head h2 { font:600 clamp(23px,2.55vw,35px)/1.14 var(--serif, Georgia); letter-spacing:-.02em; }
++.scene-curation-head p { margin-top:5px; color:var(--text-2); font-size:var(--fs-md); }
++.scene-outs { display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
++.scene-outs > :is(a,button) { min-height:40px; }
++.scene-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
++.scene-grid.solo { grid-template-columns:minmax(0,1fr); }
++.scene-read { --thread-ink:#f6c68d; --thread-wash:#ba844b40; --paper:#211e2c;
++  display:flex; flex-direction:column; min-width:0; padding:16px clamp(16px,2vw,34px) 12px; gap:11px;
++  position:relative; isolation:isolate; border:1px solid #e9d4fc2b; border-radius:var(--r-3);
++  background:
++    radial-gradient(ellipse 75% 105% at 4% -10%,var(--thread-wash),transparent 95%),
++    linear-gradient(145deg,var(--paper),color-mix(in srgb,var(--bg-1) 72%,#18253f));
++}
++.scene-read.project { --thread-ink:#b0e8e1; --thread-wash:#62afb937; --paper:#152832; }
++.scene-read .scene-stamp { display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:13px; color:var(--thread-ink); }
++.scene-stamp span { letter-spacing:.08em; font-size:11px; font-weight:750; text-transform:uppercase; }
++.scene-stamp time { color:var(--text-2); white-space:nowrap; }
++.scene-read h3 { font:700 clamp(21px,2.05vw,30px)/1.12 var(--serif, Georgia); overflow-wrap:anywhere; letter-spacing:-.016em; }
++.scene-between { display:flex; flex-wrap:wrap; align-items:center; gap:9px; min-width:0; }
++.scene-between > span { display:flex; gap:8px; align-items:center; max-width:100%; min-width:0; }
++.scene-between > span b { color:var(--text); font-size:13.5px; line-height:1.2; overflow-wrap:anywhere; }
++.scene-between .avatar { box-shadow:0 0 0 2px #f1e6fa28; }
++.scene-thread { display:grid; place-items:center; color:var(--thread-ink); min-width:26px; height:32px; max-width:85px; flex:1; }
++.scene-thread::before,.scene-thread::after { content:''; width:100%; grid-area:1/1; height:1px; background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--thread-ink) 65%,transparent)); transform:translateX(-10px); }
++.scene-thread::after { transform:translateX(10px) scaleX(-1); }
++.scene-thread .ic { grid-area:1/1; width:18px; height:18px; color:var(--thread-ink); filter:drop-shadow(0 0 4px var(--paper)); }
++.scene-particular { font-size:14px; min-height:48px; overflow-wrap:anywhere; }
++.scene-particular span { color:var(--text-2); display:block; font-size:12px; margin-bottom:4px; }
++.scene-particular p { line-height:1.44; }
++.scene-read > a { align-self:start; display:inline-flex; align-items:center; gap:8px; min-height:40px; color:var(--thread-ink); font-weight:700; flex:none; margin-top:auto; }
++.scene-read > a:hover { color:var(--text); text-decoration:underline; text-underline-offset:4px; }
++.scene-calm { display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px; align-items:center; padding:18px 20px;
++  background:linear-gradient(130deg,var(--bg-2),transparent); border:1px solid var(--line-2); border-radius:var(--r-3); }
++.scene-calm i { width:28px; height:28px; border-radius:50%; background:radial-gradient(circle,var(--accent) 1px,transparent 3px);
++  border:1px solid var(--accent-line); box-shadow:0 0 0 4px var(--accent-soft); opacity:.72; }
++.scene-calm h3 { color:var(--text); font-size:18px; }
++.scene-calm p { color:var(--text-2); margin-top:4px; }
++.scene-ledger { border-top:1px solid var(--line-2); }
++.scene-ledger > summary { cursor:pointer; color:var(--text-2); font-weight:650; padding:14px 4px; }
++.scene-ledger > summary:hover,.scene-ledger[open] > summary { color:var(--text); }
++.scene-ledger > summary:focus-visible { outline-offset:-2px; }
++.scene-ledger[open] > summary { margin-bottom:10px; }
++@container (max-width:730px) {
++  .scene-grid { grid-template-columns:1fr; }
++  .scene-read > h3 { font-size:24px; }
++  .scene-between { gap:7px; }
++}
++
++
++.scene-surface { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }
++.scene-surface .avp { margin-bottom:0; }
++.scene-surface [data-scene-lines] { min-width:0; }
++.scene-grid.solo { grid-template-columns:minmax(0,560px); }
++@media(min-width:1160px){
++ .scene-surface { grid-template-columns:minmax(0,1.73fr) minmax(342px,1fr); }
++ .scene-surface .scene-curation-head { padding-bottom:8px; }
++ .scene-surface .scene-curation-head h2 { font-size:27px; }
++ .scene-surface .scene-curation-head p { font-size:13px; }
++ .scene-surface .scene-grid { grid-template-columns:minmax(0,1fr); gap:10px; }
++ .scene-surface .scene-read { padding:11px 15px 6px; gap:7px; }
++ .scene-surface .scene-read h3 { font-size:23px; }
++ .scene-surface .scene-particular { min-height:0; }
++ .scene-surface .scene-outs { gap:0; }
++ .scene-surface .scene-outs .btn { min-height:36px; padding-inline:7px; }
++ .scene-surface .scene-read > a { min-height:36px; }
++ .scene-surface .scene-between b { font-size:12px; }
++ .scene-surface .scene-stamp { font-size:11px; }
++}
+diff --git a/viewer/app/core/router.js b/viewer/app/core/router.js
+--- a/viewer/app/core/router.js
++++ b/viewer/app/core/router.js
+@@ -55,10 +55,10 @@
+ 
+ /** Перейти на страницу (ящики закрываются). */
+ export function go(page, params = {}) { push(href(page, { params }), 0, false); }
+-export function openResident(id) {
++export function openResident(id, options) {
+   if (id == null || Number.isNaN(Number(id))) return;
+   if (route.r === Number(id) && route.c == null) return;
+-  push(href(route.page, { r: Number(id), params: route.params }), depth() + 1, false);
++  push(href(route.page, { r: Number(id), params: options?.params ?? route.params }), depth() + 1, false);
+ }
+ export function openCompany(id) {
+   if (id == null || Number.isNaN(Number(id))) return;
