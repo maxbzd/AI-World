@@ -7,6 +7,7 @@ use aiworld_core::{
     mock::MockMind,
     model::{Delta, Primitive, WakeReason},
     pack::Pack,
+    rng::fnv1a,
     sim::Sim,
     time::SimTime,
     world::World,
@@ -92,6 +93,8 @@ struct Audit {
     checks: BTreeSet<(u32, u32)>,
     registrations: Spend,
     reviews: Spend,
+    first_wait: BTreeMap<u32, i64>,
+    status_path: BTreeMap<u32, Vec<Status>>,
     repeats: Spend,
     settled: Spend,
     reopened: usize,
@@ -158,6 +161,7 @@ impl Audit {
                 self.weekly(&w, *id);
             }
             let mut previous = None;
+            let mut changed = false;
             if let Event::ActionResolved {
                 id: who, actions, ..
             } = event
@@ -172,6 +176,7 @@ impl Audit {
                         continue;
                     };
                     if !a.ok {
+                        ensure!(a.effects.is_empty() && a.minutes == 0);
                         match action {
                             Action::Register { id, .. } => {
                                 self.register.entry(*id).or_default().refused += 1
@@ -183,15 +188,18 @@ impl Audit {
                         }
                         continue;
                     }
-                    let cost = a
-                        .effects
-                        .iter()
-                        .find_map(|(_, d)| match d {
-                            Delta::Discovery { event } => Some(event.cost()),
-                            _ => None,
-                        })
-                        .context("missing discovery debit")?;
-                    ensure!(cost.minutes == a.minutes);
+                    // The mock emits one dedicated scientific action per intent.
+                    // Check the actual debits as well as the journal's tariff.
+                    ensure!(!changed);
+                    changed = true;
+                    let Some(((actor, Delta::Discovery { event }), debits)) =
+                        a.effects.split_last()
+                    else {
+                        anyhow::bail!("missing discovery debit")
+                    };
+                    let cost = event.cost();
+                    ensure!(actor == who && cost.minutes == a.minutes);
+                    ensure!(event.debits() == debits && a.cash_delta_for(*who) == -cost.minor);
                     match *action {
                         Action::Register { .. } => self.registrations.add(cost),
                         Action::Review { id, .. } => {
@@ -207,6 +215,9 @@ impl Audit {
                             self.reviews.add(cost);
                             if f.supporting + f.contrary + f.inconclusive > 0 {
                                 self.repeats.add(cost);
+                            } else {
+                                let wait = at.0 - f.registered.0;
+                                ensure!(wait >= 0 && self.first_wait.insert(id, wait).is_none());
                             }
                             if matches!(f.status, Status::Confirmed | Status::Refuted) {
                                 self.settled.add(cost);
@@ -218,9 +229,18 @@ impl Audit {
                 }
             }
             w.apply(*at, event);
-            if let Some((id, status)) = previous {
-                self.reopened +=
-                    usize::from(w.discovery.view(0, *at).findings[&id].status != status);
+            if changed {
+                let view = w.discovery.view(0, *at);
+                if let Some((id, status)) = previous {
+                    self.reopened += usize::from(view.findings[&id].status != status);
+                }
+                // A source can change a dependent status even without a direct review.
+                for (&id, f) in &view.findings {
+                    let path = self.status_path.entry(id).or_default();
+                    if path.last() != Some(&f.status) {
+                        path.push(f.status);
+                    }
+                }
             }
         }
         ensure!(w.discovery == sim.world.discovery);
@@ -266,7 +286,18 @@ impl Audit {
             support += f.supporting;
             contrary += f.contrary;
             inconclusive += f.inconclusive;
+            // IDs alone may refer to different works after two worlds diverge.
+            // Match on a compact fingerprint of the public registration only.
+            let key = fnv1a(&serde_json::to_vec(&(&f.paper, f.registered))?);
+            let first_wait = self.first_wait.get(&id);
+            let observed = w.now.0 - f.registered.0;
+            ensure!(observed >= 0 && first_wait.is_some() == (n > 0));
+            ensure!(first_wait.is_none_or(|wait| *wait <= observed));
+            let path = self.status_path.get(&id).context("missing registration")?;
+            ensure!(path.last() == Some(&f.status));
             papers.push(json!({
+                "key":format!("{key:016x}"), "observed_minutes":observed,
+                "first_wait_minutes":first_wait, "status_path":path,
                 "id":id, "day":f.registered.date_string(), "status":f.status,
                 "support":f.supporting, "contrary":f.contrary, "inconclusive":f.inconclusive,
                 "reviews":n, "access":access, "missing":(n==0).then(||access.missing()),

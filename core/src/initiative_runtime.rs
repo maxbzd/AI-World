@@ -6,7 +6,7 @@ use crate::{
     mind::{ReflectResponse, ResidentView},
     model::{Primitive, ResidentId},
     rng::Rng,
-    time::SimTime,
+    time::{MIN_PER_DAY, SimTime},
     world::World,
 };
 use serde::Deserialize;
@@ -146,38 +146,40 @@ fn review_need(f: &Finding) -> f64 {
 
 // Only use public findings and the resident's own work to choose candidates.
 // The judge repeats validation and is the only place that charges for them.
-fn scientific_action(
-    w: &World,
-    v: &ResidentView,
-    t: SimTime,
-    intents: usize,
-    rng: &mut Rng,
-) -> Option<Science> {
+fn scientific_action(w: &World, v: &ResidentView, t: SimTime, intents: usize) -> Option<Science> {
     let id = v.id;
+    let mut rng = Rng::keyed(w.seed, &[0xd15c, id.into(), t.0 as u64]);
+    let interest = 0.15 + 0.35 * v.traits.openness as f64;
+    // Keep the ordinary draw and registration priority. On other weeks
+    // residents only consider work still awaiting its first independent
+    // observation after a full day. They can decline in either case.
+    let first_only = !rng.chance(interest);
     let view = w.discovery.view(id, t);
-    for item in w
-        .initiatives
-        .personal(id)
-        .filter(|i| {
-            i.card.owner == id
-                && i.card.track == Track::Research
-                && i.card.stage == Stage::Published
-                && i.card.updated <= t
-                && !view.findings.contains_key(&i.card.id)
-        })
-        .take(6)
-    {
-        let Some(domain) = domain(&item.card.field) else {
-            continue;
-        };
-        let a = Science::Register {
-            id: item.card.id,
-            domain,
-            sources: vec![],
-            opposes: None,
-        };
-        if w.discovery.validate_at(w, t, id, 120, &a).is_ok() {
-            return Some(a);
+    if !first_only {
+        for item in w
+            .initiatives
+            .personal(id)
+            .filter(|i| {
+                i.card.owner == id
+                    && i.card.track == Track::Research
+                    && i.card.stage == Stage::Published
+                    && i.card.updated <= t
+                    && !view.findings.contains_key(&i.card.id)
+            })
+            .take(6)
+        {
+            let Some(domain) = domain(&item.card.field) else {
+                continue;
+            };
+            let a = Science::Register {
+                id: item.card.id,
+                domain,
+                sources: vec![],
+                opposes: None,
+            };
+            if w.discovery.validate_at(w, t, id, 120, &a).is_ok() {
+                return Some(a);
+            }
         }
     }
 
@@ -188,6 +190,11 @@ fn scientific_action(
     let mut total = 1.0 + intents as f64 * 0.5;
     for f in view.findings.values().filter(|f| {
         f.withdrawn.is_none()
+            && (!first_only
+                || (f.supporting == 0
+                    && f.contrary == 0
+                    && f.inconclusive == 0
+                    && t.0.saturating_sub(f.registered.0) >= MIN_PER_DAY))
             && f.my_review.is_none()
             && f.paper.owner != id
             && f.paper.partner != Some(id)
@@ -283,10 +290,7 @@ pub(crate) fn offline(w: &World, v: &ResidentView, now: SimTime, r: &mut Reflect
     {
         return;
     }
-    let mut rng = Rng::keyed(w.seed, &[0xd15c, v.id.into(), now.0 as u64]);
-    if rng.chance(0.15 + 0.35 * v.traits.openness as f64)
-        && let Some(action) = scientific_action(w, v, now, r.intents.len(), &mut rng)
-    {
+    if let Some(action) = scientific_action(w, v, now, r.intents.len()) {
         let note = match action {
             Science::Register { id, .. } => {
                 format!("Предложу исследование №{id} для независимой проверки.")
