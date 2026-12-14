@@ -1,0 +1,10 @@
+baf7050 base: baf7050efa3c7a346de0c929912dfc392110dcfe
+Patch SHA-256: 49aff3e82dfd159cd0f881ea53bad33a3175c061107fc94916dd520ec481a4ce
+Rust binary (not included): c9b569c75dd8c5bb39ca47970dae90bc81a534937316345a4913b163bad33318
+Prelaunch.patch  55d458aa01d00f8e0083a96225c24c1de9a94e40fd3389404727128e41874f10
+E5.1.patch  561d8c83ebf3fe1a8f2104c71d1e986cced6acf6480ca9101d3724e368d96cab
+desktop-v2.manifest  da170fc90a51a8127d46b9cc7a9a2c10256907178bed8b2caf792f3c517edea3
+city-route-v4.manifest  e207f71f3aa6262e4fc640764149d24b7e3e50674f3f40c185eb84804d7cb1a1
+reading.manifest  9e25b7987e24c3d96b027a5871965fed9d6129dff60bc3723f8f69b493e22788
+
+Exact overlap resolved: viewer/index.html (E5.1 and Desktop V2). Reading CSS loads from viewer/app/ui/reading.js.
