@@ -38,7 +38,7 @@ def check(ok, label):
 
 
 def environment():
-    return {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "WINDIR") if k in os.environ}
+    return {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "WINDIR", "TMPDIR", "TMP", "TEMP") if k in os.environ}
 
 
 def digest(data):
@@ -60,20 +60,25 @@ def world(exe, seed, size=36):
 
 def eligible(proposal):
     return (proposal["need"] in TOPICS and proposal["parent"] is None
-            and proposal["method"].split(". ", 1)[0] in STOCK[proposal["need"]])
+            and proposal["method"] == STOCK[proposal["need"]].get(proposal["track"]))
 
 
 def stock():
     """Load the actual eight marker interventions. Never look at a title."""
     import re
     source = (ROOT / "core/src/initiatives/ideas.rs").read_text(encoding="utf8")
+    wrappers = {k.lower(): v for k, v in re.findall(
+        r'Track::(\w+) => format!\("([^"]+)"\)', source)}
+    check(len(wrappers) == 4, "stock track wrappers changed")
     book = {}
     for block in source.split("    Problem {")[1:]:
         need = re.search(r'need: "([^"]+)"', block)
         match = re.findall(r'\(Match, "([^"]+)"\)', block.split("],\n    }", 1)[0])
         if need and need[1] in TOPICS:
             check(len(match) == 1, "stock catalogue changed")
-            book[need[1]] = match
+            metric = re.search(r'measure: "([^"]+)"', block)
+            book[need[1]] = {k: fmt.format(action=match[0], measure=metric[1])
+                             for k, fmt in wrappers.items()}
     check(book.keys() == TOPICS.keys(), "unmatched need")
     return book
 
@@ -86,7 +91,8 @@ def read(db, seed, development):
     with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as con:
         check(con.execute("select count(*) from llm_calls").fetchone() == (0,), "nonlocal call")
         rows = con.execute("select seq,t,kind,subject,payload from events order by seq")
-        trace, attempts, cases, adults = hashlib.sha256(), 0, [], {}
+        trace, attempts, cases, born = hashlib.sha256(), 0, [], {}
+        expected = 0
         lessons = collections.defaultdict(list)
         for expected, (seq, at, kind, who, raw) in enumerate(rows, 1):
             check(seq == expected, "broken journal")
@@ -95,7 +101,8 @@ def read(db, seed, development):
                 check(kind == "world_created" and json.loads(raw)["seed"] == seed, "wrong seed")
             if kind == "born":
                 birth = json.loads(raw)
-                adults[who] = not birth.get("real", False)
+                check(birth["id"] == who and not birth["real"], "non-synthetic profile")
+                born[who] = birth["born"]
             if kind != "action_resolved":
                 continue
             event = json.loads(raw)
@@ -107,7 +114,8 @@ def read(db, seed, development):
                     a = p["action"]
                     if (eligible(a) and action["ok"]
                             and not (development and a["need"] in UNSEEN)):
-                        check(len(event["actions"]) == 1 and adults[who] and action["minutes"] == 30
+                        check(len(event["actions"]) == 1 and at - born[who] >= 18 * 525960
+                              and action["minutes"] == 30
                               and action["price"] is None, "unpaired or nonstandard proposal")
                         seen = {}
                         for entry in reversed(lessons[who]):
@@ -128,6 +136,7 @@ def read(db, seed, development):
                             and entry["subject"] and entry["change"] > 0):
                         lessons[who].append(dict(seq=seq, who=who, at=at, subject=entry["subject"],
                                                  kind=entry["activity"], minutes=entry["minutes"]))
+        check(expected > 0, "empty journal")
         return dict(seed=seed, events=expected, proposals=attempts, selected=len(cases),
                     sha256=trace.hexdigest()), cases
 
