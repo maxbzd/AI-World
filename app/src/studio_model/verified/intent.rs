@@ -15,6 +15,7 @@ fn mentions(text: &str, fragments: &[&str]) -> bool {
 pub(super) struct Intent {
     salaried: bool,
     private: bool,
+    noncommercial: bool,
 }
 
 impl Intent {
@@ -32,6 +33,16 @@ impl Intent {
                     "без своего бизнеса",
                     "не хочет открывать",
                     "не делает из этого бизнес",
+                ],
+            ),
+            noncommercial: mentions(
+                &text,
+                &[
+                    "не хочет превращать это в работу",
+                    "не превращать хобби в работу",
+                    "не хочет зарабатывать на этом",
+                    "не хочет монетизировать",
+                    "без монетизации",
                 ],
             ),
             private: mentions(
@@ -70,6 +81,20 @@ impl Intent {
             )
         {
             return Some("проверьте, совместимо ли это с работой по найму");
+        }
+        if self.noncommercial
+            && mentions(
+                &text,
+                &[
+                    "продать свои работы",
+                    "выставить на продажу",
+                    "зарабатывать на",
+                    "стать профессиональ",
+                    "монетизировать",
+                ],
+            )
+        {
+            return Some("проверьте, не стало ли личное увлечение работой вопреки описанию");
         }
         if self.private
             && mentions(
@@ -135,10 +160,25 @@ impl Facts {
                 let mut words = start.split_whitespace();
                 let value = words.next().and_then(|s| s.parse::<u64>().ok());
                 let unit = words.next().unwrap_or("").trim_end_matches([',', '.', ';']);
-                if matches!(unit, "год" | "года" | "лет") && value.is_some_and(|v| v != age)
-                {
+                if !matches!(unit, "год" | "года" | "лет") {
+                    continue;
+                }
+                if value.is_some_and(|v| v != age) {
                     attention.push(json!({"path":format!("portrait.{k}"),"label":label,
                         "reason":"возраст в тексте отличается от заданного"}));
+                }
+                // Only a direct present-tense introduction about this person.
+                // Unknown place names merit a question, not an automatic rewrite.
+                if let Some(given) = self.given.get("city").and_then(Value::as_str)
+                    && matches!(words.next(), Some("живёт" | "живет"))
+                    && words.next() == Some("в")
+                    && let Some(place) = words.next()
+                    && place.starts_with(char::is_uppercase)
+                    && super::city(place.trim_end_matches([',', '.', ';'])).as_deref()
+                        != Some(given)
+                {
+                    attention.push(json!({"path":format!("portrait.{k}"),"label":label,
+                        "reason":"сверьте место жительства в тексте с выбранным городом"}));
                 }
             }
         }
@@ -175,6 +215,30 @@ mod tests {
         card["body"]["health"] = json!(70);
         assert!(f.attention(&card).is_empty());
         assert!(f.attention(&Value::Null).is_empty());
+    }
+    #[test]
+    fn city_in_intro_is_not_a_relative_or_a_past_city() {
+        let f = Facts::parse("Денис, 38 лет. Город: Киев").unwrap();
+        for (phrase, warn) in [
+            ("Денис, 38 лет, живёт в Берлине.", true),
+            ("Денис, 38 лет, живет в Париже, ловит рыбу.", true),
+            ("Денис, 38 лет, живёт в Киеве, на Подоле.", false),
+            ("Денис, 38 лет, жил в Берлине.", false),
+            ("Денис, 38 лет. Его брат живёт в Берлине.", false),
+            ("Денис, 38 лет, живёт в квартире.", false),
+        ] {
+            let p = json!({"portrait":{"biography":phrase}});
+            assert_eq!(!f.attention(&p).is_empty(), warn, "{phrase}");
+        }
+    }
+    #[test]
+    fn a_hobby_can_remain_a_hobby() {
+        let f = Facts::parse("Лепит из глины без монетизации.").unwrap();
+        let mut p = json!({"portrait":{"goals":{"short_term":["Научиться лепить чашки","Выставить на продажу вазы"]}}});
+        assert_eq!(f.attention(&p)[0]["path"], "portrait.goals.short_term");
+        assert!(Facts::default().attention(&p).is_empty());
+        p["portrait"]["goals"]["short_term"] = json!(["Не выставить на продажу вазы"]);
+        assert!(f.attention(&p).is_empty());
     }
     #[test]
     fn private_hobbies() {

@@ -108,6 +108,7 @@ def main(exe,directory,collect,export=None):
                 score["reason"]=response_body["error"].split("Черновик не изменён. ")[-1][:180]
             if response_body.get("person"):
                 score["card_hash"]=digest(response_body["person"])
+                score["check_fields"]=[c["path"] for c in response_body.get("attention",[])]
             scores.append(score)
     if collect or export:
         output=export or output

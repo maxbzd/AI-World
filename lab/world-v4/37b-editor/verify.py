@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 from experiment import ROOT, HERE
-from replay import DATA, PHASES, records, lines, self_test, report
+from replay import DATA, PHASES, records, lines, self_test, report, summarize
 from pairs import review
 from latency import summary as latencies
 
@@ -19,11 +19,20 @@ def passive():
            if p.is_file() and p.name!="hashes.json"}
     assert files==manifest,"Изменились исходные данные"
     latencies(lines(DATA/"latency.jsonl"))
+    guided=lines(DATA/"guided.jsonl")
+    verdicts=lines(DATA/"guided.replay")
+    assert sorted((r["id"],r["arm"]) for r in guided)==[
+        (f"Q{i:02}",a) for i in range(1,5) for a in "CG"]
+    for arm in "CG":
+        complete=summarize([r for r in guided if r["arm"]==arm],
+                           [v for v in verdicts if v["arm"]==arm])
+        assert complete["total"]==complete["calls"]==4
+        print("guided",arm,complete)
     groups=[(k,records(k),lines(DATA/(k+".replay"))) for k in PHASES]
     recalculated=report(groups)
     assert recalculated==json.loads((DATA/"summary.json").read_text(encoding="utf8"))
     assert review(DATA)==json.loads((DATA/"repetition.json").read_text(encoding="utf8"))
-    print("Offline:",sum(len(g[1]) for g in groups),"rows + 8 guided assessments; hashes, order, scores, duplicates",flush=True)
+    print("Offline:",sum(len(g[1]) for g in groups),"rows (including 2 interrupted) +",len(guided),"guided assessments; hashes, order, scores, duplicates",flush=True)
     for k,v in recalculated.items():
         if "-map." in k:
             print(k,v["outcomes"],"local",v["local"],"received",v["received"],flush=True)

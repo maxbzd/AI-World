@@ -9,7 +9,7 @@ import statistics
 from experiment import HERE, corpus, digest, dump, payload_for, read, request, send, source, studio
 
 DATA=HERE/"data"
-PHASES=("preflight","control","prototype","test","test-lean","test-map","prototype-map","control-map")
+PHASES=("preflight","control","prototype","test","test-lean","test-map","prototype-interrupted","prototype-map","control-map")
 def lines(path):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
@@ -17,7 +17,11 @@ def records(phase, data=DATA):
     rows=lines(data/(phase+".jsonl"))
     meta=json.loads((data/(phase+".manifest")).read_text(encoding="utf-8"))
     assert meta["cases"]==digest(corpus())
-    assert meta["requests"]==[[r["id"],r["arm"],r["input_hash"]] for r in rows],phase
+    planned=meta["requests"]
+    if phase=="prototype-interrupted":
+        assert len(rows)==2 and len(planned)==12
+        planned=planned[:len(rows)]
+    assert planned==[[r["id"],r["arm"],r["input_hash"]] for r in rows],phase
     original=phase.split("-")[0]
     if original!=phase:
         assert meta==json.loads((data/(original+".manifest")).read_text(encoding="utf-8")),phase
@@ -26,6 +30,8 @@ def records(phase, data=DATA):
     else:
         arms="CL" if original=="prototype" else "AB"
         want=[(k,a) for k in corpus() if k[0] in "DP" for a in arms]
+    if phase=="prototype-interrupted":
+        want=[("D01","C"),("D01","L")]
     assert sorted((r["id"],r["arm"]) for r in rows)==sorted(want)
     for r in rows:
         assert sum(k in r for k in ("error","local_rule","finish"))==1
