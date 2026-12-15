@@ -145,6 +145,16 @@ def test_ui(app, page, sample):
     expect(note).to_contain_text('Идёт запись')
     root.locator('[data-tool=exit]').click()
     page.wait_for_function('!mic.pending && !mic.open()')
+    page.locator('[data-do=chat]').click()
+    chat = page.locator('.st-chat')
+    chat.get_by_label('Файл модели Whisper').set_input_files(str(sample))
+    chat.get_by_label('Сообщение соавтору').fill('Не переносить другому герою')
+    chat.locator('[data-voice=start]').click()
+    expect(chat.locator('.studio-voice [role=status]')).to_contain_text('Идёт запись')
+    page.locator('[data-pick][aria-pressed=false]').first.click()
+    page.wait_for_function('!mic.pending && !mic.open()')
+    expect(chat.get_by_label('Сообщение соавтору')).to_have_value('')
+    chat.locator('[data-do=close]').click()
     page.locator('[data-do=create]').click()
     start.click()
     expect(note).to_contain_text('Идёт запись')
@@ -170,7 +180,7 @@ def test_ui(app, page, sample):
     live = page.evaluate("sessionStorage.getItem('mic-test')")
     assert live == '0', live
     print('UI double: missing/empty pack, microphone denial/late grant, duplicate start/send, silence, '
-          'noise, stop, cancellation, manual edits, overflow, modal close, real page reload, ASR loop, real world switch: OK')
+          'noise, stop, cancellation, manual edits, overflow, hero switch, modal close, real page reload, ASR loop, real world switch: OK')
     page.close()
 
 
@@ -238,6 +248,7 @@ def run(args):
             audio = bench['sound'](1, 'ru', 'Ему тридцать шесть нет сорок шесть', synth)
             del synth
         with desktop(str(args.exe.resolve()), folder) as app:
+            app.setup()
             app.world(51091)
             browser = pw.chromium.launch(executable_path=os.environ['CHROMIUM'],
                 args=['--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required',

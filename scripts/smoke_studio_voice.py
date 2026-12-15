@@ -230,7 +230,9 @@ def browser_checks(app, server, page, shots):
         start(root).click()
         expect(note(root)).to_contain_text("Идёт запись")
         assert page.evaluate("mic.open()") == 1
-        page.wait_for_timeout(320)
+        # A busy renderer may advance wall time before a single audio frame.
+        page.evaluate("mic.recordingStart=mic.ctx.currentTime")
+        page.wait_for_function("mic.ctx.currentTime-mic.recordingStart >= .32")
         root.locator("[data-voice=stop]").click()
         expect(send(root)).to_be_visible()
         assert not page.evaluate("mic.open()") and len(server.seen) == n
