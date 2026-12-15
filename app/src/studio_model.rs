@@ -262,15 +262,12 @@ pub fn edit(
     if changes.contains_key("portrait.appearance.attractiveness") {
         card["body"]["appearance"] = card["portrait"]["appearance"]["attractiveness"].clone();
     }
-    if changes.contains_key("city") && !changes.contains_key("district") {
-        let replacement: Founder = serde_json::from_value(card.clone())?;
-        ensure!(
-            sim.studio_districts()
-                .get(&replacement.city)
-                .is_some_and(|ds| ds.contains(&replacement.district)),
-            "Для нового города нужно явно указать район"
-        );
-    }
+    // A code such as "center" is not a globally stable district identity.
+    // Never infer a district from the previous city, even on an ID collision.
+    ensure!(
+        !changes.contains_key("city") || changes.contains_key("district"),
+        "Для переезда укажите город и район в одной правке"
+    );
     let p: Founder = serde_json::from_value(card)?;
     p.validate(sim)?;
     // This retains only explicitly supplied keys; no defaults or automatic narrative rewrite.

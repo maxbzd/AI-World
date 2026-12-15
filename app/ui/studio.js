@@ -1220,7 +1220,7 @@ function editor(data, key, saved) {
    )
    .join('')}
  ${wait ? '<p>Соавтор пишет…</p>' : ''}
- ${scope ? `<p>Только поле «${esc(title(scope))}». ${btn('scope-clear', 'Разрешить другие поля')}</p>` : ''}
+ ${scope ? `<p>Только поле «${esc(title(scope))}». ${scope === 'city' ? 'Для переезда нужны и город, и район. ' : ''}${btn('scope-clear', 'Разрешить другие поля')}</p>` : ''}
  ${proposal ? `<div class="st-diff">${proposal.map(({ k, old, v }) => `<b>${esc(title(k))}</b><del>${display(k, old)}</del><div>${display(k, v)}</div>`).join('')}${btn('apply', 'Применить', 'gold')} ${btn('reject', 'Отклонить')}</div>` : ''}</div>
  ${canChat ? `<div class="studio-voice"></div><form><textarea aria-label="Сообщение соавтору" placeholder="Что обсудим или изменим?" rows="3" maxlength="6000">${esc(existing)}</textarea><button class="ai" ${wait ? 'disabled' : ''}>Отправить　 ↑</button></form>` : ''}`;
     if (canChat) {
