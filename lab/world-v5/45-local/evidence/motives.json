@@ -1,0 +1,886 @@
+{
+  "base_sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "rank": 2,
+  "trainable": 1798,
+  "rows": [
+    {
+      "split": "train",
+      "family": "a01",
+      "target": "A",
+      "base": "B",
+      "tuned": "A",
+      "base_logits": [
+        23.6907,
+        23.9465,
+        21.7393
+      ],
+      "new_logits": [
+        28.2542,
+        18.9314,
+        20.7649
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a02",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        22.4242,
+        24.3116,
+        21.5596
+      ],
+      "new_logits": [
+        25.11,
+        32.5346,
+        5.1387
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a03",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        23.8156,
+        24.4136,
+        21.6172
+      ],
+      "new_logits": [
+        27.4708,
+        10.7784,
+        34.4772
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a04",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        22.8724,
+        24.4481,
+        21.2172
+      ],
+      "new_logits": [
+        24.8733,
+        30.5776,
+        8.979
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a05",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        23.9982,
+        25.974,
+        21.7315
+      ],
+      "new_logits": [
+        27.1542,
+        13.7139,
+        33.5259
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a06",
+      "target": "A",
+      "base": "B",
+      "tuned": "A",
+      "base_logits": [
+        24.4905,
+        25.5444,
+        21.0973
+      ],
+      "new_logits": [
+        28.12,
+        22.4874,
+        19.0012
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a07",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        24.0237,
+        24.8463,
+        21.427
+      ],
+      "new_logits": [
+        27.4457,
+        11.7751,
+        33.9002
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a08",
+      "target": "A",
+      "base": "B",
+      "tuned": "A",
+      "base_logits": [
+        25.3614,
+        25.6801,
+        21.6841
+      ],
+      "new_logits": [
+        29.4282,
+        19.8923,
+        22.6857
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a09",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        24.0457,
+        24.7713,
+        21.421
+      ],
+      "new_logits": [
+        26.2236,
+        32.7862,
+        6.1952
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a10",
+      "target": "A",
+      "base": "B",
+      "tuned": "A",
+      "base_logits": [
+        25.3713,
+        25.5633,
+        20.8289
+      ],
+      "new_logits": [
+        28.4717,
+        20.6752,
+        22.2671
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a11",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        22.7057,
+        23.6479,
+        21.1214
+      ],
+      "new_logits": [
+        24.3621,
+        36.5994,
+        -0.181
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a12",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        24.7441,
+        25.3296,
+        21.6196
+      ],
+      "new_logits": [
+        27.5611,
+        13.2897,
+        33.7025
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a13",
+      "target": "A",
+      "base": "B",
+      "tuned": "A",
+      "base_logits": [
+        23.0146,
+        24.4525,
+        21.4323
+      ],
+      "new_logits": [
+        26.4689,
+        21.0331,
+        20.1605
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a14",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        24.8785,
+        25.7295,
+        21.2128
+      ],
+      "new_logits": [
+        26.55,
+        31.8775,
+        9.5321
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a15",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        21.4571,
+        22.4718,
+        20.5768
+      ],
+      "new_logits": [
+        25.2101,
+        9.4464,
+        32.3986
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a16",
+      "target": "A",
+      "base": "B",
+      "tuned": "A",
+      "base_logits": [
+        23.1269,
+        24.5014,
+        22.2238
+      ],
+      "new_logits": [
+        27.1385,
+        20.8591,
+        20.2805
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a17",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        22.4898,
+        23.8223,
+        20.8325
+      ],
+      "new_logits": [
+        24.4486,
+        35.6485,
+        0.5901
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a18",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        23.1549,
+        24.6244,
+        22.0653
+      ],
+      "new_logits": [
+        26.5909,
+        12.4968,
+        33.1756
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a19",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        21.4966,
+        23.0743,
+        21.3212
+      ],
+      "new_logits": [
+        24.14,
+        31.9316,
+        4.0759
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a20",
+      "target": "A",
+      "base": "A",
+      "tuned": "A",
+      "base_logits": [
+        24.2393,
+        24.0414,
+        22.4815
+      ],
+      "new_logits": [
+        29.0693,
+        18.7695,
+        21.399
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a21",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        23.178,
+        24.6039,
+        22.6563
+      ],
+      "new_logits": [
+        27.1238,
+        9.8486,
+        36.5898
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a22",
+      "target": "A",
+      "base": "B",
+      "tuned": "A",
+      "base_logits": [
+        23.7472,
+        24.6338,
+        21.8929
+      ],
+      "new_logits": [
+        27.5644,
+        21.4675,
+        19.619
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a23",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        24.3838,
+        25.2937,
+        22.4692
+      ],
+      "new_logits": [
+        27.8549,
+        12.8853,
+        33.9154
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a24",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        22.933,
+        24.3734,
+        19.5466
+      ],
+      "new_logits": [
+        24.7527,
+        31.7588,
+        5.8484
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a25",
+      "target": "A",
+      "base": "B",
+      "tuned": "A",
+      "base_logits": [
+        23.823,
+        24.6251,
+        23.2972
+      ],
+      "new_logits": [
+        28.016,
+        20.3808,
+        21.8863
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a26",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        22.7865,
+        23.9157,
+        22.2033
+      ],
+      "new_logits": [
+        25.4409,
+        31.8309,
+        6.2745
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a27",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        23.7335,
+        23.7376,
+        21.9104
+      ],
+      "new_logits": [
+        27.7794,
+        8.5877,
+        36.226
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a28",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        20.5066,
+        20.7639,
+        18.8091
+      ],
+      "new_logits": [
+        23.7171,
+        3.5265,
+        37.5656
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a29",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        22.7473,
+        23.573,
+        20.9028
+      ],
+      "new_logits": [
+        25.067,
+        32.8645,
+        3.6152
+      ]
+    },
+    {
+      "split": "train",
+      "family": "a30",
+      "target": "A",
+      "base": "B",
+      "tuned": "A",
+      "base_logits": [
+        23.6707,
+        23.9451,
+        21.5997
+      ],
+      "new_logits": [
+        27.6031,
+        19.5362,
+        20.8842
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "d01",
+      "target": "A",
+      "base": "B",
+      "tuned": "A",
+      "base_logits": [
+        25.1351,
+        25.7144,
+        22.7404
+      ],
+      "new_logits": [
+        28.6511,
+        21.3436,
+        22.7086
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "d02",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        23.5611,
+        24.6979,
+        21.7862
+      ],
+      "new_logits": [
+        27.7481,
+        0.996,
+        47.9801
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "d03",
+      "target": "B",
+      "base": "B",
+      "tuned": "A",
+      "base_logits": [
+        24.0673,
+        24.5792,
+        22.2322
+      ],
+      "new_logits": [
+        27.5966,
+        19.9955,
+        22.4786
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "d04",
+      "target": "A",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        24.1253,
+        24.4226,
+        22.3446
+      ],
+      "new_logits": [
+        28.0071,
+        14.6668,
+        29.3013
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "d05",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        22.0962,
+        23.9075,
+        20.9673
+      ],
+      "new_logits": [
+        24.7567,
+        27.5678,
+        11.062
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "d06",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        24.4559,
+        25.4162,
+        23.662
+      ],
+      "new_logits": [
+        28.4127,
+        10.4308,
+        37.9023
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t01",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        23.4276,
+        23.5132,
+        21.3018
+      ],
+      "new_logits": [
+        27.6335,
+        1.888,
+        44.5172
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t02",
+      "target": "A",
+      "base": "A",
+      "tuned": "A",
+      "base_logits": [
+        24.9999,
+        24.4323,
+        21.6628
+      ],
+      "new_logits": [
+        29.3555,
+        14.6036,
+        27.8834
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t03",
+      "target": "B",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        23.7646,
+        24.9094,
+        23.4965
+      ],
+      "new_logits": [
+        28.0556,
+        13.7591,
+        31.7058
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t04",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        23.9841,
+        25.4244,
+        22.2571
+      ],
+      "new_logits": [
+        27.8443,
+        13.6216,
+        32.1551
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t05",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        22.6102,
+        23.6867,
+        19.5876
+      ],
+      "new_logits": [
+        24.5305,
+        32.8935,
+        3.1283
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t06",
+      "target": "A",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        26.216,
+        26.3312,
+        23.9833
+      ],
+      "new_logits": [
+        30.1141,
+        15.5067,
+        32.4268
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t07",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        21.9981,
+        23.2901,
+        21.0057
+      ],
+      "new_logits": [
+        24.5725,
+        28.5135,
+        9.0361
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t08",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        22.7061,
+        22.7206,
+        20.3233
+      ],
+      "new_logits": [
+        26.488,
+        9.5125,
+        32.353
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t09",
+      "target": "A",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        24.1474,
+        25.4846,
+        22.6431
+      ],
+      "new_logits": [
+        28.1649,
+        13.56,
+        32.4351
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t10",
+      "target": "A",
+      "base": "B",
+      "tuned": "A",
+      "base_logits": [
+        23.6778,
+        23.9154,
+        20.0802
+      ],
+      "new_logits": [
+        26.8293,
+        17.017,
+        24.2786
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t11",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        23.6772,
+        24.6923,
+        21.8615
+      ],
+      "new_logits": [
+        27.9447,
+        4.1956,
+        43.3673
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t12",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        22.1017,
+        23.7636,
+        20.4886
+      ],
+      "new_logits": [
+        24.1734,
+        30.1128,
+        7.8132
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t13",
+      "target": "C",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        23.938,
+        24.6182,
+        23.012
+      ],
+      "new_logits": [
+        28.1636,
+        13.9662,
+        30.6306
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t14",
+      "target": "B",
+      "base": "B",
+      "tuned": "B",
+      "base_logits": [
+        23.7498,
+        24.5737,
+        22.3717
+      ],
+      "new_logits": [
+        26.5989,
+        26.9084,
+        14.0122
+      ]
+    },
+    {
+      "split": "blind",
+      "family": "t15",
+      "target": "A",
+      "base": "B",
+      "tuned": "C",
+      "base_logits": [
+        24.616,
+        24.89,
+        21.7431
+      ],
+      "new_logits": [
+        28.8871,
+        10.0653,
+        35.1987
+      ]
+    }
+  ],
+  "train": {
+    "base": 11,
+    "tuned": 30
+  },
+  "dev": {
+    "base": 2,
+    "tuned": 4
+  },
+  "blind": {
+    "base": 6,
+    "tuned": 11
+  }
+}
