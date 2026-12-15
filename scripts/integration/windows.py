@@ -130,6 +130,9 @@ def main():
             "viewer/app/desktop.css", "viewer/app/pages/scene-lines.js",
             "viewer/app/pages/chronicle.js", "ПРОЧТИ-МЕНЯ.txt",
         ]
+        plates = sorted((Path("stage") / "viewer/plates").glob("city-*.jpg"))
+        assert len(plates) == 8
+        resources.extend(str(plate.relative_to("stage")) for plate in plates)
         for name in resources:
             assert (portable.parent / name).read_bytes() == (Path("stage") / name).read_bytes()
         saved = test_world(portable, scratch, True)

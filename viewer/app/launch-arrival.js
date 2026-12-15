@@ -41,7 +41,7 @@ function arrive(world,seed,project,{facts,framing}) {
   const places = [...art.keys()].filter(id => tally.has(id) && (!focus || focus.city === id));
   const plates = places.map((id, index) =>
     `<div class="opening-plate" style="--delay:${Math.abs(index-(places.length-1)/2)*85}ms">
-      <div class="opening-photo" style="background-image:url('/menu/art/city-${art.get(id)}.jpg')"></div>
+      <div class="opening-photo" style="background-image:url('/plates/city-${art.get(id)}.jpg')"></div>
       <div class="opening-label">${esc(cityName(id))}<small>${tally.get(id)} ${plural(tally.get(id),'житель','жителя','жителей')}</small></div>
     </div>`).join('');
   const panel = document.createElement('dialog');

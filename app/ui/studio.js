@@ -1455,7 +1455,7 @@ function editor(data, key, saved) {
     ].includes(art)
       ? 'city-' + art
       : 'title';
-    const sky = 'url("art/' + image + '.jpg")';
+    const sky = image === 'title' ? 'url("art/title.jpg")' : 'url("/plates/' + image + '.jpg")';
     const prior = root.style.getPropertyValue('--sky');
     const previous = prior && prior !== sky && canMove() && $('.st-head')
       ? getComputedStyle($('.st-head')).backgroundImage : '';

@@ -42,7 +42,15 @@ export default function mount(host) {
   const body = $('#ov-body'), picker = $('#ov-picker'), query = $('#ov-query');
   const status = $('#ov-status'), update = $('#ov-update');
   let key, current, draft, results, offset, options, restore, refetch, scrollFrame;
-  let frozen = false, lastFocus = null, pendingFocus = null;
+  let frozen = false, lastFocus = null, pendingFocus = null, followFrom = null;
+
+  function advance(duration) {
+    // The embedded R6 chronicle starts below the live stage. Scrolling just to
+    // its clock must not freeze the edition explicitly requested at that clock.
+    const from = R.world.value?.date;
+    followFrom = from;
+    runWorld(duration).then(ok => { if (!ok && followFrom === from) followFrom = null; });
+  }
 
   function updateClock(w) {
     const busy = state.run.active, offline = state.conn === 'off';
@@ -90,7 +98,7 @@ export default function mount(host) {
       key = stamp;
       current = null;
       frozen = false;
-      lastFocus = pendingFocus = null;
+      lastFocus = pendingFocus = followFrom = null;
       view.scrollTop = 0;
       body.removeAttribute('data-date');
       body.innerHTML = skeletonBlock();
@@ -105,8 +113,11 @@ export default function mount(host) {
     // matching edition arrives, even though the picker has returned focus.
     const force = pendingFocus && !picker.open;
     const changed = !current || current.digest !== w.digest || current.date !== w.date || current.feed !== R.news.version;
-    const reading = picker.open || body.contains(document.activeElement) ||
-      body.querySelector('details[open]') || document.body.classList.contains('has-drawer') || view.scrollTop > 8;
+    const interacting = picker.open || body.contains(document.activeElement) ||
+      body.querySelector('details[open]') || document.body.classList.contains('has-drawer');
+    const follow = followFrom && w.date > followFrom && !interacting;
+    const reading = interacting || (!follow && host.getBoundingClientRect().top < view.getBoundingClientRect().top - 8);
+    if (follow) frozen = false;
     if (current && changed && reading && !force) frozen = true;
     if (force) frozen = false;
     const hold = current && changed && frozen;
@@ -120,6 +131,7 @@ export default function mount(host) {
     update.hidden = true;
     status.textContent = '';
     if (!changed && !force) return;
+    if (followFrom && w.date > followFrom) followFrom = null;
     current = { date:w.date, digest:w.digest, feed:R.news.version };
     options.pinned = heroes(options.pinned,w);
     if (!w._by.has(options.focus)) options.focus = null;
@@ -129,7 +141,7 @@ export default function mount(host) {
     if (force) {
       $(pendingFocus)?.focus({preventScroll:true});
       pendingFocus = null;
-      if (!view.contains(document.activeElement) || !host.contains(document.activeElement)) return;
+      if (!host.contains(document.activeElement)) return;
       document.activeElement.scrollIntoView({block:'nearest'});
     }
   }
@@ -197,8 +209,8 @@ export default function mount(host) {
       go('people');
     } else switch (b.id) {
       case 'ov-god': openGod({}); break;
-      case 'ov-week': runWorld('week'); break;
-      case 'ov-month': runWorld('month'); break;
+      case 'ov-week': advance('week'); break;
+      case 'ov-month': advance('month'); break;
       case 'ov-auto': setAuto(!auto.on); break;
       case 'ov-update':
         if (R.news.error || !matches(R.world.value,R.news.value)) {

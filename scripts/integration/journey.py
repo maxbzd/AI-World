@@ -199,10 +199,9 @@ class Player:
         el("#ov-week").click()
         page.wait_for_function("t=>fetch('/api/world').then(r=>r.json()).then(w=>w.now_minutes>=t)", arg=stamp+10080)
         el("#ov-week:enabled").wait_for()
-        if el("#ov-update").is_visible():
-            el("#ov-update").click()
         world = self.get("world")
         assert world["now_minutes"] == stamp + 10080
+        expect(el("#ov-body")).to_have_attribute("data-date", world["date"])
         print("Week advanced once:", world["date"])
         for i, route in enumerate(("people","business","stats","exchange","news","social","chats",
                                    "rankings","settings","world","planet"), 18):

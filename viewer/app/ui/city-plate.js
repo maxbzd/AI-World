@@ -5,5 +5,5 @@ const plates = {
   berlin:'berlin', tokyo:'tokyo', london:'london', lisbon:'lisbon'
 };
 export function cityPlate(id) {
-  return Object.hasOwn(plates,id) ? "--art:url('/menu/art/city-" + plates[id] + ".jpg')" : '';
+  return Object.hasOwn(plates,id) ? "--art:url('/plates/city-" + plates[id] + ".jpg')" : '';
 }
