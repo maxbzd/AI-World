@@ -14,11 +14,17 @@ class Controls(unittest.TestCase):
         key, step = next(k for k in a.EXTRA if k[0] == n["id"])
         _, field, name, stop = a.EXTRA[key, step]
         alt = dict(baseline, title=f"{name} · {n['audience']}", field=field,
-                   method=f"{step}. Проба: до/после в группе. Стоп: {stop}. {game['constraints']}")
+                   method=f"{step}. До/после: две партии. Стоп: {stop}. {game['constraints']}")
         self.pair = {"city":n["city"], "year":n["available_year"],
                      "A":{"action":baseline, "error":None}, "B2":{"pass":"нет видимой задачи"},
                      "C":{"action":alt, "error":None}}
         a.verify_pair(self.pair)
+
+    def test_stale_probe_cannot_enter_a_new_series(self):
+        p = self.pair["C"]["action"]
+        p["method"] = p["method"].replace("До/после: две партии.", "Один заказ против обычного.")
+        with self.assertRaisesRegex(ValueError, "wrong pilot unit"):
+            a.verify_pair(self.pair)
 
     def test_wrong_city_year_or_cut_safeguard(self):
         for k, v in (("city","kyiv"),("year",1900)):
@@ -42,7 +48,7 @@ class Controls(unittest.TestCase):
 
     def test_titles_and_frames_cannot_multiply_one_change(self):
         p = self.pair["C"]["action"]
-        items = [dict(p, title=str(i), method=p["method"].replace("в группе", f"в группе {i}")) for i in range(40)]
+        items = [dict(p, title=str(i), method=p["method"].replace("До/после", f"Проверка {i}")) for i in range(40)]
         stats = a.scaled({k:{1:items} for k in a.ARMS})
         for row in stats["scores"].values():
             self.assertEqual((row["n"], row["pairs"], row["broad"]),(40,1,1))

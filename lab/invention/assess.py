@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import statistics
 import sys
 from collections import Counter
@@ -28,6 +29,30 @@ for line in (ROOT / "core/src/initiatives/pilots.txt").read_text(encoding="utf8"
 CHANGES = {**b2.REFINED, **EXTRA}
 
 
+def sample_units():
+    root = ROOT / "core/src/initiatives"
+    problems = dict(re.findall(r'Problem \{\s+name: "([^"]+)",\s+need: "([^"]+)"',
+                               (root / "ideas.rs").read_text(encoding="utf8")))
+    by_id = {n["id"]: n["problem"] for n in CITIES.values()}
+    units = {}
+    for name, keys in (("samples.txt", by_id), ("briefs.txt", problems)):
+        for line in (root / name).read_text(encoding="utf8").splitlines():
+            if line and not line.startswith("#"):
+                fields = line.split("|")
+                units[keys[fields[0]]] = fields[-1]
+    check(len(units) == 127, "sample coverage")
+    return units
+
+
+UNITS = sample_units()
+
+
+def verify_probe(p):
+    check(f": {UNITS[p['need']]}. Стоп: " in p["method"] and " · " in p["title"],
+          "wrong pilot unit: check for an old binary or mixed replay")
+    intervene(p)
+
+
 def verify_pair(row):
     a = row["A"]["action"]
     check(a["op"] == "propose", "missing baseline")
@@ -47,8 +72,7 @@ def verify_pair(row):
             check(p["method"].endswith(c["game"]["constraints"]) and p["field"] in c["game"]["skills"],
                   "lost safeguard")
         if arm == "C":
-            check(" Стоп: " in p["method"] and " · " in p["title"], "missing stop or audience")
-            intervene(p)
+            verify_probe(p)
 
 
 def intervene(p):
@@ -112,11 +136,29 @@ def load(folder, start, count):
                   and not (x["published"] and x["stopped"]) and 0 <= x["retries"] <= x["failures"] <= x["steps"]
                   and x["cost_minor"] >= 0 and (not x["published"] or x["steps"] - x["failures"] == 3)
                   for x in cohort), "invalid mature cohort")
+            if arm == "C":
+                for item in cohort:
+                    verify_probe(item["action"])
             if arm == "A":
                 check([x["action"] for x in cohort] == [r["A"]["action"] for r in w["shadow"]
                       if not r["A"]["error"]], "baseline diverged from replay")
             worlds[arm][seed] = w
     return worlds
+
+
+def verify_reference(base, path, start, count):
+    """Check the exact #16 driver, not just a rewritten aggregate."""
+    reference = b2.load(path, start, count)
+    checked = 0
+    for seed, world in base.items():
+        ref = reference[seed]
+        check(ref["initial"] == world["initial"], "mismatched initial reference")
+        for p, q in zip(world["shadow"], ref["rows"], strict=True):
+            check(p["A"] == {"action":q["a"], "error":q["a_error"]}, "A replay drift")
+            check(all(p["B2"].get(k) == q["balanced"][k] for k in ("action", "error", "pass")),
+                  "B2 replay drift")
+            checked += 1
+    return checked
 
 
 def accepted(row, arm):
@@ -216,12 +258,15 @@ def blind(worlds, folder):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("folder", type=Path)
-    ap.add_argument("--seed", type=int, default=183101)
+    ap.add_argument("--seed", type=int, default=183201)
     ap.add_argument("--worlds", type=int, default=12)
     ap.add_argument("--blind", type=Path)
+    ap.add_argument("--reference", type=Path)
     args = ap.parse_args()
     batch = load(args.folder, args.seed, args.worlds)
     report = analyze(batch)
+    if args.reference:
+        report["reference_rows_checked"] = verify_reference(batch["A"], args.reference, args.seed, args.worlds)
     report["sha256"] = {k: hashlib.sha256((args.folder / f"{k.lower()}.jsonl").read_bytes()).hexdigest() for k in ARMS}
     if args.blind:
         blind(batch, args.blind)

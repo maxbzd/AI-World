@@ -25,6 +25,7 @@ struct Change {
 }
 struct Brief {
     audience: Text,
+    sample: Text,
     limit: Text,
     local: Option<&'static Need>,
     changes: Vec<Change>,
@@ -77,7 +78,7 @@ fn library() -> &'static BTreeMap<Text, Brief> {
     static BOOK: OnceLock<BTreeMap<Text, Brief>> = OnceLock::new();
     BOOK.get_or_init(|| {
         let mut book = BTreeMap::new();
-        for [name, audience, limit, stop] in records(include_str!("briefs.txt")) {
+        for [name, audience, limit, stop, sample] in records(include_str!("briefs.txt")) {
             let p = PROBLEMS
                 .iter()
                 .find(|p| p.name == name)
@@ -98,6 +99,7 @@ fn library() -> &'static BTreeMap<Text, Brief> {
                 p.need,
                 Brief {
                     audience,
+                    sample,
                     limit,
                     local: None,
                     changes,
@@ -105,12 +107,16 @@ fn library() -> &'static BTreeMap<Text, Brief> {
             );
         }
         let mut keys = BTreeMap::new();
+        let samples: BTreeMap<_, _> = records(include_str!("samples.txt"))
+            .map(|[id, count]| (id, count))
+            .collect();
         for n in initiative_runtime::catalogue(true) {
             keys.insert(n.id.as_str(), n.problem.as_str());
             book.insert(
                 n.problem.as_str(),
                 Brief {
                     audience: audience(n),
+                    sample: samples[n.id.as_str()],
                     limit: &n.game.constraints,
                     local: Some(n),
                     changes: vec![],
@@ -161,13 +167,10 @@ fn library() -> &'static BTreeMap<Text, Brief> {
 
 fn trials(track: Track) -> [Text; 2] {
     match track {
-        Track::Civic => ["Проба: до/после в группе.", "Повтор: один случай до/после."],
-        Track::Research => [
-            "Две группы: проба и контроль.",
-            "Повтор на паре с контролем.",
-        ],
-        Track::Venture => ["Один заказ против обычного.", "Повтор: две версии услуги."],
-        Track::Art => ["Один показ: замер до/после.", "Повтор: показ и контроль."],
+        Track::Civic => ["До/после", "Повтор до/после"],
+        Track::Research => ["С контролем", "Повтор с контролем"],
+        Track::Venture => ["С услугой и без", "Повтор с услугой и без"],
+        Track::Art => ["До/после показа", "Повтор до/после показа"],
     }
 }
 
@@ -176,7 +179,10 @@ impl Brief {
         format!("{} · {}", m.name, self.audience)
     }
     fn method(&self, m: Change, trial: Text) -> String {
-        format!("{}. {} Стоп: {}. {}", m.step, trial, m.stop, self.limit)
+        format!(
+            "{}. {}: {}. Стоп: {}. {}",
+            m.step, trial, self.sample, m.stop, self.limit
+        )
     }
 }
 
@@ -451,7 +457,11 @@ mod tests {
                             "{}: {method}",
                             method.chars().count()
                         );
-                        assert!(method.ends_with(b.limit) && method.contains(m.stop));
+                        assert!(
+                            method.ends_with(b.limit)
+                                && method.contains(m.stop)
+                                && method.contains(b.sample)
+                        );
                         // Pure judge calls: no writes, no changes to start-city shares.
                         let action = Action::Propose {
                             title: title.clone(),
@@ -555,6 +565,22 @@ mod tests {
         v.initiatives[0] = c;
         v.initiatives[0].updated = v.initiatives[0].updated.plus_days(3);
         assert_eq!(parent(&v), None);
+    }
+
+    #[test]
+    fn a_budget_needs_a_time_window_not_a_single_customer_order() {
+        let p = PROBLEMS
+            .iter()
+            .find(|p| p.name == "Неровный месяц")
+            .unwrap();
+        let mut a = seed(p.need);
+        if let Action::Propose { track, .. } = &mut a {
+            *track = Track::Venture;
+        }
+        let Action::Propose { method, .. } = candidate(&adult(), &a).unwrap() else {
+            panic!()
+        };
+        assert!(method.contains("два месяца") && !method.contains("Один заказ"));
     }
 
     #[test]
