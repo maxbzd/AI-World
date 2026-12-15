@@ -1,6 +1,6 @@
 # №37Б · Редактор досье в Студии R6
 
-База: [ec1447e](https://github.com/maxbzd/AI-World/commit/ec1447ec418d56ea3fdece7bc771fc0e7694528a). [Результаты](REPORT.md) · [До испытаний](PROTOCOL.md) · [первое ревью](REVIEW.md) · [дополнительные пары](GUIDE.md).
+База: [ec1447e](https://github.com/maxbzd/AI-World/commit/ec1447ec418d56ea3fdece7bc771fc0e7694528a). [Результаты](REPORT.md) · [До испытаний](PROTOCOL.md) · [два ревью](REVIEW.md) · [дополнительные пары](GUIDE.md).
 
 ## Как проверить в игре
 
