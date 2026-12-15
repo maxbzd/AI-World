@@ -13,6 +13,7 @@ from collections import Counter, defaultdict
 from contextlib import contextmanager
 from copy import deepcopy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from itertools import combinations
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -274,12 +275,54 @@ def trials(exe, arms, split):
             print("TOTAL", split, arm, len(rows), "worlds", dict(sum(rows, Counter())))
 
 
+def movements(exe, original):
+    """Separate post-review holdout; no mining random successes in the old smoke."""
+    totals = Counter()
+    with TemporaryDirectory() as folder, desktop(exe, folder) as app:
+        app.setup()
+        for i in range(12):
+            w = app.world(16301 + i)
+            cities = w["cities"]
+            # Hold out the exact reproducer Amsterdam -> Bangkok, center.
+            overlaps = [(a, b, d) for a, b in combinations(sorted(cities), 2)
+                        for d in sorted(set(cities[a]) & set(cities[b]))
+                        if (a, b) != ("amsterdam", "bangkok")]
+            old, new, district = overlaps[(i * 79) % len(overlaps)]
+            other = next(d for d in cities[old] if d != district)
+            outsider = next(c for c in sorted(cities) if district not in cities[c])
+            person = dict(w["people"][0], city=old, district=district)
+            app.model.kind = "forged"
+            for label, change, locks, expected in [
+                ("same", {"city": old}, [], 200 if original else 422),
+                ("alias", {"city": new}, [], 200 if original else 422),
+                ("unrelated", {"city": outsider}, [], 422),
+                ("pair", {"city": new, "district": district}, [], 200),
+                ("district", {"district": other}, [], 200),
+                ("locked", {"city": new, "district": district}, ["district"], 422),
+            ]:
+                app.model.extra = change
+                req = dict(person=person, message="Смена района", scene={"locks": locks}, history=[])
+                if not original:
+                    req.update(model_id=app.models[SECOND], revision=w["revision"])
+                out = app.api(app.prefix + "chat", req, expected)
+                if expected == 200:
+                    assert out["changes"] == change
+                totals[(label, expected)] += 1
+            assert app.api(app.prefix + "prepare", {"offline": True})["people"] == w["people"]
+    print("Moves", "base" if original else "candidate", "12 worlds", dict(totals))
+
+
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
     args.add_argument("exe")
     args.add_argument("--baseline")
-    args.add_argument("--split", choices=("dev", "control"), required=True)
+    args.add_argument("--split", choices=("dev", "control", "moves"), required=True)
     opts = args.parse_args()
+    if opts.split == "moves":
+        if opts.baseline:
+            movements(opts.baseline, True)
+        movements(opts.exe, False)
+        sys.exit(0)
     if opts.baseline:
         trials(opts.baseline, ["A"], opts.split)
     else:
