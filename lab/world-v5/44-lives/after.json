@@ -1,0 +1,157 @@
+{
+ "24": {
+  "titles": 92,
+  "employee_pct": [
+   67.875,
+   37.5,
+   87.5
+  ],
+  "independent_pct": [
+   6.75,
+   0.0,
+   20.833
+  ],
+  "entrepreneur_label_pct": [
+   5.292,
+   0.0,
+   20.833
+  ],
+  "student_pct": [
+   2.25,
+   0.0,
+   12.5
+  ],
+  "pensioner_pct": [
+   18.125,
+   4.167,
+   41.667
+  ],
+  "unoccupied_pct": [
+   5.0,
+   0.0,
+   16.667
+  ],
+  "creative_pct": [
+   6.833,
+   0.0,
+   25.0
+  ],
+  "custom_pct": [
+   30.583,
+   4.167,
+   45.833
+  ],
+  "unclassified_pct": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "distinct_jobs": [
+   17.37,
+   12,
+   21
+  ],
+  "distinct_bios": [
+   24,
+   24,
+   24
+  ],
+  "distinct_goals": [
+   16.06,
+   12,
+   21
+  ],
+  "distinct_routines": [
+   20.88,
+   16,
+   24
+  ],
+  "owners": [
+   0,
+   0,
+   0
+  ],
+  "varied_of_repeated": [
+   353,
+   357
+  ]
+ },
+ "120": {
+  "titles": 91,
+  "employee_pct": [
+   67.292,
+   60.833,
+   74.167
+  ],
+  "independent_pct": [
+   6.708,
+   4.167,
+   10.833
+  ],
+  "entrepreneur_label_pct": [
+   4.792,
+   1.667,
+   9.167
+  ],
+  "student_pct": [
+   1.958,
+   0.833,
+   3.333
+  ],
+  "pensioner_pct": [
+   19.458,
+   12.5,
+   25.0
+  ],
+  "unoccupied_pct": [
+   4.583,
+   1.667,
+   7.5
+  ],
+  "creative_pct": [
+   7.833,
+   4.167,
+   10.833
+  ],
+  "custom_pct": [
+   33.25,
+   24.167,
+   41.667
+  ],
+  "unclassified_pct": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "distinct_jobs": [
+   53.6,
+   47,
+   61
+  ],
+  "distinct_bios": [
+   120,
+   120,
+   120
+  ],
+  "distinct_goals": [
+   31.25,
+   26,
+   35
+  ],
+  "distinct_routines": [
+   68.8,
+   63,
+   76
+  ],
+  "owners": [
+   0,
+   0,
+   0
+  ],
+  "varied_of_repeated": [
+   504,
+   505
+  ]
+ },
+ "missing": []
+}
