@@ -1,18 +1,67 @@
 // Карточка компании: график цены, ключевые показатели, акционеры, сотрудники, продукция.
 import { esc, nf, nd, uah, uahc, signed, cls, shortDate, monthYear, plural, count, pct, compact } from '../core/util.js';
-import { api, errText } from '../core/api.js';
-import { R, company } from '../core/store.js';
+import { api, errText, post } from '../core/api.js';
+import { R, company, invalidate } from '../core/store.js';
 import { archName, archRu, archColor, cityName, distName, avatar } from '../core/dict.js';
 import { mountLine, donut, PALETTE, POS, NEG } from '../charts/svg.js';
 import { icon } from './icons.js';
 
-const cache = new Map();
 const sec = (title, inner, sub = '') => `<section class="rs"><h4>${title}${sub ? `<small>${sub}</small>` : ''}</h4>${inner}</section>`;
 const tile = (l, v, s = '') => `<div class="tile"><small>${l}</small><b class="num">${v}</b>${s ? `<em>${s}</em>` : ''}</div>`;
-const ROLE = { 'основатель': 'gold' };
+const currency = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const amount = minor => currency.format(minor / 100) + ' ₴';
+const purpose = s => `<div style="overflow-wrap:anywhere"><b>№${s.id} · ${esc(s.title)}</b>
+  <button class="ent" data-r="${s.author}">· Автор №${s.author}</button>
+  <div class="dim">${esc(s.need)} · ${esc(s.subject)}</div></div>`;
+
+function workshop(d, notice) {
+  const p = d.pilot;
+  if (!p && !d.pilot_choices?.length) return '';
+  const status = `<div role="status" data-pilot-note>${esc(notice)}</div>`;
+  if (!p) return sec('Свой практикум', `<div data-pilot style="display:grid;gap:10px">
+    <div class="dim">Владелец может провести пробную серию по своей бесплатной разработке. Одна серия на компанию. Расходы не вернутся даже без продаж.</div>
+    ${d.pilot_choices.map(({ source, terms: t, affordable }, i) => `<div>
+      ${purpose(source)}
+      <p>${t.seats} места по ${amount(t.price_minor)}. С продажи: комиссия ${amount(t.commission_minor)}, налог ${amount(t.tax_minor)}.</p>
+      <button class="btn sm" data-launch="${i}" ${affordable ? '' : 'disabled'}>${affordable ? 'Запустить из кассы' : 'Не хватает в кассе'} · ${amount(t.setup_minor)}</button>
+      <span class="dim"> −12 энергии автора</span></div>`).join('')}
+    ${status}</div>`, 'Эксперимент');
+  const x = p.summary, t = p.terms;
+  const expenses = p.commission_minor + p.tax_minor + t.setup_minor;
+  const stopped = p.stopped || !d.open || x.sold === x.seats || d.owner?.id !== t.owner;
+  return sec('Практикум', `<div data-pilot style="display:grid;gap:9px">
+    ${p.source ? purpose(p.source) : 'Источник недоступен'}
+    <div>${x.first ? `Первая продажа · ${shortDate(x.first.date)} · <b>${amount(x.first.price_minor)}</b>` : 'Продаж пока нет'}
+      <div class="dim">Отказы: ${p.refused} · Выбрали другое: ${p.alternatives} · Мест осталось: ${x.seats - x.sold}</div></div>
+    <div class="tiles">${tile('Выручка', amount(p.revenue_minor), `Продано: ${x.sold} из ${x.seats}`)}
+      ${tile('Результат', `<span class="${cls(x.net_minor)}">${amount(x.net_minor)}</span>`, `Расходы ${amount(expenses)}`)}</div>
+    <div class="dim">Подготовка ${amount(t.setup_minor)} · Комиссия ${amount(p.commission_minor)} · Налог ${amount(p.tax_minor)}.
+      Учтено в кассе отдельно от обычных продаж за месяц.</div>
+    ${x.inactive ? `<b>${esc(x.inactive)}</b>` : `<details>
+      <summary style="cursor:pointer">Решить за жителя · ${amount(t.price_minor)} за час</summary>
+      <div style="display:grid;gap:8px;min-width:0;margin-top:8px">
+        <div class="dim">Покупка или отказ действуют один раз. Можно закрыть карточку без ответа.
+          Занятие требует 6 энергии. Прогресс не гарантирован.</div>
+        <input class="input" data-filter aria-label="Поиск покупателя" placeholder="Имя или номер жителя">
+        <select class="input" data-who aria-label="Житель" style="width:100%"></select>
+        <select class="input" data-bid aria-label="Что нужно жителю" style="width:100%">
+          <option value="">Что нужно жителю?</option>
+          <option value="workshop">${esc(p.source?.subject)} · Практикум · ${amount(t.price_minor)}</option>
+          <optgroup label="Самообучение с репетитором">
+            ${p.offers.map((q, i) => `<option value="${i}">${amount(q.price_minor)} · ${esc(q.name)} · ${pct(q.quality, 0)}</option>`).join('')}
+          </optgroup>
+          <option value="refuse">Не нужно · Отказаться без оплаты</option>
+        </select>
+        ${p.offer_count > p.offers.length ? `<div class="dim">Показаны ${p.offers.length} самых доступных альтернатив из ${p.offer_count}.</div>` : ''}
+        <button class="btn sm" data-answer disabled>Подтвердить решение</button>
+      </div>
+    </details>`}
+    ${stopped ? '' : '<div><button class="btn sm" data-stop>Остановить без возврата</button></div>'}
+    ${status}</div>`, 'С ' + shortDate(p.started));
+}
 
 export function mountCompany(host, id, { setTitle } = {}) {
-  let dead = false, chart = null, st = { d: null, err: null }, lastDate = R.world.value?.date;
+  let dead = false, chart = null, st = { d: null, err: null }, busy = false, version = 0, notice = '';
   const quote = () => company(id);
 
   const render = () => {
@@ -38,6 +87,7 @@ export function mountCompany(host, id, { setTitle } = {}) {
       <h2>${esc(d.name)}</h2>
       <div class="dim" style="margin-top:2px">${icon('pin')} ${esc(cityName(d.city))}${d.district && d.district !== d.city ? ' · ' + esc(distName(d.district)) : ''} · основана ${shortDate(d.founded)}${d.closed ? ' · закрыта ' + shortDate(d.closed) : ''}${d.owner ? ` · владелец <button class="ent" data-r="${d.owner.id}">${esc(d.owner.name)}</button>` : ''}</div>
       ${d.pitch ? `<p class="ch-pitch">«${esc(d.pitch)}»</p>` : ''}
+      ${workshop(d, notice)}
       <div class="ch-price"><b class="num">${nd(d.price, 2)}</b><span class="dim">₴ за акцию</span>
         ${ch1 != null ? `<span class="delta ${cls(ch1)}">${ch1 > 0 ? icon('up') : ch1 < 0 ? icon('down') : ''}${signed(ch1)}<small class="dim" style="font-weight:400"> за месяц</small></span>` : ''}
         ${chT != null ? `<span class="delta ${cls(chT)}">${signed(chT, 0)}<small class="dim" style="font-weight:400"> с листинга</small></span>` : ''}</div>
@@ -65,16 +115,98 @@ export function mountCompany(host, id, { setTitle } = {}) {
     } else el.innerHTML = '<div class="empty" style="padding:24px"><p>История котировок появится после первого месячного закрытия.</p></div>';
   };
 
-  const load = async (silent) => {
-    try { const d = await api.company(id); if (dead) return; st = { d, err: null }; cache.set(id, d); }
-    catch (e) { if (dead) return; if (!st.d) st.err = e.status === 404 ? 'Компания не найдена.' : errText(e); }
-    render();
+  const fillBuyers = () => {
+    const list = host.querySelector('[data-who]');
+    if (!list) return;
+    const term = host.querySelector('[data-filter]').value.trim().toLowerCase();
+    const matches = [];
+    for (const r of R.world.value?.residents || []) {
+      if (!r.alive || r.age < 18 || r.city !== st.d.city || r.id === st.d.owner?.id) continue;
+      if (term && String(r.id) !== term && !r.name.toLowerCase().includes(term)) continue;
+      matches.push(`<option value="${r.id}">№${r.id} · ${esc(r.name)} · ${amount(Math.round(100 * r.cash_uah))}</option>`);
+      if (matches.length === 50) break;
+    }
+    list.innerHTML = `<option value="">${matches.length ? 'Выбрать жителя' : 'Нет подходящих жителей'}</option>` + matches.join('');
   };
-  host.onclick = e => { if (e.target.closest('[data-act=retry]')) { st.err = null; render(); load(); } };
-  const off = R.world.subscribe(() => { const dt = R.world.value?.date; if (dt && dt !== lastDate) { lastDate = dt; load(true); } });
+  const snapshot = () => {
+    const w = R.world.value;
+    return w ? { world_id: w.world_id, now_minutes: w.now_minutes, digest: w.digest } : null;
+  };
+  const load = async () => {
+    const serial = ++version;
+    try {
+      await R.world.ensure();
+      const context = snapshot();
+      const d = await api.company(id);
+      if (dead || serial !== version) return;
+      st = { d, context, err: null };
+    } catch (e) {
+      if (dead || serial !== version) return;
+      st.err = e.status === 404 ? 'Компания не найдена.' : errText(e);
+    }
+    render();
+    fillBuyers();
+  };
+  const submit = async action => {
+    if (busy || dead || !st.context) return;
+    busy = true;
+    ++version;
+    host.querySelectorAll('[data-pilot] button').forEach(b => { b.disabled = true; });
+    const marker = host.querySelector('[data-pilot-note]');
+    marker.textContent = 'Сохраняем решение…';
+    try {
+      const result = await post(`/api/company/${id}/pilot`, { ...st.context, action });
+      notice = `Решение записано в журнал · №${result.seq}`;
+    } catch (e) {
+      notice = errText(e);
+    } finally {
+      invalidate('exchange', 'stats', 'rankings', 'news');
+      await R.world.load();
+      if (!dead) await load();
+      busy = false;
+    }
+  };
+  host.oninput = e => {
+    if (e.target.matches('[data-filter]')) fillBuyers();
+    const button = host.querySelector('[data-answer]');
+    if (!button || busy) return;
+    const buyer = host.querySelector('[data-who]').value;
+    const bid = host.querySelector('[data-bid]').value;
+    for (const opt of host.querySelectorAll('[data-bid] optgroup option')) {
+      const q = st.d.pilot.offers[opt.value];
+      opt.disabled = q.seller.kind === 'product' && R.world.value?._biz.get(q.seller.business)?.owner === Number(buyer);
+    }
+    const self = host.querySelector('[data-bid] option:checked')?.disabled;
+    button.disabled = !buyer || !bid || self;
+    if (self) { button.textContent = 'Нельзя купить у самого себя'; return; }
+    button.textContent = !bid ? 'Подтвердить решение' : bid === 'refuse' ? 'Отказаться без оплаты' :
+      'Оплатить · ' + amount(bid === 'workshop' ? st.d.pilot.terms.price_minor : st.d.pilot.offers[bid].price_minor);
+  };
+  host.onclick = e => {
+    if (e.target.closest('[data-act=retry]')) { st.err = null; render(); load(); return; }
+    const btn = e.target.closest('[data-launch],[data-stop],[data-answer]');
+    if (!btn || busy) return;
+    if (btn.hasAttribute('data-launch')) {
+      const { owner, idea, setup_minor, price_minor } = st.d.pilot_choices[btn.dataset.launch].terms;
+      submit({ op: 'launch', owner, idea, setup_minor, price_minor });
+      return;
+    }
+    const p = st.d.pilot, { owner, idea, price_minor } = p.terms;
+    if (btn.hasAttribute('data-stop')) { submit({ op: 'stop', owner, idea }); return; }
+    const buyer = Number(host.querySelector('[data-who]').value);
+    const key = host.querySelector('[data-bid]').value;
+    if (!buyer || !key || btn.disabled) return;
+    const bid = key === 'workshop' ? { kind: key, subject: p.source.field, price_minor } :
+      key === 'refuse' ? { kind: key } :
+        { kind: 'tutor', seller: p.offers[key].seller, price_minor: p.offers[key].price_minor };
+    submit({ op: 'respond', buyer, idea, bid });
+  };
+  const off = R.world.subscribe(() => {
+    if (dead || busy || !st.context) return;
+    if (JSON.stringify(snapshot()) !== JSON.stringify(st.context)) { notice = ''; load(); }
+  });
   R.exchange.ensure();
-  if (cache.has(id)) st.d = cache.get(id);
-  render(); load(true);
-  return { destroy() { dead = true; off(); chart?.destroy(); host.onclick = null; host.innerHTML = ''; } };
+  render(); load();
+  return { destroy() { dead = true; off(); chart?.destroy(); host.oninput = host.onclick = null; host.innerHTML = ''; } };
 }
 void compact; void count;

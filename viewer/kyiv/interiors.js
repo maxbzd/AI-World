@@ -467,14 +467,22 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     }
     if (kind !== 'flat') line('Часы работы', kinds[kind][2] + ':00 – ' + kinds[kind][3] + ':00');
     if (company) {
+      action('Карточка компании', () => host.cityWorld.openCompany(company.id));
       const owner = rows.people.get(company.owner);
       if (owner) line('Владелец', owner.name);
       line('Сотрудники', employees.length);
       line('Касса', money(company.cash_uah));
-      line('Выручка', money(company.revenue_last_uah));
-      line('Прибыль', money(company.profit_last_uah));
+      line(company.pilot ? 'Обычная выручка / мес.' : 'Выручка', money(company.revenue_last_uah));
+      line(company.pilot ? 'Обычная прибыль / мес.' : 'Прибыль', money(company.profit_last_uah));
+      const pilot = company.pilot;
+      if (pilot) {
+        const exact = n => (n / 100).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₴';
+        line('Практикум №' + pilot.idea, pilot.sold + ' из ' + pilot.seats);
+        line('Первая продажа', pilot.first ? pilot.first.date + ' · ' + exact(pilot.first.price_minor) : 'Продаж пока нет');
+        line('Итог практикума', exact(pilot.net_minor));
+        if (pilot.inactive) note(pilot.inactive);
+      }
       note('Данные симуляции · ' + world.date + '. Посетители и часы работы показаны условно.');
-      action('Карточка компании', () => host.cityWorld.openCompany(company.id));
       const listed = employees.slice(0, galleryPageSize);
       for (const id of [company.owner, ...listed]) {
         const r = rows.people.get(id);
