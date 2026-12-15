@@ -9,6 +9,7 @@ with TemporaryDirectory() as temp:
     isolated = Path(temp)
     for folder in ("scripts/overview", "viewer/app/core", "viewer/app/pages/overview"):
         shutil.copytree(root / folder, isolated / folder)
+    shutil.copy2(root / "viewer/app/desktop.css", isolated / "viewer/app/desktop.css")
     module = isolated / "viewer/app/pages/overview/stories.js"
     src = module.read_text(encoding="utf-8")
     module.write_text(src.replace("['world', 'В мире']", "['world', 'В мире'], ['secret', 'SECRET']"),

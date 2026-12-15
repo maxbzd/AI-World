@@ -1,13 +1,12 @@
 // The Scene selects up to two verifiable open threads. No mutations and no new endpoint.
-import { api } from '../core/api.js';
-import { eventsBuf, state } from '../core/store.js';
+import { eventsBuf } from '../core/store.js';
 import { href } from '../core/router.js';
 import { addDays, dayKey, esc, shortDate, count, ruDate } from '../core/util.js';
 import { avatar, cityName } from '../core/dict.js';
 import { icon } from '../ui/icons.js';
 
 const WINDOW = 7;                       // editorial recency, not a simulation deadline
-const CANDIDATES = 3;                   // at most 6 dossier GETs for a snapshot
+const CANDIDATES = 3;                   // at most six candidates, zero dossier requests
 const iso = /^\d{4}-\d{2}-\d{2}$/;
 const residentId = v => Number.isInteger(v) && v > 0;
 const text = v => typeof v === 'string' && v.trim() !== '';
@@ -51,7 +50,9 @@ export function sceneSignals(w, events) {
   }
   for (const map of [promises,projects]) for (const records of map.values()) records.sort(order);
   const promiseIds = [...promises.keys()].sort((a,b) => order(promises.get(a)[0],promises.get(b)[0]) || a-b).slice(0,CANDIDATES);
-  const projectPeople = [...alive.values()].filter(r => r.has_projects === true);
+  const checked = Array.isArray(w.scene)
+    ? new Set(w.scene.filter(x=>x?.projects?.length).map(x=>x.id)) : null;
+  const projectPeople = [...alive.values()].filter(r => r.has_projects === true && (!checked || checked.has(r.id)));
   const projectIds = projectPeople.sort((a,b) => {
     const x=projects.get(a.id)?.[0], y=projects.get(b.id)?.[0];
     return x && y ? order(x,y) || a.id-b.id : Boolean(y)-Boolean(x) || a.id-b.id;
@@ -207,34 +208,15 @@ function layer(s, records, loading, stale, groups) {
 }
 
 export function mountSceneLines(root) {
-  let snap=null, groups=[], stale=false, token='', records=new Map(), pending=new Set(), html='', disposed=false;
+  let snap=null, groups=[], stale=false, records=new Map(), html='', disposed=false;
   const refresh=() => {
     if (disposed || !snap || !root.isConnected) return;
     const s=sceneSignals(snap,eventsBuf.list);
-    const budget=Math.max(0,CANDIDATES*2 - pending.size - records.size);
-    const queue=state.run.active||stale?[]:s.request.filter(id=>!records.has(id)&&!pending.has(id)).slice(0,budget);
-    const loading=!stale&&(pending.size>0 || queue.length>0);
-    const next=layer(s,records,loading,stale,groups);
+    const next=layer(s,records,false,stale,groups);
     if (next!==html) {
       const focused=root.contains(document.activeElement)?document.activeElement.dataset.sceneKey:null;
       root.innerHTML=next; html=next;
       if (focused) focus(focused);
-    }
-    if (state.run.active) return;
-    for (const id of queue) {
-      pending.add(id);
-      const current=records;
-      api.resident(id).then(d=>{
-        if (disposed || current!==records) return;
-        // Keep only fields needed to establish/open the scene card. The rest is dossier-only.
-        records.set(id,valid(d,id,s.today)?{id:d.id,today:d.today,alive:d.alive,plans:d.plans,projects:d.projects}:null);
-      },()=>{
-        if (!disposed && current===records) records.set(id,null);
-      }).finally(()=>{
-        if (disposed || current!==records) return;
-        pending.delete(id);
-        refresh();
-      });
     }
   };
   function focus(key){
@@ -245,14 +227,16 @@ export function mountSceneLines(root) {
   return {
     set(w,{error=false}={}) {
       stale=Boolean(error);
-      const stamp=w ? `${w.seed}:${w.date}:${w.digest??w.now_minutes}` : '';
-      if (token!==stamp) { token=stamp; records=new Map(); pending=new Set(); }
+      // The live snapshot and its evidence travel together. Older servers
+      // simply get the overview, filters and event journal, never fake lines.
+      records = new Map((Array.isArray(w?.scene) ? w.scene : [])
+        .filter(row=>residentId(row?.id)).map(row=>[row.id, row]));
       snap=w;
       groups=w&&!stale ? groupsFor(w.residents) : [];
       refresh();
     },
     refresh,
     focus,
-    destroy(){disposed=true;records.clear();pending.clear();},
+    destroy(){disposed=true;records.clear();snap=null;},
   };
 }

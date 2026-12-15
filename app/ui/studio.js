@@ -1071,7 +1071,7 @@ function editor(data, key, saved) {
         persistedSequence = sequence;
         if (editSequence === sequence && !launching) {
           status.dataset.tone = 'saved';
-          status.textContent = 'Черновик сохранён';
+          status.textContent = 'Черновик сохранён на устройстве';
           status.title = 'На этом устройстве. Можно вернуться к списку миров.';
           playMotion('saved',status,[{opacity:.65},{opacity:1}],135);
         }
@@ -1476,7 +1476,7 @@ function editor(data, key, saved) {
       <div class="st-row tools"><div>${btn('card','Читать досье')}${admit?'':btn('network','Связи и бизнес')}</div>
       <div>${mini}${admit?'':btn('director','Режиссёр','st-director')}
         <details class="st-more"><summary aria-label="Ещё действия с жителем">Ещё</summary><div>
-          ${btn('copy','Дублировать') }${photos[p.id]?btn('clear','Убрать фото'):''}${btn('delete','Удалить из состава','danger')}
+          ${data.sandbase_ready ? btn('writer','✦ Тексты') : ''}${btn('copy','Дублировать')}${photos[p.id]?btn('clear','Убрать фото'):''}${btn('delete','Удалить из состава','danger')}
         </div></details>
       </div></div>
     </div>

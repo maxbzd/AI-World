@@ -52,6 +52,7 @@ def check(page, base, data):
     assert not page.request.get(api + 'settings').json()['sandbase_ready']
     page.goto(base + '/menu/#settings')
     el = page.locator
+    el('[data-section="#sandbase"]').click()
     el('#sandbase summary').click()
     expect(el('#sb-state')).to_have_text('Выключено')
     expect(el('#sb-check')).to_be_disabled()
@@ -69,7 +70,7 @@ def check(page, base, data):
     el('#top [data-go=new]').click()
     el('#nw-n').fill('10')
     el('#nw-go').click()
-    el('[data-do=writer]').wait_for()
+    el('[data-do=writer]').wait_for(state='attached')
     assert requests == [None]
     world = parse_qs(urlparse(page.url).query)['id'][0]
     endpoint = api + 'studio/' + world + '/sandbase'
@@ -84,10 +85,12 @@ def check(page, base, data):
     original = bio.input_value()
     el('[data-k=age]').fill('29')
     el('[data-k=real]').check()
+    el('.st-more summary').click()
     el('[data-do=writer]').click()
     expect(el('dialog textarea')).to_have_count(0)
     el('[data-tool=exit]').click()
     el('[data-k=real]').uncheck()
+    el('.st-more summary').click()
     el('[data-do=writer]').click()
     expect(el('dialog textarea')).to_have_value('')
     expect(el('dialog option')).to_have_count(5)
@@ -106,6 +109,7 @@ def check(page, base, data):
     expect(bio).to_have_value(original)
     assert requests == [None, payload, payload]
     page.goto(base + '/menu/#settings')
+    el('[data-section="#sandbase"]').click()
     el('#sandbase summary').click()
     el('#sb-clear').click()
     el('#sv').click()

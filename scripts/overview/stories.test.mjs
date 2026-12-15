@@ -92,18 +92,20 @@ test('неопубликованный проект не попадает в к�
 test('контраст текста, кнопок и индикатора фокуса относительно худшего фона',async()=>{
   const { readFile }=await import('node:fs/promises');
   const css=await readFile(new URL('../../viewer/app/pages/overview/overview.css',import.meta.url),'utf8');
-  function l(hex) {
-    assert.ok(css.includes(hex),hex);
+  const palette=await readFile(new URL('../../viewer/app/desktop.css',import.meta.url),'utf8');
+  function l(token) {
+    const hex = token.startsWith('--') ? palette.match(new RegExp(token+':\\s*(#[a-f0-9]{6})\\b','i'))?.[1] : token;
+    assert.ok(hex && css.includes(token),token);
     const rgb = hex.slice(1).match(/../g).map(x=>Number.parseInt(x,16)/255)
       .map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
     return .05+rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
   }
-  const bg=Math.max(...['#222930','#182735','#192532','#141d27','#1b2734','#30291e'].map(l));
-  assert.ok(l('#b3c0ce')/bg>=4.5);
-  assert.ok(l('#f1f6fc')/bg>=4.5);
-  assert.ok(l('#ffd188')/l('#23180a')>=4.5);
-  assert.ok(l('#f2f7ff')/l('#314861')>=4.5);
-  assert.ok(l('#ffd188')/bg>=3);
+  const bg=Math.max(...['#432d44','#2f273f','--bg-1','--bg-2','--bg-3','--bg-4'].map(l));
+  assert.ok(l('--text-3')/bg>=4.5);
+  assert.ok(l('--text')/bg>=4.5);
+  assert.ok(l('--accent')/l('#23180a')>=4.5);
+  assert.ok(l('#f2f7ff')/l('--bg-4')>=4.5);
+  assert.ok(l('--accent')/bg>=3);
 });
 
 test('в обзор попадает только первая фактическая продажа; не раскрывать покупателя и не подменять продавца', () => {

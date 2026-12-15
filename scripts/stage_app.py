@@ -14,7 +14,8 @@ shutil.copytree(root / "data", stage / "data", ignore=shutil.ignore_patterns("*.
 shutil.copytree(root / "viewer", stage / "viewer", ignore=shutil.ignore_patterns("node_modules", "*.pyc", "mock-server.mjs", "README.md"))
 shutil.copytree(root / "app" / "ui", stage / "menu")
 shutil.copy2(root / "providers.toml", stage / "providers.toml")
-shutil.copy2(root / "docs" / "README-RU.txt", stage / "ПРОЧТИ-МЕНЯ.txt")
+guide = "PREVIEW-26-RU.txt" if os.getenv("AIWORLD_PREVIEW") == "1" else "README-RU.txt"
+shutil.copy2(root / "docs" / guide, stage / "ПРОЧТИ-МЕНЯ.txt")
 print(f"staged {sum(1 for p in stage.rglob('*') if p.is_file())} files in {stage}")
 
 if zip_out:

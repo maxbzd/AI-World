@@ -83,6 +83,42 @@ pub fn format_time(t: i64) -> String {
     format!("{} {:02}:{:02}", st.date_string(), m / 60, m % 60)
 }
 
+/// R6 used to fetch several full dossiers every time a day changed. Give Scene
+/// only the current open, shared records it can verify against the same snapshot.
+/// Never include solo plans, biographies, observations, chats or draft history.
+fn scene_records(sim: &Sim) -> Vec<Value> {
+    use aiworld_core::projects::Status;
+    let w = &sim.world;
+    let today = w.now.date_string();
+    let from = w.now.plus_days(-6).date_string();
+    let alive = |id: u32| w.residents.get(&id).is_some_and(|r| r.alive);
+    let mut records = Vec::new();
+    for r in w.residents.values().filter(|r| r.alive) {
+        let plans: Vec<_> = w.agendas.get(&r.id).into_iter()
+            .flat_map(|a| &a.active)
+            .filter(|p| p.to.is_some_and(|id| id != r.id && alive(id)))
+            .map(|p| json!({"id":p.id, "to":p.to, "goal":p.goal, "next":p.next}))
+            .collect();
+        let latest = w.projects.for_member(r.id)
+            .filter(|p| p.status == Status::Active && p.updated >= from && p.updated <= today
+                && p.team.iter().copied().all(alive))
+            .max_by_key(|p| (&p.updated, p.id));
+        if plans.is_empty() && latest.is_none() {
+            continue;
+        }
+        let projects: Vec<_> = latest.into_iter().map(|p| {
+            let entries: Vec<_> = p.entries.iter().rev()
+                .find(|e| p.team.contains(&e.author) && e.date <= p.updated && !e.text.trim().is_empty())
+                .map(|e| json!({"date":e.date, "author":e.author, "text":e.text}))
+                .into_iter().collect();
+            json!({"id":p.id, "team":p.team, "status":p.status, "updated":p.updated,
+                   "title":p.title, "brief":p.brief, "entries":entries})
+        }).collect();
+        records.push(json!({"id":r.id, "today":today, "plans":plans, "projects":projects}));
+    }
+    records
+}
+
 pub fn snapshot(sim: &Sim) -> Value {
     let w = &sim.world;
     let districts: Vec<Value> = sim.pack.world.district.iter().map(|d| json!({"id": d.id, "name": d.name})).collect();
@@ -177,6 +213,7 @@ pub fn snapshot(sim: &Sim) -> Value {
         "residents": residents,
         "businesses": businesses,
         "posts": posts,
+        "scene": scene_records(sim),
     })
 }
 
@@ -377,4 +414,34 @@ pub fn usage(sim: &Sim) -> Value {
         "decision_limit":sim.decision_limit, "asked_ahead": made,
         "asked_ahead_used": used,
     })
+}
+
+#[cfg(test)]
+mod scene_tests {
+    use super::*;
+    use aiworld_core::agenda::Plan;
+
+    #[test]
+    fn scene_is_a_projection_of_current_shared_plans_only() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019");
+        let brain = Brain::new(Box::new(aiworld_core::mock::MockMind), CacheMode::Record);
+        let mut sim = Sim::create(Path::new(":memory:"), Pack::load(&path).unwrap(), 26, 3, brain).unwrap();
+        let plan = |id, to, goal: &str| Plan {
+            id, to, goal: goal.to_owned(), next: "Встретиться".into(), steps: 0,
+            date: "2019-01-02".into(), due: SimTime(1440),
+        };
+        sim.world.agendas.entry(1).or_default().active = vec![
+            plan(1, None, "Личная цель"),
+            plan(2, Some(2), "Общее дело"),
+            plan(3, Some(3), "Закрытая линия"),
+        ];
+        sim.world.residents.get_mut(&3).unwrap().alive = false;
+        let before = sim.world.digest();
+        assert_eq!(snapshot(&sim)["scene"], json!([{
+            "id":1, "today":"2019-01-01", "plans":[
+                {"id":2, "to":2, "goal":"Общее дело", "next":"Встретиться"}
+            ], "projects":[]
+        }]));
+        assert_eq!(sim.world.digest(), before);
+    }
 }

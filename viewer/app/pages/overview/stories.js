@@ -44,6 +44,12 @@ function fromNews(i) {
   };
 }
 
+// The collapsed R6 ledger must not reintroduce a future or private headline.
+export function archiveNews(w,feed) {
+  if (!matches(w,feed) || !validDay(w.date)) return [];
+  return feed.items.filter(i=>fromNews(i) && validDay(i.date) && i.date<=w.date);
+}
+
 function fromPublication(p) {
   if (!p || (p.stage != null && p.stage !== 'published') || !idOK(p.id) || !idOK(p.owner) || !nonempty(p.title) ||
       !nonempty(p.need) || !validDay(p.created) || p.created > p.published ||

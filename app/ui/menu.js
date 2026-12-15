@@ -240,7 +240,7 @@ async function home(host) {
     <nav class="menu" id="entry" aria-label="Главное меню">${menu}</nav>
     ${w && !w.running ? '<button class="link" id="h-close">Закрыть мир</button>' : ''}</div>
     <div class="side-cards">${cards.join('')}</div></section>
-    <div class="title-foot"><span>AI World · ${esc(ST.version)}</span><button class="link" id="bg-sw" title="Сменить фон меню">Сменить фон</button></div>
+    <div class="title-foot"><span>AI World${ST.preview ? ' Preview' : ''} · ${esc(ST.version)}</span><button class="link" id="bg-sw" title="Сменить фон меню">Сменить фон</button></div>
     <div class="hint"><kbd>↑</kbd> <kbd>↓</kbd> Выбрать　 <kbd>Enter</kbd> Открыть</div>`;
   $('#bg-sw').onclick = () => { try { localStorage.setItem('aw-bg', backdrop() === '2' ? '1' : '2'); } catch { toast('Сохранение фона недоступно.'); } applyBg(); };
   $('.menu button')?.focus({ preventScroll: true });

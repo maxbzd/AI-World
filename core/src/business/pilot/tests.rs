@@ -557,6 +557,34 @@ impl Drop for Folder {
 }
 
 #[test]
+fn saved_replay_rejects_a_second_receipt_and_a_one_cent_change() {
+    let dir = Folder::new("tampered-sale");
+    let mut s = prepared(19001);
+    let terms = launch(&mut s);
+    s.city_pilot(1, buy(&terms, 3)).unwrap();
+    for (case, sql) in [
+        ("duplicate", "INSERT INTO events(t,kind,subject,payload)
+            SELECT t,kind,subject,payload FROM events ORDER BY seq DESC LIMIT 1"),
+        ("cent", "UPDATE events SET payload=json_set(payload,'$.effects[1][1].amount',
+            json_extract(payload,'$.effects[1][1].amount')-1)
+            WHERE seq=(SELECT max(seq) FROM events)"),
+    ] {
+        let copy = dir.0.join(format!("{case}.db"));
+        s.fork(&copy, None).unwrap();
+        let clean = Sim::open_saved(&copy, pack(), brain()).unwrap();
+        assert_eq!(clean.world.digest(), s.world.digest());
+        drop(clean);
+        let db = rusqlite::Connection::open(&copy).unwrap();
+        assert_eq!(db.execute(sql, []).unwrap(), 1);
+        drop(db);
+        let err = Sim::open_saved(&copy, pack(), brain())
+            .err()
+            .expect("corrupt receipt accepted");
+        assert!(err.to_string().contains("квитанции"), "{case}: {err:#}");
+    }
+}
+
+#[test]
 fn old_and_new_log_replay_and_export_for_browser() {
     let dir = Folder::new("roundtrip");
     let mut s = prepared(19001);

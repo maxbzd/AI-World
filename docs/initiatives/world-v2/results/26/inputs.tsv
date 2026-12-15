@@ -16,3 +16,5 @@ task	pr	commit	branch
 27	31	327923d6617612d777cbfef207b0e06b3f8c387a	ai/world-v3-27-occupations
 31	32	f0e45337b0cb255b3bf76d95d672128835eba012	ai/world-v3-31-generations
 28	33	4f794b15bb084bb7467031a09553b6fdce9274a4	ai/world-v3-28-actions
+26	R6	2c63f4131a1382f78600ad9b131e31483b24104f	release/desktop-r5-preview
+26	reference	7dbb49766cd876d3986bcffced7169d47c33cd44	design/desktop-prototype

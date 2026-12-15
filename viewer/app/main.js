@@ -146,7 +146,7 @@ function init() {
   showPage();
   boot().catch(e => console.warn('[boot]', e));
   // подгрузка остальных ресурсов в фоне, чтобы палитра и счётчики были готовы
-  setTimeout(() => { R.exchange.ensure(); R.news.ensure(); }, 400);
+  setTimeout(() => { R.exchange.ensure(); if (!R.news.error) R.news.ensure(); }, 400);
   window.__aiw = { R, state, route, go, openResident, openCompany, toggleSidebar, PAGES };
 }
 init();

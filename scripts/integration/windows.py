@@ -93,7 +93,15 @@ def test_world(exe, scratch, portable, saved=None):
                 page.locator('[data-a="play"]').first.click()
                 page.wait_for_url(lambda u: "/menu" not in u)
                 page.goto(url + "/#/overview")
+                page.locator("body.desktop-play .scene-brief [data-scene-lines]").wait_for()
                 page.locator("#ov-body[data-date] .ov-lead").wait_for()
+                assert page.locator("[data-scene-head]").inner_text().startswith("Сцена")
+                page.locator("#ov-choose").click()
+                page.locator("#ov-query").fill("#1")
+                page.locator("[data-pick]").check()
+                page.locator("#ov-apply").click()
+                page.locator(".ov-watch [data-person='1']").wait_for()
+                page.locator("[data-scene-head]").scroll_into_view_if_needed()
                 page.screenshot(path=str(DIST / ("preview-portable.jpg" if portable
                                                  else "preview-installed.jpg")), quality=85)
                 assert not errors, errors
@@ -117,6 +125,13 @@ def main():
             z.extractall(root / "portable")
         portable, = (root / "portable").glob("*/AIWorld.exe")
         assert (portable.parent / "portable.flag").is_file()
+        resources = [
+            "menu/overture.js", "menu/studio-cast.css", "menu/studio-voice.js",
+            "viewer/app/desktop.css", "viewer/app/pages/scene-lines.js",
+            "viewer/app/pages/chronicle.js", "ПРОЧТИ-МЕНЯ.txt",
+        ]
+        for name in resources:
+            assert (portable.parent / name).read_bytes() == (Path("stage") / name).read_bytes()
         saved = test_world(portable, scratch, True)
         test_world(portable, scratch, True, saved)
         dest = root / "installed"
@@ -128,6 +143,8 @@ def main():
                             f"/LOG={root / phase}.log"], check=True, timeout=300)
             assert exe.read_bytes() == portable.read_bytes()
             assert not (dest / "portable.flag").exists()
+            for name in resources:
+                assert (dest / name).read_bytes() == (portable.parent / name).read_bytes()
             saved = test_world(exe, scratch, False, saved)
             print(phase, "OK")
         subprocess.run([str(dest / "unins000.exe"), "/VERYSILENT", "/NORESTART",

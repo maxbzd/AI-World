@@ -1,3 +1,4 @@
+import { archiveNews } from './overview/stories.js';
 import mountChronicle from './chronicle.js';
 import { mountPopulation } from '../ui/population.js';
 import { mountSceneLines } from './scene-lines.js';
@@ -101,7 +102,7 @@ export default function mount(host) {
   page.watch([R.world, R.stats, R.exchange, R.news], render);
   page.watch(['events'], () => { if (act) act.update({ data: activityData() }); stage.refresh(); });
   page.cleanup(bus.on('run', ()=>stage.refresh()));
-  R.world.ensure(); R.stats.ensure(); R.exchange.ensure(); R.news.ensure();
+  R.stats.ensure(); R.exchange.ensure();
 
   function render() {
     destroyCharts();
@@ -118,7 +119,7 @@ export default function mount(host) {
     const rich = [...w.residents].filter(r => r.alive !== false).sort((a, b) => b.net_worth_uah - a.net_worth_uah).slice(0, 5);
     const topV = rich[0]?.net_worth_uah || 1;
     const seenIds = new Set();
-    const items = (nw?.items||[]).filter(i=>{
+    const items = archiveNews(w,nw).filter(i=>{
       if (i.id == null) return true;
       const key=String(i.id);
       if (seenIds.has(key)) return false;
