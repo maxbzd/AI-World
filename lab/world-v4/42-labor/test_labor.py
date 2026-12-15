@@ -209,6 +209,9 @@ class Offers(unittest.TestCase):
     def test_loss_recorded(self):
         r = market(workshop(seed=537), "A", weeks=4)
         self.assertEqual((r["lost"], r["separations"], r["receipts"]), (1, 1, 1))
+        keep = market(workshop(seed=537), "A", desks=[], weeks=4)
+        self.assertEqual((r["lost_weeks"], r["net"], keep["net"]), (3, 221375, 402500))
+        self.assertLess(r["net"], keep["net"])
 
     def test_specialty_on_existing_team(self):
         data = line_test()
