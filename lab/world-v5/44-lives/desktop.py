@@ -48,8 +48,8 @@ def probe(exe, user):
         call("/app/api/worlds",dict(name="Quick44",seed=44001,residents=120,studio=False))
         residents=call("/api/world")["residents"]
         assert any(p.get("occupation") for p in residents)
-        assert len({p["city"] for p in residents})==1
-        print("Quick: original city, 120 residents,",sum(bool(p.get("occupation")) for p in residents),"specialties")
+        assert len({p["city"] for p in residents}) >= 6
+        print("Quick: multi-city, 120 residents,",sum(bool(p.get("occupation")) for p in residents),"specialties")
         call("/app/api/world/close",{})
         wid=call("/app/api/worlds",dict(name="Cast44",seed=44002,residents=18,studio=True))["id"]
         route=f"/app/api/studio/{wid}/"

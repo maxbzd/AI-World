@@ -73,11 +73,9 @@ pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64
         }
         let pack = Pack::load(&d2.join("pack"))?;
         let brain = Brain::new(Box::new(MockMind), CacheMode::Record);
-        let sim = if studio {
-            Sim::create_studio(&d2.join("world.db"), pack, seed, residents, brain)?
-        } else {
-            Sim::create_random(&d2.join("world.db"), pack, seed, residents, brain)?
-        };
+        // Both desktop paths draw the same multi-city roster with specializations.
+        // Only Studio delays the start until the player confirms the cast.
+        let sim = Sim::create_studio(&d2.join("world.db"), pack, seed, residents, brain)?;
         if studio { sim.store.meta_set("studio", "pending")?; }
         drop(sim);
         Ok(())

@@ -442,12 +442,8 @@ impl Sim {
     /// Mix specializations into desktop casts without changing old saves or lab scenarios.
     /// Jobs still inherit the local base salary; the specialization sets practice and schedule.
     pub(crate) fn studio_birth(&self, id: u32) -> Event {
-        self.random_birth(id, true)
-    }
-
-    pub(crate) fn random_birth(&self, id: u32, spread: bool) -> Event {
         use crate::rng::Rng;
-        let mut event = self.generate_resident_in(id, spread);
+        let mut event = self.generate_resident_in(id, true);
         if let Event::Born {
             profession: Some(p),
             occupation,

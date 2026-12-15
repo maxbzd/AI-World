@@ -18,7 +18,26 @@ fn pack() -> Pack {
     Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap()
 }
 fn sim() -> Sim {
-    Sim::create_random(":memory:".as_ref(), pack(), 44001, 6, brain()).unwrap()
+    // Keep the contact fixtures local; ordinary desktop generation must not do this.
+    let mut single_city = pack();
+    single_city.start_cities.clear();
+    Sim::create_studio(":memory:".as_ref(), single_city, 44001, 6, brain()).unwrap()
+}
+
+#[test]
+fn desktop_specialization_preserves_the_original_starting_cities() {
+    let a = Sim::create(":memory:".as_ref(), pack(), 44001, 120, brain()).unwrap();
+    let b = Sim::create_studio(":memory:".as_ref(), pack(), 44001, 120, brain()).unwrap();
+    let mut cities = std::collections::BTreeSet::new();
+    for (id, r) in &a.world.residents {
+        let changed = &b.world.residents[id];
+        assert_eq!(r.city, changed.city);
+        assert_eq!(r.name, changed.name);
+        assert_eq!(r.district, changed.district);
+        cities.insert(&r.city);
+    }
+    assert!(cities.len() >= 6);
+    assert!(b.world.residents.values().any(|r| r.occupation.is_some()));
 }
 fn add(s: &mut Sim, key: &str) -> u32 {
     let mut f = s.studio_random_founder(31);
