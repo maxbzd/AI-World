@@ -61,6 +61,7 @@ fn take(iter: impl IntoIterator<Item = Option<Card>>) -> Context {
 fn rank(q: Query, c: Card) -> (u8, SimTime, usize) {
     let relevant = c.key == Some(q.key);
     let score = match c.kind {
+        Kind::ReviewBlocked if q.active && c.pause_review(q.key, q.now) => 10,
         Kind::Closed if !q.active && c.key.is_some_and(|k| k.0 == q.key.0) => 10,
         Kind::Closed | Kind::Attempt(_) if relevant => 9,
         Kind::Unscoped if q.peer == Some(c.from) => 6,
@@ -156,6 +157,14 @@ pub fn decide(q: Query, ctx: Context) -> Decision {
         .filter(|c| c.at <= q.now && (c.key == Some(q.key) || c.kind == Kind::Unscoped))
         .collect::<Vec<_>>();
     cards.sort_unstable_by_key(|c| std::cmp::Reverse((c.at, c.local)));
+    // A quota can reject a real review. Preserve the earlier outcome and
+    // suspend retries until a later day, even across reload.
+    if cards
+        .iter()
+        .any(|c| c.from == q.me && c.pause_review(q.key, q.now))
+    {
+        return Wait;
+    }
     for c in &cards {
         if c.from == q.me
             && let Kind::Attempt(result) = c.kind

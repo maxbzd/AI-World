@@ -319,3 +319,42 @@ fn personal_evidence_says_nothing_about_a_strangers_health_or_plans() -> Result<
     );
     Ok(())
 }
+
+#[test]
+fn failed_review_does_not_loop_across_restarts_or_erase_a_receipt() -> Result<()> {
+    let (tmp, mut s) = setup(Case::Confirmed)?;
+    let p = suggest(&s, 1, 1)?.0;
+    assert_eq!(p.decision, Go);
+    assert!(apply(&mut s, p)?.unwrap().ok);
+    let result = suggest(&s, 1, 1)?.0;
+    assert!(matches!(
+        result.decision,
+        Settle(Outcome::Met | Outcome::Missed)
+    ));
+    for msg in [
+        "Музыкальный клуб",
+        "Книжное собрание",
+        "Рабочие задачи",
+        "Утренние маршруты",
+    ] {
+        say(&mut s, 1, 2, msg)?;
+    }
+    let blocked = apply(&mut s, result)?.unwrap();
+    assert!(
+        !blocked.ok && blocked.note.contains("several times"),
+        "{}",
+        blocked.note
+    );
+    let mut s = stage::reload(s, &tmp.db())?;
+    let counts = s.store.event_counts()?;
+    assert!(apply(&mut s, result)?.is_none());
+    assert_eq!(counts, s.store.event_counts()?);
+    assert_eq!(suggest(&s, 1, 1)?.0.decision, Wait);
+    let next = s.world.now.plus_days(1);
+    clock(&mut s, next)?;
+    let fresh = suggest(&s, 1, 1)?.0;
+    assert_eq!(fresh.decision, result.decision);
+    assert!(apply(&mut s, fresh)?.unwrap().ok);
+    assert_eq!(suggest(&s, 1, 1)?.0.decision, Stop);
+    Ok(())
+}

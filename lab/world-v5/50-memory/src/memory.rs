@@ -36,6 +36,7 @@ pub enum Kind {
     Open,
     Changed,
     Closed,
+    ReviewBlocked,
     Ill,
     Recovered,
     Unscoped,
@@ -53,6 +54,16 @@ pub struct Card {
     pub from: u32,
     pub key: Option<Key>,
     pub kind: Kind,
+}
+
+impl Card {
+    pub fn pause_review(self, key: Key, now: SimTime) -> bool {
+        use aiworld_core::time::MIN_PER_DAY;
+        self.key == Some(key)
+            && self.kind == Kind::ReviewBlocked
+            && self.at <= now
+            && self.at.0.div_euclid(MIN_PER_DAY) == now.0.div_euclid(MIN_PER_DAY)
+    }
 }
 
 // Explicit lab convention, not a universal language model. One exact sentence.
@@ -228,6 +239,15 @@ fn project(log: &[(SimTime, Event)], me: u32, now: SimTime, labels: bool) -> Pro
                                 (Some(p.key), Kind::Closed)
                             }
                         }
+                        Primitive::Review { id, .. } if !a.ok => match live.get(id) {
+                            Some(p)
+                                if p.at <= t
+                                    && intent == &format!("Шаг {}.{}", p.key.0, p.key.1) =>
+                            {
+                                (Some(p.key), Kind::ReviewBlocked)
+                            }
+                            _ => (None, Kind::Other),
+                        },
                         _ => live
                             .values()
                             .find_map(|&p| {

@@ -52,6 +52,9 @@ pub fn apply(s: &mut Sim, proposal: Proposal) -> Result<Option<ResolvedAction>> 
     }
     let evidence = memory::read(&s.store.load_events()?, me, at);
     let relevant = || evidence.cards.iter().filter(|c| c.key == Some(q.key));
+    if relevant().any(|c| c.from == me && c.pause_review(q.key, at)) {
+        return Ok(None);
+    }
     let prior = relevant().find_map(|c| match c.kind {
         Kind::Attempt(outcome) if c.from == me => Some(outcome),
         _ => None,
