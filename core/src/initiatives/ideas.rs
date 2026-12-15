@@ -3,6 +3,9 @@
 use super::{Action, Card, Stage, Track, life};
 use crate::{mind::ResidentView, rng::Rng};
 
+#[path = "workshop.rs"]
+pub mod workshop;
+
 #[derive(Clone, Copy, PartialEq)]
 enum Motif {
     Map,
