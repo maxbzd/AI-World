@@ -71,6 +71,8 @@ def build(out):
             [
                 "cargo",
                 "build",
+                "--config",
+                "profile.release.package.aiworld-core.codegen-units=128",
                 "--locked",
                 "--offline",
                 "--release",

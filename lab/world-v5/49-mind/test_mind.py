@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import patch
 
+from audit import gates
 from cases import holdout, challenge
 from receipt import outcome, compact
 from local import Local
@@ -117,6 +118,15 @@ class Tests(unittest.TestCase):
         for case in holdout():
             if case.name.startswith("P07"):
                 self.assertEqual(case.card["job"], "teacher")
+
+    def test_no_bonus_for_silence_or_loss_of_variety(self):
+        reference = dict(single=5, pairs=2, active=60, executed=50, unknown=0, variety=[0.5, 0.8])
+        bad = reference | dict(active=0, executed=0, single=8, variety=[0.45, 0.5])
+        result = gates({"A": reference, "B": bad}, "B")
+        for field in ("single_10pp", "executability", "variety"):
+            self.assertFalse(result[field])
+        good = reference | dict(single=9)
+        self.assertTrue(all(gates({"A": reference, "E": good}, "E").values()))
 
     def test_real_fork(self):
         self.assertEqual(decide("D", facts(energy=4), fixture("work"))["code"], "sleep")

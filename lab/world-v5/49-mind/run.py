@@ -99,6 +99,9 @@ class Engine:
         if case:
             if len(log) != 1:
                 raise ValueError("not exactly one decision")
+            expected_source = "mock-v1" if log[0]["code"] == "stock" else "lab49-" + mode
+            if out["source"] != expected_source:
+                raise ValueError("mind source mismatch")
             return dict(
                 common, card=case.card, name=case.name, **evidence(case, out, log[0]["code"])
             )
@@ -116,6 +119,10 @@ def exercise(engine):
         s = engine.trial("probe", empty.seed, empty, 0, None, word)
         if s["minutes"] or s["cents"] or s["attempted"] or s["passed"]:
             raise ValueError("pause was executed or given credit")
+    paid = list(development())[1]
+    earned = engine.trial("probe", paid.seed, paid, 0, None, "work")
+    if not earned["passed"] or earned["minutes"] != 90 or earned["cents"] <= 0:
+        raise ValueError("extra work not reconciled")
     combo = engine.trial("probe", empty.seed, empty, 0, None, "rest+exercise")
     if not combo["executed"] or combo["minutes"] != 120:
         raise ValueError("self-composed proposal did not spend two hours")
@@ -158,7 +165,10 @@ def main():
         engine = Engine(binary.resolve(), folder)
         stack.callback(engine.close)
         exercise(engine)
-        print("Stock vs unchanged CLI x2; decline, defer, invalid, two steps OK", flush=True)
+        print(
+            "Stock vs unchanged CLI x2; decline, defer, invalid, paid work, two steps OK",
+            flush=True,
+        )
         modes = "AE"
         meta = {"dev": args.dev, "challenge": args.challenge, "model": None, "source": "control"}
         infer = None

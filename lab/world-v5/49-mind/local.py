@@ -7,6 +7,7 @@ import os
 import secrets
 import socket
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -30,47 +31,50 @@ class Local:
             self.port = s.getsockname()[1]
         self.key = secrets.token_hex(24)
         env = {k: v for k, v in os.environ.items() if not k.startswith(("LLAMA_", "HF_"))}
-        self.proc = subprocess.Popen(
-            [
-                str(binary.resolve()),
-                "-m",
-                str(model.resolve()),
-                "--offline",
-                "--host",
-                "127.0.0.1",
-                "--port",
-                str(self.port),
-                "--api-key",
-                self.key,
-                "--no-webui",
-                "-ngl",
-                "0",
-                "-np",
-                "1",
-                "-c",
-                "1024",
-                "-t",
-                str(threads),
-                "-tb",
-                str(threads),
-            ],
-            env=env,
-            stdout=log,
-            stderr=log,
-        )
-        try:
-            end = time.monotonic() + 120
-            while self.proc.poll() is None and time.monotonic() < end:
-                try:
-                    if self.query("GET", "/health").get("status") == "ok":
-                        return
-                except (OSError, ValueError, http.client.HTTPException):
-                    pass
-                time.sleep(0.1)
-            raise RuntimeError("local server did not start")
-        except BaseException:
-            self.close()
-            raise
+        with tempfile.TemporaryDirectory() as private:
+            auth = Path(private) / "access"
+            auth.write_text(self.key + "\n", encoding="ascii")
+            self.proc = subprocess.Popen(
+                [
+                    str(binary.resolve()),
+                    "-m",
+                    str(model.resolve()),
+                    "--offline",
+                    "--host",
+                    "127.0.0.1",
+                    "--port",
+                    str(self.port),
+                    "--api-key-file",
+                    str(auth),
+                    "--no-webui",
+                    "-ngl",
+                    "0",
+                    "-np",
+                    "1",
+                    "-c",
+                    "1024",
+                    "-t",
+                    str(threads),
+                    "-tb",
+                    str(threads),
+                ],
+                env=env,
+                stdout=log,
+                stderr=log,
+            )
+            try:
+                end = time.monotonic() + 120
+                while self.proc.poll() is None and time.monotonic() < end:
+                    try:
+                        if self.query("GET", "/health").get("status") == "ok":
+                            return
+                    except (OSError, ValueError, http.client.HTTPException):
+                        pass
+                    time.sleep(0.1)
+                raise RuntimeError("local server did not start")
+            except BaseException:
+                self.close()
+                raise
 
     def close(self):
         self.proc.terminate()
