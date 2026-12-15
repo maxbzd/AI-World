@@ -1,5 +1,6 @@
 //! Optional, conservative extraction. Only recognise a small, visible language
 //! of literal facts. Never use a number just because it was the last one.
+mod intent;
 use super::*;
 use serde_json::Map;
 
@@ -23,6 +24,7 @@ pub(crate) fn dispute(e: anyhow::Error) -> anyhow::Error {
 pub(crate) struct Facts {
     given: Map<String, Value>,
     schedule: Option<String>,
+    intent: intent::Intent,
 }
 
 const AGE: &str = "Укажите один возраст целым числом от 0 до 120, например «Возраст: 46».";
@@ -207,7 +209,10 @@ impl Facts {
     }
 
     pub(crate) fn parse(message: &str) -> Result<Self> {
-        let mut f = Self::default();
+        let mut f = Self {
+            intent: intent::Intent::parse(message),
+            ..Default::default()
+        };
         let message = message.trim();
         let raw = words(message);
         let fx = foreign(&raw);
@@ -590,6 +595,7 @@ impl Facts {
             given.push("occupation.schedule");
         }
         result["facts"] = json!(given);
+        result["attention"] = json!(self.attention(&result["person"]));
     }
 }
 

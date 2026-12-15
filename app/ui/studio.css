@@ -916,3 +916,13 @@
   display: flex; flex-direction: row; gap: 8px; margin-block: 3px 8px;
   align-items: baseline; font-size: 13px; font-weight: 400;
 }
+#studio .st-dispute { color: var(--cast-gold, #ffd197); }
+#studio aside.st-dispute {
+  border: 1px solid currentColor; border-radius: 10px; padding: 12px;
+  margin: 12px 0; overflow-wrap: anywhere;
+}
+#studio aside.st-dispute .studio-fill { flex-direction: row; }
+#studio aside.st-dispute blockquote {
+  max-height: 8rem; overflow: auto; margin: 0 0 10px; padding-left: 12px;
+  border-left: 2px solid currentColor; line-height: 1.5;
+}

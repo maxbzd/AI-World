@@ -1831,10 +1831,11 @@ function editor(data, key, saved) {
   function createDraft(random = false) {
     if (people.length >= cap) return inform('Достигнут предел: ' + cap);
     let proposed = null, message = description, note = '', history = [], calls = '';
-    let verify = false, origins = null;
+    let verify = false, origins = null, attention = [];
     function origin(k) {
       if (!origins) return '';
       const value = read(proposed, k);
+      if (attention.some(item => item.path === k)) return '<small class="st-origin st-dispute">Проверьте расхождение</small>';
       const label = origins.includes(k) ? 'Из описания' :
         k === 'occupation' && origins.includes('occupation.schedule') ? 'График из описания · навык модели' :
         k === 'wage' && (!proposed.profession || proposed.occupation?.schedule === 'freelance') ? 'Правила игры' :
@@ -1857,6 +1858,7 @@ function editor(data, key, saved) {
       <p role="status" class="st-draft-note">${esc(note)}</p><small>${esc(calls)}</small>
       ${proposed ? `<article><strong>${esc(proposed.name)}</strong><p>${esc(proposed.age)} лет · ${esc(jobLabel(proposed))} · ${esc(cityName(proposed.city))}</p></article>
       ${origins ? `<p class="st-fact-review">Сверено с описанием: ${origins.map(k => k === 'occupation.schedule' ? 'График' : esc(title(k))).join(' · ') || 'нет явных полей'}. Сравните остальные детали и биографию с вашим замыслом.</p>` : ''}
+      ${attention.length ? `<aside class="st-dispute" role="alert"><strong>Возможное расхождение</strong>${attention.map(item => `<p><b>${esc(item.label)}</b>: ${esc(item.reason)}.</p><blockquote>${display(item.path, read(proposed,item.path))}</blockquote>`).join('')}<label class="studio-fill"><input type="checkbox" data-agree> Я проверил эти поля и согласен с предложением</label></aside>` : ''}
       <div class="st-preview">${Object.entries(sections(proposed)).map(([group, paths], i) => `<details ${i === 0 ? 'open' : ''}><summary>${esc(group)}</summary>
         ${paths.filter(k => k !== 'real').map(k => `<div><b>${esc(title(k))}</b>${origin(k)}<p>${display(k, read(proposed,k))}</p></div>`).join('')}</details>`).join('')}</div>
       ${command('draft-add', 'Добавить в состав', 'gold')} ${command('draft-discard', 'Отклонить')}` : ''}
@@ -1866,6 +1868,7 @@ function editor(data, key, saved) {
         return view();
       }
       if (action === 'draft-add') {
+        if (attention.length && !q('[data-agree]')?.checked) throw Error('Проверьте спорные поля в предпросмотре.');
         if (!proposed || next !== number || people.length >= cap || byId(proposed.id))
           throw Error('Состав изменился. Откройте новый черновик.');
         const x = structuredClone(proposed);
@@ -1890,7 +1893,7 @@ function editor(data, key, saved) {
       if (!route) return;
       cancelVoice();
       q('.studio-voice').hidden = true;
-      for (const el of panel.querySelectorAll('[data-model], [data-fill], [data-verified]')) el.disabled = true;
+      for (const el of panel.querySelectorAll('[data-model], [data-fill], [data-verified], [data-agree]')) el.disabled = true;
       // A revised or failed request must not leave an older candidate applicable.
       proposed = null;
       q('[data-tool=draft-add]')?.setAttribute('disabled','');
@@ -1911,6 +1914,7 @@ function editor(data, key, saved) {
         calls = usage(result);
         proposed = result.person;
         origins = result.facts || null;
+        attention = result.attention || [];
         view();
         if (proposed) {
           const note = q('.st-draft-note');
@@ -1938,6 +1942,12 @@ function editor(data, key, saved) {
         invalidate();
         save();
       };
+      const agree = q('[data-agree]');
+      if (agree) {
+        const add = q('[data-tool=draft-add]');
+        add.disabled = true;
+        agree.onchange = () => { add.disabled = !proposed || !agree.checked; };
+      }
       const check = q('[data-verified]');
       if (check) check.onchange = () => {
         verify = check.checked;

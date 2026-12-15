@@ -102,6 +102,27 @@ def browser(app, writer, folder):
         submit.click()
         expect(panel.locator(".st-draft-note")).to_contain_text("разные значения")
         assert not add.count() and not app.model.sent
+        def disputed(payload):
+            row=writer(payload)
+            block=row["person"]["portrait"]
+            block["biography"]="Марта Зарічна, 36 лет, слушает шум города. "+block["biography"]
+            return response(row)
+        app.model.reply=disputed
+        desc.fill(MESSAGE)
+        submit.click()
+        agree=panel.locator("[data-agree]")
+        expect(agree).to_be_visible()
+        expect(panel.locator("aside.st-dispute")).to_contain_text("возраст в тексте")
+        expect(add).to_be_disabled()
+        shot("dispute")
+        agree.check()
+        expect(add).to_be_enabled()
+        desc.fill(MESSAGE+" Любит прогулки.")
+        agree.uncheck()
+        agree.check()
+        expect(add).to_be_disabled()
+        panel.locator("[data-tool=draft-discard]").click()
+        app.model.reply=lambda p:response(writer(p))
         desc.fill(MESSAGE)
         submit.click()
         expect(add).to_be_enabled()
@@ -123,7 +144,7 @@ def browser(app, writer, folder):
         box.check()
         submit.click()
         expect(add).to_be_enabled()
-        assert len(app.model.sent)==3,len(app.model.sent)
+        assert len(app.model.sent)==4,len(app.model.sent)
         add.click()
         age=page.locator("[data-k=age][type=number]")
         bio=page.locator('[data-k="portrait.biography"]')
@@ -143,7 +164,7 @@ def browser(app, writer, folder):
             expect(page.locator(".st-diff b")).to_have_count(1)
             expect(page.locator(".st-diff")).to_contain_text("46")
             expect(age).to_have_value("29")
-            assert len(app.model.sent)==3,len(app.model.sent)
+            assert len(app.model.sent)==4,len(app.model.sent)
         ask_age()
         page.wait_for_function("document.querySelector('.st-bar [role=status]')?.textContent.includes('на устройстве')")
         shot("age")
@@ -174,8 +195,8 @@ def browser(app, writer, folder):
         assert saved["work"]["profession"]==TITLE and saved["work"]["wage_uah"]==3400
         assert saved["work"]["occupation"]==dict(field="music",schedule="part_time")
         assert len(fetch(app,"world")["residents"])==6
-        assert not errors and len(app.model.sent)==3, (errors,len(app.model.sent))
-        print("Chromium",chromium.version,"preview, decline, invalidate, add, age correction, reject, undo, reload, confirm",flush=True)
+        assert not errors and len(app.model.sent)==4, (errors,len(app.model.sent))
+        print("Chromium",chromium.version,"preview, disputed biography, decline, invalidate, add, age correction, reject, undo, reload, confirm",flush=True)
         chromium.close()
         return saved
 
