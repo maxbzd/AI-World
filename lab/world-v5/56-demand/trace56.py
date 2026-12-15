@@ -36,6 +36,12 @@ class Point:
                 and self.minute < other.minute)
 
 
+@dataclass(frozen=True)
+class Death:
+    point: Point
+    who: int
+
+
 @dataclass
 class Step:
     point: Point
@@ -82,13 +88,17 @@ def read(path, seed):
             if kind == "born" and t == 0:
                 roster.update(payload.encode() + b"\n")
                 born.add(event["id"])
+            require(kind != "god", "intervention")
+            if kind == "died":
+                require(event["id"] == subject, f"deceased {seq}")
+                steps.append(Death(Point(seq, 0, t), subject))
             if kind == "action_resolved":
                 require(event["id"] == subject, f"actor {seq}")
                 for index, action in enumerate(event["actions"]):
                     steps.append(Step(Point(seq, index, t), subject, action))
     require(len(born) == PEOPLE and steps, "missing roster or actions")
     return dict(seed=seed, roster=roster.hexdigest(), events=last,
-                primitives=len(steps), journal=digest.hexdigest()), steps
+                primitives=sum(isinstance(s, Step) for s in steps), journal=digest.hexdigest()), steps
 
 
 @contextmanager
@@ -117,6 +127,6 @@ if __name__ == "__main__":
     pilot, actions = play(Path(sys.argv[1]), PILOT)
     print(json.dumps(pilot))
     for step in actions:
-        if step.p["kind"] == "society" and step.p["op"] in {
+        if isinstance(step, Step) and step.p["kind"] == "society" and step.p["op"] in {
                 "offer", "counter", "deliver", "pay", "accept", "cancel", "revise"}:
             print(step.point, step.who, step.p["op"], step.cash, step.action["ok"])
