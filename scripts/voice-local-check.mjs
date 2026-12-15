@@ -63,3 +63,20 @@ test('world revision mismatch never touches the editor or a transcription route'
   assert(!await lib.currentWorld('a','y'));
   assert(!await lib.currentWorld('b','x'));
 });
+
+test('missing context and cancelled revision reads cannot approve a transcript', async () => {
+  const state = {world_id:'a', digest:'x'};
+  const controller = new AbortController();
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    return {ok:true, json:async()=>state};
+  };
+  assert(!await lib.currentWorld('', '', controller.signal));
+  assert.equal(calls, 0);
+  const pending = lib.currentWorld('a', 'x', controller.signal);
+  controller.abort();
+  assert(!await pending);
+  assert(!await lib.currentWorld('a','x',controller.signal));
+  assert.equal(calls, 1);
+});

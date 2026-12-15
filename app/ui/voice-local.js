@@ -13,12 +13,24 @@ export function choosePack(file, status, start) {
 
 export async function currentWorld(worldId, revision, signal) {
   // Read-only, same-origin. Never use /prepare to check the revision: it can change the cast.
-  const response = await fetch('/api/world', {
-    signal, cache: 'no-store', mode: 'same-origin', redirect: 'error',
-  });
-  if (!response.ok) return false;
-  const world = await response.json();
-  return world.world_id === worldId && world.digest === revision;
+  if (!worldId || !revision || signal?.aborted) return false;
+  const check = new AbortController();
+  const abort = () => check.abort();
+  const limit = setTimeout(abort, 15_000);
+  signal?.addEventListener('abort', abort, {once: true});
+  try {
+    const response = await fetch('/api/world', {
+      signal: check.signal, cache: 'no-store', mode: 'same-origin', redirect: 'error',
+    });
+    if (!response.ok) return false;
+    const world = await response.json();
+    return !check.signal.aborted && world.world_id === worldId && world.digest === revision;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(limit);
+    signal?.removeEventListener('abort', abort);
+  }
 }
 
 export async function pcm16k(blob) {

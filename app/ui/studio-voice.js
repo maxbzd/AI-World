@@ -3,6 +3,9 @@
 import { ask, choosePack, currentWorld, hasSignal, localText, modelName, pcm16k, safeText, startWorker } from './voice-local.js';
 
 let active, selectedPack, selectedEngine;
+// A hidden co-author can already be mounted behind the creation dialog.
+// Keep the explicit choice consistent without retaining detached dialogs.
+const panels = new WeakMap();
 
 export function cancelVoice() {
   active?.discard();
@@ -51,7 +54,6 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
   const guide = host.querySelector('details');
   const control = action => host.querySelector(`[data-voice="${action}"]`);
   const upload = host.querySelector('.voice-confirm');
-  engine.value = ready ? selectedEngine || 'deepgram' : 'local';
   const show = (stage, message) => {
     host.dataset.stage = stage;
     language.disabled = engine.disabled = stage !== 'idle';
@@ -64,14 +66,22 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
     status.textContent = message;
   };
   function refresh() {
+    engine.value = ready ? selectedEngine || 'deepgram' : 'local';
     show('idle', 'До 90 секунд. Запись не отправляется автоматически.');
     control('start').disabled = false;
     if (engine.value === 'local') choosePack(selectedPack, status, control('start'));
   }
+  panels.set(host, refresh);
+  function refreshSelection() {
+    refresh();
+    for (const panel of document.querySelectorAll('.studio-voice')) {
+      if (panel !== host && panel.dataset.stage === 'idle') panels.get(panel)?.();
+    }
+  }
   engine.onchange = () => {
     cancelVoice();
     selectedEngine = engine.value;
-    refresh();
+    refreshSelection();
   };
   control('pack').onclick = () => {
     file.value = '';
@@ -83,7 +93,7 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
     selectedEngine = 'local';
     selectedPack = file.files[0];
     file.value = '';
-    refresh();
+    refreshSelection();
   };
   refresh();
   control('start').onclick = async () => {
@@ -199,7 +209,7 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
             return discard('Не удалось разобрать речь. Попробуйте ещё раз или введите текст вручную.');
           }
           if (!await currentWorld(worldId, revision, request.signal)) {
-            return discard('Мир изменился. Расшифровка не добавлена.');
+            return discard('Мир изменился или недоступен. Расшифровка не добавлена.');
           }
           text = reply.text;
         } else {

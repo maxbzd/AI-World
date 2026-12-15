@@ -147,7 +147,7 @@ def test_ui(app, page, sample):
     page.wait_for_function('!mic.pending && !mic.open()')
     page.locator('[data-do=chat]').click()
     chat = page.locator('.st-chat')
-    chat.get_by_label('Файл модели Whisper').set_input_files(str(sample))
+    expect(chat.locator('[data-voice=start]')).to_be_enabled()
     chat.get_by_label('Сообщение соавтору').fill('Не переносить другому герою')
     chat.locator('[data-voice=start]').click()
     expect(chat.locator('.studio-voice [role=status]')).to_contain_text('Идёт запись')
@@ -185,13 +185,21 @@ def test_ui(app, page, sample):
 
 
 def real(app, page, args, broken, audio):
-    app.setup()
-    app.api('settings', {'keys':{'DEEPGRAM_API_KEY':VOICE_KEY}})
+    if not args.no_keys:
+        app.setup()
+        app.api('settings', {'keys':{'DEEPGRAM_API_KEY':VOICE_KEY}})
     app.world(51109)
     root, host, field, b = create(page, app)
     status = host.get_by_role('status')
-    host.get_by_label('Распознавание речи').select_option('local')
-    host.get_by_label('Язык диктовки').select_option('ru')
+    engine = host.get_by_label('Распознавание речи')
+    if args.no_keys:
+        expect(engine).to_have_value('local')
+        expect(host.locator('option[value=deepgram]')).to_be_disabled()
+        assert not root.locator('[data-tool=draft-model]').count()
+    else:
+        expect(engine).to_have_value('deepgram')
+        engine.select_option('local')
+    host.get_by_label('Язык диктовки').select_option('uk' if args.no_keys else 'ru')
     field.fill('Было:')
     file = host.get_by_label('Файл модели Whisper')
     file.set_input_files(str(broken))
@@ -220,17 +228,31 @@ def real(app, page, args, broken, audio):
     assert not root.locator('[data-tool=draft-add]').count()
     if args.shots:
         root.screenshot(path=args.shots/'before-correction.png')
-    correction = 'София, 46 лет. Ведёт кружок для соседей.'
+    correction = ('Лідія, перекладачка зі Львова.' if args.no_keys
+                  else 'Дмитрий, 46 лет. Ведёт кружок для соседей.')
     field.fill(correction)
     if args.shots:
         root.screenshot(path=args.shots/'edited.png')
     assert not app.model.sent
+    if args.no_keys:
+        root.locator('[data-tool=exit]').click()
+        page.locator('[data-do=create]').click()
+        expect(field).to_have_value(correction)
+        assert not app.model.sent
+        print('WASM: no API keys → local UK dictation → manual edit → reopened draft, no submission')
+        page.close()
+        return
     app.model.kind='question'
     root.locator('[data-tool=draft-model]').click()
     expect(root.locator('.st-draft-note')).to_contain_text('сумму')
     assert len(app.model.sent)==1 and app.model.sent[0][1]['message']==correction
     assert not root.locator('[data-tool=draft-add]').count()
     assert len(app.api(app.prefix + 'prepare', {'offline': True})['people']) == 5
+    root.locator('[data-tool=exit]').click()
+    page.locator('[data-do=chat]').click()
+    chat = page.locator('.st-chat')
+    expect(chat.get_by_label('Распознавание речи')).to_have_value('local')
+    expect(chat.locator('[data-voice=start]')).to_be_enabled()
     print('WASM: corrupt pack blocked before mic; valid pack → WebAudio/Opus → editable text; '
           'only manually corrected text reached loopback editor; no resident created')
     page.close()
@@ -245,10 +267,13 @@ def run(args):
         if args.pack:
             bench = runpy.run_path(str(Path(__file__).with_name('voice-local-bench.py')))
             synth = bench['neural_audio'](args.piper_dir) if args.piper_dir else None
-            audio = bench['sound'](1, 'ru', 'Ему тридцать шесть нет сорок шесть', synth)
+            voice = ('uk', 'Лідія працює перекладачкою у Львові') if args.no_keys else (
+                     'ru', 'Ему тридцать шесть нет сорок шесть')
+            audio = bench['sound'](1, *voice, synth)
             del synth
         with desktop(str(args.exe.resolve()), folder) as app:
-            app.setup()
+            if not args.no_keys:
+                app.setup()
             app.world(51091)
             browser = pw.chromium.launch(executable_path=os.environ['CHROMIUM'],
                 args=['--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required',
@@ -280,7 +305,10 @@ if __name__ == '__main__':
     parser.add_argument('--piper-dir', type=Path)
     parser.add_argument('--shots', type=Path)
     parser.add_argument('--real-only',action='store_true')
+    parser.add_argument('--no-keys', action='store_true', help='Independent UK audio, no editor or ASR keys')
     args = parser.parse_args()
+    if args.no_keys:
+        args.real_only = True
     if args.real_only and not args.pack:
         parser.error('real run needs --pack')
     run(args)
