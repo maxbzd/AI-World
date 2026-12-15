@@ -22,7 +22,7 @@ pub struct Terms {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Alternative {
     Product { business: BusinessId, product: u32 },
-    Outside,
+    Outside {},
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -72,6 +72,7 @@ impl Trial {
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Ledger {
     trials: BTreeMap<BusinessId, Trial>,
+    claimed: BTreeSet<u32>,
     last_study: BTreeMap<ResidentId, SimTime>,
 }
 
@@ -94,6 +95,7 @@ impl Ledger {
         record: &Record,
     ) {
         if let Record::Launch { terms } = record {
+            self.claimed.insert(terms.idea);
             self.trials.insert(
                 business,
                 Trial {
@@ -143,3 +145,9 @@ impl Ledger {
         trial.seen.insert(who);
     }
 }
+
+mod choice;
+pub use choice::{Action, Bid, Quote, alternatives, proposals, status};
+
+#[cfg(test)]
+mod tests;
