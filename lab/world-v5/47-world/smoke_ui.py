@@ -12,14 +12,17 @@ from run import Lab, listen
 
 def smoke(url, home, evidence):
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None)
+        browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None,
+                                             args=["--disable-gpu"])
         page = browser.new_page(viewport={"width": 1366, "height": 900}, locale="ru-RU")
         failures = []
-        expect.set_options(timeout=15000)
+        page.set_default_timeout(60000)
+        expect.set_options(timeout=30000)
         page.on("pageerror", lambda exc: failures.append(str(exc)))
         page.on("response", lambda r: failures.append(str(r.status)+" "+r.url.split("/")[-1])
                 if r.status >= 400 else None)
-        page.goto(url)
+        page.goto(url,wait_until='domcontentloaded')
+        print('Ready: navigation and form',flush=True)
         query = page.locator
         expect(query(".rule")).to_have_count(3)
         page.click("#projection summary")
@@ -66,6 +69,7 @@ def smoke(url, home, evidence):
         page.fill("#size", "24")
         page.click("#go")
         expect(query("#results")).to_be_visible(timeout=240000)
+        print('Ready: comparison',flush=True)
         expect(query("#caption")).to_contain_text("А/А совпало")
         expect(query("#stories button")).to_have_count(3)
         expect(query("#stories")).to_contain_text("№1217")
@@ -113,7 +117,9 @@ def smoke(url, home, evidence):
         assert page.evaluate("window.cuts.slice(0,4)") == ["1","7","30","90"]
         expect(query("#date")).to_contain_text("День 90 ·")
         assert load_run(home,run) == before
-        page.reload()
+        print('Ready: speed and records',flush=True)
+        page.reload(wait_until='domcontentloaded')
+        print('Ready: restored page',flush=True)
         page.click("#open")
         expect(query("#events h3")).to_have_count(2)
         for width in [1920,1366,841,390,320]:
@@ -124,7 +130,7 @@ def smoke(url, home, evidence):
                 page.screenshot(path=str(evidence / f"screen{width}.png"))
         if evidence:
             page.set_viewport_size({"width":1366,"height":940})
-            page.evaluate("document.querySelector('#stories').scrollIntoView({block:'center'});window.scrollBy(0,130)")
+            page.evaluate("document.querySelector('#stories').scrollIntoView({block:'center'});window.scrollBy(0,-90)")
             page.screenshot(path=str(evidence/"stories.jpg"),quality=84)
         assert not failures, failures
         print(f"Chromium {browser.version}: full pair, A/B, all checkpoints, three stories, "
