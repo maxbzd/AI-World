@@ -39,7 +39,7 @@ export function openDay({ host, idx, city, fly, turn, api }) {
       <div id="follow-caption" aria-live="polite"></div>
       <div class="fd-head" id="follow-controls">
         <button id="follow-back" aria-label="Предыдущий кадр">‹</button>
-        <button id="follow-play">Показать день</button>
+        <button id="follow-play" aria-pressed="false">Показать день</button>
         <button id="follow-next" aria-label="Следующий кадр">›</button>
       </div>
       <small>Показаны районы, не визиты. Часы вверху задают свет, а не время события.</small>
@@ -69,6 +69,9 @@ export function openDay({ host, idx, city, fly, turn, api }) {
   let session, version, rows, journal, actor, steps, index, page, timer, playing = false;
 
   function pause() {
+    // Manual panning and wheel input can arrive every frame. An idle panel must
+    // not rebuild controls, invalidate layout or restart transitions.
+    if (!playing && !panel.hasAttribute('data-moving')) return;
     clearTimeout(timer);
     camera.stop();
     playing = false;

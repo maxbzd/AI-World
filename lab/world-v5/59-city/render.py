@@ -47,6 +47,10 @@ def run(exe, baseline, destination):
                     assert not frame.locator('#follow-day').count()
                 result[phase][city]=dict(pose=initial,confirmed=rendered(frame))
                 print(phase,city,result[phase][city]['confirmed'],flush=True)
+                if phase=='after':
+                    frame.click('#follow-exit')
+                    result[phase][city]['closed']=rendered(frame)
+                    print('closed',city,result[phase][city]['closed'],flush=True)
                 assert not errors,errors
                 page.context.close()
             assert call('/api/world')['digest']==digest

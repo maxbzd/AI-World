@@ -50,6 +50,16 @@ def run(exe):
         frame.fill('#follow-search','17')
         frame.click('[data-resident="17"]')
         frame.select_option('#follow-date','2019-02-07')
+        # An idle session must not rebuild the play button for wheel events.
+        mutations = frame.evaluate("""() => {
+          const play=document.querySelector('#follow-play'), changes=new MutationObserver(()=>{});
+          changes.observe(play,{attributes:true,childList:true,subtree:true});
+          for (let i=0;i<24;i++) document.querySelector('#city').dispatchEvent(new WheelEvent('wheel'));
+          const count=changes.takeRecords().length;
+          changes.disconnect();
+          return count;
+        }""")
+        assert mutations==0, mutations
         frame.click('[data-home]')
         assert frame.evaluate('flights.length')==1
         frame.click('[data-seq="1421"]')
