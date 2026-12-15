@@ -140,14 +140,25 @@ impl Store {
         Ok(())
     }
 
-    pub fn load_events(&self) -> Result<Vec<(SimTime, Event)>> {
+    /// One ordered read snapshot. Borrow the SQLite text only until the next step;
+    /// replay can drop each decoded event before reading the next one.
+    pub(crate) fn visit_events(&self, mut visit: impl FnMut(SimTime, Event) -> Result<()>) -> Result<()> {
         let mut st = self.conn.prepare("SELECT t, payload FROM events ORDER BY seq")?;
-        let rows = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?;
-        let mut out = Vec::new();
-        for row in rows {
-            let (t, payload) = row?;
-            out.push((SimTime(t), serde_json::from_str(&payload).context("corrupt event payload")?));
+        let mut rows = st.query([])?;
+        while let Some(row) = rows.next()? {
+            let t = SimTime(row.get(0)?);
+            let payload = row.get_ref(1)?.as_str()?;
+            visit(t, serde_json::from_str(payload).context("corrupt event payload")?)?;
         }
+        Ok(())
+    }
+
+    pub fn load_events(&self) -> Result<Vec<(SimTime, Event)>> {
+        let mut out = Vec::new();
+        self.visit_events(|t, event| {
+            out.push((t, event));
+            Ok(())
+        })?;
         Ok(out)
     }
 

@@ -141,7 +141,7 @@ impl Sim {
     pub fn open(db: &Path, pack: Pack, brain: Brain) -> Result<Sim> {
         let store = Store::open(db)?;
         let mut sim = Sim::new(store, pack, brain);
-        for (t, ev) in sim.store.load_events()? {
+        sim.store.visit_events(|t, ev| {
             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {
                 if *pack_hash != sim.pack.hash {
                     bail!(
@@ -152,7 +152,8 @@ impl Sim {
                 }
             }
             sim.world.apply(t, &ev);
-        }
+            Ok(())
+        })?;
         if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
             sim.world.now = SimTime(now);
         }
