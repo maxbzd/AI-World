@@ -257,7 +257,7 @@ fn source(r: &Resident) -> &'static str {
 fn minutes_left(r: &Resident, t: SimTime) -> i64 {
     // 8 h sleep, 2 h household + meals, plus current care and study. A budget,
     // not start/end hours: a turn represents the following 24 h.
-    MIN_PER_DAY
+    (MIN_PER_DAY
         - 600
         - work_minutes(r, t)
         - if r.studying.is_some() && t.weekday() < 5 {
@@ -265,7 +265,8 @@ fn minutes_left(r: &Resident, t: SimTime) -> i64 {
         } else {
             0
         }
-        - if r.children.is_empty() { 0 } else { 90 }
+        - if r.children.is_empty() { 0 } else { 90 })
+    .max(0)
 }
 fn willing(r: &Resident) -> &'static str {
     if habit(r, QUIET) {

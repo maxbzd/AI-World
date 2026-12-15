@@ -122,6 +122,15 @@ fn shift_and_care_reduce_actual_budget_and_explicit_choices_win() {
     assert_eq!(work_minutes(r, t.plus_days(2)), 0);
     r.children = vec![7];
     assert_eq!(minutes_left(r, t), 90);
+    r.studying = Some(Study {
+        program: "Вечерняя школа".into(),
+        level: 1,
+        months_left: 2,
+        tuition_month_minor: 0,
+        skill_bonus: 0.,
+    });
+    assert_eq!(minutes_left(r, t), 0);
+    r.studying = None;
     assert!(!slot_open(
         &s.world,
         &s.world.residents[&id],
