@@ -229,6 +229,15 @@ fn links_and_collateral_are_updated_at_both_ends() {
     ));
     assert_eq!(s.world.residents[&1].partner, Some(2));
     assert_eq!(s.world.residents[&1].relations[&2], 0.7);
+    s.world.residents.get_mut(&2).unwrap().following.remove(&1);
+    s.world.residents.get_mut(&1).unwrap().followers = 12;
+    assert!(edit(&mut s, &[2], json!({"follow.1":true})));
+    assert_eq!(s.world.residents[&1].followers, 13);
+    assert!(edit(&mut s, &[2], json!({"follow.1":false})));
+    assert_eq!(s.world.residents[&1].followers, 12);
+    s.world.residents.get_mut(&1).unwrap().followers = u32::MAX;
+    assert!(edit(&mut s, &[2], json!({"follow.1":true})));
+    assert_eq!(s.world.residents[&1].followers, u32::MAX);
     assert!(edit(&mut s, &[2], json!({"married":true})));
     assert_eq!(s.world.residents[&1].marital, Marital::Married);
     assert!(edit(&mut s, &[2], json!({"partner":"0"})));
@@ -554,5 +563,23 @@ fn dynamic_dependencies_in_a_synthetic_fixture() {
     );
     assert!(edit(&mut s, &[2], json!({"attention":"0"})));
     assert_eq!(s.world.residents[&2].attention, Some(0));
+    remove(s, p);
+}
+
+#[test]
+fn failed_append_does_not_change_either_side() {
+    let (mut s, p) = make("rollback");
+    let old = s.world.digest();
+    let seq = s.store.last_seq().unwrap();
+    let disk = rusqlite::Connection::open(&p).unwrap();
+    // A local, disposable fixture that fails precisely at the persistence boundary.
+    disk.execute_batch("CREATE TRIGGER refuse BEFORE INSERT ON events BEGIN SELECT RAISE(ABORT,'test append failed'); END;").unwrap();
+    assert!(!edit(&mut s, &[1, 2], json!({"add":300})));
+    assert_eq!(s.world.digest(), old);
+    assert_eq!(s.store.last_seq().unwrap(), seq);
+    disk.execute_batch("DROP TRIGGER refuse;").unwrap();
+    drop(disk);
+    assert!(edit(&mut s, &[1, 2], json!({"add":300})));
+    assert_eq!(s.store.last_seq().unwrap(), seq + 1);
     remove(s, p);
 }

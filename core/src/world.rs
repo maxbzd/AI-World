@@ -548,7 +548,7 @@ impl World {
                         r.day_counts = (day, 0, 0, 0);
                     }
                     r.day_counts.2 += 1;
-                    r.followers += new_followers;
+                    r.followers = r.followers.saturating_add(*new_followers);
                     r.life.posts += 1;
                     r.life.likes_received += *likes as u64;
                     r.life.comments_received += *comments as u64;
@@ -583,7 +583,7 @@ impl World {
                         r.following.insert(*target);
                     }
                     if let Some(x) = self.residents.get_mut(target) {
-                        x.followers += 1;
+                        x.followers = x.followers.saturating_add(1);
                         x.life.peak_followers = x.life.peak_followers.max(x.followers);
                     }
                 }

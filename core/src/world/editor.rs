@@ -200,6 +200,20 @@ impl World {
                 ""
             );
         }
+        read!(
+            "born",
+            "Дата рождения",
+            r.born.date_string(),
+            "Пересчитывается от возраста. Возраст не меняет факты прошлого.",
+            "age"
+        );
+        read!(
+            "life_state",
+            "Состояние жизни",
+            r.alive,
+            "Для реальных людей статус защищён.",
+            ""
+        );
         section = "Работа";
         data!(
             "profession",
@@ -222,7 +236,7 @@ impl World {
         select!(
             "field",
             "Сфера",
-            life::field(r),
+            r.profession.as_ref().map(|_| life::field(r)),
             life::SUBJECTS
                 .iter()
                 .map(|(k, l, _)| (k.to_string(), l.to_string()))
@@ -232,10 +246,11 @@ impl World {
         select!(
             "schedule",
             "График",
-            r.occupation
+            r.profession.as_ref().map(|_| r
+                .occupation
                 .as_ref()
                 .map(|o| o.schedule)
-                .unwrap_or(WorkSchedule::FullTime),
+                .unwrap_or(WorkSchedule::FullTime)),
             options(&[
                 ("full_time", "Полный день"),
                 ("part_time", "Неполный день"),
@@ -295,6 +310,20 @@ impl World {
                 100
             );
         }
+        read!(
+            "job_since",
+            "Начало работы",
+            r.job_since.map(|t| t.date_string()),
+            "Обновится при смене занятия, но не при изменении оклада.",
+            "profession"
+        );
+        read!(
+            "last_raise",
+            "Последнее повышение",
+            r.last_raise.map(|t| t.date_string()),
+            "Факт симуляции. Правка оклада не считается повышением через переговоры.",
+            "wage"
+        );
         section = "Тело и здоровье";
         for (k, l, v) in [
             ("health", "Здоровье", r.body.health),
@@ -347,6 +376,20 @@ impl World {
                 "Новое состояние, лёгкая степень."
             );
         }
+        read!(
+            "service",
+            "На службе",
+            r.deployed,
+            "Влияет на возможность работать. Решение симуляции.",
+            ""
+        );
+        read!(
+            "jail",
+            "Заключение до",
+            r.jail_until.map(|t| t.date_string()),
+            "Правовые последствия в журнале защищены.",
+            ""
+        );
         section = "Характер";
         for (k, l, v) in [
             ("openness", "Открытость", r.traits.openness),
@@ -463,7 +506,7 @@ impl World {
                         key,
                         label,
                         "number",
-                        val,
+                        r.portrait.as_ref().map(|_| val),
                         0,
                         if path.ends_with("height_cm") {
                             300
@@ -617,6 +660,13 @@ impl World {
                 );
             }
         }
+        read!(
+            "bankruptcy",
+            "Банкротство до",
+            r.bankrupt_until.map(|t| t.date_string()),
+            "Последствие прошлых обязательств.",
+            "credit"
+        );
         section = "Имущество";
         data!(
             "home",
@@ -826,6 +876,43 @@ impl World {
                 1
             );
         }
+        read!(
+            "home_city",
+            "Родной город",
+            r.home_city,
+            "Место начала жизни, не текущий адрес.",
+            "city"
+        );
+        read!(
+            "away",
+            "Временная поездка",
+            r.away
+                .as_ref()
+                .map(|(city, t)| format!("{} · до {}", city, t.date_string())),
+            "Заканчивается по календарю или при переезде.",
+            "city"
+        );
+        read!(
+            "visitor",
+            "Гостевой срок до",
+            r.visitor_until.map(|t| t.date_string()),
+            "Учитывается при смене гражданства и ВНЖ.",
+            "permit"
+        );
+        read!(
+            "cases",
+            "Открытые заявления",
+            r.cases.iter().filter(|x| x.open).count(),
+            "Прошлую подачу и решение ведомства нельзя переписать.",
+            ""
+        );
+        read!(
+            "offer",
+            "Предложение из страны",
+            r.offer.as_ref().map(|x| &x.country),
+            "Чужое решение, не договор.",
+            ""
+        );
         section = "Семья и связи";
         data!(
             "followers",
@@ -847,6 +934,29 @@ impl World {
             ""
         );
         if !group {
+            if !r.real {
+                read!(
+                    "marital",
+                    "Семейное положение",
+                    r.marital.ru(),
+                    "Обоюдная связь или брак.",
+                    "partner"
+                );
+                read!(
+                    "partner_since",
+                    "Начало отношений",
+                    r.partner_since.map(|t| t.date_string()),
+                    "Пересчитывается у обоих при изменении пары.",
+                    "partner"
+                );
+            }
+            read!(
+                "pregnancy",
+                "Ожидается ребёнок",
+                r.pregnant.map(|(due, _)| due.date_string()),
+                "Идущая беременность не редактируется через семейные планы.",
+                "family_plan"
+            );
             let people = self
                 .residents
                 .values()
@@ -949,7 +1059,7 @@ impl World {
                         r.following.contains(&peer),
                         0,
                         0,
-                        "Личная лента, не счётчик внешней аудитории."
+                        "Изменит личную ленту и аудиторию второго жителя на одного."
                     );
                 }
             }
@@ -980,6 +1090,43 @@ impl World {
             );
         }
         section = "Проекты";
+        if !group {
+            for b in self
+                .businesses
+                .values()
+                .filter(|b| b.owner == id || b.stakes.contains_key(&id))
+            {
+                read!(
+                    format!("business.{}", b.id),
+                    format!("Доля · {}", b.name),
+                    if b.owner == id {
+                        b.owner_share()
+                    } else {
+                        b.stakes[&id]
+                    },
+                    "Владение компанией меняется договором, не правкой одной стороны.",
+                    ""
+                );
+            }
+            read!(
+                "initiatives",
+                "Инициативы",
+                self.initiatives.personal(id).count(),
+                "Открывайте документы в досье. Результаты и согласия общие.",
+                ""
+            );
+            read!(
+                "memberships",
+                "Группы",
+                self.groups
+                    .values()
+                    .filter(|g| g.members.contains(&id))
+                    .map(|g| &g.name)
+                    .collect::<Vec<_>>(),
+                "Состав меняется через участие в мире.",
+                ""
+            );
+        }
         if !group {
             if let Some(a) = self.agendas.get(&id) {
                 for plan in &a.active {
@@ -1053,6 +1200,56 @@ impl World {
             self.agendas.get(&id).map_or(0, |a| a.active.len()),
             "Активные планы и черновики доступны по одному. Новые цели — в портрете.",
             "portrait.goals.short_term"
+        );
+        section = "Итоги";
+        read!(
+            "peak_cash",
+            "Максимум наличных, ₴",
+            uah(r.life.peak_cash),
+            "Максимум растёт вместе с наличными, не уменьшается задним числом.",
+            "cash"
+        );
+        read!(
+            "peak_followers",
+            "Максимум подписчиков",
+            r.life.peak_followers,
+            "Рекорд не уменьшается задним числом.",
+            "followers"
+        );
+        read!(
+            "earnings",
+            "Получено зарплат, ₴",
+            uah(r.life.earned_wages),
+            "Начисление в следующие дни оплаты, а не при изменении оклада.",
+            "wage"
+        );
+        read!(
+            "spent",
+            "Расходы на жизнь, ₴",
+            uah(r.life.spent_living),
+            "Итог уже оплаченных расходов.",
+            "lifestyle"
+        );
+        read!(
+            "postal",
+            "Непрочитанные сообщения",
+            r.unread().count(),
+            "Письма нельзя переписать. Мысль добавит новое сообщение.",
+            "whisper"
+        );
+        read!(
+            "posts",
+            "Публикации",
+            r.life.posts,
+            "Итог прошлых действий, не подписчики.",
+            "followers"
+        );
+        read!(
+            "history",
+            "Хроника, дневник, воспоминания",
+            r.diary.len(),
+            "Журнал не редактируется. Субъективная память доступна отдельно.",
+            "portrait.memories"
         );
         if !r.real {
             section = "Жизнь";
@@ -1490,6 +1687,23 @@ impl World {
             let Some((kind, key)) = k.split_once('.') else {
                 continue;
             };
+            if kind == "follow" {
+                if let Ok(peer) = key.parse::<u32>() {
+                    let was = self
+                        .residents
+                        .get(&id)
+                        .is_some_and(|r| r.following.contains(&peer));
+                    if let Some(target) = self.residents.get_mut(&peer) {
+                        if !was && boolean(v) {
+                            target.followers = target.followers.saturating_add(1);
+                        } else if was && !boolean(v) {
+                            target.followers = target.followers.saturating_sub(1);
+                        }
+                        target.life.peak_followers =
+                            target.life.peak_followers.max(target.followers);
+                    }
+                }
+            }
             if matches!(kind, "practice" | "theory" | "error") {
                 let mut skill = life::skill(self, id, key, t);
                 match kind {

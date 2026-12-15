@@ -138,6 +138,36 @@ pub(super) async fn editor(
                     "after":if explicit && f.value.is_null() && !f.mixed {changes.get(&f.key)}else{after.map(|v|&v.value)},
                     "mixed_after":after.is_some_and(|v|v.mixed),"dependency":!explicit,"hint":f.hint}));
             }
+            // Side effects on a second resident are not visible in the selected
+            // form. Show only the changed public fact, not the whole other profile.
+            if ids.len() == 1 {
+                for (id, before) in &sim.world.residents {
+                    if *id == ids[0] {
+                        continue;
+                    }
+                    let after = &next.residents[id];
+                    let mut external = |label: &str, old: Value, new: Value| {
+                        if old != new {
+                            rows.push(
+                                json!({"key":"linked","label":format!("{} · {label}",before.name),
+                                "before":old,"after":new,"dependency":true}),
+                            );
+                        }
+                    };
+                    external(
+                        "Подписчики",
+                        json!(before.followers),
+                        json!(after.followers),
+                    );
+                    external("Дети", json!(before.children), json!(after.children));
+                    external(
+                        "Семейное положение",
+                        json!(before.marital.ru()),
+                        json!(after.marital.ru()),
+                    );
+                    external("Партнёр №", json!(before.partner), json!(after.partner));
+                }
+            }
             let contracts = ids
                 .iter()
                 .filter(|id| {
