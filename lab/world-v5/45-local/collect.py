@@ -25,7 +25,7 @@ def main(a):
         for i in range(20):
             seq = ("BA" if i%2==0 else "AB") if i<4 else "B"
             for arm in seq:
-                if (i,arm) in done:
+                if (i,arm) in done or (a.blocks and arm == "A") or not a.begin <= i < a.end:
                     continue
                 start = monotonic()
                 seed = 45000+100*i
@@ -48,4 +48,7 @@ if __name__=="__main__":
     p.add_argument("--compact",action="store_true",help="Qwen 0.5B instead of 3B")
     p.add_argument("--resume",action="store_true")
     p.add_argument("--threads",type=int,default=3)
+    p.add_argument("--blocks",action="store_true",help="Only B on a secondary candidate")
+    p.add_argument("--begin",type=int,default=0)
+    p.add_argument("--end",type=int,default=20)
     main(p.parse_args())
