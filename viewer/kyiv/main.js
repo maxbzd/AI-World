@@ -23,6 +23,11 @@ function error(e) {
   status.textContent = 'Не удалось открыть карту. ' + e.message;
 }
 async function start() {
+  const target = window.atlasCity || new URLSearchParams(location.search).get('city');
+  if (target != null && target !== city) {
+    status.textContent = 'Для этого города нет 3D-модели';
+    return;
+  }
   status.textContent = 'Загрузка карты…';
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
@@ -889,6 +894,25 @@ async function start() {
       button('#locations', row[0], view(row));
       list.lastChild.id = i === 0 ? 'landmark' : i === 1 ? 'avenue' : 'place' + i;
     });
+  }
+  if (host?.cityWorld && !block) {
+    const day = document.createElement('button');
+    day.id = 'follow-day';
+    day.innerHTML = '<i data-icon="people"></i>День жителя';
+    $('#ride').before(day);
+    day.onclick = async () => {
+      try {
+        const { openDay } = await import('./follow-day.js');
+        openDay({ host, idx, city, fly, api, turn(az) {
+          state.az = az;
+          $('#north i').style.transform = 'rotate(' + az + 'rad)';
+          dirty = true;
+        } });
+      } catch {
+        status.hidden = false;
+        status.textContent = 'Не удалось открыть день жителя';
+      }
+    };
   }
   const display = controls(state, refresh);
   // A preference can change while this frame is mounted but off screen. Pause
