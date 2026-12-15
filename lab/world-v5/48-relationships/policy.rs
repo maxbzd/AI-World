@@ -82,7 +82,7 @@ pub fn exchanges(action: &ResolvedAction) -> BTreeSet<(u32, u32)> {
     if action.ok {
         for (id, d) in &action.effects {
             if let Delta::Relation { with, d } = d {
-                if id != with && *d > 0. && d.is_finite() {
+                if id != with && *d >= 0.04 && d.is_finite() {
                     directions.insert((*id, *with));
                 }
             }
@@ -367,4 +367,18 @@ pub fn gate(
         }
     }
     Ok(())
+}
+
+// Keep the R6 acceptance draw for an identical suggestion. The mock target
+// is carried by ID, not a name lookup, but the old die was keyed by text.
+pub fn decision_key(w: &World, intent: &str) -> Option<u64> {
+    w.lab48.options?;
+    let id = intent
+        .strip_prefix("ask #")?
+        .strip_suffix(" out")?
+        .parse::<u32>()
+        .ok()?;
+    Some(crate::rng::fnv1a(
+        format!("ask {} out", w.residents.get(&id)?.name).as_bytes(),
+    ))
 }
