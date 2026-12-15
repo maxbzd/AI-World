@@ -78,6 +78,7 @@ fn baseline(dir: &Path) -> Result<()> {
     Ok(())
 }
 
+mod contracts;
 mod ledger;
 fn main() -> Result<()> {
     let args = env::args().collect::<Vec<_>>();
@@ -86,6 +87,8 @@ fn main() -> Result<()> {
     }
     let db = Path::new(&args[2]);
     match args[1].as_str() {
+        "contracts" => println!("{}", contracts::check(db)?),
+        "boundaries" => println!("{}", contracts::boundaries(db)?),
         "reopen" => match open(db) {
             Ok(s) => println!(
                 "{}",
