@@ -86,6 +86,8 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/settings", get(get_settings).post(post_settings))
         .route("/settings/import-preview", post(preview_import))
         .route("/settings/test", post(test_model))
+        .route("/settings/sandbase", post(crate::sandbase::check))
+        .route("/studio/{id}/sandbase", post(crate::studio::draft_text).layer(axum::extract::DefaultBodyLimit::max(8192)))
         .route("/studio/{id}/prepare", post(crate::studio::prepare))
         .route("/studio/{id}/start", post(crate::studio::start).layer(axum::extract::DefaultBodyLimit::max(40 * 1024 * 1024)))
         .route("/studio/{id}/chat", post(crate::studio::chat))

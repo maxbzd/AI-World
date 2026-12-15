@@ -483,6 +483,80 @@ function editor(data, key, saved) {
     }
     return errors;
   }
+  function writer() {
+    const target = p;
+    const fields = [
+      'portrait.biography',
+      'portrait.headline',
+      'portrait.personality.summary',
+      'portrait.personality.speech_style',
+      'portrait.history.career',
+    ].filter((k) => !locked(p.id, k));
+    const caption = 'Тексты · DeepSeek V4.1 Flash';
+    if (p.real || p.age < 18 || !fields.length)
+      return modal(caption, '<p>Нужен вымышленный взрослый персонаж с открытыми для правок текстовыми полями.</p>');
+    modal(caption,
+      `<label>Для какого поля написать текст?
+         <select>${fields.map((k) => `<option value="${k}">${esc(title(k))}</option>`).join('')}</select></label>
+       <details><summary>Сейчас в досье · не отправляется</summary><p data-current></p></details>
+       <label>Сюжетные детали
+         <textarea maxlength="1000" rows="4" autocomplete="off" placeholder="Кондитер. Потеряла рецепт отца, а к субботе нужно испечь торт для семейного кафе."></textarea></label>
+       <p>SandBase и поставщик модели получат сюжетные детали и инструкцию для поля. Игра не приложит досье, фото или историю чата. <a href="https://www.sandbase.ai/privacy" target="_blank" rel="noopener noreferrer">Обработка данных</a></p>
+       <label><input type="checkbox" style="width:auto"> Мне есть 18 лет. Персонаж вымышленный и совершеннолетний. В задании нет реальных людей и личных данных. Принимаю <a href="https://www.sandbase.ai/terms" target="_blank" rel="noopener noreferrer">условия SandBase</a>.</label>
+       ${command('write', 'Отправить в SandBase · :free', 'ai')}
+       <p role="status"></p>
+       <div data-preview hidden style="padding-bottom:12px"><article><strong></strong><p></p></article>
+       ${command('insert', 'Заменить текст поля', 'gold')} ${command('discard', 'Отклонить')}</div>`,
+      async (action, button) => {
+        if (action === 'discard') return reset();
+        if (target !== p || p.real || p.age < 18 || !fields.includes(field.value) || locked(p.id, field.value))
+          throw Error('Выберите доступное поле заново.');
+        if (action === 'insert') {
+          if (!proposal || proposal.field !== field.value || read(p, field.value) !== proposal.old)
+            throw Error('Поле изменилось. Откройте «Тексты» заново.');
+          remember();
+          write(p, field.value, proposal.text);
+          const groups = sections(p);
+          tab = Object.keys(groups).find((t) => groups[t].includes(field.value));
+          return done();
+        }
+        if (action !== 'write' || !consent.checked || !brief.value.trim()) return;
+        const old = read(p, field.value);
+        reset();
+        for (const el of [field, brief, button, consent]) el.disabled = true;
+        feedback.textContent = 'Проверяю цену и запрашиваю текст…';
+        try {
+          const { text } = await api('sandbase', { field: field.value, brief: brief.value.trim(), consent: true });
+          if (!panel.open || !button.isConnected || target !== p) return;
+          proposal = { field: field.value, old, text };
+          preview.querySelector('strong').textContent = 'Вариант · ' + title(field.value);
+          preview.querySelector('p').textContent = text;
+          preview.hidden = false;
+          feedback.textContent = 'Проверьте текст. Ничего не изменено.';
+          preview.scrollIntoView({ block: 'nearest' });
+        } catch (err) { feedback.textContent = err.message; }
+        finally {
+          field.disabled = brief.disabled = consent.disabled = false;
+          consent.checked = false;
+          button.disabled = true;
+        }
+      },
+    );
+    const field = q('select'), brief = q('textarea'), consent = q('input');
+    const preview = q('[data-preview]'), feedback = q('[role=status]'), send = q('[data-tool=write]');
+    let proposal;
+    function reset() {
+      proposal = null;
+      preview.hidden = true;
+      feedback.textContent = '';
+      q('[data-current]').textContent = read(target, field.value) || 'Пока пусто';
+      send.disabled = !consent.checked || !brief.value.trim();
+    }
+    brief.oninput = field.onchange = () => { consent.checked = false; reset(); };
+    consent.onchange = () => { send.disabled = !consent.checked || !brief.value.trim(); };
+    reset();
+    brief.focus();
+  }
   function card() {
     const traits = Object.entries(p.traits);
     const point = (i, v) =>
@@ -950,7 +1024,7 @@ function editor(data, key, saved) {
     root.style.setProperty('--sky', 'url("art/' + image + '.jpg")');
     $('.st-main').innerHTML =
       `<div class="st-head"><div class="st-row">${btn('back', '‹ Список', 'mobile')}<button data-do="photo" title="Загрузить фото">${picture(p, 76)}<small>Фото ＋</small></button><input type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="st-identity"><strong>ДОСЬЕ　 /　 № ${String(p.id).padStart(3, '0')}</strong><h1></h1><small></small></div>${btn('chat', '✦ Соавтор', 'ai')}</div>
- <div class="st-row tools">${btn('card', 'Досье')}${admit ? '' : btn('network', 'Связи и бизнес') + btn('director', '✦ Режиссёр', 'ai')}${photos[p.id] ? btn('clear', 'Убрать фото') : ''}${btn('copy', 'Дублировать')}${btn('delete', 'Удалить', 'danger')}</div></div>
+ <div class="st-row tools">${btn('card', 'Досье')}${admit ? '' : btn('network', 'Связи и бизнес') + btn('director', '✦ Режиссёр', 'ai')}${data.sandbase_ready ? btn('writer', '✦ Тексты', 'ai') : ''}${photos[p.id] ? btn('clear', 'Убрать фото') : ''}${btn('copy', 'Дублировать')}${btn('delete', 'Удалить', 'danger')}</div></div>
  <div class="st-tabs">${Object.keys(groups)
    .map((t) => btn(t, t, t === tab ? 'active' : ''))
    .join('')}</div>
@@ -1340,6 +1414,7 @@ function editor(data, key, saved) {
     if (a === 'network') return network();
     if (a === 'card') return card();
     if (a === 'director') return director();
+    if (a === 'writer' && data.sandbase_ready) return writer();
     if (!a && !b.dataset.pick) return;
     if (a === 'back' && !$('.st-fields :invalid')) {
       root.classList.remove('detail');

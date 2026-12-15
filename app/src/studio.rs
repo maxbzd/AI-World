@@ -72,9 +72,14 @@ pub async fn prepare(
         ));
     }
     let editor = model(&app).map(|c| c.name);
+    let writer = !req.admit && !app.settings.read().map_err(|_| conflict())?.sandbase_key.is_empty();
     let name = read_meta(&app.world_dir(&id)).ok_or_else(conflict)?.name;
     state
-        .query(Box::new(move |sim| prepare_cast(sim, req, editor, name)))
+        .query(Box::new(move |sim| {
+            let mut draft = prepare_cast(sim, req, editor, name)?;
+            draft["sandbase_ready"] = json!(writer);
+            Ok(draft)
+        }))
         .await
         .map(Json)
 }
@@ -248,6 +253,22 @@ pub async fn validate_scenario(
         }))
         .await
         .map(Json)
+}
+
+// Deliberately independent of Chat: no person, history, scene, image or model parameters.
+pub async fn draft_text(
+    State(app): State<Arc<App>>,
+    Path(id): Path<String>,
+    body: Result<Json<crate::sandbase::Brief>, axum::extract::rejection::JsonRejection>,
+) -> Reply {
+    let state = active(&app, &id)?;
+    if !pending(&state).await {
+        return Err(conflict());
+    }
+    let Json(brief) = body.map_err(|_| {
+        ApiError(StatusCode::BAD_REQUEST, "Проверьте задание для SandBase".into())
+    })?;
+    crate::sandbase::send(&app, Some(brief)).await
 }
 
 #[derive(Deserialize)]
