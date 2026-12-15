@@ -11,7 +11,8 @@ from practice import ARMS, run
 
 SPLIT = {"dev": range(1, 17), "evaluation": range(1001, 1129), "reserve": range(2001, 2129)}
 CASES = ("cohort", "minor", "none", "debt", "overdraft", "remainders", "partner",
-         "step", "ascendant", "absent", "closed")
+         "step", "ascendant", "absent", "closed", "zero_net", "tiny",
+         "negative_firm", "endowed_heir", "partner_only")
 
 
 def hhi(values):
@@ -121,16 +122,18 @@ def main():
     parser.add_argument("--trace", type=int, help="print a complete paired world by index")
     parser.add_argument("--case", choices=CASES, default="cohort")
     parser.add_argument("--check", action="store_true", help="verify the frozen evaluation")
+    parser.add_argument("--replay", action="store_true",
+                        help="with --trace: retry settlement records in isolated Store copies")
     args = parser.parse_args()
     if args.trace is not None:
         if args.check or args.trace not in set().union(*SPLIT.values()):
             parser.error("trace requires one known world index and no --check")
-        world, = worlds([(args.trace, args.case)])
+        world, = worlds([(args.trace, args.case)], replay=args.replay)
         balance, pairs = one(world)
         data = {"core": world, "audit": balance, "laboratory": pairs}
     else:
-        if args.case != "cohort":
-            parser.error("stress fixtures are for --trace, never pooled")
+        if args.case != "cohort" or args.replay:
+            parser.error("stress fixtures / persisted replays are for --trace, never pooled")
         data = study("evaluation" if args.check else args.phase)
         if args.check:
             expected = json.loads((HERE / "results.json").read_text(encoding="utf-8"))

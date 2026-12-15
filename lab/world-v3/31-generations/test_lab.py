@@ -5,7 +5,8 @@ import json
 from unittest import TestCase
 
 from engine import worlds
-from ledger import DAY, YEAR, audit, family, fingerprint
+from followup import HOLDOUTS, compare_arms, learning_offers, summarize
+from ledger import DAY, YEAR, audit, family, fingerprint, unique
 from practice import ARMS, GRANT, Journal, Offer, adult, check, choose, execute, run
 from study import CASES, SPLIT, measure, one
 
@@ -19,12 +20,16 @@ def people(w):
 
 
 def setUpModule():
-    global cases, cohort, repeats
+    global cases, cohort, repeats, replay_cases
     starts = [(1, name) for name in CASES] + [(i, "cohort") for i in SPLIT["dev"]]
     samples = worlds(starts)
     cases = {w["case"]: w for w in samples[:len(CASES)]}
     cohort = samples[len(CASES):]
     repeats = [one(w)[1] for w in cohort]
+    replay_cases = {w["case"]: w for w in worlds(
+        [(1, name) for name in ("remainders", "partner", "endowed_heir", "none", "tiny")],
+        replay=True,
+    )}
 
 
 class EngineTests(TestCase):
@@ -145,6 +150,146 @@ class EngineTests(TestCase):
         people(w)["4"]["cash"] += 1
         with self.assertRaisesRegex(ValueError, "cash mismatch"):
             audit(w)
+
+    def test_exact_zero_estate_retains_stocks(self):
+        w = cases["zero_net"]
+        a = audit(w)
+        self.assertEqual([e["type"] for e in settled(w)], ["died", "bequest"])
+        self.assertEqual([a["post"][k] for k in ("cash", "deposit", "debt")], [9000, 3000, 12000])
+        self.assertEqual(a["cleared_principal"], 0)
+
+    def test_one_kopiyka_still_emits_zero_transfers(self):
+        w = cases["tiny"]
+        a = audit(w)
+        self.assertEqual({i: v for i, v in settled(w)[1]["transfers"]},
+                         {3: 0, 4: 0, 5: 0, 6: 0})
+        self.assertEqual((a["distributed"], a["cleared_principal"], a["remainder"]),
+                         (0, 12000, 1))
+        self.assertEqual(a["post"]["cash"], 0)
+
+    def test_negative_company_closure_is_not_payout(self):
+        w = cases["negative_firm"]
+        a = audit(w)
+        self.assertEqual(a["pre"]["company"], -15001)
+        self.assertEqual(a["post"]["company"], 0)
+        self.assertEqual(a["company_writeoff"], 15001)
+        self.assertEqual(a["closing_rounding"], 0)
+        self.assertEqual(a["pre"]["cash"], a["post"]["cash"])
+        self.assertFalse(w["after"]["company"]["open"])
+
+    def test_partner_without_children(self):
+        w = cases["partner_only"]
+        self.assertEqual(settled(w)[1]["transfers"], [[2, 29558]])
+        self.assertEqual(settled(w)[2]["to"], 2)
+        self.assertEqual(w["after"]["company"]["owner"], 2)
+
+    def test_inherited_objects_do_not_overwrite_ids_or_home(self):
+        w = cases["endowed_heir"]
+        old, now = w["before"]["people"]["3"], people(w)["3"]
+        self.assertEqual(old["home"], now["home"])
+        self.assertEqual(now["properties"], [[1, 40000, None], [2, 200000, None], [3, 600000, None]])
+        self.assertEqual(now["vehicles"], [[4, 60000, None]])
+
+    def test_mutant_company_books_and_house(self):
+        # Counterexamples preserved after verification (all from a fresh copy).
+        w = deepcopy(cases["endowed_heir"])
+        # Same total real estate, but should not revalue the heir's own home.
+        people(w)["3"]["home"] += 1
+        people(w)["3"]["properties"][-1][1] -= 1
+        with self.assertRaisesRegex(ValueError, "overwrote"):
+            audit(w)
+        w = deepcopy(cases["negative_firm"])
+        w["after"]["company"]["owner"] = 8
+        with self.assertRaisesRegex(ValueError, "changed title"):
+            audit(w)
+        w = deepcopy(cases["closed"])
+        w["after"]["company"]["owner"] = 4
+        with self.assertRaisesRegex(ValueError, "company delta"):
+            audit(w)
+
+    def test_lineage_cannot_drop_resident_or_claim_wrong_source(self):
+        w = deepcopy(cohort[0])
+        del w["after"]["people"]["8"]  # zero monetary balance, aggregate still identical
+        with self.assertRaisesRegex(ValueError, "different residents"):
+            audit(w)
+        w = deepcopy(cohort[0])
+        w["before"]["people"]["3"]["father"] = 8
+        with self.assertRaisesRegex(ValueError, "lineage"):
+            audit(w)
+
+    def test_typed_money_and_log_identity(self):
+        w = deepcopy(cohort[0])
+        people(w)["3"]["cash"] *= 1.0
+        with self.assertRaisesRegex(ValueError, "integer money"):
+            audit(w)
+        w = deepcopy(cohort[0])
+        original = w["events"][-2]
+        duplicate = deepcopy(original)
+        duplicate["payload"]["transfers"][0][1] *= 1.0
+        self.assertEqual(duplicate, original)  # Python equivalence bug, not equivalent JSON
+        w["events"].append(duplicate)
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            audit(w)
+        w["events"][0]["seq"] = True
+        with self.assertRaisesRegex(ValueError, "sequence id"):
+            audit(w)
+
+    def test_otherwise_balanced_negative_or_unknown_transfer_rejected(self):
+        w = deepcopy(cohort[0])
+        transfers = settled(w)[1]["transfers"]
+        transfers[1][1] += transfers[0][1] + 1
+        transfers[0][1] = -1
+        for i, value in transfers:
+            people(w)[str(i)]["cash"] = value
+        with self.assertRaisesRegex(ValueError, "invalid transfer"):
+            audit(w)
+        transfers[0] = [9999, 0]
+        with self.assertRaisesRegex(ValueError, "invalid transfer"):
+            audit(w)
+
+    def test_repeated_estate_in_persisted_store(self):
+        w = replay_cases["remainders"]
+        copy, = [r for r in w["persisted_replay"] if r["kind"] == "estate"]
+        self.assertEqual(copy["inserted_seq"], len(w["events"]) + 1)
+        self.assertEqual(copy["residents_changed"], ["3", "4", "5", "6"])
+        for i in "3456":
+            self.assertEqual(copy["after"]["people"][i]["cash"], 10000)
+        self.assertEqual(copy["after"]["company"], w["after"]["company"])
+        mutant = deepcopy(w)
+        event = deepcopy(next(r for r in w["events"] if r["seq"] == copy["source_seq"]))
+        event["seq"] = copy["inserted_seq"]
+        mutant["events"].append(event)
+        mutant["after"] = copy["after"]
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            audit(mutant)
+
+    def test_zero_payout_repeat_still_has_nonfinancial_side_effects(self):
+        w = replay_cases["tiny"]
+        copy, = [r for r in w["persisted_replay"] if r["kind"] == "estate"]
+        self.assertEqual(copy["after"], w["after"])
+        self.assertEqual(copy["residents_changed"], ["3", "4", "5", "6"])
+
+    def test_repeated_bequest_has_no_double_assets_in_these_fixtures(self):
+        for case in ("partner", "endowed_heir"):
+            w = replay_cases[case]
+            copy, = [r for r in w["persisted_replay"] if r["kind"] == "bequest"]
+            self.assertEqual(copy["after"], w["after"])
+            self.assertEqual(copy["residents_changed"], [])
+            # Retry to the projection still requires the original event identity.
+            new_row = deepcopy(w["events"][-1])
+            new_row["seq"] = copy["inserted_seq"]
+            broken = dict(w, events=[*w["events"], new_row])
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                audit(broken)
+
+    def test_repeated_death_does_not_close_twice_but_mutates_diary(self):
+        for case in ("none", "partner"):
+            w = replay_cases[case]
+            copy, = [r for r in w["persisted_replay"] if r["kind"] == "died"]
+            self.assertEqual(copy["after"], w["after"])
+            self.assertIn("1", copy["residents_changed"])
+            if case == "partner":
+                self.assertIn("2", copy["residents_changed"])
 
     def test_ambiguous_reparenting_fails_closed(self):
         w = deepcopy(cohort[0])
@@ -272,6 +417,19 @@ class PracticeTests(TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             j.verify()
 
+    def test_balanced_journal_cannot_hide_unauthorized_types_or_overdraft(self):
+        j = Journal({"a": 2, "b": 0})
+        for amount in (1.0, True):
+            with self.assertRaisesRegex(ValueError, "non-integer"):
+                j.pay("a", "transfer", "a", "b", amount)
+        with self.assertRaisesRegex(ValueError, "counterparties"):
+            j.pay("a", "transfer", "a", "a", 1)
+        j.pay("a", "send", "a", "b", 2)
+        j.pay("b", "return", "b", "a", 2)
+        j.events.reverse()
+        with self.assertRaisesRegex(ValueError, "unfunded"):
+            j.verify()
+
     def test_all_options_and_failures(self):
         ds = [d for pair in repeats for arm in ARMS for d in pair[arm]["decisions"].values()]
         self.assertEqual({d["choice"] for d in ds}, {"decline", "courier", "batch", "manual"})
@@ -307,3 +465,54 @@ class PracticeTests(TestCase):
         merged = set().union(*SPLIT.values())
         self.assertEqual(len(merged), sum(map(len, SPLIT.values())))
         self.assertEqual(len({w["seed"] for w in cohort}), len(cohort))
+
+
+class FollowupTests(TestCase):
+    def test_holdout_partition(self):
+        blocks = [SPLIT["dev"], SPLIT["evaluation"], *HOLDOUTS.values()]
+        self.assertEqual(len(set().union(*blocks)), sum(map(len, blocks)))
+        self.assertEqual(sum(map(len, HOLDOUTS.values())), 256)
+
+    def test_matching_removes_geography_and_queue_bias_not_feedback(self):
+        corrections = at_least_one_remote = False
+        for w in cohort:
+            _, branches = compare_arms(w)
+            a, p, m = (branches[k] for k in ("archive", "parent", "archive_matched"))
+            self.assertEqual(learning_offers(p), learning_offers(m))
+            self.assertEqual([e["mentor_minutes"] for e in m["events"] if e["kind"] == "lesson"],
+                             [0 for e in p["events"] if e["kind"] == "lesson"])
+            for i, row in p["decisions"].items():
+                self.assertEqual(row["tested"], m["decisions"][i]["tested"])
+                self.assertGreaterEqual(row["passed"], m["decisions"][i]["passed"])
+                corrections |= row["passed"] != m["decisions"][i]["passed"]
+                at_least_one_remote |= a["decisions"][i]["access"] and not row["access"]
+        self.assertTrue(corrections and at_least_one_remote)
+
+    def test_participant_minutes_not_mistaken_for_source(self):
+        report = summarize(cohort)
+        c = report["groups"]
+        self.assertGreater(c["archive"]["mean"]["pupil_min"], c["parent"]["mean"]["pupil_min"])
+        self.assertEqual(c["archive_matched"]["mean"]["pupil_min"], c["parent"]["mean"]["pupil_min"])
+        self.assertEqual(c["archive_matched"]["mean"]["source_min"], 120)
+        for group in c.values():
+            m = group["mean"]
+            # Costs intentionally put only one price on each party once.
+            self.assertAlmostEqual(m["price_0.5"], m["pupil_min"] + 0.5 * m["source_min"], places=5)
+            self.assertEqual(m["price_1"], m["teaching_min"])
+            self.assertAlmostEqual(m["price_2"], m["pupil_min"] + 2 * m["source_min"], places=5)
+            self.assertGreaterEqual(m["total_min"], m["teaching_min"])
+
+    def test_cluster_denominators_and_permutation_of_delivery(self):
+        a = summarize(cohort)
+        w = deepcopy(cohort)
+        for row in w:
+            row["events"].reverse()
+        # Source-order fingerprint is not supposed to survive transport order.
+        b = summarize(w)
+        self.assertNotEqual(a.pop("digest"), b.pop("digest"))
+        self.assertEqual(a, b)
+        self.assertEqual(a["worlds"], len(cohort))
+        for direction in a["direction_by_world"].values():
+            self.assertEqual(sum(direction.values()), a["worlds"])
+        with self.assertRaisesRegex(ValueError, "dependent"):
+            summarize([cohort[0], cohort[0]])

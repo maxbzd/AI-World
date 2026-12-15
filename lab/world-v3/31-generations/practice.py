@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from hashlib import sha256
 
-from ledger import DAY, YEAR, family, require, unique
+from ledger import DAY, YEAR, family, i64, require, unique
 
 ARMS = ("control", "archive", "parent", "outside", "grant")
 EXPENSE = {"manual": 4200, "batch": 7000, "courier": 0, "decline": 0}
@@ -16,6 +16,11 @@ def draw(n, *keys):
 
 def adult(person, minute):
     return person["alive"] and minute - person["born"] >= 18 * YEAR
+
+
+def check_transfer(wallet, source, target, amount):
+    require(source != target and source in wallet and target in wallet, "invalid counterparties")
+    require(i64(amount) and 0 < amount <= wallet[source], "unfunded or non-integer transfer")
 
 
 class Journal:
@@ -35,7 +40,7 @@ class Journal:
         self.slots.add(key)
 
     def pay(self, actor, kind, source, target, amount):
-        require(0 < amount <= self.wallet[source], "unfunded transfer")
+        check_transfer(self.wallet, source, target, amount)
         self.wallet[source] -= amount
         self.wallet[target] += amount
         self.log(56, actor, kind, source=source, target=target, amount=amount)
@@ -43,10 +48,14 @@ class Journal:
     def verify(self):
         cash = dict(self.initial)
         seen = set()
+        day = -1
         for row in self.events:
+            require(row["day"] >= day, "motion backwards in journal")
+            day = row["day"]
             require(row["id"] not in seen, "duplicate entry")
             seen.add(row["id"])
             if "amount" in row:
+                check_transfer(cash, row["source"], row["target"], row["amount"])
                 cash[row["source"]] -= row["amount"]
                 cash[row["target"]] += row["amount"]
         require(cash == self.wallet and sum(cash.values()) == sum(self.initial.values()),
@@ -113,9 +122,10 @@ def check(task, method, answer, truth):
     raise ValueError("unknown method")
 
 
-def run(world, arm, *, prior_rate=35):
+def run(world, arm, *, prior_rate=35, match_mentor=False):
     require(0 <= prior_rate <= 100, "invalid prior")
     require(arm in ARMS, "unknown arm")
+    require(not match_mentor or arm == "archive", "only archive can use matched access")
     at, seed = world["at"], world["seed"]
     graph = family(unique(world["events"], at))
     children = sorted(i for i, p in graph.items() if p["father"] == 1)
@@ -143,6 +153,7 @@ def run(world, arm, *, prior_rate=35):
     teacher = {"archive": 2, "parent": 2, "grant": 2, "outside": 8}.get(arm)
     available = teacher is not None and eligible(teacher, 0)
     archive = arm == "archive"
+    constrained = match_mentor or not archive
     if archive and available:
         for slot in range(4):
             log.spend(0, teacher, slot)
@@ -159,9 +170,9 @@ def run(world, arm, *, prior_rate=35):
                 reason = "no_source"
             elif teacher == 2 and graph[i]["mother"] != 2:
                 reason = "no_parent_link"
-            elif not archive and graph[i]["city"] != graph[teacher]["city"]:
+            elif constrained and graph[i]["city"] != graph[teacher]["city"]:
                 reason = "remote"
-            elif not archive and capacity == 2:
+            elif constrained and capacity == 2:
                 reason = "full"
             else:
                 reason = "offered"
@@ -175,6 +186,7 @@ def run(world, arm, *, prior_rate=35):
             log.spend(day, i, 0)
             if not archive:
                 log.spend(day, teacher, capacity)
+            if constrained:
                 capacity += 1
             learners.add(i)
             # Archive: one worked example. Tutor: one correction/retry on a miss.

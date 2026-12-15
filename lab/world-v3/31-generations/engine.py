@@ -1,4 +1,5 @@
 """Compile an out-of-tree Rust probe against the unmodified locked core."""
+import atexit
 import json
 import os
 import subprocess
@@ -29,22 +30,31 @@ def build():
                 paths.add(path.parent)
                 if path.suffix == ".rlib":
                     libs[item["target"]["name"]] = path
-    probe = TARGET / ("probe.exe" if os.name == "nt" else "probe")
+    # Each process owns its executable. Concurrent runs cannot overwrite a
+    # running probe or leave a build racing with another process's cleanup.
+    workspace = tempfile.TemporaryDirectory(dir=TARGET, prefix="probe-")
+    probe = Path(workspace.name) / ("probe.exe" if os.name == "nt" else "probe")
     cmd = ["rustc", "--edition=2024", str(HERE / "engine.rs"), "-o", str(probe)]
     for path in sorted(paths):
         cmd.extend(["-L", f"dependency={path}"])
     for name in ("aiworld_core", "serde_json"):
         cmd.extend(["--extern", f"{name}={libs[name]}"])
-    subprocess.run(cmd, cwd=ROOT, check=True)
-    return probe
+    try:
+        subprocess.run(cmd, cwd=ROOT, check=True)
+    except BaseException:
+        workspace.cleanup()
+        raise
+    atexit.register(workspace.cleanup)
+    return probe, workspace
 
 
-def worlds(requests):
+def worlds(requests, *, replay=False):
     """Each (index, case) creates a fresh private Store, even on A/A repeats."""
-    probe = build()
+    probe, _workspace = build()
     args = [f"{i}:{case}" for i, case in requests]
     with tempfile.TemporaryDirectory(dir=TARGET) as path:
-        result = subprocess.run([str(probe), path, *args], check=True, cwd=ROOT,
+        result = subprocess.run([str(probe), path, "replay" if replay else "normal", *args],
+                                check=True, cwd=ROOT,
                                 stdout=subprocess.PIPE)
     rows = [json.loads(line) for line in result.stdout.splitlines()]
     if [f"{r['index']}:{r['case']}" for r in rows] != args:
