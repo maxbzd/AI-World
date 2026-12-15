@@ -1,0 +1,49 @@
+/* Isolated R6 viewer extension. No changes to the drawer, map or game. */
+.people-tools {
+  flex: none; max-height: 55%; overflow: auto; padding: 3px; margin: -3px -3px 10px;
+  scrollbar-width: thin;
+}
+.people-tools .page-h { margin-bottom: 14px; }
+.people-tools .filters { gap: 8px; margin-bottom: 8px; }
+.people-tools .search-box { flex: 1 1 235px; }
+.people-tools .select { width: auto; max-width: 200px; text-overflow: ellipsis; }
+.people-actions, #pp-result { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.people-list [hidden] { display: none !important; }
+#pp-random, #pp-visit {
+  color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft);
+}
+#pp-random:hover, #pp-visit:hover { border-color: var(--accent); }
+#pp-visit { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+#pp-about, #pp-note, #pp-result small {
+  margin-top: 7px; font-size: 12px; line-height: 1.4; color: var(--text-2);
+}
+#pp-note:empty { display: none; }
+#pp-note, #pp-error { color: var(--accent); }
+#pp-result { margin-top: 10px; overflow-wrap: anywhere; }
+#pp-result small { margin-top: 0; }
+.people-dialog {
+  margin: auto; padding: 24px; background: var(--bg-1); color: var(--text);
+  width: min(420px, 92vw); border: 1px solid var(--line-2); border-radius: var(--r-3);
+}
+.people-dialog::backdrop { background: #0d081acc; }
+.people-dialog p { margin: 12px 0; line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; }
+.people-dialog .people-actions { justify-content: flex-end; }
+#pp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#pp-body .tbl { min-width: 1120px; table-layout: fixed; }
+#pp-body .name-cell { gap: 8px; }
+#pp-body .name-cell small span { color: var(--accent); }
+.people-pin { display: inline-grid; place-content: center; cursor: pointer; min-width: 26px; height: 32px; }
+.people-pin input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+.people-item { position: relative; min-width: 0; }
+.people-item .people-pin { position: absolute; right: 12px; top: 10px; z-index: 1; }
+.people-item .pcard { width: 100%; height: 100%; text-align: left; }
+.people-item .top { min-width: 0; width: 100%; padding-right: 24px; }
+.people-item .top .grow { min-width: 0; }
+.people-job { overflow-wrap: anywhere; color: var(--text-2); }
+@media (max-width: 720px) {
+  .people-tools .page-h { gap: 6px; margin-bottom: 8px; }
+  .people-tools .filters, .people-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+  .people-tools .filters .search-box, #pp-random { grid-column: 1 / -1; }
+  .people-tools :is(.filters,.people-actions) .select { min-width: 0; width: 100%; }
+  .people-tools .btn { font-size: 12px; padding-inline: 7px; white-space: normal; }
+}
