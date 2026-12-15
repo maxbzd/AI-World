@@ -336,6 +336,14 @@ impl Sim {
     /// The player acts as God on people. Committed at once, as an event like any other.
     pub fn god(&mut self, targets: Vec<ResidentId>, ops: Vec<GodOp>, note: &str) -> Result<()> {
         self.world.check_targets(&targets)?;
+        // Older clients send a whole SetJob even when only changing the wage.
+        // Normalize new calls, never reinterpret already recorded SetJob events.
+        let ops = match ops.as_slice() {
+            [GodOp::SetJob { profession: Some(name), wage_uah }] if !name.is_empty()
+                && targets.iter().all(|id| self.world.residents[id].profession.as_ref() == Some(name)) =>
+                vec![GodOp::Edit { changes: [("wage".to_owned(), serde_json::json!(wage_uah))].into() }],
+            _ => ops,
+        };
         if note.chars().count() > 500 { bail!("Сократите заметку до 500 символов"); }
         for op in &ops {
             if let GodOp::Edit { changes } = op {

@@ -184,6 +184,20 @@ fn salary_is_a_single_contract_and_not_a_new_job() {
     assert_eq!(r.job_since, Some(now));
     assert_eq!(r.wage_minor, 1276543);
     assert_eq!(s.world.businesses[&61].employees.get(&2), Some(&1276543));
+    s.god(
+        vec![2],
+        vec![GodOp::SetJob {
+            profession: Some("Пекарь ночной смены".into()),
+            wage_uah: 12500.,
+        }],
+        "",
+    )
+    .unwrap();
+    assert_eq!(s.world.businesses[&61].employees[&2], 1250000);
+    assert_eq!(
+        s.world.residents[&2].occupation.as_ref().unwrap().schedule,
+        WorkSchedule::Shifts
+    );
     assert!(!edit(&mut s, &[2], json!({"schedule":"freelance"})));
     assert!(edit(&mut s, &[2], json!({"schedule":"part_time"})));
     assert_eq!(s.world.residents[&2].employer, Some(61));
@@ -352,4 +366,193 @@ fn paired_worlds() {
         remove(s, dest);
     }
     remove(initial, p);
+}
+
+#[test]
+fn every_portrait_leaf_and_subject_is_reachable_and_replays() {
+    let (mut s, p) = make("atlas");
+    let fields = s.world.editor_fields(&s.pack, &[2]).unwrap();
+    let mut values = serde_json::Map::new();
+    let mut subjects = 0;
+    let mut parts = 0;
+    for f in &fields {
+        if f.key.starts_with("portrait.") {
+            values.insert(
+                f.key.clone(),
+                match f.kind {
+                    "number" => json!(34),
+                    "lines" => json!([format!("Запись для {}", f.label)]),
+                    "text" => json!(format!("Описание: {}", f.label)),
+                    _ => panic!("unknown portrait control"),
+                },
+            );
+            parts += 1;
+        } else if ["practice.", "theory.", "error."]
+            .iter()
+            .any(|x| f.key.starts_with(x))
+        {
+            values.insert(f.key.clone(), json!(4));
+            subjects += 1;
+        }
+    }
+    assert_eq!(subjects, 3 * life::SUBJECTS.len());
+    fn leaves(v: &Value) -> usize {
+        match v {
+            Value::Object(map) => map.values().map(leaves).sum(),
+            _ => 1,
+        }
+    }
+    let mut portrait = json!(aiworld_core::model::Portrait::default());
+    portrait["memories"] = json!([]);
+    assert_eq!(parts, leaves(&portrait));
+    println!(
+        "Atlas: {} visible, {parts} portrait leaves, {subjects} skill controls",
+        fields.len()
+    );
+    assert!(edit(&mut s, &[2], Value::Object(values.clone())));
+    let digest = s.world.digest();
+    drop(s);
+    let s = Sim::open(&p, pack(), brain()).unwrap();
+    assert_eq!(s.world.digest(), digest);
+    let fields = s.world.editor_fields(&s.pack, &[2]).unwrap();
+    for (key, value) in values {
+        let stored = &fields.iter().find(|f| f.key == key).unwrap().value;
+        if value.is_number() {
+            assert_eq!(stored.as_f64(), value.as_f64(), "{key}");
+        } else {
+            assert_eq!(*stored, value, "{key}");
+        }
+    }
+    remove(s, p);
+}
+
+#[test]
+fn financial_and_document_dependencies_do_not_spill_across_people() {
+    let (mut s, p) = make("docs");
+    let base = s.world.residents[&2].cash_minor;
+    let other = s.world.residents[&1].cash_minor;
+    assert!(edit(&mut s, &[2, 1], json!({"add":45.67})));
+    assert_eq!(s.world.residents[&2].cash_minor, base + 4567);
+    assert_eq!(s.world.residents[&1].cash_minor, other + 4567);
+    assert!(edit(
+        &mut s,
+        &[2],
+        json!({"deposit":12.34,"stipend":20,"family_plan":"want","lang.en":0.97,"schedule":"shifts","field":"cooking"})
+    ));
+    assert_eq!(s.world.residents[&2].deposit_minor, 1234);
+    assert_eq!(s.world.residents[&2].cash_minor, base + 4567);
+    let district = s.pack.city("berlin").unwrap().districts[0].clone();
+    let current = s.world.residents[&2].city.clone();
+    let city = if current == "berlin" {
+        "kyiv"
+    } else {
+        "berlin"
+    };
+    let d = if city == "kyiv" {
+        "pecherskyi".into()
+    } else {
+        district
+    };
+    assert!(!edit(
+        &mut s,
+        &[2],
+        json!({"city":city,"district":d,"wage":2})
+    ));
+    assert!(edit(&mut s, &[2], json!({"city":city,"district":d})));
+    let r = &s.world.residents[&2];
+    assert_eq!(r.city, city);
+    assert!(r.occupation.is_none() && r.profession.is_none());
+    assert_eq!(r.wage_minor, 0);
+    assert!(!edit(&mut s, &[2], json!({"permit":"DE"})));
+    assert!(edit(
+        &mut s,
+        &[2],
+        json!({"permit":"DE","permit_days":60,"permit_work":false})
+    ));
+    assert!(!s.world.residents[&2].permit.as_ref().unwrap().allows_work);
+    assert!(edit(&mut s, &[2], json!({"permit":""})));
+    assert!(s.world.residents[&2].permit.is_none());
+    let now = s.world.now;
+    s.world
+        .residents
+        .get_mut(&2)
+        .unwrap()
+        .visas
+        .push(aiworld_core::model::Visa {
+            country: "UA".into(),
+            until: now.plus_days(20),
+            stay_days: 10,
+        });
+    assert!(!edit(&mut s, &[2], json!({"visa.0":0,"stay.0":5})));
+    assert!(edit(&mut s, &[2], json!({"visa.0":0})));
+    assert!(s.world.residents[&2].visas.is_empty());
+    remove(s, p);
+}
+
+#[test]
+fn dynamic_dependencies_in_a_synthetic_fixture() {
+    let (mut s, p) = make("dependent");
+    let now = s.world.now;
+    let r = s.world.residents.get_mut(&2).unwrap();
+    r.works.push(aiworld_core::model::Work {
+        id: 97,
+        title: "Эскиз".into(),
+        kind: "song".into(),
+        quality: 30.,
+        months_left: 2,
+        published: None,
+        income_minor: 0,
+    });
+    s.world
+        .agendas
+        .entry(2)
+        .or_default()
+        .active
+        .push(aiworld_core::agenda::Plan {
+            id: 8,
+            goal: "Цель".into(),
+            next: "Шаг".into(),
+            to: None,
+            due: now.plus_days(6),
+            date: "2019-01-07".into(),
+            steps: 0,
+        });
+    s.world
+        .paths
+        .entry(2)
+        .or_default()
+        .ties
+        .entry(1)
+        .or_default()
+        .trust = 0.3;
+    s.world
+        .paths
+        .entry(2)
+        .or_default()
+        .habits
+        .insert("practice".into(), 0.8);
+    assert!(edit(
+        &mut s,
+        &[2],
+        json!({"trust.1":-0.4,"goal.8":"Закончить альбом","next.8":"Исправить ноты","work.97":"Зима","quality.97":80,"habit.practice":0.25,"illness":"cold"})
+    ));
+    assert_eq!(s.world.paths[&2].ties[&1].trust, -0.4);
+    assert_eq!(s.world.paths[&2].habits["practice"], 0.25);
+    assert_eq!(s.world.agendas[&2].active[0].goal, "Закончить альбом");
+    assert_eq!(s.world.residents[&2].works.last().unwrap().quality, 80.);
+    assert!(!edit(&mut s, &[2], json!({"illness":"cold"})));
+    assert!(edit(&mut s, &[2], json!({"condition.0":0})));
+    assert!(s.world.residents[&2].conditions.is_empty());
+    let snapshot = s.world.editor_fields(&s.pack, &[2]).unwrap();
+    assert_eq!(
+        snapshot
+            .iter()
+            .find(|f| f.key == "attention")
+            .unwrap()
+            .value,
+        "1"
+    );
+    assert!(edit(&mut s, &[2], json!({"attention":"0"})));
+    assert_eq!(s.world.residents[&2].attention, Some(0));
+    remove(s, p);
 }

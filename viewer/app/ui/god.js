@@ -25,6 +25,7 @@ const targets = () => [...G.sel].sort((a,b) => a-b);
 const display = (f,v,mixed) => {
   if (mixed) return 'У всех по-разному';
   if (v === null || v === undefined) return f?.kind === 'action' ? 'Действие' : 'Нет';
+  if (typeof v === 'number' && !Number.isFinite(v)) return 'Нужно число';
   if (typeof v === 'boolean') return v ? 'Да' : 'Нет';
   if (Array.isArray(v)) return v.join(' · ') || 'Пусто';
   if (f?.choices) return f.choices.find(([key])=>key === v)?.[1] || v || 'Пусто';

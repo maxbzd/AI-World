@@ -182,8 +182,13 @@ impl World {
         select!(
             "attention",
             "Внимание, недель",
-            r.attention.unwrap_or_default().to_string(),
-            options(&[("0", "По умолчанию"), ("1", "1"), ("2", "2"), ("4", "4")]),
+            r.attention.unwrap_or(1).to_string(),
+            options(&[
+                ("0", "Только локальные решения"),
+                ("1", "1 · по умолчанию"),
+                ("2", "2"),
+                ("4", "4")
+            ]),
             ""
         );
         if r.real {
@@ -299,6 +304,24 @@ impl World {
             ("mood", "Настроение", r.body.mood),
         ] {
             data!(k, l, "number", v, 0, 100);
+        }
+        if !group {
+            for (key, value) in self
+                .paths
+                .get(&id)
+                .into_iter()
+                .flat_map(|p| p.habits.iter())
+            {
+                data!(
+                    format!("habit.{key}"),
+                    format!("Привычка · {key}"),
+                    "number",
+                    value,
+                    0,
+                    1,
+                    "Сила наблюдаемой привычки. История не меняется."
+                );
+            }
         }
         if !r.real && !group {
             for (i, c) in r.conditions.iter().enumerate() {
@@ -539,8 +562,23 @@ impl World {
             "worth",
             "Капитал, ₴",
             crate::stats::net_worth(self, pack, r).total_uah,
-            "Наличные, депозит, жильё, активы и доли минус долги.",
+            "Досье: наличные, депозит, доли и жильё по модели района минус долги. Прочее имущество не входит.",
             "cash"
+        );
+        read!(
+            "liquid",
+            "Наличные и вклад в досье, ₴",
+            uah(r.cash_minor) + uah(r.deposit_minor),
+            "В прежнем досье сбережения показывались вместе.",
+            "deposit"
+        );
+        read!(
+            "estates",
+            "Дополнительная недвижимость и транспорт, ₴",
+            r.properties.iter().map(|a| uah(a.value_minor)).sum::<f64>()
+                + r.vehicles.iter().map(|a| uah(a.value_minor)).sum::<f64>(),
+            "Отдельно от капитала досье. Выберите один профиль для переоценки.",
+            "home_value"
         );
         if !group {
             for loan in &r.loans {
@@ -863,6 +901,7 @@ impl World {
                 if r.relations.contains_key(&peer)
                     || r.following.contains(&peer)
                     || self.residents[&peer].relations.contains_key(&id)
+                    || path.is_some_and(|p| p.ties.contains_key(&peer))
                 {
                     data!(
                         format!("relation.{who}"),
@@ -873,6 +912,29 @@ impl World {
                         1,
                         "Меняет отношение в обе стороны."
                     );
+                    let tie = path
+                        .and_then(|p| p.ties.get(&peer))
+                        .cloned()
+                        .unwrap_or_default();
+                    for (k, l, v) in [
+                        ("trust", "Доверие", tie.trust),
+                        ("respect", "Уважение", tie.respect),
+                        ("affection", "Привязанность", tie.affection),
+                        ("hurt", "Обида", tie.hurt),
+                    ] {
+                        if k == "affection" && (r.real || self.residents[&peer].real) {
+                            continue;
+                        }
+                        data!(
+                            format!("{k}.{who}"),
+                            format!("{l} к {name}"),
+                            "number",
+                            v,
+                            if k == "hurt" { 0 } else { -1 },
+                            1,
+                            "Направленное чувство этого человека. Не навязывает ответное."
+                        );
+                    }
                     read!(
                         format!("back.{who}"),
                         format!("Отношение ко мне · {name}"),
@@ -955,7 +1017,7 @@ impl World {
                         "number",
                         work.quality,
                         0,
-                        1
+                        100
                     );
                     data!(
                         format!("remaining.{}", work.id),
@@ -1005,6 +1067,20 @@ impl World {
             );
         }
         fields
+    }
+
+    fn ancestors(&self, id: u32) -> BTreeSet<u32> {
+        let mut ids = BTreeSet::new();
+        let mut todo = vec![id];
+        while let Some(id) = todo.pop() {
+            if !ids.insert(id) {
+                continue;
+            }
+            if let Some(p) = self.residents.get(&id) {
+                todo.extend([p.mother, p.father].into_iter().flatten());
+            }
+        }
+        ids
     }
 
     pub fn editor_fields(&self, pack: &Pack, ids: &[u32]) -> Result<Vec<Field>> {
@@ -1145,6 +1221,10 @@ impl World {
                         };
                         ensure!(
                             pid != id
+                                && !self.ancestors(pid).contains(&id)
+                                && r.partner.is_none_or(|partner| self
+                                    .ancestors(partner)
+                                    .is_disjoint(&self.ancestors(pid)))
                                 && p.sex == sex
                                 && p.age(self.now)
                                     >= c.get("age").map_or(r.age(self.now), num) + 14
@@ -1184,6 +1264,7 @@ impl World {
                             && r.age(self.now) >= 18
                             && p.age(self.now) >= 18
                             && p.partner.is_none_or(|x| x == id)
+                            && self.ancestors(id).is_disjoint(&self.ancestors(new))
                             && !r.children.contains(&new)
                             && !p.children.contains(&id)
                             && r.mother.is_none_or(|m| Some(m) != p.mother)
@@ -1239,6 +1320,22 @@ impl World {
                     None => ensure!(r.permit.is_some(), "Укажите страну ВНЖ"),
                     _ => {}
                 }
+            }
+            for loan in &r.loans {
+                let n = loan.id;
+                if c.get(&format!("loan.{n}")).is_some_and(|v| minor(v) == 0) {
+                    ensure!(
+                        !has(&format!("apr.{n}")) && !has(&format!("months.{n}")),
+                        "Нельзя изменить условия закрываемого долга"
+                    );
+                }
+            }
+            for (i, _) in r.visas.iter().enumerate() {
+                ensure!(
+                    !(c.get(&format!("visa.{i}")).is_some_and(|v| num(v) == 0)
+                        && has(&format!("stay.{i}"))),
+                    "Отмените срок отзываемой визы"
+                );
             }
             if let Some(ill) = target("illness") {
                 ensure!(
@@ -1407,6 +1504,30 @@ impl World {
                     .skills
                     .insert(key.to_owned(), skill);
             }
+            if kind == "habit" {
+                self.paths
+                    .entry(id)
+                    .or_default()
+                    .habits
+                    .insert(key.to_owned(), scalar(v));
+            }
+            if matches!(kind, "trust" | "affection" | "respect" | "hurt") {
+                if let Ok(peer) = key.parse::<u32>() {
+                    let b = self
+                        .paths
+                        .entry(id)
+                        .or_default()
+                        .ties
+                        .entry(peer)
+                        .or_default();
+                    match kind {
+                        "trust" => b.trust = scalar(v),
+                        "respect" => b.respect = scalar(v),
+                        "affection" => b.affection = scalar(v),
+                        _ => b.hurt = scalar(v),
+                    }
+                }
+            }
             if matches!(kind, "goal" | "next") {
                 if let Some(plan) = self
                     .agendas
@@ -1471,8 +1592,6 @@ impl World {
             r.last_raise = None;
             if r.profession.is_none() {
                 r.wage_minor = 0;
-                r.occupation = None;
-            } else if !c.contains_key("field") {
                 r.occupation = None;
             }
         }

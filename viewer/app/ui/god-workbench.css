@@ -352,3 +352,4 @@ body.no-motion .gw-back *,body.no-motion .gw-review *{animation-duration:0s!impo
  .gw-back .gw-footer .gw-status{flex-basis:100%;font-size:12px}
  .gw-back .gw-footer .btn{padding:6px 9px;font-size:12px}
 }
+.gw-back .gf-row select.input{display:flex;align-items:center;justify-content:space-between;height:auto;min-height:37px}
