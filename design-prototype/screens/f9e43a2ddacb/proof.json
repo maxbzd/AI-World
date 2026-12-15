@@ -1,0 +1,27 @@
+{
+  "release": "Desktop R2.2 + God Pause",
+  "source_commit": "4c3502efbd4b45b9035bd5ecb0a8b05a14145390",
+  "manifest": "integration/preview/SHA256SUMS.txt",
+  "manifest_sha256": "f9e43a2ddacbf0dda6bd4b8a2e34f3acd017f823f070e0402ec68bc9c8c8dc11",
+  "native_linux_sha256": "c9b569c75dd8c5bb39ca47970dae90bc81a534937316345a4913b163bad33318",
+  "browser": "Chromium 158.0.8127.0",
+  "profile": "mock",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "residents": 500,
+  "cities": 8,
+  "seed": 2052,
+  "before_day": "2019-01-01",
+  "after_day": "2019-01-02",
+  "served_and_staged": 51,
+  "api_start_count": 1,
+  "api_run_count": 1,
+  "sha256": {
+    "scene.jpg": "40ff29fd27819198d40b6bdc2807fa9151e61d3f15b91e508c514d1328711ed2",
+    "studio.jpg": "fbe1147f111490dad0a3610678aef8ce78030e2129366c150952e84d4a1aaa61",
+    "god.jpg": "2df5afbf966e460817191e0bcb729ea26e6db049ce511673684e60ea35d57df7",
+    "planet.jpg": "643a981d270f2aa916cdbd5e3ebeb5e9c5af7739dd0e5c7d2df61723c9159d54"
+  }
+}
