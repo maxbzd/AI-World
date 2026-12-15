@@ -32,7 +32,7 @@ def passive():
     recalculated=report(groups)
     assert recalculated==json.loads((DATA/"summary.json").read_text(encoding="utf8"))
     assert review(DATA)==json.loads((DATA/"repetition.json").read_text(encoding="utf8"))
-    print("Offline:",sum(len(g[1]) for g in groups),"rows (including 2 interrupted) +",len(guided),"guided assessments; hashes, order, scores, duplicates",flush=True)
+    print("Offline:",sum(len(g[1]) for g in groups),"rows (including 2 rows in an interrupted partial run) +",len(guided),"guided assessments; hashes, order, scores, duplicates",flush=True)
     for k,v in recalculated.items():
         if "-map." in k:
             print(k,v["outcomes"],"local",v["local"],"received",v["received"],flush=True)

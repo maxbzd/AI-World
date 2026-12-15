@@ -9,7 +9,7 @@ import statistics
 from experiment import HERE, corpus, digest, dump, payload_for, read, request, send, source, studio
 
 DATA=HERE/"data"
-PHASES=("preflight","control","prototype","test","test-lean","test-map","prototype-interrupted","prototype-map","control-map")
+PHASES=("preflight","control","prototype","test","test-lean","test-map","prototype-interrupted","control-interrupted","prototype-map","control-map")
 def lines(path):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
