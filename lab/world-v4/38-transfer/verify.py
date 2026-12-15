@@ -86,9 +86,10 @@ def raw_checks(db, row):
                 paid += int(fee > 0)
                 minutes += a["minutes"]
         native = facts["native"]
-        require((len(used), paid, minutes, fees, follow) == (
-            native["adopted"], native["paid"], native["minutes"], native["paid_minor"],
-            native["confirmed_follows"]), "raw totals differ from attributed receipts")
+        raw = (len(used), paid, minutes, fees, follow)
+        attributed = (native["adopted"], native["paid"], native["minutes"],
+                      native["paid_minor"], native["confirmed_follows"])
+        require(raw == attributed, f"seed {row['seed']}: SQLite {raw} vs attributed {attributed}")
 
 
 def one(executable: Path, seed: int):
@@ -110,8 +111,8 @@ def one(executable: Path, seed: int):
         row = json.loads((root / "out").read_bytes())
         row["choice_archive_sha256"] = hashlib.sha256((db / "local_search.json").read_bytes()).hexdigest()
         total = sum(p.stat().st_size for p in db.iterdir())
-        raw_checks(db, row)
         cpu = ru.ru_utime + ru.ru_stime
+        raw_checks(db, row)
         cost = dict(seed=seed, wall_s=round(elapsed, 4), cpu_s=round(cpu, 4),
                     cpu_ms_per_week=round(cpu * 1000 / WEEKS, 3), peak_kib=ru.ru_maxrss,
                     temporary_bytes=total, open_ms=int(timings[1])/1000, verify_ms=int(timings[2])/1000)

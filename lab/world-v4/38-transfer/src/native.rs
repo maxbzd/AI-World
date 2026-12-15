@@ -45,6 +45,7 @@ pub struct Native {
     derived_choices: usize,
     confirmed_follows: usize,
     refused_follows: usize,
+    belief_sensitive: usize,
     first: Option<Follow>,
     first_paid: Option<Follow>,
     #[serde(skip)]
@@ -52,6 +53,14 @@ pub struct Native {
     #[serde(skip)]
     pending: BTreeMap<u32, (usize, i64, u32, String)>,
 }
+// Sim::full_view applies beliefs before the weekly choice. The additional
+// path adjustment affects two other traits, not openness.
+fn decision_view(w: &World, id: u32, t: SimTime) -> aiworld_core::mind::ResidentView {
+    let mut v = w.view(id, t);
+    aiworld_core::beliefs::inform(&w.residents[&id], &mut v);
+    v
+}
+
 impl Native {
     pub fn observe(&mut self, seq: usize, t: SimTime, e: &Event, w: &World) -> Result<()> {
         match e {
@@ -67,7 +76,7 @@ impl Native {
                         .iter()
                         .any(|s| s.starts_with("Хочу следить за новыми работами автора «"))
                 {
-                    let v = w.view(*id, t);
+                    let v = decision_view(w, *id, t);
                     if let Some(c) = v
                         .initiatives
                         .iter()
@@ -89,6 +98,12 @@ impl Native {
                             format!("Хочу следить за новыми работами автора «{}».", c.title);
                         if intents.contains(&intent) {
                             self.derived_choices += 1;
+                            let raw = w.residents[id].traits.openness;
+                            if !Rng::keyed(w.seed, &[0x51de, (*id).into(), c.id.into()])
+                                .chance(0.3 + 0.55 * raw as f64)
+                            {
+                                self.belief_sensitive += 1;
+                            }
                             self.pending.insert(*id, (seq, t.0, c.id, intent));
                         }
                     }
@@ -224,6 +239,16 @@ impl Native {
 mod tests {
     use super::*;
     use aiworld_core::model::ResolvedAction;
+    #[test]
+    fn simulation_uses_experience_adjusted_openness_not_the_birth_trait() {
+        let mut w = crate::tests::initial().world;
+        let r = w.residents.get_mut(&2).unwrap();
+        r.traits.openness = 0.4;
+        r.life.moves = 30;
+        let v = decision_view(&w, 2, SimTime(0));
+        assert!(v.traits.openness > 0.6);
+        assert_eq!(w.residents[&2].traits.openness, 0.4);
+    }
     #[test]
     fn unrelated_follow_does_not_consume_the_source_decision() {
         let w = crate::tests::initial().world;
