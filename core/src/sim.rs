@@ -111,14 +111,19 @@ impl Sim {
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
     pub fn create(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain) -> Result<Sim> {
-        Self::create_roster(db, pack, seed, residents, brain, false)
+        Self::create_roster(db, pack, seed, residents, brain, None)
     }
 
     pub fn create_studio(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain) -> Result<Sim> {
-        Self::create_roster(db, pack, seed, residents, brain, true)
+        Self::create_roster(db, pack, seed, residents, brain, Some(true))
     }
 
-    fn create_roster(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain, studio: bool) -> Result<Sim> {
+    /// Desktop quick start: keep the original single-city placement, not the laboratory roster.
+    pub fn create_random(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain) -> Result<Sim> {
+        Self::create_roster(db, pack, seed, residents, brain, Some(false))
+    }
+
+    fn create_roster(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain, spread: Option<bool>) -> Result<Sim> {
         let store = Store::create(db)?;
         store.begin()?;
         let mut sim = Sim::new(store, pack, brain);
@@ -128,7 +133,11 @@ impl Sim {
             Event::WorldCreated { seed, residents, pack: sim.pack.world.name.clone(), pack_hash: sim.pack.hash, start, home_city: sim.pack.world.home_city.clone() },
         )?;
         for id in 1..=residents {
-            let ev = if studio { sim.studio_birth(id) } else { sim.generate_resident(id) };
+            let ev = match spread {
+                Some(true) => sim.studio_birth(id),
+                Some(false) => sim.random_birth(id, false),
+                None => sim.generate_resident(id),
+            };
             sim.emit(start, ev)?;
         }
         sim.store.meta_set("now", &start.0.to_string())?;

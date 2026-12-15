@@ -345,7 +345,7 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
         "lviv" => "Львове", "prague" => "Праге", "tbilisi" => "Тбилиси", "istanbul" => "Стамбуле",
         other => other,
     };
-    let prof = req.profession.clone().unwrap_or_else(|| "без постоянной работы".into());
+    let prof = req.profession.as_deref().map(crate::vocation::title).unwrap_or("Без постоянной работы");
 
     let childhood = pick(&mut rng, &[
         "В семейном альбоме много снимков двора, где соседи менялись вещами и собирались за общим столом",
@@ -370,11 +370,31 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
             "Высшее образование и короткие вечерние курсы",
         ]),
     };
+    // Independent of attractiveness, sex and income. This never changes a supplied portrait.
+    let track = req.profession.as_deref();
+    let employed = !matches!(track, None | Some("unemployed" | "student" | "pensioner"));
+    let hobby = if req.age >= 18 && rng.chance(0.075) {
+        crate::vocation::CHANNEL
+    } else { hobby };
+    let rhythm = match req.age {
+        0..=17 => "по выходным выбирает новое место для прогулки",
+        _ => pick(&mut rng, &[
+            crate::vocation::FAMILY, crate::vocation::CRAFT,
+            if employed { crate::vocation::QUIET } else { "бережёт время для себя" },
+            "в выходные обходит район пешком", "дежурит на семейной кухне",
+            "расписывает покупки и время на неделю", "оставляет утро для тишины",
+            "договаривается с друзьями о совместном ужине",
+        ]),
+    };
     let near_goal = match req.age {
         0..=6 => "научиться самостоятельно собирать любимую игру",
         7..=17 => pick(&mut rng, &["выбрать занятие после уроков", "вместе с другом сделать вещь для школьной выставки", "съездить в библиотеку и выбрать книгу самостоятельно"]),
-        65.. => pick(&mut rng, &["позвонить старому знакомому", "найти удобный способ добираться на встречи", "разобрать коробку памятных вещей и подписать фотографии", "вернуться к любимому ремеслу"]),
-        _ if req.profession.is_none() => pick(&mut rng, &["посчитать, на сколько хватит запаса", "собрать первые примеры своей работы для заказчика", "попросить человека из знакомых рассказать о своей работе"]),
+        _ if track == Some("student") => pick(&mut rng, &["найти напарника для подготовки к зачёту", "записаться на практику", "составить расписание занятий без ночной зубрёжки", "предложить тему для учебного проекта"]),
+        _ if track == Some("pensioner") => pick(&mut rng, &["позвонить старому знакомому", "найти удобный способ добираться на встречи", "разобрать коробку памятных вещей и подписать фотографии", "вернуться к любимому ремеслу"]),
+        _ if !employed => pick(&mut rng, &["посчитать, на сколько хватит запаса", "собрать первые примеры своей работы для заказчика", "попросить человека из знакомых рассказать о своей работе"]),
+        _ if rhythm == crate::vocation::QUIET => pick(&mut rng, &["оставить выходной свободным", "договориться с коллегами об обмене сменами", "заканчивать работу вовремя и не пропускать ужин"]),
+        _ if rhythm == crate::vocation::FAMILY => pick(&mut rng, &["разделить домашние дела с близкими", "ввести в привычку воскресные прогулки всей семьёй", "записать рецепт из семейной тетради"]),
+        _ if rhythm == crate::vocation::CRAFT => pick(&mut rng, &["попросить коллегу разобрать трудный случай", "спокойно освоить один новый приём", "проверить, сколько времени отнимают переделки"]),
         _ => pick(&mut rng, &[
             "закрыть одну рабочую задачу без сверхурочных", "договориться о предсказуемом графике",
             "отложить деньги на независимый проект", "дойти до конца начатого курса",
@@ -386,6 +406,13 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
     let dream = match req.age {
         0..=6 => "узнать, как устроен город за знакомым двором",
         7..=17 => "найти людей и занятия, с которыми хочется остаться надолго",
+        _ if rhythm == crate::vocation::QUIET => "годами заниматься знакомым делом и иметь время на себя",
+        _ if rhythm == crate::vocation::FAMILY => "обустроить дом, где хватает места для всей семьи",
+        _ if !exceptional && rng.chance(0.54) => pick(&mut rng, &[
+            "всегда иметь небольшой запас денег", "вернуться к любимому занятию детства",
+            "жить рядом с друзьями", "ухаживать за собственным садом",
+            "знать свой район до последнего переулка", "сделать семейный альбом с историями",
+        ]),
         _ => dream,
     };
     let family = pick(&mut rng, &["мать — врач, отец — инженер; есть младший брат", "родители в разводе, живёт ближе к маме; бабушка за городом", "большая семья, воскресные обеды, три двоюродные сестры в одном городе", "отец — преподаватель, мать — бухгалтер; единственный ребёнок"]);
@@ -400,14 +427,12 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
     ]) };
 
     let biography = format!(
-        "{name} — {age}-летн{ya} {job}, живёт в {city} ({district}). {Intel} ум и внешность, которую запоминают: {height:.0} см, {build}, {hair}, {eyes}. {Childhood}. {Family}. Человек {temper}; {speech}. {Hum}. Мечтает {dream}. Боится: {fear}. Недостаток: {flaw}. Любит {hobby} и {hobby2}. {Quirk}. {Love}.",
+        "{name}, {age} лет. Живёт в {city} ({district}). Занятие: {job}. Рост {height:.0} см, {build}, {hair}, {eyes}. {Childhood}. {Family}. Человек {temper}; {speech}. {Hum}. Мечтает {dream}. Боится: {fear}. Недостаток: {flaw}. Любит {hobby} и {hobby2}. {Quirk}. {Love}.",
         name = req.name,
         age = req.age,
-        ya = if he { "ий" } else { "яя" },
         job = prof,
         city = city,
         district = req.district,
-        Intel = if intelligence > 92.0 { "Исключительный" } else { "Незаурядный" },
         height = height,
         build = build,
         hair = hair,
@@ -436,7 +461,7 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
         _ => "Если обещание дано сгоряча, всё равно считаю его делом, а не словами.",
     };
     let essence = format!("Я {name}, живу в {city}. {opening} {counter} Хочу {near_goal}. Если получится, смогу {dream}.", name = req.name);
-    let biography = format!("{biography}\n\nСейчас важнее всего {near_goal}. Образование: {study}.");
+    let biography = format!("{biography}\n\nОбычно {rhythm}. Сейчас важнее всего {near_goal}. Образование: {study}.");
 
 
     let biography = if req.about.trim().is_empty() { biography } else { format!("{} {}", req.about.trim(), biography) };
@@ -444,7 +469,7 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
         Portrait {
             memories: vec![],
             headline: match rng.range(0, 6) {
-                0 if req.age >= 18 => format!("От работы к увлечению: {prof} и {hobby}"),
+                0 if req.age >= 18 && employed => format!("От работы к увлечению: {prof} и {hobby}"),
                 1 => format!("Главное на ближайшее время — {near_goal}"),
                 2 => format!("Из {district}: {hobby2} и разговоры об этом", district = req.district_name),
                 3 => format!("Привычка, по которой узнают: {quirk}"),
@@ -489,7 +514,7 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
             },
             daily_life: DailyLife {
                 home: if req.owns_home { "своя квартира".into() } else { "съёмное жильё".into() },
-                habits: vec![quirk.into()],
+                habits: vec![quirk.into(), rhythm.into()],
                 hobbies: vec![hobby.into(), hobby2.into()],
                 tastes: pick(&mut rng, &["любит украинскую кухню и хороший кофе", "ценит простую еду и дорогой чай", "гурман: ходит на дегустации", "равнодушен к еде, но обожает сладкое"]).into(),
                 wardrobe: style.into(),
