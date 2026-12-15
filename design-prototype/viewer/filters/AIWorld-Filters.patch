@@ -1,0 +1,98 @@
+diff --git a/viewer/app/pages/business.js b/viewer/app/pages/business.js
+index 7b8b1b90d3166e443e1fc39deb16e4547f8b0cac..12e7eba1653f511ab9462b0bf26cf3fb26b79230 100644
+--- a/viewer/app/pages/business.js
++++ b/viewer/app/pages/business.js
+@@ -11,12 +11,12 @@ import { SX, loadHistory } from '../core/social.js';
+ import { search,segment,pick,remember,note } from '../ui/economy.js';
+ 
+ const initial = () => ({ q:'',status:'open',arch:'',view:innerWidth<=720?'cards':'table' });
+-const F = {...initial(),...ls.get('bizFilters',{})};
+-if(typeof F.q!=='string')F.q='';
+-if(!['open','closed','seek','all'].includes(F.status))F.status='open';
+-if(!['table','cards'].includes(F.view))F.view='table';
+ 
+ export default function mount(host) {
++  const F = {...initial(),...ls.get('bizFilters',{})};
++  if(typeof F.q!=='string')F.q='';
++  if(!['open','closed','seek','all'].includes(F.status))F.status='open';
++  if(!['table','cards'].includes(F.view))F.view='table';
+   const page = createPage(host, { fill: true });
+   let vt = null, rows = [], shown=48, sort={key:"rev",dir:-1}, version=-1;
+   const save = () => ls.set('bizFilters', F);
+diff --git a/viewer/app/pages/exchange.js b/viewer/app/pages/exchange.js
+index 2621c822189e19e7c5e3a25c3e5028e914910c1c..7cc79f5218a78af7c69200ef2d13ff6389b9eb12 100644
+--- a/viewer/app/pages/exchange.js
++++ b/viewer/app/pages/exchange.js
+@@ -9,14 +9,14 @@ import { mountLine, sparkline, POS, NEG } from '../charts/svg.js';
+ import { openCompany } from '../core/router.js';
+ import { search,segment,pick,remember,note } from '../ui/economy.js';
+ 
+-const F={q:'',status:'open',scale:'auto',range:0,...ls.get('exFilters',{})};
+-if(typeof F.q!=='string')F.q='';
+-if(!['open','delisted','all'].includes(F.status))F.status='open';
+-if(![0,6,12].includes(F.range)) F.range=0;
+-if(!['auto','lin','log'].includes(F.scale)) F.scale='auto';
+ const delta = (v, d = 1) => (v == null ? '<span class="dim">—</span>' : `<span class="delta ${cls(v)}">${v > 0 ? icon('up') : v < 0 ? icon('down') : ''}${signed(v, d)}</span>`);
+ 
+ export default function mount(host) {
++  const F={q:'',status:'open',scale:'auto',range:0,...ls.get('exFilters',{})};
++  if(typeof F.q!=='string')F.q='';
++  if(!['open','delisted','all'].includes(F.status))F.status='open';
++  if(![0,6,12].includes(F.range)) F.range=0;
++  if(!['auto','lin','log'].includes(F.scale)) F.scale='auto';
+   const page = createPage(host);
+   let vt=null,chart=null,sort={key:'market_cap',dir:-1};
+   const $=s=>host.querySelector(s);
+diff --git a/viewer/app/pages/people.js b/viewer/app/pages/people.js
+index f8861de7e76dd3da5188a4b493cbd17b366216a9..37f05b407084f9586370b9121a41f90659c33353 100644
+--- a/viewer/app/pages/people.js
++++ b/viewer/app/pages/people.js
+@@ -10,7 +10,6 @@ import { mountVTable } from '../ui/vtable.js';
+ import { openResident } from '../core/router.js';
+ import { openGod } from '../ui/god.js';
+ 
+-const F = { q: '', city: '', prof: '', status: 'all', age: '', view: innerWidth<=720?'cards':'table', sort: { key: 'nw', dir: -1 } };
+ const AGES = [['', 'Любой возраст'], ['0-17', 'Дети до 18'], ['18-200', 'Взрослые 18+'], ['0-24', 'до 25'], ['25-39', '25–39'], ['40-59', '40–59'], ['60-200', '60 и старше']];
+ const SORTS = [['nw', 'Капитал'], ['name', 'Имя'], ['age', 'Возраст'], ['followers', 'Подписчики'], ['mood', 'Настроение'], ['ties', 'Связи']];
+ const moodColor = m => `hsl(${Math.round(Math.max(0, Math.min(100, m)) * 1.54)} 58% 68%)`;
+@@ -24,6 +23,7 @@ function rowsOf(w) {
+ }
+ 
+ export default function mount(host) {
++  const F = { q: '', city: '', prof: '', status: 'all', age: '', view: innerWidth<=720?'cards':'table', sort: { key: 'nw', dir: -1 } };
+   const page = createPage(host, { fill: true });
+   Object.assign(F, ls.get('peopleFilters', {})); // фильтр мог поменять другой экран (например, планета)
+   if (!F.sort || !SORTS.some(([k])=>k===F.sort.key)) F.sort={key:'nw',dir:-1};
+@@ -77,8 +77,10 @@ export default function mount(host) {
+       <div id="pp-body" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
+     </div>`;
+     const $ = s => host.querySelector(s);
+-    const upd = debounce(() => { F.q = $('#pp-q').value; save(); body(); }, 140);
+-    $('#pp-q').oninput = upd;
++    // Запрос нужен при следующем открытии, даже если список уже закрыт.
++    const upd = debounce(() => body(), 140);
++    $('#pp-q').oninput = e => { F.q = e.currentTarget.value; save(); upd(); };
++    page.cleanup(() => { upd.cancel(); vt?.destroy(); });
+     $('#pp-quick').onclick = e => {
+       const b = e.target.closest('[data-status]'); if (!b) return;
+       const el = $('#pp-status');
+diff --git a/viewer/app/pages/rankings.js b/viewer/app/pages/rankings.js
+index 449631292c31c7e8444ee4318b91e85a4249a629..5a3c5c7faaec5777eaf1147819531326d92b7663 100644
+--- a/viewer/app/pages/rankings.js
++++ b/viewer/app/pages/rankings.js
+@@ -22,7 +22,6 @@ const GROUPS = [
+ const LOVE_TITLE = 'Отношения и близость';
+ const SECTIONS = [['people', 'Люди', 'people'], ['love', 'Отношения', 'love'], ['biz', 'Бизнесы', 'business']];
+ const FB_COL = [['налич', '#6fa8e0', 'наличные'], ['бизнес', '#e7b552', 'бизнес'], ['доли', '#b58ce6', 'доли'], ['жиль', '#49c68f', 'жильё']];
+-const S = ls.get('rankState', { list: 'net_worth', limit: 30 });
+ const LOVE_HINT = {
+   love_total: 'Только счётчик: движок не описывает ничего, кроме факта и даты.',
+ };
+@@ -62,6 +61,7 @@ function fmtVal(v, unit) {
+ }
+ 
+ export default function mount(host) {
++  const S = { list:'net_worth', limit:30, ...ls.get('rankState', {}) };
+   const page = createPage(host);
+   const $=s=>host.querySelector(s);
+   let q='',active=true,requested=0;
