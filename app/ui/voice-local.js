@@ -8,7 +8,7 @@ export function choosePack(file, status, start) {
   start.disabled = !name;
   status.textContent = !name
     ? 'Выберите установленный пакет Whisper (.awv). Нет файла? Инструкция ниже. Можно печатать.'
-    : 'Whisper ' + name + ' · до 30 с. Проверка пакета перед записью. Звук остаётся на устройстве.';
+    : 'Whisper ' + name + ' · до 29 с. Проверка пакета перед записью. Звук остаётся на устройстве.';
 }
 
 export async function currentWorld(worldId, revision, signal) {
@@ -24,7 +24,7 @@ export async function currentWorld(worldId, revision, signal) {
 export async function pcm16k(blob) {
   const context = new OfflineAudioContext(1, 1, 16000);
   const buffer = await context.decodeAudioData(await blob.arrayBuffer());
-  if (buffer.sampleRate !== 16000 || buffer.duration > 31) throw Error();
+  if (buffer.sampleRate !== 16000 || buffer.duration > 30) throw Error();
   const pcm = new Float32Array(buffer.length);
   for (let c = 0; c < buffer.numberOfChannels; c++) {
     const channel = buffer.getChannelData(c);
@@ -54,6 +54,21 @@ export function hasSignal(pcm) {
 export function safeText(value) {
   return typeof value === 'string' && value.trim() && value.length <= 6000 &&
     !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/.test(value);
+}
+
+// A noisy short recording may produce a full decoder window of repeating
+// text. Keep the editor intact instead of appending a likely hallucination.
+export function localText(value, seconds) {
+  if (!safeText(value) || value.length > Math.max(80, 40 * seconds)) return false;
+  const words = value.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  const triples = new Map();
+  for (let i = 2; i < words.length; i++) {
+    const key = words.slice(i - 2, i + 1).join(' ');
+    const count = (triples.get(key) || 0) + 1;
+    if (count > 3) return false;
+    triples.set(key, count);
+  }
+  return words.length > 0;
 }
 
 export function startWorker() {

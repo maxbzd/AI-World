@@ -1,6 +1,6 @@
 // At most one recorder OR uncommitted audio buffer per Studio page.
 // Raw bytes live only in this closure and (locally) a single-use worker.
-import { ask, choosePack, currentWorld, hasSignal, modelName, pcm16k, safeText, startWorker } from './voice-local.js';
+import { ask, choosePack, currentWorld, hasSignal, localText, modelName, pcm16k, safeText, startWorker } from './voice-local.js';
 
 let active, selectedPack, selectedEngine;
 
@@ -77,7 +77,10 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
     file.value = '';
     file.click();
   };
-  file.onchange = () => {
+  file.onchange = event => {
+    // Do not route a model selection through the portrait uploader.
+    event.stopPropagation();
+    selectedEngine = 'local';
     selectedPack = file.files[0];
     file.value = '';
     refresh();
@@ -94,7 +97,7 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
     const request = new AbortController();
     const session = { discard };
     const original = input.value;
-    const limit = local ? 30 : 90;
+    const limit = local ? 29 : 90;
     active = session;
     const current = () => active === session && host.isConnected && input.isConnected;
     const cleanup = new MutationObserver(() => { if (!current()) discard(); });
@@ -183,11 +186,18 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
         if (local) {
           const pcm = await pcm16k(audio);
           audio = undefined;
-          if (!current()) return;
-          if (!hasSignal(pcm)) return discard('Тишина или шум. Повторите запись в тихом месте.');
+          if (!current()) return pcm.fill(0);
+          if (!hasSignal(pcm)) {
+            pcm.fill(0);
+            return discard('Тишина или шум. Повторите запись в тихом месте.');
+          }
+          const seconds = pcm.length / 16000; // buffer ownership moves to the worker
           const reply = await ask(worker, {language: language.value, pcm}, request.signal);
           worker.terminate();
           if (!current()) return;
+          if (!localText(reply.text, seconds)) {
+            return discard('Не удалось разобрать речь. Попробуйте ещё раз или введите текст вручную.');
+          }
           if (!await currentWorld(worldId, revision, request.signal)) {
             return discard('Мир изменился. Расшифровка не добавлена.');
           }
