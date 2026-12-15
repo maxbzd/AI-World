@@ -1,0 +1,11 @@
+[
+  [701, 547, {"type": "effects", "id": 11, "cause": "частная переписка", "effects": [
+    [11, {"type": "message", "to": 100, "text": "Мастерская «Маяк» закрыта, не спеши ехать."}]
+  ]}],
+  [702, 548, {"type": "effects", "id": 12, "cause": "частная переписка", "effects": [
+    [12, {"type": "message", "to": 101, "text": "Говорят, «Маяк» пока не работает."}]
+  ]}],
+  [703, 549, {"type": "business_closed", "id": 18, "reason": "synthetic"}],
+  [704, 550, {"type": "reflected", "id": 101, "reason": "message",
+    "thought": "Личная запись без подтверждения прочтения.", "intents": []}]
+]
