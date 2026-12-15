@@ -1,5 +1,6 @@
 //! World state: a pure fold over the event log. No dice, no prices, no models in here.
 
+pub mod editor;
 use crate::events::Event;
 use crate::mind::{BusinessView, FundingView, InboxView, NearbyView, OpeningView, PersonView, PostView, ProductView, ResidentView, ShopView, ThreadView};
 use crate::model::*;
@@ -547,7 +548,7 @@ impl World {
                         r.day_counts = (day, 0, 0, 0);
                     }
                     r.day_counts.2 += 1;
-                    r.followers += new_followers;
+                    r.followers = r.followers.saturating_add(*new_followers);
                     r.life.posts += 1;
                     r.life.likes_received += *likes as u64;
                     r.life.comments_received += *comments as u64;
@@ -582,7 +583,7 @@ impl World {
                         r.following.insert(*target);
                     }
                     if let Some(x) = self.residents.get_mut(target) {
-                        x.followers += 1;
+                        x.followers = x.followers.saturating_add(1);
                         x.life.peak_followers = x.life.peak_followers.max(x.followers);
                     }
                 }
@@ -1575,6 +1576,10 @@ impl World {
     /// One of the player's operations on one person.
     fn apply_god(&mut self, t: SimTime, id: ResidentId, op: &GodOp) {
         match op {
+            GodOp::Edit { changes } => {
+                self.apply_edit(t, id, changes);
+                return;
+            }
             GodOp::MoveCity { city, district } => {
                 self.leave_employer(id);
                 self.apply_delta(t, id, &Delta::MoveCity { city: city.clone(), district: district.clone() });
@@ -1679,7 +1684,7 @@ impl World {
                     r.wake_at = Some(t.plus_minutes(5));
                 }
             }
-            GodOp::MoveCity { .. } => {}
+            GodOp::Edit { .. } | GodOp::MoveCity { .. } => {}
         }
     }
 

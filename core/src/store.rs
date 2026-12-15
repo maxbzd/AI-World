@@ -66,6 +66,10 @@ impl Store {
         Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
     }
 
+    pub fn last_seq(&self) -> Result<i64> {
+        Ok(self.conn.query_row("SELECT COALESCE(MAX(seq), 0) FROM events", [], |row| row.get(0))?)
+    }
+
     pub fn begin(&self) -> Result<()> {
         if !self.in_tx.get() {
             self.conn.execute_batch("BEGIN")?;

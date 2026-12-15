@@ -54,6 +54,16 @@ fn public_effects(payload: &mut Value) {
             }
         }
     }
+    // The editor may contain a biography, memories or private goals. Keep the
+    // payload in the replay log, not in the public feed or WebSocket delta.
+    if let Some(ops) = payload.get_mut("ops").and_then(Value::as_array_mut) {
+        for op in ops {
+            if op["op"] == "edit" {
+                let n = op["changes"].as_object().map_or(0, |values| values.len());
+                *op = json!({"op":"edit","fields":n});
+            }
+        }
+    }
     redact(payload);
     if let Some(actions) = payload.get_mut("actions").and_then(Value::as_array_mut) {
         for action in actions {
@@ -65,6 +75,14 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn edited_memories_are_not_news() {
+        let mut p = json!({"targets":[3],"ops":[{"op":"edit","changes":{"portrait.memories":["private"]}}]});
+        public_effects(&mut p);
+        assert_eq!(p["ops"][0],json!({"op":"edit","fields":1}));
+        assert_eq!(p["targets"][0],3);
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {

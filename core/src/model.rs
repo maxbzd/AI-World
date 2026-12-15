@@ -662,6 +662,8 @@ pub struct Lifetime {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum GodOp {
+    /// A sparse, validated R6 transaction. SetJob remains readable for historical replays.
+    Edit { changes: std::collections::BTreeMap<String, serde_json::Value> },
     SetCash { uah: f64 },
     AddCash { uah: f64 },
     /// health | energy | fitness | appearance | mood | skill, 0..100
@@ -696,6 +698,7 @@ impl GodOp {
     /// A short plain description for the diary and the event feed.
     pub fn describe(&self) -> String {
         match self {
+            GodOp::Edit { changes } => format!("Редактор: изменено полей — {}", changes.len()),
             GodOp::SetCash { uah } => format!("my savings became {uah:.0} UAH"),
             GodOp::AddCash { uah } if *uah >= 0.0 => format!("I suddenly received {uah:.0} UAH"),
             GodOp::AddCash { uah } => format!("I suddenly lost {:.0} UAH", -uah),

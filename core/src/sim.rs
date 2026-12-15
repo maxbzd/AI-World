@@ -335,7 +335,25 @@ impl Sim {
 
     /// The player acts as God on people. Committed at once, as an event like any other.
     pub fn god(&mut self, targets: Vec<ResidentId>, ops: Vec<GodOp>, note: &str) -> Result<()> {
-        let targets: Vec<ResidentId> = targets.into_iter().filter(|t| self.world.residents.contains_key(t)).collect();
+        self.world.check_targets(&targets)?;
+        // Older clients send a whole SetJob even when only changing the wage.
+        // Normalize new calls, never reinterpret already recorded SetJob events.
+        let ops = match ops.as_slice() {
+            [GodOp::SetJob { profession: Some(name), wage_uah }] if !name.is_empty()
+                && targets.iter().all(|id| self.world.residents[id].profession.as_ref() == Some(name)) =>
+                vec![GodOp::Edit { changes: [("wage".to_owned(), serde_json::json!(wage_uah))].into() }],
+            _ => ops,
+        };
+        if note.chars().count() > 500 { bail!("Сократите заметку до 500 символов"); }
+        for op in &ops {
+            if let GodOp::Edit { changes } = op {
+                if ops.len() != 1 { bail!("Одна правка на транзакцию"); }
+                self.world.check_edits(&self.pack, &targets, changes)?;
+            }
+            if matches!(op, GodOp::Kill | GodOp::Revive) && targets.iter().any(|id| self.world.residents[id].real) {
+                bail!("Защищённый профиль");
+            }
+        }
         if targets.is_empty() || ops.is_empty() {
             bail!("nothing to do: no such residents or no operations");
         }
@@ -352,14 +370,20 @@ impl Sim {
         }
         let t = self.world.now;
         self.store.begin()?;
-        let res = self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() });
-        match res {
-            Ok(()) => self.store.commit()?,
-            Err(e) => {
-                self.store.rollback()?;
-                return Err(e);
-            }
+        // Commit the whole God event before mutating the world or the wake queue.
+        let refresh = ops.iter().any(|op| matches!(op, GodOp::Edit { changes } if changes.contains_key("age") || changes.contains_key("alive")));
+        let ops = match ops.as_slice() {
+            [GodOp::Edit { changes }] if changes.contains_key("meeting") => vec![GodOp::Meeting { text: changes["meeting"].as_str().unwrap_or_default().to_owned() }],
+            _ => ops,
+        };
+        let event = Event::God { targets: targets.clone(), ops, note: note.to_owned() };
+        if let Err(e) = self.store.append(t, &event).and_then(|_| self.store.commit()) {
+            self.store.rollback()?;
+            return Err(e);
         }
+        self.world.apply(t, &event);
+        self.stats.events += 1;
+        if refresh { self.rebuild_queue(); }
         for id in targets {
             self.sync_wake(id);
         }
