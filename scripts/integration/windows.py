@@ -95,7 +95,7 @@ def test_world(exe, scratch, portable, saved=None):
                 page.goto(url + "/#/overview")
                 page.locator("body.desktop-play .scene-brief [data-scene-lines]").wait_for()
                 page.locator("#ov-body[data-date] .ov-lead").wait_for()
-                assert page.locator("[data-scene-head]").inner_text().startswith("Сцена")
+                assert page.locator("[data-scene-head] h1").text_content().strip() == "Сцена"
                 page.locator("#ov-choose").click()
                 page.locator("#ov-query").fill("#1")
                 page.locator("[data-pick]").check()

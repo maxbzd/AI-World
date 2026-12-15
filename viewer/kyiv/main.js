@@ -899,10 +899,27 @@ async function start() {
   });
   for (const b of document.querySelectorAll('#zoom button,#views button:not(#filmCity,#ride)'))
     b.addEventListener('click', stopCamera, true);
+  // Replacing the city's iframe should release its WebGL resources now, not
+  // when a later garbage collection happens to visit the detached document.
+  // Keep a hidden tab or a BFCache entry intact: both can still resume.
+  let seasonObserver;
+  addEventListener('pagehide', (e) => {
+    if (e.persisted) return;
+    paused = true;
+    io.disconnect();
+    seasonObserver?.disconnect();
+    clear();
+    pending.clear();
+    reuse.clear();
+    scene.clear();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  });
   if (host?.id === 'wd-frame') {
     seasons.add(new Option('По календарю', 'calendar'));
     seasons.value = 'calendar';
-    new MutationObserver(updateSeason).observe(host, {
+    seasonObserver = new MutationObserver(updateSeason);
+    seasonObserver.observe(host, {
       attributes: true,
       attributeFilter: ['data-world-date'],
     });
