@@ -41,6 +41,7 @@ function order(d, id) {
   const history = d.history.map(t => `<div class="soc-amount">${name(t.author)} <b>${uah(t.fee)} · ${t.days} дн.</b></div>`).join('');
   return `<article>
     ${heading('Заказ №' + d.id + ' · ' + uah(t.fee), labels[d.phase], d.phase === 'paid')}
+    ${d.evening ? `<small>Вечерний кружок №${d.evening} · личный договор. Переписка доступна сторонам.</small>` : ''}
     <small>${buyer ? 'Исполнитель' : 'Заказчик'} · ${link(buyer ? d.worker : d.buyer)}</small>
     <p class="rp">${esc(d.brief)}</p>
     ${turn ? `<small>${turn} до ${shortDate(d.deadline)}${d.late ? ' · просрочено' : ''}</small>` : ''}
@@ -52,11 +53,45 @@ function order(d, id) {
   </article>`;
 }
 
-function council(c) {
+// The group record deliberately contains facts, not correspondence or a delivery draft.
+function evening(p) {
+  const votes = { voting:'Идёт голосование', rejected:'Отклонено', expired:'Срок истёк',
+    approved:p.mandate ? 'Есть большинство' : 'Утрачена поддержка',
+    published:!p.mandate ? 'Утрачена поддержка' : p.closed ? 'Заказчик не нашёлся' : 'Нужен доброволец' };
+  const phases = { offered:'Предложен заказ', working:p.revised ? 'На доработке' : 'В работе',
+    delivered:'Сдано, не оплачено', paid:'Расписание оплачено', expired:'Заказ истёк', cancelled:'Заказ отменён' };
+  const state = phases[p.phase] || votes[p.outcome];
+  const line = (date, text) => date ? `<small>${shortDate(date)} · ${text}</small>` : '';
+  return `<article>
+    ${heading('Вечерний кружок №' + p.plan, state, p.phase === 'paid')}
+    <p class="rp">${esc(p.name)} · ${count(p.requests, 'заявка', 'заявки', 'заявок')} на занятия после работы${p.mine ? ' · в том числе моя' : ''}</p>
+    <small>Мой голос: ${p.vote == null ? 'не подан' : p.vote ? 'за' : 'против'} · За ${p.yes}, против ${p.no} · нужно ${p.required}</small>
+    ${p.left || p.dissolved ? `<small>${p.dissolved ? 'Клуб распущен' : 'Участие прекращено'}. Принятый договор остаётся личным.</small>` : ''}
+    ${p.deal ? `<small>Договор №${p.deal} · ${link(p.sponsor)} ${p.paid ? 'оплатил(а)' : 'предложил(а)'} ${uah(p.fee)} · исполнитель ${link(p.worker)}</small>`
+      : '<small>Голос за идею не означает согласия платить.</small>'}
+    ${p.deadline && ['offered','working','delivered'].includes(p.phase) ? `<small>Срок · ${shortDate(p.deadline)}${p.late ? ' · просрочено' : ''}</small>` : ''}
+    ${p.paid ? `<small>Оплачена подготовка, не посещение. Посещений: ${p.visits} · моих: ${p.attended}</small>` : ''}
+    <details data-keep="evening-${p.plan}"><summary>История решения${p.paid ? ' и расписание' : ''}</summary>
+      ${line(p.opened, 'Инициатор · ' + link(p.author))}
+      <small>${p.funding === 'author' ? 'Личный заказ автора' : 'Открытый набор одного заказчика'} · осталось голосов за: ${p.remaining_yes}</small>
+      ${line(p.published,'Опубликовано предложение, а не результат')}
+      ${p.deal ? '<small>Добровольный заказ из личных средств, без списания при голосовании</small>' : ''}
+      ${line(p.accepted,'Исполнитель согласился')}
+      ${line(p.deliveries[0],'Сдана работа')}
+      ${line(p.revised,'Запрошена доработка')}
+      ${line(p.deliveries[1],'Повторная сдача')}
+      ${line(p.paid,'Принято и оплачено')}
+      ${p.slots.map(slot => `<small>${esc(slot)} · 20 мин.</small>`).join('')}
+    </details>
+  </article>`;
+}
+
+function council(c, need) {
   const labels = {voting:'Голосование', approved:'Одобрено', rejected:'Отклонено', expired:'Срок истёк', published:'Опубликовано'};
   return `<article>
     ${heading(esc(c.name), labels[c.outcome] || (c.mission ? 'По приглашению' : 'Открытый клуб'), c.outcome === 'published')}
     ${c.mission ? `<p class="rp">${esc(c.mission)}</p>` : ''}
+    ${need ? `<small>Заявки на вечерние занятия · ${need.count}${need.mine ? " · моя учтена" : ""}</small>` : ''}
     <small>Руководитель · ${name(c.chair)}</small>
     <details data-keep="team-${c.group}"><summary>${count(c.members,'участник','участника','участников')}</summary>
       <div class="soc-team">${c.team.map(id => link(id)).join('')}</div>
@@ -83,12 +118,14 @@ function report(r) {
 export function society(d, selected) {
   const s = d.society;
   if (!s) return '';
+  const plans = s.evenings || [];
   const tabs = [
     ['has_strategy','Цель',s.strategy ? 1 : 0,() => priority(s.strategy)],
     ['has_orders','Договоры',s.orders.length,() => s.orders.map(o => order(o,d.id)).join('')],
-    ['has_councils','Сообщества',s.councils.length + s.invitations.length,() =>
+    ['has_councils','Сообщества',s.councils.length + s.invitations.length + plans.length,() =>
+      plans.map(evening).join('') +
       s.invitations.map(i => `<article>${heading(esc(i.name),'Приглашение')}<small>От ${link(i.from)} · до ${shortDate(i.deadline)}</small><p class="rp">${esc(i.mission)}</p></article>`).join('') +
-      s.councils.map(council).join('')],
+      s.councils.map(c => council(c, s.needs?.find(n => n.group === c.group))).join('')],
     ['has_reports','Знакомые',s.reports.length,() => {
       const more = s.reports.slice(3);
       return s.reports.slice(0,3).map(report).join('') + (more.length ? `<details data-keep="reports"><summary>Ещё сведений · ${more.length}</summary>${more.map(report).join('')}</details>` : '');
