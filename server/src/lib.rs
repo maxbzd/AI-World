@@ -1,6 +1,7 @@
 //! AI World network server: exposes one simulation to viewers over HTTP and WebSocket (localhost only).
 
 pub mod adapter;
+mod digest;
 mod events_db;
 mod overview;
 
@@ -310,6 +311,22 @@ async fn api_news(State(s): State<AppState>, Query(q): Query<NewsQuery>) -> Resu
     })).await?))
 }
 
+#[derive(Deserialize)]
+struct DigestQuery { days: u8 }
+
+async fn api_digest(State(s): State<AppState>, Query(q): Query<DigestQuery>) -> Result<Json<Value>, ApiError> {
+    if !matches!(q.days, 7 | 30) {
+        return Err(ApiError(StatusCode::BAD_REQUEST, "Выберите 7 или 30 дней".into()));
+    }
+    let db = s.paths.db.clone();
+    let world_id = s.world_id.clone();
+    // Serialize reads with runs: the journal and the public registries must agree.
+    Ok(Json(s.query(Box::new(move |sim| {
+        digest::read(&sim.world, &db, q.days, world_id.as_deref())
+            .map_err(|_| (StatusCode::INTERNAL_SERVER_ERROR, "Не удалось прочитать журнал сводки".into()))
+    })).await?))
+}
+
 async fn decision_limit(State(s): State<AppState>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
     let limit=body["limit"].as_u64().filter(|n|*n<=10000000).ok_or_else(||ApiError(StatusCode::BAD_REQUEST,"Проверьте лимит".into()))?;
     Ok(Json(s.query(Box::new(move |sim|{
@@ -563,6 +580,7 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .route("/api/god", post(api_god))
         .route("/api/people", post(api_add_person))
         .route("/api/news", get(api_news))
+        .route("/api/news/digest", get(api_digest))
         .route("/api/exchange", get(api_exchange))
         .route("/api/usage", get(api_usage).post(decision_limit))
         .route("/api/company/{id}", get(api_company))
