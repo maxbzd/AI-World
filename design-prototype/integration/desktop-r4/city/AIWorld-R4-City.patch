@@ -1,0 +1,599 @@
+diff --git a/viewer/app.js b/viewer/app.js
+index a7f6eb04659893f1c904a9a37342aa8cadfc57fa..addd505abe6c51c9174842f4649bb059fec05881 100644
+--- a/viewer/app.js
++++ b/viewer/app.js
+@@ -490,20 +490,23 @@ let last = performance.now(), frame = 0;
+ function loop(now) {
+   const dt = Math.min(0.05, (now - last) / 1000); last = now; frame++;
+   const k = 1 - Math.pow(0.001, dt);
++  const still = document.documentElement.classList.contains('still');
++  const scaleEase = still ? 1 : k * 0.9, lensEase = still ? 1 : k * 0.8;
+   // zoom transition between planet and city: scale one down while the other grows
+-  planetScale += ((mode === 'planet' ? 1 : 7) - planetScale) * k * 0.9;
+-  cityScale += ((mode === 'planet' ? 0.12 : 1) - cityScale) * k * 0.9;
++  planetScale += ((mode === 'planet' ? 1 : 7) - planetScale) * scaleEase;
++  cityScale += ((mode === 'planet' ? 0.12 : 1) - cityScale) * scaleEase;
+   planet.scale.setScalar(planetScale); planet.visible = planetScale < 6.3;
+   city.scale.setScalar(cityScale); city.visible = cityScale > 0.2;
+-  if (mode === 'planet') { globe.rotation.y += dt * 0.05; cam.tYaw = 0; }
+-  if (mode === 'planet') {
++  if (mode === 'planet') cam.tYaw = 0;
++  if (mode === 'planet' && !still) {
++    globe.rotation.y += dt * 0.05;
+     // slowly spin but hold near Kyiv marker; recenter so label stays visible
+     const ky = globe.userData.kyiv; const ang = Math.atan2(ky.x, ky.z); const target = -ang; let diff = (target - globe.rotation.y) % (2 * Math.PI); if (diff > Math.PI) diff -= 2 * Math.PI; if (diff < -Math.PI) diff += 2 * Math.PI;
+     globe.rotation.y += diff * k * 0.4 - dt * 0.05; globe.rotation.x += (0.0 - globe.rotation.x) * k;
+   }
+   if (mode === 'person' && S.selected != null && dots.has(S.selected)) cam.tLook.copy(dots.get(S.selected).pos);
+-  for (const key of ['yaw', 'pitch', 'dist']) cam[key] += (cam['t' + (key[0].toUpperCase() + key.slice(1))] - cam[key]) * k * 0.8;
+-  cam.look.lerp(cam.tLook, k * 0.8);
++  for (const key of ['yaw', 'pitch', 'dist']) cam[key] += (cam['t' + (key[0].toUpperCase() + key.slice(1))] - cam[key]) * lensEase;
++  cam.look.lerp(cam.tLook, lensEase);
+   const cp = Math.cos(cam.pitch), baseDist = mode === 'planet' ? cam.dist : cam.dist * cityScale ** 0.0;
+   camera.position.set(cam.look.x + Math.sin(cam.yaw) * cp * baseDist, cam.look.y + Math.sin(cam.pitch) * baseDist, cam.look.z + Math.cos(cam.yaw) * cp * baseDist);
+   camera.lookAt(cam.look);
+diff --git a/viewer/kyiv/interiors.js b/viewer/kyiv/interiors.js
+index 91dff75dda85e5d47494a1b6b79225452827a1f0..b12de143e4b5042c0ea44a002393007474bf27b9 100644
+--- a/viewer/kyiv/interiors.js
++++ b/viewer/kyiv/interiors.js
+@@ -85,6 +85,7 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
+     elapsed = 0,
+     progress = 0.42,
+     manual,
++    filmPose,
+     pan,
+     mode = '',
+     signature = '',
+@@ -103,6 +104,7 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
+       y: whole ? 0 : 0.69,
+     };
+     film = false;
++    filmPose = null;
+     dirty = true;
+     $('#roomFilm').setAttribute('aria-pressed', false);
+   }
+@@ -665,6 +667,12 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
+     const dist = whole
+       ? model.extent * (film ? 2.17 : Math.max(1.58, 2.07 / aspect))
+       : 23.45 * Math.max(1, 1.32 / aspect);
++    // Preserve the displayed pose (including the wide lens) on a live
++    // accessibility change rather than jumping back to the start of the reel.
++    if (film) {
++      filmPose = m;
++      if (whole) filmPose = { ...m, zoom: 2.17 / Math.max(1.58, 2.07 / aspect) };
++    }
+     if (camera.far < dist * 3) {
+       camera.far = dist * 3;
+       camera.updateProjectionMatrix();
+@@ -692,6 +700,17 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
+     dirty = true;
+     $('#roomFilm').setAttribute('aria-pressed', false);
+   }
++  addEventListener('aiw:reduce-motion', () => {
++    moving = false;
++    if (!active) return;
++    if (film) {
++      if (filmPose) manual = filmPose;
++      stopFilm();
++    }
++    $('#roomMotion').setAttribute('aria-pressed', 'false');
++    $('#roomMotion').innerHTML = icon('play');
++    dirty = true;
++  });
+   const canvas = renderer.domElement,
+     points = new Map();
+   for (const name of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'wheel', 'dblclick'])
+@@ -793,6 +812,7 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
+   };
+   $('#roomFilm').onclick = () => {
+     film = !film;
++    filmPose = null;
+     elapsed = 0;
+     dirty = true;
+     $('#roomFilm').setAttribute('aria-pressed', film);
+diff --git a/viewer/kyiv/main.js b/viewer/kyiv/main.js
+index cc30ffb4db53230db07d6cbaeeb6761186bed188..5d8ece538601308bb201fa843435ff60925119a4 100644
+--- a/viewer/kyiv/main.js
++++ b/viewer/kyiv/main.js
+@@ -67,7 +67,6 @@ async function start() {
+     $('#map svg').setAttribute('viewBox', '0 0 ' + 2 * H + ' ' + 2 * H);
+     $('#map svg').style.strokeWidth = H * 0.004 + 'px';
+     $('#map svg').setAttribute('aria-label', 'Карта · ' + cityName);
+-    $('#map').style.backgroundImage = 'url("' + map.image.src + '")';
+     $('#overview b').textContent = cityName + ' · районы';
+     $('#location div').lastChild.textContent =
+       cityName.toUpperCase() + '  /  ' + metadata.country.toUpperCase();
+@@ -84,6 +83,13 @@ async function start() {
+     $('#whole').lastChild.textContent = 'Весь город';
+     $('#banks').lastChild.textContent = 'Панорама';
+   }
++  // A CSS background on the hidden atlas starts decoding on its first reveal.
++  // Prepare the confirmed city separately; never resize the GPU texture's image.
++  const preview = new Image();
++  preview.alt = '';
++  preview.draggable = false;
++  preview.onload = () => $('#map').prepend(preview);
++  preview.src = map.image.src;
+   const block = Number(document.body.dataset.block);
+   let initialHome = block;
+   const available = new Set(idx.cells);
+@@ -136,7 +142,8 @@ async function start() {
+   sun.shadow.normalBias = 0.073;
+   sun.shadow.mapSize.set(2048, 2048);
+   let dirty = true,
+-    moving = city === 'newyork' && !matchMedia('(prefers-reduced-motion: reduce)').matches,
++    moving = city === 'newyork' && !document.documentElement.classList.contains('still') &&
++      !matchMedia('(prefers-reduced-motion: reduce)').matches,
+     time = 14,
+     season = 1,
+     phase = 0,
+@@ -532,12 +539,13 @@ async function start() {
+     api.ready = false;
+     daylight();
+   };
+-  $('#traffic').onclick = () => {
+-    moving = !moving;
++  function traffic(on) {
++    moving = on;
+     dirty = true;
+     $('#traffic').setAttribute('aria-pressed', moving);
+     display(time, moving, season, weather.mode);
+-  };
++  }
++  $('#traffic').onclick = () => traffic(!moving);
+   let filmCity = false,
+     ride = null,
+     requested = false;
+@@ -715,7 +723,8 @@ async function start() {
+   });
+   io.observe(canvas);
+   let last = performance.now(),
+-    lastLive = 0;
++    lastLive = 0,
++    announced = false;
+   function frame(now) {
+     const dt = Math.min((now - last) / 1000, 0.12);
+     last = now;
+@@ -766,7 +775,9 @@ async function start() {
+         camera.lookAt(target);
+         if (requested && settled && detail && Math.hypot(x - focusX, z - focusZ) <= 38) board();
+         if (ride) {
+-          api.ride = detail === ride.detail && !wideView() && r < 515 ? ride.update(camera, dt) : null;
++          // A weather redraw must not continue a paused camera's follow easing.
++          const hold = !moving && document.documentElement.classList.contains('still');
++          api.ride = detail === ride.detail && !wideView() && r < 515 ? ride.update(camera, hold ? 0 : dt) : null;
+           if (!api.ride) stopCamera();
+           else {
+             $('#trip b').textContent = api.ride.name;
+@@ -834,6 +845,10 @@ async function start() {
+           geometries: renderer.info.memory.geometries,
+           textures: renderer.info.memory.textures,
+         });
++        if (!announced && api.ready) {
++          announced = true;
++          window.dispatchEvent(new Event('aiw:place-ready'));
++        }
+         if (initialHome && api.ready) {
+           const home = [...full.values()].flatMap((c) => c.homes).find((h) => h.id === initialHome);
+           initialHome = 0;
+@@ -876,6 +891,12 @@ async function start() {
+     });
+   }
+   const display = controls(state, refresh);
++  // A preference can change while this frame is mounted but off screen. Pause
++  // in place; never board, change the weather or start a ride on re-enable.
++  addEventListener('aiw:reduce-motion', () => {
++    if (filmCity || requested) stopCamera();
++    if (moving) traffic(false);
++  });
+   for (const b of document.querySelectorAll('#zoom button,#views button:not(#filmCity,#ride)'))
+     b.addEventListener('click', stopCamera, true);
+   if (host?.id === 'wd-frame') {
+diff --git a/viewer/places.css b/viewer/places.css
+index 064a35d8d9d51cfdd047fb4b3d50ac43b8183f32..1a65b2032ea784d90835a4c2cdf9ec51ae1851cc 100644
+--- a/viewer/places.css
++++ b/viewer/places.css
+@@ -20,7 +20,7 @@
+   --body: "Segoe UI", system-ui, sans-serif;
+   --display: Georgia, "Times New Roman", serif;
+   --d: var(--body);
+-  --ease: cubic-bezier(.2, .8, .22, 1);
++  --ease: cubic-bezier(.18, .78, .24, 1);
+ }
+ body {
+   font-family: var(--body);
+@@ -177,7 +177,20 @@ body :is(.sx-panel, .st-panel, .sheet) h2, #card h2, .panel .head b, #sheetTitle
+   font: 600 13px/1.3 var(--body);
+ }
+ .panel .head button, #sheetX, #toStreet { border-radius: 50%; }
+-#map { border: 1px solid var(--line); }
++#map {
++  border: 1px solid var(--line);
++  isolation: isolate;
++  background: radial-gradient(ellipse at center, #544258, #282135);
++}
++#map > img {
++  position: absolute;
++  z-index: -1;
++  inset: 0;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++  pointer-events: none;
++}
+ #map i { background: var(--gold); border-color: #392234; box-shadow: 0 0 0 4px #ffd58e72; }
+ #districts button:hover { color: var(--gold); background: #ffbd8217; }
+ #climate { width: min(336px, 94vw); }
+@@ -591,32 +604,157 @@ body :is(#conditions, #roomTray, #cities, #tod, #views, .st-tabs, .sx-tabs, nav.
+ 
+ /* Motion follows the app's preference as well as the OS, never the game clock. */
+ @keyframes place-orbit { to { rotate: 360deg; } }
+-@keyframes place-rise {
+-  from { opacity: 0; translate: 0 9px; }
+-  to { opacity: 1; translate: 0 0; }
++/* Keep transforms owned by the camera and by the tray layout intact. */
++.place-flight {
++  position: fixed;
++  inset: 0;
++  z-index: 10;
++  color: var(--gold);
++  overflow: hidden;
++  pointer-events: none;
+ }
+-@keyframes place-show {
+-  from { opacity: 0; scale: .976; translate: 0 -5px; }
+-  to { opacity: 1; scale: 1; translate: 0 0; }
++.place-flight.mint { color: var(--mint); }
++.place-flight circle { transform-box: fill-box; transform-origin: center; }
++@keyframes place-reveal {
++  from { opacity: .55; translate: var(--dx, 0) var(--dy, -7px); scale: var(--size, .982); }
++  to { opacity: 1; translate: 0 0; scale: 1; }
+ }
+-@keyframes place-trace {
+-  from { opacity: 0; translate: -13px 0; }
++@keyframes place-lift {
++  from { opacity: .48; translate: 0 5px; }
+   to { opacity: 1; translate: 0 0; }
+ }
+-.atlas-view :is(.panel, #results, #roomSheet):not([hidden]), .classic-view .gd-back.open .gd {
+-  animation: place-show .26s var(--ease);
++@keyframes place-bloom {
++  from { opacity: .45; scale: .68; }
++  68% { opacity: 1; scale: 1.07; }
++  to { scale: 1; }
++}
++@keyframes place-ring {
++  from { opacity: .9; scale: .34; }
++  to { opacity: 0; scale: 1.25; }
++}
++@keyframes place-meridian {
++  from { translate: -110% 0; }
++  to { translate: 270% 0; }
++}
++@keyframes place-sun {
++  from { rotate: -65deg; scale: .78; }
++  to { rotate: 0deg; scale: 1; }
++}
++@keyframes place-rain {
++  from { translate: 2px -6px; opacity: 0; }
++  to { translate: 0 0; opacity: 1; }
++}
++@keyframes place-measure {
++  from { scale: .42 1; opacity: .5; }
++  to { scale: 1 1; opacity: 1; }
++}
++
++/* Two edges of glass frame the view. Never zoom or double-expose the GPU canvas. */
++html:not(.place-visited) :is(.atlas-view #finder, .atlas-view #tools, .classic-view .bar, .real #title, .real #tod) {
++  --size: 1;
++  animation: place-reveal .39s var(--ease);
++}
++html:not(.place-visited) :is(.atlas-view #dock, .atlas-view #zoom, .classic-view nav, .real #views) {
++  animation: place-lift .37s .064s var(--ease) backwards;
++}
++.atlas-view :is(.panel, #results, #roomSheet, #trip, #strength):not([hidden]),
++.classic-view .gd-back.open .gd, .place-failure {
++  animation: place-reveal .255s var(--ease);
+   transform-origin: 50% 0;
+ }
+-.atlas-view footer .panel:not([hidden]) { transform-origin: 50% 100%; animation-name: place-rise; }
+-.atlas-view :is(#finder, #tools), .classic-view .bar, .real #title, .real #tod { animation: place-show .44s var(--ease); }
+-.atlas-view :is(#dock, #zoom), #rooms:not([hidden]) #roomTray, .classic-view nav, .real #views {
+-  animation: place-rise .44s .06s var(--ease) backwards;
++.atlas-view :is(#overview, #results) { transform-origin: 18% 0; }
++.atlas-view #climate { transform-origin: 74% 0; }
++.atlas-view footer .panel:not([hidden]) { --dy: 8px; transform-origin: 50% 100%; }
++.atlas-view #roomSheet:not([hidden]) { --dx: 13px; --dy: 0px; transform-origin: 100% 40%; }
++.atlas-view #trip { --dy: 8px; }
++.atlas-view #status:not([hidden]), #rooms:not([hidden]) :is(#roomBack, #roomTools) {
++  animation: place-reveal .27s var(--ease);
++}
++#rooms:not([hidden]) #roomTray { animation: place-lift .275s .054s var(--ease) backwards; }
++.atlas-view :is(#floorMap, #roomPicker, #sheetContent > .roomRow:nth-child(-n+4)) {
++  animation: place-lift .23s var(--ease) var(--lag, 44ms) backwards;
+ }
+-.atlas-view #location, #rooms:not([hidden]) #roomBack, .place-heading { animation: place-trace .52s var(--ease); }
++
++/* A single sweep across the atlas and a stationary pulse at the actual marker. */
++.atlas-view #map::before {
++  content: "";
++  position: absolute;
++  inset: 0 55% 0 0;
++  pointer-events: none;
++  background: linear-gradient(105deg, transparent 22%, #ffe6ae28, #fff2d43d 56%, transparent 78%);
++  translate: -110% 0;
++  animation: place-meridian .44s .04s cubic-bezier(.65, 0, .2, 1);
++}
++.atlas-view #map i::before, .atlas-view #map i::after {
++  content: "";
++  position: absolute;
++  inset: -16px;
++  border: 1px solid var(--gold);
++  border-radius: 50%;
++  opacity: 0;
++  animation: place-ring .34s .09s var(--ease);
++}
++.atlas-view #map i::after { inset: -9px; animation-delay: .16s; }
++.atlas-view :is(#conditions, #views, #locations, #sheetContent) > :nth-of-type(2) { --lag: 52ms; }
++.atlas-view :is(#conditions, #views, #locations, #sheetContent) > :nth-of-type(3) { --lag: 78ms; }
++.atlas-view :is(#conditions, #views, #locations, #sheetContent) > :nth-of-type(4) { --lag: 104ms; }
++.atlas-view :is(#conditions, #views) button:nth-of-type(-n+4) > i,
++.atlas-view #locations button:nth-of-type(-n+4)::before {
++  animation: place-lift .237s var(--ease) var(--lag, 26ms) backwards;
++}
++.atlas-view #locations button[aria-current=true]::after { animation: place-bloom .28s .09s var(--ease) backwards; }
++.atlas-view #conditions [aria-pressed=true] svg, .atlas-view #camera[aria-expanded=true] svg,
++.atlas-view :is(#roomFilm, #roomMotion)[aria-pressed=true] > svg, .atlas-view #traffic[aria-pressed=true] > i,
++.real #views .on kbd {
++  animation: place-bloom .245s var(--ease);
++}
++.atlas-view #conditions :is([data-mode=clear], [data-mode=snow])[aria-pressed=true] svg {
++  animation: place-sun .41s var(--ease);
++}
++.atlas-view #conditions [data-mode=rain][aria-pressed=true] path:last-child {
++  animation: place-rain .28s .072s var(--ease) backwards;
++}
++.atlas-view button svg, .atlas-view #classic svg, .place-back::before {
++  transition: translate 135ms var(--ease), scale 125ms var(--ease), rotate 245ms var(--ease);
++}
++.atlas-view :is(#toStreet, #prev):hover svg, .place-back:hover::before { translate: -2px 0; }
++.atlas-view #next:hover svg { translate: 2px 0; }
++.atlas-view #classic:hover > svg { translate: 1px -1px; }
++.atlas-view :is(#roomReset, #switchRide):hover svg { rotate: -48deg; }
++.atlas-view :is(#zoom, #dock, #roomTools, #tools) button:active svg { scale: .83; }
++
++/* Short exits release the pointer immediately. No slide across the whole city. */
++body:is(.real, .classic-view) :is(.sheet, #card, .sx-panel, .dz) {
++  visibility: hidden;
++  pointer-events: none;
++  opacity: 0;
++  transform: translateX(15px);
++  transition: transform .16s var(--ease), opacity .14s, visibility 0s .16s;
++}
++body:is(.real, .classic-view) :is(.sheet, #card, .sx-panel, .dz).open {
++  visibility: visible;
++  pointer-events: auto;
++  opacity: 1;
++  transform: none;
++  transition: transform .275s var(--ease), opacity .19s, visibility 0s;
++}
++.classic-view .st-panel { transition: transform .265s var(--ease), opacity .19s, visibility .19s; }
++.classic-view .st-panel:not(.open), .classic-view .dz-back:not(.open) { pointer-events: none; }
++body :is(.sheet, #card, .sx-panel, .dz, .st-panel).open :is(.sx-head, .st-head, .who, .dz-row1) {
++  animation: place-lift .245s .025s var(--ease) backwards;
++}
++body :is(.sheet, #card).open :is(.bar, .bars) em {
++  transform-origin: 0 50%;
++  animation: place-measure .375s .041s var(--ease) backwards;
++}
++
+ html.still body *, html.still body *::before, html.still body *::after {
+   animation: none !important;
+   transition: none !important;
+ }
++@media (prefers-reduced-motion: reduce) {
++  body *, body *::before, body *::after { animation: none !important; transition: none !important; }
++}
+ .no-gl > :not(.place-failure), body.no-gl::before, body.no-gl::after { display: none !important; }
+ .place-failure {
+   position: fixed;
+diff --git a/viewer/places.js b/viewer/places.js
+index 9d3a4b1ca4e1e4b6d8a9f294f780e2ecd9ec5fe1..fa668d0edf02c9fc48c0697728399996eacdb03c 100644
+--- a/viewer/places.js
++++ b/viewer/places.js
+@@ -1,15 +1,169 @@
+ // Shared, presentation-only behaviour for the detached 3D and diagram documents.
+ (() => {
++  const root = document.documentElement;
++  const $ = selector => document.querySelector(selector);
+   const media = matchMedia('(prefers-reduced-motion: reduce)');
++  const running = new Map();
++  let trail;
++  function dropTrail() {
++    if (!trail) return;
++    for (const node of [trail, ...trail.children]) {
++      running.get(node)?.cancel();
++      running.delete(node);
++    }
++    trail.remove();
++    trail = null;
++  }
++  function clear() {
++    dropTrail();
++    for (const animation of running.values()) animation.cancel();
++    running.clear();
++  }
+   function motion() {
+     let off = media.matches;
+     try { off ||= localStorage.getItem('aiw.motion') === 'false'; } catch { /* Private browsing. */ }
+-    document.documentElement.classList.toggle('still', off);
++    if (off === root.classList.contains('still')) return;
++    root.classList.toggle('still', off);
++    if (off) {
++      root.classList.add('place-visited');
++      clear();
++      window.dispatchEvent(new Event('aiw:reduce-motion'));
++    }
+   }
+   media.addEventListener('change', motion);
+-  window.addEventListener('storage', motion);
++  window.addEventListener('storage', e => { if (!e.key || e.key === 'aiw.motion') motion(); });
++  window.addEventListener('pageshow', motion);
++  window.addEventListener('pagehide', clear);
++  window.addEventListener('resize', clear);
++  document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); else motion(); });
+   motion();
+ 
++  // No ticker and no hold on UI state or focus. The only moving pieces are
++  // decoration, never a hit target, the WebGL canvas or a copy of a game panel.
++  const settle = 'cubic-bezier(.18,.78,.24,1)';
++  const coast = 'cubic-bezier(.65,0,.2,1)';
++  const enabled = () => !root.classList.contains('still') && !document.hidden &&
++    !document.body.matches('.clean, .no-gl') && typeof Element.prototype.animate === 'function';
++
++  function play(node, frames, duration, delay = 0, easing = settle) {
++    if (!node || !enabled()) return;
++    running.get(node)?.cancel();
++    const animation = node.animate(frames, { duration, delay, easing, fill: 'backwards' });
++    running.set(node, animation);
++    function done() {
++      if (running.get(node) === animation) running.delete(node);
++    }
++    animation.oncancel = animation.onfinish = done;
++    return animation;
++  }
++
++  const center = element => {
++    const box = element?.getBoundingClientRect();
++    if (box?.width && box.height) return [box.left + box.width / 2, box.top + box.height / 2];
++  };
++  const vector = (name, attrs) => {
++    const node = document.createElementNS('http://www.w3.org/2000/svg', name);
++    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
++    return node;
++  };
++
++  // A single moving pen stroke connects the actual point of choice to its
++  // receipt (place name or weather glyph). It is not a simulated route on the map.
++  function trace(origin, anchor, mint = false) {
++    if (!enabled()) return;
++    const end = center(anchor);
++    if (!end) return;
++    dropTrail();
++    const [x, y] = end;
++    const svg = vector('svg', {
++      class: 'place-flight', 'aria-hidden': 'true', focusable: 'false',
++      width: innerWidth, height: innerHeight, fill: 'none',
++    });
++    if (mint) svg.classList.add('mint');
++    const distance = origin ? Math.hypot(origin[0] - x, origin[1] - y) : 0;
++    const duration = distance < 55 ? 0 : Math.min(370, Math.round(165 + distance * .21));
++    if (duration) {
++      const [a, b] = origin;
++      const bow = Math.min(80, distance * .16);
++      const midX = (x + a) / 2 + (b - y) / distance * bow;
++      const midY = (y + b) / 2 + (x - a) / distance * bow;
++      const d = 'M' + a + ' ' + b + ' Q' + midX + ' ' + midY + ' ' + x + ' ' + y;
++      for (const [width, length, opacity] of [[4, .27, .19], [1.6, .15, .95], [3, .009, 1]]) {
++        const line = vector('path', {
++          d, pathLength: 1, 'stroke-width': width, 'stroke-linecap': 'round',
++          'stroke-dasharray': length + ' 2', stroke: width === 3 ? '#fff7dd' : 'currentColor',
++          opacity: 0,
++        });
++        svg.append(line);
++        play(line, [
++          { strokeDashoffset: String(length), opacity: 0 },
++          { opacity, offset: .17 },
++          { opacity, offset: .86 },
++          { strokeDashoffset: '-1', opacity: 0 },
++        ], duration, 0, coast);
++      }
++    }
++    for (const [radius, delay] of [[23, 0], [13, 38]]) {
++      const ring = vector('circle', {
++        cx: x, cy: y, r: radius, 'stroke-width': 1.5, stroke: 'currentColor', opacity: 0,
++      });
++      svg.append(ring);
++      play(ring, [
++        { scale: '.25', opacity: .9 }, { scale: '1', opacity: 0 },
++      ], 268, Math.max(0, duration - 70) + delay);
++    }
++    document.body.append(svg);
++    trail = svg;
++    const fade = play(svg, [{ opacity: 1 }, { opacity: 0 }], 136, duration + 165);
++    fade.addEventListener('finish', () => {
++      svg.remove();
++      if (trail === svg) trail = null;
++    });
++  }
++
++  const atlas = document.body.classList.contains('atlas-view');
++  if (atlas) {
++    // Capture the original bounds before the existing controls dismiss the menu.
++    // The nested synthetic click from the previous/next arrows has no bounds.
++    const choices = new WeakMap();
++    document.addEventListener('click', e => {
++      if (!enabled()) return;
++      const control = e.target.closest('#map, #districts button, #locations button, #results button, #prev, #next, #conditions button');
++      if (!control) return;
++      const origin = control.id === 'map' && e.detail ? [e.clientX, e.clientY] : center(control);
++      if (origin) choices.set(e, { origin, weather: control.hasAttribute('data-mode') });
++    }, true);
++    document.addEventListener('click', e => {
++      const choice = choices.get(e);
++      if (!choice || document.body.classList.contains('indoors')) return;
++      trace(choice.origin, $(choice.weather ? '#weather i' : '#location em'));
++    });
++    const title = $('#location b');
++    let lastPlace = title.textContent;
++    new MutationObserver(() => {
++      if (lastPlace === title.textContent) return;
++      lastPlace = title.textContent;
++      play(title, [
++        { opacity: .42, translate: '0 6px' }, { opacity: 1, translate: '0 0' },
++      ], 260);
++    }).observe(title, { childList: true });
++    new MutationObserver(() => {
++      if (!enabled() || document.body.classList.contains('indoors')) clear();
++    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
++  }
++
++  window.addEventListener('aiw:place-ready', () => {
++    if (!enabled()) return;
++    if (atlas && !document.body.classList.contains('indoors')) {
++      trace(null, $('#location em'));
++      play($('#location'), [
++        { opacity: .25, translate: '-9px 0' }, { opacity: 1, translate: '0 0' },
++      ], 410);
++    } else if (document.body.classList.contains('real')) {
++      trace(null, $('#cities a.on'), true);
++    }
++  }, { once: true });
++
+   // Do not pre-create a context: the three renderers request different GL attributes.
+   const canvas = document.querySelector('#city, #gl');
+   canvas.addEventListener('webglcontextcreationerror', () => {
+diff --git a/viewer/real.js b/viewer/real.js
+index a8e1a9fd4ac893dac87dddaa7fa6b72ed24b92ee..8b2be36b2200ef70b686b5f8df23f89962613c6b 100644
+--- a/viewer/real.js
++++ b/viewer/real.js
+@@ -571,8 +571,9 @@ function setMode(m, resident) {
+ }
+ function updateCamera(dt) {
+   if (R.follow) goal.tgt.set(R.follow.pos.x, R.follow.pos.y + 4, R.follow.pos.z);
+-  if (mode === 1 && performance.now() / 1000 - lastInput > 4) goal.th += dt * 0.5 * 0.05 * Math.cos(tAcc * 0.05);
+-  const k = 1 - Math.exp(-dt * (R.follow ? 3.2 : 2.6));
++  const still = document.documentElement.classList.contains('still');
++  if (!still && mode === 1 && performance.now() / 1000 - lastInput > 4) goal.th += dt * 0.5 * 0.05 * Math.cos(tAcc * 0.05);
++  const k = still ? 1 : 1 - Math.exp(-dt * (R.follow ? 3.2 : 2.6));
+   cam.tgt.lerp(goal.tgt, R.follow ? Math.max(k, 0.1) : k);
+   cam.r += (goal.r - cam.r) * k; cam.ph += (goal.ph - cam.ph) * k;
+   cam.th += Math.atan2(Math.sin(goal.th - cam.th), Math.cos(goal.th - cam.th)) * k;
+@@ -702,6 +703,7 @@ cityPromise.then(async () => {
+   cityDone = true; if (loadEl) loadEl.style.display = 'none';
+   console.log('real.js ready: buildings', CITY.stats.buildings, 'tris', Math.round(CITY.stats.tris), 'trees', CITY.stats.trees, 'lamps', CITY.stats.lamps, 'roads', roads.length, 'cars', cars.length, 'live', live);
+   if (window.__aiw) window.__aiw.ready = true;
++  window.dispatchEvent(new Event('aiw:place-ready'));
+ }).catch(e => { console.error(e); if (loadEl) loadEl.textContent = 'ошибка загрузки города: ' + e.message; });
+ function frame() {
+   const dt = Math.min(clock.getDelta(), 0.08); tAcc += dt; frameN++;
