@@ -28,6 +28,16 @@ class Inputs(unittest.TestCase):
             card = assemble(f,{"memory":3,"choice":4},i)
             self.assertEqual(matches(card,i),11)
 
+    def test_plain_sentences(self):
+        text = ("Лада Кипень, 30 лет. Она — помощница бутафора. Живёт в Киеве. "
+                "Хочет украсить двор. Любит старые вывески. Не хочет открывать фирму.")
+        f = plan(text)
+        self.assertEqual(f,dict(plan(TEXT),city="kyiv",hobby="старые вывески",constraint="Не хочет открывать фирму"))
+        with self.assertRaises(ValueError):
+            plan(text.replace("бутафора.","бутафора и хочет сменить профессию."))
+        with self.assertRaises(ValueError):
+            plan(text.replace("украсить двор","открыть свою фирму"))
+
     def test_age_correction(self):
         self.assertEqual(plan(prompt(10))["age"],46)
         self.assertEqual(number("36 лет, точнее, 46 лет","age"),46)
@@ -170,6 +180,8 @@ class Components(unittest.TestCase):
                 check(exe,model)
             with patch("runtime.memory_mib",return_value=500),self.assertRaisesRegex(MemoryError,"500"):
                 check(exe,model,sha)
+            with patch("runtime.memory_file",return_value=False),self.assertRaisesRegex(ValueError,"tmpfs"):
+                check(exe,model,sha,True)
             with patch("runtime.memory_mib",return_value=1800):
                 self.assertEqual(check(exe,model,sha)[2],1800)
 

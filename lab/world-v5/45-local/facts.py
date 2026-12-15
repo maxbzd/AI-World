@@ -38,6 +38,31 @@ def invalid_characters(text):
     return any(category(c) in {"Cc","Cf","Cs","Zl","Zp"} and c not in "\r\n" for c in text)
 
 
+def clauses(text):
+    """Accept only explicit short sentences; never infer sex or income from a name."""
+    for token in re.split(r"[;\r\n]+|\.\s+", text.strip().rstrip(".")):
+        token = token.strip()
+        if not token:
+            continue
+        if ":" in token:
+            yield token
+            continue
+        job = re.fullmatch(r"(Он|Она)\s+[—–-]\s+(.+)",token,re.I)
+        if job:
+            yield "пол:" + ("женский" if job[1].lower()=="она" else "мужской")
+            token = "профессия:" + job[2]
+        elif re.fullmatch("жив[её]т в Киеве",token,re.I):
+            token = "город:Киев"
+        else:
+            for pattern,label in (("любит ","хобби"),("хочет ","цель"),("мечтает ","цель"),("не хочет ","ограничение")):
+                if token.casefold().startswith(pattern):
+                    token = label + ":" + (token if label=="ограничение" else token[len(pattern):])
+                    break
+        if re.search(r"(?i)(?:,|\sи|\sно)\s*(?:она |он )?(?:любит|хочет|жив[её]т|мечтает)\b",token):
+            raise ValueError("Разделите факты точкой или точкой с запятой")
+        yield token
+
+
 def parse(text):
     if not isinstance(text,str) or not 8 <= len(text) <= 2200 or invalid_characters(text):
         raise ValueError("Нужно одно описание без управляющих символов")
@@ -45,9 +70,7 @@ def parse(text):
     text = re.sub(r"^("+NAMES+r"),\s*(\d{1,3}(?:,\s*нет,?\s*\d{1,3})?)\s*(?:лет|года|год)\b",
                   r"имя: \1; возраст: \2", text)
     found = {}
-    for token in re.split(r"[;\r\n]+|\.\s+",text.strip().rstrip(".")):
-        if not token.strip():
-            continue
+    for token in clauses(text):
         label, sep, value = token.partition(":")
         key = LABELS.get(label.casefold().strip())
         value = value.strip()

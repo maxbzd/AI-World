@@ -58,7 +58,7 @@ def main(a):
         return
     exe = a.exe or file_dialog("llama-completion из b13331", "llama-completion.exe")
     weights = a.model or file_dialog("Локальная Qwen2.5 Instruct Q4_K_M", "*.gguf")
-    engine = Selector(exe,weights,SHA3 if a.large else SHA05)
+    engine = Selector(exe,weights,SHA3 if a.large else SHA05,a.tmpfs)
     print(f"Свободно {engine.free} МиБ. Проверен SHA-256:", SHA3 if a.large else SHA05)
     seed = int(digest(f)[:8],16) % 2_000_000_000 if a.seed is None else a.seed
     selected, log = select(engine.ask,outline(f),seed,lambda row:
@@ -115,6 +115,7 @@ if __name__=="__main__":
     for arg in ("exe","model","description","export"):
         p.add_argument("--"+arg,type=Path)
     p.add_argument("--large",action="store_true",help="Qwen2.5 3B, только для исследования по лицензии Qwen")
+    p.add_argument("--tmpfs",action="store_true",help="Research only: GGUF already in Linux tmpfs")
     p.add_argument("--seed",type=int)
     p.add_argument("--port",type=int,default=8877)
     if sys.version_info < (3,11):

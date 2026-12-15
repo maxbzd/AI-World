@@ -47,6 +47,19 @@ def memory_mib():
     return int(Path("/proc/meminfo").read_text().split("MemAvailable:")[1].split()[0]) // 1024
 
 
+def memory_file(model):
+    """Research exception: no duplicate allowance when bytes already live in tmpfs."""
+    if os.name!="posix" or not Path("/proc/self/mountinfo").is_file():
+        return False
+    n = model.stat().st_dev
+    device = f"{os.major(n)}:{os.minor(n)}"
+    for line in Path("/proc/self/mountinfo").read_text().splitlines():
+        mount, _, kind = line.partition(" - ")
+        if mount.split()[2] == device and kind.startswith("tmpfs "):
+            return True
+    return False
+
+
 def check(server, model, expected=SHA3, mapped=False):
     server, model = Path(server).resolve(strict=True), Path(model).resolve(strict=True)
     if not server.is_file() or not model.is_file() or model.suffix.lower() != ".gguf":
@@ -59,6 +72,8 @@ def check(server, model, expected=SHA3, mapped=False):
     if digest != expected.lower() or len(expected) != 64:
         raise ValueError("SHA-256 не совпал: запуск отменён")
     free = memory_mib()
+    if mapped and not memory_file(model):
+        raise ValueError("Исследовательский режим требует проверенный файл в Linux tmpfs")
     reserve = 600 if mapped else 1200 + model.stat().st_size // MIB
     # mapped is only for a research host with weights already in tmpfs.
     if free < reserve:
