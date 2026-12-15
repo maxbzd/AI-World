@@ -1,0 +1,28 @@
+{
+  "primary": {
+    "original": {
+      "city": "kyiv",
+      "x": -853,
+      "z": -6337,
+      "r": 105,
+      "az": -0.39,
+      "tilt": 0.27,
+      "season": 3,
+      "time": 14,
+      "weather": "clear",
+      "triangles": 372998
+    },
+    "home": 37,
+    "work": 37,
+    "events_requests_after_exit": 0
+  },
+  "digest": "c990031a73b19531",
+  "independent": {
+    "digest": "2f632a17bf9742b1",
+    "events": 373,
+    "hero": 18,
+    "city": "london",
+    "seq": 368,
+    "time": "2019-01-09 16:46"
+  }
+}

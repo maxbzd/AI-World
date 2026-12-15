@@ -1,0 +1,24 @@
+{
+  "original_first": {
+    "exit": 1,
+    "crashed": true,
+    "shader_validation_errors": []
+  },
+  "original_repeat": {
+    "exit": 1,
+    "crashed": false,
+    "shader_validation_errors": [
+      "0",
+      "1282",
+      "1282"
+    ]
+  },
+  "candidate": {
+    "exit": 1,
+    "crashed": false,
+    "shader_validation_errors": [
+      "0",
+      "1282"
+    ]
+  }
+}
