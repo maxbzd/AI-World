@@ -61,6 +61,31 @@ class Step:
         return sorted((i, e["amount"]) for i, e in self.effects if e["type"] == "cash")
 
 
+def crosscheck(db, steps):
+    # Independent traversal in SQLite (JSON functions). Count even rejected
+    # group members. Summing only net money would miss a second balanced pair.
+    sql = db.execute("""
+        WITH actions AS (
+            SELECT a.value AS body
+            FROM events, json_each(events.payload, '$.actions') AS a
+            WHERE events.kind='action_resolved'
+        )
+        SELECT count(*), sum(json_extract(body,'$.minutes')),
+          sum(CASE WHEN json_extract(body, '$.ok')
+                    AND json_extract(body, '$.primitive.kind')='society'
+                    AND json_extract(body, '$.primitive.op')='pay' THEN 1 ELSE 0 END),
+          sum((SELECT coalesce(sum(abs(json_extract(e.value,'$[1].amount'))),0)
+               FROM json_each(body,'$.effects') AS e
+               WHERE json_extract(e.value,'$[1].type')='cash'))
+        FROM actions""").fetchone()
+    actions = [r for r in steps if isinstance(r, Step)]
+    check = (len(actions), sum(x.action["minutes"] for x in actions),
+             sum(x.action["ok"] and x.p["kind"] == "society" and x.p["op"] == "pay"
+                 for x in actions),
+             sum(abs(value) for x in actions for _, value in x.cash))
+    require(check == sql, f"incomplete action journal: {check} vs SQL {sql}")
+
+
 def read(path, seed):
     """Consume only a closed temp DB, including every primitive in every group."""
     digest, roster = hashlib.sha256(), hashlib.sha256()
@@ -96,6 +121,7 @@ def read(path, seed):
                 require(event["id"] == subject, f"actor {seq}")
                 for index, action in enumerate(event["actions"]):
                     steps.append(Step(Point(seq, index, t), subject, action))
+        crosscheck(db, steps)
     require(len(born) == PEOPLE and steps, "missing roster or actions")
     return dict(seed=seed, roster=roster.hexdigest(), events=last,
                 primitives=sum(isinstance(s, Step) for s in steps), journal=digest.hexdigest()), steps

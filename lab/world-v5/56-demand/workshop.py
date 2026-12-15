@@ -1,7 +1,9 @@
 """Artificial scheduling workshop. No DB, no writes to the game, no natural estimates."""
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
+import hashlib
+import json
 from typing import Protocol
 
 from trace56 import require
@@ -130,6 +132,11 @@ class Match:
     chosen: Bidder | None = None
     willing: tuple[int, ...] = ()
 
+    def fingerprint(self):
+        # Stable identifier for replay, not a signature against a malicious author.
+        data = json.dumps([self.need.task.family, asdict(self)], sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(data.encode()).hexdigest()
+
     @property
     def accepted(self):
         require(self.chosen is not None, "no signed order")
@@ -137,6 +144,8 @@ class Match:
 
 
 def tender(need: Need, pool: tuple[Bidder, ...]) -> Match:
+    require(need.at >= 0 and need.key.strip() and min(need.value, need.budget) >= 0,
+            "invalid need")
     require(len({b.who for b in pool}) == len(pool)
             and all(b.who != need.client and b.ask > 0 and b.reserve_per_min >= 0 for b in pool),
             "invalid worker pool")
@@ -156,6 +165,7 @@ def tender(need: Need, pool: tuple[Bidder, ...]) -> Match:
 @dataclass(frozen=True)
 class Run:
     signed: Match
+    contract: str
     mode: str
     ranking: tuple[str, ...]
     start: int
@@ -221,7 +231,7 @@ def play(signed, start, ranking=METHODS, mode="self", source=None):
         plan = propose(choices(task.task), method)
         if -1 not in plan:
             break
-    run = Run(signed, mode, ranking, start, tuple(trials), plan, "pending", ())
+    run = Run(signed, signed.fingerprint(), mode, ranking, start, tuple(trials), plan, "pending", ())
     if run.decision > task.deadline:
         return replace(run, status="too_late")
     if not acceptable(task.task, plan):
@@ -238,6 +248,8 @@ def validate(run: Run, source=None):
 
 def assess(runs):
     """One 28-day window, one worker and family. Include costs of failed bids won."""
+    if not runs:
+        return False
     worker = runs[0].signed.chosen.who
     family = runs[0].signed.need.task.family
     keys = set()

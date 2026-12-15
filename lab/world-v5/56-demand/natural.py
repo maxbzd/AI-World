@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 import json
@@ -43,6 +44,9 @@ class Deal:
     buyer_min: int = 0
     worker_min: int = 0
     counters: int = 0
+    late: bool = False
+    paid_late: bool = False
+    plan: str = ""
 
     def move(self, row: Step):
         p, at, who = row.p, row.point, row.who
@@ -72,7 +76,7 @@ class Deal:
         else:
             self.buyer_min += minutes
         if op == "offer":
-            require(who != self.worker and self.brief in text, "bad brief")
+            require(who != self.worker and text.endswith(" " + self.brief), "bad brief")
         elif op in ("accept", "counter"):
             require(self.phase == "offered" and who != self.proposer, "no consent")
             if op == "counter":
@@ -88,7 +92,10 @@ class Deal:
                 self.due = at.minute + self.days * DAY
         elif op == "deliver":
             require(self.phase == "working" and who == self.worker
-                    and p["text"] in text and minutes >= 60, "invalid delivery")
+                    and p["text"].strip() and text.endswith(" " + p["text"])
+                    and minutes >= 60, "invalid delivery")
+            self.late |= at.minute >= self.due
+            self.plan = hashlib.sha256(p["text"].encode()).hexdigest()
             self.first_delivery = self.first_delivery or at
             self.delivered, self.phase = at, "delivered"
             self.due = at.minute + 7 * DAY
@@ -103,6 +110,7 @@ class Deal:
             require(amount > 0 and minutes == 10
                     and row.cash == sorted([(self.buyer, -amount), (self.worker, amount)]),
                     "payment mismatch")
+            self.paid_late = at.minute >= self.due
             self.paid, self.phase = at, "paid"
         elif op == "cancel":
             require(who == self.worker or self.phase == "offered"
@@ -169,10 +177,11 @@ class Audit:
                        who, at, at.minute + 14 * DAY)
             self.deals[key] = job
             prior = [card for i, card in self.cards.items()
-                     if card["owner"] == who and self.created[i].before(at)
-                     and FIELD.get(card["field"]) == job.family]
-            self.count["offer_after_topic"] += bool(prior)
-            self.count["offer_linked_need"] += any(c["need"] in job.brief for c in prior)
+                     if card["owner"] == who and self.created[i].before(at)]
+            self.count["offer_after_topic"] += any(FIELD.get(c["field"]) == job.family
+                                                   for c in prior)
+            self.count["offer_linked_need"] += any(c["need"].strip() == job.brief.strip()
+                                                   for c in prior)
         else:
             job = self.deals[p["deal"]]
         job.move(step)
@@ -241,7 +250,8 @@ class Audit:
 
     def end(self):
         c = self.count
-        for name in (*ORDER_OPS, "deaths", "unpaid_offered", "unpaid_expired", "unpaid_working",
+        for name in (*ORDER_OPS, "paid_late_delivery", "paid_late_review",
+                     "paid_within_both", "repeat_same_text", "deaths", "unpaid_offered", "unpaid_expired", "unpaid_working",
                      "unpaid_cancelled", "unpaid_delivered", "unpaid_bereaved", "repeat_offer",
                      "repeat_paid", "cancel_by_client", "cancel_by_worker", "different_job",
                      "different_topic", "attempted", "client_decision", "delivered_unpaid"):
@@ -257,6 +267,9 @@ class Audit:
         jobs = list(self.deals.values())
         paid = [j for j in jobs if j.paid]
         for job in jobs:
+            c["paid_late_delivery"] += bool(job.paid and job.late)
+            c["paid_late_review"] += bool(job.paid and job.paid_late)
+            c["paid_within_both"] += bool(job.paid and not (job.late or job.paid_late))
             c["client_min"] += job.buyer_min
             c["worker_min"] += job.worker_min
             c["unpaid_worker_min"] += job.worker_min if not job.paid else 0
@@ -271,6 +284,8 @@ class Audit:
             if any(is_repeat(a, job) for a in paid):
                 c["repeat_offer"] += 1
                 c["repeat_paid"] += bool(job.paid)
+                c["repeat_same_text"] += bool(job.paid and any(
+                    is_repeat(a, job) and a.plan == job.plan for a in paid))
                 self.examples.setdefault("repeat", dict(order=job.id, seq=job.offer.seq))
         c["economic_proxy"] = economic_windows(paid)
         # A fulfilled for B; B already has a distinct job for C or has no such goal.
@@ -287,13 +302,23 @@ class Audit:
             c["third_party"] += bool(targets)
             old = [j for j in targets if j.accepted.before(source.offer)]
             c["preexisting_job"] += bool(old)
+            if old:
+                self.examples.setdefault("prior", []).append(dict(
+                    source=source.id, target=[j.id for j in old],
+                    target_accepted=[j.accepted.seq for j in old],
+                    first_delivery=[j.first_delivery.seq if j.first_delivery else None for j in old],
+                    target_due=[j.accepted.minute + j.days * DAY for j in old],
+                    source_offer=source.offer.seq, source_paid=source.paid.seq,
+                    paid_minute=source.paid.minute))
+
             active = [j for j in old if ordered and j.offer.before(j.accepted)
                       and source.paid.minute < j.accepted.minute + j.days * DAY
                       and all(not x or source.paid.before(x) for x in (j.first_delivery, j.cancelled))]
             c["active_job"] += bool(active)
             distinct = [j for j in active if j.family != source.family]
             c["different_job"] += bool(distinct)
-        return dict(count=dict(c), examples=self.examples)
+        return dict(count=dict(c), examples=self.examples,
+                    paid_text_hashes=sorted({j.plan for j in paid}))
 
 
 def audit(steps):
@@ -325,6 +350,7 @@ def totals(rows):
     c = Counter()
     for row in rows:
         c.update(row["count"])
+    c["distinct_paid_texts"] = len({h for row in rows for h in row["paid_text_hashes"]})
     c["worlds_different_job"] = sum(r["count"]["different_job"] > 0 for r in rows)
     # A single classified brief exists in stock MockMind. A second family needs
     # a reviewed adapter for operation visibility; never infer it from a title.

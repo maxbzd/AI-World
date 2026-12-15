@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from workshop import (BIND, CAP, DAY, METHODS, MODES, SLOT, TRIAL_COST, Bidder, Errands,
-                      Mix, Need, Repair, Match, acceptable, assess, choices, order, play,
+                      Match, Mix, Need, Repair, acceptable, assess, choices, order, play,
                       propose, require, tender, validate)
 
 # Designed, not sampled. Two different compatibility matrices, both difficult
@@ -59,13 +59,15 @@ def rows():
         tender(Need("busy", 3, 0, TARGET), (POOL[0],)),
         solo(get("impossible", task=BLOCKED)),
         solo(get("lost_deadline"), delay=200),  # an unexpected 200 minute delay
-        *[solo(tender(Need("clip" + str(day), buyer, day * DAY, CREATIVE), POOL))
-          for buyer, day in [(3, 2), (6, 9), (3, 19)]],
+        *[solo(tender(Need("clip" + str(day), buyer, day * DAY,
+                           Mix(CREATIVE.cues, tuple(CREATIVE.clips[i] for i in order))), POOL))
+          for buyer, day, order in [(3, 2, (0, 1, 2, 3)), (6, 9, (0, 2, 1, 3)),
+                                    (3, 19, (0, 2, 3, 1))]],
     ]
 
 
 def describe(run):
-    return dict(need=run.signed.need.key, target=run.signed.need.task.family,
+    return dict(contract=run.contract, need=run.signed.need.key, target=run.signed.need.task.family,
                 request=run.signed.need.at + SLOT, signed=run.signed.accepted, start=run.start,
                 access=run.mode, ranking=run.ranking, trials=run.trials, result=run.delivery,
                 check=run.decision, status=run.status, client=run.signed.need.client,
