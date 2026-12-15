@@ -1,6 +1,7 @@
 """Fresh MockMind worlds only. Run from the repository root; no existing saves or API keys."""
 import argparse
 from collections import Counter, defaultdict
+from copy import deepcopy
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 import hashlib
@@ -236,6 +237,34 @@ def browser_checks(browser, url, weekly, monthly, shot):
         find("#nw-retry").click()
         find(".nw-edition").wait_for()
         assert "месяц" in find(".nw-edition").inner_text()
+        # A late week must never replace a new month. Release the real request
+        # only after the month has already rendered.
+        held = []
+        page.route("**/api/news/digest?days=7", lambda r: held.append(r), times=1)
+        with page.expect_request("**/api/news/digest?days=7"):
+            find("#days-7").click()
+        find("#days-30").click()
+        find(".nw-edition").wait_for()
+        with page.expect_response("**/api/news/digest?days=7"):
+            held[0].continue_()
+        page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+        assert "месяц" in find(".nw-edition").inner_text()
+
+        # Isolated UI controls: explicitly empty report, then a damaged count.
+        page.route("**/api/news/digest?days=7", lambda r: r.fulfill(json={**weekly, "cards":[]}), times=1)
+        find("#days-7").click()
+        find(".empty").wait_for()
+        assert "Спокойный выпуск" in find(".empty").inner_text()
+        if monthly["cards"]:
+            corrupt = deepcopy(monthly)
+            corrupt["cards"][0]["adopters"] = "broken"
+            page.route("**/api/news/digest?days=30", lambda r: r.fulfill(json=corrupt), times=1)
+            find("#days-30").click()
+            find("#nw-retry").wait_for()
+            assert not find(".nw-story").count()
+            find("#nw-retry").press("Enter")
+            find(".nw-edition").wait_for()
+            assert find("#nw-feed").evaluate("el => document.activeElement===el")
         assert not errors, errors
         return trace
     finally:

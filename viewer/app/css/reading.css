@@ -118,7 +118,9 @@
 .rd-news .nw-story li { display:flex; flex-wrap:wrap; gap:2px 14px; font-size:14px; padding:4px 0; line-height:1.5 }
 .rd-news .nw-story li span { flex:1 1 240px }
 .rd-news .nw-story time { min-width:150px; font-variant-numeric:tabular-nums }
-.rd-news .rd-note { line-height:1.55 }
+.rd-news .nw-how { border-top:1px solid var(--line); padding-top:12px }
+.rd-news .nw-how summary { cursor:pointer; font-size:14px; color:var(--accent) }
+.rd-news .nw-how p { margin-top:8px }
 @media(max-width:600px) {
   .rd-news #nw-mode button { padding-inline:9px }
   .rd-news .page-h { flex-wrap:wrap }

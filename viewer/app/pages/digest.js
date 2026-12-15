@@ -32,7 +32,7 @@ function summary(card) {
       lines.push(`Разработку ${verb} ${count(card.adopters,'житель','жителя','жителей')}.`);
       if (card.skill) {
         const {up,down,measured}=card.skill;
-        lines.push(`При применении навык вырос у ${nf(up)} из ${nf(measured)} с замером`+
+        lines.push(`Из ${nf(measured)} участников с замером навык вырос у ${nf(up)}`+
           (down?`, снизился у ${nf(down)}.`:'.'));
       }
     }
@@ -53,12 +53,12 @@ function summary(card) {
     if (has('offer')) lines.push('Инвесторам предложили долю в компании.');
     if (has('product')) lines.push('Ассортимент пополнился.');
     if (has('price')) lines.push('Компания установила цену товара.');
-    if (has('purchase')) lines.push(`Зафиксировано покупателей: ${nf(card.buyers)}. Конкретный товар неизвестен.`);
+    if (has('purchase')) lines.push(`Покупателей в журнале: ${nf(card.buyers)}. Конкретный товар неизвестен.`);
     const changes = card.sources.filter(s=>s.fact==='loss'||s.fact==='profit');
     for (const s of changes) lines.push(s.fact==='profit' ?
       'Вместо убытка в предыдущем отчёте компания показала прибыль.' :
       'Вместо прибыли в предыдущем отчёте компания показала убыток.');
-    if (card.paid) lines.push(`Выплаты сотрудникам в новом отчёте: ${count(card.paid,'человек','человека','человек')}.`);
+    if (card.paid) lines.push(`Зарплату получили: ${count(card.paid,'человек','человека','человек')}.`);
     if (has('closed')) lines.push('Компания закрылась.');
     if (changes.length && (has('price')||has('product'))) lines.push('Причина смены результата неизвестна.');
     label = has('closed')?'Закрытие':changes.length?'Смена результата':has('product')?'Новый товар':
@@ -67,6 +67,24 @@ function summary(card) {
     else if (changes.length) tone='positive';
   }
   return {label, tone, body:lines.join(' ')};
+}
+
+// Number formatters elsewhere in the viewer turn missing input into a zero.
+// Here that would invent a measured result, so treat inconsistent data as an error.
+function validCard(card) {
+  const natural=n=>Number.isSafeInteger(n) && n>=0;
+  if (!['idea','firm'].includes(card.kind) || !natural(card.id) || typeof card.title!=='string' ||
+      !Array.isArray(card.sources) || !card.sources.length ||
+      !card.sources.every(s=>Object.hasOwn(fact,s.fact) && /^\d+$/.test(s.seq) && typeof s.date==='string') ||
+      ![card.adopters,card.attendees,card.buyers,card.paid].every(natural)) return false;
+  const n=kind=>card.sources.filter(s=>s.fact===kind).length;
+  if (n('adopted')!==card.adopters || n('ticket')!==card.attendees || card.buyers>n('purchase') ||
+      Boolean(n('purchase'))!==Boolean(card.buyers)) return false;
+  if (card.skill!=null) {
+    const {measured,up,down}=card.skill;
+    if (![measured,up,down].every(natural) || measured<3 || measured>card.adopters || up+down>measured) return false;
+  }
+  return true;
 }
 
 function story(card, opened) {
@@ -89,7 +107,7 @@ export function digestRail(days) {
   return `<div class="seg" role="group" aria-label="Период сводки" id="nw-period">
     ${[[7,'Неделя'],[30,'Месяц']].map(([n,name])=>`<button id="days-${n}" data-days="${n}" class="${days===n?'on':''}" aria-pressed="${days===n}">${name}</button>`).join('')}</div>
     <p class="rd-note">Последние ${days} дней, включая сегодня. Личные истории остаются в ленте.</p>
-    <section><h3>Как отбираем</h3><p class="rd-note">До пяти изменений в проектах и компаниях. Учитываем охват, новизну, разные виды подтверждений и дни наблюдений. Повторные посты не дают преимущества.</p></section>`;
+    <details class="nw-how"><summary>Как отбираем</summary><p class="rd-note">До пяти изменений в проектах и компаниях. Учитываем охват, новизну, разные виды подтверждений и дни наблюдений. Повторные посты не дают преимущества.</p></details>`;
 }
 
 export function createDigest(page, host) {
@@ -109,6 +127,7 @@ export function createDigest(page, host) {
     const world=JSON.stringify([w?.world_id,w?.seed]);
     if (lastWorld!==world) opened.clear();
     lastWorld=world;
+    const retry=document.activeElement?.id==='nw-retry';
     const restore=capture(feed);
     feed.setAttribute('aria-busy','true');
     feed.innerHTML=skeletonRows(4);
@@ -119,9 +138,11 @@ export function createDigest(page, host) {
       if (!data || data.days!==days || !Array.isArray(data.cards) || data.cards.length>5 ||
           (live && (Number(data.seed)!==live.seed || data.now_minutes!==live.now_minutes ||
             (data.world_id??null)!==(live.world_id??null)))) throw Error();
+      const keys=new Set();
       const cards=data.cards.map(card=>{
-        if (!['idea','firm'].includes(card.kind) || !Number.isSafeInteger(card.id) ||
-            !card.sources.length || !card.sources.every(s=>Object.hasOwn(fact,s.fact))) throw Error();
+        const key=card.kind+'-'+card.id;
+        if (!validCard(card) || keys.has(key)) throw Error();
+        keys.add(key);
         return story(card,opened);
       }).join('');
       feed.innerHTML=`<header class="nw-edition"><h2>Что изменилось за ${days===7?'неделю':'месяц'}</h2>
@@ -132,7 +153,10 @@ export function createDigest(page, host) {
       feed.innerHTML='<div class="rd-warning" role="alert">Не удалось собрать сводку. <button class="btn sm" id="nw-retry">Повторить</button></div>';
     }
     feed.removeAttribute('aria-busy');
-    if (document.activeElement===document.body) restore();
+    if (document.activeElement===document.body) {
+      restore();
+      if (retry && document.activeElement===document.body) feed.focus({preventScroll:true});
+    }
   }
   return {show,invalidate};
 }
