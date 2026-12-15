@@ -1,0 +1,25 @@
+[package]
+name = "world47"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+aiworld-core = { path = "../../../core" }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.release]
+opt-level = 1
+codegen-units = 32
+
+[profile.release.package.aiworld-core]
+opt-level = 0
+codegen-units = 256
