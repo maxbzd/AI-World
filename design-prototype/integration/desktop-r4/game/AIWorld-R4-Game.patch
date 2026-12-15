@@ -1,0 +1,607 @@
+diff --git a/viewer/app/main.js b/viewer/app/main.js
+index 35debb232c3699a698e6147bbc973c174bc30318..390a78bb803b12500a1437cd1604263b7790522b 100644
+--- a/viewer/app/main.js
++++ b/viewer/app/main.js
+@@ -8,6 +8,7 @@
+ import { initPaletteHotkeys } from './ui/palette.js';
+ import { mountDrawers } from './ui/drawers.js';
+ import { mountWorldMotion, landChapter } from './ui/world-motion.js';
++import { landContent } from './ui/flow.js';
+ import { icon } from './ui/icons.js';
+ import { applySettings } from './core/settings.js';
+ import './core/social.js';
+@@ -108,7 +109,10 @@
+   } finally {
+     if (pending === ticket) pending = null;
+   }
+-  if (before && current?.id === id) landChapter(host, id, before);
++  if (before && current?.id === id) {
++    landChapter(host, id, before);
++    landContent(host, id);
++  }
+ }
+ 
+ function init() {
+diff --git a/viewer/app/ui/flow.js b/viewer/app/ui/flow.js
+index 8af38ab0e1c0d92e0f791ef76ef5e161f7e431eb..b938df4cbaaad15cfd64166d600ae75608418225 100644
+--- a/viewer/app/ui/flow.js
++++ b/viewer/app/ui/flow.js
+@@ -1,55 +1,218 @@
+-// Закладка показывает смену выбора, не двигая сам текст и область нажатия.
+-// ESM регистрирует обработчики один раз; правила действуют только внутри шести страниц.
++// In-page motion only. All navigation, business logic, form ownership,
++// keyboard commands and final content remain with the existing renderers.
+ import { bus, R } from '../core/store.js';
+ 
+-const rules=document.createElement('style');
+-rules.textContent=`
+-  #view .page:is(.rd,.ec) { animation:none }
+-  body.no-motion #view :is(.rd,.ec) *,body.no-motion #view :is(.rd,.ec) *::before,
+-  body.no-motion #view :is(.rd,.ec) *::after { animation:none!important; transition:none!important }
+-  @media (prefers-reduced-motion: reduce) {
+-    #view :is(.rd,.ec) *, #view :is(.rd,.ec) *::before, #view :is(.rd,.ec) *::after {
+-      animation:none!important;transition:none!important
++const sheet = document.createElement('link');
++sheet.rel='stylesheet';
++sheet.href=new URL('../css/act-motion.css',import.meta.url).href;
++document.head.append(sheet);
++
++const media=matchMedia('(prefers-reduced-motion: reduce)');
++const allowed=()=>!media.matches && !document.hidden && !document.body.classList.contains('no-motion')
++  && !!Element.prototype.animate;
++const ease='cubic-bezier(.18,.78,.24,1)';
++const glide='cubic-bezier(.65,0,.2,1)';
++const pending=new Set();
++let frame=0, line=null, watch=null, timer=0;
++function endTrack() {
++  if(!line)return;
++  const current=line;
++  line=null;
++  current.node.remove();
++  current.fx.cancel();
++}
++function stop(){
++  cancelAnimationFrame(frame);
++  clearTimeout(timer);
++  watch?.disconnect();
++  watch=null;
++  endTrack();
++  for(const fx of pending)fx.cancel();
++  pending.clear();
++}
++// A finished animation has no retained fill. Repeated input never queues
++// another copy, and motion is cosmetic: it cannot block a user action.
++function ink(el,id,frames,duration=235,delay=0,easing=ease) {
++  if(!el?.isConnected||!allowed())return;
++  const fx=el.animate(frames,{duration,delay,easing,fill:'backwards',id:'flow-'+id});
++  pending.add(fx);
++  const done=()=>pending.delete(fx);
++  fx.finished.then(done,done);
++  return fx;
++}
++function light(el,tone='255,205,126') {
++  if(!el?.isConnected||!allowed())return;
++  const old=getComputedStyle(el).boxShadow;
++  const shadow=old==='none'?'':old+',';
++  ink(el,'confirm',[0,.19,0].map(a=>({boxShadow:shadow+`inset 0 0 20px rgba(${tone},${a})`})),255);
++}
++function lift(el,x,y,index=0,delay=0) {
++  ink(el,'detail',[{translate:`${x}px ${y}px`,opacity:.57},{translate:'0px 0px',opacity:1}],
++    245,Math.min(108,delay+index*26));
++}
++function hint(el) {
++  ink(el,'ink',[{opacity:.72},{opacity:1}],185);
++}
++function few(parent,selector,limit=4,fromEnd=false){
++  if(!parent)return [];
++  const box=parent.getBoundingClientRect();
++  const all=parent.querySelectorAll(selector), result=[];
++  // Keep costs independent of the length of a full ledger or chat history.
++  for(let i=0;i<Math.min(all.length,22)&&result.length<limit;i++){
++    const el=all[fromEnd?all.length-1-i:i], b=el.getBoundingClientRect();
++    if(b.width&&b.height&&b.bottom>Math.max(0,box.top)&&b.top<Math.min(innerHeight,box.bottom))result.push(el);
++  }
++  return fromEnd?result.reverse():result;
++}
++function engrave(el,delay){
++  if(!el?.getTotalLength)return;
++  const span=Math.ceil(el.getTotalLength());
++  if(!span)return;
++  ink(el,'engrave',[
++    {strokeDasharray:span+' '+span,strokeDashoffset:String(span)},
++    {strokeDasharray:span+' '+span,strokeDashoffset:'0'}
++  ],342,delay);
++}
++function unveil(page,scope) {
++  if(!scope?.isConnected||!allowed())return;
++  if(page==='chats'){
++    const room=scope.querySelector('.chat-body');
++    const bubbles=few(room,'.msg .bub',4,true);
++    if(bubbles.length){
++      few(scope,'.chat-head .avatar',2).forEach((el,i)=>lift(el,i?9:-9,0,i));
++      bubbles.forEach((el,i)=>lift(el,el.parentElement.classList.contains('r')?11:-11,4,i));
++      return;
+     }
+   }
+-`;
+-document.head.append(rules);
+-const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+-const motion=()=>!reduce?.matches && !document.body.classList.contains('no-motion') && typeof window.Element?.prototype.animate==='function';
+-const easing='cubic-bezier(.23,.65,.24,1)';
+-let mark=null, wash=null, next=0;
+-function stop(){
+-  cancelAnimationFrame(next);
+-  mark?.cancel();mark=null;
+-  wash?.cancel();wash=null;
+-}
+-function hint(target){
+-  if(!target || !motion())return;
+-  wash?.cancel();
+-  wash=target.animate([{opacity:.74},{opacity:1}],{id:'aiw-ink',duration:180,easing});
+-  wash.onfinish=()=>{wash=null;};
+-}
+-function bookmark(from,to,vertical){
+-  if(!from || !to || !motion())return;
+-  const r=to.getBoundingClientRect();
+-  if(!r.width || !r.height || r.bottom>innerHeight || r.top<0)return;
+-  const dx=(from.x+from.width/2)-(r.x+r.width/2),dy=(from.y+from.height/2)-(r.y+r.height/2);
+-  if(Math.abs(dx)+Math.abs(dy)<2 || Math.abs(dx)>240 || Math.abs(dy)>112)return;
+-  const line=document.createElement('i');
+-  line.setAttribute('aria-hidden','true');
+-  line.className='aiw-bookmark';
+-  const w=vertical?2:Math.min(32,r.width-8),h=vertical?Math.min(22,r.height-6):2;
+-  const x=vertical?r.x+1:r.x+(r.width-w)/2,y=vertical?r.y+(r.height-h)/2:r.bottom-2;
+-  line.style.cssText=`position:fixed;pointer-events:none;z-index:10;left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:4px;background:#ffe5ae;box-shadow:0 0 7px #ffbf667d`;
+-  document.body.append(line);
+-  mark=line.animate([
+-    {transform:`translate(${dx}px,${dy}px)`,opacity:.12},
+-    {opacity:1,offset:.4},
+-    {transform:'translate(0,0)',opacity:1,offset:.72},
+-    {transform:'translate(0,0)',opacity:0}
+-  ],{id:'aiw-mark',duration:240,easing});
+-  mark.onfinish=mark.oncancel=()=>{line.remove();if(mark?.effect.target===line)mark=null;};
+-}
++  if(page==='stats'){
++    const seal=scope.querySelector('.cs-seal svg');
++    ink(seal,'seal',[{rotate:'-17deg',scale:'.88'},{rotate:'0deg',scale:'1'}],410);
++    // Only engrave the topic insignia. Keep true bar lengths, amounts and
++    // axis locations legible from the first frame, even on a 500-person day.
++    engrave(seal?.querySelector('circle'),0);
++    engrave(seal?.querySelector('path'),58);
++    few(scope,'.cs-bar-bg i,.cs-age li i,.cs-strip i',5).forEach((el,i)=>{
++      ink(el,'measure',[{opacity:.5},{opacity:getComputedStyle(el).opacity}],220,i*24);
++    });
++    lift(scope.querySelector('.cs-main-value>b'),0,8);
++    lift(scope.querySelector('.cs-context h2'),9,0,2);
++    return;
++  }
++  if(page==='dossier'){
++    scope=scope.closest('.dr-body')||scope;
++    // The portrait's flight belongs to world-motion. Only the ink follows.
++    lift(scope.querySelector('.rh-main h2,.ch h2'),10,0,0,50);
++    few(scope,'.rh-kpis b,.ch-price>b').forEach((el,i)=>lift(el,0,5,i,27));
++    return;
++  }
++  const selectors={
++    news:'.news .n-ico,.live-line .dot',
++    social:'.sx-post .avatar',
++    rankings:'.rk-row .rk-pl',
++    people:'.name-cell .avatar,.pcard .top .avatar',
++    business:'.name-cell .dot,.ec-team .avatar,.bcard .ticker,.bcard .meta .avatar,.tbl .ticker',
++    exchange:'.tbl .ticker,.ec-index h2,.ec-market-head b',
++    editor:'.gw-tile:not([hidden]) .gw-glyph',
++    tab:'.rs>h4,.turn-head h4,.turn-line>h4,.soc-top>b',
++    settings:'.pr [data-panel]:not([hidden]) h2,.pr [data-panel]:not([hidden]) h3',
++    phone:'article small',
++  };
++  const hits=few(scope,selectors[page]||'.empty h4',5);
++  if(!hits.length) {
++    const fallback=scope.querySelector('.empty h4,.gw-validation:not(:empty),.turn-line h4');
++    if(fallback)lift(fallback,0,5);
++    else hint(scope);
++    return;
++  }
++  hits.forEach((el,i)=>{
++    if(page==='rankings'&&i<3){
++      const medal=el.closest('.rk-row:is(.p1,.p2,.p3)')?.querySelector('.bg');
++      if(medal)ink(medal,'podium',[{opacity:.2},{opacity:1,offset:.62},{opacity:getComputedStyle(medal).opacity}],325,i*31);
++    }
++    if(el.matches('h2,h3,h4,small'))lift(el,9,0,i);
++    else ink(el,'cadence',[{scale:'.74',opacity:.42},{scale:'1.04',opacity:1,offset:.7},{scale:'1',opacity:1}],250,24*i);
++  });
++}
++const surfaces={
++  news:'#nw-feed',social:'.rd-social .rd-main',chats:'.chat-pane',business:'#bz-body',
++  exchange:'#ex-tbl',rankings:'.ec-rk-paper',stats:'#cs-panel',settings:'.pr',people:'#pp-body'
++};
++// Only for a successful page hand-off, not every live snapshot. Observe the
++// first usable render for a short time; never keep subscriptions to a page.
++function ready(root,selector,page) {
++  if(!root||!allowed())return;
++  const tryOnce=()=>{
++    const node=root.querySelector(selector);
++    if(!node||node.hidden||node.querySelector('.skel'))return false;
++    watch?.disconnect();watch=null;
++    clearTimeout(timer);
++    unveil(page,node);
++    return true;
++  };
++  if(tryOnce())return;
++  const observer=watch=new MutationObserver(tryOnce);
++  observer.observe(root,{subtree:true,childList:true});
++  timer=setTimeout(()=>{observer.disconnect();if(watch===observer)watch=null;},520);
++}
++export function landContent(host,page) {
++  // Overview, city, planet and catalogue portraits already have their own
++  // route choreography; never apply a second entrance to the same actor.
++  if(!allowed()||host.hidden||!surfaces[page]||page==='people'||document.querySelector('.drawer.open'))return;
++  stop();
++  frame=requestAnimationFrame(()=>{
++    if(!allowed()||host.hidden)return;
++    const target=surfaces[page]+',.page.ec>.empty,.page.rd>.empty';
++    ready(host,target,page);
++  });
++}
++
++// Travel on the actual rail. A local, pointer-transparent underline stays
++// attached to a scrolling menu even during zoom, toasts or cold rerenders.
++// No cloned labels, duplicate IDs or fixed overlays in the document body.
++const rails=['.dr-tabs','.cs-tabs','.turn-cats','.soc-nav','.gw-domains','.resident-phone nav',
++  '.ec-rk-list','.chat-list','#st-sections','#st-density'];
++const active='button:is([aria-pressed=true],[aria-selected=true],.on,.primary)';
++function before(b) {
++  const seg=b.closest('.seg[id]');
++  const rail=seg?'#'+CSS.escape(seg.id):rails.find(k=>b.closest(k));
++  const selected=rail&&b.closest(rail)?.querySelector(active);
++  if(!selected)return null;
++  return {rail,old:selected.getBoundingClientRect(),same:selected===b};
++}
++function travel(track) {
++  if(!track||!allowed())return;
++  const {rail,old}=track;
++  const row=document.querySelector(rail), target=row?.querySelector(active);
++  if(!target||!sheet.sheet||getComputedStyle(row).position==='static')return;
++  const box=row.getBoundingClientRect(), now=target.getBoundingClientRect();
++  if(!now.width||!now.height||now.top<0||now.bottom>innerHeight)return;
++  const vertical=rail==='.chat-list'||rail==='.ec-rk-list';
++  const center=b=>vertical?b.top+b.height/2:b.left+b.width/2;
++  const delta=center(old)-center(now);
++  if(Math.abs(delta)<2||Math.abs(delta)>(vertical?box.height:box.width))return;
++  if(!vertical&&Math.abs(old.top-now.top)>12)return;
++  const w=vertical?2:Math.max(6,Math.min(40,now.width-12));
++  const h=vertical?Math.min(30,now.height-5):2;
++  const x=now.left-box.left-row.clientLeft+row.scrollLeft+(vertical?1:(now.width-w)/2);
++  const y=now.top-box.top-row.clientTop+row.scrollTop+(vertical?(now.height-h)/2:now.height-3);
++  const node=document.createElement('i');
++  node.className='flow-trace';
++  node.setAttribute('aria-hidden','true');
++  Object.assign(node.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
++  row.append(node);
++  const move=(d,scale)=>vertical?`translateY(${d}px) scaleY(${scale})`:`translateX(${d}px) scaleX(${scale})`;
++  const fx=ink(node,'trace',[
++    {transform:move(delta,.7),opacity:.45},
++    {transform:move(delta*.52,1.45),opacity:1,offset:.40},
++    {transform:move(0,1),opacity:1,offset:.76},
++    {transform:move(0,.52),opacity:0}
++  ],276,0,glide);
++  if(!fx){node.remove();return;}
++  line={node,fx};
++  const done=()=>{node.remove();if(line?.node===node)line=null;};
++  fx.finished.then(done,done);
++}
++
+ function retry(btn){
+   const res=R[btn.dataset.retry];
+   if (!res?.subscribe)return;
+@@ -76,44 +239,133 @@
+     });
+   });
+ }
++
++// A committed control change is the only trigger. Text input, automatic
++// refreshes and network activity cannot keep replaying a full list animation.
+ const changes=[
+-  ['#nw-imp button,#nw-mode button,.rd-kinds button,[data-nw-clear],#nw-think,[data-show-thoughts],[data-nw-live]','#nw-feed'],
+-  ['#sx-viral,[data-topic],[data-sx-reset],[data-author],.rd-social [data-clear]','.rd-social .rd-main'],
+-  ['.thread[data-k],[data-ch-reset]','.rd-chats .chat-pane'],
+-  ['#bz-status button,#bz-view button,#bz-reset,#bz-arch','#bz-body'],
+-  ['#ex-status button,#ex-reset','#ex-tbl'],
+-  ['#ex-range button,#ex-scale button','#ex-chart'],
+-  ['#rk-sec button,.rk-item[data-l],#rk-lim','.ec-rk-paper'],
+-  ['.ec-components summary',null],
++  ['#nw-imp button,#nw-mode button,.rd-kinds button,[data-nw-clear],#nw-think,[data-show-thoughts],[data-nw-live]','news'],
++  ['#sx-viral,[data-topic],[data-sx-reset],[data-author],.rd-social [data-clear]','social'],
++  ['.thread[data-k],[data-ch-reset],#ch-older','chats'],
++  ['#bz-status button,#bz-view button,#bz-reset,#bz-arch,[data-reset-bz],#bz-body th.sortable','business'],
++  ['#ex-status button,#ex-reset,[data-reset-ex],#ex-tbl th.sortable','exchange'],
++  ['#ex-range button,#ex-scale button','chart'],
++  ['#rk-sec button,.rk-item[data-l],#rk-lim','rankings'],
++  ['#pp-quick button,#pp-view button,#pp-body th.sortable,#pp-reset,#play-reset,.filters select[id^=pp-]','people'],
++  ['.dr-tabs button[data-tab]','tab'],
++  ['[data-soc]','society'],
++  ['.turn-cats button,[data-turn=skill],[data-turn=resume],[data-turn=format],select[data-pick]','turn'],
++  ['.cs-tabs [data-cs-tab]','stats'],
++  ['#st-sections button,#st-density button','settings'],
++  ['.resident-phone [data-mode]','phone'],
++  ['.gw-domains button,[data-gact=ops-back]','editor'],
++  ['[data-gact=op]','open-op'],
++  ['.gw-back [data-pre],.gw-back select,.gw-back input[type=checkbox],.gw-back input[type=radio],[data-gact=selall],[data-gact=selnone]','draft'],
++  ['.gw-review [data-confirm=no]','review-back'],
++  ['.gw-back [data-gact=close]','god-back'],
++  ['.resident-phone [data-exit]','phone-back'],
++  ['#page-host summary,.drawer summary','detail'],
+ ];
+-function begin(e){
+-  const b=e.target.closest?.('button,summary,select');
+-  if(!b||!b.closest('#view .page:is(.rd,.ec)')||b.disabled||b.matches('select')!==(e.type==='change'))return;
++function response(mode,control) {
++  const get=selector=>document.querySelector(selector);
++  const target=surfaces[mode]||({
++    chart:'#ex-chart',tab:'.drawer.open .dr-content',society:'.drawer.open .society',
++    phone:'.resident-phone[open] .phone-scroll',editor:'.gw-back[open] .gw-card-grid',
++    turn:'.drawer.open .turn-fields'
++  })[mode];
++  if(target){
++    const pane=get(target);
++    if(!pane)return;
++    if(mode==='turn'||mode==='society'){
++      light(pane);
++      lift(pane.querySelector('.soc-amount b,.soc-top>b,.turn-line>b'),0,5);
++    }else unveil(mode,pane);
++    return;
++  }
++  if(mode==='detail'){
++    const group=control.closest('details[open]');
++    if(group)for(const node of [...group.children].filter(n=>!n.matches('summary,[hidden]')).slice(0,4))hint(node);
++  }else if(mode==='open-op'){
++    const op=get('.gw-back[open] .op:not([hidden])');
++    if(op?.dataset.op===control.dataset.key)lift(op.querySelector('.op-h>span'),8,0);
++  }else if(mode==='draft'){
++    const ledger=get('.gw-back[open] .gw-plan');
++    if(!ledger)return;
++    if(control.matches('input[data-sel]:checked')){
++      const portrait=control.nextElementSibling;
++      ink(portrait,'enrol',[{scale:'.87',boxShadow:'0 0 0 0 #92dec180'},
++        {scale:'1.06',offset:.65},{scale:'1',boxShadow:'0 0 0 7px #92dec100'}],230);
++    }
++    light(ledger.querySelector('.gw-extent'));
++    few(ledger,'.gw-extent b',2).forEach((el,i)=>lift(el,0,4,i));
++    few(ledger,'li button b',3).forEach((el,i)=>lift(el,8,0,i,37));
++  }else if(mode==='review-back'&&!get('.gw-review[open]')){
++    light(get('.gw-back[open] #gd-go'));
++    hint(get('.gw-back[open] .gw-plan'));
++  }else if(mode==='god-back'&&!get('.gw-back[open]')){
++    light(get('.drawer.open .god-btn')||get('#pp-god')||get('#god'));
++  }else if(mode==='phone-back'&&!get('.resident-phone[open]')){
++    light(get('.drawer.open [data-act=phone]'),'146,222,193');
++  }
++}
++function begin(e) {
++  const b=e.target.closest?.('button,summary,select,input,th.sortable');
++  if(!b||b.disabled||!allowed()||b.closest('[inert]'))return;
++  const field=b.matches('select,input');
++  if(field!==(e.type==='change'))return;
++  const hit=changes.find(([sel])=>b.matches(sel));
++  if(!hit)return;
++  const track=before(b);
++  if(track?.same)return;
+   stop();
+-  const hit=changes.find(([s])=>b.matches(s));
+-  if(!hit)return;
+-  const group=b.closest('.seg[id]'),rail=b.closest('.ec-rk-list,.chat-list');
+-  const scope=group||rail;
+-  if(scope&&b.matches('[aria-pressed=true]'))return;
+-  const old=scope?.querySelector('button[aria-pressed=true]')?.getBoundingClientRect();
+-  const selected=group?'#'+group.id+' button.on':rail?'.'+rail.classList[0]+' button.on':null;
+-  const route=location.hash.split('?')[0];
+-  next=requestAnimationFrame(()=>{
+-    if(!motion()||location.hash.split('?')[0]!==route)return;
+-    const destination=hit[1]?document.querySelector('#view '+hit[1]):b.closest('details[open]')?.querySelector('.fb-chips');
+-    if(!destination)return;
+-    hint(destination);
+-    if(selected)bookmark(old,document.querySelector('#view '+selected),Boolean(rail));
++  frame=requestAnimationFrame(()=>{
++    if(!allowed())return;
++    response(hit[1],b);
++    travel(track);
+   });
+ }
++function keys(e){
++  if(e.key==='Escape'){
++    const mode=document.querySelector('.gw-review[open]')?'review-back':
++      document.querySelector('.gw-back[open]')?'god-back':
++      document.querySelector('.resident-phone[open]')?'phone-back':null;
++    stop();
++    if(mode&&allowed())frame=requestAnimationFrame(()=>response(mode));
++    return;
++  }
++  if(e.ctrlKey||e.altKey||e.metaKey||!allowed())return;
++  if(e.target.closest?.('#st-sections button')&&['Home','End','ArrowLeft','ArrowRight'].includes(e.key)){
++    const track=before(e.target);
++    stop();
++    frame=requestAnimationFrame(()=>{if(allowed()){travel(track);response('settings');}});
++  }
++}
++// Re-rendering the roster while typing recreates its header and potentially
++// hundreds of checked inputs. Mark the opening artwork once per actual dialog.
++document.addEventListener('animationstart',e=>{
++  if(e.animationName!=='ac-wake'||!e.target.matches('.gd-workbench')||!allowed())return;
++  for(const el of e.target.querySelectorAll('.gw-head,.gw-seal,.gw-step,.gw-heading h2'))el.classList.add('ac-first');
++});
+ document.addEventListener('click',begin,true);
+ document.addEventListener('change',begin,true);
+ document.addEventListener('click',e=>{
+   const b=e.target.closest?.('#view :is(.rd,.ec) button[data-retry]');
+   if(b&&!b.disabled)retry(b);
+ });
+-document.addEventListener('keydown',e=>{if(e.key==='Escape')stop();},true);
+-document.addEventListener('scroll',()=>mark?.cancel(),true);
++document.addEventListener('keydown',keys,true);
++document.addEventListener('scroll',endTrack,true);
++document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
++document.addEventListener('aiw:settings',()=>{if(!allowed())stop();});
+ window.addEventListener('resize',stop);
+-reduce?.addEventListener?.('change',stop);
+-bus.on('route',stop);
++window.addEventListener('pagehide',stop);
++media.addEventListener?.('change',stop);
++new MutationObserver(()=>{if(!allowed())stop();}).observe(document.body,{attributes:true,attributeFilter:['class']});
++bus.on('route',({route,prev})=>{
++  if(prev?.page===route.page&&prev.r===route.r&&prev.c===route.c)return;
++  stop();
++  if((route.r!=null||route.c!=null)&&allowed()){
++    frame=requestAnimationFrame(()=>{
++      const drawer=document.querySelector('.drawer.open');
++      if(drawer&&allowed())ready(drawer,'.dr-content','dossier');
++    });
++  }
++});
+diff --git a/viewer/app/css/act-motion.css b/viewer/app/css/act-motion.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff383ae4b2910ecc8cd87083a413e5ee8ba8c519
+--- /dev/null
++++ b/viewer/app/css/act-motion.css
+@@ -0,0 +1,143 @@
++/* A travelling light marks the chosen item. Keep it in the same scrolling
++   coordinate system as its labels; .dr-tabs and .cs-tabs are already sticky. */
++.desktop-play :is(.seg[id],.turn-cats,.soc-nav,.gw-domains,.resident-phone nav,
++                   .ec-rk-list,.chat-list,#st-sections,#st-density) {
++  position:relative;
++}
++.desktop-play .flow-trace {
++  position:absolute; display:block; pointer-events:none; z-index:2;
++  transform-origin:center; border-radius:99px; color:#ffcf85;
++  background:currentColor; box-shadow:0 0 6px currentColor,0 0 12px #ffce8466;
++}
++.desktop-play :is(.chat-list,.soc-nav,.resident-phone nav) .flow-trace {
++  color:#a7f3d5; box-shadow:0 0 6px currentColor,0 0 12px #92dec16b;
++}
++
++/* No delays on hit areas or text entry. Only the light, illustrations and
++   short labels move. Restore the final state as soon as the effect ends. */
++@media (prefers-reduced-motion:no-preference) {
++  .desktop-play:not(.no-motion) {
++    --ac-ease:cubic-bezier(.18,.78,.24,1);
++    --ac-glide:cubic-bezier(.65,0,.2,1);
++  }
++  .desktop-play:not(.no-motion) :is(.menu[role=menu],.modal-back .modal,
++    .gw-back[open] .gd-workbench,.gw-review[open] .gw-review-content,.resident-phone[open]) {
++    animation:ac-wake 165ms var(--ac-ease);
++  }
++  .desktop-play:not(.no-motion) :is(.gw-back,.gw-review,.resident-phone)[open]::backdrop {
++    animation:ac-curtain 195ms var(--ac-ease);
++  }
++  .desktop-play:not(.no-motion) .gw-step.ac-first {
++    animation:ac-side 260ms var(--ac-ease) backwards;
++  }
++  .desktop-play:not(.no-motion) .gw-back[open] .gw-actions-head .gw-step.ac-first {animation-delay:31ms}
++  .desktop-play:not(.no-motion) .gw-back[open] .gw-ledger .gw-step.ac-first {animation-delay:62ms}
++  .desktop-play:not(.no-motion) .pr [data-panel]:not([hidden]) {animation:none}
++  .desktop-play:not(.no-motion) .census .cs-enter :is(.cs-bar-bg,.cs-age li) i {
++    animation:none;
++  }
++  .desktop-play:not(.no-motion) .gw-back[open] .gw-seal.ac-first {
++    animation:ac-seal 425ms var(--ac-ease);
++  }
++  .desktop-play:not(.no-motion) .gw-back[open] .gw-head.ac-first::before {
++    transform-origin:84% 70%; animation:ac-waves 435ms var(--ac-ease);
++  }
++  .desktop-play:not(.no-motion) :is(.gw-heading h2.ac-first,.gw-review h2,.pal-in>svg,.modal-h h3) {
++    animation:ac-side 265ms var(--ac-ease);
++  }
++  .desktop-play:not(.no-motion) .gw-back .gw-editor .op.gw-in {
++    animation:ac-wake 185ms var(--ac-ease);
++  }
++  .desktop-play:not(.no-motion) .gw-review[open] .gw-review-ops li:nth-child(-n+3) {
++    animation:ac-side 245ms 48ms var(--ac-ease) backwards;
++  }
++  .desktop-play:not(.no-motion) .gw-review[open] .gw-review-ops li:nth-child(2) {animation-delay:74ms}
++  .desktop-play:not(.no-motion) .gw-review[open] .gw-review-ops li:nth-child(3) {animation-delay:100ms}
++  .desktop-play:not(.no-motion) .gw-tile:hover {transform:none}
++  .desktop-play:not(.no-motion) :is(.gw-tile .gw-glyph,.pal-ico svg,.menu button .check) {
++    transition:scale 140ms var(--ac-ease),box-shadow 145ms ease-out,color 140ms ease-out;
++  }
++  .desktop-play:not(.no-motion) .gw-tile:is(:hover,:focus-visible) .gw-glyph {
++    scale:1.1; box-shadow:0 0 10px #ffddb229;
++  }
++  .desktop-play:not(.no-motion) .gw-tile:active .gw-glyph {scale:.95}
++
++  .desktop-play:not(.no-motion) .dr-top {position:relative}
++  .desktop-play:not(.no-motion) .drawer.open .dr-top::after {
++    content:""; position:absolute; pointer-events:none; left:0; bottom:-1px; right:0; height:1px;
++    background:linear-gradient(90deg,#ffd59800,#ffd8a5 40%,#92dec1 75%,#92dec100);
++    transform-origin:left; opacity:0; animation:ac-stroke 390ms var(--ac-glide);
++  }
++  .desktop-play:not(.no-motion) .menu[role=menu] button.on .check {
++    animation:ac-check 240ms var(--ac-ease);
++  }
++  .desktop-play:not(.no-motion) .menu[role=menu] button {
++    transition:background-color 115ms var(--ac-ease),color 115ms var(--ac-ease);
++  }
++  .desktop-play:not(.no-motion) .pal-it.on .pal-ico svg {scale:1.12}
++  .desktop-play:not(.no-motion) .palette .pal-foot {animation:ac-wake 220ms var(--ac-ease)}
++  .desktop-play:not(.no-motion) :is(.rk-name,.thread,.sx-ph) .avatar {
++    transition:box-shadow 145ms var(--ac-ease);
++  }
++  .desktop-play:not(.no-motion) :is(.rk-name,.thread,.sx-ph):is(:hover,:focus-within) .avatar {
++    box-shadow:0 0 0 1px #a7f3d57a,0 0 13px #92dec136;
++  }
++  .desktop-play:not(.no-motion) .pr #st-density [aria-pressed=true] .ic {
++    animation:ac-check 190ms var(--ac-ease);
++  }
++  .desktop-play:not(.no-motion) :is(.dr-tabs,.cs-tabs,.turn-cats,.gw-domains,.soc-nav) button {
++    transition:color 115ms ease-out,background-color 115ms ease-out;
++  }
++  /* Keep real selects, bypass unsupported engines. Never replace keyboard,
++     typeahead, native anchoring or the OS fallback with a faux dropdown. */
++  @supports (appearance:base-select) and selector(select::picker(select)) {
++    .desktop-play:not(.no-motion) select:open::picker(select) {
++      animation:ac-wake 165ms var(--ac-ease);
++    }
++    .desktop-play:not(.no-motion) select::picker-icon {
++      transition:transform 135ms var(--ac-ease);
++    }
++    .desktop-play:not(.no-motion) option:checked::checkmark {
++      animation:ac-check 185ms var(--ac-ease);
++    }
++  }
++}
++@keyframes ac-wake {from{opacity:.68}}
++@keyframes ac-curtain {from{opacity:0}}
++@keyframes ac-side {from{opacity:.59;translate:10px 0}}
++@keyframes ac-check {from{opacity:.4;scale:.55} 68%{scale:1.08}}
++@keyframes ac-seal {
++  from{opacity:.4;scale:.71;rotate:-28deg}
++  60%{opacity:1;scale:1.055;rotate:3deg}
++  to{scale:1;rotate:0deg}
++}
++@keyframes ac-waves {from{scale:.56;opacity:.24} 70%{opacity:1;scale:1.012}}
++@keyframes ac-stroke {from{opacity:.65;scale:0 1} 65%{opacity:.85;scale:1 1} to{opacity:0;scale:1 1}}
++/* A live preference change must stop pending delays, not merely shorten
++   durations. Top-layer backdrop and picker are not matched by '*'. */
++.desktop-play.no-motion :is(#page-host,.drawer,.gw-back,.gw-review,.resident-phone,.modal-back,.menu),
++.desktop-play.no-motion :is(#page-host,.drawer,.gw-back,.gw-review,.resident-phone,.modal-back,.menu) *,
++.desktop-play.no-motion :is(#page-host,.drawer,.gw-back,.gw-review,.resident-phone,.modal-back,.menu) ::before,
++.desktop-play.no-motion :is(#page-host,.drawer,.gw-back,.gw-review,.resident-phone,.modal-back,.menu) ::after,
++.desktop-play.no-motion :is(.gw-back,.gw-review,.resident-phone)::backdrop {
++  animation:none!important;transition:none!important;scroll-behavior:auto!important;
++}
++@supports (appearance:base-select) and selector(select::picker(select)) {
++  .desktop-play.no-motion select::picker(select),.desktop-play.no-motion select::picker-icon,.desktop-play.no-motion option::checkmark {
++    animation:none!important;transition:none!important;
++  }
++}
++@media(prefers-reduced-motion:reduce) {
++.desktop-play :is(#page-host,.drawer,.gw-back,.gw-review,.resident-phone,.modal-back,.menu),
++.desktop-play :is(#page-host,.drawer,.gw-back,.gw-review,.resident-phone,.modal-back,.menu) *,
++.desktop-play :is(#page-host,.drawer,.gw-back,.gw-review,.resident-phone,.modal-back,.menu) ::before,
++.desktop-play :is(#page-host,.drawer,.gw-back,.gw-review,.resident-phone,.modal-back,.menu) ::after,
++.desktop-play :is(.gw-back,.gw-review,.resident-phone)::backdrop {
++  animation:none!important;transition:none!important;scroll-behavior:auto!important;
++}
++@supports (appearance:base-select) and selector(select::picker(select)) {
++  .desktop-play select::picker(select),.desktop-play select::picker-icon,.desktop-play option::checkmark {
++    animation:none!important;transition:none!important;
++  }
++}
++}
