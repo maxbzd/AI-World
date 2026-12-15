@@ -1,0 +1,107 @@
+"""No real saves. Run after build.py <scratch> a b."""
+from contextlib import closing, redirect_stdout
+from copy import deepcopy
+import io
+from pathlib import Path
+import sqlite3
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from build import replace
+import measure as m
+
+
+class Harness(unittest.TestCase):
+
+    def test_hooks_fail_closed(self):
+        with TemporaryDirectory() as tmp:
+            file = Path(tmp) / "source"
+            file.write_text("repeat repeat")
+            for hook in ("absent", "repeat"):
+                with self.assertRaises(ValueError):
+                    replace(file, hook, "no")
+            self.assertEqual(file.read_text(), "repeat repeat")
+
+    def test_last_complete_checkpoint(self):
+        rows, valid = m.snapshot(['{"day":1}\n', '{"day":2}\n', '{"da'])
+        self.assertFalse(valid)
+        self.assertEqual(rows[-1]["day"], 2)
+        self.assertEqual(m.snapshot([]), ([], True))
+
+    def test_missing_pilot(self):
+        for sizes in ([3000], [3000, 1000], [1000, 1000, 3000]):
+            with self.assertRaises(RuntimeError):
+                m.matrix(None, sizes, [53], ["a"])
+
+    def test_guard_uses_worst_variant(self):
+        small = dict(n=1000, live_kib=50 << 10, open_kib=30 << 10, peak_bytes=10 << 20)
+        with patch.object(m, "available", return_value=2048), redirect_stdout(io.StringIO()):
+            m.guard([small])
+            for change in (dict(n=500), dict(peak_bytes=64 << 20), dict(open_kib=202 << 10)):
+                with self.assertRaises(RuntimeError):
+                    m.guard([small, {**small, **change}])
+        with patch.object(m, "available", return_value=256), self.assertRaises(RuntimeError):
+            m.guard([small])
+
+    def test_budget_before_launch(self):
+        with patch.object(m, "available", return_value=1), patch.object(m, "launch") as launch:
+            with self.assertRaises(RuntimeError):
+                m.trial(Path("a"), Path("."), 3000, 53)
+            launch.assert_not_called()
+
+    def test_all_invariants_checked(self):
+        ref = dict(n=5, seed=53, states=[dict(world="h", money="m", obligations="o", now=1)],
+                   proof=dict(events="e", decisions="d", counts={"x": 1}, actions={"x": 1}))
+        m.compatible(ref, deepcopy(ref))
+        for key in ref["proof"]:
+            altered = deepcopy(ref)
+            altered["proof"][key] = None
+            with self.assertRaises(RuntimeError):
+                m.compatible(ref, altered)
+        for key in ref["states"][0]:
+            altered = deepcopy(ref)
+            altered["states"][0][key] = None
+            with self.assertRaises(RuntimeError):
+                m.compatible(ref, altered)
+
+    def test_reopened_writer_and_reader_interoperate(self):
+        # A's player save must continue on B, and vice versa.
+        with TemporaryDirectory(dir=BINS) as parent:
+            db = Path(parent) / "continuous.db"
+            initial = m.launch(BINS / "a", db, 150, 53531)[-1]["state"]
+            history = m.audit(db)
+            for writer, reader in [("a", "b"), ("b", "a")]:
+                split = Path(parent) / f"{writer}.db"
+                week = m.launch(BINS / writer, split, 150, 53531, 7)
+                rest = m.launch(BINS / reader, split, 150, 53531, 24, True)
+                self.assertEqual(week[-1]["state"], rest[0]["state"])
+                self.assertEqual(initial, rest[-1]["state"])
+                self.assertEqual(history, m.audit(split))
+
+    def test_mutations(self):
+        with TemporaryDirectory(dir=BINS) as parent:
+            db = Path(parent) / "corrupt.db"
+            m.launch(BINS / "b", db, 150, 53532, 1)
+            hist = m.audit(db)
+            with closing(sqlite3.connect(db)) as c:
+                # Equivalent JSON and action counts, different journal bytes.
+                with c:
+                    c.execute("""UPDATE events SET payload=payload || ' '
+                                 WHERE seq=(SELECT min(seq) FROM events WHERE kind='action_resolved')""")
+                changed = m.audit(db)
+                self.assertNotEqual(hist["events"], changed["events"])
+                self.assertNotEqual(hist["decisions"], changed["decisions"])
+                self.assertEqual(hist["actions"], changed["actions"])
+                with c:
+                    c.execute("DELETE FROM events WHERE seq=3")
+                with self.assertRaisesRegex(RuntimeError, "non-contiguous"):
+                    m.audit(db)
+            with self.assertRaisesRegex(RuntimeError, "engine exited"):
+                m.launch(BINS / "b", db, 150, 53532, 0, True)
+
+
+if __name__ == "__main__":
+    BINS = Path(sys.argv.pop(1)).resolve(strict=True)
+    unittest.main(verbosity=2)

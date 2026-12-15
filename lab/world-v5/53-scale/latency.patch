@@ -1,0 +1,42 @@
+--- a/server/src/lib.rs
++++ b/server/src/lib.rs
+@@ -149,13 +149,18 @@
+         let before = self.db(events_db::last_seq).await?;
+         self.publish(json!({"type": "run_started"}));
+         // While the world runs (minutes, with real models), forward new events as they are committed.
+-        let stop = Arc::new(AtomicBool::new(false));
++        let (stop, mut done) = oneshot::channel::<()>();
+         let poller = {
+-            let (s, stop) = (self.clone(), stop.clone());
++            let s = self.clone();
+             tokio::spawn(async move {
+                 let mut after = before;
+-                while !stop.load(Ordering::SeqCst) {
+-                    tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
++                loop {
++                    // Wake immediately at completion. Keep the final poll for a partially
++                    // committed failed run. Never abort an in-flight read/publish pair.
++                    let last_poll = tokio::select! {
++                        result = &mut done => if result.is_err() { break } else { true },
++                        _ = tokio::time::sleep(std::time::Duration::from_millis(1500)) => false,
++                    };
+                     let a = after;
+                     if let Ok((evs, last)) = s.db(move |db| events_db::events_after(db, a, WS_CHUNK)).await {
+                         if !evs.is_empty() {
+@@ -163,6 +168,7 @@
+                             s.publish(json!({"type": "events", "events": evs, "last_seq": last}));
+                         }
+                     }
++                    if last_poll { break; }
+                 }
+                 after
+             })
+@@ -170,7 +176,7 @@
+         let (r, rx) = oneshot::channel();
+         self.tx.send(Cmd::Run(spec, r)).map_err(|_| internal("simulation thread is gone"))?;
+         let res = rx.await.map_err(|_| internal("simulation thread is gone"));
+-        stop.store(true, Ordering::SeqCst);
++        let _ = stop.send(());
+         let forwarded = poller.await.unwrap_or(before);
+         let res = res?;
+         let out = match res {

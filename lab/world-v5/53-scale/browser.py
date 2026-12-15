@@ -24,31 +24,47 @@ def check_ui(base, residents):
             expect(count).to_have_attribute("aria-invalid", str(not 5 <= n <= 1000).lower())
         page.goto(base + "/#/people")
         page.locator("#pp-tbl .name-cell b").first.wait_for()
-        # Timestamp the input through the next rendered filtered table. A stale
-        # row (or an already-visible target) cannot satisfy the update predicate.
-        samples = []
-        for name in names:
-            samples.append(page.evaluate("""async ([name, id]) => {
+        # Wait for the actual filtered count to be assigned, *then* two
+        # frames. The virtual table may omit the target on this screen.
+        def sample(name, person, disambiguate):
+            return page.evaluate("""async ([name, id, extra]) => {
               const input = document.querySelector('#pp-q');
               const rows = document.querySelector('#pp-body');
+              const sub = document.querySelector('#pp-sub');
+              const query = extra ? name + ' ' + id : name;
               const changed = new Promise((resolve, reject) => {
-                const timer = setTimeout(() => {o.disconnect(); reject(Error('search timeout: '+name+' matches: '+document.querySelector('#pp-sub').textContent+' at '+location.hash));}, 5000);
-                const o = new MutationObserver(() => {
-                  if (!document.querySelector('#pp-sub').textContent.includes('Найдено')) return;
-                  if (![...rows.querySelectorAll('.name-cell b')].some(b => b.textContent === name)) return;
+                const timer = setTimeout(() => {
+                    observer.disconnect();
+                    reject(Error('search timeout for ID ' + id + ': ' + sub.textContent));
+                }, 5000);
+                const observer = new MutationObserver(() => {
+                  if (input.value !== query || !sub.textContent.includes('Найдено')) return;
                   clearTimeout(timer);
-                  o.disconnect();
+                  observer.disconnect();
                   requestAnimationFrame(() => requestAnimationFrame(resolve));
                 });
-                o.observe(rows, {childList:true, subtree:true});
+                observer.observe(sub, {childList:true});
               });
               const start = performance.now();
-              input.value = name + ' ' + id;
+              input.value = query;
               input.dispatchEvent(new Event('input', {bubbles:true}));
               await changed;
-              return Math.round(1000 * (performance.now() - start));
-            }""", name))
+              const us = Math.round(1000 * (performance.now() - start));
+              const present = [...rows.querySelectorAll('.name-cell b')].some(b => b.textContent === name);
+              return [us, present];
+            }""", [name, person, disambiguate])
+
+        samples, plain, missing = [], [], []
+        for name, person in names:
+            us, present = sample(name, person, False)
+            plain.append(us)
+            if not present:
+                missing.append(person)
+            us, present = sample(name, person, True)
+            if not present:
+                raise RuntimeError(f"target absent after name + ID: {person}")
+            samples.append(us)
         browser.close()
     if errors:
         raise RuntimeError(errors)
-    return samples
+    return dict(search_us=samples, plain_us=plain, missing_plain=missing)

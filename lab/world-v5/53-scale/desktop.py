@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import socket
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import time
 
@@ -15,6 +16,16 @@ import time
 def check(condition, reason):
     if not condition:
         raise RuntimeError(reason)
+
+
+def limits():
+    import resource
+    MIB = 1 << 20
+    for param, bound in ((resource.RLIMIT_AS, 1536 * MIB),
+                         (resource.RLIMIT_FSIZE, 384 * MIB),
+                         (resource.RLIMIT_CORE, 0)):
+        _, hard = resource.getrlimit(param)
+        resource.setrlimit(param, (bound if hard == resource.RLIM_INFINITY else min(hard, bound), hard))
 
 
 @contextmanager
@@ -29,9 +40,10 @@ def session(exe, data):
     if not (exe.parent / "providers.toml").exists() and (root / "providers.toml").exists():
         env["AIWORLD_HOME"] = str(root)
     cmd = [exe, "--port", str(port), "--data", data, "--session-settings", "--no-browser"]
-    proc = subprocess.Popen(cmd, env=env, cwd=data, stdout=subprocess.DEVNULL)
+    proc = subprocess.Popen(cmd, env=env, cwd=data, stdout=subprocess.DEVNULL,
+                            preexec_fn=limits if sys.platform.startswith("linux") else None)
 
-    def call(path, body=None, *, reject=False):
+    def call(path, body=None, *, reject=None):
         check(proc.poll() is None, "Desktop exited")
         conn = http.client.HTTPConnection("127.0.0.1", port, timeout=120)
         try:
@@ -40,8 +52,8 @@ def session(exe, data):
                          {"Content-Type": "application/json", "X-AIWorld": "1"})
             response = conn.getresponse()
             raw = response.read()
-            if reject:
-                check(response.status == 400 and b"1000" in raw, (path, response.status, raw[:120]))
+            if reject is not None:
+                check(response.status == 400 and reject in raw, (path, response.status, raw[:120]))
                 return
             check(response.status == 200, (path, response.status, raw[:120]))
             return json.loads(raw)
@@ -59,6 +71,12 @@ def session(exe, data):
             raise TimeoutError("Desktop did not start")
         check(Path(call("/app/api/state")["data_dir"]).resolve() == data, "wrong data directory")
         call("/app/api/settings", dict(mode="mock", check_updates=False, parallel=0))
+        def peak_rss():
+            if sys.platform.startswith("linux"):
+                lines = Path(f"/proc/{proc.pid}/status").read_text().splitlines()
+                return int(next(s.split()[1] for s in lines if s.startswith("VmHWM:")))
+
+        call.peak_rss = peak_rss
         yield call, f"http://127.0.0.1:{port}"
     finally:
         if proc.poll() is None:
@@ -70,30 +88,38 @@ def elapsed(start):
     return (time.perf_counter_ns() - start) // 1000
 
 
+def create_world(call, people, seed=53001):
+    path = "/app/api/worlds"
+    check(call(path)["max_founders"] == 1000, "not the R6 cap")
+    for n in (1001, 3000):
+        call(path, dict(studio=True, residents=n), reject=b"1000")
+    check(call(path)["worlds"] == [], "rejected request created a world")
+    t = time.perf_counter_ns()
+    info = call(path, dict(name="Scale 53", seed=seed, residents=people, studio=True))
+    check(info["opened"], "could not open")
+    wid = info["id"]
+    studio = f"/app/api/studio/{wid}/"
+    for _ in range((people + 99) // 100):
+        roster = call(studio + "prepare", {"offline": True})
+    check(len(roster["people"]) == people, "missing founders")
+    call(studio + "start", dict(people=roster["people"], revision=roster["revision"], photos={}))
+    return wid, elapsed(t)
+
+
 def exercise(exe, people, days, browser=False):
     with TemporaryDirectory(prefix="scale53-") as tmp:
         data = Path(tmp).resolve()
         check(shutil.disk_usage(data).free > 512 << 20, "need >512 MiB free temporary space")
         with session(exe, data) as (call, base):
+            wid, create = create_world(call, people)
             path = "/app/api/worlds"
-            check(call(path)["max_founders"] == 1000, "not the R6 cap")
-            for n in (1001, 3000):
-                call(path, dict(studio=True, residents=n), reject=True)
-            check(call(path)["worlds"] == [], "rejected request created a world")
-            t = time.perf_counter_ns()
-            info = call(path, dict(name="Scale 53", seed=53001, residents=people, studio=True))
-            check(info["opened"], "could not open")
-            wid = info["id"]
-            studio = f"/app/api/studio/{wid}/"
-            for _ in range((people + 99) // 100):
-                roster = call(studio + "prepare", {"offline": True})
-            check(len(roster["people"]) == people, "missing founders")
-            call(studio + "start", dict(people=roster["people"], revision=roster["revision"], photos={}))
-            create = elapsed(t)
             t = time.perf_counter_ns()
             call("/api/run", {"days": days})
             run = elapsed(t)
             before = call("/api/world")
+            files = sum(f.stat().st_size for f in data.rglob("*") if f.is_file())
+            check(files < 512 << 20, "desktop disk budget")
+            hwm = call.peak_rss()
             check(before["now_minutes"] == days * 1440 and len(before["residents"]) >= people,
                   "incomplete run")
         with session(exe, data) as (call, base):
@@ -111,10 +137,11 @@ def exercise(exe, people, days, browser=False):
                 probes.append(elapsed(t))
                 check(person["id"] == who and person["biography"], "incomplete dossier")
             row = dict(people=people, days=days, create_us=create, run_us=run,
-                       reopen_with_snapshot_us=opened, digest=before["digest"], dossier_us=probes)
+                       reopen_with_snapshot_us=opened, digest=before["digest"], dossier_us=probes,
+                       live_kib=hwm, reopen_kib=call.peak_rss(), data_bytes=files)
             if browser:
                 from browser import check_ui
-                row["search_us"] = check_ui(base, after["residents"])
+                row.update(check_ui(base, after["residents"]))
         return row
 
 

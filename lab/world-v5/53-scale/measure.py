@@ -6,7 +6,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import resource
 import shutil
 import sqlite3
 import struct
@@ -15,7 +14,7 @@ from tempfile import TemporaryDirectory
 import time
 
 from build import ROOT, BASE
-from desktop import check
+from desktop import check, limits
 
 MIB = 1 << 20
 
@@ -23,14 +22,6 @@ MIB = 1 << 20
 def available():
     lines = Path("/proc/meminfo").read_text().splitlines()
     return int(next(x.split()[1] for x in lines if x.startswith("MemAvailable:"))) // 1024
-
-
-def limits():
-    for param, bound in ((resource.RLIMIT_AS, 1536 * MIB),
-                         (resource.RLIMIT_FSIZE, 384 * MIB),
-                         (resource.RLIMIT_CORE, 0)):
-        _, hard = resource.getrlimit(param)
-        resource.setrlimit(param, (bound if hard == resource.RLIM_INFINITY else min(hard, bound), hard))
 
 
 def emit(**row):
@@ -62,6 +53,28 @@ def audit(db):
                 counts=counts, actions=actions)
 
 
+def db_size(db):
+    size = 0
+    for suffix in ("", "-wal", "-shm"):
+        try:
+            size += db.with_name(db.name + suffix).stat().st_size
+        except FileNotFoundError:
+            pass  # journaling may create/unlink the file while sampling
+    return size
+
+
+def snapshot(lines):
+    rows = []
+    for line in lines:
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            # A killed process may leave a partial line. Preserve the previous
+            # day in the diagnostics but never accept the partial run.
+            return rows, False
+    return rows, True
+
+
 def launch(binary, db, n, seed, days=31, reopen=False):
     cmd = [binary, "--db", db, "--days", str(days), "--budget-mib", "512"]
     cmd += ["--reopen"] if reopen else ["--seed", str(seed), "--people", str(n)]
@@ -74,6 +87,7 @@ def launch(binary, db, n, seed, days=31, reopen=False):
             while proc.poll() is None:
                 check(time.monotonic() - start < 180, "time budget")
                 check(shutil.disk_usage(db.parent).free >= 128 * MIB, "disk reserve")
+                check(db_size(db) <= 512 * MIB, "live disk budget")
                 time.sleep(.1)
             check(proc.returncode == 0, f"engine exited {proc.returncode}")
         finally:
@@ -81,11 +95,12 @@ def launch(binary, db, n, seed, days=31, reopen=False):
                 proc.kill()
                 proc.wait()
             stream.seek(0)
-            for line in stream:
-                rows.append(json.loads(line))
+            rows, intact = snapshot(stream)
             emit(checkpoint=rows[-1].get("day", 0) if rows else None, status=proc.returncode,
                  variant=binary.name, n=n, seed=seed, reopen=reopen)
+    check(intact, "partial record")
     check(len(rows) == days + 1, "short run")
+    check(not reopen or len(rows[0]["scan_ns"]) == 20, "missing searches")
     check(rows[0]["phase"] == ("open" if reopen else "create"), "wrong command")
     for day, row in enumerate(rows):
         check(row.get("day", 0) == day and row["db_bytes"] <= 512 * MIB, "day/disk")
@@ -105,6 +120,9 @@ def trial(binary, parent, n, seed, days=31):
         rows = launch(binary, db, n, seed, days)
         hist = audit(db)
         states = [r["state"] for r in rows if r["state"] is not None]
+        expected = {0, *(min(d, days) * 1440 for d in (1, 7, 31, days))}
+        check([r["now"] for r in states] == sorted(expected),
+              "missing audit checkpoint")
         check(states[0]["population"] == states[0]["portraits"] == n, "bad roster")
         check(states[-1]["now"] == 1440 * days and states[-1]["seed"] == seed, "clock or seed")
         check(states[-1]["events"] == sum(hist["counts"].values()), "lost events")
@@ -130,28 +148,30 @@ def compatible(a, b):
         check(a[key] == b[key], f"mismatch in {key}: {a['n']}/{a['seed']}")
 
 
-def guard(pilot):
+def guard(pilots):
     # From one month with 1,000, allow 2x slack on proportional RSS/disk growth.
-    mem = 6 * max(pilot["live_kib"], pilot["open_kib"]) / 1024
-    disk = 6 * pilot["peak_bytes"] / MIB
+    check(pilots and all(p["n"] == 1000 for p in pilots), "first measure 1000")
+    mem = 6 * max(max(p["live_kib"], p["open_kib"]) for p in pilots) / 1024
+    disk = 6 * max(p["peak_bytes"] for p in pilots) / MIB
     emit(estimate_3000=dict(rss_mib=mem, disk_mib=disk))
     check(mem < min(1200, available() - 256) and disk < 384, "3,000 over pilot budget")
 
 
 def matrix(folder, sizes, seeds, variants):
+    check(len(set(sizes)) == len(sizes), "duplicate sizes")
     for seed in seeds:
+        pilots = []
         for n in sizes:
             first = None
             order = variants if seed % 2 else variants[::-1]
             if n == 3000:
-                check(1000 in sizes and sizes.index(1000) < sizes.index(3000), "first measure 1000")
-                guard(pilot)
+                guard(pilots)
             for name in order:
                 row = trial(folder / name, folder, n, seed)
+                if n == 1000:
+                    pilots.append(row)
                 if first is None:
                     first = row
-                    if n == 1000:
-                        pilot = row
                 else:
                     compatible(first, row)
             emit(verified=order, n=n, seed=seed)

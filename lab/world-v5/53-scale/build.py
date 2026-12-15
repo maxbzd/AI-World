@@ -67,14 +67,29 @@ pub fn collect_timings() -> serde_json::Value {
 """.replace("NAMES", str(labels).replace("'", '"')))
 
 
+DESKTOP = {"stock": (), "wake": ("latency",), "combined": ("b", "latency")}
+
+
+def apply(tree, patch):
+    sp.run(["git", "apply", "--whitespace=error", LAB / (patch + ".patch")], cwd=tree, check=True)
+
+
 def prepare(tree, variant):
+    if sp.run(["git", "rev-parse", "--show-toplevel"], cwd=tree, capture_output=True).returncode == 0:
+        raise ValueError("use a scratch directory outside any Git working tree")
     # No modified user sources, generated saves, model files or mutable dependencies.
     files = ["Cargo.toml", "Cargo.lock", "core", "server", "app", "lab/idea_diversity",
-             "lab/study-v1.json", "lab/initiatives/weights.json", "lab/fixtures.json",
-             "data/world/kyiv-2019/assets.toml", "data/initiative-needs/needs.jsonl", "data/initiative-needs-atlas/needs.jsonl"]
+             "lab/fork_lab", "lab/study-v1.json", "lab/initiatives/weights.json", "lab/fixtures.json",
+             "data/world/kyiv-2019", "data/world/migration.toml", "data/world/start_cities.toml",
+             "data/world/cities", "data/initiative-needs/needs.jsonl", "data/initiative-needs-atlas/needs.jsonl"]
     archive = sp.check_output(["git", "archive", BASE, *files], cwd=ROOT)
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(tree, filter="data")
+    if variant in DESKTOP:
+        # No test hooks and no limit changes in the Desktop experiment.
+        for patch in DESKTOP[variant]:
+            apply(tree, patch)
+        return
     example = tree / "core/examples/scale_bench.rs"
     # This validator exists ONLY in the private core used by the experiment.
     replace(tree / "core/src/studio.rs", "MAX_FOUNDERS: usize = 1_000;", "MAX_FOUNDERS: usize = 3_000;")
@@ -110,10 +125,10 @@ def prepare(tree, variant):
     replace(example, '"us":init_us,', '"us":init_us,"scan_ns":scans,')
     timers(tree, variant == "profile")
     if variant not in ("a", "profile"):
-        sp.run(["git", "apply", "--whitespace=error", LAB / (variant + ".patch")], cwd=tree, check=True)
+        apply(tree, variant)
 
 
-def build(out, variant):
+def build(out, variant, test=False):
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         tree = Path(tmp)
@@ -121,15 +136,29 @@ def build(out, variant):
         target = Path(os.environ.get("CARGO_TARGET_DIR", out / "target")).resolve()
         env = dict(os.environ, CARGO_PROFILE_RELEASE_LTO="off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS="16",
                    CARGO_TARGET_DIR=str(target))
-        sp.run(["cargo", "build", "--locked", "--release", "-p", "aiworld-core", "--example",
-                "scale_bench"], cwd=tree, env=env, check=True)
-        shutil.copy2(target / "release/examples/scale_bench", out / variant)
+        def cargo(action, *flags):
+            sp.run(["cargo", action, "--locked", "--release", *flags], cwd=tree, env=env, check=True)
+
+        desktop = variant in DESKTOP
+        dest = "AIWorld" if desktop else "examples/scale_bench"
+        flags = ["-p", "aiworld-app", "--bin", "AIWorld"] if desktop else ["-p", "aiworld-core", "--example", "scale_bench"]
+        if test:
+            shutil.copy2(LAB / "oracle.rs", tree / "core/examples/oracle53.rs")
+            flags.extend(["-p", "aiworld-core", "--example", "oracle53"])
+        cargo("build", *flags)
+        if test:
+            sp.run([target / "release/examples/oracle53"], cwd=ROOT, check=True)
+            if desktop:
+                # Server integration tests use the pack through CARGO_MANIFEST_DIR.
+                cargo("test", "-p", "aiworld-server", "--test", "api")
+        shutil.copy2(target / "release" / dest, out / variant)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out", type=Path)
-    parser.add_argument("variants", nargs="+", choices=["a", "profile", "b", "c"])
+    parser.add_argument("variants", nargs="+", choices=["a", "profile", "b", "c", *DESKTOP])
+    parser.add_argument("--test", action="store_true")
     args = parser.parse_args()
     for name in args.variants:
-        build(args.out.resolve(), name)
+        build(args.out.resolve(), name, args.test)
