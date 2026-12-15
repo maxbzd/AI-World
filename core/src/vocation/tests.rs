@@ -306,6 +306,10 @@ fn publication_casting_and_stage_require_preparation_and_can_fail() {
                     }
                     REFUSAL => {
                         assert!(prior);
+                        assert!(!e.note.contains("получилось применить на деле"));
+                        assert!(
+                            e.note.contains("навыка:") || e.note.contains("Навык без изменений")
+                        );
                         counts[2] += 1;
                     }
                     other => panic!("{other}"),

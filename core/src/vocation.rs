@@ -758,12 +758,20 @@ pub(crate) fn routine(
         a.effects
             .push((r.id, Delta::Remember { text: note.clone() }));
     }
-    a.note = format!("{note}. {}", a.note);
+    // Learning and acceptance are independent: an unsuccessful audition can improve
+    // a skill. Never append a second, seemingly contradictory verdict to the result.
+    a.note.clone_from(&note);
     for (_, d) in &mut a.effects {
         if let Delta::Life { record } = d
             && let Change::Session { entry, .. } = record.as_mut()
         {
             entry.activity = status.into();
+            let progress = if entry.change.abs() < 0.005 {
+                "Навык без изменений".into()
+            } else {
+                format!("Изменение навыка: {:+.2}", entry.change)
+            };
+            a.note = format!("{note}. {progress}");
             entry.note = a.note.clone();
         }
     }
