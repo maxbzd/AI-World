@@ -15,9 +15,8 @@ def fixture(*changes, start=START, days=40):
     prices = {str(tick + offset): 1 for _, _, tick in months(days, start)
               for offset in (0, 4 * DAY + 480)}
     return dict(days=days, prices=prices, net_ratio=1, changes=changes,
-                minutes=[(480, 240, 660 if day % 4 < 2 else 0, 0)
-                         if (start.weekday() + day) % 7 < 5 else (0, 0, 0, 0)
-                         for day in range(days)], firms=[], wages=[])
+                minutes=[(*((480, 240) if (start.weekday() + day) % 7 < 5 else (0, 0)),
+                          660 if day % 4 < 2 else 0, 0) for day in range(days)], firms=[], wages=[])
 
 
 def amounts(*changes):
@@ -72,6 +71,18 @@ class TestPeriods(unittest.TestCase):
         row, = projections(fixture(term(1, 0, schedule='freelance'))).values()
         self.assertEqual(row['B'], 3100)
         self.assertIsNone(row['C'])
+
+    def test_switching_shift_calendar_is_ambiguous(self):
+        for schedule in ['full_time', 'part_time', 'shifts']:
+            row, = projections(fixture(term(1, 0), term(2, 16 * DAY, schedule=schedule))).values()
+            self.assertEqual(row['B'], 3100)
+            self.assertEqual(row['C'], None if schedule == 'shifts' else 3100)
+
+    def test_partial_shift_on_weekend(self):
+        # Two days on, two off, so Saturday Jan 5 is a shift. January has 16 shifts.
+        row, = projections(fixture(term(1, 4 * DAY + 720, 3200, schedule='shifts'),
+                                   term(2, 5 * DAY, 0))).values()
+        self.assertEqual(row['C'], 100)
 
     def test_weekend_is_not_two_shifts(self):
         # Saturday/Sunday 5 and 6 January 2019.

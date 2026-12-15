@@ -75,6 +75,7 @@ def schedule_share(minutes, schedule, first, last, begin, end):
 def projections(trace, start=START):
     """Each record is an alternative, NOT an additional charge; integer net amounts."""
     rows = {}
+    shape = {}
     require(len(trace['minutes']) == trace['days'], 'truncated schedules')
     windows = list(months(trace['days'], start))
     statements = {(x['payer'], x['tick']): x['seq'] for x in trace['firms']}
@@ -95,7 +96,14 @@ def projections(trace, start=START):
             rate = state['base'] * price(trace, tick)
             row['B'] += rate * Fraction(end - begin, last - first)
             share = schedule_share(trace['minutes'], state['schedule'], first, last, begin, end)
-            row['C'] = None if row['C'] is None or share is None else row['C'] + rate * share
+            # A switch between two incompatible calendars can cover >100% of
+            # a month despite the single position. Do not invent a common denominator.
+            family = 'weekdays' if state['schedule'] in ('part_time', 'full_time') else state['schedule']
+            compatible = shape.setdefault(key, family) == family
+            if not compatible or row['C'] is None or share is None:
+                row['C'] = None
+            else:
+                row['C'] += rate * share
     for row in rows.values():
         for method in ('B', 'C'):
             # One rounding per position, payer and service month, not per revision.
