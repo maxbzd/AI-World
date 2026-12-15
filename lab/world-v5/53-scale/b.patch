@@ -1,0 +1,43 @@
+--- a/core/src/world.rs
++++ b/core/src/world.rs
+@@ -1706,14 +1706,33 @@
+     pub fn view(&self, id: ResidentId, now: SimTime) -> ResidentView {
+         let r = &self.residents[&id];
+         let name_of = |rid: ResidentId| if rid == 0 { "an inner voice".to_string() } else { self.residents.get(&rid).map(|x| x.name.clone()).unwrap_or_else(|| format!("#{rid}")) };
+-        let mut nearby: Vec<NearbyView> = self
+-            .residents
+-            .values()
+-            .filter(|o| r.can_talk_here(o, now))
+-            .map(|o| NearbyView { id: o.id, name: o.name.clone(), closeness: r.relations.get(&o.id).copied().unwrap_or(0.0) })
++        // The rank is closeness DESC, id ASC. A non-zero score must occur
++        // in relations; consider those first, including any negative scores.
++        // BTreeMap visits the remaining (zero-score) ties in final ID order.
++        // No index to invalidate when people move, travel or return.
++        let mut ranked = Vec::with_capacity(8);
++        let mut zeros = 8usize;
++        for (&other, &score) in &r.relations {
++            if score != 0.0 && let Some(o) = self.residents.get(&other)
++                && r.can_talk_here(o, now)
++            {
++                ranked.push((o, score));
++                if score > 0.0 {
++                    zeros = zeros.saturating_sub(1);
++                }
++            }
++        }
++        if zeros > 0 {
++            ranked.extend(self.residents.values().filter(|o| r.can_talk_here(o, now))
++                .filter_map(|o| {
++                    let score = r.relations.get(&o.id).copied().unwrap_or(0.0);
++                    (score == 0.0).then_some((o, score))
++                }).take(zeros));
++        }
++        ranked.sort_unstable_by(|(a, x), (b, y)| y.partial_cmp(x).unwrap().then(a.id.cmp(&b.id)));
++        let nearby: Vec<NearbyView> = ranked.into_iter().take(8)
++            .map(|(o, closeness)| NearbyView { id: o.id, name: o.name.clone(), closeness })
+             .collect();
+-        nearby.sort_by(|a, b| b.closeness.partial_cmp(&a.closeness).unwrap().then(a.id.cmp(&b.id)));
+-        nearby.truncate(8);
+         let mut owns: Vec<String> = r.items.iter().filter(|i| r.has_active(&i.category, now)).map(|i| i.category.clone()).collect();
+         owns.sort();
+         owns.dedup();
