@@ -804,3 +804,8 @@ fn large_market_keeps_only_the_cheapest_twenty_four() {
         );
     }
 }
+
+#[test]
+fn held_out_pairs() {
+    pairs(19101..=19124);
+}
