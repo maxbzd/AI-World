@@ -1,0 +1,14 @@
+{"id":"E01.0","model":"qwen05","source":"ui_replay","visible":["age"]}
+{"id":"E01.0","model":"qwen15","source":"ui_replay","visible":["age"]}
+{"id":"E02.0","model":"qwen15","source":"ui_replay","visible":["cash"]}
+{"id":"E03.0","model":"qwen05","source":"ui_replay","visible":[]}
+{"id":"E03.0","model":"qwen15","source":"ui_replay","visible":[]}
+{"id":"E04.0","model":"qwen15","source":"ui_replay","visible":["city","district"]}
+{"id":"E08.0","model":"qwen15","source":"ui_replay","visible":["owns_home"]}
+{"id":"E12.0","model":"qwen15","source":"ui_replay","visible":["age"]}
+{"id":"E01.1","model":"qwen15","source":"ui_replay","visible":["age"]}
+{"id":"E04.1","model":"qwen15","source":"ui_replay","visible":["city","district"]}
+{"id":"E08.1","model":"qwen15","source":"ui_replay","visible":["owns_home"]}
+{"id":"E12.1","model":"qwen15","source":"ui_replay","visible":["age"]}
+{"id":"E01.0:repeat","model":"qwen15","source":"ui_replay","visible":["age"]}
+{"id":"E01.0:repeat","model":"qwen05","source":"ui_replay","visible":["age"]}

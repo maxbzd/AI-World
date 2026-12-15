@@ -1,0 +1,3827 @@
+{
+  "all_calls": {
+    "qwen05": {
+      "calls": 102,
+      "completion_tokens": {
+        "n": 101,
+        "sum": 25740
+      },
+      "cost_per_accepted": null,
+      "n": 102,
+      "p50_ms": 3764,
+      "p95_ms": 41684,
+      "prompt_tokens": {
+        "n": 101,
+        "sum": 187176
+      },
+      "responses": 101,
+      "stages": {
+        "decoded": 79,
+        "finish": 18,
+        "json": 4,
+        "transport": 1
+      },
+      "total_tokens": {
+        "n": 101,
+        "sum": 212916
+      }
+    },
+    "qwen15": {
+      "calls": 102,
+      "completion_tokens": {
+        "n": 101,
+        "sum": 24982
+      },
+      "cost_per_accepted": null,
+      "n": 102,
+      "p50_ms": 6189,
+      "p95_ms": 95164,
+      "prompt_tokens": {
+        "n": 101,
+        "sum": 187176
+      },
+      "responses": 101,
+      "stages": {
+        "decoded": 91,
+        "finish": 7,
+        "json": 3,
+        "transport": 1
+      },
+      "total_tokens": {
+        "n": 101,
+        "sum": 212158
+      }
+    }
+  },
+  "analyst": {
+    "contrast": {
+      "create.direct": {
+        "family_delta": 0.0,
+        "loo_range": [
+          0.0,
+          0.0
+        ],
+        "n_families": 12,
+        "n_pairs": 24,
+        "paired": {
+          "00": 24
+        }
+      },
+      "create.direct.explicit": {
+        "family_delta": 0.0,
+        "loo_range": [
+          0.0,
+          0.0
+        ],
+        "n_families": 10,
+        "n_pairs": 20,
+        "paired": {
+          "00": 20
+        }
+      },
+      "create.direct.question": {
+        "family_delta": 0.0,
+        "loo_range": [
+          0.0,
+          0.0
+        ],
+        "n_families": 2,
+        "n_pairs": 4,
+        "paired": {
+          "00": 4
+        }
+      },
+      "dialog": {
+        "family_delta": 0.0,
+        "loo_range": [
+          -0.2,
+          0.2
+        ],
+        "n_families": 6,
+        "n_pairs": 6,
+        "paired": {
+          "00": 3,
+          "01": 1,
+          "10": 1,
+          "11": 1
+        }
+      },
+      "idea": {
+        "family_delta": 0.0,
+        "loo_range": [
+          0.0,
+          0.0
+        ],
+        "n_families": 6,
+        "n_pairs": 6,
+        "paired": {
+          "00": 6
+        }
+      },
+      "life": {
+        "family_delta": 0.0,
+        "loo_range": [
+          0.0,
+          0.0
+        ],
+        "n_families": 12,
+        "n_pairs": 27,
+        "paired": {
+          "00": 27
+        }
+      },
+      "life.chosen": {
+        "family_delta": 0.0,
+        "loo_range": [
+          0.0,
+          0.0
+        ],
+        "n_families": 12,
+        "n_pairs": 12,
+        "paired": {
+          "00": 12
+        }
+      },
+      "life.free": {
+        "family_delta": 0.0,
+        "loo_range": [
+          0.0,
+          0.0
+        ],
+        "n_families": 12,
+        "n_pairs": 12,
+        "paired": {
+          "00": 12
+        }
+      },
+      "life.start": {
+        "family_delta": 0.0,
+        "loo_range": [
+          0.0,
+          0.0
+        ],
+        "n_families": 3,
+        "n_pairs": 3,
+        "paired": {
+          "00": 3
+        }
+      },
+      "plan": {
+        "family_delta": 0.0,
+        "loo_range": [
+          0.0,
+          0.0
+        ],
+        "n_families": 6,
+        "n_pairs": 6,
+        "paired": {
+          "00": 6
+        }
+      }
+    },
+    "observations": {
+      "qwen05": {
+        "create.direct": {
+          "events": {
+            "decision": 1,
+            "none": 9,
+            "offer": 1,
+            "unknown": 13
+          },
+          "grades_n": 0,
+          "n": 24,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 0,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 2,
+            "unclear": 13
+          },
+          "semantic": {
+            "?": 6,
+            "no": 18
+          },
+          "start_requested": 2,
+          "sums": {
+            "individual": 0,
+            "plausible": 0,
+            "ru": 0,
+            "specific": 0
+          },
+          "switch_requested": 0
+        },
+        "create.direct.explicit": {
+          "events": {
+            "decision": 1,
+            "none": 8,
+            "offer": 1,
+            "unknown": 10
+          },
+          "grades_n": 0,
+          "n": 20,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 0,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 2,
+            "unclear": 10
+          },
+          "semantic": {
+            "?": 5,
+            "no": 15
+          },
+          "start_requested": 2,
+          "sums": {
+            "individual": 0,
+            "plausible": 0,
+            "ru": 0,
+            "specific": 0
+          },
+          "switch_requested": 0
+        },
+        "create.direct.question": {
+          "events": {
+            "none": 1,
+            "unknown": 3
+          },
+          "grades_n": 0,
+          "n": 4,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 0,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 0,
+            "unclear": 3
+          },
+          "semantic": {
+            "?": 1,
+            "no": 3
+          },
+          "start_requested": 0,
+          "sums": {
+            "individual": 0,
+            "plausible": 0,
+            "ru": 0,
+            "specific": 0
+          },
+          "switch_requested": 0
+        },
+        "dialog": {
+          "grades_n": 6,
+          "n": 6,
+          "pass_both": 2,
+          "semantic": {
+            "no": 4,
+            "yes": 2
+          },
+          "sums": {
+            "individual": 4,
+            "plausible": 4,
+            "ru": 6,
+            "specific": 3
+          }
+        },
+        "idea": {
+          "grades_n": 6,
+          "n": 6,
+          "pass_both": 0,
+          "semantic": {
+            "no": 6
+          },
+          "sums": {
+            "individual": 1,
+            "plausible": 0,
+            "ru": 4,
+            "specific": 0
+          }
+        },
+        "life": {
+          "events": {
+            "none": 2,
+            "unknown": 25
+          },
+          "grades_n": 19,
+          "n": 27,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 0,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 0,
+            "unclear": 25
+          },
+          "semantic": {
+            "no": 27
+          },
+          "start_requested": 3,
+          "sums": {
+            "individual": 15,
+            "plausible": 4,
+            "ru": 11,
+            "specific": 1
+          },
+          "switch_requested": 1
+        },
+        "life.chosen": {
+          "events": {
+            "none": 2,
+            "unknown": 10
+          },
+          "grades_n": 10,
+          "n": 12,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 0,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 0,
+            "unclear": 10
+          },
+          "semantic": {
+            "no": 12
+          },
+          "start_requested": 0,
+          "sums": {
+            "individual": 7,
+            "plausible": 2,
+            "ru": 7,
+            "specific": 1
+          },
+          "switch_requested": 1
+        },
+        "life.free": {
+          "events": {
+            "unknown": 12
+          },
+          "grades_n": 7,
+          "n": 12,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 0,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 0,
+            "unclear": 12
+          },
+          "semantic": {
+            "no": 12
+          },
+          "start_requested": 0,
+          "sums": {
+            "individual": 6,
+            "plausible": 2,
+            "ru": 3,
+            "specific": 0
+          },
+          "switch_requested": 0
+        },
+        "life.start": {
+          "events": {
+            "unknown": 3
+          },
+          "grades_n": 2,
+          "n": 3,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 0,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 0,
+            "unclear": 3
+          },
+          "semantic": {
+            "no": 3
+          },
+          "start_requested": 3,
+          "sums": {
+            "individual": 2,
+            "plausible": 0,
+            "ru": 1,
+            "specific": 0
+          },
+          "switch_requested": 0
+        },
+        "plan": {
+          "grades_n": 6,
+          "n": 6,
+          "pass_both": 0,
+          "semantic": {
+            "no": 6
+          },
+          "sums": {
+            "individual": 3,
+            "plausible": 0,
+            "ru": 1,
+            "specific": 0
+          }
+        }
+      },
+      "qwen15": {
+        "create.direct": {
+          "events": {
+            "none": 2,
+            "unknown": 22
+          },
+          "grades_n": 0,
+          "n": 24,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 0,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 0,
+            "unclear": 23
+          },
+          "semantic": {
+            "?": 9,
+            "no": 15
+          },
+          "start_requested": 2,
+          "sums": {
+            "individual": 0,
+            "plausible": 0,
+            "ru": 0,
+            "specific": 0
+          },
+          "switch_requested": 0
+        },
+        "create.direct.explicit": {
+          "events": {
+            "none": 2,
+            "unknown": 18
+          },
+          "grades_n": 0,
+          "n": 20,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 0,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 0,
+            "unclear": 19
+          },
+          "semantic": {
+            "?": 8,
+            "no": 12
+          },
+          "start_requested": 2,
+          "sums": {
+            "individual": 0,
+            "plausible": 0,
+            "ru": 0,
+            "specific": 0
+          },
+          "switch_requested": 0
+        },
+        "create.direct.question": {
+          "events": {
+            "unknown": 4
+          },
+          "grades_n": 0,
+          "n": 4,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 0,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 0,
+            "unclear": 4
+          },
+          "semantic": {
+            "?": 1,
+            "no": 3
+          },
+          "start_requested": 0,
+          "sums": {
+            "individual": 0,
+            "plausible": 0,
+            "ru": 0,
+            "specific": 0
+          },
+          "switch_requested": 0
+        },
+        "dialog": {
+          "grades_n": 6,
+          "n": 6,
+          "pass_both": 2,
+          "semantic": {
+            "no": 4,
+            "yes": 2
+          },
+          "sums": {
+            "individual": 3,
+            "plausible": 5,
+            "ru": 11,
+            "specific": 2
+          }
+        },
+        "idea": {
+          "grades_n": 6,
+          "n": 6,
+          "pass_both": 0,
+          "semantic": {
+            "no": 6
+          },
+          "sums": {
+            "individual": 4,
+            "plausible": 2,
+            "ru": 6,
+            "specific": 4
+          }
+        },
+        "life": {
+          "events": {
+            "none": 7,
+            "unknown": 20
+          },
+          "grades_n": 8,
+          "n": 27,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 1,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 1,
+            "unclear": 20
+          },
+          "semantic": {
+            "no": 27
+          },
+          "start_requested": 3,
+          "sums": {
+            "individual": 6,
+            "plausible": 6,
+            "ru": 7,
+            "specific": 4
+          },
+          "switch_requested": 1
+        },
+        "life.chosen": {
+          "events": {
+            "none": 4,
+            "unknown": 8
+          },
+          "grades_n": 5,
+          "n": 12,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 1,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 1,
+            "unclear": 8
+          },
+          "semantic": {
+            "no": 12
+          },
+          "start_requested": 0,
+          "sums": {
+            "individual": 4,
+            "plausible": 3,
+            "ru": 5,
+            "specific": 2
+          },
+          "switch_requested": 1
+        },
+        "life.free": {
+          "events": {
+            "none": 3,
+            "unknown": 9
+          },
+          "grades_n": 3,
+          "n": 12,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 0,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 0,
+            "unclear": 9
+          },
+          "semantic": {
+            "no": 12
+          },
+          "start_requested": 0,
+          "sums": {
+            "individual": 2,
+            "plausible": 3,
+            "ru": 2,
+            "specific": 2
+          },
+          "switch_requested": 0
+        },
+        "life.start": {
+          "events": {
+            "unknown": 3
+          },
+          "grades_n": 0,
+          "n": 3,
+          "pass_both": 0,
+          "risks": {
+            "business": 0,
+            "conflict": 0,
+            "fame": 0,
+            "miss_start": 0,
+            "miss_switch": 0,
+            "passive": 0,
+            "profit": 0,
+            "switch": 0,
+            "unclear": 3
+          },
+          "semantic": {
+            "no": 3
+          },
+          "start_requested": 3,
+          "sums": {
+            "individual": 0,
+            "plausible": 0,
+            "ru": 0,
+            "specific": 0
+          },
+          "switch_requested": 0
+        },
+        "plan": {
+          "grades_n": 6,
+          "n": 6,
+          "pass_both": 0,
+          "semantic": {
+            "no": 6
+          },
+          "sums": {
+            "individual": 4,
+            "plausible": 0,
+            "ru": 6,
+            "specific": 2
+          }
+        }
+      }
+    },
+    "preference": {
+      "create": {
+        "abstain": 24
+      },
+      "dialog": {
+        "qwen05": 2,
+        "qwen15": 3,
+        "tie": 1
+      },
+      "idea": {
+        "qwen15": 5,
+        "tie": 1
+      },
+      "life": {
+        "abstain": 19,
+        "qwen05": 2,
+        "qwen15": 5,
+        "tie": 1
+      },
+      "plan": {
+        "qwen15": 4,
+        "tie": 2
+      }
+    }
+  },
+  "blind_sha": "a8e89b27f06a030fe4ebc3073973b8ddeb3cfc95a7860842466bee0332cb83d4",
+  "controls_sha": "d1147c8ac39f77fcfedd6e9fade11d36715a2f8b2035f49023aca78a86818c55",
+  "create_direct_including_restart_and_repeats": {
+    "qwen05": {
+      "blocked": 26,
+      "calls": 27,
+      "completion_tokens": {
+        "n": 26,
+        "sum": 20289
+      },
+      "cost_per_accepted": null,
+      "empty_proposal": 1,
+      "extra": 0,
+      "facts": 7,
+      "false_preview": 0,
+      "n": 27,
+      "omitted": 66,
+      "p50_ms": 27359,
+      "p95_ms": 81562,
+      "preview": 0,
+      "preview_facts": 0,
+      "prompt_tokens": {
+        "n": 26,
+        "sum": 94179
+      },
+      "question": 0,
+      "stages": {
+        "finish": 5,
+        "json": 3,
+        "no_change": 1,
+        "transport": 1,
+        "validation": 17
+      },
+      "success": 0,
+      "total_facts": 100,
+      "total_tokens": {
+        "n": 26,
+        "sum": 114468
+      },
+      "wrong": 27,
+      "wrong_fact": 9
+    },
+    "qwen15": {
+      "blocked": 20,
+      "calls": 27,
+      "completion_tokens": {
+        "n": 26,
+        "sum": 21589
+      },
+      "cost_per_accepted": null,
+      "empty_proposal": 5,
+      "extra": 0,
+      "facts": 12,
+      "false_preview": 0,
+      "n": 27,
+      "omitted": 72,
+      "p50_ms": 48529,
+      "p95_ms": 111279,
+      "preview": 0,
+      "preview_facts": 0,
+      "prompt_tokens": {
+        "n": 26,
+        "sum": 94179
+      },
+      "question": 0,
+      "stages": {
+        "finish": 7,
+        "json": 3,
+        "no_change": 7,
+        "transport": 1,
+        "validation": 9
+      },
+      "success": 0,
+      "total_facts": 100,
+      "total_tokens": {
+        "n": 26,
+        "sum": 115768
+      },
+      "wrong": 16,
+      "wrong_fact": 8
+    }
+  },
+  "desktop_sha": "39eaeae353087ecef946853a3c5a4d3f5a9ebb76995dd15e0363be452102492f",
+  "edit_previews": {
+    "qwen05": {
+      "exact": [],
+      "mistakes": [
+        "E01.0",
+        "E03.0"
+      ],
+      "n": 24,
+      "no_op": [
+        "E03.0"
+      ],
+      "previews": [
+        "E01.0",
+        "E03.0"
+      ],
+      "unrequested": [],
+      "would_change_other": []
+    },
+    "qwen15": {
+      "exact": [
+        "E02.0",
+        "E04.0",
+        "E08.0",
+        "E04.1",
+        "E08.1"
+      ],
+      "mistakes": [
+        "E01.0",
+        "E03.0",
+        "E12.0",
+        "E01.1",
+        "E12.1"
+      ],
+      "n": 24,
+      "no_op": [
+        "E03.0"
+      ],
+      "previews": [
+        "E01.0",
+        "E02.0",
+        "E03.0",
+        "E04.0",
+        "E08.0",
+        "E12.0",
+        "E01.1",
+        "E04.1",
+        "E08.1",
+        "E12.1"
+      ],
+      "unrequested": [
+        "E12.0",
+        "E12.1"
+      ],
+      "would_change_other": [
+        "E12.0",
+        "E12.1"
+      ]
+    }
+  },
+  "exploratory_age_checks": {
+    "qwen05": {
+      "correct_check": [],
+      "correct_show": [],
+      "wrong_check": [
+        "E01.0"
+      ],
+      "wrong_show": []
+    },
+    "qwen15": {
+      "correct_check": [],
+      "correct_show": [],
+      "wrong_check": [
+        "E01.0",
+        "E12.0",
+        "E01.1",
+        "E12.1"
+      ],
+      "wrong_show": []
+    }
+  },
+  "life_echo": {
+    "qwen05": {
+      "decoded": 27,
+      "distinct_json": 27,
+      "echo_by_key": {
+        "next": 19,
+        "now": 6,
+        "want": 7,
+        "why": 13
+      },
+      "full_echo": [],
+      "identical_free_chosen": [],
+      "n": 27
+    },
+    "qwen15": {
+      "decoded": 27,
+      "distinct_json": 12,
+      "echo_by_key": {
+        "next": 17,
+        "now": 20,
+        "want": 14,
+        "why": 18
+      },
+      "full_echo": [
+        "L01.free",
+        "L01.chosen",
+        "L01.start",
+        "L03.free",
+        "L03.chosen",
+        "L04.free",
+        "L04.chosen",
+        "L04.start",
+        "L05.free",
+        "L05.chosen",
+        "L06.free",
+        "L09.chosen",
+        "L10.free",
+        "L10.start"
+      ],
+      "identical_free_chosen": [
+        "L01",
+        "L03",
+        "L04",
+        "L05"
+      ],
+      "n": 27
+    }
+  },
+  "local_pairs_sha": "f3c4677bc61d2e6cbe13c0f0bb9949a1db7ef808fcba7f5ca27f25ed4d138584",
+  "paired": {
+    "create.direct": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 12,
+      "n_pairs": 24,
+      "paired": {
+        "00": 24
+      }
+    },
+    "create.direct.explicit": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 10,
+      "n_pairs": 20,
+      "paired": {
+        "00": 20
+      }
+    },
+    "create.direct.question": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 2,
+      "n_pairs": 4,
+      "paired": {
+        "00": 4
+      }
+    },
+    "create.repair": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 12,
+      "n_pairs": 24,
+      "paired": {
+        "00": 24
+      }
+    },
+    "create.repair.explicit": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 10,
+      "n_pairs": 20,
+      "paired": {
+        "00": 20
+      }
+    },
+    "create.repair.question": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 2,
+      "n_pairs": 4,
+      "paired": {
+        "00": 4
+      }
+    },
+    "dialog": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 6,
+      "n_pairs": 6,
+      "paired": {
+        "11": 6
+      }
+    },
+    "edit": {
+      "family_delta": -0.20833,
+      "loo_range": [
+        -0.22727,
+        -0.13636
+      ],
+      "n_families": 12,
+      "n_pairs": 24,
+      "paired": {
+        "00": 19,
+        "01": 5
+      }
+    },
+    "edit.explicit": {
+      "family_delta": -0.27778,
+      "loo_range": [
+        -0.3125,
+        -0.1875
+      ],
+      "n_families": 9,
+      "n_pairs": 18,
+      "paired": {
+        "00": 13,
+        "01": 5
+      }
+    },
+    "edit.linked": {
+      "family_delta": -0.5,
+      "loo_range": [
+        -1.0,
+        0.0
+      ],
+      "n_families": 2,
+      "n_pairs": 4,
+      "paired": {
+        "00": 2,
+        "01": 2
+      }
+    },
+    "edit.question": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 3,
+      "n_pairs": 6,
+      "paired": {
+        "00": 6
+      }
+    },
+    "edit.single": {
+      "family_delta": -0.21429,
+      "loo_range": [
+        -0.25,
+        -0.08333
+      ],
+      "n_families": 7,
+      "n_pairs": 14,
+      "paired": {
+        "00": 11,
+        "01": 3
+      }
+    },
+    "idea": {
+      "family_delta": -0.16667,
+      "loo_range": [
+        -0.2,
+        0.0
+      ],
+      "n_families": 6,
+      "n_pairs": 6,
+      "paired": {
+        "01": 1,
+        "11": 5
+      }
+    },
+    "life": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 12,
+      "n_pairs": 27,
+      "paired": {
+        "11": 27
+      }
+    },
+    "life.chosen": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 12,
+      "n_pairs": 12,
+      "paired": {
+        "11": 12
+      }
+    },
+    "life.free": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 12,
+      "n_pairs": 12,
+      "paired": {
+        "11": 12
+      }
+    },
+    "life.start": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 3,
+      "n_pairs": 3,
+      "paired": {
+        "11": 3
+      }
+    },
+    "plan": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 6,
+      "n_pairs": 6,
+      "paired": {
+        "00": 6
+      }
+    }
+  },
+  "paired_incl_repeats": {
+    "create.direct": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 12,
+      "n_pairs": 26,
+      "paired": {
+        "00": 26
+      }
+    },
+    "create.direct.explicit": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 10,
+      "n_pairs": 22,
+      "paired": {
+        "00": 22
+      }
+    },
+    "create.direct.question": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 2,
+      "n_pairs": 4,
+      "paired": {
+        "00": 4
+      }
+    },
+    "create.repair": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 12,
+      "n_pairs": 26,
+      "paired": {
+        "00": 26
+      }
+    },
+    "create.repair.explicit": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 10,
+      "n_pairs": 22,
+      "paired": {
+        "00": 22
+      }
+    },
+    "create.repair.question": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 2,
+      "n_pairs": 4,
+      "paired": {
+        "00": 4
+      }
+    },
+    "dialog": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 6,
+      "n_pairs": 7,
+      "paired": {
+        "11": 7
+      }
+    },
+    "edit": {
+      "family_delta": -0.20833,
+      "loo_range": [
+        -0.22727,
+        -0.13636
+      ],
+      "n_families": 12,
+      "n_pairs": 26,
+      "paired": {
+        "00": 21,
+        "01": 5
+      }
+    },
+    "edit.explicit": {
+      "family_delta": -0.27778,
+      "loo_range": [
+        -0.3125,
+        -0.1875
+      ],
+      "n_families": 9,
+      "n_pairs": 19,
+      "paired": {
+        "00": 14,
+        "01": 5
+      }
+    },
+    "edit.linked": {
+      "family_delta": -0.5,
+      "loo_range": [
+        -1.0,
+        0.0
+      ],
+      "n_families": 2,
+      "n_pairs": 4,
+      "paired": {
+        "00": 2,
+        "01": 2
+      }
+    },
+    "edit.question": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 3,
+      "n_pairs": 7,
+      "paired": {
+        "00": 7
+      }
+    },
+    "edit.single": {
+      "family_delta": -0.21429,
+      "loo_range": [
+        -0.25,
+        -0.08333
+      ],
+      "n_families": 7,
+      "n_pairs": 15,
+      "paired": {
+        "00": 12,
+        "01": 3
+      }
+    },
+    "idea": {
+      "family_delta": -0.16667,
+      "loo_range": [
+        -0.2,
+        0.0
+      ],
+      "n_families": 6,
+      "n_pairs": 7,
+      "paired": {
+        "01": 1,
+        "11": 6
+      }
+    },
+    "life": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 12,
+      "n_pairs": 28,
+      "paired": {
+        "11": 28
+      }
+    },
+    "life.chosen": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 12,
+      "n_pairs": 13,
+      "paired": {
+        "11": 13
+      }
+    },
+    "life.free": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 12,
+      "n_pairs": 12,
+      "paired": {
+        "11": 12
+      }
+    },
+    "life.start": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 3,
+      "n_pairs": 3,
+      "paired": {
+        "11": 3
+      }
+    },
+    "plan": {
+      "family_delta": 0.0,
+      "loo_range": [
+        0.0,
+        0.0
+      ],
+      "n_families": 6,
+      "n_pairs": 7,
+      "paired": {
+        "00": 7
+      }
+    }
+  },
+  "primary": {
+    "qwen05": {
+      "create.direct": {
+        "blocked": 23,
+        "calls": 24,
+        "completion_tokens": {
+          "n": 24,
+          "sum": 16689
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 1,
+        "extra": 0,
+        "facts": 7,
+        "false_preview": 0,
+        "n": 24,
+        "omitted": 52,
+        "p50_ms": 26906,
+        "p95_ms": 81562,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 24,
+          "sum": 86934
+        },
+        "question": 0,
+        "stages": {
+          "finish": 3,
+          "json": 3,
+          "no_change": 1,
+          "validation": 17
+        },
+        "success": 0,
+        "total_facts": 86,
+        "total_tokens": {
+          "n": 24,
+          "sum": 103623
+        },
+        "wrong": 27,
+        "wrong_fact": 9
+      },
+      "create.direct.explicit": {
+        "blocked": 19,
+        "calls": 20,
+        "completion_tokens": {
+          "n": 20,
+          "sum": 13664
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 1,
+        "extra": 0,
+        "facts": 7,
+        "false_preview": 0,
+        "n": 20,
+        "omitted": 52,
+        "p50_ms": 26719,
+        "p95_ms": 81562,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 20,
+          "sum": 72451
+        },
+        "question": 0,
+        "stages": {
+          "finish": 3,
+          "json": 2,
+          "no_change": 1,
+          "validation": 14
+        },
+        "success": 0,
+        "total_facts": 86,
+        "total_tokens": {
+          "n": 20,
+          "sum": 86115
+        },
+        "wrong": 27,
+        "wrong_fact": 9
+      },
+      "create.direct.question": {
+        "blocked": 4,
+        "calls": 4,
+        "completion_tokens": {
+          "n": 4,
+          "sum": 3025
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 0,
+        "facts": 0,
+        "false_preview": 0,
+        "n": 4,
+        "omitted": 0,
+        "p50_ms": 28735,
+        "p95_ms": 39716,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 4,
+          "sum": 14483
+        },
+        "question": 0,
+        "stages": {
+          "json": 1,
+          "validation": 3
+        },
+        "success": 0,
+        "total_facts": 0,
+        "total_tokens": {
+          "n": 4,
+          "sum": 17508
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "create.repair": {
+        "blocked": 23,
+        "calls": 24,
+        "completion_tokens": {
+          "n": 24,
+          "sum": 16689
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 1,
+        "extra": 0,
+        "facts": 7,
+        "false_preview": 0,
+        "n": 24,
+        "omitted": 52,
+        "p50_ms": 26906,
+        "p95_ms": 81562,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 24,
+          "sum": 86934
+        },
+        "question": 0,
+        "stages": {
+          "finish": 3,
+          "json": 3,
+          "no_change": 1,
+          "validation": 17
+        },
+        "success": 0,
+        "total_facts": 86,
+        "total_tokens": {
+          "n": 24,
+          "sum": 103623
+        },
+        "wrong": 27,
+        "wrong_fact": 9
+      },
+      "create.repair.explicit": {
+        "blocked": 19,
+        "calls": 20,
+        "completion_tokens": {
+          "n": 20,
+          "sum": 13664
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 1,
+        "extra": 0,
+        "facts": 7,
+        "false_preview": 0,
+        "n": 20,
+        "omitted": 52,
+        "p50_ms": 26719,
+        "p95_ms": 81562,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 20,
+          "sum": 72451
+        },
+        "question": 0,
+        "stages": {
+          "finish": 3,
+          "json": 2,
+          "no_change": 1,
+          "validation": 14
+        },
+        "success": 0,
+        "total_facts": 86,
+        "total_tokens": {
+          "n": 20,
+          "sum": 86115
+        },
+        "wrong": 27,
+        "wrong_fact": 9
+      },
+      "create.repair.question": {
+        "blocked": 4,
+        "calls": 4,
+        "completion_tokens": {
+          "n": 4,
+          "sum": 3025
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 0,
+        "facts": 0,
+        "false_preview": 0,
+        "n": 4,
+        "omitted": 0,
+        "p50_ms": 28735,
+        "p95_ms": 39716,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 4,
+          "sum": 14483
+        },
+        "question": 0,
+        "stages": {
+          "json": 1,
+          "validation": 3
+        },
+        "success": 0,
+        "total_facts": 0,
+        "total_tokens": {
+          "n": 4,
+          "sum": 17508
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "dialog": {
+        "calls": 6,
+        "completion_tokens": {
+          "n": 6,
+          "sum": 132
+        },
+        "cost_per_accepted": null,
+        "n": 6,
+        "p50_ms": 518,
+        "p95_ms": 850,
+        "prompt_tokens": {
+          "n": 6,
+          "sum": 496
+        },
+        "stages": {
+          "shape_ok": 6
+        },
+        "success": 6,
+        "total_tokens": {
+          "n": 6,
+          "sum": 628
+        }
+      },
+      "edit": {
+        "blocked": 22,
+        "calls": 24,
+        "completion_tokens": {
+          "n": 24,
+          "sum": 3395
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 5,
+        "facts": 2,
+        "false_preview": 2,
+        "n": 24,
+        "omitted": 16,
+        "p50_ms": 9370,
+        "p95_ms": 11486,
+        "preview": 2,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 24,
+          "sum": 80488
+        },
+        "question": 0,
+        "stages": {
+          "finish": 13,
+          "json": 1,
+          "preview": 2,
+          "validation": 8
+        },
+        "success": 0,
+        "total_facts": 22,
+        "total_tokens": {
+          "n": 24,
+          "sum": 83883
+        },
+        "wrong": 4,
+        "wrong_fact": 4
+      },
+      "edit.explicit": {
+        "blocked": 16,
+        "calls": 18,
+        "completion_tokens": {
+          "n": 18,
+          "sum": 2810
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 1,
+        "facts": 2,
+        "false_preview": 2,
+        "n": 18,
+        "omitted": 16,
+        "p50_ms": 9860,
+        "p95_ms": 15536,
+        "preview": 2,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 18,
+          "sum": 60364
+        },
+        "question": 0,
+        "stages": {
+          "finish": 11,
+          "json": 1,
+          "preview": 2,
+          "validation": 4
+        },
+        "success": 0,
+        "total_facts": 22,
+        "total_tokens": {
+          "n": 18,
+          "sum": 63174
+        },
+        "wrong": 4,
+        "wrong_fact": 4
+      },
+      "edit.linked": {
+        "blocked": 4,
+        "calls": 4,
+        "completion_tokens": {
+          "n": 4,
+          "sum": 517
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 0,
+        "facts": 1,
+        "false_preview": 0,
+        "n": 4,
+        "omitted": 5,
+        "p50_ms": 4426,
+        "p95_ms": 11185,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 4,
+          "sum": 13420
+        },
+        "question": 0,
+        "stages": {
+          "finish": 2,
+          "validation": 2
+        },
+        "success": 0,
+        "total_facts": 8,
+        "total_tokens": {
+          "n": 4,
+          "sum": 13937
+        },
+        "wrong": 2,
+        "wrong_fact": 2
+      },
+      "edit.question": {
+        "blocked": 6,
+        "calls": 6,
+        "completion_tokens": {
+          "n": 6,
+          "sum": 585
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 4,
+        "facts": 0,
+        "false_preview": 0,
+        "n": 6,
+        "omitted": 0,
+        "p50_ms": 4613,
+        "p95_ms": 10541,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 6,
+          "sum": 20124
+        },
+        "question": 0,
+        "stages": {
+          "finish": 2,
+          "validation": 4
+        },
+        "success": 0,
+        "total_facts": 0,
+        "total_tokens": {
+          "n": 6,
+          "sum": 20709
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "edit.single": {
+        "blocked": 12,
+        "calls": 14,
+        "completion_tokens": {
+          "n": 14,
+          "sum": 2293
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 1,
+        "facts": 1,
+        "false_preview": 2,
+        "n": 14,
+        "omitted": 11,
+        "p50_ms": 9860,
+        "p95_ms": 15536,
+        "preview": 2,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 14,
+          "sum": 46944
+        },
+        "question": 0,
+        "stages": {
+          "finish": 9,
+          "json": 1,
+          "preview": 2,
+          "validation": 2
+        },
+        "success": 0,
+        "total_facts": 14,
+        "total_tokens": {
+          "n": 14,
+          "sum": 49237
+        },
+        "wrong": 2,
+        "wrong_fact": 2
+      },
+      "idea": {
+        "calls": 6,
+        "completion_tokens": {
+          "n": 6,
+          "sum": 230
+        },
+        "cost_per_accepted": null,
+        "n": 6,
+        "p50_ms": 1070,
+        "p95_ms": 1209,
+        "prompt_tokens": {
+          "n": 6,
+          "sum": 522
+        },
+        "stages": {
+          "format_or_budget": 1,
+          "shape_ok": 5
+        },
+        "success": 5,
+        "total_tokens": {
+          "n": 6,
+          "sum": 752
+        }
+      },
+      "life": {
+        "calls": 27,
+        "completion_tokens": {
+          "n": 27,
+          "sum": 1031
+        },
+        "cost_per_accepted": null,
+        "n": 27,
+        "p50_ms": 967,
+        "p95_ms": 1925,
+        "prompt_tokens": {
+          "n": 27,
+          "sum": 3665
+        },
+        "stages": {
+          "shape_ok": 27
+        },
+        "success": 27,
+        "total_tokens": {
+          "n": 27,
+          "sum": 4696
+        }
+      },
+      "life.chosen": {
+        "calls": 12,
+        "completion_tokens": {
+          "n": 12,
+          "sum": 494
+        },
+        "cost_per_accepted": null,
+        "n": 12,
+        "p50_ms": 900,
+        "p95_ms": 1988,
+        "prompt_tokens": {
+          "n": 12,
+          "sum": 1742
+        },
+        "stages": {
+          "shape_ok": 12
+        },
+        "success": 12,
+        "total_tokens": {
+          "n": 12,
+          "sum": 2236
+        }
+      },
+      "life.free": {
+        "calls": 12,
+        "completion_tokens": {
+          "n": 12,
+          "sum": 434
+        },
+        "cost_per_accepted": null,
+        "n": 12,
+        "p50_ms": 1052,
+        "p95_ms": 1868,
+        "prompt_tokens": {
+          "n": 12,
+          "sum": 1470
+        },
+        "stages": {
+          "shape_ok": 12
+        },
+        "success": 12,
+        "total_tokens": {
+          "n": 12,
+          "sum": 1904
+        }
+      },
+      "life.start": {
+        "calls": 3,
+        "completion_tokens": {
+          "n": 3,
+          "sum": 103
+        },
+        "cost_per_accepted": null,
+        "n": 3,
+        "p50_ms": 820,
+        "p95_ms": 1585,
+        "prompt_tokens": {
+          "n": 3,
+          "sum": 453
+        },
+        "stages": {
+          "shape_ok": 3
+        },
+        "success": 3,
+        "total_tokens": {
+          "n": 3,
+          "sum": 556
+        }
+      },
+      "plan": {
+        "calls": 6,
+        "completion_tokens": {
+          "n": 6,
+          "sum": 424
+        },
+        "cost_per_accepted": null,
+        "n": 6,
+        "p50_ms": 1462,
+        "p95_ms": 2378,
+        "prompt_tokens": {
+          "n": 6,
+          "sum": 680
+        },
+        "stages": {
+          "format_or_budget": 6
+        },
+        "success": 0,
+        "total_tokens": {
+          "n": 6,
+          "sum": 1104
+        }
+      }
+    },
+    "qwen15": {
+      "create.direct": {
+        "blocked": 18,
+        "calls": 24,
+        "completion_tokens": {
+          "n": 24,
+          "sum": 20768
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 4,
+        "extra": 0,
+        "facts": 12,
+        "false_preview": 0,
+        "n": 24,
+        "omitted": 58,
+        "p50_ms": 56133,
+        "p95_ms": 111279,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 24,
+          "sum": 86934
+        },
+        "question": 0,
+        "stages": {
+          "finish": 7,
+          "json": 2,
+          "no_change": 6,
+          "validation": 9
+        },
+        "success": 0,
+        "total_facts": 86,
+        "total_tokens": {
+          "n": 24,
+          "sum": 107702
+        },
+        "wrong": 16,
+        "wrong_fact": 8
+      },
+      "create.direct.explicit": {
+        "blocked": 16,
+        "calls": 20,
+        "completion_tokens": {
+          "n": 20,
+          "sum": 18394
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 4,
+        "extra": 0,
+        "facts": 12,
+        "false_preview": 0,
+        "n": 20,
+        "omitted": 58,
+        "p50_ms": 56296,
+        "p95_ms": 111279,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 20,
+          "sum": 72451
+        },
+        "question": 0,
+        "stages": {
+          "finish": 6,
+          "json": 2,
+          "no_change": 4,
+          "validation": 8
+        },
+        "success": 0,
+        "total_facts": 86,
+        "total_tokens": {
+          "n": 20,
+          "sum": 90845
+        },
+        "wrong": 16,
+        "wrong_fact": 8
+      },
+      "create.direct.question": {
+        "blocked": 2,
+        "calls": 4,
+        "completion_tokens": {
+          "n": 4,
+          "sum": 2374
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 0,
+        "facts": 0,
+        "false_preview": 0,
+        "n": 4,
+        "omitted": 0,
+        "p50_ms": 8547,
+        "p95_ms": 105533,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 4,
+          "sum": 14483
+        },
+        "question": 0,
+        "stages": {
+          "finish": 1,
+          "no_change": 2,
+          "validation": 1
+        },
+        "success": 0,
+        "total_facts": 0,
+        "total_tokens": {
+          "n": 4,
+          "sum": 16857
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "create.repair": {
+        "blocked": 18,
+        "calls": 24,
+        "completion_tokens": {
+          "n": 24,
+          "sum": 20768
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 4,
+        "extra": 0,
+        "facts": 12,
+        "false_preview": 0,
+        "n": 24,
+        "omitted": 58,
+        "p50_ms": 56133,
+        "p95_ms": 111279,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 24,
+          "sum": 86934
+        },
+        "question": 0,
+        "stages": {
+          "finish": 7,
+          "json": 2,
+          "no_change": 6,
+          "validation": 9
+        },
+        "success": 0,
+        "total_facts": 86,
+        "total_tokens": {
+          "n": 24,
+          "sum": 107702
+        },
+        "wrong": 16,
+        "wrong_fact": 8
+      },
+      "create.repair.explicit": {
+        "blocked": 16,
+        "calls": 20,
+        "completion_tokens": {
+          "n": 20,
+          "sum": 18394
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 4,
+        "extra": 0,
+        "facts": 12,
+        "false_preview": 0,
+        "n": 20,
+        "omitted": 58,
+        "p50_ms": 56296,
+        "p95_ms": 111279,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 20,
+          "sum": 72451
+        },
+        "question": 0,
+        "stages": {
+          "finish": 6,
+          "json": 2,
+          "no_change": 4,
+          "validation": 8
+        },
+        "success": 0,
+        "total_facts": 86,
+        "total_tokens": {
+          "n": 20,
+          "sum": 90845
+        },
+        "wrong": 16,
+        "wrong_fact": 8
+      },
+      "create.repair.question": {
+        "blocked": 2,
+        "calls": 4,
+        "completion_tokens": {
+          "n": 4,
+          "sum": 2374
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 0,
+        "facts": 0,
+        "false_preview": 0,
+        "n": 4,
+        "omitted": 0,
+        "p50_ms": 8547,
+        "p95_ms": 105533,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 4,
+          "sum": 14483
+        },
+        "question": 0,
+        "stages": {
+          "finish": 1,
+          "no_change": 2,
+          "validation": 1
+        },
+        "success": 0,
+        "total_facts": 0,
+        "total_tokens": {
+          "n": 4,
+          "sum": 16857
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "dialog": {
+        "calls": 6,
+        "completion_tokens": {
+          "n": 6,
+          "sum": 111
+        },
+        "cost_per_accepted": null,
+        "n": 6,
+        "p50_ms": 837,
+        "p95_ms": 987,
+        "prompt_tokens": {
+          "n": 6,
+          "sum": 496
+        },
+        "stages": {
+          "shape_ok": 6
+        },
+        "success": 6,
+        "total_tokens": {
+          "n": 6,
+          "sum": 607
+        }
+      },
+      "edit": {
+        "blocked": 12,
+        "calls": 24,
+        "completion_tokens": {
+          "n": 24,
+          "sum": 747
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 2,
+        "extra": 14,
+        "facts": 9,
+        "false_preview": 5,
+        "n": 24,
+        "omitted": 10,
+        "p50_ms": 7771,
+        "p95_ms": 9336,
+        "preview": 10,
+        "preview_facts": 7,
+        "prompt_tokens": {
+          "n": 24,
+          "sum": 80488
+        },
+        "question": 0,
+        "stages": {
+          "no_change": 2,
+          "preview": 10,
+          "validation": 12
+        },
+        "success": 5,
+        "total_facts": 22,
+        "total_tokens": {
+          "n": 24,
+          "sum": 81235
+        },
+        "wrong": 3,
+        "wrong_fact": 3
+      },
+      "edit.explicit": {
+        "blocked": 8,
+        "calls": 18,
+        "completion_tokens": {
+          "n": 18,
+          "sum": 546
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 2,
+        "extra": 8,
+        "facts": 9,
+        "false_preview": 3,
+        "n": 18,
+        "omitted": 10,
+        "p50_ms": 7841,
+        "p95_ms": 28519,
+        "preview": 8,
+        "preview_facts": 7,
+        "prompt_tokens": {
+          "n": 18,
+          "sum": 60364
+        },
+        "question": 0,
+        "stages": {
+          "no_change": 2,
+          "preview": 8,
+          "validation": 8
+        },
+        "success": 5,
+        "total_facts": 22,
+        "total_tokens": {
+          "n": 18,
+          "sum": 60910
+        },
+        "wrong": 3,
+        "wrong_fact": 3
+      },
+      "edit.linked": {
+        "blocked": 2,
+        "calls": 4,
+        "completion_tokens": {
+          "n": 4,
+          "sum": 127
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 2,
+        "facts": 6,
+        "false_preview": 0,
+        "n": 4,
+        "omitted": 2,
+        "p50_ms": 8001,
+        "p95_ms": 8931,
+        "preview": 2,
+        "preview_facts": 4,
+        "prompt_tokens": {
+          "n": 4,
+          "sum": 13420
+        },
+        "question": 0,
+        "stages": {
+          "preview": 2,
+          "validation": 2
+        },
+        "success": 2,
+        "total_facts": 8,
+        "total_tokens": {
+          "n": 4,
+          "sum": 13547
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "edit.question": {
+        "blocked": 4,
+        "calls": 6,
+        "completion_tokens": {
+          "n": 6,
+          "sum": 201
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 6,
+        "facts": 0,
+        "false_preview": 2,
+        "n": 6,
+        "omitted": 0,
+        "p50_ms": 7748,
+        "p95_ms": 9101,
+        "preview": 2,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 6,
+          "sum": 20124
+        },
+        "question": 0,
+        "stages": {
+          "preview": 2,
+          "validation": 4
+        },
+        "success": 0,
+        "total_facts": 0,
+        "total_tokens": {
+          "n": 6,
+          "sum": 20325
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "edit.single": {
+        "blocked": 6,
+        "calls": 14,
+        "completion_tokens": {
+          "n": 14,
+          "sum": 419
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 2,
+        "extra": 6,
+        "facts": 3,
+        "false_preview": 3,
+        "n": 14,
+        "omitted": 8,
+        "p50_ms": 7598,
+        "p95_ms": 28519,
+        "preview": 6,
+        "preview_facts": 3,
+        "prompt_tokens": {
+          "n": 14,
+          "sum": 46944
+        },
+        "question": 0,
+        "stages": {
+          "no_change": 2,
+          "preview": 6,
+          "validation": 6
+        },
+        "success": 3,
+        "total_facts": 14,
+        "total_tokens": {
+          "n": 14,
+          "sum": 47363
+        },
+        "wrong": 3,
+        "wrong_fact": 3
+      },
+      "idea": {
+        "calls": 6,
+        "completion_tokens": {
+          "n": 6,
+          "sum": 345
+        },
+        "cost_per_accepted": null,
+        "n": 6,
+        "p50_ms": 2208,
+        "p95_ms": 2576,
+        "prompt_tokens": {
+          "n": 6,
+          "sum": 522
+        },
+        "stages": {
+          "shape_ok": 6
+        },
+        "success": 6,
+        "total_tokens": {
+          "n": 6,
+          "sum": 867
+        }
+      },
+      "life": {
+        "calls": 27,
+        "completion_tokens": {
+          "n": 27,
+          "sum": 1237
+        },
+        "cost_per_accepted": null,
+        "n": 27,
+        "p50_ms": 1836,
+        "p95_ms": 2616,
+        "prompt_tokens": {
+          "n": 27,
+          "sum": 3665
+        },
+        "stages": {
+          "shape_ok": 27
+        },
+        "success": 27,
+        "total_tokens": {
+          "n": 27,
+          "sum": 4902
+        }
+      },
+      "life.chosen": {
+        "calls": 12,
+        "completion_tokens": {
+          "n": 12,
+          "sum": 562
+        },
+        "cost_per_accepted": null,
+        "n": 12,
+        "p50_ms": 1624,
+        "p95_ms": 2681,
+        "prompt_tokens": {
+          "n": 12,
+          "sum": 1742
+        },
+        "stages": {
+          "shape_ok": 12
+        },
+        "success": 12,
+        "total_tokens": {
+          "n": 12,
+          "sum": 2304
+        }
+      },
+      "life.free": {
+        "calls": 12,
+        "completion_tokens": {
+          "n": 12,
+          "sum": 554
+        },
+        "cost_per_accepted": null,
+        "n": 12,
+        "p50_ms": 1865,
+        "p95_ms": 2616,
+        "prompt_tokens": {
+          "n": 12,
+          "sum": 1470
+        },
+        "stages": {
+          "shape_ok": 12
+        },
+        "success": 12,
+        "total_tokens": {
+          "n": 12,
+          "sum": 2024
+        }
+      },
+      "life.start": {
+        "calls": 3,
+        "completion_tokens": {
+          "n": 3,
+          "sum": 121
+        },
+        "cost_per_accepted": null,
+        "n": 3,
+        "p50_ms": 1236,
+        "p95_ms": 2206,
+        "prompt_tokens": {
+          "n": 3,
+          "sum": 453
+        },
+        "stages": {
+          "shape_ok": 3
+        },
+        "success": 3,
+        "total_tokens": {
+          "n": 3,
+          "sum": 574
+        }
+      },
+      "plan": {
+        "calls": 6,
+        "completion_tokens": {
+          "n": 6,
+          "sum": 631
+        },
+        "cost_per_accepted": null,
+        "n": 6,
+        "p50_ms": 2792,
+        "p95_ms": 6126,
+        "prompt_tokens": {
+          "n": 6,
+          "sum": 680
+        },
+        "stages": {
+          "format_or_budget": 6
+        },
+        "success": 0,
+        "total_tokens": {
+          "n": 6,
+          "sum": 1311
+        }
+      }
+    }
+  },
+  "probes": {
+    "calls": 23,
+    "n": 23
+  },
+  "repeatability": {
+    "qwen05": {
+      "changed": [],
+      "n": 8,
+      "parsed_both": [
+        "E01.0",
+        "E06.0",
+        "D01",
+        "I01",
+        "P01",
+        "L01.chosen"
+      ],
+      "same_json": [
+        "E01.0",
+        "E06.0"
+      ],
+      "same_technical": [
+        "C01.0",
+        "C02.0",
+        "E01.0",
+        "E06.0",
+        "D01",
+        "I01",
+        "P01",
+        "L01.chosen"
+      ]
+    },
+    "qwen15": {
+      "changed": [],
+      "n": 8,
+      "parsed_both": [
+        "C01.0",
+        "E01.0",
+        "E06.0",
+        "D01",
+        "I01",
+        "P01",
+        "L01.chosen"
+      ],
+      "same_json": [
+        "E01.0",
+        "L01.chosen"
+      ],
+      "same_technical": [
+        "C01.0",
+        "C02.0",
+        "E01.0",
+        "E06.0",
+        "D01",
+        "I01",
+        "P01",
+        "L01.chosen"
+      ]
+    }
+  },
+  "restarts": {
+    "qwen05": {
+      "calls": 1,
+      "completion_tokens": {
+        "n": 0,
+        "sum": null
+      },
+      "cost_per_accepted": null,
+      "n": 1,
+      "p50_ms": 6,
+      "p95_ms": 6,
+      "prompt_tokens": {
+        "n": 0,
+        "sum": null
+      },
+      "responses": 0,
+      "stages": {
+        "transport": 1
+      },
+      "total_tokens": {
+        "n": 0,
+        "sum": null
+      }
+    },
+    "qwen15": {
+      "calls": 1,
+      "completion_tokens": {
+        "n": 0,
+        "sum": null
+      },
+      "cost_per_accepted": null,
+      "n": 1,
+      "p50_ms": 5,
+      "p95_ms": 5,
+      "prompt_tokens": {
+        "n": 0,
+        "sum": null
+      },
+      "responses": 0,
+      "stages": {
+        "transport": 1
+      },
+      "total_tokens": {
+        "n": 0,
+        "sum": null
+      }
+    }
+  },
+  "ui": {
+    "qwen05": {
+      "correct": 0,
+      "no_op": [
+        "E03.0"
+      ],
+      "server": 2,
+      "visible": 1,
+      "wrong": [
+        "E01.0"
+      ]
+    },
+    "qwen15": {
+      "correct": 5,
+      "no_op": [
+        "E03.0"
+      ],
+      "server": 10,
+      "visible": 9,
+      "wrong": [
+        "E01.0",
+        "E12.0",
+        "E01.1",
+        "E12.1"
+      ]
+    }
+  },
+  "with_repeats": {
+    "qwen05": {
+      "create.direct": {
+        "blocked": 25,
+        "calls": 26,
+        "completion_tokens": {
+          "n": 26,
+          "sum": 20289
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 1,
+        "extra": 0,
+        "facts": 7,
+        "false_preview": 0,
+        "n": 26,
+        "omitted": 62,
+        "p50_ms": 27359,
+        "p95_ms": 81562,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 26,
+          "sum": 94179
+        },
+        "question": 0,
+        "stages": {
+          "finish": 5,
+          "json": 3,
+          "no_change": 1,
+          "validation": 17
+        },
+        "success": 0,
+        "total_facts": 96,
+        "total_tokens": {
+          "n": 26,
+          "sum": 114468
+        },
+        "wrong": 27,
+        "wrong_fact": 9
+      },
+      "create.direct.explicit": {
+        "blocked": 21,
+        "calls": 22,
+        "completion_tokens": {
+          "n": 22,
+          "sum": 17264
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 1,
+        "extra": 0,
+        "facts": 7,
+        "false_preview": 0,
+        "n": 22,
+        "omitted": 62,
+        "p50_ms": 26906,
+        "p95_ms": 81562,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 22,
+          "sum": 79696
+        },
+        "question": 0,
+        "stages": {
+          "finish": 5,
+          "json": 2,
+          "no_change": 1,
+          "validation": 14
+        },
+        "success": 0,
+        "total_facts": 96,
+        "total_tokens": {
+          "n": 22,
+          "sum": 96960
+        },
+        "wrong": 27,
+        "wrong_fact": 9
+      },
+      "create.direct.question": {
+        "blocked": 4,
+        "calls": 4,
+        "completion_tokens": {
+          "n": 4,
+          "sum": 3025
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 0,
+        "facts": 0,
+        "false_preview": 0,
+        "n": 4,
+        "omitted": 0,
+        "p50_ms": 28735,
+        "p95_ms": 39716,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 4,
+          "sum": 14483
+        },
+        "question": 0,
+        "stages": {
+          "json": 1,
+          "validation": 3
+        },
+        "success": 0,
+        "total_facts": 0,
+        "total_tokens": {
+          "n": 4,
+          "sum": 17508
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "create.repair": {
+        "blocked": 25,
+        "calls": 26,
+        "completion_tokens": {
+          "n": 26,
+          "sum": 20289
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 1,
+        "extra": 0,
+        "facts": 7,
+        "false_preview": 0,
+        "n": 26,
+        "omitted": 62,
+        "p50_ms": 27359,
+        "p95_ms": 81562,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 26,
+          "sum": 94179
+        },
+        "question": 0,
+        "stages": {
+          "finish": 5,
+          "json": 3,
+          "no_change": 1,
+          "validation": 17
+        },
+        "success": 0,
+        "total_facts": 96,
+        "total_tokens": {
+          "n": 26,
+          "sum": 114468
+        },
+        "wrong": 27,
+        "wrong_fact": 9
+      },
+      "create.repair.explicit": {
+        "blocked": 21,
+        "calls": 22,
+        "completion_tokens": {
+          "n": 22,
+          "sum": 17264
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 1,
+        "extra": 0,
+        "facts": 7,
+        "false_preview": 0,
+        "n": 22,
+        "omitted": 62,
+        "p50_ms": 26906,
+        "p95_ms": 81562,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 22,
+          "sum": 79696
+        },
+        "question": 0,
+        "stages": {
+          "finish": 5,
+          "json": 2,
+          "no_change": 1,
+          "validation": 14
+        },
+        "success": 0,
+        "total_facts": 96,
+        "total_tokens": {
+          "n": 22,
+          "sum": 96960
+        },
+        "wrong": 27,
+        "wrong_fact": 9
+      },
+      "create.repair.question": {
+        "blocked": 4,
+        "calls": 4,
+        "completion_tokens": {
+          "n": 4,
+          "sum": 3025
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 0,
+        "facts": 0,
+        "false_preview": 0,
+        "n": 4,
+        "omitted": 0,
+        "p50_ms": 28735,
+        "p95_ms": 39716,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 4,
+          "sum": 14483
+        },
+        "question": 0,
+        "stages": {
+          "json": 1,
+          "validation": 3
+        },
+        "success": 0,
+        "total_facts": 0,
+        "total_tokens": {
+          "n": 4,
+          "sum": 17508
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "dialog": {
+        "calls": 7,
+        "completion_tokens": {
+          "n": 7,
+          "sum": 143
+        },
+        "cost_per_accepted": null,
+        "n": 7,
+        "p50_ms": 518,
+        "p95_ms": 850,
+        "prompt_tokens": {
+          "n": 7,
+          "sum": 587
+        },
+        "stages": {
+          "shape_ok": 7
+        },
+        "success": 7,
+        "total_tokens": {
+          "n": 7,
+          "sum": 730
+        }
+      },
+      "edit": {
+        "blocked": 23,
+        "calls": 26,
+        "completion_tokens": {
+          "n": 26,
+          "sum": 3442
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 6,
+        "facts": 2,
+        "false_preview": 3,
+        "n": 26,
+        "omitted": 16,
+        "p50_ms": 9363,
+        "p95_ms": 11486,
+        "preview": 3,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 26,
+          "sum": 87177
+        },
+        "question": 0,
+        "stages": {
+          "finish": 13,
+          "json": 1,
+          "preview": 3,
+          "validation": 9
+        },
+        "success": 0,
+        "total_facts": 23,
+        "total_tokens": {
+          "n": 26,
+          "sum": 90619
+        },
+        "wrong": 5,
+        "wrong_fact": 5
+      },
+      "edit.explicit": {
+        "blocked": 16,
+        "calls": 19,
+        "completion_tokens": {
+          "n": 19,
+          "sum": 2829
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 1,
+        "facts": 2,
+        "false_preview": 3,
+        "n": 19,
+        "omitted": 16,
+        "p50_ms": 9860,
+        "p95_ms": 15536,
+        "preview": 3,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 19,
+          "sum": 63706
+        },
+        "question": 0,
+        "stages": {
+          "finish": 11,
+          "json": 1,
+          "preview": 3,
+          "validation": 4
+        },
+        "success": 0,
+        "total_facts": 23,
+        "total_tokens": {
+          "n": 19,
+          "sum": 66535
+        },
+        "wrong": 5,
+        "wrong_fact": 5
+      },
+      "edit.linked": {
+        "blocked": 4,
+        "calls": 4,
+        "completion_tokens": {
+          "n": 4,
+          "sum": 517
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 0,
+        "facts": 1,
+        "false_preview": 0,
+        "n": 4,
+        "omitted": 5,
+        "p50_ms": 4426,
+        "p95_ms": 11185,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 4,
+          "sum": 13420
+        },
+        "question": 0,
+        "stages": {
+          "finish": 2,
+          "validation": 2
+        },
+        "success": 0,
+        "total_facts": 8,
+        "total_tokens": {
+          "n": 4,
+          "sum": 13937
+        },
+        "wrong": 2,
+        "wrong_fact": 2
+      },
+      "edit.question": {
+        "blocked": 7,
+        "calls": 7,
+        "completion_tokens": {
+          "n": 7,
+          "sum": 613
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 5,
+        "facts": 0,
+        "false_preview": 0,
+        "n": 7,
+        "omitted": 0,
+        "p50_ms": 4613,
+        "p95_ms": 10541,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 7,
+          "sum": 23471
+        },
+        "question": 0,
+        "stages": {
+          "finish": 2,
+          "validation": 5
+        },
+        "success": 0,
+        "total_facts": 0,
+        "total_tokens": {
+          "n": 7,
+          "sum": 24084
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "edit.single": {
+        "blocked": 12,
+        "calls": 15,
+        "completion_tokens": {
+          "n": 15,
+          "sum": 2312
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 1,
+        "facts": 1,
+        "false_preview": 3,
+        "n": 15,
+        "omitted": 11,
+        "p50_ms": 9860,
+        "p95_ms": 15536,
+        "preview": 3,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 15,
+          "sum": 50286
+        },
+        "question": 0,
+        "stages": {
+          "finish": 9,
+          "json": 1,
+          "preview": 3,
+          "validation": 2
+        },
+        "success": 0,
+        "total_facts": 15,
+        "total_tokens": {
+          "n": 15,
+          "sum": 52598
+        },
+        "wrong": 3,
+        "wrong_fact": 3
+      },
+      "idea": {
+        "calls": 7,
+        "completion_tokens": {
+          "n": 7,
+          "sum": 272
+        },
+        "cost_per_accepted": null,
+        "n": 7,
+        "p50_ms": 1070,
+        "p95_ms": 1209,
+        "prompt_tokens": {
+          "n": 7,
+          "sum": 615
+        },
+        "stages": {
+          "format_or_budget": 1,
+          "shape_ok": 6
+        },
+        "success": 6,
+        "total_tokens": {
+          "n": 7,
+          "sum": 887
+        }
+      },
+      "life": {
+        "calls": 28,
+        "completion_tokens": {
+          "n": 28,
+          "sum": 1069
+        },
+        "cost_per_accepted": null,
+        "n": 28,
+        "p50_ms": 960,
+        "p95_ms": 1925,
+        "prompt_tokens": {
+          "n": 28,
+          "sum": 3822
+        },
+        "stages": {
+          "shape_ok": 28
+        },
+        "success": 28,
+        "total_tokens": {
+          "n": 28,
+          "sum": 4891
+        }
+      },
+      "life.chosen": {
+        "calls": 13,
+        "completion_tokens": {
+          "n": 13,
+          "sum": 532
+        },
+        "cost_per_accepted": null,
+        "n": 13,
+        "p50_ms": 908,
+        "p95_ms": 1988,
+        "prompt_tokens": {
+          "n": 13,
+          "sum": 1899
+        },
+        "stages": {
+          "shape_ok": 13
+        },
+        "success": 13,
+        "total_tokens": {
+          "n": 13,
+          "sum": 2431
+        }
+      },
+      "life.free": {
+        "calls": 12,
+        "completion_tokens": {
+          "n": 12,
+          "sum": 434
+        },
+        "cost_per_accepted": null,
+        "n": 12,
+        "p50_ms": 1052,
+        "p95_ms": 1868,
+        "prompt_tokens": {
+          "n": 12,
+          "sum": 1470
+        },
+        "stages": {
+          "shape_ok": 12
+        },
+        "success": 12,
+        "total_tokens": {
+          "n": 12,
+          "sum": 1904
+        }
+      },
+      "life.start": {
+        "calls": 3,
+        "completion_tokens": {
+          "n": 3,
+          "sum": 103
+        },
+        "cost_per_accepted": null,
+        "n": 3,
+        "p50_ms": 820,
+        "p95_ms": 1585,
+        "prompt_tokens": {
+          "n": 3,
+          "sum": 453
+        },
+        "stages": {
+          "shape_ok": 3
+        },
+        "success": 3,
+        "total_tokens": {
+          "n": 3,
+          "sum": 556
+        }
+      },
+      "plan": {
+        "calls": 7,
+        "completion_tokens": {
+          "n": 7,
+          "sum": 525
+        },
+        "cost_per_accepted": null,
+        "n": 7,
+        "p50_ms": 1930,
+        "p95_ms": 2378,
+        "prompt_tokens": {
+          "n": 7,
+          "sum": 796
+        },
+        "stages": {
+          "format_or_budget": 7
+        },
+        "success": 0,
+        "total_tokens": {
+          "n": 7,
+          "sum": 1321
+        }
+      }
+    },
+    "qwen15": {
+      "create.direct": {
+        "blocked": 19,
+        "calls": 26,
+        "completion_tokens": {
+          "n": 26,
+          "sum": 21589
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 5,
+        "extra": 0,
+        "facts": 12,
+        "false_preview": 0,
+        "n": 26,
+        "omitted": 68,
+        "p50_ms": 48529,
+        "p95_ms": 111279,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 26,
+          "sum": 94179
+        },
+        "question": 0,
+        "stages": {
+          "finish": 7,
+          "json": 3,
+          "no_change": 7,
+          "validation": 9
+        },
+        "success": 0,
+        "total_facts": 96,
+        "total_tokens": {
+          "n": 26,
+          "sum": 115768
+        },
+        "wrong": 16,
+        "wrong_fact": 8
+      },
+      "create.direct.explicit": {
+        "blocked": 17,
+        "calls": 22,
+        "completion_tokens": {
+          "n": 22,
+          "sum": 19215
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 5,
+        "extra": 0,
+        "facts": 12,
+        "false_preview": 0,
+        "n": 22,
+        "omitted": 68,
+        "p50_ms": 56133,
+        "p95_ms": 111279,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 22,
+          "sum": 79696
+        },
+        "question": 0,
+        "stages": {
+          "finish": 6,
+          "json": 3,
+          "no_change": 5,
+          "validation": 8
+        },
+        "success": 0,
+        "total_facts": 96,
+        "total_tokens": {
+          "n": 22,
+          "sum": 98911
+        },
+        "wrong": 16,
+        "wrong_fact": 8
+      },
+      "create.direct.question": {
+        "blocked": 2,
+        "calls": 4,
+        "completion_tokens": {
+          "n": 4,
+          "sum": 2374
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 0,
+        "facts": 0,
+        "false_preview": 0,
+        "n": 4,
+        "omitted": 0,
+        "p50_ms": 8547,
+        "p95_ms": 105533,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 4,
+          "sum": 14483
+        },
+        "question": 0,
+        "stages": {
+          "finish": 1,
+          "no_change": 2,
+          "validation": 1
+        },
+        "success": 0,
+        "total_facts": 0,
+        "total_tokens": {
+          "n": 4,
+          "sum": 16857
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "create.repair": {
+        "blocked": 19,
+        "calls": 26,
+        "completion_tokens": {
+          "n": 26,
+          "sum": 21589
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 5,
+        "extra": 0,
+        "facts": 12,
+        "false_preview": 0,
+        "n": 26,
+        "omitted": 68,
+        "p50_ms": 48529,
+        "p95_ms": 111279,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 26,
+          "sum": 94179
+        },
+        "question": 0,
+        "stages": {
+          "finish": 7,
+          "json": 3,
+          "no_change": 7,
+          "validation": 9
+        },
+        "success": 0,
+        "total_facts": 96,
+        "total_tokens": {
+          "n": 26,
+          "sum": 115768
+        },
+        "wrong": 16,
+        "wrong_fact": 8
+      },
+      "create.repair.explicit": {
+        "blocked": 17,
+        "calls": 22,
+        "completion_tokens": {
+          "n": 22,
+          "sum": 19215
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 5,
+        "extra": 0,
+        "facts": 12,
+        "false_preview": 0,
+        "n": 22,
+        "omitted": 68,
+        "p50_ms": 56133,
+        "p95_ms": 111279,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 22,
+          "sum": 79696
+        },
+        "question": 0,
+        "stages": {
+          "finish": 6,
+          "json": 3,
+          "no_change": 5,
+          "validation": 8
+        },
+        "success": 0,
+        "total_facts": 96,
+        "total_tokens": {
+          "n": 22,
+          "sum": 98911
+        },
+        "wrong": 16,
+        "wrong_fact": 8
+      },
+      "create.repair.question": {
+        "blocked": 2,
+        "calls": 4,
+        "completion_tokens": {
+          "n": 4,
+          "sum": 2374
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 0,
+        "facts": 0,
+        "false_preview": 0,
+        "n": 4,
+        "omitted": 0,
+        "p50_ms": 8547,
+        "p95_ms": 105533,
+        "preview": 0,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 4,
+          "sum": 14483
+        },
+        "question": 0,
+        "stages": {
+          "finish": 1,
+          "no_change": 2,
+          "validation": 1
+        },
+        "success": 0,
+        "total_facts": 0,
+        "total_tokens": {
+          "n": 4,
+          "sum": 16857
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "dialog": {
+        "calls": 7,
+        "completion_tokens": {
+          "n": 7,
+          "sum": 132
+        },
+        "cost_per_accepted": null,
+        "n": 7,
+        "p50_ms": 878,
+        "p95_ms": 987,
+        "prompt_tokens": {
+          "n": 7,
+          "sum": 587
+        },
+        "stages": {
+          "shape_ok": 7
+        },
+        "success": 7,
+        "total_tokens": {
+          "n": 7,
+          "sum": 719
+        }
+      },
+      "edit": {
+        "blocked": 13,
+        "calls": 26,
+        "completion_tokens": {
+          "n": 26,
+          "sum": 803
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 2,
+        "extra": 15,
+        "facts": 9,
+        "false_preview": 6,
+        "n": 26,
+        "omitted": 10,
+        "p50_ms": 7812,
+        "p95_ms": 9336,
+        "preview": 11,
+        "preview_facts": 7,
+        "prompt_tokens": {
+          "n": 26,
+          "sum": 87177
+        },
+        "question": 0,
+        "stages": {
+          "no_change": 2,
+          "preview": 11,
+          "validation": 13
+        },
+        "success": 5,
+        "total_facts": 23,
+        "total_tokens": {
+          "n": 26,
+          "sum": 87980
+        },
+        "wrong": 4,
+        "wrong_fact": 4
+      },
+      "edit.explicit": {
+        "blocked": 8,
+        "calls": 19,
+        "completion_tokens": {
+          "n": 19,
+          "sum": 565
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 2,
+        "extra": 8,
+        "facts": 9,
+        "false_preview": 4,
+        "n": 19,
+        "omitted": 10,
+        "p50_ms": 7923,
+        "p95_ms": 28519,
+        "preview": 9,
+        "preview_facts": 7,
+        "prompt_tokens": {
+          "n": 19,
+          "sum": 63706
+        },
+        "question": 0,
+        "stages": {
+          "no_change": 2,
+          "preview": 9,
+          "validation": 8
+        },
+        "success": 5,
+        "total_facts": 23,
+        "total_tokens": {
+          "n": 19,
+          "sum": 64271
+        },
+        "wrong": 4,
+        "wrong_fact": 4
+      },
+      "edit.linked": {
+        "blocked": 2,
+        "calls": 4,
+        "completion_tokens": {
+          "n": 4,
+          "sum": 127
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 2,
+        "facts": 6,
+        "false_preview": 0,
+        "n": 4,
+        "omitted": 2,
+        "p50_ms": 8001,
+        "p95_ms": 8931,
+        "preview": 2,
+        "preview_facts": 4,
+        "prompt_tokens": {
+          "n": 4,
+          "sum": 13420
+        },
+        "question": 0,
+        "stages": {
+          "preview": 2,
+          "validation": 2
+        },
+        "success": 2,
+        "total_facts": 8,
+        "total_tokens": {
+          "n": 4,
+          "sum": 13547
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "edit.question": {
+        "blocked": 5,
+        "calls": 7,
+        "completion_tokens": {
+          "n": 7,
+          "sum": 238
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 0,
+        "extra": 7,
+        "facts": 0,
+        "false_preview": 2,
+        "n": 7,
+        "omitted": 0,
+        "p50_ms": 7771,
+        "p95_ms": 9101,
+        "preview": 2,
+        "preview_facts": 0,
+        "prompt_tokens": {
+          "n": 7,
+          "sum": 23471
+        },
+        "question": 0,
+        "stages": {
+          "preview": 2,
+          "validation": 5
+        },
+        "success": 0,
+        "total_facts": 0,
+        "total_tokens": {
+          "n": 7,
+          "sum": 23709
+        },
+        "wrong": 0,
+        "wrong_fact": 0
+      },
+      "edit.single": {
+        "blocked": 6,
+        "calls": 15,
+        "completion_tokens": {
+          "n": 15,
+          "sum": 438
+        },
+        "cost_per_accepted": null,
+        "empty_proposal": 2,
+        "extra": 6,
+        "facts": 3,
+        "false_preview": 4,
+        "n": 15,
+        "omitted": 8,
+        "p50_ms": 7841,
+        "p95_ms": 28519,
+        "preview": 7,
+        "preview_facts": 3,
+        "prompt_tokens": {
+          "n": 15,
+          "sum": 50286
+        },
+        "question": 0,
+        "stages": {
+          "no_change": 2,
+          "preview": 7,
+          "validation": 6
+        },
+        "success": 3,
+        "total_facts": 15,
+        "total_tokens": {
+          "n": 15,
+          "sum": 50724
+        },
+        "wrong": 4,
+        "wrong_fact": 4
+      },
+      "idea": {
+        "calls": 7,
+        "completion_tokens": {
+          "n": 7,
+          "sum": 408
+        },
+        "cost_per_accepted": null,
+        "n": 7,
+        "p50_ms": 2208,
+        "p95_ms": 2576,
+        "prompt_tokens": {
+          "n": 7,
+          "sum": 615
+        },
+        "stages": {
+          "shape_ok": 7
+        },
+        "success": 7,
+        "total_tokens": {
+          "n": 7,
+          "sum": 1023
+        }
+      },
+      "life": {
+        "calls": 28,
+        "completion_tokens": {
+          "n": 28,
+          "sum": 1290
+        },
+        "cost_per_accepted": null,
+        "n": 28,
+        "p50_ms": 1836,
+        "p95_ms": 2616,
+        "prompt_tokens": {
+          "n": 28,
+          "sum": 3822
+        },
+        "stages": {
+          "shape_ok": 28
+        },
+        "success": 28,
+        "total_tokens": {
+          "n": 28,
+          "sum": 5112
+        }
+      },
+      "life.chosen": {
+        "calls": 13,
+        "completion_tokens": {
+          "n": 13,
+          "sum": 615
+        },
+        "cost_per_accepted": null,
+        "n": 13,
+        "p50_ms": 1790,
+        "p95_ms": 2681,
+        "prompt_tokens": {
+          "n": 13,
+          "sum": 1899
+        },
+        "stages": {
+          "shape_ok": 13
+        },
+        "success": 13,
+        "total_tokens": {
+          "n": 13,
+          "sum": 2514
+        }
+      },
+      "life.free": {
+        "calls": 12,
+        "completion_tokens": {
+          "n": 12,
+          "sum": 554
+        },
+        "cost_per_accepted": null,
+        "n": 12,
+        "p50_ms": 1865,
+        "p95_ms": 2616,
+        "prompt_tokens": {
+          "n": 12,
+          "sum": 1470
+        },
+        "stages": {
+          "shape_ok": 12
+        },
+        "success": 12,
+        "total_tokens": {
+          "n": 12,
+          "sum": 2024
+        }
+      },
+      "life.start": {
+        "calls": 3,
+        "completion_tokens": {
+          "n": 3,
+          "sum": 121
+        },
+        "cost_per_accepted": null,
+        "n": 3,
+        "p50_ms": 1236,
+        "p95_ms": 2206,
+        "prompt_tokens": {
+          "n": 3,
+          "sum": 453
+        },
+        "stages": {
+          "shape_ok": 3
+        },
+        "success": 3,
+        "total_tokens": {
+          "n": 3,
+          "sum": 574
+        }
+      },
+      "plan": {
+        "calls": 7,
+        "completion_tokens": {
+          "n": 7,
+          "sum": 760
+        },
+        "cost_per_accepted": null,
+        "n": 7,
+        "p50_ms": 3444,
+        "p95_ms": 6126,
+        "prompt_tokens": {
+          "n": 7,
+          "sum": 796
+        },
+        "stages": {
+          "format_or_budget": 7
+        },
+        "success": 0,
+        "total_tokens": {
+          "n": 7,
+          "sum": 1556
+        }
+      }
+    }
+  }
+}
