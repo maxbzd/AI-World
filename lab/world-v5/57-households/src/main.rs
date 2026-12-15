@@ -146,6 +146,8 @@ fn snapshot(sim: &Sim) -> Value {
             .map(|x| x.active.iter().map(|a| a.due.0).collect::<Vec<_>>())
             .unwrap_or_default();
         people.insert(id.to_string(),json!({
+            "weekly":aiworld_core::rng::mix(0xFEED,id as u64)%7,
+            "unread":r.unread().map(|m|m.from).collect::<Vec<_>>(),
             "age":r.age(at),"alive":r.alive,"available":available(r,at) && !r.real,
             "name":r.name,"city":r.city,"away":r.away_now(at),"district":r.district,
             "children":r.children,"parents":[r.mother,r.father],"partner":r.partner,

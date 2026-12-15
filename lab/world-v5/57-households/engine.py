@@ -55,10 +55,8 @@ class Log:
         if event["type"] == "action_resolved":
             who = event["id"]
             for action in event["actions"]:
-                if not action["ok"]:
-                    continue
                 kind = activity(action)
-                if kind == "chores" and not event["intent"].startswith("57/"):
+                if action["ok"] and kind == "chores" and not event["intent"].startswith("57/"):
                     self.native_chores[(at // DAY, who)] = seq
                 self.reserve(who, at, action["minutes"], seq)
                 at += action["minutes"]
