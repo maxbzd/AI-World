@@ -81,15 +81,17 @@ def render(report, rows):
     m = totals[pick]
     green = all(comparison["gates"].values())
     status = "Внутренние пороги пройдены" if green else "Не все пороги пройдены"
-    if report["sample"] != "test":
+    if not report["sample"].startswith("test"):
         status = "Вне основной проверки"
+    arms = list(totals)
+    extra = " X · прежний C с редкими приглашениями." if "X" in arms else ""
     metrics = []
     for key, label in METRICS:
         money = label.endswith("₴")
         cells = "".join(f'<td class="{"selected" if a == pick else ""}">'
-                        f'{fmt(totals[a].get(key,0), money)}</td>' for a in "ABCD")
+                        f'{fmt(totals[a].get(key,0), money)}</td>' for a in arms)
         metrics.append(f'<tr><th scope="row">{label}</th>{cells}</tr>')
-    summary = table(["Показатель", "A", "B", "C", "D"], metrics)
+    summary = table(["Показатель", *arms], metrics)
     stories = "".join(story(s) for s in report["stories"].values())
     people = []
     for i in range(1, 8):
@@ -114,7 +116,7 @@ def render(report, rows):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
 <title>После работы · AI World 57</title><style>{STYLE}</style><main>
 <header><small>AI WORLD / №57 · ЛАБОРАТОРИЯ</small><h1>После работы</h1>
-<p>Киев · {n} миров × 4 варианта × 60 дней. Семь взрослых и ребёнок.
+<p>Киев · {n} миров × {len(arms)} вариантов × 60 дней. Семь взрослых и ребёнок.
 Отобран вариант <em>{pick}</em>. {status}. Не часть игры.</p></header>
 <div class="cards">
 <article>Обещания<strong>{m.get("done",0)} / {m.get("accepted",0)}</strong><small>сделано / принято</small></article>
@@ -122,8 +124,8 @@ def render(report, rows):
 <article>Личное время<strong>{m["hobby"]/max(1,totals["B"]["hobby"]):.1%}</strong><small>минут хобби к B</small></article>
 <article>Самостоятельно<strong>{m["solo1"]} из {n}</strong><small>миров: у Саши встреча или возврат к хобби</small></article>
 </div>
-<section><h2>Четыре варианта</h2>
-<p>A · штатный R6. B · личные планы. C · просьба близкому. D · просьба менее загруженному.</p>
+<section><h2>Сравнение вариантов</h2>
+<p>A · штатный R6. B · личные планы. C · просьба близкому. D · просьба менее загруженному.{extra}</p>
 <p>В календаре {m["due"]} дел. Ядро подтверждает время «заняться домом», но не передачу вещи.
 Списания действий включают переводы и не равны потерям.</p>{summary}
 <p>Для встреч нужны две отметки явки. Повтор пары не запускает ответный долг.

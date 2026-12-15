@@ -194,6 +194,22 @@ class Guards(unittest.TestCase):
             self.assertEqual(q["status"], "cancelled")
         self.w.play.assert_not_called()
 
+    def test_guest_keeps_tonights_hobby_and_weekly_limit(self):
+        self.e.shared_evenings = True
+        self.e.plans[3] = "practice"
+        self.e.plans[2] = "free"
+        self.assertIn((2, 3), self.e.possible_meetings())
+        self.assertNotIn((3, 2), self.e.possible_meetings())
+        self.e.shared_evenings = False
+        self.assertNotIn((2, 3), self.e.possible_meetings())
+        self.e.shared_evenings = True
+        self.ledger.meetings[-6] = dict(pair=(4, 3), status="sent")
+        self.assertNotIn((2, 3), self.e.possible_meetings())
+        self.ledger.meetings[-7] = self.ledger.meetings.pop(-6)
+        self.assertIn((2, 3), self.e.possible_meetings())
+        self.w.people[3]["work"][4] = 660
+        self.assertNotIn((2, 3), self.e.possible_meetings())
+
     def test_unilateral_meeting_or_failure_is_not_attendance(self):
         def delta(who, other, met):
             return [who, {"type": "life", "record": {"change": "calendar", "other": other,
@@ -259,6 +275,12 @@ class Core(unittest.TestCase):
             w.advance(END)
             self.assertEqual(w.log.sha.hexdigest(), row["journal"])
             self.assertEqual(w.send("digest"), row["end"])
+
+    def test_first_policy_is_frozen(self):
+        previous, _ = play(EXE, 57001, "C")
+        retained, _ = play(EXE, 57001, "X", shared=True)
+        self.assertEqual(previous["journal"], retained["journal"])
+        self.assertEqual(previous["metrics"], retained["metrics"])
 
     def test_replay_original_collision_case(self):
         a = play(EXE, 57003, "D")

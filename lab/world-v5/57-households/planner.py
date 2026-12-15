@@ -153,7 +153,8 @@ class Ledger:
 
 
 class Evening:
-    def __init__(self, w, ledger, arm):
+    def __init__(self, w, ledger, arm, shared_evenings=False):
+        self.shared_evenings = shared_evenings
         self.w, self.ledger, self.arm = w, ledger, arm
         self.day = w.at // DAY
         self.tasks = calendar_for(w.seed, self.day)
@@ -279,27 +280,47 @@ class Evening:
 
     def possible_meetings(self):
         w = self.w
-        if self.day >= 56 or (self.day + w.seed) % 3:
+        if self.day >= 56 or (not self.shared_evenings and (self.day + w.seed) % 3):
             return []
 
         def possible(i):
             p = w.people[i]
             # R6 may book at 18:00 in 2 or 4 days; check both alternatives.
-            return (i not in self.taken and self.plans[i] == "free" and local(p)
+            if self.shared_evenings:
+                # The visit is not tonight. The guest can keep their own hobby.
+                # Cap invitations involving either party, even declined invitations.
+                if any(i in q["pair"] and q["status"] == "sent" and day > self.day - 7
+                       for day, q in self.ledger.meetings.items()):
+                    return False
+                willing = self.plans[i] != "quiet"
+            else:
+                willing = self.plans[i] == "free"
+            # Someone who did only their own chores can still receive an invitation.
+            busy = i in self.taken
+            if self.shared_evenings:
+                busy = any(i in (t.owner, t.helper) and t.helper for t in self.tasks)
+            return (not busy and willing and local(p)
                     and p["booking"] is None and not p["pending"]
                     and all(p["work"][d] <= 480 and (self.day + d) % 7 != p["weekly"]
                             for d in (2, 4)))
 
         pool = [i for i in ADULTS if possible(i)]
-        return [(i, j) for i in pool for j in pool if i != j and tie(w.people, i, j) > 0
+        return [(i, j) for i in pool for j in pool if i != j and i not in self.taken and self.plans[i] == "free"
+                 and tie(w.people, i, j) > 0
                  and address(w.people[i]) == address(w.people[j])
                  and room(w, i, 10) and room(w, j, 10, session=False)]
 
     def consider_meeting(self):
         w = self.w
         if pairs := self.possible_meetings():
-            i, j = max(pairs, key=lambda ij: w.people[ij[0]]["social"]
-                       + draw(w.seed, self.day, ij, "company"))
+            def company(pair):
+                i, j = pair
+                score = w.people[i]["social"] + draw(w.seed, self.day, pair, "company")
+                if self.shared_evenings:
+                    score += tie(w.people, i, j) + w.people[j]["social"]
+                return score
+
+            i, j = max(pairs, key=company)
             self.ledger.meetings[self.day] = dict(pair=(i, j), address=address(w.people[i]),
                                                   status="planned")
 

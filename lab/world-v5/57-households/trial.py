@@ -11,7 +11,9 @@ from planner import ADULTS, OFFSET, Evening, Ledger
 
 HERE = Path(__file__).resolve().parent
 SAMPLES = {"dev": range(57001, 57005), "test": range(57101, 57117),
-           "extra": range(57331, 57335), "repro": (57316,)}
+           "extra": range(57331, 57335), "repro": (57316,),
+           "dev2": range(57001, 57005), "test2": range(57201, 57217),
+           "extra2": range(57341, 57345)}
 
 
 def save(path, obj):
@@ -31,7 +33,10 @@ def projection(log):
                 prim = a["primitive"]
                 yield dict(seq=seq, at=at, actor=e["id"], kind=activity(a), intent=e["intent"],
                            ok=a["ok"], who=prim.get("who") or prim.get("to"),
-                           note=a["note"], minutes=a["minutes"], subject=prim.get("subject"))
+                           note=a["note"], minutes=a["minutes"], subject=prim.get("subject"),
+                           gain=next((f["record"]["entry"]["change"] for i, f in a["effects"]
+                                      if i == e["id"] and f["type"] == "life" and
+                                      f["record"]["change"] == "session"), 0))
                 at += a["minutes"]
         if e.get("cause") == "Встреча":
             pair = calendar(e["effects"])
@@ -40,7 +45,7 @@ def projection(log):
                        ok=r["attended"], minutes=90 if r["attended"] else 0, note=r["note"])
 
 
-def play(binary, seed, arm, continuous=False, out=None):
+def play(binary, seed, arm, continuous=False, out=None, shared=False):
     ledger = Ledger()
     with World(binary, seed) as w:
         require(4 in w.people[2]["parents"] and 2 in w.people[8]["parents"]
@@ -52,7 +57,7 @@ def play(binary, seed, arm, continuous=False, out=None):
         days = [daily(w)]
         for day in range(60):
             w.advance(day * DAY + OFFSET)
-            Evening(w, ledger, arm).run()
+            Evening(w, ledger, "C" if arm == "X" else arm, shared and arm != "X").run()
             w.advance((day + 1) * DAY)
             days.append(daily(w))
             if day == 29 and not continuous:
@@ -87,6 +92,7 @@ def examples(seed, days, actions, ledger):
         # Inspect all seven transitions, not merely the two endpoint job snapshots.
         case = [p[1] for p in days[first:first + 8]]
         if ("quiet" not in stories and len(practice(1, "drawing")) >= 2
+                and any(a["gain"] > .01 for a in practice(1, "drawing"))
                 and all(p["job"] == case[0]["job"] and not p["job"][-1]
                         and not p["partner"] and p["alive"] for p in case)
                 and all(a["kind"] in ("practice", "walk", "chores", "message", "invite",
@@ -143,6 +149,9 @@ def compare(rows, arm):
              "rest": 10 * m["rest"] >= 9 * b["rest"],
              "hobby": 10 * m["hobby"] >= 9 * b["hobby"],
              "solo": m["solo1"] >= 12}
+    if any(r["arm"] == "X" for r in rows):
+        gates["meetings"] = (10 * m["met"] >= 9 * totals(rows, "A")["met"]
+                             and m["met"] > totals(rows, "X")["met"])
     return dict(wins=wins, change=changes, gates=gates)
 
 
@@ -151,11 +160,12 @@ def run(binary, sample, out, continuous=False, selected=None):
     logs = out / "logs"
     logs.mkdir()
     rows = []
-    stories = {a: {} for a in "ABCD"}
-    arms = "A" if sample == "repro" else "ABCD"
+    shared = sample.endswith("2")
+    arms = "A" if sample == "repro" else ("ABCDX" if shared else "ABCD")
+    stories = {a: {} for a in arms}
     for seed in SAMPLES[sample]:
         for arm in arms:
-            row, found = play(binary, seed, arm, continuous, logs)
+            row, found = play(binary, seed, arm, continuous, logs, shared)
             rows.append(row)
             for k, v in found.items():
                 stories[arm].setdefault(k, v)
@@ -167,7 +177,7 @@ def run(binary, sample, out, continuous=False, selected=None):
     if sample == "repro":
         print("Parent/child couple events:", rows[0]["metrics"]["kin_pair"])
         return
-    arm = select(rows) if sample == "dev" else selected
+    arm = select(rows) if sample.startswith("dev") else selected
     require(arm in ("C", "D"), "select on development first")
     report = dict(sample=sample, n=len(SAMPLES[sample]), selected=arm,
                   totals={a: totals(rows, a) for a in arms},
@@ -188,7 +198,7 @@ if __name__ == "__main__":
     p.add_argument("--selected", choices=["C", "D"])
     p.add_argument("--continuous", action="store_true")
     args = p.parse_args()
-    if args.sample in ("test", "extra") and args.selected is None:
+    if args.sample.startswith(("test", "extra")) and args.selected is None:
         p.error("specify --selected C or D as determined on dev")
     run(args.binary, args.sample, args.out or HERE / "out" / args.sample,
         args.continuous, args.selected)
