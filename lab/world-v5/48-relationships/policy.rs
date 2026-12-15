@@ -335,7 +335,7 @@ pub fn gate(
             || !state.permits(me.sex, b.sex)
             || w.residents
                 .values()
-                .any(|r| r.partner == Some(me.id) || r.partner == Some(b.id))
+                .any(|r| r.alive && (r.partner == Some(me.id) || r.partner == Some(b.id)))
         {
             return Err("нельзя начать роман");
         }

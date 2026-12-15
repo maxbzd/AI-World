@@ -88,6 +88,24 @@ fn dossiers(s: &Sim) -> Result<usize> {
         let partner = &card["love"]["partner"];
         if let Some(pid) = r.partner {
             let p = &s.world.residents[&pid];
+            if !r.alive {
+                let history = if s.world.lab48.options.is_some() {
+                    ensure!(partner.is_null(), "live link in archived dossier #{id}");
+                    &card["love"]["historical_partner"]
+                } else {
+                    partner // R6 presents a historical link as though it were current.
+                };
+                ensure!(
+                    r.died.is_some()
+                        && r.marital.paired()
+                        && p.partner != Some(*id)
+                        && pid != *id
+                        && history["id"] == pid
+                        && history["name"] == p.name,
+                    "history mismatch #{id}"
+                );
+                continue;
+            }
             ensure!(
                 pid != *id
                     && p.partner == Some(*id)
@@ -249,7 +267,7 @@ fn run(seed: u64, n: u32, days: i64, arm: &str) -> Result<Value> {
             && (!arm.ends_with("-off") || yes == 0)
     );
     Ok(
-        json!({"seed":seed,"duplicate_names":duplicate_names,"n":n,"days":days,"arm":arm,"initial":format!("{initial:016x}"),
+        json!({"seed":seed,"archived":w.residents.values().filter(|r|!r.alive && r.partner.is_some()).count(),"duplicate_names":duplicate_names,"n":n,"days":days,"arm":arm,"initial":format!("{initial:016x}"),
         "digest":format!("{:016x}",w.digest()),"journal":format!("{journal:016x}"),
         "events":log.len(),"asks":asks,"yes":yes,"no":no,"blocked":asks-yes-no,
         "propose":propose,"married":married,"marriage_no":marriage_no,"splits":splits,

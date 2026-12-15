@@ -352,6 +352,47 @@ fn studio() -> Result<()> {
     Ok(())
 }
 
+fn archived() -> Result<()> {
+    for arm in ["A", "B", "C"] {
+        let mut s = setup(arm)?;
+        let t = s.world.now;
+        s.world.apply(
+            t,
+            &Event::Effects {
+                id: 1,
+                cause: "fixture".into(),
+                effects: vec![(
+                    1,
+                    Delta::Couple {
+                        with: 2,
+                        status: Marital::Dating,
+                    },
+                )],
+            },
+        );
+        s.world.apply(
+            t,
+            &Event::Died {
+                id: 2,
+                cause: "fixture".into(),
+            },
+        );
+        assert_eq!(s.world.residents[&1].marital, Marital::Widowed);
+        assert_eq!(s.world.residents[&2].partner, Some(1)); // immutable history
+        let card = dossier(&s.world, &s.pack, 2, &[]).unwrap();
+        if arm == "A" {
+            assert_eq!(card["love"]["partner"]["id"], 1);
+        } else {
+            assert!(card["love"]["partner"].is_null());
+            assert_eq!(card["love"]["historical_partner"]["id"], 1);
+            assert!(permitted(&s.world, 1, 3)); // no veto from the deceased partner
+            assert!(!permitted(&s.world, 1, 2));
+        }
+        dossiers(&s)?;
+    }
+    Ok(())
+}
+
 fn persistence() -> Result<()> {
     let db = Path::new("lab48-check.db");
     ensure!(!db.exists(), "use a fresh lab directory");
@@ -398,6 +439,7 @@ pub fn all() -> Result<()> {
             names_and_races,
         ),
         ("founding scenario", studio),
+        ("historical partner and live survivor", archived),
         ("restart and corrupt key", persistence),
     ] {
         test()?;

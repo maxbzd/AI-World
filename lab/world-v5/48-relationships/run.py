@@ -146,7 +146,9 @@ def fmt(x, samples):
 def summary(rows):
     by_arm = {a: [r for r in rows if r["arm"] == a] for a in ARMS}
     indices = range(104)
-    expected = list(plan(480101, 104))
+    if not rows or rows[0]["seed"] not in (480101,481101):
+        raise ValueError("unknown cohort")
+    expected = list(plan(rows[0]["seed"], 104))
     if [(r["seed"], r["n"], r["days"], r["arm"]) for r in rows] != expected:
         raise ValueError("incomplete or shifted study")
     for i in indices:
@@ -159,7 +161,7 @@ def summary(rows):
         # Preserve strata, entire worlds (not independent pairs), paired across arms.
         take = [rng.choice(range(s, 104, 4)) for s in range(4) for _ in range(26)]
         reps.append({a: values([v[i] for i in take]) for a, v in by_arm.items()})
-    out = ["# №48 · 104 мира × 3 варианта", "",
+    out = [f"# №48 · 104 мира × 3 варианта · {rows[0]['seed']}–{rows[-1]['seed']}", "",
            "A — R6, B — взаимный выбор, C — B + «Только разнополые пары». "
            "Не демографическая оценка. Отношения в %, счётчики на 100 миров. "
            "В ячейках: числитель/знаменатель → оценка [95% интервал].",
@@ -220,6 +222,7 @@ def main():
                    help="Частота новых романов: обычная, реже или выключены")
     p.add_argument("--different-only", action="store_true",
                    help="Только разнополые пары (добровольно, только новые романы)")
+    p.add_argument("--validation", action="store_true", help="Отдельная подтверждающая серия 481101–481204")
     p.add_argument("--workers", type=int, choices=range(1,5), default=1, help="Параллельные процессы для series, checks, demo")
     p.add_argument("--out", type=Path, default=Path("lab48-output"))
     p.add_argument("--offline", action="store_true", help="Cargo: использовать локальный кеш")
@@ -228,6 +231,8 @@ def main():
     a = p.parse_args()
     if not (0 <= a.seed < 2**64 and 1 <= a.people <= 1000 and 1 <= a.days <= 3650):
         p.error("seed: u64, people: 1..1000, days: 1..3650")
+    if a.validation and a.command != "series":
+        p.error("--validation requires series")
     if a.command != "new" and (a.different_only or a.frequency != "regular"):
         p.error("частота и фильтр задаются только для new")
     if a.regression and a.command != "checks":
@@ -254,7 +259,7 @@ def main():
             print("Только новый мир. Дружба не ограничена, пары не назначаются.")
             print(json.dumps(run(exe,[(a.seed,a.people,a.days,arm)])[0], ensure_ascii=False, indent=2))
         elif a.command == "series":
-            save(parallel(exe,plan(480101,104),a.workers),a.out)
+            save(parallel(exe,plan(481101 if a.validation else 480101,104),a.workers),a.out)
         else:
             from viewer import render
             arms = ["A","B","C","B-rare","C-rare","B-off","C-off"]
