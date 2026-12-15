@@ -148,6 +148,8 @@ def build(out, variant, test=False):
         cargo("build", *flags)
         if test:
             sp.run([target / "release/examples/oracle53"], cwd=ROOT, check=True)
+            if variant in ("b", "c"):
+                cargo("test", "-p", "aiworld-core", "--test", "engine")
             if desktop:
                 # Server integration tests use the pack through CARGO_MANIFEST_DIR.
                 cargo("test", "-p", "aiworld-server", "--test", "api")

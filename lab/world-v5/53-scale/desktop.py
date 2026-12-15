@@ -69,8 +69,13 @@ def session(exe, data):
                 time.sleep(.05)
         else:
             raise TimeoutError("Desktop did not start")
-        check(Path(call("/app/api/state")["data_dir"]).resolve() == data, "wrong data directory")
+        state = call("/app/api/state")
+        check(Path(state["data_dir"]).resolve() == data, "wrong data directory")
+        check(state["session_settings"] and state["keys"] == 0 and not state["check_updates"],
+              "need isolated settings without keys or update checks")
         call("/app/api/settings", dict(mode="mock", check_updates=False, parallel=0))
+        check(call("/app/api/state")["mode"] == "mock", "offline mode not active")
+
         def peak_rss():
             if sys.platform.startswith("linux"):
                 lines = Path(f"/proc/{proc.pid}/status").read_text().splitlines()

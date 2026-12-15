@@ -30,6 +30,17 @@ class Harness(unittest.TestCase):
         self.assertEqual(rows[-1]["day"], 2)
         self.assertEqual(m.snapshot([]), ([], True))
 
+    def test_partial_evidence_not_accepted(self):
+        from report import read
+        sample = Path(__file__).parent / "results/pilot.jsonl"
+        with TemporaryDirectory() as tmp:
+            file = Path(tmp) / "partial.jsonl"
+            lines = sample.read_text().splitlines()
+            for drop in (1, 2, 3):
+                file.write_text("\n".join(lines[:-drop]))
+                with self.assertRaises(RuntimeError):
+                    read([file])
+
     def test_missing_pilot(self):
         for sizes in ([3000], [3000, 1000], [1000, 1000, 3000]):
             with self.assertRaises(RuntimeError):
