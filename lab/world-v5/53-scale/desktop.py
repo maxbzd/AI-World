@@ -1,0 +1,128 @@
+"""One local, throw-away Desktop self-test. No packages, telemetry or existing saves."""
+import argparse
+from contextlib import contextmanager
+import http.client
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+from tempfile import TemporaryDirectory
+import time
+
+
+def check(condition, reason):
+    if not condition:
+        raise RuntimeError(reason)
+
+
+@contextmanager
+def session(exe, data):
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("AIWORLD_")}
+    env.update(TOKIO_WORKER_THREADS="2", HTTPS_PROXY="http://127.0.0.1:1",
+               NO_PROXY="127.0.0.1,localhost")
+    root = Path(__file__).resolve().parents[3]
+    if not (exe.parent / "providers.toml").exists() and (root / "providers.toml").exists():
+        env["AIWORLD_HOME"] = str(root)
+    cmd = [exe, "--port", str(port), "--data", data, "--session-settings", "--no-browser"]
+    proc = subprocess.Popen(cmd, env=env, cwd=data, stdout=subprocess.DEVNULL)
+
+    def call(path, body=None, *, reject=False):
+        check(proc.poll() is None, "Desktop exited")
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=120)
+        try:
+            payload = json.dumps(body, ensure_ascii=False).encode() if body is not None else None
+            conn.request("GET" if payload is None else "POST", path, payload,
+                         {"Content-Type": "application/json", "X-AIWorld": "1"})
+            response = conn.getresponse()
+            raw = response.read()
+            if reject:
+                check(response.status == 400 and b"1000" in raw, (path, response.status, raw[:120]))
+                return
+            check(response.status == 200, (path, response.status, raw[:120]))
+            return json.loads(raw)
+        finally:
+            conn.close()
+
+    try:
+        for _ in range(200):
+            try:
+                check(call("/app/api/ping")["pid"] == proc.pid, "wrong listener")
+                break
+            except OSError:
+                time.sleep(.05)
+        else:
+            raise TimeoutError("Desktop did not start")
+        check(Path(call("/app/api/state")["data_dir"]).resolve() == data, "wrong data directory")
+        call("/app/api/settings", dict(mode="mock", check_updates=False, parallel=0))
+        yield call, f"http://127.0.0.1:{port}"
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+            proc.wait(timeout=15)
+
+
+def elapsed(start):
+    return (time.perf_counter_ns() - start) // 1000
+
+
+def exercise(exe, people, days, browser=False):
+    with TemporaryDirectory(prefix="scale53-") as tmp:
+        data = Path(tmp).resolve()
+        check(shutil.disk_usage(data).free > 512 << 20, "need >512 MiB free temporary space")
+        with session(exe, data) as (call, base):
+            path = "/app/api/worlds"
+            check(call(path)["max_founders"] == 1000, "not the R6 cap")
+            for n in (1001, 3000):
+                call(path, dict(studio=True, residents=n), reject=True)
+            check(call(path)["worlds"] == [], "rejected request created a world")
+            t = time.perf_counter_ns()
+            info = call(path, dict(name="Scale 53", seed=53001, residents=people, studio=True))
+            check(info["opened"], "could not open")
+            wid = info["id"]
+            studio = f"/app/api/studio/{wid}/"
+            for _ in range((people + 99) // 100):
+                roster = call(studio + "prepare", {"offline": True})
+            check(len(roster["people"]) == people, "missing founders")
+            call(studio + "start", dict(people=roster["people"], revision=roster["revision"], photos={}))
+            create = elapsed(t)
+            t = time.perf_counter_ns()
+            call("/api/run", {"days": days})
+            run = elapsed(t)
+            before = call("/api/world")
+            check(before["now_minutes"] == days * 1440 and len(before["residents"]) >= people,
+                  "incomplete run")
+        with session(exe, data) as (call, base):
+            t = time.perf_counter_ns()
+            call(f"{path}/{wid}/open", {})
+            after = call("/api/world")
+            opened = elapsed(t)
+            check(all(before[k] == after[k] for k in ("digest", "now_minutes", "residents")),
+                  "save/restart mismatch")
+            probes = []
+            for i in range(20):
+                who = 1 + i * (people - 1) // 19
+                t = time.perf_counter_ns()
+                person = call(f"/api/resident/{who}")
+                probes.append(elapsed(t))
+                check(person["id"] == who and person["biography"], "incomplete dossier")
+            row = dict(people=people, days=days, create_us=create, run_us=run,
+                       reopen_with_snapshot_us=opened, digest=before["digest"], dossier_us=probes)
+            if browser:
+                from browser import check_ui
+                row["search_us"] = check_ui(base, after["residents"])
+        return row
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cli.add_argument("exe", type=Path)
+    cli.add_argument("--people", type=int, choices=[150, 151, 500, 1000], default=150)
+    cli.add_argument("--days", type=int, choices=[1, 7, 31], default=7)
+    cli.add_argument("--browser", action="store_true", help="Optional Playwright/Chromium test")
+    args = cli.parse_args()
+    print(json.dumps(exercise(args.exe.resolve(strict=True), args.people, args.days, args.browser)))
