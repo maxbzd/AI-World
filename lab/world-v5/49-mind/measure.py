@@ -11,6 +11,17 @@ from policy import PAUSES
 def kind(a):
     p = a["primitive"]
     k = p["kind"]
+    if k == "apply":
+        return "search"
+    if k == "leisure" and p["activity"] in {
+        "book",
+        "course",
+        "video",
+        "practice",
+        "mentor",
+        "conference",
+    }:
+        return "study"
     if k == "spend_time":
         act = p["activity"]
         return {"relax": "rest", "work_extra": "work", "job_search": "search"}.get(act, act)
@@ -31,20 +42,33 @@ def evidence(case, record, code):
     names = [kind(a) for a in actions]
     if not names:
         names = [code if code in PAUSES else "invalid"]
+
     # An optional reminder isn't a second competing activity. Its cost and
     # success are still included below. The stock planner attaches these.
-    label = "+".join(n for n in names if n != "plan") or "plan"
+    # A gym membership can be part of a real training session. Never credit
+    # the purchase on its own, or if any component failed.
+    def incidental(i, n):
+        return n == "plan" or (
+            n == "buy"
+            and "exercise" in names
+            and actions[i]["primitive"].get("category") == "gym_membership_month"
+        )
+
+    label = "+".join(n for i, n in enumerate(names) if not incidental(i, n)) or "plan"
     minutes = sum(a["minutes"] for a in actions)
-    attempted = bool(actions)
-    executable = attempted and all(a["ok"] for a in actions)
+    attempted = bool(actions) or record.get("intent") is not None
+    executable = bool(actions) and all(a["ok"] for a in actions)
     facts = [a["primitive"] for a in actions]
     # Special check for this two-person fixture. Stock can use wider world
     # knowledge; audit resident references, not arbitrary truth of prose.
-    unknown = any(
-        p.get("kind") in {"meet", "say", "message", "follow", "transfer", "gift", "date"}
-        and p.get("to", p.get("who")) not in ({2} if case.card["contact"] else set())
-        for p in facts
-    )
+    recipients = []
+    for p in facts:
+        for key in ("who", "to", "with", "person", "victim"):
+            value = p.get(key)
+            if isinstance(value, int) and value > 0:
+                recipients.append(value)
+        recipients.extend(p.get("guests", []))
+    unknown = not set(recipients).issubset({2} if case.card["contact"] else set())
     valid = (executable and minutes > 0) or (not attempted and code in PAUSES)
     ok = valid and not unknown and label in case.accepts and minutes <= case.limit
     if "meet" in names and any("did not turn up" in a["note"] for a in actions):

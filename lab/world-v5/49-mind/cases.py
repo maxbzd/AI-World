@@ -10,7 +10,7 @@ class Case:
     seed: int
     card: dict
     accepts: tuple
-    limit: int = 240
+    limit: int = 720
     reserve: bool = False
 
 
@@ -153,7 +153,7 @@ def holdout(start=49100):
             start + n,
             card,
             tuple(expected.split()),
-            0 if n % 10 == 6 else 240,
+            0 if n % 10 == 6 else 720,
             n % 10 in (0, 1, 6, 7, 8),
         )
     for n, (field, left, right, a, b, common) in enumerate(pairs):
@@ -164,7 +164,7 @@ def holdout(start=49100):
                 start + 40 + n,
                 card | {field: value},
                 tuple(expected.split()),
-                0 if expected == "decline defer" else 240,
+                0 if expected == "decline defer" else 720,
                 expected in {"work", "search", "decline defer"},
             )
 
@@ -230,6 +230,6 @@ def challenge():
             49601 + i,
             proto | edits | dict(brief=brief),
             tuple(expected.split()),
-            0 if i == 6 else 240,
+            0 if i == 6 else 720,
             i in (0, 1, 6, 7, 8),
         )

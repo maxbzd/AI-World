@@ -166,6 +166,48 @@ class Tests(unittest.TestCase):
         self.assertTrue(s["executed"])
         self.assertFalse(s["passed"])
 
+    def test_stock_decomposition_failure_is_an_attempt(self):
+        record = dict(before=dict(cash=0), after=dict(cash=0), actions=[], intent="study")
+        scored = evidence(next(holdout()), record, "stock")
+        self.assertTrue(scored["attempted"])
+        self.assertFalse(scored["executed"])
+
+    def test_full_sleep_and_gym(self):
+        ex = next(x for x in holdout() if x.name == "S06")
+        rest = next(x for x in holdout() if x.name == "S03")
+
+        def action(p, minutes):
+            return dict(primitive=p, minutes=minutes, effects=[], ok=True, note="test")
+
+        record = dict(
+            before=dict(cash=100, energy=10, fitness=20),
+            after=dict(cash=100, energy=72, fitness=21),
+        )
+        record["actions"] = [action(dict(kind="spend_time", activity="sleep"), 480)]
+        self.assertTrue(evidence(rest, record, "stock")["passed"])
+        record["actions"] = [action(dict(kind="buy", category="gym_membership_month"), 30)]
+        self.assertFalse(evidence(ex, record, "stock")["passed"])
+        record["actions"].append(action(dict(kind="spend_time", activity="exercise"), 60))
+        self.assertTrue(evidence(ex, record, "stock")["passed"])
+        record["actions"][0]["ok"] = False
+        self.assertFalse(evidence(ex, record, "stock")["passed"])
+
+    def test_reject_unknown_recipient_inside_an_event(self):
+        record = dict(
+            before=dict(cash=100),
+            after=dict(cash=100),
+            actions=[
+                dict(
+                    primitive=dict(kind="host_event", guests=[2, 42]),
+                    minutes=60,
+                    effects=[],
+                    ok=True,
+                    note="test",
+                )
+            ],
+        )
+        self.assertTrue(evidence(next(holdout()), record, "stock")["unknown"])
+
     def test_stock_reminder_is_not_a_second_activity(self):
         case = next(x for x in holdout() if x.name == "S05")
         actions = [

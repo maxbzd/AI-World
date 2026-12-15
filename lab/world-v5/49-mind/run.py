@@ -80,6 +80,13 @@ class Engine:
                 elapsed = time.perf_counter() - start
                 break
             view = packet["ask"]
+            if case and (
+                view["brief"] != case.card["brief"]
+                or view["pay"] != (case.card["wage"] > 0)
+                or view["contact"] != case.card["contact"]
+                or view["job"] != case.card["job"]
+            ):
+                raise ValueError(f"fixture drift: {case.name}, {view}")
             answer = decide(mode, view, recorded) if probe is None else {"code": probe}
             log.append(dict(answer, stock=packet["stock"], id=view["id"], date=view["date"]))
             self.send([mode, answer["code"]])
