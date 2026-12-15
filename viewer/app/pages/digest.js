@@ -1,7 +1,7 @@
 // Explicit facts, never generated copy. No free-form action text is rendered.
 import { get } from '../core/api.js';
 import { R } from '../core/store.js';
-import { esc, count, nf, shortDate, timeOf } from '../core/util.js';
+import { esc, count, nf, plural, shortDate, timeOf } from '../core/util.js';
 import { emptyState, skeletonRows } from '../ui/kit.js';
 import { capture } from '../ui/reading.js';
 
@@ -27,9 +27,17 @@ function summary(card) {
     if (has('published')) lines.push('Работа опубликована.');
     if (has('registered')) lines.push('Исследование зарегистрировано.');
     if (has('reviewed')) lines.push('Проведена проверка. Сама по себе она не подтверждает выводы.');
-    if (has('adopted')) lines.push(`Применили за период: ${count(card.adopters,'житель','жителя','жителей')}.`);
+    if (has('adopted')) {
+      const verb=plural(card.adopters,'применил','применили','применили');
+      lines.push(`Разработку ${verb} ${count(card.adopters,'житель','жителя','жителей')}.`);
+      if (card.skill) {
+        const {up,down,measured}=card.skill;
+        lines.push(`При применении навык вырос у ${nf(up)} из ${nf(measured)} с замером`+
+          (down?`, снизился у ${nf(down)}.`:'.'));
+      }
+    }
     if (has('workshop')) lines.push('По работе открыли практикум.');
-    if (has('ticket')) lines.push(`Купили место на практикуме: ${count(card.attendees,'человек','человека','человек')}.`);
+    if (has('ticket')) lines.push(`Место на практикуме ${plural(card.attendees,'купил','купили','купили')} ${count(card.attendees,'человек','человека','человек')}.`);
     if (has('withdrawn')) lines.push('Исследование отозвано.');
     if (has('stopped')) lines.push('Практикум остановлен.');
     if (!has('adopted') && !has('ticket') && !has('withdrawn') && !has('stopped')) {
@@ -45,13 +53,14 @@ function summary(card) {
     if (has('offer')) lines.push('Инвесторам предложили долю в компании.');
     if (has('product')) lines.push('Ассортимент пополнился.');
     if (has('price')) lines.push('Компания установила цену товара.');
-    if (has('purchase')) lines.push(`Покупатели компании: ${nf(card.buyers)}. Конкретный товар неизвестен.`);
+    if (has('purchase')) lines.push(`Зафиксировано покупателей: ${nf(card.buyers)}. Конкретный товар неизвестен.`);
     const changes = card.sources.filter(s=>s.fact==='loss'||s.fact==='profit');
     for (const s of changes) lines.push(s.fact==='profit' ?
       'Вместо убытка в предыдущем отчёте компания показала прибыль.' :
       'Вместо прибыли в предыдущем отчёте компания показала убыток.');
-    if (card.paid) lines.push(`Сотрудников с выплатами в новых отчётах: ${nf(card.paid)}.`);
+    if (card.paid) lines.push(`Выплаты сотрудникам в новом отчёте: ${count(card.paid,'человек','человека','человек')}.`);
     if (has('closed')) lines.push('Компания закрылась.');
+    if (changes.length && (has('price')||has('product'))) lines.push('Причина смены результата неизвестна.');
     label = has('closed')?'Закрытие':changes.length?'Смена результата':has('product')?'Новый товар':
       has('opened')?'Открытие':has('price')?'Цена':'Предложено';
     if (has('closed')||changes.at(-1)?.fact==='loss') tone='negative';
@@ -63,7 +72,8 @@ function summary(card) {
 function story(card, opened) {
   const {label, tone, body}=summary(card);
   const key=card.kind+'-'+card.id;
-  const object=card.kind==='idea'?'Работа':'Компания';
+  const tracks={research:'Исследование',venture:'Разработка',civic:'Городская инициатива',art:'Творческий проект'};
+  const object=card.kind==='idea' && Object.hasOwn(tracks,card.track)?tracks[card.track]:card.kind==='idea'?'Работа':'Компания';
   const chain=card.sources.map(s=>`<li><time>${esc(shortDate(s.date))} · ${esc(timeOf(s.date))}</time>
     <span>${fact[s.fact]}${s.product==null?'':' №'+esc(s.product)}</span><small>№${esc(s.seq)}</small></li>`).join('');
   const name=esc(card.title||object+' №'+card.id);

@@ -79,9 +79,41 @@ struct Story {
     attendees: BTreeSet<u32>,
     buyers: BTreeSet<u32>,
     paid: BTreeSet<u32>,
+    skill: BTreeMap<u32, f32>,
 }
 
 impl Story {
+    // Only a measured delta in the same resolved adoption, for the same person,
+    // time and field. Do not report a person's skill or the text of a lesson.
+    fn adopt(&mut self, stamp: Stamp, who: u32, field: &str, action: &ResolvedAction) {
+        if !self.adopters.insert(who) {
+            return;
+        }
+        self.add(stamp, Adopted);
+        let mut observations = action.effects.iter().filter_map(|(actor, delta)| {
+            let Delta::Life { record } = delta else {
+                return None;
+            };
+            let aiworld_core::life::Change::Session {
+                entry,
+                skill: Some(_),
+                ..
+            } = record.as_ref()
+            else {
+                return None;
+            };
+            (*actor == who
+                && entry.at == stamp.at
+                && entry.activity == "experience"
+                && entry.subject == field
+                && entry.change.is_finite())
+            .then_some(entry.change)
+        });
+        if let (Some(change), None) = (observations.next(), observations.next()) {
+            self.skill.insert(who, change);
+        }
+    }
+
     fn add(&mut self, at: Stamp, fact: Fact) {
         self.sources.insert((at, fact, None));
     }
@@ -133,7 +165,19 @@ impl Story {
                 "fact": fact, "product": product})
             })
             .collect();
-        json!({"kind":kind, "id":id, "title":title, "sources":sources,
+        // Small groups: show the reach only, never a single participant's result.
+        let skill = (self.skill.len() >= 3).then(|| {
+            json!({
+                "measured": self.skill.len(),
+                "up": self.skill.values().filter(|v| **v > 0.0).count(),
+                "down": self.skill.values().filter(|v| **v < 0.0).count()
+            })
+        });
+        let track = match key {
+            Key::Idea(id) => Some(world.initiatives.items[&id].card.track),
+            Key::Firm(_) => None,
+        };
+        json!({"kind":kind, "id":id, "title":title, "track":track, "skill":skill, "sources":sources,
             "adopters":self.adopters.len(), "attendees":self.attendees.len(),
             "buyers":self.buyers.len(), "paid":self.paid.len()})
     }
@@ -195,7 +239,11 @@ impl<'a> Digest<'a> {
                         (ideas::Action::Publish { id, .. }, ideas::Record::Save { card, .. })
                             if *id == card.id
                                 && card.stage == ideas::Stage::Published
-                                && card.updated == stamp.at =>
+                                && card.updated == stamp.at
+                                && card.owner == who
+                                && w.initiatives.items.get(id).is_some_and(|i| {
+                                    i.card.updated == stamp.at && i.card.owner == who
+                                }) =>
                         {
                             if let Some(s) = self.idea(*id, stamp) {
                                 s.add(stamp, Published);
@@ -205,8 +253,9 @@ impl<'a> Digest<'a> {
                             if id == actual && w.initiatives.used(who, *id) =>
                         {
                             if let Some(s) = self.idea(*id, stamp) {
-                                if s.adopters.insert(who) {
-                                    s.add(stamp, Adopted);
+                                let c = &w.initiatives.items[id].card;
+                                if c.owner != who && c.partner != Some(who) {
+                                    s.adopt(stamp, who, &c.field, a);
                                 }
                             }
                         }
@@ -229,7 +278,9 @@ impl<'a> Digest<'a> {
                             Registered => found.registered == stamp.at && found.paper.owner == who,
                             Reviewed => found.my_review.is_some_and(|(at, _, _)| at == stamp.at),
                             Withdrawn => {
-                                found.withdrawn == Some(stamp.at) && found.paper.owner == who
+                                found.withdrawn == Some(stamp.at)
+                                    && (found.paper.owner == who
+                                        || found.paper.partner == Some(who))
                             }
                             _ => false,
                         };
@@ -329,20 +380,32 @@ impl<'a> Digest<'a> {
         let Some(trial) = self.world.pilots.get(business) else {
             return;
         };
-        if stamp.at < trial.started || trial.stopped.is_some_and(|stop| stop < stamp.at) {
+        if !self.world.businesses.contains_key(&business)
+            || !self.world.residents.contains_key(&who)
+            || stamp.at < trial.started
+            || trial.stopped.is_some_and(|stop| stop < stamp.at)
+        {
             return;
         }
         let fact = match record {
             pilot::Record::Launch { terms }
-                if terms == &trial.terms && stamp.at == trial.started =>
+                if terms == &trial.terms && who == terms.owner && stamp.at == trial.started =>
             {
                 Workshop
             }
-            pilot::Record::Stop if trial.stopped == Some(stamp.at) => Stopped,
-            pilot::Record::Sale { price_minor, .. }
-                if *price_minor == trial.terms.price_minor
-                    && trial.answered(who)
-                    && trial.sold > 0 =>
+            pilot::Record::Stop if who == trial.terms.owner && trial.stopped == Some(stamp.at) => {
+                Stopped
+            }
+            pilot::Record::Sale {
+                price_minor,
+                commission_minor,
+                tax_minor,
+            } if who != trial.terms.owner
+                && *price_minor == trial.terms.price_minor
+                && *commission_minor == trial.terms.commission_minor
+                && *tax_minor == trial.terms.tax_minor
+                && trial.answered(who)
+                && trial.sold > 0 =>
             {
                 Ticket
             }
@@ -451,3 +514,6 @@ pub(super) fn read(world: &World, db: &Path, days: u8, world_id: Option<&str>) -
         "cards":digest.cards()}),
     )
 }
+
+#[cfg(test)]
+mod tests;
