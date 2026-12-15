@@ -127,8 +127,12 @@ impl Sim {
             start,
             Event::WorldCreated { seed, residents, pack: sim.pack.world.name.clone(), pack_hash: sim.pack.hash, start, home_city: sim.pack.world.home_city.clone() },
         )?;
+        // Never retrofit this marker on open: a partially prepared old cast keeps its rules.
+        if studio { sim.store.meta_set("studio_lives", "1")?; }
+        let mut names = std::collections::BTreeSet::new();
         for id in 1..=residents {
-            let ev = if studio { sim.studio_birth(id) } else { sim.generate_resident(id) };
+            let mut ev = if studio { sim.studio_birth(id) } else { sim.generate_resident(id) };
+            if studio { sim.distinct_studio_name(&mut ev, &mut names); }
             sim.emit(start, ev)?;
         }
         sim.store.meta_set("now", &start.0.to_string())?;
@@ -422,6 +426,9 @@ impl Sim {
 
     pub fn cast_batch(&mut self, brief: crate::casting::CastBrief, limit: Option<u32>, offline: bool, mut progress: impl FnMut(u32, u32, &str)) -> Result<u32> {
         let todo: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && r.portrait.is_none()).map(|r| r.id).collect();
+        let lives = offline && brief == crate::casting::CastBrief::Realistic
+            && self.store.meta_get("studio_lives")?.as_deref() == Some("1")
+            && self.store.meta_get("studio")?.as_deref() == Some("pending");
         let total = todo.len() as u32;
         let mut done = 0u32;
         for id in todo {
@@ -448,7 +455,13 @@ impl Sim {
                 about: String::new(),
             };
             let name = r.name.clone();
-            let portrait = if offline { crate::casting::rule_based(&req) } else { self.brain.create_character(&self.store, &req)? };
+            let portrait = if lives {
+                self.studio_portrait(&req, r.occupation.as_ref())
+            } else if offline {
+                crate::casting::rule_based(&req)
+            } else {
+                self.brain.create_character(&self.store, &req)?
+            };
             let t = self.world.now;
             self.store.begin()?;
             self.emit(t, Event::Portrait { id, portrait, initial_skill: None })?;
@@ -1674,7 +1687,7 @@ impl Sim {
     }
 
     /// First, last and family names the people of a city carry (the pack's own for the home city).
-    fn name_pool(&self, city: &str) -> (&Vec<String>, &Vec<String>, &Vec<String>) {
+    pub(crate) fn name_pool(&self, city: &str) -> (&Vec<String>, &Vec<String>, &Vec<String>) {
         match self.pack.start_cities.iter().find(|s| s.city == city) {
             Some(s) if city != self.pack.world.home_city => (&s.female, &s.male, &s.surname),
             _ => {

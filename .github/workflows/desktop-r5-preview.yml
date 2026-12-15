@@ -1,0 +1,198 @@
+name: AI World · UI R6 Windows portable
+'on':
+  push:
+    branches: ['release/desktop-r5-preview']
+    paths: ['.github/workflows/desktop-r5-preview.yml']
+permissions:
+  contents: read
+concurrency:
+  group: desktop-r5-preview-one-shot
+  cancel-in-progress: false
+jobs:
+  portable:
+    if: github.repository == 'maxbzd/AI-World' && github.ref == 'refs/heads/release/desktop-r5-preview' && github.event_name == 'push'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+      AIWORLD_PREVIEW: '1'
+      AIWORLD_VERSION: '0.2.0-r5'
+      AIWORLD_NO_BROWSER: '1'
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+      CARGO_PROFILE_RELEASE_STRIP: 'symbols'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify exact game tree and use Git bytes, not Windows line endings
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, os, pathlib, subprocess, tarfile
+          rev = os.environ["GITHUB_SHA"]
+          def git(*args):
+              return subprocess.check_output(["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", *args])
+          listing = git("ls-tree", "-r", "-z", "--full-tree", rev).split(b"\0")
+          records = [e for e in listing if e and not e.split(b"\t", 1)[1].startswith(b".github/")]
+          if hashlib.sha256(b"\0".join(records)).hexdigest() != "064faf0014793e90eabf87e9629eedb6f3a4b7570c6f949327ff058ef51c11a5":
+              raise SystemExit("Unexpected source; no package will be built")
+          folder = pathlib.Path("verified")
+          folder.mkdir()
+          archive = pathlib.Path(os.environ["RUNNER_TEMP"]) / "ai-world-src.tar"
+          git("archive", "--format=tar", "--output=" + str(archive), rev)
+          with tarfile.open(archive, "r:") as data:
+              for member in data:
+                  if not member.isfile() and not member.isdir():
+                      raise SystemExit("Unexpected source object")
+                  data.extract(member, folder, filter="data")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw "Could not verify exact sources" }
+      - name: Compile isolated desktop
+        shell: pwsh
+        working-directory: verified
+        run: |
+          rustup run stable cargo build --locked --release -p aiworld-app --bin AIWorld
+          if ($LASTEXITCODE -ne 0) { throw "Cargo failed" }
+          python scripts/stage_app.py target/release/AIWorld.exe game
+          if ($LASTEXITCODE -ne 0) { throw "Staging failed" }
+      - name: Package, extract, exercise real Windows process and reopen the world
+        shell: pwsh
+        working-directory: verified
+        run: |
+          @'
+          import hashlib, json, os, pathlib, re, subprocess, sys, time, urllib.request, zipfile
+          from pathlib import Path
+          if not __debug__:
+              raise SystemExit("Assertions required")
+          stage = Path("game")
+          dest = Path("portable-output")
+          dest.mkdir()
+          archive = dest / "AIWorld-R6-Windows-x64.zip"
+          root = "AI World R6"
+          exe = "AIWorld.exe"
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+          sig = (Path("target/release") / exe).read_bytes()
+          assert sig[:2] == b"MZ"
+          header = int.from_bytes(sig[60:64], "little")
+          assert sig[header:header+6] == bytes.fromhex("504500006486")
+          files = {}
+          for item in sorted(stage.rglob("*"), key=lambda path: path.relative_to(stage).parts):
+              assert not item.is_symlink()
+              if item.is_dir():
+                  continue
+              name = item.relative_to(stage).as_posix()
+              assert not re.search(r"(?i)(^|/)(?:UserData|profile|worlds|logs|research|[.]git)(?:/|$)|(?:settings[.]json|[.](?:db.*|log|zip|key|pem|pyc))$", name), name
+              files[name] = sha(item.read_bytes())
+          assert len(files) == 5669 and files[exe] == sha(sig)
+          assets = "".join(h + "  " + n + "\n" for n, h in files.items() if n != exe)
+          assert sha(assets.encode()) == "0412cdcf1710ab38a6273d2746a7f1b5032b627f23d9b5227c16c2bd13b7e294"
+          extras = {
+              "portable.flag": "Worlds and settings stay in UserData next to this executable.",
+              "Start-R6.cmd": '@echo off\r\nsetlocal DisableDelayedExpansion\r\nset "AIWORLD_HOME="\r\nset "AIWORLD_DATA="\r\n"%~dp0AIWorld.exe" --port 0\r\nexit /b %errorlevel%\r\n',
+              "START-HERE.txt": "Extract the whole folder to a new writable location. Close other copies, then double-click Start-R6.cmd. No installation. Keep portable.flag. For your next session, launch from this same folder. Back up UserData before moving. UI R6, engine 0.2.0-r5. No paid AI by default.\r\n",
+          }
+          assert not (stage / "portable.flag").exists()
+          subprocess.run([sys.executable, "scripts/smoke_app.py", str(stage / exe)], check=True, timeout=360)
+          with zipfile.ZipFile(archive, "x", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+              for n in files:
+                  z.write(stage / n, root + "/" + n)
+              for n, value in extras.items():
+                  z.writestr(root + "/" + n, value)
+          check = Path("portable-check")
+          check.mkdir()
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None and len(z.namelist()) == len(files) + len(extras)
+              assert set(z.namelist()) == {root + "/" + n for n in set(files).union(extras)}
+              z.extractall(check)
+          app = (check / root).resolve()
+          for n, h in files.items():
+              assert sha((app / n).read_bytes()) == h
+          for n, value in extras.items():
+              assert (app / n).read_bytes() == value.encode()
+          assert not (app / "UserData").exists()
+          profile = app / "UserData"
+          assert not profile.exists()
+          log = profile / "logs/app.log"
+          for index in (0, 1):
+              offset = log.stat().st_size if log.exists() else 0
+              proc = subprocess.Popen([os.environ["COMSPEC"], "/d", "/c", "Start-R6.cmd"], cwd=app)
+              try:
+                  for _ in range(250):
+                      assert proc.poll() is None
+                      if log.exists() and (match := re.search(rb"on port (\d+)", log.read_bytes()[offset:])):
+                          break
+                      time.sleep(.1)
+                  else:
+                      raise RuntimeError("No local port")
+                  origin = "http://127.0.0.1:" + match[1].decode()
+                  client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+                  def api(path, payload=None, raw=False):
+                      req = urllib.request.Request(origin + path, data=json.dumps(payload).encode() if payload is not None else None,
+                                                   headers={"X-AIWorld": "1", "Content-Type": "application/json"})
+                      with client.open(req, timeout=120) as res:
+                          assert res.url.startswith(origin + "/")
+                          data = res.read()
+                          return data if raw else json.loads(data or b"{}")
+                  state = api("/app/api/state")
+                  assert state["os"] == "windows" and state["version"] == "0.2.0-r5" and state["portable"]
+                  assert not state["session_settings"] and state["keys"] == 0 and state["mode"] == "mock"
+                  assert not state["check_updates"] and state["n_minds"] == 0
+                  assert state["max_founders"] == 2000 and state["n_worlds"] == index * 2
+                  assert Path(state["data_dir"]).resolve() == profile
+                  assert api("/app/api/ping")["pid"] > 0
+                  for n in ("menu/menu.js", "menu/studio.js", "app/desktop.css", "app/css/census.css", "app/css/act-motion.css", "app/ui/population.js"):
+                      assert sha(api("/" + n, raw=True)) == files[n if n.startswith("menu/") else "viewer/" + n]
+                  if index == 0:
+                      snapshots = {}
+                      for count in (500, 2000):
+                          data = dict(name="Smoke " + str(count), residents=count, open=True, studio=True)
+                          if count == 500:
+                              data["seed"] = 0
+                          wid = api("/app/api/worlds", data)["id"]
+                          for _ in range(24):
+                              draft = api("/app/api/studio/" + wid + "/prepare", {"offline": True})
+                              if "people" in draft:
+                                  break
+                          assert len(draft["people"]) == count
+                          api("/app/api/studio/" + wid + "/start", dict(people=draft["people"], revision=draft["revision"], photos={}))
+                          assert len(api("/api/world")["residents"]) == count
+                          api("/api/run", {"days": 1})
+                          saved = api("/api/world")
+                          assert saved["date"] == "2019-01-02" and len(saved["residents"]) >= count
+                          snapshots[wid] = saved
+                          api("/app/api/world/close", {})
+                  else:
+                      for wid, expected in snapshots.items():
+                          api("/app/api/worlds/" + wid + "/open", {})
+                          assert api("/api/world") == expected
+                          api("/app/api/world/close", {})
+                  api("/app/api/quit", {})
+                  assert proc.wait(timeout=20) == 0
+              finally:
+                  if proc.poll() is None:
+                      proc.terminate()
+          report = dict(commit=os.environ["GITHUB_SHA"], archive=archive.name, bytes=archive.stat().st_size, sha256=sha(archive.read_bytes()),
+                        exe=sha(sig), launcher="Start-R6.cmd", architecture="AMD64", preview=True, installer=False, fresh_zip_smoke=True,
+                        verified_assets=5668, launch_count=2, saved_world_sizes=[500, 2000], date="2019-01-02")
+          (dest / "verification.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+          print(report)
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw "Portable verification failed" }
+      - id: pack
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: verified/portable-output/AIWorld-R6-Windows-x64.zip
+          retention-days: 1
+          archive: false
+          if-no-files-found: error
+      - name: Verify the raw ZIP was uploaded unchanged
+        shell: pwsh
+        env:
+          UPLOADED_SHA: ${{ steps.pack.outputs.artifact-digest }}
+        run: |
+          $expected = (Get-Content -Raw verified/portable-output/verification.json | ConvertFrom-Json).sha256
+          if (($env:UPLOADED_SHA -replace '^sha256:', '') -ne $expected) { throw "Artifact digest mismatch" }
+          Write-Output "Ready: $expected"

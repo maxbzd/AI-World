@@ -1,5 +1,5 @@
 // AI World — единый интерфейс. Точка входа: каркас, маршрутизация, ящики, глобальные горячие клавиши.
-import { $, ls } from './core/util.js';
+import { $, ls, esc } from './core/util.js';
 import { bus, R, state } from './core/store.js';
 import { route, initRouter, go, openResident, openCompany, PAGES } from './core/router.js';
 import { boot } from './core/live.js';
@@ -7,6 +7,8 @@ import { initTooltips } from './ui/tooltip.js';
 import { mountShell, PAGE_TITLES, markNewsSeen, toggleSidebar } from './ui/shell.js';
 import { initPaletteHotkeys } from './ui/palette.js';
 import { mountDrawers } from './ui/drawers.js';
+import { mountWorldMotion, landChapter } from './ui/world-motion.js';
+import { landContent } from './ui/flow.js';
 import { icon } from './ui/icons.js';
 import { applySettings } from './core/settings.js';
 import './core/social.js';
@@ -49,30 +51,67 @@ const loaders = {
   settings: () => import('./pages/settings.js'),
 };
 
-let current = null, token = 0, host;
+let current = null, pending = null, host;
+
+// Do not discard the live frame while the next chapter's module is in flight.
+// Only the outgoing pane is inert. The dock, menu and time controls remain live.
+function waitForPage(id, view, outgoing) {
+  const label = document.createElement('div');
+  label.className = 'wm-wait';
+  label.setAttribute('role', 'status');
+  label.textContent = 'Открываем: ' + PAGE_TITLES[id] + '…';
+  const show = () => view.append(label);
+  let timer;
+  if (outgoing.childElementCount) timer = setTimeout(show, 300);
+  else show();
+  view.setAttribute('aria-busy', 'true');
+  outgoing.inert = true;
+  return { id, finish() {
+    clearTimeout(timer);
+    label.remove();
+    view.removeAttribute('aria-busy');
+    outgoing.inert = false;
+  } };
+}
 
 async function showPage() {
   const id = route.page;
-  if (current && current.id === id) return;
-  const t = ++token;
-  if (current) { try { current.inst?.destroy?.(); } catch (e) { console.error(e); } current = null; }
-  const view = $('#view');
-  const isWorld = id === 'world';
-  document.querySelector('.world-host')?.classList.toggle('on', isWorld);
-  host.hidden = isWorld;
-  host.innerHTML = '';
-  view.scrollTop = 0;
+  if (pending?.id === id) return;
+  pending?.finish();
+  pending = null;
   document.title = `${PAGE_TITLES[id] || 'AI World'} — AI World`;
+  if (current?.id === id) return; // Back during import; the original pane is still mounted.
+  const view = $('#view'), city = $('#world-host');
+  const before = current?.id;
+  const ticket = pending = waitForPage(id, view, host.hidden ? city : host);
+  function replace(isWorld) {
+    ticket.finish();
+    if (current) { try { current.inst?.destroy?.(); } catch (e) { console.error(e); } current = null; }
+    city.classList.toggle('on', isWorld);
+    host.hidden = isWorld;
+    host.replaceChildren();
+    view.scrollTop = 0;
+  }
   try {
     const mod = await loaders[id]();
-    if (t !== token) return;
+    if (pending !== ticket) return;
+    // One synchronous handoff. Mount into the live host so tables can measure it.
+    replace(id === 'world');
     const inst = mod.default(host, { route });
     current = { id, inst };
     if (id === 'news') markNewsSeen();
   } catch (e) {
+    if (pending !== ticket) return;
     console.error('[page]', id, e);
-    if (t !== token) return;
-    host.innerHTML = `<div class="page"><div class="errbox">${icon('alert')}<div class="grow"><b>Не удалось открыть страницу.</b><div style="font-size:12px">${String(e.message || e)}</div></div><button class="btn sm" onclick="location.reload()">Перезагрузить</button></div></div>`;
+    replace(false); // A failed 3D import must not leave the error under a hidden host.
+    host.innerHTML = `<div class="page"><div class="errbox" role="alert">${icon('alert')}<div class="grow"><b>Не удалось открыть страницу.</b><div style="font-size:12px">${esc(String(e.message || e))}</div></div><button class="btn sm" onclick="location.reload()">Перезагрузить</button></div></div>`;
+    return;
+  } finally {
+    if (pending === ticket) pending = null;
+  }
+  if (before && current?.id === id) {
+    landChapter(host, id, before);
+    landContent(host, id);
   }
 }
 
@@ -83,6 +122,7 @@ function init() {
   initTooltips();
   mountShell();
   mountDrawers();
+  mountWorldMotion();
   initPaletteHotkeys();
 
   // глобальные ссылки на сущности

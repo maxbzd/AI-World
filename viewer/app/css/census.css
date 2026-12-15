@@ -1,0 +1,140 @@
+/* A statistical atlas: one snapshot, a choice of questions, no invented history. */
+.census {
+ --cs-bg:#151829;--cs-page:#181a2e;--cs-rule:#e7dcf030;--cs-text:#fff1df;--cs-muted:#cec8d9;--cs-gold:#ffd197;--cs-blue:#9acff0;--cs-green:#87cdb3;--cs-plum:#d1a6dc;
+ color:var(--cs-text);padding-block:24px 52px;animation:none;
+}
+.census .cs-head {display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:0 0 16px}
+.census .cs-head span {font-size:10.5px;font-weight:650;letter-spacing:.16em;color:var(--cs-gold);text-transform:uppercase}
+.census h1,.census h2,.census h3 {font-family:Georgia,"Times New Roman",serif;color:var(--cs-text);letter-spacing:-.022em}
+.census .cs-head h1 {font-size:clamp(32px,3.25vw,55px);line-height:1.03;margin:5px 0 0;font-weight:700}
+.census .cs-head p {max-width:31ch;margin:0 0 3px;color:var(--cs-muted);font-size:13.5px;text-align:right}
+.census .cs-head p b {color:var(--cs-text);font-weight:650}
+.census .cs-tabs {
+ position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+ min-height:50px;overflow:hidden;border:1px solid var(--cs-rule);border-radius:12px;background:#201d30;
+}
+.census .cs-tabs button[role=tab] {
+ height:auto;min-width:0;min-height:46px;padding:6px;border:0;border-radius:0;
+ color:var(--cs-muted);background:transparent;
+ font-size:clamp(13px,1.4vw,14px);font-weight:600;white-space:normal;overflow-wrap:anywhere;
+}
+/* The light sits inside the hit target; outer corners follow the 1px frame.
+   The moving trace is a temporary sibling, not a seventh tab. */
+.census .cs-tabs button:first-of-type {border-radius:11px 0 0 11px}
+.census .cs-tabs button:last-of-type {border-radius:0 11px 11px 0}
+.census .cs-tabs button[aria-selected=true] {
+ color:#ffdda1;background:linear-gradient(0deg,#f6b96230,#ffdfa911);
+ box-shadow:inset 0 -2px #ffcb7d,inset 0 0 0 1px #f7c88638;
+}
+.census .cs-tabs button:hover:not([aria-selected=true]) {color:var(--cs-text);background:#fff1dc10}
+.census .cs-tabs button[role=tab]:active {transform:none}
+.census .cs-link:hover {color:var(--cs-gold);border-color:var(--cs-gold)}
+.census :is(button,a,summary):focus-visible {outline:2px solid #a2d6fa;outline-offset:3px}
+.census .cs-tabs button:focus-visible {outline:2px solid #a8dfeb;outline-offset:-5px}
+@media (max-width:779px) {
+ .census .cs-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .census .cs-tabs button[role=tab] {min-height:39px;padding-inline:4px}
+ .census .cs-tabs button:first-of-type {border-radius:11px 0 0}
+ .census .cs-tabs button:nth-of-type(3) {border-radius:0 11px 0 0}
+ .census .cs-tabs button:nth-of-type(4) {border-radius:0 0 0 11px}
+ .census .cs-tabs button:last-of-type {border-radius:0 0 11px}
+}
+@media (forced-colors:active) {
+ .census .cs-tabs button[aria-selected=true] {border-bottom:3px solid Highlight}
+ .census .cs-tabs button:focus-visible {outline-color:CanvasText}
+}
+.census .cs-cover {
+ position:relative;isolation:isolate;min-height:176px;margin:14px 0 15px;border:1px solid var(--cs-rule);border-radius:18px;
+ overflow:hidden;background:linear-gradient(100deg,#343048,#222338 51%,#1c1f35);
+ display:grid;grid-template-columns:minmax(190px,.75fr) minmax(230px,1.2fr) auto;gap:22px;align-items:center;padding:clamp(18px,2.15vw,36px);
+}
+.census .cs-seal {position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+.census .cs-seal svg {position:absolute;right:clamp(22px,5vw,78px);top:50%;translate:0 -56%;width:clamp(120px,16vw,238px);height:auto;color:var(--cs-gold);opacity:.32;stroke:currentColor;stroke-width:1}
+.census .cs-seal svg circle:first-child {opacity:.42}
+.census .cs-seal svg circle:nth-child(2) {opacity:.5}
+.census .cs-seal svg path {opacity:.72}
+.census .cs-cover.money {background:linear-gradient(100deg,#3b2e3c,#21223a 55%,#1b1d30)}
+.census .cs-cover.places {background:linear-gradient(100deg,#233849,#22243a 55%,#1b1d30)}
+.census .cs-cover.family {background:linear-gradient(101deg,#442c45,#28253e 54%,#1b1d30)}
+.census .cs-cover.body {background:linear-gradient(101deg,#233b3c,#22283c 54%,#1b1d30)}
+.census .cs-cover.talk {background:linear-gradient(101deg,#2b3452,#252741 55%,#1b1d30)}
+.census .cs-main-value {align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--cs-rule);padding-right:clamp(12px,2vw,36px)}
+.census .cs-main-value>div {display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.census .cs-main-value small {color:var(--cs-gold);font-size:10px;letter-spacing:.11em;font-weight:700;white-space:nowrap}
+.census .cs-main-value span {color:var(--cs-muted);font-size:13px;font-weight:650}
+.census .cs-main-value>b {color:var(--cs-text);font:700 clamp(29px,4.9vw,75px)/1.13 Georgia,serif;letter-spacing:-.055em;text-wrap:balance;overflow-wrap:anywhere}
+.census .cs-context {min-width:0}
+.census .cs-context h2 {font-size:clamp(22px,2.1vw,36px);line-height:1.12;margin:0}
+.census .cs-context p {font-size:13.5px;color:var(--cs-muted);max-width:49ch;margin:8px 0 10px;line-height:1.48}
+.census .cs-context>div {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.census .cs-context>div span {white-space:normal;color:#fdf0db;background:#1817286b;border:1px solid #eedbc645;border-radius:20px;padding:4px 8px;font-size:12px}
+.census .cs-rule-actions {align-self:end}
+.census .cs-link {border:1px solid #f0c2836b;border-radius:20px;color:var(--cs-text);padding:7px 12px;font-weight:650;font-size:13px;gap:6px;white-space:normal;max-width:190px}
+.census .cs-link svg {color:var(--cs-gold);flex:none}
+.census .cs-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 15px;align-items:start}
+.census .cs-section {min-width:0;padding:17px clamp(15px,1.9vw,27px) 20px;background:linear-gradient(108deg,#c2acd408,transparent 66%),var(--cs-bg);border:1px solid var(--cs-rule);border-radius:13px;}
+.census .cs-section.cs-wide {grid-column:1/-1}
+.census .cs-section h3 {font-size:clamp(18px,1.75vw,27px);margin:0;font-weight:650}
+.census .cs-note,.census .cs-empty {color:var(--cs-muted);font-size:13px;line-height:1.45;margin:4px 0 12px}
+.census .cs-empty {margin:11px 0 0;border-left:2px solid var(--cs-gold);background:#c9aa9920;border-radius:4px;padding:9px 10px}
+.census .cs-bars {--series:var(--cs-gold);list-style:none;padding:0;margin:12px 0 0}
+.census .cs-bars.blue{--series:var(--cs-blue)}
+.census .cs-bars.green{--series:var(--cs-green)}
+.census .cs-bars.plum{--series:var(--cs-plum)}
+.census .cs-bars li {display:grid;grid-template-columns:minmax(115px,.85fr) minmax(20px,1fr) 55px;gap:6px 10px;align-items:center;min-height:30px;border-top:1px solid #ffffff12;font-size:13px}
+.census .cs-bars[data-share=true] li {grid-template-columns:minmax(90px,.85fr) minmax(20px,1fr) 32px 48px}
+.census .cs-bars li:first-child {border-top:0}
+.census .cs-bars li>span {color:var(--cs-muted);overflow-wrap:anywhere}
+.census .cs-bars li>b,.census .cs-bars li>small {text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+.census .cs-bars li>small {color:var(--cs-muted)}
+.census .cs-bar-bg {height:6px;border-radius:50px;background:#ede0ff1b;overflow:hidden}
+.census .cs-bar-bg i {display:block;height:100%;width:var(--w);border-radius:50px;transform-origin:left;background:var(--segment,var(--series))}
+.census .cs-bars.green li b {white-space:nowrap}
+.census .cs-bars.green li {grid-template-columns:minmax(115px,.64fr) minmax(20px,1fr) 82px}
+.census .cs-bars.green[data-share=true] li {grid-template-columns:minmax(90px,.85fr) minmax(20px,1fr) 32px 48px}
+.census .cs-strip {height:10px;display:flex;border-radius:40px;margin:16px 0 7px;overflow:hidden;background:#e6d5ff19}
+.census .cs-strip>i {flex:none;width:var(--w);background:var(--segment,var(--cs-gold))}
+.census .cs-color-0{--segment:var(--cs-gold)}.census .cs-color-1{--segment:var(--cs-blue)}.census .cs-color-2{--segment:var(--cs-plum)}.census .cs-color-3{--segment:var(--cs-green)}.census .cs-color-4{--segment:#f2a59b}.census .cs-color-5{--segment:#cacea4}
+.census .cs-age {
+ list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:0;margin:14px 0 1px;
+ background:repeating-linear-gradient(180deg,transparent 0,transparent 31px,#d3c0f513 32px,#d3c0f513 33px,transparent 34px);
+}
+.census .cs-age li {display:grid;grid-template-rows:auto 72px auto;justify-items:center;align-items:end;gap:4px;min-width:0;color:var(--cs-muted);font-size:13px}
+.census .cs-age li b {font-size:15px;color:var(--cs-text)}
+.census .cs-age li div {height:72px;width:min(66px,72%);position:relative;border-bottom:1px solid #d3c0f552}
+.census .cs-age li i {position:absolute;inset:auto 0 0;height:var(--v);background:linear-gradient(#ffd4a2,#7c64ab 116%);border-radius:5px 5px 0 0;transform-origin:bottom}
+.census .cs-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));gap:9px 16px;margin:11px 0 5px}
+.census .cs-metrics>div {border-top:1px solid var(--cs-rule);min-width:0;padding-top:7px;display:flex;flex-direction:column-reverse}
+.census .cs-metrics dt {color:var(--cs-muted);font-size:12.5px}
+.census .cs-metrics dd {font-size:19px;font-weight:650;margin:0;color:var(--cs-text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.census .cs-explain {border:1px solid var(--cs-rule);border-radius:8px;padding:9px 11px;margin:12px 0 0;color:var(--cs-muted);font-size:13px}
+.census .cs-explain:open {background:#bbadff0a}
+.census .cs-explain summary {cursor:pointer;color:var(--cs-gold)}
+.census .cs-explain p {margin:7px 0 3px;line-height:1.4}
+.census .cs-axis {display:grid;grid-template-columns:auto minmax(30px,1fr) auto;gap:9px;align-items:center;margin:14px 0;color:var(--cs-muted);font-size:12px}
+.census .cs-axis div {height:8px;border-radius:30px;background:#a69db326;position:relative}
+.census .cs-axis div i {position:absolute;top:0;bottom:0;left:var(--lo);width:var(--width);background:#a6b8dc86;border-radius:30px}
+.census .cs-axis div :is(b,em) {position:absolute;top:-4px;left:var(--x);height:16px;width:3px;background:var(--cs-text);border-radius:12px}
+.census .cs-axis div em {background:var(--cs-gold);height:14px;top:3px}
+.census .cs-stale {display:flex;align-items:center;justify-content:space-between;gap:8px;color:#ffcfb3;padding:10px 12px;margin:0 0 10px;border:1px solid #ffb69b5c;border-radius:9px}
+body:not(.no-motion) .census .cs-enter .cs-bar-bg i {animation:cs-profile .22s cubic-bezier(.2,.71,.22,1) both}
+body:not(.no-motion) .census .cs-enter .cs-age li i {animation:cs-age .25s cubic-bezier(.2,.71,.22,1) both}
+@keyframes cs-profile {from{transform:scaleX(.87);opacity:.78}to{transform:scaleX(1);opacity:1}}
+@keyframes cs-age {from{transform:scaleY(.88);opacity:.78}to{transform:scaleY(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.census .cs-enter *{animation:none!important}}
+@media(max-width:1090px){
+ .census .cs-cover{grid-template-columns:minmax(140px,.7fr) minmax(240px,1.3fr);min-height:158px;gap:12px 17px}
+ .census .cs-rule-actions{grid-column:2}
+ .census .cs-seal svg{opacity:.12;right:24px}
+ .census .cs-bars li,.census .cs-bars[data-share=true] li{gap:4px 5px}
+}
+@media(max-width:730px){
+ .census .cs-grid,.census .cs-cover {grid-template-columns:minmax(0,1fr)}
+ .census .cs-rule-actions{grid-column:1}
+ .census .cs-main-value{border-right:0;border-bottom:1px solid var(--cs-rule);padding:0 0 8px}
+ .census .cs-head{display:block}
+ .census .cs-head p{text-align:left;margin-top:8px}
+ .census .cs-age{gap:3px}
+ .census .cs-age li{font-size:11px}
+}
+

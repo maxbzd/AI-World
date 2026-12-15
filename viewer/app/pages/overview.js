@@ -1,11 +1,12 @@
-import { societyFilters } from '../ui/resident-society.js';
+import { mountPopulation } from '../ui/population.js';
+import { mountSceneLines } from './scene-lines.js';
 // ОБЗОР: сводка мира — ключевые показатели, индекс, активность, богатые, новости, быстрые переходы.
 import { esc, nf, nd, uahc, compact, signed, cls, count, plural, ruDate, monthYear, shortDate, dayMonth, dayKey, addDays } from '../core/util.js';
-import { R, state, eventsBuf, watch, bus } from '../core/store.js';
+import { R, resident, state, eventsBuf, watch, bus } from '../core/store.js';
 import { pageHead, kpi, skeletonCards, skeletonBlock, errorBox, emptyState, createPage } from '../ui/kit.js';
 import { icon } from '../ui/icons.js';
 import { sparkline, mountLine, mountColumns, GOLD } from '../charts/svg.js';
-import { go } from '../core/router.js';
+import { go, openResident } from '../core/router.js';
 import { ls } from '../core/util.js';
 import { avatar, profName, profOf, cityName } from '../core/dict.js';
 import { newsItem } from '../ui/news-item.js';
@@ -32,37 +33,20 @@ function activityData() {
   return out;
 }
 
-const photos = {kyiv:'kyiv',new_york:'newyork',san_francisco:'sanfrancisco',warsaw:'warsaw',berlin:'berlin',tokyo:'tokyo',london:'london',lisbon:'lisbon'};
-function activityLinks(residents) {
-  const groups = [
-    ['has_plans','Строят планы'],
-    ['has_promises','Дали обещание'],
-    ['has_projects','Работают вместе'],
-    ['has_drafts','Закончили черновик'],
-    ...societyFilters
-  ];
-  const links = groups.map(([key,label]) => {
-    const matching = residents.filter(r => r[key] && (r.alive !== false || key === 'has_drafts'));
-    if (!matching.length) return '';
-    return `<button data-life="${key}"><span>${label}</span>
-      <b>${count(matching.length,'житель','жителя','жителей')}</b>
-      ${icon('chevR')}</button>`;
-  }).join('');
-  return links ? `<section class="life-strip" aria-label="Дела жителей">${links}</section>` : '';
-}
-
 function places(residents){
   const cities=new Map();
   for(const r of residents)if(r.alive!==false){
-    const group=cities.get(r.city)||{id:r.city,n:0,mood:0};
-    group.n++;group.mood+=r.body?.mood||0;
+    const group=cities.get(r.city)||{id:r.city,n:0,mood:0,samples:0};
+    group.n++;
+    if (Number.isFinite(r.body?.mood)) { group.mood+=r.body.mood; group.samples++; }
     cities.set(r.city,group);
   }
   const favourites=residents.filter(r=>r.observed);
   const tiles=[...cities.values()].sort((a,b)=>b.n-a.n).map(c=>{
-    const art=Object.hasOwn(photos,c.id)?'city-'+photos[c.id]:'title';
-    return `<button data-place="${esc(c.id)}" class="place-tile" style="--art:url('/menu/art/${art}.jpg')">
-    <span>${esc(cityName(c.id))}</span><small>${count(c.n,'житель','жителя','жителей')} · настроение ${Math.round(c.mood/c.n)}</small></button>`;
+    const mood=c.samples?Math.round(c.mood/c.samples):null;
+    return `<button data-place="${esc(c.id)}" class="place-tile">
+    <span>${esc(cityName(c.id))}</span><small>${count(c.n,'житель','жителя','жителей')}</small>
+    ${mood==null?'':`<small class="place-mood">Настроение <b>${mood}</b></small>`}</button>`;
   }).join('');
   return `${favourites.length?`<div class="follow-strip"><button data-favourites>★ Подписки · ${favourites.length}</button>${favourites.slice(0,12).map(r=>`<button data-r="${r.id}">${avatar(r.name,28,r.alive,true)}${esc(r.name)}<small>${r.alive===false?'Умер':esc(cityName(r.city))}</small></button>`).join('')}</div>`:''}
     ${tiles?`<section class="places"><div><h2>Города</h2><small>Выберите город, чтобы увидеть жителей</small><button class="btn sm" data-go="planet">На карте →</button></div><div class="place-strip">${tiles}</div></section>`:''}`;
@@ -70,33 +54,93 @@ function places(residents){
 
 export default function mount(host) {
   const page = createPage(host);
-  let idx = null, act = null;
+  const brief = document.createElement('div');
+  brief.className = 'page scene-brief';
+  brief.innerHTML = '<div data-scene-head></div><div class="scene-surface"><div id="overview-population"></div><div data-scene-lines></div><div class="scene-locations"></div></div>';
+  const head = brief.querySelector('[data-scene-head]');
+  const stage = mountSceneLines(brief.querySelector('[data-scene-lines]'));
+  const rest = document.createElement('div');
+  host.replaceChildren(brief, rest);
+  let idx = null, act = null, openLedger = false;
+  function peopleFilter({status='alive',city=''}) {
+    ls.set('peopleFilters',{...ls.get('peopleFilters',{}),q:'',age:'',prof:'',city,status,view:'cards'});
+    go('people');
+  }
+  const population=mountPopulation(brief.querySelector('#overview-population'),{goPeople:peopleFilter});
+  page.cleanup(()=>population.destroy());
+  page.on(brief, 'click', e=>{
+    const a=e.target.closest('[data-scene-open]');
+    if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.button===0) {
+      e.preventDefault();
+      const id=Number(a.dataset.sceneOpen);
+      if (!resident(id) || resident(id).alive===false) { stage.refresh(); return; }
+      openResident(id,{params:{scene:a.dataset.sceneWhere,line:a.dataset.sceneLine,owner:id}});
+      return;
+    }
+    const feed=e.target.closest('[data-scene-feed]');
+    if (feed) {
+      ls.set('newsFilters',{...ls.get('newsFilters',{}), mode:feed.dataset.sceneFeed});
+      go('news');
+      return;
+    }
+    const b=e.target.closest('[data-scene-filter]');
+    if (b) peopleFilter({status:b.dataset.sceneFilter});
+  });
+  page.cleanup(bus.on('route', ({route,prev})=>{
+    const from = prev?.params;
+    if (prev?.page === 'overview' && route.page === 'overview' && prev.r != null && route.r == null &&
+         ['promise','project'].includes(from?.scene)) stage.focus(from.scene+':'+from.line);
+  }));
+  page.cleanup(()=>stage.destroy());
   const destroyCharts = () => { idx?.destroy(); idx = null; act?.destroy(); act = null; };
   page.cleanup(destroyCharts);
   page.watch([R.world, R.stats, R.exchange, R.news], render);
-  page.watch(['events'], () => { if (act) act.update({ data: activityData() }); });
+  page.watch(['events'], () => { if (act) act.update({ data: activityData() }); stage.refresh(); });
+  page.cleanup(bus.on('run', ()=>stage.refresh()));
   R.world.ensure(); R.stats.ensure(); R.exchange.ensure(); R.news.ensure();
 
   function render() {
     destroyCharts();
     const w = R.world.value, st = R.stats.value, ex = R.exchange.value, nw = R.news.value;
     if (!w) {
-      host.innerHTML = `<div class="page">${pageHead('Обзор', 'Загружаю мир…')}${R.world.error ? errorBox(R.world, 'мир') : skeletonCards(4) + '<div style="height:16px"></div>' + skeletonBlock(260)}</div>`;
+      brief.hidden = true;
+      rest.innerHTML = `<div class="page">${pageHead('Сцена', R.world.error ? 'Нет связи с миром' : 'Загружаю мир…')}${R.world.error ? errorBox(R.world, 'мир') : skeletonCards(4) + '<div style="height:16px"></div>' + skeletonBlock(260)}</div>`;
       return;
     }
     const alive = w.residents.filter(r => r.alive !== false).length, dead = w.residents.length - alive;
     const openB = w.businesses.filter(b => b.open).length, closedB = w.businesses.length - openB;
     const idxS = ex?.index?.series || [];
-    const cities = new Set(w.residents.map(r => r.city)).size;
+    const cities = new Set(w.residents.filter(r => r.alive !== false && r.city).map(r => r.city)).size;
     const rich = [...w.residents].filter(r => r.alive !== false).sort((a, b) => b.net_worth_uah - a.net_worth_uah).slice(0, 5);
     const topV = rich[0]?.net_worth_uah || 1;
-    const items = nw?.items || [];
+    const seenIds = new Set();
+    const items = (nw?.items||[]).filter(i=>{
+      if (i.id == null) return true;
+      const key=String(i.id);
+      if (seenIds.has(key)) return false;
+      seenIds.add(key); return true;
+    });
     const latest = items.filter(i => i.importance >= 2).slice(0, 6);
-    const notable = items.filter(i => i.importance >= 3).slice(0, 5);
+    const prefix = new Set(latest);
+    const notable = items.filter(i => i.importance >= 3 && !prefix.has(i)).slice(0, 5);
     const mood = st?.wellbeing?.mood;
 
-    host.innerHTML = `<div class="page">
-      ${pageHead('Обзор', `Мир на <b>${ruDate(w.date)}</b> · ${count(w.residents.length, 'житель', 'жителя', 'жителей')} в ${count(cities, 'городе', 'городах', 'городах')}`, `<button class="btn" id="ov-god">${icon('bolt')}Режим Бога</button><button class="btn primary" id="ov-month">${icon('clock')}Прокрутить месяц</button>`)}
+    brief.hidden = false;
+    const label = esc(ruDate(w.date))+' · '+count(alive,'житель','жителя','жителей')+' · '+count(cities,'город','города','городов');
+    if (head.dataset.label!==label) { head.dataset.label=label; head.innerHTML=pageHead('Сцена',label); }
+    population.set(w);
+    stage.set(w,{error:R.world.error});
+    const summary = rest.querySelector('.scene-ledger>summary:focus');
+    openLedger = rest.querySelector('.scene-ledger')?.open ?? openLedger;
+    const locations = brief.querySelector('.scene-locations');
+    locations.innerHTML = places(w.residents);
+    rest.innerHTML = `<div class="page scene-rest">
+      <details class="scene-ledger"${openLedger?' open':''}>
+      <summary>Сводки мира и архив новостей</summary>
+      <div class="row" style="margin-bottom:var(--s-4)">
+        <button class="btn" id="ov-god">${icon('bolt')}Режим Бога</button>
+        <button class="btn" id="ov-month">${icon('clock')}Прокрутить месяц</button>
+      </div>
       <div class="grid g5" style="margin-bottom:var(--s-4)">
         ${kpi({ label: 'Население', ic: 'people', value: nf(alive), foot: `<span class="${dead ? 'neg' : 'dim'}">${nf(dead)} ${plural(dead, 'умер', 'умерло', 'умерло')}</span><span class="dim">·</span><span>ср. возраст ${st ? nd(st.population.mean_age, 0) : '—'}</span>` })}
         ${kpi({ label: 'Капитал жителей', ic: 'coin', value: st ? compact(st.wealth.total_uah) : '—', unit: '₴', foot: st ? `<span>медиана ${uahc(st.wealth.median_uah)}</span><span class="dim">·</span><span>Джини ${nd(st.wealth.gini, 2)}</span>` : '' })}
@@ -104,8 +148,6 @@ export default function mount(host) {
         ${kpi({ label: 'Индекс AIW', ic: 'exchange', value: ex?.index ? compact(ex.index.level, 1) : '—', foot: ex?.index ? `<span class="delta ${cls(ex.index.change_1m)}">${signed(ex.index.change_1m)}</span><span class="dim">за месяц</span>` : '<span class="dim">появится после первого месяца</span>', spark: idxS.length > 1 ? sparkline(idxS.map(p => Math.log10(Math.max(p[1], 1))), { w: 84, h: 30 }) : '' })}
         ${kpi({ label: 'Настроение', ic: 'heart', value: mood != null ? nd(mood, 0) : '—', unit: '/ 100', foot: st ? `<span>безработица ${nd(st.income.jobless_share * 100, 1)}%</span>` : '' })}
       </div>
-      ${activityLinks(w.residents)}
-      ${places(w.residents)}
       <div class="grid g-main">
         <div class="stack">
           <div class="card"><div class="card-h"><h3>Индекс AIW</h3><span class="sub">${idxS.length ? `${monthYear(idxS[0][0])} — ${monthYear(idxS[idxS.length - 1][0])}` : ''}</span><span class="grow"></span><button class="btn sm ghost" data-go="exchange">Открыть биржу ${icon('chevR')}</button></div>
@@ -118,16 +160,16 @@ export default function mount(host) {
         <div class="stack">
           <div class="card"><div class="card-h"><h3>Самые богатые</h3><span class="grow"></span><button class="btn sm ghost" data-go="rankings">Рейтинги ${icon('chevR')}</button></div>
             <div class="card-b" style="padding-top:8px">${rich.map((r, i) => `<button class="rich" data-r="${r.id}"><span class="place">${i + 1}</span>${avatar(r.name, 32, true)}<span class="grow"><b class="ellipsis" style="display:block">${esc(r.name)}</b><small class="dim">${esc(profOf(r.profession, r.age))}</small></span><span class="right"><b class="num gold">${uahc(r.net_worth_uah)}</b><i class="rbar"><em style="width:${(r.net_worth_uah / topV * 100).toFixed(0)}%"></em></i></span></button>`).join('') || emptyState('people', 'Жителей пока нет')}</div></div>
-          <div class="card"><div class="card-h"><h3>Самые заметные события</h3></div>
-            <div class="card-b news-list compact">${nw ? (notable.length ? notable.map(i => newsItem(i, { compact: true })).join('') : '<div class="dim" style="padding:8px 0">Событий высшей важности пока не было.</div>') : '<span class="skel block"></span>'}</div></div>
+          ${notable.length?`<div class="card"><div class="card-h"><h3>Другие заметные события</h3></div>
+            <div class="card-b news-list compact">${notable.map(i=>newsItem(i,{compact:true})).join('')}</div></div>`:''}
           <div class="card"><div class="card-h"><h3>Быстрые переходы</h3></div>
             <div class="card-b short-grid">${SHORTCUTS.map(([id, ic, t, d]) => `<button class="shortcut" data-go="${id}">${icon(ic)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div></div>
         </div>
       </div>
-    </div>`;
-    host.querySelectorAll('[data-place],[data-favourites],[data-life]').forEach(b=>b.onclick=()=>{
-      ls.set('peopleFilters',{...ls.get('peopleFilters',{}),q:'',age:'',prof:'',city:b.dataset.place||'',status:b.dataset.life||(b.hasAttribute('data-favourites')?'watch':'alive'),view:'cards'});
-      go('people');
+    </details></div>`;
+    if (summary) rest.querySelector('.scene-ledger>summary').focus({preventScroll:true});
+    locations.querySelectorAll('[data-place],[data-favourites]').forEach(b=>b.onclick=()=>{
+      peopleFilter({city:b.dataset.place||'', status:b.hasAttribute('data-favourites')?'watch':'alive'});
     });
     host.querySelector('#ov-god').onclick = () => openGod({});
     host.querySelector('#ov-month').onclick = () => runWorld('month');

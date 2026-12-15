@@ -130,7 +130,7 @@ fn prepare_cast(
         .map(|p| (&p.id, &p.title))
         .collect();
     Ok(
-        json!({"industries":sim.pack.archetypes.iter().map(|a|json!({"id":a.id,"title":a.title,"min":a.min_capital_uah})).collect::<Vec<_>>(),"people":people,"template":sim.blank_founder(),"revision":format!("{:016x}",w.digest()),"jobs":jobs,"editor":editor,"name":name,"cities":sim.studio_districts(),"date":w.now.date_string(),"next_id":next_id,
+        json!({"industries":sim.pack.archetypes.iter().map(|a|json!({"id":a.id,"title":a.title,"min":a.min_capital_uah})).collect::<Vec<_>>(),"people":people,"template":sim.blank_founder(),"revision":format!("{:016x}",w.digest()),"jobs":jobs,"editor":editor,"name":name,"seed":w.seed,"cities":sim.studio_districts(),"date":w.now.date_string(),"next_id":next_id,
           "max_people":if req.admit { aiworld_core::studio::MAX_ADMISSIONS } else { aiworld_core::studio::MAX_FOUNDERS },
           "fields":aiworld_core::life::SUBJECTS,"admit":req.admit}),
     )

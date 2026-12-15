@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI World — Киев</title>
+<title>AI World · Схема мира</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="stats.css">
+<link rel="stylesheet" href="./places.css">
 </head>
-<body>
+<body class="classic-view">
 <canvas id="gl"></canvas><div id="vig"></div><div id="labels"></div>
 <div id="banner" hidden></div>
-<a href="./" style="position:fixed;z-index:6;left:14px;bottom:100px;padding:6px 12px;border-radius:20px;background:rgba(16,21,38,.8);border:1px solid rgba(160,180,255,.2);color:#ffb454;font-size:12px;text-decoration:none">← Новый интерфейс</a>
 
 <header>
   <div>
+    <div class="place-heading"><a class="place-back" href="./#/overview">К сцене</a><span>Схема мира</span></div>
     <div id="date">—</div>
     <div id="sub"><span id="alive">0</span> живых · <span id="dead">0</span> умерших · <span id="digest"></span></div>
   </div>
@@ -38,7 +39,7 @@
 <div id="tip" hidden></div>
 
 <div id="spark" class="g">
-  <div class="dim">Динамика (по прогонам)</div>
+  <div class="dim">Изменения по шагам</div>
   <canvas id="sparkc" width="240" height="70"></canvas>
   <div class="legend"><span style="--c:#ffb454">медиана денег</span><span style="--c:#44e0b0">настроение</span></div>
 </div>
@@ -66,6 +67,7 @@
   <ul class="lines big" id="livelist"></ul>
 </aside>
 
+<script src="./places.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

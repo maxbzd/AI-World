@@ -3,27 +3,30 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>AI World · Киев 2019</title>
+    <title>AI World · 3D</title>
     <link rel="stylesheet" href="./kyiv/view.css" />
+    <link rel="stylesheet" href="./places.css" />
     <link rel="icon" href="data:," />
   </head>
-  <body>
-    <canvas id="city" tabindex="0" aria-label="Киев в 3D"></canvas>
+  <body class="atlas-view">
+    <canvas id="city" tabindex="0" aria-label="Город в 3D"></canvas>
     <header>
       <section id="finder" class="glass">
-        <button id="atlas" title="Карта районов (M)" aria-label="Карта Киева">
-          <i data-icon="map"></i><span id="cityName">Киев</span><i data-icon="chevD"></i>
+        <button id="atlas" title="Карта районов (M)" aria-label="Карта города">
+          <i data-icon="map"></i><span id="cityName">Город</span><i data-icon="chevD"></i>
         </button>
         <label
           ><i data-icon="search"></i
           ><input
             id="search"
             type="search"
-            placeholder="Адрес"
-            aria-label="Поиск по украинскому названию"
+            placeholder="Найти адрес"
+            aria-label="Поиск по местному названию"
             autocomplete="off"
-        /></label>
-        <div id="results" class="glass" hidden></div>
+            aria-controls="results"
+            aria-keyshortcuts="/"
+        /><kbd aria-hidden="true">/</kbd></label>
+        <div id="results" class="glass" role="region" aria-label="Адреса" hidden></div>
       </section>
       <div class="glass" id="tools">
         <button id="weather" title="Погода, сезон и освещение" aria-controls="climate" aria-expanded="false">
@@ -41,15 +44,14 @@
           id="classic"
           target="_blank"
           rel="noopener"
-          href="./real.html?city=kyiv&embed=1"
           title="Жители и связи"
           aria-label="Жители и связи"
-          ><i data-icon="people"></i
-        ></a>
+          ><i data-icon="people"></i><span>Жители и связи</span>
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3m-8 0h8v8"/></svg></a>
       </div>
     </header>
-    <section class="glass panel" id="climate" hidden>
-      <strong>Погода</strong>
+    <section class="glass panel" id="climate" aria-label="Погода и освещение" hidden>
+      <div class="head"><b>Погода</b><button type="button" id="skyClose" aria-label="Закрыть погоду"><i data-icon="close"></i></button></div>
       <div id="conditions" role="group" aria-label="Погода">
         <button data-mode="clear" aria-pressed="true"><i data-icon="sun"></i>Ясно</button>
         <button data-mode="clouds" aria-pressed="false"><i data-icon="clouds"></i>Облачно</button>
@@ -80,18 +82,19 @@
           <option>Зима</option>
         </select></label
       >
+      <small>Только для 3D-вида. Время в игре не изменится.</small>
     </section>
     <aside class="glass panel" id="overview" hidden>
-      <div class="head"><b>Районы Киева</b><button id="close" aria-label="Закрыть">✕</button></div>
-      <div id="map"><svg viewBox="0 0 46080 46080" aria-label="Карта Киева"></svg><i></i></div>
+      <div class="head"><b>Районы города</b><button id="close" aria-label="Закрыть"><i data-icon="close"></i></button></div>
+      <div id="map"><svg viewBox="0 0 46080 46080" aria-label="Карта города"></svg><i></i></div>
       <div id="districts"></div>
       <small>Нажмите на карту, чтобы переместиться</small>
     </aside>
     <div id="location">
-      <div><em></em>КИЕВ &nbsp; / &nbsp; УКРАИНА</div>
+      <div><em aria-hidden="true"></em>…</div>
       <b></b><span></span>
     </div>
-    <div class="glass" id="status" role="status">Загрузка карты Киева…</div>
+    <div class="glass" id="status" role="status">Загрузка карты…</div>
     <footer>
       <div id="dock" class="glass">
         <button id="prev" title="Предыдущее место" aria-label="Предыдущее место">
@@ -103,8 +106,8 @@
         <button id="next" title="Следующее место" aria-label="Следующее место">
           <i data-icon="chevR"></i>
         </button>
-        <button id="inside" title="Интерьеры · на улице нажмите на дом" aria-label="Интерьеры">
-          <i data-icon="building"></i><span>Внутри</span>
+        <button id="inside" title="Галерея интерьеров. Чтобы открыть этаж, нажмите на дом вблизи." aria-label="Интерьеры">
+          <i data-icon="building"></i><span>Интерьеры</span>
         </button>
         <button id="camera" aria-expanded="false"><i data-icon="camera"></i>Камера</button>
       </div>
@@ -123,8 +126,8 @@
         <button id="street"><i data-icon="people"></i>Улица</button
         ><button id="blocks"><i data-icon="building"></i>Квартал</button
         ><button id="high"><i data-icon="layers"></i>С высоты</button
-        ><button id="banks"><i data-icon="layers"></i>Оба берега</button
-        ><button id="whole"><i data-icon="map"></i>Весь Киев</button>
+        ><button id="banks"><i data-icon="layers"></i>Панорама</button
+        ><button id="whole"><i data-icon="map"></i>Весь город</button>
         <small
           >Нажмите на дом вблизи, чтобы выбрать этаж. Перетащите для перемещения. Правая кнопка вращает
           камеру. H скрывает интерфейс.</small
@@ -145,11 +148,12 @@
     </div>
     <div id="source">
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
-        >© OpenStreetMap contributors · 2019</a
+        >© OpenStreetMap contributors</a
       >
       ·
       <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>
     </div>
+    <script src="./places.js"></script>
     <script type="module" src="./kyiv/main.js"></script>
   </body>
 </html>

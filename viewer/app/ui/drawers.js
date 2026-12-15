@@ -7,7 +7,7 @@ import { mountCompany } from './company.js';
 import { godOpen } from './god.js';
 import { toast } from './toast.js';
 
-let scrim, panel, cur = null, restoreFocus = null;
+let scrim, panel, cur = null, restoreFocus = null, closing = null;
 const trail = []; // Состояние ящиков, к которым можно вернуться кнопкой «Назад».
 
 export function mountDrawers() {
@@ -37,21 +37,42 @@ export function mountDrawers() {
 
 function sync() {
   const want = route.c != null ? { t: 'c', id: route.c } : route.r != null ? { t: 'r', id: route.r } : null;
+  if (!cur && !want && closing) return; // Let the existing inert exit finish.
   const same = cur && want && cur.t === want.t && cur.id === want.id;
   if (same) { panel.querySelector('[data-dr=back]').hidden = drawerDepth() === 0; return; }
   const depth = drawerDepth();
   if (cur && depth > cur.depth) trail[cur.depth] = cur.view?.checkpoint?.();
   const resume = trail[depth];
   trail.splice(depth);
+  const body = panel.querySelector('#dr-body');
+  const leaving = cur && !want;
+  // Views tear down subscriptions and clear the body immediately. Keep the same
+  // nodes (never cloned IDs) for the inert exit only, including a scrolled dossier.
+  const nodes = leaving ? [...body.childNodes] : null;
+  const scroll = body.scrollTop;
+  closing = null;
   if (cur) { cur.view?.destroy?.(); cur = null; }
   if (!want) {
     panel.classList.remove('open'); scrim.classList.remove('open'); document.body.classList.remove('has-drawer');
-    panel.setAttribute('aria-hidden', 'true');
+    panel.inert = true;
     if (restoreFocus?.isConnected) restoreFocus.focus({ preventScroll: true }); restoreFocus = null;
+    panel.setAttribute('aria-hidden', 'true');
+    const slide = leaving && panel.getAnimations?.().find(a => a.transitionProperty === 'transform');
+    if (slide && nodes.length) {
+      closing = slide;
+      body.replaceChildren(...nodes);
+      body.scrollTop = scroll;
+      const clear = () => {
+        if (closing !== slide) return; // A new drawer superseded the exit.
+        closing = null;
+        body.replaceChildren();
+      };
+      slide.finished.then(clear, clear);
+    }
     return;
   }
   if (!panel.classList.contains('open')) restoreFocus = document.activeElement;
-  const body = panel.querySelector('#dr-body');
+  panel.inert = false;
   body.scrollTop = 0;
   cur = { ...want, depth, view: null };
   panel.classList.toggle('wide', want.t === 'r');

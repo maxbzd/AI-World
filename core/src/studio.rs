@@ -256,7 +256,9 @@ impl Scenario {
     }
 }
 
-pub const MAX_FOUNDERS: usize = 1_000;
+mod lives;
+
+pub const MAX_FOUNDERS: usize = 2_000;
 pub const MAX_ADMISSIONS: usize = 20;
 
 pub fn valid_work_title(title: &str) -> bool {
@@ -322,6 +324,10 @@ impl Founder {
     }
 
     pub fn validate(&self, sim: &Sim) -> Result<()> {
+        self.validate_in(sim, &sim.studio_districts())
+    }
+
+    fn validate_in(&self, sim: &Sim, districts: &BTreeMap<String, Vec<String>>) -> Result<()> {
         ensure!(
             self.id > 0
                 && self.id < 10_000_000
@@ -331,8 +337,7 @@ impl Founder {
         );
         ensure!(
             self.age <= 120
-                && sim
-                    .studio_districts()
+                && districts
                     .get(&self.city)
                     .is_some_and(|ds| ds.contains(&self.district)),
             "Проверьте возраст, город и район"
@@ -444,6 +449,9 @@ impl Sim {
     pub(crate) fn studio_birth(&self, id: u32) -> Event {
         use crate::rng::Rng;
         let mut event = self.generate_resident_in(id, true);
+        if let Event::Born { traits, .. } = &mut event {
+            lives::contrast(self.world.seed, id, traits);
+        }
         if let Event::Born {
             profession: Some(p),
             occupation,
@@ -461,6 +469,8 @@ impl Sim {
                     ("Инженер тестирования приложений", "coding"),
                     ("Разработчик музыкальных инструментов", "music"),
                     ("Специалист по доступности интерфейсов", "design"),
+                    ("Разработчик систем учёта", "automation"),
+                    ("Инженер обработки данных", "data"),
                 ],
                 "it_support" => &[
                     ("Техник компьютерного класса", "repair"),
@@ -470,11 +480,14 @@ impl Sim {
                     ("Наладчик вентиляции", "engineering"),
                     ("Инженер по испытаниям материалов", "evidence"),
                     ("Специалист по городской акустике", "engineering"),
+                    ("Техник мастерской синтезаторов", "electronics"),
+                    ("Проектировщик общественных пространств", "architecture"),
                 ],
                 "teacher" | "university_lecturer" => &[
                     ("Преподаватель разговорного украинского", "teaching"),
                     ("Наставник технического кружка", "mentoring"),
                     ("Методист вечерней школы", "planning"),
+                    ("Руководитель студенческого театра", "acting"),
                 ],
                 "driver" | "courier" | "taxi_driver" => &[
                     ("Координатор соседских доставок", "logistics"),
@@ -504,15 +517,52 @@ impl Sim {
                     ("Архивист городских звуков", "music"),
                     ("Мастер кукольных декораций", "design"),
                     ("Редактор районного альманаха", "editing"),
+                    ("Фотограф научных экспедиций", "photo"),
+                    ("Автор документальных подкастов", "journalism"),
                     ("Картограф выставок", "navigation"),
                 ],
                 "farmer_agri" => &[
                     ("Семеновод городской теплицы", "agriculture"),
                     ("Координатор садового кооператива", "operations"),
+                    ("Смотритель ботанического сада", "gardening"),
                 ],
                 "cleaner" | "security_guard" => &[
                     ("Дежурный читального зала", "service"),
                     ("Администратор ночной смены", "operations"),
+                ],
+                "kindergarten_worker" => &[
+                    ("Педагог игровой мастерской", "teaching"),
+                    ("Руководитель детского хора", "singing"),
+                ],
+                "doctor" | "nurse" | "dentist" | "pharmacist" => &[
+                    ("Специалист по реабилитации", "medicine"),
+                    ("Координатор выездной клиники", "care"),
+                    ("Сотрудник лаборатории сна", "evidence"),
+                ],
+                "accountant" | "bank_clerk" => &[
+                    ("Аудитор благотворительных фондов", "audit"),
+                    ("Консультант по жилищным кредитам", "credit"),
+                    ("Специалист по налоговым вычетам", "taxes"),
+                ],
+                "sales_manager" | "entrepreneur" => &[
+                    ("Агент независимых издательств", "sales"),
+                    ("Организатор ярмарок ремесленников", "networking"),
+                    ("Закупщик редких тканей", "procurement"),
+                ],
+                "civil_servant" | "lawyer" => &[
+                    ("Консультант по авторскому праву", "law"),
+                    ("Медиатор жилищных споров", "conflict"),
+                    ("Специалист по договорам аренды", "contracts"),
+                ],
+                "freelancer" => &[
+                    ("Монтажёр документального кино", "video"),
+                    ("Переводчик субтитров", "language"),
+                    ("Иллюстратор учебников", "drawing"),
+                    ("Специалист по трёхмерным макетам", "modeling"),
+                ],
+                "hairdresser_beauty" => &[
+                    ("Гримёр оперной труппы", "craft"),
+                    ("Мастер исторических причёсок", "design"),
                 ],
                 _ => &[],
             };
@@ -567,7 +617,11 @@ impl Sim {
             brief: crate::casting::CastBrief::Realistic,
             about: String::new(),
         };
-        person.portrait = crate::casting::rule_based(&req);
+        person.portrait = if self.store.meta_get("studio_lives").ok().flatten().as_deref() == Some("1") {
+            self.studio_portrait(&req, person.occupation.as_ref())
+        } else {
+            crate::casting::rule_based(&req)
+        };
         person.body.appearance = person.portrait.appearance.attractiveness;
         person
     }
@@ -609,8 +663,9 @@ impl Sim {
             "Нужны 1–{limit} жителей"
         );
         let mut ids = BTreeSet::new();
+        let districts = self.studio_districts();
         for p in people {
-            p.validate(self)?;
+            p.validate_in(self, &districts)?;
             ensure!(
                 ids.insert(p.id) && (!admit || !self.world.residents.contains_key(&p.id)),
                 "Повтор номера жителя"

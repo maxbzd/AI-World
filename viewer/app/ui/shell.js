@@ -10,13 +10,13 @@ import { openGod } from './god.js';
 
 export const NAV = [
   { group: 'Главное' },
-  { id: 'overview', label: 'Обзор', icon: 'overview' },
+  { id: 'overview', label: 'Сцена', icon: 'overview' },
   { id: 'planet', label: 'Планета', icon: 'world' },
   { id: 'world', label: 'Город 3D', icon: 'pin' },
   { group: 'Данные' },
-  { id: 'people', label: 'Люди', icon: 'people', badge: () => R.world.value ? R.world.value.residents.filter(r => r.alive !== false).length : null },
+  { id: 'people', label: 'Жители', icon: 'people', badge: () => R.world.value ? R.world.value.residents.filter(r => r.alive !== false).length : null },
   { id: 'rankings', label: 'Рейтинги', icon: 'rankings' },
-  { id: 'business', label: 'Бизнесы', icon: 'business', badge: () => R.world.value ? R.world.value.businesses.filter(b => b.open).length : null },
+  { id: 'business', label: 'Бизнес', icon: 'business', badge: () => R.world.value ? R.world.value.businesses.filter(b => b.open).length : null },
   { id: 'exchange', label: 'Биржа', icon: 'exchange' },
   { group: 'Лента' },
   { id: 'news', label: 'Новости', icon: 'news', badge: () => newsBadge() },

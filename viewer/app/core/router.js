@@ -55,10 +55,10 @@ function push(url, d, replace) {
 
 /** Перейти на страницу (ящики закрываются). */
 export function go(page, params = {}) { push(href(page, { params }), 0, false); }
-export function openResident(id) {
+export function openResident(id, options) {
   if (id == null || Number.isNaN(Number(id))) return;
   if (route.r === Number(id) && route.c == null) return;
-  push(href(route.page, { r: Number(id), params: route.params }), depth() + 1, false);
+  push(href(route.page, { r: Number(id), params: options?.params ?? route.params }), depth() + 1, false);
 }
 export function openCompany(id) {
   if (id == null || Number.isNaN(Number(id))) return;
