@@ -1,0 +1,323 @@
+{
+  "digest": "63c8f14616a4c2e5618b3adedcc96a903ac4122997d8c02df87e48a30750f50f",
+  "first": "ff63f459baebeaad930a253040d5ad0670e5a4ba4bb1f818d6821cc7bc850ba8",
+  "groups": {
+    "archive": {
+      "counts": {
+        "access": 298,
+        "adults": 345,
+        "attended": 295,
+        "batch": 29,
+        "continued": 56,
+        "courier": 148,
+        "dead": 128,
+        "decline": 132,
+        "failed": 9,
+        "manual": 27,
+        "minors": 167,
+        "passed": 157,
+        "tested": 308,
+        "traced": 84
+      },
+      "mean": {
+        "access": 0.877604,
+        "attended": 0.869792,
+        "continued": 0.164062,
+        "diversity": 0.389323,
+        "net": 1853.251302,
+        "net_sd": 1326.973913,
+        "passed": 0.471354,
+        "pupil_min": 205.3125,
+        "source_min": 120.0,
+        "total_min": 447.421875,
+        "traced": 0.255208,
+        "wealth_hhi": 0.969322
+      }
+    },
+    "control": {
+      "counts": {
+        "access": 0,
+        "adults": 345,
+        "attended": 0,
+        "batch": 3,
+        "continued": 9,
+        "courier": 170,
+        "dead": 128,
+        "decline": 165,
+        "failed": 1,
+        "manual": 6,
+        "minors": 167,
+        "passed": 75,
+        "tested": 308,
+        "traced": 0
+      },
+      "mean": {
+        "access": 0.0,
+        "attended": 0.0,
+        "continued": 0.026042,
+        "diversity": 0.307726,
+        "net": 1547.072917,
+        "net_sd": 1036.759528,
+        "passed": 0.226562,
+        "pupil_min": 0.0,
+        "source_min": 0.0,
+        "total_min": 114.375,
+        "traced": 0.0,
+        "wealth_hhi": 0.969898
+      }
+    },
+    "grant": {
+      "counts": {
+        "access": 233,
+        "adults": 345,
+        "attended": 230,
+        "batch": 75,
+        "continued": 98,
+        "courier": 116,
+        "dead": 128,
+        "decline": 124,
+        "failed": 7,
+        "manual": 23,
+        "minors": 167,
+        "passed": 162,
+        "tested": 308,
+        "traced": 97
+      },
+      "mean": {
+        "access": 0.691406,
+        "attended": 0.683594,
+        "continued": 0.296875,
+        "diversity": 0.440538,
+        "net": 2293.22526,
+        "net_sd": 1407.537561,
+        "passed": 0.489583,
+        "pupil_min": 154.6875,
+        "source_min": 154.6875,
+        "total_min": 433.359375,
+        "traced": 0.298177,
+        "wealth_hhi": 0.94692
+      }
+    },
+    "outside": {
+      "counts": {
+        "access": 195,
+        "adults": 345,
+        "attended": 191,
+        "batch": 34,
+        "continued": 62,
+        "courier": 140,
+        "dead": 128,
+        "decline": 139,
+        "failed": 4,
+        "manual": 28,
+        "minors": 167,
+        "passed": 147,
+        "tested": 308,
+        "traced": 79
+      },
+      "mean": {
+        "access": 0.584635,
+        "attended": 0.574219,
+        "continued": 0.188802,
+        "diversity": 0.402344,
+        "net": 1975.091146,
+        "net_sd": 1207.977114,
+        "passed": 0.446615,
+        "pupil_min": 127.734375,
+        "source_min": 127.734375,
+        "total_min": 375.9375,
+        "traced": 0.247396,
+        "wealth_hhi": 0.968766
+      }
+    },
+    "parent": {
+      "counts": {
+        "access": 233,
+        "adults": 345,
+        "attended": 230,
+        "batch": 35,
+        "continued": 71,
+        "courier": 136,
+        "dead": 128,
+        "decline": 134,
+        "failed": 4,
+        "manual": 36,
+        "minors": 167,
+        "passed": 162,
+        "tested": 308,
+        "traced": 97
+      },
+      "mean": {
+        "access": 0.691406,
+        "attended": 0.683594,
+        "continued": 0.213542,
+        "diversity": 0.411024,
+        "net": 2037.567708,
+        "net_sd": 1224.555493,
+        "passed": 0.489583,
+        "pupil_min": 154.6875,
+        "source_min": 154.6875,
+        "total_min": 431.015625,
+        "traced": 0.298177,
+        "wealth_hhi": 0.968614
+      }
+    }
+  },
+  "paired_95": {
+    "archive-control": {
+      "continued": [
+        0.138021,
+        0.097331,
+        0.178711
+      ],
+      "net": [
+        306.178385,
+        110.638214,
+        501.718557
+      ],
+      "passed": [
+        0.244792,
+        0.195384,
+        0.2942
+      ],
+      "total_min": [
+        333.046875,
+        321.076791,
+        345.016959
+      ],
+      "traced": [
+        0.255208,
+        0.203591,
+        0.306825
+      ]
+    },
+    "grant-parent": {
+      "continued": [
+        0.083333,
+        0.047647,
+        0.119019
+      ],
+      "net": [
+        255.657552,
+        135.303838,
+        376.011266
+      ],
+      "passed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "total_min": [
+        2.34375,
+        0.943497,
+        3.744003
+      ],
+      "traced": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "outside-parent": {
+      "continued": [
+        -0.02474,
+        -0.047966,
+        -0.001513
+      ],
+      "net": [
+        -62.476562,
+        -147.391159,
+        22.438034
+      ],
+      "passed": [
+        -0.042969,
+        -0.07739,
+        -0.008547
+      ],
+      "total_min": [
+        -55.078125,
+        -82.969241,
+        -27.187009
+      ],
+      "traced": [
+        -0.050781,
+        -0.091382,
+        -0.01018
+      ]
+    },
+    "parent-archive": {
+      "continued": [
+        0.049479,
+        0.017405,
+        0.081554
+      ],
+      "net": [
+        184.316406,
+        11.552686,
+        357.080127
+      ],
+      "passed": [
+        0.018229,
+        -0.018407,
+        0.054865
+      ],
+      "total_min": [
+        -16.40625,
+        -37.788889,
+        4.976389
+      ],
+      "traced": [
+        0.042969,
+        -9.4e-05,
+        0.086031
+      ]
+    },
+    "parent-control": {
+      "continued": [
+        0.1875,
+        0.142828,
+        0.232172
+      ],
+      "net": [
+        490.494792,
+        310.084908,
+        670.904675
+      ],
+      "passed": [
+        0.263021,
+        0.212996,
+        0.313046
+      ],
+      "total_min": [
+        316.640625,
+        290.037224,
+        343.244026
+      ],
+      "traced": [
+        0.298177,
+        0.244599,
+        0.351756
+      ]
+    }
+  },
+  "phase": "evaluation",
+  "prior_sensitivity": {
+    "0": [
+      0.311198,
+      0.259399,
+      0.362997
+    ],
+    "100": [
+      0.018229,
+      0.005048,
+      0.031411
+    ]
+  },
+  "remainders": {
+    "0": 38,
+    "1": 33,
+    "2": 29,
+    "3": 28
+  },
+  "worlds": 128
+}
