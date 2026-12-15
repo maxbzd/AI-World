@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 from playwright.sync_api import sync_playwright
 
 
-def probe(exe, user):
+def probe(exe, user, demo_exe=None):
     with socket.socket() as reserved:
         reserved.bind(("127.0.0.1", 0))
         port = reserved.getsockname()[1]
@@ -108,6 +108,32 @@ def probe(exe, user):
                 print(f"Chromium {width}: work projection, no clipped source/skill line or JS errors")
                 page.close()
             browser.close()
+        if demo_exe:
+            # This world and its pack belong exclusively to our fresh TemporaryDirectory.
+            call("/app/api/world/close",{})
+            demo=call("/app/api/worlds",dict(name="Demo44",seed=44001,residents=18,studio=False))["id"]
+            call("/app/api/world/close",{})
+            worlds=Path(user,"worlds").resolve()
+            folder=(worlds / demo).resolve()
+            assert folder.parent == worlds and worlds.parent == Path(user).resolve()
+            original=folder / "world.db"
+            assert not list(folder.glob("world.db-*"))
+            original.rename(folder / "placeholder.db")
+            subprocess.run([demo_exe,"--demo",original], check=True)
+            assert subprocess.run([demo_exe,"--demo",original], capture_output=True).returncode!=0
+            call(f"/app/api/worlds/{demo}/open",{})
+            roster=call("/api/world")["residents"]
+            assert len(roster)==18
+            assert call("/api/resident/13")["work"]["duties"]["channel_hobby"]
+            assert call("/api/resident/17")["work"]["duties"]["motive"] != call("/api/resident/18")["work"]["duties"]["motive"]
+            call("/api/run",dict(days=30))
+            before=call("/api/world")
+            call("/app/api/world/close",{})
+            call(f"/app/api/worlds/{demo}/open",{})
+            after=call("/api/world")
+            assert after["date"]==before["date"] and after["residents"]==before["residents"]
+            print("Demo: 18 residents, cashier's channel, distinct factory motives; 30 days and reopen OK")
+
     finally:
         app.terminate()
         app.wait(timeout=15)
@@ -115,4 +141,4 @@ def probe(exe, user):
 
 if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="aiworld-duties-") as user:
-        probe(sys.argv[1],user)
+        probe(sys.argv[1],user,sys.argv[2] if len(sys.argv)>2 else None)
