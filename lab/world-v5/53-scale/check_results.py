@@ -27,6 +27,18 @@ def stream_pair(a, b, n, days, repeat, candidate):
     return f'{n} {candidate}: {milliseconds(a["http_us"])} -> {milliseconds(b["http_us"])} ms, {a["events"]} events'
 
 
+def envelope(row):
+    check(row["desktop"] == "stock" and row["starter_limit"] == 1000
+          and row["n"] == 3000 and row["seed"] == 53153, "wrong loader experiment")
+    check([s["day"] for s in row["checks"]] == [1, 2], "missing restart")
+    check(all(s["open_snapshot_us"] > 0 and s["peak_kib"] > 0 for s in row["checks"])
+          and row["step_us"] > 0 and row["pilot_peak_kib"] > 0 and row["pilot_bytes"] > 0
+          and row["ram_mib"] >= 1024 and row["disk_mib"] >= 640, "invalid loader sample")
+    check(row["events"] > 0 and len(bytes.fromhex(row["journal"])) == 32
+          and len(bytes.fromhex(row["step_digest"])) == 8, "missing loader digest")
+    return f'Stock Desktop, 3,000: {row["events"]} events, restart {row["checks"][1]["open_snapshot_us"]/1000:.1f} ms'
+
+
 def main():
     pilot = read([DATA / "pilot.jsonl"])
     selection = read([DATA / "selection.jsonl"])
@@ -47,6 +59,10 @@ def main():
     def loads(file):
         return [json.loads(line) for line in (DATA / file).read_text().splitlines()]
 
+    check(loads("threshold.json") == [dict(intercepted_not_sent=[151, 150],
+          cancelled_dialogs=[151, 1000], created_worlds=0)], "unexpected dialog threshold")
+    fixture, = loads("envelope.json")
+    print(envelope(fixture))
     print("Desktop (ms): dossier, name, name + ID; rendered by name")
     ui = loads("desktop.jsonl")
     check([(r["people"], r["days"]) for r in ui] == [(150, 7), (151, 1), (500, 7), (1000, 7)],

@@ -33,13 +33,14 @@ Harness with the rebuilt A and B: stderr + stdout. Expected negative tests:
 ram_mib=1 is injected; seq=3 deleted in a disposable database; status=-25
 is a deliberate RLIMIT_FSIZE stop. No player saves are involved.
 test_all_invariants_checked (__main__.Harness.test_all_invariants_checked) ... ok
-test_budget_before_launch (__main__.Harness.test_budget_before_launch) ... {"base":"86012594a125a26329bc48994f3e4eafa3d65279","disk_mib":1121,"n":3000,"ram_mib":1,"seed":53,"start":"a"}
+test_budget_before_launch (__main__.Harness.test_budget_before_launch) ... {"base":"86012594a125a26329bc48994f3e4eafa3d65279","disk_mib":1550,"n":3000,"ram_mib":1,"seed":53,"start":"a"}
 ok
 test_engine_filters_are_real (__main__.Harness.test_engine_filters_are_real) ... ok
 test_guard_uses_worst_variant (__main__.Harness.test_guard_uses_worst_variant) ... {"estimate_3000":{"disk_mib":60.0,"rss_mib":300.0}}
 ok
 test_hooks_fail_closed (__main__.Harness.test_hooks_fail_closed) ... ok
 test_last_complete_checkpoint (__main__.Harness.test_last_complete_checkpoint) ... ok
+test_loader_record (__main__.Harness.test_loader_record) ... ok
 test_missing_pilot (__main__.Harness.test_missing_pilot) ... ok
 test_mutations (__main__.Harness.test_mutations) ... {"checkpoint":1,"n":150,"reopen":false,"seed":53532,"status":0,"variant":"b"}
 Error: Разрыв журнала перед записью №4
@@ -48,16 +49,17 @@ ok
 test_partial_evidence_not_accepted (__main__.Harness.test_partial_evidence_not_accepted) ... ok
 test_real_disk_stop_preserves_progress (__main__.Harness.test_real_disk_stop_preserves_progress) ... ok
 test_reopened_writer_and_reader_interoperate (__main__.Harness.test_reopened_writer_and_reader_interoperate) ... {"checkpoint":null,"n":150,"reopen":false,"seed":53533,"status":-25,"variant":"b"}
-{"checkpoint":16,"last_complete":{"day":16,"db_bytes":12812696,"peak_kib":36096,"phase":"run","us":848516},"n":500,"reopen":false,"seed":53533,"status":-25,"variant":"b"}
+{"checkpoint":16,"last_complete":{"day":16,"db_bytes":12812696,"peak_kib":35664,"phase":"run","us":791221},"n":500,"reopen":false,"seed":53533,"status":-25,"variant":"b"}
 {"checkpoint":31,"n":150,"reopen":false,"seed":53531,"status":0,"variant":"a"}
 {"checkpoint":7,"n":150,"reopen":false,"seed":53531,"status":0,"variant":"a"}
 {"checkpoint":24,"n":150,"reopen":true,"seed":53531,"status":0,"variant":"b"}
 {"checkpoint":7,"n":150,"reopen":false,"seed":53531,"status":0,"variant":"b"}
 {"checkpoint":24,"n":150,"reopen":true,"seed":53531,"status":0,"variant":"a"}
 ok
+test_standalone_location (__main__.Harness.test_standalone_location) ... ok
 test_stream_record_must_match (__main__.Harness.test_stream_record_must_match) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 3.663s
+Ran 14 tests in 4.515s
 
 OK

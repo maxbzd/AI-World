@@ -28,6 +28,16 @@ def limits():
         resource.setrlimit(param, (bound if hard == resource.RLIM_INFINITY else min(hard, bound), hard))
 
 
+def repo_resources(script, exe):
+    # A standalone copy can be in a shallow folder (e.g. C:\Games).
+    if (exe.parent / "providers.toml").exists() or len(script.parents) <= 3:
+        return None
+    root = script.parents[3]
+    if script.parent == root / "lab/world-v5/53-scale" and (root / "providers.toml").exists():
+        return root
+    return None
+
+
 @contextmanager
 def session(exe, data):
     with socket.socket() as probe:
@@ -36,8 +46,8 @@ def session(exe, data):
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("AIWORLD_")}
     env.update(TOKIO_WORKER_THREADS="2", HTTPS_PROXY="http://127.0.0.1:1",
                NO_PROXY="127.0.0.1,localhost")
-    root = Path(__file__).resolve().parents[3]
-    if not (exe.parent / "providers.toml").exists() and (root / "providers.toml").exists():
+    root = repo_resources(Path(__file__).resolve(), exe)
+    if root is not None:
         env["AIWORLD_HOME"] = str(root)
     cmd = [exe, "--port", str(port), "--data", data, "--session-settings", "--no-browser"]
     proc = subprocess.Popen(cmd, env=env, cwd=data, stdout=subprocess.DEVNULL,

@@ -15,6 +15,31 @@ import measure as m
 
 class Harness(unittest.TestCase):
 
+    def test_standalone_location(self):
+        from desktop import repo_resources
+        # Exercise the logic on a shallow path, without needing Windows or root access.
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            exe = root / "bin/AIWorld.exe"
+            (root / "providers.toml").touch()
+            script = root / "lab/world-v5/53-scale/desktop.py"
+            self.assertIsNone(repo_resources(Path(root.anchor) / "Games/desktop.py", exe))
+            self.assertIsNone(repo_resources(root / "other/folder/53-scale/desktop.py", exe))
+            self.assertEqual(repo_resources(script, exe), root)
+            exe.parent.mkdir()
+            (exe.parent / "providers.toml").touch()
+            self.assertIsNone(repo_resources(script, exe))
+
+    def test_loader_record(self):
+        import json
+        from check_results import DATA, envelope
+        fixture = json.loads((DATA / "envelope.json").read_text())
+        envelope(fixture)
+        for change in (dict(checks=fixture["checks"][:1]), dict(starter_limit=3000),
+                       dict(journal=""), dict(ram_mib=5), dict(step_us=0)):
+            with self.assertRaises(RuntimeError):
+                envelope({**fixture, **change})
+
     def test_hooks_fail_closed(self):
         with TemporaryDirectory() as tmp:
             file = Path(tmp) / "source"
