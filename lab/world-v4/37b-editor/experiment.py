@@ -139,12 +139,12 @@ def jobs(app, phase):
         pairs=[(k,"C") for k in corpus() if k.startswith(("C","E","X"))]
     return [(k,a,payload_for(app,k,a)) for k,a in pairs]
 
-def run(job):
+def run(job, port=37381):
     key,arm,body=job
     row=dict(id=key,arm=arm,input_hash=digest(body))
     if body is None:
         return dict(row,local_rule=True)
-    url="http://127.0.0.1:37381/v1/chat/completions"
+    url=f"http://127.0.0.1:{port}/v1/chat/completions"
     req=Request(url,data=dump(body).encode(),headers={"Content-Type":"application/json"})
     t=perf_counter()
     try:
