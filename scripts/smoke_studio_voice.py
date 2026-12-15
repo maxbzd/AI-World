@@ -236,7 +236,10 @@ def browser_checks(app, server, page, shots):
         assert not page.evaluate("mic.open()") and len(server.seen) == n
 
     create.click()
-    expect(panel.locator(".studio-voice")).to_contain_text("выключена")
+    expect(panel.get_by_label("Распознавание речи")).to_have_value("local")
+    expect(panel.locator('option[value=deepgram]')).to_be_disabled()
+    expect(start(panel)).to_be_disabled()
+    expect(note(panel)).to_contain_text("Выберите установленный")
     area.fill("Мой начатый черновик")
     trigger("exit")
     expect(el(".st-bar [role=status]")).to_contain_text("на устройстве")
