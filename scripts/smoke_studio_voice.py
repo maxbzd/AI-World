@@ -230,13 +230,18 @@ def browser_checks(app, server, page, shots):
         start(root).click()
         expect(note(root)).to_contain_text("Идёт запись")
         assert page.evaluate("mic.open()") == 1
-        page.wait_for_timeout(320)
+        # A busy renderer may advance wall time before a single audio frame.
+        page.evaluate("mic.recordingStart=mic.ctx.currentTime")
+        page.wait_for_function("mic.ctx.currentTime-mic.recordingStart >= .32")
         root.locator("[data-voice=stop]").click()
         expect(send(root)).to_be_visible()
         assert not page.evaluate("mic.open()") and len(server.seen) == n
 
     create.click()
-    expect(panel.locator(".studio-voice")).to_contain_text("выключена")
+    expect(panel.get_by_label("Распознавание речи")).to_have_value("local")
+    expect(panel.locator('option[value=deepgram]')).to_be_disabled()
+    expect(start(panel)).to_be_disabled()
+    expect(note(panel)).to_contain_text("Выберите установленный")
     area.fill("Мой начатый черновик")
     trigger("exit")
     expect(el(".st-bar [role=status]")).to_contain_text("на устройстве")
