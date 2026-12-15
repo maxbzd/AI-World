@@ -185,7 +185,7 @@ fn measure(events: &[(SimTime, Event)]) -> Summary {
     result
 }
 
-fn trial(seed: u64, variant: Mode, swap: bool) {
+fn start_trial(seed: u64, variant: Mode, swap: bool) -> (Db, Sim) {
     let db = Db::new(seed, variant, swap);
     let mut s = db.open();
     let start = s.world.start;
@@ -200,6 +200,12 @@ fn trial(seed: u64, variant: Mode, swap: bool) {
     )
     .unwrap();
     assert_eq!(s.world.residents[&8].wage_minor, 0);
+    (db, s)
+}
+
+fn trial(seed: u64, variant: Mode, swap: bool) {
+    let (_db, mut s) = start_trial(seed, variant, swap);
+    let start = s.world.start;
     for days in [91, 730] {
         s.run_until(start.plus_days(days)).unwrap();
         let events = s.store.load_events().unwrap();
@@ -229,6 +235,7 @@ fn trial(seed: u64, variant: Mode, swap: bool) {
 fn paired_worlds() {
     let (first, n) = match std::env::var("AIWORLD_SERIES").as_deref() {
         Ok("test") => (17201, 12),
+        Ok("names") => return name_controls(),
         _ => (17101, 4),
     };
     for seed in first..first + n {
@@ -236,5 +243,120 @@ fn paired_worlds() {
             trial(seed, variant, false);
             trial(seed, variant, true);
         }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Step(SimTime, u32, String, bool);
+
+struct Run {
+    returns: u32,
+    steps: Vec<Step>,
+    first_tag: usize,
+    checked: usize,
+    proposed: usize,
+}
+
+fn observe(seed: u64, variant: Mode, swap: bool) -> Run {
+    let (_db, mut s) = start_trial(seed, variant, swap);
+    s.run_until(s.world.start.plus_days(91)).unwrap();
+    let events = s.store.load_events().unwrap();
+    let mut run = Run {
+        returns: measure(&events).returns,
+        steps: vec![],
+        first_tag: usize::MAX,
+        checked: 0,
+        proposed: 0,
+    };
+    let mut w = World::default();
+    for (t, event) in &events {
+        if let Event::ActionResolved {
+            id,
+            intent,
+            actions,
+        } = event
+        {
+            for a in actions {
+                if intent.contains(" · [личное #") {
+                    run.first_tag = run.first_tag.min(run.steps.len());
+                }
+                // Ignore prose, including all names in dialogue.
+                let kind = match &a.primitive {
+                    Primitive::Leisure { choice } => {
+                        format!("{}:{}", choice.activity, choice.subject)
+                    }
+                    Primitive::SpendTime { activity, .. } => format!("time:{activity:?}"),
+                    other => serde_json::to_value(other).unwrap()["kind"]
+                        .as_str()
+                        .unwrap()
+                        .to_string(),
+                };
+                run.steps.push(Step(*t, *id, kind, a.ok));
+                // Replay the same pre-action state and accepted leisure
+                // candidate twice. Only the name on the owner copy changes.
+                if variant == Mode::Off
+                    && !swap
+                    && *id <= 8
+                    && a.ok
+                    && matches!(a.primitive, Primitive::Leisure { .. })
+                {
+                    let r = &w.residents[id];
+                    let mut renamed = r.clone();
+                    renamed.name = w.residents[&(9 - *id)].name.clone();
+                    let selected = suggest(&w, r, *t, Mode::Focus, a);
+                    assert_eq!(selected, suggest(&w, &renamed, *t, Mode::Focus, a));
+                    run.checked += 1;
+                    run.proposed += usize::from(selected.is_some());
+                }
+            }
+        }
+        if variant == Mode::Off && !swap {
+            w.apply(*t, event);
+        }
+    }
+    run
+}
+
+fn name_controls() {
+    for seed in 17301..=17396 {
+        let mut counts = vec![];
+        let mut first = vec![];
+        let mut checks = 0;
+        let mut proposals = 0;
+        for mode in [Mode::Off, Mode::Focus] {
+            let a = observe(seed, mode, false);
+            let b = observe(seed, mode, true);
+            counts.extend([a.returns, b.returns]);
+            let n = a
+                .steps
+                .iter()
+                .zip(&b.steps)
+                .position(|(x, y)| x != y)
+                .unwrap_or_else(|| a.steps.len().min(b.steps.len()));
+            if seed == 17301 {
+                println!(
+                    "FIRST {mode:?} {} {:?} <> {:?}",
+                    n + 1,
+                    a.steps.get(n),
+                    b.steps.get(n)
+                );
+            }
+            let same = n == a.steps.len() && n == b.steps.len();
+            first.push(if same {
+                "same"
+            } else if n < a.first_tag.min(b.first_tag) {
+                "before"
+            } else if n == a.first_tag.min(b.first_tag) {
+                "tag"
+            } else {
+                "after"
+            });
+            checks += a.checked;
+            proposals += a.proposed;
+        }
+        println!(
+            "NAMES {seed} {} {} {} {} {} {} {checks} {proposals}",
+            counts[0], counts[1], counts[2], counts[3], first[0], first[1]
+        );
     }
 }
