@@ -75,3 +75,13 @@ assert.deepEqual(search(unusual,'№5 мастер'), []);
 assert.deepEqual(search(unusual,'5'), []);
 assert.equal(search(unusual,'constructor')[0]?.id, 9);
 console.log('numbered titles and malformed records OK');
+
+// Second review: final -ец/-ець loses its vowel in oblique forms.
+const trades = rowsOf({ residents: [
+  person(1, 'Молния', 'Кравець'), person(2,'Ян', 'Ловец снов'),
+  person(3, 'Эльза', 'Продавец цветов'), person(4, 'Илья', 'Спец'),
+] });
+for (const [q,id] of [['кравця',1],['ловца снов',2],['продавцом цветов',3],['спца',null]]) {
+  assert.equal(search(trades,q)[0]?.id ?? null,id,q);
+}
+console.log('terminal -ец/-ець regressions OK');

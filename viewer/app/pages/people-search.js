@@ -11,7 +11,11 @@ const endings = /(?:иями|ями|ами|ого|его|ому|ему|ими|ы
 // Limited inflections, not an inference about the resident's work. A short
 // common root is not a match (e.g. "мир" is not the occupation "миротворец").
 function token(word) {
-  const stem = /^[а-яіїєґ]+$/u.test(word) ? word.replace(endings, '') : word;
+  // Даритель → дарителя; продавец → продавца, кравець → кравця.
+  // Only drop е before terminal ц after a consonant. No arbitrary inner edits.
+  const stem = /^[а-яіїєґ]+$/u.test(word)
+    ? word.replace(endings, '').replace(/([бвгґджзклмнпрстфхцчшщ])ец$/u, '$1ц')
+    : word;
   return { word, stem: stem.length >= 4 ? stem : word, phonetic: norm(word) };
 }
 
