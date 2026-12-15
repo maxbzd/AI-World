@@ -1,0 +1,124 @@
+{
+  "release": "Desktop R2.2",
+  "scope": "Linux source build and native desktop smoke; not a Windows binary or full game audit.",
+  "source": "baf7050efa3c7a346de0c929912dfc392110dcfe",
+  "verified_design_inputs": "2d44c90cf6ba8ef201b500412274c23342ecc52f",
+  "sha256": {
+    "desktop_r2_patch": "b7f20b0c9e01a5d0dff27311d77fdf6a56a29d06aa4126420f9c6541ac6a55d4",
+    "desktop_r21_patch": "760d91048bbd096f53c5a7cc00736cb8c3e0f5502324266c8b97078380b5b480",
+    "before_r21": "41c33878544764c2cfaea58a34159656bdb28d83aebdf3137ee345363227f404",
+    "desktop_r22_patch": "1091f538d4daaa16e4e56049408bd2922f6d7c2a7932d65bb3ead31ac28573ba",
+    "after_r22": "cf02e9a2b96259537df0b5815049596154de4aba592ac06fdfb2a1298207ee53",
+    "play_sh": "e38453761fde44d1b001804611e3ac9963e7fcd415735cd37624610af3670ffe",
+    "check_py": "0ae010090672f1ee7e19429daeca269f6e9148141a176f80190a5ee3ffec41dd"
+  },
+  "r22_concatenated_in_order": [
+    {
+      "layer": "viewer/filters",
+      "sha256": "54918febeb5868388abe84ae32cf433d3dbe588adca29355d3105877c7b40180",
+      "files": 4
+    },
+    {
+      "layer": "viewer/preferences",
+      "sha256": "4885b7c7d61ab0fa6e4db30f0dda8cd6321b6bf81fba0c6bab9d81bf760b7453",
+      "files": 2
+    },
+    {
+      "layer": "prelaunch/dialog",
+      "sha256": "f026eff7b641eb077e0acb6541a282126f750669b4b32aed3a8e6e6a8d48e791",
+      "files": 1
+    }
+  ],
+  "build": {
+    "system": "Linux x86_64",
+    "rustc": "1.100.1",
+    "cargo": "1.100.1",
+    "python": "3.12.16",
+    "profile": "dev, locked, cached dependencies",
+    "invocation": "bash play.sh --build-only, then check.py with copied start.sh, no auto-open",
+    "files_staged": 5663,
+    "manifests_in_order": [
+      46,
+      49,
+      50,
+      51
+    ],
+    "altered_patch_refused_before_build": true
+  },
+  "rollback": {
+    "r22_to_r21": 50,
+    "preferences_css_absent_after_rollback": true,
+    "r22_reapplied": 51,
+    "full_reverse_to_baf7050_byte_identical": true,
+    "compared_paths": [
+      "app/ui/",
+      "viewer/app/",
+      "viewer/index.html",
+      "viewer/kyiv.html",
+      "viewer/kyiv/main.js"
+    ]
+  },
+  "smoke": {
+    "chromium": "158.0.8127.0",
+    "headless": true,
+    "gpu": false,
+    "mode": "mock",
+    "keys": 0,
+    "seed": 2052,
+    "residents": 125,
+    "days_before_checks": 7,
+    "staged_sha256_matches": 51,
+    "native_http_sha256_matches": 51,
+    "viewports": [
+      {
+        "size": "1366x768",
+        "motion": "system default",
+        "pass": true
+      },
+      {
+        "size": "1024x576",
+        "motion": "reduce",
+        "pass": true
+      },
+      {
+        "size": "1920x1080",
+        "motion": "system default",
+        "pass": true
+      }
+    ],
+    "cancel_with_tab_enter_and_return_focus": [
+      "rename",
+      "duplicate",
+      "fork"
+    ],
+    "filters_before": [
+      "dead",
+      "seek",
+      "delisted",
+      "cash",
+      "3"
+    ],
+    "filters_after": [
+      "all",
+      "open",
+      "open",
+      "net_worth",
+      "1"
+    ],
+    "preview_rows": [
+      3,
+      5
+    ],
+    "compact_and_motion_survived_reload": true,
+    "world_and_world_list_unchanged_after_setup": true,
+    "unexpected_ui_writes": 0,
+    "page_errors": 0
+  },
+  "not_tested": [
+    "Windows",
+    "desktop browser auto-open",
+    "hardware graphics",
+    "real provider requests",
+    "personal saves"
+  ]
+}
