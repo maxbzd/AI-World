@@ -29,11 +29,11 @@ function summary(card) {
     if (has('reviewed')) lines.push('Проведена проверка. Сама по себе она не подтверждает выводы.');
     if (has('adopted')) {
       const verb=plural(card.adopters,'применил','применили','применили');
-      lines.push(`Разработку ${verb} ${count(card.adopters,'житель','жителя','жителей')}.`);
+      lines.push(`Идею ${verb} ${count(card.adopters,'житель','жителя','жителей')}.`);
       if (card.skill) {
         const {up,down,measured}=card.skill;
-        lines.push(`Из ${nf(measured)} участников с замером навык вырос у ${nf(up)}`+
-          (down?`, снизился у ${nf(down)}.`:'.'));
+        lines.push(`Рост навыка зафиксирован в ${count(up,'случае','случаях','случаях')} из ${nf(measured)}.`);
+        if (down) lines.push(`Снижение отмечено в ${count(down,'случае','случаях','случаях')}.`);
       }
     }
     if (has('workshop')) lines.push('По работе открыли практикум.');
@@ -58,7 +58,7 @@ function summary(card) {
     for (const s of changes) lines.push(s.fact==='profit' ?
       'Вместо убытка в предыдущем отчёте компания показала прибыль.' :
       'Вместо прибыли в предыдущем отчёте компания показала убыток.');
-    if (card.paid) lines.push(`Зарплату получили: ${count(card.paid,'человек','человека','человек')}.`);
+    if (card.paid) lines.push(`Зарплату ${plural(card.paid,'получил','получили','получили')} ${count(card.paid,'сотрудник','сотрудника','сотрудников')}.`);
     if (has('closed')) lines.push('Компания закрылась.');
     if (changes.length && (has('price')||has('product'))) lines.push('Причина смены результата неизвестна.');
     label = has('closed')?'Закрытие':changes.length?'Смена результата':has('product')?'Новый товар':
