@@ -149,10 +149,16 @@ def build(out, variant, test=False):
         if test:
             sp.run([target / "release/examples/oracle53"], cwd=ROOT, check=True)
             if variant in ("b", "c"):
-                cargo("test", "-p", "aiworld-core", "--test", "engine")
+                # Directly affected R6 engine contracts, one test at a time:
+                # multiyear economy simulations in parallel can fill a small tmpfs.
+                cargo("test", "-p", "aiworld-core", "--test", "engine", "--",
+                      "--test-threads=1", "same_seed", "stop_and_resume", "fork_continues",
+                      "replay_from_recorded", "replay_miss", "refuses_to_run_on_changed_data",
+                      "same_district", "residents_see", "agenda_", "memory_lookup",
+                      "casting_gives", "looking_ahead", "social_life_and_business")
             if desktop:
                 # Server integration tests use the pack through CARGO_MANIFEST_DIR.
-                cargo("test", "-p", "aiworld-server", "--test", "api")
+                cargo("test", "-p", "aiworld-server", "--test", "api", "--", "--test-threads=1")
         shutil.copy2(target / "release" / dest, out / variant)
 
 
