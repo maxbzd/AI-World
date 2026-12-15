@@ -150,7 +150,9 @@ def run(args):
         with args.fills.open("x", encoding="utf-8") as out:
             for r in fills.values():
                 print(canonical(r), file=out)
-    print(len(result), "пар A/B,", len(fills), "дополнительных запросов, исходный состав сохранён")
+    created = sum(r["id"].startswith("C") for r in result)
+    print(created, "созданий A/B,", len(result)-created, "правок,", len(fills),
+          "дополнительных запросов, исходный состав сохранён")
 
 
 if __name__ == "__main__":

@@ -256,3 +256,22 @@ class Archives(unittest.TestCase):
             for slot, m in zip("AB", sides(seed, record["id"])):
                 self.assertEqual(raw[m, record["id"]].get("text", ""), record[slot])
             self.assertNotIn(":repeat", record["id"])
+
+    def test_ui_is_not_the_server(self):
+        from metrics import ui_stats
+        checks = read_rows(DATA / "ui.jsonl")
+        totals = ui_stats(self.verdicts, checks)
+        for r in totals.values():
+            self.assertEqual(r["server"], r["visible"] + len(r["no_op"]))
+            self.assertEqual(r["visible"], r["correct"] + len(r["wrong"]))
+        with self.assertRaises(ValueError):
+            ui_stats(self.verdicts, checks[:-1])
+        with self.assertRaises(ValueError):
+            ui_stats(self.verdicts, [dict(checks[0], visible=["intruder"])] + checks[1:])
+
+    def test_selected_examples(self):
+        sheet = list(ballot(self.rows, read_seed(), read_input()))
+        shown = read_rows(DATA / "examples.jsonl")
+        selected = {p["id"] for p in shown}
+        self.assertEqual({k[0] for k in selected}, {"E", "L", "D", "I", "P"})
+        self.assertEqual(shown, [r for r in sheet if r["id"] in selected])

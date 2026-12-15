@@ -3,7 +3,7 @@ import json
 from collections import Counter
 
 from blind import DATA, RISKS, TRAITS, observations, read_input
-from cases import corpus
+from cases import SYSTEM, corpus
 from collect import MODELS, REPEAT, digest
 from guard import impact
 from replay import check_record, index, key, read_rows
@@ -173,10 +173,62 @@ def edits(verdicts):
     return out
 
 
+def ui_stats(verdicts, checks):
+    """Count displayed diffs separately from the Rust transport's nonempty maps."""
+    inputs = read_input()
+    cases = corpus()
+    observed = index(checks)
+    expected = {key(v): v["direct"]["changes"] for v in verdicts
+                if v["id"][0] == "E" and v["direct"]["status"] == 200 and v["direct"]["changes"]}
+    if set(observed) != set(expected):
+        raise ValueError("Не все ответы проверены в интерфейсе")
+    out = {m: dict(server=0, visible=0, correct=0, wrong=[], no_op=[]) for m in MODELS}
+    for (m, code), patch in expected.items():
+        check = observed[m, code]
+        case = cases[code.split(":")[0]]
+        before = inputs[case["family"]]
+        keys = sorted(k for k, v in patch.items() if not same(get(before, k), v))
+        if check.get("source") != "ui_replay" or check["visible"] != keys:
+            raise ValueError("Интерфейс не совпал с ожидаемой разницей")
+        if ":" in code:
+            continue
+        tally = out[m]
+        tally["server"] += 1
+        if not keys:
+            tally["no_op"].append(code)
+        else:
+            tally["visible"] += 1
+            if same(patch, case["want"]):
+                tally["correct"] += 1
+            else:
+                tally["wrong"].append(code)
+    return out
+
+
+def echoes(rows):
+    # Exploratory diagnostic. A valid shape may repeat the schema's literal labels.
+    prompt = SYSTEM["life"]
+    schema = json.loads(prompt[prompt.index("{"):prompt.rindex("}")+1])
+    answer = {}
+    for m in MODELS:
+        batch = [r for r in rows if r["model"] == m and r["id"][0] == "L" and ":" not in r["id"]]
+        parsed = {r["id"]: strict(r["text"]) for r in batch if layer(r) == "decoded"}
+        exact = [k for k, obj in parsed.items() if same(obj, schema)]
+        fields = {name: sum(v.get(name) == template for v in parsed.values())
+                  for name, template in schema.items()}
+        same_pairs = [k.split(".")[0] for k in parsed if k.endswith(".free")
+                      and same(parsed[k], parsed.get(k.replace(".free", ".chosen")))]
+        answer[m] = dict(n=len(batch), decoded=len(parsed), full_echo=exact,
+                         distinct_json=len({digest(v) for v in parsed.values()}),
+                         echo_by_key=fields, identical_free_chosen=same_pairs)
+    return answer
+
+
 def compile_report():
     rows = read_rows(DATA / "local.jsonl")
     fills = read_rows(DATA / "fills.jsonl")
     verdicts = read_rows(DATA / "desktop.jsonl")
+    screens = read_rows(DATA / "ui.jsonl")
     preflight = read_rows(DATA / "preflight.jsonl")
     first = index(rows)
     preflight_records = []
@@ -197,6 +249,7 @@ def compile_report():
     return dict(local_pairs_sha=digest(rows), desktop_sha=digest(verdicts), blind_sha=sheet,
                 probes=dict(n=len(controls), calls=sum(r[-1] for r in controls)),
                 controls_sha=digest(controls), exploratory_age_checks=impact(verdicts),
+                ui=ui_stats(verdicts, screens), life_echo=echoes(rows),
                 primary=technical(primary), with_repeats=technical(records),
                 all_calls=accounts(preflight + rows + fills),
                 create_direct_including_restart_and_repeats=starts, restarts=accounts(preflight),
