@@ -145,6 +145,12 @@ fn main() -> Result<()> {
         brain(Some(trace.clone())),
     )?;
     let (birth, first) = snapshot(&common, 0)?;
+    let roster: Vec<_> = first
+        .iter()
+        .filter(|(_, e)| matches!(e, Event::Born { .. }))
+        .collect();
+    ensure!(roster.len() == 16);
+    let roster_hash = format!("{:016x}", fnv1a(&serde_json::to_vec(&roster)?));
     common.run_until(SimTime(40 * WEEK))?;
     let (prefix, events) = snapshot(&common, 40)?;
     let facts = timed(&mut verify, || {
@@ -178,6 +184,12 @@ fn main() -> Result<()> {
     let (birth2, initial) = snapshot(&original, 0)?;
     equal(&first, &initial)?;
     ensure!(birth == birth2);
+    original.run_until(SimTime(40 * WEEK))?;
+    let (stock40, matched) = snapshot(&original, 40)?;
+    let at40 = timed(&mut verify, || {
+        evidence::fold(&matched, original.world.digest(), true)
+    })?;
+    drop(matched);
     original.run_until(SimTime(52 * WEEK))?;
     let (baseline, history) = snapshot(&original, 52)?;
     let reference = timed(&mut verify, || {
@@ -188,7 +200,7 @@ fn main() -> Result<()> {
     let result = json!({"seed":seed,"pack":format!("{PACK:016x}"),"birth":birth,
         "prefix":prefix,"local":*audit,"facts":facts,
         "integrity_no_sharing":{"cuts":cuts,"calls":ca},
-        "stock52":baseline,"stock_facts":reference});
+        "roster_hash":roster_hash, "stock40":stock40,"stock40_facts":at40,"stock52":baseline,"stock_facts":reference});
     println!("{}", serde_json::to_string(&result)?);
     Ok(())
 }

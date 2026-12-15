@@ -44,6 +44,7 @@ pub struct Native {
     refused: usize,
     derived_choices: usize,
     confirmed_follows: usize,
+    refused_follows: usize,
     first: Option<Follow>,
     first_paid: Option<Follow>,
     #[serde(skip)]
@@ -163,17 +164,22 @@ impl Native {
                                 "duplicate Use at {seq}"
                             );
                         }
-                        Primitive::Follow { who } if a.ok => {
+                        Primitive::Follow { who } => {
                             let Some((decision, decision_at, source, text)) =
-                                self.pending.remove(id)
+                                self.pending.get(id).cloned()
                             else {
                                 continue;
                             };
                             let u = &self.uses[&(*id, source)];
-                            if &text != intent
-                                || *who != u.owner
-                                || w.residents[id].following.contains(who)
-                            {
+                            if &text != intent || *who != u.owner {
+                                continue;
+                            }
+                            self.pending.remove(id);
+                            if !a.ok {
+                                self.refused_follows += 1;
+                                continue;
+                            }
+                            if w.residents[id].following.contains(who) {
                                 continue;
                             }
                             ensure!(a.effects.iter().any(|(i, d)| i == id
@@ -211,5 +217,42 @@ impl Native {
             ensure!(w.residents[&f.used.actor].following.contains(&f.used.owner));
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use aiworld_core::model::ResolvedAction;
+    #[test]
+    fn unrelated_follow_does_not_consume_the_source_decision() {
+        let w = crate::tests::initial().world;
+        let mut n = Native::default();
+        let used = Use {
+            seq: 20,
+            at: 5,
+            actor: 2,
+            source: 4,
+            owner: 1,
+            minute_cost: 60,
+            fee_minor: 0,
+            credits: vec![(1, 0)],
+            visible: true,
+        };
+        n.uses.insert((2, 4), used);
+        n.pending.insert(2, (21, 10085, 4, "source".into()));
+        for (seq, who, intent) in [(22, 3, "ordinary"), (23, 1, "source")] {
+            let mut a = ResolvedAction::new(Primitive::Follow { who });
+            a.ok = true;
+            a.effects.push((2, Delta::Follow { target: who }));
+            let e = Event::ActionResolved {
+                id: 2,
+                intent: intent.into(),
+                actions: vec![a],
+            };
+            n.observe(seq, SimTime(10090), &e, &w).unwrap();
+        }
+        assert_eq!(n.confirmed_follows, 1);
+        assert_eq!(n.first.unwrap().seq, 23);
     }
 }

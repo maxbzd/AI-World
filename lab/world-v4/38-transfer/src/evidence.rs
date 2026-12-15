@@ -72,7 +72,7 @@ pub struct Facts {
     search_from_none: usize,
     pass_gain_minor_points: i64,
     overtime_before_pass: usize,
-    open_dependency_examples: Vec<Value>,
+    observed_edges: Vec<Value>,
     lost: BTreeMap<&'static str, usize>,
     causes: [usize; 5],
     dependencies: usize,
@@ -117,13 +117,13 @@ impl Facts {
         &mut self,
         event: (usize, usize),
         t: SimTime,
-        id: u32,
         r: &Resident,
         a: &ResolvedAction,
         mem: &mut Personal,
         gym: bool,
     ) -> Option<[Step; 2]> {
         let (seq, position) = event;
+        let id = r.id;
         let delta = a.cash_delta_for(id);
         let step = |op| Step {
             seq,
@@ -204,6 +204,7 @@ impl Facts {
                     if let Some(p) = &mem.current
                         && !p.hit
                         && p.goal.metric == Metric::Fitness
+                        && t >= p.goal.since
                         && t <= p.goal.due
                         && t.0 <= 36 * WEEK
                     {
@@ -335,7 +336,7 @@ pub fn fold(log: &[(SimTime, Event)], digest: u64, prefix: bool) -> Result<Facts
                 let before = &w.residents[&id];
                 let mut edge_here = None;
                 if let Some(chain) =
-                    f.step((seq, position), t, id, r, a, mem, before.has_active(GYM, t))
+                    f.step((seq, position), t, r, a, mem, before.has_active(GYM, t))
                 {
                     f.dependencies += 1;
                     mem.known.insert(chain.map(|s| s.op));
@@ -364,8 +365,8 @@ pub fn fold(log: &[(SimTime, Event)], digest: u64, prefix: bool) -> Result<Facts
                     if let Some(why) = why {
                         *f.lost.entry(why).or_default() += 1;
                     }
-                    if f.open_dependency_examples.is_empty() {
-                        f.open_dependency_examples.push(json!({"actor":id,"steps":chain,"reason":why,
+                    {
+                        f.observed_edges.push(json!({"actor":id,"steps":chain,"reason":why,
                             "goal":mem.current.as_ref().map(|p|(p.seq,p.goal.metric,p.goal.target,p.goal.due,p.hit))}));
                     }
                 }
@@ -548,5 +549,8 @@ pub fn fold(log: &[(SimTime, Event)], digest: u64, prefix: bool) -> Result<Facts
     if prefix {
         f.select(&w, &people, &links);
     }
+    ensure!(f.dependencies == f.dependencies_on_goal + f.lost.values().sum::<usize>());
+    ensure!(f.hit_by36.iter().sum::<usize>() == f.causes.iter().sum::<usize>());
+    ensure!(f.with_chain == f.no_consent + f.invisible + f.duplicates_or_full + f.receipts);
     Ok(f)
 }

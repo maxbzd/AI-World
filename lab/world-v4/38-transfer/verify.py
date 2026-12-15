@@ -26,6 +26,11 @@ def require(ok, reason):
 def build():
     args = ["--locked", "--release"]
     subprocess.run(["cargo", "test", *args], cwd=ROOT, check=True)
+    subprocess.run(
+        ["cargo", "test", *args, "-p", "aiworld-core", "--test", "initiatives",
+         "--test", "initiative_integration", "--test", "discovery", "--test", "intent_planner"],
+        cwd=ROOT, check=True,
+    )
     subprocess.run(["cargo", "build", *args], cwd=ROOT, check=True)
     metadata = subprocess.check_output(
         ["cargo", "metadata", "--locked", "--format-version", "1", "--no-deps"], cwd=ROOT
@@ -65,7 +70,7 @@ def one(executable: Path, seed: int):
 
 def gate(rows):
     require([w["seed"] for w in rows] == list(SEEDS), "missing, shuffled or changed debug seeds")
-    require(len({w["birth"]["digest"] for w in rows}) == len(SEEDS), "duplicate world")
+    require(len({w["roster_hash"] for w in rows}) == len(SEEDS), "duplicate world")
     eligible = [w["facts"] for w in rows if w["facts"]["pair"]]
     recovered = sum(p["equivalent_at"] is not None for p in eligible)
     if len(eligible) < 2:
@@ -90,9 +95,13 @@ def main():
         require(sum(v["cpu_s"] for v in costs) < 8*3600, "CPU budget")
     decision = gate(rows)
     print(decision)
+    print("world-level uncertainty, not an independent random sample:")
+    if decision["eligible_worlds"] == 0:
+        print(f"0/8; 95% two-sided binomial reference upper {1 - 0.025**(1/len(rows)):.4f}")
     for key in ("cpu_ms_per_week", "peak_kib", "temporary_bytes", "open_ms", "verify_ms"):
         values = [c[key] for c in costs]
         print(f"{key}: median {statistics.median(values):.3f}, max {max(values):.3f}")
+    print("World-process CPU (s):", round(sum(c["cpu_s"] for c in costs), 4))
     data = "".join(json.dumps(w, sort_keys=True, separators=(",", ":")) + "\n" for w in rows)
     if args.record:
         args.record.mkdir()

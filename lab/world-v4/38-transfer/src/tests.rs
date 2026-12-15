@@ -165,7 +165,7 @@ fn independent_composition_counts_every_slot_and_respects_direction() {
     assert_eq!(search(&v, CAP).choice, None);
 }
 
-fn initial() -> Sim {
+pub(super) fn initial() -> Sim {
     Sim::create(Path::new(":memory:"), pack().unwrap(), 38, 16, stock()).unwrap()
 }
 fn resolution(id: u32, primitive: Primitive, effects: Vec<(u32, Delta)>) -> Event {
@@ -398,4 +398,71 @@ fn real_paid_adoption_is_balanced_not_charged_twice_and_requires_live_payees() {
     assert!(ideas::resolve(&w, user, now.plus_days(2), 14100, &request).is_err());
     assert_eq!(w.residents[&user].cash_minor, 14100);
     assert_eq!(w.initiatives.items[&1].card.users, 1);
+}
+
+#[test]
+fn same_intent_purchase_does_not_grant_a_premature_training_bonus() {
+    use crate::search::GYM;
+    use aiworld_core::model::Tier;
+    let mut s = initial();
+    let id = s
+        .world
+        .alive_ids()
+        .into_iter()
+        .find(|i| s.world.residents[i].age(SimTime(0)) >= 18)
+        .unwrap();
+    let r = s.world.residents.get_mut(&id).unwrap();
+    r.cash_minor = 100_000_000;
+    r.body.energy = 100.;
+    r.body.fitness = 30.;
+    r.items.clear();
+    let buy = Primitive::Buy {
+        category: GYM.into(),
+        tier: Tier::Budget,
+        seller: None,
+    };
+    let train = Primitive::SpendTime {
+        activity: Activity::Exercise,
+        minutes: 60,
+    };
+    let both = s
+        .act_now(id, "fixture", vec![buy, train.clone()], SimTime(0))
+        .unwrap();
+    assert!(both.iter().all(|a| a.ok));
+    let gain = |a: &ResolvedAction| {
+        a.effects
+            .iter()
+            .find_map(|(_, d)| match d {
+                Delta::Stat {
+                    stat: Stat::Fitness,
+                    d,
+                } => Some(*d),
+                _ => None,
+            })
+            .unwrap()
+    };
+    assert!(gain(&both[0]) > 0.);
+    assert_eq!(gain(&both[1]), 0.4);
+    let later = s.act_now(id, "fixture", vec![train], SimTime(60)).unwrap();
+    assert_eq!(gain(&later[0]), 1.2);
+}
+
+#[test]
+fn future_event_at_a_cut_is_an_error_not_a_filtered_observation() {
+    let mut s = initial();
+    s.act_now(1, "fixture", vec![Primitive::Noop], SimTime(1))
+        .unwrap();
+    let err = snapshot(&s, 0).unwrap_err();
+    assert!(err.to_string().contains("unfinished cut"));
+}
+
+#[test]
+fn identical_action_with_different_intent_fails_log_check() {
+    let x = synthetic(true, false);
+    let mut y = x.clone();
+    let Event::ActionResolved { intent, .. } = &mut y.last_mut().unwrap().1 else {
+        unreachable!()
+    };
+    intent.push('!');
+    assert!(equal(&x, &y).is_err());
 }
