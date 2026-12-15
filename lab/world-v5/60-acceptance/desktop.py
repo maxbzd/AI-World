@@ -84,7 +84,9 @@ def launch(exe, root, path):
     check((root / "providers.toml").is_file() and (root / "viewer").is_dir(),
           "supply the build's own assets directory")
     path.mkdir(exist_ok=True)
-    (path / "settings.json").write_text('{"mode":"mock","check_updates":false}')
+    settings = path / "settings.json"
+    if not settings.exists():
+        settings.write_text('{"mode":"mock","check_updates":false}')
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]

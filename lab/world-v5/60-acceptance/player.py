@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 
 from desktop import cents, check
 from editor import EDITOR, modern, verified_write
-from evidence import delta, exact_edit, news_sources, observe, SKIP
+from evidence import delta, exact_edit, news_sources, observe, retry_safe, SKIP
 
 NAME = "Алла Гай"
 TITLE = "Мастер звуковых прогулок"
@@ -368,10 +368,14 @@ class Player:
                 self.review()
                 self.shot("14-retry")
                 result["warning"] = el(".gw-review").inner_text()[:350]
-                self.submit(key, second)
+                with self.page.expect_response("**" + path) as replay:
+                    self.confirm_button().click()
+                http = replay.value.status
+                check(len(self.writes) == 2, "retry not sent exactly once")
                 final = observe(self.app, key)
-                self.report.verdict("retry.idempotent", second == final,
-                                    same_request=self.writes[-1] == self.writes[-2],
+                safe = retry_safe(*self.writes, http, second, final)
+                self.report.verdict("retry.idempotent", safe, http=http,
+                                    same_request=self.writes[0] == self.writes[1],
                                     cents_added=final["cash"] - first["cash"],
                                     events_added=final["events"] - first["events"])
             else:

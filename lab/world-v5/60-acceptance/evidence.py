@@ -104,9 +104,18 @@ def observe(client, key, hero=1):
         "partner": (d["love"]["partner"] or {}).get("id"), "family": hash_of(d["family"]),
         "ties": hash_of(r["relations"]), "since": d["education"]["job_since"],
         "others": hash_of([x for x in w["residents"] if x["id"] != hero]),
+        "personal": hash_of({k: r[k] for k in
+                             ("alive", "sex", "district", "citizenship", "lifestyle", "body",
+                              "traits", "skill", "followers", "following", "owns_businesses")}),
         "time": w["now_minutes"], "digest": w["digest"], "events": len(rows),
         "log": hash_of(rows),
     }
+
+
+def retry_safe(first_body, second_body, status, committed, final):
+    # A successful idempotent acknowledgement or a stale-revision conflict
+    # can both be safe. No second event is expected in either case.
+    return first_body == second_body and status in (200, 409) and committed == final
 
 
 def exact_edit(before, after, wage):

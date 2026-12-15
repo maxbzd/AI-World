@@ -12,7 +12,7 @@ import run
 from desktop import cents, hash_of
 from editor import changes_for, verified_write
 from evidence import (FAIL, PASS, ABSENT, SKIP, Record, activity, compare, exact_edit,
-                      exit_code, news_sources, payroll, unique_payments)
+                      exit_code, news_sources, payroll, retry_safe, unique_payments)
 from trials import first_sequence
 
 OP = {"op": "set_job", "profession": "Акустик", "wage_uah": 12345.67}
@@ -79,6 +79,14 @@ class Observer(unittest.TestCase):
         app.events.side_effect = {"copy": PREFIX + [entry(op=op)], "prior": []}.__getitem__
         with self.assertRaises(AssertionError):
             verified_write(app, "copy", BEFORE, draft, reply)
+
+    def test_replay_need_not_append_an_event(self):
+        for code in (200, 409):
+            self.assertTrue(retry_safe(OP, OP, code, BEFORE, BEFORE))
+            self.assertFalse(retry_safe(OP, OP, code, BEFORE, dict(BEFORE, events=2)))
+            self.assertFalse(retry_safe(OP, OP, code, BEFORE, dict(BEFORE, cash=91)))
+            self.assertFalse(retry_safe(OP, {}, code, BEFORE, BEFORE))
+        self.assertFalse(retry_safe(OP, OP, 500, BEFORE, BEFORE))
 
     def test_single_change(self):
         self.assertEqual(changes_for(BEFORE, "Инженер", 1111111), {"profession": "Инженер"})

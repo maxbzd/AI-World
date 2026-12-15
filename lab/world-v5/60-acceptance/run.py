@@ -57,6 +57,8 @@ def identify(app, args, record):
         check(re.fullmatch("[0-9a-f]{40}", args.sha) and st["commit"] == args.sha,
               "embedded commit differs from expected SHA (compile with AIWORLD_COMMIT)")
         check(st["version"] == args.version, "unexpected version")
+        if args.windows_package:
+            check(st["preview"], "not a Windows Preview candidate")
         check(not st["n_worlds"], "non-empty data directory")
         menu = "menu" if (args.root / "menu").is_dir() else "app/ui"
         row["assets"] = {}
