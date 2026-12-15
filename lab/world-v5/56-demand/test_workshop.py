@@ -80,6 +80,14 @@ class Artificial(unittest.TestCase):
         self.assertEqual(direct.delivery, b.delivery)
         self.assertGreater(direct.net, b.net)
 
+    def test_same_method_from_another_invoice_is_not_the_source(self):
+        a, runs = demonstration()
+        source2 = tender(replace(a.signed.need, key="duplicate"), a.signed.pool)
+        another = play(source2, a.start, a.ranking)
+        self.assertEqual(another.trials, a.trials)
+        with self.assertRaises(ValueError):
+            validate(runs["shown"], another)
+
     def test_no_credit_for_early_same_client_or_same_task(self):
         a, runs = demonstration()
         b = runs["shown"]

@@ -10,6 +10,7 @@
         "gross_minor": 20000,
         "need": "courier",
         "net_minor": 19880,
+        "origin": null,
         "other_bidder_min": 10,
         "ranking": [
           "last_job",
@@ -56,6 +57,7 @@
         "gross_minor": 0,
         "need": "courier",
         "net_minor": -480,
+        "origin": "815dc385bb3400a58a51db48fcf56c5874040b5a9efbce28e3684d1386fb5981",
         "other_bidder_min": 10,
         "ranking": [
           "last_job",
@@ -93,6 +95,7 @@
         "gross_minor": 0,
         "need": "courier",
         "net_minor": -480,
+        "origin": "815dc385bb3400a58a51db48fcf56c5874040b5a9efbce28e3684d1386fb5981",
         "other_bidder_min": 10,
         "ranking": [
           "last_job",
@@ -130,6 +133,7 @@
         "gross_minor": 0,
         "need": "courier",
         "net_minor": -480,
+        "origin": null,
         "other_bidder_min": 10,
         "ranking": [
           "last_job",
@@ -168,6 +172,7 @@
         "gross_minor": 20000,
         "need": "courier",
         "net_minor": 19760,
+        "origin": "815dc385bb3400a58a51db48fcf56c5874040b5a9efbce28e3684d1386fb5981",
         "other_bidder_min": 10,
         "ranking": [
           "last_job",
@@ -214,6 +219,7 @@
         "gross_minor": 0,
         "need": "courier",
         "net_minor": -480,
+        "origin": "815dc385bb3400a58a51db48fcf56c5874040b5a9efbce28e3684d1386fb5981",
         "other_bidder_min": 10,
         "ranking": [
           "last_job",
@@ -286,6 +292,7 @@
         "gross_minor": 0,
         "need": "impossible",
         "net_minor": -480,
+        "origin": null,
         "other_bidder_min": 10,
         "ranking": [
           "last_job",
@@ -324,6 +331,7 @@
         "gross_minor": 0,
         "need": "lost_deadline",
         "net_minor": -120,
+        "origin": null,
         "other_bidder_min": 10,
         "ranking": [
           "last_job",
@@ -359,6 +367,7 @@
         "gross_minor": 20000,
         "need": "clip2",
         "net_minor": 19880,
+        "origin": null,
         "other_bidder_min": 10,
         "ranking": [
           "last_job",
@@ -405,6 +414,7 @@
         "gross_minor": 20000,
         "need": "clip9",
         "net_minor": 19880,
+        "origin": null,
         "other_bidder_min": 10,
         "ranking": [
           "last_job",
@@ -451,6 +461,7 @@
         "gross_minor": 20000,
         "need": "clip19",
         "net_minor": 19880,
+        "origin": null,
         "other_bidder_min": 10,
         "ranking": [
           "last_job",
@@ -498,6 +509,7 @@
       "gross_minor": 12000,
       "need": "repair",
       "net_minor": 11520,
+      "origin": null,
       "other_bidder_min": 0,
       "ranking": [
         "scarce",

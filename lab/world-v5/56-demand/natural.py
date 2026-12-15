@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 from collections import Counter, defaultdict
+from copy import deepcopy
 from dataclasses import dataclass
 import json
 import re
@@ -121,7 +122,7 @@ class Deal:
 
 
 def is_repeat(first, job):
-    return (first.paid is not None and first.paid.before(job.offer)
+    return (first.paid is not None and first.paid.before(job.offer) and first.brief == job.brief
             and (first.buyer, first.worker, first.family) == (job.buyer, job.worker, job.family))
 
 
@@ -246,16 +247,24 @@ class Audit:
             require(i in self.cards and p["id"] == i and
                     all(card[k] == self.cards[i][k] for k in ("owner", "created", "field", "need")),
                     "unknown or changed initiative")
-        self.cards[i] = card
+        self.cards[i] = card.copy()
 
     def end(self):
-        c = self.count
-        for name in (*ORDER_OPS, "paid_late_delivery", "paid_late_review",
+        c = self.count.copy()
+        examples = deepcopy(self.examples)
+        for name in (*ORDER_OPS, "active_job", "buyer_ever_worker", "buyer_then_worker",
+                     "client_min", "worker_min", "clock_consistent", "receipts_minor",
+                     "offer_after_topic", "offer_linked_need", "preexisting_job", "third_party",
+                     "unpaid_worker_min", "uses", "paid_uses", "use_fees_minor",
+                     "own_active_at_use", "own_before_source", "proposals", "paid_late_delivery", "paid_late_review",
                      "paid_within_both", "repeat_same_text", "deaths", "unpaid_offered", "unpaid_expired", "unpaid_working",
                      "unpaid_cancelled", "unpaid_delivered", "unpaid_bereaved", "repeat_offer",
                      "repeat_paid", "cancel_by_client", "cancel_by_worker", "different_job",
                      "different_topic", "attempted", "client_decision", "delivered_unpaid"):
             c[name] += 0
+        for family in (*FAMILIES, "other"):
+            for name in ("problem", "solo", "stopped"):
+                c[f"{name}_{family}"] += 0
         for card in self.cards.values():
             family = FIELD.get(card["field"], "other")
             c["problem_" + family] += 1
@@ -280,13 +289,13 @@ class Audit:
             if not job.paid:
                 phase = "expired" if job.phase == "offered" and END >= job.due else job.phase
                 c["unpaid_" + phase] += 1
-                self.examples.setdefault("unpaid", dict(order=job.id, seq=job.offer.seq, phase=phase))
+                examples.setdefault("unpaid", dict(order=job.id, seq=job.offer.seq, phase=phase))
             if any(is_repeat(a, job) for a in paid):
                 c["repeat_offer"] += 1
                 c["repeat_paid"] += bool(job.paid)
                 c["repeat_same_text"] += bool(job.paid and any(
                     is_repeat(a, job) and a.plan == job.plan for a in paid))
-                self.examples.setdefault("repeat", dict(order=job.id, seq=job.offer.seq))
+                examples.setdefault("repeat", dict(order=job.id, seq=job.offer.seq))
         c["economic_proxy"] = economic_windows(paid)
         # A fulfilled for B; B already has a distinct job for C or has no such goal.
         # Only pre-contact evidence may qualify; B's future success is irrelevant.
@@ -303,7 +312,7 @@ class Audit:
             old = [j for j in targets if j.accepted.before(source.offer)]
             c["preexisting_job"] += bool(old)
             if old:
-                self.examples.setdefault("prior", []).append(dict(
+                examples.setdefault("prior", []).append(dict(
                     source=source.id, target=[j.id for j in old],
                     target_accepted=[j.accepted.seq for j in old],
                     first_delivery=[j.first_delivery.seq if j.first_delivery else None for j in old],
@@ -317,7 +326,7 @@ class Audit:
             c["active_job"] += bool(active)
             distinct = [j for j in active if j.family != source.family]
             c["different_job"] += bool(distinct)
-        return dict(count=dict(c), examples=self.examples,
+        return dict(count=dict(c), examples=examples,
                     paid_text_hashes=sorted({j.plan for j in paid}))
 
 

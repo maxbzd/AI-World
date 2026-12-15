@@ -67,7 +67,8 @@ def rows():
 
 
 def describe(run):
-    return dict(contract=run.contract, need=run.signed.need.key, target=run.signed.need.task.family,
+    return dict(contract=run.contract, origin=run.origin, need=run.signed.need.key,
+                target=run.signed.need.task.family,
                 request=run.signed.need.at + SLOT, signed=run.signed.accepted, start=run.start,
                 access=run.mode, ranking=run.ranking, trials=run.trials, result=run.delivery,
                 check=run.decision, status=run.status, client=run.signed.need.client,

@@ -166,6 +166,7 @@ def tender(need: Need, pool: tuple[Bidder, ...]) -> Match:
 class Run:
     signed: Match
     contract: str
+    origin: str | None
     mode: str
     ranking: tuple[str, ...]
     start: int
@@ -213,9 +214,11 @@ def play(signed, start, ranking=METHODS, mode="self", source=None):
     require(signed == tender(task, signed.pool) and worker is not None
             and signed.accepted <= start < task.deadline, "invalid agreement or time")
     recipe = None
+    origin = None
     if mode in ("shown", "garbled", "label", "withdrawn"):
         require(source is not None, "no demonstration")
         validate(source)
+        origin = hashlib.sha256(json.dumps(asdict(source), sort_keys=True).encode()).hexdigest()
         src = source.signed
         require(source.status == "paid" and source.mode == "self"
                 and src.need.client == worker.who and src.chosen.who != task.client
@@ -231,7 +234,8 @@ def play(signed, start, ranking=METHODS, mode="self", source=None):
         plan = propose(choices(task.task), method)
         if -1 not in plan:
             break
-    run = Run(signed, signed.fingerprint(), mode, ranking, start, tuple(trials), plan, "pending", ())
+    run = Run(signed, signed.fingerprint(), origin, mode, ranking, start,
+              tuple(trials), plan, "pending", ())
     if run.decision > task.deadline:
         return replace(run, status="too_late")
     if not acceptable(task.task, plan):
@@ -246,7 +250,7 @@ def validate(run: Run, source=None):
     require(same == run, "receipt mismatch")
 
 
-def assess(runs):
+def assess(runs, sources=None):
     """One 28-day window, one worker and family. Include costs of failed bids won."""
     if not runs:
         return False
@@ -257,8 +261,8 @@ def assess(runs):
     paid = []
     net = 0
     for result in runs:
-        validate(result)
         x = result.signed
+        validate(result, (sources or {}).get(x.need.key))
         require(x.chosen.who == worker and x.need.task.family == family
                 and x.need.key not in keys and last < x.need.at and result.decision < 28 * DAY,
                 "duplicate, overlapping or wrong job")

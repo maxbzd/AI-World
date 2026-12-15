@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -139,11 +140,14 @@ def closing_db(path):
 def play(exe: Path, seed: int):
     with tempfile.TemporaryDirectory(prefix="demand56-") as temp:
         path = Path(temp) / "generated.db"
+        env = {"LANG": "C", "TZ": "UTC"}
+        if "SYSTEMROOT" in os.environ:
+            env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
         for command in (["new", "--seed", str(seed), "--residents", str(PEOPLE)],
                         ["run", "--mind", "mock", "--parallel", "0", "--days", str(DAYS)],
                         ["report", "--sample", "0"]):
             subprocess.run([str(exe.resolve()), *command, "--db", str(path)],
-                           env={"LANG": "C", "TZ": "UTC"}, cwd=ROOT, check=True,
+                           env=env, cwd=ROOT, check=True,
                            stdout=subprocess.DEVNULL, timeout=180)
         return read(path, seed)
 

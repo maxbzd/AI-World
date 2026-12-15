@@ -44,6 +44,19 @@ def paid():
 
 
 class Ledger(unittest.TestCase):
+    def test_report_can_be_read_twice_including_empty_world(self):
+        a = Audit()
+        self.assertEqual(a.end()["count"]["active_job"], 0)
+        for event in rows():
+            a.order(event)
+        one = deepcopy(a.end())
+        self.assertEqual(one, a.end())
+
+    def test_not_repeat_if_same_broad_family_different_brief(self):
+        initial = paid()
+        other = replace(initial, id=2, offer=Point(10, 0, 10), brief="Музыкальная заставка")
+        self.assertFalse(is_repeat(initial, other))
+
     def test_terms_final_not_offer(self):
         c = audit(rows())["count"]
         self.assertEqual((c["pay"], c["receipts_minor"]), (1, 30000))
