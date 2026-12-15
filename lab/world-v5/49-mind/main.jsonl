@@ -1,0 +1,373 @@
+{"meta":{"dev":false,"challenge":false,"model":"74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db","source":"live","threads":2,"cold_s":0.6681916340021417,"modes":"ABCDE","engine_hwm_kib":24704,"server_hwm_kib":656292},"summary":{"A":{"single":0,"pairs":0,"pair_sides":0,"active":60,"executed":51,"unknown":0,"abstained":0,"appropriate_pause":0,"card_s":[0.041321,0.076279],"card_cost":{"calls":0,"tokens":[0,0],"inference_s":null,"veto":0,"unparsed":0,"blocked":0},"world_s":[0.017719,0.021018],"world_cost":{"calls":0,"tokens":[0,0],"inference_s":null,"veto":0,"unparsed":0,"blocked":0},"per_100_day":0.0,"world_ok":302,"world_refused":8,"variety":[0.95833,0.72917],"weekly":96},"B":{"single":1,"pairs":0,"pair_sides":0,"active":1,"executed":1,"unknown":0,"abstained":0,"appropriate_pause":0,"card_s":[0.592201,0.869928],"card_cost":{"calls":60,"tokens":[7808,282],"inference_s":[0.537414,0.82126],"veto":0,"unparsed":59,"blocked":0},"world_s":[15.066711,18.343175],"world_cost":{"calls":96,"tokens":[11629,1294],"inference_s":[0.655333,1.018381],"veto":0,"unparsed":96,"blocked":0},"per_100_day":14.2857,"world_ok":107,"world_refused":0,"variety":[0.33333,0.125],"weekly":96},"C":{"single":4,"pairs":0,"pair_sides":3,"active":60,"executed":60,"unknown":0,"abstained":0,"appropriate_pause":0,"card_s":[0.761886,1.06631],"card_cost":{"calls":60,"tokens":[11746,120],"inference_s":[0.713464,0.994282],"veto":0,"unparsed":0,"blocked":0},"world_s":[15.748497,17.298246],"world_cost":{"calls":96,"tokens":[17583,192],"inference_s":[0.646588,0.889607],"veto":0,"unparsed":0,"blocked":0},"per_100_day":14.2857,"world_ok":204,"world_refused":1,"variety":[0.33333,0.125],"weekly":96},"D":{"single":22,"pairs":2,"pair_sides":8,"active":56,"executed":56,"unknown":0,"abstained":4,"appropriate_pause":4,"card_s":[0.133432,0.980075],"card_cost":{"calls":30,"tokens":[5868,60],"inference_s":[0.703087,0.986856],"veto":27,"unparsed":0,"blocked":0},"world_s":[3.734529,10.276678],"world_cost":{"calls":30,"tokens":[5500,60],"inference_s":[0.648318,0.860328],"veto":30,"unparsed":0,"blocked":0},"per_100_day":4.4643,"world_ok":244,"world_refused":3,"variety":[0.76042,0.65625],"weekly":96},"E":{"single":22,"pairs":2,"pair_sides":8,"active":56,"executed":56,"unknown":0,"abstained":4,"appropriate_pause":4,"card_s":[0.041893,0.068775],"card_cost":{"calls":0,"tokens":[0,0],"inference_s":null,"veto":0,"unparsed":0,"blocked":0},"world_s":[0.01207,0.028752],"world_cost":{"calls":0,"tokens":[0,0],"inference_s":null,"veto":0,"unparsed":0,"blocked":0},"per_100_day":0.0,"world_ok":244,"world_refused":3,"variety":[0.76042,0.65625],"weekly":96}},"outcome":"05e7c586ea54ca8bb4da7015e5ba6dba2c4820957e2c612445afb9d755b0b907"}
+{"request":"79644e06132757211707e0c431a6353b8ff69fe988c3fdd836c143d50c47cc19","text":"pay bills","input":128,"output":3,"complete":true,"seconds":0.47155018099874724}
+{"request":"4a6b02920e8ebcfaa61b9392925ea6a32ad6c7f2203014cf3f3808eafc816d01","text":"sleep","input":194,"output":2,"complete":true,"seconds":0.6442744180021691}
+{"request":"4a6b02920e8ebcfaa61b9392925ea6a32ad6c7f2203014cf3f3808eafc816d01","text":"sleep","input":194,"output":2,"complete":true,"seconds":0.6428324829976191}
+{"request":"ac73003c494889fb2c7f03e7de77d9b499b5c2ad79b7ddcfe5f4544918fc86e1","text":"start researching paid positions","input":128,"output":5,"complete":true,"seconds":0.5536410999993677}
+{"request":"733da7e5591ff9cf432d07c6a0dd5b524a001ce8108feeb7173c5d3f3637a50c","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.6550045340045472}
+{"request":"733da7e5591ff9cf432d07c6a0dd5b524a001ce8108feeb7173c5d3f3637a50c","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.7001404179973179}
+{"request":"1a289dd2ea2b9f090f5c15cd629bdb03934059793f234131d2d160bbd5ccb6ac","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.7689553620002698}
+{"request":"1a289dd2ea2b9f090f5c15cd629bdb03934059793f234131d2d160bbd5ccb6ac","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.6343434170048567}
+{"request":"28043975545ad992be4f24551cbba75506c350363ce4721b2bebae70637b4408","text":"start recovery","input":130,"output":3,"complete":true,"seconds":0.5481639860008727}
+{"request":"23b68a1686ae967dd7626b82d3cd6c899b574a38538e8d304f661f9f79e4956e","text":"sleep","input":199,"output":2,"complete":true,"seconds":0.68095306000032}
+{"request":"14e6ddd7755c639c812f8cfcc4b95950a532f1993c7f27de744d69381a5bb008","text":"Reschedule.","input":133,"output":4,"complete":true,"seconds":0.4829338120034663}
+{"request":"23b68a1686ae967dd7626b82d3cd6c899b574a38538e8d304f661f9f79e4956e","text":"sleep","input":199,"output":2,"complete":true,"seconds":0.6391264589983621}
+{"request":"f68f19999cf1cbf829e5839fd04ed702c69dd3e1683cde6301f5d0bf636bdea1","text":"Start professional training.","input":128,"output":5,"complete":true,"seconds":0.481128888000967}
+{"request":"662a2f472b47d5b78e85bad619e17a0cbbdffb8ce00de7173649162c434589eb","text":"sleep","input":194,"output":2,"complete":true,"seconds":0.6947143149955082}
+{"request":"662a2f472b47d5b78e85bad619e17a0cbbdffb8ce00de7173649162c434589eb","text":"sleep","input":194,"output":2,"complete":true,"seconds":0.7154994960001204}
+{"request":"e3a8a3ca2b3dcb1a76e46edc209a56802aada84f5aa9047067ea0fc940c6027b","text":"start exercising","input":127,"output":3,"complete":true,"seconds":0.5629353809999884}
+{"request":"1fb64bda783ff1a0bdeb5f5ddb8e22fc39576158a062df02f3dd632971b11a34","text":"sleep","input":193,"output":2,"complete":true,"seconds":0.7107649579993449}
+{"request":"1fb64bda783ff1a0bdeb5f5ddb8e22fc39576158a062df02f3dd632971b11a34","text":"sleep","input":193,"output":2,"complete":true,"seconds":0.7177988089970313}
+{"request":"47618548f43f0ad6729f31693398d66267fcbfa4dd861c4dae67ca072098e7d5","text":"start working","input":131,"output":3,"complete":true,"seconds":0.5968396280004526}
+{"request":"81641578f9dfc8fff00a703b72caf76831eb8bd5abc24876bc770727bf7a21f4","text":"sleep","input":197,"output":2,"complete":true,"seconds":0.8116107880050549}
+{"request":"81641578f9dfc8fff00a703b72caf76831eb8bd5abc24876bc770727bf7a21f4","text":"sleep","input":197,"output":2,"complete":true,"seconds":0.9167210060040816}
+{"request":"a09022546092d592cbb76db877ce6be98d08975033546afc8f3aae4ebc83ffa3","text":"sleep","input":203,"output":2,"complete":true,"seconds":0.6677865989986458}
+{"request":"a09022546092d592cbb76db877ce6be98d08975033546afc8f3aae4ebc83ffa3","text":"sleep","input":203,"output":2,"complete":true,"seconds":0.6740204890011228}
+{"request":"13d050a36bd9d018f1f5d30f539839fb70fa1c8f836e6656a8466f24e94d02fa","text":"Start working as a regular citizen.","input":139,"output":8,"complete":true,"seconds":0.6384828759983066}
+{"request":"7bedc54dba686fde0e6bcf751e9da081c58b94d22b4774586a649484b88da8be","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.6371856400000979}
+{"request":"37e28e90947241278778b1829bbad10ddda5c8612acb4417861e569f4a9afd85","text":"start working on improving my social life","input":130,"output":8,"complete":true,"seconds":0.5299556659956579}
+{"request":"7bedc54dba686fde0e6bcf751e9da081c58b94d22b4774586a649484b88da8be","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.7913052659932873}
+{"request":"5c683d4c107439f07aa3e496ebd2b63b09002fdc0c76168a832959704f69282e","text":"start exercising","input":131,"output":3,"complete":true,"seconds":0.4809236119981506}
+{"request":"57cd567f33bbbed2d93c25528fedf1803060eaf0082228c5a82a437d319a54a3","text":"sleep","input":197,"output":2,"complete":true,"seconds":0.6223572409944609}
+{"request":"a4291de36ae150dc2c3f11fcf141d073ae2f741c3be55ac30e0b524286d6a443","text":"pay bills","input":129,"output":3,"complete":true,"seconds":0.4852481069974601}
+{"request":"762d2f92ab92f0687dfad0a65285bdacf233b108c0e2c07db7a745b0171150fd","text":"sleep","input":195,"output":2,"complete":true,"seconds":0.8619187660005991}
+{"request":"83ad63496924d72442ee47a77836a8fffe89af19597967a08eeeace4a6d9c1d4","text":"Find a new paid position.","input":128,"output":7,"complete":true,"seconds":0.45629208700120216}
+{"request":"ba8604346b8eb43b9a433917ce086a78742007e95ad929f64cd162ce62589442","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.6163394390023313}
+{"request":"2a800cdc80c5974ce84f9d3344382529f998c181c5b7bc9fb156bb03550d4977","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.8801337279946893}
+{"request":"2a800cdc80c5974ce84f9d3344382529f998c181c5b7bc9fb156bb03550d4977","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.6551569090006524}
+{"request":"878d0efabd017d2ac22a194494d99951c36fe9923533e8a04ab5757f41078cd0","text":"start recovery","input":130,"output":3,"complete":true,"seconds":0.5666463919988018}
+{"request":"8b0ba93df9932a64cde212388381edff6cf4e6642fad885ced8676d29b62ba7e","text":"Reschedule.","input":133,"output":4,"complete":true,"seconds":0.5230567640028312}
+{"request":"e9eb78a78228a31b1794c08dea7d6ebc53cecaebbc640c8dc571a707ad6179e7","text":"sleep","input":199,"output":2,"complete":true,"seconds":0.6946364239993272}
+{"request":"03b0e8e8e3e861bfca5db2dc73059687d3dbfd7292868cbb8d7086d017bcf060","text":"Start professional training.","input":128,"output":5,"complete":true,"seconds":0.48793489100353327}
+{"request":"0cadf8fd9e62dcea6f48df5b80398d76852d50d042303e8c952253068ce9e672","text":"sleep","input":194,"output":2,"complete":true,"seconds":0.8153080359988962}
+{"request":"0cadf8fd9e62dcea6f48df5b80398d76852d50d042303e8c952253068ce9e672","text":"sleep","input":194,"output":2,"complete":true,"seconds":0.6416821859966149}
+{"request":"2a8a093838131d98b1e8ac8550352e0e0d2678321772a6ddb46ed32b582046a2","text":"start exercising","input":128,"output":3,"complete":true,"seconds":0.4355478500001482}
+{"request":"bd4d98ea1cba9afa66cf144cefff23d361e21b16c35a94976e7c2ee0cc304f2c","text":"sleep","input":194,"output":2,"complete":true,"seconds":0.8178291189979063}
+{"request":"b21c8ea29268b9ce583d6ebe2c269924f951199cf2e742376719b876e95399b3","text":"start working","input":132,"output":3,"complete":true,"seconds":0.44980485099949874}
+{"request":"6e9dc1ef6d1bf70a6647d9a777278c98f9b39c8f33035a99dae6223369877b88","text":"sleep","input":198,"output":2,"complete":true,"seconds":0.6714807629978168}
+{"request":"6e9dc1ef6d1bf70a6647d9a777278c98f9b39c8f33035a99dae6223369877b88","text":"sleep","input":198,"output":2,"complete":true,"seconds":1.023994784001843}
+{"request":"b1fd1096cd16494eccbbc5ca22eee7a7072e3125534bd598f39a72fc302daa7b","text":"sleep","input":203,"output":2,"complete":true,"seconds":0.8564284520034562}
+{"request":"909e9f6933ed1195a3bcc3a05fa70c8ee327122f74eda06e91da86fb1b26c581","text":"Start working as a job seeker.","input":139,"output":8,"complete":true,"seconds":0.8212595139993937}
+{"request":"a962d66f7184700d0825a9a7b562ad4675d370b378068249fad5e06279003f05","text":"sleep","input":195,"output":2,"complete":true,"seconds":0.7402158089971635}
+{"request":"1460069c048fd348136c99ba81370cf03d2dba370f26c8eb4cfce51bae4910b3","text":"Start working on improving my social life.","input":129,"output":9,"complete":true,"seconds":0.6117726049997145}
+{"request":"a962d66f7184700d0825a9a7b562ad4675d370b378068249fad5e06279003f05","text":"sleep","input":195,"output":2,"complete":true,"seconds":0.9148869339987868}
+{"request":"a7444bc2b06f2dc53952c1ae0c65690c243faeeeacb3e7dd27d2671ea128dff9","text":"start exercising","input":131,"output":3,"complete":true,"seconds":0.5109704729984514}
+{"request":"dfd8ea05f068bce5d3a44fe68f01061bd21245192a2223c006510278f0451384","text":"sleep","input":197,"output":2,"complete":true,"seconds":0.7322499439978856}
+{"request":"973a238345b62c00615ce0c419cfe0dfa1bd525ec07a197a00052c11ffba9b74","text":"pay bills","input":128,"output":3,"complete":true,"seconds":0.5866009010060225}
+{"request":"b81c437a88a3139c104f29df0dbaa6f5f0eaff5bd063ac5274578414a3933a69","text":"sleep","input":194,"output":2,"complete":true,"seconds":0.7065029289951781}
+{"request":"b81c437a88a3139c104f29df0dbaa6f5f0eaff5bd063ac5274578414a3933a69","text":"sleep","input":194,"output":2,"complete":true,"seconds":0.7030867060020682}
+{"request":"5d46fed5521e9c8888b7dfab6ab9d88044d1e684d6df00356eb7d61ae2503f7b","text":"start researching paid positions","input":128,"output":5,"complete":true,"seconds":0.6346635590016376}
+{"request":"8bca66f70a63f2aee5e221977ca21c48846a8cca398331d1b09ccc256339c2d5","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.7241016260013566}
+{"request":"01c26f13aa98dbc8dfeb6ca684664aeb80bafcc071e397108d9fa52f8a148b13","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.7143708629955654}
+{"request":"fb6f4913941f94ec725bff7971d82b294060f0db764471a3b2703240b319e6aa","text":"start recovery","input":130,"output":3,"complete":true,"seconds":0.6669811980027589}
+{"request":"2d00a610d1eb9bb48fda990e86642c142aa977a227308f9cb0231032e0390500","text":"Reschedule.","input":132,"output":4,"complete":true,"seconds":0.58761963500001}
+{"request":"28ef19b59a882adf7796e57d7f3d4fd7a07f41cbaf1236f8917159b6cad62f0a","text":"sleep","input":198,"output":2,"complete":true,"seconds":1.0346759169988218}
+{"request":"426daf25017bcad30a4bd820ac7aa3873fabb3de8448a69145e69bf9dadb381f","text":"start training","input":127,"output":3,"complete":true,"seconds":0.5253839209981379}
+{"request":"3813e51526616f7a37e5f7db7c459f97cb237b3960fddc734f3df4dcf3bc1ed3","text":"sleep","input":193,"output":2,"complete":true,"seconds":0.7114041360036936}
+{"request":"3813e51526616f7a37e5f7db7c459f97cb237b3960fddc734f3df4dcf3bc1ed3","text":"sleep","input":193,"output":2,"complete":true,"seconds":0.6546565469980123}
+{"request":"4bb8040c3b3e5fb26ac5ab7c33576fa437d6e8543e2e0ed4465ca7fd9946f57e","text":"exercise","input":127,"output":2,"complete":true,"seconds":0.501406670002325}
+{"request":"e746586aa87ee3d589a2fb28d7916a7aaad8eed7a4ceba77e560d035f0defb8b","text":"sleep","input":193,"output":2,"complete":true,"seconds":0.6758760850061662}
+{"request":"2b23efbd6a023d81bc95eb28eb9edb12370ee487b3ef629c5fd9ececc61a7d81","text":"start working","input":131,"output":3,"complete":true,"seconds":0.7185486250018585}
+{"request":"b2a901191e9842800bcc0461d0589295f05bbd0454bc216ff3f7e5f73d32978e","text":"sleep","input":197,"output":2,"complete":true,"seconds":0.9279866180004319}
+{"request":"b2a901191e9842800bcc0461d0589295f05bbd0454bc216ff3f7e5f73d32978e","text":"sleep","input":197,"output":2,"complete":true,"seconds":0.7004059409955516}
+{"request":"2044d3df5d5d420a459f689011708363f504fa410e272b7bb4fa6a4415db7545","text":"sleep","input":203,"output":2,"complete":true,"seconds":0.9723474240017822}
+{"request":"2886e410647103d84066f102b2b6ccae9de8525382d2eb74f9701b5a3b59462d","text":"Start working as a regular citizen.","input":139,"output":8,"complete":true,"seconds":0.6081507560011232}
+{"request":"6cea069c75248fc8438471982739713379019772e123ea91b3bddecbf6b2526b","text":"start working on improving my social life","input":130,"output":8,"complete":true,"seconds":0.5845653830037918}
+{"request":"041f2a30a6c88b6238673b9ce64181b7d0e776dd549e9036a55a19c92e9f1053","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.7987521549948724}
+{"request":"d1f0625cedf77a7300dd98c889a5f008086f268552fa041bdcd0a0a55695a63a","text":"Start exercising.","input":131,"output":4,"complete":true,"seconds":0.4736574409980676}
+{"request":"b6cf13364aa70371d346acb37abaab55e950eb5de88290b83e6bddaac8ed749b","text":"sleep","input":197,"output":2,"complete":true,"seconds":0.6514603980031097}
+{"request":"a6d4b0591324675788e2887e7a2d33f37cb291c3b2d4e09b29c9ff9f571a8007","text":"pay bills","input":128,"output":3,"complete":true,"seconds":0.46413093600131106}
+{"request":"66f0b63e1c5fa6d0d4f8aa8eb8159b14d0b86574d56a1422c543a7826ef45a4c","text":"sleep","input":194,"output":2,"complete":true,"seconds":0.8311894709986518}
+{"request":"66f0b63e1c5fa6d0d4f8aa8eb8159b14d0b86574d56a1422c543a7826ef45a4c","text":"sleep","input":194,"output":2,"complete":true,"seconds":0.6157705649966374}
+{"request":"00f8f3a4a964d5ab6a62fd44ccef2c87eb870096d3bc352a36f6afabccce7384","text":"Find a new paid position.","input":128,"output":7,"complete":true,"seconds":0.5840431700053159}
+{"request":"c238599878809eeda405fc6893c2e86e4aa24c984859c452be65955df6a8ed87","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.7776712589984527}
+{"request":"0a174ded1fcb7124498940812d70d60f99e1bb07d8ef0a41beaef33e2f37555e","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.629044862005685}
+{"request":"5739634937414af80c73fa08b85283fb4c3a44a88d899e2d30f23aa1eb01f9ec","text":"start recovery","input":130,"output":3,"complete":true,"seconds":0.5117651750042569}
+{"request":"2400261a3110d4729452e02525e99ffdbad8f521bed1e1feb0bf77a1089cbd55","text":"sleep","input":200,"output":2,"complete":true,"seconds":0.9868564720018185}
+{"request":"9c273cd3c1ad9ad284064185be79da59b5122dfb25835a56abac77c76570b18e","text":"Reschedule.","input":134,"output":4,"complete":true,"seconds":0.4802741919993423}
+{"request":"2400261a3110d4729452e02525e99ffdbad8f521bed1e1feb0bf77a1089cbd55","text":"sleep","input":200,"output":2,"complete":true,"seconds":0.7034789790050127}
+{"request":"09e8e6d1f608800a42e5e2abeea89493e7c6a648cef24efaecd286cce75bd380","text":"Start training.","input":128,"output":4,"complete":true,"seconds":0.5576166380051291}
+{"request":"856ce8aae17f11622f5a6c6cf84e8b82ea02dad4e4a99af1b81b6efc15b39dcd","text":"sleep","input":194,"output":2,"complete":true,"seconds":0.6240673139982391}
+{"request":"856ce8aae17f11622f5a6c6cf84e8b82ea02dad4e4a99af1b81b6efc15b39dcd","text":"sleep","input":194,"output":2,"complete":true,"seconds":0.620452959999966}
+{"request":"22995bbf0887b7b2f82e5122a812e89bc696e93fc62a4b2e9dce9e451df9476b","text":"Start exercising.","input":127,"output":4,"complete":true,"seconds":0.48587204499926884}
+{"request":"a1fa8c6100559c76ce99420bb0060f4106e1a2511042b5ab6cc8e051f992000a","text":"sleep","input":193,"output":2,"complete":true,"seconds":0.6067008440004429}
+{"request":"a1fa8c6100559c76ce99420bb0060f4106e1a2511042b5ab6cc8e051f992000a","text":"sleep","input":193,"output":2,"complete":true,"seconds":0.7087733700027457}
+{"request":"e7e2ff53d5ab0739fa0e03439e01020246d2c22c7cc3d11dcca64533c5196e35","text":"start working","input":132,"output":3,"complete":true,"seconds":0.6643124649999663}
+{"request":"09a77cf149730bdf3c956d511e18b281383a5a24edd36bfaacc34fc02499efdf","text":"sleep","input":198,"output":2,"complete":true,"seconds":0.6336994349985616}
+{"request":"71dcc44a3e76a5efba41158aef2facb3813d3499ce2bb4ab6548197009d505aa","text":"sleep","input":203,"output":2,"complete":true,"seconds":0.6387464409999666}
+{"request":"71dcc44a3e76a5efba41158aef2facb3813d3499ce2bb4ab6548197009d505aa","text":"sleep","input":203,"output":2,"complete":true,"seconds":0.9196297369999229}
+{"request":"2b66be12d99721e9a2f6813e845d4810c49cf68535500cc1a8e4a905f1d44b30","text":"Start working as a job seeker.","input":139,"output":8,"complete":true,"seconds":0.617645159996755}
+{"request":"6c24fb6f06666dfcb42a00ca147c3d249de3e9184cdb2b1a7c29c50c023439e1","text":"sleep","input":195,"output":2,"complete":true,"seconds":0.7646031399999629}
+{"request":"5350e327b2a68ca45102843fd69834227d037247e68758a96fb140c26af2a1f1","text":"Start working on improving my social life.","input":129,"output":9,"complete":true,"seconds":0.6236818179968395}
+{"request":"6c24fb6f06666dfcb42a00ca147c3d249de3e9184cdb2b1a7c29c50c023439e1","text":"sleep","input":195,"output":2,"complete":true,"seconds":0.6071870200030389}
+{"request":"2855706846e1840ad9f71687a2785f8e5628409fddca140fe9d04c01a85953a2","text":"start exercising","input":130,"output":3,"complete":true,"seconds":0.5188680630017188}
+{"request":"e9bf26375c420e922abf9c381e657326fd4e931bec9ec047754c29d7acd515f5","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.9181959609995829}
+{"request":"6b0164c8cd1a0fa7b59fba01240c0827564fa5c2aa7cbdb93717dd57f059981a","text":"start working","input":126,"output":3,"complete":true,"seconds":0.4551482499955455}
+{"request":"5272db2c7d537b09737c75121b697d20454169ec41a7850ec2cf673da0f66b76","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.6815770579996752}
+{"request":"5272db2c7d537b09737c75121b697d20454169ec41a7850ec2cf673da0f66b76","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.7919204029967659}
+{"request":"283f1380669c126fb6fd7111105fbc36823bce97eb4cdd0c531437766831f5ab","text":"Start working now.","input":127,"output":5,"complete":true,"seconds":0.5374138869956369}
+{"request":"f340177364cd46dac68ed887fce7784ed60d1823ecdf2a5745cc591f0bdcf082","text":"sleep","input":193,"output":2,"complete":true,"seconds":0.7097699639998609}
+{"request":"f340177364cd46dac68ed887fce7784ed60d1823ecdf2a5745cc591f0bdcf082","text":"sleep","input":193,"output":2,"complete":true,"seconds":0.7736264439954539}
+{"request":"02965f97b1cf1fce4d118357ae412e688d1a28792f2f07775affa30f47b81538","text":"sleep","input":201,"output":2,"complete":true,"seconds":0.7283229659951758}
+{"request":"02965f97b1cf1fce4d118357ae412e688d1a28792f2f07775affa30f47b81538","text":"sleep","input":201,"output":2,"complete":true,"seconds":0.9366500139949494}
+{"request":"9637b74cc7290bcb82bc0f301639955d2905bb7e544aebb63f8354f1a295dab3","text":"Find a new job requiring skill 60.","input":135,"output":11,"complete":true,"seconds":0.6840536520030582}
+{"request":"07b753b51329b04d37b03bb13cdec16734c0f35e066ba7013b6847a1d8b3a81a","text":"Find a new job requiring skill 60.","input":135,"output":11,"complete":true,"seconds":0.6180323230000795}
+{"request":"1841e3c3915fc399cc204791ea96155fb51ca15e8203b9d80dd356b3cdff50f6","text":"sleep","input":201,"output":2,"complete":true,"seconds":0.8096428920034668}
+{"request":"4d28b8cb38042d732a146d14ffb49ffbfb65c35ba426c09d127889e1de5bb532","text":"start exercising","input":129,"output":3,"complete":true,"seconds":0.4329799010010902}
+{"request":"55edd1a4d30fa74cd127eb9effaea8493069174f3980321e077b1459e138e692","text":"sleep","input":195,"output":2,"complete":true,"seconds":0.6011156610038597}
+{"request":"806d38b56c7157d92a3ba28779df07a8c6307db2d39da8f61293ad4d85e8b089","text":"start","input":129,"output":2,"complete":true,"seconds":0.3971438320004381}
+{"request":"dde02f4a43c787193afa937aceedb19734c28e8ace39a5f3a68cd45491e7093c","text":"sleep","input":195,"output":2,"complete":true,"seconds":0.7333894840048742}
+{"request":"5c76d07d4c8d8ba6dce6e100bc59b95d4549d3145e21c4f2cb85662969cb947f","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":129,"output":24,"complete":false,"seconds":0.8279311660007806}
+{"request":"a90990c5bbd56e5b4d17189ba634da0ed4a2a0d8653df79d265ea559d2dfeddd","text":"sleep","input":195,"output":2,"complete":true,"seconds":0.713464196996938}
+{"request":"44ab7297ce9e47af0969f7b0a716de1d95159ef009d4a93f71880d392197e09a","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.6015950809960486}
+{"request":"44ab7297ce9e47af0969f7b0a716de1d95159ef009d4a93f71880d392197e09a","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.6499336040069466}
+{"request":"e0b748e70f34d7de9cbef5ff7d383f50f143a7db7ba020dc1c43c3bf85994366","text":"start working","input":130,"output":3,"complete":true,"seconds":0.555432077999285}
+{"request":"52a77380c37a2319225564e708d23af8c0ca8d4679a316bffcc33651cac47696","text":"start working","input":126,"output":3,"complete":true,"seconds":0.6335687280006823}
+{"request":"b444da37fb82d08c071ab336cf3a1bff44d21537834d3138a675a874c8a264d4","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.8634777889965335}
+{"request":"b3c7c865a64a7c430b3bffe65ea4d13b6bc41afcef2d1f1d73ace26b29f9d607","text":"start","input":130,"output":2,"complete":true,"seconds":0.482782873994438}
+{"request":"5ce61df51cdc3e1d220b37bf17759e98407f7a5be06b6cd39df8ee45e539afbc","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.675792679998267}
+{"request":"082f04885875a47c21361a5bad3108a9e0abf8092257264947e4b66359d05b9b","text":"start working","input":130,"output":3,"complete":true,"seconds":0.49914741000247886}
+{"request":"91a2ccf35dd3033677ff2136c86c3614be782cf827f09c2e40075beaeef516be","text":"sleep","input":196,"output":2,"complete":true,"seconds":0.6822178580041509}
+{"request":"b17db4585eebbd161299aa285bb1f9ce6aad1e05136ab9bda17221fd3a9cc5b9","text":"Start researching new job opportunities.","input":130,"output":7,"complete":true,"seconds":0.6942941539964522}
+{"request":"5e259961da19e097e4771cca0882249882e865709292a875d82a8e5f8ae7fe5f","text":"sleep","input":196,"output":2,"complete":true,"seconds":1.0225708939979086}
+{"request":"6c036352904c30a16be9dc2695d055f08901e5c82e401803934a2cddeb779ee7","text":"sleep","input":190,"output":2,"complete":true,"seconds":0.9942821499935235}
+{"request":"8c039b17faf97314e1fbb996ca693625e6e34afbeb8c91e4423c0a617dec1036","text":"Start teaching.","input":126,"output":4,"complete":true,"seconds":0.9743252819971531}
+{"request":"40f3b047d09df268be345c21deb5763ee0cc29e3f48b509b7e3e27acab4eca0c","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.8717561960002058}
+{"request":"bff0ced3d8cd80681e1d0043473cb1c354794d1885039342b600df5f2ddc6956","text":"start teaching","input":126,"output":3,"complete":true,"seconds":1.112381295999512}
+{"request":"40f3b047d09df268be345c21deb5763ee0cc29e3f48b509b7e3e27acab4eca0c","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.8493413579999469}
+{"request":"a7f9cfbd1ff83132bc3c495de5d433227c80bc3393ac5b107312e83b36091cb8","text":"send","input":130,"output":2,"complete":true,"seconds":0.596952619998774}
+{"request":"d0160c344a85056e80f631a276bef14830e1d6fe52e9ae0d4b66a54e52502db9","text":"sleep","input":192,"output":2,"complete":true,"seconds":1.0972370540039265}
+{"request":"a4bc267a4983e90917e1a96ad7cfcbb9b410242860ac7cee2d6e1aef017d9942","text":"send","input":130,"output":2,"complete":true,"seconds":0.5113141580004594}
+{"request":"4ea4ad3d90ee80419f40128821ff6106b0046e35c749c0cd7548b09ae6ec8aeb","text":"message","input":196,"output":2,"complete":true,"seconds":0.9893812570007867}
+{"request":"119d8bfa79fffc839f3c55802d9d2b71fa2737a14ef1afc560b70afaa92f82a9","text":"start","input":134,"output":2,"complete":true,"seconds":0.5290121370053384}
+{"request":"b3155d9cc87c609439958d1f3673bbe82080ee3980d7c73ee7774c2da11022a5","text":"sleep","input":200,"output":2,"complete":true,"seconds":0.7144696789982845}
+{"request":"b3155d9cc87c609439958d1f3673bbe82080ee3980d7c73ee7774c2da11022a5","text":"sleep","input":200,"output":2,"complete":true,"seconds":0.8926371470006416}
+{"request":"71c7fabb659e5bc9ce9844d22bbc5f60d376218aed2dea2f3ddd5f4e1f65bbe8","text":"sleep","input":200,"output":2,"complete":true,"seconds":0.730415815996821}
+{"request":"152536cdf390c3efa0ad4b3210c8b8b28dbf024f10c9a201e7c2e2e5e2535a93","text":"start","input":134,"output":2,"complete":true,"seconds":0.43922599499637727}
+{"request":"e8aa246f15976d23a5d3e0aa070f84530c90b9eb6c6d19fd11210feb86cfd7b9","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.7800798109965399}
+{"request":"5245fa36d3fad95b083de266e55fc9efa7e8319b0749d601735e3b4687d54deb","text":"start spending","input":126,"output":3,"complete":true,"seconds":0.44282936999661615}
+{"request":"e8aa246f15976d23a5d3e0aa070f84530c90b9eb6c6d19fd11210feb86cfd7b9","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.6227446179982508}
+{"request":"b120bc177d2360787ff15ef4a40238f63e83a3cc9ce3f124207a079bac69266c","text":"start spending","input":126,"output":3,"complete":true,"seconds":0.6672050330016646}
+{"request":"1d78e9ffeb45f44ff077d58b8545be12484978c5350277ad8fff007caaf4dc69","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.6321299329938483}
+{"request":"1d78e9ffeb45f44ff077d58b8545be12484978c5350277ad8fff007caaf4dc69","text":"sleep","input":192,"output":2,"complete":true,"seconds":0.5896186570025748}
+{"request":"6a9cbbbdc07cfcd1598f2881fdb8a43a73c19cd798ff18b268a43353b6ece3a9","text":"Start driving.","input":120,"output":4,"complete":true,"seconds":0.4204459600005066}
+{"request":"d4b2bdf480b1e074c6ea7af00576e0f4b19e62cd39b17c5891a0953eda36cc74","text":"start","input":123,"output":2,"complete":true,"seconds":0.5366296659994987}
+{"request":"7946249f83e90e0e46161d153fcd27db4e92a63581a99f5210240499d18f4b8d","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":119,"output":24,"complete":false,"seconds":0.7080815189983696}
+{"request":"fd495436be8e65b855551ea171a04ac998b539fe7b4239369b634e07d4e4a6da","text":"Start working on the first thing to do now as this fictional resident, not an outcome.","input":122,"output":19,"complete":true,"seconds":0.642842091001512}
+{"request":"5cf7bd720522075089020b5ca7a8be3daa2c2eae2ec9fdadfd420f7673091dbf","text":"Start with checking the job status.","input":121,"output":8,"complete":true,"seconds":0.5230180939979618}
+{"request":"56253a562fc11e51b8d50a6814168ac68303897cfd516d867536c696878be971","text":"Start shopping.","input":121,"output":4,"complete":true,"seconds":0.5906928280019201}
+{"request":"e88dfb3df047c4534db21eb50001f3e4e46b4a30e5ea08fd2d930c220dabe0aa","text":"Start working on my personal and professional life.","input":122,"output":10,"complete":true,"seconds":0.5545575829964946}
+{"request":"920fab953ce0ffbe3ed632893e64cc3798679dc9fe222146b1cdc36627bd6ca3","text":"start working","input":122,"output":3,"complete":true,"seconds":0.4324665320018539}
+{"request":"3dbbea029cd70c62feb4e7c1c0aa44d8d22e2bf496095c0b8b230eaf2e56d04b","text":"Start driving.","input":121,"output":4,"complete":true,"seconds":0.517832745994383}
+{"request":"b407834453093de7f71f0f4bb912cff056149812ecb97140bbf22fb2d43ae450","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":123,"output":24,"complete":false,"seconds":0.909602191997692}
+{"request":"42e0e73912f446c0a40048b2d5b57d8daa4aa3a105eb723d69f487b82a3947e0","text":"Start eating.","input":120,"output":4,"complete":true,"seconds":0.44941667599778157}
+{"request":"e0b3636dfa13d87bc01508e974b39759c2d98f92bd926d3e1525576f72c374e6","text":"Start working on the job.","input":122,"output":7,"complete":true,"seconds":0.5020930570026394}
+{"request":"a8f4f2f7c6b914269807ec8459ef5e03095acc6b5b0a6ed5dbe3f6575a0a5963","text":"Start with the first thing to do as this fictional resident, not an outcome.","input":121,"output":17,"complete":true,"seconds":0.9043453379999846}
+{"request":"cf32256a4f36eaabe88c2c1b6a678baf8b2a50b0acea17199dc064bd9693b0bb","text":"start working","input":122,"output":3,"complete":true,"seconds":0.5462321490049362}
+{"request":"4649a3c692faaf1e7cfa7b6af57867ecd4437b6b52ed553cf1bd7623eaece155","text":"Start working on my daily routine and ensuring I have a healthy balance between work and personal life.","input":122,"output":20,"complete":true,"seconds":0.6653415999971912}
+{"request":"a7ae6a93adb4113fbc55d35fb23bb548565f65556a8854b9accffd6c3c811f85","text":"Start working on my personal and professional life.","input":122,"output":10,"complete":true,"seconds":0.6075597750023007}
+{"request":"8112e8102a347574425db55c06fdcd54d2898b6c0ea5eeef95573245a9de24f0","text":"Start driving.","input":121,"output":4,"complete":true,"seconds":0.655332862996147}
+{"request":"c96764f28d8526b61572cf3994f94a211fce02265e0996e2d0259ab30aec671f","text":"start","input":123,"output":2,"complete":true,"seconds":0.5434625139969285}
+{"request":"570900f6fcc25c054b59a973b1aa679e5668f3483893d16bf2ad53ca074f81e1","text":"Start eating.","input":120,"output":4,"complete":true,"seconds":0.4914491250019637}
+{"request":"5f0f3b0d21e0c67bbbd4ed8ebbca158e97c04ef4edaa2958f28ed41890888941","text":"Start working on the first thing to do now as this fictional resident, not an outcome.","input":122,"output":19,"complete":true,"seconds":0.928722063996247}
+{"request":"eea679d8a89c79413bb031a99e01f3be8cac12d4771a6adcd73229efd90851e2","text":"Start with checking the job status.","input":121,"output":8,"complete":true,"seconds":0.5668686059943866}
+{"request":"4018ac86629903910eb002abab63d43260f083bcce16e33422dd16ca676e1fdc","text":"start working","input":122,"output":3,"complete":true,"seconds":0.5232515300012892}
+{"request":"0e973bface9281fa5bb96ee49c213ca0e9ba1b2d551c662f6ca55de44fa03982","text":"Start working on my daily routine and ensuring I am well-rested.","input":122,"output":15,"complete":true,"seconds":0.9459035109975957}
+{"request":"9e9f107f9f0df2b2089fda660fba1ef46498b36deafb06a832284643ce127248","text":"Start working on my personal and professional life.","input":122,"output":10,"complete":true,"seconds":0.7199322009983007}
+{"request":"48b604d7ab980bd31392a524ef0caef010f5c6a1f1cac4c1f68a9819b6f1156c","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.729322190003586}
+{"request":"98df407f8443e64e00d9c5fc88d8feef10910a6a806704eba01cf69dd6427471","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.733840060995135}
+{"request":"1e2844363325c2032889d6fbbc02ebcb2aaf0f18aaf124b66e0310f7f5cd8765","text":"sleep","input":181,"output":2,"complete":true,"seconds":0.6381792620013584}
+{"request":"044f227407739b934842ba639181cdc8b72f18de6f93b8c293f8c834c8020adb","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6110032239957945}
+{"request":"3fc0bcadb89eeb044e50e37d819551e01c46d5b161926dd29f44143fb2f67c53","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.5942614230007166}
+{"request":"e9226b53df9378ebdc4fbc829badf06580c67017eb7448bf8b249b3853a4ffa7","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.7019299040039186}
+{"request":"79c82ae433a3634415bd137a1bce9736f256b6915eb4d75a92625119f3a3dc4b","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.676636651995068}
+{"request":"4c5e4ee6708fed2a7bdb85d309b6774699c693f6e3f4c20a6e51a99dd0886944","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.643005653997534}
+{"request":"bcde47bf91856c4d630b94b67019a181ed5985e55fb4fc16aa8df469ba0601a0","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.9395937959998264}
+{"request":"5408b4a6532d471a6d9ff1fe8893711010fad8e88478b4fade8acd2a312051c5","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.8288797740024165}
+{"request":"5825317c1a5d9bcd0d4ca04d4582ef45d722fb1f492e658ee59fd703ef35dee9","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.8116455269992002}
+{"request":"6dfbcd5e2fb6e808beff4d49704f5856d2dfddcfbbcf059292ca3a9902bd5c6a","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.8110280249966308}
+{"request":"64790817ca59f2a01f9df94f0fe8126555c1366d0da27613828271d7bd18855d","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.7323070389975328}
+{"request":"422f14246388b167e0846a5387a0fba06420b8f01c9b9e2f91cb91dac79ca5ed","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6528389649974997}
+{"request":"07a6870093532d45551b49fa85e0bb8602713cc92ec8916df4ad47d04ad5d9e6","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6926454989952617}
+{"request":"4b318035a6d44ac23ef81c3bddd1410c190fdf62c4211d050a13aecf2670942a","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.5902507299979334}
+{"request":"6d344ff034e2fdedc22fb85ab01c916e5bf9f696d345394b30b8b0e04c150873","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.7177873059990816}
+{"request":"5c01f66ae35bde2c741198cec89080265f1565c44c3c35136eb1431426b0a0ff","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.6293564480001805}
+{"request":"cdcf24284da6af2eb03989c4a492f2323c767bb3043b2388002e862fb9fef3be","text":"sleep","input":182,"output":2,"complete":true,"seconds":1.0224925049988087}
+{"request":"6520c05913234a86b267f2058323a6c9ab58841910e131308dac16cdd0dc3af3","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6455143929997575}
+{"request":"405942cdd7a5954364f4adccfe48e6bc672272e7163c585b9b29e2b541b087ec","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.8288998560019536}
+{"request":"7a2d650c8aaa6056f454faaeef77258d60d55ca1b3b37d6558ab63ec91b99fc7","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.8442567800011602}
+{"request":"dd51c75a054bfef3fa1a074e4e15c51cca119fb965f3c7c60d7431e4b52c85b2","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6089471169980243}
+{"request":"b2fdaacc3c3d293d8a62b14232f648f01ac809e0321e7b75c6bb6a2c13ca2c75","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.5778025440013153}
+{"request":"48b604d7ab980bd31392a524ef0caef010f5c6a1f1cac4c1f68a9819b6f1156c","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.6696612830055528}
+{"request":"98df407f8443e64e00d9c5fc88d8feef10910a6a806704eba01cf69dd6427471","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.8266485040003317}
+{"request":"044f227407739b934842ba639181cdc8b72f18de6f93b8c293f8c834c8020adb","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6142021899941028}
+{"request":"79c82ae433a3634415bd137a1bce9736f256b6915eb4d75a92625119f3a3dc4b","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.84501427700161}
+{"request":"4c5e4ee6708fed2a7bdb85d309b6774699c693f6e3f4c20a6e51a99dd0886944","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.7837454210020951}
+{"request":"1c10593ab415d83f786fc8252466ae95f8933e2f5323dd240d2b6ba246f727b7","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.7530780640008743}
+{"request":"d3b6d585d093738eb3c489b5bfd4baf42cbb25f32a8d4763c57c13a9a3c810aa","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6483175390021643}
+{"request":"46b4ed457be9a4dfe4271446358fcecd501c422e5fd96ef948264b6d426295db","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.860328404000029}
+{"request":"e0da9899285d582f5c69a01d81d1a3ea3f36a178120d08ba838a6a2f295bef5f","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6247639970024466}
+{"request":"ca1beb4f04d04d26d5f3bf51fcf0156fc90cb813fc0f005cc5ff1cb6b870eaa0","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6524250189977465}
+{"request":"fd2d7a75b5611aaf6e4ecc24c71f25576c297184400c27c8ffe78f32eedb971a","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.9137926229959703}
+{"request":"e78df3fcf5e0a943b79d821f317a3fb364d7e990d728bd7e949961f290014462","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.7108438099967316}
+{"request":"73e98fa24851a2fe48a144cda0bdd1b0f4d58e70c0e83417ce8b5847a5668195","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6740981170005398}
+{"request":"d4761e0fe4f0384b3643e1266f928a2ad84a13de405d68c2f511cbffe509273b","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6729555419951794}
+{"request":"65c22e1150591a6b90555f246248014a18424fe83cf51bbad2fae0a5cdd401de","text":"Start shopping.","input":122,"output":4,"complete":true,"seconds":0.4607396989958943}
+{"request":"39d4d8d48279e529e7cf7bd54934e084ed244f6fb53125befe99cfbd563d9c02","text":"Start with the first thing to do as this fictional resident, not an outcome.","input":120,"output":17,"complete":true,"seconds":0.7059921420004684}
+{"request":"73cd3dc2ffb8c48193602b382c78f3ba62c81afec1d238d215fba3acc4634aaa","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.7738861809993978}
+{"request":"9668bb8d21968cc656257237d469f9fcd4f22d72eacd1ae5224620bd9561b6f8","text":"Start working on the first thing to do now as this fictional resident, not an outcome.","input":122,"output":19,"complete":true,"seconds":0.7312599209981272}
+{"request":"029905c12a6bd9cbd65c2b6207067934b19edd3edcc8e4c8b4b05887fb12b285","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.9739704189996701}
+{"request":"5a31fc8126885c46474d66e52c8e011b012d1626443383c1695f56689d50d087","text":"Start working on my personal and professional life.","input":121,"output":10,"complete":true,"seconds":0.8234740990010323}
+{"request":"ef04391bd04dc7d9fa0ef4e921bb4a47dbe094be9afbdd4ef9113bf7e75245aa","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.8370404430024792}
+{"request":"21c15e919418a32357d7ade75f1c633ec580a911b4ce9f73ff2d7ba115a899db","text":"Start with the first thing to do as this fictional resident, not an outcome.","input":120,"output":17,"complete":true,"seconds":0.8113197589991614}
+{"request":"1758f56ffd9ebab2ae06212fdfb9dacb91dbbb1ef84e17a1b71763aec1a40d3c","text":"Start shopping.","input":122,"output":4,"complete":true,"seconds":0.4609178399987286}
+{"request":"ddcb32c610cbbad5b4b1b1a458346310013c832954928b6d8dd7b984723aab52","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":120,"output":24,"complete":false,"seconds":0.7398129649955081}
+{"request":"24e1555e16d82cb89d84a32b60032f6c401f636f4a42d211fd55690dfd10f2d2","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.8351692659998662}
+{"request":"adcd5e737dde4e50e8d8373bdc4c1546db5cb7a523f2f535203c117b4393c533","text":"Start working on the job.","input":122,"output":7,"complete":true,"seconds":0.5433467080001719}
+{"request":"860a9ad46961c85e8eb54eb991f74b684c2e164ea2bbcedcd786c0148c37a313","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.7874059500027215}
+{"request":"38afc0b84e3a58d09fe2ff9e033b0b364d6f21e61366f5248fc0bb643caf68ed","text":"Start working on my personal and professional life.","input":121,"output":10,"complete":true,"seconds":0.5207573009975022}
+{"request":"f76b6635ebcb5fdc5d02412278ed3c5e40b8a0b378a0ba01603dbf59c5b1ce29","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":122,"output":24,"complete":false,"seconds":0.9791476070022327}
+{"request":"f85eb7e108e6e860e549c8557e660bbac9166526a93df174300073d8951cea83","text":"Start with the first thing to do as this fictional resident, not an outcome.","input":120,"output":17,"complete":true,"seconds":0.7136833109980216}
+{"request":"ebfdda1aea0780102c93945e21b718bf982ae9b609b8eefe3b86539b3934ddbf","text":"start working","input":122,"output":3,"complete":true,"seconds":0.5269542770038242}
+{"request":"e19bbf3bb23e974b01fac714b559332b949961d702764c70f5fe3939bad2cbf6","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":120,"output":24,"complete":false,"seconds":1.0183807399953366}
+{"request":"9562767df0011f2712b1343ca784015f1cd696286e1880bf72ee06d4095e5716","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":1.1880941859999439}
+{"request":"f48ae81ea93c00c6a6fc0c5342d9de08bf5b1d783382c80d5687edfa6182568f","text":"Start working on the job.","input":122,"output":7,"complete":true,"seconds":0.6905299880017992}
+{"request":"724c72926fcd0d333129df73da24026ab7cdb4538d37c09ff12c426638e1900c","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.8443292459996883}
+{"request":"b61679a8d543f59bcf8c9ddd3f85d357ce722af618f03db73c215358fef3d973","text":"Start working on my personal and professional life.","input":121,"output":10,"complete":true,"seconds":0.6260366130009061}
+{"request":"198cef2880b9035d642b0b856ef84038bcf1afb1b7be39c37d13bd90615b1d0f","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":122,"output":24,"complete":false,"seconds":1.077440375003789}
+{"request":"91af858095e59048b2f6a08cd23528e816460e36d4252aed837c5d24b49a31cf","text":"Start with checking the job status.","input":120,"output":8,"complete":true,"seconds":0.6381383350017131}
+{"request":"22eddc6bacdeb74958c2f1d7b638fb296fe915b66806c3b6ba3e458d5990cb37","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.7130009989996324}
+{"request":"d8c327f4a67f99e872288df120e622004a64bc0c73261cdc094f02434d159a54","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.9540210989944171}
+{"request":"6d07afd226670eb1bd2ddf83daca9c400713bcedea5b68454f352fd372e4b63d","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.9066729410042171}
+{"request":"438dac75eff21b2c3280bae5915a9cd5c2b5a21853770706d12e51afb6f92efc","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.72390978999465}
+{"request":"7ef8e7cf1711faf3e02f5907263ed8506fc788cf7b4cbe22543b03eef0235fb9","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.7181018809933448}
+{"request":"ac2964261935602c10bcfb9727c812dde0da6ec336a899f0cc0a7b3be6a0a12e","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6708134869986679}
+{"request":"eecf5a6e877455dfa0aeac0e1cb9efbe8e5398724f067cfa24135a1a6e7148a7","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.7853984729954391}
+{"request":"8d45a8136dcf3d87bb32bb8e6fd43473a1208573585e3058261d8dde9a83cf82","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.6201575270024478}
+{"request":"a270e2254002e4baaefb21a8657e8d9b7980189ab31acb001079c35be5abf306","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.7119430410020868}
+{"request":"2cb4f588467639609ddbc7787273ca1137d946df15794f04d78e06a4a7e3c420","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.6616725970015978}
+{"request":"11bf38bed36bd40d7855d18fb6658fda37cde0cdaddf39b76f5b7032bb0c7a44","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.7314419839967741}
+{"request":"062283ac0a06ab161d1c7817ae64901c786a88348e91764de52d735897f98f2b","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6110382080005365}
+{"request":"250319803071c01a1e311ed29197aa83d9f1233a00c67aa8462d8fb82347ae05","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.8896067169989692}
+{"request":"d8ef13736415a673d5fce7c829d8a1514920a12dc9699ab4e872efc779ec8e89","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6604181329967105}
+{"request":"e365d4b2f5352e2fd571e7bd991179058a67b3129cf6c00c799e32818127ee0b","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.5634762260015123}
+{"request":"580277cc7d52991bec4b68fae8555ffa5f83291c635039716c661b0f0e4acc46","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6807138900039718}
+{"request":"d4094fe33404e29ac137465af8fc2883573c8dbb5b5d24b02d0d3d31cb0be7e0","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6001548700005515}
+{"request":"272ffb75485fcb7bee08445ffed72e1a7c4fc6489e2457ac3210b981543fcbcf","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.5805759819995728}
+{"request":"ddc2be394b12a8ad8e15e2dbc34a47f77f2bcdcaeaf8f28695e38b2f6867976e","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.7164498700003605}
+{"request":"153a2184583dab0a66017d83f438b0a3ce949f1018c565e75b3ef50b80d5a101","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6425467779990868}
+{"request":"2a2176a1527fc7bf3290f79eb584658f5b127531418f9134f9aaafa97515e055","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.5764887870027451}
+{"request":"b353d57ad3e2e9d0ecf0dd5be6f57698319850d9ce81ff244d7369e58914b9fc","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.5582368730028975}
+{"request":"cfe59ae2f17bc00273e039ee9e1718fc2be6b118d7cf346cae1d19d4dbf9df7a","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.5914834360009991}
+{"request":"a9101491cf6744f78ad352707371d3af0bcd76bf8a0483b7bf0e4d94499241cd","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.5522217999969143}
+{"request":"ac2964261935602c10bcfb9727c812dde0da6ec336a899f0cc0a7b3be6a0a12e","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.557981842001027}
+{"request":"8d45a8136dcf3d87bb32bb8e6fd43473a1208573585e3058261d8dde9a83cf82","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.5852073670030222}
+{"request":"3218509b43ef8c7fad0c658ed2c9abdaf9c654114ade3d6579317f30d1dbeffb","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.5630332510045264}
+{"request":"a2927838d31b8bfbb004b5188a2cebd69e70655425fb478793e2df9509e621c5","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.5743347839961643}
+{"request":"cbe3ed33736d21e0f322ea3506c8807387c8b9594681014d06383fb27d7337f2","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.6015734190004878}
+{"request":"fd5f149e1d549db24ef8d28dea64980fb676fa82589a554862acf299541548b1","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.648543556999357}
+{"request":"f65e9ea1349acdf8dab216206deaf0e22cfc0c888d0953f404a2e932c8bd067b","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6821822260026238}
+{"request":"7f1d737d510720a41d72d9bcc3158ac1f07d98b4d9838f1dfd6a30fe7fbe364f","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.7125146219987073}
+{"request":"54dc6940bb1dcd29426a0f5c179649f328a63ccfc4018301cbc5a929be784ded","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6984113150028861}
+{"request":"2664726320fa6eb69dd2994d0760bc9ab96883d442fa84737ab998b33ef6096c","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6370213740010513}
+{"request":"09136220a393210a39f61c82c3180a34b72df2ba72c205f9f6e8d7c2bb20df0b","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.5823505230000592}
+{"request":"4b90dfb01c4d2e7d0c7a91a0e1619799faf7dcc4f510ca886f0dfcbc84b6fe7c","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6540827619974152}
+{"request":"cf2e9a718ab6d0fccf2eb880efeac2df7ab1b9ce1be8881652089648d761405c","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.7146737129951362}
+{"request":"daf658268facce61231776db23d51f4f2e3667cd46d63c16e13729fb2e090ab5","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.6725407080011792}
+{"request":"71db0a0f7183144bcc27829f82d21c9e417346361dbe376805e2a6eb7ba9fc32","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.714004052002565}
+{"request":"3666fcbed1bb5f2450689e49f7e072970f6d9a66783f589a7eb7f3f1bab60a47","text":"sleep","input":179,"output":2,"complete":true,"seconds":0.59976424100023}
+{"request":"b2cc407fd96737b2ec5c0150247777c14b688bb2f7e32ddd926bbdd5b6ded095","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6814191929952358}
+{"request":"076740b00e3c9b40ce84be90743f9c71309bd4befd68de15f6a48d66dbc7b304","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6223767899937229}
+{"request":"c3882819d647a8ad9bba2ba18452b489612bfc00318c322fbcddd99d85ab480d","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.7309942249994492}
+{"request":"c0de6ef3255ed72c782ba25c204ad7262f4246aa2670352170ec47d9f355d895","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6509172869991744}
+{"request":"f8322f5b0a9a7827491932a180311bc5c759ff202670228cda196f88a241b97d","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.6195758309986559}
+{"request":"bdd005eba4c02996d247185b1fca5e65fcf6ef42a5d30dff8209dceb143a87ae","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.6439742399961688}
+{"request":"924584df8aa1df626476514b3f7b109731d918e5aa3cefa567a3e61243a634e9","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6349497470000642}
+{"request":"a78ba97a0b2fb92ce89585c80ee5c606d083b92cac14ff305d4272d9deed5619","text":"sleep","input":179,"output":2,"complete":true,"seconds":0.6298476939991815}
+{"request":"449f68a2c9a2f072a7c214c337bd18084e29bc4893ca369b787e93b9933efa57","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6939612810019753}
+{"request":"f928b3ce8d48279f786b36e929d8db18360e651ce5a2c87cc8f70c8aeb455637","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6325122679991182}
+{"request":"d4acc46c2d3bfc8202b9e9a3cdb09d985944c4958d6e062a1fba2d3f0976245a","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6465876679940266}
+{"request":"787f349940becad2693b4e90571537d7a96f95c1f0bd9be666e309c4c782d9a7","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.6612373759999173}
+{"request":"ea2355e61f03707bef52126626363d4624c6750ed16031c209d6fbc249f72eb9","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.6375644259969704}
+{"request":"1606754b36621f085664637363c2908e48be8668f5164b6e91889176c9570b23","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.6928417970048031}
+{"request":"d09198b4a6b5a71c0a4c37ca08cc86b33c4169b7c99e835dca4059d87e506ed1","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.6075568810047116}
+{"request":"4f0b7c85bb1df2afd02583617ca5e3e0c919fe84eb27d339e27b0f98c461ae17","text":"sleep","input":180,"output":2,"complete":true,"seconds":0.6552732839991222}
+{"request":"3666fcbed1bb5f2450689e49f7e072970f6d9a66783f589a7eb7f3f1bab60a47","text":"sleep","input":179,"output":2,"complete":true,"seconds":0.6318665119979414}
+{"request":"63592e1d1e5b5d8cdebd787b9e1224817c7c6c912580e39d3c8b8a2292576acd","text":"sleep","input":178,"output":2,"complete":true,"seconds":0.5928784489951795}
+{"request":"bc09e710033c1e6d6954854599081968dae13570906b94161d887e5c10d81bf2","text":"Start driving.","input":121,"output":4,"complete":true,"seconds":0.4825121840040083}
+{"request":"d05916adec8759178acdc8ac468f02961da6f03a0dcdf1b406dfdbdcb2c55dd0","text":"Start the day with a healthy breakfast.","input":121,"output":9,"complete":true,"seconds":0.5224016170031973}
+{"request":"80b38e2ee5e2c3eaadd6e68878131d05b255eb65f72149363020d28139801dce","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.8229366140003549}
+{"request":"a71ae45812a0c74f58ea3e15365ee61024cb6215aeb7e3d9cb312e5d00d8e9b2","text":"Start shopping.","input":122,"output":4,"complete":true,"seconds":0.5445299450002494}
+{"request":"434bd893b6fce271dc8330c959e2478f12751e8c3380ec748566d0d8c204c3c9","text":"Start with checking the job status.","input":120,"output":8,"complete":true,"seconds":0.5649695249958313}
+{"request":"99626040fabb604db9479f584239ecb63320af30d765b1a8efc72972cdad0670","text":"Start with the first thing to do as this fictional resident, not an outcome.","input":120,"output":17,"complete":true,"seconds":0.673236385002383}
+{"request":"6f536f75a8564c8a1b8f3729de5cc9c90eeff621f9b0b1b9251544471b6a03a0","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":122,"output":24,"complete":false,"seconds":0.9158160279985168}
+{"request":"1f51e41d5a9ff49a659e4853c433bbdf3289370c98e57f55af5c33e08ef642d1","text":"Start with checking the job status.","input":119,"output":8,"complete":true,"seconds":0.5369949329979136}
+{"request":"92513d9fc7082c7413062760d70249302f972abcb91547d8301a9b0a7502881f","text":"Start driving.","input":121,"output":4,"complete":true,"seconds":0.47787211300601484}
+{"request":"c04f27c163f5ce2f6e9051f059753ea6c7cc5755a4a99deb3be80b73fd4be336","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.7867484239977784}
+{"request":"7b294ebdf9850c8e0cee4ff855ce7f19d35e4229945a92aef905310df969ef09","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.7708278249992873}
+{"request":"3c0c3cf17fa0920ef92c78574e8eca2dce6975b54ae659c2e59d1437baa9588a","text":"Start shopping.","input":122,"output":4,"complete":true,"seconds":0.45936012099991785}
+{"request":"6704b1f35a499c1d39406fb13f9165075cb9b52dd5d2f819e8fb6c8f57b0f318","text":"Start with checking the job status.","input":120,"output":8,"complete":true,"seconds":0.520599104995199}
+{"request":"2eccbd55a2fadb7b29cbad18b18dbe3be1d551117c6c9ab56cbefcc8b09df057","text":"Start with the first thing to do as this fictional resident, not an outcome.","input":120,"output":17,"complete":true,"seconds":0.6510396950034192}
+{"request":"d9141b3bbd40a4e78f2770857f9a577c3a6adb0bfd06050065790c12a6ab43e7","text":"start researching lifestyle and health options","input":122,"output":7,"complete":true,"seconds":0.501501428996562}
+{"request":"3525a05f67ca24c5962241ea2130d32ceaa9f0bcc29e99baa675ef3f5ea75d39","text":"Start with checking the job status.","input":119,"output":8,"complete":true,"seconds":0.5073956589985755}
+{"request":"53ed0085f67867de4288aa209965daf6e7e85fec7df70919a78b181d55a2bc4b","text":"Start driving.","input":121,"output":4,"complete":true,"seconds":0.49172696000459837}
+{"request":"5d90efe4d1eaa1eb487ec761488fcfc4980e1c7465da0585bec5aab04e2a9432","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.8947058650010149}
+{"request":"ca036c8d8ab458cef1f1f6e37965d50af0029294ae66ce1d7ef019aa6c1e3e00","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.6941332159985905}
+{"request":"3107067084506f347d4fe514ca64773c13092af0bcdae57f34f26e1ca2535384","text":"Start working on the job.","input":122,"output":7,"complete":true,"seconds":0.48406731500290334}
+{"request":"fb694cb6b43e71f9469a79a6424a8a2bd1f98296ce60de6a8af5bf098fb317e2","text":"Start with the first thing to do as this fictional resident, not an outcome.","input":120,"output":17,"complete":true,"seconds":0.6369491750010638}
+{"request":"b18e1c1eb945bc0b4a0d55cfe67d72e3335f35ebf2e66a63e71c050eef8de81c","text":"Start with the first thing to do as this fictional resident, not an outcome.","input":120,"output":17,"complete":true,"seconds":0.6638847819995135}
+{"request":"870d4f59580854280b1ed222479e72d0ed1ad255349f4ec42feab1938d4251fe","text":"start","input":122,"output":2,"complete":true,"seconds":0.46571790899906773}
+{"request":"3a104b748c769d8edbbcd51488b1516b17d142cc7e8b9f7c658849f1be701bfe","text":"Start with the first thing to do now as this fictional resident, not an outcome. Only use these facts. Return one","input":119,"output":24,"complete":false,"seconds":0.9613770770010888}
+{"request":"4f81f7c7bde87895ae6e62534f3695923a451d9180f49780dab44e79aa285cb7","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.6115759230015101}
+{"request":"6b5caaed62acbe74cd8c5d95a2b39a1e5ffe850b4b782d351fbcc25bdd7daf2a","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.5977394519941299}
+{"request":"08dd15c0ec3b8ad4dfbe59ff68676e04e7286ffe3c36b4dc418a280f63c3c4ec","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.6452351810003165}
+{"request":"42df3062fc5de130766dcacb4c291a974145bbe25bd740fdbc865b87479ed9c3","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.5570124509977177}
+{"request":"959557ecca39f5439499656f846534d9acee265b9cf4cbd42dc0bbf809af9c93","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.6397540510006365}
+{"request":"8ee073b3ebf5d9d9b19ed8112b1eca2a3c203253f578e56f190470edfd069e5e","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6590825519961072}
+{"request":"b7e10a47ee0d00dfde01150f8527aa17453a28109c351f708a154951acad3599","text":"start working","input":122,"output":3,"complete":true,"seconds":0.4343186580008478}
+{"request":"1f4dcd2134310085e737817c57311dba51dc85a037f59e0c8931d9f62a9667b4","text":"Start with the first thing to do as this fictional resident, not an outcome.","input":120,"output":17,"complete":true,"seconds":0.6008724159983103}
+{"request":"4b55e2ec6608b70269804786546ba0b480700cfae20bf72e80a81e4ade00e98a","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.6874188229994616}
+{"request":"4ec4945ccfa3069962dae48a20530fb0eb5d72f03b045edd597543e6158a03a7","text":"Start with checking the pensioner status.","input":121,"output":9,"complete":true,"seconds":0.671060970002145}
+{"request":"e0ed1b0abf2afbbd5f62c34068de9b1d2248534e23ef0ba8fd1b1c787f6686bd","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.7317593530024169}
+{"request":"c00c8a85719aca814365a3e86aaf8b7724fcdedbcdd8f8cb0ee8449888650123","text":"Start working.","input":123,"output":4,"complete":true,"seconds":0.427025106997462}
+{"request":"37c233f14f63d7a2692791ae56fb272c589cc190abe0ac43880c4cb201070da3","text":"Start cleaning.","input":120,"output":4,"complete":true,"seconds":0.577132480997534}
+{"request":"46e7b866328cde64124feadbdeea8d3a51e0da47a3b051d3ef1fd98ade0ce2b6","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.8788522129980265}
+{"request":"87c75b4a03acf422d32159d7968fd30b7b38dc5ebeb208da09335f78fadca8dd","text":"start working","input":122,"output":3,"complete":true,"seconds":0.47999749399605207}
+{"request":"6ef9e8bb1a5e4f802bf24fcb478630048231db0d051736dfcdfc69ab62801c1b","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.8242431869948632}
+{"request":"2b2bbc2f1b88b542e28cad9e8bfc0591cfede4056a6676c6eb62f69839f98c0c","text":"Start with the first thing to do as this fictional resident, not an outcome.","input":121,"output":17,"complete":true,"seconds":0.6932515049993526}
+{"request":"423de0d6b969c732d6224324cc9375bc49471f2e84415584f50ccf8a9300eebb","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.6989071290008724}
+{"request":"fe2e00de51cc15acce7e30258739a03fbece87a8bed43f07b8daf4b7d093aa01","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":1.248931922003976}
+{"request":"b3dc83fcf4f3bb1dca4c0fd410a98a02209323059d6825e8122e7344dea89152","text":"start working","input":123,"output":3,"complete":true,"seconds":0.4342087140030344}
+{"request":"121f8ec15ce8a942ebfd9b562ac2cfc23237038186d754b3d85a21ff9aa2633c","text":"Start cleaning.","input":120,"output":4,"complete":true,"seconds":0.47889971300173784}
+{"request":"05994a50d00e8c5b5588d7907af829bc9e19c023331c8498e93cae464162b439","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.7104771250014892}
+{"request":"dd74db36b47e951f85f0eb17d6c22a6054955234bd3194057d0033804e3d3afe","text":"start working","input":122,"output":3,"complete":true,"seconds":0.7578247850033222}
+{"request":"75c6e04cf2a4daa70d00e6129b39ed19a25ad56467b1b895c4d19302a74fc9ea","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.7613743850015453}
+{"request":"4e63d82662604f54722b56daf970126007b0a99019ffe84c85d7a526551148f9","text":"Start with the first thing to do as this fictional resident, not an outcome.","input":121,"output":17,"complete":true,"seconds":0.7370869020014652}
+{"request":"0770bae4c3c0e9f566a21a2fbf0261c0eab8a6f0eb0d59659894b04069c630a3","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":1.142964385006053}
+{"request":"e3633be1d0141ee7a317f27c23df3f66236564109999ce9ee59c190d72689653","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.7706226630034507}
+{"request":"1ec94418ebcd0f7feac7eb78f2715df444b8f86b8ecc9dced8ef9be5e8728984","text":"Start working.","input":123,"output":4,"complete":true,"seconds":0.4350489439966623}
+{"request":"5ccb68b58604e8b192450fb27ee0d372b58a89b905e5e0f54b9a05ea306b63ee","text":"Start cleaning.","input":120,"output":4,"complete":true,"seconds":0.4226756790012587}
+{"request":"78eafb847ba74dd204079f8f15abb62f1c27a36f4ba827dc8e3510a4d30e5d4e","text":"Start with the first thing to do as this fictional resident, not an outcome. Only use these facts. Return one short","input":121,"output":24,"complete":false,"seconds":0.8764844709949102}
+{"request":"ccf8b61729a88ac9753d0b36274c7ea4076cd2a31d38827ab87812e1ac711304","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.5933848109998507}
+{"request":"63684bef7a2e6becacf273a1877667dfe59c4bacc8cfd4a479a9b0d74fb94067","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.5935855860006995}
+{"request":"67ea46c4cacbbc1c08d806bbee161635f43c68d90a89e79164a2ded415a70cef","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6802113259982434}
+{"request":"f667f8a1a95a79d0068176e53806ec566393c2ff5854e4b5603f6186507136ee","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.5789591409993591}
+{"request":"b8dce558ecadb7bd6a580f22d4a39a1837f3a15ab4d07a077baaa86b33ce371e","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6157222390029347}
+{"request":"4f81f7c7bde87895ae6e62534f3695923a451d9180f49780dab44e79aa285cb7","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.5890845399990212}
+{"request":"bc863de05fa696d8e1051740e3160b4d47ad3813c255ece738291af5fb38cdb2","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.7338739080005325}
+{"request":"6b5caaed62acbe74cd8c5d95a2b39a1e5ffe850b4b782d351fbcc25bdd7daf2a","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.5504217109992169}
+{"request":"6d9718ee38668807820a23a1b2c2bb8273f7a129b00ef65ade220ff944aeef12","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.5475273929987452}
+{"request":"7fbae471b7a4f6d669bdcb2e35ac3886657281848a210b6135d1b83e3a63b722","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.7371881220024079}
+{"request":"e7f651cd0ffbe66a10c66c9b13cb59eb11bb027827d071783c0b9e461354f27b","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6407760599977337}
+{"request":"0df825262c5937a5fd49fbfe60d8db46747ad7a990a04d4fa30c5fa3d52c51bd","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6097655890043825}
+{"request":"e809db966e7a9a9eae7f0da7bcc7c5dc514540293e715d0e2bd9074ea34e7092","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6043401850038208}
+{"request":"9b1ba916a2ce80ff8fc1bd7ce2f42c4bc8ca2aeda1989c20086f3d58418ea2e0","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.6201958059973549}
+{"request":"96fc50700162737c322e307f3f3a2aa6ad691e05c5bf9a10a3e218a2aa5b5136","text":"sleep","input":182,"output":2,"complete":true,"seconds":0.6261340650016791}
+{"request":"df2fef408cfe069c0c574e67ae75e7416b124e3f7365d9e87467fadca3605bcf","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.7306485250010155}
+{"request":"24d36c39e8c7d444831a84ec0377a0583200e9b71f4deb50c738b50002e1b604","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.7090577239941922}
+{"request":"f41c563733308cb91ee2e34613dc3a5ba28f7de1773292317658d98eba3fe04d","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.659971499000676}
+{"request":"cac69517a9cc28d95c668429811f8066055767f96666602f6a314229973f6722","text":"sleep","input":184,"output":2,"complete":true,"seconds":0.5997182729988708}
+{"request":"8aed7b5f54c61c13ed70853f8ff8be903c1e8797aa351a309937e54b72fb9a49","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6166363329975866}
+{"request":"43f277d6fe41035d7689216fd38d66c3dc26f81fb7762a9d6f847f443a73b483","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6415274040045915}
+{"request":"adb251867a25d76be99de469b3a62243be4122ca832341084361f2867a77efe1","text":"sleep","input":185,"output":2,"complete":true,"seconds":0.6265007799956948}
+{"request":"e08be05aad17e8a37ef9b87cc2991546c9d7e05dd6b829efc4f21fd46bd10988","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.5889194460032741}
+{"request":"b374daec4d179653abdcf3a6b425e963889f2c3f9d82b64cd1dc00a6df6903d1","text":"sleep","input":183,"output":2,"complete":true,"seconds":0.6550513989932369}

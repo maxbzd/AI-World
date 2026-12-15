@@ -1,0 +1,216 @@
+{
+  "main": {
+    "outcome": "f5f7e1679b49e170604f929c4a5ee67a27848b8e5a338a1c4ed2da8b3e715902",
+    "arms": {
+      "A": {
+        "single": 0,
+        "pairs": 0,
+        "pair_sides": 0,
+        "active": 60,
+        "executed": 54,
+        "unknown": 0,
+        "abstained": 0,
+        "appropriate_pause": 0,
+        "world_ok": 4549,
+        "world_refused": 70,
+        "weekly": 1525,
+        "variety": [
+          0.63765,
+          0.76144
+        ],
+        "gates": {
+          "single_10pp": false,
+          "pairs": true,
+          "executability": true,
+          "knowledge": true,
+          "variety": true
+        },
+        "overrides": 0,
+        "withheld": 0,
+        "worlds": [
+          "69bf9ecb9aac3524",
+          "956f4981b6d01aa8",
+          "221ce6158ee721ef",
+          "00cb5326c6bb2eaa",
+          "1be8c5f5fed8302f",
+          "fc3e50c2d388ea57",
+          "5c2390e0b74fdd51",
+          "3013e521a1832953",
+          "cadb48c20e40d84d",
+          "2e69e63478ce51de",
+          "a8775bfb30ddf012",
+          "58d3157e047f190c",
+          "80364b0a8d6d7515",
+          "f511ed684d6b05cd",
+          "77e32755f4b6d757",
+          "29e181bfa828ebb0"
+        ]
+      },
+      "E": {
+        "single": 24,
+        "pairs": 2,
+        "pair_sides": 11,
+        "active": 55,
+        "executed": 55,
+        "unknown": 0,
+        "abstained": 5,
+        "appropriate_pause": 5,
+        "world_ok": 3972,
+        "world_refused": 62,
+        "weekly": 1525,
+        "variety": [
+          0.53255,
+          0.73205
+        ],
+        "gates": {
+          "single_10pp": true,
+          "pairs": true,
+          "executability": true,
+          "knowledge": true,
+          "variety": true
+        },
+        "overrides": 355,
+        "withheld": 0,
+        "worlds": [
+          "b2240f87f913c15c",
+          "41ce30c336c37e37",
+          "f9984862c7d5b33b",
+          "28fd5bb61af03a99",
+          "f077ad98f692bc83",
+          "87023e7131e211b0",
+          "fffc9f41f49884d0",
+          "7c04ce04a36b80c6",
+          "e123ed8af1ff5ce7",
+          "a6900d017c2cd658",
+          "538a8c662937a24c",
+          "ca7e1da3f7306d57",
+          "2da449533dad067c",
+          "3e1dde5c7e0d8a31",
+          "26d311cea3e95155",
+          "29e181bfa828ebb0"
+        ]
+      },
+      "F": {
+        "single": 24,
+        "pairs": 2,
+        "pair_sides": 11,
+        "active": 55,
+        "executed": 55,
+        "unknown": 0,
+        "abstained": 5,
+        "appropriate_pause": 5,
+        "world_ok": 4427,
+        "world_refused": 66,
+        "weekly": 1525,
+        "variety": [
+          0.64788,
+          0.76395
+        ],
+        "gates": {
+          "single_10pp": true,
+          "pairs": true,
+          "executability": true,
+          "knowledge": true,
+          "variety": true
+        },
+        "overrides": 97,
+        "withheld": 213,
+        "worlds": [
+          "c235424ffb90dce9",
+          "b5a7f2761584cce1",
+          "f9984862c7d5b33b",
+          "e5827c62cc11278c",
+          "60c492a99bc36f19",
+          "0b65526a65c7ab1c",
+          "c0c27f8f9f43b3a9",
+          "4a340c73caf7ac65",
+          "9a28a31d682746b7",
+          "fbbc211b8fbb1294",
+          "2ea259f9a2e76e21",
+          "3cbc8dfe2be00c28",
+          "5ddb9d4902868fb2",
+          "a10644d416fa0e51",
+          "26d311cea3e95155",
+          "29e181bfa828ebb0"
+        ]
+      }
+    }
+  },
+  "constraints": {
+    "outcome": "57742dd55cd284c27f7a2b9a852e1e8321e7169978c595af067d476db3aeb2e0",
+    "arms": {
+      "A": {
+        "single": 0,
+        "pairs": 0,
+        "pair_sides": 0,
+        "active": 12,
+        "executed": 11,
+        "unknown": 0,
+        "abstained": 0,
+        "appropriate_pause": 0,
+        "cards": [
+          "follow",
+          "sleep",
+          "society",
+          "meet",
+          "buy",
+          "initiative",
+          "society",
+          "society",
+          "society",
+          "meet",
+          "research",
+          "create_group"
+        ]
+      },
+      "E": {
+        "single": 3,
+        "pairs": 0,
+        "pair_sides": 0,
+        "active": 12,
+        "executed": 12,
+        "unknown": 0,
+        "abstained": 0,
+        "appropriate_pause": 0,
+        "cards": [
+          "work",
+          "work",
+          "society",
+          "work",
+          "work",
+          "initiative",
+          "society",
+          "society",
+          "society",
+          "work",
+          "work",
+          "work"
+        ]
+      },
+      "F": {
+        "single": 7,
+        "pairs": 0,
+        "pair_sides": 0,
+        "active": 8,
+        "executed": 8,
+        "unknown": 0,
+        "abstained": 4,
+        "appropriate_pause": 4,
+        "cards": [
+          "decline",
+          "decline",
+          "society",
+          "decline",
+          "decline",
+          "initiative",
+          "society",
+          "society",
+          "society",
+          "work",
+          "work",
+          "work"
+        ]
+      }
+    }
+  }
+}
