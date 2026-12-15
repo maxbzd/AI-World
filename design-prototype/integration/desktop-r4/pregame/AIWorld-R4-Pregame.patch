@@ -1,0 +1,704 @@
+diff --git a/app/ui/foyer.css b/app/ui/foyer.css
+index ed8a463e2f5db23905248e6c40b8bcc6bc363574..6e22724c9e470078bd6b50519792988cad87a194 100644
+--- a/app/ui/foyer.css
++++ b/app/ui/foyer.css
+@@ -586,3 +586,60 @@ body[data-screen=about] .log {background:var(--bg-inset);border-color:var(--line
+   }
+   body:has(#savebar:not([hidden])) #toasts {bottom:calc(var(--dock-h) + 90px)}
+ }
++
++/* First light / gestures. A single point of light carries selection across
++   the dock, settings and the dossier. No animated width, height or layout. */
++:root {
++  --light-ease:cubic-bezier(.18,.78,.24,1);
++  --light-cross:cubic-bezier(.65,0,.2,1)
++}
++#page, .panel {animation:none}
++body.is-sub #art-bg::after {animation:none;opacity:0}
++.foyer-dusk {
++  position:absolute;inset:0;pointer-events:none;background-position:center 48%;background-size:cover
++}
++#top .crumbs a,.shortcuts button {position:relative}
++.foyer-ink {
++  position:absolute;inset:auto 0 0;height:2px;z-index:3;
++  background:var(--accent);box-shadow:0 0 10px #ffd0996e;border-radius:2px;
++  pointer-events:none;transform-origin:left center
++}
++#top .crumbs a>.foyer-ink {top:0;bottom:auto;height:3px}
++#top .crumbs a.on:has(>.foyer-ink)::before {animation:none;visibility:hidden}
++#top .crumbs a.on::before {animation:none}
++.shortcuts button[aria-selected=true]:has(>.foyer-ink) {box-shadow:none}
++.shortcuts [role=tabpanel],.panel [role=tabpanel] {animation:paper-in .24s var(--light-ease)}
++#entry button svg {transition:transform .16s var(--light-ease)}
++#entry button:not(.main):is(:hover,:focus-visible)>svg {transform:translateX(3px)}
++#entry button.main:is(:hover,:focus-visible) small {transform:translateX(4px)}
++#entry button.main:is(:hover,:focus-visible) small svg {transform:none}
++#entry button:active:not([disabled]),.panel button:active:not([disabled]) {transform:none}
++.panel :is(button,.btn):not(.danger,.ghost,.opt) {transition-duration:.135s}
++.panel :is(.empty,.first-light,.slot) :is(button,.btn)>svg {transition:transform .17s var(--light-ease)}
++.panel :is(.empty,.first-light,.slot) :is(button,.btn):hover>svg {transform:translateX(2px)}
++.panel .opt.on::after {animation:mode-check .22s var(--light-ease)}
++.panel .svc.open .svc-b,.paths[open] :is(.paths-controls,.path-stats,.path-body),
++#ex-res>.banner,.outage,.farewell>* {animation:paper-in .24s var(--light-ease)}
++.panel :is(.key-list,.path-list) :focus-visible {scroll-margin:5px}
++#modal:not([hidden]) {animation:scrim-in .165s ease-out}
++#modal .dlg {animation:paper-in .24s var(--light-ease)}
++#toasts .toast {animation:paper-in .19s var(--light-ease)}
++#savebar:not([hidden]) {animation:paper-in .225s var(--light-ease)}
++@keyframes mode-check {from {opacity:.5;transform:scale(.8)}}
++@keyframes scrim-in {from {background-color:#100d2044}}
++@keyframes paper-in {from {opacity:.52} to {opacity:1}}
++
++/* A platform preference, the game's own setting, and a hidden document all
++   reach here. Pseudo-elements in the native top layer are separate targets. */
++html.foyer-still *,html.foyer-still *::before,html.foyer-still *::after,
++html.foyer-still dialog::backdrop {
++  animation:none!important;transition:none!important;scroll-behavior:auto!important
++}
++html.foyer-still #art-bg::after {opacity:0}
++html.foyer-still :is(button,.btn):active {transform:none!important}
++html.foyer-still #entry button:is(:hover,:focus-visible) :is(small,svg) {transform:none}
++@supports (appearance:base-select) {
++  html.foyer-still select::picker(select),html.foyer-still select::picker-icon {
++    animation:none!important;transition:none!important
++  }
++}
+diff --git a/app/ui/foyer-motion.js b/app/ui/foyer-motion.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..aa081e2baca1265197a677f56a015340486c4d30
+--- /dev/null
++++ b/app/ui/foyer-motion.js
+@@ -0,0 +1,112 @@
++// Motion belongs to the *selection*, never to a request or a clock.
++// Every effect can be interrupted. Focus, state and requests stay synchronous.
++const media = matchMedia('(prefers-reduced-motion: reduce)');
++const quietURL = new URLSearchParams(location.search).get('motion') === 'off';
++const active = new Map();
++const easeOut = 'cubic-bezier(.18,.78,.24,1)';
++const travel = 'cubic-bezier(.65,0,.2,1)';
++let quiet;
++
++function sync() {
++  let stored = false;
++  try { stored = localStorage.getItem('aiw.motion') === 'false'; } catch { /* OS setting still works */ }
++  const stop = quietURL || media.matches || stored || document.hidden || document.body.classList.contains('no-motion');
++  if (quiet === stop) return;
++  quiet = stop;
++  document.documentElement.classList.toggle('foyer-still', stop);
++  if (stop) for (const id of active.keys()) cancelCue(id);
++  document.dispatchEvent(new Event('aiw:foyer-motion'));
++}
++sync();
++media.addEventListener('change', sync);
++window.addEventListener('storage', e => { if (!e.key || e.key === 'aiw.motion') sync(); });
++window.addEventListener('pageshow', sync);
++document.addEventListener('visibilitychange', sync);
++document.addEventListener('aiw:settings', sync);
++new MutationObserver(sync).observe(document.body, { attributes:true, attributeFilter:['class'] });
++
++export const canMove = () => !quiet && !document.hidden && typeof Element.prototype.animate === 'function';
++
++export function cancelCue(id) {
++  const effect = active.get(id);
++  if (!effect) return;
++  active.delete(id);
++  effect.animation.cancel();
++  effect.cleanup?.();
++}
++
++export function cue(id, element, frames, duration, options = {}) {
++  cancelCue(id);
++  const { easing = easeOut, delay = 0, cleanup } = options;
++  if (!canMove() || !element?.isConnected) { cleanup?.(); return; }
++  const animation = element.animate(frames, { duration, easing, delay, fill:'backwards' });
++  animation.id = 'foyer-' + id;
++  const effect = { animation, cleanup };
++  active.set(id, effect);
++  const settle = () => {
++    if (active.get(id) !== effect) return;
++    active.delete(id);
++    cleanup?.();
++  };
++  animation.finished.then(settle, settle);
++}
++
++// Stagger paint, not hit boxes. Inputs never change position while acquiring focus.
++export function reveal(id, nodes) {
++  if (!canMove()) return;
++  const visible = [...nodes].filter(Boolean).slice(0, 6);
++  visible.forEach((node, i) => {
++    cue(id + i, node, [{ opacity:.58 }, { opacity:1 }], 228, { delay:21*i });
++  });
++}
++
++// A fast release back to the originating control without keeping a modal or a
++// copy of its (possibly sensitive) contents on screen.
++export function echo(element, tone = 'gold') {
++  if (!canMove() || !element?.isConnected || !element.getClientRects().length) return;
++  const rgb = { gold:'255,204,121', mint:'135,228,203', coral:'255,151,136' }[tone];
++  const rest = getComputedStyle(element).boxShadow;
++  const base = rest === 'none' ? '' : rest + ', ';
++  const ring = (spread, alpha) => base + '0 0 0 ' + spread + 'px rgba(' + rgb + ',' + alpha + ')';
++  cue('return', element, [
++    { boxShadow:ring(0,.12) }, { offset:.22, boxShadow:ring(2,.5) }, { boxShadow:ring(6,0) },
++  ], 285);
++}
++
++// Use the current in-flight position on repeated arrow presses instead of
++// restarting from the previous button's final coordinates.
++export function marker(button) {
++  if (!canMove() || !button) return null;
++  return (button.querySelector('.foyer-ink') || button).getBoundingClientRect();
++}
++export function slide(id, from, button) {
++  cancelCue(id);
++  if (!canMove() || !button || !from?.width) return;
++  const to = button.getBoundingClientRect();
++  if (!to.width || Math.abs(to.top-from.top) > to.height+1 ||
++      Math.abs(to.x-from.x) < 1 && Math.abs(to.width-from.width) < 1) return;
++  const ink = document.createElement('i');
++  ink.className = 'foyer-ink';
++  ink.setAttribute('aria-hidden','true');
++  button.append(ink);
++  const x = from.x-to.x;
++  const scale = from.width/to.width;
++  cue(id, ink, [
++    { transform:'translateX(' + x + 'px) scaleX(' + scale + ')' },
++    { transform:'translateX(0) scaleX(1)' },
++  ], 250, { easing:travel, cleanup:() => ink.remove() });
++}
++
++// One shared plane for a change of scenery. The old painting has no controls,
++// focus, form data, IDs, or alt text. Never snapshot the actual page.
++export function dissolve(host, image, className) {
++  if (!canMove() || !image || !host?.isConnected) return;
++  const veil = document.createElement('i');
++  veil.className = className;
++  veil.style.backgroundImage = image;
++  veil.setAttribute('aria-hidden','true');
++  host.prepend(veil);
++  cue('landscape', veil, [{opacity:1}, {opacity:0}], 410, {
++    easing:'cubic-bezier(.35,0,.2,1)', cleanup:() => veil.remove(),
++  });
++}
+diff --git a/app/ui/menu.js b/app/ui/menu.js
+index 6eecca4b1838378553c2de0fdda92b81a7ce47b7..7f40524a99c701efb8a03fde24f46ffa36a2fbf9 100644
+--- a/app/ui/menu.js
++++ b/app/ui/menu.js
+@@ -1,3 +1,4 @@
++import { canMove, cue, echo, marker, reveal, slide, dissolve } from './foyer-motion.js';
+ import { timelines } from './compare.js';
+ // AI World: меню игры (миры, настройки моделей и ключей, выгрузка, обновления).
+ const $ = (s, r = document) => r.querySelector(s);
+@@ -72,6 +73,7 @@ function dialog({ title, body, ok = 'Да', cancel = 'Отмена', danger = fa
+       const restore = () => {
+         if (m.hidden && document.activeElement === document.body && returnTo?.isConnected) {
+           returnTo.focus({preventScroll:true});
++          if (value == null) echo(returnTo);
+         }
+       };
+       restore();
+@@ -114,11 +116,14 @@ const tabIcon = { worlds: IC.worlds, new: IC.plus, settings: IC.gear, export: IC
+ const TABS = [['worlds', 'Мои миры'], ['new', 'Новая игра'], ['settings', 'Настройки'], ['export', 'Выгрузка'], ['about', 'О программе']];
+ function nav() {
+   const top = $('#top');
++  const oldPage = document.body.dataset.screen;
++  const from = oldPage !== page && marker($('.crumbs a.on',top));
+   document.body.dataset.screen = page;
+   top.hidden = page === 'home';
+   document.body.classList.toggle('is-sub', page !== 'home');
+   if (page === 'home') return;
+   top.innerHTML = `<button class="back" data-go="home" aria-label="В главное меню" title="Главное меню · Esc">${bars}${logo}</button><div class="crumbs">${TABS.map(([id, l]) => `<a role="button" tabindex="0" data-go="${id}" class="${page === id ? 'on' : ''}" ${page === id ? 'aria-current="page"' : ''}>${tabIcon[id]}${esc(l)}${id === 'settings' && ST && ST.mode === 'models' && ST.n_minds === 0 ? '<span class="badge">!</span>' : ''}${id === 'about' && ST?.update?.newer ? '<span class="badge">новая</span>' : ''}</a>`).join('')}</div><div class="grow"></div>${ST ? `<span class="chip ${ST.mode === 'models' ? (ST.n_minds ? 'ok' : 'bad') : 'warn'}">${ST.mode === 'models' ? (ST.n_minds ? 'ИИ: ' + ST.n_minds : 'нет моделей') : 'без ИИ'}</span>` : ''}${ST?.world || ST?.last_world ? `<button class="sm" data-go="play">${ST?.world ? 'Вернуться в мир' : 'Продолжить'}</button>` : ''}`;
++  if (from) slide('dock',from,$('.crumbs a.on',top));
+ }
+ document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) go(a.dataset.go); });
+ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-go]')) { e.preventDefault(); go(e.target.dataset.go); } });
+@@ -160,28 +165,35 @@ async function refreshState() {
+   nav();
+ }
+ 
++let paint = 0;
+ async function render() {
++  const turn = ++paint;
+   const target = page;
+   clearInterval(pollTimer);
+   await refreshState();
+-  if (target !== page) return;
+-  nav();
++  if (target !== page || turn !== paint) return;
+   const p = PAGES[page] || PAGES.home;
+   const host = $('#page');
+   host.innerHTML = '';
+   try {
+     if (!ST) throw Error('Не удалось получить данные программы. Проверьте, открыта ли AI World.');
+-    if (page === 'home') { host.className = ''; await p(host); }
++    if (page === 'home') {
++      host.className = '';
++      await p(host);
++      // The signature stays still so that the cold-open can target its centre.
++      reveal('entry', host.querySelectorAll('.resume,.menu button>span'));
++    }
+     else {
+       host.innerHTML = '<div class="sub"><div class="panel"></div></div>';
+       const panel = $('.panel', host);
+       await p(panel);
+-      if (!panel.isConnected) return;
++      if (!panel.isConnected || turn !== paint) return;
++      reveal('page', panel.querySelectorAll(':scope>h1,:scope>.lead,:scope>.stages,:scope>.card:not([hidden]),.create-grid>*,#wl>.slot,#wl>.empty,.shortcuts,#ex>.card'));
+       const title = $('h1', panel);
+       if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
+     }
+   } catch (err) {
+-    if (target !== page) return;
++    if (target !== page || turn !== paint) return;
+     host.innerHTML = `<section class="outage" role="alert">${logo}<h1>Связь прервалась</h1><p>${esc(err.message)}</p><button class="primary" id="retry">Повторить</button></section>`;
+     $('#retry').onclick = render;
+     return;
+@@ -240,7 +252,8 @@ async function home(host) {
+ async function worlds(host) {
+   host.innerHTML = '<h1>Мои миры</h1><p class="lead">Копия сохраняет настоящее. Ветка меняет будущую случайность. Запустите обе линии, чтобы сравнить судьбы одних и тех же людей.</p><div id="wl"></div>';
+   const { worlds: list, current } = await api('/worlds');
+-  const wl = $('#wl');
++  if (!host.isConnected) return;
++  const wl = $('#wl',host);
+   if (!list.length) { wl.innerHTML = `<div class="card empty"><b>Первый мир</b>Назовите мир и выберите, сколько людей его заселит.<div style="margin-top:16px"><button class="primary" data-go="new">${IC.plus} Новая игра</button></div></div>`; return; }
+   wl.innerHTML = list.map(w => `<div class="glass slot ${w.open ? 'open' : ''}" data-id="${esc(w.id)}" style="margin-bottom:14px">
+     <div class="art" style="--phase:${hue(w.id)}deg" aria-hidden="true"><i></i><span></span></div>
+@@ -318,8 +331,15 @@ async function newWorld(host) {
+     }
+   };
+   for (const button of presets) button.onclick = () => {
++    const changed = count.value !== button.dataset.count;
+     count.value = button.dataset.count;
+     count.dispatchEvent(new Event('input', { bubbles: true }));
++    if (changed) {
++      echo(button);
++      cue('population', $('#world-scale'), [
++        {opacity:.55,transform:'translateY(4px)'}, {opacity:1,transform:'none'},
++      ], 215);
++    }
+   };
+   $('#nw-name').addEventListener('input', preview);
+   count.addEventListener('input', preview);
+@@ -422,7 +442,9 @@ function routeNotes() {
+ }
+ 
+ async function settingsPage(host) {
+-  SET = await api('/settings');
++  const fresh = await api('/settings');
++  if (!host.isConnected) return;
++  SET = fresh;
+   if (!draft) {
+     freshDraft();
+     if (ST.session_settings && !open.size) open.add('GROQ_API_KEY');
+@@ -480,6 +502,7 @@ async function settingsPage(host) {
+     return group;
+   });
+   function showGroup(index) {
++    const from = marker(shortcuts.querySelector('[aria-selected=true]'));
+     panels.forEach((group, i) => {
+       group.hidden = i !== index;
+       tabs[i].setAttribute('aria-selected', i === index);
+@@ -487,6 +510,7 @@ async function settingsPage(host) {
+     });
+     if (index === 2 || index === 3) $('details', panels[index]).open = true;
+     host.closest('.sub').scrollTop = 0;
++    slide('preferences', from, tabs[index]);
+   }
+   shortcuts.onclick = e => {
+     const tab = e.target.closest('[data-section]');
+@@ -745,8 +769,9 @@ let exportTarget = null;
+ async function exportPage(host) {
+   host.innerHTML = '<h1>Выгрузка данных</h1><p class="lead">В архив попадут мысли, действия, диалоги, встречи и финансы жителей. Проверьте содержимое перед передачей файла другим людям.</p><div id="ex"></div>';
+   const [{ worlds: list, current }, ex] = await Promise.all([api('/worlds'), api('/exports')]);
++  if (!host.isConnected) return;
+   const target = exportTarget && list.some(w => w.id === exportTarget) ? exportTarget : (current || list[0]?.id);
+-  const el = $('#ex');
++  const el = $('#ex',host);
+   if (!list.length) { el.innerHTML = '<div class="card empty"><b>Архив пока пуст</b>После создания мира здесь можно будет сохранить его историю.<div><button class="primary" data-go="new">Новая игра</button></div></div>'; return; }
+   el.innerHTML = `<div class="card"><div class="field"><label for="ex-w">Какой мир</label><select id="ex-w">${list.map(w => `<option value="${esc(w.id)}" ${w.id === target ? 'selected' : ''}>${esc(w.name)} — ${esc(w.date || '')}</option>`).join('')}</select></div>
+     <label class="check"><input type="checkbox" id="ex-db" checked><span>Приложить сам файл мира<small>Тогда всю историю можно воспроизвести точь-в-точь. Файл больше, но так надёжнее.</small></span></label>
+@@ -762,6 +787,7 @@ async function exportPage(host) {
+     $('#ex-res').innerHTML = '<span class="muted">Собираю архив… для большого мира это может занять минуту.</span>';
+     const r = await api('/export', 'POST', { world: $('#ex-w').value, include_db: $('#ex-db').checked, full_calls: $('#ex-calls').checked });
+     $('#ex-res').innerHTML = `<div class="banner ok" style="margin:0"><div><b>Готово: ${esc(r.file)}</b><div class="small muted">${r.size_mb} МБ · лежит в папке выгрузок</div></div><span class="row" style="margin-left:auto"><a class="btn primary" href="${esc(r.url)}" download>Скачать</a><button id="ex-show">Показать в папке</button></span></div>`;
++    echo($('#ex-res .banner'), 'mint');
+     $('#ex-show').onclick = () => api('/open-folder', 'POST', { what: 'exports' });
+     renderList(await api('/exports'));
+   });
+@@ -801,19 +827,31 @@ function loadArt(name) { // пробуем картинку пользовате
+   return new Promise(res => { const urls = [`art/${name}`, `/app/art/${name}`]; const next = () => { const u = urls.shift(); if (!u) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = next; im.src = u; }; next(); });
+ }
+ function backdrop() { try { return localStorage.getItem('aw-bg') || '2'; } catch { return '2'; } }
++let backdropVersion = 0;
++let redrawSkyline;
+ async function applyBg() { // фон меню: 1 — «стол стратега», 2 — «архипелаг»; своя картинка в папке данных/art важнее встроенной
++  const version = ++backdropVersion;
+   const alt = backdrop() === '2';
+   const im = (await loadArt(alt ? 'title-alt.jpg' : 'title.jpg')) || (alt ? await loadArt('title.jpg') : null);
++  if (version !== backdropVersion || !$('#scene')) return;
+   let d = $('#art-bg');
+-  if (!im) { d?.remove(); $('#scene').style.display = ''; return; }
++  if (!im) {
++    d?.remove();
++    $('#scene').style.display = '';
++    redrawSkyline();
++    return;
++  }
+   $('#scene').style.display = 'none';
+   if (!d) { d = document.createElement('div'); d.id = 'art-bg'; document.body.prepend(d); }
++  const last = d.style.backgroundImage;
+   d.dataset.sky = alt ? 'dawn' : 'library';
+   d.style.backgroundImage = `url("${im.src}")`;
++  if (last && last !== d.style.backgroundImage) dissolve(d, last, 'foyer-dusk');
++  redrawSkyline();
+ }
+ function scene() {
+   const cv = $('#scene'), g = cv.getContext('2d');
+-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
++  let frame = 0;
+   let W, H, layers, stars, fogs, tower, t0 = performance.now();
+   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+   // зерно плёнки
+@@ -837,7 +875,9 @@ function scene() {
+     tower = { x: W * .66, h: H * .62 };
+   }
+   function draw(now) {
+-    const t = (now - t0) / 1000;
++    if (!cv.isConnected || cv.style.display === 'none' || document.hidden) return;
++    const still = !canMove();
++    const t = still ? 0 : (now - t0) / 1000;
+     const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#080b0f'); sky.addColorStop(.55, '#161c23'); sky.addColorStop(.82, '#2a2d30'); sky.addColorStop(1, '#3a3330');
+     g.fillStyle = sky; g.fillRect(0, 0, W, H);
+     for (const s of stars) { g.globalAlpha = s.a; g.fillStyle = '#cfd8e0'; g.fillRect(s.x, s.y, 1, 1); }
+@@ -870,11 +910,18 @@ function scene() {
+       const fg = g.createRadialGradient(fx, f.y, 0, fx, f.y, f.r); fg.addColorStop(0, `rgba(150,160,170,${f.a})`); fg.addColorStop(1, 'rgba(150,160,170,0)');
+       g.fillStyle = fg; g.fillRect(fx - f.r, f.y - f.r * .5, f.r * 2, f.r);
+     }
+-    if (!still) requestAnimationFrame(draw);
++    if (!still) frame = requestAnimationFrame(draw);
+   }
+-  build(); addEventListener('resize', () => { build(); if (still) draw(performance.now()); });
++  // Never pay for the reserve canvas while the title painting covers it.
++  redrawSkyline = () => {
++    cancelAnimationFrame(frame);
++    if (!cv.isConnected || cv.style.display === 'none' || document.hidden) return;
++    if (W !== innerWidth || H !== innerHeight) build();
++    draw(performance.now());
++  };
++  addEventListener('resize', redrawSkyline);
++  document.addEventListener('aiw:foyer-motion', redrawSkyline);
+   applyBg();
+-  requestAnimationFrame(draw);
+ }
+ 
+ const PAGES = { home, worlds, new: newWorld, settings: settingsPage, export: exportPage, about };
+diff --git a/app/ui/studio-cast.css b/app/ui/studio-cast.css
+index fd42b0ef88dba3f90773e49f1480376c1a1f849b..c8904f4f168dca6d0626778a520e0836528424f1 100644
+--- a/app/ui/studio-cast.css
++++ b/app/ui/studio-cast.css
+@@ -479,3 +479,46 @@
+ }
+ #studio.cast-studio .st-profile .st-compass:hover {border-color:var(--accent-line);background:var(--accent-soft)}
+ #studio.cast-studio .st-profile .st-compass:hover svg {transform:translateX(3px)}
++
++/* A dossier changes location, not the position of its controls. The old
++   skyline is paint only; never duplicate forms, typed messages or photos. */
++#studio.cast-studio .st-head .st-last-sky {
++  position:absolute;inset:0;z-index:-1;pointer-events:none;
++  background-position:0 0,0 0,center 52%;background-size:auto,auto,cover
++}
++#studio.cast-studio .st-trace path {stroke:#aae0cf;stroke-width:1.4}
++#studio.cast-studio .st-trace path.st-glint {stroke:#fff3d7;stroke-width:3;stroke-dasharray:.09 1}
++#studio.cast-studio .st-tabs button {position:relative;transition:color .14s,background-color .14s}
++#studio.cast-studio .st-tabs button.active:has(>.foyer-ink) {border-bottom-color:transparent}
++#studio.cast-studio .st-tabs .foyer-ink {bottom:-2px}
++#studio.cast-studio .st-bar button.gold span {transition:transform .18s var(--light-ease)}
++#studio.cast-studio .st-bar button.gold:hover span {transform:translateX(3px)}
++#studio.cast-studio .st-person {transition:background-color .14s,border-color .14s}
++#studio.cast-studio :is(.st-filters,.tools) :is(button,summary) {
++  transition:color .135s,border-color .135s,background-color .135s
++}
++#studio.cast-studio .st-person button[aria-pressed=true] .avatar {border-color:#acf1d5a6}
++#studio.cast-studio .st-selection:not([hidden]),#studio.cast-studio .st-no-results,
++#studio.cast-studio .st-empty-cast,#studio .st-welcome>div,
++#studio .st-preview details[open]>:not(summary),
++#studio .st-chat .st-msg:last-child {animation:paper-in .215s var(--light-ease)}
++#studio.cast-studio .st-start-error:not([hidden]),#studio .st-invalid-message:not([hidden]) {
++  animation:paper-in .17s var(--light-ease)
++}
++#studio .st-bar [role=status][data-tone=busy]::before {
++  content:"";display:inline-block;width:6px;height:6px;vertical-align:middle;
++  background:currentColor;border-radius:50%;margin-right:6px;
++  animation:writing 1.16s ease-in-out infinite alternate
++}
++@keyframes writing {from {opacity:.34} to {opacity:1}}
++#studio.cast-studio .workshop[open],#st-decision[open] {
++  animation:cast-paper .255s var(--light-ease)
++}
++#studio.cast-studio .workshop::backdrop,#st-decision::backdrop {animation:studio-fade .18s ease-out}
++#st-decision.is-entry[open] .st-question-head h2 {animation:cast-letter .32s var(--light-ease)}
++#st-decision.is-entry[open] .st-counts span {animation:paper-in .25s var(--light-ease) .055s backwards}
++#st-decision.is-entry[open] .st-counts span+span {animation-delay:.085s}
++#studio.cast-studio :is(button,.btn):active:not([disabled]) {transform:none}
++@keyframes cast-paper {from {opacity:.34;transform:translateY(4px) scale(.993)}}
++@keyframes cast-letter {from {transform:translateX(-8px);opacity:.52}}
++html.foyer-still #studio.cast-studio .st-bar button.gold:hover span {transform:none}
+diff --git a/app/ui/studio.js b/app/ui/studio.js
+index aaf26aac828791872e6e5082d47b88b3e573ac37..2b60a7fdc5e19261c4bd591b1e844f4e11f30492 100644
+--- a/app/ui/studio.js
++++ b/app/ui/studio.js
+@@ -1,3 +1,4 @@
++import { canMove, cue, echo, marker, reveal, slide, dissolve } from './foyer-motion.js';
+ import { beginLaunch } from './launch.js';
+ import { norm } from '/app/core/translit.js';
+ import { esc } from '/app/core/util.js';
+@@ -202,7 +203,10 @@ function decide({ title, message, approve, field, danger, preview, returnTo = do
+     box.addEventListener('close', () => {
+       const answer = box.returnValue === 'yes' ? input ? input.value : true : null;
+       box.remove();
+-      if (returnTo?.isConnected) returnTo.focus({ preventScroll:true });
++      if (returnTo?.isConnected) {
++        returnTo.focus({ preventScroll:true });
++        if (answer === null) echo(returnTo);
++      }
+       resolve(answer);
+     }, { once:true });
+     box.onclick = e => {
+@@ -454,7 +458,13 @@ function editor(data, key, saved) {
+   root.append(panel);
+   const command = (id, text, c = '') =>
+     `<button type="button" class="${c}" data-tool="${id}">${esc(text)}</button>`;
++  panel.addEventListener('close', () => {
++    // The browser returns focus synchronously. Only echo the real recipient.
++    const focused = document.activeElement;
++    if (!panel.open && focused?.matches('button,summary') && root.contains(focused)) echo(focused);
++  });
+   function modal(title, html, handler) {
++    const changing = panel.open && panel.getAttribute('aria-label') !== title;
+     panel.setAttribute('aria-label', title);
+     panel.innerHTML = `<header><h2>${esc(title)}</h2>${command('exit', 'Закрыть ×')}</header>${html}`;
+     panel.onclick = async (e) => {
+@@ -481,6 +491,7 @@ function editor(data, key, saved) {
+     panel.oninput = (e) => e.stopPropagation();
+     if (!panel.open) panel.showModal();
+     panel.scrollTop = 0;
++    if (changing) reveal('workshop', [panel.querySelector('h2'),panel.children[1]]);
+   }
+   const q = (s) => panel.querySelector(s);
+   function done() {
+@@ -991,15 +1002,13 @@ function editor(data, key, saved) {
+   const selected = new Set();
+   let cityFilter = '', selecting = false, focusPick = p?.id, roster = [];
+   const listBox = $('.st-list');
+-  const media = matchMedia('(prefers-reduced-motion: reduce)');
+-  const quickStyle = query.get('motion') === 'sheet' ? 'sheet' : query.get('motion') === 'off' ? 'off' : 'trace';
++  const quickStyle = query.get('motion') === 'sheet' ? 'sheet' : 'trace';
+   const animations = new Map();
+   let trace;
+-  const canMove = () => !media.matches && quickStyle !== 'off';
+   function playMotion(id, element, frames, ms, done) {
+     animations.get(id)?.cancel();
+     if (!canMove() || !element?.isConnected) { done?.(); return; }
+-    const animation = element.animate(frames,{duration:ms,easing:'cubic-bezier(.22,.75,.22,1)'});
++    const animation = element.animate(frames,{duration:ms,easing:'cubic-bezier(.18,.78,.24,1)'});
+     animation.id = id;
+     animations.set(id, animation);
+     animation.finished.then(()=>{
+@@ -1009,8 +1018,8 @@ function editor(data, key, saved) {
+     },()=>{});
+     return animation;
+   }
+-  media.addEventListener('change',()=>{
+-    if (!root.isConnected || !media.matches) return;
++  document.addEventListener('aiw:foyer-motion',()=>{
++    if (!root.isConnected || canMove()) return;
+     for (const animation of animations.values()) animation.cancel();
+     animations.clear();
+     trace?.remove(); trace = null;
+@@ -1026,8 +1035,14 @@ function editor(data, key, saved) {
+       playMotion('fields', $('.st-fields'), [{opacity:.82},{opacity:1}], 205);
+       return;
+     }
+-    playMotion('dossier', title,[{transform:'translateX(-4px)'},{transform:'none'}],165);
++    playMotion('dossier', title,[
++      {opacity:.65,transform:'translateX(-9px)'}, {opacity:1,transform:'none'},
++    ],235);
+     const face = $('.st-head [data-do=photo]');
++    cue('portrait', face, [
++      {boxShadow:'0 0 0 0 #aef4d800'}, {offset:.52,boxShadow:'0 0 0 4px #aef4d863'},
++      {boxShadow:'0 0 0 10px #aef4d800'},
++    ],360);
+     const target = face.getBoundingClientRect();
+     if (!from?.width || !target.width || target.left < from.right || innerWidth<800) return;
+     const x1=from.right-1, y1=Math.max(74,Math.min(innerHeight-16,from.top+from.height/2)), x2=target.left-5, y2=target.top+target.height/2;
+@@ -1039,10 +1054,19 @@ function editor(data, key, saved) {
+     const path = document.createElementNS(svg.namespaceURI,'path');
+     path.setAttribute('d',`M${x1} ${y1} C${middle} ${y1}, ${middle} ${y2}, ${x2} ${y2}`);
+     path.setAttribute('pathLength','1');
+-    svg.append(path);
++    const glint = path.cloneNode(false);
++    glint.setAttribute('class','st-glint');
++    svg.append(path, glint);
+     root.append(svg);
+     trace=svg;
+-    playMotion('trace',path,[{strokeDashoffset:'1',opacity:.25},{strokeDashoffset:'0',opacity:.73,offset:.62},{strokeDashoffset:'0',opacity:0}],245,()=>{svg.remove();if(trace===svg)trace=null;});
++    cue('glint', glint, [
++      {strokeDashoffset:'.09',opacity:0}, {opacity:1,offset:.26},
++      {strokeDashoffset:'-1',opacity:0},
++    ],340,{easing:'cubic-bezier(.32,0,.17,1)'});
++    playMotion('trace',path,[
++      {strokeDashoffset:'1',opacity:.12}, {strokeDashoffset:'0',opacity:.6,offset:.62},
++      {strokeDashoffset:'0',opacity:0},
++    ],360,()=>{svg.remove();if(trace===svg)trace=null;});
+   }
+ 
+ 
+@@ -1063,10 +1087,12 @@ function editor(data, key, saved) {
+         else playMotion('coauthor',room,[{opacity:.91,clipPath:'inset(0 0 0 12px round 8px)'},{opacity:1,clipPath:'inset(0)'}],180);
+       } else if (!takeFocus) animations.get('coauthor')?.cancel();
+     } else {
+-      if (takeFocus) button?.focus({preventScroll:true});
+-      if (takeFocus && previous && !room.hidden)
+-        playMotion('coauthor',room,[{opacity:1},{opacity:.72}],120,closeNow);
+-      else {animations.get('coauthor')?.cancel();closeNow();}
++      animations.get('coauthor')?.cancel();
++      closeNow();
++      if (takeFocus) {
++        button?.focus({preventScroll:true});
++        if (previous) echo(button,'mint');
++      }
+     }
+   };
+   // At laptop widths chat floats above the editor. Keyboard navigation may
+@@ -1169,17 +1195,35 @@ function editor(data, key, saved) {
+     e.preventDefault();
+     rosterFocus(Number(listBox.querySelector('[data-pick]').dataset.pick));
+   };
++  function arriveAtRoster() {
++    if (!canMove()) return;
++    // Keyboard paging can land at either end of a scrolled page. offsetTop
++    // belongs to the surrounding layout, not this scrollport.
++    const box = listBox.getBoundingClientRect();
++    const visible = [...listBox.querySelectorAll('.st-person')].filter(row => {
++      const r = row.getBoundingClientRect();
++      return r.bottom > box.top && r.top < box.bottom;
++    });
++    const here = visible.findIndex(row => row.contains(document.activeElement));
++    if (here > 0) {
++      const anchor = visible[here].offsetTop;
++      visible.sort((a,b) => Math.abs(a.offsetTop-anchor) - Math.abs(b.offsetTop-anchor));
++    }
++    reveal('roster', visible.slice(0,5));
++  }
+   $('#st-city').onchange = e => {
+     cityFilter = e.target.value;
+     listPage = 0;
+     list();
+     listBox.scrollTop = 0;
++    arriveAtRoster();
+   };
+   listBox.addEventListener('change', e=>{
+     const id = Number(e.target.dataset.bulk);
+     if (!id) return;
+     e.target.checked ? selected.add(id) : selected.delete(id);
+     refreshSelection();
++    cue('count', $('#st-chosen'), [{opacity:.52}, {opacity:1}], 155);
+   });
+   listBox.addEventListener('keydown', e=>{
+     if (!e.target.dataset.pick || !['ArrowUp','ArrowDown','Home','End','PageDown','PageUp'].includes(e.key)) return;
+@@ -1189,8 +1233,10 @@ function editor(data, key, saved) {
+     const newIndex = Math.max(0,Math.min(roster.length-1,jump[e.key]));
+     focusPick = roster[newIndex]?.id;
+     const nextPage = Math.floor(newIndex / pageSize);
+-    if (listPage !== nextPage) { listPage = nextPage; list(); }
++    const moved = listPage !== nextPage;
++    if (moved) { listPage = nextPage; list(); }
+     rosterFocus(focusPick);
++    if (moved) arriveAtRoster();
+   });
+   function editSelection() {
+     if (!selected.size) return;
+@@ -1302,7 +1348,11 @@ function editor(data, key, saved) {
+     ].includes(art)
+       ? 'city-' + art
+       : 'title';
+-    root.style.setProperty('--sky', 'url("art/' + image + '.jpg")');
++    const sky = 'url("art/' + image + '.jpg")';
++    const prior = root.style.getPropertyValue('--sky');
++    const previous = prior && prior !== sky && canMove() && $('.st-head')
++      ? getComputedStyle($('.st-head')).backgroundImage : '';
++    root.style.setProperty('--sky', sky);
+     const opened = chatOpen;
+     const tabs = Object.keys(groups);
+     const index = Math.max(0, tabs.indexOf(tab));
+@@ -1341,6 +1391,7 @@ function editor(data, key, saved) {
+       ${tab==='Языки'?`<label>Добавить язык<select id="lang"><option value="">Выберите язык</option>${LANGS.filter(([c])=>!(c in p.languages)).map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label>`:''}
+     </div>`;
+     identity();
++    if (previous) dissolve($('.st-head'),previous,'st-last-sky');
+     if (!$('.active')) {
+       tab = 'Профиль';
+       return render();
+@@ -1775,6 +1826,7 @@ function editor(data, key, saved) {
+       listPage += a === 'page-next' ? 1 : -1;
+       list();
+       $('.st-list').scrollTop = 0;
++      arriveAtRoster();
+       return;
+     }
+     if (a === 'network') return network();
+@@ -1834,8 +1886,9 @@ function editor(data, key, saved) {
+     }
+     if (b.dataset.pick) {
+       const from = b.getBoundingClientRect();
++      const changed = p?.id !== +b.dataset.pick;
+       select(people.find((x) => x.id === +b.dataset.pick));
+-      leadToDossier(from);
++      if (changed) leadToDossier(from);
+       const button = listBox.querySelector('[data-pick="'+focusPick+'"]');
+       if (button?.offsetWidth) rosterFocus(focusPick,false);
+       else $('.st-identity h1')?.focus();
+@@ -1902,6 +1955,7 @@ function editor(data, key, saved) {
+         message.textContent=err.message||'Не удалось подтвердить состав.';
+         message.hidden=false;
+         b.focus({preventScroll:true});
++        echo(b,'coral');
+       }
+       return;
+     }
+@@ -1956,14 +2010,19 @@ function editor(data, key, saved) {
+       m.result = a === 'apply' ? 'Применено' : 'Отклонено';
+       delete m.proposal;
+     } else if (Object.hasOwn(sections(p), a)) {
++      const changed = tab !== a;
++      const from = changed && marker($('.st-tabs [aria-selected=true]'));
+       tab = a;
+       const fromTab = b.matches('[role=tab],.st-compass');
+       render();
+-      if (fromTab) {
+-        $('.st-tabs [aria-selected=true]')?.focus({preventScroll:true});
+-        playMotion('chapter', $('.st-fields'), [
+-          {opacity:.74,transform:'translateY(5px)'}, {opacity:1,transform:'translateY(0)'},
+-        ], 210);
++      const target = $('.st-tabs [aria-selected=true]');
++      if (fromTab) target?.focus({preventScroll:true});
++      if (changed) {
++        slide('chapter',from,target);
++        cue('fields',$('.st-fields'),[{opacity:.73},{opacity:1}],225);
++        cue('field-heading',$('.st-field-intro'),[
++          {transform:'translateX(7px)'}, {transform:'none'},
++        ],245);
+       }
+       return;
+     } else return;
+@@ -1974,4 +2033,9 @@ function editor(data, key, saved) {
+   if (p) listPage = Math.floor(people.indexOf(p) / pageSize);
+   render();
+   $('.st-list [aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
++  // The skyline is the bridge from world creation to the selected dossier.
++  // Keep the search field, toolbar, buttons and focus anchors stationary.
++  reveal('cast', [$('.st-roster-title'),$('.st-identity'),$('.st-tabs'),$('.st-field-intro')]);
++  arriveAtRoster();
++  cue('studio-light',$('.st-head'),[{opacity:.6},{opacity:1}],395);
+ }
