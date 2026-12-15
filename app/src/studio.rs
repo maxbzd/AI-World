@@ -631,8 +631,14 @@ pub async fn create_character(
     state
         .query(Box::new(move |sim| {
             fresh(sim, &revision, admit, number).map_err(|e| attempt.error(e))?;
-            let mut card = studio_model::creation(sim, proposal, number)
-                .map_err(|e| attempt.error(proposal_error(e)))?;
+            let mut card = studio_model::creation(sim, proposal, number).map_err(|e| {
+                let e = if facts.is_some() {
+                    studio_model::verified::explain(e)
+                } else {
+                    e
+                };
+                attempt.error(proposal_error(e))
+            })?;
             if let Some(f) = facts {
                 f.annotate(&mut card);
             }

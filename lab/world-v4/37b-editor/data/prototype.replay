@@ -1,6 +1,6 @@
 {"arm":"C","calls":1,"id":"D01","outcome":"refused","reason":"Модель изменила заданное поле «Город». Уточните описание.","route":"model","status":502}
 {"arm":"L","calls":1,"id":"D01","outcome":"refused","reason":"Модель не вернула читаемый JSON.","route":"model","status":502}
-{"arm":"L","calls":1,"id":"D02","outcome":"refused","reason":"unknown field `changes`, expected `reply` or `person`","route":"model","status":422}
+{"arm":"L","calls":1,"id":"D02","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
 {"arm":"C","calls":1,"id":"D02","outcome":"RemoteDisconnected","route":"model"}
 {"arm":"C","calls":1,"id":"D03","outcome":"RemoteDisconnected","route":"model"}
 {"arm":"L","calls":1,"id":"D03","outcome":"URLError","route":"model"}

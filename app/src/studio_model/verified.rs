@@ -20,6 +20,20 @@ pub(crate) fn dispute(e: anyhow::Error) -> anyhow::Error {
     Dispute(e.to_string()).into()
 }
 
+/// A successful HTTP request can still be an incomplete dossier. Avoid
+/// exposing serde's English field dump or a blank root path to the player.
+pub(crate) fn explain(error: anyhow::Error) -> anyhow::Error {
+    if error.is::<serde_json::Error>()
+        || error.to_string().trim() == "Неполный или неизвестный блок:"
+    {
+        anyhow::anyhow!(
+            "Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание."
+        )
+    } else {
+        error
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Facts {
     given: Map<String, Value>,

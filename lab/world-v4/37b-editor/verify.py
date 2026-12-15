@@ -10,6 +10,7 @@ import sys
 from experiment import ROOT, HERE
 from replay import DATA, PHASES, records, lines, self_test, report
 from pairs import review
+from latency import summary as latencies
 
 def passive():
     self_test()
@@ -17,6 +18,7 @@ def passive():
     files={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in DATA.iterdir()
            if p.is_file() and p.name!="hashes.json"}
     assert files==manifest,"Изменились исходные данные"
+    latencies(lines(DATA/"latency.jsonl"))
     groups=[(k,records(k),lines(DATA/(k+".replay"))) for k in PHASES]
     recalculated=report(groups)
     assert recalculated==json.loads((DATA/"summary.json").read_text(encoding="utf8"))

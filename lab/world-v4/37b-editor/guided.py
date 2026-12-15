@@ -80,7 +80,7 @@ def batch(app):
             jobs.append((f"Q{i+1:02}",arm,raw if arm=="C" else guided))
     return jobs
 
-def main(exe,directory,collect):
+def main(exe,directory,collect,export=None):
     file=directory/"guided.jsonl"
     output=directory/"guided.replay"
     with studio(exe) as app:
@@ -109,7 +109,8 @@ def main(exe,directory,collect):
             if response_body.get("person"):
                 score["card_hash"]=digest(response_body["person"])
             scores.append(score)
-    if collect:
+    if collect or export:
+        output=export or output
         output.write_text("".join(dump(row)+"\n" for row in scores),encoding="utf8")
     else:
         assert lines(output)==scores
@@ -121,5 +122,6 @@ if __name__=="__main__":
     p.add_argument("exe",type=Path)
     p.add_argument("directory",type=Path)
     p.add_argument("--collect",action="store_true")
+    p.add_argument("--score-to",type=Path,help="Recalculate against another revision without performing inference")
     a=p.parse_args()
-    main(a.exe,a.directory,a.collect)
+    main(a.exe,a.directory,a.collect,a.score_to)

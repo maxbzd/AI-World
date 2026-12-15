@@ -38,6 +38,8 @@ def exercise(app, writer):
         case(lambda r:r["person"].update({key:bad}),502 if key in ("age","name") else 422,1,fill=True)
     case(lambda r:r["person"]["occupation"].update(schedule="shifts"),502,1)
     case(lambda r:r.update(person={"name":"Марта Зарічна","age":29}),502,1,fill=True)
+    bad=case(lambda r:r.update(date="2019"),422,1)
+    assert "нарушила формат" in bad["error"] and "unknown field" not in bad["error"]
     case(forget,422,1)
     got=case(forget,200,2,fill=True)
     assert got["person"]["portrait"]["history"]["childhood"].startswith("В детстве")
@@ -67,7 +69,7 @@ def exercise(app, writer):
     data["scope"]="age"
     status,_ = send(app,path,data,lambda _:None)
     assert status == 409 and not app.model.sent
-    print("22 API assertions: guarded facts, fill, locks, scope, local-only route, no writes",flush=True)
+    print("23 API assertions: guarded facts, fill, locks, scope, local-only route, no writes",flush=True)
 
 def fetch(app, path):
     with urlopen(app.base+"/api/"+path,timeout=20) as f:
