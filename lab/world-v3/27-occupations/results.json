@@ -1,0 +1,65 @@
+{
+  "B_vs": {
+    "A": {
+      "less": 7,
+      "more": 9,
+      "net": 1,
+      "same": 48
+    },
+    "C": {
+      "less": 4,
+      "more": 31,
+      "net": 101,
+      "same": 29
+    },
+    "private": {
+      "less": 1,
+      "more": 34,
+      "net": 116,
+      "same": 29
+    }
+  },
+  "examples": {
+    "failure": 101,
+    "success": 100
+  },
+  "first": 100,
+  "panel": {
+    "5/8": {
+      "different": "BEGKNQUX",
+      "merge": "IR",
+      "same": "ACFHJMOPSW",
+      "unclear_merge": "L",
+      "unclear_split": "DTV"
+    },
+    "7/8": {
+      "different": "BEGIKNQRUX",
+      "same": "ACFHJOSW",
+      "split": "MP",
+      "unclear_split": "DLTV"
+    },
+    "A": {
+      "different": "BRUX",
+      "merge": "EGIKNQ",
+      "same": "AFHJMOSW",
+      "split": "CP",
+      "unclear_merge": "V",
+      "unclear_split": "DLT"
+    },
+    "B": {
+      "different": "BEGIKNQRUX",
+      "same": "ACFHJMOPSW",
+      "unclear_split": "DLTV"
+    }
+  },
+  "summary": {
+    "2days": {"false_stable": 0, "rates": {"cross/paid": {"defined": 64, "min_med_max": [0.33333, 0.58824, 0.84615], "pooled": 0.59671}, "income/minutes": {"defined": 64, "min_med_max": [6167.57493, 9302.95749, 12822.17573], "pooled": 9099.44035}, "paid/accepted": {"defined": 64, "min_med_max": [0.78571, 0.93333, 1.0], "pooled": 0.92075}, "paid/requests": {"defined": 64, "min_med_max": [0.32143, 0.57143, 0.82143], "pooled": 0.57701}, "return/paid": {"defined": 64, "min_med_max": [0.0, 0.25, 0.5], "pooled": 0.25242}, "top/paid": {"defined": 64, "min_med_max": [0.33333, 0.47059, 0.69231], "pooled": 0.46422}}, "totals": {"accepted": 1123, "cross": 617, "events": 5632, "income": 14741700, "minutes": 97204, "paid": 1034, "requests": 1792, "return": 261, "stable": 377, "studied": 49, "top": 480, "transfer": 33, "unknown": 65}, "transfer": 33, "wilson": [0.3958, 0.6337], "worlds": 64},
+    "4days": {"false_stable": 0, "rates": {"cross/paid": {"defined": 64, "min_med_max": [0.35294, 0.6, 0.84615], "pooled": 0.60985}, "income/minutes": {"defined": 64, "min_med_max": [6667.65579, 9474.66969, 12301.25523], "pooled": 9251.28715}, "paid/accepted": {"defined": 64, "min_med_max": [0.78571, 0.9375, 1.0], "pooled": 0.92609}, "paid/requests": {"defined": 64, "min_med_max": [0.28571, 0.57143, 0.82143], "pooled": 0.56641}, "return/paid": {"defined": 64, "min_med_max": [0.0, 0.21981, 0.5], "pooled": 0.24335}, "top/paid": {"defined": 64, "min_med_max": [0.34783, 0.5, 0.76923], "pooled": 0.48966}}, "totals": {"accepted": 1096, "cross": 619, "events": 5366, "income": 14255000, "minutes": 92452, "paid": 1015, "requests": 1792, "return": 247, "stable": 118, "studied": 31, "top": 497, "transfer": 18, "unknown": 64}, "transfer": 18, "wilson": [0.1859, 0.4013], "worlds": 64},
+    "5/8": {"false_stable": 0, "rates": {"cross/paid": {"defined": 64, "min_med_max": [0.33333, 0.59412, 0.84615], "pooled": 0.60483}, "income/minutes": {"defined": 64, "min_med_max": [6667.65579, 9396.83186, 12564.85356], "pooled": 9130.87709}, "paid/accepted": {"defined": 64, "min_med_max": [0.78571, 0.9375, 1.0], "pooled": 0.92411}, "paid/requests": {"defined": 64, "min_med_max": [0.35714, 0.57143, 0.82143], "pooled": 0.57757}, "return/paid": {"defined": 64, "min_med_max": [0.0, 0.23669, 0.55556], "pooled": 0.25024}, "top/paid": {"defined": 64, "min_med_max": [0.33333, 0.46667, 0.76923], "pooled": 0.47633}}, "totals": {"accepted": 1120, "cross": 626, "events": 5526, "income": 14630100, "minutes": 96136, "paid": 1035, "requests": 1792, "return": 259, "stable": 225, "studied": 43, "top": 493, "transfer": 25, "unknown": 65}, "transfer": 25, "wilson": [0.2806, 0.5131], "worlds": 64},
+    "7/8": {"false_stable": 0, "rates": {"cross/paid": {"defined": 64, "min_med_max": [0.33333, 0.59412, 0.84615], "pooled": 0.60542}, "income/minutes": {"defined": 64, "min_med_max": [6667.65579, 9425.65812, 12345.18828], "pooled": 9101.80203}, "paid/accepted": {"defined": 64, "min_med_max": [0.78571, 0.9375, 1.0], "pooled": 0.92404}, "paid/requests": {"defined": 64, "min_med_max": [0.35714, 0.57143, 0.82143], "pooled": 0.57701}, "return/paid": {"defined": 64, "min_med_max": [0.0, 0.23669, 0.58824], "pooled": 0.24758}, "top/paid": {"defined": 64, "min_med_max": [0.33333, 0.46667, 0.76923], "pooled": 0.47582}}, "totals": {"accepted": 1119, "cross": 626, "events": 5503, "income": 14546500, "minutes": 95892, "paid": 1034, "requests": 1792, "return": 256, "stable": 179, "studied": 41, "top": 492, "transfer": 25, "unknown": 65}, "transfer": 25, "wilson": [0.2806, 0.5131], "worlds": 64},
+    "A": {"false_stable": 70, "rates": {"cross/paid": {"defined": 64, "min_med_max": [0.33333, 0.6, 0.84615], "pooled": 0.60928}, "income/minutes": {"defined": 64, "min_med_max": [6163.48774, 9053.83402, 12163.17992], "pooled": 8989.9831}, "paid/accepted": {"defined": 64, "min_med_max": [0.76471, 0.9375, 1.0], "pooled": 0.92157}, "paid/requests": {"defined": 64, "min_med_max": [0.35714, 0.57143, 0.82143], "pooled": 0.57701}, "return/paid": {"defined": 64, "min_med_max": [0.0, 0.23303, 0.61111], "pooled": 0.25145}, "top/paid": {"defined": 64, "min_med_max": [0.35714, 0.46667, 0.76923], "pooled": 0.47485}}, "totals": {"accepted": 1122, "bad_source": 26, "cross": 630, "events": 5532, "false_stable": 70, "income": 14539200, "minutes": 97036, "paid": 1034, "requests": 1792, "return": 260, "stable": 178, "studied": 47, "top": 491, "transfer": 10, "unknown": 66}, "transfer": 10, "wilson": [0.0871, 0.2643], "worlds": 64},
+    "B": {"false_stable": 0, "rates": {"cross/paid": {"defined": 64, "min_med_max": [0.33333, 0.59412, 0.84615], "pooled": 0.60483}, "income/minutes": {"defined": 64, "min_med_max": [6667.65579, 9396.83186, 12564.85356], "pooled": 9130.87709}, "paid/accepted": {"defined": 64, "min_med_max": [0.78571, 0.9375, 1.0], "pooled": 0.92411}, "paid/requests": {"defined": 64, "min_med_max": [0.35714, 0.57143, 0.82143], "pooled": 0.57757}, "return/paid": {"defined": 64, "min_med_max": [0.0, 0.23669, 0.55556], "pooled": 0.25024}, "top/paid": {"defined": 64, "min_med_max": [0.33333, 0.46667, 0.76923], "pooled": 0.47633}}, "totals": {"accepted": 1120, "cross": 626, "events": 5526, "income": 14630100, "minutes": 96136, "paid": 1035, "requests": 1792, "return": 259, "stable": 225, "studied": 43, "top": 493, "transfer": 25, "unknown": 65}, "transfer": 25, "wilson": [0.2806, 0.5131], "worlds": 64},
+    "C": {"false_stable": 0, "rates": {"cross/paid": {"defined": 64, "min_med_max": [0.35294, 0.58578, 0.86667], "pooled": 0.60385}, "income/minutes": {"defined": 64, "min_med_max": [6667.65579, 9989.14389, 12458.82353], "pooled": 9695.72831}, "paid/accepted": {"defined": 64, "min_med_max": [0.77778, 0.9375, 1.0], "pooled": 0.92843}, "paid/requests": {"defined": 64, "min_med_max": [0.28571, 0.53571, 0.78571], "pooled": 0.52121}, "return/paid": {"defined": 64, "min_med_max": [0.0, 0.21429, 0.5], "pooled": 0.24732}, "top/paid": {"defined": 64, "min_med_max": [0.35714, 0.53333, 0.76923], "pooled": 0.5439}}, "totals": {"accepted": 1006, "cross": 564, "events": 4930, "income": 13104100, "minutes": 81092, "paid": 934, "requests": 1792, "return": 231, "top": 508, "unknown": 60}, "transfer": 0, "wilson": [0.0, 0.0566], "worlds": 64},
+    "private": {"false_stable": 0, "rates": {"cross/paid": {"defined": 64, "min_med_max": [0.35294, 0.58114, 0.84615], "pooled": 0.59521}, "income/minutes": {"defined": 64, "min_med_max": [6667.65579, 10075.79911, 12564.85356], "pooled": 9802.63552}, "paid/accepted": {"defined": 64, "min_med_max": [0.77778, 0.9375, 1.0], "pooled": 0.92641}, "paid/requests": {"defined": 64, "min_med_max": [0.28571, 0.53571, 0.78571], "pooled": 0.51283}, "return/paid": {"defined": 64, "min_med_max": [0.0, 0.21429, 0.5], "pooled": 0.23395}, "top/paid": {"defined": 64, "min_med_max": [0.35714, 0.53333, 0.76923], "pooled": 0.53645}}, "totals": {"accepted": 992, "cross": 547, "events": 4959, "income": 13092400, "minutes": 80136, "paid": 919, "requests": 1792, "return": 215, "stable": 195, "top": 493, "unknown": 59}, "transfer": 0, "wilson": [0.0, 0.0566], "worlds": 64}
+  }
+}
