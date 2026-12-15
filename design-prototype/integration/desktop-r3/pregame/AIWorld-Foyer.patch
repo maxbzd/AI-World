@@ -1,0 +1,1223 @@
+diff --git a/app/ui/foyer.css b/app/ui/foyer.css
+index 63222e3dbc5d97e6e73e653749c93856a2ed728e..ed8a463e2f5db23905248e6c40b8bcc6bc363574 100644
+--- a/app/ui/foyer.css
++++ b/app/ui/foyer.css
+@@ -2,12 +2,12 @@
+ :root {
+   --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+   --font-display: Georgia, "Times New Roman", serif;
+-  --bg:#111325; --bg-2:#1c1e33; --bg-3:#2b2e46; --bg-4:#38405b; --bg-inset:#111427;
+-  --line:#ffffff1c; --line-2:#ffffff30; --line-3:#ffffff45;
+-  --text:#fff4e4; --text-2:#d4d5e3; --text-3:#afb3c9; --text-inv:#211629;
+-  --accent:#ffd089; --accent-hi:#ffe3b7; --accent-lo:#ecb167; --accent-soft:#f8c37816; --accent-line:#f2c3828c;
+-  --pos:#87e4c1; --pos-soft:#59d3a522; --neg:#ff9d91; --neg-soft:#ff837023;
+-  --info:#a5d9ff; --info-soft:#7bbcf720; --scrim:#050617a6;
++  --bg:#171528; --bg-1:#1d192e; --bg-2:#272037; --bg-3:#362d48; --bg-4:#493957; --bg-inset:#1d182c;
++  --line:#e8dafe20; --line-2:#e8dafe34; --line-3:#e8dafe56;
++  --text:#fff5e7; --text-2:#d7cede; --text-3:#b9b5ca; --text-inv:#201826;
++  --accent:#ffcc79; --accent-hi:#ffdb9d; --accent-lo:#e8ad60; --accent-soft:#ffcc791b; --accent-line:#ffcc7970;
++  --pos:#92dec1; --pos-soft:#59d3a522; --neg:#ff9689; --neg-soft:#ff837023;
++  --info:#9dcaf9; --info-soft:#7bbcf720; --scrim:#0b081bbc;
+   --pad:clamp(24px,6vw,124px);
+   color-scheme: dark;
+ }
+@@ -39,7 +39,7 @@ kbd {font:600 12px/1.1 var(--font); border:1px solid var(--line-3);background:#1
+ @keyframes pan {from{transform:scale(1)}to{transform:scale(1.025) translateY(.35%)}}
+ .vignette {background:
+   linear-gradient(0deg,#0d0e21dd 0,transparent 19%),
+-  linear-gradient(90deg,#101127f7 1%,#171830e8 21%,#1b1a32aa 34%,#1c18331e 49%,transparent 61%),
++  linear-gradient(90deg,#1f152bf7 1%,#2b1f38e8 21%,#301d39aa 34%,#1c18331e 49%,transparent 61%),
+   radial-gradient(ellipse at 63% 37%,transparent 53%,#1413285c)}
+ #art-bg[data-sky=dawn]::after {
+   content:"";position:absolute;inset:0;
+@@ -77,7 +77,7 @@ kbd {font:600 12px/1.1 var(--font); border:1px solid var(--line-3);background:#1
+ .title-foot .link::before {content:"◐";font-size:18px}
+ .side-cards {align-self:end;gap:16px}
+ .side-cards:empty {display:none}
+-.side-cards .glass,.side-cards .rules-note {max-width:400px;border:1px solid var(--line-2);background:#12152cdd;box-shadow:0 16px 36px #0a0b1c2a;backdrop-filter:blur(20px);padding:20px 22px;border-radius:16px}
++.side-cards .glass,.side-cards .rules-note {max-width:400px;border:1px solid var(--line-2);background:#251d34e6;box-shadow:0 16px 36px #0a0b1c2a;backdrop-filter:blur(20px);padding:20px 22px;border-radius:16px}
+ .side-cards .rules-note {display:flex;gap:10px;align-items:center;width:auto;max-width:465px;padding:12px 14px 12px 20px;color:#f8edf1;font-size:13px;line-height:1.37}
+ .rules-note span {max-width:225px}
+ .rules-note button {flex:none;color:var(--accent);border-color:transparent;background:transparent}
+@@ -263,7 +263,7 @@ body[data-screen=settings] .panel {max-width:980px}
+ .slot .acts {max-width:384px}
+ .slot .acts button {padding:7px 10px}
+ .slot .acts .primary {padding-inline:17px}
+-.slot .art i {filter:hue-rotate(var(--phase))}
++.slot .art i {filter:hue-rotate(calc(.15 * var(--phase)))}
+ .slot .chip {max-width:100%;overflow-wrap:anywhere}
+ .title .side-cards:not(:empty) {display:flex}
+ @media(max-width:1080px){
+@@ -274,3 +274,315 @@ body[data-screen=settings] .panel {max-width:980px}
+   .slot .acts {max-width:100%}
+   #studio .st-tabs button {font-size:12px}
+ }
++
++/* Desktop / first light. Scene, Studio and the five front pages share the same rim. */
++:root {
++  --rim:clamp(18px,3.4vw,68px);
++  --top-h:76px;
++  --dock-h:69px;
++  --surface:linear-gradient(127deg,#382941c9,#231c32de 64%),var(--bg-1);
++  --aurora:radial-gradient(ellipse 67% 85% at 13% 13%,#58385da6,transparent 85%),
++    radial-gradient(ellipse 72% 72% at 60% 95%,#602f4870,transparent 84%);
++  --spring:cubic-bezier(.19,.72,.22,1);
++}
++body.is-sub #art-bg,body.is-sub #scene {filter:saturate(.78);opacity:.24}
++body.is-sub .vignette {
++  background:var(--aurora),linear-gradient(100deg,#171528ff 4%,#171528f5 33%,#1715289c 76%,#19152875),
++    linear-gradient(0deg,#171528fb 0%,transparent 71%);
++  backdrop-filter:none
++}
++#top {height:var(--top-h);padding-inline:var(--rim);background:transparent;backdrop-filter:none}
++#top::before {inset-inline:var(--rim)}
++#top .back {gap:11px;margin-left:-6px;padding:0;border-radius:20px}
++#top .back .wordmark {width:clamp(128px,11vw,178px)}
++#top .back .bars,#studio .st-bar .bars {
++  height:36px;width:36px;padding:7px;flex:none;border-radius:50%;
++  transition:background .2s,color .2s
++}
++#top .back:hover {background:transparent}
++#top .back:hover .bars,#studio .st-bar .leave:hover .bars {color:var(--accent);background:var(--accent-soft)}
++#top > .chip {font-size:13px;color:var(--text-2);display:flex;gap:8px;align-items:center}
++#top > .chip::before {content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
++#top > .chip.ok::before {background:var(--pos)}
++#top > .chip.bad::before {background:var(--neg)}
++#top > button[data-go=play] {background:#ffdb9d;padding:10px 17px}
++#top > button[data-go=play]:hover {background:var(--text)}
++#top .crumbs {
++  top:auto;bottom:0;left:var(--rim);right:var(--rim);padding:0;gap:6px;
++  height:var(--dock-h);background:transparent;box-shadow:none;scrollbar-width:thin;overflow:auto hidden
++}
++#top .crumbs a {
++  position:relative;justify-content:center;flex:1 1 auto;padding:0 8px;border:0;
++  color:var(--text-3);min-width:max-content;transition:color .18s
++}
++#top .crumbs a.on,#top .crumbs a:hover {background:none;color:var(--accent)}
++#top .crumbs a::before {
++  content:"";position:absolute;top:0;inset-inline:3px;height:3px;border-radius:0 0 3px 3px;
++  background:var(--accent);transform:scaleX(0);transition:transform .25s var(--spring)
++}
++#top .crumbs a.on::before {transform:scaleX(1);animation:foyer-tab .35s var(--spring)}
++@keyframes foyer-tab {from {transform:scaleX(.05)}}
++.sub {
++  top:var(--top-h);height:calc(100dvh - var(--top-h) - var(--dock-h));padding-inline:var(--rim);
++  scrollbar-color:var(--line-3) transparent;scrollbar-width:thin
++}
++.panel,body[data-screen=settings] .panel {max-width:clamp(1000px,80vw,1320px);animation-duration:.32s}
++.panel>h1 {font-weight:600;letter-spacing:-.045em}
++.panel>.lead {max-width:85ch;text-wrap:pretty;color:var(--text-2)}
++.panel .card,.panel .glass,.dlg,.outage,.toast {
++  background:var(--surface);border:1px solid var(--line-2);
++  box-shadow:inset 0 1px #ffeabd09,0 12px 38px #0d061631
++}
++.panel .card,.panel .glass,.dlg {border-radius:17px}
++.panel .small,.panel .check small {font-size:13.5px;line-height:1.52}
++.panel .check {font-size:15px;font-weight:600;gap:12px;line-height:1.4;margin:18px 0}
++.panel .check small {margin-top:5px;color:var(--text-2)}
++.panel .check input {flex:none;width:17px;height:17px;margin-top:2px}
++.panel .field :is(input,select)+.small {margin-block:10px 6px}
++.panel :is(input:not([type=checkbox],[type=range]),select,textarea),.dlg input[type=text] {
++  border-color:var(--line-2);background:var(--bg-inset);border-radius:10px;
++  transition:background-color .18s,border-color .18s
++}
++.panel :is(input,select,textarea):is(:hover,:focus-visible),.dlg input[type=text]:focus-visible {border-color:var(--accent-line)}
++.panel :is(button,.btn):not(.danger,.primary,.svc-h,.opt):hover,.dlg button:not(.danger,.primary):hover {
++  color:var(--accent-hi);background:var(--accent-soft);border-color:var(--accent-line)
++}
++:is(button,.btn,summary,a,input,select,textarea):focus-visible,.menu button:focus-visible {outline-color:var(--accent-hi)}
++#modal {background:#100d20bf;backdrop-filter:blur(8px)}
++.dlg {animation:foyer-in .23s var(--spring);max-height:88dvh;overflow:auto;overflow-wrap:anywhere}
++.dlg h2 {font:600 30px/1.16 var(--font-display)}
++.dlg .acts {padding-top:16px;border-top:1px solid var(--line-2);gap:12px}
++.dlg .acts button {min-height:42px}
++.outage {overflow-wrap:anywhere}
++.farewell {height:100dvh;display:grid;place-items:center;background:var(--aurora),var(--bg)}
++.farewell .outage {text-align:center;margin:auto}
++.farewell p {margin:12px 0 0;color:var(--text-2)}
++/* Customise native popovers only where the browser supplies base-select.
++   Edge/Chrome before 135 and OS high-contrast pickers retain native behaviour. */
++@supports (appearance:base-select) {
++  @media (forced-colors:none) {
++    :is(.panel,#studio) select:not([multiple]),
++    :is(.panel,#studio) select:not([multiple])::picker(select) {appearance:base-select}
++    :is(.panel,#studio) select:not([multiple]) {
++      white-space:nowrap;text-overflow:ellipsis;overflow:hidden;align-items:center
++    }
++    :is(.panel,#studio) select::picker-icon {color:var(--accent);font-size:12px;transition:transform .25s}
++    :is(.panel,#studio) select:open::picker-icon {transform:rotate(180deg)}
++    :is(.panel,#studio) select::picker(select) {
++      background:#2a2239;color:var(--text);border:1px solid var(--line-3);
++      border-radius:13px;box-shadow:0 20px 48px #0e071ba8;padding:5px;margin-block:5px;
++      width:anchor-size(width);min-width:min(168px,90vw);max-width:90vw;max-height:min(44vh,345px);
++      overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-3) transparent;
++      animation:foyer-in .19s var(--spring)
++    }
++    :is(.panel,#studio) select option {
++      padding:9px 12px;min-height:35px;line-height:1.3;border-radius:8px;
++      white-space:normal;overflow-wrap:anywhere;cursor:pointer
++    }
++    :is(.panel,#studio) select option:checked {color:var(--accent);background:var(--accent-soft)}
++    :is(.panel,#studio) select option:is(:hover,:focus-visible) {color:var(--text);background:var(--bg-4)}
++    :is(.panel,#studio) select option:disabled {opacity:.6;cursor:default}
++  }
++}
++
++/* First day certificate. Live values come from the actual inputs in menu.js. */
++.stages {margin:22px 0 25px;gap:16px}
++.stages li:not(:last-child)::after {width:clamp(44px,6vw,110px);margin-left:6px}
++.stages li[aria-current]::before {box-shadow:0 0 0 5px var(--accent-soft)}
++.create-grid {grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:clamp(18px,2vw,42px)}
++.create-grid .card {backdrop-filter:none;padding:clamp(20px,2vw,32px)}
++.create-grid>.card {margin:0}
++.create-grid .field {margin-bottom:22px}
++.create-grid label {margin-bottom:9px}
++.create-grid .field input {font-size:17px;padding:12px 14px}
++.population {display:grid;grid-template-columns:minmax(86px,1fr) repeat(4,minmax(46px,.42fr));gap:7px}
++.population button {padding-inline:6px;font-size:15px;font-variant-numeric:tabular-nums;background:#fff1e608;border-color:var(--line-2)}
++.population button[aria-pressed=true] {color:var(--accent);background:var(--accent-soft);border-color:var(--accent-line)}
++.create-grid details {padding-top:16px;border-top:1px solid var(--line-2)}
++.create-grid details summary {font-size:14px;padding:5px 0}
++.create-grid details[open] .field {animation:foyer-in .27s var(--spring)}
++.create-grid details[open] .field label {font-weight:500}
++.create-grid .method {min-width:0}
++.first-light {
++  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;
++  border-radius:16px 16px 0 0;padding:22px clamp(20px,2vw,32px);color:var(--text);
++  margin:calc(-1 * clamp(20px,2vw,32px));margin-bottom:22px;
++  min-height:clamp(132px,18vh,222px);border-bottom:1px solid var(--line-2);
++  background:linear-gradient(90deg,#271a32fd,#271b30b5 42%,transparent 90%),
++    linear-gradient(0deg,#281c2ec2,transparent 60%),url(art/title-alt.jpg) 68% 43% / cover
++}
++.first-light span:first-child {font-size:11px;font-weight:700;letter-spacing:.13em;color:var(--accent)}
++.first-light strong {max-width:80%;font:600 clamp(26px,2.6vw,45px)/1.03 var(--font-display);letter-spacing:-.03em;overflow-wrap:anywhere}
++.first-light span:last-child {font-size:15px}
++.method .card p.small {color:var(--text-2)}
++.method .row {padding-top:2px}
++.method .row button {flex:none}
++#nw-go {min-height:50px}
++
++/* World slots are medals, not screenshots of a simulated location. */
++.panel .empty {
++  display:flex;align-items:flex-start;flex-direction:column;justify-content:center;
++  min-height:clamp(228px,34vh,450px);gap:9px;text-align:left;font-size:15px;
++  padding:clamp(25px,3.3vw,64px);color:var(--text-2);
++  background:linear-gradient(95deg,#291f36 1%,#241c31ef 36%,#2a1a2a5e 63%,#26142b05),
++    linear-gradient(0deg,#1d102a5a,transparent),url(art/title-alt.jpg) center 56% / cover
++}
++.panel .empty b {display:block;font:600 clamp(30px,3vw,48px)/1.08 var(--font-display);letter-spacing:-.04em;text-transform:none;color:var(--text)}
++.panel .empty>div {margin-top:14px}
++.panel .empty button {min-height:44px}
++.panel .slot {position:relative;transition:border-color .19s,background .19s}
++.panel .slot.open,.panel .slot:hover {background:linear-gradient(98deg,#553a43ed,#302039f0 52%,#251e32);border-color:var(--accent-line)}
++.slot .art {isolation:isolate;overflow:visible;align-self:center}
++.slot .art::before,.slot .art span {
++  content:"";position:absolute;inset:4px;border:1px solid #ffdb9d6e;border-radius:50%;
++  box-shadow:inset 0 0 16px #ffcc7916;transform:rotate(35deg)
++}
++.slot .art span {inset:0;border-style:dashed;opacity:.48;transition:transform .9s var(--spring)}
++.slot .art i {
++  width:78%;height:78%;filter:hue-rotate(calc(.15 * var(--phase)));
++  background:radial-gradient(ellipse at 68% 39%,transparent 40%,#3e294362 75%),url(art/title-alt.jpg) 69% 52% / 260% auto;
++  box-shadow:0 0 20px #ffcc791a,inset 0 -6px 16px #150c1c9d
++}
++.slot .art i::before {inset:28% -22%;border-color:#fff1caad}
++.slot:hover .art span {transform:rotate(93deg)}
++.slot .when {font-size:clamp(24px,2vw,34px);letter-spacing:-.035em}
++.slot .acts .primary {min-height:37px}
++.slot .extras[open]>div {animation:foyer-in .2s var(--spring)}
++.panel .paths {border-radius:14px}
++.paths[open] summary {padding-bottom:17px;border-bottom:1px solid var(--line-2)}
++.paths .path-stats div {background:#fff6eb08;border:1px solid var(--line);padding:12px 16px}
++.paths .path-stats b {font:600 23px/1.3 var(--font-display);color:var(--accent-hi);margin-top:4px}
++.paths .path-list {scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
++.paths .path-list button:not([aria-pressed=true]) {border-color:transparent;background:transparent}
++.paths .path-names {background:#40304a}
++.paths .path-names b:first-of-type {color:#b7e6cf}
++.paths .path-names b:last-of-type,.path-line.different div:last-child {color:var(--accent)}
++
++/* Settings: keep an entire draft but show the section being changed. */
++.shortcuts {
++  gap:6px;padding:0;background:linear-gradient(180deg,#2e223b,#292037);
++  border:1px solid var(--line-2);border-radius:13px;box-shadow:0 8px 24px #190f2140;
++  scrollbar-width:thin;backdrop-filter:none
++}
++.shortcuts button {
++  display:flex;justify-content:center;align-items:center;gap:8px;flex:1;
++  padding:15px 9px;border:0;outline-offset:-4px;border-radius:11px;min-width:max-content
++}
++.shortcuts button span {font:600 11px var(--font);color:var(--text-3)}
++.shortcuts button[aria-selected=true] {background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
++.shortcuts button[aria-selected=true] span {color:inherit}
++.panel [role=tabpanel] {animation:foyer-in .25s var(--spring);min-width:0}
++.panel [role=tabpanel]:focus-visible {outline:2px solid var(--accent-line);outline-offset:3px}
++.panel .intelligence {background:transparent;border:0;padding:14px 0;box-shadow:none}
++.intelligence h2 {margin-bottom:18px;font-size:27px}
++.intelligence .choice {gap:20px}
++.opt {
++  position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;
++  align-items:flex-start;justify-content:flex-end;gap:4px;border-radius:16px;
++  min-height:clamp(190px,27vh,360px);padding:clamp(18px,2vw,32px);border:1px solid var(--line-2);
++  background:#241d32
++}
++.opt::before {
++  content:"";position:absolute;inset:0;z-index:-1;transition:transform .58s var(--spring);
++  background:linear-gradient(0deg,#241b32 6%,#251b30ee 35%,#22162f3b),
++    url(art/title.jpg) 63% 51% / cover
++}
++.opt[data-mode=models]::before {
++  background:linear-gradient(0deg,#241b32 6%,#251b30ee 35%,#22162f3b),
++    url(art/title-alt.jpg) 65% 56% / cover
++}
++.opt:hover::before {transform:scale(1.045)}
++.opt.on {border-color:var(--accent);box-shadow:0 0 22px #ffb7530e}
++.opt::after {content:"";position:absolute;top:18px;right:18px;width:22px;height:22px;border-radius:50%;background:var(--bg-inset);border:1px solid var(--line-3)}
++.opt.on::after {content:"✓";display:grid;place-items:center;font-weight:700;background:var(--accent);color:var(--text-inv)}
++.opt b {font:600 24px/1.16 var(--font-display);color:var(--text);letter-spacing:-.02em}
++.opt.on b {color:var(--accent-hi)}
++.opt span {font-size:14px;line-height:1.52}
++#setup-models {margin-top:18px}
++.svc-h {color:var(--text)}
++.svc-h:focus-visible {outline-offset:-4px}
++.panel .svc.open {border-color:var(--accent-line)}
++.svc.open .svc-b {animation:foyer-in .18s var(--spring)}
++.svc .model {padding-block:12px}
++#svcs .svc-b :is(p,.small,.muted),.svc .model .m div {line-height:1.5}
++#svcs .key-list {scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
++#savebar {background:#382a44;border-color:var(--accent-line);box-shadow:0 -12px 28px #0d06165e}
++#savebar:not([hidden]) {animation:foyer-in .22s var(--spring)}
++
++/* Archive and installation information. */
++#ex>.card:not(.empty):first-child {padding:clamp(18px,2.2vw,35px);background:linear-gradient(95deg,#291f36,#2b1f36eb 59%,#26142b63),url(art/title.jpg) center 48% / cover}
++#ex>.card:not(.empty):first-child>:is(.field,label,p) {max-width:730px}
++#ex>.card:not(.empty) select {font-size:16px;min-height:44px}
++#ex .banner {overflow-wrap:anywhere;border-radius:13px;gap:14px;flex-wrap:wrap}
++#ex .banner>div {min-width:0;overflow-wrap:anywhere}
++#ex-list {scrollbar-width:thin}
++#ex-list table {width:100%}
++#ex-list td:first-child {overflow-wrap:anywhere}
++#ex-list .mono {font-size:13px}
++body[data-screen=about] .release-build {padding:30px 24px;background:linear-gradient(96deg,#35253f,#291e36cc 54%,#25152e52),url(art/title-alt.jpg) center 48% / cover}
++.release-build .muted {color:var(--text-2)}
++.release-build #u-check {background:#281e35ed}
++body[data-screen=about] li+li {margin-top:9px}
++body[data-screen=about] .card td {overflow-wrap:anywhere}
++body[data-screen=about] .log {background:var(--bg-inset);border-color:var(--line-2);border-radius:10px}
++@media(max-height:780px) {
++  :root {--top-h:62px;--dock-h:57px}
++  .sub {padding-block:20px}
++  .panel>h1 {font-size:38px}
++  .panel>.lead {margin:8px 0 15px;font-size:14px}
++  .stages {margin:15px 0 18px}
++  .create-grid .card {padding:19px}
++  .create-grid .field {margin-bottom:16px}
++  .first-light {min-height:113px;margin:-19px -19px 14px;padding:15px 20px}
++}
++@media(max-width:1024px) {
++  .shortcuts button {font-size:13px;padding-inline:7px}
++  .shortcuts button span {display:none}
++}
++@media(max-width:800px) {
++  #top .back .wordmark {width:106px}
++  #top .crumbs {justify-content:start}
++  .panel .empty {background-position:center 62%}
++  .create-grid {grid-template-columns:minmax(0,1fr)}
++  .population {grid-template-columns:1fr repeat(4,minmax(38px,.36fr))}
++  .population button {padding-inline:3px}
++  .shortcuts {overflow:auto}
++}
++.panel #custom-list+details .grid.two {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
++@media(max-width:680px) {
++  .panel #custom-list+details .grid.two {grid-template-columns:minmax(0,1fr)}
++}
++@media(min-width:900px) and (max-height:680px) {
++  .title {padding-block:21px 18px;min-height:calc(100dvh - 46px)}
++  .title .logo {margin-bottom:17px;width:76%}
++  .title .menu button:not(.main) {height:35px}
++  .title .menu button.main {height:45px;margin-bottom:6px}
++  .title .resume h2 {font-size:30px;margin-block:6px}
++  .title .facts {margin-bottom:14px}
++  .title .sep {height:13px}
++  .title-foot,.hint {display:inline-flex;align-items:center;padding-bottom:12px}
++  .hint {float:right;padding-left:0}
++  .title-foot {padding-right:0}
++  .sub {padding-block:13px}
++  body[data-screen=new] .panel {display:grid;grid-template-columns:1fr auto;align-items:center}
++  body[data-screen=new] .panel>h1 {font-size:33px}
++  body[data-screen=new] .lead {grid-column:1/-1;max-width:none;margin:6px 0 11px}
++  .stages {grid-row:1;grid-column:2;justify-self:end;margin:0}
++  .create-grid {grid-column:1/-1}
++  .create-grid .card {padding:14px 17px;margin-bottom:10px}
++  .create-grid .field {margin-bottom:12px}
++  .create-grid .field input {padding-block:8px}
++  .create-grid .field .muted {margin-top:8px}
++  .create-grid details {padding-top:11px}
++  .first-light {min-height:90px;gap:4px;margin:-14px -17px 13px;padding:12px 17px}
++  #nw-go {min-height:43px;padding:10px 17px}
++}
++/* Reserve real space for a dirty draft, rather than covering the last field. */
++@media(min-width:800px) {
++  .sub:has(#savebar:not([hidden])) {height:calc(100dvh - var(--top-h) - var(--dock-h) - 82px)}
++  #savebar {
++    position:fixed;inset:auto var(--rim) calc(var(--dock-h) + 10px);min-height:60px;
++    max-width:clamp(1000px,80vw,1320px);margin:auto
++  }
++  body:has(#savebar:not([hidden])) #toasts {bottom:calc(var(--dock-h) + 90px)}
++}
+diff --git a/app/ui/menu.js b/app/ui/menu.js
+index 764bf1d0a2db507853a3fcaa4705e24fee661f45..6eecca4b1838378553c2de0fdda92b81a7ce47b7 100644
+--- a/app/ui/menu.js
++++ b/app/ui/menu.js
+@@ -150,7 +150,15 @@ window.addEventListener('hashchange', async () => {
+   if (id !== page) history.replaceState(null, '', '#' + page);
+ });
+ 
+-async function refreshState() { try { ST = await api('/state'); } catch (e) { if (!ST) toast(e.message, 'bad'); } nav(); }
++async function refreshState() {
++  try {
++    ST = await api('/state');
++    document.querySelectorAll('#toasts .unavailable').forEach(message => message.remove());
++  } catch (e) {
++    if (!ST && !$('#toasts .unavailable')) toast(e.message, 'bad unavailable');
++  }
++  nav();
++}
+ 
+ async function render() {
+   const target = page;
+@@ -230,15 +238,15 @@ async function home(host) {
+ 
+ /* ---------- миры ---------- */
+ async function worlds(host) {
+-  host.innerHTML = '<h1>Мои миры</h1><p class="lead">Копия сохранит мир таким, какой он сегодня. У ветки то же прошлое, но другая случайность: сравните, как разойдутся судьбы одних и тех же людей.</p><div id="wl"></div>';
++  host.innerHTML = '<h1>Мои миры</h1><p class="lead">Копия сохраняет настоящее. Ветка меняет будущую случайность. Запустите обе линии, чтобы сравнить судьбы одних и тех же людей.</p><div id="wl"></div>';
+   const { worlds: list, current } = await api('/worlds');
+   const wl = $('#wl');
+-  if (!list.length) { wl.innerHTML = `<div class="card empty"><b>Пока нет ни одного мира</b>Создайте первый — это займёт несколько секунд.<div style="margin-top:16px"><button class="primary" data-go="new">${IC.plus} Новая игра</button></div></div>`; return; }
++  if (!list.length) { wl.innerHTML = `<div class="card empty"><b>Первый мир</b>Назовите мир и выберите, сколько людей его заселит.<div style="margin-top:16px"><button class="primary" data-go="new">${IC.plus} Новая игра</button></div></div>`; return; }
+   wl.innerHTML = list.map(w => `<div class="glass slot ${w.open ? 'open' : ''}" data-id="${esc(w.id)}" style="margin-bottom:14px">
+-    <div class="art" style="--phase:${hue(w.id)}deg" aria-hidden="true"><i></i></div>
++    <div class="art" style="--phase:${hue(w.id)}deg" aria-hidden="true"><i></i><span></span></div>
+     <div class="caption"><div class="row" style="gap:8px"><div class="when">${esc(w.name)}</div>${w.open ? '<span class="chip ok">в игре</span>' : ''}${w.parent ? `<span class="chip info">Ветка: ${esc(list.find(x=>x.id===w.parent)?.name||'Исходный мир удалён')}</span>` : ''}</div>
+     <div class="slot-date">${esc(ruDate(w.date))}</div>
+-    <div class="muted small" style="margin-top:4px">${w.residents ?? '?'} ${plural(w.residents || 0, 'житель', 'жителя', 'жителей')}${w.alive != null && w.alive !== w.residents ? ` (живых ${w.alive})` : ''} · ${(w.events || 0).toLocaleString('ru')} событий · ${w.size_mb} МБ · создан ${esc(w.created_text)} UTC</div></div>
++    <div class="muted small" style="margin-top:4px">${w.residents ?? '?'} ${plural(w.residents || 0, 'житель', 'жителя', 'жителей')}${w.alive != null && w.alive !== w.residents ? ` (живых ${w.alive})` : ''} · ${(w.events || 0).toLocaleString('ru')} ${plural(w.events || 0, 'событие', 'события', 'событий')} · ${w.size_mb} МБ · создан ${esc(w.created_text)} UTC</div></div>
+     <div class="acts"><button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="add-resident">Добавить жителя</button><button class="sm" data-a="export">Выгрузить</button><details class="extras"><summary>Ещё действия</summary><div><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork" title="Те же люди и прошлое, другая случайность дальше">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></details></div></div>`).join('');
+   if(list.length>1) timelines(list,wl,api,ruDate);
+   wl.onclick = async e => {
+@@ -275,12 +283,17 @@ async function worlds(host) {
+ /* ---------- новая игра ---------- */
+ let setup = {};
+ async function newWorld(host) {
+-  host.innerHTML = `<h1>Новая игра</h1><p class="lead">В разных городах наступит 1 января 2019 года. До начала игры вы сможете изменить любого жителя или добавить своего.</p>
++  host.innerHTML = `<h1>Новая игра</h1><p class="lead">Сначала задайте масштаб мира. На следующем шаге можно изменить любого жителя или добавить своего.</p>
+   <ol class="stages"><li aria-current="step">Мир</li><li>Персонажи</li><li>Первый день</li></ol><div class="create-grid">
+   <div class="card"><div class="field"><label for="nw-name">Название мира</label><input type="text" id="nw-name" maxlength="60" value="Мой мир"></div>
+-  <div class="field"><label for="nw-n">Жителей на старте</label><input type="number" id="nw-n" min="5" max="${ST.max_founders || 1000}" step="1" value="40" required><div class="small muted">От 5 до ${ST.max_founders || 1000}. Для знакомства — 20–80. Большие миры считаются дольше; добавлять жителей можно и после старта.</div></div>
+-  <details><summary>Дополнительно</summary><div class="field" style="margin-top:8px"><label for="nw-seed">Зерно случайности (число, можно не заполнять)</label><input type="number" id="nw-seed" placeholder="случайное" min="0"><div class="small muted">Одинаковое зерно и число жителей дают одинаковых людей.</div></div></details></div>
+-  <div class="method"><div class="card"><h3>Как жители принимают решения</h3><p class="small muted" style="margin:0 0 10px">${ST.mode === 'models' ? (ST.n_minds ? `Языковые модели: ${ST.n_minds} ${plural(ST.n_minds, 'подключение', 'подключения', 'подключений')}. Жители разделятся между ними.` : '<span class="res bad">Модели включены, но нет ни одной готовой — мир не откроется. Добавьте ключ в настройках.</span>') : 'Сейчас — встроенная простая логика (бесплатно). Модели можно подключить в настройках в любой момент, мир не придётся создавать заново.'}</p><button data-go="settings" class="sm">Изменить в настройках</button></div>
++  <div class="field"><label for="nw-n">Жителей на старте</label>
++    <div class="population"><input type="number" id="nw-n" min="5" max="${ST.max_founders || 1000}" step="1" value="40" required>
++    ${[20,40,100,500].filter(n => n <= (ST.max_founders || 1000)).map(n => `<button type="button" data-count="${n}" aria-label="Выбрать ${n} жителей">${n}</button>`).join('')}</div>
++    <div class="small muted">От 5 до ${ST.max_founders || 1000}. Для знакомства подойдёт 20–80. Большой мир считается дольше. Новых жителей можно добавить и позже.</div></div>
++  <details><summary>Зерно случайности</summary><div class="field" style="margin-top:8px"><label for="nw-seed">Число для повторного создания тех же персонажей</label><input type="number" id="nw-seed" placeholder="случайное" min="0"><div class="small muted">Оставьте пустым для случайного состава. Для повтора сохраните и число жителей.</div></div></details></div>
++  <div class="method"><div class="card">
++    <div class="first-light"><span>1 ЯНВАРЯ 2019</span><strong id="world-title"></strong><span id="world-scale"></span></div>
++    <h3>Как жители принимают решения</h3><p class="small muted" style="margin:0 0 10px">${ST.mode === 'models' ? (ST.n_minds ? `Языковые модели: ${ST.n_minds} ${plural(ST.n_minds, 'подключение', 'подключения', 'подключений')}. Жители разделятся между ними.` : '<span class="res bad">Модели включены, но нет ни одной готовой — мир не откроется. Добавьте ключ в настройках.</span>') : 'Сейчас действуют встроенные правила. Это бесплатно. ИИ можно подключить позже без перезапуска мира.'}</p><button data-go="settings" class="sm">Изменить в настройках</button></div>
+   ${ST.mode === 'models' && ST.n_minds ? '<div class="card"><label for="nw-rules"><input type="checkbox" id="nw-rules" checked> Быстро создать досье по правилам</label><p class="small muted">Иначе модель напишет каждое досье отдельно. Провайдер может брать плату за запросы. Чат доступен в обоих случаях.</p></div>' : ''}
+   <div class="row"><button class="primary" id="nw-go">К персонажам →</button><span class="muted small">Создать мир и открыть редактор</span></div></div></div>`;
+ 
+@@ -292,8 +305,27 @@ async function newWorld(host) {
+     if (Object.hasOwn(setup, id)) field[prop] = setup[id];
+     field.addEventListener('input', () => { setup[id] = field[prop]; });
+   }
++  const count = $('#nw-n');
++  const presets = [...host.querySelectorAll('[data-count]')];
++  const preview = () => {
++    const n = count.valueAsNumber;
++    $('#world-title').textContent = $('#nw-name').value.trim() || 'Мой мир';
++    $('#world-scale').textContent = count.validity.valid
++      ? n.toLocaleString('ru') + ' ' + plural(n, 'житель', 'жителя', 'жителей')
++      : 'Укажите число жителей: 5–' + count.max;
++    for (const button of presets) {
++      button.setAttribute('aria-pressed', n === +button.dataset.count);
++    }
++  };
++  for (const button of presets) button.onclick = () => {
++    count.value = button.dataset.count;
++    count.dispatchEvent(new Event('input', { bubbles: true }));
++  };
++  $('#nw-name').addEventListener('input', preview);
++  count.addEventListener('input', preview);
++  if ($('#nw-seed').value) $('details', host).open = true;
++  preview();
+   $('#nw-go').onclick = e => act(e.currentTarget, async () => {
+-    const count = $('#nw-n');
+     if (!count.reportValidity()) return;
+     const seed = $('#nw-seed').value.trim();
+     if (seed && (!Number.isSafeInteger(Number(seed)) || Number(seed) < 0)) {
+@@ -397,7 +429,7 @@ async function settingsPage(host) {
+   }
+   const s = SET;
+   host.innerHTML = `<h1>Настройки</h1><p class="lead">${ST.session_settings ? '<span class="chip info">Временный сеанс</span> Ключи и настройки действуют до закрытия программы. В файл настроек они не записываются.' : 'Ключи сохраняются в папке данных программы без шифрования. В выгрузку мира они не попадают.'}</p>
+-  <div class="card"><h2>Кто думает за жителей</h2><div class="choice" id="mode">
++  <div class="card intelligence"><h2>Как жители принимают решения</h2><div class="choice" id="mode">
+     <button class="opt ${draft.mode === 'mock' ? 'on' : ''}" data-mode="mock"><b>Без моделей (демо)</b><span>Встроенная простая логика. Бесплатно, без интернета и ключей. Решения скромнее и однообразнее.</span></button>
+     <button class="opt ${draft.mode === 'models' ? 'on' : ''}" data-mode="models"><b>Языковые модели (ИИ)</b><span>Жители принимают решения с помощью подключённых моделей. Нужен хотя бы один ключ.</span></button></div></div>
+   <div id="svcs"></div>
+@@ -423,27 +455,67 @@ async function settingsPage(host) {
+     <div class="field"><label for="brw">Где открывать игру</label><select id="brw"><option value="app" ${draft.browser === 'app' ? 'selected' : ''}>Отдельное окно (Edge или Chrome без вкладок)</option><option value="browser" ${draft.browser === 'browser' ? 'selected' : ''}>Вкладка браузера по умолчанию</option></select></div>
+     <div class="field"><label for="idle">Закрываться сама через (минут), если окон нет и ничего не считается</label><input type="number" id="idle" min="1" max="1440" value="${draft.idle_minutes}"></div>
+     <label class="check"><input type="checkbox" id="upd" ${draft.check_updates ? 'checked' : ''}><span>Проверять наличие новой версии<small>Один запрос к GitHub раз в несколько часов. Программа ничего не скачивает сама.</small></span></label></div>
+-  <div class="savebar" id="savebar" ${draft.dirty ? '' : 'hidden'}><span>Есть несохранённые изменения</span><span class="row"><button id="rev">Отменить</button><button class="primary" id="sv">Сохранить</button></span></div>`;
++  <div class="savebar" id="savebar" role="region" aria-label="Сохранение настроек" ${draft.dirty ? '' : 'hidden'}><span>Есть несохранённые изменения</span><span class="row"><button id="rev">Отменить</button><button class="primary" id="sv">Сохранить</button></span></div>`;
+   renderServices();
+   renderCustom();
+   const groups = [['#mode', 'Режим'], ['#svcs', 'Подключения'], ['#custom-list', 'Своя модель'], ['#task-routes', 'Задачи'], ['#paid', 'Расходы'], ['#brw', 'Программа']];
+   const shortcuts = document.createElement('nav');
+   shortcuts.className = 'shortcuts';
+   shortcuts.setAttribute('aria-label', 'Разделы настроек');
+-  shortcuts.innerHTML = groups.map(([id, title]) => `<button data-section="${id}">${title}</button>`).join('');
+-  shortcuts.onclick = e => {
+-    const id = e.target.closest('button')?.dataset.section;
+-    if (!id) return;
+-    const control = $(id, host);
++  // Only switch the visible group. Inputs, API drafts and file fields stay mounted.
++  shortcuts.setAttribute('role', 'tablist');
++  shortcuts.innerHTML = groups.map(([id, title], i) =>
++    `<button type="button" role="tab" id="section-${i}" data-section="${id}">
++      <span aria-hidden="true">0${i + 1}</span>${title}</button>`).join('');
++  $('.lead', host).after(shortcuts);
++  const tabs = [...shortcuts.children];
++  const panels = tabs.map((button, i) => {
++    const control = $(button.dataset.section, host);
+     const group = control.closest('.card') || control;
+-    const details = $('details', group);
+-    if (details) details.open = true;
+-    group.tabIndex = -1;
+-    group.focus({ preventScroll: true });
+-    group.scrollIntoView({ block: 'start' });
++    group.id ||= 'settings-group-' + i;
++    group.setAttribute('role', 'tabpanel');
++    group.setAttribute('aria-labelledby', button.id);
++    button.setAttribute('aria-controls', group.id);
++    group.tabIndex = 0;
++    return group;
++  });
++  function showGroup(index) {
++    panels.forEach((group, i) => {
++      group.hidden = i !== index;
++      tabs[i].setAttribute('aria-selected', i === index);
++      tabs[i].tabIndex = i === index ? 0 : -1;
++    });
++    if (index === 2 || index === 3) $('details', panels[index]).open = true;
++    host.closest('.sub').scrollTop = 0;
++  }
++  shortcuts.onclick = e => {
++    const tab = e.target.closest('[data-section]');
++    if (tab) showGroup(tabs.indexOf(tab));
+   };
+-  $('.lead', host).after(shortcuts);
+-  $('#mode').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; draft.mode = b.dataset.mode; document.querySelectorAll('#mode .opt').forEach(x => x.classList.toggle('on', x === b)); markDirty(); };
++  shortcuts.onkeydown = e => {
++    const index = tabs.indexOf(e.target);
++    if (index < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
++    const next = { ArrowRight:(index+1)%tabs.length, ArrowLeft:(index+tabs.length-1)%tabs.length,
++      Home:0, End:tabs.length-1 }[e.key];
++    if (!Number.isInteger(next)) return;
++    e.preventDefault();
++    showGroup(next);
++    tabs[next].focus();
++  };
++  showGroup(0);
++  const syncMode = () => {
++    for (const button of host.querySelectorAll('#mode .opt')) {
++      const selected = button.dataset.mode === draft.mode;
++      button.classList.toggle('on', selected);
++      button.setAttribute('aria-pressed', selected);
++    }
++    $('#setup-models').hidden = draft.mode !== 'models';
++  };
++  $('#mode').insertAdjacentHTML('afterend',
++    '<button type="button" id="setup-models">Настроить подключения →</button>');
++  $('#setup-models').onclick = () => { showGroup(1); tabs[1].focus(); };
++  syncMode();
++  $('#mode').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; draft.mode = b.dataset.mode; syncMode(); markDirty(); };
+   $('#suggest-routes').onclick = suggestRoutes;
+   $('#allow-lookup').onchange = e => { draft.allow_lookup = e.target.checked; markDirty(); };
+   $('#paid').onchange = e => { draft.paid_ok = e.target.checked; markDirty(); renderServices(); };
+@@ -675,7 +747,7 @@ async function exportPage(host) {
+   const [{ worlds: list, current }, ex] = await Promise.all([api('/worlds'), api('/exports')]);
+   const target = exportTarget && list.some(w => w.id === exportTarget) ? exportTarget : (current || list[0]?.id);
+   const el = $('#ex');
+-  if (!list.length) { el.innerHTML = '<div class="card empty"><b>Выгружать пока нечего</b>Сначала создайте мир и поиграйте.</div>'; return; }
++  if (!list.length) { el.innerHTML = '<div class="card empty"><b>Архив пока пуст</b>После создания мира здесь можно будет сохранить его историю.<div><button class="primary" data-go="new">Новая игра</button></div></div>'; return; }
+   el.innerHTML = `<div class="card"><div class="field"><label for="ex-w">Какой мир</label><select id="ex-w">${list.map(w => `<option value="${esc(w.id)}" ${w.id === target ? 'selected' : ''}>${esc(w.name)} — ${esc(w.date || '')}</option>`).join('')}</select></div>
+     <label class="check"><input type="checkbox" id="ex-db" checked><span>Приложить сам файл мира<small>Тогда всю историю можно воспроизвести точь-в-точь. Файл больше, но так надёжнее.</small></span></label>
+     <label class="check"><input type="checkbox" id="ex-calls"><span>Полный журнал запросов к моделям<small>Каждый вопрос модели и её ответ. Без галочки — выборка примерно из 300 запросов. Файл может стать заметно больше.</small></span></label>
+@@ -698,7 +770,7 @@ async function exportPage(host) {
+ /* ---------- о программе ---------- */
+ async function about(host) {
+   host.innerHTML = `<h1>О программе</h1><p class="lead">AI World ${esc(ST.version)} · работает на вашем компьютере, наружу данные не отправляет (кроме запросов к тем моделям, ключи которых вы вставили).</p>
+-  <div class="card"><div class="row sp"><h2 style="margin:0">Обновления</h2><button id="u-check">Проверить сейчас</button></div><div id="u-res" style="margin-top:12px" class="muted">Нажмите «Проверить сейчас».</div></div>
++  <div class="card release-build"><div class="row sp"><h2 style="margin:0">Обновления</h2><button id="u-check">Проверить сейчас</button></div><div id="u-res" style="margin-top:12px" class="muted">Нажмите «Проверить сейчас».</div></div>
+   <div class="card"><h2>Как обновить и как удалить</h2><ul class="small" style="color:var(--text-2);padding-left:18px;margin:0"><li><b>Обновить:</b> скачайте новый установщик (кнопка выше) и запустите. Он закроет старую версию и заменит её. Ваши миры и настройки лежат отдельно и не пропадают.</li><li><b>Удалить:</b> «Параметры Windows → Приложения → AI World → Удалить». Установщик спросит, удалять ли и ваши миры с настройками.${ST.portable ? '' : ''}</li><li><b>Портативная версия (zip):</b> просто распакуйте в любую папку; всё хранится рядом, в папке <span class="mono">UserData</span>. Удалить — стереть папку целиком.</li></ul></div>
+   <div class="card"><h2>Папки</h2><table><tr><td>Данные (миры, настройки)</td><td class="mono">${esc(ST.data_dir)}</td><td><button class="sm" data-open="data">Открыть</button></td></tr><tr><td>Выгрузки</td><td class="mono">…/exports</td><td><button class="sm" data-open="exports">Открыть</button></td></tr><tr><td>Журналы</td><td class="mono">…/logs</td><td><button class="sm" data-open="logs">Открыть</button></td></tr><tr><td>Программа</td><td></td><td><button class="sm" data-open="install">Открыть</button></td></tr></table></div>
+   <div class="card"><div class="row sp"><h2 style="margin:0">Журнал программы</h2><button class="sm" id="lg">Показать</button></div><pre class="log" id="lgv" hidden></pre></div>`;
+@@ -721,7 +793,7 @@ async function quit() {
+   if (!ok) return;
+   try { await api('/quit', 'POST', { force: !!running }); } catch (e) { if (e.status === 409) { try { await api('/quit', 'POST', { force: true }); } catch { /* closing */ } } }
+   clearInterval(pollTimer);
+-  document.body.innerHTML = '<div style="height:100vh;background:#05070b;;display:grid;place-items:center;text-align:center;color:#a7aebe;font:16px system-ui"><div><div style="font-size:26px;color:#e9ebf1;margin-bottom:8px">AI World закрыт</div>Это окно можно закрыть.</div></div>';
++  document.body.innerHTML = `<main class="farewell"><section class="outage">${logo}<h1>AI World закрыт</h1><p>Это окно можно закрыть.</p></section></main>`;
+ }
+ 
+ /* ---------- фон: Киев в сумерках (панельные дома, телебашня, туман) ---------- */
+diff --git a/app/ui/studio-cast.css b/app/ui/studio-cast.css
+index 31774e6237cf78670c9b25626f1c3ff01ec74941..fd42b0ef88dba3f90773e49f1480376c1a1f849b 100644
+--- a/app/ui/studio-cast.css
++++ b/app/ui/studio-cast.css
+@@ -1,18 +1,18 @@
+ /* Desktop Studio / cast desk */
+ #studio.cast-studio {
+-  --cast-ink:#101326;
+-  --cast-deep:#14182e;
+-  --cast-side:#1a1e35;
+-  --cast-frame:#23273d;
+-  --cast-sheet:#181d31;
+-  --cast-input:#14182d;
+-  --cast-paper:#fff1de;
+-  --cast-secondary:#d3ced9;
+-  --cast-faint:#aeadc7;
+-  --cast-gold:#ffd197;
+-  --cast-green:#acd4bc;
+-  --cast-link:#b9d9ff;
+-  --cast-border:#ded7ff29;
++  --cast-ink:#171528;
++  --cast-deep:#21182d;
++  --cast-side:#272037;
++  --cast-frame:#362d48;
++  --cast-sheet:#271e34;
++  --cast-input:#1d182c;
++  --cast-paper:#fff5e7;
++  --cast-secondary:#d7cede;
++  --cast-faint:#b9b5ca;
++  --cast-gold:#ffcc79;
++  --cast-green:#92dec1;
++  --cast-link:#b9dfd1;
++  --cast-border:#e8dafe30;
+   --cast-heat:#ffd0992e;
+   --edge:1px solid var(--cast-border);
+   --font:"Segoe UI", "Helvetica Neue", Arial, sans-serif;
+@@ -72,8 +72,8 @@
+ #studio.cast-studio .cast-search kbd {white-space:nowrap;font-size:10px;margin:0 5px 0 0;padding:4px;color:var(--cast-faint)}
+ #studio.cast-studio .st-filters {display:flex;align-items:stretch;gap:5px}
+ #studio.cast-studio .st-filters select {min-height:32px;padding:5px 8px;color:var(--cast-secondary);font:500 12.5px/1.2 var(--font)}
+-#studio.cast-studio .st-filters button {padding:6px 9px;font-size:12px;white-space:nowrap;color:var(--cast-gold);border-color:#ffd19732}
+-#studio.cast-studio .st-filters button[aria-pressed=true] {background:var(--cast-heat);border-color:#ffd19777}
++#studio.cast-studio .st-filters button {padding:6px 9px;font-size:12px;white-space:nowrap;color:var(--cast-gold);border-color:#ffcc7932}
++#studio.cast-studio .st-filters button[aria-pressed=true] {background:var(--cast-heat);border-color:#ffcc7977}
+ #studio.cast-studio .st-out-of-filter {padding:6px 7px;border-left:2px solid #eac583;background:#ffd59d0d;font-size:11.5px;line-height:1.4}
+ #studio.cast-studio .st-out-of-filter button {border:0;padding:3px 6px;background:none;color:var(--cast-gold);font-size:11.5px}
+ #studio.cast-studio .st-list {min-height:0;max-height:none;flex:1;overflow:auto;overscroll-behavior:contain;padding:2px 3px 4px 0;scrollbar-width:thin;scrollbar-color:#69678133 transparent}
+@@ -210,3 +210,272 @@
+ #studio.cast-studio .st-start-error {flex:none;padding:10px clamp(16px,4vw,60px);color:#ffc2b8;background:#492836;border-bottom:1px solid #f6a2916e;font-size:14px}
+ @media(prefers-reduced-motion:reduce){#studio.cast-studio .st-more div {animation:none}}
+ 
++
++/* Studio / the character spread uses the same plum, paper, amber and sea glass as Scene. */
++#studio.cast-studio {
++  --gutter:clamp(21px,2.6vw,52px);
++  background:var(--aurora),var(--cast-ink)
++}
++#studio .st-welcome {
++  flex:1;padding-inline:clamp(30px,8vw,150px);
++  background:linear-gradient(90deg,#1e1629f7 4%,#23172ecc 39%,transparent 78%),
++    linear-gradient(0deg,#1e1629bb,transparent),url(art/title-alt.jpg) center / cover
++}
++#studio .st-welcome>div {max-width:min(600px,100%);overflow-wrap:anywhere}
++#studio .st-welcome .wordmark {display:block;width:190px;margin-bottom:clamp(35px,7vh,94px)}
++#studio .st-welcome strong {font-size:12px;color:var(--accent);letter-spacing:.14em}
++#studio .st-welcome h1 {color:var(--text);font-family:var(--font-display);margin-block:14px}
++#studio .st-welcome p,#studio .st-welcome small {color:var(--text-2)}
++#studio .st-welcome progress {width:min(420px,100%);height:9px;accent-color:var(--accent)}
++#studio .st-welcome a {padding:10px 15px;font-size:14px}
++#studio.cast-studio .st-bar {
++  padding:10px var(--rim);gap:clamp(11px,1.2vw,25px);min-height:var(--top-h);
++  background:transparent;box-shadow:none;border:0;position:relative
++}
++#studio.cast-studio .st-bar::after {
++  content:"";position:absolute;inset:auto var(--rim) 0;height:1px;background:var(--line-2)
++}
++#studio.cast-studio .st-bar .leave {margin-left:-6px;gap:11px;flex:none}
++#studio.cast-studio .st-bar .leave::before {content:none}
++#studio.cast-studio .st-bar .leave .wordmark {display:block;width:clamp(128px,11vw,178px);margin-right:6px}
++#studio.cast-studio .st-bar .st-undo {background:none;border:0;white-space:nowrap;padding:9px 8px}
++#studio.cast-studio .st-bar .st-undo:not(:disabled):hover {color:var(--cast-gold);background:var(--cast-heat)}
++#studio.cast-studio .st-bar button.gold {border-radius:22px;box-shadow:none}
++#studio.cast-studio .st-world-label>div {max-width:100%}
++#studio.cast-studio .st-sidebar {
++  background:linear-gradient(164deg,#392840ab,#251e33a6 49%,#1c172bc9);
++  padding:clamp(18px,2.4vh,32px) clamp(14px,1.35vw,27px) 0;gap:11px
++}
++#studio.cast-studio .st-list {scrollbar-color:var(--cast-border) transparent}
++#studio.cast-studio .st-quick button {border-color:var(--cast-border);background:#fbdfc809}
++#studio.cast-studio .cast-search,#studio.cast-studio .st-filters select {background:var(--cast-input)}
++#studio.cast-studio .st-person.is-current {
++  border-color:#ffcc7980;box-shadow:inset 3px 0 var(--cast-gold);
++  background:linear-gradient(90deg,#e7a7522a,#f4b06911)
++}
++#studio.cast-studio .st-person .avatar {border:1px solid #fddeb14a}
++#studio.cast-studio .st-person span b {font-size:14px}
++#studio.cast-studio .st-person span small {font-size:12px;color:var(--cast-secondary)}
++#studio.cast-studio .st-selection {background:var(--cast-frame);border:1px solid var(--accent-line)}
++#studio.cast-studio .st-pager button {background:none;border-color:transparent}
++#studio.cast-studio .st-pager button:not(:disabled):hover {border-color:var(--accent-line);color:var(--cast-gold)}
++#studio.cast-studio .st-main {background:none;container:folio / inline-size}
++#studio.cast-studio .st-head {
++  position:relative;isolation:isolate;z-index:2;display:flex;flex-direction:column;justify-content:space-between;
++  min-height:clamp(168px,25vh,310px);padding:clamp(21px,4vh,55px) var(--gutter) 16px;
++  background:linear-gradient(100deg,#2d2039 2%,#211a31d6 24%,#23163341 60%,transparent 92%),
++    linear-gradient(0deg,#211a31 0%,#21172e9c 16%,transparent 61%),var(--sky) center 52% / cover
++}
++#studio.cast-studio .st-head .st-person-main {gap:clamp(19px,1.8vw,34px)}
++#studio.cast-studio .st-head [data-do=photo] {
++  grid-template:1fr / minmax(0,1fr);width:clamp(80px,6.6vw,124px);height:auto;aspect-ratio:1;position:relative;
++  border:1px solid #fdd995ba;border-radius:50%;background:#1c1623ba;padding:5px
++}
++#studio.cast-studio .st-head [data-do=photo]::before {
++  content:"";position:absolute;inset:-4px;border-radius:50%;border:1px dashed #fdddac68;
++  transition:transform .75s var(--spring)
++}
++#studio.cast-studio .st-head [data-do=photo]:hover::before {transform:rotate(65deg)}
++#studio.cast-studio .st-head [data-do=photo] .avatar {width:100%;height:100%;min-width:0;min-height:0;font-size:clamp(26px,2.45vw,42px);box-shadow:none}
++#studio.cast-studio .st-head [data-do=photo] small {
++  height:24px;width:24px;background:var(--cast-sheet);right:-1px;bottom:-2px;color:var(--cast-gold)
++}
++#studio.cast-studio .st-identity strong {font:650 11px/1.2 var(--font);letter-spacing:.19em;color:var(--cast-gold)}
++#studio.cast-studio .st-identity h1 {
++  font-size:clamp(33px,3.55vw,68px);line-height:1.04;font-weight:600;
++  letter-spacing:-.042em;max-width:85%;text-shadow:0 2px 12px #150e20b3
++}
++#studio.cast-studio .st-identity small {color:var(--cast-paper);font-size:14px;text-shadow:0 1px 6px #190b20}
++#studio.cast-studio .st-head .tools {margin-top:20px}
++#studio.cast-studio .st-head .tools button,#studio.cast-studio .st-head .tools summary {
++  border:1px solid #ebd5e141;border-radius:17px;background:#251c30df;
++  min-height:34px;font-size:13px;line-height:1.2;padding:8px 13px;color:var(--cast-paper)
++}
++#studio.cast-studio .st-head .tools .st-ai {color:#aeebd3;background:#1d322ef2;border-color:#b1ead654}
++#studio.cast-studio .st-head .tools .st-ai[aria-expanded=true] {box-shadow:inset 0 -2px var(--cast-link)}
++#studio.cast-studio .st-head .tools .st-director {color:#ffd79c;background:#372536ea;border-color:#fbc99266}
++#studio.cast-studio .st-head .tools :is(button,summary):hover {border-color:var(--accent-line);background:#4c3546;color:var(--accent-hi)}
++#studio.cast-studio .st-more div {background:#302439;box-shadow:0 18px 40px #120c20ad;width:max-content;border-radius:14px;padding:6px}
++#studio.cast-studio .st-more div button {border:0;border-radius:9px;background:none}
++#studio.cast-studio .st-more div button.danger {color:var(--neg)}
++#studio.cast-studio .st-tabs {
++  background:#211a31;gap:4px;padding:0 var(--gutter);min-height:48px;border-bottom:var(--edge)
++}
++#studio.cast-studio .st-tabs button {
++  padding:10px clamp(6px,.68vw,16px);font-size:clamp(13px,.97vw,16px);
++  color:var(--cast-secondary);border-color:transparent;flex:1 1 auto;justify-content:center;min-width:max-content
++}
++#studio.cast-studio .st-tabs button:is(.active,:hover) {border-color:var(--cast-gold);color:var(--cast-gold)}
++#studio.cast-studio .st-tabs button.active {background:linear-gradient(0deg,#ffd39118,transparent)}
++#studio.cast-studio .st-fields {
++  padding:clamp(20px,2.9vh,42px) var(--gutter) 48px;gap:18px clamp(18px,2.1vw,42px);
++  background:linear-gradient(156deg,#251c32b0,#21172f30);grid-template-columns:repeat(2,minmax(0,1fr));
++  scrollbar-width:thin;scrollbar-color:var(--cast-border) transparent;scroll-padding-block:12px 30px
++}
++#studio.cast-studio .st-fields .st-field-intro {gap:10px;flex-wrap:wrap;row-gap:3px;padding:0 0 12px;margin:0 0 2px}
++#studio.cast-studio .st-field-intro h2 {font-weight:600;font-size:clamp(21px,1.55vw,30px);letter-spacing:-.024em}
++#studio.cast-studio .st-field-intro small {font-weight:400;font-size:12px;color:var(--cast-faint)}
++#studio.cast-studio .st-fields label {gap:8px}
++#studio.cast-studio .st-fields .st-caption {color:var(--cast-secondary);font-size:13px}
++#studio.cast-studio .st-fields label small {font-size:12px;line-height:1.43}
++#studio.cast-studio .st-fields label:focus-within .st-caption {color:var(--cast-gold)}
++#studio.cast-studio .st-profile {grid-template-columns:minmax(0,1fr)}
++#studio.cast-studio .st-facts,#studio.cast-studio .st-notes {
++  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 18px;
++  min-width:0;align-content:start
++}
++#studio.cast-studio .st-profile .st-facts :is(label:has([data-work]),.st-field-intro) {grid-column:1/-1}
++#studio.cast-studio .st-notes {grid-template-columns:100%}
++#studio.cast-studio .st-notes textarea {min-height:78px;line-height:1.48;font-weight:400}
++#studio.cast-studio :is(.st-fields,.st-chat,.workshop) :is(select,input,textarea):not([type=checkbox]):not([type=range]) {
++  background:#1a1427a6;border:1px solid var(--cast-border);border-radius:10px;
++  color:var(--cast-paper);padding:10px 12px;font:400 14.5px/1.47 var(--font);
++  transition:background-color .17s,border-color .17s
++}
++#studio.cast-studio :is(.st-fields,.st-chat,.workshop) :is(select,input,textarea):not([type=checkbox]):not([type=range]):hover {
++  border-color:var(--line-3);background:#271e34c4
++}
++#studio.cast-studio :is(.st-fields,.st-chat,.workshop) :is(select,input,textarea):focus-visible {
++  outline:2px solid var(--cast-gold);outline-offset:1px
++}
++#studio.cast-studio .st-fields textarea[data-k="portrait.headline"] {min-height:58px}
++#studio.cast-studio .st-fields textarea[data-k="portrait.biography"] {min-height:112px}
++#studio.cast-studio :is(.st-list,.st-fields) :is(button,summary):not(.gold):hover {color:var(--accent-hi)}
++#studio.cast-studio .st-chat {background:linear-gradient(162deg,#28353c,#2b2439 44%,#241d31)}
++#studio.cast-studio .st-chat :is(details,.st-log .st-glance) {background:#13101f5c;border:var(--edge)}
++#studio.cast-studio .st-chat .st-chat-note {background:#aee6d010;border-color:var(--cast-link)}
++#studio.cast-studio .st-chat .st-log {scrollbar-width:thin;scrollbar-color:var(--cast-border) transparent}
++#studio.cast-studio .st-glance meter::-webkit-meter-bar {background:#e4ccf028}
++#studio.cast-studio .st-empty-cast {background:var(--surface)}
++#studio.cast-studio .st-empty-cast p {color:var(--cast-secondary)}
++
++/* The same treatment for every nested lens, from authoring to bulk selection. */
++#studio.cast-studio .workshop {
++  background:linear-gradient(145deg,#34273f,#20182e 65%);border:1px solid var(--line-2);
++  width:min(860px,94vw);border-radius:20px;scrollbar-width:thin;scrollbar-color:var(--line-3) transparent
++}
++#studio.cast-studio .workshop[open] {animation:studio-lens .28s var(--spring)}
++#studio.cast-studio .workshop::backdrop,#st-decision::backdrop {
++  background:#0f0a19bf;backdrop-filter:blur(8px);animation:studio-fade .22s ease-out
++}
++#studio.cast-studio .workshop header {
++  padding:22px clamp(14px,3vw,32px);margin-inline:max(-32px,-3vw);
++  background:#32243d;border-bottom:var(--edge);margin-bottom:24px
++}
++#studio.cast-studio .workshop header h2 {font:600 clamp(23px,2.15vw,36px)/1.16 var(--head);letter-spacing:-.03em}
++#studio.cast-studio .workshop header button {border-radius:22px}
++#studio.cast-studio .workshop :is(article,.bio) {background:#1c16285c}
++#studio.cast-studio .workshop .bio:first-of-type:has(.avatar) {
++  background:linear-gradient(100deg,#251b33eb,#251b33af),var(--sky) center 52% / cover
++}
++#studio.cast-studio .workshop .bio>div {min-width:0}
++#studio.cast-studio .workshop .bio p {color:#f1e9ef}
++#studio.cast-studio .workshop .bio svg polygon:last-of-type {fill:#f8bf5745;stroke:var(--cast-gold)}
++#studio.cast-studio .workshop .bio svg circle {fill:var(--cast-gold)}
++#studio.cast-studio .workshop .orbit {background:radial-gradient(ellipse at 50% 30%,#4c3458,#20172c 75%)}
++#studio.cast-studio .workshop .orbit text {fill:var(--cast-paper)}
++#studio.cast-studio .workshop .orbit g rect {fill:#362a46;stroke:var(--cast-border)}
++#studio.cast-studio .workshop .orbit g:is(:hover,:focus) rect {stroke:var(--cast-gold);fill:#543c4b}
++#studio.cast-studio .workshop>details summary,#studio.cast-studio .st-preview details summary {background:#30253c;border-radius:10px;color:var(--cast-gold)}
++#studio.cast-studio .workshop :is(.ai,.st-glance) {background:#c3e3d709;color:var(--cast-link);border-color:#aee7cb3b}
++#studio.cast-studio .workshop :is(.ai,.st-glance):hover {background:#c3e3d719}
++#studio.cast-studio .workshop button:not(.gold,.danger,.ai):hover {color:var(--accent-hi);border-color:var(--accent-line)}
++#studio.cast-studio .st-bulk-fields {gap:10px 16px}
++#studio.cast-studio .st-bulk-actions {margin-top:18px}
++#st-decision {
++  position:fixed;margin:auto;width:min(500px,92vw);padding:0;
++  max-height:90dvh;overflow:auto;border-radius:22px;border:1px solid var(--line-3);
++  background:var(--surface);box-shadow:0 26px 92px #0a061cc9;color:var(--text);
++  overflow-wrap:anywhere;scrollbar-width:thin
++}
++#st-decision[open] {animation:studio-lens .32s var(--spring)}
++#st-decision .st-question-head {padding:26px 30px 0}
++.st-question-head span {font:650 11px/1.2 var(--font);color:var(--accent);letter-spacing:.14em}
++#st-decision h2 {font:600 31px/1.14 var(--font-display);letter-spacing:-.035em;margin:10px 0 0}
++#st-decision p {margin:16px 30px 20px;font-size:15px;line-height:1.55;color:var(--text-2);white-space:pre-line}
++#st-decision label {margin:14px 30px 24px;line-height:2}
++#st-decision input {line-height:1.4;font-size:16px;font-weight:500}
++#st-decision footer {display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:10px 30px 28px}
++#st-decision footer button {min-height:42px;padding-inline:18px;border-radius:13px}
++#st-decision button.danger {background:#883d47;color:var(--text);border-color:#ff988b9c}
++#st-decision button.danger:hover {background:#9b3c44}
++#st-decision.is-entry {width:min(570px,92vw)}
++#st-decision.is-entry .st-question-head {
++  min-height:clamp(135px,21vh,210px);padding:26px 30px;
++  display:flex;flex-direction:column;justify-content:flex-end;
++  background:linear-gradient(78deg,#22162dee,#281b33a9 46%,transparent 98%),
++    linear-gradient(0deg,#2a1d37eb,transparent 60%),url(art/title-alt.jpg) center 49% / cover
++}
++#st-decision.is-entry h2 {font-size:clamp(31px,3.2vw,52px)}
++#st-decision .st-counts {
++  display:flex;gap:28px;flex-wrap:wrap;padding:17px 30px;align-items:center;
++  border-block:1px solid var(--line-2);color:var(--text-2);font-size:14px
++}
++#st-decision .st-counts span {display:flex;align-items:center;gap:10px}
++#st-decision .st-counts b {order:2;color:var(--accent-hi);font:600 25px/1 var(--font-display)}
++#st-decision.is-entry [data-answer=yes] {min-width:154px;justify-content:center}
++@keyframes studio-lens {from {opacity:0;transform:translateY(9px) scale(.984)}}
++@keyframes studio-fade {from {opacity:0}}
++@container folio (min-width:920px) {
++  #studio.cast-studio .st-fields.st-profile {grid-template-columns:minmax(0,1fr) minmax(0,1.02fr)}
++  #studio.cast-studio .st-facts>label:has([data-k=name]) {grid-column:1/-1}
++  #studio.cast-studio .st-facts>label:has([data-k=profession]) {grid-column:1/-1}
++  #studio.cast-studio .st-notes {padding-left:clamp(20px,2vw,38px);border-left:var(--edge)}
++  #studio.cast-studio .st-field-intro small {display:none}
++}
++@container folio (max-width:880px) {
++  #studio.cast-studio .st-tabs,#studio.cast-studio.talk .st-tabs {gap:2px;flex-wrap:wrap;padding-inline:10px}
++  #studio.cast-studio .st-tabs button,#studio.cast-studio.talk .st-tabs button {padding:8px 5px;font-size:12px}
++  #studio.cast-studio .st-head .tools :is(button,summary) {font-size:12px;padding:7px 10px}
++}
++@media(max-height:780px) {
++  #studio.cast-studio .st-bar {padding-block:8px}
++  #studio.cast-studio .st-bar button.gold {min-height:38px;padding-block:8px}
++  #studio.cast-studio .st-head {min-height:156px;padding-block:18px 12px}
++  #studio.cast-studio .st-head .tools {margin-top:14px}
++  #studio.cast-studio .st-head [data-do=photo] {width:74px;height:74px}
++  #studio.cast-studio .st-identity h1 {font-size:clamp(30px,3vw,42px)}
++  #studio.cast-studio .st-sidebar {gap:8px}
++  #studio.cast-studio .st-tabs {min-height:40px}
++  #studio.cast-studio .st-fields {padding-block:17px 36px;gap:15px 22px}
++  #studio.cast-studio .st-profile section {row-gap:12px}
++  #studio.cast-studio .st-fields label {gap:6px}
++  #studio.cast-studio .st-fields .st-field-intro {padding-bottom:8px}
++  #studio.cast-studio .st-fields :is(input,textarea,select):not([type=checkbox]):not([type=range]) {padding-block:8px}
++}
++@media(max-height:650px) {
++  #studio.cast-studio .st-head {min-height:135px;padding-block:13px 10px}
++  #studio.cast-studio .st-head .tools {margin-top:12px}
++  #studio.cast-studio .st-head [data-do=photo] {width:60px;height:60px}
++  #studio.cast-studio .st-identity h1 {font-size:29px}
++  #studio.cast-studio .st-tabs {min-height:36px}
++  #studio.cast-studio .st-sidebar {padding-top:11px;gap:6px}
++  #studio.cast-studio .st-person button {height:47px}
++}
++@media(max-width:780px) {
++  #studio.cast-studio .st-bar {padding-inline:10px;gap:6px}
++  #studio.cast-studio .st-bar .leave .wordmark {display:none}
++  #studio.cast-studio .st-bar button.gold {padding-inline:10px}
++  #studio.cast-studio .st-identity h1 {max-width:100%}
++  #studio.cast-studio .st-head [data-do=photo] {width:59px}
++  #studio.cast-studio .st-fields {grid-template-columns:minmax(0,1fr)}
++  #studio.cast-studio .st-facts {grid-template-columns:100%}
++  #studio.cast-studio .st-tabs {flex-wrap:nowrap}
++}
++#studio.cast-studio .st-profile .st-compass {
++  display:grid;grid-template-columns:1fr auto;grid-column:1/-1;grid-template-rows:auto auto;
++  gap:5px 12px;align-items:center;text-align:left;padding:14px 17px;
++  background:linear-gradient(103deg,#65434754,#3d293c42);border:1px solid #fcd7a138;
++  border-radius:13px;margin-top:4px;transition:border-color .2s,background .2s
++}
++#studio.cast-studio .st-profile .st-compass span {
++  font-size:10.5px;line-height:1.3;font-weight:650;text-transform:uppercase;letter-spacing:.16em;color:var(--cast-gold)
++}
++#studio.cast-studio .st-profile .st-compass b {
++  font:500 clamp(17px,1.35vw,23px)/1.22 var(--head);grid-column:1;color:var(--cast-paper);overflow-wrap:anywhere
++}
++#studio.cast-studio .st-profile .st-compass svg {
++  grid-area:1/2/3/3;color:var(--cast-gold);width:23px;height:23px;transition:transform .24s var(--spring)
++}
++#studio.cast-studio .st-profile .st-compass:hover {border-color:var(--accent-line);background:var(--accent-soft)}
++#studio.cast-studio .st-profile .st-compass:hover svg {transform:translateX(3px)}
+diff --git a/app/ui/studio.js b/app/ui/studio.js
+index 3477a67765803b431b5489cf0c448fef466a7bf5..aaf26aac828791872e6e5082d47b88b3e573ac37 100644
+--- a/app/ui/studio.js
++++ b/app/ui/studio.js
+@@ -168,9 +168,73 @@ function draft(key, action, value, expected) {
+ }
+ 
+ const root = document.querySelector('#studio');
++// Use the native top layer for focus containment, including prompts opened from
++// an already-modal workshop. No network work is done until an explicit yes.
++function decide({ title, message, approve, field, danger, preview, returnTo = document.activeElement }) {
++  if (document.getElementById('st-decision')) return Promise.resolve(null);
++  const box = document.createElement('dialog');
++  box.id = 'st-decision';
++  box.setAttribute('aria-labelledby', 'st-question');
++  box.setAttribute('aria-describedby', 'st-note');
++  const notice = !approve;
++  box.innerHTML = `
++    <div class="st-question-head">
++      <span>${preview ? (admit ? 'НОВЫЕ ЖИТЕЛИ' : 'ПЕРВЫЙ ДЕНЬ　 /　 ЭТАП 3 ИЗ 3') : 'СТУДИЯ　 /　 ПЕРСОНАЖИ'}</span>
++      <h2 id="st-question"></h2>
++    </div>
++    ${preview ? `<div class="st-counts">
++        <span><b>${preview.people}</b> Жители</span><span><b>${preview.cities}</b> Города</span>
++      </div>` : ''}
++    <p id="st-note"></p>
++    ${field ? `<label>${esc(field.label)}<input type="text"></label>` : ''}
++    <footer>
++      ${notice ? '' : '<button type="button" data-answer="no">Отмена</button>'}
++      <button type="button" class="${danger ? 'danger' : 'primary'}" data-answer="yes">${esc(approve || 'Понятно')}</button>
++    </footer>`;
++  box.classList.toggle('is-entry', !!preview);
++  box.querySelector('h2').textContent = title;
++  box.querySelector('p').textContent = message;
++  const input = box.querySelector('input');
++  if (input) input.value = field.value;
++  document.body.append(box);
++  return new Promise(resolve => {
++    const yes = box.querySelector('[data-answer=yes]');
++    box.addEventListener('close', () => {
++      const answer = box.returnValue === 'yes' ? input ? input.value : true : null;
++      box.remove();
++      if (returnTo?.isConnected) returnTo.focus({ preventScroll:true });
++      resolve(answer);
++    }, { once:true });
++    box.onclick = e => {
++      const answer = e.target.closest('[data-answer]')?.dataset.answer;
++      if (answer && box.open) box.close(answer);
++    };
++    box.onkeydown = e => {
++      e.stopPropagation();
++      if (e.isComposing) return;
++      if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
++        if (e.target === (e.shiftKey ? focus : yes)) {
++          e.preventDefault();
++          (e.shiftKey ? yes : focus).focus();
++        }
++        return;
++      }
++      if (e.key !== 'Enter') return;
++      if (e.repeat) e.preventDefault();
++      else if (input && e.target === input) { e.preventDefault(); yes.click(); }
++    };
++    const focus = input || box.querySelector('[data-answer=no]') || yes;
++    focus.autofocus = true;
++    box.showModal();
++    input?.select();
++  });
++}
++function inform(message) {
++  return decide({title:'Проверьте досье', message});
++}
+ async function prepare(offline = false) {
+   const splash = (html) =>
+-    (root.innerHTML = `<div class="st-welcome"><div><strong>AI WORLD　 /　 НОВАЯ ИГРА</strong>${html}</div></div>`);
++    (root.innerHTML = `<div class="st-welcome"><div><img src="mark.svg" alt="AI World" class="wordmark"><strong>${admit ? 'НОВЫЕ ЖИТЕЛИ' : 'СТУДИЯ　 /　 ЭТАП 2 ИЗ 3'}</strong>${html}</div></div>`);
+   const progress = (done, total) =>
+     splash(
+       `<h1>${admit ? 'Открываем редактор' : 'Создаём жителей'}</h1><p>${admit ? 'Новый герой добавится без замены прежних жителей.' : offline ? 'Готовим досье по встроенным правилам.' : 'Пишем биографии, черты характера и цели.'}</p><progress ${total ? 'max="' + total + '" value="' + done + '"' : ''}></progress><small>${total ? done + ' из ' + total : 'Готовим первые досье…'}</small>${!admit && !offline ? btn('offline', 'Завершить по правилам') : ''} <a href="/menu/#worlds">К мирам</a>`,
+@@ -255,7 +319,9 @@ function editor(data, key, saved) {
+   };
+   root.classList.add('cast-studio');
+   root.innerHTML = `<header class="st-bar">
+-    <a href="/menu/#worlds" class="leave" title="Вернуться в список миров">Миры</a>
++    <a href="/menu/#worlds" class="leave" title="Вернуться в список миров">
++      <svg class="bars" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
++      <img class="wordmark" src="mark.svg" alt="AI World">Миры</a>
+     <div class="st-world-label"><strong>${admit ? 'ДОБАВЛЕНИЕ ЖИТЕЛЕЙ' : 'СТУДИЯ · ЭТАП 2 ИЗ 3'}</strong>
+       <div title="${esc(data.name)}">${esc(data.name)}</div></div>
+     <small role="status" tabindex="-1" data-tone="idle"></small>
+@@ -402,7 +468,7 @@ function editor(data, key, saved) {
+       try {
+         await handler(b.dataset.tool, b);
+       } catch (error) {
+-        alert(error.message);
++        inform(error.message);
+       }
+     };
+     panel.onkeydown = (e) => {
+@@ -527,14 +593,15 @@ function editor(data, key, saved) {
+         if (a === 'archive') return archive();
+         if (a === 'image') {
+           if (!data.editor) throw Error('Подключите модель в настройках.');
+-          const image_model = prompt(
+-            'Модель изображений текущего провайдера. Генерация может быть платной. Нужна поддержка /images/generations и b64_json.',
+-            'gpt-image-1',
+-          );
+-          if (!image_model) return;
++          const target = p;
++          const image_model = await decide({
++            title:'Создать портрет?',
++            message:'Модель изображений текущего провайдера. Генерация может быть платной. Нужна поддержка /images/generations и b64_json.',
++            field:{label:'Модель изображений', value:'gpt-image-1'}, approve:'Создать портрет',
++          });
++          if (!image_model || target !== p || !panel.open || !b.isConnected) return;
+           b.disabled = true;
+           b.textContent = 'Рисуем…';
+-          const target = p;
+           try {
+             const { image } = await api('chat', { person: p, message: '', history: [], image_model });
+             if (!b.isConnected || !panel.open || target !== p) return;
+@@ -567,7 +634,11 @@ function editor(data, key, saved) {
+           else library.splice(i, 1);
+           await draft('library-v1', 'put', library);
+         } else if (a === 'version') {
+-          const name = prompt('Название версии', new Date().toLocaleString('ru'));
++          const name = await decide({
++            title:'Сохранить версию', message:'В версию войдут весь состав и компании этого черновика.',
++            field:{label:'Название версии', value:new Date().toLocaleString('ru')}, approve:'Сохранить',
++          });
++          if (!name || !panel.open) return;
+           if (name) versions.unshift({ name, state: structuredClone(snapshot()) });
+         } else if (a === 'forget') versions.splice(i, 1);
+         else {
+@@ -854,7 +925,7 @@ function editor(data, key, saved) {
+     e.returnValue = true;
+   });
+   document.addEventListener('keydown', e=>{
+-    if (!root.isConnected || panel.open || root.inert) return;
++    if (!root.isConnected || panel.open || root.inert || document.getElementById('st-decision')) return;
+     const key = e.key.toLowerCase();
+     if ((e.ctrlKey || e.metaKey) && !e.altKey && (key==='k' || e.code==='KeyK')) {
+       e.preventDefault();
+@@ -998,6 +1069,21 @@ function editor(data, key, saved) {
+       else {animations.get('coauthor')?.cancel();closeNow();}
+     }
+   };
++  // At laptop widths chat floats above the editor. Keyboard navigation may
++  // return to an underlying control; reveal it without moving focus or
++  // discarding a pending message. The docked desktop pane stays open.
++  function revealEditorFocus() {
++    const focused = document.activeElement;
++    if (!chatOpen || !root.isConnected || !focused?.closest('.st-main,.st-sidebar,.st-bar')) return;
++    const room = $('.st-chat');
++    if (room.hidden || getComputedStyle(room).position !== 'absolute') return;
++    const overlay = room.getBoundingClientRect();
++    const field = focused.getBoundingClientRect();
++    if (field.right > overlay.left && field.left < overlay.right &&
++        field.bottom > overlay.top && field.top < overlay.bottom) switchChat(false);
++  }
++  root.addEventListener('focusin', revealEditorFocus);
++  window.addEventListener('resize', revealEditorFocus);
+   function rosterFocus(id, scroll = true) {
+     const el = listBox.querySelector(`[data-pick="${id}"]`);
+     if (!el) return false;
+@@ -1110,7 +1196,7 @@ function editor(data, key, saved) {
+     if (!selected.size) return;
+     if ($('.st-fields :invalid')) return $('.st-fields :invalid').reportValidity();
+     const ids = [...selected], targets = people.filter(x=>selected.has(x.id));
+-    if (ids.some(id => pending.has(id))) return alert('Соавтор работает над одним из выбранных досье. Дождитесь ответа или снимите его отметку.');
++    if (ids.some(id => pending.has(id))) return inform('Соавтор работает над одним из выбранных досье. Дождитесь ответа или снимите его отметку.');
+     const n = targets.length;
+     const pick = (id, label, values) => `<label for="${id}">${label}<select id="${id}"><option value="">Не менять</option>${Object.entries(values)
+       .map(([value,text])=>`<option value="${esc(value)}">${esc(text)}</option>`).join('')}</select></label>`;
+@@ -1238,11 +1324,20 @@ function editor(data, key, saved) {
+       </div></div>
+     </div>
+     <div class="st-tabs" aria-label="Разделы досье" role="tablist">${tabs.map((t,i)=>`<button type="button" id="st-tab-${i}" role="tab" aria-selected="${t===tab}" aria-controls="st-fields" data-do="${t}" tabindex="${t===tab?0:-1}" class="${t===tab?'active':''}">${t}</button>`).join('')}</div>
+-    <div class="st-fields" id="st-fields" role="tabpanel" aria-labelledby="st-tab-${index}">
++    <div class="st-fields${noteFields.length ? ' st-profile' : ''}" id="st-fields" role="tabpanel" aria-labelledby="st-tab-${index}">
++      ${noteFields.length ? '<section class="st-facts">' : ''}
+       <div class="st-field-intro"><span>${String(index+1).padStart(2,'0')} / ${String(tabs.length).padStart(2,'0')}</span><h2>${tab==='Профиль'?'Основные данные':esc(tab)}</h2>
+       ${tab==='Профиль'?'<small>Имя, работа и место, где начнётся история.</small>':''}</div>
+       ${mainFields.map(field).join('')}
+-      ${noteFields.length ? `<div class="st-field-intro"><h2>История героя</h2><small>Портрет, биография и внутренний голос.</small></div>${noteFields.map(field).join('')}`:''}
++      ${noteFields.length ? `
++        <button type="button" class="st-compass" data-do="Цели и тайны">
++          <span>Мечта</span><b>${esc(p.portrait.goals.long_term[0]) || 'Добавить цель'}</b>
++          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
++            <path d="M4 12h16M14 6l6 6-6 6"/>
++          </svg>
++        </button></section><section class="st-notes">
++        <div class="st-field-intro"><h2>История героя</h2><small>Биография и внутренний голос.</small></div>
++        ${noteFields.map(field).join('')}</section>`:''}
+       ${tab==='Языки'?`<label>Добавить язык<select id="lang"><option value="">Выберите язык</option>${LANGS.filter(([c])=>!(c in p.languages)).map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label>`:''}
+     </div>`;
+     identity();
+@@ -1269,8 +1364,10 @@ function editor(data, key, saved) {
+     heading.tabIndex = -1;
+     heading.textContent = p.name || 'Без имени';
+     heading.title = heading.textContent;
+-    $('.st-identity small').textContent =
+-      jobLabel(p) + '　·　' + cityName(p.city) + ' / ' + options.district[p.district];
++    $('.st-identity small').textContent = [
++      jobLabel(p),
++      [cityName(p.city), options.district[p.district]].filter(Boolean).join(' / '),
++    ].filter(Boolean).join('　·　');
+   }
+   let editing;
+   root.onfocusout = () => (editing = null);
+@@ -1282,7 +1379,7 @@ function editor(data, key, saved) {
+       const v = job || text || null;
+       if (!catalogue(v) && !validTitle(v)) {
+         el.value = p.profession ? jobLabel(p) : '';
+-        alert('Название профессии должно содержать от 2 до 120 знаков, без управляющих символов.');
++        inform('Название профессии должно содержать от 2 до 120 знаков, без управляющих символов.');
+         return;
+       }
+       remember();
+@@ -1380,7 +1477,7 @@ function editor(data, key, saved) {
+       render();
+       save();
+     } catch {
+-      alert('Выберите изображение JPEG, PNG или WebP');
++      inform('Выберите изображение JPEG, PNG или WebP');
+     }
+   };
+ 
+@@ -1550,7 +1647,7 @@ function editor(data, key, saved) {
+     return x;
+   }
+   function createDraft(random = false) {
+-    if (people.length >= cap) return alert('Достигнут предел: ' + cap);
++    if (people.length >= cap) return inform('Достигнут предел: ' + cap);
+     let proposed = null, message = '', note = '', history = [];
+     const number = next;
+     const view = () => modal('Новый герой', `
+@@ -1619,7 +1716,7 @@ function editor(data, key, saved) {
+   }
+ 
+   function add(copy) {
+-    if (people.length >= cap) return alert('Достигнут предел: ' + cap);
++    if (people.length >= cap) return inform('Достигнут предел: ' + cap);
+     const x = structuredClone(copy ? p : data.template);
+     x.id = next++;
+     if (copy) {
+@@ -1751,7 +1848,7 @@ function editor(data, key, saved) {
+     if (a === 'start') {
+       if (launching) return;
+       const problems = audit(people, liveScene());
+-      if (problems.length) return alert(problems.join('\n'));
++      if (problems.length) return inform(problems.join('\n'));
+       const invalid = people.find((x) => !x.name.trim());
+       if (invalid) {
+         select(invalid);
+@@ -1759,18 +1856,23 @@ function editor(data, key, saved) {
+         return;
+       }
+       if (pending.size) {
+-        alert('Дождитесь ответа соавтора.');
++        inform('Дождитесь ответа соавтора.');
+         return;
+       }
+       const outstanding = people.some((x) => chats[x.id]?.at(-1)?.proposal);
+-      if (
+-        !confirm(
+-          (outstanding ? 'Есть предложения ИИ, которые не будут применены. ' : '') +
+-            (admit ? 'Добавить новых жителей? Их число: ' + people.length + '. Остальная история не изменится.'
+-              : 'Начать игру? Жителей в мире — ' + people.length + '. Начальный состав будет зафиксирован.'),
+-        )
+-      )
+-        return;
++      const pendingRevision = editSequence;
++      const confirmed = await decide({
++        title: data.name || 'Мой мир',
++        message:(outstanding ? 'Есть предложения ИИ, которые не будут применены. ' : '') +
++          (admit ? 'Добавить новых жителей? Остальная история не изменится.'
++            : 'Начать игру? Начальный состав будет зафиксирован.'),
++        approve: admit ? 'Добавить в мир' : 'Войти в мир →',
++        preview: { people:people.length, cities:new Set(people.map(x => x.city)).size },
++        returnTo:b,
++      });
++      if (!confirmed || launching || !b.isConnected) return;
++      if (editSequence !== pendingRevision || pending.size)
++        return inform('Состав изменился. Проверьте досье и подтвердите ещё раз.');
+       launching = true;
+       b.disabled = true;
+       $('.st-start-error').hidden=true;
+@@ -1820,7 +1922,12 @@ function editor(data, key, saved) {
+         else delete photos[p.id];
+       }
+     } else if (a === 'delete') {
+-      if (!confirm('Удалить «' + p.name + '» из состава?')) return;
++      const target = p;
++      const confirmed = await decide({
++        title:'Убрать из состава?', message:'Удалить «' + p.name + '» из состава?',
++        approve:'Удалить', danger:true, returnTo:$('.st-more summary'),
++      });
++      if (!confirmed || target !== p) return;
+       remember();
+       const i = people.indexOf(p);
+       people.splice(i, 1);
+@@ -1837,7 +1944,7 @@ function editor(data, key, saved) {
+           !data.cities[proposed.city ?? p.city].includes(proposed.district ?? p.district) ||
+           m.proposal.some(({ k, old }) => locked(p.id, k) || !same(read(p, k), old))
+         ) {
+-          alert('Эти поля уже изменены вручную. Отправьте уточнение для обновления предложения.');
++          inform('Эти поля уже изменены вручную. Отправьте уточнение для обновления предложения.');
+           return;
+         }
+         remember();
+@@ -1850,9 +1957,14 @@ function editor(data, key, saved) {
+       delete m.proposal;
+     } else if (Object.hasOwn(sections(p), a)) {
+       tab = a;
+-      const fromTab = b.matches('[role=tab]');
++      const fromTab = b.matches('[role=tab],.st-compass');
+       render();
+-      if (fromTab) $('.st-tabs [aria-selected=true]')?.focus({preventScroll:true});
++      if (fromTab) {
++        $('.st-tabs [aria-selected=true]')?.focus({preventScroll:true});
++        playMotion('chapter', $('.st-fields'), [
++          {opacity:.74,transform:'translateY(5px)'}, {opacity:1,transform:'translateY(0)'},
++        ], 210);
++      }
+       return;
+     } else return;
+     render();
