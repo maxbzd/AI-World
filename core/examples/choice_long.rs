@@ -333,3 +333,136 @@ fn main() -> Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn prepared() -> Result<(Slot, Vec<(SimTime, Event)>, Sim)> {
+        let mut sim = fresh(2400001, 8)?;
+        let items = catalog(&sim.world)?;
+        sim.run_until(sim.world.start.plus_days(14))?;
+        let slot = locate(&sim.store.load_events()?, &sim.pack, &items)?;
+        sim.run_until(slot.state.now.plus_days(84))?;
+        Ok((slot, sim.store.load_events()?, sim))
+    }
+
+    #[test]
+    fn prefix_alone_reconstructs_decision() -> Result<()> {
+        let (slot, log, sim) = prepared()?;
+        let items = catalog(&fresh(2400001, 8)?.world)?;
+        let early = locate(&log[..slot.prefix], &sim.pack, &items)?;
+        assert_eq!(slot.state.digest(), early.state.digest());
+        assert_eq!(slot.state.now, early.state.now);
+        assert_eq!(slot.options, early.options);
+        assert_eq!(slot.ordinary, early.ordinary);
+        assert!(locate(&log[..slot.prefix - 1], &sim.pack, &items).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn alternatives_cannot_spend_the_same_window_twice() -> Result<()> {
+        let (slot, log, _) = prepared()?;
+        let scratch = Scratch::new()?;
+        let digest = slot.state.digest();
+        let expected = follow(&slot, &log, &scratch, None)?;
+        let (c, proposal) = &slot.options[0];
+        let _ = follow(&slot, &log, &scratch, slot.options.first())?;
+        assert_eq!(expected, follow(&slot, &log, &scratch, None)?);
+        assert_eq!(slot.state.digest(), digest);
+        let (_, a) = branch(
+            &slot.state,
+            slot.actor,
+            &slot.topic,
+            slot.start.plus_days(1),
+            c,
+            proposal,
+        )?;
+        let mut copy = slot.state.clone();
+        copy.apply(
+            copy.now,
+            &Event::ActionResolved {
+                id: slot.actor,
+                intent: c.label(),
+                actions: vec![a],
+            },
+        );
+        assert!(menu(&copy, slot.actor, slot.start, &catalog(&copy)?)?.is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn explicit_turn_and_cancel_preserve_priority() -> Result<()> {
+        let mut sim = fresh(2400002, 12)?;
+        let actor = sim
+            .world
+            .alive_ids()
+            .into_iter()
+            .find(|id| life::available(&sim.world.residents[id], sim.world.now))
+            .unwrap();
+        let items = catalog(&sim.world)?;
+        let t = sim.world.now;
+        let c = Choice {
+            activity: "walk".into(),
+            ..Default::default()
+        };
+        sim.set_turn(actor, Some(c.clone()))?;
+        assert!(menu(&sim.world, actor, t, &items)?.is_none());
+        assert_eq!(sim.world.paths[&actor].pending.as_ref(), Some(&c));
+        sim.set_turn(actor, None)?;
+        assert!(menu(&sim.world, actor, t, &items)?.is_some());
+        Ok(())
+    }
+
+    #[test]
+    fn no_cash_or_available_peer_no_fee_or_invite() -> Result<()> {
+        let mut sim = fresh(2400003, 12)?;
+        let t = sim.world.now;
+        let items = catalog(&sim.world)?;
+        for (&id, r) in sim.world.residents.iter_mut() {
+            r.born = t.plus_days(-25 * 365);
+            r.cash_minor = 0;
+            if id != 1 {
+                r.jail_until = Some(t.plus_days(1));
+            }
+        }
+        let slot = menu(&sim.world, 1, t, &items)?.unwrap();
+        assert!(
+            slot.options
+                .iter()
+                .all(|(c, o)| c.activity != "invite" && o.price_minor == 0)
+        );
+        assert!(slot.options.iter().any(|(c, _)| c.activity == "walk"));
+        assert!(menu(&sim.world, 1, t.plus_days(-1).plus_minutes(9), &items)?.is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn shadow_is_read_only_and_missing_event_is_detected() -> Result<()> {
+        let (slot, mut log, sim) = prepared()?;
+        let observed = generate(2400001, 8, true)?;
+        assert_eq!(
+            observed["journal"],
+            format!("{:016x}", fnv1a(&serde_json::to_vec(&log)?))
+        );
+        assert!(observed.get("outcomes").is_none());
+        assert_eq!(observed["input"]["ordinary"], slot.ordinary);
+        log.remove(slot.prefix - 1);
+        assert!(same_log(&log, &sim.store.load_events()?).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn reject_empty_or_oversized_cli_requests() {
+        for args in [
+            ["--worlds", "0"],
+            ["--worlds", "201"],
+            ["--people", "1001"],
+            ["--people", "0"],
+        ] {
+            assert!(
+                Args::try_parse_from(["choice_long", "--seed", "1", args[0], args[1]]).is_err()
+            );
+        }
+    }
+}
