@@ -118,19 +118,30 @@ fn review(s: &mut Sim, change: bool, days: u32) -> Result<()> {
 
 fn noise(s: &mut Sim, seed: u64, case: Case, days: u32) -> Result<()> {
     // A mix of empty, light and crowded inboxes. Real judge checks quotas.
-    let mut rng=aiworld_core::rng::Rng::keyed(seed,&[50,case as u64,days.into()]);
-    let count=rng.range(0,match days {1=>11,7=>30,_=>61});
-    let first=s.world.now;
+    let mut rng = aiworld_core::rng::Rng::keyed(seed, &[50, case as u64, days.into()]);
+    let count = rng.range(
+        0,
+        match days {
+            1 => 11,
+            7 => 30,
+            _ => 61,
+        },
+    );
+    let first = s.world.now;
     for i in 0..count {
-        let t=first.plus_minutes(((i+1)*i64::from(days)*960)/(count+1));
-        clock(s,t)?;
-        let who=4+((seed+i as u64*5)%7) as u32;
-        let topic=match rng.range(0,6) {
-            0=>"Библиотека",1=>"После работы",2=>"Практика на гитаре",3=>"Клуб",_=>"Встреча после работы",
+        let t = first.plus_minutes(((i + 1) * i64::from(days) * 960) / (count + 1));
+        clock(s, t)?;
+        let who = 4 + ((seed + i as u64 * 5) % 7) as u32;
+        let topic = match rng.range(0, 6) {
+            0 => "Библиотека",
+            1 => "После работы",
+            2 => "Практика на гитаре",
+            3 => "Клуб",
+            _ => "Встреча после работы",
         };
-        let (from,to)=if i%5==4 {(1,who)} else {(who,1)};
-        let words=format!("{topic}: группа{i} афиша{seed}-{i} зал{i}");
-        say(s,from,to,&words)?;
+        let (from, to) = if i % 5 == 4 { (1, who) } else { (who, 1) };
+        let words = format!("{topic}: группа{i} афиша{seed}-{i} зал{i}");
+        say(s, from, to, &words)?;
     }
     Ok(())
 }

@@ -2,13 +2,14 @@
 use aiworld_core::{events, mind, store, time, world};
 // Compile the actual optional second-pass search. Its module in core is private.
 mod cases;
+mod choice;
 mod demo;
 mod execute;
-mod choice;
 #[path = "../../../../core/src/recall.rs"]
 mod lookup;
-mod memory;
 mod measure;
+mod memory;
+mod natural;
 mod stage;
 
 use aiworld_core::{
@@ -70,9 +71,13 @@ fn main() -> Result<()> {
     match std::env::args().nth(1).as_deref() {
         Some("baseline") => baseline(),
         Some("demo") => demo::run(),
-        Some("dev") => measure::series(50001,4),
-        Some("holdout") => measure::series(50101,12),
-        Some("transfer") => measure::series(50201,12),
-        _ => anyhow::bail!("usage: memory-lab baseline|demo|dev|holdout|transfer"),
+        Some("natural") => natural::run(),
+        Some("dev") => measure::series(50001, 4),
+        Some("holdout") => measure::series(50101, 12),
+        Some("transfer") => measure::series(50201, 12),
+        _ => anyhow::bail!("usage: memory-lab baseline|demo|natural|dev|holdout|transfer"),
     }
 }
+
+#[cfg(test)]
+mod tests;

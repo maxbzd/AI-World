@@ -39,9 +39,9 @@ impl Query {
             key: Key(id, plan.map_or(0, |p| p.steps)),
             peer: plan.and_then(|p| p.to),
             active: plan.is_some(),
-            supported: plan.is_some_and(|p|match p.to {
-                Some(_)=>p.next==format!("Встреча {}.{}",p.id,p.steps),
-                None=>p.next=="Практика на гитаре",
+            supported: plan.is_some_and(|p| match p.to {
+                Some(_) => p.next == format!("Встреча {}.{}", p.id, p.steps),
+                None => p.next == "Практика на гитаре",
             }),
             now,
             due: plan.map_or(now, |p| p.due),
@@ -61,7 +61,9 @@ fn take(iter: impl IntoIterator<Item = Option<Card>>) -> Context {
 fn rank(q: Query, c: Card) -> (u8, SimTime, usize) {
     let relevant = c.key == Some(q.key);
     let score = match c.kind {
+        Kind::Closed if !q.active && c.key.is_some_and(|k| k.0 == q.key.0) => 10,
         Kind::Closed | Kind::Attempt(_) if relevant => 9,
+        Kind::Unscoped if q.peer == Some(c.from) => 6,
         Kind::Received(r) if relevant && q.peer == Some(c.from) => match r {
             Reply::No => 8,
             Reply::Withdraw => 7,
@@ -100,15 +102,27 @@ pub fn retrieve(
             take(lines.iter().map(|s| p.link(s)))
         }
         Mode::Recent | Mode::Target => {
-            let mut candidates = p.cards.clone();
-            candidates.sort_unstable_by_key(|&c| {
-                std::cmp::Reverse(if mode == Mode::Recent {
+            // Never clone/sort the actor's entire history to select five.
+            let key = |c: Card| {
+                if mode == Mode::Recent {
                     (0, c.at, c.local)
                 } else {
                     rank(q, c)
-                })
-            });
-            take(candidates.into_iter().map(Some))
+                }
+            };
+            let mut slots = [None; SLOTS];
+            for &card in &p.cards {
+                let mut pending = Some(card);
+                for slot in &mut slots {
+                    if pending.map(key) > slot.map(key) {
+                        std::mem::swap(slot, &mut pending);
+                    }
+                    if pending.is_none() {
+                        break;
+                    }
+                }
+            }
+            Context(slots)
         }
     })
 }
@@ -132,12 +146,14 @@ pub fn decide(q: Query, ctx: Context) -> Decision {
     if !q.active {
         return Stop;
     }
-    if !q.supported {return Verify}
+    if !q.supported {
+        return Verify;
+    }
     let mut cards = ctx
         .0
         .into_iter()
         .flatten()
-        .filter(|c| c.at <= q.now && c.key == Some(q.key))
+        .filter(|c| c.at <= q.now && (c.key == Some(q.key) || c.kind == Kind::Unscoped))
         .collect::<Vec<_>>();
     cards.sort_unstable_by_key(|c| std::cmp::Reverse((c.at, c.local)));
     for c in &cards {
@@ -157,6 +173,7 @@ pub fn decide(q: Query, ctx: Context) -> Decision {
         .iter()
         .filter_map(|c| match c.kind {
             Kind::Received(r) if c.from == peer => Some(r),
+            Kind::Unscoped if c.from == peer => Some(Reply::Unknown),
             _ => None,
         })
         .collect::<Vec<_>>();

@@ -38,6 +38,7 @@ pub enum Kind {
     Closed,
     Ill,
     Recovered,
+    Unscoped,
     Received(Reply),
     Attempt(Outcome),
     Other,
@@ -147,17 +148,17 @@ fn attempt(who: u32, p: Live, intent: &str, a: &ResolvedAction) -> Option<Outcom
     // The tag binds a lab command, never proves an outcome. R6 also marks
     // a wasted trip as ok. Look for the owner's own interaction effect.
     match (&a.primitive, p.to) {
-        (Primitive::Meet { who: peer, .. }, Some(to)) if *peer == to => Some(if !a.ok {
-            Outcome::Blocked
-        } else if a
-            .effects
-            .iter()
-            .any(|(id, d)| *id == who && matches!(d,Delta::Relation{with,d} if *with==to && *d>0.))
-        {
-            Outcome::Met
-        } else {
-            Outcome::Missed
-        }),
+        (Primitive::Meet { who: peer, .. }, Some(to)) if *peer == to => {
+            Some(if !a.ok {
+                Outcome::Blocked
+            } else if a.effects.iter().any(|(id, d)| {
+                *id == who && matches!(d,Delta::Relation{with,d} if *with==to && *d>0.)
+            }) {
+                Outcome::Met
+            } else {
+                Outcome::Missed
+            })
+        }
         (Primitive::Leisure { choice }, None)
             if choice.subject == "music" && choice.activity == "practice" =>
         {
@@ -174,6 +175,15 @@ fn attempt(who: u32, p: Live, intent: &str, a: &ResolvedAction) -> Option<Outcom
 }
 
 pub fn read(log: &[(SimTime, Event)], me: u32, now: SimTime) -> Projection {
+    project(log, me, now, false)
+}
+
+/// A/B controls only. Safe to drop after bridging legacy outputs.
+pub fn with_labels(log: &[(SimTime, Event)], me: u32, now: SimTime) -> Projection {
+    project(log, me, now, true)
+}
+
+fn project(log: &[(SimTime, Event)], me: u32, now: SimTime, labels: bool) -> Projection {
     let mut out = Projection::default();
     let mut live = BTreeMap::<u32, Live>::new();
     let mut serial = 0;
@@ -229,7 +239,9 @@ pub fn read(log: &[(SimTime, Event)], me: u32, now: SimTime) -> Projection {
                             .unwrap_or((None, Kind::Other)),
                     };
                     let c = out.push(t, me, key, kind);
-                    out.own_label(c, intent, a);
+                    if labels {
+                        out.own_label(c, intent, a)
+                    }
                 }
                 if !a.ok {
                     continue;
@@ -241,13 +253,19 @@ pub fn read(log: &[(SimTime, Event)], me: u32, now: SimTime) -> Projection {
                         && *to == me
                         && *sender != me
                     {
-                        let (key, kind) = parse(text)
-                            .filter(|(k, _)| {
-                                live.get(&k.0).is_some_and(|p| p.key == *k && t >= p.at)
-                            })
-                            .map(|(k, r)| (Some(k), Kind::Received(r)))
-                            .unwrap_or((None, Kind::Other));
+                        let (key, kind) = match parse(text) {
+                            Some((k, r))
+                                if live.get(&k.0).is_some_and(|p| p.key == k && t >= p.at) =>
+                            {
+                                (Some(k), Kind::Received(r))
+                            }
+                            Some(_) => (None, Kind::Other),
+                            None => (None, Kind::Unscoped),
+                        };
                         let c = out.push(t, *sender, key, kind);
+                        if !labels {
+                            continue;
+                        }
                         let line = format!("От #{sender} · {text}");
                         let date = t.date_string();
                         out.label(
