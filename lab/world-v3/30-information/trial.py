@@ -1,6 +1,7 @@
 """Conduct paired trials; only the scorer and the phone service can inspect facts."""
 
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from statistics import mean
 
@@ -19,6 +20,7 @@ class Decision:
     choice: str
     actual: bool | None
     loss: int | None          # minutes, including the phone call if known
+    reserved: bool = False   # call added by the forecast-at-deadline rule
 
 
 def loss(choice, truth, tried):
@@ -37,23 +39,42 @@ def play(client: Client, question: Question, facts: tuple[Fact, ...],
     method = arm if arm in ("count", "cohort") else "sources"
     if arm == "silent":
         inbox = ()
+    def predict(p, q, now, delivered, observed):
+        return forecast(p, q, now, delivered, method, observed)
+
+    return simulate(client, question, facts, inbox, predict, call=(arm != "no_call"))
+
+
+def simulate(client: Client, question: Question, facts: tuple[Fact, ...], inbox,
+             predict: Callable[..., Belief], *, call: bool = True,
+             reserve: bool = False) -> tuple[Decision, ...]:
+    """Environment. 'predict' never sees facts or mail from after the snapshot."""
     observed = ()
     decisions = []
     for at in (EARLY, LATE):
         start = at - CALL_MINUTES
-        prior = forecast(client, question, start, tuple(m for m in inbox if m.at <= start),
-                         method, observed)
-        tried = action(client, prior, offer_call=(arm != "no_call")) == "check"
+        arrived = tuple(m for m in inbox if m.at <= start)
+        early_client = replace(client, history=tuple(h for h in client.history
+                                                     if h.known_at <= start))
+        prior = predict(early_client, question, start, arrived, observed)
+        can_check = call and question.active(start) and question.active(at)
+        tried = action(early_client, prior, offer_call=can_check) == "check"
+        reserved = False
+        if can_check and reserve and not tried and early_client.phone and early_client.needs_job:
+            # Time advances, the available information does not. At this point no call
+            # was made and no message after 'start' has been delivered to the predictor.
+            projected = predict(early_client, question, at, arrived, observed)
+            reserved = action(early_client, projected, offer_call=True) == "check"
+            tried = reserved
         if tried:
             reply = status(facts, question, at)
             if reply is not None:
                 observed += (Observation(question, client.uid, at, reply),)
-        belief = forecast(client, question, at, tuple(m for m in inbox if m.at <= at),
-                          method, observed)
+        belief = predict(client, question, at, tuple(m for m in inbox if m.at <= at), observed)
         choice = action(client, belief)
         truth = status(facts, question, at)
         decisions.append(Decision(at, prior, belief, tried, choice, truth,
-                                  loss(choice, truth, tried)))
+                                  loss(choice, truth, tried), reserved))
         # Visiting reveals the state only AFTER making (and paying for) this choice.
         if choice == "visit" and truth is not None:
             observed += (Observation(question, client.uid, at, truth),)

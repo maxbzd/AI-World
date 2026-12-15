@@ -144,7 +144,7 @@ def reachable(edges, starts):
     return frozenset(seen.intersection(LISTENERS))
 
 
-def build(name: str, clustered: bool) -> World:
+def build(name: str, clustered: bool, *, transport: Trace | None = None) -> World:
     rng = Random(name)
     edges = contacts(rng, clustered)
     disclosure = rng.choice(("quoted", "anonymous", "byline"))
@@ -161,7 +161,7 @@ def build(name: str, clustered: bool) -> World:
                         for i, p in reliable.items())
         clients.append(Client(uid, history, rng.randrange(8), rng.random() < .73))
 
-    trace = Trace()
+    trace = Trace() if transport is None else transport
 
     def propagate(label: str, parent: str):
         before = trace.nodes[parent]
