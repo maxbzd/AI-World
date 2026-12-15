@@ -200,6 +200,8 @@ def compare(bins):
         emit("ratios", variant=variant, worlds=len(pairs), median_time=t, median_rss=rss, pairs=pairs)
     t, rss = metrics["after"]
     require(t <= 0.90 and rss <= 0.70, "holdout did not confirm faster, leaner replay")
+    # A fresh full year at the UI ceiling; never part of tuning or threshold selection.
+    paired(bins, 1000, 365, 22106, "stress")
 
 
 def smoke(bins):
