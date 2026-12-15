@@ -1,0 +1,293 @@
+{
+  "meaningful_margin": 0.05,
+  "panels": {
+    "replication": {
+      "digest": "a3c4fc1f6f792d9c8ccb808c1fbe976f6639eb15aa0ae9559b39aad25424e469",
+      "paired_pass_rate": {
+        "parent-archive": [
+          -0.005208,
+          -0.04489,
+          0.034473
+        ],
+        "parent-archive_matched": [
+          0.061198,
+          0.03561,
+          0.086786
+        ]
+      },
+      "worlds": 128
+    },
+    "reserve": {
+      "digest": "73361f579f92c88c953343eb58368ac1fdbb0e0e43a4428d377c419c5efb6146",
+      "paired_pass_rate": {
+        "parent-archive": [
+          0.003906,
+          -0.041417,
+          0.04923
+        ],
+        "parent-archive_matched": [
+          0.080729,
+          0.048937,
+          0.112521
+        ]
+      },
+      "worlds": 128
+    }
+  },
+  "phase": "followup",
+  "pooled": {
+    "digest": "f8dd29ec5642a09b5c0a9dce334a7c119e28ab2577fd667b32e86744651b754f",
+    "direction_by_world": {
+      "archive": {
+        "archive": 38,
+        "parent": 39,
+        "tie": 179
+      },
+      "archive_matched": {
+        "parent": 45,
+        "tie": 211
+      }
+    },
+    "groups": {
+      "archive": {
+        "counts": {
+          "access": 598,
+          "adults": 691,
+          "attended": 587,
+          "batch": 44,
+          "continued": 87,
+          "courier": 309,
+          "dead": 256,
+          "decline": 276,
+          "failed": 19,
+          "manual": 43,
+          "minors": 333,
+          "passed": 301,
+          "tested": 617,
+          "traced": 177
+        },
+        "mean": {
+          "access": 0.878906,
+          "attended": 0.864583,
+          "continued": 0.132812,
+          "passed": 0.44987,
+          "price_0.5": 256.054688,
+          "price_1": 316.054688,
+          "price_2": 436.054688,
+          "pupil_min": 196.054688,
+          "source_min": 120.0,
+          "teaching_min": 316.054688,
+          "total_min": 436.992188,
+          "traced": 0.259766
+        },
+        "offer_windows": {
+          "accepted": 1673,
+          "declined": 588
+        }
+      },
+      "archive_matched": {
+        "counts": {
+          "access": 438,
+          "adults": 691,
+          "attended": 425,
+          "batch": 33,
+          "continued": 62,
+          "courier": 324,
+          "dead": 256,
+          "decline": 292,
+          "failed": 13,
+          "manual": 29,
+          "minors": 333,
+          "passed": 255,
+          "tested": 617,
+          "traced": 131
+        },
+        "mean": {
+          "access": 0.639974,
+          "attended": 0.623047,
+          "continued": 0.092448,
+          "passed": 0.378255,
+          "price_0.5": 198.28125,
+          "price_1": 258.28125,
+          "price_2": 378.28125,
+          "pupil_min": 138.28125,
+          "source_min": 120.0,
+          "teaching_min": 258.28125,
+          "total_min": 377.34375,
+          "traced": 0.1875
+        },
+        "offer_windows": {
+          "accepted": 1180,
+          "declined": 422,
+          "full": 54,
+          "remote": 605
+        }
+      },
+      "parent": {
+        "counts": {
+          "access": 438,
+          "adults": 691,
+          "attended": 425,
+          "batch": 58,
+          "continued": 108,
+          "courier": 298,
+          "dead": 256,
+          "decline": 272,
+          "failed": 13,
+          "manual": 50,
+          "minors": 333,
+          "passed": 303,
+          "tested": 617,
+          "traced": 186
+        },
+        "mean": {
+          "access": 0.639974,
+          "attended": 0.623047,
+          "continued": 0.160807,
+          "passed": 0.449219,
+          "price_0.5": 207.421875,
+          "price_1": 276.5625,
+          "price_2": 414.84375,
+          "pupil_min": 138.28125,
+          "source_min": 138.28125,
+          "teaching_min": 276.5625,
+          "total_min": 397.96875,
+          "traced": 0.270833
+        },
+        "offer_windows": {
+          "accepted": 1180,
+          "declined": 422,
+          "full": 54,
+          "remote": 605
+        }
+      }
+    },
+    "paired_95": {
+      "parent-archive": {
+        "access": [
+          -0.238932,
+          -0.27185,
+          -0.206015
+        ],
+        "attended": [
+          -0.241536,
+          -0.274366,
+          -0.208707
+        ],
+        "continued": [
+          0.027995,
+          0.001737,
+          0.054252
+        ],
+        "passed": [
+          -0.000651,
+          -0.030717,
+          0.029415
+        ],
+        "price_0.5": [
+          -48.632812,
+          -59.087604,
+          -38.178021
+        ],
+        "price_1": [
+          -39.492188,
+          -53.535043,
+          -25.449332
+        ],
+        "price_2": [
+          -21.210938,
+          -42.959871,
+          0.537996
+        ],
+        "pupil_min": [
+          -57.773438,
+          -65.172239,
+          -50.374636
+        ],
+        "source_min": [
+          18.28125,
+          10.115627,
+          26.446873
+        ],
+        "teaching_min": [
+          -39.492188,
+          -53.535043,
+          -25.449332
+        ],
+        "total_min": [
+          -39.023438,
+          -53.450393,
+          -24.596482
+        ],
+        "traced": [
+          0.011068,
+          -0.018694,
+          0.04083
+        ]
+      },
+      "parent-archive_matched": {
+        "access": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "attended": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "continued": [
+          0.068359,
+          0.048888,
+          0.087831
+        ],
+        "passed": [
+          0.070964,
+          0.050563,
+          0.091364
+        ],
+        "price_0.5": [
+          9.140625,
+          5.057813,
+          13.223437
+        ],
+        "price_1": [
+          18.28125,
+          10.115627,
+          26.446873
+        ],
+        "price_2": [
+          36.5625,
+          20.231254,
+          52.893746
+        ],
+        "pupil_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "source_min": [
+          18.28125,
+          10.115627,
+          26.446873
+        ],
+        "teaching_min": [
+          18.28125,
+          10.115627,
+          26.446873
+        ],
+        "total_min": [
+          20.625,
+          12.197444,
+          29.052556
+        ],
+        "traced": [
+          0.083333,
+          0.061188,
+          0.105478
+        ]
+      }
+    },
+    "worlds": 256
+  }
+}
