@@ -1,0 +1,63 @@
+{
+  "play_py_git_blob": "26a2ed5b4d5b3348b4ad8bcb47b2cce33ba60323",
+  "release": "Desktop R4",
+  "base_game_commit": "baf7050efa3c7a346de0c929912dfc392110dcfe",
+  "manifest": "integration/desktop-r4/SHA256SUMS.txt",
+  "manifest_sha256": "d10d4d6097b5c46c1546669af3bde16696793bd6fa01bb3cd07a588dc8c2188b",
+  "native_linux_sha256": "e56ccf9555927527a8b72fdbc6481e14d74948d23cd3ec83eba22a30c452b90d",
+  "browser": "Chromium 158.0.8127.0",
+  "profile": "mock",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "residents": 500,
+  "cities": 8,
+  "seed": 2052,
+  "before_day": "2019-01-01",
+  "after_day": "2019-01-02",
+  "served_and_staged": 63,
+  "api_start_count": 1,
+  "api_run_count": 1,
+  "start_sh_sha256": "84a2d72b69a03ebcf479a1ce427d3cc1056b1e218851235cec1e11a3160721f4",
+  "renderer": "Chromium · ANGLE SwiftShader",
+  "city_3d": {
+    "city": "berlin",
+    "draws": 46,
+    "triangles": 220539,
+    "errors": [],
+    "label": "Берлин"
+  },
+  "api_god_count": 0,
+  "intro_evidence": {
+    "globe": true,
+    "cities": true
+  },
+  "observed_motion_ms": {
+    "menu": 2313,
+    "world": 4472
+  },
+  "sha256": {
+    "berlin.jpg": "f3f2d61a7a779f35f3201d359f283572e8ea1c69a4e95e3d559ec849c8fe7b76",
+    "business.jpg": "b40a035a773010eec06c546baba04d524cefea6f34913643f5f688bfbc7c8c9f",
+    "chats.jpg": "e90ced4a97a28b57ccc68bdb2411ca0bfb4dc7af0aa7fce6481d30660c3b7e72",
+    "cities.jpg": "f1f476bef9093094a521a27183f19fca89580f01dbeab7c8e69aee6f270f8bad",
+    "dossier.jpg": "0e2f39c6e465a4b5a7a4cb19899073affcb11c6cd402c3e640d636320a4edb20",
+    "drawer.jpg": "74741d5344ed5158fb0f1102982710fbde0aa275b69c5ed942bbb335c3acd0c2",
+    "exchange.jpg": "da6bff93eeb412402c2e01cfeba39c976e2e4cb0a9fe65d2a21f68e3311b80dd",
+    "globe.jpg": "e01ed89fdad9b5222df863a5919e32f97b39463ea0a4d24881ff710fbe0dc9b1",
+    "god.jpg": "416fc1b6144cf78ae6c74db664f345cb422f803c7324d00cc8a8b086ef1a310b",
+    "god-review.jpg": "1b25ad0bc9e720a89f298ed4df54c13f3f162e6eb2837a5bda1db59923fdd8cd",
+    "live.jpg": "c081dbf58eff651652e054f3df91f18b750e8b66b5925a158b4ff3354f22947e",
+    "menu.jpg": "9a0a1dc1969ee031baacc4f8da26ee435cfa4b52f64e6cf9f0cd6c543bd2916d",
+    "people.jpg": "fe159df3c987d92c9047384537066455124c81eaa7f3b56175e4d617ff1c2f30",
+    "planet.jpg": "157ccb0d2303ebb152643f5dba43507dd8434fa34d3316764e11f4fec0863dc5",
+    "preferences.jpg": "b92e82bb76f83f84cabb310eaa5771659bb979352acf1a866fd3b09fecb3e2f7",
+    "rankings.jpg": "0d0cdc38febdc8673e74eb47a67f745f5f68fd3ca234ff1d7eedf7d14a0fa83a",
+    "scene.jpg": "f1bf245dc2f3f60095aa9c976de9e42710b22277837d2397830ca91f5b7060d5",
+    "scene-day2.jpg": "b2eb6e4ab40fa0f4ea216dbaf4671c46d976e7b70d4bed3f11c6149d058ac0ff",
+    "social.jpg": "7736b2cd3fa85fc9ba89142893d21174e42c3c60dc4ae0b47403367a3764226e",
+    "stats.jpg": "b388d2beca74e216817f4e601582aa582e72b6278d2032d3bf6b013552c4c2fe",
+    "studio.jpg": "7bce716d7bdd6a577af10609c8b55689352be2e092049c51abe4d1a3c5f6488e"
+  }
+}
