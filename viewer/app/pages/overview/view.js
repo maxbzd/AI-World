@@ -8,7 +8,7 @@ const date = day => `<time datetime="${esc(day)}">${esc(shortDate(day))}</time>`
 const who = (w,id) => w._by.get(id);
 const name = (w,id) => esc(who(w,id)?.name || `Житель №${id}`);
 const city = r => esc(cityName(r.city));
-const status = r => r.alive === false ? 'Ушёл из жизни' : city(r);
+const status = r => r.alive === false ? 'Нет в живых' : city(r);
 const marker = r => `<i class="ov-initials" aria-hidden="true">${esc(initials(r.name))}</i>`;
 
 function people(w,ids) {
@@ -39,12 +39,12 @@ function source(w,r) {
   </details>`;
 }
 
-function evidence(r) {
+function evidence(w,r) {
   if (r.kind === 'project') return `<p>${date(r.created)} · Задача: ${esc(r.body)}</p>
     <p>${date(r.date)} · Публикация. ${r.price ? `Цена использования: ${nf(r.price)} ₴` : 'Использование бесплатно'}</p>
-    <p>К дате обзора воспользовались: <strong>${nf(r.users)}</strong>. Причины выбора не записаны.</p>`;
+    <p>На ${date(w.date)}: <strong>${count(r.users,'пользователь','пользователя','пользователей')}</strong>. Причины выбора не записаны.</p>`;
   const reason = r.closed && r.body;
-  const detail = r.body ? `<p>${reason ? 'Причина в записи: ' : ''}${esc(ruBody(r.body))}</p>` : '';
+  const detail = r.body ? `<p>${reason ? 'Причина в записи: ' : ''}${esc(reason ? r.body : ruBody(r.body))}</p>` : '';
   const finance = ['company','invest'].includes(r.kind);
   const price = finance && !/₴|грн|UAH/i.test(r.title + r.body) ? ' Цена не указана.' : '';
   return `${detail}<p class="ov-dim">${reason ? '' : 'Причина в записи не указана.'}${price}</p>`;
@@ -71,8 +71,12 @@ function story(w,{lead:r,prior},main,pinned) {
     <p>Ранее с теми же участниками или фирмой. Это хронология, не причина.</p>
     ${prior.map(p => `<div>${date(p.date)} · ${esc(ruify(p.title))}${source(w,p)}</div>`).join('')}
   </div>` : '';
-  const title = `<h2>${esc(ruify(r.title))}</h2>`;
-  const body = `${evidence(r)}${entities(w,r)}${source(w,r)}
+  // Generated catalogue names can stop mid-word at the engine's 64-character
+  // limit. Keep the full original in the source, without inventing an ending.
+  const parts = r.title.split(' · ');
+  const subject = r.kind === 'project' && parts.length === 3 ? parts.slice(0,2).join(' · ') : r.title;
+  const title = `<h2>${r.kind === 'project' ? 'Опубликовано: ' : ''}${esc(ruify(subject))}</h2>`;
+  const body = `${evidence(w,r)}${entities(w,r)}${source(w,r)}
     <p class="ov-question">${question(w,r)}</p>${history}`;
   return main ? `<article class="ov-lead ov-card" data-lead="${r.key}">${meta}${title}${body}</article>`
     : `<details class="ov-extra ov-card" data-more="${r.key}"><summary>${meta}${title}</summary>${body}</details>`;
@@ -82,7 +86,7 @@ function quiet(w,r,focus) {
   const actor = r && r.alive !== false;
   return `<article class="ov-lead ov-card">
     <div class="ov-kicker">${w.now_minutes === 0 ? 'Первый день' : 'Публичная хроника'}</div>
-    <h2>${w.residents.length ? focus ? 'У героя нет новых публикаций' : 'Пока без новых историй' : 'В мире пока нет жителей'}</h2>
+    <h2>${w.residents.length ? focus ? 'У героя нет публичных новостей' : 'Пока без новых историй' : 'В мире пока нет жителей'}</h2>
     <p>${focus && !actor ? 'Досье остаётся доступным. Можно переключиться на другую историю.' :
       'Здесь появятся открытые записи о компаниях, переездах, работах и идеях. Личные записи сюда не попадают.'}</p>
     ${actor ? `<div class="ov-row ov-links">${people(w,[r.id])}<button data-place="${esc(r.city)}">${city(r)}</button></div>
@@ -100,10 +104,11 @@ function portrait(w,r) {
     <div class="ov-row">${marker(r)}<div><h2>${esc(r.name)}</h2>
     <p>${status(r)} · ${esc(profOf(r.profession,r.age))}</p></div></div>
     <div class="ov-row ov-links">
-      <button data-r="${r.id}">Досье · вкладка «Идеи» →</button>
+      <button data-r="${r.id}">Открыть досье →</button>
       ${r.alive === false ? '' : `<button data-place="${esc(r.city)}">Люди · ${city(r)}</button>`}
       ${r.employer && w._biz.has(r.employer.id) ? `<button data-c="${r.employer.id}">${esc(r.employer.name)}</button>` : ''}
     </div>
+    <p class="ov-dim">Проекты героя ищите во вкладке «Идеи» в досье.</p>
   </section>`;
 }
 
@@ -111,7 +116,7 @@ function watchlist(w,selected,suggestions,focus) {
   const list = selected.length ? selected : suggestions;
   return `<aside class="ov-card ov-watch">
     <div class="ov-row"><h2>Мои герои</h2><span class="ov-dim">${selected.length} из ${MAX_HEROES}</span></div>
-    <p class="ov-dim">${selected.length ? 'Выберите имя для личной хроники.' : 'Кого выбрать? Начните с героя одной из историй или найдите по имени.'}</p>
+    <p class="ov-dim">${selected.length ? 'Выберите имя для личной хроники.' : 'Выберите жителя из списка или найдите по имени.'}</p>
     ${list.map(id => {
       const r = who(w,id);
       return `<div class="ov-row ov-person"><button data-person="${id}" aria-pressed="${focus===id}">
@@ -154,7 +159,7 @@ function discover(w) {
 export function renderView(w,feed,options) {
   const { pinned, focus, days } = options;
   const stories = selectStories(w,feed,options);
-  const candidates = [...new Set([...stories.flatMap(s=>s.lead.people), ...w.residents.map(r=>r.id)])]
+  const candidates = [...new Set([...(focus ? [focus] : []), ...stories.flatMap(s=>s.lead.people), ...w.residents.map(r=>r.id)])]
     .filter(id => who(w,id)?.alive).slice(0,3);
   const star = focus ?? pinned[0] ?? candidates[0];
   const actor = who(w,star);

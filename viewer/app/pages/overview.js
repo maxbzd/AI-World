@@ -42,7 +42,7 @@ export default function mount(host) {
   const body = $('#ov-body'), picker = $('#ov-picker'), query = $('#ov-query');
   const status = $('#ov-status'), update = $('#ov-update');
   let key, current, draft, results, offset, options, restore, refetch, scrollFrame;
-  let frozen = false, lastFocus = null;
+  let frozen = false, lastFocus = null, pendingFocus = null;
 
   function updateClock(w) {
     const busy = state.run.active, offline = state.conn === 'off';
@@ -60,6 +60,12 @@ export default function mount(host) {
 
   function resume(saved) {
     for (const d of body.querySelectorAll('details')) d.open = saved.open.includes(openKey(d));
+    const sheet = $('link');
+    if (!sheet.sheet) {
+      // Do not clamp the scroll against the unstyled document on return.
+      page.on(sheet,'load',() => { if (key === saved.key) resume(saved); },{ once:true });
+      return;
+    }
     const target = [...body.querySelectorAll('button,select,summary')].find(b => controlKey(b) === saved.active);
     target?.focus({preventScroll:true});
     view.scrollTop = saved.top;
@@ -68,7 +74,7 @@ export default function mount(host) {
     scrollFrame = requestAnimationFrame(() => { view.scrollTop = saved.top; });
   }
 
-  function sync(force = false) {
+  function sync() {
     const w = R.world.value, feed = R.news.value;
     if (!w) {
       if (R.world.error) body.innerHTML = errorBox(R.world,'мир');
@@ -78,14 +84,15 @@ export default function mount(host) {
     const stamp = saveKey(w);
     if (stamp !== key || (current && w.date < current.date)) {
       if (picker.open) picker.close();
-      if (key && key !== stamp) refetch = R.news.version;
+      if ((key && key !== stamp) || (feed && !matches(w,feed))) refetch = R.news.version;
       restore = bookmark?.key === stamp ? bookmark : null;
       bookmark = null;
       key = stamp;
       current = null;
       frozen = false;
-      lastFocus = null;
+      lastFocus = pendingFocus = null;
       view.scrollTop = 0;
+      body.removeAttribute('data-date');
       body.innerHTML = skeletonBlock();
       options = {
         days: restore?.days || 30, pinned: heroes(ls.get('overview:' + key,[]),w),
@@ -93,7 +100,10 @@ export default function mount(host) {
       };
       if (refetch != null) R.news.load();
     }
-    const ready = matches(w,feed) && (!refetch || R.news.version > refetch);
+    const ready = matches(w,feed) && (refetch == null || R.news.version > refetch);
+    // Changes requested during the WS → news debounce must survive until the
+    // matching edition arrives, even though the picker has returned focus.
+    const force = pendingFocus && !picker.open;
     const changed = !current || current.digest !== w.digest || current.date !== w.date || current.feed !== R.news.version;
     const reading = picker.open || body.contains(document.activeElement) ||
       body.querySelector('details[open]') || document.body.classList.contains('has-drawer') || view.scrollTop > 8;
@@ -116,13 +126,17 @@ export default function mount(host) {
     body.innerHTML = renderView(w,feed,options);
     body.dataset.date = w.date;
     if (restore) { resume(restore); restore = null; }
+    if (force) {
+      $(pendingFocus)?.focus({preventScroll:true});
+      pendingFocus = null;
+      view.scrollTop = 0;
+    }
   }
 
   function change(patch,selector) {
     Object.assign(options,patch);
-    sync(true);
-    $(selector)?.focus({preventScroll:true});
-    view.scrollTop = 0;
+    pendingFocus = selector;
+    sync();
   }
 
   function countDraft() {
@@ -137,7 +151,7 @@ export default function mount(host) {
     const rows = results.slice(offset,offset + STEP);
     $('#ov-options').innerHTML = rows.map(r => `<label>
       <input type="checkbox" data-pick value="${r.id}">
-      <span>${esc(r.name)} <small>№${r.id} · ${esc(cityName(r.city))}${r.alive === false ? ' · ушёл из жизни' : ''}</small></span>
+      <span>${esc(r.name)} <small>№${r.id} · ${esc(cityName(r.city))}${r.alive === false ? ' · нет в живых' : ''}</small></span>
     </label>`).join('') || '<p>Никого не нашли. Проверьте имя или номер.</p>';
     $('#ov-options').scrollTop = 0;
     $('#ov-range').textContent = results.length ? `${offset+1}–${offset+rows.length} из ${results.length}` : '';
@@ -156,6 +170,7 @@ export default function mount(host) {
     showOptions();
   }
 
+  page.on(picker,'close',() => { if (pendingFocus) sync(); });
   page.on(query,'input',search);
   page.on(picker,'change',e => {
     const box = e.target;
@@ -185,8 +200,10 @@ export default function mount(host) {
       case 'ov-month': runWorld('month'); break;
       case 'ov-auto': setAuto(!auto.on); break;
       case 'ov-update':
-        if (R.news.error || !matches(R.world.value,R.news.value)) R.news.load();
-        else change({},'#ov-days');
+        if (R.news.error || !matches(R.world.value,R.news.value)) {
+          pendingFocus = '#ov-days';
+          R.news.load();
+        } else change({},'#ov-days');
         break;
       case 'ov-choose':
         draft = new Set(options.pinned); query.value = ''; search(); picker.showModal(); break;
@@ -199,6 +216,9 @@ export default function mount(host) {
         ls.set('overview:'+key,pinned);
         picker.close();
         change({ pinned, focus:pinned.includes(options.focus) ? options.focus : null },'#ov-choose');
+        if (JSON.stringify(ls.get('overview:'+key,null)) !== JSON.stringify(pinned)) {
+          status.textContent = 'Не удалось сохранить список в браузере. Выбор действует до выхода из обзора.';
+        }
         break;
       }
     }

@@ -33,7 +33,7 @@ export function heroes(list, w) {
 }
 
 function fromNews(i) {
-  if (!i || !TOPICS.has(i.kind) || !nonempty(i.headline) ||
+  if (!i || !TOPICS.has(i.kind) || !nonempty(i.headline) || !nonempty(i.id) ||
       !/^\d+-\d+$/.test(i.id) || ![1,2,3].includes(i.importance)) return null;
   const closed = i.kind === 'company' && i.icon === '📉' && i.headline.endsWith('» закрылась');
   return {
@@ -45,14 +45,14 @@ function fromNews(i) {
 }
 
 function fromPublication(p) {
-  if (!p || !idOK(p.id) || !idOK(p.owner) || !nonempty(p.title) ||
+  if (!p || (p.stage != null && p.stage !== 'published') || !idOK(p.id) || !idOK(p.owner) || !nonempty(p.title) ||
       !nonempty(p.need) || !validDay(p.created) || p.created > p.published ||
       !Number.isSafeInteger(p.fee_uah) || p.fee_uah < 0 ||
       !Number.isSafeInteger(p.users) || p.users < 0) return null;
   return {
     key: 'p' + p.id, id: p.id, date: p.published, created: p.created,
     kind: 'project', topic: 'Идеи', importance: p.users ? 3 : 2,
-    title: `Опубликовано: «${p.title}»`, body: p.need,
+    title: p.title, body: p.need,
     users: p.users, price: p.fee_uah, people: ids([p.owner, p.partner]), firms: [],
   };
 }
@@ -78,12 +78,17 @@ export function selectStories(w, feed, { pinned = [], focus = null, days = 30 } 
   const stories = [], usedTopics = new Set();
   let rest = available;
   while (rest.length && stories.length < 3) {
+    // Because rest is newest first, the last date stored is the oldest.
+    // Avoid scanning all 400 possible matches for each candidate.
+    const early = new Map();
+    const keys = r => [...r.people.map(id=>'r'+id), ...r.firms.map(id=>'c'+id)];
+    for (const r of rest) for (const key of keys(r)) early.set(key,r.date);
     let best = -1, lead;
     for (const r of rest) {
       const score = (overlaps(r.people, pinned) ? 100 : 0) + r.importance * 10
         + (usedTopics.has(r.kind) ? 0 : 12)
         + (r.kind === 'project' || r.closed ? 5 : 0)
-        + (rest.some(x => x.date < r.date && related(r, x)) ? 3 : 0);
+        + (keys(r).some(key => early.get(key) < r.date) ? 3 : 0);
       if (score > best) { best = score; lead = r; }
     }
     usedTopics.add(lead.kind);

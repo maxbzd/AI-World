@@ -126,3 +126,12 @@
 @media (prefers-reduced-motion: reduce) {
   .page.ov, .ov * { animation: none; transition: none; }
 }
+@container overview (max-width: 260px) {
+  .ov .ov-card { padding: 8px; }
+  .ov .ov-person button:first-child { flex: auto; width: 100%; }
+  .ov .ov-initials { display: none; }
+  .ov .ov-switch { flex-wrap: wrap; }
+  .ov .ov-links button { padding: 5px 6px; gap: 2px; }
+  .ov .ov-lead h2 { font-size: 18px; }
+  .ov .ov-source blockquote, .ov .ov-history { padding: 6px; }
+}
