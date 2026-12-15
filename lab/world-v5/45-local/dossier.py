@@ -184,7 +184,12 @@ def wire(card):
     return compact({"reply":"Проверьте все предложенные детали перед записью.", "person":p})
 
 
-def trace(f, card, picks, changes=()):
+def supporting(seed):
+    """For arm B only. Never stand in for an absent generated scene."""
+    return {"memory":(seed//100)%12,"choice":(seed//100+5)%12}
+
+
+def trace(f, card, picks, changes=(), free=False):
     flat = leaves(card)
     result = dict.fromkeys(flat,"предложение кода, проверить")
     for k in f:
@@ -204,6 +209,11 @@ def trace(f, card, picks, changes=()):
         result["traits.extraversion"] = "предложение кода с учётом характера"
     result["body.appearance"] = "из portrait.appearance.attractiveness"
     result["real"] = "системное: только вымышленные"
+    if free:
+        result = {k:(v.replace("выбор модели", "фиксированный модуль кода")
+                     if v.startswith("выбор модели") else v) for k,v in result.items()}
+        result["portrait.history.childhood"] = "свободный текст локальной модели"
+        result["portrait.biography"] = "поступок от модели + работа и цель из описания"
     for path, _, _ in changes:
         result[path] = "явная правка"
     if set(result) != set(flat):

@@ -8,7 +8,7 @@ from pathlib import Path
 from time import perf_counter_ns
 
 from cases import HOLDOUT, EDITS, UNCLEAR, prompt
-from dossier import assemble, plan, leaves, wire, revise, diff, digest
+from dossier import assemble, plan, leaves, wire, revise, diff, digest, supporting
 from facts import outline
 from scenes import generate
 from selector import select
@@ -47,7 +47,7 @@ def check_record(r):
             return {k:v for k,v in row.items() if k not in ("attempt","block","problem")}
         parts, log = generate(ask,outline(f),seed)
         # Fixed supporting motif for the non-selected traits in the free-prose arm.
-        picks = {"memory":(seed//100)%12,"choice":(seed//100+5)%12}
+        picks = supporting(seed)
         card = assemble(f,picks,seed,parts) if len(parts)==2 else None
     else:
         def ask(text, number):

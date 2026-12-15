@@ -145,6 +145,27 @@ class Card(unittest.TestCase):
         with self.assertRaises(ValueError):
             edit(dict(self.card,real=True),"Возраст: 35")
 
+    def test_free_text_is_not_a_model_selection(self):
+        out = trace(self.f,self.card,self.picks,free=True)[0]
+        self.assertIn("локальной модели",out["portrait.history.childhood"])
+        self.assertFalse(any(x.startswith("выбор модели") for x in out.values()))
+
+    def test_example_file(self):
+        report = json.loads((HERE/"evidence/example.json").read_text(encoding="utf8"))
+        base = check_record(rows(HERE/"evidence/selector.jsonl")[0])
+        self.assertEqual(diff(base,report["card"]),[("age",41,46)])
+        self.assertEqual(report["changes"],[["age",41,46]])
+        self.assertEqual(report["sha"],digest(report["card"]))
+        origins, empty = trace(plan(prompt(0)),report["card"],report["choices"],report["changes"])
+        self.assertEqual((origins,empty),(report["origins"],report["empty"]))
+
+    def test_clean_repeat(self):
+        rerun = rows(HERE/"evidence/selector-repeat.jsonl")
+        cohort = [x for x in rows(HERE/"evidence/selector.jsonl") if x["arm"]=="C"]
+        self.assertEqual(len(rerun),20)
+        for x,y in zip(cohort,rerun):
+            self.assertEqual(check_record(x),check_record(y))
+
     def test_incomplete_blocks(self):
         for picks in ({"choice":3},{"memory":3,"choice":-1},{"memory":0,"choice":True}):
             with self.assertRaises(ValueError):

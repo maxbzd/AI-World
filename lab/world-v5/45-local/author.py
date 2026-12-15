@@ -5,9 +5,10 @@ from pathlib import Path
 import sys
 from urllib.error import HTTPError
 
-from dossier import PATHS, assemble, digest, leaves, plan, revise, trace
+from dossier import PATHS, assemble, digest, leaves, plan, revise, trace, supporting
 from facts import outline
-from runtime import SHA05, SHA3
+from runtime import SHA05, SHA3, Local
+from scenes import generate
 from selector import Selector, select
 from studio import compact
 from transfer import listing, import_copy
@@ -34,8 +35,8 @@ def confirm(message, token):
     return input(f"{message} Введите {token} или Enter для отмены: ").strip()==token
 
 
-def show_card(f, card, selected, changes):
-    by, missing = trace(f,card,selected,changes)
+def show_card(f, card, selected, changes, free=False):
+    by, missing = trace(f,card,selected,changes,free)
     print("\nДосье. Всё, кроме ваших фактов, это предложения, не биографические сведения.")
     for key,value in leaves(card).items():
         print(f"{key} · {compact(value)}  [{by[key]}]")
@@ -53,14 +54,33 @@ def main(a):
     f = plan(text)
     print("Факты и ограничения:", compact(f))
     print("Не указаны:", ", ".join(k for k in PATHS if k not in f) or "нет")
-    print("Модель выбирает две готовые сцены. Остальные пробелы заполняет код как явные предложения.")
+    if a.prose:
+        print("Опыт B: модель напишет два эпизода через локальный llama-server. "
+              "Возможны ошибки и грубые фразы. Только просмотр, без импорта.")
+    else:
+        print("Модель выбирает две готовые сцены. Остальные пробелы заполняет код как явные предложения.")
     if not confirm("Запустить локальный подбор?", "ДА"):
         return
-    exe = a.exe or file_dialog("llama-completion из b13331", "llama-completion.exe")
+    tool = "llama-server" if a.prose else "llama-completion"
+    exe = a.exe or file_dialog(tool + " из b13331", tool + ".exe")
     weights = a.model or file_dialog("Локальная Qwen2.5 Instruct Q4_K_M", "*.gguf")
-    engine = Selector(exe,weights,SHA3 if a.large else SHA05,a.tmpfs)
-    print(f"Свободно {engine.free} МиБ. Проверен SHA-256:", SHA3 if a.large else SHA05)
+    expected = SHA3 if a.large else SHA05
+    engine = (Local if a.prose else Selector)(exe,weights,expected,a.tmpfs)
+    print(f"Свободно {engine.free} МиБ. Проверен SHA-256:", expected)
     seed = int(digest(f)[:8],16) % 2_000_000_000 if a.seed is None else a.seed
+    if not 0<=seed<=2_000_000_000:
+        raise ValueError("Seed от 0 до 2000000000")
+    if a.prose:
+        with engine as model:
+            parts, logs = generate(model.ask,outline(f),seed,on_step=lambda x:
+                print(x["block"],x["attempt"]+1,x["problem"] or "формат принят",x["ms"],"мс"))
+        if len(parts)!=2:
+            raise ValueError("Нет полной пары сцен. Не заменяю её готовым текстом")
+        print("Только черновик. Перепроверьте хронологию, родство, профессию и место действия.")
+        picks = supporting(seed)
+        show_card(f,assemble(f,picks,seed,parts),picks,[],free=True)
+        print("Свободная проза не прошла допуск к импорту. Игра не изменена.")
+        return
     selected, log = select(engine.ask,outline(f),seed,lambda row:
         print(row["block"], row["attempt"]+1, row["problem"] or row.get("text"),row["ms"],"мс"))
     if len(selected)!=2:
@@ -115,13 +135,17 @@ if __name__=="__main__":
     for arg in ("exe","model","description","export"):
         p.add_argument("--"+arg,type=Path)
     p.add_argument("--large",action="store_true",help="Qwen2.5 3B, только для исследования по лицензии Qwen")
+    p.add_argument("--prose",action="store_true",help="Режим B, только экспериментальный просмотр")
     p.add_argument("--tmpfs",action="store_true",help="Research only: GGUF already in Linux tmpfs")
     p.add_argument("--seed",type=int)
     p.add_argument("--port",type=int,default=8877)
     if sys.version_info < (3,11):
         sys.exit("Нужен Python 3.11 или новее.")
     try:
-        main(p.parse_args())
+        args=p.parse_args()
+        if args.prose and args.export:
+            p.error("В опыте B доступен только просмотр")
+        main(args)
     except HTTPError as e:
         sys.exit(f"Остановка: R6 HTTP {e.code}. Проверьте режим Студия/Игра и состояние копии, прежде чем повторять.")
     except MemoryError as e:

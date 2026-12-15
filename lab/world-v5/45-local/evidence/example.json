@@ -1,0 +1,209 @@
+{
+  "card": {
+    "real": false,
+    "name": "Нина Тихова",
+    "age": 46,
+    "sex": "female",
+    "profession": "переплётчица атласов",
+    "city": "kyiv",
+    "district": "podilskyi",
+    "wage": 14600,
+    "cash": 3100,
+    "citizenship": "UA",
+    "owns_home": false,
+    "languages": {
+      "ru": 0.875,
+      "uk": 0.75
+    },
+    "lifestyle": "standard",
+    "skill": 67,
+    "traits": {
+      "openness": 0.625,
+      "conscientiousness": 0.875,
+      "extraversion": 0.71875,
+      "agreeableness": 0.78125,
+      "neuroticism": 0.65625
+    },
+    "body": {
+      "appearance": 64,
+      "health": 73,
+      "mood": 56,
+      "energy": 81,
+      "fitness": 75
+    },
+    "portrait": {
+      "headline": "Пока не стемнело",
+      "essence": "Не люблю обещать на ходу. Даже когда я опаздываю совсем немного, хочется предупредить всех дважды.",
+      "biography": "Нынешнее занятие: переплётчица атласов. Есть личное дело: вернуть семье потрёпанный атлас, а не открыть своё дело. На остановке вместо посадки в автобус возникает решение пройтись пешком. Дома ждут чуть позже обычного, зато по пути наконец складываются нужные слова.",
+      "appearance": {
+        "attractiveness": 64,
+        "height_cm": 169,
+        "build": "крепкие плечи",
+        "distinguishing": "приподнятая бровь",
+        "face": "скуластое",
+        "eyes": "серые",
+        "hair": "каштановые",
+        "skin": "смуглая",
+        "style": "Мягкий шарф в мелкую клетку",
+        "voice": "низкий, чуть глуховатый"
+      },
+      "mind": {
+        "intelligence": 71,
+        "talents": [
+          "чувствует, когда человеку неловко просить"
+        ],
+        "education": "Общее образование",
+        "learning_style": "через наблюдение",
+        "way_of_thinking": "Ищет знакомую деталь в новой задаче"
+      },
+      "personality": {
+        "summary": "В основе решений — страх подвести близких. Слабое место: напрасно винит себя за чужие опоздания.",
+        "temperament": "доверие к знакомым",
+        "values": [
+          "страх подвести близких"
+        ],
+        "fears": [
+          "обесценить чужие старания"
+        ],
+        "dreams": [
+          "найти время на главное"
+        ],
+        "flaws": [
+          "напрасно винит себя за чужие опоздания"
+        ],
+        "quirks": [
+          "щёлкает ручкой"
+        ],
+        "humor": "сухая ирония",
+        "speech_style": "любит короткие фразы"
+      },
+      "history": {
+        "childhood": "У школьных ворот пришлось ждать до темноты. Родные перепутали дни, а учительница молча поделилась горячей картошкой из термоса.",
+        "family": "Семейные новости узнавали за чаем",
+        "education_path": "После школы продолжает учиться на практике",
+        "turning_points": [
+          "случайная прогулка вернула давно забытое желание ходить пешком"
+        ],
+        "career": "Смены: сохраняет пробный образец рядом с исправленным вариантом."
+      },
+      "daily_life": {
+        "home": "У окна в съёмной комнате стоит узкий стол",
+        "habits": [
+          "договаривается о запасном месте встречи"
+        ],
+        "hobbies": [
+          "бумажные фигурки"
+        ],
+        "tastes": "тёмный хлеб с мёдом",
+        "wardrobe": "вязаная шапка"
+      },
+      "relationships": {
+        "family_members": [],
+        "friends": "Остались друзья со школы",
+        "love_life": "Не обсуждает личную жизнь с малознакомыми"
+      },
+      "secrets": [],
+      "goals": {
+        "short_term": [
+          "по дороге домой обдумать трудный разговор"
+        ],
+        "long_term": [
+          "вернуть семье потрёпанный атлас, а не открыть своё дело"
+        ]
+      }
+    },
+    "occupation": {
+      "field": "design",
+      "schedule": "shifts"
+    }
+  },
+  "origins": {
+    "real": "системное: только вымышленные",
+    "name": "из описания",
+    "age": "явная правка",
+    "sex": "из описания",
+    "profession": "из описания",
+    "city": "из описания",
+    "district": "из описания",
+    "wage": "из описания",
+    "cash": "из описания",
+    "citizenship": "предложение кода, проверить",
+    "owns_home": "предложение кода, проверить",
+    "languages.ru": "предложение кода, проверить",
+    "languages.uk": "предложение кода, проверить",
+    "lifestyle": "предложение кода, проверить",
+    "skill": "предложение кода, проверить",
+    "traits.openness": "предложение кода, проверить",
+    "traits.conscientiousness": "предложение кода, проверить",
+    "traits.extraversion": "предложение кода, проверить",
+    "traits.agreeableness": "предложение кода, проверить",
+    "traits.neuroticism": "предложение кода, проверить",
+    "body.appearance": "из portrait.appearance.attractiveness",
+    "body.health": "предложение кода, проверить",
+    "body.mood": "предложение кода, проверить",
+    "body.energy": "предложение кода, проверить",
+    "body.fitness": "предложение кода, проверить",
+    "portrait.headline": "выбор модели M2, авторский текст",
+    "portrait.essence": "выбор модели M2, авторский текст",
+    "portrait.biography": "выбор модели D12, авторский текст + работа и цель из описания",
+    "portrait.appearance.attractiveness": "предложение кода, проверить",
+    "portrait.appearance.height_cm": "предложение кода, проверить",
+    "portrait.appearance.build": "предложение кода, проверить",
+    "portrait.appearance.distinguishing": "предложение кода, проверить",
+    "portrait.appearance.face": "предложение кода, проверить",
+    "portrait.appearance.eyes": "предложение кода, проверить",
+    "portrait.appearance.hair": "предложение кода, проверить",
+    "portrait.appearance.skin": "предложение кода, проверить",
+    "portrait.appearance.style": "предложение кода, проверить",
+    "portrait.appearance.voice": "предложение кода, проверить",
+    "portrait.mind.intelligence": "предложение кода, проверить",
+    "portrait.mind.talents": "выбор модели M2, авторский текст",
+    "portrait.mind.education": "предложение кода, проверить",
+    "portrait.mind.learning_style": "предложение кода, проверить",
+    "portrait.mind.way_of_thinking": "предложение кода, проверить",
+    "portrait.personality.summary": "выбор модели M2, авторский текст",
+    "portrait.personality.temperament": "предложение кода, проверить",
+    "portrait.personality.values": "выбор модели M2, авторский текст",
+    "portrait.personality.fears": "предложение кода, проверить",
+    "portrait.personality.dreams": "предложение кода, проверить",
+    "portrait.personality.flaws": "выбор модели M2, авторский текст",
+    "portrait.personality.quirks": "предложение кода, проверить",
+    "portrait.personality.humor": "предложение кода, проверить",
+    "portrait.personality.speech_style": "предложение кода, проверить",
+    "portrait.history.childhood": "выбор модели M2, авторский текст",
+    "portrait.history.family": "предложение кода, проверить",
+    "portrait.history.education_path": "предложение кода, проверить",
+    "portrait.history.turning_points": "выбор модели D12, авторский текст",
+    "portrait.history.career": "предложение по занятости, графику и направлению R6",
+    "portrait.daily_life.home": "предложение кода, проверить",
+    "portrait.daily_life.habits": "выбор модели M2, авторский текст",
+    "portrait.daily_life.hobbies": "предложение кода, проверить",
+    "portrait.daily_life.tastes": "предложение кода, проверить",
+    "portrait.daily_life.wardrobe": "предложение кода, проверить",
+    "portrait.relationships.family_members": "предложение кода, проверить",
+    "portrait.relationships.friends": "предложение кода, проверить",
+    "portrait.relationships.love_life": "предложение кода, проверить",
+    "portrait.secrets": "предложение кода, проверить",
+    "portrait.goals.short_term": "выбор модели D12, авторский текст",
+    "portrait.goals.long_term": "из описания",
+    "occupation.field": "из описания",
+    "occupation.schedule": "из описания"
+  },
+  "empty": [
+    "portrait.relationships.family_members",
+    "portrait.secrets"
+  ],
+  "changes": [
+    [
+      "age",
+      41,
+      46
+    ]
+  ],
+  "seed": 45000,
+  "choices": {
+    "memory": 1,
+    "choice": 11
+  },
+  "sha": "b5f68aef605dd06b18e1eaeb4f8d763a295e49f768bbe885f27c8b644b5ba113"
+}

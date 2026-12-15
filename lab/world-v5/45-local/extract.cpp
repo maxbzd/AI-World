@@ -31,21 +31,23 @@ int main(int argc, char **argv) {
         if (llama_tokenize(vocab, &letter, 1, &ids[k], 1, false, false) != 1) return 5;
     }
     std::string line;
-    auto batch = llama_batch_init(256, 0, 1);
+    auto *batch = llama_batch_ext_init(ctx);
+    if (!batch) return 6;
+    std::array<llama_token, 256> tokens{};
     while (std::getline(std::cin, line)) {
         std::string prompt = "<|im_start|>system\nВыбери прямо выраженное желание. A — наёмная работа; B — собственный бизнес; C — занятие без заработка. Только латинская буква.<|im_end|>\n<|im_start|>user\n"
             + line + "<|im_end|>\n<|im_start|>assistant\n";
-        const int n = llama_tokenize(vocab, prompt.data(), prompt.size(), batch.token, 256, false, true);
+        const int n = llama_tokenize(vocab, prompt.data(), prompt.size(), tokens.data(), tokens.size(), false, true);
         if (n <= 0 || n > 256) return 6;
         llama_memory_clear(llama_get_memory(ctx), true);
-        batch.n_tokens = n;
+        llama_batch_ext_clear(batch);
         for (int i = 0; i < n; ++i) {
-            batch.pos[i] = i;
-            batch.n_seq_id[i] = 1;
-            batch.seq_id[i][0] = 0;
-            batch.logits[i] = (i == n - 1);
+            const int row = llama_batch_ext_add_token(batch, 0, tokens[i]);
+            const llama_pos position = i;
+            if (row < 0 || !llama_batch_ext_set_pos(batch, row, &position)
+                    || !llama_batch_ext_set_output_logits(batch, row, true)) return 7;
         }
-        if (llama_decode(ctx, batch) != 0) return 7;
+        if (llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, batch) != 0) return 7;
         const auto *h = llama_get_embeddings_ith(ctx, -1);
         const auto *z = llama_get_logits_ith(ctx, -1);
         if (!h || !z) return 8;
@@ -54,7 +56,7 @@ int main(int argc, char **argv) {
         for (int k = 0; k < width; ++k) std::cout << h[k] << (k + 1 == width ? '\n' : ' ');
         std::cout.flush();
     }
-    llama_batch_free(batch);
+    llama_batch_ext_free(batch);
     llama_free(ctx);
     llama_model_free(model);
     llama_backend_free();
