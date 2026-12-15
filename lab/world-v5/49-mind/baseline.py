@@ -1,4 +1,5 @@
 """Independent CLI replay control on an unmodified aiworld binary."""
+
 import argparse
 import hashlib
 import json
@@ -15,7 +16,8 @@ def journal(path):
     db = sqlite3.connect(path)
     try:
         rows = db.execute("SELECT * FROM events ORDER BY seq").fetchall()
-        assert db.execute("SELECT count(*) FROM llm_calls").fetchone()[0] == 0
+        if db.execute("SELECT count(*) FROM llm_calls").fetchone()[0] != 0:
+            raise ValueError("unexpected non-laboratory LLM calls")
     finally:
         db.close()
     return rows, hashlib.sha256(repr(rows).encode()).hexdigest()
@@ -25,8 +27,10 @@ def baseline(exe):
     with tempfile.TemporaryDirectory() as d:
         for suffix in ["a", "b"]:
             file = Path(d) / (suffix + ".db")
-            for cmd, options in [("new", ["--residents", "8", "--seed", "49000"]),
-                                 ("run", ["--days", "14", "--mind", "mock", "--parallel", "0"])]:
+            for cmd, options in [
+                ("new", ["--residents", "8", "--seed", "49000"]),
+                ("run", ["--days", "14", "--mind", "mock", "--parallel", "0"]),
+            ]:
                 subprocess.run([exe, cmd, "--db", file, *options], cwd=ROOT, check=True)
             rows, sha = journal(file)
             print(len(rows), sha)
