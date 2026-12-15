@@ -1,6 +1,6 @@
 //! MockMind only. Replay real weekly decisions to measure eligibility before choice.
 use aiworld_core::{
-    discovery::{Action, Cost, Domain, Method, Status},
+    discovery::{Action, Cost, Domain, Method, ReviewPolicy, Status},
     events::Event,
     initiatives::{Stage, Track},
     mind::{Brain, CacheMode},
@@ -22,6 +22,9 @@ use std::{
 };
 
 #[derive(Parser)]
+#[command(
+    about = "Trusted post-run audit of synthetic MockMind worlds only; outputs research diagnostics, not player data"
+)]
 struct Args {
     #[arg(long, default_value_t = 31)]
     seed: u64,
@@ -35,6 +38,9 @@ struct Args {
     /// Generate offline portraits (including goals) before the first turn.
     #[arg(long)]
     cast: bool,
+    /// Limit the override to this synthetic run. Never changes a real save.
+    #[arg(long, value_parser = ["stock", "balanced", "count", "marginal"])]
+    policy: Option<String>,
 }
 
 // Same as the private initiative_runtime::domain, including on the unmodified base.
@@ -297,11 +303,18 @@ impl Audit {
         let mut refuted = 0;
         let mut false_confirmed = 0;
         let mut false_refuted = 0;
+        let mut valid_claims = 0;
+        let mut ever_false_confirmed = 0;
+        let mut ever_false_refuted = 0;
         for event in w.discovery.events() {
             let entry = serde_json::to_value(event)?;
             if let Some(reg) = entry["change"].get("registered") {
                 let id = u32::try_from(reg["paper"]["id"].as_u64().context("paper id")?)?;
                 let sound = reg["sound"].as_bool().context("registration label")?;
+                let history = self.status_path.get(&id).context("missing registration")?;
+                valid_claims += usize::from(sound);
+                ever_false_confirmed += usize::from(!sound && history.contains(&Status::Confirmed));
+                ever_false_refuted += usize::from(sound && history.contains(&Status::Refuted));
                 match view.findings[&id].status {
                     Status::Confirmed => {
                         confirmed += 1;
@@ -384,6 +397,8 @@ impl Audit {
             "participants":self.participants.len(),"reviews":self.reviews,
             "confirmed":confirmed, "refuted":refuted, "false_confirmed":false_confirmed,
             "false_refuted":false_refuted, "repeats_per_registration":ratio(self.repeats.count),
+            "valid_claims":valid_claims, "ever_false_confirmed":ever_false_confirmed,
+            "ever_false_refuted":ever_false_refuted,
             "repeats":self.repeats,"settled":self.settled,"reopened":self.reopened,
             "other_actions":self.other,"leisure":self.leisure,
             "per_registration":ratio(self.reviews.count),"unchecked":unchecked,
@@ -393,15 +408,29 @@ impl Audit {
     }
 }
 
+// Reject an invalid span before streaming any rows. Otherwise a truncated
+// sweep can look like a complete one when the last seed overflows.
+fn seeds(first: u64, worlds: u32) -> Result<std::ops::RangeInclusive<u64>> {
+    ensure!(worlds > 0, "at least one world is required");
+    let last = first
+        .checked_add(u64::from(worlds - 1))
+        .context("seed overflow")?;
+    Ok(first..=last)
+}
+
 fn main() -> Result<()> {
     let args = Args::parse();
-    ensure!(args.worlds > 0 && args.people > 0);
+    let policy = match args.policy.as_deref() {
+        None => ReviewPolicy::default(),
+        Some("stock") => ReviewPolicy::Stock,
+        Some("balanced") => ReviewPolicy::Balanced,
+        Some("count") => ReviewPolicy::Count,
+        Some("marginal") => ReviewPolicy::Marginal,
+        Some(_) => unreachable!("validated by clap"),
+    };
+    ensure!(args.people > 0, "at least one resident is required");
     let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019");
-    for offset in 0..args.worlds {
-        let seed = args
-            .seed
-            .checked_add(u64::from(offset))
-            .context("seed overflow")?;
+    for seed in seeds(args.seed, args.worlds)? {
         let create = if args.studio {
             Sim::create_studio
         } else {
@@ -424,9 +453,16 @@ fn main() -> Result<()> {
             )?;
             ensure!(n == args.people);
         }
-        sim.run_until(SimTime::from_ymd(2020, 1, 1))?;
+        policy.simulate(&mut sim, SimTime::from_ymd(2020, 1, 1))?;
         let mut row = Audit::default().report(&sim, args.people)?;
         row["studio"] = args.studio.into();
+        row["policy"] = match policy {
+            ReviewPolicy::Stock => "stock",
+            ReviewPolicy::Balanced => "balanced",
+            ReviewPolicy::Count => "count",
+            ReviewPolicy::Marginal => "marginal",
+        }
+        .into();
         if args.cast {
             row["cast"] = true.into();
             // Instrument only the optional #17 overlay. This label is a
@@ -438,4 +474,40 @@ fn main() -> Result<()> {
         println!("{row}");
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn invalid_seed_spans_are_rejected_before_the_first_world() {
+        assert!(seeds(0, 0).is_err());
+        assert!(seeds(u64::MAX, 2).is_err());
+        assert_eq!(seeds(u64::MAX, 1).unwrap().collect::<Vec<_>>(), [u64::MAX]);
+        assert_eq!(seeds(30, 3).unwrap().collect::<Vec<_>>(), [30, 31, 32]);
+    }
+
+    #[test]
+    fn no_registrations_means_no_rates_not_zero_reviews_per_paper() {
+        let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019");
+        let sim = Sim::create(
+            Path::new(":memory:"),
+            Pack::load(&pack).unwrap(),
+            31,
+            8,
+            Brain::new(Box::new(MockMind), CacheMode::Record),
+        )
+        .unwrap();
+        let row = Audit::default().report(&sim, 8).unwrap();
+        assert_eq!(row["registrations"]["count"], 0);
+        assert_eq!(row["papers"], json!([]));
+        for key in [
+            "per_registration",
+            "repeats_per_registration",
+            "unchecked_fraction",
+        ] {
+            assert_eq!(row.get(key), Some(&Value::Null), "{key}");
+        }
+    }
 }

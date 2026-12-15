@@ -1,5 +1,5 @@
 use aiworld_core::{
-    discovery::{Action, Domain, Method, Status},
+    discovery::{Action, Domain, Method, ReviewPolicy, Status},
     events::Event,
     initiatives::{Card, Record, Stage, Track},
     life::{Choice, Skill},
@@ -149,6 +149,20 @@ fn accepted_checks_still_cost_time_money_energy_and_can_reverse_a_verdict() {
 
 #[test]
 fn offline_residents_can_revisit_a_confirmed_paper_without_everyone_piling_on() {
+    assert_reversal(ReviewPolicy::Balanced);
+}
+
+#[test]
+fn a_small_majority_does_not_block_appeal_in_the_marginal_trial() {
+    assert_reversal(ReviewPolicy::Marginal);
+}
+
+#[test]
+fn count_only_trial_can_also_reverse_the_same_verdict() {
+    assert_reversal(ReviewPolicy::Count);
+}
+
+fn assert_reversal(policy: ReviewPolicy) {
     let mut sim = fixture();
     for who in [20, 21] {
         assert!(
@@ -168,7 +182,7 @@ fn offline_residents_can_revisit_a_confirmed_paper_without_everyone_piling_on() 
         sim.world.discovery.view(0, start).findings[&20].status,
         Status::Confirmed
     );
-    sim.run_until(start.plus_days(70)).unwrap();
+    policy.simulate(&mut sim, start.plus_days(70)).unwrap();
     let all = reviews(&sim);
     // Same paid 2:0 opening in each arm. Report only autonomous checks;
     // read the actual debits, not the nominal prices of proposed methods.
@@ -211,7 +225,7 @@ fn offline_residents_can_revisit_a_confirmed_paper_without_everyone_piling_on() 
     }
     let f = &sim.world.discovery.view(0, sim.world.now).findings[&20];
     println!(
-        "autonomous={} minutes={minutes} minor={minor} dissent={dissent:?} reversal={reversal:?} \
+        "{policy:?} autonomous={} minutes={minutes} minor={minor} dissent={dissent:?} reversal={reversal:?} \
          observations={}:{}:{}",
         checks - 2,
         f.supporting,
@@ -243,7 +257,8 @@ fn one_volunteer(sim: &mut Sim) {
             r.skill = 0.;
         }
     }
-    sim.run_until(sim.world.start.plus_days(2)).unwrap();
+    let until = sim.world.start.plus_days(2);
+    ReviewPolicy::Balanced.simulate(sim, until).unwrap();
 }
 
 #[test]
@@ -420,7 +435,7 @@ fn a_valid_alternative_remains_when_the_other_method_is_unavailable() {
     // decision instead of assuming the initial skill snapshot never changes.
     let before = sim.store.load_events().unwrap().len();
     let mut w = sim.world.clone();
-    sim.run_until(until).unwrap();
+    ReviewPolicy::Balanced.simulate(&mut sim, until).unwrap();
     let mut fallback = false;
     for (at, event) in sim.store.load_events().unwrap().into_iter().skip(before) {
         w.now = at;
@@ -451,7 +466,8 @@ fn no_available_skill_leaves_the_question_open() {
     for r in sim.world.residents.values_mut() {
         r.skill = 0.;
     }
-    sim.run_until(sim.world.now.plus_days(7)).unwrap();
+    let until = sim.world.now.plus_days(7);
+    ReviewPolicy::Balanced.simulate(&mut sim, until).unwrap();
     assert!(reviews(&sim).is_empty());
     assert_eq!(
         sim.world.discovery.view(0, sim.world.now).findings[&20].status,
@@ -461,6 +477,17 @@ fn no_available_skill_leaves_the_question_open() {
 
 #[test]
 fn first_choice_does_not_depend_on_the_hidden_verdict() {
+    for policy in [
+        ReviewPolicy::Stock,
+        ReviewPolicy::Balanced,
+        ReviewPolicy::Count,
+        ReviewPolicy::Marginal,
+    ] {
+        assert_blind_choice(policy);
+    }
+}
+
+fn assert_blind_choice(policy: ReviewPolicy) {
     let mut a = fixture();
     let mut b = fixture();
     let at = a.world.now;
@@ -488,8 +515,8 @@ fn first_choice_does_not_depend_on_the_hidden_verdict() {
     b.world.seed = a.world.seed;
     assert_ne!(a.world.discovery, b.world.discovery);
     assert_eq!(a.world.discovery.view(0, at), b.world.discovery.view(0, at));
-    a.run_until(at.plus_days(7)).unwrap();
-    b.run_until(at.plus_days(7)).unwrap();
+    policy.simulate(&mut a, at.plus_days(7)).unwrap();
+    policy.simulate(&mut b, at.plus_days(7)).unwrap();
     let (a, b) = (reviews(&a), reviews(&b));
     assert!(!a.is_empty());
     assert_eq!(a.first(), b.first());
@@ -497,8 +524,19 @@ fn first_choice_does_not_depend_on_the_hidden_verdict() {
 
 #[test]
 fn paired_seed_31_spends_less_than_half_the_original_repeat_budget() {
+    assert_original_budget(ReviewPolicy::Balanced);
+}
+
+#[test]
+fn marginal_trial_preserves_the_original_budget_threshold_too() {
+    assert_original_budget(ReviewPolicy::Marginal);
+}
+
+fn assert_original_budget(policy: ReviewPolicy) {
     let mut sim = start(31, 120);
-    sim.run_until(SimTime::from_ymd(2020, 1, 1)).unwrap();
+    policy
+        .simulate(&mut sim, SimTime::from_ymd(2020, 1, 1))
+        .unwrap();
     let mut seen = BTreeSet::new();
     let (mut minutes, mut minor) = (0, 0);
     let mut replay = World::default();
@@ -525,4 +563,125 @@ fn paired_seed_31_spends_less_than_half_the_original_repeat_budget() {
     assert!(!seen.is_empty());
     assert!(minutes > 0 && minutes <= 16_320 / 2, "{minutes} minutes");
     assert!(minor > 0 && minor <= 1_452_000 / 2, "{minor} minor");
+}
+
+// The only independent choice is below the previous 12-paper scan limit.
+// Make all newer works descendants of a different root the volunteer has
+// already checked: no result can be inferred from the paper ID or status.
+#[test]
+fn an_older_question_survives_a_long_tail_of_ineligible_derivatives() {
+    let mut sim = fixture();
+    for id in 21..=37 {
+        let owner = id - 17;
+        let mut card = sim.world.initiatives.items[&20].card.clone();
+        card.id = id;
+        card.owner = owner;
+        card.partner = None;
+        card.partner_work = false;
+        card.parent = (id > 21).then_some(21);
+        card.title = format!("Наблюдение {id}");
+        sim.world
+            .initiatives
+            .apply(owner, sim.world.now, &Record::Save { card, step: None });
+        assert!(
+            act(
+                &mut sim,
+                owner,
+                Action::Register {
+                    id,
+                    domain: Domain::Transit,
+                    sources: vec![],
+                    opposes: None
+                }
+            )
+            .ok
+        );
+    }
+    assert!(
+        act(
+            &mut sim,
+            3,
+            Action::Review {
+                id: 21,
+                method: Method::Critique
+            }
+        )
+        .ok
+    );
+    one_volunteer(&mut sim);
+    let seen = reviews(&sim);
+    assert_eq!(seen.len(), 1);
+    assert_eq!(seen[0].1, 3);
+    let view = sim.world.discovery.view(3, sim.world.now);
+    for id in 22..=37 {
+        assert_eq!(view.findings[&id].paper.sources, [21]);
+        assert!(view.findings[&id].my_review.is_none());
+    }
+}
+
+#[test]
+fn trials_do_not_change_the_next_decision_outside_their_scope() {
+    assert_eq!(ReviewPolicy::default(), ReviewPolicy::Stock);
+    let mut a = fixture();
+    let mut b = fixture();
+    for sim in [&mut a, &mut b] {
+        for r in sim.world.residents.values_mut() {
+            if r.id != 3 {
+                r.skill = 0.;
+            }
+        }
+    }
+    let before = a.world.start.plus_minutes(2181);
+    let after = before.plus_minutes(2);
+    ReviewPolicy::Balanced.simulate(&mut a, before).unwrap();
+    b.run_until(before).unwrap();
+    assert_eq!(a.world.discovery, b.world.discovery);
+    assert_eq!(a.world.digest(), b.world.digest());
+    a.run_until(after).unwrap();
+    b.run_until(after).unwrap();
+    assert_eq!(reviews(&a), reviews(&b));
+    assert_eq!(a.world.digest(), b.world.digest());
+    assert_eq!(a.world.discovery, b.world.discovery);
+}
+
+#[test]
+fn trial_policy_is_restored_on_a_replay_miss() {
+    use aiworld_core::mind::{
+        DecomposeRequest, Mind, ReflectRequest, ReflectResponse, SocialRequest,
+    };
+    // MockMind itself is deliberately uncacheable. Force a real miss and
+    // reject accidental fallback to a live provider or generated response.
+    struct CacheOnly;
+    impl Mind for CacheOnly {
+        fn name(&self) -> &str {
+            "evidence-cache-only"
+        }
+        fn reflect(&self, _: &ReflectRequest) -> anyhow::Result<ReflectResponse> {
+            panic!("no model calls during replay")
+        }
+        fn decompose(&self, _: &DecomposeRequest) -> anyhow::Result<Vec<Primitive>> {
+            panic!("no model calls during replay")
+        }
+        fn social(&self, _: &SocialRequest) -> anyhow::Result<f64> {
+            panic!("no model calls during replay")
+        }
+    }
+
+    let pack =
+        Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap();
+    let mut sim = Sim::create(
+        Path::new(":memory:"),
+        pack,
+        2,
+        20,
+        Brain::new(Box::new(CacheOnly), CacheMode::Replay),
+    )
+    .unwrap();
+    let before = sim.world.discovery.clone();
+    let until = sim.world.start.plus_days(14);
+    let error = ReviewPolicy::Balanced
+        .simulate(&mut sim, until)
+        .unwrap_err();
+    assert!(format!("{error:#}").contains("replay miss"));
+    assert_eq!(sim.world.discovery, before);
 }
