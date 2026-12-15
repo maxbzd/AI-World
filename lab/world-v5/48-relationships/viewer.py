@@ -17,7 +17,7 @@ th:first-child{text-align:left}table{border-collapse:collapse;width:100%;font-va
 tr:last-child>*{border-bottom:none}.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 article{border-top:2px solid #178972;padding-top:12px}article p{white-space:pre-line;margin:8px 0}
 code{display:block;padding:14px;background:#18372e;color:#f5f6ea;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}
-@media(max-width:530px){main{padding:22px 12px}fieldset,section{padding:16px}th,td{font-size:14px}}
+code span{display:inline-block;max-width:100%}@media(max-width:530px){code{font-size:13px}main{padding:22px 12px}fieldset,section{padding:16px}th,td{font-size:14px}}
 </style><main>
 <header><small>AI WORLD　/　ЛАБОРАТОРИЯ 48</small><h1>Второе «да»</h1>
 <p id="world"></p><p>Это сравнение семи готовых прогонов MockMind, а не изменение вашей игры.
@@ -29,7 +29,7 @@ code{display:block;padding:14px;background:#18372e;color:#f5f6ea;white-space:pre
 <div aria-live="polite"><section><h2>Что произошло</h2><table><thead><tr><th>В этом мире</th><th>R6</th><th id="arm">Выбор</th></tr></thead><tbody id="stats"></tbody></table>
 <p>Отказ — решение человека в симуляции. Блокировка — запрос не прошёл проверку условий. Один мир не показывает распределение по населению.</p></section>
 <section><h2>Записи из журнала</h2><div id="cases" class="cases"></div>
-<p>Только синтетические жители. Близость показана в обе стороны, отдельно для каждого. Пример дружбы — удачная встреча при одностороннем романтическом интересе, а не обязательный статус.</p>
+<p>Только синтетические жители. Предпочтения показаны для разбора опыта и не раскрываются соседям. Близость показана в обе стороны, отдельно для каждого. Пример дружбы — удачная встреча при одностороннем романтическом интересе, а не обязательный статус.</p>
 <small>Повторить этот вариант из корня проекта</small><code id="command"></code></section></div>
 </main><script>
 const data=__ROWS__,byId=id=>document.getElementById(id);
@@ -37,7 +37,7 @@ const put=(el,tag,text)=>{let node=document.createElement(tag);node.textContent=
 function draw(){
  const other=byId("scope").checked,mode=(other?"C":"B")+byId("tempo").value;
  const a=data.A,r=data[mode];
- byId("arm").textContent=mode;
+ byId("arm").dataset.mode=mode;byId("arm").textContent="Новый мир";
  byId("world").textContent="Мир "+r.seed+" · "+r.n+" жителей на старте · "+r.days+" дней";
  const body=byId("stats");body.replaceChildren();
  const metrics=[
@@ -45,15 +45,18 @@ function draw(){
  ["Пары без повторов",x=>x.pairs],["Одного пола / пары",x=>x.pairs?x.same+" / "+x.pairs:"нет пар"],
  ["Разрывы",x=>x.splits],["В паре / живы",x=>x.paired+" / "+x.alive]];
  for(const [label,get] of metrics){const row=put(body,"tr","");put(row,"th",label);put(row,"td",get(a));put(row,"td",get(r))}
+ const likes={Women:"интерес к женщинам",Men:"интерес к мужчинам",Either:"интерес к обоим",Alone:"выбирает одиночество"};
  const cases=byId("cases");cases.replaceChildren();
  for(const [label,e] of [["Пара",r.pair],["Дружеская встреча",r.friend],["Отказ",r.refusal]]){
    let box=put(cases,"article","");put(box,"b",label);
    if(!e){put(box,"p","В этом прогоне примера нет.");continue;}
    put(box,"p",e.date+" · событие №"+e.seq);
-   for(const p of e.people)put(box,"p","#"+p.id+" "+p.name+" ("+(p.sex==="female"?"Ж":"М")+", "+p.age+")\\nБлизость: "+p.closeness.toFixed(2));
+   for(const p of e.people)put(box,"p","#"+p.id+" "+p.name+" ("+(p.sex==="female"?"Ж":"М")+", "+p.age+")\\nБлизость: "+p.closeness.toFixed(2)+" · "+likes[p.interest]);
    put(box,"small","Дней с взаимным контактом: "+e.history.dates);
  }
- byId("command").textContent="python3 lab/world-v5/48-relationships/run.py new --seed "+r.seed+" --people "+r.n+" --days "+r.days+" --frequency "+(byId("tempo").value.slice(1)||"regular")+(other?" --different-only":"");
+ const command="python3 lab/world-v5/48-relationships/run.py new --seed "+r.seed+" --people "+r.n+" --days "+r.days+" --frequency "+(byId("tempo").value.slice(1)||"regular")+(other?" --different-only":"");
+ const box=byId("command");box.replaceChildren();
+ for(const word of command.split(" ")){if(box.childNodes.length)box.append(" ");put(box,"span",word)}
 }
 byId("scope").addEventListener("change",draw);byId("tempo").addEventListener("change",draw);draw();
 </script></html>

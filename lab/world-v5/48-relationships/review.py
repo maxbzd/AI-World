@@ -1,5 +1,6 @@
 """Self-checks for metrics and optional local Chromium review of a generated demo."""
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -33,7 +34,7 @@ def browser(path):
     source = path.read_text(encoding="utf-8")
     rows = json.loads(source.split("const data=",1)[1].split(",byId=id=>",1)[0])
     with sync_playwright() as pw:
-        app = pw.chromium.launch(executable_path=shutil.which("chromium"), headless=True)
+        app = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_BINARY") or shutil.which("chromium"), headless=True)
         for width in [390, 1366]:
             page = app.new_page(viewport={"width": width,"height":860},offline=True)
             errors = []
@@ -44,17 +45,25 @@ def browser(path):
                 page.locator("#scope").set_checked(mode.startswith("C"))
                 page.locator("#tempo").select_option(mode[1:])
                 row = rows[mode]
-                assert page.locator("#arm").inner_text() == mode
+                assert page.locator("#arm").get_attribute("data-mode") == mode
                 cells = page.locator("#stats tr td:last-child").all_inner_texts()
                 assert list(map(int,cells[:5])) == [row[k] for k in ("asks","yes","no","blocked","pairs")]
-                cmd = page.locator("#command").inner_text()
+                for i, field in enumerate(("pair","friend","refusal")):
+                    body = page.locator("#cases article").nth(i).inner_text()
+                    if row[field]:
+                        assert "№" + str(row[field]["seq"]) in body
+                        for person in row[field]["people"]:
+                            assert f"#{person['id']} {person['name']}" in body
+                    else:
+                        assert "примера нет" in body
+                cmd = page.locator("#command").text_content()
                 assert ("--different-only" in cmd) == mode.startswith("C")
                 assert "--frequency " + (mode[2:] or "regular") in cmd
                 assert page.evaluate("document.documentElement.scrollWidth<=window.innerWidth")
                 if mode.endswith("off"):
                     assert row["yes"] == 0 and row["asks"] == 0
             page.reload()
-            assert page.locator("#arm").inner_text() == "B" and not errors
+            assert page.locator("#arm").get_attribute("data-mode") == "B" and not errors
             print(f"ok: Chromium {app.version}, {width}px × 6 variants, default after reload")
             page.close()
         app.close()
