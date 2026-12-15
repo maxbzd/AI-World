@@ -7,6 +7,7 @@ use crate::{
 };
 use aiworld_core::{casting::CastBrief, llm, pack::Pack, sim::Sim, studio::Founder};
 use aiworld_server::{ApiError, AppState};
+use anyhow::Context;
 use axum::{
     Json,
     extract::{Path, State},
@@ -351,6 +352,8 @@ pub struct Chat {
     #[serde(default)]
     model_id: Option<String>,
     #[serde(default)]
+    verified_draft: bool,
+    #[serde(default)]
     confirm_cost: bool,
     #[serde(default)]
     revision: Option<String>,
@@ -437,11 +440,32 @@ pub async fn chat(
             )
         })?
         .unwrap_or_default();
-    let (proposed, attempt) = tokio::task::spawn_blocking(move || {
-        models::Attempt::run(cfg, &dir, |pack, client| ask_editor(pack, client, req))
-    })
-    .await
-    .map_err(|_| conflict())??;
+    let fixed = if req.verified_draft {
+        if req.model_id.is_none() {
+            return Err(conflict());
+        }
+        studio_model::verified::literal_edit(&req.message, scope.as_deref()).map_err(|e| {
+            let (code, reason) = proposal_error(e);
+            ApiError(code, reason)
+        })?
+    } else {
+        None
+    };
+    let (proposed, attempt) = if let Some(edit) = fixed {
+        (
+            edit,
+            models::Attempt {
+                model: "По описанию · локально".into(),
+                calls: 0,
+            },
+        )
+    } else {
+        tokio::task::spawn_blocking(move || {
+            models::Attempt::run(cfg, &dir, |pack, client| ask_editor(pack, client, req))
+        })
+        .await
+        .map_err(|_| conflict())??
+    };
     let current = active(&app, &id)?;
     if current.is_running() {
         return Err(conflict());
@@ -491,6 +515,8 @@ fn model_failure(_: anyhow::Error) -> ApiError {
 pub struct CreateCharacter {
     #[serde(default)]
     model_id: Option<String>,
+    #[serde(default)]
+    verified_draft: bool,
     #[serde(default)]
     confirm_cost: bool,
     #[serde(default)]
@@ -553,9 +579,33 @@ pub async fn create_character(
     }
     let cfg = models::select(&app, req.model_id.as_deref(), req.confirm_cost)?;
     let dir = app.world_dir(&id).join("pack");
+    let facts = if req.verified_draft {
+        if req.model_id.is_none() {
+            return Err(conflict());
+        }
+        match studio_model::verified::Facts::parse(context["message"].as_str().unwrap_or("")) {
+            Ok(f) => Some(f),
+            Err(e) => {
+                return Ok(Json(
+                    json!({"person":null,"reply":e.to_string(),"model":"Студия","calls":0}),
+                ));
+            }
+        }
+    } else {
+        None
+    };
+    let author = facts.clone();
     let (proposal, attempt) = tokio::task::spawn_blocking(move || {
         models::Attempt::run(cfg, &dir, |_, client| {
-            let proposal = client.create_studio_character(&context)?;
+            let mut proposal = if let Some(f) = &author {
+                client.create_studio_character(&f.prompt(&context))?
+            } else {
+                client.create_studio_character(&context)?
+            };
+            if let Some(f) = &author {
+                f.restore(&mut proposal, &context["sample"])
+                    .context("studio: factual conflict")?;
+            }
             if req.fill_missing
                 && let Some(paths) = studio_model::fill::missing(&proposal, &context["sample"])
             {
@@ -577,8 +627,11 @@ pub async fn create_character(
     state
         .query(Box::new(move |sim| {
             fresh(sim, &revision, admit, number).map_err(|e| attempt.error(e))?;
-            let card = studio_model::creation(sim, proposal, number)
+            let mut card = studio_model::creation(sim, proposal, number)
                 .map_err(|e| attempt.error(proposal_error(e)))?;
+            if let Some(f) = facts {
+                f.annotate(&mut card);
+            }
             Ok(attempt.result(card))
         }))
         .await
@@ -634,5 +687,12 @@ fn ask_editor(pack: &Pack, client: &llm::OpenAiCompat, req: Chat) -> anyhow::Res
         .iter()
         .map(|c| (&c.id, &c.districts))
         .collect();
+    if req.verified_draft
+        && let Some(path) = &req.scope
+    {
+        let card = serde_json::to_value(&req.person)?;
+        let note = card.pointer(&format!("/{}", path.replace('.', "/")));
+        return client.edit_studio_character(&json!({"scope":path, "message":req.message, "person":{"name":req.person.name,"current":note},"scene":{"locks":req.scene.as_ref().and_then(|s|s.get("locks"))}}), true);
+    }
     client.edit_studio_character(&json!({"scene":req.scene,"date":pack.start.date_string(),"jobs":jobs,"cities":cities,"fields":aiworld_core::life::SUBJECTS,"scope":req.scope,"person":req.person,"history":req.history,"message":req.message}),req.model_id.is_some())
 }

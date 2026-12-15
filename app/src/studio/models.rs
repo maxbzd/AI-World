@@ -150,6 +150,8 @@ impl Attempt {
                         "Модель не завершила ответ."
                     } else if raw.contains("network error") || raw.contains("HTTP ") {
                         "Ошибка сети или сервиса."
+                    } else if raw.contains("studio: factual conflict") {
+                        "Ответ расходится с заданными фактами. Проверьте имя, возраст, суммы и график."
                     } else if raw.contains("studio: incomplete fill") {
                         "Дозаполнение не соответствует списку пропусков."
                     } else {

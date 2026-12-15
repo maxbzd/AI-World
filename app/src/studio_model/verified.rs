@@ -1,0 +1,588 @@
+//! Optional, conservative extraction. Only recognise a small, visible language
+//! of literal facts. Never use a number just because it was the last one.
+use super::*;
+use serde_json::Map;
+
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Facts {
+    given: Map<String, Value>,
+    schedule: Option<String>,
+}
+
+const AGE: &str = "Укажите один возраст целым числом от 0 до 120, например «Возраст: 46».";
+const MONEY: &str = "Уточните суммы в гривнах: «Наличные: 5000 грн; оклад: 9000 грн». Разные валюты не складываются.";
+
+fn words(s: &str) -> String {
+    s.to_lowercase()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn age(s: &str) -> Result<u32> {
+    let raw = words(s);
+    let mut s = raw.trim_end_matches(['.', '!', ' ']);
+    // Accept a single initial command, not substrings inside narrative or negation.
+    for prefix in [
+        "поменяй ",
+        "измени ",
+        "исправь ",
+        "сделай ",
+        "поставь ",
+        "укажи ",
+    ] {
+        if let Some(t) = s.strip_prefix(prefix) {
+            s = t;
+            break;
+        }
+    }
+    for prefix in ["только ", "сейчас "] {
+        s = s.strip_prefix(prefix).unwrap_or(s);
+    }
+    for prefix in ["возраст: ", "возраст. ", "возраст ", "ей ", "ему "] {
+        if let Some(t) = s.strip_prefix(prefix) {
+            s = t;
+            break;
+        }
+    }
+    s = s.strip_prefix("на ").unwrap_or(s);
+    for suffix in [", пожалуйста", ", больше ничего не менять"] {
+        s = s.strip_suffix(suffix).unwrap_or(s);
+    }
+    let number = |t: &str| -> Result<u32> {
+        let mut value = t.trim();
+        for unit in [" лет", " год", " года"] {
+            value = value.strip_suffix(unit).unwrap_or(value);
+        }
+        ensure!(
+            !value.is_empty() && value.bytes().all(|c| c.is_ascii_digit()),
+            AGE
+        );
+        value.parse::<u32>().ok().filter(|v| *v <= 120).context(AGE)
+    };
+    for correction in [
+        ", то есть нет, ",
+        ", нет, ",
+        ". нет, поправка: ",
+        ", поправка: ",
+        ". поправка: ",
+    ] {
+        if let Some((old, new)) = s.split_once(correction) {
+            number(old)?;
+            return number(new);
+        }
+    }
+    number(s)
+}
+
+fn money(s: &str) -> Result<u64> {
+    let raw = words(s);
+    let mut input = raw.trim_end_matches('.');
+    for unit in [" гривен", " гривны", " грн", " ₴", " uah"] {
+        if let Some(value) = input.strip_suffix(unit) {
+            input = value;
+            break;
+        }
+    }
+    ensure!(
+        !input.is_empty() && input.bytes().all(|c| c.is_ascii_digit()),
+        MONEY
+    );
+    input
+        .parse::<u64>()
+        .ok()
+        .filter(|v| *v <= 10_000_000_000)
+        .context(MONEY)
+}
+
+fn name_ok(s: &str) -> bool {
+    let parts: Vec<_> = s.split_whitespace().collect();
+    (1..=4).contains(&parts.len())
+        && parts.iter().all(|word| {
+            word.chars().next().is_some_and(char::is_uppercase)
+                && word
+                    .chars()
+                    .all(|c| c.is_alphabetic() || matches!(c, '-' | '\'' | '’'))
+        })
+}
+
+fn pick(text: &str, pairs: &[(&str, &str)]) -> Option<String> {
+    let key = words(text);
+    pairs
+        .iter()
+        .find(|(s, _)| *s == key)
+        .map(|(_, id)| id.to_string())
+}
+
+fn city(text: &str) -> Option<String> {
+    pick(
+        text,
+        &[
+            ("киев", "kyiv"),
+            ("києві", "kyiv"),
+            ("киеве", "kyiv"),
+            ("львов", "lviv"),
+            ("львове", "lviv"),
+            ("берлин", "berlin"),
+            ("берлине", "berlin"),
+            ("варшава", "warsaw"),
+            ("варшаве", "warsaw"),
+            ("прага", "prague"),
+            ("праге", "prague"),
+            ("лондон", "london"),
+            ("лондоне", "london"),
+        ],
+    )
+}
+
+impl Facts {
+    fn add(&mut self, key: &str, value: Value) -> Result<()> {
+        ensure!(
+            self.given.get(key).is_none_or(|v| v == &value),
+            "Для «{key}» указаны разные значения. Оставьте одно."
+        );
+        self.given.insert(key.into(), value);
+        Ok(())
+    }
+
+    pub(crate) fn parse(message: &str) -> Result<Self> {
+        let mut f = Self::default();
+        let message = message.trim();
+        let raw = words(message);
+        let fx = ["евро", "доллар", "usd", "eur", "€", "$", "злот", "фунт"]
+            .iter()
+            .any(|x| raw.contains(x));
+        let label = "итог в гривнах";
+        ensure!(!fx || raw.contains(label), MONEY);
+        // “Марта Лис, 29 лет, ...”. Do not decide which of several people was meant.
+        if let Some((name, rest)) = message.split_once(',') {
+            let name = name.trim();
+            let start = rest.trim().split(['.', ';', '\n']).next().unwrap_or("");
+            if name_ok(name) && start.starts_with(|c: char| c.is_ascii_digit()) {
+                let phrase = if words(start).contains("нет,") {
+                    // A correction consumes one more clause; reject trailing unrelated numbers.
+                    start
+                } else {
+                    start.split(',').next().unwrap_or("")
+                };
+                f.add("name", json!(name))?;
+                f.add("age", json!(age(phrase)?))?;
+            }
+        }
+        // Full labels start a clause. Never truncate a fraction into a different amount.
+        let lines: Vec<char> = message.chars().collect();
+        ensure!(
+            !lines
+                .windows(3)
+                .any(|c| c[0].is_ascii_digit() && c[1] == '.' && c[2].is_ascii_digit()),
+            "Укажите возраст и суммы целыми числами."
+        );
+        for clause in message.split(['.', ';', '\n']) {
+            let clause = clause.trim();
+            let lower = words(clause);
+            if matches!(
+                lower.as_str(),
+                "не работает" | "временно не работает" | "без работы"
+            ) {
+                f.add("profession", Value::Null)?;
+            }
+            if let Some((_, location)) = lower
+                .split_once("живёт в ")
+                .or_else(|| lower.split_once("живет в "))
+                && let Some(id) = city(location.split(',').next().unwrap_or(""))
+            {
+                f.add("city", json!(id))?;
+            }
+            let Some((key, value)) = clause.split_once(':') else {
+                continue;
+            };
+            let key = words(key);
+            let value = value.trim();
+            match key.as_str() {
+                "имя" => {
+                    ensure!(name_ok(value), "Уточните имя одного героя.");
+                    f.add("name", json!(value))?;
+                }
+                "возраст" => f.add("age", json!(age(value)?))?,
+                "пол" => f.add(
+                    "sex",
+                    json!(
+                        pick(
+                            value,
+                            &[
+                                ("женский", "female"),
+                                ("мужской", "male"),
+                                ("female", "female"),
+                                ("male", "male")
+                            ]
+                        )
+                        .context("Уточните поле «Пол».")?
+                    ),
+                )?,
+                "наличные" | "на руках" | "итог в гривнах" => {
+                    f.add("cash", json!(money(value)?))?
+                }
+                "оклад" | "зарплата" => f.add("wage", json!(money(value)?))?,
+                "город" => {
+                    f.add("city", json!(city(value).unwrap_or_else(|| words(value))))?
+                }
+                "район" => f.add("district", json!(words(value)))?,
+                "профессия" => {
+                    ensure!(
+                        !value.is_empty() && !words(value).contains(" или "),
+                        "Уточните одну профессию."
+                    );
+                    let job = pick(
+                        value,
+                        &[
+                            ("инженер", "engineer"),
+                            ("повар", "cook"),
+                            ("учитель", "teacher"),
+                            ("медсестра", "nurse"),
+                            ("бухгалтер", "accountant"),
+                            ("курьер", "courier"),
+                            ("водитель", "driver"),
+                            ("врач", "doctor"),
+                            ("кассир", "cashier"),
+                        ],
+                    );
+                    let profession = if matches!(words(value).as_str(), "нет" | "без работы")
+                    {
+                        Value::Null
+                    } else {
+                        json!(job.as_deref().unwrap_or(value))
+                    };
+                    f.add("profession", profession)?;
+                }
+                "график" => {
+                    let s = pick(
+                        value,
+                        &[
+                            ("смены", "shifts"),
+                            ("сменный", "shifts"),
+                            ("2/2", "shifts"),
+                            ("полный день", "full_time"),
+                            ("неполный день", "part_time"),
+                            ("заказы", "freelance"),
+                            ("фриланс", "freelance"),
+                        ],
+                    )
+                    .context("График: смены, полный день, неполный день или заказы?")?;
+                    ensure!(
+                        f.schedule.as_ref().is_none_or(|t| *t == s),
+                        "Уточните один график."
+                    );
+                    f.schedule = Some(s);
+                }
+                _ => {}
+            }
+        }
+        if fx && !f.given.contains_key("cash") {
+            // Explicit UAH total after a comma, e.g., “200 евро, итог в гривнах: 8 000 грн”.
+            let target = raw.split_once("итог в гривнах:").context(MONEY)?.1;
+            ensure!(!target.contains("итог в гривнах:"), MONEY);
+            f.add("cash", json!(money(target.trim())?))?;
+        }
+        if f.given.get("profession").is_some_and(Value::is_null)
+            || f.schedule.as_deref() == Some("freelance")
+        {
+            ensure!(
+                f.given.get("wage").is_none_or(|w| *w == 0),
+                "При работе по заказам или без работы оклада нет. Уточните форму занятости."
+            );
+        }
+        ensure!(
+            !(f.schedule.is_some() && f.given.get("profession").is_some_and(Value::is_null)),
+            "Уточните, к какой работе относится график."
+        );
+        Ok(f)
+    }
+}
+
+// Optional fields are omitted from the model schema, not filled with made-up
+// biography. Strings and vectors here are empty on blank_founder().
+const OPTIONAL: &[(&str, &[&str])] = &[
+    ("appearance", &["eyes", "face", "hair", "skin"]),
+    ("daily_life", &["wardrobe"]),
+    ("history", &["education_path"]),
+    ("mind", &["learning_style"]),
+    (
+        "personality",
+        &["dreams", "fears", "humor", "quirks", "speech_style"],
+    ),
+    ("relationships", &["family_members"]),
+];
+
+impl Facts {
+    /// Strip gameside defaults from the writing prompt; the engine still
+    /// reconstructs the original strict contract and checks it in full.
+    pub(crate) fn prompt(&self, context: &Value) -> Value {
+        let mut ctx = context.clone();
+        ctx["jobs"] = json!(
+            context["jobs"]
+                .as_object()
+                .unwrap()
+                .keys()
+                .collect::<Vec<_>>()
+        );
+        ctx["fields"] = json!(
+            context["fields"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|f| &f[0])
+                .collect::<Vec<_>>()
+        );
+        if let Some(id) = self.given.get("city").and_then(Value::as_str)
+            && let Some(districts) = context["cities"].get(id)
+        {
+            ctx["cities"] = json!({id:districts});
+        }
+        let sample = &mut ctx["sample"];
+        for (block, optional) in OPTIONAL {
+            for k in *optional {
+                sample["portrait"][*block]
+                    .as_object_mut()
+                    .unwrap()
+                    .remove(*k);
+            }
+        }
+        sample["portrait"]
+            .as_object_mut()
+            .unwrap()
+            .remove("secrets");
+        fn markers(t: &mut Value) {
+            match t {
+                Value::Object(map) => {
+                    for child in map.values_mut() {
+                        markers(child);
+                    }
+                }
+                Value::Bool(_) => *t = json!(false),
+                Value::Number(_) => *t = json!(0),
+                Value::String(_) => *t = json!(""),
+                Value::Array(_) => *t = json!([""]),
+                _ => {}
+            }
+        }
+        markers(sample);
+        sample["sex"] = json!("female|male");
+        sample["lifestyle"] = json!("budget|standard|premium");
+        sample["languages"] = json!({"ru":1});
+        for key in self.given.keys() {
+            sample.as_object_mut().unwrap().remove(key);
+        }
+        if self.given.get("profession").is_some_and(Value::is_null)
+            || self.schedule.as_deref() == Some("freelance")
+        {
+            sample.as_object_mut().unwrap().remove("wage");
+        }
+        if let Some(title) = self.given.get("profession").and_then(Value::as_str)
+            && context["jobs"].get(title).is_none()
+        {
+            sample["occupation"] = json!({"field":"", "schedule": self.schedule.as_deref().unwrap_or("full_time|part_time|shifts|freelance")});
+        }
+        ctx["fixed"] = json!(self.given);
+        ctx["schedule"] = json!(self.schedule);
+        ctx["instructions"] = json!(
+            "fixed и schedule заданы игроком. Игра добавит fixed. Верни person по sample: только ключи этой формы, типы буквально; строки заполни, в списках нужны конкретные детали на русском. Для свободного занятия обязательно occupation с одним полем field из fields и графиком schedule. Не превращай обычную работу, семью и увлечения в бизнес или публичность. В biography не менее 160 знаков; essence от первого лица не короче 50 знаков; headline, style, summary, childhood, home минимум по 4 слова. Придумай мотив и живую деталь, не переписывай описание."
+        );
+        ctx
+    }
+
+    /// Never silently overwrite an explicit contradiction. Restore optional
+    /// layout and literal anchors *before* looking for structurally absent paths.
+    pub(crate) fn restore(&self, proposal: &mut Value, shape: &Value) -> Result<()> {
+        let Some(card) = proposal.get_mut("person").and_then(Value::as_object_mut) else {
+            return Ok(());
+        };
+        for (key, given) in &self.given {
+            let agrees = card.get(key).is_none_or(|v| {
+                v == given || (v.is_number() && given.is_number() && v.as_f64() == given.as_f64())
+            });
+            ensure!(
+                agrees,
+                "Модель изменила заданное поле «{key}». Проверьте описание."
+            );
+            card.insert(key.clone(), given.clone());
+        }
+        if let Some(schedule) = &self.schedule {
+            let job = card
+                .get_mut("occupation")
+                .and_then(Value::as_object_mut)
+                .context("Для заданного графика нужно свободное название и рабочий навык.")?;
+            ensure!(
+                job.get("schedule").is_none_or(|s| s == schedule),
+                "Модель изменила график."
+            );
+            job.insert("schedule".into(), json!(schedule));
+        }
+        if card.get("profession").is_some_and(Value::is_null)
+            || card
+                .get("occupation")
+                .is_some_and(|v| v["schedule"] == "freelance")
+        {
+            card.entry("wage").or_insert(json!(0));
+        }
+        if let Some(p) = card.get_mut("portrait").and_then(Value::as_object_mut) {
+            p.entry("secrets").or_insert(json!([]));
+            for (group, keys) in OPTIONAL {
+                if let Some(fields) = p.get_mut(*group).and_then(Value::as_object_mut) {
+                    for key in *keys {
+                        let v = &shape["portrait"][*group][*key];
+                        if v == "" || v.as_array().is_some_and(Vec::is_empty) {
+                            fields.entry(*key).or_insert_with(|| v.clone());
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) fn annotate(&self, result: &mut Value) {
+        let mut given: Vec<&str> = self.given.keys().map(String::as_str).collect();
+        if self.schedule.is_some() {
+            given.push("occupation.schedule");
+        }
+        result["facts"] = json!(given);
+    }
+}
+
+pub(crate) fn literal_edit(message: &str, scope: Option<&str>) -> Result<Option<Value>> {
+    let lower = words(message);
+    let input = message.trim().trim_end_matches(['.', '!']).trim();
+    let normalized = words(input);
+    let typed = scope.or_else(|| {
+        (lower.contains("только возраст") || lower.starts_with("возраст:")).then_some("age")
+    });
+    let Some(path) = typed else { return Ok(None) };
+    let requested = match path {
+        "age" => json!(age(message)?),
+        "cash" | "wage" => {
+            let (prefixes, suffixes): (&[&str], &[&str]) = if path == "cash" {
+                (
+                    &[
+                        "наличные: ",
+                        "на руках должно быть ",
+                        "укажи сумму на руках ",
+                        "на руках: ",
+                    ],
+                    &[" в поле наличных"],
+                )
+            } else {
+                (
+                    &[
+                        "оклад: ",
+                        "зарплата: ",
+                        "поставь месячную зарплату ",
+                        "укажи оклад ",
+                    ],
+                    &[],
+                )
+            };
+            let value = prefixes
+                .iter()
+                .find_map(|p| normalized.strip_prefix(p))
+                .or_else(|| {
+                    suffixes
+                        .iter()
+                        .find_map(|s| normalized.strip_prefix("внеси ")?.strip_suffix(s))
+                })
+                .unwrap_or(&normalized);
+            json!(money(value)?)
+        }
+        "name" => {
+            let new = input
+                .strip_prefix("Имя: ")
+                .or_else(|| input.strip_prefix("имя: "))
+                .or_else(|| input.strip_prefix("Пусть её зовут "))
+                .or_else(|| input.strip_prefix("Пусть его зовут "))
+                .or_else(|| input.strip_prefix("Переименуй в «")?.strip_suffix('»'))
+                .unwrap_or(input);
+            ensure!(name_ok(new), "Укажите одно имя в формате «Имя: Вера Лис».");
+            json!(new)
+        }
+        "portrait.appearance.height_cm" => {
+            let h = normalized.strip_prefix("рост: ").unwrap_or(&normalized);
+            let h = h.strip_suffix(" см").unwrap_or(h);
+            let n = h
+                .parse::<u32>()
+                .ok()
+                .filter(|v| (40..=272).contains(v))
+                .context("Укажите рост в см от 40 до 272.")?;
+            json!(n)
+        }
+        _ => return Ok(None),
+    };
+    Ok(Some(
+        json!({"reply":"Значение из вашего описания. Проверьте перед применением.","changes":{(path):requested}}),
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn one_age_only() {
+        for s in [
+            "36, нет, 46",
+            "Только возраст. 36, то есть нет, 46 лет.",
+            "Ей 36 лет. Нет, поправка: 46.",
+        ] {
+            assert_eq!(age(s).unwrap(), 46);
+        }
+        for s in [
+            "36, 46",
+            "36 или 46",
+            "36.5",
+            "-1",
+            "121",
+            "ей 36, брату 46",
+            "не ставь 46",
+            "46, оклад 3000",
+        ] {
+            assert!(age(s).is_err(), "{s}");
+        }
+    }
+
+    #[test]
+    fn contradictory_inputs() {
+        for s in [
+            "Имя: Ира; имя: Марта",
+            "Возраст: 32; возраст: 36",
+            "Ира, 32 или 36 лет.",
+            "Наличные: 50 евро и 400 грн.",
+            "Оклад: 5000. График: заказы",
+            "Наличные: 7.90 грн",
+        ] {
+            assert!(Facts::parse(s).is_err(), "{s}");
+        }
+    }
+
+    #[test]
+    fn typed_literal_edits() {
+        for (scope, msg, expected) in [
+            ("cash", "Наличные: 3200 грн", json!(3200)),
+            ("name", "Имя: Мира Свет", json!("Мира Свет")),
+            ("age", "Только возраст: 46", json!(46)),
+        ] {
+            let edit = literal_edit(msg, Some(scope)).unwrap().unwrap();
+            assert_eq!(edit["changes"], json!({(scope):expected}));
+        }
+        assert!(literal_edit("Оклад: 7000", Some("cash")).is_err());
+        assert!(literal_edit("Сделай имя короче", Some("name")).is_err());
+    }
+
+    #[test]
+    fn fixed_is_not_an_override() {
+        let f = Facts::parse("Вера Лис, 32 года. Наличные: 200 грн.").unwrap();
+        let mut v = json!({"person":{"name":"Вера Лин","age":32}});
+        assert!(f.restore(&mut v, &json!({})).is_err());
+        let mut v = json!({"person":{"age":32,"cash":200.0}});
+        f.restore(&mut v, &json!({})).unwrap();
+        assert_eq!(v["person"]["name"], "Вера Лис");
+        assert_eq!(v["person"]["cash"], 200);
+    }
+}
