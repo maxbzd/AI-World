@@ -7,6 +7,7 @@ import sys
 from engine import Bridge, HERE
 from experiment import World, run
 from planner import FEE, MODES, parse
+from scheduling import Announcement, Conditions, POLICIES
 from study import evaluate, examples, language, native
 
 
@@ -26,6 +27,10 @@ def arguments():
     one.add_argument("--cash", type=int, default=FEE)
     one.add_argument("--allow-fee", action="store_true", help="разрешение в тестовой фикстуре")
     one.add_argument("--trace", action="store_true")
+    one.add_argument("--scheduling", choices=POLICIES, help="вариант повторного исследования")
+    one.add_argument("--opens", nargs=2, type=int, help="скрытые окна двух партнёров")
+    one.add_argument("--reports", nargs=2, type=int, help="сообщённые окна двух партнёров")
+    one.add_argument("--expires", type=int, default=None, help="срок действия сообщения (не включая)")
     return p.parse_args()
 
 
@@ -39,9 +44,18 @@ def main():
                 if not labels:
                     return dict(outcome="stopped", reason="not_understood", steps=0)
                 goal = dict(needs=labels, windows=args.windows)
+            if args.scheduling is None and any(x is not None for x in
+                                                (args.opens, args.reports, args.expires)):
+                raise ValueError("scheduler fixture option requires --scheduling")
+            context = None
+            if args.scheduling:
+                reports = tuple(Announcement(peer, slot, 8 if args.expires is None else args.expires)
+                                for peer, slot in enumerate(args.reports or (), 2))
+                context = Conditions(tuple(args.opens or (0, 0)), reports)
             return run(bridge, goal, World(28028, cash=args.cash, approved=args.allow_fee,
                                           replies=(args.first, args.second)),
-                       mode=args.mode, include_log=args.trace)
+                       mode=args.mode, include_log=args.trace,
+                       policy=POLICIES.get(args.scheduling), conditions=context)
         if args.cmd == "demo":
             return examples(bridge)
         if args.cmd == "dev":

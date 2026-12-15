@@ -20,9 +20,10 @@ def actions(origin, records, now, errors):
         event = row["event"]
         batch = event["actions"]
         kinds = [a["primitive"]["kind"] for a in batch]
-        independent = (set(kinds) <= {"collaborate", "message", "spend_time"}
+        independent = (set(kinds) <= {"collaborate", "message", "post", "spend_time"}
                        and len(kinds) == len(set(kinds)))
         if (seq != expected or not last_time < stamp <= now
+                or any(not 0 <= a["minutes"] <= 60 for a in batch)
                 or event["type"] != "action_resolved" or not 1 <= len(batch) <= 4
                 or (len(batch) > 1 and not independent)
                 or sum(a["minutes"] for a in batch) > 60):

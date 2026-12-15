@@ -78,8 +78,15 @@ fn snapshot(s: &Sim) -> Value {
     }).collect();
     let projects: Vec<_> = w.projects.for_member(1).collect();
     let inbox = w.residents[&4].threads.get(&1).and_then(|t| t.last());
+    let owner_inbox = [2, 3]
+        .into_iter()
+        .filter_map(|peer| {
+            w.residents[&1].threads.get(&peer).and_then(|t| t.last()).map(|m| (peer, m))
+        })
+        .collect::<std::collections::BTreeMap<_, _>>();
     json!({
         "cash": cash,
+        "owner_inbox": owner_inbox,
         "available": available,
         "known": w.residents[&1].relations.keys().copied().collect::<Vec<_>>(),
         "energy": w.residents[&1].body.energy,
