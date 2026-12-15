@@ -43,12 +43,34 @@ def compare(original, guard, seed, size, split=False):
         return data
 
 
+def separate_work_extra(db, data):
+    """Same amount twice to the same person on one day is NOT a duplicate wage."""
+    with closing(sqlite3.connect(db)) as c:
+        records = c.execute(
+            "SELECT seq,t,payload FROM events WHERE kind='action_resolved' "
+            "AND subject=8 AND t>=44640 AND t<46080 ORDER BY seq"
+        ).fetchall()
+    hits = []
+    for seq, tick, raw in records:
+        item = json.loads(raw)
+        for step in item['actions']:
+            if step['ok'] and step['primitive'].get('activity') == 'work_extra':
+                amounts = [d['amount'] for who, d in step['effects']
+                           if who == 8 and d['type'] == 'cash']
+                hits.append((seq, tick, step['minutes'], amounts))
+    require(hits == [(732, 44820, 240, [8830]), (752, 45614, 240, [8830])], 'two extra shifts')
+    regular = [(w['seq'], w['net']) for w in data['wages']
+               if w['person'] == 8 and w['at'].startswith('2019-02')]
+    require(regular == [(800, 294459)], 'extra work is not a second monthly salary')
+
+
 def corruption(original, guard):
     with tempfile.TemporaryDirectory(prefix='pay52-red-') as d:
         src = Path(d) / 'valid.db'
         data = execute(original, 'new', src, 43011, 24, 40)
         hits = [p for p in data['wages'] if p['person'] == 14]
         require([(x['seq'], x['net']) for x in hits] == [(694, 1301070), (806, 2082722)], '42')
+        separate_work_extra(src, data)
         digest = data['digest']
         require(execute(guard, 'reopen', src)['digest'] == digest, 'legitimate pair rejected')
         red = []
