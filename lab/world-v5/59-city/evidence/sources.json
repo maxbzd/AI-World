@@ -17,6 +17,12 @@
     "timeline": 431,
     "timeline_timed": 0,
     "projected_timed": 320,
-    "linked_district": 2
+    "linked_district": [
+      501,
+      1422
+    ],
+    "city_only": [
+      522
+    ]
   }
 }

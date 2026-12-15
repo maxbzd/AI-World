@@ -6,7 +6,7 @@ from statistics import median, quantiles
 import sys
 
 from playwright.sync_api import sync_playwright
-from desktop import desktop
+from desktop import ROOT, desktop
 
 HERE = Path(__file__).resolve().parent
 CASES = [('kyiv', 17, '2019-02-07'), ('warsaw', 34, '2019-01-08')]
@@ -69,10 +69,10 @@ def session(browser, base, city, motion='reduce'):
     return page, frame, errors
 
 
-def run(exe, output, phase):
+def run(exe, output, phase, root=ROOT):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    with desktop(exe) as (base, call), sync_playwright() as p, browser_for(p) as browser:
+    with desktop(exe,root=Path(root).resolve()) as (base, call), sync_playwright() as p, browser_for(p) as browser:
         world = call('/api/world')
         events = call('/api/events?after=0&limit=5000')['events']
         result = dict(phase=phase, engine=browser.version, digest=world['digest'], events=len(events), cases={})
