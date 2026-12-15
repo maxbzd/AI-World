@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from copy import deepcopy
 from dataclasses import dataclass
 import json
+import math
 import re
 from pathlib import Path
 
@@ -151,9 +152,12 @@ class Audit:
         self.cards = {}
         self.created = {}
         self.uses = set()
+        self.deceased = set()
         self.examples = {}
 
     def close(self, step):
+        require(step.who not in self.deceased, "duplicate death")
+        self.deceased.add(step.who)
         self.count["deaths"] += 1
         for job in self.deals.values():
             if (step.who in (job.worker, job.buyer) and not job.paid and not job.cancelled
@@ -213,6 +217,18 @@ class Audit:
                     and (who, key) not in self.uses and record == {"Use": {"id": key}}
                     and step.action["minutes"] == 60
                     and step.cash == (sorted(cash) if fee else []), "bad adoption")
+            lessons = [(i, e["record"]["entry"]) for i, e in step.effects
+                       if e["type"] == "life" and e["record"]["change"] == "session"]
+            require(len(lessons) == 1 and lessons[0][0] == who, "experience missing")
+            entry = lessons[0][1]
+            change = entry["change"]
+            require(entry["at"] == at.minute and entry["subject"] == source["field"]
+                    and entry["activity"] == "experience" and entry["minutes"] == 60
+                    and math.isfinite(change), "wrong experience")
+            require(who not in self.deceased and (not fee or not self.deceased.intersection(authors)),
+                    "inactive party to use")
+            self.count["use_no_gain"] += change <= 0
+            self.count["paid_use_no_gain"] += change <= 0 and fee > 0
             self.uses.add((who, key))
             self.count["uses"] += 1
             self.count["paid_uses"] += fee > 0
@@ -232,6 +248,7 @@ class Audit:
             if other:
                 self.examples.setdefault("different_topic", dict(
                     actor=who, author=source["owner"], own=other[0], source=key,
+                    source_field_change=change, fee_minor=fee,
                     seq=[self.created[other[0]].seq, self.created[key].seq, at.seq]))
             return
 
@@ -256,7 +273,8 @@ class Audit:
                      "client_min", "worker_min", "clock_consistent", "receipts_minor",
                      "offer_after_topic", "offer_linked_need", "preexisting_job", "third_party",
                      "unpaid_worker_min", "uses", "paid_uses", "use_fees_minor",
-                     "own_active_at_use", "own_before_source", "proposals", "paid_late_delivery", "paid_late_review",
+                     "own_active_at_use", "own_before_source", "proposals",
+                     "use_no_gain", "paid_use_no_gain", "paid_late_delivery", "paid_late_review",
                      "paid_within_both", "repeat_same_text", "deaths", "unpaid_offered", "unpaid_expired", "unpaid_working",
                      "unpaid_cancelled", "unpaid_delivered", "unpaid_bereaved", "repeat_offer",
                      "repeat_paid", "cancel_by_client", "cancel_by_worker", "different_job",

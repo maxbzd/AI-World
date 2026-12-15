@@ -186,3 +186,59 @@ class Ledger(unittest.TestCase):
                 crosscheck(db, x)
         finally:
             db.close()
+
+
+class Initiative(unittest.TestCase):
+    @staticmethod
+    def sample():
+        def idea(seq, who, incoming, card, effects=None, minutes=30):
+            return Step(Point(seq, 0, seq*10), who, {
+                "primitive": {"kind": "initiative", "action": incoming},
+                "effects": [(who, dict(type="initiative", record=card)), *(effects or [])],
+                "ok": True, "minutes": minutes})
+
+        def start(seq, who, field):
+            return dict(id=seq, owner=who, field=field, need="нужно: " + field,
+                        created=seq*10, partner=None, owner_work=False, stage="draft")
+
+        def propose(card):
+            return idea(card["id"], card["owner"],
+                        dict(op="propose", field=card["field"], need=card["need"]),
+                        {"Save": {"card": card}})
+
+        own, source = start(1, 1, "photo"), start(2, 2, "transport")
+        ready = dict(source, stage="published", partner=3, fee_uah=15, owner_work=True)
+        entry = dict(activity="experience", minutes=60, at=40, subject="transport", change=0)
+        return [propose(own), propose(source),
+                idea(3, 2, dict(op="publish", id=2), {"Save": {"card": ready}}),
+                idea(4, 1, dict(op="adopt", id=2), {"Use": {"id": 2}}, [
+                    (1, dict(type="cash", amount=-1500)),
+                    (2, dict(type="cash", amount=750)), (3, dict(type="cash", amount=750)),
+                    (1, dict(type="life", record={"change": "session", "entry": entry})),
+                ], 60)]
+
+    def test_purchase_is_not_proof_of_learning(self):
+        c = audit(self.sample())["count"]
+        self.assertEqual((c["different_topic"], c["paid_uses"], c["paid_use_no_gain"]), (1, 1, 1))
+        self.assertEqual(c["pay"], 0)
+
+    def test_late_goal_does_not_count(self):
+        history = self.sample()
+        history[0].point = Point(1, 0, 25)
+        history[0].effects[0][1]["record"]["Save"]["card"]["created"] = 25
+        self.assertEqual(audit(history)["count"]["different_topic"], 0)
+
+    def test_no_duplicate_claims_or_missing_coauthor(self):
+        for mutate in (
+            lambda x: x.append(x[-1]),
+            lambda x: x[-1].effects.pop(3),
+            lambda x: x[-1].effects.pop(),
+            lambda x: x[-1].effects[-1][1]["record"]["entry"].update(subject="photo"),
+            lambda x: x.insert(-1, Death(Point(3, 1, 35), 3)),
+            lambda x: x[-1].effects[0][1]["record"]["Use"].update(id=1),
+            lambda x: x[2].effects[0][1]["record"]["Save"]["card"].update(owner=7),
+        ):
+            steps = self.sample()
+            mutate(steps)
+            with self.assertRaises(ValueError):
+                audit(steps)
