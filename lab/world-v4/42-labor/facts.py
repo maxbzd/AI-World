@@ -1,5 +1,6 @@
 """Evidence from native Studio, not outcomes of the hypothetical employment desk."""
 from collections import Counter, defaultdict
+from datetime import date, timedelta
 
 
 def require(condition, why):
@@ -20,6 +21,12 @@ def role(p):
     if p["title"] and p["wage"] > 0:
         return "outside_proxy"
     return "unknown"
+
+
+def recent_seekers(x):
+    today = date(2019, 1, 1) + timedelta(days=x["day"])
+    return {rid for day, rid, action, *_ in x["audit"]["log"]
+            if action == "search" and 0 <= (today - date.fromisoformat(day)).days < 28}
 
 
 def facts(x):
@@ -58,6 +65,7 @@ def facts(x):
     seekers = {r[1] for r in rows if r[2] == "search"}
     eligible = {i for i, p in people.items() if p["age"] >= 18 and p["available"]}
     statuses = {i for i, p in people.items() if role(p) in ("unknown", "jobless_label")}
+    recent = recent_seekers(x)
     targets = sum(max(0, f["target"] - len(f["staff"])) for f in x["firms"])
     return dict(
         living=len(people), named=sums["named"], outside=sums["outside_proxy"],
@@ -72,6 +80,10 @@ def facts(x):
         searches=kinds["search"], eligible=len(eligible), no_search_observed=len(eligible - seekers),
         no_position_search_seen=len(eligible & statuses & seekers),
         no_position_no_search_seen=len((eligible & statuses) - seekers),
+        no_position_recent=len(eligible & statuses & recent),
+        no_position_no_recent=len((eligible & statuses) - recent),
+        explicit_no_market=len({i for i, p in people.items()
+                                if role(p) == "transfer_status" and i not in recent | owners}),
         shifts=sum(p["schedule"] == "shifts" for p in people.values()),
         part_time=sum(p["schedule"] == "part_time" for p in people.values()),
         opened=kinds["found"], closed=kinds["closed"], active=len(x["firms"]),
@@ -86,6 +98,7 @@ def facts(x):
                                 for f in x["firms"]) for p in people.values()),
         cross_city=sum(people[int(i)]["city"] != f["city"]
                        for f in x["firms"] for i in f["staff"]),
+        residual_kop=x["audit"].get("rounding", 0),
         custom=sum(r["custom"] for r in people.values()),
     )
 

@@ -3,7 +3,7 @@ from collections import Counter
 from dataclasses import dataclass
 from hashlib import blake2b
 from book import Book
-from facts import require, role
+from facts import require, role, recent_seekers
 
 
 def draw(seed, *keys):
@@ -29,7 +29,7 @@ class Contract:
     travel: int
     limit: int
     lessons: int
-    paid_products: int = 0
+    bottlenecks: int = 0
     specialist: bool = False
 
 
@@ -56,9 +56,12 @@ def restaurants(x, count):
 
 def candidates(x):
     owners = {f["owner"] for f in x["firms"]}
+    recent = recent_seekers(x)
     return {p["id"]: p for p in x["residents"]
             if p["id"] not in owners and p["available"] and p["age"] >= 18 and not p["student"]
-            and role(p) in {"jobless_label", "unknown", "outside_proxy"}}
+            and (role(p) == "outside_proxy" or
+                 (role(p) in {"jobless_label", "unknown"} and p["id"] in recent
+                  and p["wage"] == 0))}
 
 
 def hours(p):
@@ -159,7 +162,7 @@ def market(x, variant, desks=None, weeks=12, new_trade=True, trace=None):
                     continue
                 premium = min(30, 10 * (vacant_for[k] // 2)) if variant == "B" else 0
                 gross = (d.base * (100 + premium) + 200) // 400
-                if book.cash[fid] < reserve + 12 * gross + trainer_fee:
+                if book.cash[fid] < reserve + 12 * gross + (2*trainer_fee if variant == "C" else 0):
                     stats["budget"] += 1
                     continue
                 options = []
@@ -198,6 +201,7 @@ def market(x, variant, desks=None, weeks=12, new_trade=True, trace=None):
 
             book.move(week, fid, "costs", fixed, "fixed")
             supplied = 0
+            delivered = []
             for k in slots:
                 if k not in occupied:
                     vacant_for[k] += 1
@@ -220,21 +224,26 @@ def market(x, variant, desks=None, weeks=12, new_trade=True, trace=None):
                 # delivered weeks, with both operations; a title is not evidence.
                 qualifies = (d.field == "engineering" and fit(p, d) >= 38
                              and p["skills"]["evidence"] >= 32)
-                if new_trade and qualifies and not c.specialist and c.paid_products >= 2:
+                if new_trade and qualifies and not c.specialist and c.bottlenecks >= 2:
                     c.specialist = True
                     special.add(c.worker)
                     record(week, "quality_role", k, c.worker)
                 capacity = 7 if learning else (12 if c.specialist else 10)
                 units = min(capacity, demand - supplied)
                 if units and not learning:
-                    c.paid_products += 1
+                    delivered.append(c)
                 supplied += units
                 record(week, "work", k, c.worker, units, learning)
+            # Only a genuinely unserved queue after *all* colleagues worked counts.
+            if demand > supplied:
+                for c in delivered:
+                    c.bottlenecks += 1
             # A paid trainer and downtime are costs even on an otherwise busy week.
             receipts = supplied * d.base * 45 // 1000
             book.move(week, "buyers", fid, receipts, "sales")
             book.move(week, fid, "costs", receipts // 5, "materials")
             stats["served"] += supplied
+        stats["lost_weeks"] += len(ordinary - book.jobs.keys())
         for rid, (payer, _) in book.jobs.items():
             if payer == "outside":
                 work = hours(people[rid])
@@ -243,6 +252,9 @@ def market(x, variant, desks=None, weeks=12, new_trade=True, trace=None):
         require(len(occupied) == sum(p != "outside" for p, _ in book.jobs.values()),
                 "job count mismatch")
     net, minutes = book.audit()
+    payroll = [e for e in book.journal if e[1] == "pay" and e[3] != "outside"]
+    require(len(payroll) == stats["filled"], "payroll and shifts disagree")
+    require(sum(row[7] for row in payroll) == stats["trainee_minutes"], "training minutes")
     require(stats["vacant"] + stats["filled"] == len(seats)*weeks, "lost seat")
     require(0 <= stats["served"] <= stats["demand"], "unearned sales")
     require(not (hired & {f["owner"] for f in x["firms"]}), "owner in candidate pool")
@@ -253,6 +265,9 @@ def market(x, variant, desks=None, weeks=12, new_trade=True, trace=None):
         "seats": len(seats), "desks": len(desks), "ordinary": len(ordinary),
         "lost": len(ordinary - book.jobs.keys()), "special": len(special),
         "trained": len(ever_trained), "net": net, "minutes": minutes,
-        "fired_people": len(exits), "receipts": len(book.time),
+        "exit_people": len(exits), "receipts": len(book.time), "lost_weeks": stats["lost_weeks"],
+        "desk_net": sum(e[5] for e in payroll), "desk_minutes": sum(sum(e[6:9]) for e in payroll),
+        "desk_gross": sum(e[4] for e in payroll), "mentoring": book.cash["training"],
+        "desk_costs": book.cash["costs"], "sales": book.start["buyers"] - book.cash["buyers"],
         "transactions": len(book.journal)}
 
