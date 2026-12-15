@@ -130,6 +130,18 @@ class Observer(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 news_sources(bad, PREFIX)
 
+    def test_failed_screenshot_keeps_original_failure(self):
+        page = Mock()
+        page.is_closed.return_value = False
+        page.screenshot.side_effect = RuntimeError("renderer gone")
+        with TemporaryDirectory() as tmp:
+            record = Record(Path(tmp))
+            with redirect_stdout(io.StringIO()):
+                record.verdict("original", False)
+            run.failure_shot(page, record, "failure.jpg")
+            self.assertEqual(record.results["steps"][0]["status"], FAIL)
+            self.assertIn("renderer gone", record.results["capture_errors"][0]["error"])
+
     def test_windows_guard(self):
         args = SimpleNamespace(windows_package=["digest", "digest"])
         with TemporaryDirectory() as tmp, patch("run.subprocess.run") as install:

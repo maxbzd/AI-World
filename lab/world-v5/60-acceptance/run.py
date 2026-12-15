@@ -69,6 +69,17 @@ def identify(app, args, record):
             row["assets"][name] = sha256(served).hexdigest()
 
 
+def failure_shot(page, record, name):
+    """A crashed renderer cannot take a screenshot. Keep the original failure."""
+    try:
+        if not page.is_closed():
+            page.screenshot(path=record.out / name, quality=70, timeout=5000)
+    except Exception as exc:
+        record.results.setdefault("capture_errors", []).append(
+            {"file": name, "error": f"{type(exc).__name__}: {str(exc)[:200]}"})
+        record.flush()
+
+
 def play(args, record, path):
     try:
         from playwright.sync_api import sync_playwright, Error as BrowserError
@@ -141,8 +152,7 @@ def play(args, record, path):
                             getattr(player, label)(k)
                     except Exception:
                         # Every failed step is already red. Try the other fresh copies.
-                        if not player.page.is_closed():
-                            player.page.screenshot(path=record.out / f"failure-{label}.jpg", quality=70)
+                        failure_shot(player.page, record, f"failure-{label}.jpg")
                     finally:
                         player.page.close()
                         app.close()
@@ -162,8 +172,8 @@ def play(args, record, path):
                     player.page.close()
                     app.close()
         except Exception:
-            if "player" in locals() and not player.page.is_closed():
-                player.page.screenshot(path=record.out / "failure.jpg", quality=70)
+            if "player" in locals():
+                failure_shot(player.page, record, "failure.jpg")
             raise
         finally:
             browser.close()
