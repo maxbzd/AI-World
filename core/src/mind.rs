@@ -169,6 +169,9 @@ pub struct FundingView {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct DecisionOptions {
+    /// Offline preference, not a hard restriction on a person's decisions.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub protects_evenings: bool,
     pub can_ask_raise: bool,
     pub can_buy_home: bool,
     pub can_borrow_30k: bool,

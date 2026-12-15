@@ -303,6 +303,10 @@ fn level3(x: f32) -> usize {
 /// A complete portrait made by rules, from tables of Russian descriptions. Deterministic, and
 /// good enough to test the whole pipeline; a model writes far better.
 pub fn rule_based(req: &CharacterRequest) -> Portrait {
+    for_occupation(req, None)
+}
+
+pub(crate) fn for_occupation(req: &CharacterRequest, occupation: Option<&Occupation>) -> Portrait {
     let mut rng = Rng::keyed(fnv1a(req.name.as_bytes()), &[
         0xC457, req.id as u64, u64::from(req.age),
         fnv1a(req.city.as_bytes()), fnv1a(req.district.as_bytes()),
@@ -386,6 +390,19 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
             "договаривается с друзьями о совместном ужине",
         ]),
     };
+    let field = occupation.map(|job| job.field.as_str())
+        .unwrap_or_else(|| crate::life::profession_field(track.unwrap_or_default()));
+    let personal: &[&str] = match field {
+        "photo" => &["обновить подборку пробных кадров", "сравнить два варианта света на съёмке"],
+        "dance" => &["отработать повороты без спешки", "выделить время на новую связку движений"],
+        "music" | "singing" => &["разобрать сложный фрагмент на репетиции", "записать две версии одной мелодии"],
+        "acting" => &["выбрать сцену для следующей пробы", "найти партнёра для разбора диалога"],
+        "writing" | "journalism" => &["набросать вопросы для разговора о районе", "проверить факты для короткой заметки"],
+        "video" => &["подготовить звук к следующему эфиру", "научиться быстрее монтировать короткие видео"],
+        "electronics" | "testing" | "mechanics" => &["убрать лишний этап при проверке образца", "научиться замечать брак с первого раза"],
+        "retail" => &["разобрать причины расхождений в конце смены", "придумать, как объяснять правила возврата проще"],
+        _ => &[],
+    };
     let near_goal = match req.age {
         0..=6 => "научиться самостоятельно собирать любимую игру",
         7..=17 => pick(&mut rng, &["выбрать занятие после уроков", "вместе с другом сделать вещь для школьной выставки", "съездить в библиотеку и выбрать книгу самостоятельно"]),
@@ -394,6 +411,8 @@ pub fn rule_based(req: &CharacterRequest) -> Portrait {
         _ if !employed => pick(&mut rng, &["посчитать, на сколько хватит запаса", "собрать первые примеры своей работы для заказчика", "попросить человека из знакомых рассказать о своей работе"]),
         _ if rhythm == crate::vocation::QUIET => pick(&mut rng, &["оставить выходной свободным", "договориться с коллегами об обмене сменами", "заканчивать работу вовремя и не пропускать ужин"]),
         _ if rhythm == crate::vocation::FAMILY => pick(&mut rng, &["разделить домашние дела с близкими", "ввести в привычку воскресные прогулки всей семьёй", "записать рецепт из семейной тетради"]),
+        _ if hobby == crate::vocation::CHANNEL && rng.chance(0.65) => "собрать короткий выпуск личного канала о районе",
+        _ if !personal.is_empty() && rng.chance(0.58) => pick(&mut rng, personal),
         _ if rhythm == crate::vocation::CRAFT => pick(&mut rng, &["попросить коллегу разобрать трудный случай", "спокойно освоить один новый приём", "проверить, сколько времени отнимают переделки"]),
         _ => pick(&mut rng, &[
             "закрыть одну рабочую задачу без сверхурочных", "договориться о предсказуемом графике",

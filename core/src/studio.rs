@@ -574,7 +574,7 @@ impl Sim {
             brief: crate::casting::CastBrief::Realistic,
             about: String::new(),
         };
-        person.portrait = crate::casting::rule_based(&req);
+        person.portrait = crate::casting::for_occupation(&req, person.occupation.as_ref());
         person.body.appearance = person.portrait.appearance.attractiveness;
         person
     }

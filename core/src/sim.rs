@@ -487,7 +487,7 @@ impl Sim {
                 about: String::new(),
             };
             let name = r.name.clone();
-            let portrait = if offline { crate::casting::rule_based(&req) } else { self.brain.create_character(&self.store, &req)? };
+            let portrait = if offline { crate::casting::for_occupation(&req, r.occupation.as_ref()) } else { self.brain.create_character(&self.store, &req)? };
             let t = self.world.now;
             self.store.begin()?;
             self.emit(t, Event::Portrait { id, portrait, initial_skill: None })?;
@@ -843,6 +843,7 @@ impl Sim {
         let income = crate::bank::net_income(me, self.pack.world.demographics.net_wage_ratio, self.pack.inflation_at(t));
         let payment = crate::bank::annuity(3_000_000, crate::bank::CONSUMER_APR, 12);
         view.options = Some(crate::mind::DecisionOptions {
+            protects_evenings: crate::vocation::protect_evenings(me),
             can_ask_raise: crate::judge::raise_block(me, t).is_none() && me.wage_minor < crate::judge::wage_cap(&self.pack, me),
             can_buy_home: !me.owns_home && me.city == self.pack.world.home_city && self.pack.district(&me.district).is_some(),
             can_borrow_30k: crate::bank::refusal(me, t, income, payment, 0.4).is_none(),

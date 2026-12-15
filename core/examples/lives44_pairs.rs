@@ -172,7 +172,7 @@ fn one(path: &Path, seed: u64, arm: usize) -> Result<(u64, Value)> {
     let mut optional = 0;
     let mut decisions = Vec::new();
     let mut history = vec![];
-    let mut refused = 0;
+    let mut refused = vec![];
     let mut records = 0;
     let mut attempts = [0u32; 3];
     let mut work = 0;
@@ -197,7 +197,7 @@ fn one(path: &Path, seed: u64, arm: usize) -> Result<(u64, Value)> {
             for a in actions {
                 minutes += a.minutes;
                 if !a.ok {
-                    refused += 1;
+                    refused.push(a.note.clone());
                 }
                 for (_, d) in a.effects {
                     if let Delta::Life { record } = d
@@ -228,14 +228,54 @@ fn one(path: &Path, seed: u64, arm: usize) -> Result<(u64, Value)> {
         r.life.earned_wages <= 1_400_000,
         "unexpected primary payment"
     );
-    let out = json!({"seed":seed,"arm":arm,"initial":initial,"last":r.profession,"history":history,"attempts":attempts,"decisions":decisions,"refused_commands":refused,"shift_minutes":work,"action_minutes":minutes,"vocation_minutes":optional,"primary_net_uah":r.life.earned_wages as f64/100.,"creator_uah":r.life.earned_creator as f64/100.,"final_cash_uah":r.cash_minor as f64/100.,"events":records,"continuous_ms":run_ms,"with_reload_ms":split_ms,"state":format!("{:016x}",saved.0),"events_hash":format!("{:016x}",saved.1)});
+    let out = json!({"seed":seed,"arm":arm,"initial":initial,"last":r.profession,"history":history,"attempts":attempts,"decisions":decisions,"refused_commands":refused.len(),"reasons":refused,"shift_minutes":work,"action_minutes":minutes,"vocation_minutes":optional,"primary_net_uah":r.life.earned_wages as f64/100.,"creator_uah":r.life.earned_creator as f64/100.,"final_cash_uah":r.cash_minor as f64/100.,"events":records,"continuous_ms":run_ms,"with_reload_ms":split_ms,"state":format!("{:016x}",saved.0),"events_hash":format!("{:016x}",saved.1)});
     drop(s);
     fs::remove_file(path)?;
     Ok((key, out))
 }
 
+/// No edits to founders or their goals. Screen for observed difficulties, not transfers.
+fn observe() -> Result<()> {
+    for seed in 44001..=44008 {
+        let mut s = Sim::create_studio(":memory:".as_ref(), pack()?, seed, 24, brain())?;
+        s.store.meta_set("studio", "pending")?;
+        s.cast_batch(CastBrief::Realistic, None, true, |_, _, _| {})?;
+        let roster = s
+            .world
+            .residents
+            .values()
+            .map(|r| Founder::from_resident(r, s.world.start))
+            .collect();
+        let rev = format!("{:016x}", s.world.digest());
+        s.start_cast(roster, &rev)?;
+        let original = s.world.clone();
+        s.run_until(s.world.start.plus_days(60))?;
+        for (id, r) in &s.world.residents {
+            if r.profession != original.residents[id].profession || !r.alive {
+                continue;
+            }
+            if let Some(path) = s.world.paths.get(id) {
+                let evidence:Vec<_>=path.history.iter()
+                    .filter(|e|matches!(e.activity.as_str(),REFUSAL|RESULT|PREPARE))
+                    .map(|e|json!({"date":e.at.date_string(),"state":e.activity,"field":e.subject,"note":e.note}))
+                    .collect();
+                if !evidence.is_empty() {
+                    println!(
+                        "{}",
+                        json!({"seed":seed,"id":id,"profession":r.profession,"evidence":evidence})
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let arg = std::env::args().nth(1);
+    if arg.as_deref() == Some("--observe") {
+        return observe();
+    }
     if arg.as_deref() == Some("--demo") {
         let file = std::env::args().nth(2).expect("new demo path");
         let db = Path::new(&file);

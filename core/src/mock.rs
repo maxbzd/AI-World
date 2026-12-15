@@ -359,7 +359,13 @@ impl Mind for MockMind {
 
     fn reflect(&self, req: &ReflectRequest) -> Result<ReflectResponse> {
         let v = &req.view;
-        let h = fnv1a(serde_json::to_string(req).unwrap().as_bytes());
+        // Specialty text and scheduling hints are not dice. A title-only edit must
+        // not randomly change every unrelated wish before any actual outcome.
+        let h = if v.occupation.is_some() {
+            fnv1a(&serde_json::to_vec(&(v.id, &v.name, &v.date, req.reason, &v.inbox)).unwrap())
+        } else {
+            fnv1a(serde_json::to_string(req).unwrap().as_bytes())
+        };
         let mut rng = Rng::keyed(h, &[1]);
 
         if let Some(step) = shared_step(v, req.reason, &mut rng) {
@@ -606,7 +612,8 @@ impl Mind for MockMind {
         // Work and business.
         match &v.my_business {
             None => {
-                if v.cash_uah > 60_000.0 && t.openness > 0.4 && v.age < 65 {
+                if v.cash_uah > 60_000.0 && t.openness > 0.4 && v.age < 65
+                    && !v.options.as_ref().is_some_and(|o| o.protects_evenings) {
                     let (idea, _, _) = IDEAS[rng.range(0, IDEAS.len() as i64) as usize];
                     let boost = if v.job.as_deref() == Some("entrepreneur") { 0.5 } else { 0.0 };
                     c.push((format!("start a {idea} business called {} {}", v.name.split(' ').next_back().unwrap_or("Local"), idea.split(' ').next_back().unwrap_or("Co")), 0.1 + boost + 0.3 * t.openness as f64));

@@ -96,8 +96,8 @@ fn calendar_statuses_are_not_employment_or_paid_overtime() {
         r.profession = Some(title.into());
         r.wage_minor = 120_000;
         assert_eq!(work_minutes(r, at), 0);
-        assert!(crate::judge::raise_block(r, at).is_some());
         for action in [
+            Primitive::AskRaise,
             Primitive::Quit,
             Primitive::SpendTime {
                 activity: Activity::WorkExtra,
@@ -439,4 +439,210 @@ fn firm_to_outside_between_first_and_fifth_pays_only_one_month_even_after_replay
     assert!(!paid(&s.world, id, SimTime::from_ymd(2019, 3, 1)));
     drop(s);
     std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn title_is_not_a_random_seed_for_the_mock_planner() {
+    use crate::mind::{Mind, ReflectRequest};
+    let mut s = sim();
+    let id = add(&mut s, "photo");
+    let t = s.world.now;
+    let mut req = ReflectRequest {
+        view: s.world.view(id, t),
+        reason: WakeReason::Weekly,
+    };
+    let baseline = MockMind.reflect(&req).unwrap();
+    req.view.job = Some("Подиумная звезда".into());
+    assert_eq!(baseline, MockMind.reflect(&req).unwrap());
+    req.view.occupation = Some(Occupation {
+        field: "music".into(),
+        schedule: WorkSchedule::PartTime,
+    });
+    req.view
+        .finance
+        .push("модельный контекст без обязательств".into());
+    assert_eq!(baseline, MockMind.reflect(&req).unwrap());
+}
+
+#[test]
+fn paid_side_job_needs_live_offer_work_and_acceptance_once() {
+    use crate::society::Action::*;
+    let mut s = sim();
+    let id = add(&mut s, "writing");
+    let t = s.world.now;
+    role(&mut s, 1).cash_minor = 6_000_000;
+    role(&mut s, 1).relations.insert(id, 0.6);
+    role(&mut s, id).relations.insert(1, 0.6);
+    role(&mut s, 1).born = t.plus_days(-365 * 32);
+    let run = |s: &mut Sim, who, action| {
+        s.act_now(
+            who,
+            "проверка заказа",
+            vec![Primitive::Society { action }],
+            t,
+        )
+        .unwrap()
+        .remove(0)
+    };
+    let initial = s.world.residents[&id].cash_minor;
+    assert!(
+        run(
+            &mut s,
+            1,
+            Offer {
+                to: id,
+                brief: "Три вопроса о районе".into(),
+                fee: 300,
+                days: 7
+            }
+        )
+        .ok
+    );
+    let deal = s.world.society.view(&s.world, id, t, false).orders[0]
+        .deal
+        .id;
+    assert!(run(&mut s, id, Accept { deal }).ok);
+    let d = details(&s.world, &s.world.residents[&id]);
+    assert_eq!(d["main_orders"], 0);
+    assert_eq!(d["side_orders"], 1);
+    assert!(!run(&mut s, 1, Pay { deal }).ok);
+    assert!(
+        run(
+            &mut s,
+            id,
+            Deliver {
+                deal,
+                text: "Где библиотека? Удобно ли доехать? Есть ли читальный зал?".into()
+            }
+        )
+        .ok
+    );
+    assert_eq!(s.world.residents[&id].cash_minor, initial);
+    assert!(run(&mut s, 1, Pay { deal }).ok);
+    assert!(!run(&mut s, 1, Pay { deal }).ok);
+    assert_eq!(s.world.residents[&id].cash_minor, initial + 30_000);
+    assert_eq!(details(&s.world, &s.world.residents[&id])["side_orders"], 0);
+}
+
+#[test]
+fn a_care_or_publication_hobby_is_not_a_salary_or_a_forced_main_trade() {
+    let mut s = sim();
+    let id = add(&mut s, "retail");
+    let r = role(&mut s, id);
+    r.occupation = None;
+    r.profession = Some("cashier".into());
+    r.portrait.as_mut().unwrap().daily_life.hobbies = vec![CHANNEL.into()];
+    let t = s.world.start;
+    let r = &s.world.residents[&id];
+    assert_eq!(job_field(&s.world, r), "retail");
+    assert!(context(&s.world, r, t).unwrap().contains("хобби"));
+    let mut outputs = 0;
+    for week in 0..20 {
+        let at = t.plus_days(week * 7);
+        if let Some((intent, a)) = chance(&s, id, at) {
+            assert!(a.cash_delta_for(id) <= 0);
+            s.world.apply(
+                at,
+                &Event::ActionResolved {
+                    id,
+                    intent,
+                    actions: vec![a],
+                },
+            );
+            if s.world.paths[&id].history.last().unwrap().activity == HOBBY_RESULT {
+                outputs += 1;
+            }
+        }
+    }
+    assert!(outputs > 0);
+    let r = &s.world.residents[&id];
+    assert_eq!(r.wage_minor, 1_400_000);
+    assert_eq!(r.life.posts as i32, outputs);
+    assert_eq!(details(&s.world, r)["side_orders"], 0);
+}
+
+#[test]
+fn new_field_never_earns_an_entire_week_before_start() {
+    let mut s = sim();
+    let id = add(&mut s, "photo");
+    let start = s.world.start.plus_days(7);
+    let r = role(&mut s, id);
+    r.job_since = Some(start);
+    assert_eq!(work_minutes(r, start.plus_days(-1)), 0);
+    assert_eq!(work_minutes(r, start), 240);
+    let effects = life::week(&s.world, &s.world.residents[&id], start);
+    assert!(!effects.iter().any(|(_,d)| matches!(d, Delta::Life{record} if matches!(record.as_ref(),Change::Session{entry,..} if entry.activity=="work" && entry.subject=="photo"))));
+}
+
+#[test]
+fn implicit_cast_follows_typed_field_not_words_in_a_manual_job() {
+    let mut s = sim();
+    let id = add(&mut s, "photo");
+    let r = role(&mut s, id);
+    r.profession = Some("Тестовое название: певец".into());
+    r.portrait.as_mut().unwrap().daily_life.habits = vec![FAMILY.into()];
+    assert!(protect_evenings(r));
+    let glimpse = context(&s.world, &s.world.residents[&id], s.world.now).unwrap();
+    assert!(
+        glimpse.contains("Фотография") && glimpse.contains("240 мин") && glimpse.contains(FAMILY)
+    );
+    assert!(!glimpse.contains("Вокал"));
+}
+
+#[test]
+fn chamber_show_checks_guest_time_charges_once_and_marks_only_actual_attendance() {
+    let mut s = sim();
+    let id = add(&mut s, "music");
+    let t = s.world.start;
+    role(&mut s, id).relations.insert(2, 0.65);
+    let city = s.world.residents[&id].city.clone();
+    let g = role(&mut s, 2);
+    g.city = city;
+    g.born = t.plus_days(-365 * 30);
+    g.body.energy = 90.;
+    g.occupation = None;
+    g.profession = None;
+    assert_eq!(
+        stage_guest(&s.world, &s.world.residents[&id], t, t),
+        Some(2)
+    );
+    s.world.paths.entry(2).or_default().booking = Some(life::Booking {
+        host: 2,
+        guest: 3,
+        when: t.plus_minutes(240),
+        place: "test".into(),
+    });
+    assert_eq!(stage_guest(&s.world, &s.world.residents[&id], t, t), None);
+    s.world.paths.get_mut(&2).unwrap().booking = None;
+    let mut performances = 0;
+    for i in 0..12 {
+        let now = t.plus_days(7 * i);
+        let Some((intent, a)) = chance(&s, id, now) else {
+            continue;
+        };
+        if matches!(&a.primitive, Primitive::HostEvent { .. }) {
+            assert!(a.ok);
+            assert_eq!(a.minutes, 300);
+            assert_eq!(a.cash_delta_for(id), -10_000);
+            let attended = a
+                .effects
+                .iter()
+                .any(|(who, d)| *who == 2 && matches!(d,Delta::Relation{with,..} if *with==id));
+            let busy = a.effects.iter().any(|(who, d)| {
+                *who == 2
+                    && matches!(d,Delta::Life{record} if matches!(record.as_ref(),Change::Busy))
+            });
+            assert_eq!(busy, attended);
+            performances += 1;
+        }
+        s.world.apply(
+            now,
+            &Event::ActionResolved {
+                id,
+                intent,
+                actions: vec![a],
+            },
+        );
+    }
+    assert!(performances > 0);
 }

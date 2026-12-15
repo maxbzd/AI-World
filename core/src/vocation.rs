@@ -1,5 +1,5 @@
 //! Duties derive from a typed field and schedule, not substring matches on a free name.
-//! No new save events or migration: use Born, Portrait, Session and settled pay records.
+//! No migration: derive history from Born, Portrait, Session and settled pay records.
 use crate::{model::*, rng::Rng, time::SimTime, world::Resident};
 
 /// This is a conditional choice after drawing an adult working in the pack. In particular
@@ -97,6 +97,12 @@ pub(crate) fn schedule(r: &Resident) -> Option<WorkSchedule> {
 }
 
 pub fn work_minutes(r: &Resident, day: SimTime) -> i64 {
+    // A new hire must not gain a full previous week of practice in the new field.
+    if r.job_since
+        .is_some_and(|start| day.0.div_euclid(MIN_PER_DAY) < start.0.div_euclid(MIN_PER_DAY))
+    {
+        return 0;
+    }
     schedule(r).map_or(0, |s| s.minutes(day))
 }
 
@@ -219,6 +225,9 @@ fn habit(r: &Resident, s: &str) -> bool {
     r.portrait
         .as_ref()
         .is_some_and(|p| p.daily_life.habits.iter().any(|h| h == s))
+}
+pub(crate) fn protect_evenings(r: &Resident) -> bool {
+    habit(r, QUIET) || habit(r, FAMILY)
 }
 fn channel(r: &Resident) -> bool {
     r.portrait
@@ -423,7 +432,8 @@ pub(crate) fn context(w: &World, r: &Resident, t: SimTime) -> Option<String> {
         return None;
     }
     let work = schedule(r).is_some();
-    if !work && !channel(r) {
+    let hobby = channel(r);
+    if !work && !hobby {
         return None;
     }
     let key = if work { job_field(w, r) } else { "writing" };
@@ -437,8 +447,8 @@ pub(crate) fn context(w: &World, r: &Resident, t: SimTime) -> Option<String> {
         .employer
         .and_then(|id| w.businesses.get(&id))
         .map_or(&r.city, |b| &b.city);
-    Some(format!(
-        "Занятость: {} ({} мин сегодня); место: {site}; {}. {}. {}{}: {:.0}/100. После быта и сна до {} мин до других дел. Местных контактов (до 3): {}. Вариант: {step}. Можно отказаться, потренироваться или отдохнуть. Материал для канала можно опубликовать через Post. Заказ оплачивается только после приёмки.",
+    let mut s = format!(
+        "Занятость: {} ({} мин сегодня); место: {site}; {}. {}. {}{}: {:.0}/100. После быта и сна до {} мин до других дел. Местных контактов (до 3): {}. Вариант: {step}. Можно отказаться, потренироваться или отдохнуть.",
         schedule(r).map_or("нет смены", WorkSchedule::label),
         work_minutes(r, t),
         source(r),
@@ -448,7 +458,20 @@ pub(crate) fn context(w: &World, r: &Resident, t: SimTime) -> Option<String> {
         life::effective(w, r, key, t),
         minutes_left(r, t),
         network(w, r, t)
-    ))
+    );
+    if hobby {
+        s.push_str(" Личный канал о городе — хобби, не оклад.");
+    }
+    if hobby || Track::for_key(key) == Track::Channel {
+        s.push_str(" Публикация через Post.");
+    }
+    if orders_main(r) {
+        s.push_str(" Заказ оплачивается только после приёмки.");
+    }
+    if matches!(Track::for_key(key), Track::Shoot | Track::Stage) {
+        s.push_str(" Для выезда нужен проездной или деньги на дорогу.");
+    }
+    Some(s)
 }
 
 fn slot_open(w: &World, r: &Resident, start: SimTime, t: SimTime) -> bool {
@@ -505,6 +528,44 @@ fn publication(r: &Resident, key: &str, t: SimTime, judge: &Judge<'_>) -> Primit
     }
 }
 
+/// A rehearsed set can become a real small event rather than an anonymous
+/// audition. No observed guest, no claimed audience. HostEvent owns prices,
+/// attendance, and ties. A local rehearsal room needs no travel estimate.
+fn stage_guest(w: &World, r: &Resident, start: SimTime, t: SimTime) -> Option<ResidentId> {
+    if r.cash_minor < 10_000 || t.0 - start.0 + 300 > minutes_left(r, start) {
+        return None;
+    }
+    let free = |id| {
+        w.paths.get(&id).is_none_or(|p| {
+            p.pending.is_none()
+                && p.booking
+                    .as_ref()
+                    .is_none_or(|b| b.when < t || b.when >= t.plus_minutes(300))
+        })
+    };
+    if !free(r.id) {
+        return None;
+    }
+    r.relations.iter().find_map(|(id, trust)| {
+        let g = w.residents.get(id)?;
+        (*trust > 0.05
+            && *id != r.id
+            && free(*id)
+            && !g.real
+            && g.city == r.city
+            && g.away_now(t).is_none()
+            && g.age(t) >= 18
+            && life::available(g, t)
+            && g.body.energy >= 28.
+            && minutes_left(g, t) >= 300
+            && w.paths
+                .get(id)
+                .and_then(|p| p.last_session)
+                .is_none_or(|last| t.0 - last.0 >= MIN_PER_DAY))
+        .then_some(*id)
+    })
+}
+
 /// One optional slot after explicit plans. Practice always goes through life::resolve
 /// (90 min and energy); posting uses the ordinary judge including its daily limit.
 /// A refusal is a *completed attempt*, not a rejected engine command.
@@ -556,6 +617,53 @@ pub(crate) fn routine(
         + 0.0065 * f64::from(skill)
         + 0.055 * network(w, r, t) as f64
         + 0.10 * f64::from(r.traits.conscientiousness);
+    if ready
+        && track == Track::Stage
+        && let Some(guest) = stage_guest(w, r, start, t)
+    {
+        let intent = "Устроить камерное выступление";
+        let performance = Primitive::HostEvent {
+            event: "камерное выступление".into(),
+            guests: vec![guest],
+            budget_uah: 100.0,
+        };
+        let mut actions = judge.resolve(w, r.id, intent, &[performance], t, decision)?;
+        let Some(mut a) = actions.pop() else {
+            return Ok(None);
+        };
+        if a.ok {
+            let heard = a
+                .effects
+                .iter()
+                .any(|(id, d)| *id == guest && matches!(d,Delta::Relation{with,..} if *with==r.id));
+            let note = if heard {
+                "Выступление состоялось · знакомый пришёл"
+            } else {
+                "Гость не пришёл · выступление не состоялось"
+            };
+            a.effects.push((
+                r.id,
+                life::delta(Change::Session {
+                    entry: Entry {
+                        at: t,
+                        activity: if heard { RESULT } else { REFUSAL }.into(),
+                        subject: key.into(),
+                        minutes: a.minutes,
+                        note: note.into(),
+                        change: 0.,
+                    },
+                    skill: None,
+                    strain: 3.,
+                    social: if heard { 3. } else { 0. },
+                }),
+            ));
+            if heard {
+                a.effects.push((guest, life::delta(Change::Busy)));
+            }
+            a.note = format!("{note} · аренда зала 100 ₴");
+        }
+        return Ok(Some((intent.into(), a)));
+    }
     // An in-person attempt needs travel money. A transit pass in the inventory covers it.
     let local = ready && matches!(track, Track::Shoot | Track::Stage);
     let fare = if local && !r.has_active("transit_pass_month", t) {
