@@ -1,0 +1,192 @@
+{
+  "B": {
+    "pair": {
+      "seed": 481103,
+      "n": 16,
+      "days": 180,
+      "date": "2019-05-03",
+      "history": {
+        "dates": 6,
+        "first": 35,
+        "last": 91,
+        "pause_until": 0
+      },
+      "people": [
+        {
+          "age": 40,
+          "closeness": 0.9947783946990967,
+          "id": 8,
+          "interest": "Women",
+          "name": "Ірина Поліщук",
+          "sex": "female"
+        },
+        {
+          "age": 58,
+          "closeness": 0.8113471269607544,
+          "id": 5,
+          "interest": "Either",
+          "name": "Катерина Поліщук",
+          "sex": "female"
+        }
+      ],
+      "seq": 1784
+    },
+    "friend": {
+      "seed": 481102,
+      "n": 48,
+      "days": 90,
+      "date": "2019-02-26",
+      "history": {
+        "dates": 2,
+        "first": 28,
+        "last": 56,
+        "pause_until": 0
+      },
+      "people": [
+        {
+          "age": 26,
+          "closeness": 0.21000000834465027,
+          "id": 7,
+          "interest": "Alone",
+          "name": "Володимир Бойко",
+          "sex": "male"
+        },
+        {
+          "age": 48,
+          "closeness": 0.21000000834465027,
+          "id": 25,
+          "interest": "Men",
+          "name": "Олександр Ткаченко",
+          "sex": "male"
+        }
+      ],
+      "seq": 2307
+    },
+    "refusal": {
+      "seed": 481102,
+      "n": 48,
+      "days": 90,
+      "date": "2019-03-28",
+      "history": {
+        "dates": 3,
+        "first": 46,
+        "last": 81,
+        "pause_until": 0
+      },
+      "people": [
+        {
+          "age": 80,
+          "closeness": 0.42196106910705566,
+          "id": 33,
+          "interest": "Either",
+          "name": "Сергій Мельник",
+          "sex": "male"
+        },
+        {
+          "age": 56,
+          "closeness": 0.38182389736175537,
+          "id": 41,
+          "interest": "Either",
+          "name": "Оксана Зінченко",
+          "sex": "female"
+        }
+      ],
+      "seq": 3651
+    }
+  },
+  "C": {
+    "pair": {
+      "seed": 481102,
+      "n": 48,
+      "days": 90,
+      "date": "2019-03-14",
+      "history": {
+        "dates": 2,
+        "first": 46,
+        "last": 59,
+        "pause_until": 0
+      },
+      "people": [
+        {
+          "age": 80,
+          "closeness": 0.281961053609848,
+          "id": 33,
+          "interest": "Either",
+          "name": "Сергій Мельник",
+          "sex": "male"
+        },
+        {
+          "age": 56,
+          "closeness": 0.2718238830566406,
+          "id": 41,
+          "interest": "Either",
+          "name": "Оксана Зінченко",
+          "sex": "female"
+        }
+      ],
+      "seq": 3160
+    },
+    "friend": {
+      "seed": 481102,
+      "n": 48,
+      "days": 90,
+      "date": "2019-02-26",
+      "history": {
+        "dates": 2,
+        "first": 28,
+        "last": 56,
+        "pause_until": 0
+      },
+      "people": [
+        {
+          "age": 26,
+          "closeness": 0.21000000834465027,
+          "id": 7,
+          "interest": "Alone",
+          "name": "Володимир Бойко",
+          "sex": "male"
+        },
+        {
+          "age": 48,
+          "closeness": 0.21000000834465027,
+          "id": 25,
+          "interest": "Men",
+          "name": "Олександр Ткаченко",
+          "sex": "male"
+        }
+      ],
+      "seq": 2307
+    },
+    "refusal": {
+      "seed": 481103,
+      "n": 16,
+      "days": 180,
+      "date": "2019-03-29",
+      "history": {
+        "dates": 4,
+        "first": 14,
+        "last": 84,
+        "pause_until": 0
+      },
+      "people": [
+        {
+          "age": 66,
+          "closeness": 0.386714369058609,
+          "id": 12,
+          "interest": "Men",
+          "name": "Marta Neves",
+          "sex": "female"
+        },
+        {
+          "age": 58,
+          "closeness": 0.37661659717559814,
+          "id": 2,
+          "interest": "Men",
+          "name": "Bruno Carvalho",
+          "sex": "male"
+        }
+      ],
+      "seq": 1269
+    }
+  }
+}
