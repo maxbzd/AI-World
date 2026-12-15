@@ -1,0 +1,62 @@
+--- a/core/src/replay.rs
++++ b/core/src/replay.rs
+@@ -11,2 +11,3 @@
+ use rusqlite::Connection;
++use std::collections::{BTreeMap, BTreeSet};
+
+@@ -19,2 +20,6 @@
+     founders: u32,
++    // R6 emits one statement per firm on day 1 and one external payday per
++    // eligible resident on day 5. These are NOT the same service period key.
++    firm_month: BTreeMap<u32, SimTime>,
++    external_payday: BTreeMap<u32, SimTime>,
+ }
+@@ -40,2 +45,4 @@
+             founders: 0,
++            firm_month: BTreeMap::new(),
++            external_payday: BTreeMap::new(),
+         })
+@@ -68,2 +75,43 @@
+             ),
++            Event::Payday { id, amount_minor } => {
++                ensure!(
++                    at.ymd().2 == 5
++                        && at.minute_of_day() == 8 * 60
++                        && self.external_payday.get(id).is_none_or(|last| *last < at)
++                        && *amount_minor >= 0
++                        && world.residents.get(id).is_some_and(|r| {
++                            r.alive && r.employer.is_none() && r.wage_minor > 0
++                        }),
++                    "Повтор или неверный источник внешней выплаты в записи №{seq}"
++                );
++                self.external_payday.insert(*id, at);
++            }
++            Event::BusinessMonthly { id, wages, .. } => {
++                ensure!(
++                    at.ymd().2 == 1
++                        && at.minute_of_day() == 0
++                        && self.firm_month.get(id).is_none_or(|last| *last < at),
++                    "Повтор или неверная дата ведомости в записи №{seq}"
++                );
++                let firm = world
++                    .businesses
++                    .get(id)
++                    .filter(|b| b.open)
++                    .with_context(|| format!("Нет открытой фирмы в записи №{seq}"))?;
++                let mut seen = BTreeSet::new();
++                ensure!(
++                    wages.len() == firm.employees.len()
++                        && wages.iter().all(|(rid, net)| {
++                            *net >= 0
++                                && seen.insert(*rid)
++                                && world.residents.get(rid).is_some_and(|r| {
++                                    r.alive
++                                        && r.employer == Some(*id)
++                                        && firm.employees.get(rid) == Some(&r.wage_minor)
++                                })
++                        }),
++                    "Неполная или повторная строка ведомости в записи №{seq}"
++                );
++                self.firm_month.insert(*id, at);
++            }
+             Event::Effects { id, effects, .. } => {

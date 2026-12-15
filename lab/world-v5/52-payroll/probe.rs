@@ -78,7 +78,31 @@ fn baseline(dir: &Path) -> Result<()> {
     Ok(())
 }
 
+mod ledger;
 fn main() -> Result<()> {
     let args = env::args().collect::<Vec<_>>();
-    baseline(Path::new(&args[1]))
+    if args.len() == 2 {
+        return baseline(Path::new(&args[1]));
+    }
+    let db = Path::new(&args[2]);
+    match args[1].as_str() {
+        "reopen" => match open(db) {
+            Ok(s) => println!(
+                "{}",
+                json!({"digest":format!("{:016x}",s.world.digest()),"clock":s.world.now.0})
+            ),
+            Err(err) => println!("{}", json!({"error":format!("{err:#}")})),
+        },
+        "new" => {
+            let s = game(db, args[3].parse()?, args[4].parse()?, args[5].parse()?)?;
+            println!("{}", ledger::audit(&s)?);
+        }
+        "resume" => {
+            let mut s = open(db)?;
+            s.run_until(s.world.start.plus_days(args[3].parse()?))?;
+            println!("{}", ledger::audit(&s)?);
+        }
+        _ => anyhow::bail!("unknown mode"),
+    }
+    Ok(())
 }
