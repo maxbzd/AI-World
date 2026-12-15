@@ -24,6 +24,14 @@ class Harness(unittest.TestCase):
                     replace(file, hook, "no")
             self.assertEqual(file.read_text(), "repeat repeat")
 
+    def test_engine_filters_are_real(self):
+        from build import engine_cases, ROOT
+        cases = engine_cases(ROOT)
+        self.assertEqual(len(cases), 14)
+        self.assertIn("asking_ahead_in_parallel_does_not_change_the_world", cases)
+        with self.assertRaises(ValueError):
+            engine_cases(ROOT, ["looking_ahead"])
+
     def test_last_complete_checkpoint(self):
         rows, valid = m.snapshot(['{"day":1}\n', '{"day":2}\n', '{"da'])
         self.assertFalse(valid)

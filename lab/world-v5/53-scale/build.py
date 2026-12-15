@@ -128,6 +128,21 @@ def prepare(tree, variant):
         apply(tree, variant)
 
 
+ENGINE = ("same_seed", "stop_and_resume", "fork_continues", "replay_from_recorded",
+          "replay_miss", "refuses_to_run_on_changed_data", "same_district", "residents_see",
+          "agenda_", "memory_lookup", "casting_gives", "asking_ahead", "social_life_and_business")
+
+
+def engine_cases(tree, filters=ENGINE):
+    # libtest silently accepts filters matching no cases; fail before accepting a green run.
+    import re
+    names = re.findall(r"(?m)^#\[test\]\s+fn (\w+)\(\)", (tree / "core/tests/engine.rs").read_text())
+    for word in filters:
+        if not any(word in name for name in names):
+            raise ValueError(f"no applicable engine test: {word}")
+    return [name for name in names if any(word in name for word in filters)]
+
+
 def build(out, variant, test=False):
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
@@ -148,14 +163,12 @@ def build(out, variant, test=False):
         cargo("build", *flags)
         if test:
             sp.run([target / "release/examples/oracle53"], cwd=ROOT, check=True)
-            if variant in ("b", "c"):
-                # Directly affected R6 engine contracts, one test at a time:
-                # multiyear economy simulations in parallel can fill a small tmpfs.
-                cargo("test", "-p", "aiworld-core", "--test", "engine", "--",
-                      "--test-threads=1", "same_seed", "stop_and_resume", "fork_continues",
-                      "replay_from_recorded", "replay_miss", "refuses_to_run_on_changed_data",
-                      "same_district", "residents_see", "agenda_", "memory_lookup",
-                      "casting_gives", "looking_ahead", "social_life_and_business")
+            if variant in ("b", "c", "combined"):
+                # Run affected contracts sequentially. Unrelated multiyear
+                # simulations in parallel could exhaust a small tmpfs.
+                extra = ("-p", "aiworld-app") if desktop else ()
+                cargo("test", "-p", "aiworld-core", *extra, "--test", "engine", "--",
+                      "--test-threads=1", "--exact", *engine_cases(tree))
             if desktop:
                 # Server integration tests use the pack through CARGO_MANIFEST_DIR.
                 cargo("test", "-p", "aiworld-server", "--test", "api", "--", "--test-threads=1")
