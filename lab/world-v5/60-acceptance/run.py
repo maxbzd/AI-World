@@ -1,27 +1,58 @@
 """Run the same external checks on R6 or a later standalone candidate."""
 import argparse
 from collections import Counter
-from hashlib import sha256
+from hashlib import file_digest, sha256
 from importlib.metadata import version
 import os
 from pathlib import Path
 import platform
 import re
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from desktop import check, launch, studio
-from evidence import FAIL, PASS, SKIP, Record, observe
+from evidence import FAIL, SKIP, Record, exit_code, observe
 from player import Player, local_editor
-from trials import damaged, employment, pairs
+from trials import damaged, employment, first_hire, one_cent, pairs
+
+
+def file_sha(path):
+    with path.open("rb") as binary:
+        return file_digest(binary, "sha256").hexdigest()
+
+
+def package(args, record):
+    if os.name != "nt" or not args.windows_package:
+        record.missing("Windows", "requires clean Windows runner and --windows-package", SKIP)
+        return
+    # Only the existing preview smoke owns setup/reinstall/uninstall. Never
+    # install on the user's PC or unpack a zip from an unverified URL.
+    with record.step("Windows.package") as step:
+        check(os.getenv("GITHUB_ACTIONS") == "true"
+              and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted"
+              and os.getenv("AIWORLD_PREVIEW") == "1"
+              and os.getenv("GITHUB_SHA") == args.sha
+              and os.getenv("AIWORLD_VERSION") == args.version,
+              "requires disposable hosted Preview runner with matching SHA/version")
+        project = args.root.parent
+        check(args.root.name == "stage" and args.exe == args.root / "AIWorld.exe",
+              "use Preview staging directory")
+        for filename, expected in zip(("AIWorld-Setup.exe", "AIWorld-portable.zip"),
+                                      args.windows_package, strict=True):
+            actual = file_sha(project / "dist" / filename)
+            check(actual == expected.lower(), f"digest mismatch: {filename}")
+            step[filename] = actual
+        subprocess.run([sys.executable, "scripts/integration/windows.py"],
+                       check=True, cwd=project, timeout=1000)
 
 
 def identify(app, args, record):
     with record.step("build") as row:
         st = app.call("/app/api/state")
         row.update({k: st[k] for k in ("os", "version", "commit", "preview")})
-        row.update(binary_sha256=sha256(args.exe.read_bytes()).hexdigest(),
+        row.update(binary_sha256=file_sha(args.exe),
                    platform=platform.platform(), python=platform.python_version())
         check(re.fullmatch("[0-9a-f]{40}", args.sha) and st["commit"] == args.sha,
               "embedded commit differs from expected SHA (compile with AIWORLD_COMMIT)")
@@ -37,8 +68,11 @@ def identify(app, args, record):
 
 
 def play(args, record, path):
-    from playwright.sync_api import sync_playwright
-    from playwright.sync_api import Error as BrowserError
+    try:
+        from playwright.sync_api import sync_playwright, Error as BrowserError
+    except ImportError:
+        record.missing("UI", "Playwright not installed", SKIP)
+        return
     with sync_playwright() as pw:
         options = {"args": ["--disable-dev-shm-usage"]}
         if args.chromium:
@@ -70,7 +104,7 @@ def play(args, record, path):
                 edited = app.clone(source)
                 player = Player(browser, app, record)
                 player.reopen(edited)
-                player.salary(edited, initial)
+                salary_result = player.salary(edited, initial)
                 player.change_job(edited)
                 state = player.advance(edited)
                 player.news(edited)
@@ -93,17 +127,37 @@ def play(args, record, path):
                     player.shot("22-original")
                     player.page.close()
                     app.close()
-                for label in ["delayed", "zero", "lost_reply"]:
-                    with record.step("new_copy." + label):
-                        k = app.clone(source)
-                        player = Player(browser, app, record)
-                        player.reopen(k)
-                        getattr(player, label)(k)
+                for label in ["repeat", "delayed", "zero", "lost_reply"]:
+                    try:
+                        with record.step("new_copy." + label):
+                            k = app.clone(source)
+                            player = Player(browser, app, record)
+                            player.reopen(k)
+                        if label == "repeat":
+                            player.repeat(k, salary_result)
+                        else:
+                            getattr(player, label)(k)
+                    except Exception:
+                        # Every failed step is already red. Try the other fresh copies.
+                        if not player.page.is_closed():
+                            player.page.screenshot(path=record.out / f"failure-{label}.jpg", quality=70)
+                    finally:
                         player.page.close()
                         app.close()
                 with record.step("UI.unchanged"):
                     app.open(source)
                     check(observe(app, source) == initial, "source changed by fault tests")
+                    app.close()
+                with record.step("UI.build_hiring_fixture"):
+                    original, _, hero = first_hire(app, args.seed)
+                if hero is None:
+                    record.missing("UI.salary_employee", "no employee after 28 days", SKIP)
+                else:
+                    copy = app.clone(original)
+                    player = Player(browser, app, record)
+                    player.reopen(copy)
+                    player.employee(copy, hero)
+                    player.page.close()
                     app.close()
         except Exception:
             if "player" in locals() and not player.page.is_closed():
@@ -116,8 +170,6 @@ def play(args, record, path):
 def suite(args, record, tmp):
     with launch(args.exe, args.root, tmp / "identity") as app:
         identify(app, args, record)
-    if os.name != "nt":
-        record.missing("Windows", "not a Windows runner", SKIP)
 
     def isolated(label, test):
         try:
@@ -138,9 +190,13 @@ def suite(args, record, tmp):
     def corruption(app):
         with record.step("damaged_copy"):
             source = studio(app, args.seed)
+            original = observe(app, source)
             app.close()
             damaged(app, record, source)
+        with record.step("one_cent") as fault:
+            fault.update(one_cent(app, source, original))
 
+    isolated("Windows.interrupted", lambda: package(args, record))
     if args.scope != "api":
         isolated("UI.interrupted", lambda: play(args, record, tmp / "ui"))
     else:
@@ -162,13 +218,20 @@ def main():
     parser.add_argument("--version", required=True)
     parser.add_argument("--out", type=Path, required=True, help="new report directory")
     parser.add_argument("--chromium", default=os.environ.get("CHROMIUM"))
+    parser.add_argument("--windows-package", nargs=2, metavar=("SETUP_SHA256", "ZIP_SHA256"),
+                        help="also run install/reinstall/portable/export/uninstall on a fresh "
+                             "GitHub-hosted Windows runner only (trusted build hashes required)")
     parser.add_argument("--seed", type=int, default=6001)
-    parser.add_argument("--holdout", type=int, nargs="*", default=[6011, 6012, 6013])
+    parser.add_argument("--holdout", type=int, nargs="+", default=[6011, 6012, 6013])
     parser.add_argument("--scope", choices=["all", "api", "ui"], default="all")
     args = parser.parse_args()
     args.exe, args.root, args.out = (p.resolve() for p in (args.exe, args.root, args.out))
     if not args.exe.is_file() or not args.root.is_dir() or args.out.exists():
         parser.error("supply an existing exe and root, and a NEW report directory")
+    if len(args.holdout) < 3:
+        parser.error("use at least three held-out worlds")
+    if any(s < 1 or s > 2**53 - 1 for s in (args.seed, *args.holdout)):
+        parser.error("seed must be a positive safe integer")
     if len({args.seed, *args.holdout}) != 1 + len(args.holdout):
         parser.error("duplicate worlds in holdout")
     args.out.mkdir(parents=True)
@@ -187,9 +250,7 @@ def main():
         record.results["summary"] = dict(summary)
         record.flush()
         print(dict(summary), record.out)
-    if summary[FAIL]:
-        return 1
-    return 0 if list(summary) == [PASS] else 2
+    return exit_code(summary)
 
 
 if __name__ == "__main__":

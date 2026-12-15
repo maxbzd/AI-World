@@ -1,5 +1,6 @@
 """Assertions operate on structured observations instead of screenshot similarity."""
 from contextlib import contextmanager
+from datetime import date, timedelta
 import json
 from time import perf_counter
 
@@ -138,3 +139,28 @@ def compare(a, b):
         i = min(len(a), len(b))
         return dict(index=i, left=a[i:i+1], right=b[i:i+1])
     return None
+
+
+def news_sources(feed, rows):
+    check(feed and len({x["id"] for x in feed}) == len(feed), "empty or duplicate news")
+    matched, other = [], []
+    for item in feed:
+        seq = int(item["id"].split("-")[0])
+        # R6 also publishes external calendar events and exchange quotes; their
+        # synthetic IDs (core/src/news.rs) are NOT references to journal rows.
+        lo = (2**63 - 1) // 4
+        if ((item["kind"] == "world" and lo <= seq < 2*lo) or
+                (item["kind"] == "market" and seq >= (2**63 - 1) // 2)):
+            other.append(item["id"])
+            continue
+        check(0 < seq <= len(rows) and rows[seq-1][0] == seq, "news has no source")
+        when = date(2019, 1, 1) + timedelta(days=rows[seq-1][1] // 1440)
+        check(when.isoformat() == item["date"], "news dated differently from source")
+        matched.append(seq)
+    return matched, other
+
+
+def exit_code(summary):
+    if summary.get(FAIL):
+        return 1
+    return 0 if set(summary) == {PASS} and summary[PASS] > 0 else 2

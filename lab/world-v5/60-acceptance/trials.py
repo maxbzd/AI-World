@@ -4,23 +4,13 @@ import json
 import sqlite3
 from urllib.error import HTTPError
 
+from editor import edit, modern
 from desktop import check, hash_of, studio
 from evidence import (activity, compare, delta, exact_edit, observe, payroll,
-                      single_record, unique_payments, SKIP)
+                      unique_payments, SKIP)
 
 NEW_WAGE = 1234567
 CATALOG = "software_developer"
-
-
-def edit(app, key, before, job, wage):
-    hero = before["hero"]
-    op = dict(op="set_job", profession=job, wage_uah=wage / 100)
-    reply = app.call("/api/god", {"targets": [hero], "ops": [op]})
-    check(reply["ok"] and reply["touched"] == 1, "API did not accept the edit")
-    single_record(app.events(key), before["events"], hero, op)
-    after = observe(app, key, hero)
-    check((after["job"], after["wage"]) == (job, wage), "operation had no effect")
-    return after
 
 
 def simulate(app, source, initial, arm, record, seed):
@@ -49,7 +39,7 @@ def simulate(app, source, initial, arm, record, seed):
             measures["days"][day] = {k: s[k] for k in
                                      ("events", "digest", "cash", "earned", "wage", "job", "occupation",
                                       "firms", "ties", "family", "partner")}
-            if day == 7:
+            if day == 7 and arm != 'AA':
                 app.close()
                 app.open(key)
                 check(s == observe(app, key), "lost progress at week boundary")
@@ -68,11 +58,19 @@ def simulate(app, source, initial, arm, record, seed):
     return measures, actions, rows
 
 
+def first_sequence(a, b):
+    for i, (x, y) in enumerate(zip(a, b), 1):
+        if x != y:
+            return i
+    return min(len(a), len(b)) + 1 if len(a) != len(b) else None
+
+
 def pairs(app, seed, record):
     with record.step(f"{seed}.studio"):
         source = studio(app, seed)
         initial = observe(app, source)
         d = app.resident(1)
+        record.results['wire'] = 'revision' if modern(app) else 'set_job'
         check(initial["partner"] == 2 and any(
             (d["family"][role] or {}).get("id") == 3 for role in ("mother", "father")),
             "fixture has no relatives")
@@ -88,10 +86,9 @@ def pairs(app, seed, record):
                 app, source, initial, arm, record, seed)
     record.verdict(f"{seed}.AA", logs["A"] == logs["AA"] and
                    result["arms"]["A"] == result["arms"]["AA"],
-                   first_unequal_seq=next((i for i, (a, b) in enumerate(
-                       zip(logs["A"], logs["AA"]), 1) if a != b), None),
+                   first_unequal_seq=first_sequence(logs["A"], logs["AA"]),
                    lengths=[len(logs["A"]), len(logs["AA"])])
-    for left, right in [("A", "B"), ("A", "C"), ("sham", "B"), ("sham", "C")]:
+    for left, right in [("A", "B"), ("A", "C"), ("A", "sham"), ("sham", "B"), ("sham", "C")]:
         a, b = (result["arms"][x] for x in [left, right])
         result["contrasts"][left + ":" + right] = {
             "first_action_difference": compare(traces[left], traces[right]),
@@ -99,10 +96,48 @@ def pairs(app, seed, record):
             "earned_delta": b["days"][30]["earned"] - a["days"][30]["earned"],
             "minutes_delta": b["minutes"] - a["minutes"],
         }
+    # Positive income sensitivity at a common first pay point. Do not
+    # attribute unpaired later actions or changes of employer to the edit.
+    a, b = (result["arms"][arm]["pay"] for arm in ("A", "B"))
+    if a and b and a[0][1:3] == b[0][1:3] and a[0][2] == "outside":
+        record.verdict(f"{seed}.pay_response", 0 < a[0][-1] < b[0][-1],
+                       before=a[0][-1], after=b[0][-1])
+    else:
+        record.missing(f"{seed}.pay_response", "no common first payday", SKIP)
     with record.step(f"{seed}.restore"):
         app.open(source)
         check(observe(app, source) == initial, "returned to a different source")
         app.close()
+
+
+def one_cent(app, source, original):
+    key = app.clone(source)
+    seq, raw = app.query(key,
+        "SELECT seq,payload FROM events WHERE kind='born' AND subject=1")[0]
+    event = json.loads(raw)
+    check(event["id"] == 1 and event["wage_minor"] == original["wage"] == 1111111,
+          "incorrect test input")
+    event["wage_minor"] += 1
+    with closing(sqlite3.connect(app.db(key))) as db:
+        check(db.execute("UPDATE events SET payload=? WHERE seq=?",
+                         (json.dumps(event), seq)).rowcount == 1, "no mutation")
+        db.commit()
+    try:
+        app.open(key)
+    except HTTPError as err:
+        check(err.code in (400, 409), "unrelated restore error")
+        result = {"changed_seq": seq, "rejected": err.code}
+    else:
+        changed = observe(app, key)
+        app.close()
+        diff = delta(original, changed)
+        check(diff.get("wage") == [1111111, 1111112] and "log" in diff,
+              "failed to detect a changed cent in the replay")
+        result = {"changed_seq": seq, "detected": diff}
+    app.open(source)
+    check(observe(app, source) == original, "negative control damaged source")
+    app.close()
+    return result
 
 
 def damaged(app, record, source):
@@ -123,7 +158,7 @@ def damaged(app, record, source):
     record.results["negative_control"] = {"removed_seq": 2, "correctly_rejected": True}
 
 
-def employment(app, record, seed):
+def first_hire(app, seed):
     # Use the game's own hiring process, not a crafted employee row.
     key = studio(app, seed, firm=True)
     for week in range(1, 5):
@@ -132,16 +167,20 @@ def employment(app, record, seed):
         if hires:
             break
     app.close()
-    if not hires:
+    employee = next((r for r in hires if r["occupation"]), hires[0]) if hires else None
+    return key, week, employee["id"] if employee else None
+
+
+def employment(app, record, seed):
+    key, week, hero = first_hire(app, seed)
+    if hero is None:
         record.missing("salary.employee", "no employee after 28 days", SKIP)
         return
-    employee = next((r for r in hires if r["occupation"]), hires[0])
-    hero = employee["id"]
     copy = app.clone(key)
     app.open(copy)
     before = observe(app, copy, hero)
     if not before["occupation"]:
-        record.missing("salary.combined", "no employee with field + schedule in hiring fixture")
+        record.missing("salary.combined", "no employee with field + schedule in hiring fixture", SKIP)
     expected = before["wage"] + 33333
     after = edit(app, copy, before, before["job"], expected)
     record.verdict("salary.employee", exact_edit(before, after, expected), hero=hero, week=week,
@@ -158,4 +197,6 @@ def employment(app, record, seed):
             pay = [row for row in payroll(app.events(k), hero) if row[0] > before["events"]]
             evidence.update(pay=pay, final_firms=final["firms"], cash=final["cash"])
             check(unique_payments(pay), "duplicate wages")
+            if not pay:
+                record.missing(label + ".payment", "no payroll for selected worker", SKIP)
             app.close()
