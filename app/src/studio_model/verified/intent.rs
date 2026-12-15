@@ -92,6 +92,15 @@ impl Facts {
     pub(super) fn attention(&self, person: &Value) -> Vec<Value> {
         let mut attention = vec![];
         let portrait = &person["portrait"];
+        // The compact prompt uses zero to denote a number. A real output
+        // copied every body marker. Never substitute invented values for it.
+        if ["health", "energy", "mood", "fitness"]
+            .iter()
+            .all(|k| person["body"][*k].as_f64() == Some(0.0))
+        {
+            attention.push(json!({"path":"body.health","label":"Состояние героя",
+                "reason":"здоровье, энергия, настроение и физическая форма равны нулю. Возможно, модель скопировала пустую форму"}));
+        }
         for (k, label) in [
             ("short_term", "Ближайшие цели"),
             ("long_term", "Долгосрочные цели"),
@@ -157,6 +166,15 @@ mod tests {
         assert_eq!(regular.attention(&person)[0]["path"], "portrait.biography");
         person["portrait"]["biography"] = json!("Инесса в 36 лет нашла работу.");
         assert!(regular.attention(&person).is_empty());
+    }
+    #[test]
+    fn zero_body_is_not_a_personality() {
+        let f = Facts::default();
+        let mut card = json!({"body":{"health":0,"fitness":0,"energy":0,"mood":0}});
+        assert_eq!(f.attention(&card)[0]["path"], "body.health");
+        card["body"]["health"] = json!(70);
+        assert!(f.attention(&card).is_empty());
+        assert!(f.attention(&Value::Null).is_empty());
     }
     #[test]
     fn private_hobbies() {

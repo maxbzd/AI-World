@@ -50,4 +50,5 @@ if __name__=="__main__":
         run(sys.executable,"-B",HERE/"guided.py",exe,DATA)
         if not a.no_browser:
             run(sys.executable,"-B",HERE/"browser.py",exe)
+            run(sys.executable,"-B",HERE/"real_preview.py",exe)
         print("R6: воспроизведение совпало; внешних генераций не было")
