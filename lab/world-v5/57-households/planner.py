@@ -130,11 +130,15 @@ def calendar_for(seed, day):
 class Ledger:
     def __init__(self):
         self.book = {}
+        self.obligations = set()
         self.served = defaultdict(list)
         self.asked = defaultdict(list)
+        self.meetings = {}
 
     def add(self, task):
-        require(task.key not in self.book and task.status is None, "duplicate obligation")
+        identity = task.day, task.kind, task.for_id
+        require(identity not in self.obligations and task.status is None, "duplicate obligation")
+        self.obligations.add(identity)
         self.book[task.key] = task
 
     def allowed(self, day, actor):
@@ -273,28 +277,50 @@ class Evening:
             self.text(task, "thanked", f"Спасибо за то, что получилось {TASK[task.kind]}!",
                       "no_thanks")
 
-    def invite(self):
+    def possible_meetings(self):
         w = self.w
         if self.day >= 56 or (self.day + w.seed) % 3:
-            return
+            return []
 
         def possible(i):
             p = w.people[i]
-            # R6 may book 18:00 in either 2 or 4 days; reserve both alternatives.
+            # R6 may book at 18:00 in 2 or 4 days; check both alternatives.
             return (i not in self.taken and self.plans[i] == "free" and local(p)
                     and p["booking"] is None and not p["pending"]
                     and all(p["work"][d] <= 480 and (self.day + d) % 7 != p["weekly"]
                             for d in (2, 4)))
 
         pool = [i for i in ADULTS if possible(i)]
-        pairs = [(i, j) for i in pool for j in pool if i != j and tie(w.people, i, j) > 0
+        return [(i, j) for i in pool for j in pool if i != j and tie(w.people, i, j) > 0
                  and address(w.people[i]) == address(w.people[j])
                  and room(w, i, 10) and room(w, j, 10, session=False)]
-        if pairs:
+
+    def consider_meeting(self):
+        w = self.w
+        if pairs := self.possible_meetings():
             i, j = max(pairs, key=lambda ij: w.people[ij[0]]["social"]
                        + draw(w.seed, self.day, ij, "company"))
-            w.play(i, f"57/{self.day}/invite", activity="invite", who=j,
-                   text="вечерняя прогулка в парке")
+            self.ledger.meetings[self.day] = dict(pair=(i, j), address=address(w.people[i]),
+                                                  status="planned")
+
+    def cancel_meeting(self):
+        # This is only a local intention. Never erase a calendar entry already in R6.
+        proposal = self.ledger.meetings.get(self.day)
+        if proposal and proposal["status"] == "planned":
+            proposal["status"] = "cancelled"
+
+    def invite(self):
+        w = self.w
+        proposal = self.ledger.meetings.get(self.day)
+        if not proposal or proposal["status"] != "planned":
+            return
+        i, j = proposal["pair"]
+        if (i, j) not in self.possible_meetings() or address(w.people[i]) != proposal["address"]:
+            self.cancel_meeting()
+            return
+        seq, ok = w.play(i, f"57/{self.day}/invite", activity="invite", who=j,
+                         text="вечерняя прогулка в парке")
+        proposal.update(seq=seq, status="sent" if ok else "failed")
 
     def run(self):
         w = self.w
@@ -303,13 +329,13 @@ class Evening:
             self.offer(task)
         if self.arm == "A":
             return
+        self.consider_meeting()
         w.advance(start + 10)
         for task in self.tasks:
             self.reply(task)
         w.advance(start + 20)
         for task in self.tasks:
             self.finish(task)
-        self.invite()
         for i, action in self.plans.items():
             if action in ("walk", "practice"):
                 choice = {"activity": action}
@@ -320,3 +346,4 @@ class Evening:
         w.advance(start + 115)
         for task in self.tasks:
             self.thanks(task)
+        self.invite()
