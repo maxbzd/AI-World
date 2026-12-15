@@ -1,0 +1,1021 @@
+diff --git a/app/ui/index.html b/app/ui/index.html
+index 63705f9b3361acfb66a937c0d285e9c86e34abef..4a52b38c521463f1ffa9ff371718925fae5e94f6 100644
+--- a/app/ui/index.html
++++ b/app/ui/index.html
+@@ -8,9 +8,11 @@
+ <link rel="icon" type="image/png" href="art/icon.png">
+ <link rel="stylesheet" href="menu.css">
+ <link rel="stylesheet" href="foyer.css">
++<link rel="stylesheet" href="launch.css">
+ </head>
+ <body>
+-<canvas id="scene" aria-hidden="true"></canvas>
++<!-- applyBg reveals the reserve skyline only if no title art loads. -->
++<canvas id="scene" aria-hidden="true" style="display:none"></canvas>
+ <div class="vignette" aria-hidden="true"></div>
+ <div class="grain" id="grain" aria-hidden="true"></div>
+ <header id="top" hidden></header>
+@@ -19,5 +21,6 @@
+ <div id="modal" hidden></div>
+ <noscript><p style="padding:24px;color:#ccc">Для работы меню нужен JavaScript.</p></noscript>
+ <script type="module" src="menu.js"></script>
++<script type="module">import { foyer } from "./overture.js"; foyer();</script>
+ </body>
+ </html>
+diff --git a/app/ui/launch.css b/app/ui/launch.css
+index e71bce8f092c80a611c4511cd24d67d9f228f608..e083992d8fe56b7044e06a2dee35435a009cfbdd 100644
+--- a/app/ui/launch.css
++++ b/app/ui/launch.css
+@@ -1,139 +1,98 @@
+-/* This slate lasts only while confirming the actual world. The arrival never captures the scene. */
+-.world-opening {
+-  --cream:#fff0d6;--gold:#ffd298;--gold-dark:#b97b56;--ink:#141626;--quiet:#cbc7cc;--edge:#efcc9544;
+-  position:fixed;z-index:1000;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+-  color:var(--cream);background:#111425;overflow:auto;isolation:isolate;font:15px/1.4 "Segoe UI",Arial,sans-serif
+-}
+-.world-opening::before {
+- content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;
+- background:radial-gradient(ellipse at 68% 47%,#9d5b6048 0,transparent 58%),
+-  linear-gradient(103deg,#101323 12%,#18192bc6 46%,#191c329b 70%,#131524c8),
+-  linear-gradient(0deg,#101322 6%,#16182bcf 29%,#18203422 100%),
+-  url('/menu/art/title-alt.jpg') center 57%/cover;
+- opacity:.87;
+-}
+-.world-opening::after {
+- content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;
+- background-image:radial-gradient(#f9dfa8 0.8px,transparent 1.8px),radial-gradient(#c5abe4 0.7px,transparent 1.4px);
+- background-size:123px 157px,193px 109px;background-position:23% 35%,57% 63%;opacity:.12;
+- mask-image:radial-gradient(ellipse,#000,transparent 72%)
+-}
+-.world-opening .opening-bar,.world-opening .opening-foot {
+- width:min(1640px,100%);margin:auto;
+- display:flex;align-items:center;justify-content:space-between;gap:22px;padding:23px clamp(22px,5.8vw,104px)
+-}
+-.world-opening .opening-bar img {width:clamp(103px,10vw,165px);height:auto}
+-.world-opening .opening-bar span,.world-opening .opening-foot span:last-child {font-size:11px;font-weight:650;letter-spacing:.19em;color:var(--quiet);white-space:nowrap}
+-.world-opening .opening-bar span {flex:1;line-height:1.4;text-indent:1.05em}
+-.world-opening .opening-bar i,.world-opening .opening-foot i {font-style:normal;color:var(--gold);padding-inline:3px}
+-.world-opening .opening-bar button {
+- min-height:40px;flex:none;color:#fff1da;font-size:13px;background:#12172cd4;border:1px solid #efddbb5e;border-radius:30px;
+- padding:7px 10px 7px 17px;font-weight:650;display:inline-flex;align-items:center;gap:8px
+-}
+-.world-opening .opening-bar button:hover {border-color:#ffd499;background:#2c293f}
+-.world-opening .opening-bar kbd {font:600 11px/1.1 "Segoe UI",Arial,sans-serif;padding:4px 6px;border-radius:6px;border:1px solid #fff3;background:#fff1;color:var(--quiet)}
+-.world-opening .opening-bar button:focus-visible,.world-arrival button:focus-visible {outline:2px solid #8ccfff;outline-offset:3px}
+-.world-opening .opening-stage {
+- align-self:center;width:min(1640px,100%);margin:auto;padding:0 clamp(30px,9vw,153px) 7vh;
+- display:grid;grid-template-columns:minmax(295px,.8fr) minmax(330px,1.15fr);align-items:center;gap:clamp(20px,5vw,90px);min-height:0;
+-}
+-.world-opening .opening-copy {min-width:0;animation:op-title 490ms cubic-bezier(.22,.75,.17,1) both}
+-.world-opening .opening-kicker {color:var(--gold);display:inline-flex;align-items:center;gap:12px;font-weight:650;letter-spacing:.19em;font-size:12px;text-transform:uppercase}
+-.world-opening .opening-kicker i {display:block;width:7px;height:7px;background:#ffd397;transform:rotate(45deg);box-shadow:0 0 16px #f1ad79}
+-.world-opening .opening-copy h1 {
+- font:650 clamp(38px,5.7vw,105px)/.99 Georgia,"Times New Roman",serif;margin:17px 0 14px;letter-spacing:-.045em;
+- color:var(--cream);overflow-wrap:anywhere;text-transform:none;border:0;padding:0;max-width:17ch;text-wrap:balance;text-shadow:0 5px 30px #101322b3;
+-}
+-.world-opening .opening-facts {font-weight:500;margin-top:18px;color:#e3d5d2;font-size:clamp(14px,1.2vw,20px);letter-spacing:.025em}
+-.world-opening .opening-person {
+-  display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:3px;margin:26px 0 0;padding:14px 0 0;border-top:1px solid #ffd2985e;
+-  width:min(100%,360px);background:linear-gradient(99deg,#ffebba0d,transparent);color:#eddbc7;border-radius:0 12px 10px 0
+-}
+-.world-opening .opening-person small {grid-column:1/-1;color:#d5bd9d;font-size:9.5px;letter-spacing:.16em;font-weight:650}
+-.world-opening .opening-person b {color:#fff1d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(22vw,245px)}
+-.world-opening .opening-person span {font-size:13px;align-self:end;color:#d5ccd0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+-.world-opening .opening-atlas {
+- position:relative;width:100%;aspect-ratio:520/366;isolation:isolate;animation:op-atlas 670ms cubic-bezier(.17,.66,.24,1) both;
+- background:radial-gradient(ellipse at 50% 50%,#17192a9e,#17192a11 70%,transparent)
+-}
+-.world-opening .opening-frame {position:absolute;inset:0;pointer-events:none}
+-.world-opening .opening-orbit {width:100%;height:100%;overflow:visible;fill:none;stroke:#ffe0aa63;stroke-width:.65}
+-.world-opening .opening-orbit ellipse:nth-child(even) {stroke-dasharray:3.5 6}
+-.world-opening .opening-axis {stroke:#e0c1a82b;stroke-dasharray:2 5}
+-.world-opening .opening-sun {fill:#ffc78722;stroke:#ffd495f4;stroke-width:1.15;filter:drop-shadow(0 0 13px #ffb374)}
+-.world-opening .opening-route {stroke:#ffd09198;stroke-width:1.1;stroke-dasharray:1;stroke-dashoffset:1;animation:op-line 620ms cubic-bezier(.22,.7,.23,1) both;animation-delay:calc(var(--i) * 23ms)}
+-.world-opening .opening-point {
+- position:absolute;display:flex;align-items:center;gap:6px;transform:translate(-5px,-50%);
+- animation:op-node 420ms cubic-bezier(.22,.75,.25,1) both;animation-delay:calc(80ms + var(--i) * 36ms)
+-}
+-.world-opening .opening-point i {width:8px;height:8px;border-radius:50%;border:2px solid #ffe7ba;background:#d58c59;box-shadow:0 0 0 4px #edaf6d3b,0 0 18px #ffcf8a99;flex:none;}
+-.world-opening .opening-point span {
+- display:inline-flex;gap:6px;align-items:center;font-size:clamp(10px,.92vw,14px);letter-spacing:.015em;font-weight:650;background:#181b31dc;color:var(--cream);border:1px solid #ffdfa94a;
+- border-radius:30px;padding:4px 8px;white-space:nowrap;text-shadow:0 1px #101523
+-}
+-.world-opening .opening-point small {font-size:.9em;color:var(--gold)}
+-.world-opening .opening-point:is(.p-2,.p-3) {flex-direction:row-reverse;transform:translate(calc(-100% + 4px),-50%)}
+-.world-opening .opening-more {position:absolute;right:2%;bottom:0;border-bottom:1px solid var(--edge);font-size:12px;color:#e7d2aa;padding-bottom:4px}
+-.world-opening .opening-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+-.world-opening .opening-folio {
+- position:relative;width:84%;justify-self:end;aspect-ratio:1.45;
+- animation:op-folio 650ms cubic-bezier(.19,.72,.25,1) both;
+-}
+-.world-opening .opening-aperture {
+- position:absolute;inset:0 0 0 5%;border-radius:5px;box-shadow:0 18px 48px #0a0e218f;overflow:hidden;border:1px solid #f6d1ac56;
+- background:linear-gradient(0deg,#1316279e,transparent 78%),var(--opening-image) center/cover;
+- clip-path:inset(0);
+- animation:op-curtain 520ms cubic-bezier(.28,.68,.17,1) both;
+-}
+-.world-opening .opening-aperture::before {
+- content:"";position:absolute;inset:10px;border:1px solid #ffedc745;pointer-events:none;
+-}
+-.world-opening .opening-card {
+- position:absolute;left:-6%;bottom:-12%;width:clamp(230px,72%,360px);min-height:112px;
+- padding:16px 21px;border:1px solid #f9cc955f;background:linear-gradient(130deg,#2d263b,#17192a);
+- border-radius:7px;box-shadow:0 16px 36px #0a0b24a3;text-align:left;color:#fff1da;
+-}
+-.world-opening .opening-card span {display:block;margin:0 0 5px;color:#eab782;font-weight:650;font-size:10px;letter-spacing:.18em}
+-.world-opening .opening-card b {font:650 clamp(19px,2.2vw,30px)/1.12 Georgia,serif;display:block;overflow-wrap:anywhere}
+-.world-opening .opening-card small {font-size:13px;display:block;padding-top:7px;color:#e0cad0}
+-.world-opening .opening-foot {border-image:linear-gradient(90deg,transparent,#c6a17a74 24%,#e0b68055 75%,transparent) 1;border-top:1px solid #e8c39e59}
+-.world-opening .opening-foot #opening-status {
+- display:flex;align-items:center;gap:9px;color:var(--cream);font-size:13px;font-weight:600;
+-}
+-.world-opening .opening-foot #opening-status::before {content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px #ffc88b7b}
+-.world-arrival {
+- position:fixed;bottom:94px;right:clamp(17px,3.4vw,70px);z-index:12;
+- background:linear-gradient(109deg,#262539f5,#171b31ed);border:1px solid #ffcf9b67;border-left:3px solid #ffd49a;
+- min-width:min(270px,75vw);max-width:min(440px,90vw);border-radius:12px;padding:13px 11px 13px 16px;box-shadow:0 16px 35px #11152b64;
+- color:#fff1d8;font:13px/1.35 "Segoe UI",Arial,sans-serif;
+- display:flex;justify-content:space-between;align-items:start;gap:12px;pointer-events:none;
+- animation:op-arrive 1160ms ease both;
+-}
+-.world-arrival small,.world-arrival span,.world-arrival strong {display:block}
+-.world-arrival small {color:#ffca91;font-size:9px;font-weight:650;letter-spacing:.17em}
+-.world-arrival strong {font:700 19px/1.18 Georgia,serif;margin:2px 0;overflow-wrap:anywhere}
+-.world-arrival span {color:#e4d8d5;overflow-wrap:anywhere}
+-.world-arrival button {pointer-events:auto;min-width:27px;min-height:27px;padding:2px 7px;border-radius:8px;border:1px solid #fff3;background:#fff1;color:#fff1d7;font-size:15px;cursor:pointer}
+-@keyframes op-title {from{transform:translateY(10px);opacity:.84}to{transform:none;opacity:1}}
+-@keyframes op-atlas {from{transform:scale(.964) rotate(-2deg);opacity:.49}to{transform:scale(1) rotate(0);opacity:1}}
+-@keyframes op-node {from{opacity:0}to{opacity:1}}
+-@keyframes op-line {to{stroke-dashoffset:0}}
+-@keyframes op-curtain {from{clip-path:inset(0 34% 0 0)}to{clip-path:inset(0)}}
+-@keyframes op-folio {from{transform:translateY(10px) rotate(-1.8deg);opacity:.6}to{transform:none;opacity:1}}
+-@keyframes op-arrive {0%{opacity:.7;transform:translateY(5px)}21%,80%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+-@media (max-width:950px){
+- .world-opening .opening-stage {padding-inline:32px;grid-template-columns:minmax(220px,.8fr) minmax(285px,1.15fr);gap:15px}
+- .world-opening .opening-orbit {overflow:hidden}
+-}
+-@media (max-width:590px){
+- .world-opening .opening-stage {align-self:start;padding-block:12px 25px;grid-template-columns:1fr;gap:10px}
+- .world-opening .opening-bar span {display:none}
+- .world-opening .opening-person {margin:12px 0 0}
+- .world-opening .opening-atlas {max-height:220px}
+- .world-opening .opening-facts {margin:10px 0}
+- .world-opening .opening-folio {max-width:300px;margin-bottom:17px}
+-}
+-@media (prefers-reduced-motion:reduce) {
+- .world-opening *, .world-arrival {animation:none!important}
+-}
+-
++/* First orbit. All effects are scoped to the three transient surfaces. */
++.opening-foyer {position:fixed;inset:0;z-index:2;pointer-events:none;display:block;width:100%;height:100%}
++.world-opening, .world-arrival {
++  position:fixed;inset:0;z-index:1000;margin:0;padding:0;border:0;
++  width:100%;height:100%;max-height:none;max-width:none;overflow:hidden;isolation:isolate;
++  text-align:center;font:15px/1.4 "Segoe UI",Arial,sans-serif;color:#fff4e2;
++  background:radial-gradient(ellipse at 50% 45%,#35253f,#131225 55%,#0f0e1b);
++}
++.world-arrival[open] {display:block;animation:first-orbit-out 540ms 3860ms ease-in-out forwards}
++.world-arrival::backdrop {background:transparent}
++.opening-mark, .world-opening #opening-skip, .world-arrival #opening-skip {
++  z-index:5;position:absolute;top:clamp(28px,5vh,58px);transform:translateY(-50%);
++}
++.opening-mark {width:clamp(116px,11vw,195px);left:3.2vw}
++.world-opening #opening-skip, .world-arrival #opening-skip {
++  right:3.2vw;display:flex;gap:12px;align-items:center;color:#fff1db;background:#17152890;
++  font:550 clamp(13px,1vw,16px)/1 "Segoe UI",Arial,sans-serif;
++  cursor:pointer;border:1px solid transparent;border-radius:7px;padding:7px 8px 7px 13px;outline:none;
++}
++#opening-skip kbd {
++  margin:0;color:#ffdc9d;background:#fbdc9910;padding:5px 8px;
++  border:1px solid #ffdb9e6b;border-radius:5px;font:600 12px/1 "Segoe UI",Arial,sans-serif;
++}
++#opening-skip:is(:hover,:focus-visible){border-color:#ffdf996e;background:#292438}
++.opening-ember {
++  position:absolute;top:50%;left:50%;width:90px;height:90px;
++  transform:translate(-50%,-50%);background:radial-gradient(circle,#fff5c7 0 3px,#d3875a8c 4px,transparent 42px)
++}
++.opening-ember i {
++  position:absolute;inset:27px;border-radius:50%;border:1px solid #eabc898c;
++  animation:first-orbit-tune 2s ease-in-out infinite alternate;
++}
++.opening-ember i:nth-child(2){animation-delay:100ms}
++.opening-ember i:nth-child(3){animation-delay:200ms}
++.opening-ember i:nth-child(4){animation-delay:300ms}
++.opening-ember i:nth-child(5){animation-delay:400ms}
++.opening-pending{position:absolute;left:5%;width:90%;top:66%;animation:first-orbit-copy 350ms 780ms both}
++.opening-pending #opening-title{font:400 clamp(26px,3vw,56px)/1.1 Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.opening-pending p{margin:10px 0;color:#ffdfa6}
++#opening-status{display:block;color:#c6c6db;font-size:14px}
++.world-arrival canvas {display:block;width:100%;height:100%;pointer-events:none}
++.opening-panorama {
++  display:flex;position:absolute;inset:24% -3% 12%;transform:skewX(-7deg);
++  mask-image:linear-gradient(transparent,#0002 17%,#000 36%,black 65%,#0002 86%,transparent);
++}
++.opening-plate:first-child {padding-left:3vw;--le:3vw}
++.opening-plate:last-child {padding-right:3vw;--ri:3vw}
++.opening-plate {
++  flex:1;position:relative;overflow:hidden;border-right:1px solid #ffdf9945;
++  animation:first-orbit-plate 780ms calc(1540ms + var(--delay)) cubic-bezier(.19,.8,.24,1) backwards;
++}
++.opening-photo {
++  position:absolute;inset:0 -24%;transform:skewX(7deg);background-size:cover;background-position:center;
++  animation:first-orbit-flight 3200ms calc(1420ms + var(--delay)) cubic-bezier(.32,.59,.46,1) both;
++}
++.opening-plate::after {
++  content:"";position:absolute;inset:0;
++  background:linear-gradient(180deg,#ffdeac25,transparent 40%,#18112766 52%,#161127f5 65%,#131226);
++}
++.opening-label {
++  z-index:1;position:absolute;left:var(--le,0);right:var(--ri,0);top:58%;transform:skewX(7deg);
++  font:600 clamp(12px,1.26vw,24px)/1.25 Georgia,serif;
++  color:#fff4e2;text-shadow:0 2px 5px #0c0b1c,0 1px 16px #0c0b1c;
++  animation:first-orbit-focus 420ms calc(1860ms + var(--delay)) backwards;
++}
++.opening-label small {display:block;font:550 clamp(12px,1vw,21px)/1.26 "Segoe UI",Arial,sans-serif;margin-top:3px;color:#ffdfaa}
++.opening-caption {position:absolute;width:94%;left:3%;bottom:7.2%;color:#fff1d9;text-align:center}
++.opening-caption strong {
++  display:flex;align-items:center;justify-content:center;gap:19px;color:#ffcf8d;
++  text-transform:uppercase;font:650 clamp(12px,1.47vh,18px)/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:.22em;
++  animation:first-orbit-copy 520ms 1990ms both;
++}
++.opening-caption strong::before, .opening-caption strong::after {
++  content:"";width:12vh;height:1px;background:linear-gradient(90deg,transparent,#ffd599ac);
++}
++.opening-caption strong::after {transform:scaleX(-1)}
++.opening-caption #opening-title {
++  margin:1.15vh 0 1.5vh;color:#fff3db;font:400 min(7.4vh,6.2vw)/1.05 Georgia,"Times New Roman",serif;
++  text-shadow:0 0 38px #feb46d4d;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
++  animation:first-orbit-title 760ms 2010ms cubic-bezier(.12,.78,.17,1) both;
++}
++#opening-details {
++  font:500 clamp(14px,2.15vh,30px)/1.24 "Segoe UI",Arial,sans-serif;letter-spacing:.038em;color:#e5d6d1;
++  margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
++  animation:first-orbit-copy 650ms 2260ms both;
++}
++@keyframes first-orbit-tune {to{transform:rotate(150deg) scale(4,1.8);border-color:#ffe0a83d}}
++@keyframes first-orbit-plate {from{opacity:0;transform:translateY(22%) scaleX(.02)}}
++@keyframes first-orbit-flight {from{transform:skewX(7deg) scale(1.52) translateX(3%)}to{transform:skewX(7deg) scale(1.04)}}
++@keyframes first-orbit-focus {from{opacity:0;transform:skewX(7deg) translateY(9px)}}
++@keyframes first-orbit-copy {from{opacity:0;transform:translateY(14px)}}
++@keyframes first-orbit-title {from{opacity:0;transform:translateY(35%) scale(.91);letter-spacing:.08em}to{letter-spacing:-.012em}}
++@keyframes first-orbit-out {to{opacity:0;transform:scale(1.055)}}
++@media(max-width:850px){.opening-label{font-size:11px;overflow-wrap:anywhere}}
++@media(prefers-reduced-motion:reduce){
++  .opening-foyer,.world-arrival,.world-opening{visibility:hidden;animation:none}
++  :is(.world-arrival,.world-opening) *{animation:none}
++}
+diff --git a/app/ui/launch.js b/app/ui/launch.js
+index 5f098e649bed20d13201a90a5bbbfc27a61fb8d6..14cbeb4e11469b3ea901485ca6591e5c5e2514b8 100644
+--- a/app/ui/launch.js
++++ b/app/ui/launch.js
+@@ -1,115 +1,75 @@
+-// The closing slate of Studio, not a progress simulator. The engine responds on its existing /start route.
++// Studio owns /start and navigation. These effects never delay or retry either.
+ import { cityName } from '/app/core/dict.js';
+-import { esc } from '/app/core/util.js';
++import { esc, plural } from '/app/core/util.js';
+ 
+ const ticketKey = 'aiworld.launch.v1';
+-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)');
+-const plural = (n,one,many,few) => ({one,few,many}[new Intl.PluralRules('ru').select(n)] || many);
+-const unit = (n,one,few,many) => n.toLocaleString('ru')+' '+plural(n,one,many,few);
+-const dateText = (iso) => {
+-  const day = new Date((iso||'').slice(0,10)+'T12:00:00Z');
+-  return Number.isNaN(+day) ? '' : new Intl.DateTimeFormat('ru',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(day).replace(/\s*г\.\s*$/,'');
+-};
+-const markers = [[134,86],[314,64],[448,128],[437,256],[246,306],[87,221]];
+-const line = ([x,y]) => `M260 183 Q${Math.round((260+x)*.54)} ${Math.round((183+y)*.47)} ${x} ${y}`;
+-const thumb = {'kyiv':'kyiv','berlin':'berlin','warsaw':'warsaw','london':'london','lisbon':'lisbon','new_york':'newyork','tokyo':'tokyo','san_francisco':'sanfrancisco'};
+-function slate(data) {
+-  const places = data.cities.slice(0,markers.length);
+-  return `<div class="opening-atlas" aria-label="Города в составе">
+-      <div class="opening-frame" aria-hidden="true">
+-        <svg class="opening-orbit" viewBox="0 0 520 366">
+-          <ellipse cx="260" cy="183" rx="235" ry="129" transform="rotate(-18 260 183)" />
+-          <ellipse cx="260" cy="183" rx="203" ry="203" transform="rotate(-18 260 183) scale(.96 .82) translate(11 40)" />
+-          <ellipse cx="260" cy="183" rx="101" ry="173" transform="rotate(39 260 183)" />
+-          <ellipse cx="260" cy="183" rx="48" ry="170" transform="rotate(62 260 183)" />
+-          <path class="opening-axis" d="M29 252L481 112M229 22l61 324M84 67l355 238M26 182h465"/>
+-          <circle class="opening-sun" cx="260" cy="183" r="25"/><circle cx="260" cy="183" r="36"/><circle cx="260" cy="183" r="58"/>
+-          ${places.map((_,i)=>`<path class="opening-route" pathLength="1" style="--i:${i}" d="${line(markers[i])}"/>`).join('')}
+-        </svg>
+-        ${places.map(([id,n],i)=>`<div class="opening-point p-${i}" style="--i:${i};left:${markers[i][0]/5.2}%;top:${markers[i][1]/3.66}%">
+-          <i></i><span>${esc(cityName(id))}<small>${n}</small></span></div>`).join('')}
+-      </div>
+-      ${data.cities.length>places.length ? `<span class="opening-more">Ещё ${data.cities.length-places.length} ${plural(data.cities.length-places.length,'город','городов','города')}</span>` : ''}
+-      <span class="opening-sr">${data.cities.map(([id,n])=>esc(cityName(id))+': '+n).join(', ')}</span>
+-  </div>`;
++const unit = (n, one, few, many) => n.toLocaleString('ru') + ' ' + plural(n, one, few, many);
++export function facts(people, count) {
++  return unit(people, 'житель', 'жителя', 'жителей')+' · '+unit(count, 'город', 'города', 'городов');
+ }
+-function folio(data) {
+-  const focus = data.person;
+-  const images = thumb[focus?.city];
+-  const art = images ? `city-${images}.jpg` : 'title-alt.jpg';
+-  return `<div class="opening-folio">
+-    <div class="opening-aperture" style="--opening-image:url('/menu/art/${art}')"></div>
+-    <div class="opening-card">
+-      <span>СОСТАВ / ${focus ? '№ '+String(focus.id).padStart(3,'0') : 'ДЕНЬ 01'}</span>
+-      <b>${esc(focus?.name || data.name)}</b>
+-      <small>${focus ? esc(cityName(focus.city)) : unit(data.cities.length,'город','города','городов')}</small>
+-    </div>
+-  </div>`;
++
++export function framing() {
++  return '<img class="opening-mark" src="/menu/mark.svg" alt="AI World">' +
++    '<button type="button" id="opening-skip" aria-label="Пропустить заставку. Запуск продолжится.">Пропустить заставку <kbd>Esc</kbd></button>';
+ }
+ 
+-export function beginLaunch({ worldId, name, date, people, person, visual }) {
+-  const motion = reduced();
++export function beginLaunch({ worldId, name, people, person, visual }) {
++  const media = matchMedia('(prefers-reduced-motion: reduce)');
+   const style = visual === 'folio' ? 'folio' : 'atlas';
+-  if (motion.matches || visual === 'off' || !worldId) return null;
+-  const tally = new Map();
+-  for (const x of people) tally.set(x.city,(tally.get(x.city)||0)+1);
+-  const cities = [...tally].sort(([a,n],[b,m])=>m-n||cityName(a).localeCompare(cityName(b),'ru'));
++  try {
++    sessionStorage.removeItem(ticketKey);
++    if (localStorage.getItem('aiw.motion') === 'false') return null;
++  } catch { return null; }
++  if (media.matches || visual === 'off' || !worldId) return null;
++
+   const panel = document.createElement('section');
+-  panel.className='world-opening';
+-  panel.dataset.visual=style;
+-  panel.setAttribute('role','dialog');
+-  panel.setAttribute('aria-modal','true');
+-  panel.setAttribute('aria-labelledby','opening-title');
+-  panel.setAttribute('aria-describedby','opening-status');
+-  const facts = [unit(people.length,'житель','жителя','жителей'),unit(cities.length,'город','города','городов')].join(' · ');
+-  panel.innerHTML=`<header class="opening-bar">
+-    <img src="/menu/mark.svg" alt="AI World"><span>СТУДИЯ <i>→</i> СЦЕНА</span>
+-    <button type="button" id="opening-skip" aria-label="Пропустить заставку. Запуск продолжится.">Пропустить заставку <kbd>Esc</kbd></button>
+-  </header>
+-  <div class="opening-stage">
+-    <div class="opening-copy">
+-      <span class="opening-kicker"><i></i> ${esc(dateText(date) || 'ДЕНЬ 01')}</span>
++  panel.className = 'world-opening';
++  panel.dataset.visual = style;
++  panel.setAttribute('role', 'dialog');
++  panel.setAttribute('aria-modal', 'true');
++  panel.setAttribute('aria-labelledby', 'opening-title');
++  panel.setAttribute('aria-describedby', 'opening-status');
++  const cities = new Set(people.map(x => x.city));
++  panel.innerHTML = framing() + `
++    <div class="opening-ember" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
++    <div class="opening-pending">
+       <h1 id="opening-title">${esc(name)}</h1>
+-      <p class="opening-facts">${facts}</p>
+-      ${style==='atlas'&&person ? `<p class="opening-person"><small>ДОСЬЕ ИЗ СОСТАВА</small><b>${esc(person.name)}</b><span>${esc(cityName(person.city))}</span></p>` : ''}
+-    </div>
+-    ${style==='atlas'?slate({cities}):folio({cities,person,name})}
+-  </div>
+-  <footer class="opening-foot">
+-    <span id="opening-status" role="status" aria-live="polite">Сохраняем черновик</span>
+-    <span>ЭТАП 02 <i>→</i> 03</span>
+-  </footer>`;
++      <p class="opening-facts">${facts(people.length, cities.size)}</p>
++      ${style === 'folio' && person ? `<p class="opening-card"><b>${esc(person.name)}</b> · ${esc(cityName(person.city))}</p>` : ''}
++      <span id="opening-status" role="status">Сохраняем черновик</span>
++    </div>`;
++  let skipped = false;
+   const stop = () => {
+-    motion.removeEventListener('change', changed);
++    skipped = true;
++    media.removeEventListener('change', stop);
+     panel.remove();
++    try { sessionStorage.removeItem(ticketKey); } catch { /* private session */ }
+   };
+-  let skipped = false;
+-  const skip = () => { skipped=true;stop(); };
+-  const changed = () => { if (motion.matches) skip(); };
+-  panel.querySelector('#opening-skip').onclick=skip;
+-  panel.addEventListener('keydown',e=>{
+-    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();skip();}
+-    else if(e.key==='Tab'){e.preventDefault();panel.querySelector('button').focus();}
++  const skip = panel.querySelector('button');
++  skip.onclick = stop;
++  panel.addEventListener('keydown', e => {
++    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); stop(); }
++    if (e.key === 'Tab') { e.preventDefault(); skip.focus(); }
+   });
+   document.body.append(panel);
+-  panel.querySelector('button').focus({preventScroll:true});
+-  motion.addEventListener('change', changed);
++  skip.focus({preventScroll:true});
++  media.addEventListener('change', stop);
+   return {
+     step(text) {
+-      if (!skipped) panel.querySelector('#opening-status').textContent=text;
++      if (!skipped) panel.querySelector('#opening-status').textContent = text;
+     },
+     commit() {
++      // This is a single, expiring cut across document navigation. No photos, profiles or drafts.
++      if (skipped || media.matches) return;
+       try {
+-        sessionStorage.removeItem(ticketKey);
+-        if (!skipped && !motion.matches)
+-          sessionStorage.setItem(ticketKey,JSON.stringify({worldId,personId:person?.id ?? null,style,expires:Date.now()+6000}));
+-      } catch { /* Arrival is cosmetic, never a required step. */ }
+-      motion.removeEventListener('change',changed);
+-    },
+-    dismiss() {
+-      stop();
+-      try { sessionStorage.removeItem(ticketKey); } catch { /* no storage */ }
++        sessionStorage.setItem(ticketKey, JSON.stringify({
++          worldId, name: String(name || '').slice(0, 160), style,
++          personId: style === 'folio' ? person?.id : null, expires: Date.now() + 6000,
++        }));
++      } catch { /* opening the game requires no storage */ }
++      media.removeEventListener('change', stop);
+     },
++    dismiss: stop,
+   };
+ }
+ 
+diff --git a/app/ui/overture.js b/app/ui/overture.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..70855883282382a8ee1dee4c44bd02df05e87e80
+--- /dev/null
++++ b/app/ui/overture.js
+@@ -0,0 +1,336 @@
++// "Первая орбита". One small CPU renderer shared by the title screen and the actual game.
++// No WebGL, sound, font or remote asset prerequisites. The map is the Planet page's 2° bitmap.
++import { LAND } from '/land.js';
++
++const TAU = 2 * Math.PI;
++const {sin, cos} = Math;
++const mix = (a, b, f) => a + (b - a) * f;
++function ease(start, end, t) {
++  const x = Math.max(0, Math.min(1, (t - start) / (end - start)));
++  return x * x * (3 - 2 * x);
++}
++
++function continents() {
++  const land = atob(LAND), points = [];
++  for (let row = 0; row < 77; row++) {
++    const lat = (89 - row * 2) * TAU / 360;
++    for (let col = 0; col < 180; col += row < 6 ? 3 : row < 13 ? 2 : 1) {
++      const n = row * 180 + col;
++      if (!(land.charCodeAt(n >> 3) & (1 << (n % 8)))) continue;
++      const lon = (col * 2 - 179) * TAU / 360;
++      points.push([cos(lat) * sin(lon), sin(lat), cos(lat) * cos(lon)]);
++    }
++  }
++  return points;
++}
++
++function tint(gradient, stops) {
++  for (const [at, colour] of stops) gradient.addColorStop(at, colour);
++  return gradient;
++}
++
++// Reuse a little additive glow sprite; never run a full-screen blur.
++function glowStamp() {
++  const sheet = document.createElement('canvas');
++  sheet.width = sheet.height = 128;
++  const g = sheet.getContext('2d');
++  g.fillStyle = tint(g.createRadialGradient(64, 64, 0, 64, 64, 64), [
++    [0,'#fffbe7'], [.046,'#ffe7b7f0'], [.15,'#ffd28299'], [.4,'#f5874b40'], [1,'#db605200'],
++  ]);
++  g.fillRect(0, 0, 128, 128);
++  return sheet;
++}
++
++function theatre(canvas, population) {
++  const ctx = canvas.getContext('2d');
++  const dots = continents(), flare = glowStamp();
++  // Deterministic depth and phase. Do not consume the simulation's random stream.
++  let seed = 8721 + population;
++  function random() {
++    seed = seed * 16807 % 2147483647;
++    return seed / 2147483647;
++  }
++  const stars = Array.from({length:800}, () => [random(), random(), random()]);
++  // Each light follows one independent trajectory. Cap work on very large imports.
++  const beads = Array.from({length:Math.min(1200, population)}, (_, n) =>
++    ({angle:random()*TAU, orbit:n%5, size:.35+random(), scatter:random()-.5}));
++  const tilt = [-.26, -.22, -.19, .62, -1.14];
++  const stretch = [1.72, 1.57, 1.45, 1.23, 1.13];
++  let scale = 1, w = 0, h = 0;
++
++  function light(x, y, size, alpha = 1, height = size) {
++    ctx.globalAlpha = alpha;
++    ctx.drawImage(flare, x-size, y-height, size*2, height*2);
++    ctx.globalAlpha = 1;
++  }
++
++  // Front and back passes keep the rings physically occluded by the planet.
++  function armillary(r, t, front, unfold) {
++    const offset = front ? 0 : Math.PI;
++    for (let i = 0; i < tilt.length; i++) {
++      const a = r * mix(1, stretch[i], unfold);
++      const b = a * mix(1, (i < 3 ? .23 : .35) + .055 * cos(t * 1.7 + i), unfold);
++      ctx.save();
++      ctx.rotate(tilt[i] * unfold + (i % 2 ? .1 : -.1) * sin(t * .8));
++      ctx.lineWidth = .9;
++      ctx.strokeStyle = front ? '#ffd99b80' : '#b7c6ed4d';
++      ctx.beginPath();
++      ctx.ellipse(0, 0, a, b, 0, offset, offset + Math.PI);
++      ctx.stroke();
++      // Five etched hairlines, with thinner satellite rings caught in the light.
++      if (i === 0 || i === 3) {
++        ctx.strokeStyle = '#fcdfbf40';
++        ctx.beginPath();
++        ctx.ellipse(0, 0, a * 1.045, b * 1.045, 0, offset, offset + Math.PI);
++        ctx.stroke();
++      }
++      const spin = t * (i % 2 ? .83 : -.75) + i * .93;
++      for (const point of beads) {
++        if (point.orbit !== i) continue;
++        const phase = point.angle + spin * (.83 + point.size * .3);
++        const v = sin(phase);
++        if ((v >= 0) !== front) continue;
++        const k = 1 + point.scatter * (.18 + (1 - unfold) * 1.6);
++        const x = k * a * cos(phase), y = k * b * v;
++        const size = point.size * (front ? 1.25 : .83);
++        if (size > 1.42) light(x, y, size * 6, .65);
++        ctx.fillStyle = i === 4 ? '#a6e1f5' : size > .98 ? '#ffe3a6' : '#e5afa2bd';
++        ctx.beginPath();
++        ctx.arc(x, y, size, 0, TAU);
++        ctx.fill();
++      }
++      const focus = spin * 1.5 + 1.88;
++      if ((sin(focus) >= 0) === front) {
++        const x = a*cos(focus), y = b*sin(focus);
++        light(x, y, r*.14, .7);
++        light(x, y, r*.11, .8, 2);
++      }
++      ctx.restore();
++    }
++  }
++
++  function earth(radius, t, reveal) {
++    const heading = -.81 + reveal * .52 + .46 * t;
++    const pitch = .41 - .10*sin(t);
++    const ch = cos(heading), sh = sin(heading), cp = cos(pitch), sp = sin(pitch);
++    ctx.save();
++    ctx.rotate(-.24);
++    ctx.scale(radius, radius);
++    ctx.fillStyle = tint(ctx.createRadialGradient(.48, -.65, 0, .21, -.37, 1.42), [
++      [0,'#d78d71'], [.16,'#694965'], [.47,'#242443'], [.8,'#15172e'], [1,'#1d4559'],
++    ]);
++    ctx.beginPath();
++    ctx.arc(0,0,1,0,TAU);
++    ctx.fill();
++    ctx.clip();
++    // Project meridians through the same tilted camera as the land.
++    ctx.lineWidth = .74 / radius;
++    ctx.strokeStyle = '#dbdfef33';
++    ctx.beginPath();
++    for (let m = 0; m < 16; m++) {
++      const lon = m * TAU / 16 - heading;
++      const sx = sin(lon), sz = cos(lon);
++      let draw = false;
++      for (let j = 0; j <= 40; j++) {
++        const lat = (j / 40 - .5) * Math.PI;
++        const x = cos(lat) * sx, y = sin(lat), z = cos(lat) * sz;
++        if (z*cp + y*sp <= 0) { draw = false; continue; }
++        if (draw) ctx.lineTo(x, z*sp-y*cp);
++        else ctx.moveTo(x, z*sp-y*cp);
++        draw = true;
++      }
++    }
++    for (let m = -3; m <= 4; m++) {
++      const lat = m*TAU/20, y = sin(lat), z = cos(lat);
++      const arc = Math.acos(Math.min(1, Math.max(-1, -y*sp/(z*cp))));
++      if (!arc) continue;
++      ctx.moveTo(z*sin(arc), z*sp*cos(arc)-y*cp);
++      ctx.ellipse(0,-y*cp,z,z*sp,0,Math.PI/2-arc,Math.PI/2+arc);
++    }
++    ctx.stroke();
++    // Batch the pinpoints into four translucent metallic inks.
++    const colours = ['#8ac5d2bb','#b3d7d4eb','#f4b782','#ffe4a7'];
++    const bins = colours.map(() => new Path2D());
++    for (const [u,y,v] of dots) {
++      const z = v*ch + u*sh;
++      const depth = z*cp + y*sp;
++      if (depth < .02) continue;
++      const x = u*ch - v*sh, screenY = z*sp-y*cp;
++      const bin = bins[(screenY - .45*x > .1 ? 0 : 2) + (depth < .67 ? 1 : 0)];
++      bin.moveTo(x+.008,screenY);
++      bin.arc(x,screenY,(.003+.005*depth)*reveal,0,TAU);
++    }
++    for (let j=0; j<bins.length; j++) {
++      ctx.fillStyle = colours[j];
++      ctx.fill(bins[j]);
++    }
++    const halo = tint(ctx.createLinearGradient(-.35, 1, .45, -.91), [
++      [0,'#5ab9d6'], [.42,'#715680'], [.8,'#ffc582'], [1,'#fff4d3'],
++    ]);
++    ctx.strokeStyle = halo;
++    for (const [weight,alpha] of [[.18,.06],[.09,.1],[.046,.18],[.016,.36],[.008,.85]]) {
++      ctx.globalAlpha = alpha;
++      ctx.beginPath();
++      ctx.arc(0,0,1,0,TAU);
++      ctx.lineWidth = weight;
++      ctx.stroke();
++    }
++    ctx.restore();
++  }
++
++  // A ribbon of embers from the limb of the Earth to each opening plate, centre out.
++  function firstLight(t, count, r, cy) {
++    if (t < 1.27 || t > 2.6) return;
++    ctx.save();
++    ctx.globalCompositeOperation = 'lighter';
++    for (let i = 0; i < count; i++) {
++      const delta = i-(count-1)*.5;
++      const progress = (t-1.27-.085*Math.abs(delta))/.86;
++      if (progress < 0 || progress >= 1) continue;
++      const reach = delta*w/count;
++      const bend = reach*.9, high = -Math.min(r*1.24, h*.24);
++      const startX = reach*.14, startY = -r*.67;
++      const x = k => mix(mix(startX,bend,k),mix(bend,reach,k),k);
++      const y = k => mix(mix(startY,high,k),mix(high,h*.48-cy,k),k);
++      const v = ease(0,1,progress);
++      const opacity = ease(0,.13,progress)*(1-ease(.67,1,progress));
++      ctx.lineWidth = 1.2;
++      for (let n = 0; n < 14; n++) {
++        const k = v-n*.031;
++        if (k < 0) break;
++        ctx.strokeStyle = '#ffd293';
++        ctx.globalAlpha = opacity*.84*(1-n/14);
++        ctx.beginPath();
++        ctx.moveTo(x(k),y(k)); ctx.lineTo(x(k-.03),y(k-.03));
++        ctx.stroke();
++      }
++      light(x(v),y(v),r*.17,opacity);
++      light(x(v),y(v),4,opacity);
++    }
++    ctx.restore();
++  }
++
++  return function draw(t, logo, count) {
++    if (innerWidth !== w || innerHeight !== h) {
++      w = Math.max(1,innerWidth); h = Math.max(1,innerHeight);
++      scale = Math.min(devicePixelRatio || 1, 1.75, Math.sqrt(1800000 / (w*h)));
++      canvas.width = Math.round(w*scale); canvas.height = Math.round(h*scale);
++    }
++    const u = Math.min(w*.68,h);
++    const foyer = !!logo;
++    const rise = ease(.04,1.03,t);
++    const pull = foyer ? ease(1.23,2.17,t) : ease(1.33,2.57,t);
++    const exit = foyer ? ease(2.00,2.32,t) : ease(3.80,4.48,t);
++    const cx = foyer ? mix(w*.715, logo.x, pull) : w*.5;
++    const cy = foyer ? mix(h*.46,logo.y,pull)-sin(Math.PI*pull)*u*.14 : h*mix(.5,count ? .247 : .365,pull);
++    const full = u*(foyer ? .197 : .315);
++    const radius = mix(foyer ? full : 17, full, rise);
++    const r = mix(radius, foyer ? logo.radius : (count ? .16 : .25)*u, pull)*(1+.11*exit);
++    const unfold = foyer ? 1-pull : ease(.13,1.33,t);
++    ctx.setTransform(scale,0,0,scale,0,0);
++    ctx.clearRect(0,0,w,h);
++    ctx.save();
++    ctx.globalAlpha = foyer ? 1-pull : rise;
++    if (foyer) {
++      ctx.fillStyle = tint(ctx.createLinearGradient(.26*w,0,.9*w,0), [
++        [0,'#16152800'], [.35,'#19172cf5'], [1,'#111121'],
++      ]);
++      ctx.fillRect(0,0,w,h);
++    }
++    for (const [x,y,z] of stars) {
++      const size = .55+z*1.1;
++      if (foyer && x < .36) continue;
++      ctx.fillStyle = z > .95 ? '#ffe9b9c2' : '#c6d9ff5c';
++      ctx.fillRect(x*w + sin(t*.36+y*8)*z*33, y*h + cos(t*.62+x*13)*z*22, size, size);
++    }
++    ctx.restore();
++    ctx.save();
++    ctx.translate(cx,cy);
++    const sun = .21 + t*.39, x = -r*cos(sun), y = -r*sin(sun);
++    light(x,y,r*2.05,.65);
++    armillary(r,t,false,unfold);
++    earth(r,t,foyer ? 1 : rise);
++    armillary(r,t,true,unfold);
++    ctx.globalCompositeOperation = 'lighter';
++    light(x,y,r*.51,.75);
++    light(x,y,r*1.27,.57,r*.023);
++    light(x,y,r*.18,1,r*.014);
++    light(x,y,6);
++    if (!foyer) firstLight(t,count,r,cy);
++    ctx.restore();
++    if (foyer) canvas.style.opacity = String(1-exit);
++  };
++}
++
++// Real elapsed time, not a frame counter. Failure and backgrounding are both immediate exits.
++export function project(canvas, count, logo, done) {
++  const draw = theatre(canvas, count);
++  const plates = canvas.parentElement.querySelectorAll('.opening-plate').length;
++  const media = matchMedia('(prefers-reduced-motion: reduce)');
++  const controller = new AbortController(), opts = {signal:controller.signal};
++  const duration = logo ? 2320 : 4480;
++  const start = performance.now();
++  let raf, end;
++  function stop() {
++    if (controller.signal.aborted) return;
++    controller.abort();
++    cancelAnimationFrame(raf);
++    clearTimeout(end);
++    done();
++  }
++  function frame() {
++    const elapsed = performance.now() - start;
++    if (elapsed >= duration || !canvas.isConnected || document.hidden ||
++        media.matches || document.body.classList.contains('no-motion')) return stop();
++    try {
++      let target;
++      if (logo) {
++        if (!logo.isConnected) return stop();
++        const box = logo.getBoundingClientRect();
++        // mark.svg: the fingerprint's centre and inner rim in its 502 × 81 viewBox.
++        target = {x:box.x+box.width*261/502,y:box.y+box.height/2,radius:box.width*19/502};
++      }
++      draw(elapsed/1000,target,plates);
++      raf = requestAnimationFrame(frame);
++    } catch { stop(); }
++  }
++  media.addEventListener('change',stop,opts);
++  window.addEventListener('pagehide',stop,opts);
++  document.addEventListener('visibilitychange',stop,opts);
++  if (logo) {
++    window.addEventListener('keydown',stop,opts);
++    window.addEventListener('pointerdown',stop,opts);
++    window.addEventListener('hashchange',stop,opts);
++  }
++  end = setTimeout(stop,duration+120);
++  frame();
++  return stop;
++}
++
++// Only a cold, unfragmented title visit. Artwork sits behind the live menu, never takes focus.
++export function foyer() {
++  // A visit to the menu cancels any aborted Studio navigation, including Continue.
++  try { sessionStorage.removeItem('aiworld.launch.v1'); } catch { return; }
++  if (location.hash || location.search || document.hidden ||
++      performance.getEntriesByType('navigation')[0]?.type !== 'navigate' ||
++      matchMedia('(prefers-reduced-motion: reduce)').matches) return;
++  try {
++    if (sessionStorage.getItem('aiworld.title.v1') || localStorage.getItem('aiw.motion') === 'false') return;
++    sessionStorage.setItem('aiworld.title.v1','1');
++  } catch { return; }
++  const observer = new MutationObserver(watch);
++  const deadline = setTimeout(() => observer.disconnect(), 1200);
++  function watch() {
++    const logo = document.querySelector('.door .wordmark');
++    if (!logo || !document.getElementById('entry')) return;
++    observer.disconnect(); clearTimeout(deadline);
++    if (location.hash || innerWidth < 900) return;
++    const canvas = document.createElement('canvas');
++    canvas.className = 'opening-foyer';
++    canvas.setAttribute('aria-hidden','true');
++    document.getElementById('main').before(canvas);
++    try { project(canvas,180,logo,() => canvas.remove()); } catch { canvas.remove(); }
++  }
++  observer.observe(document.getElementById('page'),{childList:true,subtree:true});
++  watch();
++}
+diff --git a/viewer/app/launch-arrival.js b/viewer/app/launch-arrival.js
+index 9210e78574715caa0d2b2659b9fa626119d8cd1e..49b77aa1df7e275a8a3ca2e86f1b649a9402ba11 100644
+--- a/viewer/app/launch-arrival.js
++++ b/viewer/app/launch-arrival.js
+@@ -1,74 +1,84 @@
+-// A short, non-blocking note after the actual current world becomes available.
++// The shutter only opens into a real, matching world. Continue, reload and deep links go straight in.
+ import { R } from './core/store.js';
+-import { esc, ruDate } from './core/util.js';
+ import { cityName } from './core/dict.js';
++import { esc, ruDate, plural } from './core/util.js';
+ 
+-const key = 'aiworld.launch.v1';
+-let seed = null;
+-try {
+-  seed = JSON.parse(sessionStorage.getItem(key));
+-  sessionStorage.removeItem(key);
+-} catch { /* no preview when storage is unavailable */ }
+-const motion=matchMedia('(prefers-reduced-motion: reduce)');
+-if (document.documentElement.classList.contains('launch-seam')) {
+-  const page=document.getElementById('page-host');
+-  let observer,clearWorld,t;
+-  function clearBridge() {
+-    observer?.disconnect();clearWorld?.();clearTimeout(t);
+-    window.dispatchEvent(new Event('aiw:scene-painted'));
+-  }
+-  function readyForScene() {
+-    // Yield at the real scene's first layout, even if the full simulation snapshot took longer.
+-    if (R.world.error || page?.querySelector('.errbox') ||
+-        (R.world.value && page?.querySelector('h1'))) {
+-      requestAnimationFrame(clearBridge);
+-    }
+-  }
+-  if (page) {
+-    observer=new MutationObserver(readyForScene);
+-    observer.observe(page,{childList:true,subtree:true});
++const art = new Map([
++  ['san_francisco','sanfrancisco'], ['new_york','newyork'], ['lisbon','lisbon'], ['london','london'],
++  ['berlin','berlin'], ['warsaw','warsaw'], ['kyiv','kyiv'], ['tokyo','tokyo'],
++]);
++
++function expose(bridge) {
++  const {seed, release, css, signal} = bridge;
++  const host = document.getElementById('page-host');
++  let motion, shared;
++  const watch = new MutationObserver(ready);
++  watch.observe(host, {subtree:true,childList:true});
++  const unsubscribe = R.world.subscribe(ready);
++  signal.addEventListener('abort', () => { unsubscribe(); watch.disconnect(); });
++  css.addEventListener('load',ready,{signal});
++  Promise.all([import('/menu/overture.js'), import('/menu/launch.js')]).then(modules => {
++    [motion,shared] = modules;
++    ready();
++  }).catch(release);
++
++  function ready() {
++    if (signal.aborted) return;
++    const world = R.world.value;
++    if (R.world.error || host.querySelector('.errbox') || seed.expires <= Date.now() ||
++        (world && String(world.world_id) !== String(seed.worldId)) ||
++        document.body.classList.contains('no-motion')) return release();
++    if (!world || !motion || !css.sheet || !host.querySelector('h1')) return;
++    release();
++    arrive(world,seed,motion.project,shared);
+   }
+-  clearWorld=R.world.subscribe(readyForScene);
+-  t=setTimeout(clearBridge,820);
+-  readyForScene();
+ }
+ 
+-if (seed?.worldId && seed.expires > Date.now() && !motion.matches && location.pathname === '/') {
+-  const css=document.createElement('link');
+-  css.rel='stylesheet'; css.href='/menu/launch.css';
+-  let styled=false, off;
+-  const stop=()=>{off?.();css.onload=null;};
+-  const timeout=setTimeout(stop, Math.max(0,seed.expires-Date.now()));
+-  function show() {
+-    const state=R.world.value;
+-    if (!styled || !state) return;
+-    if (String(state.world_id)!==String(seed.worldId) || seed.expires<=Date.now() || motion.matches) {
+-      stop();clearTimeout(timeout);return;
+-    }
+-    stop();clearTimeout(timeout);
+-    const current=state.residents.find(x=>Number(x.id)===Number(seed.personId));
+-    const node=document.createElement('aside');
+-    node.className='world-arrival';
+-    node.dataset.visual=seed.style==='folio'?'folio':'atlas';
+-    node.setAttribute('aria-label','Мир открыт');
+-    node.innerHTML=`<div role="status"><small>МИР ОТКРЫТ</small>
+-      <strong>${esc(ruDate(state.date))}</strong>
+-      ${current?`<span>${esc(current.name)} · ${esc(cityName(current.city))}</span>`:''}</div>
+-      <button type="button" aria-label="Закрыть приветствие" title="Закрыть">×</button>`;
+-    let end;
+-    const clear=()=>{
+-      node.remove();clearTimeout(end);motion.removeEventListener('change',skipForMotion);
+-    };
+-    const skipForMotion=()=>{ if (motion.matches) clear(); };
+-    node.querySelector('button').onclick=clear;
+-    node.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();clear();}};
+-    document.body.append(node);
+-    motion.addEventListener('change',skipForMotion);
+-    end=setTimeout(clear,1160);
++function arrive(world,seed,project,{facts,framing}) {
++  const tally = new Map();
++  for (const {city} of world.residents) tally.set(city,(tally.get(city)||0)+1);
++  const focus = seed.style === 'folio' && world.residents.find(p => p.id === seed.personId);
++  const places = [...art.keys()].filter(id => tally.has(id) && (!focus || focus.city === id));
++  const plates = places.map((id, index) =>
++    `<div class="opening-plate" style="--delay:${Math.abs(index-(places.length-1)/2)*85}ms">
++      <div class="opening-photo" style="background-image:url('/menu/art/city-${art.get(id)}.jpg')"></div>
++      <div class="opening-label">${esc(cityName(id))}<small>${tally.get(id)} ${plural(tally.get(id),'житель','жителя','жителей')}</small></div>
++    </div>`).join('');
++  const panel = document.createElement('dialog');
++  panel.className = 'world-arrival';
++  panel.dataset.visual = focus ? 'folio' : 'atlas';
++  panel.setAttribute('aria-labelledby','opening-title');
++  panel.setAttribute('aria-describedby','opening-details');
++  panel.innerHTML = framing() + `
++    <canvas aria-hidden="true"></canvas>
++    <div class="opening-panorama" aria-hidden="true">${plates}</div>
++    <div class="opening-caption">
++      <strong>${esc(ruDate(world.date))}</strong>
++      <h1 id="opening-title" dir="auto">${esc(seed.name || 'Первый день')}</h1>
++      <p id="opening-details">${focus ? esc(focus.name)+' · '+esc(cityName(focus.city)) : facts(world.residents.length, tally.size)}</p>
++    </div>`;
++  const events = new AbortController();
++  const opts = {signal:events.signal, capture:true};
++  const button = panel.querySelector('button');
++  function close() {
++    events.abort();
++    if (panel.open) panel.close();
++    panel.remove();
+   }
+-  off=R.world.subscribe(show);
+-  css.onload=()=>{styled=true;show();};
+-  css.onerror=stop;
+-  document.head.append(css);
++  try {
++    document.body.append(panel);
++    panel.showModal();
++    const stop = project(panel.querySelector('canvas'),world.residents.length,null,close);
++    panel.addEventListener('click',stop,opts);
++    panel.addEventListener('cancel',stop,opts);
++    window.addEventListener('hashchange',stop,opts);
++    window.addEventListener('keydown',e => {
++      if (e.key === 'Tab') button.focus();
++      if (!e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
++      e.stopImmediatePropagation();
++      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') stop();
++    },opts);
++  } catch { close(); }
+ }
+ 
++if (window.aiwOpening) expose(window.aiwOpening);
+diff --git a/viewer/index.html b/viewer/index.html
+index c552d07db285f7306bcb374334da9069f250dad3..05cf88eda1b9d9abb742ce132adf1e077e75d308 100644
+--- a/viewer/index.html
++++ b/viewer/index.html
+@@ -8,34 +8,60 @@
+ <style>
+ html.launch-seam::before {
+   content:"";position:fixed;inset:0;z-index:960;pointer-events:none;
+-  background:
+-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 530 370' fill='none' stroke='%23e5bb80' stroke-opacity='.45'%3E%3Cellipse cx='267' cy='184' rx='225' ry='131' transform='rotate(-16 267 184)'/%3E%3Cellipse cx='267' cy='184' rx='174' ry='147' transform='rotate(60 267 184)' stroke-dasharray='3 5'/%3E%3Cellipse cx='267' cy='184' rx='49' ry='172' transform='rotate(58 267 184)'/%3E%3Ccircle cx='267' cy='184' r='34'/%3E%3Ccircle cx='267' cy='184' r='23' fill='%23cf9c56' fill-opacity='.25'/%3E%3C/svg%3E") 89% center / min(49vw,720px) auto no-repeat,
+-    radial-gradient(ellipse at 69% 48%,#85536c58,transparent 55%),
+-    linear-gradient(97deg,#111323 11%,#18192bef 44%,#131524b8 100%),
+-    url("/menu/art/title-alt.jpg") center 57%/cover,#111323;
++  background:url("/menu/mark.svg") 3.2vw calc(clamp(28px,5vh,58px) - clamp(9.36px,.89vw,15.73px)) / clamp(116px,11vw,195px) auto no-repeat,
++    radial-gradient(circle,#fff5c7 0 3px,#d3875a8c 4px,transparent 42px),
++    radial-gradient(circle,transparent 17px,#eabc895e 18px,transparent 19px),
++    radial-gradient(ellipse at 50% 45%,#35253f,#131225 55%,#0f0e1b);
+ }
+-html.launch-seam.launch-seam-out::before {opacity:0;transition:opacity 165ms ease}
+-@media(prefers-reduced-motion:reduce){html.launch-seam::before {display:none}}
++html.launch-seam body {pointer-events:none}
++html.launch-seam::after {
++  content:"Пропустить заставку　 Esc";position:fixed;z-index:961;right:3.8vw;
++  top:clamp(28px,5vh,58px);transform:translateY(-50%);color:#fff1db;
++  font:550 clamp(13px,1vw,16px)/1 "Segoe UI",Arial,sans-serif;
++}
++@media(prefers-reduced-motion:reduce){html.launch-seam::before,html.launch-seam::after{display:none}}
+ </style>
+ <script>
+ (() => {
+   try {
+-    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+-    const pass=JSON.parse(sessionStorage.getItem('aiworld.launch.v1'));
+-    if (!pass?.worldId || pass.expires<=Date.now() || location.pathname!=='/' || motion.matches) return;
+-    const root=document.documentElement;
+-    root.classList.add('launch-seam');
+-    const stop=e=>{if(e.key==='Escape') release();};
+-    const release=()=>{
+-      if (!root.classList.contains('launch-seam') || root.classList.contains('launch-seam-out')) return;
++    // Consume exactly once, even if the viewer fails to load or the OS setting changed.
++    const key = 'aiworld.launch.v1', raw = sessionStorage.getItem(key);
++    if (!raw) return;
++    sessionStorage.removeItem(key);
++    const seed = JSON.parse(raw), media = matchMedia('(prefers-reduced-motion: reduce)');
++    if (!seed?.worldId || !Number.isFinite(seed.expires) || seed.expires <= Date.now() ||
++        media.matches || localStorage.getItem('aiw.motion') === 'false' ||
++        location.pathname !== '/' || location.hash || location.search ||
++        performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
++    const root = document.documentElement;
++    const guard = new AbortController(), opts = {signal:guard.signal, capture:true};
++    const css = document.createElement('link');
++    css.rel = 'stylesheet'; css.href = '/menu/launch.css';
++    // Only a ceiling on a slow local load. The first valid frame always wins.
++    const maximum = setTimeout(release, Math.min(2200, seed.expires - Date.now()));
++    function release() {
+       clearTimeout(maximum);
+-      window.removeEventListener('keydown',stop);
+-      root.classList.add('launch-seam-out');
+-      setTimeout(()=>root.classList.remove('launch-seam','launch-seam-out'),175);
+-    };
+-    const maximum=setTimeout(release,820);
+-    window.addEventListener('keydown',stop);
+-    window.addEventListener('aiw:scene-painted',release,{once:true});
++      guard.abort();
++      root.classList.remove('launch-seam');
++      delete window.aiwOpening;
++    }
++    window.aiwOpening = {seed, release, css, signal:guard.signal};
++    root.classList.add('launch-seam');
++    addEventListener('keydown', e => {
++      e.stopImmediatePropagation();
++      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); release(); }
++    },opts);
++    addEventListener('click',e => { e.preventDefault(); e.stopImmediatePropagation(); release(); },opts);
++    addEventListener('pagehide',release,opts);
++    media.addEventListener('change',release,opts);
++    css.addEventListener('error',release,opts);
++    document.head.append(css);
++    // Warm only the local opening dependencies, in parallel with the ordinary viewer shell.
++    for (const href of ['/menu/overture.js', '/menu/launch.js', '/land.js']) {
++      const link = document.createElement('link');
++      link.rel = 'modulepreload'; link.href = href;
++      document.head.append(link);
++    }
+   } catch { /* no transition is required to open the world */ }
+ })();
+ </script>
