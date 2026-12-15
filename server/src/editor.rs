@@ -174,7 +174,8 @@ pub(super) async fn editor(
                     let old = &sim.world.residents[id];
                     let new = &next.residents[id];
                     (old.employer.is_some() && old.employer != new.employer)
-                        || (old.profession.is_some() && old.profession != new.profession)
+                        || (old.profession.as_deref().is_some_and(|p| p != "unemployed")
+                            && old.profession != new.profession)
                 })
                 .count();
             return Ok(json!({"revision":rev,"rows":rows,"contracts":contracts,"targets":ids}));

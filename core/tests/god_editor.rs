@@ -583,3 +583,28 @@ fn failed_append_does_not_change_either_side() {
     assert_eq!(s.store.last_seq().unwrap(), seq + 1);
     remove(s, p);
 }
+
+#[test]
+fn old_unemployed_marker_is_not_a_salary_contract() {
+    let (mut s, p) = make("no-job");
+    s.world.residents.get_mut(&2).unwrap().profession = Some("unemployed".into());
+    s.world.residents.get_mut(&2).unwrap().wage_minor = 0;
+    let fields = s.world.editor_fields(&s.pack, &[2]).unwrap();
+    assert!(
+        fields
+            .iter()
+            .filter(|f| f.key == "schedule" || f.key == "field")
+            .all(|f| f.value.is_null())
+    );
+    assert!(!edit(&mut s, &[2], json!({"wage":34567})));
+    assert!(!edit(&mut s, &[2], json!({"profession":"Пекарь"})));
+    assert!(edit(
+        &mut s,
+        &[2],
+        json!({"profession":"Пекарь","wage":34567})
+    ));
+    assert_eq!(s.world.residents[&2].wage_minor, 3456700);
+    assert!(edit(&mut s, &[2], json!({"profession":"unemployed"})));
+    assert_eq!(s.world.residents[&2].wage_minor, 0);
+    remove(s, p);
+}

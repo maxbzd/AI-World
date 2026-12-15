@@ -236,7 +236,10 @@ impl World {
         select!(
             "field",
             "Сфера",
-            r.profession.as_ref().map(|_| life::field(r)),
+            r.profession
+                .as_deref()
+                .filter(|p| *p != "unemployed")
+                .map(|_| life::field(r)),
             life::SUBJECTS
                 .iter()
                 .map(|(k, l, _)| (k.to_string(), l.to_string()))
@@ -246,11 +249,14 @@ impl World {
         select!(
             "schedule",
             "График",
-            r.profession.as_ref().map(|_| r
-                .occupation
-                .as_ref()
-                .map(|o| o.schedule)
-                .unwrap_or(WorkSchedule::FullTime)),
+            r.profession
+                .as_deref()
+                .filter(|p| *p != "unemployed")
+                .map(|_| r
+                    .occupation
+                    .as_ref()
+                    .map(|o| o.schedule)
+                    .unwrap_or(WorkSchedule::FullTime)),
             options(&[
                 ("full_time", "Полный день"),
                 ("part_time", "Неполный день"),
@@ -1547,7 +1553,7 @@ impl World {
                 let job = target("profession")
                     .or(r.profession.as_deref())
                     .unwrap_or_default();
-                if job.is_empty() {
+                if job.is_empty() || job == "unemployed" {
                     ensure!(
                         has("profession") && !has("wage") && !has("field") && !has("schedule"),
                         "Сначала укажите профессию; уход с работы — отдельно"
@@ -1575,7 +1581,10 @@ impl World {
                         "Заказы требуют нулевого оклада и прекращения договора"
                     );
                     ensure!(
-                        !changed || r.profession.is_some() || freelance || wage > 0,
+                        !changed
+                            || r.profession.as_deref().is_some_and(|p| p != "unemployed")
+                            || freelance
+                            || wage > 0,
                         "Укажите оклад для нового места работы"
                     );
                     if let Some(b) = r.employer {
@@ -1804,7 +1813,7 @@ impl World {
                 .map(str::to_owned);
             r.job_since = r.profession.as_ref().map(|_| t);
             r.last_raise = None;
-            if r.profession.is_none() {
+            if r.profession.is_none() || r.profession.as_deref() == Some("unemployed") {
                 r.wage_minor = 0;
                 r.occupation = None;
             }

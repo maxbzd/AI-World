@@ -189,7 +189,7 @@ async function preview(){
       const f=byKey(r.key);
       return `<li class="${r.dependency?'risk':''}"><b>${r.dependency?'Следствие · ':''}${esc(r.label)}</b>
         <div>${line(f,r.before,r.mixed)} → ${line(f,r.after,r.mixed_after)}</div>
-        ${r.hint?`<div>${esc(r.hint)}</div>`:''}</li>`;
+        ${r.hint && !r.dependency && !(result.contracts && ['wage','field'].includes(r.key))?`<div>${esc(r.hint)}</div>`:''}</li>`;
     }).join('');
     review=document.createElement('dialog');review.className='gw-review';
     review.setAttribute('aria-labelledby','gf-review-title');

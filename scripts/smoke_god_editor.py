@@ -34,6 +34,7 @@ async def case(browser, base, width, screens):
         return await (await api.get(base + '/api/resident/' + str(i))).json()
 
     d = await resident(2)
+    no_job = d['work']['profession'] in ('unemployed', None, '')
     data = await post({'targets': [2]})
     fields = {f['key']: f for f in data['fields']}
     for key, value in [('city', d['residence']['city_id']), ('wage', d['work']['wage_uah']),
@@ -90,6 +91,13 @@ async def case(browser, base, width, screens):
     await expect(l('#gf-name')).to_have_value(d['name'])
     await l('#gf-find').fill('оклад')
     await expect(l('#gf-wage')).to_have_value('43210.15')
+    if no_job:
+        assert fields['schedule']['value'] is None
+        await l('#gd-go').click()
+        await expect(l('#gw-status')).to_contain_text('профессию')
+        await expect(l('.gw-review')).to_have_count(0)
+        await l('#gf-find').fill('Профессия')
+        await l('#gf-profession').fill('Пекарь')
     await l('#gd-go').click()
     await expect(l('.gw-review')).to_contain_text('43210.15')
     await p.keyboard.press('Escape')
@@ -97,6 +105,19 @@ async def case(browser, base, width, screens):
     await l('[data-gact=clear]').click()
     await expect(l('#gd-go')).to_be_disabled()
     assert await resident(2) == d and writes == []
+    if not no_job:
+        await l('#gf-find').fill('Профессия')
+        await l('#gf-profession').fill('')
+        await l('#gd-go').click()
+        await expect(l('.gw-review-warning')).to_contain_text('Прекращение договора')
+        if d['work']['wage_uah'] != 0:
+            await expect(l('.gw-review-ops')).to_contain_text('Оклад')
+        await expect(l('.gw-review-ops')).not_to_contain_text('Договор, сфера и график сохраняются')
+        if screens and width == 1366:
+            await p.screenshot(path=str(screens / 'contract-review.jpg'), quality=60)
+        await l('[data-cancel]').click()
+        await l('[data-gact=clear]').click()
+        assert await resident(2) == d
     await l('#gf-find').fill('Подписчики')
     await l('#gf-followers').fill('')
     await expect(l('#gd-go')).to_be_disabled()
@@ -104,6 +125,8 @@ async def case(browser, base, width, screens):
     await l('[data-sel="1"]').check()
     await l('#gf-find').fill('имя')
     await expect(l('#gf-name')).to_have_attribute('placeholder', 'У всех по-разному')
+    if screens and width == 1366:
+        await p.screenshot(path=str(screens / 'group.jpg'), quality=60)
     await l('[data-gact=selnone]').click()
     if delay:
         await l('[data-sel="3"]').check()
@@ -127,6 +150,25 @@ async def case(browser, base, width, screens):
     await l('[data-sel="2"]').focus()
     await p.keyboard.press('Space')
     await expect(l('#gf-name')).to_have_value(d['name'])
+    if width == 1920 and not no_job:
+        # Change exactly one field through the UI. The following edit (name)
+        # must read this updated salary and leave it alone.
+        await l('[data-section="Работа"]').click()
+        await l('#gf-wage').fill('43210.15')
+        await l('#gd-go').click()
+        await expect(l('.gw-review-warning')).to_have_count(0)
+        await l('[data-confirm]').click()
+        await expect(l('.gw-back')).to_have_count(0)
+        assert len(writes) == 1 and writes[0]['changes'] == {'wage': 43210.15}
+        writes.clear()
+        updated = await resident(2)
+        assert updated['work'] == {**d['work'], 'wage_uah': 43210.15}
+        d = updated
+        await l('#god').click()
+        await l('[data-sel="2"]').check()
+        await l('[data-section="Работа"]').click()
+        await expect(l('#gf-wage')).to_have_value('43210.15')
+        await l('[data-section="Профиль"]').click()
     new_name = 'Лада ' + str(width)
     await l('#gf-name').fill(new_name)
     await l('#gd-go').click()
@@ -168,8 +210,9 @@ async def case(browser, base, width, screens):
         assert (await resident(2))['name'] == new_name
         print('30-day step, request during calculation returned 409:', conflict)
     assert not errors, errors
-    print(f'Chromium {width}: both entries, current fields, group, keyboard, cancellation, one write, duplicate 409; delayed/error/conflict={delay}')
+    print(f'Chromium {width}: both entries, current fields, group, keyboard, cancellation, one write per edit, duplicate 409; delayed/error/conflict={delay}')
     await p.close()
+    return no_job
 
 
 async def run(args):
@@ -192,11 +235,11 @@ async def run(args):
                     try:
                         base = server.stdout.readline().strip().split()[-1].rstrip('/')
                         assert base.startswith('http://127.0.0.1:')
-                        await case(browser, base, width, args.screens)
+                        no_job = await case(browser, base, width, args.screens)
                     finally:
                         server.terminate()
                 backups = list(Path(tmp).glob('before-edit-*.db'))
-                assert len(backups) == {1366: 2, 390: 3, 1920: 4}[width]
+                assert len(backups) == {1366: 2, 390: 3, 1920: 4 + int(not no_job)}[width]
                 for backup in backups:
                     with sqlite3.connect(backup) as conn:
                         assert conn.execute('pragma integrity_check').fetchone()[0] == 'ok'
