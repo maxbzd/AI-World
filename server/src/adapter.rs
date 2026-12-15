@@ -285,6 +285,9 @@ pub fn dossier(sim: &Sim, id: u32) -> Result<Value, String> {
 /// Applies the player's operations. The body is `{"targets": [ids] | "all", "ops": [...], "note": ""}`.
 pub fn god(sim: &mut Sim, body: &Value) -> Result<Value, String> {
     let ops: Vec<aiworld_core::model::GodOp> = serde_json::from_value(body.get("ops").cloned().unwrap_or(Value::Null)).map_err(|e| format!("bad ops: {e}"))?;
+    if ops.iter().any(|o| matches!(o, aiworld_core::model::GodOp::Edit { .. })) {
+        return Err("Нужны актуальный снимок и подтверждение редактора".into());
+    }
     let targets: Vec<u32> = match body.get("targets") {
         Some(Value::String(s)) if s == "all" => sim.world.residents.values().filter(|r| r.alive).map(|r| r.id).collect(),
         Some(v) => serde_json::from_value(v.clone()).map_err(|e| format!("bad targets: {e}"))?,

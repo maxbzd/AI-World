@@ -2,6 +2,7 @@
 
 pub mod adapter;
 mod events_db;
+mod editor;
 mod overview;
 
 use adapter::{Paths, RunError, RunSpec};
@@ -43,6 +44,7 @@ enum Cmd {
 
 #[derive(Clone)]
 pub struct AppState {
+    editor_epoch: u128,
     world_id: Option<String>,
     paths: Paths,
     tx: std::sync::mpsc::Sender<Cmd>,
@@ -104,7 +106,8 @@ impl AppState {
         })?;
         ready_rx.recv()?.map_err(|e| anyhow::anyhow!(e))?;
         let (bus, _) = broadcast::channel(16384);
-        Ok(AppState { world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
+        let editor_epoch = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_nanos();
+        Ok(AppState { editor_epoch, world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
     }
 
     pub async fn snapshot(&self) -> Result<Value, ApiError> {
@@ -561,6 +564,7 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .route("/api/resident/{id}/turn", post(api_turn))
         .route("/api/resident/{id}/study-model", post(api_study_model))
         .route("/api/god", post(api_god))
+        .route("/api/god/editor", post(editor::editor))
         .route("/api/people", post(api_add_person))
         .route("/api/news", get(api_news))
         .route("/api/exchange", get(api_exchange))

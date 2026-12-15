@@ -321,3 +321,34 @@ body.no-motion .gw-back *,body.no-motion .gw-review *{animation-duration:0s!impo
 .gw-review .gw-review-warning{
  color:#ffddc5;background:#6d45495e;padding:8px 11px;border:1px solid #e4a38876;border-radius:7px;font-size:13px;
 }
+
+/* Live snapshot fields. Confine the form to the existing R6 surface. */
+.gw-back .gd-tl{flex-wrap:wrap;gap:5px}
+.gw-back .gd-tl .btn{flex:1 0 auto}
+.gf-meta,.gf-row small{font-size:12px;color:var(--gw-soft);line-height:1.5}
+.gf-meta{margin:7px 0 11px}
+#gf-content h3,.gf-row{overflow-wrap:anywhere}
+#gf-content .gw-search{display:flex;margin-bottom:12px}
+#gf-content .gw-domains{gap:5px}
+#gf-list{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gf-row{display:grid;align-content:start;grid-template-columns:1fr auto;gap:6px;padding:12px;background:#18112393;border:1px solid var(--gw-line);border-radius:11px;min-width:0}
+.gf-row:has(textarea),.gf-row:has(select){grid-column:1/-1}
+.gf-row:has(.gf-undo:not([hidden])){border-color:var(--gw-accent)}
+.gf-row label{color:var(--gw-ivory);font-weight:650;font-size:14px;align-self:center}
+.gf-row .input,.gf-row small,.gf-row output,.gf-row .btn{grid-column:1/-1}
+.gw-back .gf-row .input{display:block;width:100%;min-width:0;max-width:100%;padding:8px 9px;background:#171325;color:var(--gw-ivory);font-size:14px;border-radius:7px;border:1px solid #ffffff4d;line-height:1.45}
+.gw-back .gf-row textarea.input{resize:vertical;min-height:86px;height:auto}
+.gw-back .gf-row .input[aria-invalid=true]{border-color:#fd9c88}
+.gw-back .gf-row .input::placeholder{color:#ccbad8}
+.gf-row output{color:var(--gw-blue);font-size:15px}
+.gf-row .gf-undo{border:0;background:none;cursor:pointer;font-size:12px;color:var(--gw-accent)}
+.gw-back .gw-status{overflow-wrap:anywhere}
+@media(max-width:1150px){#gf-list{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){
+ .gw-back .gd-tg .gd-list{max-height:23dvh}
+ .gw-back .gd-ops{max-height:none}
+ .gw-head .gw-heading h2{font-size:24px}
+ .gw-back .gw-footer{padding:10px;flex-wrap:wrap;gap:7px}
+ .gw-back .gw-footer .gw-status{flex-basis:100%;font-size:12px}
+ .gw-back .gw-footer .btn{padding:6px 9px;font-size:12px}
+}

@@ -1,5 +1,6 @@
 //! World state: a pure fold over the event log. No dice, no prices, no models in here.
 
+pub mod editor;
 use crate::events::Event;
 use crate::mind::{BusinessView, FundingView, InboxView, NearbyView, OpeningView, PersonView, PostView, ProductView, ResidentView, ShopView, ThreadView};
 use crate::model::*;
@@ -1575,6 +1576,10 @@ impl World {
     /// One of the player's operations on one person.
     fn apply_god(&mut self, t: SimTime, id: ResidentId, op: &GodOp) {
         match op {
+            GodOp::Edit { changes } => {
+                self.apply_edit(t, id, changes);
+                return;
+            }
             GodOp::MoveCity { city, district } => {
                 self.leave_employer(id);
                 self.apply_delta(t, id, &Delta::MoveCity { city: city.clone(), district: district.clone() });
@@ -1679,7 +1684,7 @@ impl World {
                     r.wake_at = Some(t.plus_minutes(5));
                 }
             }
-            GodOp::MoveCity { .. } => {}
+            GodOp::Edit { .. } | GodOp::MoveCity { .. } => {}
         }
     }
 
