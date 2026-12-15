@@ -309,11 +309,45 @@ struct Node {
     synthesis: bool,
 }
 
+/// Research-only alternatives for the offline selector. They cannot set the
+/// verdict or bypass validation. A trial is scoped to a single simulation run;
+/// neither the save file nor other simulations inherit its policy.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum ReviewPolicy {
+    #[default]
+    Stock,
+    Balanced,
+    Count,
+    Marginal,
+}
+
+impl ReviewPolicy {
+    /// Run the normal scheduler and judge with this selection policy. Keep
+    /// experimental settings outside the trusted log, even on error or unwind.
+    pub fn simulate(
+        self,
+        sim: &mut crate::sim::Sim,
+        until: SimTime,
+    ) -> anyhow::Result<crate::sim::RunStats> {
+        struct Restore<'a>(&'a mut crate::sim::Sim, ReviewPolicy);
+        impl Drop for Restore<'_> {
+            fn drop(&mut self) {
+                self.0.world.discovery.review_policy = self.1;
+            }
+        }
+        let old = std::mem::replace(&mut sim.world.discovery.review_policy, self);
+        let run = Restore(sim, old);
+        run.0.run_until(until)
+    }
+}
+
 // Persist only events. Never trust a serialized graph, a cached vote count or a bonus.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 #[serde(transparent)]
 pub struct Discovery {
     events: Vec<Event>,
+    #[serde(skip)]
+    pub(crate) review_policy: ReviewPolicy,
     #[serde(skip)]
     nodes: BTreeMap<u32, Node>,
     // An origin outside research must never become a second, unlinked research node.

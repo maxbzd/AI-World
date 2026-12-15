@@ -123,62 +123,151 @@ pub(crate) fn domain(field: &str) -> Option<Domain> {
     }
 }
 
+// A disagreement or an inconclusive observation leaves a real question open.
+// The independent evidence already collected lowers the marginal value of
+// another check. Even a decisive margin has positive weight; no review quota.
+fn review_need(f: &crate::discovery::Finding, policy: crate::discovery::ReviewPolicy) -> f64 {
+    use crate::discovery::{ReviewPolicy, Status};
+    let support = f64::from(f.supporting);
+    let contrary = f64::from(f.contrary);
+    if policy == ReviewPolicy::Count {
+        let n = support + contrary + f64::from(f.inconclusive);
+        return 1.0 / (1.0 + n * n / 16.0);
+    }
+    let evidence = support + contrary + 0.5 * f64::from(f.inconclusive);
+    let margin = support - contrary;
+    let disagreement = 2.0 * support.min(contrary) / (1.0 + support + contrary);
+    let urgency = match f.status {
+        Status::Unverified => 1.0,
+        Status::Disputed => 1.5,
+        // A dependency needs attention more than its downstream conclusions.
+        Status::NeedsReview => 0.5,
+        // A lead of a few votes can hide substantial disagreement in either
+        // direction. The marginal trial treats it as an open question.
+        Status::Confirmed | Status::Refuted
+            if policy == ReviewPolicy::Marginal && margin * margin <= support + contrary =>
+        {
+            1.0
+        }
+        Status::Confirmed | Status::Refuted => 0.25,
+        Status::Withdrawn => return 0.0,
+    };
+    urgency * (1.0 + disagreement) / (1.0 + evidence * evidence / 16.0 + margin * margin / 4.0)
+}
+
 // Only use public findings and the resident's own work to choose candidates.
 // The judge repeats validation and is the only place that charges for them.
-fn scientific_action(w: &World, id: ResidentId, t: SimTime) -> Option<Science> {
-    let valid = |a: &Science| w.discovery.validate_at(w, t, id, 120, a).is_ok();
+fn scientific_action(w: &World, v: &ResidentView, t: SimTime, intents: usize) -> Option<Science> {
+    use crate::{discovery::ReviewPolicy, life, time::MIN_PER_DAY};
+    let id = v.id;
+    let mut rng = Rng::keyed(w.seed, &[0xd15c, id.into(), t.0 as u64]);
+    let interest = 0.15 + 0.35 * v.traits.openness as f64;
+    // Keep the ordinary draw and registration priority. On other weeks
+    // residents only consider work still awaiting its first independent
+    // observation after a full day. They can decline in either case.
+    let first_only = !rng.chance(interest);
+    let policy = w.discovery.review_policy;
+    if first_only && policy == ReviewPolicy::Stock {
+        return None;
+    }
     let view = w.discovery.view(id, t);
-    for item in w
-        .initiatives
-        .personal(id)
-        .filter(|i| {
-            i.card.owner == id
-                && i.card.track == Track::Research
-                && i.card.stage == Stage::Published
-                && i.card.updated <= t
-                && !view.findings.contains_key(&i.card.id)
-        })
-        .take(6)
-    {
-        let Some(domain) = domain(&item.card.field) else {
-            continue;
-        };
-        let a = Science::Register {
-            id: item.card.id,
-            domain,
-            sources: vec![],
-            opposes: None,
-        };
-        if valid(&a) {
-            return Some(a);
+    if !first_only {
+        for item in w
+            .initiatives
+            .personal(id)
+            .filter(|i| {
+                i.card.owner == id
+                    && i.card.track == Track::Research
+                    && i.card.stage == Stage::Published
+                    && i.card.updated <= t
+                    && !view.findings.contains_key(&i.card.id)
+            })
+            .take(6)
+        {
+            let Some(domain) = domain(&item.card.field) else {
+                continue;
+            };
+            let a = Science::Register {
+                id: item.card.id,
+                domain,
+                sources: vec![],
+                opposes: None,
+            };
+            if w.discovery.validate_at(w, t, id, 120, &a).is_ok() {
+                return Some(a);
+            }
         }
     }
-    for f in view
-        .findings
-        .values()
-        .rev()
-        .filter(|f| {
-            f.withdrawn.is_none()
-                && f.my_review.is_none()
-                && f.paper.owner != id
-                && f.paper.partner != Some(id)
-        })
-        .take(12)
-    {
-        let method = if (id ^ f.paper.id) & 1 == 0 {
-            Method::Replicate
-        } else {
-            Method::Critique
+
+    let candidates = view.findings.values().filter(|f| {
+        f.withdrawn.is_none()
+            && (!first_only
+                || (f.supporting == 0
+                    && f.contrary == 0
+                    && f.inconclusive == 0
+                    && t.0.saturating_sub(f.registered.0) >= MIN_PER_DAY))
+            && f.my_review.is_none()
+            && f.paper.owner != id
+            && f.paper.partner != Some(id)
+    });
+    if policy == ReviewPolicy::Stock {
+        return candidates.rev().take(12).find_map(|f| {
+            let method = if (id ^ f.paper.id) & 1 == 0 {
+                Method::Replicate
+            } else {
+                Method::Critique
+            };
+            let a = Science::Review { id: f.paper.id, method };
+            w.discovery.validate_at(w, t, id, 120, &a).ok().map(|_| a)
+        });
+    }
+
+    // Weighted reservoir over all eligible (paper, method) pairs. Start with
+    // the outside option: keep time for existing plans or do something else.
+    let me = w.residents.get(&id)?;
+    let mut choice = None;
+    let mut total = 1.0 + intents as f64 * 0.5;
+    for f in candidates {
+        let subject = match f.paper.domain {
+            Domain::Transit => "transport",
+            Domain::Acoustics => "music",
+            Domain::Energy => "engineering",
+            Domain::Education => "teaching",
         };
-        let a = Science::Review {
-            id: f.paper.id,
-            method,
-        };
-        if valid(&a) {
-            return Some(a);
+        let relevant = v.sources.contains(&f.paper.id)
+            || domain(life::field(me)) == Some(f.paper.domain)
+            || w.paths
+                .get(&id)
+                .is_some_and(|p| p.history.iter().any(|e| e.at <= t && e.subject == subject));
+        let need = review_need(f, policy) * if relevant { 2.0 } else { 1.0 };
+        for (method, task) in [
+            (Method::Replicate, "testing"),
+            (Method::Critique, "evidence"),
+        ] {
+            let action = Science::Review {
+                id: f.paper.id,
+                method,
+            };
+            // Read only eligibility and the tariff, never the projected outcome.
+            let Ok(cost) = w
+                .discovery
+                .validate_at(w, t, id, 120, &action)
+                .map(|e| e.cost())
+            else {
+                continue;
+            };
+            let skill = life::effective(w, me, task, t).min(life::effective(w, me, subject, t));
+            let burden = cost.minor as f64 / me.cash_minor as f64
+                + f64::from(cost.energy) / f64::from(me.body.energy)
+                + cost.minutes as f64 / 120.0;
+            let weight = need * (2.0 + f64::from(skill) / 25.0) / (1.0 + burden);
+            total += weight;
+            if rng.chance(weight / total) {
+                choice = Some(action);
+            }
         }
     }
-    None
+    choice
 }
 
 pub(crate) fn offline(w: &World, v: &ResidentView, now: SimTime, r: &mut ReflectResponse) {
@@ -230,10 +319,7 @@ pub(crate) fn offline(w: &World, v: &ResidentView, now: SimTime, r: &mut Reflect
     {
         return;
     }
-    let mut rng = Rng::keyed(w.seed, &[0xd15c, v.id.into(), now.0 as u64]);
-    if rng.chance(0.15 + 0.35 * v.traits.openness as f64)
-        && let Some(action) = scientific_action(w, v.id, now)
-    {
+    if let Some(action) = scientific_action(w, v, now, r.intents.len()) {
         let note = match action {
             Science::Register { id, .. } => {
                 format!("Предложу исследование №{id} для независимой проверки.")
