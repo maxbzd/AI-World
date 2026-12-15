@@ -54,20 +54,48 @@ async function load({js, wasm, files}) {
   }
 }
 
+// Transformers.js 3.8.1 defaults unspecified languages to English instead of
+// detecting them. Ask Whisper itself to choose RU vs UK from its first logits,
+// then supply the ordinary transcription prompt. Never infer one from the text.
+export function mixedPrompt(config) {
+  const ru = config.lang_to_id['<|ru|>'], uk = config.lang_to_id['<|uk|>'];
+  return {
+    decoder_input_ids: [config.decoder_start_token_id],
+    max_new_tokens: 224 + 3, // language, task and no-timestamps count as generated tokens
+    logits_processor: [([ids], scores) => {
+      const data = scores.data;
+      if (ids.length <= 3) {
+        if (ids.length === 1 && (!Number.isFinite(data[ru]) || !Number.isFinite(data[uk]))) {
+          throw Error();
+        }
+        const token = ids.length === 1 ? (data[uk] > data[ru] ? uk : ru)
+          : ids.length === 2 ? config.task_to_id.transcribe : config.no_timestamps_token_id;
+        data.fill(-Infinity);
+        data[token] = 0;
+      } else if (ids.length === 4) {
+        // Start-of-text suppression must follow the generated prompt, not the seed.
+        for (const token of config.begin_suppress_tokens) data[token] = -Infinity;
+      }
+      return scores;
+    }],
+  };
+}
+
 self.onmessage = async ({data: {file}}) => {
   self.onmessage = null;
   let error = 'pack';
   try {
     const parts = await unpack(file);
     error = 'runtime';
+    const config = JSON.parse(new TextDecoder().decode(parts.files.get('/voice/whisper/generation_config.json')));
     const recognize = await load(parts);
     self.onmessage = async ({data: {pcm, language}}) => {
       self.onmessage = null;
       try {
-        const result = await recognize(pcm, {
-          task: 'transcribe', language: language === 'multi' ? null : language,
-          max_new_tokens: 224,
-        });
+        if (!['ru', 'uk', 'multi'].includes(language)) throw Error();
+        const options = language === 'multi' ? mixedPrompt(config)
+          : {task: 'transcribe', language, max_new_tokens: 224};
+        const result = await recognize(pcm, options);
         self.postMessage({text: result.text?.trim()});
       } catch {
         self.postMessage({error: 'runtime'});

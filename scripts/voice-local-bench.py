@@ -76,10 +76,11 @@ def sound(i, language, phrase, generate=None):
     return data
 
 
-def fixtures(split, piper_dir):
+def fixtures(split, piper_dir, language):
     # Release the offline synthesizer and its tensor arena before measuring Chrome.
     generator = neural_audio(piper_dir) if piper_dir else None
-    return {i: sound(i, lang, text, generator) for i,lang,text,_ in phrases(split)}
+    return {i: sound(i, lang, text, generator) for i,lang,text,_ in phrases(split)
+            if not language or lang == language}
 
 
 def tokens(text):
@@ -155,6 +156,8 @@ def evaluate(pw, model, split, clips):
            for suffix in ('','-worker')])
     rows = []
     for i, lang, phrase, facts in phrases(split):
+        if i not in clips:
+            continue
         pcm = clips[i]
         rss = []
         stop = threading.Event()
@@ -175,6 +178,8 @@ def evaluate(pw, model, split, clips):
     assert not requests, requests
     for kind in ('ru', 'uk', 'multi', 'all'):
         subset = [r for r in rows if kind in (r['lang'], 'all')]
+        if not subset:
+            continue
         stats = {k:sum(r[k] for r in subset) for k in ('words','errors','facts','misses')}
         print(json.dumps(dict(lang=kind, split=split, model=model.name, n=len(subset),
                               rejected=sum(bool(r.get('rejected')) for r in subset),
@@ -188,13 +193,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('packs', nargs='+', type=Path)
     parser.add_argument('--split', choices=['dev','control'], required=True)
+    parser.add_argument('--lang', choices=['ru','uk','multi'], help='Optional same-input regression subset')
     parser.add_argument('--piper-dir', type=Path, help='Directory with the specified local Piper fixtures')
     args = parser.parse_args()
     assert score('нет сорок шесть', 'нет;сорок шесть/46', 'нет 46')['misses'] == 0
     assert score('нет сорок шесть', 'нет;сорок шесть/46', '146')['misses'] == 2
     assert score('а а', 'а', '')['errors'] == 2
     with ProcessPoolExecutor(max_workers=1) as pool:
-        clips = pool.submit(fixtures, args.split, args.piper_dir).result()
+        clips = pool.submit(fixtures, args.split, args.piper_dir, args.lang).result()
     with sync_playwright() as pw:
         for model in args.packs:
             evaluate(pw, model, args.split, clips)

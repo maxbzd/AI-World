@@ -80,3 +80,27 @@ test('missing context and cancelled revision reads cannot approve a transcript',
   assert(!await lib.currentWorld('a','x',controller.signal));
   assert.equal(calls, 1);
 });
+
+test('mixed mode follows RU/UK audio logits, never an English fallback or translation', async () => {
+  const worker = await readFile(new URL('../app/ui/voice-local-worker.js', import.meta.url));
+  globalThis.self = {};
+  const {mixedPrompt} = await import('data:text/javascript;base64,' + worker.toString('base64'));
+  const config = {
+    decoder_start_token_id: 0, lang_to_id: {'<|ru|>':1, '<|uk|>':2, '<|en|>':3},
+    task_to_id:{transcribe:4, translate:5}, no_timestamps_token_id:6, begin_suppress_tokens:[7,8],
+  };
+  const prompt = mixedPrompt(config);
+  assert.deepEqual(prompt.decoder_input_ids, [0]);
+  const run = (length, ru, uk) => {
+    const scores = {data:Float32Array.of(0, ru, uk, 100, 5, 100, 5, 100, 100)};
+    return prompt.logits_processor[0]([Array(length)], scores).data;
+  };
+  const best = data => data.indexOf(Math.max(...data));
+  assert.equal(best(run(1,9,4)), 1);
+  assert.equal(best(run(1,2,7)), 2);
+  assert.equal(best(run(2,2,7)), 4);
+  assert.equal(best(run(3,2,7)), 6);
+  assert.equal(run(4,2,7)[8], -Infinity);
+  assert.equal(run(5,2,7)[8], 100);
+  assert.throws(()=>run(1,NaN,1));
+});

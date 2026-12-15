@@ -41,8 +41,8 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
   <span role="status"></span>
   <details><summary>Где взять модель?</summary>
     Один раз запустите в папке проекта: <code>py scripts/voice-local-pack.py --download base</code>.
-    Выберите полученный файл .awv. Запись не загружается в сеть. Для смешанной речи
-    язык определяется автоматически и часть фразы может быть переведена.
+    Выберите полученный файл .awv. Запись не загружается в сеть. В режиме RU + UK
+    Whisper выбирает один основной язык на всю запись. Часть фразы может быть переведена.
   </details>
   <div class="voice-confirm" hidden>
     <p></p>
