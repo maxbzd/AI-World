@@ -1,0 +1,739 @@
+diff --git a/app/src/studio.rs b/app/src/studio.rs
+index 3eb899130498a4f5f973b5ce904e7ac75616950f..1404ca1a7361a05a57ca7073b3ba7687c4956342 100644
+--- a/app/src/studio.rs
++++ b/app/src/studio.rs
+@@ -130,7 +130,7 @@ fn prepare_cast(
+         .map(|p| (&p.id, &p.title))
+         .collect();
+     Ok(
+-        json!({"industries":sim.pack.archetypes.iter().map(|a|json!({"id":a.id,"title":a.title,"min":a.min_capital_uah})).collect::<Vec<_>>(),"people":people,"template":sim.blank_founder(),"revision":format!("{:016x}",w.digest()),"jobs":jobs,"editor":editor,"name":name,"cities":sim.studio_districts(),"date":w.now.date_string(),"next_id":next_id,
++        json!({"industries":sim.pack.archetypes.iter().map(|a|json!({"id":a.id,"title":a.title,"min":a.min_capital_uah})).collect::<Vec<_>>(),"people":people,"template":sim.blank_founder(),"revision":format!("{:016x}",w.digest()),"jobs":jobs,"editor":editor,"name":name,"seed":w.seed,"cities":sim.studio_districts(),"date":w.now.date_string(),"next_id":next_id,
+           "max_people":if req.admit { aiworld_core::studio::MAX_ADMISSIONS } else { aiworld_core::studio::MAX_FOUNDERS },
+           "fields":aiworld_core::life::SUBJECTS,"admit":req.admit}),
+     )
+diff --git a/app/src/worlds.rs b/app/src/worlds.rs
+index 624f5d02ed604a50e6f613de35baf65189c31369..e6e760f8ef94168f20d67082171c017b39b72fa3 100644
+--- a/app/src/worlds.rs
++++ b/app/src/worlds.rs
+@@ -14,15 +14,41 @@ fn clean_name(name: &str) -> String {
+     if n.is_empty() { "Мой мир".into() } else { n }
+ }
+ 
+-fn new_id(app: &App) -> String {
++/// Reserve the directory, not just the name. Two creates may reach this code in one tick.
++fn reserve_world(root: &Path) -> Result<String> {
++    std::fs::create_dir_all(root)?;
+     let base = format!("w{}", stamp(now_unix()).replace(['-', ':'], "").replace(' ', "-"));
+-    let mut id = base.clone();
+-    let mut n = 2;
+-    while app.world_dir(&id).exists() {
+-        id = format!("{base}-{n}");
+-        n += 1;
++    for n in 1..=u32::MAX {
++        let id = if n == 1 { base.clone() } else { format!("{base}-{n}") };
++        match std::fs::create_dir(root.join(&id)) {
++            Ok(()) => return Ok(id),
++            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
++            Err(e) => return Err(e.into()),
++        }
++    }
++    bail!("Не удалось выбрать свободное имя мира")
++}
++
++/// A random starting point per process and a full-period, thread-safe sequence. Both constants
++/// are coprime. A clock alone repeats at fast launches. Skip saved codes even after a restart.
++fn fresh_seed(root: &Path) -> u64 {
++    use std::hash::{BuildHasher, RandomState};
++    use std::sync::{LazyLock, atomic::{AtomicU64, Ordering}};
++    const PERIOD: u64 = 999_999_999;
++    static NEXT: LazyLock<AtomicU64> = LazyLock::new(|| {
++        AtomicU64::new(RandomState::new().hash_one(now_unix()) % PERIOD)
++    });
++    let taken: std::collections::BTreeSet<_> = std::fs::read_dir(root)
++        .into_iter().flatten().flatten()
++        .filter_map(|e| read_meta(&e.path()).map(|m| m.seed))
++        .collect();
++    loop {
++        let index = NEXT.fetch_add(1, Ordering::Relaxed) % PERIOD;
++        let seed = 1 + index * 654_435_763 % PERIOD;
++        if !taken.contains(&seed) {
++            return seed;
++        }
+     }
+-    id
+ }
+ 
+ /// A new world with its first residents. Its own copy of the data pack is kept next to it, so a
+@@ -32,10 +58,9 @@ pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64
+     if !(5..=limit).contains(&(residents as usize)) {
+         bail!("жителей может быть от 5 до {limit}");
+     }
+-    let id = new_id(app);
++    let id = reserve_world(&app.worlds_dir())?;
+     let dir = app.world_dir(&id);
+-    std::fs::create_dir_all(&dir)?;
+-    let seed = seed.unwrap_or_else(|| (now_unix() * 2654435761) % 1_000_000_000);
++    let seed = seed.unwrap_or_else(|| fresh_seed(&app.worlds_dir()));
+     let (src, d2) = (app.pack_src(), dir.clone());
+     let made: Result<()> = tokio::task::spawn_blocking(move || {
+         copy_dir(&src, &d2.join("pack"))?;
+@@ -73,9 +98,8 @@ pub async fn duplicate(app: &Arc<App>, id: &str, name: &str, reseed: bool) -> Re
+     check_id(id)?;
+     let src_dir = app.world_dir(id);
+     let meta = read_meta(&src_dir).with_context(|| format!("нет мира «{id}»"))?;
+-    let new = new_id(app);
++    let new = reserve_world(&app.worlds_dir())?;
+     let dir = app.world_dir(&new);
+-    std::fs::create_dir_all(&dir)?;
+     let (s, d, seed) = (src_dir.clone(), dir.clone(), (now_unix() * 40503) % 1_000_000_000);
+     let r: Result<()> = tokio::task::spawn_blocking(move || {
+         if s.join("pack").is_dir() {
+@@ -214,6 +238,34 @@ pub fn start_cast(app: &Arc<App>, id: &str, brief: &str) -> Result<()> {
+     Ok(())
+ }
+ 
++#[cfg(test)]
++mod cast_tests {
++    use super::*;
++    use std::collections::BTreeSet;
++
++    #[test]
++    fn simultaneous_new_worlds_get_separate_folders_and_codes() {
++        let root = std::env::temp_dir().join(format!("aiworld-slots-{}-{}", std::process::id(), now_unix()));
++        std::fs::create_dir(&root).unwrap();
++        let barrier = Arc::new(std::sync::Barrier::new(12));
++        let workers: Vec<_> = (0..12).map(|_| {
++            let (root, barrier) = (root.clone(), barrier.clone());
++            std::thread::spawn(move || {
++                barrier.wait();
++                (reserve_world(&root).unwrap(), fresh_seed(&root))
++            })
++        }).collect();
++        let mut ids = BTreeSet::new();
++        let mut seeds = BTreeSet::new();
++        for h in workers {
++            let (id, seed) = h.join().unwrap();
++            assert!(root.join(&id).is_dir() && ids.insert(id));
++            assert!((1..=999_999_999).contains(&seed) && seeds.insert(seed));
++        }
++        std::fs::remove_dir_all(root).unwrap();
++    }
++}
++
+ pub fn pack_ok(root: &Path) -> bool {
+     root.join("data/world").join(PACK_NAME).join("world.toml").exists() && root.join("providers.toml").exists()
+ }
+diff --git a/core/src/sim.rs b/core/src/sim.rs
+index 9d7b7b856ab3dc4cbb71dbf0d8b173eafce507f6..3e4cf9c784042536db9531007d37db9f60ba80cb 100644
+--- a/core/src/sim.rs
++++ b/core/src/sim.rs
+@@ -127,8 +127,12 @@ impl Sim {
+             start,
+             Event::WorldCreated { seed, residents, pack: sim.pack.world.name.clone(), pack_hash: sim.pack.hash, start, home_city: sim.pack.world.home_city.clone() },
+         )?;
++        // Never retrofit this marker on open: a partially prepared old cast keeps its rules.
++        if studio { sim.store.meta_set("studio_lives", "1")?; }
++        let mut names = std::collections::BTreeSet::new();
+         for id in 1..=residents {
+-            let ev = if studio { sim.studio_birth(id) } else { sim.generate_resident(id) };
++            let mut ev = if studio { sim.studio_birth(id) } else { sim.generate_resident(id) };
++            if studio { sim.distinct_studio_name(&mut ev, &mut names); }
+             sim.emit(start, ev)?;
+         }
+         sim.store.meta_set("now", &start.0.to_string())?;
+@@ -422,6 +426,9 @@ impl Sim {
+ 
+     pub fn cast_batch(&mut self, brief: crate::casting::CastBrief, limit: Option<u32>, offline: bool, mut progress: impl FnMut(u32, u32, &str)) -> Result<u32> {
+         let todo: Vec<ResidentId> = self.world.residents.values().filter(|r| r.alive && r.portrait.is_none()).map(|r| r.id).collect();
++        let lives = offline && brief == crate::casting::CastBrief::Realistic
++            && self.store.meta_get("studio_lives")?.as_deref() == Some("1")
++            && self.store.meta_get("studio")?.as_deref() == Some("pending");
+         let total = todo.len() as u32;
+         let mut done = 0u32;
+         for id in todo {
+@@ -448,7 +455,13 @@ impl Sim {
+                 about: String::new(),
+             };
+             let name = r.name.clone();
+-            let portrait = if offline { crate::casting::rule_based(&req) } else { self.brain.create_character(&self.store, &req)? };
++            let portrait = if lives {
++                self.studio_portrait(&req, r.occupation.as_ref())
++            } else if offline {
++                crate::casting::rule_based(&req)
++            } else {
++                self.brain.create_character(&self.store, &req)?
++            };
+             let t = self.world.now;
+             self.store.begin()?;
+             self.emit(t, Event::Portrait { id, portrait, initial_skill: None })?;
+@@ -1674,7 +1687,7 @@ impl Sim {
+     }
+ 
+     /// First, last and family names the people of a city carry (the pack's own for the home city).
+-    fn name_pool(&self, city: &str) -> (&Vec<String>, &Vec<String>, &Vec<String>) {
++    pub(crate) fn name_pool(&self, city: &str) -> (&Vec<String>, &Vec<String>, &Vec<String>) {
+         match self.pack.start_cities.iter().find(|s| s.city == city) {
+             Some(s) if city != self.pack.world.home_city => (&s.female, &s.male, &s.surname),
+             _ => {
+diff --git a/core/src/studio.rs b/core/src/studio.rs
+index 92fee7dfe17f3c3a65317b79334923d4ec62dc3d..2e8c0800a2bfa110cea1adc2c8379a87348c6b70 100644
+--- a/core/src/studio.rs
++++ b/core/src/studio.rs
+@@ -256,7 +256,9 @@ impl Scenario {
+     }
+ }
+ 
+-pub const MAX_FOUNDERS: usize = 1_000;
++mod lives;
++
++pub const MAX_FOUNDERS: usize = 2_000;
+ pub const MAX_ADMISSIONS: usize = 20;
+ 
+ pub fn valid_work_title(title: &str) -> bool {
+@@ -322,6 +324,10 @@ impl Founder {
+     }
+ 
+     pub fn validate(&self, sim: &Sim) -> Result<()> {
++        self.validate_in(sim, &sim.studio_districts())
++    }
++
++    fn validate_in(&self, sim: &Sim, districts: &BTreeMap<String, Vec<String>>) -> Result<()> {
+         ensure!(
+             self.id > 0
+                 && self.id < 10_000_000
+@@ -331,8 +337,7 @@ impl Founder {
+         );
+         ensure!(
+             self.age <= 120
+-                && sim
+-                    .studio_districts()
++                && districts
+                     .get(&self.city)
+                     .is_some_and(|ds| ds.contains(&self.district)),
+             "Проверьте возраст, город и район"
+@@ -444,6 +449,9 @@ impl Sim {
+     pub(crate) fn studio_birth(&self, id: u32) -> Event {
+         use crate::rng::Rng;
+         let mut event = self.generate_resident_in(id, true);
++        if let Event::Born { traits, .. } = &mut event {
++            lives::contrast(self.world.seed, id, traits);
++        }
+         if let Event::Born {
+             profession: Some(p),
+             occupation,
+@@ -461,6 +469,8 @@ impl Sim {
+                     ("Инженер тестирования приложений", "coding"),
+                     ("Разработчик музыкальных инструментов", "music"),
+                     ("Специалист по доступности интерфейсов", "design"),
++                    ("Разработчик систем учёта", "automation"),
++                    ("Инженер обработки данных", "data"),
+                 ],
+                 "it_support" => &[
+                     ("Техник компьютерного класса", "repair"),
+@@ -470,11 +480,14 @@ impl Sim {
+                     ("Наладчик вентиляции", "engineering"),
+                     ("Инженер по испытаниям материалов", "evidence"),
+                     ("Специалист по городской акустике", "engineering"),
++                    ("Техник мастерской синтезаторов", "electronics"),
++                    ("Проектировщик общественных пространств", "architecture"),
+                 ],
+                 "teacher" | "university_lecturer" => &[
+                     ("Преподаватель разговорного украинского", "teaching"),
+                     ("Наставник технического кружка", "mentoring"),
+                     ("Методист вечерней школы", "planning"),
++                    ("Руководитель студенческого театра", "acting"),
+                 ],
+                 "driver" | "courier" | "taxi_driver" => &[
+                     ("Координатор соседских доставок", "logistics"),
+@@ -504,16 +517,53 @@ impl Sim {
+                     ("Архивист городских звуков", "music"),
+                     ("Мастер кукольных декораций", "design"),
+                     ("Редактор районного альманаха", "editing"),
++                    ("Фотограф научных экспедиций", "photo"),
++                    ("Автор документальных подкастов", "journalism"),
+                     ("Картограф выставок", "navigation"),
+                 ],
+                 "farmer_agri" => &[
+                     ("Семеновод городской теплицы", "agriculture"),
+                     ("Координатор садового кооператива", "operations"),
++                    ("Смотритель ботанического сада", "gardening"),
+                 ],
+                 "cleaner" | "security_guard" => &[
+                     ("Дежурный читального зала", "service"),
+                     ("Администратор ночной смены", "operations"),
+                 ],
++                "kindergarten_worker" => &[
++                    ("Педагог игровой мастерской", "teaching"),
++                    ("Руководитель детского хора", "singing"),
++                ],
++                "doctor" | "nurse" | "dentist" | "pharmacist" => &[
++                    ("Специалист по реабилитации", "medicine"),
++                    ("Координатор выездной клиники", "care"),
++                    ("Сотрудник лаборатории сна", "evidence"),
++                ],
++                "accountant" | "bank_clerk" => &[
++                    ("Аудитор благотворительных фондов", "audit"),
++                    ("Консультант по жилищным кредитам", "credit"),
++                    ("Специалист по налоговым вычетам", "taxes"),
++                ],
++                "sales_manager" | "entrepreneur" => &[
++                    ("Агент независимых издательств", "sales"),
++                    ("Организатор ярмарок ремесленников", "networking"),
++                    ("Закупщик редких тканей", "procurement"),
++                ],
++                "civil_servant" | "lawyer" => &[
++                    ("Консультант по авторскому праву", "law"),
++                    ("Медиатор жилищных споров", "conflict"),
++                    ("Специалист по договорам аренды", "contracts"),
++                ],
++                "freelancer" => &[
++                    ("Монтажёр документального кино", "video"),
++                    ("Переводчик субтитров", "language"),
++                    ("Иллюстратор учебников", "drawing"),
++                    ("Специалист по трёхмерным макетам", "modeling"),
++                ],
++                "hairdresser_beauty" => &[
++                    ("Гримёр оперной труппы", "craft"),
++                    ("Мастер исторических причёсок", "design"),
++                ],
+                 _ => &[],
+             };
+             if !options.is_empty() {
+@@ -567,7 +617,11 @@ impl Sim {
+             brief: crate::casting::CastBrief::Realistic,
+             about: String::new(),
+         };
+-        person.portrait = crate::casting::rule_based(&req);
++        person.portrait = if self.store.meta_get("studio_lives").ok().flatten().as_deref() == Some("1") {
++            self.studio_portrait(&req, person.occupation.as_ref())
++        } else {
++            crate::casting::rule_based(&req)
++        };
+         person.body.appearance = person.portrait.appearance.attractiveness;
+         person
+     }
+@@ -609,8 +663,9 @@ impl Sim {
+             "Нужны 1–{limit} жителей"
+         );
+         let mut ids = BTreeSet::new();
++        let districts = self.studio_districts();
+         for p in people {
+-            p.validate(self)?;
++            p.validate_in(self, &districts)?;
+             ensure!(
+                 ids.insert(p.id) && (!admit || !self.world.residents.contains_key(&p.id)),
+                 "Повтор номера жителя"
+diff --git a/core/src/studio/lives.rs b/core/src/studio/lives.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..03ca0aaef8dc38d96b9d7698c8055bd82b9c4917
+--- /dev/null
++++ b/core/src/studio/lives.rs
+@@ -0,0 +1,339 @@
++//! Local, deterministic starting conditions for new desktop Studio worlds.
++//! Narrative hooks are intentions, not claims of recorded achievements, assets or relationships.
++use crate::{
++    casting::{CharacterRequest, rule_based},
++    events::Event,
++    model::{Occupation, Portrait, Sex, Traits, WorkSchedule},
++    rng::Rng,
++    sim::Sim,
++};
++use std::collections::BTreeSet;
++
++/// Preserve both the direction and spread of the pack draw. In some lives two independent
++/// traits stand out more. The actual traits go into Born, not merely into a description.
++pub(super) fn contrast(seed: u64, id: u32, traits: &mut Traits) {
++    let mut rng = Rng::keyed(seed, &[0xC051, id.into()]);
++    if !rng.chance(0.65) {
++        return;
++    }
++    let axes = [
++        &mut traits.openness,
++        &mut traits.conscientiousness,
++        &mut traits.extraversion,
++        &mut traits.agreeableness,
++        &mut traits.neuroticism,
++    ];
++    let first = rng.range(0, 5) as usize;
++    let second = (first + rng.range(1, 5) as usize) % 5;
++    for i in [first, second] {
++        *axes[i] = (0.5 + (*axes[i] - 0.5) * 1.48).clamp(0.02, 0.98);
++    }
++}
++
++// The bundled home pack has only 15 × 20 names per sex. Additional fictional surnames
++// are local to this generator: no changes to the data pack or its replay hash.
++const KYIV_EXTRA: &[&str] = &[
++    "Чумак", "Середа", "Левченко", "Литвин", "Романенко", "Гнатюк",
++    "Павленко", "Шаповал", "Рибак", "Яремчук", "Дорошенко", "Олійник",
++    "Коваль", "Білик", "Шульга", "Шевчук", "Василенко", "Гончар",
++    "Паламарчук", "Гайдук", "Шостак", "Мартинюк", "Соловей", "Кравець",
++];
++
++impl Sim {
++    /// Keep first draws whenever possible. Resolve collisions in the resident's own
++    /// pool without consuming the random stream used for age, pay or neighbourhood.
++    pub(crate) fn distinct_studio_name(&self, birth: &mut Event, taken: &mut BTreeSet<String>) {
++        let Event::Born { id, name, city, sex, .. } = birth else { return };
++        if taken.insert(name.clone()) {
++            return;
++        }
++        let place = city.as_deref().unwrap_or(&self.pack.world.home_city);
++        let (female, male, family) = self.name_pool(place);
++        let given = if *sex == Sex::Female { female } else { male };
++        let extra = if place == "kyiv" { KYIV_EXTRA } else { &[] };
++        let mut rng = Rng::keyed(self.world.seed, &[0xD153, (*id).into()]);
++        let combinations = given.len() * (family.len() + extra.len());
++        if combinations == 0 {
++            return;
++        }
++        let start = rng.range(0, combinations as i64) as usize;
++        for offset in 0..combinations {
++            let slot = (start + offset) % combinations;
++            let surname = slot / given.len();
++            let last = if surname < family.len() {
++                family[surname].as_str()
++            } else {
++                extra[surname - family.len()]
++            };
++            let candidate = format!("{} {last}", given[slot % given.len()]);
++            if taken.insert(candidate.clone()) {
++                *name = candidate;
++                return;
++            }
++        }
++        // Exhausted custom packs keep a natural duplicate rather than a number or a foreign name.
++    }
++
++    pub(crate) fn studio_portrait(&self, req: &CharacterRequest, job: Option<&Occupation>) -> Portrait {
++        let mut p = rule_based(req);
++        if req.age < 18 || !req.about.is_empty() {
++            return p;
++        }
++        let mut rng = Rng::keyed(self.world.seed, &[0x11FE, req.id.into()]);
++        let Thread(hobby, starts, ambitions, question) = rng.pick(THREADS);
++        let step = *rng.pick(starts);
++        let dream = *rng.pick(ambitions);
++        let Voice(lines, methods, cost) = voice(&req.traits);
++        let line = *rng.pick(lines);
++        let method = *rng.pick(methods);
++        let aim = format!("{step}; {method}");
++        let hurdle = constraint(req, job, &mut rng);
++        let intro = *rng.pick(&["Хочу", "Пора", "Есть идея:", "Для начала хочу", "План на неделю:"]);
++        let position = req.profession.as_deref().unwrap_or("");
++        let role = if job.is_some() { position } else { work_label(position) };
++        let work = if let Some(j) = job {
++            format!("{role}. {}.", j.schedule.label())
++        } else {
++            format!("{role}.")
++        };
++
++        p.headline = match rng.range(0, 3) {
++            0 => format!("{line} Хочу {step}."),
++            1 => format!("{intro} {step}. {question}"),
++            _ => format!("{intro} {step}. {line}"),
++        };
++        p.essence = format!(
++            "Я {}. {line} {hurdle} Хочу {step}. Мне важно {method}. Мечтаю {dream}.",
++            req.name
++        );
++        // One particular tension connects the person's schedule, personality and plans.
++        // Keep that same tension in the biography, the game-facing voice and the short goals.
++        p.biography = format!(
++            "{}. {work} {}.\n\n«{line} {hurdle} Для начала хочу {step}. {question} Если получится, попробую {dream}».",
++            req.name, p.history.childhood
++        );
++        p.history.career = work;
++        p.personality.summary = format!("{line} {cost}");
++        p.personality.flaws = vec![(*cost).into()];
++        p.personality.dreams = vec![dream.into()];
++        p.goals.short_term = vec![aim];
++        p.goals.long_term = vec![dream.into()];
++        p.daily_life.hobbies.insert(0, (*hobby).into());
++        p.secrets = vec![(*question).into()];
++        p
++    }
++}
++
++/// Spoken line, a concrete way to proceed, and the cost of that disposition.
++/// Each high/low pole of the Big Five has its own pair of approaches.
++struct Voice([&'static str; 2], [&'static str; 2], &'static str);
++
++fn voice(t: &Traits) -> &'static Voice {
++    let pole = [t.openness, t.conscientiousness, t.extraversion, t.agreeableness, t.neuroticism]
++        .into_iter()
++        .enumerate()
++        .max_by(|(_, a), (_, b)| (a - 0.5).abs().total_cmp(&(b - 0.5).abs()))
++        .unwrap();
++    &VOICES[pole.0 * 2 + usize::from(pole.1 >= 0.5)]
++}
++
++const VOICES: &[Voice] = &[
++    Voice(["Мне надёжнее начать с привычного.", "Не вижу смысла менять всё сразу."],
++          ["взять за основу знакомый пример", "повторить проверенный приём"],
++          "Иногда слишком долго держусь за старое."),
++    Voice(["Меня тянет на незнакомые дороги.", "Не люблю, когда заранее понятен финал."],
++          ["найти два непохожих подхода", "проверить самую странную догадку"],
++          "Меня легко увлечь новой затеей на полпути."),
++    Voice(["Без срока я дышу свободнее.", "План часто появляется уже по пути."],
++          ["потратить полчаса на первую пробу", "начать с самого приятного"],
++          "Срочные мелочи у меня копятся до последнего."),
++    Voice(["Мне легче, когда всё по шагам.", "Люблю ставить последнюю галочку."],
++          ["записать, как проверить результат", "разбить задачу на три вечера"],
++          "Могу испортить выходные погоней за порядком."),
++    Voice(["Мне легче думать в тишине.", "Сначала пробую в одиночку."],
++          ["сначала оставить результат при себе", "показать первый опыт только одному человеку"],
++          "Не сразу говорю, если нужна поддержка."),
++    Voice(["Мне нужен собеседник, а не блокнот.", "У меня идеи рождаются в разговоре."],
++          ["пригласить кого-нибудь попробовать вместе", "спросить мнение у разных людей"],
++          "Иногда говорю больше, чем слушаю."),
++    Voice(["Больше всего ценю прямой ответ.", "Люблю, когда мою идею оспаривают."],
++          ["попросить честно назвать слабое место", "проверить, с чем будут спорить"],
++          "Моя прямота иногда задевает людей."),
++    Voice(["Хочу, чтобы и другим было интересно.", "Мне трудно оставить чью-то просьбу без ответа."],
++          ["найти того, кому это пригодится", "узнать, как помочь другому новичку"],
++          "Мне нелегко сказать «нет»."),
++    Voice(["Если не выйдет, начну заново.", "Ошибки меня редко останавливают."],
++          ["оставить себе право на вторую попытку", "принять и неидеальный результат"],
++          "Бывает, недооцениваю, сколько всё займёт."),
++    Voice(["Мне спокойнее с запасным планом.", "Сначала думаю, где могу ошибиться."],
++          ["заранее придумать запасной вариант", "свести расходы первой попытки к минимуму"],
++          "Могу отложить начало из-за одной неясной детали."),
++];
++
++fn constraint(req: &CharacterRequest, job: Option<&Occupation>, rng: &mut Rng) -> &'static str {
++    let options = match req.profession.as_deref() {
++        Some("student") => ["Сначала надо разобраться с учёбой.", "Занятия оставляют не так много свободных окон."],
++        Some("pensioner") => ["Сейчас особенно ценю собственный ритм.", "Не хочу снова жить по расписанию с утра до вечера."],
++        Some("unemployed") | None => ["Подыскиваю работу, поэтому обойдусь без крупных трат.", "Пока важно беречь запас денег."],
++        _ if req.wage_uah > 0. && req.cash_uah < req.wage_uah * 0.5 =>
++            ["Сбережений немного, начну с того, что есть.", "Мне важно попробовать без лишних расходов."],
++        _ => match job.map(|j| j.schedule) {
++            Some(WorkSchedule::Shifts) => ["После длинной смены нужен отдых.", "Смены чередуются, так что свободны не все выходные."],
++            Some(WorkSchedule::PartTime) => ["Часть дня свободна, но не хочу тратить весь заработок.", "Хочу использовать свободную половину дня с толком."],
++            _ if !req.owns_home => ["Деньги на жильё лучше не трогать.", "Сначала оставлю деньги на жильё."],
++            _ if req.cash_uah >= 3.0 * req.wage_uah && req.wage_uah > 0. =>
++                ["Подушка есть, но тратить её сразу не хочется.", "Могу выделить немного сбережений на пробу."],
++            _ => ["Нужно оставить время и на отдых.", "Не хочу отдавать этому все выходные."],
++        },
++    };
++    *rng.pick(&options)
++}
++
++fn work_label(id: &str) -> &'static str {
++    match id {
++        "software_developer" => "Разработчик программ",
++        "it_support" => "Специалист технической поддержки",
++        "engineer" => "Инженер",
++        "teacher" => "Учитель",
++        "university_lecturer" => "Преподаватель вуза",
++        "kindergarten_worker" => "Воспитатель",
++        "nurse" => "Специалист по сестринскому делу",
++        "doctor" => "Врач",
++        "dentist" => "Стоматолог",
++        "pharmacist" => "Фармацевт",
++        "driver" => "Водитель",
++        "taxi_driver" => "Таксист",
++        "courier" => "Курьер",
++        "shop_assistant" => "Продавец",
++        "cashier" => "Кассир",
++        "waiter" => "Официант",
++        "cook" => "Повар",
++        "office_worker" => "Офисный сотрудник",
++        "accountant" => "Бухгалтер",
++        "manager" => "Руководитель команды",
++        "sales_manager" => "Менеджер по продажам",
++        "marketer" => "Маркетолог",
++        "lawyer" => "Юрист",
++        "bank_clerk" => "Сотрудник банка",
++        "civil_servant" => "Госслужащий",
++        "police_officer" => "Сотрудник полиции",
++        "military" => "Военнослужащий",
++        "builder" => "Строитель",
++        "repairman" => "Мастер по ремонту",
++        "factory_worker" => "Рабочий предприятия",
++        "security_guard" => "Охранник",
++        "cleaner" => "Специалист по уборке",
++        "hairdresser_beauty" => "Мастер салона красоты",
++        "artist_designer" => "Художник-дизайнер",
++        "journalist" => "Журналист",
++        "entrepreneur" => "Предприниматель",
++        "freelancer" => "Специалист на свободной практике",
++        "farmer_agri" => "Работник сельского хозяйства",
++        "student" => "Учится",
++        "pensioner" => "На пенсии",
++        "unemployed" | "" => "Сейчас без постоянной работы",
++        _ => "Работает по специальности",
++    }
++}
++
++// Hobby, first experiments, ambitions and an open question. No synthetic world events.
++struct Thread(&'static str, [&'static str; 3], [&'static str; 2], &'static str);
++
++const THREADS: &[Thread] = &[
++    Thread("полевые записи",
++           ["собрать три звука своего квартала", "записать, как просыпается улица", "найти самое тихое место в районе"],
++           ["собрать звуковую карту города", "выпустить аудиопрогулку для тех, кто здесь впервые"],
++           "Узнают ли люди родной двор на слух?"),
++    Thread("переплёт книг",
++           ["сшить тетрадь вручную", "починить корешок старой книги", "испытать три способа переплёта"],
++           ["открыть переплётную мастерскую", "научить людей спасать семейные альбомы"],
++           "Как сохранить следы прежних читателей?"),
++    Thread("графика",
++           ["зарисовать один перекрёсток на рассвете", "набросать вывески старых магазинов", "нарисовать карту по памяти"],
++           ["выпустить путеводитель без фотографий", "создать серию открыток для маленьких улиц"],
++           "Что я перестаю замечать по дороге домой?"),
++    Thread("уличная фотография",
++           ["снять один вид при разном свете", "собрать серию отражений в витринах", "сфотографировать исчезающие вывески"],
++           ["показать свою первую выставку", "сделать фотоархив городской жизни"],
++           "Каким это место запомнят через десять лет?"),
++    Thread("настольные игры",
++           ["придумать игру на одном листе", "сделать карточки из обрезков бумаги", "проверить партию без счёта очков"],
++           ["издать кооперативную игру", "открыть клуб для начинающих авторов игр"],
++           "Будут ли играть, если нельзя выиграть в одиночку?"),
++    Thread("городские прогулки",
++           ["найти маршрут без лестниц", "проверить путь от библиотеки до парка", "отметить удобные места для отдыха"],
++           ["выпустить доступный атлас прогулок", "собрать команду местных проводников"],
++           "Смогут ли пройти здесь люди с коляской?"),
++    Thread("растения на подоконнике",
++           ["вырастить мяту из веточки", "сравнить два способа полива", "собрать набор неприхотливых трав"],
++           ["устроить обмен саженцами", "посадить маленький общественный сад"],
++           "Как сохранить зелень, если надолго уехать?"),
++    Thread("домашняя выпечка",
++           ["вывести ржаную закваску", "повторить вкус хлеба из детства", "испечь лепёшки без готовой смеси"],
++           ["составить сборник домашних рецептов", "организовать занятия по выпечке для новичков"],
++           "Можно ли обойтись без дорогой техники?"),
++    Thread("ремонт вещей",
++           ["починить сломанную застёжку", "подобрать набор инструментов напрокат", "перешить старую сумку"],
++           ["вести открытые вечера ремонта", "сделать обмен ненужными вещами привычным делом"],
++           "Когда лучше чинить, а когда отпустить?"),
++    Thread("документальные истории",
++           ["записать короткое интервью", "собрать вопросы о первой работе", "смонтировать две минуты разговора"],
++           ["сделать подкаст о незаметных профессиях", "снять документальный фильм без постановочных сцен"],
++           "Как не навязать человеку свою версию его истории?"),
++    Thread("языковой обмен",
++           ["выучить пять местных выражений", "перевести короткую песню", "записать своё произношение и сравнить с оригиналом"],
++           ["вести разговорные встречи без учебников", "переводить рассказы начинающих авторов"],
++           "Как начать говорить, не дожидаясь идеального акцента?"),
++    Thread("любительский театр",
++           ["прочитать одну сцену в двух ролях", "подобрать монолог на одну минуту", "разыграть сцену без единого слова"],
++           ["поставить спектакль в обычном дворе", "собрать труппу из людей разных поколений"],
++           "Как решиться выйти к незнакомой публике?"),
++    Thread("музыкальные наброски",
++           ["записать мелодию на четыре такта", "собрать ритм из бытовых звуков", "сделать аранжировку для одного голоса"],
++           ["выпустить короткий альбом", "исполнить свою музыку перед живой аудиторией"],
++           "Будет ли этот мотив жить у кого-то в голове?"),
++    Thread("книжные обмены",
++           ["выбрать три книги для обмена", "составить маршрут по букинистам", "оставить в книге записку следующему читателю"],
++           ["открыть свободную библиотеку", "собрать читательский клуб без обязательного списка"],
++           "Как найти читателя для книги, о которой никто не слышал?"),
++    Thread("семейный архив",
++           ["подписать старые снимки", "составить список вопросов о детстве", "расшифровать старое письмо"],
++           ["составить семейную летопись", "сделать карту мест из семейных рассказов"],
++           "Что делать, если воспоминания расходятся?"),
++    Thread("керамика",
++           ["слепить чашку без гончарного круга", "придумать узор для плитки", "проверить, как сохнет местная глина"],
++           ["создать собственную серию посуды", "обустроить общую мастерскую керамики"],
++           "Как оставить в вещи след руки, а не брак?"),
++    Thread("наблюдение за птицами",
++           ["узнать три голоса птиц", "отметить первые утренние трели", "зарисовать незнакомую птицу"],
++           ["выпустить карманный определитель", "устроить тихие прогулки с наблюдением за птицами"],
++           "Кого я годами слышу, но ни разу не замечаю?"),
++    Thread("короткая проза",
++           ["написать историю из ста слов", "придумать два финала одного рассказа", "описать ссору без реплик"],
++           ["напечатать собственный сборник", "собрать литературный журнал с новыми именами"],
++           "Что останется от истории, если убрать объяснения?"),
++    Thread("любительская астрономия",
++           ["найти на небе три созвездия", "нарисовать видимую часть Луны", "найти площадку вдали от ярких фонарей"],
++           ["собрать местный клуб наблюдателей", "составить календарь ночных наблюдений"],
++           "Что можно разглядеть без телескопа?"),
++    Thread("цифровая грамотность",
++           ["объяснить видеозвонок в пяти картинках", "написать простую памятку о резервных копиях", "сравнить два способа увеличить текст на экране"],
++           ["открыть бесплатные занятия для взрослых", "сделать технику понятнее тем, кто её избегает"],
++           "Понятна ли инструкция человеку, который боится ошибиться?"),
++    Thread("дизайн одежды",
++           ["сделать выкройку из бумаги", "подобрать палитру из трёх оттенков", "придумать карман, из которого ничего не выпадает"],
++           ["создать коллекцию из остатков тканей", "провести показ удобной городской одежды"],
++           "Что можно изменить, не покупая ничего нового?"),
++    Thread("городская история",
++           ["найти старый план района", "сравнить два поколения названий улиц", "уточнить дату постройки любимого здания"],
++           ["создать карту исчезнувших кварталов", "сделать выставку о повседневной жизни города"],
++           "Как отличить красивую легенду от факта?"),
++    Thread("шахматные задачи",
++           ["придумать задачу в два хода", "разобрать одну ничью", "объяснить дебют без специальных терминов"],
++           ["организовать открытый турнир", "написать задачник для тех, кто начинает с нуля"],
++           "Как сделать проигрыш интереснее победы?"),
++    Thread("обмен навыками",
++           ["выбрать одно умение для обмена на урок", "составить план занятия на двадцать минут", "попробовать объяснить сложное действие без слов"],
++           ["создать мастерскую взаимного обучения", "организовать фестиваль коротких уроков"],
++           "Как понять, что другой человек действительно научился?"),
++];
+diff --git a/core/tests/studio_lives.rs b/core/tests/studio_lives.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..12ac2b1b67801c3d195107c6be9509ab0cc68a5b
+--- /dev/null
++++ b/core/tests/studio_lives.rs
+@@ -0,0 +1,63 @@
++use aiworld_core::{
++    casting::CastBrief,
++    mind::{Brain, CacheMode},
++    mock::MockMind,
++    pack::Pack,
++    sim::Sim,
++    studio::{Founder, MAX_FOUNDERS},
++};
++use std::{collections::BTreeSet, path::PathBuf};
++
++fn studio(seed: u64, n: u32) -> Sim {
++    let pack = Pack::load(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019"))
++        .unwrap();
++    let brain = Brain::new(Box::new(MockMind), CacheMode::Record);
++    let sim = Sim::create_studio(":memory:".as_ref(), pack, seed, n, brain).unwrap();
++    sim.store.meta_set("studio", "pending").unwrap();
++    sim
++}
++
++fn batch(sim: &mut Sim, limit: Option<u32>) -> u32 {
++    sim.cast_batch(CastBrief::Realistic, limit, true, |_, _, _| {}).unwrap()
++}
++
++fn founders(sim: &Sim) -> Vec<Founder> {
++    sim.world.residents.values()
++        .map(|p| Founder::from_resident(p, sim.world.now))
++        .collect()
++}
++
++#[test]
++fn a_fixed_code_even_zero_reproduces_portraits_across_batch_boundaries() {
++    let mut first = studio(0, 500);
++    let mut second = studio(0, 500);
++    let mut third = studio(2052, 500);
++    assert_eq!(batch(&mut first, None), 500);
++    for n in [53, 100, 100, 100, 100, 47] {
++        assert_eq!(batch(&mut second, Some(n)), n);
++    }
++    assert_eq!(batch(&mut second, None), 0);
++    assert_eq!(batch(&mut third, None), 500);
++    assert_eq!(founders(&first), founders(&second));
++    assert_ne!(founders(&first), founders(&third));
++    assert_eq!(first.world.digest(), second.world.digest());
++    let people = founders(&third);
++    assert!(people.iter().map(|p| &p.portrait.headline).collect::<BTreeSet<_>>().len() > 350);
++    assert!(people.iter().map(|p| &p.portrait.goals.short_term[0]).collect::<BTreeSet<_>>().len() > 300);
++    assert!(people.iter().filter_map(|p| p.profession.as_ref()).collect::<BTreeSet<_>>().len() > 72);
++    assert!(people.iter().all(|p| !p.portrait.biography.contains("teacher")));
++}
++
++#[test]
++fn large_cast_has_distinct_names_and_playable_specialties_in_bundled_pack() {
++    assert_eq!(MAX_FOUNDERS, 2_000);
++    for seed in [2052, 278_967_303] {
++        let sim = studio(seed, MAX_FOUNDERS as u32);
++        let people = founders(&sim);
++        assert_eq!(people.iter().map(|p| &p.name).collect::<BTreeSet<_>>().len(), MAX_FOUNDERS);
++        let specialties: Vec<_> = people.iter().filter_map(|p| p.occupation.as_ref()).collect();
++        assert!(specialties.iter().map(|o| &o.field).collect::<BTreeSet<_>>().len() >= 30);
++        assert!(specialties.iter().map(|o| o.schedule.label()).collect::<BTreeSet<_>>().len() >= 3);
++        assert!(people.iter().all(|p| p.validate(&sim).is_ok()));
++    }
++}

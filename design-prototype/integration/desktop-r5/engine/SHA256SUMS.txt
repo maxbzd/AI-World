@@ -1,0 +1,6 @@
+623cac83ae5dfd569c0b9c385f529b551832af92374132397b764735ca0adf11  app/src/studio.rs
+8d7f31e88f484df8c89b578e5db8969d1a73c6d30e633e7ad6aa980adb5a6249  app/src/worlds.rs
+8576171c693892b2edd6eeda9a18db6f9fe6cea228d00eed15a8ce33a28d1171  core/src/sim.rs
+05c4bc62afd1e56808ef875f9e8866580ae47d0094e8adc46adf468d133d4435  core/src/studio.rs
+0af8b3ba02b2ffed608ea24c261ce310c15f06b8ccb9ca8a01cdaa762188029d  core/src/studio/lives.rs
+18c264aa60c3cd2c2430e9af0bf4a195c5aed006efa1eaf288e6df4842693174  core/tests/studio_lives.rs

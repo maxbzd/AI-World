@@ -1,0 +1,4 @@
+0e0afa58088e1e8fd4dfcbfb775cce2766046bb99d52648ee8eaf1950f5c5a12  app/src/studio.rs
+6da0f31d221f39714ffa92dee84cf067402825f1a473e34341f7c69998234f0c  app/src/worlds.rs
+ef224a5875105c5e3d182bb274db6d258eb0efdbcfb98995a99aa9ffb605c3fd  core/src/sim.rs
+ec861c1865b072a407842bd89d3fd2bfdd7060bffc4365380ea129a46573f8ae  core/src/studio.rs
