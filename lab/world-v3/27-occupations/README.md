@@ -1,6 +1,7 @@
 # №27 · Работа без названия
 
-Изолированный эксперимент, **не функция игры**. Ответ в [отчёте](REPORT.md).
+Изолированный эксперимент, **не функция игры**. [Первая серия](REPORT.md),
+[повторная проверка и цена времени](RECHECK.md).
 Можно ли распознать занятие, если один и тот же «Мастер» выдаёт то новый
 звуковой маршрут, то очищенную запись, обе в формате `track`?
 
@@ -12,11 +13,12 @@
 cd lab/world-v3/27-occupations
 python3 -B -m unittest -v
 python3 -B experiment.py --evaluate novel.txt --check results.json
+python3 -B recheck.py --check recheck.json
 python3 -B experiment.py --evaluate novel.txt --trace 100 | python3 -m json.tool
 python3 -B experiment.py --evaluate novel.txt --trace 101 | python3 -m json.tool
 ```
 
-Ожидается 39 успешных тестов и `OK results.json`. Без `--check` выводится JSON.
+Ожидаются 50 успешных тестов, `OK results.json` и `OK recheck.json`. Без `--check` выводится JSON.
 `python3 -B experiment.py` повторяет только настроечные старты 0–15.
 Дни нумеруются от 0, номера событий уникальны **внутри ветви одного старта**.
 `days` в трассе — решения; `receipts` — оплаты и идентификаторы договоров;
@@ -63,6 +65,7 @@ git diff --name-only ffea26bf1d591f755dfac710df14bd9778a676d4 HEAD
 2. [Договоры и сверка денег](ledger.py), [распознавание и решение](practice.py).
 3. [Рынок](worlds.py), [парная проверка](experiment.py), [векторы пар](panel.tsv),
    [новая связка](novel.txt), [контрольные числа](results.json).
+   [Сверка свидетельства](evidence.py) не заменяет бухгалтерию.
 4. [Негативные проверки журнала](test_ledger.py), [практика и миры](test_practice.py).
 
 Отключение — не запускать лабораторию. В игре, интерфейсе, схемах сохранения,

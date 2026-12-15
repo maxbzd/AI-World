@@ -1,0 +1,268 @@
+{
+  "arms": {
+    "A": {
+      "hourly": 90.226732,
+      "hourly_without_learning": 96.917029,
+      "stages": {
+        "post_exit_attempt": 52,
+        "post_exit_paid": 52,
+        "witnessed_payments": 1036
+      },
+      "transfers_ci": [
+        0.1106,
+        0.2997
+      ],
+      "trial": {
+        "accepted": 1166,
+        "bad_source": 35,
+        "cross": 667,
+        "events": 5705,
+        "false_stable": 79,
+        "income": 15161700,
+        "minutes": 100824,
+        "paid": 1079,
+        "requests": 1792,
+        "return": 273,
+        "stable": 217,
+        "studied": 58,
+        "top": 517,
+        "transfer": 12,
+        "unknown": 43
+      },
+      "worker_minutes": {
+        "failed": 11832,
+        "never_agreed": 148,
+        "paid": 81884,
+        "teaching": 6960
+      }
+    },
+    "B": {
+      "hourly": 92.346787,
+      "hourly_without_learning": 98.570768,
+      "stages": {
+        "post_exit_attempt": 45,
+        "post_exit_paid": 45,
+        "witnessed_payments": 1009
+      },
+      "transfers_ci": [
+        0.4107,
+        0.6482
+      ],
+      "trial": {
+        "accepted": 1134,
+        "cross": 643,
+        "events": 5596,
+        "income": 14917700,
+        "minutes": 96924,
+        "paid": 1052,
+        "requests": 1792,
+        "return": 268,
+        "stable": 265,
+        "studied": 51,
+        "top": 505,
+        "transfer": 34,
+        "unknown": 43
+      },
+      "worker_minutes": {
+        "failed": 11152,
+        "never_agreed": 180,
+        "paid": 79472,
+        "teaching": 6120
+      }
+    },
+    "B-floor": {
+      "hourly": 90.015076,
+      "hourly_without_learning": 95.914796,
+      "stages": {
+        "post_exit_attempt": 45,
+        "post_exit_paid": 45,
+        "witnessed_payments": 1037
+      },
+      "transfers_ci": [
+        0.4869,
+        0.7194
+      ],
+      "trial": {
+        "accepted": 1165,
+        "cross": 678,
+        "events": 5548,
+        "income": 14926900,
+        "minutes": 99496,
+        "paid": 1080,
+        "requests": 1792,
+        "return": 304,
+        "stable": 313,
+        "studied": 51,
+        "top": 543,
+        "transfer": 39,
+        "unknown": 43
+      },
+      "worker_minutes": {
+        "failed": 11560,
+        "never_agreed": 56,
+        "paid": 81760,
+        "teaching": 6120
+      }
+    },
+    "B-private": {
+      "hourly": 99.904819,
+      "hourly_without_learning": 99.904819,
+      "stages": {
+        "witnessed_payments": 861
+      },
+      "transfers_ci": [
+        0.0,
+        0.0566
+      ],
+      "trial": {
+        "accepted": 961,
+        "cross": 530,
+        "events": 4808,
+        "income": 12770500,
+        "minutes": 76696,
+        "paid": 889,
+        "requests": 1792,
+        "return": 225,
+        "stable": 220,
+        "top": 472,
+        "unknown": 28
+      },
+      "worker_minutes": {
+        "failed": 9792,
+        "never_agreed": 180,
+        "paid": 66724
+      }
+    },
+    "C": {
+      "hourly": 98.15704,
+      "hourly_without_learning": 98.15704,
+      "stages": {
+        "witnessed_payments": 888
+      },
+      "transfers_ci": [
+        0.0,
+        0.0566
+      ],
+      "trial": {
+        "accepted": 988,
+        "cross": 564,
+        "events": 4800,
+        "income": 12892600,
+        "minutes": 78808,
+        "paid": 916,
+        "requests": 1792,
+        "return": 244,
+        "top": 499,
+        "unknown": 28
+      },
+      "worker_minutes": {
+        "failed": 9792,
+        "never_agreed": 72,
+        "paid": 68944
+      }
+    }
+  },
+  "audits": {
+    "accounting_rejections": 4264,
+    "prefix_profiles": 33432,
+    "reproduction": 384
+  },
+  "days": 28,
+  "first": 500,
+  "matched": {
+    "B-floor–B": {
+      "hourly_ci": [
+        -3.087977,
+        -1.243673
+      ],
+      "hourly_delta_mean": -2.121665,
+      "hourly_delta_min_med_max": [
+        -12.132179,
+        -1.281613,
+        9.099389
+      ],
+      "hourly_more_equal_less": [
+        8,
+        6,
+        50
+      ],
+      "paid_net": 28,
+      "transfer_gain_loss": [
+        5,
+        0
+      ],
+      "worlds_rate_defined": 64
+    },
+    "B–A": {
+      "hourly_ci": [
+        1.094722,
+        3.916161
+      ],
+      "hourly_delta_mean": 2.386303,
+      "hourly_delta_min_med_max": [
+        -9.171783,
+        0.635312,
+        32.312361
+      ],
+      "hourly_more_equal_less": [
+        45,
+        3,
+        16
+      ],
+      "paid_net": -27,
+      "transfer_gain_loss": [
+        23,
+        1
+      ],
+      "worlds_rate_defined": 64
+    },
+    "B–B-private": {
+      "hourly_ci": [
+        -10.038339,
+        -5.649664
+      ],
+      "hourly_delta_mean": -7.829144,
+      "hourly_delta_min_med_max": [
+        -29.163081,
+        -6.824018,
+        18.182828
+      ],
+      "hourly_more_equal_less": [
+        6,
+        13,
+        45
+      ],
+      "paid_net": 163,
+      "transfer_gain_loss": [
+        34,
+        0
+      ],
+      "worlds_rate_defined": 64
+    },
+    "B–C": {
+      "hourly_ci": [
+        -8.380317,
+        -3.891663
+      ],
+      "hourly_delta_mean": -6.118803,
+      "hourly_delta_min_med_max": [
+        -26.328435,
+        -4.560163,
+        19.40818
+      ],
+      "hourly_more_equal_less": [
+        17,
+        3,
+        44
+      ],
+      "paid_net": 136,
+      "transfer_gain_loss": [
+        34,
+        0
+      ],
+      "worlds_rate_defined": 64
+    }
+  },
+  "promote_floor": false,
+  "worlds": 64
+}
