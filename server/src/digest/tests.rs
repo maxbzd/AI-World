@@ -555,3 +555,31 @@ fn public_offer_and_sale_without_expansion_do_not_fabricate_a_product() {
     assert_eq!(c["buyers"], 0);
     assert_eq!(c["sources"].as_array().unwrap().len(), 1);
 }
+
+#[test]
+fn five_popular_uses_cannot_hide_every_reversal() {
+    let mut w = world();
+    let at = w.now;
+    for id in 1..=7 {
+        idea(&mut w, id, Stage::Published, at);
+    }
+    let mut d = Digest::new(&w, 7);
+    for id in 1..=5 {
+        let s = d.stories.entry(Key::Idea(id)).or_default();
+        s.adopters.extend(3..=12);
+        s.add(stamp(at, i64::from(id)), Adopted);
+        s.add(stamp(at, 1), Published);
+    }
+    assert_eq!(d.cards().len(), 5);
+    for id in [6, 7] {
+        d.stories
+            .entry(Key::Idea(id))
+            .or_default()
+            .add(stamp(at, i64::from(id)), Withdrawn);
+    }
+    let cards = d.cards();
+    assert_eq!(cards.len(), 5);
+    assert_eq!(cards[4]["id"], 7);
+    assert_eq!(cards[4]["sources"][0]["fact"], "withdrawn");
+    assert!(cards[..4].iter().all(|c| c["adopters"] == 10));
+}

@@ -480,6 +480,17 @@ impl<'a> Digest<'a> {
             .filter_map(|(key, story)| story.rank().map(|rank| (std::cmp::Reverse(rank), *key)))
             .collect();
         ranked.sort_unstable();
+        // A busy month of successful adoptions can otherwise hide every
+        // closure or reversal. Preserve one, without bumping a sixth story.
+        if let Some(first) = ranked.iter().position(|(_, key)| {
+            self.stories[key]
+                .sources
+                .iter()
+                .any(|(_, fact, _)| matches!(fact, Withdrawn | Stopped | Closed | Loss))
+        }) && first >= 5
+        {
+            ranked.swap(4, first);
+        }
         ranked
             .into_iter()
             .take(5)

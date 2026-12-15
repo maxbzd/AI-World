@@ -107,7 +107,7 @@ export function digestRail(days) {
   return `<div class="seg" role="group" aria-label="Период сводки" id="nw-period">
     ${[[7,'Неделя'],[30,'Месяц']].map(([n,name])=>`<button id="days-${n}" data-days="${n}" class="${days===n?'on':''}" aria-pressed="${days===n}">${name}</button>`).join('')}</div>
     <p class="rd-note">Последние ${days} дней, включая сегодня. Личные истории остаются в ленте.</p>
-    <details class="nw-how"><summary>Как отбираем</summary><p class="rd-note">До пяти изменений в проектах и компаниях. Учитываем охват, новизну, разные виды подтверждений и дни наблюдений. Повторные посты не дают преимущества.</p></details>`;
+    <details class="nw-how"><summary>Как отбираем</summary><p class="rd-note">До пяти изменений в проектах и компаниях. Учитываем охват, новизну, разные виды подтверждений и дни наблюдений. Повторные посты не дают преимущества. Если были закрытия, отзывы, остановки или переход к убытку, показываем хотя бы один такой сюжет.</p></details>`;
 }
 
 export function createDigest(page, host) {

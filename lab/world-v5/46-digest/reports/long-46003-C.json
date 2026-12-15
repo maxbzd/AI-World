@@ -1,0 +1,436 @@
+{
+  "seed": 46003,
+  "residents": 96,
+  "quarter_checks": [
+    {
+      "days": 30,
+      "candidates": 17,
+      "A": 0,
+      "A_repeat_row": 0,
+      "A_weddings": 0,
+      "B": [
+        [
+          "firm",
+          12
+        ],
+        [
+          "firm",
+          11
+        ],
+        [
+          "firm",
+          4
+        ],
+        [
+          "idea",
+          24
+        ],
+        [
+          "idea",
+          27
+        ]
+      ],
+      "C": [
+        [
+          "idea",
+          3
+        ],
+        [
+          "idea",
+          4
+        ],
+        [
+          "idea",
+          13
+        ],
+        [
+          "idea",
+          16
+        ],
+        [
+          "idea",
+          12
+        ]
+      ],
+      "adoption": {
+        "eligible": 8,
+        "hits_A_B_C": [
+          0,
+          2,
+          5
+        ],
+        "missed_C": [
+          [
+            "idea",
+            11
+          ],
+          [
+            "idea",
+            24
+          ],
+          [
+            "idea",
+            27
+          ]
+        ]
+      },
+      "result_or_reversal": {
+        "eligible": 3,
+        "hits_A_B_C": [
+          0,
+          3,
+          0
+        ],
+        "missed_C": [
+          [
+            "firm",
+            4
+          ],
+          [
+            "firm",
+            11
+          ],
+          [
+            "firm",
+            12
+          ]
+        ]
+      },
+      "verified_links": 44,
+      "title_rows": [
+        6615,
+        5557,
+        6719,
+        6503,
+        4116
+      ],
+      "date": "2019-04-01 00:00",
+      "events": 8174,
+      "http_ms_A_C": [
+        42.59,
+        15.81
+      ],
+      "loss_available_selected": [
+        1,
+        0
+      ],
+      "closures_available_selected": [
+        0,
+        0
+      ]
+    },
+    {
+      "days": 30,
+      "candidates": 9,
+      "A": 2,
+      "A_repeat_row": 0,
+      "A_weddings": 1,
+      "B": [
+        [
+          "idea",
+          40
+        ],
+        [
+          "idea",
+          38
+        ],
+        [
+          "idea",
+          42
+        ],
+        [
+          "idea",
+          15
+        ],
+        [
+          "firm",
+          7
+        ]
+      ],
+      "C": [
+        [
+          "idea",
+          42
+        ],
+        [
+          "idea",
+          40
+        ],
+        [
+          "idea",
+          38
+        ],
+        [
+          "idea",
+          15
+        ],
+        [
+          "idea",
+          7
+        ]
+      ],
+      "adoption": {
+        "eligible": 6,
+        "hits_A_B_C": [
+          0,
+          4,
+          5
+        ],
+        "missed_C": [
+          [
+            "idea",
+            31
+          ]
+        ]
+      },
+      "result_or_reversal": {
+        "eligible": 0,
+        "hits_A_B_C": [
+          0,
+          0,
+          0
+        ],
+        "missed_C": []
+      },
+      "verified_links": 48,
+      "title_rows": [
+        14068,
+        14476,
+        13184,
+        14201,
+        13090
+      ],
+      "date": "2019-06-30 00:00",
+      "events": 16095,
+      "http_ms_A_C": [
+        78.03,
+        19.79
+      ],
+      "loss_available_selected": [
+        0,
+        0
+      ],
+      "closures_available_selected": [
+        0,
+        0
+      ]
+    },
+    {
+      "days": 30,
+      "candidates": 13,
+      "A": 1,
+      "A_repeat_row": 0,
+      "A_weddings": 1,
+      "B": [
+        [
+          "idea",
+          49
+        ],
+        [
+          "idea",
+          45
+        ],
+        [
+          "idea",
+          59
+        ],
+        [
+          "firm",
+          16
+        ],
+        [
+          "firm",
+          8
+        ]
+      ],
+      "C": [
+        [
+          "idea",
+          59
+        ],
+        [
+          "idea",
+          63
+        ],
+        [
+          "idea",
+          45
+        ],
+        [
+          "idea",
+          49
+        ],
+        [
+          "idea",
+          52
+        ]
+      ],
+      "adoption": {
+        "eligible": 5,
+        "hits_A_B_C": [
+          0,
+          3,
+          5
+        ],
+        "missed_C": []
+      },
+      "result_or_reversal": {
+        "eligible": 2,
+        "hits_A_B_C": [
+          0,
+          0,
+          0
+        ],
+        "missed_C": [
+          [
+            "firm",
+            2
+          ],
+          [
+            "firm",
+            4
+          ]
+        ]
+      },
+      "verified_links": 47,
+      "title_rows": [
+        21406,
+        21381,
+        21504,
+        24228,
+        21065
+      ],
+      "date": "2019-09-28 00:00",
+      "events": 24274,
+      "http_ms_A_C": [
+        112.68,
+        20.98
+      ],
+      "loss_available_selected": [
+        2,
+        0
+      ],
+      "closures_available_selected": [
+        0,
+        0
+      ]
+    },
+    {
+      "days": 30,
+      "candidates": 13,
+      "A": 1,
+      "A_repeat_row": 0,
+      "A_weddings": 1,
+      "B": [
+        [
+          "firm",
+          27
+        ],
+        [
+          "firm",
+          7
+        ],
+        [
+          "idea",
+          67
+        ],
+        [
+          "idea",
+          66
+        ],
+        [
+          "idea",
+          49
+        ]
+      ],
+      "C": [
+        [
+          "idea",
+          67
+        ],
+        [
+          "idea",
+          79
+        ],
+        [
+          "idea",
+          80
+        ],
+        [
+          "idea",
+          87
+        ],
+        [
+          "idea",
+          66
+        ]
+      ],
+      "adoption": {
+        "eligible": 9,
+        "hits_A_B_C": [
+          0,
+          2,
+          5
+        ],
+        "missed_C": [
+          [
+            "idea",
+            57
+          ],
+          [
+            "idea",
+            64
+          ],
+          [
+            "idea",
+            86
+          ],
+          [
+            "idea",
+            95
+          ]
+        ]
+      },
+      "result_or_reversal": {
+        "eligible": 2,
+        "hits_A_B_C": [
+          0,
+          2,
+          0
+        ],
+        "missed_C": [
+          [
+            "firm",
+            7
+          ],
+          [
+            "firm",
+            27
+          ]
+        ]
+      },
+      "verified_links": 36,
+      "title_rows": [
+        31820,
+        30783,
+        31662,
+        31456,
+        32200
+      ],
+      "date": "2020-01-01 00:00",
+      "events": 33497,
+      "http_ms_A_C": [
+        168.74,
+        26.98
+      ],
+      "loss_available_selected": [
+        0,
+        0
+      ],
+      "closures_available_selected": [
+        1,
+        0
+      ]
+    }
+  ]
+}
