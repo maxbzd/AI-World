@@ -12,6 +12,12 @@ BROWSER = [sys.executable, "-u", SUITE / "browser.py"]
 
 
 def paired(rows, seeds):
+    assert len(rows) == 4 * len(seeds), "unexpected or duplicate samples"
+    for row in rows:
+        assert row["n"] in (50, 1000) and row["seed"] in seeds and type(row["old"]) is bool
+        assert row["digest"] != row["final"], "world failed to advance"
+        assert 0 < row["api"] <= row["requests"] and row["update_api"] > 0
+        assert 0 <= row["render"] <= row["first"] and 0 <= row["repaint"] <= row["settle"]
     for size in (50, 1000):
         pairs = {(r["seed"], r["old"]): r for r in rows if r["n"] == size}
         assert len(pairs) == 2 * len(seeds)

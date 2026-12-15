@@ -391,13 +391,23 @@ def fixtures(browser, url):
     expect(p.locator(".ov-person")).to_have_count(1)
 
     def refresh():
-        p.evaluate("""async () => {
+        switched = p.evaluate("""async () => {
           const {R}=await import('/app/core/store.js');
-          await R.world.load(); await R.news.load();
+          const was=R.world.value.world_id;
+          await R.world.load();
+          const switched=was!==R.world.value.world_id;
+          // The page itself requests the new edition on a save switch.
+          // A second synthetic load would race with its transient loading UI.
+          if (!switched) await R.news.load();
           await new Promise(f=>requestAnimationFrame(()=>requestAnimationFrame(f)));
+          return switched;
         }""")
-        if p.locator('#ov-update').is_visible():
+        if not switched and p.locator('#ov-update').is_visible():
             p.locator('#ov-update').click()
+        expect(p.locator('#ov-update')).to_be_hidden()
+        expect(p.locator('#ov-body')).to_have_attribute("data-date", w["date"])
+        stamp = p.evaluate("""async () => (await import('/app/core/store.js')).R.news.value.overview.world_id""")
+        assert stamp == w["world_id"]
 
     w["residents"][0]["alive"]=False
     w["businesses"][0]["owner"]=2
