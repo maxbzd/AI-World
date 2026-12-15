@@ -117,7 +117,16 @@ pub fn compare(app: &App, left: &str, right: &str) -> Result<Value> {
     for &id in wb.residents.keys().filter(|id| !shared.contains(id)) {
         rows.push(json!({"left":null,"right":person(&wb,id)}));
     }
+    let warning = if ta != tb || wa.seed != wb.seed {
+        "Разные даты или seed: сравнение неоднозначно."
+    } else {
+        "У обычных сохранений неизвестен протокол. Различия не доказывают причинную связь."
+    };
     Ok(
-        json!({"dates":[ta.date_string(),tb.date_string()],"shared":shared.len(),"last":last,"split":split,"rows":rows}),
+        json!({"warning":warning,"dates":[ta.date_string(),tb.date_string()],"shared":shared.len(),"last":last,"split":split,"rows":rows}),
     )
 }
+
+#[path = "../../lab/fork_lab/engine.rs"]
+mod fork_lab;
+pub use fork_lab::experiment;
