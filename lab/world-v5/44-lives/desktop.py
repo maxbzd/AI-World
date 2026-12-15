@@ -109,18 +109,24 @@ def probe(exe, user, demo_exe=None):
                 page.close()
             browser.close()
         if demo_exe:
-            # This world and its pack belong exclusively to our fresh TemporaryDirectory.
-            call("/app/api/world/close",{})
-            demo=call("/app/api/worlds",dict(name="Demo44",seed=44001,residents=18,studio=False))["id"]
+            # A new profile entry, just like the standalone demo ZIP. Never rename
+            # a live database: SQLite may still own its WAL right after a close.
             call("/app/api/world/close",{})
             worlds=Path(user,"worlds").resolve()
-            folder=(worlds / demo).resolve()
-            assert folder.parent == worlds and worlds.parent == Path(user).resolve()
-            original=folder / "world.db"
-            assert not list(folder.glob("world.db-*"))
-            original.rename(folder / "placeholder.db")
+            assert worlds.parent == Path(user).resolve()
+            demo="w44demo"
+            folder=worlds/demo
+            folder.mkdir()
+            original=folder/"world.db"
             subprocess.run([demo_exe,"--demo",original], check=True)
+            before=original.read_bytes()
             assert subprocess.run([demo_exe,"--demo",original], capture_output=True).returncode!=0
+            assert original.read_bytes()==before
+            meta=dict(id=demo,name="Разные жизни · 18 историй",created=int(time.time()),
+                      seed=44001,residents=18,version="0.3.2 / PR 40")
+            (folder/"meta.json").write_text(json.dumps(meta,ensure_ascii=False), encoding="utf-8")
+            assert any(w["id"]==demo and w["residents"]==18
+                       for w in call("/app/api/worlds")["worlds"])
             call(f"/app/api/worlds/{demo}/open",{})
             roster=call("/api/world")["residents"]
             assert len(roster)==18
