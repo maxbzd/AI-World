@@ -1,0 +1,12 @@
+{"arm":"C","calls":1,"id":"D01","outcome":"refused","reason":"Модель изменила заданное поле «Город». Уточните описание.","route":"model","status":502}
+{"arm":"L","calls":1,"id":"D01","outcome":"refused","reason":"Модель не вернула читаемый JSON.","route":"model","status":502}
+{"arm":"L","calls":1,"id":"D02","outcome":"refused","reason":"unknown field `changes`, expected `reply` or `person`","route":"model","status":422}
+{"arm":"C","calls":1,"id":"D02","outcome":"RemoteDisconnected","route":"model"}
+{"arm":"C","calls":1,"id":"D03","outcome":"RemoteDisconnected","route":"model"}
+{"arm":"L","calls":1,"id":"D03","outcome":"URLError","route":"model"}
+{"arm":"L","calls":0,"changes":{"age":46},"id":"P01","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":46},"id":"P01","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"cash":2170},"id":"P02","outcome":"exact","route":"rule","status":200}
+{"arm":"L","calls":0,"changes":{"cash":2170},"id":"P02","outcome":"exact","route":"rule","status":200}
+{"arm":"L","calls":1,"id":"P03","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"P03","outcome":"URLError","route":"model"}

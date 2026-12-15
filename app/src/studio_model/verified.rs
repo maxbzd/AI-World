@@ -3,6 +3,22 @@
 use super::*;
 use serde_json::Map;
 
+/// Only errors constructed here may be shown in the UI. Never expose the
+/// provider error body or even an arbitrary provider-supplied field name.
+#[derive(Debug)]
+pub(crate) struct Dispute(String);
+
+impl std::fmt::Display for Dispute {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+impl std::error::Error for Dispute {}
+
+pub(crate) fn dispute(e: anyhow::Error) -> anyhow::Error {
+    Dispute(e.to_string()).into()
+}
+
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Facts {
     given: Map<String, Value>,
@@ -39,12 +55,13 @@ fn age(s: &str) -> Result<u32> {
     for prefix in ["только ", "сейчас "] {
         s = s.strip_prefix(prefix).unwrap_or(s);
     }
-    for prefix in ["возраст: ", "возраст. ", "возраст ", "ей ", "ему "] {
+    for prefix in ["возраст:", "возраст. ", "возраст ", "ей ", "ему "] {
         if let Some(t) = s.strip_prefix(prefix) {
             s = t;
             break;
         }
     }
+    s = s.trim_start();
     s = s.strip_prefix("на ").unwrap_or(s);
     for suffix in [", пожалуйста", ", больше ничего не менять"] {
         s = s.strip_suffix(suffix).unwrap_or(s);
@@ -77,7 +94,19 @@ fn age(s: &str) -> Result<u32> {
 
 fn money(s: &str) -> Result<u64> {
     let raw = words(s);
-    let mut input = raw.trim_end_matches('.');
+    // Only explicit arithmetic on non-negative integer UAH amounts.
+    // Do not infer exchange rates or combine two unrelated amounts.
+    let mut terms = raw.split('+');
+    let first = amount(terms.next().context(MONEY)?)?;
+    terms.try_fold(first, |sum, item| {
+        sum.checked_add(amount(item)?)
+            .filter(|v| *v <= 10_000_000_000)
+            .context(MONEY)
+    })
+}
+
+fn amount(input: &str) -> Result<u64> {
+    let mut input = input.trim().trim_end_matches('.');
     for unit in [" гривен", " гривны", " грн", " ₴", " uah"] {
         if let Some(value) = input.strip_suffix(unit) {
             input = value;
@@ -85,10 +114,18 @@ fn money(s: &str) -> Result<u64> {
         }
     }
     ensure!(
-        !input.is_empty() && input.bytes().all(|c| c.is_ascii_digit()),
+        !input.is_empty() && input.bytes().all(|c| c.is_ascii_digit() || c == b' '),
         MONEY
     );
+    if input.contains(' ') {
+        let mut parts = input.split(' ');
+        ensure!(
+            (1..=3).contains(&parts.next().unwrap().len()) && parts.all(|p| p.len() == 3),
+            MONEY
+        );
+    }
     input
+        .replace(' ', "")
         .parse::<u64>()
         .ok()
         .filter(|v| *v <= 10_000_000_000)
@@ -98,6 +135,9 @@ fn money(s: &str) -> Result<u64> {
 fn name_ok(s: &str) -> bool {
     let parts: Vec<_> = s.split_whitespace().collect();
     (1..=4).contains(&parts.len())
+        && !parts
+            .iter()
+            .any(|word| matches!(words(word).as_str(), "нет" | "или" | "не" | "либо" | "и"))
         && parts.iter().all(|word| {
             word.chars().next().is_some_and(char::is_uppercase)
                 && word
@@ -149,22 +189,64 @@ impl Facts {
         let mut f = Self::default();
         let message = message.trim();
         let raw = words(message);
-        let fx = ["евро", "доллар", "usd", "eur", "€", "$", "злот", "фунт"]
-            .iter()
-            .any(|x| raw.contains(x));
-        let label = "итог в гривнах";
-        ensure!(!fx || raw.contains(label), MONEY);
+        let fx = raw.contains(['€', '$'])
+            || raw.split(|c: char| !c.is_alphabetic()).any(|word| {
+                matches!(
+                    word,
+                    "евро"
+                        | "eur"
+                        | "usd"
+                        | "gbp"
+                        | "pln"
+                        | "доллар"
+                        | "доллара"
+                        | "долларов"
+                        | "злотый"
+                        | "злотых"
+                        | "фунт"
+                        | "фунта"
+                        | "фунтов"
+                )
+            });
+        let label = "итог в гривнах:";
+        ensure!(!fx || raw.matches(label).count() == 1, MONEY);
+        let mut title = None;
+        // Join explicit spoken corrections only; do not search the whole
+        // biography for the last number. Preserve original case for names.
+        let normalized = message
+            .replace(". Нет, поправка: ", ", нет, ")
+            .replace(". нет, поправка: ", ", нет, ")
+            .replace(". Поправка: ", ", поправка: ");
+        let message = normalized.as_str();
         // “Марта Лис, 29 лет, ...”. Do not decide which of several people was meant.
         if let Some((name, rest)) = message.split_once(',') {
             let name = name.trim();
             let start = rest.trim().split(['.', ';', '\n']).next().unwrap_or("");
             if name_ok(name) && start.starts_with(|c: char| c.is_ascii_digit()) {
-                let phrase = if words(start).contains("нет,") {
-                    // A correction consumes one more clause; reject trailing unrelated numbers.
-                    start
-                } else {
-                    start.split(',').next().unwrap_or("")
+                let mut parts = start.split(',');
+                let first = parts.next().unwrap_or("");
+                let phrase = match parts.next().map(words).as_deref() {
+                    Some("нет" | "то есть нет") => {
+                        age(first)?;
+                        parts.next().context(AGE)?
+                    }
+                    Some(t) if t.starts_with("поправка:") => start,
+                    Some(t)
+                        if t.starts_with(|c: char| c.is_ascii_digit()) || t.starts_with("или ") =>
+                    {
+                        anyhow::bail!(AGE)
+                    }
+                    _ => first,
                 };
+                // A second number or competing correction is not a final answer.
+                ensure!(
+                    !parts.any(|t| {
+                        let t = words(t);
+                        t.starts_with(|c: char| c.is_ascii_digit())
+                            || matches!(t.as_str(), "нет" | "то есть нет")
+                    }),
+                    AGE
+                );
                 f.add("name", json!(name))?;
                 f.add("age", json!(age(phrase)?))?;
             }
@@ -232,6 +314,7 @@ impl Facts {
                         !value.is_empty() && !words(value).contains(" или "),
                         "Уточните одну профессию."
                     );
+                    title = Some(value);
                     let job = pick(
                         value,
                         &[
@@ -277,11 +360,24 @@ impl Facts {
                 _ => {}
             }
         }
-        if fx && !f.given.contains_key("cash") {
+        if fx {
             // Explicit UAH total after a comma, e.g., “200 евро, итог в гривнах: 8 000 грн”.
-            let target = raw.split_once("итог в гривнах:").context(MONEY)?.1;
-            ensure!(!target.contains("итог в гривнах:"), MONEY);
+            let target = raw
+                .split_once(label)
+                .context(MONEY)?
+                .1
+                .split(['.', ';'])
+                .next()
+                .context(MONEY)?;
             f.add("cash", json!(money(target.trim())?))?;
+        }
+        if let Some(title) = title
+            && f.schedule.is_some()
+            && !f.given["profession"].is_null()
+        {
+            // A catalogue ID cannot carry an occupation override. Retain the
+            // player's actual title as a free job with an explicit schedule.
+            f.given.insert("profession".into(), json!(title));
         }
         if f.given.get("profession").is_some_and(Value::is_null)
             || f.schedule.as_deref() == Some("freelance")
@@ -314,6 +410,37 @@ const OPTIONAL: &[(&str, &[&str])] = &[
 ];
 
 impl Facts {
+    pub(crate) fn check_menu(&self, context: &Value) -> Result<()> {
+        if let Some(city) = self.given.get("city").and_then(Value::as_str) {
+            let areas = context["cities"]
+                .get(city)
+                .and_then(Value::as_array)
+                .context("Уточните город: такого города нет в этом мире.")?;
+            if let Some(area) = self.given.get("district") {
+                ensure!(
+                    areas.contains(area),
+                    "Район не найден в выбранном городе. Укажите код района."
+                );
+            }
+        }
+        if self.schedule.is_some()
+            && let Some(job) = self.given.get("profession").and_then(Value::as_str)
+        {
+            ensure!(
+                context["jobs"].get(job).is_none(),
+                "Для своего графика укажите название работы, а не код профессии."
+            );
+            ensure!(
+                self.given
+                    .get("age")
+                    .and_then(Value::as_u64)
+                    .is_none_or(|n| n >= 18),
+                "Работа со своим графиком доступна с 18 лет. Уточните занятость."
+            );
+        }
+        Ok(())
+    }
+
     /// Strip gameside defaults from the writing prompt; the engine still
     /// reconstructs the original strict contract and checks it in full.
     pub(crate) fn prompt(&self, context: &Value) -> Value {
@@ -400,9 +527,20 @@ impl Facts {
             let agrees = card.get(key).is_none_or(|v| {
                 v == given || (v.is_number() && given.is_number() && v.as_f64() == given.as_f64())
             });
+            let label = match key.as_str() {
+                "age" => "Возраст",
+                "name" => "Имя",
+                "cash" => "Наличные",
+                "wage" => "Оклад",
+                "city" => "Город",
+                "district" => "Район",
+                "profession" => "Профессия",
+                "sex" => "Пол",
+                _ => "Описание",
+            };
             ensure!(
                 agrees,
-                "Модель изменила заданное поле «{key}». Проверьте описание."
+                "Модель изменила заданное поле «{label}». Уточните описание."
             );
             card.insert(key.clone(), given.clone());
         }
@@ -573,6 +711,68 @@ mod tests {
         }
         assert!(literal_edit("Оклад: 7000", Some("cash")).is_err());
         assert!(literal_edit("Сделай имя короче", Some("name")).is_err());
+    }
+
+    #[test]
+    fn spoken_correction_and_city_in_narrative() {
+        for msg in [
+            "Вера, 36 лет. Нет, поправка: 46. Была в Европе.",
+            "Вера, 36, нет, 46 лет, чинит велосипеды.",
+            "Возраст: 36. Нет, поправка: 46. Имя: Вера.",
+        ] {
+            let f = Facts::parse(msg).unwrap();
+            assert_eq!(f.given["age"], 46);
+            assert_eq!(f.given["name"], "Вера");
+        }
+        for msg in [
+            "Вера, 31, 32 года.",
+            "Вера, 36, нет, 46, нет, 42.",
+            "Возраст: 36, нет, 46, 47.",
+            "Имя: Вера Или Соня.",
+        ] {
+            assert!(Facts::parse(msg).is_err(), "{msg}");
+        }
+    }
+
+    #[test]
+    fn explicit_uah_and_arithmetic() {
+        for msg in [
+            "Наличные: 2 000 грн + 34 грн.",
+            "Наличные: 2034.",
+            "На руках 50 евро, итог в гривнах: 2 034 грн. Живёт в Киеве.",
+        ] {
+            assert_eq!(Facts::parse(msg).unwrap().given["cash"], 2034);
+        }
+        for msg in [
+            "Наличные: 22 2 грн.",
+            "Наличные: 2.50 грн.",
+            "Наличные: 10 000 000 000 грн + 1 грн.",
+            "Везёт 2 евро. Итог в гривнах: 22. Итог в гривнах: 24.",
+            "Наличные: 10 USD + 2 грн.",
+            "Наличные: -4100 грн.",
+        ] {
+            assert!(Facts::parse(msg).is_err(), "{msg}");
+        }
+    }
+
+    #[test]
+    fn menu_and_explicit_schedule() {
+        let menu = json!({"cities":{"kyiv":["podilskyi"]},"jobs":{"engineer":"Engineer"}});
+        for msg in [
+            "Город: Киев. Район: mitte.",
+            "Город: Варшава.",
+            "Профессия: engineer. График: смены.",
+            "Возраст: 10. Профессия: редактор. График: смены.",
+        ] {
+            assert!(
+                Facts::parse(msg).unwrap().check_menu(&menu).is_err(),
+                "{msg}"
+            );
+        }
+        let f = Facts::parse("Профессия: инженер. График: смены. Оклад: 9900 грн.").unwrap();
+        f.check_menu(&menu).unwrap();
+        assert_eq!(f.given["profession"], "инженер");
+        assert_eq!(f.schedule.as_deref(), Some("shifts"));
     }
 
     #[test]

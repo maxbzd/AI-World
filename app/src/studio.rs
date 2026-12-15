@@ -7,7 +7,6 @@ use crate::{
 };
 use aiworld_core::{casting::CastBrief, llm, pack::Pack, sim::Sim, studio::Founder};
 use aiworld_server::{ApiError, AppState};
-use anyhow::Context;
 use axum::{
     Json,
     extract::{Path, State},
@@ -394,7 +393,7 @@ pub async fn chat(
         req.image_model.is_some() || req.scene.as_ref().is_some_and(|s| s["director"] == true);
     if special {
         // Separate Studio Next tools: neither uses a manual editor selection.
-        if req.model_id.is_some() {
+        if req.model_id.is_some() || req.verified_draft {
             return Err(conflict());
         }
         let cfg = model(&app).ok_or_else(|| {
@@ -413,7 +412,7 @@ pub async fn chat(
         }
         return Ok(Json(proposed));
     }
-    if req.model_id.is_some() && req.revision.is_none() {
+    if (req.model_id.is_some() || req.verified_draft) && req.revision.is_none() {
         return Err(conflict());
     }
     let revision = req.revision.clone();
@@ -424,7 +423,6 @@ pub async fn chat(
             Ok(Value::Null)
         }))
         .await?;
-    let cfg = models::select(&app, req.model_id.as_deref(), req.confirm_cost)?;
     let person = req.person.clone();
     let scope = req.scope.clone();
     let locks: Vec<String> = req
@@ -441,9 +439,6 @@ pub async fn chat(
         })?
         .unwrap_or_default();
     let fixed = if req.verified_draft {
-        if req.model_id.is_none() {
-            return Err(conflict());
-        }
         studio_model::verified::literal_edit(&req.message, scope.as_deref()).map_err(|e| {
             let (code, reason) = proposal_error(e);
             ApiError(code, reason)
@@ -460,6 +455,11 @@ pub async fn chat(
             },
         )
     } else {
+        // A strictly local request never falls back to the first provider.
+        if req.verified_draft && req.model_id.is_none() {
+            return Err(conflict());
+        }
+        let cfg = models::select(&app, req.model_id.as_deref(), req.confirm_cost)?;
         tokio::task::spawn_blocking(move || {
             models::Attempt::run(cfg, &dir, |pack, client| ask_editor(pack, client, req))
         })
@@ -583,7 +583,11 @@ pub async fn create_character(
         if req.model_id.is_none() {
             return Err(conflict());
         }
-        match studio_model::verified::Facts::parse(context["message"].as_str().unwrap_or("")) {
+        match studio_model::verified::Facts::parse(context["message"].as_str().unwrap_or(""))
+            .and_then(|f| {
+                f.check_menu(&context)?;
+                Ok(f)
+            }) {
             Ok(f) => Some(f),
             Err(e) => {
                 return Ok(Json(
@@ -604,7 +608,7 @@ pub async fn create_character(
             };
             if let Some(f) = &author {
                 f.restore(&mut proposal, &context["sample"])
-                    .context("studio: factual conflict")?;
+                    .map_err(studio_model::verified::dispute)?;
             }
             if req.fill_missing
                 && let Some(paths) = studio_model::fill::missing(&proposal, &context["sample"])

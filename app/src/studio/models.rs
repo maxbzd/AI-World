@@ -135,6 +135,12 @@ impl Attempt {
             Err(e) => {
                 // Never display a provider body, which can contain a credential.
                 let raw = e.to_string();
+                if let Some(reason) = e.downcast_ref::<studio_model::verified::Dispute>() {
+                    return Err(ApiError(
+                        StatusCode::BAD_GATEWAY,
+                        format!("{} · Черновик не изменён. {reason}", attempt.label()),
+                    ));
+                }
                 let reason =
                     if raw.contains("HTTP 429") || raw.contains("quota") || raw.contains("лимит")
                     {
@@ -150,8 +156,6 @@ impl Attempt {
                         "Модель не завершила ответ."
                     } else if raw.contains("network error") || raw.contains("HTTP ") {
                         "Ошибка сети или сервиса."
-                    } else if raw.contains("studio: factual conflict") {
-                        "Ответ расходится с заданными фактами. Проверьте имя, возраст, суммы и график."
                     } else if raw.contains("studio: incomplete fill") {
                         "Дозаполнение не соответствует списку пропусков."
                     } else {

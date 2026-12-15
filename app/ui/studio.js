@@ -1663,7 +1663,7 @@ function editor(data, key, saved) {
     room.innerHTML = `<div class="st-row"><h2>✦　Соавтор</h2>${btn('close', 'Закрыть', 'st-chat-close')}</div>
  <small class="st-chat-person">${esc(p.name)} · ${esc(editorName())}</small>
  ${canChat ? modelPicker('edit') : ''}
- ${canChat && scope ? `<label class="studio-fill"><input type="checkbox" data-verified-edit ${wait ? 'disabled' : ''}> ${local ? 'Взять значение из текста без вызова модели' : 'Модели только имя, выбранное поле и закрепления'} · эксперимент</label>` : ''}
+ ${canChat && scope ? `<label class="studio-fill"><input type="checkbox" data-verified-edit ${local ? 'data-local-only' : ''} ${wait ? 'disabled' : ''}> ${local ? 'Значение из текста, без вызова модели' : 'Модели только запрос, имя, это поле и закрепления'} · эксперимент</label>` : ''}
  <div class="st-log" aria-live="polite">${!canChat ? `<p class="st-chat-note">Чат пока недоступен. Все поля досье можно изменить вручную.</p><details><summary>Как включить чат с ИИ?</summary><p>Включите модели и сохраните ключ в настройках. Затем снова откройте этот мир. Черновик останется в этом браузере.</p><a href="/menu/#settings">Настройки моделей →</a><p></p></details><div class="st-summary">${glimpse()}</div>` : !history().length ? `<p>Можно обсудить идею или сразу попросить правку. Перед отправкой учтите, что модель получит досье без фото, связи героя и последние сообщения.</p>${btn('idea', 'Какие противоречия есть в характере?')}${btn('story', 'Добавь поворотный момент из детства')}${btn('full', 'Заполни пустые поля досье')}` : ''}
  ${history()
    .map(
@@ -1723,7 +1723,7 @@ function editor(data, key, saved) {
       id = p.id;
     if (!message || pending.has(id)) return;
     const precise = !!$('.st-chat [data-verified-edit]')?.checked;
-    const route = modelRequest('edit');
+    const route = precise && $('.st-chat [data-local-only]') ? {} : modelRequest('edit');
     if (!route) return;
     const ticket = generation;
     const messages = history(),
