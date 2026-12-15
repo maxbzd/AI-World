@@ -343,6 +343,7 @@ impl Marital {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Delta {
+    Pilot { business: BusinessId, record: Box<crate::business::pilot::Record> },
     Initiative { record: Box<crate::initiatives::Record> },
     Discovery { event: Box<crate::discovery::Event> },
     Life { record: Box<crate::life::Change> },
