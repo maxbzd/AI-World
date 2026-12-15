@@ -20,6 +20,7 @@ pub mod news;
 pub mod health;
 pub mod history;
 pub mod i18n;
+pub mod identity;
 pub mod initiatives;
 pub mod initiative_runtime;
 pub mod intent_planner;

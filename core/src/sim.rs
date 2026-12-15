@@ -890,7 +890,8 @@ impl Sim {
                 resp.thought = "Вернусь к этому позже.".into();
             }
         }
-        if weekly && player.is_none() && source == "mock-v1" {
+        let offline = source == "mock-v1";
+        if weekly && player.is_none() && offline {
             crate::initiative_runtime::offline(&self.world, &req.view, t, &mut resp);
         }
         if weekly {
@@ -957,11 +958,8 @@ impl Sim {
         }
         if allow_routine && clock < t.plus_days(1) {
             let me = &self.world.residents[&id];
-            if let Some(action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
-                let intent = match &action.primitive {
-                    Primitive::Leisure { choice } => choice.label(),
-                    _ => unreachable!(),
-                };
+            if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
+                let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
                 self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
                 self.stats.actions_ok += 1;
             }
