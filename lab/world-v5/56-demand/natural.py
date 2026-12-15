@@ -14,6 +14,7 @@ from pathlib import Path
 from trace56 import DAYS, END, PILOT, SEEDS, Death, Point, Step, play, require
 
 DAY = 1440
+MIN_WORLDS, MIN_FAMILIES = 4, 2
 INTERVIEW = "Составить три вопроса для интервью с новым жителем района."
 FAMILIES = {
     "care": "mechanics repair craft cleaning sewing construction",
@@ -317,6 +318,7 @@ class Audit:
         c["economic_proxy"] = economic_windows(paid)
         # A fulfilled for B; B already has a distinct job for C or has no such goal.
         # Only pre-contact evidence may qualify; B's future success is irrelevant.
+        families = set()
         for source in paid:
             ordered = (source.offer.before(source.accepted)
                        and source.accepted.before(source.delivered)
@@ -344,7 +346,8 @@ class Audit:
             c["active_job"] += bool(active)
             distinct = [j for j in active if j.family != source.family]
             c["different_job"] += bool(distinct)
-        return dict(count=dict(c), examples=examples,
+            families.update(j.family for j in distinct)
+        return dict(count=dict(c), examples=examples, candidate_families=sorted(families),
                     paid_text_hashes=sorted({j.plan for j in paid}))
 
 
@@ -379,9 +382,11 @@ def totals(rows):
         c.update(row["count"])
     c["distinct_paid_texts"] = len({h for row in rows for h in row["paid_text_hashes"]})
     c["worlds_different_job"] = sum(r["count"]["different_job"] > 0 for r in rows)
-    # A single classified brief exists in stock MockMind. A second family needs
-    # a reviewed adapter for operation visibility; never infer it from a title.
-    require(c["worlds_different_job"] == 0, "new families: inspect exposure and dependencies")
+    c["candidate_families"] = len({k for r in rows for k in r["candidate_families"]})
+    # Screening is a necessary condition only. Before any effect estimate,
+    # inspect provenance and use of the specific operation (never infer from a title).
+    c["screening_min_met"] = (c["worlds_different_job"] >= MIN_WORLDS
+                              and c["candidate_families"] >= MIN_FAMILIES)
     return dict(sorted(c.items()))
 
 

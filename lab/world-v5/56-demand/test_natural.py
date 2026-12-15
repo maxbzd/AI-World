@@ -7,7 +7,7 @@ import json
 import sqlite3
 import unittest
 
-from natural import Audit, DAY, INTERVIEW, audit, economic_windows, is_repeat
+from natural import Audit, DAY, INTERVIEW, audit, economic_windows, is_repeat, totals
 from trace56 import Death, END, Point, Step, crosscheck
 
 
@@ -56,6 +56,16 @@ class Ledger(unittest.TestCase):
         initial = paid()
         other = replace(initial, id=2, offer=Point(10, 0, 10), brief="Музыкальная заставка")
         self.assertFalse(is_repeat(initial, other))
+
+    def test_minimum_counts_worlds_not_jobs_and_requires_two_families(self):
+        def world(family):
+            return dict(count={"different_job": 50}, candidate_families=[family], paid_text_hashes=[])
+
+        first = [world("city") for _ in range(4)]
+        self.assertFalse(totals(first)["screening_min_met"])
+        first[0] = world("care")
+        self.assertFalse(totals(first[:3])["screening_min_met"])
+        self.assertTrue(totals(first)["screening_min_met"])
 
     def test_terms_final_not_offer(self):
         c = audit(rows())["count"]
