@@ -1,0 +1,107 @@
+"""Rebuild, test and replay the complete eight-world debug gate. Linux, Python 3.10+."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import resource
+import statistics
+import subprocess
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parent
+SEEDS = range(360001, 360009)
+WEEKS = 40 + 40 + 12 + 12 + 52
+
+
+def require(ok, reason):
+    if not ok:
+        raise RuntimeError(reason)
+
+
+def build():
+    args = ["--locked", "--release"]
+    subprocess.run(["cargo", "test", *args], cwd=ROOT, check=True)
+    subprocess.run(["cargo", "build", *args], cwd=ROOT, check=True)
+    metadata = subprocess.check_output(
+        ["cargo", "metadata", "--locked", "--format-version", "1", "--no-deps"], cwd=ROOT
+    )
+    return Path(json.loads(metadata)["target_directory"]) / "release" / "transfer38"
+
+
+def one(executable: Path, seed: int):
+    with tempfile.TemporaryDirectory(prefix="transfer38-") as scratch:
+        root = Path(scratch)
+        db = root / "world"
+        start = time.monotonic()
+        with (root / "out").open("wb") as out, (root / "err").open("wb") as err:
+            # No inherited AIWORLD switches, tokens or model variables.
+            with subprocess.Popen([executable, str(seed), db], stdout=out, stderr=err,
+                                  cwd=ROOT, env={"LANG": "C", "TZ": "UTC"}) as child:
+                _, status, ru = os.wait4(child.pid, 0)
+                child.returncode = os.waitstatus_to_exitcode(status)
+        elapsed = time.monotonic() - start
+        error = (root / "err").read_text()
+        require(child.returncode == 0, f"seed {seed}: {error}")
+        timings = re.fullmatch(r"open_us=(\d+) verify_us=(\d+)\s*", error)
+        require(timings, f"unexpected diagnostics: {error}")
+        row = json.loads((root / "out").read_bytes())
+        row["choice_archive_sha256"] = hashlib.sha256((db / "local_search.json").read_bytes()).hexdigest()
+        total = sum(p.stat().st_size for p in db.iterdir())
+        cpu = ru.ru_utime + ru.ru_stime
+        cost = dict(seed=seed, wall_s=round(elapsed, 4), cpu_s=round(cpu, 4),
+                    cpu_ms_per_week=round(cpu * 1000 / WEEKS, 3), peak_kib=ru.ru_maxrss,
+                    temporary_bytes=total, open_ms=int(timings[1])/1000, verify_ms=int(timings[2])/1000)
+        require(cost["peak_kib"] < 2 * 1024**2, "2 GiB resident process budget")
+        require(total < 8 * 1024**3, "8 GiB archive budget")
+        print(seed, "goals", row["facts"]["goals"], "chains", len(row["facts"]["author_chains"]),
+              "pair", bool(row["facts"]["pair"]), "cpu_s", cost["cpu_s"], flush=True)
+        return row, cost
+
+
+def gate(rows):
+    require([w["seed"] for w in rows] == list(SEEDS), "missing, shuffled or changed debug seeds")
+    require(len({w["birth"]["digest"] for w in rows}) == len(SEEDS), "duplicate world")
+    eligible = [w["facts"] for w in rows if w["facts"]["pair"]]
+    recovered = sum(p["equivalent_at"] is not None for p in eligible)
+    if len(eligible) < 2:
+        verdict = "stop: access"
+    elif recovered == len(eligible):
+        verdict = "stop: independent"
+    else:
+        verdict = "pass: freeze before evaluation"
+    return dict(worlds=len(rows), eligible_worlds=len(eligible), recovered_worlds=recovered, verdict=verdict)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--record", type=Path, help="write fresh evidence into a new directory instead of comparing")
+    args = p.parse_args()
+    exe = build()
+    rows, costs = [], []
+    for seed in SEEDS:
+        row, cost = one(exe, seed)
+        rows.append(row)
+        costs.append(cost)
+        require(sum(v["cpu_s"] for v in costs) < 8*3600, "CPU budget")
+    decision = gate(rows)
+    print(decision)
+    for key in ("cpu_ms_per_week", "peak_kib", "temporary_bytes", "open_ms", "verify_ms"):
+        values = [c[key] for c in costs]
+        print(f"{key}: median {statistics.median(values):.3f}, max {max(values):.3f}")
+    data = "".join(json.dumps(w, sort_keys=True, separators=(",", ":")) + "\n" for w in rows)
+    if args.record:
+        args.record.mkdir()
+        (args.record / "worlds.ndjson").write_text(data)
+        (args.record / "costs.json").write_text(json.dumps(costs, indent=2) + "\n")
+    else:
+        require(data == (ROOT / "worlds.ndjson").read_text(), "registered observations differ")
+        print("8/8 worlds reproduced. Variable costs excluded from equality.")
+
+
+if __name__ == "__main__":
+    main()
