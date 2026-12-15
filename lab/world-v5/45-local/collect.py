@@ -51,4 +51,21 @@ if __name__=="__main__":
     p.add_argument("--blocks",action="store_true",help="Only B on a secondary candidate")
     p.add_argument("--begin",type=int,default=0)
     p.add_argument("--end",type=int,default=20)
-    main(p.parse_args())
+    args = p.parse_args()
+    if args.resume:
+        # Multiple batches may be queued on the same host. Re-read under an
+        # exclusive file lock; never run an already recorded batch again.
+        import os
+        if os.name != "posix":
+            p.error("--resume is for Linux collection; choose a fresh output")
+        import fcntl
+        with args.destination.open("a+",encoding="utf8") as target:
+            fcntl.flock(target,fcntl.LOCK_EX)
+            target.seek(0)
+            done = {(r["index"],r["arm"]) for r in map(json.loads,target)}
+            needed = {(i,arm) for i in range(args.begin,args.end)
+                      for arm in ("AB" if i<4 and not args.blocks else "B")}
+            if needed-done:
+                main(args)
+    else:
+        main(args)

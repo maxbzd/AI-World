@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 from copy import deepcopy
 import json
+import re
 from math import ceil
 from pathlib import Path
 from time import perf_counter_ns
@@ -12,6 +13,7 @@ from dossier import assemble, plan, leaves, wire, revise, diff, digest, supporti
 from facts import outline
 from scenes import generate
 from selector import select
+from sketches import CHOICES
 from studio import HERE, studio, replay
 from transfer import bind
 
@@ -64,6 +66,17 @@ def check_record(r):
     return card
 
 
+def repeated_windows(texts):
+    """Count positions whose four-word sequence also occurs in a DIFFERENT story."""
+    windows=[]
+    for text in texts:
+        words=re.findall("[а-яёіїє]+",text.casefold())
+        windows.append([tuple(words[i:i+4]) for i in range(len(words)-3)])
+    counts=Counter(v for group in windows for v in set(group))
+    return {"shared":sum(counts[v]>1 for group in windows for v in group),
+            "total":sum(len(group) for group in windows)}
+
+
 def scores(app, cohort):
     arm = cohort[0]["arm"]
     all_calls = [x for r in cohort for x in r["calls"]]
@@ -76,6 +89,7 @@ def scores(app, cohort):
                  ms=summary(times), peak_mib=max(peaks))
     first, final, exact, anchored = [],[],0,[]
     codes, reasons = Counter(),{}
+    scenes = []
     for r in cohort:
         i = r["index"]
         if arm=="A":
@@ -101,8 +115,11 @@ def scores(app, cohort):
             assert result==bind(card,app.data), "R6 изменила одно или несколько значений"
             if arm=="B":
                 raw = " ".join(x["text"] for x in r["calls"] if not x["problem"])
+                scenes.append(raw)
                 if HOLDOUT[i][-1] in raw.casefold():
                     anchored.append(i)
+            else:
+                scenes.append(card["portrait"]["history"]["childhood"]+" "+CHOICES[r["picks"]["choice"]][1])
         codes[code]+=1
         ok = matches(result,i)
         exact += ok
@@ -111,6 +128,9 @@ def scores(app, cohort):
             if not any(x.get("attempt") for x in r["calls"]):
                 first.append(i)
     stats.update(first=first,final=final,correct_fields=exact,http=dict(codes),refused=reasons)
+    if scenes:
+        stats["windows"] = repeated_windows(scenes)
+    stats["initial_call_ms"] = summary([sum(x["ms"] for x in r["calls"] if not x.get("attempt")) for r in cohort])
     if arm=="B":
         stats["anchor_in_either_scene"] = anchored
     return stats

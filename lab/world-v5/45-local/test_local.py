@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from cases import prompt, EDITS, UNCLEAR, HOLDOUT
 from dossier import assemble, digest, plan, trace, revise, leaves, diff, wire, RULES
-from evaluate import check_record, matches, rows
+from evaluate import check_record, matches, rows, repeated_windows
 from facts import edit, number, outline
 from lora import load_set
 from runtime import check, verify_binary
@@ -237,6 +237,11 @@ class Components(unittest.TestCase):
         for r in rows(HERE/"evidence/run05.jsonl"):
             if r["arm"]=="B":
                 check_record(r)
+
+    def test_repetition_is_between_characters(self):
+        s="время идет мимо дома"
+        self.assertEqual(repeated_windows([s+" "+s,"отпуск закончился уже вчера"]),{"shared":0,"total":6})
+        self.assertEqual(repeated_windows([s,s]),{"shared":2,"total":2})
 
     def test_dataset(self):
         data = load_set()
