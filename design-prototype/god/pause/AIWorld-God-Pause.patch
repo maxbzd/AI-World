@@ -1,0 +1,266 @@
+diff --git a/viewer/app/ui/god-workbench.css b/viewer/app/ui/god-workbench.css
+index c2cf42db2f31827ffae3176fca25210ed7321cf5..ad5799aea587bd7f67e337475073aacdfda07ccc 100644
+--- a/viewer/app/ui/god-workbench.css
++++ b/viewer/app/ui/god-workbench.css
+@@ -53,6 +53,17 @@
+ .gw-head-note{
+  color:#d7e7f5;text-align:right;font-size:13px;line-height:1.3;min-width:0;
+ }
++.gw-clock{
++ display:grid;gap:3px;text-align:right;color:#d7e7f5;
++ font:550 13px/1.3 var(--gw-mono);font-variant-numeric:tabular-nums;
++}
++.gw-clock b{color:var(--gw-accent);font-weight:700}
++.gw-footer #gd-go[aria-keyshortcuts]{display:inline-flex;align-items:center;gap:7px}
++.gw-footer #gd-go kbd{
++ font:650 11px/1.35 var(--gw-mono);border:1px solid #42374c5e;border-radius:4px;padding:1px 4px;
++}
++.gw-footer #gd-go[aria-disabled=true]{background:#363e55;color:#e9e6ef;cursor:progress}
++@media(max-width:660px){.gw-clock,.gw-footer #gd-go kbd{display:none}}
+ .gw-icon-close{
+  display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:10px;
+  border:1px solid #bdd4ef38;background:#0c132267;color:var(--gw-ivory);
+diff --git a/viewer/app/ui/god.js b/viewer/app/ui/god.js
+index cfa30e47d51ce602e9e1855a334b1a8ea603e24a..be4c1bf0ac60364faad260def075ab72bb2aa760 100644
+--- a/viewer/app/ui/god.js
++++ b/viewer/app/ui/god.js
+@@ -1,8 +1,9 @@
+ // «Режим Бога»: вмешательство в мир (POST /api/god). Порт из stats.js в новую дизайн-систему.
+-import { esc, nf, nd, $, $$, count, plural } from '../core/util.js';
++import { esc, nf, nd, $, $$, count, plural, ruDate } from '../core/util.js';
+ import { textMatch } from '../core/translit.js';
+ import { api, errText } from '../core/api.js';
+-import { R, invalidate, state as appState } from '../core/store.js';
++import { R, bus, invalidate, state as appState } from '../core/store.js';
++import { auto, setAuto } from '../core/live.js';
+ import { CITIES, COUNTRIES, DISTRICTS, LANGS, cityName, countryName, distName, possName, profName } from '../core/dict.js';
+ import { icon } from './icons.js';
+ import { toast } from './toast.js';
+@@ -129,6 +130,7 @@ function renderGod(keep) {
+       <span class="gw-seal" aria-hidden="true">${icon('bolt')}</span>
+       <div class="gw-heading"><span class="gw-kicker">AI WORLD　/　РЕЖИМ БОГА</span><h2 id="gw-title">Вмешательство</h2></div>
+       <div class="gw-head-note">Изменить условия жизни.<br>Не выбирать поступки за жителя.</div>
++      <div class="gw-clock" hidden><b></b><span></span></div>
+       <button type="button" class="gw-icon-close" data-gact="close" aria-label="Закрыть редактор">${icon('close')}</button>
+    </header>
+    <div class="gw-body">
+@@ -159,11 +161,11 @@ function renderGod(keep) {
+       <div class="gw-step">03　 ПОСЛЕДСТВИЯ</div><h3 id="gw-preview">Черновик</h3>
+       <div class="gw-plan"></div><div class="gw-validation" aria-live="polite"></div>
+       <label class="gw-editor-note">Заметка в историю<textarea id="gd-note" maxlength="300" placeholder="Необязательно"></textarea></label>
+-      <small class="gw-ledger-foot">До подтверждения мир не изменится. Применённое вмешательство записывается в историю.</small>
++      <small class="gw-ledger-foot">До подтверждения это черновик. Применённые изменения попадут в историю.</small>
+     </section>
+    </div>
+    <footer class="gw-footer"><div class="gw-status" id="gw-status" role="status"></div>
+-    <button class="btn" data-gact="close">Отмена</button><button class="btn primary" id="gd-go" data-gact="apply">К подтверждению</button></footer>`;
++    <button class="btn" data-gact="close">Отмена</button><button class="btn primary" aria-describedby="gw-status" id="gd-go" data-gact="apply">К подтверждению</button></footer>`;
+   if(snap)restore(snap);
+   decorateForm();bind();paintSkill(false,false);update();
+   if(scrolls)panes.forEach((q,i)=>{const el=$(q,box);if(el)el.scrollTop=scrolls[i]});
+@@ -349,7 +351,12 @@ function update(){
+        G.focusOp?'Измените значение или добавьте выставленное в черновик.':'Откройте любое изменение. Здесь появится его эффект.'}</p>`);
+  const clash=validation||(n>5000?'Сервер принимает не больше 5000 целей за одно вмешательство. Выберите группу.':'');
+  a.textContent=clash;
++ if(paintClock(go))return;
++ const wasFocused=go===document.activeElement;
+  go.disabled=readyPreview.active||!n||!ops.length||Boolean(clash);
++ if(wasFocused&&go.disabled&&!readyPreview.active){
++   ($('#gd-q',box)||$('.gw-tile:not([hidden])',box)||$('.gw-icon-close',box)).focus({preventScroll:true})
++ }
+  go.textContent=readyPreview.active?'Подготовка…':'К подтверждению';
+  const status=$('#gw-status',box);
+  status.dataset.tone=readyPreview.error?'error':'normal';
+@@ -466,6 +473,70 @@ function ensureTheme(){
+  document.head.append(css)
+ }
+ ensureTheme();
++// При входе время идёт как обычно. Отдельная «Пауза» останавливает
++// следующие шаги и сверяет данные, не открывая подтверждение.
++let hold='', checkTimer, checkSeq=0;
++const refreshing=()=>hold==='checking'||hold==='waiting';
++const retryNeeded=()=>hold==='failed'||R.world.error||R.world.dirty;
++const unstable=()=>auto.on||appState.run.active||refreshing()||retryNeeded()||R.world.loading;
++function paintClock(go){
++ const clock=$('.gw-clock',box), live=auto.on, running=appState.run.active;
++ clock.hidden=!(live||hold||running);
++ $('.gw-head-note',box).hidden=!clock.hidden;
++ $('b',clock).textContent=live?'Авто · время идёт':running?'Идёт расчёт':hold==='checking'?'Сверка':hold==='failed'?'Нет новых данных':'Авто на паузе';
++ $('span',clock).textContent=ruDate(R.world.value?.date);
++ go.removeAttribute('aria-keyshortcuts');
++ go.removeAttribute('aria-disabled');
++ if(readyPreview.active||!unstable())return false;
++ const status=$('#gw-status',box), waiting=!live&&(running||refreshing()||R.world.loading);
++ status.dataset.tone='normal';
++ go.disabled=false;
++ if(live){
++   go.setAttribute('aria-keyshortcuts','Alt+A');
++   go.innerHTML=`${icon('pause')}Поставить на паузу<kbd aria-hidden="true">Alt A</kbd>`;
++   status.textContent='Остановите «Авто», чтобы проверить изменения. Черновик останется.';
++ }else if(waiting){
++   go.setAttribute('aria-disabled','true');
++   go.textContent=running?'Шаг завершается…':'Сверяем данные…';
++   status.textContent='Можно продолжать редактировать. Ничего не отправлено.';
++ }else{
++   go.textContent='Повторить сверку';
++   status.dataset.tone='error';
++   status.textContent='Нет актуальных данных. Черновик остался, изменения не отправлены.';
++ }
++ return true
++}
++function checkWorld(){
++ const seq=++checkSeq;
++ clearTimeout(checkTimer);
++ hold=auto.on?'':appState.run.active?'waiting':'checking';
++ if(!readyPreview.active)update();
++ if(hold!=='checking')return;
++ // Ждём отложенного обновления после шага. Запрос, начавшийся до
++ // паузы, не считаем сверкой. Выход/новый шаг отменяет только эту сверку.
++ checkTimer=setTimeout(async()=>{
++   if(R.world.loading)await R.world.load();
++   if(seq!==checkSeq)return;
++   const fresh=await R.world.load();
++   if(seq!==checkSeq)return;
++   hold=fresh&&!R.world.dirty?'paused':'failed';
++   if(!readyPreview.active)update()
++ },400)
++}
++function staleReview(){
++ if(!review||review.dataset.stale)return;
++ review.dataset.stale='true';
++ const hint=$('.gw-review-hint',review);
++ hint.className='gw-review-warning';
++ hint.setAttribute('role','alert');
++ $('#gw-review-title',review).textContent='Расчёт устарел';
++ hint.textContent='Мир обновился. Изменения не отправлены. Проверьте черновик ещё раз.';
++ const back=$('[data-confirm=yes]',review);
++ back.textContent='Вернуться к черновику';
++ back.className='btn primary';
++ $('[data-confirm=no]',review).hidden=true;
++ back.focus({preventScroll:true})
++}
+ function makeReview(plan){
+  return new Promise(resolve=>{
+    review=document.createElement('dialog');
+@@ -481,13 +552,14 @@ function makeReview(plan){
+     ${plan.uncertain?'<p class="gw-review-warning" role="note">Ответ на предыдущую попытку не подтверждён. Действия могли записаться. Проверьте историю мира перед повтором.</p>':''}
+     <ol class="gw-review-ops">${plan.rows.map(r=>`<li class="${r.cl}"><b>${esc(r.title)}</b><div>${esc(r.sub)}</div></li>`).join('')}</ol>
+     ${plan.note?`<p class="gw-review-note">Заметка: ${esc(plan.note)}</p>`:''}
+-    <p class="gw-review-hint">Данные и расчёты приведены по загруженному состоянию. Только сервер подтвердит результат.</p>
++    <p class="gw-review-hint">Расчёт на ${esc(ruDate(R.world.value?.date))}. Только сервер подтвердит результат.</p>
+     <div class="gw-review-actions"><button class="btn" data-confirm="no">Вернуться к черновику</button><button class="btn ${risky?'danger':'primary'}" data-confirm="yes">Применить</button></div></div>`;
+    document.body.append(review);
+    let finished=false;
+    const finish=v=>{
+     if(finished)return;finished=true;
+-    review.close();review.remove();review=null;resolve(v)
++    plan.stale=Boolean(review.dataset.stale);
++    review.close();review.remove();review=null;resolve(v&&!plan.stale)
+    };
+    review.addEventListener('click',e=>{
+       const action=e.target.closest('[data-confirm]')?.dataset.confirm;
+@@ -499,8 +571,23 @@ function makeReview(plan){
+    review.querySelector('[data-confirm=no]').focus({preventScroll:true})
+  });
+ }
++// Пока ответ ещё не получен, поля inert, а все кнопки выключены.
++// Даже если браузер сбросил фокус на body, горячие клавиши игры
++// не должны запускать время за модальным окном.
++function pendingKeys(e){
++ e.stopPropagation();
++ const time=e.altKey&&!e.ctrlKey&&!e.metaKey&&
++   (['KeyA','Digit1','Digit2','Digit3'].includes(e.code)||['1','2','3'].includes(e.key));
++ if(time||e.key==='Tab'||e.key==='Escape'){
++   e.preventDefault();
++   $('#gw-status',box)?.focus({preventScroll:true})
++ }
++}
+ async function apply(){
+  if(!G.open||readyPreview.active)return;
++ if(auto.on){setAuto(false);return}
++ if(appState.run.active||refreshing()||R.world.loading){update();return}
++ if(retryNeeded()){checkWorld();return}
+  let ops;try{ops=collect()}catch(e){readyPreview.error=e.message;update();return}
+  const people=entities(),mode=G.mode;
+  if(!people.length||!ops.length||people.length>5000)return;
+@@ -512,12 +599,11 @@ async function apply(){
+  let accepted=false,success=false;
+  try{
+    accepted=await makeReview(plan);
+-   if(!accepted)return;
+-   if(stamp!==R.world.version){
+-      syncWorld(R.world.value);
+-      readyPreview.error='Мир обновился. Проверьте изменившийся состав и расчёт.';
++   if(plan.stale||(accepted&&(unstable()||stamp!==R.world.version))){
++      readyPreview.error='Мир обновился. Проверьте состав и расчёт ещё раз.';
+       return
+    }
++   if(!accepted)return;
+    const body={targets,ops};if(note)body.note=note;
+    readyPreview.request=body;readyPreview.error='';
+    $('.gw-body',box).inert=true;
+@@ -525,6 +611,9 @@ async function apply(){
+    $$('.gw-footer button,.gw-head button',box).forEach(b=>b.disabled=true);
+    $('#gd-go',box).textContent='Отправлено…';
+    const status=$('#gw-status',box);status.dataset.tone='normal';status.textContent='Ждём ответ игры. Повторная отправка заблокирована.';
++   window.addEventListener('keydown',pendingKeys,true);
++   status.tabIndex=-1;
++   status.focus({preventScroll:true});
+    const r=await api.god(body);
+    if(!Number.isInteger(r?.touched))throw new Error('Unrecognized response');
+    toast.success('Вмешательство применено', `Затронуто: ${count(r.touched,'житель','жителя','жителей')} · ${count(ops.length,'операция','операции','операций')}${r.date?' · '+r.date:''}`);
+@@ -541,6 +630,7 @@ async function apply(){
+    // The draft is still open. Its status line is the single source of feedback;
+    // don't leave a global error toast to contradict a later successful retry.
+  }finally{
++   window.removeEventListener('keydown',pendingKeys,true);
+    readyPreview.active=false;readyPreview.request=null;
+    if(box){
+      if(success){closeGod();return}
+@@ -563,7 +653,7 @@ let off;
+ export async function openGod(o={}){
+  if(G.open)return;
+  ensureTheme();
+- if(appState.run.active)toast.info('Идёт расчёт','Мир сейчас рассчитывается; вмешательство можно применить после завершения.');
++ hold='';
+  const one=o.id??null,ticket=++generation;
+  G.one=one;G.mode=one!=null?'one':o.all?'all':'sel';G.cur=null;
+  G.sel=new Set(one==null?[]:[one]);
+@@ -576,17 +666,34 @@ export async function openGod(o={}){
+  back.appendChild(box);document.body.appendChild(back);
+  back.addEventListener('mousedown',e=>{if(e.target===back&&!readyPreview.active)closeGod()});
+  back.addEventListener('cancel',e=>{e.preventDefault();if(!readyPreview.active)closeGod()});
+- back.addEventListener('keydown',e=>{e.stopPropagation()});
++ back.addEventListener('keydown',e=>{
++   e.stopPropagation();
++   if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==='KeyA'){
++     e.preventDefault();
++     if(auto.on&&!readyPreview.active)setAuto(false)
++   }
++ });
+  syncWorld(R.world.value);
+  renderGod();
+  back.showModal();
+  const focus=$('#gd-q',box)||$('.gw-tile',box)||$('.gw-icon-close',box);
+  focus?.focus({preventScroll:true});
+- off=R.world.subscribe(()=>{
+-   if(!G.open||ticket!==generation||readyPreview.active||R.world.version===sourceVersion)return;
++ let busy=appState.run.active;
++ const unrun=bus.on('run',run=>{
++   if(run.active===busy)return;
++   busy=run.active;
++   if(busy)staleReview();
++   if(!auto.on)checkWorld()
++ });
++ const unauto=bus.on('auto',()=>{staleReview();checkWorld()});
++ const unworld=R.world.subscribe(()=>{
++   if(!G.open||ticket!==generation)return;
++   if(readyPreview.active){if(sourceVersion!==R.world.version||R.world.error)staleReview();return}
++   if(R.world.version===sourceVersion){update();return}
+    syncWorld(R.world.value);
+    renderGod(true)
+  });
++ off=()=>{++checkSeq;clearTimeout(checkTimer);unrun();unauto();unworld()};
+  if(!R.world.value)R.world.ensure();
+  if(one!=null)api.resident(one).then(d=>{
+    if(!G.open||ticket!==generation||G.one!==one)return;
