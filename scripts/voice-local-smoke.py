@@ -105,6 +105,10 @@ def test_ui(app, page, sample):
         assert page.evaluate('mic.asks') == before+1 and page.evaluate('mic.open()') == 1
         page.wait_for_function('mic.ctx.currentTime - mic.start >= .85')
         stop.click()
+        # Recorder.onstop is asynchronous. A hidden previous button can still
+        # have the right label; the JS double-click below bypasses actionability.
+        expect(send).to_be_visible()
+        expect(note).to_contain_text('Микрофон выключен')
         expect(send).to_contain_text('на устройстве')
         assert page.evaluate('mic.open()') == 0
 
