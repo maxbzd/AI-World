@@ -1,0 +1,878 @@
+{
+  "chromium": "158.0.8127.0",
+  "runs": [
+    {
+      "seed": 46101,
+      "news_http_ms": 19.99,
+      "checks": [
+        {
+          "days": 7,
+          "candidates": 4,
+          "A": 0,
+          "A_repeat_row": 0,
+          "A_weddings": 0,
+          "B": [
+            [
+              "firm",
+              6
+            ],
+            [
+              "firm",
+              2
+            ],
+            [
+              "idea",
+              5
+            ],
+            [
+              "idea",
+              4
+            ]
+          ],
+          "C": [
+            [
+              "idea",
+              5
+            ],
+            [
+              "idea",
+              4
+            ],
+            [
+              "firm",
+              2
+            ],
+            [
+              "firm",
+              6
+            ]
+          ],
+          "adoption": {
+            "eligible": 2,
+            "hits_A_B_C": [
+              0,
+              2,
+              2
+            ],
+            "missed_C": []
+          },
+          "result_or_reversal": {
+            "eligible": 2,
+            "hits_A_B_C": [
+              0,
+              2,
+              2
+            ],
+            "missed_C": []
+          },
+          "verified_links": 8,
+          "title_rows": [
+            2495,
+            3184,
+            1014,
+            2368
+          ],
+          "http_ms": 3.76
+        },
+        {
+          "days": 30,
+          "candidates": 8,
+          "A": 0,
+          "A_repeat_row": 0,
+          "A_weddings": 0,
+          "B": [
+            [
+              "firm",
+              6
+            ],
+            [
+              "firm",
+              2
+            ],
+            [
+              "idea",
+              5
+            ],
+            [
+              "idea",
+              4
+            ],
+            [
+              "idea",
+              3
+            ]
+          ],
+          "C": [
+            [
+              "idea",
+              4
+            ],
+            [
+              "idea",
+              5
+            ],
+            [
+              "firm",
+              6
+            ],
+            [
+              "idea",
+              3
+            ],
+            [
+              "firm",
+              2
+            ]
+          ],
+          "adoption": {
+            "eligible": 3,
+            "hits_A_B_C": [
+              0,
+              3,
+              3
+            ],
+            "missed_C": []
+          },
+          "result_or_reversal": {
+            "eligible": 2,
+            "hits_A_B_C": [
+              0,
+              2,
+              2
+            ],
+            "missed_C": []
+          },
+          "verified_links": 32,
+          "title_rows": [
+            3184,
+            2495,
+            2368,
+            1702,
+            1014
+          ],
+          "http_ms": 13.35
+        }
+      ],
+      "weekly": [
+        {
+          "heading": "Внедрено\nТворческий проект №5",
+          "copy": "Идею применили 2 жителя.",
+          "adopters": 2,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 5,
+          "kind": "idea",
+          "paid": 0,
+          "skill": null,
+          "sources": [
+            {
+              "date": "2019-03-26 11:37",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3682"
+            },
+            {
+              "date": "2019-03-30 09:35",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3852"
+            }
+          ],
+          "title": "Соседний язык · проба",
+          "track": "art"
+        },
+        {
+          "heading": "Внедрено\nГородская инициатива №4",
+          "copy": "Идею применили 2 жителя.",
+          "adopters": 2,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 4,
+          "kind": "idea",
+          "paid": 0,
+          "skill": null,
+          "sources": [
+            {
+              "date": "2019-03-26 12:21",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3686"
+            },
+            {
+              "date": "2019-03-27 16:48",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3753"
+            }
+          ],
+          "title": "Один на двор · карта",
+          "track": "civic"
+        },
+        {
+          "heading": "Смена результата\nКомпания №2",
+          "copy": "Вместо убытка в предыдущем отчёте компания показала прибыль. Зарплату получил 1 сотрудник.",
+          "adopters": 0,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 2,
+          "kind": "firm",
+          "paid": 1,
+          "skill": null,
+          "sources": [
+            {
+              "date": "2019-03-01 00:00",
+              "fact": "prior_loss",
+              "product": null,
+              "seq": "2632"
+            },
+            {
+              "date": "2019-04-01 00:00",
+              "fact": "profit",
+              "product": null,
+              "seq": "3994"
+            }
+          ],
+          "title": "Ramos barbershop",
+          "track": null
+        },
+        {
+          "heading": "Смена результата\nКомпания №6",
+          "copy": "Вместо убытка в предыдущем отчёте компания показала прибыль.",
+          "adopters": 0,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 6,
+          "kind": "firm",
+          "paid": 0,
+          "skill": null,
+          "sources": [
+            {
+              "date": "2019-03-01 00:00",
+              "fact": "prior_loss",
+              "product": null,
+              "seq": "2636"
+            },
+            {
+              "date": "2019-04-01 00:00",
+              "fact": "profit",
+              "product": null,
+              "seq": "3998"
+            }
+          ],
+          "title": "Jones studio",
+          "track": null
+        }
+      ]
+    },
+    {
+      "seed": 46102,
+      "news_http_ms": 20.36,
+      "checks": [
+        {
+          "days": 7,
+          "candidates": 6,
+          "A": 0,
+          "A_repeat_row": 0,
+          "A_weddings": 0,
+          "B": [
+            [
+              "firm",
+              6
+            ],
+            [
+              "firm",
+              4
+            ],
+            [
+              "idea",
+              7
+            ],
+            [
+              "firm",
+              5
+            ],
+            [
+              "idea",
+              3
+            ]
+          ],
+          "C": [
+            [
+              "idea",
+              7
+            ],
+            [
+              "idea",
+              3
+            ],
+            [
+              "firm",
+              4
+            ],
+            [
+              "firm",
+              6
+            ],
+            [
+              "firm",
+              7
+            ]
+          ],
+          "adoption": {
+            "eligible": 2,
+            "hits_A_B_C": [
+              0,
+              2,
+              2
+            ],
+            "missed_C": []
+          },
+          "result_or_reversal": {
+            "eligible": 2,
+            "hits_A_B_C": [
+              0,
+              2,
+              2
+            ],
+            "missed_C": []
+          },
+          "verified_links": 11,
+          "title_rows": [
+            3397,
+            2981,
+            1495,
+            2028,
+            3671
+          ],
+          "http_ms": 4.2
+        },
+        {
+          "days": 30,
+          "candidates": 7,
+          "A": 0,
+          "A_repeat_row": 0,
+          "A_weddings": 0,
+          "B": [
+            [
+              "firm",
+              6
+            ],
+            [
+              "firm",
+              4
+            ],
+            [
+              "idea",
+              7
+            ],
+            [
+              "firm",
+              5
+            ],
+            [
+              "idea",
+              3
+            ]
+          ],
+          "C": [
+            [
+              "idea",
+              3
+            ],
+            [
+              "idea",
+              7
+            ],
+            [
+              "firm",
+              6
+            ],
+            [
+              "firm",
+              4
+            ],
+            [
+              "firm",
+              7
+            ]
+          ],
+          "adoption": {
+            "eligible": 2,
+            "hits_A_B_C": [
+              0,
+              2,
+              2
+            ],
+            "missed_C": []
+          },
+          "result_or_reversal": {
+            "eligible": 2,
+            "hits_A_B_C": [
+              0,
+              2,
+              2
+            ],
+            "missed_C": []
+          },
+          "verified_links": 30,
+          "title_rows": [
+            2981,
+            3397,
+            2028,
+            1495,
+            3671
+          ],
+          "http_ms": 9.78
+        }
+      ],
+      "weekly": [
+        {
+          "heading": "Внедрено\nРазработка №7",
+          "copy": "Идею применили 3 жителя. Рост навыка зафиксирован в 3 случаях из 3.",
+          "adopters": 3,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 7,
+          "kind": "idea",
+          "paid": 0,
+          "skill": {
+            "down": 0,
+            "measured": 3,
+            "up": 3
+          },
+          "sources": [
+            {
+              "date": "2019-03-26 15:31",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3667"
+            },
+            {
+              "date": "2019-03-27 13:04",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3707"
+            },
+            {
+              "date": "2019-03-30 12:57",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3827"
+            }
+          ],
+          "title": "Пробная услуга · транспорт · Люди на загруженной пересадке",
+          "track": "venture"
+        },
+        {
+          "heading": "Внедрено\nРазработка №3",
+          "copy": "Идею применили 3 жителя. Рост навыка зафиксирован в 3 случаях из 3.",
+          "adopters": 3,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 3,
+          "kind": "idea",
+          "paid": 0,
+          "skill": {
+            "down": 0,
+            "measured": 3,
+            "up": 3
+          },
+          "sources": [
+            {
+              "date": "2019-03-26 14:08",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3658"
+            },
+            {
+              "date": "2019-03-28 18:44",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3759"
+            },
+            {
+              "date": "2019-03-29 15:36",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3783"
+            }
+          ],
+          "title": "Первые недели · подбор пар",
+          "track": "venture"
+        },
+        {
+          "heading": "Смена результата\nКомпания №4",
+          "copy": "Вместо убытка в предыдущем отчёте компания показала прибыль. Зарплату получил 1 сотрудник.",
+          "adopters": 0,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 4,
+          "kind": "firm",
+          "paid": 1,
+          "skill": null,
+          "sources": [
+            {
+              "date": "2019-03-01 00:00",
+              "fact": "prior_loss",
+              "product": null,
+              "seq": "2624"
+            },
+            {
+              "date": "2019-04-01 00:00",
+              "fact": "profit",
+              "product": null,
+              "seq": "3973"
+            }
+          ],
+          "title": "Yamazaki cafe",
+          "track": null
+        },
+        {
+          "heading": "Смена результата\nКомпания №6",
+          "copy": "Вместо убытка в предыдущем отчёте компания показала прибыль.",
+          "adopters": 0,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 6,
+          "kind": "firm",
+          "paid": 0,
+          "skill": null,
+          "sources": [
+            {
+              "date": "2019-03-01 00:00",
+              "fact": "prior_loss",
+              "product": null,
+              "seq": "2626"
+            },
+            {
+              "date": "2019-04-01 00:00",
+              "fact": "profit",
+              "product": null,
+              "seq": "3975"
+            }
+          ],
+          "title": "Jones studio",
+          "track": null
+        },
+        {
+          "heading": "Открытие\nКомпания №7",
+          "copy": "Компания начала работу.",
+          "adopters": 0,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 7,
+          "kind": "firm",
+          "paid": 0,
+          "skill": null,
+          "sources": [
+            {
+              "date": "2019-03-26 17:13",
+              "fact": "opened",
+              "product": null,
+              "seq": "3671"
+            }
+          ],
+          "title": "Maeda studio",
+          "track": null
+        }
+      ]
+    },
+    {
+      "seed": 46103,
+      "news_http_ms": 21.65,
+      "checks": [
+        {
+          "days": 7,
+          "candidates": 5,
+          "A": 0,
+          "A_repeat_row": 0,
+          "A_weddings": 0,
+          "B": [
+            [
+              "firm",
+              11
+            ],
+            [
+              "firm",
+              9
+            ],
+            [
+              "firm",
+              12
+            ],
+            [
+              "idea",
+              2
+            ],
+            [
+              "idea",
+              6
+            ]
+          ],
+          "C": [
+            [
+              "idea",
+              6
+            ],
+            [
+              "idea",
+              2
+            ],
+            [
+              "firm",
+              11
+            ],
+            [
+              "firm",
+              9
+            ],
+            [
+              "firm",
+              12
+            ]
+          ],
+          "adoption": {
+            "eligible": 2,
+            "hits_A_B_C": [
+              0,
+              2,
+              2
+            ],
+            "missed_C": []
+          },
+          "result_or_reversal": {
+            "eligible": 2,
+            "hits_A_B_C": [
+              0,
+              2,
+              2
+            ],
+            "missed_C": []
+          },
+          "verified_links": 9,
+          "title_rows": [
+            3350,
+            2377,
+            2367,
+            2174,
+            3652
+          ],
+          "http_ms": 5.21
+        },
+        {
+          "days": 30,
+          "candidates": 9,
+          "A": 0,
+          "A_repeat_row": 0,
+          "A_weddings": 0,
+          "B": [
+            [
+              "firm",
+              11
+            ],
+            [
+              "firm",
+              9
+            ],
+            [
+              "firm",
+              12
+            ],
+            [
+              "idea",
+              2
+            ],
+            [
+              "idea",
+              6
+            ]
+          ],
+          "C": [
+            [
+              "idea",
+              2
+            ],
+            [
+              "idea",
+              6
+            ],
+            [
+              "firm",
+              9
+            ],
+            [
+              "firm",
+              11
+            ],
+            [
+              "firm",
+              12
+            ]
+          ],
+          "adoption": {
+            "eligible": 2,
+            "hits_A_B_C": [
+              0,
+              2,
+              2
+            ],
+            "missed_C": []
+          },
+          "result_or_reversal": {
+            "eligible": 2,
+            "hits_A_B_C": [
+              0,
+              2,
+              2
+            ],
+            "missed_C": []
+          },
+          "verified_links": 31,
+          "title_rows": [
+            2377,
+            3350,
+            2174,
+            2367,
+            3652
+          ],
+          "http_ms": 9.77
+        }
+      ],
+      "weekly": [
+        {
+          "heading": "Внедрено\nГородская инициатива №6",
+          "copy": "Идею применили 3 жителя. Рост навыка зафиксирован в 2 случаях из 3.",
+          "adopters": 3,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 6,
+          "kind": "idea",
+          "paid": 0,
+          "skill": {
+            "down": 0,
+            "measured": 3,
+            "up": 2
+          },
+          "sources": [
+            {
+              "date": "2019-03-26 12:21",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3696"
+            },
+            {
+              "date": "2019-03-27 13:04",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3740"
+            },
+            {
+              "date": "2019-03-27 13:18",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3744"
+            }
+          ],
+          "title": "Соседский проект · транспорт · Пассажиры из районов без метро",
+          "track": "civic"
+        },
+        {
+          "heading": "Внедрено\nТворческий проект №2",
+          "copy": "Идею применил 1 житель.",
+          "adopters": 1,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 2,
+          "kind": "idea",
+          "paid": 0,
+          "skill": null,
+          "sources": [
+            {
+              "date": "2019-03-29 07:37",
+              "fact": "adopted",
+              "product": null,
+              "seq": "3802"
+            }
+          ],
+          "title": "Круг общения · проба",
+          "track": "art"
+        },
+        {
+          "heading": "Смена результата\nКомпания №11",
+          "copy": "Вместо убытка в предыдущем отчёте компания показала прибыль.",
+          "adopters": 0,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 11,
+          "kind": "firm",
+          "paid": 0,
+          "skill": null,
+          "sources": [
+            {
+              "date": "2019-03-01 00:00",
+              "fact": "prior_loss",
+              "product": null,
+              "seq": "2663"
+            },
+            {
+              "date": "2019-04-01 00:00",
+              "fact": "profit",
+              "product": null,
+              "seq": "4019"
+            }
+          ],
+          "title": "Thomas cafe",
+          "track": null
+        },
+        {
+          "heading": "Смена результата\nКомпания №9",
+          "copy": "Вместо убытка в предыдущем отчёте компания показала прибыль.",
+          "adopters": 0,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 9,
+          "kind": "firm",
+          "paid": 0,
+          "skill": null,
+          "sources": [
+            {
+              "date": "2019-03-01 00:00",
+              "fact": "prior_loss",
+              "product": null,
+              "seq": "2661"
+            },
+            {
+              "date": "2019-04-01 00:00",
+              "fact": "profit",
+              "product": null,
+              "seq": "4017"
+            }
+          ],
+          "title": "Lopes app",
+          "track": null
+        },
+        {
+          "heading": "Новый товар\nКомпания №12",
+          "copy": "Ассортимент пополнился.",
+          "adopters": 0,
+          "attendees": 0,
+          "buyers": 0,
+          "id": 12,
+          "kind": "firm",
+          "paid": 0,
+          "skill": null,
+          "sources": [
+            {
+              "date": "2019-03-31 22:05",
+              "fact": "product",
+              "product": 6,
+              "seq": "3910"
+            }
+          ],
+          "title": "Nguyen studio",
+          "track": null
+        }
+      ]
+    }
+  ]
+}
