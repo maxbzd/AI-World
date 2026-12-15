@@ -1,0 +1,50 @@
+{
+  "C.C": {
+    "rows": 20,
+    "with_portrait": 13,
+    "repeated_phrases": {},
+    "repeated_replies": {
+      "fixed и schedule заданы игроком игра добавит fixed": 2,
+      "корректно": 2,
+      "один уточняющий вопрос": 3
+    }
+  },
+  "D.A": {
+    "rows": 3,
+    "with_portrait": 1,
+    "repeated_phrases": {},
+    "repeated_replies": {}
+  },
+  "D.B": {
+    "rows": 3,
+    "with_portrait": 1,
+    "repeated_phrases": {},
+    "repeated_replies": {}
+  },
+  "D.C": {
+    "rows": 3,
+    "with_portrait": 2,
+    "repeated_phrases": {},
+    "repeated_replies": {}
+  },
+  "D.L": {
+    "rows": 3,
+    "with_portrait": 1,
+    "repeated_phrases": {},
+    "repeated_replies": {}
+  },
+  "Q.C": {
+    "rows": 4,
+    "with_portrait": 1,
+    "repeated_phrases": {},
+    "repeated_replies": {
+      "один уточняющий вопрос": 2
+    }
+  },
+  "Q.G": {
+    "rows": 4,
+    "with_portrait": 4,
+    "repeated_phrases": {},
+    "repeated_replies": {}
+  }
+}

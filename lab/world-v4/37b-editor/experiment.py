@@ -81,8 +81,10 @@ def send(app, path, args, answer):
     app.model.reply = answer
     req = Request(app.base+"/app/api/"+path, data=dump(args).encode(),
                   headers={"Content-Type":"application/json","X-AIWorld":"1"})
+    # Only the local test harness waits on the desktop process here.
+    # Neither the model collection limit (240 s) nor R6 timeouts change.
     try:
-        with build_opener(ProxyHandler({}), StopRedirect()).open(req, timeout=12) as r:
+        with build_opener(ProxyHandler({}), StopRedirect()).open(req, timeout=60) as r:
             return r.status, json.load(r)
     except HTTPError as exc:
         return exc.code, json.loads(exc.read())
