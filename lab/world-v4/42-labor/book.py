@@ -120,4 +120,3 @@ class Book:
         require(active == self.jobs and times == self.time and seen == self.done,
                 "unreconciled contracts")
         return sum(v for k, v in cash.items() if str(k).startswith("worker:")), sum(times.values())
-

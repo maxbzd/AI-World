@@ -279,4 +279,3 @@ def market(x, variant, desks=None, weeks=12, new_trade=True, trace=None):
         "desk_gross": sum(e[4] for e in payroll), "mentoring": book.cash["training"],
         "desk_costs": book.cash["costs"], "sales": book.start["buyers"] - book.cash["buyers"],
         "transactions": len(book.journal)}
-

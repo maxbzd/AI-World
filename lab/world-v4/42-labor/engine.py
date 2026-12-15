@@ -49,4 +49,3 @@ def starts(series):
     for n, offset in [(24, 0), (120, 100)]:
         for i in range(1, (3 if series == "dev" else 12) + 1):
             yield {"dev": 42000, "eval": 43000, "confirm": 44000}[series] + offset + i, n
-

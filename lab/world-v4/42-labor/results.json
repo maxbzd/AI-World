@@ -1,0 +1,4694 @@
+{
+ "dev": {
+  "120": {
+   "matched": {
+    "comparisons": {
+     "B": {
+      "hour": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 3,
+       "plus": 0,
+       "upper": 0.0
+      },
+      "passes": false,
+      "service": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 3,
+       "plus": 0,
+       "upper": 0.0
+      },
+      "vacancy": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 3,
+       "plus": 0,
+       "upper": 0.0
+      }
+     },
+     "C": {
+      "hour": {
+       "lower": -1.285777,
+       "mean": -0.428592,
+       "minus": 1,
+       "n": 3,
+       "plus": 0,
+       "upper": 0.0
+      },
+      "passes": false,
+      "service": {
+       "lower": 0.0,
+       "mean": 1.522436,
+       "minus": 0,
+       "n": 3,
+       "plus": 1,
+       "upper": 4.567308
+      },
+      "vacancy": {
+       "lower": -0.375,
+       "mean": -0.125,
+       "minus": 1,
+       "n": 3,
+       "plus": 0,
+       "upper": 0.0
+      }
+     }
+    },
+    "pooled": {
+     "A": {
+      "desk_hour": 48.723684,
+      "hour": 273.049812,
+      "service": 2.406417,
+      "turnover": 0.0,
+      "vacancy": 11.755556
+     },
+     "B": {
+      "desk_hour": 48.723684,
+      "hour": 273.049812,
+      "service": 2.406417,
+      "turnover": 0.0,
+      "vacancy": 11.755556
+     },
+     "C": {
+      "desk_hour": 56.039389,
+      "hour": 271.798623,
+      "service": 4.010695,
+      "turnover": 0.0,
+      "vacancy": 11.622222
+     }
+    },
+    "totals": {
+     "A": {
+      "budget": 304,
+      "completed": 0,
+      "demand": 7106,
+      "desk_costs": 68419800,
+      "desk_gross": 6325000,
+      "desk_minutes": 62700,
+      "desk_net": 5091625,
+      "desks": 45,
+      "exit_people": 0,
+      "filled": 22,
+      "hires": 2,
+      "insolvent": 7,
+      "left_outside": 2,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 4910160,
+      "net": 2234530444,
+      "no_candidate": 608,
+      "off_hires": 2,
+      "off_lost": 0,
+      "off_served": 171,
+      "off_special": 0,
+      "ordinary": 164,
+      "receipts": 1968,
+      "refused": 2,
+      "sales": 8739000,
+      "screen_hours": 708,
+      "screen_location": 30907,
+      "screen_mentor": 0,
+      "screen_price": 1560,
+      "screen_skills": 532,
+      "seats": 90,
+      "separations": 0,
+      "served": 171,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 3576,
+      "vacant": 1058
+     },
+     "B": {
+      "budget": 344,
+      "completed": 0,
+      "demand": 7106,
+      "desk_costs": 68419800,
+      "desk_gross": 6325000,
+      "desk_minutes": 62700,
+      "desk_net": 5091625,
+      "desks": 45,
+      "exit_people": 0,
+      "filled": 22,
+      "hires": 2,
+      "insolvent": 7,
+      "left_outside": 2,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 4910160,
+      "net": 2234530444,
+      "no_candidate": 568,
+      "off_hires": 2,
+      "off_lost": 0,
+      "off_served": 171,
+      "off_special": 0,
+      "ordinary": 164,
+      "receipts": 1968,
+      "refused": 2,
+      "sales": 8739000,
+      "screen_hours": 648,
+      "screen_location": 28991,
+      "screen_mentor": 0,
+      "screen_price": 1456,
+      "screen_skills": 460,
+      "seats": 90,
+      "separations": 0,
+      "served": 171,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 3576,
+      "vacant": 1058
+     },
+     "C": {
+      "budget": 304,
+      "completed": 1,
+      "demand": 7106,
+      "desk_costs": 69958800,
+      "desk_gross": 10825000,
+      "desk_minutes": 93300,
+      "desk_net": 8714125,
+      "desks": 45,
+      "exit_people": 0,
+      "filled": 34,
+      "hires": 3,
+      "insolvent": 7,
+      "left_outside": 2,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 93750,
+      "minutes": 4940760,
+      "net": 2238152944,
+      "no_candidate": 596,
+      "off_hires": 3,
+      "off_lost": 0,
+      "off_served": 285,
+      "off_special": 0,
+      "ordinary": 164,
+      "receipts": 1980,
+      "refused": 2,
+      "sales": 16434000,
+      "screen_hours": 653,
+      "screen_location": 30198,
+      "screen_mentor": 0,
+      "screen_price": 1900,
+      "screen_skills": 110,
+      "seats": 90,
+      "separations": 0,
+      "served": 285,
+      "special": 0,
+      "trained": 1,
+      "trainee_minutes": 720,
+      "transactions": 3591,
+      "vacant": 1046
+     }
+    }
+   },
+   "native": {
+    "active": 67,
+    "applicants": 155,
+    "closed": 5,
+    "cross_city": 43,
+    "custom": 75,
+    "eligible": 352,
+    "events": 60205,
+    "external": 3995878507,
+    "external_kop": 9256332083,
+    "external_pay": 1880,
+    "failed": 2,
+    "hired": 107,
+    "layoff": 10,
+    "left": 46,
+    "living": 356,
+    "local": 345644,
+    "named": 51,
+    "named_kop": 254603871,
+    "named_pay": 194,
+    "negative_close": 14,
+    "no_position_no_recent": 7,
+    "no_position_no_search_seen": 0,
+    "no_position_recent": 4,
+    "no_position_search_seen": 11,
+    "no_search_observed": 197,
+    "opened": 72,
+    "order_paid_people": 60,
+    "outside": 232,
+    "overlap": 98,
+    "overlap_switch": 4,
+    "overtime_minutes": 143520,
+    "overtime_net": 39953352,
+    "overtime_people": 156,
+    "owner": 67,
+    "owner_on_wage": 62,
+    "part_start": 16,
+    "part_time": 10,
+    "places_to_target": 90,
+    "potential_nonseekers": 322,
+    "quit": 18,
+    "residual_kop": 62,
+    "routine_local": 43,
+    "routine_pairs": 2464,
+    "searches": 1198,
+    "self_proxy": 15,
+    "settlement_count": 214,
+    "shifts": 17,
+    "shifts_start": 20,
+    "side_order": 46,
+    "transfer": 47,
+    "transfer_no_recent": 44,
+    "two_sources": 4,
+    "unemployed_label": 0,
+    "unknown": 11,
+    "with_local_shop": 307
+   },
+   "paths": {
+    "closed": {
+     "after": "employee",
+     "before": "Наставник технического кружка",
+     "employer": 5,
+     "events": [
+      [
+       "2019-01-05",
+       47,
+       "pay",
+       null,
+       2571002
+      ],
+      [
+       "2019-01-27",
+       47,
+       "quit"
+      ],
+      [
+       "2019-02-10",
+       47,
+       "hired",
+       4
+      ],
+      [
+       "2019-03-01",
+       47,
+       "pay",
+       4,
+       2032827
+      ],
+      [
+       "2019-04-01",
+       47,
+       "pay",
+       4,
+       2039859
+      ],
+      [
+       "2019-05-01",
+       47,
+       "pay",
+       4,
+       2046664
+      ],
+      [
+       "2019-06-01",
+       47,
+       "pay",
+       4,
+       2053696
+      ],
+      [
+       "2019-06-01",
+       47,
+       "laid_off",
+       4
+      ],
+      [
+       "2019-06-02",
+       47,
+       "hired",
+       5
+      ]
+     ],
+     "resident": 47,
+     "seed": 42101
+    },
+    "outside": {
+     "after": "shop_assistant",
+     "before": "shop_assistant",
+     "employer": null,
+     "events": [
+      [
+       "2019-01-05",
+       4,
+       "pay",
+       null,
+       666206
+      ],
+      [
+       "2019-02-05",
+       4,
+       "pay",
+       null,
+       668524
+      ],
+      [
+       "2019-03-05",
+       4,
+       "pay",
+       null,
+       670619
+      ],
+      [
+       "2019-04-05",
+       4,
+       "pay",
+       null,
+       672937
+      ],
+      [
+       "2019-05-05",
+       4,
+       "pay",
+       null,
+       675181
+      ],
+      [
+       "2019-06-05",
+       4,
+       "pay",
+       null,
+       677500
+      ]
+     ],
+     "resident": 4,
+     "seed": 42101
+    },
+    "owner_employee": {
+     "after": "employee",
+     "before": "security_guard",
+     "employer": 9,
+     "events": [
+      [
+       "2019-01-05",
+       73,
+       "pay",
+       null,
+       5865505
+      ],
+      [
+       "2019-01-08",
+       73,
+       "quit"
+      ],
+      [
+       "2019-02-05",
+       73,
+       "hired",
+       9
+      ],
+      [
+       "2019-03-01",
+       73,
+       "pay",
+       9,
+       1039731
+      ],
+      [
+       "2019-03-26",
+       73,
+       "found",
+       16
+      ],
+      [
+       "2019-04-01",
+       73,
+       "pay",
+       9,
+       1043328
+      ],
+      [
+       "2019-05-01",
+       73,
+       "pay",
+       9,
+       1046809
+      ],
+      [
+       "2019-06-01",
+       73,
+       "pay",
+       9,
+       1050405
+      ]
+     ],
+     "resident": 73,
+     "seed": 42103
+    },
+    "stable": {
+     "after": "employee",
+     "before": "unemployed",
+     "employer": 2,
+     "events": [
+      [
+       "2019-01-25",
+       23,
+       "hired",
+       2
+      ],
+      [
+       "2019-02-01",
+       23,
+       "pay",
+       2,
+       908882
+      ],
+      [
+       "2019-03-01",
+       23,
+       "pay",
+       2,
+       911731
+      ],
+      [
+       "2019-04-01",
+       23,
+       "pay",
+       2,
+       914885
+      ],
+      [
+       "2019-05-01",
+       23,
+       "pay",
+       2,
+       917937
+      ],
+      [
+       "2019-06-01",
+       23,
+       "pay",
+       2,
+       921091
+      ]
+     ],
+     "resident": 23,
+     "seed": 42101
+    },
+    "two_sources": {
+     "after": "shop_assistant",
+     "before": "shop_assistant",
+     "employer": null,
+     "events": [
+      [
+       "2019-01-05",
+       50,
+       "pay",
+       null,
+       576631
+      ],
+      [
+       "2019-02-05",
+       50,
+       "pay",
+       null,
+       628847
+      ],
+      [
+       "2019-03-05",
+       50,
+       "pay",
+       null,
+       630817
+      ],
+      [
+       "2019-04-04",
+       50,
+       "hired",
+       8
+      ],
+      [
+       "2019-05-01",
+       50,
+       "pay",
+       8,
+       1031401
+      ],
+      [
+       "2019-05-01",
+       50,
+       "set_job",
+       "shop_assistant"
+      ],
+      [
+       "2019-05-01",
+       50,
+       "left",
+       8
+      ],
+      [
+       "2019-05-05",
+       50,
+       "pay",
+       null,
+       1176748
+      ],
+      [
+       "2019-06-05",
+       50,
+       "pay",
+       null,
+       1180789
+      ]
+     ],
+     "resident": 50,
+     "seed": 42102
+    }
+   },
+   "restaurants": {
+    "1": {
+     "A": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 415,
+      "desk_costs": 5148000,
+      "desk_gross": 9900000,
+      "desk_minutes": 102600,
+      "desk_net": 7969500,
+      "desks": 3,
+      "exit_people": 0,
+      "filled": 36,
+      "hires": 3,
+      "insolvent": 0,
+      "left_outside": 2,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 4944960,
+      "net": 2238153684,
+      "no_candidate": 0,
+      "ordinary": 164,
+      "receipts": 1980,
+      "refused": 0,
+      "sales": 17820000,
+      "screen_hours": 15,
+      "screen_location": 96,
+      "screen_mentor": 0,
+      "screen_price": 24,
+      "screen_skills": 19,
+      "seats": 3,
+      "separations": 0,
+      "served": 360,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 2257,
+      "vacant": 0
+     },
+     "B": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 415,
+      "desk_costs": 5148000,
+      "desk_gross": 9900000,
+      "desk_minutes": 102600,
+      "desk_net": 7969500,
+      "desks": 3,
+      "exit_people": 0,
+      "filled": 36,
+      "hires": 3,
+      "insolvent": 0,
+      "left_outside": 2,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 4944960,
+      "net": 2238153684,
+      "no_candidate": 0,
+      "ordinary": 164,
+      "receipts": 1980,
+      "refused": 0,
+      "sales": 17820000,
+      "screen_hours": 15,
+      "screen_location": 96,
+      "screen_mentor": 0,
+      "screen_price": 24,
+      "screen_skills": 19,
+      "seats": 3,
+      "separations": 0,
+      "served": 360,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 2257,
+      "vacant": 0
+     },
+     "C": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 415,
+      "desk_costs": 5148000,
+      "desk_gross": 9900000,
+      "desk_minutes": 102600,
+      "desk_net": 7969500,
+      "desks": 3,
+      "exit_people": 0,
+      "filled": 36,
+      "hires": 3,
+      "insolvent": 0,
+      "left_outside": 2,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 4944960,
+      "net": 2238153684,
+      "no_candidate": 0,
+      "ordinary": 164,
+      "receipts": 1980,
+      "refused": 0,
+      "sales": 17820000,
+      "screen_hours": 15,
+      "screen_location": 96,
+      "screen_mentor": 0,
+      "screen_price": 28,
+      "screen_skills": 11,
+      "seats": 3,
+      "separations": 0,
+      "served": 360,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 2257,
+      "vacant": 0
+     }
+    },
+    "3": {
+     "A": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 1245,
+      "desk_costs": 14355000,
+      "desk_gross": 26675000,
+      "desk_minutes": 269550,
+      "desk_net": 21473375,
+      "desks": 9,
+      "exit_people": 0,
+      "filled": 97,
+      "hires": 9,
+      "insolvent": 0,
+      "left_outside": 8,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 4957350,
+      "net": 2242678779,
+      "no_candidate": 2,
+      "ordinary": 164,
+      "receipts": 1980,
+      "refused": 9,
+      "sales": 48015000,
+      "screen_hours": 90,
+      "screen_location": 660,
+      "screen_mentor": 0,
+      "screen_price": 155,
+      "screen_skills": 150,
+      "seats": 9,
+      "separations": 0,
+      "served": 970,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 2485,
+      "vacant": 11
+     },
+     "B": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 1245,
+      "desk_costs": 14256000,
+      "desk_gross": 27087500,
+      "desk_minutes": 266700,
+      "desk_net": 21805445,
+      "desks": 9,
+      "exit_people": 0,
+      "filled": 96,
+      "hires": 9,
+      "insolvent": 0,
+      "left_outside": 8,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 4957050,
+      "net": 2242570567,
+      "no_candidate": 2,
+      "ordinary": 164,
+      "receipts": 1980,
+      "refused": 10,
+      "sales": 47520000,
+      "screen_hours": 93,
+      "screen_location": 696,
+      "screen_mentor": 0,
+      "screen_price": 158,
+      "screen_skills": 161,
+      "seats": 9,
+      "separations": 0,
+      "served": 960,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 2485,
+      "vacant": 12
+     },
+     "C": {
+      "budget": 0,
+      "completed": 1,
+      "demand": 1245,
+      "desk_costs": 14592600,
+      "desk_gross": 27500000,
+      "desk_minutes": 278100,
+      "desk_net": 22137500,
+      "desks": 9,
+      "exit_people": 0,
+      "filled": 100,
+      "hires": 9,
+      "insolvent": 0,
+      "left_outside": 8,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 68750,
+      "minutes": 4958250,
+      "net": 2243034366,
+      "no_candidate": 0,
+      "ordinary": 164,
+      "receipts": 1980,
+      "refused": 8,
+      "sales": 49203000,
+      "screen_hours": 81,
+      "screen_location": 552,
+      "screen_mentor": 0,
+      "screen_price": 160,
+      "screen_skills": 65,
+      "seats": 9,
+      "separations": 0,
+      "served": 994,
+      "special": 0,
+      "trained": 1,
+      "trainee_minutes": 720,
+      "transactions": 2487,
+      "vacant": 8
+     }
+    }
+   },
+   "worlds": [
+    {
+     "demand": 2496,
+     "hires": [
+      1,
+      1,
+      2
+     ],
+     "hour": [
+      311.251379,
+      311.251379,
+      307.249379
+     ],
+     "insolvent": [
+      2,
+      2,
+      2
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 32,
+     "seed": 42101,
+     "served": [
+      110,
+      110,
+      224
+     ],
+     "sha256": "2cec8a9133b3d89d6ef34bf8902807d6fd999b94bc2f9a84b83d4b13e8280de4",
+     "vacant": [
+      373,
+      373,
+      361
+     ],
+     "world": "17968b6ac1dabfc4"
+    },
+    {
+     "demand": 2583,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      251.611225,
+      251.611225,
+      251.611225
+     ],
+     "insolvent": [
+      3,
+      3,
+      3
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 32,
+     "seed": 42102,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "ab7ac571d8b312fbb3ed9a9c2a3cb772bf643f19d7271db3e1d4e40a1cc20c36",
+     "vacant": [
+      384,
+      384,
+      384
+     ],
+     "world": "a2c8a1cb0ade1672"
+    },
+    {
+     "demand": 2027,
+     "hires": [
+      1,
+      1,
+      1
+     ],
+     "hour": [
+      250.164333,
+      250.164333,
+      250.164333
+     ],
+     "insolvent": [
+      2,
+      2,
+      2
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 26,
+     "seed": 42103,
+     "served": [
+      61,
+      61,
+      61
+     ],
+     "sha256": "6ebaf46af05a77d549546d35a2369fff89ce8a7771fd2d136f6ac669ea6cff31",
+     "vacant": [
+      301,
+      301,
+      301
+     ],
+     "world": "6ddd072d4c3d79cd"
+    }
+   ]
+  },
+  "24": {
+   "matched": {
+    "comparisons": {
+     "B": {
+      "hour": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 3,
+       "plus": 0,
+       "upper": 0.0
+      },
+      "passes": false,
+      "service": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 3,
+       "plus": 0,
+       "upper": 0.0
+      },
+      "vacancy": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 3,
+       "plus": 0,
+       "upper": 0.0
+      }
+     },
+     "C": {
+      "hour": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 3,
+       "plus": 0,
+       "upper": 0.0
+      },
+      "passes": false,
+      "service": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 3,
+       "plus": 0,
+       "upper": 0.0
+      },
+      "vacancy": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 3,
+       "plus": 0,
+       "upper": 0.0
+      }
+     }
+    },
+    "pooled": {
+     "A": {
+      "desk_hour": null,
+      "hour": 315.785298,
+      "service": 0.0,
+      "turnover": null,
+      "vacancy": 12.0
+     },
+     "B": {
+      "desk_hour": null,
+      "hour": 315.785298,
+      "service": 0.0,
+      "turnover": null,
+      "vacancy": 12.0
+     },
+     "C": {
+      "desk_hour": null,
+      "hour": 315.785298,
+      "service": 0.0,
+      "turnover": null,
+      "vacancy": 12.0
+     }
+    },
+    "totals": {
+     "A": {
+      "budget": 92,
+      "completed": 0,
+      "demand": 1858,
+      "desk_costs": 15696000,
+      "desk_gross": 0,
+      "desk_minutes": 0,
+      "desk_net": 0,
+      "desks": 12,
+      "exit_people": 0,
+      "filled": 0,
+      "hires": 0,
+      "insolvent": 4,
+      "left_outside": 0,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 796320,
+      "net": 419110248,
+      "no_candidate": 132,
+      "off_hires": 0,
+      "off_lost": 0,
+      "off_served": 0,
+      "off_special": 0,
+      "ordinary": 27,
+      "receipts": 324,
+      "refused": 0,
+      "sales": 0,
+      "screen_hours": 0,
+      "screen_location": 1008,
+      "screen_mentor": 0,
+      "screen_price": 144,
+      "screen_skills": 0,
+      "seats": 25,
+      "separations": 0,
+      "served": 0,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 690,
+      "vacant": 300
+     },
+     "B": {
+      "budget": 102,
+      "completed": 0,
+      "demand": 1858,
+      "desk_costs": 15696000,
+      "desk_gross": 0,
+      "desk_minutes": 0,
+      "desk_net": 0,
+      "desks": 12,
+      "exit_people": 0,
+      "filled": 0,
+      "hires": 0,
+      "insolvent": 4,
+      "left_outside": 0,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 796320,
+      "net": 419110248,
+      "no_candidate": 122,
+      "off_hires": 0,
+      "off_lost": 0,
+      "off_served": 0,
+      "off_special": 0,
+      "ordinary": 27,
+      "receipts": 324,
+      "refused": 0,
+      "sales": 0,
+      "screen_hours": 0,
+      "screen_location": 932,
+      "screen_mentor": 0,
+      "screen_price": 128,
+      "screen_skills": 0,
+      "seats": 25,
+      "separations": 0,
+      "served": 0,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 690,
+      "vacant": 300
+     },
+     "C": {
+      "budget": 92,
+      "completed": 0,
+      "demand": 1858,
+      "desk_costs": 15696000,
+      "desk_gross": 0,
+      "desk_minutes": 0,
+      "desk_net": 0,
+      "desks": 12,
+      "exit_people": 0,
+      "filled": 0,
+      "hires": 0,
+      "insolvent": 4,
+      "left_outside": 0,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 796320,
+      "net": 419110248,
+      "no_candidate": 132,
+      "off_hires": 0,
+      "off_lost": 0,
+      "off_served": 0,
+      "off_special": 0,
+      "ordinary": 27,
+      "receipts": 324,
+      "refused": 0,
+      "sales": 0,
+      "screen_hours": 0,
+      "screen_location": 1008,
+      "screen_mentor": 0,
+      "screen_price": 144,
+      "screen_skills": 0,
+      "seats": 25,
+      "separations": 0,
+      "served": 0,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 690,
+      "vacant": 300
+     }
+    }
+   },
+   "native": {
+    "active": 17,
+    "applicants": 33,
+    "closed": 0,
+    "cross_city": 12,
+    "custom": 18,
+    "eligible": 70,
+    "events": 11655,
+    "external": 700789779,
+    "external_kop": 1818561559,
+    "external_pay": 375,
+    "failed": 0,
+    "hired": 20,
+    "layoff": 0,
+    "left": 6,
+    "living": 70,
+    "local": 0,
+    "named": 14,
+    "named_kop": 47692507,
+    "named_pay": 33,
+    "negative_close": 2,
+    "no_position_no_recent": 1,
+    "no_position_no_search_seen": 0,
+    "no_position_recent": 0,
+    "no_position_search_seen": 1,
+    "no_search_observed": 37,
+    "opened": 17,
+    "order_paid_people": 9,
+    "outside": 44,
+    "overlap": 21,
+    "overlap_switch": 0,
+    "overtime_minutes": 19200,
+    "overtime_net": 6964930,
+    "overtime_people": 24,
+    "owner": 17,
+    "owner_on_wage": 16,
+    "part_start": 6,
+    "part_time": 4,
+    "places_to_target": 25,
+    "potential_nonseekers": 65,
+    "quit": 7,
+    "residual_kop": 11,
+    "routine_local": 0,
+    "routine_pairs": 490,
+    "searches": 177,
+    "self_proxy": 5,
+    "settlement_count": 48,
+    "shifts": 3,
+    "shifts_start": 5,
+    "side_order": 8,
+    "transfer": 6,
+    "transfer_no_recent": 5,
+    "two_sources": 0,
+    "unemployed_label": 0,
+    "unknown": 1,
+    "with_local_shop": 46
+   },
+   "paths": {
+    "outside": {
+     "after": "shop_assistant",
+     "before": "shop_assistant",
+     "employer": null,
+     "events": [
+      [
+       "2019-01-05",
+       8,
+       "pay",
+       null,
+       1051292
+      ],
+      [
+       "2019-02-05",
+       8,
+       "pay",
+       null,
+       1054951
+      ],
+      [
+       "2019-03-05",
+       8,
+       "pay",
+       null,
+       1058256
+      ],
+      [
+       "2019-04-05",
+       8,
+       "pay",
+       null,
+       1061915
+      ],
+      [
+       "2019-05-05",
+       8,
+       "pay",
+       null,
+       1065456
+      ],
+      [
+       "2019-06-05",
+       8,
+       "pay",
+       null,
+       1235686
+      ]
+     ],
+     "resident": 8,
+     "seed": 42001
+    },
+    "owner_employee": {
+     "after": "employee",
+     "before": "entrepreneur",
+     "employer": 4,
+     "events": [
+      [
+       "2019-01-05",
+       13,
+       "pay",
+       null,
+       8368121
+      ],
+      [
+       "2019-02-05",
+       13,
+       "pay",
+       null,
+       9208260
+      ],
+      [
+       "2019-03-05",
+       13,
+       "pay",
+       null,
+       9237108
+      ],
+      [
+       "2019-04-05",
+       13,
+       "pay",
+       null,
+       9269046
+      ],
+      [
+       "2019-05-05",
+       13,
+       "pay",
+       null,
+       9299954
+      ],
+      [
+       "2019-05-15",
+       13,
+       "found",
+       5
+      ],
+      [
+       "2019-05-22",
+       13,
+       "quit"
+      ],
+      [
+       "2019-05-29",
+       13,
+       "hired",
+       4
+      ],
+      [
+       "2019-06-01",
+       13,
+       "pay",
+       4,
+       3127273
+      ]
+     ],
+     "resident": 13,
+     "seed": 42001
+    },
+    "stable": {
+     "after": "employee",
+     "before": "Преподаватель разговорного украинского",
+     "employer": 1,
+     "events": [
+      [
+       "2019-01-05",
+       4,
+       "pay",
+       null,
+       496249
+      ],
+      [
+       "2019-01-25",
+       4,
+       "hired",
+       1
+      ],
+      [
+       "2019-02-01",
+       4,
+       "pay",
+       1,
+       1566240
+      ],
+      [
+       "2019-03-01",
+       4,
+       "pay",
+       1,
+       1571149
+      ],
+      [
+       "2019-04-01",
+       4,
+       "pay",
+       1,
+       1576584
+      ],
+      [
+       "2019-05-01",
+       4,
+       "pay",
+       1,
+       1581844
+      ],
+      [
+       "2019-06-01",
+       4,
+       "pay",
+       1,
+       1587279
+      ]
+     ],
+     "resident": 4,
+     "seed": 42001
+    }
+   },
+   "restaurants": {
+    "1": {
+     "A": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 415,
+      "desk_costs": 2772000,
+      "desk_gross": 3300000,
+      "desk_minutes": 34200,
+      "desk_net": 2656500,
+      "desks": 3,
+      "exit_people": 0,
+      "filled": 12,
+      "hires": 1,
+      "insolvent": 0,
+      "left_outside": 1,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 799920,
+      "net": 420007068,
+      "no_candidate": 24,
+      "ordinary": 27,
+      "receipts": 324,
+      "refused": 0,
+      "sales": 5940000,
+      "screen_hours": 12,
+      "screen_location": 147,
+      "screen_mentor": 0,
+      "screen_price": 73,
+      "screen_skills": 25,
+      "seats": 3,
+      "separations": 0,
+      "served": 120,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 461,
+      "vacant": 24
+     },
+     "B": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 415,
+      "desk_costs": 2772000,
+      "desk_gross": 3300000,
+      "desk_minutes": 34200,
+      "desk_net": 2656500,
+      "desks": 3,
+      "exit_people": 0,
+      "filled": 12,
+      "hires": 1,
+      "insolvent": 0,
+      "left_outside": 1,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 799920,
+      "net": 420007068,
+      "no_candidate": 24,
+      "ordinary": 27,
+      "receipts": 324,
+      "refused": 0,
+      "sales": 5940000,
+      "screen_hours": 12,
+      "screen_location": 147,
+      "screen_mentor": 0,
+      "screen_price": 73,
+      "screen_skills": 25,
+      "seats": 3,
+      "separations": 0,
+      "served": 120,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 461,
+      "vacant": 24
+     },
+     "C": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 415,
+      "desk_costs": 2772000,
+      "desk_gross": 3300000,
+      "desk_minutes": 34200,
+      "desk_net": 2656500,
+      "desks": 3,
+      "exit_people": 0,
+      "filled": 12,
+      "hires": 1,
+      "insolvent": 0,
+      "left_outside": 1,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 799920,
+      "net": 420007068,
+      "no_candidate": 24,
+      "ordinary": 27,
+      "receipts": 324,
+      "refused": 0,
+      "sales": 5940000,
+      "screen_hours": 12,
+      "screen_location": 147,
+      "screen_mentor": 0,
+      "screen_price": 98,
+      "screen_skills": 0,
+      "seats": 3,
+      "separations": 0,
+      "served": 120,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 461,
+      "vacant": 24
+     }
+    },
+    "3": {
+     "A": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 1250,
+      "desk_costs": 5940000,
+      "desk_gross": 3300000,
+      "desk_minutes": 34200,
+      "desk_net": 2656500,
+      "desks": 9,
+      "exit_people": 0,
+      "filled": 12,
+      "hires": 1,
+      "insolvent": 0,
+      "left_outside": 1,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 799920,
+      "net": 420007068,
+      "no_candidate": 96,
+      "ordinary": 27,
+      "receipts": 324,
+      "refused": 0,
+      "sales": 5940000,
+      "screen_hours": 36,
+      "screen_location": 507,
+      "screen_mentor": 0,
+      "screen_price": 241,
+      "screen_skills": 97,
+      "seats": 9,
+      "separations": 0,
+      "served": 120,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 677,
+      "vacant": 96
+     },
+     "B": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 1250,
+      "desk_costs": 5940000,
+      "desk_gross": 3300000,
+      "desk_minutes": 34200,
+      "desk_net": 2656500,
+      "desks": 9,
+      "exit_people": 0,
+      "filled": 12,
+      "hires": 1,
+      "insolvent": 0,
+      "left_outside": 1,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 799920,
+      "net": 420007068,
+      "no_candidate": 96,
+      "ordinary": 27,
+      "receipts": 324,
+      "refused": 0,
+      "sales": 5940000,
+      "screen_hours": 36,
+      "screen_location": 507,
+      "screen_mentor": 0,
+      "screen_price": 241,
+      "screen_skills": 97,
+      "seats": 9,
+      "separations": 0,
+      "served": 120,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 677,
+      "vacant": 96
+     },
+     "C": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 1250,
+      "desk_costs": 5940000,
+      "desk_gross": 3300000,
+      "desk_minutes": 34200,
+      "desk_net": 2656500,
+      "desks": 9,
+      "exit_people": 0,
+      "filled": 12,
+      "hires": 1,
+      "insolvent": 0,
+      "left_outside": 1,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 799920,
+      "net": 420007068,
+      "no_candidate": 96,
+      "ordinary": 27,
+      "receipts": 324,
+      "refused": 0,
+      "sales": 5940000,
+      "screen_hours": 36,
+      "screen_location": 507,
+      "screen_mentor": 0,
+      "screen_price": 338,
+      "screen_skills": 0,
+      "seats": 9,
+      "separations": 0,
+      "served": 120,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 677,
+      "vacant": 96
+     }
+    }
+   },
+   "worlds": [
+    {
+     "demand": 1142,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      330.602398,
+      330.602398,
+      330.602398
+     ],
+     "insolvent": [
+      3,
+      3,
+      3
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 16,
+     "seed": 42001,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "766104c7653460a6652fdeb77ebe3d0cab06e4bcbb3a0caea6a06c1523606c60",
+     "vacant": [
+      192,
+      192,
+      192
+     ],
+     "world": "ea1f93d2c00b1c4a"
+    },
+    {
+     "demand": 267,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      335.349318,
+      335.349318,
+      335.349318
+     ],
+     "insolvent": [
+      1,
+      1,
+      1
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 4,
+     "seed": 42002,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "7c7a3ec8ac2d353ea4eb940acc176470c9734b604fd07b03a2f46bac0479bd27",
+     "vacant": [
+      48,
+      48,
+      48
+     ],
+     "world": "6a3fc905a3c5152e"
+    },
+    {
+     "demand": 449,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      287.044847,
+      287.044847,
+      287.044847
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 5,
+     "seed": 42003,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "466481fcec4587b9fb654969ac297486af9e19613072a95c24f0c2392f4535ea",
+     "vacant": [
+      60,
+      60,
+      60
+     ],
+     "world": "c861f62a76c3730c"
+    }
+   ]
+  }
+ },
+ "eval": {
+  "120": {
+   "matched": {
+    "comparisons": {
+     "B": {
+      "hour": {
+       "lower": -0.155261,
+       "mean": -0.065716,
+       "minus": 4,
+       "n": 12,
+       "plus": 2,
+       "upper": 0.000858
+      },
+      "passes": false,
+      "service": {
+       "lower": 0.334658,
+       "mean": 1.524214,
+       "minus": 0,
+       "n": 12,
+       "plus": 5,
+       "upper": 2.826008
+      },
+      "vacancy": {
+       "lower": -0.304276,
+       "mean": -0.161138,
+       "minus": 5,
+       "n": 12,
+       "plus": 0,
+       "upper": -0.038148
+      }
+     },
+     "C": {
+      "hour": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 12,
+       "plus": 0,
+       "upper": 0.0
+      },
+      "passes": false,
+      "service": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 12,
+       "plus": 0,
+       "upper": 0.0
+      },
+      "vacancy": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 12,
+       "plus": 0,
+       "upper": 0.0
+      }
+     }
+    },
+    "pooled": {
+     "A": {
+      "desk_hour": 53.799962,
+      "hour": 307.590476,
+      "service": 4.809094,
+      "turnover": 11.111111,
+      "vacancy": 11.601719
+     },
+     "B": {
+      "desk_hour": 62.062721,
+      "hour": 307.40741,
+      "service": 6.353833,
+      "turnover": 12.0,
+      "vacancy": 11.43553
+     },
+     "C": {
+      "desk_hour": 53.799962,
+      "hour": 307.590476,
+      "service": 4.809094,
+      "turnover": 11.111111,
+      "vacancy": 11.601719
+     }
+    },
+    "totals": {
+     "A": {
+      "budget": 817,
+      "completed": 0,
+      "demand": 27448,
+      "desk_costs": 289751100,
+      "desk_gross": 43725000,
+      "desk_minutes": 392550,
+      "desk_net": 35198625,
+      "desks": 172,
+      "exit_people": 2,
+      "filled": 139,
+      "hires": 18,
+      "insolvent": 11,
+      "left_outside": 16,
+      "lost": 1,
+      "lost_weeks": 4,
+      "mentoring": 0,
+      "minutes": 18107670,
+      "net": 9282911393,
+      "no_candidate": 3018,
+      "off_hires": 18,
+      "off_lost": 1,
+      "off_served": 1312,
+      "off_special": 0,
+      "ordinary": 610,
+      "receipts": 7335,
+      "refused": 28,
+      "sales": 75595500,
+      "screen_hours": 5945,
+      "screen_location": 135173,
+      "screen_mentor": 0,
+      "screen_price": 7602,
+      "screen_skills": 2249,
+      "seats": 349,
+      "separations": 2,
+      "served": 1320,
+      "special": 2,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 13966,
+      "vacant": 4049
+     },
+     "B": {
+      "budget": 1046,
+      "completed": 0,
+      "demand": 27448,
+      "desk_costs": 295475100,
+      "desk_gross": 71295000,
+      "desk_minutes": 554850,
+      "desk_net": 57392501,
+      "desks": 172,
+      "exit_people": 3,
+      "filled": 197,
+      "hires": 25,
+      "insolvent": 11,
+      "left_outside": 21,
+      "lost": 1,
+      "lost_weeks": 3,
+      "mentoring": 0,
+      "minutes": 18127170,
+      "net": 9287377312,
+      "no_candidate": 2735,
+      "off_hires": 25,
+      "off_lost": 1,
+      "off_served": 1728,
+      "off_special": 0,
+      "ordinary": 610,
+      "receipts": 7337,
+      "refused": 24,
+      "sales": 104215500,
+      "screen_hours": 5285,
+      "screen_location": 121758,
+      "screen_mentor": 0,
+      "screen_price": 6626,
+      "screen_skills": 1958,
+      "seats": 349,
+      "separations": 3,
+      "served": 1744,
+      "special": 2,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 13981,
+      "vacant": 3991
+     },
+     "C": {
+      "budget": 817,
+      "completed": 0,
+      "demand": 27448,
+      "desk_costs": 289751100,
+      "desk_gross": 43725000,
+      "desk_minutes": 392550,
+      "desk_net": 35198625,
+      "desks": 172,
+      "exit_people": 2,
+      "filled": 139,
+      "hires": 18,
+      "insolvent": 11,
+      "left_outside": 16,
+      "lost": 1,
+      "lost_weeks": 4,
+      "mentoring": 0,
+      "minutes": 18107670,
+      "net": 9282911393,
+      "no_candidate": 3018,
+      "off_hires": 18,
+      "off_lost": 1,
+      "off_served": 1312,
+      "off_special": 0,
+      "ordinary": 610,
+      "receipts": 7335,
+      "refused": 28,
+      "sales": 75595500,
+      "screen_hours": 5945,
+      "screen_location": 135173,
+      "screen_mentor": 0,
+      "screen_price": 9135,
+      "screen_skills": 714,
+      "seats": 349,
+      "separations": 2,
+      "served": 1320,
+      "special": 2,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 13966,
+      "vacant": 4049
+     }
+    }
+   },
+   "native": {
+    "active": 270,
+    "applicants": 683,
+    "closed": 29,
+    "cross_city": 186,
+    "custom": 319,
+    "eligible": 1419,
+    "events": 241069,
+    "external": 18892551700,
+    "external_kop": 40575120690,
+    "external_pay": 7683,
+    "failed": 8,
+    "hired": 393,
+    "layoff": 40,
+    "left": 137,
+    "living": 1431,
+    "local": 805155,
+    "named": 216,
+    "named_kop": 788801352,
+    "named_pay": 646,
+    "negative_close": 28,
+    "no_position_no_recent": 26,
+    "no_position_no_search_seen": 9,
+    "no_position_recent": 7,
+    "no_position_search_seen": 24,
+    "no_search_observed": 736,
+    "opened": 299,
+    "order_paid_people": 275,
+    "outside": 896,
+    "overlap": 427,
+    "overlap_switch": 3,
+    "overtime_minutes": 544620,
+    "overtime_net": 143441896,
+    "overtime_people": 567,
+    "owner": 270,
+    "owner_on_wage": 238,
+    "part_start": 83,
+    "part_time": 58,
+    "places_to_target": 349,
+    "potential_nonseekers": 1247,
+    "quit": 59,
+    "residual_kop": 236,
+    "routine_local": 101,
+    "routine_pairs": 9940,
+    "searches": 4596,
+    "self_proxy": 75,
+    "settlement_count": 916,
+    "shifts": 67,
+    "shifts_start": 74,
+    "side_order": 228,
+    "transfer": 209,
+    "transfer_no_recent": 181,
+    "two_sources": 3,
+    "unemployed_label": 0,
+    "unknown": 35,
+    "with_local_shop": 1327
+   },
+   "paths": {
+    "closed": {
+     "after": null,
+     "before": "Администратор ночной смены",
+     "employer": null,
+     "events": [
+      [
+       "2019-01-05",
+       41,
+       "pay",
+       null,
+       2555421
+      ],
+      [
+       "2019-01-12",
+       41,
+       "quit"
+      ],
+      [
+       "2019-01-26",
+       41,
+       "hired",
+       1
+      ],
+      [
+       "2019-02-01",
+       41,
+       "pay",
+       1,
+       861729
+      ],
+      [
+       "2019-03-01",
+       41,
+       "pay",
+       1,
+       864430
+      ],
+      [
+       "2019-04-01",
+       41,
+       "pay",
+       1,
+       867420
+      ],
+      [
+       "2019-05-01",
+       41,
+       "pay",
+       1,
+       870314
+      ],
+      [
+       "2019-05-01",
+       41,
+       "laid_off",
+       1
+      ]
+     ],
+     "resident": 41,
+     "seed": 43101
+    },
+    "outside": {
+     "after": "Сборщик выставочных стендов",
+     "before": "Сборщик выставочных стендов",
+     "employer": null,
+     "events": [
+      [
+       "2019-01-05",
+       1,
+       "pay",
+       null,
+       851879
+      ],
+      [
+       "2019-02-05",
+       1,
+       "pay",
+       null,
+       854844
+      ],
+      [
+       "2019-03-05",
+       1,
+       "pay",
+       null,
+       857522
+      ],
+      [
+       "2019-04-05",
+       1,
+       "pay",
+       null,
+       860487
+      ],
+      [
+       "2019-05-05",
+       1,
+       "pay",
+       null,
+       863356
+      ],
+      [
+       "2019-06-05",
+       1,
+       "pay",
+       null,
+       866321
+      ]
+     ],
+     "resident": 1,
+     "seed": 43101
+    },
+    "owner_employee": {
+     "after": "employee",
+     "before": "Администратор студии танца",
+     "employer": 15,
+     "events": [
+      [
+       "2019-01-05",
+       90,
+       "pay",
+       null,
+       10730550
+      ],
+      [
+       "2019-01-14",
+       90,
+       "quit"
+      ],
+      [
+       "2019-02-04",
+       90,
+       "hired",
+       6
+      ],
+      [
+       "2019-03-01",
+       90,
+       "pay",
+       6,
+       684151
+      ],
+      [
+       "2019-03-01",
+       90,
+       "laid_off",
+       6
+      ],
+      [
+       "2019-03-11",
+       90,
+       "found",
+       16
+      ],
+      [
+       "2019-04-08",
+       90,
+       "hired",
+       15
+      ],
+      [
+       "2019-05-01",
+       90,
+       "pay",
+       15,
+       1065939
+      ],
+      [
+       "2019-06-01",
+       90,
+       "pay",
+       15,
+       1069601
+      ]
+     ],
+     "resident": 90,
+     "seed": 43103
+    },
+    "stable": {
+     "after": "employee",
+     "before": "pensioner",
+     "employer": 9,
+     "events": [
+      [
+       "2019-01-05",
+       19,
+       "pay",
+       null,
+       305021
+      ],
+      [
+       "2019-02-05",
+       19,
+       "pay",
+       null,
+       306083
+      ],
+      [
+       "2019-03-01",
+       19,
+       "hired",
+       9
+      ],
+      [
+       "2019-04-01",
+       19,
+       "pay",
+       9,
+       1737193
+      ],
+      [
+       "2019-05-01",
+       19,
+       "pay",
+       9,
+       1742988
+      ],
+      [
+       "2019-06-01",
+       19,
+       "pay",
+       9,
+       1748977
+      ]
+     ],
+     "resident": 19,
+     "seed": 43101
+    },
+    "two_sources": {
+     "after": "freelancer",
+     "before": "office_worker",
+     "employer": null,
+     "events": [
+      [
+       "2019-01-05",
+       6,
+       "pay",
+       null,
+       487676
+      ],
+      [
+       "2019-02-05",
+       6,
+       "pay",
+       null,
+       489373
+      ],
+      [
+       "2019-03-01",
+       6,
+       "hired",
+       5
+      ],
+      [
+       "2019-04-01",
+       6,
+       "pay",
+       5,
+       846113
+      ],
+      [
+       "2019-05-01",
+       6,
+       "pay",
+       5,
+       848935
+      ],
+      [
+       "2019-05-01",
+       6,
+       "set_job",
+       "freelancer"
+      ],
+      [
+       "2019-05-01",
+       6,
+       "left",
+       5
+      ],
+      [
+       "2019-05-05",
+       6,
+       "pay",
+       null,
+       1358949
+      ],
+      [
+       "2019-06-05",
+       6,
+       "pay",
+       null,
+       1363616
+      ]
+     ],
+     "resident": 6,
+     "seed": 43101
+    }
+   },
+   "restaurants": {
+    "1": {
+     "A": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 1658,
+      "desk_costs": 18513000,
+      "desk_gross": 33825000,
+      "desk_minutes": 350550,
+      "desk_net": 27229125,
+      "desks": 12,
+      "exit_people": 1,
+      "filled": 123,
+      "hires": 11,
+      "insolvent": 0,
+      "left_outside": 11,
+      "lost": 1,
+      "lost_weeks": 1,
+      "mentoring": 0,
+      "minutes": 18066750,
+      "net": 9277717463,
+      "no_candidate": 14,
+      "ordinary": 610,
+      "receipts": 7319,
+      "refused": 7,
+      "sales": 60885000,
+      "screen_hours": 261,
+      "screen_location": 1032,
+      "screen_mentor": 0,
+      "screen_price": 215,
+      "screen_skills": 111,
+      "seats": 12,
+      "separations": 1,
+      "served": 1230,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 8384,
+      "vacant": 21
+     },
+     "B": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 1658,
+      "desk_costs": 18909000,
+      "desk_gross": 36575000,
+      "desk_minutes": 360150,
+      "desk_net": 29442883,
+      "desks": 12,
+      "exit_people": 1,
+      "filled": 127,
+      "hires": 12,
+      "insolvent": 0,
+      "left_outside": 12,
+      "lost": 1,
+      "lost_weeks": 1,
+      "mentoring": 0,
+      "minutes": 18066150,
+      "net": 9278538997,
+      "no_candidate": 7,
+      "ordinary": 610,
+      "receipts": 7319,
+      "refused": 10,
+      "sales": 62865000,
+      "screen_hours": 223,
+      "screen_location": 938,
+      "screen_mentor": 0,
+      "screen_price": 189,
+      "screen_skills": 97,
+      "seats": 12,
+      "separations": 1,
+      "served": 1270,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 8386,
+      "vacant": 17
+     },
+     "C": {
+      "budget": 0,
+      "completed": 1,
+      "demand": 1658,
+      "desk_costs": 18651600,
+      "desk_gross": 34375000,
+      "desk_minutes": 356250,
+      "desk_net": 27671875,
+      "desks": 12,
+      "exit_people": 1,
+      "filled": 125,
+      "hires": 11,
+      "insolvent": 0,
+      "left_outside": 11,
+      "lost": 1,
+      "lost_weeks": 1,
+      "mentoring": 68750,
+      "minutes": 18067350,
+      "net": 9277634863,
+      "no_candidate": 12,
+      "ordinary": 610,
+      "receipts": 7319,
+      "refused": 7,
+      "sales": 61578000,
+      "screen_hours": 239,
+      "screen_location": 966,
+      "screen_mentor": 0,
+      "screen_price": 289,
+      "screen_skills": 14,
+      "seats": 12,
+      "separations": 1,
+      "served": 1244,
+      "special": 0,
+      "trained": 1,
+      "trainee_minutes": 720,
+      "transactions": 8386,
+      "vacant": 19
+     }
+    },
+    "3": {
+     "A": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 4980,
+      "desk_costs": 46134000,
+      "desk_gross": 75350000,
+      "desk_minutes": 774000,
+      "desk_net": 60656750,
+      "desks": 36,
+      "exit_people": 3,
+      "filled": 274,
+      "hires": 28,
+      "insolvent": 0,
+      "left_outside": 25,
+      "lost": 1,
+      "lost_weeks": 5,
+      "mentoring": 0,
+      "minutes": 18124470,
+      "net": 9290718862,
+      "no_candidate": 134,
+      "ordinary": 610,
+      "receipts": 7327,
+      "refused": 24,
+      "sales": 135630000,
+      "screen_hours": 1417,
+      "screen_location": 5911,
+      "screen_mentor": 0,
+      "screen_price": 1234,
+      "screen_skills": 661,
+      "seats": 36,
+      "separations": 3,
+      "served": 2740,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 9289,
+      "vacant": 158
+     },
+     "B": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 4980,
+      "desk_costs": 52965000,
+      "desk_gross": 100100000,
+      "desk_minutes": 955950,
+      "desk_net": 80580539,
+      "desks": 36,
+      "exit_people": 3,
+      "filled": 343,
+      "hires": 37,
+      "insolvent": 0,
+      "left_outside": 35,
+      "lost": 2,
+      "lost_weeks": 12,
+      "mentoring": 0,
+      "minutes": 18112620,
+      "net": 9293608437,
+      "no_candidate": 60,
+      "ordinary": 610,
+      "receipts": 7320,
+      "refused": 29,
+      "sales": 169785000,
+      "screen_hours": 933,
+      "screen_location": 4108,
+      "screen_mentor": 0,
+      "screen_price": 714,
+      "screen_skills": 441,
+      "seats": 36,
+      "separations": 3,
+      "served": 3430,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 9301,
+      "vacant": 89
+     },
+     "C": {
+      "budget": 0,
+      "completed": 4,
+      "demand": 4980,
+      "desk_costs": 49064400,
+      "desk_gross": 84150000,
+      "desk_minutes": 861000,
+      "desk_net": 67740750,
+      "desks": 36,
+      "exit_people": 4,
+      "filled": 306,
+      "hires": 33,
+      "insolvent": 0,
+      "left_outside": 30,
+      "lost": 2,
+      "lost_weeks": 12,
+      "mentoring": 275000,
+      "minutes": 18112200,
+      "net": 9291432308,
+      "no_candidate": 98,
+      "ordinary": 610,
+      "receipts": 7320,
+      "refused": 28,
+      "sales": 150282000,
+      "screen_hours": 1174,
+      "screen_location": 5100,
+      "screen_mentor": 0,
+      "screen_price": 1509,
+      "screen_skills": 75,
+      "seats": 36,
+      "separations": 4,
+      "served": 3036,
+      "special": 0,
+      "trained": 4,
+      "trainee_minutes": 2880,
+      "transactions": 9301,
+      "vacant": 126
+     }
+    }
+   },
+   "worlds": [
+    {
+     "demand": 3945,
+     "hires": [
+      3,
+      4,
+      3
+     ],
+     "hour": [
+      284.995454,
+      284.594314,
+      284.995454
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 50,
+     "seed": 43101,
+     "served": [
+      230,
+      248,
+      230
+     ],
+     "sha256": "f19799a27cb607a38007ebb96a47b0d914ee2c2996ddb2634b533b39f3a8d5ba",
+     "vacant": [
+      577,
+      573,
+      577
+     ],
+     "world": "f272f625c4aad759"
+    },
+    {
+     "demand": 1404,
+     "hires": [
+      3,
+      4,
+      3
+     ],
+     "hour": [
+      330.895682,
+      330.727212,
+      330.895682
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 20,
+     "seed": 43102,
+     "served": [
+      203,
+      281,
+      203
+     ],
+     "sha256": "06607d0d26fef5d985c82b027dba67cd0ce2f197d19aa2d541465da36dc3e44f",
+     "vacant": [
+      218,
+      209,
+      218
+     ],
+     "world": "469982adbffe8d7a"
+    },
+    {
+     "demand": 420,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      351.255812,
+      351.255812,
+      351.255812
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 6,
+     "seed": 43103,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "804a909acf730cf19cf991541c96d47b495927eff60604d7a0ff51b756f189ec",
+     "vacant": [
+      72,
+      72,
+      72
+     ],
+     "world": "59e3b0bba0e62765"
+    },
+    {
+     "demand": 2904,
+     "hires": [
+      3,
+      3,
+      3
+     ],
+     "hour": [
+      333.57139,
+      333.841979,
+      333.57139
+     ],
+     "insolvent": [
+      1,
+      1,
+      1
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 35,
+     "seed": 43104,
+     "served": [
+      269,
+      269,
+      269
+     ],
+     "sha256": "e37fe6eae2363fb828f6860c53e6f6f88ee3723d427d37697ddabe8e65fb261f",
+     "vacant": [
+      393,
+      393,
+      393
+     ],
+     "world": "081e408079f2d093"
+    },
+    {
+     "demand": 232,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      316.408699,
+      316.408699,
+      316.408699
+     ],
+     "insolvent": [
+      2,
+      2,
+      2
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 3,
+     "seed": 43105,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "e7af0143697c12618c646aa916f9dc6fecfef666e0165412bbf4bded902f7a01",
+     "vacant": [
+      36,
+      36,
+      36
+     ],
+     "world": "24de4e1c8cc7c3f4"
+    },
+    {
+     "demand": 2255,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      198.712779,
+      198.712779,
+      198.712779
+     ],
+     "insolvent": [
+      2,
+      2,
+      2
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 29,
+     "seed": 43106,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "778605cbee9db0e867a5fb1a355a71cd8a6ae1ee58bbc28a1f84bce13ac40385",
+     "vacant": [
+      348,
+      348,
+      348
+     ],
+     "world": "39602290fd7b1898"
+    },
+    {
+     "demand": 3294,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      278.95593,
+      278.95593,
+      278.95593
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 40,
+     "seed": 43107,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "52e20ac79be151ce988abb34f34ec1da4503701c5064d498250127f0972e6686",
+     "vacant": [
+      480,
+      480,
+      480
+     ],
+     "world": "ff3852a4e26b062a"
+    },
+    {
+     "demand": 3530,
+     "hires": [
+      3,
+      5,
+      3
+     ],
+     "hour": [
+      353.140393,
+      352.445276,
+      353.140393
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 45,
+     "seed": 43108,
+     "served": [
+      206,
+      324,
+      206
+     ],
+     "sha256": "a4c146f7705e685e32e34174358c85961a9b78506325a24192092e7d03cf55bd",
+     "vacant": [
+      517,
+      500,
+      517
+     ],
+     "world": "587053067d074464"
+    },
+    {
+     "demand": 1302,
+     "hires": [
+      1,
+      2,
+      1
+     ],
+     "hour": [
+      205.579312,
+      205.611181,
+      205.579312
+     ],
+     "insolvent": [
+      1,
+      1,
+      1
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 17,
+     "seed": 43109,
+     "served": [
+      80,
+      150,
+      80
+     ],
+     "sha256": "b19fcef2958a23c5012fc87f43c81f8e6866b10bb021c7b28e9c6cbfac665aaa",
+     "vacant": [
+      196,
+      184,
+      196
+     ],
+     "world": "d5f0970535969056"
+    },
+    {
+     "demand": 3933,
+     "hires": [
+      3,
+      5,
+      3
+     ],
+     "hour": [
+      424.781237,
+      422.671303,
+      424.781237
+     ],
+     "insolvent": [
+      1,
+      1,
+      1
+     ],
+     "lost": [
+      1,
+      1,
+      1
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 50,
+     "seed": 43110,
+     "served": [
+      134,
+      274,
+      134
+     ],
+     "sha256": "be42433247431db12cf94f6411e17020508daabb9f751a63b5a93da0180be693",
+     "vacant": [
+      587,
+      571,
+      587
+     ],
+     "world": "c20ffa03317181ee"
+    },
+    {
+     "demand": 1630,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      293.029442,
+      293.029442,
+      293.029442
+     ],
+     "insolvent": [
+      2,
+      2,
+      2
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 23,
+     "seed": 43111,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "50f342bf1cdb80e2ec10240715fd13dac34699e9ef1fe8e5a21e2446ff81bd06",
+     "vacant": [
+      276,
+      276,
+      276
+     ],
+     "world": "96b14d0362d7eb69"
+    },
+    {
+     "demand": 2599,
+     "hires": [
+      2,
+      2,
+      2
+     ],
+     "hour": [
+      341.288999,
+      341.288999,
+      341.288999
+     ],
+     "insolvent": [
+      2,
+      2,
+      2
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 31,
+     "seed": 43112,
+     "served": [
+      198,
+      198,
+      198
+     ],
+     "sha256": "255cc52e6e59de4915fb3dadc75a1ff17fe0644bd50bba081894f59d2576a211",
+     "vacant": [
+      349,
+      349,
+      349
+     ],
+     "world": "195b2fe88fda95ce"
+    }
+   ]
+  },
+  "24": {
+   "matched": {
+    "comparisons": {
+     "B": {
+      "hour": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 12,
+       "plus": 0,
+       "upper": 0.0
+      },
+      "passes": false,
+      "service": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 10,
+       "plus": 0,
+       "upper": 0.0
+      },
+      "vacancy": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 10,
+       "plus": 0,
+       "upper": 0.0
+      }
+     },
+     "C": {
+      "hour": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 12,
+       "plus": 0,
+       "upper": 0.0
+      },
+      "passes": false,
+      "service": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 10,
+       "plus": 0,
+       "upper": 0.0
+      },
+      "vacancy": {
+       "lower": 0.0,
+       "mean": 0.0,
+       "minus": 0,
+       "n": 10,
+       "plus": 0,
+       "upper": 0.0
+      }
+     }
+    },
+    "pooled": {
+     "A": {
+      "desk_hour": null,
+      "hour": 340.746059,
+      "service": 0.0,
+      "turnover": null,
+      "vacancy": 12.0
+     },
+     "B": {
+      "desk_hour": null,
+      "hour": 340.746059,
+      "service": 0.0,
+      "turnover": null,
+      "vacancy": 12.0
+     },
+     "C": {
+      "desk_hour": null,
+      "hour": 340.746059,
+      "service": 0.0,
+      "turnover": null,
+      "vacancy": 12.0
+     }
+    },
+    "totals": {
+     "A": {
+      "budget": 196,
+      "completed": 0,
+      "demand": 5854,
+      "desk_costs": 58848000,
+      "desk_gross": 0,
+      "desk_minutes": 0,
+      "desk_net": 0,
+      "desks": 40,
+      "exit_people": 0,
+      "filled": 0,
+      "hires": 0,
+      "insolvent": 2,
+      "left_outside": 0,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 3047040,
+      "net": 1730444784,
+      "no_candidate": 636,
+      "off_hires": 0,
+      "off_lost": 0,
+      "off_served": 0,
+      "off_special": 0,
+      "ordinary": 105,
+      "receipts": 1260,
+      "refused": 0,
+      "sales": 0,
+      "screen_hours": 180,
+      "screen_location": 5328,
+      "screen_mentor": 0,
+      "screen_price": 384,
+      "screen_skills": 24,
+      "seats": 74,
+      "separations": 0,
+      "served": 0,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 2763,
+      "vacant": 888
+     },
+     "B": {
+      "budget": 249,
+      "completed": 0,
+      "demand": 5854,
+      "desk_costs": 58848000,
+      "desk_gross": 0,
+      "desk_minutes": 0,
+      "desk_net": 0,
+      "desks": 40,
+      "exit_people": 0,
+      "filled": 0,
+      "hires": 0,
+      "insolvent": 2,
+      "left_outside": 0,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 3047040,
+      "net": 1730444784,
+      "no_candidate": 583,
+      "off_hires": 0,
+      "off_lost": 0,
+      "off_served": 0,
+      "off_special": 0,
+      "ordinary": 105,
+      "receipts": 1260,
+      "refused": 0,
+      "sales": 0,
+      "screen_hours": 140,
+      "screen_location": 4972,
+      "screen_mentor": 0,
+      "screen_price": 372,
+      "screen_skills": 24,
+      "seats": 74,
+      "separations": 0,
+      "served": 0,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 2763,
+      "vacant": 888
+     },
+     "C": {
+      "budget": 196,
+      "completed": 0,
+      "demand": 5854,
+      "desk_costs": 58848000,
+      "desk_gross": 0,
+      "desk_minutes": 0,
+      "desk_net": 0,
+      "desks": 40,
+      "exit_people": 0,
+      "filled": 0,
+      "hires": 0,
+      "insolvent": 2,
+      "left_outside": 0,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 3047040,
+      "net": 1730444784,
+      "no_candidate": 636,
+      "off_hires": 0,
+      "off_lost": 0,
+      "off_served": 0,
+      "off_special": 0,
+      "ordinary": 105,
+      "receipts": 1260,
+      "refused": 0,
+      "sales": 0,
+      "screen_hours": 180,
+      "screen_location": 5328,
+      "screen_mentor": 0,
+      "screen_price": 408,
+      "screen_skills": 0,
+      "seats": 74,
+      "separations": 0,
+      "served": 0,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 2763,
+      "vacant": 888
+     }
+    }
+   },
+   "native": {
+    "active": 61,
+    "applicants": 151,
+    "closed": 9,
+    "cross_city": 34,
+    "custom": 64,
+    "eligible": 284,
+    "events": 47461,
+    "external": 4085467213,
+    "external_kop": 9097140620,
+    "external_pay": 1510,
+    "failed": 1,
+    "hired": 86,
+    "layoff": 5,
+    "left": 35,
+    "living": 287,
+    "local": 18812,
+    "named": 46,
+    "named_kop": 166697966,
+    "named_pay": 136,
+    "negative_close": 3,
+    "no_position_no_recent": 8,
+    "no_position_no_search_seen": 6,
+    "no_position_recent": 2,
+    "no_position_search_seen": 4,
+    "no_search_observed": 133,
+    "opened": 70,
+    "order_paid_people": 39,
+    "outside": 164,
+    "overlap": 74,
+    "overlap_switch": 1,
+    "overtime_minutes": 115020,
+    "overtime_net": 39068342,
+    "overtime_people": 138,
+    "owner": 61,
+    "owner_on_wage": 49,
+    "part_start": 14,
+    "part_time": 14,
+    "places_to_target": 74,
+    "potential_nonseekers": 255,
+    "quit": 25,
+    "residual_kop": 49,
+    "routine_local": 8,
+    "routine_pairs": 2002,
+    "searches": 917,
+    "self_proxy": 20,
+    "settlement_count": 199,
+    "shifts": 11,
+    "shifts_start": 12,
+    "side_order": 29,
+    "transfer": 45,
+    "transfer_no_recent": 41,
+    "two_sources": 1,
+    "unemployed_label": 0,
+    "unknown": 12,
+    "with_local_shop": 155
+   },
+   "paths": {
+    "closed": {
+     "after": "employee",
+     "before": "student",
+     "employer": 2,
+     "events": [
+      [
+       "2019-01-05",
+       2,
+       "pay",
+       null,
+       80318
+      ],
+      [
+       "2019-02-01",
+       2,
+       "hired",
+       2
+      ],
+      [
+       "2019-02-12",
+       2,
+       "left",
+       2
+      ],
+      [
+       "2019-02-12",
+       2,
+       "hired",
+       3
+      ],
+      [
+       "2019-03-01",
+       2,
+       "pay",
+       3,
+       1178036
+      ],
+      [
+       "2019-04-01",
+       2,
+       "pay",
+       3,
+       1182111
+      ],
+      [
+       "2019-05-01",
+       2,
+       "pay",
+       3,
+       1186055
+      ],
+      [
+       "2019-05-01",
+       2,
+       "laid_off",
+       3
+      ],
+      [
+       "2019-05-01",
+       2,
+       "hired",
+       2
+      ],
+      [
+       "2019-06-01",
+       2,
+       "pay",
+       2,
+       1022126
+      ]
+     ],
+     "resident": 2,
+     "seed": 43006
+    },
+    "outside": {
+     "after": "driver",
+     "before": "driver",
+     "employer": null,
+     "events": [
+      [
+       "2019-01-05",
+       2,
+       "pay",
+       null,
+       10530132
+      ],
+      [
+       "2019-02-05",
+       2,
+       "pay",
+       null,
+       10566782
+      ],
+      [
+       "2019-03-05",
+       2,
+       "pay",
+       null,
+       10599885
+      ],
+      [
+       "2019-04-05",
+       2,
+       "pay",
+       null,
+       10636535
+      ],
+      [
+       "2019-05-05",
+       2,
+       "pay",
+       null,
+       10672003
+      ],
+      [
+       "2019-06-05",
+       2,
+       "pay",
+       null,
+       10708653
+      ]
+     ],
+     "resident": 2,
+     "seed": 43001
+    },
+    "owner_employee": {
+     "after": "employee",
+     "before": "sales_manager",
+     "employer": 4,
+     "events": [
+      [
+       "2019-01-05",
+       16,
+       "pay",
+       null,
+       36788339
+      ],
+      [
+       "2019-01-06",
+       16,
+       "found",
+       2
+      ],
+      [
+       "2019-02-05",
+       16,
+       "pay",
+       null,
+       36916381
+      ],
+      [
+       "2019-03-05",
+       16,
+       "pay",
+       null,
+       37032031
+      ],
+      [
+       "2019-04-05",
+       16,
+       "pay",
+       null,
+       37160073
+      ],
+      [
+       "2019-05-05",
+       16,
+       "pay",
+       null,
+       37283984
+      ],
+      [
+       "2019-05-05",
+       16,
+       "quit"
+      ],
+      [
+       "2019-05-19",
+       16,
+       "hired",
+       4
+      ],
+      [
+       "2019-06-01",
+       16,
+       "pay",
+       4,
+       948031
+      ]
+     ],
+     "resident": 16,
+     "seed": 43004
+    },
+    "stable": {
+     "after": "employee",
+     "before": "Менеджер музейных выставок",
+     "employer": 2,
+     "events": [
+      [
+       "2019-01-05",
+       24,
+       "pay",
+       null,
+       297487
+      ],
+      [
+       "2019-02-05",
+       24,
+       "pay",
+       null,
+       298522
+      ],
+      [
+       "2019-02-23",
+       24,
+       "hired",
+       2
+      ],
+      [
+       "2019-03-01",
+       24,
+       "pay",
+       2,
+       780918
+      ],
+      [
+       "2019-04-01",
+       24,
+       "pay",
+       2,
+       783620
+      ],
+      [
+       "2019-05-01",
+       24,
+       "pay",
+       2,
+       786234
+      ],
+      [
+       "2019-06-01",
+       24,
+       "pay",
+       2,
+       788935
+      ]
+     ],
+     "resident": 24,
+     "seed": 43002
+    },
+    "two_sources": {
+     "after": "cleaner",
+     "before": "unemployed",
+     "employer": null,
+     "events": [
+      [
+       "2019-01-18",
+       14,
+       "hired",
+       1
+      ],
+      [
+       "2019-02-01",
+       14,
+       "pay",
+       1,
+       1301070
+      ],
+      [
+       "2019-02-01",
+       14,
+       "set_job",
+       "cleaner"
+      ],
+      [
+       "2019-02-01",
+       14,
+       "left",
+       1
+      ],
+      [
+       "2019-02-05",
+       14,
+       "pay",
+       null,
+       2082722
+      ],
+      [
+       "2019-03-05",
+       14,
+       "pay",
+       null,
+       2089246
+      ],
+      [
+       "2019-04-05",
+       14,
+       "pay",
+       null,
+       2096470
+      ],
+      [
+       "2019-05-05",
+       14,
+       "pay",
+       null,
+       2103461
+      ],
+      [
+       "2019-06-05",
+       14,
+       "pay",
+       null,
+       2110685
+      ]
+     ],
+     "resident": 14,
+     "seed": 43011
+    }
+   },
+   "restaurants": {
+    "1": {
+     "A": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 1662,
+      "desk_costs": 10989000,
+      "desk_gross": 12925000,
+      "desk_minutes": 133950,
+      "desk_net": 10404625,
+      "desks": 12,
+      "exit_people": 0,
+      "filled": 47,
+      "hires": 4,
+      "insolvent": 0,
+      "left_outside": 4,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 3062220,
+      "net": 1733725012,
+      "no_candidate": 93,
+      "ordinary": 105,
+      "receipts": 1260,
+      "refused": 4,
+      "sales": 23265000,
+      "screen_hours": 45,
+      "screen_location": 579,
+      "screen_mentor": 0,
+      "screen_price": 124,
+      "screen_skills": 28,
+      "seats": 12,
+      "separations": 0,
+      "served": 470,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 1805,
+      "vacant": 97
+     },
+     "B": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 1662,
+      "desk_costs": 11583000,
+      "desk_gross": 15070000,
+      "desk_minutes": 150450,
+      "desk_net": 12131353,
+      "desks": 12,
+      "exit_people": 0,
+      "filled": 53,
+      "hires": 7,
+      "insolvent": 0,
+      "left_outside": 7,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 3063420,
+      "net": 1734222294,
+      "no_candidate": 79,
+      "ordinary": 105,
+      "receipts": 1260,
+      "refused": 12,
+      "sales": 26235000,
+      "screen_hours": 44,
+      "screen_location": 563,
+      "screen_mentor": 0,
+      "screen_price": 88,
+      "screen_skills": 27,
+      "seats": 12,
+      "separations": 0,
+      "served": 530,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 1811,
+      "vacant": 91
+     },
+     "C": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 1662,
+      "desk_costs": 10989000,
+      "desk_gross": 12925000,
+      "desk_minutes": 133950,
+      "desk_net": 10404625,
+      "desks": 12,
+      "exit_people": 0,
+      "filled": 47,
+      "hires": 4,
+      "insolvent": 0,
+      "left_outside": 4,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 3062220,
+      "net": 1733725012,
+      "no_candidate": 93,
+      "ordinary": 105,
+      "receipts": 1260,
+      "refused": 4,
+      "sales": 23265000,
+      "screen_hours": 45,
+      "screen_location": 579,
+      "screen_mentor": 0,
+      "screen_price": 127,
+      "screen_skills": 24,
+      "seats": 12,
+      "separations": 0,
+      "served": 470,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 1805,
+      "vacant": 97
+     }
+    },
+    "3": {
+     "A": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 4972,
+      "desk_costs": 26631000,
+      "desk_gross": 21175000,
+      "desk_minutes": 219450,
+      "desk_net": 17045875,
+      "desks": 36,
+      "exit_people": 0,
+      "filled": 77,
+      "hires": 7,
+      "insolvent": 0,
+      "left_outside": 7,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 3071130,
+      "net": 1736897013,
+      "no_candidate": 348,
+      "ordinary": 105,
+      "receipts": 1260,
+      "refused": 7,
+      "sales": 38115000,
+      "screen_hours": 293,
+      "screen_location": 2060,
+      "screen_mentor": 0,
+      "screen_price": 454,
+      "screen_skills": 129,
+      "seats": 36,
+      "separations": 0,
+      "served": 770,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 2675,
+      "vacant": 355
+     },
+     "B": {
+      "budget": 0,
+      "completed": 0,
+      "demand": 4972,
+      "desk_costs": 30096000,
+      "desk_gross": 32917500,
+      "desk_minutes": 316500,
+      "desk_net": 26498610,
+      "desks": 36,
+      "exit_people": 0,
+      "filled": 112,
+      "hires": 12,
+      "insolvent": 0,
+      "left_outside": 12,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 0,
+      "minutes": 3079380,
+      "net": 1739081665,
+      "no_candidate": 305,
+      "ordinary": 105,
+      "receipts": 1260,
+      "refused": 15,
+      "sales": 55440000,
+      "screen_hours": 258,
+      "screen_location": 1884,
+      "screen_mentor": 0,
+      "screen_price": 322,
+      "screen_skills": 121,
+      "seats": 36,
+      "separations": 0,
+      "served": 1120,
+      "special": 0,
+      "trained": 0,
+      "trainee_minutes": 0,
+      "transactions": 2685,
+      "vacant": 320
+     },
+     "C": {
+      "budget": 0,
+      "completed": 1,
+      "demand": 4972,
+      "desk_costs": 26967600,
+      "desk_gross": 22275000,
+      "desk_minutes": 230850,
+      "desk_net": 17931375,
+      "desks": 36,
+      "exit_people": 0,
+      "filled": 81,
+      "hires": 8,
+      "insolvent": 0,
+      "left_outside": 8,
+      "lost": 0,
+      "lost_weeks": 0,
+      "mentoring": 68750,
+      "minutes": 3072330,
+      "net": 1737078833,
+      "no_candidate": 340,
+      "ordinary": 105,
+      "receipts": 1260,
+      "refused": 11,
+      "sales": 39798000,
+      "screen_hours": 284,
+      "screen_location": 2045,
+      "screen_mentor": 0,
+      "screen_price": 483,
+      "screen_skills": 72,
+      "seats": 36,
+      "separations": 0,
+      "served": 804,
+      "special": 0,
+      "trained": 1,
+      "trainee_minutes": 720,
+      "transactions": 2679,
+      "vacant": 351
+     }
+    }
+   },
+   "worlds": [
+    {
+     "demand": 464,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      417.256213,
+      417.256213,
+      417.256213
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 6,
+     "seed": 43001,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "e50dede53b206fe19b1f77f233a4be629b46c5df127f31ec8c16b1125e0f48f7",
+     "vacant": [
+      72,
+      72,
+      72
+     ],
+     "world": "fb5478461dfe6945"
+    },
+    {
+     "demand": 302,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      288.653542,
+      288.653542,
+      288.653542
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 3,
+     "seed": 43002,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "1f1ad34e845973dbe5f6e86cdab7a3659c9906616d27ee8d77d5b564b5f57b8e",
+     "vacant": [
+      36,
+      36,
+      36
+     ],
+     "world": "209ec1cfa7cfc456"
+    },
+    {
+     "demand": 0,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      541.322717,
+      541.322717,
+      541.322717
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 0,
+     "seed": 43003,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "589b27eff2f86918e5ec3c94da92c1f44a5cb13cf206fc62003bd5365b7cecb3",
+     "vacant": [
+      0,
+      0,
+      0
+     ],
+     "world": "17d1d9b6a609d408"
+    },
+    {
+     "demand": 236,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      440.100417,
+      440.100417,
+      440.100417
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 2,
+     "seed": 43004,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "c88ccb0e331f134745d4e73dfbb349367014e8ac5d18505ab4e8d2e9c6a911cc",
+     "vacant": [
+      24,
+      24,
+      24
+     ],
+     "world": "b97cf56f1cccbac9"
+    },
+    {
+     "demand": 1071,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      222.050956,
+      222.050956,
+      222.050956
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 13,
+     "seed": 43005,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "b16d44c177158c7fddd6a0bb4d6ec70a6d789573ae118a205765fd5c78b59ed5",
+     "vacant": [
+      156,
+      156,
+      156
+     ],
+     "world": "ecf7bf9112cd0321"
+    },
+    {
+     "demand": 725,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      432.859018,
+      432.859018,
+      432.859018
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 10,
+     "seed": 43006,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "d55683bcd17e999ca44721f0bea2b268f4f8691d454e8dab7a2a63886e214850",
+     "vacant": [
+      120,
+      120,
+      120
+     ],
+     "world": "4a6c65437af95d81"
+    },
+    {
+     "demand": 403,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      405.570059,
+      405.570059,
+      405.570059
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 5,
+     "seed": 43007,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "9f28570e5d4f6aea5d6acef4c6b68d964a9ff3d8e7cb00be31febe3d0e65d23e",
+     "vacant": [
+      60,
+      60,
+      60
+     ],
+     "world": "6ed8aef76c26d047"
+    },
+    {
+     "demand": 0,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      213.104904,
+      213.104904,
+      213.104904
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 0,
+     "seed": 43008,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "ed2322eba0b57d8d3bca33ce8fef0c8d25c2702da4521d9e984e84c250d1de89",
+     "vacant": [
+      0,
+      0,
+      0
+     ],
+     "world": "f757d81c97fc7755"
+    },
+    {
+     "demand": 621,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      214.670398,
+      214.670398,
+      214.670398
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 9,
+     "seed": 43009,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "5321c206a3698fc71f3d51a2b2984e1bcdb1d0f6800f31d62f9d8662f4154c26",
+     "vacant": [
+      108,
+      108,
+      108
+     ],
+     "world": "b86fb8cd0b4f4a1d"
+    },
+    {
+     "demand": 979,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      311.589061,
+      311.589061,
+      311.589061
+     ],
+     "insolvent": [
+      1,
+      1,
+      1
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 13,
+     "seed": 43010,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "6a3ea0ac18fc1d6bb8ef78189e4ae6fe2bc0e6b5d0f029f78f2da1ef033d6816",
+     "vacant": [
+      156,
+      156,
+      156
+     ],
+     "world": "f85408e6ddd092a2"
+    },
+    {
+     "demand": 460,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      448.634024,
+      448.634024,
+      448.634024
+     ],
+     "insolvent": [
+      0,
+      0,
+      0
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 4,
+     "seed": 43011,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "377d2f60ccc192e1585c5995232d2e611673dc8c4896b08d76904a0b2703c190",
+     "vacant": [
+      48,
+      48,
+      48
+     ],
+     "world": "321f9a9de2c40559"
+    },
+    {
+     "demand": 593,
+     "hires": [
+      0,
+      0,
+      0
+     ],
+     "hour": [
+      185.762767,
+      185.762767,
+      185.762767
+     ],
+     "insolvent": [
+      1,
+      1,
+      1
+     ],
+     "lost": [
+      0,
+      0,
+      0
+     ],
+     "pack": "72b2483360f80273",
+     "seats": 9,
+     "seed": 43012,
+     "served": [
+      0,
+      0,
+      0
+     ],
+     "sha256": "b55ddfd10965c7ce333db8251618d250f964831e43b93a02670f0dc5cf4e8828",
+     "vacant": [
+      108,
+      108,
+      108
+     ],
+     "world": "c25282412032ef46"
+    }
+   ]
+  }
+ },
+ "kitchens": {
+  "1": {
+   "A": {
+    "budget": 0,
+    "completed": 0,
+    "demand": 137,
+    "desk_costs": 1716000,
+    "desk_gross": 3300000,
+    "desk_minutes": 30600,
+    "desk_net": 2656500,
+    "desks": 1,
+    "exit_people": 0,
+    "filled": 12,
+    "hires": 1,
+    "insolvent": 0,
+    "left_outside": 1,
+    "lost": 0,
+    "lost_weeks": 0,
+    "mentoring": 0,
+    "minutes": 91800,
+    "net": 6520500,
+    "no_candidate": 0,
+    "ordinary": 3,
+    "receipts": 36,
+    "refused": 0,
+    "sales": 5940000,
+    "screen_hours": 0,
+    "screen_location": 0,
+    "screen_mentor": 0,
+    "screen_price": 1,
+    "screen_skills": 1,
+    "seats": 1,
+    "separations": 0,
+    "served": 120,
+    "special": 0,
+    "trained": 0,
+    "trainee_minutes": 0,
+    "transactions": 77,
+    "vacant": 0
+   },
+   "B": {
+    "budget": 0,
+    "completed": 0,
+    "demand": 137,
+    "desk_costs": 1716000,
+    "desk_gross": 3300000,
+    "desk_minutes": 30600,
+    "desk_net": 2656500,
+    "desks": 1,
+    "exit_people": 0,
+    "filled": 12,
+    "hires": 1,
+    "insolvent": 0,
+    "left_outside": 1,
+    "lost": 0,
+    "lost_weeks": 0,
+    "mentoring": 0,
+    "minutes": 91800,
+    "net": 6520500,
+    "no_candidate": 0,
+    "ordinary": 3,
+    "receipts": 36,
+    "refused": 0,
+    "sales": 5940000,
+    "screen_hours": 0,
+    "screen_location": 0,
+    "screen_mentor": 0,
+    "screen_price": 1,
+    "screen_skills": 1,
+    "seats": 1,
+    "separations": 0,
+    "served": 120,
+    "special": 0,
+    "trained": 0,
+    "trainee_minutes": 0,
+    "transactions": 77,
+    "vacant": 0
+   },
+   "C": {
+    "budget": 0,
+    "completed": 0,
+    "demand": 137,
+    "desk_costs": 1716000,
+    "desk_gross": 3300000,
+    "desk_minutes": 30600,
+    "desk_net": 2656500,
+    "desks": 1,
+    "exit_people": 0,
+    "filled": 12,
+    "hires": 1,
+    "insolvent": 0,
+    "left_outside": 1,
+    "lost": 0,
+    "lost_weeks": 0,
+    "mentoring": 0,
+    "minutes": 91800,
+    "net": 6520500,
+    "no_candidate": 0,
+    "ordinary": 3,
+    "receipts": 36,
+    "refused": 0,
+    "sales": 5940000,
+    "screen_hours": 0,
+    "screen_location": 0,
+    "screen_mentor": 0,
+    "screen_price": 1,
+    "screen_skills": 0,
+    "seats": 1,
+    "separations": 0,
+    "served": 120,
+    "special": 0,
+    "trained": 0,
+    "trainee_minutes": 0,
+    "transactions": 77,
+    "vacant": 0
+   }
+  },
+  "3": {
+   "A": {
+    "budget": 0,
+    "completed": 0,
+    "demand": 416,
+    "desk_costs": 2772000,
+    "desk_gross": 3300000,
+    "desk_minutes": 30600,
+    "desk_net": 2656500,
+    "desks": 3,
+    "exit_people": 0,
+    "filled": 12,
+    "hires": 1,
+    "insolvent": 0,
+    "left_outside": 1,
+    "lost": 0,
+    "lost_weeks": 0,
+    "mentoring": 0,
+    "minutes": 91800,
+    "net": 6520500,
+    "no_candidate": 24,
+    "ordinary": 3,
+    "receipts": 36,
+    "refused": 0,
+    "sales": 5940000,
+    "screen_hours": 0,
+    "screen_location": 0,
+    "screen_mentor": 0,
+    "screen_price": 25,
+    "screen_skills": 25,
+    "seats": 3,
+    "separations": 0,
+    "served": 120,
+    "special": 0,
+    "trained": 0,
+    "trainee_minutes": 0,
+    "transactions": 149,
+    "vacant": 24
+   },
+   "B": {
+    "budget": 0,
+    "completed": 0,
+    "demand": 416,
+    "desk_costs": 3762000,
+    "desk_gross": 6325000,
+    "desk_minutes": 56100,
+    "desk_net": 5091630,
+    "desks": 3,
+    "exit_people": 0,
+    "filled": 22,
+    "hires": 2,
+    "insolvent": 0,
+    "left_outside": 2,
+    "lost": 0,
+    "lost_weeks": 0,
+    "mentoring": 0,
+    "minutes": 91800,
+    "net": 6741880,
+    "no_candidate": 14,
+    "ordinary": 3,
+    "receipts": 36,
+    "refused": 0,
+    "sales": 10890000,
+    "screen_hours": 0,
+    "screen_location": 0,
+    "screen_mentor": 0,
+    "screen_price": 5,
+    "screen_skills": 16,
+    "seats": 3,
+    "separations": 0,
+    "served": 220,
+    "special": 0,
+    "trained": 0,
+    "trainee_minutes": 0,
+    "transactions": 151,
+    "vacant": 14
+   },
+   "C": {
+    "budget": 0,
+    "completed": 1,
+    "demand": 416,
+    "desk_costs": 3900600,
+    "desk_gross": 6600000,
+    "desk_minutes": 61200,
+    "desk_net": 5313000,
+    "desks": 3,
+    "exit_people": 0,
+    "filled": 24,
+    "hires": 2,
+    "insolvent": 0,
+    "left_outside": 2,
+    "lost": 0,
+    "lost_weeks": 0,
+    "mentoring": 68750,
+    "minutes": 91800,
+    "net": 7969500,
+    "no_candidate": 12,
+    "ordinary": 3,
+    "receipts": 36,
+    "refused": 0,
+    "sales": 11583000,
+    "screen_hours": 0,
+    "screen_location": 0,
+    "screen_mentor": 0,
+    "screen_price": 14,
+    "screen_skills": 0,
+    "seats": 3,
+    "separations": 0,
+    "served": 234,
+    "special": 0,
+    "trained": 1,
+    "trainee_minutes": 720,
+    "transactions": 153,
+    "vacant": 12
+   }
+  }
+ },
+ "workshop": {
+  "alias": {
+   "delivered": [
+    10,
+    10,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "demand": 166,
+   "events": [
+    [
+     0,
+     "accept",
+     [
+      1,
+      0
+     ],
+     1,
+     275000,
+     0
+    ],
+    [
+     2,
+     "quality_role",
+     [
+      1,
+      0
+     ],
+     1
+    ]
+   ],
+   "hires": 1,
+   "minutes": 30600,
+   "net": 2656500,
+   "separations": 0,
+   "served": 140,
+   "special": 1
+  },
+  "disabled": {
+   "delivered": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "demand": 166,
+   "events": [
+    [
+     0,
+     "accept",
+     [
+      1,
+      0
+     ],
+     1,
+     275000,
+     0
+    ]
+   ],
+   "hires": 1,
+   "minutes": 30600,
+   "net": 2656500,
+   "separations": 0,
+   "served": 120,
+   "special": 0
+  },
+  "enabled": {
+   "delivered": [
+    10,
+    10,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "demand": 166,
+   "events": [
+    [
+     0,
+     "accept",
+     [
+      1,
+      0
+     ],
+     1,
+     275000,
+     0
+    ],
+    [
+     2,
+     "quality_role",
+     [
+      1,
+      0
+     ],
+     1
+    ]
+   ],
+   "hires": 1,
+   "minutes": 30600,
+   "net": 2656500,
+   "separations": 0,
+   "served": 140,
+   "special": 1
+  },
+  "low_load": {
+   "delivered": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    5,
+    6,
+    6,
+    6,
+    6,
+    6,
+    5
+   ],
+   "demand": 70,
+   "events": [
+    [
+     0,
+     "accept",
+     [
+      1,
+      0
+     ],
+     1,
+     275000,
+     0
+    ]
+   ],
+   "hires": 1,
+   "minutes": 30600,
+   "net": 2656500,
+   "separations": 0,
+   "served": 70,
+   "special": 0
+  },
+  "no_evidence": {
+   "delivered": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "demand": 166,
+   "events": [
+    [
+     0,
+     "accept",
+     [
+      1,
+      0
+     ],
+     1,
+     275000,
+     0
+    ]
+   ],
+   "hires": 1,
+   "minutes": 30600,
+   "net": 2656500,
+   "separations": 0,
+   "served": 120,
+   "special": 0
+  }
+ }
+}

@@ -114,4 +114,3 @@ def facts(x):
         negative_close=x["audit"].get("negative_close", 0),
         custom=sum(r["custom"] for r in people.values()),
     )
-
