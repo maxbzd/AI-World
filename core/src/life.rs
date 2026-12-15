@@ -1198,7 +1198,7 @@ pub fn week(w: &World, r: &Resident, t: SimTime) -> Vec<(u32, Delta)> {
         }
     }
     if working > 0 {
-        fx.push((r.id, experience(w, r, t, field(r), "work", (working * 9 / 480).max(1))))
+        fx.push((r.id, experience(w, r, t, crate::vocation::job_field(w, r), "work", (working * 9 / 480).max(1))))
     }
     fx
 }

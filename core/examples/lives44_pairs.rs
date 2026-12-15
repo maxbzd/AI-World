@@ -1,0 +1,273 @@
+//! Reproducible 30-day comparisons, plus an explicitly separate demonstration cast.
+//! No external API, no input saves. Refuse an existing output path.
+use aiworld_core::{
+    casting::CastBrief,
+    events::Event,
+    life::Change,
+    mind::{Brain, CacheMode},
+    mock::MockMind,
+    model::{Delta, Occupation, WorkSchedule::*},
+    pack::Pack,
+    rng::fnv1a,
+    sim::Sim,
+    studio::Founder,
+    vocation::*,
+    world::World,
+};
+use anyhow::{Result, ensure};
+use serde_json::{Value, json};
+use std::{fs, path::Path, time::Instant};
+
+fn pack() -> Result<Pack> {
+    Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019"))
+}
+fn brain() -> Brain {
+    Brain::new(Box::new(MockMind), CacheMode::Record)
+}
+
+fn setup(path: &Path, seed: u64, arm: usize, demo: bool) -> Result<Sim> {
+    ensure!(!path.try_exists()?, "Only new output paths accepted");
+    let n = if demo { 18 } else { 12 };
+    let mut s = Sim::create_studio(path, pack()?, seed, n, brain())?;
+    s.store.meta_set("studio", "pending")?;
+    s.cast_batch(CastBrief::Realistic, None, true, |_, _, _| {})?;
+    let mut roster: Vec<_> = s
+        .world
+        .residents
+        .values()
+        .map(|r| Founder::from_resident(r, s.world.start))
+        .collect();
+    let profiles = [
+        ("Контролёр линии", "testing", Shifts),
+        ("Фотомодель", "photo", FullTime),
+        ("Автор канала", "writing", FullTime),
+        ("Музыкант", "music", FullTime),
+        ("Подиумная модель", "dance", PartTime),
+        ("Стример", "video", Freelance),
+        ("Актёр", "acting", Shifts),
+        ("Певец", "singing", PartTime),
+        ("Художник по свету", "electronics", Shifts),
+        ("Оператор линии", "mechanics", Shifts),
+        ("Аналитик службы поддержки", "data", FullTime),
+        ("Архивист туманных прогнозов", "evidence", PartTime),
+        ("cashier", "", FullTime),
+        ("pensioner", "", FullTime),
+        ("student", "", FullTime),
+        ("unemployed", "", FullTime),
+        ("factory_worker", "", FullTime),
+        ("factory_worker", "", FullTime),
+    ];
+    for (i, f) in roster
+        .iter_mut()
+        .enumerate()
+        .take(if demo { profiles.len() } else { 1 })
+    {
+        let (title, field, schedule) = profiles[if demo { i } else { arm }];
+        f.age = match title {
+            "student" => 21,
+            "pensioner" => 72,
+            _ => 29 + i as u32,
+        };
+        f.occupation = (!field.is_empty()).then(|| Occupation {
+            field: field.into(),
+            schedule,
+        });
+        f.profession = Some(title.into());
+        f.cash = 42_000.;
+        f.wage = match title {
+            "student" => 1500.,
+            "pensioner" => 3500.,
+            "unemployed" => 0.,
+            _ if schedule == Freelance => 0.,
+            _ if schedule == PartTime => 7000.,
+            _ => 14_000.,
+        };
+        let p = &mut f.portrait;
+        // Neutralize text referring to the original pack draw; all personality and
+        // preferences, family facts, city and body are identical between pair members.
+        p.biography =
+            "Знает окрестности с детства. Часто ходит пешком и запоминает необычные вывески."
+                .into();
+        p.headline = "Всё начинается с прогулки".into();
+        p.history.career = "Предпочитает пробовать новое на практике".into();
+        p.essence = "Мне нравится замечать перемены на знакомых улицах.".into();
+        if demo {
+            p.daily_life.hobbies = vec![
+                if i == 12 {
+                    "личный канал о городе"
+                } else {
+                    "пешие прогулки"
+                }
+                .into(),
+            ];
+            p.daily_life.habits = vec![
+                match i {
+                    16 => "не берёт работу на дом",
+                    17 => "оставляет вечера для близких",
+                    _ => "после дела разбирает ошибки",
+                }
+                .into(),
+            ];
+            p.goals.short_term = vec![
+                match i {
+                    12 => "подготовить заметку о районе",
+                    16 => "сохранить привычный ритм",
+                    17 => "устроить воскресный обед",
+                    _ => "проверить, хватает ли времени на увлечение",
+                }
+                .into(),
+            ];
+            p.goals.long_term = vec!["жить рядом с друзьями".into()];
+            p.personality.dreams = p.goals.long_term.clone();
+        }
+        f.validate(&s)?;
+    }
+    let rev = format!("{:016x}", s.world.digest());
+    s.start_cast(roster, &rev)?;
+    Ok(s)
+}
+
+fn signature(s: &Sim) -> Result<(u64, u64)> {
+    Ok((
+        s.world.digest(),
+        fnv1a(&serde_json::to_vec(&s.store.load_events()?)?),
+    ))
+}
+
+fn one(path: &Path, seed: u64, arm: usize) -> Result<(u64, Value)> {
+    let mut s = setup(path, seed, arm, false)?;
+    let t = s.world.start;
+    let mut controls = Vec::new();
+    for r in s.world.residents.values() {
+        let mut f = Founder::from_resident(r, t);
+        if f.id == 1 {
+            f.profession = None;
+            f.occupation = None
+        }
+        controls.push(f)
+    }
+    let key = fnv1a(&serde_json::to_vec(&controls)?);
+    let initial = s.world.residents[&1].profession.clone();
+    let now = Instant::now();
+    s.run_until(t.plus_days(15))?;
+    let half = signature(&s)?;
+    drop(s);
+    let mut s = Sim::open_saved(path, pack()?, brain())?;
+    ensure!(signature(&s)? == half, "day 15 failed {seed}/{arm}");
+    s.run_until(t.plus_days(30))?;
+    let split_ms = now.elapsed().as_millis();
+    let saved = signature(&s)?;
+    drop(s);
+    let s = Sim::open_saved(path, pack()?, brain())?;
+    ensure!(signature(&s)? == saved, "day 30 failed {seed}/{arm}");
+    let now = Instant::now();
+    let mut uninterrupted = setup(Path::new(":memory:"), seed, arm, false)?;
+    uninterrupted.run_until(t.plus_days(30))?;
+    let run_ms = now.elapsed().as_millis();
+    ensure!(
+        signature(&uninterrupted)? == saved,
+        "resume differed from continuous {seed}/{arm}"
+    );
+    let mut minutes = 0;
+    let mut optional = 0;
+    let mut decisions = Vec::new();
+    let mut history = vec![];
+    let mut refused = 0;
+    let mut records = 0;
+    let mut attempts = [0u32; 3];
+    let mut work = 0;
+    let mut calendar = 0;
+    let mut replay = World::default();
+    for (at, e) in s.store.load_events()? {
+        while calendar < 30 && t.plus_days(calendar) < at {
+            if let Some(r) = replay.residents.get(&1).filter(|r| r.alive) {
+                work += work_minutes(r, t.plus_days(calendar));
+            }
+            calendar += 1;
+        }
+        replay.apply(at, &e);
+        records += 1;
+        if let Event::ActionResolved {
+            id: 1,
+            actions,
+            intent,
+        } = e
+        {
+            decisions.push(intent);
+            for a in actions {
+                minutes += a.minutes;
+                if !a.ok {
+                    refused += 1;
+                }
+                for (_, d) in a.effects {
+                    if let Delta::Life { record } = d
+                        && let Change::Session { entry, .. } = *record
+                    {
+                        let j = match entry.activity.as_str() {
+                            PREPARE | HOBBY_PREPARE => 0,
+                            RESULT | HOBBY_RESULT => 1,
+                            REFUSAL | HOBBY_REFUSAL => 2,
+                            _ => continue,
+                        };
+                        attempts[j] += 1;
+                        optional += entry.minutes;
+                        history.push(format!("{}: {}", at.date_string(), entry.note));
+                    }
+                }
+            }
+        }
+    }
+    while calendar < 30 {
+        if let Some(r) = replay.residents.get(&1).filter(|r| r.alive) {
+            work += work_minutes(r, t.plus_days(calendar));
+        }
+        calendar += 1;
+    }
+    let r = &s.world.residents[&1];
+    ensure!(
+        r.life.earned_wages <= 1_400_000,
+        "unexpected primary payment"
+    );
+    let out = json!({"seed":seed,"arm":arm,"initial":initial,"last":r.profession,"history":history,"attempts":attempts,"decisions":decisions,"refused_commands":refused,"shift_minutes":work,"action_minutes":minutes,"vocation_minutes":optional,"primary_net_uah":r.life.earned_wages as f64/100.,"creator_uah":r.life.earned_creator as f64/100.,"final_cash_uah":r.cash_minor as f64/100.,"events":records,"continuous_ms":run_ms,"with_reload_ms":split_ms,"state":format!("{:016x}",saved.0),"events_hash":format!("{:016x}",saved.1)});
+    drop(s);
+    fs::remove_file(path)?;
+    Ok((key, out))
+}
+
+fn main() -> Result<()> {
+    let arg = std::env::args().nth(1);
+    if arg.as_deref() == Some("--demo") {
+        let file = std::env::args().nth(2).expect("new demo path");
+        let db = Path::new(&file);
+        let s = setup(db, 44001, 0, true)?;
+        let before = signature(&s)?;
+        drop(s);
+        let s = Sim::open_saved(db, pack()?, brain())?;
+        ensure!(signature(&s)? == before);
+        println!(
+            "demo: {} residents; {:016x}",
+            s.world.residents.len(),
+            before.0
+        );
+        return Ok(());
+    }
+    let (begin, n) = if arg.as_deref() == Some("--dev") {
+        (44001, 8)
+    } else {
+        (44401 + arg.as_deref().unwrap_or("0").parse::<u64>()?, 12)
+    };
+    let dir = std::env::temp_dir().join(format!("lives44-pairs-{}", std::process::id()));
+    fs::create_dir(&dir)?;
+    for seed in begin..begin + n {
+        let path = dir.join(format!("{seed}.db"));
+        let (a, first) = one(&path, seed, 0)?;
+        let (b, second) = one(&path, seed, 1 + ((seed - begin) % 3) as usize)?;
+        ensure!(a == b, "another variable changed in pair {seed}");
+        println!(
+            "{}",
+            json!({"matched":format!("{a:016x}"),"a":first,"b":second})
+        );
+    }
+    fs::remove_dir(dir)?;
+    Ok(())
+}

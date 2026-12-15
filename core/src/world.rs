@@ -378,6 +378,10 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    /// Derived from Payday and BusinessMonthly, never used to re-price a past event.
+    pub last_pay: BTreeMap<ResidentId, crate::vocation::Payment>,
+    /// Each resident's own original specialty, reconstructed from the birth record.
+    pub(crate) trades: BTreeMap<ResidentId, (String, String)>,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -770,7 +774,7 @@ impl World {
                 return;
             }
             Delta::MoveCity { .. } => self.leave_employer(rid),
-            Delta::SetJob { .. } => self.leave_employer(rid),
+            Delta::SetJob { .. } | Delta::ResumeTrade { .. } => self.leave_employer(rid),
             Delta::Quit => self.leave_employer(rid),
             Delta::Mobilize => self.leave_employer(rid),
             Delta::Convict { prison_months, .. } if *prison_months > 0 => self.leave_employer(rid),
@@ -982,6 +986,12 @@ impl World {
                 r.items.retain(|i| i.valid_days == 0 || i.bought_at.plus_days(i.valid_days) > t);
                 r.items.push(OwnedItem { category: category.clone(), tier: *tier, bought_at: t, valid_days: *valid_days });
             }
+            Delta::ResumeTrade { title, field } => {
+                r.profession = Some(title.clone());
+                r.occupation = Some(Occupation { field: field.clone(), schedule: WorkSchedule::Freelance });
+                r.wage_minor = 0;
+                r.job_since = Some(t);
+            }
             Delta::SetJob { profession, wage_minor } => {
                 r.profession = profession.clone();
                 r.occupation = None;
@@ -1001,6 +1011,10 @@ impl World {
                 self.now = *start;
             }
             Event::Born { id, name, sex, born, traits, body, skill, district, profession, occupation, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother, father, real, city } => {
+                self.trades.remove(id);
+                if let (Some(title), Some(job)) = (profession, occupation) {
+                    self.trades.insert(*id, (title.clone(), job.field.clone()));
+                }
                 let start_city = city.clone().unwrap_or_else(|| self.home_city_name.clone());
                 self.residents.insert(
                     *id,
@@ -1171,6 +1185,9 @@ impl World {
                 self.push_diary(*id, format!("{}: I wanted to '{}' -> {}", t.date_string(), intent, summary.join("; ")));
             }
             Event::Payday { id, amount_minor } => {
+                if *amount_minor > 0 {
+                    self.last_pay.insert(*id, crate::vocation::Payment { at: t, company: None, net_minor: *amount_minor });
+                }
                 self.apply_delta(t, *id, &Delta::Cash { amount: *amount_minor });
                 if let Some(r) = self.residents.get_mut(id) {
                     r.life.earned_wages += amount_minor;
@@ -1206,6 +1223,9 @@ impl World {
                     b.months_loss = if b.cash_minor < 0 { b.months_loss + 1 } else { 0 };
                 }
                 for (rid, amount) in wages {
+                    if *amount > 0 {
+                        self.last_pay.insert(*rid, crate::vocation::Payment { at: t, company: Some(*id), net_minor: *amount });
+                    }
                     if let Some(r) = self.residents.get_mut(rid) {
                         r.cash_minor += amount;
                         r.life.earned_wages += amount;
@@ -1844,7 +1864,7 @@ impl World {
         let mut openings: Vec<&Business> = self
             .businesses
             .values()
-            .filter(|b| b.open && b.owner != id && Some(b.id) != r.employer && (b.employees.len() as u32) < b.target_staff && b.cash_minor > 3 * b.wage_minor)
+            .filter(|b| crate::vocation::eligible(self, r, b, now) && b.open && b.owner != id && Some(b.id) != r.employer && (b.employees.len() as u32) < b.target_staff && b.cash_minor > 3 * b.wage_minor)
             .collect();
         openings.sort_by_key(|b| (b.district != r.district, b.id));
         let openings: Vec<OpeningView> = openings

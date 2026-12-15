@@ -152,3 +152,514 @@ pub(crate) const CHANNEL: &str = "личный канал о городе";
 pub(crate) const FAMILY: &str = "оставляет вечера для близких";
 pub(crate) const CRAFT: &str = "после дела разбирает ошибки";
 pub(crate) const QUIET: &str = "не берёт работу на дом";
+
+use crate::{
+    life,
+    society::Phase,
+    time::MIN_PER_DAY,
+    world::{Business, World},
+};
+use serde_json::{Value, json};
+
+/// A derived index of the last *settled* wage in the journal. Never a forecast.
+/// Replaying old logs leaves their historic transfers untouched.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Payment {
+    pub at: SimTime,
+    pub company: Option<BusinessId>,
+    pub net_minor: i64,
+}
+
+pub(crate) fn paid(w: &World, id: ResidentId, t: SimTime) -> bool {
+    w.last_pay.get(&id).is_some_and(|p| {
+        let (y, m, _) = p.at.ymd();
+        let (yy, mm, _) = t.ymd();
+        (y, m) == (yy, mm)
+    })
+}
+
+pub(crate) fn job_field<'a>(w: &World, r: &'a Resident) -> &'a str {
+    if let Some(firm) = r.employer.and_then(|id| w.businesses.get(&id)) {
+        return match firm.archetype.as_str() {
+            "software_startup" | "game_studio" | "ai_lab" => "coding",
+            "manufacturing" | "repair_workshop" => "mechanics",
+            "media_company" => "editing",
+            "retail_shop" | "wholesale_trade" => "retail",
+            "logistics" | "transport_service" => "logistics",
+            "food_venue" | "hospitality" => "hospitality",
+            "education" => "teaching",
+            "agriculture" => "agriculture",
+            "bank_fintech" => "finance",
+            "construction" => "construction",
+            _ => "teamwork",
+        };
+    }
+    match (r.occupation.as_ref(), r.profession.as_deref()) {
+        (None, Some("factory_worker")) => "mechanics",
+        (None, Some("office_worker")) => "spreadsheets",
+        _ => life::field(r),
+    }
+}
+
+/// This is the only new remote contract. Do not infer telework from "online" in the
+/// name of a store. A move still ends the old contract under the ordinary migration rules.
+pub(crate) fn eligible(w: &World, r: &Resident, b: &Business, t: SimTime) -> bool {
+    let remote = matches!(b.archetype.as_str(), "software_startup" | "game_studio")
+        && matches!(job_field(w, r), "coding" | "testing" | "data");
+    r.alive && r.age(t) >= 16 && life::available(r, t) && (r.city == b.city || remote)
+}
+
+fn skill_label(field: &str) -> &'static str {
+    life::SUBJECTS
+        .iter()
+        .find(|s| s.0 == field)
+        .map_or("Общая практика", |s| s.1)
+}
+fn habit(r: &Resident, s: &str) -> bool {
+    r.portrait
+        .as_ref()
+        .is_some_and(|p| p.daily_life.habits.iter().any(|h| h == s))
+}
+fn channel(r: &Resident) -> bool {
+    r.portrait
+        .as_ref()
+        .is_some_and(|p| p.daily_life.hobbies.iter().any(|h| h == CHANNEL))
+}
+fn orders_main(r: &Resident) -> bool {
+    schedule(r) == Some(WorkSchedule::Freelance)
+}
+fn source(r: &Resident) -> &'static str {
+    if r.employer.is_some() {
+        return "Компания · 1-го числа";
+    }
+    if orders_main(r) {
+        return "Заказчик · после приёмки";
+    }
+    if r.wage_minor <= 0 {
+        return "Нет фиксированной выплаты";
+    }
+    match r.profession.as_deref() {
+        Some("pensioner") => "Пенсия · 5-го числа",
+        Some("student") => "Учебная выплата · 5-го числа",
+        Some("freelancer" | "entrepreneur") => "Доход вне симуляции · 5-го числа",
+        _ => "Внешний работодатель · 5-го числа",
+    }
+}
+fn minutes_left(r: &Resident, t: SimTime) -> i64 {
+    // 8 h sleep, 2 h household + meals, plus current care and study. A budget,
+    // not start/end hours: a turn represents the following 24 h.
+    MIN_PER_DAY
+        - 600
+        - work_minutes(r, t)
+        - if r.studying.is_some() && t.weekday() < 5 {
+            150
+        } else {
+            0
+        }
+        - if r.children.is_empty() { 0 } else { 90 }
+}
+fn willing(r: &Resident) -> &'static str {
+    if habit(r, QUIET) {
+        QUIET
+    } else if habit(r, FAMILY) {
+        FAMILY
+    } else if habit(r, CRAFT) {
+        CRAFT
+    } else if r.traits.openness > 0.69 {
+        "пробует новое"
+    } else {
+        "решает по обстоятельствам"
+    }
+}
+
+pub fn details(w: &World, r: &Resident) -> Value {
+    let key = job_field(w, r);
+    let company = r.employer.and_then(|id| w.businesses.get(&id));
+    let orders = w.society.view(w, r.id, w.now, false).orders;
+    let jobs = orders
+        .iter()
+        .filter(|o| {
+            o.deal.worker == r.id && matches!(o.deal.phase, Phase::Working | Phase::Delivered)
+        })
+        .count();
+    let last = w.last_pay.get(&r.id).map(|p| {
+        json!({
+            "date":p.at.date_string(),"net_uah":p.net_minor as f64/100.,
+            "company":p.company,
+            "payer":p.company.and_then(|id|w.businesses.get(&id)).map(|b|b.name.as_str())
+        })
+    });
+    let working = schedule(r).is_some();
+    json!({
+        "field":working.then_some(key), "skill":working.then(||skill_label(key)),
+        "level":working.then(||life::effective(w,r,key,w.now)),
+        "city":working.then(||company.map_or(&r.city,|b|&b.city)),
+        "remote":company.is_some_and(|b| b.city!=r.city && matches!(b.archetype.as_str(),"software_startup"|"game_studio")),
+        "schedule":schedule(r).map(WorkSchedule::label),"minutes_today":work_minutes(r,w.now),
+        "source":source(r), "last_primary":last,
+        "main_orders":if orders_main(r){jobs}else{0}, "side_orders":if orders_main(r){0}else{jobs},
+        "motive":willing(r), "channel_hobby":channel(r),
+    })
+}
+
+use crate::{
+    judge::Judge,
+    life::{Change, Choice, Entry},
+    mind::DecisionContext,
+};
+use anyhow::Result;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Track {
+    Shoot,
+    Channel,
+    Stage,
+    Workshop,
+}
+
+impl Track {
+    fn for_key(key: &str) -> Self {
+        match key {
+            "photo" | "dance" => Self::Shoot,
+            "writing" | "video" | "journalism" => Self::Channel,
+            "music" | "singing" | "acting" => Self::Stage,
+            _ => Self::Workshop,
+        }
+    }
+    fn steps(self, key: &str) -> (&'static str, &'static str, &'static str) {
+        match (self, key) {
+            (Self::Shoot, "dance") => (
+                "Отработать проход и повороты",
+                "Показ после отбора",
+                "На показ выбрали другой состав",
+            ),
+            (Self::Shoot, _) => (
+                "Сделать пробные кадры",
+                "Съёмка после кастинга",
+                "Кастинг не пройден",
+            ),
+            (Self::Channel, "video") => (
+                "Подготовить фрагмент эфира",
+                "Опубликовать заметку к эфиру",
+                "Звук нужно перезаписать",
+            ),
+            (Self::Channel, _) => (
+                "Собрать материал о районе",
+                "Выпустить заметку в канале",
+                "Материалу нужна ещё одна проверка",
+            ),
+            (Self::Stage, "acting") => (
+                "Разобрать сцену",
+                "Сыграть сцену перед зрителями",
+                "На этот раз роль не досталась",
+            ),
+            (Self::Stage, _) => (
+                "Провести репетицию",
+                "Выступить на открытой сцене",
+                "В программе не нашлось места",
+            ),
+            (Self::Workshop, "mechanics" | "electronics" | "testing") => (
+                "Отработать контроль качества",
+                "Проверить образец повторно",
+                "Есть расхождение, нужна перепроверка",
+            ),
+            (Self::Workshop, _) => (
+                "Попробовать новый приём",
+                "Сверить результат с образцом",
+                "Способ пока не подошёл",
+            ),
+        }
+    }
+}
+
+pub const PREPARE: &str = "Подготовка";
+pub const RESULT: &str = "Результат";
+pub const REFUSAL: &str = "Отказ или доработка";
+pub const HOBBY_PREPARE: &str = "Для себя: подготовка";
+pub const HOBBY_RESULT: &str = "Для себя: результат";
+pub const HOBBY_REFUSAL: &str = "Для себя: доработка";
+
+fn prepared(w: &World, r: &Resident, key: &str, hobby: bool, t: SimTime) -> bool {
+    let stages = if hobby {
+        [HOBBY_PREPARE, HOBBY_RESULT, HOBBY_REFUSAL]
+    } else {
+        [PREPARE, RESULT, REFUSAL]
+    };
+    w.paths
+        .get(&r.id)
+        .and_then(|p| {
+            p.history
+                .iter()
+                .rev()
+                .find(|e| e.subject == key && stages.contains(&e.activity.as_str()))
+        })
+        .is_some_and(|e| {
+            e.activity == stages[0]
+                && e.at < t
+                && e.at >= t.plus_days(-42)
+                && (hobby || r.job_since.is_none_or(|start| e.at >= start))
+        })
+}
+
+fn network(w: &World, r: &Resident, t: SimTime) -> usize {
+    r.relations
+        .iter()
+        .filter(|(id, trust)| {
+            **trust > 0.05
+                && **id != r.id
+                && w.residents.get(id).is_some_and(|other| {
+                    other.city == r.city
+                        && other.away_now(t).is_none()
+                        && other.age(t) >= 18
+                        && life::available(other, t)
+                })
+        })
+        .take(3)
+        .count()
+}
+
+pub(crate) fn context(w: &World, r: &Resident, t: SimTime) -> Option<String> {
+    if r.age(t) < 18 || r.real {
+        return None;
+    }
+    let work = schedule(r).is_some();
+    if !work && !channel(r) {
+        return None;
+    }
+    let key = if work { job_field(w, r) } else { "writing" };
+    let (prep, attempt, _) = Track::for_key(key).steps(key);
+    let step = if prepared(w, r, key, !work, t) {
+        attempt
+    } else {
+        prep
+    };
+    let site = r
+        .employer
+        .and_then(|id| w.businesses.get(&id))
+        .map_or(&r.city, |b| &b.city);
+    Some(format!(
+        "Занятость: {} ({} мин сегодня); место: {site}; {}. {}. {}{}: {:.0}/100. После быта и сна до {} мин до других дел. Местных контактов (до 3): {}. Вариант: {step}. Можно отказаться, потренироваться или отдохнуть. Материал для канала можно опубликовать через Post. Заказ оплачивается только после приёмки.",
+        schedule(r).map_or("нет смены", WorkSchedule::label),
+        work_minutes(r, t),
+        source(r),
+        willing(r),
+        if work { "Навык: " } else { "Хобби: " },
+        skill_label(key),
+        life::effective(w, r, key, t),
+        minutes_left(r, t),
+        network(w, r, t)
+    ))
+}
+
+fn slot_open(w: &World, r: &Resident, start: SimTime, t: SimTime) -> bool {
+    if r.real
+        || r.age(start) < 18
+        || !life::available(r, t)
+        || r.body.energy < 28.
+        || !r.body.energy.is_finite()
+        || t < start
+        || t.0 - start.0 + 90 > minutes_left(r, start)
+        || r.away_now(t).is_some()
+    {
+        return false;
+    }
+    if w.paths.get(&r.id).is_some_and(|p| {
+        p.pending.is_some()
+            || p.fatigue > 78.
+            || p.last_session
+                .is_some_and(|last| t.0 - last.0 < MIN_PER_DAY)
+            || p.booking
+                .as_ref()
+                .is_some_and(|b| b.when >= t && b.when < t.plus_minutes(90))
+    }) {
+        return false;
+    }
+    true
+}
+
+fn publication(r: &Resident, key: &str, t: SimTime, judge: &Judge<'_>) -> Primitive {
+    let city = judge
+        .pack
+        .city(&r.city)
+        .map_or("Мой город", |c| c.name.as_str());
+    let series = if key == "video" {
+        "Заметки к эфиру"
+    } else {
+        "Дневник района"
+    };
+    let questions = [
+        "Какой двор стоит показать тому, кто впервые здесь?",
+        "Какие звуки напоминают вам о доме?",
+        "Куда можно дойти за десять минут от вашей остановки?",
+        "Что в нашей библиотеке хотелось бы увидеть по вечерам?",
+        "Какой районный маршрут удобнее пройти пешком?",
+        "Где вы обычно встречаетесь с соседями?",
+        "Какая местная вывеска запомнилась с детства?",
+        "Где летом не хватает тени?",
+    ];
+    let q = questions[(t.0.div_euclid(7 * MIN_PER_DAY) + i64::from(r.id))
+        .rem_euclid(questions.len() as i64) as usize];
+    Primitive::Post {
+        text: format!("{series} · {city} · {}. {q}", t.date_string()),
+        topic: "the city".into(),
+    }
+}
+
+/// One optional slot after explicit plans. Practice always goes through life::resolve
+/// (90 min and energy); posting uses the ordinary judge including its daily limit.
+/// A refusal is a *completed attempt*, not a rejected engine command.
+pub(crate) fn routine(
+    w: &World,
+    r: &Resident,
+    start: SimTime,
+    t: SimTime,
+    judge: &Judge<'_>,
+    decision: &DecisionContext,
+) -> Result<Option<(String, ResolvedAction)>> {
+    let main = r.occupation.is_some()
+        || r.employer.is_some()
+        || matches!(
+            r.profession.as_deref(),
+            Some("factory_worker" | "cashier" | "office_worker")
+        );
+    let blog = channel(r);
+    if (!main && !blog) || !slot_open(w, r, start, t) {
+        return Ok(None);
+    }
+    let mut rng = Rng::keyed(w.seed, &[0x44A57, r.id.into(), start.0 as u64]);
+    let hobby = blog && (!main || rng.chance(0.66));
+    let key = if hobby { "writing" } else { job_field(w, r) };
+    if !life::SUBJECTS.iter().any(|s| s.0 == key) {
+        return Ok(None);
+    }
+    let quiet = habit(r, QUIET) && !hobby;
+    let interest = if quiet {
+        0.07
+    } else if habit(r, FAMILY) {
+        0.28
+    } else if habit(r, CRAFT) || hobby {
+        0.85
+    } else {
+        0.41 + 0.35 * r.traits.openness as f64
+    };
+    if !rng.chance(interest) {
+        return Ok(None);
+    }
+    let track = Track::for_key(key);
+    let (prep, attempt, refusal) = track.steps(key);
+    let ready = prepared(w, r, key, hobby, t);
+    let skill = life::effective(w, r, key, t);
+    if !skill.is_finite() {
+        return Ok(None);
+    }
+    let score = 0.14
+        + 0.0065 * f64::from(skill)
+        + 0.055 * network(w, r, t) as f64
+        + 0.10 * f64::from(r.traits.conscientiousness);
+    // An in-person attempt needs travel money. A transit pass in the inventory covers it.
+    let local = ready && matches!(track, Track::Shoot | Track::Stage);
+    let fare = if local && !r.has_active("transit_pass_month", t) {
+        // Explicit two-trip estimate: 1/20 of a monthly pass, fallback 16 UAH.
+        (judge
+            .pack
+            .city_catalog
+            .get(&r.city)
+            .and_then(|c| c.prices.get("transit_pass_month"))
+            .map_or(16., |p| p.uah / 20.)
+            * 100.)
+            .round() as i64
+    } else {
+        0
+    };
+    let short = fare > 0 && r.cash_minor < fare;
+    let ok = ready && !short && rng.chance(score.clamp(0.10, 0.89));
+    let status = match (hobby, ready, ok) {
+        (false, false, _) => PREPARE,
+        (false, true, true) => RESULT,
+        (false, true, false) => REFUSAL,
+        (true, false, _) => HOBBY_PREPARE,
+        (true, true, true) => HOBBY_RESULT,
+        (true, true, false) => HOBBY_REFUSAL,
+    };
+    let intent = if ready { attempt } else { prep };
+    if ok && track == Track::Channel {
+        let post = publication(r, key, t, judge);
+        let mut actions = judge.resolve(w, r.id, intent, &[post], t, decision)?;
+        let Some(mut a) = actions.pop() else {
+            return Ok(None);
+        };
+        if a.ok
+            && a.effects
+                .iter()
+                .any(|(_, d)| matches!(d, Delta::Post { .. }))
+        {
+            let note = format!("{} · заметка опубликована", skill_label(key));
+            a.effects.push((
+                r.id,
+                life::delta(Change::Session {
+                    entry: Entry {
+                        at: t,
+                        activity: status.into(),
+                        subject: key.into(),
+                        minutes: a.minutes,
+                        note,
+                        change: 0.,
+                    },
+                    skill: None,
+                    strain: 0.,
+                    social: 0.,
+                }),
+            ));
+        }
+        return Ok(Some((intent.into(), a)));
+    }
+    let choice = Choice {
+        activity: "practice".into(),
+        subject: key.into(),
+        ..Default::default()
+    };
+    let mut a = ResolvedAction::new(choice.primitive());
+    life::resolve(w, r, t, r.cash_minor, &choice, &mut a);
+    if !a.ok {
+        return Ok(None);
+    }
+    let action = if !ready {
+        prep
+    } else if short {
+        "Не хватило на дорогу, ещё одна тренировка дома"
+    } else if ok {
+        attempt
+    } else {
+        refusal
+    };
+    let cost = if short { 0 } else { fare };
+    let mut note = format!("{status} · {}: {action}", skill_label(key));
+    if cost > 0 {
+        a.effects.push((r.id, Delta::Cash { amount: -cost }));
+        note.push_str(&format!(" · проезд {:.2} ₴", cost as f64 / 100.));
+    }
+    if ready {
+        a.effects.push((
+            r.id,
+            Delta::Stat {
+                stat: Stat::Mood,
+                d: if ok { 1. } else { -1. },
+            },
+        ));
+        a.effects
+            .push((r.id, Delta::Remember { text: note.clone() }));
+    }
+    a.note = format!("{note}. {}", a.note);
+    for (_, d) in &mut a.effects {
+        if let Delta::Life { record } = d
+            && let Change::Session { entry, .. } = record.as_mut()
+        {
+            entry.activity = status.into();
+            entry.note = a.note.clone();
+        }
+    }
+    Ok(Some((intent.into(), a)))
+}
+
+#[cfg(test)]
+mod tests;

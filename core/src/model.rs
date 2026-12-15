@@ -353,6 +353,8 @@ pub enum Delta {
     MoveTo { district: String },
     GainItem { category: String, tier: Tier, valid_days: i64 },
     SetJob { profession: Option<String>, wage_minor: i64 },
+    /// A personal specialty can be resumed, not a previous salary or employer.
+    ResumeTrade { title: String, field: String },
     /// The subject sends a private message to `to`.
     Message { to: ResidentId, text: String },
     /// A line for the subject's diary about something that happened to them (a visit, a stood-up date).

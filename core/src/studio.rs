@@ -696,6 +696,7 @@ impl Sim {
             return Err(e);
         }
         self.world.residents.clear();
+        self.world.trades.clear();
         for event in &roster {
             self.world.apply(t, event);
         }

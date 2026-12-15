@@ -20,7 +20,7 @@ use anyhow::Result;
 const MAX_PRIMITIVES: usize = 4;
 
 pub(crate) fn raise_block(me: &Resident, at: SimTime) -> Option<&'static str> {
-    if me.profession.is_none() || me.wage_minor <= 0 {
+    if crate::vocation::schedule(me).is_none() || me.wage_minor <= 0 {
         Some("has no job to ask a raise in")
     } else if me.job_since.is_some_and(|s| at.0 - s.0 < 180 * MIN_PER_DAY) {
         Some("too soon: less than six months in this job")
@@ -551,7 +551,7 @@ impl Judge<'_> {
                 return;
             }
             Activity::WorkExtra => {
-                if c.me.profession.is_none() || c.me.wage_minor <= 0 {
+                if crate::vocation::schedule(c.me).is_none() || c.me.wage_minor <= 0 {
                     a.ok = false;
                     a.minutes = 0;
                     a.note = "has no job to take extra work in".into();
@@ -1136,7 +1136,7 @@ impl Judge<'_> {
     }
 
     fn quit(&self, c: &Ctx, a: &mut ResolvedAction) {
-        if c.me.profession.is_none() || (c.me.occupation.is_none() && c.me.wage_minor <= 0) {
+        if crate::vocation::schedule(c.me).is_none() || (c.me.occupation.is_none() && c.me.wage_minor <= 0) {
             a.note = "has no job to quit".into();
             return;
         }
@@ -1174,8 +1174,25 @@ impl Judge<'_> {
     }
 
     fn change_profession(&self, c: &Ctx, rng: &mut Rng, profession: &str, a: &mut ResolvedAction) {
-        let q = profession.trim().to_lowercase().replace(' ', "_");
-        let Some(p) = self.pack.profession(&q).or_else(|| self.pack.professions.iter().find(|p| p.title.to_lowercase().contains(&profession.trim().to_lowercase()) || q.contains(&p.id))) else {
+        let name = profession.trim().to_lowercase();
+        if let Some((title, field)) = c.world.trades.get(&c.me.id)
+            && title.to_lowercase() == name && c.view.age >= 18
+            && crate::studio::valid_work_title(title)
+            && crate::life::SUBJECTS.iter().any(|s| s.0 == field)
+        {
+            if c.me.occupation.is_some() && c.me.profession.as_deref() == Some(title.as_str()) {
+                a.note = "Это уже текущее занятие".into();
+                return;
+            }
+            a.ok = true;
+            a.minutes = 120;
+            a.effects.push((c.me.id, Delta::ResumeTrade { title: title.clone(), field: field.clone() }));
+            a.note = format!("Возвращение к занятию «{title}» · заказы без гарантии и без оклада");
+            return;
+        }
+        let q = name.replace(' ', "_");
+        let Some(p) = self.pack.profession(&q).or_else(|| self.pack.professions.iter().find(|p|
+            p.title.to_lowercase() == name || crate::vocation::title(&p.id).to_lowercase() == name)) else {
             a.note = format!("no such profession as '{profession}'");
             return;
         };
@@ -1910,6 +1927,10 @@ impl Judge<'_> {
             a.note = format!("{} is too young to work", p.name);
             return;
         }
+        if !crate::vocation::eligible(c.world, p, b, c.at) {
+            a.note = "Для этой вакансии человек недоступен или нужна работа на месте".into();
+            return;
+        }
         if b.employees.len() as u32 >= b.target_staff * 2 {
             a.note = "the business has no room for more staff".into();
             return;
@@ -1945,6 +1966,10 @@ impl Judge<'_> {
             a.note = "there is no such business to apply to".into();
             return;
         };
+        if !crate::vocation::eligible(c.world, c.me, b, c.at) {
+            a.note = "Для этой вакансии нужно быть доступным и работать в подходящем городе".into();
+            return;
+        }
         if c.me.employer == Some(business) {
             a.note = format!("already works at {}", b.name);
             return;
