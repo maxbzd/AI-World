@@ -5,6 +5,7 @@ a seed with a proposal, and optionally --mode post to verify the legacy path.
 """
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -46,19 +47,36 @@ def check(page, origin, m, post):
         expect(history).to_have_count(0)
 
 
+def check_probe(page, origin, intervention):
+    page.goto(f"{origin}/#/people/{intervention['visitor']}")
+    for attempt in range(2):
+        if attempt:
+            page.reload()
+        page.locator('[data-tab="observe"]').click()
+        page.locator('[data-soc="has_councils"]').click()
+        panel = page.locator('[data-panel="has_councils"]')
+        expect(panel).to_contain_text("Посещений: 1 · моих: 1")
+        history = panel.locator(f'[data-keep="evening-{intervention["plan"]}"]')
+        history.locator("summary").click()
+        expect(history).to_contain_text(intervention["at"])
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("bin", type=Path)
     parser.add_argument("seed", type=int)
-    parser.add_argument("--mode", choices=["open", "author", "post"], default="open")
+    parser.add_argument("--mode", choices=["open", "author", "post", "probe"], default="open")
     parser.add_argument("--chromium")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         db = Path(tmp) / "test.db"
-        raw = subprocess.check_output([args.bin / "examples" / "institutions", "one",
-            "--mode", args.mode, "--seed", str(args.seed), "--save", db])
-        m = json.loads(raw)["m"]
-        assert m["author"], "Need a world with a proposal"
+        probe = args.mode == "probe"
+        mode = ["probe"] if probe else ["one", "--mode", args.mode]
+        raw = subprocess.check_output([args.bin / "examples" / "institutions", *mode,
+            "--seed", str(args.seed), "--save", db],
+            env=dict(os.environ, AIWORLD_EVENINGS="open" if probe else ""))
+        m = json.loads(raw)["intervention" if probe else "m"]
+        assert probe or m["author"], "Need a world with a proposal"
         proc = subprocess.Popen([args.bin / "aiworld-server", "--db", db, "--port", "0"],
                                 stdout=subprocess.PIPE, text=True)
         try:
@@ -71,7 +89,10 @@ def main():
                     page = browser.new_page(viewport={"width": width, "height": 850})
                     page.on("pageerror", lambda error: errors.append(str(error)))
                     page.set_default_timeout(10_000)
-                    check(page, origin, m, args.mode=="post")
+                    if probe:
+                        check_probe(page, origin, m)
+                    else:
+                        check(page, origin, m, args.mode=="post")
                     page.close()
                     print(args.mode, args.seed, width, "passed")
                 browser.close()

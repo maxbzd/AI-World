@@ -43,6 +43,7 @@ enum Series {
     Holdout,
     One,
     Life,
+    Probe,
 }
 #[derive(Clone, Copy, PartialEq, ValueEnum, Serialize)]
 enum Mode {
@@ -453,11 +454,18 @@ fn life(args: &Args) -> Result<()> {
     for to in 2..WORKER {
         ensure!(act(&mut s, &mut m, 1, social(Invite { group: 1, to }))?);
     }
+    let before = scratch.0.join("before.db");
+    if args.series == Series::Probe {
+        s.fork(&before, None)?;
+    }
     s.run_until(s.world.now.plus_days(90))?;
     let hash = s.world.digest();
     drop(s);
     let replay = Sim::open(&db, pack()?, brain())?;
     ensure!(replay.world.digest() == hash);
+    if args.series == Series::Probe {
+        return probe(args, &replay, &before, &scratch.0);
+    }
     let w = &replay.world;
     let mut plans = std::collections::BTreeMap::new();
     for id in w.residents.keys() {
@@ -478,9 +486,157 @@ fn life(args: &Args) -> Result<()> {
     Ok(())
 }
 
+// Diagnose the absence of visits without modifying the life series. First
+// measure real decision opportunities and journal entries. Re-run from a
+// pre-simulation fork up to each slot; any voluntary intervention happens only
+// on a second fork, never on the reference trajectory.
+fn probe(args: &Args, baseline: &Sim, before: &Path, dir: &Path) -> Result<()> {
+    use aiworld_core::{events::Event, model::WakeReason, time::SimTime};
+    let mut slots = std::collections::BTreeSet::new();
+    let w = &baseline.world;
+    for &id in w.residents.keys() {
+        for p in w.society.view(w, id, w.now, true).evenings {
+            for date in &p.slots {
+                let (ymd, hm) = date
+                    .split_once(' ')
+                    .ok_or_else(|| anyhow::anyhow!("slot timestamp"))?;
+                let (h, m) = hm
+                    .split_once(':')
+                    .ok_or_else(|| anyhow::anyhow!("slot time"))?;
+                let t = SimTime::parse(ymd)
+                    .ok_or_else(|| anyhow::anyhow!("slot date"))?
+                    .plus_minutes(60 * h.parse::<i64>()? + m.parse::<i64>()?);
+                if t <= w.now {
+                    slots.insert((t, p.plan));
+                }
+            }
+        }
+    }
+    let events = baseline.store.load_events()?;
+    let mut original = Sim::open(before, pack()?, brain())?;
+    let mut windows = vec![];
+    let mut branch = None;
+    for (at, plan) in slots {
+        original.run_until(at)?;
+        let world = &original.world;
+        let eligible: Vec<_> = world
+            .alive_ids()
+            .into_iter()
+            .filter(|&id| {
+                world
+                    .view(id, at)
+                    .society
+                    .evenings
+                    .iter()
+                    .any(|p| p.plan == plan && p.can_attend)
+                    && world
+                        .society
+                        .validate(
+                            world,
+                            id,
+                            at,
+                            world.residents[&id].cash_minor,
+                            &EveningSession { plan },
+                        )
+                        .is_ok()
+            })
+            .collect();
+        let mut weekly = 0;
+        let mut any = 0;
+        let mut attempts = 0;
+        let mut visits = 0;
+        for (time, ev) in &events {
+            if *time < at || *time > at.plus_minutes(40) {
+                continue;
+            }
+            match ev {
+                Event::Reflected { id, reason, .. } if eligible.contains(id) => {
+                    any += 1;
+                    if *reason == WakeReason::Weekly {
+                        weekly += 1;
+                    }
+                }
+                Event::ActionResolved { actions, .. } => {
+                    for a in actions {
+                        if a.primitive == social(EveningSession { plan }) {
+                            attempts += 1;
+                            if a.ok {
+                                visits += 1;
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        windows.push(
+            serde_json::json!({"at":at.to_string(),"plan":plan,"eligible":eligible,
+            "reflections":any,"weekly":weekly,"attempts":attempts,"visits":visits}),
+        );
+        if branch.is_none()
+            && let Some(id) = eligible.into_iter().find(|&id| {
+                (Choice {
+                    seed: args.seed,
+                    v: &world.view(id, at),
+                })
+                .attend()
+            })
+        {
+            let db = dir.join("alternative.db");
+            original.fork(&db, None)?;
+            let mut alt = Sim::open(&db, pack()?, brain())?;
+            ensure!(alt.world.digest() == original.world.digest());
+            let p = social(EveningSession { plan });
+            let a = alt
+                .act_now(id, "Возможность прийти на занятие", vec![p.clone()], at)?
+                .remove(0);
+            ensure!(a.ok && a.minutes == 20);
+            let hash = alt.world.digest();
+            drop(alt);
+            let check = Sim::open(&db, pack()?, brain())?;
+            ensure!(
+                check.world.digest() == hash
+                    && check
+                        .world
+                        .view(id, at)
+                        .society
+                        .evenings
+                        .iter()
+                        .any(|p| p.plan == plan && !p.can_attend && p.attended > 0)
+            );
+            ensure!(check.store.load_events()?.iter().any(|(t, e)| *t == at
+                && matches!(e,
+                Event::ActionResolved{id:who,actions,..} if *who==id && actions.iter()
+                    .any(|a|a.ok && a.primitive==p && a.minutes==20))));
+            if let Some(out) = &args.save {
+                check.fork(out, None)?;
+            }
+            branch = Some(
+                serde_json::json!({"at":at.to_string(),"visitor":id,"plan":plan,
+                "minutes":a.minutes,"replay":format!("{hash:016x}")}),
+            );
+        }
+    }
+    original.run_until(w.now)?;
+    ensure!(
+        original.world.digest() == w.digest(),
+        "probing changed baseline"
+    );
+    println!(
+        "{}",
+        serde_json::json!({"seed":args.seed,"final":format!("{:016x}",w.digest()),
+        "windows":windows,"intervention":branch})
+    );
+    ensure!(
+        args.save.is_none() || branch.is_some(),
+        "no willing visitor; no file saved"
+    );
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let args = Args::parse();
-    if args.series == Series::Life {
+    if matches!(args.series, Series::Life | Series::Probe) {
         return life(&args);
     }
     ensure!(
