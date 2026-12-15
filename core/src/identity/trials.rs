@@ -150,16 +150,17 @@ fn measure(events: &[(SimTime, Event)]) -> Summary {
             result.minutes += action.minutes;
             result.spent += (-action.cash_delta_for(*id)).max(0);
             forms.insert((*id, &choice.activity));
-            if streaks[n] == Some(choice) && earlier[n].is_some_and(|x| x >= at.plus_days(-28)) {
+            let pair = (&choice.activity, &choice.subject);
+            if streaks[n] == Some(pair) && earlier[n].is_some_and(|x| x >= at.plus_days(-28)) {
                 result.loops += 1;
             }
-            streaks[n] = if previous[n].is_some_and(|(_, last)| last == choice) {
-                Some(choice)
+            streaks[n] = if previous[n].is_some_and(|(_, last)| last == pair) {
+                Some(pair)
             } else {
                 None
             };
             earlier[n] = previous[n].map(|(t, _)| t);
-            previous[n] = Some((*at, choice));
+            previous[n] = Some((*at, pair));
             if !choice.subject.is_empty() && choice.subject == TOPICS[n].0 {
                 result.goal_sessions += 1;
                 if active[n]
@@ -171,7 +172,10 @@ fn measure(events: &[(SimTime, Event)]) -> Summary {
             }
             if intent.contains(" · [личное #") {
                 result.changes += 1;
-                if intent.contains(" пауза A") {
+                if intent.contains(" пауза A")
+                    && choice.subject == "finance"
+                    && active[n].is_some_and(|last| last >= at.plus_days(-28))
+                {
                     result.pivots += 1;
                 }
             }

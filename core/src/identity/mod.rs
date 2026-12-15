@@ -126,10 +126,9 @@ fn suggest(
     }
     if w.society.has_strategy(r.id) || w.society.has_orders(r.id) {
         let view = w.society.view(w, r.id, t, false);
-        if view
-            .strategy
-            .is_some_and(|s| s.plan.since <= t && s.current < s.plan.target)
-            || view.orders.iter().any(|o| o.deal.due <= t.plus_days(7))
+        if view.strategy.is_some_and(|s| {
+            s.plan.since <= t && s.plan.due <= t.plus_days(7) && s.current < s.plan.target
+        }) || view.orders.iter().any(|o| o.deal.due <= t.plus_days(7))
         {
             return None;
         }
@@ -149,7 +148,7 @@ fn suggest(
         .min_by_key(|p| (p.due, p.id))
     {
         // Unknown step: don't steer someone away from their live plan.
-        let topic = subject(&p.next).or_else(|| subject(&p.goal))?;
+        let topic = subject(&p.next)?;
         let event = memory.plan_event(p.id, t)?;
         Target {
             topic,
@@ -216,13 +215,14 @@ fn goal(
 ) -> Option<Target> {
     // P is the last Portrait event of this owner. M refers to the owner's
     // memory list at the decision (including later God edits). One-based.
-    let cue = p
+    let cues: Vec<_> = p
         .memories
         .iter()
         .take(32)
         .enumerate()
-        .find_map(|(i, text)| recollection(text).map(|topic| (topic, format!("M{}", i + 1))))
-        .or_else(|| recollection(&p.biography).map(|topic| (topic, "био".into())));
+        .filter_map(|(i, text)| recollection(text).map(|topic| (topic, format!("M{}", i + 1))))
+        .chain(recollection(&p.biography).map(|topic| (topic, "био".into())))
+        .collect();
     let mut best = None;
     let mut score = 0;
     let mut blocked = None;
@@ -236,13 +236,14 @@ fn goal(
             }
             let mut source = format!("P:{kind}{}", i + 1);
             let mut value = if kind == "Б" { 3 } else { 1 };
-            if let Some((_, key)) = cue.as_ref().filter(|(name, _)| *name == topic) {
+            if let Some((_, key)) = cues.iter().find(|(name, _)| *name == topic) {
                 value += 3;
                 source.push_str(&format!("+{key}"));
             }
             if mode == Mode::Focus {
                 if kind == "Д" {
-                    value += 6;
+                    // A specific first-person interest can still outweigh this.
+                    value += 4;
                 }
                 if let Some((at, event, _)) = evidence.last
                     && at > t.plus_days(-14)
@@ -272,7 +273,13 @@ fn goal(
 // The words are hints for a matching, existing aspiration, not proof of a
 // fact or an instruction. Never consult messages, secret text or diary prose.
 fn recollection(text: &str) -> Option<&'static str> {
-    let cue = text.chars().take(360).collect::<String>().to_lowercase();
+    // An unrelated second sentence may describe a different person.
+    let cue = text
+        .chars()
+        .take(360)
+        .take_while(|c| !matches!(c, '.' | '?' | '!' | ';' | '\n'))
+        .collect::<String>()
+        .to_lowercase();
     if [
         "я люблю ",
         "я изучал",
@@ -346,3 +353,6 @@ fn subject(text: &str) -> Option<&'static str> {
 
 #[cfg(test)]
 mod trials;
+
+#[cfg(test)]
+mod tests;
