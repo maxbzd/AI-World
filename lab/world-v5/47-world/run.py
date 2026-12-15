@@ -3,6 +3,7 @@ import argparse
 import json
 import secrets
 import threading
+import tomllib
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -44,6 +45,9 @@ class Lab:
 
 def listen(lab, port=0):
     entry = "/" + secrets.token_urlsafe(20) + "/"
+    with (LAB.parents[2]/"data"/"world"/"migration.toml").open("rb") as f:
+        pack = tomllib.load(f)
+    routes = list(dict.fromkeys((r["from"],r["to"]) for r in pack["route"]))
 
     class Page(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -85,6 +89,8 @@ def listen(lab, port=0):
                 if route in ("", "lab.js", "style.css"):
                     kind = {"":"text/html", "lab.js":"text/javascript", "style.css":"text/css"}[route]
                     return self.send((LAB/(route or "index.html")).read_bytes(), kind)
+                if route == "routes":
+                    return self.send(routes)
                 if route == "state":
                     with lab.lock:
                         state = dict(lab.status)
@@ -98,8 +104,8 @@ def listen(lab, port=0):
                         return self.send(out)
                     person = int(args["who"][0])
                     pos = int(args["sample"][0])
-                    if pos not in range(4):
-                        raise ValueError("Неизвестная дата")
+                    if pos not in range(4) or str(person) not in out["seed"]["people"]:
+                        raise ValueError("Неизвестная дата или житель")
                     return self.send({k: trace(lab.root/name/k/DB, out["seed"]["seq"],
                                                out[k]["samples"][pos]["seq"], person)
                                       for k in ("a","b")})

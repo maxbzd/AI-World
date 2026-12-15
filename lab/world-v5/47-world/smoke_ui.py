@@ -15,12 +15,23 @@ def smoke(url, home, evidence):
         browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None)
         page = browser.new_page(viewport={"width": 1366, "height": 900}, locale="ru-RU")
         failures = []
+        expect.set_options(timeout=15000)
         page.on("pageerror", lambda exc: failures.append(str(exc)))
         page.on("response", lambda r: failures.append(str(r.status)+" "+r.url.split("/")[-1])
                 if r.status >= 400 else None)
         page.goto(url)
         query = page.locator
         expect(query(".rule")).to_have_count(3)
+        page.click("#projection summary")
+        expect(query("#effect")).to_contain_text("аренда +60% · энергия -7 · маршрут +120%")
+        page.fill("#day","3")
+        expect(query("#effect")).to_contain_text("энергия 0")
+        page.fill("#day","31")
+        expect(query("#effect")).to_contain_text("аренда 0% · энергия 0 · маршрут 0%")
+        page.fill("#day","2")
+        page.select_option("#from","lviv")
+        expect(query("#effect")).to_contain_text("аренда 0% · энергия 0 · маршрут +120%")
+        page.click("#projection summary")
         page.click("#god")
         expect(query("#entrance")).to_be_hidden()
         page.click("#god")
@@ -29,7 +40,7 @@ def smoke(url, home, evidence):
         page.click("#world")
         expect(query(".rule summary").last).to_have_text("Весь мир")
         page.click("#spring")
-        expect(query("#preview")).to_contain_text("−40".replace("−", "-"))
+        expect(query("#preview")).to_contain_text("-40")
         page.click("#clear")
         expect(query(".rule")).to_have_count(0)
         for _ in range(6):
@@ -57,6 +68,18 @@ def smoke(url, home, evidence):
         expect(query("#results")).to_be_visible(timeout=240000)
         expect(query("#caption")).to_contain_text("А/А совпало")
         expect(query("#stories button")).to_have_count(3)
+        expect(query("#stories")).to_contain_text("№1217")
+        expect(query("#stories")).to_contain_text("кредит")
+        expect(query("#gap")).to_contain_text("Б − А: +3")
+        page.select_option("#measure","uses")
+        expect(query("#gap")).to_contain_text("Б − А: +9")
+        page.click("#clear")
+        page.fill("#size","20")
+        page.click("#results details:first-of-type summary")
+        page.click("#reuse")
+        expect(query("#size")).to_have_value("24")
+        expect(query(".rule")).to_have_count(3)
+        page.click("#results details:first-of-type summary")
         run, = archived(home)
         before = load_run(home, run)
         assert before["config"]["residents"] == 24
@@ -67,17 +90,28 @@ def smoke(url, home, evidence):
             expect(query("#date")).to_contain_text("День "+str(d)+" · ")
         for i in range(3):
             query("#stories button").nth(i).click()
+            expect(query("#events")).to_have_attribute("aria-busy", "false")
             expect(query("#events h3")).to_have_count(2)
             expect(query("#events")).to_contain_text("№")
+            expect(query("#events h3").first).to_contain_text(before["seed"]["people"][str(before["stories"][i])]["name"])
         for lane in ["А","Б"]:
             page.get_by_role("button", name="Открыть "+lane, exact=True).click()
             expect(query("#events h3")).to_have_count(1)
             expect(query("#events h3")).to_contain_text(lane+" · ")
         page.get_by_role("button", name="Сравнить", exact=True).click()
+        # A slow machine can finish the first interval before Playwright polls.
+        # Observe the actual UI transitions instead of requiring an instant read.
+        page.evaluate("""() => {
+          const title = document.querySelector('#date');
+          window.cuts = [];
+          new MutationObserver(()=>{title.dataset.seen=window.cuts.push(title.textContent.split(' ')[1]);})
+            .observe(title,{childList:true});
+        }""")
         page.select_option("#speed", "4")
         page.click("#play")
-        expect(query("#date")).to_contain_text("День 1 ·")
-        expect(query("#date")).to_contain_text("День 90 ·", timeout=10000)
+        expect(query("#date")).to_have_attribute("data-seen", "4", timeout=30000)
+        assert page.evaluate("window.cuts.slice(0,4)") == ["1","7","30","90"]
+        expect(query("#date")).to_contain_text("День 90 ·")
         assert load_run(home,run) == before
         page.reload()
         page.click("#open")
@@ -88,6 +122,10 @@ def smoke(url, home, evidence):
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), width
             if evidence and width in [1366,390]:
                 page.screenshot(path=str(evidence / f"screen{width}.png"))
+        if evidence:
+            page.set_viewport_size({"width":1366,"height":940})
+            page.evaluate("document.querySelector('#stories').scrollIntoView({block:'center'});window.scrollBy(0,130)")
+            page.screenshot(path=str(evidence/"stories.jpg"),quality=84)
         assert not failures, failures
         print(f"Chromium {browser.version}: full pair, A/B, all checkpoints, three stories, "
               "speed, reload, cancel, limits and five viewport widths passed")

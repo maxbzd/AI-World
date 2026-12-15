@@ -29,6 +29,19 @@ const ranges = {energy:[-12,12], rent:[-80,80], transit:[-80,300]};
 const days = [1,7,30,90];
 const anchor = Date.UTC(2019,0,1);
 const cityName = id => cities[id] || id;
+const jobs = {
+  shop_assistant:"продавец", teacher:"учитель", employee:"сотрудник", hairdresser_beauty:"мастер красоты",
+  engineer:"инженер", civil_servant:"госслужащий", cleaner:"уборщик", artist_designer:"художник, дизайнер",
+  accountant:"бухгалтер", waiter:"официант", doctor:"врач", pharmacist:"фармацевт", journalist:"журналист",
+  pensioner:"пенсионер", cook:"повар", manager:"менеджер", security_guard:"охранник", unemployed:"без работы",
+  taxi_driver:"таксист", entrepreneur:"предприниматель", marketer:"маркетолог", driver:"водитель",
+  it_support:"ИТ-поддержка", factory_worker:"рабочий", builder:"строитель", courier:"курьер",
+  military:"военнослужащий", university_lecturer:"преподаватель", sales_manager:"менеджер по продажам",
+  lawyer:"юрист", freelancer:"фрилансер", dentist:"стоматолог", student:"студент", farmer_agri:"фермер",
+  police_officer:"полицейский", software_developer:"разработчик", cashier:"кассир", nurse:"медперсонал",
+  repairman:"мастер по ремонту", office_worker:"офисный работник"
+};
+const jobName = job => jobs[job] || job || "без профессии";
 const area = ids => ids.length ? ids.map(cityName).join(", ") : "Весь мир";
 const fmt = v => v == null ? "—" : v.toLocaleString("ru-RU", {maximumFractionDigits:2});
 const money = v => fmt(v/100)+" ₴";
@@ -76,6 +89,35 @@ function describe(r) {
     (r.every>1 ? " · шаг "+r.every+" дн." : "");
   return names[r.kind]+" "+quantity+" · "+area(r.cities)+" · "+timing;
 }
+let routes = [];
+function project() {
+  const from = $("#from").value, to = $("#to").value, day = $("#day").valueAsNumber;
+  const box = $("#effect"), cfg = current();
+  if (!from || !$("#day").validity.valid || !$("#when").validity.valid ||
+      !all(".rule input").every(n=>n.validity.valid)) {
+    box.textContent = "Уточните параметры опыта.";
+    return;
+  }
+  function sum(kind) {
+    const rows = cfg.rules.filter(r=>r.kind===kind && day>=r.start && day<r.start+r.days &&
+      day<=(r.stop??90) && (day-r.start)%r.every===0 &&
+      (!r.cities.length || r.cities.includes(from) || (kind==="transit" && r.cities.includes(to))));
+    const [lo,hi] = ranges[kind];
+    const value = Math.max(lo, Math.min(hi, rows.reduce((v,r)=>v+r.amount,0)));
+    return (value>0?"+":"")+value;
+  }
+  box.textContent = date(cfg.warm,day)+" · аренда "+sum("rent")+"% · энергия "+sum("energy")+
+    (to ? " · маршрут "+sum("transit")+"%" : " · нет заданного маршрута");
+}
+function destinations() {
+  const from = $("#from").value;
+  const nearby = new Set(routes.filter(pair=>pair.includes(from)).flat().filter(k=>k!==from));
+  $("#to").replaceChildren(...[...nearby].map(id=>new Option(cityName(id),id)));
+  project();
+}
+$("#from").onchange = destinations;
+$("#to").onchange = project;
+$("#day").oninput = project;
 function preview() {
   const cfg = current();
   const box = $("#preview");
@@ -95,6 +137,7 @@ function preview() {
     const p = node("p", ok?describe(r):"Проверьте силу и срок закона №"+(i+1),ok?"law":"bad");
     box.append(p);
   });
+  project();
 }
 function preset(type) {
   $("#rules").replaceChildren();
@@ -140,7 +183,7 @@ function lock(state) {
   busy = state;
   $("#inputs").disabled = state;
   $("#cancel").hidden = !state;
-  $("#city").disabled = $("#world").disabled = state;
+  $("#city").disabled = $("#world").disabled = $("#reuse").disabled = state;
 }
 async function poll() {
   try {
@@ -195,6 +238,16 @@ async function openRun(id,focus) {
   render();
   if (focus) $("#results").focus();
 }
+$("#reuse").onclick = () => {
+  const cfg = report.config;
+  $("#seed").value=cfg.seed;
+  $("#size").value=cfg.residents;
+  $("#when").value=date(cfg.warm);
+  $("#rules").replaceChildren();
+  for (const rule of cfg.rules) add(rule);
+  preview();
+  $("#when").focus();
+};
 function stop() {
   clearTimeout(timer);
   timer = null;
@@ -211,8 +264,44 @@ $("#speed").onchange = () => { if (timer) { stop(); play(); } };
 const selected = () => lane?[lane]:["a","b"];
 const branch = key => key==="a"?"А":"Б";
 const sample = key => report[key].samples[pos];
+function chart() {
+  const metric = $("#measure").value;
+  const points = ["a","b"].map(k=>report[k].samples.map(x=>x.stats[metric]??0));
+  const fmtValue = metric==="cash"?money:fmt;
+  const high = Math.max(...points.flat(),1);
+  const low = Math.min(...points.flat(),0);
+  const plot = $("#plot");
+  plot.replaceChildren();
+  function draw(type,attrs,text="") {
+    const el = document.createElementNS("http://www.w3.org/2000/svg",type);
+    for (const [name,val] of Object.entries(attrs)) el.setAttribute(name,val);
+    el.textContent = text;
+    plot.append(el);
+  }
+  const x = i=>26+i*86;
+  const y = v=>118-(v-low)/(high-low)*94;
+  for (let i=0;i<4;i++) {
+    draw("line",{x1:x(i),x2:x(i),y1:12,y2:123,stroke:i===pos?"#d7cede":"#48405b"});
+    draw("text",{x:x(i),y:145,fill:"#d7cede","text-anchor":"middle"},"+"+days[i]);
+  }
+  draw("line",{x1:14,x2:296,y1:y(0),y2:y(0),stroke:"#48405b"});
+  points.forEach((list,k)=>{
+    const color = k?"#ffcc79":"#9dcaf9";
+    draw("polyline",{points:list.map((v,i)=>x(i)+","+y(v)).join(" "),stroke:color,
+      fill:"none","stroke-width":k?2:3,"stroke-dasharray":k?"7 5":"none"});
+    for (const [i,v] of list.entries()) draw("circle",{cx:x(i),cy:y(v),r:k?3:6,fill:color});
+  });
+  const [a,b]=points.map(p=>p[pos]);
+  const delta=b-a;
+  const day=node("p","День "+days[pos]+" · Б − А: "+(delta>0?"+":"")+fmtValue(delta));
+  $("#gap").replaceChildren(node("span","А · "+fmtValue(a),"a"),node("span","Б · "+fmtValue(b),"b"),day);
+  plot.setAttribute("aria-label",points.map((p,k)=>(k?"Б: ":"А: ")+p.map(fmtValue).join("; ")).join(". "));
+  $("#trend").hidden = false;
+}
+$("#measure").onchange = chart;
 function render() {
   const r = report, cfg = r.config;
+  chart();
   $("#date").textContent = "День "+days[pos]+" · "+date(cfg.warm,days[pos]);
   $("#days").replaceChildren(...days.map((d,i)=>button("+"+d,()=>{
     stop(); pos=i; render();
@@ -247,28 +336,44 @@ function render() {
   $("#numbers").replaceChildren(table);
   $("#stories").replaceChildren(...r.stories.map(id=>{
     const who = r.seed.people[id];
-    const box = button(who.name,()=>{ $("#who").value=id; render(); },id===Number($("#who").value));
-    box.append(node("small",cityName(who.city)+" · "+who.age+" лет"));
+    const box = button(who.name,()=>{ $("#who").value=id; selectPerson(); },id===Number($("#who").value));
+    box.dataset.person=id;
+    box.append(node("small",cityName(who.city)+" · "+who.age+" лет · "+jobName(who.job)));
     for (const k of selected()) {
       const now = sample(k).people[id];
       box.append(node("span",branch(k)+" · "+(now.alive?money(now.cash):"не в живых"),k));
+      const fact=r.examples?.[k]?.[id]?.[pos];
+      box.append(node("small",fact?fact.at+" · №"+fact.seq+" · "+fact.text:"Нет действия с движением денег"));
     }
     return box;
   }));
   events().catch(warn);
 }
-$("#who").onchange = render;
+function selectPerson() {
+  for (const box of all("#stories button"))
+    box.setAttribute("aria-pressed",String(box.dataset.person===$("#who").value));
+  events().catch(warn);
+}
+$("#who").onchange = selectPerson;
 async function events() {
   const token = ++request, person = $("#who").value;
   const box = $("#events");
-  box.replaceChildren(node("p","Читаем журналы…"));
-  const contents = await api("events?"+new URLSearchParams({who:person,id:report.id,sample:pos}));
+  box.setAttribute("aria-busy","true");
+  let contents;
+  try {
+    contents = await api("events?"+new URLSearchParams({who:person,id:report.id,sample:pos}));
+  } catch (err) {
+    if (token===request) box.replaceChildren(node("p",err.message,"bad"));
+    return;
+  } finally {
+    if (token===request) box.setAttribute("aria-busy","false");
+  }
   if (token!==request) return;
   box.replaceChildren();
   for (const k of selected()) {
     const x = sample(k).people[person], stream = node("div","");
     stream.append(node("h3",branch(k)+" · "+x.name,k),
-      node("p",cityName(x.city)+" · "+x.age+" лет · "+(x.job||"без профессии")),
+      node("p",cityName(x.city)+" · "+x.age+" лет · "+jobName(x.job)),
       node("p",money(x.cash)+" · энергия "+fmt(x.energy)+" · "+(x.partner?"партнёр №"+x.partner:"без пары")));
     if (!contents[k].length) stream.append(node("p","Нет записей выбранных видов."));
     for (const event of contents[k]) {
@@ -278,3 +383,8 @@ async function events() {
   }
 }
 poll();
+api("routes").then(pairs=>{
+  routes = pairs;
+  $("#from").replaceChildren(...Object.entries(cities).map(([id,name])=>new Option(name,id)));
+  destinations();
+}).catch(warn);

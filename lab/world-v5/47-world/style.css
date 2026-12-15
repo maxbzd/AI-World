@@ -90,3 +90,16 @@ tr:first-child th { color:var(--cream); font-weight:600 }
  table { font-size:13px }
  .rail strong small { display:block }
 }
+#projection .fields { grid-template-columns: 1fr 1fr minmax(66px,.5fr) }
+#effect { color:var(--amber) }
+#stories button { align-self:stretch }
+#stories span { margin-top:9px }
+#proof + button { margin-bottom:10px }
+.left { min-width:0; align-self:stretch }
+#trend { position:sticky; top:18px; margin-top:18px }
+#gap span { display:inline-block; margin-right:16px; font-size:16px }
+#plot { width:100%; max-height:196px; margin:8px 0 }
+@media(max-width:840px),(max-height:560px) {
+ #trend { position:static }
+}
+#events[aria-busy=true] { visibility:hidden }

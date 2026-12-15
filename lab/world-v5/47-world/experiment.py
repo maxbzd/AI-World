@@ -108,30 +108,38 @@ def audit(path, cuts):
     return result
 
 
+def hryvnia(minor, signed=False):
+    sign = "+" if signed and minor > 0 else ""
+    return sign + f"{minor/100:,.2f}".replace(",", " ").replace(".", ",") + " ₴"
+
+
 def trace(path, start, end, who=None, limit=30):
     """Facts only. Explicitly no transcript, no private message payload."""
     with closing(connect(path)) as db:
         rows = db.execute("SELECT seq,t,kind,subject,payload FROM events "
-                          "WHERE seq>? AND seq<=? ORDER BY seq DESC", (start, end))
+                          "WHERE seq>? AND seq<=? AND (subject=? OR kind='business_monthly') "
+                          "ORDER BY seq DESC", (start, end, who))
         notes = []
-        for seq, minute, kind, rid, payload in rows:
-            if rid != who and kind != "business_monthly":
-                continue
+        for seq, minute, kind, _, payload in rows:
             fact = json.loads(payload)
-            text = ""
+            text, movement = "", 0
             if kind == "business_monthly":
                 cash = dict(fact["wages"]).get(who)
                 if cash is not None:
-                    text = f"Выплата фирмы №{fact['id']}: {cash/100:,.2f} ₴"
+                    text = f"Выплата фирмы №{fact['id']}: {hryvnia(cash)}"
             elif kind == "payday":
-                text = f"Оклад внешнего сектора: {fact['amount_minor']/100:,.2f} ₴"
+                text = f"Оклад внешнего сектора: {hryvnia(fact['amount_minor'])}"
             elif kind == "living_costs":
-                text = f"Быт: {fact['amount_minor']/100:,.2f} ₴, в т.ч. жильё и счета: {fact['housing_minor']/100:,.2f} ₴"
+                text = f"Быт: {hryvnia(fact['amount_minor'])}, в т.ч. жильё и счета: {hryvnia(fact['housing_minor'])}"
             elif kind == "action_resolved":
                 actions = fact["actions"]
                 text = " · ".join(
                     ("✓ " if a["ok"] else "× ") + label(a["primitive"]) for a in actions
                 )
+                movement = sum(d["amount"] for a in actions for pid,d in a["effects"]
+                               if pid == who and d["type"] == "cash")
+                if movement:
+                    text += f" · {hryvnia(movement, signed=True)}"
             elif kind == "effects":
                 if fact["cause"] == "47:ритм":
                     change = fact["effects"][0][1]["d"]
@@ -147,7 +155,7 @@ def trace(path, start, end, who=None, limit=30):
                         "defaulted":"Банкротство"}[kind]
             if text:
                 label_date = (date(2019, 1, 1)+timedelta(days=minute//1440)).isoformat()
-                notes.append(dict(seq=seq, at=label_date, text=text))
+                notes.append(dict(seq=seq, at=label_date, text=text, movement=movement))
                 if len(notes) == limit:
                     break
         return notes
@@ -155,21 +163,43 @@ def trace(path, start, end, who=None, limit=30):
 
 def label(p):
     value = p["kind"]
-    return {
+    title = {
         "initiative":"инициатива", "leisure":"свободное время",
         "say":"разговор", "meet":"встреча", "message":"сообщение",
         "travel":"поездка", "buy":"покупка", "post":"публикация",
         "plan":"план", "review":"пересмотр плана", "society":"сообщество",
         "discovery":"исследование", "spend_time":"занятие", "move":"переезд",
         "collaborate":"совместная работа", "transfer":"перевод",
-        "found_business":"новая фирма", "project_reply":"ответ партнёру"
+        "start_business":"новая фирма", "project_reply":"ответ партнёру",
+        "follow":"подписка", "apply":"заявка на работу", "ask_raise":"просьба о повышении",
+        "join_group":"вступление в группу", "research":"поиск сведений", "date":"свидание",
+        "study_language":"изучение языка", "create_work":"творческая работа", "deposit":"вклад",
+        "see_doctor":"визит к врачу", "gift":"подарок", "host_event":"мероприятие",
+        "contribute":"вклад в проект", "enroll":"начало учёбы", "create_group":"новая группа",
+        "add_product":"новый товар", "seek_foreign_job":"поиск работы за рубежом",
+        "plan_move":"план переезда", "apply_residence":"заявка на ВНЖ", "invest":"инвестиции",
+        "propose":"предложение", "advertise":"реклама", "quit":"уход с работы",
+        "drop_move_plan":"отмена переезда", "set_price":"изменение цены",
+        "seek_funding":"поиск инвестора", "borrow":"кредит", "repay":"погашение долга",
+        "plan_family":"семейные планы", "breakup":"расставание", "hire":"наём",
+        "rent_out":"сдача жилья", "apply_visa":"заявка на визу", "relocate":"переезд",
+        "buy_car":"покупка машины", "improvise":"свободное действие"
     }.get(value, value)
+    if value in ("message","transfer","date","meet","follow","gift"):
+        peer = p.get("who") or p.get("to")
+        if isinstance(peer, int):
+            title += f" · житель №{peer}"
+    if value == "travel":
+        title += f" · {p['days']} дн."
+    return title
 
 
 def stories(out):
     a, b = (out[x]["samples"][-1] for x in ("a", "b"))
-    ids = [i for i, row in out["seed"]["people"].items() if row["age"] >= 18]
-    ids.sort(key=lambda i: (-abs(a["people"][i]["cash"]-b["people"][i]["cash"]),
+    people = out["seed"]["people"]
+    ids = [i for i,row in people.items() if row["alive"]]
+    ids.sort(key=lambda i: (people[i]["age"] < 18,
+                            -abs(a["people"][i]["cash"]-b["people"][i]["cash"]),
                             -abs(a["people"][i]["energy"]-b["people"][i]["energy"]), int(i)))
     return [int(i) for i in ids[:3]]
 
@@ -218,6 +248,19 @@ def experiment(binary, home, config, *, cancel=None, notify=lambda _: None, repe
                 out[action] = result
                 out["files"][action] = closed(path)
         out["stories"] = stories(out)
+        # Attach the largest recorded cash movement from a personal action up to
+        # each cut. No attribution: this need not be the reason the balances differ.
+        out["examples"] = {}
+        for key in ("a","b"):
+            path = stage/key/DB
+            samples = out[key]["samples"]
+            out["examples"][key] = {}
+            for person in out["stories"]:
+                notes = trace(path, before["seq"], samples[-1]["seq"], person, limit=None)
+                out["examples"][key][str(person)] = [
+                    max((n for n in notes if n["movement"] and n["seq"] <= s["seq"]),
+                        key=lambda n: abs(n["movement"]), default=None)
+                    for s in samples]
         if closed(source) != seal:
             raise ValueError("Контрольная сумма источника изменилась")
         out["id"] = done.name

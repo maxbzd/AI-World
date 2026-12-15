@@ -31,6 +31,7 @@ class Runs(unittest.TestCase):
         r = experiment(self.bin,self.root,cfg,repeat=repeat)
         self.assertEqual(load_run(self.root,r["id"]),r)
         self.assertTrue(r["control"])
+        self.assertEqual(len(r["stories"]),3)
         self.assertEqual("replay" in r,repeat)
         self.assertEqual(r["source_sha"],r["files"]["seed"])
         folder = self.root/r["id"]
@@ -54,6 +55,12 @@ class Runs(unittest.TestCase):
                 self.assertEqual(duplicate,[])
                 self.assertEqual(db.execute("SELECT count(*) FROM llm_calls").fetchone(),(0,))
                 for who in r["stories"]:
+                    examples = r["examples"][lane][str(who)]
+                    for sample, note in zip(r[lane]["samples"], examples):
+                        if note:
+                            self.assertGreater(note["seq"],r["seed"]["seq"])
+                            self.assertLessEqual(note["seq"],sample["seq"])
+                            self.assertNotEqual(note["movement"],0)
                     facts = trace(path,r["seed"]["seq"],r[lane]["samples"][-1]["seq"],who)
                     self.assertTrue(facts)
                     for fact in facts:
@@ -77,6 +84,18 @@ class Runs(unittest.TestCase):
         self.assertEqual(stopped["b"]["active"],[[2,1,5],[4,1,5],[6,1,5]])
         self.assertEqual(stopped["a"]["samples"][0],stopped["b"]["samples"][0])
         self.assertNotEqual(stopped["a"]["samples"][1]["journal"],stopped["b"]["samples"][1]["journal"])
+
+    def test_positive_turnaround_from_same_fork(self):
+        rent,energy,transit = MODE["rules"]
+        changes = [dict(rent,amount=-40),dict(energy,amount=5,cities=[]),dict(transit,amount=-50)]
+        ordinary = self.go(MODE)
+        boost = self.go(dict(MODE,rules=changes),True)
+        self.assertEqual(ordinary["seed"],boost["seed"])
+        self.assertEqual(ordinary["a"],boost["a"])
+        self.assertNotEqual(ordinary["b"]["samples"][1]["journal"],boost["b"]["samples"][1]["journal"])
+        self.assertEqual(boost["b"]["active"][-1],[30,2,0])
+        print(json.dumps({"boost":boost["b"]["samples"][-1]["stats"],
+                          "state":boost["b"]["samples"][-1]["state"]},ensure_ascii=False))
 
     def test_overlapping_and_last_day(self):
         law = dict(MODE["rules"][1],cities=[],start=90,days=1,amount=10)
@@ -176,7 +195,7 @@ class Runs(unittest.TestCase):
     def test_held_out_and_load(self):
         if os.environ.get("QUICK"):
             self.skipTest("QUICK: re-run without QUICK to include held-out and 120 residents")
-        for seed,n,warm in [(4701,24,21),(47101,24,21),(47102,24,21),(47103,24,21),(4701,120,90)]:
+        for seed,n,warm in [(4701,5,0),(4701,24,21),(47101,24,21),(47102,24,21),(47103,24,21),(4701,120,90)]:
             with self.subTest(seed=seed,n=n):
                 r = self.go(dict(MODE,seed=seed,residents=n,warm=warm),True)
                 records = (self.root/r["id"]).rglob("*")
