@@ -298,10 +298,18 @@ async function settingsPage(host) {
     if (ST.session_settings && !open.size) open.add('GROQ_API_KEY');
   }
   const s = SET;
-  host.innerHTML = `<h1>Настройки</h1><p class="lead">${ST.session_settings ? '<span class="chip info">Временный сеанс</span> Ключи и настройки действуют до закрытия программы. В файл настроек они не записываются.' : 'Обычные ключи сохраняются без шифрования в папке данных программы. Ключ SandBase действует только до выхода. В выгрузку мира ключи не попадают.'}</p>
+  host.innerHTML = `<h1>Настройки</h1><p class="lead">${ST.session_settings ? '<span class="chip info">Временный сеанс</span> Ключи и настройки действуют до закрытия программы. В файл настроек они не записываются.' : 'Обычные ключи сохраняются без шифрования в папке данных программы. Ключи Deepgram и SandBase действуют только до выхода. В выгрузку мира ключи не попадают.'}</p>
   <div class="card"><h2>Кто думает за жителей</h2><div class="choice" id="mode">
     <button class="opt ${draft.mode === 'mock' ? 'on' : ''}" data-mode="mock"><b>Без моделей (демо)</b><span>Встроенная простая логика. Бесплатно, без интернета и ключей. Решения скромнее и однообразнее.</span></button>
     <button class="opt ${draft.mode === 'models' ? 'on' : ''}" data-mode="models"><b>Языковые модели (ИИ)</b><span>Жители принимают решения с помощью подключённых моделей. Нужен хотя бы один ключ.</span></button></div></div>
+  <div class="card" id="deepgram">
+    <details><summary>Диктовка · Deepgram Nova-3 <span class="chip info" id="dg-state"></span></summary>
+    <p>Русский, українська и смешанная речь в студии персонажей. Только по вашему подтверждению запись отправляется на распознавание. Отдельно вы решаете, передать ли текст модели.</p>
+    <p class="small muted">Возможна оплата по вашему тарифу. Игра не сохраняет запись и запрашивает отказ от использования для обучения. Расшифрованный текст остаётся в локальном черновике. <a href="https://developers.deepgram.com/trust-security/your-data" target="_blank" rel="noopener noreferrer">Обработка данных</a></p>
+    <div class="field"><label for="dg-key">Ключ Deepgram до выхода из программы</label>
+      <input type="password" id="dg-key" autocomplete="off" spellcheck="false" maxlength="400"></div>
+    <button class="sm ghost" id="dg-clear">Убрать ключ</button></details>
+  </div>
   <div class="card" id="sandbase">
     <details><summary>SandBase · DeepSeek V4.1 Flash <span class="chip info" id="sb-state"></span></summary>
     <p>Тексты для вымышленных взрослых персонажей. В редакторе новой игры нажмите «Тексты». Режим «Без моделей» можно оставить: жители не используют этот ключ.</p>
@@ -341,6 +349,7 @@ async function settingsPage(host) {
     <label class="check"><input type="checkbox" id="upd" ${draft.check_updates ? 'checked' : ''}><span>Проверять наличие новой версии<small>Один запрос к GitHub раз в несколько часов. Программа ничего не скачивает сама.</small></span></label></div>
   <div class="savebar" id="savebar" ${draft.dirty ? '' : 'hidden'}><span>Есть несохранённые изменения</span><span class="row"><button id="rev">Отменить</button><button class="primary" id="sv">Сохранить</button></span></div>`;
   renderWriter();
+  renderSpeech();
   renderServices();
   renderCustom();
   $('#mode').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; draft.mode = b.dataset.mode; document.querySelectorAll('#mode .opt').forEach(x => x.classList.toggle('on', x === b)); markDirty(); };
@@ -364,6 +373,36 @@ async function settingsPage(host) {
     markDirty(); toast('Добавлено — нажмите «Сохранить»', 'ok'); renderCustom();
     ['c-name', 'c-url', 'c-model', 'c-key'].forEach(i => { $('#' + i).value = ''; });
   };
+}
+
+function renderSpeech() {
+  const input = $('#dg-key'), clear = $('#dg-clear'), slot = 'DEEPGRAM_API_KEY';
+  if (!input) return;
+  const update = () => {
+    const ready = SET.deepgram_ready;
+    $('#dg-state').textContent = Object.hasOwn(draft.keys, slot) ? 'Не сохранено' : ready ? 'Ключ на сеанс' : 'Выключено';
+    input.placeholder = ready ? 'Ключ добавлен. Введите новый для замены' : 'Вставьте ключ и нажмите «Сохранить»';
+    clear.disabled = !(draft.keys[slot] ?? ready);
+  };
+  input.value = draft.keys[slot] || '';
+  input.onpaste = event => {
+    const value = event.clipboardData?.getData('text/plain')?.trim();
+    if (value && (/\s/.test(value) || value.length > 400)) {
+      event.preventDefault();
+      toast('Вставьте один ключ без пробелов, до 400 знаков.', 'bad');
+    }
+  };
+  input.oninput = () => {
+    if (input.value.trim()) draft.keys[slot] = input.value.trim();
+    else delete draft.keys[slot];
+    markDirty(); update();
+  };
+  clear.onclick = () => {
+    input.value = '';
+    draft.keys[slot] = '';
+    markDirty(); update();
+  };
+  update();
 }
 
 function renderWriter() {
@@ -606,6 +645,7 @@ async function saveDraft(quiet = false) {
   const keepEnabled = draft.enabled, dirty = false;
   freshDraft(); draft.enabled = keepEnabled; draft.dirty = dirty;
   renderWriter();
+  renderSpeech();
   await refreshState();
   const bar = $('#savebar'); if (bar) bar.hidden = true;
   if (!quiet && r.mode === 'models' && !r.n_minds) toast('Режим «Языковые модели» включён, но нет ни одной готовой модели (нужен ключ и хотя бы одна отмеченная модель). Пока мир не откроется — добавьте ключ или вернитесь к режиму «Без моделей».', 'bad');

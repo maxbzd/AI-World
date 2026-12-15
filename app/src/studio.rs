@@ -1,4 +1,5 @@
 //! Pre-game roster for a single desktop save.
+mod models;
 use crate::studio_model;
 use crate::{
     app::{App, read_meta, write_meta},
@@ -72,12 +73,21 @@ pub async fn prepare(
         ));
     }
     let editor = model(&app).map(|c| c.name);
-    let writer = !req.admit && !app.settings.read().map_err(|_| conflict())?.sandbase_key.is_empty();
+    let editors = models::list(&app);
+    let (writer, voice) = {
+        let s = app.settings.read().map_err(|_| conflict())?;
+        (
+            !req.admit && !s.sandbase_key.is_empty(),
+            !s.deepgram_key.is_empty(),
+        )
+    };
     let name = read_meta(&app.world_dir(&id)).ok_or_else(conflict)?.name;
     state
         .query(Box::new(move |sim| {
             let mut draft = prepare_cast(sim, req, editor, name)?;
             draft["sandbase_ready"] = json!(writer);
+            draft["deepgram_ready"] = json!(voice);
+            draft["editors"] = editors;
             Ok(draft)
         }))
         .await
@@ -255,6 +265,68 @@ pub async fn validate_scenario(
         .map(Json)
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Recording {
+    revision: String,
+    admit: bool,
+    language: crate::dictation::Language,
+}
+
+pub async fn dictation(
+    State(app): State<Arc<App>>,
+    Path(id): Path<String>,
+    axum::extract::Query(req): axum::extract::Query<Recording>,
+    headers: axum::http::HeaderMap,
+    audio: axum::body::Bytes,
+) -> Reply {
+    if headers
+        .get("X-Studio-Consent")
+        .and_then(|h| h.to_str().ok())
+        != Some("deepgram")
+    {
+        return Err(ApiError(
+            StatusCode::BAD_REQUEST,
+            "Подтвердите отправку записи в Deepgram.".into(),
+        ));
+    }
+    let format = headers
+        .get("Content-Type")
+        .and_then(|h| h.to_str().ok())
+        .unwrap_or("")
+        .to_owned();
+    let check = || {
+        let revision = req.revision.clone();
+        let admit = req.admit;
+        Box::new(move |sim: &mut Sim| {
+            fresh_revision(sim, Some(&revision), admit)?;
+            Ok(Value::Null)
+        })
+    };
+    let state = active(&app, &id)?;
+    if state.is_running() {
+        return Err(conflict());
+    }
+    state.query(check()).await?;
+    let key = app
+        .settings
+        .read()
+        .map_err(|_| conflict())?
+        .deepgram_key
+        .clone();
+    let text = tokio::task::spawn_blocking(move || {
+        crate::dictation::transcribe(key, req.language, format, audio)
+    })
+    .await
+    .map_err(|_| conflict())??;
+    let current = active(&app, &id)?;
+    if current.is_running() {
+        return Err(conflict());
+    }
+    current.query(check()).await?;
+    Ok(Json(json!({"transcript":text})))
+}
+
 // Deliberately independent of Chat: no person, history, scene, image or model parameters.
 pub async fn draft_text(
     State(app): State<Arc<App>>,
@@ -266,13 +338,22 @@ pub async fn draft_text(
         return Err(conflict());
     }
     let Json(brief) = body.map_err(|_| {
-        ApiError(StatusCode::BAD_REQUEST, "Проверьте задание для SandBase".into())
+        ApiError(
+            StatusCode::BAD_REQUEST,
+            "Проверьте задание для SandBase".into(),
+        )
     })?;
     crate::sandbase::send(&app, Some(brief)).await
 }
 
 #[derive(Deserialize)]
 pub struct Chat {
+    #[serde(default)]
+    model_id: Option<String>,
+    #[serde(default)]
+    confirm_cost: bool,
+    #[serde(default)]
+    revision: Option<String>,
     #[serde(default)]
     admit: bool,
     #[serde(default)]
@@ -294,51 +375,99 @@ pub async fn chat(
     if state.is_running() || pending(&state).await == req.admit {
         return Err(conflict());
     }
-    if req.message.len() > 24_000
+    if (req.image_model.is_none() && req.message.trim().is_empty())
+        || req.message.len() > 24_000
         || req.history.len() > 24
         || serde_json::to_vec(&req.history).is_ok_and(|v| v.len() > 96_000)
     {
         return Err(ApiError(
             StatusCode::BAD_REQUEST,
-            "Слишком длинный запрос редактора".into(),
+            "Пустой или слишком длинный запрос редактора".into(),
         ));
     }
-    let cfg = model(&app).ok_or_else(|| {
-        ApiError(
-            StatusCode::BAD_REQUEST,
-            "Подключите модель в настройках".into(),
-        )
-    })?;
     let dir = app.world_dir(&id).join("pack");
     let admit = req.admit;
     let special =
         req.image_model.is_some() || req.scene.as_ref().is_some_and(|s| s["director"] == true);
+    if special {
+        // Separate Studio Next tools: neither uses a manual editor selection.
+        if req.model_id.is_some() {
+            return Err(conflict());
+        }
+        let cfg = model(&app).ok_or_else(|| {
+            ApiError(
+                StatusCode::BAD_REQUEST,
+                "Подключите модель в настройках".into(),
+            )
+        })?;
+        let proposed = tokio::task::spawn_blocking(move || ask_special(dir, cfg, req))
+            .await
+            .map_err(|_| conflict())?
+            .map_err(model_failure)?;
+        let current = active(&app, &id)?;
+        if current.is_running() || pending(&current).await == admit {
+            return Err(conflict());
+        }
+        return Ok(Json(proposed));
+    }
+    if req.model_id.is_some() && req.revision.is_none() {
+        return Err(conflict());
+    }
+    let revision = req.revision.clone();
+    let before = revision.clone();
+    state
+        .query(Box::new(move |sim| {
+            fresh_revision(sim, before.as_deref(), admit)?;
+            Ok(Value::Null)
+        }))
+        .await?;
+    let cfg = models::select(&app, req.model_id.as_deref(), req.confirm_cost)?;
     let person = req.person.clone();
     let scope = req.scope.clone();
     let locks: Vec<String> = req
         .scene
         .as_ref()
         .and_then(|s| s.get("locks"))
-        .and_then(|x| serde_json::from_value(x.clone()).ok())
+        .map(|x| serde_json::from_value(x.clone()))
+        .transpose()
+        .map_err(|_| {
+            ApiError(
+                StatusCode::BAD_REQUEST,
+                "Некорректный список защищённых полей".into(),
+            )
+        })?
         .unwrap_or_default();
-    let proposed = tokio::task::spawn_blocking(move || ask_editor(dir, cfg, req))
-        .await
-        .map_err(|_| conflict())?
-        .map_err(model_failure)?;
+    let (proposed, attempt) = tokio::task::spawn_blocking(move || {
+        models::Attempt::run(cfg, &dir, |pack, client| ask_editor(pack, client, req))
+    })
+    .await
+    .map_err(|_| conflict())??;
     let current = active(&app, &id)?;
-    if current.is_running() || pending(&current).await == admit {
+    if current.is_running() {
         return Err(conflict());
-    }
-    if special {
-        return Ok(Json(proposed));
     }
     current
         .query(Box::new(move |sim| {
-            studio_model::edit(sim, person, proposed, &locks, scope.as_deref())
-                .map_err(proposal_error)
+            fresh_revision(sim, revision.as_deref(), admit).map_err(|e| attempt.error(e))?;
+            let validated = studio_model::edit(sim, person, proposed, &locks, scope.as_deref())
+                .map_err(|e| attempt.error(proposal_error(e)))?;
+            Ok(attempt.result(validated))
         }))
         .await
         .map(Json)
+}
+
+fn fresh_revision(sim: &Sim, revision: Option<&str>, admit: bool) -> Result<(), Error> {
+    if admit == sim.studio_open()
+        || (admit && editing(sim))
+        || revision.is_some_and(|r| r != format!("{:016x}", sim.world.digest()))
+    {
+        return Err((
+            StatusCode::CONFLICT,
+            "Версия мира изменилась. Откройте редактор заново.".into(),
+        ));
+    }
+    Ok(())
 }
 
 fn proposal_error(e: anyhow::Error) -> Error {
@@ -360,6 +489,12 @@ fn model_failure(_: anyhow::Error) -> ApiError {
 
 #[derive(Deserialize)]
 pub struct CreateCharacter {
+    #[serde(default)]
+    model_id: Option<String>,
+    #[serde(default)]
+    confirm_cost: bool,
+    #[serde(default)]
+    fill_missing: bool,
     revision: String,
     id: u32,
     #[serde(default)]
@@ -416,30 +551,35 @@ pub async fn create_character(
     if random.is_some() {
         return Ok(Json(context));
     }
-    let cfg = model(&app).ok_or_else(|| {
-        ApiError(
-            StatusCode::BAD_REQUEST,
-            "Для создания по описанию подключите модель. Без неё доступен случайный персонаж."
-                .into(),
-        )
-    })?;
+    let cfg = models::select(&app, req.model_id.as_deref(), req.confirm_cost)?;
     let dir = app.world_dir(&id).join("pack");
-    let proposal = tokio::task::spawn_blocking(move || {
-        let pack = Pack::load(&dir)?;
-        llm::OpenAiCompat::new(cfg, &llm::WorldMenu::from_pack(&pack), None)?
-            .create_studio_character(&context)
+    let (proposal, attempt) = tokio::task::spawn_blocking(move || {
+        models::Attempt::run(cfg, &dir, |_, client| {
+            let proposal = client.create_studio_character(&context)?;
+            if req.fill_missing
+                && let Some(paths) = studio_model::fill::missing(&proposal, &context["sample"])
+            {
+                let mut follow = context;
+                follow["partial"] = proposal["person"].clone();
+                follow["missing"] = json!(paths);
+                let fill = client.fill_studio_character(&follow)?;
+                return studio_model::fill::apply(proposal, &paths, fill);
+            }
+            Ok(proposal)
+        })
     })
     .await
-    .map_err(|_| conflict())?
-    .map_err(model_failure)?;
+    .map_err(|_| conflict())??;
     let state = active(&app, &id)?;
     if state.is_running() {
         return Err(conflict());
     }
     state
         .query(Box::new(move |sim| {
-            fresh(sim, &revision, admit, number)?;
-            studio_model::creation(sim, proposal, number).map_err(proposal_error)
+            fresh(sim, &revision, admit, number).map_err(|e| attempt.error(e))?;
+            let card = studio_model::creation(sim, proposal, number)
+                .map_err(|e| attempt.error(proposal_error(e)))?;
+            Ok(attempt.result(card))
         }))
         .await
         .map(Json)
@@ -460,7 +600,7 @@ fn fresh(sim: &Sim, revision: &str, admit: bool, id: u32) -> Result<(), Error> {
     }
     Ok(())
 }
-fn ask_editor(
+fn ask_special(
     dir: std::path::PathBuf,
     cfg: llm::ProviderConfig,
     req: Chat,
@@ -484,6 +624,9 @@ fn ask_editor(
     }
     let pack = Pack::load(&dir)?;
     let client = llm::OpenAiCompat::new(cfg, &llm::WorldMenu::from_pack(&pack), None)?;
+    ask_editor(&pack, &client, req)
+}
+fn ask_editor(pack: &Pack, client: &llm::OpenAiCompat, req: Chat) -> anyhow::Result<Value> {
     let jobs: Vec<_> = pack.professions.iter().map(|p| &p.id).collect();
     let cities: Vec<_> = pack
         .migration
@@ -491,5 +634,5 @@ fn ask_editor(
         .iter()
         .map(|c| (&c.id, &c.districts))
         .collect();
-    client.edit_character(&json!({"scene":req.scene,"date":pack.start.date_string(),"jobs":jobs,"cities":cities,"fields":aiworld_core::life::SUBJECTS,"scope":req.scope,"person":req.person,"history":req.history,"message":req.message}))
+    client.edit_studio_character(&json!({"scene":req.scene,"date":pack.start.date_string(),"jobs":jobs,"cities":cities,"fields":aiworld_core::life::SUBJECTS,"scope":req.scope,"person":req.person,"history":req.history,"message":req.message}),req.model_id.is_some())
 }

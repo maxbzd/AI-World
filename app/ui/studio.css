@@ -866,5 +866,34 @@
 .st-pager span { font-variant-numeric: tabular-nums; opacity: .75; }
 .st-preview details { padding: .45rem .65rem; margin: .35rem 0; }
 .st-preview p { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .15rem; }
-.st-draft-note { min-height: 1.2em; white-space: pre-wrap; }
+.st-draft-note { min-height: 1.2em; white-space: pre-wrap; scroll-margin-top: 95px; }
 .workshop label textarea { width: 100%; }
+
+/* Explicit recording and model routing. Status and cancellation stay visible
+   even in the compact, overlay version of the co-author. */
+#studio .studio-model,
+#studio .studio-voice,
+#studio .studio-fill {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 8px 0;
+}
+#studio .studio-model { display: grid; gap: 5px; }
+#studio .studio-model select { min-width: 0; width: 100%; text-overflow: ellipsis; }
+#studio .studio-fill { display: flex; align-items: baseline; gap: 8px; }
+#studio .studio-fill input { width: auto; }
+#studio .studio-voice [hidden] { display: none; }
+#studio .voice-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-block: 4px 6px; }
+#studio .voice-row select { width: auto; }
+#studio .studio-voice :is(button, select) { font-size: 13px; padding: 7px 10px; }
+#studio .studio-voice [data-voice=start] { color: var(--info); }
+#studio .studio-voice[data-stage=recording] [role=status] { color: #ffa79a; font-weight: 700; }
+#studio .voice-confirm { padding: 6px 10px 10px; border: var(--edge); border-radius: 12px; }
+#studio .voice-confirm p { margin: 4px 0 8px; }
+#studio .voice-confirm button { width: 100%; white-space: normal; color: var(--gold); }
+#studio .st-chat { overflow-y: auto; }
+#studio .st-chat .st-log { min-height: 96px; }
+#studio .st-chat > small { margin-bottom: 0; }
+#studio .st-msg small { display: block; margin-top: 5px; }
+#studio .st-draft-note + small { display: block; margin-bottom: 8px; }

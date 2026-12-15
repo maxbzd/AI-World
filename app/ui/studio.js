@@ -1,3 +1,4 @@
+import { cancelVoice, mountVoice } from './studio-voice.js';
 import { norm } from '/app/core/translit.js';
 import { esc } from '/app/core/util.js';
 import { avatar, cityName, profName, distName, LANGS, langName, COUNTRIES } from '/app/core/dict.js';
@@ -231,8 +232,29 @@ function editor(data, key, saved) {
   Object.assign(photos, saved?.photos);
   const undo = [],
     pending = new Set(),
-    messagesInProgress = new Map(),
-    fieldScopes = new Map();
+    messagesInProgress = new Map(saved?.messagesInProgress ?? []),
+    fieldScopes = new Map(saved?.fieldScopes ?? []);
+  const models = data.editors || [], canChat = models.length > 0;
+  const safeDefault = models.find(m => !m.confirm)?.id || '';
+  const choices = saved?.choices ?? { create: safeDefault, edit: safeDefault };
+  let description = saved?.description ?? '', shown, generation = 0;
+  const voice = { worldId, revision, admit, ready: data.deepgram_ready };
+  const selectedModel = kind => models.find(m => m.id === choices[kind]);
+  const editorName = () => selectedModel('edit')?.name || (canChat ? 'выберите модель' : 'без модели');
+  function modelPicker(kind) {
+    const title = kind === 'create' ? 'Модель создания' : 'Модель правок';
+    return `<label class="studio-model">${title}<select aria-label="${title}" data-model="${kind}">
+      ${!selectedModel(kind) ? '<option value="" selected disabled>Выберите доступную модель</option>' : ''}
+      ${models.map(m => `<option value="${esc(m.id)}" ${choices[kind] === m.id ? 'selected' : ''}>${esc(m.name)}${m.model === m.name ? '' : ' · ' + esc(m.model)}${m.paid ? ' · платная' : m.confirm ? ' · тариф сервиса' : ''}</option>`).join('')}
+    </select></label>`;
+  }
+  function modelRequest(kind, fill = false) {
+    const model = selectedModel(kind);
+    if (!model) { alert('Выберите доступную модель. Запрос не отправлен.'); return null; }
+    if (model.confirm && !confirm(`${model.name} · ${model.model}. Возможна оплата по тарифу сервиса. Отправить ${fill ? 'до двух запросов' : 'один запрос'}?`)) return null;
+    return { model_id: model.id, confirm_cost: model.confirm };
+  }
+  const usage = result => result.model ? `${result.model} · обращений: ${result.calls}` : '';
   let listPage = 0;
   const pageSize = 60;
   const workLabels = Object.fromEntries(data.fields.map(([key, title]) => [key, title]));
@@ -369,7 +391,10 @@ function editor(data, key, saved) {
   root.append(panel);
   const command = (id, text, c = '') =>
     `<button type="button" class="${c}" data-tool="${id}">${esc(text)}</button>`;
+  panel.addEventListener('close', () => { if (!panel.open) cancelVoice(); });
+  panel.addEventListener('cancel', cancelVoice);
   function modal(title, html, handler) {
+    cancelVoice();
     panel.innerHTML = `<header><h2>${esc(title)}</h2>${command('exit', 'Закрыть ×')}</header>${html}`;
     panel.onclick = async (e) => {
       e.stopPropagation();
@@ -907,8 +932,10 @@ function editor(data, key, saved) {
     timer = setTimeout(flush, 200);
   }
   function flush() {
+    timer = null;
     const value = structuredClone({
-      scenario, locks, versions, conversation, people, photos, chats,
+      scenario, locks, versions, conversation, people, photos, chats, choices, description,
+      messagesInProgress: [...messagesInProgress], fieldScopes: [...fieldScopes],
       selected: p?.id, tab, stamp: crypto.randomUUID(),
     });
     writing = writing.catch(() => {}).then(async () => {
@@ -924,6 +951,9 @@ function editor(data, key, saved) {
     });
     return writing;
   }
+  window.addEventListener('pagehide', () => {
+    if (timer && !root.inert) { clearTimeout(timer); flush(); }
+  });
   root.addEventListener('click', async (e) => {
     const link = e.target.closest('a');
     if (link) {
@@ -995,9 +1025,11 @@ function editor(data, key, saved) {
       );
       input = `<textarea ${attr} rows="${k === 'portrait.biography' ? 6 : 3}">${esc(array ? v.join('\n') : v)}</textarea>`;
     }
-    return `<label class="${wide ? 'wide' : ''}"> <span class="st-caption">${esc(title(k))}${array ? ' · по строке на пункт' : ''}${data.editor ? `<button type="button" data-lock="${esc(k)}" title="Защитить от правок ИИ" aria-pressed="${!!locked(p.id, k)}">${locked(p.id, k) ? '◆' : '◇'}</button><button type="button" data-do="ask" data-path="${esc(k)}" data-field="${esc(title(k))}" title="Обсудить с ИИ" aria-label="Обсудить с ИИ поле ${esc(title(k))}">✦</button>` : ''}${k.startsWith('languages.') ? `<button type="button" data-do="removeLanguage" data-lang="${esc(k.slice(10))}" title="Убрать язык">×</button>` : ''}</span>${input}</label>`;
+    return `<label class="${wide ? 'wide' : ''}"> <span class="st-caption">${esc(title(k))}${array ? ' · по строке на пункт' : ''}${canChat ? `<button type="button" data-lock="${esc(k)}" title="Защитить от правок ИИ" aria-pressed="${!!locked(p.id, k)}">${locked(p.id, k) ? '◆' : '◇'}</button><button type="button" data-do="ask" data-path="${esc(k)}" data-field="${esc(title(k))}" title="Обсудить с ИИ" aria-label="Обсудить с ИИ поле ${esc(title(k))}">✦</button>` : ''}${k.startsWith('languages.') ? `<button type="button" data-do="removeLanguage" data-lang="${esc(k.slice(10))}" title="Убрать язык">×</button>` : ''}</span>${input}</label>`;
   }
   function render() {
+    cancelVoice();
+    if (shown !== p) { generation++; shown = p; }
     $('[data-do=start]').disabled = !p;
     if (!p) {
       list();
@@ -1090,7 +1122,7 @@ function editor(data, key, saved) {
   root.oninput = (e) => {
     const el = e.target,
       k = el.dataset.k;
-    if (el.matches('form textarea')) messagesInProgress.set(p.id, el.value);
+    if (el.matches('form textarea')) { messagesInProgress.set(p.id, el.value); save(); }
     if (!k || k === 'profession') return;
     if (!el.validity.valid) return;
     if (editing !== el) {
@@ -1126,9 +1158,9 @@ function editor(data, key, saved) {
     }
     save();
     if (k === 'name') $('[data-do=photo] .avatar').outerHTML = picture(p, 76);
-    if (!data.editor && (k.startsWith('traits.') || k.endsWith('long_term')) && $('.st-summary'))
+    if (!canChat && (k.startsWith('traits.') || k.endsWith('long_term')) && $('.st-summary'))
       $('.st-summary').innerHTML = glimpse();
-    $('.st-chat>small').textContent = p.name + ' · ' + (data.editor || 'без модели');
+    $('.st-chat>small').textContent = p.name + ' · ' + editorName();
   };
   root.onchange = async (e) => {
     const el = e.target;
@@ -1170,6 +1202,7 @@ function editor(data, key, saved) {
     ) || '—';
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   function chat() {
+    cancelVoice();
     const scope = fieldScopes.get(p.id);
     const wait = pending.has(p.id),
       proposal = last()?.proposal;
@@ -1177,19 +1210,30 @@ function editor(data, key, saved) {
     const existing = messagesInProgress.get(p.id) || '';
     room.dataset.for = p.id;
     room.innerHTML = `<div class="st-row"><h2>✦　Соавтор</h2>${btn('close', 'Закрыть', 'mobile')}</div>
- <small>${esc(p.name)} · ${esc(data.editor || 'без модели')}</small>
- <div class="st-log" aria-live="polite">${!data.editor ? `<div class="st-summary">${glimpse()}</div><details><summary>Как включить чат с ИИ?</summary><p>Включите модели и сохраните ключ в настройках. Затем снова откройте этот мир. Черновик останется в этом браузере.</p><a href="/menu/#settings">Настройки моделей →</a><p></p></details>` : !history().length ? `<p>Можно обсудить идею или сразу попросить правку. Перед отправкой учтите, что модель получит досье без фото и последние сообщения.</p>${btn('idea', 'Какие противоречия есть в характере?')}${btn('story', 'Добавь поворотный момент из детства')}${btn('full', 'Заполни пустые поля досье')}` : ''}
+ <small>${esc(p.name)} · ${esc(editorName())}</small>
+ ${canChat ? modelPicker('edit') : ''}
+ <div class="st-log" aria-live="polite">${!canChat ? `<div class="st-summary">${glimpse()}</div><details><summary>Как включить чат с ИИ?</summary><p>Включите модели и сохраните ключ в настройках. Затем снова откройте этот мир. Черновик останется в этом браузере.</p><a href="/menu/#settings">Настройки моделей →</a><p></p></details>` : !history().length ? `<p>Можно обсудить идею или сразу попросить правку. Перед отправкой учтите, что модель получит досье без фото, связи героя и последние сообщения.</p>${btn('idea', 'Какие противоречия есть в характере?')}${btn('story', 'Добавь поворотный момент из детства')}${btn('full', 'Заполни пустые поля досье')}` : ''}
  ${history()
    .map(
      (m) =>
-       `<div class="st-msg ${m.role}">${esc(m.text)}${m.result ? `<small>${esc(m.result)}</small>` : ''}</div>`,
+       `<div class="st-msg ${m.role}">${esc(m.text)}${m.usage ? `<small>${esc(m.usage)}</small>` : ''}${m.result ? `<small>${esc(m.result)}</small>` : ''}</div>`,
    )
    .join('')}
  ${wait ? '<p>Соавтор пишет…</p>' : ''}
  ${scope ? `<p>Только поле «${esc(title(scope))}». ${btn('scope-clear', 'Разрешить другие поля')}</p>` : ''}
  ${proposal ? `<div class="st-diff">${proposal.map(({ k, old, v }) => `<b>${esc(title(k))}</b><del>${display(k, old)}</del><div>${display(k, v)}</div>`).join('')}${btn('apply', 'Применить', 'gold')} ${btn('reject', 'Отклонить')}</div>` : ''}</div>
- ${data.editor ? `<form><textarea aria-label="Сообщение соавтору" placeholder="Что обсудим или изменим?" rows="3" maxlength="6000">${esc(existing)}</textarea><button class="ai" ${wait ? 'disabled' : ''}>Отправить　 ↑</button></form>` : ''}`;
-    if (data.editor && history().length) $('.st-log').scrollTop = $('.st-log').scrollHeight;
+ ${canChat ? `<div class="studio-voice"></div><form><textarea aria-label="Сообщение соавтору" placeholder="Что обсудим или изменим?" rows="3" maxlength="6000">${esc(existing)}</textarea><button class="ai" ${wait ? 'disabled' : ''}>Отправить　 ↑</button></form>` : ''}`;
+    if (canChat) {
+      const picker = room.querySelector('[data-model]');
+      picker.disabled = wait;
+      picker.onchange = () => {
+        choices.edit = picker.value;
+        room.querySelector('small').textContent = p.name + ' · ' + editorName();
+        save();
+      };
+      if (!wait) mountVoice(room.querySelector('.studio-voice'), room.querySelector('textarea'), voice);
+      if (history().length) $('.st-log').scrollTop = $('.st-log').scrollHeight;
+    }
   }
   function validate(person, changes) {
     const allowed = Object.values(sections(person)).flat();
@@ -1226,6 +1270,9 @@ function editor(data, key, saved) {
     const message = $('form textarea').value.trim(),
       id = p.id;
     if (!message || pending.has(id)) return;
+    const route = modelRequest('edit');
+    if (!route) return;
+    const ticket = generation;
     const messages = history(),
       person = structuredClone(p);
     const context = boundedHistory(messages, 12);
@@ -1242,20 +1289,26 @@ function editor(data, key, saved) {
     chat();
     save();
     try {
-      const { reply, changes } = await api('chat', {
-        person,
+      const result = await api('chat', {
+        ...route, revision, person,
         scope, admit,
         history: context,
         message,
         scene: { locks: locks[id], links: liveScene().links.filter((l) => l.from === id) },
       });
+      if (ticket !== generation) return;
+      if (fieldScopes.get(id) !== scope)
+        throw Error('Во время ответа выбрано другое поле. Черновик не изменён. ' + usage(result));
+      const { reply, changes } = result;
       if (typeof reply !== 'string') throw Error('Модель вернула неполный ответ. Попробуйте ещё раз.');
       const proposal = validate(person, changes);
       if (scope && proposal?.some(({ k }) => k !== scope)) throw Error('Ответ вышел за границы поля.');
-      messages.push({ role: 'assistant', text: reply, changes, proposal });
+      messages.push({ role: 'assistant', text: reply, changes, proposal, usage: usage(result) });
     } catch (err) {
-      messages.push({ role: 'error', text: err.message });
+      if (ticket === generation) messages.push({ role: 'error', text: err.message });
+      if (!messagesInProgress.has(id)) messagesInProgress.set(id, message);
     } finally {
+      if (ticket !== generation && !messagesInProgress.has(id)) messagesInProgress.set(id, message);
       pending.delete(id);
       if (id === p?.id) chat();
       list();
@@ -1263,7 +1316,7 @@ function editor(data, key, saved) {
     }
   };
   root.onkeydown = (e) => {
-    if (e.key === 'Escape') root.classList.remove('talk');
+    if (e.key === 'Escape') { cancelVoice(); root.classList.remove('talk'); }
     if (e.target.matches('form textarea') && e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       e.target.form.requestSubmit();
@@ -1306,24 +1359,33 @@ function editor(data, key, saved) {
   }
   function createDraft(random = false) {
     if (people.length >= cap) return alert('Достигнут предел: ' + cap);
-    let proposed = null, message = '', note = '', history = [];
+    let proposed = null, message = description, note = '', history = [], calls = '';
     const number = next;
-    const view = () => modal('Новый герой', `
+    const view = () => {
+      modal('Новый герой', `
       <p>Создаётся отдельное вымышленное досье. Другие жители не изменятся.</p>
-      ${data.editor ? `<label>Описание<textarea aria-label="Описание нового героя" maxlength="6000" rows="4" placeholder="Марта, 29 лет, живёт на Оболони, координирует соседские доставки. По вечерам учится и копит на своё дело.">${esc(message)}</textarea></label>
-        <small>В модель уйдут только это описание и условия мира, не карточки других жителей.</small>
-        ${command('draft-model', 'Подготовить полное досье', 'ai')}` : '<p>Для создания по тексту подключите модель в настройках. Случайный и ручной варианты работают без неё.</p>'}
+      ${canChat ? modelPicker('create') : ''}
+      <label>Описание<textarea aria-label="Описание нового героя" maxlength="6000" rows="4" placeholder="Марта, 29 лет, живёт на Оболони, координирует соседские доставки. По вечерам учится и копит на своё дело.">${esc(message)}</textarea></label>
+      <div class="studio-voice"></div>
+      ${canChat ? `<small>Модель получит описание, уточнения из этого окна и условия мира, без других досье.</small>
+        <label class="studio-fill"><input type="checkbox" data-fill> Разрешить второе обращение при пропусках. Только к той же модели.</label>
+        ${command('draft-model', 'Подготовить полное досье', 'ai')}` : '<p>Чтобы отправить описание, подключите модель в настройках. Текст сохранится в черновике. Случайный и ручной варианты работают без модели.</p>'}
       ${command('draft-random', 'Случайный по правилам')}
-      <p role="status" class="st-draft-note">${esc(note)}</p>
+      <p role="status" class="st-draft-note">${esc(note)}</p><small>${esc(calls)}</small>
       ${proposed ? `<article><strong>${esc(proposed.name)}</strong><p>${esc(proposed.age)} лет · ${esc(jobLabel(proposed))} · ${esc(cityName(proposed.city))}</p></article>
       <div class="st-preview">${Object.entries(sections(proposed)).map(([group, paths], i) => `<details ${i === 0 ? 'open' : ''}><summary>${esc(group)}</summary>
         ${paths.filter(k => k !== 'real').map(k => `<div><b>${esc(title(k))}</b><p>${display(k, read(proposed,k))}</p></div>`).join('')}</details>`).join('')}</div>
-      ${command('draft-add', 'Добавить в состав', 'gold')}` : ''}
+      ${command('draft-add', 'Добавить в состав', 'gold')} ${command('draft-discard', 'Отклонить')}` : ''}
     `, async (action, b) => {
+      if (action === 'draft-discard') {
+        proposed = null; history = []; note = 'Предложение отклонено. Состав не изменён.';
+        return view();
+      }
       if (action === 'draft-add') {
         if (!proposed || next !== number || people.length >= cap || byId(proposed.id))
           throw Error('Состав изменился. Откройте новый черновик.');
         const x = structuredClone(proposed);
+        if (calls) description = '';
         next++;
         undo.push({ added: x.id, previous: p?.id });
         if (undo.length > 50) undo.shift();
@@ -1341,6 +1403,12 @@ function editor(data, key, saved) {
         q('textarea')?.focus();
         return;
       }
+      const fill = !offline && q('[data-fill]').checked;
+      const route = offline ? {} : modelRequest('create', fill);
+      if (!route) return;
+      cancelVoice();
+      q('.studio-voice').hidden = true;
+      for (const el of panel.querySelectorAll('[data-model], [data-fill]')) el.disabled = true;
       // A revised or failed request must not leave an older candidate applicable.
       proposed = null;
       q('[data-tool=draft-add]')?.setAttribute('disabled','');
@@ -1350,22 +1418,50 @@ function editor(data, key, saved) {
       if (textarea) textarea.disabled = true;
       q('.st-draft-note').textContent = offline ? 'Подбираем нового героя…' : 'Модель пишет полное досье…';
       try {
-        const result = await api('create-character', { revision, admit, id: number,
+        const result = await api('create-character', { ...route, revision, admit, id: number, fill_missing: fill,
           message: offline ? '' : message,
           random: offline ? crypto.getRandomValues(new Uint32Array(1))[0] || 1 : null,
           history: offline ? [] : boundedHistory(history, 8) });
         if (!panel.open || !b.isConnected) return;
         if (!offline) history.push({role:'user',text:message}, {role:'assistant',text:result.reply});
         note = result.reply;
+        calls = usage(result);
         proposed = result.person;
         view();
-        if (proposed) q('[data-tool=draft-add]').focus();
+        if (proposed) {
+          const note = q('.st-draft-note');
+          note.tabIndex = -1;
+          note.focus({ preventScroll: true });
+          note.scrollIntoView({ block: 'start' });
+        }
       } catch (err) {
         if (!panel.open || !b.isConnected) return;
         note = err.message;
+        calls = '';
         view();
       } finally { for (const btn of buttons) btn.disabled = false; if (textarea) textarea.disabled = false; }
     });
+      const input = q('textarea');
+      const picker = q('[data-model]');
+      const invalidate = () => {
+        if (!proposed) return;
+        proposed = null;
+        q('[data-tool=draft-add]').disabled = true;
+        q('.st-draft-note').textContent = 'Описание или модель изменились. Подготовьте вариант заново.';
+      };
+      input.oninput = () => {
+        description = message = input.value;
+        invalidate();
+        save();
+      };
+      if (picker) picker.onchange = () => {
+        choices.create = picker.value;
+        history = [];
+        invalidate();
+        save();
+      };
+      mountVoice(q('.studio-voice'), input, voice);
+    };
     view();
     if (random) q('[data-tool=draft-random]').click();
     else q('textarea')?.focus();
@@ -1402,6 +1498,7 @@ function editor(data, key, saved) {
     }
     if (a === 'scope-clear') {
       fieldScopes.delete(p.id);
+      save();
       return chat();
     }
     if (a === 'create' || a === 'random') return createDraft(a === 'random');
@@ -1441,13 +1538,14 @@ function editor(data, key, saved) {
         tab +
         '». ';
       messagesInProgress.set(p.id, input.value);
+      save();
       if (innerWidth <= 1150) root.classList.add('talk');
       input.focus();
       return;
     }
     if (a === 'chat') {
       if (innerWidth <= 1150) root.classList.add('talk');
-      if (!data.editor) {
+      if (!canChat) {
         $('details').open = true;
         $('details').scrollIntoView({ block: 'nearest' });
       }
@@ -1455,11 +1553,13 @@ function editor(data, key, saved) {
       return;
     }
     if (a === 'close') {
+      cancelVoice();
       root.classList.remove('talk');
       return;
     }
     if (['story', 'full', 'idea'].includes(a)) {
       messagesInProgress.set(p.id, b.textContent);
+      save();
       $('form textarea').value = b.textContent;
       $('form textarea').focus();
       return;
@@ -1481,6 +1581,7 @@ function editor(data, key, saved) {
       return;
     }
     if (a === 'start') {
+      cancelVoice();
       const problems = audit(people, liveScene());
       if (problems.length) return alert(problems.join('\n'));
       const invalid = people.find((x) => !x.name.trim());

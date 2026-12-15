@@ -11,6 +11,7 @@ mod compare;
 mod app;
 mod export;
 mod sandbase;
+mod dictation;
 mod settings;
 mod session_import;
 mod update;
