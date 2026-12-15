@@ -153,6 +153,39 @@ def blind(rows):
     return packet, answer
 
 
+def ledger(rows):
+    """Compact source links and results, no notes, names or user saves."""
+    columns = ["seed:seq", "author", "minute", "need", "stock-skill", "track", "pool", "missed"]
+    for a in ARMS:
+        columns.extend(f"{a}-{k}" for k in ("plan", "slots", "lost", "source") if
+                       (k != "source" or a in "BC"))
+    output = ["\t".join(columns)]
+    for r in rows:
+        fields = [ident(r), r["who"], r["at"], TOPICS[r["a"]["need"]][0],
+                  r["a"]["field"], r["a"]["track"], r["capacity"], r["open_missed"]]
+        for a in ARMS:
+            x = r["arms"][a]
+            plan = "/".join(x["plan"]) if x["plan"] else "-"
+            fields.extend([plan if x["legal"] is not False else "!" + plan, x["slots"], x["displaced"]])
+            if a in "BC":
+                fields.append(";".join(f"{e['seq']}:{e['at']}:{e['kind']}:{e['subject']}:{e['minutes']}"
+                                       for e in x["evidence"]) or "-")
+        check(len(fields) == len(columns), "broken ledger")
+        output.append("\t".join(map(str, fields)))
+    return "\n".join(output) + "\n"
+
+
+def club_ledger(trials):
+    header = "seed\tsource\tmode\tarm\tseats\tattempts\tbooked\tattended\tinitial\tend"
+    lines = [header]
+    for t in trials:
+        row = (t["seed"], ":".join(map(str, t["source"])), t["mode"], t["arm"],
+               ",".join(map(str, t["seats"])), t["attempts"], t["booked"], t["attended"],
+               t["initial"], t["end"])
+        lines.append("\t".join(map(str, row)))
+    return "\n".join(lines) + "\n"
+
+
 def summary(data):
     rows, logs = data["cases"], data["logs"]
     seeds = [j["seed"] for j in logs]
@@ -217,6 +250,7 @@ def summary(data):
 def write(data, out):
     packet, answer = blind(data["cases"])
     files = {"report.md": summary(data), "examples.md": examples(data["cases"]),
+             "ledger.tsv": ledger(data["cases"]), "club.tsv": club_ledger(data["meetings"]),
              "blind.tsv": packet, "key.tsv": answer, "trace.json": compact(data) + "\n"}
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
