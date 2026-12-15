@@ -1,0 +1,115 @@
+/* Keep the R6 palette, controls and typography. Never place a dot on a building. */
+.following #location span { display: none; }
+.following #city { transition: opacity .18s ease; }
+.follow-veil #city { opacity: .08; }
+#follow {
+  position: fixed;
+  z-index: 3;
+  top: calc(var(--outer) + 63px);
+  left: var(--outer);
+  width: min(338px, 100vw - 2 * var(--outer));
+  max-height: calc(100vh - 183px);
+  padding: 12px 15px;
+  background: var(--sheet);
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#follow [hidden] { display: none; }
+#follow .fd-head, #follow-pages:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#follow strong {
+  text-transform: uppercase;
+  letter-spacing: .11em;
+  color: var(--gold);
+  font-size: 11px;
+}
+#follow small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+#follow button {
+  min-height: 32px;
+  padding: 6px 8px;
+  font-size: 12px;
+  gap: 8px;
+}
+#follow button:disabled { opacity: .48; cursor: default; }
+#follow :is(input, select) {
+  padding: 7px;
+  background: #251e33;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+#follow-search { width: 100%; margin: 8px 0; }
+#follow-people, #follow-list {
+  scrollbar-gutter: stable;
+  overflow-y: auto;
+  max-height: min(31vh, 238px);
+}
+#follow-people button, #follow-list button {
+  width: 100%;
+  text-align: left;
+  border-radius: 8px;
+  border-bottom: 1px solid var(--line);
+  justify-content: start;
+  min-height: 36px;
+}
+#follow-people button small, #follow-list button small {
+  margin-left: auto;
+  color: var(--mint);
+  font-size: 11px;
+  max-width: 42%;
+}
+#follow-who {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 18px/1.18 var(--display);
+}
+#follow :is(#follow-exit, #follow-change) { color: var(--muted); flex-shrink: 0; }
+#follow-list { margin: 8px 0; }
+#follow-list [aria-current=step] { background: #ffcc791d; border-color: var(--gold); }
+#follow-list small .ic { width: 12px; height: 12px; margin-right: 3px; vertical-align: middle; }
+#follow-fold { color: var(--mint); }
+#follow-list[hidden] + #follow-caption { margin-top: 8px; }
+#follow .fd-evening time { color: #dac7ff; }
+#follow time { min-width: 38px; color: var(--gold); }
+#follow-caption { color: var(--mint); font-size: 12px; }
+#follow-controls { margin: 9px 0; }
+#follow-controls button {
+  background: #ffffff14;
+  width: 38px;
+  font-size: 20px;
+  min-height: 36px;
+}
+#follow-controls #follow-play {
+  background: var(--lit);
+  color: var(--ink);
+  flex: 1;
+  font-size: 13px;
+  font-weight: 680;
+}
+#follow-state:not(:empty) { margin: 8px 0; }
+#follow-retry { color: var(--gold); }
+@media (max-width: 640px), (max-height: 570px) {
+  #follow {
+    top: calc(var(--outer) + 54px);
+    max-height: max(105px, 100vh - 146px);
+    width: min(322px, 100vw - 2 * var(--outer));
+    padding: 8px 10px;
+  }
+  #follow-list { max-height: 115px; }
+  #follow-people { max-height: 32vh; }
+}
+@media (prefers-reduced-motion: reduce) { .following #city { transition: none; } }
+.still .following #city { transition: none; }

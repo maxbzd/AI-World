@@ -1,0 +1,28 @@
+{
+  "digest": "c990031a73b19531",
+  "all_events": 1499,
+  "all_actors": {
+    "meet": {
+      "ok": 10,
+      "verified": 3
+    },
+    "apply": {
+      "ok": 6,
+      "verified": 1
+    }
+  },
+  "kyiv_warsaw": {
+    "actors": 18,
+    "source": 320,
+    "timeline": 431,
+    "timeline_timed": 0,
+    "projected_timed": 320,
+    "linked_district": [
+      501,
+      1422
+    ],
+    "city_only": [
+      522
+    ]
+  }
+}
