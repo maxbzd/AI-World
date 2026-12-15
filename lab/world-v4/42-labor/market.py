@@ -29,6 +29,7 @@ class Contract:
     travel: int
     limit: int
     lessons: int
+    guarantee: int = 12
     bottlenecks: int = 0
     specialist: bool = False
 
@@ -93,7 +94,7 @@ def terms(p, desk, gross, variant):
 
 
 def market(x, variant, desks=None, weeks=12, new_trade=True, trace=None):
-    require(variant in ("A", "B", "C") and weeks > 0, "bad policy")
+    require(variant in ("A", "B", "C") and 0 < weeks <= 12, "bad policy")
     seed = x["seed"]
     desks = actual_desks(x) if desks is None else desks
     require(len(desks) == len({d.id for d in desks}), "duplicate firm")
@@ -155,6 +156,10 @@ def market(x, variant, desks=None, weeks=12, new_trade=True, trace=None):
                 stats["vacant"] += d.seats
                 continue
 
+            # Each new seat needs its *own* 12-week assurance. Keep the unused
+            # commitments of previous hires, not only this week's payroll.
+            pledged = fixed + sum(c.guarantee * book.jobs[c.worker][1] +
+                                  c.lessons * trainer_fee for c in team)
             # One interview per seat and person per week. A refusal cannot be retried
             # immediately by a different seat, or at the same employer for four weeks.
             for k in slots:
@@ -162,7 +167,7 @@ def market(x, variant, desks=None, weeks=12, new_trade=True, trace=None):
                     continue
                 premium = min(30, 10 * (vacant_for[k] // 2)) if variant == "B" else 0
                 gross = (d.base * (100 + premium) + 200) // 400
-                if book.cash[fid] < reserve + 12 * gross + (2*trainer_fee if variant == "C" else 0):
+                if book.cash[fid] < pledged + 12 * gross:
                     stats["budget"] += 1
                     continue
                 options = []
@@ -173,6 +178,9 @@ def market(x, variant, desks=None, weeks=12, new_trade=True, trace=None):
                     quote = terms(p, d, gross, variant)
                     if isinstance(quote, str):
                         stats["screen_" + quote] += 1
+                        continue
+                    if book.cash[fid] < pledged + 12 * gross + quote.lessons * trainer_fee:
+                        stats["screen_mentor"] += 1
                         continue
                     options.append((-fit(p, d), quote.travel, draw(seed, "rank", week, k, rid),
                                     rid, quote))
@@ -194,7 +202,7 @@ def market(x, variant, desks=None, weeks=12, new_trade=True, trace=None):
                 require(rid not in book.jobs, "candidate already engaged")
                 book.hire(week, rid, fid, gross)
                 occupied[k] = contract
-                reserve += gross + (trainer_fee if contract.lessons else 0)
+                pledged += 12*gross + contract.lessons*trainer_fee
                 hired.add(rid)
                 stats["hires"] += 1
                 record(week, "accept", k, rid, gross, contract.lessons)
@@ -219,6 +227,7 @@ def market(x, variant, desks=None, weeks=12, new_trade=True, trace=None):
                     if not c.lessons:
                         stats["completed"] += 1
                 book.pay(week, c.worker, fid, 2400-learning, learning, c.travel, c.limit)
+                c.guarantee -= 1
                 stats["filled"] += 1
                 # A recurring issue: test batches at the line. Two already paid,
                 # delivered weeks, with both operations; a title is not evidence.
@@ -261,7 +270,7 @@ def market(x, variant, desks=None, weeks=12, new_trade=True, trace=None):
     return {**{k: stats[k] for k in (
         "vacant", "filled", "served", "demand", "hires", "left_outside", "refused",
         "insolvent", "separations", "trainee_minutes", "completed", "budget", "no_candidate",
-        "screen_skills", "screen_hours", "screen_price", "screen_location")},
+        "screen_mentor", "screen_skills", "screen_hours", "screen_price", "screen_location")},
         "seats": len(seats), "desks": len(desks), "ordinary": len(ordinary),
         "lost": len(ordinary - book.jobs.keys()), "special": len(special),
         "trained": len(ever_trained), "net": net, "minutes": minutes,

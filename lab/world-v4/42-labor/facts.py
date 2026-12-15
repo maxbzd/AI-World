@@ -12,7 +12,11 @@ def role(p):
     """Distinct primary buckets. Overlays such as ownership are separate."""
     if p["employer"] is not None:
         return "named"
-    if p["schedule"] == "freelance" or p["title"] in {"entrepreneur", "freelancer"}:
+    if p["schedule"] == "freelance":
+        return "self_proxy"
+    if p.get("custom"):
+        return "outside_proxy" if p["wage"] > 0 else "unknown"
+    if p["title"] in {"entrepreneur", "freelancer"}:
         return "self_proxy"
     if p["title"] in {"student", "pensioner"}:
         return "transfer_status"
@@ -80,9 +84,13 @@ def facts(x):
         searches=kinds["search"], eligible=len(eligible), no_search_observed=len(eligible - seekers),
         no_position_search_seen=len(eligible & statuses & seekers),
         no_position_no_search_seen=len((eligible & statuses) - seekers),
+        shifts_start=sum(p["schedule"] == "shifts" for p in x.get("initial", [])),
+        part_start=sum(p["schedule"] == "part_time" for p in x.get("initial", [])),
+        applicants=len(seekers & eligible),
+        potential_nonseekers=len(eligible - recent),
         no_position_recent=len(eligible & statuses & recent),
         no_position_no_recent=len((eligible & statuses) - recent),
-        explicit_no_market=len({i for i, p in people.items()
+        transfer_no_recent=len({i for i, p in people.items()
                                 if role(p) == "transfer_status" and i not in recent | owners}),
         shifts=sum(p["schedule"] == "shifts" for p in people.values()),
         part_time=sum(p["schedule"] == "part_time" for p in people.values()),
@@ -98,7 +106,12 @@ def facts(x):
                                 for f in x["firms"]) for p in people.values()),
         cross_city=sum(people[int(i)]["city"] != f["city"]
                        for f in x["firms"] for i in f["staff"]),
+        named_kop=sum(r[4] for r in rows if r[2] == "pay" and r[3] is not None),
+        external_kop=sum(r[4] for r in rows if r[2] == "pay" and r[3] is None),
+        routine_pairs=x.get("routine_pairs", 0), routine_local=x.get("routine_local", 0),
         residual_kop=x["audit"].get("rounding", 0),
+        settlement_count=x["audit"].get("settlements", 0),
+        negative_close=x["audit"].get("negative_close", 0),
         custom=sum(r["custom"] for r in people.values()),
     )
 

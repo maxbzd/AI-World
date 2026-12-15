@@ -36,3 +36,19 @@ def line_test():
             "delivered": [event[4] for event in trace if event[1] == "work"],
         }
     return rows
+
+
+def kitchens():
+    """Known scarcity, not inferred from missing external employment records."""
+    from market import restaurants
+    x = workshop(seed=42777)
+    x["firms"] = []
+    person = x["residents"][0]
+    person.update(field="cooking", title="Заготовщик")
+    person["skills"]["cooking"] = 39
+    # One ready, one with a reservation wage above A, one needing instruction.
+    x["residents"].append(dict(deepcopy(person), id=2, wage=x["food_base"]))
+    trainee = dict(deepcopy(person), id=3, field="service", title="Сотрудник столовой")
+    trainee["skills"]["cooking"] = 30
+    x["residents"].append(trainee)
+    return {str(n): {v: market(x, v, restaurants(x, n)) for v in "ABC"} for n in (1, 3)}

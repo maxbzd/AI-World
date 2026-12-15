@@ -8,6 +8,29 @@ from facts import facts, role
 from market import actual_desks, candidates, market, restaurants, terms
 
 
+class Metrics(unittest.TestCase):
+    def test_empty_denominator_not_zero(self):
+        from run import aggregate
+        rows = {v: market(workshop(), v, []) for v in "ABC"}
+        summary = aggregate([rows])
+        self.assertIsNone(summary["pooled"]["A"]["service"])
+        self.assertIsNone(summary["pooled"]["A"]["turnover"])
+        self.assertEqual(summary["comparisons"]["B"]["service"], {"n": 0, "mean": None})
+        self.assertFalse(summary["comparisons"]["C"]["passes"])
+
+    def test_vote_per_world_not_per_vacancy(self):
+        from run import aggregate
+        x = workshop()
+        base = market(x, "A")
+        rows = []
+        for exposed, effect in ((100, 10), (1000, -10)):
+            a = dict(base, served=exposed//2, demand=exposed)
+            rows.append(dict(A=a, B=dict(a, served=a["served"] + effect), C=a))
+        summary = aggregate(rows)
+        self.assertEqual(summary["pooled"]["B"]["service"], 50)
+        self.assertEqual(summary["comparisons"]["B"]["service"]["mean"], 4.5)
+
+
 class Reconciliation(unittest.TestCase):
     def setUp(self):
         self.b = Book({1: 500, 2: 600}, 8050)
@@ -156,6 +179,26 @@ class Offers(unittest.TestCase):
         self.assertEqual((result["trainee_minutes"], result["served"]), (720, 24))
         self.assertEqual((result["minutes"], result["receipts"]), (7650, 3))
         self.assertEqual((result["net"], result["completed"]), (3*221375, 1))
+
+    def test_ready_worker_under_training_policy_needs_no_mentor_fee(self):
+        self.f["cash"] = 3*self.f["base"] + self.f["base"]//25
+        self.assertEqual(market(self.x, "A", weeks=1)["hires"], 1)
+        self.assertEqual(market(self.x, "C", weeks=1)["hires"], 1)
+        self.p["skills"]["engineering"] = 18
+        self.assertEqual(market(self.x, "C", weeks=1)["hires"], 0)
+
+    def test_two_new_positions_do_not_reuse_a_reserve(self):
+        self.f.update(cash=4*self.f["base"], target=2)
+        self.x["residents"].append(dict(self.p, id=2))
+        counts = []
+        for seed in range(1, 24):
+            self.x.update(seed=seed)
+            counts.append(market(self.x, "A", weeks=1)["hires"])
+        self.assertEqual(max(counts), 1)
+
+    def test_custom_name_does_not_override_schedule(self):
+        self.p.update(title="student", custom=True)
+        self.assertEqual(role(self.p), "outside_proxy")
 
     def test_insolvent_desk_not_funded_by_worker(self):
         self.f["cash"] = 0

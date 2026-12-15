@@ -75,6 +75,8 @@ fn audit(sim: &Sim) -> Result<Value> {
     let mut inside = 0i64;
     let mut outside = 0i64;
     let mut rounding = 0i64;
+    let mut settlements = 0;
+    let mut negative_close = 0;
     let net = sim.pack.world.demographics.net_wage_ratio;
     let mut events = 0;
     for (t, ev) in sim.store.load_events()? {
@@ -124,6 +126,8 @@ fn audit(sim: &Sim) -> Result<Value> {
                     - dividends.iter().map(|(_, v)| v).sum::<i64>();
                 w.apply(t, &ev);
                 ensure!(w.businesses[id].cash_minor == due);
+                settlements += 1;
+                negative_close += i32::from(due < 0);
                 continue;
             }
             Event::Consumption {
@@ -242,7 +246,7 @@ fn audit(sim: &Sim) -> Result<Value> {
     }
     ensure!(w.digest() == sim.world.digest(), "event fold differs");
     Ok(
-        json!({"inside":inside,"outside":outside,"log":log,"events":events,"repeat_month":repeated,"rounding":rounding}),
+        json!({"inside":inside,"outside":outside,"log":log,"events":events,"repeat_month":repeated,"rounding":rounding,"settlements":settlements,"negative_close":negative_close}),
     )
 }
 
@@ -277,13 +281,36 @@ fn main() -> Result<()> {
     let w = &s.world;
     let a = s.pack.archetype("food_venue").unwrap();
     let t = SimTime(w.now.0);
+    let mut routine_pairs = 0;
+    let mut routine_local = 0;
+    // Opportunity, not a successful sale. The fallback seller still exists.
+    for r in w
+        .residents
+        .values()
+        .filter(|r| r.alive && r.age(t) >= 18 && r.away_now(t).is_none())
+    {
+        for leaf in s
+            .pack
+            .routine_leaves
+            .iter()
+            .flatten()
+            .filter(|k| s.pack.category(k).is_some())
+        {
+            routine_pairs += 1;
+            if w.businesses.values().any(|b| {
+                b.open && b.city == r.city && b.products.iter().any(|p| p.category == *leaf)
+            }) {
+                routine_local += 1;
+            }
+        }
+    }
     println!(
         "{}",
         json!({
             "seed":seed,"n":n,"day":t.0/1440,"net_bp":(s.pack.world.demographics.net_wage_ratio*10000.).round() as i64,
             "food_base":(a.wage_uah*100.).round() as i64, "digest":format!("{:016x}",w.digest()),
             "pack":format!("{:016x}",s.pack.hash),"initial":initial,"residents":roster(w),
-            "firms":firms(w,&s.pack),"audit":audit(&s)?,
+            "firms":firms(w,&s.pack),"audit":audit(&s)?, "routine_pairs":routine_pairs,"routine_local":routine_local,
         })
     );
     Ok(())
