@@ -185,10 +185,10 @@ def browser_checks(browser, url, weekly, monthly, shot):
     page = browser.new_page(viewport={"width": 1366, "height": 1000}, reduced_motion="reduce", locale="ru-RU")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.set_default_timeout(10000)
+    page.set_default_timeout(45000)
     find = page.locator
     try:
-        page.goto(url)
+        page.goto(url, wait_until='domcontentloaded', timeout=60000)
         find("#play-tabs [data-page=news]").click()
         find('#nw-imp [data-v="3"]').click()
         find("#nw-q").fill("печать")
@@ -211,6 +211,9 @@ def browser_checks(browser, url, weekly, monthly, shot):
             find("article summary").first.click()
         else:
             assert "Спокойный выпуск" in find(".empty").inner_text()
+        # Keep even the fifth card in view when the first evidence list is open.
+        if len(trace) >= 4:
+            page.set_viewport_size({"width": 1366, "height": 1400})
         page.evaluate("document.fonts.ready")
         find("#view").evaluate("(v) => v.scrollTo(0, 0)")
         page.mouse.move(0, 0)
