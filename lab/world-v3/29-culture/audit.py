@@ -6,7 +6,7 @@ from culture import FORK, WEEKS, Change, decide, run
 from measures import branches, sessions
 
 
-def audit(world, log, policy, change=Change(), *, cut=False):
+def audit(world, log, policy, change=Change(), *, cut=False, pre_fork=Change()):
     """Reject invalid evidence instead of silently fixing counters or sorting a broken trace."""
     before = {}
     observed = {}
@@ -17,14 +17,15 @@ def audit(world, log, policy, change=Change(), *, cut=False):
         if key != d.id or len(d.seen) != len(set(d.seen)):
             raise ValueError("duplicate, missing or unordered record")
         week, who = key
-        intervention = change if week > FORK else Change()
+        intervention = change if week > FORK else pre_fork
         person, slot = world.people[who], world.slots[key]
         graph = world.shuffled if intervention.rewire else world.incoming
         eligible = set()
         if policy != "solo" and not (cut and week > FORK):
             for sender in graph[who]:
                 source = observed.get((week - 1, sender))
-                if not source or not source.shared or sender == who:
+                if (not source or not source.shared or sender == who
+                        or source.subject == intervention.quiet_subject):
                     continue
                 if intervention.close_bridge and slot.place != source.place:
                     continue

@@ -126,6 +126,7 @@ class Change:
     mute: frozenset[int] = frozenset()
     mute_root: ID | None = None
     block: tuple[ID, int] | None = None  # a single source session to a single viewer
+    quiet_subject: str | None = None  # hold only this topic's deliveries, not its sessions
 
 
 def contacts(world, state, policy, change):
@@ -145,7 +146,8 @@ def contacts(world, state, policy, change):
         visible = []
         for source in sorted(set(peers) - {who}):
             event = sent.get(source)
-            if not event or (change.close_bridge and event.place != place):
+            if (not event or event.subject == change.quiet_subject
+                    or (change.close_bridge and event.place != place)):
                 continue
             if change.mute_root is not None and event.root == change.mute_root and source in change.mute:
                 continue
