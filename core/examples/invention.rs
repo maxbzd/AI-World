@@ -43,6 +43,9 @@ struct Args {
     worlds: u32,
     #[arg(long)]
     demo: bool,
+    /// Read one free model response from stdin and try this work note on day 2.
+    #[arg(long, conflicts_with = "demo", value_name = "NOTE")]
+    try_reply: Option<String>,
 }
 
 fn pack() -> Result<Pack> {
@@ -324,6 +327,13 @@ fn run(arm: Arm, seed: u64, people: u32) -> Result<Value> {
 
 fn main() -> Result<()> {
     let args = Args::parse();
+    if let Some(note) = args.try_reply {
+        use std::io::Read;
+        let mut input = String::new();
+        std::io::stdin().take(65537).read_to_string(&mut input)?;
+        println!("{}", demo::try_reply(&input, note)?);
+        return Ok(());
+    }
     if args.demo {
         println!("{}", demo::play()?);
         return Ok(());

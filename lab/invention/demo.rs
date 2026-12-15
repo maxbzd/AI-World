@@ -2,6 +2,40 @@
 use super::*;
 use aiworld_core::llm::parse_reflect;
 
+// No catalogue lookup: accept one arbitrary Propose through the same parser
+// and judge as the simulation, never a caller-supplied transition or effect.
+pub fn try_reply(input: &str, note: String) -> Result<Value> {
+    ensure!(input.len() <= 65536, "ответ длиннее 64 КиБ");
+    let r = parse_reflect(input)?;
+    ensure!(
+        r.intents.len() == 1
+            && r.actions.len() == 1
+            && matches!(
+                r.actions[0].as_slice(),
+                [Primitive::Initiative {
+                    action: Action::Propose { .. }
+                }]
+            ),
+        "нужно ровно одно предложение"
+    );
+    let mut sim = Sim::create(
+        Path::new(":memory:"),
+        pack()?,
+        183000,
+        24,
+        Brain::new(Box::new(MockMind), CacheMode::Record),
+    )?;
+    let at = sim.world.start;
+    let proposal = &sim.act_now(1, &r.intents[0], r.actions[0].clone(), at)?[0];
+    ensure!(proposal.ok, "{}", proposal.note);
+    let step = Primitive::Initiative {
+        action: Action::Work { id: 1, note },
+    };
+    let attempt = &sim.act_now(1, "Малая проба", vec![step], at.plus_days(1))?[0];
+    ensure!(attempt.ok, "{}", attempt.note);
+    Ok(json!(sim.world.initiatives.items[&1]))
+}
+
 fn response(proposal: Value) -> Result<Primitive> {
     let r = parse_reflect(
         &json!({
@@ -166,6 +200,22 @@ pub fn play() -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn custom_input_is_not_constrained_to_the_library() {
+        let fixture = include_str!("reply.json");
+        let mut r: Value = serde_json::from_str(fixture).unwrap();
+        let method = "Выдать каждому светлый и тёмный жетон для бесшумного ответа. Сравнить число ошибок в двух группах.";
+        r["intents"][0]["actions"][0]["action"]["method"] = json!(method);
+        let item = try_reply(&r.to_string(), "Слепая сверка жетонов".into()).unwrap();
+        assert_eq!(item["card"]["method"], method);
+        assert_eq!(item["card"]["attempts"], 1);
+        assert!(try_reply("", "Проба".into()).is_err());
+        assert!(try_reply(&"я".repeat(40000), "Проба".into()).is_err());
+        assert!(try_reply(fixture, "".into()).is_err());
+        r["intents"][0]["actions"][0]["action"]["method"] = json!("я".repeat(241));
+        assert!(try_reply(&r.to_string(), "Проба".into()).is_err());
+    }
+
     #[test]
     fn original_answer_goes_through_the_real_judge() {
         play().unwrap();
