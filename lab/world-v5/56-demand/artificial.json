@@ -1,0 +1,588 @@
+{
+  "cases": {
+    "alternatives": {
+      "builtin": {
+        "access": "builtin",
+        "check": 165,
+        "client": 3,
+        "client_min": 35,
+        "gross_minor": 20000,
+        "need": "courier",
+        "net_minor": 19880,
+        "other_bidder_min": 10,
+        "ranking": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light",
+          "relocate"
+        ],
+        "request": 15,
+        "result": [
+          2,
+          0,
+          1,
+          3
+        ],
+        "signed": 25,
+        "start": 140,
+        "status": "paid",
+        "target": "city",
+        "transfers": [
+          [
+            "courier",
+            3,
+            -20000
+          ],
+          [
+            "courier",
+            2,
+            20000
+          ]
+        ],
+        "trials": [
+          "relocate"
+        ],
+        "winner_min": 20,
+        "worker": 2
+      },
+      "garbled": {
+        "access": "garbled",
+        "check": 210,
+        "client": 3,
+        "client_min": 35,
+        "gross_minor": 0,
+        "need": "courier",
+        "net_minor": -480,
+        "other_bidder_min": 10,
+        "ranking": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light",
+          "relocate"
+        ],
+        "request": 15,
+        "result": [
+          -1,
+          0,
+          1,
+          2
+        ],
+        "signed": 25,
+        "start": 140,
+        "status": "rejected",
+        "target": "city",
+        "transfers": [],
+        "trials": [
+          "last_part",
+          "last_job",
+          "scarce"
+        ],
+        "winner_min": 65,
+        "worker": 2
+      },
+      "label": {
+        "access": "label",
+        "check": 210,
+        "client": 3,
+        "client_min": 35,
+        "gross_minor": 0,
+        "need": "courier",
+        "net_minor": -480,
+        "other_bidder_min": 10,
+        "ranking": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light",
+          "relocate"
+        ],
+        "request": 15,
+        "result": [
+          -1,
+          0,
+          1,
+          2
+        ],
+        "signed": 25,
+        "start": 140,
+        "status": "rejected",
+        "target": "city",
+        "transfers": [],
+        "trials": [
+          "last_job",
+          "last_part",
+          "scarce"
+        ],
+        "winner_min": 65,
+        "worker": 2
+      },
+      "self": {
+        "access": "self",
+        "check": 210,
+        "client": 3,
+        "client_min": 35,
+        "gross_minor": 0,
+        "need": "courier",
+        "net_minor": -480,
+        "other_bidder_min": 10,
+        "ranking": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light",
+          "relocate"
+        ],
+        "request": 15,
+        "result": [
+          0,
+          1,
+          -1,
+          3
+        ],
+        "signed": 25,
+        "start": 140,
+        "status": "rejected",
+        "target": "city",
+        "transfers": [],
+        "trials": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light"
+        ],
+        "winner_min": 65,
+        "worker": 2
+      },
+      "shown": {
+        "access": "shown",
+        "check": 180,
+        "client": 3,
+        "client_min": 35,
+        "gross_minor": 20000,
+        "need": "courier",
+        "net_minor": 19760,
+        "other_bidder_min": 10,
+        "ranking": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light",
+          "relocate"
+        ],
+        "request": 15,
+        "result": [
+          2,
+          0,
+          1,
+          3
+        ],
+        "signed": 25,
+        "start": 140,
+        "status": "paid",
+        "target": "city",
+        "transfers": [
+          [
+            "courier",
+            3,
+            -20000
+          ],
+          [
+            "courier",
+            2,
+            20000
+          ]
+        ],
+        "trials": [
+          "relocate"
+        ],
+        "winner_min": 35,
+        "worker": 2
+      },
+      "withdrawn": {
+        "access": "withdrawn",
+        "check": 210,
+        "client": 3,
+        "client_min": 35,
+        "gross_minor": 0,
+        "need": "courier",
+        "net_minor": -480,
+        "other_bidder_min": 10,
+        "ranking": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light",
+          "relocate"
+        ],
+        "request": 15,
+        "result": [
+          0,
+          1,
+          -1,
+          3
+        ],
+        "signed": 25,
+        "start": 140,
+        "status": "rejected",
+        "target": "city",
+        "transfers": [],
+        "trials": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light"
+        ],
+        "winner_min": 65,
+        "worker": 2
+      }
+    },
+    "label": "ARTIFICIAL ONLY",
+    "other_cases": [
+      {
+        "bidder_min": 0,
+        "client_min": 15,
+        "key": "simple",
+        "state": "self_help",
+        "willing": []
+      },
+      {
+        "bidder_min": 0,
+        "client_min": 15,
+        "key": "decline",
+        "state": "no_request",
+        "willing": []
+      },
+      {
+        "bidder_min": 15,
+        "client_min": 25,
+        "key": "price",
+        "state": "buyer_declined",
+        "willing": [
+          4,
+          2
+        ]
+      },
+      {
+        "bidder_min": 5,
+        "client_min": 25,
+        "key": "busy",
+        "state": "workers_declined",
+        "willing": []
+      },
+      {
+        "access": "self",
+        "check": 95,
+        "client": 3,
+        "client_min": 35,
+        "gross_minor": 0,
+        "need": "impossible",
+        "net_minor": -480,
+        "other_bidder_min": 10,
+        "ranking": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light",
+          "relocate"
+        ],
+        "request": 15,
+        "result": [
+          0,
+          2,
+          -1,
+          3
+        ],
+        "signed": 25,
+        "start": 25,
+        "status": "rejected",
+        "target": "care",
+        "transfers": [],
+        "trials": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light"
+        ],
+        "winner_min": 65,
+        "worker": 2
+      },
+      {
+        "access": "self",
+        "check": 250,
+        "client": 3,
+        "client_min": 35,
+        "gross_minor": 0,
+        "need": "lost_deadline",
+        "net_minor": -120,
+        "other_bidder_min": 10,
+        "ranking": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light",
+          "relocate"
+        ],
+        "request": 15,
+        "result": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "signed": 25,
+        "start": 225,
+        "status": "too_late",
+        "target": "creative",
+        "transfers": [],
+        "trials": [
+          "last_job"
+        ],
+        "winner_min": 20,
+        "worker": 2
+      },
+      {
+        "access": "self",
+        "check": 2930,
+        "client": 3,
+        "client_min": 35,
+        "gross_minor": 20000,
+        "need": "clip2",
+        "net_minor": 19880,
+        "other_bidder_min": 10,
+        "ranking": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light",
+          "relocate"
+        ],
+        "request": 2895,
+        "result": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "signed": 2905,
+        "start": 2905,
+        "status": "paid",
+        "target": "creative",
+        "transfers": [
+          [
+            "clip2",
+            3,
+            -20000
+          ],
+          [
+            "clip2",
+            2,
+            20000
+          ]
+        ],
+        "trials": [
+          "last_job"
+        ],
+        "winner_min": 20,
+        "worker": 2
+      },
+      {
+        "access": "self",
+        "check": 13010,
+        "client": 6,
+        "client_min": 35,
+        "gross_minor": 20000,
+        "need": "clip9",
+        "net_minor": 19880,
+        "other_bidder_min": 10,
+        "ranking": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light",
+          "relocate"
+        ],
+        "request": 12975,
+        "result": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "signed": 12985,
+        "start": 12985,
+        "status": "paid",
+        "target": "creative",
+        "transfers": [
+          [
+            "clip9",
+            6,
+            -20000
+          ],
+          [
+            "clip9",
+            2,
+            20000
+          ]
+        ],
+        "trials": [
+          "last_job"
+        ],
+        "winner_min": 20,
+        "worker": 2
+      },
+      {
+        "access": "self",
+        "check": 27410,
+        "client": 3,
+        "client_min": 35,
+        "gross_minor": 20000,
+        "need": "clip19",
+        "net_minor": 19880,
+        "other_bidder_min": 10,
+        "ranking": [
+          "last_job",
+          "last_part",
+          "scarce",
+          "light",
+          "relocate"
+        ],
+        "request": 27375,
+        "result": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "signed": 27385,
+        "start": 27385,
+        "status": "paid",
+        "target": "creative",
+        "transfers": [
+          [
+            "clip19",
+            3,
+            -20000
+          ],
+          [
+            "clip19",
+            2,
+            20000
+          ]
+        ],
+        "trials": [
+          "last_job"
+        ],
+        "winner_min": 20,
+        "worker": 2
+      }
+    ],
+    "source": {
+      "access": "self",
+      "check": 135,
+      "client": 2,
+      "client_min": 35,
+      "gross_minor": 12000,
+      "need": "repair",
+      "net_minor": 11520,
+      "other_bidder_min": 0,
+      "ranking": [
+        "scarce",
+        "last_job",
+        "last_part",
+        "relocate",
+        "light"
+      ],
+      "request": 55,
+      "result": [
+        0,
+        1,
+        3,
+        2
+      ],
+      "signed": 65,
+      "start": 65,
+      "status": "paid",
+      "target": "care",
+      "transfers": [
+        [
+          "repair",
+          2,
+          -12000
+        ],
+        [
+          "repair",
+          1,
+          12000
+        ]
+      ],
+      "trials": [
+        "scarce",
+        "last_job",
+        "last_part",
+        "relocate"
+      ],
+      "winner_min": 65,
+      "worker": 1
+    },
+    "stable_28_days": true
+  },
+  "exhaustive": {
+    "comparisons": 5445120,
+    "impossible": 27713,
+    "label": "ARTIFICIAL ONLY: 4x4 x all rankings",
+    "matrices": 65536,
+    "modes": {
+      "builtin": {
+        "gains": 3168,
+        "losses": 0,
+        "net_minor": 40540584000,
+        "paid": 2119560,
+        "slots": 15421800,
+        "winner_min": 258552600
+      },
+      "garbled": {
+        "gains": 0,
+        "losses": 28072,
+        "net_minor": 39526843600,
+        "paid": 2088320,
+        "slots": 18662970,
+        "winner_min": 307170150
+      },
+      "label": {
+        "gains": 0,
+        "losses": 20928,
+        "net_minor": 39716161440,
+        "paid": 2095464,
+        "slots": 18275988,
+        "winner_min": 301365420
+      },
+      "self": {
+        "gains": 0,
+        "losses": 0,
+        "net_minor": 40386177120,
+        "paid": 2116392,
+        "slots": 16180524,
+        "winner_min": 269933460
+      },
+      "shown": {
+        "gains": 3168,
+        "losses": 0,
+        "net_minor": 40286236800,
+        "paid": 2119560,
+        "slots": 17541360,
+        "winner_min": 290346000
+      },
+      "withdrawn": {
+        "gains": 0,
+        "losses": 0,
+        "net_minor": 40386177120,
+        "paid": 2116392,
+        "slots": 16180524,
+        "winner_min": 269933460
+      }
+    },
+    "self_help": 20160
+  }
+}
