@@ -85,3 +85,5 @@ python3 -B "$L/order.py" --engine "$T/lab49" --server "$T/server/llama-server" -
 python3 -B "$L/episodes.py" --engine "$T/lab49" --out "$T/episodes.json"
 python3 -B "$L/episodes.py" --engine "$T/lab49" --check "$T/episodes.json"
 ```
+
+Чтобы проверить именно опубликованный [результат F](episodes.json), вместо своего файла укажите `--check "$L/episodes.json"`. Нормализованные данные сверяют семена, решения, эффекты, хеши всех журналов и состояния после открытия. [Результат диагностики порядка](order.json) содержит ответы и хеши для 16 реальных вызовов; это не дополнительный контрольный набор для подбора модели.
