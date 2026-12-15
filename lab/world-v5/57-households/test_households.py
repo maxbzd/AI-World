@@ -276,6 +276,14 @@ class Core(unittest.TestCase):
             self.assertEqual(w.log.sha.hexdigest(), row["journal"])
             self.assertEqual(w.send("digest"), row["end"])
 
+    def test_r6_meeting_interrupted_after_booking(self):
+        # The calendar counts two arrivals, then R6 dispatches work in the same slot.
+        # Preserve the observed failure and exclude it from strict attendance.
+        row, _ = play(EXE, 57204, "B", shared=True)
+        m = row["metrics"]
+        self.assertEqual(m["clash"], 1)
+        self.assertEqual(m["clear_met"], m["met"] - 1)
+
     def test_first_policy_is_frozen(self):
         previous, _ = play(EXE, 57001, "C")
         retained, _ = play(EXE, 57001, "X", shared=True)

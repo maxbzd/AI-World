@@ -6,19 +6,22 @@ from html import escape
 NAMES = ["", "Саша", "Женя", "Валя", "Лёля", "Шура", "Ника", "Мира", "Тоша"]
 LABELS = {"music": "Репетиция", "drawing": "Рисование", "walk": "Прогулка",
           "chores": "Домашнее дело", "relax": "Отдых", "series": "Сериал",
-          "message": "Сообщение", "sleep": "Сон", "invite": "Приглашение"}
+          "message": "Сообщение", "sleep": "Сон", "invite": "Приглашение",
+          "exercise": "Тренировка", "socialize": "Общение"}
 METRICS = [
     ("completed", "Закрыто дел"), ("asked", "Доставлено просьб"),
     ("accepted", "Получено согласий"), ("done", "Выполнено обещаний"),
     ("thanked", "Дошло благодарностей"), ("declined", "Добровольных отказов"),
     ("busy", "Занято / планы"), ("unfulfilled", "Не исполнено после согласия"),
     ("withdrawn_invite", "Отменено до приглашения"),
-    ("met", "Встреч состоялось"), ("missed", "Сорвались"),
+    ("met", "Встреч с двумя явками"), ("clear_met", "Из них без накладок"),
+    ("missed", "Сорвались"), ("future", "Назначено за пределами опыта"),
     ("rest", "Отдых · мин"), ("hobby", "Хобби · мин"), ("returns", "Повторных дней хобби"),
     ("chat", "Координация · мин"), ("max_load", "Макс. быт + переписка · мин"),
     ("peak_week", "Пик помощи за 7 дней"), ("repeat_pair", "Повторов пары в одном направлении"),
     ("action_minor", "Списания действий · ₴"), ("living_costs", "Жильё и еда · ₴"),
     ("consumption", "Повседневные покупки · ₴"), ("child_costs", "На ребёнка · ₴"),
+    ("native_meeting_overlap", "Накладок в обычных встречах"),
     ("clash", "Новых пересечений слотов"), ("potential_double", "Риск двойного дела"),
     ("kin_pair", "Ошибок родства R6"),
 ]
@@ -62,7 +65,13 @@ def story(s):
     for a in s["events"]:
         day, minute = divmod(a["at"], 1440)
         label = LABELS.get(a.get("subject")) or LABELS.get(a["kind"], a["kind"])
+        if a["kind"] == "chores":
+            label += " · " + NAMES[a["actor"]]
         text = a["note"]
+        if a["kind"] == "exercise" and text.startswith("trained "):
+            text = "в зале" if text.endswith("at the gym") else "вне зала"
+        elif a["kind"] == "sleep" and text.startswith("slept "):
+            text = "выспаться"
         if a["kind"] == "message" and '"' in text:
             text = text.split('"', 1)[1].rstrip('"')
             label = f'{NAMES[a["actor"]]} → {NAMES[a["who"]]}'
@@ -83,8 +92,9 @@ def render(report, rows):
     status = "Внутренние пороги пройдены" if green else "Не все пороги пройдены"
     if not report["sample"].startswith("test"):
         status = "Вне основной проверки"
-    arms = list(totals)
+    arms = [pick, *(a for a in sorted(totals) if a != pick)]
     extra = " X · прежний C с редкими приглашениями." if "X" in arms else ""
+    caption = "пять вариантов" if "X" in arms else "четыре варианта"
     metrics = []
     for key, label in METRICS:
         money = label.endswith("₴")
@@ -116,7 +126,7 @@ def render(report, rows):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
 <title>После работы · AI World 57</title><style>{STYLE}</style><main>
 <header><small>AI WORLD / №57 · ЛАБОРАТОРИЯ</small><h1>После работы</h1>
-<p>Киев · {n} миров × {len(arms)} вариантов × 60 дней. Семь взрослых и ребёнок.
+<p>Киев · {n} миров × {caption} × 60 дней. Семь взрослых и ребёнок.
 Отобран вариант <em>{pick}</em>. {status}. Не часть игры.</p></header>
 <div class="cards">
 <article>Обещания<strong>{m.get("done",0)} / {m.get("accepted",0)}</strong><small>сделано / принято</small></article>
@@ -127,7 +137,8 @@ def render(report, rows):
 <section><h2>Сравнение вариантов</h2>
 <p>A · штатный R6. B · личные планы. C · просьба близкому. D · просьба менее загруженному.{extra}</p>
 <p>В календаре {m["due"]} дел. Ядро подтверждает время «заняться домом», но не передачу вещи.
-Списания действий включают переводы и не равны потерям.</p>{summary}
+Списания действий включают переводы и не равны потерям.</p>
+<small>Слева выбранный вариант. На узком экране таблицы прокручиваются вправо →</small>{summary}
 <p>Для встреч нужны две отметки явки. Повтор пары не запускает ответный долг.
 Пик нагрузки показан за один мир, суммы — за все. Отдых не включает резерв на сон.</p></section>
 <h2>Вечера из журнала · {pick}</h2>{stories}

@@ -159,10 +159,11 @@ def measure(w, ledger, interests):
             if met:
                 m["met"] += 1
                 m["lab_met"] += lab
+                overlaps = sum(observed.busy(i, at, 90, seq) for i in pair)
+                m["clash" if lab else "native_meeting_overlap"] += overlaps
+                m["clear_met"] += not overlaps
                 for i in pair:
                     per[i]["met"] += 1
-                    if observed.busy(i, at, 90, seq):
-                        m["clash" if lab else "native_meeting_overlap"] += 1
             else:
                 m["missed"] += 1
                 m["lab_missed"] += lab
@@ -173,6 +174,7 @@ def measure(w, ledger, interests):
     require(len(matched) == len(w.commands), "missing command")
     require(not any(when <= END or lab for (when, _), (lab, _) in bookings.items()),
             "unresolved due meeting")
+    m["future"] = len(bookings)
     duties(w.seed, ledger, observed, per, m)
     for i in ADULTS:
         p = per[i]
