@@ -135,6 +135,12 @@ impl Attempt {
             Err(e) => {
                 // Never display a provider body, which can contain a credential.
                 let raw = e.to_string();
+                if let Some(reason) = e.downcast_ref::<studio_model::verified::Dispute>() {
+                    return Err(ApiError(
+                        StatusCode::BAD_GATEWAY,
+                        format!("{} · Черновик не изменён. {reason}", attempt.label()),
+                    ));
+                }
                 let reason =
                     if raw.contains("HTTP 429") || raw.contains("quota") || raw.contains("лимит")
                     {

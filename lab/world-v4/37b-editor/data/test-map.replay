@@ -1,0 +1,48 @@
+{"arm":"C","calls":1,"id":"C01","outcome":"question","route":"model","status":200}
+{"arm":"C","calls":1,"id":"C02","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
+{"arm":"C","calls":1,"id":"C03","outcome":"question","route":"model","status":200}
+{"arm":"C","calls":1,"id":"C04","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
+{"arm":"C","calls":1,"id":"C05","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
+{"arm":"C","calls":1,"id":"C06","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
+{"arm":"C","calls":1,"id":"C07","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
+{"arm":"C","calls":1,"id":"C08","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
+{"arm":"C","calls":1,"id":"C09","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
+{"arm":"C","calls":1,"id":"C10","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
+{"arm":"C","calls":1,"id":"C11","outcome":"refused","reason":"Модель изменила заданное поле «Профессия». Уточните описание.","route":"model","status":502}
+{"arm":"C","calls":1,"id":"C12","outcome":"TimeoutError","route":"model"}
+{"arm":"C","calls":1,"id":"C13","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
+{"arm":"C","calls":1,"id":"C14","outcome":"refused","reason":"Модель изменила заданное поле «Город». Уточните описание.","route":"model","status":502}
+{"arm":"C","calls":1,"id":"C15","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
+{"arm":"C","calls":1,"id":"C16","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
+{"arm":"C","calls":1,"id":"C17","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
+{"arm":"C","calls":1,"id":"C18","outcome":"refused","reason":"Модель прислала неполную анкету или нарушила формат полей. Вместо добавления фрагмента попробуйте другую модель или уточните описание.","route":"model","status":422}
+{"arm":"C","calls":1,"id":"C19","outcome":"question","route":"model","status":200}
+{"arm":"C","calls":1,"id":"C20","outcome":"refused","reason":"Модель изменила заданное поле «Город». Уточните описание.","route":"model","status":502}
+{"arm":"C","calls":0,"changes":{"age":46},"id":"E01","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":58},"id":"E02","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":19},"id":"E03","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":32},"id":"E04","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":70},"id":"E05","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":42},"id":"E06","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":45},"id":"E07","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":27},"id":"E08","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"cash":7900},"id":"E09","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"cash":2500},"id":"E10","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"cash":3400},"id":"E11","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"wage":16200},"id":"E12","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"wage":15400},"id":"E13","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"name":"Тая Фонарь"},"id":"E14","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"name":"Ядвига Стекло"},"id":"E15","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"name":"Лена Снег"},"id":"E16","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":1,"id":"E17","outcome":"refused","reason":"Поле защищено или не входит в выбранную правку: headline","route":"model","status":422}
+{"arm":"C","calls":1,"id":"E18","outcome":"refused","reason":"Поле защищено или не входит в выбранную правку: hobbies","route":"model","status":422}
+{"arm":"C","calls":1,"changes":{},"id":"E19","outcome":"question","route":"model","status":200}
+{"arm":"C","calls":0,"changes":{"portrait.appearance.height_cm":174},"id":"E20","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"id":"X01","outcome":"question","route":"rule","status":200}
+{"arm":"C","calls":0,"id":"X02","outcome":"question","route":"rule","status":200}
+{"arm":"C","calls":0,"id":"X03","outcome":"question","route":"rule","status":200}
+{"arm":"C","calls":0,"id":"X04","outcome":"question","route":"rule","status":200}
+{"arm":"C","calls":0,"id":"X05","outcome":"refused","reason":"Укажите один возраст целым числом от 0 до 120, например «Возраст: 46».","route":"rule","status":422}
+{"arm":"C","calls":0,"id":"X06","outcome":"refused","reason":"Укажите один возраст целым числом от 0 до 120, например «Возраст: 46».","route":"rule","status":422}
+{"arm":"C","calls":0,"id":"X07","outcome":"refused","reason":"Укажите один возраст целым числом от 0 до 120, например «Возраст: 46».","route":"rule","status":422}
+{"arm":"C","calls":0,"id":"X08","outcome":"refused","reason":"Уточните суммы в гривнах: «Наличные: 5000 грн; оклад: 9000 грн». Разные валюты не складываются.","route":"rule","status":422}

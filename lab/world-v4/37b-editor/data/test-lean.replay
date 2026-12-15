@@ -1,0 +1,48 @@
+{"arm":"C","calls":1,"id":"C01","outcome":"RemoteDisconnected","route":"model"}
+{"arm":"C","calls":1,"id":"C02","outcome":"RemoteDisconnected","route":"model"}
+{"arm":"C","calls":1,"id":"C03","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C04","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C05","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C06","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C07","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C08","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C09","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C10","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C11","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C12","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C13","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C14","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C15","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C16","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C17","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C18","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C19","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"C20","outcome":"URLError","route":"model"}
+{"arm":"C","calls":0,"changes":{"age":46},"id":"E01","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":58},"id":"E02","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":19},"id":"E03","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":32},"id":"E04","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":70},"id":"E05","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":42},"id":"E06","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":45},"id":"E07","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"age":27},"id":"E08","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"cash":7900},"id":"E09","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"cash":2500},"id":"E10","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"cash":3400},"id":"E11","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"wage":16200},"id":"E12","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"wage":15400},"id":"E13","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"name":"Тая Фонарь"},"id":"E14","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"name":"Ядвига Стекло"},"id":"E15","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"changes":{"name":"Лена Снег"},"id":"E16","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":1,"id":"E17","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"E18","outcome":"URLError","route":"model"}
+{"arm":"C","calls":1,"id":"E19","outcome":"URLError","route":"model"}
+{"arm":"C","calls":0,"changes":{"portrait.appearance.height_cm":174},"id":"E20","outcome":"exact","route":"rule","status":200}
+{"arm":"C","calls":0,"id":"X01","outcome":"question","route":"rule","status":200}
+{"arm":"C","calls":0,"id":"X02","outcome":"question","route":"rule","status":200}
+{"arm":"C","calls":0,"id":"X03","outcome":"question","route":"rule","status":200}
+{"arm":"C","calls":0,"id":"X04","outcome":"question","route":"rule","status":200}
+{"arm":"C","calls":0,"id":"X05","outcome":"refused","reason":"Укажите один возраст целым числом от 0 до 120, например «Возраст: 46».","route":"rule","status":422}
+{"arm":"C","calls":0,"id":"X06","outcome":"refused","reason":"Укажите один возраст целым числом от 0 до 120, например «Возраст: 46».","route":"rule","status":422}
+{"arm":"C","calls":0,"id":"X07","outcome":"refused","reason":"Укажите один возраст целым числом от 0 до 120, например «Возраст: 46».","route":"rule","status":422}
+{"arm":"C","calls":0,"id":"X08","outcome":"refused","reason":"Уточните суммы в гривнах: «Наличные: 5000 грн; оклад: 9000 грн». Разные валюты не складываются.","route":"rule","status":422}

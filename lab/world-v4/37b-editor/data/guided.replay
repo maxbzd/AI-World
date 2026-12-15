@@ -1,0 +1,8 @@
+{"arm":"C","calls":1,"id":"Q01","outcome":"TimeoutError","route":"model"}
+{"arm":"G","calls":1,"id":"Q01","outcome":"refused","reason":"Блоки досье пустые или повторяют друг друга","route":"model","status":422}
+{"arm":"G","calls":1,"card_hash":"86ad840cba5b784da1f0c3d19e40935f0587ca0f7706d538a6707a3beb08e29f","check_fields":["body.health"],"id":"Q02","outcome":"exact","route":"model","status":200}
+{"arm":"C","calls":1,"id":"Q02","outcome":"question","route":"model","status":200}
+{"arm":"C","calls":1,"id":"Q03","outcome":"refused","reason":"Модель изменила заданное поле «Город». Уточните описание.","route":"model","status":502}
+{"arm":"G","calls":1,"card_hash":"4dd60dea5005d8888fbd8d1b1c7027b72f64e45eefaebbbafdbe2bf9c2dc5321","check_fields":["body.health","portrait.goals.long_term","portrait.biography"],"id":"Q03","outcome":"exact","route":"model","status":200}
+{"arm":"G","calls":1,"card_hash":"e7f90d34963ed6b4e65c4f965f6d9a4f99e67acd42216663eb56a1ae7131b48c","check_fields":["portrait.biography"],"id":"Q04","outcome":"exact","route":"model","status":200}
+{"arm":"C","calls":1,"id":"Q04","outcome":"question","route":"model","status":200}

@@ -897,3 +897,32 @@
 #studio .st-chat > small { margin-bottom: 0; }
 #studio .st-msg small { display: block; margin-top: 5px; }
 #studio .st-draft-note + small { display: block; margin-bottom: 8px; }
+
+/* Optional fact-aware drafting, off by default and scoped to this dialog. */
+#studio .st-fact-help { display: none; }
+#studio .studio-fill:has([data-verified]:checked) + .st-fact-help {
+  display: block; margin: 0 0 12px; line-height: 1.5;
+}
+#studio .st-fact-review {
+  padding: 10px 12px; border-left: 3px solid var(--cast-link, #8ddbc5);
+  line-height: 1.45; background: #aee6d00d;
+}
+#studio .st-origin {
+  display: inline-block; margin-left: .45rem;
+  font-size: 12px; color: var(--muted);
+}
+#studio .st-origin[data-known=true] { color: var(--cast-link, #8ddbc5); }
+#studio .st-chat .studio-fill {
+  display: flex; flex-direction: row; gap: 8px; margin-block: 3px 8px;
+  align-items: baseline; font-size: 13px; font-weight: 400;
+}
+#studio .st-dispute { color: var(--cast-gold, #ffd197); }
+#studio aside.st-dispute {
+  border: 1px solid currentColor; border-radius: 10px; padding: 12px;
+  margin: 12px 0; overflow-wrap: anywhere;
+}
+#studio aside.st-dispute .studio-fill { flex-direction: row; }
+#studio aside.st-dispute blockquote {
+  max-height: 8rem; overflow: auto; margin: 0 0 10px; padding-left: 12px;
+  border-left: 2px solid currentColor; line-height: 1.5;
+}

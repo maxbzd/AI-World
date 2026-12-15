@@ -1,0 +1,12 @@
+{"arm":"A","calls":1,"id":"D01","outcome":"question","route":"model","status":200}
+{"arm":"B","calls":1,"id":"D01","outcome":"refused","reason":"Неполный или неизвестный блок: ","route":"model","status":422}
+{"arm":"B","calls":1,"id":"D02","outcome":"refused","reason":"Модель не вернула черновик или уточнение","route":"model","status":422}
+{"arm":"A","calls":1,"id":"D02","outcome":"refused","reason":"Модель не вернула черновик или уточнение","route":"model","status":422}
+{"arm":"A","calls":1,"id":"D03","outcome":"refused","reason":"Неверный тип или объём поля portrait.daily_life.tastes","route":"model","status":422}
+{"arm":"B","calls":1,"id":"D03","outcome":"TimeoutError","route":"model"}
+{"arm":"B","calls":1,"changes":{"age":46},"id":"P01","outcome":"exact","route":"model","status":200}
+{"arm":"A","calls":1,"changes":{"age":46},"id":"P01","outcome":"exact","route":"model","status":200}
+{"arm":"A","calls":1,"id":"P02","outcome":"refused","reason":"Поле защищено или не входит в выбранную правку: age","route":"model","status":422}
+{"arm":"B","calls":1,"id":"P02","outcome":"refused","reason":"Поле защищено или не входит в выбранную правку: person","route":"model","status":422}
+{"arm":"B","calls":1,"id":"P03","outcome":"refused","reason":"Поле защищено или не входит в выбранную правку: person","route":"model","status":422}
+{"arm":"A","calls":1,"id":"P03","outcome":"length","reason":"Модель не завершила ответ.","route":"model","status":502}

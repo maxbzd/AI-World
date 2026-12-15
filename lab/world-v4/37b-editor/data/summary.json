@@ -1,0 +1,564 @@
+{
+  "preflight.D.A": {
+    "total": 3,
+    "outcomes": {
+      "URLError": 3
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 1,
+    "p95_ms": 2,
+    "request_ms": 4
+  },
+  "preflight.D.B": {
+    "total": 3,
+    "outcomes": {
+      "URLError": 3
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 1,
+    "p95_ms": 1,
+    "request_ms": 3
+  },
+  "preflight.P.A": {
+    "total": 3,
+    "outcomes": {
+      "URLError": 3
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 2,
+    "p95_ms": 2,
+    "request_ms": 5
+  },
+  "preflight.P.B": {
+    "total": 3,
+    "outcomes": {
+      "URLError": 3
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 1,
+    "p95_ms": 1,
+    "request_ms": 3
+  },
+  "control.D.A": {
+    "total": 3,
+    "outcomes": {
+      "question": 1,
+      "refused": 2
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": [
+      10875,
+      1190
+    ],
+    "received": 3,
+    "over_120s": 1,
+    "p50_ms": 80574,
+    "p95_ms": 127036,
+    "request_ms": 256401
+  },
+  "control.D.B": {
+    "total": 3,
+    "outcomes": {
+      "TimeoutError": 1,
+      "refused": 2
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": [
+      4896,
+      1061
+    ],
+    "received": 2,
+    "over_120s": 2,
+    "p50_ms": 204893,
+    "p95_ms": 240103,
+    "request_ms": 491512
+  },
+  "control.P.A": {
+    "total": 3,
+    "outcomes": {
+      "exact": 1,
+      "length": 1,
+      "refused": 1
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": [
+      10048,
+      278
+    ],
+    "received": 3,
+    "over_120s": 0,
+    "p50_ms": 26723,
+    "p95_ms": 34771,
+    "request_ms": 72751
+  },
+  "control.P.B": {
+    "total": 3,
+    "outcomes": {
+      "exact": 1,
+      "refused": 2
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": [
+      5611,
+      78
+    ],
+    "received": 3,
+    "over_120s": 0,
+    "p50_ms": 7495,
+    "p95_ms": 22251,
+    "request_ms": 33918
+  },
+  "prototype.D.C": {
+    "total": 3,
+    "outcomes": {
+      "RemoteDisconnected": 2,
+      "refused": 1
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": [
+      1584,
+      730
+    ],
+    "received": 1,
+    "over_120s": 1,
+    "p50_ms": 36294,
+    "p95_ms": 132286,
+    "request_ms": 183175
+  },
+  "prototype.D.L": {
+    "total": 3,
+    "outcomes": {
+      "URLError": 1,
+      "refused": 2
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": [
+      4036,
+      545
+    ],
+    "received": 2,
+    "over_120s": 0,
+    "p50_ms": 27051,
+    "p95_ms": 83534,
+    "request_ms": 110588
+  },
+  "prototype.P.C": {
+    "total": 3,
+    "outcomes": {
+      "URLError": 1,
+      "exact": 2
+    },
+    "calls": 1,
+    "local": 2,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 1,
+    "p95_ms": 1,
+    "request_ms": 1
+  },
+  "prototype.P.L": {
+    "total": 3,
+    "outcomes": {
+      "URLError": 1,
+      "exact": 2
+    },
+    "calls": 1,
+    "local": 2,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 2,
+    "p95_ms": 2,
+    "request_ms": 2
+  },
+  "test.C.C": {
+    "total": 20,
+    "outcomes": {
+      "RemoteDisconnected": 2,
+      "URLError": 18
+    },
+    "calls": 20,
+    "local": 0,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 1.0,
+    "p95_ms": 73577,
+    "request_ms": 147181
+  },
+  "test.E.C": {
+    "total": 20,
+    "outcomes": {
+      "URLError": 3,
+      "exact": 17
+    },
+    "calls": 3,
+    "local": 17,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 1,
+    "p95_ms": 1,
+    "request_ms": 3
+  },
+  "test.X.C": {
+    "total": 8,
+    "outcomes": {
+      "question": 4,
+      "refused": 4
+    },
+    "calls": 0,
+    "local": 8,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0
+  },
+  "test-lean.C.C": {
+    "total": 20,
+    "outcomes": {
+      "RemoteDisconnected": 2,
+      "URLError": 18
+    },
+    "calls": 20,
+    "local": 0,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 4.0,
+    "p95_ms": 34504,
+    "request_ms": 69082
+  },
+  "test-lean.E.C": {
+    "total": 20,
+    "outcomes": {
+      "URLError": 3,
+      "exact": 17
+    },
+    "calls": 3,
+    "local": 17,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 2,
+    "p95_ms": 6,
+    "request_ms": 9
+  },
+  "test-lean.X.C": {
+    "total": 8,
+    "outcomes": {
+      "question": 4,
+      "refused": 4
+    },
+    "calls": 0,
+    "local": 8,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0
+  },
+  "test-map.C.C": {
+    "total": 20,
+    "outcomes": {
+      "TimeoutError": 1,
+      "question": 3,
+      "refused": 16
+    },
+    "calls": 20,
+    "local": 0,
+    "tokens": [
+      42889,
+      10731
+    ],
+    "received": 19,
+    "over_120s": 11,
+    "p50_ms": 122501.0,
+    "p95_ms": 220909,
+    "request_ms": 2452951
+  },
+  "test-map.E.C": {
+    "total": 20,
+    "outcomes": {
+      "exact": 17,
+      "question": 1,
+      "refused": 2
+    },
+    "calls": 3,
+    "local": 17,
+    "tokens": [
+      1422,
+      95
+    ],
+    "received": 3,
+    "over_120s": 0,
+    "p50_ms": 5528,
+    "p95_ms": 11571,
+    "request_ms": 20755
+  },
+  "test-map.X.C": {
+    "total": 8,
+    "outcomes": {
+      "question": 4,
+      "refused": 4
+    },
+    "calls": 0,
+    "local": 8,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0
+  },
+  "prototype-interrupted.D.C": {
+    "total": 1,
+    "outcomes": {
+      "refused": 1
+    },
+    "calls": 1,
+    "local": 0,
+    "tokens": [
+      1584,
+      465
+    ],
+    "received": 1,
+    "over_120s": 1,
+    "p50_ms": 126772,
+    "p95_ms": 126772,
+    "request_ms": 126772
+  },
+  "prototype-interrupted.D.L": {
+    "total": 1,
+    "outcomes": {
+      "refused": 1
+    },
+    "calls": 1,
+    "local": 0,
+    "tokens": [
+      1584,
+      46
+    ],
+    "received": 1,
+    "over_120s": 0,
+    "p50_ms": 42091,
+    "p95_ms": 42091,
+    "request_ms": 42091
+  },
+  "control-interrupted.D.A": {
+    "total": 3,
+    "outcomes": {
+      "RemoteDisconnected": 1,
+      "URLError": 2
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 2,
+    "p95_ms": 94466,
+    "request_ms": 94469
+  },
+  "control-interrupted.D.B": {
+    "total": 3,
+    "outcomes": {
+      "RemoteDisconnected": 1,
+      "URLError": 2
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 6,
+    "p95_ms": 94468,
+    "request_ms": 94475
+  },
+  "control-interrupted.P.A": {
+    "total": 3,
+    "outcomes": {
+      "URLError": 3
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 1,
+    "p95_ms": 3,
+    "request_ms": 5
+  },
+  "control-interrupted.P.B": {
+    "total": 3,
+    "outcomes": {
+      "URLError": 3
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 1,
+    "p95_ms": 2,
+    "request_ms": 4
+  },
+  "prototype-map.D.C": {
+    "total": 3,
+    "outcomes": {
+      "refused": 3
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": [
+      6490,
+      2141
+    ],
+    "received": 3,
+    "over_120s": 1,
+    "p50_ms": 94609,
+    "p95_ms": 132404,
+    "request_ms": 321471
+  },
+  "prototype-map.D.L": {
+    "total": 3,
+    "outcomes": {
+      "question": 1,
+      "refused": 2
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": [
+      6490,
+      845
+    ],
+    "received": 3,
+    "over_120s": 1,
+    "p50_ms": 31875,
+    "p95_ms": 122991,
+    "request_ms": 167569
+  },
+  "prototype-map.P.C": {
+    "total": 3,
+    "outcomes": {
+      "exact": 2,
+      "refused": 1
+    },
+    "calls": 1,
+    "local": 2,
+    "tokens": [
+      474,
+      24
+    ],
+    "received": 1,
+    "over_120s": 0,
+    "p50_ms": 3259,
+    "p95_ms": 3259,
+    "request_ms": 3259
+  },
+  "prototype-map.P.L": {
+    "total": 3,
+    "outcomes": {
+      "exact": 2,
+      "refused": 1
+    },
+    "calls": 1,
+    "local": 2,
+    "tokens": [
+      474,
+      24
+    ],
+    "received": 1,
+    "over_120s": 0,
+    "p50_ms": 9689,
+    "p95_ms": 9689,
+    "request_ms": 9689
+  },
+  "control-map.D.A": {
+    "total": 3,
+    "outcomes": {
+      "TimeoutError": 1,
+      "refused": 2
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": [
+      7240,
+      939
+    ],
+    "received": 2,
+    "over_120s": 2,
+    "p50_ms": 192135,
+    "p95_ms": 240104,
+    "request_ms": 507306
+  },
+  "control-map.D.B": {
+    "total": 3,
+    "outcomes": {
+      "RemoteDisconnected": 1,
+      "TimeoutError": 1,
+      "refused": 1
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": [
+      2457,
+      1108
+    ],
+    "received": 1,
+    "over_120s": 2,
+    "p50_ms": 154647,
+    "p95_ms": 240103,
+    "request_ms": 473023
+  },
+  "control-map.P.A": {
+    "total": 3,
+    "outcomes": {
+      "RemoteDisconnected": 1,
+      "URLError": 2
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": null,
+    "received": 0,
+    "over_120s": 0,
+    "p50_ms": 3,
+    "p95_ms": 20389,
+    "request_ms": 20393
+  },
+  "control-map.P.B": {
+    "total": 3,
+    "outcomes": {
+      "URLError": 2,
+      "exact": 1
+    },
+    "calls": 3,
+    "local": 0,
+    "tokens": [
+      1871,
+      19
+    ],
+    "received": 1,
+    "over_120s": 0,
+    "p50_ms": 6,
+    "p95_ms": 20305,
+    "request_ms": 20312
+  }
+}

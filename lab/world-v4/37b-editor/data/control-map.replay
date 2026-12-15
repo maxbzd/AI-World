@@ -1,0 +1,12 @@
+{"arm":"A","calls":1,"id":"D01","outcome":"refused","reason":"Неполный или неизвестный блок: ","route":"model","status":422}
+{"arm":"B","calls":1,"id":"D01","outcome":"TimeoutError","route":"model"}
+{"arm":"B","calls":1,"id":"D02","outcome":"refused","reason":"Неполный или неизвестный блок: ","route":"model","status":422}
+{"arm":"A","calls":1,"id":"D02","outcome":"TimeoutError","route":"model"}
+{"arm":"A","calls":1,"id":"D03","outcome":"refused","reason":"Неверный тип или объём поля portrait.history.career","route":"model","status":422}
+{"arm":"B","calls":1,"id":"D03","outcome":"RemoteDisconnected","route":"model"}
+{"arm":"B","calls":1,"changes":{"age":46},"id":"P01","outcome":"exact","route":"model","status":200}
+{"arm":"A","calls":1,"id":"P01","outcome":"RemoteDisconnected","route":"model"}
+{"arm":"A","calls":1,"id":"P02","outcome":"URLError","route":"model"}
+{"arm":"B","calls":1,"id":"P02","outcome":"URLError","route":"model"}
+{"arm":"B","calls":1,"id":"P03","outcome":"URLError","route":"model"}
+{"arm":"A","calls":1,"id":"P03","outcome":"URLError","route":"model"}

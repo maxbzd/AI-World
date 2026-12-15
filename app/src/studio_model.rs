@@ -1,6 +1,7 @@
 //! Typed boundary between a suggested model response and the studio draft.
 //! The response itself never writes to the world or touches a photograph.
 pub(crate) mod fill;
+pub(crate) mod verified;
 use aiworld_core::{sim::Sim, studio::Founder};
 use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
