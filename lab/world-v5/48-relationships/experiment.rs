@@ -41,6 +41,36 @@ fn create(db: &Path, seed: u64, n: u32, arm: &str) -> Result<Sim> {
     Sim::create_trial(db, pack()?, seed, n, brain(), options)
 }
 
+fn founding_names(s: &Sim) -> Result<usize> {
+    let mut distinct = BTreeSet::new();
+    for r in s.world.residents.values() {
+        let (male, female, surnames) = if r.city == s.pack.world.home_city {
+            let n = &s.pack.world.names;
+            (&n.male, &n.female, &n.surname)
+        } else {
+            let n = s
+                .pack
+                .start_cities
+                .iter()
+                .find(|c| c.city == r.city)
+                .unwrap();
+            (&n.male, &n.female, &n.surname)
+        };
+        let names = if r.sex == Sex::Female { female } else { male };
+        ensure!(
+            names.iter().any(|f| r
+                .name
+                .strip_prefix(f)
+                .and_then(|rest| rest.strip_prefix(' '))
+                .is_some_and(|last| surnames.iter().any(|v| v == last))),
+            "generated name/pool mismatch: #{}",
+            r.id
+        );
+        distinct.insert(r.name.to_lowercase());
+    }
+    Ok(s.world.residents.len() - distinct.len())
+}
+
 fn dossiers(s: &Sim) -> Result<usize> {
     for (id, r) in &s.world.residents {
         let card = dossier(&s.world, &s.pack, *id, &[]).unwrap();
@@ -95,6 +125,7 @@ fn run(seed: u64, n: u32, days: i64, arm: &str) -> Result<Value> {
     ensure!((1..=1000).contains(&n) && (1..=3650).contains(&days));
     let mut s = create(Path::new(":memory:"), seed, n, arm)?;
     let initial = s.world.digest();
+    let duplicate_names = founding_names(&s)?;
     ensure!(s.world.residents.values().all(|r| r.partner.is_none()));
     s.run_until(s.world.start.plus_days(days))?;
     let log = s.store.load_events()?;
@@ -218,7 +249,7 @@ fn run(seed: u64, n: u32, days: i64, arm: &str) -> Result<Value> {
             && (!arm.ends_with("-off") || yes == 0)
     );
     Ok(
-        json!({"seed":seed,"n":n,"days":days,"arm":arm,"initial":format!("{initial:016x}"),
+        json!({"seed":seed,"duplicate_names":duplicate_names,"n":n,"days":days,"arm":arm,"initial":format!("{initial:016x}"),
         "digest":format!("{:016x}",w.digest()),"journal":format!("{journal:016x}"),
         "events":log.len(),"asks":asks,"yes":yes,"no":no,"blocked":asks-yes-no,
         "propose":propose,"married":married,"marriage_no":marriage_no,"splits":splits,

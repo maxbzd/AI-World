@@ -106,6 +106,21 @@ def run(exe, jobs):
     return rows
 
 
+
+def parallel(exe, jobs, workers=1):
+    items = list(jobs)
+    if workers == 1:
+        return run(exe, items)
+    from concurrent.futures import ThreadPoolExecutor
+    # Each process has its own in-memory worlds. Restore the frozen order.
+    result = [None] * len(items)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(run, exe, items[i::workers]) for i in range(workers)]
+        for i, future in enumerate(futures):
+            result[i::workers] = future.result()
+    return result
+
+
 def values(rows):
     r = {k: sum(x[k] for x in rows) for k in {v for pair in MEASURES.values() for v in pair}
          if k not in ("world", "answered")}
@@ -205,6 +220,7 @@ def main():
                    help="Частота новых романов: обычная, реже или выключены")
     p.add_argument("--different-only", action="store_true",
                    help="Только разнополые пары (добровольно, только новые романы)")
+    p.add_argument("--workers", type=int, choices=range(1,5), default=1, help="Параллельные процессы для series, checks, demo")
     p.add_argument("--out", type=Path, default=Path("lab48-output"))
     p.add_argument("--offline", action="store_true", help="Cargo: использовать локальный кеш")
     p.add_argument("--regression", action="store_true", help="Также проверить core на обеих сборках в checks")
@@ -227,7 +243,7 @@ def main():
         if a.command == "checks":
             subprocess.run([exe,"checks"],cwd=exe.parent,check=True)
             result = subprocess.check_output([exe,"legacy"],cwd=raw.parent,text=True).strip()
-            rows = run(exe,plan(480001,8))
+            rows = parallel(exe,plan(480001,8),a.workers)
             got = [f"{r['seed']} {r['digest']} {r['journal']}" for r in rows if r["arm"]=="A"]
             if result != reference[0] or got != reference:
                 raise RuntimeError("legacy/replay mismatch")
@@ -238,11 +254,11 @@ def main():
             print("Только новый мир. Дружба не ограничена, пары не назначаются.")
             print(json.dumps(run(exe,[(a.seed,a.people,a.days,arm)])[0], ensure_ascii=False, indent=2))
         elif a.command == "series":
-            save(run(exe,plan(480101,104)),a.out)
+            save(parallel(exe,plan(480101,104),a.workers),a.out)
         else:
             from viewer import render
             arms = ["A","B","C","B-rare","C-rare","B-off","C-off"]
-            render(run(exe,[(a.seed,a.people,a.days,k) for k in arms]),a.out)
+            render(parallel(exe,[(a.seed,a.people,a.days,k) for k in arms],a.workers),a.out)
 
 
 if __name__ == "__main__":

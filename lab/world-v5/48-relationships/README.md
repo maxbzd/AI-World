@@ -13,15 +13,15 @@
 ## Попробовать
 
 Из корня проекта: Git, Python 3.10+, Rust с edition 2024, Cargo, стандартные зависимости
-проекта. В первый раз Cargo может скачать зависимости из Cargo.lock. Если кеш уже есть,
+проекта. Опция `--workers 1..4` регулирует число параллельных процессов на длинной серии. В первый раз Cargo может скачать зависимости из Cargo.lock. Если кеш уже есть,
 добавьте `--offline`. Для повторных сборок можно задать отдельный абсолютный
 `CARGO_TARGET_DIR`. На общей машине Linux опционально `--build-lock /путь/к/файлу`.
 
 ```sh
 D=lab/world-v5/48-relationships
-python3 -B "$D/run.py" new --seed 480002 --people 48 --days 90
-python3 -B "$D/run.py" new --seed 480002 --people 48 --days 90 --different-only --frequency rare
-python3 -B "$D/run.py" demo --seed 480002 --people 48 --days 90 --out my-review
+python3 -B "$D/run.py" new --seed 480004 --people 48 --days 180
+python3 -B "$D/run.py" new --seed 480004 --people 48 --days 180 --different-only --frequency rare
+python3 -B "$D/run.py" demo --seed 480004 --people 48 --days 180 --out my-review
 ```
 
 Откройте `my-review/index.html` локально. Переключатели показывают **семь заранее
@@ -91,7 +91,7 @@ python3 -B "$D/run.py" demo --seed 480002 --people 48 --days 90 --out my-review
 
 В [досье](../../../core/src/dossier.rs) пол принадлежит владельцу, а
 `love.partner` содержит ID и имя партнёра из карты жителей; кнопка
-[resident.js](../../../viewer/app/ui/resident.js) использует ID. Сверяем карточки
+[resident.js](../../../viewer/app/ui/resident.js) использует ID. Сверяем имена стартовых жителей с точными городскими наборами имён и фамилий; duplicate_names — повторы полного имени сверх первого без учёта регистра. Сверяем карточки
 по обоим направлениям, а не предполагаем пол по имени. Это проверка JSON досье и
 чтение кода R6, не автоматизация всего рабочего стола.
 
@@ -109,8 +109,8 @@ python3 -B "$D/run.py" demo --seed 480002 --people 48 --days 90 --out my-review
   внутри тройки.
 
 ```sh
-python3 -B "$D/run.py" checks --regression
-python3 -B "$D/run.py" series --out replication
+python3 -B "$D/run.py" checks --regression --workers 2
+python3 -B "$D/run.py" series --workers 2 --out replication
 python3 -B "$D/review.py"
 # Необязательно: при установленном Python Playwright и Chromium
 python3 -B "$D/review.py" my-review/index.html
