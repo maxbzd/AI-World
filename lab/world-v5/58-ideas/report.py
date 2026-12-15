@@ -139,12 +139,14 @@ def blind(rows):
             selected.append(first)
     selected.extend(r for r in candidates if r not in selected and len(selected) < 12)
     cards, key = [], []
+    # Keep the numerical threshold, hide the name of the comparison arm.
+    blind_rule = FALSIFY.replace("против очереди", "против скрытого эталона")
     for r in selected:
         for arm in "ABC":
             q, p = r["arms"][arm]["plan"]
             need = r["a"]["need"]
             tag = digest(["blind", ident(r), arm])[:12]
-            cards.append((tag, need, TOPICS[need][1], f"{ORDER[q]}; {PICK[p]}.", FALSIFY))
+            cards.append((tag, need, TOPICS[need][1], f"{ORDER[q]}; {PICK[p]}.", blind_rule))
             key.append((tag, ident(r), arm))
     check(len({c[0] for c in cards}) == len(cards), "blind ID collision")
     header = "ID\tПотребность\tРесурс 6×6\tПравило\tКритерий\tНеобычно\tПроверяемо\tПолезно\tВозражение"

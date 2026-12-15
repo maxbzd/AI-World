@@ -189,6 +189,8 @@ class Evaluation(unittest.TestCase):
         sample["arms"] = {a: dict(plan=ideas.BASELINE, legal=True, outcome="SECRET") for a in "ABC"}
         packet, key = report.blind([sample])
         self.assertNotIn("SECRET", packet)
+        self.assertNotIn("против очереди", packet)
+        self.assertIn("3 дополнительных пар против скрытого эталона", packet)
         self.assertNotIn("58000", packet)
         self.assertNotIn("SECRET", key)
         self.assertEqual(len(key.splitlines()), 3)
