@@ -2,6 +2,7 @@
 
 pub mod adapter;
 mod events_db;
+mod overview;
 
 use adapter::{Paths, RunError, RunSpec};
 use axum::{
@@ -301,7 +302,12 @@ struct NewsQuery {
 
 async fn api_news(State(s): State<AppState>, Query(q): Query<NewsQuery>) -> Result<Json<Value>, ApiError> {
     let (limit, min) = (q.limit.unwrap_or(60).clamp(1, 500), q.min.unwrap_or(1));
-    Ok(Json(s.query(Box::new(move |sim| adapter::news(sim, limit, min).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e)))).await?))
+    let world_id = s.world_id.clone();
+    Ok(Json(s.query(Box::new(move |sim| {
+        let mut feed = adapter::news(sim, limit, min).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        feed["overview"] = overview::read(&sim.world, world_id.as_deref());
+        Ok(feed)
+    })).await?))
 }
 
 async fn decision_limit(State(s): State<AppState>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
