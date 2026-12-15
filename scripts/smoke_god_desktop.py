@@ -46,12 +46,20 @@ async def test(pw, base, chromium):
     await expect(p.locator('#gf-name')).to_have_value(old['name'])
     await p.locator('#gf-name').fill('Лада Самойлова')
     await p.locator('#gd-go').click()
-    await p.locator('[data-confirm]').click()
-    await expect(p.locator('.gw-back')).to_have_count(0)
+    async with p.expect_response(
+            lambda r: r.url == base + endpoint and r.request.post_data_json.get('apply') is True,
+            timeout=60000) as pending:
+        await p.locator('[data-confirm]').click()
+    written = await pending.value
+    assert written.status == 200, (written.status, await written.text())
+    confirmation = await written.json()
+    assert confirmation['ok'] and confirmation['targets'] == [2]
+    await expect(p.locator('.gw-back')).to_have_count(0, timeout=20000)
     assert (await (await api.get('/api/resident/2')).json())['name'] == 'Лада Самойлова'
     listing = await (await api.get('/app/api/worlds')).json()
     copies = [w for w in listing['worlds'] if w['id'] != wid]
     assert len(copies) == 1 and copies[0]['name'].startswith('До правки'), listing
+    assert confirmation['backup'] == copies[0]['id']
     await browser.close()
     for world, original in [(copies[0]['id'], True), (wid, False)]:
         assert (await api.post('/app/api/worlds/' + world + '/open', data={})).ok

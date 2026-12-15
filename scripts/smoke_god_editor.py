@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 from playwright.async_api import async_playwright, expect
@@ -33,6 +34,43 @@ async def case(browser, base, width, screens):
     async def resident(i):
         return await (await api.get(base + '/api/resident/' + str(i))).json()
 
+    salary_written = asyncio.Event()
+    release_salary = asyncio.Event()
+
+    async def confirm(*, double=False):
+        # A closed modal alone does not prove a successful commit. Check the
+        # matching write response first, then the post-write world refresh.
+        def is_write(reply):
+            req = reply.request
+            return (reply.url == base + ENDPOINT and req.method == 'POST'
+                    and req.post_data_json.get('apply') is True)
+
+        await l('[data-confirm]').wait_for()
+        started = time.monotonic()
+        async with p.expect_response(is_write, timeout=60000) as pending:
+            if double:
+                await l('[data-confirm]').evaluate('el=>{el.click();el.click()}')
+            else:
+                await l('[data-confirm]').click()
+                await asyncio.wait_for(salary_written.wait(), timeout=20)
+                try:
+                    await expect(l('[data-confirm]')).to_be_disabled()
+                    await expect(l('[data-cancel]')).to_be_disabled()
+                    await p.keyboard.press('Escape')
+                    await expect(l('.gw-review')).to_be_visible()
+                    assert (await resident(2))['work']['wage_uah'] == 43210.15
+                    # Only this reply is held; the write itself has completed.
+                    await asyncio.sleep(5.25)
+                finally:
+                    release_salary.set()
+        reply = await pending.value
+        assert reply.status == 200, (reply.status, await reply.text())
+        body = await reply.json()
+        assert body['ok'] and body['backup'] and body['targets'] == [2]
+        saved = time.monotonic()
+        await expect(l('.gw-back')).to_have_count(0, timeout=20000)
+        print(f'Confirmed {width}: HTTP {saved-started:.3f}s, UI {time.monotonic()-saved:.3f}s')
+
     d = await resident(2)
     no_job = d['work']['profession'] in ('unemployed', None, '')
     data = await post({'targets': [2]})
@@ -55,7 +93,12 @@ async def case(browser, base, width, screens):
         payload = route.request.post_data_json
         if payload.get('apply'):
             writes.append(payload)
-        if delay and payload == {'targets': [1]} and not first.is_set():
+        if payload.get('apply') and 'wage' in payload.get('changes', {}):
+            result = await route.fetch()
+            salary_written.set()
+            await release_salary.wait()
+            await route.fulfill(response=result)
+        elif delay and payload == {'targets': [1]} and not first.is_set():
             result = await route.fetch()
             first.set()
             await hold.wait()
@@ -156,9 +199,9 @@ async def case(browser, base, width, screens):
         await l('[data-section="Работа"]').click()
         await l('#gf-wage').fill('43210.15')
         await l('#gd-go').click()
+        await l('[data-confirm]').wait_for()
         await expect(l('.gw-review-warning')).to_have_count(0)
-        await l('[data-confirm]').click()
-        await expect(l('.gw-back')).to_have_count(0)
+        await confirm()
         assert len(writes) == 1 and writes[0]['changes'] == {'wage': 43210.15}
         writes.clear()
         updated = await resident(2)
@@ -184,8 +227,7 @@ async def case(browser, base, width, screens):
         await expect(l('#gf-name')).to_have_value(new_name)
         await l('#gd-go').click()
         await l('[data-confirm]').wait_for()
-    await l('[data-confirm]').evaluate('el=>{el.click();el.click()}')
-    await expect(l('.gw-back')).to_have_count(0)
+    await confirm(double=True)
     assert len(writes) == (2 if delay else 1), writes
     assert writes[-1]['changes'] == {'name': new_name}
     after = await resident(2)
