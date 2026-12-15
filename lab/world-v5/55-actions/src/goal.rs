@@ -130,6 +130,36 @@ impl Goal {
         }
         out
     }
+    /// Explain exactly what the runner will count, including the difference
+    /// between a learning session and the user's hoped-for skill gain.
+    pub fn contract(&self) -> serde_json::Value {
+        let mut doc = serde_json::json!(self);
+        let mut criteria = serde_json::Map::new();
+        for tag in self.needs() {
+            let condition = match tag.as_str() {
+                "impossible" => "Невыполнимо по этим условиям; уточните цель",
+                "joint" => {
+                    "Согласие приглашённого и по 120 минут работы обоих в одном завершённом черновике"
+                }
+                "meet" => "В назначенный срок пришли оба; для общего дела нужен этот же соавтор",
+                "fee" => "Один перевод соавтору после черновика, обе суммы по 1500 коп.",
+                "post" => "Запись анонса по теме после остальных условий; отклик не гарантирован",
+                "prototype" => "Успешная проба своей карточки до стадии Prototype",
+                "camera" | "headphones" | "smartphone" => {
+                    "Получена вещь, списана ровно цена из квитанции"
+                }
+                "sleep" | "relax" | "exercise" => "Состоялось занятие заявленной длительности",
+                _ => "Штатная сессия практики на 90 минут, без обещания роста навыка",
+            };
+            criteria.insert(tag, condition.into());
+        }
+        doc["criteria"] = criteria.into();
+        doc["owner"] = 1.into();
+        if self.joint {
+            doc["candidates"] = serde_json::json!(crate::engine::CONTACTS);
+        }
+        doc
+    }
     pub fn announcement(&self) -> String {
         format!(
             "Тема: «{}». {}",

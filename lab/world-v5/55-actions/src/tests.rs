@@ -376,3 +376,18 @@ fn three_payment_types_three_crash_boundaries() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn equal_submission_cap_preserves_clock_and_autonomous_response() -> Result<()> {
+    let r = result(&Config {
+        limit: 1,
+        ..config(RIVER, 55101)
+    })?;
+    assert_eq!(r.ledger.slots, WEEKS);
+    assert_eq!(r.ledger.attempts, 1);
+    assert_eq!(r.ledger.paid, 0);
+    assert_eq!(r.completion, "none");
+    let d = r.ledger.draft.unwrap();
+    assert!(d.consent && d.guest && !d.owner);
+    Ok(())
+}

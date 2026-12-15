@@ -29,6 +29,7 @@ struct Config {
     cash: u32,
     compete: bool,
     cancel: Option<i64>,
+    limit: usize,
 }
 impl Config {
     fn new(text: &str, seed: u64) -> Self {
@@ -39,6 +40,7 @@ impl Config {
             cash: 60000,
             compete: false,
             cancel: None,
+            limit: WEEKS as usize,
         }
     }
 }
@@ -141,8 +143,14 @@ impl Progress {
         s.run_until(t.plus_minutes(-1))?;
         let e = evidence::read(g, &s.store.load_events()?, &s.world, self.cfg.spend)?;
         ensure!(e.slots == week - 1);
-        let planner::Decision(choice, reason) =
-            planner::next(self.mode, &self.cfg, g, &e, &s.world, t, &mut self.plan);
+        // Secondary matched-attempt check only. At the ordinary ten-turn
+        // limit this guard cannot bind before the horizon. Do not suppress
+        // meetings, incoming work or paydays when the owner must stand down.
+        let planner::Decision(choice, reason) = if e.attempts >= self.cfg.limit {
+            planner::Decision(None, "Достигнут предел попыток".into())
+        } else {
+            planner::next(self.mode, &self.cfg, g, &e, &s.world, t, &mut self.plan)
+        };
         let district = s.world.residents[&1].district.clone();
         self.pending = Some(Trace {
             week,
@@ -242,9 +250,22 @@ fn compare(cfg: &Config) -> Result<Vec<Report>> {
     );
     Ok(out)
 }
+const HELP: &str = r#"action-lab "Летопись района: встреча у парка; общий черновик; практика музыка; гонорар; анонс" --spend
+Другие примеры: "Отдохнуть", "Проба: урок рисования", "Витраж: практика рисунок; купить камеру".
+--seed N       Начальный мир (по умолчанию 55001).
+--cash N       Начальная касса в игровых гривнах (60000).
+--spend        Разрешить прямые игровые расходы на шаги. Не влияет на бытовой фон.
+--compete      Другая пара сначала пытается договориться о встрече.
+--cancel 1..10 Отменить дальнейшие шаги в начале указанной недели.
+--limit 0..10  Ограничить число отправленных команд (10); календарь идёт 70 дней.
+Выход: JSON [параметры, условия, результаты A/B/C]. Это не создание медиафайлов."#;
 fn main() -> Result<()> {
     let mut args = env::args().skip(1);
     let text = args.next().context("Нужен текст цели")?;
+    if matches!(text.as_str(), "-h" | "--help") {
+        println!("{HELP}");
+        return Ok(());
+    }
     let mut cfg = Config::new(&text, 55001);
     while let Some(flag) = args.next() {
         match flag.as_str() {
@@ -252,6 +273,11 @@ fn main() -> Result<()> {
             "--compete" => cfg.compete = true,
             "--seed" => cfg.seed = args.next().context("seed")?.parse()?,
             "--cash" => cfg.cash = args.next().context("cash")?.parse()?,
+            "--limit" => {
+                let n = args.next().context("limit")?.parse()?;
+                ensure!(n <= WEEKS as usize);
+                cfg.limit = n;
+            }
             "--cancel" => {
                 let n = args.next().context("week")?.parse()?;
                 ensure!((1..=WEEKS).contains(&n));
@@ -263,7 +289,7 @@ fn main() -> Result<()> {
     let runs = compare(&cfg)?;
     println!(
         "{}",
-        serde_json::to_string_pretty(&(cfg.clone(), Goal::read(&cfg.text), runs))?
+        serde_json::to_string_pretty(&(&cfg, Goal::read(&cfg.text).contract(), &runs))?
     );
     Ok(())
 }

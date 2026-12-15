@@ -214,7 +214,7 @@ def inspect(text, req, row):
 
 
 def study(binary, sample):
-    if sample == "control":
+    if sample in ("control", "matched"):
         contents = (ROOT / "holdout.tsv").read_bytes().replace(b"\r\n", b"\n")
         assert hashlib.sha256(contents).hexdigest() == CONTROL
         goals = [line.split("\t") for line in contents.decode().splitlines()]
@@ -222,6 +222,14 @@ def study(binary, sample):
         start = 555001
     else:
         goals, start = DEV, 55101
+    limits = {}
+    if sample == "matched":
+        # Secondary, post-hoc sensitivity check, not the primary selection rule.
+        rows = (ROOT / "control.tsv").read_text(encoding="utf8").splitlines()
+        for rec in csv.DictReader(rows, delimiter="\t"):
+            seed = int(rec["seed"])
+            limits[seed] = min(limits.get(seed, 10), int(rec["attempts"]))
+        assert set(limits) == set(range(start, start + len(goals)))
     out = io.StringIO()
     table = csv.writer(out, delimiter="\t", lineterminator="\n")
     table.writerow("seed group mode status attempts owner failed peer paid background "
@@ -231,6 +239,8 @@ def study(binary, sample):
         seed = start + i
         req = set(tags.split(","))
         cmd = [binary, text, "--seed", str(seed), "--spend"]
+        if limits:
+            cmd.extend(["--limit", str(limits[seed])])
         if i % 3 == 1:
             cmd.append("--compete")
         cfg, _, results = json.loads(subprocess.check_output(cmd, cwd=ROOT))
@@ -240,6 +250,8 @@ def study(binary, sample):
         for row in results:
             try:
                 fields = inspect(text, req, row)
+                if limits:
+                    assert row["ledger"]["attempts"] == limits[seed]
             except Exception:
                 print("Check failed", seed, row["mode"], file=sys.stderr)
                 raise
@@ -253,7 +265,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Verification requires assertions; run without -O")
     parser = argparse.ArgumentParser()
-    parser.add_argument("sample", choices=["dev", "control"])
+    parser.add_argument("sample", choices=["dev", "control", "matched"])
     parser.add_argument("--verify", action="store_true", help="compare against committed table")
     args = parser.parse_args()
     report = study(cargo(), args.sample)
