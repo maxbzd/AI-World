@@ -1,11 +1,11 @@
 """Synthetic paired markets. Demand, consent, practice and outcomes are lab-only."""
 from collections import Counter
-from itertools import pairwise
 from dataclasses import dataclass, field, replace
 from hashlib import blake2b
 
+from evidence import Evidence, Expected, Observed, RunKey, validates
 from ledger import DAY, Book, replay, require
-from practice import (LESSON_COST, Lesson, Method, Proof, Work, Worker,
+from practice import (LESSON_COST, Lesson, Method, Work, Worker,
                       profile, scheduled)
 
 DAYS = 28
@@ -34,9 +34,7 @@ class Request:
 
     def accepts(self, output, marks, operations):
         """Buyer checks completeness, operation coverage and order, not a caption."""
-        return (output == self.work.result and operations == self.work.operations
-                and bool(marks) and Counter(marks) == Counter(self.samples)
-                and all(a <= b for a, b in pairwise(marks)))
+        return validates(self.work, self.samples, output, marks, operations)
 
     def choose(self, quotes, cash):
         if not self.willing or self.offer > self.limit or cash < self.offer * 100:
@@ -53,14 +51,20 @@ class Market:
     seed: int
     method: Method
     people: dict
+    target: Work | None = None
+    access: bool = True
+    pricing: str = "history"
     book: Book = field(default_factory=lambda: Book(INITIAL))
     journal: list = field(default_factory=list)
-    proofs: dict = field(default_factory=dict)
+    evidence: Evidence = field(init=False)
     families: dict = field(default_factory=dict)  # evaluation only
     decisions: list = field(default_factory=list)
     lesson: Lesson | None = None
     teaching_time: Counter = field(default_factory=Counter)
     other: Counter = field(default_factory=Counter)
+
+    def __post_init__(self):
+        self.evidence = Evidence(RunKey(self.seed, self.target, self.method, self.access, self.pricing))
 
     def emit(self, actor, op, day, **fields):
         effects = []
@@ -85,24 +89,27 @@ class Market:
                 + self.other[who, day])
 
     def history(self, who, work, day):
-        return profile(self.book, self.proofs, who, work, self.method, day, len(self.journal))
+        return profile(self.book, self.evidence.paid_work, who, work,
+                       self.method, day, len(self.journal))
 
-    def teach(self, day, access, wants):
-        if self.lesson or day >= EXIT or not access:
+    def teach(self, day, wants):
+        if self.lesson or day >= EXIT or not self.access:
             return
         # Public portfolio of the first resident. Only a real observed example
         # can anchor a lesson; the learner never sees a future request.
         portfolio = []
         for p in self.book.paid:
-            proof = self.proofs.get(p.contract.delivery)
-            if p.contract.worker == TEACHER and proof and proof.identifies(p):
-                h = self.history(TEACHER, proof.requested, day)
+            if p.contract.worker != TEACHER:
+                continue
+            observed = self.evidence.paid_work(p)
+            if observed is not None:
+                h = self.history(TEACHER, observed, day)
                 if h.stable and p.seq in h.sources:
                     portfolio.append((len(h.sources), p.seq, h))
         for _, _, source in sorted(portfolio, reverse=True):
             self.lesson = self.people[STUDENT].study(
                 day, self.busy(STUDENT, day), source, len(self.journal),
-                access=access, wants=wants,
+                access=self.access, wants=wants,
             )
             if self.lesson:
                 self.teaching_time[STUDENT, day] += LESSON_COST
@@ -116,7 +123,7 @@ class Market:
                 continue
             worker = self.people[who]
             h = history[who] = self.history(who, req.work, day)
-            bid = worker.bid(day, self.busy(who, day), h, self.lesson)
+            bid = worker.bid(day, self.busy(who, day), h, self.lesson, pricing=self.pricing)
             if bid is not None:
                 # Buyer-specific cost of inconvenience; excludes unknown contacts.
                 distance = draw(self.seed, day, f"distance:{who}", 60)
@@ -133,7 +140,9 @@ class Market:
         record.update(worker=w, deal=key, sources=history[w].sources,
                       stable=history[w].stable, bid=bid)
         # One request per day. No open contracts carried over between rounds.
-        self.emit(b, "offer", day, to=w, brief=req.work.need, fee=req.offer, days=2)
+        offered = self.emit(b, "offer", day, to=w, brief=req.work.need, fee=req.offer, days=2)
+        self.evidence.expect(Expected(self.evidence.scope, key, offered, b, w,
+                                      req.work, req.samples))
         if bid > req.offer:
             self.emit(w, "counter", day, deal=key, fee=bid, days=2)
             if not req.agrees(bid, self.book.cash[b]):
@@ -159,10 +168,10 @@ class Market:
                 # External inspection is a simulated observation, not inferred
                 # from the brief or submission. Some receipts lack telemetry.
                 if draw(self.seed, day, "sensor") >= 5:
-                    self.proofs[delivery] = Proof(
-                        key, w, delivery, day * DAY, req.work,
-                        steps, output,
-                    )
+                    self.evidence.observe(Observed(
+                        self.evidence.scope, key, w, delivery, day * DAY,
+                        len(self.journal), output, steps, marks,
+                    ))
                 payment = self.emit(b, "pay", day, deal=key)
                 record.update(result="paid", delivery=delivery, pay=payment)
                 return
@@ -192,7 +201,8 @@ class Market:
                         "double use of minutes")
 
 
-def run(seed, target, method=Method(), *, access=True, rename=False, order=WORKERS):
+def run(seed, target, method=Method(), *, access=True, rename=False, order=WORKERS,
+        pricing="history"):
     # Different work can have exactly the same title and result as the target.
     alias = "مُرمّم الصوت" if rename else "Мастер"
     extra = "editing"
@@ -202,7 +212,7 @@ def run(seed, target, method=Method(), *, access=True, rename=False, order=WORKE
                         "part_time", 115, may_work=draw(seed, 0, "right") >= 5),
         PEER: Worker(3, alias, target.skills | {extra}, "shifts", 145),
     }
-    market = Market(seed, method, people)
+    market = Market(seed, method, people, target=target, access=access, pricing=pricing)
     wants = draw(seed, 0, "wants") >= 12
     demand = 42 + draw(seed, 0, "mix", 45)
     collapse = draw(seed, 0, "collapse") < 12
@@ -210,7 +220,7 @@ def run(seed, target, method=Method(), *, access=True, rename=False, order=WORKE
         for worker in WORKERS:
             slack = 720 - scheduled(people[worker].schedule, day)
             market.other[worker, day] = draw(seed, day, f"busy:{worker}", slack + 1)
-        market.teach(day, access, wants)
+        market.teach(day, wants)
         mix = draw(seed, day, "family")
         if mix < demand and not (collapse and day >= EXIT):
             family = "target"

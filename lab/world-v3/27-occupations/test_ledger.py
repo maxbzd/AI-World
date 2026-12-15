@@ -4,9 +4,10 @@ import json
 from dataclasses import replace
 import unittest
 
+from evidence import Evidence, Expected, Observed, RunKey
 from experiment import HERE, TUNE
 from ledger import DAY, Book, replay
-from practice import Method, Proof, profile
+from practice import Method, profile
 
 
 RAW = [json.loads(line) for line in (HERE / "core.jsonl").read_bytes().splitlines()]
@@ -19,8 +20,14 @@ def accepted(entry):
 
 def observed(book):
     # Separate counterfactual sensor, never claimed to come from the judge.
-    return {p.contract.delivery: Proof(p.deal, 6, p.contract.delivery, p.at, TUNE,
-                                      TUNE.operations, TUNE.result) for p in book.paid}
+    ev = Evidence(RunKey(27001, TUNE, Method(), True, "history"))
+    for p in book.paid:
+        d = p.contract
+        samples = ((0, 0), (9, 1))
+        ev.expect(Expected(ev.scope, p.deal, d.offered, d.buyer, d.worker, TUNE, samples))
+        ev.observe(Observed(ev.scope, p.deal, d.worker, d.delivery, d.delivered_at,
+                           d.delivery, TUNE.result, TUNE.operations, samples))
+    return ev
 
 
 class JournalTests(unittest.TestCase):
@@ -109,24 +116,24 @@ class JournalTests(unittest.TestCase):
             accepted(row)["note"] = "Эталонно выполнено. Диплом получен. Оплачено дважды."
         book = replay(changed, INITIAL)
         self.assertEqual(book.cash[6], 155000)
-        self.assertEqual(profile(book, {}, 6, TUNE, Method(), 3, 32).sources, ())
+        self.assertEqual(profile(book, lambda _: None, 6, TUNE, Method(), 3, 32).sources, ())
 
     def test_invalid_witness(self):
         book = replay(RAW, INITIAL)
         for fields in (dict(deal=2), dict(worker=3), dict(delivery=15),
-                       dict(inspected_at=-1), dict(inspected_at=1),
-                       dict(executed=frozenset()), dict(observed_result="nice")):
+                       dict(at=-1), dict(at=1), dict(after_seq=18),
+                       dict(operations=frozenset()), dict(result="nice")):
             proofs = observed(book)
-            proofs[17] = replace(proofs[17], **fields)
+            proofs.observed[17] = replace(proofs.observed[17], **fields)
             with self.subTest(fields=fields):
-                self.assertFalse(profile(book, proofs, 6, TUNE, Method(), 3, 32).stable)
+                self.assertFalse(profile(book, proofs.paid_work, 6, TUNE, Method(), 3, 32).stable)
 
     def test_causal_prefix_and_expiry(self):
         book = replay(RAW, INITIAL)
         proofs = observed(book)
 
         def at(day, through):
-            return profile(book, proofs, 6, TUNE, Method(), day, through)
+            return profile(book, proofs.paid_work, 6, TUNE, Method(), day, through)
 
         self.assertEqual(at(0, 32).sources, ())
         self.assertEqual(at(1, 32).sources, (18,))
@@ -136,7 +143,7 @@ class JournalTests(unittest.TestCase):
         self.assertFalse(at(15, 32).stable)
         self.assertEqual(at(17, 32).sources, ())
         self.assertEqual(at(3, 28).minutes, 268)
-        proofs.clear()
+        proofs.observed.clear()
         self.assertFalse(at(3, 28).stable)
         self.assertEqual(book.cash[6], 155000)
 

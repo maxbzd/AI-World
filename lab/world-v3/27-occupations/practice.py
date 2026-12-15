@@ -25,26 +25,6 @@ class Work:
 
 
 @dataclass(frozen=True)
-class Proof:
-    """Side observation, bound to one inspected delivery, not to its text."""
-    deal: int
-    worker: int
-    delivery: int
-    inspected_at: int
-    requested: Work
-    executed: frozenset[str]
-    observed_result: str
-
-    def identifies(self, p: Payment):
-        c = p.contract
-        return (self.deal == p.deal and self.worker == c.worker
-                and self.delivery == c.delivery and c.delivered_at is not None
-                and c.delivered_at <= self.inspected_at <= p.at
-                and self.executed == self.requested.operations
-                and self.observed_result == self.requested.result)
-
-
-@dataclass(frozen=True)
 class Method:
     variant: str = "B"
     threshold: int = 6
@@ -71,6 +51,13 @@ class Profile:
     stable: bool
 
     @property
+    def status(self):
+        """Qualitative support for a query, not a calibrated probability."""
+        if self.stable:
+            return "recurrent"
+        return "tentative" if self.records else "unsupported"
+
+    @property
     def sources(self):
         return tuple(p.seq for p in self.records)
 
@@ -88,14 +75,14 @@ def distinct_demand(records, minimum):
             and len({p.at // DAY for p in records}) >= minimum)
 
 
-def profile(book, proofs, worker, work, method, day, through):
+def profile(book, paid_work, worker, work, method, day, through):
     """Only previous calendar days; use the prefix available when making a choice."""
     rows = []
     for p in book.paid:
         if p.seq > through or p.contract.worker != worker or not 0 < day - p.at // DAY <= WINDOW:
             continue
-        proof = proofs.get(p.contract.delivery)
-        if proof and proof.identifies(p) and method.matches(work, proof.requested):
+        observed = paid_work(p)
+        if observed is not None and method.matches(work, observed):
             rows.append(p)
     return Profile(worker, work, tuple(rows), distinct_demand(rows, method.days))
 
@@ -131,7 +118,8 @@ class Worker:
         # Lab envelope after rest. A day has only one budget, even for two side jobs.
         return max(0, 720 - scheduled(self.schedule, day) - busy)
 
-    def bid(self, day, busy, history, lesson=None):
+    def bid(self, day, busy, history, lesson=None, *, pricing="history"):
+        require(pricing in {"history", "floor"}, "unknown pricing rule")
         work = history.work
         if (history.worker != self.id or not self.adult or not self.may_work
                 or self.degree < work.degree or self.available(day, busy) < ORDER_RESERVE):
@@ -143,7 +131,7 @@ class Worker:
             if (taught.operations, taught.skills, taught.need) != (
                     work.operations, work.skills, work.need):
                 return None
-        if history.stable:
+        if history.stable and pricing == "history":
             return max(self.floor, history.usual_fee) + 10
         return self.floor
 

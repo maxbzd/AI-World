@@ -29,6 +29,7 @@ class Deal:
     fee: int
     days: int
     due: int
+    offered: int
     offers: int = 1
     phase: str = "offered"
     accepted: int | None = None
@@ -101,7 +102,7 @@ class Book:
                         "open contract limit")
             require(all({d.worker, d.buyer} != {who, other} for d in active),
                     "second open contract for this pair")
-            deal = Deal(who, other, who, fee, days, at + 14 * DAY)
+            deal = Deal(who, other, who, fee, days, at + 14 * DAY, offered=seq)
         else:
             key = number(p["deal"])
             d = self.deals.get(key)

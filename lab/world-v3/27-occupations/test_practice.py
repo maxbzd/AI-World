@@ -1,9 +1,10 @@
 from dataclasses import replace
 import unittest
 
+from evidence import Expected, Observed
 from experiment import TUNE, count, signature, study, summarize
 from ledger import DAY, replay
-from practice import (LESSON_COST, ORDER_RESERVE, Method, Proof, Worker, distinct_demand,
+from practice import (LESSON_COST, ORDER_RESERVE, Method, Worker, distinct_demand,
                       profile, scheduled)
 from test_ledger import INITIAL, RAW, observed
 from worlds import DAYS, EXIT, STUDENT, TEACHER, Market, Request, run
@@ -13,7 +14,7 @@ class PracticeTests(unittest.TestCase):
     def setUp(self):
         self.book = replay(RAW, INITIAL)
         self.proofs = observed(self.book)
-        self.h = profile(self.book, self.proofs, 6, TUNE, Method(), 3, 32)
+        self.h = profile(self.book, self.proofs.paid_work, 6, TUNE, Method(), 3, 32)
         self.worker = Worker(6, "夜の街", TUNE.skills, "freelance", 100)
         self.learner = Worker(7, "夜の街", frozenset({"navigation"}), "part_time", 100)
         self.req = Request(11, TUNE, 130, 150, True, ((3, 1), (1, 2), (1, 3)))
@@ -23,7 +24,7 @@ class PracticeTests(unittest.TestCase):
         self.assertEqual(same_job.bid(3, 0, self.h), self.worker.bid(3, 0, self.h))
         unknown_job = replace(TUNE, need="other", operations=frozenset({"mend"}),
                               skills=frozenset({"repair"}))
-        h = profile(self.book, self.proofs, 6, unknown_job, Method(), 3, 32)
+        h = profile(self.book, self.proofs.paid_work, 6, unknown_job, Method(), 3, 32)
         self.assertFalse(h.stable)
         self.assertIsNone(self.worker.bid(3, 0, h))
         self.assertTrue(Method("A").matches(TUNE, unknown_job))  # deliberate false merge
@@ -43,7 +44,7 @@ class PracticeTests(unittest.TestCase):
 
     def test_bid_threshold_and_independent_refusal(self):
         self.assertEqual(self.worker.bid(3, 0, self.h), 160)
-        h = profile(self.book, self.proofs, 6, TUNE, Method("C"), 3, 32)
+        h = profile(self.book, self.proofs.paid_work, 6, TUNE, Method("C"), 3, 32)
         self.assertEqual(self.worker.bid(3, 0, h), 100)
         self.assertTrue(self.req.agrees(150, 15000))
         self.assertFalse(self.req.agrees(150, 14999))
@@ -73,7 +74,7 @@ class PracticeTests(unittest.TestCase):
 
     def test_training_is_not_experience_diploma_or_blanket_licence(self):
         lesson = self.learner.study(3, 0, self.h, 32, access=True, wants=True)
-        h = profile(self.book, self.proofs, 7, TUNE, Method(), 4, 32)
+        h = profile(self.book, self.proofs.paid_work, 7, TUNE, Method(), 4, 32)
         self.assertFalse(h.stable)
         self.assertIsNone(self.learner.bid(4, 0, h))
         self.assertIsNone(self.learner.bid(3, 0, h, lesson))
@@ -152,7 +153,7 @@ class MarketTests(unittest.TestCase):
         prior = m.history(TEACHER, TUNE, EXIT)
         self.assertTrue(prior.stable)
         # A second, nonmatching practice in the same ledger is not pooled.
-        other = m.proofs[m.book.deals[5].delivery].requested
+        other = m.evidence.expected[5].work
         history = m.history(TEACHER, other, EXIT)
         self.assertNotEqual(history.sources, prior.sources)
         self.assertFalse(history.stable)
@@ -165,11 +166,14 @@ class MarketTests(unittest.TestCase):
         for day in (0, 1, 2, 17, 18, 19):
             buyer, work = 11 + day % 3, TUNE if day < 3 else alternate
             deal = len(m.book.deals) + 1
-            m.emit(buyer, "offer", day, to=3, brief=work.need, fee=140, days=1)
+            offered = m.emit(buyer, "offer", day, to=3, brief=work.need, fee=140, days=1)
+            samples = ((0, 0),)
+            scope = m.evidence.scope
+            m.evidence.expect(Expected(scope, deal, offered, buyer, 3, work, samples))
             m.emit(3, "accept", day, deal=deal)
             delivery = m.emit(3, "deliver", day, deal=deal, text=str(deal))
-            m.proofs[delivery] = Proof(deal, 3, delivery, day * DAY, work,
-                                       work.operations, work.result)
+            m.evidence.observe(Observed(scope, deal, 3, delivery, day * DAY, delivery,
+                                        work.result, work.operations, samples))
             m.emit(buyer, "pay", day, deal=deal)
         self.assertTrue(m.history(3, TUNE, 3).stable)
         self.assertFalse(m.history(3, alternate, 3).stable)
@@ -188,7 +192,7 @@ class MarketTests(unittest.TestCase):
     def test_contradicted_proof_counts_as_unknown(self):
         m = run(0, TUNE)
         base = count(m, TUNE)
-        m.proofs[4] = replace(m.proofs[4], worker=99)
+        m.evidence.observed[4] = replace(m.evidence.observed[4], worker=99)
         self.assertEqual(count(m, TUNE)["unknown"], base["unknown"] + 1)
         self.assertEqual(count(m, TUNE)["income"], base["income"])
 

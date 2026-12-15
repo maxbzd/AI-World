@@ -7,6 +7,7 @@ from math import sqrt
 from pathlib import Path
 from statistics import median
 
+from evidence import Verdict
 from ledger import DAY, require
 from practice import Method, Work, distinct_demand
 from worlds import DAYS, STUDENT, WORKERS, run
@@ -73,8 +74,7 @@ def count(market, target):
         metrics["return"] += d.buyer in buyers
         buyers.add(d.buyer)
         by_worker[d.worker] += 1
-        proof = market.proofs.get(d.delivery)
-        metrics["unknown"] += not proof or not proof.identifies(p)
+        metrics["unknown"] += market.evidence.paid_status(p) != Verdict.WITNESSED
     metrics["top"] = max(by_worker.values(), default=0)
 
     # Hidden families are read ONLY here, after decisions. Do not credit a
@@ -127,7 +127,7 @@ def summarize(rows):
 
 
 def signature(m):
-    return (m.decisions, m.journal, m.lesson, m.proofs, m.book.cash,
+    return (m.decisions, m.journal, m.lesson, m.evidence, m.book.cash,
             m.teaching_time, m.families, m.other)
 
 
@@ -164,7 +164,7 @@ def trace(seed, target):
     record["receipts"] = [
         {"pay": p.seq, "day": p.at // DAY, "deal": p.deal, "fee": p.contract.fee,
          "minutes": p.contract.minutes, "family_for_audit": m.families[p.deal],
-         "observed": p.contract.delivery in m.proofs}
+         "observed": m.evidence.paid_status(p) == Verdict.WITNESSED}
         for p in m.book.paid
     ]
     if m.lesson:
