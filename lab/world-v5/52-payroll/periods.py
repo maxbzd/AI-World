@@ -135,6 +135,29 @@ def check_book(trace):
     return actual
 
 
+def stable_dates(trace, actual):
+    """Catch whole omitted payments even where no first row started the roster check.
+
+    In the presence of a revision exactly at settlement, the sequence, not this
+    calendar cross-check, decides whether the employee was still on the rolls.
+    """
+    by_person = defaultdict(list)
+    for state in trace['changes']:
+        by_person[state['person']].append(state)
+    checked = 0
+    for tick in map(int, trace['prices']):
+        external = tick % DAY == 480
+        for person, history in by_person.items():
+            prior = next((x for x in reversed(history) if x['tick'] <= tick), None)
+            if not prior or prior['tick'] == tick or not prior['alive'] or not prior['base']:
+                continue
+            if external == (prior['payer'] is None):
+                require((person, 'main', prior['payer'], tick) in actual,
+                        f'missing receipt: {person} at {tick}')
+                checked += 1
+    return checked
+
+
 def summary(trace):
     actual = check_book(trace)
     projected = projections(trace)
@@ -144,8 +167,17 @@ def summary(trace):
     groups = defaultdict(set)
     for w in trace['wages']:
         groups[w['person'], w['at'][:7]].add(w['payer'])
-    result = dict(seed=trace['seed'], events=trace['events'], state=trace['digest'],
+    gaps = cash_gaps(trace)
+    result = dict(gaps=len(gaps),
+                  gap_external_to_firm=sum(x['previous'] is None and x['payer'] is not None for x in gaps),
+                  gap_firm_closed_before=sum(x['statement'] is not None and x['statement'] < x['seq']
+                                             for x in gaps),
+                  gap_pensioner=sum(x['title'] == 'pensioner' for x in gaps),
+                  gap_student=sum(x['title'] == 'student' for x in gaps),
+                  seed=trace['seed'], events=trace['events'], state=trace['digest'],
                   rows=len(actual), firms=len(trace['firms']), sha256=trace.get('sha256'),
+                  stable=stable_dates(trace, actual),
+                  zero_rows=sum(v == 0 for v in actual.values()),
                   firm_rows=sum(k[2] is not None for k in actual),
                   firm_net=sum(v for k, v in actual.items() if k[2] is not None),
                   two_sources=sum(len(x) > 1 for x in groups.values()),
@@ -168,3 +200,33 @@ def summary(trace):
         result[method + '_abs_delta'] = sum(abs(paired.get(k, 0) - amounts.get(k, 0))
                                             for k in amounts.keys() | paired.keys())
     return result
+
+
+def cash_gaps(trace):
+    """Exploratory diagnostic: no R6 payroll line despite a continuous positive rate.
+
+    Require a positive living state throughout the prior month and into day 5.
+    This is deliberately stricter than checking the two due-date snapshots.
+    It does not identify a period owed or distinguish pensions by itself.
+    """
+    by_person = defaultdict(list)
+    for state in trace['changes']:
+        by_person[state['person']].append(state)
+    gaps = []
+    for _, first, close in months(trace['days']):
+        fifth = close + 4 * DAY + 480
+        paid = {w['person'] for w in trace['wages'] if close <= w['tick'] <= fifth}
+        statements = {f['payer']: f['seq'] for f in trace['firms'] if f['tick'] == close}
+        for person, history in by_person.items():
+            if person in paid:
+                continue
+            initial = next((r for r in reversed(history) if r['tick'] <= first), None)
+            active = [r for r in history if first < r['tick'] <= fifth]
+            if not initial or not all(r['alive'] and r['base'] > 0 for r in [initial, *active]):
+                continue
+            old = next(r for r in reversed(history) if r['tick'] < close)
+            new = active[-1] if active else initial
+            gaps.append(dict(person=person, close=close, fifth=fifth, previous=old['payer'],
+                             old_seq=old['seq'], title=old['title'], payer=new['payer'],
+                             seq=new['seq'], statement=statements.get(new['payer'])))
+    return gaps

@@ -4,9 +4,11 @@ from pathlib import Path
 import shutil
 import subprocess
 import json
+import io
+import tarfile
 
 
-def staged(tmp):
+def staged(tmp, core=None):
     root = tmp / 'engine'
     root.mkdir()
     for name in ('Cargo.lock', 'Cargo.toml', 'providers.toml', 'lab/study-v1.json', 'lab/fixtures.json'):
@@ -15,6 +17,11 @@ def staged(tmp):
     for name in ('.cargo', 'core', 'server', 'app', 'lab/idea_diversity', 'lab/initiatives',
                  'data/world/kyiv-2019', 'data/world/cities', 'data/initiative-needs',
                  'data/initiative-needs-atlas', 'data/taxonomy'):
+        if name == 'core' and core:
+            archive = subprocess.check_output(['git', 'archive', core, 'core'], cwd=ROOT)
+            with tarfile.open(fileobj=io.BytesIO(archive)) as files:
+                files.extractall(root, filter='data')
+            continue
         shutil.copytree(ROOT / name, root / name, copy_function=shutil.copy,
                         ignore=shutil.ignore_patterns('target', '__pycache__'))
     for f in (ROOT / 'data/world').glob('*.toml'):

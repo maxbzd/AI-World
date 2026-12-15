@@ -2,7 +2,6 @@
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import sqlite3
 import tempfile
 from contextlib import closing
@@ -54,7 +53,8 @@ def corruption(original, guard):
         require(execute(guard, 'reopen', src)['digest'] == digest, 'legitimate pair rejected')
         red = []
         for name in ('repeat_payday', 'repeat_firm', 'missing_row', 'duplicate_row',
-                     'wrong_employee', 'negative', 'duplicate_payday_next_minute'):
+                     'wrong_employee', 'negative', 'duplicate_payday_next_minute',
+                     'replace_second_with_first', 'firm_negative', 'payday_without_employer_change'):
             db = Path(d) / f'{name}.db'
             with closing(sqlite3.connect(src)) as left, closing(sqlite3.connect(db)) as right:
                 left.backup(right)
@@ -70,6 +70,15 @@ def corruption(original, guard):
                     item = json.loads(payload)
                     if name == 'negative':
                         item['amount_minor'] = -1
+                    elif name == 'firm_negative':
+                        item['wages'][0][1] = -1
+                    elif name == 'replace_second_with_first':
+                        require(len(item['wages']) == 2, 'fixture')
+                        item['wages'][1] = item['wages'][0]
+                    elif name == 'payday_without_employer_change':
+                        # Worker 22 remains on company 1's rolls on 5 February.
+                        item['id'] = 22
+                        right.execute('UPDATE events SET subject=22 WHERE seq=?', (seq,))
                     elif name == 'missing_row':
                         item['wages'].pop()
                     elif name == 'duplicate_row':

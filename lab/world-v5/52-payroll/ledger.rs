@@ -63,7 +63,9 @@ pub fn audit(s: &Sim) -> Result<Value> {
         let mut payment = |id: u32, payer: Option<u32>, amount: i64| -> Result<()> {
             let r = &w.residents[&id];
             ensure!(
-                r.alive && r.employer == payer && r.wage_minor > 0,
+                r.alive
+                    && r.employer == payer
+                    && (r.wage_minor > 0 || (payer.is_some() && r.wage_minor == 0)),
                 "source {seq}"
             );
             let gross = r.wage_minor as f64 * infl;

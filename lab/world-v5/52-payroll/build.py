@@ -9,7 +9,7 @@ ROOT = HERE.parents[2]
 ENV = {k: v for k, v in os.environ.items() if not k.startswith('AIWORLD_')}
 
 
-def build(root, exe):
+def build(root, exe, source='probe.rs', cfg=None):
     out = subprocess.check_output([
         'cargo', 'build', '--release', '--locked', '-p', 'aiworld-core',
         '--lib', '--message-format=json-render-diagnostics'
@@ -23,7 +23,9 @@ def build(root, exe):
             if file.endswith('.rlib'):
                 libs[item['target']['name']] = file
         deps.update(item.get('linked_paths', []))
-    command = ['rustc', '--edition=2024', '-O', str(HERE / 'probe.rs'), '-o', str(exe)]
+    command = ['rustc', '--edition=2024', '-O', str(HERE / source), '-o', str(exe)]
+    if cfg:
+        command += ['--cfg', cfg]
     for path in sorted(deps):
         command += ['-L', path]
     for lib in ['aiworld_core', 'anyhow', 'serde_json']:
