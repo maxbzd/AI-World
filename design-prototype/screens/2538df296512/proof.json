@@ -1,0 +1,46 @@
+{
+  "play_py_git_blob": "512ffe3133845c8d0787631189cef13449d002f0",
+  "release": "Desktop R3",
+  "base_game_commit": "baf7050efa3c7a346de0c929912dfc392110dcfe",
+  "manifest": "integration/desktop-r3/SHA256SUMS.txt",
+  "manifest_sha256": "2538df296512896dc81a84712ac63b6a905acaed3e3863383dfd8477479e9f61",
+  "native_linux_sha256": "e56ccf9555927527a8b72fdbc6481e14d74948d23cd3ec83eba22a30c452b90d",
+  "browser": "Chromium 158.0.8127.0",
+  "profile": "mock",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "residents": 500,
+  "cities": 8,
+  "seed": 2052,
+  "before_day": "2019-01-01",
+  "after_day": "2019-01-02",
+  "served_and_staged": 61,
+  "api_start_count": 1,
+  "api_run_count": 1,
+  "start_sh_sha256": "84a2d72b69a03ebcf479a1ce427d3cc1056b1e218851235cec1e11a3160721f4",
+  "observed_motion_ms": {
+    "menu": 2332,
+    "world": 4466
+  },
+  "sha256": {
+    "scene.jpg": "bdd62d94e23658166874d89c1b0dc140937e40be4df7b244d9df272d6096d5d2",
+    "scene-day2.jpg": "61b4488e25a1c6a6781d19f615d4dc7651406e9cd83795a8b5568639e444f7b1",
+    "god.jpg": "416fc1b6144cf78ae6c74db664f345cb422f803c7324d00cc8a8b086ef1a310b",
+    "planet.jpg": "edc25c0dc331d311f2325f4a8093a786353b6dc0a4f67c6ebffe7f25a186343a",
+    "live.jpg": "c081dbf58eff651652e054f3df91f18b750e8b66b5925a158b4ff3354f22947e",
+    "people.jpg": "fe159df3c987d92c9047384537066455124c81eaa7f3b56175e4d617ff1c2f30",
+    "social.jpg": "bfddfe953be33f514dfa0cf8a5e2f6539a67f7d86fde84ab24f16062a00ba027",
+    "chats.jpg": "731bb715c3dad2298cc59accef5b0c5af8fe78cb41ebf92abe279555a240eebe",
+    "business.jpg": "b40a035a773010eec06c546baba04d524cefea6f34913643f5f688bfbc7c8c9f",
+    "rankings.jpg": "0d0cdc38febdc8673e74eb47a67f745f5f68fd3ca234ff1d7eedf7d14a0fa83a",
+    "stats.jpg": "e2531c20238f5ceefbace3b95bba516bc8d20a9c1a4735f039dfa73c520f03ce",
+    "exchange.jpg": "03135299d9cdf1290e2ee83bb39930845be1f255d84136c3d318c91f02ec3ce3",
+    "preferences.jpg": "3f38d10bcd5f438e816725fbaef60bf0aacf8f1a4bc1838a437ee9e84c5de5ed",
+    "menu.jpg": "4fc2e54e738a969d9f596289e93375cce1f398913e1364ed500f1414a6be58d6",
+    "studio.jpg": "92674e76cab2fca148205722948c558a82c4c30b60c6f6065a466323a5b180a5",
+    "globe.jpg": "578dbbf901de037b288749faa267ee435fc22e58a4fb3d773781285cac4efc3c",
+    "cities.jpg": "c054eaf93cb4be319129b6969ae874f03adb91813d23aa00be4d17a45ef2f8cf"
+  }
+}
