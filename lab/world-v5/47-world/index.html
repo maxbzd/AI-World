@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Развилка времени · AI World</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="lab.js"></script>
+<header>
+  <div class="rail wrap">
+    <strong>AI World <small>R6 · LAB 47</small></strong>
+    <button id="god" aria-controls="entrance" aria-expanded="true">✧ Режим Бога</button>
+  </div>
+  <nav class="wrap" id="entrance" aria-label="Макет перехода">
+    <button disabled>Человек</button><button disabled>Группа</button>
+    <button id="city">Город</button><button id="world" aria-pressed="true">Мир</button>
+    <small>Макет входа · открыты «Город» и «Мир»</small>
+  </nav>
+</header>
+<main class="wrap">
+ <div class="title">
+  <div><p class="tag">Лаборатория · 90 дней</p><h1>Развилка времени</h1></div>
+  <div class="archive"><label>Архив опытов <select id="archive"><option>Пока пусто</option></select></label>
+  <button id="open" disabled>Открыть</button></div>
+ </div>
+ <p id="notice" role="status" aria-live="polite"></p>
+ <div class="layout">
+  <div class="left">
+  <section id="setup" aria-label="Настройки">
+   <form>
+    <fieldset id="inputs">
+     <h2>Точка отсчёта</h2>
+     <div class="fields">
+      <label>Дата<input type="date" id="when" required min="2019-01-01" max="2019-04-01" value="2019-01-22"></label>
+      <label>Мир №<input id="seed" type="number" required min="0" max="4294967295" value="4701"></label>
+      <label>Жители<input id="size" type="number" required min="5" max="120" value="24"></label>
+     </div>
+     <p class="note">Создаётся новый мир. Игровые сохранения не открываются. Города старта задаёт R6.</p>
+     <h2>Законы истории Б</h2>
+     <div class="buttons">
+      <button type="button" id="storm">Кризис</button>
+      <button type="button" id="spring">Расцвет</button>
+      <button type="button" id="clear">Без перемен</button>
+     </div>
+     <div id="rules"></div>
+     <button type="button" id="add">＋ Добавить закон</button>
+     <p class="note">До шести законов. «Стоп» — последний день действия, 0 выключает закон. Для всего мира оставьте города пустыми.</p>
+     <button id="go" class="primary">Запустить две истории</button>
+    </fieldset>
+    <button type="button" id="cancel" hidden>Остановить расчёт</button>
+   </form>
+  </section>
+  <section id="trend" hidden>
+    <p class="tag">А и Б · четыре среза</p>
+    <h2>Где разошлись пути?</h2>
+    <label>Показатель<select id="measure">
+      <option value="access">Охват услуг</option><option value="jobs">Жители с окладом</option>
+      <option value="pairs">Пары</option><option value="uses">Применения идей</option>
+      <option value="cash">Наличные · ₴</option><option value="energy">Средняя энергия</option>
+    </select></label>
+    <svg id="plot" viewBox="0 0 310 158" role="img" aria-label="Сравнение А и Б"></svg>
+    <div id="gap"></div>
+    <small>Показаны только четыре даты; интервалы на рисунке условны. Линии не предсказывают промежуточные значения.</small>
+  </section>
+  </div>
+  <div class="right">
+   <section id="forecast">
+    <h2>До запуска <small>изменятся правила, не решения людей</small></h2>
+    <div id="preview"></div>
+    <details id="projection">
+     <summary>Как сработают наложения</summary>
+     <div class="fields">
+      <label>Город<select id="from"></select></label>
+      <label>Маршрут до<select id="to"></select></label>
+      <label>День<input id="day" type="number" required min="1" max="90" value="2"></label>
+     </div>
+     <output id="effect" aria-live="polite"></output>
+     <p class="note">Ритм действует на жителей по месту жительства. Поправка к тарифу и времени относится только к указанным в R6 маршрутам. Аренда меняет расчёт при очередном платеже, не снимает деньги ежедневно.</p>
+    </details>
+    <p class="note">При пересечении поправки складываются с пределом: аренда −80…+80%, маршруты −80…+300%, энергия −12…+12 за импульс. Путь между двумя выбранными городами учитывается один раз на закон.</p>
+   </section>
+   <section id="empty">
+    <svg viewBox="0 0 580 116" role="img" aria-label="Путь от одного снимка к двум независимым историям">
+     <g fill="none" stroke-width="2">
+      <path d="M24 58H160C237 58 222 20 300 20H554" stroke="#9dcaf9"/>
+      <path d="M160 58C237 58 222 96 300 96H554" stroke="#ffcc79"/>
+      <path d="M314 25v66 M394 25v66 M474 25v66 M554 25v66" stroke="#48405b" stroke-dasharray="3 4"/>
+     </g>
+     <g fill="#fff5e7"><circle cx="24" cy="58" r="5"/><circle cx="160" cy="58" r="5"/></g>
+     <g fill="#9dcaf9"><circle cx="314" cy="20" r="4"/><circle cx="394" cy="20" r="4"/><circle cx="474" cy="20" r="4"/><circle cx="554" cy="20" r="4"/></g>
+     <g fill="#ffcc79"><circle cx="314" cy="96" r="4"/><circle cx="394" cy="96" r="4"/><circle cx="474" cy="96" r="4"/><circle cx="554" cy="96" r="4"/></g>
+     <g fill="#d7cede" text-anchor="middle"><text x="90" y="42">Снимок</text><text x="196" y="23">А</text><text x="196" y="103">Б</text><text x="342" y="64">+1</text><text x="423" y="64">+7</text><text x="506" y="64">+30</text><text x="554" y="64" text-anchor="end">90</text></g>
+    </svg>
+    <h2>Что станет с людьми?</h2>
+    <p><b class="a">А · обычный ход событий.</b> Повторяем его после перезапуска. Сверяем деньги, обязательства, состояние и журнал.</p>
+    <p><b class="b">Б · тот же мир с новыми правилами.</b> Если контроль А/А прошёл, здесь появятся срезы на 1, 7, 30 и 90-й дни и три истории с записями из журналов.</p>
+    <p class="note">Офлайн · решения MockMind. Законы не гарантируют результат. Отмена и сбой не затрагивают архив.</p>
+   </section>
+   <section id="results" hidden tabindex="-1">
+    <p class="tag" id="caption"></p>
+    <h2 id="date"></h2>
+    <details><summary>Условия этой пары и проверка А/А</summary><div id="proof"></div><button id="reuse">Вернуть эти условия в редактор</button></details>
+    <div class="tools">
+     <div class="buttons" id="days"></div>
+     <div class="buttons"><button id="play">▷ Смотреть</button>
+      <select id="speed" aria-label="Темп просмотра"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+     </div>
+    </div>
+    <small>Темп переключает срезы. Он не ускоряет календарь и не начисляет деньги.</small>
+    <div class="buttons" id="lanes"></div>
+    <div id="numbers"></div>
+    <details><summary>Что измеряется</summary>
+     <p class="note">Занятые — живые с ненулевым окладом. Услуги — открытые фирмы с товарами; охват — жители в их городах, не факт покупки. Привычки — занятия за последнюю подведённую неделю. Пары — связи партнёров. Применения — сумма пользователей разработок, человек может использовать несколько идей.</p>
+    </details>
+    <h2>Три судьбы</h2>
+    <small>Сначала взрослые. Выбраны по разнице в наличных к 90-му дню, затем в энергии. Под суммой — крупнейшее изменение наличных от личного действия к выбранной дате. Это пример, не объяснение.</small>
+    <div id="stories"></div>
+    <label>Чьи записи открыть<select id="who"></select></label>
+    <p class="note">До 30 последних фактов после развилки в каждой ленте. ✓ — действие выполнено, × — попытка отклонена. Номер относится к своему журналу. Разные записи не доказывают причину: после первого отличия меняются и случайные выборы.</p>
+    <div id="events"></div>
+   </section>
+  </div>
+ </div>
+</main>
+<template id="rule">
+ <div class="rule">
+  <div class="row">
+   <select class="kind" aria-label="Правило"><option value="rent">Аренда · %</option><option value="energy">Ритм · энергия</option><option value="transit">Межгород · %</option></select>
+   <button class="remove" type="button" aria-label="Удалить закон">×</button>
+  </div>
+  <div class="fields narrow">
+   <label>Сила<input type="number" required class="amount"></label>
+   <label>Старт<input type="number" class="start" required min="1" max="90"></label>
+   <label>Дней<input type="number" class="days" required min="1" max="90"></label>
+   <label>Стоп<input type="number" class="stop" min="0" max="90" placeholder="—"></label>
+  </div>
+  <label>Импульс каждые … дней<input type="number" required class="every" min="1" max="14"></label>
+  <details><summary></summary><div class="cities"></div></details>
+ </div>
+</template>
+</html>
