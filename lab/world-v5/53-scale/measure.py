@@ -96,8 +96,13 @@ def launch(binary, db, n, seed, days=31, reopen=False):
                 proc.wait()
             stream.seek(0)
             rows, intact = snapshot(stream)
+            extra = {}
+            if rows and (proc.returncode or not intact or len(rows) != days + 1):
+                last = rows[-1]
+                extra["last_complete"] = {k: last[k] for k in
+                                          ("phase", "day", "us", "db_bytes", "peak_kib") if k in last}
             emit(checkpoint=rows[-1].get("day", 0) if rows else None, status=proc.returncode,
-                 variant=binary.name, n=n, seed=seed, reopen=reopen)
+                 variant=binary.name, n=n, seed=seed, reopen=reopen, **extra)
     check(intact, "partial record")
     check(len(rows) == days + 1, "short run")
     check(not reopen or len(rows[0]["scan_ns"]) == 20, "missing searches")

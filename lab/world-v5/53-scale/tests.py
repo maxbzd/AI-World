@@ -49,6 +49,42 @@ class Harness(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     read([file])
 
+    def test_real_disk_stop_preserves_progress(self):
+        import json
+        import resource
+        original = m.limits
+
+        def short_budget():
+            original()
+            # Constrain only this throw-away child, never fill the host disk.
+            _, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+            resource.setrlimit(resource.RLIMIT_FSIZE, (budget * m.MIB, hard))
+
+        with TemporaryDirectory(dir=BINS) as tmp, patch.object(m, "limits", short_budget):
+            # Even a cast alone needs a WAL. No checkpoint is better than
+            # inventing progress when the initial transaction cannot finish.
+            budget = 3
+            output = io.StringIO()
+            with redirect_stdout(output), self.assertRaisesRegex(RuntimeError, "engine exited"):
+                m.launch(BINS / "b", Path(tmp) / "before.db", 150, 53533)
+            early = json.loads(output.getvalue())
+            self.assertIsNone(early["checkpoint"])
+            self.assertNotIn("last_complete", early)
+            print(output.getvalue(), end="")
+
+            budget = 9
+            output = io.StringIO()
+            with redirect_stdout(output), self.assertRaisesRegex(RuntimeError, "engine exited"):
+                m.launch(BINS / "b", Path(tmp) / "limited.db", 500, 53533)
+            record = json.loads(output.getvalue())
+            self.assertNotEqual(record["status"], 0)
+            day = record["checkpoint"]
+            self.assertTrue(1 <= day < 31)
+            point = record["last_complete"]
+            self.assertEqual(point["day"], day)
+            self.assertTrue(all(point[k] > 0 for k in ("us", "db_bytes", "peak_kib")))
+            print(output.getvalue(), end="")
+
     def test_missing_pilot(self):
         for sizes in ([3000], [3000, 1000], [1000, 1000, 3000]):
             with self.assertRaises(RuntimeError):
