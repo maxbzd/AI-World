@@ -406,3 +406,24 @@ async fn residents_can_have_photos() {
     assert_eq!(http(s.port, "DELETE", "/api/photo/3", None, &[]).await.json()["removed"], false);
     assert_eq!(http(s.port, "GET", "/api/photo/3", None, &[]).await.status, 404);
 }
+
+#[tokio::test]
+async fn digest_accepts_calendar_intervals_and_does_not_mutate_the_world() {
+    let s = start().await;
+    let before = http(s.port, "GET", "/api/world", None, &[]).await.json();
+    for query in ["", "?days=0", "?days=8", "?days=31", "?days=seven"] {
+        let url = format!("/api/news/digest{query}");
+        assert_eq!(http(s.port, "GET", &url, None, &[]).await.status, 400);
+    }
+    for days in [7, 30] {
+        let url = format!("/api/news/digest?days={days}");
+        let response = http(s.port, "GET", &url, None, &[]).await;
+        assert_eq!(response.status, 200);
+        let data = response.json();
+        assert_eq!(data["days"], days);
+        assert_eq!(data["now_minutes"], before["now_minutes"]);
+        assert_eq!(data["start"], data["end"]);
+        assert_eq!(data["cards"], json!([]));
+    }
+    assert_eq!(http(s.port, "GET", "/api/world", None, &[]).await.json(), before);
+}

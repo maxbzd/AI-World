@@ -5,6 +5,7 @@ import { NEWS_KINDS, ruify, ruBody } from '../core/dict.js';
 import { describe } from '../core/describe.js';
 import { textMatch } from '../core/translit.js';
 import { pageHead, emptyState, errorBox, skeletonRows, createPage } from '../ui/kit.js';
+import { createDigest, digestRail } from './digest.js';
 import { newsItem } from '../ui/news-item.js';
 import { markNewsSeen } from '../ui/shell.js';
 import { capture, queryBox, dateLine } from '../ui/reading.js';
@@ -17,6 +18,8 @@ export default function mount(host) {
   if (!Array.isArray(F.kinds)) F.kinds=[];
   if (![1,2,3].includes(F.imp)) F.imp=1;
   if (typeof F.q!=='string') F.q='';
+  if (![7,30].includes(F.days)) F.days=7;
+  const edition=createDigest(page,host);
   const save=()=>ls.set('newsFilters',F);
   const known=new Set();
   let shown=80, first=true, last=-1;
@@ -80,6 +83,7 @@ export default function mount(host) {
   function fill() {
     const feed=$('#nw-feed');
     if (!feed) return;
+    if (F.mode==='digest') return edition.show(feed,F.days);
     const active=feed.contains(document.activeElement) ? document.activeElement : null;
     const restore=capture(feed);
     feed.innerHTML=F.mode==='live'?liveBody():newsBody();
@@ -88,17 +92,18 @@ export default function mount(host) {
   }
   function shell() {
     const restore=capture(host);
-    const n=R.news.value, live=F.mode==='live';
+    const n=R.news.value, live=F.mode==='live', digest=F.mode==='digest';
+    edition.invalidate();
     const counts=new Map();
     for (const i of n?.items||[]) counts.set(i.kind,(counts.get(i.kind)||0)+1);
     const kinds=[...new Set([...Object.keys(NEWS_KINDS),...counts.keys(),...F.kinds])];
-    const modes=[['news','Новости'],['live','Живая лента']];
-    const when=live ? 'Действия жителей в порядке поступления' : n ? 'Выпуск на '+dateLine(n.date) : R.news.error ? 'Нет ответа сервера' : 'Загружаем выпуск…';
+    const modes=[['news','Новости'],['digest','Сводка'],['live','Живая лента']];
+    const when=digest ? 'Изменения в проектах и компаниях' : live ? 'Действия жителей в порядке поступления' : n ? 'Выпуск на '+dateLine(n.date) : R.news.error ? 'Нет ответа сервера' : 'Загружаем выпуск…';
     host.innerHTML=`<div class="page rd rd-news">
       ${pageHead('Новости',when,`<div class="seg" id="nw-mode" role="group" aria-label="Источники">${modes.map(([id,name])=>`<button data-v="${id}" id="nw-${id}" class="${F.mode===id?'on':''}" aria-pressed="${F.mode===id}">${name}</button>`).join('')}</div>`)}
       <div class="rd-layout">
         <aside class="rd-rail" aria-label="Фильтры">
-          ${live ? `<div class="set-row"><div class="grow"><b>Скрыть мысли</b><small>И служебные записи</small></div><button class="sw${F.hideThink?' on':''}" id="nw-think" role="switch" aria-checked="${F.hideThink}" aria-label="Скрыть мысли"></button></div><p class="rd-note">До 160 последних строк из загруженного журнала.</p>` :
+          ${digest ? digestRail(F.days) : live ? `<div class="set-row"><div class="grow"><b>Скрыть мысли</b><small>И служебные записи</small></div><button class="sw${F.hideThink?' on':''}" id="nw-think" role="switch" aria-checked="${F.hideThink}" aria-label="Скрыть мысли"></button></div><p class="rd-note">До 160 последних строк из загруженного журнала.</p>` :
           `${queryBox('nw-q',F.q,'Событие, человек, компания')}
           <div class="seg" role="group" aria-label="Порог важности" id="nw-imp">${[[1,'Все'],[2,'Важные'],[3,'Главные']].map(([id,label])=>`<button data-v="${id}" class="${F.imp===id?'on':''}" aria-pressed="${F.imp===id}">${label}</button>`).join('')}</div>
           <div class="rd-found"><span id="nw-summary" role="status"></span><button class="ent" id="nw-clear" data-nw-clear hidden>Сбросить</button></div>
@@ -107,7 +112,7 @@ export default function mount(host) {
             return `<button class="kind-btn${F.kinds.includes(k)?' on':''}" data-k="${esc(k)}" aria-pressed="${F.kinds.includes(k)}"><i class="dot" style="--c:${m.c}"></i>${esc(m.ru)}<span class="cnt">${counts.get(k)||0}</span></button>`;
           }).join('')}</div>`}
         </aside>
-        <section class="rd-main" id="nw-feed" aria-label="${live?'Живая лента':'Выпуск новостей'}" tabindex="-1"></section>
+        <section class="rd-main" id="nw-feed" aria-label="${digest?'Сводка':live?'Живая лента':'Выпуск новостей'}" tabindex="-1"></section>
       </div></div>`;
     fill();restore();
   }
@@ -115,8 +120,12 @@ export default function mount(host) {
   page.on(host,'input',e=>{ if (e.target.id==='nw-q') {F.q=e.target.value;shown=80;save();enterSearch();} });
   page.on(host,'click',e=>{
     const b=e.target.closest('button'); if (!b) return;
+    if (b.id==='nw-retry') {fill();return;}
+    if (b.closest('#nw-period')) {
+      F.days=Number(b.dataset.days);save();shell();$('#days-'+F.days)?.focus({preventScroll:true});return;
+    }
     if (b.closest('#nw-mode') || b.hasAttribute('data-nw-live')) {
-      F.mode=b.dataset.v||'live'; save(); shell(); $('#nw-'+F.mode)?.focus({preventScroll:true}); return;
+      enterSearch.cancel(); F.mode=b.dataset.v||'live'; save(); shell(); $('#nw-'+F.mode)?.focus({preventScroll:true}); return;
     }
     if (b.hasAttribute('data-nw-clear')) {
       enterSearch.cancel(); Object.assign(F,{kinds:[],imp:1,q:''}); shown=80;save();shell();$('#nw-q')?.focus();return;
@@ -135,9 +144,16 @@ export default function mount(host) {
     shown=80;save();fill();
   });
   page.watch([R.news],()=>{
+    if (F.mode==='digest' && $('#nw-feed')) return;
     if (last===R.news.version && !R.news.error && $('#nw-feed')) return;
     last=R.news.version;shell();
     if (R.news.value && F.mode==='news') markNewsSeen();
+  });
+  let worldVersion=R.world.version;
+  page.watch([R.world],()=>{
+    if (worldVersion===R.world.version) return;
+    worldVersion=R.world.version;
+    if (F.mode==='digest') fill();
   });
   const liveUpd=debounce(()=>{if(F.mode==='live') fill();},900);
   page.watch(['events','conn'],liveUpd);

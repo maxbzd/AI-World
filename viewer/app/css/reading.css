@@ -101,3 +101,28 @@
   .rd .thread .r1 time { display:none }
   .rd .msg { max-width:90% }
 }
+/* «Что изменилось»: та же ширина колонки и гарнитура, что у новостей. */
+.rd-news .nw-edition { padding:5px 0 19px; border-bottom:1px solid var(--line-2) }
+.rd-news .nw-edition h2 { font:600 clamp(24px,2.2vw,32px)/1.22 var(--serif,Georgia,serif); margin:0 0 7px }
+.rd-news :is(.nw-edition span,.nw-kicker,.nw-story time,.nw-story small) { color:var(--text-2); font-size:13px }
+.rd-news .nw-story { --story:var(--accent); padding:18px 0; border-bottom:1px solid var(--line-2) }
+.rd-news .nw-story.positive { --story:#92dec1 }
+.rd-news .nw-story.negative { --story:#ff9689 }
+.rd-news .nw-kicker { display:flex; gap:12px; align-items:baseline; flex-wrap:wrap }
+.rd-news .nw-kicker b { color:var(--story); font-weight:600 }
+.rd-news .nw-story h3,.rd-news .nw-story h3 button { font:600 clamp(20px,1.7vw,25px)/1.25 var(--serif,Georgia,serif); text-align:left; white-space:normal; overflow-wrap:anywhere }
+.rd-news .nw-story h3 { margin:5px 0 }
+.rd-news .nw-story p { color:var(--text-2); font-size:15px; line-height:1.55; max-width:75ch }
+.rd-news .nw-story summary { color:var(--accent); cursor:pointer; width:fit-content; font-size:14px; padding:8px 0 1px }
+.rd-news .nw-story ol { border-left:2px solid var(--line-2); padding:2px 0 2px 14px; margin:12px 0 0; max-height:40vh; overflow:auto }
+.rd-news .nw-story li { display:flex; flex-wrap:wrap; gap:2px 14px; font-size:14px; padding:4px 0; line-height:1.5 }
+.rd-news .nw-story li span { flex:1 1 240px }
+.rd-news .nw-story time { min-width:150px; font-variant-numeric:tabular-nums }
+.rd-news .nw-how { border-top:1px solid var(--line); padding-top:12px }
+.rd-news .nw-how summary { cursor:pointer; font-size:14px; color:var(--accent) }
+.rd-news .nw-how p { margin-top:8px }
+@media(max-width:600px) {
+  .rd-news #nw-mode button { padding-inline:9px }
+  .rd-news .page-h { flex-wrap:wrap }
+  .rd-news .rd-layout { grid-template-columns:minmax(0,1fr) }
+}
