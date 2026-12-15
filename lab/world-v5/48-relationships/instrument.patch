@@ -1,0 +1,161 @@
+--- a/core/src/lib.rs
++++ b/core/src/lib.rs
+@@ -27,6 +27,7 @@
+ pub mod judge;
+ pub mod law;
+ pub mod lab;
++pub mod lab48;
+ pub mod legal;
+ pub mod life;
+ pub mod llm;
+--- a/core/src/world.rs
++++ b/core/src/world.rs
+@@ -378,6 +378,7 @@
+
+ #[derive(Clone, Debug, Default)]
+ pub struct World {
++    pub lab48: crate::lab48::State,
+     pub pilots: crate::business::pilot::Ledger,
+     pub paths: BTreeMap<ResidentId, crate::life::Path>,
+     pub society: crate::society::Society,
+@@ -993,6 +994,7 @@
+     }
+
+     pub fn apply(&mut self, t: SimTime, ev: &Event) {
++        self.lab48.observe(t,ev);
+         match ev {
+             Event::WorldCreated { seed, start, home_city, .. } => {
+                 self.home_city_name = home_city.clone();
+@@ -1911,6 +1913,7 @@
+         }
+
+         ResidentView {
++            lab48: crate::lab48::candidates(self,r,&nearby,now),
+             options: None,
+             lookup: None,
+             society,
+--- a/core/src/mind.rs
++++ b/core/src/mind.rs
+@@ -176,6 +176,8 @@
+
+ #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+ pub struct ResidentView {
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub lab48: Option<Vec<u32>>,
+     /// Known constraints at decision time. Execution still checks the current state independently.
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub options: Option<DecisionOptions>,
+@@ -715,6 +717,7 @@
+ /// A made-up resident for a test question: checks that a key and a model work, and how fast.
+ pub fn sample_view() -> ResidentView {
+     ResidentView {
++        lab48: None,
+         options: None,
+         lookup: None,
+         society: Default::default(),
+--- a/core/src/sim.rs
++++ b/core/src/sim.rs
+@@ -111,17 +111,25 @@
+
+     /// Creates a new world file with a founding population drawn from the pack's statistics.
+     pub fn create(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain) -> Result<Sim> {
+-        Self::create_roster(db, pack, seed, residents, brain, false)
++        Self::create_roster(db, pack, seed, residents, brain, false, None)
+     }
+
+     pub fn create_studio(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain) -> Result<Sim> {
+-        Self::create_roster(db, pack, seed, residents, brain, true)
+-    }
+-
+-    fn create_roster(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain, studio: bool) -> Result<Sim> {
++        Self::create_roster(db, pack, seed, residents, brain, true, None)
++    }
++
++    pub fn create_trial(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain, options: crate::lab48::Options) -> Result<Sim> {
++        Self::create_roster(db, pack, seed, residents, brain, true, Some(options))
++    }
++
++    fn create_roster(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain, studio: bool, options: Option<crate::lab48::Options>) -> Result<Sim> {
+         let store = Store::create(db)?;
+         store.begin()?;
+         let mut sim = Sim::new(store, pack, brain);
++        if let Some(o) = options {
++            sim.store.meta_set(crate::lab48::KEY, &serde_json::to_string(&o)?)?;
++            sim.world.lab48.options = Some(o);
++        }
+         let start = sim.pack.start;
+         sim.emit(
+             start,
+@@ -152,6 +160,8 @@
+         let store = Store::open(db)?;
+         if saved { store.begin()?; }
+         let mut sim = Sim::new(store, pack, brain);
++        sim.world.lab48.options = sim.store.meta_get(crate::lab48::KEY)?
++            .map(|v| serde_json::from_str(&v)).transpose()?;
+         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
+         sim.store.visit_events(|seq, t, ev| {
+             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {
+--- a/core/src/mock.rs
++++ b/core/src/mock.rs
+@@ -477,8 +477,9 @@
+                 c.push((format!("follow {}", n.name), 0.15 + 0.4 * t.extraversion as f64));
+             }
+             let single = v.age >= 18 && (v.relationship.starts_with("Single") || v.relationship.starts_with("Divorced") || v.relationship.starts_with("Widowed"));
+-            if single && n.closeness > 0.1 {
+-                c.push((format!("ask {} out", n.name), 0.1 + 1.6 * n.closeness as f64 + 0.2 * t.extraversion as f64));
++            if single && n.closeness > 0.1 && v.lab48.as_ref().is_none_or(|ids|ids.contains(&n.id)) {
++                let target = if v.lab48.is_some() { format!("#{}", n.id) } else { n.name.clone() };
++                c.push((format!("ask {} out", target), 0.1 + 1.6 * n.closeness as f64 + 0.2 * t.extraversion as f64));
+             }
+             if v.cash_uah > 3000.0 && t.agreeableness > 0.55 {
+                 c.push((format!("help {} with money", n.name), 0.4));
+@@ -954,6 +955,12 @@
+             return vec![Primitive::BuyHome { district: v.district.clone() }];
+         }
+         if s.starts_with("ask ") && s.ends_with(" out") {
++            if let Some(ids) = &v.lab48 {
++                return s.strip_prefix("ask #").and_then(|v|v.strip_suffix(" out"))
++                    .and_then(|v|v.parse().ok())
++                    .filter(|id| ids.contains(id) && v.nearby.iter().any(|n| n.id == *id))
++                    .map(|who| vec![Primitive::Date { who }]).unwrap_or_default();
++            }
+             if let Some((id, _)) = person(&s) {
+                 return vec![Primitive::Date { who: id }];
+             }
+--- a/core/src/judge.rs
++++ b/core/src/judge.rs
+@@ -135,6 +135,7 @@
+         let ih = fnv1a(intent.as_bytes());
+         let mut alloc = Alloc { post: world.next_post_id(), biz: world.next_business_id(), assets: 0, loans: 0 };
+         let mut cash = me.cash_minor;
++        let mut romance = false;
+         let mut changed_plan = false;
+         let mut leisure = false;
+         let mut initiative = false;
+@@ -163,6 +164,11 @@
+             }
+             if social && changed_society {
+                 a.note = "Один шаг по общественным делам на намерение".into();
++                out.push(a);
++                continue;
++            }
++            if let Err(reason) = crate::lab48::gate(world,me,&p,at,&mut romance) {
++                a.note = reason.into();
+                 out.push(a);
+                 continue;
+             }
+--- a/core/src/studio.rs
++++ b/core/src/studio.rs
+@@ -83,6 +83,12 @@
+                 }
+                 "брак" | "пара" => {
+                     ensure!(a.age >= 18 && b.age >= 18, "Проверьте возраст пары");
++                    if sim.world.lab48.options.is_some() {
++                        let mutual = self.links.iter().any(|r| r.to == from && r.from == to
++                            && r.kind.trim().to_lowercase() == link.kind.trim().to_lowercase());
++                        ensure!(mutual && sim.world.lab48.founding(a,b,sim.world.now,
++                            sim.world.residents.get(&from),link.scores), "Для этой пары нет взаимного выбора");
++                    }
+                     if couples.get(&from) == Some(&to) {
+                         continue;
+                     }
