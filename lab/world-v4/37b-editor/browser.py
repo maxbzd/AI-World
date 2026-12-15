@@ -179,6 +179,80 @@ def browser(app, writer, folder):
         chromium.close()
         return saved
 
+# New, out-of-sample *syntax* regressions. Not an independent model benchmark.
+def regressions(app):
+    trials=[
+        ("age","Смени только возраст: 81",81),("age","Сделай ей 54 года",54),
+        ("age","Возраст:52.",52),("age","Ему 21 год. Нет, поправка: 24.",24),
+        ("age","Сейчас ей 41 год, больше ничего не менять.",41),
+        ("age","Поменяй возраст на 36, поправка: 57.",57),
+        ("age","Укажи возраст: 68",68),("age","31, нет, 42.",42),
+        ("cash","Наличные: 2 000 грн + 130 грн",2130),("cash","На руках: 4 300 ₴",4300),
+        ("wage","Поставь оклад 12 125 грн",12125),("wage","Оклад: 9000 + 1200",10200),
+        ("name","Переименуй в «Ян-Свен Даль».","Ян-Свен Даль"),("name","Имя: О'Лири Грей","О'Лири Грей"),
+        ("name","Обнови имя на Лидия Век","Лидия Век"),("portrait.appearance.height_cm","Рост: 191 см",191),
+        ("portrait.appearance.height_cm","Укажи рост 162 см",162),("cash","Сумма на руках: 1000 грн",1000),
+        ("age","Смени возраст на 65",65),("age","Возраст 48, нет, 56 лет!",56)]
+    rejected=[
+        ("age","Оставь возраст прежним."),("age","Ей 48, а мне 22 года."),
+        ("age","Возраст: 21 или 22"),("wage","Оклад: 200 долларов."),
+        ("name","Имя: Ира Или Таня"),("age","Возраст: 33.9 года")]
+    for scope,msg,value in trials+[(k,s,None) for k,s in rejected]:
+        path,params=request(app,dict(message=msg,scope=scope),"C")
+        params.pop("model_id")
+        status,data=send(app,path,params,lambda _:None)
+        if value is None:
+            assert status==422,(msg,status,data)
+        else:
+            assert status==200 and data["changes"]=={scope:value},(msg,status,data)
+        assert not app.model.sent
+    print(f"Local grammar: {len(trials)} single edits + {len(rejected)} refusals; no model",flush=True)
+
+def engineer(app):
+    """The game, not the LLM, must accept these salary and shift constraints."""
+    app.world(37006)
+    data=app.data
+    raw=json.loads(payload_for(app,"D01","A")["messages"][1]["content"])
+    full=tools.fixture(dict(raw,message="full fixture"),"ПОЛНАЯ")
+    msg=("Имя: Всеволод Ясный; возраст: 36, нет, 46; пол: мужской; город: Киев; район: obolonskyi; "
+         "профессия: инженер; оклад: 12 200 грн; график: смены; наличные: 3500 грн + 240 грн. "
+         "Переставляет столы в цехе, остаётся наёмным работником.")
+    path,args=request(app,dict(message=msg,scope=None),"C")
+    expected=dict(name="Всеволод Ясный",age=46,sex="male",city="kyiv",district="obolonskyi",
+                  profession="инженер",wage=12200,cash=3740)
+    def answer(payload):
+        ctx=json.loads(payload["messages"][1]["content"])
+        assert ctx["fixed"]==expected and ctx["schedule"]=="shifts"
+        p=full["person"]
+        for k in expected:p.pop(k,None)
+        p["occupation"]={"field":"engineering"}
+        # Synthetic, hand-authored fixture material only, never a production fallback.
+        x=p["portrait"]
+        x.update(headline="Миллиметр до удобного прохода",
+            essence="В конце смены меня радует тишина. Особенно когда никто больше не задевает ящики тележкой.",
+            biography="Дед показал Всеволоду, как чертить план комнаты на миллиметровке. Всеволод Ясный принёс привычку в цех. Сейчас он передвигает столы, чтобы новые сотрудники не цеплялись за углы.")
+        x["appearance"].update(style="Рукава рубашки аккуратно закатаны",distinguishing="Пятно чернил на пальцах")
+        x["mind"].update(education="Политехникум",way_of_thinking="Рисует схемы",talents=["Видит пропорции"])
+        x["history"].update(childhood="Склеивал с дедом города из бумаги",family="Близок с дедом",
+                            career="Наёмный инженер в цехе",turning_points=["Сменил завод"])
+        x["relationships"].update(friends="Друг с завода",love_life="Живёт с женой")
+        x["goals"]={"short_term":["Расширить проход"],"long_term":["Остаться инженером на заводе"]}
+        x["daily_life"].update(habits=["Подписывает ящики"],hobbies=["Макеты"],home="Двушка недалеко от метро")
+        return response(full)
+    status,out=send(app,path,args,answer)
+    assert status==200 and out["calls"]==1,(status,out)
+    person=out["person"]
+    assert all(person[k]==v for k,v in expected.items())
+    assert person["occupation"]=={"field":"engineering","schedule":"shifts"}
+    assert app.api(app.prefix+"prepare",{"offline":True})["people"]==data["people"]
+    app.api(app.prefix+"start",dict(people=data["people"]+[person],revision=data["revision"],photos={}))
+    saved=fetch(app,"resident/6")
+    world=fetch(app,"world")
+    assert saved["work"]["occupation"]==person["occupation"] and saved["work"]["wage_uah"]==12200
+    assert saved["age"]==46 and world["residents"][-1]["cash_uah"]==3740
+    assert not any(b["owner"]==6 for b in world["businesses"])
+    print("R6 accepted: employee, shifts, engineering, UAH 12 200 and 3 740; no firm",flush=True)
+
 def check(exe, shots):
     exe=str(exe.resolve())
     pristine=tools.Model.do_POST
@@ -210,6 +284,7 @@ def check(exe, shots):
                                 prune(block[key],shape[key])
                     prune(row["person"],ctx["sample"])
                     return row
+                regressions(app)
                 exercise(app,writer)
                 saved=browser(app,writer,shots)
             with tools.desktop(exe,folder) as app:
@@ -218,6 +293,8 @@ def check(exe, shots):
                 for key in ("id","age","name","work","portrait"):
                     assert reloaded[key]==saved[key],key
                 assert len(fetch(app,"world")["residents"])==6
+                app.setup()
+                engineer(app)
                 print("Fresh R6 process: 6 people, id/age/name/work/portrait match; local fixture only")
     finally:
         tools.Model.do_POST=pristine

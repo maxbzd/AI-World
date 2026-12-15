@@ -9,7 +9,7 @@ import statistics
 from experiment import HERE, corpus, digest, dump, payload_for, read, request, send, source, studio
 
 DATA=HERE/"data"
-PHASES=("preflight","control","prototype","test")
+PHASES=("preflight","control","prototype","test","test-lean","test-map","prototype-map","control-map")
 def lines(path):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
@@ -18,10 +18,13 @@ def records(phase, data=DATA):
     meta=json.loads((data/(phase+".manifest")).read_text(encoding="utf-8"))
     assert meta["cases"]==digest(corpus())
     assert meta["requests"]==[[r["id"],r["arm"],r["input_hash"]] for r in rows],phase
-    if phase=="test":
+    original=phase.split("-")[0]
+    if original!=phase:
+        assert meta==json.loads((data/(original+".manifest")).read_text(encoding="utf-8")),phase
+    if original=="test":
         want=[(k,"C") for k in corpus() if k[0] in "CEX"]
     else:
-        arms="CL" if phase=="prototype" else "AB"
+        arms="CL" if original=="prototype" else "AB"
         want=[(k,a) for k in corpus() if k[0] in "DP" for a in arms]
     assert sorted((r["id"],r["arm"]) for r in rows)==sorted(want)
     for r in rows:
@@ -52,8 +55,10 @@ def assess(case, initial, code, result):
             return "scope_violation"
         if read(initial,case["scope"])==changes[case["scope"]]:
             return "noop"
-        if not case["expected"] or not all(has(changes,k,v) if "." not in k else
-               k in changes and changes[k]==v for k,v in case["expected"].items()):
+        # Edit keys are *flat* paths, including those containing dots.
+        if not case["expected"] or not all(k in changes and changes[k]==v and
+                isinstance(changes[k],bool)==isinstance(v,bool)
+                for k,v in case["expected"].items()):
             return "incorrect"
     else:
         p=result.get("person")
@@ -102,6 +107,7 @@ def summarize(rows, scores):
     result=dict(total=len(rows),outcomes=dict(sorted(Counter(r["outcome"] for r in scores).items())),
                 calls=sum(r["calls"] for r in scores),local=sum(r["route"]=="rule" for r in scores),
                 tokens=[sum(x) for x in zip(*tt)] if tt else None)
+    result.update(received=len(tt),over_120s=sum(t>120000 for t in values))
     if values:
         result.update(p50_ms=statistics.median(values),p95_ms=sorted(values)[ceil(len(values)*.95)-1],
                       request_ms=sum(values))
@@ -133,6 +139,8 @@ def self_test():
            "city":"kyiv","portrait":{"biography":"Мимо"}}})=="missed_motif"
 
 def main():
+    if not __debug__:
+        raise SystemExit("Не отключайте проверки Python (-O)")
     parser=ArgumentParser()
     parser.add_argument("exe",type=Path)
     parser.add_argument("--data",type=Path,default=DATA)

@@ -35,23 +35,22 @@ fn words(s: &str) -> String {
         .join(" ")
 }
 
+// Consume only an initial instruction. A negation or a second action is
+// deliberately not stripped. Keep the original case for names.
+fn instruction(s: &str) -> &str {
+    let Some((verb, rest)) = s.split_once(char::is_whitespace) else {
+        return s;
+    };
+    match words(verb).as_str() {
+        "поменяй" | "измени" | "исправь" | "сделай" | "поставь" | "укажи" | "запиши" | "смени"
+        | "обнови" | "внеси" | "задай" => rest.trim(),
+        _ => s,
+    }
+}
+
 fn age(s: &str) -> Result<u32> {
     let raw = words(s);
-    let mut s = raw.trim_end_matches(['.', '!', ' ']);
-    // Accept a single initial command, not substrings inside narrative or negation.
-    for prefix in [
-        "поменяй ",
-        "измени ",
-        "исправь ",
-        "сделай ",
-        "поставь ",
-        "укажи ",
-    ] {
-        if let Some(t) = s.strip_prefix(prefix) {
-            s = t;
-            break;
-        }
-    }
+    let mut s = instruction(raw.trim_end_matches(['.', '!', ' ']));
     for prefix in ["только ", "сейчас "] {
         s = s.strip_prefix(prefix).unwrap_or(s);
     }
@@ -90,6 +89,28 @@ fn age(s: &str) -> Result<u32> {
         }
     }
     number(s)
+}
+
+fn foreign(raw: &str) -> bool {
+    raw.contains(['€', '$'])
+        || raw.split(|c: char| !c.is_alphabetic()).any(|word| {
+            matches!(
+                word,
+                "евро"
+                    | "eur"
+                    | "usd"
+                    | "gbp"
+                    | "pln"
+                    | "доллар"
+                    | "доллара"
+                    | "долларов"
+                    | "злотый"
+                    | "злотых"
+                    | "фунт"
+                    | "фунта"
+                    | "фунтов"
+            )
+        })
 }
 
 fn money(s: &str) -> Result<u64> {
@@ -189,25 +210,7 @@ impl Facts {
         let mut f = Self::default();
         let message = message.trim();
         let raw = words(message);
-        let fx = raw.contains(['€', '$'])
-            || raw.split(|c: char| !c.is_alphabetic()).any(|word| {
-                matches!(
-                    word,
-                    "евро"
-                        | "eur"
-                        | "usd"
-                        | "gbp"
-                        | "pln"
-                        | "доллар"
-                        | "доллара"
-                        | "долларов"
-                        | "злотый"
-                        | "злотых"
-                        | "фунт"
-                        | "фунта"
-                        | "фунтов"
-                )
-            });
+        let fx = foreign(&raw);
         let label = "итог в гривнах:";
         ensure!(!fx || raw.matches(label).count() == 1, MONEY);
         let mut title = None;
@@ -268,9 +271,9 @@ impl Facts {
             ) {
                 f.add("profession", Value::Null)?;
             }
-            if let Some((_, location)) = lower
-                .split_once("живёт в ")
-                .or_else(|| lower.split_once("живет в "))
+            if let Some(location) = lower
+                .strip_prefix("живёт в ")
+                .or_else(|| lower.strip_prefix("живет в "))
                 && let Some(id) = city(location.split(',').next().unwrap_or(""))
             {
                 f.add("city", json!(id))?;
@@ -301,6 +304,9 @@ impl Facts {
                         .context("Уточните поле «Пол».")?
                     ),
                 )?,
+                // A foreign wallet may be followed by an explicit UAH equivalent.
+                // A separate UAH amount must still match that total exactly.
+                "наличные" | "на руках" if fx && foreign(&words(value)) => {}
                 "наличные" | "на руках" | "итог в гривнах" => {
                     f.add("cash", json!(money(value)?))?
                 }
@@ -598,52 +604,55 @@ pub(crate) fn literal_edit(message: &str, scope: Option<&str>) -> Result<Option<
     let requested = match path {
         "age" => json!(age(message)?),
         "cash" | "wage" => {
-            let (prefixes, suffixes): (&[&str], &[&str]) = if path == "cash" {
+            let amount = instruction(&normalized);
+            let (labels, suffix): (&[&str], &str) = if path == "cash" {
                 (
-                    &[
-                        "наличные: ",
-                        "на руках должно быть ",
-                        "укажи сумму на руках ",
-                        "на руках: ",
-                    ],
-                    &[" в поле наличных"],
+                    &["наличные", "сумма на руках", "сумму на руках", "на руках"],
+                    " в поле наличных",
                 )
             } else {
                 (
-                    &[
-                        "оклад: ",
-                        "зарплата: ",
-                        "поставь месячную зарплату ",
-                        "укажи оклад ",
-                    ],
-                    &[],
+                    &["оклад", "зарплата", "зарплату", "месячную зарплату"],
+                    " в поле оклада",
                 )
             };
-            let value = prefixes
+            let value = labels
                 .iter()
-                .find_map(|p| normalized.strip_prefix(p))
-                .or_else(|| {
-                    suffixes
-                        .iter()
-                        .find_map(|s| normalized.strip_prefix("внеси ")?.strip_suffix(s))
+                .find_map(|name| {
+                    let tail = amount.strip_prefix(name)?;
+                    tail.strip_prefix(':').or_else(|| tail.strip_prefix(' '))
                 })
-                .unwrap_or(&normalized);
+                .map(|v| v.trim().strip_prefix("должно быть ").unwrap_or(v.trim()))
+                .or_else(|| amount.strip_suffix(suffix))
+                .unwrap_or(amount);
             json!(money(value)?)
         }
         "name" => {
-            let new = input
-                .strip_prefix("Имя: ")
-                .or_else(|| input.strip_prefix("имя: "))
-                .or_else(|| input.strip_prefix("Пусть её зовут "))
-                .or_else(|| input.strip_prefix("Пусть его зовут "))
-                .or_else(|| input.strip_prefix("Переименуй в «")?.strip_suffix('»'))
-                .unwrap_or(input);
+            let value = instruction(input);
+            let new = value
+                .strip_prefix("Имя:")
+                .or_else(|| value.strip_prefix("имя:"))
+                .or_else(|| value.strip_prefix("имя на "))
+                .or_else(|| value.strip_prefix("Пусть её зовут "))
+                .or_else(|| value.strip_prefix("Пусть его зовут "))
+                .or_else(|| value.strip_prefix("Переименуй в «")?.strip_suffix('»'))
+                .unwrap_or(value)
+                .trim();
             ensure!(name_ok(new), "Укажите одно имя в формате «Имя: Вера Лис».");
             json!(new)
         }
         "portrait.appearance.height_cm" => {
-            let h = normalized.strip_prefix("рост: ").unwrap_or(&normalized);
+            let body = instruction(&normalized);
+            let h = body
+                .strip_prefix("рост:")
+                .or_else(|| body.strip_prefix("рост "))
+                .unwrap_or(body)
+                .trim();
             let h = h.strip_suffix(" см").unwrap_or(h);
+            ensure!(
+                h.bytes().all(|c| c.is_ascii_digit()),
+                "Укажите рост целым числом сантиметров."
+            );
             let n = h
                 .parse::<u32>()
                 .ok()
@@ -752,6 +761,49 @@ mod tests {
             "Наличные: -4100 грн.",
         ] {
             assert!(Facts::parse(msg).is_err(), "{msg}");
+        }
+    }
+
+    #[test]
+    fn location_belongs_to_the_subject() {
+        for msg in [
+            "Вера Лис, 34 года. Брат живёт в Киеве.",
+            "Не живёт в Киеве. Любит старый двор.",
+        ] {
+            assert!(Facts::parse(msg).unwrap().given.get("city").is_none());
+        }
+        let totals =
+            Facts::parse("Наличные: 12 евро и 40 гривен; итог в гривнах: 520 грн").unwrap();
+        assert_eq!(totals.given["cash"], 520);
+        assert!(Facts::parse("Оклад: 12 евро; итог в гривнах: 520").is_err());
+    }
+
+    #[test]
+    fn literal_grammar_is_not_a_suffix_search() {
+        for (path, query, want) in [
+            ("age", "Смени только возраст на 88", json!(88)),
+            ("wage", "Поменяй зарплату 12 800 грн", json!(12800)),
+            (
+                "name",
+                "Обнови имя на Елизавета Луговая",
+                json!("Елизавета Луговая"),
+            ),
+            (
+                "portrait.appearance.height_cm",
+                "Укажи рост 172 см",
+                json!(172),
+            ),
+        ] {
+            let response = literal_edit(query, Some(path)).unwrap().unwrap();
+            assert_eq!(response["changes"][path], want);
+        }
+        for (path, query) in [
+            ("cash", "Не укажи сумму на руках 130"),
+            ("wage", "внеси 90 грн в поле наличных"),
+            ("age", "Возраст 35 и имя Луиза"),
+            ("portrait.appearance.height_cm", "Рост: +190 см"),
+        ] {
+            assert!(literal_edit(query, Some(path)).is_err(), "{path} {query}");
         }
     }
 
