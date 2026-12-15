@@ -32,6 +32,17 @@ class Harness(unittest.TestCase):
         with self.assertRaises(ValueError):
             engine_cases(ROOT, ["looking_ahead"])
 
+    def test_stream_record_must_match(self):
+        from check_results import stream_pair
+        ref = dict(exe="stock", n=500, seed=1, steps=[7], event_sha256="hash",
+                   events=505, digest="world", http_us=[1500000], pages=[2])
+        other = {**ref, "exe": "wake", "http_us": [400000]}
+        stream_pair(ref, other, 500, 7, 1, "wake")
+        for change in (dict(event_sha256="different"), dict(events=506), dict(pages=[1]),
+                       dict(http_us=[]), dict(steps=[8]), dict(digest="other")):
+            with self.assertRaises(RuntimeError):
+                stream_pair(ref, {**other, **change}, 500, 7, 1, "wake")
+
     def test_last_complete_checkpoint(self):
         rows, valid = m.snapshot(['{"day":1}\n', '{"day":2}\n', '{"da'])
         self.assertFalse(valid)
