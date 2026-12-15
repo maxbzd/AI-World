@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from audit import gates
+from order import presentation
 from cases import holdout, challenge
 from receipt import outcome, compact
 from local import Local
@@ -127,6 +128,16 @@ class Tests(unittest.TestCase):
             self.assertFalse(result[field])
         good = reference | dict(single=9)
         self.assertTrue(all(gates({"A": reference, "E": good}, "E").values()))
+
+    def test_order_interventions_are_orthogonal(self):
+        source = prompt(facts(), True)
+        allowed = choices(facts())
+        self.assertEqual(presentation(source, allowed, False, False), (source, allowed))
+        text, same = presentation(source, allowed, True, False)
+        self.assertEqual(same, allowed)
+        self.assertNotEqual(text, source)
+        self.assertEqual(presentation(source, allowed, False, True), (source, allowed[::-1]))
+        self.assertEqual(presentation(source, allowed, True, True), (text, allowed[::-1]))
 
     def test_real_fork(self):
         self.assertEqual(decide("D", facts(energy=4), fixture("work"))["code"], "sleep")
