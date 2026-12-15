@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from audit import gates
+from episodes import Episodes, constraints
 from order import presentation
 from cases import holdout, challenge
 from receipt import outcome, compact
@@ -138,6 +139,43 @@ class Tests(unittest.TestCase):
         self.assertNotEqual(text, source)
         self.assertEqual(presentation(source, allowed, False, True), (source, allowed[::-1]))
         self.assertEqual(presentation(source, allowed, True, True), (text, allowed[::-1]))
+
+    def test_episode_filter(self):
+        f = Episodes()
+
+        def code(**changes):
+            return f("E", facts(**({"id": 1, "skill": 18} | changes)), None)["code"]
+
+        self.assertEqual(code(), "study")
+        self.assertEqual(code(), "stock")
+        self.assertEqual(code(id=2), "study")
+        self.assertEqual(code(fitness=5), "exercise")
+        self.assertEqual(code(fitness=5), "stock")
+        self.assertEqual(code(cash=0), "work")
+        self.assertEqual(code(cash=0), "work")
+        self.assertEqual(code(), "stock")
+        self.assertEqual(code(skill=25), "stock")
+        self.assertEqual(code(), "study")
+        self.assertEqual(code(fitness=5), "exercise")
+
+    def test_episode_does_not_cancel_paid_work_by_negation_alone(self):
+        person = facts(id=8, cash=100)
+        f = Episodes()
+        self.assertEqual(
+            f(
+                "E",
+                person | dict(brief="Сегодня некому забрать сына. Не могу выйти на подработку."),
+                None,
+            )["code"],
+            "decline",
+        )
+        self.assertEqual(
+            f("E", person | dict(brief="Не могу отказаться. Пойду работать сверхурочно."), None)[
+                "code"
+            ],
+            "work",
+        )
+        self.assertEqual(len({c.seed for c in constraints()}), 12)
 
     def test_real_fork(self):
         self.assertEqual(decide("D", facts(energy=4), fixture("work"))["code"], "sleep")

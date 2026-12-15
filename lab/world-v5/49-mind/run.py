@@ -66,7 +66,7 @@ class Engine:
             self.proc.stdin.close()
             self.proc.stdout.close()
 
-    def trial(self, mode, seed, case, days, infer, probe=None):
+    def trial(self, mode, seed, case, days, infer, probe=None, policy=decide):
         def recorded(prompt, choices):
             result = infer(prompt, choices)
             return dict(result, request=fingerprint(prompt, choices))
@@ -87,7 +87,7 @@ class Engine:
                 or view["job"] != case.card["job"]
             ):
                 raise ValueError(f"fixture drift: {case.name}, {view}")
-            answer = decide(mode, view, recorded) if probe is None else {"code": probe}
+            answer = policy(mode, view, recorded) if probe is None else {"code": probe}
             log.append(dict(answer, stock=packet["stock"], id=view["id"], date=view["date"]))
             self.send([mode, answer["code"]])
         out = packet["done"]
