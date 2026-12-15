@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 from playwright.sync_api import expect, sync_playwright
 
-from experiment import digest, dump, payload_for, request, response, send, tools, serve, corpus
+from experiment import payload_for, request, response, send, tools, serve, corpus
 
 TITLE = "Архивист трамвайных звуков"
 MESSAGE = ("Марта Зарічна, 29 лет. Город: Киев; профессия: " + TITLE
@@ -54,7 +54,20 @@ def exercise(app, writer):
         status, got=send(app,path,data,lambda _:response({"reply":"ошибка","changes":{k:3}}))
         assert status==422 and len(app.model.sent)==1 and "защищено" in got["error"]
     assert app.api(app.prefix+"prepare", {"offline":True})["people"] == app.data["people"]
-    print("19 API assertions: guarded facts, fill, locks, scope, no writes",flush=True)
+    # The explicit local edit can omit a provider. A request for model prose
+    # cannot use that route to fall through to a default model.
+    path, data = request(app,corpus()["E01"],"C")
+    data.pop("model_id")
+    status,got = send(app,path,data,lambda _:None)
+    assert status == 200 and got["changes"] == {"age":46} and not app.model.sent
+    data["scope"]="portrait.headline"
+    status,_ = send(app,path,data,lambda _:None)
+    assert status == 409 and not app.model.sent
+    data.pop("revision")
+    data["scope"]="age"
+    status,_ = send(app,path,data,lambda _:None)
+    assert status == 409 and not app.model.sent
+    print("22 API assertions: guarded facts, fill, locks, scope, local-only route, no writes",flush=True)
 
 def fetch(app, path):
     with urlopen(app.base+"/api/"+path,timeout=20) as f:
@@ -68,7 +81,7 @@ def browser(app, writer, folder):
     errors=[]
     with sync_playwright() as pw:
         chromium=pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"),args=["--disable-dev-shm-usage"])
-        page=chromium.new_page(viewport={"width":1440, "height":920}, reduced_motion="reduce")
+        page=chromium.new_page(viewport={"width":1440, "height":1060}, reduced_motion="reduce")
         page.set_default_timeout(20000)
         page.on("pageerror", lambda e:errors.append(str(e)))
         page.on("dialog",lambda d:d.accept())
@@ -97,6 +110,10 @@ def browser(app, writer, folder):
         assert panel.locator('.st-origin[data-known=true]').count()>=3
         assert app.api(app.prefix+"prepare", {"offline":True})["people"]==before
         shot("preview")
+        page.set_viewport_size({"width":390,"height":844})
+        expect(panel.locator(".st-fact-review")).to_be_visible()
+        assert panel.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+        page.set_viewport_size({"width":1440,"height":1060})
         panel.locator("[data-tool=draft-discard]").click()
         assert not add.count()
         submit.click()
@@ -113,6 +130,7 @@ def browser(app, writer, folder):
         expect(age).to_have_value("29")
         original=bio.input_value()
         assert original.startswith("Марта Зарічна")
+        page.wait_for_function("document.querySelector('.st-bar [role=status]')?.textContent.includes('на устройстве')")
         shot("accepted")
         def ask_age():
             page.locator("[data-path=age]").click()
@@ -127,6 +145,7 @@ def browser(app, writer, folder):
             expect(age).to_have_value("29")
             assert len(app.model.sent)==3,len(app.model.sent)
         ask_age()
+        page.wait_for_function("document.querySelector('.st-bar [role=status]')?.textContent.includes('на устройстве')")
         shot("age")
         page.locator("[data-do=reject]").click()
         expect(age).to_have_value("29")
@@ -179,6 +198,17 @@ def check(exe, shots):
                     for k,v in ctx["fixed"].items():
                         assert row["person"].pop(k)==v
                     del row["person"]["occupation"]["schedule"]
+                    # Return only the keys the writer can see. Do not silently
+                    # lend it keys (or values) from the legacy long sample.
+                    def prune(block,shape):
+                        if not isinstance(block,dict):
+                            return
+                        for key in list(block):
+                            if key not in shape:
+                                del block[key]
+                            elif key!="languages":
+                                prune(block[key],shape[key])
+                    prune(row["person"],ctx["sample"])
                     return row
                 exercise(app,writer)
                 saved=browser(app,writer,shots)
