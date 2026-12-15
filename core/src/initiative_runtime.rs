@@ -13,48 +13,64 @@ use serde_json::{Value, json};
 use std::sync::OnceLock;
 
 #[derive(Deserialize)]
-struct Need {
-    id: String,
-    city: String,
-    available_year: i32,
+pub(crate) struct Need {
+    pub(crate) id: String,
+    pub(crate) city: String,
+    pub(crate) available_year: i32,
     topic: String,
-    problem: String,
-    audience: String,
+    pub(crate) problem: String,
+    pub(crate) audience: String,
     source_id: String,
-    game: Conditions,
+    pub(crate) game: Conditions,
 }
 #[derive(Deserialize)]
-struct Conditions {
-    skills: Vec<String>,
+pub(crate) struct Conditions {
+    pub(crate) skills: Vec<String>,
     check: String,
-    constraints: String,
+    pub(crate) constraints: String,
     visible_when: String,
 }
-fn needs() -> &'static [Need] {
-    static NEEDS: OnceLock<Vec<Need>> = OnceLock::new();
-    NEEDS.get_or_init(|| {
-        include_str!("../../data/initiative-needs/needs.jsonl")
-            .lines()
+// The base and extended slices share their prefix. Keep all origins
+// available for reading saved projects, even after disabling the experiment.
+pub(crate) fn catalogue(extended: bool) -> &'static [Need] {
+    static DATA: OnceLock<(Vec<Need>, usize)> = OnceLock::new();
+    fn read(file: &str) -> impl Iterator<Item = Need> + '_ {
+        file.lines()
             .filter(|s| !s.trim().is_empty())
             .map(|s| serde_json::from_str(s).expect("validated initiative catalogue"))
-            .collect()
-    })
+    }
+    let (all, base) = DATA.get_or_init(|| {
+        let mut all = read(include_str!("../../data/initiative-needs/needs.jsonl")).collect::<Vec<_>>();
+        let base = all.len();
+        all.extend(read(include_str!("../../data/initiative-needs-atlas/needs.jsonl")));
+        (all, base)
+    });
+    if extended { all } else { &all[..*base] }
+}
+fn needs() -> &'static [Need] {
+    catalogue(true)
 }
 
 // Only the city and year are hard gates. The prose describes a scenario,
 // not evidence that a particular resident has witnessed an event.
-fn local(v: &ResidentView) -> impl Iterator<Item = &'static Need> + '_ {
+pub(crate) fn local_in(v: &ResidentView, extended: bool) -> impl Iterator<Item = &'static Need> + '_ {
     let year = SimTime::parse(&v.date)
+        .filter(|t| !extended || t.date_string() == v.date)
         .map(|t| t.ymd().0)
         .unwrap_or(i32::MIN);
-    needs().iter().filter(move |n| {
+    catalogue(extended).iter().filter(move |n| {
         n.city == v.city
             && n.available_year <= year
             && !v.initiatives.iter().any(|c| c.need == n.problem)
     })
 }
+fn local(v: &ResidentView) -> impl Iterator<Item = &'static Need> + '_ {
+    local_in(v, crate::initiatives::workshop::enabled())
+}
 fn select(v: &ResidentView, rng: &mut Rng) -> Option<&'static Need> {
-    let pool = local(v).collect::<Vec<_>>();
+    select_from(v, rng, local(v).collect())
+}
+fn select_from(v: &ResidentView, rng: &mut Rng, pool: Vec<&'static Need>) -> Option<&'static Need> {
     if pool.is_empty() {
         return None;
     }
@@ -79,8 +95,8 @@ pub(crate) fn hint(v: &ResidentView) -> Option<String> {
         n.id, n.game.visible_when, n.problem, n.game.constraints, n.game.check
     ))
 }
-pub(crate) fn local_idea(v: &ResidentView, rng: &mut Rng, track: Track) -> Option<Action> {
-    let n = select(v, rng)?;
+pub(crate) fn local_idea(v: &ResidentView, rng: &mut Rng, track: Track, extended: bool) -> Option<Action> {
+    let n = select_from(v, rng, local_in(v, extended).collect())?;
     let (name, step) = match track {
         Track::Venture => ("Пробная услуга", "Проверить спрос на платную помощь."),
         Track::Research => ("Сравнение", "Сравнить два варианта решения."),
@@ -335,7 +351,10 @@ mod tests {
         v.date = "2021-01-01".into();
         for n in needs() {
             v.city = n.city.clone();
-            assert!(local(&v).any(|x| x.id == n.id));
+            assert_eq!(local_in(&v, true).any(|x| x.id == n.id), n.available_year <= 2021);
+            if catalogue(false).iter().any(|x| x.id == n.id) {
+                assert!(local(&v).any(|x| x.id == n.id));
+            }
             assert!(n.problem.chars().count() <= 180);
             assert!(n.game.check.chars().count() + n.game.constraints.chars().count() < 240);
         }
