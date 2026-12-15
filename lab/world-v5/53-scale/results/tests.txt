@@ -1,0 +1,65 @@
+Combined (B + wake, unchanged cap): Rust test lines, omitting compiler output.
+10368 exact nearby checks
+running 14 tests
+test a_world_refuses_to_run_on_changed_data ... ok
+test agenda_checkin_reaches_only_the_contact_and_never_transfers_cash ... ok
+test agenda_survives_reopen_and_wakes_once_per_deadline ... ok
+test asking_ahead_in_parallel_does_not_change_the_world ... ok
+test casting_gives_everyone_a_full_character_and_is_resumable_and_replayable ... ok
+test fork_continues_identically_unless_reseeded ... ok
+test memory_lookup_is_private_bounded_routed_and_replayable ... ok
+test replay_from_recorded_calls_needs_no_model ... ok
+test replay_miss_fails_cleanly_and_leaves_the_world_untouched ... ok
+test residents_see_their_money_calendar_and_conversations ... ok
+test same_district_name_does_not_allow_a_conversation_across_cities ... ok
+test same_seed_same_world_different_seed_different_world ... ok
+test social_life_and_business_emerge ... ok
+test stop_and_resume_equals_one_long_run ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 51.54s
+running 10 tests
+test adding_a_real_person_over_http ... ok
+test concurrent_run_gets_409 ... ok
+test events_paging_and_validation ... ok
+test news_and_exchange_endpoints ... ok
+test rankings_dossier_and_god_endpoints ... ok
+test residents_can_have_photos ... ok
+test run_endpoint_and_errors ... ok
+test static_files_and_cors ... ok
+test websocket_flow ... ok
+test world_snapshot_shape ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.38s
+
+Harness with the rebuilt A and B: stderr + stdout. Expected negative tests:
+ram_mib=1 is injected; seq=3 deleted in a disposable database; status=-25
+is a deliberate RLIMIT_FSIZE stop. No player saves are involved.
+test_all_invariants_checked (__main__.Harness.test_all_invariants_checked) ... ok
+test_budget_before_launch (__main__.Harness.test_budget_before_launch) ... {"base":"86012594a125a26329bc48994f3e4eafa3d65279","disk_mib":1550,"n":3000,"ram_mib":1,"seed":53,"start":"a"}
+ok
+test_engine_filters_are_real (__main__.Harness.test_engine_filters_are_real) ... ok
+test_guard_uses_worst_variant (__main__.Harness.test_guard_uses_worst_variant) ... {"estimate_3000":{"disk_mib":60.0,"rss_mib":300.0}}
+ok
+test_hooks_fail_closed (__main__.Harness.test_hooks_fail_closed) ... ok
+test_last_complete_checkpoint (__main__.Harness.test_last_complete_checkpoint) ... ok
+test_loader_record (__main__.Harness.test_loader_record) ... ok
+test_missing_pilot (__main__.Harness.test_missing_pilot) ... ok
+test_mutations (__main__.Harness.test_mutations) ... {"checkpoint":1,"n":150,"reopen":false,"seed":53532,"status":0,"variant":"b"}
+Error: Разрыв журнала перед записью №4
+{"checkpoint":null,"n":150,"reopen":true,"seed":53532,"status":1,"variant":"b"}
+ok
+test_partial_evidence_not_accepted (__main__.Harness.test_partial_evidence_not_accepted) ... ok
+test_real_disk_stop_preserves_progress (__main__.Harness.test_real_disk_stop_preserves_progress) ... ok
+test_reopened_writer_and_reader_interoperate (__main__.Harness.test_reopened_writer_and_reader_interoperate) ... {"checkpoint":null,"n":150,"reopen":false,"seed":53533,"status":-25,"variant":"b"}
+{"checkpoint":16,"last_complete":{"day":16,"db_bytes":12812696,"peak_kib":35664,"phase":"run","us":791221},"n":500,"reopen":false,"seed":53533,"status":-25,"variant":"b"}
+{"checkpoint":31,"n":150,"reopen":false,"seed":53531,"status":0,"variant":"a"}
+{"checkpoint":7,"n":150,"reopen":false,"seed":53531,"status":0,"variant":"a"}
+{"checkpoint":24,"n":150,"reopen":true,"seed":53531,"status":0,"variant":"b"}
+{"checkpoint":7,"n":150,"reopen":false,"seed":53531,"status":0,"variant":"b"}
+{"checkpoint":24,"n":150,"reopen":true,"seed":53531,"status":0,"variant":"a"}
+ok
+test_standalone_location (__main__.Harness.test_standalone_location) ... ok
+test_stream_record_must_match (__main__.Harness.test_stream_record_must_match) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 4.515s
+
+OK
