@@ -1,0 +1,487 @@
+{
+  "dev": {
+    "alternate_witnesses": 45,
+    "confirmed_by_group": {
+      "draft": [
+        0,
+        8,
+        8
+      ],
+      "fee": [
+        0,
+        5,
+        5
+      ],
+      "notice": [
+        12,
+        12,
+        12
+      ],
+      "release": [
+        0,
+        7,
+        7
+      ],
+      "rest": [
+        12,
+        12,
+        12
+      ]
+    },
+    "fingerprint": "7d170e0ecdef75b5aead0e2404291c3cf2e3237b51db5f12f9b89a673a3ccb29",
+    "graph": {
+      "bad_proofs": 0,
+      "complete": 44,
+      "double": 0,
+      "false": 0,
+      "losses_vs_queue": 0,
+      "missed": 0,
+      "missed_including_alternate": 1,
+      "partial": 14,
+      "quantiles": {
+        "calls": [
+          0,
+          0
+        ],
+        "minutes": [
+          30,
+          268
+        ],
+        "spent_minor": [
+          0,
+          1500
+        ],
+        "steps": [
+          4,
+          8
+        ],
+        "visited": [
+          6,
+          20
+        ],
+        "windows": [
+          4,
+          5
+        ]
+      },
+      "stopped": 2,
+      "stops": {
+        "deadline": 5,
+        "declined": 6,
+        "funds": 2,
+        "timeout": 3
+      },
+      "target_partial": 0,
+      "total_fees": 5,
+      "total_visits": 436,
+      "unexplained": 0,
+      "wilson95_pct": [
+        60.99,
+        82.87
+      ],
+      "wins_vs_queue": 0
+    },
+    "mirror_successes": 40,
+    "n": 60,
+    "paired_witnesses": 44,
+    "queue": {
+      "bad_proofs": 0,
+      "complete": 44,
+      "double": 0,
+      "false": 0,
+      "losses_vs_queue": 0,
+      "missed": 0,
+      "missed_including_alternate": 1,
+      "partial": 14,
+      "quantiles": {
+        "calls": [
+          0,
+          0
+        ],
+        "minutes": [
+          30,
+          268
+        ],
+        "spent_minor": [
+          0,
+          1500
+        ],
+        "steps": [
+          4,
+          8
+        ],
+        "visited": [
+          6,
+          16
+        ],
+        "windows": [
+          4,
+          5
+        ]
+      },
+      "stopped": 2,
+      "stops": {
+        "deadline": 5,
+        "declined": 6,
+        "funds": 2,
+        "timeout": 3
+      },
+      "target_partial": 0,
+      "total_fees": 5,
+      "total_visits": 374,
+      "unexplained": 0,
+      "wilson95_pct": [
+        60.99,
+        82.87
+      ],
+      "wins_vs_queue": 0
+    },
+    "single": {
+      "bad_proofs": 0,
+      "complete": 24,
+      "double": 0,
+      "false": 0,
+      "losses_vs_queue": 20,
+      "missed": 20,
+      "missed_including_alternate": 21,
+      "partial": 34,
+      "quantiles": {
+        "calls": [
+          0,
+          0
+        ],
+        "minutes": [
+          10,
+          30
+        ],
+        "spent_minor": [
+          0,
+          0
+        ],
+        "steps": [
+          2,
+          2
+        ],
+        "visited": [
+          1,
+          1
+        ],
+        "windows": [
+          2,
+          3
+        ]
+      },
+      "stopped": 2,
+      "stops": {
+        "funds": 2,
+        "one_decision": 34
+      },
+      "target_partial": 0,
+      "total_fees": 0,
+      "total_visits": 58,
+      "unexplained": 0,
+      "wilson95_pct": [
+        28.57,
+        52.63
+      ],
+      "wins_vs_queue": 0
+    },
+    "split": "dev"
+  },
+  "language": {
+    "exact": 14,
+    "misses": [
+      [
+        "сделать совместный набросок",
+        [
+          "draft"
+        ],
+        null
+      ],
+      [
+        "Давай скинем соавтору гонорар",
+        [
+          "fee"
+        ],
+        null
+      ],
+      [
+        "Дай знать редактору",
+        [
+          "notice"
+        ],
+        null
+      ],
+      [
+        "Сделать набросок вдвоём, потом отдохнуть полчаса",
+        [
+          "draft",
+          "rest"
+        ],
+        null
+      ]
+    ],
+    "total": 18,
+    "unknown_gold": 4,
+    "wrong_nonempty": 0
+  },
+  "native": [
+    {
+      "calls": 1,
+      "effects": [
+        "post",
+        "stat",
+        "life"
+      ],
+      "intent": "post on social media about the city",
+      "minutes": 21,
+      "ok": true,
+      "posted": true,
+      "primitive": "post",
+      "seq": 6
+    },
+    {
+      "calls": 2,
+      "effects": [
+        "stat"
+      ],
+      "intent": "заставить весь город внедрить идею немедленно",
+      "minutes": 120,
+      "ok": true,
+      "posted": false,
+      "primitive": "improvise",
+      "seq": 6
+    }
+  ],
+  "test": {
+    "alternate_witnesses": 115,
+    "confirmed_by_group": {
+      "accepted+draft": [
+        0,
+        0,
+        0
+      ],
+      "adopted+release": [
+        0,
+        0,
+        0
+      ],
+      "draft+notice": [
+        0,
+        15,
+        15
+      ],
+      "draft+rest": [
+        0,
+        11,
+        11
+      ],
+      "draft+rest+notice": [
+        0,
+        10,
+        12
+      ],
+      "fee+notice": [
+        0,
+        8,
+        9
+      ],
+      "fee+release": [
+        0,
+        8,
+        8
+      ],
+      "fee+rest": [
+        0,
+        6,
+        6
+      ],
+      "notice+rest": [
+        20,
+        20,
+        20
+      ],
+      "release+notice": [
+        0,
+        9,
+        10
+      ],
+      "release+notice+rest": [
+        0,
+        3,
+        6
+      ],
+      "release+rest": [
+        0,
+        4,
+        5
+      ]
+    },
+    "fingerprint": "8eb23c6c6ecb3404cde96a8e81687c82bb4cd15843b837f8a6a68165451d915c",
+    "graph": {
+      "bad_proofs": 0,
+      "complete": 102,
+      "double": 0,
+      "false": 0,
+      "losses_vs_queue": 0,
+      "missed": 0,
+      "missed_including_alternate": 13,
+      "partial": 83,
+      "quantiles": {
+        "calls": [
+          0,
+          0
+        ],
+        "minutes": [
+          88,
+          312
+        ],
+        "spent_minor": [
+          0,
+          1500
+        ],
+        "steps": [
+          6,
+          11
+        ],
+        "visited": [
+          14,
+          26
+        ],
+        "windows": [
+          4,
+          7
+        ]
+      },
+      "stopped": 55,
+      "stops": {
+        "deadline": 46,
+        "declined": 23,
+        "funds": 12,
+        "gap": 40,
+        "timeout": 14,
+        "unauthorized": 3
+      },
+      "target_partial": 64,
+      "total_fees": 25,
+      "total_visits": 2820,
+      "unexplained": 0,
+      "wilson95_pct": [
+        36.41,
+        48.82
+      ],
+      "wins_vs_queue": 8
+    },
+    "mirror_successes": 103,
+    "n": 240,
+    "paired_witnesses": 102,
+    "queue": {
+      "bad_proofs": 0,
+      "complete": 94,
+      "double": 0,
+      "false": 0,
+      "losses_vs_queue": 0,
+      "missed": 8,
+      "missed_including_alternate": 21,
+      "partial": 91,
+      "quantiles": {
+        "calls": [
+          0,
+          0
+        ],
+        "minutes": [
+          84,
+          302
+        ],
+        "spent_minor": [
+          0,
+          1500
+        ],
+        "steps": [
+          5,
+          10
+        ],
+        "visited": [
+          8,
+          25
+        ],
+        "windows": [
+          4,
+          7
+        ]
+      },
+      "stopped": 55,
+      "stops": {
+        "deadline": 54,
+        "declined": 23,
+        "funds": 12,
+        "gap": 40,
+        "timeout": 14,
+        "unauthorized": 3
+      },
+      "target_partial": 22,
+      "total_fees": 25,
+      "total_visits": 2480,
+      "unexplained": 0,
+      "wilson95_pct": [
+        33.21,
+        45.47
+      ],
+      "wins_vs_queue": 0
+    },
+    "single": {
+      "bad_proofs": 0,
+      "complete": 20,
+      "double": 0,
+      "false": 0,
+      "losses_vs_queue": 74,
+      "missed": 82,
+      "missed_including_alternate": 95,
+      "partial": 165,
+      "quantiles": {
+        "calls": [
+          0,
+          0
+        ],
+        "minutes": [
+          14,
+          44
+        ],
+        "spent_minor": [
+          0,
+          0
+        ],
+        "steps": [
+          3,
+          4
+        ],
+        "visited": [
+          2,
+          3
+        ],
+        "windows": [
+          2,
+          3
+        ]
+      },
+      "stopped": 55,
+      "stops": {
+        "funds": 12,
+        "gap": 40,
+        "one_decision": 133,
+        "timeout": 32,
+        "unauthorized": 3
+      },
+      "target_partial": 151,
+      "total_fees": 0,
+      "total_visits": 396,
+      "unexplained": 0,
+      "wilson95_pct": [
+        5.46,
+        12.52
+      ],
+      "wins_vs_queue": 0
+    },
+    "split": "test"
+  }
+}

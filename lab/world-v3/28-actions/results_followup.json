@@ -1,0 +1,287 @@
+{
+  "dev": {
+    "aggregate": {
+      "n": 80,
+      "policies": {
+        "calendar": {
+          "competing_paid": 5,
+          "confirmed": 32,
+          "false_success": 0,
+          "fees_paid": 13,
+          "partial": 23,
+          "q50_q95": {"calls": [0, 0], "minutes": [50, 312], "owner_decisions": [3, 6], "owner_minutes": [50, 188], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 11], "visited": [14, 34], "windows": [5, 8]},
+          "repeat_debits": 0,
+          "stopped": 25,
+          "stops": {"cancelled": 2, "deadline": 10, "declined": 6, "funds": 5, "gap": 16, "left": 3, "timeout": 1, "unauthorized": 5},
+          "total_spent_minor": 27000,
+          "wilson95_pct": [29.96, 50.95],
+          "wrong_refusals_min": 7
+        },
+        "graph": {
+          "competing_paid": 5,
+          "confirmed": 28,
+          "false_success": 0,
+          "fees_paid": 14,
+          "partial": 27,
+          "q50_q95": {"calls": [0, 0], "minutes": [50, 308], "owner_decisions": [4, 7], "owner_minutes": [50, 184], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [13, 32], "windows": [5, 8]},
+          "repeat_debits": 0,
+          "stopped": 25,
+          "stops": {"cancelled": 2, "deadline": 16, "declined": 3, "funds": 5, "gap": 16, "left": 3, "timeout": 2, "unauthorized": 5},
+          "total_spent_minor": 28500,
+          "wilson95_pct": [25.45, 45.92],
+          "wrong_refusals_min": 11
+        },
+        "pack": {
+          "competing_paid": 5,
+          "confirmed": 32,
+          "false_success": 0,
+          "fees_paid": 14,
+          "partial": 23,
+          "q50_q95": {"calls": [0, 0], "minutes": [54, 312], "owner_decisions": [3, 6], "owner_minutes": [50, 188], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [6, 11], "visited": [15, 34], "windows": [5, 8]},
+          "repeat_debits": 0,
+          "stopped": 25,
+          "stops": {"cancelled": 2, "deadline": 12, "declined": 3, "funds": 5, "gap": 16, "left": 3, "timeout": 2, "unauthorized": 5},
+          "total_spent_minor": 28500,
+          "wilson95_pct": [29.96, 50.95],
+          "wrong_refusals_min": 7
+        },
+        "reverse": {
+          "competing_paid": 5,
+          "confirmed": 32,
+          "false_success": 0,
+          "fees_paid": 12,
+          "partial": 23,
+          "q50_q95": {"calls": [0, 0], "minutes": [50, 312], "owner_decisions": [3, 6], "owner_minutes": [46, 188], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [14, 38], "windows": [5, 8]},
+          "repeat_debits": 0,
+          "stopped": 25,
+          "stops": {"cancelled": 3, "deadline": 9, "declined": 5, "funds": 5, "gap": 16, "left": 2, "timeout": 3, "unauthorized": 5},
+          "total_spent_minor": 25500,
+          "wilson95_pct": [29.96, 50.95],
+          "wrong_refusals_min": 7
+        }
+      },
+      "wins_losses": {
+        "calendar_vs_pack": [2, 2],
+        "pack_vs_graph": [4, 0],
+        "reverse_vs_pack": [7, 7]
+      },
+      "witnessed_reachable": 39
+    },
+    "by_notice": {
+      "accurate": {
+        "n": 20,
+        "policies": {
+          "calendar": {"competing_paid": 2, "confirmed": 7, "false_success": 0, "fees_paid": 3, "partial": 7, "q50_q95": {"calls": [0, 0], "minutes": [50, 294], "owner_decisions": [3, 5], "owner_minutes": [46, 170], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 9], "visited": [14, 23], "windows": [5, 7]}, "repeat_debits": 0, "stopped": 6, "stops": {"deadline": 2, "declined": 3, "gap": 4, "left": 2, "unauthorized": 2}, "total_spent_minor": 7500, "wilson95_pct": [18.12, 56.71], "wrong_refusals_min": 1},
+          "graph": {"competing_paid": 2, "confirmed": 4, "false_success": 0, "fees_paid": 2, "partial": 10, "q50_q95": {"calls": [0, 0], "minutes": [50, 274], "owner_decisions": [4, 6], "owner_minutes": [46, 150], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 9], "visited": [12, 24], "windows": [5, 7]}, "repeat_debits": 0, "stopped": 6, "stops": {"deadline": 6, "declined": 2, "gap": 4, "left": 2, "unauthorized": 2}, "total_spent_minor": 6000, "wilson95_pct": [8.07, 41.6], "wrong_refusals_min": 4},
+          "pack": {"competing_paid": 2, "confirmed": 5, "false_success": 0, "fees_paid": 2, "partial": 9, "q50_q95": {"calls": [0, 0], "minutes": [50, 294], "owner_decisions": [3, 5], "owner_minutes": [46, 170], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 9], "visited": [14, 25], "windows": [5, 7]}, "repeat_debits": 0, "stopped": 6, "stops": {"deadline": 5, "declined": 2, "gap": 4, "left": 2, "unauthorized": 2}, "total_spent_minor": 6000, "wilson95_pct": [11.19, 46.87], "wrong_refusals_min": 3},
+          "reverse": {"competing_paid": 2, "confirmed": 6, "false_success": 0, "fees_paid": 2, "partial": 8, "q50_q95": {"calls": [0, 0], "minutes": [34, 294], "owner_decisions": [3, 6], "owner_minutes": [34, 170], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 9], "visited": [16, 27], "windows": [5, 7]}, "repeat_debits": 0, "stopped": 6, "stops": {"deadline": 3, "declined": 2, "gap": 4, "left": 2, "timeout": 1, "unauthorized": 2}, "total_spent_minor": 6000, "wilson95_pct": [14.55, 51.9], "wrong_refusals_min": 2}
+        },
+        "wins_losses": {
+          "calendar_vs_pack": [2, 0],
+          "pack_vs_graph": [1, 0],
+          "reverse_vs_pack": [3, 2]
+        },
+        "witnessed_reachable": 8
+      },
+      "expired": {
+        "n": 20,
+        "policies": {
+          "calendar": {"competing_paid": 0, "confirmed": 9, "false_success": 0, "fees_paid": 5, "partial": 5, "q50_q95": {"calls": [0, 0], "minutes": [50, 312], "owner_decisions": [3, 6], "owner_minutes": [46, 188], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 11], "visited": [19, 34], "windows": [5, 8]}, "repeat_debits": 0, "stopped": 6, "stops": {"deadline": 3, "declined": 1, "gap": 4, "timeout": 1, "unauthorized": 2}, "total_spent_minor": 7500, "wilson95_pct": [25.82, 65.79], "wrong_refusals_min": 2},
+          "graph": {"competing_paid": 0, "confirmed": 6, "false_success": 0, "fees_paid": 5, "partial": 8, "q50_q95": {"calls": [0, 0], "minutes": [46, 292], "owner_decisions": [4, 7], "owner_minutes": [46, 168], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [4, 10], "visited": [17, 32], "windows": [5, 8]}, "repeat_debits": 0, "stopped": 6, "stops": {"deadline": 6, "declined": 1, "gap": 4, "timeout": 1, "unauthorized": 2}, "total_spent_minor": 7500, "wilson95_pct": [14.55, 51.9], "wrong_refusals_min": 5},
+          "pack": {"competing_paid": 0, "confirmed": 9, "false_success": 0, "fees_paid": 5, "partial": 5, "q50_q95": {"calls": [0, 0], "minutes": [50, 312], "owner_decisions": [3, 6], "owner_minutes": [46, 188], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 11], "visited": [19, 34], "windows": [5, 8]}, "repeat_debits": 0, "stopped": 6, "stops": {"deadline": 3, "declined": 1, "gap": 4, "timeout": 1, "unauthorized": 2}, "total_spent_minor": 7500, "wilson95_pct": [25.82, 65.79], "wrong_refusals_min": 2},
+          "reverse": {"competing_paid": 0, "confirmed": 9, "false_success": 0, "fees_paid": 4, "partial": 5, "q50_q95": {"calls": [0, 0], "minutes": [50, 312], "owner_decisions": [3, 6], "owner_minutes": [46, 188], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [14, 39], "windows": [4, 7]}, "repeat_debits": 0, "stopped": 6, "stops": {"cancelled": 1, "deadline": 1, "declined": 1, "gap": 4, "timeout": 2, "unauthorized": 2}, "total_spent_minor": 6000, "wilson95_pct": [25.82, 65.79], "wrong_refusals_min": 2}
+        },
+        "wins_losses": {
+          "calendar_vs_pack": [0, 0],
+          "pack_vs_graph": [3, 0],
+          "reverse_vs_pack": [2, 2]
+        },
+        "witnessed_reachable": 11
+      },
+      "none": {
+        "n": 20,
+        "policies": {
+          "calendar": {"competing_paid": 1, "confirmed": 9, "false_success": 0, "fees_paid": 3, "partial": 3, "q50_q95": {"calls": [0, 0], "minutes": [34, 304], "owner_decisions": [1, 6], "owner_minutes": [34, 180], "prelude_minutes": [0, 0], "spent_minor": [0, 1500], "steps": [2, 10], "visited": [2, 31], "windows": [1, 8]}, "repeat_debits": 0, "stopped": 8, "stops": {"cancelled": 1, "deadline": 2, "funds": 3, "gap": 4, "unauthorized": 1}, "total_spent_minor": 6000, "wilson95_pct": [25.82, 65.79], "wrong_refusals_min": 1},
+          "graph": {"competing_paid": 1, "confirmed": 9, "false_success": 0, "fees_paid": 3, "partial": 3, "q50_q95": {"calls": [0, 0], "minutes": [34, 304], "owner_decisions": [2, 7], "owner_minutes": [34, 180], "prelude_minutes": [0, 0], "spent_minor": [0, 1500], "steps": [2, 10], "visited": [3, 31], "windows": [2, 8]}, "repeat_debits": 0, "stopped": 8, "stops": {"cancelled": 1, "deadline": 2, "funds": 3, "gap": 4, "unauthorized": 1}, "total_spent_minor": 6000, "wilson95_pct": [25.82, 65.79], "wrong_refusals_min": 1},
+          "pack": {"competing_paid": 1, "confirmed": 9, "false_success": 0, "fees_paid": 3, "partial": 3, "q50_q95": {"calls": [0, 0], "minutes": [34, 304], "owner_decisions": [1, 6], "owner_minutes": [34, 180], "prelude_minutes": [0, 0], "spent_minor": [0, 1500], "steps": [2, 10], "visited": [2, 31], "windows": [1, 8]}, "repeat_debits": 0, "stopped": 8, "stops": {"cancelled": 1, "deadline": 2, "funds": 3, "gap": 4, "unauthorized": 1}, "total_spent_minor": 6000, "wilson95_pct": [25.82, 65.79], "wrong_refusals_min": 1},
+          "reverse": {"competing_paid": 1, "confirmed": 9, "false_success": 0, "fees_paid": 4, "partial": 3, "q50_q95": {"calls": [0, 0], "minutes": [34, 294], "owner_decisions": [1, 6], "owner_minutes": [34, 170], "prelude_minutes": [0, 0], "spent_minor": [0, 1500], "steps": [2, 10], "visited": [2, 28], "windows": [1, 8]}, "repeat_debits": 0, "stopped": 8, "stops": {"cancelled": 1, "deadline": 2, "funds": 3, "gap": 4, "unauthorized": 1}, "total_spent_minor": 7500, "wilson95_pct": [25.82, 65.79], "wrong_refusals_min": 1}
+        },
+        "wins_losses": {
+          "calendar_vs_pack": [0, 0],
+          "pack_vs_graph": [0, 0],
+          "reverse_vs_pack": [1, 1]
+        },
+        "witnessed_reachable": 10
+      },
+      "wrong": {
+        "n": 20,
+        "policies": {
+          "calendar": {"competing_paid": 2, "confirmed": 7, "false_success": 0, "fees_paid": 2, "partial": 8, "q50_q95": {"calls": [0, 0], "minutes": [50, 312], "owner_decisions": [3, 6], "owner_minutes": [50, 188], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 11], "visited": [14, 39], "windows": [5, 8]}, "repeat_debits": 0, "stopped": 5, "stops": {"cancelled": 1, "deadline": 3, "declined": 2, "funds": 2, "gap": 4, "left": 1}, "total_spent_minor": 6000, "wilson95_pct": [18.12, 56.71], "wrong_refusals_min": 3},
+          "graph": {"competing_paid": 2, "confirmed": 9, "false_success": 0, "fees_paid": 4, "partial": 6, "q50_q95": {"calls": [0, 0], "minutes": [54, 312], "owner_decisions": [4, 7], "owner_minutes": [54, 188], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [14, 34], "windows": [5, 7]}, "repeat_debits": 0, "stopped": 5, "stops": {"cancelled": 1, "deadline": 2, "funds": 2, "gap": 4, "left": 1, "timeout": 1}, "total_spent_minor": 9000, "wilson95_pct": [25.82, 65.79], "wrong_refusals_min": 1},
+          "pack": {"competing_paid": 2, "confirmed": 9, "false_success": 0, "fees_paid": 4, "partial": 6, "q50_q95": {"calls": [0, 0], "minutes": [54, 312], "owner_decisions": [3, 6], "owner_minutes": [54, 188], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [6, 10], "visited": [15, 34], "windows": [5, 7]}, "repeat_debits": 0, "stopped": 5, "stops": {"cancelled": 1, "deadline": 2, "funds": 2, "gap": 4, "left": 1, "timeout": 1}, "total_spent_minor": 9000, "wilson95_pct": [25.82, 65.79], "wrong_refusals_min": 1},
+          "reverse": {"competing_paid": 2, "confirmed": 8, "false_success": 0, "fees_paid": 2, "partial": 7, "q50_q95": {"calls": [0, 0], "minutes": [50, 322], "owner_decisions": [3, 6], "owner_minutes": [50, 198], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 12], "visited": [14, 39], "windows": [5, 8]}, "repeat_debits": 0, "stopped": 5, "stops": {"cancelled": 1, "deadline": 3, "declined": 2, "funds": 2, "gap": 4}, "total_spent_minor": 6000, "wilson95_pct": [21.88, 61.34], "wrong_refusals_min": 2}
+        },
+        "wins_losses": {
+          "calendar_vs_pack": [0, 2],
+          "pack_vs_graph": [0, 0],
+          "reverse_vs_pack": [1, 2]
+        },
+        "witnessed_reachable": 10
+      }
+    },
+    "fingerprint": "5223d90fb0b7fb22f50f50c23193df01259f773f2cfec28f4dcd41d7ab7b19c1",
+    "split": "dev"
+  },
+  "diagnostic": {
+    "from_alternate_only": [
+      {"alternate_proof": {"draft": [6, 8, 9, 10, 11, 12], "invited": [6], "notice": [7]}, "cutoff": 6, "first": "silent", "needs": ["draft", "notice"], "pack": ["deadline", "part2"], "pack_proof": {"invited": [8], "notice": [6]}, "pack_windows": 6, "prior": ["deadline", "part2"], "second": "late", "seed": 282020},
+      {"alternate_proof": {"draft": [6, 8, 9, 10, 11, 12], "invited": [6], "notice": [7]}, "cutoff": 6, "first": "leave", "needs": ["draft", "notice"], "pack": ["deadline", "draft"], "pack_proof": {"invited": [10], "notice": [6]}, "pack_windows": 6, "prior": ["deadline", "draft"], "second": "late", "seed": 282026},
+      {"alternate_proof": {"draft": [6, 7, 8, 9, 10, 11], "fee": [6, 7, 8, 9, 10, 11, 12], "invited": [6], "notice": [13]}, "cutoff": 5, "first": "no", "needs": ["fee", "notice"], "pack": ["complete", ""], "pack_proof": {"draft": [8, 9, 10, 11, 12, 13], "fee": [8, 9, 10, 11, 12, 13, 14], "invited": [8], "notice": [6]}, "pack_windows": 5, "prior": ["deadline", "notice"], "second": "yes", "seed": 282071},
+      {"alternate_proof": {"draft": [6, 8, 9, 10, 11, 12], "fee": [6, 8, 9, 10, 11, 12, 13], "invited": [6], "notice": [7]}, "cutoff": 5, "first": "leave", "needs": ["fee", "notice"], "pack": ["deadline", "part2"], "pack_proof": {"invited": [10], "notice": [6]}, "pack_windows": 5, "prior": ["deadline", "part2"], "second": "late", "seed": 282077},
+      {"alternate_proof": {"draft": [6, 8, 9, 10, 11, 12], "invited": [6], "release": [6, 8, 9, 10, 11, 12, 13], "rest": [7]}, "cutoff": 5, "first": "silent", "needs": ["release", "rest"], "pack": ["deadline", "consent"], "pack_proof": {"invited": [8], "rest": [6]}, "pack_windows": 5, "prior": ["deadline", "consent"], "second": "late", "seed": 282091},
+      {"alternate_proof": {"draft": [6, 7, 8, 9, 10, 11], "invited": [6], "release": [6, 7, 8, 9, 10, 11, 12], "rest": [13]}, "cutoff": 6, "first": "leave", "needs": ["release", "rest"], "pack": ["complete", ""], "pack_proof": {"draft": [10, 11, 12, 13, 14, 15], "invited": [10], "release": [10, 11, 12, 13, 14, 15, 16], "rest": [6]}, "pack_windows": 6, "prior": ["deadline", "rest"], "second": "yes", "seed": 282097},
+      {"alternate_proof": {"draft": [6, 8, 9, 10, 11, 12], "fee": [6, 8, 9, 10, 11, 12, 13], "invited": [6], "rest": [7]}, "cutoff": 5, "first": "leave", "needs": ["fee", "rest"], "pack": ["deadline", "part2"], "pack_proof": {"invited": [10], "rest": [6]}, "pack_windows": 5, "prior": ["deadline", "part2"], "second": "late", "seed": 282119},
+      {"alternate_proof": {"draft": [6, 7, 8, 9, 10, 11], "invited": [6], "notice": [13], "release": [6, 7, 8, 9, 10, 11, 12]}, "cutoff": 6, "first": "silent", "needs": ["release", "notice"], "pack": ["deadline", "draft"], "pack_proof": {"invited": [8], "notice": [6]}, "pack_windows": 6, "prior": ["deadline", "draft"], "second": "yes", "seed": 282137},
+      {"alternate_proof": {"draft": [6, 7, 8, 9, 10, 11], "fee": [6, 7, 8, 9, 10, 11, 13], "invited": [6], "release": [6, 7, 8, 9, 10, 11, 12]}, "cutoff": 7, "first": "leave", "needs": ["fee", "release"], "pack": ["deadline", "fee"], "pack_proof": {"draft": [10, 11, 12, 13, 14, 15], "invited": [10], "release": [10, 11, 12, 13, 14, 15, 16]}, "pack_windows": 7, "prior": ["deadline", "fee"], "second": "late", "seed": 282150},
+      {"alternate_proof": {"draft": [6, 8, 9, 10, 11, 12], "invited": [6], "notice": [7], "release": [6, 8, 9, 10, 11, 12, 13], "rest": [14]}, "cutoff": 6, "first": "silent", "needs": ["release", "notice", "rest"], "pack": ["deadline", "part2"], "pack_proof": {"invited": [8], "notice": [6], "rest": [6]}, "pack_windows": 6, "prior": ["deadline", "part2"], "second": "late", "seed": 282183},
+      {"alternate_proof": {"draft": [6, 7, 8, 9, 10, 11], "invited": [6], "notice": [13], "release": [6, 7, 8, 9, 10, 11, 12], "rest": [14]}, "cutoff": 7, "first": "leave", "needs": ["release", "notice", "rest"], "pack": ["complete", ""], "pack_proof": {"draft": [10, 11, 12, 13, 14, 15], "invited": [10], "notice": [6], "release": [10, 11, 12, 13, 14, 15, 16], "rest": [6]}, "pack_windows": 6, "prior": ["deadline", "rest"], "second": "yes", "seed": 282186},
+      {"alternate_proof": {"draft": [6, 8, 9, 10, 11, 12], "invited": [6], "notice": [7], "release": [6, 8, 9, 10, 11, 12, 13], "rest": [14]}, "cutoff": 6, "first": "silent", "needs": ["release", "notice", "rest"], "pack": ["deadline", "part2"], "pack_proof": {"invited": [8], "notice": [6], "rest": [6]}, "pack_windows": 6, "prior": ["deadline", "part2"], "second": "late", "seed": 282187},
+      {"alternate_proof": {"draft": [6, 8, 9, 10, 11, 12], "invited": [6], "notice": [7], "release": [6, 8, 9, 10, 11, 12, 13], "rest": [14]}, "cutoff": 7, "first": "silent", "needs": ["release", "notice", "rest"], "pack": ["deadline", "draft"], "pack_proof": {"invited": [8], "notice": [6], "rest": [6]}, "pack_windows": 7, "prior": ["deadline", "draft"], "second": "late", "seed": 282190}
+    ],
+    "n": 13,
+    "recovered": 3
+  },
+  "test": {
+    "aggregate": {
+      "n": 360,
+      "policies": {
+        "calendar": {
+          "competing_paid": 24,
+          "confirmed": 134,
+          "false_success": 0,
+          "fees_paid": 46,
+          "partial": 117,
+          "q50_q95": {"calls": [0, 0], "minutes": [50, 308], "owner_decisions": [3, 6], "owner_minutes": [50, 184], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [12, 30], "windows": [4, 7]},
+          "repeat_debits": 0,
+          "stopped": 109,
+          "stops": {"cancelled": 10, "deadline": 61, "declined": 9, "funds": 33, "gap": 80, "left": 14, "timeout": 8, "unauthorized": 11},
+          "total_spent_minor": 105000,
+          "wilson95_pct": [32.39, 42.33],
+          "wrong_refusals_min": 31
+        },
+        "graph": {
+          "competing_paid": 24,
+          "confirmed": 128,
+          "false_success": 0,
+          "fees_paid": 48,
+          "partial": 123,
+          "q50_q95": {"calls": [0, 0], "minutes": [34, 308], "owner_decisions": [3, 7], "owner_minutes": [34, 184], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [12, 30], "windows": [4, 8]},
+          "repeat_debits": 0,
+          "stopped": 109,
+          "stops": {"cancelled": 10, "deadline": 64, "declined": 14, "funds": 33, "gap": 80, "left": 16, "timeout": 4, "unauthorized": 11},
+          "total_spent_minor": 108000,
+          "wilson95_pct": [30.79, 40.63],
+          "wrong_refusals_min": 37
+        },
+        "pack": {
+          "competing_paid": 24,
+          "confirmed": 137,
+          "false_success": 0,
+          "fees_paid": 48,
+          "partial": 114,
+          "q50_q95": {"calls": [0, 0], "minutes": [50, 308], "owner_decisions": [3, 6], "owner_minutes": [50, 184], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [12, 30], "windows": [4, 7]},
+          "repeat_debits": 0,
+          "stopped": 109,
+          "stops": {"cancelled": 10, "deadline": 55, "declined": 14, "funds": 33, "gap": 80, "left": 16, "timeout": 4, "unauthorized": 11},
+          "total_spent_minor": 108000,
+          "wilson95_pct": [33.19, 43.17],
+          "wrong_refusals_min": 28
+        },
+        "reverse": {
+          "competing_paid": 24,
+          "confirmed": 129,
+          "false_success": 0,
+          "fees_paid": 42,
+          "partial": 122,
+          "q50_q95": {"calls": [0, 0], "minutes": [50, 308], "owner_decisions": [3, 6], "owner_minutes": [46, 184], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [12, 29], "windows": [4, 7]},
+          "repeat_debits": 0,
+          "stopped": 109,
+          "stops": {"cancelled": 10, "deadline": 57, "declined": 17, "funds": 33, "gap": 80, "left": 15, "timeout": 8, "unauthorized": 11},
+          "total_spent_minor": 99000,
+          "wilson95_pct": [31.05, 40.91],
+          "wrong_refusals_min": 36
+        }
+      },
+      "wins_losses": {
+        "calendar_vs_pack": [5, 8],
+        "pack_vs_graph": [9, 0],
+        "reverse_vs_pack": [28, 36]
+      },
+      "witnessed_reachable": 165
+    },
+    "by_notice": {
+      "accurate": {
+        "n": 90,
+        "policies": {
+          "calendar": {"competing_paid": 4, "confirmed": 39, "false_success": 0, "fees_paid": 14, "partial": 22, "q50_q95": {"calls": [0, 0], "minutes": [54, 312], "owner_decisions": [3, 6], "owner_minutes": [50, 206], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 11], "visited": [11, 31], "windows": [4, 7]}, "repeat_debits": 0, "stopped": 29, "stops": {"cancelled": 2, "deadline": 12, "declined": 1, "funds": 10, "gap": 20, "left": 2, "timeout": 2, "unauthorized": 2}, "total_spent_minor": 27000, "wilson95_pct": [33.58, 53.64], "wrong_refusals_min": 2},
+          "graph": {"competing_paid": 4, "confirmed": 33, "false_success": 0, "fees_paid": 11, "partial": 28, "q50_q95": {"calls": [0, 0], "minutes": [34, 308], "owner_decisions": [3, 7], "owner_minutes": [34, 184], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 11], "visited": [10, 31], "windows": [4, 8]}, "repeat_debits": 0, "stopped": 29, "stops": {"cancelled": 2, "deadline": 12, "declined": 6, "funds": 10, "gap": 20, "left": 4, "timeout": 1, "unauthorized": 2}, "total_spent_minor": 22500, "wilson95_pct": [27.45, 46.98], "wrong_refusals_min": 8},
+          "pack": {"competing_paid": 4, "confirmed": 34, "false_success": 0, "fees_paid": 11, "partial": 27, "q50_q95": {"calls": [0, 0], "minutes": [50, 308], "owner_decisions": [3, 6], "owner_minutes": [50, 184], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 11], "visited": [11, 31], "windows": [4, 8]}, "repeat_debits": 0, "stopped": 29, "stops": {"cancelled": 2, "deadline": 11, "declined": 6, "funds": 10, "gap": 20, "left": 4, "timeout": 1, "unauthorized": 2}, "total_spent_minor": 22500, "wilson95_pct": [28.46, 48.1], "wrong_refusals_min": 7},
+          "reverse": {"competing_paid": 4, "confirmed": 33, "false_success": 0, "fees_paid": 9, "partial": 28, "q50_q95": {"calls": [0, 0], "minutes": [34, 308], "owner_decisions": [3, 6], "owner_minutes": [34, 184], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [4, 11], "visited": [12, 30], "windows": [4, 7]}, "repeat_debits": 0, "stopped": 29, "stops": {"cancelled": 2, "deadline": 13, "declined": 5, "funds": 10, "gap": 20, "left": 3, "timeout": 2, "unauthorized": 2}, "total_spent_minor": 19500, "wilson95_pct": [27.45, 46.98], "wrong_refusals_min": 8}
+        },
+        "wins_losses": {
+          "calendar_vs_pack": [5, 0],
+          "pack_vs_graph": [1, 0],
+          "reverse_vs_pack": [7, 8]
+        },
+        "witnessed_reachable": 41
+      },
+      "expired": {
+        "n": 90,
+        "policies": {
+          "calendar": {"competing_paid": 6, "confirmed": 35, "false_success": 0, "fees_paid": 11, "partial": 28, "q50_q95": {"calls": [0, 0], "minutes": [50, 308], "owner_decisions": [3, 6], "owner_minutes": [50, 184], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [12, 29], "windows": [4, 7]}, "repeat_debits": 0, "stopped": 27, "stops": {"cancelled": 1, "deadline": 18, "declined": 2, "funds": 7, "gap": 20, "left": 3, "timeout": 1, "unauthorized": 3}, "total_spent_minor": 25500, "wilson95_pct": [29.47, 49.22], "wrong_refusals_min": 10},
+          "graph": {"competing_paid": 6, "confirmed": 32, "false_success": 0, "fees_paid": 11, "partial": 31, "q50_q95": {"calls": [0, 0], "minutes": [34, 308], "owner_decisions": [4, 7], "owner_minutes": [34, 184], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [12, 29], "windows": [4, 7]}, "repeat_debits": 0, "stopped": 27, "stops": {"cancelled": 1, "deadline": 21, "declined": 2, "funds": 7, "gap": 20, "left": 3, "timeout": 1, "unauthorized": 3}, "total_spent_minor": 25500, "wilson95_pct": [26.44, 45.85], "wrong_refusals_min": 13},
+          "pack": {"competing_paid": 6, "confirmed": 35, "false_success": 0, "fees_paid": 11, "partial": 28, "q50_q95": {"calls": [0, 0], "minutes": [50, 308], "owner_decisions": [3, 6], "owner_minutes": [50, 184], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [12, 29], "windows": [4, 7]}, "repeat_debits": 0, "stopped": 27, "stops": {"cancelled": 1, "deadline": 18, "declined": 2, "funds": 7, "gap": 20, "left": 3, "timeout": 1, "unauthorized": 3}, "total_spent_minor": 25500, "wilson95_pct": [29.47, 49.22], "wrong_refusals_min": 10},
+          "reverse": {"competing_paid": 6, "confirmed": 38, "false_success": 0, "fees_paid": 15, "partial": 25, "q50_q95": {"calls": [0, 0], "minutes": [50, 308], "owner_decisions": [3, 6], "owner_minutes": [50, 184], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [13, 31], "windows": [4, 7]}, "repeat_debits": 0, "stopped": 27, "stops": {"cancelled": 1, "deadline": 14, "declined": 3, "funds": 7, "gap": 20, "left": 3, "timeout": 1, "unauthorized": 3}, "total_spent_minor": 31500, "wilson95_pct": [32.54, 52.54], "wrong_refusals_min": 7}
+        },
+        "wins_losses": {
+          "calendar_vs_pack": [0, 0],
+          "pack_vs_graph": [3, 0],
+          "reverse_vs_pack": [10, 7]
+        },
+        "witnessed_reachable": 45
+      },
+      "none": {
+        "n": 90,
+        "policies": {
+          "calendar": {"competing_paid": 9, "confirmed": 32, "false_success": 0, "fees_paid": 10, "partial": 30, "q50_q95": {"calls": [0, 0], "minutes": [50, 308], "owner_decisions": [3, 5], "owner_minutes": [50, 184], "prelude_minutes": [0, 0], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [11, 31], "windows": [3, 7]}, "repeat_debits": 0, "stopped": 28, "stops": {"cancelled": 2, "deadline": 14, "declined": 1, "funds": 9, "gap": 20, "left": 6, "timeout": 1, "unauthorized": 5}, "total_spent_minor": 28500, "wilson95_pct": [26.44, 45.85], "wrong_refusals_min": 6},
+          "graph": {"competing_paid": 9, "confirmed": 30, "false_success": 0, "fees_paid": 10, "partial": 32, "q50_q95": {"calls": [0, 0], "minutes": [34, 308], "owner_decisions": [3, 7], "owner_minutes": [34, 184], "prelude_minutes": [0, 0], "spent_minor": [0, 1500], "steps": [4, 10], "visited": [9, 31], "windows": [3, 7]}, "repeat_debits": 0, "stopped": 28, "stops": {"cancelled": 2, "deadline": 16, "declined": 1, "funds": 9, "gap": 20, "left": 6, "timeout": 1, "unauthorized": 5}, "total_spent_minor": 28500, "wilson95_pct": [24.45, 43.58], "wrong_refusals_min": 8},
+          "pack": {"competing_paid": 9, "confirmed": 32, "false_success": 0, "fees_paid": 10, "partial": 30, "q50_q95": {"calls": [0, 0], "minutes": [50, 308], "owner_decisions": [3, 5], "owner_minutes": [50, 184], "prelude_minutes": [0, 0], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [11, 31], "windows": [3, 7]}, "repeat_debits": 0, "stopped": 28, "stops": {"cancelled": 2, "deadline": 14, "declined": 1, "funds": 9, "gap": 20, "left": 6, "timeout": 1, "unauthorized": 5}, "total_spent_minor": 28500, "wilson95_pct": [26.44, 45.85], "wrong_refusals_min": 6},
+          "reverse": {"competing_paid": 9, "confirmed": 27, "false_success": 0, "fees_paid": 5, "partial": 35, "q50_q95": {"calls": [0, 0], "minutes": [34, 308], "owner_decisions": [2, 5], "owner_minutes": [34, 180], "prelude_minutes": [0, 0], "spent_minor": [0, 1500], "steps": [4, 10], "visited": [12, 29], "windows": [3, 7]}, "repeat_debits": 0, "stopped": 28, "stops": {"cancelled": 2, "deadline": 15, "declined": 6, "funds": 9, "gap": 20, "left": 4, "timeout": 2, "unauthorized": 5}, "total_spent_minor": 21000, "wilson95_pct": [21.51, 40.13], "wrong_refusals_min": 11}
+        },
+        "wins_losses": {
+          "calendar_vs_pack": [0, 0],
+          "pack_vs_graph": [2, 0],
+          "reverse_vs_pack": [6, 11]
+        },
+        "witnessed_reachable": 38
+      },
+      "wrong": {
+        "n": 90,
+        "policies": {
+          "calendar": {"competing_paid": 5, "confirmed": 28, "false_success": 0, "fees_paid": 11, "partial": 37, "q50_q95": {"calls": [0, 0], "minutes": [46, 304], "owner_decisions": [3, 6], "owner_minutes": [44, 180], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [4, 10], "visited": [13, 29], "windows": [4, 7]}, "repeat_debits": 0, "stopped": 25, "stops": {"cancelled": 5, "deadline": 17, "declined": 5, "funds": 7, "gap": 20, "left": 3, "timeout": 4, "unauthorized": 1}, "total_spent_minor": 24000, "wilson95_pct": [22.49, 41.28], "wrong_refusals_min": 13},
+          "graph": {"competing_paid": 5, "confirmed": 33, "false_success": 0, "fees_paid": 16, "partial": 32, "q50_q95": {"calls": [0, 0], "minutes": [34, 304], "owner_decisions": [3, 7], "owner_minutes": [34, 180], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [4, 11], "visited": [12, 31], "windows": [4, 8]}, "repeat_debits": 0, "stopped": 25, "stops": {"cancelled": 5, "deadline": 15, "declined": 5, "funds": 7, "gap": 20, "left": 3, "timeout": 1, "unauthorized": 1}, "total_spent_minor": 31500, "wilson95_pct": [27.45, 46.98], "wrong_refusals_min": 8},
+          "pack": {"competing_paid": 5, "confirmed": 36, "false_success": 0, "fees_paid": 16, "partial": 29, "q50_q95": {"calls": [0, 0], "minutes": [50, 312], "owner_decisions": [3, 6], "owner_minutes": [46, 188], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [4, 11], "visited": [12, 29], "windows": [4, 8]}, "repeat_debits": 0, "stopped": 25, "stops": {"cancelled": 5, "deadline": 12, "declined": 5, "funds": 7, "gap": 20, "left": 3, "timeout": 1, "unauthorized": 1}, "total_spent_minor": 31500, "wilson95_pct": [30.49, 50.33], "wrong_refusals_min": 5},
+          "reverse": {"competing_paid": 5, "confirmed": 31, "false_success": 0, "fees_paid": 13, "partial": 34, "q50_q95": {"calls": [0, 0], "minutes": [54, 304], "owner_decisions": [3, 5], "owner_minutes": [50, 176], "prelude_minutes": [8, 8], "spent_minor": [0, 1500], "steps": [5, 10], "visited": [12, 29], "windows": [4, 7]}, "repeat_debits": 0, "stopped": 25, "stops": {"cancelled": 5, "deadline": 15, "declined": 3, "funds": 7, "gap": 20, "left": 5, "timeout": 3, "unauthorized": 1}, "total_spent_minor": 27000, "wilson95_pct": [25.45, 44.72], "wrong_refusals_min": 10}
+        },
+        "wins_losses": {
+          "calendar_vs_pack": [0, 8],
+          "pack_vs_graph": [3, 0],
+          "reverse_vs_pack": [5, 10]
+        },
+        "witnessed_reachable": 41
+      }
+    },
+    "fingerprint": "7bf626287abbc9590764cfb9792fff17edb3ab1a71ccbc861ef6c58d0c795b48",
+    "split": "test"
+  }
+}
