@@ -81,3 +81,13 @@ test('stale previous render cannot advance playback; timeout stops polling', t =
   assert.equal(f.frames.size,0);
   assert.equal(f.covers.at(-1),false);
 });
+test('do not report completion in the same callback as the final heading change', t => {
+  const f=fixture(t);
+  f.jump(3000); f.tick(0); f.api.ready=true;
+  f.tick(10); f.tick(1200);
+  assert.equal(f.turns.at(-1),.56);
+  assert.equal(f.done(),0);
+  f.tick(1250);
+  assert.equal(f.done(),1);
+  assert.equal(f.frames.size,0);
+});

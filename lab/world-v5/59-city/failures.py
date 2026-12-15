@@ -1,5 +1,4 @@
 """Deterministic UI harness. Stub camera, not evidence of rendering or real visits."""
-from pathlib import Path
 import sys
 
 from compare import browser_for, desktop, sync_playwright
@@ -57,6 +56,13 @@ def run(exe):
         assert frame.evaluate('flights.length')==1
         frame.click('[data-seq="1422"]')
         assert frame.evaluate('flights.length')==2
+        frame.click('#follow-fold')
+        assert not frame.locator('#follow-list').is_visible()
+        frame.click('#follow-next')
+        caption = frame.locator('#follow-caption').inner_text()
+        assert 'Курс' in caption and 'Вечер 18:47' in caption
+        frame.click('#follow-fold')
+        assert frame.locator('#follow-list').is_visible()
         frame.click('#follow-change')
         frame.fill('#follow-search','H')
         frame.press('#follow-search','h')
@@ -97,6 +103,14 @@ def run(exe):
         assert not frame.evaluate("document.body.matches('.following,.follow-veil')")
         assert not errors,errors
         print('Hidden iframe cleaned up')
+        page.evaluate("location.hash='#/world?city=kyiv'")
+        page.wait_for_selector('#wd-frame',state='visible')
+        frame.evaluate('testOpen()')
+        frame.wait_for_selector('#follow-search')
+        frame.evaluate("document.body.classList.add('indoors')")
+        frame.wait_for_selector('#follow',state='detached')
+        assert not errors,errors
+        print('Indoor transition closes the session')
 
 
 if __name__=='__main__':

@@ -70,11 +70,19 @@
   max-width: 42%;
 }
 #follow-who {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font: 600 18px/1.18 var(--display);
 }
 #follow :is(#follow-exit, #follow-change) { color: var(--muted); flex-shrink: 0; }
 #follow-list { margin: 8px 0; }
 #follow-list [aria-current=step] { background: #ffcc791d; border-color: var(--gold); }
+#follow-list small .ic { width: 12px; height: 12px; margin-right: 3px; vertical-align: middle; }
+#follow-fold { color: var(--mint); }
+#follow-list[hidden] + #follow-caption { margin-top: 8px; }
+#follow .fd-evening time { color: #dac7ff; }
 #follow time { min-width: 38px; color: var(--gold); }
 #follow-caption { color: var(--mint); font-size: 12px; }
 #follow-controls { margin: 9px 0; }
@@ -96,7 +104,8 @@
 @media (max-width: 640px), (max-height: 570px) {
   #follow {
     top: calc(var(--outer) + 54px);
-    max-height: max(100px, 100vh - 146px);
+    max-height: max(105px, 100vh - 146px);
+    width: min(322px, 100vw - 2 * var(--outer));
     padding: 8px 10px;
   }
   #follow-list { max-height: 115px; }

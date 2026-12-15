@@ -120,3 +120,27 @@ test('bound the tail, mark partial, preserve signal and prevent cross-origin red
   assert.ok(result.partial);
   assert.equal(result.days.get(1).get('2019-01-01').length,limit);
 });
+test('only an own sale effect links a seller, never the requested company alone', () => {
+  const sale = {type:'sale',business:9,amount_minor:12};
+  const p = {kind:'buy',seller:9};
+  const rows = day(event(1,60,[action(p)]), event(2,90,[action(p,[[1,sale]])]),
+    event(3,120,[action(p,[[2,sale]])]), event(4,130,[action({...p,seller:2},[[1,sale]])]));
+  assert.deepEqual(rows.map(r=>r.place?.district),[undefined,'podilskyi',undefined,undefined]);
+  assert.equal(rows[1].context,'Район продавца сейчас');
+});
+test('a trip has a known city but no invented district', () => {
+  const [row] = day(event(1,60,[action({kind:'travel',city:'kyiv'},[[1,{type:'trip',city:'kyiv'}]])]));
+  assert.equal(row.place?.city, 'kyiv');
+  assert.equal(anchor(kyiv,'kyiv',row.place),null);
+});
+test('conflicting city keys, ambiguous companies or stale closed firms do not confer a target', () => {
+  const conflict = { ...person, city_id: 'kyiv', city: 'warsaw' };
+  assert.equal(anchor(kyiv,'kyiv',conflict),null);
+  assert.deepEqual(residents({...world,residents:[conflict]},'kyiv'),[]);
+  for (const businesses of [[...world.businesses,...world.businesses],[{...world.businesses[0],open:'yes'}]]) {
+    const feed=page([event(1,30,[action(job,[[1,hire]])])]);
+    const row=project({...world,businesses},feed,0,1).days.get(1).get('2019-01-01')[0];
+    assert.ok(!row.place);
+    assert.equal(row.title,'Приём на работу');
+  }
+});

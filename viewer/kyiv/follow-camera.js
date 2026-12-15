@@ -30,7 +30,11 @@ export function districtCamera({ fly, api, turn, veil, reduced, failed }) {
           since ??= now;
           const t = Math.min(1, (now - since) / 1100);
           turn(angle - 0.13 * (1 - t * t * (3 - 2 * t)));
-          if (t === 1) return done();
+          if (t === 1) {
+            // Let the renderer consume the final heading before announcing a settled frame.
+            frame = requestAnimationFrame(done);
+            return;
+          }
         }
         frame = requestAnimationFrame(check);
       }

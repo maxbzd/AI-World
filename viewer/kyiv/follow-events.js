@@ -6,7 +6,11 @@ import { cityName, distName } from '../app/core/dict.js';
 export const limit = 1600;
 const id = (n) => Number.isSafeInteger(n) && n >= 0;
 const key = (s) => typeof s === 'string' && /^[a-z][a-z_0-9]{0,63}$/.test(s);
-const slug = (r) => cityKey(r?.city_id || r?.city);
+function slug(r) {
+  const primary = cityKey(r?.city_id), secondary = cityKey(r?.city);
+  if (primary && secondary && primary !== secondary) return null;
+  return key(primary || secondary) ? primary || secondary : null;
+}
 
 export function residents(world, city) {
   // Do not infer a missing city even from an apparently unique district.
@@ -50,6 +54,9 @@ const activities = new Map(Object.entries({
 const kinds = new Map(Object.entries({
   post: 'Публикация', message: 'Сообщение', buy: 'Покупка', say: 'Разговор',
   study_language: 'Изучение языка', ask_raise: 'Запрос повышения',
+  apply_visa: 'Заявка на визу', apply_residence: 'Заявка на проживание',
+  seek_foreign_job: 'Поиск работы за рубежом', create_group: 'Создание группы',
+  research: 'Поиск сведений', create_work: 'Творчество',
   initiative: 'Работа над инициативой', join_group: 'Участие в группе',
   plan: 'Планы', review: 'Разбор планов', society: 'Общественные дела',
   follow: 'Подписка', deposit: 'Вклад', enroll: 'Запись на учёбу',
@@ -78,7 +85,7 @@ function describe(a, actor, companies) {
     const d = effect(p.kind === 'travel' ? 'trip' : 'move_city');
     if (key(d?.city) && d.city === p.city) {
       const name = cityName(d.city);
-      if (p.kind === 'travel') return { title: 'Поездка · ' + name };
+      if (p.kind === 'travel') return { title: 'Поездка · ' + name, place: { city: d.city } };
       return { title: 'Переезд · ' + name, place: { city: d.city, district: d.district },
         context: 'Новый район по записи' };
     }
@@ -90,6 +97,11 @@ function describe(a, actor, companies) {
     if (d && key(d.city) && key(d.district))
       return { title: 'Открытие фирмы', place: { city: d.city, district: d.district },
         context: 'Район фирмы по записи' };
+  }
+  if (p.kind === 'buy') {
+    const sale = effect('sale');
+    if (id(sale?.business) && (p.seller == null || p.seller === sale.business))
+      return { title: label, place: companies.get(sale.business), context: 'Район продавца сейчас' };
   }
   if (p.kind === 'apply' && id(p.business) && effect('employ')?.business === p.business) {
     const b = companies.get(p.business);
@@ -111,7 +123,7 @@ export function project(world, page, after, head) {
     throw new Error('Журнал изменился или в нём пропущены записи');
   const companies = new Map();
   for (const b of world.businesses || []) {
-    if (id(b?.id)) companies.set(b.id, companies.has(b.id) || !b.open || b.closed
+    if (id(b?.id)) companies.set(b.id, companies.has(b.id) || b.open !== true || b.closed
       ? null : { city: slug(b), district: b.district });
   }
   const days = new Map();
@@ -119,8 +131,9 @@ export function project(world, page, after, head) {
   for (const e of page.events) {
     if (e.kind !== 'action_resolved') continue;
     const p = e.payload;
+    const when = stamp(e.t);
     if (!id(e.subject) || p?.type !== e.kind || p.id !== e.subject || e.t > world.now_minutes ||
-        !stamp(e.t) || e.date !== stamp(e.t) || !Array.isArray(p.actions) || !p.actions.length) {
+        !when || e.date !== when || !Array.isArray(p.actions) || !p.actions.length) {
       skipped++;
       continue;
     }
@@ -132,8 +145,8 @@ export function project(world, page, after, head) {
     const actor = days.get(e.subject);
     if (!actor.has(date)) actor.set(date, []);
     // One timestamp belongs to the entire batch, not separate inferred start times.
-    const spots = steps.filter((s) => s.place);
-    const link = spots.length === 1 ? spots[0] : null;
+    const spots = steps.filter((s) => s.place && s.place.district);
+    const link = steps.length === 1 ? steps[0] : spots.length === 1 ? spots[0] : null;
     actor.get(date).push({ seq: e.seq, time: e.date.slice(11), title: steps.map(s => s.title).join(' · '),
       place: link?.place, context: link?.context });
   }

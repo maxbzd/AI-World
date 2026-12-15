@@ -1,3 +1,4 @@
+import { icon } from '../app/ui/icons.js';
 import { galleryPage, galleryPageSize } from './addresses.js';
 import { cityKey, zonesFor } from './venues.js';
 import { cityName, distName } from '../app/core/dict.js';
@@ -32,7 +33,8 @@ export function openDay({ host, idx, city, fly, turn, api }) {
     <div id="follow-story" hidden>
       <div class="fd-head"><b id="follow-who"></b><button id="follow-change">Сменить</button></div>
       <div class="fd-head"><select id="follow-date" aria-label="День событий"></select>
-        <small id="follow-count"></small></div>
+        <small id="follow-count"></small>
+        <button id="follow-fold" aria-controls="follow-list">Свернуть</button></div>
       <div id="follow-list" aria-label="События по времени"></div>
       <div id="follow-caption" aria-live="polite"></div>
       <div class="fd-head" id="follow-controls">
@@ -89,7 +91,10 @@ export function openDay({ host, idx, city, fly, turn, api }) {
   }
 
   // Do not follow changes in the background. An altered snapshot invalidates the whole projection.
-  const observer = new MutationObserver(() => { if (!visible()) close(); });
+  const observer = new MutationObserver(() => {
+    if (!visible() || document.body.matches('.indoors,.clean')) close();
+  });
+  observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   observer.observe(host, { attributes: true, attributeFilter: ['hidden'] });
   observer.observe(container, { attributes: true, attributeFilter: ['class'], childList: true });
   listen(host, 'cityworld', () => {
@@ -143,6 +148,7 @@ export function openDay({ host, idx, city, fly, turn, api }) {
     picker.hidden = false;
     story.hidden = true;
     search.value = '';
+    panel.scrollTop = 0;
     page = 0;
     renderPeople();
     search.focus({ preventScroll: true });
@@ -153,10 +159,12 @@ export function openDay({ host, idx, city, fly, turn, api }) {
     actor = r;
     picker.hidden = true;
     story.hidden = false;
+    panel.scrollTop = 0;
     find('#follow-who').textContent = (r.name || 'Житель') + ' · №' + r.id;
     dates.replaceChildren();
     const days = [...(journal?.days.get(r.id)?.keys() || [])].sort().reverse();
-    if (!days.length) days.push(host.cityWorld.snapshot.date);
+    const today = host.cityWorld.snapshot.date;
+    if (typeof today === 'string' && !days.includes(today)) days.push(today);
     for (const date of days) dates.add(new Option(date.split('-').reverse().join('.'), date));
     renderDay();
     dates.focus({ preventScroll: true });
@@ -164,8 +172,9 @@ export function openDay({ host, idx, city, fly, turn, api }) {
 
   function renderDay() {
     pause();
+    fold(false);
     const entries = journal?.days.get(actor.id)?.get(dates.value) || [];
-    const home = { title: 'Дом сейчас', place: actor, context: 'Район жилья сейчас' };
+    const home = { title: 'Район жилья сейчас', place: actor, context: 'Район жилья сейчас' };
     steps = [home, ...entries].map((row) => ({ ...row, target: row.place && anchor(idx, city, row.place) }));
     list.replaceChildren();
     for (const [n, row] of steps.entries()) {
@@ -173,9 +182,17 @@ export function openDay({ host, idx, city, fly, turn, api }) {
       if (n) b.dataset.seq = row.seq;
       else b.dataset.home = '';
       const hour = row.time || 'Дом';
-      const title = n ? row.title : 'Район жилья сейчас';
+      if (row.time >= '18:00') b.classList.add('fd-evening');
+      const title = row.title;
       b.append(element('time', hour), element('span', title));
-      if (row.target) b.append(element('small', row.target.name + ' ↗'));
+      if (row.target) {
+        const district = element('small', row.target.name);
+        const pin = element('i');
+        pin.innerHTML = icon('pin');
+        district.prepend(pin);
+        b.append(district);
+        b.title = 'Показать район: ' + row.target.name;
+      }
       b.onclick = () => { pause(); show(n); };
       list.append(b);
     }
@@ -187,21 +204,34 @@ export function openDay({ host, idx, city, fly, turn, api }) {
     list.scrollTop = 0;
   }
 
+  function fold(compact) {
+    list.hidden = compact;
+    const toggle = find('#follow-fold');
+    toggle.textContent = compact ? 'Раскрыть' : 'Свернуть';
+    toggle.setAttribute('aria-expanded', !compact);
+  }
+
   function mark() {
     const current = steps[index];
     for (const row of steps) row.button.setAttribute('aria-current', row === current ? 'step' : 'false');
     find('#follow-count').textContent = (index + 1) + ' из ' + steps.length;
     find('#follow-back').disabled = !index;
     find('#follow-next').disabled = index >= steps.length-1;
-    const when = current.time ? current.time + ' · №' + current.seq : 'Дом сейчас';
+    const phase = current.time >= '18:00' ? 'Вечер' : current.time >= '12:00' ? 'День'
+      : current.time >= '06:00' ? 'Утро' : 'Ночь';
+    const when = current.time ? phase + ' ' + current.time + ' · №' + current.seq : 'Дом сейчас';
     let where = 'Место не указано';
     if (current.target) where = current.context + ': ' + current.target.name;
     else if (current.place) {
       const other = cityKey(current.place.city);
-      where = other && other !== city ? cityName(current.place.city) +
-        (zonesFor(other) ? ' · другой город' : ' · нет 3D-модели') : 'Район не подтверждён';
+      where = 'Район не подтверждён';
+      if (other && other !== city)
+        where = cityName(current.place.city) + (zonesFor(other) ? ' · другой город' : ' · нет 3D-модели');
+      else if (other && !current.place.district && current.time)
+        where = 'Известен только город';
     }
-    caption.textContent = when + ' · ' + where;
+    const title = list.hidden && current.time ? current.title + ' · ' : '';
+    caption.textContent = (current.time ? when + ' · ' : '') + title + where;
   }
 
   function show(n) {
@@ -209,7 +239,7 @@ export function openDay({ host, idx, city, fly, turn, api }) {
     index = n;
     mark();
     const { button, target } = steps[index];
-    button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    if (!list.hidden) button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     if (target) panel.dataset.moving = 'true';
     camera.show(target, () => {
       panel.removeAttribute('data-moving');
@@ -222,8 +252,9 @@ export function openDay({ host, idx, city, fly, turn, api }) {
   async function load() {
     pause();
     session?.abort();
-    session = new AbortController();
-    const { signal } = session;
+    const request = new AbortController();
+    session = request;
+    const { signal } = request;
     const world = host.cityWorld.snapshot;
     version = revision(world);
     journal = null;
@@ -234,8 +265,8 @@ export function openDay({ host, idx, city, fly, turn, api }) {
       return;
     }
     rows = residents(world, city);
-    status.textContent = 'Читаю журнал событий…';
-    const timeout = setTimeout(() => session.abort('timeout'), 20000);
+    status.textContent = 'Загрузка журнала событий…';
+    const timeout = setTimeout(() => request.abort('timeout'), 20000);
     try {
       const result = await readJournal(world, signal);
       if (signal.aborted) return;
@@ -258,10 +289,16 @@ export function openDay({ host, idx, city, fly, turn, api }) {
   find('#follow-change').onclick = choose;
   find('#follow-retry').onclick = load;
   dates.onchange = renderDay;
+  find('#follow-fold').onclick = () => {
+    fold(!list.hidden);
+    mark();
+    if (!list.hidden) steps[index].button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  };
   find('#follow-back').onclick = () => { pause(); show(index-1); };
   find('#follow-next').onclick = () => { pause(); show(index+1); };
   play.onclick = () => {
     if (playing) return pause();
+    if (innerWidth < 600 || innerHeight < 450) fold(true);
     playing = true;
     play.textContent = 'Пауза';
     play.setAttribute('aria-pressed', 'true');

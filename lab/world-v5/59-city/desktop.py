@@ -13,16 +13,16 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 @contextmanager
-def desktop(exe, seed=59001, count=40, days=40):
+def desktop(exe, seed=59001, count=40, days=40, root=ROOT):
     with TemporaryDirectory() as folder:
         with socket.socket() as listener:
             listener.bind(('127.0.0.1', 0))
             port = listener.getsockname()[1]
         base = f'http://127.0.0.1:{port}'
-        env = dict(os.environ, AIWORLD_HOME=str(ROOT), AIWORLD_NO_BROWSER="1", AIWORLD_MIND="mock")
+        env = dict(os.environ, AIWORLD_HOME=str(root), AIWORLD_NO_BROWSER="1", AIWORLD_MIND="mock")
         Path(folder, 'settings.json').write_text('{"mode":"mock","check_updates":false}')
         proc = subprocess.Popen([str(Path(exe).resolve()), '--no-browser', '--port', str(port), '--data', folder],
-                                cwd=ROOT, env=env)
+                                cwd=root, env=env)
 
         def call(path, data=None):
             req = Request(base + path, data=json.dumps(data).encode() if data is not None else None,
