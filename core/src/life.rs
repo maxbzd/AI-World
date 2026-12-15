@@ -1101,10 +1101,7 @@ pub fn week(w: &World, r: &Resident, t: SimTime) -> Vec<(u32, Delta)> {
             continue;
         }
         let mut rng = rng_for(w, r, day.0 as u64 ^ 0xDA);
-        let work_minutes = r.occupation.as_ref().map_or_else(
-            || if day.weekday() < 5 && r.profession.is_some() { 480 } else { 0 },
-            |job| job.schedule.minutes(day),
-        );
+        let work_minutes = crate::vocation::work_minutes(r, day);
         let work = work_minutes > 0;
         let study = r.studying.is_some() && day.weekday() < 5;
         let chores = !r.children.is_empty() && rng.chance(0.33);
@@ -1201,7 +1198,7 @@ pub fn week(w: &World, r: &Resident, t: SimTime) -> Vec<(u32, Delta)> {
         }
     }
     if working > 0 {
-        fx.push((r.id, experience(w, r, t, field(r), "work", (working * 9 / 480).max(1))))
+        fx.push((r.id, experience(w, r, t, crate::vocation::job_field(w, r), "work", (working * 9 / 480).max(1))))
     }
     fx
 }

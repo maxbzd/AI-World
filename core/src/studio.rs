@@ -453,7 +453,10 @@ impl Sim {
         } = &mut event
         {
             let mut r = Rng::keyed(self.world.seed, &[0xCA5780, id.into()]);
-            if self.world.start.0 - born.0 < 18 * 525960 || !r.chance(0.50) {
+            if self.world.start.0 - born.0 < 18 * 525960
+                || crate::vocation::specialize(self.world.seed, id, p, occupation, wage_minor)
+                || !r.chance(0.50)
+            {
                 return event;
             }
             let options: &[(&str, &str)] = match p.as_str() {
@@ -567,7 +570,7 @@ impl Sim {
             brief: crate::casting::CastBrief::Realistic,
             about: String::new(),
         };
-        person.portrait = crate::casting::rule_based(&req);
+        person.portrait = crate::casting::for_occupation(&req, person.occupation.as_ref());
         person.body.appearance = person.portrait.appearance.attractiveness;
         person
     }
@@ -689,6 +692,7 @@ impl Sim {
             return Err(e);
         }
         self.world.residents.clear();
+        self.world.trades.clear();
         for event in &roster {
             self.world.apply(t, event);
         }

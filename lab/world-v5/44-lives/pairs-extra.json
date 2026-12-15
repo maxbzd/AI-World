@@ -1,0 +1,44 @@
+{
+  "pairs": 12,
+  "identical_intents": 1,
+  "a": {
+    "action_minutes": 13887,
+    "vocation_minutes": 990,
+    "shift_minutes": 126720,
+    "refused_commands": 0,
+    "primary_net_uah": 135305.88,
+    "creator_uah": 0.0,
+    "final_cash_uah": 427822.82,
+    "events": 3628,
+    "selected": 131,
+    "stages": [
+      9,
+      2,
+      0
+    ],
+    "active": 9,
+    "changed_job": 0,
+    "median_run_ms": 243.0,
+    "median_resume_ms": 286.0
+  },
+  "b": {
+    "action_minutes": 13450,
+    "vocation_minutes": 1483,
+    "shift_minutes": 126720,
+    "refused_commands": 0,
+    "primary_net_uah": 135305.88,
+    "creator_uah": 0.0,
+    "final_cash_uah": 428656.04,
+    "events": 3622,
+    "selected": 131,
+    "stages": [
+      11,
+      3,
+      4
+    ],
+    "active": 9,
+    "changed_job": 0,
+    "median_run_ms": 237.5,
+    "median_resume_ms": 275.0
+  }
+}

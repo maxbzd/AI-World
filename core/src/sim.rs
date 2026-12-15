@@ -377,7 +377,7 @@ impl Sim {
         let id = self.world.residents.keys().next_back().copied().unwrap_or(0) + 1;
         let mut ev = self.generate_resident_in(id, false);
         let now = self.world.now;
-        if let Event::Born { name: n, sex, born, district, profession, wage_minor, cash_minor, traits, real, .. } = &mut ev {
+        if let Event::Born { name: n, sex, born, district, profession, occupation, wage_minor, cash_minor, traits, real, .. } = &mut ev {
             *n = name.clone();
             *sex = spec.sex;
             const YEAR_MIN: i64 = 525_960;
@@ -385,9 +385,20 @@ impl Sim {
             if let Some(d) = spec.district.as_deref().and_then(|d| self.pack.district(d)) {
                 *district = d.id.clone();
             }
-            if let Some(p) = spec.profession.as_deref().and_then(|p| self.pack.profession(p)) {
-                *profession = Some(p.id.clone());
-                *wage_minor = uah_to_minor(p.wage_median);
+            if let Some(title) = spec.profession.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+                if let Some(p) = self.pack.profession(title) {
+                    *profession = Some(p.id.clone());
+                    *wage_minor = uah_to_minor(p.wage_median);
+                } else {
+                    // Older clients can only supply a name. Never silently replace it
+                    // with the random job or grant the randomly drawn salary.
+                    if spec.age < 18 || !crate::studio::valid_work_title(title) {
+                        bail!("Проверьте возраст и название свободной профессии");
+                    }
+                    *profession = Some(title.into());
+                    *occupation = Some(Occupation { field: "teamwork".into(), schedule: WorkSchedule::Freelance });
+                    *wage_minor = 0;
+                }
             }
             if let Some(c) = spec.cash_uah {
                 *cash_minor = uah_to_minor(c.max(0.0));
@@ -467,7 +478,7 @@ impl Sim {
                 about: String::new(),
             };
             let name = r.name.clone();
-            let portrait = if offline { crate::casting::rule_based(&req) } else { self.brain.create_character(&self.store, &req)? };
+            let portrait = if offline { crate::casting::for_occupation(&req, r.occupation.as_ref()) } else { self.brain.create_character(&self.store, &req)? };
             let t = self.world.now;
             self.store.begin()?;
             self.emit(t, Event::Portrait { id, portrait, initial_skill: None })?;
@@ -558,7 +569,7 @@ impl Sim {
             }
             let r=&self.world.residents[&id];
             // Employees of a business are paid by it, in the business's monthly step.
-            if r.employer.is_some() {
+            if r.employer.is_some() || crate::vocation::paid(&self.world, id, t) {
                 continue;
             }
             let wage = r.wage_minor;
@@ -626,7 +637,11 @@ impl Sim {
         let net = r.wage_minor as f64 * infl * dem.net_wage_ratio / 100.0;
         let uah = |minor: i64| minor as f64 / 100.0;
         let mut v = vec![];
-        let nextpay = t.next_monthly(5, 8 * 60);
+        let (day, minute) = if r.employer.is_some() { (1, 0) } else { (5, 8 * 60) };
+        let mut nextpay = t.next_monthly(day, minute);
+        if crate::vocation::paid(&self.world, id, nextpay) {
+            nextpay = nextpay.next_monthly(day, minute);
+        }
         if net > 0.0 {
             let who = match r.employer.and_then(|b| self.world.businesses.get(&b)) {
                 Some(b) => format!("from {}", b.name),
@@ -819,6 +834,7 @@ impl Sim {
         let income = crate::bank::net_income(me, self.pack.world.demographics.net_wage_ratio, self.pack.inflation_at(t));
         let payment = crate::bank::annuity(3_000_000, crate::bank::CONSUMER_APR, 12);
         view.options = Some(crate::mind::DecisionOptions {
+            protects_evenings: crate::vocation::protect_evenings(me),
             can_ask_raise: crate::judge::raise_block(me, t).is_none() && me.wage_minor < crate::judge::wage_cap(&self.pack, me),
             can_buy_home: !me.owns_home && me.city == self.pack.world.home_city && self.pack.district(&me.district).is_some(),
             can_borrow_30k: crate::bank::refusal(me, t, income, payment, 0.4).is_none(),
@@ -834,6 +850,9 @@ impl Sim {
         }
         view.destinations = crate::legal::destinations(&self.pack, &self.world.residents[&id], t, 8);
         view.finance = self.finance_lines(id, t);
+        if let Some(line) = crate::vocation::context(&self.world, me, t) {
+            view.finance.push(line);
+        }
         if let Some(catalog) = self.pack.city_catalog.get(&me.city) {
             let levels = ["groceries_week", "transit_pass_month", "gym_membership_month", "cinema_ticket"]
                 .iter().filter_map(|key| catalog.prices.get(*key).map(|v|
@@ -977,6 +996,14 @@ impl Sim {
         }
         if allow_routine && clock < t.plus_days(1) {
             let me = &self.world.residents[&id];
+            if offline && crate::identity::mode(&self.store)? == crate::identity::Mode::Off {
+                let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
+                if let Some((intent, action)) = crate::vocation::routine(&self.world, me, t, clock, &judge, &context)? {
+                    if action.ok { self.stats.actions_ok += 1; } else { self.stats.actions_refused += 1; }
+                    self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
+                    return Ok(());
+                }
+            }
             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
                 let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
                 self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;

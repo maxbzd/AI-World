@@ -216,6 +216,27 @@ function marketSection(d) {
     '<p class="rp dim">Ориентиры для стандартных товаров и услуг в гривнах. За основу взяты данные 2019 года с поправкой на игровую инфляцию. Сумма чека зависит от места и качества покупки.</p>');
 }
 
+// Older saved snapshots and older servers do not have the optional projection.
+function workTerms(wk) {
+  const d = wk.duties;
+  if (!d) return '';
+  const row = (key, val) => val ? `<div class="kv"><span>${key}</span><b>${esc(val)}</b></div>` : '';
+  const last = d.last_primary;
+  const payer = last?.payer || (last?.company != null ? 'Компания' : 'Внешняя выплата');
+  return [
+    row('Сфера', d.skill ? `${d.skill} · ${nd(d.level, 0)} / 100` : ''),
+    row('Где', d.city ? `${cityName(d.city)}${d.remote ? ' · удалённо' : ''}` : ''),
+    row('График', wk.occupation ? '' : d.schedule),
+    row('Сегодня по графику', d.schedule ? `${d.minutes_today} мин` : ''),
+    row('Источник', d.source),
+    row('Последнее начисление', last ? `${ruDate(last.date)} · ${payer} · ${uah(last.net_uah)}` : ''),
+    row('Заказы в работе', d.main_orders ? String(d.main_orders) : ''),
+    row('Подработка', d.side_orders ? `Активных заказов: ${d.side_orders}` : ''),
+    row('Хобби', d.channel_hobby ? 'Личный канал о городе' : ''),
+    row('Приоритет', d.motive)
+  ].join('');
+}
+
 function tabMoney(d) {
   const f = d.finance, wk = d.work;
   const comps = [['Наличные', f.cash_uah, '#6fa8e0'], ['Свои бизнесы', f.own_businesses_uah, '#e7b552'], ['Доли в чужих', f.stakes_uah, '#b58ce6'], ['Жильё', f.home_uah, '#49c68f']].map(c => ({ label: c[0], value: c[1], color: c[2], fmt: uah(c[1]) }));
@@ -227,7 +248,7 @@ function tabMoney(d) {
   out += bankSection(d);
   out += marketSection(d);
   if (isChild(d) && !wk.profession && !wk.wage_uah) out += sec('Занятость', `<div class="notice">${icon('info')}<div><b>Ребёнок.</b> Своей работы и зарплаты нет — расходы на содержание несут родители.</div></div>`);
-  else out += sec('Работа', `<div class="kv"><span>Профессия</span><b>${esc(wk.occupation ? wk.profession : profName(wk.profession))}</b></div>${wk.occupation ? `<div class="kv"><span>График</span><b>${esc(({full_time:'Будни · 8 часов',part_time:'Будни · 4 часа',shifts:'Смены 2/2',freelance:'По заказам · без оклада'})[wk.occupation.schedule])}</b></div>` : ''}<div class="kv"><span>Зарплата</span><b class="num">${wk.wage_uah ? uah(wk.wage_uah) + ' / мес' : '—'}</b></div><div class="kv"><span>Работодатель</span><b>${wk.employer ? `<button class="ent" data-c="${wk.employer.id}">${esc(wk.employer.name)}</button>` : '—'}</b></div><div class="kv"><span>Образ жизни</span><b>${esc(LIFESTYLE[d.lifestyle] || d.lifestyle || '—')}</b></div><div class="kv"><span>Навык</span><b class="num">${nd(d.skill, 0)} / 100</b></div>`);
+  else out += sec('Работа', `<div class="kv"><span>Профессия</span><b>${esc(wk.occupation ? wk.profession : profName(wk.profession))}</b></div>${wk.occupation ? `<div class="kv"><span>График</span><b>${esc(({full_time:'Будни · 8 часов',part_time:'Будни · 4 часа',shifts:'Смены 2/2',freelance:'По заказам · без оклада'})[wk.occupation.schedule])}</b></div>` : ''}${workTerms(wk)}<div class="kv"><span>${wk.duties && !wk.duties.schedule ? 'Выплата' : 'Зарплата'}</span><b class="num">${wk.wage_uah ? uah(wk.wage_uah) + ' / мес' : '—'}</b></div><div class="kv"><span>Работодатель</span><b>${wk.employer ? `<button class="ent" data-c="${wk.employer.id}">${esc(wk.employer.name)}</button>` : '—'}</b></div><div class="kv"><span>Образ жизни</span><b>${esc(LIFESTYLE[d.lifestyle] || d.lifestyle || '—')}</b></div><div class="kv"><span>Навык</span><b class="num">${nd(d.skill, 0)} / 100</b></div>`);
   if ((d.businesses || []).length) out += sec('Свои бизнесы', d.businesses.map(b => `<button class="biz-row${b.open ? '' : ' closed'}" data-c="${b.id}"><span class="dot" style="--c:${archColor(b.archetype)}"></span><div class="grow"><b>${esc(b.name)}</b><small>${esc(archRu(b))} · основан ${shortDate(b.founded)}${b.open ? '' : ' · закрыт ' + shortDate(b.closed)} · штат ${b.staff}</small></div><div class="right"><b class="num">${uahc(b.value_uah)}</b><small class="num">выручка ${uahc(b.revenue_last_uah)} · <span class="${b.profit_last_uah >= 0 ? 'pos' : 'neg'}">${b.profit_last_uah >= 0 ? '+' : ''}${uahc(b.profit_last_uah)}</span></small></div></button>`).join(''));
   if ((d.stakes || []).length) out += sec('Доли в чужих бизнесах', d.stakes.map(s => `<button class="biz-row${s.open ? '' : ' closed'}" data-c="${s.id}"><span class="dot" style="--c:#b58ce6"></span><div class="grow"><b>${esc(s.name)}</b><small>доля ${nd(s.pct, 1)}%${s.open ? '' : ' · закрыт'}</small></div><div class="right"><b class="num">${uahc(s.value_uah)}</b></div></button>`).join(''));
   return out;

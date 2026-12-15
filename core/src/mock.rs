@@ -359,7 +359,13 @@ impl Mind for MockMind {
 
     fn reflect(&self, req: &ReflectRequest) -> Result<ReflectResponse> {
         let v = &req.view;
-        let h = fnv1a(serde_json::to_string(req).unwrap().as_bytes());
+        // Specialty text and scheduling hints are not dice. A title-only edit must
+        // not randomly change every unrelated wish before any actual outcome.
+        let h = if v.occupation.is_some() {
+            fnv1a(&serde_json::to_vec(&(v.id, &v.name, &v.date, req.reason, &v.inbox)).unwrap())
+        } else {
+            fnv1a(serde_json::to_string(req).unwrap().as_bytes())
+        };
         let mut rng = Rng::keyed(h, &[1]);
 
         if let Some(step) = shared_step(v, req.reason, &mut rng) {
@@ -436,12 +442,14 @@ impl Mind for MockMind {
             });
         }
 
+        let employed = !matches!(v.job.as_deref(), None | Some("unemployed" | "student" | "pensioner"));
+        let on_payroll = employed && !v.occupation.as_ref().is_some_and(|o| o.schedule == crate::model::WorkSchedule::Freelance);
         if req.reason == WakeReason::Distress || v.cash_uah < 0.0 {
             if let Some(o) = v.openings.first() {
                 intents.push(format!("apply to {}", o.name));
             }
             intents.push("look for a better paid job".to_string());
-            if v.job.is_some() {
+            if on_payroll {
                 intents.push("pick up extra work".to_string());
             }
             intents.truncate(3);
@@ -553,12 +561,12 @@ impl Mind for MockMind {
             c.push(("plan to have a baby".into(), 0.12 + 0.2 * t.agreeableness as f64));
             c.push(("hold off on having children".into(), 0.05 + 0.1 * t.openness as f64));
         }
-        if v.job.is_some() && v.mood > 45.0 && v.options.as_ref().is_none_or(|o| o.can_ask_raise) {
+        if on_payroll && v.mood > 45.0 && v.options.as_ref().is_none_or(|o| o.can_ask_raise) {
             c.push(("ask my boss for a raise".into(), 0.12 + 0.25 * t.conscientiousness as f64));
         }
-        if v.job.is_some() && v.mood < 35.0 {
+        if employed && v.mood < 35.0 {
             c.push(("quit my job".into(), 0.05 + 0.1 * t.neuroticism as f64));
-        } else if v.job.is_some() {
+        } else if employed {
             // Turnover in Kyiv in 2019 was about a third of staff a year (Ukrstat), mostly by choice:
             // some leave for something better, or for nothing yet, without being miserable.
             c.push(("quit my job".into(), 0.006 + 0.012 * t.openness as f64));
@@ -604,7 +612,8 @@ impl Mind for MockMind {
         // Work and business.
         match &v.my_business {
             None => {
-                if v.cash_uah > 60_000.0 && t.openness > 0.4 && v.age < 65 {
+                if v.cash_uah > 60_000.0 && t.openness > 0.4 && v.age < 65
+                    && !v.options.as_ref().is_some_and(|o| o.protects_evenings) {
                     let (idea, _, _) = IDEAS[rng.range(0, IDEAS.len() as i64) as usize];
                     let boost = if v.job.as_deref() == Some("entrepreneur") { 0.5 } else { 0.0 };
                     c.push((format!("start a {idea} business called {} {}", v.name.split(' ').next_back().unwrap_or("Local"), idea.split(' ').next_back().unwrap_or("Co")), 0.1 + boost + 0.3 * t.openness as f64));
