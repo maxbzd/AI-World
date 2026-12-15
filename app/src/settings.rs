@@ -30,8 +30,13 @@ fn d_max_tokens() -> u32 {
     3000
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct Settings {
+    /// Manual writer only. Never serialized or passed to the automatic minds' key table.
+    #[serde(skip)]
+    pub sandbase_key: String,
+    #[serde(skip)]
+    pub deepgram_key: String,
     /// Key slot (`GROQ_API_KEY`, `GROQ_API_KEY_2`, ...) to the key.
     #[serde(default)]
     pub keys: HashMap<String, String>,
@@ -90,6 +95,8 @@ impl Default for Settings {
             allow_lookup: false,
             routes: Default::default(),
             keys: HashMap::new(),
+            sandbase_key: String::new(),
+            deepgram_key: String::new(),
             mode: d_mode(),
             enabled: None,
             paid_ok: false,
@@ -106,7 +113,10 @@ impl Default for Settings {
 
 impl Settings {
     pub fn load(path: &Path) -> Settings {
-        std::fs::read_to_string(path).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
+        let mut s: Settings = std::fs::read_to_string(path).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+        // Never promote a manually added disk entry to a session credential.
+        s.keys.retain(|name, _| !matches!(split_slot(name).0.as_str(), crate::sandbase::SLOT | crate::dictation::SLOT));
+        s
     }
 
     pub fn save(&self, path: &Path) -> Result<()> {
@@ -329,6 +339,8 @@ pub fn describe(providers: &Path, s: &Settings) -> Result<Value> {
     let n_minds = effective(providers, s).map(|v| v.len()).unwrap_or(0);
     Ok(json!({
         "mode": s.mode,
+        "sandbase_ready": !s.sandbase_key.is_empty(),
+        "deepgram_ready": !s.deepgram_key.is_empty(),
         "paid_ok": s.paid_ok,
         "cloudflare_account_id": s.cloudflare_account_id,
         "parallel": s.parallel,
@@ -381,6 +393,8 @@ pub fn preview_import(s: &Settings, base: &str, lines: &[Value]) -> Result<Value
 pub fn apply_patch(s: &mut Settings, patch: &Value) -> Result<()> {
     if let Some(keys) = patch.get("keys") {
         let mut next = s.keys.clone();
+        let mut writer = s.sandbase_key.clone();
+        let mut voice = s.deepgram_key.clone();
         let mut changed = std::collections::HashSet::new();
         for (slot, value) in keys.as_object().context("Нужен набор ключей")? {
             let (base, n) = split_slot(slot);
@@ -389,7 +403,15 @@ pub fn apply_patch(s: &mut Settings, patch: &Value) -> Result<()> {
                 bail!("Номер ключа должен быть от 1 до {MAX_KEYS}");
             }
             let value = value.as_str().context("Значение ключа должно быть строкой")?.trim();
-            if value.is_empty() {
+            if base == crate::dictation::SLOT {
+                if n != 1 { bail!("Для Deepgram нужен один ключ на сеанс"); }
+                validate_key(value)?;
+                voice = value.to_string();
+            } else if base == crate::sandbase::SLOT {
+                if n != 1 { bail!("Для SandBase нужен один ключ на сеанс"); }
+                validate_key(value)?;
+                writer = value.to_string();
+            } else if value.is_empty() {
                 next.remove(slot);
             } else {
                 validate_key(value)?;
@@ -413,6 +435,8 @@ pub fn apply_patch(s: &mut Settings, patch: &Value) -> Result<()> {
             s.mistral_credits = false;
         }
         s.keys = next;
+        s.sandbase_key = writer;
+        s.deepgram_key = voice;
     }
     if let Some(id) = patch.get("cloudflare_account_id") {
         let id = id.as_str().context("Нужен Account ID Cloudflare")?.trim();
