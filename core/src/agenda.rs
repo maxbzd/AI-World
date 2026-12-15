@@ -31,6 +31,9 @@ pub struct Agenda {
     pub waiting: std::collections::BTreeSet<ResidentId>,
     serial: u32,
     episodes: Vec<Episode>,
+    // Derived on replay. Do not change the serialized agenda or legacy world digests.
+    #[serde(skip)]
+    pub(crate) experience: crate::identity::Experience,
 }
 impl Agenda {
     pub fn validate(&self, p: &Primitive) -> Result<(), &'static str> {
@@ -76,6 +79,7 @@ impl Agenda {
     }
     pub fn record(&mut self, t: SimTime, intent: &str, a: &ResolvedAction) {
         use Primitive::*;
+        self.experience.record(t, a);
         let (peer, importance) = match &a.primitive {
             Plan {
                 goal,
@@ -84,6 +88,7 @@ impl Agenda {
                 to,
             } if a.ok => {
                 self.serial += 1;
+                self.experience.plan(self.serial, t, true);
                 let due = t.plus_days(*days as i64);
                 self.active.push(self::Plan {
                     id: self.serial,
@@ -100,6 +105,7 @@ impl Agenda {
                 let Some(i) = self.active.iter().position(|x| x.id == *id) else {
                     return;
                 };
+                self.experience.plan(*id, t, next.is_some());
                 let peer = self.active[i].to;
                 if let Some(step) = next {
                     let p = &mut self.active[i];

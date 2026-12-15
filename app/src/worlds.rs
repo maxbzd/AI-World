@@ -187,7 +187,7 @@ pub fn start_cast(app: &Arc<App>, id: &str, brief: &str) -> Result<()> {
             let mut minds = aiworld_core::llm::build_minds(&spec, &providers, &packd, None)?;
             let mut b = Brain::new(Box::new(MockMind), CacheMode::Record);
             b.set_caster(minds.remove(0));
-            let mut sim = Sim::open(&db, packd, b)?;
+            let mut sim = Sim::open_saved(&db, packd, b)?;
             let app3 = app2.clone();
             let n = sim.cast(brief, None, move |i, total, name| {
                 if let Some(j) = app3.job.lock().unwrap().as_mut() {

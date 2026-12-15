@@ -22,6 +22,7 @@ concurrency:
 env:
   AIWORLD_VERSION: 0.3.${{ github.run_number }}
   AIWORLD_PREVIEW: '1'
+  AIWORLD_COMMIT: ${{ github.sha }}
   CARGO_PROFILE_RELEASE_LTO: 'false'
   CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
   PYTHONUTF8: '1'

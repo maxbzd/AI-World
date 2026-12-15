@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
     pub initiatives: crate::initiatives::Registry,
@@ -492,6 +493,10 @@ impl World {
     }
 
     fn apply_delta(&mut self, t: SimTime, rid: ResidentId, d: &Delta) {
+        if let Delta::Pilot { business, record } = d {
+            self.pilots.apply(t, rid, *business, record);
+            return;
+        }
         if let Delta::Discovery { event } = d {
             self.discovery.record((**event).clone()).expect("invalid discovery event in trusted log");
             return;
@@ -2086,7 +2091,7 @@ impl World {
 
     /// Fingerprint of the whole state, for determinism tests and experiment bookkeeping.
     pub fn digest(&self) -> u64 {
-        fnv1a(
+        let original = fnv1a(
             &serde_json::to_vec(&(
                 self.seed,
                 &self.residents,
@@ -2103,7 +2108,9 @@ impl World {
                 &self.paths,
             ))
             .expect("world serializes"),
-        )
+        );
+        if self.pilots.is_empty() { return original; }
+        mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }
 
     pub fn alive_ids(&self) -> Vec<ResidentId> {

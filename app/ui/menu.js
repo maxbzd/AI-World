@@ -4,8 +4,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plural = (n, a, b, c) => { const m = Math.abs(n) % 100, d = m % 10; return m > 10 && m < 20 ? c : d > 1 && d < 5 ? b : d === 1 ? a : c; };
 
-async function api(path, method = 'GET', body) {
-  const opt = { method, headers: { 'X-AIWorld': '1' } };
+async function api(path, method = 'GET', body, signal) {
+  const opt = { method, signal, headers: { 'X-AIWorld': '1' } };
   if (body !== undefined) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
   let r;
   try { r = await fetch('/app/api' + path, opt); } catch { throw new Error('Программа не отвечает. Возможно, она закрылась: запустите AI World заново.'); }
@@ -153,7 +153,7 @@ async function worlds(host) {
     <div style="font-weight:650;margin-top:2px">${esc(w.name)}</div>
     <div class="muted small" style="margin-top:4px">${w.residents ?? '?'} ${plural(w.residents || 0, 'житель', 'жителя', 'жителей')}${w.alive != null && w.alive !== w.residents ? ` (живых ${w.alive})` : ''} · ${(w.events || 0).toLocaleString('ru')} событий · ${w.size_mb} МБ · создан ${esc(w.created_text)} UTC</div></div>
     <div class="acts" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:330px"><button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="add-resident">Добавить жителя</button><button class="sm" data-a="export">Выгрузить</button><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork" title="Те же люди и прошлое, другая случайность дальше">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></div>`).join('');
-  if(list.length>1) timelines(list,wl,api,ruDate);
+  timelines(list,wl,api,ruDate);
   wl.onclick = async e => {
     const b = e.target.closest('button[data-a]'); if (!b) return;
     const id = b.closest('[data-id]').dataset.id, w = list.find(x => x.id === id);
@@ -298,10 +298,32 @@ async function settingsPage(host) {
     if (ST.session_settings && !open.size) open.add('GROQ_API_KEY');
   }
   const s = SET;
-  host.innerHTML = `<h1>Настройки</h1><p class="lead">${ST.session_settings ? '<span class="chip info">Временный сеанс</span> Ключи и настройки действуют до закрытия программы. В файл настроек они не записываются.' : 'Ключи сохраняются в папке данных программы без шифрования. В выгрузку мира они не попадают.'}</p>
+  host.innerHTML = `<h1>Настройки</h1><p class="lead">${ST.session_settings ? '<span class="chip info">Временный сеанс</span> Ключи и настройки действуют до закрытия программы. В файл настроек они не записываются.' : 'Обычные ключи сохраняются без шифрования в папке данных программы. Ключи Deepgram и SandBase действуют только до выхода. В выгрузку мира ключи не попадают.'}</p>
   <div class="card"><h2>Кто думает за жителей</h2><div class="choice" id="mode">
     <button class="opt ${draft.mode === 'mock' ? 'on' : ''}" data-mode="mock"><b>Без моделей (демо)</b><span>Встроенная простая логика. Бесплатно, без интернета и ключей. Решения скромнее и однообразнее.</span></button>
     <button class="opt ${draft.mode === 'models' ? 'on' : ''}" data-mode="models"><b>Языковые модели (ИИ)</b><span>Жители принимают решения с помощью подключённых моделей. Нужен хотя бы один ключ.</span></button></div></div>
+  <div class="card" id="deepgram">
+    <details><summary>Диктовка · Deepgram Nova-3 <span class="chip info" id="dg-state"></span></summary>
+    <p>Русский, українська и смешанная речь в студии персонажей. Только по вашему подтверждению запись отправляется на распознавание. Отдельно вы решаете, передать ли текст модели.</p>
+    <p class="small muted">Возможна оплата по вашему тарифу. Игра не сохраняет запись и запрашивает отказ от использования для обучения. Расшифрованный текст остаётся в локальном черновике. <a href="https://developers.deepgram.com/trust-security/your-data" target="_blank" rel="noopener noreferrer">Обработка данных</a></p>
+    <div class="field"><label for="dg-key">Ключ Deepgram до выхода из программы</label>
+      <input type="password" id="dg-key" autocomplete="off" spellcheck="false" maxlength="400"></div>
+    <button class="sm ghost" id="dg-clear">Убрать ключ</button></details>
+  </div>
+  <div class="card" id="sandbase">
+    <details><summary>SandBase · DeepSeek V4.1 Flash <span class="chip info" id="sb-state"></span></summary>
+    <p>Тексты для вымышленных взрослых персонажей. В редакторе новой игры нажмите «Тексты». Режим «Без моделей» можно оставить: жители не используют этот ключ.</p>
+    <p class="small muted">Только <a href="https://www.sandbase.ai/models/deepseek/deepseek-v4.1-flash-free" target="_blank" rel="noopener noreferrer">бесплатная версия :free</a>. До 20 запросов в минуту и 200 в сутки по UTC на организацию. Перед отправкой игра проверит цену.</p>
+    <div class="field"><label for="sb-key">Ключ SandBase · до выхода из программы</label>
+      <input type="password" id="sb-key" autocomplete="off" spellcheck="false" maxlength="400"></div>
+    <div class="row" style="flex-wrap:wrap">
+      <button class="sm" id="sb-check">Проверить ключ и цену</button>
+      <button class="sm ghost" id="sb-clear">Убрать ключ</button>
+      <a class="small" href="https://www.sandbase.ai/docs/api-reference/authentication" target="_blank" rel="noopener noreferrer">Как получить ключ</a>
+    </div>
+    <p class="small muted" id="sb-result" role="status"></p>
+    </details>
+  </div>
   <div id="svcs"></div>
   <div class="card"><h2>Своя модель</h2><p class="small muted" style="margin:0 0 12px">Любой сервис с «OpenAI-совместимым» API: адрес вида <span class="mono">https://…/v1</span>, имя модели и ключ. Подойдут и локальные (например, LM Studio: <span class="mono">http://localhost:1234/v1</span>).</p>
     <div id="custom-list"></div>
@@ -326,6 +348,8 @@ async function settingsPage(host) {
     <div class="field"><label for="idle">Закрываться сама через (минут), если окон нет и ничего не считается</label><input type="number" id="idle" min="1" max="1440" value="${draft.idle_minutes}"></div>
     <label class="check"><input type="checkbox" id="upd" ${draft.check_updates ? 'checked' : ''}><span>Проверять наличие новой версии<small>Один запрос к GitHub раз в несколько часов. Программа ничего не скачивает сама.</small></span></label></div>
   <div class="savebar" id="savebar" ${draft.dirty ? '' : 'hidden'}><span>Есть несохранённые изменения</span><span class="row"><button id="rev">Отменить</button><button class="primary" id="sv">Сохранить</button></span></div>`;
+  renderWriter();
+  renderSpeech();
   renderServices();
   renderCustom();
   $('#mode').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; draft.mode = b.dataset.mode; document.querySelectorAll('#mode .opt').forEach(x => x.classList.toggle('on', x === b)); markDirty(); };
@@ -335,6 +359,10 @@ async function settingsPage(host) {
   $('#par').oninput = e => { draft.parallel = +e.target.value; $('#parv').textContent = e.target.value; markDirty(); };
   $('#brw').onchange = e => { draft.browser = e.target.value; markDirty(); };
   $('#idle').onchange = e => { draft.idle_minutes = Math.max(1, +e.target.value || 10); markDirty(); };
+  if (ST.preview) {
+    $('#upd').disabled = true;
+    $('#upd').nextElementSibling.textContent = 'Preview не проверяет обновления обычной версии.';
+  }
   $('#upd').onchange = e => { draft.check_updates = e.target.checked; markDirty(); };
   $('#rev').onclick = () => { draft = null; render(); };
   $('#sv').onclick = e => act(e.currentTarget, saveDraft);
@@ -349,6 +377,79 @@ async function settingsPage(host) {
     markDirty(); toast('Добавлено — нажмите «Сохранить»', 'ok'); renderCustom();
     ['c-name', 'c-url', 'c-model', 'c-key'].forEach(i => { $('#' + i).value = ''; });
   };
+}
+
+function renderSpeech() {
+  const input = $('#dg-key'), clear = $('#dg-clear'), slot = 'DEEPGRAM_API_KEY';
+  if (!input) return;
+  const update = () => {
+    const ready = SET.deepgram_ready;
+    $('#dg-state').textContent = Object.hasOwn(draft.keys, slot) ? 'Не сохранено' : ready ? 'Ключ на сеанс' : 'Выключено';
+    input.placeholder = ready ? 'Ключ добавлен. Введите новый для замены' : 'Вставьте ключ и нажмите «Сохранить»';
+    clear.disabled = !(draft.keys[slot] ?? ready);
+  };
+  input.value = draft.keys[slot] || '';
+  input.onpaste = event => {
+    const value = event.clipboardData?.getData('text/plain')?.trim();
+    if (value && (/\s/.test(value) || value.length > 400)) {
+      event.preventDefault();
+      toast('Вставьте один ключ без пробелов, до 400 знаков.', 'bad');
+    }
+  };
+  input.oninput = () => {
+    if (input.value.trim()) draft.keys[slot] = input.value.trim();
+    else delete draft.keys[slot];
+    markDirty(); update();
+  };
+  clear.onclick = () => {
+    input.value = '';
+    draft.keys[slot] = '';
+    markDirty(); update();
+  };
+  update();
+}
+
+function renderWriter() {
+  const input = $('#sb-key'), check = $('#sb-check'), clear = $('#sb-clear'), note = $('#sb-result');
+  if (!input) return;
+  const slot = 'SANDBASE_API_KEY';
+  const update = () => {
+    const pending = Object.hasOwn(draft.keys, slot), ready = SET.sandbase_ready;
+    $('#sb-state').textContent = pending ? 'Не сохранено' : ready ? 'Ключ на сеанс' : 'Выключено';
+    input.placeholder = ready ? 'Ключ добавлен. Введите новый для замены' : 'Вставьте ключ и нажмите «Сохранить»';
+    check.disabled = pending || !ready;
+    clear.disabled = !(draft.keys[slot] ?? ready);
+    note.textContent = pending ? 'Нажмите «Сохранить». Ключ не записывается в файл.' :
+      'Проверка запрашивает только сведения о модели. Текст не отправляется.';
+  };
+  input.value = draft.keys[slot] || '';
+  input.onpaste = (event) => {
+    const value = event.clipboardData?.getData('text/plain')?.trim();
+    if (value && (/\s/.test(value) || value.length > 400)) {
+      event.preventDefault();
+      note.textContent = 'Вставьте один ключ без пробелов, до 400 знаков.';
+    }
+  };
+  input.oninput = () => {
+    if (input.value.trim()) draft.keys[slot] = input.value.trim();
+    else delete draft.keys[slot];
+    markDirty(); update();
+  };
+  clear.onclick = () => {
+    input.value = '';
+    draft.keys[slot] = '';
+    markDirty(); update();
+  };
+  check.onclick = async () => {
+    check.disabled = true;
+    note.textContent = 'Проверяю цену…';
+    try {
+      await api('/settings/sandbase', 'POST');
+      note.textContent = 'В каталоге SandBase указано $0 за вход и выход. Генерацию не запускали.';
+    } catch (err) { note.textContent = err.message; }
+    finally { check.disabled = !SET.sandbase_ready || Object.hasOwn(draft.keys, slot); }
+  };
+  update();
 }
 
 function renderCustom() {
@@ -547,6 +648,8 @@ async function saveDraft(quiet = false) {
   SET = r;
   const keepEnabled = draft.enabled, dirty = false;
   freshDraft(); draft.enabled = keepEnabled; draft.dirty = dirty;
+  renderWriter();
+  renderSpeech();
   await refreshState();
   const bar = $('#savebar'); if (bar) bar.hidden = true;
   if (!quiet && r.mode === 'models' && !r.n_minds) toast('Режим «Языковые модели» включён, но нет ни одной готовой модели (нужен ключ и хотя бы одна отмеченная модель). Пока мир не откроется — добавьте ключ или вернитесь к режиму «Без моделей».', 'bad');
@@ -582,9 +685,9 @@ async function exportPage(host) {
 
 /* ---------- о программе ---------- */
 async function about(host) {
-  host.innerHTML = `<h1>О программе</h1><p class="lead">AI World ${esc(ST.version)} · работает на вашем компьютере, наружу данные не отправляет (кроме запросов к тем моделям, ключи которых вы вставили).</p>
+  host.innerHTML = `<h1>О программе</h1><p class="lead">AI World ${ST.preview ? 'Preview ' : ''}${esc(ST.version)}${ST.commit ? ' · ' + esc(ST.commit.slice(0, 12)) : ''}. Миры хранятся на компьютере. При использовании сети запросы к моделям и подтверждённая диктовка передаются выбранным сервисам.</p>
   <div class="card"><div class="row sp"><h2 style="margin:0">Обновления</h2><button id="u-check">Проверить сейчас</button></div><div id="u-res" style="margin-top:12px" class="muted">Нажмите «Проверить сейчас».</div></div>
-  <div class="card"><h2>Как обновить и как удалить</h2><ul class="small" style="color:var(--text-2);padding-left:18px;margin:0"><li><b>Обновить:</b> скачайте новый установщик (кнопка выше) и запустите. Он закроет старую версию и заменит её. Ваши миры и настройки лежат отдельно и не пропадают.</li><li><b>Удалить:</b> «Параметры Windows → Приложения → AI World → Удалить». Установщик спросит, удалять ли и ваши миры с настройками.${ST.portable ? '' : ''}</li><li><b>Портативная версия (zip):</b> просто распакуйте в любую папку; всё хранится рядом, в папке <span class="mono">UserData</span>. Удалить — стереть папку целиком.</li></ul></div>
+  <div class="card"><h2>Как обновить и как удалить</h2><ul class="small" style="color:var(--text-2);padding-left:18px;margin:0"><li><b>Обновить:</b> скачайте новый установщик${ST.preview ? ' Preview из проверенной сборки' : ' (кнопка выше)'} и запустите. Он закроет старую версию и заменит её. Ваши миры и настройки лежат отдельно и не пропадают.</li><li><b>Удалить:</b> «Параметры Windows → Приложения → AI World${ST.preview ? ' Preview' : ''} → Удалить». Установщик спросит, удалять ли и ваши миры с настройками.${ST.portable ? '' : ''}</li><li><b>Портативная версия (zip):</b> просто распакуйте в любую папку; всё хранится рядом, в папке <span class="mono">UserData</span>. Удалить — стереть папку целиком.</li></ul></div>
   <div class="card"><h2>Папки</h2><table><tr><td>Данные (миры, настройки)</td><td class="mono">${esc(ST.data_dir)}</td><td><button class="sm" data-open="data">Открыть</button></td></tr><tr><td>Выгрузки</td><td class="mono">…/exports</td><td><button class="sm" data-open="exports">Открыть</button></td></tr><tr><td>Журналы</td><td class="mono">…/logs</td><td><button class="sm" data-open="logs">Открыть</button></td></tr><tr><td>Программа</td><td></td><td><button class="sm" data-open="install">Открыть</button></td></tr></table></div>
   <div class="card"><div class="row sp"><h2 style="margin:0">Журнал программы</h2><button class="sm" id="lg">Показать</button></div><pre class="log" id="lgv" hidden></pre></div>`;
   host.onclick = e => { const b = e.target.closest('[data-open]'); if (b) api('/open-folder', 'POST', { what: b.dataset.open }).catch(err => toast(err.message, 'bad')); };
@@ -596,6 +699,11 @@ async function about(host) {
     if (u.newer) el.innerHTML = `<div class="banner" style="margin:0"><div><b>Доступна версия ${esc(u.latest)}</b> <span class="muted">(у вас ${esc(u.current)})</span>${u.notes ? `<details><summary>Что нового</summary><pre class="log">${esc(u.notes)}</pre></details>` : ''}</div><span class="row" style="margin-left:auto">${u.download ? `<a class="btn primary" href="${esc(u.download)}">Скачать установщик</a>` : ''}<a class="btn" href="${esc(u.page || '#')}" target="_blank" rel="noopener noreferrer">Страница релиза</a></span></div>`;
     else el.innerHTML = `<span class="res ok">✓ У вас последняя версия (${esc(u.current)}).</span> <span class="muted small">Проверено ${esc(u.checked || '')} UTC</span>`;
   };
+  if (ST.preview) {
+    $('#u-check').remove();
+    $('#u-res').textContent = 'Отдельная тестовая версия. Перед обновлением сохраните копию папки данных.';
+    return;
+  }
   $('#u-check').onclick = e => act(e.currentTarget, async () => { showU(await api('/update?force=1')); await refreshState(); });
   if (ST.update) showU(ST.update);
 }

@@ -1,6 +1,7 @@
 //! The only module that touches the `aiworld_core` simulation API. Everything else in the server
 //! works with plain `serde_json::Value`s and the small types below.
 
+use aiworld_core::business::pilot;
 use aiworld_core::mind::{Brain, CacheMode};
 use aiworld_core::pack::Pack;
 use aiworld_core::sim::Sim;
@@ -64,7 +65,7 @@ fn brain(pack: &Pack) -> anyhow::Result<Brain> {
 pub fn open_sim(db: &Path, pack_dir: &Path) -> anyhow::Result<Sim> {
     let pack = Pack::load(pack_dir)?;
     let b = brain(&pack)?;
-    let mut sim = Sim::open(db, pack, b)?;
+    let mut sim = Sim::open_saved(db, pack, b)?;
     // Commit a week at a time so a browser can follow a slow run and a failure loses at most a week.
     sim.chunk_days = Some(7);
     sim.prefetch = match CHOICE.read().unwrap().as_ref() {
@@ -131,7 +132,7 @@ pub fn snapshot(sim: &Sim) -> Value {
         .businesses
         .values()
         .map(|b| {
-            json!({
+            let mut entry = json!({
                 "id": b.id,
                 "name": b.name,
                 "archetype": b.archetype,
@@ -153,7 +154,11 @@ pub fn snapshot(sim: &Sim) -> Value {
                 "market_fit": b.fit,
                 "stakes": b.stakes.iter().map(|(r, s)| json!({"resident": r, "name": name(*r), "pct": s * 100.0})).collect::<Vec<_>>(),
                 "seeking_funding": b.funding_ask.map(|(a, e)| json!({"amount_uah": a as f64 / 100.0, "equity_pct": e * 100.0})),
-            })
+            });
+            if let Some(summary) = pilot_summary(sim, b) {
+                entry["pilot"] = summary;
+            }
+            entry
         })
         .collect();
     let posts: Vec<Value> = w
@@ -262,9 +267,70 @@ pub fn exchange(sim: &Sim) -> Result<Value, String> {
     Ok(aiworld_core::exchange::exchange(&sim.world, &q, 24))
 }
 
+/// Journal facts only. The first service receipt is not a quote, share trade, or
+/// transfer of ownership. Never publish the set of residents who responded.
+fn pilot_summary(sim: &Sim, b: &aiworld_core::world::Business) -> Option<Value> {
+    let x = sim.world.pilots.get(b.id)?;
+    Some(json!({
+        "idea": x.terms.idea,
+        "sold": x.sold, "seats": x.terms.seats, "net_minor": x.net_minor(),
+        "inactive": pilot::status(&sim.world, b, x).err(),
+        "first": x.first.map(|(at, price)| json!({
+            "kind": "company", "event": "service_sale", "company_id": b.id,
+            "date": at.date_string(), "at": at.0, "price_minor": price,
+        })),
+    }))
+}
+
 pub fn company(sim: &Sim, id: u32) -> Result<Value, String> {
     let q = sim.store.quotes().map_err(|e| format!("{e:#}"))?;
-    aiworld_core::exchange::company(&sim.world, &q, id).ok_or_else(|| format!("no company {id}"))
+    let mut card = aiworld_core::exchange::company(&sim.world, &q, id).ok_or_else(|| format!("no company {id}"))?;
+    let b = &sim.world.businesses[&id];
+    let source = |idea| {
+        sim.world.initiatives.items.get(&idea).map(|item| {
+            let c = &item.card;
+            let field = aiworld_core::life::SUBJECTS.iter().find(|s| s.0 == c.field).map(|s| s.1);
+            json!({"id": c.id, "title": c.title, "need": c.need, "field": c.field,
+                "subject": field, "author": c.owner})
+        })
+    };
+    if let Some(x) = sim.world.pilots.get(id) {
+        let (offers, offer_count) = if pilot::status(&sim.world, b, x).is_ok() {
+            pilot::alternatives(sim, b)
+        } else {
+            (vec![], 0)
+        };
+        card["pilot"] = json!({
+            "summary": pilot_summary(sim, b), "source": source(x.terms.idea), "terms": x.terms,
+            "started": x.started.date_string(), "stopped": x.stopped.map(|t| t.date_string()),
+            "revenue_minor": x.revenue_minor, "commission_minor": x.commission_minor,
+            "tax_minor": x.tax_minor, "refused": x.refused, "alternatives": x.alternatives,
+            "offers": offers, "offer_count": offer_count,
+        });
+    } else {
+        let choices: Vec<_> = pilot::proposals(sim, b).take(24)
+            .map(|t| json!({"terms": t, "source": source(t.idea), "affordable": b.cash_minor >= t.setup_minor})).collect();
+        if !choices.is_empty() {
+            card["pilot_choices"] = json!(choices);
+        }
+    }
+    Ok(card)
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PilotRequest {
+    pub world_id: Option<String>,
+    digest: String,
+    now_minutes: i64,
+    action: pilot::Action,
+}
+
+pub fn apply_pilot(sim: &mut Sim, id: u32, req: PilotRequest) -> Result<Value, String> {
+    if req.now_minutes != sim.world.now.0 || req.digest != format!("{:016x}", sim.world.digest()) {
+        return Err("Мир изменился. Проверьте решение ещё раз.".into());
+    }
+    sim.city_pilot(id, req.action).map(|seq| json!({"seq": seq})).map_err(|e| e.to_string())
 }
 
 pub fn news(sim: &Sim, limit: usize, min_importance: u64) -> Result<Value, String> {

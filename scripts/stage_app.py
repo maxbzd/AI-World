@@ -1,6 +1,6 @@
 """Collects the program folder (exe + data + viewer + menu + providers) and, optionally, the portable zip.
 Usage: python scripts/stage_app.py <exe> <stage-dir> [portable.zip]"""
-import pathlib, shutil, sys, zipfile
+import os, pathlib, shutil, sys, zipfile
 
 root = pathlib.Path(__file__).resolve().parent.parent
 exe = pathlib.Path(sys.argv[1])
@@ -23,6 +23,7 @@ if zip_out:
     with zipfile.ZipFile(zip_out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for p in sorted(stage.rglob("*")):
             if p.is_file():
-                z.write(p, pathlib.PurePosixPath("AI World") / p.relative_to(stage).as_posix())
+                product = "AI World Preview" if os.getenv("AIWORLD_PREVIEW") == "1" else "AI World"
+                z.write(p, pathlib.PurePosixPath(product) / p.relative_to(stage).as_posix())
     (stage / "portable.flag").unlink()
     print(f"{zip_out}  {zip_out.stat().st_size / 1e6:.1f} MB")

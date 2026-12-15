@@ -1,5 +1,12 @@
 //! Subjective knowledge, personal goals, negotiated work and club decisions.
 //! Only accepted actions change the projection. Cash and posts use normal deltas.
+mod evenings;
+pub use evenings::{Evening, Funding, Need, evening_step};
+
+pub fn evenings_enabled() -> bool {
+    std::env::var_os("AIWORLD_EVENINGS").as_deref() == Some(std::ffi::OsStr::new("open"))
+}
+
 use crate::{
     model::{Primitive, ResidentId as Id, ResolvedAction},
     time::{MIN_PER_DAY, SimTime},
@@ -62,6 +69,22 @@ pub enum Action {
     },
     Cancel {
         deal: u32,
+    },
+    EveningNeed {
+        group: u32,
+    },
+    EveningMotion {
+        group: u32,
+        funding: Funding,
+    },
+    Commission {
+        plan: u32,
+        to: Id,
+        fee: u32,
+        days: u32,
+    },
+    EveningSession {
+        plan: u32,
     },
     Motion {
         group: u32,
@@ -214,6 +237,8 @@ impl Deal {
 }
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Order {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evening: Option<u32>,
     #[serde(flatten)]
     pub deal: Deal,
     pub deadline: String,
@@ -294,6 +319,8 @@ pub struct Society {
     missions: BTreeMap<u32, String>,
     invitations: BTreeMap<Id, Vec<Invitation>>,
     ballots: BTreeMap<u32, Ballot>,
+    #[serde(skip_serializing_if = "evenings::Registry::is_empty")]
+    evenings: evenings::Registry,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -304,6 +331,10 @@ pub struct Perspective {
     pub councils: Vec<Council>,
     #[serde(default)]
     pub invitations: Vec<Invitation>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub needs: Vec<Need>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub evenings: Vec<Evening>,
 }
 
 pub enum Change {
@@ -324,7 +355,8 @@ fn terms(fee: u32, days: u32) -> Result<(), &'static str> {
 }
 impl Society {
     pub fn may_join(&self, id: Id, group: u32, t: SimTime) -> bool {
-        !self.missions.contains_key(&group) || self.invites(id, t).any(|i| i.group == group)
+        (!self.missions.contains_key(&group) || self.invites(id, t).any(|i| i.group == group))
+            && !self.evenings.hired_worker(group, id, t, &self.deals)
     }
     fn invites(&self, id: Id, t: SimTime) -> impl Iterator<Item = &Invitation> {
         self.invitations
@@ -334,6 +366,7 @@ impl Society {
             .filter(move |i| i.expires > t)
     }
     pub fn leave(&mut self, group: u32, id: Id, empty: bool) {
+        self.evenings.leave(group, id, empty, &mut self.deals);
         if empty {
             self.missions.remove(&group);
             self.ballots.remove(&group);
@@ -391,6 +424,7 @@ impl Society {
                     .take(if archive { 6 } else { 0 }),
             )
             .map(|d| Order {
+                evening: self.evenings.linked(d.id),
                 deal: Deal {
                     phase: d.phase_at(t),
                     ..d.clone()
@@ -399,7 +433,7 @@ impl Society {
                 late: d.open(t) && t >= d.due,
             })
             .collect();
-        let councils = w
+        let councils: Vec<_> = w
             .groups
             .values()
             .filter(|g| g.members.contains(&id))
@@ -419,6 +453,7 @@ impl Society {
                     no: b.map_or(0, |b| b.count(false)),
                     required: b.map_or(0, |b| b.votes.len() / 2 + 1),
                     can_vote: outcome == Some(Outcome::Voting)
+                        && self.evenings.can_vote(g.id, id)
                         && b.is_some_and(|b| b.votes.get(&id) == Some(&None)),
                     deadline: b.map(|b| b.due.date_string()).unwrap_or_default(),
                 }
@@ -426,6 +461,8 @@ impl Society {
             .collect();
         Perspective {
             invitations: self.invites(id, t).cloned().collect(),
+            needs: self.evenings.needs(&councils, id, t),
+            evenings: self.evenings.history(&self.deals, id, t, archive),
             strategy,
             reports,
             orders,
@@ -452,6 +489,10 @@ impl Society {
                 && (me.relations.contains_key(to) || me.threads.contains_key(to))
         };
         match op {
+            EveningNeed { .. }
+            | EveningMotion { .. }
+            | Commission { .. }
+            | EveningSession { .. } => self.validate_evening(w, id, t, cash, op),
             Found { name, mission } => {
                 if me.age(t) < 16
                     || !valid(name, 50)
@@ -486,7 +527,8 @@ impl Society {
                 if !contact(to)
                     || w.residents[to].age(t) < 14
                     || self.invites(*to, t).count() >= 4
-                    || self.may_join(*to, *group, t)
+                    || self.invites(*to, t).any(|i| i.group == *group)
+                    || self.evenings.hired_worker(*group, *to, t, &self.deals)
                 {
                     return Err("Сейчас нельзя отправить приглашение");
                 }
@@ -606,6 +648,7 @@ impl Society {
                     .get(deal)
                     .filter(|d| d.open(t) && (d.buyer == id || d.worker == id))
                     .ok_or("Нет такого открытого договора")?;
+                self.evenings.check_terms(d, op)?;
                 let other = d.peer(id);
                 let turn = d.phase == Phase::Offered && d.terms().author != id;
                 let amount = i64::from(d.terms().fee) * 100;
@@ -647,7 +690,13 @@ impl Society {
                                 "Нужна новая работа до 320 символов и силы на её подготовку",
                             );
                         }
-                        format!("Работа по договору №{deal} готова. {text}")
+                        if d.feedback.is_some() && self.evenings.linked(*deal).is_some() {
+                            // A corrected numeric timetable contains no new words.
+                            // Tell the message filter which revision this is.
+                            format!("Исправленное расписание занятий №{deal}. {text}")
+                        } else {
+                            format!("Работа по договору №{deal} готова. {text}")
+                        }
                     }
                     Revise { feedback, .. }
                         if id == d.buyer
@@ -680,6 +729,7 @@ impl Society {
                     .get(group)
                     .filter(|g| g.members.contains(&id))
                     .ok_or("Только для участников")?;
+                self.evenings.check_ballot(*group, id, t, op)?;
                 let b = self.ballots.get(group);
                 let status = b.map(|b| b.outcome(t));
                 match op {
@@ -764,7 +814,12 @@ impl Society {
             }
             _ => return,
         };
-        match op {
+        // Keep the original op in the event; reuse the exact same ballot and
+        // deal projections as a plain motion or private order.
+        let normalized = evenings::normalize(op);
+        match normalized.as_ref().unwrap_or(op) {
+            EveningNeed { .. } | EveningSession { .. } => {}
+            EveningMotion { .. } | Commission { .. } => unreachable!("normalized above"),
             Found { mission, .. } => {
                 if let Some((_, crate::model::Delta::GroupCreate { id: group, .. })) =
                     a.effects.first()
@@ -907,6 +962,8 @@ impl Society {
             }
             Publish { group } => self.ballots.get_mut(group).unwrap().published = true,
         }
+        self.evenings
+            .record(id, t, op, &self.ballots, &self.deals, groups);
     }
     fn observe(&mut self, id: Id, p: &Resident, t: SimTime) {
         self.learn(

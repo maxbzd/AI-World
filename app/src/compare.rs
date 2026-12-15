@@ -56,7 +56,9 @@ pub fn compare(app: &App, left: &str, right: &str) -> Result<Value> {
     );
     let (a, ta) = open(app, left)?;
     let (b, tb) = open(app, right)?;
-    let query = "SELECT t,payload FROM events ORDER BY seq";
+    let mut left_log = aiworld_core::replay::SavedReplay::read(&a)?;
+    let mut right_log = aiworld_core::replay::SavedReplay::read(&b)?;
+    let query = "SELECT t,payload,seq FROM events ORDER BY seq";
     let mut qa = a.prepare(query)?;
     let mut qb = b.prepare(query)?;
     let mut ra = qa.query([])?;
@@ -69,10 +71,10 @@ pub fn compare(app: &App, left: &str, right: &str) -> Result<Value> {
     let mut split = None;
     // Matching numbers are meaningful only for births in the common prefix.
     loop {
-        let read = |rows: &mut rusqlite::Rows<'_>| -> Result<Option<(i64, String)>> {
+        let read = |rows: &mut rusqlite::Rows<'_>| -> Result<Option<(i64, String, i64)>> {
             Ok(rows
                 .next()?
-                .map(|r| Ok::<_, rusqlite::Error>((r.get(0)?, r.get(1)?)))
+                .map(|r| Ok::<_, rusqlite::Error>((r.get(0)?, r.get(1)?, r.get(2)?)))
                 .transpose()?)
         };
         let first = read(&mut ra)?;
@@ -89,8 +91,8 @@ pub fn compare(app: &App, left: &str, right: &str) -> Result<Value> {
                 .min()
                 .map(|t| SimTime(t).date_string());
         }
-        for (world, row) in [(&mut wa, first), (&mut wb, second)] {
-            if let Some((t, raw)) = row {
+        for (world, log, row) in [(&mut wa, &mut left_log, first), (&mut wb, &mut right_log, second)] {
+            if let Some((t, raw, seq)) = row {
                 let event: Event = serde_json::from_str(&raw)?;
                 if together {
                     last = Some(SimTime(t).date_string());
@@ -98,12 +100,12 @@ pub fn compare(app: &App, left: &str, right: &str) -> Result<Value> {
                         shared.insert(*id);
                     }
                 }
-                world.apply(SimTime(t), &event);
+                log.apply(world, seq, SimTime(t), &event)?;
             }
         }
     }
-    wa.now = ta;
-    wb.now = tb;
+    left_log.finish(&mut wa)?;
+    right_log.finish(&mut wb)?;
     let mut rows = vec![];
     for &id in wa.residents.keys() {
         let one = person(&wa, id);
@@ -117,7 +119,16 @@ pub fn compare(app: &App, left: &str, right: &str) -> Result<Value> {
     for &id in wb.residents.keys().filter(|id| !shared.contains(id)) {
         rows.push(json!({"left":null,"right":person(&wb,id)}));
     }
+    let warning = if ta != tb || wa.seed != wb.seed {
+        "Разные даты или seed: сравнение неоднозначно."
+    } else {
+        "У обычных сохранений неизвестен протокол. Различия не доказывают причинную связь."
+    };
     Ok(
-        json!({"dates":[ta.date_string(),tb.date_string()],"shared":shared.len(),"last":last,"split":split,"rows":rows}),
+        json!({"warning":warning,"dates":[ta.date_string(),tb.date_string()],"shared":shared.len(),"last":last,"split":split,"rows":rows}),
     )
 }
+
+#[path = "../../lab/fork_lab/engine.rs"]
+mod fork_lab;
+pub use fork_lab::experiment;
