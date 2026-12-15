@@ -93,6 +93,7 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/studio/{id}/preview", post(crate::studio::validate_scenario).layer(axum::extract::DefaultBodyLimit::max(40 * 1024 * 1024)))
         .route("/worlds", get(list_worlds).post(create_world))
         .route("/compare/{left}/{right}", get(compare_worlds))
+        .route("/worlds/{id}/experiment", post(experiment))
         .route("/worlds/{id}/open", post(open_world))
         .route("/worlds/{id}/duplicate", post(duplicate_world))
         .route("/worlds/{id}/rename", post(rename_world))
@@ -280,6 +281,11 @@ async fn test_model(State(app): S, Json(body): Json<Value>) -> R {
         // The error text may quote the request; never let a key through.
         Err(e) => json!({"ok": false, "error": e.replace(&key, "***").chars().take(600).collect::<String>()}),
     }))
+}
+
+async fn experiment(State(app): S, Path(id): Path<String>, Json(body): Json<Value>) -> R {
+    app.touch();
+    crate::compare::experiment(app, id, body).await.map(Json).map_err(bad)
 }
 
 async fn compare_worlds(State(app): S, Path((left,right)): Path<(String,String)>) -> R {
