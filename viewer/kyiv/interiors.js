@@ -60,7 +60,8 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
   let page = 0,
     employees = [];
   const camera = new T.PerspectiveCamera(32, 1, 0.08, 180);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = document.documentElement.classList.contains('still') ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches;
   let whole = false,
     tap;
   let active = false,
@@ -84,6 +85,7 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     elapsed = 0,
     progress = 0.42,
     manual,
+    filmPose,
     pan,
     mode = '',
     signature = '',
@@ -102,6 +104,7 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
       y: whole ? 0 : 0.69,
     };
     film = false;
+    filmPose = null;
     dirty = true;
     $('#roomFilm').setAttribute('aria-pressed', false);
   }
@@ -232,7 +235,7 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     const empty = !account && !actor;
     if (actor) title = actor.name || labels[kind] + ' № ' + actor.id;
     else if (account) title = names[kind][plan ? (seed >>> 6) % 4 : city === 'kyiv' ? 0 : 1];
-    else title = request ? 'Проверка адреса…' : 'Нет привязки';
+    else title = request ? 'Проверка адреса…' : plan ? 'Нет привязки' : 'Пример интерьера';
     const open = isOpen(getHour());
     const night = getHour() < 6 || getHour() >= 19;
     employees = [];
@@ -257,7 +260,10 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     $('#roomCity').textContent = cityName + '  /  ' + labels[kind] + (plan ? '  /  № ' + (index + 1) : '');
     $('#roomName').textContent = title;
     const source = account ? 'demo' : !plan ? 'gallery' : actor ? 'world' : 'empty';
-    const state = account ? 'Демо' : !plan ? 'Галерея' : actor ? 'Условный адрес' : 'Без привязки';
+    const state = account ? 'Демо · вне игрового мира' :
+      plan ? (actor ? 'Условный адрес' : 'Без привязки') :
+      !actor ? 'Галерея · без привязки к миру' :
+      resident ? 'Галерея · житель города' : 'Галерея · бизнес города';
     $('#roomState').textContent =
       state + (kind !== 'flat' && !empty ? (open ? ' · Открыто' : ' · Закрыто') : '') +
       (plan ? ' · ≈ ' + metres(plan.units[index].area) : '');
@@ -467,14 +473,22 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     }
     if (kind !== 'flat') line('Часы работы', kinds[kind][2] + ':00 – ' + kinds[kind][3] + ':00');
     if (company) {
+      action('Карточка компании', () => host.cityWorld.openCompany(company.id));
       const owner = rows.people.get(company.owner);
       if (owner) line('Владелец', owner.name);
       line('Сотрудники', employees.length);
       line('Касса', money(company.cash_uah));
-      line('Выручка', money(company.revenue_last_uah));
-      line('Прибыль', money(company.profit_last_uah));
+      line(company.pilot ? 'Обычная выручка / мес.' : 'Выручка', money(company.revenue_last_uah));
+      line(company.pilot ? 'Обычная прибыль / мес.' : 'Прибыль', money(company.profit_last_uah));
+      const pilot = company.pilot;
+      if (pilot) {
+        const exact = n => (n / 100).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₴';
+        line('Практикум №' + pilot.idea, pilot.sold + ' из ' + pilot.seats);
+        line('Первая продажа', pilot.first ? pilot.first.date + ' · ' + exact(pilot.first.price_minor) : 'Продаж пока нет');
+        line('Итог практикума', exact(pilot.net_minor));
+        if (pilot.inactive) note(pilot.inactive);
+      }
       note('Данные симуляции · ' + world.date + '. Посетители и часы работы показаны условно.');
-      action('Карточка компании', () => host.cityWorld.openCompany(company.id));
       const listed = employees.slice(0, galleryPageSize);
       for (const id of [company.owner, ...listed]) {
         const r = rows.people.get(id);
@@ -530,11 +544,17 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     floor = cap(n, 1, plan.floors);
     select(history.get(building.id)?.[floor] ?? index);
   }
-  function enter(home, type = 'cafe', slot) {
+  function enter(home, type, slot) {
     const next = home ? verifiedPlan(stock, home) || floorplan(home) : null;
     if (home && !next?.units.length) return false;
     cancelRequest();
     readWorld();
+    // Choose an existing city record on an unqualified gallery visit. Never infer
+    // occupancy from the model: an explicit tab, floor or slot still wins.
+    if (!home && type == null && host?.cityWorld) {
+      type = types.find(tab => rows.groups[tab].length) || 'flat';
+    }
+    type ??= 'cafe';
     whole = false;
     plan = next;
     building = home;
@@ -655,6 +675,12 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     const dist = whole
       ? model.extent * (film ? 2.17 : Math.max(1.58, 2.07 / aspect))
       : 23.45 * Math.max(1, 1.32 / aspect);
+    // Preserve the displayed pose (including the wide lens) on a live
+    // accessibility change rather than jumping back to the start of the reel.
+    if (film) {
+      filmPose = m;
+      if (whole) filmPose = { ...m, zoom: 2.17 / Math.max(1.58, 2.07 / aspect) };
+    }
     if (camera.far < dist * 3) {
       camera.far = dist * 3;
       camera.updateProjectionMatrix();
@@ -682,6 +708,17 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
     dirty = true;
     $('#roomFilm').setAttribute('aria-pressed', false);
   }
+  addEventListener('aiw:reduce-motion', () => {
+    moving = false;
+    if (!active) return;
+    if (film) {
+      if (filmPose) manual = filmPose;
+      stopFilm();
+    }
+    $('#roomMotion').setAttribute('aria-pressed', 'false');
+    $('#roomMotion').innerHTML = icon('play');
+    dirty = true;
+  });
   const canvas = renderer.domElement,
     points = new Map();
   for (const name of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'wheel', 'dblclick'])
@@ -783,6 +820,7 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
   };
   $('#roomFilm').onclick = () => {
     film = !film;
+    filmPose = null;
     elapsed = 0;
     dirty = true;
     $('#roomFilm').setAttribute('aria-pressed', film);

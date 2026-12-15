@@ -72,26 +72,29 @@ body.daymode .tag{color:#111;text-shadow:0 0 6px rgba(255,255,255,.85)} body.day
 #tod button.on{background:rgba(255,255,255,.14);color:var(--text)}
 #err{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);color:#ff8fa3;font-size:14px;text-align:center;display:none;max-width:480px}
 </style>
+<link rel="stylesheet" href="./places.css">
 </head>
 <body class="real">
 <canvas id="gl"></canvas>
 <div id="labels"></div>
 <div id="title">
-  <div id="kicker">AI World · Киев</div>
+  <div class="place-heading"><a class="place-back" href="./#/planet">К планете</a><span id="kicker">AI World · Жители и связи</span></div>
   <div id="date">—</div>
-  <div id="sub"><b id="alive">0</b> живых<span class="demo">DEMO</span><span id="country"></span></div>
+  <div id="sub"><b id="alive">0</b> живых во всём мире<span class="demo">ДЕМО</span><span id="country"></span></div>
+  <div class="place-legend">Расположение жителей условное</div>
   <div id="cities" aria-label="Город"></div>
 </div>
 <button id="socbtn" class="sx-toggle sx-btn" aria-pressed="false">Соцсеть</button>
 <div id="soclegend"><div id="lg-biz"></div><div id="lg-arc"></div></div>
 <div id="card" class="g"></div>
 <div id="feed"></div>
-<div id="note"></div>
-<div id="tod" class="g"><button data-t="night" class="on">Ночь</button><button data-t="dusk">Сумерки</button><button data-t="day">День · 1 июня</button></div>
+<div id="note" tabindex="0" role="note" aria-label="Источники данных"></div>
+<div id="tod" class="g" role="group" aria-label="Освещение"><button data-t="night" class="on">Ночь</button><button data-t="dusk">Сумерки</button><button data-t="day" title="Освещение 1 июня. Дата игры не изменится.">Летний день</button></div>
 <div id="views" class="g"></div>
-<div id="loading">загрузка города…</div>
+<div id="loading" role="status">Загрузка города…</div>
 <div id="err"></div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>
+<script src="./places.js"></script>
 <script type="module" src="./real.js"></script>
 </body>
 </html>

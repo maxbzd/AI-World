@@ -85,7 +85,7 @@ function describe(ev) {
     case 'distress': out.push({ text: `${who} в тяжёлом положении${p.reason ? ': ' + p.reason : ''}`, color: '#ff5470', subject: sid }); break;
     case 'died': out.push({ text: `${who} ${g(r, 'умер', 'умерла')}${p.cause ? ' — ' + p.cause : ''}`, color: '#ff5470', subject: sid }); break;
     case 'born': out.push({ text: `В городе ${g(r, 'родился', 'родилась')} ${p.name || who}`, color: '#44e0b0', subject: sid }); break;
-    case 'world_created': out.push({ text: 'Мир создан. Киев, 2019 год', color: '#ffb454' }); break;
+    case 'world_created': out.push({ text: 'Мир создан', color: '#ffb454' }); break;
     case 'reseeded': out.push({ text: 'Мир пересоздан с новым зерном', color: '#ffb454' }); break;
     default: out.push({ text: `${ev.kind}`, color: '#8d96b8', subject: sid });
   }
@@ -490,20 +490,23 @@ let last = performance.now(), frame = 0;
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; frame++;
   const k = 1 - Math.pow(0.001, dt);
+  const still = document.documentElement.classList.contains('still');
+  const scaleEase = still ? 1 : k * 0.9, lensEase = still ? 1 : k * 0.8;
   // zoom transition between planet and city: scale one down while the other grows
-  planetScale += ((mode === 'planet' ? 1 : 7) - planetScale) * k * 0.9;
-  cityScale += ((mode === 'planet' ? 0.12 : 1) - cityScale) * k * 0.9;
+  planetScale += ((mode === 'planet' ? 1 : 7) - planetScale) * scaleEase;
+  cityScale += ((mode === 'planet' ? 0.12 : 1) - cityScale) * scaleEase;
   planet.scale.setScalar(planetScale); planet.visible = planetScale < 6.3;
   city.scale.setScalar(cityScale); city.visible = cityScale > 0.2;
-  if (mode === 'planet') { globe.rotation.y += dt * 0.05; cam.tYaw = 0; }
-  if (mode === 'planet') {
+  if (mode === 'planet') cam.tYaw = 0;
+  if (mode === 'planet' && !still) {
+    globe.rotation.y += dt * 0.05;
     // slowly spin but hold near Kyiv marker; recenter so label stays visible
     const ky = globe.userData.kyiv; const ang = Math.atan2(ky.x, ky.z); const target = -ang; let diff = (target - globe.rotation.y) % (2 * Math.PI); if (diff > Math.PI) diff -= 2 * Math.PI; if (diff < -Math.PI) diff += 2 * Math.PI;
     globe.rotation.y += diff * k * 0.4 - dt * 0.05; globe.rotation.x += (0.0 - globe.rotation.x) * k;
   }
   if (mode === 'person' && S.selected != null && dots.has(S.selected)) cam.tLook.copy(dots.get(S.selected).pos);
-  for (const key of ['yaw', 'pitch', 'dist']) cam[key] += (cam['t' + (key[0].toUpperCase() + key.slice(1))] - cam[key]) * k * 0.8;
-  cam.look.lerp(cam.tLook, k * 0.8);
+  for (const key of ['yaw', 'pitch', 'dist']) cam[key] += (cam['t' + (key[0].toUpperCase() + key.slice(1))] - cam[key]) * lensEase;
+  cam.look.lerp(cam.tLook, lensEase);
   const cp = Math.cos(cam.pitch), baseDist = mode === 'planet' ? cam.dist : cam.dist * cityScale ** 0.0;
   camera.position.set(cam.look.x + Math.sin(cam.yaw) * cp * baseDist, cam.look.y + Math.sin(cam.pitch) * baseDist, cam.look.z + Math.cos(cam.yaw) * cp * baseDist);
   camera.lookAt(cam.look);

@@ -152,8 +152,8 @@ def run(exe, base, provider, user_dir):
             count.fill("1000")
             page.locator("#nw-go").click()
             page.wait_for_url("**/studio.html?**", timeout=20000)
-            page.wait_for_function("document.querySelector('sup')?.textContent === '1000'", timeout=120000)
-            assert page.locator(".st-list button").count() == 60
+            page.wait_for_function("document.querySelector('sup')?.textContent.replaceAll(/\\s/g,'') === '1000'", timeout=120000)
+            assert page.locator(".st-list button[data-pick]").count() == 36
             page.locator("[data-do=page-next]").click()
             page.get_by_role("searchbox", name="Найти персонажа").fill("№1000")
             page.locator('[data-pick="1000"]').wait_for()
@@ -209,6 +209,7 @@ def run(exe, base, provider, user_dir):
             page.locator('[data-do=apply]').click()
             assert page.locator('[data-k=age][type=number]').input_value() == "31"
             assert page.locator('[data-k="portrait.biography"]').input_value() == profile_before
+            page.locator('[data-do=chat]').click()
             page.locator('[data-do=scope-clear]').click()
             page.locator('[data-lock=name]').click()
             ask("закреплённое имя")
@@ -223,6 +224,7 @@ def run(exe, base, provider, user_dir):
             panel.get_by_role("button",name="Отправить").click()
             page.wait_for_function("""(() => document.querySelector('dialog[open] [data-tool=ask]')?.disabled === false)()""")
             assert panel.get_by_role("button",name="Применить всё").count()==0
+            page.locator("#st-decision [data-answer=yes]").click()
             panel.locator("textarea").fill("создать мастерскую с допустимым капиталом")
             panel.get_by_role("button",name="Отправить").click()
             panel.get_by_role("button",name="Применить всё").click()
@@ -237,7 +239,8 @@ def run(exe, base, provider, user_dir):
             page.reload()
             assert page.locator('[data-k=age][type=number]').input_value() == "31"
             page.locator('[data-do=start]').click()
-            page.wait_for_url(base+"/")
+            page.locator('#st-decision [data-answer=yes]').click()
+            page.wait_for_url(lambda u: u.split("#")[0] == base+"/")
             saved = call("/api/resident/6")
             assert saved["age"] == 31 and saved["name"] == "Марта Зарічна"
             assert saved["portrait"]["biography"] == profile_before
@@ -254,10 +257,11 @@ def run(exe, base, provider, user_dir):
             page.goto(base + "/menu/#worlds")
             page.locator(f'[data-id="{world}"] [data-a="add-resident"]').click()
             page.wait_for_url("**&add=1**")
-            page.locator('[data-do=random]').click()
+            page.locator('.st-quick [data-do=random]').click()
             page.locator('dialog[open] [data-tool=draft-add]').click()
             page.locator('[data-do=start]').click()
-            page.wait_for_url(base+"/")
+            page.locator('#st-decision [data-answer=yes]').click()
+            page.wait_for_url(lambda u: u.split("#")[0] == base+"/")
             after = call("/api/world")
             assert after["residents"][:-1] == digest["residents"] and len(after["residents"]) == 7
             assert not js_errors, js_errors

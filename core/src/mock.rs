@@ -370,6 +370,10 @@ impl Mind for MockMind {
                 return Ok(step);
             }
         }
+        if crate::society::evenings_enabled()
+            && let Some(step) = crate::society::evening_step(v, req.reason, Rng::keyed(h, &[0xE20])) {
+            return Ok(step);
+        }
         if let Some(step) = society_step(v, req.reason, &mut Rng::keyed(h, &[2])) {
             return Ok(step);
         }

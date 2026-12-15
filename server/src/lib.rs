@@ -2,6 +2,7 @@
 
 pub mod adapter;
 mod events_db;
+mod overview;
 
 use adapter::{Paths, RunError, RunSpec};
 use axum::{
@@ -301,7 +302,12 @@ struct NewsQuery {
 
 async fn api_news(State(s): State<AppState>, Query(q): Query<NewsQuery>) -> Result<Json<Value>, ApiError> {
     let (limit, min) = (q.limit.unwrap_or(60).clamp(1, 500), q.min.unwrap_or(1));
-    Ok(Json(s.query(Box::new(move |sim| adapter::news(sim, limit, min).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e)))).await?))
+    let world_id = s.world_id.clone();
+    Ok(Json(s.query(Box::new(move |sim| {
+        let mut feed = adapter::news(sim, limit, min).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        feed["overview"] = overview::read(&sim.world, world_id.as_deref());
+        Ok(feed)
+    })).await?))
 }
 
 async fn decision_limit(State(s): State<AppState>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
@@ -323,6 +329,18 @@ async fn api_exchange(State(s): State<AppState>) -> Result<Json<Value>, ApiError
 
 async fn api_company(State(s): State<AppState>, axum::extract::Path(id): axum::extract::Path<u32>) -> Result<Json<Value>, ApiError> {
     Ok(Json(s.query(Box::new(move |sim| adapter::company(sim, id).map_err(|e| (StatusCode::NOT_FOUND, e)))).await?))
+}
+
+async fn api_company_pilot(State(s): State<AppState>, UrlPath(id): UrlPath<u32>, Json(req): Json<adapter::PilotRequest>) -> Result<Json<Value>, ApiError> {
+    if s.is_running() {
+        return Err(ApiError(StatusCode::CONFLICT, "Дождитесь окончания расчёта".into()));
+    }
+    if req.world_id != s.world_id {
+        return Err(ApiError(StatusCode::BAD_REQUEST, "Открыт другой мир".into()));
+    }
+    Ok(Json(s.query(Box::new(move |sim| {
+        adapter::apply_pilot(sim, id, req).map_err(|e| (StatusCode::BAD_REQUEST, e))
+    })).await?))
 }
 
 /// Adds a person from real life (see `adapter::add_person`).
@@ -548,6 +566,7 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .route("/api/exchange", get(api_exchange))
         .route("/api/usage", get(api_usage).post(decision_limit))
         .route("/api/company/{id}", get(api_company))
+        .route("/api/company/{id}/pilot", post(api_company_pilot))
         .route("/api/photos", get(api_photos))
         .route("/api/photo/{id}", get(api_photo_get).put(api_photo_put).delete(api_photo_delete).layer(DefaultBodyLimit::max(PHOTO_MAX_BYTES)))
         .route("/api/{*rest}", any(api_not_found))

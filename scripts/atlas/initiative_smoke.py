@@ -74,7 +74,13 @@ def check(base, screenshots, all_cities):
                 )
                 state = scene.evaluate("window.__aiw")
                 assert not state["errors"] and state["loaded"] == state["expected"], name
-                print(name, state["loaded"], "loaded", flush=True)
+                # A panorama may legitimately need no street tiles. Require a real
+                # rendered scene even then; equality of two zero counters is not proof.
+                assert state["draws"] > 0 and state["triangles"] > 0, name
+                assert state["loaded"] > 0 or state["overview"], name
+                if screenshots:
+                    page.screenshot(path=screenshots / f"{name}.jpg", quality=84)
+                print(name, state["loaded"], "tiles,", state["triangles"], "triangles", flush=True)
         assert not errors, errors
         print("PASS city → apartment → resident → ideas → same apartment", flush=True)
         browser.close()

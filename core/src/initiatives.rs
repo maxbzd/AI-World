@@ -579,9 +579,15 @@ pub fn resolve(
 }
 
 mod ideas;
+pub use ideas::workshop;
 
 /// Procedural composition for offline play. LLMs may supply entirely different text.
 pub fn concept(v: &ResidentView, rng: &mut Rng) -> Action {
+    // Shared sketches use a different, shorter contract. Keep them unchanged.
+    seed_concept(v, rng, false)
+}
+
+fn seed_concept(v: &ResidentView, rng: &mut Rng, extended: bool) -> Action {
     let track = match rng.weighted(&[
         if v.my_business.is_some() { 3. } else { 1. },
         0.3 + 1.6 * v.traits.openness as f64,
@@ -593,7 +599,7 @@ pub fn concept(v: &ResidentView, rng: &mut Rng) -> Action {
         2 => Track::Civic,
         _ => Track::Art,
     };
-    if rng.chance(0.35) && let Some(local) = crate::initiative_runtime::local_idea(v, rng, track) {
+    if rng.chance(0.35) && let Some(local) = crate::initiative_runtime::local_idea(v, rng, track, extended) {
         return local;
     }
     ideas::choose(v, rng, track)
@@ -716,7 +722,11 @@ pub fn offline(v: &ResidentView, rng: &mut Rng) -> Option<ReflectResponse> {
     if !v.initiatives.iter().any(|c| c.team(v.id) && c.active())
         && rng.chance(0.015 + 0.07 * v.traits.openness as f64)
     {
-        let idea = concept(v, rng);
+        let idea = if workshop::enabled() {
+            workshop::candidate(v, &seed_concept(v, rng, true)).ok()?
+        } else {
+            concept(v, rng)
+        };
         if let Action::Propose { need, .. } = &idea {
             return answer(format!("{need}. Попробую придумать решение."), idea);
         }

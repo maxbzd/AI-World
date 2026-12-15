@@ -139,9 +139,21 @@ impl Sim {
 
     /// Reopens a world by replaying its event log. Refuses to run on a different data pack.
     pub fn open(db: &Path, pack: Pack, brain: Brain) -> Result<Sim> {
+        Self::open_inner(db, pack, brain, false)
+    }
+
+    /// Player saves must have a complete journal and clock. Raw, partial
+    /// Store fixtures can still use open() without imposing this envelope.
+    pub fn open_saved(db: &Path, pack: Pack, brain: Brain) -> Result<Sim> {
+        Self::open_inner(db, pack, brain, true)
+    }
+
+    fn open_inner(db: &Path, pack: Pack, brain: Brain, saved: bool) -> Result<Sim> {
         let store = Store::open(db)?;
+        if saved { store.begin()?; }
         let mut sim = Sim::new(store, pack, brain);
-        for (t, ev) in sim.store.load_events()? {
+        let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
+        sim.store.visit_events(|seq, t, ev| {
             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {
                 if *pack_hash != sim.pack.hash {
                     bail!(
@@ -151,9 +163,16 @@ impl Sim {
                     );
                 }
             }
+            if let Some(check) = &mut check {
+                return check.apply(&mut sim.world, seq, t, &ev);
+            }
             sim.world.apply(t, &ev);
-        }
-        if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
+            Ok(())
+        })?;
+        if let Some(check) = check {
+            check.finish(&mut sim.world)?;
+            sim.store.commit()?;
+        } else if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
             sim.world.now = SimTime(now);
         }
         sim.rebuild_queue();
@@ -890,7 +909,8 @@ impl Sim {
                 resp.thought = "Вернусь к этому позже.".into();
             }
         }
-        if weekly && player.is_none() && source == "mock-v1" {
+        let offline = source == "mock-v1";
+        if weekly && player.is_none() && offline {
             crate::initiative_runtime::offline(&self.world, &req.view, t, &mut resp);
         }
         if weekly {
@@ -957,11 +977,8 @@ impl Sim {
         }
         if allow_routine && clock < t.plus_days(1) {
             let me = &self.world.residents[&id];
-            if let Some(action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
-                let intent = match &action.primitive {
-                    Primitive::Leisure { choice } => choice.label(),
-                    _ => unreachable!(),
-                };
+            if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
+                let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
                 self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
                 self.stats.actions_ok += 1;
             }

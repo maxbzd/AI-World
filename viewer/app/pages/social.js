@@ -1,63 +1,103 @@
-// СОЦСЕТЬ: лента постов, блогеры, вирусные записи (порт social.js).
-import { esc, nf, count, plural, shortDate, dayMonth, ls } from '../core/util.js';
+// Публикации жителей. Фильтры работают по загруженным данным, без действий за персонажа.
+import { esc, nf, count, shortDate, dayKey, timeOf, debounce } from '../core/util.js';
 import { R, resident, residentName, bus } from '../core/store.js';
 import { route, setParams } from '../core/router.js';
-import { SX, loadHistory, viralityIndex } from '../core/social.js';
+import { SX, loadHistory, viralityIndex, setWorld } from '../core/social.js';
+import { textMatch } from '../core/translit.js';
 import { avatar } from '../core/dict.js';
 import { pageHead, emptyState, errorBox, skeletonRows, createPage } from '../ui/kit.js';
 import { icon } from '../ui/icons.js';
-
-const when = d => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d:\d\d))?/.exec(d || ''); return m ? `${dayMonth(d)}${m[4] ? ' · ' + m[4] : ''}` : ''; };
+import { currentAuthor, capture, queryBox, historyNotice, retryHistory, dateLine } from '../ui/reading.js';
 
 export default function mount(host) {
-  const page = createPage(host);
-  let shown = 40, viralOnly = false, seen = new Set(), first = true;
+  const page=createPage(host);
+  const view=document.getElementById('view');
+  let shown=40,viralOnly=false,q='',topic='',seen=new Set(),first=true,lastWorld=null;
+  const $=s=>host.querySelector(s);
+  const name=p=>p.author_name || residentName(p.author);
 
   function render() {
-    const w = R.world.value;
-    if (!w) { host.innerHTML = `<div class="page">${pageHead('Соцсеть', 'Загружаю…')}${R.world.error ? errorBox(R.world, 'мир') : skeletonRows(6)}</div>`; return; }
-    const author = route.params.a != null ? Number(route.params.a) : null;
-    const isViral = viralityIndex();
-    let list = [...SX.posts.values()].sort((a, b) => b.id - a.id);
-    if (author != null) list = list.filter(p => p.author === author);
-    const viralN = list.filter(isViral).length;
-    if (viralOnly) list = list.filter(isViral);
-    const bloggers = w.residents.filter(r => r.alive !== false && (r.followers || 0) > 0).sort((a, b) => b.followers - a.followers).slice(0, 8);
-    const totalF = w.residents.reduce((s, r) => s + (r.followers || 0), 0);
-    const h = SX.history;
-    const topics = new Map(); for (const p of SX.posts.values()) if (p.topic) topics.set(p.topic, (topics.get(p.topic) || 0) + 1);
-    const hot = [...topics].sort((a, b) => b[1] - a[1]).slice(0, 8);
-    const keep = document.getElementById('view').scrollTop;
-    host.innerHTML = `<div class="page">
-      ${pageHead('Соцсеть', `${count(SX.posts.size, 'пост', 'поста', 'постов')} · ${count(totalF, 'подписчик', 'подписчика', 'подписчиков')} у жителей`, `${h.state === 'loading' ? `<span class="hist-bar"><span class="spinner"></span>загружаю историю…</span>` : ''}`)}
-      <div class="soc-layout">
-        <div>
-          ${author != null ? `<div class="chips" style="margin-bottom:var(--s-3)"><span class="chip gold lg">Посты: ${esc(residentName(author))}<button data-clear aria-label="Показать всех" style="margin-left:6px;display:inline-flex">${icon('close')}</button></span></div>` : ''}
-          ${viralN ? `<div class="filters"><button class="chip lg${viralOnly ? ' on' : ''}" id="sx-viral">🔥 ${viralN} ${plural(viralN, 'вирусный', 'вирусных', 'вирусных')}${viralOnly ? ' ✕' : ''}</button><span class="count-line">вирусный = лайков в 4 раза больше обычного у автора</span></div>` : ''}
-          ${list.length ? list.slice(0, shown).map(p => {
-            const r = resident(p.author), vir = isViral(p), name = p.author_name || residentName(p.author), fresh = !first && !seen.has(p.id);
-            return `<article class="card sx-post${vir ? ' viral' : ''}${fresh ? ' fresh' : ''}">
-              <div class="sx-ph">${avatar(name, 40, r ? r.alive !== false : true)}<div class="who"><button class="ent" data-r="${p.author}" style="font-weight:600">${esc(name)}</button><small>${r ? nf(r.followers || 0) + ' ' + plural(r.followers || 0, 'подписчик', 'подписчика', 'подписчиков') : ''}${p.topic ? ` · <span class="gold">#${esc(p.topic.replace(/\s+/g, '_'))}</span>` : ''}</small></div><time>${esc(when(p.when || p.date))}</time></div>
-              <p class="sx-text">${esc(p.text)}</p>
-              <div class="sx-metrics"><span class="m-like">${icon('heart')}${nf(p.likes || 0)}</span><span>${icon('comment')}${nf(p.comments || 0)}</span>${p.newFollowers ? `<span class="pos">${icon('user')}+${nf(p.newFollowers)}</span>` : ''}${vir ? '<span class="chip gold">🔥 вирусный</span>' : ''}</div></article>`;
-          }).join('') : emptyState('social', author != null ? 'У этого жителя нет постов' : 'Пока тихо', author != null ? 'Он пока ничего не публиковал.' : 'Здесь появятся посты жителей, как только они начнут публиковать. Прокрутите время вперёд.')}
-          ${list.length > shown ? `<div class="load-more"><button class="btn" id="sx-more">Показать ещё</button></div>` : ''}
-        </div>
-        <aside class="stack">
-          <div class="card"><div class="card-h"><h3>Блогеры</h3><span class="sub">по подписчикам</span></div><div class="card-b" style="padding-top:8px">${bloggers.map((r, i) => `<button class="blogger" data-r="${r.id}">${avatar(r.name, 34)}<span class="grow"><b class="ellipsis" style="display:block;font-weight:550">${esc(r.name)}</b><small class="dim">${i === 0 ? '★ ' : ''}${nf(r.followers)} ${plural(r.followers, 'подписчик', 'подписчика', 'подписчиков')}</small></span></button>`).join('') || '<div class="dim">Пока нет блогеров.</div>'}</div></div>
-          ${hot.length ? `<div class="card"><div class="card-h"><h3>Темы</h3></div><div class="card-b"><div class="chips">${hot.map(([t, n]) => `<span class="chip">#${esc(t.replace(/\s+/g, '_'))} <span class="cnt">${n}</span></span>`).join('')}</div></div></div>` : ''}
+    const w=R.world.value;
+    if (!w) { host.innerHTML=`<div class="page">${pageHead('Соцсеть','Загружаем публикации…')}${R.world.error?errorBox(R.world,'мир'):skeletonRows(6)}</div>`;return; }
+    if (w!==lastWorld) {lastWorld=w;if(Array.isArray(w.posts)) setWorld(w);}
+    const restore=capture(host);
+    const keep=view.scrollTop, railY=$('.rd-rail')?.scrollTop||0;
+    const author=currentAuthor(route), isViral=viralityIndex();
+    const posts=[...SX.posts.values()].sort((a,b)=>b.id-a.id);
+    const topics=new Map();
+    for (const p of posts) if(p.topic) topics.set(p.topic,(topics.get(p.topic)||0)+1);
+    const hot=[...topics].sort((a,b)=>b[1]-a[1]).slice(0,8);
+    const bloggers=w.residents.filter(r=>r.alive!==false && (r.followers||0)>0).sort((a,b)=>b.followers-a.followers).slice(0,8);
+    const total=w.residents.reduce((s,r)=>s+(r.followers||0),0);
+    const base=posts.filter(p=>(author==null||p.author===author) && (!topic||p.topic===topic) &&
+      (!q.trim() || textMatch(q,[name(p),p.text,p.topic].filter(Boolean).join(' '))));
+    const viral=base.filter(isViral);
+    const rows=viralOnly?viral:base;
+    const filtered=Boolean(q.trim()||author!=null||topic||viralOnly);
+    const h=SX.history;
+    let none;
+    if(h.state==='loading') none=emptyState('social','Читаем историю','Публикации появятся по мере загрузки.');
+    else if(h.state==='error') none=emptyState('alert','Нет полной истории','Повторите загрузку, чтобы проверить публикации.');
+    else if(filtered) none=emptyState('search','Нет совпадений','Сейчас в выборке нет публикаций. Можно вернуться ко всем записям.','<button class="btn" data-sx-reset>Все публикации</button>');
+    else none=emptyState('social','В ленте пока нет публикаций','Здесь появятся записи жителей. Их досье уже можно открыть в разделе «Жители».','<button class="btn" data-go="people">К жителям</button>');
+    const current=dayKey(w.date),latest=rows.some(p=>dayKey(p.when||p.date)===current);
+    const silent=rows.length && current && rows.every(p=>p.when||p.date) && !latest && h.state==='done';
+    host.innerHTML=`<div class="page rd rd-social">
+      ${pageHead('Соцсеть',count(posts.length,'пост','поста','постов')+' · '+count(total,'подписчик','подписчика','подписчиков')+' у жителей',historyNotice())}
+      <div class="rd-layout">
+        <aside class="rd-rail" aria-label="Публикации и авторы">
+          ${queryBox('sx-q',q,'Автор, текст или тема')}
+          <button class="kind-btn${viralOnly?' on':''}" id="sx-viral" aria-pressed="${viralOnly}" title="Не менее 8 лайков и как минимум вчетверо больше медианы плюс единица. Если других постов у автора меньше двух, берётся медиана всех постов.">${icon('heart')}Вирусные<span class="cnt">${nf(viral.length)}</span></button>
+          ${hot.length?`<section><h3>Темы</h3><div class="chips">${hot.map(([t,n])=>`<button class="chip${t===topic?' on':''}" aria-pressed="${t===topic}" data-topic="${esc(t)}" data-rdkey="topic-${esc(t)}">#${esc(t.replace(/\s+/g,'_'))} <span class="cnt">${nf(n)}</span></button>`).join('')}</div></section>`:''}
+          <section><h3>Блогеры <small>по подписчикам</small></h3><div class="rd-bloggers">${bloggers.map(r=>`<div class="rd-blogger"><button class="blogger" data-r="${r.id}" data-rdkey="author-${r.id}">${avatar(r.name,32)}<span class="grow"><b>${esc(r.name)}</b><small>${nf(r.followers)}</small></span></button><button class="btn ghost icon" data-author="${r.id}" data-rdkey="posts-${r.id}" title="Публикации: ${esc(r.name)}" aria-label="Публикации: ${esc(r.name)}">${icon('news')}</button></div>`).join('')||'<p class="rd-note">Пока нет блогеров с подписчиками.</p>'}</div></section>
         </aside>
+        <section class="rd-main" aria-label="Публикации">
+          ${filtered?`<div class="rd-selected">${author!=null?`<button class="chip gold lg" data-clear aria-label="Снять фильтр автора">${esc(residentName(author))}${icon('close')}</button>`:''}
+            ${topic?`<button class="chip gold lg" data-topic="${esc(topic)}">#${esc(topic)}${icon('close')}</button>`:''}
+            <span role="status">Найдено ${nf(rows.length)} из ${nf(posts.length)}</span><button data-sx-reset class="ent">Сбросить</button></div>`:''}
+          ${silent?`<p class="rd-quiet">${dateLine(current)} · В этой ленте нет свежих публикаций. Ниже более ранние записи.</p>`:''}
+          ${rows.length?rows.slice(0,shown).map(p=>{
+            const r=resident(p.author),who=name(p),vir=isViral(p),fresh=!first&&!seen.has(p.id),stamp=p.when||p.date;
+            return `<article class="card sx-post${vir?' viral':''}${fresh?' fresh':''}">
+              <div class="sx-ph">${avatar(who,42,r?.alive!==false)}
+                <div class="who"><button class="ent" data-r="${p.author}" data-rdkey="person-${p.id}">${esc(who)}</button><small>${r?count(r.followers||0,'подписчик','подписчика','подписчиков'):''}</small></div>
+                <time>${stamp?esc([shortDate(stamp),timeOf(stamp)].filter(Boolean).join(' · ')):'Дата неизвестна'}</time></div>
+              <p class="sx-text">${esc(p.text)}</p>
+              <div class="sx-metrics">
+                <span class="m-like" aria-label="Отметки нравится: ${nf(p.likes||0)}">${icon('heart')}${nf(p.likes||0)}</span><span aria-label="Комментарии: ${nf(p.comments||0)}">${icon('comment')}${nf(p.comments||0)}</span>
+                ${p.newFollowers?`<span class="pos">${icon('user')}+${nf(p.newFollowers)}</span>`:''}
+                ${p.topic?`<button class="ent" data-topic="${esc(p.topic)}" data-rdkey="post-topic-${p.id}">#${esc(p.topic.replace(/\s+/g,'_'))}</button>`:''}
+                ${vir?'<span class="chip gold">Вирусный</span>':''}
+              </div></article>`;
+          }).join(''):none}
+          ${rows.length>shown?'<div class="load-more"><button class="btn" id="sx-more">Показать ещё</button></div>':''}
+        </section>
       </div></div>`;
-    document.getElementById('view').scrollTop = keep;
-    for (const p of SX.posts.values()) seen.add(p.id); first = false;
-    host.querySelector('#sx-viral')?.addEventListener('click', () => { viralOnly = !viralOnly; render(); });
-    host.querySelector('#sx-more')?.addEventListener('click', () => { shown += 40; render(); });
-    host.querySelector('[data-clear]')?.addEventListener('click', () => setParams({}));
+    view.scrollTop=keep;$('.rd-rail').scrollTop=railY;
+    restore();
+    for (const p of posts) seen.add(p.id);first=false;
   }
-  let lastA = route.params.a;
-  page.watch([R.world, 'social'], render);
-  page.cleanup(bus.on('route', () => { if (route.params.a !== lastA) { lastA = route.params.a; shown = 40; render(); } }));
-  R.world.ensure(); loadHistory();
+  const refresh=debounce(render,130);
+  function filterAuthor(a) {
+    const params={...route.params};
+    if (a==null) delete params.a; else params.a=String(a);
+    if (route.params.a===params.a) render(); else setParams(params);
+  }
+  page.on(host,'input',e=>{if(e.target.id==='sx-q'){q=e.target.value;shown=40;refresh();}});
+  page.on(host,'click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if (b.id==='sx-more'){shown+=40;render();return;}
+    if (b.id==='sx-viral'){viralOnly=!viralOnly;shown=40;render();return;}
+    if (b.hasAttribute('data-topic')){topic=topic===b.dataset.topic?'':b.dataset.topic;shown=40;render();return;}
+    if (b.hasAttribute('data-author')){filterAuthor(b.dataset.author);return;}
+    if (b.hasAttribute('data-clear')){filterAuthor(null);return;}
+    if (b.hasAttribute('data-sx-reset')){q='';topic='';viralOnly=false;shown=40;filterAuthor(null);$('#sx-q')?.focus();}
+  });
+  retryHistory(page,host);
+  let lastA=route.params.a;
+  page.watch([R.world,'social'],render);
+  page.cleanup(bus.on('route',()=>{if(route.page==='social' && route.params.a!==lastA){lastA=route.params.a;shown=40;render();}}));
+  page.cleanup(()=>refresh.cancel());
+  R.world.ensure();loadHistory();
   return page;
 }
-void when; void shortDate; void bus; void ls;

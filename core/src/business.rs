@@ -3,6 +3,8 @@
 //! market-fit rating of the idea, the owner's skill, reputation, marketing and luck. Nothing here
 //! asks a language model for a number.
 
+pub mod pilot;
+
 use crate::model::*;
 use crate::pack::{Archetype, Pack};
 use crate::rng::Rng;

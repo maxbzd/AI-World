@@ -13,33 +13,38 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 static N: AtomicU32 = AtomicU32::new(0);
 
-/// Test worlds are large (hundreds of MB for years of life): remove what earlier runs left behind
-/// so repeated test runs cannot fill the disk.
-fn sweep_old_worlds() {
-    static ONCE: std::sync::Once = std::sync::Once::new();
-    ONCE.call_once(|| {
-        let me = format!("aiworld-test-{}-", std::process::id());
-        if let Ok(rd) = std::fs::read_dir(std::env::temp_dir()) {
-            for e in rd.flatten() {
-                let name = e.file_name().to_string_lossy().to_string();
-                // Another cargo invocation can be between closing and reopening its save.
-                // Never sweep fresh databases or their live WAL files.
-                if name.starts_with("aiworld-test-") && !name.starts_with(&me)
-                    && e.metadata().and_then(|m| m.modified()).ok()
-                        .and_then(|mtime| mtime.elapsed().ok())
-                        .is_some_and(|age| age.as_secs() > 86400) {
-                    let _ = std::fs::remove_file(e.path());
-                }
+// A complete run can leave gigabytes of databases alive until the last test.
+// The harness owns these directories, never scan or delete another run's files.
+// Keep files until the test thread exits, including across deliberate reopens.
+struct TestWorlds(PathBuf);
+
+impl TestWorlds {
+    fn new() -> Self {
+        loop {
+            let seq = N.fetch_add(1, Ordering::SeqCst);
+            let path = std::env::temp_dir().join(format!("aiworld-tests-{}-{seq}", std::process::id()));
+            match std::fs::create_dir(&path) {
+                Ok(()) => return Self(path),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) => panic!("create temporary test directory: {e}"),
             }
         }
-    });
+    }
+}
+
+impl Drop for TestWorlds {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+thread_local! {
+    static WORLDS: TestWorlds = TestWorlds::new();
 }
 
 fn tmp(label: &str) -> PathBuf {
-    sweep_old_worlds();
-    let p = std::env::temp_dir().join(format!("aiworld-test-{}-{}-{label}.db", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
-    let _ = std::fs::remove_file(&p);
-    p
+    let seq = N.fetch_add(1, Ordering::SeqCst);
+    WORLDS.with(|dir| dir.0.join(format!("{seq}-{label}.db")))
 }
 
 fn pack() -> Pack {

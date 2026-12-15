@@ -1,6 +1,7 @@
 //! The only module that touches the `aiworld_core` simulation API. Everything else in the server
 //! works with plain `serde_json::Value`s and the small types below.
 
+use aiworld_core::business::pilot;
 use aiworld_core::mind::{Brain, CacheMode};
 use aiworld_core::pack::Pack;
 use aiworld_core::sim::Sim;
@@ -64,7 +65,7 @@ fn brain(pack: &Pack) -> anyhow::Result<Brain> {
 pub fn open_sim(db: &Path, pack_dir: &Path) -> anyhow::Result<Sim> {
     let pack = Pack::load(pack_dir)?;
     let b = brain(&pack)?;
-    let mut sim = Sim::open(db, pack, b)?;
+    let mut sim = Sim::open_saved(db, pack, b)?;
     // Commit a week at a time so a browser can follow a slow run and a failure loses at most a week.
     sim.chunk_days = Some(7);
     sim.prefetch = match CHOICE.read().unwrap().as_ref() {
@@ -80,6 +81,42 @@ pub fn format_time(t: i64) -> String {
     let st = SimTime(t);
     let m = st.minute_of_day();
     format!("{} {:02}:{:02}", st.date_string(), m / 60, m % 60)
+}
+
+/// R6 used to fetch several full dossiers every time a day changed. Give Scene
+/// only the current open, shared records it can verify against the same snapshot.
+/// Never include solo plans, biographies, observations, chats or draft history.
+fn scene_records(sim: &Sim) -> Vec<Value> {
+    use aiworld_core::projects::Status;
+    let w = &sim.world;
+    let today = w.now.date_string();
+    let from = w.now.plus_days(-6).date_string();
+    let alive = |id: u32| w.residents.get(&id).is_some_and(|r| r.alive);
+    let mut records = Vec::new();
+    for r in w.residents.values().filter(|r| r.alive) {
+        let plans: Vec<_> = w.agendas.get(&r.id).into_iter()
+            .flat_map(|a| &a.active)
+            .filter(|p| p.to.is_some_and(|id| id != r.id && alive(id)))
+            .map(|p| json!({"id":p.id, "to":p.to, "goal":p.goal, "next":p.next}))
+            .collect();
+        let latest = w.projects.for_member(r.id)
+            .filter(|p| p.status == Status::Active && p.updated >= from && p.updated <= today
+                && p.team.iter().copied().all(alive))
+            .max_by_key(|p| (&p.updated, p.id));
+        if plans.is_empty() && latest.is_none() {
+            continue;
+        }
+        let projects: Vec<_> = latest.into_iter().map(|p| {
+            let entries: Vec<_> = p.entries.iter().rev()
+                .find(|e| p.team.contains(&e.author) && e.date <= p.updated && !e.text.trim().is_empty())
+                .map(|e| json!({"date":e.date, "author":e.author, "text":e.text}))
+                .into_iter().collect();
+            json!({"id":p.id, "team":p.team, "status":p.status, "updated":p.updated,
+                   "title":p.title, "brief":p.brief, "entries":entries})
+        }).collect();
+        records.push(json!({"id":r.id, "today":today, "plans":plans, "projects":projects}));
+    }
+    records
 }
 
 pub fn snapshot(sim: &Sim) -> Value {
@@ -131,7 +168,7 @@ pub fn snapshot(sim: &Sim) -> Value {
         .businesses
         .values()
         .map(|b| {
-            json!({
+            let mut entry = json!({
                 "id": b.id,
                 "name": b.name,
                 "archetype": b.archetype,
@@ -153,7 +190,11 @@ pub fn snapshot(sim: &Sim) -> Value {
                 "market_fit": b.fit,
                 "stakes": b.stakes.iter().map(|(r, s)| json!({"resident": r, "name": name(*r), "pct": s * 100.0})).collect::<Vec<_>>(),
                 "seeking_funding": b.funding_ask.map(|(a, e)| json!({"amount_uah": a as f64 / 100.0, "equity_pct": e * 100.0})),
-            })
+            });
+            if let Some(summary) = pilot_summary(sim, b) {
+                entry["pilot"] = summary;
+            }
+            entry
         })
         .collect();
     let posts: Vec<Value> = w
@@ -172,6 +213,7 @@ pub fn snapshot(sim: &Sim) -> Value {
         "residents": residents,
         "businesses": businesses,
         "posts": posts,
+        "scene": scene_records(sim),
     })
 }
 
@@ -262,9 +304,70 @@ pub fn exchange(sim: &Sim) -> Result<Value, String> {
     Ok(aiworld_core::exchange::exchange(&sim.world, &q, 24))
 }
 
+/// Journal facts only. The first service receipt is not a quote, share trade, or
+/// transfer of ownership. Never publish the set of residents who responded.
+fn pilot_summary(sim: &Sim, b: &aiworld_core::world::Business) -> Option<Value> {
+    let x = sim.world.pilots.get(b.id)?;
+    Some(json!({
+        "idea": x.terms.idea,
+        "sold": x.sold, "seats": x.terms.seats, "net_minor": x.net_minor(),
+        "inactive": pilot::status(&sim.world, b, x).err(),
+        "first": x.first.map(|(at, price)| json!({
+            "kind": "company", "event": "service_sale", "company_id": b.id,
+            "date": at.date_string(), "at": at.0, "price_minor": price,
+        })),
+    }))
+}
+
 pub fn company(sim: &Sim, id: u32) -> Result<Value, String> {
     let q = sim.store.quotes().map_err(|e| format!("{e:#}"))?;
-    aiworld_core::exchange::company(&sim.world, &q, id).ok_or_else(|| format!("no company {id}"))
+    let mut card = aiworld_core::exchange::company(&sim.world, &q, id).ok_or_else(|| format!("no company {id}"))?;
+    let b = &sim.world.businesses[&id];
+    let source = |idea| {
+        sim.world.initiatives.items.get(&idea).map(|item| {
+            let c = &item.card;
+            let field = aiworld_core::life::SUBJECTS.iter().find(|s| s.0 == c.field).map(|s| s.1);
+            json!({"id": c.id, "title": c.title, "need": c.need, "field": c.field,
+                "subject": field, "author": c.owner})
+        })
+    };
+    if let Some(x) = sim.world.pilots.get(id) {
+        let (offers, offer_count) = if pilot::status(&sim.world, b, x).is_ok() {
+            pilot::alternatives(sim, b)
+        } else {
+            (vec![], 0)
+        };
+        card["pilot"] = json!({
+            "summary": pilot_summary(sim, b), "source": source(x.terms.idea), "terms": x.terms,
+            "started": x.started.date_string(), "stopped": x.stopped.map(|t| t.date_string()),
+            "revenue_minor": x.revenue_minor, "commission_minor": x.commission_minor,
+            "tax_minor": x.tax_minor, "refused": x.refused, "alternatives": x.alternatives,
+            "offers": offers, "offer_count": offer_count,
+        });
+    } else {
+        let choices: Vec<_> = pilot::proposals(sim, b).take(24)
+            .map(|t| json!({"terms": t, "source": source(t.idea), "affordable": b.cash_minor >= t.setup_minor})).collect();
+        if !choices.is_empty() {
+            card["pilot_choices"] = json!(choices);
+        }
+    }
+    Ok(card)
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PilotRequest {
+    pub world_id: Option<String>,
+    digest: String,
+    now_minutes: i64,
+    action: pilot::Action,
+}
+
+pub fn apply_pilot(sim: &mut Sim, id: u32, req: PilotRequest) -> Result<Value, String> {
+    if req.now_minutes != sim.world.now.0 || req.digest != format!("{:016x}", sim.world.digest()) {
+        return Err("Мир изменился. Проверьте решение ещё раз.".into());
+    }
+    sim.city_pilot(id, req.action).map(|seq| json!({"seq": seq})).map_err(|e| e.to_string())
 }
 
 pub fn news(sim: &Sim, limit: usize, min_importance: u64) -> Result<Value, String> {
@@ -311,4 +414,34 @@ pub fn usage(sim: &Sim) -> Value {
         "decision_limit":sim.decision_limit, "asked_ahead": made,
         "asked_ahead_used": used,
     })
+}
+
+#[cfg(test)]
+mod scene_tests {
+    use super::*;
+    use aiworld_core::agenda::Plan;
+
+    #[test]
+    fn scene_is_a_projection_of_current_shared_plans_only() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019");
+        let brain = Brain::new(Box::new(aiworld_core::mock::MockMind), CacheMode::Record);
+        let mut sim = Sim::create(Path::new(":memory:"), Pack::load(&path).unwrap(), 26, 3, brain).unwrap();
+        let plan = |id, to, goal: &str| Plan {
+            id, to, goal: goal.to_owned(), next: "Встретиться".into(), steps: 0,
+            date: "2019-01-02".into(), due: SimTime(1440),
+        };
+        sim.world.agendas.entry(1).or_default().active = vec![
+            plan(1, None, "Личная цель"),
+            plan(2, Some(2), "Общее дело"),
+            plan(3, Some(3), "Закрытая линия"),
+        ];
+        sim.world.residents.get_mut(&3).unwrap().alive = false;
+        let before = sim.world.digest();
+        assert_eq!(snapshot(&sim)["scene"], json!([{
+            "id":1, "today":"2019-01-01", "plans":[
+                {"id":2, "to":2, "goal":"Общее дело", "next":"Встретиться"}
+            ], "projects":[]
+        }]));
+        assert_eq!(sim.world.digest(), before);
+    }
 }

@@ -86,6 +86,9 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/settings", get(get_settings).post(post_settings))
         .route("/settings/import-preview", post(preview_import))
         .route("/settings/test", post(test_model))
+        .route("/settings/sandbase", post(crate::sandbase::check))
+        .route("/studio/{id}/dictation", post(crate::studio::dictation).layer(axum::extract::DefaultBodyLimit::max(crate::dictation::LIMIT)))
+        .route("/studio/{id}/sandbase", post(crate::studio::draft_text).layer(axum::extract::DefaultBodyLimit::max(8192)))
         .route("/studio/{id}/prepare", post(crate::studio::prepare))
         .route("/studio/{id}/start", post(crate::studio::start).layer(axum::extract::DefaultBodyLimit::max(40 * 1024 * 1024)))
         .route("/studio/{id}/chat", post(crate::studio::chat))
@@ -93,6 +96,7 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/studio/{id}/preview", post(crate::studio::validate_scenario).layer(axum::extract::DefaultBodyLimit::max(40 * 1024 * 1024)))
         .route("/worlds", get(list_worlds).post(create_world))
         .route("/compare/{left}/{right}", get(compare_worlds))
+        .route("/worlds/{id}/experiment", post(experiment))
         .route("/worlds/{id}/open", post(open_world))
         .route("/worlds/{id}/duplicate", post(duplicate_world))
         .route("/worlds/{id}/rename", post(rename_world))
@@ -175,6 +179,8 @@ async fn state(State(app): S) -> R {
         "os": std::env::consts::OS,
         "data_dir": app.data.display().to_string(),
         "portable": app.portable,
+        "preview": crate::PREVIEW,
+        "commit": option_env!("AIWORLD_COMMIT"),
         "max_founders": aiworld_core::studio::MAX_FOUNDERS,
         "session_settings": app.session_settings,
         "port": app.port,
@@ -214,6 +220,7 @@ async fn post_settings(State(app): S, Json(patch): Json<Value>) -> R {
     }
     let mut s = app.settings.read().unwrap().clone();
     settings::apply_patch(&mut s, &patch).map_err(bad)?;
+    if crate::PREVIEW { s.check_updates = false; }
     if !app.session_settings {
         s.save(&app.settings_path()).map_err(fail)?;
     }
@@ -280,6 +287,11 @@ async fn test_model(State(app): S, Json(body): Json<Value>) -> R {
         // The error text may quote the request; never let a key through.
         Err(e) => json!({"ok": false, "error": e.replace(&key, "***").chars().take(600).collect::<String>()}),
     }))
+}
+
+async fn experiment(State(app): S, Path(id): Path<String>, Json(body): Json<Value>) -> R {
+    app.touch();
+    crate::compare::experiment(app, id, body).await.map(Json).map_err(bad)
 }
 
 async fn compare_worlds(State(app): S, Path((left,right)): Path<(String,String)>) -> R {
@@ -424,6 +436,9 @@ async fn open_folder(State(app): S, Json(b): Json<Value>) -> R {
 }
 
 async fn get_update(State(app): S, axum::extract::Query(q): axum::extract::Query<std::collections::HashMap<String, String>>) -> R {
+    if crate::PREVIEW {
+        return Ok(Json(json!({"current":version(), "ok":true, "newer":false, "preview":true})));
+    }
     let force = q.contains_key("force");
     let app2 = app.clone();
     let v = tokio::task::spawn_blocking(move || update::check(&app2, force)).await.map_err(fail)?;

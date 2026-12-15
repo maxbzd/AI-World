@@ -1,5 +1,6 @@
 //! Typed boundary between a suggested model response and the studio draft.
 //! The response itself never writes to the world or touches a photograph.
+pub(crate) mod fill;
 use aiworld_core::{sim::Sim, studio::Founder};
 use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
@@ -217,7 +218,11 @@ pub fn edit(
             !["id", "real", "portrait.memories", "body.appearance"]
                 .into_iter()
                 .any(protect)
-                && !locks.iter().any(|s| protect(s))
+                && !locks.iter().any(|s| protect(s)
+                    || s.strip_prefix(path)
+                        .is_some_and(|tail| tail.starts_with('.'))
+                    || (path == "portrait.appearance.attractiveness"
+                        && matches!(s.as_str(), "body" | "body.appearance")))
                 && scope.is_none_or(|s| s == path),
             "Поле защищено или не входит в выбранную правку: {path}"
         );
@@ -257,15 +262,12 @@ pub fn edit(
     if changes.contains_key("portrait.appearance.attractiveness") {
         card["body"]["appearance"] = card["portrait"]["appearance"]["attractiveness"].clone();
     }
-    if changes.contains_key("city") && !changes.contains_key("district") {
-        let replacement: Founder = serde_json::from_value(card.clone())?;
-        ensure!(
-            sim.studio_districts()
-                .get(&replacement.city)
-                .is_some_and(|ds| ds.contains(&replacement.district)),
-            "Для нового города нужно явно указать район"
-        );
-    }
+    // A code such as "center" is not a globally stable district identity.
+    // Never infer a district from the previous city, even on an ID collision.
+    ensure!(
+        !changes.contains_key("city") || changes.contains_key("district"),
+        "Для переезда укажите город и район в одной правке"
+    );
     let p: Founder = serde_json::from_value(card)?;
     p.validate(sim)?;
     // This retains only explicitly supplied keys; no defaults or automatic narrative rewrite.
