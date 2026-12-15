@@ -1,0 +1,90 @@
+{
+  "fresh": {
+    "counts": {
+      "joint_reruns": 116,
+      "one_receipt_keepers": 6,
+      "one_receipt_later": 155,
+      "one_receipt_no_trial": 4,
+      "one_receipt_other_line": 12,
+      "one_receipt_other_route_same_line": 62,
+      "one_receipt_own_start": 80,
+      "one_receipt_unclear_origin": 1,
+      "one_receipt_windows_no_execution": 25,
+      "one_receipt_windows_same_form": 337,
+      "one_receipt_worlds": 0,
+      "original_keepers": 159,
+      "original_worlds": 25,
+      "subject_channel_keepers": 13,
+      "subject_channel_later": 148,
+      "subject_channel_no_trial": 11,
+      "subject_channel_own_start": 148,
+      "subject_channel_windows_no_execution": 38,
+      "subject_channel_windows_same_form": 324,
+      "subject_channel_worlds": 0
+    },
+    "seeds": [
+      29301,
+      29556
+    ],
+    "weeks": 24,
+    "worlds": 256,
+    "worlds95": {
+      "one_receipt": [
+        0.0,
+        0.01478
+      ],
+      "original": [
+        0.06702,
+        0.14019
+      ],
+      "subject_channel": [
+        0.0,
+        0.01478
+      ]
+    }
+  },
+  "original": {
+    "counts": {
+      "joint_reruns": 54,
+      "one_receipt_keepers": 5,
+      "one_receipt_later": 65,
+      "one_receipt_no_trial": 4,
+      "one_receipt_other_line": 8,
+      "one_receipt_other_route_same_line": 15,
+      "one_receipt_own_start": 40,
+      "one_receipt_unclear_origin": 2,
+      "one_receipt_windows_no_execution": 22,
+      "one_receipt_windows_same_form": 137,
+      "one_receipt_worlds": 0,
+      "original_keepers": 69,
+      "original_worlds": 10,
+      "subject_channel_keepers": 5,
+      "subject_channel_later": 64,
+      "subject_channel_no_trial": 5,
+      "subject_channel_own_start": 64,
+      "subject_channel_windows_no_execution": 19,
+      "subject_channel_windows_same_form": 140,
+      "subject_channel_worlds": 0
+    },
+    "seeds": [
+      29101,
+      29228
+    ],
+    "weeks": 24,
+    "worlds": 128,
+    "worlds95": {
+      "one_receipt": [
+        0.0,
+        0.02914
+      ],
+      "original": [
+        0.04299,
+        0.13785
+      ],
+      "subject_channel": [
+        0.0,
+        0.02914
+      ]
+    }
+  }
+}
