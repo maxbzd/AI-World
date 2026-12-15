@@ -42,6 +42,9 @@ def show_card(f, card, selected, changes):
     print("Пустые или неприменимые поля:",", ".join(missing) or "нет")
     print("ID назначит копия мира. Ограничения в тексте не меняют движок симуляции.")
     print("Версия",digest(card)[:12])
+    portrait = card["portrait"]
+    print("\n",portrait["headline"], "\n", portrait["history"]["childhood"],
+          "\n",portrait["biography"],"\n",portrait["essence"],sep="")
 
 
 def main(a):
@@ -120,5 +123,7 @@ if __name__=="__main__":
         main(p.parse_args())
     except HTTPError as e:
         sys.exit(f"Остановка: R6 HTTP {e.code}. Проверьте режим Студия/Игра и состояние копии, прежде чем повторять.")
-    except (KeyboardInterrupt,EOFError,ValueError,MemoryError,RuntimeError,OSError,KeyError,TypeError) as e:
+    except MemoryError as e:
+        sys.exit(f"Остановка: {e}")
+    except (KeyboardInterrupt,EOFError,ValueError,RuntimeError,OSError,KeyError,TypeError) as e:
         sys.exit(f"Остановка: {e}. Если импорт уже начался, проверьте копию; не повторяйте запись вслепую.")

@@ -1,7 +1,6 @@
 """Controlled narrative choice on a pinned local GGUF. No socket or API."""
 import argparse
 import hashlib
-import json
 import os
 from pathlib import Path
 import random
@@ -11,7 +10,7 @@ import tempfile
 import time
 
 from facts import parse, outline
-from runtime import check, SHA05, SHA3
+from runtime import check, verify_binary, SHA05, SHA3
 from sketches import MEMORIES, CHOICES
 from studio import compact
 
@@ -19,8 +18,7 @@ from studio import compact
 class Selector:
     def __init__(self, executable, model, expected=SHA05, tmpfs=False, threads=3):
         self.exe, self.model, self.free = check(executable, model, expected, tmpfs)
-        if self.exe.name.lower() not in {"llama-completion","llama-completion.exe"}:
-            raise ValueError("Нужен llama-completion из комплекта llama.cpp b13331")
+        verify_binary(self.exe, "llama-completion")
         self.threads = str(threads)
 
     def ask(self, prompt, seed):

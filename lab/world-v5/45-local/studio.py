@@ -2,6 +2,7 @@
 from __future__ import annotations
 from contextlib import contextmanager
 import sys
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
@@ -24,7 +25,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def post(base, path, obj, timeout=30, auth=None):
-    if not base.startswith("http://127.0.0.1:") or not base.split(":")[-1].isdecimal():
+    if not re.fullmatch(r"http://127\.0\.0\.1:[0-9]{1,5}",base) or not 1<=int(base.rsplit(":",1)[1])<=65535:
         raise ValueError("Нужен локальный порт")
     headers={"Content-Type":"application/json","X-AIWorld":"1"}
     if auth:

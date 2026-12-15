@@ -6,7 +6,7 @@ import json
 import random
 import re
 
-from facts import BOUNDS, SCHEDULE, SEX, edit, parse
+from facts import edit, parse
 from sketches import MEMORIES, CHOICES
 from studio import compact, HERE
 
@@ -69,6 +69,30 @@ def plan(text):
     return f
 
 
+def work_detail(card):
+    """One grounded practice; avoid inventing a boss, institution or income."""
+    if not card["profession"]:
+        return "Сейчас без оплачиваемой работы; время на личные планы распределяет самостоятельно."
+    job = card["occupation"]
+    heading = {"full_time":"Полный день","part_time":"Неполный день",
+               "shifts":"Смены","freelance":"Разовые заказы без оклада"}[job["schedule"]]
+    groups = [
+        ("engineering mechanics repair electronics construction","перед началом проверяет, чем заменить самую хрупкую деталь"),
+        ("music singing acting dance speaking","перед выступлением прислушивается к тишине в дальнем углу комнаты"),
+        ("writing reading editing language story journalism","читает трудное место вслух, чтобы услышать двусмысленность"),
+        ("craft sewing design drawing architecture","сохраняет пробный образец рядом с исправленным вариантом"),
+        ("planning logistics transport navigation driving","ищет запасной маршрут на случай задержки"),
+        ("statistics accounting audit finance data","возвращается к исходным записям, если итог выглядит слишком гладко"),
+        ("teaching mentoring care listening service","просит собеседника своими словами повторить договорённость"),
+        ("photo video","сравнивает две версии при разном освещении"),
+        ("gardening agriculture","записывает изменения до полива и после него"),
+        ("coding automation testing","начинает с маленького примера и меняет всего одну деталь за раз"),
+    ]
+    practice = next((line for keys,line in groups if job["field"] in keys.split()),
+                    "оставляет короткую заметку, с чего продолжить завтра")
+    return f"{heading}: {practice}."
+
+
 def assemble(f, picks, seed, prose=None):
     if set(picks) != {"memory","choice"} or not all(type(x) is int and 0 <= x < 12 for x in picks.values()):
         raise ValueError("Не хватает двух подтверждённых сцен")
@@ -90,7 +114,7 @@ def assemble(f, picks, seed, prose=None):
         rhythm = rng.randint(16,31)
     elif re.search("общител|экстраверт",trait,re.I):
         rhythm = rng.randint(70,92)
-    summary = f"В поступках заметна {motive}. Слабое место: {flaw}."
+    summary = f"В основе решений — {motive}. Слабое место: {flaw}."
     bio = pick([
         f"{career} Есть личное дело: {intent}. {scene}",
         f"Ближайший замысел — {intent}. {scene} {career}",
@@ -120,7 +144,7 @@ def assemble(f, picks, seed, prose=None):
             speech_style=pick(["переспрашивает про детали","делает паузу перед ответом","любит короткие фразы"])),
         "history":dict(childhood=childhood, family=pick(["Дома часто спорили о мелочах",
             "Семейные новости узнавали за чаем","В семье привыкли оставлять записки"]),
-            career=career, education_path="После школы продолжает учиться на практике", turning_points=[change]),
+            education_path="После школы продолжает учиться на практике", turning_points=[change]),
         "daily_life":dict(home=pick(["Снимает комнату с окном во двор","У входа в съёмную квартиру тесно от обуви",
             "Снимает квартиру с низкими потолками","У окна в съёмной комнате стоит узкий стол"]),
             habits=[habit], hobbies=[f.get("hobby",pick(["пешие прогулки","бумажные фигурки","слушать записи улиц","настольные игры"]))],
@@ -144,6 +168,7 @@ def assemble(f, picks, seed, prose=None):
                           energy=rng.randint(47,86),fitness=rng.randint(33,80)),portrait=portrait)
     if role:
         card["occupation"] = {"field": f.get("field","operations"),"schedule": f.get("schedule","full_time")}
+    portrait["history"]["career"] = work_detail(card)
     if "constraint" in f and len(f["constraint"]) > 0:
         portrait["essence"] += " Моя граница: " + f["constraint"] + "."
     if len(bio) < 120 or childhood.casefold()==scene.casefold():
@@ -172,7 +197,9 @@ def trace(f, card, picks, changes=()):
     for path in ("portrait.goals.short_term","portrait.history.turning_points","portrait.biography"):
         result[path] = f"выбор модели D{picks['choice']+1}, авторский текст" + (
             " + работа и цель из описания" if path=="portrait.biography" else "")
-    result["portrait.history.career"] = "из профессии"
+    result["portrait.history.career"] = "предложение по занятости, графику и направлению R6"
+    if "constraint" not in f:
+        result["portrait.personality.values"] = f"выбор модели M{picks['memory']+1}, авторский текст"
     if "nature" in f:
         result["traits.extraversion"] = "предложение кода с учётом характера"
     result["body.appearance"] = "из portrait.appearance.attractiveness"

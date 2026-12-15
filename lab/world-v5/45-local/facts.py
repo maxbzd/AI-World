@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from decimal import Decimal
 from copy import deepcopy
-from hashlib import sha256
+from unicodedata import category
 
 LABELS = {"имя":"name", "пол":"sex", "возраст":"age", "город":"city", "район":"district",
           "профессия":"profession", "работа":"profession", "направление":"field", "график":"schedule",
@@ -34,8 +34,12 @@ def number(value, key):
     return int(result) if result==int(result) else float(result)
 
 
+def invalid_characters(text):
+    return any(category(c) in {"Cc","Cf","Cs","Zl","Zp"} and c not in "\r\n" for c in text)
+
+
 def parse(text):
-    if not isinstance(text,str) or not 8 <= len(text) <= 2200 or any(ord(c)<32 and c not in "\r\n" for c in text):
+    if not isinstance(text,str) or not 8 <= len(text) <= 2200 or invalid_characters(text):
         raise ValueError("Нужно одно описание без управляющих символов")
     text = re.sub(r"^(?:Создай|Добавь) (?:персонажа )?", "", text.strip(),flags=re.I)
     text = re.sub(r"^("+NAMES+r"),\s*(\d{1,3}(?:,\s*нет,?\s*\d{1,3})?)\s*(?:лет|года|год)\b",
@@ -77,7 +81,9 @@ def parse(text):
     if found.get("city","kyiv")!="kyiv" and "district" not in found:
         raise ValueError("Уточните район вне Киева")
     banned, aim = found.get("constraint","").casefold(),found["goal"].casefold()
-    if re.search(r"(?:не |без )(?:откры|бизнес|своей фирм)",banned) and re.search(r"(?<!не )открыть (?:фирму|бизнес)",aim):
+    no_business = re.search(r"\b(?:не (?:хочу |хочет |нужно )?откры|без (?:своего |своей )?(?:бизнес|фирм|дела))",banned)
+    venture = re.search(r"(?<!не )открыть (?:свою |свой |своё )?(?:фирму|бизнес|дело)",aim)
+    if no_business and venture:
         raise ValueError("Желание и ограничение конфликтуют")
     return found
 
@@ -94,6 +100,8 @@ EDITS = {"имя":"name","рост":"portrait.appearance.height_cm","оклад"
 
 
 def edit(card, text, locks=()):
+    if not isinstance(text,str) or invalid_characters(text) or "\n" in text or "\r" in text:
+        raise ValueError("Одна правка одной строкой")
     if card.get("real") is not False:
         raise ValueError("Редактировать можно только вымышленного героя")
     m = re.fullmatch(r"(?:(?:измени|поменяй|укажи)\s+)?(?:только\s+)?("
@@ -108,7 +116,8 @@ def edit(card, text, locks=()):
         if not re.fullmatch(NAMES,value):
             raise ValueError("Уточните имя")
     elif key in ("хобби","манера речи"):
-        if not value or re.search(r"[:?\d]|(?i:\b(?:или|измени|поменяй|заодно)\b)",value):
+        if (not value or re.search(r"[:?\d]|(?i:\b(?:или|измени|поменяй|заодно)\b)",value)
+                or re.search(r"\b(?:и|а|также)\s+(?:"+"|".join(EDITS)+r")\b",value,re.I)):
             raise ValueError("Неоднозначная правка")
         if key=="хобби":
             value=[value]

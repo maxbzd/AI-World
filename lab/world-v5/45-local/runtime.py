@@ -2,7 +2,6 @@
 from __future__ import annotations
 import ctypes
 import hashlib
-import json
 import os
 from pathlib import Path
 import secrets
@@ -16,6 +15,23 @@ from studio import compact, post
 SHA3 = "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d"
 SHA05 = "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
 MIB = 1024 * 1024
+
+
+# The standalone executable and its shared libraries must come from the same
+# verified release archive. Hashing the exe is an additional version guard.
+B13331 = {
+    "llama-completion.exe": "93ae9f2867a394a3cabdd4437a69f8b10e034973aa28a6f92dff63a39e52b2fa",
+    "llama-server.exe": "278a3c3aee89ad6c34e6d3d7b00aa00bfde4acd6c011054a620c66d5478d7847",
+    "llama-completion": "7119bef261611b26f326f7c4da4dc3fdeb7bb28e2faf1ec392bda7b21215ef52",
+    "llama-server": "855b0b1c6a6e222f0ca4558bca911aac8034726f79ae6010525dc66d2b49565c",
+}
+
+
+def verify_binary(path, name):
+    expected = name + (".exe" if os.name=="nt" else "")
+    with path.open("rb") as f:
+        if path.name.lower()!=expected or hashlib.file_digest(f,"sha256").hexdigest()!=B13331[expected]:
+            raise ValueError("Нужен оригинальный " + expected + " из архива b13331 CPU x64 (SHA-256)")
 
 
 def memory_mib():
@@ -84,6 +100,7 @@ def peak(pid):
 class Local:
     def __init__(self, server, model, expected=SHA3, mapped=False, ctx=7168, threads=3):
         self.server, self.model, self.free = check(server,model,expected,mapped)
+        verify_binary(self.server,"llama-server")
         self.key = secrets.token_hex(20)
         self.port = local_port()
         self.url = "http://127.0.0.1:" + str(self.port)
