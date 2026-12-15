@@ -198,7 +198,7 @@ impl Policy {
         Ok(choices)
     }
 
-    fn suggest(
+    pub(super) fn suggest(
         &self,
         lib: &Library,
         s: &Situation<'_>,
@@ -269,7 +269,7 @@ struct Choice<'a> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
-struct Evidence {
+pub(super) struct Evidence {
     profession: bool,
     practice: f32,
     learned: Option<u32>,

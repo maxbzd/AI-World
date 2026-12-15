@@ -248,7 +248,7 @@ fn practice(w: &World, id: ResidentId, t: SimTime) -> BTreeMap<&str, f32> {
     levels
 }
 
-fn judge(w: &World, id: ResidentId, t: SimTime, a: &Action) -> Result<Option<&'static str>> {
+pub fn judge(w: &World, id: ResidentId, t: SimTime, a: &Action) -> Result<Option<&'static str>> {
     match initiatives::resolve(w, id, t, w.residents[&id].cash_minor, a) {
         Err(e) => Ok(Some(e)),
         Ok(r) => {
@@ -423,3 +423,42 @@ fn main() -> Result<()> {
 #[cfg(test)]
 #[path = "../../lab/idea_diversity/tests.rs"]
 mod tests;
+
+// №18: reuse the frozen policy for replay and live comparisons without a
+// second implementation. A Mind has no access to the world's private paths.
+pub fn b2(
+    replay: Option<&World>,
+    v: &ResidentView,
+    at: SimTime,
+    seed: u64,
+    old: &Action,
+) -> Result<Action, &'static str> {
+    static REF: std::sync::OnceLock<(Library, v2::Policy)> = std::sync::OnceLock::new();
+    let (lib, policy) = REF.get_or_init(|| {
+        let lib = Library::load();
+        let policy = v2::Policy::load(&lib).expect("checked B2 library");
+        (lib, policy)
+    });
+    let Action::Propose {
+        need,
+        track,
+        invite,
+        parent: None,
+        ..
+    } = old
+    else {
+        return Ok(old.clone());
+    };
+    let s = Situation {
+        view: v,
+        at,
+        need,
+        track: *track,
+        invite: *invite,
+        practice: replay.map_or_else(BTreeMap::new, |w| practice(w, v.id, at)),
+    };
+    let mut rng = Rng::keyed(seed, &[v.id.into(), at.0 as u64, fnv1a(need.as_bytes())]);
+    policy
+        .suggest(lib, &s, &mut rng, true)
+        .map(|(action, _)| action)
+}
