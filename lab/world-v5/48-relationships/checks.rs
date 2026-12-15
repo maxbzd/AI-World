@@ -421,5 +421,15 @@ pub fn legacy() -> Result<()> {
     assert_eq!(fnv1a(&before), fnv1a(&std::fs::read(path)?));
     assert!(before == std::fs::read(path)?);
     println!("480001 {digest} {journal}");
+
+    let pair = Path::new("r6-pair.db");
+    let copy = std::fs::read(pair)?;
+    let old = Sim::open_saved(pair, pack()?, brain())?;
+    assert!(old.world.lab48.options.is_none());
+    assert_eq!(old.world.residents[&1].partner, Some(2));
+    assert_eq!(old.world.residents[&1].sex, old.world.residents[&2].sex);
+    dossiers(&old)?;
+    drop(old);
+    assert!(copy == std::fs::read(pair)?);
     Ok(())
 }

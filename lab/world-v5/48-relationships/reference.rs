@@ -35,5 +35,29 @@ fn main() -> Result<()> {
             fnv1a(&journal)
         );
     }
+
+    // A player-authored, one-direction R6 couple. Acceptance rules for new
+    // worlds must never be retroactively run on this old journal.
+    let mut old = Sim::create_studio(
+        Path::new("r6-pair.db"),
+        Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019"))?,
+        480008,
+        2,
+        Brain::new(Box::new(MockMind), CacheMode::Record),
+    )?;
+    old.store.meta_set("studio", "pending")?;
+    let mut cast: Vec<_> = (1..=2).map(|i| old.studio_random_founder(i)).collect();
+    for f in &mut cast {
+        f.age = 29;
+        f.sex = aiworld_core::model::Sex::Female;
+        f.occupation = None;
+        f.profession = None;
+        f.wage = 0.;
+        f.name = format!("Fixture {}", f.id);
+    }
+    let backstory = serde_json::from_value(serde_json::json!({"links":[{
+        "from":1,"to":2,"kind":"пара","scores":[90,90,90,0,90,0],"story":"synthetic"}]}))?;
+    old.start_scenario(cast, &format!("{:016x}", old.world.digest()), backstory)?;
+    ensure!(old.world.residents[&1].partner == Some(2));
     Ok(())
 }
