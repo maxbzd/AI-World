@@ -1,0 +1,64 @@
+ba67486effc7436e3a5c9a27568a680d4f787296
+R6 14 / 21 [
+  [ 'Ren Endo', 1 ],
+  [ '№138', 138 ],
+  [ '#138', 138 ],
+  [ 'архивиста трамвайных звуков', 3 ],
+  [ 'реставратором книг', 4 ],
+  [ 'учителей', 10 ],
+  [ 'тестувальника', 11 ]
+]
+lexical 17 / 21 [
+  [ 'архивиста трамвайных звуков', 3 ],
+  [ 'реставратором книг', 4 ],
+  [ 'учителей', 10 ],
+  [ 'тестувальника', 11 ]
+]
+forms 21 / 21 []
+filters, disambiguation, rotation and equal ticket intervals OK
+numbered titles and malformed records OK
+terminal -ец/-ець regressions OK
+world keys, malformed lists, stale storage, quota and deletion OK
+1000 residents, 784 unique names
+old first / rendered / tested 32 44 50
+new first / rendered / tested 50 50 50
+fixture review lexical 1 / 18 misses ['гравёра', 'плетельщицей корзин', 'оператору телескопа', 'оптика конструктора', 'актером дубляжа', 'водителями автобуса', 'ювелиры', 'психологов', 'эксперта редких книг', 'смотрителей маяков', 'редактору подкастов', 'кравця', 'режиссеру', 'C# разработчика', 'механиком 2 категории', 'обувного мастера', 'ловца снов']
+fixture review forms 18 / 18 misses []
+fixture fresh lexical 0 / 16 misses ['почтальону', 'реставратором мебели', 'часовщика', 'пловца', 'певцом', 'диктора новостей', 'лікаря', 'воротарем', 'художника постановщика', 'модельеров', 'игрового дизайнера', 'звукорежиссера', 'купцу', 'агентом внешних связей', 'бібліотекарем', 'радиоведущего']
+fixture fresh forms 15 / 16 misses ['пловца']
+Chromium 156.0.8078.129
+Desktop keyboard 390 OK; 1 intentional dossier request
+Desktop keyboard 768 OK; 1 intentional dossier request
+Desktop keyboard 1440 OK; 1 intentional dossier request
+Desktop reloaded +1 day, duplicate world with same IDs, no background dossiers OK
+return table 70 turn False offset 0.0
+return table 70 turn True offset 0.0
+return cards 69 turn False offset 0.0
+return cards 69 turn True offset 0.0
+Desktop real subscribe/unsubscribe independent of selections OK
+Fixture profession, death, missing person, missing world ID, empty world OK
+Desktop Tab crosses virtual window through row 18 and checkbox OK
+Fixture long-distance rank jump while dossier open OK
+Fixture legacy city link, quota failure, corrupted storage OK
+PASS 390×844: people → ideas → source → coauthor → back → +1 day → Esc; focus, inserted idea, stale response, retry, 404, wrong id, empty, old, partial, new world
+PASS 1366×768: people → ideas → source → coauthor → back → +1 day → Esc; focus, inserted idea, stale response, retry, 404, wrong id, empty, old, partial, new world
+PASS 1920×1080: people → ideas → source → coauthor → back → +1 day → Esc; focus, inserted idea, stale response, retry, 404, wrong id, empty, old, partial, new world
+Paths, filters, beliefs and player turn OK
+Chromium 156.0.8078.129
+name before Найдено 42 из 151 · живых 42 first: ['Victoria Edwards', 'Kelly Wong', 'Lisa Braun'] goal visible: False
+name after Найдено 1 из 151 · живых 1 first: ['Ren Endo'] goal visible: True
+path name old first/actions (False, 3) median, ms 446 [446, 524, 446, 544, 442]
+path name new first/actions (True, 2) median, ms 144 [131, 134, 250, 144, 167]
+paint 150 old n 36 p50/p95, ms 158.3 179.9 [158.7, 165.3, 162.6, 164.5, 148.5, 153.8, 146.1, 155.2, 146.6, 157.4, 146.3, 165.7, 157.9, 192.7, 168, 154.2, 154.7, 148.4, 154.8, 160.8, 159.2, 157.3, 146.5, 179.9, 168.3, 167.3, 168.1, 173.7, 162.5, 156.7, 158.5, 158.2, 155.8, 156.7, 161, 164.6]
+paint 150 new n 36 p50/p95, ms 25.9 28.4 [17.7, 25.8, 28.3, 21.2, 25.9, 27.1, 27.1, 25.2, 20.9, 25.3, 27.8, 21.8, 20.6, 26.6, 21.1, 18.8, 17.4, 26, 27.8, 25.8, 21.4, 21, 24.4, 20.2, 24.3, 27.9, 28.6, 25.5, 26.9, 27.6, 27.8, 27.5, 27.6, 28.4, 28.4, 26.3]
+role before Найдено 0 из 1 000 · живых 0 first: [] goal visible: False
+role after Найдено 1 из 1 000 · живых 1 first: ['Марта Зарічна'] goal visible: True
+path role old first/actions (False, 6) median, ms 647 [533, 647, 970, 655, 546]
+path role new first/actions (True, 4) median, ms 182 [182, 171, 172, 251, 241]
+id before Найдено 0 из 1 000 · живых 0 first: [] goal visible: False
+id after Найдено 1 из 1 000 · живых 1 first: ['Марія Зарічна'] goal visible: True
+path id old first/actions (False, 3) median, ms 476 [476, 469, 474, 502, 533]
+path id new first/actions (True, 2) median, ms 161 [176, 139, 161, 175, 120]
+paint 1000 old n 36 p50/p95, ms 172.2 212.2 [212.2, 160.9, 172.5, 172.6, 188.7, 181, 172.7, 175.7, 171.9, 157.2, 177.7, 178.1, 164.9, 160.5, 174.9, 218.2, 171.8, 171.5, 175.7, 175, 171.6, 173.3, 169.2, 170.3, 163.8, 164.7, 189.8, 189.1, 176.3, 162.6, 164.2, 169.6, 173.5, 160, 164.6, 159.8]
+paint 1000 new n 36 p50/p95, ms 26.4 31.3 [31.3, 19.6, 20.7, 29.6, 21.6, 17.7, 22.2, 26.2, 49.7, 21.8, 27.4, 25.4, 21.2, 30.5, 30.9, 29.6, 28, 24.5, 27.5, 26.9, 27.5, 25.3, 27.7, 27.3, 26.8, 21.7, 22.9, 19.9, 27.2, 19.9, 27.4, 25.2, 23.7, 26.5, 29.3, 19.9]
+No job inferred from grandfather's occupation; save → dossier → group OK
