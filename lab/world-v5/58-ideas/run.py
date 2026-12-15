@@ -140,7 +140,9 @@ def meetings(rows, bridge):
     sample = [r for r in rows if TOPICS[r["a"]["need"]][0] == "Новички клуба"][:24]
     requests, meta = [], []
     for i, row in enumerate(sample):
-        seed = 588001 + i
+        # A second set of worlds for the actual invitations, not the source worlds.
+        # Reserve the whole first block for pilot/development rosters.
+        seed = (588025 if row["seed"] in TEST else 588001) + i
         arms = row["arms"]
         minimum = min(6 - arm["allocations"][0].count(-1) for arm in arms.values())
         for mode, cap in [("all", 6), ("equal", minimum)]:

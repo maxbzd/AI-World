@@ -204,6 +204,10 @@ class Evaluation(unittest.TestCase):
         with patch.object(run, "invoke", side_effect=answer):
             outcomes = run.meetings([r], None)
             self.assertEqual([x["attempts"] for x in outcomes[5:]], [2]*5)
+            self.assertEqual(outcomes[0]["seed"], 588001)
+            held = run.meetings([dict(r, seed=source.TEST[0])], None)
+            self.assertEqual(held[0]["seed"], 588025)
+            self.assertGreater(held[0]["seed"], outcomes[0]["seed"] + 23)
             self.assertTrue(all(x["attended"] == 0 and x["booked"] == 1 for x in outcomes))
         with patch.object(run, "invoke", return_value=["same 2 0 1 end"]*10):
             with self.assertRaisesRegex(ValueError, "false meeting"):
