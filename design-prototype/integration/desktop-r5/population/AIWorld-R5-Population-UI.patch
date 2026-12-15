@@ -1,0 +1,277 @@
+diff --git a/app/ui/foyer.css b/app/ui/foyer.css
+index 6e22724c9e470078bd6b50519792988cad87a194..0bc07ef59877a416af91b47c0df886c4f8ce21fa 100644
+--- a/app/ui/foyer.css
++++ b/app/ui/foyer.css
+@@ -643,3 +643,54 @@ html.foyer-still #entry button:is(:hover,:focus-visible) :is(small,svg) {transfo
+     animation:none!important;transition:none!important
+   }
+ }
++
++/* Population. Exact size and quick choices share a single value. */
++.nw-size, .nw-code {display:flex;align-items:center;justify-content:space-between;gap:14px}
++.create-grid .nw-size label {margin:0 0 3px}
++.create-grid .nw-size .small {font-size:13px}
++.create-grid #nw-n {
++  flex:0 0 clamp(99px,8vw,123px);min-width:0;text-align:center;
++  font:600 21px/1.2 var(--font);font-variant-numeric:tabular-nums;color:var(--accent-hi)
++}
++.create-grid .population {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block:14px 10px}
++.create-grid .population button {min-height:40px;justify-content:center;color:var(--text-2)}
++.create-grid .population button[aria-pressed=true] {
++  color:var(--text-inv);background:linear-gradient(120deg,#ffe6b4,#f8be7f);
++  border-color:transparent;box-shadow:0 3px 13px #de935024
++}
++#nw-load {min-height:1.52em;text-wrap:pretty}
++#nw-origin summary {
++  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;
++  flex-wrap:wrap;list-style:none;cursor:pointer;font-size:14px
++}
++#nw-origin summary::-webkit-details-marker {display:none}
++#nw-composition {display:flex;align-items:center;gap:9px;color:var(--pos);overflow-wrap:anywhere}
++#nw-composition::before {content:"";flex:none;background:currentColor;width:6px;height:6px;transform:rotate(45deg)}
++#nw-origin[data-mode=fixed] #nw-composition {color:var(--accent)}
++#nw-code-link {color:var(--text-2);font-weight:500}
++#nw-code-link::after {content:" ＋";color:var(--accent)}
++#nw-origin[open] #nw-code-link::after {content:" −"}
++#nw-origin summary:hover #nw-code-link {color:var(--accent)}
++#nw-origin .field {margin:10px 0 0}
++#nw-origin[open] .field label {margin-bottom:6px}
++#nw-origin[open] {padding-top:10px}
++#nw-reset {flex:none;white-space:nowrap}
++#nw-origin {scroll-margin:12px}
++#nw-code-hint {margin-top:11px;text-wrap:pretty}
++#nw-origin[data-mode=invalid] :is(#nw-composition,#nw-code-hint),#nw-load.nw-warn {color:var(--neg)}
++.create-grid input[aria-invalid=true] {border-color:var(--neg)}
++#nw-activity {flex:1 1 120px}
++#studio.cast-studio .st-index .st-code {letter-spacing:.035em;user-select:text}
++@media(max-height:780px) {
++  .create-grid .population {margin-block:11px 8px}
++  .create-grid .population button {min-height:34px;padding-block:6px}
++  #nw-origin .field {margin-top:12px}
++}
++@media(max-height:680px) {
++  .create-grid .population {gap:6px}
++  .create-grid .population button {min-height:32px;padding-block:4px}
++  #nw-origin summary {font-size:13px}
++}
++@media(forced-colors:active) {
++  .create-grid .population button[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-4px}
++}
+diff --git a/app/ui/menu.js b/app/ui/menu.js
+index 7f40524a99c701efb8a03fde24f46ffa36a2fbf9..3de6774b744ba71c0b97f2564124bb9598f42df9 100644
+--- a/app/ui/menu.js
++++ b/app/ui/menu.js
+@@ -129,7 +129,7 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-go]'
+ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-go]')) { e.preventDefault(); go(e.target.dataset.go); } });
+ 
+ async function go(id) {
+-  if (id === page) return;
++  if (id === page || creatingWorld) return;
+   if (draft?.dirty && page === 'settings' && id !== 'settings') {
+     const ok = await dialog({ title: 'Несохранённые настройки', body: 'Вы изменили настройки, но не сохранили их. Уйти без сохранения?', ok: 'Уйти', cancel: 'Остаться', danger: true });
+     if (!ok) return;
+@@ -259,7 +259,7 @@ async function worlds(host) {
+     <div class="art" style="--phase:${hue(w.id)}deg" aria-hidden="true"><i></i><span></span></div>
+     <div class="caption"><div class="row" style="gap:8px"><div class="when">${esc(w.name)}</div>${w.open ? '<span class="chip ok">в игре</span>' : ''}${w.parent ? `<span class="chip info">Ветка: ${esc(list.find(x=>x.id===w.parent)?.name||'Исходный мир удалён')}</span>` : ''}</div>
+     <div class="slot-date">${esc(ruDate(w.date))}</div>
+-    <div class="muted small" style="margin-top:4px">${w.residents ?? '?'} ${plural(w.residents || 0, 'житель', 'жителя', 'жителей')}${w.alive != null && w.alive !== w.residents ? ` (живых ${w.alive})` : ''} · ${(w.events || 0).toLocaleString('ru')} ${plural(w.events || 0, 'событие', 'события', 'событий')} · ${w.size_mb} МБ · создан ${esc(w.created_text)} UTC</div></div>
++    <div class="muted small" style="margin-top:4px">${w.residents ?? '?'} ${plural(w.residents || 0, 'житель', 'жителя', 'жителей')}${w.alive != null && w.alive !== w.residents ? ` (живых ${w.alive})` : ''} · ${(w.events || 0).toLocaleString('ru')} ${plural(w.events || 0, 'событие', 'события', 'событий')} · ${w.size_mb} МБ · создан ${esc(w.created_text)} UTC${!w.parent && Number.isSafeInteger(w.seed) && w.seed >= 0 ? ` · Код состава: ${w.seed}` : ''}</div></div>
+     <div class="acts"><button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="add-resident">Добавить жителя</button><button class="sm" data-a="export">Выгрузить</button><details class="extras"><summary>Ещё действия</summary><div><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork" title="Те же люди и прошлое, другая случайность дальше">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></details></div></div>`).join('');
+   if(list.length>1) timelines(list,wl,api,ruDate);
+   wl.onclick = async e => {
+@@ -295,40 +295,80 @@ async function worlds(host) {
+ 
+ /* ---------- новая игра ---------- */
+ let setup = {};
++let creatingWorld = false;
+ async function newWorld(host) {
+-  host.innerHTML = `<h1>Новая игра</h1><p class="lead">Сначала задайте масштаб мира. На следующем шаге можно изменить любого жителя или добавить своего.</p>
+-  <ol class="stages"><li aria-current="step">Мир</li><li>Персонажи</li><li>Первый день</li></ol><div class="create-grid">
+-  <div class="card"><div class="field"><label for="nw-name">Название мира</label><input type="text" id="nw-name" maxlength="60" value="Мой мир"></div>
+-  <div class="field"><label for="nw-n">Жителей на старте</label>
+-    <div class="population"><input type="number" id="nw-n" min="5" max="${ST.max_founders || 1000}" step="1" value="40" required>
+-    ${[20,40,100,500].filter(n => n <= (ST.max_founders || 1000)).map(n => `<button type="button" data-count="${n}" aria-label="Выбрать ${n} жителей">${n}</button>`).join('')}</div>
+-    <div class="small muted">От 5 до ${ST.max_founders || 1000}. Для знакомства подойдёт 20–80. Большой мир считается дольше. Новых жителей можно добавить и позже.</div></div>
+-  <details><summary>Зерно случайности</summary><div class="field" style="margin-top:8px"><label for="nw-seed">Число для повторного создания тех же персонажей</label><input type="number" id="nw-seed" placeholder="случайное" min="0"><div class="small muted">Оставьте пустым для случайного состава. Для повтора сохраните и число жителей.</div></div></details></div>
+-  <div class="method"><div class="card">
+-    <div class="first-light"><span>1 ЯНВАРЯ 2019</span><strong id="world-title"></strong><span id="world-scale"></span></div>
+-    <h3>Как жители принимают решения</h3><p class="small muted" style="margin:0 0 10px">${ST.mode === 'models' ? (ST.n_minds ? `Языковые модели: ${ST.n_minds} ${plural(ST.n_minds, 'подключение', 'подключения', 'подключений')}. Жители разделятся между ними.` : '<span class="res bad">Модели включены, но нет ни одной готовой — мир не откроется. Добавьте ключ в настройках.</span>') : 'Сейчас действуют встроенные правила. Это бесплатно. ИИ можно подключить позже без перезапуска мира.'}</p><button data-go="settings" class="sm">Изменить в настройках</button></div>
+-  ${ST.mode === 'models' && ST.n_minds ? '<div class="card"><label for="nw-rules"><input type="checkbox" id="nw-rules" checked> Быстро создать досье по правилам</label><p class="small muted">Иначе модель напишет каждое досье отдельно. Провайдер может брать плату за запросы. Чат доступен в обоих случаях.</p></div>' : ''}
+-  <div class="row"><button class="primary" id="nw-go">К персонажам →</button><span class="muted small">Создать мир и открыть редактор</span></div></div></div>`;
+-
+-  // A detour through settings should not erase a partially entered setup.
+-  for (const id of ['nw-name','nw-n','nw-seed','nw-rules']) {
++  const limit = Number.isSafeInteger(ST.max_founders) && ST.max_founders >= 5
++    ? ST.max_founders : 500;
++  const sizes = [20, 40, 100, 500, 750, 1000, 1500].filter(n => n < limit);
++  sizes.push(limit);
++  const number = n => n.toLocaleString('ru-RU');
++  const quantity = n => number(n) + ' ' + plural(n, 'житель', 'жителя', 'жителей');
++  const range = 'От 5 до ' + number(limit);
++  host.innerHTML = `<h1>Новая игра</h1><p class="lead">Выберите население мира. На следующем шаге можно изменить любое досье.</p>
++  <ol class="stages"><li aria-current="step">Мир</li><li>Персонажи</li><li>Первый день</li></ol>
++  <div class="create-grid">
++    <div class="card">
++      <div class="field"><label for="nw-name">Название мира</label><input type="text" id="nw-name" maxlength="60" value="Мой мир"></div>
++      <div class="field">
++        <div class="nw-size">
++          <div><label for="nw-n">Жителей на старте</label><span id="nw-range" class="small muted">${range} · можно ввести своё число</span></div>
++          <input type="number" id="nw-n" inputmode="numeric" min="5" max="${limit}" step="1" value="${Math.min(40, limit)}" required aria-describedby="nw-range nw-load">
++        </div>
++        <div class="population" role="group" aria-label="Быстрый выбор числа жителей">
++          ${sizes.map(n => `<button type="button" data-count="${n}" aria-label="Выбрать ${quantity(n)}">${number(n)}</button>`).join('')}
++        </div>
++        <div class="small muted" id="nw-load" role="status"></div>
++      </div>
++      <details id="nw-origin">
++        <summary><span id="nw-composition"></span><span id="nw-code-link"></span></summary>
++        <div class="field">
++          <label for="nw-seed">Код состава</label>
++          <div class="nw-code">
++            <input type="text" inputmode="numeric" id="nw-seed" placeholder="Автоматически" autocomplete="off" aria-describedby="nw-code-hint">
++            <button type="button" class="sm" id="nw-reset">Сбросить</button>
++          </div>
++          <div class="small muted" id="nw-code-hint"></div>
++        </div>
++      </details>
++    </div>
++    <div class="method"><div class="card">
++      <div class="first-light"><span>1 ЯНВАРЯ 2019</span><strong id="world-title"></strong><span id="world-scale"></span></div>
++      <h3>Как жители принимают решения</h3><p class="small muted" style="margin:0 0 10px">${ST.mode === 'models' ? (ST.n_minds ? `Языковые модели: ${ST.n_minds} ${plural(ST.n_minds, 'подключение', 'подключения', 'подключений')}. Жители разделятся между ними.` : '<span class="res bad">Модели включены, но нет ни одной готовой — мир не откроется. Добавьте ключ в настройках.</span>') : 'Сейчас действуют встроенные правила. Это бесплатно. ИИ можно подключить позже без перезапуска мира.'}</p><button data-go="settings" class="sm">Изменить в настройках</button></div>
++      ${ST.mode === 'models' && ST.n_minds ? '<div class="card"><label for="nw-rules"><input type="checkbox" id="nw-rules" checked> Быстро создать досье по правилам</label><p class="small muted">Иначе модель напишет каждое досье отдельно. Провайдер может брать плату за запросы. Чат доступен в обоих случаях.</p></div>' : ''}
++      <div class="row"><button class="primary" id="nw-go">К персонажам →</button><span class="muted small" id="nw-activity" role="status">Создать мир и открыть редактор</span></div>
++    </div>
++  </div>`;
++
++  // Keep the draft across a detour through settings, never an opt-in to model costs.
++  for (const id of ['nw-name','nw-n','nw-seed']) {
+     const field = $('#' + id);
+-    if (!field) continue;
+-    const prop = field.type === 'checkbox' ? 'checked' : 'value';
+-    if (Object.hasOwn(setup, id)) field[prop] = setup[id];
+-    field.addEventListener('input', () => { setup[id] = field[prop]; });
++    if (Object.hasOwn(setup, id)) field.value = setup[id];
++    field.addEventListener('input', () => { setup[id] = field.value; });
+   }
+-  const count = $('#nw-n');
+-  const presets = [...host.querySelectorAll('[data-count]')];
++  const count = $('#nw-n'), code = $('#nw-seed'), origin = $('#nw-origin');
++  const presets = [...host.querySelectorAll('.population [data-count]')];
+   const preview = () => {
+     const n = count.valueAsNumber;
++    const valid = count.validity.valid && /^\d+$/.test(count.value);
++    const seed = code.value.trim();
++    const badCode = seed !== '' && (!/^\d+$/.test(seed) || !Number.isSafeInteger(Number(seed)));
++    count.setAttribute('aria-invalid', !valid);
++    code.setAttribute('aria-invalid', badCode);
+     $('#world-title').textContent = $('#nw-name').value.trim() || 'Мой мир';
+-    $('#world-scale').textContent = count.validity.valid
+-      ? n.toLocaleString('ru') + ' ' + plural(n, 'житель', 'жителя', 'жителей')
+-      : 'Укажите число жителей: 5–' + count.max;
+-    for (const button of presets) {
+-      button.setAttribute('aria-pressed', n === +button.dataset.count);
+-    }
++    $('#world-scale').textContent = valid ? quantity(n) : 'Укажите число жителей';
++    for (const button of presets) button.setAttribute('aria-pressed', valid && n === +button.dataset.count);
++    const load = $('#nw-load');
++    load.textContent = !valid ? 'Введите целое число от 5 до ' + number(limit) + '.'
++      : n >= 1000 ? 'В большом мире каждый день рассчитывается дольше.'
++      : n >= 500 ? 'В редакторе можно найти любого жителя по имени или номеру.'
++      : 'Для знакомства с миром подойдёт 20–80 жителей.';
++    load.classList.toggle('nw-warn', !valid);
++    origin.dataset.mode = badCode ? 'invalid' : seed ? 'fixed' : 'random';
++    $('#nw-composition').textContent = badCode ? 'Проверьте код' : seed ? 'Код состава: ' + Number(seed) : 'Каждый раз новый состав';
++    $('#nw-code-link').textContent = seed ? 'Изменить код' : 'Задать код';
++    $('#nw-code-hint').textContent = badCode ? 'Введите целое число от 0 до 9007199254740991 или очистите поле.'
++      : 'Для повтора нужны тот же код, число жителей и версия игры. Ваши правки и тексты ИИ не повторятся.';
++    $('#nw-reset').disabled = !code.value;
+   };
+   for (const button of presets) button.onclick = () => {
+     const changed = count.value !== button.dataset.count;
+@@ -343,22 +383,61 @@ async function newWorld(host) {
+   };
+   $('#nw-name').addEventListener('input', preview);
+   count.addEventListener('input', preview);
+-  if ($('#nw-seed').value) $('details', host).open = true;
++  code.addEventListener('input', preview);
++  $('#nw-reset').onclick = () => {
++    code.value = '';
++    code.dispatchEvent(new Event('input', {bubbles:true}));
++    origin.open = false;
++    $('summary',origin).focus();
++  };
++  if (code.value) origin.open = true;
++  origin.addEventListener('toggle', () => {
++    if (origin.open && origin.contains(document.activeElement))
++      origin.scrollIntoView({block:'nearest'});
++  });
+   preview();
+   $('#nw-go').onclick = e => act(e.currentTarget, async () => {
+-    if (!count.reportValidity()) return;
+-    const seed = $('#nw-seed').value.trim();
+-    if (seed && (!Number.isSafeInteger(Number(seed)) || Number(seed) < 0)) {
+-      return toast('Зерно должно быть целым неотрицательным числом.', 'warn');
++    if (creatingWorld || page !== 'new') return;
++    preview();
++    if (count.getAttribute('aria-invalid') === 'true') return count.focus();
++    if (code.getAttribute('aria-invalid') === 'true') {
++      origin.open = true;
++      return code.focus();
++    }
++    const residents = count.valueAsNumber;
++    const seed = code.value.trim();
++    const byModel = ST.mode === 'models' && ST.n_minds > 0 && $('#nw-rules')?.checked === false;
++    if (byModel && residents > 150) {
++      if (!await dialog({returnTo:$('#nw-go'), danger:true, title:'Создать досье моделью?', body:'Для этого состава понадобится не менее '+residents+' запросов, платных у некоторых провайдеров. Можно начать по правилам и поручить модели отдельных героев.', ok:'Создать моделью'})) return;
+     }
+-    if (+count.value > 150 && ST.mode === 'models' && $('#nw-rules')?.checked === false) {
+-      if (!await dialog({returnTo:$('#nw-go'), title:'Создать досье моделью?', body:'Для этого состава понадобится не менее '+count.value+' запросов, платных у некоторых провайдеров. Можно начать по правилам и поручить модели отдельных героев.', ok:'Создать моделью'})) return;
++    const controls = [...host.querySelectorAll('input,button:not(#nw-go):not(:disabled)')];
++    const progress = $('#nw-activity');
++    const reset = () => {
++      creatingWorld = false;
++      $('#top').inert = false;
++      for (const item of controls) item.disabled = false;
++      progress.textContent = 'Создать мир и открыть редактор';
++    };
++    creatingWorld = true;
++    $('#top').inert = true;
++    for (const item of controls) item.disabled = true;
++    progress.textContent = 'Создаём мир · ' + quantity(residents);
++    try {
++      const r = await api('/worlds', 'POST', { name: $('#nw-name').value, residents,
++        ...(seed ? { seed:Number(seed) } : {}), studio:true, open:true });
++      setup = {};
++      if (r.opened === false) {
++        reset();
++        toast('Мир создан, но не открылся: ' + r.error, 'bad');
++        return go('settings');
++      }
++      // Keep the gate closed through navigation, but not after browser Back.
++      window.addEventListener('pageshow', reset, {once:true});
++      window.location.href = '/menu/studio.html?id=' + encodeURIComponent(r.id) + (byModel ? '&models=1' : '');
++    } catch (error) {
++      reset();
++      throw error;
+     }
+-    const r = await api('/worlds', 'POST', { name: $('#nw-name').value, residents: +$('#nw-n').value, seed: seed ? +seed : undefined, studio: true, open: true });
+-    setup = {};
+-    if (r.opened === false) { toast('Мир создан, но не открылся: ' + r.error, 'bad'); return go('settings'); }
+-    const rules = ST.mode !== 'models' || $('#nw-rules')?.checked;
+-    window.location.href = '/menu/studio.html?id=' + encodeURIComponent(r.id) + (rules ? '' : '&models=1');
+   });
+ }
+ 
+diff --git a/app/ui/studio.js b/app/ui/studio.js
+index 2b60a7fdc5e19261c4bd591b1e844f4e11f30492..3b24c5c4e1222789dddaefec8ccdef1c929427c0 100644
+--- a/app/ui/studio.js
++++ b/app/ui/studio.js
+@@ -335,7 +335,7 @@ function editor(data, key, saved) {
+   <section class="st-start-error" role="alert" hidden tabindex="-1"></section>
+   <div class="st-layout">
+     <aside class="st-sidebar" aria-label="Состав мира">
+-      <div class="st-roster-title"><div><span class="st-index">СОСТАВ</span><h2>${admit?'Новые жители':'Персонажи'} <sup></sup></h2></div>${btn('create','＋ Новый','st-create')}</div>
++      <div class="st-roster-title"><div><span class="st-index">СОСТАВ${!admit && Number.isSafeInteger(data.seed) && data.seed >= 0 ? `<span class="st-code" title="Код исходного состава до изменений"> · КОД ${data.seed}</span>` : ''}</span><h2>${admit?'Новые жители':'Персонажи'} <sup></sup></h2></div>${btn('create','＋ Новый','st-create')}</div>
+       <div class="st-row st-quick">${btn('add','Вручную')}${btn('random','Случайный')}</div>
+       <div class="cast-search"><span aria-hidden="true">⌕</span><input id="st-query" type="search" placeholder="Имя, город или №" aria-label="Найти персонажа" aria-keyshortcuts="Control+K Meta+K"><kbd>Ctrl K</kbd></div>
+       <div class="st-filters"><select id="st-city" aria-label="Город в списке персонажей"></select><button type="button" data-do="search-reset-top" title="Сбросить фильтры" aria-label="Сбросить фильтры" hidden>×</button><button type="button" data-do="bulk-show" aria-label="Выбрать нескольких персонажей" aria-pressed="false">Выбрать</button></div>
