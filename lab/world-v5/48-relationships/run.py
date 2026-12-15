@@ -55,6 +55,42 @@ def stage(tmp, patched):
         shutil.copyfile(HERE / "reference.rs", examples / "reference.rs")
 
 
+def regress(tmp, cmd, flags, env, full):
+    """Only compilation takes the optional shared compiler lock."""
+    requested = {"aiworld_core", "engine", "studio_next", "personal"}
+    result = subprocess.run(
+        [*cmd, "test", *flags, "--no-run", "--message-format=json",
+         "--lib", "--test", "personal", "--test", "studio_next", "--test", "engine"],
+        cwd=tmp, env=env, text=True, encoding="utf-8", stdout=subprocess.PIPE)
+    tests = {}
+    for line in result.stdout.splitlines():
+        msg = json.loads(line)
+        if msg.get("reason") == "compiler-message" and msg["message"]["level"] == "error":
+            print(msg["message"]["rendered"], file=sys.stderr)
+        name = msg.get("target", {}).get("name")
+        if (name in requested and msg.get("executable")
+                and msg.get("profile", {}).get("test")):
+            exe = Path(msg["executable"])
+            tests[name] = Path(shutil.copy2(exe, tmp / exe.name))
+    result.check_returncode()
+    if set(tests) != requested:
+        raise RuntimeError(f"test binaries: {sorted(tests)}")
+    relevant = ["love_lives_form_break_and_are_counted_honestly",
+                "rankings_dossiers_and_god_mode_work_and_replay",
+                "a_real_person_can_be_added_and_is_protected",
+                "same_district_name_does_not_allow_a_conversation_across_cities",
+                "fork_continues_identically_unless_reseeded",
+                "stop_and_resume_equals_one_long_run"]
+    for name in ("aiworld_core", "personal", "studio_next", "engine"):
+        args = [tests[name], "--test-threads", env.get("RUST_TEST_THREADS", "1")]
+        if name == "engine" and not full:
+            listed = subprocess.check_output([tests[name],"--list"], text=True, encoding="utf-8")
+            if not all(test + ": test" in listed for test in relevant):
+                raise RuntimeError("engine test names changed")
+            args.extend(["--exact", *relevant])
+        subprocess.run(args, check=True, cwd=tmp / "core", env=env)
+
+
 def build(tmp, args, patched):
     name = "lab48" if patched else "reference"
     stage(tmp, patched)
@@ -70,13 +106,11 @@ def build(tmp, args, patched):
     if args.offline:
         flags.append("--offline")
     subprocess.run([*cmd, "build", *flags, "--example", name], check=True, cwd=tmp, env=env)
-    if args.regression:
-        subprocess.run([*cmd, "test", *flags, "--lib", "--test", "personal",
-                        "--test", "studio_next", "--test", "engine"],
-                       check=True, cwd=tmp, env=env)
     # Copy out so a second compilation cannot replace the running executable.
     exe = name + (".exe" if os.name == "nt" else "")
     shutil.copy2(target / "release/examples" / exe, tmp / exe)
+    if args.regression:
+        regress(tmp, cmd, flags, env, args.full_engine)
     return tmp / exe
 
 
@@ -215,9 +249,9 @@ def save(rows, out):
 def main():
     p = argparse.ArgumentParser(description="Новые синтетические миры №48. Дружба без фильтра. Старые сохранения не используются.")
     p.add_argument("command", choices=["checks", "series", "new", "demo"])
-    p.add_argument("--seed", type=int, default=480002)
+    p.add_argument("--seed", type=int, default=480004)
     p.add_argument("--people", type=int, default=48)
-    p.add_argument("--days", type=int, default=90)
+    p.add_argument("--days", type=int, default=180)
     p.add_argument("--frequency", choices=["regular", "rare", "off"], default="regular",
                    help="Частота новых романов: обычная, реже или выключены")
     p.add_argument("--different-only", action="store_true",
@@ -227,6 +261,7 @@ def main():
     p.add_argument("--out", type=Path, default=Path("lab48-output"))
     p.add_argument("--offline", action="store_true", help="Cargo: использовать локальный кеш")
     p.add_argument("--regression", action="store_true", help="Также проверить core на обеих сборках в checks")
+    p.add_argument("--full-engine", action="store_true", help="Вместе с --regression: вся группа engine вместо 6 профильных тестов")
     p.add_argument("--build-lock", help="file for util-linux flock on shared Linux builders")
     a = p.parse_args()
     if not (0 <= a.seed < 2**64 and 1 <= a.people <= 1000 and 1 <= a.days <= 3650):
@@ -235,6 +270,8 @@ def main():
         p.error("--validation requires series")
     if a.command != "new" and (a.different_only or a.frequency != "regular"):
         p.error("частота и фильтр задаются только для new")
+    if a.full_engine and not a.regression:
+        p.error("--full-engine requires --regression")
     if a.regression and a.command != "checks":
         p.error("--regression requires checks")
     if a.command in ("series","demo") and a.out.exists():

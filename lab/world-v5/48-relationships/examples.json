@@ -1,0 +1,192 @@
+{
+  "B": {
+    "pair": {
+      "seed": 480103,
+      "n": 16,
+      "days": 180,
+      "date": "2019-05-15",
+      "history": {
+        "dates": 3,
+        "first": 63,
+        "last": 112,
+        "pause_until": 121
+      },
+      "people": [
+        {
+          "age": 33,
+          "closeness": 0.5222797393798828,
+          "id": 9,
+          "interest": "Women",
+          "name": "Sakura Sakamoto",
+          "sex": "female"
+        },
+        {
+          "age": 26,
+          "closeness": 0.3864319324493408,
+          "id": 5,
+          "interest": "Either",
+          "name": "Sakura Ogawa",
+          "sex": "female"
+        }
+      ],
+      "seq": 2037
+    },
+    "friend": {
+      "seed": 480102,
+      "n": 48,
+      "days": 90,
+      "date": "2019-03-28",
+      "history": {
+        "dates": 2,
+        "first": 10,
+        "last": 86,
+        "pause_until": 0
+      },
+      "people": [
+        {
+          "age": 34,
+          "closeness": 0.3174704611301422,
+          "id": 11,
+          "interest": "Either",
+          "name": "Вікторія Коваленко",
+          "sex": "female"
+        },
+        {
+          "age": 24,
+          "closeness": 0.31632375717163086,
+          "id": 48,
+          "interest": "Men",
+          "name": "Ігор Савченко",
+          "sex": "male"
+        }
+      ],
+      "seq": 3893
+    },
+    "refusal": {
+      "seed": 480102,
+      "n": 48,
+      "days": 90,
+      "date": "2019-03-26",
+      "history": {
+        "dates": 4,
+        "first": 0,
+        "last": 78,
+        "pause_until": 0
+      },
+      "people": [
+        {
+          "age": 77,
+          "closeness": 0.49049612879753113,
+          "id": 25,
+          "interest": "Either",
+          "name": "Lauren Scott",
+          "sex": "female"
+        },
+        {
+          "age": 37,
+          "closeness": 0.5798624157905579,
+          "id": 18,
+          "interest": "Either",
+          "name": "Steven Jones",
+          "sex": "male"
+        }
+      ],
+      "seq": 3816
+    }
+  },
+  "C": {
+    "pair": {
+      "seed": 480103,
+      "n": 16,
+      "days": 180,
+      "date": "2019-05-12",
+      "history": {
+        "dates": 3,
+        "first": 5,
+        "last": 105,
+        "pause_until": 0
+      },
+      "people": [
+        {
+          "age": 18,
+          "closeness": 0.5024985671043396,
+          "id": 16,
+          "interest": "Either",
+          "name": "Юрій Шевченко",
+          "sex": "male"
+        },
+        {
+          "age": 58,
+          "closeness": 0.5585922598838806,
+          "id": 2,
+          "interest": "Either",
+          "name": "Галина Клименко",
+          "sex": "female"
+        }
+      ],
+      "seq": 1951
+    },
+    "friend": {
+      "seed": 480102,
+      "n": 48,
+      "days": 90,
+      "date": "2019-03-08",
+      "history": {
+        "dates": 2,
+        "first": 10,
+        "last": 66,
+        "pause_until": 0
+      },
+      "people": [
+        {
+          "age": 24,
+          "closeness": 0.25632375478744507,
+          "id": 48,
+          "interest": "Men",
+          "name": "Ігор Савченко",
+          "sex": "male"
+        },
+        {
+          "age": 34,
+          "closeness": 0.2574704587459564,
+          "id": 11,
+          "interest": "Either",
+          "name": "Вікторія Коваленко",
+          "sex": "female"
+        }
+      ],
+      "seq": 3128
+    },
+    "refusal": {
+      "seed": 480102,
+      "n": 48,
+      "days": 90,
+      "date": "2019-03-13",
+      "history": {
+        "dates": 4,
+        "first": 0,
+        "last": 70,
+        "pause_until": 0
+      },
+      "people": [
+        {
+          "age": 37,
+          "closeness": 0.4549172520637512,
+          "id": 18,
+          "interest": "Either",
+          "name": "Steven Jones",
+          "sex": "male"
+        },
+        {
+          "age": 77,
+          "closeness": 0.40522927045822144,
+          "id": 25,
+          "interest": "Either",
+          "name": "Lauren Scott",
+          "sex": "female"
+        }
+      ],
+      "seq": 3301
+    }
+  }
+}
