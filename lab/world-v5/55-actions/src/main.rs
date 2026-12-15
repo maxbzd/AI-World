@@ -12,16 +12,16 @@ use anyhow::{Context, Result, ensure};
 use engine::{MARK, Scratch, WEEKS, slot};
 use evidence::Ledger;
 use goal::Goal;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{env, path::Path};
 
-#[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 enum Mode {
     A,
     B,
     C,
 }
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 struct Config {
     text: String,
     seed: u64,
@@ -42,7 +42,7 @@ impl Config {
         }
     }
 }
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 struct Trace {
     week: i64,
     at: i64,
@@ -57,10 +57,23 @@ struct Report {
     completion: String,
     ledger: Ledger,
     trace: Vec<Trace>,
+    // Linked native events for cross-checks without persisting a save.
+    receipts: Vec<(usize, i64, Event)>,
 }
 
 fn describe(s: &Sim, cfg: &Config, mode: Mode, g: &Goal, trace: Vec<Trace>) -> Result<Report> {
-    let e = evidence::read(g, &s.store.load_events()?, &s.world, cfg.spend)?;
+    let events = s.store.load_events()?;
+    let e = evidence::read(g, &events, &s.world, cfg.spend)?;
+    let receipts = events
+        .into_iter()
+        .enumerate()
+        .filter_map(|(i, (t, event))| {
+            e.links
+                .iter()
+                .any(|(seq, ..)| *seq == i + 1)
+                .then_some((i + 1, t.0, event))
+        })
+        .collect();
     let status = if e.full(g) {
         "full"
     } else if e.proof.is_empty() {
@@ -74,92 +87,138 @@ fn describe(s: &Sim, cfg: &Config, mode: Mode, g: &Goal, trace: Vec<Trace>) -> R
         completion: status.into(),
         ledger: e,
         trace,
+        receipts,
     })
 }
 
-fn tick(
-    s: &mut Sim,
-    cfg: &Config,
+/// An internal checkpoint only in the temporary fork; the CLI never accepts
+/// a path, a serialized primitive, a plan or a model reply. R6 commits a
+/// scheduled turn and its clock together. If the caller misses the receipt,
+/// recover it rather than submitting the payment to a later turn.
+#[derive(Serialize, Deserialize)]
+struct Progress {
+    cfg: Config,
     mode: Mode,
-    g: &Goal,
-    plan: &mut IntentPlan,
-    week: i64,
-) -> Result<Trace> {
-    let t = slot(s.world.start, week);
-    ensure!(
-        s.world.now < t && s.store.meta_get("lab55")? == Some(serde_json::to_string(&(cfg, mode))?),
-        "wrong clock or contract"
-    );
-    s.run_until(t.plus_minutes(-1))?;
-    let events = s.store.load_events()?;
-    let e = evidence::read(g, &events, &s.world, cfg.spend)?;
-    ensure!(e.slots == week - 1);
-    let planner::Decision(choice, reason) = planner::next(mode, cfg, g, &e, &s.world, t, plan);
-    let district = s.world.residents[&1].district.clone();
-    s.replace_brain(engine::brain(choice.clone()));
-    s.run_until(t)?;
-    let after = s.store.load_events()?;
-    let mut submitted = None;
-    for (i, (_, ev)) in after.iter().enumerate().skip(events.len()) {
-        if let Event::ActionResolved {
-            id: 1,
-            intent,
-            actions,
-        } = ev
-            && intent == MARK
-        {
-            ensure!(submitted.is_none() && actions.len() == 1);
-            submitted = Some(actions[0].primitive.clone());
-            if mode == Mode::A || g.native.is_some() || g.prototype {
-                plan.next(
-                    &s.world.view(1, t),
-                    t,
-                    Some(Receipt {
-                        serial: (i as u64 + 1) * 4,
-                        actor: 1,
-                        action: &actions[0],
-                    }),
-                );
+    plan: IntentPlan,
+    trace: Vec<Trace>,
+    pending: Option<Trace>,
+}
+impl Progress {
+    fn persist(&self, s: &Sim) -> Result<()> {
+        s.store.meta_set("lab55", &serde_json::to_string(self)?)
+    }
+    fn start(s: &Sim, cfg: &Config, mode: Mode) -> Result<Self> {
+        ensure!(s.store.meta_get("lab55")?.is_none());
+        let a = Self {
+            cfg: cfg.clone(),
+            mode,
+            plan: IntentPlan::new(&cfg.text, &s.world.view(1, s.world.now), None),
+            trace: vec![],
+            pending: None,
+        };
+        a.persist(s)?;
+        Ok(a)
+    }
+    fn resume(s: &mut Sim, cfg: &Config, mode: Mode) -> Result<Self> {
+        let mut a: Self =
+            serde_json::from_str(&s.store.meta_get("lab55")?.context("no checkpoint")?)?;
+        ensure!(a.cfg == *cfg && a.mode == mode, "wrong contract");
+        let g = Goal::read(&cfg.text);
+        if a.pending.is_some() {
+            a.settle(s, &g)?;
+        }
+        let e = evidence::read(&g, &s.store.load_events()?, &s.world, cfg.spend)?;
+        ensure!(a.trace.len() == e.slots as usize, "checkpoint out of sync");
+        Ok(a)
+    }
+    fn issue(&mut self, s: &mut Sim, g: &Goal) -> Result<()> {
+        let week = self.trace.len() as i64 + 1;
+        let t = slot(s.world.start, week);
+        ensure!(
+            week <= WEEKS && self.pending.is_none() && s.world.now < t,
+            "wrong clock"
+        );
+        s.run_until(t.plus_minutes(-1))?;
+        let e = evidence::read(g, &s.store.load_events()?, &s.world, self.cfg.spend)?;
+        ensure!(e.slots == week - 1);
+        let planner::Decision(choice, reason) =
+            planner::next(self.mode, &self.cfg, g, &e, &s.world, t, &mut self.plan);
+        let district = s.world.residents[&1].district.clone();
+        self.pending = Some(Trace {
+            week,
+            at: t.0,
+            district,
+            choice,
+            reason,
+        });
+        self.persist(s)
+    }
+    fn settle(&mut self, s: &mut Sim, g: &Goal) -> Result<()> {
+        let row = self.pending.as_ref().context("nothing pending")?;
+        let t = slot(s.world.start, row.week);
+        ensure!(row.week == self.trace.len() as i64 + 1 && row.at == t.0 && row.week <= WEEKS);
+        if s.world.now == t.plus_minutes(-1) {
+            s.replace_brain(engine::brain(row.choice.clone()));
+            s.run_until(t)?;
+        }
+        ensure!(s.world.now == t, "stale checkpoint");
+        let after = s.store.load_events()?;
+        let mut submitted = None;
+        // Background routines can be emitted last, with a later timestamp
+        // than the turn itself. A reverse take_while(at == t) loses receipts.
+        for (i, (at, ev)) in after.iter().enumerate() {
+            if let Event::ActionResolved {
+                id: 1,
+                intent,
+                actions,
+            } = ev
+                && intent == MARK
+                && *at == t
+            {
+                ensure!(submitted.is_none() && actions.len() == 1);
+                submitted = Some(actions[0].primitive.clone());
+                if self.mode == Mode::A || g.native.is_some() || g.prototype {
+                    self.plan.next(
+                        &s.world.view(1, t),
+                        t,
+                        Some(Receipt {
+                            serial: (i as u64 + 1) * 4,
+                            actor: 1,
+                            action: &actions[0],
+                        }),
+                    );
+                }
             }
         }
+        ensure!(
+            row.choice == submitted,
+            "scheduled and committed steps differ"
+        );
+        self.trace.push(self.pending.take().unwrap());
+        self.persist(s)
     }
-    ensure!(choice == submitted, "scheduled and committed steps differ");
-    Ok(Trace {
-        week,
-        at: t.0,
-        district,
-        choice,
-        reason,
-    })
-}
-
-fn start(s: &Sim, cfg: &Config, mode: Mode) -> Result<IntentPlan> {
-    ensure!(s.store.meta_get("lab55")?.is_none());
-    s.store
-        .meta_set("lab55", &serde_json::to_string(&(cfg, mode))?)?;
-    Ok(IntentPlan::new(
-        &cfg.text,
-        &s.world.view(1, s.world.now),
-        None,
-    ))
+    fn tick(&mut self, s: &mut Sim, g: &Goal) -> Result<()> {
+        self.issue(s, g)?;
+        self.settle(s, g)
+    }
 }
 fn run(path: &Path, cfg: &Config, mode: Mode, g: &Goal) -> Result<Report> {
     let mut s = Sim::open_saved(path, engine::pack()?, engine::brain(None))?;
-    let mut plan = start(&s, cfg, mode)?;
-    let mut trace = vec![];
-    for week in 1..=WEEKS {
-        let row = tick(&mut s, cfg, mode, g, &mut plan, week)?;
+    let mut p = Progress::start(&s, cfg, mode)?;
+    for _ in 1..=WEEKS {
+        p.tick(&mut s, g)?;
         if matches!(
-            row.choice,
-            Some(Primitive::Buy { .. } | Primitive::Transfer { .. })
+            p.trace.last().unwrap().choice,
+            Some(Primitive::Buy { .. } | Primitive::Transfer { .. } | Primitive::Initiative { .. })
         ) {
             s = engine::reopen(s, path)?;
+            p = Progress::resume(&mut s, cfg, mode)?;
         }
-        trace.push(row);
     }
     s.run_until(s.world.start.plus_days(7 * WEEKS))?;
-    let s = engine::reopen(s, path)?;
-    describe(&s, cfg, mode, g, trace)
+    let mut s = engine::reopen(s, path)?;
+    let p = Progress::resume(&mut s, cfg, mode)?;
+    describe(&s, cfg, mode, g, p.trace)
 }
 fn compare(cfg: &Config) -> Result<Vec<Report>> {
     ensure!(
@@ -208,3 +267,6 @@ fn main() -> Result<()> {
     );
     Ok(())
 }
+
+#[cfg(test)]
+mod tests;

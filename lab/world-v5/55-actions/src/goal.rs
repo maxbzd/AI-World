@@ -142,7 +142,11 @@ impl Goal {
         )
     }
     pub fn brief(&self) -> String {
-        let skills = self.practice.join(", ");
+        let skills = if self.practice.is_empty() {
+            "не нужна".to_owned()
+        } else {
+            self.practice.join(", ")
+        };
         format!(
             "Сверим две части на примере. Практика: {skills}. Материал: {}. Место: {}.",
             self.gear.as_deref().unwrap_or("текст"),

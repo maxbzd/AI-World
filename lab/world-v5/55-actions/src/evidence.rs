@@ -30,6 +30,7 @@ pub struct Ledger {
     pub proof: BTreeMap<String, usize>,
     pub links: Vec<(usize, i64, u32, String)>,
     pub refused: BTreeSet<u32>,
+    pub stopped_by: Option<u32>,
     pub attempted: BTreeSet<u32>,
     pub missed: BTreeSet<u32>,
     pub met: BTreeSet<u32>,
@@ -42,6 +43,8 @@ pub struct Ledger {
     pub other_spend: i64,
     pub fee_count: usize,
     pub buys: usize,
+    pub failed_buy: bool,
+    pub failed_minutes: i64,
     pub slots: i64,
 }
 impl Ledger {
@@ -191,10 +194,25 @@ pub fn read(g: &Goal, log: &Log, w: &World, spend: bool) -> Result<Ledger> {
                 e.links.push((seq, t.0, actor, a.note.clone()));
                 if !a.ok {
                     ensure!(a.effects.is_empty(), "failed charge");
+                    e.failed_buy |= matches!(a.primitive, P::Buy { .. });
+                    e.failed_minutes += a.minutes;
                     continue;
                 }
                 let debit = -a.cash_delta_for(1);
-                ensure!(debit <= 0 || spend, "unauthorized expense");
+                let outflows = cash(a);
+                ensure!(
+                    outflows.is_empty()
+                        || (spend
+                            && matches!(
+                                a.primitive,
+                                P::Buy { .. }
+                                    | P::Transfer { .. }
+                                    | P::Initiative {
+                                        action: Action::Work { .. }
+                                    }
+                            )),
+                    "unauthorized expense"
+                );
                 e.paid += debit.max(0);
                 e.minutes += a.minutes;
             } else if actor == 1 && a.ok {
@@ -222,9 +240,28 @@ pub fn read(g: &Goal, log: &Log, w: &World, spend: bool) -> Result<Ledger> {
             }
             match &a.primitive {
                 P::Leisure { choice: c } if c.activity == "practice" => {
-                    ensure!(g.practice.contains(&c.subject)&&a.minutes==90&&a.effects.iter().any(|(id,fx)|*id==1&&matches!(fx,
-                        Delta::Life{record} if matches!(record.as_ref(),Change::Session{entry,skill:Some(_),..}
-                            if entry.activity=="practice"&&entry.subject==c.subject&&entry.at==*t&&entry.minutes==90))),"practice receipt");
+                    let session = a.effects.iter().any(|(who, fx)| {
+                        let Delta::Life { record } = fx else {
+                            return false;
+                        };
+                        let Change::Session {
+                            entry,
+                            skill: Some(_),
+                            ..
+                        } = record.as_ref()
+                        else {
+                            return false;
+                        };
+                        *who == 1
+                            && entry.activity == "practice"
+                            && entry.subject == c.subject
+                            && entry.at == *t
+                            && entry.minutes == 90
+                    });
+                    ensure!(
+                        g.practice.contains(&c.subject) && a.minutes == 90 && session,
+                        "practice receipt"
+                    );
                     e.mark(&c.subject, seq)?;
                 }
                 P::Buy {
@@ -233,9 +270,18 @@ pub fn read(g: &Goal, log: &Log, w: &World, spend: bool) -> Result<Ledger> {
                     seller: None,
                 } => {
                     let price = a.price.as_ref().context("missing quote")?;
-                    ensure!(g.gear.as_ref()==Some(category)&&price.category==*category&&price.minor>0&&price.tier==Tier::Standard
-                        &&cash(a)==[(1,-price.minor)]
-                        &&a.effects.iter().filter(|(who,fx)|*who==1&&matches!(fx,Delta::GainItem{category:k,tier:Tier::Standard,..} if k==category)).count()==1,"material not purchased");
+                    let items=a.effects.iter().filter(|(who,fx)|{
+                        *who==1 && matches!(fx,Delta::GainItem{category:k,tier:Tier::Standard,..} if k==category)
+                    }).count();
+                    ensure!(
+                        g.gear.as_ref() == Some(category)
+                            && price.category == *category
+                            && price.minor > 0
+                            && price.tier == Tier::Standard
+                            && cash(a) == [(1, -price.minor)]
+                            && items == 1,
+                        "material not purchased"
+                    );
                     e.buys += 1;
                     e.mark(category, seq)?;
                 }
@@ -310,7 +356,10 @@ pub fn read(g: &Goal, log: &Log, w: &World, spend: bool) -> Result<Ledger> {
                 P::StopProject { .. } if related => {
                     let d = e.draft.take().unwrap();
                     ensure!(!e.has("joint"), "late stop");
-                    e.refused.insert(d.peer);
+                    e.stopped_by = Some(actor);
+                    if actor == d.peer {
+                        e.refused.insert(d.peer);
+                    }
                 }
                 P::Contribute {
                     entry,
@@ -319,6 +368,18 @@ pub fn read(g: &Goal, log: &Log, w: &World, spend: bool) -> Result<Ledger> {
                 } if related => {
                     ensure!(actor != 1 || e.ready(g), "missing materials");
                     let d = e.draft.as_mut().unwrap();
+                    let project = w
+                        .projects
+                        .for_member(1)
+                        .find(|p| p.id == d.id)
+                        .context("lost project")?;
+                    ensure!(
+                        project.entries.iter().any(|written| written.author == actor
+                            && written.minutes == 120
+                            && written.date == t.date_string()
+                            && written.text == *entry),
+                        "unrecorded contribution"
+                    );
                     ensure!(
                         d.consent
                             && a.minutes == 120
@@ -352,9 +413,19 @@ pub fn read(g: &Goal, log: &Log, w: &World, spend: bool) -> Result<Ledger> {
                     e.fee_count += 1;
                 }
                 P::Post { text, topic } => {
-                    ensure!(g.post&&e.ready(g)&&(!g.joint||e.has("joint"))&&(!g.fee||e.has("fee"))
-                        &&*text==g.announcement()&&topic=="мастерская"&&a.effects.iter().any(|(who,fx)|
-                            *who==1&&matches!(fx,Delta::Post{text:body,topic:k,..} if body==text&&k==topic)),"false announcement");
+                    let broadcast=a.effects.iter().any(|(who,fx)|{
+                        *who==1 && matches!(fx,Delta::Post{text:body,topic:k,..} if body==text&&k==topic)
+                    });
+                    ensure!(
+                        g.post
+                            && e.ready(g)
+                            && (!g.joint || e.has("joint"))
+                            && (!g.fee || e.has("fee"))
+                            && *text == g.announcement()
+                            && topic == "мастерская"
+                            && broadcast,
+                        "false announcement"
+                    );
                     e.mark("post", seq)?;
                 }
                 P::SpendTime { activity, minutes } => {
@@ -388,7 +459,14 @@ pub fn read(g: &Goal, log: &Log, w: &World, spend: bool) -> Result<Ledger> {
                                 Action::Propose { title, .. }
                                     if card.title == *title
                                         && card.stage == Stage::Draft
-                                        && title.ends_with(&g.title) =>
+                                        && title.split_once(':').is_some_and(
+                                            |(prefix, topic)| {
+                                                prefix.trim().to_lowercase() == "проба"
+                                                    && topic
+                                                        .split_whitespace()
+                                                        .eq(g.title.split_whitespace())
+                                            },
+                                        ) =>
                                 {
                                     pilot = Some(card.id)
                                 }
@@ -423,9 +501,17 @@ pub fn read(g: &Goal, log: &Log, w: &World, spend: bool) -> Result<Ledger> {
             .context("project missing")?;
         ensure!(
             p.title == g.title
+                && p.brief == g.brief()
                 && p.team == [1, d.peer]
                 && p.effort == [u32::from(d.owner) * 120, u32::from(d.guest) * 120]
-                && (p.status == Status::Finished) == e.has("joint"),
+                && p.status
+                    == if e.has("joint") {
+                        Status::Finished
+                    } else if d.consent {
+                        Status::Active
+                    } else {
+                        Status::Invited
+                    },
             "project disagrees with receipts"
         );
     }

@@ -31,14 +31,27 @@ fn free(w: &World, id: u32, t: SimTime, minutes: i64) -> bool {
 fn open(w: &World, id: u32) -> bool {
     w.paths.get(&id).is_none_or(|p| p.booking.is_none())
 }
-fn prepare(g: &Goal, e: &Ledger, w: &World, t: SimTime, spend: bool) -> Option<Decision> {
+fn prepare(
+    g: &Goal,
+    e: &Ledger,
+    w: &World,
+    t: SimTime,
+    spend: bool,
+    flex: bool,
+) -> Option<Decision> {
+    // No material expense while asking around or after all partners
+    // declined. A separate requested practice remains feasible.
+    let mut blocked = None;
     if let Some(category) = &g.gear
         && !e.has(category)
     {
         if !spend {
-            return Some(wait("Нет разрешения на покупку"));
-        }
-        if free(w, 1, t, 90) {
+            blocked = Some(wait("Нет разрешения на покупку"));
+        } else if flex && g.joint && !e.draft.as_ref().is_some_and(|d| d.consent) {
+            // contact() will explain why we cannot buy yet.
+        } else if flex && e.failed_buy && g.practice.iter().any(|k| !e.has(k)) {
+            // Do useful free work before asking the judge to re-price.
+        } else if free(w, 1, t, 90) {
             return Some(do_it(
                 P::Buy {
                     category: category.clone(),
@@ -62,7 +75,7 @@ fn prepare(g: &Goal, e: &Ledger, w: &World, t: SimTime, spend: bool) -> Option<D
             "Практика навыка, не гарантия прогресса",
         ));
     }
-    None
+    blocked
 }
 fn contact(g: &Goal, e: &Ledger, w: &World, t: SimTime, flex: bool) -> Decision {
     if e.booking.is_some() {
@@ -178,7 +191,7 @@ pub fn next(
         return wait(why);
     }
     let flex = mode == Mode::C;
-    let prep = prepare(g, e, w, t, cfg.spend);
+    let prep = prepare(g, e, w, t, cfg.spend, flex);
     if g.joint && !e.has("joint") {
         if !flex && !e.ready(g) {
             return prep.unwrap_or_else(|| wait("Занято встречей"));
