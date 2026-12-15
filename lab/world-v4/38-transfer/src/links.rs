@@ -11,6 +11,7 @@ use serde::Serialize;
 #[derive(Clone, Copy, Serialize, Debug, PartialEq)]
 pub struct Step {
     pub seq: usize,
+    pub position: usize,
     pub at: i64,
     pub op: Op,
     pub minutes: i64,
@@ -53,15 +54,13 @@ pub fn agrees(seed: u64, seq: usize, from: u32, to: u32, p: f64) -> bool {
 
 impl Inbox {
     pub fn deliver(&mut self, r: Receipt) -> bool {
-        let seen = |o: &Receipt| o.to == r.to;
         if r.record.author == r.to
             || r.record.version() >= r.seq
             || r.record.steps[1].at > r.at
             || self.personal(r.to).count() >= 3
             || self
-                .0
-                .iter()
-                .any(|o| seen(o) && o.record.version() == r.record.version())
+                .personal(r.to)
+                .any(|o| o.record.version() == r.record.version())
         {
             return false;
         }

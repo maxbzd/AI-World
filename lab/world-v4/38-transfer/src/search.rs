@@ -210,6 +210,9 @@ pub struct Audit {
     pub max_slots: usize,
     pub search_windows: usize,
     pub chosen: usize,
+    pub job_then_income: usize,
+    pub income_then_pass: usize,
+    pub pass_then_train: usize,
     pub different: usize,
     pub input_hash: u64,
     pub decisions_hash: u64,
@@ -302,6 +305,9 @@ impl Mind for Planner {
             t.max_slots = t.max_slots.max(plan.slots);
             t.search_windows += usize::from(plan.slots > 0);
             t.blocked += plan.paths.iter().filter(|p| p.blocked.is_some()).count();
+            t.job_then_income += usize::from(plan.first_slot(&[Op::Search, Op::Extra]).is_some());
+            t.income_then_pass += usize::from(plan.first_slot(&[Op::Extra, Op::Pass]).is_some());
+            t.pass_then_train += usize::from(plan.first_slot(&[Op::Pass, Op::Train]).is_some());
             t.chosen += usize::from(chosen);
             t.different += usize::from(different);
             if plan.slots > 0 {

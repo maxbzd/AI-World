@@ -15,6 +15,7 @@ use aiworld_core::{
 };
 use anyhow::{Result, ensure};
 use serde::Serialize;
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn metric(g: Metric, r: &Resident) -> i64 {
@@ -67,7 +68,13 @@ pub struct Facts {
     exercise_with_pass: usize,
     exercise_without_pass: usize,
     pass_needed_for_training_threshold: usize,
-    bundled_steps_excluded: usize,
+    bundled_steps_checked: usize,
+    search_from_none: usize,
+    pass_gain_minor_points: i64,
+    overtime_before_pass: usize,
+    open_dependency_examples: Vec<Value>,
+    lost: BTreeMap<&'static str, usize>,
+    causes: [usize; 5],
     dependencies: usize,
     dependencies_on_goal: usize,
     author_chains: Vec<Practice>,
@@ -108,16 +115,19 @@ pub fn hired(a: &ResolvedAction, id: u32, previously_employed: bool) -> bool {
 impl Facts {
     fn step(
         &mut self,
-        seq: usize,
+        event: (usize, usize),
         t: SimTime,
         id: u32,
         r: &Resident,
         a: &ResolvedAction,
         mem: &mut Personal,
+        gym: bool,
     ) -> Option<[Step; 2]> {
+        let (seq, position) = event;
         let delta = a.cash_delta_for(id);
         let step = |op| Step {
             seq,
+            position,
             at: t.0,
             op,
             minutes: a.minutes,
@@ -131,6 +141,7 @@ impl Facts {
             }
             | Primitive::Apply { .. } => {
                 self.search_attempts += 1;
+                self.search_from_none += usize::from(r.profession.is_none());
                 if hired(a, id, r.profession.is_some()) {
                     self.confirmed_hire_from_none += 1;
                     mem.hire = Some(step(Op::Search));
@@ -156,11 +167,30 @@ impl Facts {
             Primitive::Buy { category, .. } if a.ok && category == GYM && delta < 0 => {
                 self.passes += 1;
                 let buy = step(Op::Pass);
+                self.overtime_before_pass += usize::from(mem.earnings.iter().any(|s| s.at < t.0));
+                let gain: f32 = a
+                    .effects
+                    .iter()
+                    .filter_map(|(i, d)| match d {
+                        Delta::Stat {
+                            stat: Stat::Fitness,
+                            d,
+                        } if *i == id => Some(d),
+                        _ => None,
+                    })
+                    .sum();
+                self.pass_gain_minor_points += (100. * gain).round() as i64;
                 if a.price.as_ref().is_some_and(|p| p.minor == -delta)
                     && a.effects.iter().any(|(i, d)| {
                         *i == id && matches!(d,Delta::Stat{stat:Stat::Fitness,d} if *d>0.)
                     })
-                    && let Some(&pay) = mem.earnings.iter().find(|&&s| necessary(s, buy))
+                    && let Some(&pay) = mem
+                        .earnings
+                        .iter()
+                        .filter(|&&s| necessary(s, buy))
+                        .min_by_key(|s| {
+                            (mem.current.as_ref().is_some_and(|p| s.seq <= p.seq), s.seq)
+                        })
                 {
                     return Some([pay, buy]);
                 }
@@ -169,11 +199,13 @@ impl Facts {
                 activity: Activity::Exercise,
                 ..
             } if a.ok => {
-                if r.has_active(GYM, t) {
+                if gym {
                     self.exercise_with_pass += 1;
                     if let Some(p) = &mem.current
                         && !p.hit
                         && p.goal.metric == Metric::Fitness
+                        && t <= p.goal.due
+                        && t.0 <= 36 * WEEK
                     {
                         let goal = p.goal.target as f32;
                         let h = a.minutes as f32 / 60.;
@@ -234,7 +266,7 @@ impl Facts {
     }
 }
 
-pub fn fold(log: &[(SimTime, Event)], digest: u64) -> Result<Facts> {
+pub fn fold(log: &[(SimTime, Event)], digest: u64, prefix: bool) -> Result<Facts> {
     let mut f = Facts::default();
     let mut people: BTreeMap<u32, Personal> = BTreeMap::new();
     let mut links = Inbox::default();
@@ -246,6 +278,7 @@ pub fn fold(log: &[(SimTime, Event)], digest: u64) -> Result<Facts> {
         let mut strategy = None;
         let mut edge = None;
         let mut messages = Vec::new();
+        let mut bundled = None;
         if let Event::ActionResolved {
             id,
             intent,
@@ -253,10 +286,15 @@ pub fn fold(log: &[(SimTime, Event)], digest: u64) -> Result<Facts> {
         } = e
         {
             let id = *id;
-            let r = &w.residents[&id];
+
             let mem = people.entry(id).or_default();
             f.groups += 1;
+            // A single intent can include several primitives. The judge checks
+            // the wallet in sequence but eligibility (e.g. membership) is read
+            // from the pre-intent world. Replay deltas separately for attribution.
+            let mut shadow = (actions.len() > 1).then(|| w.clone());
             for (position, a) in actions.iter().enumerate() {
+                let r = &shadow.as_ref().unwrap_or(&w).residents[&id];
                 f.actions += 1;
                 f.minutes += a.minutes;
                 f.refused += usize::from(!a.ok);
@@ -279,34 +317,78 @@ pub fn fold(log: &[(SimTime, Event)], digest: u64) -> Result<Facts> {
                 {
                     strategy = Some(id)
                 }
-                if actions.len() == 1 {
-                    if let Some(chain) = f.step(seq, t, id, r, a, mem) {
-                        f.dependencies += 1;
-                        mem.known.insert(chain.map(|s| s.op));
-                        if let Some(p) = &mem.current
-                            && !p.hit
-                            && p.seq < chain[0].seq
-                            && p.goal.since.0 <= chain[0].at
-                            && t <= p.goal.due
-                            && t.0 <= 36 * WEEK
-                            && matches!(
+                if actions.len() > 1
+                    && (matches!(
+                        &a.primitive,
+                        Primitive::SpendTime {
+                            activity: Activity::JobSearch
+                                | Activity::WorkExtra
+                                | Activity::Exercise,
+                            ..
+                        } | Primitive::Apply { .. }
+                    ) || matches!(&a.primitive,Primitive::Buy{category,..} if category==GYM))
+                {
+                    f.bundled_steps_checked += 1;
+                }
+                // Do not infer a gym multiplier from a purchase earlier in
+                // the same intent. Only the judge's pre-intent items apply.
+                let before = &w.residents[&id];
+                let mut edge_here = None;
+                if let Some(chain) =
+                    f.step((seq, position), t, id, r, a, mem, before.has_active(GYM, t))
+                {
+                    f.dependencies += 1;
+                    mem.known.insert(chain.map(|s| s.op));
+                    let why = match &mem.current {
+                        _ if t.0 > 36 * WEEK => Some("after_36"),
+                        None => Some("no_strategy"),
+                        Some(p) if p.seq >= chain[0].seq || p.goal.since.0 > chain[0].at => {
+                            Some("began_before_strategy")
+                        }
+                        Some(p) if p.hit => Some("already_met"),
+                        Some(p) if t > p.goal.due => Some("expired"),
+                        Some(p)
+                            if !matches!(
                                 (p.goal.metric, chain[1].op),
                                 (Metric::Cash, Op::Extra) | (Metric::Fitness, Op::Pass)
-                            )
+                            ) =>
                         {
-                            f.dependencies_on_goal += 1;
-                            edge = Some((id, chain, metric(p.goal.metric, r)));
+                            Some("wrong_family")
                         }
+                        Some(p) => {
+                            f.dependencies_on_goal += 1;
+                            edge_here = Some((id, chain, metric(p.goal.metric, r)));
+                            None
+                        }
+                    };
+                    if let Some(why) = why {
+                        *f.lost.entry(why).or_default() += 1;
                     }
-                } else if matches!(
-                    &a.primitive,
-                    Primitive::SpendTime {
-                        activity: Activity::JobSearch | Activity::WorkExtra | Activity::Exercise,
-                        ..
-                    } | Primitive::Apply { .. }
-                ) || matches!(&a.primitive,Primitive::Buy{category,..} if category==GYM)
-                {
-                    f.bundled_steps_excluded += 1;
+                    if f.open_dependency_examples.is_empty() {
+                        f.open_dependency_examples.push(json!({"actor":id,"steps":chain,"reason":why,
+                            "goal":mem.current.as_ref().map(|p|(p.seq,p.goal.metric,p.goal.target,p.goal.due,p.hit))}));
+                    }
+                }
+                if let Some(s) = shadow.as_mut() {
+                    s.apply(
+                        t,
+                        &Event::Effects {
+                            id,
+                            cause: String::new(),
+                            effects: a.effects.clone(),
+                        },
+                    );
+                    // Credit only a step that itself crosses, not an unrelated
+                    // primitive later in the bundle.
+                    if let Some((actor, steps, before)) = edge_here
+                        && let Some(p) = &mem.current
+                        && before < p.goal.target
+                        && metric(p.goal.metric, &s.residents[&id]) >= p.goal.target
+                    {
+                        edge.get_or_insert((actor, steps, before));
+                    }
+                } else {
+                    edge = edge_here;
                 }
                 if a.ok && matches!(a.primitive, Primitive::Message { .. }) {
                     for (from, d) in &a.effects {
@@ -314,13 +396,19 @@ pub fn fold(log: &[(SimTime, Event)], digest: u64) -> Result<Facts> {
                             && *from == id
                         {
                             f.messages += 1;
-                            if r.relations.get(to).is_some_and(|c| *c > 0.) {
+                            if before.relations.get(to).is_some_and(|c| *c > 0.) {
                                 f.prior_positive += 1;
                                 if let Some(record) = &mem.last
                                     && record.steps[1].at < t.0
                                 {
                                     f.with_chain += 1;
-                                    if agrees(w.seed, seq, id, *to, r.traits.agreeableness as f64) {
+                                    if agrees(
+                                        w.seed,
+                                        seq,
+                                        id,
+                                        *to,
+                                        before.traits.agreeableness as f64,
+                                    ) {
                                         messages.push((record.clone(), *to, text));
                                     } else {
                                         f.no_consent += 1
@@ -331,8 +419,19 @@ pub fn fold(log: &[(SimTime, Event)], digest: u64) -> Result<Facts> {
                     }
                 }
             }
+            bundled = shadow.map(|s| (id, s.residents[&id].clone()));
         }
         w.apply(t, e);
+        if let Some((id, shadow)) = bundled {
+            let actual = &w.residents[&id];
+            ensure!(
+                actual.cash_minor == shadow.cash_minor
+                    && actual.body.fitness == shadow.body.fitness
+                    && actual.job_since == shadow.job_since
+                    && actual.profession == shadow.profession,
+                "inconsistent primitive fold at {seq}"
+            );
+        }
         for (record, to, text) in messages {
             if !w.residents[&to]
                 .inbox
@@ -389,6 +488,38 @@ pub fn fold(log: &[(SimTime, Event)], digest: u64) -> Result<Facts> {
                 p.hit = true;
                 if t <= p.goal.due && t.0 <= 36 * WEEK && t >= p.goal.since {
                     f.hit_by36[idx(p.goal.metric)] += 1;
+                    let cause = match e {
+                        Event::Payday { .. } => 0,
+                        Event::ActionResolved {
+                            id: actor, actions, ..
+                        } if *actor == id => {
+                            if actions.iter().any(|a| {
+                                a.ok && matches!(
+                                    a.primitive,
+                                    Primitive::SpendTime {
+                                        activity: Activity::WorkExtra,
+                                        ..
+                                    }
+                                )
+                            }) {
+                                1
+                            } else if actions.iter().any(|a| {
+                                a.ok && matches!(
+                                    a.primitive,
+                                    Primitive::SpendTime {
+                                        activity: Activity::Exercise,
+                                        ..
+                                    }
+                                )
+                            }) {
+                                2
+                            } else {
+                                3
+                            }
+                        }
+                        _ => 4,
+                    };
+                    f.causes[cause] += 1;
                     if let Some((actor, steps, before)) = edge
                         && id == actor
                         && before < p.goal.target
@@ -414,7 +545,7 @@ pub fn fold(log: &[(SimTime, Event)], digest: u64) -> Result<Facts> {
         "analysis replay did not match the engine"
     );
     f.native.check(&w)?;
-    if log.last().is_some_and(|(t, _)| t.0 <= 40 * WEEK) {
+    if prefix {
         f.select(&w, &people, &links);
     }
     Ok(f)

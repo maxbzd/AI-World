@@ -3,6 +3,8 @@ mod evidence;
 mod links;
 mod native;
 mod search;
+#[cfg(test)]
+mod tests;
 use aiworld_core::{
     events::Event,
     pack::Pack,
@@ -146,7 +148,7 @@ fn main() -> Result<()> {
     common.run_until(SimTime(40 * WEEK))?;
     let (prefix, events) = snapshot(&common, 40)?;
     let facts = timed(&mut verify, || {
-        evidence::fold(&events, common.world.digest())
+        evidence::fold(&events, common.world.digest(), true)
     })?;
     let audit = trace.lock().unwrap();
     ensure!(audit.max_slots <= search::CAP);
@@ -179,7 +181,7 @@ fn main() -> Result<()> {
     original.run_until(SimTime(52 * WEEK))?;
     let (baseline, history) = snapshot(&original, 52)?;
     let reference = timed(&mut verify, || {
-        evidence::fold(&history, original.world.digest())
+        evidence::fold(&history, original.world.digest(), false)
     })?;
     drop(original);
     eprintln!("open_us={open} verify_us={verify}");
