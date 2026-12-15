@@ -12,6 +12,7 @@ import ideas
 import report
 import run
 import source
+import verify
 
 EMPTY = ((),) * 6
 EASY = (tuple(range(6)),) * 6
@@ -212,6 +213,25 @@ class Evaluation(unittest.TestCase):
         with patch.object(run, "invoke", return_value=["same 2 0 1 end"]*10):
             with self.assertRaisesRegex(ValueError, "false meeting"):
                 run.meetings([r], None)
+
+    def test_tampered_public_source(self):
+        record = {"minute": "100", "stock-skill": "design",
+                  "C-source": "3:70:book:fitness:30;5:96:experience:teamwork:4"}
+        verify.evidence(record, "C", ("waves", "swap"), 6)
+        for bad in ("3:70:book:fitness:30;5:101:experience:teamwork:4",
+                    "3:70:book:fitness:30;5:95:experience:recovery:4",
+                    "3:70:book:fitness:30"):
+            with self.assertRaises(ValueError):
+                verify.evidence({**record, "C-source": bad}, "C", ("waves", "swap"), 6)
+
+    def test_preserve_refusal_and_missing_sources(self):
+        r = case(())
+        r.update(arms={}, capacity=0, open_missed=8)
+        for arm in ideas.ARMS:
+            r["arms"][arm] = dict(plan=None, legal=None, slots=55, displaced=0, evidence=())
+        fields = report.ledger([r]).splitlines()
+        values = dict(zip(fields[0].split("\t"), fields[1].split("\t"), strict=True))
+        self.assertEqual((values["B-source"], values["C-plan"], values["C-slots"]), ("-", "-", "55"))
 
     def test_rejection_reverts_without_credit(self):
         r = case()
