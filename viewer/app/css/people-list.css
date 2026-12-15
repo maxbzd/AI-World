@@ -43,7 +43,11 @@
 @media (max-width: 720px) {
   .people-tools .page-h { gap: 6px; margin-bottom: 8px; }
   .people-tools .filters, .people-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
-  .people-tools .filters .search-box, #pp-random { grid-column: 1 / -1; }
+  .people-tools .filters { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .people-tools .filters .search-box { grid-column: 1 / 4; }
+  .people-tools .filters .select { grid-column: span 2; }
+  .people-tools #pp-view { grid-row: 1; grid-column: 4; }
+  #pp-random { grid-column: 1 / -1; }
   .people-tools :is(.filters,.people-actions) .select { min-width: 0; width: 100%; }
   .people-tools .btn { font-size: 12px; padding-inline: 7px; white-space: normal; }
 }

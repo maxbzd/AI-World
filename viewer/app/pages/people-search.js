@@ -16,7 +16,10 @@ function token(word) {
 }
 
 export function rowsOf(w) {
-  return w.residents.map(r => {
+  const source = w.residents || [];
+  const counts = new Map();
+  for (const r of source) counts.set(r?.id, (counts.get(r?.id) || 0) + 1);
+  return source.filter(r => Number.isSafeInteger(r?.id) && r.id > 0 && counts.get(r.id) === 1).map(r => {
     const prof = typeof r.profession === 'string' ? r.profession : '';
     const custom = !!prof && !Object.hasOwn(PROF, prof);
     const profRu = !Object.hasOwn(r, 'profession') ? 'Занятие не указано' :
@@ -26,7 +29,7 @@ export function rowsOf(w) {
     const tokens = new Set([...name, ...words(r.city), ...words(cityRu),
       ...words(prof), ...words(profRu)]);
     return {
-      r, id: r.id, name: r.name, age: r.age, alive: r.alive !== false, city: r.city, cityRu,
+      r, id: r.id, name: r.name || 'Без имени', age: Number.isFinite(r.age) ? r.age : '—', alive: r.alive !== false, city: r.city, cityRu,
       prof, profRu, custom, nw: r.net_worth_uah || 0, mood: r.body?.mood ?? 0,
       followers: r.followers || 0, ties: (r.relations || []).length, district: r.district,
       key: name.join(' '), tokens: [...tokens].map(token),
@@ -55,10 +58,15 @@ export function search(rows, query, flex = true) {
   const numbered = terms.filter(t => /^\d+$/.test(t));
   const tokens = terms.filter(t => !/^\d+$/.test(t)).map(token);
   const fullName = tokens.map(t => t.word).join(' ');
+  // A standalone number or an explicit №/# always denotes the exact ID.
+  // A free title may also contain a number: «мастер 5 разряда».
+  const strict = !tokens.length || /(?:№|(?:^|\s)#)\s*\d/u.test(query);
   const matches = [];
   for (const row of rows) {
-    if (!numbered.every(n => Number(n) === row.id)) continue;
+    if (!numbered.every(n => Number(n) === row.id ||
+        (!strict && row.tokens.some(t => t.word === n)))) continue;
     let rank = row.key === fullName ? 1000 : 0;
+    if (numbered.some(n => Number(n) === row.id)) rank += 2000;
     let pass = true;
     for (const t of tokens) {
       const points = match(t, row.tokens, flex);
@@ -101,9 +109,18 @@ export function filter(rows, f, group) {
 
 // One equal ticket per living candidate. No popularity weights. When a smaller
 // filter runs out, only its members re-enter the draw. This never advances Sim.
-export function picker(random = Math.random) {
+export function picker(random = Math.random, id = null) {
+  const key = id && 'aiw.people.draw:' + id;
   const seen = new Set();
   let last;
+  if (key) {
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(key));
+      if (Array.isArray(stored)) for (const n of stored) {
+        if (Number.isSafeInteger(n) && n > 0) { seen.add(n); last = n; }
+      }
+    } catch { /* private windows: keep the current page's draw in memory */ }
+  }
   return rows => {
     const pool = rows.filter(x => x.alive);
     if (!pool.length) return null;
@@ -115,6 +132,9 @@ export function picker(random = Math.random) {
     const selected = available[Math.floor(random() * available.length)];
     last = selected.id;
     seen.add(last);
+    if (key) {
+      try { sessionStorage.setItem(key, JSON.stringify([...seen])); } catch { /* memory only */ }
+    }
     return { selected, total: pool.length, eligible: available.length };
   };
 }

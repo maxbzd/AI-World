@@ -1,6 +1,6 @@
 // Saved membership, not a saved predicate. No cross-world lookup by seed:
 // a copied world can contain the very same seed, people and starting date.
-export const scope = w => typeof w.world_id === 'string' && w.world_id.trim() ? w.world_id : null;
+export const scope = w => typeof w?.world_id === 'string' && w.world_id.trim() ? w.world_id : null;
 export const MAX_LISTS = 24;
 const validId = id => Number.isSafeInteger(id) && id > 0;
 export const validName = name => typeof name === 'string' && !!name.trim() &&

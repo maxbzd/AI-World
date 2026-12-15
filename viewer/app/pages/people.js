@@ -44,8 +44,12 @@ export default function mount(host) {
     // Legacy links from Scene and Planet use peopleFilters and must start
     // outside a group. Keep extra filters on this history entry, not in links.
     const { group, kind, ...common } = F;
-    ls.set('peopleFilters', { ...common, owner: id });
-    if (route.page === 'people' && !route.r && !route.c && id) {
+    // Scene/Planet explicitly set q, age, city and prof via {...peopleFilters, ...}.
+    // Keep our last snapshot nested so such links override an old owner's filters.
+    ls.set('peopleFilters', { status:F.status, sort:F.sort, view:F.view, owner:id, last:common });
+    const state = history.state?.people54;
+    if (route.page === 'people' && !route.r && !route.c && id &&
+        (state?.id !== id || state.kind !== kind || state.group !== group)) {
       try {
         history.replaceState({ ...history.state, people54: { id, kind, group } }, '');
       } catch { /* browser may throttle replaceState while typing */ }
@@ -53,9 +57,11 @@ export default function mount(host) {
   }
 
   function initial() {
-    const previous = ls.get('peopleFilters', {}) || {};
+    const saved = ls.get('peopleFilters', {}) || {};
+    const previous = Object.hasOwn(saved, 'q') || !saved.last ? saved :
+      saved.owner === id ? saved.last : {};
     const f = { ...CLEAR, sort: { key: 'nw', dir: -1 }, view: innerWidth <= 720 ? 'cards' : 'table' };
-    if (!previous.owner || previous.owner === id) {
+    if (typeof previous === 'object' && previous) {
       for (const k of ['q', 'city', 'prof']) if (typeof previous[k] === 'string') f[k] = previous[k];
       if (known(AGES, previous.age)) f.age = previous.age;
       if (known(STATUS, previous.status)) f.status = previous.status;
@@ -280,6 +286,29 @@ export default function mount(host) {
   }
 
   const port = () => $('#pp-tbl, .cards-scroll');
+  // mountVTable replaces tbody when Tab scrolls beyond the visible window.
+  // Preserve the keyboard target only if the same ID is still rendered and
+  // nothing else (including the drawer) has claimed focus.
+  let focused;
+  page.on(document, 'focusin', ({ target }) => {
+    const row = target.closest('#pp-tbl tr.clickable');
+    focused = row && {
+      target, person: row.querySelector('[data-pp-id]').dataset.ppId,
+      checkbox: target.matches('[data-pp-pin]'),
+    };
+  });
+  const repaint = new MutationObserver(() => {
+    if (!focused || focused.target.isConnected) return;
+    const { person, checkbox } = focused;
+    focused = null;
+    if (document.activeElement !== document.body || route.r || route.c) return;
+    const cell = $(`#pp-tbl [data-pp-id="${person}"]`);
+    const target = checkbox ? cell?.querySelector('[data-pp-pin]') : cell?.closest('tr');
+    if (target) { target.tabIndex = 0; target.focus({ preventScroll:true }); }
+  });
+  repaint.observe(host, { childList:true, subtree:true });
+  page.cleanup(() => repaint.disconnect());
+
   function visit(person, element) {
     returning = { person, top: element.getBoundingClientRect().top - port().getBoundingClientRect().top };
     element.focus({ preventScroll:true });
@@ -306,7 +335,15 @@ export default function mount(host) {
     const target = row();
     if (!target) return;
     port().scrollTop += target.getBoundingClientRect().top - port().getBoundingClientRect().top - top;
-    target.focus({ preventScroll:true });
+    // Freeze the final virtual window before giving it focus. Otherwise the
+    // pending scroll handler can replace this row on the next animation frame.
+    if (vt) vt.refresh();
+    const fresh = row();
+    if (fresh) {
+      // Desktop decorates rows in a later MutationObserver callback.
+      fresh.tabIndex = 0;
+      fresh.focus({ preventScroll:true });
+    }
   }
 
   function choices() {
@@ -350,7 +387,9 @@ export default function mount(host) {
     $('#pp-sort').hidden = F.view !== 'cards';
     $('#pp-sort').value = F.sort.key;
     const missing = group && group.ids.length - all.filter(x => ids.has(x.id)).length;
-    $('#pp-note').textContent = [lists.error, missing && `В снимке отсутствуют: ${missing}. Состав подборки не изменён.`,
+    $('#pp-note').textContent = [lists.error, R.world.error && 'Не удалось обновить данные. Показан прошлый снимок.',
+      all.length !== (R.world.value.residents || []).length && 'Записи без уникального номера пропущены.',
+      missing && `В снимке отсутствуют: ${missing}. Состав подборки не изменён.`,
       F.kind === 'part_time' && 'График виден только у части жителей.',
       F.kind === 'custom' && 'Показаны названия вне встроенного справочника.'].filter(Boolean).join(' ');
     selection();
@@ -408,13 +447,13 @@ export default function mount(host) {
       id = scope(w);
       lists = shelf(id);
       F = initial();
-      draw = picker();
+      draw = picker(Math.random, id);
       cardsN = 60;
       shell();
       groups();
     }
     all = rowsOf(w);
-    max = Math.max(1, ...all.map(x => x.nw));
+    max = all.reduce((m,x) => Math.max(m,x.nw), 1);
     $('#pp-result').hidden = true;
     choices();
     body();

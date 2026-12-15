@@ -61,3 +61,17 @@ assert.equal(draw([rows[0]]).selected.id, 1);
 const tickets = live.map((_, i) => picker(() => (i + .5) / live.length)(rows).selected.id);
 assert.deepEqual(tickets, live.map(x=>x.id));
 console.log('filters, disambiguation, rotation and equal ticket intervals OK');
+// Review regressions outside the fixed 21-task comparison.
+const unusual = rowsOf({ residents: [
+  person(7, 'Ірина Борщ', 'Мастер 5 разряда'),
+  person(8, 'Таня Руденко', 'Мастер 55 разряда'),
+  person(9, 'Ким Пак', 'constructor'),
+  person(11, 'Коллизия', 'cashier'), person(11, 'Дубль', 'doctor'),
+  null, { id: '7', name: 'Неверный номер' },
+] });
+assert.deepEqual(unusual.map(x=>x.id), [7,8,9]);
+assert.equal(search(unusual,'мастер 5 разряда')[0]?.id, 7);
+assert.deepEqual(search(unusual,'№5 мастер'), []);
+assert.deepEqual(search(unusual,'5'), []);
+assert.equal(search(unusual,'constructor')[0]?.id, 9);
+console.log('numbered titles and malformed records OK');

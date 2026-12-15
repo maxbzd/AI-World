@@ -13,6 +13,7 @@ def ids(p):
 def active_id(p):
     return p.evaluate("""() => {
         const active = document.activeElement;
+        if (!active.matches('tr.clickable,button[data-card]')) return -1;
         return Number((active.closest('[data-pp-id]') || active.querySelector('[data-pp-id]'))?.dataset.ppId);
     }""")
 
@@ -86,6 +87,9 @@ def keyboard(browser, base, width, shots):
     save(p, "Две Марты")
     assert sorted(ids(p)) == [137, 139]
     for _ in range(2):
+        if _:
+            reload(p)
+            assert sorted(ids(p)) == [137, 139]
         p.press("#pp-random", "Enter")
         assert "Капитал и популярность не влияют" in p.inner_text("#pp-result")
         if _ == 0:
@@ -255,6 +259,77 @@ def fixtures(browser, base):
     print("Fixture profession, death, missing person, missing world ID, empty world OK")
 
 
+def keyboard_scroll(browser, base):
+    p, errors, dossiers = viewer(browser, base, 1440)
+    p.press("#pp-q", "Enter")
+    for i in range(18):
+        for pin in (False, True):
+            settle(p)
+            current = p.evaluate("""() => {
+              const a = document.activeElement;
+              return [Number(a.closest('tr')?.dataset.i), a.matches('[data-pp-pin]')];
+            }""")
+            assert current == [i, pin], (i, pin, current)
+            p.keyboard.press("Tab")
+    assert not errors and not dossiers
+    p.close()
+    print("Desktop Tab crosses virtual window through row 18 and checkbox OK")
+
+
+def restore_jump(browser, base):
+    p, errors, dossiers = viewer(browser, base, 1440)
+    p.eval_on_selector("#pp-tbl", "e=>e.scrollTop=3800")
+    p.wait_for_selector('#pp-tbl tr[data-i="72"]')
+    elem = p.locator('#pp-tbl tr[data-i="72"]')
+    elem.focus()
+    person = int(elem.locator("[data-pp-id]").get_attribute("data-pp-id"))
+    top = elem.bounding_box()["y"]
+    open_focused(p, person)
+    # Controlled reorder during an open dossier: rank 73 -> 121; no change to Sim.
+    snapshot(p, f"w.residents.forEach((x,i)=>x.net_worth_uah=1000-i);"
+                f"w.residents.find(x=>x.id==={person}).net_worth_uah = 879.5;")
+    back(p, person)
+    settle(p)
+    offset = p.evaluate("document.activeElement.getBoundingClientRect().top") - top
+    assert active_id(p) == person and abs(offset) < 2, (active_id(p), person, offset)
+    assert len(dossiers) == 1 and not errors, (dossiers, errors)
+    p.close()
+    print("Fixture long-distance rank jump while dossier open OK")
+
+
+def pressure(browser, base, key):
+    p, errors, dossiers = viewer(browser, base, 1440)
+    p.fill("#pp-q", "№138")
+    # Another save's city link spreads the legacy filter object.
+    p.evaluate("""() => {
+        const f=JSON.parse(localStorage.getItem('aiw.peopleFilters'));
+        localStorage.setItem('aiw.peopleFilters',JSON.stringify({
+          ...f,owner:'different',city:'kyiv',q:'',prof:'',age:'',status:'all',view:'cards'}));
+    }""")
+    reload(p)
+    assert p.input_value("#pp-city") == "kyiv", "cross-world navigation lost city"
+    p.press("#play-reset", "Enter")
+    p.fill("#pp-q", "№137")
+    p.evaluate("""() => {
+      const save = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(k,v) {
+        if (k.startsWith('aiw.people.v1:')) throw Error('Denied');
+        return save.call(this,k,v);
+      };
+    }""")
+    p.press("#pp-save", "Enter")
+    p.fill("#pp-label", "Тест")
+    p.press("#pp-label", "Enter")
+    assert p.is_visible(".people-dialog") and "Не удалось записать" in p.inner_text("#pp-error")
+    p.keyboard.press("Escape")
+    p.evaluate("k => localStorage['aiw.people.v1:' + k] = '{bad'", key)
+    reload(p)
+    assert "Не удалось прочесть" in p.inner_text("#pp-note") and p.is_disabled("#pp-save")
+    assert not errors and not dossiers, (errors, dossiers)
+    p.close()
+    print("Fixture legacy city link, quota failure, corrupted storage OK")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("exe")
@@ -268,6 +343,9 @@ def main():
         worlds(browser, base, call, w["world_id"], args.shots)
         subscription(browser, base, call)
         fixtures(browser, base)
+        keyboard_scroll(browser, base)
+        restore_jump(browser, base)
+        pressure(browser, base, w["world_id"])
 
 
 if __name__ == "__main__":
