@@ -1,0 +1,107 @@
+diff --git a/app/ui/menu.js b/app/ui/menu.js
+index 72b98d03773cc2f379883bb76aafc62d8dc9ebd2..764bf1d0a2db507853a3fcaa4705e24fee661f45 100644
+--- a/app/ui/menu.js
++++ b/app/ui/menu.js
+@@ -42,22 +42,64 @@ function toast(msg, kind = '') {
+ function busy(btn, on) { if (!btn) return; btn.disabled = on; if (on) { btn._h = btn.innerHTML; btn.innerHTML = '<i class="sp"></i> ' + btn.textContent; } else if (btn._h) btn.innerHTML = btn._h; }
+ async function act(btn, fn) { busy(btn, true); try { return await fn(); } catch (e) { toast(e.message, 'bad'); } finally { busy(btn, false); } }
+ 
+-function dialog({ title, body, ok = 'Да', cancel = 'Отмена', danger = false, input = null }) {
++// Удерживаемый Enter / Escape не должен повторно запускать действие после
++// закрытия окна. Новое нажатие после отпускания работает как обычно.
++const dialogHeld = new Set();
++document.addEventListener('keydown', e => {
++  if (!e.repeat) dialogHeld.delete(e.key);
++  else if (dialogHeld.has(e.key)) { e.preventDefault(); e.stopPropagation(); }
++}, true);
++document.addEventListener('keyup', e => dialogHeld.delete(e.key), true);
++window.addEventListener('blur', () => dialogHeld.clear());
++
++function dialog({ title, body, ok = 'Да', cancel = 'Отмена', danger = false, input = null, returnTo = document.activeElement }) {
++  const m = $('#modal');
++  if (!m.hidden) return Promise.resolve(null);
+   return new Promise(res => {
+-    const m = $('#modal'), origin = document.activeElement;
+     $('#top').inert = $('#main').inert = true;
+     m.hidden = false;
+-    m.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2><div class="muted" style="color:var(--text-2)">${body || ''}</div>${input ? `<div class="field" style="margin-top:14px"><input type="text" id="dlg-in" value="${esc(input.value || '')}" maxlength="60" placeholder="${esc(input.placeholder || '')}"></div>` : ''}<div class="acts"><button id="dlg-no">${esc(cancel)}</button><button id="dlg-ok" class="${danger ? 'danger' : 'primary'}">${esc(ok)}</button></div></div>`;
+-    const done = v => {
++    m.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2><div class="muted" style="color:var(--text-2)">${body || ''}</div>${input ? `<div class="field" style="margin-top:14px"><input type="text" id="dlg-in" aria-label="Название мира" value="${esc(input.value || '')}" maxlength="60" placeholder="${esc(input.placeholder || '')}"></div>` : ''}<div class="acts"><button id="dlg-no">${esc(cancel)}</button><button id="dlg-ok" class="${danger ? 'danger' : 'primary'}">${esc(ok)}</button></div></div>`;
++    const field = $('#dlg-in'), no = $('#dlg-no'), yes = $('#dlg-ok');
++    const first = field || no;
++    let closed = false;
++    function done(value) {
++      if (closed) return;
++      closed = true;
++      m.onclick = m.onkeydown = null;
++      m.hidden = true;
++      m.replaceChildren();
+       $('#top').inert = $('#main').inert = false;
+-      if (origin?.isConnected) origin.focus({preventScroll:true});
+-      m.hidden = true; m.innerHTML = ''; document.removeEventListener('keydown', key); res(v); };
+-    const key = e => { if (e.key === 'Escape') done(null); if (e.key === 'Enter' && input) $('#dlg-ok').click(); };
+-    document.addEventListener('keydown', key);
+-    $('#dlg-no').onclick = () => done(null);
+-    $('#dlg-ok').onclick = () => done(input ? ($('#dlg-in').value.trim() || null) : true);
++      const restore = () => {
++        if (m.hidden && document.activeElement === document.body && returnTo?.isConnected) {
++          returnTo.focus({preventScroll:true});
++        }
++      };
++      restore();
++      res(value);
++      // «К персонажам» и карточка импорта снова доступны после их finally.
++      if (document.activeElement === document.body) requestAnimationFrame(restore);
++    }
++    m.onkeydown = e => {
++      if (e.isComposing || e.keyCode === 229) return;
++      if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
++        if (e.target === (e.shiftKey ? first : yes)) {
++          e.preventDefault();
++          (e.shiftKey ? yes : first).focus();
++        }
++        return;
++      }
++      if (e.key !== 'Enter' && e.key !== 'Escape' && !(e.key === ' ' && e.target !== field)) return;
++      e.stopPropagation();
++      if (e.repeat) { e.preventDefault(); return; }
++      dialogHeld.add(e.key);
++      if (e.key === 'Escape') { e.preventDefault(); done(null); }
++      else if (e.key === 'Enter' && e.target === field) { e.preventDefault(); yes.click(); }
++      // Кнопки сами обрабатывают Enter и пробел. «Отмена» никогда не подтверждает.
++    };
++    no.onclick = () => done(null);
++    yes.onclick = () => done(field ? field.value.trim() || null : true);
+     m.onclick = e => { if (e.target === m) done(null); };
+-    (input ? $('#dlg-in') : danger ? $('#dlg-no') : $('#dlg-ok')).focus();
++    (field || (danger ? no : yes)).focus();
+   });
+ }
+ 
+@@ -258,7 +300,7 @@ async function newWorld(host) {
+       return toast('Зерно должно быть целым неотрицательным числом.', 'warn');
+     }
+     if (+count.value > 150 && ST.mode === 'models' && $('#nw-rules')?.checked === false) {
+-      if (!await dialog({title:'Создать досье моделью?', body:'Для этого состава понадобится не менее '+count.value+' запросов, платных у некоторых провайдеров. Можно начать по правилам и поручить модели отдельных героев.', ok:'Создать моделью'})) return;
++      if (!await dialog({returnTo:$('#nw-go'), title:'Создать досье моделью?', body:'Для этого состава понадобится не менее '+count.value+' запросов, платных у некоторых провайдеров. Можно начать по правилам и поручить модели отдельных героев.', ok:'Создать моделью'})) return;
+     }
+     const r = await api('/worlds', 'POST', { name: $('#nw-name').value, residents: +$('#nw-n').value, seed: seed ? +seed : undefined, studio: true, open: true });
+     setup = {};
+@@ -461,7 +503,7 @@ async function importKeys(card, text) {
+   if (card.inert || !card.isConnected) return;
+   const env = card.dataset.env, sv = SET.services.find(x => x.env === env);
+   const lines = text.split(/\r\n?|\n/);
+-  const current = draft;
++  const current = draft, trigger = document.activeElement;
+   card.inert = true;
+   try {
+     const keys = Object.fromEntries(Object.entries(draft.keys).filter(([k]) => k === env || k.startsWith(env + '_')));
+@@ -469,7 +511,7 @@ async function importKeys(card, text) {
+     if (current !== draft || !card.isConnected) return;
+     if (!placements.length) return toast(duplicates ? 'Все ключи уже добавлены' : 'В списке нет ключей', 'bad');
+     const ok = await dialog({
+-      title:'Импорт · ' + sv.title,
++      title:'Импорт · ' + sv.title, returnTo:trigger,
+       body:`<div class="key-summary">
+         <div><b>${placements.length}</b>Новых</div><div><b>${duplicates}</b>Повторов</div>
+         <div><b>${keyCount(sv)+placements.length} / ${SET.max_keys}</b>Итого</div>
