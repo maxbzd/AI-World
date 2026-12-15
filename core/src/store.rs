@@ -140,12 +140,12 @@ impl Store {
         Ok(())
     }
 
-    /// One ordered read snapshot. Borrow the SQLite text only until the next step;
-    /// replay can drop each decoded event before reading the next one.
     pub(crate) fn saved_replay(&self) -> Result<crate::replay::SavedReplay> {
         crate::replay::SavedReplay::read(&self.conn)
     }
 
+    /// One ordered read snapshot. Borrow the SQLite text only until the next step;
+    /// replay can drop each decoded event before reading the next one.
     pub(crate) fn visit_events(&self, mut visit: impl FnMut(i64, SimTime, Event) -> Result<()>) -> Result<()> {
         let mut st = self.conn.prepare("SELECT t, payload, seq FROM events ORDER BY seq")?;
         let mut rows = st.query([])?;

@@ -1,33 +1,39 @@
 // БИРЖА: индекс AIW, статистика рынка, лидеры/аутсайдеры, таблица котировок со спарклайнами.
 import { esc, nf, nd, compact, uahc, signed, cls, ls, debounce, fuzzyScore, monthYear, shortDate, ruDate, signedMoney, plural } from '../core/util.js';
 import { R } from '../core/store.js';
-import { archName, archRu, archColor, cityName } from '../core/dict.js';
+import { archRu, archColor, cityName } from '../core/dict.js';
 import { pageHead, emptyState, errorBox, skeletonBlock, createPage } from '../ui/kit.js';
 import { icon } from '../ui/icons.js';
 import { mountVTable } from '../ui/vtable.js';
-import { mountLine, sparkline, GOLD, POS, NEG } from '../charts/svg.js';
+import { mountLine, sparkline, POS, NEG } from '../charts/svg.js';
 import { openCompany } from '../core/router.js';
+import { search,segment,pick,remember,note } from '../ui/economy.js';
 
-const F = ls.get('exFilters', { q: '', status: 'open', scale: 'auto', range: 0 });
 const delta = (v, d = 1) => (v == null ? '<span class="dim">—</span>' : `<span class="delta ${cls(v)}">${v > 0 ? icon('up') : v < 0 ? icon('down') : ''}${signed(v, d)}</span>`);
 
 export default function mount(host) {
+  const F={q:'',status:'open',scale:'auto',range:0,...ls.get('exFilters',{})};
+  if(typeof F.q!=='string')F.q='';
+  if(!['open','delisted','all'].includes(F.status))F.status='open';
+  if(![0,6,12].includes(F.range)) F.range=0;
+  if(!['auto','lin','log'].includes(F.scale)) F.scale='auto';
   const page = createPage(host);
-  let vt = null, chart = null, built = false, ver = -1;
+  let vt=null,chart=null,sort={key:'market_cap',dir:-1};
+  const $=s=>host.querySelector(s);
   const save = () => ls.set('exFilters', F);
 
   const columns = [
-    { key: 'ticker', label: 'Тикер', width: 96, sort: c => c.ticker, render: c => `<span class="ticker">${esc(c.ticker)}</span>` },
-    { key: 'name', label: 'Компания', width: '22%', sort: c => c.name, render: c => `<div class="name-cell"><span class="dot" style="--c:${archColor(c.archetype)}"></span><div><b>${esc(c.name)}</b><small>${esc(archRu(c))} · ${esc(cityName(c.city))}</small></div></div>` },
-    { key: 'price', label: 'Цена', width: 100, align: 'r', sort: c => c.price, render: c => `<b class="num" style="font-weight:600">${nd(c.price, 2)}</b>` },
-    { key: 'change_1m', label: 'Δ месяц', width: 104, align: 'r', sort: c => c.change_1m, render: c => delta(c.change_1m) },
-    { key: 'change_total', label: 'Δ всего', width: 104, align: 'r', sort: c => c.change_total, render: c => delta(c.change_total, 0) },
-    { key: 'spark', label: 'Динамика', width: 130, sortable: false, render: c => sparkline(c.spark, { w: 104, h: 28, area: false, stroke: 1.5 }) },
-    { key: 'market_cap', label: 'Капитализация', width: 130, align: 'r', sort: c => c.market_cap, render: c => `<span class="num">${uahc(c.market_cap)}</span>` },
+    { key: 'ticker', label: 'Тикер', width: 78, sort: c => c.ticker, render: c => `<span class="ticker">${esc(c.ticker)}</span>` },
+    { key: 'name', label: 'Компания', width: '19%', sort: c => c.name, render: c => `<div class="name-cell"><span class="dot" style="--c:${archColor(c.archetype)}"></span><div><b title="${esc(c.name)}">${esc(c.name)}</b><small>${esc(archRu(c))} · ${esc(cityName(c.city))}</small></div></div>` },
+    { key: 'price', label: 'Цена', width: 84, align: 'r', sort: c => c.price, render: c => `<b class="num" style="font-weight:600">${nd(c.price, 2)}</b>` },
+    { key: 'change_1m', label: 'Месяц', width: 95, align: 'r', sort: c => c.change_1m, render: c => delta(c.change_1m) },
+    { key: 'change_total', label: 'Всего', width: 95, align: 'r', sort: c => c.change_total, render: c => delta(c.change_total, 0) },
+    { key: 'spark', label: 'Динамика', width: 110, sortable: false, render: c => !c.spark?.length || c.spark.length<2 ? '<span class="dim">—</span>' : sparkline(c.spark, { w: 88, h: 28, area: false, stroke: 1.5 }) },
+    { key: 'market_cap', label: 'Капитализация', width: 142, align: 'r', sort: c => c.market_cap, render: c => `<span class="num">${uahc(c.market_cap)}</span>` },
     { key: 'pe', label: 'P/E', width: 70, align: 'r', sort: c => c.pe, tip: 'Цена / годовая прибыль', render: c => `<span class="num">${c.pe ? nd(c.pe, 1) : '—'}</span>` },
-    { key: 'revenue_month', label: 'Выручка / мес', width: 124, align: 'r', sort: c => c.revenue_month, render: c => `<span class="num">${uahc(c.revenue_month)}</span>` },
-    { key: 'profit_month', label: 'Прибыль / мес', width: 124, align: 'r', sort: c => c.profit_month, render: c => `<span class="num ${cls(c.profit_month)}">${signedMoney(c.profit_month)}</span>` },
-    { key: 'status', label: 'Статус', width: 112, align: 'c', sort: c => (c.status === 'open' ? 1 : 0), render: c => (c.status === 'open' ? '<span class="chip pos">торгуется</span>' : `<span class="chip neg" data-tip="снята ${esc(c.delisted || '')}">снята</span>`) },
+    { key: 'revenue_month', label: 'Выручка', width: 100, align: 'r', sort: c => c.revenue_month, render: c => `<span class="num">${uahc(c.revenue_month)}</span>` },
+    { key: 'profit_month', label: 'Прибыль', width: 100, align: 'r', sort: c => c.profit_month, render: c => `<span class="num ${cls(c.profit_month)}">${signedMoney(c.profit_month)}</span>` },
+    { key: 'status', label: 'Статус', width: 104, align: 'c', sort: c => (c.status === 'open' ? 1 : 0), render: c => (c.status === 'open' ? '<span class="chip pos">торгуется</span>' : `<span class="chip neg" data-tip="снята ${esc(c.delisted || '')}">снята</span>`) },
   ];
 
   const filtered = ex => {
@@ -46,75 +52,110 @@ export default function mount(host) {
     const el = host.querySelector('#ex-chart'); if (!el) return;
     chart?.destroy(); chart = null;
     const s = seriesOf(ex);
-    if (s.length < 2) { el.innerHTML = '<div class="empty" style="padding:32px"><p>История индекса появится после второго месячного закрытия.</p></div>'; return; }
+    if (s.length < 2) { el.innerHTML = '<div class="empty" style="padding:32px"><p>Для графика нужны два месячных значения индекса.</p></div>'; return; }
     const ratio = s[s.length - 1][1] / Math.max(1e-9, Math.min(...s.map(p => p[1])));
     const log = F.scale === 'log' || (F.scale === 'auto' && ratio > 40);
     host.querySelector('#ex-scale-note').textContent = log ? 'логарифмическая шкала' : 'линейная шкала';
-    chart = mountLine(el, { points: s.map(p => ({ label: monthYear(p[0]), full: shortDate(p[0]), value: p[1] })), height: 270, color: s[s.length - 1][1] >= s[0][1] ? POS : NEG, log, fmtY: v => compact(v, 0), fmtTip: v => nd(v, 1) });
+    chart = mountLine(el, { points: s.map(p => ({ label: monthYear(p[0]), full: shortDate(p[0]), value: p[1] })), height: innerHeight<800?146:184, color: s[s.length - 1][1] >= s[0][1] ? POS : NEG, log, fmtY: v => compact(v, 0), fmtTip: v => nd(v, 1) });
   };
 
-  function shell(ex) {
-    const idx = ex.index, mk = ex.market;
-    const open = ex.companies.filter(c => c.status === 'open');
-    const up = open.filter(c => (c.change_1m || 0) > 0).length, dn = open.filter(c => (c.change_1m || 0) < 0).length;
-    const pes = open.map(c => c.pe).filter(Boolean).sort((a, b) => a - b), pe = pes.length ? pes[pes.length >> 1] : null;
-    const mover = c => `<button class="mover" data-c="${c.id}"><span class="ticker">${esc(c.ticker)}</span><span class="nm ellipsis">${esc(c.name)}</span><b class="num">${nd(c.price, 2)}</b>${delta(c.change_1m)}</button>`;
-    host.innerHTML = `<div class="page">
-      ${pageHead('Биржа', `Компании листингуются автоматически, цены обновляются в конце каждого месяца · данные на <b>${ruDate(ex.date)}</b>`)}
-      <div class="ex-hero">
-        <div class="card ex-idx">
-          <div class="ex-level"><span class="name">${esc(idx.name || 'AIW')}</span><b class="num">${nd(idx.level, 0)}</b>${delta(idx.change_1m)}<span class="dim">за месяц</span><span class="grow"></span>
-            <div class="seg" id="ex-range"><button data-v="0" class="${F.range === 0 ? 'on' : ''}">Всё</button><button data-v="12" class="${F.range === 12 ? 'on' : ''}">12 мес</button><button data-v="6" class="${F.range === 6 ? 'on' : ''}">6 мес</button></div>
-            <div class="seg" id="ex-scale"><button data-v="auto" class="${F.scale === 'auto' ? 'on' : ''}">Авто</button><button data-v="lin" class="${F.scale === 'lin' ? 'on' : ''}">Лин.</button><button data-v="log" class="${F.scale === 'log' ? 'on' : ''}">Лог.</button></div></div>
-          <div class="dim" style="font-size:12px;margin:4px 0 8px" id="ex-scale-note"></div>
-          <div id="ex-chart" style="min-height:270px"></div></div>
-        <div class="card"><div class="card-h"><h3>Рынок</h3></div><div class="ex-mstats">
-          <div class="tile"><small>Торгуются</small><b class="num">${nf(mk.listed)}</b></div><div class="tile"><small>Сняты с торгов</small><b class="num ${mk.delisted ? 'neg' : ''}">${nf(mk.delisted)}</b></div>
-          <div class="tile" style="grid-column:1/-1"><small>Капитализация рынка</small><b class="num gold">${uahc(mk.market_cap)}</b></div>
-          <div class="tile"><small>Растут</small><b class="num pos">${nf(up)}</b></div><div class="tile"><small>Падают</small><b class="num neg">${nf(dn)}</b></div>
-          <div class="tile" style="grid-column:1/-1"><small>Медианный P/E</small><b class="num">${pe ? nd(pe, 1) : '—'}</b><em>цена / годовая прибыль</em></div></div></div>
-      </div>
-      <div class="grid g2" style="margin-bottom:var(--s-4)">
-        <div class="card"><div class="mv-h"><span class="pos">${icon('up')}</span>Лидеры роста</div><div class="movers">${(ex.gainers || []).slice(0, 5).map(mover).join('') || '<div class="dim" style="padding:8px">нет данных</div>'}</div></div>
-        <div class="card"><div class="mv-h"><span class="neg">${icon('down')}</span>Аутсайдеры</div><div class="movers">${(ex.losers || []).slice(0, 5).map(mover).join('') || '<div class="dim" style="padding:8px">нет данных</div>'}</div></div>
+  const query=debounce(()=>table(R.exchange.value),120);
+  function shell(ex){
+    const idx=ex.index,mk=ex.market,open=ex.companies.filter(c=>c.status==='open');
+    const up=open.filter(c=>c.change_1m>0).length,dn=open.filter(c=>c.change_1m<0).length;
+    const flat=open.filter(c=>c.change_1m===0).length;
+    const pes=open.map(c=>c.pe).filter(Boolean).sort((a,b)=>a-b),pe=pes.length?pes[pes.length>>1]:null;
+    const ready=idx.series?.length>1;
+    // Одна и та же строка с нулевым изменением может быть в обоих списках API.
+    const gains=(ex.gainers||[]).filter(c=>c.change_1m>0).slice(0,5);
+    const losses=(ex.losers||[]).filter(c=>c.change_1m<0).slice(0,5);
+    const mover=c=>`<button class="mover" data-c="${c.id}"><span class="ticker">${esc(c.ticker)}</span><span class="nm ellipsis" title="${esc(c.name)}">${esc(c.name)}</span><b class="num">${nd(c.price,2)}</b>${delta(c.change_1m)}</button>`;
+    const moves=`<div class="ec-moves">
+       <div><h3>Выросли <small class="pos">${nf(up)}</small></h3>${gains.map(mover).join('')||'<p>Нет прироста за месяц</p>'}</div>
+       <div><h3>Снизились <small class="neg">${nf(dn)}</small></h3>${losses.map(mover).join('')||'<p>Нет снижения за месяц</p>'}</div>
+      </div>`;
+    const neutral=flat===open.length&&open.length>0;
+    const insight=neutral?'Цена не изменилась ни у одной компании.':!open.length?'Все компании сняты с торгов.':'Пока нет данных о движении цен.';
+    const restore=remember(host);
+    const oldTop=$('#ex-tbl')?.scrollTop||0;
+    host.innerHTML=`<div class="page ec ec-market">
+      ${pageHead('Биржа',ruDate(ex.date)+' · Котировки в гривнах обновляются в конце каждого месяца.',`<button class="btn" data-go="business">${icon('business')} Бизнес</button>`)}
+      ${note(R.exchange,'Не удалось обновить биржу. Показаны последние котировки.')}
+      <div class="ec-board ${ready?'':'ec-young'}">
+        <div class="ec-index">
+          <div class="ex-level"><span class="name">${esc(idx.name||'AIW')}</span><b class="num">${nd(idx.level,0)}</b>${delta(idx.change_1m)}
+            <span class="grow"></span>
+            ${segment('ex-range','Период',[[0,'Всё'],[12,'12 мес'],[6,'6 мес']],F.range,!ready)}
+            ${segment('ex-scale','Шкала',[['auto','Авто'],['lin','Лин.'],['log','Лог.']],F.scale,!ready)}
+          </div>
+          <div class="ec-scale"><span>Изменение за месяц</span><span id="ex-scale-note"></span></div>
+          <div id="ex-chart" aria-label="Динамика индекса"></div>
+        </div>
+        <section class="ec-market-info" aria-label="Сводка рынка">
+         <div class="ec-market-head"><h3>Капитализация</h3><b>${uahc(mk.market_cap)}</b></div>
+         <dl>
+           <div><dt>Торгуются</dt><dd>${nf(mk.listed)}</dd></div>
+           <div><dt>Сняты с торгов</dt><dd>${nf(mk.delisted)}</dd></div>
+           <div><dt>Без изменений</dt><dd>${nf(flat)}</dd></div>
+           <div><dt data-tip="Цена / годовая прибыль">Медианный P/E</dt><dd>${pe?nd(pe,1):'—'}</dd></div>
+         </dl>
+         ${gains.length||losses.length?moves:`<p class="ec-level-note">${insight}</p>`}
+        </section>
       </div>
       <div class="filters">
-        <div class="search-box" style="width:260px">${icon('search')}<input class="input" data-local-search id="ex-q" placeholder="Название или тикер…  /" value="${esc(F.q)}" autocomplete="off"></div>
-        <div class="seg" id="ex-status">${[['open', 'Торгуются'], ['delisted', 'Сняты'], ['all', 'Все']].map(([v, l]) => `<button data-v="${v}" class="${F.status === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <span class="grow"></span><span class="count-line" id="ex-count"></span></div>
-      <div id="ex-tbl" style="height:min(620px,70vh);min-height:300px"></div></div>`;
-    const $ = s => host.querySelector(s);
-    $('#ex-q').oninput = debounce(e => { F.q = e.target.value; save(); table(R.exchange.value); }, 140);
-    $('#ex-status').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; F.status = b.dataset.v; save(); $('#ex-status').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); table(R.exchange.value); };
-    $('#ex-range').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; F.range = Number(b.dataset.v); save(); $('#ex-range').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawChart(R.exchange.value); };
-    $('#ex-scale').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; F.scale = b.dataset.v; save(); $('#ex-scale').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawChart(R.exchange.value); };
-    vt?.destroy(); vt = null;
-    drawChart(ex); table(ex);
+        <h2>Котировки</h2>
+        ${search('ex-q',F.q,'Компания, отрасль, тикер','Компания или тикер')}
+        ${segment('ex-status','Статус торгов',[['open','Торгуются'],['delisted','Сняты'],['all','Все']],F.status)}
+        <button class="ent ec-reset" id="ex-reset">Сбросить</button><span class="grow"></span>
+        <span class="count-line" role="status" id="ex-count"></span>
+      </div>
+      <div id="ex-tbl"></div><div id="ex-sole"></div></div>`;
+    vt?.destroy();vt=null;
+    drawChart(ex);table(ex);
+    $('#ex-tbl').scrollTop=oldTop;
+    restore();
   }
-
-  function table(ex) {
-    const list = filtered(ex), el = host.querySelector('#ex-tbl'); if (!el) return;
-    host.querySelector('#ex-count').textContent = `${nf(list.length)} ${plural(list.length, 'компания', 'компании', 'компаний')}`;
-    if (!vt) vt = mountVTable(el, { columns, rows: list, sort: { key: 'market_cap', dir: -1 }, empty: emptyState('exchange', 'Ничего не найдено', 'Измените фильтр или строку поиска.'), onRow: c => openCompany(c.id) });
+  function table(ex){
+    const el=$('#ex-tbl');if(!el||!ex)return;
+    const list=filtered(ex);
+    el.classList.toggle('ec-none',list.length===0);
+    $('#ex-count').textContent=`${nf(list.length)} из ${nf(ex.companies.length)}`;
+    $('#ex-reset').disabled=!F.q&&F.status==='open';
+    const c=list.length===1?list[0]:null;
+    el.classList.toggle('single',!!c);
+    $('#ex-sole').innerHTML=c?`<div class="ec-issue">
+      <div><small>${esc(cityName(c.city))} · ${esc(archRu(c))}</small><h3><button class="ent" data-c="${c.id}">${esc(c.name)}</button></h3></div>
+      <div><small>Начало торгов</small><b>${c.listed?esc(shortDate(c.listed)):'—'}</b></div>
+      <div><small>Выпуск акций</small><b>${Number.isFinite(c.shares)?nf(c.shares):'—'}</b></div>
+      <button class="btn" data-c="${c.id}">О компании</button></div>`:'';
+    if(!vt)vt=mountVTable(el,{columns,rows:list,sort,empty:emptyState('exchange','Нет совпадений','Проверьте запрос и статус торгов.','<button class="btn" data-reset-ex>Все компании</button>'),onRow:c=>openCompany(c.id),onSort:v=>{sort=v;}});
     else vt.setRows(list);
   }
-
-  page.cleanup(() => { chart?.destroy(); vt?.destroy(); });
-  page.watch([R.exchange], () => {
-    const ex = R.exchange.value;
-    if (!ex) {
-      chart?.destroy(); chart = null; vt?.destroy(); vt = null; built = false;
-      host.innerHTML = `<div class="page">${pageHead('Биржа', 'Загружаю котировки…')}${R.exchange.error ? errorBox(R.exchange, 'котировки') : skeletonBlock(300)}</div>`;
+  page.on(host,'input',e=>{if(e.target.id==='ex-q'){F.q=e.target.value;save();query();}});
+  page.on(host,'click',e=>{
+    const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.id==='ex-reset'||b.hasAttribute('data-reset-ex')){
+      query.cancel();F.q='';F.status=b.id==='ex-reset'?'open':'all';save();
+      $('#ex-q').value='';pick($('#ex-status'),$('#ex-status [data-v="'+F.status+'"]'));
+      table(R.exchange.value);$('#ex-q').focus();return;
+    }
+    if(!b.dataset.v)return;
+    if(b.closest('#ex-status')){F.status=b.dataset.v;pick($('#ex-status'),b);save();table(R.exchange.value);}
+    if(b.closest('#ex-range')){F.range=Number(b.dataset.v);pick($('#ex-range'),b);save();drawChart(R.exchange.value);}
+    if(b.closest('#ex-scale')){F.scale=b.dataset.v;pick($('#ex-scale'),b);save();drawChart(R.exchange.value);}
+  });
+  page.cleanup(()=>{query.cancel();chart?.destroy();vt?.destroy();});
+  page.watch([R.exchange],()=>{
+    const ex=R.exchange.value;
+    if(!ex||!ex.companies.length){
+      chart?.destroy();chart=null;vt?.destroy();vt=null;
+      host.innerHTML=`<div class="page ec">${pageHead('Биржа',ex?ruDate(ex.date):R.exchange.error?'Нет ответа от биржи':'Загружаем котировки…')}
+        ${!ex?(R.exchange.error?errorBox(R.exchange,'котировки'):skeletonBlock(260)):
+          note(R.exchange,'Показан последний снимок.')+emptyState('exchange','На бирже пока нет компаний','Когда в игре появятся котировки, здесь можно будет сравнить цены и открыть компанию.','<button class="btn" data-go="business">К компаниям</button>')}</div>`;
       return;
     }
-    if (!ex.companies.length) {
-      built = false; chart?.destroy(); chart = null; vt?.destroy(); vt = null;
-      host.innerHTML = `<div class="page">${pageHead('Биржа', 'Котировки компаний и индекс AIW')}<div class="card">${emptyState('exchange', 'Котировки появятся после первого месяца', 'Компании выходят на биржу автоматически, а цены обновляются раз в месяц мира. Нажмите «+1 месяц» в верхней панели — и здесь появятся тикеры, индекс и графики.', '<button class="btn primary" data-go="overview">На обзор</button>')}</div></div>`;
-      return;
-    }
-    if (!built || ver !== R.exchange.version) { shell(ex); built = true; ver = R.exchange.version; }
+    shell(ex);
   });
   R.exchange.ensure();
   return page;
 }
-void GOLD; void esc;

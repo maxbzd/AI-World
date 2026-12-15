@@ -6,16 +6,19 @@ import { cityName, profName, profOf, avatar } from '../core/dict.js';
 import { icon } from './icons.js';
 import { runWorld, setAuto, auto } from '../core/live.js';
 import { openGod } from './god.js';
-import { toggleSidebar } from './shell.js';
+import { NAV, toggleSidebar } from './shell.js';
 import { refreshAll } from '../core/store.js';
 import { toast } from './toast.js';
 
-const PAGES = [
-  ['overview', 'Обзор', 'overview', 'главная дашборд'], ['world', 'Мир', 'world', 'карта город 3d'], ['people', 'Люди', 'people', 'жители население'],
-  ['rankings', 'Рейтинги', 'rankings', 'топ богатые forbes'], ['business', 'Бизнесы', 'business', 'компании предприятия'], ['exchange', 'Биржа', 'exchange', 'котировки акции индекс'],
-  ['news', 'Новости', 'news', 'лента события'], ['social', 'Соцсеть', 'social', 'посты блогеры'], ['chats', 'Переписки', 'chats', 'сообщения диалоги'],
-  ['stats', 'Статистика', 'stats', 'мир цифры'], ['settings', 'Настройки', 'settings', 'сервер о программе'],
-];
+// Названия и иконки берём из меню при открытии, а не из второго списка маршрутов.
+const keywords = {
+  overview: 'обзор главная дашборд', planet: 'карта глобус земля города',
+  world: 'мир 3д модель города', people: 'люди население персонажи',
+  rankings: 'топ богатые forbes', business: 'бизнесы компании предприятия',
+  exchange: 'котировки акции индекс', news: 'лента события журнал',
+  social: 'посты блогеры', chats: 'сообщения диалоги',
+  stats: 'мир цифры', settings: 'сервер о программе интерфейс'
+};
 
 let el = null, state = null;
 
@@ -38,7 +41,12 @@ function build(q) {
   const add = (list, limit) => { const sorted = list.sort((a, b) => b.score - a.score); out.push(...sorted.slice(0, limit)); };
   const recent = ls.get('recent', []);
   // страницы
-  add(PAGES.map(([id, label, ic, kw]) => ({ type: 'page', title: label, sub: 'Перейти на страницу', icon: ic, score: query ? fuzzyScore(query, label + ' ' + kw) : 1 - PAGES.findIndex(p => p[0] === id) * 0.01, run: () => go(id) })).filter(x => x.score > 0), query ? 4 : 11);
+  const pages = NAV.filter(entry => entry.id && !entry.url);
+  add(pages.map(({id, label, icon}, i) => ({
+    type: 'page', title: label, sub: 'Перейти на страницу', icon,
+    score: query ? fuzzyScore(query, label + ' ' + (keywords[id] || '')) : 1 - i * 0.01,
+    run: () => go(id)
+  })).filter(x => x.score > 0), query ? 4 : pages.length);
   add(actions().map(a => ({ ...a, score: query ? fuzzyScore(query, a.title + ' ' + a.kw + ' ' + a.sub) : 0.5 })).filter(x => x.score > 0), query ? 4 : 5);
   const w = R.world.value;
   if (w) {
@@ -61,9 +69,11 @@ const TYPE_RU = { page: 'Страница', action: 'Действие', person: 
 
 export function openPalette(initial = '') {
   if (el) { el.querySelector('input').focus(); return; }
+  const previous = document.activeElement;
   el = document.createElement('div'); el.className = 'modal-back palette-back';
-  el.innerHTML = `<div class="modal palette" role="dialog" aria-label="Поиск и команды">
-    <div class="pal-in">${icon('search')}<input id="pal-q" autocomplete="off" spellcheck="false" placeholder="Что найти? Имя, профессия, компания, страница, действие…" aria-label="Поиск"><span class="kbd">Esc</span></div>
+  const mounted = el;
+  el.innerHTML = `<div class="modal palette" role="dialog" aria-label="Поиск и команды" aria-modal="true">
+    <div class="pal-in">${icon('search')}<input id="pal-q" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Что найти? Имя, профессия, компания, страница, действие…" aria-label="Поиск"><span class="kbd">Esc</span></div>
     <div class="pal-list" id="pal-list" role="listbox"></div>
     <div class="pal-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> выбрать</span><span><span class="kbd">Enter</span> открыть</span><span><span class="kbd">Esc</span> закрыть</span><span class="grow"></span><span class="dim" id="pal-cnt"></span></div>
   </div>`;
@@ -78,10 +88,12 @@ export function openPalette(initial = '') {
       const grp = it.type === 'page' ? 'Страницы' : it.type === 'action' ? 'Действия' : it.type === 'person' ? (it.recent ? 'Недавние' : inp.value.trim() ? 'Люди' : 'Самые богатые') : 'Компании';
       if (grp !== last) { h += `<div class="pal-h">${grp}</div>`; last = grp; }
       const lead = it.type === 'person' ? avatar(it.r.name, 28, it.r.alive !== false) : it.type === 'company' ? `<span class="ticker">${esc(it.c.ticker)}</span>` : `<span class="pal-ico">${icon(it.icon)}</span>`;
-      h += `<button class="pal-it${i === state.idx ? ' on' : ''}" role="option" data-i="${i}">${lead}<span class="pal-t"><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></span><span class="pal-type">${TYPE_RU[it.type]}</span></button>`;
+      h += `<button class="pal-it${i === state.idx ? ' on' : ''}" role="option" id="pal-item-${i}" aria-selected="${i===state.idx}" tabindex="-1" data-i="${i}">${lead}<span class="pal-t"><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></span><span class="pal-type">${TYPE_RU[it.type]}</span></button>`;
     });
     list.innerHTML = h || `<div class="empty" style="padding:32px"><h4>Ничего не найдено</h4><p>Попробуйте другое слово: имя, профессию, название компании или тикер.</p></div>`;
     el.querySelector('#pal-cnt').textContent = state.items.length ? `${nf(state.items.length)} ${plural(state.items.length, 'результат', 'результата', 'результатов')}` : '';
+    if (state.items.length) inp.setAttribute('aria-activedescendant', 'pal-item-'+state.idx);
+    else inp.removeAttribute('aria-activedescendant');
     list.querySelector('.pal-it.on')?.scrollIntoView({ block: 'nearest' });
   };
   const choose = i => {
@@ -90,8 +102,14 @@ export function openPalette(initial = '') {
     if (it.type === 'person') { const rec = ls.get('recent', []).filter(x => !(x.t === 'r' && x.id === it.r.id)); rec.unshift({ t: 'r', id: it.r.id }); ls.set('recent', rec.slice(0, 8)); }
     setTimeout(() => it.run(), 0);
   };
-  function close() { el?.remove(); el = null; document.removeEventListener('keydown', key, true); }
+  function close() {
+    el?.remove(); el = null; document.removeEventListener('keydown', key, true);
+    if (previous?.isConnected) previous.focus({preventScroll:true});
+  }
   function key(e) {
+    if (e.isComposing) return;
+    if (e.key === 'Tab') { e.preventDefault(); inp.focus(); return; }
+    if (e.altKey) { e.stopPropagation(); return; }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); state.idx = (state.idx + 1) % Math.max(1, state.items.length); render(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); state.idx = (state.idx - 1 + state.items.length) % Math.max(1, state.items.length); render(); }
@@ -100,15 +118,18 @@ export function openPalette(initial = '') {
   document.addEventListener('keydown', key, true);
   el.addEventListener('mousedown', e => { if (e.target === el) close(); });
   list.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) choose(Number(b.dataset.i)); });
-  list.addEventListener('mousemove', e => { const b = e.target.closest('[data-i]'); if (b && Number(b.dataset.i) !== state.idx) { state.idx = Number(b.dataset.i); list.querySelectorAll('.pal-it').forEach((n, i) => n.classList.toggle('on', i === state.idx)); } });
+  list.addEventListener('mousemove', e => { const b = e.target.closest('[data-i]'); if (b && Number(b.dataset.i) !== state.idx) { state.idx = Number(b.dataset.i); list.querySelectorAll('.pal-it').forEach((n, i) => {
+    n.classList.toggle('on', i === state.idx);
+    n.setAttribute('aria-selected', String(i === state.idx));
+  }); inp.setAttribute('aria-activedescendant', 'pal-item-'+state.idx); } });
   inp.addEventListener('input', () => { state.idx = 0; render(); });
   inp.value = initial; render(); inp.focus();
-  R.exchange.ensure().then(() => { if (el) render(); });
+  R.exchange.ensure().then(() => { if (el===mounted) render(); });
 }
 
 export function initPaletteHotkeys() {
   document.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+    if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyK' || e.key.toLowerCase() === 'k')) { e.preventDefault(); openPalette(); }
     else if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !document.activeElement?.isContentEditable) {
       const local = document.querySelector('[data-local-search]');
       if (local) { e.preventDefault(); local.focus(); } else { e.preventDefault(); openPalette(); }

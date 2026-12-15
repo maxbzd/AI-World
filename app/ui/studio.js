@@ -1,4 +1,6 @@
 import { cancelVoice, mountVoice } from './studio-voice.js';
+import { canMove, cue, echo, marker, reveal, slide, dissolve } from './foyer-motion.js';
+import { beginLaunch } from './launch.js';
 import { norm } from '/app/core/translit.js';
 import { esc } from '/app/core/util.js';
 import { avatar, cityName, profName, distName, LANGS, langName, COUNTRIES } from '/app/core/dict.js';
@@ -168,9 +170,76 @@ function draft(key, action, value, expected) {
 }
 
 const root = document.querySelector('#studio');
+// Use the native top layer for focus containment, including prompts opened from
+// an already-modal workshop. No network work is done until an explicit yes.
+function decide({ title, message, approve, field, danger, preview, returnTo = document.activeElement }) {
+  if (document.getElementById('st-decision')) return Promise.resolve(null);
+  const box = document.createElement('dialog');
+  box.id = 'st-decision';
+  box.setAttribute('aria-labelledby', 'st-question');
+  box.setAttribute('aria-describedby', 'st-note');
+  const notice = !approve;
+  box.innerHTML = `
+    <div class="st-question-head">
+      <span>${preview ? (admit ? 'НОВЫЕ ЖИТЕЛИ' : 'ПЕРВЫЙ ДЕНЬ　 /　 ЭТАП 3 ИЗ 3') : 'СТУДИЯ　 /　 ПЕРСОНАЖИ'}</span>
+      <h2 id="st-question"></h2>
+    </div>
+    ${preview ? `<div class="st-counts">
+        <span><b>${preview.people}</b> Жители</span><span><b>${preview.cities}</b> Города</span>
+      </div>` : ''}
+    <p id="st-note"></p>
+    ${field ? `<label>${esc(field.label)}<input type="text"></label>` : ''}
+    <footer>
+      ${notice ? '' : '<button type="button" data-answer="no">Отмена</button>'}
+      <button type="button" class="${danger ? 'danger' : 'primary'}" data-answer="yes">${esc(approve || 'Понятно')}</button>
+    </footer>`;
+  box.classList.toggle('is-entry', !!preview);
+  box.querySelector('h2').textContent = title;
+  box.querySelector('p').textContent = message;
+  const input = box.querySelector('input');
+  if (input) input.value = field.value;
+  document.body.append(box);
+  return new Promise(resolve => {
+    const yes = box.querySelector('[data-answer=yes]');
+    box.addEventListener('close', () => {
+      const answer = box.returnValue === 'yes' ? input ? input.value : true : null;
+      box.remove();
+      if (returnTo?.isConnected) {
+        returnTo.focus({ preventScroll:true });
+        if (answer === null) echo(returnTo);
+      }
+      resolve(answer);
+    }, { once:true });
+    box.onclick = e => {
+      const answer = e.target.closest('[data-answer]')?.dataset.answer;
+      if (answer && box.open) box.close(answer);
+    };
+    box.onkeydown = e => {
+      e.stopPropagation();
+      if (e.isComposing) return;
+      if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        if (e.target === (e.shiftKey ? focus : yes)) {
+          e.preventDefault();
+          (e.shiftKey ? yes : focus).focus();
+        }
+        return;
+      }
+      if (e.key !== 'Enter') return;
+      if (e.repeat) e.preventDefault();
+      else if (input && e.target === input) { e.preventDefault(); yes.click(); }
+    };
+    const focus = input || box.querySelector('[data-answer=no]') || yes;
+    focus.autofocus = true;
+    box.showModal();
+    input?.select();
+  });
+}
+function inform(message) {
+  return decide({title:'Проверьте досье', message});
+}
 async function prepare(offline = false) {
   const splash = (html) =>
-    (root.innerHTML = `<div class="st-welcome"><div><strong>AI WORLD　 /　 НОВАЯ ИГРА</strong>${html}</div></div>`);
+    (root.innerHTML = `<div class="st-welcome"><div><img src="mark.svg" alt="AI World" class="wordmark"><strong>${admit ? 'НОВЫЕ ЖИТЕЛИ' : 'СТУДИЯ　 /　 ЭТАП 2 ИЗ 3'}</strong>${html}</div></div>`);
   const progress = (done, total) =>
     splash(
       `<h1>${admit ? 'Открываем редактор' : 'Создаём жителей'}</h1><p>${admit ? 'Новый герой добавится без замены прежних жителей.' : offline ? 'Готовим досье по встроенным правилам.' : 'Пишем биографии, черты характера и цели.'}</p><progress ${total ? 'max="' + total + '" value="' + done + '"' : ''}></progress><small>${total ? done + ' из ' + total : 'Готовим первые досье…'}</small>${!admit && !offline ? btn('offline', 'Завершить по правилам') : ''} <a href="/menu/#worlds">К мирам</a>`,
@@ -256,7 +325,7 @@ function editor(data, key, saved) {
   }
   const usage = result => result.model ? `${result.model} · обращений: ${result.calls}` : '';
   let listPage = 0;
-  const pageSize = 60;
+  const pageSize = 36;
   const workLabels = Object.fromEntries(data.fields.map(([key, title]) => [key, title]));
   const catalogue = (p) => p == null || Object.hasOwn(jobs, p);
   const jobLabel = (person) => person.occupation ? person.profession : profName(person.profession);
@@ -274,12 +343,32 @@ function editor(data, key, saved) {
     ),
     citizenship: Object.fromEntries(COUNTRIES.map(([c, n]) => [c, n])),
   };
-  root.innerHTML = `<div class="st-bar"><a href="/menu/#worlds" class="leave">← Миры</a><strong>ПЕРСОНАЖИ</strong><span>${esc(data.name)}　 /　 ${esc(data.date)}</span><small role="status"></small>${btn('undo', '↶ Отменить')}${btn('start', admit ? 'Добавить в мир' : 'Войти в мир　 →', 'gold')}</div>
-  <div class="st-layout"><div class="st-sidebar"><div class="st-row"><h2>${admit ? 'Новые жители' : 'Персонажи'} <sup></sup></h2>${btn('create', '✦ Новый герой', 'ai')}</div>
-  <div class="st-row st-quick">${btn('add', 'Пустая карточка')}${btn('random', 'Случайный')}</div>
-  <input type="search" placeholder="Имя, город, профессия или №" aria-label="Найти персонажа">
-  <div class="st-row st-pager" hidden>${btn('page-prev', '‹')}<span></span>${btn('page-next', '›')}</div><div class="st-list"></div></div>
-  <div class="st-main"></div><div class="st-chat"></div></div>`;
+  root.classList.add('cast-studio');
+  root.innerHTML = `<header class="st-bar">
+    <a href="/menu/#worlds" class="leave" title="Вернуться в список миров">
+      <svg class="bars" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+      <img class="wordmark" src="mark.svg" alt="AI World">Миры</a>
+    <div class="st-world-label"><strong>${admit ? 'ДОБАВЛЕНИЕ ЖИТЕЛЕЙ' : 'СТУДИЯ · ЭТАП 2 ИЗ 3'}</strong>
+      <div title="${esc(data.name)}">${esc(data.name)}</div></div>
+    <small role="status" tabindex="-1" data-tone="idle"></small>
+    ${btn('undo','↶ Отменить','st-undo')}
+    ${btn('start',admit ? 'Добавить в мир' : 'Войти в мир <span aria-hidden="true">→</span>', 'gold')}
+  </header>
+  <section class="st-start-error" role="alert" hidden tabindex="-1"></section>
+  <div class="st-layout">
+    <aside class="st-sidebar" aria-label="Состав мира">
+      <div class="st-roster-title"><div><span class="st-index">СОСТАВ${!admit && Number.isSafeInteger(data.seed) && data.seed >= 0 ? `<span class="st-code" title="Код исходного состава до изменений"> · КОД ${data.seed}</span>` : ''}</span><h2>${admit?'Новые жители':'Персонажи'} <sup></sup></h2></div>${btn('create','＋ Новый','st-create')}</div>
+      <div class="st-row st-quick">${btn('add','Вручную')}${btn('random','Случайный')}</div>
+      <div class="cast-search"><span aria-hidden="true">⌕</span><input id="st-query" type="search" placeholder="Имя, город или №" aria-label="Найти персонажа" aria-keyshortcuts="Control+K Meta+K"><kbd>Ctrl K</kbd></div>
+      <div class="st-filters"><select id="st-city" aria-label="Город в списке персонажей"></select><button type="button" data-do="search-reset-top" title="Сбросить фильтры" aria-label="Сбросить фильтры" hidden>×</button><button type="button" data-do="bulk-show" aria-label="Выбрать нескольких персонажей" aria-pressed="false">Выбрать</button></div>
+      <small class="st-out-of-filter" hidden>Открытое досье вне выборки. ${btn('search-reset','Найти в списке')}</small>
+      <div class="st-list" aria-label="Персонажи"></div>
+      <div class="st-selection" hidden><span id="st-chosen" role="status"></span>${btn('bulk-edit','Изменить','gold')}${btn('bulk-clear','Снять','st-clear')}</div>
+      <div class="st-row st-pager"><button type="button" data-do="page-prev" aria-label="Предыдущая страница">‹</button><span aria-live="polite"></span><button type="button" data-do="page-next" aria-label="Следующая страница">›</button></div>
+    </aside>
+    <main class="st-main" aria-label="Редактор досье"></main>
+    <aside class="st-chat" id="st-coauthor" aria-label="Соавтор" hidden></aside>
+  </div>`;
   let scenario = saved?.scenario ?? { links: [], firms: [] },
     locks = saved?.locks ?? {},
     versions = saved?.versions ?? [],
@@ -391,10 +480,17 @@ function editor(data, key, saved) {
   root.append(panel);
   const command = (id, text, c = '') =>
     `<button type="button" class="${c}" data-tool="${id}">${esc(text)}</button>`;
-  panel.addEventListener('close', () => { if (!panel.open) cancelVoice(); });
+  panel.addEventListener('close', () => {
+    if (!panel.open) cancelVoice();
+    // The browser returns focus synchronously. Only echo the real recipient.
+    const focused = document.activeElement;
+    if (!panel.open && focused?.matches('button,summary') && root.contains(focused)) echo(focused);
+  });
   panel.addEventListener('cancel', cancelVoice);
   function modal(title, html, handler) {
     cancelVoice();
+    const changing = panel.open && panel.getAttribute('aria-label') !== title;
+    panel.setAttribute('aria-label', title);
     panel.innerHTML = `<header><h2>${esc(title)}</h2>${command('exit', 'Закрыть ×')}</header>${html}`;
     panel.onclick = async (e) => {
       e.stopPropagation();
@@ -407,7 +503,7 @@ function editor(data, key, saved) {
       try {
         await handler(b.dataset.tool, b);
       } catch (error) {
-        alert(error.message);
+        inform(error.message);
       }
     };
     panel.onkeydown = (e) => {
@@ -420,6 +516,7 @@ function editor(data, key, saved) {
     panel.oninput = (e) => e.stopPropagation();
     if (!panel.open) panel.showModal();
     panel.scrollTop = 0;
+    if (changing) reveal('workshop', [panel.querySelector('h2'),panel.children[1]]);
   }
   const q = (s) => panel.querySelector(s);
   function done() {
@@ -606,14 +703,15 @@ function editor(data, key, saved) {
         if (a === 'archive') return archive();
         if (a === 'image') {
           if (!data.editor) throw Error('Подключите модель в настройках.');
-          const image_model = prompt(
-            'Модель изображений текущего провайдера. Генерация может быть платной. Нужна поддержка /images/generations и b64_json.',
-            'gpt-image-1',
-          );
-          if (!image_model) return;
+          const target = p;
+          const image_model = await decide({
+            title:'Создать портрет?',
+            message:'Модель изображений текущего провайдера. Генерация может быть платной. Нужна поддержка /images/generations и b64_json.',
+            field:{label:'Модель изображений', value:'gpt-image-1'}, approve:'Создать портрет',
+          });
+          if (!image_model || target !== p || !panel.open || !b.isConnected) return;
           b.disabled = true;
           b.textContent = 'Рисуем…';
-          const target = p;
           try {
             const { image } = await api('chat', { person: p, message: '', history: [], image_model });
             if (!b.isConnected || !panel.open || target !== p) return;
@@ -646,7 +744,11 @@ function editor(data, key, saved) {
           else library.splice(i, 1);
           await draft('library-v1', 'put', library);
         } else if (a === 'version') {
-          const name = prompt('Название версии', new Date().toLocaleString('ru'));
+          const name = await decide({
+            title:'Сохранить версию', message:'В версию войдут весь состав и компании этого черновика.',
+            field:{label:'Название версии', value:new Date().toLocaleString('ru')}, approve:'Сохранить',
+          });
+          if (!name || !panel.open) return;
           if (name) versions.unshift({ name, state: structuredClone(snapshot()) });
         } else if (a === 'forget') versions.splice(i, 1);
         else {
@@ -924,15 +1026,39 @@ function editor(data, key, saved) {
       },
     );
   }
-  const status = $('[role=status]');
-  status.textContent = saved ? 'Черновик восстановлен' : 'Подготовка мира';
+  const status = $('.st-bar [role=status]');
+  status.textContent = saved ? 'Черновик восстановлен' : 'Готово к редактированию';
+  let editSequence = 0, persistedSequence = 0, launching = false;
+  window.addEventListener('beforeunload', e=>{
+    if (!root.isConnected || editSequence === persistedSequence && !$('.st-fields :invalid')) return;
+    e.preventDefault();
+    e.returnValue = true;
+  });
+  document.addEventListener('keydown', e=>{
+    if (!root.isConnected || panel.open || root.inert || document.getElementById('st-decision')) return;
+    const key = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (key==='k' || e.code==='KeyK')) {
+      e.preventDefault();
+      $('#st-query').focus({preventScroll:true});
+      $('#st-query').select();
+    }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (key==='z' || e.code==='KeyZ') &&
+        !e.target.closest?.('input,select,textarea,[contenteditable]')) {
+      if (!undo.length) return;
+      e.preventDefault();
+      $('[data-do=undo]').click();
+    }
+  });
   function save() {
     clearTimeout(timer);
-    status.textContent = 'Сохраняем…';
+    editSequence++;
+    status.dataset.tone = 'busy';
+    status.textContent = 'Сохраняем черновик…';
     timer = setTimeout(flush, 200);
   }
   function flush() {
     timer = null;
+    const sequence = editSequence;
     const value = structuredClone({
       scenario, locks, versions, conversation, people, photos, chats, choices, description,
       messagesInProgress: [...messagesInProgress], fieldScopes: [...fieldScopes],
@@ -942,10 +1068,18 @@ function editor(data, key, saved) {
       try {
         await draft(key, 'put', value, stamp);
         stamp = value.stamp;
-        status.textContent = '✓ Черновик на устройстве';
+        persistedSequence = sequence;
+        if (editSequence === sequence && !launching) {
+          status.dataset.tone = 'saved';
+          status.textContent = 'Черновик сохранён';
+          status.title = 'На этом устройстве. Можно вернуться к списку миров.';
+          playMotion('saved',status,[{opacity:.65},{opacity:1}],135);
+        }
         return true;
       } catch (error) {
+        status.dataset.tone = 'bad';
         status.textContent = error?.message || 'Черновик не сохранён';
+        status.title = status.textContent;
         return false;
       }
     });
@@ -958,37 +1092,304 @@ function editor(data, key, saved) {
     const link = e.target.closest('a');
     if (link) {
       e.preventDefault();
+      const invalid = $('.st-fields :invalid');
+      if (invalid) { invalid.reportValidity(); return; }
       clearTimeout(timer);
       if (await flush()) location.href = link.href;
+      else status.focus({preventScroll:true});
     }
   });
   const picture = (x, n) =>
     photos[x.id]
       ? `<img class="avatar" style="--s:${n}px" alt="" src="${esc(photos[x.id])}">`
       : avatar(x.name, n);
-  function list() {
-    $('sup').textContent = people.length;
-    $('[data-do=undo]').disabled = !undo.length;
-    const rows = people.filter(x => !search || norm(
-      [x.name, jobLabel(x), cityName(x.city), options.district[x.district], x.id].join(' ')
-    ).includes(norm(search.replace(/^№\s*/, ''))));
-    const pages = Math.max(1, Math.ceil(rows.length / pageSize));
-    listPage = Math.max(0, Math.min(pages - 1, listPage));
-    const pager = $('.st-pager');
-    pager.hidden = pages <= 1;
-    pager.querySelector('span').textContent = (listPage + 1) + ' / ' + pages;
-    pager.querySelector('[data-do=page-prev]').disabled = listPage <= 0;
-    pager.querySelector('[data-do=page-next]').disabled = listPage + 1 >= pages;
-    $('.st-list').innerHTML = rows.slice(listPage * pageSize, (listPage + 1) * pageSize).map(
-      x => `<button data-pick="${x.id}" aria-pressed="${x === p}">${picture(x,40)}<span><b>${esc(x.name) || 'Без имени'}</b><small>${pending.has(x.id) ? '✦ Соавтор пишет…' : chats[x.id]?.at(-1)?.proposal ? '✦ Есть предложение' : esc(cityName(x.city)) + ' · ' + esc(jobLabel(x))}</small></span></button>`
-    ).join('') || '<p>Никого не нашли</p>';
+  const selected = new Set();
+  let cityFilter = '', selecting = false, focusPick = p?.id, roster = [];
+  const listBox = $('.st-list');
+  const quickStyle = query.get('motion') === 'sheet' ? 'sheet' : 'trace';
+  const animations = new Map();
+  let trace;
+  function playMotion(id, element, frames, ms, done) {
+    animations.get(id)?.cancel();
+    if (!canMove() || !element?.isConnected) { done?.(); return; }
+    const animation = element.animate(frames,{duration:ms,easing:'cubic-bezier(.18,.78,.24,1)'});
+    animation.id = id;
+    animations.set(id, animation);
+    animation.finished.then(()=>{
+      if (animations.get(id)!==animation) return;
+      animations.delete(id);
+      done?.();
+    },()=>{});
+    return animation;
   }
-  $('input[type=search]').oninput = (e) => {
-    search = e.target.value.trim().toLowerCase();
+  document.addEventListener('aiw:foyer-motion',()=>{
+    if (!root.isConnected || canMove()) return;
+    for (const animation of animations.values()) animation.cancel();
+    animations.clear();
+    trace?.remove(); trace = null;
+    switchChat(chatOpen);
+  });
+  function leadToDossier(from) {
+    trace?.remove();
+    trace = null;
+    if (!canMove()) return;
+    const title = $('.st-identity h1');
+    if (quickStyle==='sheet') {
+      playMotion('dossier', $('.st-head'), [{opacity:.79,transform:'translateY(5px)'},{opacity:1,transform:'none'}], 205);
+      playMotion('fields', $('.st-fields'), [{opacity:.82},{opacity:1}], 205);
+      return;
+    }
+    playMotion('dossier', title,[
+      {opacity:.65,transform:'translateX(-9px)'}, {opacity:1,transform:'none'},
+    ],235);
+    const face = $('.st-head [data-do=photo]');
+    cue('portrait', face, [
+      {boxShadow:'0 0 0 0 #aef4d800'}, {offset:.52,boxShadow:'0 0 0 4px #aef4d863'},
+      {boxShadow:'0 0 0 10px #aef4d800'},
+    ],360);
+    const target = face.getBoundingClientRect();
+    if (!from?.width || !target.width || target.left < from.right || innerWidth<800) return;
+    const x1=from.right-1, y1=Math.max(74,Math.min(innerHeight-16,from.top+from.height/2)), x2=target.left-5, y2=target.top+target.height/2;
+    const middle=(x1+x2)/2;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','st-trace');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`);
+    const path = document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',`M${x1} ${y1} C${middle} ${y1}, ${middle} ${y2}, ${x2} ${y2}`);
+    path.setAttribute('pathLength','1');
+    const glint = path.cloneNode(false);
+    glint.setAttribute('class','st-glint');
+    svg.append(path, glint);
+    root.append(svg);
+    trace=svg;
+    cue('glint', glint, [
+      {strokeDashoffset:'.09',opacity:0}, {opacity:1,offset:.26},
+      {strokeDashoffset:'-1',opacity:0},
+    ],340,{easing:'cubic-bezier(.32,0,.17,1)'});
+    playMotion('trace',path,[
+      {strokeDashoffset:'1',opacity:.12}, {strokeDashoffset:'0',opacity:.6,offset:.62},
+      {strokeDashoffset:'0',opacity:0},
+    ],360,()=>{svg.remove();if(trace===svg)trace=null;});
+  }
+
+
+  let chatOpen = false;
+  const switchChat = (open, takeFocus = false) => {
+    const previous = chatOpen;
+    if (previous && !open) cancelVoice();
+    chatOpen=open;
+    const room=$('.st-chat'),button=$('[data-do=chat]');
+    button?.setAttribute('aria-expanded',String(open));
+    room.inert=!open;
+    const closeNow=()=>{ if (!chatOpen) {root.classList.remove('talk');room.hidden=true;} };
+    if (open) {
+      room.hidden=false;
+      root.classList.add('talk');
+      if (takeFocus) ($('form textarea') || $('.st-chat [data-do=close]'))?.focus({preventScroll:true});
+      if (takeFocus && !previous) {
+        if (quickStyle==='sheet') playMotion('coauthor',room,[{opacity:.65,transform:'translateX(13px)'},{opacity:1,transform:'none'}],190);
+        else playMotion('coauthor',room,[{opacity:.91,clipPath:'inset(0 0 0 12px round 8px)'},{opacity:1,clipPath:'inset(0)'}],180);
+      } else if (!takeFocus) animations.get('coauthor')?.cancel();
+    } else {
+      animations.get('coauthor')?.cancel();
+      closeNow();
+      if (takeFocus) {
+        button?.focus({preventScroll:true});
+        if (previous) echo(button,'mint');
+      }
+    }
+  };
+  // At laptop widths chat floats above the editor. Keyboard navigation may
+  // return to an underlying control; reveal it without moving focus or
+  // discarding a pending message. The docked desktop pane stays open.
+  function revealEditorFocus() {
+    const focused = document.activeElement;
+    if (!chatOpen || !root.isConnected || !focused?.closest('.st-main,.st-sidebar,.st-bar')) return;
+    const room = $('.st-chat');
+    if (room.hidden || getComputedStyle(room).position !== 'absolute') return;
+    const overlay = room.getBoundingClientRect();
+    const field = focused.getBoundingClientRect();
+    if (field.right > overlay.left && field.left < overlay.right &&
+        field.bottom > overlay.top && field.top < overlay.bottom) switchChat(false);
+  }
+  root.addEventListener('focusin', revealEditorFocus);
+  window.addEventListener('resize', revealEditorFocus);
+  function rosterFocus(id, scroll = true) {
+    const el = listBox.querySelector(`[data-pick="${id}"]`);
+    if (!el) return false;
+    for (const b of listBox.querySelectorAll('[data-pick]')) b.tabIndex = b === el ? 0 : -1;
+    focusPick = id;
+    el.focus({ preventScroll:true });
+    if (scroll) el.scrollIntoView({ block:'nearest' });
+    return true;
+  }
+  function resetRoster() {
+    search = cityFilter = '';
+    $('#st-query').value = '';
+    listPage = 0;
+    focusPick = p?.id;
+  }
+  function refreshSelection() {
+    const count = selected.size;
+    $('.st-selection').hidden = !selecting;
+    $('[data-do=bulk-show]').setAttribute('aria-pressed', String(selecting));
+    $('[data-do=bulk-show]').textContent = selecting ? 'Готово' : 'Выбрать';
+    $('[data-do=bulk-edit]').disabled = count === 0;
+    $('[data-do=bulk-clear]').disabled = count === 0;
+    $('#st-chosen').textContent = 'Выбрано: ' + count;
+  }
+  function list() {
+    $('sup').textContent = people.length.toLocaleString('ru');
+    $('[data-do=undo]').disabled = !undo.length;
+    const counts = new Map();
+    for (const person of people) counts.set(person.city, (counts.get(person.city) || 0) + 1);
+    for (const id of selected) if (!people.some(x => x.id === id)) selected.delete(id);
+    if (cityFilter && !counts.has(cityFilter)) cityFilter = '';
+    const filter = $('#st-city');
+    const cityOptions = `<option value="">Все города · ${counts.size}</option>` + [...counts.keys()]
+      .sort((a,b)=>cityName(a).localeCompare(cityName(b),'ru'))
+      .map(c=>`<option value="${esc(c)}">${esc(cityName(c))} · ${counts.get(c)}</option>`)
+      .join('');
+    if (filter.dataset.cityOptions !== cityOptions) {
+      filter.innerHTML = cityOptions;
+      filter.dataset.cityOptions = cityOptions;
+    }
+    if (filter.value !== cityFilter) filter.value = cityFilter;
+    const byNumber = /^(?:№\s*)?(\d+)$/.exec(search);
+    const query = norm(search);
+    roster = people.filter(x => (!cityFilter || x.city === cityFilter) &&
+      (!query || (byNumber ? x.id === Number(byNumber[1]) : norm(
+        [x.name, jobLabel(x), cityName(x.city), options.district[x.district], x.id].join(' ')
+      ).includes(query))));
+    const pages = Math.max(1, Math.ceil(roster.length / pageSize));
+    listPage = Math.max(0, Math.min(pages-1, listPage));
+    const visible = roster.slice(listPage * pageSize, (listPage+1) * pageSize);
+    const focused = document.activeElement?.dataset?.pick;
+    let tabbed = visible.find(x => x.id === focusPick)?.id || visible.find(x => x === p)?.id || visible[0]?.id;
+    const beforeY = listBox.scrollTop;
+    $('#st-query').disabled = filter.disabled = $('[data-do=bulk-show]').disabled = !people.length;
+    if (!people.length && selecting) selecting = false;
+    listBox.innerHTML = visible.map(x => {
+      const proposal = pending.has(x.id) ? 'Соавтор пишет' : chats[x.id]?.at(-1)?.proposal ? 'Есть предложение' : '';
+      return `<article class="st-person${x===p?' is-current':''}">
+        <button data-pick="${x.id}" tabindex="${x.id===tabbed?0:-1}" aria-pressed="${x===p}" title="Досье № ${x.id}">${picture(x,36)}
+          <span><b>${esc(x.name) || 'Без имени'}</b><small>${esc(cityName(x.city))} · ${esc(jobLabel(x))}</small></span>
+          ${proposal ? `<i class="signal" title="${proposal}" aria-label="${proposal}">✦</i>` : ''}</button>
+        ${selecting?`<label class="st-cbx"><input type="checkbox" data-bulk="${x.id}" aria-label="Выбрать: ${esc(x.name)}, № ${x.id}" ${selected.has(x.id)?'checked':''}></label>`:''}
+        </article>`;
+    }).join('') || (!people.length ? '' : `<div class="st-no-results"><b>Никого не нашли</b><p>Попробуйте часть имени или отключите фильтр.</p>${btn('search-reset','Очистить поиск')}</div>`);
+    listBox.scrollTop = beforeY;
+    const shown = visible.length ? (listPage * pageSize + 1)+'–'+(listPage * pageSize + visible.length)+' из '+roster.length : '0 из '+people.length;
+    $('.st-pager span').textContent = shown;
+    $('[data-do=page-prev]').disabled = listPage === 0;
+    $('[data-do=page-next]').disabled = listPage + 1 >= pages;
+    $('[data-do=search-reset-top]').hidden = !search && !cityFilter;
+    $('.st-out-of-filter').hidden = !p || roster.includes(p);
+    refreshSelection();
+    if (focused && visible.some(x=>x.id===Number(focused))) rosterFocus(Number(focused), false);
+  }
+  $('#st-query').oninput = e => {
+    search = e.target.value.trim();
     listPage = 0;
     list();
-    $('.st-list').scrollTop = 0;
+    listBox.scrollTop = 0;
   };
+  $('#st-query').onkeydown = e => {
+    if (e.key !== 'ArrowDown' || !listBox.querySelector('[data-pick]')) return;
+    e.preventDefault();
+    rosterFocus(Number(listBox.querySelector('[data-pick]').dataset.pick));
+  };
+  function arriveAtRoster() {
+    if (!canMove()) return;
+    // Keyboard paging can land at either end of a scrolled page. offsetTop
+    // belongs to the surrounding layout, not this scrollport.
+    const box = listBox.getBoundingClientRect();
+    const visible = [...listBox.querySelectorAll('.st-person')].filter(row => {
+      const r = row.getBoundingClientRect();
+      return r.bottom > box.top && r.top < box.bottom;
+    });
+    const here = visible.findIndex(row => row.contains(document.activeElement));
+    if (here > 0) {
+      const anchor = visible[here].offsetTop;
+      visible.sort((a,b) => Math.abs(a.offsetTop-anchor) - Math.abs(b.offsetTop-anchor));
+    }
+    reveal('roster', visible.slice(0,5));
+  }
+  $('#st-city').onchange = e => {
+    cityFilter = e.target.value;
+    listPage = 0;
+    list();
+    listBox.scrollTop = 0;
+    arriveAtRoster();
+  };
+  listBox.addEventListener('change', e=>{
+    const id = Number(e.target.dataset.bulk);
+    if (!id) return;
+    e.target.checked ? selected.add(id) : selected.delete(id);
+    refreshSelection();
+    cue('count', $('#st-chosen'), [{opacity:.52}, {opacity:1}], 155);
+  });
+  listBox.addEventListener('keydown', e=>{
+    if (!e.target.dataset.pick || !['ArrowUp','ArrowDown','Home','End','PageDown','PageUp'].includes(e.key)) return;
+    e.preventDefault();
+    const i = roster.findIndex(x=>x.id===Number(e.target.dataset.pick));
+    const jump = {ArrowUp:i-1,ArrowDown:i+1,Home:0,End:roster.length-1,PageDown:i+pageSize,PageUp:i-pageSize};
+    const newIndex = Math.max(0,Math.min(roster.length-1,jump[e.key]));
+    focusPick = roster[newIndex]?.id;
+    const nextPage = Math.floor(newIndex / pageSize);
+    const moved = listPage !== nextPage;
+    if (moved) { listPage = nextPage; list(); }
+    rosterFocus(focusPick);
+    if (moved) arriveAtRoster();
+  });
+  function editSelection() {
+    if (!selected.size) return;
+    if ($('.st-fields :invalid')) return $('.st-fields :invalid').reportValidity();
+    const ids = [...selected], targets = people.filter(x=>selected.has(x.id));
+    if (ids.some(id => pending.has(id))) return inform('Соавтор работает над одним из выбранных досье. Дождитесь ответа или снимите его отметку.');
+    const n = targets.length;
+    const pick = (id, label, values) => `<label for="${id}">${label}<select id="${id}"><option value="">Не менять</option>${Object.entries(values)
+      .map(([value,text])=>`<option value="${esc(value)}">${esc(text)}</option>`).join('')}</select></label>`;
+    modal('Изменить выбранные досье', `<p><b>${n}</b> · ${targets.slice(0,4).map(x=>esc(x.name)).join(', ')}${n>4?' и ещё '+(n-4):''}</p>
+      <div class="st-bulk-fields">
+      ${pick('st-bulk-city','Город',options.city)}
+      <label for="st-bulk-district">Район<select id="st-bulk-district" disabled><option value="">Сначала выберите город</option></select></label>
+      ${pick('st-bulk-lifestyle','Уровень расходов',options.lifestyle)}</div>
+      <p class="st-bulk-note">Правка действует только на выбранные карточки в черновике. Связи, деньги и гражданство останутся прежними. Можно отменить всю правку одной командой.</p>
+      <div class="st-bulk-actions">${command('exit','Отмена')} ${command('apply-selection','Применить к '+n,'gold')}</div>`, (action)=>{
+        if (action !== 'apply-selection') return;
+        if (ids.some(id => !byId(id) || pending.has(id))) throw Error('Состав изменился. Откройте правку снова.');
+        const city = q('#st-bulk-city').value, district = q('#st-bulk-district').value;
+        const lifestyle = q('#st-bulk-lifestyle').value;
+        if (!city && !lifestyle) return;
+        if (city && !data.cities[city]?.includes(district)) throw Error('Проверьте район выбранного города.');
+        if (targets.every(x=>(!city || x.city===city && x.district===district) && (!lifestyle || x.lifestyle===lifestyle))) {
+          return panel.close();
+        }
+        checkpoint();
+        for (const x of targets) {
+          if (city) { x.city=city; x.district=district; }
+          if (lifestyle) x.lifestyle=lifestyle;
+        }
+        done();
+        $('[data-do=bulk-edit]').focus({preventScroll:true});
+      });
+    const submit = q('[data-tool=apply-selection]');
+    const update = () => { submit.disabled = !q('#st-bulk-city').value && !q('#st-bulk-lifestyle').value; };
+    q('#st-bulk-city').onchange = e=>{
+      const districts = data.cities[e.target.value];
+      const el = q('#st-bulk-district');
+      el.disabled = !districts;
+      el.innerHTML = districts ? districts.map(value=>`<option value="${esc(value)}">${esc(options.district[value])}</option>`).join('')
+        : '<option value="">Сначала выберите город</option>';
+      update();
+    };
+    q('#st-bulk-lifestyle').onchange = update;
+    update();
+    panel.querySelector('.st-bulk-actions [data-tool=exit]').focus();
+  }
+
   function remember() {
     undo.push({ person: structuredClone(p), photo: photos[p.id], index: people.indexOf(p) });
     if (undo.length > 50) undo.shift();
@@ -1001,7 +1402,7 @@ function editor(data, key, saved) {
     let input,
       wide = false;
     if (k === 'profession') {
-      input = `<input ${attr} list="studio-professions" maxlength="120" value="${esc(v ?? '')}" placeholder="Впишите любую профессию"><datalist id="studio-professions">${Object.keys(jobs).map(id => `<option value="${esc(id)}">${esc(profName(id))}</option>`).join('')}</datalist><small>Можно оставить пустым или придумать своё название.</small>`;
+      input = `<input ${attr} list="studio-professions" maxlength="120" value="${esc(v ? jobLabel(p) : '')}" placeholder="Впишите любую профессию"><datalist id="studio-professions">${Object.keys(jobs).map(id => `<option value="${esc(profName(id))}"></option>`).join('')}</datalist><small>Можно оставить пустым или придумать своё название.</small>`;
     } else if (k === 'occupation') {
       const choices = (which, labels, text) => `<select data-work="${which}" aria-label="${text}">${Object.entries(labels).map(([id, name]) => `<option value="${esc(id)}" ${id === v[which] ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select>`;
       input = choices('field', workLabels, 'Рабочий навык') + choices('schedule', schedules, 'График работы')
@@ -1025,7 +1426,7 @@ function editor(data, key, saved) {
       );
       input = `<textarea ${attr} rows="${k === 'portrait.biography' ? 6 : 3}">${esc(array ? v.join('\n') : v)}</textarea>`;
     }
-    return `<label class="${wide ? 'wide' : ''}"> <span class="st-caption">${esc(title(k))}${array ? ' · по строке на пункт' : ''}${canChat ? `<button type="button" data-lock="${esc(k)}" title="Защитить от правок ИИ" aria-pressed="${!!locked(p.id, k)}">${locked(p.id, k) ? '◆' : '◇'}</button><button type="button" data-do="ask" data-path="${esc(k)}" data-field="${esc(title(k))}" title="Обсудить с ИИ" aria-label="Обсудить с ИИ поле ${esc(title(k))}">✦</button>` : ''}${k.startsWith('languages.') ? `<button type="button" data-do="removeLanguage" data-lang="${esc(k.slice(10))}" title="Убрать язык">×</button>` : ''}</span>${input}</label>`;
+    return `<label class="${wide ? 'wide' : ''}"> <span class="st-caption">${esc(title(k))}${array ? ' · по строке на пункт' : ''}${canChat ? `<button type="button" data-lock="${esc(k)}" title="Защитить от правок ИИ" aria-pressed="${!!locked(p.id, k)}">${locked(p.id, k) ? '◆' : '◇'}</button><button type="button" data-do="ask" data-path="${esc(k)}" data-field="${esc(title(k))}" title="Обсудить с ИИ" aria-label="Обсудить с ИИ поле ${esc(title(k))}">✦</button>` : ''}${k.startsWith('languages.') ? `<button type="button" data-do="removeLanguage" data-lang="${esc(k.slice(10))}" title="Убрать язык">×</button>` : ''}</span>${input}${typeof v==='number'||k==='name'?'<small class="st-invalid-message" aria-live="polite" hidden></small>':''}</label>`;
   }
   function render() {
     cancelVoice();
@@ -1034,8 +1435,9 @@ function editor(data, key, saved) {
     if (!p) {
       list();
       root.classList.remove('detail', 'talk');
-      $('.st-main').innerHTML = '<p>Добавьте первого жителя города.</p>';
+      $('.st-main').innerHTML = `<div class="st-empty-cast"><span>ПЕРВЫЙ ДЕНЬ</span><h1>Состав пока пуст</h1><p>Добавьте первого жителя. После этого сможете заполнить досье и подтвердить состав.</p><div>${btn('add','＋ Вручную','gold')}${btn('random','Случайный по правилам')}${undo.length?btn('undo','↶ Вернуть последнего'):''}</div></div>`;
       $('.st-chat').innerHTML = '';
+      $('.st-chat').hidden = true;
       return;
     }
     list();
@@ -1053,29 +1455,57 @@ function editor(data, key, saved) {
     ].includes(art)
       ? 'city-' + art
       : 'title';
-    root.style.setProperty('--sky', 'url("art/' + image + '.jpg")');
-    $('.st-main').innerHTML =
-      `<div class="st-head"><div class="st-row">${btn('back', '‹ Список', 'mobile')}<button data-do="photo" title="Загрузить фото">${picture(p, 76)}<small>Фото ＋</small></button><input type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="st-identity"><strong>ДОСЬЕ　 /　 № ${String(p.id).padStart(3, '0')}</strong><h1></h1><small></small></div>${btn('chat', '✦ Соавтор', 'ai')}</div>
- <div class="st-row tools">${btn('card', 'Досье')}${admit ? '' : btn('network', 'Связи и бизнес') + btn('director', '✦ Режиссёр', 'ai')}${data.sandbase_ready ? btn('writer', '✦ Тексты', 'ai') : ''}${photos[p.id] ? btn('clear', 'Убрать фото') : ''}${btn('copy', 'Дублировать')}${btn('delete', 'Удалить', 'danger')}</div></div>
- <div class="st-tabs">${Object.keys(groups)
-   .map((t) => btn(t, t, t === tab ? 'active' : ''))
-   .join('')}</div>
- <div class="st-fields">${(groups[tab] || groups.Профиль).map(field).join('')}${
-   tab === 'Языки'
-     ? `<label>Добавить язык<select id="lang"><option value="">Выберите язык</option>${LANGS.filter(
-         ([c]) => !(c in p.languages),
-       )
-         .map(([c, n]) => `<option value="${c}">${n}</option>`)
-         .join('')}</select></label>`
-     : ''
- }</div>`;
+    const sky = 'url("art/' + image + '.jpg")';
+    const prior = root.style.getPropertyValue('--sky');
+    const previous = prior && prior !== sky && canMove() && $('.st-head')
+      ? getComputedStyle($('.st-head')).backgroundImage : '';
+    root.style.setProperty('--sky', sky);
+    const opened = chatOpen;
+    const tabs = Object.keys(groups);
+    const index = Math.max(0, tabs.indexOf(tab));
+    const formFields = groups[tab] || groups.Профиль;
+    const mainFields = tab === 'Профиль' ? formFields.filter(k=>!k.startsWith('portrait.') && k!=='real') : formFields;
+    const noteFields = tab === 'Профиль' ? formFields.filter(k=>k.startsWith('portrait.')||k==='real') : [];
+    const mini = `<button type="button" data-do="chat" class="st-ai" aria-controls="st-coauthor" aria-expanded="${opened}"><span aria-hidden="true">✦</span> Соавтор${last()?.proposal ? ' · Правка' : ''}</button>`;
+    $('.st-main').innerHTML = `<div class="st-head">
+      <div class="st-row st-person-main">${btn('back','‹ Список','mobile')}
+        <button type="button" data-do="photo" title="Загрузить фото" aria-label="Загрузить фото">${picture(p,72)}<small aria-hidden="true">＋</small></button>
+        <input type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <div class="st-identity"><strong>ДОСЬЕ / № ${String(p.id).padStart(3,'0')}</strong><h1></h1><small></small></div>
+      </div>
+      <div class="st-row tools"><div>${btn('card','Читать досье')}${admit?'':btn('network','Связи и бизнес')}</div>
+      <div>${mini}${admit?'':btn('director','Режиссёр','st-director')}
+        <details class="st-more"><summary aria-label="Ещё действия с жителем">Ещё</summary><div>
+          ${btn('copy','Дублировать') }${photos[p.id]?btn('clear','Убрать фото'):''}${btn('delete','Удалить из состава','danger')}
+        </div></details>
+      </div></div>
+    </div>
+    <div class="st-tabs" aria-label="Разделы досье" role="tablist">${tabs.map((t,i)=>`<button type="button" id="st-tab-${i}" role="tab" aria-selected="${t===tab}" aria-controls="st-fields" data-do="${t}" tabindex="${t===tab?0:-1}" class="${t===tab?'active':''}">${t}</button>`).join('')}</div>
+    <div class="st-fields${noteFields.length ? ' st-profile' : ''}" id="st-fields" role="tabpanel" aria-labelledby="st-tab-${index}">
+      ${noteFields.length ? '<section class="st-facts">' : ''}
+      <div class="st-field-intro"><span>${String(index+1).padStart(2,'0')} / ${String(tabs.length).padStart(2,'0')}</span><h2>${tab==='Профиль'?'Основные данные':esc(tab)}</h2>
+      ${tab==='Профиль'?'<small>Имя, работа и место, где начнётся история.</small>':''}</div>
+      ${mainFields.map(field).join('')}
+      ${noteFields.length ? `
+        <button type="button" class="st-compass" data-do="Цели и тайны">
+          <span>Мечта</span><b>${esc(p.portrait.goals.long_term[0]) || 'Добавить цель'}</b>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4 12h16M14 6l6 6-6 6"/>
+          </svg>
+        </button></section><section class="st-notes">
+        <div class="st-field-intro"><h2>История героя</h2><small>Биография и внутренний голос.</small></div>
+        ${noteFields.map(field).join('')}</section>`:''}
+      ${tab==='Языки'?`<label>Добавить язык<select id="lang"><option value="">Выберите язык</option>${LANGS.filter(([c])=>!(c in p.languages)).map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label>`:''}
+    </div>`;
     identity();
+    if (previous) dissolve($('.st-head'),previous,'st-last-sky');
     if (!$('.active')) {
       tab = 'Профиль';
       return render();
     }
     $('.active').scrollIntoView({ block: 'nearest', inline: 'nearest' });
     chat();
+    switchChat(opened);
   }
   function glimpse() {
     const bars = Object.entries(p.traits)
@@ -1088,9 +1518,14 @@ function editor(data, key, saved) {
  <button data-do="Цели и тайны" class="st-glance"><strong>МЕЧТА</strong><p>${esc(p.portrait.goals.long_term[0]) || 'Добавить цель　＋'}</p></button>`;
   }
   function identity() {
-    $('.st-identity h1').textContent = p.name || 'Без имени';
-    $('.st-identity small').textContent =
-      jobLabel(p) + '　·　' + cityName(p.city) + ' / ' + options.district[p.district];
+    const heading = $('.st-identity h1');
+    heading.tabIndex = -1;
+    heading.textContent = p.name || 'Без имени';
+    heading.title = heading.textContent;
+    $('.st-identity small').textContent = [
+      jobLabel(p),
+      [cityName(p.city), options.district[p.district]].filter(Boolean).join(' / '),
+    ].filter(Boolean).join('　·　');
   }
   let editing;
   root.onfocusout = () => (editing = null);
@@ -1101,8 +1536,8 @@ function editor(data, key, saved) {
       const job = Object.keys(jobs).find(id => profName(id).toLowerCase() === text.toLowerCase());
       const v = job || text || null;
       if (!catalogue(v) && !validTitle(v)) {
-        el.value = p.profession ?? '';
-        alert('Название профессии должно содержать от 2 до 120 знаков, без управляющих символов.');
+        el.value = p.profession ? jobLabel(p) : '';
+        inform('Название профессии должно содержать от 2 до 120 знаков, без управляющих символов.');
         return;
       }
       remember();
@@ -1124,6 +1559,21 @@ function editor(data, key, saved) {
       k = el.dataset.k;
     if (el.matches('form textarea')) { messagesInProgress.set(p.id, el.value); save(); }
     if (!k || k === 'profession') return;
+    const label = el.closest('label');
+    const hint = label?.querySelector('.st-invalid-message');
+    if (hint && el.type!=='range') {
+      const invalid = !el.validity.valid;
+      if (invalid) {
+        el.setAttribute('aria-invalid','true');
+        hint.hidden=false;
+        hint.textContent = k==='name' ? 'Введите имя.' : el.validity.stepMismatch ? 'Введите целое число.'
+          : el.min!=='' && el.max!=='' ? 'Допустимо: от '+el.min+' до '+el.max+'.' : 'Проверьте значение.';
+      } else {
+        el.removeAttribute('aria-invalid');
+        hint.textContent='';
+        hint.hidden=true;
+      }
+    }
     if (!el.validity.valid) return;
     if (editing !== el) {
       remember();
@@ -1185,7 +1635,7 @@ function editor(data, key, saved) {
       render();
       save();
     } catch {
-      alert('Выберите изображение JPEG, PNG или WebP');
+      inform('Выберите изображение JPEG, PNG или WebP');
     }
   };
 
@@ -1209,10 +1659,10 @@ function editor(data, key, saved) {
     const room = $('.st-chat');
     const existing = messagesInProgress.get(p.id) || '';
     room.dataset.for = p.id;
-    room.innerHTML = `<div class="st-row"><h2>✦　Соавтор</h2>${btn('close', 'Закрыть', 'mobile')}</div>
- <small>${esc(p.name)} · ${esc(editorName())}</small>
+    room.innerHTML = `<div class="st-row"><h2>✦　Соавтор</h2>${btn('close', 'Закрыть', 'st-chat-close')}</div>
+ <small class="st-chat-person">${esc(p.name)} · ${esc(editorName())}</small>
  ${canChat ? modelPicker('edit') : ''}
- <div class="st-log" aria-live="polite">${!canChat ? `<div class="st-summary">${glimpse()}</div><details><summary>Как включить чат с ИИ?</summary><p>Включите модели и сохраните ключ в настройках. Затем снова откройте этот мир. Черновик останется в этом браузере.</p><a href="/menu/#settings">Настройки моделей →</a><p></p></details>` : !history().length ? `<p>Можно обсудить идею или сразу попросить правку. Перед отправкой учтите, что модель получит досье без фото, связи героя и последние сообщения.</p>${btn('idea', 'Какие противоречия есть в характере?')}${btn('story', 'Добавь поворотный момент из детства')}${btn('full', 'Заполни пустые поля досье')}` : ''}
+ <div class="st-log" aria-live="polite">${!canChat ? `<p class="st-chat-note">Чат пока недоступен. Все поля досье можно изменить вручную.</p><details><summary>Как включить чат с ИИ?</summary><p>Включите модели и сохраните ключ в настройках. Затем снова откройте этот мир. Черновик останется в этом браузере.</p><a href="/menu/#settings">Настройки моделей →</a><p></p></details><div class="st-summary">${glimpse()}</div>` : !history().length ? `<p>Можно обсудить идею или сразу попросить правку. Перед отправкой учтите, что модель получит досье без фото, связи героя и последние сообщения.</p>${btn('idea', 'Какие противоречия есть в характере?')}${btn('story', 'Добавь поворотный момент из детства')}${btn('full', 'Заполни пустые поля досье')}` : ''}
  ${history()
    .map(
      (m) =>
@@ -1316,18 +1766,36 @@ function editor(data, key, saved) {
     }
   };
   root.onkeydown = (e) => {
-    if (e.key === 'Escape') { cancelVoice(); root.classList.remove('talk'); }
+    if (e.key==='Escape' && $('.st-more[open]')) {
+      const more = $('.st-more[open]');
+      more.open = false;
+      more.querySelector('summary').focus();
+      e.stopPropagation();
+      return;
+    }
+    if (e.key === 'Escape' && chatOpen) {
+      e.stopPropagation();
+      switchChat(false,true);
+      return;
+    }
     if (e.target.matches('form textarea') && e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       e.target.form.requestSubmit();
+    }
+    if (e.target.matches('[role=tab]') && ['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {
+      e.preventDefault();
+      const items = [...$('.st-tabs').children], index = items.indexOf(e.target);
+      const target = {ArrowLeft:(index+items.length-1)%items.length,ArrowRight:(index+1)%items.length,Home:0,End:items.length-1}[e.key];
+      items[target].focus();
     }
   };
   function select(x) {
     p = x;
     tab = 'Профиль';
+    focusPick = x?.id;
     root.classList.add('detail');
-    root.classList.remove('talk');
     render();
+    save();
   }
   function blank() {
     const x = structuredClone(data.template);
@@ -1358,7 +1826,7 @@ function editor(data, key, saved) {
     return x;
   }
   function createDraft(random = false) {
-    if (people.length >= cap) return alert('Достигнут предел: ' + cap);
+    if (people.length >= cap) return inform('Достигнут предел: ' + cap);
     let proposed = null, message = description, note = '', history = [], calls = '';
     const number = next;
     const view = () => {
@@ -1390,9 +1858,7 @@ function editor(data, key, saved) {
         undo.push({ added: x.id, previous: p?.id });
         if (undo.length > 50) undo.shift();
         people.unshift(x);
-        listPage = 0;
-        search = '';
-        $('input[type=search]').value = '';
+        resetRoster();
         select(x);
         return done();
       }
@@ -1468,7 +1934,7 @@ function editor(data, key, saved) {
   }
 
   function add(copy) {
-    if (people.length >= cap) return alert('Достигнут предел: ' + cap);
+    if (people.length >= cap) return inform('Достигнут предел: ' + cap);
     const x = structuredClone(copy ? p : data.template);
     x.id = next++;
     if (copy) {
@@ -1478,14 +1944,14 @@ function editor(data, key, saved) {
     undo.push({ added: x.id, previous: p?.id });
     if (undo.length > 50) undo.shift();
     people.unshift(x);
-    listPage = 0;
-    search = '';
-    $('input[type=search]').value = '';
+    resetRoster();
     select(x);
     save();
     $('[data-k=name]').select();
   }
   root.onclick = async (e) => {
+    const more = $('.st-more[open]');
+    if (more && !more.contains(e.target)) more.open=false;
     const b = e.target.closest('button');
     if (!b) return;
     const a = b.dataset.do;
@@ -1501,11 +1967,34 @@ function editor(data, key, saved) {
       save();
       return chat();
     }
+    if (['search-reset','search-reset-top'].includes(a)) {
+      resetRoster();
+      if (p) listPage = Math.floor(Math.max(0, people.indexOf(p)) / pageSize);
+      list();
+      listBox.scrollTop = 0;
+      listBox.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+      $('#st-query').focus();
+      return;
+    }
+    if (a === 'bulk-show') {
+      selecting = !selecting;
+      if (!selecting) selected.clear();
+      list();
+      return;
+    }
+    if (a === 'bulk-edit') return editSelection();
+    if (a === 'bulk-clear') {
+      selected.clear();
+      list();
+      $('[data-do=bulk-show]').focus();
+      return;
+    }
     if (a === 'create' || a === 'random') return createDraft(a === 'random');
     if (a === 'page-prev' || a === 'page-next') {
       listPage += a === 'page-next' ? 1 : -1;
       list();
       $('.st-list').scrollTop = 0;
+      arriveAtRoster();
       return;
     }
     if (a === 'network') return network();
@@ -1539,22 +2028,16 @@ function editor(data, key, saved) {
         '». ';
       messagesInProgress.set(p.id, input.value);
       save();
-      if (innerWidth <= 1150) root.classList.add('talk');
+      switchChat(true);
       input.focus();
       return;
     }
     if (a === 'chat') {
-      if (innerWidth <= 1150) root.classList.add('talk');
-      if (!canChat) {
-        $('details').open = true;
-        $('details').scrollIntoView({ block: 'nearest' });
-      }
-      $('form textarea')?.focus();
+      switchChat(!chatOpen,true);
       return;
     }
     if (a === 'close') {
-      cancelVoice();
-      root.classList.remove('talk');
+      switchChat(false,true);
       return;
     }
     if (['story', 'full', 'idea'].includes(a)) {
@@ -1573,7 +2056,13 @@ function editor(data, key, saved) {
       return;
     }
     if (b.dataset.pick) {
+      const from = b.getBoundingClientRect();
+      const changed = p?.id !== +b.dataset.pick;
       select(people.find((x) => x.id === +b.dataset.pick));
+      if (changed) leadToDossier(from);
+      const button = listBox.querySelector('[data-pick="'+focusPick+'"]');
+      if (button?.offsetWidth) rosterFocus(focusPick,false);
+      else $('.st-identity h1')?.focus();
       return;
     }
     if (a === 'add' || a === 'copy') {
@@ -1582,8 +2071,9 @@ function editor(data, key, saved) {
     }
     if (a === 'start') {
       cancelVoice();
+      if (launching) return;
       const problems = audit(people, liveScene());
-      if (problems.length) return alert(problems.join('\n'));
+      if (problems.length) return inform(problems.join('\n'));
       const invalid = people.find((x) => !x.name.trim());
       if (invalid) {
         select(invalid);
@@ -1591,30 +2081,53 @@ function editor(data, key, saved) {
         return;
       }
       if (pending.size) {
-        alert('Дождитесь ответа соавтора.');
+        inform('Дождитесь ответа соавтора.');
         return;
       }
       const outstanding = people.some((x) => chats[x.id]?.at(-1)?.proposal);
-      if (
-        !confirm(
-          (outstanding ? 'Есть предложения ИИ, которые не будут применены. ' : '') +
-            (admit ? 'Добавить новых жителей? Их число: ' + people.length + '. Остальная история не изменится.'
-              : 'Начать игру? Жителей в мире — ' + people.length + '. Начальный состав будет зафиксирован.'),
-        )
-      )
-        return;
+      const pendingRevision = editSequence;
+      const confirmed = await decide({
+        title: data.name || 'Мой мир',
+        message:(outstanding ? 'Есть предложения ИИ, которые не будут применены. ' : '') +
+          (admit ? 'Добавить новых жителей? Остальная история не изменится.'
+            : 'Начать игру? Начальный состав будет зафиксирован.'),
+        approve: admit ? 'Добавить в мир' : 'Войти в мир →',
+        preview: { people:people.length, cities:new Set(people.map(x => x.city)).size },
+        returnTo:b,
+      });
+      if (!confirmed || launching || !b.isConnected) return;
+      if (editSequence !== pendingRevision || pending.size)
+        return inform('Состав изменился. Проверьте досье и подтвердите ещё раз.');
+      launching = true;
+      b.disabled = true;
+      $('.st-start-error').hidden=true;
       clearTimeout(timer);
       root.inert = true;
-      status.textContent = 'Подготовка мира…';
+      root.setAttribute('aria-busy','true');
+      status.dataset.tone = 'busy';
+      status.textContent = 'Подтверждаем состав…';
+      let transfer;
       try {
+        if (!admit) transfer = beginLaunch({worldId,name:data.name,date:data.date,people,person:p,visual:query.get('launch')});
         if (!await flush()) throw Error(status.textContent);
+        transfer?.step('Подтверждаем состав');
         await api('start', { revision, people, photos, scenario: liveScene(), admit });
         await draft(key, 'delete').catch(() => {});
+        transfer?.commit();
         location.replace('/');
       } catch (err) {
-        root.inert = false;
-        alert(err.message);
-        save();
+        transfer?.dismiss();
+        launching=false;
+        b.disabled=false;
+        root.inert=false;
+        root.removeAttribute('aria-busy');
+        status.dataset.tone='bad';
+        status.textContent='Запуск не подтверждён';
+        const message=$('.st-start-error');
+        message.textContent=err.message||'Не удалось подтвердить состав.';
+        message.hidden=false;
+        b.focus({preventScroll:true});
+        echo(b,'coral');
       }
       return;
     }
@@ -1635,7 +2148,12 @@ function editor(data, key, saved) {
         else delete photos[p.id];
       }
     } else if (a === 'delete') {
-      if (!confirm('Удалить «' + p.name + '» из состава?')) return;
+      const target = p;
+      const confirmed = await decide({
+        title:'Убрать из состава?', message:'Удалить «' + p.name + '» из состава?',
+        approve:'Удалить', danger:true, returnTo:$('.st-more summary'),
+      });
+      if (!confirmed || target !== p) return;
       remember();
       const i = people.indexOf(p);
       people.splice(i, 1);
@@ -1652,7 +2170,7 @@ function editor(data, key, saved) {
           !data.cities[proposed.city ?? p.city].includes(proposed.district ?? p.district) ||
           m.proposal.some(({ k, old }) => locked(p.id, k) || !same(read(p, k), old))
         ) {
-          alert('Эти поля уже изменены вручную. Отправьте уточнение для обновления предложения.');
+          inform('Эти поля уже изменены вручную. Отправьте уточнение для обновления предложения.');
           return;
         }
         remember();
@@ -1660,19 +2178,36 @@ function editor(data, key, saved) {
         if (Object.hasOwn(proposed, 'portrait.appearance.attractiveness')) p.body.appearance = p.portrait.appearance.attractiveness;
         tab = Object.keys(sections(p)).find((t) => sections(p)[t].includes(m.proposal[0].k));
       }
-      if (a === 'apply') root.classList.remove('talk');
+      if (a === 'apply') switchChat(false);
       m.result = a === 'apply' ? 'Применено' : 'Отклонено';
       delete m.proposal;
     } else if (Object.hasOwn(sections(p), a)) {
+      const changed = tab !== a;
+      const from = changed && marker($('.st-tabs [aria-selected=true]'));
       tab = a;
-      root.classList.remove('talk');
+      const fromTab = b.matches('[role=tab],.st-compass');
       render();
+      const target = $('.st-tabs [aria-selected=true]');
+      if (fromTab) target?.focus({preventScroll:true});
+      if (changed) {
+        slide('chapter',from,target);
+        cue('fields',$('.st-fields'),[{opacity:.73},{opacity:1}],225);
+        cue('field-heading',$('.st-field-intro'),[
+          {transform:'translateX(7px)'}, {transform:'none'},
+        ],245);
+      }
       return;
     } else return;
     render();
     save();
+    if (a==='undo') playMotion('undo',$('.st-fields')||$('.st-empty-cast'),[{outline:'2px solid #ffd19785',outlineOffset:'-2px'},{outline:'2px solid transparent',outlineOffset:'-2px'}],230);
   };
   if (p) listPage = Math.floor(people.indexOf(p) / pageSize);
   render();
   $('.st-list [aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
+  // The skyline is the bridge from world creation to the selected dossier.
+  // Keep the search field, toolbar, buttons and focus anchors stationary.
+  reveal('cast', [$('.st-roster-title'),$('.st-identity'),$('.st-tabs'),$('.st-field-intro')]);
+  arriveAtRoster();
+  cue('studio-light',$('.st-head'),[{opacity:.6},{opacity:1}],395);
 }

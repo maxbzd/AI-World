@@ -1,3 +1,4 @@
+import { cityPlate } from './city-plate.js';
 import { initiatives, rememberIdeas, restoreIdeas } from './resident-initiatives.js';
 import { turnPanel, bindTurn } from './turn.js';
 import { society, societyFilters } from './resident-society.js';
@@ -6,6 +7,7 @@ import { intentRu, thoughtRu } from '../core/intent-ru.js';
 import { ls, esc, nf, nd, pct, uah, uahc, usd, compact, plural, count, clamp, shortDate, ruDate, signed } from '../core/util.js';
 import { api, errText } from '../core/api.js';
 import { R, resident, gender, isFemale } from '../core/store.js';
+import { lifeTerms } from './resident-terms.js';
 import { setPhoto, removePhoto, hasPhoto } from '../core/photos.js';
 import { cityName, distName, countryName, profName, profOf, archName, archRu, archColor, LIFESTYLE, TIER, possName, BODY, TRAITS, langName, avatar } from '../core/dict.js';
 import { radar, stackbar, legend, PALETTE } from '../charts/svg.js';
@@ -87,7 +89,7 @@ function projects(d) {
     const person = p.team.find(id => id !== d.id);
     const authors = p.team.map((id,i) => meter(esc(name(id)), p.effort[i], 120, i ? '#74ccba':'#efa941', x => x + ' / 120 мин')).join('');
     const notes = p.entries.map(e => `<div class="draft-entry"><small>${esc(name(e.author))} · ${esc(e.date)} · ${e.minutes} мин</small>${para(e.text)}</div>`).join('');
-    return `<article>
+    return `<article data-scene-project="${esc(p.id)}" tabindex="-1">
       <div><b>${esc(p.title)}</b><span>${labels[p.status]}</span></div>
       <small>${esc(p.updated)} · <button class="btn sm" data-r="${person}">${esc(name(person))} →</button></small>
       ${para(p.brief)}
@@ -123,7 +125,7 @@ function agenda(d) {
     const person = d.relations?.find(x => x.id === p.to);
     const status = p.date < d.today ? 'Срок прошёл' : p.date === d.today ? 'Сегодня' : 'К сроку';
     const who = p.to == null ? 'Личная цель' : 'Обещание · ' + (person?.name || '#' + p.to);
-    return `<article>
+    return `<article data-scene-promise="${esc(p.id)}" tabindex="-1">
       <div><b>${esc(who)}</b><span>${status} · ${esc(p.date)}</span></div>
       <strong>${esc(p.goal)}</strong>${para(p.next)}
       <small>Обновлений плана — ${p.steps}</small>
@@ -297,24 +299,24 @@ function tabChron(d, st) {
 /* ---------- сборка ---------- */
 function header(d, wr) {
   const f = d.finance, so = d.social;
-  const female = isFemale(d), alive = d.alive !== false;
+  const terms = lifeTerms(d), alive = d.alive !== false;
   const res = d.residence;
   const where = `${cityName(res.city_id || res.city)}${res.district && res.district !== res.city_id && res.district !== 'center' ? ' · ' + distName(res.district) : ''}`;
   const headline = d.portrait?.headline;
   const nPosts = so.posts || 0, nMsg = (so.messages_sent || 0) + (so.messages_received || 0);
-  return `<div class="rh">
+  return `<div class="rh" style="${cityPlate(res.city_id || res.city)}">
     <div class="rh-av"><button class="rh-photo" data-act="photo" title="${hasPhoto(d.id) ? 'Заменить фото' : 'Добавить фото'} (можно перетащить файл сюда)" aria-label="Фото">${avatar(d.name, 84, alive, true)}<span class="rh-cam">${icon('camera')}</span></button></div>
     <div class="rh-main">
       <h2>${esc(d.name)}</h2>
       <div class="chips" style="margin:6px 0 8px">
-        <span class="chip ${alive ? 'pos' : 'neg'}">${alive ? 'жив' : 'умер' + (female ? 'ла' : '') + (d.died ? ' ' + shortDate(d.died) : '')}</span>
-        <span class="chip">${female ? 'женщина' : 'мужчина'}, ${d.age} ${plural(d.age, 'год', 'года', 'лет')}</span>
+        <span class="chip ${alive ? 'pos' : 'neg'}">${alive ? terms.alive : terms.dead + (d.died ? (terms.label ? ' ' : ' · ') + shortDate(d.died) : '')}</span>
+        <span class="chip">${terms.label ? terms.label + ', ' : ''}${d.age} ${plural(d.age, 'год', 'года', 'лет')}</span>
         <span class="chip ${isChild(d) && !d.work?.profession ? '' : 'gold'}">${esc(profOf(d.work?.profession, d.age))}</span>
         <span class="chip">${icon('pin')}${esc(where)}</span>
         ${d.love && d.love.status_ru && (d.love.adult || d.love.partner) ? `<span class="chip ${d.love.partner ? 'love' : ''}">${icon('love')}${esc(d.love.status_ru)}</span>` : ''}
         ${res.away ? `<span class="chip info">в поездке: ${esc(cityName(res.away))}</span>` : ''}
       </div>
-      ${headline ? `<p class="rh-headline">${esc(headline)}</p>` : `<p class="rh-headline dim">Родил${female ? 'ась' : 'ся'} ${shortDate(d.born)} · №${d.id}</p>`}
+      ${headline ? `<p class="rh-headline">${esc(headline)}</p>` : `<p class="rh-headline dim">${d.born ? terms.born + ' ' + shortDate(d.born) + ' · ' : ''}№${d.id}</p>`}
     </div></div>
     <div class="rh-kpis">
       <div><b class="num gold">${uahc(f.net_worth_uah)}</b><small>капитал</small></div>
@@ -336,6 +338,10 @@ export function mountResident(host, id, { setTitle, resume } = {}) {
   if (['has_plans','has_projects','has_drafts','has_promises'].includes(selected) || societyFilters.some(([key]) => key === selected)) {
     ui.tab = 'observe';
   }
+  const takeScene = route.page==='overview' && Number(route.params.owner)===id && ['promise','project'].includes(route.params.scene) &&
+    /^\d+$/.test(route.params.line||'') ? { kind: route.params.scene, ref: route.params.line } : null;
+  let jumpPending = Boolean(takeScene);
+  if (takeScene) ui.tab = 'observe';
   if (resume && (resume.id !== id || resume.seed !== R.world.value?.seed)) resume = null;
   if (resume) ui.tab = 'ideas';
   let showSociety = !resume && societyFilters.some(([key]) => key === selected);
@@ -353,7 +359,7 @@ export function mountResident(host, id, { setTitle, resume } = {}) {
     if (!d) {
       const quick = resident(id);
       const nm = quick?.name || `№${id}`;
-      host.innerHTML = `<div class="rh"><div class="rh-av">${avatar(nm, 84, quick?.alive !== false)}</div><div class="rh-main"><h2>${esc(nm)}</h2>${quick ? `<div class="chips" style="margin-top:6px"><span class="chip">${esc(profOf(quick.profession, quick.age))}</span><span class="chip">${esc(cityName(quick.city))}</span></div>` : ''}</div></div><div style="padding:24px"><span class="skel line" style="width:80%"></span><span class="skel line" style="width:92%"></span><span class="skel line" style="width:60%"></span><span class="skel block" style="margin-top:16px"></span></div>`;
+      host.innerHTML = `<div class="rh" style="${cityPlate(quick?.city)}"><div class="rh-av">${avatar(nm, 84, quick?.alive !== false)}</div><div class="rh-main"><h2>${esc(nm)}</h2>${quick ? `<div class="chips" style="margin-top:6px"><span class="chip">${esc(profOf(quick.profession, quick.age))}</span><span class="chip">${esc(cityName(quick.city))}</span></div>` : ''}</div></div><div style="padding:24px"><span class="skel line" style="width:80%"></span><span class="skel line" style="width:92%"></span><span class="skel line" style="width:60%"></span><span class="skel block" style="margin-top:16px"></span></div>`;
       return;
     }
     setTitle?.(`Досье · ${d.name}${st.stale ? ' · данные не обновлены' : ''}`);
@@ -378,6 +384,16 @@ export function mountResident(host, id, { setTitle, resume } = {}) {
     if (active.offsetLeft + active.offsetWidth > strip.clientWidth)
       strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
     if (focusTab) active.focus({ preventScroll: true });
+    if (jumpPending && !st.loading && ui.tab === 'observe') {
+      jumpPending = false;
+      const target = host.querySelector(`[data-scene-${takeScene.kind}="${takeScene.ref}"]`);
+      // A card may become historical while a drawer is opening. Show the recorded entry,
+      // never a different current story. If gone, the existing Observation tab is safe.
+      const detail=target?.closest('details');
+      if(detail)detail.open=true;
+      (target||active).focus({preventScroll:true});
+      target?.scrollIntoView({block:'nearest',behavior:'instant'});
+    }
     if (showSociety && !st.loading && ui.tab === 'observe') {
       showSociety = false;
       host.querySelector('.society')?.scrollIntoView({ block:'start' });

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -2 502 81" role="img" aria-label="AI World">
+  <!-- AI World lettering from the project's RC07 canvas, now scale independent. -->
+  <g fill="#fff3e0" fill-rule="evenodd">
+    <path d="M0 77L29 0H50L80 77H59L54 62H25L20 77ZM30 47H49L39 20ZM86 77V24H104V77Z"/>
+    <circle cx="95" cy="10" r="10" fill="#ff856f"/>
+    <path d="M123 0H143L154 49L167 0H184L197 49L207 0H227L206 77H188L175 31L162 77H144Z"/>
+    <circle cx="260" cy="38.5" r="39"/><circle cx="260" cy="38.5" r="21" fill="#171829"/>
+    <g stroke="#819ac6" stroke-width="1.5" fill="none">
+      <circle cx="260" cy="38.5" r="4"/><circle cx="260" cy="38.5" r="7"/><circle cx="260" cy="38.5" r="10"/>
+      <circle cx="260" cy="38.5" r="13"/><circle cx="260" cy="38.5" r="16"/>
+    </g>
+    <path d="M305 77V0H339C372 0 380 38 350 49L369 77H347L330 52H324V77ZM324 16V37H337C352 37 352 16 337 16ZM374 77V0H393V59H420V77Z"/>
+    <path transform="translate(426)" d="M0 77V0H30C88 0 88 77 30 77ZM19 16V61H30C61 61 61 16 30 16Z"/>
+  </g>
+</svg>

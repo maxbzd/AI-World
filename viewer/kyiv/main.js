@@ -37,9 +37,25 @@ async function start() {
   const { height, mesh, tile } = makeGround(idx, dem),
     { size: S, half: H } = idx;
   const metadata = directory.cities.find((row) => row.id === city);
+  if (!metadata?.name) throw new Error('Город не найден в каталоге.');
   const cityName = metadata.name;
   api.city = city;
-  if (!isKyiv) {
+  // Until the catalogue confirms the city, the static shell is deliberately neutral.
+  if (isKyiv) {
+    document.title = 'AI World · ' + cityName + ' 2019';
+    canvas.setAttribute('aria-label', cityName + ' в 3D');
+    $('#cityName').textContent = cityName;
+    $('#atlas').setAttribute('aria-label', 'Карта Киева');
+    $('#search').setAttribute('aria-label', 'Поиск по украинскому названию');
+    $('#map svg').setAttribute('aria-label', 'Карта Киева');
+    $('#overview b').textContent = 'Районы Киева';
+    $('#location div').lastChild.textContent =
+      cityName.toUpperCase() + '  /  ' + metadata.country.toUpperCase();
+    $('#source a').textContent = '© OpenStreetMap contributors · 2019';
+    $('#classic')?.setAttribute('href', './real.html?city=kyiv&embed=1');
+    $('#whole').lastChild.textContent = 'Весь Киев';
+    $('#banks').lastChild.textContent = 'Оба берега';
+  } else {
     profile.x = (profile.hero[2] - idx.origin[1]) * idx.k[0];
     profile.z = (idx.origin[0] - profile.hero[1]) * idx.k[1];
     const years = idx.date.slice(0, 4) + (idx.infill ? ' + ' + idx.infill.date.slice(0, 4) : '');
@@ -51,7 +67,6 @@ async function start() {
     $('#map svg').setAttribute('viewBox', '0 0 ' + 2 * H + ' ' + 2 * H);
     $('#map svg').style.strokeWidth = H * 0.004 + 'px';
     $('#map svg').setAttribute('aria-label', 'Карта · ' + cityName);
-    $('#map').style.backgroundImage = 'url("' + map.image.src + '")';
     $('#overview b').textContent = cityName + ' · районы';
     $('#location div').lastChild.textContent =
       cityName.toUpperCase() + '  /  ' + metadata.country.toUpperCase();
@@ -68,6 +83,13 @@ async function start() {
     $('#whole').lastChild.textContent = 'Весь город';
     $('#banks').lastChild.textContent = 'Панорама';
   }
+  // A CSS background on the hidden atlas starts decoding on its first reveal.
+  // Prepare the confirmed city separately; never resize the GPU texture's image.
+  const preview = new Image();
+  preview.alt = '';
+  preview.draggable = false;
+  preview.onload = () => $('#map').prepend(preview);
+  preview.src = map.image.src;
   const block = Number(document.body.dataset.block);
   let initialHome = block;
   const available = new Set(idx.cells);
@@ -120,7 +142,8 @@ async function start() {
   sun.shadow.normalBias = 0.073;
   sun.shadow.mapSize.set(2048, 2048);
   let dirty = true,
-    moving = city === 'newyork' && !matchMedia('(prefers-reduced-motion: reduce)').matches,
+    moving = city === 'newyork' && !document.documentElement.classList.contains('still') &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches,
     time = 14,
     season = 1,
     phase = 0,
@@ -516,12 +539,13 @@ async function start() {
     api.ready = false;
     daylight();
   };
-  $('#traffic').onclick = () => {
-    moving = !moving;
+  function traffic(on) {
+    moving = on;
     dirty = true;
     $('#traffic').setAttribute('aria-pressed', moving);
     display(time, moving, season, weather.mode);
-  };
+  }
+  $('#traffic').onclick = () => traffic(!moving);
   let filmCity = false,
     ride = null,
     requested = false;
@@ -699,7 +723,8 @@ async function start() {
   });
   io.observe(canvas);
   let last = performance.now(),
-    lastLive = 0;
+    lastLive = 0,
+    announced = false;
   function frame(now) {
     const dt = Math.min((now - last) / 1000, 0.12);
     last = now;
@@ -750,7 +775,9 @@ async function start() {
         camera.lookAt(target);
         if (requested && settled && detail && Math.hypot(x - focusX, z - focusZ) <= 38) board();
         if (ride) {
-          api.ride = detail === ride.detail && !wideView() && r < 515 ? ride.update(camera, dt) : null;
+          // A weather redraw must not continue a paused camera's follow easing.
+          const hold = !moving && document.documentElement.classList.contains('still');
+          api.ride = detail === ride.detail && !wideView() && r < 515 ? ride.update(camera, hold ? 0 : dt) : null;
           if (!api.ride) stopCamera();
           else {
             $('#trip b').textContent = api.ride.name;
@@ -818,6 +845,10 @@ async function start() {
           geometries: renderer.info.memory.geometries,
           textures: renderer.info.memory.textures,
         });
+        if (!announced && api.ready) {
+          announced = true;
+          window.dispatchEvent(new Event('aiw:place-ready'));
+        }
         if (initialHome && api.ready) {
           const home = [...full.values()].flatMap((c) => c.homes).find((h) => h.id === initialHome);
           initialHome = 0;
@@ -860,6 +891,12 @@ async function start() {
     });
   }
   const display = controls(state, refresh);
+  // A preference can change while this frame is mounted but off screen. Pause
+  // in place; never board, change the weather or start a ride on re-enable.
+  addEventListener('aiw:reduce-motion', () => {
+    if (filmCity || requested) stopCamera();
+    if (moving) traffic(false);
+  });
   for (const b of document.querySelectorAll('#zoom button,#views button:not(#filmCity,#ride)'))
     b.addEventListener('click', stopCamera, true);
   if (host?.id === 'wd-frame') {

@@ -7,9 +7,12 @@
 <title>AI World — меню</title>
 <link rel="icon" type="image/png" href="art/icon.png">
 <link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="foyer.css">
+<link rel="stylesheet" href="launch.css">
 </head>
 <body>
-<canvas id="scene" aria-hidden="true"></canvas>
+<!-- applyBg reveals the reserve skyline only if no title art loads. -->
+<canvas id="scene" aria-hidden="true" style="display:none"></canvas>
 <div class="vignette" aria-hidden="true"></div>
 <div class="grain" id="grain" aria-hidden="true"></div>
 <header id="top" hidden></header>
@@ -18,5 +21,6 @@
 <div id="modal" hidden></div>
 <noscript><p style="padding:24px;color:#ccc">Для работы меню нужен JavaScript.</p></noscript>
 <script type="module" src="menu.js"></script>
+<script type="module">import { foyer } from "./overture.js"; foyer();</script>
 </body>
 </html>

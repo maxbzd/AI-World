@@ -8,6 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import * as SH from './real-shaders.js';
 import { Social, kindOf } from './social.js';
+import { planetId } from './app/core/city-route.js';
 import { CITY, initCity, loadCity, landH, toXZ, fromXZ, waterAt, updateTreeLOD, LC } from './real-city.js';
 
 const $ = id => document.getElementById(id);
@@ -102,7 +103,11 @@ function tweenTod(dt, snap) {
   for (const key of Object.keys(todCur)) { if (Array.isArray(t[key])) for (let i = 0; i < t[key].length; i++) todCur[key][i] += (t[key][i] - todCur[key][i]) * k; else todCur[key] += (t[key] - todCur[key]) * k; }
   applyTod();
 }
-function setTod(n) { todName = n; document.querySelectorAll('#tod button').forEach(b => b.classList.toggle('on', b.dataset.t === n)); document.body.classList.toggle('daymode', n === 'day'); }
+function markChoice(button, active) {
+  button.classList.toggle('on', active);
+  button.setAttribute('aria-pressed', String(active));
+}
+function setTod(n) { todName = n; document.querySelectorAll('#tod button').forEach(b => markChoice(b, b.dataset.t === n)); document.body.classList.toggle('daymode', n === 'day'); }
 document.querySelectorAll('#tod button').forEach(b => b.onclick = () => setTod(b.dataset.t));
 
 /* ============================================================ shared glow-point helpers */
@@ -499,10 +504,12 @@ const RES_MODE = PRESET_LIST.findIndex(p => p.type === 'resident') + 1;
 
 /* ============================================================ UI: title, city chips, view buttons, note */
 $('kicker').textContent = `AI World · ${CFG.name}`;
+document.querySelector('.place-back').href = './#/planet?city=' + encodeURIComponent(planetId(CITY_ID));
 $('country').textContent = [CFG.country, `${CFG.extent_km[0]} × ${CFG.extent_km[1]} км`].filter(Boolean).join(' · ');
 $('note').innerHTML = `<i>${esc(CFG.note || CFG.name)}</i><span class="ico">i</span><div class="more">геометрия — OpenStreetMap, <b>текущие данные</b> (не снимок 2019 года): здания, улицы, вода, парки, мосты. Высоты зданий — из тегов <code>height</code> / <code>building:levels</code>, где их нет — оценка по площади; рельеф ${CFG.terrain === 'kyiv' ? 'правого берега приблизителен' : CFG.hills && CFG.hills.length ? 'холмы заданы вручную (в OSM нет высот)' : 'плоский'}.${IS_KYIV ? ' Районы жителей: реальные — Подольский, Шевченковский, Печерский, Днепровский; остальные — условные якоря у края карты.' : ' Жители симуляции пока только киевские — здесь они показаны рядом с центром (условно).'}</div>`;
 $('views').innerHTML = PRESET_LIST.map(p => `<button data-v="${p.k}"${p.k === '1' ? ' class="on"' : ''}><kbd>${p.k}</kbd>${esc(p.t)}</button>`).join('');
 $('cities').innerHTML = CITIES.cities.map(c => `<a href="?city=${c.id}" data-id="${c.id}" class="${c.id === CITY_ID ? 'on' : ''}" title="${esc(c.name_en)} · ${esc(c.country)}">${esc(c.name)}</a>`).join('');
+$('cities').querySelector('.on')?.setAttribute('aria-current', 'page');
 $('cities').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (a.dataset.id === CITY_ID) return; const u = new URLSearchParams(location.search); u.set('city', a.dataset.id); location.search = u.toString(); });
 function lmByName(re) { return CITY.landmarks.find(l => re.test(l.n)); }
 function bridgeSpot(re, over) { // a real bridge from the OSM road data: name regexp, or the longest bridge over water
@@ -548,7 +555,7 @@ function groundAt(x, z) { return waterAt(x, z) ? 0 : landH(x, z); }
 function setMode(m, resident) {
   const P = PRESET_LIST[m - 1]; if (!P) return;
   mode = m; R.follow = null;
-  document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', +b.dataset.v === m));
+  document.querySelectorAll('#views button').forEach(b => markChoice(b, +b.dataset.v === m));
   const at = (lat, lon, r, ph, th, dy = 0) => { const [x, z] = toXZ(lat, lon); goal.tgt.set(x, groundAt(x, z) + dy, z); goal.r = r; goal.ph = ph; goal.th = th; };
   const spot = PRESETS[m - 1];
   if (P.type === 'at') at(P.ll[0], P.ll[1], P.r, P.ph, P.th, P.dy || 0);
@@ -564,8 +571,9 @@ function setMode(m, resident) {
 }
 function updateCamera(dt) {
   if (R.follow) goal.tgt.set(R.follow.pos.x, R.follow.pos.y + 4, R.follow.pos.z);
-  if (mode === 1 && performance.now() / 1000 - lastInput > 4) goal.th += dt * 0.5 * 0.05 * Math.cos(tAcc * 0.05);
-  const k = 1 - Math.exp(-dt * (R.follow ? 3.2 : 2.6));
+  const still = document.documentElement.classList.contains('still');
+  if (!still && mode === 1 && performance.now() / 1000 - lastInput > 4) goal.th += dt * 0.5 * 0.05 * Math.cos(tAcc * 0.05);
+  const k = still ? 1 : 1 - Math.exp(-dt * (R.follow ? 3.2 : 2.6));
   cam.tgt.lerp(goal.tgt, R.follow ? Math.max(k, 0.1) : k);
   cam.r += (goal.r - cam.r) * k; cam.ph += (goal.ph - cam.ph) * k;
   cam.th += Math.atan2(Math.sin(goal.th - cam.th), Math.cos(goal.th - cam.th)) * k;
@@ -625,20 +633,35 @@ function initLandmarkLabels() {
     LMEL.push({ l, el, y: (l.y || 0) + (l.h || (l.statue ? 112 : l.dome ? 50 : 22)) });
   }
 }
-function updateLandmarks() {
-  const rects = [];
+function updateLandmarks(rects = []) {
   for (const m of LMEL) {
     const d = camera.position.distanceTo(_v.set(m.l.x, m.l.y || 0, m.l.z));
     const far = m.l.big ? 7000 : 2600, near = 60;
     const sc = screenOf({ x: m.l.x, z: m.l.z }, m.y);
     let ok = d < far && d > near && sc.z < 1 && sc.x > -20 && sc.x < innerWidth + 20 && sc.y > -10 && sc.y < innerHeight + 10;
-    const r0 = [sc.x - 8, sc.y - 8, sc.x + 14 + m.l.n.length * 6.4, sc.y + 12];
+    const r0 = [sc.x - 8, sc.y - 10, sc.x + 18 + m.l.n.length * 8.2, sc.y + 14];
     if (ok) for (const q of rects) if (r0[0] < q[2] && r0[2] > q[0] && r0[1] < q[3] && r0[3] > q[1]) { ok = false; break; }
     if (ok) rects.push(r0);
     m.el.style.opacity = ok ? (d < 160 ? 0.5 : 1) : 0;
     m.el.style.transform = `translate(${sc.x.toFixed(1)}px,${(sc.y - 6).toFixed(1)}px)`;
   }
   return rects;
+}
+
+// Keep the selected label, then landmarks, then as many names as fit. The other
+// residents keep their dots and original 3D picking; zooming in reveals more names.
+// Never measure DOM inside the render loop.
+function placeNames(labels) {
+  const selected = labels.find(label => label.selected);
+  const taken = updateLandmarks(selected ? [selected.box] : []);
+  for (const { el, box, selected } of labels) {
+    if (selected) { el.classList.remove('pin-only'); continue; }
+    const [left, top, right, bottom] = box;
+    const crowded = left < 0 || right > innerWidth || top < 0 || bottom > innerHeight ||
+      taken.some(q => left < q[2] && right > q[0] && top < q[3] && bottom > q[1]);
+    el.classList.toggle('pin-only', crowded);
+    if (!crowded) taken.push(box);
+  }
 }
 
 /* ============================================================ reflection pass for the Dnipro */
@@ -680,6 +703,7 @@ cityPromise.then(async () => {
   cityDone = true; if (loadEl) loadEl.style.display = 'none';
   console.log('real.js ready: buildings', CITY.stats.buildings, 'tris', Math.round(CITY.stats.tris), 'trees', CITY.stats.trees, 'lamps', CITY.stats.lamps, 'roads', roads.length, 'cars', cars.length, 'live', live);
   if (window.__aiw) window.__aiw.ready = true;
+  window.dispatchEvent(new Event('aiw:place-ready'));
 }).catch(e => { console.error(e); if (loadEl) loadEl.textContent = 'ошибка загрузки города: ' + e.message; });
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.08); tAcc += dt; frameN++;
@@ -688,17 +712,21 @@ function frame() {
   if (cityDone) {
     updateTraffic(dt);
     updateSocial3D(dt);
+    const labels = [];
     for (const r of R.list) {
       stepWalker(allG, r.w, dt); const p = walkerPos(allG, r.w, r.lane); r.pos.set(p.x, p.y, p.z);
       r.vis.g.position.copy(r.pos);
       const sel = R.selected === r; r.vis.bm.uniforms.uAmt.value = sel ? 1.5 : 1; r.vis.dm.uniforms.uAmt.value = sel ? 1.4 : 0.9;
       const s = screenOf(r.pos, r.pos.y + 6), dist = camera.position.distanceTo(r.pos);
       let hidden = false; if (!sel) for (const q of SOC.rects) if (s.x + 14 < q[2] && s.x + 124 > q[0] && s.y - 8 < q[3] && s.y + 14 > q[1]) { hidden = true; break; }
-      r.vis.el.style.opacity = s.z > 1 || s.x < -50 || s.x > innerWidth + 50 || hidden ? 0 : (sel || dist < 1800 ? 1 : .6);
+      const visible = s.z <= 1 && s.x >= -50 && s.x <= innerWidth + 50 && !hidden;
+      r.vis.el.style.opacity = visible ? (sel || dist < 1800 ? 1 : .85) : 0;
+      if (visible) labels.push({ el: r.vis.el, selected: sel,
+        box: [s.x + 7, s.y - 14, s.x + 50 + r.name.length * 8 + (R.demo ? 38 : 0), s.y + 18] });
       r.vis.el.classList.toggle('sel', sel);
       r.vis.el.style.transform = `translate(${(s.x + 14).toFixed(1)}px,${(s.y - 8).toFixed(1)}px)`;
     }
-    updateLandmarks();
+    placeNames(labels);
   }
   updateCamera(dt);
   if (frameN % 20 === 1) updateTreeLOD(camera.position);

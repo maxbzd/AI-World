@@ -28,23 +28,71 @@ export function controls(state, refresh) {
     ['#sights', '#locations'],
     ['#camera', '#views'],
   ];
-  function show(id) {
+  const search = $('#search');
+  const districtCount = $('#districts').querySelectorAll('button').length;
+  if (districtCount) $('#overview b').dataset.count = String(districtCount);
+  function show(id, restore = false) {
+    const previous = panels.find(([trigger]) => $(trigger).getAttribute('aria-expanded') === 'true');
     for (const [trigger, menu] of panels) {
       $(menu).hidden = id !== menu;
       $(trigger).setAttribute('aria-expanded', id === menu);
     }
     $('#results').hidden = true;
+    if (restore && previous) $(previous[0]).focus({ preventScroll: true });
   }
   for (const [trigger, menu] of panels) {
-    $(trigger).onclick = () => show($(menu).hidden ? menu : null);
+    $(trigger).setAttribute('aria-controls', menu.slice(1));
+    $(trigger).setAttribute('aria-expanded', 'false');
+    $(trigger).onclick = (event) => {
+      const opening = $(menu).hidden;
+      show(opening ? menu : null);
+      if (opening && menu === '#locations') {
+        const current = $('#location b').textContent;
+        locations.forEach((item, i) => {
+          if (i === index && item.textContent === current) item.setAttribute('aria-current', 'true');
+          else item.removeAttribute('aria-current');
+        });
+      }
+      // Enter / Space or the existing M shortcut: avoid tabbing through the entire HUD.
+      if (opening && event.detail === 0) {
+        const panel = $(menu);
+        const first = panel.querySelector('button[aria-pressed="true"], button[aria-current="true"]');
+        (first || panel.querySelector('button:not(:disabled)'))?.focus();
+      }
+    };
   }
-  $('#search').onfocus = () => show(null);
-  $('#close').onclick = () => show(null);
+  search.onfocus = () => show(null);
+  $('#skyClose').onclick = () => show(null, true);
+  $('#inside').addEventListener('click', () => show(null));
   document.addEventListener('pointerdown', (e) => {
     if (!e.target.closest('.glass')) show(null);
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') show(null);
+    if (document.body.matches('.indoors, .clean') || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === 'Escape') {
+      show(null, true);
+      return;
+    }
+    const editor = e.target.matches('input, select, textarea');
+    if (e.key === '/' && !editor) {
+      e.preventDefault();
+      search.focus();
+      search.select();
+    }
+    if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    if (e.target === search && !$('#results').hidden) {
+      const first = $('#results button');
+      if (first) { e.preventDefault(); first.focus(); }
+      return;
+    }
+    const list = e.target.closest('#locations, #views, #results');
+    if (!list) return;
+    const entries = [...list.querySelectorAll('button:not(:disabled)')];
+    const i = entries.indexOf(e.target);
+    if (i < 0) return;
+    e.preventDefault();
+    if (e.key === 'ArrowUp' && !i && list.id === 'results') search.focus();
+    else entries[(i + (e.key === 'ArrowDown' ? 1 : -1) + entries.length) % entries.length].focus();
   });
   let index = 0;
   const locations = [...$('#locations').querySelectorAll('button')];
@@ -53,7 +101,9 @@ export function controls(state, refresh) {
       const b = e.target.closest('button');
       if (!b && !e.target.closest('#map')) return;
       if (locations.includes(b)) index = locations.indexOf(b);
-      show(null);
+      const fromResults = menu === '#results';
+      show(null, true);
+      if (fromResults) search.focus({ preventScroll: true });
     });
   $('#prev').onclick = () => locations[(index + locations.length - 1) % locations.length].click();
   $('#next').onclick = () => locations[(index + 1) % locations.length].click();

@@ -132,28 +132,19 @@ function watchlist(w,selected,suggestions,focus) {
 }
 
 function discover(w) {
-  const cities = new Map(), followed = [];
-  for (const r of w.residents) {
-    if (r.observed) followed.push(r.id);
-    if (r.alive !== false) cities.set(r.city,(cities.get(r.city)||0)+1);
-  }
   const filters = [['has_plans','Строят планы'],['has_promises','Дали обещание'],
     ['has_projects','Работают вместе'],['has_drafts','Закончили черновик'], ...societyFilters];
   const activities = filters.map(([k,label]) => {
     const n = w.residents.filter(r => r[k] && (r.alive !== false || k === 'has_drafts')).length;
     return n ? `<button data-life="${k}">${esc(label)} · ${nf(n)}</button>` : '';
   }).join('');
-  const places = [...cities].sort((a,b) => b[1]-a[1]).map(([id,n]) =>
-    `<button data-place="${esc(id)}">${esc(cityName(id))} · ${nf(n)}</button>`).join('');
   const shortcuts = [['people','Люди'],['business','Бизнесы'],['rankings','Рейтинги'],['exchange','Биржа'],
     ['stats','Статистика'],['social','Соцсеть'],['news','Новости'],['planet','Карта']];
   return `<section class="ov-card ov-discover">
     <h2>В мире сейчас</h2>
     <p class="ov-dim">${count(w.residents.filter(r=>r.alive!==false).length,'житель','жителя','жителей')} ·
       ${count(w.businesses.filter(b=>b.open).length,'открытая фирма','открытые фирмы','открытых фирм')}</p>
-    ${followed.length ? `<div class="ov-row ov-links"><button data-favourites>★ Подписки · ${followed.length}</button>${people(w,followed.slice(0,12))}</div>` : ''}
     ${activities ? `<div class="ov-row ov-links">${activities}</div>` : ''}
-    <div class="ov-row ov-links">${places}</div>
     <div class="ov-row">${shortcuts.map(([id,label]) => `<button data-go="${id}">${label} →</button>`).join('')}
     <button id="ov-god">Режим Бога</button></div>
   </section>`;
@@ -167,7 +158,7 @@ export function renderView(w,feed,options) {
   const star = focus ?? pinned[0] ?? candidates[0];
   const actor = who(w,star);
   return `<header class="ov-title ov-row"><div>
-    <h1>Обзор</h1><p>${esc(ruDate(addDays(w.date,1-days)))} — ${esc(ruDate(w.date))}</p>
+    <h2>Хроника событий</h2><p>${esc(ruDate(addDays(w.date,1-days)))} — ${esc(ruDate(w.date))}</p>
     </div><div class="ov-row">
       <div class="ov-switch" role="group" aria-label="Что показать">
         <button data-mode="world" aria-pressed="${!focus}">Мир</button>

@@ -14,15 +14,41 @@ fn clean_name(name: &str) -> String {
     if n.is_empty() { "Мой мир".into() } else { n }
 }
 
-fn new_id(app: &App) -> String {
+/// Reserve the directory, not just the name. Two creates may reach this code in one tick.
+fn reserve_world(root: &Path) -> Result<String> {
+    std::fs::create_dir_all(root)?;
     let base = format!("w{}", stamp(now_unix()).replace(['-', ':'], "").replace(' ', "-"));
-    let mut id = base.clone();
-    let mut n = 2;
-    while app.world_dir(&id).exists() {
-        id = format!("{base}-{n}");
-        n += 1;
+    for n in 1..=u32::MAX {
+        let id = if n == 1 { base.clone() } else { format!("{base}-{n}") };
+        match std::fs::create_dir(root.join(&id)) {
+            Ok(()) => return Ok(id),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e.into()),
+        }
     }
-    id
+    bail!("Не удалось выбрать свободное имя мира")
+}
+
+/// A random starting point per process and a full-period, thread-safe sequence. Both constants
+/// are coprime. A clock alone repeats at fast launches. Skip saved codes even after a restart.
+fn fresh_seed(root: &Path) -> u64 {
+    use std::hash::{BuildHasher, RandomState};
+    use std::sync::{LazyLock, atomic::{AtomicU64, Ordering}};
+    const PERIOD: u64 = 999_999_999;
+    static NEXT: LazyLock<AtomicU64> = LazyLock::new(|| {
+        AtomicU64::new(RandomState::new().hash_one(now_unix()) % PERIOD)
+    });
+    let taken: std::collections::BTreeSet<_> = std::fs::read_dir(root)
+        .into_iter().flatten().flatten()
+        .filter_map(|e| read_meta(&e.path()).map(|m| m.seed))
+        .collect();
+    loop {
+        let index = NEXT.fetch_add(1, Ordering::Relaxed) % PERIOD;
+        let seed = 1 + index * 654_435_763 % PERIOD;
+        if !taken.contains(&seed) {
+            return seed;
+        }
+    }
 }
 
 /// A new world with its first residents. Its own copy of the data pack is kept next to it, so a
@@ -32,10 +58,9 @@ pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64
     if !(5..=limit).contains(&(residents as usize)) {
         bail!("жителей может быть от 5 до {limit}");
     }
-    let id = new_id(app);
+    let id = reserve_world(&app.worlds_dir())?;
     let dir = app.world_dir(&id);
-    std::fs::create_dir_all(&dir)?;
-    let seed = seed.unwrap_or_else(|| (now_unix() * 2654435761) % 1_000_000_000);
+    let seed = seed.unwrap_or_else(|| fresh_seed(&app.worlds_dir()));
     let (src, d2) = (app.pack_src(), dir.clone());
     let made: Result<()> = tokio::task::spawn_blocking(move || {
         copy_dir(&src, &d2.join("pack"))?;
@@ -73,9 +98,8 @@ pub async fn duplicate(app: &Arc<App>, id: &str, name: &str, reseed: bool) -> Re
     check_id(id)?;
     let src_dir = app.world_dir(id);
     let meta = read_meta(&src_dir).with_context(|| format!("нет мира «{id}»"))?;
-    let new = new_id(app);
+    let new = reserve_world(&app.worlds_dir())?;
     let dir = app.world_dir(&new);
-    std::fs::create_dir_all(&dir)?;
     let (s, d, seed) = (src_dir.clone(), dir.clone(), (now_unix() * 40503) % 1_000_000_000);
     let r: Result<()> = tokio::task::spawn_blocking(move || {
         if s.join("pack").is_dir() {
@@ -212,6 +236,34 @@ pub fn start_cast(app: &Arc<App>, id: &str, brief: &str) -> Result<()> {
         app2.log(&format!("cast {id2}: {}", match &res { Ok(n) => format!("ok {n}"), Err(e) => format!("error {e:#}") }));
     })?;
     Ok(())
+}
+
+#[cfg(test)]
+mod cast_tests {
+    use super::*;
+    use std::collections::BTreeSet;
+
+    #[test]
+    fn simultaneous_new_worlds_get_separate_folders_and_codes() {
+        let root = std::env::temp_dir().join(format!("aiworld-slots-{}-{}", std::process::id(), now_unix()));
+        std::fs::create_dir(&root).unwrap();
+        let barrier = Arc::new(std::sync::Barrier::new(12));
+        let workers: Vec<_> = (0..12).map(|_| {
+            let (root, barrier) = (root.clone(), barrier.clone());
+            std::thread::spawn(move || {
+                barrier.wait();
+                (reserve_world(&root).unwrap(), fresh_seed(&root))
+            })
+        }).collect();
+        let mut ids = BTreeSet::new();
+        let mut seeds = BTreeSet::new();
+        for h in workers {
+            let (id, seed) = h.join().unwrap();
+            assert!(root.join(&id).is_dir() && ids.insert(id));
+            assert!((1..=999_999_999).contains(&seed) && seeds.insert(seed));
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }
 
 pub fn pack_ok(root: &Path) -> bool {
