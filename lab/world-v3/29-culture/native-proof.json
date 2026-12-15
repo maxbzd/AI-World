@@ -1,0 +1,28 @@
+{
+  "course": {
+    "minutes": 90,
+    "seq": 93
+  },
+  "course_minor": 15010,
+  "event_sha256": "9ff31522396a52675049850c86bfdf1cd83bc4f1ac53736b0d0e6bec5bdd4914",
+  "meeting": {
+    "participants": [
+      1,
+      2
+    ],
+    "practice_evidence": null,
+    "seq": 75
+  },
+  "post": {
+    "likes": 2597,
+    "seq": 15,
+    "viewer_evidence": null
+  },
+  "practice": {
+    "minutes": 90,
+    "seq": 92
+  },
+  "rows_after": 191,
+  "rows_before": 93,
+  "world_digest": "3b244fbaed66c56f"
+}
