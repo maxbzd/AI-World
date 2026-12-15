@@ -1654,6 +1654,7 @@ function editor(data, key, saved) {
   function chat() {
     cancelVoice();
     const scope = fieldScopes.get(p.id);
+    const local = ['name','age','cash','wage','portrait.appearance.height_cm'].includes(scope);
     const wait = pending.has(p.id),
       proposal = last()?.proposal;
     const room = $('.st-chat');
@@ -1662,6 +1663,7 @@ function editor(data, key, saved) {
     room.innerHTML = `<div class="st-row"><h2>✦　Соавтор</h2>${btn('close', 'Закрыть', 'st-chat-close')}</div>
  <small class="st-chat-person">${esc(p.name)} · ${esc(editorName())}</small>
  ${canChat ? modelPicker('edit') : ''}
+ ${canChat && scope ? `<label class="studio-fill"><input type="checkbox" data-verified-edit ${wait ? 'disabled' : ''}> ${local ? 'Взять значение из текста без вызова модели' : 'Модели только имя, выбранное поле и закрепления'} · эксперимент</label>` : ''}
  <div class="st-log" aria-live="polite">${!canChat ? `<p class="st-chat-note">Чат пока недоступен. Все поля досье можно изменить вручную.</p><details><summary>Как включить чат с ИИ?</summary><p>Включите модели и сохраните ключ в настройках. Затем снова откройте этот мир. Черновик останется в этом браузере.</p><a href="/menu/#settings">Настройки моделей →</a><p></p></details><div class="st-summary">${glimpse()}</div>` : !history().length ? `<p>Можно обсудить идею или сразу попросить правку. Перед отправкой учтите, что модель получит досье без фото, связи героя и последние сообщения.</p>${btn('idea', 'Какие противоречия есть в характере?')}${btn('story', 'Добавь поворотный момент из детства')}${btn('full', 'Заполни пустые поля досье')}` : ''}
  ${history()
    .map(
@@ -1720,6 +1722,7 @@ function editor(data, key, saved) {
     const message = $('form textarea').value.trim(),
       id = p.id;
     if (!message || pending.has(id)) return;
+    const precise = !!$('.st-chat [data-verified-edit]')?.checked;
     const route = modelRequest('edit');
     if (!route) return;
     const ticket = generation;
@@ -1741,7 +1744,7 @@ function editor(data, key, saved) {
     try {
       const result = await api('chat', {
         ...route, revision, person,
-        scope, admit,
+        scope, admit, ...(precise ? { verified_draft: true } : {}),
         history: context,
         message,
         scene: { locks: locks[id], links: liveScene().links.filter((l) => l.from === id) },
@@ -1828,6 +1831,16 @@ function editor(data, key, saved) {
   function createDraft(random = false) {
     if (people.length >= cap) return inform('Достигнут предел: ' + cap);
     let proposed = null, message = description, note = '', history = [], calls = '';
+    let verify = false, origins = null;
+    function origin(k) {
+      if (!origins) return '';
+      const value = read(proposed, k);
+      const label = origins.includes(k) ? 'Из описания' :
+        k === 'occupation' && origins.includes('occupation.schedule') ? 'График из описания · навык модели' :
+        k === 'wage' && (!proposed.profession || proposed.occupation?.schedule === 'freelance') ? 'Правила игры' :
+        value === '' || value === null || (Array.isArray(value) && !value.length) ? 'Не указано' : 'Версия модели';
+      return ` <small class="st-origin" data-known="${origins.includes(k)}">${label}</small>`;
+    }
     const number = next;
     const view = () => {
       modal('Новый герой', `
@@ -1836,13 +1849,16 @@ function editor(data, key, saved) {
       <label>Описание<textarea aria-label="Описание нового героя" maxlength="6000" rows="4" placeholder="Марта, 29 лет, живёт на Оболони, координирует соседские доставки. По вечерам учится и копит на своё дело.">${esc(message)}</textarea></label>
       <div class="studio-voice"></div>
       ${canChat ? `<small>Модель получит описание, уточнения из этого окна и условия мира, без других досье.</small>
+        <label class="studio-fill"><input type="checkbox" data-verified ${verify ? 'checked' : ''}> Сверить факты из описания · эксперимент</label>
+        <small class="st-fact-help">Для точности напишите: «Имя: …; возраст: …; профессия: …; оклад: … грн». Для свободной профессии можно указать график: смены, полный день, неполный день или заказы. Остальное проверьте сами.</small>
         <label class="studio-fill"><input type="checkbox" data-fill> Разрешить второе обращение при пропусках. Только к той же модели.</label>
         ${command('draft-model', 'Подготовить полное досье', 'ai')}` : '<p>Чтобы отправить описание, подключите модель в настройках. Текст сохранится в черновике. Случайный и ручной варианты работают без модели.</p>'}
       ${command('draft-random', 'Случайный по правилам')}
       <p role="status" class="st-draft-note">${esc(note)}</p><small>${esc(calls)}</small>
       ${proposed ? `<article><strong>${esc(proposed.name)}</strong><p>${esc(proposed.age)} лет · ${esc(jobLabel(proposed))} · ${esc(cityName(proposed.city))}</p></article>
+      ${origins ? `<p class="st-fact-review">Сверено с описанием: ${origins.map(k => k === 'occupation.schedule' ? 'График' : esc(title(k))).join(' · ') || 'нет явных полей'}. Сравните остальные детали и биографию с вашим замыслом.</p>` : ''}
       <div class="st-preview">${Object.entries(sections(proposed)).map(([group, paths], i) => `<details ${i === 0 ? 'open' : ''}><summary>${esc(group)}</summary>
-        ${paths.filter(k => k !== 'real').map(k => `<div><b>${esc(title(k))}</b><p>${display(k, read(proposed,k))}</p></div>`).join('')}</details>`).join('')}</div>
+        ${paths.filter(k => k !== 'real').map(k => `<div><b>${esc(title(k))}</b>${origin(k)}<p>${display(k, read(proposed,k))}</p></div>`).join('')}</details>`).join('')}</div>
       ${command('draft-add', 'Добавить в состав', 'gold')} ${command('draft-discard', 'Отклонить')}` : ''}
     `, async (action, b) => {
       if (action === 'draft-discard') {
@@ -1874,7 +1890,7 @@ function editor(data, key, saved) {
       if (!route) return;
       cancelVoice();
       q('.studio-voice').hidden = true;
-      for (const el of panel.querySelectorAll('[data-model], [data-fill]')) el.disabled = true;
+      for (const el of panel.querySelectorAll('[data-model], [data-fill], [data-verified]')) el.disabled = true;
       // A revised or failed request must not leave an older candidate applicable.
       proposed = null;
       q('[data-tool=draft-add]')?.setAttribute('disabled','');
@@ -1885,6 +1901,7 @@ function editor(data, key, saved) {
       q('.st-draft-note').textContent = offline ? 'Подбираем нового героя…' : 'Модель пишет полное досье…';
       try {
         const result = await api('create-character', { ...route, revision, admit, id: number, fill_missing: fill,
+          ...(!offline && verify ? { verified_draft: true } : {}),
           message: offline ? '' : message,
           random: offline ? crypto.getRandomValues(new Uint32Array(1))[0] || 1 : null,
           history: offline ? [] : boundedHistory(history, 8) });
@@ -1893,6 +1910,7 @@ function editor(data, key, saved) {
         note = result.reply;
         calls = usage(result);
         proposed = result.person;
+        origins = result.facts || null;
         view();
         if (proposed) {
           const note = q('.st-draft-note');
@@ -1913,12 +1931,18 @@ function editor(data, key, saved) {
         if (!proposed) return;
         proposed = null;
         q('[data-tool=draft-add]').disabled = true;
-        q('.st-draft-note').textContent = 'Описание или модель изменились. Подготовьте вариант заново.';
+        q('.st-draft-note').textContent = 'Описание, режим или модель изменились. Подготовьте вариант заново.';
       };
       input.oninput = () => {
         description = message = input.value;
         invalidate();
         save();
+      };
+      const check = q('[data-verified]');
+      if (check) check.onchange = () => {
+        verify = check.checked;
+        history = [];
+        invalidate();
       };
       if (picker) picker.onchange = () => {
         choices.create = picker.value;
