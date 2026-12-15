@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
+import sqlite3
 import hashlib
 import json
 import os
@@ -38,6 +40,57 @@ def build():
     return Path(json.loads(metadata)["target_directory"]) / "release" / "transfer38"
 
 
+def raw_checks(db, row):
+    """Independent SQLite pass: no Rust deserialization, re-encoding or sampling."""
+    def read(name, cut):
+        uri = (db / (name + ".db")).resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as conn:
+            require(conn.execute("PRAGMA quick_check").fetchone() == ("ok",), name)
+            events = list(conn.execute("SELECT seq,t,kind,subject,payload FROM events ORDER BY seq"))
+        require(len(events) == cut["last"] and all(n == e[0] for n, e in enumerate(events, 1)), name)
+        require(max(e[1] for e in events) <= cut["week"] * 10080, name)
+        return events
+
+    prefix = read("prefix", row["prefix"])
+    require(prefix == read("control", row["prefix"]), "raw observer mismatch")
+    last = row["integrity_no_sharing"]["cuts"][-1]
+    cont = read("integrity-a", last)
+    require(prefix == cont[:len(prefix)], "fork changed prefix")
+    require(cont == read("integrity-b", last), "raw restart mismatch")
+    del cont
+    stock = read("original", row["stock52"])
+    require(prefix[:17] == stock[:17], "raw roster mismatch")
+    for log, facts in ((prefix, row["facts"]), (stock, row["stock_facts"])):
+        used = set()
+        follow = paid = minutes = fees = 0
+        for seq, _, kind, who, payload in log:
+            if kind != "action_resolved":
+                continue
+            event = json.loads(payload)
+            for a in event["actions"]:
+                if not a["ok"]:
+                    continue
+                op = a["primitive"]
+                if (op["kind"] == "follow"
+                        and event["intent"].startswith("Хочу следить за новыми работами автора «")):
+                    follow += 1
+                if op["kind"] != "initiative" or op["action"]["op"] != "adopt":
+                    continue
+                key = (who, op["action"]["id"])
+                require(key not in used, f"duplicate adoption at {seq}")
+                used.add(key)
+                cash = [(i, d["amount"]) for i, d in a["effects"] if d["type"] == "cash"]
+                require(sum(n for _, n in cash) == 0, f"unbalanced adoption at {seq}")
+                fee = -sum(n for i, n in cash if i == who)
+                fees += fee
+                paid += int(fee > 0)
+                minutes += a["minutes"]
+        native = facts["native"]
+        require((len(used), paid, minutes, fees, follow) == (
+            native["adopted"], native["paid"], native["minutes"], native["paid_minor"],
+            native["confirmed_follows"]), "raw totals differ from attributed receipts")
+
+
 def one(executable: Path, seed: int):
     with tempfile.TemporaryDirectory(prefix="transfer38-") as scratch:
         root = Path(scratch)
@@ -57,6 +110,7 @@ def one(executable: Path, seed: int):
         row = json.loads((root / "out").read_bytes())
         row["choice_archive_sha256"] = hashlib.sha256((db / "local_search.json").read_bytes()).hexdigest()
         total = sum(p.stat().st_size for p in db.iterdir())
+        raw_checks(db, row)
         cpu = ru.ru_utime + ru.ru_stime
         cost = dict(seed=seed, wall_s=round(elapsed, 4), cpu_s=round(cpu, 4),
                     cpu_ms_per_week=round(cpu * 1000 / WEEKS, 3), peak_kib=ru.ru_maxrss,
