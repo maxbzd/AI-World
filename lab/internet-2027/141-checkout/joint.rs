@@ -91,6 +91,7 @@ fn submit(s: &mut Sim) -> Result<(f::Target, i64)> {
             },
         )?
         .pages[0]
+        .page
         .target
         .clone();
     let reply = form(

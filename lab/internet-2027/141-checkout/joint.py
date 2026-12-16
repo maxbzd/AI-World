@@ -110,10 +110,12 @@ with tempfile.TemporaryDirectory(prefix="aiworld-141-") as temp:
     overlay()
     for seed in os.environ.get("CART_SEEDS", "141001").split(","):
         print("RUN", int(seed), flush=True)
-        log = subprocess.check_output(
+        result = subprocess.run(
             ["cargo", "test", "--locked", "--offline", "-p", "aiworld-core", "--test", "checkout141",
              "checks::joint::", "--", "--nocapture", "--test-threads=1"],
-            cwd=work, env={**os.environ, "AIWORLD_SOCIAL": "OFF", "CART_SEED": seed}, text=True,
+            cwd=work, env={**os.environ, "AIWORLD_SOCIAL": "OFF", "CART_SEED": seed}, text=True, stdout=subprocess.PIPE,
         )
-        print(log)
+        log = result.stdout
+        print(log, flush=True)
+        result.check_returncode()
         assert "3 passed; 0 failed" in log and log.count("JOINT {") == 1
