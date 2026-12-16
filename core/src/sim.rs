@@ -170,6 +170,7 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            social::trends::check(&sim.world, seq, t, &ev)?;
             sim.world.apply(t, &ev);
             Ok(())
         })?;
@@ -179,6 +180,7 @@ impl Sim {
         } else if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
             sim.world.now = SimTime(now);
         }
+        anyhow::ensure!(social::trends::manifest(sim.store.trend_db())? == sim.world.trends.fingerprint(), "Повреждена история трендов");
         sim.rebuild_queue();
         Ok(sim)
     }

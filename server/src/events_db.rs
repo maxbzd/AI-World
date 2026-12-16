@@ -57,6 +57,9 @@ fn public_effects(payload: &mut Value) {
     redact(payload);
     if let Some(actions) = payload.get_mut("actions").and_then(Value::as_array_mut) {
         for action in actions {
+            if let Some(fields) = action.as_object_mut() {
+                fields.remove("trend"); // Viewer-scoped lineage only through Sim::trend_view.
+            }
             redact(action);
         }
     }
@@ -65,6 +68,53 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn trend_receipt_is_not_public_event_metadata() {
+        let mut p = json!({"actions":[{"minutes":19,"trend":{"request":{"request_id":"secret"}}}]});
+        public_effects(&mut p);
+        assert_eq!(p, json!({"actions":[{"minutes":19}]}));
+    }
+
+    #[test]
+    fn trend_page_keeps_the_post_and_minutes_but_not_the_receipt() {
+        use aiworld_core::{
+            mind::{Brain, CacheMode}, mock::MockMind, pack::Pack, sim::Sim, social::trends::*,
+        };
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019");
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("world.db");
+        let brain = Brain::new(Box::new(MockMind), CacheMode::Record);
+        let mut sim = Sim::create(&path, Pack::load(&data).unwrap(), 130201, 3, brain).unwrap();
+        let host = Admission {
+            view: Access { active_world: "public-case", can_show: &|_| true },
+            actor: 1, free_minutes: 75, read_minutes: 0, approves: &|_| true,
+        };
+        let c = Command {
+            request: Request {
+                request_id: "receipt-130".into(), read_event: None, actor: 1,
+                world_id: host.view.active_world.into(), expected_minute: sim.world.now.0,
+                expected_revision: sim.world.trends.revision(), origin: Origin::Independent,
+                channel: Channel { app_id: 1, account_id: 101, service_key: "choir".into() },
+            },
+            title: "Партия хора".into(), text: "Поём втроём".into(),
+        };
+        let receipt = sim.publish_trend(&host, c).unwrap();
+        assert!(receipt.accepted);
+        let seq = receipt.revision;
+        let (page, last) = events_after(&path, seq - 1, 1).unwrap();
+        assert_eq!((page.len(), last), (1, seq));
+        let raw: String = open(&path).unwrap().query_row(
+            "SELECT payload FROM events WHERE seq=?1", [seq], |row| row.get(0)
+        ).unwrap();
+        let mut expected: Value = serde_json::from_str(&raw).unwrap();
+        let action = expected["actions"][0].as_object_mut().unwrap();
+        let private = action.remove("trend").unwrap();
+        assert_eq!(private["request"]["request_id"], "receipt-130");
+        assert_eq!(action["minutes"], receipt.cost_minutes);
+        assert_eq!(action["primitive"]["text"], "Поём втроём");
+        assert_eq!(page[0]["payload"], expected);
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {

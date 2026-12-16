@@ -392,6 +392,7 @@ pub struct World {
     pub residents: BTreeMap<ResidentId, Resident>,
     pub businesses: BTreeMap<BusinessId, Business>,
     pub posts: Vec<PostRec>,
+    pub trends: crate::social::trends::Trends,
     pub post_count: u32,
     pub groups: BTreeMap<u32, Group>,
     pub last_group: u32,
@@ -993,6 +994,7 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
+        if crate::social::trends::observe(self, t, ev).is_err() { return; }
         match ev {
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
@@ -2121,6 +2123,7 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = self.trends.fingerprint().map_or(original, |value| mix(original, value));
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }
