@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { channelFilm, seasonName } from '../../../viewer/app/cinema/channel.mjs';
 import * as formats from '../../../viewer/app/formats/feed.js';
-import { harness, idea } from '../../world-v7-social/84-formats/harness.mjs';
+import { harness, idea, fixture } from '../../world-v7-social/84-formats/harness.mjs';
 
 const source = JSON.parse(readFileSync(process.argv[2],'utf8'));
 const {cards} = source;
 const card=cards.find(c=>c.link.service==='youtube' && c.available && c.chapter);
 assert.ok(card);
-const h=harness({seed:source.now});
+const h=harness(fixture({seed:source.now}));
 const me=h.s.accounts[51];
 me.owner_id=card.channel_owner; // #84's declared synthetic #81 host
 h.s.world_id=source.world_id;
