@@ -1,0 +1,221 @@
+{
+  "builds": {
+    "R6": {
+      "sha": "5e4e9d5430e680b9219de376b3802d872ce014f5",
+      "version": "0.3.2",
+      "os": "linux",
+      "preview": true,
+      "binary": "a19bd8daba89538f43cc55ba0cf6754b21c9e8c06f78329fe691d2b1df1abc5e",
+      "menu": "5ecdcfdf80c97bd3a6b8fdec01217c8633b76dc3ab45b47e5ae9f0a17a60fa97"
+    }
+  },
+  "seeds": [
+    7901
+  ],
+  "rows": [
+    {
+      "seed": null,
+      "case": "identify.R6",
+      "code": "OK"
+    },
+    {
+      "seed": null,
+      "case": "matrix",
+      "code": "OK"
+    },
+    {
+      "seed": 7901,
+      "case": "R6.original",
+      "code": "OK",
+      "cash": 1887059,
+      "wage": 1111111,
+      "job": "Мастер звуковых прогулок",
+      "occupation": {
+        "field": "service",
+        "schedule": "part_time"
+      },
+      "partner": 2,
+      "events": 29,
+      "log": "3c59105f656dccf3c6cef72f9bf9807071d166f652961cfa33995d53dd843bf2",
+      "digest": "747b4016569e54de"
+    },
+    {
+      "seed": 7901,
+      "case": "R6.read_R6",
+      "code": "OK",
+      "opened": {
+        "cash": 1887059,
+        "wage": 1111111,
+        "job": "Мастер звуковых прогулок",
+        "occupation": {
+          "field": "service",
+          "schedule": "part_time"
+        },
+        "partner": 2,
+        "events": 29,
+        "log": "3c59105f656dccf3c6cef72f9bf9807071d166f652961cfa33995d53dd843bf2",
+        "digest": "747b4016569e54de"
+      }
+    },
+    {
+      "seed": 7901,
+      "case": "R6.blocked_cut",
+      "code": "OK",
+      "reopened": {
+        "cash": 1887059,
+        "wage": 1111111,
+        "job": "Мастер звуковых прогулок",
+        "occupation": {
+          "field": "service",
+          "schedule": "part_time"
+        },
+        "partner": 2,
+        "events": 29,
+        "log": "3c59105f656dccf3c6cef72f9bf9807071d166f652961cfa33995d53dd843bf2",
+        "digest": "747b4016569e54de"
+      }
+    },
+    {
+      "seed": 7901,
+      "case": "R6.committed_cut",
+      "code": "E79_RETRY",
+      "before": {
+        "cash": 1887059,
+        "wage": 1111111,
+        "job": "Мастер звуковых прогулок",
+        "occupation": {
+          "field": "service",
+          "schedule": "part_time"
+        },
+        "partner": 2,
+        "events": 29,
+        "log": "3c59105f656dccf3c6cef72f9bf9807071d166f652961cfa33995d53dd843bf2",
+        "digest": "747b4016569e54de"
+      },
+      "once": {
+        "cash": 1888396,
+        "wage": 1111111,
+        "job": "Мастер звуковых прогулок",
+        "occupation": {
+          "field": "service",
+          "schedule": "part_time"
+        },
+        "partner": 2,
+        "events": 30,
+        "log": "123205a7fa6b4dc26b30f9e73e84c7f768aa839b83935dc12ca11f822951fa9f",
+        "digest": "c53f54bb8abe6bd0"
+      },
+      "op": {
+        "op": "add_cash",
+        "uah": 13.37
+      },
+      "status": 200,
+      "changed": [
+        "cash",
+        "digest",
+        "events",
+        "log"
+      ],
+      "final": {
+        "cash": 1889733,
+        "wage": 1111111,
+        "job": "Мастер звуковых прогулок",
+        "occupation": {
+          "field": "service",
+          "schedule": "part_time"
+        },
+        "partner": 2,
+        "events": 31,
+        "log": "e959f49947739dc26e33b75a2107678c219801336f8fb8e2c58b5a04ba995eed",
+        "digest": "e7b6d53fff402d22"
+      }
+    },
+    {
+      "seed": 7901,
+      "case": "R6.abort",
+      "code": "OK",
+      "status": 400,
+      "message": "LAB79_INSERT_REFUSED: Error code 1811: constraint failed",
+      "reopened": {
+        "cash": 1887059,
+        "wage": 1111111,
+        "job": "Мастер звуковых прогулок",
+        "occupation": {
+          "field": "service",
+          "schedule": "part_time"
+        },
+        "partner": 2,
+        "events": 29,
+        "log": "3c59105f656dccf3c6cef72f9bf9807071d166f652961cfa33995d53dd843bf2",
+        "digest": "747b4016569e54de"
+      }
+    },
+    {
+      "seed": 7901,
+      "case": "R6.cent",
+      "code": "E79_CENT",
+      "head": 30,
+      "integrity": "ok",
+      "before": 1888396,
+      "original_log": "123205a7fa6b4dc26b30f9e73e84c7f768aa839b83935dc12ca11f822951fa9f",
+      "changed_log": "b09cd9ccc4290e3c96115e005e0fc675d124a234bd43c96a601f980ae51c3772",
+      "status": 200,
+      "after": 1888397,
+      "changed": [
+        "cash",
+        "digest",
+        "log"
+      ]
+    },
+    {
+      "seed": 7901,
+      "case": "R6.gap",
+      "code": "OK",
+      "damage": {
+        "removed": 2,
+        "head": 29,
+        "integrity": "ok"
+      },
+      "status": 400,
+      "error": "Разрыв журнала перед записью №3",
+      "unchanged": true
+    },
+    {
+      "seed": 7901,
+      "case": "R6.restore.original",
+      "code": "OK",
+      "cash": 1887059,
+      "wage": 1111111,
+      "job": "Мастер звуковых прогулок",
+      "occupation": {
+        "field": "service",
+        "schedule": "part_time"
+      },
+      "partner": 2,
+      "events": 29,
+      "log": "3c59105f656dccf3c6cef72f9bf9807071d166f652961cfa33995d53dd843bf2",
+      "digest": "747b4016569e54de"
+    },
+    {
+      "seed": 7901,
+      "case": "R6.restore.reserve",
+      "code": "OK",
+      "cash": 1887059,
+      "wage": 1111111,
+      "job": "Мастер звуковых прогулок",
+      "occupation": {
+        "field": "service",
+        "schedule": "part_time"
+      },
+      "partner": 2,
+      "events": 29,
+      "log": "3c59105f656dccf3c6cef72f9bf9807071d166f652961cfa33995d53dd843bf2",
+      "digest": "747b4016569e54de"
+    }
+  ],
+  "skipped": [
+    "UI: pass --chromium",
+    "no #43 writer",
+    "no #44 writer and driver"
+  ]
+}

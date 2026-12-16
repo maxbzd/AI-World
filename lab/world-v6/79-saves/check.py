@@ -1,5 +1,6 @@
 """External, offline save lab. No command accepts a save path."""
 import argparse
+from collections import Counter
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from hashlib import file_digest
@@ -173,7 +174,7 @@ def rejection(message, role):
     # A missing pack, invalid world ID or generic 400 is not evidence that the
     # decoder actually reached our new record.
     variant = {"43": "edit", "44": "resume_trade"}[role]
-    token = "unknown variant " + chr(96) + variant + chr(96)
+    token = f"unknown variant `{variant}`"
     return "E79_UNSUPPORTED" if token in message else "E79_REFUSED"
 
 
@@ -183,27 +184,35 @@ def refused(app, key):
     check(disk(app, key) == old, "open rewrote the save")
     check(status in (400, 409, 422) and not app.call("/app/api/state")["world"],
           f"expected refusal, got HTTP {status}")
-    return dict(status=status, error=error, unchanged=True)
+    return dict(status=status, message=error, unchanged=True)
 
 
 class Lab:
     def __init__(self, builds, args):
         self.builds, self.args = builds, args
         self.old = builds["R6"]
-        self.data = dict(builds={}, seeds=args.seeds, rows=[], skipped=[])
+        self.data = dict(builds={}, seeds=args.seeds, rows=[], skipped=[], complete=False,
+                         candidate="candidate" in builds)
 
     def flush(self):
+        self.data["counts"] = dict(Counter(r["code"] for r in self.data["rows"]))
         text = json.dumps(self.data, ensure_ascii=False, indent=2)
-        (self.args.out / "result.json").write_text(text + "\n", encoding="utf-8")
+        part = self.args.out / "result.part"
+        part.write_text(text + "\n", encoding="utf-8")
+        part.replace(self.args.out / "result.json")
 
     @contextmanager
     def case(self, name):
-        row = {"seed": self.seed, "case": name, "code": "OK"}
+        row = {"seed": self.seed, "case": name, "code": "IN_PROGRESS"}
         self.data["rows"].append(row)
+        self.flush()
         try:
             yield row
         except Exception as e:
             row.update(code="E79_CHECK", error=f"{type(e).__name__}: {e}"[:450])
+        else:
+            if row["code"] == "IN_PROGRESS":
+                row["code"] = "OK"
         finally:
             print(self.seed, name, row["code"], row.get("error", ""), flush=True)
             self.flush()
@@ -587,10 +596,13 @@ class Lab:
             with TemporaryDirectory(prefix="save79-") as tmp:
                 with self.case("matrix"):
                     self.world(seed, Path(tmp).resolve())
+        errors = any(row["code"] != "OK" for row in self.data["rows"])
+        code = 1 if errors else 2 if self.data["skipped"] else 0
+        self.data["complete"] = not any(r["code"] in ("IN_PROGRESS", "E79_CHECK")
+                                        for r in self.data["rows"])
+        self.data["exit_code"] = code
         self.flush()
-        if any(row["code"] != "OK" for row in self.data["rows"]):
-            return 1
-        return 2 if self.data["skipped"] else 0
+        return code
 
 
 def main():

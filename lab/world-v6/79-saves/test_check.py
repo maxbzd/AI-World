@@ -1,5 +1,7 @@
 """Negative controls for the observer, not claims about Desktop."""
-from contextlib import closing
+from contextlib import closing, redirect_stdout
+from io import StringIO
+import json
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
@@ -32,7 +34,7 @@ class Observer(unittest.TestCase):
             self.assertFalse(cross_version(BASE, dict(BASE, **{key: "bad"})))
 
     def test_generic_400_is_not_a_version_boundary(self):
-        message = "corrupt event payload: unknown variant " + chr(96) + "edit" + chr(96)
+        message = "corrupt event payload: unknown variant `edit`"
         self.assertEqual(rejection(message, "43"), "E79_UNSUPPORTED")
         self.assertEqual(rejection(message, "44"), "E79_REFUSED")
         self.assertEqual(rejection("different pack", "43"), "E79_REFUSED")
@@ -72,12 +74,27 @@ class Observer(unittest.TestCase):
             self.assertNotEqual(before["log"], after["log"])
             self.assertRaises(AssertionError, make_gap, app, "copy")
 
+    def test_interrupted_run_is_never_green(self):
+        with TemporaryDirectory() as tmp, redirect_stdout(StringIO()):
+            root = Path(tmp)
+            lab = Lab({"R6": None}, SimpleNamespace(out=root, seeds=[1]))
+            lab.seed = 1
+            with self.assertRaises(KeyboardInterrupt):
+                with lab.case("matrix"):
+                    with lab.case("nested"):
+                        pass
+                    raise KeyboardInterrupt()
+            partial = json.loads((root / "result.json").read_text())
+            self.assertFalse(partial["complete"])
+            self.assertEqual(partial["counts"], {"IN_PROGRESS": 1, "OK": 1})
+            self.assertNotIn("exit_code", partial)
+
     def test_bad_identity_stops_before_world(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             build = Build("R6", root, root, "a" * 40)
             lab = Lab({"R6": build}, SimpleNamespace(out=root, seeds=[42], chromium=None))
-            with patch("check.launch") as launch, patch.object(lab, "world") as world:
+            with patch("check.launch") as launch, patch.object(lab, "world") as world, redirect_stdout(StringIO()):
                 client = launch.return_value.__enter__.return_value
                 client.call.return_value = dict(commit="b" * 40, version="0.3.2")
                 self.assertEqual(lab.run(), 1)
