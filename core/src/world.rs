@@ -383,6 +383,7 @@ pub struct World {
     /// Each resident's own original specialty, reconstructed from the birth record.
     pub(crate) trades: BTreeMap<ResidentId, (String, String)>,
     pub pilots: crate::business::pilot::Ledger,
+    pub careers: crate::vocation::careers::Book,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
     pub initiatives: crate::initiatives::Registry,
@@ -507,6 +508,12 @@ impl World {
         }
         if let Delta::Initiative { record } = d {
             self.initiatives.apply(rid, t, record);
+            return;
+        }
+        if let Delta::Career { record } = d {
+            if let Some((who, amount)) = self.careers.apply(t, rid, record, &self.residents) {
+                self.apply_delta(t, who, &Delta::Cash { amount });
+            }
             return;
         }
         if let Delta::Life { record } = d {
@@ -2129,6 +2136,9 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = if self.careers.empty() { original } else {
+            mix(original, fnv1a(&serde_json::to_vec(&self.careers).expect("career ledger serializes")))
+        };
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }
