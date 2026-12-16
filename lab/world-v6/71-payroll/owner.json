@@ -1,0 +1,1138 @@
+{
+  "controls": {
+    "A": {
+      "corrupt": {
+        "extra_worker": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 152
+        },
+        "late_payday": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 76
+        },
+        "negative_firm": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 152
+        },
+        "negative_payday": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 76
+        },
+        "repeat_firm": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 152
+        },
+        "repeat_payday": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 76
+        },
+        "same_worker_twice": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 152
+        },
+        "unknown_payday": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 76
+        }
+      },
+      "extra": [
+        {
+          "at": 6240,
+          "id": 19,
+          "kind": "stipend",
+          "net": 12300,
+          "seq": 85
+        },
+        {
+          "at": 6300,
+          "id": 24,
+          "kind": "work_extra",
+          "net": 7249,
+          "seq": 88
+        },
+        {
+          "at": 6420,
+          "id": 24,
+          "kind": "work_extra",
+          "net": 7249,
+          "seq": 89
+        },
+        {
+          "at": 50880,
+          "id": 19,
+          "kind": "stipend",
+          "net": 12300,
+          "seq": 200
+        },
+        {
+          "at": 85230,
+          "id": 4,
+          "kind": "work_extra",
+          "net": 48621,
+          "seq": 290
+        },
+        {
+          "at": 85140,
+          "id": 8,
+          "kind": "work_extra",
+          "net": 29172,
+          "seq": 293
+        },
+        {
+          "at": 85230,
+          "id": 23,
+          "kind": "work_extra",
+          "net": 58707,
+          "seq": 297
+        },
+        {
+          "at": 91200,
+          "id": 19,
+          "kind": "stipend",
+          "net": 12300,
+          "seq": 307
+        }
+      ],
+      "focus": [
+        {
+          "after": 36778936,
+          "at": 44640,
+          "before": 35163330,
+          "current": 501,
+          "current_seq": 93,
+          "div": 0,
+          "id": 14,
+          "net": 1615606,
+          "parts": null,
+          "payer": 501,
+          "seq": 152
+        },
+        {
+          "after": 5867865,
+          "at": 44640,
+          "before": 3929137,
+          "current": 501,
+          "current_seq": 95,
+          "div": 0,
+          "id": 20,
+          "net": 1938728,
+          "parts": null,
+          "payer": 501,
+          "seq": 152
+        },
+        {
+          "after": 102113,
+          "at": 44640,
+          "before": 102113,
+          "current": 501,
+          "current_seq": 97,
+          "div": 0,
+          "id": 23,
+          "net": 0,
+          "parts": null,
+          "payer": 501,
+          "seq": 152
+        },
+        {
+          "after": 15301555,
+          "at": 44640,
+          "before": 14089850,
+          "current": 502,
+          "current_seq": 96,
+          "div": 0,
+          "id": 22,
+          "net": 1211705,
+          "parts": null,
+          "payer": 502,
+          "seq": 153
+        }
+      ],
+      "sha256": "f00a1af56f3b8d7e625d2d624613f3ef3fa1c23c0da216b6a9718d707e83b1ce",
+      "totals": {
+        "A_blocked": 4,
+        "A_foregone": 3879336,
+        "C_lost": 0,
+        "C_net": 50073377,
+        "C_rows": 0,
+        "cash": 164646125,
+        "events": 308,
+        "firm_net": 28964672,
+        "firms_cash": 1767095117,
+        "gap_pensioner": 0,
+        "gap_student": 0,
+        "gaps": 4,
+        "january_net": 8946781,
+        "matched_net": 41126596,
+        "negative": 4,
+        "negative_tills": 0,
+        "net": 50073377,
+        "outside_net": 21108705,
+        "rounding_abs": 2,
+        "rows": 49,
+        "statements": 4,
+        "unresolved": 0,
+        "unresolved_net": 0
+      }
+    },
+    "B": {
+      "corrupt": {
+        "extra_worker": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 142
+        },
+        "late_payday": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 187
+        },
+        "negative_firm": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 142
+        },
+        "negative_payday": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 187
+        },
+        "repeat_firm": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 142
+        },
+        "repeat_payday": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 187
+        },
+        "same_worker_twice": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 142
+        },
+        "unknown_payday": {
+          "baseline_state_changed": true,
+          "refused": true,
+          "seq": 187
+        }
+      },
+      "extra": [
+        {
+          "at": 6240,
+          "id": 19,
+          "kind": "stipend",
+          "net": 12300,
+          "seq": 76
+        },
+        {
+          "at": 6300,
+          "id": 24,
+          "kind": "work_extra",
+          "net": 7249,
+          "seq": 77
+        },
+        {
+          "at": 6420,
+          "id": 24,
+          "kind": "work_extra",
+          "net": 7249,
+          "seq": 78
+        },
+        {
+          "at": 44820,
+          "id": 1,
+          "kind": "work_extra",
+          "net": 26624,
+          "seq": 171
+        },
+        {
+          "at": 50880,
+          "id": 19,
+          "kind": "stipend",
+          "net": 12300,
+          "seq": 197
+        },
+        {
+          "at": 85230,
+          "id": 4,
+          "kind": "work_extra",
+          "net": 48621,
+          "seq": 288
+        },
+        {
+          "at": 91200,
+          "id": 19,
+          "kind": "stipend",
+          "net": 12300,
+          "seq": 302
+        }
+      ],
+      "focus": [
+        {
+          "after": 35082838,
+          "at": 44640,
+          "before": 34196860,
+          "current": 501,
+          "current_seq": 82,
+          "div": 0,
+          "id": 14,
+          "net": 885978,
+          "parts": [
+            {
+              "city": "london",
+              "end": 44640,
+              "rate": 2000000,
+              "seq": 82,
+              "start": 20160,
+              "title": "employee"
+            }
+          ],
+          "payer": 501,
+          "seq": 142
+        },
+        {
+          "after": 7927507,
+          "at": 44640,
+          "before": 7197878,
+          "current": null,
+          "current_seq": 83,
+          "div": 0,
+          "id": 15,
+          "net": 729629,
+          "parts": [
+            {
+              "city": "berlin",
+              "end": 20160,
+              "rate": 2000000,
+              "seq": 65,
+              "start": 0,
+              "title": "employee"
+            }
+          ],
+          "payer": 501,
+          "seq": 142
+        },
+        {
+          "after": -442311,
+          "at": 44640,
+          "before": -1640987,
+          "current": null,
+          "current_seq": 87,
+          "div": 0,
+          "id": 16,
+          "net": 1198676,
+          "parts": [
+            {
+              "city": "kyiv",
+              "end": 33120,
+              "rate": 2000000,
+              "seq": 66,
+              "start": 0,
+              "title": "employee"
+            }
+          ],
+          "payer": 501,
+          "seq": 142
+        },
+        {
+          "after": 5721939,
+          "at": 44640,
+          "before": 3929137,
+          "current": 501,
+          "current_seq": 84,
+          "div": 0,
+          "id": 20,
+          "net": 1792802,
+          "parts": [
+            {
+              "city": "tokyo",
+              "end": 20160,
+              "rate": 2000000,
+              "seq": 70,
+              "start": 0,
+              "title": "employee"
+            },
+            {
+              "city": "tokyo",
+              "end": 44640,
+              "rate": 2400000,
+              "seq": 84,
+              "start": 20160,
+              "title": "employee"
+            }
+          ],
+          "payer": 501,
+          "seq": 142
+        },
+        {
+          "after": 14819479,
+          "at": 44640,
+          "before": 14089850,
+          "current": 502,
+          "current_seq": 85,
+          "div": 0,
+          "id": 22,
+          "net": 729629,
+          "parts": [
+            {
+              "city": "berlin",
+              "end": 20160,
+              "rate": 2000000,
+              "seq": 72,
+              "start": 0,
+              "title": "employee"
+            }
+          ],
+          "payer": 501,
+          "seq": 142
+        },
+        {
+          "after": 831742,
+          "at": 44640,
+          "before": 102113,
+          "current": 501,
+          "current_seq": 86,
+          "div": 0,
+          "id": 23,
+          "net": 729629,
+          "parts": [
+            {
+              "city": "kyiv",
+              "end": 20160,
+              "rate": 2000000,
+              "seq": 73,
+              "start": 0,
+              "title": "employee"
+            }
+          ],
+          "payer": 501,
+          "seq": 142
+        },
+        {
+          "after": 15483962,
+          "at": 44640,
+          "before": 14819479,
+          "current": 502,
+          "current_seq": 85,
+          "div": 0,
+          "id": 22,
+          "net": 664483,
+          "parts": [
+            {
+              "city": "berlin",
+              "end": 44640,
+              "rate": 1500000,
+              "seq": 85,
+              "start": 20160,
+              "title": "employee"
+            }
+          ],
+          "payer": 502,
+          "seq": 143
+        },
+        {
+          "after": 5193670,
+          "at": 50880,
+          "before": 4755680,
+          "current": null,
+          "current_seq": 183,
+          "div": 0,
+          "id": 14,
+          "net": 437990,
+          "parts": [
+            {
+              "city": "london",
+              "end": 20160,
+              "rate": 1200000,
+              "seq": 64,
+              "start": 0,
+              "title": "cashier"
+            }
+          ],
+          "payer": null,
+          "seq": 195
+        },
+        {
+          "after": 12271538,
+          "at": 50880,
+          "before": 11301704,
+          "current": 501,
+          "current_seq": 184,
+          "div": 0,
+          "id": 24,
+          "net": 969834,
+          "parts": [
+            {
+              "city": "warsaw",
+              "end": 44640,
+              "rate": 1200000,
+              "seq": 74,
+              "start": 0,
+              "title": "cashier"
+            }
+          ],
+          "payer": null,
+          "seq": 199
+        }
+      ],
+      "sha256": "4cb4b631a21de938d04d7d16ef185a8ed9cb3d112f303b9fa2455b4a0529ded9",
+      "totals": {
+        "A_blocked": 0,
+        "A_foregone": 0,
+        "C_lost": 6936668,
+        "C_net": 40472042,
+        "C_rows": 14,
+        "C_status": 0,
+        "C_status_net": 0,
+        "cash": 161607599,
+        "events": 304,
+        "firm_gross": 38421688,
+        "firm_net": 30929459,
+        "firms_cash": 1764654391,
+        "former_payee": 19,
+        "gap_pensioner": 0,
+        "gap_student": 0,
+        "gaps": 0,
+        "matched_net": 47408710,
+        "negative": 3,
+        "negative_tills": 0,
+        "net": 47408710,
+        "outside_net": 16479251,
+        "parts": 56,
+        "rounding_abs": 1,
+        "rows": 55,
+        "statements": 4,
+        "unresolved": 0,
+        "unresolved_net": 0
+      }
+    },
+    "date_cases": {
+      "10": {
+        "A": [
+          [
+            0,
+            501,
+            1615606
+          ]
+        ],
+        "B": [
+          [
+            0,
+            501,
+            1615606
+          ]
+        ]
+      },
+      "11": {
+        "A": [
+          [
+            0,
+            501,
+            1615606
+          ]
+        ],
+        "B": [
+          [
+            0,
+            501,
+            1615606
+          ]
+        ]
+      },
+      "12": {
+        "A": [
+          [
+            0,
+            501,
+            1615606
+          ]
+        ],
+        "B": [
+          [
+            0,
+            501,
+            1615606
+          ]
+        ]
+      },
+      "13": {
+        "A": [
+          [
+            0,
+            501,
+            1615606
+          ]
+        ],
+        "B": [
+          [
+            0,
+            501,
+            1615606
+          ]
+        ]
+      },
+      "14": {
+        "A": [
+          [
+            0,
+            501,
+            1615606
+          ]
+        ],
+        "B": [
+          [
+            0,
+            501,
+            885978
+          ],
+          [
+            6240,
+            null,
+            437990
+          ]
+        ]
+      },
+      "15": {
+        "A": [],
+        "B": [
+          [
+            0,
+            501,
+            729629
+          ]
+        ]
+      },
+      "16": {
+        "A": [],
+        "B": [
+          [
+            0,
+            501,
+            1198676
+          ]
+        ]
+      },
+      "17": {
+        "A": [
+          [
+            0,
+            501,
+            0
+          ]
+        ],
+        "B": []
+      },
+      "18": {
+        "A": [
+          [
+            6240,
+            null,
+            234377
+          ]
+        ],
+        "B": [
+          [
+            6240,
+            null,
+            234377
+          ]
+        ]
+      },
+      "19": {
+        "A": [
+          [
+            6240,
+            null,
+            96983
+          ]
+        ],
+        "B": [
+          [
+            6240,
+            null,
+            96983
+          ]
+        ]
+      },
+      "2": {
+        "A": [
+          [
+            0,
+            501,
+            1615606
+          ]
+        ],
+        "B": [
+          [
+            0,
+            501,
+            36
+          ],
+          [
+            6240,
+            null,
+            969812
+          ]
+        ]
+      },
+      "20": {
+        "A": [
+          [
+            0,
+            501,
+            1938728
+          ]
+        ],
+        "B": [
+          [
+            0,
+            501,
+            1792802
+          ]
+        ]
+      },
+      "21": {
+        "A": [],
+        "B": []
+      },
+      "22": {
+        "A": [
+          [
+            0,
+            502,
+            1211705
+          ]
+        ],
+        "B": [
+          [
+            0,
+            501,
+            729629
+          ],
+          [
+            0,
+            502,
+            664483
+          ]
+        ]
+      },
+      "23": {
+        "A": [
+          [
+            0,
+            501,
+            0
+          ]
+        ],
+        "B": [
+          [
+            0,
+            501,
+            729629
+          ]
+        ]
+      },
+      "24": {
+        "A": [],
+        "B": [
+          [
+            6240,
+            null,
+            969834
+          ]
+        ]
+      },
+      "3": {
+        "A": [],
+        "B": [
+          [
+            6240,
+            null,
+            969834
+          ]
+        ]
+      },
+      "4": {
+        "A": [],
+        "B": [
+          [
+            6240,
+            null,
+            969834
+          ]
+        ]
+      },
+      "5": {
+        "A": [],
+        "B": [
+          [
+            6240,
+            null,
+            969834
+          ]
+        ]
+      },
+      "6": {
+        "A": [
+          [
+            6240,
+            null,
+            969834
+          ]
+        ],
+        "B": [
+          [
+            6240,
+            null,
+            969834
+          ]
+        ]
+      },
+      "7": {
+        "A": [
+          [
+            6240,
+            null,
+            969834
+          ]
+        ],
+        "B": [
+          [
+            6240,
+            null,
+            969834
+          ]
+        ]
+      },
+      "8": {
+        "A": [
+          [
+            6240,
+            null,
+            969834
+          ]
+        ],
+        "B": [
+          [
+            0,
+            501,
+            1615570
+          ],
+          [
+            6240,
+            null,
+            22
+          ]
+        ]
+      },
+      "9": {
+        "A": [
+          [
+            0,
+            501,
+            1615606
+          ]
+        ],
+        "B": [
+          [
+            0,
+            501,
+            1615606
+          ]
+        ]
+      }
+    }
+  },
+  "regressions": [
+    "unknown_period",
+    "retroactive_legacy",
+    "wrong_version",
+    "wrong_month",
+    "swapped_payer",
+    "wrong_basis",
+    "overlap",
+    "gap",
+    "wrong_gross",
+    "consistent_extra_penny",
+    "wrong_till",
+    "wrong_wallet",
+    "entire_payment_absent",
+    "entire_statement_absent",
+    "repeat_statement",
+    "time_reversal"
+  ],
+  "rows": [
+    {
+      "A": {
+        "ledger": "b873641cea8c7fd25c1659a8df2bcd40336a94a48c3536677375d700040fbaca",
+        "sha256": "1976d6e1fe44100bd94270cb0dc8a72b019beddc47ec440a6fa59aa37a6f3e97",
+        "state": {
+          "digest": "51b5aa11786fd585",
+          "now": 259200
+        },
+        "totals": {
+          "A_blocked": 0,
+          "A_foregone": 0,
+          "C_lost": 0,
+          "C_net": 824848410,
+          "C_rows": 0,
+          "cash": 304445225,
+          "events": 3930,
+          "firms_cash": 100680077,
+          "gap_pensioner": 0,
+          "gap_student": 0,
+          "gaps": 0,
+          "january_net": 129099759,
+          "matched_net": 695748651,
+          "negative": 0,
+          "negative_tills": 0,
+          "net": 824848410,
+          "outside_net": 824848410,
+          "rounding_abs": 4,
+          "rows": 144,
+          "statements": 22,
+          "unresolved": 0,
+          "unresolved_net": 0
+        }
+      },
+      "B": {
+        "ledger": "72edd935072ff176ebf8a9779ec3ab2163bd917fa16cb38a5e00986ecdbbdaed",
+        "sha256": "35d41bee689f714f130d37df9efd1c4c28885dee8566f63aba5fcd18ea06ee10",
+        "state": {
+          "digest": "a0aa5bde5e79a858",
+          "now": 259200
+        },
+        "totals": {
+          "A_blocked": 0,
+          "A_foregone": 0,
+          "C_lost": 0,
+          "C_net": 674800575,
+          "C_rows": 0,
+          "cash": 261631904,
+          "events": 3963,
+          "firm_gross": 0,
+          "firms_cash": 70985556,
+          "former_payee": 0,
+          "gap_pensioner": 0,
+          "gap_student": 0,
+          "gaps": 0,
+          "matched_net": 674800575,
+          "negative": 1,
+          "negative_tills": 0,
+          "net": 674800575,
+          "outside_net": 674800575,
+          "parts": 132,
+          "rounding_abs": 5,
+          "rows": 120,
+          "statements": 16,
+          "unresolved": 0,
+          "unresolved_net": 0
+        }
+      },
+      "aborted": {
+        "digest": "c40492c33f0a3f12",
+        "now": 44640
+      },
+      "mode_off": "b68ce672e29f958a972f9ef60b566c6cd3953d2011925a0b58f8827127e13816",
+      "off_identical": true,
+      "seed": 71201,
+      "size": 24,
+      "split_A": 129600,
+      "split_B": 48960
+    },
+    {
+      "A": {
+        "ledger": "fbb03578337c3ef662153ece864c2bcfc8fd416dfb5b3cfc8db48e0d715b3191",
+        "sha256": "3a50cff9dbe0f438b5ebc519ff2b6a678a8217b3f799becf12357386bd516227",
+        "state": {
+          "digest": "4e188796b5fd49ed",
+          "now": 259200
+        },
+        "totals": {
+          "A_blocked": 0,
+          "A_foregone": 0,
+          "C_lost": 0,
+          "C_net": 3641741316,
+          "C_rows": 0,
+          "cash": 1350160385,
+          "events": 19892,
+          "firm_net": 20354813,
+          "firms_cash": 203870376,
+          "gap_pensioner": 0,
+          "gap_student": 0,
+          "gaps": 0,
+          "january_net": 633152283,
+          "matched_net": 3008589033,
+          "negative": 10,
+          "negative_tills": 0,
+          "net": 3641741316,
+          "outside_net": 3621386503,
+          "rounding_abs": 18,
+          "rows": 694,
+          "statements": 73,
+          "unresolved": 0,
+          "unresolved_net": 0
+        }
+      },
+      "B": {
+        "ledger": "d02e0d48d839cb677a0d8f4fde0e175b933d078cbdbcb95c78ded9e9b425ddba",
+        "sha256": "047f66da495ab97c36b1e17dcf1030264d1417dcf3a254b38d57638f40a0fa8c",
+        "state": {
+          "digest": "b900cdc23b4dbc73",
+          "now": 259200
+        },
+        "totals": {
+          "A_blocked": 0,
+          "A_foregone": 0,
+          "C_lost": 1503577,
+          "C_net": 3270130294,
+          "C_rows": 3,
+          "C_status": 1,
+          "C_status_net": 226226,
+          "cash": 1257207929,
+          "events": 19781,
+          "firm_gross": 13211981,
+          "firm_net": 10635644,
+          "firms_cash": 158170143,
+          "former_payee": 4,
+          "gap_pensioner": 0,
+          "gap_student": 0,
+          "gaps": 0,
+          "matched_net": 3271633871,
+          "negative": 8,
+          "negative_tills": 0,
+          "net": 3271633871,
+          "outside_net": 3260998227,
+          "parts": 618,
+          "rounding_abs": 10,
+          "rows": 588,
+          "statements": 56,
+          "unresolved": 0,
+          "unresolved_net": 0
+        }
+      },
+      "aborted": {
+        "digest": "4207beae726e9dbe",
+        "now": 44640
+      },
+      "first_exclusion": {
+        "first": {
+          "after": -5988573,
+          "at": 129600,
+          "before": -6394794,
+          "current": 3,
+          "current_seq": 8006,
+          "div": 0,
+          "id": 22,
+          "net": 406221,
+          "parts": [
+            {
+              "city": "tokyo",
+              "end": 101541,
+              "rate": 1344968,
+              "seq": 3626,
+              "start": 84960,
+              "title": "employee"
+            }
+          ],
+          "payer": 1,
+          "seq": 10048
+        },
+        "later": {
+          "after": -5190312,
+          "at": 129600,
+          "before": -5988573,
+          "current": 3,
+          "current_seq": 8006,
+          "div": 0,
+          "id": 22,
+          "net": 798261,
+          "parts": [
+            {
+              "city": "tokyo",
+              "end": 129600,
+              "rate": 1561825,
+              "seq": 8006,
+              "start": 101541,
+              "title": "employee"
+            }
+          ],
+          "payer": 3,
+          "seq": 10050
+        },
+        "status": false
+      },
+      "mode_off": "c1a5017990a31200ecafb587ff347b9196875998f6359abb1dac6388c5f3c3e0",
+      "off_identical": true,
+      "seed": 71202,
+      "size": 120,
+      "split_A": 129600,
+      "split_B": 48960
+    }
+  ],
+  "totals": {
+    "A": {
+      "A_blocked": 0,
+      "A_foregone": 0,
+      "C_lost": 0,
+      "C_net": 4466589726,
+      "C_rows": 0,
+      "cash": 1654605610,
+      "events": 23822,
+      "firm_net": 20354813,
+      "firms_cash": 304550453,
+      "gap_pensioner": 0,
+      "gap_student": 0,
+      "gaps": 0,
+      "january_net": 762252042,
+      "matched_net": 3704337684,
+      "negative": 10,
+      "negative_tills": 0,
+      "net": 4466589726,
+      "outside_net": 4446234913,
+      "rounding_abs": 22,
+      "rows": 838,
+      "statements": 95,
+      "unresolved": 0,
+      "unresolved_net": 0
+    },
+    "B": {
+      "A_blocked": 0,
+      "A_foregone": 0,
+      "C_lost": 1503577,
+      "C_net": 3944930869,
+      "C_rows": 3,
+      "C_status": 1,
+      "C_status_net": 226226,
+      "cash": 1518839833,
+      "events": 23744,
+      "firm_gross": 13211981,
+      "firm_net": 10635644,
+      "firms_cash": 229155699,
+      "former_payee": 4,
+      "gap_pensioner": 0,
+      "gap_student": 0,
+      "gaps": 0,
+      "matched_net": 3946434446,
+      "negative": 9,
+      "negative_tills": 0,
+      "net": 3946434446,
+      "outside_net": 3935798802,
+      "parts": 750,
+      "rounding_abs": 15,
+      "rows": 708,
+      "statements": 72,
+      "unresolved": 0,
+      "unresolved_net": 0
+    }
+  }
+}

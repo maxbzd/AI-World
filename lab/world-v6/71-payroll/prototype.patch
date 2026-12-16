@@ -1,0 +1,127 @@
+--- a/core/src/lib.rs
++++ b/core/src/lib.rs
+@@ -36,3 +36,4 @@
+ pub mod model;
+ pub mod pack;
++mod period;
+ pub mod pricing;
+--- a/core/src/world.rs
++++ b/core/src/world.rs
+@@ -379,3 +379,4 @@
+ #[derive(Clone, Debug, Default)]
+ pub struct World {
++    pub(crate) payroll: crate::period::Book,
+     /// Derived from Payday and BusinessMonthly, never used to re-price a past event.
+@@ -1578,3 +1579,4 @@
+         }
++        self.payroll.observe(t, &self.residents);
+         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
+         let touched: Vec<ResidentId> = match ev {
+--- a/core/src/store.rs
++++ b/core/src/store.rs
+@@ -108,2 +108,13 @@
+     pub fn append(&self, t: SimTime, ev: &Event) -> Result<i64> {
++        self.append_tagged(t, ev, None)
++    }
++
++    pub(crate) fn append_tagged(&self, t: SimTime, ev: &Event, tag: Option<serde_json::Value>) -> Result<i64> {
++        let payload = if let Some(sheet) = tag {
++            let mut item = serde_json::to_value(ev)?;
++            item["payroll71"] = sheet;
++            serde_json::to_string(&item)?
++        } else {
++            serde_json::to_string(ev)?
++        };
+         self.conn.execute(
+@@ -110,3 +121,3 @@
+             "INSERT INTO events (t, kind, subject, payload) VALUES (?1, ?2, ?3, ?4)",
+-            params![t.0, ev.kind(), ev.subject(), serde_json::to_string(ev)?],
++            params![t.0, ev.kind(), ev.subject(), payload],
+         )?;
+--- a/core/src/business.rs
++++ b/core/src/business.rs
+@@ -32,3 +32,8 @@
+ /// One month of a business: what it sold, what it cost, who got paid.
+ pub fn month(pack: &Pack, world: &World, b: &Business, t: SimTime, rng: &mut Rng) -> MonthResult {
++    month_with_sheet(pack, world, b, t, rng, None)
++}
++
++// Staff still determines capacity, never substitute the prior month's payees as current staff.
++pub fn month_with_sheet(pack: &Pack, world: &World, b: &Business, t: SimTime, rng: &mut Rng, sheet: Option<&[(u32, i64, i64)]>) -> MonthResult {
+     let arch = archetype_of(pack, b);
+@@ -90,3 +95,6 @@
+     let due = b.employees.iter().filter(|(id, _)| !crate::vocation::paid(world, **id, t));
+-    let gross_wages: f64 = due.clone().map(|(_, w)| *w as f64 * infl).sum();
++    let gross_wages: f64 = match sheet {
++        Some(rows) => rows.iter().map(|(_, gross, _)| *gross as f64).sum(),
++        None => due.clone().map(|(_, w)| *w as f64 * infl).sum(),
++    };
+     let tax = revenue * pack.social.business_tax_rate;
+@@ -96,4 +104,7 @@
+     let net = pack.world.demographics.net_wage_ratio;
+-    let wages: Vec<(ResidentId, i64)> = due.map(|(r, w)| (*r, (*w as f64 * infl * net).round() as i64)).collect();
++    let wages: Vec<(ResidentId, i64)> = match sheet {
++        Some(rows) => rows.iter().map(|(r, _, amount)| (*r, *amount)).collect(),
++        None => due.map(|(r, w)| (*r, (*w as f64 * infl * net).round() as i64)).collect(),
++    };
+
+     // Profit is paid out only when the business keeps a cushion of two months' fixed costs and wages.
+--- a/core/src/sim.rs
++++ b/core/src/sim.rs
+@@ -216,3 +216,7 @@
+     fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
+-        self.store.append(t, &ev)?;
++        self.emit_tagged(t, ev, None)
++    }
++
++    fn emit_tagged(&mut self, t: SimTime, ev: Event, tag: Option<serde_json::Value>) -> Result<()> {
++        self.store.append_tagged(t, &ev, tag)?;
+         self.world.apply(t, &ev);
+@@ -562,2 +566,11 @@
+-    fn payday(&mut self, t: SimTime) -> Result<()> {
++    fn period_mode(&self) -> Result<bool> {
++        match self.store.meta_get("payroll71")?.as_deref() {
++            None | Some("off") => Ok(false),
++            Some("calendar-v1") => Ok(true),
++            _ => bail!("Unknown lab payroll mode"),
++        }
++    }
++
++    fn payday(&mut self, t: SimTime) -> Result<()> {
++        let sheet = self.period_mode()?.then(|| self.world.payroll.settle(&self.world, &self.pack, t, None)).transpose()?;
+         let net = self.pack.world.demographics.net_wage_ratio;
+@@ -570,3 +583,10 @@
+             let r=&self.world.residents[&id];
++            if let Some(sheet) = &sheet {
++                if let Ok(i) = sheet.lines.binary_search_by_key(&id, |line| line.id) {
++                    let row = &sheet.lines[i];
++                    self.emit_tagged(t, Event::Payday { id, amount_minor: row.net }, Some(sheet.tag(Some(row))))?;
++                }
++                continue;
++            }
+             // Employees of a business are paid by it, in the business's monthly step.
+             if r.employer.is_some() || crate::vocation::paid(&self.world, id, t) {
+@@ -1133,4 +1153,6 @@
+             let mut rng = Rng::keyed(seed, &[0xB125, id as u64, t.0 as u64]);
+-            let res = business::month(&self.pack, &self.world, &self.world.businesses[&id], t, &mut rng);
+-            self.emit(
++            let sheet = self.period_mode()?.then(|| self.world.payroll.settle(&self.world, &self.pack, t, Some(id))).transpose()?;
++            let rows = sheet.as_ref().map(|s| s.lines.iter().map(|r| (r.id, r.gross, r.net)).collect::<Vec<_>>());
++            let res = business::month_with_sheet(&self.pack, &self.world, &self.world.businesses[&id], t, &mut rng, rows.as_deref());
++            self.emit_tagged(
+                 t,
+@@ -1143,4 +1165,5 @@
+                     dividends: res.dividends,
+                     reputation_d: res.reputation_d,
+                 },
++                sheet.as_ref().map(|s| s.tag(None)),
+             )?;
+--- a/core/src/studio.rs
++++ b/core/src/studio.rs
+@@ -694,3 +694,6 @@
+         self.world.residents.clear();
+         self.world.trades.clear();
++        // replace_draft discarded provisional births/portraits. Rebase the derived
++        // sequence index to the real header, preserving any pre-start reseeds.
++        self.world.payroll = crate::period::Book::header(&self.store)?;
+         for event in &roster {
