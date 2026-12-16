@@ -127,10 +127,16 @@ fn society_step(v: &ResidentView, reason: WakeReason, rng: &mut Rng) -> Option<R
     };
     let act = |wish: &str, action| step(wish, Primitive::Society { action });
     let s = &v.society;
-    const BRIEF: &str = "Составить три вопроса для интервью с новым жителем района.";
+    use crate::society::{LEGACY_BRIEF as BRIEF, routine};
     for o in &s.orders {
         let d = &o.deal;
         let deal = d.id;
+        if d.routine.is_some() {
+            if let Some((why, action)) = routine::respond(v, o) {
+                return act(&why, action);
+            }
+            continue;
+        }
         match d.phase {
             Phase::Offered if d.terms().author != v.id => {
                 if d.brief != BRIEF
@@ -234,15 +240,9 @@ fn society_step(v: &ResidentView, reason: WakeReason, rng: &mut Rng) -> Option<R
     }
     if v.age >= 18 && s.orders.is_empty() && v.cash_uah > 1500. && rng.chance(0.04) {
         if let Some(p) = v.people.iter().find(|p| p.closeness >= 0.15 && p.age >= 18) {
-            return act(
-                "Поручу знакомому подготовить интервью.",
-                Offer {
-                    to: p.id,
-                    brief: BRIEF.into(),
-                    fee: 250,
-                    days: 10,
-                },
-            );
+            if let Some((why, action)) = routine::offer(v, p.id) {
+                return act(why, action);
+            }
         }
     }
     if rng.chance(0.09) {
