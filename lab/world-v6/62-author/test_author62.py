@@ -72,6 +72,11 @@ class Author(unittest.TestCase):
     def test_warn_on_unpriced_employment(self):
         self.assertTrue(any("Оклад" in w for w in generate(TEXT.replace("Оклад: 14000. ", ""))["warnings"]))
 
+    def test_future_dob_is_not_displayed_as_negative_age(self):
+        with self.assertRaisesRegex(ValueError, "позже даты мира") as result:
+            generate(TEXT + " Дата рождения: 2021-11-30.")
+        self.assertNotIn("возраст -", str(result.exception))
+
     def test_dates(self):
         for dob in ["1987-02-01", "1986-02-02"]:
             self.assertEqual(generate(TEXT + " Дата рождения: " + dob + ".")["birth"], dob)

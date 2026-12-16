@@ -99,7 +99,7 @@ def exercise(exe, tmp, text, seed, mode, output):
                 refused(base, prefix + "local-author", dict(req, mode="model"), 422)
             compose(text + " Дата рождения: 2021-11-30.")
             page.locator('.workshop [role=alert]').wait_for()
-            assert "возраст" in page.locator('.workshop [role=alert]').inner_text()
+            assert "позже даты мира" in page.locator('.workshop [role=alert]').inner_text()
             shot("conflict")
             tool("exit")
             count(5)

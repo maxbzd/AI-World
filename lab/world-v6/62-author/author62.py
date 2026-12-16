@@ -110,6 +110,8 @@ def prepare(text, today):
             now = date.fromisoformat(today)
         except ValueError:
             raise ValueError("Нужна существующая дата рождения ГГГГ-ММ-ДД") from None
+        if dob > now:
+            raise ValueError(f"Дата рождения {births[0]} позже даты мира {today}. Проверьте дату и возраст.")
         age = now.year - dob.year - ((now.month, now.day) < (dob.month, dob.day))
         if age != facts["age"]:
             raise ValueError(f"На {today} указанной дате рождения соответствует возраст {age}, "
@@ -184,10 +186,10 @@ def compose(facts, seed, mode, picks, correction=""):
     else:
         warnings.append("Цель вне однозначных правил. Предложенный шаг из сцены может не подойти.")
     # An author-written D scene is a prior incident, not today's action.
-    role = ("Работа: " + card["profession"] if card["profession"] else "Без оплачиваемой работы")
+    role = ("Профессия — " + card["profession"] if card["profession"] else "Сейчас без оплачиваемой работы")
     scene = CHOICES[picks["choice"]][1]
     step = portrait["goals"]["short_term"][0]
-    portrait["biography"] = (f"{role}. Из недавнего: {scene} "
+    portrait["biography"] = (f"{role}. {scene} "
                              f"Теперь хочется {facts['goal']}. Первый шаг — {step}.")
     locked = sorted({PATHS[k] for k in facts} | {"real"})
     delta = None
