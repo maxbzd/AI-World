@@ -392,16 +392,34 @@ fn public_lookup_drops_private_rows_and_rejects_fake_owners() {
         "world_id":"sample","revision":11,"now_minute":0,
         "apps":[{"app_id":1,"service_key":"x","name":"X","owner_kind":"system",
                  "version":1,"capabilities":["short_text"],"status":"live"}],
-        "accounts":[{"account_id":11,"app_id":1,"status":"live","visibility":"private"}]
+        "accounts":[{"account_id":11,"app_id":1,"handle":"atelier","status":"live","visibility":"private"}]
     });
     let lookup = |data: &serde_json::Value| {
         serde_json::from_value::<PublicAccounts>(data.clone())
             .unwrap()
             .lookup(&s, "Twitter", 11)
     };
+    let find = |data: &serde_json::Value, handle: &str| {
+        serde_json::from_value::<PublicAccounts>(data.clone())
+            .unwrap()
+            .find(&s, "Twitter", handle)
+    };
     assert_eq!(lookup(&v).unwrap(), None);
+    assert_eq!(find(&v, "atelier").unwrap(), None);
     v["accounts"][0]["visibility"] = "public".into();
     assert_eq!(lookup(&v).unwrap(), Some((1, 11)));
+    assert_eq!(find(&v, " @ATELIER ").unwrap(), Some((1, 11)));
+    for typo in ["@@atelier", "atelіer", "atel ier", "atelier.", "", "@"] {
+        assert_eq!(find(&v, typo).unwrap(), None);
+    }
+    let mut dup = v.clone();
+    dup["accounts"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!({
+            "app_id":1,"account_id":12,"handle":"Atelier","visibility":"public","status":"live"
+        }));
+    assert!(find(&dup, "atelier").is_err());
     v["accounts"][0]["status"] = "closed".into();
     assert_eq!(lookup(&v).unwrap(), None);
     v["apps"][0]["owner_kind"] = "resident".into();
@@ -428,9 +446,17 @@ fn from_real_social81() {
         };
         let rows: PublicAccounts = serde_json::from_value(data[phase].clone()).unwrap();
         for alias in ["X", "Twitter", "Твіттер"] {
+            assert_eq!(
+                rows.find(&s, alias, "@ATELIER").unwrap(),
+                x.then_some((1, 11))
+            );
             assert_eq!(rows.lookup(&s, alias, 11).unwrap(), x.then_some((1, 11)));
         }
         for alias in ["YouTube", "YouTube Shorts", "Ютуб Шортс"] {
+            assert_eq!(
+                rows.find(&s, alias, "@atelier").unwrap(),
+                youtube.then_some((5, 51))
+            );
             assert_eq!(
                 rows.lookup(&s, alias, 51).unwrap(),
                 youtube.then_some((5, 51))

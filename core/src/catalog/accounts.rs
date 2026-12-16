@@ -1,6 +1,6 @@
 //! Small boundary for №81's already-authorized *public* projection. The
 //! host must obtain it afresh for the viewer, never from an HTTP parameter.
-//! Unknown fields (bio, handle, owner, etc.) are not copied into this view.
+//! Unknown fields (bio, owner, etc.) are not copied into this view.
 use super::*;
 
 #[derive(Deserialize)]
@@ -26,12 +26,76 @@ struct App {
 #[derive(Deserialize)]
 struct Account {
     account_id: u64,
+    handle: String,
     app_id: u64,
     status: String,
     visibility: String,
 }
 
+// Same namespace as №81 Details::normalized. No fuzzy matching of handles.
+fn normalized(raw: &str) -> Option<String> {
+    let s = raw.trim();
+    let s = s.strip_prefix('@').unwrap_or(s);
+    ((1..=32).contains(&s.len())
+        && s.bytes().any(|b| b.is_ascii_alphanumeric())
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b)))
+    .then(|| s.to_ascii_lowercase())
+}
+
 impl PublicAccounts {
+    fn ensure_current(&self, current: &Scope<'_>) -> Result<()> {
+        ensure!(
+            self.world_id == current.world_id
+                && self.now_minute == current.now_minute
+                && self.revision == current.revision,
+            "Срез аккаунтов не соответствует миру"
+        );
+        Ok(())
+    }
+
+    /// Search without already knowing an ID. A handle is only a selector
+    /// inside one service. Follow the returned stable IDs, never the string.
+    pub fn find(
+        &self,
+        current: &Scope<'_>,
+        query: &str,
+        handle: &str,
+    ) -> Result<Option<(u64, u64)>> {
+        self.ensure_current(current)?;
+        let Some(handle) = normalized(handle) else {
+            return Ok(None);
+        };
+        let Some(rule) = current
+            .inspect(Language::Ru, Some(query))?
+            .into_iter()
+            .find(|r| r.eligibility == Eligibility::Candidate)
+        else {
+            return Ok(None);
+        };
+        let Some(app) = self
+            .apps
+            .iter()
+            .find(|a| a.service_key == rule.service_key && (1..=7).contains(&a.app_id))
+        else {
+            return Ok(None);
+        };
+        let mut hits = self.accounts.iter().filter(|a| {
+            a.app_id == app.app_id
+                && a.visibility == "public"
+                && a.status == "live"
+                && normalized(&a.handle).as_ref() == Some(&handle)
+        });
+        let Some(hit) = hits.next() else {
+            return Ok(None);
+        };
+        ensure!(
+            hits.next().is_none(),
+            "Неоднозначный адрес в одной площадке"
+        );
+        self.lookup(current, query, hit.account_id)
+    }
+
     /// Resolve only a public, live, still-listed account on №81 initial services.
     /// This route cannot mark a platform's distinctive mechanic as implemented.
     pub fn lookup(
@@ -40,13 +104,7 @@ impl PublicAccounts {
         query: &str,
         account_id: u64,
     ) -> Result<Option<(u64, u64)>> {
-        let scope = Scope {
-            world_id: &self.world_id,
-            revision: self.revision,
-            now_minute: self.now_minute,
-            mode: current.mode,
-        };
-        ensure!(scope == *current, "Срез аккаунтов не соответствует миру");
+        self.ensure_current(current)?;
         let mut seen = std::collections::BTreeSet::new();
         for row in &self.accounts {
             ensure!(seen.insert(row.account_id), "Повторный номер аккаунта");
@@ -93,7 +151,7 @@ impl PublicAccounts {
             })
             .collect::<Vec<_>>();
         Projection {
-            scope,
+            scope: current.clone(),
             apps: &apps,
             accounts: &accounts,
         }
