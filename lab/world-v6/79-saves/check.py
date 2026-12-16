@@ -232,7 +232,7 @@ class Lab:
             app.close()
             return short(actual)
 
-    def cut_before(self, writer, row):
+    def cut_before(self, writer, row, edit=False):
         key = self.clone()
         # Hold the writer lock across the kill. An outstanding request is not
         # evidence of a particular instruction inside SQLite.
@@ -243,8 +243,9 @@ class Lab:
                     app.open(key)
                     base = snapshot(app, key)
                     check(cross_version(self.initial, base), "pre-cut drift")
+                    body = prepare_edit(app, key, base) if edit else CREDIT
                     db.execute("BEGIN IMMEDIATE")
-                    sock = post_unread(app, LEGACY, CREDIT)
+                    sock = post_unread(app, EDITOR if edit else LEGACY, body)
                     check(not select.select([sock], [], [], .20)[0], "early reply")
                     check(hash_of(app.events(key)) == base["log"], "wrote despite lock")
                     raise Cut()
@@ -255,6 +256,8 @@ class Lab:
                     sock.close()
                 db.rollback()
         row["reopened"] = self.recover(writer, key, base)
+        if edit:
+            row["backup"] = self.recover(self.old, body["backup_id"], self.initial)
 
     def cut_after(self, writer, row, edit=False):
         key = self.clone()
@@ -302,22 +305,25 @@ class Lab:
             row["backup"] = self.recover(self.old, body["backup_id"], self.initial)
         return key, final
 
-    def abort(self, writer, row):
+    def abort(self, writer, row, edit=False):
         key = self.clone()
         with writer.run(self.profile) as app:
             app.open(key)
             base = snapshot(app, key)
             check(cross_version(self.initial, base), "pre-fault drift")
+            body = prepare_edit(app, key, base) if edit else CREDIT
             with closing(sqlite3.connect(app.db(key))) as db:
                 db.execute("""CREATE TRIGGER lab79 BEFORE INSERT ON events
                               WHEN NEW.kind='god' BEGIN
                               SELECT RAISE(ABORT,'LAB79_INSERT_REFUSED'); END""")
-            status, msg = reply(app, LEGACY, CREDIT)
+            status, msg = reply(app, EDITOR if edit else LEGACY, body)
             row.update(status=status, message=msg)
             check(status >= 400 and "LAB79_INSERT_REFUSED" in str(msg), "unproven write fault")
             check(snapshot(app, key) == base, "live state changed despite failure")
             app.close()
         row["reopened"] = self.recover(writer, key, base)
+        if edit:
+            row["backup"] = self.recover(self.old, body["backup_id"], self.initial)
 
     def cent(self, writer, row):
         # Destructive negative control: one cent in an otherwise decodable
@@ -366,6 +372,10 @@ class Lab:
             base = snapshot(app, key)
             body = prepare_edit(app, key, base)
             backup = body["backup_id"]
+            rejected, error = reply(app, EDITOR, dict(body, backup_id=key))
+            row["self_backup"] = {"status": rejected, "message": error}
+            check(rejected in (400, 409, 422) and snapshot(app, key) == base,
+                  "accepted source as its own backup")
             row["damage"] = make_gap(app, backup)
             status, result = reply(app, EDITOR, body)
             after = snapshot(app, key)
@@ -546,6 +556,10 @@ class Lab:
                     revisioned = modern(app)
                     app.close()
                 if revisioned or name == "43":
+                    with self.case(name + ".edit_blocked_cut") as row:
+                        self.cut_before(writer, row, edit=True)
+                    with self.case(name + ".edit_abort") as row:
+                        self.abort(writer, row, edit=True)
                     changed = None
                     with self.case(name + ".edit") as row:
                         changed = self.cut_after(writer, row, edit=True)
