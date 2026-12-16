@@ -163,9 +163,12 @@ impl Sim {
     // law in the SAME SQLite transaction as a stop/start or the next run segment.
     pub(crate) fn check_transit_writer(&self) -> Result<()> {
         let saved = self.store.meta_get(KEY)?.map(|v| decode(&v)).transpose()?;
+        let now = self
+            .store
+            .meta_get("now")?
+            .and_then(|v| v.parse::<i64>().ok());
         ensure!(
-            self.transit() == saved.as_ref()
-                && self.store.meta_get("now")?.and_then(|v| v.parse().ok()) == Some(self.world.now.0),
+            self.transit() == saved.as_ref() && now == Some(self.world.now.0),
             "Ветка изменилась в другом окне. Заново откройте мир."
         );
         Ok(())
