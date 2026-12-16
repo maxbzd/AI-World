@@ -18,6 +18,7 @@ fn pack() -> Result<Pack> {
 fn open(path: &Path) -> Result<Sim> {
     Sim::open_saved(path, pack()?, mind())
 }
+include!("../../lab/world-v7-social/85-founders/manual.rs");
 fn main() -> Result<()> {
     let a: Vec<_> = std::env::args().collect();
     let db = Path::new(&a[1]);
@@ -26,6 +27,9 @@ fn main() -> Result<()> {
         return Ok(());
     }
     let seed: u64 = a[3].parse()?;
+    if a[2] == "manual" {
+        return manual(db, seed, &a[4]);
+    }
     let mode = match a[2].as_str() {
         "off" => None,
         "reuse" => Some(Policy::Reuse),

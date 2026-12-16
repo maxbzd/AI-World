@@ -31,9 +31,11 @@ struct App {
     members: Set<Rid>,
     partners: Set<Rid>,
     blocked: Set<Rid>,
+    declined: Set<Rid>,
     successor: Option<Rid>,
     units: u32,
-    tested: Set<Rid>,
+    tested: Map<Rid, Set<Feature>>,
+    readers: Map<Id, Set<Rid>>,
     latest: Map<Rid, i64>,
     notes: Map<Id, Note>,
     slots: Map<Id, Slot>,
@@ -71,7 +73,7 @@ impl Registry {
             })
             .collect()
     }
-    fn observe(&mut self, t: i64, ev: &Event) {
+    fn observe(&mut self, t: i64, ev: &Event, shortfall: bool) {
         let mut signal = |who: Rid, need: Feature| {
             let q = self.signals.entry((who, need)).or_default();
             if q.len() >= 32 {
@@ -105,6 +107,7 @@ impl Registry {
                 }
             }
             Event::Distress { id } => signal(*id, Feature::Budget),
+            Event::LivingCosts { id, .. } if shortfall => signal(*id, Feature::Budget),
             _ => {}
         }
     }
@@ -120,6 +123,17 @@ fn present(r: &Resident, t: SimTime) -> &str {
 impl App {
     fn built(&self) -> bool {
         self.units >= 2 * self.spec.rules.capabilities.len() as u32
+    }
+    fn pilot_passed(&self, w: &World, t: SimTime) -> bool {
+        self.spec.rules.capabilities.iter().all(|f| {
+            self.tested.iter().any(|(&u, tests)| {
+                tests.contains(f)
+                    && available(w, u, t)
+                    && u != self.founder
+                    && self.joined(w, u)
+                    && !self.team(w, u)
+            })
+        })
     }
     fn owner(&self, w: &World) -> Option<Rid> {
         self.spec
@@ -167,7 +181,27 @@ impl App {
             })
             .count()
     }
+    // Never widen the original cohort by changing the audience. Replies
+    // re-check all ancestors: no existence leak for a withdrawn source.
     fn readable(&self, w: &World, t: i64, who: Option<Rid>, n: &Note) -> bool {
+        let mut current = n;
+        loop {
+            if !self.direct(w, t, who, current) {
+                return false;
+            }
+            let Some(id) = current.parent_id else {
+                return true;
+            };
+            let Some(parent) = self.notes.get(&id) else {
+                return false;
+            };
+            if id >= current.entry {
+                return false;
+            }
+            current = parent;
+        }
+    }
+    fn direct(&self, w: &World, t: i64, who: Option<Rid>, n: &Note) -> bool {
         if !self.has(Feature::ShortText)
             || n.expires_minute.is_some_and(|e| t >= e)
             || n.created_minute > t
@@ -181,7 +215,13 @@ impl App {
             Status::Paused => false,
             Status::Closed => public,
             Status::Live if public => true,
-            _ => who.is_some_and(|id| self.joined(w, id)),
+            _ => who.is_some_and(|id| {
+                self.joined(w, id)
+                    && self
+                        .readers
+                        .get(&n.entry)
+                        .is_none_or(|ids| ids.contains(&id))
+            }),
         }
     }
     fn slots(&self, w: &World, t: SimTime, me: Rid) -> Vec<Slot> {
@@ -198,7 +238,7 @@ impl App {
             .collect()
     }
     fn card(&self, w: &World, t: i64, id: Id, viewer: Option<Rid>) -> Card {
-        let admin = viewer.is_some_and(|who| self.team(w, who));
+        let admin = self.status(w) != Status::Closed && viewer.is_some_and(|who| self.team(w, who));
         let rules = self.spec.rules.clone();
         Card {
             app_id: id,

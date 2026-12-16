@@ -53,11 +53,12 @@ impl World {
         let id = q.target_id;
         let mut effects = Vec::new();
         let mut appointment = None;
-        let mut next = None;
+        let next;
         let mut observations = vec![];
         let mut alternatives = vec![];
         let (cost_minutes, amount_minor, business) = match &q.command {
             Defer { need } => {
+                next = None;
                 ensure!(
                     q.target_kind == "resident" && id == Id::from(me),
                     "wrong subject"
@@ -110,9 +111,11 @@ impl World {
                     members: Set::new(),
                     partners: Set::new(),
                     blocked: Set::new(),
+                    declined: Set::new(),
                     successor: None,
                     units: 0,
-                    tested: Set::new(),
+                    tested: Map::new(),
+                    readers: Map::new(),
                     latest: Map::new(),
                     notes: Map::new(),
                     slots: Map::new(),
@@ -156,7 +159,8 @@ impl World {
                                 && available(self, *resident, t)
                                 && !a.members.contains(resident)
                                 && !a.invites.contains_key(resident)
-                                && !a.blocked.contains(resident),
+                                && !a.blocked.contains(resident)
+                                && !a.declined.contains(resident),
                             "invitation denied"
                         );
                         a.invites.insert(*resident, *team);
@@ -171,10 +175,12 @@ impl World {
                             a.partners.insert(me);
                         }
                         a.members.insert(me);
+                        a.declined.remove(&me);
                         (5, 0)
                     }
                     Decline => {
                         ensure!(a.invites.remove(&me).is_some(), "not invited");
+                        a.declined.insert(me);
                         (1, 0)
                     }
                     Leave | Revoke { .. } => {
@@ -196,11 +202,15 @@ impl World {
                             a.successor = None;
                         }
                         a.members.remove(&who);
+                        a.declined.insert(who);
                         a.invites.remove(&who);
                         a.partners.remove(&who);
                         a.slots.retain(|_, s| s.host != who);
                         a.balances.remove(&who);
                         a.tested.remove(&who);
+                        for ids in a.readers.values_mut() {
+                            ids.remove(&who);
+                        }
                         a.latest.remove(&who);
                         (2, 0)
                     }
@@ -227,13 +237,7 @@ impl World {
                             a.units >= 2 * a.spec.rules.capabilities.len() as u32,
                             "not built"
                         );
-                        ensure!(
-                            a.tested.iter().any(|&u| available(self, u, t)
-                                && u != a.founder
-                                && a.joined(self, u)
-                                && !a.team(self, u)),
-                            "no independent pilot"
-                        );
+                        ensure!(a.pilot_passed(self, t), "no independent pilot");
                         a.stage = Status::Live;
                         a.editions.push(Edition {
                             version: 1,
@@ -337,10 +341,19 @@ impl World {
                                 "no source"
                             )
                         }
-                        let public =
-                            status == Status::Live && a.spec.rules.audience == Audience::Public;
+                        let public = status == Status::Live
+                            && a.spec.rules.audience == Audience::Public
+                            && parent_id.is_none_or(|p| a.notes[&p].visibility == "public");
                         let expires_minute =
                             a.spec.rules.lifetime_minutes.map(|m| t.0 + i64::from(m));
+                        if !public {
+                            let mut cohort = a.members.clone();
+                            if let Some(owner) = a.owner(self) {
+                                cohort.insert(owner);
+                            }
+                            cohort.retain(|&id| a.joined(self, id));
+                            a.readers.insert(rev, cohort);
+                        }
                         a.notes.insert(
                             rev,
                             Note {
@@ -447,7 +460,10 @@ impl World {
                 };
                 if cmd.usage() && !team && me != a.founder {
                     if status == Status::Prototype {
-                        a.tested.insert(me);
+                        a.tested
+                            .entry(me)
+                            .or_default()
+                            .insert(cmd.feature().unwrap());
                     }
                     a.latest.insert(me, t.0);
                 }
@@ -514,7 +530,12 @@ impl World {
         self.founders
             .apps
             .iter()
-            .filter(|(_, a)| a.has(need) && a.status(self) == Status::Live && a.admits(self, me))
+            .filter(|(_, a)| {
+                a.has(need)
+                    && matches!(a.status(self), Status::Live | Status::Prototype)
+                    && a.built()
+                    && a.admits(self, me)
+            })
             .map(|(&id, _)| id)
             .collect()
     }
@@ -568,6 +589,15 @@ pub(crate) fn fold(w: &mut World, t: SimTime, ev: &Event) -> bool {
         return false;
     }
     w.founders.revision += 1;
-    w.founders.observe(t.0, ev);
+    let shortfall = match ev {
+        Event::LivingCosts {
+            id, amount_minor, ..
+        } => w
+            .residents
+            .get(id)
+            .is_some_and(|r| r.cash_minor < *amount_minor),
+        _ => false,
+    };
+    w.founders.observe(t.0, ev, shortfall);
     true
 }

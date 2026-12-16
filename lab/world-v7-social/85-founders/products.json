@@ -1,0 +1,7 @@
+[
+  {"name":"На углу","purpose":"Прочитать короткое сообщение и ответить","business_id":null,"rules":{"audience":"public","capabilities":["short_text"],"lifetime_minutes":null}},
+  {"name":"На углу","purpose":"Пригласительный клуб репетиций","business_id":null,"rules":{"audience":"invite","capabilities":["short_text","booking"],"lifetime_minutes":1440}},
+  {"name":"Пара","purpose":"Согласовать занятие, не создавая ленту","business_id":null,"rules":{"audience":"public","capabilities":["booking"],"lifetime_minutes":null}},
+  {"name":"Сколько осталось","purpose":"Личный остаток за вычетом неприкосновенного запаса","business_id":null,"rules":{"audience":"public","capabilities":["budget"],"lifetime_minutes":null}},
+  {"name":"Instagram","purpose":"Смета компании, а не аккаунты Instagram или Threads","business_id":1,"rules":{"audience":"public","capabilities":["budget"],"lifetime_minutes":null}}
+]

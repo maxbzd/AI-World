@@ -95,15 +95,17 @@ pub enum Command {
     },
 }
 impl Command {
+    pub fn feature(&self) -> Option<Feature> {
+        use Command::*;
+        match self {
+            Write { .. } | Read { .. } => Some(Feature::ShortText),
+            Offer { .. } | Book { .. } => Some(Feature::Booking),
+            Reserve { .. } => Some(Feature::Budget),
+            _ => None,
+        }
+    }
     pub fn usage(&self) -> bool {
-        matches!(
-            self,
-            Self::Write { .. }
-                | Self::Read { .. }
-                | Self::Offer { .. }
-                | Self::Book { .. }
-                | Self::Reserve { .. }
-        )
+        self.feature().is_some()
     }
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

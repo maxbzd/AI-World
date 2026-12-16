@@ -61,6 +61,8 @@ impl World {
                                     && *v > 0.
                                     && available(self, *r, t)
                                     && !a.members.contains(r)
+                                    && !a.declined.contains(r)
+                                    && !a.blocked.contains(r)
                             })
                             .max_by(|x, y| x.1.total_cmp(y.1))
                             .map(|x| x.0)
@@ -83,9 +85,7 @@ impl World {
                             .works
                             .iter()
                             .any(|w| w.id == a.work && w.published.is_some_and(|p| p <= t))
-                        && a.tested.iter().any(|&r| {
-                            available(self, r, t) && a.joined(self, r) && !a.team(self, r)
-                        })
+                        && a.pilot_passed(self, t)
                     {
                         return Some((id, Release));
                     }
@@ -98,6 +98,8 @@ impl World {
                                     && available(self, p.id, t)
                                     && p.city == person.city
                                     && !a.members.contains(&p.id)
+                                    && !a.declined.contains(&p.id)
+                                    && !a.blocked.contains(&p.id)
                                     && !a.invites.contains_key(&p.id)
                             })
                             .map(|p| p.id)
@@ -153,17 +155,27 @@ impl World {
         // of apps sharing the same label. R6 expenses and messages still run.
         if !owns && let Some(f) = need {
             let peers = self.other_apps(me, f);
-            let pilot = reg
-                .apps
-                .iter()
-                .find(|(_, a)| {
-                    a.has(f)
-                        && a.status(self) == Status::Prototype
-                        && a.built()
-                        && a.admits(self, me)
-                })
-                .map(|(&id, _)| id);
-            let existing = peers.first().copied().or(pilot);
+            // Compare only visible information. Prefer what already works
+            // here (including my own membership), not the first assigned ID.
+            let existing = peers.into_iter().max_by_key(|id| {
+                let a = &reg.apps[id];
+                let ready = match f {
+                    Feature::ShortText => a
+                        .notes
+                        .values()
+                        .rev()
+                        .any(|n| n.author != me && a.readable(self, t.0, Some(me), n)),
+                    Feature::Booking => a.slots(self, t, me).iter().any(|s| s.host != me),
+                    Feature::Budget => true,
+                };
+                (
+                    ready,
+                    a.status(self) == Status::Live,
+                    a.members.contains(&me),
+                    a.city == person.city,
+                    draw(*id),
+                )
+            });
             let willing = skill >= 36.
                 && person.traits.openness > 0.45
                 && person.cash_minor >= 12_000
@@ -279,7 +291,19 @@ impl World {
                     choices.push((
                         id,
                         Write {
-                            text: format!("Кто хочет встретиться на неделе {}?", t.0 / DAY / 7 + 1),
+                            text: if person.traits.extraversion > 0.55 {
+                                format!(
+                                    "Завтра есть время на прогулку. Кто со мной? {}",
+                                    t.plus_days(1).date_string()
+                                )
+                            } else if person.traits.openness > 0.55 {
+                                format!(
+                                    "Кого ещё интересует совместное занятие {}?",
+                                    t.plus_days(3).date_string()
+                                )
+                            } else {
+                                format!("Как у вас дела на неделе {}?", t.0 / DAY / 7 + 1)
+                            },
                             parent_id: None,
                         },
                     ))
