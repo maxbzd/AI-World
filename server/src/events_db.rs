@@ -72,6 +72,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn private_course_event_is_only_a_cursor_in_the_public_feed() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("private.db");
+        let db = Connection::open(&path).unwrap();
+        db.execute_batch("CREATE TABLE events(seq INTEGER, t INTEGER, kind TEXT, subject INTEGER, payload TEXT);").unwrap();
+        for (seq, kind, tag) in [(1, "learn_v1", "learn_v1"), (2, "effects", "learn_v1"), (3, "learn_v1", "effects")] {
+            let body = json!({"type":tag,"record":{"actor":77,"copy":"private","fee":123}});
+            db.execute("INSERT INTO events VALUES (?1,0,?2,77,?3)",params![seq,kind,body.to_string()]).unwrap();
+        }
+        let (events,last) = events_after(&path,0,10).unwrap();
+        assert_eq!((events.len(),last),(3,3));
+        for event in events {
+            assert!(event["subject"].is_null());
+            assert_eq!(event["payload"],json!({"type":"learn_v1"}));
+        }
+    }
+
+    #[test]
     fn replay_only_research_values_are_absent_from_public_events() {
         let mut payload = json!({"actions":[{"effects":[
             [1,{"type":"cash","amount":-2000}],
