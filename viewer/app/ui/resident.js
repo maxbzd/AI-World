@@ -328,6 +328,7 @@ function header(d, wr) {
       <button class="btn god-btn danger" data-act="god">${icon('bolt')}Режим Бога</button>
       ${nPosts ? `<button class="btn" data-go="social" data-gp="a=${d.id}">${icon('social')}Посты · ${nPosts}</button>` : ''}
       ${nMsg ? `<button class="btn" data-go="chats" data-gp="a=${d.id}">${icon('chats')}Переписки</button>` : ''}
+      ${R.world.value?.templates && alive && !isChild(d) ? `<a class="btn" href="/templates.html?world_id=${encodeURIComponent(R.world.value.world_id)}&amp;actor=${d.id}">${icon('social')}Замысел сайта</a>` : ''}
       <button class="btn" data-act="photo">${icon('camera')}${hasPhoto(d.id) ? 'Заменить фото' : 'Добавить фото'}</button>
       ${hasPhoto(d.id) ? '<button class="btn" data-act="photo-del">Убрать фото</button>' : ''}
     </div>`;
