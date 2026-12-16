@@ -65,15 +65,18 @@ export default function mount(host) {
   const same=()=>active && route.page==='search' && R.world.value?.world_id===world;
   const clear=()=>{
     request?.abort(); request=null;
-    revision=null; refs=[]; detail=null;
+    // Clearing results must not stop scope checks while topic labels remain.
+    refs=[]; detail=null;
     list.replaceChildren();
     label.textContent='';
     form.hidden=false;
   };
   function unavailable(message, retry=true) {
     clear();
+    revision=null;
+    const reset=retry && f.topic.value!=='';
     f.topic.innerHTML='<option value="">Все темы</option>';
-    label.textContent=message;
+    label.textContent=message+(reset?' Фильтр темы снят.':'');
     if (retry) list.innerHTML='<button class="btn" data-again>Проверить заново</button>';
     else { form.reset(); form.hidden=true; author=null; }
   }
@@ -84,7 +87,7 @@ export default function mount(host) {
   async function read(path,signal) {
     const r=await fetch(path,{mode:'same-origin', redirect:'error', cache:'no-store',
       headers:{'X-AIWorld-World':world},signal});
-    if (!r.ok) throw Error('unavailable');
+    if (!r.ok) throw Error(r.status===409 && path.endsWith('/scope')?'scope':'unavailable');
     const data=await r.json();
     if (data.world_id!==world) throw Error('scope');
     return data;
@@ -136,7 +139,7 @@ export default function mount(host) {
       }
       if (!words) {
         label.textContent=docs.length ? 'Что ищем? Введите до 16 слов.' : 'Открытых публикаций пока нет.';
-        list.innerHTML=topics.slice(0,5).map(t=>`<button class="btn" data-example="${esc(t)}">${esc(t)}</button>`).join('');
+        list.innerHTML=topics.filter(t=>t.length<=180 && t.split(/\s+/).length<=16).slice(0,5).map(t=>`<button class="btn" data-example="${esc(t)}">${esc(t)}</button>`).join('');
         return;
       }
       const {hits,fixes}=search(snapshot,world,words,filters,engine);
@@ -150,6 +153,7 @@ export default function mount(host) {
         ($('[data-open="'+index+'"]')||f.words).focus();
       }
     } catch (e) {
+      if (live() && e.message==='scope') return unavailable('Мир сменился. Откройте поиск заново.',false);
       if (live()) unavailable(e.message==='length'?'Сократите запрос до 16 слов.':'Не удалось проверить открытые записи.');
     } finally {
       if (request===job) request=null;
@@ -213,7 +217,12 @@ export default function mount(host) {
     try {
       const stamp=await read('/api/search/scope');
       if (same() && current===revision && stamp.revision!==revision) invalidate();
-    } catch { if (same() && current===revision) invalidate(); }
+    } catch (error) {
+      if (same() && current===revision) {
+        if (error.message==='scope') unavailable('Мир сменился. Откройте поиск заново.',false);
+        else invalidate();
+      }
+    }
     finally { checking=false; }
   },1500);
   page.cleanup(()=>{active=false;request?.abort();clearInterval(timer);});

@@ -1,4 +1,4 @@
-.page.s109 { max-width:900px; margin:auto; display:grid; gap:16px; overflow-wrap:anywhere; }
+.page.s109 { max-width:900px; grid-template-columns:minmax(0,1fr); margin:auto; display:grid; gap:16px; overflow-wrap:anywhere; }
 .s109 header p { color:var(--accent); letter-spacing:.14em; font-size:12px; }
 .s109 h1,.s109 h2 { margin:6px 0; }
 .s109 header div,.s109 small,.s109-refine label { color:var(--text-2); font-size:13px; }
