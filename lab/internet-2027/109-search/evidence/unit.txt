@@ -1,0 +1,18 @@
+✔ each strategy beats both frozen baselines; no manufactured positive on negatives (276.002579ms)
+✔ phrase within one field, not stitched across heading or name (1.622662ms)
+✔ one unambiguous typo, never ambiguous, short or numerical guesses (0.800289ms)
+✔ homonyms must remain distinct, transliteration may bridge but never rename a person (1.298467ms)
+✔ locality changes order, but only a public mention contributes (0.633725ms)
+✔ diversity is source-first, not ID-first or a global cap (0.782003ms)
+✔ snapshot boundaries, rights, expiry, unlisted, drafts and future revisions (1.209616ms)
+✔ pin revalidated against every component, not against title or display name (0.395958ms)
+✔ no silently partial response for a mixed or malformed snapshot (2.524203ms)
+✔ source and topic refinements are exact, no non-query by local hint (6.628134ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 587.820014

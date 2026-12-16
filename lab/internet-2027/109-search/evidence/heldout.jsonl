@@ -1,0 +1,5 @@
+{"type":"feed","score":{"n":14,"hit":9,"recall":0.64286,"precision":0.2,"empty":6,"falseAnswers":2},"missed":["Зеленый дом","виствака","художня керамка","деревце из бумаги","Утренняя мастерская"]}
+{"type":"words","score":{"n":14,"hit":9,"recall":0.64286,"precision":0.2,"empty":6,"falseAnswers":1},"missed":["Зеленый дом","виствака","художня керамка","деревце из бумаги","Утренняя мастерская"]}
+{"type":"google","score":{"n":14,"hit":12,"recall":0.85714,"precision":0.24286,"empty":6,"falseAnswers":0},"missed":["деревце из бумаги","Утренняя мастерская"]}
+{"type":"bing","score":{"n":14,"hit":12,"recall":0.85714,"precision":0.24286,"empty":6,"falseAnswers":0},"missed":["деревце из бумаги","Утренняя мастерская"]}
+{"type":"duck","score":{"n":14,"hit":12,"recall":0.85714,"precision":0.24286,"empty":6,"falseAnswers":0},"missed":["деревце из бумаги","Утренняя мастерская"]}
