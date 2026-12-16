@@ -53,7 +53,13 @@ export default function mountInternet(host) {
     });
   }
   function routeFrame() {
-    if (!active() || !scope || !session) return;
+    if (!scope || !session) return;
+    if (!active()) {
+      // R6 resets #view when the next lazy page mounts. Capture before then,
+      // even when leaving via the global dock rather than an Internet link.
+      if (alive && session.id === scope.id && session.frame) session.frame.y = view.scrollTop;
+      return;
+    }
     const token = route.params.n98;
     if (token && token === session.desk.active && session.frame) return;
     remember();

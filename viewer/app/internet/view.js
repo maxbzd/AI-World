@@ -75,7 +75,11 @@ function app(s) {
 function content(s) {
   switch (s.frame.key) {
     case 'home': return home(s);
-    case 'site': return `${search(s)}<div id="n98-results">${list(s)}</div>
+    case 'site': return `${search(s)}
+      <nav class="n98-line n98-shortcuts" aria-label="Приложения справочника">
+        ${action('visit',icon('pin') + 'Города','data-key="cities" data-zone="shortcut"')}
+        ${action('visit',icon('stats') + 'Поколения','data-key="ages" data-zone="shortcut"')}
+      </nav><div id="n98-results">${list(s)}</div>
       <section><h2>Открыть приложение</h2>${tiles(s,['cities','ages'],'related')}</section>`;
     case 'cities': case 'ages': return app(s);
     default: return `<p class="n98-note">Карточка из справочника R6. Это не аккаунт жителя. Личные записи и переписка недоступны.</p>

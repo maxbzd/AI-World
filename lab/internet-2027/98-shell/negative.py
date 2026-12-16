@@ -20,9 +20,12 @@ def tests(browser,base,seed):
     retry = here.locator('[data-net=retry]')
     endpoint = '**/app/api/worlds'
     try:
-        p.route(endpoint,lambda r:r.fulfill(status=503,body='untrusted'),times=1)
+        # Keep the fault active until it is observed, including any initial
+        # focus-driven revalidation. A single intercepted request is racy.
+        p.route(endpoint,lambda r:r.fulfill(status=503,body='untrusted'))
         p.goto(base+'/#/internet')
         retry.wait_for()
+        p.unroute(endpoint)
         assert 'untrusted' not in here.inner_text()
         assert not here.locator('input').count()
         p.route(endpoint,lambda r:r.fulfill(json=dict(current=second,worlds=[dict(id=second,name='wrong')])),times=1)
@@ -65,6 +68,21 @@ def tests(browser,base,seed):
         p.wait_for_function("document.querySelector('.net98')?.dataset.page !== 'cities'")
         assert here.get_attribute('data-page') == 'site',here.get_attribute('data-page')
         print('ok: profile-local back')
+        here.locator('[data-zone=results]').last.focus()
+        p.evaluate('document.querySelector("#view").scrollTop=470')
+        p.wait_for_timeout(100)
+        original = p.evaluate('document.querySelector("#view").scrollTop')
+        assert original == 470,original
+        p.locator('#play-tabs [data-page=people]').click()
+        here.wait_for(state='detached')
+        p.go_back()
+        p.locator('.net98[data-page=site]').wait_for()
+        p.wait_for_timeout(120)
+        delta = p.evaluate('document.querySelector("#view").scrollTop') - 470
+        assert abs(delta) <= 1,delta
+        print('ok: R6 round-trip')
+        here.locator('[data-zone=shortcut][data-key=ages]').press('Enter')
+        p.locator('.net98[data-page=ages]').wait_for()
         here.locator('[data-net=home]').click()
         search = here.locator('[data-net=search]')
         search.fill('№1')
