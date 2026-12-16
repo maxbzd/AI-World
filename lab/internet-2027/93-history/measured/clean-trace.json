@@ -1,0 +1,370 @@
+{
+  "after": {
+    "actor_posts": 4,
+    "cash_after": [
+      3447624,
+      1871998
+    ],
+    "cash_before": [
+      3459969,
+      1859653
+    ],
+    "cash_final": [
+      8705034,
+      2130846
+    ],
+    "confirms_us": 2188,
+    "denied": 10,
+    "digest": "993996c0acde453a",
+    "initial_seq": 79,
+    "journal_bytes": 328595,
+    "journal_fnv": "b0e09267c64e7a54",
+    "messages": 11,
+    "minutes": 29,
+    "mode": "after",
+    "now": 53280,
+    "relationships": 8,
+    "reopen_us": 131847,
+    "seed": 93201,
+    "seq": 413,
+    "start": 10080,
+    "turn_us": 162186
+  },
+  "age": "old",
+  "before": {
+    "actor_posts": 4,
+    "cash_after": [
+      3447624,
+      1871998
+    ],
+    "cash_before": [
+      3459969,
+      1859653
+    ],
+    "cash_final": [
+      8705034,
+      2130846
+    ],
+    "confirms_us": 4558,
+    "denied": 10,
+    "digest": "993996c0acde453a",
+    "initial_seq": 79,
+    "journal_bytes": 328595,
+    "journal_fnv": "b0e09267c64e7a54",
+    "messages": 11,
+    "minutes": 29,
+    "mode": "before",
+    "now": 53280,
+    "relationships": 8,
+    "reopen_us": 171109,
+    "seed": 93201,
+    "seq": 413,
+    "start": 10080,
+    "turn_us": 157999
+  },
+  "control": {
+    "actor_posts": 1,
+    "cash_after": null,
+    "cash_before": null,
+    "cash_final": [
+      7804541,
+      873349
+    ],
+    "confirms_us": 0,
+    "denied": 0,
+    "digest": "cc13a080501f9dc6",
+    "initial_seq": 79,
+    "journal_bytes": 336684,
+    "journal_fnv": "976b79a019a06c80",
+    "messages": 10,
+    "minutes": 0,
+    "mode": "off",
+    "now": 53280,
+    "relationships": 2,
+    "reopen_us": 195737,
+    "seed": 93201,
+    "seq": 410,
+    "start": 10080,
+    "turn_us": 236690
+  },
+  "first": {
+    "actor_posts": 4,
+    "cash_after": [
+      3447624,
+      1871998
+    ],
+    "cash_before": [
+      3459969,
+      1859653
+    ],
+    "cash_final": [
+      8705034,
+      2130846
+    ],
+    "confirms_us": 84105,
+    "denied": 2,
+    "digest": "993996c0acde453a",
+    "initial_seq": 79,
+    "journal_bytes": 328595,
+    "journal_fnv": "b0e09267c64e7a54",
+    "messages": 11,
+    "minutes": 29,
+    "mode": "A",
+    "now": 53280,
+    "relationships": 8,
+    "reopen_us": 193969,
+    "seed": 93201,
+    "seq": 413,
+    "start": 10080,
+    "turn_us": 171642
+  },
+  "links": [
+    {
+      "actor": 1,
+      "at_minute": 11220,
+      "kind": "install",
+      "payload_version": 1,
+      "result": {
+        "accepted": true,
+        "amount_minor": 0,
+        "cost_minutes": 0,
+        "event_refs": [
+          94
+        ],
+        "post_id": null,
+        "reason": "committed",
+        "revision": 94
+      },
+      "seq": 94,
+      "source_refs": [],
+      "target": {
+        "id": 1,
+        "kind": "app",
+        "version": 1,
+        "world_id": "w93-control"
+      }
+    },
+    {
+      "actor": 1,
+      "at_minute": 11220,
+      "kind": "permission",
+      "payload_version": 1,
+      "result": {
+        "accepted": true,
+        "amount_minor": 0,
+        "cost_minutes": 0,
+        "event_refs": [
+          95
+        ],
+        "post_id": null,
+        "reason": "committed",
+        "revision": 95
+      },
+      "seq": 95,
+      "source_refs": [
+        94
+      ],
+      "target": {
+        "id": 1,
+        "kind": "app",
+        "version": 1,
+        "world_id": "w93-control"
+      }
+    },
+    {
+      "actor": 1,
+      "at_minute": 11220,
+      "kind": "action",
+      "payload_version": 1,
+      "result": {
+        "accepted": true,
+        "amount_minor": 0,
+        "cost_minutes": 1,
+        "event_refs": [
+          96
+        ],
+        "post_id": null,
+        "reason": "committed",
+        "revision": 96
+      },
+      "seq": 96,
+      "source_refs": [
+        94,
+        95
+      ],
+      "target": {
+        "id": 1,
+        "kind": "app",
+        "version": 1,
+        "world_id": "w93-control"
+      }
+    },
+    {
+      "actor": 1,
+      "at_minute": 11220,
+      "kind": "install",
+      "payload_version": 1,
+      "result": {
+        "accepted": true,
+        "amount_minor": 0,
+        "cost_minutes": 0,
+        "event_refs": [
+          97
+        ],
+        "post_id": null,
+        "reason": "committed",
+        "revision": 97
+      },
+      "seq": 97,
+      "source_refs": [],
+      "target": {
+        "id": 5,
+        "kind": "app",
+        "version": 1,
+        "world_id": "w93-control"
+      }
+    },
+    {
+      "actor": 1,
+      "at_minute": 11220,
+      "kind": "permission",
+      "payload_version": 1,
+      "result": {
+        "accepted": true,
+        "amount_minor": 0,
+        "cost_minutes": 0,
+        "event_refs": [
+          98
+        ],
+        "post_id": null,
+        "reason": "committed",
+        "revision": 98
+      },
+      "seq": 98,
+      "source_refs": [
+        97
+      ],
+      "target": {
+        "id": 5,
+        "kind": "app",
+        "version": 1,
+        "world_id": "w93-control"
+      }
+    },
+    {
+      "actor": 1,
+      "at_minute": 11221,
+      "kind": "action",
+      "payload_version": 1,
+      "result": {
+        "accepted": true,
+        "amount_minor": 0,
+        "cost_minutes": 1,
+        "event_refs": [
+          99
+        ],
+        "post_id": null,
+        "reason": "committed",
+        "revision": 99
+      },
+      "seq": 99,
+      "source_refs": [
+        97,
+        98
+      ],
+      "target": {
+        "id": 5,
+        "kind": "app",
+        "version": 1,
+        "world_id": "w93-control"
+      }
+    },
+    {
+      "actor": 1,
+      "at_minute": 11222,
+      "kind": "publish",
+      "payload_version": 1,
+      "result": {
+        "accepted": true,
+        "amount_minor": 0,
+        "cost_minutes": 17,
+        "event_refs": [
+          100
+        ],
+        "post_id": 5,
+        "reason": "committed",
+        "revision": 100
+      },
+      "seq": 100,
+      "source_refs": [
+        94,
+        95
+      ],
+      "target": {
+        "id": 1,
+        "kind": "app",
+        "version": 1,
+        "world_id": "w93-control"
+      }
+    },
+    {
+      "actor": 1,
+      "at_minute": 11239,
+      "kind": "action",
+      "payload_version": 1,
+      "result": {
+        "accepted": true,
+        "amount_minor": 12345,
+        "cost_minutes": 10,
+        "event_refs": [
+          101
+        ],
+        "post_id": null,
+        "reason": "committed",
+        "revision": 101
+      },
+      "seq": 101,
+      "source_refs": [
+        97,
+        98
+      ],
+      "target": {
+        "id": 5,
+        "kind": "app",
+        "version": 1,
+        "world_id": "w93-control"
+      }
+    }
+  ],
+  "repeat": {
+    "actor_posts": 4,
+    "cash_after": [
+      3447624,
+      1871998
+    ],
+    "cash_before": [
+      3459969,
+      1859653
+    ],
+    "cash_final": [
+      8705034,
+      2130846
+    ],
+    "confirms_us": 3879,
+    "denied": 10,
+    "digest": "993996c0acde453a",
+    "initial_seq": 79,
+    "journal_bytes": 328595,
+    "journal_fnv": "b0e09267c64e7a54",
+    "messages": 11,
+    "minutes": 29,
+    "mode": "AA",
+    "now": 53280,
+    "relationships": 8,
+    "reopen_us": 181382,
+    "seed": 93201,
+    "seq": 413,
+    "start": 10080,
+    "turn_us": 189963
+  }
+}
