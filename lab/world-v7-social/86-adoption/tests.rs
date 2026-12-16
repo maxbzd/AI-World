@@ -82,6 +82,7 @@ fn seven_platforms_no_eighth_account_or_synthetic_install() -> Result<()> {
         c[4].capabilities.contains(&"short_video") && c[4].capabilities.contains(&"long_video")
     );
     assert_ne!(c[1].app_id, c[2].app_id);
+    assert_eq!(c[1].capabilities, ["follow", "short_text", "thread"]);
     assert_ne!(c[5].app_id, c[6].app_id);
     assert!(
         c.iter()
@@ -582,5 +583,64 @@ fn real_work_from_judge_cannot_be_sold_before_release() -> Result<()> {
     let s = reliable(s, &f.0)?;
     assert_eq!(s.world.residents[&1].works[0].income_minor, 0);
     assert!(s.world.market.private_plan(3, OLD).is_some());
+    Ok(())
+}
+
+#[test]
+fn positive_review_by_actual_contact_breaks_tie_but_external_reach_does_not() -> Result<()> {
+    let (f, mut s) = funded()?;
+    launch(&mut s, Free)?;
+    let mut other = offer(true, Free);
+    other.edition = offer(false, Free).edition;
+    list(&mut s, NEW, other)?;
+    publish(&mut s, NEW, Support)?;
+    let pick = |s: &Sim, rid, policy| {
+        choose(&s.world, rid, policy)?
+            .actions
+            .into_iter()
+            .find_map(|(id, cmd)| matches!(cmd, Visit).then_some(id))
+    };
+    let mut target = None;
+    for id in 5..=32 {
+        if choose(&s.world, id, Policy::Fit).is_none() {
+            continue;
+        }
+        for app in [OLD, NEW] {
+            resident(&mut s, id, app, Install)?;
+            resident(&mut s, id, app, Register)?;
+        }
+        if let Some(choice) = pick(&s, id, Policy::Fit) {
+            target = Some((id, choice));
+            break;
+        }
+    }
+    let (id, base) = target.expect("eligible decision");
+    let alt = if base == OLD { NEW } else { OLD };
+    let a = pick(&s, id, Policy::Economy);
+    fixture(&mut s, id, Delta::Relation { with: 3, d: 1.0 })?;
+    fixture(
+        &mut s,
+        3,
+        Delta::Post {
+            id: 1,
+            text: "Город".into(),
+            topic: "Киев".into(),
+            likes: 300,
+            comments: 10,
+            new_followers: 999_999,
+        },
+    )?;
+    assert_eq!(pick(&s, id, Policy::Fit), Some(base));
+    assert!(catalog(&s.world).iter().all(|c| c.active_7d == 0));
+    for cmd in [Install, Register, Visit] {
+        resident(&mut s, 3, alt, cmd)?;
+    }
+    assert_eq!(pick(&s, id, Policy::Fit), Some(base));
+    resident(&mut s, 3, alt, Rate { stars: 5 })?;
+    let mut s = reliable(s, &f.0)?;
+    assert_eq!(pick(&s, id, Policy::Economy), a);
+    assert_eq!(pick(&s, id, Policy::Fit), Some(alt));
+    resident(&mut s, 3, alt, Rate { stars: 2 })?;
+    assert_eq!(pick(&s, id, Policy::Fit), Some(base));
     Ok(())
 }

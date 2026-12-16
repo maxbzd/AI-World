@@ -193,7 +193,7 @@ pub struct Card {
 pub(crate) fn showcase(id: Id) -> Option<(&'static str, &'static str, Vec<&'static str>)> {
     Some(match id {
         1 => ("x", "X (Twitter)", vec!["follow", "short_text", "thread"]),
-        2 => ("threads", "Threads", vec!["follow", "thread"]),
+        2 => ("threads", "Threads", vec!["follow", "short_text", "thread"]),
         3 => (
             "instagram",
             "Instagram",
