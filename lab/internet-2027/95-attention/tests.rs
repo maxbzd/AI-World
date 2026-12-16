@@ -630,3 +630,75 @@ fn a_backdated_legacy_action_must_not_cover_a_reserved_slot() -> Result<()> {
     assert!(result.is_err() || !result.unwrap()[0].ok);
     Ok(())
 }
+
+#[test]
+fn five_short_opens_fit_one_hour_but_a_sixth_does_not() -> Result<()> {
+    let dir = Temp::new();
+    let mut sim = fixture(&dir)?;
+    for i in 0..5 {
+        sim.run_until(SimTime(420 + i * 12))?;
+        let endpoint = if i % 2 == 0 { PHONE } else { PC };
+        let req = ask(&sim, PERSON, usage((i + 1) as u64, endpoint, Use::Open, 12));
+        let before = sim.world.attention.revision();
+        for _ in 0..5 {
+            assert_eq!(sim.world.attention_check(WORLD, &req), Ok(()));
+        }
+        assert_eq!(
+            sim.world.attention.revision(),
+            before,
+            "preview must not spend or log"
+        );
+        assert_eq!(sim.attend(WORLD, req)?.cost_minutes, 12);
+        if i == 2 {
+            drop(sim);
+            sim = reopen(&dir.db())?;
+        }
+    }
+    sim.run_until(SimTime(480))?;
+    assert_eq!(
+        sim.world.attention.reserved_today(PERSON, sim.world.now),
+        60
+    );
+    assert_eq!(
+        send(&mut sim, PERSON, usage(6, PHONE, Use::Browse, 1))?.reason,
+        Reason::DailyLimit
+    );
+    assert!(send(&mut sim, PERSON, usage(6, PHONE, Use::Delivery, 0))?.accepted);
+    Ok(())
+}
+
+#[test]
+fn daily_cap_cannot_turn_sleep_or_a_shift_into_free_time() -> Result<()> {
+    let dir = Temp::new();
+    let mut sim = fixture(&dir)?;
+    let me = sim.world.residents.get_mut(&PERSON).unwrap();
+    me.studying = None;
+    me.occupation = Some(Occupation {
+        field: "test".into(),
+        schedule: WorkSchedule::FullTime,
+    });
+    assert!(
+        send(
+            &mut sim,
+            PERSON,
+            Command::Preference {
+                willing: true,
+                daily_minutes: 960
+            }
+        )?
+        .accepted
+    );
+    let mut moments = [0; 3];
+    for t in 0..1440 {
+        let bucket = match check_at(&mut sim, t, open(1)) {
+            Err(Reason::Asleep) => 0,
+            Err(Reason::Shift) => 1,
+            Ok(()) => 2,
+            other => panic!("{t}: {other:?}"),
+        };
+        moments[bucket] += 1;
+    }
+    assert_eq!(moments, [480, 480, 480]);
+    assert_eq!(sim.world.attention.reserved_today(PERSON, sim.world.now), 0);
+    Ok(())
+}
