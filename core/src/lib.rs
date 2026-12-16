@@ -27,6 +27,7 @@ pub mod intent_planner;
 pub mod judge;
 pub mod law;
 pub mod lab;
+pub mod relationships;
 pub mod legal;
 pub mod life;
 pub mod llm;

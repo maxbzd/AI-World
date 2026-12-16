@@ -1,0 +1,9 @@
+.romance { margin-top:20px; padding-top:16px; border-top:1px solid var(--line-2); min-width:0 }
+.romance select { margin:6px 0; width:100%; font-size:15px; text-overflow:ellipsis }
+.romance p { margin:5px 0; line-height:1.45 }
+.romance-options { margin-top:12px }
+.romance-options label { display:flex; align-items:flex-start; gap:9px; padding:5px 0; cursor:pointer; line-height:1.4; font-size:14px }
+.romance-options input { flex:none; margin:2px 0 0; width:16px; height:16px }
+.romance-options label:has(input:disabled) { color:var(--muted) }
+.romance-editor { grid-column:1 / -1; max-width:34rem; min-width:0 }
+.romance-editor button { margin:10px 12px 0 0 }

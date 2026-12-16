@@ -53,7 +53,7 @@ fn fresh_seed(root: &Path) -> u64 {
 
 /// A new world with its first residents. Its own copy of the data pack is kept next to it, so a
 /// later version of the program, with changed data, can still open it.
-pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64>, studio: bool) -> Result<String> {
+pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64>, studio: bool, relationships: Option<aiworld_core::relationships::Options>) -> Result<String> {
     let limit = aiworld_core::studio::MAX_FOUNDERS;
     if !(5..=limit).contains(&(residents as usize)) {
         bail!("жителей может быть от 5 до {limit}");
@@ -73,7 +73,9 @@ pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64
         }
         let pack = Pack::load(&d2.join("pack"))?;
         let brain = Brain::new(Box::new(MockMind), CacheMode::Record);
-        let sim = if studio {
+        let sim = if let Some(policy)=relationships {
+            Sim::create_with_relationships(&d2.join("world.db"), pack, seed, residents, brain, studio, policy)?
+        } else if studio {
             Sim::create_studio(&d2.join("world.db"), pack, seed, residents, brain)?
         } else {
             Sim::create(&d2.join("world.db"), pack, seed, residents, brain)?

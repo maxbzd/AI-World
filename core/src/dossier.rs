@@ -143,7 +143,7 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
     let timeline: Vec<Value> = events.iter().rev().filter_map(|(t, e)| timeline_entry(pack, *t, e, id)).take(80).collect();
     let languages: Vec<Value> = r.languages.iter().map(|(c, v)| json!({"code": c, "name": lang_name(c), "level": v})).collect();
     let country = pack.country(&r.citizenship).map(|c| c.name.clone()).unwrap_or_else(|| r.citizenship.clone());
-    Some(json!({
+    let mut card = json!({
         "id": r.id, "name": r.name, "sex": r.sex, "age": r.age(now), "born": r.born.date_string(), "alive": r.alive, "died": r.died.map(|d| d.date_string()),
         "biography": r.portrait.as_ref().map(|p| p.biography.clone()).filter(|b| !b.is_empty()).unwrap_or_else(|| biography(world, pack, r)),
         "facts": biography(world, pack, r),
@@ -209,5 +209,12 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
         "diary": r.diary,
         "life": l,
         "timeline": timeline,
-    }))
+    });
+    if world.relationships.options.is_some() && !r.alive && r.partner.is_some() {
+        let love = &mut card["love"];
+        let archived = love["partner"].take();
+        love["historical_partner"] = archived;
+        love["status_ru"] = json!(format!("На момент смерти: {}", r.marital.ru()));
+    }
+    Some(card)
 }

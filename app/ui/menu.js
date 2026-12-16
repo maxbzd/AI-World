@@ -1,4 +1,5 @@
 import { canMove, cue, echo, marker, reveal, slide, dissolve } from './foyer-motion.js';
+import { relationships, savedRelationships } from './relationships.js';
 import { timelines } from './compare.js';
 // AI World: меню игры (миры, настройки моделей и ключей, выгрузка, обновления).
 const $ = (s, r = document) => r.querySelector(s);
@@ -260,12 +261,13 @@ async function worlds(host) {
     <div class="caption"><div class="row" style="gap:8px"><div class="when">${esc(w.name)}</div>${w.open ? '<span class="chip ok">в игре</span>' : ''}${w.parent ? `<span class="chip info">Ветка: ${esc(list.find(x=>x.id===w.parent)?.name||'Исходный мир удалён')}</span>` : ''}</div>
     <div class="slot-date">${esc(ruDate(w.date))}</div>
     <div class="muted small" style="margin-top:4px">${w.residents ?? '?'} ${plural(w.residents || 0, 'житель', 'жителя', 'жителей')}${w.alive != null && w.alive !== w.residents ? ` (живых ${w.alive})` : ''} · ${(w.events || 0).toLocaleString('ru')} ${plural(w.events || 0, 'событие', 'события', 'событий')} · ${w.size_mb} МБ · создан ${esc(w.created_text)} UTC${!w.parent && Number.isSafeInteger(w.seed) && w.seed >= 0 ? ` · Код состава: ${w.seed}` : ''}</div></div>
-    <div class="acts"><button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="add-resident">Добавить жителя</button><button class="sm" data-a="export">Выгрузить</button><details class="extras"><summary>Ещё действия</summary><div><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork" title="Те же люди и прошлое, другая случайность дальше">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></details></div></div>`).join('');
+    <div class="acts"><button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="add-resident">Добавить жителя</button><button class="sm" data-a="export">Выгрузить</button>${w.open ? '<button class="sm" data-a="relationships">Отношения</button>' : ''}<details class="extras"><summary>Ещё действия</summary><div><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork" title="Те же люди и прошлое, другая случайность дальше">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></details></div></div>`).join('');
   timelines(list,wl,api,ruDate);
   wl.onclick = async e => {
     const b = e.target.closest('button[data-a]'); if (!b) return;
     const id = b.closest('[data-id]').dataset.id, w = list.find(x => x.id === id);
     const a = b.dataset.a;
+    if (a === 'relationships') return act(b, () => savedRelationships(b.closest('[data-id]'), id, api, act, toast));
     if (a === 'play') return act(b, async () => { await api(`/worlds/${id}/open`, 'POST', {}); window.location.href = '/'; });
     if (a === 'add-resident') return act(b, async () => {
       if (ST.world?.running) return toast('Дождитесь окончания расчёта мира.', 'warn');
@@ -330,6 +332,7 @@ async function newWorld(host) {
           <div class="small muted" id="nw-code-hint"></div>
         </div>
       </details>
+      <div id="nw-romance"></div>
     </div>
     <div class="method"><div class="card">
       <div class="first-light"><span>1 ЯНВАРЯ 2019</span><strong id="world-title"></strong><span id="world-scale"></span></div>
@@ -340,6 +343,8 @@ async function newWorld(host) {
   </div>`;
 
   // Keep the draft across a detour through settings, never an opt-in to model costs.
+  const relations = relationships($('#nw-romance'), setup.relationships);
+  $('#nw-romance').addEventListener('change', () => { setup.relationships = relations(); });
   for (const id of ['nw-name','nw-n','nw-seed']) {
     const field = $('#' + id);
     if (Object.hasOwn(setup, id)) field.value = setup[id];
@@ -424,7 +429,7 @@ async function newWorld(host) {
     progress.textContent = 'Создаём мир · ' + quantity(residents);
     try {
       const r = await api('/worlds', 'POST', { name: $('#nw-name').value, residents,
-        ...(seed ? { seed:Number(seed) } : {}), studio:true, open:true });
+        ...(seed ? { seed:Number(seed) } : {}), studio:true, open:true, relationships:relations() });
       setup = {};
       if (r.opened === false) {
         reset();
