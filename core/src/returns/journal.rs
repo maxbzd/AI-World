@@ -128,18 +128,18 @@ impl Sim {
             return Ok(None);
         };
         let w = &self.world;
-        let Some(x) = w.returns.cases.get(&order_id) else {
-            return Ok(None);
-        };
-        if x.order.role(actor).is_none() || !x.order.valid(w, w.now) {
-            return Ok(None);
-        }
         let tx = self.store.returns_db()?.unchecked_transaction()?;
         ensure!(
             tip(&tx)? == (w.journal_revision, w.now.0),
             "Перечитайте сохранение"
         );
         w.returns.verify(&self.store)?;
+        let Some(x) = w.returns.cases.get(&order_id) else {
+            return Ok(None);
+        };
+        if x.order.role(actor).is_none() || !x.order.valid(w, w.now) {
+            return Ok(None);
+        }
         let mut history = Vec::new();
         for &seq in &x.steps {
             let r = w.returns.read(&tx, seq)?;
@@ -208,6 +208,18 @@ impl Sim {
         let Some(f) = source.facts(w, id, c.order_id) else {
             return deny(Reason::Unavailable);
         };
+        // A different connection might have edited an old row without
+        // advancing AUTOINCREMENT. Do not extend a damaged case. The number
+        // of steps is bounded by the one-proposal, one-appeal state machine.
+        if let Some(case) = w.returns.cases.get(&c.order_id) {
+            if case.order.role(actor).is_none() {
+                return deny(Reason::Unavailable);
+            }
+            for &seq in &case.steps {
+                let step = w.returns.read(&tx, seq)?;
+                ensure!(step.facts.order == case.order, "Смешение заявок");
+            }
+        }
         let r = match Record::plan(w, &c, w.now, &f) {
             Ok(v) => v,
             Err(reason) => return deny(reason),

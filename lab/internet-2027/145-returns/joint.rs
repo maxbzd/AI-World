@@ -325,7 +325,38 @@ fn support145() -> Result<()> {
         after,
         [paid[0] + target, paid[1] - target + fee, paid[2] - fee]
     );
+    let current = reload.checkout_order(user, order)?.expect("paid order");
+    assert_eq!(
+        current.state,
+        if cancelled {
+            c::State::Refunded
+        } else {
+            c::State::Paid
+        }
+    );
+    assert_eq!(current.payment_ref, Some(tx));
+    let reserved = reload
+        .world
+        .checkout_reserved(ID, lot, reload.world.now)
+        .unwrap();
+    let catalog = reload.stores_catalog(m::Access::Observe { world_id: ID })?;
+    let remaining = catalog
+        .offers
+        .iter()
+        .find(|o| o.lot_id == lot)
+        .unwrap()
+        .remaining;
+    let quarantine = view
+        .history
+        .iter()
+        .filter(|step| step.stage == r::Stage::Replaced)
+        .count();
     let left = available(&reload)?;
+    assert_eq!(left + reserved, remaining);
+    assert_eq!(
+        usize::from(units),
+        usize::from(remaining) + quarantine + usize::from(!cancelled)
+    );
     assert_eq!(left, u16::from(cancelled));
     assert_eq!(
         reload.world.residents[&2].items.len(),
@@ -368,8 +399,8 @@ fn support145() -> Result<()> {
     println!(
         "CASE145 {}",
         json!({"seed":seed(),"mode":mode,"world_id":ID,
-        "order":order,"payment":tx,"lot":lot,"placed":units,"reserved":u8::from(mode=="reserved"),
-        "quarantined":u8::from(mode=="exchange"),"received":reload.world.residents[&2].items.len()-n,
+        "order":order,"payment":tx,"lot":lot,"placed":units,"reserved":reserved,"remaining":remaining,
+        "quarantined":quarantine,"received":reload.world.residents[&2].items.len()-n,
         "available":left,"delivery_seq":facts.last_seq,"late":facts.late,"before":before,"paid":paid,"after":after,
         "wait_minutes":wait,"history":view.history,"trace":trace,"refund_seq":refund_seq,
         "workflow_us":workflow_us,"elapsed_us":elapsed,"rss_kib":rss})

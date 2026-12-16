@@ -429,3 +429,31 @@ fn settled_external_receipt_must_not_start_a_second_case() -> Result<()> {
     assert!(s.returns_view(access(2), ORDER)?.is_none());
     Ok(())
 }
+
+#[test]
+fn stale_reader_and_concurrent_edit_do_not_produce_a_false_reply() -> Result<()> {
+    let (dir, mut s, f) = make()?;
+    let old = open(&dir.db())?;
+    apply(&mut s, &f, 2, File(Claim::Missing))?;
+    assert!(old.returns_view(access(2), ORDER).is_err());
+    let db = Connection::open(dir.db())?;
+    assert_eq!(
+        db.execute(
+            "UPDATE events SET payload=replace(payload,'missing','late') WHERE kind='returns'",
+            []
+        )?,
+        1
+    );
+    assert!(s.returns_view(access(2), ORDER).is_err());
+    let reply = cmd(&s, 1, Answer(Reply::Decline));
+    assert!(s.returns_command(access(1), &f, reply).is_err());
+    assert_eq!(
+        db.query_row(
+            "SELECT count(*) FROM events WHERE kind='returns'",
+            [],
+            |row| row.get::<_, i64>(0)
+        )?,
+        1
+    );
+    Ok(())
+}

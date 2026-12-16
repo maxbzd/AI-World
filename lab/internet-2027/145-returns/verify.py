@@ -39,6 +39,7 @@ def check(r):
     assert r["placed"] == (2 if mode in {"exchange","reserved"} else 1)
     assert r["quarantined"] == int(mode == "exchange")
     assert r["reserved"] == int(mode == "reserved")
+    assert r["remaining"] == r["available"] + r["reserved"]
     assert r["placed"] == r["available"] + r["reserved"] + r["received"] + r["quarantined"]
     assert len(rows) == len(steps)
     for i, (row, s) in enumerate(zip(rows,steps)):
@@ -129,6 +130,23 @@ def deterministic(r):
     return {k:v for k,v in r.items() if k not in {"rss_kib","workflow_us","elapsed_us"}}
 
 
+def seller_only(row):
+    """Counterfactual policy on the same facts, not a simulated second transfer."""
+    agreed = False
+    offer = 0
+    for step in row["history"]:
+        action = step["action"]
+        if isinstance(action,dict) and "answer" in action:
+            reply = action["answer"]
+            if reply == "acknowledge_cancellation":
+                return row["before"][0] - row["paid"][0]
+            if isinstance(reply,dict) and "partial" in reply:
+                offer = reply["partial"]
+        if action=="accept":
+            agreed=True
+    return offer if agreed else 0
+
+
 def verify(path, repeat=None):
     rows=load(path)
     keys={(r["seed"],r["mode"]) for r in rows}
@@ -142,9 +160,9 @@ def verify(path, repeat=None):
             "history_events":sum(len(r["history"]) for r in rows),
             "mutations_rejected":challenge(rows),"paid_cases":sum(bool(x) for x in totals),
             "refunded_minor":sum(totals),"quarantined":sum(r["quarantined"] for r in rows),
-            "unconditional_payout_wrong_amount":sum(n!=17345 for n in totals),
-            "seller_only_wrong_amount":sum(n not in {17345,3457,0} for n in totals),
-            "seller_only_unanswered":sum(r["mode"]=="timeout" for r in rows),
+            "unconditional_payout_wrong_amount":sum(n!=r["before"][0]-r["paid"][0] for r,n in zip(rows,totals)),
+            "seller_only_wrong_amount":sum(seller_only(r)!=n for r,n in zip(rows,totals)),
+            "seller_only_unanswered":sum(r["wait_minutes"]>0 and all(s["role"]!="seller" for s in r["history"]) for r in rows),
             "conditional_payout_wrong_amount":sum(r["after"][0]-r["paid"][0]!=n for r,n in zip(rows,totals)),
             "workflow_us_p50":statistics.median(r["workflow_us"] for r in rows),
             "workflow_us_max":max(r["workflow_us"] for r in rows),
