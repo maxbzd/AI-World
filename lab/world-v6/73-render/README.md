@@ -74,6 +74,7 @@ python3 "$LAB/loss_control.py" "$EXE" "$OUT/city" "$OUT/loss-old" || echo "inspe
 python3 "$LAB/loss_control.py" "$EXE" . "$OUT/loss-new"
 python3 "$LAB/recovery.py" "$EXE" "$OUT/recovery"
 python3 "$LAB/recovery.py" "$EXE" "$OUT/fresh" --fresh
+python3 "$PRE/scenarios.py" "$EXE" "$OUT/day" recheck
 git worktree remove "$OUT/old"
 git worktree remove "$OUT/city"
 echo "$OUT"
