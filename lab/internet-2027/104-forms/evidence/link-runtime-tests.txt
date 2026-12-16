@@ -1,0 +1,14 @@
+
+running 10 tests
+test concurrent_reservations_for_different_hosts_and_deadline ... ok
+test linked_pin_never_substitutes_an_unrelated_native_form ... ok
+test links_and_inner_payload_are_not_authority ... ok
+test measure::assigned_pairs ... ok
+test rejected_insert_and_tamper_fail_closed ... ok
+test scopes_and_private_answers ... ok
+test two_sqlite_connections_one_seat_even_after_changed_terms ... ok
+test validation_and_exact_order_quote ... ok
+test vote_shows_aggregate_not_ballots ... ok
+test withdraw_after_replacement_or_closure_never_resurrects_old_entry ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.78s

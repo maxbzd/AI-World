@@ -108,6 +108,10 @@ SHA-256 Desktop совпал с пилотом:
 [Выпуск 1440](screens/linked/1440-browser.jpg) ·
 [Новая цена 1440](screens/linked/1440-new-confirm.jpg).
 3/3 тестов Node указателя, 27/27 Node исходного архива №107, проверка JS.
+[10/10 целевых Rust на настоящей библиотеке чистой сборки R6](evidence/link-runtime-tests.txt):
+отдельная компоновка тестов №104 кодом из чистой копии, в том числе проверка,
+что от точной ссылки нельзя перейти к несвязанной форме. Полный Cargo test
+автономного workspace в этой итерации не повторяли.
 
 
 **Ограничения.** Штатный редактор №102 пока не создаёт привязку формы:
@@ -139,6 +143,8 @@ export AIWORLD_BINARY="$CARGO_TARGET_DIR/debug/AIWorld"
 cd "$temp/joint-check/joint"
 cargo build --locked -p aiworld-app --bin AIWorld -p aiworld-core --example owner107
 python3 "$D/links_desktop.py" "$temp/joint-check" 104901 --delayed-read --shots "$temp/shots"
+cd "$D/../../.."
+bash "$D/test_linked.sh" "$CARGO_TARGET_DIR" 104902
 ```
 
 Для воспроизведения контрольной группы в **копии** временной сборки
