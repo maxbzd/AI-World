@@ -517,3 +517,41 @@ fn loss_of_one_setting_must_not_reactivate_romance() -> Result<()> {
     std::fs::remove_dir(&temp)?;
     Ok(())
 }
+
+#[test]
+fn adults_cannot_date_a_parent_even_after_shared_hobbies() -> Result<()> {
+    // Different generations, both of age, no broken ancestry and both willing.
+    // Without the known parent, the same two adults can ask each other.
+    for mother in [true, false] {
+        let mut sim = acquainted();
+        let at = sim.world.now;
+        let w = &mut sim.world;
+        let p = w.residents.get_mut(&1).unwrap();
+        p.born = SimTime::from_ymd(1965, 1, 1);
+        p.sex = if mother { Sex::Female } else { Sex::Male };
+        w.residents.get_mut(&2).unwrap().born = SimTime::from_ymd(1993, 1, 1);
+        w.residents.get_mut(&2).unwrap().district = "ward-1".into();
+        assert!(may(w));
+        assert_eq!(w.view(1, at).relationships, Some(vec![2]));
+        assert_eq!(w.view(2, at).relationships, Some(vec![1]));
+        w.apply(
+            at,
+            &Event::Effects {
+                id: 2,
+                cause: "family".into(),
+                effects: vec![(2, Delta::Parent { parent: 1, mother })],
+            },
+        );
+        for (id, who) in [(1, 2), (2, 1)] {
+            let v = sim.world.view(id, at);
+            assert_eq!(v.relationships, Some(Vec::new()));
+            assert!(v.express_interest.is_none());
+            assert_eq!(v.shared_activity.unwrap().who, who);
+            let result = sim.act_now(id, "direct request", vec![Primitive::Date { who }], at)?;
+            assert!(!result[0].ok && !policy::refused(&result[0]));
+            assert_eq!(result[0].note, "связь недоступна");
+            assert!(sim.world.residents[&id].partner.is_none());
+        }
+    }
+    Ok(())
+}
