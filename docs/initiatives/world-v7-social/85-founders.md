@@ -1,5 +1,7 @@
 # №85 · Жители создают собственные соцсети и приложения
 
+**Уточнение владельца.** Прочитай [PLATFORMS.md](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/PLATFORMS.md). Реальные названия относятся к предустановленным сервисам. Названия продуктов жителей выбирают основатели. Не присваивай новому продукту чужие аккаунты при совпадении названия.
+
 Прочитай [концепцию](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/DESIGN.md) и [обязательный контракт разработки и проверки](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/CONTRACT.md). Выполни работу в maxbzd/AI-World. Создай ветку ai/v7-85-founders от ai/world-v7-social. Цель одного Draft PR — ai/world-v7-social. Свою проверку и результаты храни в lab/world-v7-social/85-founders/.
 
 ## Область ответственности

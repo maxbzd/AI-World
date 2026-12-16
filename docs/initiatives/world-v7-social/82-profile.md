@@ -1,5 +1,7 @@
 # №82 · Полноценные профили и навигация
 
+**Уточнение владельца.** Прочитай [PLATFORMS.md](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/PLATFORMS.md). Реальные имена в навигации, поиске, ссылках и профилях. У одного жителя покажи разную аудиторию Instagram, Threads и TikTok.
+
 Прочитай [концепцию](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/DESIGN.md) и [обязательный контракт разработки и проверки](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/CONTRACT.md). Выполни работу в maxbzd/AI-World. Создай ветку ai/v7-82-profile от ai/world-v7-social. Цель одного Draft PR — ai/world-v7-social. Свою проверку и результаты храни в lab/world-v7-social/82-profile/.
 
 ## Область ответственности

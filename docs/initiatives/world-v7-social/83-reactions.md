@@ -1,5 +1,7 @@
 # №83 · Лайки, обсуждения и пересылки
 
+**Уточнение владельца.** Прочитай [PLATFORMS.md](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/PLATFORMS.md). Покажи различие цитаты в X, ответа в Threads, пересылки в Telegram и сообщения в комнате Discord.
+
 Прочитай [концепцию](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/DESIGN.md) и [обязательный контракт разработки и проверки](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/CONTRACT.md). Выполни работу в maxbzd/AI-World. Создай ветку ai/v7-83-reactions от ai/world-v7-social. Цель одного Draft PR — ai/world-v7-social. Свою проверку и результаты храни в lab/world-v7-social/83-reactions/.
 
 ## Область ответственности

@@ -1,5 +1,7 @@
 # №88 · Живые авторы, осмысленные комментарии и тренды
 
+**Уточнение владельца.** Прочитай [PLATFORMS.md](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/PLATFORMS.md). Сравни, как один герой говорит в X, Instagram и в компании знакомых в Discord. Не подставляй реальные посты.
+
 Прочитай [концепцию](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/DESIGN.md) и [обязательный контракт разработки и проверки](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/CONTRACT.md). Выполни работу в maxbzd/AI-World. Создай ветку ai/v7-88-voices от ai/world-v7-social. Цель одного Draft PR — ai/world-v7-social. Свою проверку и результаты храни в lab/world-v7-social/88-voices/.
 
 ## Область ответственности

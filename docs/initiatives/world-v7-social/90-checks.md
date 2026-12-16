@@ -1,5 +1,7 @@
 # №90 · Независимая проверка цифровой жизни
 
+**Уточнение владельца.** Прочитай [PLATFORMS.md](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/PLATFORMS.md). Проверь семь названий, поиск Twitter, раздельность аудиторий и отличительные механики. Тест должен ловить подмену названия на одинаковом продукте.
+
 Прочитай [концепцию](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/DESIGN.md) и [обязательный контракт разработки и проверки](https://github.com/maxbzd/AI-World/blob/ai/world-v7-social/docs/initiatives/world-v7-social/CONTRACT.md). Выполни работу в maxbzd/AI-World. Создай ветку ai/v7-90-checks от ai/world-v7-social. Цель одного Draft PR — ai/world-v7-social. Свою проверку и результаты храни в lab/world-v7-social/90-checks/.
 
 ## Область ответственности
