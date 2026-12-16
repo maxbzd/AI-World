@@ -13,8 +13,8 @@ function build() {
     git rev-parse --verify "$sha^{commit}"
     mkdir "$dir"
     git archive "$sha" Cargo.toml Cargo.lock .cargo core server app providers.toml \
-        data/world/kyiv-2019 data/initiative-needs data/initiative-needs-atlas \
-        lab/initiatives/weights.json lab/idea_diversity lab/study-v1.json lab/fixtures.json \
+        data/world/kyiv-2019 data/world/{migration,start_cities}.toml data/initiative-needs data/initiative-needs-atlas \
+        lab/fork_lab lab/initiatives/weights.json lab/idea_diversity lab/study-v1.json lab/fixtures.json \
         viewer ':(exclude)viewer/data' | tar -x -C "$dir"
     if [[ $1 == social ]]; then
         git archive "$sha" lab/world-v6/80-social | tar -x -C "$dir"
