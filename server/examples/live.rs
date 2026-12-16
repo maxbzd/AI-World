@@ -169,7 +169,7 @@ async fn main() -> Result<()> {
                 .live_program(
                     &Scope {
                         world_id: id.clone(),
-                        app_id: 126
+                        app_id: 106
                     },
                     None
                 )
@@ -181,7 +181,7 @@ async fn main() -> Result<()> {
     };
     let scope = Scope {
         world_id,
-        app_id: 126,
+        app_id: 106,
     };
     ensure!(
         sim.world.live_program(&scope, None).is_ok(),

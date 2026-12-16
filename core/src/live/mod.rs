@@ -212,6 +212,8 @@ struct Slot {
 pub struct Ledger {
     pub(crate) revision: i64,
     fingerprint: u64,
+    last_event: i64,
+    participants: BTreeSet<ResidentId>,
     scope: Option<Scope>,
     requests: BTreeMap<String, i64>,
     shows: BTreeMap<i64, Show>,
@@ -243,7 +245,7 @@ impl Ledger {
             .filter(|s| s.from <= t && t < s.until)
     }
     pub(crate) fn has_slot(&self, id: ResidentId) -> bool {
-        self.slots.contains_key(&id)
+        self.participants.contains(&id)
     }
     pub fn occupied(&self, id: ResidentId, t: SimTime) -> bool {
         self.slot(id, t.0).is_some()
@@ -285,6 +287,7 @@ impl Ledger {
         *watermark = (*watermark).max(until);
     }
     fn arrive(&mut self, viewer: ResidentId, show: i64, from: i64, until: i64, replay: bool) {
+        self.participants.insert(viewer);
         let visits = &mut self.shows.get_mut(&show).unwrap().visits;
         let index = visits.len();
         visits.push(Visit {
@@ -333,6 +336,7 @@ impl Ledger {
         let seq = self.revision;
         let actor = r.actor;
         let t = r.expected_minute;
+        self.last_event = t;
         self.scope.get_or_insert_with(|| Scope {
             world_id: r.world_id.clone(),
             app_id: r.app_id,
@@ -375,6 +379,7 @@ impl Ledger {
             Cancel { show } => self.shows.get_mut(&show).unwrap().cancelled = true,
             Start { show } => {
                 let s = self.shows.get_mut(&show).unwrap();
+                self.participants.insert(actor);
                 s.opened = Some(t);
                 s.scenes.push(Line {
                     seq,

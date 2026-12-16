@@ -51,7 +51,7 @@ fn create(seed: u64) -> (File, Sim) {
 }
 fn scope() -> Scope {
     Scope {
-        app_id: 126,
+        app_id: 106,
         world_id: "kyiv-126".into(),
     }
 }
@@ -61,7 +61,7 @@ fn advance(s: &mut Sim, m: i64) {
 fn request(s: &Sim, actor: u32, command: Command) -> Intent {
     Intent {
         world_id: scope().world_id,
-        app_id: 126,
+        app_id: 106,
         request_id: format!("test-{}", s.world.live.revision()),
         expected_minute: s.world.now.0,
         expected_revision: s.world.live.revision(),
@@ -167,6 +167,7 @@ fn route(seed: u64, intervene: bool, restart: bool) -> Value {
     let mut scene = 0;
     let mut clip = 0;
     let mut sessions = Vec::new();
+    let mut message = 0;
     if intervene {
         show = ask(&mut s, host, announce(start + 1, Some(v2), true), Scheduled);
         second = ask(&mut s, other, announce(start + 1, None, false), Scheduled);
@@ -184,6 +185,15 @@ fn route(seed: u64, intervene: bool, restart: bool) -> Value {
                     ask(&mut s, host, Watch { show, minutes: 1 }, NoAccess);
                     sessions.push(ask(&mut s, v1, Watch { show, minutes: 5 }, Reserved));
                     ask(&mut s, v1, Clip { show, scene }, Unseen);
+                    ask(
+                        &mut s,
+                        v1,
+                        Chat {
+                            show,
+                            text: "Без минуты".into(),
+                        },
+                        Unseen,
+                    );
                     ask(&mut s, v1, Watch { show, minutes: 5 }, Busy);
                 }
                 1 => {
@@ -210,7 +220,7 @@ fn route(seed: u64, intervene: bool, restart: bool) -> Value {
                 3 => {
                     sessions.push(ask(&mut s, v2, Watch { show, minutes: 7 }, Reserved));
                     ask(&mut s, v2, Clip { show, scene }, Unseen);
-                    let message = ask(
+                    message = ask(
                         &mut s,
                         v1,
                         Chat {
@@ -220,10 +230,11 @@ fn route(seed: u64, intervene: bool, restart: bool) -> Value {
                         Posted,
                     );
                     ask(&mut s, later, Moderate { show, message }, NoAccess);
-                    ask(&mut s, v2, Moderate { show, message }, Removed);
-                    assert!(!panel(&s).to_string().contains("НЕ ПОКАЗЫВАТЬ"));
+                    ask(&mut s, v2, Moderate { show, message }, Unseen);
                 }
                 4 => {
+                    ask(&mut s, v2, Moderate { show, message }, Removed);
+                    assert!(!panel(&s).to_string().contains("НЕ ПОКАЗЫВАТЬ"));
                     ask(
                         &mut s,
                         v1,

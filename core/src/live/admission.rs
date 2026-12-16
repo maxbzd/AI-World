@@ -37,9 +37,13 @@ impl World {
     }
 
     pub fn live_participant(&self, who: ResidentId, t: SimTime) -> bool {
-        self.residents
-            .get(&who)
-            .is_some_and(|r| r.alive && !r.real && !r.deployed && r.age(t) >= 18)
+        self.residents.get(&who).is_some_and(|r| {
+            r.alive
+                && !r.real
+                && !r.deployed
+                && r.jail_until.is_none_or(|u| u <= t)
+                && r.age(t) >= 18
+        })
     }
 
     /// R6 provides duration, not a wall-clock shift. Use the same local
@@ -115,7 +119,7 @@ impl World {
         if a.prior(&r.request_id).is_some() {
             return Err(RequestConflict);
         }
-        if r.expected_revision != a.revision || r.expected_minute != t {
+        if t < a.last_event || r.expected_revision != a.revision || r.expected_minute != t {
             return Err(Stale);
         }
         if !self.live_participant(actor, now) {
@@ -235,19 +239,22 @@ impl World {
             }
             Chat { show, ref text } => {
                 let s = live(&show)?;
-                joined(show)?;
+                let present = joined(show)?;
                 if !safe(text, 160) {
                     return Err(Invalid);
                 }
                 if s.muted.contains(&actor) {
                     return Err(NoAccess);
                 }
+                if present.from == t {
+                    return Err(Unseen);
+                }
                 input()?;
                 Ok((Posted, 0))
             }
             Moderate { show, message } => {
                 let s = live(&show)?;
-                joined(show)?;
+                let present = joined(show)?;
                 if s.host != actor && (s.moderator != Some(actor) || s.muted.contains(&actor)) {
                     return Err(NoAccess);
                 }
@@ -257,6 +264,9 @@ impl World {
                     .any(|m| m.seq == message && m.author != actor)
                 {
                     return Err(NoAccess);
+                }
+                if present.from == t {
+                    return Err(Unseen);
                 }
                 input()?;
                 Ok((Removed, 0))
