@@ -65,6 +65,7 @@ pub struct Slot {
 /// it alongside the decision or rebuilds it; do not expose it to a viewer.
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct Memory {
+    principal: Option<(u64, u32)>,
     last: Option<SimTime>,
     seen: BTreeMap<u64, (u32, SimTime)>,
 }
@@ -144,12 +145,14 @@ pub fn choose(
         || !life::available(r, start)
         || week.0 < 0
         || w.paths.get(&reader).and_then(|p| p.last_week) != Some(week)
+        || memory.principal.is_some_and(|id| id != (w.seed, reader))
         || memory.last.is_some_and(|t| week < t.plus_days(7))
         || start < week
         || start >= week.plus_days(1)
     {
         return None;
     }
+    memory.principal = Some((w.seed, reader));
     memory.last = Some(week);
     memory.seen.retain(|_, (_, at)| *at > week.plus_days(-364));
     let budget = spare(w, r, week, start);
@@ -263,11 +266,14 @@ pub fn choose(
         .map(|(pid, _)| pid);
     let probability =
         ((affinity - 28) as f64 / 90.0).clamp(0.02, 0.72) / (1.0 + r.following.len() as f64 * 0.16);
+    let finish = end.plus_minutes(FOLLOW_COST);
     let request_follow = !g.following
         && g.can_follow
         && g.cost_minutes + FOLLOW_COST <= budget
         && (policy != Policy::SecondRead || prior.is_some_and(|pid| pid != p.id))
-        && rng.chance(probability);
+        && rng.chance(probability)
+        && g.valid(p, finish)
+        && grant(p, finish) == Some(g);
     result.read = Some(Read {
         app_id: g.app_id,
         account_id: g.account_id,
@@ -279,3 +285,6 @@ pub fn choose(
     });
     Some(result)
 }
+
+#[cfg(test)]
+mod tests;
