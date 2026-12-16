@@ -1,0 +1,314 @@
+import { el, button, block, blockEditor, field, kinds, preview } from './blocks.js';
+
+const $ = q => document.querySelector(q);
+const stage = $('#stage'), notice = $('#notice'), dialog = $('dialog');
+const params = new URLSearchParams(location.search);
+const world_id = params.get('world_id');
+const actor = Number(params.get('actor'));
+const headers = {'Content-Type':'application/json', 'X-AIWorld':'1','X-Builder-Actor':String(actor)};
+let generation = 0, dirty = false, busy = false, retry = null, resume = null;
+let verify = null, checking = false;
+const positive = n => Number.isSafeInteger(n) && n > 0;
+const anchor = (text, href) => Object.assign(el('a', text), {href});
+function link(page, version) {
+  const query = { world_id, site_id: page.site_id, page_id: page.page_id };
+  if (version != null) query.version = version;
+  return '/builder.html?' + new URLSearchParams(query);
+}
+function message(text, error = false) {
+  notice.className = error ? 'error' : '';
+  notice.replaceChildren(document.createTextNode(text));
+  notice.focus({preventScroll:true});
+}
+function clear() {
+  generation++;
+  dialog.close();
+  stage.replaceChildren();
+  verify = null;
+  resume = null;
+  retry = null;
+  dirty = false;
+  busy = false;
+  stage.inert = false;
+}
+async function fetchJSON(url, init) {
+  const r = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(10000), ...init});
+  if (!r.ok) throw Error(r.status === 404 ? 'Редактор выключен.' :
+    r.status === 409 ? 'Мир или доступ изменились. Проверьте открытый мир.' :
+    'Не удалось получить данные. Проверьте соединение с игрой.');
+  return r.json();
+}
+async function read(query, editing) {
+  const q = {world_id,...query};
+  const value = await (editing
+    ? fetchJSON('/api/builder/desk',{method:'POST',headers,body:JSON.stringify(q)})
+    : fetchJSON('/api/builder?' + new URLSearchParams(q)));
+  if (value.world_id !== world_id || !Number.isSafeInteger(value.revision)) throw Error('Ответ другого мира.');
+  return value;
+}
+function failure(error) {
+  clear();
+  message(error.message, true);
+  stage.append(button('Повторить открытие', boot));
+}
+async function load(query, editing, paint, noticeText='') {
+  clear();
+  const ticket = generation;
+  message('Загружаем…');
+  stage.append(button('Отменить загрузку', () => {
+    clear();
+    message('Загрузка отменена.');
+    stage.append(button('Вернуться к списку', () => list(false)));
+  }));
+  try {
+    const data = await read(query, editing);
+    if (ticket !== generation) return;
+    stage.replaceChildren();
+    message(noticeText);
+    paint(data);
+    // Re-check the full scope and ACL when returning to the tab. Do not
+    // redisplay cached text if the host switched profiles or revoked access.
+    verify = async () => {
+      if (checking || busy) return;
+      checking = true;
+      try {
+        const next = await read(query, editing);
+        if (ticket !== generation) return;
+        if (data.data && !next.data) return failure(Error('Материал больше не доступен.'));
+        if (!editing && next.revision !== data.revision) {
+          await load(query, editing, paint);
+        } else if (editing && !dirty && !retry && !dialog.open && next.revision !== data.revision) {
+          await load(query, editing, paint, 'Данные обновлены.');
+        }
+      } catch(e) {
+        if (ticket === generation) failure(e);
+      } finally {
+        checking = false;
+        stage.hidden = false;
+      }
+    };
+  } catch(e) {
+    if (ticket === generation) failure(e);
+  }
+}
+
+function list(editing, after=0) {
+  load({after}, editing, view => {
+    const row = el('div',null,'row');
+    if (editing) {
+      row.append(button('Создать страницу', () => editor(null), 'primary'),
+        button('К публикациям', () => list(false)));
+    } else if (positive(actor)) {
+      row.append(button('Редактор · режим Бога за №' + actor, () => list(true),'primary'));
+    }
+    stage.append(el('h1', editing ? 'Рабочий стол' : 'Сайты мира'),
+      el('p', editing ? 'Вы управляете страницами жителя №' + actor +
+        '. Каждое изменение нужно подтвердить.' : 'Только внутри симуляции. Просмотр не считается действием жителя.'),row);
+    const shelf = el('div', null, 'shelf');
+    if (!view.data.length) shelf.append(el('p',editing ? 'Нет страниц для правки.' : 'Публикаций пока нет.'));
+    for (const card of view.data) {
+      const tile = el('section',null,'tile');
+      const label = card.version ? 'Версия ' + card.version : 'Закрытая работа';
+      tile.append(el('small','№' + card.owner_id + ' · ' + label),
+        el('h2',card.title), el('p', 'Сайт ' + card.site_id + ' · ' + card.route),
+        editing ? button('Править', () => editor(card.page_id)) : anchor('Открыть', link(card,card.version)));
+      shelf.append(tile);
+    }
+    stage.append(shelf);
+    if (view.data.length === 32) stage.append(button('Ещё страницы', () => list(editing,view.data.at(-1).page_id)));
+    if (after) stage.append(button('В начало', () => list(editing)));
+  });
+}
+
+function showPage(query) {
+  load(query,false,view=>{
+    const d = view.data;
+    stage.append(button('← Все сайты',()=>list(false)));
+    if (!d) { message('Версия не найдена или закрыта.',true); return; }
+    const card = preview(d.content, 'Сайт ' + d.site_id + ' · ' + d.route + ' · Версия ' + d.version);
+    card.classList.add('publication');
+    card.append(el('footer', 'Автор правки №' + d.author + ' · Владелец №' + d.owner_id +
+      ' · Запись ' + d.published_seq + ' · Минута ' + d.at_minute),
+      anchor('Постоянная ссылка на эту версию',link(d,d.version)));
+    stage.append(card);
+  });
+}
+
+const warnings = {
+  create:'Записать закрытую страницу?', save:'Заменить общий черновик?',
+  publish:'Сделать весь сохранённый черновик общедоступным в этом мире?',
+  collaborate:'Изменить право читать и править черновик? Публикует только владелец.',
+  withdraw:'Закрыть все опубликованные версии, включая старые ссылки?',
+  rollback:'Выпустить старую версию заново? Ссылки на остальные выпуски сохранятся.',
+  discard:'Удалить сохранённый черновик? Останется последняя изданная версия.',
+};
+function confirm(action, run) {
+  $('#question').textContent = warnings[action.kind] || 'Отменить несохранённые правки?';
+  const label = action.kind === 'collaborate' ? (action.payload.allow ? 'Пригласить' : 'Исключить') + ' №' + action.payload.editor + '. ' :
+    action.kind === 'rollback' ? 'Версия ' + action.payload.version + '. ' : '';
+  $('#explain').textContent = label + 'Режим Бога за жителя №' + actor + '. Только в симуляции · 0 мин, 0 ₴.';
+  $('#no').onclick = () => dialog.close();
+  $('#yes').onclick = () => { dialog.close(); run(); };
+  dialog.showModal();
+}
+
+function editor(id, note='') {
+  load(id ? {page_id:id} : {},true,view => {
+    const info = id ? view.data : null;
+    if (id && !info) return failure(Error('Страница закрыта или права изменились.'));
+    const owner = info?.owner_id || actor;
+    const edits = {route:info?.route || '/start'};
+    const content = info ? structuredClone(info.content) : {title:'',blocks:[block('text',view.minute,owner)]};
+    const panel = el('div',null,'panel'), form = el('form'), fields = el('div');
+    const aside = el('aside'), controls = el('div',null,'row');
+    const tools = el('div',null,'tools');
+    const status = el('p',null,'saved');
+    const save = button(id?'Сохранить черновик':'Создать черновик',()=>form.requestSubmit(),'primary');
+    const request = action => {
+      if (busy || retry) return;
+      const req = {world_id, actor, request_id:crypto.randomUUID(), expected_revision:view.revision,
+        expected_minute:view.minute,target:id,action};
+      confirm(action, () => send(req));
+    };
+
+    async function send(req) {
+      if (busy) return;
+      const ticket = generation;
+      busy = true;
+      stage.inert = true;
+      message('Проверяем запись…');
+      try {
+        const out = await fetchJSON('/api/builder',{method:'POST',headers,body:JSON.stringify(req)});
+        if (ticket !== generation) return;
+        busy = false;
+        stage.inert = false;
+        retry = null;
+        if (out.accepted) {
+          return editor(out.page_id, (out.reason === 'replayed' ? 'Уже записано' : 'Записано') +
+            ' · событие ' + out.event_refs[0]);
+        }
+        if (out.reason === 'unavailable') return failure(Error('Нет доступа к странице.'));
+        const errors = {stale:'Мир изменился. Правки не записаны.', conflict:'Конфликт изменений.',
+          invalid:'Проверьте поля и размер документа (до 32 КиБ).', limit:'Достигнут лимит страниц, версий или редакторов.'};
+        message(errors[out.reason] || 'Запись отклонена.',true);
+        form.inert = false;
+        if (['stale','conflict'].includes(out.reason)) {
+          const fresh = await read(id ? {page_id:id} : {},true);
+          if (ticket !== generation) return;
+          if (id && !fresh.data) return failure(Error('Права на правку отозваны.'));
+          tools.inert = true;
+          save.disabled = true;
+          const compare = el('section',null,'collision');
+          if (id) compare.append(preview(fresh.data.content,'Уже в игре · правка №' + fresh.data.author));
+          compare.append(button('Взять свежую версию',()=>confirm({},()=>editor(id))));
+          // Never silently overwrite. The operator keeps both versions visible,
+          // edits their own copy and explicitly confirms a new Save later.
+          if (dirty || !id) compare.append(button('Продолжить с моим текстом',()=>{
+            view.revision=fresh.revision;
+            view.minute=fresh.minute;
+            compare.remove();
+            save.disabled=false;
+            message('Мой текст ещё не записан. Проверьте его и сохраните отдельно.');
+          }));
+          notice.append(compare);
+        }
+      } catch(e) {
+        if (ticket !== generation) return;
+        busy = false;
+        stage.inert = false;
+        form.inert = true;
+        retry = req;
+        message('Нет подтверждения. Повтор использует тот же номер операции.',true);
+        notice.append(button('Повторить операцию',()=>send(req)));
+      }
+    }
+    function refresh() {
+      status.textContent = dirty ? 'Не сохранено' : info?.has_draft ? 'Черновик · автор №' + info.author :
+        info?.latest_visible ? 'Опубликовано · версия ' + info.latest_visible : id ? 'Снято с публикации' : 'Новая страница';
+      aside.replaceChildren(preview(content,'Предпросмотр · вид страницы'));
+      if (!id) return;
+      tools.hidden = dirty;
+    }
+    function changed() { dirty = true; refresh(); }
+    function renderBlocks(focus) {
+      fields.replaceChildren(...content.blocks.map((_,i) => blockEditor(content,i,changed,renderBlocks)));
+      if (focus != null) {
+        changed();
+        (fields.children[focus]?.querySelector('input,textarea,select,button') || kind).focus();
+      }
+    }
+    const top = el('div',null,'row');
+    top.append(button('← К списку', () => dirty || retry ? confirm({},()=>list(true)) : list(true)),
+      el('small','Режим Бога за №' + actor + ' · правка · только в игре'));
+    stage.append(top,el('h1',id ? 'Страница · ' + info.route : 'Новая страница'),panel);
+    if (!id) form.append(field(edits,'route',changed));
+    form.append(field(content,'title',changed,'Заголовок страницы'),fields);
+    const kind = el('select');
+    kind.setAttribute('aria-label','Вид блока');
+    for (const [key,title] of Object.entries(kinds)) kind.add(new Option(title,key));
+    controls.append(kind,button('+ Добавить блок',()=>{
+      if (content.blocks.length>=24) return message('Не более 24 блоков.',true);
+      content.blocks.push(block(kind.value,view.minute,owner));
+      renderBlocks(content.blocks.length-1);
+    }));
+    form.append(controls,status,save,tools);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if (save.disabled) return;
+      if (!content.blocks.length) return message('Добавьте хотя бы один блок.',true);
+      request(id ? {kind:'save',payload:{content}} : {kind:'create',payload:{route:edits.route,content}});
+    };
+    if (info?.latest_visible) {
+      tools.append(anchor('Смотреть выпуск ' + info.latest_visible,link(info,info.latest_visible)),
+        anchor('Текущая страница',link(info)));
+    }
+    if (info?.owner) {
+      if (info.has_draft) tools.append(button('Опубликовать',()=>request({kind:'publish'}),'primary'));
+      if (info.latest_visible) tools.append(button('Снять с публикации',()=>request({kind:'withdraw'})));
+      if (info.versions.length && info.has_draft) tools.append(button('Удалить черновик',()=>request({kind:'discard'})));
+      if (info.versions.length && !info.has_draft) {
+        const version=el('select');
+        version.setAttribute('aria-label','Прошлый выпуск');
+        for(const v of info.versions) version.add(new Option('Версия '+v,String(v)));
+        tools.append(version,button('Выпустить заново',()=>request({kind:'rollback',payload:{version:Number(version.value)}})));
+      }
+      const editorId = el('input');
+      editorId.type='number';
+      editorId.min=1;
+      editorId.placeholder='№ жителя';
+      editorId.setAttribute('aria-label','Номер соавтора');
+      tools.append(el('h2','Соавторы'),editorId,button('Пригласить',()=>{
+        const n=editorId.valueAsNumber;
+        if(!positive(n) || n===actor) return message('Укажите номер другого взрослого жителя.',true);
+        request({kind:'collaborate',payload:{editor:n,allow:true}});
+      }));
+      for(const n of info.editors) tools.append(button('Исключить №'+n,()=>request({kind:'collaborate',payload:{editor:n,allow:false}})));
+    }
+    panel.append(form,aside);
+    renderBlocks();
+    refresh();
+    form.querySelector('input').focus({preventScroll:true});
+  },note);
+}
+
+function boot() {
+  if (!world_id || !/^[A-Za-z0-9_.-]{1,96}$/.test(world_id)) return failure(Error('Откройте мир в игре.'));
+  if (positive(actor)) $('#back').href = '/#/people?r='+actor;
+  if (!params.has('page_id') && !params.has('site_id') && !params.has('version')) return list(false);
+  const q = {page_id:Number(params.get('page_id')),site_id:Number(params.get('site_id'))};
+  if (params.has('version')) q.version=Number(params.get('version'));
+  if (!Object.values(q).every(positive)) return failure(Error('Неверная ссылка.'));
+  showPage(q);
+}
+addEventListener('beforeunload',e=>{
+  if (dirty || retry || busy) { e.preventDefault(); e.returnValue=''; }
+});
+addEventListener('pageshow',e=>{if(e.persisted) boot();});
+addEventListener('pagehide',clear);
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden) stage.hidden=true;
+  else if (verify) verify();
+  else stage.hidden=false;
+});
+setInterval(()=>{if (!document.hidden) verify?.();},5000);
+boot();
