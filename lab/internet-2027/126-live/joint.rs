@@ -75,6 +75,50 @@ fn prepaid_interruption_and_archive() {
     }
     let setup = s.world.now.0;
     advance(&mut s, 1200 - setup);
+    // Existing R6 plans are not free time. Keep and report the initial
+    // counterexample; advance the real world to the first joint window.
+    let mut blocked = Vec::new();
+    for _ in 0..=165 {
+        let checked = [host, v, later, other].into_iter().find_map(|actor| {
+            let request = att::Intent {
+                request_id: format!("probe-{actor}"),
+                world_id: scope().world_id,
+                actor,
+                expected_revision: s.world.attention.revision(),
+                expected_minute: s.world.now.0,
+                command: att::Command::Use {
+                    app_id: scope().app_id,
+                    endpoint: Endpoint {
+                        owner: actor,
+                        device: Device::Phone,
+                    },
+                    activity: Use::Video,
+                    duration_minutes: 10,
+                },
+            };
+            s.world
+                .attention_check(&scope().world_id, &request)
+                .err()
+                .map(|reason| (actor, reason))
+        });
+        let Some((actor, reason)) = checked else {
+            break;
+        };
+        if blocked.is_empty() {
+            let denial = video(&mut s, actor, 1, 5);
+            println!(
+                "FIRST126 minute={} actor={actor} expected={reason:?} reply={denial:?}",
+                s.world.now.0
+            );
+            assert!(!denial.accepted);
+            assert_eq!(denial.reason, reason);
+            assert_eq!(denial.cost_minutes, 0);
+        }
+        assert_eq!(reason, att::Reason::Busy, "real gate for #{actor}");
+        blocked.push(actor);
+        advance(&mut s, 1);
+    }
+    assert!(blocked.len() <= 165, "no common video slot");
     let start = s.world.now.0;
     let show = ask(&mut s, host, announce(start, None, true), Scheduled);
     let second = ask(&mut s, other, announce(start, None, true), Scheduled);
@@ -84,7 +128,8 @@ fn prepaid_interruption_and_archive() {
     let scene = ask(&mut s, host, Start { show }, OnAir);
     assert!(video(&mut s, other, 10, app).accepted);
     ask(&mut s, other, Start { show: second }, OnAir);
-    assert!(video(&mut s, v, 1, 5).accepted);
+    let brief = video(&mut s, v, 1, 5);
+    assert!(brief.accepted, "{brief:?}");
     ask(&mut s, v, Watch { show, minutes: 1 }, NoAccess);
     let prior = s
         .world
@@ -162,6 +207,6 @@ fn prepaid_interruption_and_archive() {
     assert_eq!(card(&s, show)["audience"]["replay_minutes"], 3);
     println!(
         "JOINT126 {}",
-        json!({"panel":p,"app_id":app,"setup":setup,"device_cost_minor":device_cost,"paid_minutes":used,"watcher":v,"source":show,"target":second})
+        json!({"panel":p,"app_id":app,"busy_minutes":blocked.len(),"setup":setup,"device_cost_minor":device_cost,"paid_minutes":used,"watcher":v,"source":show,"target":second})
     );
 }
