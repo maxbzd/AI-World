@@ -68,8 +68,15 @@ const allowed = {
   god:['job','move','died','revived'], status_lost:['move'], work_monthly:['released'], died:['died'],
 };
 
+const publicKeys = {
+  job:['role'], hired:['company'], move:['city'], district:['district'],
+  draft:['project'], published:['project','title'], released:['work','title'],
+};
+
 function validFact(f, size) {
   if (!f || !Object.hasOwn(topics, f.kind)) return false;
+  const keys = publicKeys[f.kind] || [];
+  if (Object.keys(f).some(k => k !== 'kind' && !keys.includes(k))) return false;
   if (['dating','married','separated'].includes(f.kind)) return size === 2;
   if (f.kind === 'draft') return size === 2 && positive(f.project);
   if (f.kind === 'published') return size <= 2 && positive(f.project) && word(f.title);
@@ -96,7 +103,8 @@ export function editionFor(w, query, data, previous) {
   const rows = data.rows;
   const events = new Map();
   for (const row of rows) {
-    if (!positive(row?.seq) || row.seq <= data.floor || row.seq > data.head ||
+    if (!positive(row?.seq) || Object.keys(row).some(k => !['seq','t','date','people','fact','source'].includes(k)) ||
+        row.seq <= data.floor || row.seq > data.head ||
         !int(row.t) || row.t > w.now_minutes || !memberIds(row.people) ||
         !row.people.some(id => selected.has(id)) || !row.people.every(id => w._by.has(id)) ||
         !Object.hasOwn(sources, row.source) || !validFact(row.fact, row.people.length) ||

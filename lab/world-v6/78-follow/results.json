@@ -1,0 +1,155 @@
+{
+  "first": [
+    {
+      "actual": 32,
+      "captured": 2,
+      "changed_endpoints": 2,
+      "compact_json_bytes": 492,
+      "days": 28,
+      "elapsed_ms": 115,
+      "events_hash": "b9610af95eae034d",
+      "false_positives": 0,
+      "floor": 0,
+      "head": 768,
+      "initial": 32,
+      "kinds": {
+        "hired": 2
+      },
+      "missed_earlier": 0,
+      "missing_inside": 0,
+      "news_same_seq_and_people": 0,
+      "overall": 2,
+      "requests": [
+        "/api/people/follow"
+      ],
+      "seed": 78001,
+      "trace_sha256": "43010a815bb323138040ccd49f8141ffdde266aa38246fcd52f8ad038f00f8b9",
+      "code": "7f2eb4cf1b46844c66e5c1b4dfb1e454033f388c"
+    },
+    {
+      "actual": 32,
+      "captured": 9,
+      "changed_endpoints": 1,
+      "compact_json_bytes": 1507,
+      "days": 60,
+      "elapsed_ms": 193,
+      "events_hash": "4ce64e36e382b97b",
+      "false_positives": 0,
+      "floor": 0,
+      "head": 1808,
+      "initial": 32,
+      "kinds": {
+        "dating": 2,
+        "hired": 2,
+        "released": 4,
+        "separated": 1
+      },
+      "missed_earlier": 0,
+      "missing_inside": 0,
+      "news_same_seq_and_people": 7,
+      "overall": 9,
+      "requests": [
+        "/api/people/follow"
+      ],
+      "seed": 78101,
+      "trace_sha256": "ef57bebff625dc64fd37922e2cb8c4bcbabb4c55350f622a6629482072714b60",
+      "code": "7f2eb4cf1b46844c66e5c1b4dfb1e454033f388c"
+    },
+    {
+      "actual": 32,
+      "captured": 14,
+      "changed_endpoints": 6,
+      "compact_json_bytes": 2199,
+      "days": 60,
+      "elapsed_ms": 257,
+      "events_hash": "af14e94716e3d1e7",
+      "false_positives": 0,
+      "floor": 0,
+      "head": 1877,
+      "initial": 32,
+      "kinds": {
+        "hired": 3,
+        "job": 1,
+        "move": 1,
+        "quit": 2,
+        "released": 7
+      },
+      "missed_earlier": 0,
+      "missing_inside": 0,
+      "news_same_seq_and_people": 8,
+      "overall": 14,
+      "requests": [
+        "/api/people/follow",
+        "/api/exchange",
+        "/api/news?limit=300&min=1"
+      ],
+      "seed": 78102,
+      "trace_sha256": "70d9eece73908907615eeea4c81fe5e7147fdf05627761279d9c948da0bc4558",
+      "code": "7f2eb4cf1b46844c66e5c1b4dfb1e454033f388c"
+    },
+    {
+      "actual": 1000,
+      "captured": 49,
+      "changed_endpoints": 46,
+      "compact_json_bytes": 10211,
+      "days": 28,
+      "elapsed_ms": 1096,
+      "events_hash": "75c8e865831fd888",
+      "false_positives": 0,
+      "floor": 260,
+      "head": 24260,
+      "initial": 1000,
+      "kinds": {
+        "dating": 2,
+        "hired": 37,
+        "move": 2,
+        "quit": 8
+      },
+      "missed_earlier": 0,
+      "missing_inside": 0,
+      "news_same_seq_and_people": 4,
+      "overall": 49,
+      "requests": [
+        "/api/people/follow"
+      ],
+      "seed": 78103,
+      "trace_sha256": "d94abf8920a4dd014c319bf3e580e3f7caa7528d11384efe7b758a432cfb1bf5",
+      "code": "7f2eb4cf1b46844c66e5c1b4dfb1e454033f388c"
+    },
+    {
+      "seed": 78301,
+      "initial": 150,
+      "days": 270,
+      "elapsed_ms": 1047,
+      "requests": [
+        "/api/people/follow",
+        "/api/exchange",
+        "/api/news?limit=300&min=1"
+      ],
+      "captured": 199,
+      "changed_endpoints": 30,
+      "events_hash": "a801fd4c25efda62",
+      "false_positives": 0,
+      "floor": 13874,
+      "head": 37874,
+      "kinds": {
+        "dating": 28,
+        "draft": 27,
+        "hired": 34,
+        "job": 8,
+        "married": 2,
+        "move": 1,
+        "published": 54,
+        "quit": 2,
+        "released": 37,
+        "separated": 6
+      },
+      "missed_earlier": 67,
+      "missing_inside": 0,
+      "news_same_seq_and_people": 104,
+      "overall": 266,
+      "trace_sha256": "8c27b2362ddd04527e346645d0a1916f3ed02d1ac18ea23fe6f435112d3b5455",
+      "code": "7f2eb4cf1b46844c66e5c1b4dfb1e454033f388c"
+    }
+  ]
+}

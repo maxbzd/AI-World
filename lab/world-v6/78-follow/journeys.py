@@ -1,4 +1,5 @@
 """Keyboard and churn in disposable R6. Synthetic transport faults are marked."""
+import json
 from urllib.error import HTTPError
 
 from check import ROUTE, SECRET, create, marks, measure, opened, page, save, settle, shot
@@ -93,7 +94,7 @@ def run_width(env, w, width, shots):
     p.press("#pp-ok","Enter")
     assert not marks(p) and not p.input_value("#pp-group")
     assert not errors, errors
-    p.close()
+    p.context.close()
     print(width,"keyboard, projection, links, dossier, back, repeat and removal:",ms,"ms",calls,flush=True)
 
 
@@ -170,7 +171,7 @@ def churn(env, key, shots):
     assert not p.input_value("#pp-group")
     p.select_option("#pp-group","Свой")
     assert not errors, errors
-    p.close()
+    p.context.close()
     print("active update, tab deletion, twin save, exact world and selector checks OK",flush=True)
 
 
@@ -213,6 +214,19 @@ def faults(env, shots):
     opened(p,urls)
     assert len(marks(p)) == 1 and p.locator("[data-pf-seq]").count() == len(real["rows"])
     leave(p)
+    # Real server refuses a deliberately stale revision. Refresh must reload
+    # the snapshot before retrying the exact selection, never advance on 409.
+    seen = marks(p)
+    p.fill("#pp-q","№2")
+    p.route("**"+ROUTE,lambda r: r.continue_(post_data=json.dumps({**q,"ids":[2],"digest":"old"})),times=1)
+    with p.expect_response("**"+ROUTE) as rejected:
+        p.press("#pp-follow","Enter")
+    assert rejected.value.status == 409
+    p.wait_for_selector("#pf-refresh")
+    assert marks(p) == seen
+    _, _, calls = opened(p,urls,"#pf-refresh")
+    assert len(marks(p)) == 2 and "/api/world" in calls
+    leave(p)
     # Simulate denied local storage, without altering any real user settings.
     p.evaluate("""()=>{
       const set=Storage.prototype.setItem;
@@ -223,15 +237,44 @@ def faults(env, shots):
     }""")
     p.fill("#pp-q","№3")
     opened(p,urls)
-    assert "сохранить" in p.inner_text("#pf-notice") and len(marks(p)) == 1
+    assert "сохранить" in p.inner_text("#pf-notice") and len(marks(p)) == 2
     assert not errors, errors
     left=marks(p)
+    leave(p)
     p.goto(base+"/#/people?follow=off")
     p.reload()
     p.wait_for_selector("#pp-q")
     assert marks(p) == left and not p.locator("#pp-follow").count()
-    p.close()
+    p.context.close()
     print("fixtures: stale world/IDs/revision, private record, late response, gap, denial and off OK",flush=True)
+
+
+def change_while_loading(env):
+    browser, base, api, _ = env
+    p, errors, urls = page(browser,base,768)
+    p.fill("#pp-q","№2")
+    original = api("/api/world")
+    other = api("/app/api/worlds/" + original["world_id"] + "/duplicate",
+                dict(name="Вторая версия",reseed=False))["id"]
+    held = []
+    p.route("**"+ROUTE,lambda r: held.append(r),times=1)
+    with p.expect_request("**"+ROUTE) as request:
+        p.press("#pp-follow","Enter")
+    in_flight = api(ROUTE,request.value.post_data_json)
+    assert in_flight["world_id"] == original["world_id"] and in_flight["rows"]
+    assert held and not marks(p)
+    api(f"/app/api/worlds/{other}/open",{})
+    assert p.evaluate("window.__aiw.R.world.load().then(w=>w.world_id)") == other
+    p.wait_for_selector(".pf-dialog",state="hidden")
+    held[0].fulfill(json=in_flight)
+    settle(p)
+    assert not marks(p) and not p.locator(".pf-dialog article").count()
+    p.fill("#pp-q","№2")
+    new, _, _ = opened(p,urls)
+    assert new["world_id"] == other and new["digest"] == original["digest"]
+    assert len(marks(p)) == 1 and not errors
+    p.context.close()
+    print("controlled delay: previous world's response arrives after opening its genuine duplicate OK",flush=True)
 
 
 def verify(env, shots):
@@ -255,3 +298,4 @@ def verify(env, shots):
         run_width(env,w,width,shots)
     churn(env,key,shots)
     faults(env,shots)
+    change_while_loading(env)

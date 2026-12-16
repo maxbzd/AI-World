@@ -48,7 +48,7 @@ test('private, future, incomplete, unrelated, namesake and ambiguous receipts', 
   for (const patch of [{source:'reflected'}, {date:'2019-02-31 00:00'},
     {source:'__proto__'}, {seq:60}, {seq:66}, {t:10081,date:stamp(10081)}, {people:[2]},
     {people:[1,4]}, {people:[1,1]}, {people:['1']}, {fact:{kind:'memory'}},
-    {fact:{kind:'job'}}, {fact:{kind:'job',role:7}}, {fact:{kind:'__proto__'}},
+    {note:'private'}, {fact:{kind:'job',role:'Мастер',wage:1234}}, {fact:{kind:'job'}}, {fact:{kind:'job',role:7}}, {fact:{kind:'__proto__'}},
     {fact:{kind:'move',city:''}}, {fact:{kind:'dating'}}, {fact:{kind:'draft',project:1}},
     {fact:{kind:'published',project:1,title:'Не опубликовано'}}]) assert.throws(() => one(patch));
   assert.equal(one({source:'effects',people:[3,1],fact:{kind:'separated'}}).fresh.length,1);

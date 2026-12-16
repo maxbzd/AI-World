@@ -3,7 +3,7 @@ import { post } from '../core/api.js';
 import { cityName, distName, profName, PROF } from '../core/dict.js';
 import { bus, R } from '../core/store.js';
 import { route, openResident } from '../core/router.js';
-import { esc, nf, ruDate } from '../core/util.js';
+import { esc, nf, ruDate, count as units } from '../core/util.js';
 import { icon } from '../ui/icons.js';
 import { shelf } from './people-shelf.js';
 import { target, currentList, bookmark, sameWorld, editionFor, topics, sources, stamp } from './people-follow-data.js';
@@ -16,10 +16,13 @@ document.head.append(style);
 const signs = { Работа:'business', Переезд:'pin', Отношения:'heart', Проект:'book', Жизнь:'people' };
 const time = date => ruDate(date.slice(0,10)) + ' · ' + date.slice(11);
 const CAP = 30;
-function describe(f) {
+function describe(f, companies) {
   switch (f.kind) {
     case 'job': return f.role ? 'Назначение: ' + (Object.hasOwn(PROF,f.role) ? profName(f.role) : f.role) : 'Занятие снято';
-    case 'hired': return 'Приём на работу в компанию №' + f.company;
+    case 'hired': {
+      const title = companies.get(f.company);
+      return title ? 'Приём на работу: «' + title + '» · №' + f.company : 'Приём на работу в компанию №' + f.company;
+    }
     case 'quit': return 'Уход с работы';
     case 'move': return 'Место жительства: ' + cityName(f.city);
     case 'district': return 'Переезд в район: ' + distName(f.district);
@@ -55,7 +58,7 @@ function evidence(f) {
   }[f.kind];
 }
 
-function receipt(row, names) {
+function receipt(row, names, companies) {
   const f = row.fact, topic = topics[f.kind];
   const name = id => esc(names.get(id)) + ' · №' + id;
   const people = row.people.map(id => `<button class="pf-person" data-pf-person="${id}"
@@ -64,7 +67,7 @@ function receipt(row, names) {
     <div class="pf-tag">${icon(signs[topic])} ${topic}</div>
     <div class="pf-entry">
       <time datetime="${row.date.replace(' ','T')}">${time(row.date)}</time>
-      <h3>${esc(describe(f))}</h3>
+      <h3>${esc(describe(f,companies))}</h3>
       <div class="pf-people">${people}</div>
       <details><summary>Основание · запись №${row.seq}</summary>
         <p>${sources[row.source]} · ${time(row.date)}<br>
@@ -77,11 +80,11 @@ function receipt(row, names) {
 
 function coverage(e, allRows) {
   const lines = [e.rewind ? 'Мир вернулся назад. Предыдущая отметка не применена.' :
-    !e.mark ? 'Первое открытие. Показано доступное окно.' : allRows ? 'Включая просмотренные события.' :
-      'После открытия ' + time(stamp(e.mark.t)) + ' · запись №' + e.mark.seq + '.'];
-  if (e.head > e.floor) lines.push(`Проверено: ${nf(e.scanned)} записей, №${e.floor+1}–${e.head}.`);
+    !e.mark ? 'Первое открытие.' : allRows ? 'Включая просмотренные события.' :
+      'С прошлого открытия: ' + time(stamp(e.mark.t)) + ' (№' + nf(e.mark.seq) + ').'];
+  if (e.head > e.floor) lines.push(`Проверено записей: ${nf(e.scanned)} (№${nf(e.floor+1)}–${nf(e.head)}).`);
   else lines.push('Журнал пуст.');
-  if (e.floor) lines.push(`Только последнее окно: записи до №${e.floor} включительно вне обзора.`);
+  if (e.floor) lines.push(`Только последнее окно: по №${nf(e.floor)} включительно записи не проверены.`);
   if (e.missing) lines.push(`Разрыв в журнале: недостающих записей — ${nf(e.missing)}.`);
   if (e.pending) lines.push('Записи с будущим временем пока не показаны.');
   return lines.join(' ');
@@ -89,7 +92,7 @@ function coverage(e, allRows) {
 
 export function mountFollow(page) {
   let button, dialog, wanted, reading, edition, returning, ticket = 0;
-  let who, allRows, topic, count, notice;
+  let who, employers, allRows, topic, count, notice;
   const $ = sel => dialog.querySelector(sel);
   const valid = list => list.world === R.world.value?.world_id &&
     (!list.label || currentList(list,shelf(list.world).lists));
@@ -165,15 +168,17 @@ export function mountFollow(page) {
       names.set(r.id,r.name || 'Без имени');
     }
     const ids = list.ids.filter(id => names.has(id) && !dup.has(id));
-    const caption = list.label ? 'Подборка «' + list.label + '»' :
+    const caption = list.label ? '«' + list.label + '»' :
       ids.length === 1 ? names.get(ids[0]) + ' · №' + ids[0] : 'Отмеченные жители';
+    const size = ids.length === list.ids.length ? units(ids.length,'житель','жителя','жителей') :
+      nf(ids.length) + ' из ' + nf(list.ids.length);
     reading = list; edition = returning = null;
     dialog.innerHTML = `<header>
         <div><div class="pf-kicker">${icon('clock')} Личная хроника</div>
         <h2 id="pf-title">Пока меня не было</h2></div>
         <button class="btn icon" id="pf-close" aria-label="Закрыть хронику">${icon('close')}</button>
       </header>
-      <div id="pf-sub">${esc(caption)} · ${ids.length === list.ids.length ? (ids.length === 1 ? 'Один житель' : 'В подборке: ' + nf(ids.length)) : nf(ids.length) + ' из ' + nf(list.ids.length)} · ${time(stamp(w.now_minutes))}</div>
+      <div id="pf-sub">${esc(caption)} · ${size} · ${time(stamp(w.now_minutes))}</div>
       <div class="pf-alert"><span id="pf-notice" role="status">Читаю журнал…</span>
         <button class="btn sm" id="pf-refresh" hidden>${icon('refresh')} Обновить</button></div>
       <div id="pf-report"></div>`;
@@ -190,6 +195,7 @@ export function mountFollow(page) {
       const e = editionFor(R.world.value,query,data,mark.previous);
       if (e.rows.some(r => r.people.some(id => dup.has(id)))) throw Error('ambiguous');
       edition = e; who = names;
+      employers = new Map((w.businesses || []).map(b => [b.id,b.name]));
       allRows = !e.mark; topic = ''; count = CAP;
       notice = mark.error;
       $('#pf-report').innerHTML = `<div id="pf-cover" class="${e.floor || e.missing || e.rewind ? 'pf-limited' : ''}"></div>
@@ -217,7 +223,7 @@ export function mountFollow(page) {
     const stream = $('#pf-stream');
     if (!more) {
       $('#pf-cover').textContent = coverage(edition,allRows);
-      const chip = (name,num) => `<button data-pf-topic="${name}" aria-pressed="${name === topic}">${name || 'Все'} · ${num}</button>`;
+      const chip = (name,num) => `<button data-pf-topic="${name}" aria-pressed="${name === topic}">${name || (allRows ? 'Все' : 'Все новые')} · ${num}</button>`;
       $('#pf-filter').innerHTML = chip('',rows.length) + Object.keys(signs).map(name => {
         const num = rows.filter(r => topics[r.fact.kind] === name).length;
         return num ? chip(name,num) : '';
@@ -233,7 +239,7 @@ export function mountFollow(page) {
     }
     const before = more ? count - CAP : 0;
     $('#pf-more')?.remove();
-    stream.insertAdjacentHTML('beforeend',filtered.slice(before,count).map(r => receipt(r,who)).join('') +
+    stream.insertAdjacentHTML('beforeend',filtered.slice(before,count).map(r => receipt(r,who,employers)).join('') +
       (filtered.length > count ? `<button class="btn" id="pf-more">Ещё ${Math.min(CAP,filtered.length-count)} из ${filtered.length-count}</button>` : ''));
     if (more) stream.children[before]?.querySelector('button')?.focus();
   }

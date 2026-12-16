@@ -77,11 +77,14 @@ def create(api, n, seed):
 
 
 def page(browser, base, width):
-    p = browser.new_page(viewport={"width": width, "height": 844 if width == 390 else 900},
+    context = browser.new_context(viewport={"width": width, "height": 844 if width == 390 else 900},
                          reduced_motion="reduce")
+    p = context.new_page()
     p.set_default_timeout(15000)
     errors, urls = [], []
     p.on("pageerror", lambda e: errors.append(str(e)))
+    p.on("console", lambda m: errors.append(m.text) if m.type == "error" and
+         "Failed to load resource" not in m.text else None)
     p.on("request", lambda r: urls.append(r.url.removeprefix(base)))
     p.goto(base + "/#/people")
     p.wait_for_selector("#pp-q")
@@ -268,7 +271,7 @@ def audit(env, n, seed, days, shots=None):
     seqs = p.locator("[data-pf-seq]").evaluate_all("xs=>xs.map(x=>Number(x.dataset.pfSeq))")
     assert seqs == [r["seq"] for r in data["rows"]]
     assert not errors and not any("/api/resident/" in r for r in urls)
-    p.close()
+    p.context.close()
     # Reopen the same database. No world mutation or extra data in a receipt.
     api(f"/app/api/worlds/{key}/open", {})
     saved = api("/api/world")
@@ -302,7 +305,7 @@ def pause(env, shots):
     shot(p,shots,"after-pause")
     assert not errors and not any("/api/resident/" in x for x in urls)
     print("270 days after first open",ms,calls,json.dumps(stats,ensure_ascii=False,sort_keys=True),flush=True)
-    p.close()
+    p.context.close()
 
 
 def baseline(env, shots):
@@ -318,7 +321,7 @@ def baseline(env, shots):
     assert not marks(p) and not errors and not any("/api/resident/" in x or x == ROUTE for x in urls)
     shot(p, shots, "before")
     print("№54, 28 days: saved group recovered, 0 dated items and 0 dossier queries")
-    p.close()
+    p.context.close()
 
 
 if __name__ == "__main__":
