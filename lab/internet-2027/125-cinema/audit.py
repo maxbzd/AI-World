@@ -87,7 +87,7 @@ def verify(row):
     assert [y-x for x,y in zip(row['wallet_before'],row['wallet_after'],strict=True)]==[-money,money,0]
     assert max(address.values())==15 and history[(v,a,1)]==30
     return dict(seed=row['seed'], alias_minutes=max(address.values()), source_minutes=history[(v,a,1)],
-                paid_minor=money, signed_rejections=len(row['rejections']))
+                paid_minor=money, route_rejections=len(row['rejections']))
 
 
 def corrupted(r):

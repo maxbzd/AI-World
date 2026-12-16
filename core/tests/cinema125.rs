@@ -160,6 +160,23 @@ fn one_ticket_real_wallet_resume_and_receipt_replay() {
     assert_eq!(sim.world.residents[&a].works[0].income_minor, 123);
     assert!(sim.world.residents[&a].works[1].income_minor > 0);
     assert_eq!(p.sim().world.digest(), sim.world.digest());
+    // A manually duplicated estimate on the same work and month must not
+    // turn into additional author revenue in either loading path.
+    let duplicate = Event::WorkMonthly {
+        id: a,
+        work: 1,
+        income_minor: 123,
+        finished_quality: None,
+    };
+    sim.store.append(t, &duplicate).unwrap();
+    drop(sim);
+    for result in [
+        Sim::open_saved(&p.0, pack(), mind()),
+        Sim::open(&p.0, pack(), mind()),
+    ] {
+        let err = result.err().expect("duplicate monthly takings");
+        assert!(format!("{err:#}").contains("duplicate monthly income"));
+    }
 }
 
 #[test]

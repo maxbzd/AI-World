@@ -8,7 +8,6 @@ use aiworld_core::{
     model::Primitive,
     pack::Pack,
     sim::Sim,
-    time::SimTime,
 };
 use rusqlite::Connection;
 use std::path::{Path, PathBuf};
