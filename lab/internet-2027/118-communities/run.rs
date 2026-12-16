@@ -14,7 +14,9 @@ fn brain() -> Brain {
     Brain::new(Box::new(MockMind), CacheMode::Record)
 }
 fn pack() -> Pack {
-    Pack::load(Path::new("data/world/kyiv-2019")).unwrap()
+    // Cargo launches an example test in core/, not the workspace root.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    Pack::load(&root.join("../data/world/kyiv-2019")).unwrap()
 }
 fn reopen(path: &Path) -> Sim {
     Sim::open_saved(path, pack(), brain()).unwrap()

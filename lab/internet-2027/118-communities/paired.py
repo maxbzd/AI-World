@@ -19,6 +19,9 @@ def run(exe, seed, mode, folder, ix):
     events = 0
     arrivals = []
     scopes = set()
+    channel, members, revoked, invited = set(), set(), set(), set()
+    grants, latest = {}, {}
+    audit = []
     with sqlite3.connect(db) as conn:
         for seq, t, kind, subject, payload in conn.execute("select * from events order by seq"):
             if kind == "community":
@@ -33,7 +36,38 @@ def run(exe, seed, mode, folder, ix):
                     op["Enable"] = "<scope>"
                 if "Accepted" in op:
                     assert op["Accepted"]["world_id"] in scopes
-                    op["Accepted"]["world_id"] = "<scope>"
+                    req = op["Accepted"]
+                    req["world_id"] = "<scope>"
+                    person, command = req["actor"], req["action"]
+                    act, args = command["kind"], command["payload"]
+                    if act == "found":
+                        assert seq == row["club"]
+                        members.add(person)
+                    else:
+                        assert req["target"] == row["club"]
+                    if act == "subscribe" and args["on"]:
+                        channel.add(person)
+                    if act == "join" and args["accept"]:
+                        members.add(person)
+                    if act == "voice" and not args["on"]:
+                        revoked.add(args["person"])
+                        latest.pop(args["person"], None)
+                        audit.append([seq, "withdraw", args["person"]])
+                    if act == "cancel":
+                        assert args["meeting"] != row["meeting"]
+                        audit.append([seq, "cancel", args["meeting"]])
+                    if args.get("meeting") == row["meeting"]:
+                        if act == "ask":
+                            grants[seq] = args["person"]
+                            invited.add(args["person"])
+                        if act == "respond":
+                            assert person in invited
+                            latest[person] = args["answer"]
+                            if args["answer"] != "yes" or t > 0:
+                                audit.append([seq, args["answer"], person])
+                if "Trigger" in op and "Decided" in op["Trigger"]["effect"]:
+                    person = grants[op["Trigger"]["ticket"]]
+                    latest[person] = op["Trigger"]["effect"]["Decided"]
                 if "Trigger" in op and "Attended" in op["Trigger"]["effect"]:
                     arrivals.append((seq, t, op["Trigger"]["effect"]["Attended"]))
                 payload = json.dumps(data, sort_keys=True)
@@ -46,12 +80,19 @@ def run(exe, seed, mode, folder, ix):
         assert source == row["source_seq"] and at == row["when"]
         assert row["arrived"] == len(persons) == len(set(persons))
         assert row["minutes"] == 30 * len(persons)
-        assert (row["channel"], row["group"]) == (50, 12)
+        assert row["channel"] == len(channel) == 50
+        assert row["group"] == len(members) == 12
+        assert invited <= members and not revoked.intersection(persons)
+        for answer in ("yes", "later", "no"):
+            assert row[answer] == list(latest.values()).count(answer)
+        assert all(latest[who] == "yes" for who in persons)
+        row.update(world_id=next(iter(scopes)), attended_ids=persons, decisions=audit)
         assert row["yes"] >= row["arrived"]
         if mode == "auto":
             assert row["yes"] + row["later"] + row["no"] == 11
         else:
             assert (row["yes"], row["arrived"]) == (4, 3)
+            assert {r[1] for r in audit} == {"cancel", "later", "no", "withdraw", "yes"}
     return dict(row, events=events, sha256=digest.hexdigest(), db_bytes=db.stat().st_size,
                 cumulative_child_peak_rss_kib=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)
 
