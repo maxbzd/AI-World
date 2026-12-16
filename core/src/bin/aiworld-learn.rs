@@ -22,6 +22,9 @@ struct Args {
     actor: u32,
     #[arg(long, default_value = "data/world/kyiv-2019")]
     pack: PathBuf,
+    /// Только заголовки доступных программ. Без заданий и результатов.
+    #[arg(long, conflicts_with_all = ["god_json", "run_to"])]
+    titles: bool,
     /// Явное вмешательство владельца. JSON с полным намерением и ожидаемой версией.
     #[arg(long)]
     god_json: Option<String>,
@@ -42,6 +45,13 @@ fn main() -> Result<()> {
     );
     let pack = Pack::load(&a.pack)?;
     let owner = FileOwner::open(&a.db, &pack, a.actor, enabled)?;
+    if a.titles {
+        println!(
+            "{}",
+            serde_json::json!({"simulation":true,"titles":owner.titles()?})
+        );
+        return Ok(());
+    }
     if let Some(target) = a.run_to {
         let desk = owner.desk()?;
         ensure!(a.world_id.as_ref() == Some(&desk.world_id), "WrongWorld");

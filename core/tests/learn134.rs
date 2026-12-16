@@ -101,6 +101,9 @@ fn heading_is_not_study_and_off_is_closed() {
     let before = f.open().world.digest();
     assert!(FileOwner::open(&f.db, &pack(), f.pupil, false).is_err());
     let o = f.owner(f.pupil);
+    let titles = o.titles().unwrap();
+    assert_eq!(titles.len(), 2);
+    assert!(!titles[&1].contains("Свободно:"));
     let d = o.desk().unwrap();
     assert_eq!(d.cards.len(), 2);
     assert_eq!(d.cards[0].course.service_key, "khan_academy");
@@ -382,6 +385,7 @@ fn no_leak_of_an_unpublished_assignment_after_first_pass() {
             .accepted
     );
     let d = o.desk().unwrap();
+    assert!(!o.titles().unwrap().contains_key(&c));
     let item = d.cards.iter().find(|x| x.course.id == c).unwrap();
     assert!(!item.open && item.next_exercise.is_none() && item.course.teacher.is_none());
     assert!(item.next_lesson.is_none());

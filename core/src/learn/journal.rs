@@ -162,6 +162,23 @@ impl FileOwner {
         Ok(result)
     }
 
+    /// Deliberately narrower than the learner's desk. No assessment, exercise
+    /// or syllabus leaves the owner boundary for a heading-only preview.
+    pub fn titles(&self) -> Result<BTreeMap<i64, String>> {
+        Ok(self
+            .desk()?
+            .cards
+            .into_iter()
+            .filter(|c| c.open)
+            .map(|c| {
+                (
+                    c.course.id,
+                    format!("{} · {}", c.course.platform, c.course.brief.title),
+                )
+            })
+            .collect())
+    }
+
     pub fn desk(&self) -> Result<Desk> {
         self.transact(|_, snap| {
             let w = &snap.world;

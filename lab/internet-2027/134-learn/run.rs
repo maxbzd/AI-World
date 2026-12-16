@@ -83,8 +83,8 @@ fn main() -> Result<()> {
     let mut attempts = vec![];
     for (module, text) in [(1, "Свободно: 25"), (2, "За двоих: 246,90 грн")] {
         let owner = FileOwner::open(&db, &pack()?, id, true)?;
-        let d = owner.desk()?;
         if course != 0 {
+            let d = owner.desk()?;
             let q = Request {
                 world_id: d.world_id,
                 actor: id,
@@ -110,9 +110,10 @@ fn main() -> Result<()> {
             }
             attempts.push(result);
         } else {
+            let headings = owner.titles()?;
             ensure!(
-                owner.desk()?.revision == d.revision,
-                "passive read modified the world"
+                headings.len() == 2 && headings == owner.titles()?,
+                "unstable titles"
             );
         }
         if module == 1 {

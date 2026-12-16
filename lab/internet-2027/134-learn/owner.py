@@ -25,6 +25,9 @@ def exercise(bindir,seed,db):
     issued=submit(request(teacher,"publish","publish",brief=dict(title="Стенд мастерской",places=48,taken=19,ticket_minor=3840,fee_minor=345)))
     course=issued["receipt"]["course"]
     assert issued["cost_minutes"]==30
+    heading=invoke(pupil,"--titles")
+    assert set(heading)=={"simulation","titles"} and len(heading["titles"])==3
+    assert "Свободно:" not in json.dumps(heading,ensure_ascii=False)
     options=invoke(pupil)["cards"]
     assert options[-1]["course"]["teacher"]==teacher and len(options)==3
     assert all(card["quoted_minor"]==0 for card in options[:2])
@@ -66,6 +69,7 @@ def exercise(bindir,seed,db):
     assert closed["revision"]==before+1
     saved=invoke(pupil)["cards"][-1]
     assert not saved["open"] and saved["progress"]==final["receipt"]["progress"]
+    assert str(course) not in invoke(pupil,"--titles")["titles"]
     c=sqlite3.connect(f"file:{db}?mode=ro",uri=True)
     rows=[(n,t,json.loads(body)["record"]) for n,t,body in c.execute("select seq,t,payload from events where kind='learn_v1' order by seq")]
     c.close()
