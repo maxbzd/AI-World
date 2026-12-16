@@ -179,6 +179,9 @@ pub struct ResultInfo {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Effect {
+    // Detect accidental replacement of an existing public body on replay
+    // without retaining or returning the full body in a reader projection.
+    post_fingerprint: Option<u64>,
     cost_minutes: i64,
     source_refs: Vec<i64>,
     followed: Option<ResidentId>,
@@ -312,7 +315,10 @@ impl State {
         }
         let mut best = BTreeMap::new();
         if let Some(seen) = self.readers.get(&actor).and_then(|r| r.seen.get(&claim.id)) {
-            for (id, (seq, _)) in seen {
+            for (id, (seq, end)) in seen {
+                if *end > at.0 {
+                    continue;
+                }
                 let p = &self.papers[id];
                 self.path(&p.target, at, viewer)?;
                 // A belated copy of an old edition never unlearns a correction.
@@ -490,6 +496,7 @@ impl State {
             return Err(Reason::Denied);
         }
         let mut e = Effect {
+            post_fingerprint: None,
             cost_minutes: 0,
             source_refs: vec![],
             followed: None,
@@ -499,6 +506,14 @@ impl State {
         match &c.payload {
             Operation::Attribute { origin } => {
                 let link = self.attribute(w, c, at, origin, viewer)?;
+                let p = w
+                    .posts
+                    .iter()
+                    .find(|p| p.id == target.id)
+                    .ok_or(Reason::Unavailable)?;
+                e.post_fingerprint = Some(fnv1a(
+                    &serde_json::to_vec(&(&p.text, &p.topic)).expect("post"),
+                ));
                 e.source_refs.push(target.source_seq);
                 if let Some(parent) = origin.parent() {
                     e.source_refs.push(self.papers[&parent.id].attributed_seq);
@@ -526,7 +541,11 @@ impl State {
             Operation::Decide => {
                 let op = self.opinion(aid, target, at, viewer)?;
                 if op.choice == Choice::Unread {
-                    return Err(Reason::Unavailable);
+                    return Err(if self.readers.get(&aid).is_some_and(|r| r.until > at.0) {
+                        Reason::Busy
+                    } else {
+                        Reason::Unavailable
+                    });
                 }
                 if self
                     .readers

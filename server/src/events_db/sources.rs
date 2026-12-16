@@ -30,3 +30,101 @@ mod tests {
         ));
     }
 }
+
+#[cfg(test)]
+mod live {
+    use super::super::events_after;
+    use aiworld_core::{
+        mind::{Brain, CacheMode},
+        mock::MockMind,
+        model::Primitive,
+        pack::Pack,
+        sim::Sim,
+        sources::{Access, Admission, Command, Operation, Origin},
+    };
+    use serde_json::json;
+    use std::path::Path;
+
+    #[test]
+    fn readers_do_not_escape_in_public_http_ws_rows() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("world.db");
+        let pack =
+            Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019"))
+                .unwrap();
+        let mut s = Sim::create(
+            &path,
+            pack,
+            112202,
+            32,
+            Brain::new(Box::new(MockMind), CacheMode::Record),
+        )
+        .unwrap();
+        let rev = s.world.sources.revision();
+        let world = "sim-112-secret";
+        let a = s
+            .act_now(
+                1,
+                "Игра",
+                vec![Primitive::Post {
+                    text: "Симуляция: попробуйте эту мастерскую.".into(),
+                    topic: "кружок".into(),
+                }],
+                s.world.now,
+            )
+            .unwrap();
+        assert!(a[0].ok);
+        s.run_until(s.world.now.plus_minutes(a[0].minutes)).unwrap();
+        let target = s.own_publication(world, 1, s.world.post_count).unwrap();
+        for (actor, payload) in [
+            (
+                1,
+                Operation::Attribute {
+                    origin: Origin::Primary {
+                        subject: 20,
+                        supports: true,
+                    },
+                },
+            ),
+            (2, Operation::Read),
+            (2, Operation::Decide),
+        ] {
+            let seq = s.world.sources.revision();
+            let c = Command {
+                actor,
+                payload,
+                target: target.clone(),
+                world_id: world.into(),
+                expected_minute: s.world.now.0,
+                expected_revision: seq,
+                request_id: format!("r:{seq}"),
+            };
+            let host = Admission {
+                viewer: Access {
+                    active_world: world,
+                    actor,
+                    public: &|_| true,
+                },
+                approves: &|_| true,
+                free_minutes: 10,
+            };
+            let a = s.confirm_source(&host, c).unwrap();
+            assert!(a.accepted);
+            s.run_until(s.world.now.plus_minutes(a.cost_minutes))
+                .unwrap();
+        }
+        assert!(s.world.residents[&2].following.contains(&20));
+        let (one, last) = events_after(&path, rev, 2).unwrap();
+        assert_eq!(one[0]["kind"], "action_resolved");
+        assert_eq!(last, rev + 2);
+        let (two, end) = events_after(&path, last, 2).unwrap();
+        assert_eq!(end, rev + 4);
+        assert_eq!(two.len(), 2);
+        for row in one.iter().skip(1).chain(&two) {
+            assert_eq!(row["kind"], "private");
+            assert!(row["subject"].is_null());
+            assert_eq!(row["payload"], json!({"type":"private"}));
+            assert!(!row.to_string().contains(world));
+        }
+    }
+}

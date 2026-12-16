@@ -526,3 +526,92 @@ fn altered_receipt_does_not_report_a_phantom_follow_on_retry() {
     assert!(s.confirm_source(&host(3), c).is_err());
     assert!(Sim::open_saved(&d.0.join("w.db"), pack(), brain()).is_err());
 }
+
+#[test]
+fn interrupted_read_does_not_inform_even_a_reopened_view_before_the_end() {
+    let (d, mut s) = create();
+    let p = primary(&mut s);
+    let result = send(&mut s, 14, &p, Operation::Read);
+    assert_eq!(result.cost_minutes, 2);
+    s.run_until(s.world.now.plus_minutes(1)).unwrap();
+    drop(s);
+    let mut s = Sim::open_saved(&d.0.join("w.db"), pack(), brain()).unwrap();
+    assert_eq!(
+        s.source_opinion(&host(14).viewer, &p).unwrap().choice,
+        Choice::Unread
+    );
+    assert_eq!(send(&mut s, 14, &p, Operation::Decide).reason, Reason::Busy);
+    s.run_until(s.world.now.plus_minutes(1)).unwrap();
+    assert_eq!(
+        s.source_opinion(&host(14).viewer, &p).unwrap().choice,
+        Choice::Follow
+    );
+}
+
+#[test]
+fn exact_publication_body_is_bound_even_if_id_actor_and_time_survive() {
+    let (d, mut s) = create();
+    let p = primary(&mut s);
+    let db = s.store.sources_db();
+    assert_eq!(
+        db.execute(
+            "UPDATE events SET payload=replace(payload,?1,'Подмена') WHERE seq=?2",
+            rusqlite::params![TEXT, p.source_seq]
+        )
+        .unwrap(),
+        1
+    );
+    drop(s);
+    assert!(Sim::open_saved(&d.0.join("w.db"), pack(), brain()).is_err());
+}
+
+#[test]
+fn a_correction_branch_cannot_fork_from_a_superseded_primary() {
+    let (_d, mut s) = create();
+    let p = primary(&mut s);
+    let r = release(
+        &mut s,
+        1,
+        "Первая поправка",
+        Origin::Correction {
+            parent: p.clone(),
+            supports: false,
+        },
+    );
+    let next = publish(&mut s, 1, "Вторая поправка");
+    assert_eq!(
+        send(
+            &mut s,
+            1,
+            &next,
+            Operation::Attribute {
+                origin: Origin::Correction {
+                    parent: p.clone(),
+                    supports: false
+                }
+            }
+        )
+        .reason,
+        Reason::Invalid
+    );
+    assert!(
+        send(
+            &mut s,
+            1,
+            &next,
+            Operation::Attribute {
+                origin: Origin::Correction {
+                    parent: r.clone(),
+                    supports: true
+                }
+            }
+        )
+        .accepted
+    );
+    read(&mut s, 15, &next);
+    read(&mut s, 15, &r);
+    assert_eq!(
+        s.source_opinion(&host(15).viewer, &p).unwrap().choice,
+        Choice::Follow
+    );
+}

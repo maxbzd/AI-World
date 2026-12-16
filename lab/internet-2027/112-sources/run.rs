@@ -166,6 +166,13 @@ fn run(seed: u64, dir: &Path) -> Result<Value> {
     op(&mut s, world, 17, &root, Operation::Read)?;
     step(&mut s, 2)?;
     op(&mut s, world, 17, &witness, Operation::Read)?;
+    ensure!(
+        s.source_opinion(&access(world, 17), &root)
+            .unwrap()
+            .for_count
+            == 1
+    );
+    step(&mut s, 2)?;
     let separate = s.source_opinion(&access(world, 17), &root).unwrap();
     ensure!(separate.for_count == 2);
     let correction = release(
@@ -181,6 +188,7 @@ fn run(seed: u64, dir: &Path) -> Result<Value> {
     ensure!(s.source_opinion(&reader, &root).unwrap() == initial);
     s.fork(&counter, None)?;
     let corrected_read = op(&mut s, world, 15, &correction, Operation::Read)?;
+    ensure!(s.source_opinion(&reader, &root).unwrap() == initial);
     step(&mut s, corrected_read.cost_minutes)?;
     let new = s.source_opinion(&reader, &root).unwrap();
     let before = s.world.digest();
@@ -233,10 +241,32 @@ fn run(seed: u64, dir: &Path) -> Result<Value> {
         .map(|p| p.author)
         .collect::<std::collections::BTreeSet<_>>()
         .len();
+    // Compare on these exact 12 delivered links, with identical scoring.
+    // A treats all editions as independent; B takes the last per byline.
+    let last = s.source_path(&reader, &correction).unwrap().pop().unwrap();
+    let deliveries = trace
+        .iter()
+        .chain(std::iter::once(&last))
+        .collect::<Vec<_>>();
+    let by_author = deliveries
+        .iter()
+        .map(|p| (p.target.author, p.supports))
+        .collect::<std::collections::BTreeMap<_, _>>();
+    let score = |yes: usize, n: usize| 100 * (yes + 1) / (n + 2);
+    let a = score(
+        deliveries.iter().filter(|p| p.supports).count(),
+        deliveries.len(),
+    );
+    let b = score(
+        by_author.values().filter(|yes| **yes).count(),
+        by_author.len(),
+    );
+    ensure!(a > 50 && b > 50 && new.index.is_some_and(|v| v < 50));
     let evidence = json!({
         "world_id":world,"seed":seed,"source_seq":root.source_seq,"target_ref":root,
         "public_chain":trace,"reads_15":read_seqs,"old_only_14":old,
         "before":initial,"correction":correction,"receipt_15":corrected_read,
+        "all_deliveries_a":a,"last_by_author_b":b,
         "after":new,"unread_16":unread,"independent_17":separate,
         "decisions":[acted,declined,untouched],"without_delivery_15":alternate,
         "followers_20":{"before":audience,"after":audience+1,"without_delivery":audience+2}
@@ -247,6 +277,7 @@ fn run(seed: u64, dir: &Path) -> Result<Value> {
     )?;
     Ok(
         json!({"seed":seed,"first_a":editions.len(),"authors_b":authors,"roots_c":initial.for_count,
+        "all_after_a":a,"author_after_b":b,
         "independent":separate.for_count,"old":old.index,"new":new.index,"unread":unread.index,
         "positive":acted.followed,"negative":declined.followed,"omit":alternate.followed,
         "cash_delta":balance(&alt)-money,"minutes":elapsed,"person_minutes":minutes,
