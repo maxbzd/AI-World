@@ -55,6 +55,21 @@ def drive(browser, base, seed, width, photos):
         page.keyboard.press('Escape')
         ctl('open').wait_for()
         assert page.evaluate("document.activeElement.dataset.ib")== 'open'
+        # Older sources live inside <details>. Restoring focus to a closed
+        # disclosure would strand keyboard users outside the previous item.
+        while not page.locator('.ib details').count() and ctl('more').count():
+            ctl('more').click()
+            ctl('open').wait_for()
+        if page.locator('.ib details').count():
+            first=page.locator('.ib details').first
+            first.locator('summary').click()
+            older=first.locator('button').last
+            old=older.get_attribute('data-id')
+            older.press('Enter')
+            ctl('back').wait_for()
+            page.keyboard.press('Escape')
+            page.locator(f'.ib details[open] button[data-id="{old}"]').wait_for()
+            assert page.evaluate("document.activeElement.dataset.id")==old
         page.locator('.ib [name=start]').fill('07:00')
         page.locator('.ib form button').click()
         ctl('later').wait_for()
@@ -82,6 +97,7 @@ def drive(browser, base, seed, width, photos):
         ctl('open').click()
         ctl('retry').wait_for()
         assert not page.locator('.ib-source').count()
+        assert ctl('off').count()==1
         ctl('retry').click()
         ctl('open').wait_for()
         ctl('off').click()

@@ -22,7 +22,11 @@ export default function mount(host) {
     lists=null;
     host.innerHTML=`<section class="page ib">${heading}${text}</section>`;
   };
-  const focus = selector => host.querySelector(selector)?.focus();
+  const focus = selector => {
+    const target=host.querySelector(selector), detail=target?.closest('details');
+    if (detail) detail.open=true;
+    target?.focus();
+  };
   const status = (title,msg,control='') =>
     root(emptyState('inbox',title,esc(msg),control));
   function invalidate() {
@@ -154,7 +158,7 @@ export default function mount(host) {
       }
     } catch {
       if (rev===epoch) status('Нет ответа','Записи скрыты. Проверьте соединение и повторите.',
-        button('retry','Повторить'));
+        button('retry','Повторить')+button('off','Выключить входящие'));
     } finally {clearTimeout(timeout);}
   }
   page.on(host,'submit',e=>{
