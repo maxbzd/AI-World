@@ -347,3 +347,130 @@ fn bad_settings_do_not_silently_select_a_mode() {
         assert!(settings_mode(Some(raw)).is_err());
     }
 }
+
+#[test]
+fn compare_same_lookup_corpus() {
+    let s = scope(Mode::Modern, "2019-01-01");
+    let mut by_name = 0;
+    let mut normalized = 0;
+    let mut exact = 0;
+    let mut total = 0;
+    for entry in ENTRIES.iter() {
+        for q in [
+            entry.name.clone(),
+            format!("{} ", entry.name.to_uppercase()),
+        ]
+        .iter()
+        .chain(entry.aliases.iter())
+        .chain(entry.formats.iter())
+        {
+            total += 1;
+            by_name += usize::from(
+                ENTRIES
+                    .iter()
+                    .find(|e| e.name == *q)
+                    .is_some_and(|e| e.key == entry.key),
+            );
+            normalized += usize::from(
+                ENTRIES
+                    .iter()
+                    .find(|e| normalize(&e.name) == normalize(q))
+                    .is_some_and(|e| e.key == entry.key),
+            );
+            let result = s.inspect(Language::Ru, Some(q)).unwrap();
+            exact += usize::from(result.len() == 1 && result[0].service_key == entry.key);
+        }
+    }
+    eprintln!("queries={total} literal={by_name} normalized={normalized} aliases={exact}");
+    assert_eq!((total, by_name, normalized, exact), (279, 79, 158, 279));
+}
+
+#[test]
+fn public_lookup_drops_private_rows_and_rejects_fake_owners() {
+    let s = scope(Mode::Modern, "2019-01-01");
+    let mut v = serde_json::json!({
+        "world_id":"sample","revision":11,"now_minute":0,
+        "apps":[{"app_id":1,"service_key":"x","name":"X","owner_kind":"system",
+                 "version":1,"capabilities":["short_text"],"status":"live"}],
+        "accounts":[{"account_id":11,"app_id":1,"status":"live","visibility":"private"}]
+    });
+    let lookup = |data: &serde_json::Value| {
+        serde_json::from_value::<PublicAccounts>(data.clone())
+            .unwrap()
+            .lookup(&s, "Twitter", 11)
+    };
+    assert_eq!(lookup(&v).unwrap(), None);
+    v["accounts"][0]["visibility"] = "public".into();
+    assert_eq!(lookup(&v).unwrap(), Some((1, 11)));
+    v["accounts"][0]["status"] = "closed".into();
+    assert_eq!(lookup(&v).unwrap(), None);
+    v["apps"][0]["owner_kind"] = "resident".into();
+    assert!(lookup(&v).is_err());
+}
+
+#[test]
+#[ignore = "Requires four real public projections from №81; see lab/internet-2027/97-catalog/README.md"]
+fn from_real_social81() {
+    let path = std::env::var("AIWORLD_97_81_PATH").expect("supply №81 catalog.json");
+    let data: serde_json::Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    assert_eq!(data["open"], data["reopened"]);
+    for (phase, revision, x, youtube) in [
+        ("open", 11, true, true),
+        ("reopened", 11, true, true),
+        ("closed", 12, true, false),
+        ("withdrawn", 13, false, false),
+    ] {
+        let s = Scope {
+            world_id: "synthetic-81",
+            revision,
+            now_minute: SimTime(0),
+            mode: Mode::Modern,
+        };
+        let rows: PublicAccounts = serde_json::from_value(data[phase].clone()).unwrap();
+        for alias in ["X", "Twitter", "Твіттер"] {
+            assert_eq!(rows.lookup(&s, alias, 11).unwrap(), x.then_some((1, 11)));
+        }
+        for alias in ["YouTube", "YouTube Shorts", "Ютуб Шортс"] {
+            assert_eq!(
+                rows.lookup(&s, alias, 51).unwrap(),
+                youtube.then_some((5, 51))
+            );
+        }
+        assert_eq!(rows.lookup(&s, "Twitter", 51).unwrap(), None);
+        assert!(
+            rows.lookup(
+                &Scope {
+                    world_id: "copy",
+                    ..s.clone()
+                },
+                "X",
+                11
+            )
+            .is_err()
+        );
+        assert!(
+            rows.lookup(
+                &Scope {
+                    revision: revision + 1,
+                    ..s.clone()
+                },
+                "X",
+                11
+            )
+            .is_err()
+        );
+        assert_eq!(
+            rows.lookup(
+                &Scope {
+                    mode: Mode::Empty,
+                    ..s.clone()
+                },
+                "X",
+                11
+            )
+            .unwrap(),
+            None
+        );
+        eprintln!("{phase} revision={revision} x={x} youtube={youtube}");
+    }
+}

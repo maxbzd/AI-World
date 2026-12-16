@@ -5,6 +5,8 @@ use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
 
+mod accounts;
+pub use accounts::PublicAccounts;
 mod directory;
 mod start;
 pub use directory::*;
