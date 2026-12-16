@@ -6,6 +6,19 @@ pub(super) fn enabled() -> bool {
     std::env::var("AIWORLD_FORMS").as_deref() == Ok("1")
 }
 
+// The joint host must point this seam at the real editor switch.
+fn linked_enabled() -> bool {
+    false
+}
+
+fn access(world_id: &str, actor: Option<u32>) -> Access<'_> {
+    if linked_enabled() {
+        Access::Session { world_id, actor }
+    } else {
+        Access::Standalone { world_id, actor }
+    }
+}
+
 fn session(s: &AppState, requested: &str) -> Result<String, ApiError> {
     if !enabled() || s.world_id.is_none() {
         return Err(ApiError(StatusCode::NOT_FOUND, "Формы выключены".into()));
@@ -42,6 +55,7 @@ pub(super) struct Browse {
     version: Option<u64>,
     after_page: Option<u64>,
     before_entry: Option<i64>,
+    source_seq: Option<i64>,
 }
 async fn fetch(s: AppState, b: Browse, actor: Option<u32>) -> Result<Response, ApiError> {
     let id = session(&s, &b.world_id)?;
@@ -50,18 +64,13 @@ async fn fetch(s: AppState, b: Browse, actor: Option<u32>) -> Result<Response, A
         version: b.version,
         after_page: b.after_page,
         before_entry: b.before_entry,
+        source_seq: b.source_seq,
     };
     let data = s
         .query(Box::new(move |sim| {
-            sim.forms_view(
-                Access::Session {
-                    world_id: &id,
-                    actor,
-                },
-                q,
-            )
-            .map(|v| json!(v))
-            .map_err(|_| (StatusCode::CONFLICT, "Мир или доступ изменились".into()))
+            sim.forms_view(access(&id, actor), q)
+                .map(|v| json!(v))
+                .map_err(|_| (StatusCode::CONFLICT, "Мир или доступ изменились".into()))
         }))
         .await?;
     Ok(reply(data))
@@ -88,20 +97,14 @@ pub(super) async fn commit(
     let actor = Some(operator(&headers)?);
     let data = s
         .query(Box::new(move |sim| {
-            sim.forms_command(
-                Access::Session {
-                    world_id: &id,
-                    actor,
-                },
-                c,
-            )
-            .map(|out| json!(out))
-            .map_err(|_| {
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    "Запись не подтверждена".into(),
-                )
-            })
+            sim.forms_command(access(&id, actor), c)
+                .map(|out| json!(out))
+                .map_err(|_| {
+                    (
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                        "Запись не подтверждена".into(),
+                    )
+                })
         }))
         .await?;
     Ok(reply(data))

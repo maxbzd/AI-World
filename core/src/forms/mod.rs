@@ -1,8 +1,10 @@
 //! Typed, opt-in site intentions. The single source of truth is Event::SiteForm.
 //! This is not checkout: the quoted total is a ceiling, not a cash delta.
 mod journal;
+mod links;
 mod view;
 pub use journal::*;
+pub use links::*;
 pub use view::*;
 
 use crate::{life, time::SimTime, world::World};
@@ -255,6 +257,22 @@ impl Scope {
         } else {
             Err(Reason::Stale)
         }
+    }
+    fn uses_source(&self, intent: &Intent) -> bool {
+        let target = match intent {
+            Intent::Publish { previous, terms } => {
+                if terms.source.is_some() {
+                    return true;
+                }
+                previous.as_ref()
+            }
+            Intent::Submit { target, .. }
+            | Intent::Close { target }
+            | Intent::Cancel { target, .. } => Some(target),
+        };
+        target
+            .and_then(|t| self.pages.get(&t.page_id))
+            .is_some_and(|p| p.terms.source.is_some())
     }
     fn receipt(&self, c: &Command) -> Option<i64> {
         self.receipts.get(&c.actor)?.get(&c.request_id).copied()

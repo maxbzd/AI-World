@@ -11,6 +11,22 @@ pub enum Access<'a> {
         world_id: &'a str,
         actor: Option<u32>,
     },
+    /// The editor is disabled in this host. Linked forms do not grant access
+    /// to an otherwise unavailable source; native one-page forms still work.
+    Standalone {
+        world_id: &'a str,
+        actor: Option<u32>,
+    },
+}
+
+impl<'a> Access<'a> {
+    pub(super) fn scope(self) -> Option<(&'a str, Option<u32>, bool)> {
+        match self {
+            Self::Off => None,
+            Self::Session { world_id, actor } => Some((world_id, actor, true)),
+            Self::Standalone { world_id, actor } => Some((world_id, actor, false)),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
@@ -95,7 +111,7 @@ impl Sim {
         let w = &self.world;
         let rev = w.journal_revision;
         let deny = |why| Ok(Outcome::new(why, rev, &c, None));
-        let Access::Session { world_id, actor } = access else {
+        let Some((world_id, actor, linked)) = access.scope() else {
             return deny(Reason::Disabled);
         };
         if world_id != c.world_id || actor != Some(c.actor) || !available(w, c.actor, w.now) {
@@ -108,6 +124,15 @@ impl Sim {
         let head = snapshot(&tx)?;
         if head != (rev, w.now.0) {
             return Ok(Outcome::new(Reason::Stale, head.0, &c, None));
+        }
+        if !linked
+            && (matches!(&c.intent, Intent::Publish { terms, .. } if terms.source.is_some())
+                || w.forms
+                    .0
+                    .get(world_id)
+                    .is_some_and(|s| s.uses_source(&c.intent)))
+        {
+            return deny(Reason::Unavailable);
         }
         if let Some(scope) = w.forms.0.get(world_id)
             && let Some(seq) = scope.receipt(&c)

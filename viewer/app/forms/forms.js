@@ -6,15 +6,17 @@ const query = new URLSearchParams(location.search), world_id = query.get('world_
 function brokenLink() {
   if (query.getAll('world_id').length !== 1 || !world_id) return true;
   if (query.has('version') !== query.has('page_id')) return true;
-  return ['actor','version','page_id'].some(k => query.has(k) && (
+  if (query.has('source_seq') && (!query.has('page_id') || query.has('actor'))) return true;
+  return ['actor','version','page_id','source_seq'].some(k => query.has(k) && (
     query.getAll(k).length !== 1 || !/^[1-9][0-9]*$/.test(query.get(k))
     || !Number.isSafeInteger(Number(query.get(k)))
     || (k === 'actor' && Number(query.get(k)) > 4294967295)));
 }
 const page_id = Number(query.get('page_id')) || undefined;
 const version = Number(query.get('version')) || undefined;
+const source_seq = Number(query.get('source_seq')) || undefined;
 let resident = Number(query.get('actor')) || null;
-let actor = null, current, epoch = 0, filter = {page_id, version};
+let actor = null, current, epoch = 0, filter = {page_id, version, source_seq};
 const kinds = {booking:'Бронирование', application:'Заявка', survey:'Анкета', vote:'Голосование', order:'Заказ'};
 const interests = {art:'Искусство', technology:'Технологии', city:'Город'};
 const roles = {participant:'Участник', volunteer:'Волонтёр'};
@@ -32,7 +34,8 @@ const stamp = m => new Date(Date.UTC(2019,0,1,0,m)).toISOString().slice(0,16);
 const date = m => stamp(m).replace('T',' ');
 const slot = s => `${date(s.start_minute)} · ${s.duration_minutes} мин · 1 место`;
 const link = (t, who) => '/forms.html?' + new URLSearchParams({world_id,
-  ...(t ? {page_id:t.page_id, version:t.version} : {}), ...(who ? {actor:who} : {})});
+  ...(t ? {page_id:t.page_id, version:t.version, ...(source_seq ? {source_seq} : {})} : {}),
+  ...(who ? {actor:who} : {})});
 function el(parent, tag, text, props = {}) {
   const node = document.createElement(tag);
   if (text != null) node.textContent = text;
@@ -166,6 +169,7 @@ function card(list,p) {
   el(box,'p',`${money(terms.unit_minor)} · без списания`);
   el(box,'a','Ссылка на это издание',{href:link(target)});
   if (actor === target.owner_id) {
+    if (source_seq) return el(box,'p','Это ваша форма. Изменения доступны в вашем разделе форм.');
     const bar = el(box,'div',null,{className:'buttons'});
     btn(bar,'Изменить',() => { if (!box.querySelector('form')) edit(box,p); });
     btn(bar,'Закрыть приём',() => review({kind:'close',target},'Закрыть страницу?',
@@ -193,7 +197,10 @@ function receipt(list,e) {
 function render() {
   const {minute,pages,entries} = current;
   $('time').textContent = date(minute);
-  if (resident) $('#back').href = '/#/people?r=' + resident;
+  if (source_seq) {
+    $('#back').href = '/#/browser';
+    $('#back').textContent = '← В браузер мира';
+  } else if (resident) $('#back').href = '/#/people?r=' + resident;
   if (actor) {
     el(controls,'strong',`Режим Бога · житель №${actor}`);
     btn(controls,'Только наблюдать',() => { actor = null; load(); });
@@ -207,8 +214,8 @@ function render() {
   }
   btn(controls,'Обновить',() => load());
   const pagesBox = el(main,'section'), right = el(main,'section');
-  el(pagesBox,'h2','Страницы жителей');
-  if (filter.page_id || filter.after_page) btn(pagesBox,'Все страницы',() => {
+  el(pagesBox,'h2',source_seq ? 'Форма опубликованной страницы' : 'Страницы жителей');
+  if (!source_seq && (filter.page_id || filter.after_page)) btn(pagesBox,'Все страницы',() => {
     history.replaceState(null,'',link(null,resident)); filter = {}; load();
   });
   if (!pages.length) el(pagesBox,'p',filter.page_id ? 'Издание изменилось или закрыто.' : 'Пока нет открытых форм.');
@@ -222,18 +229,20 @@ function render() {
     return;
   }
   el(right,'h2','Расписание и ответы');
-  el(right,'p','Ваши записи и отклики на ваши страницы. Новые сверху.');
+  el(right,'p',source_seq ? 'Подтверждения по этой форме.' : 'Ваши записи и отклики на ваши страницы. Новые сверху.');
   if (filter.before_entry) btn(right,'К новым ответам',() => {delete filter.before_entry; load();});
   if (!entries.length) el(right,'p','Здесь пока пусто.');
-  const publish = el(right,'div',null,{className:'publish'});
-  btn(publish,'Создать страницу',() => {if (!publish.querySelector('form')) edit(publish);});
+  if (!source_seq) {
+    const publish = el(right,'div',null,{className:'publish'});
+    btn(publish,'Создать страницу',() => {if (!publish.querySelector('form')) edit(publish);});
+  }
   entries.forEach(entry => receipt(right,entry));
   if (current.more_entries) btn(right,'Ранее',() => {
     filter.before_entry = entries.at(-1).submission_id; load();
   });
 }
-async function request(path, data) {
-  const opts = {cache:'no-store',signal:AbortSignal.timeout(15000)};
+async function request(path, data, timeout = 15000) {
+  const opts = {cache:'no-store',mode:'same-origin',redirect:'error',signal:AbortSignal.timeout(timeout)};
   if (data) Object.assign(opts,{method:'POST',body:JSON.stringify(data),
     headers:{'Content-Type':'application/json','X-AIWorld':'1','X-Form-Actor':String(actor)}});
   const response = await fetch('/api/forms'+path,opts);
@@ -252,6 +261,19 @@ function clear() {
   note('Обновляем…');
   return ++epoch;
 }
+function bound(data) {
+  return data?.world_id === world_id && data.pages?.length === 1 &&
+    data.pages[0].target?.world_id === world_id && data.pages[0].target.page_id === page_id &&
+    data.pages[0].target.version === version &&
+    data.pages[0].terms?.source?.world_id === world_id &&
+    data.pages[0].terms.source.published_seq === source_seq;
+}
+function closed(message = '') {
+  actor = null;
+  clear();
+  note((message ? message+' ' : '')+'Форма недоступна для этого выпуска или мир изменился.',true);
+  btn(controls,'Проверить ещё раз',() => load());
+}
 async function load(message = '', bad = false) {
   const turn = clear();
   if (brokenLink()) {
@@ -261,13 +283,16 @@ async function load(message = '', bad = false) {
   const params = {world_id,...Object.fromEntries(Object.entries(filter).filter(([,v])=>v !== undefined))};
   try {
     const data = await (actor ? request('/desk',params) : request('?'+new URLSearchParams(params)));
-    if (turn !== epoch || data.world_id !== world_id || data.actor !== actor) return;
+    if (turn !== epoch) return;
+    if (source_seq && !bound(data)) return closed(message);
+    if (data.world_id !== world_id || data.actor !== actor) throw new Error('unavailable');
     current = data;
     render();
     note(message,bad);
     if (message) status.focus();
   } catch {
     if (turn !== epoch) return;
+    if (source_seq) return closed(message);
     actor = null;
     note(message+' Не удалось открыть данные. Проверьте мир и доступ.',true);
     btn(controls,'Открыть заново',() => load());
@@ -288,6 +313,34 @@ async function submit(command) {
     btn(controls,'Повторить без изменений',() => submit(command));
     btn(controls,'Проверить расписание',() => load());
   }
+}
+if (source_seq && !brokenLink()) {
+  $('#back').href = '/#/browser';
+  $('#back').textContent = '← В браузер мира';
+  let checking = false;
+  const probe = '?' + new URLSearchParams({world_id,page_id,version,source_seq});
+  // Lightweight, anonymous validation. Do not replace a still-current
+  // confirmation with a different form or a higher price.
+  setInterval(async () => {
+    if (!current || checking || document.hidden) return;
+    const turn = epoch;
+    checking = true;
+    try {
+      const next = await request(probe,undefined,2500);
+      if (turn === epoch && !bound(next)) closed();
+    } catch {
+      if (turn === epoch) closed();
+    } finally {
+      checking = false;
+    }
+  },1500);
+  document.addEventListener('visibilitychange',() => {
+    if (document.hidden) {
+      actor = null;
+      clear();
+      note('При возвращении проверим мир и выпуск.');
+    } else load();
+  });
 }
 window.addEventListener('pagehide',() => {clear();actor=null;});
 window.addEventListener('pageshow',e => {if (e.persisted) load();});

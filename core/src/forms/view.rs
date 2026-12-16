@@ -10,6 +10,8 @@ pub struct Filter {
     pub version: Option<u64>,
     pub after_page: Option<u64>,
     pub before_entry: Option<i64>,
+    /// Exact publication event of the host page. Only a bound form can match.
+    pub source_seq: Option<i64>,
 }
 
 #[derive(Debug, Serialize)]
@@ -33,7 +35,7 @@ pub struct View {
 }
 impl Sim {
     pub fn forms_view(&self, access: Access<'_>, q: Filter) -> Result<View> {
-        let Access::Session { world_id, actor } = access else {
+        let Some((world_id, actor, linked)) = access.scope() else {
             anyhow::bail!("forms disabled")
         };
         let w = &self.world;
@@ -45,6 +47,16 @@ impl Sim {
             q.version.is_none() || q.page_id.is_some(),
             "missing page id"
         );
+        if let Some(seq) = q.source_seq {
+            ensure!(
+                linked
+                    && (1..=MAX).contains(&seq)
+                    && q.page_id.is_some()
+                    && q.version.is_some()
+                    && q.after_page.is_none(),
+                "invalid host edition pin"
+            );
+        }
         let conn = self.store.forms_connection()?;
         ensure!(
             journal::snapshot(conn)? == (w.journal_revision, w.now.0),
@@ -61,6 +73,13 @@ impl Sim {
                     && p.target.page_id > q.after_page.unwrap_or(0)
                     && q.page_id.is_none_or(|id| p.target.page_id == id)
                     && q.version.is_none_or(|v| p.target.version == v)
+                    && (linked || p.terms.source.is_none())
+                    && q.source_seq.is_none_or(|seq| {
+                        p.terms
+                            .source
+                            .as_ref()
+                            .is_some_and(|host| host.published_seq == seq)
+                    })
                     && available(w, p.target.owner_id, w.now)
                     && source_available(w, world_id, p.target.owner_id, &p.terms, w.now)
             })
@@ -99,6 +118,13 @@ impl Sim {
                 .range(..q.before_entry.unwrap_or(i64::MAX))
                 .rev()
                 .map(|(_, e)| e)
+                .filter(|e| linked || e.terms.source.is_none())
+                .filter(|e| {
+                    q.source_seq.is_none()
+                        || pages
+                            .first()
+                            .is_some_and(|card| card.page.target == e.target)
+                })
                 .filter(|e| {
                     e.actor == id
                         || (e.target.owner_id == id
