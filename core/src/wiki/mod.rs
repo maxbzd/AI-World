@@ -177,6 +177,10 @@ struct Notebook {
 pub(crate) struct Index {
     dispatches: BTreeMap<i64, Dispatch>,
     articles: BTreeMap<i64, Article>,
+    // R6 evicts the oldest PostRec when its 400-post presentation window
+    // advances. A public post inspected before that can still be cited.
+    // Reconstructed on replay, never used as a grant for #102/#105.
+    pinned_posts: BTreeMap<i64, crate::world::PostRec>,
     notes: BTreeMap<u32, Notebook>,
     seen: BTreeMap<String, i64>,
     last_minute: i64,
@@ -266,7 +270,16 @@ impl Lookup<'_> {
                     (d.author, d.at, d.text.clone(), d.from)
                 }
                 Kind::Post => {
-                    let post = self.w.posts.iter().find(|p| i64::from(p.id) == s.id)?;
+                    let mut matching = self.w.posts.iter().filter(|p| i64::from(p.id) == s.id);
+                    let pin = self.w.wiki.pinned_posts.get(&s.id);
+                    let post = matching.next().or(pin)?;
+                    if matching.next().is_some()
+                        || pin.is_some_and(|old| {
+                            old.author != post.author || old.at != post.at || old.text != post.text
+                        })
+                    {
+                        return None;
+                    }
                     (post.author, post.at.0, post.text.clone(), None)
                 }
                 Kind::Page | Kind::Document => {

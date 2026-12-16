@@ -100,12 +100,23 @@ class Trial:
         self.do(alice, dict(kind="read", target=first))
         disputed = self.read(alice)["notebook"]["read"][0]
         assert disputed["disputed"]
+        dossier = self.read(article=article)["page"]
+        sources = {c["source"]["id"]:c["root"]["id"] for c in dossier["sources"]}
+        cited = dossier["versions"][0]["edition"]["citations"]
+        objections = [c["citation"] for c in dossier["comments"] if c["citation"]["against"]]
+        alternatives = {
+            "documents":[len(cited), len(objections)],
+            "roots":[len({sources[c["source"]["id"]] for c in group}) for group in (cited, objections)]
+        }
+        assert alternatives == {"documents":[2,1], "roots":[1,1]}
         stale = self.envelope(bob, dict(kind="read", target=first))
         stale["request"]["request_id"] += "-late"
         self.do(challenger, write(topic, f"Открытие: {final}.", [contrary], first, "Перенос по расписанию"))
         assert self.api(API, stale)["reason"] == "stale"
         assert self.read(alice)["notebook"]["read"][0] == disputed
         corrected = target(article, 2)
+        # A latest-only projection now reports v2 whereas the reader still remembers v1.
+        alternatives["latest_vs_seen"]=[corrected["version"], disputed["target"]["version"]]
         self.do(bob, dict(kind="read", target=corrected))
         assert self.read(bob)["notebook"]["read"][0]["prior_version"] is None
         self.do(alice, dict(kind="read", target=corrected))
@@ -122,7 +133,7 @@ class Trial:
         assert repeated["reason"] == "replayed" and repeated["event_refs"] == [self.log[-1][0]]
         assert self.read(article=article)["page"]["versions"][-1]["edition"]["restored"] == 1
         trace = dict(seed=seed, world_id=self.world, article=article, sources=echoes,
-                     common_root=root, opposition=contrary, before=disputed, after=changed, events=self.log)
+                     alternatives=alternatives, common_root=root, opposition=contrary, before=disputed, after=changed, events=self.log)
         return article, author, alice, trace
 
 
@@ -134,7 +145,9 @@ def run(stock, binary, seed, shift):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
         with desktop(stock, path, False) as (_, api, _):
-            old = create(api, seed)
+            original = create(api, seed)
+            old = api(f"/app/api/worlds/{original}/duplicate",{"name":"Проверочная копия"})["id"]
+            api(f"/app/api/worlds/{old}/open",{})
             before = api("/api/world")
             ctrl = create(api, seed)
             api("/api/run", {"days": 7})
@@ -180,10 +193,20 @@ def run(stock, binary, seed, shift):
             assert trial.read(reader,article)["notebook"] == revision["notebook"]
             assert trial.read(reader,article)["page"] == revision["page"]
             cross = trial.envelope(owner,dict(kind="close",target=target(article,3)))
+            copied = api(f"/app/api/worlds/{old}/duplicate",{"name":"Ветка после правки"})["id"]
+            api(f"/app/api/worlds/{copied}/open",{})
+            denied(api,cross,409)
+            fork = Trial(api,copied)
+            assert fork.read(reader,article)["page"] == revision["page"]
+            fork.do(owner,dict(kind="close",target=target(article,3)))
+            assert fork.read()["pages"] == []
+            api(f"/app/api/worlds/{original}/open",{})
+            assert Trial(api,original).read()["pages"] == []
             api(f"/app/api/worlds/{ctrl}/open", {})
             denied(api,cross,409)
             assert Trial(api,ctrl).read(article=article)["page"] is None
             api(f"/app/api/worlds/{old}/open", {})
+            assert trial.read(reader,article)["page"] == revision["page"]
             trial.do(owner,dict(kind="close",target=target(article,3)))
             assert trial.read(reader,article)["page"] is None and trial.read()["pages"] == []
             assert trial.read(reader)["notebook"]["read"] == []

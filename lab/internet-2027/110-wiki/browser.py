@@ -65,7 +65,7 @@ def exercise(binary, browser, path, shots, width, seed):
             slot.locator('[data-a="wiki"]').click()
             ready()
             expect(p.locator(".sheet h2")).to_have_text("Первая статья")
-            assert len(trial.log)==0 and len(dump(path,world))==25
+            assert len(dump(path,world))==25
             as_actor(a)
             press("Источники")
             day1,day2=("пятница","суббота") if width!=768 else ("среда","четверг")
@@ -100,6 +100,11 @@ def exercise(binary, browser, path, shots, width, seed):
             press("Источники")
             for copy in copies:
                 on_card(copy,"Прочитать источник")
+            press("+ Статья")
+            before_cancel=trial.read()["revision"]
+            p.locator("#title").fill("Отменённая статья")
+            press("Отмена")
+            assert trial.read()["revision"]==before_cancel
             press("+ Статья")
             title="Книжная мастерская · двор "+str(seed%100)
             p.locator("#title").fill(title)

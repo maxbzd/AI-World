@@ -393,3 +393,55 @@ fn descendant_of_hidden_record_can_still_be_withdrawn_by_its_author() {
         Reason::Unavailable
     );
 }
+
+#[test]
+fn public_post_survives_feed_eviction_but_future_text_is_not_a_source() {
+    use aiworld_core::model::Primitive;
+    let (db, mut s) = Game::start("posts");
+    let [a, b, ..] = people(&s)[..] else { panic!() };
+    let now = s.world.now;
+    let post = |text: &str| Primitive::Post {
+        text: text.into(),
+        topic: "Кружок".into(),
+    };
+    assert!(
+        s.act_now(a, "Объявить", vec![post("Принесите книги")], now)
+            .unwrap()[0]
+            .ok
+    );
+    let first = Source {
+        kind: Kind::Post,
+        id: i64::from(s.world.posts.last().unwrap().id),
+        version: 1,
+        site_id: None,
+    };
+    assert_eq!(
+        act(&mut s, b, write(None, "Встреча", &[first])).reason,
+        Reason::Unread
+    );
+    yes(&mut s, b, Action::Inspect { source: first });
+    let article = yes(&mut s, b, write(None, "Встреча", &[first]));
+    // R6 allows a scheduled ActionResolved beyond the visible date. Force
+    // exactly one feed-window turnover without advancing the simulated clock.
+    for day in 1..=401 {
+        let at = now.plus_days(day);
+        assert!(
+            s.act_now(a, "Афиша", vec![post("Ещё не видно")], at)
+                .unwrap()[0]
+                .ok
+        );
+    }
+    assert!(s.world.posts.iter().all(|p| i64::from(p.id) != first.id));
+    let future = Source {
+        id: i64::from(s.world.posts.last().unwrap().id),
+        ..first
+    };
+    assert_eq!(
+        act(&mut s, b, Action::Inspect { source: future }).reason,
+        Reason::NoSource
+    );
+    let reopened = db.saved();
+    let result = view(&reopened, Access::Observe("trial"), Some(article));
+    assert_eq!(result["page"]["sources"][0]["text"], "Принесите книги");
+    assert!(!result.to_string().contains("Ещё не видно"));
+}

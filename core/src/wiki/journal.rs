@@ -253,6 +253,14 @@ impl Record {
                     .insert(seq, source);
             }
             Action::Inspect { source } => {
+                if source.kind == Kind::Post
+                    && let Some(post) = w.posts.iter().find(|p| i64::from(p.id) == source.id)
+                {
+                    w.wiki
+                        .pinned_posts
+                        .entry(source.id)
+                        .or_insert_with(|| post.clone());
+                }
                 w.wiki
                     .notes
                     .entry(author)
