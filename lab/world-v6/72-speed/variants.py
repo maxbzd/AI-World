@@ -63,12 +63,14 @@ def build(folder, variants, instrument):
                     f.write_bytes(new)
             cmd = ['cargo', 'build', '--locked', '--release', '--example', 'scale_bench']
             if not instrument:
-                cmd += ['--example', 'oracle53', '--bin', 'AIWorld']
+                cmd += ['--example', 'oracle53', '--bin', 'AIWorld', '--bin', 'aiworld']
             sp.run(cmd, cwd=tree, env=env, check=True)
             dest = ('probe-' if instrument else 'core-') + v
             shutil.copy2(target / 'release/examples/scale_bench', folder / dest)
             if not instrument:
                 shutil.copy2(target / 'release/AIWorld', folder / v)
+                if not index:
+                    shutil.copy2(target / 'release/aiworld', folder / 'aiworld')
                 sp.run([target / 'release/examples/oracle53'], cwd=ROOT, check=True)
             print('built', dest, flush=True)
 
