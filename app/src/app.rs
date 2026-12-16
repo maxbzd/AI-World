@@ -58,7 +58,10 @@ pub struct WorldMeta {
     pub last_opened: u64,
 }
 
+#[derive(Clone)]
 pub struct Current {
+    /// One opening, not one save. A restored file can reuse every ID and event number.
+    pub view: String,
     pub id: String,
     pub name: String,
     pub router: Router,
@@ -206,7 +209,10 @@ impl App {
         m2.last_opened = now_unix();
         let _ = write_meta(&dir, &m2);
         self.log(&format!("world opened: {id} ({})", meta.name));
-        *self.current.write().unwrap() = Some(Current { id: id.to_string(), name: meta.name, router, state });
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let ns = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
+        let view = format!("{}-{ns}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
+        *self.current.write().unwrap() = Some(Current { view, id: id.to_string(), name: meta.name, router, state });
         Ok(())
     }
 
@@ -228,10 +234,6 @@ impl App {
 
     pub fn current_state(&self) -> Option<(String, String, AppState)> {
         self.current.read().unwrap().as_ref().map(|c| (c.id.clone(), c.name.clone(), c.state.clone()))
-    }
-
-    pub fn current_router(&self) -> Option<Router> {
-        self.current.read().unwrap().as_ref().map(|c| c.router.clone())
     }
 
     pub fn is_running(&self) -> bool {
