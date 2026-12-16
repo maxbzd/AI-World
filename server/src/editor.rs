@@ -1,4 +1,5 @@
 //! Read, preview and compare-and-apply run on the same serial simulator queue.
+pub(crate) mod history;
 use super::*;
 use aiworld_core::{model::GodOp, sim::Sim, world::editor::Changes};
 

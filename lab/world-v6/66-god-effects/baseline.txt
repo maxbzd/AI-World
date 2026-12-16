@@ -1,0 +1,25 @@
+pair control d=1 from=Ana Simões scheduled_min=480 valid=7/8 wages=0 skill=41.73261 effective=41.73261 practice=0 player=Some(("practice", 0.0)) log_days=0
+pair control d=7 from=Ana Simões scheduled_min=2400 valid=7/8 wages=2797463 skill=41.73261 effective=41.73261 practice=0 player=Some(("practice", 0.0)) log_days=0
+pair control d=30 from=Ana Simões scheduled_min=10560 valid=7/8 wages=2797463 skill=41.73261 effective=42.155907 practice=1.0021683 player=Some(("practice", 0.0)) log_days=7
+pair name d=1 from=Лада Тихая scheduled_min=480 valid=7/8 wages=0 skill=41.73261 effective=41.73261 practice=0 player=Some(("practice", 0.0)) log_days=0
+pair name d=7 from=Лада Тихая scheduled_min=2400 valid=7/8 wages=2797463 skill=41.73261 effective=41.73261 practice=0 player=Some(("practice", 0.0)) log_days=0
+pair name d=30 from=Лада Тихая scheduled_min=10560 valid=7/8 wages=2797463 skill=41.73261 effective=42.139584 practice=0.9635252 player=Some(("practice", 0.0)) log_days=7
+pair wage d=1 from=Ana Simões scheduled_min=480 valid=7/8 wages=0 skill=41.73261 effective=41.73261 practice=0 player=Some(("practice", 0.0)) log_days=0
+pair wage d=7 from=Ana Simões scheduled_min=2400 valid=7/8 wages=4912890 skill=41.73261 effective=41.73261 practice=0 player=Some(("practice", 0.0)) log_days=0
+pair wage d=30 from=Ana Simões scheduled_min=10560 valid=7/8 wages=4912890 skill=41.73261 effective=42.176174 practice=1.0501448 player=Some(("practice", 0.0)) log_days=7
+pair skill d=1 from=Ana Simões scheduled_min=480 valid=7/8 wages=0 skill=90 effective=90 practice=0 player=Some(("practice", 0.0)) log_days=0
+pair skill d=7 from=Ana Simões scheduled_min=2400 valid=7/8 wages=2797463 skill=90 effective=90 practice=0 player=Some(("practice", 0.0)) log_days=0
+pair skill d=30 from=Ana Simões scheduled_min=10560 valid=7/8 wages=2797463 skill=90 effective=90.0677 practice=0.93401337 player=Some(("practice", 0.0)) log_days=7
+
+input=41.732608795166016 actual=41.732608795166016 effective=41.732608795166016 topic=retail seq=17
+d=1 pending=false last=Some(0.0) effective=41.732608795166016
+d=7 pending=false last=Some(0.0) effective=41.732608795166016
+d=30 pending=false last=Some(0.0) effective=42.155906677246094
+player reflected #34 t=826
+resolved #35 t=826 ok=true min=90 note=Торговля · не получилось разобраться played=0 session=Some(0.0)
+input=41.732608795166016 actual=90.0 effective=90.0 topic=retail seq=18
+d=1 pending=false last=Some(0.0) effective=90.0
+d=7 pending=false last=Some(0.0) effective=90.0
+d=30 pending=false last=Some(0.0) effective=90.06770324707031
+player reflected #35 t=826
+resolved #36 t=826 ok=true min=90 note=Торговля · не получилось разобраться played=0 session=Some(0.0)

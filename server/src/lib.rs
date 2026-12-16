@@ -565,6 +565,7 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .route("/api/resident/{id}/study-model", post(api_study_model))
         .route("/api/god", post(api_god))
         .route("/api/god/editor", post(editor::editor))
+        .route("/api/god/editor/history", post(editor::history::history))
         .route("/api/people", post(api_add_person))
         .route("/api/news", get(api_news))
         .route("/api/exchange", get(api_exchange))

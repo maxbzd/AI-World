@@ -1,0 +1,46 @@
+/* Inherit the R6 review surface, type and focus ring. Keep long values inside their column. */
+.gh-heading, .gh-line {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gh-heading h3 {min-width:0}
+.gh-heading .btn {color:var(--gw-accent);white-space:nowrap}
+.gw-review.gh-dialog {width:min(740px,calc(100vw - 26px));overflow:hidden;font-size:14px}
+.gw-review.gh-dialog[open] {display:flex;flex-direction:column}
+.gh-dialog header {padding:19px 22px 15px;flex:none;border-bottom:1px solid var(--gw-line)}
+.gh-dialog header p {margin:7px 0;overflow-wrap:anywhere}
+.gh-dialog label {display:flex;align-items:center;gap:10px;margin:8px 0}
+.gh-dialog select.input {min-width:0;max-width:100%;background:var(--gw-floor);color:var(--gw-ivory)}
+.gh-dialog small {display:block;color:var(--gw-soft);font-size:12px;line-height:1.45}
+.gh-dialog .gh-body {overflow:auto;min-height:0;padding:16px 22px 23px;overflow-wrap:anywhere;scrollbar-width:thin}
+.gh-dialog .gh-link {border:none;color:var(--gw-accent);background:none;font:inherit;font-weight:650;padding:4px 0;text-align:left;overflow-wrap:anywhere}
+.gh-dialog [data-back] {margin:0 0 15px}
+.gh-dialog .gh-list {display:grid;gap:9px;margin-bottom:12px}
+.gh-list button, .gh-field, .gh-turn {background:#1b1429bc;color:var(--gw-ivory);border:1px solid var(--gw-line);padding:12px 15px;border-radius:12px}
+.gh-list button {display:grid;gap:5px;text-align:left;overflow-wrap:anywhere}
+.gh-list button:hover, .gh-dialog .gh-link:hover {color:var(--gw-blue);border-color:var(--gw-blue)}
+.gh-field, .gh-turn {margin-top:11px}
+.gh-field dl {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:9px 0 0}
+.gh-field dl>div {border-left:2px solid #a8a1bb52;padding-left:8px}
+.gh-field dl>div:nth-child(2) {color:var(--gw-blue);border-color:currentColor}
+.gh-field dt {color:var(--gw-soft);font-size:12px}
+.gh-field dd {margin:4px 0 0;font:600 16px/1.3 var(--font,system-ui);white-space:pre-wrap}
+.gh-dialog .gh-field p, .gh-dialog .gh-turn p {font-size:13px;line-height:1.48;margin:8px 0 0}
+.gh-dialog .gh-turn h3 {font:700 22px/1.2 var(--gw-serif);margin:0 0 6px}
+.gh-turn ol {padding-left:20px;margin:10px 0}
+.gh-turn li+li {margin-top:9px}
+.gh-turn strong {color:var(--gw-blue)}
+.gh-turn details {border-top:1px solid var(--gw-line);margin-top:11px;padding-top:10px}
+.gh-turn summary {cursor:pointer;color:var(--gw-accent)}
+.gh-dialog .gh-turn .gh-warn {color:var(--gw-alert)}
+@media(max-width:560px) {
+ .gh-dialog header, .gh-dialog .gh-body {padding:14px}
+ .gh-dialog h2 {font-size:23px}
+ .gh-dialog .gh-line {gap:5px}
+ .gh-field dl {grid-template-columns:1fr}
+ .gh-field dl>div {display:grid;grid-template-columns:85px 1fr;align-items:baseline;gap:4px}
+ .gh-field dd {font-size:14px;margin:0}
+ .gh-dialog .gh-list {grid-template-columns:minmax(0,1fr)}
+}
+.gh-field details {font-size:12px;margin-top:7px;color:var(--gw-soft)}
+.gh-field summary {cursor:pointer}
+.gh-turn li details {margin-top:4px;border:0;padding:0;font-size:12px}
+.gh-turn li summary {color:var(--gw-soft)}
+.gh-heading .ic, .gh-dialog .ic {width:14px;height:14px;vertical-align:-2px}
