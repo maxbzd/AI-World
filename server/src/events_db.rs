@@ -33,7 +33,14 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
-        public_effects(&mut payload);
+        // No participant, receipt or complaint details on the shared HTTP/WS feed.
+        let (kind, subject) = if kind == "returns" || payload.get("type").and_then(Value::as_str) == Some("returns") {
+            payload = json!({"type":"returns"});
+            ("returns".to_string(), None)
+        } else {
+            public_effects(&mut payload);
+            (kind, subject)
+        };
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
     }
@@ -76,5 +83,25 @@ mod tests {
         assert_eq!(payload["actions"][0]["effects"][0][1]["amount"],-2000);
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn returns_private_even_with_a_mismatched_index() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("private.db");
+    let db = Connection::open(&path).unwrap();
+    db.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+    for (index, tag) in [("returns","returns"), ("returns","god"), ("god","returns")] {
+        let private = json!({"type":tag,"record":{"order_id":123,"buyer":2,"claim":"missing"}});
+        db.execute("INSERT INTO events(t,kind,subject,payload) VALUES(1,?,2,?)",params![index, private.to_string()]).unwrap();
+    }
+    let (events, last) = events_after(&path, 0, 5).unwrap();
+    assert_eq!((events.len(), last), (3,3));
+    for item in events {
+        assert_eq!(item["kind"], "returns");
+        assert_eq!(item["subject"], Value::Null);
+        assert_eq!(item["payload"], json!({"type":"returns"}));
     }
 }

@@ -1,0 +1,22 @@
+Rust 1.100.1 · cargo test --locked --offline -p aiworld-core --test returns145 -- --test-threads=1
+
+running 10 tests
+test cases::access_roles_scope_and_old_save ... ok
+test cases::broken_journal_never_becomes_a_new_decision ... ok
+test cases::cancellation_is_not_a_payment ... ok
+test cases::old_owner_cannot_release_a_new_owners_funds_or_read_the_case ... ok
+test cases::quote_and_withdrawal_are_not_payment_or_delivery ... ok
+test cases::reopen_after_rollback_then_lost_receipt_and_stale_writer ... ok
+test cases::replacement_consent_rechecks_stock_and_does_not_guess_identity ... ok
+test cases::settled_external_receipt_must_not_start_a_second_case ... ok
+test cases::stale_reader_and_concurrent_edit_do_not_produce_a_false_reply ... ok
+test cases::unanswered_uses_world_minutes_appeal_uses_real_deadline ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.22s
+
+Публичная лента: rustc --test (events_db.rs, SimTime и format_time из этой версии).
+running 2 tests
+test events_db::returns_private_even_with_a_mismatched_index ... ok
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
