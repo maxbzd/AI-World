@@ -1,7 +1,7 @@
 // Каркас: боковая панель, верхняя панель (дата, поиск, время, соединение, «Режим Бога»).
 import { esc, ruDate, nf, count, ls, plural } from '../core/util.js';
 import { bus, R, state, watch } from '../core/store.js';
-import { route, href } from '../core/router.js';
+import { route, href, PAGES } from '../core/router.js';
 import { icon } from './icons.js';
 import { openMenu } from './menu.js';
 import { runWorld, setAuto, setSpeed, auto, SPEEDS } from '../core/live.js';
@@ -20,6 +20,7 @@ export const NAV = [
   { id: 'exchange', label: 'Биржа', icon: 'exchange' },
   { group: 'Лента' },
   { id: 'news', label: 'Новости', icon: 'news', badge: () => newsBadge() },
+  ...(PAGES.includes('internet') ? [{ id: 'internet', label: 'Интернет', icon: 'world' }] : []),
   { id: 'social', label: 'Соцсеть', icon: 'social' },
   { id: 'chats', label: 'Переписки', icon: 'chats' },
   { id: 'stats', label: 'Статистика', icon: 'stats' },

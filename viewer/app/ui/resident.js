@@ -14,6 +14,7 @@ import { radar, stackbar, legend, PALETTE } from '../charts/svg.js';
 import { icon } from './icons.js';
 import { openGod } from './god.js';
 import { toast } from './toast.js';
+import { enabled as internetEnabled, fromDossier } from '../internet/entry.js';
 import { go, route } from '../core/router.js';
 import { SX } from '../core/social.js';
 import { bankSection, educationSection, familySection, healthSection, lawSection, worksSection } from './resident-life.js';
@@ -326,6 +327,7 @@ function header(d, wr) {
     </div>
     <div class="rh-actions">
       <button class="btn god-btn danger" data-act="god">${icon('bolt')}Режим Бога</button>
+      ${internetEnabled ? `<button class="btn" data-act="internet">${icon('world')}Профиль в Интернете</button>` : ''}
       ${nPosts ? `<button class="btn" data-go="social" data-gp="a=${d.id}">${icon('social')}Посты · ${nPosts}</button>` : ''}
       ${nMsg ? `<button class="btn" data-go="chats" data-gp="a=${d.id}">${icon('chats')}Переписки</button>` : ''}
       <button class="btn" data-act="photo">${icon('camera')}${hasPhoto(d.id) ? 'Заменить фото' : 'Добавить фото'}</button>
@@ -475,6 +477,7 @@ export function mountResident(host, id, { setTitle, resume } = {}) {
     if (act === 'secret') { st.secret = !st.secret; scrollRestore = (host.closest('.dr-body') || host).scrollTop; render(); }
     else if (act === 'tl') { st.tl = !st.tl; scrollRestore = (host.closest('.dr-body') || host).scrollTop; render(); }
     else if (act === 'god') openGod({ id });
+    else if (act === 'internet' && internetEnabled) go('internet', fromDossier(R.world.value?.world_id, id));
     else if (act === 'retry') load(false);
     else if (act === 'photo') pickPhoto();
     else if (act === 'photo-del') removePhoto(id).then(() => { toast.success('Фото убрано'); render(); }).catch(err => toast.error('Не удалось убрать фото', errText(err)));
