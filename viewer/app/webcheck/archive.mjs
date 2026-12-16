@@ -1,14 +1,14 @@
 // The archive is a read-only view, not a second store. Trust only public
 // /api/builder GET results for a single save and revision. Never read /desk.
 export const id = n => Number.isSafeInteger(n) && n > 0;
-const minute = n => Number.isSafeInteger(n) && n >= 0 && n < 4197594240;
+const minute = n => Number.isSafeInteger(n) && n >= 0 && n <= 4197598560;
 const scope = s => typeof s === 'string' && /^[a-z0-9_.-]{1,96}$/i.test(s);
 function check(ok) {
   if (!ok) throw new Error('changed');
 }
 function exact(x, fields) {
   check(x && typeof x === 'object' && !Array.isArray(x) &&
-    Object.keys(x).sort().join(' ') === fields.split(' ').sort().join(' '));
+    Object.keys(x).length === fields.split(' ').length && fields.split(' ').every(k => Object.hasOwn(x, k)));
 }
 function text(s, limit) {
   check(typeof s === 'string' && s.trim() && s.length <= limit * 2 &&
@@ -67,6 +67,7 @@ function card(p, key, detail) {
 }
 export function keyFrom(raw) {
   const u = new URLSearchParams(raw);
+  check([...u.keys()].every(k => /^[a-z_]+$/.test(k)));
   const keys = [...u.keys()].sort().join(' ');
   const world_id = u.get('world_id');
   check(scope(world_id));
@@ -90,14 +91,14 @@ function frame(x, key) {
   if (key.page_id) {
     if (x.data !== null) {
       card(x.data, key, true);
-      check(x.data.at_minute <= x.minute && x.data.published_seq <= x.revision);
+      check(x.data.at_minute <= x.minute && x.data.published_seq <= x.revision && x.data.site_id <= x.data.page_id);
     }
   } else {
     check(Array.isArray(x.data) && x.data.length <= 32);
     let last = key.after || 0;
     for (const p of x.data) {
       card(p, key, false);
-      check(p.page_id > last && p.page_id <= x.revision);
+      check(p.page_id > last && p.page_id <= x.revision && p.site_id <= p.page_id);
       last = p.page_id;
     }
   }
@@ -128,7 +129,14 @@ export async function read(key, signal, request = get) {
     const head = frame(await request(latest, signal), latest);
     check(same(view, head) && head.data && head.data.version >= key.version);
     const high = Math.min(head.data.version, key.version + 2);
-    let upper = Number.MAX_SAFE_INTEGER;
+    check(head.data.owner_id === view.data.owner_id && head.data.route === view.data.route);
+    if (head.data.version === key.version) {
+      check(head.data.published_seq === view.data.published_seq &&
+        head.data.source_seq === view.data.source_seq && head.data.author === view.data.author &&
+        head.data.at_minute === view.data.at_minute && JSON.stringify(head.data.content) === JSON.stringify(view.data.content));
+    }
+    let upper = head.data.version > high ? head.data.published_seq : Infinity;
+    let later = head.data.at_minute;
     for (let version = high; version >= Math.max(1, high - 4); version--) {
       const exactKey = {...latest, version};
       const x = version === key.version ? view : version === head.data.version ? head :
@@ -136,7 +144,8 @@ export async function read(key, signal, request = get) {
       check(same(x, view));
       const p = x.data;
       if (!p) { check(version < key.version); break; }
-      check(p.owner_id === view.data.owner_id && p.route === view.data.route && p.published_seq < upper);
+      check(p.owner_id === view.data.owner_id && p.route === view.data.route && p.published_seq < upper && p.at_minute <= later);
+      later = p.at_minute;
       upper = p.published_seq;
       history.push({key:pointer(p), published_seq:p.published_seq, at_minute:p.at_minute});
     }
@@ -147,7 +156,7 @@ export async function read(key, signal, request = get) {
   }
   const tipKey = {world_id:key.world_id, after:Number.MAX_SAFE_INTEGER};
   const current = frame(await request(tipKey, signal), tipKey);
-  check(same(view, current));
+  check(same(view, current) && !current.data.length);
   return {view, history};
 }
 

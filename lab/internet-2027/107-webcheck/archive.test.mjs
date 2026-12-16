@@ -86,3 +86,18 @@ test('unrelated page/post references do not navigate to a public edition', async
   await assert.rejects(lookup(world_id, address));
   await assert.rejects(lookup(world_id, 'wrong'));
 });
+
+test('reject regressions in edition time even with increasing seq', async () => {
+  await assert.rejects(probe((x,i) => { if (i === 1) x.data.at_minute = 3; }));
+});
+test('require identical content for repeated latest edition at one revision', async () => {
+  await assert.rejects(probe((x,i) => {
+    if (i === 2) x.data.content.blocks[0].text = 'Несовпадение';
+  }, {...key,version:2}));
+});
+test('ID of a real site is allocated no later than its page', async () => {
+  await assert.rejects(probe(x => { if (x.data?.site_id) x.data.site_id = 40; }, {...key,site_id:40}));
+});
+test('boundary date is derived from the actual R6 epoch', () => {
+  assert.match(date(4197598560), /31 декабря 9999/);
+});
