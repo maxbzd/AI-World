@@ -122,6 +122,7 @@ export function openDay({ host, idx, city, fly, turn, api }) {
     if (e.target.closest('#inside,#atlas,#weather,#sights,#prev,#next,#camera,#views,#results')) close();
     else if (e.target.closest('#zoom')) pause();
   }, true);
+  listen(document.querySelector('#city'), 'webglcontextlost', pause);
   listen(document.querySelector('#city'), 'pointerdown', pause, true);
   listen(document.querySelector('#city'), 'wheel', pause, true);
   listen(document.querySelector('#search'), 'focus', close);

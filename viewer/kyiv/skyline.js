@@ -456,7 +456,7 @@ function passes(u, terrain, lamps, sky, surface, edge) {
   const anchor = new T.Vector3();
   const direction = new T.Vector3();
   let depthTarget, waterTarget, lastKey, lastReflection;
-  return (renderer, scene, camera, focus) => {
+  const prepare = (renderer, scene, camera, focus) => {
     const r = u.radius.value;
     const side = renderer.domElement.width < 950 ? 1024 : 2048;
     const reach = Math.max(1900, Math.round(r / 1000) * 980);
@@ -566,4 +566,8 @@ function passes(u, terrain, lamps, sky, surface, edge) {
       sky.visible = wasSky;
     }
   };
+  prepare.invalidate = () => {
+    lastKey = lastReflection = undefined;
+  };
+  return prepare;
 }

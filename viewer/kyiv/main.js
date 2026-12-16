@@ -30,6 +30,30 @@ async function start() {
   }
   status.textContent = 'Загрузка карты…';
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  // Three restores its own GL state. Our camera, cached passes and still frames
+  // are application state: a restored context has not drawn any of them yet.
+  const notice = document.createElement('div');
+  notice.id = 'context-status';
+  notice.className = 'glass';
+  notice.setAttribute('role', 'status');
+  notice.textContent = 'Связь с графикой прервана. Ждём восстановления…';
+  const retry = document.createElement('button');
+  retry.textContent = 'Перезагрузить карту';
+  retry.onclick = () => location.reload();
+  notice.append(retry);
+  let resume;
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    api.contextLost = true;
+    api.ready = false;
+    document.body.append(notice);
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    api.contextLost = false;
+    renderer.shadowMap.needsUpdate = true;
+    resume?.();
+    notice.remove();
+  });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -603,11 +627,18 @@ async function start() {
       daylight();
     },
     exit() {
+      api.ready = false;
       renderer.shadowMap.needsUpdate = true;
       dirty = true;
       canvas.focus();
     },
   });
+  resume = () => {
+    panorama?.userData.prepare.invalidate();
+    panorama?.userData.live?.release();
+    rooms.invalidate();
+    dirty = true;
+  };
   if (block) {
     const b = document.createElement('button');
     b.textContent = 'Дом';
@@ -733,13 +764,14 @@ async function start() {
   function frame(now) {
     const dt = Math.min((now - last) / 1000, 0.12);
     last = now;
-    if (!paused) {
+    if (!paused && !api.contextLost) {
       if ($('#hour').value === 'auto') {
         time = (time + dt * 0.22) % 24;
         daylight();
       }
       if (rooms.active) {
         rooms.frame(dt);
+        if (api.room?.triangles && !api.errors.length) api.ready = true;
         requestAnimationFrame(frame);
         return;
       }

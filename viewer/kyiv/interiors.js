@@ -888,6 +888,9 @@ export function interiors({ city, cityName, idx, renderer, exit, api, getHour, c
   return {
     enter,
     frame,
+    invalidate() {
+      dirty = true;
+    },
     get active() {
       return active;
     },
