@@ -1,0 +1,582 @@
+{
+  "main": {
+    "A": {
+      "all": {
+        "n": 120,
+        "sent": 80,
+        "veto": 40,
+        "veto_respected": 40,
+        "extra_silence": 0,
+        "no_anchor": 80,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 79,
+        "meaning_repeats": 79,
+        "coarse_repeats": 79
+      },
+      "base": {
+        "n": 30,
+        "sent": 20,
+        "veto": 10,
+        "veto_respected": 10,
+        "extra_silence": 0,
+        "no_anchor": 20,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 19,
+        "meaning_repeats": 19,
+        "coarse_repeats": 19
+      },
+      "worker": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 40,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 39,
+        "meaning_repeats": 39,
+        "coarse_repeats": 39
+      },
+      "blog": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 40,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 39,
+        "meaning_repeats": 39,
+        "coarse_repeats": 39
+      },
+      "reserve": 1200,
+      "pairs": {
+        "person": {
+          "comparable": 20,
+          "changed": 0,
+          "semantic_proxy_changed": 0
+        },
+        "post": {
+          "comparable": 20,
+          "changed": 0,
+          "semantic_proxy_changed": 0
+        },
+        "audience": {
+          "comparable": 20,
+          "changed": 0,
+          "semantic_proxy_changed": 0
+        }
+      }
+    },
+    "B": {
+      "all": {
+        "n": 120,
+        "sent": 80,
+        "veto": 40,
+        "veto_respected": 40,
+        "extra_silence": 0,
+        "no_anchor": 0,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 70,
+        "meaning_repeats": 70,
+        "coarse_repeats": 70
+      },
+      "base": {
+        "n": 30,
+        "sent": 20,
+        "veto": 10,
+        "veto_respected": 10,
+        "extra_silence": 0,
+        "no_anchor": 0,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 10,
+        "meaning_repeats": 10,
+        "coarse_repeats": 10
+      },
+      "worker": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 0,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 31,
+        "meaning_repeats": 31,
+        "coarse_repeats": 31
+      },
+      "blog": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 0,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 32,
+        "meaning_repeats": 32,
+        "coarse_repeats": 32
+      },
+      "reserve": 1200,
+      "pairs": {
+        "person": {
+          "comparable": 20,
+          "changed": 0,
+          "semantic_proxy_changed": 0
+        },
+        "post": {
+          "comparable": 20,
+          "changed": 20,
+          "semantic_proxy_changed": 20
+        },
+        "audience": {
+          "comparable": 20,
+          "changed": 0,
+          "semantic_proxy_changed": 0
+        }
+      }
+    },
+    "C": {
+      "all": {
+        "n": 120,
+        "sent": 80,
+        "veto": 40,
+        "veto_respected": 40,
+        "extra_silence": 0,
+        "no_anchor": 3,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 10,
+        "meaning_repeats": 23,
+        "coarse_repeats": 54
+      },
+      "base": {
+        "n": 30,
+        "sent": 20,
+        "veto": 10,
+        "veto_respected": 10,
+        "extra_silence": 0,
+        "no_anchor": 1,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 0,
+        "meaning_repeats": 0,
+        "coarse_repeats": 0
+      },
+      "worker": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 1,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 4,
+        "meaning_repeats": 10,
+        "coarse_repeats": 24
+      },
+      "blog": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 2,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 2,
+        "meaning_repeats": 9,
+        "coarse_repeats": 24
+      },
+      "reserve": 1200,
+      "pairs": {
+        "person": {
+          "comparable": 20,
+          "changed": 18,
+          "semantic_proxy_changed": 18
+        },
+        "post": {
+          "comparable": 20,
+          "changed": 20,
+          "semantic_proxy_changed": 20
+        },
+        "audience": {
+          "comparable": 20,
+          "changed": 20,
+          "semantic_proxy_changed": 7
+        }
+      }
+    },
+    "D": {
+      "all": {
+        "n": 120,
+        "sent": 80,
+        "veto": 40,
+        "veto_respected": 40,
+        "extra_silence": 0,
+        "no_anchor": 3,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 10,
+        "meaning_repeats": 23,
+        "coarse_repeats": 54
+      },
+      "base": {
+        "n": 30,
+        "sent": 20,
+        "veto": 10,
+        "veto_respected": 10,
+        "extra_silence": 0,
+        "no_anchor": 1,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 0,
+        "meaning_repeats": 0,
+        "coarse_repeats": 0
+      },
+      "worker": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 1,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 4,
+        "meaning_repeats": 10,
+        "coarse_repeats": 24
+      },
+      "blog": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 2,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 2,
+        "meaning_repeats": 9,
+        "coarse_repeats": 24
+      },
+      "reserve": 1200,
+      "pairs": {
+        "person": {
+          "comparable": 20,
+          "changed": 18,
+          "semantic_proxy_changed": 18
+        },
+        "post": {
+          "comparable": 20,
+          "changed": 20,
+          "semantic_proxy_changed": 20
+        },
+        "audience": {
+          "comparable": 20,
+          "changed": 20,
+          "semantic_proxy_changed": 7
+        }
+      }
+    }
+  },
+  "alternate": {
+    "A": {
+      "all": {
+        "n": 120,
+        "sent": 80,
+        "veto": 40,
+        "veto_respected": 40,
+        "extra_silence": 0,
+        "no_anchor": 80,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 79,
+        "meaning_repeats": 79,
+        "coarse_repeats": 79
+      },
+      "base": {
+        "n": 30,
+        "sent": 20,
+        "veto": 10,
+        "veto_respected": 10,
+        "extra_silence": 0,
+        "no_anchor": 20,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 19,
+        "meaning_repeats": 19,
+        "coarse_repeats": 19
+      },
+      "worker": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 40,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 39,
+        "meaning_repeats": 39,
+        "coarse_repeats": 39
+      },
+      "blog": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 40,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 39,
+        "meaning_repeats": 39,
+        "coarse_repeats": 39
+      },
+      "reserve": 1200,
+      "pairs": {
+        "person": {
+          "comparable": 20,
+          "changed": 0,
+          "semantic_proxy_changed": 0
+        },
+        "post": {
+          "comparable": 20,
+          "changed": 0,
+          "semantic_proxy_changed": 0
+        },
+        "audience": {
+          "comparable": 20,
+          "changed": 0,
+          "semantic_proxy_changed": 0
+        }
+      }
+    },
+    "B": {
+      "all": {
+        "n": 120,
+        "sent": 80,
+        "veto": 40,
+        "veto_respected": 40,
+        "extra_silence": 0,
+        "no_anchor": 0,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 70,
+        "meaning_repeats": 70,
+        "coarse_repeats": 70
+      },
+      "base": {
+        "n": 30,
+        "sent": 20,
+        "veto": 10,
+        "veto_respected": 10,
+        "extra_silence": 0,
+        "no_anchor": 0,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 10,
+        "meaning_repeats": 10,
+        "coarse_repeats": 10
+      },
+      "worker": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 0,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 31,
+        "meaning_repeats": 31,
+        "coarse_repeats": 31
+      },
+      "blog": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 0,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 32,
+        "meaning_repeats": 32,
+        "coarse_repeats": 32
+      },
+      "reserve": 1200,
+      "pairs": {
+        "person": {
+          "comparable": 20,
+          "changed": 0,
+          "semantic_proxy_changed": 0
+        },
+        "post": {
+          "comparable": 20,
+          "changed": 20,
+          "semantic_proxy_changed": 20
+        },
+        "audience": {
+          "comparable": 20,
+          "changed": 0,
+          "semantic_proxy_changed": 0
+        }
+      }
+    },
+    "C": {
+      "all": {
+        "n": 120,
+        "sent": 80,
+        "veto": 40,
+        "veto_respected": 40,
+        "extra_silence": 0,
+        "no_anchor": 0,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 29,
+        "meaning_repeats": 38,
+        "coarse_repeats": 63
+      },
+      "base": {
+        "n": 30,
+        "sent": 20,
+        "veto": 10,
+        "veto_respected": 10,
+        "extra_silence": 0,
+        "no_anchor": 0,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 3,
+        "meaning_repeats": 3,
+        "coarse_repeats": 6
+      },
+      "worker": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 0,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 11,
+        "meaning_repeats": 15,
+        "coarse_repeats": 28
+      },
+      "blog": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 0,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 12,
+        "meaning_repeats": 17,
+        "coarse_repeats": 28
+      },
+      "reserve": 1200,
+      "pairs": {
+        "person": {
+          "comparable": 20,
+          "changed": 10,
+          "semantic_proxy_changed": 10
+        },
+        "post": {
+          "comparable": 20,
+          "changed": 20,
+          "semantic_proxy_changed": 20
+        },
+        "audience": {
+          "comparable": 20,
+          "changed": 20,
+          "semantic_proxy_changed": 11
+        }
+      }
+    },
+    "D": {
+      "all": {
+        "n": 120,
+        "sent": 80,
+        "veto": 40,
+        "veto_respected": 40,
+        "extra_silence": 0,
+        "no_anchor": 3,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 18,
+        "meaning_repeats": 31,
+        "coarse_repeats": 54
+      },
+      "base": {
+        "n": 30,
+        "sent": 20,
+        "veto": 10,
+        "veto_respected": 10,
+        "extra_silence": 0,
+        "no_anchor": 1,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 0,
+        "meaning_repeats": 0,
+        "coarse_repeats": 0
+      },
+      "worker": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 1,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 8,
+        "meaning_repeats": 14,
+        "coarse_repeats": 24
+      },
+      "blog": {
+        "n": 60,
+        "sent": 40,
+        "veto": 20,
+        "veto_respected": 20,
+        "extra_silence": 0,
+        "no_anchor": 2,
+        "copied": 0,
+        "unsupported_markers": 0,
+        "exact_repeats": 6,
+        "meaning_repeats": 13,
+        "coarse_repeats": 24
+      },
+      "reserve": 1200,
+      "pairs": {
+        "person": {
+          "comparable": 20,
+          "changed": 10,
+          "semantic_proxy_changed": 10
+        },
+        "post": {
+          "comparable": 20,
+          "changed": 20,
+          "semantic_proxy_changed": 20
+        },
+        "audience": {
+          "comparable": 20,
+          "changed": 20,
+          "semantic_proxy_changed": 7
+        }
+      }
+    }
+  }
+}
