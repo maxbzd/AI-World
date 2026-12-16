@@ -27,6 +27,7 @@ function applyWorld(w) {
 function onMessage(m) {
   let d; try { d = JSON.parse(m.data); } catch { return; }
   switch (d.type) {
+    case 'view_closed': loseView(view); break;
     case 'hello': state.headSeq = d.last_seq || 0; break;
     case 'run_started':
       if (!state.run.active) setRun({ active: true, startedAt: Date.now(), events: 0, error: null, label: '' });

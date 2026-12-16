@@ -198,7 +198,7 @@ impl App {
             bail!("файл мира не найден: {}", db.display());
         }
         // Close the old world first so its file is released and its models stop being asked.
-        *self.current.write().unwrap() = None;
+        self.detach_current();
         let pack = dir.join("pack");
         let pack = if pack.is_dir() { pack } else { self.pack_src() };
         self.apply_settings()?;
@@ -216,8 +216,17 @@ impl App {
         Ok(())
     }
 
+    fn detach_current(&self) -> bool {
+        let old = self.current.write().unwrap().take();
+        if let Some(c) = old {
+            c.state.notify_view_closed();
+            return true;
+        }
+        false
+    }
+
     pub fn close_world(&self) {
-        if self.current.write().unwrap().take().is_some() {
+        if self.detach_current() {
             self.log("world closed");
         }
     }
