@@ -55,7 +55,18 @@ impl Bridge<'_> {
                     post.author.into(),
                     h.title,
                     post.likes,
-                    Default::default(),
+                    d::Target::post_links(&t.world_id, i::r6::HISTORY, h.text)
+                        .into_iter()
+                        .filter(|link| {
+                            link.id < t.id
+                                && self
+                                    .sim
+                                    .world
+                                    .posts
+                                    .iter()
+                                    .any(|p| u64::from(p.id) == link.id && p.at <= post.at)
+                        })
+                        .collect(),
                 )
             }
             _ => return None,

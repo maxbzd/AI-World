@@ -76,6 +76,24 @@ impl Target {
             && self.app_id.is_none_or(id)
             && (self.kind != Kind::Post || self.app_id.is_some())
     }
+    /// Resolve these *candidates* against previously published editions only.
+    pub fn post_links(save: &str, app_id: u64, text: &str) -> BTreeSet<Self> {
+        if !world(save) || !id(app_id) {
+            return BTreeSet::new();
+        }
+        text.split_whitespace()
+            .filter_map(r6::citation)
+            .take(32)
+            .map(|p| Self {
+                world_id: save.into(),
+                kind: Kind::Post,
+                app_id: Some(app_id),
+                id: p.into(),
+                version: 1,
+            })
+            .collect()
+    }
+
     /// Strict, local, inert standalone symbols, never a substring of an URL.
     /// For a standalone page [[page:12:3]] in this save. No DNS, script,
     /// link following or read permission follows from parsing.
@@ -299,7 +317,7 @@ impl Discovery {
                 Node {
                     site: row.site(),
                     likes: row.likes,
-                    links: row.links.clone(),
+                    links: std::mem::take(&mut row.links),
                 },
             );
             rows.insert(t.clone(), row);
@@ -354,7 +372,7 @@ impl Discovery {
     pub fn outgoing(&self, src: &dyn Source, key: &Target) -> Option<Vec<Card>> {
         let s = self.snapshot(src)?;
         Some(
-            s.rows
+            s.docs
                 .get(key)?
                 .links
                 .iter()
@@ -370,7 +388,7 @@ impl Discovery {
     pub fn open(&self, src: &dyn Source, from: Option<&Target>, key: &Target) -> Option<Card> {
         let s = self.snapshot(src)?;
         if let Some(previous) = from {
-            if previous == key || !s.rows.get(previous)?.links.contains(key) {
+            if previous == key || !s.docs.get(previous)?.links.contains(key) {
                 return None;
             }
         }

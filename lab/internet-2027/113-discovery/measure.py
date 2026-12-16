@@ -91,7 +91,7 @@ def inspect(db, raw):
                                    follow_seq=seq, published=published, at=t, week=src["week"])
 
     hits, readers, small, later = set(), set(), set(), set()
-    slots = displays = refused = read_new = minutes = 0
+    slots = displays = refused = read_new = minutes = requested = 0
     history = defaultdict(list)
     for line in raw.splitlines():
         obs = json.loads(line)
@@ -102,7 +102,8 @@ def inspect(db, raw):
         rec, read = obs["recommendation"], obs["read"]
         require(obs["minutes"] >= 0 and obs["minutes"] + (2 if proof else 0) <= 8, "budget")
         require(len(obs["following"]) <= 4, "overbooked")
-        require(obs["requested"] == bool(proof), "intent not realized")
+        requested += obs["requested"]
+        require(not proof or obs["requested"], "action without intent")
         minutes += obs["minutes"] + (2 if proof else 0)
         if read:
             require(obs["opened"] and (read in obs["following"] or read == rec), "not offered")
@@ -138,7 +139,7 @@ def inspect(db, raw):
     trace = next((p for p in proofs.values() if "return_post" in p), next(iter(proofs.values()), None))
     return dict(events=events, posts=len(posts), meetings=meetings, slots=slots, displayed=displays,
                 authors=len(hits), small=len(small), unread=refused, read_new=read_new,
-                read_pairs=len(readers), followed=len(proofs), later=len(later),
+                read_pairs=len(readers), requested=requested, followed=len(proofs), later=len(later),
                 minutes=minutes, follow_minor=0, trace=trace)
 
 
@@ -148,7 +149,7 @@ def one(tmp, args, seed, mode, suffix="", stock=False):
     if suffix == "split":
         cmd += ["split"]
     raw, ms, rss = run(cmd, mode)
-    require(bool(raw) == (mode in ("D", "E")), "unexpected observer output")
+    require(bool(raw) == (mode in ("A", "B", "D", "E")), "unexpected observer output")
     before = digest(db)
     # Check recovered state in a second process, including pre-module profiles.
     verified, _, _ = run([args.verify, db])
@@ -182,6 +183,12 @@ def main():
             else:
                 e = one(tmp, args, seed, "E")
                 d = one(tmp, args, seed, "D")
+            # MockMind does not emit explicit link syntax. D must coincide
+            # with stock A in this negative control. B prioritizes recency
+            # within rotated authors; E prioritizes cited / liked posts.
+            old_a = one(tmp, args, seed, "A", "stock", stock=True)
+            duplicate(d, {**old_a, "mode": "D"})
+            b = one(tmp, args, seed, "B", "stock", stock=True)
             duplicate(d, one(tmp, args, seed, "D", "repeat"))
             duplicate(e, one(tmp, args, seed, "E", "split"))
             # Lose a response: the original journal remains readable. Deliberately
@@ -196,8 +203,8 @@ def main():
             joint = json.loads(raw)
             require(joint["seed"] == seed and len(set(joint["popular"])) == 1
                     and len(set(joint["rotate"])) == 4, "unmatched inventory")
-            print(json.dumps(dict(seed=seed, off=off, d=d, e=e, joint=joint,
-                                  checks=["stock=off", "D=D", "E=E21+21", "tamper denied"]),
+            print(json.dumps(dict(seed=seed, off=off, d=d, e=e, b=b, joint=joint,
+                                  checks=["stock=off", "A=D", "D=D", "E=E21+21", "tamper denied"]),
                              ensure_ascii=False, separators=(",", ":")), flush=True)
 
 

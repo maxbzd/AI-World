@@ -77,6 +77,8 @@ fn main() -> Result<()> {
     let mut book = d::Discovery::enable(save, viewer).context("invalid host")?;
     let mut index = i::Index::enabled(save);
     let n_posts;
+    let fixed;
+    let citation;
     {
         let archive = i::r6::Archive::new(&sim, save, sim.world.journal_revision.try_into()?)
             .context("missing archive")?;
@@ -91,7 +93,106 @@ fn main() -> Result<()> {
             .context("R6 offline")?;
         ensure!(!hits.is_empty() && hits.len() <= 32);
         n_posts = hits.len();
+        // Natural, fixed day-21 inventory, four identical display slots;
+        // no simulated click. This isolates allocation from later life changes.
+        let compare = |order| -> Result<_> {
+            let four = book.browse(&src, None, order, 4).context("fixed budget")?;
+            let mut authors = std::collections::BTreeSet::new();
+            let mut small = std::collections::BTreeSet::new();
+            let mut likes = 0;
+            let mut seq = vec![];
+            for card in &four {
+                let p = sim
+                    .world
+                    .posts
+                    .iter()
+                    .find(|p| u64::from(p.id) == card.target.id)
+                    .context("post")?;
+                authors.insert(p.author);
+                if !sim
+                    .world
+                    .residents
+                    .values()
+                    .any(|r| r.following.contains(&p.author))
+                {
+                    small.insert(p.author);
+                }
+                likes += u64::from(p.likes);
+                seq.push(card.source_seq);
+            }
+            Ok(
+                json!({"slots":four.len(),"authors":authors.len(),"small":small.len(),"likes":likes,"source_seq":seq}),
+            )
+        };
+        fixed = json!({"popular":compare(d::Order::Popular)?,"rotate":compare(d::Order::Rotate(seed))?});
+        ensure!(fixed["popular"]["slots"] == fixed["rotate"]["slots"]);
         ensure!(book.open(&src, None, &hits[0].target).as_ref() == Some(&hits[0]));
+    }
+    // An assigned real #80 post, not a claim that MockMind authored a link.
+    {
+        use aiworld_core::model::{Delta, Primitive};
+        let post = sim
+            .world
+            .posts
+            .iter()
+            .rev()
+            .find(|p| p.at <= sim.world.now)
+            .context("no post")?;
+        let cited = post.id;
+        let actor = *people
+            .iter()
+            .find(|&&id| {
+                id != post.author
+                    && id != people[8]
+                    && sim.world.residents[&id].posts_today(sim.world.now) == 0
+            })
+            .context("no publisher")?;
+        let action = sim.act_now(
+            actor,
+            "Ссылка на обсуждение",
+            vec![Primitive::Post {
+                text: format!("Местная история [[post:{cited}:1]]"),
+                topic: "город".into(),
+            }],
+            sim.world.now,
+        )?;
+        ensure!(action.len() == 1 && action[0].ok);
+        let source = action[0]
+            .effects
+            .iter()
+            .find_map(|(id, delta)| match delta {
+                Delta::Post { id: post, .. } if *id == actor => Some(*post),
+                _ => None,
+            })
+            .context("no publication")?;
+        let archive = i::r6::Archive::new(&sim, save, sim.world.journal_revision.try_into()?)
+            .context("archive update")?;
+        index.sync(&archive)?;
+        let src = Bridge {
+            sim: &sim,
+            index: &index,
+            source: &archive,
+        };
+        let cursor = |id: u32| d::Target {
+            world_id: save.into(),
+            kind: d::Kind::Post,
+            id: id.into(),
+            app_id: Some(i::r6::HISTORY),
+            version: 1,
+        };
+        let original = book
+            .open(&src, Some(&cursor(source)), &cursor(cited))
+            .context("wrong citation")?;
+        let incoming = book.incoming(&src, &cursor(cited)).context("incoming")?;
+        let evidence = incoming
+            .iter()
+            .find(|c| c.target == cursor(source))
+            .context("no referrer")?;
+        ensure!(
+            original.source_seq < evidence.source_seq
+                && evidence.source_seq == sim.world.journal_revision as u64
+        );
+        citation = json!({"source":evidence,"target":original,"minutes":action[0].minutes});
     }
     // Allocate standalone website identities first. Drafts never rank.
     let mut ids = vec![];
@@ -314,7 +415,7 @@ fn main() -> Result<()> {
     ensure!(book.open(&src, None, &corrected.target).is_none());
     println!(
         "{}",
-        json!({"seed":seed,"world_id":save,"reader":people[8],"r6_first_page":n_posts,
+        json!({"seed":seed,"world_id":save,"reader":people[8],"r6_first_page":n_posts,"fixed_r6":fixed,"citation":citation,
       "sites":ids,"popular":pop,"rotate":rotate,"from":target(1,1),"initial":initial,
       "ring":[ids[3],ids[4],ids[5]],"ring_votes":0,"corrected":corrected,
       "withdraw_seq":withdrawn,"commands":27,"replayed":27,"reopens":2})

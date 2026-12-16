@@ -13,7 +13,7 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
-fn citation(word: &str) -> Option<u32> {
+pub(super) fn citation(word: &str) -> Option<u32> {
     let id = word.strip_prefix("[[post:")?.strip_suffix(":1]]")?;
     u32::try_from(number(id)?).ok()
 }
