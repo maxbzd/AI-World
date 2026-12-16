@@ -17,6 +17,7 @@ pub struct SavedReplay {
     last: i64,
     seen: i64,
     founders: u32,
+    digital_count: u64,
 }
 
 impl SavedReplay {
@@ -38,6 +39,7 @@ impl SavedReplay {
             last,
             seen: 0,
             founders: 0,
+            digital_count: crate::history::digital::receipt_count(c)?,
         })
     }
 
@@ -76,6 +78,9 @@ impl SavedReplay {
             }
             _ => {}
         }
+        crate::history::digital::check(world, seq, at, ev)?;
+        ensure!(at <= self.now || crate::history::digital::record(ev).is_none(),
+            "Цифровое событие из будущего №{seq}");
         world.apply(at, ev);
         self.seen = seq;
         Ok(())
@@ -90,6 +95,7 @@ impl SavedReplay {
             world.residents.len() >= self.founders as usize,
             "Не хватает начальных записей жителей"
         );
+        ensure!(self.digital_count == world.digital.count(), "Повреждено число цифровых квитанций");
         world.now = self.now;
         Ok(())
     }

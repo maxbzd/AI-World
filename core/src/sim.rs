@@ -170,9 +170,13 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            crate::history::digital::check(&sim.world, seq, t, &ev)?;
             sim.world.apply(t, &ev);
             Ok(())
         })?;
+        if !saved && crate::history::digital::receipt_count(sim.store.history_connection())? != sim.world.digital.count() {
+            bail!("Повреждено число цифровых квитанций");
+        }
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
             sim.store.commit()?;
@@ -1099,16 +1103,19 @@ impl Sim {
     /// Used by tests and by tools that act for a person.
     pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
         self.world.price_level = self.pack.inflation_at(t);
-        let view = self.full_view(id, t);
-        let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
-        let actions = {
-            let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
-            judge.resolve(&self.world, id, intent, &prims, t, &context)?
-        };
+        let actions = self.judge_now(id, intent, &prims, t)?;
         self.store.begin()?;
         self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
         self.store.commit()?;
         Ok(actions)
+    }
+
+    /// Adjudication only. The caller chooses the atomic event envelope.
+    pub(crate) fn judge_now(&self, id: ResidentId, intent: &str, prims: &[Primitive], t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
+        let view = self.full_view(id, t);
+        let context = DecisionContext { inbox: view.inbox, destinations: view.destinations, move_plan: view.move_plan, finance: view.finance };
+        let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
+        judge.resolve(&self.world, id, intent, prims, t, &context)
     }
 
     /// Each open business has its month: sales, costs, wages, payouts; then it may close.

@@ -66,6 +66,9 @@ impl Store {
         Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
     }
 
+    /// For the journal's atomic command path only. Do not nest inside run_until.
+    pub(crate) fn history_connection(&self) -> &Connection { &self.conn }
+
     pub fn begin(&self) -> Result<()> {
         if !self.in_tx.get() {
             self.conn.execute_batch("BEGIN")?;
@@ -114,7 +117,7 @@ impl Store {
     }
 
     /// Only used inside the initial roster transaction. Never rewrite a played save.
-    pub(crate) fn replace_draft(&self, t: SimTime, roster: &[Event]) -> Result<()> {
+    pub(crate) fn replace_draft(&self, t: SimTime, roster: &[Event]) -> Result<i64> {
         if !self.in_tx.get() || self.meta_get("studio")?.as_deref() != Some("pending") {
             bail!("Мир уже запущен");
         }
@@ -135,9 +138,10 @@ impl Store {
         }
         self.conn.execute("DELETE FROM events", [])?;
         self.conn.execute("DELETE FROM sqlite_sequence WHERE name='events'", [])?;
+        let header_seq = header.len() as i64;
         for (at, ev) in header { self.append(at, &ev)?; }
         for ev in roster { self.append(t, ev)?; }
-        Ok(())
+        Ok(header_seq)
     }
 
     pub(crate) fn saved_replay(&self) -> Result<crate::replay::SavedReplay> {
@@ -147,12 +151,17 @@ impl Store {
     /// One ordered read snapshot. Borrow the SQLite text only until the next step;
     /// replay can drop each decoded event before reading the next one.
     pub(crate) fn visit_events(&self, mut visit: impl FnMut(i64, SimTime, Event) -> Result<()>) -> Result<()> {
-        let mut st = self.conn.prepare("SELECT t, payload, seq FROM events ORDER BY seq")?;
+        let mut st = self.conn.prepare("SELECT t, payload, seq, kind, subject FROM events ORDER BY seq")?;
         let mut rows = st.query([])?;
         while let Some(row) = rows.next()? {
             let t = SimTime(row.get(0)?);
             let payload = row.get_ref(1)?.as_str()?;
-            visit(row.get(2)?, t, serde_json::from_str(payload).context("corrupt event payload")?)?;
+            let event: Event = serde_json::from_str(payload).context("corrupt event payload")?;
+            if crate::history::digital::record(&event).is_some() {
+                anyhow::ensure!(row.get_ref(3)?.as_str()? == event.kind() && row.get::<_, Option<u32>>(4)? == event.subject(),
+                    "Повреждён индекс цифрового события");
+            }
+            visit(row.get(2)?, t, event)?;
         }
         Ok(())
     }
