@@ -62,7 +62,7 @@ export function openDay({ host, idx, city, fly, turn, api }) {
     target.addEventListener(type, fn, { signal: lifetime.signal, capture });
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   const camera = districtCamera({ fly, turn, api,
-    reduced: () => media.matches || document.documentElement.classList.contains('still'),
+    reduced: () => api.renderer === '2d' || media.matches || document.documentElement.classList.contains('still'),
     veil: on => document.body.classList.toggle('follow-veil', on),
     failed() { pause(); caption.textContent = 'Район не загрузился. Попробуйте другой кадр.'; }
   });

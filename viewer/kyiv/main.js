@@ -1,3 +1,4 @@
+import { flatMap } from './flatMap.js';
 import { rideCamera } from './ride.js';
 import { interiors } from './interiors.js';
 import { city, isKyiv, profile } from './cities.js';
@@ -29,7 +30,14 @@ async function start() {
     return;
   }
   status.textContent = 'Загрузка карты…';
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const options = { antialias: true, powerPreference: 'high-performance' };
+  // Match three r160's context attributes. Let Three keep its normal alpha
+  // and clear semantics rather than supplying the context as an external one.
+  if (!canvas.getContext('webgl2', { ...options, alpha: true, stencil: true })) {
+    return flatMap(canvas, city, api);
+  }
+  const renderer = new T.WebGLRenderer({ canvas, ...options });
+  api.renderer = 'webgl2';
   // Three restores its own GL state. Our camera, cached passes and still frames
   // are application state: a restored context has not drawn any of them yet.
   const notice = document.createElement('div');

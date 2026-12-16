@@ -168,7 +168,7 @@
   const canvas = document.querySelector('#city, #gl');
   canvas.addEventListener('webglcontextcreationerror', () => {
     setTimeout(() => {
-      if (document.querySelector('.place-failure') || canvas.getContext('webgl2')) return;
+      if (canvas.dataset.mapMode === '2d' || document.querySelector('.place-failure') || canvas.getContext('webgl2')) return;
       const panel = document.createElement('section');
       panel.className = 'place-failure';
       panel.setAttribute('role', 'alert');

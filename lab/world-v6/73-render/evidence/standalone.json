@@ -1,0 +1,39 @@
+{
+  "errors": [],
+  "cities": {
+    "kyiv": {
+      "ready": true,
+      "errors": [],
+      "city": "kyiv",
+      "renderer": "2d",
+      "overview": true,
+      "x": 0,
+      "z": 0,
+      "r": 23040,
+      "triangles": 0
+    },
+    "london": {
+      "ready": true,
+      "errors": [],
+      "city": "london",
+      "renderer": "2d",
+      "overview": true,
+      "x": 0,
+      "z": 0,
+      "r": 30720,
+      "triangles": 0
+    },
+    "warsaw": {
+      "ready": true,
+      "errors": [],
+      "city": "warsaw",
+      "renderer": "2d",
+      "overview": true,
+      "x": 0,
+      "z": 0,
+      "r": 16000,
+      "triangles": 0
+    }
+  },
+  "browser": "156.0.8078.80"
+}

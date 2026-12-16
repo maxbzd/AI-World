@@ -52,7 +52,7 @@ def recover(page, frame, out, name, *, play=False):
     }""")
     assert original == pose(frame), (original, pose(frame))
     second = pixels(page, frame, out, name + '-after')
-    # The UI can contain time-sensitive text. Compare the central 45% as well as the full frame.
+    # The UI can contain time-sensitive text. Compare the central quarter as well as the full frame.
     diff = ImageChops.difference(first, second)
     w, h = first.size
     box = (w // 4, h // 4, w * 3 // 4, h * 3 // 4)
