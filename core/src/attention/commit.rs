@@ -45,6 +45,11 @@ impl Sim {
             |r| Ok((r.get(0)?, r.get(1)?)),
         )?;
         ensure!(rev == mark, "broken journal; reopen a verified copy");
+        // The studio rewrites draft rows at confirmation; never insert a
+        // request into them (doing so would also prevent launching).
+        if self.store.meta_get("studio")?.as_deref() == Some("pending") {
+            return Ok((Reply::zero(rev, Reason::Unavailable), None));
+        }
         if rev != a.revision() || self.store.meta_get("now")?.as_deref() != Some(&now.0.to_string())
         {
             return Ok((Reply::zero(rev, Reason::Stale), None));

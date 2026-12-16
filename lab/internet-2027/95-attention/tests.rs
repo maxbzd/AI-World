@@ -702,3 +702,50 @@ fn daily_cap_cannot_turn_sleep_or_a_shift_into_free_time() -> Result<()> {
     assert_eq!(sim.world.attention.reserved_today(PERSON, sim.world.now), 0);
     Ok(())
 }
+
+#[test]
+fn pending_studio_must_not_accept_events_which_prevent_launch() -> Result<()> {
+    let dir = Temp::new();
+    let mut sim = Sim::create_studio(&dir.db(), pack()?, 95003, 3, brain())?;
+    sim.store.meta_set("studio", "pending")?;
+    let rev = sim.world.attention.revision();
+    let reply = send(&mut sim, PERSON, consent(true))?;
+    assert_eq!(reply.reason, Reason::Unavailable);
+    assert_eq!(sim.world.attention.revision(), rev);
+    assert!(sim.studio_open());
+    Ok(())
+}
+
+#[test]
+fn first_launch_after_replacing_studio_roster_is_not_stale() -> Result<()> {
+    let dir = Temp::new();
+    let mut sim = Sim::create_studio(&dir.db(), pack()?, 95003, 3, brain())?;
+    sim.store.meta_set("studio", "pending")?;
+    sim.cast_batch(
+        aiworld_core::casting::CastBrief::Realistic,
+        None,
+        true,
+        |_, _, _| {},
+    )?;
+    let roster: Vec<_> = sim
+        .world
+        .residents
+        .values()
+        .map(|r| aiworld_core::studio::Founder::from_resident(r, sim.world.now))
+        .take(2)
+        .collect();
+    let revision = format!("{:016x}", sim.world.digest());
+    sim.start_cast(roster, &revision)?;
+    assert_eq!(
+        sim.world.attention.revision() as usize,
+        sim.store.load_events()?.len()
+    );
+    let req = ask(&sim, PERSON, consent(true));
+    let admitted = sim.attend(WORLD, req.clone())?;
+    assert!(admitted.accepted);
+    drop(sim);
+    let mut sim = reopen(&dir.db())?;
+    assert_eq!(sim.attend(WORLD, req)?.reason, Reason::Replayed);
+    assert_eq!(sim.world.residents.len(), 2);
+    Ok(())
+}

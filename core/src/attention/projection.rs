@@ -27,6 +27,13 @@ pub struct Timeline {
 }
 
 impl Timeline {
+    pub(crate) fn from_draft_header(revision: i64) -> Self {
+        Self {
+            revision,
+            ..Self::default()
+        }
+    }
+
     pub fn revision(&self) -> i64 {
         self.revision
     }
