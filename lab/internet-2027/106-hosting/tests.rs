@@ -99,7 +99,7 @@ fn exact_cash_quote_and_duplicate_across_a_lost_response() -> Result<()> {
             Some(1),
             Action::Rent {
                 tariff: Tariff::Start,
-                max_minor: 1199
+                quoted_minor: 1199
             }
         )?
         .reason,
@@ -114,7 +114,7 @@ fn exact_cash_quote_and_duplicate_across_a_lost_response() -> Result<()> {
     assert_eq!(echo.event_refs, paid.event_refs);
     assert_eq!(s.world.residents[&1].cash_minor, 0);
     let changed = Request {
-        action: Action::Upgrade { max_minor: 2400 },
+        action: Action::Upgrade { quoted_minor: 2400 },
         ..r
     };
     assert_eq!(perform(&mut s, changed)?.reason, Reason::Conflict);
@@ -150,7 +150,7 @@ fn upgrade_rounds_up_and_downgrade_keeps_the_live_window() -> Result<()> {
     let x = view(&s, A, OWNER, None)?.owner_panel.unwrap();
     assert_eq!(x.upgrade_minor, Some(2));
     assert_eq!(
-        send(&mut s, A, Some(1), Action::Upgrade { max_minor: 2 })?.amount_minor,
+        send(&mut s, A, Some(1), Action::Upgrade { quoted_minor: 2 })?.amount_minor,
         2
     );
     assert_eq!(
@@ -327,5 +327,96 @@ fn studio_rewrite_then_first_lease_and_reload() -> Result<()> {
     )?;
     rent(&mut s);
     let _ = checked_restart(s, &file)?;
+    Ok(())
+}
+
+#[test]
+fn queue_can_be_rediscovered_after_restart_without_order_number() -> Result<()> {
+    let temp = Scratch::new();
+    let file = temp.file();
+    let mut s = create(&file, 106301)?;
+    assert!(
+        send(
+            &mut s,
+            A,
+            Some(1),
+            Action::Rent {
+                tariff: Tariff::Plus,
+                quoted_minor: 3600
+            }
+        )?
+        .accepted
+    );
+    let ids: Vec<_> = (0..20).map(|_| start(&mut s)).collect();
+    let mut s = checked_restart(s, &file)?;
+    let queue = |s: &Sim, id, after| {
+        s.hosting_inbox(Access::Authorized(auth(s, A, Some(id))), after)
+            .unwrap()
+            .unwrap()
+    };
+    assert_eq!(queue(&s, BUYER, 0).len(), 16);
+    let remaining = queue(&s, BUYER, ids[15]);
+    assert_eq!(
+        remaining.iter().map(|x| x.order_id).collect::<Vec<_>>(),
+        ids[16..]
+    );
+    assert!(queue(&s, OWNER, 0).is_empty());
+    assert!(queue(&s, 3, 0).is_empty());
+    assert!(send(&mut s, A, Some(2), Action::Deliver { order_id: ids[0] })?.accepted);
+    assert!(send(&mut s, A, Some(2), Action::Cancel { order_id: ids[1] })?.accepted);
+    let s = checked_restart(s, &file)?;
+    assert_eq!(queue(&s, BUYER, 0)[0].order_id, ids[2]);
+    assert_eq!(queue(&s, OWNER, 0)[0].order_id, ids[0]);
+    assert_eq!(queue(&s, OWNER, 0).len(), 1);
+    Ok(())
+}
+
+#[test]
+fn backdating_both_columns_does_not_allow_load_before_lease() -> Result<()> {
+    let temp = Scratch::new();
+    let file = temp.file();
+    let mut s = create(&file, 106302)?;
+    s.run_until(SimTime(100))?;
+    rent(&mut s);
+    s.run_until(SimTime(101))?;
+    assert_eq!(
+        send(&mut s, A, None, Action::Demand { requests: 2 })?.served,
+        2
+    );
+    drop(s);
+    assert_eq!(
+        Connection::open(&file)?.execute(
+            "UPDATE events SET t=99,payload=json_set(payload,'$.record.request.expected_minute',99)
+        WHERE kind='hosting' AND t=101",
+            []
+        )?,
+        1
+    );
+    assert!(reopen(&file).is_err());
+    assert!(Sim::open(&file, pack()?, brain()).is_err());
+    Ok(())
+}
+
+#[test]
+fn two_buyers_only_one_unit_and_new_revision_required() -> Result<()> {
+    let mut s = memory();
+    rent(&mut s);
+    assert_eq!(
+        send(&mut s, A, None, Action::Demand { requests: 7 })?.served,
+        7
+    );
+    let other = ask(&s, A, Some(3), Action::StartOrder);
+    let id = start(&mut s);
+    assert_eq!(perform(&mut s, other)?.reason, Reason::Stale);
+    assert_eq!(
+        send(&mut s, A, Some(3), Action::StartOrder)?.reason,
+        Reason::Overloaded
+    );
+    assert_eq!(
+        view(&s, A, BUYER, Some(id))?.order.unwrap().state,
+        State::Pending
+    );
+    s.run_until(SimTime(10))?;
+    assert!(send(&mut s, A, Some(3), Action::StartOrder)?.accepted);
     Ok(())
 }

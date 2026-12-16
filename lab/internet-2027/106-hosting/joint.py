@@ -18,7 +18,7 @@ for path in ['core/src','lab/idea_diversity',str(LAB),'data/world/kyiv-2019',
     shutil.copytree(path,dst/path)
 for path in ['Cargo.lock','Cargo.toml','core/Cargo.toml','app/Cargo.toml',
              'server/Cargo.toml','lab/initiatives/weights.json','lab/study-v1.json',
-             'lab/world-v6/80-social/run.rs']:
+             'lab/world-v6/80-social/run.rs','data/world/migration.toml','data/world/start_cities.toml']:
     (dst/path).parent.mkdir(exist_ok=True,parents=True)
     shutil.copyfile(path,dst/path)
 for package in ['app','server']:

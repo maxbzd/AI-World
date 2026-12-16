@@ -31,7 +31,7 @@ fn private_hosting_requests_are_only_cursor_markers() -> anyhow::Result<()> {
             1,
             Action::Rent {
                 tariff: Tariff::Start,
-                max_minor: 1200,
+                quoted_minor: 1200,
             },
         ),
         (2, Action::StartOrder),

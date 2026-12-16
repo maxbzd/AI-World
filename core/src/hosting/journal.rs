@@ -106,9 +106,10 @@ impl Grant<'_> {
 }
 
 fn snapshot(conn: &Connection) -> EngineResult<(i64, i64)> {
-    let (seq,mark,clock):(i64,i64,String)=conn.query_row(
+    let (seq, mark, clock): (i64,i64,String) = conn.query_row(
         "SELECT (SELECT MAX(seq) FROM events),seq,value FROM sqlite_sequence,meta WHERE name='events' AND key='now'",
-        [],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
+        [], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?)),
+    )?;
     ensure!(seq == mark, "hosting: interrupted journal");
     Ok((seq, clock.parse()?))
 }
@@ -130,6 +131,23 @@ impl Sim {
             return Ok(None);
         }
         Ok(Some(self.world.hosting.view(g, order_id)))
+    }
+
+    /// Rediscover unfinished orders after a restart, without knowing an ID.
+    /// For the seller, only completed deliveries are returned. No names.
+    /// Page by the last order_id; a fresh scan starts at 0.
+    pub fn hosting_inbox(
+        &self,
+        access: Access<'_>,
+        after: i64,
+    ) -> EngineResult<Option<Vec<Delivery>>> {
+        let Access::Authorized(g) = access else {
+            return Ok(None);
+        };
+        if !(0..=MAX).contains(&after) || self.hosting_view(access, None)?.is_none() {
+            return Ok(None);
+        }
+        Ok(Some(self.world.hosting.inbox(g, after)))
     }
 
     /// Transport only. The authorizing host already owns the session and
@@ -188,7 +206,7 @@ impl Sim {
             Ok(e) => e,
             Err(reason) => return fail(reason),
         };
-        let partial = matches!(r.action,Action::Demand{requests} if requests>effect.served);
+        let partial = matches!(r.action, Action::Demand { requests } if requests > effect.served);
         let actor = r.actor;
         let event = Event::Hosting {
             record: Box::new(Record {

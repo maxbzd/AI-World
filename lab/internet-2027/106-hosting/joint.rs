@@ -17,7 +17,7 @@ use std::path::Path;
 const ID: &str = "joint106";
 const BASIC: Action = Action::Rent {
     tariff: Tariff::Start,
-    max_minor: 1200,
+    quoted_minor: 1200,
 };
 fn pack() -> Result<Pack> {
     Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019"))
@@ -163,7 +163,7 @@ fn trial(path: &Path, seed: u64) -> Result<()> {
             ID,
             owner,
             &site,
-            ask(&s, &site, Some(1), Action::Upgrade { max_minor: 2400 }),
+            ask(&s, &site, Some(1), Action::Upgrade { quoted_minor: 2400 }),
         )?
         .unwrap();
     ensure!(
@@ -175,7 +175,7 @@ fn trial(path: &Path, seed: u64) -> Result<()> {
     {
         let db = Connection::open(path)?;
         db.execute_batch("CREATE TRIGGER stop BEFORE INSERT ON events WHEN NEW.kind='attention' BEGIN SELECT RAISE(ABORT,'synthetic failure of second row'); END;")?;
-        let upgrade = ask(&s, &site, Some(1), Action::Upgrade { max_minor: 2397 });
+        let upgrade = ask(&s, &site, Some(1), Action::Upgrade { quoted_minor: 2397 });
         let pre = s.world.digest();
         ensure!(s.joint106(ID, owner, &site, upgrade).is_err() && s.world.digest() == pre);
         db.execute_batch("DROP TRIGGER stop")?;

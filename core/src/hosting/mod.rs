@@ -6,7 +6,7 @@ use crate::{
     world::World,
 };
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 mod journal;
 pub use journal::*;
@@ -42,11 +42,11 @@ pub enum Action {
     /// New or expired lease. Never silently renew an active one.
     Rent {
         tariff: Tariff,
-        max_minor: i64,
+        quoted_minor: i64,
     },
     /// Charge the rounded-up difference on the *remaining* term only.
     Upgrade {
-        max_minor: i64,
+        quoted_minor: i64,
     },
     /// Attested aggregate demand, not a list of individuals or clients.
     Demand {
@@ -123,6 +123,11 @@ pub struct View {
 pub(crate) struct Projection {
     sites: BTreeMap<u64, Lease>,
     deliveries: BTreeMap<i64, Envelope>,
+    // Derived from deliveries at replay. A seek never scans other sites.
+    #[serde(skip)]
+    inbox: BTreeSet<(u64, u32, u32, i64)>,
+    // Watermark of accepted R6 hosting facts, not an independent clock.
+    last_minute: Option<i64>,
     // Exact lookup, including after a reload. Bodies stay in R6's only journal.
     requests: BTreeMap<String, BTreeMap<String, i64>>,
 }
@@ -220,6 +225,18 @@ impl Projection {
     fn lease(&self, site: u64, owner: u32) -> Option<&Lease> {
         self.sites.get(&site).filter(|x| x.owner == owner)
     }
+    fn inbox(&self, g: Grant<'_>, after: i64) -> Vec<Delivery> {
+        let Principal::Resident(actor) = g.principal else {
+            return Vec::new();
+        };
+        let key = |id| (g.site_id, g.owner_id, actor, id);
+        self.inbox
+            .range(key(after.saturating_add(1))..=key(i64::MAX))
+            .take(16)
+            .map(|(_, _, _, id)| self.deliveries[id].delivery)
+            .collect()
+    }
+
     fn view(&self, g: Grant<'_>, id: Option<i64>) -> View {
         let lease = self.lease(g.site_id, g.owner_id);
         let owner = g.principal == Principal::Resident(g.owner_id);
@@ -276,7 +293,10 @@ impl Record {
         {
             return Err(Invalid);
         }
-        if r.expected_revision != w.journal_revision || r.expected_minute != at {
+        if r.expected_revision != w.journal_revision
+            || r.expected_minute != at
+            || p.last_minute.is_some_and(|last| last > at)
+        {
             return Err(Stale);
         }
         let adult = |id| {
@@ -316,16 +336,19 @@ impl Record {
             Ok(l.free(at))
         };
         match r.action {
-            Rent { tariff, max_minor } => {
+            Rent {
+                tariff,
+                quoted_minor,
+            } => {
                 if r.actor != Some(owner) {
                     return Err(Unavailable);
                 }
                 if lease.is_some_and(|l| at < l.until) {
                     return Err(Conflict);
                 }
-                e.amount_minor = pay(tariff.price_minor(), max_minor)?;
+                e.amount_minor = pay(tariff.price_minor(), quoted_minor)?;
             }
-            Upgrade { max_minor } => {
+            Upgrade { quoted_minor } => {
                 if r.actor != Some(owner) {
                     return Err(Unavailable);
                 }
@@ -334,7 +357,7 @@ impl Record {
                     .panel(at)
                     .upgrade_minor
                     .ok_or(Conflict)?;
-                e.amount_minor = pay(price, max_minor)?;
+                e.amount_minor = pay(price, quoted_minor)?;
             }
             Demand { requests } => {
                 if requests == 0 {
@@ -400,6 +423,7 @@ impl Record {
         }
         let seq = r.expected_revision + 1;
         let p = &mut w.hosting;
+        p.last_minute = Some(t.0);
         p.requests
             .entry(r.world_id.clone())
             .or_default()
@@ -432,11 +456,23 @@ impl Record {
                 .consume(t.0, self.effect.served);
         }
         if let Some(delivery) = self.effect.delivery {
+            let buyer = r.actor.unwrap();
+            let key = |actor| (r.site_id, self.owner_id, actor, delivery.order_id);
+            p.inbox.remove(&key(buyer));
+            match delivery.state {
+                State::Pending => {
+                    p.inbox.insert(key(buyer));
+                }
+                State::Delivered => {
+                    p.inbox.insert(key(self.owner_id));
+                }
+                State::Cancelled => {}
+            }
             p.deliveries.insert(
                 delivery.order_id,
                 Envelope {
                     site_id: r.site_id,
-                    buyer: r.actor.unwrap(),
+                    buyer,
                     seller: self.owner_id,
                     delivery,
                 },
