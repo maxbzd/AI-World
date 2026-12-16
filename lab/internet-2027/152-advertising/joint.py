@@ -44,7 +44,8 @@ def build(out):
     extract(out, ATTENTION, "core/src/social/reading/attention.rs", "core/src/social/reading/attention")
     src = out / "core/src"
     shutil.copytree(ROOT / "core/src/advertising", src / "advertising")
-    (src / "advertising/mod.rs").open("a").write("\npub mod live;\n")
+    with (src / "advertising/mod.rs").open("a") as mod:
+        mod.write("\npub mod live;\n")
     edit(src / "lib.rs", [("pub mod agenda;", "pub mod advertising;\npub mod agenda;")])
     edit(src / "social/reading.rs", [("const MAX_MINUTES:", "pub mod attention;\nconst MAX_MINUTES:")])
     edit(src / "events.rs", [
@@ -88,6 +89,8 @@ impl Index {
         ('if kind == "payment" || payload.get("type").and_then(Value::as_str) == Some("payment") {',
          'if matches!(kind.as_str(), "payment" | "advertising") || matches!(payload.get("type").and_then(Value::as_str), Some("payment" | "advertising")) {'),
     ])
+    with (out / "server/src/events_db.rs").open("a") as module:
+        module.write((HERE / "redaction.rs").read_text())
     (out / "core/examples/ad152").mkdir()
     shutil.copy(HERE / "fault.rs", out / "core/examples/ad152/fault.rs")
     for name in ("run", "legacy"):
