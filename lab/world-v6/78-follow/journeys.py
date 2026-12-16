@@ -1,5 +1,4 @@
 """Keyboard and churn in disposable R6. Synthetic transport faults are marked."""
-import json
 from urllib.error import HTTPError
 
 from check import ROUTE, SECRET, create, marks, measure, opened, page, save, settle, shot
@@ -37,7 +36,8 @@ def run_width(env, w, width, shots):
     p.fill("#pp-q", "№1")
     assert not marks(p)
     p.press("#pp-q", "Enter")
-    p.keyboard.press("Tab")
+    is_card = p.evaluate("document.activeElement.matches('[data-card]')")
+    p.keyboard.press("Shift+Tab" if is_card else "Tab")
     assert p.evaluate("document.activeElement.dataset.ppPin") == "1"
     p.keyboard.press("Space")
     pick(p, 2)
@@ -121,6 +121,18 @@ def churn(env, key, shots):
     opened(p,urls,"#pf-refresh")
     assert p.locator("article").count() == 1 and "Реставратор мозаик" in p.inner_text("#pf-stream")
     assert marks(p) != seen
+    seen = marks(p)
+    # A turn while the person drawer is open must not discard its parent.
+    p.locator(".pf-person").first.press("Enter")
+    p.wait_for_selector(".drawer.open #dr-body [data-tab=observe]")
+    change(api,1,job("Осветитель"))
+    refresh(p,api)
+    p.keyboard.press("Escape")
+    p.wait_for_selector(".pf-dialog[open] #pf-refresh")
+    assert "Реставратор мозаик" in p.inner_text("#pf-stream") and seen == marks(p)
+    assert p.evaluate("document.activeElement.dataset.pfPerson") == "1"
+    opened(p,urls,"#pf-refresh")
+    assert "Осветитель" in p.inner_text("#pf-stream")
     other = p.context.new_page()
     other.goto(base+"/#/people")
     other.select_option("#pp-group","Свой")
@@ -194,8 +206,12 @@ def faults(env, shots):
     gap = dict(real,scanned=real["scanned"]-1,missing=1)
     p.route("**"+ROUTE,lambda r: r.fulfill(json=gap),times=1)
     opened(p,urls)
-    assert "Разрыв" in p.inner_text("#pf-cover")
+    assert "Разрыв" in p.inner_text("#pf-cover") and not marks(p)
+    assert "не изменена" in p.inner_text("#pf-notice")
     shot(p,shots,"fixture-gap")
+    leave(p)
+    opened(p,urls)
+    assert len(marks(p)) == 1 and p.locator("[data-pf-seq]").count() == len(real["rows"])
     leave(p)
     # Simulate denied local storage, without altering any real user settings.
     p.evaluate("""()=>{

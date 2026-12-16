@@ -74,29 +74,60 @@ impl Edition<'_> {
                 && (people.len() == 1 || people[0] != people[1])
             {
                 rows.push(Receipt {
-                    seq, t, date: format_time(t), source: ev.kind(), people: people.to_vec(), fact,
+                    seq,
+                    t,
+                    date: format_time(t),
+                    source: ev.kind(),
+                    people: people.to_vec(),
+                    fact,
                 });
             }
         };
         let mut effect = |id: u32, d: &Delta| match d {
-            Delta::SetJob { profession, .. } => add(&[id], Fact::Job { role: profession.clone() }),
+            Delta::SetJob { profession, .. } => add(
+                &[id],
+                Fact::Job {
+                    role: profession.clone(),
+                },
+            ),
             Delta::Employ { business, .. } => add(&[id], Fact::Hired { company: *business }),
             Delta::Quit => add(&[id], Fact::Quit),
             Delta::MoveCity { city, .. } => add(&[id], Fact::Move { city: city.clone() }),
-            Delta::MoveTo { district } => add(&[id], Fact::District { district: district.clone() }),
+            Delta::MoveTo { district } => add(
+                &[id],
+                Fact::District {
+                    district: district.clone(),
+                },
+            ),
             Delta::MoveIntoProperty { .. } => add(&[id], Fact::Home),
-            Delta::Couple { with, status: Marital::Dating } => add(&[id,*with], Fact::Dating),
-            Delta::Couple { with, status: Marital::Married } => add(&[id,*with], Fact::Married),
+            Delta::Couple {
+                with,
+                status: Marital::Dating,
+            } => add(&[id, *with], Fact::Dating),
+            Delta::Couple {
+                with,
+                status: Marital::Married,
+            } => add(&[id, *with], Fact::Married),
             Delta::Uncouple { with } => add(&[id, *with], Fact::Separated),
             Delta::Initiative { record } => {
                 if let Record::Save { card, .. } = record.as_ref()
-                    && card.stage == Stage::Published && card.updated == SimTime(t)
-                    && card.created <= card.updated && card.owner == id
-                    && world.initiatives.items.get(&card.id).is_some_and(|v| v.card.stage == Stage::Published && v.card.updated == card.updated)
+                    && card.stage == Stage::Published
+                    && card.updated == SimTime(t)
+                    && card.created <= card.updated
+                    && card.owner == id
+                    && world.initiatives.items.get(&card.id).is_some_and(|v| {
+                        v.card.stage == Stage::Published && v.card.updated == card.updated
+                    })
                 {
                     let mut team = vec![id];
                     team.extend(card.partner);
-                    add(&team, Fact::Published { project: card.id, title: card.title.clone() });
+                    add(
+                        &team,
+                        Fact::Published {
+                            project: card.id,
+                            title: card.title.clone(),
+                        },
+                    );
                 }
             }
             _ => {}
@@ -105,7 +136,7 @@ impl Edition<'_> {
             Event::ActionResolved { id, actions, .. } => {
                 for action in actions.iter().filter(|a| a.ok) {
                     for (who, d) in &action.effects {
-                        effect(*who,d);
+                        effect(*who, d);
                     }
                 }
                 // Newest sequence first. A contribution alone is NOT completion.
@@ -115,7 +146,8 @@ impl Edition<'_> {
                     if let Primitive::Contribute { project, .. } = &action.primitive
                         && self.finished.insert(*project)
                         && let Some(p) = world.projects.for_member(*id).find(|p| p.id == *project)
-                        && p.status == Status::Finished && p.effort == [120,120]
+                        && p.status == Status::Finished
+                        && p.effort == [120, 120]
                         && p.updated == SimTime(t).date_string()
                         && p.entries.last().is_some_and(|last| last.author == *id)
                     {
@@ -132,8 +164,15 @@ impl Edition<'_> {
                 for &id in targets.iter().filter(|&&i| ids.contains(&i)) {
                     for op in ops {
                         match op {
-                            GodOp::SetJob { profession, .. } => add(&[id], Fact::Job { role: profession.clone() }),
-                            GodOp::MoveCity { city, .. } => add(&[id], Fact::Move { city: city.clone() }),
+                            GodOp::SetJob { profession, .. } => add(
+                                &[id],
+                                Fact::Job {
+                                    role: profession.clone(),
+                                },
+                            ),
+                            GodOp::MoveCity { city, .. } => {
+                                add(&[id], Fact::Move { city: city.clone() })
+                            }
                             GodOp::Kill => add(&[id], Fact::Died),
                             GodOp::Revive => add(&[id], Fact::Revived),
                             _ => {}
@@ -142,11 +181,24 @@ impl Edition<'_> {
                 }
             }
             Event::StatusLost { id, city, .. } => add(&[*id], Fact::Move { city: city.clone() }),
-            Event::WorkMonthly { id, work, finished_quality: Some(_), .. } => {
-                if let Some(piece) = world.residents.get(id)
-                    .and_then(|r| r.works.iter().find(|x| x.id == *work && x.published == Some(SimTime(t))))
-                {
-                    add(&[*id], Fact::Released { work: *work, title: piece.title.clone() });
+            Event::WorkMonthly {
+                id,
+                work,
+                finished_quality: Some(_),
+                ..
+            } => {
+                if let Some(piece) = world.residents.get(id).and_then(|r| {
+                    r.works
+                        .iter()
+                        .find(|x| x.id == *work && x.published == Some(SimTime(t)))
+                }) {
+                    add(
+                        &[*id],
+                        Fact::Released {
+                            work: *work,
+                            title: piece.title.clone(),
+                        },
+                    );
                 }
             }
             Event::Died { id, .. } => add(&[*id], Fact::Died),
@@ -155,7 +207,12 @@ impl Edition<'_> {
     }
 }
 
-fn edition(conn: &Connection, w: &World, q: &Selection, ids: &BTreeSet<u32>) -> anyhow::Result<Value> {
+fn edition(
+    conn: &Connection,
+    w: &World,
+    q: &Selection,
+    ids: &BTreeSet<u32>,
+) -> anyhow::Result<Value> {
     // One read transaction. Inspect continuity across *all* sequence numbers,
     // materialize only the six relevant event kinds. Never infer order from t:
     // an agent's second action can be dated after another agent's later turn.
@@ -165,10 +222,14 @@ fn edition(conn: &Connection, w: &World, q: &Selection, ids: &BTreeSet<u32>) -> 
     let mut stmt = tx.prepare(
         "SELECT seq, t, kind, CASE WHEN kind IN
           ('action_resolved','effects','god','status_lost','work_monthly','died') THEN payload END
-         FROM events WHERE seq > ? ORDER BY seq DESC"
+         FROM events WHERE seq > ? ORDER BY seq DESC",
     )?;
     let mut log = stmt.query([floor])?;
-    let mut out = Edition { ids, rows: vec![], finished: BTreeSet::new() };
+    let mut out = Edition {
+        ids,
+        rows: vec![],
+        finished: BTreeSet::new(),
+    };
     let mut scanned: i64 = 0;
     let mut pending = 0;
     while let Some(row) = log.next()? {
@@ -177,20 +238,23 @@ fn edition(conn: &Connection, w: &World, q: &Selection, ids: &BTreeSet<u32>) -> 
         if t > w.now.0 {
             // Withhold future records; the viewer tracks both seq and time.
             pending += 1;
-            if row.get::<_,String>(2)? == "action_resolved"
-                && let Event::ActionResolved { actions, .. } = serde_json::from_str(&row.get::<_,String>(3)?)?
+            if row.get::<_, String>(2)? == "action_resolved"
+                && let Event::ActionResolved { actions, .. } =
+                    serde_json::from_str(&row.get::<_, String>(3)?)?
             {
                 for a in actions {
-                    if a.ok && let Primitive::Contribute { project,.. } = a.primitive {
+                    if a.ok
+                        && let Primitive::Contribute { project, .. } = a.primitive
+                    {
                         out.finished.insert(project);
                     }
                 }
             }
-        } else if let Some(payload) = row.get::<_,Option<String>>(3)? {
+        } else if let Some(payload) = row.get::<_, Option<String>>(3)? {
             let event: Event = serde_json::from_str(&payload)?;
-            anyhow::ensure!(event.kind() == row.get::<_,String>(2)? && t >= 0);
+            anyhow::ensure!(event.kind() == row.get::<_, String>(2)? && t >= 0);
             let before = out.rows.len();
-            out.take(w,seq,t,&event);
+            out.take(w, seq, t, &event);
             if out.rows.len() > MAX_FACTS {
                 // Cut only BETWEEN log entries. No partial team or operation.
                 anyhow::ensure!(before > 0);
@@ -209,28 +273,47 @@ fn edition(conn: &Connection, w: &World, q: &Selection, ids: &BTreeSet<u32>) -> 
     }))
 }
 
-pub(super) async fn read(State(s): State<AppState>, Json(q): Json<Selection>) -> Result<Json<Value>, ApiError> {
+pub(super) async fn read(
+    State(s): State<AppState>,
+    Json(q): Json<Selection>,
+) -> Result<Json<Value>, ApiError> {
     let ids: BTreeSet<_> = q.ids.iter().copied().collect();
-    if ids.is_empty() || ids.len() > 1000 || ids.len()!=q.ids.len() || ids.contains(&0) {
-        return Err(ApiError(StatusCode::BAD_REQUEST, "Проверьте выбор жителей".into()));
+    if ids.is_empty() || ids.len() > 1000 || ids.len() != q.ids.len() || ids.contains(&0) {
+        return Err(ApiError(
+            StatusCode::BAD_REQUEST,
+            "Проверьте выбор жителей".into(),
+        ));
     }
-    if s.is_running() || q.world_id.trim().is_empty() || s.world_id.as_ref()!=Some(&q.world_id) {
-        return Err(ApiError(StatusCode::CONFLICT, "Сменился мир или идёт ход".into()));
+    if s.is_running() || q.world_id.trim().is_empty() || s.world_id.as_ref() != Some(&q.world_id) {
+        return Err(ApiError(
+            StatusCode::CONFLICT,
+            "Сменился мир или идёт ход".into(),
+        ));
     }
     let db = s.paths.db.clone();
     // Serialise with writes, verify the exact revision, report no internal errors
     // (serde/rusqlite diagnostics might include text from a private record).
-    Ok(Json(s.query(Box::new(move |sim| {
-        let w = &sim.world;
-        if q.now_minutes != w.now.0 || q.digest != format!("{:016x}", w.digest())
-            || ids.iter().any(|id| !w.residents.contains_key(id))
-        {
-            return Err((StatusCode::CONFLICT, "Обновите список жителей".into()));
-        }
-        let result = Connection::open_with_flags(db,OpenFlags::SQLITE_OPEN_READ_ONLY)
-            .map_err(anyhow::Error::from).and_then(|c| edition(&c,w,&q,&ids));
-        result.map_err(|_|(StatusCode::INTERNAL_SERVER_ERROR, "Хроника недоступна. Проверьте журнал или сократите выбор.".into()))
-    })).await?))
+    Ok(Json(
+        s.query(Box::new(move |sim| {
+            let w = &sim.world;
+            if q.now_minutes != w.now.0
+                || q.digest != format!("{:016x}", w.digest())
+                || ids.iter().any(|id| !w.residents.contains_key(id))
+            {
+                return Err((StatusCode::CONFLICT, "Обновите список жителей".into()));
+            }
+            let result = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY)
+                .map_err(anyhow::Error::from)
+                .and_then(|c| edition(&c, w, &q, &ids));
+            result.map_err(|_| {
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Хроника недоступна. Проверьте журнал или сократите выбор.".into(),
+                )
+            })
+        }))
+        .await?,
+    ))
 }
 
 #[cfg(test)]

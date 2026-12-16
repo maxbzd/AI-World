@@ -1,6 +1,6 @@
 // Only this module requests an edition. Opening a dossier is a separate user action.
 import { post } from '../core/api.js';
-import { cityName, distName, profName } from '../core/dict.js';
+import { cityName, distName, profName, PROF } from '../core/dict.js';
 import { bus, R } from '../core/store.js';
 import { route, openResident } from '../core/router.js';
 import { esc, nf, ruDate } from '../core/util.js';
@@ -18,7 +18,7 @@ const time = date => ruDate(date.slice(0,10)) + ' · ' + date.slice(11);
 const CAP = 30;
 function describe(f) {
   switch (f.kind) {
-    case 'job': return f.role ? 'Назначение: ' + profName(f.role) : 'Занятие снято';
+    case 'job': return f.role ? 'Назначение: ' + (Object.hasOwn(PROF,f.role) ? profName(f.role) : f.role) : 'Занятие снято';
     case 'hired': return 'Приём на работу в компанию №' + f.company;
     case 'quit': return 'Уход с работы';
     case 'move': return 'Место жительства: ' + cityName(f.city);
@@ -35,6 +35,26 @@ function describe(f) {
   }
 }
 
+// An inline source card, not a jump to the unfiltered /api/events payload.
+function evidence(f) {
+  if (f.kind === 'job') return f.role ? 'В журнале указано занятие: ' + f.role : 'Назначение снято в явном виде.';
+  if (f.kind === 'hired') return 'В записи о найме указан работодатель №' + f.company + '.';
+  if (f.kind === 'move') return 'В записи о месте жительства указан город ' + cityName(f.city) + '. Поездки и планы не учитываются.';
+  if (f.kind === 'district') return 'В журнале указан район ' + distName(f.district) + '.';
+  if (f.kind === 'draft') return 'Оба участника завершили свою часть черновика №' + f.project + '. Это ещё не публикация.';
+  if (f.kind === 'published') return 'У проекта №' + f.project + ' подтверждена публикация в реестре.';
+  if (f.kind === 'released') return 'Выпуск работы №' + f.work + ' подтверждён в каталоге автора.';
+  return {
+    dating:'В журнале отмечено начало отношений между двумя жителями.',
+    married:'Зарегистрирован брак, а не изменение симпатии.',
+    separated:'Есть явная запись о прекращении отношений.',
+    quit:'Журнал зафиксировал уход с работы, а не поиск вакансии.',
+    home:'В записи о жилье подтверждено заселение.',
+    died:'Сведения о причине и личные записи не показаны.',
+    revived:'Редактор вернул жителя к жизни.',
+  }[f.kind];
+}
+
 function receipt(row, names) {
   const f = row.fact, topic = topics[f.kind];
   const name = id => esc(names.get(id)) + ' · №' + id;
@@ -48,17 +68,16 @@ function receipt(row, names) {
       <div class="pf-people">${people}</div>
       <details><summary>Основание · запись №${row.seq}</summary>
         <p>${sources[row.source]} · ${time(row.date)}<br>
-        ${esc(describe(f))}${f.kind === 'published' ? ' · №' + f.project : ''}<br>
-        ${row.people.map(name).join(' и ')}${f.kind === 'draft' ? '<br>Оба участника закончили свою часть. Это ещё не публикация.' : ''}
+        ${esc(evidence(f))}<br>${row.people.map(name).join(' и ')}
         </p>
       </details>
     </div>
   </article>`;
 }
 
-function coverage(e) {
+function coverage(e, allRows) {
   const lines = [e.rewind ? 'Мир вернулся назад. Предыдущая отметка не применена.' :
-    !e.mark ? 'Первая доступная подборка событий.' :
+    !e.mark ? 'Первое открытие. Показано доступное окно.' : allRows ? 'Включая просмотренные события.' :
       'После открытия ' + time(stamp(e.mark.t)) + ' · запись №' + e.mark.seq + '.'];
   if (e.head > e.floor) lines.push(`Проверено: ${nf(e.scanned)} записей, №${e.floor+1}–${e.head}.`);
   else lines.push('Журнал пуст.');
@@ -75,11 +94,12 @@ export function mountFollow(page) {
   const valid = list => list.world === R.world.value?.world_id &&
     (!list.label || currentList(list,shelf(list.world).lists));
   function close() {
+    const active = dialog?.open;
     ticket++;
     reading = edition = returning = null;
     dialog?.close();
     if (dialog) dialog.innerHTML = '';
-    button?.focus({preventScroll:true});
+    if (active) button?.focus({preventScroll:true});
   }
 
   function attach(group) {
@@ -93,7 +113,7 @@ export function mountFollow(page) {
     button.setAttribute('aria-haspopup','dialog');
     button.onclick = () => { if (wanted) open(wanted); };
     group.after(button);
-    page.host.querySelector('#pp-about').append(' Для хроники отметьте жителей или выберите подборку.');
+    page.host.querySelector('#pp-about').insertAdjacentHTML('beforeend','<span id="pf-help"></span>');
     dialog = document.createElement('dialog');
     dialog.className = 'pf-dialog';
     dialog.setAttribute('aria-labelledby','pf-title');
@@ -113,6 +133,10 @@ export function mountFollow(page) {
       picked.size ? 'Отмеченные жители' : 'Результат поиска';
     button.disabled = !count || count > 1000;
     button.title = reason;
+    const about = page.host.querySelector('#pf-help');
+    if (about) about.textContent = picked.size && group ? ' В хронику войдут отмеченные жители. Чтобы читать всю подборку, снимите выбор.' :
+      group ? ' Хроника охватывает всю подборку независимо от фильтров.' :
+      ' Для хроники отметьте жителей, найдите одного человека или выберите подборку.';
     button.innerHTML = icon('clock') + 'Пока меня не было' + (count ? ' · ' + nf(count) : '');
     button.setAttribute('aria-label', 'Пока меня не было. ' + reason);
     if (!reading) return;
@@ -149,7 +173,7 @@ export function mountFollow(page) {
         <h2 id="pf-title">Пока меня не было</h2></div>
         <button class="btn icon" id="pf-close" aria-label="Закрыть хронику">${icon('close')}</button>
       </header>
-      <div id="pf-sub">${esc(caption)} · ${nf(ids.length)} из ${nf(list.ids.length)} · ${time(stamp(w.now_minutes))}</div>
+      <div id="pf-sub">${esc(caption)} · ${ids.length === list.ids.length ? (ids.length === 1 ? 'Один житель' : 'В подборке: ' + nf(ids.length)) : nf(ids.length) + ' из ' + nf(list.ids.length)} · ${time(stamp(w.now_minutes))}</div>
       <div class="pf-alert"><span id="pf-notice" role="status">Читаю журнал…</span>
         <button class="btn sm" id="pf-refresh" hidden>${icon('refresh')} Обновить</button></div>
       <div id="pf-report"></div>`;
@@ -168,7 +192,7 @@ export function mountFollow(page) {
       edition = e; who = names;
       allRows = !e.mark; topic = ''; count = CAP;
       notice = mark.error;
-      $('#pf-report').innerHTML = `<div id="pf-cover" class="${e.floor || e.missing || e.rewind ? 'pf-limited' : ''}">${esc(coverage(e))}</div>
+      $('#pf-report').innerHTML = `<div id="pf-cover" class="${e.floor || e.missing || e.rewind ? 'pf-limited' : ''}"></div>
         <div id="pf-filter"></div><div id="pf-stream" tabindex="0" aria-label="События жителей"></div>`;
       $('#pf-notice').textContent = notice;
       render();
@@ -192,6 +216,7 @@ export function mountFollow(page) {
     const filtered = topic ? rows.filter(r => topics[r.fact.kind] === topic) : rows;
     const stream = $('#pf-stream');
     if (!more) {
+      $('#pf-cover').textContent = coverage(edition,allRows);
       const chip = (name,num) => `<button data-pf-topic="${name}" aria-pressed="${name === topic}">${name || 'Все'} · ${num}</button>`;
       $('#pf-filter').innerHTML = chip('',rows.length) + Object.keys(signs).map(name => {
         const num = rows.filter(r => topics[r.fact.kind] === name).length;
@@ -217,7 +242,19 @@ export function mountFollow(page) {
     const b = e.target.closest('button');
     if (e.target === dialog || b?.id === 'pf-close') return close();
     if (!b || !reading) return;
-    if (b.id === 'pf-refresh') return open(reading);
+    if (b.id === 'pf-refresh') {
+      if (edition) return open(reading);
+      const n = ticket, previous = reading;
+      b.disabled = true;
+      R.world.load().then(w => {
+        if (ticket !== n || !dialog.open) return;
+        b.disabled = false;
+        if (w && valid(previous)) open(previous);
+        else if (!w) warning('Мир недоступен. Отметка не изменена.');
+        else close();
+      });
+      return;
+    }
     if (b.id === 'pf-history' || b.hasAttribute('data-pf-topic')) {
       if (b.id === 'pf-history') allRows = !allRows;
       topic = b.dataset.pfTopic || '';

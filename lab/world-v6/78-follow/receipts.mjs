@@ -60,9 +60,9 @@ test('only explicit open writes a small cursor; stale tab cannot roll it back', 
   });
   const m = bookmark('k',storage), old = bookmark('k',storage);
   assert.equal(data.size,0);
-  assert.equal(m.opened(projection({})), '');
-  assert.deepEqual(JSON.parse(data.get('k')),{seq:65,t:10080});
-  assert.match(old.opened({...feed,head:3}),/вкладке/);
+  assert.equal(m.opened(projection({scanned:5,missing:0})), '');
+  assert.deepEqual(JSON.parse(data.get('k')),{seq:65,t:10080,digest:q.digest});
+  assert.match(old.opened({...feed,head:3,missing:0}),/вкладке/);
   assert.equal(bookmark('k',storage).previous.seq,65);
   assert.equal(bookmark('other',storage).previous,null);
 });
@@ -73,5 +73,16 @@ test('corrupt, unavailable and read-only storage are reported, not silently over
     assert(m.error && m.opened(feed));
   }
   assert.match(bookmark('k',()=>{throw Error()}).opened(feed),/недоступна/);
-  assert.match(bookmark('k',()=>({getItem:()=>null,setItem(){}})).opened(feed),/сохранить/);
+  assert.match(bookmark('k',()=>({getItem:()=>null,setItem(){}})).opened({...feed,missing:0}),/сохранить/);
+});
+
+test('a recovered hole or replaced revision at the same time must not be hidden by a cursor', () => {
+  const initial = JSON.stringify({seq:61,t:100,digest:'start'});
+  const m = bookmark('k',()=>({getItem:()=>initial, setItem:()=>assert.fail()}));
+  assert.match(m.opened(feed), /разрыва/);
+  assert.equal(projection({scanned:5,missing:0},m.previous).fresh.length,1);
+  assert.equal(projection({},{seq:65,t:10080,digest:'other'}).rewind,true);
+  assert.equal(projection({},{seq:65,t:10080,digest:q.digest}).fresh.length,0);
+  assert.throws(() => projection({pending:4}));
+  assert.throws(() => projection({rows:[line,{...line,t:10001,date:stamp(10001)}]}));
 });

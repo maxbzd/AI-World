@@ -12,7 +12,6 @@ import sqlite3
 import subprocess
 import tempfile
 import time
-from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from playwright.sync_api import sync_playwright
@@ -222,7 +221,7 @@ def measure(api, home, old, w, result):
         observed[r["seq"], r["t"], r["fact"]["kind"], tuple(r["people"]), subject(r["fact"]), r["source"]] += 1
     assert observed == wanted, (list((observed-wanted).items())[:3], list((wanted-observed).items())[:3])
     news = api("/api/news?limit=300&min=1")["items"]
-    eligible = {"move": "home", "love": "pair", "culture": "project", "death": "life"}
+    eligible = {"move": "home", "legal": "home", "love": "pair", "culture": "project", "death": "life"}
     traces = {(int(i["id"].split("-")[0]), eligible[i["kind"]], tuple(i["people"]))
               for i in news if i["kind"] in eligible}
     same_source = sum((s, TOPICS[k], ppl) in traces for s, _, k, ppl, _, _ in history)
@@ -231,7 +230,8 @@ def measure(api, home, old, w, result):
                if p["id"] in owners and p["id"] in before)
     hashed = json.dumps(sorted(history, key=str), separators=(",", ":")).encode()
     return dict(head=head, floor=floor, captured=observed.total(), overall=len(history),
-                missed_earlier=len(history)-observed.total(), unsupported=0,
+                missed_earlier=len(history)-observed.total(), false_positives=(observed-wanted).total(),
+                missing_inside=(wanted-observed).total(),
                 news_same_seq_and_people=same_source, changed_endpoints=diff,
                 kinds=dict(sorted(Counter(r[2] for r in history if r[0] > floor).items())),
                 trace_sha256=sha256(hashed).hexdigest(), events_hash=w["digest"])
@@ -241,16 +241,20 @@ def audit(env, n, seed, days, shots=None):
     browser, base, api, home = env
     old = create(api, n, seed)
     key = old["world_id"]
+    p, errors, urls = page(browser, base, 1440)
+    label = f"Стартовый состав · {seed}"
+    save(p, label)
+    p.goto("about:blank")
     api("/api/run", {"days": days})
     w = api("/api/world")
-    p, errors, urls = page(browser, base, 1440)
-    save(p, f"Стартовый состав · {seed}")
+    p.goto(base+"/#/people")
+    p.select_option("#pp-group",label)
     assert not marks(p)
     data, elapsed, calls = opened(p, urls)
-    assert len(data["ids"]) == len(w["residents"]) and len(marks(p)) == 1
+    assert set(data["ids"]) == {r["id"] for r in old["residents"]} and len(marks(p)) == 1
     stats = measure(api, home, old, w, data)
     stats.update(seed=seed, initial=n, days=days, actual=len(data["ids"]),
-                 elapsed_ms=elapsed, requests=calls, size_bytes=len(json.dumps(data,ensure_ascii=False).encode()))
+                 elapsed_ms=elapsed, requests=calls, compact_json_bytes=len(json.dumps(data,ensure_ascii=False,separators=(',',':')).encode()))
     assert not errors and not any("/api/resident/" in r for r in urls), (errors,urls[-10:])
     if shots and n == 1000:
         shot(p,shots,"thousand")
@@ -274,6 +278,33 @@ def audit(env, n, seed, days, shots=None):
     return stats
 
 
+def pause(env, shots):
+    browser, base, api, home = env
+    old = create(api, 150, 78301)
+    key = old["world_id"]
+    p, errors, urls = page(browser,base,768)
+    save(p,"Улица")
+    before,_,_ = opened(p,urls)
+    seen=marks(p)
+    assert not before["rows"]
+    # Avoid transmitting unrelated live WS boot records for a very long turn.
+    p.goto("about:blank")
+    api("/api/run",{"days":270})
+    api(f"/app/api/worlds/{key}/open",{})
+    w=api("/api/world")
+    p.goto(base+"/#/people")
+    p.select_option("#pp-group","Улица")
+    assert marks(p) == seen
+    data,ms,calls = opened(p,urls)
+    assert data["floor"] > before["head"]
+    assert "Только последнее окно" in p.inner_text("#pf-cover") and marks(p)!=seen
+    stats = measure(api,home,old,w,data)
+    shot(p,shots,"after-pause")
+    assert not errors and not any("/api/resident/" in x for x in urls)
+    print("270 days after first open",ms,calls,json.dumps(stats,ensure_ascii=False,sort_keys=True),flush=True)
+    p.close()
+
+
 def baseline(env, shots):
     browser, base, api, _ = env
     create(api,32,78001)
@@ -293,12 +324,14 @@ def baseline(env, shots):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("exe")
-    parser.add_argument("series",choices=["baseline","pilot","main","owner","browser"])
+    parser.add_argument("series",choices=["baseline","pilot","main","owner","browser","pause"])
     parser.add_argument("--shots",type=Path)
     args=parser.parse_args()
     with desktop(args.exe) as env:
         if args.series == "baseline":
             baseline(env,args.shots)
+        elif args.series == "pause":
+            pause(env,args.shots)
         elif args.series == "browser":
             from journeys import verify
             verify(env,args.shots)

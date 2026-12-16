@@ -28,7 +28,7 @@ export function bookmark(key, storage = () => localStorage) {
     raw = storage().getItem(key);
     if (raw !== null) {
       const data = JSON.parse(raw);
-      if (!int(data?.seq) || !int(data.t)) throw Error();
+      if (!int(data?.seq) || !int(data.t) || (data.digest !== undefined && !word(data.digest))) throw Error();
       previous = data;
     }
   } catch { error = 'Отметка недоступна. Показано всё доступное окно.'; }
@@ -36,10 +36,11 @@ export function bookmark(key, storage = () => localStorage) {
     previous, error,
     opened(edition) {
       if (error) return error;
+      if (edition.missing) return 'Из-за разрыва отметка не изменена. При повторном открытии события могут повториться.';
       try {
         const db = storage();
         if (db.getItem(key) !== raw) return 'Отметка изменилась в другой вкладке. Откройте хронику заново.';
-        const next = JSON.stringify({ seq:edition.head, t:edition.now_minutes });
+        const next = JSON.stringify({ seq:edition.head, t:edition.now_minutes, digest:edition.digest });
         db.setItem(key, next);
         if (db.getItem(key) !== next) throw Error();
         return '';
@@ -89,17 +90,23 @@ export function editionFor(w, query, data, previous) {
       !word(w.world_id) || !word(w.digest) || !memberIds(query.ids) ||
       ![data.head,data.floor,data.missing,data.pending,data.scanned,data.now_minutes].every(int) ||
       data.head-data.floor !== data.scanned+data.missing || data.pending>data.scanned ||
+      data.scanned+data.missing>24000 ||
       !Array.isArray(data.rows) || data.rows.length>2048) throw Error('revision');
   const selected = new Set(query.ids);
   const rows = data.rows;
+  const events = new Map();
   for (const row of rows) {
     if (!positive(row?.seq) || row.seq <= data.floor || row.seq > data.head ||
         !int(row.t) || row.t > w.now_minutes || !memberIds(row.people) ||
         !row.people.some(id => selected.has(id)) || !row.people.every(id => w._by.has(id)) ||
         !Object.hasOwn(sources, row.source) || !validFact(row.fact, row.people.length) ||
         !allowed[row.source].includes(row.fact.kind) || row.date !== stamp(row.t)) throw Error('receipt');
+    if (events.has(row.seq) && events.get(row.seq) !== row.t) throw Error('inconsistent time');
+    events.set(row.seq,row.t);
   }
-  const rewind = previous && (previous.seq > data.head || previous.t > data.now_minutes);
+  if (events.size > data.scanned-data.pending) throw Error('coverage');
+  const rewind = previous && (previous.seq > data.head || previous.t > data.now_minutes ||
+    (previous.seq === data.head && previous.t === data.now_minutes && !!previous.digest && previous.digest !== data.digest));
   const mark = rewind ? null : previous;
   // Action clocks can run ahead of the journal head. When the world catches
   // up, newly due facts can have sequence numbers BELOW the previous cursor.
