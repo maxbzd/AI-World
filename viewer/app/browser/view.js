@@ -1,6 +1,7 @@
 import {esc} from '../core/util.js';
 import {icon} from '../ui/icons.js';
 import {profiles, current, page, card, key, same, mentions, topic} from './model.js';
+import {formLabel} from './form-links.js';
 
 const act = (name,text,attrs='') =>
   `<button type="button" class="btn" data-b101="${name}" ${attrs}>${text}</button>`;
@@ -60,6 +61,10 @@ function published(doc,ref) {
     <div class="b101-line b101-edition-info"><b>Публичный выпуск ${doc.version}</b>
       <small>Сайт №${doc.site} · Страница №${doc.id}</small></div>
     <small>Адрес мира · ${esc(ref.address)}${ref.source ? ' · из поста №'+ref.source.id : ''}</small>
+    ${doc.forms?.length ? `<section class="b101-forms" aria-label="Формы выпуска">
+      <h2>Формы выпуска</h2><div class="b101-line">${doc.forms.map((form,i)=>
+        act('form',esc(formLabel(form)),'data-index="'+i+'"')).join('')}</div>
+      <small>Откроется карточка формы. Просмотр ничего не отправляет.</small></section>` : ''}
     <div class="b101-edition-content">${doc.blocks.map(editionBlock).join('')}</div>
   </article>`;
 }

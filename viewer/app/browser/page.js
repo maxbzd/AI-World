@@ -4,6 +4,7 @@ import {consume} from './entry.js';
 import {validScope, profiles, page, card, project, checkResolution, navigate,
   change, source, restore, fresh, input, address, same} from './model.js';
 import {editionPath, edition} from './edition.js';
+import {linkedForms, formPath, exactForm} from './form-links.js';
 import {blocking, render} from './view.js';
 
 const sheet = document.createElement('link');
@@ -105,7 +106,7 @@ export default function mount(host) {
     view.scrollTop = pane ? 0 : page(s).y;
   }
 
-  async function read(path,signal,query,publication=false) {
+  async function read(path,signal,query,optional=false) {
     const init = {signal,redirect:'error',cache:'no-store',mode:'same-origin',
       headers:{'x-aiworld-world':scope}};
     if (query) {
@@ -115,7 +116,7 @@ export default function mount(host) {
     }
     const response = await fetch(path,init);
     if (!response.ok) {
-      if (publication && [403,404,409,410].includes(response.status)) return null;
+      if (optional && [403,404,409,410].includes(response.status)) return null;
       if (response.status===409) throw Error('scope');
       throw Error('load');
     }
@@ -159,7 +160,7 @@ export default function mount(host) {
       let data = project(raw,scope);
       if (Number(data.seed)!==initial.seed || data.minute < initial.now_minutes ||
           (current && (current.data.seed!==data.seed || current.data.minute>data.minute))) throw Error('scope');
-      let checked, publishedDoc;
+      let checked, publishedDoc, verifiedForm;
       if (query) {
         checked = checkResolution(query,raw.resolution,data);
         const dest = checked.ref?.destination;
@@ -170,8 +171,21 @@ export default function mount(host) {
           const candidate = edition(published,dest,data.minute);
           if (!candidate) checked = {error:'Страница недоступна.'};
           else {
-            // The lease, publication or source may have changed while the
-            // separate public API was reading it. Never retry as a lookup.
+            const clicked = intent.openForm;
+            if (clicked && same(clicked.link,checked.ref)) {
+              const pointer = linkedForms(raw.linked_forms,dest,published)
+                .find(item => same(item,clicked.pointer));
+              const url = pointer && formPath(pointer,true);
+              if (url) {
+                try {
+                  const reply = await read(url,signal,null,true);
+                  if (exactForm(reply,pointer,published)) verifiedForm = {pointer,minute:reply.minute};
+                } catch { /* No verified form; the page itself may still be public. */ }
+                if (!valid()) return;
+              }
+            }
+            // The lease, edition or form may have changed during the public
+            // reads. Never retry as a lookup or navigate via a new pointer.
             const follow = {op:'follow',link:checked.ref};
             const latest = await read('/api/browser',signal,follow);
             if (!valid()) return;
@@ -179,7 +193,7 @@ export default function mount(host) {
             if (snapshot.seed !== data.seed || snapshot.minute < published.minute) throw Error('scope');
             checked = checkResolution(follow,latest.resolution,snapshot);
             data = snapshot;
-            if (checked.ref) publishedDoc = candidate;
+            if (checked.ref) publishedDoc = {...candidate, forms:linkedForms(latest.linked_forms,dest,published)};
           }
         }
       }
@@ -210,6 +224,17 @@ export default function mount(host) {
       const doc = typeof activeRef === 'string' ? card(activeRef,data) :
         same(checked?.ref, activeRef) ? (activeRef.destination.kind === 'page' ? publishedDoc :
           card('/post/'+activeRef.destination.id,data)) : null;
+      if (intent.openForm) {
+        const {link,pointer} = intent.openForm;
+        const url = verifiedForm && same(verifiedForm.pointer,pointer) && verifiedForm.minute <= data.minute &&
+          same(activeRef,link) && doc?.forms?.some(item => same(item,pointer)) &&
+          !document.hidden && route.r == null && route.c == null && formPath(pointer);
+        if (url) return location.assign(url);
+        if (doc?.kind === 'page') {
+          doc.forms = doc.forms.filter(item => !same(item,pointer));
+          notice='Форма изменилась или недоступна. Откройте выпуск снова.';
+        }
+      }
       if (action==='remove' || action==='clear' || (action==='star' && doc))
         notice=change(s,action,index) || notice;
       const items = pane==='results' ? matches : pane==='history' ? s.history : s.saved;
@@ -263,6 +288,12 @@ export default function mount(host) {
     if (action === 'resume') return run();
     if (action === 'retry') return run(last);
     const tab = e.ctrlKey || e.metaKey;
+    if (action === 'form') {
+      const pointer = current?.doc?.forms?.[index];
+      if (pointer && route.r == null && route.c == null)
+        run({openForm:{link:page(current.s).ref,pointer}});
+      return;
+    }
     if (action === 'home') return run({ref:'/'});
     if (action === 'link' || action === 'aside') return run({ref,tab:tab || action==='aside'});
     if (action === 'mention' || action === 'mention-tab') {

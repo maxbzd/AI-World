@@ -81,3 +81,9 @@
   border-radius:14px; background:var(--bg-inset) }
 .b101-edition-content figcaption { color:var(--text-2); padding-top:4px; font-size:13px }
 .b101-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px }
+
+.b101-forms { margin-block:16px 0; max-width:780px; padding:13px 14px;
+  border:1px solid var(--line); border-radius:14px; background:var(--bg-inset) }
+.b101-forms h2 { margin:0 0 8px; font-size:16px }
+.b101-forms small { display:block; margin-top:7px }
+.b101-forms .btn { color:var(--accent-hi); border-color:var(--accent-line); background:var(--accent-soft) }
