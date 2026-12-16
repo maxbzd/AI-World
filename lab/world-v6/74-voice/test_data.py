@@ -20,6 +20,16 @@ class Data(unittest.TestCase):
         self.assertEqual((36, 116, [0,18], [0,10]),
                          (report['complete'],report['facts'],report['by_tag']['neg'],report['by_tag']['fix']))
 
+    def test_last_value_is_not_the_last_tag(self):
+        # #35: name, first amount, correction, final amount, currency.
+        items = self.check(self.rows)['synthetic','A']
+        items[35]['missed'] = '00001'
+        items[35]['digits_missed'] = '00010'
+        self.assertEqual(summary(items, self.cases)['repairs'],
+                         dict(n=10, lost_first=0, lost_marker=0, lost_final=0, complete=10))
+        self.assertEqual(summary(items, self.cases, 'digits_')['repairs'],
+                         dict(n=10, lost_first=0, lost_marker=0, lost_final=1, complete=9))
+
     def test_pairs(self):
         for rows in (self.rows[1:], self.rows + self.rows[-1:]):
             with self.assertRaises(ValueError):

@@ -84,15 +84,30 @@ def summary(items, cases, prefix=''):
         return [round(statistics.median(times) / 1000, 3),
                 round(times[math.ceil(len(times) * .95) - 1] / 1000, 3)]
     total, lost = Counter(), Counter()
+    repairs = dict(n=0, lost_first=0, lost_marker=0, lost_final=0, complete=0)
     for i, r in items.items():
-        for kind, bit in zip(cases[i][2], r[prefix + 'missed']):
+        tags, bits = cases[i][2], r[prefix + 'missed']
+        # In both frozen lists every self-repair is old;fix;last.
+        # Last may be a name, a time, an age or an amount. Count it once;
+        # an accompanying currency or name is not part of this triple.
+        if 'fix' in tags or 'old' in tags:
+            require(tags.count('fix') == tags.count('old') == 1, 'malformed repair')
+            m = tags.index('fix')
+            require(0 < m < len(tags)-1 and tags[m-1] == 'old' and
+                    tags[m+1] in ('name', 'time', 'age', 'amount'), 'missing final value')
+            repairs['n'] += 1
+            repairs['lost_first'] += int(bits[m-1])
+            repairs['lost_marker'] += int(bits[m])
+            repairs['lost_final'] += int(bits[m+1])
+            repairs['complete'] += bits[m-1:m+2] == '000'
+        for kind, bit in zip(tags, bits):
             total[kind] += 1
             lost[kind] += int(bit)
     return dict(n=len(items), errors=sum(r[prefix+'errors'] for r in items.values()),
                 words=sum(cases[i][1] for i in items),
                 lost=sum(lost.values()), facts=sum(total.values()),
                 complete=sum('1' not in r[prefix+'missed'] for r in items.values()),
-                by_tag={k: [lost[k], total[k]] for k in sorted(total)},
+                repairs=repairs, by_tag={k: [lost[k], total[k]] for k in sorted(total)},
                 seconds=round(sum(r['samples'] for r in items.values()) / 16000, 2),
                 blocked=sum(r['blocked'] for r in items.values()),
                 cold=latency('total'), asr=latency('asr'), peak=max(r['rss'] for r in items.values()),
