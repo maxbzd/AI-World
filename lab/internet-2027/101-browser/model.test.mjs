@@ -105,3 +105,11 @@ test('untrusted storage cannot supply a foreign Link, extra payload or malformed
     JSON.stringify({...s,history:['https://x']}),JSON.stringify({...s,saved:[{...pin,world_id:'other'}]})])
     assert.throws(()=>restore(x,world));
 });
+test('no phantom home after closing everything, restarting, and reopening in reverse order', ()=>{
+  const s=fresh();
+  navigate(s,'/post/1');navigate(s,'/person/2',true);navigate(s,'/post/2',true);
+  for (let i=2;i>=0;i--) change(s,'close',i);
+  const next=restore(JSON.stringify(s),world);
+  for (let i=0;i<3;i++) change(next,'reopen');
+  assert.deepEqual(next.tabs.map(tab=>tab.steps[tab.at].ref),['/post/1','/person/2','/post/2']);
+});

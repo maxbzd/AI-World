@@ -51,6 +51,10 @@
 .b101-list li { margin-block:7px }
 .b101-list .btn[data-b101=visit] { flex:1; text-align:left; justify-content:space-between; flex-wrap:wrap }
 @media(max-width:540px) {
+  .b101-tabs { flex-wrap:wrap; max-height:144px }
+  .b101-tabs>span { max-width:100% }
+  .b101-rail { align-items:flex-start }
+  .b101 button[data-b101=new] { margin-top:4px }
   .b101 .btn { padding-inline:9px; min-height:40px }
   .b101 .b101-actions { display:grid; grid-template-columns:1fr 1fr; gap:3px }
   .b101 .b101-actions .btn { padding-inline:3px; font-size:13px }

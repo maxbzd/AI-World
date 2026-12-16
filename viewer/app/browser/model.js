@@ -174,7 +174,11 @@ export function change(s,action,index) {
   }
   if (action === 'reopen' && s.closed.length) {
     if (s.tabs.length >= maxTabs) return 'Достигнут предел вкладок: 12.';
-    s.active = s.tabs.push(s.closed.shift())-1;
+    const previous=s.closed.shift();
+    // A final close leaves one empty home so the user can still navigate.
+    // Do not let that placeholder become a fourth tab when restoring three.
+    if (s.tabs.length===1 && t.steps.length===1 && page(s).ref==='/') s.tabs[0]=previous;
+    else s.active = s.tabs.push(previous)-1;
   }
   if (action === 'star') {
     const ref = page(s).ref, at = s.saved.findIndex(x => same(x,ref));

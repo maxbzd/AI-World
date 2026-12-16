@@ -9,7 +9,7 @@ const sheet = document.createElement('link');
 sheet.rel = 'stylesheet';
 sheet.href = new URL('./browser.css', import.meta.url).href;
 document.head.append(sheet);
-const storageWarning = 'Только в этом окне: локальное сохранение недоступно. Проверьте настройки браузера.';
+const storageWarning = 'До выхода из раздела: локальное сохранение недоступно. Проверьте настройки браузера.';
 
 function storage(key) {
   let raw;
@@ -53,6 +53,9 @@ export default function mount(host) {
   host.append(root);
   let request, current, last, launched = consume(), scope = launched?.world || R.world.value?.world_id;
   let alive = true, locked = false;
+  // If storage is disabled, keep reference-only desks for this mounted
+  // section; switching profiles must not silently discard an unsaved tab.
+  const volatile = new Map();
   const active = () => alive && !locked && route.page === 'browser';
   const controller = new AbortController(), options = {signal:controller.signal};
   const field = type => root.querySelector('[data-b101="'+type+'"]');
@@ -68,6 +71,7 @@ export default function mount(host) {
     locked = true;
     request?.abort();
     current = last = launched = null;
+    volatile.clear();
     block('Мир изменился','Откройте текущий мир заново. Старые вкладки относятся к другому сохранению.','reload');
   }
   function remember() {
@@ -77,6 +81,7 @@ export default function mount(host) {
       const focused = document.activeElement;
       if (root.contains(focused) && focused.dataset.b101==='link') frame.focus=focused.dataset.ref;
       save(current);
+      if (current.warning) volatile.set(current.profile,{s:current.s,warning:current.warning});
     }
   }
   function draw(action) {
@@ -84,7 +89,11 @@ export default function mount(host) {
     root.innerHTML = render(current);
     root.dataset.screen = pane || doc?.kind || 'unavailable';
     const tab = root.querySelector('[aria-selected="true"]');
-    if (tab) tab.parentNode.parentNode.scrollLeft = tab.parentNode.offsetLeft;
+    if (tab) {
+      const chip = tab.parentNode, rail = chip.parentNode;
+      rail.scrollLeft = chip.offsetLeft;
+      rail.scrollTop = chip.offsetTop;
+    }
     const prior = ['back','forward','reopen'].includes(action) &&
       [...root.querySelectorAll('[data-b101=link]')].find(el => el.dataset.ref===page(s).focus);
     const target = pane ? field('filter') || field('dismiss') : prior ? prior :
@@ -134,6 +143,8 @@ export default function mount(host) {
       let row = current && intent.profile === undefined ? {...current,s:structuredClone(current.s)} :
         load(prefix,scope,intent.profile ?? launched?.profile);
       if (row.prefix !== prefix) throw Error('scope');
+      if (intent.profile !== undefined && volatile.has(row.profile))
+        Object.assign(row,structuredClone(volatile.get(row.profile)));
       const {s} = row;
       let {ref,query,action,index,pane} = intent;
       let notice = intent.notice || '', matches;
@@ -300,6 +311,6 @@ export default function mount(host) {
     alive=false;
     request?.abort();
     clearInterval(poll);controller.abort();offWorld();offRoute();
-    current=last=launched=null;
+    current=last=launched=null;volatile.clear();
   }};
 }
