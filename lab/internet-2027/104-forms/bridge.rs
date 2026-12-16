@@ -81,7 +81,7 @@ impl p::Source for Live<'_> {
                     return None;
                 }
             }
-            forms::Service::Order if prices != [self.terms.unit_minor] => return None,
+            forms::Service::Order {} if prices != [self.terms.unit_minor] => return None,
             _ => {}
         }
         Some(p::Entry {
