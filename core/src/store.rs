@@ -66,6 +66,12 @@ impl Store {
         Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
     }
 
+    /// Registry writes require their own commit, never a nested scheduler transaction.
+    pub(crate) fn registry_connection(&self) -> Result<&Connection> {
+        if self.in_tx.get() || !self.conn.is_autocommit() { bail!("world transaction in progress"); }
+        Ok(&self.conn)
+    }
+
     pub fn begin(&self) -> Result<()> {
         if !self.in_tx.get() {
             self.conn.execute_batch("BEGIN")?;

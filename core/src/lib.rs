@@ -38,6 +38,7 @@ pub mod pack;
 pub mod pricing;
 pub mod projects;
 mod recall;
+pub mod registry;
 pub mod replay;
 pub mod rng;
 pub mod sim;
