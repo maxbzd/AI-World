@@ -396,12 +396,16 @@ fn an_instalment_is_not_full_payment_and_receipts_cannot_swap_recipients() -> Re
     }
     let first = book(&c, &s)?;
     assert_eq!(first.fee_paid, FIRST);
+    assert_eq!(first.remaining_fee, FEE - FIRST);
     assert!(!first.ledger.has("fee"));
     p.tick(&mut s, &g)?;
     p.tick(&mut s, &g)?;
     let all = book(&c, &s)?;
     assert!(all.ledger.full(&g));
-    assert_eq!((all.fee_paid, all.ledger.fee_count), (FEE, 2));
+    assert_eq!(
+        (all.fee_paid, all.ledger.fee_count, all.remaining_fee),
+        (FEE, 2, 0)
+    );
     let log = s.store.load_events()?;
     let ix = all.ledger.proof["fee"] - 1;
     for corrupt in 0..4 {
@@ -419,5 +423,90 @@ fn an_instalment_is_not_full_payment_and_receipts_cannot_swap_recipients() -> Re
         }
         assert!(account::read(&c, &g, &bad, &s.world).is_err());
     }
+    Ok(())
+}
+
+// Review 1: a damaged pending row can describe a different valid transfer.
+// A failed audit AFTER commit is too late.
+#[test]
+fn a_changed_pending_recipient_cannot_move_cash() -> Result<()> {
+    let c = split();
+    let dir = Scratch::new()?;
+    let path = dir.0.join("pending.db");
+    let (mut s, mut p) = open(&c, &path)?;
+    let g = Goal::read(&c.text);
+    p.tick(&mut s, &g)?;
+    p.tick(&mut s, &g)?;
+    p.issue(&mut s, &g)?;
+    let intact = s.store.meta_get("lab70")?.unwrap();
+    let before = s.store.load_events()?;
+    let Some(P::Transfer { to, .. }) = &mut p.pending.as_mut().unwrap().choice else {
+        panic!("expected fee")
+    };
+    assert_ne!(*to, 4);
+    *to = 4;
+    s.store.meta_set("lab70", &serde_json::to_string(&p)?)?;
+    let mut s = engine::reopen(s, &path)?;
+    assert!(Progress::resume(&mut s, &c, Mode::D).is_err());
+    assert_eq!(
+        before.len(),
+        s.store.load_events()?.len(),
+        "must reject BEFORE R6 commits"
+    );
+    assert_eq!(before, s.store.load_events()?);
+    s.store.meta_set("lab70", &intact)?;
+    let p = Progress::resume(&mut s, &c, Mode::D)?;
+    assert_eq!(book(&c, &s)?.fee_paid, FIRST);
+    assert_eq!(run::finish(s, &path, p, &g)?.completion, "full");
+    Ok(())
+}
+
+// Deliberately insert a rejected peer retry in a detached journal projection.
+// This is not a newly simulated response or a real world mutation.
+#[test]
+fn denied_peer_step_is_an_attempt_but_not_a_contribution() -> Result<()> {
+    let c = cfg(RIVER, 55101);
+    let dir = Scratch::new()?;
+    let (mut s, mut p) = open(&c, &dir.0.join("peer.db"))?;
+    let g = Goal::read(&c.text);
+    p.tick(&mut s, &g)?;
+    p.tick(&mut s, &g)?;
+    let baseline = book(&c, &s)?;
+    let mut log = s.store.load_events()?;
+    let (i, at, refused) = log
+        .iter()
+        .enumerate()
+        .find_map(|(i, (at, ev))| {
+            let Event::ActionResolved {
+                id,
+                intent,
+                actions,
+            } = ev
+            else {
+                return None;
+            };
+            if *id == 1 || !matches!(actions.first()?.primitive, P::ProjectReply { .. }) {
+                return None;
+            }
+            let failed = aiworld_core::model::ResolvedAction::new(actions[0].primitive.clone());
+            Some((
+                i,
+                *at,
+                Event::ActionResolved {
+                    id: *id,
+                    intent: intent.clone(),
+                    actions: vec![failed],
+                },
+            ))
+        })
+        .unwrap();
+    log.insert(i, (at, refused));
+    let observed = account::read(&c, &g, &log, &s.world)?;
+    assert_eq!(observed.minutes, baseline.minutes);
+    assert_eq!(
+        observed.ledger.proof.keys().collect::<Vec<_>>(),
+        baseline.ledger.proof.keys().collect::<Vec<_>>()
+    );
+    assert_eq!(observed.peer_commands, baseline.peer_commands + 1);
     Ok(())
 }

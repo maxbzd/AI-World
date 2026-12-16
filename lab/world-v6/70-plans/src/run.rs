@@ -154,6 +154,21 @@ impl Progress {
         let t = slot(s.world.start, row.week);
         ensure!(row.week == self.trace.len() as i64 + 1 && row.at == t.0 && row.week <= WEEKS);
         if s.world.now == t.plus_minutes(-1) {
+            // The insertion fence cannot detect a damaged pending row if
+            // both its amount and command changed in storage. Re-authorize
+            // against actual receipts, never against that row itself.
+            let before = account::read(&self.cfg, g, &s.store.load_events()?, &s.world)?;
+            ensure!(before.ledger.slots == row.week - 1);
+            let expected = budget::select(
+                self.mode,
+                &self.cfg,
+                g,
+                &before,
+                s,
+                t,
+                &mut self.plan.clone(),
+            )?;
+            ensure!(*row == expected, "pending action no longer authorized");
             s.replace_brain(engine::brain(row.choice.clone()));
             s.run_until(t)?;
         }

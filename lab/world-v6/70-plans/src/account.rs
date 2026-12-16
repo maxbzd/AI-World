@@ -29,6 +29,7 @@ pub struct Account {
     pub minutes: i64,
     pub reserved: i64,
     pub fee_paid: i64,
+    pub remaining_fee: i64,
 }
 
 impl Account {
@@ -126,12 +127,54 @@ fn parts(cfg: &Config, g: &Goal, log: &Log, w: &World) -> Result<(Ledger, i64)> 
 }
 
 pub fn read(cfg: &Config, g: &Goal, log: &Log, w: &World) -> Result<Account> {
-    let (e, fee_paid) = if cfg.split {
+    let (mut e, fee_paid) = if cfg.split {
         parts(cfg, g, log, w)?
     } else {
         let e = evidence::read(g, log, w, cfg.spend)?;
         let paid = if e.has("fee") { FEE } else { 0 };
         (e, paid)
+    };
+    // The V5 proof reader skips failed peer actions. They do not prove
+    // consent or work, but they are attempts. Match by native project id,
+    // not by text or merely by the identity of the coauthor.
+    let mut projects = std::collections::BTreeMap::new();
+    let mut serial = 0;
+    for (i, (at, ev)) in log.iter().enumerate() {
+        let Event::ActionResolved {
+            id,
+            intent,
+            actions,
+        } = ev
+        else {
+            continue;
+        };
+        for a in actions {
+            if let P::Collaborate { with, .. } = a.primitive
+                && a.ok
+            {
+                serial += 1;
+                if *id == 1 && intent == MARK {
+                    projects.insert(serial, with);
+                }
+            }
+            if !a.ok
+                && let P::ProjectReply { project, .. }
+                | P::Contribute { project, .. }
+                | P::StopProject { project } = a.primitive
+                && projects.get(&project) == Some(id)
+            {
+                // All rejected project primitives in this engine cost zero.
+                // A change to that contract must be reviewed, not guessed.
+                ensure!(a.minutes == 0 && a.effects.is_empty());
+                e.links.push((i + 1, at.0, *id, a.note.clone()));
+            }
+        }
+    }
+    e.links.sort_by_key(|link| link.0);
+    let remaining_fee = if g.fee && e.has("joint") {
+        FEE - fee_paid
+    } else {
+        0
     };
     let mut seen = std::collections::BTreeSet::new();
     let mut calendar = 0;
@@ -199,5 +242,6 @@ pub fn read(cfg: &Config, g: &Goal, log: &Log, w: &World) -> Result<Account> {
         calendar,
         peer_commands,
         fee_paid,
+        remaining_fee,
     })
 }

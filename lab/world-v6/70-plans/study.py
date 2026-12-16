@@ -50,12 +50,15 @@ def build():
 def validate(text, req, row, budget):
     """Use the old independent rubric only on unsplit laboratory runs."""
     money, time, commands = budget
-    fields = old.inspect(text, req, row)
     turns, ledger = row["trace"], row["ledger"]
     receipts = row["receipts"]
     assert [x[0] for x in receipts] == [x[0] for x in ledger["links"]]
     assert [x[0] for x in receipts] == sorted(set(x[0] for x in receipts))
     index = {r["at"]: r for r in turns}
+    owner_events = [at for _, at, event in receipts
+                    if event["type"] == "action_resolved" and event["id"] == 1]
+    assert owner_events == [r["at"] for r in turns if r["choice"] is not None]
+    fields = old.inspect(text, req, row)
     paid = minutes = calendar = peers = attempts = 0
     for seq, at, ev in receipts:
         if ev["type"] == "effects":
