@@ -1004,7 +1004,10 @@ impl Sim {
             let me = &self.world.residents[&id];
             if offline && crate::identity::mode(&self.store)? == crate::identity::Mode::Off {
                 let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
-                if let Some((intent, action)) = crate::vocation::routine(&self.world, me, t, clock, &judge, &context)? {
+                if let Some((intent, action)) = crate::vocation::routine(&self.world, me, t, clock, &judge, &context, || {
+                    let (home, food, _) = self.living_costs(id, clock.next_monthly(1, 0));
+                    home + food + crate::bank::monthly_payments(me)
+                })? {
                     if action.ok { self.stats.actions_ok += 1; } else { self.stats.actions_refused += 1; }
                     self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
                     return Ok(());

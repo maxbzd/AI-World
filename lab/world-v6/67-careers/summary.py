@@ -54,6 +54,7 @@ def summarize(data):
         "escrow_uah": [sum(column) / 100 for column in zip(*(r["escrow"] for r in data))],
         "sponsor_uah":sum(r["sponsor_minor"] for r in data) / 100,
         "weekly": [weekly,over,pct(over,weekly)], "steps": [sum(c) for c in zip(*(r["steps"] for r in data))],
+        "creative_steps":[sum(c) for c in zip(*(r.get("creative_steps",[]) for r in data))],
         "events":sum(r["events"] for r in data),
     }
 

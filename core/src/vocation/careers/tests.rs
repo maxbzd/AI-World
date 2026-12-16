@@ -176,7 +176,7 @@ fn approval_after_work_once_never_earlier_or_by_the_worker() {
     let accept = |id| Event::Effects {
         id,
         cause: "invalid".into(),
-        effects: vec![(id, delta(1, Step::Accept))],
+        effects: vec![(id, delta(1, Step::Accept, &f))],
     };
     w.apply(t.plus_days(2), &accept(1));
     advance(w, t.plus_days(7), 2);
@@ -186,6 +186,11 @@ fn approval_after_work_once_never_earlier_or_by_the_worker() {
     assert_eq!(w.residents[&2].cash_minor, before);
     let at = t.plus_days(17);
     let pay = action(w, 1, at);
+    let Event::ActionResolved { actions, .. } = &pay else {
+        unreachable!()
+    };
+    assert_eq!(actions[0].cash_delta_for(2), f.fee);
+    assert_eq!(actions[0].cash_delta_for(1), 0);
     w.apply(at, &pay);
     w.apply(at, &pay);
     w.apply(
@@ -200,6 +205,7 @@ fn approval_after_work_once_never_earlier_or_by_the_worker() {
                     Step::Cancel {
                         reason: "stale".into(),
                     },
+                    &f,
                 ),
             )],
         },
@@ -278,6 +284,7 @@ fn run_routine(s: &Sim, t: SimTime, used: i64) -> Option<(String, ResolvedAction
         t.plus_minutes(used),
         &judge,
         &DecisionContext::default(),
+        || 0,
     )
     .unwrap()
 }
@@ -381,4 +388,196 @@ fn a_main_trade_takes_time_two_clients_and_willingness() {
     );
     assert_eq!(r.wage_minor, 0);
     assert!(consider_switch(w, r, at.plus_days(7)).is_none());
+}
+
+#[test]
+fn existing_bills_win_and_even_a_correct_offer_must_be_affordable() {
+    let mut s = fixture();
+    let start = s.world.start;
+    sample(&mut s.world, "writing", start, HOBBY_RESULT);
+    let (t, f) = opportunities(&s.world, Mode::One).remove(0);
+    let mind = brain();
+    let judge = Judge {
+        brain: &mind,
+        pack: &s.pack,
+        store: &s.store,
+    };
+    let buyer = &s.world.residents[&1];
+    let charge = |bills: i64| {
+        routine(
+            &s.world,
+            buyer,
+            t,
+            t,
+            &judge,
+            &DecisionContext::default(),
+            || bills,
+        )
+        .unwrap()
+        .map_or(0, |(_, a)| a.cash_delta_for(1))
+    };
+    assert_eq!(charge(buyer.cash_minor - f.fee), -f.fee);
+    assert_eq!(charge(buyer.cash_minor - f.fee + 1), 0);
+}
+
+#[test]
+fn relocation_breaks_an_on_site_booking_but_not_a_remote_recording() {
+    let s = fixture();
+    for field in ["photo", "music"] {
+        let mut w = s.world.clone();
+        let start = w.start;
+        sample(&mut w, field, start, HOBBY_RESULT);
+        let (t, _) = opportunities(&w, Mode::One).remove(0);
+        advance(&mut w, t, 1);
+        advance(&mut w, t.plus_days(7), 2);
+        w.residents.get_mut(&2).unwrap().city = "new-city".into();
+        advance(&mut w, t.plus_days(14), 2);
+        if field == "photo" {
+            assert!(w.careers.active.is_empty());
+            assert_eq!(w.residents[&1].cash_minor, 800_000);
+        } else {
+            assert!(matches!(w.careers.active[&1].stage, Stage::Delivered(_)));
+        }
+    }
+}
+
+#[test]
+fn disabling_before_a_scheduled_action_does_not_refund_before_the_offer() {
+    let mut s = fixture();
+    let (t, _) = reserve(&mut s.world);
+    let earlier = t.plus_minutes(-10);
+    assert!(
+        s.world
+            .careers
+            .refunds(Mode::Off, earlier, t.plus_minutes(-1))
+            .is_empty()
+    );
+    let (at, _) = s.world.careers.refunds(Mode::Off, earlier, t).remove(0);
+    assert_eq!(at, t);
+}
+
+#[test]
+fn corrupt_amount_cannot_charge_the_wallet() {
+    let mut s = fixture();
+    let start = s.world.start;
+    sample(&mut s.world, "writing", start, HOBBY_RESULT);
+    let (t, terms) = opportunities(&s.world, Mode::One).remove(0);
+    let e = Event::Effects {
+        id: 1,
+        cause: "fixture".into(),
+        effects: vec![(
+            1,
+            Delta::Career {
+                record: Box::new(Record {
+                    order: 1,
+                    step: Step::Offer { terms },
+                    movement: Some((1, 5)),
+                }),
+            },
+        )],
+    };
+    s.world.apply(t, &e);
+    assert_eq!(s.world.residents[&1].cash_minor, 800_000);
+    assert!(s.world.careers.active.is_empty());
+}
+
+#[test]
+fn declining_sponsorship_survives_an_audience_above_the_threshold() {
+    let mut s = fixture();
+    let start = s.world.start;
+    let r = s.world.residents.get_mut(&2).unwrap();
+    r.portrait
+        .as_mut()
+        .unwrap()
+        .daily_life
+        .habits
+        .push(UNPAID.into());
+    for id in [1, 2] {
+        s.world.residents.get_mut(&id).unwrap().followers = 30_000;
+    }
+    s.run_until(start.plus_days(25)).unwrap();
+    for id in [1, 2] {
+        let post = Delta::Post {
+            id: s.world.post_count + 1,
+            text: format!("Дневник №{id}"),
+            topic: "the city".into(),
+            likes: 0,
+            comments: 0,
+            new_followers: 0,
+        };
+        s.world.apply(
+            s.world.now,
+            &Event::Effects {
+                id,
+                cause: "fixture".into(),
+                effects: vec![(id, post)],
+            },
+        );
+    }
+    s.run_until(start.plus_days(32)).unwrap();
+    assert!(s.world.residents[&1].life.earned_creator > 0);
+    assert_eq!(s.world.residents[&2].life.earned_creator, 0);
+}
+
+#[test]
+fn actual_receipts_can_change_a_trade_but_cannot_override_a_stable_preference() {
+    let mut s = fixture();
+    let w = &mut s.world;
+    let start = w.start;
+    let r = w.residents.get_mut(&2).unwrap();
+    r.wage_minor = 0;
+    r.profession = Some("unemployed".into());
+    w.residents.get_mut(&3).unwrap().relations.insert(2, 0.6);
+    let mut t = start;
+    for (client, day) in [(1, 1), (3, 32), (1, 63)] {
+        sample(w, "writing", start.plus_days(day), HOBBY_RESULT);
+        t = (1..=15)
+            .map(|d| start.plus_days(day + d))
+            .find(|at| offer(w, &w.residents[&client], *at, Mode::One).is_some())
+            .unwrap();
+        advance(w, t, client);
+        advance(w, t.plus_days(3), 2);
+        advance(w, t.plus_days(10), 2);
+        advance(w, t.plus_days(12), client);
+        assert!(w.careers.active.is_empty());
+        if day < 63 {
+            assert!(consider_switch(w, &w.residents[&2], t.plus_days(13)).is_none());
+        }
+    }
+    let after = t.plus_days(17);
+    assert_eq!(w.careers.recent[&2].len(), 3);
+    let mut settled = w.clone();
+    settled
+        .residents
+        .get_mut(&2)
+        .unwrap()
+        .portrait
+        .as_mut()
+        .unwrap()
+        .daily_life
+        .habits
+        .push(KEEP_JOB.into());
+    assert!(consider_switch(&settled, &settled.residents[&2], after).is_none());
+    advance(w, after, 2);
+    assert_eq!(w.residents[&2].profession.as_deref(), Some("Автор канала"));
+    assert_eq!(w.residents[&2].wage_minor, 0);
+}
+
+#[test]
+fn a_journalist_uses_the_catalogue_field_without_a_hobby_or_a_custom_title() {
+    let mut s = fixture();
+    let r = s.world.residents.get_mut(&2).unwrap();
+    r.profession = Some("journalist".into());
+    r.portrait.as_mut().unwrap().daily_life.hobbies.clear();
+    assert!(in_cohort(&s.world, &s.world.residents[&2], s.world.start));
+    assert!((1..=20).any(
+        |d| run_routine(&s, s.world.start.plus_days(d), 0).is_some_and(|(_, a)| {
+            a.effects.iter().any(|(_, delta)| {
+                matches!(delta,Delta::Life{record}
+           if matches!(record.as_ref(),Change::Session{entry,..} if entry.subject=="journalism"))
+            })
+        })
+    ));
+    s.store.meta_set("vocation.careers", "off").unwrap();
+    assert!(run_routine(&s, s.world.start.plus_days(1), 0).is_none());
 }

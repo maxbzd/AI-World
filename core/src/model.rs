@@ -591,6 +591,7 @@ impl ResolvedAction {
             .iter()
             .filter_map(|(r, d)| match d {
                 Delta::Cash { amount } if *r == who => Some(*amount),
+                Delta::Career { record } => record.movement.filter(|(id,_)| *id == who).map(|(_,v)| v),
                 _ => None,
             })
             .sum()

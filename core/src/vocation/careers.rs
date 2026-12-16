@@ -41,6 +41,7 @@ pub struct Terms {
     pub request: String,
     pub fee: i64,
     pub target: u8,
+    pub on_site: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -56,6 +57,7 @@ pub enum Step {
 pub struct Record {
     pub order: u64,
     pub step: Step,
+    pub movement: Option<(ResidentId, i64)>,
 }
 
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
@@ -124,6 +126,13 @@ impl Book {
         people: &BTreeMap<ResidentId, Resident>,
     ) -> Option<(ResidentId, i64)> {
         let id = record.order;
+        let terms = match &record.step {
+            Step::Offer { terms } => terms,
+            _ => &self.active.get(&id)?.terms,
+        };
+        if record.movement != movement(&record.step, terms) {
+            return None;
+        }
         if let Step::Offer { terms: f } = &record.step {
             if self.last.checked_add(1) != Some(id)
                 || f.client != actor
@@ -207,7 +216,12 @@ impl Book {
         let mut events = Vec::new();
         for (&order, o) in &self.active {
             let (at, why) = if mode == Mode::Off {
-                (now, "режим выключен")
+                // Already committed optional actions can occur after the displayed
+                // clock. Never date the refund earlier than the signed reservation.
+                if o.at > until {
+                    continue;
+                }
+                (now.max(o.at), "режим выключен")
             } else if o.due() <= until {
                 (o.due(), "срок истёк")
             } else {
@@ -216,7 +230,10 @@ impl Book {
             let f = &o.terms;
             let cause = format!("Заказ №{order}: {why}. Возврат {} ₴", f.fee / 100);
             let effects = vec![
-                (f.client, delta(order, Step::Cancel { reason: why.into() })),
+                (
+                    f.client,
+                    delta(order, Step::Cancel { reason: why.into() }, f),
+                ),
                 (
                     f.client,
                     Delta::Remember {
@@ -244,9 +261,23 @@ impl Book {
     }
 }
 
-fn delta(order: u64, step: Step) -> Delta {
+fn movement(step: &Step, f: &Terms) -> Option<(ResidentId, i64)> {
+    match step {
+        Step::Offer { .. } => Some((f.client, f.fee.checked_neg()?)),
+        Step::Accept => Some((f.worker, f.fee)),
+        Step::Cancel { .. } => Some((f.client, f.fee)),
+        _ => None,
+    }
+}
+
+fn delta(order: u64, step: Step, f: &Terms) -> Delta {
+    let movement = movement(&step, f);
     Delta::Career {
-        record: Box::new(Record { order, step }),
+        record: Box::new(Record {
+            order,
+            step,
+            movement,
+        }),
     }
 }
 
@@ -404,6 +435,8 @@ fn offer(w: &World, c: &Resident, t: SimTime, mode: Mode) -> Option<Terms> {
                         field: key.clone(),
                         sample: entry.at,
                         request: brief.into(),
+                        on_site: Track::for_key(key) == Track::Shoot
+                            && !(key == "photo" && city_photography(p)),
                         fee,
                         target,
                     },
@@ -544,83 +577,85 @@ pub(super) fn tick(
     }
     let id = r.id;
     let mut work = None;
-    let (order, terms, step, label, reason) = if let Some((&order, o)) =
-        w.careers.active.iter().find(|(_, o)| o.includes(id))
-    {
-        if t <= o.at || t >= o.due() {
-            return None;
-        }
-        let f = &o.terms;
-        let p = &w.residents[&f.worker];
-        let c = &w.residents[&f.client];
-        let cancel = |reason: &str| {
+    let (order, terms, step, label, reason) =
+        if let Some((&order, o)) = w.careers.active.iter().find(|(_, o)| o.includes(id)) {
+            if t <= o.at || t >= o.due() {
+                return None;
+            }
+            let f = &o.terms;
+            let p = &w.residents[&f.worker];
+            let c = &w.residents[&f.client];
+            let cancel = |reason: &str| {
+                (
+                    Step::Cancel {
+                        reason: reason.into(),
+                    },
+                    "Возврат",
+                    reason.to_string(),
+                )
+            };
+            let (step, label, reason) =
+                if f.on_site && c.city != p.city && !matches!(o.stage, Stage::Delivered(_)) {
+                    cancel("После переезда очная съёмка невозможна")
+                } else if !eligible_party(c, t) || !eligible_party(p, t) || unpaid(p) {
+                    cancel("Участник недоступен или отказался от заработка")
+                } else {
+                    match o.stage {
+                        Stage::Offered if id == f.worker => {
+                            if protect_evenings(p) {
+                                cancel("Оставить вечер свободным")
+                            } else if f.fee < 30_000 && p.traits.openness < 0.5 {
+                                cancel("Не устраивает цена")
+                            } else {
+                                (
+                                    Step::Agree,
+                                    "Согласие",
+                                    format!("Цена принята, на работу {DEADLINE} дн."),
+                                )
+                            }
+                        }
+                        Stage::Working if id == f.worker => {
+                            let (quality, a) = delivery(w, p, f, t)?;
+                            work = Some(a);
+                            (
+                                Step::Deliver { quality },
+                                "Сдача",
+                                format!("Качество {quality}/100, нужно {}", f.target),
+                            )
+                        }
+                        Stage::Delivered(q) if id == f.client => {
+                            if q < f.target {
+                                cancel("Качество ниже оговорённого")
+                            } else {
+                                (
+                                    Step::Accept,
+                                    "Приёмка и оплата",
+                                    format!("Качество {q} ≥ {}", f.target),
+                                )
+                            }
+                        }
+                        _ => return None,
+                    }
+                };
+            (order, f.clone(), step, label, reason)
+        } else {
+            if let Some(a) = consider_switch(w, r, t) {
+                return Some((SWITCH.into(), a));
+            }
+            let terms = offer(w, r, t, mode)?;
+            let why = format!(
+                "Пример от {}, порог {}/100, ответ за {DEADLINE} дн.",
+                terms.sample.date_string(),
+                terms.target
+            );
             (
-                Step::Cancel {
-                    reason: reason.into(),
-                },
-                "Возврат",
-                reason.to_string(),
+                w.careers.last.checked_add(1)?,
+                terms.clone(),
+                Step::Offer { terms },
+                "Предложение и резерв",
+                why,
             )
         };
-        let (step, label, reason) = if !eligible_party(c, t) || !eligible_party(p, t) || unpaid(p) {
-            cancel("Участник недоступен или отказался от заработка")
-        } else {
-            match o.stage {
-                Stage::Offered if id == f.worker => {
-                    if protect_evenings(p) {
-                        cancel("Оставить вечер свободным")
-                    } else if f.fee < 30_000 && p.traits.openness < 0.5 {
-                        cancel("Не устраивает цена")
-                    } else {
-                        (
-                            Step::Agree,
-                            "Согласие",
-                            format!("Цена принята, на работу {DEADLINE} дн."),
-                        )
-                    }
-                }
-                Stage::Working if id == f.worker => {
-                    let (quality, a) = delivery(w, p, f, t)?;
-                    work = Some(a);
-                    (
-                        Step::Deliver { quality },
-                        "Сдача",
-                        format!("Качество {quality}/100, нужно {}", f.target),
-                    )
-                }
-                Stage::Delivered(q) if id == f.client => {
-                    if q < f.target {
-                        cancel("Качество ниже оговорённого")
-                    } else {
-                        (
-                            Step::Accept,
-                            "Приёмка и оплата",
-                            format!("Качество {q} ≥ {}", f.target),
-                        )
-                    }
-                }
-                _ => return None,
-            }
-        };
-        (order, f.clone(), step, label, reason)
-    } else {
-        if let Some(a) = consider_switch(w, r, t) {
-            return Some((SWITCH.into(), a));
-        }
-        let terms = offer(w, r, t, mode)?;
-        let why = format!(
-            "Пример от {}, порог {}/100, ответ за {DEADLINE} дн.",
-            terms.sample.date_string(),
-            terms.target
-        );
-        (
-            w.careers.last.checked_add(1)?,
-            terms.clone(),
-            Step::Offer { terms },
-            "Предложение и резерв",
-            why,
-        )
-    };
     let peer = if id == terms.client {
         terms.worker
     } else {
@@ -647,7 +682,7 @@ pub(super) fn tick(
     } else {
         session(id, t, &terms.field, label, &note)
     };
-    a.effects.push((id, delta(order, step)));
+    a.effects.push((id, delta(order, step, &terms)));
     a.effects.push((peer, Delta::Remember { text: note }));
     Some((label.into(), a))
 }

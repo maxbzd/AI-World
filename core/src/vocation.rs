@@ -580,6 +580,7 @@ pub(crate) fn routine(
     t: SimTime,
     judge: &Judge<'_>,
     decision: &DecisionContext,
+    due_costs: impl FnOnce() -> i64,
 ) -> Result<Option<(String, ResolvedAction)>> {
     let main = r.occupation.is_some()
         || r.employer.is_some()
@@ -591,8 +592,12 @@ pub(crate) fn routine(
         return Ok(None);
     }
     let mode = careers::mode(judge.store)?;
+    let main = main || mode != careers::Mode::Off && r.profession.as_deref() == Some("journalist");
     if let Some(step) = careers::tick(w, r, t, mode) {
-        return Ok(Some(step));
+        let charge = step.1.cash_delta_for(r.id);
+        if charge >= 0 || r.cash_minor.saturating_add(charge) >= due_costs() {
+            return Ok(Some(step));
+        }
     }
     let interest_key = if mode == careers::Mode::Off {
         channel(r).then_some("writing")

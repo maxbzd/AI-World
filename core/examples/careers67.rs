@@ -132,6 +132,10 @@ fn run(path: &Path, seed: u64, arm: &str, reload: bool, trace: bool) -> Result<V
     let mut orders = BTreeMap::new();
     let mut stages = BTreeMap::new();
     let mut events = Vec::new();
+    let mut first_hobby_posts = 0;
+    let mut examples = BTreeMap::new();
+    let mut creative_steps = 0;
+    let mut creative_over = 0;
     let mut weekly = BTreeMap::<u32, (SimTime, i64, i64)>::new();
     let (mut turns, mut over, mut career_steps, mut career_over) = (0, 0, 0, 0);
     let logs = s.store.load_events()?;
@@ -172,9 +176,25 @@ fn run(path: &Path, seed: u64, arm: &str, reload: bool, trace: bool) -> Result<V
                                             | HOBBY_REFUSAL
                                     )
                                 {
+                                    if *who == 1
+                                        && entry.activity == HOBBY_RESULT
+                                        && entry.subject == "writing"
+                                    {
+                                        first_hobby_posts += 1;
+                                    }
                                     active.insert(*who);
+                                    let (start, spent, limit) = weekly[id];
+                                    creative_steps += 1;
+                                    if spent > limit
+                                        || at.0 - start.0 + a.minutes
+                                            > careers::budget(&w.residents[id], start)
+                                    {
+                                        creative_over += 1;
+                                    }
                                     if matches!(entry.activity.as_str(), RESULT | HOBBY_RESULT) {
                                         portfolio.insert(*who);
+                                        examples.insert((*who, at, entry.subject.clone()),
+                                            json!({"event":seq+1,"at":at.to_string(),"evidence":entry.note}));
                                     }
                                 }
                             }
@@ -190,6 +210,14 @@ fn run(path: &Path, seed: u64, arm: &str, reload: bool, trace: bool) -> Result<V
                                 step = Some((*id, record.as_ref(), a.note.as_str()));
                             }
                             Delta::ResumeTrade { .. } if a.note.starts_with(careers::SWITCH) => {
+                                let (start, spent, limit) = weekly[id];
+                                career_steps += 1;
+                                if spent > limit
+                                    || at.0 - start.0 + a.minutes
+                                        > careers::budget(&w.residents[id], start)
+                                {
+                                    career_over += 1;
+                                }
                                 switches.insert(*who);
                             }
                             _ => {}
@@ -265,6 +293,7 @@ fn run(path: &Path, seed: u64, arm: &str, reload: bool, trace: bool) -> Result<V
             if trace {
                 events.push(json!({"event":seq+1,"at":at.to_string(),"actor":actor,
                 "order":id,"action":name,"client":b,"worker":p,"field":terms.field,
+                "portfolio":if name=="offer" {examples[&(p,terms.sample,terms.field.clone())].clone()}else{Value::Null},
                 "before":[client,worker],"delta":[dc,dw],"note":note}));
             }
         } else {
@@ -304,9 +333,9 @@ fn run(path: &Path, seed: u64, arm: &str, reload: bool, trace: bool) -> Result<V
         json!({"seed":seed,"mode":arm,"initial": format!("{:016x}",initial.digest()),
             "cohort":cohort,"active":active,"portfolio":portfolio,"switched":switches,
             "paid_minor":earnings,"kept":keep,"sponsor_minor":sponsors,"stages":stages,
-            "escrow":[held,paid,returned,reserved],"weekly":[turns,over],"steps":[career_steps,career_over],
+            "escrow":[held,paid,returned,reserved],"weekly":[turns,over],"steps":[career_steps,career_over],"creative_steps":[creative_steps,creative_over],
             "log":format!("{:016x}",sig.1),"state":format!("{:016x}",sig.0),"events":logs.len(),
-            "trace":events,"first":if trace{json!({"posts":w.posts.iter().filter(|p|p.author==1).count(),"sponsor":first.life.earned_creator})}else{Value::Null}
+            "trace":events,"first":if trace{json!({"hobby_posts":first_hobby_posts,"posts":first.life.posts,"sponsor":first.life.earned_creator})}else{Value::Null}
         }),
     )
 }

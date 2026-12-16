@@ -74,6 +74,7 @@ fn chance(s: &Sim, id: u32, t: SimTime) -> Option<(String, ResolvedAction)> {
         t,
         &judge,
         &DecisionContext::default(),
+        || 0,
     )
     .unwrap()
 }
