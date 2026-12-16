@@ -811,7 +811,7 @@ impl Sim {
 
     /// What a resident sees: the world's view plus what only the scheduler knows (the law and the money picture).
     fn full_view(&self, id: ResidentId, t: SimTime) -> crate::mind::ResidentView {
-        let mut view = self.world.view(id, t);
+        let mut view = self.world.view_at(id, t, self.reading.rule.is_some());
         crate::beliefs::inform(&self.world.residents[&id], &mut view);
         if let Some(path)=self.world.paths.get(&id){
             let tr=&mut view.traits;
