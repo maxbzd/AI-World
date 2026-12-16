@@ -126,7 +126,7 @@ impl Sim {
         if !self.store.sources_head(w)? {
             return reject(Reason::Stale);
         }
-        if let Some(seq) = w.sources.requests.get(&c.request_id) {
+        if let Some((seq, hash)) = w.sources.requests.get(&c.request_id) {
             let (t, kind, subject, payload): (i64, String, Option<u32>, String) = tx.query_row(
                 "SELECT t,kind,subject,payload FROM events WHERE seq=?1",
                 [seq],
@@ -140,7 +140,8 @@ impl Sim {
                 r.command.expected_revision.checked_add(1) == Some(*seq)
                     && r.command.expected_minute == t
                     && subject == ev.subject()
-                    && kind == ev.kind(),
+                    && kind == ev.kind()
+                    && fingerprint(&ev) == *hash,
                 "Повреждение записи источника №{seq}"
             );
             if c != r.command {

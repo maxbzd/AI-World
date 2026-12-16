@@ -116,6 +116,7 @@ fn one_chain_one_vote_no_implicit_read() {
     }
     assert_eq!(s.world.digest(), before);
     for actor in 2..=11 {
+        read(&mut s, actor, &p);
         let origin = if actor % 2 == 0 {
             Origin::Quote { parent: p }
         } else {
@@ -150,6 +151,7 @@ fn old_copy_after_correction_is_not_a_new_revision() {
             supports: false,
         },
     );
+    read(&mut s, 2, &root);
     let copy = release(
         &mut s,
         2,
@@ -233,6 +235,7 @@ fn witnesses_can_disagree_and_the_same_text_is_not_identity() {
 fn private_ancestor_blocks_public_descendant_and_pending_choice() {
     let (_d, mut s) = create();
     let root = primary(&mut s);
+    read(&mut s, 2, &root);
     let q = release(
         &mut s,
         2,
@@ -241,6 +244,7 @@ fn private_ancestor_blocks_public_descendant_and_pending_choice() {
             parent: root.clone(),
         },
     );
+    read(&mut s, 3, &q);
     let p = release(
         &mut s,
         3,
@@ -295,6 +299,7 @@ fn wrong_world_actor_revision_time_and_version_refused() {
 fn no_quotation_without_matching_body_or_correction_by_stranger() {
     let (_d, mut s) = create();
     let root = primary(&mut s);
+    read(&mut s, 2, &root);
     let p = publish(&mut s, 2, "Не то содержание");
     for origin in [
         Origin::Quote {
@@ -435,5 +440,89 @@ fn substituted_recipient_rejected_by_saved_replay() {
     let db = s.store.sources_db();
     db.execute("UPDATE events SET payload=json_set(payload,'$.actions[0].effects[0][1].target',21) WHERE seq=(SELECT MAX(seq) FROM events)",[]).unwrap();
     drop(s);
+    assert!(Sim::open_saved(&d.0.join("w.db"), pack(), brain()).is_err());
+}
+
+#[test]
+fn late_delivery_cannot_authorize_a_previous_quote_or_an_independent_witness() {
+    let (_d, mut s) = create();
+    let root = primary(&mut s);
+    let old = publish(&mut s, 2, TEXT);
+    let quote = Operation::Attribute {
+        origin: Origin::Quote {
+            parent: root.clone(),
+        },
+    };
+    assert_eq!(send(&mut s, 2, &old, quote.clone()).reason, Reason::Invalid);
+    read(&mut s, 2, &root);
+    assert_eq!(send(&mut s, 2, &old, quote.clone()).reason, Reason::Invalid);
+    let literal = publish(&mut s, 2, TEXT);
+    let witness = Operation::Attribute {
+        origin: Origin::Witness {
+            claim: root,
+            supports: true,
+        },
+    };
+    assert_eq!(send(&mut s, 2, &literal, witness).reason, Reason::Invalid);
+    assert!(send(&mut s, 2, &literal, quote).accepted);
+}
+
+#[test]
+fn fresh_id_does_not_charge_for_declining_the_same_delivery_again() {
+    let (_d, mut s) = create();
+    let p = release(
+        &mut s,
+        1,
+        TEXT,
+        Origin::Primary {
+            subject: 20,
+            supports: false,
+        },
+    );
+    read(&mut s, 3, &p);
+    let first = send(&mut s, 3, &p, Operation::Decide);
+    assert!(first.accepted);
+    s.run_until(s.world.now.plus_minutes(2)).unwrap();
+    let before = s.world.digest();
+    let again = send(&mut s, 3, &p, Operation::Decide);
+    assert_eq!((again.reason, again.cost_minutes), (Reason::NoChange, 0));
+    assert_eq!(before, s.world.digest());
+}
+
+#[test]
+fn an_ordinary_intent_equal_to_the_display_label_is_not_a_receipt() {
+    let (d, mut s) = create();
+    let next = s.world.sources.revision() + 1;
+    s.act_now(
+        1,
+        LABEL,
+        vec![Primitive::Post {
+            text: TEXT.into(),
+            topic: "кружок".into(),
+        }],
+        s.world.now,
+    )
+    .unwrap();
+    assert_eq!(s.world.sources.revision(), next);
+    assert_eq!(s.world.sources.count(), 0);
+    assert_eq!(
+        s.world.digest(),
+        Sim::open_saved(&d.0.join("w.db"), pack(), brain())
+            .unwrap()
+            .world
+            .digest()
+    );
+}
+
+#[test]
+fn altered_receipt_does_not_report_a_phantom_follow_on_retry() {
+    let (d, mut s) = create();
+    let p = primary(&mut s);
+    let c = command(&s, 3, &p, Operation::Read);
+    let result = s.confirm_source(&host(3), c.clone()).unwrap();
+    assert!(result.accepted && result.followed.is_none());
+    s.store.sources_db().execute(
+        "UPDATE events SET payload=json_set(payload,'$.effects[0][1].record.effect.followed',20) WHERE seq=?1",[result.revision]).unwrap();
+    assert!(s.confirm_source(&host(3), c).is_err());
     assert!(Sim::open_saved(&d.0.join("w.db"), pack(), brain()).is_err());
 }

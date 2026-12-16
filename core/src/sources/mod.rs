@@ -195,25 +195,24 @@ pub struct Receipt {
 }
 
 /// Only pointers and resolved metadata, no copies of text or account records.
-#[derive(Clone, Debug, Default, Serialize)]
+#[derive(Clone, Debug, Default)]
 pub struct State {
-    #[serde(skip)]
     pub(crate) revision: i64,
     /// Bounded to the native post window. Used only to verify *new* origins.
-    #[serde(skip)]
     recent: BTreeMap<PostId, i64>,
     world_id: Option<String>,
     last_minute: i64,
     papers: BTreeMap<PostId, Link>,
     readers: BTreeMap<ResidentId, Reader>,
-    requests: BTreeMap<String, i64>,
+    requests: BTreeMap<String, (i64, u64)>,
 }
 
 #[derive(Clone, Debug, Default, Serialize)]
 struct Reader {
     until: i64,
-    // claim -> delivered post -> actual read seq
-    seen: BTreeMap<PostId, BTreeMap<PostId, i64>>,
+    // claim -> delivered post -> (actual read seq, paid interval end)
+    seen: BTreeMap<PostId, BTreeMap<PostId, (i64, i64)>>,
+    considered: BTreeMap<PostId, Vec<i64>>,
 }
 
 fn key(s: &str, request: bool) -> bool {
@@ -232,7 +231,18 @@ impl State {
     }
 
     pub(crate) fn fingerprint(&self) -> Option<u64> {
-        (!self.requests.is_empty()).then(|| fnv1a(&serde_json::to_vec(self).expect("source state")))
+        (!self.requests.is_empty()).then(|| {
+            fnv1a(
+                &serde_json::to_vec(&(
+                    &self.world_id,
+                    self.last_minute,
+                    &self.papers,
+                    &self.readers,
+                    &self.requests,
+                ))
+                .expect("source state"),
+            )
+        })
     }
 
     /// Internal publisher helper. This never creates a release or a read.
@@ -302,7 +312,7 @@ impl State {
         }
         let mut best = BTreeMap::new();
         if let Some(seen) = self.readers.get(&actor).and_then(|r| r.seen.get(&claim.id)) {
-            for (id, seq) in seen {
+            for (id, (seq, _)) in seen {
                 let p = &self.papers[id];
                 self.path(&p.target, at, viewer)?;
                 // A belated copy of an old edition never unlearns a correction.
@@ -368,9 +378,25 @@ impl State {
                 return Err(Reason::Invalid);
             }
             let prior = path.last().ok_or(Reason::Invalid)?;
+            if prior.attributed_seq >= t.source_seq || prior.attributed_minute > t.at_minute {
+                return Err(Reason::Invalid);
+            }
             link.claim = prior.claim;
+            let known = self
+                .readers
+                .get(&c.actor)
+                .and_then(|r| r.seen.get(&prior.claim));
             match origin {
                 Origin::Quote { .. } | Origin::Retelling { .. } => {
+                    // A public link is not evidence of exposure. A different
+                    // publisher must have completed this specific read first.
+                    if parent.author != c.actor
+                        && !known
+                            .and_then(|k| k.get(&parent.id))
+                            .is_some_and(|(seq, end)| *seq < t.source_seq && *end <= t.at_minute)
+                    {
+                        return Err(Reason::Invalid);
+                    }
                     if matches!(origin, Origin::Quote { .. }) {
                         // Literal quotation of a complete parent, not fuzzy matching.
                         let body =
@@ -389,11 +415,11 @@ impl State {
                     // Distinct attested primary authors only. Another account
                     // or a repeated report by the same author is not a witness.
                     if prior.claim != parent.id
-                        || self.papers.values().any(|p| {
-                            p.claim == prior.claim
-                                && p.root == p.target.id
-                                && p.target.author == c.actor
-                        })
+                        || known.is_some()
+                        || self
+                            .papers
+                            .values()
+                            .any(|p| p.claim == prior.claim && p.target.author == c.actor)
                     {
                         return Err(Reason::Invalid);
                     }
@@ -502,6 +528,14 @@ impl State {
                 if op.choice == Choice::Unread {
                     return Err(Reason::Unavailable);
                 }
+                if self
+                    .readers
+                    .get(&aid)
+                    .and_then(|r| r.considered.get(&target.id))
+                    == Some(&op.source_refs)
+                {
+                    return Err(Reason::NoChange);
+                }
                 let Origin::Primary { subject, .. } = self.papers[&target.id].origin else {
                     return Err(Reason::Invalid);
                 };
@@ -562,7 +596,8 @@ impl State {
         let Some(r) = receipt(ev) else { return };
         let c = &r.command;
         self.world_id.get_or_insert_with(|| c.world_id.clone());
-        self.requests.insert(c.request_id.clone(), self.revision);
+        self.requests
+            .insert(c.request_id.clone(), (self.revision, fingerprint(ev)));
         self.last_minute = c.expected_minute;
         if let Some(p) = &r.effect.link {
             self.papers.insert(p.target.id, p.clone());
@@ -576,10 +611,18 @@ impl State {
                     .seen
                     .entry(claim)
                     .or_default()
-                    .insert(c.target.id, self.revision);
+                    .insert(c.target.id, (self.revision, reader.until));
+            } else if c.payload == Operation::Decide {
+                reader
+                    .considered
+                    .insert(c.target.id, r.effect.source_refs.clone());
             }
         }
     }
+}
+
+fn fingerprint(ev: &Event) -> u64 {
+    fnv1a(&serde_json::to_vec(ev).expect("source receipt"))
 }
 
 fn marker(d: &Delta) -> Option<&Receipt> {
@@ -605,11 +648,8 @@ pub(crate) fn receipt(ev: &Event) -> Option<&Receipt> {
 pub(crate) fn check(w: &World, seq: i64, at: SimTime, ev: &Event) -> anyhow::Result<()> {
     use anyhow::ensure;
     let Some(r) = receipt(ev) else {
-        ensure!(
-            !matches!(ev,Event::Effects{cause,..} if cause==LABEL)
-                && !matches!(ev,Event::ActionResolved{intent,..} if intent==LABEL),
-            "Отсутствует квитанция источника №{seq}"
-        );
+        // An ordinary intent can contain any text, even our label. Missing
+        // receipts are detected by the transactional watermark, not a string.
         return Ok(());
     };
     let c = &r.command;
