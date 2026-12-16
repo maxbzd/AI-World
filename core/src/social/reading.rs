@@ -23,6 +23,8 @@ pub enum Rule {
     Popular,
     Rotate,
     Personal,
+    DirectoryPopular,
+    DirectoryRotate,
 }
 
 #[derive(Default)]
@@ -126,6 +128,8 @@ impl Reading {
             Ok("A") => Some(Rule::Popular),
             Ok("B") => Some(Rule::Rotate),
             Ok("C") => Some(Rule::Personal),
+            Ok("D") => Some(Rule::DirectoryPopular),
+            Ok("E") => Some(Rule::DirectoryRotate),
             _ => None,
         };
         Self {
@@ -146,6 +150,11 @@ impl Reading {
         let Some(rule) = self.rule else {
             return Ok(None);
         };
+        if matches!(rule, Rule::DirectoryPopular | Rule::DirectoryRotate)
+            && w.residents.values().any(|person| person.real)
+        {
+            return Ok(None);
+        }
         let r = &w.residents[&reader];
         if r.real || !life::available(r, start) {
             return Ok(None);
@@ -247,6 +256,9 @@ impl<'a> Feed<'a> {
         let selected = match rule {
             Rule::Popular => new.values().copied().max_by_key(|p| (p.likes, p.id)),
             Rule::Rotate => rotate(),
+            Rule::DirectoryPopular | Rule::DirectoryRotate => crate::discovery::web::r6::select(
+                w, r, t, rule == Rule::DirectoryRotate, omit,
+            ),
             Rule::Personal => {
                 let mut rng = Rng::keyed(w.seed, &[0xE808, r.id as u64, t.0 as u64]);
                 if rng.chance(0.125) {

@@ -11,6 +11,9 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+/// Opt-in web discovery; unrelated to the research review ledger below.
+pub mod web;
+
 const MAX_SOURCES: usize = 4;
 const MAX_BPS: u32 = 250;
 type Result<T> = std::result::Result<T, &'static str>;
