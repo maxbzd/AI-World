@@ -1,7 +1,6 @@
 //! Compile only after applying #108 and #102 to a disposable checkout.
 //! Index::page(None) and Index::resolve use the current viewer; no query text.
 use aiworld_core::{builder as b, discovery::web as d, index as i, sim::Sim};
-use i::Source as _;
 use std::collections::BTreeMap;
 
 pub fn viewer(v: d::Viewer) -> i::Viewer {

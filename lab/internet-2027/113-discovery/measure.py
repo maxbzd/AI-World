@@ -23,13 +23,28 @@ def run(cmd, mode="OFF", expect=True):
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
         start = time.monotonic_ns()
         p = subprocess.Popen(cmd, stdout=out, stderr=err, env=env)
-        _, status, usage = os.wait4(p.pid, 0)
+        # wait4.ru_maxrss can include the parent Python reporter before
+        # exec. Sample the actual binary's Linux high-water mark instead.
+        high_water = 0
+        while True:
+            done, status, _ = os.wait4(p.pid, os.WNOHANG)
+            if done:
+                break
+            try:
+                with open(f"/proc/{p.pid}/status") as f:
+                    for line in f:
+                        if line.startswith("VmHWM:"):
+                            high_water = max(high_water, int(line.split()[1]))
+                            break
+            except (FileNotFoundError, ProcessLookupError):
+                pass
+            time.sleep(0.01)
         elapsed = round((time.monotonic_ns() - start) / 1e6, 1)
         p.returncode = os.waitstatus_to_exitcode(status)
         out.seek(0)
         err.seek(0)
         require((p.returncode == 0) == expect, [cmd, err.read().decode()[:500]])
-        return out.read(), elapsed, usage.ru_maxrss
+        return out.read(), elapsed, high_water
 
 
 def digest(db):
@@ -150,6 +165,7 @@ def one(tmp, args, seed, mode, suffix="", stock=False):
         cmd += ["split"]
     raw, ms, rss = run(cmd, mode)
     require(bool(raw) == (mode in ("A", "B", "D", "E")), "unexpected observer output")
+    require(rss > 0, "missing child memory sample")
     before = digest(db)
     # Check recovered state in a second process, including pre-module profiles.
     verified, _, _ = run([args.verify, db])
