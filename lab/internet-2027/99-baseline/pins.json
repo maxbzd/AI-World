@@ -1,0 +1,15 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "runner": "d85032fd1c83abe9adb61edb51c58d35931009f9",
+  "modules": {
+    "81": ["ai/v7-81-core", 68, "34e80b0d2b83758c0cc26cd01c91ae3189a4a01c"],
+    "89": [null, null, null],
+    "92": ["ai/net-92-registry", 66, "ffd1e4fff2e7849c6f606fe2f1fa59bc06268d8e"],
+    "93": ["ai/net-93-history", 69, "bbd2eb8b5303f1bf03f07ca97df45d8e76129bd0"],
+    "94": ["ai/net-94-identity", 73, "081aff4be270d3398ecec93a3d88a7a036a4504f"],
+    "95": ["ai/net-95-attention", 65, "b99ff5819f25509c6d4db66ca18753ff99857859"],
+    "96": [null, null, null],
+    "97": ["ai/net-97-catalog", 64, "185d2e669735f689c3be99d30d9b14a8d69ce14c"],
+    "98": ["ai/net-98-shell", 67, "b3779cda835413c33c195e8c1937992ba5e9a599"]
+  }
+}

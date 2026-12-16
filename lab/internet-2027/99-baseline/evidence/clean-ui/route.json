@@ -1,0 +1,76 @@
+{
+  "seed": 99101,
+  "world_id": "w20261216-104039",
+  "fresh_id": "w20261216-104047",
+  "digest": "aac014526a15ad6b",
+  "before_sha256": "74c1d185e020478ee2992253ac1c9d7297c85e1bf6661e8d04f62165272b828f",
+  "preview": [
+    {
+      "width": 390,
+      "source_seq": 440,
+      "at_minute": 9340,
+      "actor": 28,
+      "post_id": 11,
+      "status": "feed_author_back",
+      "internet_actions": 0
+    },
+    {
+      "width": 768,
+      "source_seq": 440,
+      "at_minute": 9340,
+      "actor": 28,
+      "post_id": 11,
+      "status": "feed_author_back",
+      "internet_actions": 0
+    },
+    {
+      "width": 1440,
+      "source_seq": 440,
+      "at_minute": 9340,
+      "actor": 28,
+      "post_id": 11,
+      "status": "feed_author_back",
+      "internet_actions": 0
+    }
+  ],
+  "migrated": [
+    {
+      "width": 390,
+      "source_seq": 440,
+      "at_minute": 9340,
+      "actor": 28,
+      "post_id": 11,
+      "status": "feed_author_back",
+      "internet_actions": 0
+    },
+    {
+      "width": 768,
+      "source_seq": 440,
+      "at_minute": 9340,
+      "actor": 28,
+      "post_id": 11,
+      "status": "feed_author_back",
+      "internet_actions": 0
+    },
+    {
+      "width": 1440,
+      "source_seq": 440,
+      "at_minute": 9340,
+      "actor": 28,
+      "post_id": 11,
+      "status": "feed_author_back",
+      "internet_actions": 0
+    }
+  ],
+  "chromium": "156.0.8078.129",
+  "binaries": {
+    "preview": {
+      "commit_sha": "379fed83f12f7ed9c58a40473b996f5cbbbf45a5",
+      "sha256": "ba1e423473d39f8edd93d5b2f95160e1764d3f31280f06b7c17e254141148658"
+    },
+    "social": {
+      "commit_sha": "b04196908765215c8391114090dabdac032dd2ef",
+      "sha256": "43994bf9342f2c64bb5d6770cfb55fbea34df5797a68357bf7eda9f361ae7f0e"
+    }
+  }
+}

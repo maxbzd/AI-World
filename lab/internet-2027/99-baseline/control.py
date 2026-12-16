@@ -1,4 +1,5 @@
 """Independent acceptance oracles for a known host scenario and a synthetic contract."""
+import json
 from copy import deepcopy
 
 from desktop import require
@@ -110,17 +111,49 @@ def contract(d):
     same(d['cancelled'], dict(event_refs=[], cost_minutes=0, amount_minor=0), 'cancel')
 
 
-def mutations(trace):
+def audience(report):
+    """The two projections at #81 revision 32 and recorded revocation at 33."""
+    same([report['seed'], report['world_id'], report['reopened_revision']],
+         [81001, 'synthetic-81', 32], 'identity')
+    same(report['audience'], dict(links=7, organization_links=0, unique_known=5,
+                                  unique_total=None), 'audience')
+    approved, public, locked = (report[k] for k in ['approved', 'public', 'locked'])
+    same([x['revision'] for x in (approved, public, locked)], [32, 32, 32], 'revision')
+    limited, visible = approved['posts']
+    same([limited['app_id'], limited['account_id'], limited['post_id'], limited['visibility']],
+         [1, 11, 102, 'followers'], 'visibility')
+    same([visible['app_id'], visible['account_id'], visible['post_id'], visible['visibility']],
+         [1, 11, 101, 'public'], 'visibility')
+    same(public['posts'], [visible], 'access')
+    same(public['counters']['followers_known'], 3, 'audience')
+    same(locked['posts'], [], 'access')
+    require(set(locked) == {'account', 'accounts', 'next_cursor', 'posts', 'revision', 'tab'}
+            and set(locked['account']) == {'account_id', 'app_id', 'created_minute',
+                                            'display_name', 'handle', 'status', 'visibility'},
+            'access')
+    same([locked['accounts'], locked['next_cursor'], locked['account']['account_id'],
+          locked['account']['visibility']], [[], None, 21, 'followers'], 'access')
+    require(bool(limited['text']) and limited['text'] not in
+            json.dumps([public, locked, report['after_revocation']], ensure_ascii=False), 'access')
+    revoked = report['after_revocation']
+    require(set(revoked) == {'audience', 'link', 'receipt'}, 'access')
+    same([revoked['receipt']['event_ids'], revoked['receipt']['accepted'], revoked['link'],
+          revoked['audience']['links'], revoked['audience']['unique_known']],
+         [[33], True, None, 6, 4], 'revoke')
+
+
+def mutations(trace, report):
     history(trace)
+    audience(report)
     contract(example())
     result = {}
     for key, value, path in [
             ('world_id', 'w93-other', ['links', 5, 'target', 'world_id']),
             ('time', trace['links'][5]['at_minute'] - 1, ['links', 5, 'at_minute']),
             ('amount', 12344, ['links', 7, 'result', 'amount_minor']),
-            ('visibility', 'public', ['post', 'visibility'])]:
-        synthetic = key == 'visibility'
-        case = example() if synthetic else deepcopy(trace)
+            ('visibility', 'public', ['approved', 'posts', 0, 'visibility'])]:
+        social = key == 'visibility'
+        case = deepcopy(report if social else trace)
         obj = case
         for field in path[:-1]:
             obj = obj[field]
@@ -128,10 +161,10 @@ def mutations(trace):
         require(old != value, 'no mutation')
         obj[path[-1]] = value
         try:
-            (contract if synthetic else history)(case)
+            (audience if social else history)(case)
         except ValueError as exc:
             require(str(exc) == key, f'wrong diagnostic: {key}')
-            result[key] = dict(source='fixture' if synthetic else 'trace93', path=path,
+            result[key] = dict(source='projection81' if social else 'trace93', path=path,
                                original=old, altered=value, rejected_as=str(exc))
         else:
             raise ValueError(f'undetected: {key}')
