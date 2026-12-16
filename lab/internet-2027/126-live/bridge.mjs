@@ -14,12 +14,10 @@ const d = EXPANSIONS.find(x=>x.service_key===panel.service_key);
 assert.equal(d.app_id,app_id);
 const apps = catalog({definitions:[{...d,status:'live'}]});
 const initial = fixture({apps,seed:a.start-1});
-const [x,y,z]=Object.values(initial.accounts).slice(0,3);
-for (const [account,id] of [[x,a.host],[y,b.host],[z,watcher]]) {
-  account.owner_id=id;
-  initial.minutes[id]=500;
-  initial.freeUntil[id]=initial.now+500;
-}
+const accounts=Object.values(initial.accounts);
+const [x,y,z]=[a.host,b.host,watcher].map(id=>accounts.find(user=>user.owner_id===id));
+assert.ok(x && y && z);
+assert.equal(new Set([x.account_id,y.account_id,z.account_id]).size,3);
 const h=harness(initial,extension);
 for(const [p,actor] of [[a,x],[b,y]])h.publish(actor.account_id,p.show,idea('long_video',{
     title:p.title,scenes:p.scenes.map(line=>line.text),duration_minutes:p.end-p.start,live_at:p.start
@@ -28,6 +26,7 @@ const post=(k,payload,reason=null)=>h.command(z.account_id,k,'post',a.show,paylo
 post('chat_live',{text:a.chat[0].text},'offline');
 h.advance(2);
 const scene=a.scenes.findIndex(line=>line.seq===a.clips[0].scene)+1;
+assert.ok(scene>0);
 const ref=post('clip',{scene}).event.event_id;
 h.advance(1);
 post('chat_live',{text:a.chat[0].text});
@@ -39,4 +38,4 @@ post('clip',{scene},'offline');
 h.reopen();
 assert.equal(collection(h.s,z.account_id,'clip',ref)[0].scene,a.scenes[scene-1].text);
 assert.equal(collection(h.s,z.account_id,'chat',a.show)[0].text,a.chat[0].text);
-console.log('Verified #84: public scenes, early denial, chat, clip, transfer, late denial and restored clip.');
+console.log('Verified #84: single scene rejected, public scenes, early denial, chat, clip, transfer, late denial and restored clip.');

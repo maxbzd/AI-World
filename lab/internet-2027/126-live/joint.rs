@@ -78,7 +78,7 @@ fn prepaid_interruption_and_archive() {
     // Existing R6 plans are not free time. Keep and report the initial
     // counterexample; advance the real world to the first joint window.
     let mut blocked = Vec::new();
-    for _ in 0..=165 {
+    for _ in 0..=275 {
         let checked = [host, v, later, other].into_iter().find_map(|actor| {
             let request = att::Intent {
                 request_id: format!("probe-{actor}"),
@@ -116,10 +116,13 @@ fn prepaid_interruption_and_archive() {
         }
         assert_eq!(reason, att::Reason::Busy, "real gate for #{actor}");
         blocked.push(actor);
-        advance(&mut s, 1);
+        // Do not try to bypass #95 bedtime. If there is no common slot
+        // by 22:50, check the next morning until 08:50 (before shifts).
+        advance(&mut s, if blocked.len() == 171 { 490 } else { 1 });
     }
-    assert!(blocked.len() <= 165, "no common video slot");
+    assert!(blocked.len() <= 275, "no common video slot");
     let start = s.world.now.0;
+    assert_eq!((blocked.len(), start), (171, 1860), "pinned R6 calendar");
     let show = ask(&mut s, host, announce(start, None, true), Scheduled);
     let second = ask(&mut s, other, announce(start, None, true), Scheduled);
     ask(&mut s, host, Start { show }, NoAccess);
@@ -154,6 +157,15 @@ fn prepaid_interruption_and_archive() {
         Chat {
             show,
             text: "Второй куплет".into(),
+        },
+        Posted,
+    );
+    ask(
+        &mut s,
+        other,
+        Chat {
+            show: second,
+            text: "Музыка у причала".into(),
         },
         Posted,
     );
@@ -207,6 +219,6 @@ fn prepaid_interruption_and_archive() {
     assert_eq!(card(&s, show)["audience"]["replay_minutes"], 3);
     println!(
         "JOINT126 {}",
-        json!({"panel":p,"app_id":app,"busy_minutes":blocked.len(),"setup":setup,"device_cost_minor":device_cost,"paid_minutes":used,"watcher":v,"source":show,"target":second})
+        json!({"panel":p,"app_id":app,"busy_minute_probes":blocked.len(),"start":start,"setup":setup,"device_cost_minor":device_cost,"paid_minutes":used,"watcher":v,"source":show,"target":second})
     );
 }
