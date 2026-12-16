@@ -1,0 +1,99 @@
+"""Prepare a disposable integration checkout; no branches, merges or pushes."""
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+BASE='5f3e190d7498f94ad6a0635a7e2181822f46b224'
+REG='ffd1e4fff2e7849c6f606fe2f1fa59bc06268d8e'
+POL='cecf59ed282840a0f1580a3e5c0981c8fc394854'
+LAB='lab/internet-2027/105-library'
+dest=Path(sys.argv[1]).resolve()
+if dest.exists():
+    raise SystemExit('Use a new, empty location')
+root=Path.cwd()
+
+
+def cmd(*args, where=root, data=None):
+    return subprocess.run(args,cwd=where,input=data,check=True,stdout=subprocess.PIPE).stdout
+
+
+def replace(path, old, new):
+    p=dest/path
+    s=p.read_text()
+    assert s.count(old)==1,(p,s.count(old))
+    p.write_text(s.replace(old,new))
+
+
+for sha in [REG,POL]:
+    cmd('git','merge-base','--is-ancestor',BASE,sha)
+assert not cmd('git','status','--porcelain','--untracked-files=no')
+head=cmd('git','rev-parse','HEAD').decode().strip()
+cmd('git','clone','--shared','--no-checkout','.',str(dest))
+cmd('git','sparse-checkout','set','--no-cone','--stdin',where=dest,
+    data=b'''/*
+!/*/
+/.cargo/
+/app/Cargo.toml
+/server/Cargo.toml
+/server/src/
+/app/src/
+/app/build.rs
+/core/
+/data/world/kyiv-2019/
+/data/initiative-needs/
+/data/initiative-needs-atlas/
+/data/world/cities/
+/data/world/*.toml
+/lab/study-v1.json
+/lab/fixtures.json
+/lab/initiatives/weights.json
+/lab/idea_diversity/*.txt
+/lab/internet-2027/105-library/
+/lab/world-v6/80-social/*.rs
+''')
+cmd('git','checkout','--detach',head,where=dest)
+for version, path in [(REG,'core/src/registry'),(POL,'core/src/policy')]:
+    cmd('git','restore','--source='+version,'--worktree','--',path,where=dest)
+    for filename in cmd('git','ls-tree','-r','--name-only',version,path).decode().splitlines():
+        assert (dest/filename).read_bytes()==cmd('git','show',version+':'+filename)
+cmd('git','apply','--whitespace=error','-',where=dest,
+    data=cmd('git','diff',BASE,POL,'--','core/src/store.rs'))
+# Single cursor for the shared journal. The draft replacement hook coincides.
+assert (dest/'core/src/studio.rs').read_bytes()==cmd('git','show',REG+':core/src/studio.rs')
+replace('core/src/lib.rs','pub mod library;', 'pub mod library;\npub mod registry;\npub mod policy;')
+replace('core/src/store.rs','    pub(crate) fn library_connection(',
+        '''    pub(crate) fn registry_connection(&self) -> Result<&Connection> {
+        self.library_connection()
+    }
+
+    pub(crate) fn library_connection(''')
+replace('core/src/events.rs','pub enum Event {',
+        'pub enum Event {\n    Registry { record: Box<crate::registry::Record> },')
+replace('core/src/events.rs','Event::Library { .. } => "library",',
+        'Event::Registry { .. } => "registry",\n            Event::Library { .. } => "library",')
+replace('core/src/events.rs','Event::Library { .. } => None,',
+        'Event::Registry { .. } | Event::Library { .. } => None,')
+replace('core/src/world.rs','pub struct World {',
+        'pub struct World {\n    pub(crate) registry: crate::registry::Registry,')
+replace('core/src/world.rs','Event::Library { record } => record.apply(self, t),',
+        'Event::Registry { record } => record.apply(self, t),\n            Event::Library { record } => record.apply(self, t),')
+replace('core/src/world.rs','        if self.pilots.is_empty() { return original; }',
+        '''        let original = if self.registry.is_empty() { original } else {
+            mix(original, fnv1a(&serde_json::to_vec(&self.registry).expect("registry serializes")))
+        };
+        if self.pilots.is_empty() { return original; }''')
+replace('core/src/replay.rs','Event::Library { record } => record.check(world, seq, at)?,',
+        'Event::Registry { record } => record.check(world, seq, at)?,\n            Event::Library { record } => record.check(world, seq, at)?,')
+replace('core/src/sim.rs','            if let Event::Library { record } = &ev {',
+        '''            if let Event::Registry { record } = &ev {
+                record.check(&sim.world, seq, t)?;
+            }
+            if let Event::Library { record } = &ev {''')
+replace('server/src/events_db.rs','let (kind, subject) = if kind == "library"',
+        '''let (kind, subject) = if kind == "registry" || payload["type"] == "registry" {
+            payload = json!({"type":"registry"});
+            ("registry".to_owned(), None)
+        } else if kind == "library"''')
+shutil.copy(dest/LAB/'joint.rs',dest/'core/tests/library105_joint.rs')
+print('Joint core only:',head,REG,POL)
