@@ -12,6 +12,8 @@ use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
 mod source;
+#[cfg(test)]
+mod tests;
 
 pub(super) fn enabled() -> bool {
     std::env::var("AIWORLD_SEARCH109").as_deref() == Ok("1")
