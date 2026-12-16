@@ -71,7 +71,8 @@ def details(db, after, viewer, author):
             assert req['expected_minute'] == t
             if req['actor'] == viewer:
                 counts['cinema_minutes'] += rc['cost_minutes']
-            events.append(dict(t=t, actor=req['actor'], kind=req['action']['kind'], **rc))
+            events.append(dict(t=t, actor=req['actor'], kind=req['action']['kind'],
+                               input=req['action'], request_id=req['request_id'], **rc))
         if k == 'work_monthly' and who == author and p['work'] == 1:
             counts['model_royalties'] += p['income_minor']
         if k != 'action_resolved' or who != viewer:
@@ -83,6 +84,10 @@ def details(db, after, viewer, author):
             counts['action_minutes'] += a['minutes']
             counts['leisure_actions'] += int(verb == 'leisure')
             counts['social_actions'] += int(verb in ('meet','message','date','host_event'))
+            if verb=='leisure':
+                counts['leisure_minutes'] += a['minutes']
+            if verb=='spend_time' and a['primitive'].get('activity')=='work_extra':
+                counts['extra_work_minutes'] += a['minutes']
             counts['work_actions'] += int(verb in ('start_business','hire','create_work','ask_raise'))
     return dict(counts), events
 
@@ -153,7 +158,10 @@ def route(path, old, full):
     if full:
         assert 'disabled' in cli(s.base+['catalog'],refuse=True)
         s.refresh()
-        print('channel catalog',json.dumps(s.cards,ensure_ascii=False),file=sys.stderr)
+        if output:=os.getenv('CINEMA_125_CAPTURE'):
+            snapshot=cli(s.base+['catalog'],enabled=True)
+            snapshot['world_id']='simulation-public-snapshot'
+            Path(output).write_text(json.dumps(snapshot,ensure_ascii=False))
         s.act(v,dict(kind='start',link=premiere,minutes=15,quoted_minor=123),'before premiere')
         s.act(v,dict(kind='start',link=source,minutes=15,quoted_minor=126),'price changed')
     clip=s.act(v,dict(kind='start',link=source,minutes=15,quoted_minor=125))
