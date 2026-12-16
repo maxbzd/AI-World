@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from check import (Build, Lab, cross_version, disk, exact_credit, make_gap,
-                   neighbours, retry_safe)
+                   neighbours, rejection, retry_safe)
 from desktop import Desktop
 from unittest.mock import patch
 from types import SimpleNamespace
@@ -30,6 +30,12 @@ class Observer(unittest.TestCase):
         self.assertTrue(cross_version(BASE, dict(BASE, digest="new", others="extended")))
         for key in ("log", "events", "wage", "cash", "family", "occupation", "roster"):
             self.assertFalse(cross_version(BASE, dict(BASE, **{key: "bad"})))
+
+    def test_generic_400_is_not_a_version_boundary(self):
+        message = "corrupt event payload: unknown variant " + chr(96) + "edit" + chr(96)
+        self.assertEqual(rejection(message, "43"), "E79_UNSUPPORTED")
+        self.assertEqual(rejection(message, "44"), "E79_REFUSED")
+        self.assertEqual(rejection("different pack", "43"), "E79_REFUSED")
 
     def test_neighbours_include_work_money_and_relationships(self):
         worker = dict(id=2, name="B", alive=True, cash_uah=20, wage_uah=3,

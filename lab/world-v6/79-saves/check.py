@@ -169,6 +169,14 @@ def make_gap(app, key):
     return dict(removed=2, head=head, integrity="ok")
 
 
+def rejection(message, role):
+    # A missing pack, invalid world ID or generic 400 is not evidence that the
+    # decoder actually reached our new record.
+    variant = {"43": "edit", "44": "resume_trade"}[role]
+    token = "unknown variant " + chr(96) + variant + chr(96)
+    return "E79_UNSUPPORTED" if token in message else "E79_REFUSED"
+
+
 def refused(app, key):
     old = disk(app, key)
     status, error = reply(app, f"/app/api/worlds/{key}/open", {})
@@ -219,6 +227,7 @@ class Lab:
         key = self.clone()
         # Hold the writer lock across the kill. An outstanding request is not
         # evidence of a particular instruction inside SQLite.
+        sock = None
         with closing(sqlite3.connect(self.profile / "worlds" / key / "world.db")) as db:
             try:
                 with writer.run(self.profile) as app:
@@ -231,14 +240,17 @@ class Lab:
                     check(hash_of(app.events(key)) == base["log"], "wrote despite lock")
                     raise Cut()
             except Cut:
-                sock.close()
+                pass
             finally:
+                if sock:
+                    sock.close()
                 db.rollback()
         row["reopened"] = self.recover(writer, key, base)
 
     def cut_after(self, writer, row, edit=False):
         key = self.clone()
         route = EDITOR if edit else LEGACY
+        sock = None
         try:
             with writer.run(self.profile) as app:
                 app.open(key)
@@ -251,7 +263,10 @@ class Lab:
                 committed = disk(app, key)
                 raise Cut()
         except Cut:
-            sock.close()
+            pass
+        finally:
+            if sock:
+                sock.close()
         with writer.run(self.profile) as app:
             check(disk(app, key) == committed, "committed bytes lost before reopen")
             app.open(key)
@@ -403,12 +418,15 @@ class Lab:
             app.close()
         return key, after
 
-    def readers(self, writer, key, state):
+    def readers(self, writer, source, state):
         for role, reader in self.builds.items():
             with self.case(f"{writer.role}.read.{role}") as row:
                 if writer == reader:
-                    row["reopen"] = self.recover(writer, key, state)
+                    row["reopen"] = self.recover(writer, source, state)
                     continue
+                # A faulty reader must not spoil the next reader's input.
+                with writer.run(self.profile) as app:
+                    key = app.clone(source)
                 with reader.run(self.profile) as app:
                     previous = disk(app, key)
                     check(previous["log"] == state["log"], "save not as written")
@@ -422,7 +440,7 @@ class Lab:
                         check(status in (400, 409, 422) and not app.call("/app/api/state")["world"],
                               f"failed open: {status}")
                         row["message"] = message
-                        row["code"] = "E79_UNSUPPORTED"
+                        row["code"] = rejection(message, writer.role)
                     check(previous == disk(app, key), "changed during open")
                 self.recover(writer, key, state)
                 row["unchanged"] = True
@@ -448,6 +466,7 @@ class Lab:
             player.review()
             row.update(review=player.el(".gw-review-hint").inner_text(),
                        preview=shot(player, "preview"))
+            check("копи" in row["review"].lower(), "no backup explanation")
             player.submit(edit_key, initial)
             check(exact_edit(initial, snapshot(app, edit_key), WAGE), "UI changed more than wage")
             backup = player.writes[0]["backup_id"]
@@ -464,7 +483,10 @@ class Lab:
                 check(status in (400, 409, 422), f"unexpected R6 status {status}")
                 toast = player.el("#toasts .toast.bad").last
                 toast.wait_for()
-                row[label] = dict(status=status, toast=toast.inner_text(), shot=shot(player, label))
+                text = toast.inner_text()
+                role = "43" if label == "edit" else "44"
+                check(rejection(text, role) == "E79_UNSUPPORTED", "wrong error on screen")
+                row[label] = dict(status=status, toast=text, shot=shot(player, label))
                 check(before == disk(app, key), "UI refusal changed save")
                 toast.wait_for(state="detached")
             player.reopen(backup)
@@ -599,7 +621,10 @@ def main():
             p.error("expected a full lowercase commit SHA")
         builds[role] = Build(role, exe, root, *identity)
     args.out = args.out.resolve()
-    args.out.mkdir(parents=True, exist_ok=False)
+    try:
+        args.out.mkdir(parents=True, exist_ok=False)
+    except OSError as err:
+        p.error(f"expected a new writable report directory: {err}")
     return Lab(builds, args).run()
 
 
