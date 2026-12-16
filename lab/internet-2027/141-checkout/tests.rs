@@ -804,3 +804,38 @@ fn cancellation_and_clock_changes_in_another_connection_require_refresh() -> Res
     reject(&mut a, actor(2), STOCK, stop, Reason::Stale)?;
     Ok(())
 }
+
+/// A failure *after* appending a checkout event must also remove the event,
+/// including when a previous, already persisted order is being cancelled.
+#[test]
+fn interruption_between_event_and_seal_rolls_back_both_transitions() -> Result<()> {
+    let (db, mut s) = studio(141501)?;
+    let connection = Connection::open(db.db())?;
+    let mut command = confirm(&s, 2, "interrupted");
+    for step in 0..2 {
+        connection.execute_batch("CREATE TRIGGER stop_seal BEFORE INSERT ON meta
+                WHEN NEW.key='checkout.v1.seal' BEGIN SELECT RAISE(ABORT,'interrupted after event'); END")?;
+        let before = state(&s);
+        assert!(
+            s.checkout_command(actor(2), &STOCK, command.clone())
+                .is_err()
+        );
+        assert_eq!(state(&s), before);
+        drop(s);
+        s = open(&db.db())?;
+        assert_eq!(state(&s), before);
+        assert_eq!(
+            s.world.checkout_reserved(SHOP, LAST, s.world.now),
+            Some(step)
+        );
+        connection.execute_batch("DROP TRIGGER stop_seal")?;
+        let out = s.checkout_command(actor(2), &STOCK, command)?;
+        assert_eq!(out.reason, Reason::Applied);
+        assert_eq!(out.event_refs, [before.0 + 1]);
+        command = cancel(&s, 2, out.order_id.unwrap());
+    }
+    let history = open(&db.db())?.checkout_orders(actor(2), None)?;
+    assert_eq!(history.len(), 1);
+    assert_eq!(history[0].state, State::Cancelled);
+    Ok(())
+}
