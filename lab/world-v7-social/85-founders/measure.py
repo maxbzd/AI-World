@@ -184,4 +184,3 @@ if __name__=="__main__":
     p.add_argument("--compare")
     a=p.parse_args()
     observe(a.binary,a.group,a.out,a.split,a.compare)
-

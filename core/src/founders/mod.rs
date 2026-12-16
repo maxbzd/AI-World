@@ -37,6 +37,7 @@ struct App {
     tested: Map<Rid, Set<Feature>>,
     readers: Map<Id, Set<Rid>>,
     latest: Map<Rid, i64>,
+    seen: Map<Rid, Id>,
     notes: Map<Id, Note>,
     slots: Map<Id, Slot>,
     balances: Map<Rid, Balance>,
@@ -282,6 +283,26 @@ impl World {
             .collect();
         let slots = viewer.map_or_else(Vec::new, |r| a.slots(self, t, r));
         let card = a.card(self, t.0, id, viewer);
+        let access = viewer
+            .filter(|&r| !a.blocked.contains(&r) && card.status != Status::Closed)
+            .map(|r| {
+                let member = a.joined(self, r);
+                let last_read = a.seen.get(&r).copied().filter(|id| {
+                    member
+                        && a.notes
+                            .get(id)
+                            .is_some_and(|n| a.readable(self, t.0, Some(r), n))
+                });
+                Access {
+                    member,
+                    partner: member && a.partners.contains(&r),
+                    invited: a.invites.contains_key(&r),
+                    invited_to_team: a.invites.get(&r) == Some(&true),
+                    successor: a.successor == Some(r),
+                    ready_for_testing: member && a.built() && card.status == Status::Prototype,
+                    last_read,
+                }
+            });
         viewer = viewer.filter(|&r| {
             a.joined(self, r)
                 && a.has(Feature::Budget)
@@ -289,6 +310,7 @@ impl World {
         });
         let balance = viewer.and_then(|r| a.balances.get(&r).cloned());
         Some(View {
+            access,
             card,
             notes,
             slots,

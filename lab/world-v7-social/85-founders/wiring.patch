@@ -98,7 +98,7 @@ index ece5dc4..7f427df 100644
          self.seen = seq;
          Ok(())
 diff --git a/core/src/sim.rs b/core/src/sim.rs
-index cf11d93..8f50d8b 100644
+index cf11d93..fd1e6d7 100644
 --- a/core/src/sim.rs
 +++ b/core/src/sim.rs
 @@ -68,6 +68,7 @@ pub struct PersonSpec {
@@ -152,7 +152,7 @@ index cf11d93..8f50d8b 100644
              clock = clock.plus_minutes(minutes);
          }
 -        if allow_routine && clock < t.plus_days(1) {
-+        if minutes85==0 && allow_routine && clock < t.plus_days(1) {
++        if minutes85<=10 && allow_routine && clock < t.plus_days(1) {
              let me = &self.world.residents[&id];
              if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
                  let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;

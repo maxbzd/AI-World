@@ -20,7 +20,15 @@ fn ask(s: &Sim, id: Id, command: Command) -> Request {
 }
 fn act(s: &mut Sim, me: u32, id: Id, c: Command) -> Result<Id> {
     let q = ask(s, id, c);
+    let before = s.world.founders.revision();
+    let preview = s.preview_product(me, &q)?;
+    assert_eq!(s.world.founders.revision(), before);
+    assert!(preview.event_ids.is_empty());
     let reply = s.product_change(me, q.clone())?;
+    assert_eq!(
+        (preview.cost_minutes, preview.amount_minor),
+        (reply.cost_minutes, reply.amount_minor)
+    );
     ensure!(reply.accepted, "rejected {:?}: {:?}", q, reply);
     assert_eq!(reply, s.product_change(me, q)?); // lost response
     assert_eq!(reply.event_ids, vec![s.world.founders.revision()]);
@@ -165,7 +173,23 @@ fn manual(db: &Path, seed: u64, input: &str) -> Result<()> {
             team: false,
         },
     )?;
+    assert!(
+        s.checked_product(WORLD, Some(8), club)?
+            .unwrap()
+            .access
+            .unwrap()
+            .invited
+    );
     act(&mut s, 8, club, Decline)?;
+    denied(
+        &mut s,
+        2,
+        club,
+        Invite {
+            resident: 8,
+            team: false,
+        },
+    )?;
     denied(&mut s, 8, club, Join)?;
     denied(
         &mut s,
@@ -213,6 +237,14 @@ fn manual(db: &Path, seed: u64, input: &str) -> Result<()> {
     assert_eq!(s.world.product_view(club, Some(6)).unwrap().notes.len(), 1);
     denied(&mut s, 8, club, Read { entry })?;
     act(&mut s, 6, club, Read { entry })?;
+    assert_eq!(
+        s.checked_product(WORLD, Some(6), club)?
+            .unwrap()
+            .access
+            .unwrap()
+            .last_read,
+        Some(entry)
+    );
     denied(&mut s, 7, net, Read { entry })?;
     let moment = s.world.now.0 + 180;
     let slot = act(&mut s, 7, club, Offer { at_minute: moment })?;
@@ -262,6 +294,34 @@ fn manual(db: &Path, seed: u64, input: &str) -> Result<()> {
         )?;
     }
     let view = s.checked_product(WORLD, Some(7), club)?;
+    assert_eq!(
+        s.checked_product(WORLD, Some(2), club)?
+            .unwrap()
+            .card
+            .active_7d,
+        Some(1)
+    );
+    assert_eq!(
+        s.checked_product(WORLD, None, club)?
+            .unwrap()
+            .card
+            .active_7d,
+        None
+    );
+    let seq = events_db::last_seq(db).unwrap();
+    let (feed, _) = events_db::events_after(db, 0, seq).unwrap();
+    let mut redacted = 0;
+    for event in feed {
+        if event["kind"] == "product85" {
+            assert_eq!(event["payload"], json!({"type":"product85"}));
+            assert!(event["subject"].is_null());
+            redacted += 1;
+        }
+    }
+    assert!(redacted > 20);
+    let view2 = s.checked_product(WORLD, Some(7), club)?;
+    assert_eq!(view, view2);
+    assert_eq!(seq as u64, s.world.founders.revision());
     drop(s);
     s = restart(db)?;
     assert_eq!(view, s.checked_product(WORLD, Some(7), club)?);

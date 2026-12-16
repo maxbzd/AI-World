@@ -117,6 +117,7 @@ impl World {
                     tested: Map::new(),
                     readers: Map::new(),
                     latest: Map::new(),
+                    seen: Map::new(),
                     notes: Map::new(),
                     slots: Map::new(),
                     balances: Map::new(),
@@ -212,6 +213,7 @@ impl World {
                             ids.remove(&who);
                         }
                         a.latest.remove(&who);
+                        a.seen.remove(&who);
                         (2, 0)
                     }
                     Contribute => {
@@ -375,6 +377,7 @@ impl World {
                             ),
                             "unreadable"
                         );
+                        a.seen.insert(me, *entry);
                         (4, 0)
                     }
                     Offer { at_minute } => {

@@ -211,11 +211,24 @@ pub struct Balance {
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct View {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub access: Option<Access>,
     pub card: Card,
     pub notes: Vec<Note>,
     pub slots: Vec<Slot>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub balance: Option<Balance>,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Access {
+    pub member: bool,
+    pub partner: bool,
+    pub invited: bool,
+    pub invited_to_team: bool,
+    pub successor: bool,
+    pub ready_for_testing: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_read: Option<Id>,
 }
 /// Manual: only trusted commands. Parallel: may build beside an incumbent.
 /// Reuse: try a compatible alternative first. All three are explicitly opt-in.

@@ -18,7 +18,16 @@ fn pack() -> Result<Pack> {
 fn open(path: &Path) -> Result<Sim> {
     Sim::open_saved(path, pack()?, mind())
 }
+// Test-only clock formatter; redaction and SQLite read path are the real server.
+mod adapter {
+    pub fn format_time(t: i64) -> String {
+        t.to_string()
+    }
+}
+#[path = "../../server/src/events_db.rs"]
+mod events_db;
 include!("../../lab/world-v7-social/85-founders/manual.rs");
+include!("../../lab/world-v7-social/85-founders/compose.rs");
 fn main() -> Result<()> {
     let a: Vec<_> = std::env::args().collect();
     let db = Path::new(&a[1]);
@@ -27,6 +36,9 @@ fn main() -> Result<()> {
         return Ok(());
     }
     let seed: u64 = a[3].parse()?;
+    if a[2] == "compose" {
+        return compose(db, seed, &a[4]);
+    }
     if a[2] == "manual" {
         return manual(db, seed, &a[4]);
     }

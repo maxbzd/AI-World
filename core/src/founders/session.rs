@@ -76,6 +76,20 @@ impl Sim {
         self.check_snapshot(world_id)?;
         Ok(self.world.product_view(app, viewer))
     }
+    /// Quote a fresh intent. Neither the journal nor the resident's activity
+    /// changes. The actor must still submit the request to obtain an event ID.
+    pub fn preview_product(&self, principal: Rid, q: &Request) -> Result<Receipt> {
+        self.check_snapshot(&q.world_id)?;
+        let p = self.world.prepare_product(self.world.now, principal, q)?;
+        Ok(Receipt {
+            accepted: true,
+            reason: None,
+            revision: self.world.founders.revision,
+            event_ids: vec![],
+            cost_minutes: p.record.cost_minutes,
+            amount_minor: p.record.amount_minor,
+        })
+    }
     /// Trusted host supplies the resident independently of the body; never let
     /// a request carry its own authority. Errors indicate a stale session or I/O.
     pub fn product_change(&mut self, principal: Rid, request: Request) -> Result<Receipt> {
@@ -111,8 +125,8 @@ impl Sim {
         }
         Ok(receipt)
     }
-    /// Called only in the scheduler transaction. One optional slot replaces
-    /// a routine, never a direct user instruction or a paid model's decision.
+    /// Only in the scheduler transaction. Development replaces a routine,
+    /// small operations consume slack before it. Never a direct instruction.
     pub(crate) fn product_week(&mut self, actor: Rid, t: SimTime) -> Result<i64> {
         let Some((world, policy)) = &self.product_mode else {
             return Ok(0);
@@ -139,6 +153,18 @@ impl Sim {
         };
         let p = self.world.prepare_product(t, actor, &q)?;
         let cost = i64::from(p.record.cost_minutes);
+        // A routine at t is a forecast; actual plans can still change it.
+        // Never displace a forecast rest or date with a development task.
+        if cost > 10
+            && matches!(
+                life::habit(&self.world, &self.world.residents[&actor], t)
+                    .activity
+                    .as_str(),
+                "sleep" | "invite"
+            )
+        {
+            return Ok(0);
+        }
         let event = Event::Product85 {
             record: Box::new(p.record),
         };
