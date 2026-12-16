@@ -30,6 +30,8 @@ struct MindArgs {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Диагностика игрового каталога: кандидаты не являются действующими площадками.
+    Catalog(aiworld_core::catalog::Inspect),
     /// Показать, какие модели доступны по ключу провайдера из providers.toml
     Models {
         /// Имя провайдера из providers.toml
@@ -50,6 +52,8 @@ enum Cmd {
     },
     /// Создать новый мир с первоначальным населением
     New {
+        #[command(flatten)]
+        start: aiworld_core::catalog::Start,
         #[arg(long)]
         db: PathBuf,
         #[arg(long, default_value = "data/world/kyiv-2019")]
@@ -173,9 +177,10 @@ fn print_usage(sim: &Sim) {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
-        Cmd::New { db, pack, seed, residents } => {
+        Cmd::Catalog(inspect) => inspect.run(brain())?,
+        Cmd::New { db, pack, seed, residents, start } => {
             let pack = Pack::load(&pack)?;
-            let sim = Sim::create(&db, pack, seed, residents, brain())?;
+            let sim = start.create(&db, pack, seed, residents, brain())?;
             println!("Мир «{}» создан: {} жителей, старт {}, файл {}", sim.pack.world.name, residents, sim.world.now, db.display());
             let counts = sim.pack.provenance_counts();
             println!("Данные пака по происхождению: {counts:?}");

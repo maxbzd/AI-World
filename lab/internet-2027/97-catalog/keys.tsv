@@ -1,0 +1,80 @@
+name	key	check	ru	uk	aliases
+X (Twitter)	x	quote_origin	Цитата и первоисточник	Цитата та першоджерело	Twitter|Твиттер|Твіттер|Икс|Ікс
+Threads	threads	conversation	Ветка ответов знакомых	Гілка відповідей знайомих	Тредс
+Instagram	instagram	story_expiry	Сетка и исчезающая история	Сітка та зникаюча історія	Инстаграм|Інстаграм
+TikTok	tiktok	video_feedback	Лента с учётом досмотра	Стрічка з урахуванням перегляду	Тикток|Тікток|Tik Tok
+YouTube	youtube	channel_archive	Канал и поиск по архиву	Канал і пошук в архіві	Ютуб|Ютьюб
+Telegram	telegram	channel_roles	Канал и права публикации	Канал і права публікації	Телеграм
+Discord	discord	server_roles	Комнаты и роли сервера	Кімнати та ролі сервера	Дискорд|Діскорд
+WhatsApp	whatsapp	agreed_call	Звонок по договорённости	Узгоджений дзвінок	Ватсап
+Signal	signal	consent_expiry	Согласие и срок хранения	Згода та термін зберігання	Сигнал
+Viber	viber	community_admin	Права местного сообщества	Права місцевої спільноти	Вайбер
+Reddit	reddit	moderated_votes	Модерация и голоса в ветке	Модерація й голоси в гілці	Реддит|Реддіт
+Facebook	facebook	event_attendance	Встреча с проверкой явки	Зустріч із перевіркою явки	Фейсбук
+VK	vk	music_event	Музыка и события сообщества	Музика та події спільноти	ВК|ВКонтакте
+Snapchat	snapchat	save_ephemeral	Выбор сохранить историю	Вибір зберегти історію	Снапчат
+Pinterest	pinterest	shared_board	Общая доска с источниками	Спільна дошка з джерелами	Пинтерест|Пінтерест
+Bluesky	bluesky	feed_choice	Смена ленты и перенос подборки	Зміна стрічки та перенесення добірки	Блюскай
+Mastodon	mastodon	federated_follow	Подписка между серверами	Підписка між серверами	Мастодон
+Chrome	chrome	restore_tabs	Восстановление вкладок	Відновлення вкладок	Google Chrome|Хром
+Firefox	firefox	bookmark_profile	Закладки по профилям	Закладки за профілями	Mozilla Firefox|Файрфокс
+Safari	safari	local_preferences	Местные предпочтения	Місцеві налаштування	Сафари|Сафарі
+Microsoft Edge	microsoft_edge	session_profile	Сессии по профилям	Сеанси за профілями	Edge
+WordPress	wordpress	diary_publish	Публикация дневника	Публікація щоденника	Вордпресс
+Wix	wix	visual_builder	Визуальный редактор	Візуальний редактор	Викс|Вікс
+Tilda	tilda	landing_form	Страница с рабочей формой	Сторінка з робочою формою	Тильда|Тільда
+Google	google	public_search	Поиск по открытым страницам	Пошук відкритими сторінками	Гугл
+Bing	bing	alternative_rank	Альтернативная сортировка	Альтернативне впорядкування	Бинг|Бінг
+DuckDuckGo	duckduckgo	private_search	Поиск без истории	Пошук без історії	DDG
+Wikipedia	wikipedia	versioned_article	Версии статьи	Версії статті	Википедия|Вікіпедія
+Medium	medium	authored_story	Авторская публикация	Авторська публікація	Медиум|Медіум
+Substack	substack	paid_newsletter	Архив и платная рассылка	Архів та платна розсилка	Сабстак
+Gmail	gmail	mail_delivery	Доставка писем	Доставка листів	Джимейл
+Outlook	outlook	calendar_mail	Письмо с приглашением	Лист із запрошенням	Аутлук
+Zoom	zoom	meeting_room	Вход на встречу	Вхід на зустріч	Зум
+Google Meet	google_meet	calendar_meeting	Встреча из календаря	Зустріч із календаря	Гугл Мит|Гугл Міт
+Spotify	spotify	album_artist	Переход от альбома к исполнителю	Перехід від альбому до виконавця	Спотифай|Спотіфай
+Apple Music	apple_music	music_collection	Музыкальная подборка	Музична добірка	Эпл Мьюзик
+SoundCloud	soundcloud	indie_release	Независимый трек	Незалежний трек	Саундклауд
+Netflix	netflix	series_progress	Серии и продолжение просмотра	Серії та продовження перегляду	Нетфликс|Нетфлікс
+Twitch	twitch	live_clip	Клип из эфира	Кліп з ефіру	Твич|Твіч
+Steam	steam	game_purchase	Игровой магазин	Ігрова крамниця	Стим|Стім
+itch.io	itch_io	indie_work	Независимая игра	Незалежна гра	Itch
+Patreon	patreon	support_cancel	Отмена уровня поддержки	Скасування рівня підтримки	Патреон
+LinkedIn	linkedin	job_referral	Рекомендация и отклик	Рекомендація та відгук	Линкедин|Лінкедін
+Indeed	indeed	vacancy_search	Поиск вакансии	Пошук вакансії	Индид
+Upwork	upwork	advance_contract	Договор с авансом	Угода з авансом	Апворк
+Fiverr	fiverr	deliver_order	Сдача заказа	Здавання замовлення	Файвер
+Coursera	coursera	course_path	Путь по курсу	Шлях за курсом	Курсера
+Khan Academy	khan_academy	skill_practice	Проверка и применение навыка	Перевірка й застосування навички	Академия Хана|Академія Хана
+Google Docs	google_docs	document_edit	Совместный документ	Спільний документ	Гугл Документы|Гугл Документи
+Notion	notion	team_knowledge	Общая база знаний	Спільна база знань	Ноушен
+Slack	slack	team_thread	Обсуждение команды	Обговорення команди	Слак
+Microsoft Teams	microsoft_teams	team_decision	Решение команды	Рішення команди	Teams
+Behance	behance	portfolios	Авторское портфолио	Авторське портфоліо	Беханс
+Dribbble	dribbble	design_showcase	Галерея работ	Галерея робіт	Дриббл|Дріббл
+Canva	canva	visual_blocks	Блоки макета	Блоки для макета	Канва
+GitHub	github	product_version	Версии игрового проекта	Версії ігрового проєкту	Гитхаб|Гітхаб
+ChatGPT	chatgpt	labeled_chat	Симуляция чата с указанием движка	Симуляція чату із зазначенням рушія	Chat GPT|ЧатГПТ
+Gemini	gemini	labeled_assistant	Симуляция помощника с указанием движка	Симуляція помічника із зазначенням рушія	Джемини|Джеміні
+Claude	claude	labeled_draft	Симуляция черновика с указанием движка	Симуляція чернетки із зазначенням рушія	Клод
+Amazon	amazon	order_fulfillment	Заказ и выдача товара	Замовлення та видача товару	Амазон
+eBay	ebay	item_auction	Аукцион товара	Аукціон товару	Ибей|Ібей
+Etsy	etsy	handmade_order	Заказ ручной работы	Замовлення ручної роботи	Этси|Етсі
+Rozetka	rozetka	pickup	Самовывоз покупки	Самовивіз покупки	Розетка
+OLX	olx	listing	Объявление жителя	Оголошення жителя	ОЛХ
+PayPal	paypal	simulated_wallet	Игровой кошелёк	Ігровий гаманець	Пейпал
+Stripe	stripe	simulated_settlement	Игровой расчёт продавца	Ігровий розрахунок продавця	Страйп
+App Store	app_store	app_install	Установка версии	Встановлення версії	AppStore
+Google Play	google_play	app_update	Обновление приложения	Оновлення застосунку	Гугл Плей
+Google Maps	google_maps	place_lookup	Поиск места	Пошук місця	Гугл Карты|Гугл Карти
+Uber	uber	trip_completion	Фактическая поездка	Фактична поїздка	Убер
+Bolt	bolt	driver_fare	Водитель и тариф	Водій і тариф	Болт
+Airbnb	airbnb	host_stay	Проживание у хозяина	Проживання в господаря	Эйрбиэнби
+Booking.com	booking_com	reservation	Бронирование номера	Бронювання номера	Booking|Букинг|Букінг
+Glovo	glovo	kitchen_queue	Очередь кухни	Черга кухні	Глово
+Wolt	wolt	courier_delivery	Доставка курьером	Доставка кур’єром	Волт
+Eventbrite	eventbrite	event_schedule	Афиша и посещение	Афіша та відвідування	Ивентбрайт
+Ticketmaster	ticketmaster	ticket_admission	Вход по билету	Вхід за квитком	Тикетмастер
+Tinder	tinder	adult_match	Взаимный интерес взрослых	Взаємна зацікавленість дорослих	Тиндер|Тіндер
+Bumble	bumble	adult_consent	Согласие взрослых на знакомство	Згода дорослих на знайомство	Бамбл

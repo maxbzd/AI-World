@@ -235,6 +235,17 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
     }
 
+    /// Read catalogue settings, R6 clock and revision in one SQLite snapshot.
+    pub(crate) fn catalog_stamp(&self) -> Result<(i64, SimTime, Option<String>)> {
+        let (seq, high, clock, settings): (i64, i64, String, Option<String>) = self.conn.query_row(
+            "SELECT (SELECT MAX(seq) FROM events), seq, (SELECT value FROM meta WHERE key='now'),
+                (SELECT value FROM meta WHERE key='net97_catalog') FROM sqlite_sequence WHERE name='events'",
+            [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+        )?;
+        anyhow::ensure!(high == seq, "Повреждена граница журнала");
+        Ok((seq, SimTime(clock.parse()?), settings))
+    }
+
     pub fn meta_get(&self, key: &str) -> Result<Option<String>> {
         Ok(self.conn.query_row("SELECT value FROM meta WHERE key=?1", [key], |r| r.get(0)).optional()?)
     }
