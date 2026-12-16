@@ -50,7 +50,7 @@ edit('replay.rs', '            Event::Attention { record } =>',
 edit('studio.rs', '        self.world.attention =', '        self.world.live.revision=header_seq;\n')
 edit('sim.rs', '            if let Event::Attention { record } = &ev {',
      '            if let Event::Live{record}=&ev {sim.world.check_live_record(t,seq,record)?;}\n')
-edit('world.rs', '    pub attention:', '    pub live: crate::live::Ledger,\n')
+edit('world.rs', '    pub attention: crate::attention::Timeline,', '    pub live: crate::live::Ledger,\n')
 edit('world.rs', '        self.attention.observe(t, ev);',
      '''        if let Event::Live{record}=ev
             && self.check_live_record(t,self.live.revision()+1,record).is_err() {return;}

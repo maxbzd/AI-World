@@ -49,6 +49,7 @@ type Shared = Arc<Mutex<Controller>>;
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 enum Request {
     View {
+        actor: Option<u32>,
         before: Option<i64>,
     },
     Submit {
@@ -74,7 +75,7 @@ fn execute(c: &mut Controller, req: Request) -> Result<Value> {
     let t = w.now;
     let stale = json!({"accepted":false,"reason":"stale"});
     match req {
-        Request::View { before } => {
+        Request::View { before, actor } => {
             let actors: Vec<_> = w
                 .residents
                 .values()
@@ -85,7 +86,12 @@ fn execute(c: &mut Controller, req: Request) -> Result<Value> {
             let program = w
                 .live_program(scope, before)
                 .map_err(|_| anyhow::anyhow!("Wrong world"))?;
-            Ok(json!({"actors":actors,"scope":scope,"epoch":c.epoch,"program":program}))
+            let connection = actor
+                .or_else(|| actors.first()?.get("id")?.as_u64().map(|i| i as u32))
+                .and_then(|id| w.live_connection(scope, id));
+            Ok(
+                json!({"actors":actors,"scope":scope,"epoch":c.epoch,"program":program,"connection":connection}),
+            )
         }
         Request::Submit { epoch, intent } => {
             if epoch != c.epoch {

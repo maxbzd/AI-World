@@ -139,3 +139,14 @@ impl World {
         })
     }
 }
+
+impl World {
+    /// Trusted owner only: a *single* current slot for the chosen resident.
+    /// Never return all the attendees in the public channel guide.
+    pub fn live_connection(&self, scope: &Scope, who: ResidentId) -> Option<(i64, i64)> {
+        if !self.live.permits(scope) || !self.live_participant(who, self.now) {
+            return None;
+        }
+        self.live.slot(who, self.now.0).map(|s| (s.show, s.until))
+    }
+}

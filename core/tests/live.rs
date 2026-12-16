@@ -507,3 +507,133 @@ fn studio_draft_cannot_receive_requests() {
     ask(&mut s, actor, announce(1200, None, true), Scheduled);
     reopen(&db, s);
 }
+#[test]
+fn viewer_misses_a_shift_then_catches_up() {
+    let (db, mut s) = create(12630);
+    let [worker, ..] = roster(&s);
+    let host = s
+        .world
+        .alive_ids()
+        .into_iter()
+        .find(|&id| {
+            id != worker
+                && s.world.live_participant(id, s.world.now)
+                && s.world.residents[&id].studying.is_none()
+        })
+        .unwrap();
+    for (id, profession) in [(host, None), (worker, Some("engineer".into()))] {
+        s.god(
+            vec![id],
+            vec![GodOp::SetJob {
+                profession,
+                wage_uah: 21000.0,
+            }],
+            "Только контроль расписания",
+        )
+        .unwrap();
+    }
+    advance(&mut s, 535);
+    let start = s.world.now.0;
+    let show = ask(&mut s, host, announce(start, None, true), Scheduled);
+    ask(&mut s, host, Start { show }, OnAir);
+    ask(&mut s, worker, Watch { show, minutes: 6 }, Shift);
+    advance(&mut s, 5);
+    ask(&mut s, worker, Watch { show, minutes: 1 }, Shift);
+    advance(&mut s, 660);
+    assert_eq!(card(&s, show)["audience"]["unique"], 0);
+    ask(&mut s, worker, Replay { show, minutes: 4 }, Reserved);
+    advance(&mut s, 4);
+    let s = reopen(&db, s);
+    assert_eq!(card(&s, show)["audience"]["replay_minutes"], 4);
+    assert_eq!(card(&s, show)["audience"]["unique"], 0);
+}
+
+#[test]
+fn boundary_and_request_abuse() {
+    let (db, mut s) = evening(12633);
+    let [host, v, ..] = roster(&s);
+    let start = s.world.now.0;
+    for bad in [i64::MAX, -5, start - 1] {
+        ask(&mut s, host, announce(bad, None, true), Invalid);
+    }
+    ask(&mut s, host, announce(start, Some(host), true), NoAccess);
+    let show = ask(&mut s, host, announce(start, None, true), Scheduled);
+    ask(&mut s, host, announce(start + 9, None, true), Busy);
+    ask(&mut s, host, announce(start + 10, None, true), Scheduled);
+    let scene = ask(&mut s, host, Start { show }, OnAir);
+    ask(&mut s, v, Watch { show, minutes: 0 }, Invalid);
+    ask(&mut s, v, Watch { show, minutes: 3 }, Reserved);
+    ask(&mut s, v, Leave { show }, Left);
+    let old = s.world.now;
+    assert!(s.world.live_connection(&scope(), v).is_none());
+    assert_eq!(card(&s, show)["audience"]["online"], 0);
+    advance(&mut s, 1);
+    assert_eq!(card(&s, show)["audience"]["unique"], 0);
+    assert!(s.act_now(v, "Задним числом", vec![], old).is_err());
+    ask(&mut s, v, Watch { show, minutes: 4 }, Reserved);
+    assert_eq!(
+        s.world.live_connection(&scope(), v),
+        Some((show, start + 5))
+    );
+    let foreign = Scope {
+        app_id: 5,
+        ..scope()
+    };
+    assert!(s.world.live_connection(&foreign, v).is_none());
+    let mut foreign_req = request(&s, v, Leave { show });
+    foreign_req.app_id = 5;
+    assert_eq!(
+        s.live_submit(&foreign, foreign_req).unwrap().reason,
+        WrongWorld
+    );
+    advance(&mut s, 1);
+    ask(&mut s, v, Clip { show, scene }, Unseen);
+    ask(
+        &mut s,
+        v,
+        Chat {
+            show,
+            text: "\u{202e}данные".into(),
+        },
+        Invalid,
+    );
+    ask(
+        &mut s,
+        v,
+        Chat {
+            show,
+            text: "Текст".repeat(50),
+        },
+        Invalid,
+    );
+    ask(
+        &mut s,
+        v,
+        Chat {
+            show,
+            text: "Новая строка".into(),
+        },
+        Posted,
+    );
+    let s = reopen(&db, s);
+    let seq = s.world.live.revision();
+    drop(s);
+    let sql = Connection::open(&db.0).unwrap();
+    sql.execute("UPDATE events SET kind='effects' WHERE seq=?1", [seq])
+        .unwrap();
+    assert!(Sim::open_saved(&db.0, pack(), brain()).is_err());
+}
+
+#[test]
+fn cursor_is_shared_by_two_controllers() {
+    let (db, mut a) = evening(12635);
+    let mut b = Sim::open_saved(&db.0, pack(), brain()).unwrap();
+    let actor = roster(&a)[0];
+    let now = a.world.now.0;
+    ask(&mut a, actor, announce(now, None, true), Scheduled);
+    let intent = request(&b, actor, announce(now + 10, None, true));
+    assert_eq!(b.live_submit(&scope(), intent).unwrap().reason, Stale);
+    assert_eq!(panel(&b)["total"], 0);
+    let b = Sim::open_saved(&db.0, pack(), brain()).unwrap();
+    assert_eq!(panel(&b)["total"], 1);
+}

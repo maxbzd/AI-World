@@ -39,6 +39,7 @@ function draw(){
   const people=snapshot.actors.map(a=>[a.id,person(a.id)]);
   options('actor',people);
   options('moderator',[['','Только ведущий'],...people.filter(([id])=>id!==+$('actor').value)]);
+  $('connection').textContent=snapshot.connection?'Канал №'+snapshot.connection[0]+' · занят до '+clock(snapshot.connection[1]):'Нет подключения к эфиру';
   const guide=$('guide'), focus=Number(location.hash.slice(1));
   guide.replaceChildren();
   if(focus)guide.append(link('← К программе',''));
@@ -62,6 +63,7 @@ function card(s,detail){
     n.append(stats,el('small','Пик и уникальные после полной минуты · '+s.audience.live_minutes+' зрительских минут'));
   }
   if(!detail){n.append(link('Открыть канал →',s.show));return n}
+  const joined=snapshot.connection?.[0]===s.show;
   const row=el('div',undefined,'row');n.append(row);
   if(host&&s.phase==='ready')row.append(button('Начать эфир',()=>send('start'),'accent'));
   if(host&&['ready','scheduled'].includes(s.phase))row.append(button('Отменить эфир',()=>send('cancel')));
@@ -74,16 +76,17 @@ function card(s,detail){
     const live=s.phase==='live', max=s.end-(live?snapshot.program.now_minute:s.opened);
     const minutes=el('input');minutes.type='number';minutes.min=1;minutes.max=max;minutes.value=Math.min(10,max);minutes.required=true;
     minutes.setAttribute('aria-label','Минут просмотра');
-    row.append(minutes,button(live?'Смотреть эфир':'Смотреть запись',()=>{
+    if(!joined)row.append(minutes,button(live?'Смотреть эфир':'Смотреть запись',()=>{
       if(minutes.reportValidity())send(live?'watch':'replay',{minutes:+minutes.value})
-    },'accent'),button('Выйти',()=>send('leave')));
-    if(live)for(const dest of snapshot.program.shows.filter(x=>x.phase==='live'&&x.host!==actor&&x.host!==s.host))
+    },'accent'));
+    if(joined)row.append(button('Выйти',()=>send('leave')));
+    if(live&&joined)for(const dest of snapshot.program.shows.filter(x=>x.phase==='live'&&x.host!==actor&&x.host!==s.host))
       row.append(button('Перейти: '+dest.title,()=>send('transfer',{to:dest.show})));
   }
   if(s.scenes.length)n.append(el('h3','На сцене'));
   for(const scene of s.scenes){
     const d=el('div',clock(scene.minute)+' · '+scene.text,'line');
-    if(s.phase==='live'&&s.record)d.append(' ',button('Клип №'+scene.seq,()=>send('clip',{scene:scene.seq})));
+    if(s.phase==='live'&&s.record&&joined)d.append(' ',button('Клип №'+scene.seq,()=>send('clip',{scene:scene.seq})));
     n.append(d);
   }
   if(s.clips.length)n.append(el('h3','Клипы'));
@@ -94,12 +97,12 @@ function card(s,detail){
   if(s.chat.length)n.append(el('h3','Чат'));
   for(const msg of s.chat){
     const d=el('div',clock(msg.minute)+' · '+person(msg.author)+': '+msg.text,'line');
-    if(s.phase==='live'&&(host||s.moderator===actor)&&msg.author!==actor)
+    if(s.phase==='live'&&joined&&(host||s.moderator===actor)&&msg.author!==actor)
       d.append(' ',button('Убрать и запретить писать',()=>send('moderate',{message:msg.seq})));
     n.append(d);
   }
-  if(s.phase==='live'){
-    const form=el('form'), text=el('input'), label=el('label',host?'Новая сцена ведущего':'Чат · для участников эфира');
+  if(s.phase==='live'&&joined){
+    const form=el('form'), text=el('input'), label=el('label',host?'Сцена ведущего · после минуты эфира':'Чат · после минуты просмотра');
     text.id='message';label.htmlFor=text.id;text.required=true;text.maxLength=160;
     form.append(label,text,el('button','Отправить'));form.onsubmit=e=>{e.preventDefault();send('chat',{text:text.value})};n.append(form);
   }
@@ -115,7 +118,7 @@ async function refresh(receipt=null){
   const stamp=++version;
   desk.hidden=true; say('Загрузка программы…');
   try{
-    const data=await request({op:'view',before});
+    const data=await request({op:'view',before,actor:+$('actor').value||null});
     if(stamp!==version)return;
     if(snapshot&&data.epoch!==snapshot.epoch){before=null;location.hash='';$('announce').reset()}
     snapshot=data;draw();desk.hidden=false;
@@ -143,7 +146,7 @@ $('announce').onsubmit=e=>{
   submit({kind:'schedule',title:$('title').value,moderator:+$('moderator').value||null,
     start:snapshot.program.now_minute+ +$('delay').value,minutes:+$('duration').value,record:$('save').checked});
 };
-$('actor').onchange=draw;
+$('actor').onchange=()=>refresh();
 $('tick').onsubmit=e=>{
   e.preventDefault();
   apply({op:'advance',world_id:snapshot.scope.world_id,revision:snapshot.program.revision,at:snapshot.program.now_minute,minutes:+$('step').value});
