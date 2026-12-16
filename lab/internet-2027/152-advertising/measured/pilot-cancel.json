@@ -1,0 +1,168 @@
+{
+ "result": {
+  "app": 1,
+  "applications": 0,
+  "author": 3,
+  "campaign": 446,
+  "digest37": "0a62dbe0944c0b25",
+  "digest7": "50e81ae69aae7f92",
+  "estimate": 7051,
+  "events": 2156,
+  "first_card": null,
+  "first_impression": null,
+  "gross": 0,
+  "held": 600,
+  "impressions": 0,
+  "legacy": 7051,
+  "likes": [
+   5,
+   7
+  ],
+  "mode": "cancel",
+  "post": 16,
+  "purchases": 0,
+  "rates": [
+   100,
+   200
+  ],
+  "read_minutes": 0,
+  "reads": [
+   0,
+   0
+  ],
+  "returned": 600,
+  "seed": 152001,
+  "slots": 0,
+  "spent": 0,
+  "sponsored_minutes": 0,
+  "log_sha256": "a3ec19124f9a73b470f2109d70c93a49edaec327c2a9afaab46790905109e932"
+ },
+ "chain": [
+  {
+   "seq": 446,
+   "at": 10080,
+   "actor": 1,
+   "kind": "book",
+   "source": null,
+   "post": 16,
+   "app": 1,
+   "cap": 600,
+   "rate": 100,
+   "author": 3,
+   "company": 2,
+   "label": "Реклама · вымышленный мир AI World"
+  },
+  {
+   "seq": 447,
+   "at": 10080,
+   "actor": 1,
+   "kind": "hold",
+   "transaction": 447,
+   "amount": 100
+  },
+  {
+   "seq": 448,
+   "at": 10080,
+   "actor": 1,
+   "kind": "hold",
+   "transaction": 448,
+   "amount": 100
+  },
+  {
+   "seq": 449,
+   "at": 10080,
+   "actor": 1,
+   "kind": "hold",
+   "transaction": 449,
+   "amount": 100
+  },
+  {
+   "seq": 450,
+   "at": 10080,
+   "actor": 1,
+   "kind": "hold",
+   "transaction": 450,
+   "amount": 100
+  },
+  {
+   "seq": 451,
+   "at": 10080,
+   "actor": 1,
+   "kind": "hold",
+   "transaction": 451,
+   "amount": 100
+  },
+  {
+   "seq": 452,
+   "at": 10080,
+   "actor": 1,
+   "kind": "hold",
+   "transaction": 452,
+   "amount": 100
+  },
+  {
+   "seq": 453,
+   "at": 10080,
+   "actor": 1,
+   "kind": "close",
+   "source": 446
+  },
+  {
+   "seq": 454,
+   "at": 10080,
+   "actor": 1,
+   "kind": "cancel",
+   "transaction": 447,
+   "amount": 100
+  },
+  {
+   "seq": 455,
+   "at": 10080,
+   "actor": 1,
+   "kind": "cancel",
+   "transaction": 448,
+   "amount": 100
+  },
+  {
+   "seq": 456,
+   "at": 10080,
+   "actor": 1,
+   "kind": "cancel",
+   "transaction": 449,
+   "amount": 100
+  },
+  {
+   "seq": 457,
+   "at": 10080,
+   "actor": 1,
+   "kind": "cancel",
+   "transaction": 450,
+   "amount": 100
+  },
+  {
+   "seq": 458,
+   "at": 10080,
+   "actor": 1,
+   "kind": "cancel",
+   "transaction": 451,
+   "amount": 100
+  },
+  {
+   "seq": 459,
+   "at": 10080,
+   "actor": 1,
+   "kind": "cancel",
+   "transaction": 452,
+   "amount": 100
+  }
+ ],
+ "cash": {
+  "held": 600,
+  "spent": 0,
+  "returned": 600,
+  "gross": 0,
+  "till": 0,
+  "author": 0,
+  "customers": 0
+ }
+}
