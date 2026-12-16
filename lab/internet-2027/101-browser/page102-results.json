@@ -1,0 +1,472 @@
+{
+  "code_sha": "4e6ff5307bef9d440e404e563ae284e95a95bdad",
+  "code_tree": "3873d454ca6dbd5a9ed5db4b6420b8946466b119",
+  "harness_107": "2ae6cbf3183c9da1e40ef99ce1c00a0d7de8e959",
+  "assembly_pins": {
+    "92": {
+      "pr": 66,
+      "sha": "ffd1e4fff2e7849c6f606fe2f1fa59bc06268d8e"
+    },
+    "93": {
+      "pr": 69,
+      "sha": "bbd2eb8b5303f1bf03f07ca97df45d8e76129bd0"
+    },
+    "95": {
+      "pr": 65,
+      "sha": "b99ff5819f25509c6d4db66ca18753ff99857859"
+    },
+    "96": {
+      "pr": 91,
+      "sha": "cecf59ed282840a0f1580a3e5c0981c8fc394854"
+    },
+    "98": {
+      "pr": 67,
+      "sha": "b3779cda835413c33c195e8c1937992ba5e9a599"
+    },
+    "99": {
+      "pr": 72,
+      "sha": "250baa6dfe6281b90267d5b0e2422ade726ba0bd"
+    },
+    "100": {
+      "pr": 74,
+      "sha": "adbee3f6a642a713d0453d8220cc146ef2ecaa34"
+    },
+    "101": {
+      "pr": 87,
+      "sha": "31baae5cb57d9b99adec5421f6098c998dc1c49c"
+    },
+    "102": {
+      "pr": 83,
+      "sha": "1dcf61eedc342431489bbd8a74a573050c7deeef"
+    },
+    "103": {
+      "pr": 92,
+      "sha": "8bd0fd6892cfd5e0e89f2f130b4e6ce311a170de"
+    },
+    "104": {
+      "pr": 98,
+      "sha": "629942d6b9386981436a26f289062fc33abdef95"
+    },
+    "105": {
+      "pr": 101,
+      "sha": "d3f2c3e6c377aa65f86a99d7836956697e270a7c"
+    },
+    "106": {
+      "pr": 88,
+      "sha": "2f9691a624e23bb2b18437f19117fc6db1cf3728"
+    }
+  },
+  "compiled_desktop_sha256": "b49d1c7a1c1f84a76814efbf4c17de41f29846aef6c88c2b7dc561785b079f9a",
+  "owner107_sha256": "873d07cb1dba75a95f6f0e4265842cc6efecfd4a44e762a076387829984db439",
+  "stock": [
+    {
+      "browser": "HeadlessChrome/156.0.8078.129",
+      "link": {
+        "address": "circle.sim/start",
+        "destination": {
+          "id": 444,
+          "kind": "page",
+          "site_id": 440,
+          "version": 1,
+          "world_id": "w20261216-200129"
+        },
+        "hops": [
+          {
+            "binding_seq": 449,
+            "domain_id": 441,
+            "tenure_seq": 441
+          }
+        ],
+        "world_id": "w20261216-200129"
+      },
+      "post": 7,
+      "prior_reproduced": true,
+      "read_before": {
+        "digest": "263f5d62f1ea45be",
+        "head": 449,
+        "journal": "000a0cddf86baca5027e26f16faf4ed18b8a014fac9b73f6fe02334fcdecd5d0",
+        "minute": 10080,
+        "posts": 7,
+        "seed": 101290,
+        "total_minor": 844494881,
+        "wallets": "9ea72e5b5105be5231a2fcb050d358bf87b5e995c4e05ccbda7c38c3e8bee3ba"
+      },
+      "seed": 101290,
+      "target": {
+        "id": 444,
+        "kind": "page",
+        "site_id": 440,
+        "version": 1,
+        "world_id": "w20261216-200129"
+      },
+      "width": 390,
+      "world": "w20261216-200129"
+    },
+    {
+      "browser": "HeadlessChrome/156.0.8078.129",
+      "link": {
+        "address": "circle.sim/start",
+        "destination": {
+          "id": 431,
+          "kind": "page",
+          "site_id": 427,
+          "version": 1,
+          "world_id": "w20261216-200140"
+        },
+        "hops": [
+          {
+            "binding_seq": 436,
+            "domain_id": 428,
+            "tenure_seq": 428
+          }
+        ],
+        "world_id": "w20261216-200140"
+      },
+      "post": 19,
+      "prior_reproduced": true,
+      "read_before": {
+        "digest": "3e4b00e43a3ca79c",
+        "head": 436,
+        "journal": "b8b3dd3a2ff9f924f58d6ccc72171ee2931163642de1ed75bf7fb23dad6e0073",
+        "minute": 10080,
+        "posts": 19,
+        "seed": 101291,
+        "total_minor": 819606493,
+        "wallets": "4eb376d2db3579ac11dfe47e1a43e80bd737ef8e15908b830902374641f9878f"
+      },
+      "seed": 101291,
+      "target": {
+        "id": 431,
+        "kind": "page",
+        "site_id": 427,
+        "version": 1,
+        "world_id": "w20261216-200140"
+      },
+      "width": 1440,
+      "world": "w20261216-200140"
+    }
+  ],
+  "pilot": [
+    {
+      "browser": "HeadlessChrome/156.0.8078.129",
+      "external_requests": 0,
+      "link": {
+        "address": "circle.sim/start",
+        "destination": {
+          "id": 444,
+          "kind": "page",
+          "site_id": 440,
+          "version": 1,
+          "world_id": "w20261216-200153"
+        },
+        "hops": [
+          {
+            "binding_seq": 449,
+            "domain_id": 441,
+            "tenure_seq": 441
+          }
+        ],
+        "world_id": "w20261216-200153"
+      },
+      "observing_mutations": 0,
+      "open_ms": 368.1,
+      "other_world": "w20261216-200156",
+      "post": 7,
+      "published": 445,
+      "read_before": {
+        "digest": "9228d5de598215d2",
+        "head": 449,
+        "journal": "000a0cddf86baca5027e26f16faf4ed18b8a014fac9b73f6fe02334fcdecd5d0",
+        "minute": 10080,
+        "posts": 7,
+        "seed": 101290,
+        "total_minor": 844494881,
+        "wallets": "9ea72e5b5105be5231a2fcb050d358bf87b5e995c4e05ccbda7c38c3e8bee3ba"
+      },
+      "seed": 101290,
+      "target": {
+        "id": 444,
+        "kind": "page",
+        "site_id": 440,
+        "version": 1,
+        "world_id": "w20261216-200153"
+      },
+      "verified": [
+        "native_post",
+        "sim_post",
+        "exact_v1_with_v2_and_draft",
+        "literal_text",
+        "local_images",
+        "bookmark_tabs_restart",
+        "same_seed_switch_in_flight",
+        "withdraw_in_flight",
+        "archived_bookmark"
+      ],
+      "width": 390,
+      "withdrawal": 450,
+      "world": "w20261216-200153"
+    },
+    {
+      "browser": "HeadlessChrome/156.0.8078.129",
+      "external_requests": 0,
+      "link": {
+        "address": "circle.sim/start",
+        "destination": {
+          "id": 431,
+          "kind": "page",
+          "site_id": 427,
+          "version": 1,
+          "world_id": "w20261216-200217"
+        },
+        "hops": [
+          {
+            "binding_seq": 436,
+            "domain_id": 428,
+            "tenure_seq": 428
+          }
+        ],
+        "world_id": "w20261216-200217"
+      },
+      "observing_mutations": 0,
+      "open_ms": 287.1,
+      "other_world": "w20261216-200219",
+      "post": 19,
+      "published": 432,
+      "read_before": {
+        "digest": "65c0178b1a6faec1",
+        "head": 436,
+        "journal": "b8b3dd3a2ff9f924f58d6ccc72171ee2931163642de1ed75bf7fb23dad6e0073",
+        "minute": 10080,
+        "posts": 19,
+        "seed": 101291,
+        "total_minor": 819606493,
+        "wallets": "4eb376d2db3579ac11dfe47e1a43e80bd737ef8e15908b830902374641f9878f"
+      },
+      "seed": 101291,
+      "target": {
+        "id": 431,
+        "kind": "page",
+        "site_id": 427,
+        "version": 1,
+        "world_id": "w20261216-200217"
+      },
+      "verified": [
+        "native_post",
+        "sim_post",
+        "exact_v1_with_v2_and_draft",
+        "literal_text",
+        "local_images",
+        "bookmark_tabs_restart",
+        "same_seed_switch_in_flight",
+        "withdraw_in_flight",
+        "archived_bookmark"
+      ],
+      "width": 1440,
+      "withdrawal": 437,
+      "world": "w20261216-200217"
+    }
+  ],
+  "clean": [
+    {
+      "browser": "HeadlessChrome/156.0.8078.129",
+      "external_requests": 0,
+      "link": {
+        "address": "circle.sim/start",
+        "destination": {
+          "id": 449,
+          "kind": "page",
+          "site_id": 445,
+          "version": 1,
+          "world_id": "w20261216-200527"
+        },
+        "hops": [
+          {
+            "binding_seq": 454,
+            "domain_id": 446,
+            "tenure_seq": 446
+          }
+        ],
+        "world_id": "w20261216-200527"
+      },
+      "observing_mutations": 0,
+      "open_ms": 395.1,
+      "other_world": "w20261216-200530",
+      "post": 15,
+      "published": 450,
+      "read_before": {
+        "digest": "34ce1a058f938eb7",
+        "head": 454,
+        "journal": "8243f6638281dc45143c43fdb1b56fc97afad0a348527adebcbc76a68491555a",
+        "minute": 10080,
+        "posts": 15,
+        "seed": 101320,
+        "total_minor": 714164861,
+        "wallets": "f0e46f34473675b95cd6a34318c1d8ffdc19a06f5d1582ba449224a98d5cf202"
+      },
+      "seed": 101320,
+      "target": {
+        "id": 449,
+        "kind": "page",
+        "site_id": 445,
+        "version": 1,
+        "world_id": "w20261216-200527"
+      },
+      "verified": [
+        "native_post",
+        "sim_post",
+        "exact_v1_with_v2_and_draft",
+        "literal_text",
+        "local_images",
+        "bookmark_tabs_restart",
+        "public_route_off",
+        "same_seed_switch_in_flight",
+        "withdraw_in_flight",
+        "archived_bookmark"
+      ],
+      "width": 390,
+      "withdrawal": 455,
+      "world": "w20261216-200527"
+    },
+    {
+      "browser": "HeadlessChrome/156.0.8078.129",
+      "external_requests": 0,
+      "link": {
+        "address": "circle.sim/start",
+        "destination": {
+          "id": 468,
+          "kind": "page",
+          "site_id": 464,
+          "version": 1,
+          "world_id": "w20261216-200606"
+        },
+        "hops": [
+          {
+            "binding_seq": 473,
+            "domain_id": 465,
+            "tenure_seq": 465
+          }
+        ],
+        "world_id": "w20261216-200606"
+      },
+      "observing_mutations": 0,
+      "open_ms": 1172.1,
+      "other_world": "w20261216-200609",
+      "post": 12,
+      "published": 469,
+      "read_before": {
+        "digest": "f717cadfe8221af3",
+        "head": 473,
+        "journal": "d68f565cb0f39761c75e82aafb697c27d6da78d75df5e8df827ee2fa1aeca4ec",
+        "minute": 10080,
+        "posts": 12,
+        "seed": 101321,
+        "total_minor": 1020847014,
+        "wallets": "c36283a36b89d8540838a6409e61afbf0057c4fdbef3c36c3e6bba47cbbb03e0"
+      },
+      "seed": 101321,
+      "target": {
+        "id": 468,
+        "kind": "page",
+        "site_id": 464,
+        "version": 1,
+        "world_id": "w20261216-200606"
+      },
+      "verified": [
+        "native_post",
+        "sim_post",
+        "exact_v1_with_v2_and_draft",
+        "literal_text",
+        "local_images",
+        "bookmark_tabs_restart",
+        "public_route_off",
+        "same_seed_switch_in_flight",
+        "withdraw_in_flight",
+        "archived_bookmark"
+      ],
+      "width": 1440,
+      "withdrawal": 474,
+      "world": "w20261216-200606"
+    }
+  ],
+  "native": [
+    {
+      "seed": 101330,
+      "width": 390,
+      "world_id": "w20261216-200709",
+      "clone": "w20261216-200711",
+      "post": 15,
+      "before": {
+        "seed": 101330,
+        "minute": 10080,
+        "digest": "613a21e56e0fa5b4",
+        "head": 427,
+        "journal": "74a0ebc061b15996e4190a589166afbb8da6c9f57b345687f85a3ea27717ece1",
+        "wallets": "ea4a3e644e2f8de31581b2768da7f2bd52ce84c71e49bdc4437eca76950dafce",
+        "total_minor": 1120289552,
+        "posts": 15
+      },
+      "open_ms": 326.5,
+      "scroll": 3041,
+      "delta": 0,
+      "base_heap": 3148044,
+      "end_heap": 3468692,
+      "day_on_ms": 1707.9,
+      "day_off_ms": 1821.5,
+      "after": {
+        "seed": 101330,
+        "minute": 11520,
+        "digest": "320f63e3c3dbec1e",
+        "head": 513,
+        "journal": "147378ad76dd5ddcbf12115e9260af868eb69c584cfa0ebb42c0c555fd673e23",
+        "wallets": "a7d82f2927e9ba80fc8cb613af637408add3a37efac76e3073a6c55473de3af6",
+        "total_minor": 1119812613,
+        "posts": 18
+      }
+    },
+    {
+      "seed": 101331,
+      "width": 1440,
+      "world_id": "w20261216-200733",
+      "clone": "w20261216-200735",
+      "post": 19,
+      "before": {
+        "seed": 101331,
+        "minute": 10080,
+        "digest": "3d073a5aaa32475f",
+        "head": 456,
+        "journal": "28144dbdf058533834811a6fa1ce09e5893dacbf2242314af2a1806f19f92b43",
+        "wallets": "91d3fe85909fea72146f93149cdc67b1cb5d70818ac71a77c145686ba58d9267",
+        "total_minor": 810381532,
+        "posts": 19
+      },
+      "open_ms": 746.6,
+      "scroll": 1357,
+      "delta": 0,
+      "base_heap": 3481276,
+      "end_heap": 3498344,
+      "day_on_ms": 1718.6,
+      "day_off_ms": 1873.4,
+      "after": {
+        "seed": 101331,
+        "minute": 11520,
+        "digest": "09a065df38df5d96",
+        "head": 527,
+        "journal": "59c77d1fcf0430d7347dd12448e58c6463cb06d68f1fe250198059912cd985d7",
+        "wallets": "6377c33d1eabf49ff9bce0c52e412632d620710d6d693b0d7a234fd01705af4e",
+        "total_minor": 809814025,
+        "posts": 21
+      }
+    }
+  ],
+  "node_passed": 32,
+  "screens_sha256": {
+    "1440-page102-revoked.jpg": "4ffa3c9564b09910bbe5e10526cf6ce22faf2e5318240ed71036c2ab5943d3f1",
+    "1440-page102-world.jpg": "2062e13db8c9eecce8f6f6073fb9d27e85374ea219c8e1a9a7e53ff034a9ea85",
+    "1440-page102.jpg": "f04026ef1ab0dcf3eddfe8e3e67c060ee739e0493c8602ae5e06f2e14746ea3a",
+    "390-page102-revoked.jpg": "05b1b4249bef9fced094f7375c0f58be5304f7b841b3f0840a1b0ccc36d4ca3a",
+    "390-page102-world.jpg": "12c3175bb9c63f7ed59b582b35e9ad2d810fe852693f352958f2a93fbe82b125",
+    "390-page102.jpg": "e16c72109f6625c5cc9d0afbe25be41fd2f649e69efcd71c1b655b276c7ce916"
+  },
+  "rust_sources_unchanged": true,
+  "rust_retest": "not started: shared build slot unavailable"
+}

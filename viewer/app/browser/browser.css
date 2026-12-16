@@ -1,0 +1,89 @@
+/* R6 colours, no remote fonts, thumbnails or page-supplied styles. */
+.b101 { max-width:1080px; margin-inline:auto; min-width:0; overflow-wrap:anywhere }
+.b101 :is(h1,h2,h3,ul,p) { margin:0 }
+.b101 :is(h1,h2,h3) { text-wrap:balance; letter-spacing:normal }
+.b101 h1 { font:500 clamp(26px,3.1vw,42px)/1.16 var(--serif,Georgia,serif); margin-bottom:17px }
+.b101 h2 { font-size:19px; margin-block:22px 14px }
+.b101 h3 { font-size:17px }
+.b101 :is(button,a,input,select):focus-visible { outline:2px solid var(--accent-hi); outline-offset:2px }
+.b101 :is(input,select) { font:inherit; min-width:0; padding:9px 13px; min-height:40px;
+  border:1px solid var(--line-2); background:var(--bg-inset); color:var(--text); border-radius:12px }
+.b101 .btn { height:auto; min-height:36px; min-width:0; max-width:100%; padding:8px 11px;
+  white-space:normal; overflow-wrap:anywhere; border-radius:12px; line-height:1.25; text-decoration:none }
+.b101 .btn[disabled] { opacity:.46 }
+.b101 small,.b101 footer,.b101-hint { color:var(--text-2); font-size:13px; line-height:1.5 }
+.b101 footer { margin-top:20px; padding-bottom:28px; max-width:78ch }
+.b101 .b101-hint,.b101 .b101-error { padding:12px 0 }
+.b101 .b101-error { color:var(--neg) }
+.b101-line { display:flex; gap:7px; align-items:center; flex-wrap:wrap; min-width:0 }
+.b101 [hidden] { display:none }
+.b101-head { justify-content:space-between; margin:0 0 16px; gap:12px }
+.b101-tag { display:flex; gap:8px; align-items:center; color:var(--accent-hi); font-weight:600; font-size:16px }
+.b101-bar { padding:12px; border-radius:19px; background:var(--bg-2); border:1px solid var(--line-2) }
+.b101-rail,.b101-tools,.b101 form,.b101-tabs,.b101-tabs>span { display:flex; align-items:center; gap:6px; min-width:0 }
+.b101-tabs { flex:1; overflow:auto; padding:4px; position:relative; scrollbar-width:thin }
+.b101-tabs>span { flex:0 0 auto; max-width:216px; background:var(--bg-inset); border-radius:12px; gap:0 }
+.b101-tabs>span.on { background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent-line) }
+.b101-tabs .btn { border:0; background:none; box-shadow:none; display:block }
+.b101-tabs .btn[role=tab] { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.b101-tabs .btn[aria-selected=true],.b101 [aria-pressed=true] { color:var(--accent-hi) }
+.b101-tabs .btn[data-b101=close] { flex:none; padding-inline:8px }
+.b101-tabs .btn:hover { background:var(--bg-4) }
+.b101 button[data-b101=new] { width:38px; font-size:20px; padding-block:3px }
+.b101-tools { margin:8px 0; gap:12px; flex-wrap:wrap }
+.b101-tools .btn { min-width:36px; padding:8px }
+.b101 form { flex:1 1 290px; padding:4px; border-radius:14px; background:var(--bg-inset) }
+.b101 form input { flex:1; border:0; padding:4px 9px; min-height:34px; font-size:15px }
+.b101 form button.btn,.b101 [data-b101=link] { color:var(--accent-hi); border-color:var(--accent-line); background:var(--accent-soft) }
+.b101 .b101-actions .btn { background:none; border-color:transparent; box-shadow:none }
+.b101 .b101-actions .btn:hover,.b101 .btn[data-b101=link]:hover { background:var(--bg-3); border-color:var(--accent-line) }
+.b101-sheet { margin-top:16px; padding:clamp(15px,2.5vw,32px); border:1px solid var(--line-2); border-radius:20px;
+  background:linear-gradient(130deg,var(--bg-2),var(--bg-1)); min-width:0 }
+.b101-article { border-bottom:1px solid var(--line-2); padding-bottom:18px }
+.b101-article p[dir] { white-space:pre-wrap; font-size:17px; line-height:1.7; max-width:65ch; margin-block:18px }
+.b101-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:12px }
+.b101-cards article { min-width:0; display:flex; flex-direction:column; gap:9px; padding:16px;
+  background:var(--bg-inset); border-radius:14px; border:1px solid var(--line) }
+.b101-cards p { color:var(--text-2); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
+.b101-cards .b101-line { margin-top:auto }
+.b101-list input { width:100%; margin-block:10px }
+.b101-list ul { padding:0; list-style:none }
+.b101-list li { margin-block:7px }
+.b101-list .btn[data-b101=visit] { flex:1; text-align:left; justify-content:space-between; flex-wrap:wrap }
+@media(max-width:540px) {
+  .b101-tabs { flex-wrap:wrap; max-height:144px }
+  .b101-tabs>span { max-width:100% }
+  .b101-rail { align-items:flex-start }
+  .b101 button[data-b101=new] { margin-top:4px }
+  .b101 .btn { padding-inline:9px; min-height:40px }
+  .b101 .b101-actions { display:grid; grid-template-columns:1fr 1fr; gap:3px }
+  .b101 .b101-actions .btn { padding-inline:3px; font-size:13px }
+  .b101-tools { gap:6px }
+  .b101-tools>.b101-line { width:100%; justify-content:space-between }
+  .b101 .b101-tools .btn { min-width:48px }
+  .b101-cards article { padding:12px }
+  .b101-article p[dir] { font-size:16px }
+}
+
+/* Read-only editions use the same body and contrast as the R6 browser. */
+.b101-edition-info b { font-size:13px; color:var(--accent-hi); padding:4px 9px;
+  background:var(--accent-soft); border:1px solid var(--accent-line); border-radius:999px }
+.b101-edition-content { display:grid; gap:14px; margin-top:16px; max-width:780px }
+.b101-edition-content > :is(p,section,details) { min-width:0; padding:14px;
+  background:var(--bg-inset); border:1px solid var(--line); border-radius:14px }
+.b101-edition-content .b101-prose { white-space:pre-wrap; line-height:1.65 }
+.b101-edition-content h2 { margin:4px 0 7px; font-size:17px }
+.b101-edition-content details[open] p { margin-top:9px }
+.b101-edition-content summary { cursor:pointer; font-weight:600 }
+.b101-edition-content summary:focus-visible { outline:2px solid var(--accent-hi); outline-offset:3px }
+.b101-edition-content figure { margin:0; min-width:0 }
+.b101-edition-content img { display:block; width:100%; aspect-ratio:2; object-fit:cover;
+  border-radius:14px; background:var(--bg-inset) }
+.b101-edition-content figcaption { color:var(--text-2); padding-top:4px; font-size:13px }
+.b101-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px }
+
+.b101-forms { margin-block:16px 0; max-width:780px; padding:13px 14px;
+  border:1px solid var(--line); border-radius:14px; background:var(--bg-inset) }
+.b101-forms h2 { margin:0 0 8px; font-size:16px }
+.b101-forms small { display:block; margin-top:7px }
+.b101-forms .btn { color:var(--accent-hi); border-color:var(--accent-line); background:var(--accent-soft) }
