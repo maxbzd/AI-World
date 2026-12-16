@@ -1,5 +1,4 @@
 """One isolated desktop per trajectory; bench excludes browser and creation."""
-import json
 import math
 import os
 from pathlib import Path
@@ -8,7 +7,6 @@ from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
 from desktop import Desktop, require
-from journal import digest
 from observe import View
 
 

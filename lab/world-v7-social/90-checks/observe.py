@@ -1,9 +1,8 @@
 """Exercise the real Desktop R6 screens. No route fulfillment or DOM injection."""
 import copy
-from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
-from desktop import Desktop, require
+from desktop import require
 from journal import compare_wire, reconcile, digest
 
 
