@@ -1,0 +1,299 @@
+//! Real SQLite stores, R6 judge, no external providers. All mutable files live in
+//! directories created by these tests. Run the longer paired series separately.
+use aiworld_core::{
+    events::Event,
+    mind::{Brain, CacheMode},
+    mock::MockMind,
+    model::{GodOp, Primitive, ResolvedAction},
+    pack::Pack,
+    sim::Sim,
+    store::Store,
+    time::SimTime,
+    transit::{Change, KEY, Terms},
+};
+use anyhow::Result;
+use rusqlite::Connection;
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    sync::atomic::{AtomicU32, Ordering},
+};
+
+struct Fixture(PathBuf);
+impl Fixture {
+    fn new() -> Result<Self> {
+        static N: AtomicU32 = AtomicU32::new(0);
+        let path = std::env::temp_dir().join(format!(
+            "aw75-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&path)?;
+        Ok(Self(path))
+    }
+
+    fn world(&self) -> PathBuf {
+        self.0.join("world.db")
+    }
+
+    fn fresh(&self) -> Result<Sim> {
+        Sim::create(&self.world(), pack()?, 4701, 5, brain())
+    }
+}
+impl Drop for Fixture {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn pack() -> Result<Pack> {
+    Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019"))
+}
+fn brain() -> Brain {
+    Brain::new(Box::new(MockMind), CacheMode::Record)
+}
+fn open(db: &Path) -> Result<Sim> {
+    Sim::open_saved(db, pack()?, brain())
+}
+fn terms() -> Terms {
+    Terms {
+        city: "kyiv".into(),
+        percent: 100,
+        days: 30,
+    }
+}
+
+fn law_log(s: &Sim) -> Result<Vec<(SimTime, Change)>> {
+    Ok(s.store
+        .load_events()?
+        .into_iter()
+        .filter_map(|(t, e)| match e {
+            Event::TransitV1 { change } => Some((t, change)),
+            _ => None,
+        })
+        .collect())
+}
+
+fn locate(s: &mut Sim, id: u32, city: &str) -> Result<()> {
+    s.god(
+        vec![id],
+        vec![
+            GodOp::MoveCity {
+                city: city.into(),
+                district: "center".into(),
+            },
+            GodOp::SetCash { uah: 500000. },
+            GodOp::SetCitizenship {
+                country: "UA".into(),
+            },
+        ],
+        "Controlled location, not a natural decision",
+    )
+}
+
+fn action(s: &mut Sim, id: u32, p: Primitive) -> Result<ResolvedAction> {
+    let a = s.act_now(id, "test", vec![p], s.world.now)?.remove(0);
+    assert!(a.ok, "{}", a.note);
+    Ok(a)
+}
+
+#[test]
+fn actual_tickets_both_ways_relocation_and_unrelated_route() -> Result<()> {
+    let f = Fixture::new()?;
+    let mut a = f.fresh()?;
+    let id = a
+        .world
+        .alive_ids()
+        .into_iter()
+        .find(|i| a.world.residents[i].age(a.world.now) >= 20)
+        .unwrap();
+    let born = a.world.residents[&id].born;
+    locate(&mut a, id, "kyiv")?;
+    let b_path = f.0.join("branch.db");
+    a.fork(&b_path, None)?;
+    let mut b = open(&b_path)?;
+    b.start_transit(terms())?;
+    let travel = || Primitive::Travel {
+        city: "lviv".into(),
+        days: 2,
+    };
+    let x = action(&mut a, id, travel())?;
+    let y = action(&mut b, id, travel())?;
+    assert_eq!((x.minutes, y.minutes), (330, 660));
+    assert_eq!(x.cash_delta_for(id) - y.cash_delta_for(id), 90000);
+    let relocate = || Primitive::Relocate {
+        city: "lviv".into(),
+    };
+    for s in [&mut a, &mut b] {
+        s.run_until(SimTime(3 * 1440))?;
+        locate(s, id, "kyiv")?;
+    }
+    let x = action(&mut a, id, relocate())?;
+    let y = action(&mut b, id, relocate())?;
+    let expected = (45000.0 * a.pack.inflation_at(a.world.now)).round() as i64;
+    assert!((x.cash_delta_for(id) - y.cash_delta_for(id) - expected).abs() <= 1);
+    assert_eq!(x.minutes, y.minutes); // the moving company's work did not get slower
+    drop(b);
+    let b = open(&b_path)?;
+    let resident = &b.world.residents[&id];
+    assert_eq!(resident.born, born);
+    assert_eq!(resident.city, "lviv");
+    let t = b.world.now;
+    assert_eq!(
+        b.pack.route_at(&resident.city, "kyiv", t).unwrap().hours,
+        11.
+    );
+    assert_eq!(
+        b.pack.route_at(&resident.city, "warsaw", t).unwrap().hours,
+        9.
+    );
+    assert!(b.pack.route_at("lviv", "odesa", t).is_none());
+    assert_eq!(a.pack.route_at("kyiv", "lviv", t).unwrap().hours, 5.5);
+    assert!(a.transit().is_none());
+    Ok(())
+}
+
+#[test]
+fn exact_minute_no_compounding_limits_and_end_in_empty_interval() -> Result<()> {
+    let f = Fixture::new()?;
+    let mut s = f.fresh()?;
+    let at = SimTime(23);
+    let end = at.plus_days(1);
+    s.run_until(at)?;
+    s.start_transit(Terms {
+        days: 1,
+        percent: -50,
+        ..terms()
+    })?;
+    for (t, v) in [
+        (SimTime(22), 5.5),
+        (at, 2.75),
+        (end.plus_minutes(-1), 2.75),
+        (end, 5.5),
+    ] {
+        assert_eq!(s.pack.route_at("kyiv", "lviv", t).unwrap().hours, v);
+    }
+    assert_eq!(s.pack.route("kyiv", "lviv").unwrap().hours, 5.5);
+    s.run_until(end.plus_minutes(-1))?;
+    drop(s);
+    let mut s = open(&f.world())?;
+    assert_eq!(
+        s.pack.route_at("kyiv", "lviv", s.world.now).unwrap().hours,
+        2.75
+    );
+    s.run_until(end)?;
+    assert!(s.cancel_transit().is_err());
+    s.run_until(end.plus_days(3))?;
+    drop(s);
+    let s = open(&f.world())?;
+    assert_eq!(law_log(&s)?.len(), 2);
+    assert_eq!(law_log(&s)?[1], (end, Change::Expire));
+    assert_eq!(
+        s.pack.route_at("kyiv", "lviv", s.world.now).unwrap().hours,
+        5.5
+    );
+    Ok(())
+}
+
+#[test]
+fn bad_and_nested_rules_cannot_partially_write() -> Result<()> {
+    let f = Fixture::new()?;
+    let mut s = f.fresh()?;
+    assert!(s.cancel_transit().is_err());
+    let before = s.store.load_events()?;
+    for x in [
+        Terms {
+            city: "other".into(),
+            ..terms()
+        },
+        Terms {
+            percent: 0,
+            ..terms()
+        },
+        Terms {
+            percent: -81,
+            ..terms()
+        },
+        Terms {
+            percent: 301,
+            ..terms()
+        },
+        Terms { days: 0, ..terms() },
+        Terms {
+            days: i64::MAX,
+            ..terms()
+        },
+    ] {
+        assert!(s.start_transit(x).is_err());
+    }
+    assert_eq!(before, s.store.load_events()?);
+    assert!(s.store.meta_get(KEY)?.is_none());
+    s.start_transit(terms())?;
+    assert!(s.start_transit(terms()).is_err());
+    s.cancel_transit()?;
+    assert!(s.start_transit(terms()).is_err());
+    s.cancel_transit()?;
+    assert_eq!(law_log(&s)?.len(), 2);
+    Ok(())
+}
+
+#[test]
+fn failed_index_write_rolls_back_cancel_and_preserves_ticket() -> Result<()> {
+    let f = Fixture::new()?;
+    let mut s = f.fresh()?;
+    s.start_transit(terms())?;
+    let c = Connection::open(f.world())?;
+    c.execute_batch("CREATE TRIGGER block75 BEFORE INSERT ON meta WHEN new.key='world_transit' BEGIN SELECT RAISE(ABORT,'test'); END;")?;
+    assert!(s.cancel_transit().is_err());
+    assert!(s.transit().unwrap().active());
+    assert_eq!(law_log(&s)?.len(), 1);
+    c.execute_batch("DROP TRIGGER block75;")?;
+    s.cancel_transit()?;
+    drop(s);
+    let mut s = open(&f.world())?;
+    assert!(!s.transit().unwrap().active());
+    s.run_until(SimTime(31 * 1440))?;
+    assert_eq!(law_log(&s)?.len(), 2);
+    Ok(())
+}
+
+#[test]
+fn never_silently_downgrade_a_damaged_fork() -> Result<()> {
+    for sql in [
+        "DELETE FROM meta WHERE key='world_transit'",
+        "UPDATE meta SET value=json_set(value,'$.format',99) WHERE key='world_transit'",
+        "UPDATE meta SET value=json_set(value,'$.terms.percent',75) WHERE key='world_transit'",
+        "UPDATE meta SET value='43200' WHERE key='now'",
+        "UPDATE events SET t=t+1 WHERE kind='transit_v1'",
+        "UPDATE events SET payload=json_set(payload,'$.type','transit_v2') WHERE kind='transit_v1'",
+    ] {
+        let f = Fixture::new()?;
+        let mut s = f.fresh()?;
+        s.start_transit(terms())?;
+        drop(s);
+        Connection::open(f.world())?.execute_batch(sql)?;
+        let bytes = fs::read(f.world())?;
+        assert!(open(&f.world()).is_err(), "{sql}");
+        assert_eq!(fs::read(f.world())?, bytes);
+    }
+    Ok(())
+}
+
+#[test]
+fn forged_end_cannot_truncate_a_rule() -> Result<()> {
+    let f = Fixture::new()?;
+    let mut s = f.fresh()?;
+    s.start_transit(terms())?;
+    drop(s);
+    Store::open(&f.world())?.append(
+        SimTime(0),
+        &Event::TransitV1 {
+            change: Change::Expire,
+        },
+    )?;
+    assert!(open(&f.world()).is_err());
+    Ok(())
+}
+
+#[path = "../../lab/world-v6/75-worlds/series.rs"]
+mod series;
