@@ -3,6 +3,8 @@
 //! with a heavy-tailed luck factor (most posts vanish, a few spread). The audience counts people
 //! outside the simulated sample too, so a creator can grow far beyond the number of residents.
 
+pub mod reading;
+
 use crate::pack::SocialCfg;
 use crate::rng::Rng;
 use crate::world::Resident;
@@ -64,7 +66,7 @@ mod tests {
     use std::collections::{BTreeMap, BTreeSet};
     use std::path::Path;
 
-    fn person(followers: u32, skill: f32) -> Resident {
+    pub(super) fn person(followers: u32, skill: f32) -> Resident {
         Resident {
             observed: None, attention: None, stipend: None,
             id: 1,

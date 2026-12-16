@@ -78,6 +78,7 @@ pub struct Sim {
     /// Residents who already have a weekly reflection in the queue (children join at 14).
     scheduled: BTreeSet<ResidentId>,
     pub stats: RunStats,
+    pub reading: social::reading::Reading,
     /// Commit granularity of `run_until`, in simulated days. `None` commits once a month. A smaller
     /// step lets a viewer follow a slow run (real models) and bounds what a failure rolls back.
     pub chunk_days: Option<i64>,
@@ -106,7 +107,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
-        Sim { decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        Sim { reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -165,6 +166,9 @@ impl Sim {
             }
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
+            }
+            if let Event::ActionResolved { id, actions, .. } = &ev {
+                social::reading::check(&sim.world, *id, t, actions)?;
             }
             sim.world.apply(t, &ev);
             Ok(())
@@ -807,7 +811,7 @@ impl Sim {
 
     /// What a resident sees: the world's view plus what only the scheduler knows (the law and the money picture).
     fn full_view(&self, id: ResidentId, t: SimTime) -> crate::mind::ResidentView {
-        let mut view = self.world.view(id, t);
+        let mut view = self.world.view_at(id, t, self.reading.rule.is_some());
         crate::beliefs::inform(&self.world.residents[&id], &mut view);
         if let Some(path)=self.world.paths.get(&id){
             let tr=&mut view.traits;
@@ -979,7 +983,16 @@ impl Sim {
             let me = &self.world.residents[&id];
             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
                 let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
+                let minutes = action.minutes;
                 self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
+                clock = clock.plus_minutes(minutes);
+                self.stats.actions_ok += 1;
+            }
+        }
+        if weekly && offline && player.is_none() && self.reading.rule.is_some() {
+            let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
+            if let Some((at, event)) = self.reading.after_plans(&self.world, id, t, clock, judge, &context)? {
+                self.emit(at, event)?;
                 self.stats.actions_ok += 1;
             }
         }

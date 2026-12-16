@@ -1124,6 +1124,9 @@ impl World {
                 self.push_diary(*id, format!("{}: I thought: {}", t.date_string(), thought));
             }
             Event::ActionResolved { id, intent, actions } => {
+                // Raw projections can be built without SavedReplay. A repeated or
+                // mismatched sourced Follow must not credit another subscriber.
+                if crate::social::reading::check(self, *id, t, actions).is_err() { return; }
                 for a in actions {
                     if matches!(a.primitive, Primitive::Initiative { .. }) {
                         crate::intent_planner::IntentPlan::record(&mut self.initiative_plans, *id, a);
@@ -1704,6 +1707,12 @@ impl World {
     }
 
     pub fn view(&self, id: ResidentId, now: SimTime) -> ResidentView {
+        self.view_at(id, now, false)
+    }
+
+    // A previously resolved plan can have a later timestamp than the
+    // current reflection. Preserve legacy request bytes when disabled.
+    pub(crate) fn view_at(&self, id: ResidentId, now: SimTime, posts_as_of: bool) -> ResidentView {
         let r = &self.residents[&id];
         let name_of = |rid: ResidentId| if rid == 0 { "an inner voice".to_string() } else { self.residents.get(&rid).map(|x| x.name.clone()).unwrap_or_else(|| format!("#{rid}")) };
         let mut nearby: Vec<NearbyView> = self
@@ -1810,6 +1819,9 @@ impl World {
         let mut feed: Vec<PostView> = Vec::new();
         let mut seen: BTreeSet<ResidentId> = BTreeSet::new();
         for p in self.posts.iter().rev() {
+            if posts_as_of && (p.at > now || p.at < cutoff) {
+                continue;
+            }
             if p.at < cutoff {
                 break;
             }
@@ -1818,7 +1830,7 @@ impl World {
             }
         }
         let week = now.plus_days(-7);
-        if let Some(p) = self.posts.iter().filter(|p| p.at >= week && p.author != id && !seen.contains(&p.author)).max_by_key(|p| (p.likes, p.id)) {
+        if let Some(p) = self.posts.iter().filter(|p| p.at >= week && (!posts_as_of || p.at <= now) && p.author != id && !seen.contains(&p.author)).max_by_key(|p| (p.likes, p.id)) {
             feed.push(PostView { author_id: p.author, author: name_of(p.author), text: p.text.clone(), likes: p.likes, date: p.at.date_string(), trending: true });
         }
 

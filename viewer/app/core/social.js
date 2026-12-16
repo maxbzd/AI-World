@@ -1,9 +1,11 @@
 // Соцсеть: посты, переписки, помесячная история бизнесов — собирается из событий (порт social.js).
+import { PublicTrail, publicPost, historyWindows } from './social-trail.js';
 import { api } from './api.js';
 import { bus, state as appState, world } from './store.js';
 import { median, sleep } from './util.js';
 
 export const SX = {
+  trail: new PublicTrail(),
   posts: new Map(),          // id -> пост
   msgs: [],                  // сообщения по возрастанию seq
   wakes: [],                 // reflected(reason=message)
@@ -36,6 +38,7 @@ export function ingest(events) {
   for (const ev of events || []) {
     if (SX.seen.has(ev.seq)) continue;
     SX.seen.add(ev.seq);
+    if (SX.trail.ingest(ev)) added++;
     const p = ev.payload || {};
     switch (ev.kind) {
       case 'action_resolved':
@@ -43,7 +46,7 @@ export function ingest(events) {
           if (ef.type === 'message') { SX.msgs.push({ seq: ev.seq, t: ev.t, date: ev.date, from: rid, to: ef.to, text: ef.text, woke: null }); added++; }
           else if (ef.type === 'post') {
             const cur = SX.posts.get(ef.id) || {};
-            SX.posts.set(ef.id, { ...cur, id: ef.id, author: rid, author_name: cur.author_name || null, text: ef.text, topic: ef.topic, likes: Math.max(ef.likes || 0, cur.likes || 0), comments: Math.max(ef.comments || 0, cur.comments || 0), newFollowers: ef.new_followers || 0, date: cur.date || (ev.date || '').slice(0, 10), when: ev.date, seq: ev.seq });
+            SX.posts.set(ef.id, { ...cur, id: ef.id, author: rid, author_name: cur.author_name || null, text: ef.text, topic: ef.topic, likes: Math.max(ef.likes || 0, cur.likes || 0), comments: Math.max(ef.comments || 0, cur.comments || 0), newFollowers: ef.new_followers || 0, date: cur.date || (ev.date || '').slice(0, 10), when: ev.date, seq: ev.seq, t: ev.t, publicSource: publicPost(ev, a, rid, ef) });
             added++;
           }
         }
@@ -113,14 +116,15 @@ export function loadHistory(pages = 12) {
     try {
       const head = (await api.events(0, 1)).head_seq;
       SX.history.total = head;
-      let after = Math.max(0, head - 5000);
-      for (let i = 0; i < pages; i++) {
-        const d = await api.events(after, 5000);
-        ingest(d.events); SX.history.pages++; SX.history.loaded = head - after;
-        bus.emit('social');
-        if (after === 0) break;
-        after = Math.max(0, after - 5000);
-        await sleep(40);
+      SX.history.pages = SX.history.loaded = 0;
+      for (const {after,limit,needed} of historyWindows(head, pages, SX.seen)) {
+        if (needed) ingest((await api.events(after, limit)).events);
+        SX.history.loaded = head - after;
+        SX.history.pages = Math.ceil(SX.history.loaded / 5000);
+        if (after && SX.history.loaded % 5000 === 0) {
+          bus.emit('social');
+          await sleep(40);
+        }
       }
       SX.history.state = 'done';
     } catch (e) { console.warn('[social] история недоступна', e); SX.history.state = 'error'; }
