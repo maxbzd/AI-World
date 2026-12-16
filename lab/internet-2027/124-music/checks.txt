@@ -1,0 +1,76 @@
+## 2c6b91b · первый проход (отрицательный результат)
+running 5 tests
+test late_cancel_cross_actor_id_and_retracted_playlist ... ok
+test permissions_concurrency_fault_and_changed_payload ... ok
+test recommendations_and_private_lists ... ok
+test silence_denials_and_interruptions ... ok
+test trace_and_independent_worlds ...
+assertion `left == right` failed: Outcome { accepted: false, reason: InsufficientFunds, event_refs: [], revision: 2276, cost_minutes: 0, amount_minor: 0, result: None }
+FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.71s
+
+## 35c26ca · после исправления назначения средств
+running 7 tests
+test first_failure_ordinary_spending_can_prevent_an_assigned_listen ... UNFUNDED124 id=4 balance=-8524159 reason=InsufficientFunds
+ok
+test late_cancel_cross_actor_id_and_retracted_playlist ... ok
+test permissions_concurrency_fault_and_changed_payload ... ok
+test recommendations_and_private_lists ... ok
+test reissue_cannot_resurrect_an_old_session_or_playlist_and_deadlines_survive_reload ... ok
+test silence_denials_and_interruptions ... ok
+test trace_and_independent_worlds ... TRACE124 {"after":"2e2e2cc0d339e0f9","after_30_days":"c58e12de50ee6e74","assigned":true,"assigned_minor_each":100,"audience_before_removal":{"all_three":2,"apple_music":4,"apple_soundcloud":2,"completions":10,"soundcloud":2,"spotify":3,"spotify_apple":2,"spotify_soundcloud":2,"unique":5},"balances_before_fixture":[1118180,8534651,-8524159,9320471,3268758],"base":"df7ade104eb8bd0e","cash_delta":[47,-5,-20,-15,-5,-5,3,0],"closed":[[2270,2,2274,2275],[2270,3,2276,2277],[2270,4,2278,2279],[2271,3,2280,2281],[2271,4,2282,2283],[2271,5,2284,2285],[2271,6,2286,2287],[2272,3,2288,2289],[2272,4,2290,2291],[2272,3,2292,2293]],"minutes":30,"paid_minor":50,"seed":12401,"withdrawal_seq":2294}
+ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.45s
+
+## 35c26ca · чистая пересборка
+running 7 tests
+test first_failure_ordinary_spending_can_prevent_an_assigned_listen ... UNFUNDED124 id=4 balance=-8524159 reason=InsufficientFunds
+ok
+test late_cancel_cross_actor_id_and_retracted_playlist ... ok
+test permissions_concurrency_fault_and_changed_payload ... ok
+test recommendations_and_private_lists ... ok
+test reissue_cannot_resurrect_an_old_session_or_playlist_and_deadlines_survive_reload ... ok
+test silence_denials_and_interruptions ... ok
+test trace_and_independent_worlds ... TRACE124 {"after":"2e2e2cc0d339e0f9","after_30_days":"c58e12de50ee6e74","assigned":true,"assigned_minor_each":100,"audience_before_removal":{"all_three":2,"apple_music":4,"apple_soundcloud":2,"completions":10,"soundcloud":2,"spotify":3,"spotify_apple":2,"spotify_soundcloud":2,"unique":5},"balances_before_fixture":[1118180,8534651,-8524159,9320471,3268758],"base":"df7ade104eb8bd0e","cash_delta":[47,-5,-20,-15,-5,-5,3,0],"closed":[[2270,2,2274,2275],[2270,3,2276,2277],[2270,4,2278,2279],[2271,3,2280,2281],[2271,4,2282,2283],[2271,5,2284,2285],[2271,6,2286,2287],[2272,3,2288,2289],[2272,4,2290,2291],[2272,3,2292,2293]],"minutes":30,"paid_minor":50,"seed":12401,"withdrawal_seq":2294}
+ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.16s
+
+## 35c26ca · сервер, только events_db::tests
+running 2 tests
+test events_db::tests::music_receipts_are_owner_only_even_if_a_column_is_wrong ... ok
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+## 2c6b91b + bf4ae72 · временный стык библиотеки и музыки
+running 9 tests
+test absent_actor_and_directional_override_are_not_accepted ... ok
+test bad_file_on_disk_is_refused_even_on_raw_replay ... ok
+test contributor_cannot_probe_unpublished_pins_or_take_over_a_private_board ... ok
+test fails_closed_and_sql_abort_leaves_no_file_or_charge ... ok
+test invalid_media_and_cross_scope_fields_fail_closed ... ok
+test private_duplicate_does_not_follow_the_other_documents_rights ... ok
+test real_published_song_is_not_an_audio_file ... ok
+test real_time_and_source_are_stable_after_step_and_reopen ... seed=10551 days=30 residents=16 off_us=453364 on_us=958043 events=378 cash_delta=0
+seed=10552 days=30 residents=16 off_us=441891 on_us=395334 events=392 cash_delta=0
+seed=10553 days=30 residents=16 off_us=438629 on_us=434803 events=406 cash_delta=0
+ok
+test simultaneous_revocation_invalidates_the_read_in_progress ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.66s
+running 1 test
+test descriptor_acl_not_a_song_file ... JOINT124 seed=12432 source=2201 release=2202 playlist=2203 paid_start=2204 revoke=2211 denied_after_restart=true
+ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.08s
+
+## 459c327 · финальная проверка из чистого каталога
+running 7 tests
+test first_failure_ordinary_spending_can_prevent_an_assigned_listen ... UNFUNDED124 id=4 balance=-8524159 reason=InsufficientFunds
+ok
+test late_cancel_cross_actor_id_and_retracted_playlist ... ok
+test permissions_concurrency_fault_and_changed_payload ... ok
+test recommendations_and_private_lists ... ok
+test reissue_cannot_resurrect_an_old_session_or_playlist_and_deadlines_survive_reload ... ok
+test silence_denials_and_interruptions ... ok
+test trace_and_independent_worlds ... TRACE124 {"after":"2e2e2cc0d339e0f9","after_30_days":"c58e12de50ee6e74","assigned":true,"assigned_minor_each":100,"audience_before_removal":{"all_three":2,"apple_music":4,"apple_soundcloud":2,"completions":10,"soundcloud":2,"spotify":3,"spotify_apple":2,"spotify_soundcloud":2,"unique":5},"balances_before_fixture":[1118180,8534651,-8524159,9320471,3268758],"base":"df7ade104eb8bd0e","busy":[],"cash_delta":[47,-5,-20,-15,-5,-5,3,0],"closed":[[2270,2,2274,2275],[2270,3,2276,2277],[2270,4,2278,2279],[2271,3,2280,2281],[2271,4,2282,2283],[2271,5,2284,2285],[2271,6,2286,2287],[2272,3,2288,2289],[2272,4,2290,2291],[2272,3,2292,2293]],"elapsed":30,"minutes":30,"paid_minor":50,"seed":12401,"withdrawal_seq":2294}
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.14s

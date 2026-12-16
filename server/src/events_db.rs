@@ -33,6 +33,13 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        // Do not reveal who listened, private playlists or request receipts.
+        let (kind, subject) = if kind == "music" || payload["type"] == "music" {
+            payload = json!({"type":"music"});
+            ("music".to_owned(), None)
+        } else {
+            (kind, subject)
+        };
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -65,6 +72,25 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn music_receipts_are_owner_only_even_if_a_column_is_wrong() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = dir.path().join("events.db");
+        let c = Connection::open(&db).unwrap();
+        c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT);").unwrap();
+        for (kind, tag) in [("music","music"),("music","other"),("other","music")] {
+            let payload = json!({"type":tag,"record":{"request":{"actor":9,"title":"private"}}});
+            c.execute("INSERT INTO events(t,kind,subject,payload) VALUES(120,?1,9,?2)", params![kind,payload.to_string()]).unwrap();
+        }
+        let (rows, seq) = events_after(&db,0,8).unwrap();
+        assert_eq!((rows.len(),seq),(3,3));
+        for row in rows {
+            assert!(row["subject"].is_null());
+            assert_eq!(row["kind"],"music");
+            assert_eq!(row["payload"],json!({"type":"music"}));
+        }
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {
