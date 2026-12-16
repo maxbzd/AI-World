@@ -80,6 +80,43 @@ mod tests {
     }
 
     #[test]
+    fn forum_journal_provenance_remains_private_over_real_event_pages() {
+        use aiworld_core::{
+            forums::{Action, Request, Rules, Service, Session},
+            mind::{Brain, CacheMode},
+            mock::MockMind,
+            pack::Pack,
+            sim::Sim,
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let db = dir.path().join("private.db");
+        let load = || Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap();
+        let sim = Sim::create(&db, load(), 11901, 32, Brain::new(Box::new(MockMind), CacheMode::Record)).unwrap();
+        let actor = sim.world.residents.values().find(|r| r.age(sim.world.now) >= 18).unwrap().id;
+        drop(sim);
+        let mut forum = Session::open(&db, load(), "server119", true).unwrap();
+        let prior = forum.revision();
+        let receipt = forum.execute(actor, Request {
+            world_id: "server119".into(),
+            request_id: "private".into(),
+            expected_revision: prior,
+            expected_minute: forum.now().0,
+            actor,
+            payload: Action::Create {
+                service: Service::Reddit,
+                title: "Не показывать".into(),
+                rules: Rules { text: "Только участники".into(), members_only: true, voting: true },
+            },
+        }).unwrap();
+        assert!(receipt.accepted);
+        let (page, last) = events_after(&db, prior as i64, 20).unwrap();
+        assert_eq!(last as u64, receipt.event_ids[0]);
+        assert_eq!(page.len(), 1);
+        assert!(page[0]["subject"].is_null());
+        assert_eq!(page[0]["payload"], json!({"type":"forum"}));
+    }
+
+    #[test]
     fn replay_only_research_values_are_absent_from_public_events() {
         let mut payload = json!({"actions":[{"effects":[
             [1,{"type":"cash","amount":-2000}],
