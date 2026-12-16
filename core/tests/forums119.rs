@@ -616,7 +616,7 @@ fn interrupted_insert_and_damaged_replay_are_not_success() {
     assert!(open(&f.path, "original").execute(a[1], r).unwrap().replayed);
     conn.execute(
         "UPDATE events SET payload=json_set(payload,'$.record.cost_minutes',0) WHERE seq=?1",
-        [done.revision],
+        [i64::try_from(done.revision).unwrap()],
     )
     .unwrap();
     assert!(Sim::open_saved(&f.path, pack(), mind()).is_err());
@@ -773,6 +773,6 @@ fn no_republication_or_forgery_of_a_personal_check() {
     assert!(s.view("original", None, thread(q)).is_err());
     assert_eq!(view(&s, Some(a[0]), search())["hits"], json!([]));
     let db = Connection::open(&f.path).unwrap();
-    db.execute("UPDATE events SET payload=json_set(payload,'$.record.proof.computed_minor',100) WHERE seq=?1",[seq]).unwrap();
+    db.execute("UPDATE events SET payload=json_set(payload,'$.record.proof.computed_minor',100) WHERE seq=?1",[i64::try_from(seq).unwrap()]).unwrap();
     assert!(Session::open(&f.path, pack(), "original", true).is_err());
 }

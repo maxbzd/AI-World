@@ -232,19 +232,19 @@ impl Store {
     /// A forum session owns its connection. Check the journal watermark,
     /// clock and draft status again inside the write transaction.
     pub(crate) fn forum_head(&self) -> Result<(u64, SimTime)> {
-        let (last, now): (u64, String) = self.conn.query_row(
+        let (last, now): (i64, String) = self.conn.query_row(
             "SELECT seq, value FROM sqlite_sequence, meta
              WHERE name='events' AND key='now' AND seq=(SELECT MAX(seq) FROM events)
                AND NOT EXISTS(SELECT 1 FROM meta WHERE key='studio' AND value='pending')",
             [], |r| Ok((r.get(0)?, r.get(1)?)),
         ).context("Граница мира недоступна")?;
-        Ok((last, SimTime(now.parse()?)))
+        Ok((last.try_into()?, SimTime(now.parse()?)))
     }
 
     pub(crate) fn forum_event(&self, seq: u64) -> Result<Event> {
         let json: String = self.conn.query_row(
             "SELECT payload FROM events WHERE seq=?1 AND kind='forum_v1'",
-            [seq], |r| r.get(0),
+            [i64::try_from(seq)?], |r| r.get(0),
         )?;
         Ok(serde_json::from_str(&json)?)
     }
