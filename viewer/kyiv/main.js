@@ -33,8 +33,10 @@ async function start() {
   const options = { antialias: true, powerPreference: 'high-performance' };
   // Match three r160's context attributes. Let Three keep its normal alpha
   // and clear semantics rather than supplying the context as an external one.
-  if (!canvas.getContext('webgl2', { ...options, alpha: true, stencil: true })) {
-    return flatMap(canvas, city, api);
+  const context = () => canvas.getContext('webgl2', { ...options, alpha: true, stencil: true });
+  if (!context()) {
+    options.antialias = false;
+    if (!context()) return flatMap(canvas, city, api);
   }
   const renderer = new T.WebGLRenderer({ canvas, ...options });
   api.renderer = 'webgl2';

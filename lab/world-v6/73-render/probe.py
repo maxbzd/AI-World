@@ -29,10 +29,14 @@ TRACE = """() => {
   window.failedPrograms = [];
   proto.getProgramParameter = function(program,key) {
     const value = get.call(this,program,key);
-    if (key === this.LINK_STATUS && value === false && !this.isContextLost()) {
+    if (key === this.LINK_STATUS && value === false) {
+      if (this.isContextLost()) {
+        window.failedPrograms.push({contextLost:true, shaders:[]});
+        return value;
+      }
       window.failedPrograms.push({
         link: this.getProgramInfoLog(program),
-        shaders: this.getAttachedShaders(program).map(shader => ({
+        shaders: (this.getAttachedShaders(program) || []).map(shader => ({
           type: this.getShaderParameter(shader, this.SHADER_TYPE),
           compiled: this.getShaderParameter(shader, this.COMPILE_STATUS),
           info: this.getShaderInfoLog(shader), source: this.getShaderSource(shader)
@@ -49,45 +53,102 @@ def write(path, value):
 
 
 def smoke(root, base, output):
-    result = subprocess.run(
-        [sys.executable, 'scripts/smoke_kyiv.py'], cwd=root,
-        env=dict(os.environ, AIWORLD_URL=base), text=True,
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=480)
-    print(result.stdout, flush=True)
-    write(output / 'stock.json', dict(exit=result.returncode, stdout=result.stdout.replace(str(root), '.')))
-    return result.returncode
+    # Keep a progress log even when a slow driver or renderer kills the subprocess.
+    log = output / 'stock.log'
+    with log.open('w', encoding='utf-8') as stream:
+        try:
+            result = subprocess.run(
+                [sys.executable, 'scripts/smoke_kyiv.py'], cwd=root,
+                env=dict(os.environ, AIWORLD_URL=base), text=True,
+                stdout=stream, stderr=subprocess.STDOUT, timeout=720)
+            code = result.returncode
+        except subprocess.TimeoutExpired:
+            stream.write('Supervisor timeout after 720 seconds.\n')
+            code = 124
+    stdout = log.read_text(encoding='utf-8').replace(str(root), '.')
+    print(stdout, flush=True)
+    write(output / 'stock.json', dict(exit=code, stdout=stdout))
+    return code
 
 
 def trace(base, out):
     with sync_playwright() as p, browser_for(p) as browser:
-        page = browser.new_page(viewport={'width': 510, 'height': 360}, reduced_motion='reduce')
+        page = browser.new_page(viewport={'width': 1150, 'height': 750}, reduced_motion='reduce')
         page.set_default_timeout(120000)
         page.add_init_script('(' + TRACE + ')()')
         errors = []
-        stage = 'home'
+        stage = 'embedded'
         page.on('pageerror', lambda e: errors.append([stage, 'exception', str(e)]))
         page.on('console', lambda m: errors.append([stage, m.type, m.text]) if m.type == 'error' else None)
-        page.goto(base + '/kyiv.html')
-        ready(page)
-        gpu = page.evaluate(GPU)
-        print(browser.version, gpu, flush=True)
-        info = dict(browser=browser.version, gpu=gpu, errors=errors, programs=[])
-        for stage in ['home', 'whole', 'banks', 'fog', 'maidan', 'clouds', 'grey', 'rain', 'snow', 'clear']:
-            if stage in ('whole', 'banks', 'maidan'):
-                page.locator('#' + stage).evaluate('b => b.click()')
-            elif stage != 'home':
-                page.locator(f'[data-mode="{stage}"]').evaluate('b => b.click()')
-            state = ready(page)
-            page.screenshot(path=out / (stage + '.png'))
-            programs = page.evaluate('window.failedPrograms.splice(0)')
+        page.goto(base + '/#/world')
+        frame = page.wait_for_selector('#wd-frame').content_frame()
+        ready(frame)
+        info = dict(browser=browser.version, gpu=frame.evaluate(GPU), errors=errors, programs=[], steps=[])
+
+        def checkpoint(target):
+            state = ready(target)
+            programs = target.evaluate('window.failedPrograms.splice(0)')
             for i, program in enumerate(programs):
                 for shader in program['shaders']:
                     path = out / f"{stage}-{i}-{shader['type']}.glsl"
                     path.write_text(shader.pop('source'), encoding='utf-8')
                 info['programs'].append(dict(stage=stage, **program))
+            info['steps'].append([stage, state['triangles'], len(errors)])
             print(stage, state['triangles'], programs, 'console errors:', len(errors), flush=True)
             write(out / 'trace.json', info)
+            if programs or stage in ('banks', 'rain'):
+                page.screenshot(path=out / (stage + '.png'))
+
+        checkpoint(frame)
+        stage = 'summer'
+        page.eval_on_selector('#wd-frame', "f=>f.dataset.worldDate='2019-06-01'")
+        frame.wait_for_function('window.__aiw.season===1')
+        checkpoint(frame)
+        stage = 'square'
+        frame.click('#sights')
+        frame.click('#maidan')
+        checkpoint(frame)
+        stage = 'winter-night'
+        frame.click('#weather')
+        frame.select_option('#hour', '23')
+        frame.select_option('#season', index=3)
+        checkpoint(frame)
+        stage = 'standalone'
+        page.goto(base + '/kyiv.html')
+        page.set_viewport_size({'width': 390, 'height': 740})
+        checkpoint(page)
+        stage = 'street-address'
+        page.fill('#search', 'Хрещатик 10')
+        page.locator('#results button').first.click()
+        checkpoint(page)
+        page.set_viewport_size({'width': 510, 'height': 360})
+        for i in range(10):
+            stage = f'district-{i}'
+            page.locator('#atlas').evaluate('b=>b.click()')
+            page.locator('#districts button').nth(i).evaluate('b=>b.click()')
+            checkpoint(page)
+        stage = 'traffic'
+        page.click('#traffic')
+        page.click('#traffic')
+        page.click('#camera')
+        page.click('#street')
+        checkpoint(page)
+        for stage in ('whole', 'banks', 'fog', 'maidan', 'clouds', 'grey', 'rain', 'snow', 'clear'):
+            if stage in ('whole', 'banks', 'maidan'):
+                page.locator('#' + stage).evaluate('b=>b.click()')
+            elif stage == 'fog':
+                page.click('#weather')
+                page.click('[data-mode="fog"]')
+                page.press('#amount', 'Home')
+                page.press('#amount', 'End')
+                page.keyboard.press('Escape')
+            else:
+                if stage == 'clouds':
+                    page.click('#weather')
+                page.click(f'[data-mode="{stage}"]')
+            checkpoint(page)
         page.context.close()
+        write(out / 'trace.json', info)
         return errors or info['programs']
 
 

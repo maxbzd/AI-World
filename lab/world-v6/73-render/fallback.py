@@ -10,11 +10,13 @@ from probe import ROOT, desktop, sync_playwright, write
 from scenarios import choose
 
 
-def check(base, out, embedded):
+def check(base, out, embedded, legacy=False):
     results = dict(errors=[], cities={})
+    flags = (['--disable-webgl2', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+             if legacy else ['--disable-webgl', '--disable-gpu'])
+    results['flags'] = flags
     with sync_playwright() as p, p.chromium.launch(
-            executable_path=os.getenv('CHROMIUM'),
-            args=['--disable-webgl', '--disable-gpu', '--disable-dev-shm-usage']) as browser:
+            executable_path=os.getenv('CHROMIUM'), args=flags + ['--disable-dev-shm-usage']) as browser:
         results['browser'] = browser.version
         for city in ('kyiv', 'london', 'warsaw'):
             page = browser.new_page(viewport={'width': 1024, 'height': 700})
@@ -28,6 +30,7 @@ def check(base, out, embedded):
             assert state['city'] == city and not state['errors'], state
             assert state['renderer'] == '2d' and not state['triangles'], state
             assert frame.evaluate("!document.createElement('canvas').getContext('webgl2')")
+            assert frame.evaluate("!!document.createElement('canvas').getContext('webgl')") == legacy
             assert frame.locator('#inside').is_hidden()
             assert frame.locator('#camera').is_visible() == embedded
             assert 'WebGL 2' in frame.locator('#status').inner_text()
@@ -67,12 +70,13 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('out', type=Path)
     cli.add_argument('--exe', type=Path)
+    cli.add_argument('--webgl1', action='store_true')
     args = cli.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     if args.exe:
         with desktop(args.exe) as (base, call):
             digest = call('/api/world')['digest']
-            write(args.out / 'fallback.json', check(base, args.out, True))
+            write(args.out / 'fallback.json', check(base, args.out, True, args.webgl1))
             assert call('/api/world')['digest'] == digest
     else:
         handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT / 'viewer'))
@@ -80,6 +84,6 @@ if __name__ == '__main__':
             Thread(target=server.serve_forever, daemon=True).start()
             try:
                 url = f'http://127.0.0.1:{server.server_port}'
-                write(args.out / 'standalone.json', check(url, args.out, False))
+                write(args.out / 'standalone.json', check(url, args.out, False, args.webgl1))
             finally:
                 server.shutdown()
