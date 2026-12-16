@@ -63,6 +63,9 @@ impl Origin {
 #[serde(deny_unknown_fields)]
 pub struct Request {
     pub request_id: String,
+    /// Optional completed #112 read. Never expose a reader's receipt in a View.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub read_event: Option<i64>,
     pub world_id: String,
     pub actor: ResidentId,
     pub expected_revision: i64,
@@ -92,7 +95,7 @@ pub struct Admission<'a> {
     pub actor: ResidentId,
     pub approves: &'a dyn Fn(&Command) -> bool,
     pub free_minutes: i64,
-    /// Included in the total cost (0 for an original; 1..=8 otherwise).
+    /// Included in the total cost (0 for a new original or previously paid #112 read; 1..=8 otherwise).
     pub read_minutes: i64,
 }
 
@@ -305,7 +308,11 @@ impl Trends {
             return Err(Reason::Busy);
         }
         if let Some(p) = r.origin.parent() {
-            if !(1..=8).contains(&read) {
+            if let Some(seq) = r.read_event {
+                if read != 0 || seq <= p.source_seq || seq > self.revision {
+                    return Err(Reason::Invalid);
+                }
+            } else if !(1..=8).contains(&read) {
                 return Err(Reason::Invalid);
             }
             let path = self.path(p, at, access)?;
@@ -314,7 +321,7 @@ impl Trends {
                 return Err(Reason::Full);
             }
             Ok(Some(root))
-        } else if read == 0 {
+        } else if read == 0 && r.read_event.is_none() {
             Ok(None)
         } else {
             Err(Reason::Invalid)

@@ -138,6 +138,53 @@ pub(super) fn inspect(
     )))
 }
 
+// The only already-paid format accepted is #112 v1. Resolve only metadata
+// of this actor's specific receipt in this store. No post, mail or opinion
+// text crosses this boundary. #112 validates its event when restoring.
+fn completed(db: &Connection, r: &Request) -> Result<bool> {
+    let Some(seq) = r.read_event else {
+        return Ok(true);
+    };
+    let Some(p) = r.origin.parent() else {
+        return Ok(false);
+    };
+    Ok(db.query_row(
+        "SELECT EXISTS(
+          SELECT 1 FROM events
+          WHERE seq=?1 AND kind='effects' AND subject=?2 AND t>=?3 AND t+2<=?4 AND t+1440>?4
+            AND json_extract(payload,'$.id')=?2
+            AND json_array_length(payload,'$.effects')=1
+            AND json_extract(payload,'$.effects[0][0]')=?2
+            AND json_extract(payload,'$.effects[0][1].type')='source_receipt'
+            AND json_extract(payload,'$.effects[0][1].record.payload_version')=1
+            AND json_extract(payload,'$.effects[0][1].record.command.actor')=?2
+            AND json_extract(payload,'$.effects[0][1].record.command.world_id')=?5
+            AND json_extract(payload,'$.effects[0][1].record.command.expected_minute')=t
+            AND json_extract(payload,'$.effects[0][1].record.command.expected_revision')=seq-1
+            AND json_extract(payload,'$.effects[0][1].record.command.payload.kind')='read'
+            AND json_extract(payload,'$.effects[0][1].record.command.target.id')=?6
+            AND json_extract(payload,'$.effects[0][1].record.command.target.version')=?7
+            AND json_extract(payload,'$.effects[0][1].record.command.target.world_id')=?5
+            AND json_extract(payload,'$.effects[0][1].record.command.target.kind')='post'
+            AND json_extract(payload,'$.effects[0][1].record.command.target.source_seq')=?8
+            AND json_extract(payload,'$.effects[0][1].record.command.target.author')=?9
+            AND json_extract(payload,'$.effects[0][1].record.command.target.at_minute')=?3
+            AND json_extract(payload,'$.effects[0][1].record.effect.cost_minutes')=2)",
+        rusqlite::params![
+            seq,
+            r.actor,
+            p.at_minute,
+            r.expected_minute,
+            r.world_id,
+            p.post_id,
+            p.version,
+            p.source_seq,
+            p.author
+        ],
+        |row| row.get(0),
+    )?)
+}
+
 impl Sim {
     pub fn trend_view(&self, access: &Access<'_>, target: &Reference) -> Check<View> {
         if !current(self.store.trend_db(), &self.world).map_err(|_| Reason::Unavailable)? {
@@ -245,6 +292,9 @@ impl Sim {
         {
             return reject(reason);
         }
+        if !completed(&tx, r)? {
+            return reject(Reason::Denied);
+        }
         let who = r.actor;
         let author = &w.residents[&who];
         let mut rng = Rng::keyed(
@@ -270,7 +320,14 @@ impl Sim {
         }
         life::enrich(w, author, w.now, &mut a);
         a.minutes += host.read_minutes;
-        if a.minutes > host.free_minutes {
+        let end = w.now.plus_minutes(a.minutes);
+        if a.minutes > host.free_minutes
+            || end > SimTime::from_ymd(9999, 12, 31)
+            || w.paths
+                .get(&who)
+                .and_then(|p| p.booking.as_ref())
+                .is_some_and(|b| b.when >= w.now && b.when < end)
+        {
             return reject(Reason::Busy);
         }
         let hash = checksum(&a, r, host.read_minutes)?;
