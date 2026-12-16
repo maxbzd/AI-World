@@ -18,16 +18,21 @@
     "week": 5332,
     "start": 5457,
     "following": [],
-    "recommendation": 2,
+    "recommendation": 4,
     "alternatives": 5,
     "opened": true,
     "read": null,
     "minutes": 0,
     "requested": false
   },
+  "other_views": {
+    "reflections": 13,
+    "ordinary_neighbor": [],
+    "stock_popular": []
+  },
   "source": {
     "id": 6,
-    "seq": 239,
+    "seq": 234,
     "at": 5114,
     "author": 8,
     "likes": 4,
@@ -35,12 +40,12 @@
     "audience_before": 0
   },
   "alternative": {
-    "id": 2,
-    "seq": 79,
-    "at": 616,
-    "author": 38,
-    "likes": 1,
-    "topic": "daily life",
+    "id": 4,
+    "seq": 216,
+    "at": 4837,
+    "author": 4,
+    "likes": 18,
+    "topic": "fitness",
     "audience_before": 0
   },
   "main": {
@@ -53,10 +58,10 @@
       "week": 5332,
       "decision": "follow:42:8:6:5114:5332:5459",
       "at": 5459,
-      "seq": 261,
+      "seq": 256,
       "return7": {
         "post": 22,
-        "seq": 617,
+        "seq": 616,
         "start": 15577
       },
       "return30": null
@@ -66,7 +71,12 @@
   "removed": {
     "normal": [],
     "via_post": null,
-    "later_recommendations": []
+    "later_recommendations": [
+      {
+        "week": 116212,
+        "post": 125
+      }
+    ]
   },
   "ignored": {
     "reader": 30,
@@ -82,22 +92,22 @@
   },
   "ignored_post": {
     "id": 2,
-    "seq": 79,
+    "seq": 78,
     "at": 616,
     "author": 38,
-    "likes": 1,
-    "topic": "daily life",
+    "likes": 0,
+    "topic": "food",
     "audience_before": 0
   },
   "popular_without_follow": {
-    "id": 9,
-    "seq": 383,
-    "at": 8088,
-    "author": 56,
-    "likes": 26,
-    "topic": "food",
-    "audience_before": 1
+    "id": 66,
+    "seq": 2211,
+    "at": 54086,
+    "author": 50,
+    "likes": 41,
+    "topic": "the city",
+    "audience_before": 0
   },
-  "journal": "9155a58c23acbb1d91fdc850b7ceca2abd0d744ad80f0d9fadc9a6da10ae4ae9",
-  "counterfactual": "5c8e0cff87d702d839c64db5abe3f60686927b7e8edc7942dec87451582e2483"
+  "journal": "38489d216361fd731cdde0ad7733561b986f9ac3598164ce82d0ca2c2344a827",
+  "counterfactual": "d738e8b29857dbceb39f3d3809f261fae1bde9bd3f412004b4a83f62db24cf94"
 }
