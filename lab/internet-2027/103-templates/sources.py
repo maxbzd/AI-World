@@ -19,6 +19,7 @@ assert all(len(row)==7 for row in rows.values()) and "NOTE" in rows
 def keys(plan):
     i=["uk","ru","en","pl","pt","de","ja"].index(plan["language"])
     mapping={row[i]:key for key,row in rows.items() if not key.startswith("ANGLE")}
+    assert len(mapping)==sum(not k.startswith("ANGLE") for k in rows)
     found=[]
     for b in plan["payload"]["content"]["blocks"]:
         for k in ("title","text","description"):
@@ -41,8 +42,19 @@ def run(file):
         bodies=[keys(r[variant]) for r in data]
         result[variant]=dict(first40=sum(x==y for x,y in combinations(bodies[:40],2)),
                              peers=sum(bodies[i]==bodies[i+1] for i in range(40,60,2)))
-    assert result["A"]==dict(first40=780,peers=10)
-    assert result["B"]["peers"]==10
+    # A has one exact control body *per access mode*. Check all 60 title-free
+    # sequences and all pair counts. Do not silently equate cards with prose.
+    cards=[r["A"].get("cards",False) for r in data]
+    for r,short in zip(data,cards):
+        assert all(r[v].get("cards",False)==short for v in "ABC")
+        control=("CARDS","DIARY","DRAW") if short else ("PLACE_Q","NOTE","PLACE_A")
+        assert keys(r["A"])==control
+    matched=sum(cards[i]==cards[i+1] for i in range(40,60,2))
+    short=sum(cards[:40])
+    assert result["A"]==dict(first40=780-short*(40-short),peers=matched)
+    assert result["B"]["peers"]==matched
+    result["short_first40"]=short
+    result["mixed_mode_pairs"]=10-matched
     return result
 
 
