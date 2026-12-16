@@ -291,3 +291,61 @@ pub struct Audience {
     pub organization_links: usize,
     pub unique_total: Option<usize>,
 }
+
+/// A typed envelope for trusted internal consumers of the existing event log.
+/// This representation is not a public view or a standing permission to read.
+#[derive(Clone, Debug, Serialize)]
+pub struct Action<'a> {
+    pub event_id: Id,
+    pub at_minute: i64,
+    pub app_id: Id,
+    pub actor_account_id: Option<Id>,
+    pub kind: &'static str,
+    pub target_kind: Target,
+    pub target_id: Id,
+    pub parent_id: Option<Id>,
+    pub origin_post_id: Option<PostId>,
+    pub text: Option<&'a str>,
+    pub visibility: Visibility,
+}
+impl Confirmed {
+    pub fn action(&self) -> Action<'_> {
+        use Command::*;
+        let r = &self.request;
+        let kind = match r.command {
+            CreateAccount { .. } => "create_account",
+            EditAccount { .. } => "edit_account",
+            GrantEditor {} => "grant_editor",
+            RevokeEditor {} => "revoke_editor",
+            Follow {} => "follow",
+            Unfollow {} => "unfollow",
+            FollowRequest {} => "follow_request",
+            Approve {} => "approve",
+            Reject {} => "reject",
+            Revoke {} => "revoke",
+            Block {} => "block",
+            Unblock {} => "unblock",
+            Close {} => "close",
+            Publish { .. } => "publish",
+        };
+        let (text, visibility) = match &r.command {
+            Publish {
+                text, visibility, ..
+            } => (Some(text.as_str()), *visibility),
+            _ => (None, Visibility::Private),
+        };
+        Action {
+            event_id: self.event_id,
+            at_minute: self.at_minute,
+            app_id: self.app_id,
+            actor_account_id: r.actor_account_id,
+            kind,
+            target_kind: r.target_kind,
+            target_id: r.target_id,
+            parent_id: None,
+            origin_post_id: None,
+            text,
+            visibility,
+        }
+    }
+}

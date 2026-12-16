@@ -48,13 +48,10 @@ fn contract_restart_and_transfer() {
             .unwrap()
             .is_null()
     );
-    // A small №83 fixture, not the game's reaction engine. It holds IDs only.
-    let mut likes = BTreeSet::new();
-    assert!(likes.insert((13, 101)));
-    assert!(!likes.insert((13, 101)));
-    assert!(likes.remove(&(13, 101)) && likes.is_empty());
-    let comments = BTreeMap::from([(501, (13, None)), (502, (14, Some(501)))]);
-    assert_eq!(comments[&502].1, Some(501));
+    assert_eq!(result["fixture_83_89"]["likes_after_unlike"], 0);
+    assert_eq!(result["fixture_83_89"]["reply_502"], json!([14, 501]));
+    assert_eq!(result["confirmed_actions"][0]["kind"], "follow");
+    assert_eq!(result["confirmed_actions"][1]["target_id"], 101);
     assert!(result["after_revocation"]["link"].is_null());
 }
 #[test]
@@ -596,4 +593,262 @@ fn sponsor_path_one_actual_payment_not_per_platform() {
     eprintln!("sponsor A/B: {:?}", payments(&new_world));
     drop(new_world);
     assert_eq!(payments(&old_world), payments(&reopen(&new)));
+}
+
+#[test]
+fn raw_server_feed_has_no_identity_or_payload() {
+    let (db, mut s) = fresh(81001, 7);
+    let before = events_db::last_seq(&db.0).unwrap();
+    enroll(&mut s, 1, 11, 1, "secret_alias", Private);
+    execute(
+        &mut s,
+        1,
+        11,
+        1,
+        post("private content", Format::ShortText, Private),
+    );
+    let (rows, last) = events_db::events_after(&db.0, before, 20).unwrap();
+    assert_eq!(last, before + 2);
+    assert_eq!(rows.len(), 2);
+    for row in rows {
+        assert_eq!(row["payload"], json!({"type":"social_v7"}));
+        assert_eq!(row["subject"], json!(null));
+    }
+    assert!(
+        s.store
+            .events_of(1, true, 100)
+            .unwrap()
+            .iter()
+            .all(|(_, e)| !matches!(e, Event::SocialV7 { .. }))
+    );
+}
+
+#[test]
+fn private_registration_must_not_create_invisible_requests() {
+    let (_db, mut s) = fresh(81001, 7);
+    enroll(&mut s, 1, 11, 1, "creator", Followers);
+    enroll(&mut s, 2, 12, 1, "anonymous", Private);
+    reject(&mut s, 2, 12, 11, FollowRequest {});
+    update(&mut s, 2, 12, "anonymous", Public, false);
+    execute(&mut s, 2, 12, 11, FollowRequest {});
+    update(&mut s, 2, 12, "anonymous", Private, false);
+    reject(&mut s, 1, 11, 12, Approve {});
+}
+
+#[test]
+fn loosening_does_not_erase_approvals_or_convert_pending_requests() {
+    let (_db, mut s) = fresh(81001, 7);
+    enroll(&mut s, 1, 11, 1, "creator", Followers);
+    for i in [2, 3] {
+        enroll(
+            &mut s,
+            i,
+            10 + Id::from(i),
+            1,
+            &format!("reader{i}"),
+            Public,
+        );
+        execute(&mut s, i, 10 + Id::from(i), 11, FollowRequest {});
+    }
+    execute(&mut s, 1, 11, 12, Approve {});
+    update(&mut s, 1, 11, "creator", Public, false);
+    let view = as_view(&s, 1, 11);
+    assert_eq!(view.audience(&[11]).unwrap().links, 1);
+    assert!(
+        view.profile(11, Tab::Requests, None, 20)
+            .unwrap()
+            .accounts
+            .is_empty()
+    );
+    execute(&mut s, 3, 13, 11, Follow {});
+}
+
+#[test]
+fn duplicate_raw_projection_cannot_change_revision() {
+    let (_db, mut s) = fresh(81001, 7);
+    enroll(&mut s, 1, 11, 1, "pen", Public);
+    let (t, event) = s.store.load_events().unwrap().pop().unwrap();
+    let revision = visitor(&s).revision();
+    s.world.apply(t, &event);
+    assert_eq!(visitor(&s).revision(), revision);
+}
+
+#[test]
+fn archived_posts_survive_ring_buffer_eviction() {
+    let db = Scratch::new();
+    let s = create(&db, 81001, 7);
+    let effects = (1..=450)
+        .map(|id| {
+            (
+                7,
+                Delta::Post {
+                    id,
+                    text: id.to_string(),
+                    topic: "art".into(),
+                    likes: 3,
+                    comments: 1,
+                    new_followers: 2,
+                },
+            )
+        })
+        .collect();
+    s.store
+        .append(
+            s.world.now,
+            &Event::Effects {
+                id: 7,
+                cause: "fixture".into(),
+                effects,
+            },
+        )
+        .unwrap();
+    drop(s);
+    let s = reopen(&db);
+    assert!(s.world.posts.iter().all(|p| p.id != 1));
+    assert!(visitor(&s).material(HISTORY, historical_id(7), 1).is_some());
+    assert_eq!(
+        visitor(&s)
+            .profile(historical_id(7), Tab::Posts, None, 50)
+            .unwrap()
+            .posts
+            .len(),
+        50
+    );
+}
+
+#[test]
+fn active_windows_ignore_profile_reads() {
+    let (db, mut s) = fresh(81001, 7);
+    enroll(&mut s, 1, 11, 1, "creator", Public);
+    enroll(&mut s, 2, 12, 1, "reader", Public);
+    execute(&mut s, 2, 12, 11, Follow {});
+    for (day, week, month) in [(0, 1, 1), (7, 0, 1), (30, 0, 0)] {
+        s.run_until(s.world.start.plus_days(day)).unwrap();
+        let _ = as_view(&s, 2, 12).profile(11, Tab::Posts, None, 5).unwrap();
+        let c = as_view(&s, 1, 11)
+            .profile(11, Tab::Posts, None, 5)
+            .unwrap()
+            .counters
+            .unwrap();
+        assert_eq!(
+            (c.active_7d, c.active_30d),
+            (Some(Some(week)), Some(Some(month)))
+        );
+    }
+    let digest = s.world.digest();
+    drop(s);
+    assert_eq!(reopen(&db).world.digest(), digest);
+}
+
+#[test]
+fn replay_and_invariants_after_mixed_commands() {
+    let (db, mut s) = fresh(81001, 10);
+    for app in 1..=2 {
+        for person in 1..=10 {
+            enroll(
+                &mut s,
+                person,
+                app * 100 + Id::from(person),
+                app,
+                &format!("handle{person}"),
+                Public,
+            );
+        }
+    }
+    let mut state = 81u64;
+    let mut step = |max| {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+        (state >> 24) % max
+    };
+    let mut accepted = 0;
+    for i in 1..=1000 {
+        let base = (step(2u64) + 1) * 100;
+        let who = step(10) + 1;
+        let actor = base + who;
+        let mut peer = base + step(10) + 1;
+        let cmd = match step(12) {
+            0..=2 => Follow {},
+            3 => Unfollow {},
+            4 => FollowRequest {},
+            5 => Approve {},
+            6 => Reject {},
+            7 => Block {},
+            8 => Unblock {},
+            9 => Revoke {},
+            _ => {
+                peer = actor;
+                let vis = [Public, Followers, Private][step(3) as usize];
+                EditAccount {
+                    details: details(&format!("handle{who}"), vis, false),
+                }
+            }
+        };
+        let r = request(&s, actor, peer, cmd);
+        let revision = visitor(&s).revision();
+        let yes = s.world.validate_social(who as u32, &r).is_ok();
+        let result = s.social_change(who as u32, r.clone()).unwrap();
+        assert_eq!(result.accepted, yes);
+        assert_eq!(visitor(&s).revision(), revision + Id::from(yes));
+        if yes {
+            accepted += 1;
+            assert_eq!(s.social_change(who as u32, r).unwrap(), result);
+        }
+        s.world.audit_social().unwrap();
+        if i % 200 == 0 {
+            let digest = s.world.digest();
+            drop(s);
+            s = reopen(&db);
+            assert_eq!(s.world.digest(), digest);
+            s.world.audit_social().unwrap();
+        }
+    }
+    assert!(accepted > 100 && accepted < 800);
+    eprintln!("mixed: {accepted} accepted, {} rejected", 1000 - accepted);
+}
+
+#[test]
+fn heldout_next_page_after_permission_change_and_new_alias() {
+    let (db, mut s) = fresh(81991, 9);
+    enroll(&mut s, 7, 6408, 6, "Gallery", Followers);
+    enroll(&mut s, 6, 212, 6, "viewer", Public);
+    execute(&mut s, 6, 212, 6408, FollowRequest {});
+    execute(&mut s, 7, 6408, 212, Approve {});
+    for id in 1..=5 {
+        execute(
+            &mut s,
+            7,
+            6408,
+            id,
+            post(&format!("Снимок №{id}"), Format::Channel, Followers),
+        );
+    }
+    let page = as_view(&s, 6, 212)
+        .profile(6408, Tab::Posts, None, 2)
+        .unwrap();
+    let cursor = page.next_cursor.as_deref();
+    assert!(cursor.is_some());
+    update(&mut s, 7, 6408, "new_gallery", Followers, false);
+    let next = as_view(&s, 6, 212)
+        .profile(6408, Tab::Posts, cursor, 2)
+        .unwrap();
+    assert_eq!(next.account.handle, "new_gallery");
+    assert_eq!(
+        next.posts.iter().map(|p| p.post_id).collect::<Vec<_>>(),
+        vec![3, 2]
+    );
+    execute(&mut s, 7, 6408, 212, Revoke {});
+    drop(s);
+    let mut s = reopen(&db);
+    assert!(
+        as_view(&s, 6, 212)
+            .profile(6408, Tab::Posts, cursor, 2)
+            .is_err()
+    );
+    assert!(as_view(&s, 6, 212).material(6, 6408, 1).is_none());
+    execute(&mut s, 6, 212, 6408, FollowRequest {});
+    drop(s);
+    let mut s = reopen(&db);
+    execute(&mut s, 6, 212, 6408, Unfollow {});
+    reject(&mut s, 7, 6408, 212, Approve {});
+    s.world.audit_social().unwrap();
 }

@@ -110,7 +110,7 @@ pub(super) fn token(s: &str) -> bool {
         && s.bytes()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-' | b'.' | b':'))
 }
-type Check<T> = std::result::Result<T, &'static str>;
+pub type Check<T> = std::result::Result<T, &'static str>;
 fn require(ok: bool, code: &'static str) -> Check<()> {
     if ok { Ok(()) } else { Err(code) }
 }
@@ -239,6 +239,12 @@ impl Registry {
                 let free = !actor.outgoing.contains_key(&target) && !actor.sent.contains(&target);
                 match cmd {
                     Follow {} | FollowRequest {} => {
+                        // A private account has no discoverable identity with which
+                        // an owner could review, block or remove a pending request.
+                        require(
+                            actor.details.visibility != Visibility::Private,
+                            "private_actor",
+                        )?;
                         require(
                             free && !(actor.owner == peer.owner && actor.owner_id == peer.owner_id),
                             "already_linked",
@@ -333,8 +339,19 @@ impl Registry {
                 p.handle = details.normalized().expect("validated handle");
                 self.handles.insert((c.app_id, p.handle.clone()), actor);
                 if current.visibility != p.visibility {
-                    // A previously public link is not approval for a closed account.
-                    self.disconnect(actor, false);
+                    match p.visibility {
+                        Visibility::Public => {
+                            // Keep approved readers. Do not silently convert requests.
+                            let pending: Vec<_> =
+                                self.nodes[&actor].requests.keys().copied().collect();
+                            for requester in pending {
+                                self.unlink(requester, actor);
+                            }
+                        }
+                        // A previously public link is not approval for a closed account.
+                        Visibility::Followers => self.disconnect(actor, false),
+                        Visibility::Private | Visibility::Group => self.disconnect(actor, true),
+                    }
                 }
                 self.get_mut(actor).details = p;
             }
@@ -414,14 +431,15 @@ impl Confirmed {
         );
         Ok(())
     }
-    pub(crate) fn apply(&self, w: &mut World, t: SimTime) {
+    pub(crate) fn apply(&self, w: &mut World, t: SimTime) -> bool {
         if self.check(w, self.event_id as i64, t).is_err() {
-            return;
+            return false;
         }
         if matches!(self.request.command, Command::Publish { .. }) {
             w.post_count = self.request.target_id as PostId;
         }
         w.social_registry.commit(self);
+        true
     }
 }
 
@@ -466,5 +484,127 @@ impl Sim {
         self.world.apply(t, &event);
         self.stats.events += 1;
         Ok(Receipt::new(event_id, None))
+    }
+}
+
+impl World {
+    /// Pure preflight of a *new* intent for an already authenticated principal.
+    /// The write path rechecks it; exact retries use the original SQLite receipt.
+    pub fn validate_social(&self, principal: ResidentId, r: &Request) -> Check<Id> {
+        let reg = &self.social_registry;
+        let session = reg.session.as_ref().ok_or("off")?;
+        require(session.id == r.world_id, "wrong_world")?;
+        reg.validate(self, principal, r)
+    }
+
+    /// Optional full diagnostic, not called during projection. O((V+E+P) log V)
+    /// on existing records, never on the set of possible resident pairs.
+    pub fn audit_social(&self) -> Result<()> {
+        let reg = &self.social_registry;
+        ensure!(reg.handles.len() == reg.nodes.len(), "handle count");
+        let mut posts = BTreeSet::new();
+        let mut receipts = BTreeSet::new();
+        for seq in reg.receipts.values() {
+            ensure!(
+                *seq > 0 && *seq <= reg.revision && receipts.insert(*seq),
+                "receipt index"
+            );
+        }
+        for (id, n) in &reg.nodes {
+            ensure!(
+                *id == n.id
+                    && (1..ARCHIVE_OFFSET).contains(id)
+                    && reg.handles.get(&(n.app, n.details.handle.clone())) == Some(id),
+                "account index"
+            );
+            ensure!(
+                n.details.normalized().as_ref() == Some(&n.details.handle),
+                "noncanonical handle"
+            );
+            if n.status == Status::Closed || n.details.visibility == Visibility::Private {
+                ensure!(
+                    n.incoming.is_empty()
+                        && n.outgoing.is_empty()
+                        && n.requests.is_empty()
+                        && n.sent.is_empty(),
+                    "inaccessible edge"
+                );
+            }
+            for (reader, e) in &n.incoming {
+                ensure!(
+                    reg.nodes.get(reader).and_then(|r| r.outgoing.get(id)) == Some(e),
+                    "missing outbound"
+                );
+            }
+            for (author, e) in &n.outgoing {
+                let peer = reg
+                    .nodes
+                    .get(author)
+                    .ok_or_else(|| anyhow::anyhow!("missing target"))?;
+                ensure!(
+                    n.app == peer.app
+                        && id != author
+                        && !n.blocked_by(peer)
+                        && peer.incoming.get(id) == Some(e)
+                        && receipts.contains(&e.seq),
+                    "invalid follow"
+                );
+            }
+            for (reader, e) in &n.requests {
+                let a = reg
+                    .nodes
+                    .get(reader)
+                    .ok_or_else(|| anyhow::anyhow!("missing applicant"))?;
+                ensure!(
+                    n.details.visibility == Visibility::Followers
+                        && a.app == n.app
+                        && !a.blocked_by(n)
+                        && !n.incoming.contains_key(reader)
+                        && a.sent.contains(id)
+                        && receipts.contains(&e.seq),
+                    "invalid application"
+                );
+            }
+            for peer in &n.sent {
+                ensure!(
+                    reg.nodes
+                        .get(peer)
+                        .is_some_and(|b| b.requests.contains_key(id)),
+                    "orphan application"
+                );
+            }
+            for (&post_id, p) in &n.posts {
+                ensure!(
+                    post_id == p.post_id
+                        && p.app_id == n.app
+                        && p.account_id == *id
+                        && post_id <= self.post_count
+                        && posts.insert(post_id),
+                    "post collision"
+                );
+            }
+        }
+        if let Some(session) = &reg.session {
+            for n in session.archive.values() {
+                ensure!(
+                    n.id == historical_id(n.owner_id) && n.app == HISTORY,
+                    "invalid history"
+                );
+                for id in n.posts.keys() {
+                    ensure!(posts.insert(*id), "archive collision");
+                }
+                for (target, e) in &n.outgoing {
+                    ensure!(
+                        session
+                            .archive
+                            .get(target)
+                            .and_then(|p| p.incoming.get(&n.id))
+                            == Some(e),
+                        "broken archive edge"
+                    );
+                }
+            }
+        }
+        Ok(())
     }
 }

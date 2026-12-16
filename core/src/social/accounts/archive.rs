@@ -94,6 +94,23 @@ impl Sim {
             id: id.into(),
             ..Session::default()
         });
+        // Pure V7 and untouched saves have no R6 history to reconstruct.
+        // Avoid a second full decode of the log for these worlds.
+        if self.world.posts.is_empty()
+            && self
+                .world
+                .residents
+                .values()
+                .all(|r| r.following.is_empty())
+        {
+            ensure!(
+                self.store
+                    .social_head(self.world.social_registry.revision, self.world.now)?,
+                "stale world"
+            );
+            self.world.social_registry.session = Some(session);
+            return Ok(());
+        }
         let mut seen = 0;
         self.store.visit_events(|seq, t, event| {
             seen += 1;

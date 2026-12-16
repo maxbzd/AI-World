@@ -996,12 +996,12 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
-        if let Event::SocialV7 { record } = ev {
-            record.apply(self, t);
+        if let Event::SocialV7 { record } = ev && !record.apply(self, t) {
+            return;
         }
         self.social_registry.advance();
         match ev {
-            Event::SocialV7 { .. } => return,
+            Event::SocialV7 { .. } => {}
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;

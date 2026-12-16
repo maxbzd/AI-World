@@ -171,6 +171,9 @@ fn control(seed: u64) -> Result<serde_json::Value> {
             .is_empty()
     );
     let r = request(&sim, 0, 11, registration(1, 1, " @Atelier ", Public));
+    let initial = sim.world.digest();
+    assert_eq!(sim.world.validate_social(1, &r), Ok(1));
+    assert_eq!(sim.world.digest(), initial);
     let first = sim.social_change(1, r.clone())?;
     assert!(first.accepted);
     assert_eq!(sim.social_change(1, r.clone())?, first);
@@ -242,6 +245,28 @@ fn control(seed: u64) -> Result<serde_json::Value> {
     assert!(gated.counters.is_none() && public.account.owner_id.is_none());
     assert!(as_view(&sim, 7, 17).material(1, 11, 102).is_none());
     assert!(as_view(&sim, 3, 23).material(1, 11, 102).is_none());
+    sim.world.audit_social()?;
+    // A temporary interaction fixture supplying only IDs. The registry, not the
+    // fixture, decides whether any post or old link can be read.
+    let mut likes = BTreeSet::new();
+    let like_attempts = [likes.insert((13, 101)), likes.insert((13, 101))];
+    assert!(as_view(&sim, 3, 13).material(1, 11, 101).is_some());
+    assert_eq!(like_attempts, [true, false]);
+    assert!(likes.remove(&(13, 101)));
+    let comments = std::collections::BTreeMap::from([(501, (13, None)), (502, (14, Some(501)))]);
+    assert!(as_view(&sim, 4, 14).material(1, 11, 101).is_some());
+    assert_eq!(comments[&502].1, Some(501));
+    let link = (1, 11, 102);
+    assert!(
+        as_view(&sim, 2, 12)
+            .material(link.0, link.1, link.2)
+            .is_some()
+    );
+    let received = as_view(&sim, 7, 17).material(link.0, link.1, link.2);
+    assert!(received.is_none());
+    let fixture = json!({"fixture_only":true,"like_13":like_attempts,"likes_after_unlike":likes.len(),
+        "comment_501":comments[&501],"reply_502":comments[&502],
+        "share":{"from":12,"to":17,"link":link,"received_text":received}});
     let digest = sim.world.digest();
     let before = visitor(&sim).revision();
     drop(sim);
@@ -280,12 +305,30 @@ fn control(seed: u64) -> Result<serde_json::Value> {
         (14, 13)
     );
     let revoked_link = as_view(&sim, 2, 12).material(1, 11, 102);
+    sim.world.audit_social()?;
+    let actions: Vec<_> = sim
+        .store
+        .load_events()?
+        .into_iter()
+        .filter_map(|(_, ev)| {
+            if let Event::SocialV7 { record } = ev {
+                let a = record.action();
+                if linked.event_ids.contains(&a.event_id)
+                    || published.event_ids.contains(&a.event_id)
+                {
+                    return Some(serde_json::to_value(a).unwrap());
+                }
+            }
+            None
+        })
+        .collect();
+    assert_eq!(actions.len(), 2);
     let snapshot = json!({"seed":seed,"world_id":SAVE,"apps":visitor(&sim).apps(),
         "registration":{"request":r,"receipt":first},"follow":{"request":f,"receipt":linked},
         "public":public,"approved":authorized,"locked":gated,"audience":summary,"archived":archive,
         "reopened_revision":before,"after_revocation":{"receipt":removed,"audience":after_revoke,"link":revoked_link},
         "chain":[first.event_ids[0],linked.event_ids[0],published.event_ids[0],removed.event_ids[0]],
-        "list_pages":[visible,next]});
+        "list_pages":[visible,next],"confirmed_actions":actions,"fixture_83_89":fixture});
     Ok(snapshot)
 }
 
@@ -342,6 +385,7 @@ fn bench(seed: Id, n: u32, enabled: bool) -> Result<serde_json::Value> {
         }
     }
     let commands_us = start.elapsed().as_micros();
+    s.world.audit_social()?;
     let hash = s.world.digest();
     let size = s.store.event_counts()?.iter().map(|(_, n)| n).sum::<i64>();
     drop(s);
@@ -353,6 +397,7 @@ fn bench(seed: Id, n: u32, enabled: bool) -> Result<serde_json::Value> {
     };
     let reopen_us = start.elapsed().as_micros();
     ensure!(hash == s.world.digest());
+    s.world.audit_social()?;
     let mut pages = 0;
     let mut reads = Vec::new();
     let mut summary = None;
@@ -459,3 +504,14 @@ fn main() -> Result<()> {
 
 #[cfg(test)]
 mod tests;
+
+// Isolate the actual server feed on a scratch database, not a test double for redaction.
+#[cfg(test)]
+#[path = "../../../server/src/events_db.rs"]
+mod events_db;
+#[cfg(test)]
+mod adapter {
+    pub fn format_time(t: i64) -> String {
+        aiworld_core::time::SimTime(t).to_string()
+    }
+}

@@ -234,6 +234,60 @@
     31,
     33
   ],
+  "confirmed_actions": [
+    {
+      "actor_account_id": 12,
+      "app_id": 1,
+      "at_minute": 0,
+      "event_id": 20,
+      "kind": "follow",
+      "origin_post_id": null,
+      "parent_id": null,
+      "target_id": 11,
+      "target_kind": "account",
+      "text": null,
+      "visibility": "private"
+    },
+    {
+      "actor_account_id": 11,
+      "app_id": 1,
+      "at_minute": 0,
+      "event_id": 31,
+      "kind": "publish",
+      "origin_post_id": null,
+      "parent_id": null,
+      "target_id": 101,
+      "target_kind": "post",
+      "text": "Открытая мастерская",
+      "visibility": "public"
+    }
+  ],
+  "fixture_83_89": {
+    "comment_501": [
+      13,
+      null
+    ],
+    "fixture_only": true,
+    "like_13": [
+      true,
+      false
+    ],
+    "likes_after_unlike": 0,
+    "reply_502": [
+      14,
+      501
+    ],
+    "share": {
+      "from": 12,
+      "link": [
+        1,
+        11,
+        102
+      ],
+      "received_text": null,
+      "to": 17
+    }
+  },
   "follow": {
     "receipt": {
       "accepted": true,
