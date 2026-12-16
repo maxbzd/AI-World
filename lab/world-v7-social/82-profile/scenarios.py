@@ -140,7 +140,7 @@ def fixtures(page,width,check,snap,logged,args):
     }''')
     loc('.pf [role=alert]').wait_for()
     assert not loc('.pf-hero').count()
-    page.evaluate('fixture82.endpoint.profile=fixture82.savedProfile')
+    page.evaluate('()=>{fixture82.endpoint.profile=fixture82.savedProfile;}')
     loc('[data-pf-retry]').click()
     loc('.pf-gallery').wait_for()
     page.goto(discussion)
