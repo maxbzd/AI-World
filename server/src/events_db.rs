@@ -33,7 +33,15 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
-        public_effects(&mut payload);
+        // Private commands never enter HTTP or WebSocket feeds, even if
+        // only one of the two type tags identifies the event.
+        let (kind, subject) = if kind == "reputation" || payload.get("type").and_then(Value::as_str) == Some("reputation") {
+            payload = json!({"type":"reputation"});
+            ("reputation".to_owned(), None)
+        } else {
+            public_effects(&mut payload);
+            (kind, subject)
+        };
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
     }
@@ -65,6 +73,29 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn private_reviews_never_reach_the_public_feed() {
+        let dir = std::env::temp_dir().join(format!("r6-review-stream-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("world.db");
+        let c = Connection::open(&path).unwrap();
+        c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY, t, kind, subject, payload)").unwrap();
+        for (kind, tag) in [("reputation", "reputation"), ("god", "reputation"), ("reputation", "god")] {
+            let payload = json!({"type":tag,"record":{"buyer":4,"address":"private","request_id":"private"}});
+            c.execute("INSERT INTO events(t,kind,subject,payload) VALUES(60,?,4,?)", (kind, payload.to_string())).unwrap();
+        }
+        drop(c);
+        let (events, end) = events_after(&path, 0, 10).unwrap();
+        assert_eq!((events.len(),end), (3,3));
+        for e in events {
+            assert_eq!(e["subject"], Value::Null);
+            assert_eq!(e["kind"], "reputation");
+            assert_eq!(e["payload"], json!({"type":"reputation"}));
+        }
+        std::fs::remove_file(path).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {

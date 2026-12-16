@@ -378,6 +378,9 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    /// Last applied seq of a complete R6 journal, shared by internet modules.
+    pub journal_revision: i64,
+    pub(crate) reputation: crate::reputation::Book,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -1312,6 +1315,11 @@ impl World {
                 }
                 self.push_diary(*id, format!("{}: died ({cause})", t.date_string()));
             }
+            Event::Reputation { record } => {
+                let seq = self.journal_revision + 1;
+                if record.check(self, seq, t).is_err() { return; }
+                record.apply(self, seq);
+            }
             Event::Reseeded { seed } => self.seed = *seed,
             Event::Quotes { .. } => {}
             Event::GroupMonthly { group, pairs } => {
@@ -1559,6 +1567,7 @@ impl World {
                 }
             }
         }
+        self.journal_revision += 1;
         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
         let touched: Vec<ResidentId> = match ev {
             Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),
@@ -2121,6 +2130,9 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = if self.reputation.is_empty() { original } else {
+            mix(original, fnv1a(&serde_json::to_vec(&self.reputation).expect("reviews serialize")))
+        };
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }
