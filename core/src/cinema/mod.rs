@@ -289,6 +289,7 @@ pub(crate) fn apply(w: &mut World, now: SimTime, record: &Record) {
                 w.residents.get_mut(&who).unwrap().cash_minor -= rc.amount_minor;
                 let author = w.residents.get_mut(&rc.author).unwrap();
                 author.cash_minor += rc.amount_minor;
+                author.life.peak_cash = author.life.peak_cash.max(author.cash_minor);
                 author
                     .works
                     .iter_mut()

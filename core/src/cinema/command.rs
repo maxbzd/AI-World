@@ -162,7 +162,7 @@ pub(super) fn plan(w: &World, q: &Request, seq: Id, now: SimTime) -> Result<Rece
     } = &q.action
     {
         published(w, who, *work_id, now)?;
-        ensure!((1..=360).contains(minutes), "duration");
+        ensure!((4..=240).contains(minutes), "duration");
         ensure!(
             !c.titles
                 .values()
