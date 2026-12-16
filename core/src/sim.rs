@@ -170,9 +170,13 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            crate::sources::check(&sim.world, seq, t, &ev)?;
             sim.world.apply(t, &ev);
             Ok(())
         })?;
+        if !saved && crate::sources::count(sim.store.sources_db())? != sim.world.sources.count() {
+            bail!("Повреждено число записей источников");
+        }
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
             sim.store.commit()?;
@@ -1109,6 +1113,11 @@ impl Sim {
         self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
         self.store.commit()?;
         Ok(actions)
+    }
+
+    pub(crate) fn judge_source_follow(&self, id: ResidentId, who: ResidentId, label: &str) -> Result<Vec<ResolvedAction>> {
+        let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
+        judge.resolve(&self.world, id, label, &[Primitive::Follow { who }], self.world.now, &DecisionContext::default())
     }
 
     /// Each open business has its month: sales, costs, wages, payouts; then it may close.

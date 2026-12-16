@@ -44,6 +44,7 @@ pub mod sim;
 pub mod stats;
 pub mod works;
 pub mod social;
+pub mod sources;
 pub mod society;
 pub mod store;
 pub mod studio;

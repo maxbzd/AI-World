@@ -1,6 +1,7 @@
 //! Read-only access to the event table through its own SQLite connection (WAL allows reading
 //! while the sim thread writes).
 
+mod sources;
 use crate::adapter::format_time;
 use rusqlite::{Connection, OpenFlags, params};
 use serde_json::{Value, json};
@@ -33,6 +34,11 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        if sources::private(&payload) {
+            out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": "private", "subject": null, "payload": {"type": "private"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
