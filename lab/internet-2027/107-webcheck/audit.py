@@ -113,6 +113,17 @@ def audit(evidence):
     need([x['seed'] for x in rows(HERE/'base.jsonl')] == [107001,107002,107003], 'control seeds')
     for a,b in zip(rows(HERE/'base.jsonl'),series[:3],strict=True):
         need(a.pop('status') == [404,404] and a.pop('seed') == b['seed'] and a == b['initial'], 'old save')
+    old, = rows(HERE/'evidence/consent-before.jsonl')
+    need(old['seed'] == 107009 and old['owner_in_card'] and old['owner_in_edition'], 'pre-guard witness')
+    privacy = rows(evidence/'consent.jsonl')
+    need([v['seed'] for v in privacy] == [107009,107901,107902], 'consent seeds')
+    for v in privacy:
+        need([v[k] for k in ('published','hide','show')] == [20,21,22], 'consent events')
+        need(v['restored'] is True and all(v[k] is False for k in
+             ('listed_after_hide','owner_in_card','owner_in_edition')), 'consent revoked')
+    january = json.loads((evidence/'january.json').read_text())
+    need(january['status'] == 'BLOCKED' and set(january['reasons']) ==
+         {'stale feed','non-idempotent legacy operation','no joint run of 92 through 98'}, 'stale month status')
     pins = json.loads((HERE/'manifest.json').read_text())
     for n in range(99,107):
         need(re.fullmatch('[a-f0-9]{40}',pins[str(n)]['sha']), 'pin')

@@ -37,7 +37,7 @@ cd "$out/joint"
 cargo clean -p aiworld-core -p aiworld-app -p aiworld-server --locked
 cargo build --locked -p aiworld-app --bin AIWorld -p aiworld-core --example owner107
 sha256sum "$BASE" "$AIWORLD_BINARY" "$CARGO_TARGET_DIR/debug/examples/owner107" >"$out/binaries.sha256"
-python3 "$D/consent.py" 107901 107902 >"$out/consent.jsonl"
+python3 "$D/consent.py" 107009 107901 107902 >"$out/consent.jsonl"
 python3 "$D/route.py" --seed 107001 >"$out/pilot.jsonl"
 python3 "$D/route.py" --seed 107501 --shots "$out/screens" >"$out/clean.jsonl"
 python3 - "$out" <<'PY'

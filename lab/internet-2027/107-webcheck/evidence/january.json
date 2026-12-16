@@ -1,0 +1,125 @@
+{
+  "measurements": {
+    "main": {
+      "preview": {
+        "revision": 3010,
+        "minutes": 125493,
+        "resident_minor": 3187786434,
+        "following": 17,
+        "relation_entries": 177,
+        "sourced": 0,
+        "actions": 1538,
+        "second_ms": 1559.05,
+        "peak_kib": 42798.0
+      },
+      "off": {
+        "revision": 3010,
+        "minutes": 125493,
+        "resident_minor": 3187786434,
+        "following": 17,
+        "relation_entries": 177,
+        "sourced": 0,
+        "actions": 1538,
+        "second_ms": 1547.35,
+        "peak_kib": 43474.0
+      },
+      "repeat": {
+        "revision": 3010,
+        "minutes": 125493,
+        "resident_minor": 3187786434,
+        "following": 17,
+        "relation_entries": 177,
+        "sourced": 0,
+        "actions": 1538,
+        "second_ms": 1565.4,
+        "peak_kib": 43572.0
+      },
+      "C": {
+        "revision": 3111,
+        "minutes": 129919,
+        "resident_minor": 3100018086,
+        "following": 104,
+        "relation_entries": 158,
+        "sourced": 83,
+        "actions": 1629,
+        "second_ms": 1568.0,
+        "peak_kib": 43856.0
+      },
+      "upgrade": {
+        "revision": 3010,
+        "minutes": 125493,
+        "resident_minor": 3187786434,
+        "following": 17,
+        "relation_entries": 177,
+        "sourced": 0,
+        "actions": 1538,
+        "second_ms": 1554.55,
+        "peak_kib": 42642.0
+      }
+    },
+    "clean": {
+      "preview": {
+        "revision": 3151,
+        "minutes": 125074,
+        "resident_minor": 4312443814,
+        "following": 21,
+        "relation_entries": 212,
+        "sourced": 0,
+        "actions": 1573,
+        "second_ms": 1566.8,
+        "peak_kib": 43686.0
+      },
+      "off": {
+        "revision": 3151,
+        "minutes": 125074,
+        "resident_minor": 4312443814,
+        "following": 21,
+        "relation_entries": 212,
+        "sourced": 0,
+        "actions": 1573,
+        "second_ms": 1566.15,
+        "peak_kib": 43714.0
+      },
+      "repeat": {
+        "revision": 3151,
+        "minutes": 125074,
+        "resident_minor": 4312443814,
+        "following": 21,
+        "relation_entries": 212,
+        "sourced": 0,
+        "actions": 1573,
+        "second_ms": 1598.35,
+        "peak_kib": 43802.0
+      },
+      "C": {
+        "revision": 3231,
+        "minutes": 119445,
+        "resident_minor": 4347960310,
+        "following": 97,
+        "relation_entries": 190,
+        "sourced": 76,
+        "actions": 1655,
+        "second_ms": 1550.4,
+        "peak_kib": 43768.0
+      },
+      "upgrade": {
+        "revision": 3151,
+        "minutes": 125074,
+        "resident_minor": 4312443814,
+        "following": 21,
+        "relation_entries": 212,
+        "sourced": 0,
+        "actions": 1573,
+        "second_ms": 1567.4,
+        "peak_kib": 43714.0
+      }
+    }
+  },
+  "evidence": "consistent, includes expected failures",
+  "status": "BLOCKED",
+  "reasons": [
+    "stale feed",
+    "non-idempotent legacy operation",
+    "no joint run of 92 through 98"
+  ]
+}

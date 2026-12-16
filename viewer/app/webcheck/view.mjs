@@ -53,7 +53,7 @@ function article(issue) {
   box.append(element('footer', 'Источник: запись №' + issue.source_seq + ' · публикация №' + issue.published_seq));
   return box;
 }
-function render({view, history}, key) {
+function render({view, history}, key, via) {
   const fragment = document.createDocumentFragment();
   if (Array.isArray(view.data)) {
     fragment.append(element('h1', key.after ? 'Следующие страницы' : 'Страницы мира'));
@@ -78,7 +78,9 @@ function render({view, history}, key) {
     }
     side.append(element('p', 'Ссылка закреплена за выпуском, а не за адресом сайта.'));
     const layout = element('div', undefined, 'layout');
-    layout.append(article(view.data), side);
+    const body = article(view.data);
+    if (via) body.prepend(element('p', 'Переход по адресу ' + via, 'date'));
+    layout.append(body, side);
     fragment.append(layout);
   } else {
     fragment.append(element('h1', 'Выпуск недоступен'), element('p',
@@ -100,7 +102,7 @@ function fail(error) {
   stop();
   status.textContent = messages[error.message] || 'Не удалось проверить доступ. Попробуйте обновить архив.';
 }
-async function load(address) {
+async function load(address, via) {
   stop();
   if (document.hidden) return;
   const controller = active = new AbortController();
@@ -112,13 +114,17 @@ async function load(address) {
     current = key;
     if (address !== undefined) {
       const target = await lookup(key.world_id, address, signal);
-      if (!signal.aborted) location.assign(href(target));
+      if (!signal.aborted) {
+        // The address is transient context. Back/Forward only restore an ID pin.
+        history.pushState(null, '', href(target));
+        load(undefined, address);
+      }
       return;
     }
     const result = await read(key, signal);
     if (signal.aborted || document.hidden) return;
     form.hidden = false;
-    render(result, key);
+    render(result, key, via);
     async function refresh() {
       const expiry = setTimeout(() => { if (!signal.aborted) fail(new Error('timeout')); }, 1800);
       try {
@@ -153,6 +159,7 @@ $('back').onclick = () => {
   else location.assign('/?webcheck=1#/overview');
 };
 $('reload').onclick = () => load();
+window.addEventListener('popstate', () => load());
 window.addEventListener('pagehide', stop);
 window.addEventListener('pageshow', event => { if (event.persisted) load(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else load(); });

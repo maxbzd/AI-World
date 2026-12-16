@@ -116,6 +116,11 @@ def assemble(dst):
         return found
     write('core/src/registry/bridge.rs', source(100, DOC/'100-addresses/bridge.rs') +
           fragment('pub(crate) fn builder_site'))
+    # №92 Public alone does not grant identity visibility. The №102 contract
+    # serializes owner_id: exclude this route until disclosure is restored.
+    patch('core/src/registry/bridge.rs',
+          'a.kind()==Kind::Site && a.is_public() && a.controller(w)==Some(owner)',
+          'a.kind()==Kind::Site && a.is_public() && a.visibility==Visibility::PublicWithOwner && a.controller(w)==Some(owner)')
     before('registry/bridge', '    let site_id = target.site_id.unwrap_or(target.id);',
            fragment('if target.kind==addr::Kind::Page').rstrip())
     before('registry/mod', 'mod journal;', 'pub(crate) mod bridge;')
