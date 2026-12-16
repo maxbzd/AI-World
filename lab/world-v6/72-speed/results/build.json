@@ -23,5 +23,10 @@
   },
   "source_tree_B_then_W": "be8f34305d34907f6bc42234773bd9ed98534d5f",
   "source_tree_W_then_B": "be8f34305d34907f6bc42234773bd9ed98534d5f",
-  "reversed_tree_both_orders": "1c0ea28c3a9fe46064a7c2ff4282cf2c06fb987c"
+  "reversed_tree_both_orders": "1c0ea28c3a9fe46064a7c2ff4282cf2c06fb987c",
+  "diagnostic_sha256": {
+    "probe-A": "a7abf7eb5fbbf1b75a9e3c264519fe70f896a37b85ec2626f7a0a969ac53498c",
+    "probe-B": "9c5fce7851cbabe22283b45faa576468e1488ea00a4e53530da11f644a6d9974",
+    "aiworld": "9f9c161100606c07f7fd94256fab5f13771f010b2206e9ab738b83715b868054"
+  }
 }

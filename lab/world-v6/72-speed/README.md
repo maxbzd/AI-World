@@ -73,6 +73,7 @@ python3 "$L/matrix.py" "$OUT" > "$OUT/matrix.jsonl"
 python3 "$L/tails.py" "$OUT" > "$OUT/tails.jsonl"
 python3 "$L/large.py" "$OUT" > "$OUT/large.jsonl"
 python3 "$L/controls.py" "$OUT/W" "$OUT/BW" > "$OUT/controls.jsonl"
+python3 "$L/controls.py" "$OUT/W" "$OUT/BW" --seed 72102 > "$OUT/controls_clean.jsonl"
 python3 "$L/matrix.py" "$OUT" --seeds 72101 > "$OUT/holdout.jsonl"
 python3 "$L/matrix.py" "$OUT" --seeds 72101 --cross > "$OUT/cross.jsonl"
 python3 "$L/verify.py" "$OUT"
@@ -84,6 +85,11 @@ python3 "$L/verify.py" "$OUT"
 происходит **только** в одноразовом дереве `--probes`, с уже существующим
 окном №53 для meta_set + SQLite COMMIT, без изменения лимита. У Desktop и обычного
 `scale_bench` никакой такой вставки нет.
+
+Для 3 000 скрипт `large.py` создаёт **не Studio**, а вымышленную локальную базу
+штатной CLI-командой `aiworld new`. Desktop только открывает её и проводит два дня.
+Перед этим тот же сценарий проверяет отказ в создании 3 000 через Studio и выполняет
+пилот на 1 000 с проверкой запаса ресурсов. Это не обоснование повышения лимита.
 
 **Проверка владельца:** запустите `python3 "$L/controls.py" "$OUT/BW" --seed 72102`.
 Сценарий сам создаёт временный мир, убеждается в отсутствии ключей и применении

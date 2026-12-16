@@ -104,16 +104,26 @@ def metrics(groups):
               'first/desktop/core deltas (%)', *[[round(x, 2) for x in a] for a in (wake, run, month)])
 
 
-def tails(rows):
+def tails(rows, matrix, archived):
     groups = defaultdict(dict)
     for r in rows:
         group = groups[(r['n'], r['seed'])]
         need(r['variant'] not in group, 'duplicate diagnostic')
         need(len(r['save_ns']) == 31 and len(r['open_us']) == 5, 'incomplete diagnostic')
+        need(min(r['save_ns'] + r['open_us'] + r['day_us'] + r['main_bytes']) > 0,
+             'empty diagnostic sample')
         need(len(r['day_us']) == len(r['main_bytes']) == 31 and sum(r['day_us']) == r['month_us'],
              'bad daily series')
         group[r['variant']] = r
     equal(groups, set(product(N, SEEDS)) | {(500, 53013)}, ('A', 'B'))
+    for (n, seed), pair in groups.items():
+        proof = pair['A']['proof']
+        if seed == 53013:
+            need(proof['raw_sha'] == archived['events'] and proof['decision_sha'] == archived['decisions'],
+                 'old #53 journal was not reproduced')
+        else:
+            normal = matrix['engine', n, seed]['A']['proof']
+            need(all(normal[k] == value for k, value in proof.items()), (n, seed, 'daily/weekly mismatch'))
     for n, v in product(N, ('A', 'B')):
         sample = [groups[n, seed][v] for seed in SEEDS]
         def dist(key, scale):
@@ -132,9 +142,12 @@ def tails(rows):
           [(r['month_us']/1000, r['day_us'][2]/1000) for r in (groups[500, 53013][v] for v in 'AB')])
 
 
-def controls(rows):
+def controls(rows, seed):
     need({r['exe'] for r in rows} == {'W', 'BW'} and len(rows) == 2, 'missing control')
-    need(len({r['day32_journal'] for r in rows}) == 1, 'control divergence')
+    need(all(r['seed'] == seed and r['day31_seq'] > 0 and len(r['day32_journal']) == 64
+             for r in rows), 'wrong control fixture')
+    need(len({(r['day31'], r['day31_seq'], r['day32_journal']) for r in rows}) == 1,
+         'control divergence')
     for r in rows:
         need(r['conflict'] == ['/api/run', '/app/api/world/close', '/app/api/quit'], 'busy guard failure')
 
@@ -150,10 +163,21 @@ def inherited():
     delta = day3(b) - day3(a)
     print('old #53 seed 53013, 500: B minus A (ms) month/day3/other days/save all days',
           month/1000, delta/1000, (month-delta)/1000, (sum(b['save_ns'])-sum(a['save_ns']))/1e6)
+    old = {(r['variant'], seed): r for seed in (53011, 53012, 53013)
+           for r in load(pilot.with_name(f'{seed}.jsonl')) if r.get('n') == 3000 and 'save_ns' in r}
+    print('old #53, 3000: B minus A open ms by seed 53011-13',
+          [(old['b', i]['open_us'] - old['a', i]['open_us'])/1000 for i in (53011, 53012, 53013)])
+    for variant in ('a', 'b'):
+        saves = [(ns/1e6, seed, day) for (v, seed), row in old.items() if v == variant
+                 for day, ns in enumerate(row['save_ns'], 1)]
+        need(len(saves) == 93, 'incomplete old save data')
+        print('old #53, 3000:', variant, 'five slowest saves (ms/seed/day), first is p95',
+              sorted(saves)[-5:])
+    return a['proof']
 
 
 def main(folder):
-    inherited()
+    archived = inherited()
     rows = load(folder / 'matrix.jsonl')
     groups = validate(rows)
     # Negative controls: the validator must reject one altered full log, a missing
@@ -165,16 +189,31 @@ def main(folder):
         except ValueError:
             continue
         raise ValueError('accepted invalid evidence')
-    validate(load(folder / 'holdout.jsonl'), (72101,))
-    validate(load(folder / 'cross.jsonl'), (72101,), cross=True)
-    controls(load(folder / 'controls.jsonl'))
+    holdout = validate(load(folder / 'holdout.jsonl'), (72101,))
+    crossed = validate(load(folder / 'cross.jsonl'), (72101,), cross=True)
+    for key, pair in sorted(crossed.items()):
+        before = holdout[key]['A']['proof']
+        repeated = pair['A']['proof']
+        need(all(repeated[k] == value for k, value in before.items()), (key, 'day-31 rerun mismatch'))
+        print('cross A/BW', key, 'rows/digest after day 32:',
+              repeated['resumed_journal']['rows'], repeated['resumed_digest'])
+    controls(load(folder / 'controls.jsonl'), 72031)
+    controls(load(folder / 'controls_clean.jsonl'), 72102)
     large = load(folder / 'large.jsonl')
-    need(len(large) == 5 and large[0]['n'] == 1000, 'missing lab pilot')
+    need(len(large) == 5 and large[0]['n'] == 1000 and large[0]['variant'] == 'A',
+         'missing lab pilot')
+    need(all(r['seed'] == 72300 and r['two_days_us'] > 0 and r['rss_kib'] > 0 and
+             0 < r['db_bytes'] <= 512 << 20 and r['proof']['rows'] > 0 for r in large),
+         'invalid lab fixture')
     need({(r['variant'], r['n'], r['days']) for r in large[1:]} == set(product(V, [3000], [2])),
          'missing lab variant')
     need(all(r['proof'] == large[1]['proof'] for r in large[1:]), 'lab divergence')
-    metrics(groups)
-    tails(load(folder / 'tails.jsonl'))
+    for name, result in [('primary', groups), ('holdout', holdout)]:
+        proofs = [pair['A']['proof'] for (mode, _, _), pair in result.items() if mode == 'engine']
+        print(name, 'events / actions per arm:', sum(p['rows'] for p in proofs), sum(p['actions'] for p in proofs))
+        print(name, 'one seed only: sensitivity, not primary acceptance' if name == 'holdout' else 'thresholds')
+        metrics(result)
+    tails(load(folder / 'tails.jsonl'), groups, archived)
     print('Recorded checks only. No fresh simulation or CI run.')
 
 
