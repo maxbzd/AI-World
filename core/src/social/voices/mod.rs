@@ -130,6 +130,16 @@ pub struct Idea {
 }
 
 #[derive(Clone, Copy, Debug)]
+pub struct Parent<'a> {
+    pub event_id: u64,
+    pub post_id: u32,
+    pub account_id: u64,
+    pub at_minute: i64,
+    pub public: bool,
+    pub text: &'a str,
+}
+
+#[derive(Clone, Copy, Debug)]
 pub enum Occasion<'a> {
     Publish {
         next_post_id: u32,
@@ -137,7 +147,7 @@ pub enum Occasion<'a> {
     },
     Discuss {
         source: Read<'a>,
-        parent: Option<u64>,
+        parent: Option<Parent<'a>>,
         can_help: bool,
     },
     Quote(Read<'a>),
@@ -318,7 +328,28 @@ pub fn decide(
                 return None;
             }
             previous = source.text;
-            let (topic, intent) = language::read(previous)?;
+            let (topic, mut intent) = language::read(previous)?;
+            if let Discuss {
+                parent: Some(c), ..
+            } = opportunity
+            {
+                if !c.public
+                    || !valid(c.event_id)
+                    || !valid(c.account_id)
+                    || c.account_id == a.account_id
+                    || c.post_id != source.post_id
+                    || c.at_minute < source.created_minute
+                    || c.at_minute > turn.at_minute
+                {
+                    return None;
+                }
+                let (parent_topic, parent_intent) = language::read(c.text)?;
+                if parent_topic != topic {
+                    return None;
+                }
+                previous = c.text;
+                intent = parent_intent;
+            }
             let id = source.post_id.into();
             match opportunity {
                 Discuss {
@@ -336,11 +367,10 @@ pub fn decide(
                     register.focus(topic, previous);
                     match parent {
                         None => ("comment", id, topic, act),
-                        Some(c) if valid(c) => {
+                        Some(c) => {
                             target_kind = "comment";
-                            ("reply", c, topic, act)
+                            ("reply", c.event_id, topic, act)
                         }
-                        _ => return None,
                     }
                 }
                 Quote(_)
@@ -380,7 +410,9 @@ pub fn decide(
         } else {
             register.compose(topic, act)
         };
-        if language::copies(previous, &line) {
+        if language::copies(previous, &line)
+            || matches!(opportunity, Discuss{source,parent:Some(_),..} if language::copies(source.text,&line))
+        {
             return None;
         }
         if matches!(act, Move::Publish | Move::Quote | Move::Reframe) {

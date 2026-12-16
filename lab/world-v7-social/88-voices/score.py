@@ -142,11 +142,27 @@ def timing(exe):
     return values
 
 
+def fresh(exe, out):
+    # Additional distribution shift, not part of the 30 paired contexts.
+    cases = [s.split("\t", 1) for s in (HERE / "fresh.tsv").read_text(encoding="utf-8").splitlines()]
+    assert len(cases) == 30
+    replies = [json.loads(line) for line in subprocess.check_output(
+        [exe, "read"], input="".join(text + "\n" for _, text in cases), encoding="utf-8"
+    ).splitlines()]
+    assert len(replies) == len(cases)
+    write(out, "fresh-results.tsv", [["wanted", "source", "C", "D"]]
+          + [[flag, text, reply["C"] or "∅", reply["D"] or "∅"]
+             for (flag, text), reply in zip(cases, replies)])
+    return {m: summarize([score({"wanted": flag == "yes", "source": text, "reply": r[m]})
+                          for (flag, text), r in zip(cases, replies)]) for m in "CD"}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("exe")
     parser.add_argument("out", type=pathlib.Path)
     parser.add_argument("--bench", action="store_true")
+    parser.add_argument("--fresh", action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     metrics = {
@@ -156,6 +172,8 @@ def main():
     (args.out / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
     for method, result in metrics["main"].items():
         print(method, result["all"], result["pairs"])
+    if args.fresh:
+        print(fresh(args.exe, args.out))
     if args.bench:
         print(timing(args.exe))
 

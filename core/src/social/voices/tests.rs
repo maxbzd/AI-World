@@ -379,7 +379,14 @@ fn quote_cross_context_and_parent_ids() {
     assert!(ask(a, Quote(r)).is_none());
     let reply = |c| Discuss {
         source: r,
-        parent: Some(c),
+        parent: Some(Parent {
+            event_id: c,
+            post_id: 101,
+            account_id: 13,
+            at_minute: 6,
+            public: true,
+            text: "Какая книга вам интересна?",
+        }),
         can_help: false,
     };
     let q = ask(t, reply(999)).unwrap();
@@ -480,4 +487,111 @@ fn no_invalid_timestamps() {
         )
         .is_none()
     );
+}
+
+#[test]
+fn a_change_of_audience_is_more_than_a_salutation() {
+    let public = turn();
+    let context = line(row("Как сохранить рассаду?"));
+    let mut content = BTreeSet::new();
+    for audience in [Audience::Friends, Audience::Peers, Audience::Public] {
+        let p = ask(Turn { audience, ..public }, context).unwrap();
+        assert!(content.insert(p.meaning.angle));
+    }
+}
+
+#[test]
+fn no_unearned_agreement_to_negation() {
+    let t = turn();
+    let q = line(row("Я не предлагаю высадить всю рассаду."));
+    assert!(ask(t, q).is_none());
+}
+
+#[test]
+fn reply_needs_the_visible_parent_and_the_right_topic() {
+    let p = Parent {
+        event_id: 400,
+        post_id: 101,
+        account_id: 14,
+        at_minute: 8,
+        public: true,
+        text: "Что лучше для репетиции хора?",
+    };
+    let run = |p| {
+        ask(
+            turn(),
+            Discuss {
+                source: row("Предлагаю найти место для хора."),
+                parent: Some(p),
+                can_help: false,
+            },
+        )
+    };
+    assert!(run(p).is_some());
+    for bad in [
+        Parent { public: false, ..p },
+        Parent { post_id: 102, ..p },
+        Parent {
+            account_id: 12,
+            ..p
+        },
+        Parent { at_minute: 11, ..p },
+        Parent { at_minute: 4, ..p },
+        Parent {
+            text: "А как выбрать краски?",
+            ..p
+        },
+        Parent {
+            text: "Не обсуждайте репетицию хора.",
+            ..p
+        },
+    ] {
+        assert!(run(bad).is_none());
+    }
+}
+#[test]
+fn chain_cannot_promote_an_expired_or_hidden_origin() {
+    let r = row("Предлагаю обсудить книгу.");
+    let x = Read {
+        post_id: 102,
+        app_id: 2,
+        reader: acct(22, Service::Threads),
+        account_id: 21,
+        ..r
+    };
+    let y = Read {
+        post_id: 103,
+        app_id: 6,
+        reader: acct(62, Service::Telegram),
+        account_id: 61,
+        ..r
+    };
+    assert_eq!(
+        trace(
+            10,
+            Topic::Books,
+            &[(y, Some(102)), (r, None), (x, Some(101))]
+        ),
+        (1, 3)
+    );
+    for invalid in [
+        Read { public: false, ..r },
+        Read {
+            expires_minute: Some(10),
+            ..r
+        },
+        Read {
+            created_minute: 6,
+            ..r
+        },
+    ] {
+        assert_eq!(
+            trace(
+                10,
+                Topic::Books,
+                &[(r, None), (x, Some(101)), (invalid, None), (y, Some(102))]
+            ),
+            (0, 0)
+        );
+    }
 }

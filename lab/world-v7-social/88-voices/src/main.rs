@@ -147,6 +147,21 @@ fn cards(bench: bool, alt: bool) {
 }
 fn main() {
     match std::env::args().nth(1).as_deref() {
+        Some("read") => {
+            // Isolated stdin lab: one synthetic public post per line. No changes to a world.
+            let t = turn(6, Service::Threads, Audience::Public, 2);
+            let m = Local::train();
+            for text in std::io::stdin().lines() {
+                let text = text.unwrap();
+                let line =
+                    |strategy| sample(t, &text, strategy).and_then(|p| p.request.payload.text);
+                println!(
+                    "{}",
+                    json!({"C":line(Strategy::Personal),"D":line(Strategy::Learned(&m))})
+                );
+            }
+            return;
+        }
         Some("cards") => return cards(false, false),
         Some("alternate") => return cards(false, true),
         Some("bench") => return cards(true, false),

@@ -129,7 +129,7 @@ fn turn<'a>(sim: &Sim, id: u64, key: &'a str) -> v::Turn<'a> {
             outgoing: 0.7,
             open: 0.86,
             kind: 0.7,
-            careful: 0.39,
+            careful: if id == 14 { 0.8 } else { 0.39 },
             anxious: 0.32,
         },
         recent: &[],
@@ -275,13 +275,26 @@ fn contract(mut sim: Sim, path: &Path) {
         },
     );
     let parent = apply(&mut sim, comment);
+    let visible = sim.discussion(owner(14), 101, 0, 20).unwrap().unwrap();
+    let prior = visible
+        .comments
+        .iter()
+        .find(|x| x.event_id == parent)
+        .unwrap();
     let reply = proposal(
         &sim,
         14,
         "reply",
         Discuss {
             source: original(&sim, 14),
-            parent: Some(parent),
+            parent: Some(v::Parent {
+                event_id: prior.event_id,
+                post_id: visible.post.post_id,
+                account_id: prior.actor_account_id,
+                at_minute: prior.at_minute,
+                public: prior.visibility == r::Visibility::Public,
+                text: prior.text.as_deref().unwrap(),
+            }),
             can_help: false,
         },
     );
@@ -328,6 +341,24 @@ fn contract(mut sim: Sim, path: &Path) {
         (0, 2, 1, 1)
     );
     assert_eq!(before.comments[1].parent_id, Some(parent));
+    fn map(p: &r::Material, reader: v::Account) -> v::Read<'_> {
+        v::Read {
+            post_id: p.post_id,
+            app_id: p.app_id,
+            account_id: p.account_id,
+            created_minute: p.created_minute,
+            expires_minute: p.expires_minute,
+            public: p.visibility == r::Visibility::Public,
+            text: &p.text,
+            reader,
+        }
+    }
+    let rows = [
+        (map(&tg.post, account(62)), tg.post.origin_post_id),
+        (map(&x.post, account(12)), x.post.origin_post_id),
+        (original(&sim, 12), None),
+    ];
+    assert_eq!(v::trace(sim.world.now.0, v::Topic::Garden, &rows), (1, 2));
     let saved = revision(&sim);
     drop(sim);
     let mut sim = reopen(path, true);
