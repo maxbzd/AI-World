@@ -43,6 +43,12 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
 // The SQLite log is trusted replay input. The public event feed can show
 // an action and its costs, but never the hidden truth or individual verdict.
 fn public_effects(payload: &mut Value) {
+    // Even a once-public question can be closed. No original text, voter,
+    // invitation or verdict in the observer feed. Resolve under current ACL.
+    if payload.get("type").and_then(Value::as_str) == Some("forum") {
+        *payload = json!({"type":"forum"});
+        return;
+    }
     fn redact(record: &mut Value) {
         if let Some(effects) = record.get_mut("effects").and_then(Value::as_array_mut) {
             for pair in effects {
@@ -65,6 +71,50 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn forum_feed_never_embeds_private_records() {
+        let mut payload = json!({"type":"forum","record":{"text":"закрыто","actor":5}});
+        public_effects(&mut payload);
+        assert_eq!(payload, json!({"type":"forum"}));
+    }
+
+    #[test]
+    fn forum_journal_provenance_remains_private_over_real_event_pages() {
+        use aiworld_core::{
+            forums::{Action, Request, Rules, Service, Session},
+            mind::{Brain, CacheMode},
+            mock::MockMind,
+            pack::Pack,
+            sim::Sim,
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let db = dir.path().join("private.db");
+        let load = || Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap();
+        let sim = Sim::create(&db, load(), 11901, 32, Brain::new(Box::new(MockMind), CacheMode::Record)).unwrap();
+        let actor = sim.world.residents.values().find(|r| r.age(sim.world.now) >= 18).unwrap().id;
+        drop(sim);
+        let mut forum = Session::open(&db, load(), "server119", true).unwrap();
+        let prior = forum.revision();
+        let receipt = forum.execute(actor, Request {
+            world_id: "server119".into(),
+            request_id: "private".into(),
+            expected_revision: prior,
+            expected_minute: forum.now().0,
+            actor,
+            payload: Action::Create {
+                service: Service::Reddit,
+                title: "Не показывать".into(),
+                rules: Rules { text: "Только участники".into(), members_only: true, voting: true },
+            },
+        }).unwrap();
+        assert!(receipt.accepted);
+        let (page, last) = events_after(&db, prior as i64, 20).unwrap();
+        assert_eq!(last as u64, receipt.event_ids[0]);
+        assert_eq!(page.len(), 1);
+        assert!(page[0]["subject"].is_null());
+        assert_eq!(page[0]["payload"], json!({"type":"forum"}));
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {

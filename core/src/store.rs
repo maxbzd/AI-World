@@ -229,6 +229,38 @@ impl Store {
         Ok(out)
     }
 
+    /// A forum session owns its connection. Check the journal watermark,
+    /// clock and draft status again inside the write transaction.
+    pub(crate) fn forum_head(&self) -> Result<(u64, SimTime)> {
+        let (last, now): (i64, String) = self.conn.query_row(
+            "SELECT seq, value FROM sqlite_sequence, meta
+             WHERE name='events' AND key='now' AND seq=(SELECT MAX(seq) FROM events)
+               AND NOT EXISTS(SELECT 1 FROM meta WHERE key='studio' AND value='pending')",
+            [], |r| Ok((r.get(0)?, r.get(1)?)),
+        ).context("Граница мира недоступна")?;
+        Ok((last.try_into()?, SimTime(now.parse()?)))
+    }
+
+    pub(crate) fn forum_event(&self, seq: u64) -> Result<Event> {
+        let json: String = self.conn.query_row(
+            "SELECT payload FROM events WHERE seq=?1 AND kind='forum_v1'",
+            [i64::try_from(seq)?], |r| r.get(0),
+        )?;
+        Ok(serde_json::from_str(&json)?)
+    }
+
+    pub(crate) fn forum_commit(&self, revision: u64, now: SimTime, event: &Event) -> Result<()> {
+        anyhow::ensure!(!self.in_tx.get(), "transaction_busy");
+        self.begin()?;
+        let result = (|| {
+            anyhow::ensure!(self.forum_head()? == (revision, now), "stale_revision");
+            anyhow::ensure!(self.append(now, event)? == revision as i64 + 1, "stale_revision");
+            self.commit()
+        })();
+        if result.is_err() { self.rollback()?; }
+        result
+    }
+
     pub fn event_counts(&self) -> Result<Vec<(String, i64)>> {
         let mut st = self.conn.prepare("SELECT kind, COUNT(*) FROM events GROUP BY kind ORDER BY COUNT(*) DESC")?;
         let rows = st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
