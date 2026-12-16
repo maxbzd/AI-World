@@ -88,13 +88,7 @@ impl Sim {
         if !current(&tx, w)? {
             return no(Reason::Stale);
         }
-        if let Some(seq) = w
-            .music
-            .receipts
-            .get(&actor)
-            .and_then(|r| r.get(&request.request_id))
-            .copied()
-        {
+        if let Some(seq) = w.music.receipts.get(&request.request_id).copied() {
             let data: String = tx.query_row(
                 "SELECT payload FROM events WHERE seq=?1 AND kind='music'",
                 [seq],

@@ -74,6 +74,25 @@ mod tests {
     use super::*;
 
     #[test]
+    fn music_receipts_are_owner_only_even_if_a_column_is_wrong() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = dir.path().join("events.db");
+        let c = Connection::open(&db).unwrap();
+        c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT);").unwrap();
+        for (kind, tag) in [("music","music"),("music","other"),("other","music")] {
+            let payload = json!({"type":tag,"record":{"request":{"actor":9,"title":"private"}}});
+            c.execute("INSERT INTO events(t,kind,subject,payload) VALUES(120,?1,9,?2)", params![kind,payload.to_string()]).unwrap();
+        }
+        let (rows, seq) = events_after(&db,0,8).unwrap();
+        assert_eq!((rows.len(),seq),(3,3));
+        for row in rows {
+            assert!(row["subject"].is_null());
+            assert_eq!(row["kind"],"music");
+            assert_eq!(row["payload"],json!({"type":"music"}));
+        }
+    }
+
+    #[test]
     fn replay_only_research_values_are_absent_from_public_events() {
         let mut payload = json!({"actions":[{"effects":[
             [1,{"type":"cash","amount":-2000}],

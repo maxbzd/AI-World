@@ -293,7 +293,7 @@ fn silence_denials_and_interruptions() {
     advance(&mut s, 3);
     let o = command(&mut s, 6, close(e));
     assert_eq!(end(&o), End::Unavailable);
-    assert_eq!(o.amount_minor, 0);
+    assert_eq!((o.amount_minor, o.cost_minutes), (0, 0));
     assert_eq!(
         open(&dir.0.join("music.db")).world.digest(),
         s.world.digest()
@@ -364,4 +364,44 @@ fn permissions_concurrency_fault_and_changed_payload() {
         )
         .is_err()
     );
+}
+
+#[test]
+fn late_cancel_cross_actor_id_and_retracted_playlist() {
+    let temp = Temp::new();
+    let file = temp.0.join("a.db");
+    let mut s = make(&file, 12401);
+    let req = request(&s, 1, publish(Spotify, None));
+    let sp = s.music_command(player(1), req.clone()).unwrap().event_refs[0];
+    let mut other = request(&s, 8, publish(Spotify, None));
+    other.request_id = req.request_id;
+    assert_eq!(
+        s.music_command(player(8), other).unwrap().reason,
+        Reason::Conflict
+    );
+    let list = accept(&mut s, 7, list(sp, true));
+    let a = accept(&mut s, 2, begin(sp, Some(list), 3));
+    advance(&mut s, 1);
+    accept(&mut s, 7, Action::Remove { target: list });
+    advance(&mut s, 2);
+    let r = command(&mut s, 2, close(a));
+    assert_eq!(end(&r), End::Unavailable);
+    assert_eq!((r.amount_minor, r.cost_minutes), (0, 1));
+    let start = accept(&mut s, 2, begin(sp, None, 3));
+    advance(&mut s, 3);
+    let r = command(
+        &mut s,
+        2,
+        Action::Close {
+            start,
+            cancel: true,
+        },
+    );
+    assert_eq!(r.reason, Reason::TooLate);
+    assert_eq!(r.amount_minor, 0);
+    assert_eq!(view(&s, Spotify)["releases"][0]["service_completions"], 0);
+    let receipt = command(&mut s, 2, close(start));
+    assert_eq!(receipt.amount_minor, 5);
+    assert_eq!(command(&mut s, 2, close(start)).reason, Reason::Unavailable);
+    assert_eq!(open(&file).world.digest(), s.world.digest());
 }

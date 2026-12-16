@@ -118,6 +118,11 @@ pub struct Settlement {
     pub song: u32,
     pub end: End,
     pub cost_minutes: i64,
+    /// Null unless money moved. The ID is this single R6 event, not
+    /// another generated payment or a transaction in an external service.
+    pub payment_seq: Option<i64>,
+    pub currency: String,
+    pub fee_minor: i64,
     pub amount_minor: i64,
     pub author_minor: i64,
     pub curator: Option<ResidentId>,
@@ -156,6 +161,7 @@ pub enum Reason {
     Budget,
     InsufficientFunds,
     TooEarly,
+    TooLate,
     Full,
 }
 
@@ -189,6 +195,7 @@ struct Session {
     minute: i64,
     until: i64,
     interrupted: Option<i64>,
+    revoked: Option<i64>,
 }
 
 #[derive(Default, Debug, Clone, Serialize)]
@@ -199,7 +206,8 @@ pub(crate) struct Music {
     // (day, minutes spent) on the day the session was started.
     spent: BTreeMap<ResidentId, (i64, i64)>,
     // Only the journal pointers are indexed. No second log or account table.
-    receipts: BTreeMap<ResidentId, BTreeMap<String, i64>>,
+    receipts: BTreeMap<String, i64>,
+    last_minute: i64,
     // Derived entirely from existing R6 actions, even before the first opt-in.
     #[serde(skip)]
     busy_until: BTreeMap<ResidentId, i64>,
@@ -284,6 +292,26 @@ impl Music {
         }
     }
 
+    /// Recheck each affected reservation at withdrawal time. Restoring a
+    /// document later cannot resurrect an interrupted interval.
+    pub(crate) fn recheck(w: &mut World, t: SimTime) {
+        let revoked: Vec<_> = w
+            .music
+            .pending
+            .iter()
+            .filter_map(|(&actor, s)| {
+                let r = w.music.releases.get(&s.release)?;
+                (!r.visible(w, t) || w.music.owner(w, t, actor, s.release, s.playlist).is_err())
+                    .then_some(actor)
+            })
+            .collect();
+        for actor in revoked {
+            if let Some(session) = w.music.pending.get_mut(&actor) {
+                session.revoked.get_or_insert(t.0);
+            }
+        }
+    }
+
     fn remaining(&self, id: ResidentId, at: SimTime) -> i64 {
         let day = at.0.div_euclid(MIN_PER_DAY);
         DAILY_MINUTES
@@ -356,9 +384,8 @@ impl Request {
         if !token(&self.world_id)
             || !token(&self.request_id)
             || !(1..(1_i64 << 52)).contains(&self.expected_revision)
-            || m.receipts
-                .get(&actor)
-                .is_some_and(|r| r.contains_key(&self.request_id))
+            || m.receipts.contains_key(&self.request_id)
+            || at.0 < m.last_minute
         {
             return Err(Invalid);
         }
@@ -470,11 +497,16 @@ impl Request {
                     .ok_or(Unavailable)?;
                 let r = &m.releases[&s.release];
                 let owner = m.owner(w, at, actor, s.release, s.playlist);
+                // Do not turn a complete play into a free one by cancelling
+                // at the deadline. No implicit charge on a rejected command.
+                if *cancel && at.0 >= s.until {
+                    return Err(TooLate);
+                }
                 let end = if *cancel {
                     End::Cancelled
                 } else if s.interrupted.is_some() {
                     End::Interrupted
-                } else if !r.visible(w, at) || owner.is_err() {
+                } else if s.revoked.is_some() || !r.visible(w, at) || owner.is_err() {
                     End::Unavailable
                 } else if at.0 < s.until {
                     return Err(TooEarly);
@@ -488,7 +520,10 @@ impl Request {
                     End::Complete
                 };
                 let cost_minutes =
-                    at.0.min(s.interrupted.unwrap_or(s.until)).min(s.until) - s.minute;
+                    at.0.min(s.interrupted.unwrap_or(s.until))
+                        .min(s.revoked.unwrap_or(s.until))
+                        .min(s.until)
+                        - s.minute;
                 if cost_minutes < 0 {
                     return Err(Stale);
                 }
@@ -525,6 +560,9 @@ impl Request {
                         song: r.song,
                         end,
                         cost_minutes,
+                        payment_seq: (amount_minor > 0).then_some(self.expected_revision + 1),
+                        currency: "UAH".into(),
+                        fee_minor: 0,
                         amount_minor,
                         author_minor,
                         curator,
@@ -562,10 +600,8 @@ impl Record {
         let seq = w.journal_revision + 1;
         let actor = self.request.actor;
         let m = &mut w.music;
-        m.receipts
-            .entry(actor)
-            .or_default()
-            .insert(self.request.request_id.clone(), seq);
+        m.last_minute = t.0;
+        m.receipts.insert(self.request.request_id.clone(), seq);
         match &self.request.action {
             Action::Release {
                 service,
@@ -610,6 +646,7 @@ impl Record {
                 } else {
                     m.lists.remove(target);
                 }
+                Music::recheck(w, t);
             }
             Action::Start {
                 release, playlist, ..
@@ -622,6 +659,7 @@ impl Record {
                             minute: t.0,
                             until: until_minute,
                             interrupted: None,
+                            revoked: None,
                             release: *release,
                             playlist: *playlist,
                         },

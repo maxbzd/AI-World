@@ -114,6 +114,28 @@ fn descriptor_acl_not_a_song_file() {
     assert_eq!(v["releases"][0]["media"], "description_only");
     assert!(!v.to_string().contains("Непубличный комментарий"));
     let second = accept(&mut s, 3, begin(release, None, 3));
+    advance(&mut s, 1);
+    library(
+        &mut s,
+        1,
+        lib::Action::Access {
+            target: doc.clone(),
+            permit: lib::Permit::Private,
+        },
+    );
+    library(
+        &mut s,
+        1,
+        lib::Action::Access {
+            target: doc.clone(),
+            permit: lib::Permit::Reuse,
+        },
+    );
+    advance(&mut s, 2);
+    let interrupted = command(&mut s, 3, close(second));
+    assert_eq!(end(&interrupted), End::Unavailable);
+    assert_eq!((interrupted.cost_minutes, interrupted.amount_minor), (1, 0));
+    let second = accept(&mut s, 3, begin(release, None, 3));
     let withdrawn = library(
         &mut s,
         1,

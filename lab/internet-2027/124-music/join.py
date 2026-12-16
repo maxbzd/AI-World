@@ -52,7 +52,7 @@ def join(root, src):
     patch("world", "pub struct World {",
           "pub struct World {\n    pub(crate) library: crate::library::Library,")
     patch("world", "Event::Music { record } => record.apply(self, t),",
-          """Event::Library { record } => record.apply(self, t),
+          """Event::Library { record } => {record.apply(self, t); crate::music::Music::recheck(self,t);},
             Event::Music { record } => record.apply(self, t),""")
     patch("world", "let original = if self.music.empty()", """let original = if self.library.is_empty() {
             original

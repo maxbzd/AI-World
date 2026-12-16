@@ -48,13 +48,15 @@ pub(super) fn project(
         .filter(|(_, r)| r.visible(w, now))
         .map(|(&id, r)| (id, r))
         .collect();
+    let offset = page.saturating_mul(PAGE);
     let ids: BTreeSet<_> = visible
         .iter()
-        .filter(|(_, r)| r.service == service)
+        .filter(|(_, r)| r.service == service && artist.is_none_or(|a| a == r.artist))
         .map(|(id, _)| *id)
         .collect();
     let mut curators = BTreeMap::<i64, BTreeSet<ResidentId>>::new();
     let mut lists = Vec::new();
+    let mut list_count = 0;
     for (&id, p) in m
         .lists
         .iter()
@@ -77,9 +79,11 @@ pub(super) fn project(
                 }
             }
         }
-        lists.push(json!({"id":id,"title":p.title,"curator":p.owner,"releases":releases,"public":p.public}));
+        if list_count >= offset && lists.len() < PAGE {
+            lists.push(json!({"id":id,"title":p.title,"curator":p.owner,"releases":releases,"public":p.public}));
+        }
+        list_count += 1;
     }
-    let offset = page.saturating_mul(PAGE);
     let mut tracks: Vec<_> = visible
         .iter()
         .filter(|(_, r)| r.service == service && artist.is_none_or(|a| a == r.artist))
@@ -131,7 +135,7 @@ pub(super) fn project(
         "service_key":service,"name":service.name(),"world_id":world_id,
         "revision":w.journal_revision,"now_minute":now.0,"page":page,
         "next_tracks":tracks.len()>offset.saturating_add(PAGE),
-        "next_lists":lists.len()>offset.saturating_add(PAGE),
+        "next_lists":list_count>offset.saturating_add(PAGE),
         "recommendation":match service{
             Service::Spotify=>"Сначала в открытых подборках разных кураторов",
             Service::AppleMusic=>"Сначала из альбомов и знакомые исполнители",
@@ -139,7 +143,7 @@ pub(super) fn project(
         },
         "price_minor":PRICE_MINOR,"currency":"UAH","minutes":TRACK_MINUTES,
         "direct_author_minor":PRICE_MINOR,"independent_curator_minor":1,
-        "releases":cards,"playlists":lists.into_iter().skip(offset).take(PAGE).collect::<Vec<_>>()
+        "releases":cards,"playlists":lists
     });
     if let Some(id) = actor {
         let own = w.residents[&id]
@@ -152,7 +156,12 @@ pub(super) fn project(
             .take(PAGE)
             .map(|v| json!({"id":v.id,"kind":v.kind,"title":v.title}))
             .collect::<Vec<_>>();
-        data["player"] = json!({"actor":id,"works":own,"remaining_minutes":m.remaining(id,now),
+        let held = m
+            .pending
+            .get(&id)
+            .filter(|s| s.minute.div_euclid(MIN_PER_DAY) == now.0.div_euclid(MIN_PER_DAY))
+            .map_or(0, |s| s.until - s.minute);
+        data["player"] = json!({"actor":id,"works":own,"reserved_minutes":held,"remaining_minutes":m.remaining(id,now)-held,
             "pending":m.pending.get(&id).map(|s|json!({"start":s.start,"until_minute":s.until}))});
     }
     data
