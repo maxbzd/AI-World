@@ -1,6 +1,7 @@
 //! AI World network server: exposes one simulation to viewers over HTTP and WebSocket (localhost only).
 
 pub mod adapter;
+mod builder;
 mod events_db;
 mod overview;
 
@@ -112,6 +113,7 @@ impl AppState {
         self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
         let mut world = rx.await.map_err(|_| internal("simulation thread is gone"))?;
         if let Some(id) = &self.world_id { world["world_id"] = json!(id); }
+        if self.world_id.is_some() && builder::enabled() { world["builder"] = json!(true); }
         Ok(world)
     }
 
@@ -552,6 +554,8 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .allow_methods([axum::http::Method::GET, axum::http::Method::POST, axum::http::Method::PUT, axum::http::Method::DELETE, axum::http::Method::OPTIONS])
         .allow_headers([header::CONTENT_TYPE]);
     let mut app = Router::new()
+        .route("/api/builder", get(builder::read).post(builder::write).layer(DefaultBodyLimit::max(65536)))
+        .route("/api/builder/desk", post(builder::desk).layer(DefaultBodyLimit::max(1024)))
         .route("/api/world", get(api_world))
         .route("/api/events", get(api_events))
         .route("/api/run", post(api_run))
