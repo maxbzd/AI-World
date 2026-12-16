@@ -1,6 +1,7 @@
 """Offline R6 experiment in synthetic temporary worlds, assertions and exact reruns."""
 import argparse
 import collections
+import csv
 import hashlib
 import json
 import os
@@ -33,6 +34,22 @@ def run(seed, mode, n, days, split):
         return dict(seed=seed, mode=mode, state=state, log=log, counts=dict(+counts), traces=traces)
 
 
+def pick_examples(examples, row):
+    for key, steps in row["traces"].items():
+        # Terminal outcomes and decisions have different widths.
+        labels = {event[0] for event in steps}
+        for label in ("renew", "respect", "missed", "met", "expire"):
+            if label in labels:
+                examples.setdefault(label, (row["seed"], key, steps))
+
+
+def check_baseline(row):
+    with Path(__file__).with_name("BASELINE.csv").open(encoding="utf-8") as f:
+        old = next(entry for entry in csv.DictReader(f, delimiter=";")
+                   if int(entry["seed"]) == row["seed"])
+    assert row["log"] == old["journal_sha256"] and row["state"] == old["state_fnv"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suite", choices=SUITES)
@@ -56,11 +73,9 @@ def main():
             total.update(counts)
             for field in ("covered", "agreed", "linked_met"):
                 total[field + "_worlds"] += int(counts[field] > 0)
-            for key, steps in row["traces"].items():
-                labels = {name for name, _ in steps}
-                for label in ("renew", "respect", "missed", "met", "expire"):
-                    if label in labels:
-                        examples.setdefault(label, (seed, key, steps))
+            pick_examples(examples, row)
+            if args.suite in ("baseline", "dev") and mode == "off":
+                check_baseline(row)
             data = json.dumps(row, sort_keys=True)
             series.update((data + "\n").encode())
             if args.details:

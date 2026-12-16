@@ -267,3 +267,103 @@ fn a_new_key_does_not_bypass_daily_quota() {
     assert!(t.s.world.paths[&1].booking.is_none());
     assert!(t.choice(1).is_none());
 }
+
+#[test]
+fn a_second_serial_is_not_a_new_date_for_the_same_walk() {
+    let mut t = Trial::new();
+    let first = t.invite();
+    for (h, g) in [(1, 2), (2, 1)] {
+        let duplicate = Receipt::invite(&t.s.world, h, g, t.s.world.now).unwrap();
+        let blocked = t.decide(h, duplicate, Mode::Scoped).unwrap();
+        assert!(!blocked.ok && blocked.effects.is_empty());
+    }
+    t.send(2, first.with(Kind::Yes));
+    assert_eq!(t.s.world.agendas[&1].active.len(), 1);
+}
+
+#[test]
+fn short_slot_does_not_restore_the_provisional_reply() {
+    let t = Trial::new();
+    let judge = Judge {
+        store: &t.s.store,
+        pack: &t.s.pack,
+        brain: &t.brain,
+    };
+    let w = &t.s.world;
+    let c = life::Choice {
+        activity: "invite".into(),
+        who: 2,
+        ..Default::default()
+    };
+    let mut a = ResolvedAction::new(c.primitive());
+    life::resolve(
+        w,
+        &w.residents[&1],
+        w.now,
+        w.residents[&1].cash_minor,
+        &c,
+        &mut a,
+    );
+    assert!(
+        a.ok && a
+            .effects
+            .iter()
+            .any(|(id, d)| *id == 2 && matches!(d, Delta::Message { .. }))
+    );
+    offer(Mode::Scoped, &judge, w, 1, w.now, w.now, &mut a);
+    assert!(!a.ok && a.effects.is_empty() && a.minutes == 0);
+}
+
+#[test]
+fn one_reply_slot_never_swallows_an_unrelated_turn() {
+    let mut t = Trial::new();
+    t.invite();
+    t.advance(75);
+    let auto = format!("reply to {}", t.s.world.residents[&1].name);
+    let ordinary = ReflectResponse {
+        lookup: None,
+        thought: String::new(),
+        intents: vec!["work".into(), auto.clone(), "study".into()],
+        actions: vec![],
+    };
+    let call = |t: &Trial, r: &mut ReflectResponse| {
+        let judge = Judge {
+            store: &t.s.store,
+            pack: &t.s.pack,
+            brain: &t.brain,
+        };
+        respond(Mode::Scoped, &judge, &t.s.world, 2, t.s.world.now, r)
+    };
+    let mut first = ordinary.clone();
+    assert!(call(&t, &mut first).is_some());
+    assert_eq!(&first.intents[1..], ["work", "study"]);
+    assert!(!first.intents.contains(&auto));
+    let p = Primitive::Message {
+        to: 2,
+        text: "Как работа?".into(),
+    };
+    assert!(t.s.act_now(1, "Реплика", vec![p], t.s.world.now).unwrap()[0].ok);
+    let mut second = ordinary.clone();
+    assert!(call(&t, &mut second).is_none());
+    assert_eq!(second, ordinary);
+}
+
+#[test]
+fn disabled_mode_does_not_extend_or_confirm_after_refusal() {
+    let mut t = Trial::new();
+    let r = t.invite();
+    t.advance(60);
+    t.send(2, r.with(Kind::No));
+    t.reopen();
+    t.s.run_until(t.s.world.now.plus_days(3)).unwrap();
+    assert_eq!(t.choice(1), Some(r.with(Kind::Respect)));
+    assert_eq!(
+        t.s.world.agendas[&1]
+            .active
+            .iter()
+            .find(|p| p.id == r.plan)
+            .unwrap()
+            .steps,
+        0
+    );
+}

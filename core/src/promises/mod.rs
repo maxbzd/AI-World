@@ -192,7 +192,17 @@ impl Receipt {
         let p = self.action(now);
         // Calendar capacity is a judge constraint, not an input about another
         // person's schedule in the guest's decision.
-        let mut a = if self.kind == Yes && (occupied(w, self.host) || occupied(w, self.guest)) {
+        let duplicate = self.kind == Invite
+            && w.promises.0.values().any(|p| {
+                let r = p.request;
+                p.sent <= now
+                    && r.when == self.when
+                    && ((r.host, r.guest) == (self.host, self.guest)
+                        || (r.host, r.guest) == (self.guest, self.host))
+            });
+        let mut a = if duplicate
+            || self.kind == Yes && (occupied(w, self.host) || occupied(w, self.guest))
+        {
             let mut blocked = ResolvedAction::new(p);
             blocked.note = "Не удалось согласовать встречу".into();
             blocked
@@ -238,6 +248,7 @@ struct Pending {
     deadline: SimTime,
     answer: Option<(SimTime, Kind)>,
     failed: Option<(u32, SimTime)>,
+    last_delivery: String,
 }
 
 impl Pending {
@@ -287,11 +298,14 @@ impl Ledger {
         };
         let Some(r) = a.promise else { return };
         let to = if r.reply() { r.host } else { r.guest };
-        if !a
-            .effects
-            .iter()
-            .any(|(who, d)| *who == id && matches!(d,Delta::Message{to:target,..} if *target==to))
-        {
+        let text = match &a.primitive {
+            Primitive::Message { text, .. } => text,
+            _ => &a.note,
+        };
+        if !a.effects.iter().any(|(who, d)| {
+            *who == id
+                && matches!(d, Delta::Message{to:target,text:body} if *target==to && body==text)
+        }) {
             return;
         }
         if r.reply() {
@@ -304,6 +318,7 @@ impl Ledger {
                 && r.action(t) == a.primitive
             {
                 p.answer = Some((t, r.kind));
+                p.last_delivery = text.clone();
             }
         } else if r.host == id
             && (r.kind == Invite
@@ -323,6 +338,7 @@ impl Ledger {
                     deadline: plan.due,
                     answer: None,
                     failed: None,
+                    last_delivery: text.clone(),
                 },
             );
         }
@@ -361,6 +377,40 @@ impl Ledger {
     }
 }
 
+// Replace only the generic reply to this very delivery. Another line of
+// chat (even with the same person, or with a namesake) still gets a turn.
+fn redundant_reply(
+    w: &World,
+    id: u32,
+    now: SimTime,
+    r: Receipt,
+    resp: &ReflectResponse,
+) -> Option<usize> {
+    let p = w.promises.0.get(&r.key())?;
+    let (from, at) = if r.reply() {
+        (r.host, p.sent)
+    } else {
+        (r.guest, p.answer?.0)
+    };
+    let name = &w.residents.get(&from)?.name;
+    let me = &w.residents[&id];
+    let last = me.inbox.iter().rev().find(|m| {
+        m.at > me.last_read
+            && m.at <= now
+            && w.residents
+                .get(&m.from)
+                .is_some_and(|peer| peer.name == *name)
+    })?;
+    if last.from != from || last.at != at || last.text != p.last_delivery {
+        return None;
+    }
+    let label = format!("reply to {name}");
+    resp.intents
+        .iter()
+        .enumerate()
+        .position(|(i, text)| *text == label && resp.actions.get(i).is_none_or(Vec::is_empty))
+}
+
 /// Run on the normal MockMind wake-up, not on arrival and not in the sender's
 /// turn. Use one of the three intent slots, never displace a full turn.
 pub(crate) fn respond(
@@ -385,11 +435,21 @@ pub(crate) fn respond(
             resp.actions.remove(i);
         }
     }
-    if mode == Mode::Off || resp.intents.len() >= 3 {
+    if mode == Mode::Off {
         return None;
     }
     let next = w.promises.choose(w, id, now)?;
+    let replace = redundant_reply(w, id, now, next, resp);
+    if resp.intents.len() >= 3 && replace.is_none() {
+        return None;
+    }
     let a = next.resolve(judge, w, id, now, mode)?;
+    if let Some(i) = replace {
+        resp.intents.remove(i);
+        if i < resp.actions.len() {
+            resp.actions.remove(i);
+        }
+    }
     let label = if next.reply() {
         "Ответить на приглашение"
     } else {
@@ -416,9 +476,16 @@ pub(crate) fn offer(
         && action.ok
         && choice.activity == "invite"
         && let Some(r) = Receipt::invite(w, id, choice.who, at)
-        && let Some(a) = r.resolve(judge, w, id, at, mode)
-        && at.plus_minutes(a.minutes) <= end
+        && let Some(mut a) = r.resolve(judge, w, id, at, mode)
     {
+        if at.plus_minutes(a.minutes) > end {
+            // Do not reinstate the provisional automatic 'yes' when the
+            // real request does not fit the remaining minutes.
+            a.ok = false;
+            a.minutes = 0;
+            a.note = "Для приглашения не осталось времени".into();
+            a.effects.clear();
+        }
         *action = a;
     }
 }
