@@ -378,6 +378,9 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    // One R6 event cursor; shared with the internet modules in joint builds.
+    pub journal_revision: i64,
+    pub(crate) creative: crate::creative::Studio,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -994,6 +997,7 @@ impl World {
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
         match ev {
+            Event::Creative { record } => record.apply(self),
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;
@@ -1559,6 +1563,7 @@ impl World {
                 }
             }
         }
+        self.journal_revision += 1;
         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
         let touched: Vec<ResidentId> = match ev {
             Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),
@@ -2121,6 +2126,9 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = if self.creative.is_empty() { original } else {
+            mix(original, fnv1a(&serde_json::to_vec(&self.creative).expect("creative studio serializes")))
+        };
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }

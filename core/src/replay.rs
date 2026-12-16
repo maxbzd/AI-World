@@ -62,6 +62,7 @@ impl SavedReplay {
                 ensure!(*start == at, "Повреждена начальная дата");
                 self.founders = *residents;
             }
+            Event::Creative { record } => record.check(world, seq, at)?,
             Event::Born { id, .. } => ensure!(
                 !world.residents.contains_key(id),
                 "Повторный номер жителя в записи №{seq}"
