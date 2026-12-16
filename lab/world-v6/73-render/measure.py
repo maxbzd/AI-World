@@ -11,7 +11,7 @@ from compare import bench, pose, ready
 from render import rendered
 
 
-def capture(browser, base, city, out):
+def capture(browser, base, city, out, checkpoint):
     start = time.monotonic()
     print(city, 'starting', flush=True)
     page = browser.new_page(viewport={'width': 1150, 'height': 750},
@@ -40,10 +40,14 @@ def capture(browser, base, city, out):
         rgb.save(out / f'{city}.jpg', quality=84)
     assert original == pose(frame)
     print(city, 'first image', round(time.monotonic() - start, 2), original, details, flush=True)
-    case = dict(gpu=frame.evaluate(GPU), pose=original, details=details, errors=errors)
+    case = dict(gpu=frame.evaluate(GPU), pose=original, details=details, errors=errors,
+                first_screenshot_s=round(time.monotonic() - start, 2))
+    checkpoint(case)
     case['raf'] = bench(frame, cdp)
+    checkpoint(case)
     print(city, 'wheel cadence', case['raf'], flush=True)
     case['confirmed'] = rendered(frame)
+    checkpoint(case)
     cdp.send('HeapProfiler.collectGarbage')
     case['heap'] = cdp.send('Runtime.getHeapUsage')
     page.context.close()
@@ -69,19 +73,24 @@ def run(args):
     out.mkdir(parents=True, exist_ok=False)
     with desktop(args.exe, root=args.root.resolve()) as (base, call), \
             sync_playwright() as p, browser_for(p) as browser:
-        result = dict(browser=browser.version, digest=call('/api/world')['digest'], cities={})
+        result = dict(browser=browser.version, digest=call('/api/world')['digest'], cities={}, complete=False)
         if previous:
-            assert all(previous[k] == result[k] for k in ('browser', 'digest'))
-        for city in ('kyiv', 'london', 'warsaw'):
-            case = capture(browser, base, city, out)
-            result['cities'][city] = case
-            write(out / 'metrics.json', result)
+            assert previous['complete'] and all(previous[k] == result[k] for k in ('browser', 'digest'))
+        for city in ([args.city] if args.city else ('kyiv', 'london', 'warsaw')):
+            def checkpoint(case):
+                result['cities'][city] = case
+                write(out / 'metrics.json', result)
+
+            case = capture(browser, base, city, out, checkpoint)
+            checkpoint(case)
             assert not case['errors'], case['errors']
             if previous:
                 case['change'] = compare(case, previous['cities'][city], city, out, args.before)
             print(city, case['raf'], case['confirmed'], case.get('change'), flush=True)
             write(out / 'metrics.json', result)
         assert call('/api/world')['digest'] == result['digest']
+        result['complete'] = True
+        write(out / 'metrics.json', result)
 
 
 if __name__ == '__main__':
@@ -90,4 +99,6 @@ if __name__ == '__main__':
     parser.add_argument('out', type=Path)
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--before', type=Path)
+    parser.add_argument('--city', choices=['kyiv', 'london', 'warsaw'],
+                        help='One independent process per city, e.g. to limit the length of a shared test slot.')
     run(parser.parse_args())

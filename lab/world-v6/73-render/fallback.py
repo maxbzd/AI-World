@@ -67,6 +67,12 @@ def check(base, out, embedded, legacy=False):
                 frame.wait_for_function('([x,z]) => window.__aiw.x !== x || window.__aiw.z !== z', arg=home)
                 results['journal'] = [home, frame.evaluate('[window.__aiw.x,window.__aiw.z]')]
                 page.screenshot(path=out / 'flat-journal.jpg', quality=84)
+                assert 'Часы вверху' not in frame.locator('#follow-story').inner_text()
+                frame.click('#camera')
+                # The opener must toggle the panel, not fetch the journal again.
+                page.wait_for_timeout(200)
+                assert not frame.locator('#follow').count()
+                frame.click('#camera')
                 frame.click('#follow-exit')
                 assert not frame.locator('#follow').count()
             if not embedded:

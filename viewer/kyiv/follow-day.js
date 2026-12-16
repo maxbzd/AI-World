@@ -42,7 +42,7 @@ export function openDay({ host, idx, city, fly, turn, api }) {
         <button id="follow-play" aria-pressed="false">Показать день</button>
         <button id="follow-next" aria-label="Следующий кадр">›</button>
       </div>
-      <small>Показаны районы, не визиты. Часы вверху задают свет, а не время события.</small>
+      <small>${api.renderer === '2d' ? 'На схеме показаны районы, не маршруты и не точные адреса.' : 'Показаны районы, не визиты. Часы вверху задают свет, а не время события.'}</small>
     </div>
     <small id="follow-state" role="status"></small>
     <button id="follow-retry" hidden>Обновить</button>`;
@@ -119,6 +119,12 @@ export function openDay({ host, idx, city, fly, turn, api }) {
     else if (e.code === 'KeyH' || e.code === 'KeyM') close();
   }, true);
   listen(document, 'click', (e) => {
+    // In 2D the camera button is also the opener. Do not close and
+    // immediately re-open the same journal (or re-read all the events).
+    if (api.renderer === '2d' && e.target.closest('#camera')) {
+      e.stopPropagation();
+      return exit();
+    }
     if (e.target.closest('#inside,#atlas,#weather,#sights,#prev,#next,#camera,#views,#results')) close();
     else if (e.target.closest('#zoom')) pause();
   }, true);
