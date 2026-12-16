@@ -68,8 +68,12 @@ def prepare(out):
     core("registry/mod", "mod journal;", "pub(crate) mod bridge;")
     shutil.copyfile(out / LAB / "bridge.rs", out / "core/src/registry/bridge.rs")
     edit("core/src/addresses/resources.rs", "pub(super) const CATALOG: Option<Catalog> = None;",
-         """use crate::registry::bridge::{permanent,published,reserved};
-pub(super) const CATALOG: Option<Catalog> = Some(Catalog{permanent,published,reserved});""")
+         """use crate::registry::bridge;
+pub(super) const CATALOG: Option<Catalog> = Some(Catalog {
+    permanent: bridge::permanent,
+    published: bridge::published,
+    reserved: bridge::reserved,
+});""")
     edit("server/src/events_db.rs", "        let (kind, subject) = if kind == \"address\"",
          '''        let (kind, subject) = if kind == "registry" || payload.get("type").and_then(Value::as_str) == Some("registry") {
             payload = json!({"type":"registry"});
