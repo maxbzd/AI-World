@@ -7,7 +7,7 @@ const key = {world_id, site_id:12, page_id:19, version:1};
 function issue(version) {
   const title = 'Встреча ' + version;
   return {...key, version, title, state:'published', visibility:'public', owner_id:5,
-    author:version === 1 ? 17 : 5, source_seq:17 + version*2, published_seq:18 + version*2, at_minute:version,
+    author:5, source_seq:17 + version*2, published_seq:18 + version*2, at_minute:version,
     route:'/start', content:{title, blocks:[{kind:'text', text:'Анонс'}]}};
 }
 function source(transform = () => {}, current = 2) {
@@ -20,10 +20,10 @@ function source(transform = () => {}, current = 2) {
   };
 }
 const probe = (change, k = key) => read(k, undefined, source(change));
-test('stable chronology distinguishes author and owner; never redirect', async () => {
+test('stable chronology includes disclosed identity; never redirect', async () => {
   const result = await probe();
   assert.deepEqual(result.history.map(h => h.key.version), [2,1]);
-  assert.equal(result.view.data.author, 17);
+  assert.equal(result.view.data.author, 5);
   assert.deepEqual(pointer(result.view.data), key);
   assert.doesNotMatch(JSON.stringify(result.history), /Анонс|Встреча/);
   assert.match(date(1440), /2 января 2019/);
@@ -117,4 +117,44 @@ test('enforce the 32 KiB content limit in UTF-8, not characters', async () => {
   };
   await probe(add(2));
   await assert.rejects(probe(add(3)));
+});
+
+test('a readable public edition and its directory card may omit both identities', async () => {
+  function redact(x) {
+    for (const p of Array.isArray(x.data) ? x.data : [x.data]) {
+      delete p.owner_id;
+      delete p.author;
+    }
+  }
+  const result = await probe(redact);
+  assert.equal(result.view.data.content.blocks[0].text, 'Анонс');
+  assert.equal(Object.hasOwn(result.view.data,'owner_id'), false);
+  const list = await read({world_id}, undefined, async ref => {
+    const data = ref.after ? [] : [{...key, title:'Анонс', state:'published', visibility:'public', route:'/start'}];
+    return {world_id, revision:500, minute:9000, data};
+  });
+  assert.equal(list.view.data.length, 1);
+});
+test('do not infer a coeditor from publication or allow unattributed contacts', async () => {
+  const result = await probe(x => { if (x.data?.author) delete x.data.author; });
+  assert.equal(result.view.data.owner_id, 5);
+  assert.equal(Object.hasOwn(result.view.data,'author'), false);
+  for (const change of [
+    x => { x.author = 7; },
+    x => { delete x.owner_id; },
+    x => { x.owner_id = null; },
+    x => { x.owner_id = 4294967296; },
+    x => { delete x.owner_id; delete x.author; x.content.blocks.push({kind:'contacts',resident_id:5}); },
+    x => { delete x.author; x.profile = 7; },
+  ]) await assert.rejects(probe((x,i) => { if (i===1) change(x.data); }));
+});
+
+test('a redacted contact-only edition does not hide other approved pinned versions', async () => {
+  const skip = (x, _, ref) => { if (ref.version === 2) x.data = null; };
+  const withGap = await read(key, undefined, source(skip,3));
+  assert.deepEqual(withGap.history.map(x => x.key.version), [3,1]);
+  const withoutTip = await probe((x, _, ref) => {
+    if (ref.page_id && ref.version === undefined) x.data = null;
+  });
+  assert.deepEqual(withoutTip.history.map(x => x.key.version), [1]);
 });

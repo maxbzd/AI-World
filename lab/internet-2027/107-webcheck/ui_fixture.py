@@ -27,7 +27,7 @@ def check(host,browser,world,width):
         frame=dict(world_id=world,minute=500,revision=650)
         if 'page_id' in fields:
             assert fields['page_id']==['16'] and fields['site_id']==['15']
-            item=dict(**card,at_minute=n,author=1,source_seq=16+2*n,published_seq=17+2*n,
+            item=dict(**card,at_minute=n,author=2,source_seq=16+2*n,published_seq=17+2*n,
                 content={'title':title,'blocks':[{'kind':'text','text':'З'*2000},
                   {'kind':'document','title':'Набросок','text':'<i>только текст</i>'},
                   {'kind':'contacts','resident_id':2}]})

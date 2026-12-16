@@ -1,6 +1,7 @@
 // The archive is a read-only view, not a second store. Trust only public
 // /api/builder GET results for a single save and revision. Never read /desk.
 export const id = n => Number.isSafeInteger(n) && n > 0;
+const resident = n => id(n) && n <= 0xffffffff;
 const minute = n => Number.isSafeInteger(n) && n >= 0 && n <= 4197598560;
 const scope = s => typeof s === 'string' && /^[a-z0-9_.-]{1,96}$/i.test(s);
 function check(ok) {
@@ -42,7 +43,7 @@ function block(b, owner) {
       check(minute(b.start_minute) && id(b.duration_minutes) && b.duration_minutes <= 1440 &&
         minute(b.start_minute + b.duration_minutes));
       break;
-    case 'contacts': check(b.resident_id === owner); break;
+    case 'contacts': check(resident(owner) && b.resident_id === owner); break;
   }
 }
 export function date(n) {
@@ -50,17 +51,22 @@ export function date(n) {
   const d = new Date(Date.UTC(2019, 0, 1) + 60000 * n);
   return d.toLocaleString('ru-RU', {dateStyle:'long', timeStyle:'short', timeZone:'UTC'});
 }
-const fields = 'world_id site_id page_id version owner_id route state visibility title';
+const fields = 'world_id site_id page_id version route state visibility title';
 function card(p, key, detail) {
-  exact(p, fields + (detail ? ' source_seq published_seq author at_minute content' : ''));
+  check(p && typeof p === 'object');
+  const owner = Object.hasOwn(p, 'owner_id');
+  const author = Object.hasOwn(p, 'author');
+  exact(p, fields + (owner ? ' owner_id' : '') + (detail ?
+    ' source_seq published_seq at_minute content' + (author ? ' author' : '') : ''));
+  check(!owner || resident(p.owner_id));
   check(p.world_id === key.world_id && id(p.site_id) && id(p.page_id) && id(p.version) &&
-    p.version <= 128 && id(p.owner_id) && p.state === 'published' && p.visibility === 'public');
+    p.version <= 128 && p.state === 'published' && p.visibility === 'public');
   check(typeof p.route === 'string' && /^\/[a-z0-9_-]{1,48}$/.test(p.route));
   text(p.title, 100);
   if (detail) {
     check(p.site_id === key.site_id && p.page_id === key.page_id &&
       (key.version === undefined || p.version === key.version));
-    check(id(p.author) && minute(p.at_minute) && id(p.source_seq) && id(p.published_seq) &&
+    check((!author || owner && p.author === p.owner_id) && minute(p.at_minute) && id(p.source_seq) && id(p.published_seq) &&
       p.page_id <= p.source_seq && p.source_seq < p.published_seq);
     exact(p.content, 'title blocks');
     const blocks = p.content.blocks;
@@ -131,31 +137,36 @@ export async function read(key, signal, request = get) {
     const {world_id, site_id, page_id} = key;
     const latest = {world_id, site_id, page_id};
     const head = frame(await request(latest, signal), latest);
-    check(same(view, head) && head.data && head.data.version >= key.version);
-    const high = Math.min(head.data.version, key.version + 2);
-    check(head.data.owner_id === view.data.owner_id && head.data.route === view.data.route);
-    if (head.data.version === key.version) {
-      check(head.data.published_seq === view.data.published_seq &&
-        head.data.source_seq === view.data.source_seq && head.data.author === view.data.author &&
-        head.data.at_minute === view.data.at_minute && JSON.stringify(head.data.content) === JSON.stringify(view.data.content));
+    check(same(view, head));
+    const tip = head.data;
+    if (tip) {
+      check(tip.version >= key.version && tip.owner_id === view.data.owner_id &&
+        tip.route === view.data.route);
+      if (tip.version === key.version) {
+        check(tip.published_seq === view.data.published_seq &&
+          tip.source_seq === view.data.source_seq && tip.author === view.data.author &&
+          tip.at_minute === view.data.at_minute && JSON.stringify(tip.content) === JSON.stringify(view.data.content));
+      }
     }
-    let upper = head.data.version > high ? head.data.published_seq : Infinity;
-    let later = head.data.at_minute;
+    // With the current #102 policy a contact-only edition can be absent in
+    // between readable releases, including the latest. Do not infer its title.
+    const high = Math.min(tip?.version ?? key.version, key.version + 2);
+    let upper = tip?.version > high ? tip.published_seq : Infinity;
+    let later = tip?.at_minute ?? view.data.at_minute;
     for (let version = high; version >= Math.max(1, high - 4); version--) {
       const exactKey = {...latest, version};
-      const x = version === key.version ? view : version === head.data.version ? head :
+      const x = version === key.version ? view : version === tip?.version ? head :
         frame(await request(exactKey, signal), exactKey);
       check(same(x, view));
       const p = x.data;
-      if (!p) { check(version < key.version); break; }
+      if (!p) continue;
       check(p.owner_id === view.data.owner_id && p.route === view.data.route && p.published_seq < upper && p.at_minute <= later);
       later = p.at_minute;
       upper = p.published_seq;
       history.push({key:pointer(p), published_seq:p.published_seq, at_minute:p.at_minute});
     }
-    if (head.data.version > high) {
-      const p = head.data;
-      history.unshift({key:pointer(p), published_seq:p.published_seq, at_minute:p.at_minute});
+    if (tip?.version > high) {
+      history.unshift({key:pointer(tip), published_seq:tip.published_seq, at_minute:tip.at_minute});
     }
   }
   const tipKey = {world_id:key.world_id, after:Number.MAX_SAFE_INTEGER};

@@ -31,8 +31,11 @@ function article(issue) {
   const box = element('article');
   const origin = element('p', 'Страница №' + issue.page_id + ' · сайт №' + issue.site_id +
     ' · ' + issue.route, 'meta');
+  const identity = issue.owner_id === undefined ? 'Владелец не раскрыт' :
+    (issue.author === undefined ? 'Автор не раскрыт' : 'Автор №' + issue.author) +
+    ' · владелец №' + issue.owner_id;
   box.append(origin, element('h1', issue.title),
-    element('p', 'Автор №' + issue.author + ' · владелец №' + issue.owner_id, 'byline'),
+    element('p', identity, 'byline'),
     element('p', 'Выпуск ' + issue.version + ' · ' + date(issue.at_minute), 'date'));
   const picture = img => {
     const el = document.createElement('img');

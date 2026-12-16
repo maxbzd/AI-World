@@ -1,40 +1,41 @@
 """Build a pinned, disposable acceptance tree. Does not merge or patch anyone's branch."""
+import argparse
 import ast
 import io
 import json
 from pathlib import Path
 import shutil
 import subprocess
-import sys
 import tarfile
 
 LAB = Path(__file__).resolve().parent
 ROOT = LAB.parents[2]
 BASE = '5f3e190d7498f94ad6a0635a7e2181822f46b224'
 DOC = Path('lab/internet-2027')
-PINS = {int(n): v['sha'] for n, v in json.loads((LAB/'manifest.json').read_text()).items()}
 
 
 def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT)
 
 
-def source(n, path):
-    return git('show', f'{PINS[n]}:{path}').decode()
+def assemble(dst, follow_up=False):
+    manifest = LAB / ('manifest-followup.json' if follow_up else 'manifest.json')
+    pins = {int(n): v['sha'] for n, v in json.loads(manifest.read_text()).items()}
 
+    def source(n, path):
+        return git('show', f'{pins[n]}:{path}').decode()
 
-def assemble(dst):
     if dst.is_relative_to(ROOT) or dst.exists():
         raise ValueError('Use a new folder outside the checkout')
     for n in (92, 96, 99, 100, 101, 102, 103, 104, 105, 106):
-        sha = PINS[n]
+        sha = pins[n]
         if git('rev-parse', sha+'^{commit}').decode().strip() != sha:
             raise ValueError(f'Wrong object for {n}')
         git('merge-base', '--is-ancestor', BASE, sha)
     dst.mkdir()
 
     def extract(n, *paths):
-        data = git('archive', PINS[n], '--', *paths)
+        data = git('archive', pins[n], '--', *paths)
         with tarfile.open(fileobj=io.BytesIO(data)) as tar:
             tar.extractall(dst, filter='data')
 
@@ -116,11 +117,12 @@ def assemble(dst):
         return found
     write('core/src/registry/bridge.rs', source(100, DOC/'100-addresses/bridge.rs') +
           fragment('pub(crate) fn builder_site'))
-    # №92 Public alone does not grant identity visibility. The №102 contract
-    # serializes owner_id: exclude this route until disclosure is restored.
-    patch('core/src/registry/bridge.rs',
-          'a.kind()==Kind::Site && a.is_public() && a.controller(w)==Some(owner)',
-          'a.kind()==Kind::Site && a.is_public() && a.visibility==Visibility::PublicWithOwner && a.controller(w)==Some(owner)')
+    if not follow_up:
+        # №92 Public alone does not grant identity visibility. The №102 contract
+        # serializes owner_id: exclude this route until disclosure is restored.
+        patch('core/src/registry/bridge.rs',
+              'a.kind()==Kind::Site && a.is_public() && a.controller(w)==Some(owner)',
+              'a.kind()==Kind::Site && a.is_public() && a.visibility==Visibility::PublicWithOwner && a.controller(w)==Some(owner)')
     before('registry/bridge', '    let site_id = target.site_id.unwrap_or(target.id);',
            fragment('if target.kind==addr::Kind::Page').rstrip())
     before('registry/mod', 'mod journal;', 'pub(crate) mod bridge;')
@@ -128,8 +130,10 @@ def assemble(dst):
           'if w.addresses.occupied(&name, at) || registry.names.contains_key(&name) || domains.len() >= 32 {')
     patch('core/src/addresses/resources.rs', 'pub(super) const CATALOG: Option<Catalog> = None;',
           fragment('CATALOG:Option<Catalog>=Some'))
-    patch('core/src/builder/mod.rs', 'fn registered(_: &World, _: &str, _: u64, _: u32) -> bool {\n    false\n}',
-          fragment('pub(crate) fn addressable'))
+    # Use the policy and adapter from the exact #102 pin.
+    accessor = ('fn registered_access(_: &World, _: &str, _: u64, _: u32) -> SiteAccess {\n    SiteAccess::Closed\n}'
+                if follow_up else 'fn registered(_: &World, _: &str, _: u64, _: u32) -> bool {\n    false\n}')
+    patch('core/src/builder/mod.rs', accessor, fragment('pub(crate) fn addressable'))
     before('builder/mod', 'mod journal;', 'pub(crate) mod forms_link;')
     write('core/src/builder/forms_link.rs', source(104, DOC/'104-forms/bridge.rs'))
     patch('core/src/forms/mod.rs', '''fn source_available(_: &World, _: &str, _: u32, terms: &Terms, _: SimTime) -> bool {
@@ -167,8 +171,47 @@ def assemble(dst):
         if 'webcheck' in line:
             marker = "  { id: 'stats',"
             patch(shell, marker, line+'\n'+marker)
-    (dst/'pins.json').write_bytes((LAB/'manifest.json').read_bytes())
+    (dst/'pins.json').write_bytes(manifest.read_bytes())
+    if not follow_up:
+        # Keep replays of the original, incompatible protocol on its actual
+        # historical Viewer. Do not open those fixtures in the new client.
+        prev = '2ae6cbf3183c9da1e40ef99ce1c00a0d7de8e959'
+        data = git('archive', prev, 'viewer/app/webcheck', 'viewer/webcheck.html')
+        with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+            tar.extractall(dst, filter='data')
+    if follow_up:
+        # Use only audited literal connection fragments from #104's own recipe.
+        # No execution of this recipe, service, substitute API or foreign PR writes.
+        recipe = ast.parse(source(104, DOC/'104-forms/prepare_links.py'))
+        targets = {'browser': 'server/src/browser/mod.rs', 'page': 'viewer/app/browser/page.js'}
+        expected = {'core/src/builder/forms_link.rs': 1, 'server/src/forms.rs': 1, 'server/src/lib.rs': 1,
+                    'server/src/browser/mod.rs': 2, 'viewer/app/browser/page.js': 4, 'viewer/app/browser/view.js': 1}
+        for name in ('page.js','view.js'):
+            copy = dst/'lab/107-stock-browser'/name
+            copy.parent.mkdir(exist_ok=True, parents=True)
+            shutil.copyfile(dst/'viewer/app/browser'/name,copy)
+        for node in sorted((x for x in ast.walk(recipe) if isinstance(x, ast.Call)
+                            and isinstance(x.func, ast.Name) and x.func.id == 'swap'), key=lambda n:n.lineno):
+            target, old, new = node.args
+            if isinstance(target, ast.Name):
+                if target.id == 'assemble':
+                    continue
+                file = targets[target.id]
+            elif (isinstance(target, ast.BinOp) and isinstance(target.left, ast.Name)
+                  and target.left.id == 'joint' and isinstance(target.op, ast.Div)):
+                file = ast.literal_eval(target.right)
+            else:
+                raise ValueError('Unexpected #104 mount expression')
+            expected[file] -= 1
+            patch(file, ast.literal_eval(old), ast.literal_eval(new))
+        if any(expected.values()):
+            raise ValueError('Incomplete #104 mount')
+        write('server/src/forms_browser_link.rs',source(104, DOC/'104-forms/browser_link.rs'))
 
 
 if __name__ == '__main__':
-    assemble(Path(sys.argv[1]).resolve())
+    parser = argparse.ArgumentParser()
+    parser.add_argument('directory', type=Path)
+    parser.add_argument('--follow-up', action='store_true')
+    args = parser.parse_args()
+    assemble(args.directory.resolve(),args.follow_up)
