@@ -1,0 +1,61 @@
+Сокращённый вывод (результаты по наборам, имена проверок №108 и пропуски)
+
+cargo test --locked --offline -p aiworld-core --lib index::
+Running unittests src/lib.rs
+running 16 tests
+test index::tests::changed_during_query_or_swapped_at_open_returns_nothing ... ok
+test index::tests::effective_status_visibility_and_language_refresh_without_a_rename ... ok
+test index::tests::every_posting_matches_independent_oracle ... ok
+test index::tests::exact_minute_and_future_sequence_without_a_clock_tick ... ok
+test index::tests::failure_is_not_partial_success_and_retry_is_exact ... ok
+test index::tests::guard_ambiguous_inventory_does_not_open_first_copy ... ok
+test index::tests::guard_disabled_cannot_even_poll_source ... ok
+test index::tests::guard_personalized_body_is_never_public ... ok
+test index::tests::guard_public_open_revoked_while_member_can_open ... ok
+test index::tests::missing_application_zero_sequence_and_mismatched_key_do_not_open ... ok
+test index::tests::private_children_have_no_entry_or_token_even_if_the_member_can_open ... ok
+test index::tests::query_limits_empty_inputs_and_pagination ... ok
+test index::tests::repeated_title_is_not_identity_and_edits_are_pinned ... ok
+test index::tests::same_numeric_post_in_two_apps_is_not_the_same_edition ... ok
+test index::tests::unlisted_is_not_private_search_and_blocked_viewer_never_gets_fallback ... ok
+test index::tests::wrong_world_invalid_ids_and_off_are_closed ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 1.75s
+
+cargo test --locked --offline -p aiworld-core --lib -- --test-threads=1
+cargo test --locked --offline -p aiworld-core --test engine -- --test-threads=1 memory_lookup_is_private_bounded_routed_and_replayable agenda_survives_reopen_and_wakes_once_per_deadline a_world_refuses_to_run_on_changed_data replay_miss_fails_cleanly_and_leaves_the_world_untouched
+Running unittests src/lib.rs
+running 129 tests
+test business::tests::print_economics ... ignored
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test index::tests::changed_during_query_or_swapped_at_open_returns_nothing ... ok
+test index::tests::effective_status_visibility_and_language_refresh_without_a_rename ... ok
+test index::tests::every_posting_matches_independent_oracle ... ok
+test index::tests::exact_minute_and_future_sequence_without_a_clock_tick ... ok
+test index::tests::failure_is_not_partial_success_and_retry_is_exact ... ok
+test index::tests::guard_ambiguous_inventory_does_not_open_first_copy ... ok
+test index::tests::guard_disabled_cannot_even_poll_source ... ok
+test index::tests::guard_personalized_body_is_never_public ... ok
+test index::tests::guard_public_open_revoked_while_member_can_open ... ok
+test index::tests::missing_application_zero_sequence_and_mismatched_key_do_not_open ... ok
+test index::tests::private_children_have_no_entry_or_token_even_if_the_member_can_open ... ok
+test index::tests::query_limits_empty_inputs_and_pagination ... ok
+test index::tests::repeated_title_is_not_identity_and_edits_are_pinned ... ok
+test index::tests::same_numeric_post_in_two_apps_is_not_the_same_edition ... ok
+test index::tests::unlisted_is_not_private_search_and_blocked_viewer_never_gets_fallback ... ok
+test index::tests::wrong_world_invalid_ids_and_off_are_closed ... ok
+test result: ok. 127 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 86.57s
+Running tests/engine.rs
+running 4 tests
+test a_world_refuses_to_run_on_changed_data ... ok
+test agenda_survives_reopen_and_wakes_once_per_deadline ... ok
+test memory_lookup_is_private_bounded_routed_and_replayable ... ok
+test replay_miss_fails_cleanly_and_leaves_the_world_untouched ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 45 filtered out; finished in 3.29s
+
+Итого во втором проходе: 131 passed; 0 failed; 2 ignored.
+
+SHA-256 локальных исполняемых файлов Linux (не эталон переносимой сборки):
+afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238  baseline
+f8c95917b2a555c359f23219dea9b1a62d1abadbd14b022599e4193bb3879a56  first-review
+f8c95917b2a555c359f23219dea9b1a62d1abadbd14b022599e4193bb3879a56  clean-index
+a1c3524f2860cd4b0d5919fc4f6fa9e173ba856ffb68cbdcba025768d3f3f3cc  clean-joint
