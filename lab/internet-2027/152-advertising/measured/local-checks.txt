@@ -1,0 +1,48 @@
+Код 2b907d2fbdaaf4ef3297328c78b7de26db0e4394; Linux x86_64; совместная версия joint.py.
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Python 3.12.16
+CARGO_PROFILE_DEV_DEBUG=0 CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0
+cargo test --offline --locked -p aiworld-core --lib -- --test-threads=1
+test advertising::tests::hold_is_bounded_and_integral ... ok
+test advertising::tests::monthly_money_is_max_not_sum ... ok
+test advertising::tests::public_only_and_current_even_for_high_likes ... ok
+test business::tests::print_economics ... ignored
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test payments::tests::a_changed_live_record_is_never_reported_as_a_successful_retry ... ok
+test payments::tests::cancellation_works_after_seller_closes ... ok
+test payments::tests::copied_world_must_not_hide_an_inherited_hold_or_confirm_the_old_checkout ... ok
+test payments::tests::direct_retries_race_and_wrong_key ... ok
+test payments::tests::hold_capture_refund_and_participant_statements ... ok
+test payments::tests::insufficient_service_or_seller_funds_cannot_partially_refund ... ok
+test payments::tests::missing_unit_revocation_busy_tampering_and_wrong_world ... ok
+test payments::tests::process_loss_before_and_after_commit ... ok
+test payments::tests::reject_tampered_money_key_time_or_missing_marker ... ok
+test payments::tests::sqlite_failure_rolls_back_both_row_and_world ... ok
+test payments::tests::viewing_the_quote_is_not_a_payment_and_stale_approval_fails ... ok
+test payments::tests::voluntary_gift_after_a_hold_sees_only_available_cash ... ok
+test social::reading::attention::tests::all_apps_share_one_slot_even_after_reload ... ok
+test social::reading::attention::tests::denial_between_offer_read_and_follow_fails_closed ... ok
+test social::reading::attention::tests::distinct_accounts_shared_handle_public_and_revoked_post ... ok
+test social::reading::attention::tests::exploration_does_not_equate_hidden_count_to_zero ... ok
+test social::reading::attention::tests::long_plans_can_overrun_the_day_but_never_grant_tomorrows_budget ... ok
+test social::reading::attention::tests::missing_invalid_closed_future_and_old_grants_are_not_offers ... ok
+test social::reading::attention::tests::posting_spam_has_no_extra_lottery_tickets ... ok
+test social::reading::attention::tests::second_read_must_be_another_post_on_this_account ... ok
+test social::reading::attention::tests::shifts_sleep_family_meeting_and_insufficient_minutes ... ok
+test result: ok. 135 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 112.68s
+cargo test --offline --locked -p aiworld-server --lib events_db -- --test-threads=1
+running 3 tests
+test events_db::advertising_privacy::exposure_and_orders_never_escape_the_event_feed ... ok
+test events_db::payment_privacy::a_private_page_keeps_its_cursor_but_no_subject_or_amount ... ok
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+rustfmt --edition 2024 --check --config skip_children=true core/src/advertising/*.rs core/src/advertising/live/*.rs lab/internet-2027/152-advertising/*.rs
+passed
+
+Чистая ветка №152, без временных подключений №87 и №142.
+cargo test --offline --locked -p aiworld-core --lib advertising::
+test advertising::tests::hold_is_bounded_and_integral ... ok
+test advertising::tests::monthly_money_is_max_not_sum ... ok
+test advertising::tests::public_only_and_current_even_for_high_likes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 0.00s

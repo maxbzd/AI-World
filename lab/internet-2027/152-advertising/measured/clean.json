@@ -1,0 +1,1610 @@
+{
+ "mutations_rejected": [
+  "source",
+  "index",
+  "label",
+  "seal"
+ ],
+ "worlds": [
+  {
+   "base_off": {
+    "digest37": "47f1a4e74e818d9a",
+    "digest7": "2fd7a6c6beb7d6e3",
+    "events": 2143,
+    "legacy": [],
+    "peak7": 2,
+    "posts7": 11,
+    "seed": 152201,
+    "log_sha256": "d26a8249e8fe9ed4b9febc7762df4cf0b89e85166652fc7b4053381cba317cd1"
+   },
+   "perf": {
+    "old": {
+     "rss_kib": 29596,
+     "wall_ms": 2921.14,
+     "us30": 1495349
+    },
+    "off": {
+     "rss_kib": 30056,
+     "wall_ms": 3068.3,
+     "us30": 1735180
+    },
+    "control": {
+     "rss_kib": 35664,
+     "wall_ms": 2904.27,
+     "run_us": 1649573,
+     "ad_us": 0
+    },
+    "control-reopen": {
+     "rss_kib": 35664,
+     "wall_ms": 3384.22,
+     "run_us": 1785980,
+     "ad_us": 0
+    },
+    "cheap": {
+     "rss_kib": 35764,
+     "wall_ms": 3280.07,
+     "run_us": 2065059,
+     "ad_us": 36374
+    },
+    "cheap-reopen": {
+     "rss_kib": 34540,
+     "wall_ms": 5279.65,
+     "run_us": 3596846,
+     "ad_us": 874999
+    },
+    "likes": {
+     "rss_kib": 35720,
+     "wall_ms": 3176.63,
+     "run_us": 1949171,
+     "ad_us": 31984
+    },
+    "likes-reopen": {
+     "rss_kib": 34476,
+     "wall_ms": 5359.89,
+     "run_us": 3681316,
+     "ad_us": 782612
+    }
+   },
+   "control": {
+    "app": 1,
+    "applications": 0,
+    "author": 3,
+    "campaign": 0,
+    "digest37": "52b7b7cbf8cba19f",
+    "digest7": "2fd7a6c6beb7d6e3",
+    "estimate": 12196,
+    "events": 2132,
+    "first_card": null,
+    "first_impression": null,
+    "gross": 0,
+    "held": 0,
+    "impressions": 0,
+    "legacy": 12196,
+    "likes": [
+     96,
+     7
+    ],
+    "mode": "control",
+    "post": 12,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 54,
+    "reads": [
+     15,
+     8
+    ],
+    "returned": 0,
+    "seed": 152201,
+    "slots": 57,
+    "spent": 0,
+    "sponsored_minutes": 0,
+    "log_sha256": "b493ce75566faa5463cdc4b048dd0f779dd335397d7694bbab956169ffad0fb6"
+   },
+   "cheap": {
+    "app": 1,
+    "applications": 2,
+    "author": 3,
+    "campaign": 435,
+    "digest37": "53e654333eeec6b3",
+    "digest7": "2fd7a6c6beb7d6e3",
+    "estimate": 7226,
+    "events": 2211,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 435,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 12,
+     "sponsor": 2,
+     "topic": "work"
+    },
+    "first_impression": [
+     461,
+     462
+    ],
+    "gross": 24690,
+    "held": 600,
+    "impressions": 6,
+    "legacy": 6626,
+    "likes": [
+     96,
+     7
+    ],
+    "mode": "cheap",
+    "post": 12,
+    "purchases": 2,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 44,
+    "reads": [
+     16,
+     4
+    ],
+    "returned": 0,
+    "seed": 152201,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 12,
+    "log_sha256": "44d7324cadb025a30f2ac59f15af1f745f26ebfe22191e2a259cabf7d795397b"
+   },
+   "likes": {
+    "app": 1,
+    "applications": 2,
+    "author": 3,
+    "campaign": 435,
+    "digest37": "430dc49ce0614223",
+    "digest7": "2fd7a6c6beb7d6e3",
+    "estimate": 7226,
+    "events": 2211,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 435,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 12,
+     "sponsor": 2,
+     "topic": "work"
+    },
+    "first_impression": [
+     461,
+     462
+    ],
+    "gross": 24690,
+    "held": 600,
+    "impressions": 6,
+    "legacy": 6626,
+    "likes": [
+     96,
+     7
+    ],
+    "mode": "likes",
+    "post": 12,
+    "purchases": 2,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 44,
+    "reads": [
+     16,
+     4
+    ],
+    "returned": 0,
+    "seed": 152201,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 12,
+    "log_sha256": "7012d2ffdcfe0addd017d39f48e05919827f441110d5309490337b2d3577452f"
+   }
+  },
+  {
+   "base_off": {
+    "digest37": "48f164df10850656",
+    "digest7": "4c73d38659dab97b",
+    "events": 2246,
+    "legacy": [],
+    "peak7": 1,
+    "posts7": 13,
+    "seed": 152202,
+    "log_sha256": "74b16f00d6699a2f462c730bef9b775b3382aec80bb4a36f2e2a6885921816cf"
+   },
+   "perf": {
+    "old": {
+     "rss_kib": 29952,
+     "wall_ms": 2951.54,
+     "us30": 1600537
+    },
+    "off": {
+     "rss_kib": 30264,
+     "wall_ms": 2936.33,
+     "us30": 1754909
+    },
+    "control": {
+     "rss_kib": 35608,
+     "wall_ms": 2914.29,
+     "run_us": 1686485,
+     "ad_us": 0
+    },
+    "control-reopen": {
+     "rss_kib": 35576,
+     "wall_ms": 3297.05,
+     "run_us": 1632417,
+     "ad_us": 0
+    },
+    "cheap": {
+     "rss_kib": 35344,
+     "wall_ms": 3421.64,
+     "run_us": 2325282,
+     "ad_us": 33145
+    },
+    "cheap-reopen": {
+     "rss_kib": 33712,
+     "wall_ms": 4305.25,
+     "run_us": 2817987,
+     "ad_us": 316500
+    },
+    "likes": {
+     "rss_kib": 35636,
+     "wall_ms": 3402.47,
+     "run_us": 1906719,
+     "ad_us": 29924
+    },
+    "likes-reopen": {
+     "rss_kib": 33640,
+     "wall_ms": 4341.93,
+     "run_us": 2728336,
+     "ad_us": 311119
+    }
+   },
+   "control": {
+    "app": 1,
+    "applications": 0,
+    "author": 3,
+    "campaign": 0,
+    "digest37": "11a6143cfff67042",
+    "digest7": "4c73d38659dab97b",
+    "estimate": 7095,
+    "events": 2116,
+    "first_card": null,
+    "first_impression": null,
+    "gross": 0,
+    "held": 0,
+    "impressions": 0,
+    "legacy": 7095,
+    "likes": [
+     14,
+     8
+    ],
+    "mode": "control",
+    "post": 14,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 51,
+    "reads": [
+     9,
+     11
+    ],
+    "returned": 0,
+    "seed": 152202,
+    "slots": 56,
+    "spent": 0,
+    "sponsored_minutes": 0,
+    "log_sha256": "5d2cd5ae25e33ba1cdcf665d9f593527ced0e08ec76ea9629a9383184287da71"
+   },
+   "cheap": {
+    "app": 1,
+    "applications": 3,
+    "author": 3,
+    "campaign": 456,
+    "digest37": "70fb22759ca2397a",
+    "digest7": "4c73d38659dab97b",
+    "estimate": 10668,
+    "events": 2188,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 456,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 14,
+     "sponsor": 2,
+     "topic": "work"
+    },
+    "first_impression": [
+     499,
+     500
+    ],
+    "gross": 0,
+    "held": 600,
+    "impressions": 6,
+    "legacy": 10068,
+    "likes": [
+     14,
+     8
+    ],
+    "mode": "cheap",
+    "post": 14,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 51,
+    "reads": [
+     9,
+     11
+    ],
+    "returned": 0,
+    "seed": 152202,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 12,
+    "log_sha256": "066815dd08cebde6428f99f20ab3ce338f8b096d055d23a92f498ef88c19311f"
+   },
+   "likes": {
+    "app": 1,
+    "applications": 3,
+    "author": 3,
+    "campaign": 456,
+    "digest37": "68fca9e30e5efd82",
+    "digest7": "4c73d38659dab97b",
+    "estimate": 10668,
+    "events": 2188,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 456,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 14,
+     "sponsor": 2,
+     "topic": "work"
+    },
+    "first_impression": [
+     499,
+     500
+    ],
+    "gross": 0,
+    "held": 600,
+    "impressions": 6,
+    "legacy": 10068,
+    "likes": [
+     14,
+     8
+    ],
+    "mode": "likes",
+    "post": 14,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 51,
+    "reads": [
+     9,
+     11
+    ],
+    "returned": 0,
+    "seed": 152202,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 12,
+    "log_sha256": "6d1ad41d247c855d9cad99175601f32752ed07804d707b5d354a0a2ae54e4219"
+   }
+  },
+  {
+   "base_off": {
+    "digest37": "3a07b8d875656205",
+    "digest7": "053557e20c6498ef",
+    "events": 2174,
+    "legacy": [],
+    "peak7": 2,
+    "posts7": 17,
+    "seed": 152203,
+    "log_sha256": "720972f51e28da1d55817f6f6d37db43782e5c2a3a9ad6d595d3874533aaa930"
+   },
+   "perf": {
+    "old": {
+     "rss_kib": 29840,
+     "wall_ms": 3230.35,
+     "us30": 1802848
+    },
+    "off": {
+     "rss_kib": 30256,
+     "wall_ms": 3059.95,
+     "us30": 1700088
+    },
+    "control": {
+     "rss_kib": 35304,
+     "wall_ms": 2954.92,
+     "run_us": 1766680,
+     "ad_us": 0
+    },
+    "control-reopen": {
+     "rss_kib": 35660,
+     "wall_ms": 3886.98,
+     "run_us": 2032113,
+     "ad_us": 0
+    },
+    "cheap": {
+     "rss_kib": 35732,
+     "wall_ms": 3257.82,
+     "run_us": 1908174,
+     "ad_us": 32396
+    },
+    "cheap-reopen": {
+     "rss_kib": 33408,
+     "wall_ms": 5298.22,
+     "run_us": 3476249,
+     "ad_us": 689604
+    },
+    "likes": {
+     "rss_kib": 35880,
+     "wall_ms": 3840.05,
+     "run_us": 2455929,
+     "ad_us": 34729
+    },
+    "likes-reopen": {
+     "rss_kib": 33572,
+     "wall_ms": 5407.82,
+     "run_us": 3531767,
+     "ad_us": 721479
+    }
+   },
+   "control": {
+    "app": 1,
+    "applications": 0,
+    "author": 3,
+    "campaign": 0,
+    "digest37": "bcbee24e50f8587b",
+    "digest7": "053557e20c6498ef",
+    "estimate": 3517,
+    "events": 2138,
+    "first_card": null,
+    "first_impression": null,
+    "gross": 0,
+    "held": 0,
+    "impressions": 0,
+    "legacy": 3517,
+    "likes": [
+     4,
+     4
+    ],
+    "mode": "control",
+    "post": 18,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 43,
+    "reads": [
+     11,
+     7
+    ],
+    "returned": 0,
+    "seed": 152203,
+    "slots": 57,
+    "spent": 0,
+    "sponsored_minutes": 0,
+    "log_sha256": "3e64fc19bb29523cab2539b6a494a4a680cc34a7db9a607e94f0c147c8b0c394"
+   },
+   "cheap": {
+    "app": 1,
+    "applications": 3,
+    "author": 3,
+    "campaign": 453,
+    "digest37": "991edbef76acbf18",
+    "digest7": "053557e20c6498ef",
+    "estimate": 3517,
+    "events": 2181,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 453,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 18,
+     "sponsor": 2,
+     "topic": "work"
+    },
+    "first_impression": [
+     507,
+     508
+    ],
+    "gross": 37035,
+    "held": 600,
+    "impressions": 6,
+    "legacy": 2917,
+    "likes": [
+     4,
+     4
+    ],
+    "mode": "cheap",
+    "post": 18,
+    "purchases": 3,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 43,
+    "reads": [
+     11,
+     7
+    ],
+    "returned": 0,
+    "seed": 152203,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 12,
+    "log_sha256": "3560169a8ed1f78f0b7a2afcdbb5b719025ecbbe6413c7e35e42d4ce83440617"
+   },
+   "likes": {
+    "app": 1,
+    "applications": 3,
+    "author": 3,
+    "campaign": 453,
+    "digest37": "9d485a7b2fdf0d2a",
+    "digest7": "053557e20c6498ef",
+    "estimate": 3517,
+    "events": 2181,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 453,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 18,
+     "sponsor": 2,
+     "topic": "work"
+    },
+    "first_impression": [
+     507,
+     508
+    ],
+    "gross": 37035,
+    "held": 600,
+    "impressions": 6,
+    "legacy": 2917,
+    "likes": [
+     4,
+     4
+    ],
+    "mode": "likes",
+    "post": 18,
+    "purchases": 3,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 43,
+    "reads": [
+     11,
+     7
+    ],
+    "returned": 0,
+    "seed": 152203,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 12,
+    "log_sha256": "d8aa66c8872eb6bc36187555661ce627b6bff11a73e270a37cff9ef420de5c79"
+   }
+  },
+  {
+   "base_off": {
+    "digest37": "0ae7afd2d32ef0b9",
+    "digest7": "c1ba3e4e141710da",
+    "events": 2261,
+    "legacy": [],
+    "peak7": 1,
+    "posts7": 14,
+    "seed": 152204,
+    "log_sha256": "d6d330477537ef5d541773a6625052a6c6a5d674db82e3a472d1eb7445576eae"
+   },
+   "perf": {
+    "old": {
+     "rss_kib": 29964,
+     "wall_ms": 3646.2,
+     "us30": 1992881
+    },
+    "off": {
+     "rss_kib": 30408,
+     "wall_ms": 3055.73,
+     "us30": 1668334
+    },
+    "control": {
+     "rss_kib": 35572,
+     "wall_ms": 3148.99,
+     "run_us": 2007990,
+     "ad_us": 0
+    },
+    "control-reopen": {
+     "rss_kib": 35796,
+     "wall_ms": 3475.53,
+     "run_us": 1811698,
+     "ad_us": 0
+    },
+    "cheap": {
+     "rss_kib": 35432,
+     "wall_ms": 2827.15,
+     "run_us": 1700230,
+     "ad_us": 31033
+    },
+    "cheap-reopen": {
+     "rss_kib": 34668,
+     "wall_ms": 4368.32,
+     "run_us": 2939861,
+     "ad_us": 623022
+    },
+    "likes": {
+     "rss_kib": 35352,
+     "wall_ms": 3550.69,
+     "run_us": 2233245,
+     "ad_us": 17374
+    },
+    "likes-reopen": {
+     "rss_kib": 34672,
+     "wall_ms": 5762.1,
+     "run_us": 3971001,
+     "ad_us": 1188322
+    }
+   },
+   "control": {
+    "app": 1,
+    "applications": 0,
+    "author": 3,
+    "campaign": 0,
+    "digest37": "d9311ed9b1e1a7e4",
+    "digest7": "c1ba3e4e141710da",
+    "estimate": 10563,
+    "events": 2187,
+    "first_card": null,
+    "first_impression": null,
+    "gross": 0,
+    "held": 0,
+    "impressions": 0,
+    "legacy": 10563,
+    "likes": [
+     2,
+     7
+    ],
+    "mode": "control",
+    "post": 15,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 61,
+    "reads": [
+     11,
+     13
+    ],
+    "returned": 0,
+    "seed": 152204,
+    "slots": 57,
+    "spent": 0,
+    "sponsored_minutes": 0,
+    "log_sha256": "98b6e7d822a08872266e2264f1ba7b26e6ef43734818f7ab1aa61e4147095a95"
+   },
+   "cheap": {
+    "app": 1,
+    "applications": 5,
+    "author": 3,
+    "campaign": 459,
+    "digest37": "bb1739e2dd69a951",
+    "digest7": "c1ba3e4e141710da",
+    "estimate": 3517,
+    "events": 2195,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 459,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 15,
+     "sponsor": 1,
+     "topic": "work"
+    },
+    "first_impression": [
+     484,
+     485
+    ],
+    "gross": 12345,
+    "held": 600,
+    "impressions": 6,
+    "legacy": 2917,
+    "likes": [
+     2,
+     7
+    ],
+    "mode": "cheap",
+    "post": 15,
+    "purchases": 1,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 61,
+    "reads": [
+     11,
+     13
+    ],
+    "returned": 0,
+    "seed": 152204,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 12,
+    "log_sha256": "737545e9f1ede9e3a9a06dbd49290134116e222114e53b7402db2115d633f397"
+   },
+   "likes": {
+    "app": 2,
+    "applications": 2,
+    "author": 4,
+    "campaign": 459,
+    "digest37": "660b89d613e4497b",
+    "digest7": "c1ba3e4e141710da",
+    "estimate": 7059,
+    "events": 2171,
+    "first_card": {
+     "account_id": 34,
+     "app_id": 2,
+     "author": 4,
+     "campaign": 459,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 16,
+     "sponsor": 1,
+     "topic": "work"
+    },
+    "first_impression": [
+     504,
+     505
+    ],
+    "gross": 12345,
+    "held": 600,
+    "impressions": 3,
+    "legacy": 6459,
+    "likes": [
+     2,
+     7
+    ],
+    "mode": "likes",
+    "post": 16,
+    "purchases": 1,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 58,
+    "reads": [
+     11,
+     12
+    ],
+    "returned": 0,
+    "seed": 152204,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 9,
+    "log_sha256": "6040ce0b12e91f1353f2bc9f592187298bf857640eebc1c7e85c906d3a0a00d9"
+   }
+  },
+  {
+   "base_off": {
+    "digest37": "03a47e094955de2e",
+    "digest7": "074dfb9aeb601612",
+    "events": 2172,
+    "legacy": [],
+    "peak7": 1,
+    "posts7": 11,
+    "seed": 152205,
+    "log_sha256": "4fd688917917e54865854fddffd339bfd4ba845d007167d6cc57b9504582a6a0"
+   },
+   "perf": {
+    "old": {
+     "rss_kib": 29924,
+     "wall_ms": 2812.19,
+     "us30": 1457904
+    },
+    "off": {
+     "rss_kib": 30276,
+     "wall_ms": 3219.1,
+     "us30": 1723073
+    },
+    "control": {
+     "rss_kib": 35200,
+     "wall_ms": 3228.63,
+     "run_us": 2020253,
+     "ad_us": 0
+    },
+    "control-reopen": {
+     "rss_kib": 35536,
+     "wall_ms": 3429.71,
+     "run_us": 1776959,
+     "ad_us": 0
+    },
+    "cheap": {
+     "rss_kib": 35464,
+     "wall_ms": 5054.95,
+     "run_us": 3286908,
+     "ad_us": 73331
+    },
+    "cheap-reopen": {
+     "rss_kib": 33528,
+     "wall_ms": 6521.16,
+     "run_us": 4020008,
+     "ad_us": 475180
+    },
+    "likes": {
+     "rss_kib": 35540,
+     "wall_ms": 3753.07,
+     "run_us": 2373801,
+     "ad_us": 35438
+    },
+    "likes-reopen": {
+     "rss_kib": 33644,
+     "wall_ms": 4859.97,
+     "run_us": 3232143,
+     "ad_us": 352387
+    }
+   },
+   "control": {
+    "app": 1,
+    "applications": 0,
+    "author": 3,
+    "campaign": 0,
+    "digest37": "867b644ac66a23bd",
+    "digest7": "074dfb9aeb601612",
+    "estimate": 7059,
+    "events": 2176,
+    "first_card": null,
+    "first_impression": null,
+    "gross": 0,
+    "held": 0,
+    "impressions": 0,
+    "legacy": 7059,
+    "likes": [
+     4,
+     0
+    ],
+    "mode": "control",
+    "post": 12,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 54,
+    "reads": [
+     12,
+     10
+    ],
+    "returned": 0,
+    "seed": 152205,
+    "slots": 57,
+    "spent": 0,
+    "sponsored_minutes": 0,
+    "log_sha256": "6497e5cf690d44ce7d17e2acea613cae029d08feb6198543f7e996391b76ec63"
+   },
+   "cheap": {
+    "app": 1,
+    "applications": 2,
+    "author": 3,
+    "campaign": 449,
+    "digest37": "d5253889dacb4818",
+    "digest7": "074dfb9aeb601612",
+    "estimate": 3517,
+    "events": 2197,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 449,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 12,
+     "sponsor": 1,
+     "topic": "work"
+    },
+    "first_impression": [
+     496,
+     497
+    ],
+    "gross": 0,
+    "held": 600,
+    "impressions": 6,
+    "legacy": 2917,
+    "likes": [
+     4,
+     0
+    ],
+    "mode": "cheap",
+    "post": 12,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 54,
+    "reads": [
+     12,
+     10
+    ],
+    "returned": 0,
+    "seed": 152205,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 12,
+    "log_sha256": "a2b0dc3f719c24b1e9b3987e5b3f91ea9ca9ac11bcc161a5c2321bed4eafcad6"
+   },
+   "likes": {
+    "app": 1,
+    "applications": 2,
+    "author": 3,
+    "campaign": 449,
+    "digest37": "5884b7ebab719a57",
+    "digest7": "074dfb9aeb601612",
+    "estimate": 3517,
+    "events": 2197,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 449,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 12,
+     "sponsor": 1,
+     "topic": "work"
+    },
+    "first_impression": [
+     496,
+     497
+    ],
+    "gross": 0,
+    "held": 600,
+    "impressions": 6,
+    "legacy": 2917,
+    "likes": [
+     4,
+     0
+    ],
+    "mode": "likes",
+    "post": 12,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 54,
+    "reads": [
+     12,
+     10
+    ],
+    "returned": 0,
+    "seed": 152205,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 12,
+    "log_sha256": "f335d7b806f3871e17d4ef0be0b9daada0b37822f0d09df2bfc4a305d0351327"
+   }
+  },
+  {
+   "base_off": {
+    "digest37": "b7b5bb97f711be41",
+    "digest7": "84dbf4d3a5a5fbf7",
+    "events": 2159,
+    "legacy": [],
+    "peak7": 1,
+    "posts7": 13,
+    "seed": 152206,
+    "log_sha256": "c0655f7240f826a522e0dac10dc7a0dad4405f460e719c133af363095afec554"
+   },
+   "perf": {
+    "old": {
+     "rss_kib": 28108,
+     "wall_ms": 3417.61,
+     "us30": 1940743
+    },
+    "off": {
+     "rss_kib": 28540,
+     "wall_ms": 2981.95,
+     "us30": 1705232
+    },
+    "control": {
+     "rss_kib": 35560,
+     "wall_ms": 3323.75,
+     "run_us": 2006283,
+     "ad_us": 0
+    },
+    "control-reopen": {
+     "rss_kib": 35432,
+     "wall_ms": 3740.97,
+     "run_us": 2060728,
+     "ad_us": 0
+    },
+    "cheap": {
+     "rss_kib": 35512,
+     "wall_ms": 3222.88,
+     "run_us": 1890162,
+     "ad_us": 25348
+    },
+    "cheap-reopen": {
+     "rss_kib": 33644,
+     "wall_ms": 4678.17,
+     "run_us": 2995810,
+     "ad_us": 341342
+    },
+    "likes": {
+     "rss_kib": 35504,
+     "wall_ms": 4108.37,
+     "run_us": 2656747,
+     "ad_us": 43388
+    },
+    "likes-reopen": {
+     "rss_kib": 33852,
+     "wall_ms": 5529.17,
+     "run_us": 3470107,
+     "ad_us": 397987
+    }
+   },
+   "control": {
+    "app": 1,
+    "applications": 0,
+    "author": 3,
+    "campaign": 0,
+    "digest37": "1d463aae90db1946",
+    "digest7": "84dbf4d3a5a5fbf7",
+    "estimate": 14137,
+    "events": 2191,
+    "first_card": null,
+    "first_impression": null,
+    "gross": 0,
+    "held": 0,
+    "impressions": 0,
+    "legacy": 14137,
+    "likes": [
+     2,
+     0
+    ],
+    "mode": "control",
+    "post": 14,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 41,
+    "reads": [
+     7,
+     9
+    ],
+    "returned": 0,
+    "seed": 152206,
+    "slots": 57,
+    "spent": 0,
+    "sponsored_minutes": 0,
+    "log_sha256": "0a5b0fe9eecfc8d894d3e99ebd7cdb05b88a490f8e0b9ed8b197cf177e5263ee"
+   },
+   "cheap": {
+    "app": 1,
+    "applications": 1,
+    "author": 3,
+    "campaign": 434,
+    "digest37": "a560cfe57bbd5c4f",
+    "digest7": "84dbf4d3a5a5fbf7",
+    "estimate": 10629,
+    "events": 2179,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 434,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 14,
+     "sponsor": 1,
+     "topic": "work"
+    },
+    "first_impression": [
+     460,
+     461
+    ],
+    "gross": 0,
+    "held": 600,
+    "impressions": 6,
+    "legacy": 10029,
+    "likes": [
+     2,
+     0
+    ],
+    "mode": "cheap",
+    "post": 14,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 41,
+    "reads": [
+     7,
+     9
+    ],
+    "returned": 0,
+    "seed": 152206,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 12,
+    "log_sha256": "c6d73245ae3271aaaeefbd6760c7fbc5ef6ec4e366379e9a45b1e6814f001af3"
+   },
+   "likes": {
+    "app": 1,
+    "applications": 1,
+    "author": 3,
+    "campaign": 434,
+    "digest37": "5f073e6629979de6",
+    "digest7": "84dbf4d3a5a5fbf7",
+    "estimate": 10629,
+    "events": 2179,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 434,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 14,
+     "sponsor": 1,
+     "topic": "work"
+    },
+    "first_impression": [
+     460,
+     461
+    ],
+    "gross": 0,
+    "held": 600,
+    "impressions": 6,
+    "legacy": 10029,
+    "likes": [
+     2,
+     0
+    ],
+    "mode": "likes",
+    "post": 14,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 41,
+    "reads": [
+     7,
+     9
+    ],
+    "returned": 0,
+    "seed": 152206,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 12,
+    "log_sha256": "a86e23f661782012960c8a99a485f3f116f491ca06266ac90f0874c6727a1b0e"
+   }
+  },
+  {
+   "base_off": {
+    "digest37": "32c74d328f6273e7",
+    "digest7": "9aee4a2ee9e1b96b",
+    "events": 2120,
+    "legacy": [],
+    "peak7": 3,
+    "posts7": 18,
+    "seed": 152207,
+    "log_sha256": "a65636fc1155b2a77b52ccc3a83da30316fb3c027452fefe66484f62dab78cba"
+   },
+   "perf": {
+    "old": {
+     "rss_kib": 29520,
+     "wall_ms": 3470.5,
+     "us30": 1924711
+    },
+    "off": {
+     "rss_kib": 30176,
+     "wall_ms": 3223.93,
+     "us30": 1827365
+    },
+    "control": {
+     "rss_kib": 35472,
+     "wall_ms": 3532.9,
+     "run_us": 2076857,
+     "ad_us": 0
+    },
+    "control-reopen": {
+     "rss_kib": 35308,
+     "wall_ms": 6252.55,
+     "run_us": 3790726,
+     "ad_us": 0
+    },
+    "cheap": {
+     "rss_kib": 35356,
+     "wall_ms": 3904.8,
+     "run_us": 2434064,
+     "ad_us": 42518
+    },
+    "cheap-reopen": {
+     "rss_kib": 36648,
+     "wall_ms": 6956.51,
+     "run_us": 4962590,
+     "ad_us": 1163127
+    },
+    "likes": {
+     "rss_kib": 35420,
+     "wall_ms": 3946.37,
+     "run_us": 2399402,
+     "ad_us": 55448
+    },
+    "likes-reopen": {
+     "rss_kib": 36212,
+     "wall_ms": 6075.63,
+     "run_us": 4036932,
+     "ad_us": 1035729
+    }
+   },
+   "control": {
+    "app": 1,
+    "applications": 0,
+    "author": 3,
+    "campaign": 0,
+    "digest37": "b543dbd24c214bce",
+    "digest7": "9aee4a2ee9e1b96b",
+    "estimate": 10984,
+    "events": 2132,
+    "first_card": null,
+    "first_impression": null,
+    "gross": 0,
+    "held": 0,
+    "impressions": 0,
+    "legacy": 10984,
+    "likes": [
+     96,
+     12
+    ],
+    "mode": "control",
+    "post": 19,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 49,
+    "reads": [
+     5,
+     13
+    ],
+    "returned": 0,
+    "seed": 152207,
+    "slots": 57,
+    "spent": 0,
+    "sponsored_minutes": 0,
+    "log_sha256": "6fa54c29116dfc3167c18974a454b0d6a797a293bb6309604d5017e21151910f"
+   },
+   "cheap": {
+    "app": 1,
+    "applications": 2,
+    "author": 3,
+    "campaign": 439,
+    "digest37": "aaf05bc84fd81dbc",
+    "digest7": "9aee4a2ee9e1b96b",
+    "estimate": 7226,
+    "events": 2125,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 439,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 19,
+     "sponsor": 3,
+     "topic": "work"
+    },
+    "first_impression": [
+     495,
+     496
+    ],
+    "gross": 12345,
+    "held": 600,
+    "impressions": 5,
+    "legacy": 6726,
+    "likes": [
+     96,
+     12
+    ],
+    "mode": "cheap",
+    "post": 19,
+    "purchases": 1,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 49,
+    "reads": [
+     5,
+     13
+    ],
+    "returned": 100,
+    "seed": 152207,
+    "slots": 57,
+    "spent": 500,
+    "sponsored_minutes": 10,
+    "log_sha256": "350f08b4c6b1ece575822baf742a7e6f9b3b53e69bf2537c0997809b265fac31"
+   },
+   "likes": {
+    "app": 1,
+    "applications": 2,
+    "author": 3,
+    "campaign": 439,
+    "digest37": "17c2654ac829fff0",
+    "digest7": "9aee4a2ee9e1b96b",
+    "estimate": 7226,
+    "events": 2125,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 439,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 19,
+     "sponsor": 3,
+     "topic": "work"
+    },
+    "first_impression": [
+     495,
+     496
+    ],
+    "gross": 12345,
+    "held": 600,
+    "impressions": 5,
+    "legacy": 6726,
+    "likes": [
+     96,
+     12
+    ],
+    "mode": "likes",
+    "post": 19,
+    "purchases": 1,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 49,
+    "reads": [
+     5,
+     13
+    ],
+    "returned": 100,
+    "seed": 152207,
+    "slots": 57,
+    "spent": 500,
+    "sponsored_minutes": 10,
+    "log_sha256": "b3496f580375cc5dc1970f4f9d363cd502ca37fd9d94c3ad34203508cc018f51"
+   }
+  },
+  {
+   "base_off": {
+    "digest37": "91703cb55956fb39",
+    "digest7": "65e2b1c7c6100c08",
+    "events": 2187,
+    "legacy": [],
+    "peak7": 1,
+    "posts7": 14,
+    "seed": 152208,
+    "log_sha256": "a9ef94f67aaef4b648172b97a1a3d20e439b00d24e5583af925d67043af7092f"
+   },
+   "perf": {
+    "old": {
+     "rss_kib": 29524,
+     "wall_ms": 3829.25,
+     "us30": 2153524
+    },
+    "off": {
+     "rss_kib": 30284,
+     "wall_ms": 3331.72,
+     "us30": 1960238
+    },
+    "control": {
+     "rss_kib": 35584,
+     "wall_ms": 3846.91,
+     "run_us": 2545324,
+     "ad_us": 0
+    },
+    "control-reopen": {
+     "rss_kib": 35420,
+     "wall_ms": 4766.89,
+     "run_us": 2656428,
+     "ad_us": 0
+    },
+    "cheap": {
+     "rss_kib": 35720,
+     "wall_ms": 4601.45,
+     "run_us": 2574076,
+     "ad_us": 43428
+    },
+    "cheap-reopen": {
+     "rss_kib": 33456,
+     "wall_ms": 8758.36,
+     "run_us": 6818604,
+     "ad_us": 1379809
+    },
+    "likes": {
+     "rss_kib": 35412,
+     "wall_ms": 3259.83,
+     "run_us": 1876042,
+     "ad_us": 16282
+    },
+    "likes-reopen": {
+     "rss_kib": 33904,
+     "wall_ms": 4775.5,
+     "run_us": 3039802,
+     "ad_us": 358680
+    }
+   },
+   "control": {
+    "app": 1,
+    "applications": 0,
+    "author": 3,
+    "campaign": 0,
+    "digest37": "c8409c1629c7cea8",
+    "digest7": "65e2b1c7c6100c08",
+    "estimate": 14189,
+    "events": 2184,
+    "first_card": null,
+    "first_impression": null,
+    "gross": 0,
+    "held": 0,
+    "impressions": 0,
+    "legacy": 14189,
+    "likes": [
+     12,
+     18
+    ],
+    "mode": "control",
+    "post": 15,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 45,
+    "reads": [
+     9,
+     9
+    ],
+    "returned": 0,
+    "seed": 152208,
+    "slots": 57,
+    "spent": 0,
+    "sponsored_minutes": 0,
+    "log_sha256": "591e5430199fc1ad53154d904b9af2f831c6619b7599a11dec81738194b31512"
+   },
+   "cheap": {
+    "app": 1,
+    "applications": 5,
+    "author": 3,
+    "campaign": 457,
+    "digest37": "ec6ffc1b14c93998",
+    "digest7": "65e2b1c7c6100c08",
+    "estimate": 10576,
+    "events": 2184,
+    "first_card": {
+     "account_id": 25,
+     "app_id": 1,
+     "author": 3,
+     "campaign": 457,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 15,
+     "sponsor": 2,
+     "topic": "work"
+    },
+    "first_impression": [
+     486,
+     487
+    ],
+    "gross": 37035,
+    "held": 600,
+    "impressions": 6,
+    "legacy": 9976,
+    "likes": [
+     12,
+     18
+    ],
+    "mode": "cheap",
+    "post": 15,
+    "purchases": 3,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 45,
+    "reads": [
+     9,
+     9
+    ],
+    "returned": 0,
+    "seed": 152208,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 12,
+    "log_sha256": "b1093df30e288b4ed5a337b420e02e9ed44b23131bef1e86c860c7667d2fc287"
+   },
+   "likes": {
+    "app": 2,
+    "applications": 0,
+    "author": 4,
+    "campaign": 457,
+    "digest37": "e15b72e05f7a018c",
+    "digest7": "65e2b1c7c6100c08",
+    "estimate": 7068,
+    "events": 2188,
+    "first_card": {
+     "account_id": 34,
+     "app_id": 2,
+     "author": 4,
+     "campaign": 457,
+     "label": "Реклама · вымышленный мир AI World",
+     "pass_minor": 12345,
+     "post_id": 16,
+     "sponsor": 2,
+     "topic": "work"
+    },
+    "first_impression": [
+     478,
+     479
+    ],
+    "gross": 0,
+    "held": 600,
+    "impressions": 3,
+    "legacy": 6468,
+    "likes": [
+     12,
+     18
+    ],
+    "mode": "likes",
+    "post": 16,
+    "purchases": 0,
+    "rates": [
+     100,
+     200
+    ],
+    "read_minutes": 45,
+    "reads": [
+     9,
+     9
+    ],
+    "returned": 0,
+    "seed": 152208,
+    "slots": 57,
+    "spent": 600,
+    "sponsored_minutes": 9,
+    "log_sha256": "e0dc3450af3334952c2a560c86d2395149a85e185a0de37a8f0105988426d344"
+   }
+  }
+ ]
+}
