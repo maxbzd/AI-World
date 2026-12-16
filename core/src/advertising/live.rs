@@ -6,7 +6,7 @@ use crate::{
     events::Event,
     life,
     payments::{Account, Basis, Command as Bill, Operation, Terms},
-    social::reading::attention::{Choice, Slot},
+    social::reading::attention::{self, Choice, Memory, Slot},
     time::SimTime,
     world::World,
 };
@@ -61,6 +61,43 @@ pub struct Command {
     pub action: Action,
 }
 
+/// A choice from #87 bound to the visible label, slot and active world.
+/// The fields cannot be synthesized or changed by an API consumer. An
+/// unmarked read is still useful to the reader but cannot be invoiced.
+pub struct Observation {
+    world_id: String,
+    campaign: Option<i64>,
+    slot: Slot,
+    choice: Choice,
+}
+impl Observation {
+    pub fn choice(&self) -> &Choice {
+        &self.choice
+    }
+}
+pub fn observe(
+    w: &World,
+    active_world: &str,
+    placement: Option<(i64, &Grant<'_>)>,
+    slot: Slot,
+    memory: &mut Memory,
+    grant: impl Fn(&crate::world::PostRec, SimTime) -> Option<attention::Grant>,
+) -> Option<Observation> {
+    if slot.start != w.now {
+        return None;
+    }
+    let campaign = placement
+        .and_then(|(id, g)| w.advertising.card(w, active_world, id, slot.reader, g))
+        .map(|c| c.campaign);
+    let choice = attention::choose(w, slot, memory, grant)?;
+    Some(Observation {
+        world_id: active_world.to_owned(),
+        campaign,
+        slot,
+        choice,
+    })
+}
+
 /// Trusted, ephemeral host data. Never deserialize this from a wire request.
 /// The host asserts the exact terms (including current public authorization,
 /// availability, reader's intent or the company's capture/cancel authority).
@@ -72,7 +109,7 @@ pub struct Admission<'a> {
     pub allowed: bool,
     pub grant: Option<Grant<'a>>,
     /// Current, private #87 result for this session. Offered/unopened is not a read.
-    pub observation: Option<(Slot, &'a Choice)>,
+    pub observation: Option<&'a Observation>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -105,7 +142,7 @@ struct Campaign {
 #[derive(Clone, Debug, Serialize, Default)]
 pub struct State {
     campaigns: BTreeMap<i64, Campaign>,
-    requests: BTreeMap<String, i64>,
+    requests: BTreeMap<String, (i64, u64)>,
     last_read: BTreeMap<u32, SimTime>,
     offsets: BTreeMap<u32, (SimTime, i64)>,
     pending: VecDeque<Bill>,
@@ -201,7 +238,11 @@ impl State {
     /// Read-only summary for the current owner in the active session.
     pub fn summary(&self, w: &World, world: &str, owner: u32, id: i64) -> Option<Summary> {
         let c = self.campaigns.get(&id)?;
-        if c.owner != owner || c.deal.offer.world_id != world || !seller(w, &c.deal, owner, w.now) {
+        if !std::ptr::eq(self, &w.advertising)
+            || c.owner != owner
+            || c.deal.offer.world_id != world
+            || !seller(w, &c.deal, owner, w.now)
+        {
             return None;
         }
         let n = c.readers.len();
@@ -232,7 +273,8 @@ impl State {
     ) -> Option<Card<'_>> {
         let c = self.campaigns.get(&id)?;
         let o = &c.deal.offer;
-        if c.closed
+        if !std::ptr::eq(self, &w.advertising)
+            || c.closed
             || !grant.permits(world, w.now)
             || grant.offer != o
             || !eligible(w, &c.deal, w.now)
@@ -269,8 +311,8 @@ impl State {
         let cmd = &record.command;
         let seq = cmd.expected_revision + 1;
         let key = cmd.action.campaign(seq);
-        self.requests.insert(cmd.key(), seq);
         let fingerprint = crate::rng::fnv1a(&serde_json::to_vec(record).expect("ad data"));
+        self.requests.insert(cmd.key(), (seq, fingerprint));
         self.seal = crate::rng::mix(self.seal, fingerprint);
         self.pending.extend(record.payments.iter().cloned());
         if let Book(deal) = &cmd.action {
@@ -368,7 +410,13 @@ impl Command {
             ..
         } = self.action
         {
-            let (slot, choice) = host.observation.ok_or("no_read")?;
+            let seen = host.observation.ok_or("no_read")?;
+            require!(
+                seen.world_id == self.world_id && seen.campaign == Some(self.action.campaign(0)),
+                "missing_label"
+            );
+            let slot = seen.slot;
+            let choice = &seen.choice;
             let r = choice.read.as_ref().ok_or("no_read")?;
             require!(
                 slot.reader == self.actor
@@ -593,6 +641,7 @@ pub(crate) fn reserved(bill: &Bill) -> bool {
 }
 pub(crate) fn check(w: &World, seq: i64, at: SimTime, ev: &Event) -> anyhow::Result<()> {
     if let Some(cmd) = w.advertising.pending.front() {
+        crate::payments::check(w, seq, at, ev)?;
         anyhow::ensure!(
             matches!(ev,Event::Payment{record} if &record.command==cmd),
             "Нарушена связь рекламной операции и оплаты №{seq}"

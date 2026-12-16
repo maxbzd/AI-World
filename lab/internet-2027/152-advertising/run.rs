@@ -3,7 +3,7 @@
 use aiworld_core::{
     advertising::{
         self as ad, Brief, Contract, Offer, Rank,
-        live::{Action, Admission, Command, Reply},
+        live::{Action, Admission, Command, Observation, Reply, observe},
     },
     events::Event,
     life,
@@ -15,7 +15,7 @@ use aiworld_core::{
     sim::Sim,
     social::{
         self,
-        reading::attention::{self, Choice, Memory, Policy, Slot},
+        reading::attention::{self, Memory, Policy, Slot},
     },
     time::{MIN_PER_DAY, MIN_PER_WEEK, SimTime},
 };
@@ -23,6 +23,8 @@ use rusqlite::{Connection, OpenFlags, params};
 use serde_json::json;
 use std::{collections::BTreeMap, path::Path, time::Instant};
 
+#[path = "ad152/fault.rs"]
+mod fault;
 const ID: &str = "synthetic152";
 fn pack() -> Pack {
     Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap()
@@ -61,7 +63,7 @@ fn command(s: &Sim, actor: u32, key: &str, action: Action) -> Command {
         action,
     }
 }
-fn host<'a>(cmd: &'a Command, o: &'a Offer, read: Option<(Slot, &'a Choice)>) -> Admission<'a> {
+fn host<'a>(cmd: &'a Command, o: &'a Offer, read: Option<&'a Observation>) -> Admission<'a> {
     Admission {
         active_world: ID,
         actor: cmd.actor,
@@ -72,7 +74,7 @@ fn host<'a>(cmd: &'a Command, o: &'a Offer, read: Option<(Slot, &'a Choice)>) ->
         observation: read,
     }
 }
-fn submit(s: &mut Sim, cmd: &Command, o: &Offer, read: Option<(Slot, &Choice)>) -> Reply {
+fn submit(s: &mut Sim, cmd: &Command, o: &Offer, read: Option<&Observation>) -> Reply {
     let h = host(cmd, o, read);
     let answer = s.sponsor(&h, cmd).unwrap();
     assert!(answer.accepted, "{cmd:?}: {answer:?}");
@@ -157,11 +159,19 @@ fn setup(s: &mut Sim) -> (u32, u32, Vec<Offer>) {
 enum Task {
     Plans(u32),
     Decide(Slot),
-    Finish(Slot, Choice),
+    Finish(Slot, Observation),
 }
 
 fn main() {
     let args: Vec<_> = std::env::args().collect();
+    if args.len() == 3 && args[1] == "check" {
+        let w = open(Path::new(&args[2])).world;
+        println!(
+            "{}",
+            json!({"events":w.journal_revision,"digest37":format!("{:016x}",w.digest())})
+        );
+        return;
+    }
     assert!(
         (5..=6).contains(&args.len()),
         "NEW_DB SEED control|cheap|likes|success|fail|cancel|fault full|restart [OLD_SYNTHETIC_DAY7_DB]"
@@ -227,11 +237,20 @@ fn main() {
     let elapsed = Instant::now();
     let mut ad_us = 0;
     let mut campaign = 0;
+    let stale = if mode == "fault" {
+        fault::before(&mut s, path, &book, &d);
+        Some(open(path))
+    } else {
+        None
+    };
     if on {
         let start = Instant::now();
         let answer = submit(&mut s, &book, o, None);
         ad_us += start.elapsed().as_micros();
         campaign = answer.event_refs[0];
+        if let Some(old) = stale {
+            fault::booked(&mut s, old, &book, o, &answer);
+        }
         assert_eq!(
             s.world.businesses[&company].cash_minor,
             sponsor_before - quote.hold_minor
@@ -261,6 +280,9 @@ fn main() {
     let mut first_seq = None;
     let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
     while let Some((at, tasks)) = trial.pop_first() {
+        if mode == "cancel" || (mode == "fail" && n >= 1) {
+            break;
+        }
         if at >= o.expires {
             break;
         }
@@ -312,25 +334,32 @@ fn main() {
                     }
                     attempts += 1;
                     let mem = memories.entry(reader).or_default();
-                    let choice = attention::choose(&s.world, slot, mem, |p, now| {
-                        let a = offers.iter().find(|a| {
-                            a.post_id == p.id && a.author == p.author && now < a.expires
-                        })?;
-                        Some(attention::Grant {
-                            app_id: a.app_id as u64,
-                            account_id: a.account_id as u64,
-                            owner_id: p.author,
-                            post_id: p.id,
-                            created_minute: p.at,
-                            expires_minute: Some(a.expires),
-                            cost_minutes: if a.app_id == 1 { 2 } else { 3 },
-                            followers_known: None,
-                            following: false,
-                            can_follow: false,
-                        })
-                    });
-                    if let Some(choice) = choice
-                        && let Some(ref r) = choice.read
+                    let seen = observe(
+                        &s.world,
+                        ID,
+                        Some((campaign, &grant(o))),
+                        slot,
+                        mem,
+                        |p, now| {
+                            let a = offers.iter().find(|a| {
+                                a.post_id == p.id && a.author == p.author && now < a.expires
+                            })?;
+                            Some(attention::Grant {
+                                app_id: a.app_id as u64,
+                                account_id: a.account_id as u64,
+                                owner_id: p.author,
+                                post_id: p.id,
+                                created_minute: p.at,
+                                expires_minute: Some(a.expires),
+                                cost_minutes: if a.app_id == 1 { 2 } else { 3 },
+                                followers_known: None,
+                                following: false,
+                                can_follow: false,
+                            })
+                        },
+                    );
+                    if let Some(seen) = seen
+                        && let Some(ref r) = seen.choice().read
                     {
                         reads[r.app_id as usize - 1] += 1;
                         read_minutes += r.cost_minutes;
@@ -338,16 +367,16 @@ fn main() {
                             trial
                                 .entry(at.plus_minutes(r.cost_minutes))
                                 .or_default()
-                                .push(Task::Finish(slot, choice));
+                                .push(Task::Finish(slot, seen));
                         }
                     }
                 }
-                Task::Finish(slot, choice) => {
+                Task::Finish(slot, seen) => {
                     if n >= quote.slots {
                         continue;
                     }
                     let actor = slot.reader;
-                    let minutes = choice.read.as_ref().unwrap().cost_minutes;
+                    let minutes = seen.choice().read.as_ref().unwrap().cost_minutes;
                     let now = Instant::now();
                     let read = command(
                         &s,
@@ -360,7 +389,13 @@ fn main() {
                             minutes,
                         },
                     );
-                    let a = submit(&mut s, &read, o, Some((slot, &choice)));
+                    if mode == "fault" && n == 0 {
+                        fault::first(&mut s, &read, o, &seen, campaign)
+                    }
+                    let a = submit(&mut s, &read, o, Some(&seen));
+                    if mode == "fault" && n == 0 {
+                        fault::second(&mut s, &read, o, &seen, campaign)
+                    }
                     let impression = a.event_refs[0];
                     n += 1;
                     sponsored_minutes += minutes;
@@ -401,9 +436,15 @@ fn main() {
                                     price_minor: d.pass_minor,
                                 },
                             );
+                            if mode == "fault" && n == 1 {
+                                fault::purchase(&mut s, &buy, o, campaign, application)
+                            }
                             let result = s.sponsor(&host(&buy, o, None), &buy).unwrap();
                             if result.accepted {
                                 purchases += 1;
+                                if mode == "fault" && purchases == 1 {
+                                    fault::paid(&mut s, &buy, o, campaign)
+                                }
                                 assert_eq!(
                                     s.world.advertising.pass_receipt(ID, actor, campaign),
                                     Some(result.revision)
@@ -428,6 +469,9 @@ fn main() {
         let close = command(&s, owner, "close", Action::Close { campaign });
         let a = submit(&mut s, &close, o, None);
         returned = a.sponsor_delta_minor;
+        if mode == "fault" {
+            fault::closed(&mut s, owner, o, campaign)
+        }
         ad_us += now.elapsed().as_micros();
         let summary = s
             .world

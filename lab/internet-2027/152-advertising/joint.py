@@ -39,7 +39,8 @@ def build(out):
     # laboratory substitution, snapshots, or other branch changes in this PR.
     out.mkdir(parents=True, exist_ok=False)
     extract(out, PAYMENTS, ".cargo", "Cargo.lock", "Cargo.toml", "app/Cargo.toml", "app/src",
-            "server", "core", "data", "lab/world-v6/80-social")
+            "server", "core", "data", "lab/world-v6/80-social", "lab/idea_diversity",
+            "lab/initiatives", "lab/study-v1.json", "lab/fixtures.json")
     extract(out, ATTENTION, "core/src/social/reading/attention.rs", "core/src/social/reading/attention")
     src = out / "core/src"
     shutil.copytree(ROOT / "core/src/advertising", src / "advertising")
@@ -61,8 +62,7 @@ impl Index {
     ])
     edit(src / "payments/commit.rs", [
         ("fn current(db:", "pub(crate) fn current(db:"),
-        ('if self.store.meta_get("studio")?', '''if crate::advertising::live::reserved(cmd) { return Ok(Err(Reason::Denied)); }
-        if self.store.meta_get("studio")?'''),
+        ("if self.active_world != cmd.world_id", "if crate::advertising::live::reserved(cmd) {return Err(Reason::Denied); }\n        if self.active_world != cmd.world_id"),
     ])
     # Apply on the existing journal clock. Check replay under both open modes.
     edit(src / "world.rs", [
@@ -88,6 +88,8 @@ impl Index {
         ('if kind == "payment" || payload.get("type").and_then(Value::as_str) == Some("payment") {',
          'if matches!(kind.as_str(), "payment" | "advertising") || matches!(payload.get("type").and_then(Value::as_str), Some("payment" | "advertising")) {'),
     ])
+    (out / "core/examples/ad152").mkdir()
+    shutil.copy(HERE / "fault.rs", out / "core/examples/ad152/fault.rs")
     for name in ("run", "legacy"):
         path = HERE / f"{name}.rs"
         if path.exists():

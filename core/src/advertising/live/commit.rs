@@ -90,12 +90,16 @@ impl Sim {
         {
             return reject("unavailable");
         }
-        if let Some(seq) = w.advertising.requests.get(&cmd.key()) {
+        if let Some((seq, hash)) = w.advertising.requests.get(&cmd.key()) {
             let raw:String=tx.query_row("SELECT payload FROM events WHERE seq=?1 AND kind='advertising' AND subject IS NULL",
                 [seq],|r|r.get(0))?;
             let Event::Advertising { record } = serde_json::from_str(&raw)? else {
                 anyhow::bail!("Нет квитанции рекламы №{seq}")
             };
+            ensure!(
+                crate::rng::fnv1a(&serde_json::to_vec(&record)?) == *hash,
+                "Изменена квитанция №{seq}"
+            );
             if record.command != *cmd {
                 return reject("conflict");
             }
