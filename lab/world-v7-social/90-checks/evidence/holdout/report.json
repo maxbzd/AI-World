@@ -1,0 +1,404 @@
+{
+  "block": 90901,
+  "status": "FAIL_CROSS_WORLD",
+  "controls": {
+    "synthetic_only": true,
+    "fixture": {
+      "services": [
+        "x",
+        "threads",
+        "instagram",
+        "tiktok",
+        "youtube",
+        "telegram",
+        "discord"
+      ],
+      "links": 7,
+      "unique_known": 5,
+      "spent_minutes": {
+        "12002": 5,
+        "12003": 5,
+        "12004": 3,
+        "12005": 1,
+        "12006": 1,
+        "12001": 60
+      },
+      "payments_minor": [
+        175
+      ],
+      "revision": 62
+    },
+    "rejected": [
+      "post owner",
+      "double like",
+      "unknown comment",
+      "target ID",
+      "world mismatch",
+      "private share counted",
+      "double payout",
+      "leaked body",
+      "restricted post",
+      "duplicate handle",
+      "wrong refusal",
+      "duplicate publication",
+      "forced adoption",
+      "negative visibility",
+      "omitted payment",
+      "non-integer cost",
+      "stale access",
+      "replayed payment",
+      "time budget",
+      "overlap across accounts",
+      "implicit second follow",
+      "audience mismatch",
+      "closed product",
+      "restore mismatch",
+      "catalog mismatch: x",
+      "identical products",
+      "identical mechanics",
+      "Twitter alias",
+      "X quote",
+      "Threads replies/audience",
+      "Instagram expiry/access",
+      "TikTok feedback",
+      "YouTube archive/channel",
+      "Telegram role",
+      "Discord room"
+    ],
+    "n": 35
+  },
+  "isolated_exports": [
+    {
+      "sha256": "f8f87964a55ffc575a548eb4f3505a9f528b769d21c61d0bf879e51324d77856",
+      "native": "81",
+      "world": "synthetic-81",
+      "names": 7,
+      "follow_event": 20,
+      "before": {
+        "links": 7,
+        "organization_links": 0,
+        "unique_known": 5,
+        "unique_total": null
+      },
+      "after": {
+        "links": 6,
+        "organization_links": 0,
+        "unique_known": 4,
+        "unique_total": null
+      },
+      "ignored": "fixture_83_89"
+    },
+    {
+      "sha256": "fe4c1b83452f0393805e772890249e824b03dd2c2410b587ee672367926f0eb5",
+      "native": "84",
+      "names": 7,
+      "different_formats_and_costs": 7,
+      "events": 25
+    }
+  ],
+  "trace": {
+    "status": "NO_V7_OBSERVATION"
+  },
+  "binary_sha256": "6e6c6b6677417c60b03110acc5dea9c6effd8a6dcd0671b8095cec30428e7a25",
+  "baseline": {
+    "chromium": "156.0.8078.129",
+    "OFF": {
+      "seed": 90901,
+      "journal_sha256": "1e542c833c3a9899681a5b2097d12ceebc965a16d8798b4a5d06b69df9e89320",
+      "digest": "31e7b3e8516b6b35",
+      "head": 1956,
+      "posts": 47,
+      "author_minutes": 969,
+      "group_posts": 0,
+      "snapshot_posts": 47,
+      "snapshot_proven_origins": 0,
+      "follows": 12,
+      "estimated_extra_followers": 29,
+      "post_follows": 0,
+      "posts_with_follows": 0,
+      "follow_minutes": 0,
+      "inferred_read_gap_minutes": 0,
+      "client_history": {
+        "requests": 3,
+        "total": 1958,
+        "unique": 1956
+      },
+      "history_queries": [
+        "after=0&limit=1",
+        "after=0&limit=3000",
+        "after=0&limit=1"
+      ],
+      "visible_service_controls": [],
+      "search_scope": "Автор, текст или тема",
+      "twitter_post_hits_visible": 0,
+      "mode": "OFF",
+      "chain": {
+        "post": 47,
+        "text": "Расписание на выходные почти готово. Осталось уговорить себя его соблюдать.",
+        "seq": 1691,
+        "t": 42768,
+        "author": 19,
+        "name": "Christopher Allen",
+        "readers": [],
+        "followers": 0,
+        "estimated_likes": 1,
+        "estimated_comments": 0
+      },
+      "create_client_requests": [
+        [
+          "POST",
+          "/app/api/worlds"
+        ],
+        [
+          "POST",
+          "/app/api/studio/WORLD/prepare"
+        ],
+        [
+          "POST",
+          "/app/api/studio/WORLD/start"
+        ],
+        [
+          "POST",
+          "/api/run"
+        ]
+      ],
+      "version": "0.2.0",
+      "reopened_under_C": {
+        "digest": "31e7b3e8516b6b35",
+        "head": 1956,
+        "journal_sha256": "1e542c833c3a9899681a5b2097d12ceebc965a16d8798b4a5d06b69df9e89320"
+      }
+    },
+    "C": {
+      "seed": 90901,
+      "journal_sha256": "1bf8b6821e732cd5dd239110d10e3a360a24d0c4744c6638e08fe0a789256a9c",
+      "digest": "03859831da2c0622",
+      "head": 2050,
+      "posts": 44,
+      "author_minutes": 905,
+      "group_posts": 0,
+      "snapshot_posts": 44,
+      "snapshot_proven_origins": 0,
+      "follows": 64,
+      "estimated_extra_followers": 14,
+      "post_follows": 54,
+      "posts_with_follows": 27,
+      "follow_minutes": 108,
+      "inferred_read_gap_minutes": 108,
+      "client_history": {
+        "requests": 3,
+        "total": 2052,
+        "unique": 2050
+      },
+      "history_queries": [
+        "after=0&limit=1",
+        "after=0&limit=3000",
+        "after=0&limit=1"
+      ],
+      "damaged_copies": {
+        "origin owner": "origin owner",
+        "unknown origin": "unknown origin",
+        "slot budget": "slot budget",
+        "wire action": "wire action",
+        "partial history": "partial history",
+        "audience": "audience 1"
+      },
+      "visible_service_controls": [],
+      "search_scope": "Автор, текст или тема",
+      "twitter_post_hits_visible": 0,
+      "mode": "C",
+      "chain": {
+        "post": 41,
+        "text": "У кого получается не думать о работе после конца рабочего дня? Поделитесь секретом.",
+        "seq": 1679,
+        "t": 41353,
+        "author": 44,
+        "name": "Susanne Schulz",
+        "readers": [
+          {
+            "reader": 49,
+            "seq": 1766,
+            "t": 43955,
+            "gap": 2,
+            "minutes": 2
+          },
+          {
+            "reader": 10,
+            "seq": 1778,
+            "t": 44223,
+            "gap": 2,
+            "minutes": 2
+          }
+        ],
+        "followers": 3,
+        "estimated_likes": 0,
+        "estimated_comments": 0
+      },
+      "create_client_requests": [
+        [
+          "POST",
+          "/app/api/worlds"
+        ],
+        [
+          "POST",
+          "/app/api/studio/WORLD/prepare"
+        ],
+        [
+          "POST",
+          "/app/api/studio/WORLD/start"
+        ],
+        [
+          "POST",
+          "/api/run"
+        ]
+      ],
+      "version": "0.2.0",
+      "reopened_under_C": {
+        "digest": "03859831da2c0622",
+        "head": 2050,
+        "journal_sha256": "1bf8b6821e732cd5dd239110d10e3a360a24d0c4744c6638e08fe0a789256a9c"
+      }
+    },
+    "switch": {
+      "other": 90902,
+      "other_posts": 27,
+      "other_log": "a609dc8f2e7149b73415b4efec2f3543559d10ea036687daa99a42a3e7041c5b",
+      "before_reload_cards": 40,
+      "absent_ids": [
+        44,
+        43,
+        42,
+        41,
+        40,
+        39,
+        38,
+        37,
+        36,
+        35,
+        34,
+        33,
+        32,
+        31,
+        30,
+        29,
+        28
+      ],
+      "mismatched_ids": [],
+      "expected_first": 27,
+      "displayed_first": 44,
+      "sample_from_previous": {
+        "id": 44,
+        "old_seq": 1799,
+        "author": 17,
+        "name": "Jan Lehmann",
+        "text": "berlin пешком. Какой маршрут вы показали бы гостям в первую очередь?",
+        "opened_name": "Kevin Thomas",
+        "second_world_resident": "Kevin Thomas"
+      },
+      "matching_old_posts": 17,
+      "estimated_count_mismatch": [
+        {
+          "post": 26,
+          "actual": [
+            6,
+            1
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        {
+          "post": 25,
+          "actual": [
+            5,
+            1
+          ],
+          "expected": [
+            2,
+            0
+          ]
+        },
+        {
+          "post": 22,
+          "actual": [
+            1,
+            0
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        {
+          "post": 18,
+          "actual": [
+            1,
+            0
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        {
+          "post": 15,
+          "actual": [
+            2,
+            0
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        {
+          "post": 13,
+          "actual": [
+            38,
+            5
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        {
+          "post": 12,
+          "actual": [
+            5,
+            1
+          ],
+          "expected": [
+            1,
+            0
+          ]
+        }
+      ],
+      "refresh_consistent": false,
+      "full_reload_consistent": true
+    },
+    "replay": {
+      "recovered_after_interruption": true,
+      "changed_seq": 1766,
+      "http": 400,
+      "message": "Ошибка подписки в записи №1766: Не подтверждён источник подписки"
+    }
+  },
+  "frames": {
+    "C/dossier.jpg": "00755d3c76cd2228f1ff1b759552eac374eefa40cbfc9764d7870fc6b52ee4f2",
+    "C/opened.jpg": "5b510cee8007204fd20a0627be9650aa9c6d8298b6e40ca628c6e2204fd60808",
+    "C/reloaded.jpg": "e6f1a1ce49787f9d50b7ad78cf290629a7bfff3793e6bfa781c043db81a134e9",
+    "C/source.jpg": "c2ece6f67e3455d7fc830059b4589f46a142bc2644bc797a039e7ed964450f97",
+    "C/story.jpg": "a1ae28950d1c3a1025d159ce624dab37d2d35a19c8c001084ae39943b358120b",
+    "C/switched.jpg": "390bd69241852a7da70e6c1f19a96783c1a9b099ea649114a04870fd826c9b1b",
+    "OFF/dossier.jpg": "2eae4b7d9ff499d9a63b1165b1fb294a7f472b9612aa38ca8f51139d63eeaee7",
+    "OFF/off.jpg": "c032deb043470b43048e71a9756a94632f0e937c3afbb200e91eedd95b5cfc07"
+  },
+  "missing_live_checks": [
+    "separate services, Twitter alias, account audiences and service behavior",
+    "public vs private reactions, cross-platform quotes, revocation and payments",
+    "founder launch, voluntary adoption and closure of resident apps",
+    "complete time ledger and actual V7 profile timings"
+  ]
+}
