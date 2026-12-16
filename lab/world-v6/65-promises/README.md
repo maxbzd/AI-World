@@ -28,6 +28,13 @@ python3 lab/world-v6/65-promises/run.py dev
 `log` (все seq, время и исходные JSON событий) и `state` (штатный digest
 мира), а не файлы SQLite побайтно.
 
+Пример, который можно найти без просмотра всех строк:
+`python3 lab/world-v6/65-promises/run.py compare`, последняя строка
+`"mode": "scoped"`, раздел `"examples"` → `"renew"`, 65104, ключ 11.1.
+Житель 3 просит перенести встречу с 11. После переноса гость отказывается
+(событие 59), хозяин закрывает план (61). В календарь это не попадает.
+Готовые строки: [RESULTS.jsonl](RESULTS.jsonl).
+
 ## Воспроизведение
 
 ```sh
@@ -37,6 +44,8 @@ cargo test --locked -j1 -p aiworld-core --lib promises:: -- --test-threads=1
 python3 lab/world-v6/65-promises/run.py baseline
 python3 lab/world-v6/65-promises/run.py compare
 python3 lab/world-v6/65-promises/run.py owner
+python3 lab/world-v6/65-promises/test_run.py
+python3 lab/world-v6/65-promises/after.py
 ```
 
 * `baseline`: контроль №50 без опции. Диагностика разделяет учебные
@@ -46,6 +55,9 @@ python3 lab/world-v6/65-promises/run.py owner
   после 17 дней. Программа повторно открывает игры через `Sim::open_saved`
   и сверяет состояние. Python читает реальные seq независимо от проекции
   Rust и останавливается при нарушении цепочки.
+* `after.py`: дополнительная, не основная серия. Только четыре
+  подтверждённые договорённости C, на 60-й день ещё за горизонтом.
+  Контроль до дня 64 через повторное открытие на дне 60.
 * Отдельные тесты Rust управляют входами. Это не свидетельство того, как
   часто жители встречаются сами.
 
