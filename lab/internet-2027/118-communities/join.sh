@@ -13,7 +13,13 @@ for h in "$a" "$r" "$f" "$b"; do git cat-file -e "$h^{commit}"; done
 git diff --exit-code --quiet HEAD -- core
 mkdir "$1"
 target=$(cd "$1" && pwd)
-git clone --no-checkout --shared "$root" "$target/bounds" 2>"$target/clone.log"
+# A shallow clone can omit pinned commits that are reachable only through
+# an alternate or FETCH_HEAD. Read these objects in place in a fresh index.
+git init -q "$target/bounds"
+{
+    LC_ALL=C git count-objects -v | sed -n 's/^alternate: //p' | awk '{a[NR]=$0} END {for(i=NR;i>0;i--) print a[i]}'
+    git rev-parse --path-format=absolute --git-path objects
+} > "$target/bounds/.git/objects/info/alternates"
 (
     cd "$target/bounds"
     git sparse-checkout init --cone
