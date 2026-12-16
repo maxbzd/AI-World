@@ -1,0 +1,121 @@
+{
+  "trace": [
+    {
+      "seq": 45,
+      "t": 1200,
+      "actor": 1,
+      "kind": "schedule",
+      "start": 1200,
+      "minutes": 20,
+      "moderator": 2,
+      "record": true
+    },
+    {
+      "seq": 46,
+      "t": 1200,
+      "actor": 1,
+      "kind": "start",
+      "show": 45
+    },
+    {
+      "seq": 47,
+      "t": 1200,
+      "actor": 2,
+      "kind": "watch",
+      "show": 45,
+      "minutes": 10
+    },
+    {
+      "seq": 48,
+      "t": 1200,
+      "actor": 3,
+      "kind": "watch",
+      "show": 45,
+      "minutes": 10
+    },
+    {
+      "seq": 49,
+      "t": 1201,
+      "actor": 3,
+      "kind": "chat",
+      "show": 45
+    },
+    {
+      "seq": 50,
+      "t": 1201,
+      "actor": 1,
+      "kind": "chat",
+      "show": 45
+    },
+    {
+      "seq": 51,
+      "t": 1202,
+      "actor": 2,
+      "kind": "clip",
+      "show": 45,
+      "scene": 50
+    },
+    {
+      "seq": 52,
+      "t": 1203,
+      "actor": 2,
+      "kind": "moderate",
+      "show": 45,
+      "message": 49
+    },
+    {
+      "seq": 53,
+      "t": 1203,
+      "actor": 5,
+      "kind": "schedule",
+      "start": 1203,
+      "minutes": 20,
+      "moderator": null,
+      "record": true
+    },
+    {
+      "seq": 54,
+      "t": 1203,
+      "actor": 5,
+      "kind": "start",
+      "show": 53
+    },
+    {
+      "seq": 55,
+      "t": 1203,
+      "actor": 2,
+      "kind": "transfer",
+      "show": 45,
+      "to": 53
+    },
+    {
+      "seq": 56,
+      "t": 1220,
+      "actor": 4,
+      "kind": "replay",
+      "show": 45,
+      "minutes": 10
+    }
+  ],
+  "clips": [
+    51
+  ],
+  "independent": {
+    "53": {
+      "online": 0,
+      "peak": 1,
+      "unique": 1,
+      "live_minutes": 7,
+      "replay_minutes": 0,
+      "replay_unique": 0
+    },
+    "45": {
+      "online": 0,
+      "peak": 2,
+      "unique": 2,
+      "live_minutes": 13,
+      "replay_minutes": 3,
+      "replay_unique": 1
+    }
+  }
+}
