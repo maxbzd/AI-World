@@ -58,7 +58,24 @@ def validate(text, req, row, budget):
     owner_events = [at for _, at, event in receipts
                     if event["type"] == "action_resolved" and event["id"] == 1]
     assert owner_events == [r["at"] for r in turns if r["choice"] is not None]
-    fields = old.inspect(text, req, row)
+    assert len(turns) == 10
+    legacy = row
+    if "terminal" in row:
+        n, ended, event = row["terminal"]
+        assert n > 0 and event["type"] == "died" and event["id"] == 1
+        assert all(t["choice"] is None for t in turns if t["at"] >= ended)
+        assert all(seq < n and at < ended for seq, at, ev in receipts
+                   if ev["id"] == 1 and ev["type"] == "action_resolved")
+        assert ledger["slots"] == sum(t["at"] < ended for t in turns)
+        # V5 inspect uses 'slots' as the length of the calendar, not the
+        # count of R6 decisions. Adapt only that invariant for this call.
+        # Keep events, trace, actual decision count and output hash intact.
+        legacy = dict(row, ledger=dict(ledger, slots=len(turns)))
+    else:
+        assert ledger["slots"] == len(turns)
+    fields = old.inspect(text, req, legacy)
+    if legacy is not row:
+        fields[-1] = hashlib.sha256(json.dumps(row, sort_keys=True).encode()).hexdigest()
     paid = minutes = calendar = peers = attempts = 0
     for seq, at, ev in receipts:
         if ev["type"] == "effects":
@@ -93,9 +110,8 @@ def validate(text, req, row, budget):
     assert row["peer_commands"] == peers and row["calendar"] == calendar
     assert minutes + calendar == row["minutes"]
     assert row["minutes"] + row["reserved"] <= time
-    assert len(turns) == ledger["slots"] == 10
     assert len(turns) == len(index)
-    return fields + [len(turns), peers, calendar, row["minutes"], row["reserved"]]
+    return fields + [ledger["slots"], peers, calendar, row["minutes"], row["reserved"]]
 
 
 def cases(dev):

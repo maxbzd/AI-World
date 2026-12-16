@@ -23,6 +23,12 @@ class Check(unittest.TestCase):
         with self.assertRaises(AssertionError):
             study.validate(self.text, self.req, self.r, budget)
 
+    def test_no_terminal_without_matching_native_event(self):
+        self.r["ledger"]["slots"] = 4
+        self.reject()
+        self.r["terminal"] = (100, 44640, {"type": "died", "id": 3})
+        self.reject()
+
     def test_not_a_full_fee(self):
         seq = self.r["ledger"]["proof"]["fee"]
         ev = next(e for n, _, e in self.r["receipts"] if n == seq)

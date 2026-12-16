@@ -510,3 +510,32 @@ fn denied_peer_step_is_an_attempt_but_not_a_contribution() -> Result<()> {
     assert_eq!(observed.peer_commands, baseline.peer_commands + 1);
     Ok(())
 }
+
+#[test]
+fn terminal_world_keeps_receipts_but_never_invents_weekly_decisions() -> Result<()> {
+    let c = Config {
+        compete: true,
+        ..cfg(
+            "Дневной распорядок: практика планирование; практика восстановление",
+            707008,
+        )
+    };
+    for r in compare(&c)? {
+        let (_, at, event) = r.terminal.unwrap();
+        assert!(matches!(event, Event::Died { id: 1, .. }));
+        assert_eq!(at, 31 * 1440);
+        assert_eq!(r.trace.len(), 10);
+        assert_eq!(r.cost.ledger.slots, 4);
+        assert!(
+            r.trace
+                .iter()
+                .skip(4)
+                .all(|t| t.choice.is_none() && t.at > at)
+        );
+        if r.mode != Mode::A {
+            assert!(r.cost.ledger.has("planning") && r.cost.ledger.has("recovery"));
+            assert_eq!(r.completion, "full");
+        }
+    }
+    Ok(())
+}

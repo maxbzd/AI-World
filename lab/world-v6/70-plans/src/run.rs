@@ -34,6 +34,49 @@ pub struct Report {
     pub cost: Account,
     pub trace: Vec<Trace>,
     pub receipts: Vec<(usize, i64, Event)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub terminal: Option<(usize, i64, Event)>,
+}
+
+// Ten calendar opportunities do not imply ten decisions. The R6
+// scheduler stops waking a deceased resident. Do not issue a command,
+// invent a Reflected event, resurrect them or discard their earlier work.
+fn decisions(s: &Sim, windows: i64) -> i64 {
+    let died = s.world.residents[&1].died;
+    (1..=windows)
+        .take_while(|i| died.is_none_or(|t| slot(s.world.start, *i) < t))
+        .count() as i64
+}
+fn scheduled(
+    mode: Mode,
+    cfg: &Config,
+    g: &Goal,
+    a: &Account,
+    s: &Sim,
+    week: i64,
+    plan: &mut IntentPlan,
+) -> Result<Trace> {
+    ensure!(a.ledger.slots == decisions(s, week - 1));
+    let t = slot(s.world.start, week);
+    if let Some(at) = s.world.residents[&1].died {
+        ensure!(at < t && !s.world.residents[&1].alive);
+        return Ok(Trace {
+            week,
+            at: t.0,
+            choice: None,
+            reason: format!(
+                "Жизнь завершилась на минуте {}. Нового недельного решения нет.",
+                at.0
+            ),
+            minutes: a.minutes,
+            paid: a.ledger.paid,
+            attempts: a.ledger.attempts,
+            reserve: a.reserved,
+            allow_minutes: 0,
+            allow_cash: 0,
+        });
+    }
+    budget::select(mode, cfg, g, a, s, t, plan)
 }
 
 // Independent last gate inside the engine's transaction. This trigger is only
@@ -107,7 +150,7 @@ impl Progress {
         let log = s.store.load_events()?;
         let a = account::read(cfg, &g, &log, &s.world)?;
         ensure!(
-            p.trace.len() == a.ledger.slots as usize,
+            decisions(s, p.trace.len() as i64) == a.ledger.slots,
             "checkpoint clock mismatch"
         );
         let expected: Vec<_> = p
@@ -136,14 +179,13 @@ impl Progress {
         ensure!(week <= WEEKS && self.pending.is_none() && s.world.now < t);
         s.run_until(t.plus_minutes(-1))?;
         let a = account::read(&self.cfg, g, &s.store.load_events()?, &s.world)?;
-        ensure!(a.ledger.slots == week - 1);
-        self.pending = Some(budget::select(
+        self.pending = Some(scheduled(
             self.mode,
             &self.cfg,
             g,
             &a,
             s,
-            t,
+            week,
             &mut self.plan,
         )?);
         self.persist(s)
@@ -158,14 +200,13 @@ impl Progress {
             // both its amount and command changed in storage. Re-authorize
             // against actual receipts, never against that row itself.
             let before = account::read(&self.cfg, g, &s.store.load_events()?, &s.world)?;
-            ensure!(before.ledger.slots == row.week - 1);
-            let expected = budget::select(
+            let expected = scheduled(
                 self.mode,
                 &self.cfg,
                 g,
                 &before,
                 s,
-                t,
+                row.week,
                 &mut self.plan.clone(),
             )?;
             ensure!(*row == expected, "pending action no longer authorized");
@@ -175,7 +216,7 @@ impl Progress {
         ensure!(s.world.now == t, "stale or future checkpoint");
         let log = s.store.load_events()?;
         let a = account::read(&self.cfg, g, &log, &s.world)?;
-        ensure!(a.ledger.slots == row.week);
+        ensure!(a.ledger.slots == decisions(s, row.week));
         let mut submitted = None;
         for (i, (at, e)) in log.iter().enumerate() {
             if let Event::ActionResolved {
@@ -227,6 +268,10 @@ pub fn finish(mut s: Sim, path: &Path, mut p: Progress, g: &Goal) -> Result<Repo
     let p = Progress::resume(&mut s, &p.cfg, p.mode)?;
     let log = s.store.load_events()?;
     let cost = account::read(&p.cfg, g, &log, &s.world)?;
+    let terminal = log.iter().enumerate().find_map(|(i, (t, ev))| {
+        matches!(ev, Event::Died { id: 1, .. }).then(|| (i + 1, t.0, ev.clone()))
+    });
+    ensure!(terminal.as_ref().map(|r| r.1) == s.world.residents[&1].died.map(|t| t.0));
     let receipts = cost
         .ledger
         .links
@@ -250,6 +295,7 @@ pub fn finish(mut s: Sim, path: &Path, mut p: Progress, g: &Goal) -> Result<Repo
         cost,
         trace: p.trace,
         receipts,
+        terminal,
     })
 }
 
