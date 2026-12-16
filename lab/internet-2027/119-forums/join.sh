@@ -11,7 +11,7 @@ git cat-file -e "$R^{commit}"
 git cat-file -e "$P^{commit}"
 mkdir "$1"
 T=$(cd "$1" && pwd)
-git archive HEAD Cargo.toml Cargo.lock .cargo core server app/Cargo.toml app/src lab/world-v6/80-social data/taxonomy data/initiative-needs data/initiative-needs-atlas data/world/kyiv-2019 data/world/cities data/world/migration.toml data/world/start_cities.toml | tar -C "$T" -xf -
+git archive HEAD Cargo.toml Cargo.lock .cargo core server app/Cargo.toml app/src lab/world-v6/80-social lab/idea_diversity/refinements.txt lab/idea_diversity/methods.txt lab/idea_diversity/local.txt lab/initiatives/weights.json lab/study-v1.json lab/fixtures.json data/taxonomy data/initiative-needs data/initiative-needs-atlas data/world/kyiv-2019 data/world/cities data/world/migration.toml data/world/start_cities.toml | tar -C "$T" -xf -
 git archive "$R" core/src/social/reactions | tar -C "$T" -xf -
 git archive "$P" core/src/policy | tar -C "$T" -xf -
 printf '\npub mod reactions;\n' >> "$T/core/src/social.rs"
