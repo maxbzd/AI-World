@@ -618,3 +618,15 @@ fn opt_out_is_not_an_invitation() {
         }
     }
 }
+
+#[test]
+fn maintenance_is_not_evidence_of_a_breakdown() {
+    let planned = ask(
+        turn(),
+        line(row("Предлагаю проверить цепь велосипеда перед выездом.")),
+    )
+    .unwrap();
+    let reported = ask(turn(), line(row("Цепь велосипеда слетает. Что проверить?"))).unwrap();
+    assert!(!planned.request.payload.text.unwrap().contains("слетает"));
+    assert!(reported.request.payload.text.unwrap().contains("слетает"));
+}
