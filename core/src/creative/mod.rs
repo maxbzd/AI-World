@@ -304,7 +304,15 @@ impl Request {
         if s.requests.contains_key(&self.request_id) {
             return Err(Conflict);
         }
-        if s.requests.len() >= MAX_STEPS || w.journal_revision >= 9_007_199_254_740_991 {
+        // A full studio must still permit withdrawal, closing a pending
+        // invitation and hiding a shot. Each reduces a bounded set.
+        let closing = matches!(
+            self.action,
+            Withdraw { .. } | Answer { .. } | Cancel { .. } | Shot { source: None, .. }
+        );
+        if (!closing && s.requests.len() >= MAX_STEPS)
+            || w.journal_revision >= 9_007_199_254_740_991
+        {
             return Err(Full);
         }
         let own = |src: Source| -> Result<(), Reason> {
@@ -382,6 +390,27 @@ impl Request {
                 let b = available(board)?;
                 if !b.draft() || !b.ready() || b.owner != a {
                     return Err(Unavailable);
+                }
+                // Private sketches of other residents must not be probed by
+                // saving the same pixels. Deduplicate *visible* work only.
+                let mut public_pixels = std::collections::BTreeSet::new();
+                for c in s
+                    .boards
+                    .values()
+                    .filter(|x| x.release.is_some() && s.available(w, &self.world_id, x, at))
+                {
+                    for block in &c.blocks {
+                        if let Source::Tile { id } = block.source {
+                            public_pixels.insert(&s.art[&id].pixels);
+                        }
+                    }
+                }
+                for block in &b.blocks {
+                    if let Source::Tile { id } = block.source {
+                        if !public_pixels.insert(&s.art[&id].pixels) {
+                            return Err(Duplicate);
+                        }
+                    }
                 }
             }
             Withdraw { board } => {
