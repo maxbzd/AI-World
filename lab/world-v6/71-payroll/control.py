@@ -110,11 +110,13 @@ def controls(tmp, base, lab):
             require(signature == out['A']['sha256'] and trace == controls['A'], 'off fixture')
             continue
         controls[variant] = trace
-        require([r['net'] for r in trace['extras'] if r['id'] == 19] == [12300]*3,
+        require([r['net'] for r in trace['extras'] if r['id'] == 19 and r['kind']=='stipend'] == [12300]*3,
                 'separate stipend')
-        side = [r for r in trace['extras'] if r['kind']=='work_extra']
+        side = [r for r in trace['extras'] if r['kind']=='work_extra' and r['id']==24
+                and 4*DAY <= r['at'] < 5*DAY]
         require(len(side)==2 and side[0]['net']==side[1]['net']>0 and
-                side[0]['seq'] < side[1]['seq'], 'two extra shifts')
+                side[0]['seq'] < side[1]['seq'] and
+                [r['at'] for r in side]==[FIFTH+60,FIFTH+180], f'two extra shifts: {side}')
         focus = [x for x in book['payments'] if x['id'] in (14,15,16,20,22,23,24)
                  and FEB <= x['at'] < MAR]
         out[variant] = dict(sha256=signature, totals=book['totals'], focus=focus, extra=trace['extras'],
