@@ -236,6 +236,9 @@ pub struct Path {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "change", rename_all = "snake_case")]
 pub enum Change {
+    AfterWork {
+        receipt: Box<crate::sim::after_work::Receipt>,
+    },
     StudyModel {
         enabled: bool,
     },
@@ -290,6 +293,11 @@ impl Path {
     pub fn apply(&mut self, t: SimTime, change: &Change) {
         match change {
             Change::StudyModel { enabled } => self.study_model = *enabled,
+            Change::AfterWork { receipt } => {
+                if let Some(entry) = receipt.conversation(t) {
+                    self.log(entry);
+                }
+            }
             Change::Busy => self.last_session = Some(t),
             Change::Played { entry } => {
                 self.pending = None;

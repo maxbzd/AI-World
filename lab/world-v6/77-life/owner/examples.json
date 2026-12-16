@@ -1,0 +1,190 @@
+{
+  "family": {
+    "arm": "G",
+    "events": [
+      {
+        "action": "ask",
+        "at": 14220,
+        "id": 2,
+        "key": [
+          2,
+          9
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 146,
+        "to": 4
+      },
+      {
+        "action": "yes",
+        "at": 14230,
+        "id": 4,
+        "key": [
+          2,
+          9
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 147,
+        "to": 2
+      },
+      {
+        "action": "start",
+        "at": 17120,
+        "id": 4,
+        "key": [
+          2,
+          9
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 176,
+        "to": 2
+      },
+      {
+        "action": "done",
+        "at": 17195,
+        "id": 2,
+        "key": [
+          2,
+          9
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 179,
+        "to": 4
+      },
+      {
+        "action": "thanks",
+        "at": 17205,
+        "id": 2,
+        "key": [
+          2,
+          9
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 180,
+        "to": 4
+      }
+    ],
+    "seed": 77202
+  },
+  "friends": {
+    "arm": "F",
+    "events": [
+      {
+        "action": "meeting",
+        "at": 38520,
+        "id": 5,
+        "n": 90,
+        "seq": 322,
+        "to": 2
+      }
+    ],
+    "seed": 77201
+  },
+  "later": {
+    "arm": "G",
+    "events": [
+      {
+        "action": "ask",
+        "at": 28620,
+        "id": 1,
+        "key": [
+          1,
+          19
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 244,
+        "to": 3
+      },
+      {
+        "action": "yes",
+        "at": 28630,
+        "id": 3,
+        "key": [
+          1,
+          19
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 245,
+        "to": 1
+      },
+      {
+        "action": "start",
+        "at": 30080,
+        "id": 3,
+        "key": [
+          1,
+          19
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 253,
+        "to": 1
+      },
+      {
+        "action": "done",
+        "at": 30155,
+        "id": 1,
+        "key": [
+          1,
+          19
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 256,
+        "to": 3
+      },
+      {
+        "action": "thanks",
+        "at": 30165,
+        "id": 1,
+        "key": [
+          1,
+          19
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 257,
+        "to": 3
+      }
+    ],
+    "seed": 77201
+  },
+  "refusal": {
+    "arm": "F",
+    "events": [
+      {
+        "action": "ask",
+        "at": 9900,
+        "id": 7,
+        "key": [
+          7,
+          6
+        ],
+        "mode": "fixed",
+        "reason": "none",
+        "seq": 114,
+        "to": 3
+      },
+      {
+        "action": "no",
+        "at": 9910,
+        "id": 3,
+        "key": [
+          7,
+          6
+        ],
+        "mode": "fixed",
+        "reason": "choice",
+        "seq": 116,
+        "to": 7
+      }
+    ],
+    "seed": 77201
+  }
+}

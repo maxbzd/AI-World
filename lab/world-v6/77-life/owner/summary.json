@@ -1,0 +1,654 @@
+{
+  "diagnostic_no_kin_pair": {
+    "metrics": {
+      "A": {
+        "accepted": 0,
+        "clear_met": 14,
+        "done": 0,
+        "met": 20
+      },
+      "B": {
+        "accepted": 0,
+        "clear_met": 8,
+        "done": 0,
+        "met": 12
+      },
+      "F": {
+        "accepted": 46,
+        "clear_met": 10,
+        "done": 46,
+        "met": 18
+      },
+      "G": {
+        "accepted": 80,
+        "clear_met": 12,
+        "done": 72,
+        "met": 22
+      },
+      "O": {
+        "accepted": 0,
+        "clear_met": 14,
+        "done": 0,
+        "met": 20
+      }
+    },
+    "seeds": [
+      77202,
+      77203,
+      77204
+    ]
+  },
+  "gates": {
+    "F": {
+      "help": true,
+      "hobby": true,
+      "meetings": false,
+      "promises": true,
+      "refusals": true,
+      "rest": true,
+      "solo": true
+    },
+    "G": {
+      "help": true,
+      "hobby": true,
+      "meetings": false,
+      "promises": true,
+      "refusals": true,
+      "rest": true,
+      "solo": true
+    }
+  },
+  "metrics": {
+    "A": {
+      "accepted": 0,
+      "chat": 0,
+      "chores": 1425,
+      "clear_met": 22,
+      "declined": 0,
+      "done": 0,
+      "events": 2687,
+      "expired": 0,
+      "future": 3,
+      "help_worlds": 0,
+      "helper": 0,
+      "hobby": 0,
+      "kin_pair": 0,
+      "later": 0,
+      "max_load": 225,
+      "met": 28,
+      "missed": 11,
+      "module_overlap": 0,
+      "module_shift": 0,
+      "native_meeting_overlap": 0,
+      "native_overlap": 31,
+      "open": 0,
+      "peak_jobs": 0,
+      "peak_week": 75,
+      "rest": 28165,
+      "shift_meeting": 6,
+      "solo7": 0,
+      "started": 0,
+      "stopped": 0,
+      "submitted": 0,
+      "thanked": 0,
+      "unfulfilled": 0,
+      "visits": 16,
+      "voluntary": 0
+    },
+    "B": {
+      "accepted": 0,
+      "chat": 0,
+      "chores": 7875,
+      "clear_met": 10,
+      "declined": 0,
+      "done": 0,
+      "events": 3461,
+      "expired": 0,
+      "future": 0,
+      "help_worlds": 0,
+      "helper": 0,
+      "hobby": 32850,
+      "kin_pair": 1,
+      "later": 0,
+      "max_load": 825,
+      "met": 15,
+      "missed": 12,
+      "module_overlap": 0,
+      "module_shift": 0,
+      "native_meeting_overlap": 1,
+      "native_overlap": 42,
+      "open": 0,
+      "own_chores": 73,
+      "own_practice": 365,
+      "own_walk": 394,
+      "peak_jobs": 0,
+      "peak_week": 150,
+      "rest": 59145,
+      "shift_meeting": 4,
+      "solo7": 4,
+      "started": 0,
+      "stopped": 0,
+      "submitted": 0,
+      "thanked": 0,
+      "unfulfilled": 0,
+      "visits": 26,
+      "voluntary": 0
+    },
+    "F": {
+      "accepted": 70,
+      "chat": 1500,
+      "chores": 11925,
+      "clear_met": 13,
+      "declined": 55,
+      "done": 70,
+      "events": 3854,
+      "expired": 0,
+      "future": 0,
+      "help_worlds": 4,
+      "helper": 5250,
+      "hobby": 30690,
+      "kin_pair": 1,
+      "later": 0,
+      "max_load": 825,
+      "met": 21,
+      "missed": 6,
+      "module_overlap": 0,
+      "module_shift": 0,
+      "native_meeting_overlap": 1,
+      "native_overlap": 42,
+      "open": 0,
+      "own_chores": 65,
+      "own_practice": 340,
+      "own_walk": 380,
+      "peak_jobs": 2,
+      "peak_week": 235,
+      "rest": 60690,
+      "shift_meeting": 8,
+      "solo7": 4,
+      "started": 70,
+      "stopped": 20,
+      "submitted": 125,
+      "thanked": 50,
+      "unfulfilled": 0,
+      "visits": 19,
+      "voluntary": 55
+    },
+    "G": {
+      "accepted": 108,
+      "cancel_covered": 1,
+      "cancel_expired": 13,
+      "cancel_ill": 2,
+      "chat": 2150,
+      "chores": 14550,
+      "clear_met": 12,
+      "declined": 74,
+      "done": 92,
+      "events": 4164,
+      "expired": 13,
+      "future": 0,
+      "help_worlds": 4,
+      "helper": 6900,
+      "hobby": 31410,
+      "kin_pair": 1,
+      "later": 50,
+      "max_load": 1090,
+      "met": 24,
+      "missed": 2,
+      "module_overlap": 0,
+      "module_shift": 0,
+      "native_meeting_overlap": 3,
+      "native_overlap": 25,
+      "open": 0,
+      "own_chores": 75,
+      "own_practice": 349,
+      "own_walk": 401,
+      "peak_jobs": 2,
+      "peak_week": 235,
+      "rest": 62275,
+      "shift_meeting": 9,
+      "solo7": 4,
+      "started": 92,
+      "stopped": 42,
+      "submitted": 182,
+      "thanked": 66,
+      "unfulfilled": 16,
+      "visits": 17,
+      "voluntary": 74
+    },
+    "O": {
+      "accepted": 0,
+      "chat": 0,
+      "chores": 1425,
+      "clear_met": 22,
+      "declined": 0,
+      "done": 0,
+      "events": 2687,
+      "expired": 0,
+      "future": 3,
+      "help_worlds": 0,
+      "helper": 0,
+      "hobby": 0,
+      "kin_pair": 0,
+      "later": 0,
+      "max_load": 225,
+      "met": 28,
+      "missed": 11,
+      "module_overlap": 0,
+      "module_shift": 0,
+      "native_meeting_overlap": 0,
+      "native_overlap": 31,
+      "open": 0,
+      "peak_jobs": 0,
+      "peak_week": 75,
+      "rest": 28165,
+      "shift_meeting": 6,
+      "solo7": 0,
+      "started": 0,
+      "stopped": 0,
+      "submitted": 0,
+      "thanked": 0,
+      "unfulfilled": 0,
+      "visits": 16,
+      "voluntary": 0
+    }
+  },
+  "n": 4,
+  "next_test": null,
+  "paired": {
+    "F-A": {
+      "clear_met": {
+        "delta": [
+          -5,
+          -2,
+          0,
+          -2
+        ],
+        "equal": 1,
+        "higher": 0,
+        "lower": 3
+      },
+      "done": {
+        "delta": [
+          24,
+          14,
+          14,
+          18
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      },
+      "hobby": {
+        "delta": [
+          7290,
+          7920,
+          8280,
+          7200
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      },
+      "max_load": {
+        "delta": [
+          640,
+          500,
+          600,
+          715
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      },
+      "met": {
+        "delta": [
+          -5,
+          -2,
+          0,
+          0
+        ],
+        "equal": 2,
+        "higher": 0,
+        "lower": 2
+      },
+      "rest": {
+        "delta": [
+          7450,
+          7175,
+          9290,
+          8610
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      },
+      "unfulfilled": {
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "equal": 4,
+        "higher": 0,
+        "lower": 0
+      }
+    },
+    "F-B": {
+      "clear_met": {
+        "delta": [
+          1,
+          -1,
+          5,
+          -2
+        ],
+        "equal": 0,
+        "higher": 2,
+        "lower": 2
+      },
+      "done": {
+        "delta": [
+          24,
+          14,
+          14,
+          18
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      },
+      "hobby": {
+        "delta": [
+          -1620,
+          180,
+          -1260,
+          540
+        ],
+        "equal": 0,
+        "higher": 2,
+        "lower": 2
+      },
+      "max_load": {
+        "delta": [
+          115,
+          125,
+          0,
+          415
+        ],
+        "equal": 1,
+        "higher": 3,
+        "lower": 0
+      },
+      "met": {
+        "delta": [
+          0,
+          0,
+          6,
+          0
+        ],
+        "equal": 3,
+        "higher": 1,
+        "lower": 0
+      },
+      "rest": {
+        "delta": [
+          -865,
+          1345,
+          -1465,
+          2530
+        ],
+        "equal": 0,
+        "higher": 2,
+        "lower": 2
+      },
+      "unfulfilled": {
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "equal": 4,
+        "higher": 0,
+        "lower": 0
+      }
+    },
+    "G-A": {
+      "clear_met": {
+        "delta": [
+          -8,
+          0,
+          0,
+          -2
+        ],
+        "equal": 2,
+        "higher": 0,
+        "lower": 2
+      },
+      "done": {
+        "delta": [
+          20,
+          17,
+          29,
+          26
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      },
+      "hobby": {
+        "delta": [
+          7740,
+          8280,
+          8190,
+          7200
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      },
+      "max_load": {
+        "delta": [
+          800,
+          675,
+          865,
+          820
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      },
+      "met": {
+        "delta": [
+          -6,
+          4,
+          -1,
+          -1
+        ],
+        "equal": 0,
+        "higher": 1,
+        "lower": 3
+      },
+      "rest": {
+        "delta": [
+          8220,
+          7980,
+          10345,
+          7565
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      },
+      "unfulfilled": {
+        "delta": [
+          8,
+          3,
+          2,
+          3
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      }
+    },
+    "G-B": {
+      "clear_met": {
+        "delta": [
+          -2,
+          1,
+          5,
+          -2
+        ],
+        "equal": 0,
+        "higher": 2,
+        "lower": 2
+      },
+      "done": {
+        "delta": [
+          20,
+          17,
+          29,
+          26
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      },
+      "hobby": {
+        "delta": [
+          -1170,
+          540,
+          -1350,
+          540
+        ],
+        "equal": 0,
+        "higher": 2,
+        "lower": 2
+      },
+      "max_load": {
+        "delta": [
+          275,
+          300,
+          265,
+          520
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      },
+      "met": {
+        "delta": [
+          -1,
+          6,
+          5,
+          -1
+        ],
+        "equal": 0,
+        "higher": 2,
+        "lower": 2
+      },
+      "rest": {
+        "delta": [
+          -95,
+          2150,
+          -410,
+          1485
+        ],
+        "equal": 0,
+        "higher": 2,
+        "lower": 2
+      },
+      "unfulfilled": {
+        "delta": [
+          8,
+          3,
+          2,
+          3
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      }
+    },
+    "G-F": {
+      "clear_met": {
+        "delta": [
+          -3,
+          2,
+          0,
+          0
+        ],
+        "equal": 2,
+        "higher": 1,
+        "lower": 1
+      },
+      "done": {
+        "delta": [
+          -4,
+          3,
+          15,
+          8
+        ],
+        "equal": 0,
+        "higher": 3,
+        "lower": 1
+      },
+      "hobby": {
+        "delta": [
+          450,
+          360,
+          -90,
+          0
+        ],
+        "equal": 1,
+        "higher": 2,
+        "lower": 1
+      },
+      "max_load": {
+        "delta": [
+          160,
+          175,
+          265,
+          105
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      },
+      "met": {
+        "delta": [
+          -1,
+          6,
+          -1,
+          -1
+        ],
+        "equal": 0,
+        "higher": 1,
+        "lower": 3
+      },
+      "rest": {
+        "delta": [
+          770,
+          805,
+          1055,
+          -1045
+        ],
+        "equal": 0,
+        "higher": 3,
+        "lower": 1
+      },
+      "unfulfilled": {
+        "delta": [
+          8,
+          3,
+          2,
+          3
+        ],
+        "equal": 0,
+        "higher": 4,
+        "lower": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "family": {
+    "arm": "F",
+    "events": [
+      {
+        "action": "ask",
+        "at": 9900,
+        "id": 2,
+        "key": [
+          2,
+          6
+        ],
+        "mode": "fixed",
+        "reason": "none",
+        "seq": 112,
+        "to": 4
+      },
+      {
+        "action": "yes",
+        "at": 9910,
+        "id": 4,
+        "key": [
+          2,
+          6
+        ],
+        "mode": "fixed",
+        "reason": "none",
+        "seq": 113,
+        "to": 2
+      },
+      {
+        "action": "start",
+        "at": 9920,
+        "id": 4,
+        "key": [
+          2,
+          6
+        ],
+        "mode": "fixed",
+        "reason": "none",
+        "seq": 114,
+        "to": 2
+      },
+      {
+        "action": "done",
+        "at": 9995,
+        "id": 2,
+        "key": [
+          2,
+          6
+        ],
+        "mode": "fixed",
+        "reason": "none",
+        "seq": 116,
+        "to": 4
+      },
+      {
+        "action": "thanks",
+        "at": 10005,
+        "id": 2,
+        "key": [
+          2,
+          6
+        ],
+        "mode": "fixed",
+        "reason": "none",
+        "seq": 117,
+        "to": 4
+      }
+    ],
+    "seed": 77101
+  },
+  "friends": {
+    "arm": "F",
+    "events": [
+      {
+        "action": "meeting",
+        "at": 32760,
+        "id": 1,
+        "n": 90,
+        "seq": 305,
+        "to": 3
+      }
+    ],
+    "seed": 77101
+  },
+  "later": {
+    "arm": "G",
+    "events": [
+      {
+        "action": "ask",
+        "at": 2700,
+        "id": 1,
+        "key": [
+          1,
+          1
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 64,
+        "to": 2
+      },
+      {
+        "action": "yes",
+        "at": 2710,
+        "id": 2,
+        "key": [
+          1,
+          1
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 65,
+        "to": 1
+      },
+      {
+        "action": "start",
+        "at": 5600,
+        "id": 2,
+        "key": [
+          1,
+          1
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 88,
+        "to": 1
+      },
+      {
+        "action": "done",
+        "at": 5675,
+        "id": 1,
+        "key": [
+          1,
+          1
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 93,
+        "to": 2
+      },
+      {
+        "action": "thanks",
+        "at": 5685,
+        "id": 1,
+        "key": [
+          1,
+          1
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 94,
+        "to": 2
+      }
+    ],
+    "seed": 77101
+  },
+  "quiet": {
+    "arm": "F",
+    "events": [
+      {
+        "action": "sleep",
+        "at": 91394,
+        "id": 7,
+        "n": 480,
+        "note": "slept 8h",
+        "own": false,
+        "seq": 693,
+        "subject": null,
+        "work": 480
+      },
+      {
+        "action": "message",
+        "at": 91874,
+        "id": 7,
+        "n": 4,
+        "note": "wrote to Ника: \"Ника, привет! Что у тебя интересного за неделю?\"",
+        "own": false,
+        "seq": 694,
+        "subject": null,
+        "work": 480
+      },
+      {
+        "action": "walk",
+        "at": 91878,
+        "id": 7,
+        "n": 60,
+        "note": "Прогуляться",
+        "own": false,
+        "seq": 695,
+        "subject": "",
+        "work": 480
+      },
+      {
+        "action": "ask",
+        "at": 93420,
+        "id": 7,
+        "key": [
+          7,
+          64
+        ],
+        "mode": "fixed",
+        "reason": "none",
+        "seq": 712,
+        "to": 5
+      },
+      {
+        "action": "practice",
+        "at": 93440,
+        "id": 7,
+        "n": 90,
+        "note": "Письмо · не получилось разобраться",
+        "own": true,
+        "seq": 716,
+        "subject": "writing",
+        "work": 480
+      },
+      {
+        "action": "done",
+        "at": 93515,
+        "id": 7,
+        "key": [
+          7,
+          64
+        ],
+        "mode": "fixed",
+        "reason": "none",
+        "seq": 717,
+        "to": 5
+      },
+      {
+        "action": "stop",
+        "at": 93525,
+        "id": 7,
+        "key": [
+          7,
+          64
+        ],
+        "mode": "fixed",
+        "reason": "occupied",
+        "seq": 718,
+        "to": 5
+      },
+      {
+        "action": "walk",
+        "at": 94880,
+        "id": 7,
+        "n": 60,
+        "note": "Прогуляться",
+        "own": true,
+        "seq": 725,
+        "subject": "",
+        "work": 480
+      },
+      {
+        "action": "practice",
+        "at": 97760,
+        "id": 7,
+        "n": 90,
+        "note": "Письмо · получилось применить на деле",
+        "own": true,
+        "seq": 745,
+        "subject": "writing",
+        "work": 0
+      },
+      {
+        "action": "no",
+        "at": 99190,
+        "id": 7,
+        "key": [
+          6,
+          68
+        ],
+        "mode": "fixed",
+        "reason": "choice",
+        "seq": 749,
+        "to": 6
+      }
+    ],
+    "id": 7,
+    "name": "Мира",
+    "seed": 77101,
+    "week": 63
+  },
+  "refusal": {
+    "arm": "F",
+    "events": [
+      {
+        "action": "ask",
+        "at": 7020,
+        "id": 4,
+        "key": [
+          4,
+          4
+        ],
+        "mode": "fixed",
+        "reason": "none",
+        "seq": 102,
+        "to": 6
+      },
+      {
+        "action": "no",
+        "at": 7030,
+        "id": 6,
+        "key": [
+          4,
+          4
+        ],
+        "mode": "fixed",
+        "reason": "choice",
+        "seq": 103,
+        "to": 4
+      }
+    ],
+    "seed": 77101
+  }
+}

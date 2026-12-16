@@ -23,6 +23,8 @@ use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::path::Path;
 
+pub mod after_work;
+
 const DISTRESS_COOLDOWN_DAYS: i64 = 60;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -31,6 +33,7 @@ enum TaskKind {
     Payday,
     Meeting,
     Reflect(WakeReason),
+    Evening,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -87,6 +90,9 @@ pub struct Sim {
     pub prefetch: usize,
     /// Soft request ceiling per open session. Zero means unlimited.
     pub decision_limit: u64,
+    /// Opt-in, per run. See after_work::Mode; saved obligations stay in the journal.
+    pub after_work: after_work::Mode,
+    evenings: after_work::Book,
     asked_ahead: BTreeSet<(ResidentId, SimTime)>,
 }
 
@@ -106,7 +112,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
-        Sim { decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        Sim { after_work: Default::default(), evenings: Default::default(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -163,6 +169,7 @@ impl Sim {
                     );
                 }
             }
+            sim.evenings.observe(t, &ev)?;
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
@@ -214,6 +221,7 @@ impl Sim {
     }
 
     fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
+        self.evenings.observe(t, &ev)?;
         self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
         if let Event::ActionResolved { id, actions, .. } = &ev {
@@ -282,6 +290,7 @@ impl Sim {
     /// Queues the resident's pending message wake-up (a property of the world state) once.
     fn sync_wake(&mut self, id: ResidentId) {
         if let Some(w) = self.world.residents.get(&id).and_then(|r| r.wake_at) {
+            let w = self.evenings.read_at(id, w);
             if self.queued.insert((id, w)) {
                 self.queue.push(Reverse(Task { at: w, kind: TaskKind::Reflect(WakeReason::Message), id }));
             }
@@ -484,6 +493,7 @@ impl Sim {
     }
 
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
+        self.begin_evenings(until)?;
         while let Some(Reverse(task)) = self.queue.peek().copied() {
             if task.at > until {
                 break;
@@ -491,6 +501,7 @@ impl Sim {
             self.queue.pop();
             self.world.now = task.at;
             match task.kind {
+                TaskKind::Evening => self.after_work_tick(until)?,
                 TaskKind::MonthStart => {
                     self.month_start(task.at)?;
                     self.queue.push(Reverse(Task { at: task.at.next_monthly(1, 0), ..task }));
@@ -880,7 +891,8 @@ impl Sim {
         // A message wake-up is moot if the resident was woken another way in the meantime.
         if reason == WakeReason::Message {
             self.queued.remove(&(id, t));
-            let due = self.world.residents.get(&id).and_then(|r| r.wake_at) == Some(t);
+            let due = self.world.residents.get(&id).and_then(|r| r.wake_at)
+                .map(|w| self.evenings.read_at(id, w)) == Some(t);
             if !due || self.world.first_unread_at(id).is_none() {
                 return Ok(());
             }
@@ -958,6 +970,7 @@ impl Sim {
                 let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
                 judge.resolve(&self.world, id, intent, planned, clock, &context)?
             };
+            self.evenings.protect_guests(id, clock, &mut actions);
             if let (Some(c),Some(a))=(&player,actions.first_mut()){
                 let entry=crate::life::Entry{at:t,activity:c.activity.clone(),subject:c.subject.clone(),note:a.note.clone(),minutes:a.minutes,change:a.effects.iter().find_map(|(_,d)|match d{
                     Delta::Life{record}=>match record.as_ref(){crate::life::Change::Session{entry,..}=>Some(entry.change),_=>None},_=>None
@@ -978,6 +991,8 @@ impl Sim {
         if allow_routine && clock < t.plus_days(1) {
             let me = &self.world.residents[&id];
             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
+                self.evenings.protect_guests(id, clock, std::slice::from_mut(&mut action));
+                if !action.ok { return Ok(()); }
                 let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
                 self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
                 self.stats.actions_ok += 1;
@@ -1085,13 +1100,15 @@ impl Sim {
     /// A resident does something now, as if they had decided it: judged by the same rules, recorded as an action.
     /// Used by tests and by tools that act for a person.
     pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
+        if self.evenings.read_at(id, t) != t { bail!("Вечер уже занят"); }
         self.world.price_level = self.pack.inflation_at(t);
         let view = self.full_view(id, t);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
-        let actions = {
+        let mut actions = {
             let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
             judge.resolve(&self.world, id, intent, &prims, t, &context)?
         };
+        self.evenings.protect_guests(id, t, &mut actions);
         self.store.begin()?;
         self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
         self.store.commit()?;
