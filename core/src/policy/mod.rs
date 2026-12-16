@@ -142,12 +142,20 @@ pub struct Entry {
     pub origin: Option<Target>,
 }
 
+/// Only Policy constructs a lookup, after checking the active snapshot.
+/// A UI receives a Card or Opened instead, never the underlying Entry.
+#[non_exhaustive]
+pub struct Lookup<'a> {
+    pub viewer: Viewer,
+    pub target: &'a Target,
+}
+
 pub trait Source {
     /// Must return None on disabled, incomplete, or stale saves. Must change
     /// revision on every change to the grant, its basis or the material.
     fn head(&self) -> Option<Head<'_>>;
     /// Use the host session and the exact ID. Not an unfiltered journal row.
-    fn resolve(&self, viewer: Viewer, target: &Target) -> Option<Entry>;
+    fn resolve(&self, lookup: Lookup<'_>) -> Option<Entry>;
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -212,7 +220,10 @@ impl<'a> Policy<'a> {
             if !key.valid(head) || !seen.insert(key.clone()) {
                 return None;
             }
-            let item = source.resolve(self.viewer, &key)?;
+            let item = source.resolve(Lookup {
+                viewer: self.viewer,
+                target: &key,
+            })?;
             if !item.target.valid(head)
                 || !key.matches(&item.target)
                 || !(0..=head.at_minute).contains(&item.created_minute)
@@ -231,6 +242,9 @@ impl<'a> Policy<'a> {
                 // not the right to read private material *of* that account.
                 Action::Edit if depth == 0 => acting && r.edit,
                 Action::Publish if depth == 0 => acting && r.publish,
+                // Publishing an embedded reference must not expand its
+                // audience; a protected pointer uses Forward instead.
+                Action::Publish => r.readable && r.public_reference,
                 _ => r.readable,
             };
             if !allowed {

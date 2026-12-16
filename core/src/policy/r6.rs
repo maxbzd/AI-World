@@ -27,7 +27,8 @@ impl Source for Archive<'_> {
                 at_minute,
             })
     }
-    fn resolve(&self, viewer: Viewer, target: &Target) -> Option<Entry> {
+    fn resolve(&self, lookup: Lookup<'_>) -> Option<Entry> {
+        let (viewer, target) = (lookup.viewer, lookup.target);
         if target.kind != Kind::Post
             || target.world_id != self.world_id
             || target.app_id != Some(HISTORY)
