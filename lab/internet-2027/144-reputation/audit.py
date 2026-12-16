@@ -39,6 +39,23 @@ def order(row):
     require(b["received"]==int(not cancelled), "quantity")
     money = [x for x,v in idx.items() if v[1]=="payment"]
     require(money==([p,b["refund_seq"]] if credit else [p]), "charge count")
+    history = b["history"]
+    require([x["seq"] for x in history] == [n for n,v in idx.items() if v[1]=="returns"], "missing stages")
+    require(history[0]["role"]=="buyer" and history[1]["role"]=="seller", "wrong roles")
+    last = handover
+    for step in history:
+        seq = step["seq"]
+        t, kind, data = idx[seq]
+        refs = step["source_refs"]
+        require(seq > last and t == step["at_minute"] and t >= idx[last][0], "return chronology")
+        require(refs == data["source_refs"] and step["stage"] == data["stage"] and
+                refs[:3] == [q,p,handover] and (last==handover or refs[3:4]==[last]), "return sources")
+        last = seq
+    if credit:
+        require(history[-1]["stage"]=={"paid":{"refund_seq":b["refund_seq"],
+                "transaction_id":p,"total_minor":credit}}, "dispute without matching credit")
+    else:
+        require(history[-1]["stage"]=="replaced" and b["refund_seq"] is None, "replacement")
     after = b["before"].copy()
     for i, seq in enumerate(money):
         tx = idx[seq][2]
@@ -53,6 +70,8 @@ def order(row):
             require(handover<seq and vector==[credit,-credit+fee,-fee]
                     and tx["status"]==("refunded" if cancelled else "partially_refunded"), "refund")
         after = [x+y for x,y in zip(after,vector,strict=True)]
+        if not i:
+            require(after==b["paid"], "initial payment balances")
     require(after==a["cash_after_review"]==b["after"], "balances")
     require(a["observations"]==int(not cancelled), "duplicate or ghost review")
     if cancelled:
@@ -60,8 +79,12 @@ def order(row):
     else:
         require(a["credit"]==("partial" if credit else "none") and (a["before"],a["after"])==(2,4), "credit or rating")
         require(len(a["links"])==3, "incorrect thread")
+        require(a["links"][0][0]<history[0]["seq"] and a["links"][1][0]>last, "review vs return sequence")
         prev=None
+        last_minute=idx[handover][0]
         for seq,minute,links in a["links"]:
+            require(minute>=last_minute, "review time reversal")
+            last_minute=minute
             require(seq not in idx and seq>(prev or handover) and minute>=idx[handover][0], "invalid chronology")
             require(links==[q,p,handover]+([prev] if prev else []), "source references")
             prev=seq
@@ -82,7 +105,12 @@ def direct(row):
     require((noise["all_messages_positive"],noise["all_messages"],noise["confirmed"]["positive"],noise["confirmed"]["buyers"])==(4,9,4,5), "noise")
     require(cli["accepted"]["reason"]=="applied" and cli["retry"]["reason"]=="replayed" and
             cli["retry"]["event_refs"]==cli["accepted"]["event_refs"]==[cli["revision"]], "lost response")
-    a,b=cli["future"].values()
+    require(all(x["accepted"] and x["amount_minor"]==0 and x["cost_minutes"]==0
+                for x in (cli["accepted"],cli["retry"])), "implicit charge")
+    require(cli["sale"]["seller"]==case["seller"] and cli["sale"]["product"]==case["product"] and
+            cli["sale"]["purchase"]==case["purchase"] and cli["after_week"]["buyers"]==1 and
+            cli["after_week"]["mean_stars"]==5, "operator case")
+    a,b=cli["future"]["original"],cli["future"]["edited"]
     require(a["events"]==b["events"]>0 and a["sha256"]==b["sha256"] and a["meetings"]==b["meetings"],"changed future")
     return seed
 
@@ -93,7 +121,9 @@ def mutations(one):
         ("REVIEW144",["links",0,2,0],1), ("REVIEW144",["links",2,2,3],0),
         ("REVIEW144",["links",2,0],1), ("REVIEW144",["observations"],2),
         ("REVIEW144",["credit"],"none"), ("CASE145",["world_id"],"other"),
-        ("CASE145",["after",1],0), ("CASE145",["received"],0), ("CASE145",["refund_seq"],0),
+        ("CASE145",["paid",2],0), ("CASE145",["history",0,"role"],"seller"),
+        ("CASE145",["history",1,"at_minute"],-1), ("CASE145",["history",1,"source_refs",0],0),
+        ("REVIEW144",["links",2,1],0), ("CASE145",["after",1],0), ("CASE145",["received"],0), ("CASE145",["refund_seq"],0),
     ]:
         row=copy.deepcopy(one)
         p=row[field]
@@ -115,13 +145,18 @@ def main(root):
         group=read(root/(name+".jsonl"))
         require([direct(r) for r in group]==seeds,"incomplete direct set")
         sample+=group
+    initial = read(Path(__file__).with_name("preflight.jsonl"))
+    require([x["seed"] for x in initial] == PILOT, "initial controls")
+    for old, row in zip(initial, sample[:len(PILOT)], strict=True):
+        require(all(old[k]==row["base"][k] for k in
+                    ("sha256","events","buy","sold","reviews","meetings")), "changed baseline")
     combined=read(root/"joint.jsonl")
     expected=[(s,m) for s in PILOT+PILOT+HOLDOUT for m in MODES]
     require([order(row) for row in combined]==expected,"missing joint cases")
     for a,b in zip(combined[:16],combined[16:32],strict=True):
         require(a["REVIEW144"]==b["REVIEW144"] and a["CASE145"]["trace"]==b["CASE145"]["trace"],"integration repeat")
     m=mutations(combined[1])
-    require(m==9,"missing mutants")
+    require(m==14,"missing mutants")
     print(json.dumps(dict(
         paired=len(sample),events=sum(x["off"]["events"] for x in sample),
         buy=sum(x["off"]["buy"] for x in sample),attributed=sum(x["off"]["sold"] for x in sample),
