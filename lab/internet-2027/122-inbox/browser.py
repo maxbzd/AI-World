@@ -26,11 +26,12 @@ def drive(browser, base, seed, width, photos):
             page.screenshot(path=str(photos/f'{seed}-{width}-{label}.jpg'),quality=80)
     try:
         page.goto(base+'/#/social')
-        page.locator('[data-nav=inbox]').wait_for(state='attached')
-        if width>=768 and page.locator('[data-nav=inbox]').is_visible():
-            page.locator('[data-nav=inbox]').click()
-        else:
-            page.goto(base+'/#/inbox')
+        page.locator('#play-open').press('Enter')
+        inbox=page.get_by_role('link',name='Входящие',exact=True)
+        inbox.wait_for()
+        assert inbox.get_attribute('data-nav')=='inbox'
+        inbox.press('Enter')
+        page.locator('#play-menu').wait_for(state='hidden')
         ctl('on').wait_for()
         ctl('on').press('Enter')
         ctl('show').wait_for()
@@ -60,7 +61,10 @@ def drive(browser, base, seed, width, photos):
         while not page.locator('.ib details').count() and ctl('more').count():
             ctl('more').click()
             ctl('open').wait_for()
-        if page.locator('.ib details').count():
+        older_checked=bool(page.locator('.ib details').count())
+        if seed in (12201,12217):
+            assert older_checked
+        if older_checked:
             first=page.locator('.ib details').first
             first.locator('summary').click()
             older=first.locator('button').last
@@ -132,7 +136,7 @@ def drive(browser, base, seed, width, photos):
         assert live()['world_id']==other['id']
         assert not errors,errors
         print(json.dumps(dict(width=width,seed=seed,world=world['id'],copy=other['id'],
-             source=ref,loading=True,stale_denied=True,errors=len(errors),digest=w['digest'])),flush=True)
+             source=ref,menu=True,older=older_checked,loading=True,stale_denied=True,errors=len(errors),digest=w['digest'])),flush=True)
     except Exception:
         print(page.url,page.locator('body').inner_text()[:550],errors,file=sys.stderr)
         raise
