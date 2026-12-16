@@ -105,7 +105,7 @@ impl Sim {
         let (last, minute) = snapshot(&tx)?;
         let refuse = |reason| Ok(Outcome::rejected(reason, last));
         let now = self.world.now;
-        if last != rev || minute != now.0 {
+        if last != rev || minute != now.0 || now < book.last_at {
             return refuse(Reason::Stale);
         }
         if self.store.meta_get("studio")?.as_deref() == Some("pending") {
@@ -163,7 +163,8 @@ impl Sim {
         );
         let c = self.store.address_connection()?;
         ensure!(
-            snapshot(c)? == (self.world.journal_revision, self.world.now.0),
+            snapshot(c)? == (self.world.journal_revision, self.world.now.0)
+                && self.world.now >= self.world.addresses.last_at,
             "stale addresses"
         );
         Ok(query(&Directory {

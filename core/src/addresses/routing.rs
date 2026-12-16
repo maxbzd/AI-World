@@ -192,6 +192,23 @@ impl Directory<'_> {
         if source.as_ref().is_some_and(|p| !public(p)) {
             return Resolution::Unavailable;
         }
+        // A typed root may also be a permanent #92 name. Never fall back
+        // from a missing page or a stale redirect into somebody else's lease.
+        if address.route.is_empty()
+            && !self.world.addresses.occupied(&address.host, at)
+            && let Some((hop, page)) = resources::permanent(self.world, self.scope, &address.host)
+            && public(&page)
+        {
+            return Resolution::Open {
+                link: Link {
+                    world_id: self.scope.into(),
+                    address: address.canonical(),
+                    hops: vec![hop],
+                    destination: page,
+                    source,
+                },
+            };
+        }
         let mut seen = BTreeSet::new();
         let mut hops = Vec::new();
         let mut cursor = &address;
@@ -239,14 +256,7 @@ impl Directory<'_> {
             return Resolution::Unavailable;
         }
         match self.lookup(&saved.address, saved.source.clone()) {
-            current @ Resolution::Open { .. }
-                if current
-                    == (Resolution::Open {
-                        link: saved.clone(),
-                    }) =>
-            {
-                current
-            }
+            Resolution::Open { link } if &link == saved => Resolution::Open { link },
             _ => Resolution::Archived,
         }
     }

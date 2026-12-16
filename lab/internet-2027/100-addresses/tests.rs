@@ -331,3 +331,49 @@ fn fees_are_explicit_and_cannot_overdraw() -> Result<()> {
     assert_eq!(lookup(&s, S, H)?, Resolution::Missing);
     Ok(())
 }
+
+#[test]
+fn no_backdated_lease_after_a_later_confirmed_command() -> Result<()> {
+    let (tmp, mut s, a, _) = setup()?;
+    s.run_until(s.world.now.plus_days(1))?;
+    apply(&mut s, S, a, H, register(1), Applied)?;
+    apply(
+        &mut s,
+        S,
+        a,
+        H,
+        Renew {
+            days: 1,
+            amount_minor: 100,
+        },
+        Applied,
+    )?;
+    let seq = s.world.journal_revision;
+    drop(s);
+    let c = Connection::open(tmp.file())?;
+    assert_eq!(c.execute("UPDATE events SET t=10, payload=json_set(payload,'$.record.request.expected_minute',10) WHERE seq=?1",[seq])?,1);
+    assert!(open(&tmp.file()).is_err(), "accepted backdated renewal");
+    Ok(())
+}
+
+#[test]
+fn a_fork_cannot_consume_an_original_offer() -> Result<()> {
+    let (tmp, mut s, a, b) = setup()?;
+    apply(&mut s, S, a, H, register(1), Applied)?;
+    let offer = apply(&mut s, S, a, H, Offer { recipient: b }, Applied)?;
+    let other = tmp.0.join("fork.db");
+    s.fork(&other, Some(888))?;
+    let mut fork = open(&other)?;
+    let before = fork.world.digest();
+    apply(
+        &mut fork,
+        "fork",
+        b,
+        H,
+        Accept { offer_seq: offer },
+        Unavailable,
+    )?;
+    assert!(lookup(&fork, "fork", H).is_err());
+    assert_eq!(before, fork.world.digest());
+    Ok(())
+}

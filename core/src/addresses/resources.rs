@@ -14,3 +14,9 @@ pub(super) fn published(
 ) -> bool {
     false
 }
+
+/// No permanent registrar is present on this base. Only the adapter for
+/// #92 can supply a verified permanent root and its site version.
+pub(super) fn permanent(_world: &World, _scope: &str, _host: &str) -> Option<(Hop, ObjectRef)> {
+    None
+}

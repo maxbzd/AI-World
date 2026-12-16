@@ -134,6 +134,7 @@ struct Lease {
 #[derive(Clone, Debug, Default, Serialize)]
 pub(crate) struct Book {
     scope: Option<String>,
+    last_at: SimTime,
     leases: BTreeMap<String, Lease>,
     requests: BTreeMap<String, i64>,
 }
@@ -179,7 +180,9 @@ impl Record {
             || !token(&r.request_id, true)
             || !(1..JSON_MAX as i64).contains(&r.expected_revision)
             || book.requests.contains_key(&r.request_id)
-            || at.0 < 0
+            // Only committed address commands are monotone; scheduled R6 steps need not be.
+            || at < book.last_at
+            || at > SimTime::from_ymd(9999, 12, 31)
         {
             return Err(Invalid);
         }
@@ -325,12 +328,11 @@ impl Record {
         // Both saved replay and command validation check the exact same plan.
         let Ok(p) = self.plan(w, at) else { return };
         let r = &self.request;
-        if p.fee > 0 {
-            if let Some(payer) = w.residents.get_mut(&r.actor) {
-                payer.cash_minor -= p.fee;
-            }
+        if let Some(payer) = w.residents.get_mut(&r.actor) {
+            payer.cash_minor -= p.fee;
         }
         let book = &mut w.addresses;
+        book.last_at = at;
         book.scope.get_or_insert_with(|| r.world_id.clone());
         if let Some(old) = p.from {
             book.leases.remove(&old);
