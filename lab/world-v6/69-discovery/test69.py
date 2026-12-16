@@ -82,6 +82,20 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit.followup([dict(firm=1)], dict(choices=[], new_events=2), [])
 
+    def test_mock_portrait_cache_is_not_an_external_call(self):
+        audit.validate_cache([("character","mock-v1",13)])
+        for records in [[], [("character","mock-v1",12)], [("character","other",13)],
+                        [("character","mock-v1",13), ("reflect","other",1)]]:
+            with self.assertRaises(ValueError):
+                audit.validate_cache(records)
+
+    def test_birth_skill_can_be_omitted_but_not_overridden(self):
+        p = {"portrait":{"mind":{"intelligence":80}}}
+        self.assertEqual(audit.portrait_skill(12,p), 48)
+        self.assertEqual(audit.portrait_skill(55,{**p,"initial_skill":None}), 55)
+        with self.assertRaises(ValueError):
+            audit.portrait_skill(12,{**p,"initial_skill":90})
+
     def test_independence(self):
         doc = dict(registered=4, workshop=12, reviews=[[6,3,"supports"],[8,4,"supports"]],
                    status="confirmed")

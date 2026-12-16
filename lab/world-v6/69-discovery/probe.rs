@@ -531,7 +531,7 @@ fn run(db: &Path, pack: Pack, menu: &Value, arm: char, seats: [i8; 6]) -> (Value
         for who in buyers {
             let row = &menu["people"][(who - 7) as usize];
             let options = row["eligible"].as_array().unwrap();
-            let refused = FIRMS.find(|&firm| {
+            let refused = FIRMS.clone().find(|&firm| {
                 s.world.pilots.get(firm).is_some()
                     && (options.is_empty()
                         || arm == 'R'
@@ -574,7 +574,7 @@ fn run(db: &Path, pack: Pack, menu: &Value, arm: char, seats: [i8; 6]) -> (Value
         assert!(planned.is_empty());
         for who in BUYERS {
             let goal = &s.world.initiatives.items[&(who - 6)].card.field;
-            if let Some(firm) = FIRMS.find(|firm| {
+            if let Some(firm) = FIRMS.clone().find(|firm| {
                 let c = &s.world.initiatives.items[&(firm + 6)].card;
                 c.stage == Stage::Published && &c.field == goal
             }) {

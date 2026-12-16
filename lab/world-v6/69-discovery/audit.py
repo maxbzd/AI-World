@@ -12,9 +12,14 @@ def check(condition, message):
         raise ValueError(message)
 
 
+def validate_cache(records):
+    # Brain::create_character always journals portraits, even for non-cacheable MockMind.
+    check(list(records) == [("character", "mock-v1", 13)], "unexpected model/call provenance")
+
+
 def read(db):
     with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as con:
-        check(con.execute("select count(*) from llm_calls").fetchone() == (0,), "provider calls")
+        validate_cache(con.execute("select kind, model, count(*) from llm_calls group by kind, model"))
         rows = con.execute("select seq,t,payload from events order by seq").fetchall()
         check([x[0] for x in rows] == list(range(1, len(rows)+1)), "sequence gap")
         return rows
@@ -54,6 +59,12 @@ def parse(row):
     return seq, at, who, e["type"], [], 0
 
 
+def portrait_skill(base, payload):
+    # Optional initial_skill is normally absent, not a JSON null.
+    check(payload.get("initial_skill") is None, "unexpected initial skill")
+    return max(base, .6 * payload["portrait"]["mind"]["intelligence"])
+
+
 def request_check(method, titles):
     check(all(title.casefold() not in method.casefold() for title in titles),
           "answer already present in original request")
@@ -73,8 +84,7 @@ def paper_history(menu, rows):
             base[who] = birth["skill"]
         elif op == "portrait":
             portrait = json.loads(row[2])
-            check(portrait["initial_skill"] is None, "unexpected initial skill")
-            base[who] = max(base[who], 0.6 * portrait["portrait"]["mind"]["intelligence"])
+            base[who] = portrait_skill(base[who], portrait)
         elif op in {"work", "propose", "publish"}:
             record = one(deltas(fx, who, "initiative"))["record"]["Save"]
             card = record["card"]
