@@ -107,6 +107,7 @@ function list(editing, after=0) {
     const row = el('div',null,'row');
     if (editing) {
       row.append(button('Создать страницу', () => editor(null), 'primary'),
+        button('Запись в WordPress', () => editor(null,'',true)),
         button('К публикациям', () => list(false)));
     } else if (positive(actor)) {
       row.append(button('Редактор · режим Бога за №' + actor, () => list(true),'primary'));
@@ -123,11 +124,29 @@ function list(editing, after=0) {
       tile.append(el('small','№' + card.owner_id + ' · ' + label),
         el('h2',card.title), el('p', 'Сайт ' + card.site_id + ' · ' + card.route),
         editing ? button('Править', () => editor(card.page_id)) : anchor('Открыть', link(card,card.version)));
+      if (!editing && card.route === '/diary') {
+        tile.append(button('Дневник WordPress · №' + card.owner_id, () => diary(card.owner_id)));
+      }
       shelf.append(tile);
     }
     stage.append(shelf);
     if (view.data.length === 32) stage.append(button('Ещё страницы', () => list(editing,view.data.at(-1).page_id)));
     if (after) stage.append(button('В начало', () => list(editing)));
+  });
+}
+
+function diary(owner) {
+  load({diary_owner:owner}, false, view => {
+    stage.append(button('← Все сайты', () => list(false)),
+      el('h1', 'WordPress · дневник №' + owner), el('p', 'Свежие публикации выше. Внутри AI World.'));
+    const shelf = el('div',null,'shelf');
+    for (const entry of view.data) {
+      const tile = el('section',null,'tile');
+      tile.append(el('small','Версия ' + entry.version), anchor(entry.title,link(entry,entry.version)));
+      shelf.append(tile);
+    }
+    if (!shelf.childElementCount) shelf.append(el('p','Нет открытых записей.'));
+    stage.append(shelf);
   });
 }
 
@@ -163,12 +182,12 @@ function confirm(action, run) {
   dialog.showModal();
 }
 
-function editor(id, note='') {
+function editor(id, note='', diaryEntry=false) {
   load(id ? {page_id:id} : {},true,view => {
     const info = id ? view.data : null;
     if (id && !info) return failure(Error('Страница закрыта или права изменились.'));
     const owner = info?.owner_id || actor;
-    const edits = {route:info?.route || '/start'};
+    const edits = {route:info?.route || (diaryEntry ? '/diary' : '/start')};
     const content = info ? structuredClone(info.content) : {title:'',blocks:[block('text',view.minute,owner)]};
     const panel = el('div',null,'panel'), form = el('form'), fields = el('div');
     const aside = el('aside'), controls = el('div',null,'row');
@@ -242,7 +261,11 @@ function editor(id, note='') {
     }
     function changed() { dirty = true; refresh(); }
     function renderBlocks(focus) {
-      fields.replaceChildren(...content.blocks.map((_,i) => blockEditor(content,i,changed,renderBlocks)));
+      if (diaryEntry) {
+        fields.replaceChildren(field(content.blocks[0], 'text', changed, 'Запись для дневника'));
+      } else {
+        fields.replaceChildren(...content.blocks.map((_,i) => blockEditor(content,i,changed,renderBlocks)));
+      }
       if (focus != null) {
         changed();
         (fields.children[focus]?.querySelector('input,textarea,select,button') || kind).focus();
@@ -251,8 +274,9 @@ function editor(id, note='') {
     const top = el('div',null,'row');
     top.append(button('← К списку', () => dirty || retry ? confirm({},()=>list(true)) : list(true)),
       el('small','Режим Бога за №' + actor + ' · правка · только в игре'));
-    stage.append(top,el('h1',id ? 'Страница · ' + info.route : 'Новая страница'),panel);
-    if (!id) form.append(field(edits,'route',changed));
+    const title = diaryEntry ? 'Запись в WordPress' : 'Новая страница';
+    stage.append(top,el('h1',id ? 'Страница · ' + info.route : title),panel);
+    if (!id && !diaryEntry) form.append(field(edits,'route',changed));
     form.append(field(content,'title',changed,'Заголовок страницы'),fields);
     const kind = el('select');
     kind.setAttribute('aria-label','Вид блока');
@@ -262,7 +286,8 @@ function editor(id, note='') {
       content.blocks.push(block(kind.value,view.minute,owner));
       renderBlocks(content.blocks.length-1);
     }));
-    form.append(controls,status,save,tools);
+    if (!diaryEntry) form.append(controls);
+    form.append(status,save,tools);
     form.onsubmit=e=>{
       e.preventDefault();
       if (save.disabled) return;

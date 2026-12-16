@@ -75,7 +75,7 @@ export function preview(content, head) {
 const constraints = {
   title: ['Название', 100], description: ['Описание работы', 1000],
   text: ['Текст', 2000], amount_minor: ['Цена в копейках', 1, 9999999999],
-  start_minute: ['Начало, мин. от 01.01.2019', 0, 4197589920],
+  start_minute: ['Начало по календарю игры', 0, 4197589920],
   duration_minutes: ['Длительность, мин.', 1, 1440], alt: ['Описание фотографии', 140],
   route: ['Путь · / и 1–48 символов a–z, 0–9, - или _', 49]
 };
@@ -83,7 +83,13 @@ export function field(src, key, notify, custom) {
   const [title, min, max] = constraints[key];
   const large = key === 'text' || key === 'description';
   const input = el(large ? 'textarea' : 'input');
-  if (max) {
+  const calendar = key === 'start_minute';
+  const epoch = Date.UTC(2019,0,1);
+  if (calendar) {
+    input.type = 'datetime-local';
+    input.min = '2019-01-01T00:00';
+    input.max = '9999-12-30T23:59';
+  } else if (max) {
     input.type = 'number';
     input.min = min;
     input.max = max;
@@ -92,9 +98,11 @@ export function field(src, key, notify, custom) {
   if (key === 'route') input.pattern = '/[a-z0-9_\\-]{1,48}';
   input.required = true;
   input.name = key;
-  input.value = src[key];
+  input.value = calendar ? (Number.isSafeInteger(src[key]) ?
+    new Date(epoch + src[key]*60000).toISOString().slice(0,16) : '') : src[key];
   input.oninput = () => {
-    src[key] = max ? input.valueAsNumber : input.value;
+    src[key] = calendar ? (input.valueAsNumber-epoch)/60000 :
+      max ? input.valueAsNumber : input.value;
     input.setCustomValidity(!max && !src[key].trim() ? 'Введите текст' : '');
     notify();
   };

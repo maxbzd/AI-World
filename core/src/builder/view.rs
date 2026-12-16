@@ -109,6 +109,25 @@ impl Directory<'_> {
             .take(32)
             .collect()
     }
+    /// Chronological diary: one latest public card for each entry. Use
+    /// publication order, not creation order or the time of a private edit.
+    pub fn diary(&self, owner: u32) -> Vec<Card> {
+        let mut entries: Vec<_> = self
+            .w
+            .builder
+            .pages
+            .iter()
+            .filter(|(_, page)| page.owner_id == owner && page.route == "/diary")
+            .filter_map(|(id, page)| {
+                let card = self.current(*id, page, false)?;
+                Some((page.editions.last()?.published_seq, card))
+            })
+            .collect();
+        // At most MAX_PAGES per author; no bodies or editor lists.
+        entries.sort_by_key(|(seq, _)| std::cmp::Reverse(*seq));
+        entries.into_iter().map(|(_, card)| card).collect()
+    }
+
     pub fn workspace(&self, id: u64) -> Option<Workspace> {
         let p = self.w.builder.pages.get(&id)?;
         let page = self.current(id, p, true)?;

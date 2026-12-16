@@ -100,7 +100,7 @@ def journey(browser, base, width, seed, shots, sample):
         add(p,"photo").locator("select").select_option("berlin")
         b=add(p,"schedule")
         b.locator("[name=title]").fill("Камерный сет")
-        b.locator("[name=start_minute]").fill("2600")
+        b.locator("[name=start_minute]").fill("2019-01-02T19:20")
     assert title in p.locator("aside").inner_text()
     await_ms=round((time.perf_counter()-start_time)*1000)
     assert digest()==start

@@ -39,6 +39,7 @@ fn result(v: Value) -> Response {
 pub(super) struct View {
     world_id: String,
     after: Option<u64>,
+    diary_owner: Option<u32>,
     site_id: Option<u64>,
     page_id: Option<u64>,
     version: Option<u64>,
@@ -46,7 +47,8 @@ pub(super) struct View {
 
 async fn render(s: AppState, v: View, actor: Option<u32>) -> Result<Response, ApiError> {
     host(&s, &v.world_id)?;
-    if v.page_id.is_some() && v.after.is_some()
+    if v.diary_owner.is_some() && (actor.is_some() || v.page_id.is_some() || v.after.is_some())
+        || v.page_id.is_some() && v.after.is_some()
         || actor.is_some() && (v.site_id.is_some() || v.version.is_some())
         || actor.is_none()
             && (v.page_id.is_some() != v.site_id.is_some()
@@ -54,16 +56,32 @@ async fn render(s: AppState, v: View, actor: Option<u32>) -> Result<Response, Ap
     {
         return Err(ApiError(StatusCode::BAD_REQUEST, "Проверьте ссылку".into()));
     }
-    let value=s.query(Box::new(move |sim|{
-        sim.read_builder(Access::Enabled{world_id:&v.world_id,actor},|dir|{
-            let data=match (actor,v.page_id){
-                (_,None)=>json!(dir.list(v.after.unwrap_or(0),actor.is_some())),
-                (Some(_),Some(id))=>json!(dir.workspace(id)),
-                (None,Some(page_id))=>json!(dir.open(&PageRef{world_id:v.world_id.clone(),site_id:v.site_id.unwrap(),page_id,version:v.version})),
+    let value = s
+        .query(Box::new(move |sim| {
+            let scope = Access::Enabled {
+                world_id: &v.world_id,
+                actor,
             };
-            json!({"world_id":v.world_id,"revision":dir.revision(),"minute":dir.minute(),"data":data})
-        }).map_err(|_|(StatusCode::CONFLICT,"Мир или доступ изменились".into()))
-    })).await?;
+            sim.read_builder(scope, |dir| {
+                let data = match (actor, v.page_id, v.diary_owner) {
+                    (_, _, Some(owner)) => json!(dir.diary(owner)),
+                    (_, None, _) => json!(dir.list(v.after.unwrap_or(0), actor.is_some())),
+                    (Some(_), Some(id), _) => json!(dir.workspace(id)),
+                    (None, Some(page_id), _) => json!(dir.open(&PageRef {
+                        world_id: v.world_id.clone(),
+                        site_id: v.site_id.expect("validated site"),
+                        page_id,
+                        version: v.version,
+                    })),
+                };
+                json!({
+                    "world_id": v.world_id, "revision": dir.revision(),
+                    "minute": dir.minute(), "data": data
+                })
+            })
+            .map_err(|_| (StatusCode::CONFLICT, "Мир или доступ изменились".into()))
+        }))
+        .await?;
     Ok(result(value))
 }
 pub(super) async fn read(

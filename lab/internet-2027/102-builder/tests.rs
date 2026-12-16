@@ -295,3 +295,85 @@ fn withdrawal_does_not_resurrect_old_links_after_republication() -> Result<()> {
     assert_eq!(open_page(&s, &key(S, id, 2))?.content, initial(a)[2]);
     Ok(())
 }
+#[test]
+fn diary_orders_public_editions_not_private_updates_or_site_ids() -> Result<()> {
+    let (_db, mut s, people) = fresh()?;
+    let a = people[0];
+    let entry = |content| Action::Create {
+        site_id: None,
+        route: "/diary".into(),
+        content,
+    };
+    let first = perform(&mut s, S, a, None, entry(initial(a).remove(0)))?;
+    let second = perform(&mut s, S, a, None, entry(initial(a).remove(1)))?;
+    let wix = perform(&mut s, S, a, None, create(initial(a).remove(2)))?;
+    for id in [second, first, wix] {
+        perform(&mut s, S, a, Some(id), Action::Publish)?;
+    }
+    perform(
+        &mut s,
+        S,
+        a,
+        Some(second),
+        Action::Save {
+            content: initial(a).remove(2),
+        },
+    )?;
+    let cards = s.read_builder(access(S, None), |d| d.diary(a))?;
+    assert_eq!(
+        cards.iter().map(|c| c.key.page_id).collect::<Vec<_>>(),
+        vec![first, second]
+    );
+    assert_eq!(cards[1].title, initial(a)[1].title);
+    perform(&mut s, S, a, Some(first), Action::Withdraw)?;
+    assert_eq!(s.read_builder(access(S, None), |d| d.diary(a))?.len(), 1);
+    Ok(())
+}
+#[test]
+fn unrelated_write_is_a_conservative_conflict_and_does_not_delete_the_form() -> Result<()> {
+    let (_db, mut s, people) = fresh()?;
+    let (a, b) = (people[0], people[1]);
+    let original = initial(a).remove(0);
+    let page = perform(&mut s, S, a, None, create(original.clone()))?;
+    let pending = request(&s, S, a, Some(page), Action::Publish);
+    perform(&mut s, S, b, None, create(initial(b).remove(1)))?;
+    assert_eq!(
+        s.builder_command(access(S, Some(a)), pending)?.reason,
+        Reason::Stale
+    );
+    assert_eq!(
+        s.read_builder(access(S, Some(a)), |d| d.workspace(page))?
+            .unwrap()
+            .content,
+        original
+    );
+    perform(&mut s, S, a, Some(page), Action::Publish)?;
+    Ok(())
+}
+
+#[test]
+fn roster_confirmation_recounts_replaced_events() -> Result<()> {
+    use aiworld_core::studio::Founder;
+    let (tmp, _, _) = fresh()?;
+    let path = tmp.0.with_file_name("roster.db");
+    let mut s = Sim::create_studio(&path, pack()?, 102008, 12, brain())?;
+    s.store.meta_set("studio", "pending")?;
+    let a = ids(&s)[0];
+    let draft = request(&s, S, a, None, create(initial(a).remove(0)));
+    assert_eq!(
+        s.builder_command(access(S, Some(a)), draft)?.reason,
+        Reason::Unavailable
+    );
+    let people = vec![Founder::from_resident(&s.world.residents[&a], s.world.now)];
+    let rev = format!("{:016x}", s.world.digest());
+    s.start_cast(people, &rev)?;
+    assert_eq!(
+        s.world.journal_revision,
+        s.store.load_events()?.len() as i64
+    );
+    perform(&mut s, S, a, None, create(initial(a).remove(0)))?;
+    let digest = s.world.digest();
+    drop(s);
+    assert_eq!(open(&path)?.world.digest(), digest);
+    Ok(())
+}

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -20,7 +21,19 @@ def rows(path, include):
 def run(exe, seed):
     with tempfile.TemporaryDirectory() as tmp:
         target=Path(tmp)/'run'
-        result=subprocess.check_output([exe, str(target), str(seed)], text=True)
+        command=[exe, str(target), str(seed)]
+        peak=None
+        if hasattr(os,'wait4') and os.uname().sysname=="Linux":
+            with tempfile.TemporaryFile(mode="w+") as output:
+                proc=subprocess.Popen(command,stdout=output)
+                _,status,usage=os.wait4(proc.pid,0)
+                proc.returncode=os.waitstatus_to_exitcode(status)
+                assert proc.returncode==0, proc.returncode
+                peak=usage.ru_maxrss
+                output.seek(0)
+                result=output.read()
+        else:
+            result=subprocess.check_output(command, text=True)
         records=[json.loads(x) for x in result.splitlines()]
         assert len(records)==4
         assert {r["control"] for r in records}=={"a","b","aa","bb"}
@@ -38,6 +51,7 @@ def run(exe, seed):
                 assert r['trace']['wrong_release_abc']==[3,0,0]
                 assert r['trace']['overwrites_abc']==[1,1,0]
             r['native_sha256']=digest
+            r['combined_maxrss_kib']=peak
             print(json.dumps(r,separators=(',',':')),flush=True)
 
 
