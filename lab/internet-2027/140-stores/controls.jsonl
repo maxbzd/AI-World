@@ -1,0 +1,3 @@
+{"model": "copy", "total": 12, "doubles": 12, "stolen": 6, "missing": 0}
+{"model": "shared", "total": 12, "doubles": 0, "stolen": 6, "missing": 0}
+{"model": "shared+reserved", "total": 12, "doubles": 0, "stolen": 0, "missing": 0}
