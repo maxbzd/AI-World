@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub(crate) communities: crate::communities::State,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -993,7 +994,27 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
+        if let Event::Community { record } = ev
+            && record.check(self, t, (self.communities.revision + 1) as i64).is_err() {
+            return;
+        }
+        self.communities.revision += 1;
+        if let Event::ActionResolved { id, actions, .. } = ev {
+            let mut until = t.0;
+            for a in actions.iter().filter(|a| a.ok && a.minutes > 0) {
+                until = until.saturating_add(a.minutes);
+                let end = self.communities.committed.entry(*id).or_default();
+                end.0 = end.0.max(until);
+                if let Primitive::Meet { who: guest, .. } | Primitive::Say { to: guest, .. } = &a.primitive
+                    && a.effects.iter().any(|(x,_)| x == guest) {
+                    // A no-show changes only the caller, never the guest.
+                    let other = self.communities.committed.entry(*guest).or_default();
+                    other.0 = other.0.max(until);
+                }
+            }
+        }
         match ev {
+            Event::Community { record } => self.communities.apply(t, record, &mut self.paths, &self.residents),
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;
@@ -2121,6 +2142,7 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = self.communities.fingerprint.map_or(original, |h| mix(original,h));
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }

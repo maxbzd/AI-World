@@ -1,0 +1,8 @@
+{"seed": 118201, "meeting_seq": 305, "minutes": 90, "conflicts": [], "fewer": {}, "more": {}, "wallets_delta": 0, "actions_cash_delta": 0}
+{"seed": 118202, "meeting_seq": 314, "minutes": 0, "conflicts": [], "fewer": {}, "more": {}, "wallets_delta": 0, "actions_cash_delta": 0}
+{"seed": 118203, "meeting_seq": 318, "minutes": 60, "conflicts": [], "fewer": {}, "more": {}, "wallets_delta": 0, "actions_cash_delta": 0}
+{"seed": 118204, "meeting_seq": 303, "minutes": 30, "conflicts": [], "fewer": {}, "more": {}, "wallets_delta": 0, "actions_cash_delta": 0}
+{"seed": 118205, "meeting_seq": 301, "minutes": 30, "conflicts": [], "fewer": {}, "more": {}, "wallets_delta": 0, "actions_cash_delta": 0}
+{"seed": 118206, "meeting_seq": 309, "minutes": 60, "conflicts": [], "fewer": {}, "more": {}, "wallets_delta": 0, "actions_cash_delta": 0}
+{"seed": 118207, "meeting_seq": 310, "minutes": 90, "conflicts": [], "fewer": {}, "more": {}, "wallets_delta": 0, "actions_cash_delta": 0}
+{"seed": 118208, "meeting_seq": 308, "minutes": 30, "conflicts": [[262, 1186, 2, "spend_time"]], "fewer": {"spend_time": 1, "leisure": 1}, "more": {}, "wallets_delta": 0, "actions_cash_delta": 0}

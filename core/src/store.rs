@@ -285,13 +285,46 @@ impl Store {
         Ok(())
     }
 
+    pub(crate) fn community_record(&self, seq:u64) -> Result<Event> {
+        let raw:String = self.conn.query_row(
+            "SELECT payload FROM events WHERE seq=?1 AND kind='community'",
+            [i64::try_from(seq)?], |r| r.get(0))?;
+        Ok(serde_json::from_str(&raw)?)
+    }
+
+    pub(crate) fn community_token(&self) -> Result<String> {
+        Ok(self.conn.query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))?)
+    }
+
+    pub(crate) fn community_current(&self, revision:u64, now:SimTime) -> Result<bool> {
+        Ok(self.conn.query_row(
+            "SELECT (SELECT MAX(seq) FROM events)=?1 AND (SELECT value FROM meta WHERE key='now')=?2",
+            params![i64::try_from(revision)?,now.0.to_string()], |r| r.get(0))?)
+    }
+
+    pub(crate) fn community_fork_point(&self) -> Result<Option<(u64,SimTime)>> {
+        Ok(self.conn.query_row(
+            "SELECT (SELECT MAX(seq) FROM events), CAST(value AS INTEGER) FROM meta
+             WHERE key='now' AND EXISTS (SELECT 1 FROM events WHERE kind='community')",
+            [], |r| Ok((r.get::<_,i64>(0)? as u64,SimTime(r.get(1)?)))).optional()?)
+    }
+
     /// A consistent copy of the whole world in a new file: the fork primitive.
     pub fn fork_to(&self, out: &Path) -> Result<()> {
         if out.exists() {
             bail!("{} already exists", out.display());
         }
         self.commit()?;
-        self.conn.execute("VACUUM INTO ?1", [out.to_string_lossy().as_ref()])?;
-        Ok(())
+        Self::fork_snapshot(&self.conn, out)
+    }
+
+    /// Shared by the CLI and Desktop's read-only duplicate path. A backup
+    /// for archival export is *not* an independent playable branch.
+    pub fn fork_snapshot(source: &Connection, out: &Path) -> Result<()> {
+        if out.exists() {
+            bail!("{} already exists", out.display());
+        }
+        source.execute("VACUUM INTO ?1", [out.to_string_lossy().as_ref()])?;
+        Self::community_copy(out)
     }
 }

@@ -61,6 +61,7 @@ struct Ctx<'w> {
 }
 
 /// Ids handed out while resolving one wish, so two new things in the same wish never collide.
+#[derive(Clone, Copy)]
 struct Alloc {
     post: PostId,
     biz: BusinessId,
@@ -155,6 +156,7 @@ impl Judge<'_> {
                 out.push(a);
                 continue;
             }
+            let prior = (alloc, changed_plan, changed_project, initiative);
             let c = Ctx { world, me, view: &view, at, cash };
             let social = matches!(p, Primitive::Society { .. } | Primitive::CreateGroup { .. }
                 | Primitive::JoinGroup { .. } | Primitive::LeaveGroup { .. });
@@ -417,6 +419,17 @@ impl Judge<'_> {
                     }
                 }
                 Primitive::Noop => a.note = "nothing to do".into(),
+            }
+            // A synchronous meeting consumes both calendars. A message,
+            // transfer or mention must not be blocked by the recipient's slot.
+            let occupied = |x| world.community_busy(x, at.plus_minutes(used), a.minutes);
+            if a.ok && (occupied(who) || match &p {
+                Primitive::Meet { who: guest, .. } | Primitive::Say { to: guest, .. } => occupied(*guest),
+                _ => false,
+            }) {
+                (alloc, changed_plan, changed_project, initiative) = prior;
+                a = ResolvedAction::new(p.clone());
+                a.note = "Время уже занято".into();
             }
             if a.ok {
                 leisure |= matches!(p,Primitive::SpendTime{activity:Activity::Study,..});

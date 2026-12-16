@@ -278,7 +278,11 @@ fn run(c: Connection, now: SimTime, pack: &Path, body: Value, stop: &Stop) -> Re
     );
     let branch = |db: &Path, treatment: Option<Action>| {
         checkpoint(stop)?;
-        origin.fork(db, None)?;
+        // These are short-lived replicas of the SAME validated, stripped
+        // snapshot, never independent playable worlds. A user-facing fork
+        // stamps a new community ID: it would break A/A and displace last+1.
+        ensure!(!db.exists(), "Повторное имя временной копии");
+        reader(&base)?.execute("VACUUM INTO ?1", [db.to_string_lossy().as_ref()])?;
         simulate(db, pack, &original, &cohorts, treatment, req.days, stop)
     };
     let control = branch(&a, None)?;

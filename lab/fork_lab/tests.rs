@@ -158,3 +158,45 @@ fn forks_pin_the_effective_personality_but_never_copy_arbitrary_metadata() -> Re
     assert_eq!(before.world.digest(), after.world.digest());
     Ok(())
 }
+
+#[test]
+fn community_replicas_match_but_playable_forks_do_not_share_identity() -> Result<()> {
+    use aiworld_core::communities::Command;
+
+    let tmp = Scratch::new()?;
+    let path = tmp.0.join("original.db");
+    let mut s = create(&path, 12)?;
+    let stop = Stop::default();
+    let at = s.world.now;
+    s.enable_communities(true)?;
+    let hero = s.world.residents.values()
+        .find(|r| r.alive && !r.real && r.age(at) >= 18).unwrap().id;
+    let before = s.community_board(Some(hero))?.unwrap();
+    let req = before.intent(
+        hero,
+        "club:owner".into(),
+        None,
+        Command::Found {
+            channel: "Встречи в парке".into(),
+            local: false,
+        },
+    );
+    assert!(s.community_change(hero, req)?.accepted);
+    let board = s.community_board(Some(hero))?.unwrap();
+    let a = tmp.0.join("playable-a.db");
+    let b = tmp.0.join("playable-b.db");
+    s.fork(&a, None)?;
+    s.fork(&b, None)?;
+    // Negative control: ordinary fork intentionally creates two different logs.
+    assert!(!same_log(&a, &b, &stop)?);
+    let source = run(reader(&path)?, at, &pack(), json!({}), &stop)?;
+    let req = json!({"source":source["source"],"hero":hero,"days":2,"action":"grant"});
+    let result = run(reader(&path)?, at, &pack(), req, &stop)?;
+    let proof = &result["recipe"]["verify"];
+    assert_eq!(proof["a"], proof["aa"]);
+    assert_eq!(proof["seq"], board.revision + 1);
+    let receipt = result["recipe"].clone();
+    assert_eq!(result, run(reader(&path)?, at, &pack(), receipt, &stop)?);
+    assert_eq!(board, local(&path, &pack())?.community_board(Some(hero))?.unwrap());
+    Ok(())
+}

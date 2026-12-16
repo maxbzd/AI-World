@@ -62,6 +62,7 @@ impl SavedReplay {
                 ensure!(*start == at, "Повреждена начальная дата");
                 self.founders = *residents;
             }
+            Event::Community { record } => record.check(world, at, seq)?,
             Event::Born { id, .. } => ensure!(
                 !world.residents.contains_key(id),
                 "Повторный номер жителя в записи №{seq}"
@@ -90,6 +91,7 @@ impl SavedReplay {
             world.residents.len() >= self.founders as usize,
             "Не хватает начальных записей жителей"
         );
+        world.communities.audit(self.now)?;
         world.now = self.now;
         Ok(())
     }

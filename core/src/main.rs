@@ -9,6 +9,9 @@ use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand};
 use std::path::PathBuf;
 
+#[path = "communities/console.rs"]
+mod club_console;
+
 #[derive(Parser)]
 #[command(name = "aiworld", about = "AI World: симулятор жизни (ядро)")]
 struct Cli {
@@ -30,6 +33,8 @@ struct MindArgs {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Сообщества AI World: локальная симуляция Telegram и Discord, только на копии
+    Communities(club_console::Console),
     /// Показать, какие модели доступны по ключу провайдера из providers.toml
     Models {
         /// Имя провайдера из providers.toml
@@ -173,6 +178,7 @@ fn print_usage(sim: &Sim) {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
+        Cmd::Communities(options) => options.run()?,
         Cmd::New { db, pack, seed, residents } => {
             let pack = Pack::load(&pack)?;
             let sim = Sim::create(&db, pack, seed, residents, brain())?;
