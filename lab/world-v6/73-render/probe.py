@@ -37,7 +37,12 @@ TRACE = """() => {
         window.failedPrograms.push({contextLost:true, shaders:[]});
         return value;
       }
+      // Check a second time *only* for diagnostics. Three and its console
+      // still receive the untouched, original false result.
+      const ext = this.getExtension('KHR_parallel_shader_compile');
+      const complete = ext && get.call(this, program, ext.COMPLETION_STATUS_KHR);
       window.failedPrograms.push({
+        complete, repeatedLink: get.call(this, program, this.LINK_STATUS),
         link: this.getProgramInfoLog(program),
         shaders: (this.getAttachedShaders(program) || []).map(shader => ({
           type: this.getShaderParameter(shader, this.SHADER_TYPE),
