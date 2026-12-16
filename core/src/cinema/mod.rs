@@ -135,6 +135,7 @@ struct Title {
     grants: BTreeMap<Service, Grant>,
     reviews: BTreeMap<u32, (u8, String, Link)>,
     positions: BTreeMap<u32, i64>,
+    completed_on: BTreeMap<u32, Link>,
     paid_months: std::collections::BTreeSet<SimTime>,
 }
 #[derive(Clone, Debug, Serialize)]
@@ -235,6 +236,7 @@ pub(crate) fn apply(w: &mut World, now: SimTime, record: &Record) {
                     grants: BTreeMap::from([(*service, grant)]),
                     reviews: BTreeMap::new(),
                     positions: BTreeMap::new(),
+                    completed_on: BTreeMap::new(),
                     paid_months: Default::default(),
                 },
             );
@@ -284,6 +286,9 @@ pub(crate) fn apply(w: &mut World, now: SimTime, record: &Record) {
             c.pending.remove(&who);
             let movie = c.titles.get_mut(&rc.link.title_id).unwrap();
             movie.positions.insert(who, rc.position);
+            if rc.completed {
+                movie.completed_on.insert(who, rc.link);
+            }
             if rc.amount_minor > 0 {
                 movie.paid_months.insert(now.next_monthly(1, 0));
                 w.residents.get_mut(&who).unwrap().cash_minor -= rc.amount_minor;

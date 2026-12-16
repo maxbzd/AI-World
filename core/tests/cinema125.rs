@@ -324,3 +324,134 @@ fn corrupt_amount_sequence_and_header_do_not_replay() {
         assert!(Sim::open(&p.0, pack(), mind()).is_err(), "{mutation}");
     }
 }
+
+#[test]
+fn a_view_does_not_buy_reviews_on_another_channel() {
+    let (p, a, _, v) = fixture(125120);
+    let mut author = p.open(a);
+    let air = publish(&mut author, a, 1);
+    let w = window(&author);
+    let other = send(
+        &mut author,
+        a,
+        Action::License {
+            title_id: air.title_id,
+            service: Service::Netflix,
+            previous: None,
+            window: Some(w),
+        },
+    )
+    .link;
+    let start_seq = send(&mut p.open(v), v, start(air, 30)).seq;
+    p.tick(30);
+    let mut s = p.open(v);
+    send(&mut s, v, Action::Confirm { start_seq });
+    let review = |link| Action::Review {
+        link,
+        stars: 4,
+        text: "Набережная".into(),
+    };
+    deny(&mut s, v, review(other));
+    send(&mut s, v, review(air));
+    send(
+        &mut p.open(a),
+        a,
+        Action::License {
+            title_id: air.title_id,
+            service: air.service,
+            previous: Some(air.license_seq),
+            window: None,
+        },
+    );
+    let mut s = p.open(v);
+    assert!(
+        s.catalog()
+            .unwrap()
+            .cards
+            .iter()
+            .all(|c| c.reviews.is_empty())
+    );
+    send(
+        &mut s,
+        v,
+        Action::RemoveReview {
+            title_id: air.title_id,
+        },
+    );
+}
+
+#[test]
+fn insufficient_funds_at_confirmation_and_free_right() {
+    use aiworld_core::model::GodOp;
+    let (p, a, _, v) = fixture(125121);
+    let mut s = p.open(a);
+    let link = publish(&mut s, a, 1);
+    let watch = send(&mut p.open(v), v, start(link, 30));
+    p.tick(30);
+    p.sim()
+        .god(
+            vec![v],
+            vec![GodOp::SetCash { uah: 0. }],
+            "контроль без денег",
+        )
+        .unwrap();
+    let mut s = p.open(v);
+    deny(
+        &mut s,
+        v,
+        Action::Confirm {
+            start_seq: watch.seq,
+        },
+    );
+    assert_eq!(s.desk().unwrap().catalog.cards[0].position, Some(0));
+    assert_eq!(p.sim().world.residents[&a].works[0].income_minor, 0);
+    send(
+        &mut s,
+        v,
+        Action::Cancel {
+            start_seq: watch.seq,
+        },
+    );
+    let s = p.open(a);
+    let mut free = window(&s);
+    free.price_minor = 0;
+    let next = send(
+        &mut p.open(a),
+        a,
+        Action::License {
+            title_id: link.title_id,
+            service: Service::Independent,
+            previous: None,
+            window: Some(free),
+        },
+    )
+    .link;
+    let mut success = false;
+    for _ in 0..7 {
+        p.tick(1440);
+        let mut s = p.open(v);
+        if let Ok(watch) = s.submit(req(
+            &s,
+            v,
+            Action::Start {
+                link: next,
+                minutes: 30,
+                quoted_minor: 0,
+            },
+        )) {
+            p.tick(30);
+            let res = send(
+                &mut p.open(v),
+                v,
+                Action::Confirm {
+                    start_seq: watch.receipt.seq,
+                },
+            );
+            assert!(res.completed);
+            assert_eq!(res.amount_minor, 0);
+            success = true;
+            break;
+        }
+    }
+    assert!(success);
+}

@@ -14,13 +14,16 @@ pub(super) fn person(w: &World, id: u32, now: SimTime) -> Result<&Resident> {
 }
 
 pub(super) fn published(w: &World, author: u32, work: u32, now: SimTime) -> Result<&Work> {
-    person(w, author, now)?
+    let mut matches = person(w, author, now)?
         .works
         .iter()
-        .find(|item| {
-            item.id == work && item.kind == "film" && item.published.is_some_and(|p| p <= now)
-        })
-        .context("published film required")
+        .filter(|item| item.id == work);
+    let film = matches.next().context("published film required")?;
+    ensure!(
+        matches.next().is_none() && film.kind == "film" && film.published.is_some_and(|p| p <= now),
+        "unique published film required"
+    );
+    Ok(film)
 }
 
 fn rights(r: &Window, now: SimTime) -> Result<()> {
@@ -153,6 +156,14 @@ pub(super) fn plan(w: &World, q: &Request, seq: Id, now: SimTime) -> Result<Rece
     );
     ensure!(!c.requests.contains_key(&q.request_id), "duplicate");
     let actor = person(w, who, now)?;
+    ensure!(
+        life::available(actor, now)
+            || matches!(
+                q.action,
+                Action::Cancel { .. } | Action::RemoveReview { .. }
+            ),
+        "not available"
+    );
     if let Action::Release {
         work_id,
         minutes,
@@ -289,7 +300,10 @@ pub(super) fn plan(w: &World, q: &Request, seq: Id, now: SimTime) -> Result<Rece
         }
         Action::Review { stars, text, .. } => {
             title.window(link, now)?;
-            ensure!(out.position == title.minutes, "finish before review");
+            ensure!(
+                out.position == title.minutes && title.completed_on.get(&who) == Some(&link),
+                "finish before review"
+            );
             ensure!(
                 (1..=5).contains(stars) && valid_text(text, 180),
                 "invalid review"
