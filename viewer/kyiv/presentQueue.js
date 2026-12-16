@@ -16,8 +16,10 @@ export function presentQueue(gl) {
   return {
     release,
     busy() {
+      // The driver can report loss before the canvas event is delivered,
+      // even when there was no outstanding frame. Do not start a new shader.
+      if (gl.isContextLost?.()) return true;
       if (!sync) return false;
-      if (gl.isContextLost()) return true; // The loss handler will release the fence.
       const status = gl.clientWaitSync(sync, 0, 0);
       // A faulty fence must not keep the camera locked indefinitely.
       const waiting = status === gl.TIMEOUT_EXPIRED;

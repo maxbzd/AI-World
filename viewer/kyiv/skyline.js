@@ -567,6 +567,10 @@ function passes(u, terrain, lamps, sky, surface, edge) {
     }
   };
   prepare.invalidate = () => {
+    depthTarget?.dispose();
+    waterTarget?.dispose();
+    depthTarget = waterTarget = undefined;
+    u.sunDepth.value = u.mirrored.value = null;
     lastKey = lastReflection = undefined;
   };
   return prepare;

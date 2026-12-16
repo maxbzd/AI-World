@@ -144,3 +144,14 @@ test('a refused sync object falls back to ordinary rendering', () => {
   assert.equal(attempts, 1);
   assert.equal(checks.length, 0);
 });
+
+test('an idle camera skips a draw if the context is lost before its event', () => {
+  const { gl, checks } = fixture();
+  const q = presentQueue(gl);
+  gl.lost = true;
+  assert.equal(q.busy(), true);
+  assert.equal(checks.length, 0);
+  q.release();
+  gl.lost = false;
+  assert.equal(q.busy(), false);
+});

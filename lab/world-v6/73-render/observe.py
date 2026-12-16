@@ -32,11 +32,12 @@ LIVE = """(() => {
   const code = new WeakMap(), inputs = new WeakMap();
   proto.shaderSource = function(shader, text) {
     const result = source.call(this, shader, text);
-    code.set(shader, text);
+    if (shader) code.set(shader, text);
     return result;
   };
   proto.attachShader = function(program, shader) {
     const result = attach.call(this, program, shader);
+    if (!program || !shader) return result; // context loss may return null handles
     const list = inputs.get(program) || [];
     list.push(shader);
     inputs.set(program, list);

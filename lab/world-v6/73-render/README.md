@@ -49,6 +49,8 @@ EXE=$PWD/target/debug/AIWorld
 node --test --test-concurrency=1 "$PRE"/*.test.mjs "$LAB"/queue.test.mjs
 node scripts/atlas/interiors.mjs
 node scripts/atlas/addresses.mjs
+for task in detail buffers streets traffic; do node "scripts/atlas/$task.mjs"; done
+python3 "$LAB/handles.py" . "$OUT/handles.json"
 python3 "$LAB/programs.py" "$OUT/city" "$OUT/programs-59.json"
 python3 "$LAB/programs.py" . "$OUT/programs.json"
 # Отдельная синтетическая проба планировщика. Настройки только во временных cwd.

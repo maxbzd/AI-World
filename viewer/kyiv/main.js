@@ -1,3 +1,4 @@
+import { retire } from './retire.js';
 import { presentQueue } from './presentQueue.js';
 import { flatMap } from './flatMap.js';
 import { rideCamera } from './ride.js';
@@ -53,13 +54,14 @@ async function start() {
   retry.textContent = 'Перезагрузить карту';
   retry.onclick = () => location.reload();
   notice.append(retry);
-  let resume;
+  let retireFrame, resume;
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
     presentations.release();
     api.contextLost = true;
     api.ready = false;
     document.body.append(notice);
+    retireFrame?.();
   });
   canvas.addEventListener('webglcontextrestored', () => {
     api.contextLost = false;
@@ -646,9 +648,14 @@ async function start() {
       canvas.focus();
     },
   });
-  resume = () => {
+  retireFrame = () => {
+    const live = panorama?.userData.live;
+    retire(scene, rooms.scene, live?.layer);
+    live?.release();
     panorama?.userData.prepare.invalidate();
-    panorama?.userData.live?.release();
+    weather.release();
+  };
+  resume = () => {
     rooms.invalidate();
     dirty = true;
   };

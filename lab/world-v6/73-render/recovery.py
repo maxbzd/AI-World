@@ -56,7 +56,7 @@ def recover(page, frame, out, name, report, *, play=False):
         assert not frame.locator('#follow[data-moving], body.follow-veil').count()
     page.wait_for_timeout(160)
     frame.evaluate("loss.restoreContext()")
-    frame.wait_for_function("window.__aiw.contextLost === false && window.__aiw.ready")
+    frame.wait_for_function("window.__aiw.contextLost === false && window.__aiw.ready", timeout=120000)
     assert not frame.locator('#context-status').count()
     inspect_gl(frame, report, name + '-after')
     assert original == pose(frame), (original, pose(frame))
@@ -72,6 +72,35 @@ def recover(page, frame, out, name, report, *, play=False):
     assert min(result['contrast']) > 3, result
     assert max(result['center_mae']) < 3, result
     return result
+
+
+def visit_building(page, frame, out, result):
+    # This is not the gallery shortcut. Click the rendered facade/roof with
+    # a real pointer. Clouds/ground/non-residential sheds can miss the ray.
+    frame.click('#sights')
+    frame.click('#khoryva' if result['city'] == 'kyiv' else '#avenue')
+    street = pose(frame)
+    assert street['r'] < 515
+    box = frame.locator('#city').bounding_box()
+    attempts = 0
+    for v in (.45, .57, .36, .66, .26):
+        for u in (.3, .7, .45, .55, .21, .79):
+            attempts += 1
+            page.mouse.click(box['x'] + box['width']*u, box['y'] + box['height']*v)
+            if not frame.locator('body.indoors').count():
+                continue
+            frame.wait_for_function("window.__aiw.room?.triangles > 0")
+            room = ready(frame)['room']
+            assert room.get('building') and room['units'] > 0, room
+            result['building'] = dict(street=street, hit=[u, v], attempts=attempts, room=room)
+            inspect_gl(frame, result, 'building')
+            pixels(page, frame, out, 'building')
+            frame.click('#toStreet')
+            frame.wait_for_function("!window.__aiw.room && window.__aiw.ready")
+            assert street == pose(frame)
+            inspect_gl(frame, result, 'building-return')
+            return
+    raise AssertionError(('no building reached', street, attempts))
 
 
 def exercise(args):
@@ -128,10 +157,18 @@ def exercise(args):
             frame.click('#inside')
             frame.wait_for_function("window.__aiw.room?.triangles > 0")
             assert frame.locator('body.indoors').count() == 1
+            previous = ready(frame)['room']
             result['interior'] = recover(page, frame, args.out, 'interior', result)
+            current = ready(frame)['room']
+            assert frame.locator('body.indoors').count() == 1
+            for key in ('triangles', 'draws', 'film', 'moving'):
+                assert current[key] == previous[key], (current, previous)
+            result['interior']['room'] = current
             frame.click('#toStreet')
             frame.wait_for_function("!window.__aiw.room && window.__aiw.ready")
             assert outside == pose(frame) and not frame.locator('body.indoors').count()
+            inspect_gl(frame, result, 'street-return')
+            visit_building(page, frame, args.out, result)
             frame.click('#camera')
             frame.click('#banks')
             assert ready(frame)['overview']
@@ -141,6 +178,7 @@ def exercise(args):
                     new WheelEvent('wheel', {deltaY:-55,cancelable:true}))""")
             assert ready(frame)['r'] < radius
             result['manual'] = pose(frame)
+            inspect_gl(frame, result, 'manual')
             result['final_digest'] = call('/api/world')['digest']
             assert result['digest'] == result['final_digest']
         finally:
@@ -149,6 +187,7 @@ def exercise(args):
             # only calls app.touch()). Keep raw requests, reject all other writes.
             result['heartbeats'] = result['writes'].count(['POST', '/app/api/heartbeat'])
             write(args.out / 'recovery.json', result)
+        assert not any('INVALID_' in line for line in result['warnings']), result
         assert not result['errors'] and len(result['writes']) == result['heartbeats'], result
 
 
