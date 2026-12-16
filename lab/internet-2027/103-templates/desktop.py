@@ -55,7 +55,9 @@ def run(browser,opts,width,seed):
         with host(opts.binary,directory,True,opts.joint) as base:
             def revision():
                 return call(p,base,"/api/events?limit=5")["head_seq"]
-            save=call(p,base,"/app/api/worlds",dict(name=f"Сайт {seed}",seed=seed,residents=24))
+            # The failed 103101 world had 150 inhabitants; both #12 and #26 must exist.
+            size=150 if opts.cards and width==390 else 24
+            save=call(p,base,"/app/api/worlds",dict(name=f"Сайт {seed}",seed=seed,residents=size))
             assert save["opened"]
             world=save["id"]
             state=call(p,base,"/api/world")
@@ -64,6 +66,7 @@ def run(browser,opts,width,seed):
             if opts.cards and width==390:
                 assert seed==103101
                 actor=12
+                assert {12,26}<={r["id"] for r in state["residents"]}
                 for who in (12,26):
                     r=p.request.post(base+"/api/templates",data={"world_id":world,"goals":[]},
                         headers={"X-AIWorld":"1","X-Builder-Actor":str(who)})
