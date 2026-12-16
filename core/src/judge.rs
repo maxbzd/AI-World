@@ -95,6 +95,11 @@ impl Judge<'_> {
     /// they could go): a wish like "reply to Ihor" can only be carried out knowing what Ihor wrote.
     pub fn resolve(&self, world: &World, who: ResidentId, intent: &str, planned: &[Primitive], at: SimTime, context: &DecisionContext) -> Result<Vec<ResolvedAction>> {
         let me = &world.residents[&who];
+        if world.live.occupied(who, at) {
+            let mut a = ResolvedAction::new(Primitive::Noop);
+            a.note = "Это время занято эфиром".into();
+            return Ok(vec![a]);
+        }
         if me.deployed {
             let mut a = ResolvedAction::new(Primitive::Noop);
             a.note = "is serving in the army".into();

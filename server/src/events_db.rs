@@ -33,6 +33,13 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        // Keep HTTP/WS pagination advancing. Only the access-checked
+        // guide may project chat and audience; never replay raw requests.
+        if kind == "live" || payload["type"] == "live" {
+            out.push(json!({"seq":seq,"t":t,"date":format_time(t),"kind":"live","subject":null,"payload":{"type":"live"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;

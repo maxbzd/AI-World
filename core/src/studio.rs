@@ -679,8 +679,10 @@ impl Sim {
         }
         roster.extend(initial);
         self.store.begin()?;
+        let mut live_header = 0;
         let result = (|| -> Result<()> {
             self.store.replace_draft(t, &roster)?;
+            live_header = self.store.event_counts()?.iter().map(|(_, n)| n).sum::<i64>() - roster.len() as i64;
             self.store.meta_set("studio", "started")?;
             self.store.commit()
         })();
@@ -688,6 +690,8 @@ impl Sim {
             let _ = self.store.rollback();
             return Err(e);
         }
+        // Draft confirmation replaced the old roster, not the header.
+        self.world.live.revision = live_header;
         self.world.residents.clear();
         for event in &roster {
             self.world.apply(t, event);

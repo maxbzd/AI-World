@@ -242,6 +242,9 @@ impl Ledger {
             .copied()
             .filter(|s| s.from <= t && t < s.until)
     }
+    pub(crate) fn has_slot(&self, id: ResidentId) -> bool {
+        self.slots.contains_key(&id)
+    }
     pub fn occupied(&self, id: ResidentId, t: SimTime) -> bool {
         self.slot(id, t.0).is_some()
     }
