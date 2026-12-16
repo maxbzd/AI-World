@@ -89,7 +89,7 @@ pub fn boundaries(db: &Path, mode: &str) -> Result<Sim> {
         let jobs = s.act_now(
             id,
             "extra",
-            &[Primitive::SpendTime {
+            vec![Primitive::SpendTime {
                 activity: Activity::WorkExtra,
                 minutes: 60,
             }],
