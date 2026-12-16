@@ -688,6 +688,9 @@ impl Sim {
             let _ = self.store.rollback();
             return Err(e);
         }
+        // The draft roster is replaced, not appended. No trend posts in a pending studio.
+        self.world.trends.revision = self.store.trend_db().query_row(
+            "SELECT COUNT(*) FROM events WHERE kind IN ('world_created','reseeded')", [], |r| r.get(0))?;
         self.world.residents.clear();
         for event in &roster {
             self.world.apply(t, event);

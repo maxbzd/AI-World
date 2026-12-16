@@ -57,6 +57,9 @@ fn public_effects(payload: &mut Value) {
     redact(payload);
     if let Some(actions) = payload.get_mut("actions").and_then(Value::as_array_mut) {
         for action in actions {
+            if let Some(fields) = action.as_object_mut() {
+                fields.remove("trend"); // Viewer-scoped lineage only through Sim::trend_view.
+            }
             redact(action);
         }
     }
@@ -65,6 +68,13 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn trend_receipt_is_not_public_event_metadata() {
+        let mut p = json!({"actions":[{"minutes":19,"trend":{"request":{"request_id":"secret"}}}]});
+        public_effects(&mut p);
+        assert_eq!(p, json!({"actions":[{"minutes":19}]}));
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {

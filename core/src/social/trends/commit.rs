@@ -302,8 +302,8 @@ impl Sim {
             &[who as u64, w.now.0 as u64, 0, fnv1a(LABEL.as_bytes())],
         );
         let mut a = ResolvedAction::new(Primitive::Post {
-            text: c.text,
-            topic: c.title,
+            text: c.text.clone(),
+            topic: c.title.clone(),
         });
         // Same post judgement as R6, without building a resident's private view.
         crate::judge::resolve_post(
@@ -313,6 +313,8 @@ impl Sim {
             w.now,
             &mut rng,
             w.next_post_id(),
+            &c.text,
+            &c.title,
             &mut a,
         );
         if !a.ok {

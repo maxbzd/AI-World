@@ -17,6 +17,7 @@ pub struct SavedReplay {
     last: i64,
     seen: i64,
     founders: u32,
+    trends: Option<u64>,
 }
 
 impl SavedReplay {
@@ -38,6 +39,7 @@ impl SavedReplay {
             last,
             seen: 0,
             founders: 0,
+            trends: crate::social::trends::manifest(c)?,
         })
     }
 
@@ -55,6 +57,8 @@ impl SavedReplay {
                 && (at <= self.now || matches!(ev, Event::ActionResolved { .. })),
             "Дата мира отстаёт от журнала в записи №{seq}"
         );
+        crate::social::trends::check(world, seq, at, ev)?;
+        ensure!(at <= self.now || !crate::social::trends::marked(ev), "Публикация из будущего №{seq}");
         match ev {
             Event::WorldCreated {
                 residents, start, ..
@@ -90,6 +94,7 @@ impl SavedReplay {
             world.residents.len() >= self.founders as usize,
             "Не хватает начальных записей жителей"
         );
+        ensure!(self.trends == world.trends.fingerprint(), "Повреждена история трендов");
         world.now = self.now;
         Ok(())
     }

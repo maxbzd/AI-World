@@ -90,6 +90,29 @@ fn stat(s: Stat, d: f32) -> Delta {
     Delta::Stat { stat: s, d }
 }
 
+/// R6 Post alone needs neither a brain nor the private fields of a ResidentView.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn resolve_post(pack: &Pack, world: &World, me: &Resident, at: SimTime, rng: &mut Rng, id: PostId, text: &str, topic: &str, a: &mut ResolvedAction) {
+    if me.posts_today(at) >= pack.social.max_posts_per_day {
+        a.note = "has already posted enough today".into();
+        return;
+    }
+    let text = clip(text, 500);
+    if text.is_empty() {
+        a.note = "an empty post".into();
+        return;
+    }
+    let craft = 0.7 * crate::life::effective(world, me, "writing", at)
+        + 0.3 * crate::life::effective(world, me, "marketing", at);
+    let e = social::engagement_at(&pack.social, me, craft, world.seed, rng);
+    a.ok = true;
+    a.minutes = (15 + text.chars().count() as i64 / 12).min(90);
+    a.effects.push((me.id, Delta::Post { id, text, topic: clip(topic, 40), likes: e.likes, comments: e.comments, new_followers: e.new_followers }));
+    let mood = (e.likes as f32 / 10.0).min(6.0) - if e.likes == 0 { 1.0 } else { 0.0 };
+    a.effects.push((me.id, stat(Stat::Mood, mood)));
+    a.note = format!("posted: {} likes, {} comments, {} new followers", e.likes, e.comments, e.new_followers);
+}
+
 impl Judge<'_> {
     /// `context` is what the resident had in front of them when they decided (their mail, the places
     /// they could go): a wish like "reply to Ihor" can only be carried out knowing what Ihor wrote.
@@ -845,26 +868,8 @@ impl Judge<'_> {
     }
 
     fn post(&self, c: &Ctx, rng: &mut Rng, alloc: &mut Alloc, text: &str, topic: &str, a: &mut ResolvedAction) {
-        if c.me.posts_today(c.at) >= self.pack.social.max_posts_per_day {
-            a.note = "has already posted enough today".into();
-            return;
-        }
-        let text = clip(text, 500);
-        if text.is_empty() {
-            a.note = "an empty post".into();
-            return;
-        }
-        let craft = 0.7 * crate::life::effective(c.world, c.me, "writing", c.at)
-            + 0.3 * crate::life::effective(c.world, c.me, "marketing", c.at);
-        let e = social::engagement_at(&self.pack.social, c.me, craft, c.world.seed, rng);
-        a.ok = true;
-        a.minutes = (15 + text.chars().count() as i64 / 12).min(90);
-        let id = alloc.post;
-        alloc.post += 1;
-        a.effects.push((c.me.id, Delta::Post { id, text, topic: clip(topic, 40), likes: e.likes, comments: e.comments, new_followers: e.new_followers }));
-        let mood = (e.likes as f32 / 10.0).min(6.0) - if e.likes == 0 { 1.0 } else { 0.0 };
-        a.effects.push((c.me.id, stat(Stat::Mood, mood)));
-        a.note = format!("posted: {} likes, {} comments, {} new followers", e.likes, e.comments, e.new_followers);
+        resolve_post(self.pack, c.world, c.me, c.at, rng, alloc.post, text, topic, a);
+        if a.ok { alloc.post += 1; }
     }
 
     fn create_work(&self, c: &Ctx, work: &str, title: &str, a: &mut ResolvedAction) {
