@@ -28,6 +28,7 @@ pub mod judge;
 pub mod law;
 pub mod lab;
 pub mod legal;
+pub mod learn;
 pub mod life;
 pub mod llm;
 pub mod market;

@@ -178,7 +178,7 @@ impl Course {
 }
 
 #[derive(Clone, Debug, Default)]
-pub(crate) struct School {
+pub struct School {
     programs: BTreeMap<i64, Course>,
     closed: BTreeSet<i64>,
     progress: BTreeMap<(u32, i64), Progress>,

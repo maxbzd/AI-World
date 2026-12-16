@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub school: crate::learn::School,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -994,6 +995,10 @@ impl World {
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
         match ev {
+            Event::LearnV1 { record } => {
+                for (id, delta) in &record.effects { self.apply_delta(t, *id, delta); }
+                self.school.apply(record);
+            }
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;
@@ -1561,6 +1566,7 @@ impl World {
         }
         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
         let touched: Vec<ResidentId> = match ev {
+            Event::LearnV1 { record } => record.effects.iter().map(|(id, _)| *id).collect(),
             Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),
             Event::ActionResolved { actions, .. } => actions.iter().flat_map(|a| a.effects.iter().map(|(r, _)| *r)).collect(),
             Event::God { targets, .. } => targets.clone(),
@@ -2121,6 +2127,7 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = self.school.digest(original);
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }
