@@ -44,6 +44,29 @@ fn doc(s: &mut Sim, a: u32, action: lib::Action) -> Option<lib::Target> {
     assert!(result.accepted, "{:?}", result.reason);
     result.result
 }
+
+fn live_page(s: &Sim, id: u64, version: Option<u64>) -> web::Published {
+    s.read_builder(
+        web::Access::Enabled {
+            world_id: SCOPE,
+            actor: None,
+        },
+        |index| {
+            index.open(&web::PageRef {
+                world_id: SCOPE.into(),
+                site_id: id,
+                page_id: id,
+                version,
+            })
+        },
+    )
+    .unwrap()
+    .unwrap()
+}
+fn live_document(s: &Sim, t: &lib::Target) -> Option<lib::Card> {
+    s.read_library(lib::Access::Observer(SCOPE), |shelf| shelf.open(t))
+        .unwrap()
+}
 fn page_content() -> web::Content {
     web::Content {
         title: "Edition".into(),
@@ -157,6 +180,13 @@ fn both_pins_both_authors_versions_and_revoke_on_new_worlds() {
         assert_eq!(public["profiles"].as_object().unwrap().len(), 3);
         assert_eq!(view(&s, a)["letters"][0]["id"], invitation);
         let cut = s.world.journal_revision + 1;
+        let v1 = live_page(&s, id, Some(1));
+        assert_eq!(v1.author, Some(a));
+        assert_eq!(v1.page.owner_id, Some(a));
+        assert_eq!(
+            live_document(&s, &target).unwrap().permit,
+            lib::Permit::Reuse
+        );
         match seed % 3 {
             0 => {
                 doc(
@@ -168,11 +198,12 @@ fn both_pins_both_authors_versions_and_revoke_on_new_worlds() {
                     },
                 );
                 assert!(observer(&s)["shots"].as_array().unwrap().is_empty());
+                assert!(live_document(&s, &target).is_none());
                 doc(
                     &mut s,
                     b,
                     lib::Action::Access {
-                        target,
+                        target: target.clone(),
                         permit: lib::Permit::Reuse,
                     },
                 );
@@ -185,6 +216,7 @@ fn both_pins_both_authors_versions_and_revoke_on_new_worlds() {
                     web::Action::DiscloseOwner { allow: false },
                 );
                 assert!(observer(&s)["shots"].as_array().unwrap().is_empty());
+                assert_eq!(live_page(&s, id, None).page.owner_id, None);
                 page(
                     &mut s,
                     a,
@@ -198,7 +230,13 @@ fn both_pins_both_authors_versions_and_revoke_on_new_worlds() {
                     a,
                     Some(id),
                     web::Action::Save {
-                        content: page_content(),
+                        content: web::Content {
+                            title: "Another edition".into(),
+                            blocks: vec![web::Block::Portfolio {
+                                title: "Different coast".into(),
+                                description: "Winter, not summer".into(),
+                            }],
+                        },
                     },
                 );
                 page(&mut s, a, Some(id), web::Action::Publish);
@@ -206,6 +244,18 @@ fn both_pins_both_authors_versions_and_revoke_on_new_worlds() {
             }
         }
         let mut s = open(&t);
+        // Counterfactual: just dereference the current page and current grant.
+        // The two links are now accessible again, but they are NOT a fresh
+        // consent to republish the old board. The latest edition can differ.
+        let live = live_page(&s, id, None);
+        let live_doc = live_document(&s, &target).unwrap();
+        assert_eq!((live_doc.author, live_doc.permit), (b, lib::Permit::Reuse));
+        assert_eq!(live.page.owner_id, Some(a));
+        assert_eq!(
+            live.page.key.version,
+            Some(if seed % 3 == 2 { 2 } else { 1 })
+        );
+        assert_eq!(live.content != v1.content, seed % 3 == 2);
         assert_eq!(
             observer(&s)["profiles"],
             serde_json::json!({d.to_string():[solo]})
@@ -225,7 +275,8 @@ fn both_pins_both_authors_versions_and_revoke_on_new_worlds() {
         println!(
             "{}",
             serde_json::json!({"seed":seed,"owner":a,"partner":b,"client":c,"page":id,"document":source,
-            "board":board,"invitation":invitation,"source_change_start":cut,"remaining":solo,"profiles":1,"shots":0})
+            "board":board,"invitation":invitation,"live_document":live_doc.permit,
+            "live_page":live.page.key.version,"latest_changed":live.content!=v1.content,"source_change_start":cut,"remaining":solo,"profiles":1,"shots":0})
         );
     }
 }
