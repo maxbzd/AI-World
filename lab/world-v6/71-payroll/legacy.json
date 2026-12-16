@@ -1,0 +1,39 @@
+{
+  "export": {
+    "events": 143482,
+    "firms": 636,
+    "gap_external_to_firm": 47,
+    "gap_pensioner": 29,
+    "gap_student": 3,
+    "gaps": 47,
+    "rows": 4986,
+    "two_sources": 2
+  },
+  "extra": [
+    [
+      732,
+      240,
+      8830
+    ],
+    [
+      752,
+      240,
+      8830
+    ]
+  ],
+  "on44": "f334a8b64b2ba3e7",
+  "pair": [
+    [
+      694,
+      1301070,
+      null
+    ],
+    [
+      806,
+      2082722,
+      null
+    ]
+  ],
+  "raw": "f334a8b64b2ba3e7",
+  "sha256": "dbd1136cde1cf5730cabf3e9dd3cfbf642589c8f3d1ff3ba10a3f7260c51146f"
+}
