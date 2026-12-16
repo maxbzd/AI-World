@@ -1,0 +1,14 @@
+{"amount_minor":0,"at":0,"author":1,"post":1,"publish_minutes":19,"seed":11401,"source_seq":27}
+{"amount_minor":0,"at":0,"author":2,"post":2,"publish_minutes":19,"seed":11401,"source_seq":28}
+{"amount_minor":0,"at":0,"author":3,"post":3,"publish_minutes":19,"seed":11401,"source_seq":29}
+{"amount_minor":0,"at":0,"author":4,"post":4,"publish_minutes":18,"seed":11401,"source_seq":30}
+{"amount_minor":0,"at":0,"author":5,"post":5,"publish_minutes":20,"seed":11401,"source_seq":31}
+{"amount_minor":0,"at":0,"author":6,"post":6,"publish_minutes":19,"seed":11401,"source_seq":32}
+{"restart": true, "controls": true, "journal": ["0", 32, "99fe40f251028adffb14a0d8330da40bf7dcf1bfd86ec6c76eb4a35242606ee7"]}
+{"chromium": "156.0.8078.129"}
+{"width": 390, "keyboard": true, "network_errors_injected": 1, "cancel": true, "stale": true, "external": [], "errors": []}
+{"width": 768, "keyboard": true, "network_errors_injected": 1, "cancel": true, "stale": true, "external": [], "errors": []}
+{"width": 1440, "keyboard": true, "network_errors_injected": 1, "cancel": true, "stale": true, "external": [], "errors": []}
+{"A": 0, "B": 5, "C": 9, "digest": "a2bfa242c078443b", "events": 308, "kyiv": 4, "posts": 13, "scan_ns": 26888, "seed": 11401, "unknown": 4, "warsaw": 0, "median_us": 2230, "next_day": {"off": {"us": 1529458, "hwm_kib": 32504, "journal": ["21600", 329, "b69e561b538b1257572d34ac8c07cfa6486b9f7dc6c5e97ef422d8b90f2b7a34"]}, "local": {"us": 1539750, "hwm_kib": 32440, "journal": ["21600", 329, "b69e561b538b1257572d34ac8c07cfa6486b9f7dc6c5e97ef422d8b90f2b7a34"]}}}
+{"A": 0, "B": 10, "C": 13, "digest": "5047773a11c90446", "events": 294, "kyiv": 3, "posts": 14, "scan_ns": 8294, "seed": 11402, "unknown": 1, "warsaw": 0, "median_us": 1864, "next_day": {"local": {"us": 1530048, "hwm_kib": 32452, "journal": ["21600", 310, "3dc0fe161d90ccded2cb31aef226bca29057ab5b2b18ea37d265c93f3fab2cae"]}, "off": {"us": 1544504, "hwm_kib": 31972, "journal": ["21600", 310, "3dc0fe161d90ccded2cb31aef226bca29057ab5b2b18ea37d265c93f3fab2cae"]}}}
+{"A": 0, "B": 9, "C": 9, "digest": "52c9b7ae46b6ee0b", "events": 296, "kyiv": 0, "posts": 17, "scan_ns": 20871, "seed": 11403, "unknown": 8, "warsaw": 0, "median_us": 1841, "next_day": {"off": {"us": 1527154, "hwm_kib": 32348, "journal": ["21600", 320, "68d88137898fad89f33ef5773c8e60d3af2f3d0f1295c02e70f42e405ec002e0"]}, "local": {"us": 1523693, "hwm_kib": 32280, "journal": ["21600", 320, "68d88137898fad89f33ef5773c8e60d3af2f3d0f1295c02e70f42e405ec002e0"]}}}
