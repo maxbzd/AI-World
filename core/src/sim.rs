@@ -176,6 +176,7 @@ impl Sim {
             sim.world.apply(t, &ev);
             Ok(())
         })?;
+        sim.world.checkout.verify(&sim.store)?;
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
             sim.store.commit()?;
