@@ -1,6 +1,6 @@
 """Joint core rehearsal. Only disposable directories; no merge, push or real saves."""
-import io
-import os
+import argparse
+import re
 from pathlib import Path
 import subprocess
 import tarfile
@@ -21,7 +21,12 @@ def unpack(folder, rev, *paths):
             raise RuntimeError(f"missing input: git fetch origin {rev}")
 
 
-def assemble(folder):
+def assemble(folder, builder=BUILDER):
+    if not re.fullmatch("[0-9a-f]{40}", builder):
+        raise ValueError("pass the exact verified #102 commit")
+    if builder != BUILDER:
+        subprocess.run(["git", "merge-base", "--is-ancestor", BUILDER, builder], cwd=ROOT, check=True)
+
     unpack(folder, "HEAD", "Cargo.toml", "Cargo.lock", "core", "app/Cargo.toml", "app/src/main.rs",
            "server/Cargo.toml", "server/src/lib.rs", "data/world", "data/initiative-needs",
            "data/initiative-needs-atlas", "lab/initiatives/weights.json", "lab/study-v1.json",
@@ -39,7 +44,7 @@ def assemble(folder):
         with (core / file / "mod.rs").open("a") as stream:
             stream.write(text)
 
-    for rev, package, index in ((BUILDER, "builder", "Index"), (LIBRARY, "library", "Library")):
+    for rev, package, index in ((builder, "builder", "Index"), (LIBRARY, "library", "Library")):
         unpack(folder, rev, "core/src/"+package)
         variant = package.title()
         add("lib", "pub mod wiki;", f"pub mod {package};\n")
@@ -70,7 +75,10 @@ pub(crate) fn wiki_open(w:&World,world_id:&str,s:crate::wiki::Source)->Option<(u
         Block::Text{text} | Block::Document{text,..}=>Some(text.as_str()), _=>None,
     }).collect::<Vec<_>>().join("\n");
     if text.is_empty(){return None;}
-    Some((p.author,p.at_minute,text))
+    // #102 after the consent revision: never infer a hidden author
+    // from an old receipt, a public owner name or a contact block.
+    let author: Option<u32> = p.author.into();
+    Some((author?,p.at_minute,text))
 }
 """)
     append("library", r"""
@@ -95,12 +103,19 @@ fn upstream(w: &World, id: &str, at: SimTime, s: Source) -> Option<(u32, i64, St
     }
 }
 """ + s[s.index("impl Lookup<'_>"):])
-    (folder/"core/tests/wiki_joint110.rs").write_bytes((HERE/"joint.rs").read_bytes())
+    consent = str(builder != BUILDER).lower()
+    test = f"const CONSENT: bool = {consent};\n" + (HERE/"joint.rs").read_text()
+    (folder/"core/tests/wiki_joint110.rs").write_text(test)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--consent-sha", default=BUILDER,
+                        help="verified successor on #83 exposing DiscloseOwner")
+    args = parser.parse_args()
+    print("joint #102", args.consent_sha, "#105", LIBRARY, flush=True)
     with tempfile.TemporaryDirectory(prefix="wiki-joint-") as temp:
         folder = Path(temp)
-        assemble(folder)
+        assemble(folder,args.consent_sha)
         subprocess.run(["cargo", "test", "--locked", "-p", "aiworld-core", "--test",
                         "wiki_joint110", "--", "--nocapture"], cwd=folder, check=True)

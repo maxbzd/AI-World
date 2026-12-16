@@ -72,6 +72,19 @@ fn joint_102_105_projection_and_historical_revocation() {
         Reason::NoSource
     );
     make_page(&mut s, author, Some(id as u64), b::Action::Publish);
+    let disclosure = |allow: bool| {
+        serde_json::from_value::<b::Action>(
+            json!({"kind":"disclose_owner","payload":{"allow":allow}}),
+        )
+        .expect("the requested #102 revision must support explicit disclosure")
+    };
+    if CONSENT {
+        assert_eq!(
+            act(&mut s, editor, Action::Inspect { source: page }).reason,
+            Reason::NoSource
+        );
+        make_page(&mut s, author, Some(id as u64), disclosure(true));
+    }
     for bad in [
         Source { version: 2, ..page },
         Source {
@@ -153,6 +166,52 @@ fn joint_102_105_projection_and_historical_revocation() {
         },
     );
     assert!(!view(&s, god(editor), Some(article))["page"].is_null());
+    if CONSENT {
+        make_page(&mut s, author, Some(id as u64), disclosure(false));
+        let hidden = view(&db.saved(), god(editor), Some(article));
+        assert!(hidden["page"].is_null());
+        assert!(!hidden.to_string().contains("Первое расписание"));
+        make_page(&mut s, author, Some(id as u64), disclosure(true));
+        assert!(!view(&db.saved(), god(editor), Some(article))["page"].is_null());
+        make_page(
+            &mut s,
+            author,
+            Some(id as u64),
+            b::Action::Collaborate {
+                editor: other,
+                allow: true,
+            },
+        );
+        make_page(
+            &mut s,
+            other,
+            Some(id as u64),
+            b::Action::Save {
+                content: b::Content {
+                    title: "Иной составитель".into(),
+                    blocks: vec![b::Block::Text {
+                        text: "Поздний выпуск".into(),
+                    }],
+                },
+            },
+        );
+        make_page(&mut s, author, Some(id as u64), b::Action::Publish);
+        assert_eq!(
+            act(
+                &mut s,
+                editor,
+                Action::Inspect {
+                    source: Source { version: 2, ..page }
+                }
+            )
+            .reason,
+            Reason::NoSource
+        );
+        assert!(!view(&db.saved(), god(editor), Some(article))["page"].is_null());
+        println!(
+            "Explicit v1 author grant and revocation verified; no disclosure for v2 co-author."
+        );
+    }
     make_page(&mut s, author, Some(id as u64), b::Action::Withdraw);
     let after = view(&db.saved(), god(editor), Some(article));
     assert!(!after.to_string().contains("Первое расписание"));
