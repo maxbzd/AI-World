@@ -46,7 +46,10 @@ export CARGO_TARGET_DIR="$out/patched"
 cargo build --locked --release -p aiworld-core --example social80 --example attention87 \
   --config 'profile.release.package.aiworld-core.opt-level=1' \
   --config 'profile.release.package.aiworld-core.codegen-units=128'
-cargo test --locked --release -p aiworld-core --lib --tests --bins \
+cargo test --locked --release -p aiworld-core --bins --test '*' \
+  --config 'profile.release.package.aiworld-core.opt-level=0' \
+  --config 'profile.release.package.aiworld-core.codegen-units=256' -- --test-threads=1
+cargo test --locked --release -p aiworld-core --lib \
   --config 'profile.release.package.aiworld-core.opt-level=0' \
   --config 'profile.release.package.aiworld-core.codegen-units=256' -- --test-threads=1
 python3 -B "$lab/test_experiment.py"
@@ -66,7 +69,7 @@ cmp "$lab/offline-87110.json" "$out/offline-87110.json"
 git apply -R "$lab/wire.patch"
 ```
 
-Один лабораторный запуск после сборки: `"$CARGO_TARGET_DIR/release/examples/attention87" "$out/demo.db" 87101 C full`. Вместо C — OFF/A/B/C/D/E/F. Пустой путь в отдельной временной папке обязателен. Режим OFF отключает весь новый путь. Две фазы `first` и `resume` вместо `full` работают в разных процессах через настоящее сохранение Sim::open_saved. Между ними **только для синтетического теста** сохраняется сводка приватной памяти и подтверждённых связей в соседнем файле .private.json. Это не второе хранилище событий и не изменение формата мира. Не переносить файл, наблюдения stdout или базу в пользовательский профиль. Лаборатория не реализует атомарную защиту такого файла от сбоя питания или одновременного редактирования.
+Один лабораторный запуск после сборки (до удаления патча): `"$CARGO_TARGET_DIR/release/examples/attention87" "$out/demo.db" 87101 C full`. Вместо C — OFF/A/B/C/D/E/F. Пустой путь в отдельной временной папке обязателен. Режим OFF отключает весь новый путь. Две фазы `first` и `resume` вместо `full` работают в разных процессах через настоящее сохранение Sim::open_saved. Между ними **только для синтетического теста** сохраняется сводка приватной памяти и подтверждённых связей в соседнем файле .private.json. Это не второе хранилище событий и не изменение формата мира. Не переносить файл, наблюдения stdout или базу в пользовательский профиль. Лаборатория не реализует атомарную защиту такого файла от сбоя питания или одновременного редактирования.
 
 ## Точки подключения для общей проверки
 
