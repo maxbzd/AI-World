@@ -202,6 +202,14 @@ impl World {
             x.order.world_id == world
                 && x.order.transaction_id == transaction
                 && x.stage == Stage::Due(target)
+                && self
+                    .businesses
+                    .get(&x.order.seller)
+                    .is_some_and(|b| b.open && b.owner == x.order.owner)
+                && self
+                    .businesses
+                    .get(&x.order.service)
+                    .is_some_and(|b| b.open && b.owner == x.order.support)
         })
     }
 }

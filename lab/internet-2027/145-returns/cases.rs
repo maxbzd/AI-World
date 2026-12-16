@@ -61,6 +61,7 @@ impl Source for Fixture {
 fn make() -> Result<(Dir, Sim, Fixture)> {
     let dir = Dir::new()?;
     let mut s = Sim::create_studio(&dir.db(), pack(), 145001, 10, brain())?;
+    s.store.meta_set("studio", "pending")?;
     let residents = (1..=10)
         .map(|id| {
             let mut f = s.studio_random_founder(id);
@@ -395,5 +396,36 @@ fn replacement_consent_rechecks_stock_and_does_not_guess_identity() -> Result<()
     s.run_until(SimTime(421))?;
     attempt(&mut s, &f, 2, Accept, Reason::AmbiguousItem)?;
     assert_eq!(s.world.digest(), open(&dir.db())?.world.digest());
+    Ok(())
+}
+
+#[test]
+fn old_owner_cannot_release_a_new_owners_funds_or_read_the_case() -> Result<()> {
+    let (_dir, mut s, mut f) = make()?;
+    f.0.order.cancelled = true;
+    apply(&mut s, &f, 2, File(Claim::Missing))?;
+    apply(&mut s, &f, 1, Answer(Reply::AcknowledgeCancellation))?;
+    assert!(s.world.returns_permit(ID, 3, 4, 17345));
+    for (business, owner) in [(1, 1), (2, 5)] {
+        // Counterfactual mutation of the projection only, not a transfer command.
+        s.world.businesses.get_mut(&business).unwrap().owner = 4;
+        assert!(!s.world.returns_permit(ID, 3, 4, 17345));
+        assert!(s.returns_view(access(owner), ORDER)?.is_none());
+        assert!(s.returns_view(access(4), ORDER)?.is_none());
+        s.world.businesses.get_mut(&business).unwrap().owner = owner;
+    }
+    Ok(())
+}
+
+#[test]
+fn settled_external_receipt_must_not_start_a_second_case() -> Result<()> {
+    let (_dir, mut s, mut f) = make()?;
+    f.0.refund = Some(Receipt {
+        transaction_id: 4,
+        refund_seq: 6,
+        total_minor: 1,
+    });
+    attempt(&mut s, &f, 2, File(Claim::Missing), Reason::AlreadyRefunded)?;
+    assert!(s.returns_view(access(2), ORDER)?.is_none());
     Ok(())
 }

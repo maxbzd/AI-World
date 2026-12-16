@@ -221,6 +221,7 @@ impl Sim {
         self.store.meta_set(SEAL, &seal)?;
         tx.commit()?;
         self.world.apply(SimTime(now), &event);
+        self.stats.events += 1;
         Ok(Outcome::new(seq, Reason::Applied, Some(seq)))
     }
 }
