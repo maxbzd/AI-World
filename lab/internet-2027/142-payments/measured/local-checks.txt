@@ -1,0 +1,67 @@
+Linux x86_64; rustc/cargo 1.100.1; aiworld-core --lib -- --test-threads=1
+Selected log lines; omitted verbose standalone #93 JSON output.
+payments=eec5d320aa4bdac9606b479093ab7b734e2608bb
+history=bbd2eb8b5303f1bf03f07ca97df45d8e76129bd0 (joint only)
+
+working copy
+running 125 tests
+test business::tests::print_economics ... ignored
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test payments::tests::a_changed_live_record_is_never_reported_as_a_successful_retry ... ok
+test payments::tests::cancellation_works_after_seller_closes ... ok
+test payments::tests::copied_world_must_not_hide_an_inherited_hold_or_confirm_the_old_checkout ... ok
+test payments::tests::direct_retries_race_and_wrong_key ... ok
+test payments::tests::hold_capture_refund_and_participant_statements ... ok
+test payments::tests::insufficient_service_or_seller_funds_cannot_partially_refund ... ok
+test payments::tests::missing_unit_revocation_busy_tampering_and_wrong_world ... ok
+test payments::tests::process_loss_before_and_after_commit ... ok
+test payments::tests::reject_tampered_money_key_time_or_missing_marker ... ok
+test payments::tests::sqlite_failure_rolls_back_both_row_and_world ... ok
+test payments::tests::viewing_the_quote_is_not_a_payment_and_stale_approval_fails ... ok
+test payments::tests::voluntary_gift_after_a_hold_sees_only_available_cash ... ok
+test result: ok. 123 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 50.36s
+
+clean clone
+running 125 tests
+test business::tests::print_economics ... ignored
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test payments::tests::a_changed_live_record_is_never_reported_as_a_successful_retry ... ok
+test payments::tests::cancellation_works_after_seller_closes ... ok
+test payments::tests::copied_world_must_not_hide_an_inherited_hold_or_confirm_the_old_checkout ... ok
+test payments::tests::direct_retries_race_and_wrong_key ... ok
+test payments::tests::hold_capture_refund_and_participant_statements ... ok
+test payments::tests::insufficient_service_or_seller_funds_cannot_partially_refund ... ok
+test payments::tests::missing_unit_revocation_busy_tampering_and_wrong_world ... ok
+test payments::tests::process_loss_before_and_after_commit ... ok
+test payments::tests::reject_tampered_money_key_time_or_missing_marker ... ok
+test payments::tests::sqlite_failure_rolls_back_both_row_and_world ... ok
+test payments::tests::viewing_the_quote_is_not_a_payment_and_stale_approval_fails ... ok
+test payments::tests::voluntary_gift_after_a_hold_sees_only_available_cash ... ok
+test result: ok. 123 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 47.07s
+
+joint with #93
+running 135 tests
+test business::tests::print_economics ... ignored
+test history::digital::tests::concurrent_confirmation_restores_same_receipt_on_both_handles ... ok
+test history::digital::tests::copy_preserves_history_not_foreign_confirmations ... ok
+test history::digital::tests::damaged_receipts_fail_closed ... ok
+test history::digital::tests::denial_revoke_upgrade_uninstall_and_overlap ... ok
+test history::digital::tests::refusal_and_cancellation_do_not_reserve_a_key_or_an_interval ... ok
+test history::digital::tests::stale_connection_clock_and_active_transactions ... ok
+test history::digital::tests::strict_wire_and_scope ... ok
+test history::digital::tests::studio_draft_does_not_leave_phantom_revision ... ok
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test payments::tests::a_changed_live_record_is_never_reported_as_a_successful_retry ... ok
+test payments::tests::cancellation_works_after_seller_closes ... ok
+test payments::tests::copied_world_must_not_hide_an_inherited_hold_or_confirm_the_old_checkout ... ok
+test payments::tests::direct_retries_race_and_wrong_key ... ok
+test payments::tests::hold_capture_refund_and_participant_statements ... ok
+test payments::tests::insufficient_service_or_seller_funds_cannot_partially_refund ... ok
+test payments::tests::joint93_real_gift_then_order_then_reopen ... gift=[20] payment=[21] refund=[22] end_revision=23
+test payments::tests::missing_unit_revocation_busy_tampering_and_wrong_world ... ok
+test payments::tests::process_loss_before_and_after_commit ... ok
+test payments::tests::reject_tampered_money_key_time_or_missing_marker ... ok
+test payments::tests::sqlite_failure_rolls_back_both_row_and_world ... ok
+test payments::tests::viewing_the_quote_is_not_a_payment_and_stale_approval_fails ... ok
+test payments::tests::voluntary_gift_after_a_hold_sees_only_available_cash ... ok
+test result: ok. 133 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 57.02s
