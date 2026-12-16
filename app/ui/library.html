@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' blob:; media-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Библиотека · AI World</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="foyer.css">
+<link rel="stylesheet" href="library.css">
+<script type="module" src="library.js"></script>
+</head>
+<body class="shelf">
+<header><a href="/menu/#worlds">← Мои миры</a><span>AI World · Симуляция</span><button id="refresh" class="sm">Обновить</button></header>
+<main>
+  <section class="hero">
+    <div><span class="eyebrow">Личная мастерская</span><h1>Библиотека</h1><p>Описание, рисунок или мелодия. Файлы остаются в этом мире.</p></div>
+    <div id="size"></div>
+  </section>
+  <div id="tools"></div>
+  <p id="notice" role="status" aria-live="polite">Открываем библиотеку…</p>
+  <div id="shelf"></div>
+</main>
+<dialog id="edit" aria-labelledby="label"><form id="form"></form></dialog>
+</body>
+</html>

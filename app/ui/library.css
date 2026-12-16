@@ -1,0 +1,44 @@
+.shelf { overflow:auto; height:auto; min-height:100%; background: radial-gradient(ellipse at 85% -15%,#594361 0%,transparent 60%),var(--bg) }
+.shelf header,.shelf main { width:min(1180px,92%); margin:auto; padding:18px 0 }
+.shelf header,.shelf .line,.shelf .hero { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+.shelf header { border-bottom:1px solid var(--line-2); justify-content:space-between; color:var(--text-2) }
+.shelf a { color:var(--accent) }
+.shelf .hero { margin:8px 0 24px; justify-content:space-between }
+.shelf h1 { margin:6px 0; font:normal clamp(36px,5vw,62px)/1.12 var(--font-display) }
+.shelf h2,.shelf h3,.shelf p { margin:6px 0; overflow-wrap:anywhere }
+.shelf p,.shelf small { color:var(--text-2) }
+.shelf h2 { font:normal 26px/1.2 var(--font-display) }
+.shelf .eyebrow,.shelf .meta { font:600 12px/1.5 var(--font); color:var(--accent); letter-spacing:.09em; text-transform:uppercase }
+.shelf #notice { min-height:1.6em; margin:18px 0; color:var(--pos) }
+.shelf #notice.bad { color:var(--neg) }
+.shelf :focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+.shelf .line { margin:10px 0 }
+.shelf #size { min-width:200px; font:14px/1.45 var(--font) }
+.shelf progress { display:block; width:100%; height:10px; margin:6px 0; accent-color:var(--accent) }
+.shelf select,.shelf input,.shelf button { min-width:0; max-width:100%; white-space:normal }
+.shelf .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr)); gap:14px; margin:12px 0 24px }
+.shelf article,.shelf #tools,.shelf .empty,.shelf dialog { padding:18px; border:1px solid var(--line-2); border-radius:16px; background:var(--bg-2) }
+.shelf article { display:flex; flex-direction:column; align-items:stretch; gap:6px; min-width:0 }
+.shelf article h3 { font:normal 24px/1.15 var(--font-display); color:var(--text) }
+.shelf article .line { margin:4px 0; gap:6px }
+.shelf img,.shelf .stamp { width:100%; height:142px; border-radius:10px; background:#171528; display:grid; place-items:center; object-fit:contain; image-rendering:pixelated; color:var(--text-2) }
+.shelf audio { width:100%; max-width:420px }
+.shelf dialog { color:var(--text); width:min(520px,94vw); max-height:90vh; overflow:auto; box-shadow:0 24px 80px #08051588 }
+.shelf dialog::backdrop { background:#09071dbb }
+.shelf label { display:block; margin:14px 0 4px; color:var(--text-2) }
+.shelf label>input,.shelf label>select { display:block; width:100%; margin-top:5px }
+.shelf .canvas { display:grid; grid-template-columns:repeat(12,1fr); width:min(100%,390px); gap:2px; margin:12px 0 }
+.shelf button.dot { min-width:0; width:100%; padding:0; aspect-ratio:1; border-radius:3px; border:1px solid var(--line-2) }
+.shelf button.dot:focus-visible { z-index:1; outline-offset:0 }
+.shelf button.dot[data-color="0"] { background:#141b23 }
+.shelf button.dot[data-color="1"] { background:#f6942c }
+.shelf button.dot[data-color="2"] { background:#fce0a2 }
+.shelf button.dot[data-color="3"] { background:#7cc0c9 }
+.shelf button.dot[data-color="4"] { background:#4a6490 }
+.shelf button.dot[data-color="5"] { background:#dd575a }
+@media(max-width:570px) {
+ .shelf header span { order:3; width:100%; font-size:12px }
+ .shelf .hero { margin-top:0 }
+ .shelf #tools,.shelf article,.shelf dialog { padding:14px }
+ .shelf select { width:100% }
+}
