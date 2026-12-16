@@ -36,6 +36,10 @@ pub struct Agenda {
     pub(crate) experience: crate::identity::Experience,
 }
 impl Agenda {
+    pub(crate) fn next_id(&self) -> Option<u32> {
+        self.serial.checked_add(1)
+    }
+
     pub fn validate(&self, p: &Primitive) -> Result<(), &'static str> {
         let short = |s: &str| !s.trim().is_empty() && s.chars().count() <= 150;
         match p {

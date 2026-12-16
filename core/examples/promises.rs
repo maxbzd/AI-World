@@ -3,6 +3,7 @@ use aiworld_core::{
     mind::{Brain, CacheMode},
     mock::MockMind,
     pack::Pack,
+    promises::Mode,
     sim::Sim,
 };
 use anyhow::{Result, ensure};
@@ -29,20 +30,27 @@ fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().collect();
     ensure!(
         args.len() == 7,
-        "NEW_DB off SEED RESIDENTS DAYS RESTART_DAY_OR_ZERO"
+        "NEW_DB MODE SEED RESIDENTS DAYS RESTART_DAY_OR_ZERO"
     );
     let db = Path::new(&args[1]);
     ensure!(!db.exists(), "refuse existing file");
-    ensure!(args[2] == "off");
+    let mode = match args[2].as_str() {
+        "off" => Mode::Off,
+        "strict" => Mode::Strict,
+        "scoped" => Mode::Scoped,
+        _ => anyhow::bail!("choose off, strict or scoped"),
+    };
     let days: i64 = args[5].parse()?;
     let split: i64 = args[6].parse()?;
     ensure!((0..days).contains(&split));
     let pack = Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019"))?;
     let mut sim = Sim::create(db, pack, args[3].parse()?, args[4].parse()?, brain())?;
+    sim.promise_mode = mode;
     let start = sim.world.now;
     if split != 0 {
         sim.run_until(start.plus_days(split))?;
         sim = reopen(sim, db)?;
+        sim.promise_mode = mode;
     }
     sim.run_until(start.plus_days(days))?;
     let sim = reopen(sim, db)?;

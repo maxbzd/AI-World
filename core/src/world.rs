@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub(crate) promises: crate::promises::Ledger,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -1138,7 +1139,9 @@ impl World {
                             self.agendas.entry(peer).or_default().remember(t, update, Some(*id), 4);
                         }
                     }
-                    self.agendas.entry(*id).or_default().record(t, intent, a);
+                    let agenda = self.agendas.entry(*id).or_default();
+                    agenda.record(t, intent, a);
+                    self.promises.record(*id, t, a, agenda);
                     if a.ok && matches!(a.primitive, Primitive::Plan { .. } | Primitive::Review { .. }) {
                         for (_, delta) in &a.effects {
                             if let Delta::Message { to, .. } = delta {

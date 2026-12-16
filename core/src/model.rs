@@ -570,6 +570,9 @@ pub struct PriceInfo {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ResolvedAction {
     pub primitive: Primitive,
+    /// None for every legacy action and for ordinary unbound chat.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub promise: Option<crate::promises::Receipt>,
     /// The action was carried out (time and money were spent). Its outcome is in `note` and `effects`.
     pub ok: bool,
     pub note: String,
@@ -580,7 +583,7 @@ pub struct ResolvedAction {
 
 impl ResolvedAction {
     pub fn new(primitive: Primitive) -> Self {
-        ResolvedAction { primitive, ok: false, note: String::new(), minutes: 0, price: None, effects: vec![] }
+        ResolvedAction { primitive, promise: None, ok: false, note: String::new(), minutes: 0, price: None, effects: vec![] }
     }
 
     pub fn cash_delta_for(&self, who: ResidentId) -> i64 {

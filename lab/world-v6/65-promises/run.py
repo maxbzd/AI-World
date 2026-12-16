@@ -1,66 +1,26 @@
-"""Run real offline R6 in newly created worlds, then read SQLite independently."""
+"""Offline R6 experiment in synthetic temporary worlds, assertions and exact reruns."""
 import argparse
 import collections
 import hashlib
 import json
 import os
 from pathlib import Path
-import sqlite3
 import subprocess
 import tempfile
+
+from audit import audit
 
 ROOT = Path(__file__).resolve().parents[3]
 TARGET = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
 BIN = TARGET / "debug/examples" / ("promises.exe" if os.name == "nt" else "promises")
-DAY = 1440
-
-
-def audit(db):
-    counts = collections.Counter()
-    digest = hashlib.sha256()
-    with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True) as conn:
-        end = int(conn.execute("SELECT value FROM meta WHERE key='now'").fetchone()[0])
-        rows = conn.execute("SELECT seq,t,payload FROM events ORDER BY seq")
-        for seq, at, payload in rows:
-            counts["events"] += 1
-            assert seq == counts["events"]
-            digest.update(f"{seq}:{at}:{payload}\n".encode())
-            event = json.loads(payload)
-            actor = event.get("id")
-            for action in event.get("actions", []):
-                if not action["ok"]:
-                    continue
-                p = action["primitive"]
-                effects = action["effects"]
-                messages = [(sender, d["to"], d["text"]) for sender, d in effects if d["type"] == "message"]
-                counts["messages"] += len(messages)
-                counts["tagged_text"] += sum(t.startswith("Встреча ") and ": " in t for _, _, t in messages)
-                if p["kind"] == "plan":
-                    counts["plans"] += 1
-                    counts["addressed"] += int(p["to"] is not None)
-                    counts["study"] += int(p["goal"] == "Вернуться к занятиям")
-                elif p["kind"] == "review":
-                    counts["closed" if p["next"] is None else "changed"] += 1
-                elif p["kind"] == "leisure" and p["activity"] == "invite":
-                    guest = p["who"]
-                    assert [(s, r) for s, r, _ in messages] == [(actor, guest), (guest, actor)]
-                    counts["instant"] += 1
-                    host = next(d["record"] for rid, d in effects if rid == actor and
-                                d["type"] == "life" and d["record"]["change"] == "calendar")
-                    b = host["booking"]
-                    if b:
-                        counts["instant_book"] += 1
-                        counts["instant_later"] += int(b["when"] // DAY - at // DAY == 4)
-                        counts["due"] += int(b["when"] <= end)
-                    else:
-                        counts["instant_no"] += 1
-            if event["type"] == "effects" and event["cause"] == "Встреча":
-                pair = [d["record"] for _, d in event["effects"]
-                        if d["type"] == "life" and d["record"]["change"] == "calendar"]
-                assert len(pair) == 2 and pair[0]["attended"] == pair[1]["attended"]
-                counts["met" if pair[0]["attended"] else "missed"] += 1
-    assert counts["met"] + counts["missed"] == counts["due"]
-    return counts, digest.hexdigest()
+MODES = ("off", "strict", "scoped")
+SUITES = {
+    # First eight development worlds are the original #50 cohort.
+    "baseline": (range(50501, 50509), 12, 30, ("off",)),
+    "dev": (range(50501, 50509), 12, 30, MODES),
+    "compare": (range(65101, 65117), 12, 60, MODES),
+    "owner": (range(65201, 65205), 24, 60, MODES),
+}
 
 
 def run(seed, mode, n, days, split):
@@ -69,20 +29,49 @@ def run(seed, mode, n, days, split):
         cmd = [BIN, db, mode, str(seed), str(n), str(days), str(split)]
         env = {k: v for k, v in os.environ.items() if not k.startswith("AIWORLD_")}
         state = subprocess.check_output(cmd, text=True, env=env).strip()
-        counts, log = audit(db)
-        return dict(seed=seed, mode=mode, state=state, log=log, counts=dict(counts))
+        counts, log, traces = audit(db)
+        return dict(seed=seed, mode=mode, state=state, log=log, counts=dict(+counts), traces=traces)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("suite", choices=SUITES)
+    parser.add_argument("--details", action="store_true", help="also print per-seed counts and event IDs")
+    args = parser.parse_args()
+    if not __debug__:
+        raise SystemExit("Run without -O. Assertions are part of the audit.")
+    if not BIN.exists():
+        raise SystemExit("Build first: cargo build --locked -p aiworld-core --example promises")
+    seeds, n, days, modes = SUITES[args.suite]
+    for mode in modes:
+        total = collections.Counter()
+        series = hashlib.sha256()
+        examples = {}
+        for seed in seeds:
+            row = run(seed, mode, n, days, 0)
+            if args.suite == "owner":
+                other = run(seed, mode, n, days, 17)
+                assert row == other, ("restart mismatch", seed, mode, row["log"], other["log"])
+            counts = collections.Counter(row["counts"])
+            total.update(counts)
+            for field in ("covered", "agreed", "linked_met"):
+                total[field + "_worlds"] += int(counts[field] > 0)
+            for key, steps in row["traces"].items():
+                labels = {name for name, _ in steps}
+                for label in ("renew", "respect", "missed", "met", "expire"):
+                    if label in labels:
+                        examples.setdefault(label, (seed, key, steps))
+            data = json.dumps(row, sort_keys=True)
+            series.update((data + "\n").encode())
+            if args.details:
+                print(data)
+        if args.suite in ("baseline", "dev") and mode == "off":
+            assert (total["events"], total["plans"], total["tagged_text"]) == (2369, 34, 0)
+        print(json.dumps(dict(suite=args.suite, mode=mode, worlds=len(seeds), founders=n, days=days,
+                              restarts=len(seeds) if args.suite == "owner" else 0,
+                              sha256=series.hexdigest(), total=total, examples=examples), sort_keys=True),
+              flush=True)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suite", choices=["baseline"])
-    args = parser.parse_args()
-    if not __debug__:
-        raise SystemExit("Run without -O; assertions are part of the audit.")
-    total = collections.Counter()
-    for seed in range(50501, 50509):
-        row = run(seed, "off", 12, 30, 0)
-        total.update(row["counts"])
-        print(json.dumps(row, sort_keys=True))
-    assert (total["events"], total["plans"], total["tagged_text"]) == (2369, 34, 0)
-    print(json.dumps(dict(total=total), sort_keys=True))
+    main()

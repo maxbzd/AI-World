@@ -37,6 +37,7 @@ pub mod model;
 pub mod pack;
 pub mod pricing;
 pub mod projects;
+pub mod promises;
 mod recall;
 pub mod replay;
 pub mod rng;
