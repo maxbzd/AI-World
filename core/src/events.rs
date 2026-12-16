@@ -15,6 +15,7 @@ fn home_country() -> String {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Event {
+    Library { record: Box<crate::library::Record> },
     WorldCreated {
         seed: u64,
         residents: u32,
@@ -162,6 +163,7 @@ impl Event {
             Event::ChildCosts { .. } => "child_costs",
             Event::HealthMonthly { .. } => "health_monthly",
             Event::WorkMonthly { .. } => "work_monthly",
+            Event::Library { .. } => "library",
             Event::GroupMonthly { .. } => "group_monthly",
             Event::Estate { .. } => "estate",
             Event::StudyMonthly { .. } => "study_monthly",
@@ -191,6 +193,7 @@ impl Event {
             | Event::Defaulted { id }
             | Event::Died { id, .. }
             | Event::Bequest { to: id, .. } => Some(*id),
+            Event::Library { .. } => None, // No private author in resident timelines.
             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } | Event::GroupMonthly { .. } => None,
             Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
         }

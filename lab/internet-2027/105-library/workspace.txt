@@ -1,0 +1,44 @@
+Checks for d3f2c3e6c377aa65f86a99d7836956697e270a7c; runtime unchanged from 6af13b6.
+
+Initial Cargo groups; engine interrupted and not counted here
+Running unittests src/main.rs [AIWorld] | test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Running unittests src/lib.rs [aiworld_core] | test result: ok. 111 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out
+   test business::tests::print_economics ... ignored
+   test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+Running unittests src/main.rs [aiworld] | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Running tests/discovery.rs [discovery] | test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+Remaining prebuilt test binaries; engine from the start
+Running aiworld-server | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Running aiworld_server | test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Running api | test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Running evidence_chain | test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Running initiative_integration | test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Running initiatives | test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Running intent_planner | test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Running library105 | test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Running personal | test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Running review_balance | test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Running scale_replay | test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Running studio_next | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+Cargo doc-tests
+Doc-tests aiworld_core | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Doc-tests aiworld_server | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+Total across completed groups: 249 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out.
+No completed result for engine.rs (49 declared). Both runs interrupted manually, exit 130.
+Initial: 2 passed, third in progress. Restart: 7 passed, eighth in progress. None counted.
+workspace [partial only]:
+  test a_car_is_bought_costs_money_loses_value_and_is_sold ... ok
+  test a_car_on_credit_needs_a_job_and_is_paid_back ... ok
+  test a_real_market_forms_between_residents_and_their_businesses ...
+extras [partial only]:
+  test a_car_is_bought_costs_money_loses_value_and_is_sold ... ok
+  test a_car_on_credit_needs_a_job_and_is_paid_back ... ok
+  test a_real_market_forms_between_residents_and_their_businesses ... ok
+  test a_real_person_can_be_added_and_is_protected ... ok
+  test a_world_refuses_to_run_on_changed_data ... ok
+  test agenda_checkin_reaches_only_the_contact_and_never_transfers_cash ... ok
+  test agenda_survives_reopen_and_wakes_once_per_deadline ... ok
+  test asking_ahead_in_parallel_does_not_change_the_world ...

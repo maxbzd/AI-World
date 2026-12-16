@@ -1,0 +1,4 @@
+seed=10551 days=30 residents=16 off_us=520253 on_us=693600 events=378 cash_delta=0
+seed=10552 days=30 residents=16 off_us=573293 on_us=376135 events=392 cash_delta=0
+seed=10553 days=30 residents=16 off_us=605889 on_us=416763 events=406 cash_delta=0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.97s
