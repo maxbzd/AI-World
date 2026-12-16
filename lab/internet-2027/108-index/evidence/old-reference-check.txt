@@ -1,0 +1,5 @@
+108001: audit_world alone, not the Rust index, in-memory changes to a report
+id rejected: wrong publication
+app_id accepted
+world_id accepted
+version accepted

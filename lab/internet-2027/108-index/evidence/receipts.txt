@@ -1,0 +1,10 @@
+108001 post allowed; no publication + six forged references rejected
+108001 site allowed; future version, missing/double unbind, wrong restoration rejected
+108101 post allowed; no publication + six forged references rejected
+108101 site allowed; future version, missing/double unbind, wrong restoration rejected
+108102 post allowed; no publication + six forged references rejected
+108102 site allowed; future version, missing/double unbind, wrong restoration rejected
+108103 post allowed; no publication + six forged references rejected
+108103 site allowed; future version, missing/double unbind, wrong restoration rejected
+108201 post allowed; no publication + six forged references rejected
+108201 site allowed; future version, missing/double unbind, wrong restoration rejected

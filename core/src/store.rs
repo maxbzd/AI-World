@@ -9,6 +9,9 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::Path;
 
+#[path = "index/r6_store.rs"]
+mod index108;
+
 struct LlmRow {
     kind: String,
     model: String,
