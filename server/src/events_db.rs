@@ -84,4 +84,28 @@ mod tests {
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
+
+    #[test]
+    fn game_feed_reveals_neither_player_nor_wish_even_if_one_tag_is_wrong() {
+        let dir = std::env::temp_dir().join(format!("feed128-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let db = dir.join("feed.db");
+        let c = Connection::open(&db).unwrap();
+        c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY, t, kind, subject, payload)").unwrap();
+        for (kind, tag) in [("game_v1", "game_v1"), ("game_v1", "effects"), ("effects", "game_v1")] {
+            let payload = json!({"type":tag,"record":{"request":{"actor":9,"command":{"kind":"wish"}}}});
+            c.execute("INSERT INTO events(t,kind,subject,payload) VALUES(0,?1,9,?2)",
+                      params![kind, payload.to_string()]).unwrap();
+        }
+        drop(c);
+        let (items, last) = events_after(&db, 0, 3).unwrap();
+        assert_eq!((items.len(),last), (3,3));
+        for item in items {
+            assert_eq!(item["subject"], Value::Null);
+            assert_eq!(item["kind"], "game_v1");
+            assert_eq!(item["payload"], json!({"type":"game_v1"}));
+        }
+        std::fs::remove_file(db).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
 }
