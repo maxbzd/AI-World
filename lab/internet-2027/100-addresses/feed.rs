@@ -18,7 +18,7 @@ fn hide_address_payload_and_actor_even_on_kind_mismatch() {
         let body = json!({"type":tag,"record":{"request":{"actor":7,"target":"private.sim","request_id":"secret"}}});
         db.execute(
             "INSERT INTO events VALUES (?1,0,?2,7,?3)",
-            params![i + 1, kind, body.to_string()],
+            params![(i + 1) as i64, kind, body.to_string()],
         )
         .unwrap();
     }
