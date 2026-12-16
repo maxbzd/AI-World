@@ -1,6 +1,6 @@
 # №122 · Входящие в AI World
 
-[Draft #95](https://github.com/maxbzd/AI-World/pull/95) → `ai/internet-2027`. [Исходная проба и критерии](PROTOCOL.md).
+[Draft #95](https://github.com/maxbzd/AI-World/pull/95) → `ai/internet-2027`. [Исходная проба и критерии](PROTOCOL.md) · **[Результаты и скриншоты](REPORT.md)**.
 Только локальная вымышленная симуляция. Нет внешних отправок, новых моделей или изменений формата мира.
 
 ### В настольной игре
@@ -59,6 +59,7 @@ sh "$L/join.sh" "$T/join"
   "$T/joint/debug/examples/inbox122" "$T/storm.db" 12201 storm
 )
 python3 -B "$L/trace.py" "$T"/invite*.db
+python3 -B "$L/storm.py" "$T/storm.db"
 ```
 
 Откат: отключить центр в UI или запускать исходный Desktop на обычных сохранениях R6. Для отмены кода не подключать эту ветку. Не открывать тестовые файлы совместного стенда старой версией: форматы событий зависимостей там отсутствуют.
