@@ -8,6 +8,7 @@ const actor = Number(params.get('actor'));
 const headers = {'Content-Type':'application/json', 'X-AIWorld':'1','X-Builder-Actor':String(actor)};
 let generation = 0, dirty = false, busy = false, retry = null;
 let verify = null, checking = false;
+const byteSize = content => new TextEncoder().encode(JSON.stringify(content)).byteLength;
 const positive = n => Number.isSafeInteger(n) && n > 0;
 const anchor = (text, href) => Object.assign(el('a', text), {href});
 function link(page, version) {
@@ -19,6 +20,7 @@ function message(text, error = false) {
   notice.className = error ? 'error' : '';
   notice.replaceChildren(document.createTextNode(text));
   notice.focus({preventScroll:true});
+  if (error) notice.scrollIntoView({block:'start'});
 }
 function clear() {
   generation++;
@@ -195,6 +197,10 @@ function editor(id, note='', diaryEntry=false) {
     const status = el('p',null,'saved');
     const save = button(id?'Сохранить черновик':'Создать черновик',()=>form.requestSubmit(),'primary');
     const request = action => {
+      // Limit UTF-8 bytes, not JS characters: five valid documents may
+      // otherwise exceed even the transport limit and trap the retry UI.
+      if (action.payload?.content && byteSize(action.payload.content) > 32 * 1024)
+        return message('Страница больше 32 КиБ. Сократите текст, затем сохраните черновик.', true);
       if (busy || retry) return;
       const req = {world_id, actor, request_id:crypto.randomUUID(), expected_revision:view.revision,
         expected_minute:view.minute,target:id,action};
@@ -255,6 +261,7 @@ function editor(id, note='', diaryEntry=false) {
     function refresh() {
       status.textContent = dirty ? 'Не сохранено' : info?.has_draft ? 'Черновик · автор №' + info.author :
         info?.latest_visible ? 'Опубликовано · версия ' + info.latest_visible : id ? 'Снято с публикации' : 'Новая страница';
+      status.textContent += ' · ' + (byteSize(content)/1024).toFixed(1) + ' / 32 КиБ';
       aside.replaceChildren(preview(content,'Предпросмотр · вид страницы'));
       if (!id) return;
       tools.hidden = dirty;
