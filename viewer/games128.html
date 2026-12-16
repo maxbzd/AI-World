@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI World · Игровая полка</title>
+<style>
+:root{color-scheme:dark;--ink:#fff3dc;--soft:#b1c5cc;--jade:#80e4cf;--amber:#ffc574;--line:#36515b;--bg:#071c2a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% 0%,#1a4752,transparent 57%),var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px clamp(16px,4vw,52px) 50px}
+nav,.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding-bottom:20px;border-bottom:1px solid var(--line);font-size:14px}
+b,.em{color:var(--jade)}
+h1{font:normal clamp(36px,5vw,68px)/1.03 Georgia,serif;margin:10px 0 16px;letter-spacing:-.03em;overflow-wrap:anywhere}
+h2{font-size:19px;margin:0 0 14px}h3{font-size:16px;margin:12px 0}
+p{margin:8px 0}
+.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:var(--amber)}
+small,.small{font-size:14px;color:var(--soft)}
+button{font:inherit;cursor:pointer;min-height:44px;padding:9px 15px;border:1px solid #4b7375;border-radius:13px;background:#183944;color:var(--ink)}
+button.primary{background:var(--jade);color:#09242a;border-color:transparent;font-weight:650}
+button:disabled{cursor:default;opacity:.52}button:enabled:hover{border-color:var(--amber);box-shadow:0 0 0 2px #ffc57430}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.panel{padding:22px;border:1px solid var(--line);border-radius:22px;background:#0b2534bf;margin-bottom:16px;overflow-wrap:anywhere}
+.box{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 5px}
+#notice{min-height:48px;padding:10px 0;color:var(--amber)}
+#mode{margin:24px 0 0}.numbers{display:flex;gap:24px;margin:12px 0 16px}
+.numbers strong{display:block;font:34px/1.2 Georgia;color:var(--jade)}
+.lamps{display:flex;gap:4%;justify-content:center;padding:18px 0}
+.lamp{position:relative;flex:0 0 26%;border-radius:42% 42% 16px 16px;aspect-ratio:3/4;max-width:105px;background:linear-gradient(#405966,#112b3b);font:38px Georgia;color:#fff}
+.lamp.lit{background:linear-gradient(#dcac61,#684028);border-color:var(--amber);box-shadow:0 -6px 26px #ffbc6360}
+.lamp small{display:block;color:var(--ink);font:13px system-ui;margin-top:4px}
+.note{padding:8px 0;border-top:1px solid var(--line);margin-top:12px}
+#cost{font-weight:650;color:var(--amber)}
+dialog{max-width:min(400px,90%);border:1px solid var(--line);padding:24px;border-radius:20px;color:var(--ink);background:#173444}
+dialog::backdrop{background:#04141eba}
+[hidden]{display:none!important}
+@media(max-width:730px){.grid{grid-template-columns:minmax(0,1fr)}.panel{padding:16px}nav{font-size:13px}main{padding-top:12px}.numbers{gap:16px}.numbers strong{font-size:30px}#mode{margin-top:15px}.lamp{font-size:32px}.box button{flex-grow:1}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s,border-color .15s}}
+</style>
+<main>
+<nav><span><b>AI WORLD</b>　/　Игровая полка</span><button id="refresh">Обновить</button></nav>
+<p class="kicker" id="mode">Симуляция · загрузка</p>
+<h1 id="title">Игры жителей</h1>
+<p id="context" class="small"></p>
+<div id="notice" role="status" aria-live="polite">Открываем мир…</div>
+<div id="page" class="grid" hidden>
+<section>
+<div class="panel">
+<div class="bar"><h2>Steam · магазин</h2><span id="cost"></span></div>
+<div class="numbers" id="numbers"></div>
+<div class="box" id="shop"></div>
+<p class="small" id="ownership"></p>
+</div>
+<div class="panel" id="board">
+<div class="kicker" id="platform"></div>
+<h2 id="heading"></h2>
+<p>Зажги все огни: цель 0 · 0 · 0. Нажатие меняет выбранное число и соседа справа на +1. После 3 снова 0.</p>
+<div id="lamps" class="lamps"></div>
+<p id="steps" class="small" aria-live="polite"></p>
+<div id="controls" class="box"></div>
+<p class="small" id="slot"></p>
+</div>
+</section>
+<section>
+<div class="panel"><h2>Отзывы после игры</h2><p id="ratings"></p>
+<p class="small" id="review"></p><div id="votes" class="box"></div></div>
+<div class="panel"><div class="bar"><h2>Клуб игроков</h2><span id="count" class="em"></span></div>
+<div id="messages"></div><div id="forum" class="box"></div></div>
+</section>
+</div>
+<small>Вымышленные площадки внутри AI World. Без внешних аккаунтов и настоящих покупок.</small>
+</main>
+<dialog id="confirm"><h2>Вмешательство в мир</h2><p id="terms"></p>
+<div class="box"><button id="cancel" autofocus>Отмена</button><button class="primary" id="accept">Подтвердить</button></div></dialog>
+<script src="/games128.js"></script>
+</html>
