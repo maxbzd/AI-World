@@ -56,15 +56,18 @@ def bind(root, wid, seed, who, site, pid, v):
 def browser(ui, version, stock=False):
     p = ui.tab()
     if stock:
+        def serve(file):
+            def exact_source(route):
+                route.fulfill(path=STOCK/file,content_type='text/javascript')
+            return exact_source
         for file in ('page.js','view.js'):
-            p.route('**/app/browser/'+file,
-                    lambda route,f=STOCK/file:route.fulfill(path=f,content_type='text/javascript'))
+            p.route('**/app/browser/'+file,serve(file))
     start = time.monotonic()
     p.goto(ui.base+'/#/browser')
     p.get_by_role('textbox',name='Адрес или название').fill(ADDRESS)
     p.get_by_role('textbox',name='Адрес или название').press('Enter')
     p.get_by_text(f'Публичный выпуск {version}',exact=True).wait_for()
-    p.locator('.b101-edition').get_by_role('heading',name=TITLE,exact=True).wait_for()
+    p.locator('.b101-edition').get_by_text('Проверка живого выпуска.',exact=True).wait_for()
     return p, round((time.monotonic()-start)*1000,2)
 
 
