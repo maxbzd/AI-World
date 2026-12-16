@@ -13,7 +13,7 @@ export function relationships(root, initial, editing = false) {
     <div class="romance-options">
       <label><input type="checkbox" name="different_only">Только разнополые пары</label>
       <label><input type="checkbox" name="activities">Встречи по общим увлечениям</label>
-      <label><input type="checkbox" name="express">Предлагать свидание и знакомым из других районов</label>
+      <label><input type="checkbox" name="express">Вспоминать знакомых, даже из других районов, при выборе свидания</label>
       <p class="small muted">Встроенные правила могут предложить общее дело, например вторую партию в шахматы. Обе стороны вправе отказаться от романа. Дружба и сложившиеся пары сохраняются.</p>
     </div>`;
   const frequency = root.querySelector('select');
@@ -23,7 +23,7 @@ export function relationships(root, initial, editing = false) {
   const describe = () => {
     root.querySelector('#romance-hint').textContent = ({
       '': 'Прежние правила игры. Чтобы настроить отношения, выберите другой режим.',
-      Regular: 'Нужны встречи в разные дни и время на знакомство. Согласие не гарантировано.',
+      Regular: 'Нужны хорошие контакты в разные дни и время на знакомство. Согласие не гарантировано.',
       Rare: 'До приглашения нужно втрое больше времени. Отказ даёт паузу для обоих.',
       Off: 'Без новых пар, в том числе при создании в Студии. Дружеские встречи продолжаются.'
     })[frequency.value];
@@ -50,9 +50,14 @@ export async function savedRelationships(slot, id, api, act, toast) {
   const save = form.querySelector('button');
   save.onclick = () => act(save, async () => {
     const next = read();
-    const response = await api(path, 'POST', {expected:settings, next});
-    settings = response.settings;
-    form.lastElementChild.textContent = 'Сохранено';
+    form.firstElementChild.inert = true;
+    try {
+      const response = await api(path, 'POST', {expected:settings, next});
+      settings = response.settings;
+      form.lastElementChild.textContent = 'Сохранено';
+    } finally {
+      form.firstElementChild.inert = false;
+    }
   });
   form.addEventListener('change', () => { form.lastElementChild.textContent = ''; });
   form.querySelector('select').focus();

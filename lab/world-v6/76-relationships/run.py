@@ -69,6 +69,10 @@ def audit(rows, series):
             raise ValueError('date outcomes')
         if m['asks'] != m['denied_by_status'] + m['not_ready'] + m['partial'] + m['mutual']:
             raise ValueError('readiness totals')
+        for participant, field in (('sender', 'not_ready'), ('recipient', 'partial')):
+            if m[field] != sum(m[participant + '_' + suffix]
+                               for suffix in ['pause', 'contacts', 'time', 'preference', 'trust']):
+                raise ValueError('missing refusal reason')
         if not (m['meetings'] >= m['attended'] >= m['warm'] and
                 m['joint'] >= m['joint_shown'] >= m['joint_warm'] and
                 m['joint_shown'] >= m['joint_pairs'] >= m['repeat_joint'] and

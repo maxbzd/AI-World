@@ -71,6 +71,17 @@ struct Stats {
     denied_by_status: usize,
     not_ready: usize,
     partial: usize,
+    sender_pause: usize,
+    sender_contacts: usize,
+    sender_time: usize,
+    sender_preference: usize,
+    sender_trust: usize,
+    recipient_pause: usize,
+    recipient_contacts: usize,
+    recipient_time: usize,
+    recipient_preference: usize,
+    recipient_trust: usize,
+
     mutual: usize,
     accepted: usize,
     refusals: usize,
@@ -251,10 +262,24 @@ fn measure(seed: u64, n: u32, days: i64, arm: &str, split: i64) -> Result<Value>
                                 }
                                 Err(policy::DECLINED) => {
                                     s.partial += 1;
+                                    match w.relationships.obstacle(b, a, *at).expect("not ready") {
+                                        policy::NotReady::Pause => s.recipient_pause += 1,
+                                        policy::NotReady::Contacts => s.recipient_contacts += 1,
+                                        policy::NotReady::Time => s.recipient_time += 1,
+                                        policy::NotReady::Preference => s.recipient_preference += 1,
+                                        policy::NotReady::Trust => s.recipient_trust += 1,
+                                    }
                                     "recipient_not_ready"
                                 }
                                 Err("пока нет намерения") => {
                                     s.not_ready += 1;
+                                    match w.relationships.obstacle(a, b, *at).expect("not ready") {
+                                        policy::NotReady::Pause => s.sender_pause += 1,
+                                        policy::NotReady::Contacts => s.sender_contacts += 1,
+                                        policy::NotReady::Time => s.sender_time += 1,
+                                        policy::NotReady::Preference => s.sender_preference += 1,
+                                        policy::NotReady::Trust => s.sender_trust += 1,
+                                    }
                                     "initiator_not_ready"
                                 }
                                 Err(_) => {
@@ -313,6 +338,8 @@ fn measure(seed: u64, n: u32, days: i64, arm: &str, split: i64) -> Result<Value>
                             }
                             trace.entry(p).or_default().push(json!({
                                 "seq":seq,"at":at.date_string(),"by":id,"kind":"date","gate":stage,
+                                "sender_barrier":w.relationships.obstacle(a,b,*at).map(|x|format!("{x:?}")),
+                                "recipient_barrier":w.relationships.obstacle(b,a,*at).map(|x|format!("{x:?}")),
                                 "status":if x.ok{"accepted"}else if refusal{"declined"}else{"blocked"},
                                 "contact":tr, "same_district":a.district==b.district,
                                 "own_interest":format!("{:?}",w.relationships.choice(*id).interest),

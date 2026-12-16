@@ -24,6 +24,7 @@ pub(super) async fn change(
 }
 
 async fn access(app: &App, id: String, change: Option<Change>) -> Result<Json<Value>, ApiError> {
+    let _switch = app.switch.lock().await;
     let (_, _, state) = app
         .current_state()
         .filter(|c| c.0 == id && !c.2.is_running())

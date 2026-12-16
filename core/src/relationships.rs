@@ -15,6 +15,16 @@ use std::collections::{BTreeMap, BTreeSet};
 pub const KEY: &str = "relationships.v1";
 mod common;
 pub use common::{Activity, Suggestion, attended};
+// Audit-only reason, never included in a ResidentView or a refusal message.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NotReady {
+    Pause,
+    Contacts,
+    Time,
+    Preference,
+    Trust,
+}
+
 pub const DECLINED: &str = "сейчас лучше остаться друзьями";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -173,7 +183,10 @@ impl State {
         self.options
             .is_some_and(|o| o.frequency != Frequency::Off && (!o.different_only || a != b))
     }
-    pub fn ready(&self, me: &Resident, other: &Resident, at: SimTime) -> bool {
+    fn ready(&self, me: &Resident, other: &Resident, at: SimTime) -> bool {
+        self.obstacle(me, other, at).is_none()
+    }
+    pub fn obstacle(&self, me: &Resident, other: &Resident, at: SimTime) -> Option<NotReady> {
         let tr = self.track(me.id, other.id);
         let day = at.0.div_euclid(MIN_PER_DAY);
         let c = self.choice(me.id);
@@ -182,13 +195,19 @@ impl State {
         } else {
             1
         };
-        c.likes(other.sex)
-            && warm(c, me, other)
-            && tr.dates >= 2
-            && tr.last <= day
-            && day - tr.last <= 90
-            && day >= tr.first + c.wait_days * delay
-            && day >= tr.pause_until
+        if day < tr.pause_until {
+            Some(NotReady::Pause)
+        } else if tr.dates < 2 || tr.last > day || day - tr.last > 90 {
+            Some(NotReady::Contacts)
+        } else if day < tr.first + c.wait_days * delay {
+            Some(NotReady::Time)
+        } else if !c.likes(other.sex) {
+            Some(NotReady::Preference)
+        } else if !warm(c, me, other) {
+            Some(NotReady::Trust)
+        } else {
+            None
+        }
     }
     // An already shared backstory can substitute for elapsed simulation time
     // only with two explicit positive directions; no automatic creation of links.
@@ -421,12 +440,17 @@ impl crate::sim::Sim {
     /// A paused, explicitly opted-in world. The journal is never rewritten.
     /// A single SQLite statement commits before the in-memory change.
     pub fn change_relationships(&mut self, expected: Options, next: Options) -> anyhow::Result<()> {
+        let previous = self.store.meta_get(KEY)?;
         anyhow::ensure!(
             self.world.relationships.options == Some(expected)
-                && load(&self.store)? == Some(expected),
-            "Настройки мира изменились. Откройте их ещё раз"
+                && load(&self.store)? == Some(expected)
+                && self.store.replace_meta_if(
+                    KEY,
+                    previous.as_deref(),
+                    &serde_json::to_string(&next)?
+                )?,
+            "Настройки мира изменились или мир занят. Откройте их ещё раз"
         );
-        self.store.meta_set(KEY, &serde_json::to_string(&next)?)?;
         self.world.relationships.options = Some(next);
         Ok(())
     }

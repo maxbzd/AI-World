@@ -5,7 +5,7 @@ use super::*;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Activity {
     Hobby(usize),
-    Club,
+    Club(u32),
 }
 // Only known, public activity labels, never arbitrary dossier or club text.
 // Each inventory entry is an actual hobby used by casting::rule_based.
@@ -27,18 +27,19 @@ const ACTIVITIES: [(&str, &str); 16] = [
     ("программирование для души", "парная практика"),
     ("настольные игры с друзьями", "вечер настолок"),
 ];
-const CLUB: &str = "занятие в клубе";
+const CLUB: &str = "занятие клуба #";
 
 impl Activity {
-    fn place(self) -> &'static str {
+    fn place(self) -> String {
         match self {
-            Self::Hobby(i) => ACTIVITIES[i].1,
-            Self::Club => CLUB,
+            Self::Hobby(i) => ACTIVITIES[i].1.into(),
+            Self::Club(id) => format!("{CLUB}{id}"),
         }
     }
     pub fn from_place(place: &str) -> Option<Self> {
-        if place == CLUB {
-            return Some(Self::Club);
+        if let Some(number) = place.strip_prefix(CLUB) {
+            let id = number.parse::<u32>().ok()?;
+            return (id > 0 && number == id.to_string()).then_some(Self::Club(id));
         }
         ACTIVITIES
             .iter()
@@ -84,7 +85,7 @@ impl Suggestion {
     pub fn action(&self) -> Primitive {
         Primitive::Meet {
             who: self.who,
-            place: self.activity.place().into(),
+            place: self.activity.place(),
         }
     }
 }
@@ -150,8 +151,8 @@ impl State {
             let mask = own & hobbies(other);
             let activity = if mask != 0 {
                 Activity::Hobby(mask.trailing_zeros() as usize)
-            } else if clubs.iter().any(|g| g.members.contains(&other.id)) {
-                Activity::Club
+            } else if let Some(g) = clubs.iter().find(|g| g.members.contains(&other.id)) {
+                Activity::Club(g.id)
             } else {
                 continue;
             };

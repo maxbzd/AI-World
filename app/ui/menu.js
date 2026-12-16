@@ -415,7 +415,7 @@ async function newWorld(host) {
     if (byModel && residents > 150) {
       if (!await dialog({returnTo:$('#nw-go'), danger:true, title:'Создать досье моделью?', body:'Для этого состава понадобится не менее '+residents+' запросов, платных у некоторых провайдеров. Можно начать по правилам и поручить модели отдельных героев.', ok:'Создать моделью'})) return;
     }
-    const controls = [...host.querySelectorAll('input,button:not(#nw-go):not(:disabled)')];
+    const controls = [...host.querySelectorAll('input:not(:disabled),select:not(:disabled),button:not(#nw-go):not(:disabled)')];
     const progress = $('#nw-activity');
     const reset = () => {
       creatingWorld = false;
