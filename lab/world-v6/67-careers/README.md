@@ -28,6 +28,22 @@ c67 run --offline --locked --release -p aiworld-core --example careers67 -- demo
 - Для полного сравнения: `bash lab/world-v6/67-careers/reproduce.sh "$(mktemp -d)/run"`. Каталог результатов должен быть новым. Выбор B/C вычисляется на разработке; на независимых данных он не меняется. Сравнивайте `pairs.csv`, а не время исполнения.
 - В журнале `trace` найдите один номер заказа: `offer` уменьшает кошелёк клиента, `agree` и `deliver` не двигают деньги, `pay` после проверки зачисляет гонорар исполнителю, `refund` вместо оплаты возвращает резерв. `before` и `delta` — пара [заказчик, исполнитель] для **этого** события, между ними люди живут и тратят деньги. `escrow` — [все резервы, зачислено, возвращено, ещё удержано].
 
+## Повтор регрессий
+
+После определения функции `c67` и переменных выше:
+
+```bash
+c67 test --offline --locked --release -p aiworld-core --lib --test personal --test studio_next -- --test-threads=1
+c67 test --offline --locked --release -p aiworld-core --test engine -- \
+  --test-threads=1 stop_and_resume_equals_one_long_run careers_and_education_follow_their_rules \
+  businesses_pay_staff_and_employees_are_not_paid_twice a_real_person_can_be_added_and_is_protected \
+  agenda_survives_reopen_and_wakes_once_per_deadline shared_draft_requires_consent_and_real_contributions
+c67 build --offline --locked --release -p aiworld-core --bin aiworld
+python3 lab/world-v6/67-careers/rollback.py "${CARGO_TARGET_DIR:-target}/release/aiworld"
+```
+
+Последняя команда создаёт ещё одну тестовую БД в новом временном каталоге. Это отдельная проверка через CLI, не дополнительные сравнительные миры. Она требует реально открытого резерва, включает `off`, сверяет возвраты клиентам и неизменность записанной истории SQLite, затем проверяет отсутствие дублей через семь суток и повторное открытие. Путь к существующему сейву не передавайте.
+
 ## Включение, отключение и история
 
 Для **новой тестовой копии** задайте `AIWORLD_CAREERS=one` при запуске с MockMind. Для отключения — `AIWORLD_CAREERS=off` или убрать переменную. На уровне симулятора `sim.store.meta_set("vocation.careers", "off")?` перекрывает переменную окружения; лабораторный пример задаёт режим для каждой временной базы сам. Допустимы только `one` (B), `two` (C), иначе дополнение выключено.
