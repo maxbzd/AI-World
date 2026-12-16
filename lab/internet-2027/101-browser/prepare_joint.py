@@ -39,7 +39,8 @@ def assemble(out):
     for path in ['Cargo.lock','Cargo.toml','core/Cargo.toml','server/Cargo.toml','app/Cargo.toml',
                  'app/build.rs','providers.toml','data/world/migration.toml','data/world/start_cities.toml',
                  'lab/initiatives/weights.json','lab/study-v1.json','lab/fixtures.json',
-                 'lab/fork_lab/engine.rs','lab/idea_diversity/local.txt','lab/idea_diversity/methods.txt',
+                 'lab/fork_lab/engine.rs','lab/fork_lab/measures.rs','lab/fork_lab/tests.rs',
+                 'lab/idea_diversity/local.txt','lab/idea_diversity/methods.txt',
                  'lab/idea_diversity/refinements.txt','lab/world-v6/80-social/run.rs']:
         put(path,(ROOT/path).read_bytes())
     for file in (ROOT/'viewer').iterdir():
