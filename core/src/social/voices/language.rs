@@ -293,7 +293,7 @@ fn notes(topic: Topic) -> Notes {
             alternative: "А если на ночь занести часть рассады и сравнить утром?",
             agree: "Мне близка идея попробовать. Для рассады можно оставить пару горшков для сравнения.",
             disagree: "Не хочется рисковать всей рассадой. Почему не начать с пары ростков?",
-            help: "Могу поискать укрытие для рассады. Какой ширины ящик?",
+            help: "Могу поискать укрытие для рассады. Она в ящике или в горшках?",
         },
         Books => Notes {
             name: "Книга",
@@ -329,6 +329,7 @@ pub(super) struct Register {
     precise: bool,
     warm: bool,
     personal: bool,
+    schedule: bool,
     focus: Option<&'static str>,
 }
 
@@ -343,6 +344,7 @@ impl Register {
             precise: p.careful >= 0.58,
             warm: p.kind >= 0.55 && p.outgoing > 0.47,
             personal,
+            schedule: false,
             focus: None,
         }
     }
@@ -352,14 +354,23 @@ impl Register {
             return;
         }
         let s = words(source).join(" ");
+        self.schedule = t == Rota && s.contains("график");
         self.focus = match t {
-            Rota if s.contains("замен") => Some("На какие часы нужна замена на смену?"),
-            Rota if s.contains("сразу") => {
-                Some("Как проверить новый график смен на одной неделе?")
+            Choir if s.contains("место") || s.contains("тих") || s.contains("помещ") => {
+                Some(if self.curious {
+                    "Есть рядом зал, где хору не помешает уличный шум?"
+                } else {
+                    "Сколько мест нужно для репетиции хора?"
+                })
             }
+            Bike if s.contains("до поездк") || s.contains("перед выезд") => {
+                Some("Что у велосипеда проверить перед поездкой: тормоза, колёса или цепь?")
+            }
+            Rota if s.contains("замен") => Some("На какие часы нужна замена на смену?"),
+            Rota if self.schedule => Some("Как проверить новый график смен на одной неделе?"),
             Bread if s.contains("осед") => Some("Хлеб опадает до печи или уже после выпечки?"),
             Choir if s.contains("темп") || s.contains("пауз") => {
-                Some("Где на репетиции сбивается темп: до паузы или после?")
+                Some("На репетиции меняется темп после паузы?")
             }
             Choir if s.contains("песн") => Some("С какой песни хору проще начать распевку?"),
             Soup if s.contains("картош") => Some("А суп с фасолью вместо картошки подойдёт?"),
@@ -462,6 +473,10 @@ impl Register {
             Ask if self.focus.is_some() => (self.focus.unwrap(), 4),
             Ask if alt => (n.alternative, 1),
             Ask => (n.ask, 0),
+            Agree if self.schedule => (
+                "Да, давайте сверим график смен с каждым, кого он касается.",
+                1,
+            ),
             Agree => (n.agree, 0),
             Differ => (n.disagree, 0),
             Help => (n.help, 0),

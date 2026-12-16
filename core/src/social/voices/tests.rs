@@ -630,3 +630,19 @@ fn maintenance_is_not_evidence_of_a_breakdown() {
     assert!(!planned.request.payload.text.unwrap().contains("слетает"));
     assert!(reported.request.payload.text.unwrap().contains("слетает"));
 }
+
+#[test]
+fn do_not_turn_a_meeting_place_into_a_tempo_problem() {
+    let t = turn();
+    let q = ask(
+        t,
+        line(row("Где найти тихое помещение для репетиции хора?")),
+    )
+    .unwrap();
+    let s = q.request.payload.text.unwrap();
+    assert!(s.contains("зал") && !s.contains("темп"));
+    let q = ask(t, line(row("На репетиции хора важнее темп или паузы?"))).unwrap();
+    assert!(!q.request.payload.text.unwrap().contains("сбивается"));
+    let q = ask(t, line(row("Как проверить велосипед до поездки?"))).unwrap();
+    assert!(!q.request.payload.text.unwrap().contains("после"));
+}
