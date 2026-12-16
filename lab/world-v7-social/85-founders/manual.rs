@@ -337,8 +337,53 @@ fn manual(db: &Path, seed: u64, input: &str) -> Result<()> {
             .is_empty()
     );
     s.run_until(s.world.now.plus_days(186))?;
+    let mut aid = vec![];
     for (i, id) in [net, club, meet, budget].into_iter().enumerate() {
-        act(&mut s, (i + 1) as u32, id, Release)?;
+        let owner = (i + 1) as u32;
+        let before = s.world.residents[&owner].cash_minor;
+        if before < 1000 {
+            // A second synthetic input went into debt. Verify the failed
+            // release first. The following gift is explicit, manual and
+            // balanced to the cent; it is never part of natural play.
+            let failed = ask(&s, id, Release);
+            let revision = s.world.founders.revision();
+            let no = s.product_change(owner, failed)?;
+            assert_eq!(no.reason.as_deref(), Some("not enough cash"));
+            assert!(!no.accepted && no.event_ids.is_empty());
+            assert_eq!((no.cost_minutes, no.amount_minor), (0, 0));
+            assert_eq!(s.world.founders.revision(), revision);
+            assert_eq!(s.world.residents[&owner].cash_minor, before);
+            assert_eq!(
+                s.world.product_view(id, None).unwrap().card.status,
+                Status::Prototype
+            );
+            let amount = 1000 - before;
+            let donor = s
+                .world
+                .residents
+                .values()
+                .filter(|r| r.id >= 6 && r.id <= 11 && r.alive && r.cash_minor >= amount)
+                .max_by_key(|r| r.cash_minor)
+                .ok_or_else(|| anyhow::anyhow!("no donor; leave as prototype"))?;
+            let from = donor.id;
+            let cash = donor.cash_minor;
+            let gift = s.act_now(
+                from,
+                "Ручная проверка после отказа: помощь из своего кошелька",
+                vec![Primitive::Transfer {
+                    to: owner,
+                    amount_minor: amount,
+                }],
+                s.world.now,
+            )?;
+            assert!(gift[0].ok);
+            assert_eq!(cash - s.world.residents[&from].cash_minor, amount);
+            assert_eq!(s.world.residents[&owner].cash_minor, 1000);
+            aid.push(json!({"from":from,"to":owner,"before_minor":before,"denied":no,"transfer_seq":s.world.founders.revision(),"amount_minor":amount}));
+        }
+        let cash = s.world.residents[&owner].cash_minor;
+        act(&mut s, owner, id, Release)?;
+        assert_eq!(s.world.residents[&owner].cash_minor, cash - 1000);
     }
     let cards: Vec<_> = (net..=budget)
         .map(|id| s.world.product_view(id, None).unwrap().card)
@@ -445,7 +490,7 @@ fn manual(db: &Path, seed: u64, input: &str) -> Result<()> {
     assert_eq!(open(&stock)?.world.founders.revision(), source_rev);
     println!(
         "{}",
-        json!({"seed":seed,"base_revision":source_rev,"revision":s.world.founders.revision(),"cards_at_release":cards,"public_entry":public,"private_entry":hidden,"club_slot":slot,"other_slot":slot2,"initial_receipt":receipt})
+        json!({"seed":seed,"base_revision":source_rev,"revision":s.world.founders.revision(),"cards_at_release":cards,"manual_aid_after_refusal":aid,"public_entry":public,"private_entry":hidden,"club_slot":slot,"other_slot":slot2,"initial_receipt":receipt})
     );
     Ok(())
 }
