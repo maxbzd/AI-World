@@ -1,0 +1,303 @@
+{
+  "code": "d6c1dced6a6179cbedae563839468e5de4662b88",
+  "medians": {
+    "open_ms": 126.7,
+    "day_on_ms": 1597.7,
+    "day_off_ms": 1591.9,
+    "heap_change_bytes": 654224
+  },
+  "control": [
+    {
+      "seed": 98001,
+      "width": 390,
+      "resident": 1,
+      "world_id": "w20261216-100111",
+      "clone": "w20261216-100112",
+      "before": {
+        "digest": "d3a1c50c13fb2e8d",
+        "minute": 0,
+        "seed": 98001,
+        "head": 61,
+        "journal": "24858938243ef04684a77020b837dfc5a46d6c4a62c3123f41654df57d70838b",
+        "wallets": "21b140dde110d31a6a456fbed49dceb0a0677455571d76d3f199dbe06c7ccf66",
+        "total_minor": 688374520
+      },
+      "after": {
+        "digest": "777ba7252adb3b1e",
+        "minute": 1440,
+        "seed": 98001,
+        "head": 131,
+        "journal": "939ca7c8fcd3aa0e05bf7d703fb47d938c22df70903906dc6c65c77b184003a9",
+        "wallets": "b79b298042c7b73725f7b92076f386c792cca90ba81c6e6453a5b1ec8c5cc09c",
+        "total_minor": 673569149
+      },
+      "open_ms": 128.0,
+      "scroll": 3038,
+      "scroll_delta": 0,
+      "base_heap": 2717692,
+      "home_heap": 3371916,
+      "day_on_ms": 1584.5,
+      "day_off_ms": 1588.9
+    },
+    {
+      "seed": 98002,
+      "width": 768,
+      "resident": 1,
+      "world_id": "w20261216-100118",
+      "clone": "w20261216-100118-2",
+      "before": {
+        "digest": "1e8f7ee51be9715c",
+        "minute": 0,
+        "seed": 98002,
+        "head": 61,
+        "journal": "2053f988f9afcb75f83b60a09bc2bac122e1edfda72fa522fa8c3a4f19bcf97a",
+        "wallets": "0715cff2b24bec50e7810e6eb59da44b8f182994c81542c454432aacd3e0edd8",
+        "total_minor": 879940268
+      },
+      "after": {
+        "digest": "4db75e51ef583dd2",
+        "minute": 1440,
+        "seed": 98002,
+        "head": 136,
+        "journal": "11aaf43df242bac2408a196b9b3e5976586fc3d056eac9f3f7b67eaf0bf6ec0f",
+        "wallets": "6a9740f403ddf7da301d91c6322e9e12f29f559cbb7fd1f414cdb76c503edddb",
+        "total_minor": 878998447
+      },
+      "open_ms": 126.7,
+      "scroll": 1621,
+      "scroll_delta": 0,
+      "base_heap": 2763996,
+      "home_heap": 3424272,
+      "day_on_ms": 1592.8,
+      "day_off_ms": 1591.9
+    },
+    {
+      "seed": 98003,
+      "width": 1440,
+      "resident": 1,
+      "world_id": "w20261216-100124",
+      "clone": "w20261216-100124-2",
+      "before": {
+        "digest": "d20ffe73a9847ce7",
+        "minute": 0,
+        "seed": 98003,
+        "head": 61,
+        "journal": "e3e8523df5e992e26cf5e346aab794675a6fdca4dddace409abf471b4545c235",
+        "wallets": "fb2fbcd15ab41a9f4d52c23a2e8953a7a84046881af8878c1c9fbe67d3567377",
+        "total_minor": 998467803
+      },
+      "after": {
+        "digest": "0a9da3cbaa62853e",
+        "minute": 1440,
+        "seed": 98003,
+        "head": 133,
+        "journal": "af690f7f40487e089600d5d91ea6aba3a409ad4557d083e87030d304ae2c3158",
+        "wallets": "5679f28e766cb9b7370e6c63247cb3a385f5e5ab59cbf05e0611f7bdc332c0ea",
+        "total_minor": 996914676
+      },
+      "open_ms": 204.6,
+      "scroll": 1146,
+      "scroll_delta": 0,
+      "base_heap": 2759088,
+      "home_heap": 3419624,
+      "day_on_ms": 1597.3,
+      "day_off_ms": 1591.8
+    }
+  ],
+  "repeat": [
+    {
+      "seed": 98001,
+      "width": 390,
+      "resident": 1,
+      "world_id": "w20261216-100346",
+      "clone": "w20261216-100346-2",
+      "before": {
+        "digest": "d3a1c50c13fb2e8d",
+        "minute": 0,
+        "seed": 98001,
+        "head": 61,
+        "journal": "24858938243ef04684a77020b837dfc5a46d6c4a62c3123f41654df57d70838b",
+        "wallets": "21b140dde110d31a6a456fbed49dceb0a0677455571d76d3f199dbe06c7ccf66",
+        "total_minor": 688374520
+      },
+      "after": {
+        "digest": "777ba7252adb3b1e",
+        "minute": 1440,
+        "seed": 98001,
+        "head": 131,
+        "journal": "939ca7c8fcd3aa0e05bf7d703fb47d938c22df70903906dc6c65c77b184003a9",
+        "wallets": "b79b298042c7b73725f7b92076f386c792cca90ba81c6e6453a5b1ec8c5cc09c",
+        "total_minor": 673569149
+      },
+      "open_ms": 148.5,
+      "scroll": 3038,
+      "scroll_delta": 0,
+      "base_heap": 2711092,
+      "home_heap": 3369732,
+      "day_on_ms": 1604.4,
+      "day_off_ms": 1594.1
+    },
+    {
+      "seed": 98002,
+      "width": 768,
+      "resident": 1,
+      "world_id": "w20261216-100353",
+      "clone": "w20261216-100353-2",
+      "before": {
+        "digest": "1e8f7ee51be9715c",
+        "minute": 0,
+        "seed": 98002,
+        "head": 61,
+        "journal": "2053f988f9afcb75f83b60a09bc2bac122e1edfda72fa522fa8c3a4f19bcf97a",
+        "wallets": "0715cff2b24bec50e7810e6eb59da44b8f182994c81542c454432aacd3e0edd8",
+        "total_minor": 879940268
+      },
+      "after": {
+        "digest": "4db75e51ef583dd2",
+        "minute": 1440,
+        "seed": 98002,
+        "head": 136,
+        "journal": "11aaf43df242bac2408a196b9b3e5976586fc3d056eac9f3f7b67eaf0bf6ec0f",
+        "wallets": "6a9740f403ddf7da301d91c6322e9e12f29f559cbb7fd1f414cdb76c503edddb",
+        "total_minor": 878998447
+      },
+      "open_ms": 112.2,
+      "scroll": 1621,
+      "scroll_delta": 0,
+      "base_heap": 2783532,
+      "home_heap": 3421700,
+      "day_on_ms": 1597.5,
+      "day_off_ms": 1629.6
+    },
+    {
+      "seed": 98003,
+      "width": 1440,
+      "resident": 1,
+      "world_id": "w20261216-100359",
+      "clone": "w20261216-100359-2",
+      "before": {
+        "digest": "d20ffe73a9847ce7",
+        "minute": 0,
+        "seed": 98003,
+        "head": 61,
+        "journal": "e3e8523df5e992e26cf5e346aab794675a6fdca4dddace409abf471b4545c235",
+        "wallets": "fb2fbcd15ab41a9f4d52c23a2e8953a7a84046881af8878c1c9fbe67d3567377",
+        "total_minor": 998467803
+      },
+      "after": {
+        "digest": "0a9da3cbaa62853e",
+        "minute": 1440,
+        "seed": 98003,
+        "head": 133,
+        "journal": "af690f7f40487e089600d5d91ea6aba3a409ad4557d083e87030d304ae2c3158",
+        "wallets": "5679f28e766cb9b7370e6c63247cb3a385f5e5ab59cbf05e0611f7bdc332c0ea",
+        "total_minor": 996914676
+      },
+      "open_ms": 138.3,
+      "scroll": 1146,
+      "scroll_delta": 0,
+      "base_heap": 3138876,
+      "home_heap": 3421884,
+      "day_on_ms": 1598.2,
+      "day_off_ms": 1638.0
+    }
+  ],
+  "fresh": [
+    {
+      "seed": 98951,
+      "width": 390,
+      "resident": 1,
+      "world_id": "w20261216-100230",
+      "clone": "w20261216-100230-2",
+      "before": {
+        "digest": "4884e89939f5e5d0",
+        "minute": 0,
+        "seed": 98951,
+        "head": 61,
+        "journal": "709d45f34b0990fc6b608552a09040b59677ef6249eeacf6e96bb4c79c589e9f",
+        "wallets": "23b1065ed005ef60a86b65f46c314d1413abd3d1e98e0ce24fe6e3e613eb0fcc",
+        "total_minor": 590920378
+      },
+      "after": {
+        "digest": "7ef6583a1788b8d6",
+        "minute": 1440,
+        "seed": 98951,
+        "head": 134,
+        "journal": "96ce462b2a35d02fc44436fc31b643805ef143f5d8626daca3f2f19db19cf68f",
+        "wallets": "fb6f8dbc06b50f56edde9cd1cbafe0a64c5ae2b272c54d0e5249232c60e5361e",
+        "total_minor": 586631750
+      },
+      "open_ms": 123.7,
+      "scroll": 3077,
+      "scroll_delta": 0,
+      "base_heap": 2716764,
+      "home_heap": 3385232,
+      "day_on_ms": 1597.7,
+      "day_off_ms": 1709.9
+    },
+    {
+      "seed": 98952,
+      "width": 768,
+      "resident": 1,
+      "world_id": "w20261216-100237",
+      "clone": "w20261216-100237-2",
+      "before": {
+        "digest": "32ef38bfaca04d33",
+        "minute": 0,
+        "seed": 98952,
+        "head": 61,
+        "journal": "63325c2e70d7adcff77a90f8f5b5801b5c7cae72ee5881b64ee709c36162058b",
+        "wallets": "9089e87a0f5f7bb31733d85326ef72f2e5771c166225c6b5f47d3237bc0568ea",
+        "total_minor": 803482948
+      },
+      "after": {
+        "digest": "2d3232d65d7ca4ec",
+        "minute": 1440,
+        "seed": 98952,
+        "head": 133,
+        "journal": "d6be5dde9be1646f48c98f2a9134ab114c621e748fd1785d1eb9a4e2fac14d88",
+        "wallets": "646f8747fd3d39e672cb18f725083bae873a010f78e72a133b9525a4d9fc860a",
+        "total_minor": 798985901
+      },
+      "open_ms": 110.0,
+      "scroll": 1621,
+      "scroll_delta": 0,
+      "base_heap": 2797040,
+      "home_heap": 3434972,
+      "day_on_ms": 1634.0,
+      "day_off_ms": 1586.4
+    },
+    {
+      "seed": 98953,
+      "width": 1440,
+      "resident": 1,
+      "world_id": "w20261216-100243",
+      "clone": "w20261216-100244",
+      "before": {
+        "digest": "3e4d2942dfbe4014",
+        "minute": 0,
+        "seed": 98953,
+        "head": 61,
+        "journal": "bf9cffa763eb02c2ab9d5c0be762436f8370ae7f68f9be9ae1345138ac2e6ab4",
+        "wallets": "8145f85368053469ca1d75d4c1d559eb2df5232c190657cee7fc6778582738d8",
+        "total_minor": 869393847
+      },
+      "after": {
+        "digest": "c051984df8a1ddb9",
+        "minute": 1440,
+        "seed": 98953,
+        "head": 137,
+        "journal": "11ffc7b32be1e6e80f17deb55ad3f4e12a67b991a499cd2e6d0b53e2e5a00219",
+        "wallets": "d9461e46913f0c1b3de6f4c7d0a1625de4c16499b13811b8184601b94a294d9f",
+        "total_minor": 868789415
+      },
+      "open_ms": 122.3,
+      "scroll": 1146,
+      "scroll_delta": 0,
+      "base_heap": 2802596,
+      "home_heap": 3441040,
+      "day_on_ms": 1731.0,
+      "day_off_ms": 1589.0
+    }
+  ]
+}
