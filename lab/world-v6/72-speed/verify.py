@@ -52,6 +52,8 @@ def validate(rows, seeds=SEEDS, cross=False):
             need(len(row['pages']) == 2 and min(row['pages']) > 0 and 0 < p['start'] < p['rows'], 'empty WS')
             need(len(p['snapshots']) == 2 and p['digest'], 'missing snapshots')
             hashes += [p['ws_sha'], *p['snapshots']]
+            trace = p['example']
+            need(trace['reflected'] < trace['resolved'] <= p['rows'] and trace['effects'], 'no event trace')
             if cross:
                 need(p['resumed_digest'] and p['resumed_journal']['rows'] > p['rows'], 'no continuation')
                 hashes += [p['resumed_journal']['raw_sha']]
@@ -61,6 +63,12 @@ def validate(rows, seeds=SEEDS, cross=False):
                  state['events'] == p['rows'], 'wrong replay')
         need(all(len(h) == 64 and int(h, 16) for h in hashes), 'invalid SHA-256')
     equal(groups, set(product(modes, N, seeds)), variants)
+    if not cross:
+        for n, seed in product(N, seeds):
+            core = groups['engine', n, seed]['A']['proof']
+            desk = groups['desktop', n, seed]['A']['proof']
+            need(core['state']['world'] == desk['digest'] and core['raw_sha'] == desk['raw_sha'],
+                 ('engine/desktop divergence', n, seed))
     return groups
 
 

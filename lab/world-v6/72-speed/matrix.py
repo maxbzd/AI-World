@@ -1,6 +1,7 @@
 """Real Desktop HTTP/WS and native scale_bench. Run on Linux, outside the player's data."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -39,13 +40,24 @@ def journal(db):
 
 def example(db):
     """Short cause trace; leave complete private payloads in the disposable world."""
-    with sqlite3.connect(db.as_uri() + '?mode=ro', uri=True) as c:
-        seq, minute, who, raw = c.execute(
-            "SELECT seq,t,subject,payload FROM events WHERE kind='action_resolved' ORDER BY seq LIMIT 1"
-        ).fetchone()
-        a = json.loads(raw)['actions'][0]
-        return dict(seq=seq, t=minute, subject=who, action=a['primitive']['kind'], ok=a['ok'],
-                    effects=[[target, effect['type']] for target, effect in a['effects']])
+    last = {}
+    with closing(sqlite3.connect(db.as_uri() + '?mode=ro', uri=True)) as c:
+        rows = c.execute("SELECT seq,t,kind,subject,payload FROM events "
+                         "WHERE kind IN ('reflected','action_resolved') ORDER BY seq")
+        for seq, minute, kind, who, raw in rows:
+            payload = json.loads(raw)
+            if kind == 'reflected':
+                last[who] = seq, payload['intents']
+                continue
+            if who not in last or payload['intent'] not in last[who][1]:
+                continue
+            for action in payload['actions']:
+                if action['ok'] and action['effects']:
+                    return dict(reflected=last[who][0], resolved=seq, t=minute, subject=who,
+                                intent=payload['intent'][:160], action=action['primitive']['kind'],
+                                minutes=action['minutes'],
+                                effects=[[target, delta['type']] for target, delta in action['effects']])
+    raise ValueError('no fulfilled intent with effects')
 
 
 def desktop(folder, variant, size, seed, data, cross):
