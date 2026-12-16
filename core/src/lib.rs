@@ -34,6 +34,7 @@ pub mod market;
 pub mod mind;
 pub mod mock;
 pub mod model;
+pub mod music;
 pub mod pack;
 pub mod pricing;
 pub mod projects;

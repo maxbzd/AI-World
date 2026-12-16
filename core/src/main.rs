@@ -30,6 +30,8 @@ struct MindArgs {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Музыка в вымышленном мире (эксперимент, AIWORLD_MUSIC=1)
+    Music(aiworld_core::music::cli::MusicArgs),
     /// Показать, какие модели доступны по ключу провайдера из providers.toml
     Models {
         /// Имя провайдера из providers.toml
@@ -118,6 +120,9 @@ enum Cmd {
         months: Option<u32>,
         #[arg(long)]
         days: Option<i64>,
+        /// Короткий ход того же движка в минутах (от 1 до 1440)
+        #[arg(long, value_parser = clap::value_parser!(i64).range(1..=1440))]
+        minutes: Option<i64>,
         /// Сколько ближайших недельных размышлений спрашивать у моделей одновременно (0: по одному).
         /// Результат мира не меняется, быстрее идёт только ожидание ответов.
         #[arg(long, default_value_t = 5)]
@@ -173,6 +178,7 @@ fn print_usage(sim: &Sim) {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
+        Cmd::Music(args) => aiworld_core::music::cli::run(args)?,
         Cmd::New { db, pack, seed, residents } => {
             let pack = Pack::load(&pack)?;
             let sim = Sim::create(&db, pack, seed, residents, brain())?;
@@ -239,7 +245,7 @@ fn main() -> Result<()> {
             print_usage(&sim);
             println!("Описано жителей: {}", n?);
         }
-        Cmd::Run { db, pack, until, months, days, parallel, m } => {
+        Cmd::Run { db, pack, until, months, days, minutes, parallel, m } => {
             let pack = Pack::load(&pack)?;
             let minds = build_minds(&m, &pack)?;
             let mut sim = Sim::open(&db, pack, Brain::mixed(minds, CacheMode::Record))?;
@@ -247,15 +253,16 @@ fn main() -> Result<()> {
             sim.chunk_days = Some(7);
             sim.prefetch = parallel;
             let from = sim.world.now;
-            let target = match (until, months, days) {
-                (Some(s), None, None) => SimTime::parse(&s).with_context(|| format!("не разобрал дату '{s}', нужен формат ГГГГ-ММ-ДД"))?,
-                (None, Some(m), None) => {
+            let target = match (until, months, days, minutes) {
+                (Some(s), None, None, None) => SimTime::parse(&s).with_context(|| format!("не разобрал дату '{s}', нужен формат ГГГГ-ММ-ДД"))?,
+                (None, Some(m), None, None) => {
                     let (y, mo, d) = from.ymd();
                     let total = (y * 12 + mo as i32 - 1) + m as i32;
                     SimTime::from_ymd(total / 12, (total % 12) as u32 + 1, d.min(28))
                 }
-                (None, None, Some(n)) => from.plus_days(n),
-                _ => bail!("укажите ровно одно из: --until, --months, --days"),
+                (None, None, Some(n), None) => from.plus_days(n),
+                (None, None, None, Some(n)) => from.plus_minutes(n),
+                _ => bail!("укажите ровно одно из: --until, --months, --days или --minutes"),
             };
             if target <= from {
                 bail!("мир уже на дате {}, целевая дата {} не позже", from.date_string(), target.date_string());
