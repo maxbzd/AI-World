@@ -1,5 +1,6 @@
 // Публикации жителей. Фильтры работают по загруженным данным, без действий за персонажа.
 import { trailHTML, openSource } from '../ui/social-trail.js';
+import { openLocalization } from '../ui/localization.js';
 import { esc, nf, count, shortDate, dayKey, timeOf, debounce } from '../core/util.js';
 import { R, resident, residentName, bus } from '../core/store.js';
 import { route, setParams } from '../core/router.js';
@@ -47,7 +48,7 @@ export default function mount(host) {
     const current=dayKey(w.date),latest=rows.some(p=>dayKey(p.when||p.date)===current);
     const silent=rows.length && current && rows.every(p=>p.when||p.date) && !latest && h.state==='done';
     host.innerHTML=`<div class="page rd rd-social">
-      ${pageHead('Соцсеть',count(posts.length,'пост','поста','постов')+' · '+count(total,'подписчик','подписчика','подписчиков')+' по счётчикам авторов',historyNotice())}
+      ${pageHead('Соцсеть',count(posts.length,'пост','поста','постов')+' · '+count(total,'подписчик','подписчика','подписчиков')+' по счётчикам авторов',historyNotice() + (w.localization ? '<button class="btn" data-localization>Языки и города</button>' : ''))}
       <div class="rd-layout">
         <aside class="rd-rail" aria-label="Публикации и авторы">
           ${queryBox('sx-q',q,'Автор, текст или тема')}
@@ -93,6 +94,7 @@ export default function mount(host) {
   page.on(host,'input',e=>{if(e.target.id==='sx-q'){q=e.target.value;shown=40;refresh();}});
   page.on(host,'click',e=>{
     const b=e.target.closest('button');if(!b)return;
+    if (b.hasAttribute('data-localization')){openLocalization();return;}
     if (b.id==='sx-more'){shown+=40;render();return;}
     if (b.hasAttribute('data-source')){openSource(b, R.world.value?.now_minutes);return;}
     if (b.id==='sx-confirmed'){confirmedOnly=!confirmedOnly;viralOnly=false;shown=40;render();return;}
