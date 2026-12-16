@@ -1,4 +1,4 @@
-//! Copy alone into base core/examples/ to measure the unmodified engine.
+// Copy alone into base core/examples/ to measure the unmodified engine.
 use aiworld_core::{
     mind::{Brain, CacheMode},
     mock::MockMind,
