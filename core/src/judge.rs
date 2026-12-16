@@ -56,6 +56,7 @@ struct Ctx<'w> {
     world: &'w World,
     me: &'w Resident,
     view: &'w ResidentView,
+    distinct_version: bool,
     at: SimTime,
     cash: i64,
 }
@@ -155,7 +156,7 @@ impl Judge<'_> {
                 out.push(a);
                 continue;
             }
-            let c = Ctx { world, me, view: &view, at, cash };
+            let c = Ctx { world, me, view: &view, at, cash, distinct_version: false };
             let social = matches!(p, Primitive::Society { .. } | Primitive::CreateGroup { .. }
                 | Primitive::JoinGroup { .. } | Primitive::LeaveGroup { .. });
             if leisure && matches!(p,Primitive::SpendTime{activity:Activity::Study,..}){
@@ -743,6 +744,21 @@ impl Judge<'_> {
         c.world.businesses.get(&id).filter(|b| b.open && b.owner == c.me.id)
     }
 
+    /// One validated transition. The ordinary date, plan, contact and
+    /// daily chat limits still apply. Free text never enters through here.
+    pub(crate) fn promise_action(&self, world: &World, id: ResidentId, at: SimTime, p: Primitive, distinct_version: bool) -> ResolvedAction {
+        let me = &world.residents[&id];
+        let view = world.view(id, at);
+        let c = Ctx { world, me, view: &view, at, cash: me.cash_minor, distinct_version };
+        let mut a = ResolvedAction::new(p.clone());
+        match &p {
+            Primitive::Plan { .. } | Primitive::Review { .. } => self.plan(&c, &p, &mut a),
+            Primitive::Message { to, text } => self.message(&c, *to, text, &mut a),
+            _ => unreachable!("not a promise transition"),
+        }
+        a
+    }
+
     fn plan(&self, c: &Ctx, p: &Primitive, a: &mut ResolvedAction) {
         let empty = crate::agenda::Agenda::default();
         let agenda = c.world.agendas.get(&c.me.id).unwrap_or(&empty);
@@ -823,7 +839,7 @@ impl Judge<'_> {
                         a.note = format!("has already written to {} several times today; waiting for a reply or a meeting", t.name);
                         return;
                     }
-                    if th.iter().rev().find(|m| m.out).is_some_and(|m| similarity(&m.text, &text) > 0.7) {
+                    if !c.distinct_version && th.iter().rev().find(|m| m.out).is_some_and(|m| similarity(&m.text, &text) > 0.7) {
                         a.note = format!("just said almost the same to {}: nothing new to add", t.name);
                         return;
                     }

@@ -1,0 +1,4 @@
+{"day60_log": "3c9bddd0c9fa8b953163258f8d8f823f0116eab152dabcf40f6309e97d5a0bd4", "day64_log": "0096d998e78e19d148837393f2194cf847fbd137b20a7522f6f64ac86bc186ff", "key": "3.1", "outcome": ["missed", 699, 3, 88920], "seed": 65104, "version": 1}
+{"day60_log": "af2894a86f0bd11d1e0e0387b3a1250d11d88d7cf195a27bc3b9aad3a3502962", "day64_log": "55f3b46b1ca84c4f4ed7fa6479f9f6ec1b7aa6e05953802f1cd15d6db9d3d37b", "key": "4.2", "outcome": ["met", 715, 4, 91800], "seed": 65110, "version": 1}
+{"day60_log": "7ad6ac523df33bfceef83bd17d7bed349e61dc5abf9944462fc785001815c9a5", "day64_log": "2154401c0f99d6d56900a4a2af67ba01b9a52e49a3ec81023564427bdb4608b0", "key": "10.1", "outcome": ["met", 682, 10, 90360], "seed": 65113, "version": 1}
+{"day60_log": "6e7189138faed90066e9baefe55b02b23904e2c740870ee23454045f9a55a72a", "day64_log": "34772c6c592383c0d39c17eff89280026cc883db43a4469160215848f346dddc", "key": "10.1", "outcome": ["met", 690, 10, 87480], "seed": 65115, "version": 0}

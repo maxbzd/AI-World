@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub(crate) promises: crate::promises::Ledger,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -1138,7 +1139,9 @@ impl World {
                             self.agendas.entry(peer).or_default().remember(t, update, Some(*id), 4);
                         }
                     }
-                    self.agendas.entry(*id).or_default().record(t, intent, a);
+                    let agenda = self.agendas.entry(*id).or_default();
+                    agenda.record(t, intent, a);
+                    self.promises.record(*id, t, a, agenda);
                     if a.ok && matches!(a.primitive, Primitive::Plan { .. } | Primitive::Review { .. }) {
                         for (_, delta) in &a.effects {
                             if let Delta::Message { to, .. } = delta {
@@ -1685,13 +1688,19 @@ impl World {
 
     /// What a resident (and, later, the model that plays them) is allowed to see.
     pub fn expected_reports(&self, id: ResidentId) -> Vec<String> {
+        self.expected_reports_at(id, self.now)
+    }
+
+    fn expected_reports_at(&self, id: ResidentId, now: SimTime) -> Vec<String> {
         let mut reports = Vec::new();
         if let Some(agenda) = self.agendas.get(&id) {
             for sender in &agenda.waiting {
                 let Some(person) = self.residents.get(sender).filter(|r| r.alive) else {
                     continue;
                 };
-                for plan in self.agendas[sender].active.iter().filter(|p| p.to == Some(id)) {
+                for plan in self.agendas[sender].active.iter().filter(|p| {
+                    p.to == Some(id) && self.promises.visible(*sender, p.id, now)
+                }) {
                     reports.push((
                         plan.due,
                         format!("{} · {} (#{}): {}", plan.date, person.name, sender, plan.goal),
@@ -1917,9 +1926,10 @@ impl World {
             sources: self.initiatives.source_ids(id,now),
             initiatives: self.initiatives.view(id,now),
             projects: self.projects.for_member(id).filter(|p| p.open()).cloned().collect(),
-            expecting: self.expected_reports(id).into_iter().take(6).collect(),
+            expecting: self.expected_reports_at(id, now).into_iter().take(6).collect(),
             recalled: vec![],
-            plans: self.agendas.get(&id).map(|a| a.active.clone()).unwrap_or_default(),
+            plans: self.agendas.get(&id).map(|a| a.active.iter()
+                .filter(|p| self.promises.visible(id, p.id, now)).cloned().collect()).unwrap_or_default(),
             id,
             name: r.name.clone(),
             age: r.age(now),

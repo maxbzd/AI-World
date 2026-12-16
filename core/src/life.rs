@@ -941,6 +941,34 @@ fn tie(other: u32, trust: f32, affection: f32, respect: f32, hurt: f32) -> Delta
         hurt,
     })
 }
+pub(crate) enum InvitationReply {
+    No,
+    Later,
+    Yes,
+}
+
+// The guest's own preferences, evaluated at the actual decision time.
+pub(crate) fn invitation_reply(w: &World, b: &Resident, host: u32, t: SimTime) -> InvitationReply {
+    let mut rng = rng_for(w, b, t.0 as u64 ^ host as u64);
+    let opinion = b.relations.get(&host).copied().unwrap_or_default();
+    let history = w
+        .paths
+        .get(&b.id)
+        .and_then(|p| p.ties.get(&host))
+        .cloned()
+        .unwrap_or_default();
+    let yes = 0.36 + 0.3 * b.traits.extraversion + opinion * 0.5 + history.trust * 0.25
+        - history.hurt * 0.4
+        + 0.002 * b.body.mood;
+    if !rng.chance(yes.clamp(0.04, 0.96) as f64) {
+        InvitationReply::No
+    } else if rng.chance(0.23) || b.body.energy < 30. {
+        InvitationReply::Later
+    } else {
+        InvitationReply::Yes
+    }
+}
+
 fn invite(w: &World, r: &Resident, b: &Resident, t: SimTime, c: &Choice, a: &mut ResolvedAction) {
     if [r, b]
         .iter()
@@ -949,27 +977,17 @@ fn invite(w: &World, r: &Resident, b: &Resident, t: SimTime, c: &Choice, a: &mut
         a.note = "В календаре уже есть встреча".into();
         return;
     }
-    let mut rng = rng_for(w, b, t.0 as u64 ^ r.id as u64);
-    let opinion = b.relations.get(&r.id).copied().unwrap_or_default();
-    let history = w
-        .paths
-        .get(&b.id)
-        .and_then(|p| p.ties.get(&r.id))
-        .cloned()
-        .unwrap_or_default();
-    let yes = 0.36 + 0.3 * b.traits.extraversion + opinion * 0.5 + history.trust * 0.25
-        - history.hurt * 0.4
-        + 0.002 * b.body.mood;
+    let reply = invitation_reply(w, b, r.id, t);
     let place: String = if c.text.trim().is_empty() {
         "прогулка".into()
     } else {
         c.text.trim().chars().take(80).collect()
     };
     let mut booking = None;
-    let answer = if !rng.chance(yes.clamp(0.04, 0.96) as f64) {
+    let answer = if matches!(reply, InvitationReply::No) {
         "В этот раз не получится".into()
     } else {
-        let later = rng.chance(0.23) || b.body.energy < 30.;
+        let later = matches!(reply, InvitationReply::Later);
         let when = SimTime(
             (t.0.div_euclid(MIN_PER_DAY) + if later { 4 } else { 2 }) * MIN_PER_DAY + 18 * 60,
         );

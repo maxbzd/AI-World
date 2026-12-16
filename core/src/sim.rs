@@ -78,6 +78,8 @@ pub struct Sim {
     /// Residents who already have a weekly reflection in the queue (children join at 14).
     scheduled: BTreeSet<ResidentId>,
     pub stats: RunStats,
+    /// Session-only opt-in. Existing bookings survive disabling and reloading.
+    pub promise_mode: crate::promises::Mode,
     /// Commit granularity of `run_until`, in simulated days. `None` commits once a month. A smaller
     /// step lets a viewer follow a slow run (real models) and bounds what a failure rolls back.
     pub chunk_days: Option<i64>,
@@ -106,7 +108,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
-        Sim { decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        Sim { promise_mode: crate::promises::Mode::Off, decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -917,6 +919,10 @@ impl Sim {
             let effects=crate::life::week(&self.world,&self.world.residents[&id],t);
             self.emit(t,Event::Effects{id,cause:"Ритм недели".into(),effects})?;
         }
+        let mut promise = if offline && player.is_none() {
+            let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
+            crate::promises::respond(self.promise_mode, &judge, &self.world, id, t, &mut resp)
+        } else { None };
         // A free-text plan can become a study session during decomposition. Settle
         // optional routines only after all the resident's explicit plans are known.
         let allow_routine = weekly && player.is_none() && resp.intents.len() < 3
@@ -954,7 +960,9 @@ impl Sim {
         let mut clock = t;
         for (i, intent) in intents.iter().enumerate() {
             let planned: &[Primitive] = plans.get(i).map(|v| v.as_slice()).unwrap_or(&[]);
-            let mut actions = {
+            let mut actions = if let Some(authorized) = promise.take() {
+                vec![authorized]
+            } else {
                 let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
                 judge.resolve(&self.world, id, intent, planned, clock, &context)?
             };
@@ -979,8 +987,13 @@ impl Sim {
             let me = &self.world.residents[&id];
             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
                 let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
+                if offline && self.promise_mode != crate::promises::Mode::Off {
+                    let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
+                    crate::promises::offer(self.promise_mode, &judge, &self.world, id, clock, t.plus_days(1), &mut action);
+                }
+                let ok = action.ok;
                 self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
-                self.stats.actions_ok += 1;
+                if ok { self.stats.actions_ok += 1; } else { self.stats.actions_refused += 1; }
             }
         }
         Ok(())
