@@ -380,7 +380,7 @@ pub struct PostRec {
 pub struct World {
     /// Last applied seq for complete, contiguous R6 worlds.
     pub journal_revision: i64,
-    pub(crate) payments: crate::payments::Index,
+    pub payments: crate::payments::Index,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
