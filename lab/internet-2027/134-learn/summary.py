@@ -64,5 +64,5 @@ if __name__ == "__main__":
     for p in map(Path,sys.argv[1:]):
         rows=[json.loads(line) for line in p.read_text().splitlines()]
         seeds=[row["seed"] for row in rows]
-        assert seeds in [list(range(13401,13404)),list(range(13431,13439))]
+        assert seeds in [list(range(13401,13404)),list(range(13431,13439)),list(range(13461,13464))]
         print(json.dumps(dict(seeds=seeds,arms=summarize(rows)),ensure_ascii=False))

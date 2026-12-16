@@ -27,7 +27,7 @@ def trace(db):
     finally:
         c.close()
 
-def study(seed,base,binpath):
+def study(seed,base,binpath,gap=4):
     with tempfile.TemporaryDirectory(prefix="learn134-") as td:
         p=pathlib.Path(td)
         original=p/"origin.db"
@@ -47,8 +47,9 @@ def study(seed,base,binpath):
             repeat=[]
             for i in range(2):
                 db=p/f"{arm}-{i}.db"
-                rec=json.loads(run(binpath/"examples/learn134",original,db,arm))
+                rec=json.loads(run(binpath/"examples/learn134",original,db,arm,str(gap)))
                 rec["trace"]=trace(db)
+                assert rec["studied"]["now"] == rec["before"]["now"] + gap * 1440
                 assert rec["seed"]==seed and rec["arm"]==arm
                 assert rec["trace"]["now"]==rec["pre_task"]["now"]==rec["studied"]["now"]+30*1440
                 assert len(rec["trace"]["lessons"])==sum(r["accepted"] for r in rec["attempts"])
@@ -70,8 +71,8 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("base",type=pathlib.Path)
     parser.add_argument("binpath",type=pathlib.Path)
-    parser.add_argument("stage",choices=["pilot","holdout"])
+    parser.add_argument("stage",choices=["pilot","holdout","day"])
     a=parser.parse_args()
-    seeds=range(13401,13404) if a.stage=="pilot" else range(13431,13439)
+    seeds={"pilot":range(13401,13404), "holdout":range(13431,13439), "day":range(13461,13464)}[a.stage]
     for seed in seeds:
-        print(json.dumps(study(seed,a.base.resolve(),a.binpath.resolve()),ensure_ascii=False,sort_keys=True),flush=True)
+        print(json.dumps(study(seed,a.base.resolve(),a.binpath.resolve(),1 if a.stage=="day" else 4),ensure_ascii=False,sort_keys=True),flush=True)

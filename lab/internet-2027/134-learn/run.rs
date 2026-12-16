@@ -40,9 +40,14 @@ fn stats(s: &Sim, id: u32) -> Value {
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     ensure!(
-        args.len() == 4,
-        "usage: learn134 SEVEN_DAY_PROFILE FRESH_OUTPUT A|B|C"
+        (4..=5).contains(&args.len()),
+        "usage: learn134 SEVEN_DAY_PROFILE FRESH_OUTPUT A|B|C [4|1]"
     );
+    let gap = match args.get(4).map(String::as_str) {
+        Some("4") | None => 4,
+        Some("1") => 1,
+        _ => anyhow::bail!("expected the primary (4) or independent (1) interval"),
+    };
     let input = Path::new(&args[1]);
     let db = PathBuf::from(&args[2]);
     ensure!(!db.exists(), "new output required");
@@ -117,17 +122,17 @@ fn main() -> Result<()> {
             );
         }
         if module == 1 {
-            sim(&db)?.run_until(first.plus_days(4))?;
+            sim(&db)?.run_until(first.plus_days(gap))?;
         }
     }
     let mut s = sim(&db)?;
     let studied = stats(&s, id);
     let tick = Instant::now();
-    s.run_until(first.plus_days(34))?;
+    s.run_until(first.plus_days(gap + 30))?;
     let ms = tick.elapsed().as_secs_f64() * 1e3;
     let pre = stats(&s, id);
     let now = s.world.now;
-    ensure!(now == SimTime(first.0 + 34 * 1440));
+    ensure!(now == SimTime(first.0 + (gap + 30) * 1440));
     let mut post = Value::Null;
     if s.world.residents[&id].alive {
         let text =
