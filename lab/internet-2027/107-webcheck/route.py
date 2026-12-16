@@ -295,12 +295,18 @@ def trial(browser, temp, seed, width, shots):
     root = temp/'experiment'
     a, day, base_ms = control(temp/'control', seed)
     assert (a, day) == control(temp/'repeat', seed)[:2]
+    with desktop(temp/'untouched',BINARY,enabled=False) as quiet:
+        quiet.create(seed)
+        assert quiet.snapshot() == a
+        advance(quiet)
+        untouched = quiet.snapshot()
+        assert untouched == day
     with desktop(temp/'old',BASE) as original:
         wid = original.create(seed)
         assert original.snapshot() == a
     shutil.copytree(temp/'old', root)
     (root/'.synthetic107').touch()
-    report = dict(seed=seed,world_id=wid,width=width,initial=a,control_day=day,base_day_ms=base_ms)
+    report = dict(seed=seed,world_id=wid,width=width,initial=a,control_day=day,untouched=untouched,base_day_ms=base_ms)
     with desktop(root,BINARY) as app:
         s = Session(app,wid)
         assert app.snapshot() == a and not s.public('builder')['data']
@@ -317,6 +323,7 @@ def trial(browser, temp, seed, width, shots):
     with desktop(root,BINARY) as app:
         s = Session(app,wid)
         assert app.snapshot()['balance_minor'] == a['balance_minor']-1300
+        report['spend'] = dict(hosting=-host['delta_minor'],domain=1300+host['delta_minor'])
         note = s.private_library(author)
         plan = app.api('/api/templates',dict(world_id=wid,goals=['club']),{'X-Builder-Actor':str(author)})
         data = plan['proposal']['payload']
@@ -346,8 +353,11 @@ def trial(browser, temp, seed, width, shots):
         assert old['destination']['id'] == page_id and old['destination']['site_id'] == site['id']
         assert old['hops'][0]['binding_seq'] == binding
         report.update(browser101=ui.browser_check())
+        balance = app.snapshot()['balance_minor']
         ui.by_address(v1,'first')
+        report['spend']['archive'] = balance - app.snapshot()['balance_minor']
         seq = ui.submit(reader,target)
+        report['spend']['reader_application'] = balance - app.snapshot()['balance_minor']
         receipt = s.receipt(reader,seq)
         assert receipt['terms']['source'] == source and receipt['actor'] == reader
         assert s.receipt(author,seq) == receipt and not s.public('forms')['entries']
@@ -416,6 +426,7 @@ def trial(browser, temp, seed, width, shots):
             alternatives=dict(by_name=current['destination']['id'],stale_copy=page_id,
                 pinned_after_withdraw=s.issue(site,page_id,1),old_still_public=s.issue(site,page_id,3)['published_seq']))
         before_sale = app.snapshot()
+        report['spend']['second_domain'] = report['variant_day']['balance_minor']-before_sale['balance_minor']
     offer = owner(root,wid,seed,author,'registry',site,command('offer',buyer=buyer,amount_minor=345))
     sold = owner(root,wid,seed,buyer,'registry',offer['receipt']['result'],
                  command('buy',amount_minor=345,visibility='public_with_owner'),-345)
@@ -452,7 +463,10 @@ def trial(browser, temp, seed, width, shots):
         assert s.receipt(reader,seq,True)['cancelled_seq'] == cancelled['revision']
         assert audit_events(s) == report['events']
         report.update(switch=adversarial(browser,s,seed,width,shots,other,pid,newest))
+    report['spend']['transfer'] = -sold['delta_minor']
     verify_journal(root,report)
+    from audit import verify
+    verify(report)
     return report
 
 
