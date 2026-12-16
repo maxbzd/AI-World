@@ -4,6 +4,7 @@
 //! outside the simulated sample too, so a creator can grow far beyond the number of residents.
 
 pub mod reading;
+pub mod identity;
 
 use crate::pack::SocialCfg;
 use crate::rng::Rng;
