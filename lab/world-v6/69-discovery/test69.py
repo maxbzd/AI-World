@@ -2,6 +2,8 @@
 from copy import deepcopy
 import itertools
 import unittest
+import subprocess
+import sys
 
 import audit
 import report
@@ -31,6 +33,14 @@ class Planner(unittest.TestCase):
             p["eligible"] = []
         m["offers"] = [None, None]
         self.assertTrue(all(plan == (-1,)*6 for plan in run69.choose(m).values()))
+
+    def test_cli_loads_own_report_in_fresh_process(self):
+        # unittest imports report first. CLI imports control first; exercise that order.
+        cmd = ("import run69,inspect,pathlib;"
+               "print(pathlib.Path(inspect.getfile(run69.write)).resolve())")
+        path = subprocess.check_output([sys.executable, "-B", "-c", cmd],
+                                       cwd=run69.HERE, text=True).strip()
+        self.assertEqual(path, str(run69.HERE / "report.py"))
 
     def test_holdout_fresh(self):
         groups = list(run69.SERIES.values())

@@ -9,6 +9,7 @@ LAB58 = Path(__file__).resolve().parents[2] / "world-v5" / "58-ideas"
 sys.path.insert(0, str(LAB58))
 import run as old
 from verify import recount, rows
+sys.path.remove(str(LAB58))
 
 
 def control(native=False):
