@@ -33,7 +33,14 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
-        public_effects(&mut payload);
+        // No participant, receipt or complaint details on the shared HTTP/WS feed.
+        let (kind, subject) = if kind == "returns" || payload.get("type").and_then(Value::as_str) == Some("returns") {
+            payload = json!({"type":"returns"});
+            ("returns".to_string(), None)
+        } else {
+            public_effects(&mut payload);
+            (kind, subject)
+        };
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
     }

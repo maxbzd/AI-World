@@ -378,6 +378,9 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    /// Last applied sequence in the single R6 journal.
+    pub journal_revision: i64,
+    pub(crate) returns: crate::returns::Book,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -1123,6 +1126,10 @@ impl World {
                 }
                 self.push_diary(*id, format!("{}: I thought: {}", t.date_string(), thought));
             }
+            Event::Returns { record } => {
+                if record.check(self, self.journal_revision + 1, t).is_err() { return; }
+                record.apply(self);
+            }
             Event::ActionResolved { id, intent, actions } => {
                 // Raw projections can be built without SavedReplay. A repeated or
                 // mismatched sourced Follow must not credit another subscriber.
@@ -1559,6 +1566,7 @@ impl World {
                 }
             }
         }
+        self.journal_revision += 1;
         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
         let touched: Vec<ResidentId> = match ev {
             Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),
@@ -2121,6 +2129,9 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = if self.returns.is_empty() { original } else {
+            mix(original, fnv1a(&serde_json::to_vec(&self.returns).expect("support projection")))
+        };
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }

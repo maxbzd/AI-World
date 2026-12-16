@@ -170,9 +170,13 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            if let Event::Returns { record } = &ev {
+                record.check(&sim.world, seq, t)?;
+            }
             sim.world.apply(t, &ev);
             Ok(())
         })?;
+        sim.world.returns.verify(&sim.store)?;
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
             sim.store.commit()?;
