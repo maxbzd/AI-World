@@ -111,6 +111,11 @@ impl Lookup<'_> {
 }
 
 impl Sim {
+    pub fn wiki_cursor(&self) -> Result<(i64, i64)> {
+        check_snapshot(&self.world, self.store.wiki_connection()?)?;
+        Ok((self.world.journal_revision, self.world.now.0))
+    }
+
     pub fn wiki_view(
         &self,
         access: Access<'_>,

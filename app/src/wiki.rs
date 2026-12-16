@@ -19,6 +19,9 @@ pub fn enabled() -> bool {
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Query {
+    Check {
+        world_id: String,
+    },
     View {
         world_id: String,
         actor: Option<u32>,
@@ -59,7 +62,9 @@ async fn handle(app: Arc<App>, q: Query) -> Result<Value, StatusCode> {
     let _guard = app.switch.lock().await;
     let (world, _, state) = app.current_state().ok_or(S::CONFLICT)?;
     let requested = match &q {
-        Query::View { world_id, .. } | Query::Command { world_id, .. } => world_id,
+        Query::Check { world_id }
+        | Query::View { world_id, .. }
+        | Query::Command { world_id, .. } => world_id,
     };
     if state.is_running() || requested != &world {
         return Err(S::CONFLICT);
@@ -69,6 +74,10 @@ async fn handle(app: Arc<App>, q: Query) -> Result<Value, StatusCode> {
             let denied = || (S::FORBIDDEN, String::new());
             let stale = |_| (S::CONFLICT, String::new());
             match q {
+                Query::Check { .. } => sim
+                    .wiki_cursor()
+                    .map(|(rev, now)| json!({"world_id":world, "revision":rev, "now_minute":now}))
+                    .map_err(stale),
                 Query::View {
                     actor,
                     confirm_god,
