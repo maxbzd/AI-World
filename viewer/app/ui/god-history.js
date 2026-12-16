@@ -1,6 +1,7 @@
 // The editor owns the draft; this read-only dialog never writes into it.
 import { $, esc } from '../core/util.js';
 import { errText, post } from '../core/api.js';
+import { icon } from './icons.js';
 
 const names = {
   spend_time: 'Потратить время', buy: 'Покупка', message: 'Сообщение', transfer: 'Перевод',
@@ -44,10 +45,12 @@ function receipt(data, fields, display) {
     const target = current && !row.unstable;
     const render = v => esc(typeof v==='number'?numeric(v):display(current, v));
     const value = (name, v) => `<div><dt>${name}</dt><dd>${render(v)}</dd></div>`;
-    const tip = sources[row.key] || row.hint;
+    const tip = row.key.startsWith('practice.') ?
+      'Без рабочих случаев предел тренировки равен 40. При успешном упражнении значение выше предела может снизиться до него.' :
+      sources[row.key] || row.hint;
     const kind = !row.explicit ? (row.changed?'Связано с правкой':'Без изменения') : row.action ? 'Команда' : row.unstable ? 'Ввод' : row.changed ? 'Изменено' : 'Уже было так';
     return `<article class="gh-field" data-effect="${esc(row.key)}">
-      <div class="gh-line">${target?`<button class="gh-link" data-property="${esc(row.key)}">${esc(row.label)} ↗</button>`:`<b>${esc(row.label)}</b>`}<small>${kind}</small></div>
+      <div class="gh-line">${target?`<button class="gh-link" data-property="${esc(row.key)}">${esc(row.label)} ${icon('external')}</button>`:`<b>${esc(row.label)}</b>`}<small>${kind}</small></div>
       ${row.unstable ? '<p>Позиция в списке могла измениться. Не сравниваем разные объекты.</p>':''}
       ${row.action || row.unstable ? (row.requested==null?'':`<p>Ввод: ${render(row.requested)}</p>`) : `
         <dl>${value('До',row.before)}${value('Сразу',row.after)}
@@ -59,7 +62,7 @@ function receipt(data, fields, display) {
     </article>`;
   });
   return `<div class="gh-line"><span class="gw-kicker">ПРАВКА №${data.seq}</span><small>${esc(data.date)} · участников: ${data.count}</small></div>
-    ${rows.join('')}
+    ${rows[0] || ''}
     <section class="gh-turn"><h3>${turn?'Следующий ход':'Ждём следующего хода'}</h3>
     ${turn?`<small>${esc(assigned[turn.source])} · №${turn.seq} · ${esc(turn.date)}</small>
       ${actions.length?`<ol>${actions.map(showAction).join('')}</ol>`:'<p>Решение есть, выполненных действий в этом блоке нет.</p>'}`:
@@ -67,9 +70,10 @@ function receipt(data, fields, display) {
      ${other_edits.length?`<p class="gh-warn">Затем были и другие вмешательства: ${other_edits.map(n=>'№'+n).join(', ')}.</p>`:''}
      ${prior_actions?`<p>До решения отдельно записано действий: ${prior_actions}.</p>`:''}
      <details><summary>Как это проверено</summary>
-       <p>Источник: журнал этого мира. Правка №${data.seq} · God. Сравниваем состояние до и после одной записи.${turn?` После хода: решение №${turn.seq} · Reflected и следующие подряд действия этого жителя (ActionResolved) до №${data.last} включительно.`:''}</p>
+       <p>Источник: журнал этого мира. Правка №${data.seq} · God. Сравниваем состояние до и после одной записи.${turn?` После хода: решение №${turn.seq} · Reflected и следующие подряд действия этого жителя по часам хода (ActionResolved) до №${data.last} включительно.`:''}</p>
        <p>Порядок событий не доказывает, что житель выбрал это из-за правки. Текущие свойства открываются по стрелке.</p>
-     </details></section>`;
+     </details></section>
+    ${rows.slice(1).join('')}`;
 }
 
 export function openHistory(host, snap, jump, display, markStale) {
@@ -82,7 +86,7 @@ export function openHistory(host, snap, jump, display, markStale) {
     <h2 id="gh-title">История правок</h2></div><button class="btn sm" data-dismiss>Закрыть</button></div>
     ${snap.targets.length===1 ? `<p>${esc(snap.names[0])} · №${snap.targets[0]}</p>` :
       `<label>Участник<select aria-label="Участник" class="input">${snap.targets.map((id,i)=>`<option value="${id}">${esc(snap.names[i])} · №${id}</option>`).join('')}</select></label>`}
-    <small>После правки не значит из-за неё. Черновик не учитывается.</small></header>
+    <small>Показываем, что было после правки, а не причину выбора. Черновик не учитывается.</small></header>
     <div class="gh-body" aria-live="polite"></div>`;
   host.append(dialog);
   const body = $('.gh-body',dialog);
@@ -98,7 +102,7 @@ export function openHistory(host, snap, jump, display, markStale) {
     const more = page.before?'<button class="btn sm" data-older>Раньше</button>':'';
     paint(page.entries.length ? `<div class="gh-list">${page.entries.map(e=>`<button data-entry="${e.seq}">
       <small>№${e.seq} · ${esc(e.date)}${e.count>1?' · группа '+e.count:''}</small>
-      <b>${esc(title(e))} ↗</b></button>`).join('')}</div><div class="gh-line">${back}${more}</div>`:
+      <b>${esc(title(e))} ${icon('external')}</b></button>`).join('')}</div><div class="gh-line">${back}${more}</div>`:
       '<p>У этого жителя пока нет правок редактора или встреч.</p>');
   }
   async function load(seq) {

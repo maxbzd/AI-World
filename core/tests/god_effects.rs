@@ -209,6 +209,22 @@ fn decisions(
     (choices, trace, refusals, thoughts)
 }
 
+fn primitives(
+    events: &[(aiworld_core::time::SimTime, Event)],
+    id: u32,
+) -> impl Iterator<Item = &aiworld_core::model::Primitive> {
+    events
+        .iter()
+        .filter_map(move |(_, ev)| match ev {
+            Event::ActionResolved {
+                id: who, actions, ..
+            } if *who == id => Some(actions.iter()),
+            _ => None,
+        })
+        .flatten()
+        .map(|a| &a.primitive)
+}
+
 #[test]
 fn seven_triples() {
     let seed = std::env::var("GOD66_SEED")
@@ -339,6 +355,7 @@ fn seven_triples() {
                                 "reflections":[reflect_a,reflect_b],"refused":[failed_a,failed_b],
                                 "choice_diff":first.map(|i|json!([ta.get(i),tb.get(i)])),
                                 "source":seq+1,
+                                "exact_primitive_changed":!primitives(expected,id).eq(primitives(&events,id)),
                                 "diary_only_changed_choice":placebo[idx].0!=a,
                                 "different_from_diary_only":placebo[idx].0!=b,
                                 "diary_only_first":placebo[idx].1.first()
@@ -535,4 +552,90 @@ fn equality_uses_storage_precision_without_rounding_money_or_conflating_null() {
     edit(&mut s, 2, "cash", json!(2000000.10)).unwrap();
     edit(&mut s, 2, "cash", json!(2000000.11)).unwrap();
     assert_eq!(s.world.residents[&2].cash_minor, 200000011);
+}
+
+#[test]
+fn blocked_slot_is_not_a_zero_gain_and_a_success_can_hit_the_practice_cap() {
+    let (lab, source) = Lab::new("slots", 4301);
+    let t = source.world.now;
+    let id = 2;
+    let topic = life::field(&source.world.residents[&id]).to_owned();
+    let practice = Choice {
+        activity: "practice".into(),
+        subject: topic.clone(),
+        ..Default::default()
+    };
+    let (_, mut busy) = lab.copy(&source, "busy");
+    let walk = Choice {
+        activity: "walk".into(),
+        ..Default::default()
+    };
+    assert!(
+        busy.act_now(id, "Прогулка", vec![walk.primitive()], t.plus_minutes(5))
+            .unwrap()[0]
+            .ok
+    );
+    let actions = busy
+        .act_now(
+            id,
+            "Попробовать практику",
+            vec![practice.primitive()],
+            t.plus_minutes(100),
+        )
+        .unwrap();
+    let a = &actions[0];
+    assert!(!a.ok);
+    assert_eq!(a.minutes, 0);
+    assert!(!a.effects.iter().any(
+        |(_, d)| matches!(d,Delta::Life{record} if matches!(record.as_ref(),Change::Session{..}))
+    ));
+    println!(
+        "busy #{} ok={} minutes={} note={}",
+        busy.store.last_seq().unwrap(),
+        a.ok,
+        a.minutes,
+        a.note
+    );
+    // Deliberately controlled act_now slots, NOT autonomous choices. Compare
+    // identical clocks on two forks. Keep the surprising over-cap case visible.
+    let (_, mut base) = lab.copy(&source, "base");
+    let (_, mut above) = lab.copy(&source, "above");
+    edit(&mut base, id, "skill", json!(90)).unwrap();
+    edit(&mut above, id, &format!("practice.{topic}"), json!(90)).unwrap();
+    let (mut grows, mut capped) = (false, false);
+    for day in 0..14 {
+        for (label, sim) in [("base", &mut base), ("above", &mut above)] {
+            let at = t.plus_days(day).plus_minutes(240);
+            let a = sim
+                .act_now(id, "Проверка", vec![practice.primitive()], at)
+                .unwrap();
+            assert!(a[0].ok);
+            let skill = &sim.world.paths[&id].skills[&topic];
+            if label == "base" && !grows && skill.practice > 0. {
+                println!(
+                    "general 90: #{} d={day} practice={} {}",
+                    sim.store.last_seq().unwrap(),
+                    skill.practice,
+                    a[0].note
+                );
+                grows = true;
+            }
+            if label == "above" && !capped && skill.practice <= 40. {
+                println!(
+                    "practice 90: #{} d={day} practice={} {}",
+                    sim.store.last_seq().unwrap(),
+                    skill.practice,
+                    a[0].note
+                );
+                capped = true;
+            }
+        }
+        if grows && capped {
+            break;
+        }
+    }
+    assert!(grows);
+    // Detect a change in this engine limitation rather than silently republish
+    // the old conclusion. A future formula change needs a new protocol.
+    assert!(capped);
 }

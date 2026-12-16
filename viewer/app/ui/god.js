@@ -24,6 +24,11 @@ let G, back, box, review, triggerFocus, ticket = 0;
 const edit = payload => post('/api/god/editor', payload);
 const byKey = key => G.snapshot?.fields.find(f => f.key === key);
 const active = () => auto.on || appState.run.active;
+// Match the engine's storage precision, never reduce money to float32.
+const unchanged = (f,v) => !f.mixed && (
+  JSON.stringify(v)===JSON.stringify(f.value) ||
+  (f.kind==='number' && Number.isFinite(f.value) && Number.isFinite(v) && Math.fround(f.value)===Math.fround(v))
+);
 const message = e => e.status === 409 ? 'Конфликт: мир изменился или идёт расчёт. Перечитайте данные.' : errText(e);
 const targets = () => [...G.sel].sort((a,b) => a-b);
 const display = (f,v,mixed) => {
@@ -103,7 +108,7 @@ function field(f) {
   } else if (f.kind==='lines'||f.max>220){
     control=`<textarea ${attrs} rows="3" placeholder="${esc(prompt)}" maxlength="${f.kind==='lines'?100000:f.max}">${esc(Array.isArray(value)?value.join('\n'):value??'')}</textarea>`;
   } else control=`<input ${attrs} type="text" placeholder="${esc(prompt)}" maxlength="${f.max}" value="${esc(value??'')}">`;
-  const hint=f.hint||(['integer','number','money'].includes(f.kind)?`${f.min} … ${f.max}`:'');
+  const hint=f.key.startsWith('practice.')?'Ввод: 0…100. Без рабочего опыта предел тренировки 40. Следующее занятие может снизить значение выше предела.':f.hint||(['integer','number','money'].includes(f.kind)?`${f.min} … ${f.max}`:'');
   return `<div class="gf-row" data-row="${key}">
     <label for="gf-${key}">${esc(f.label)}</label>
     <button class="gf-undo" data-undo="${key}" ${draft||G.invalid.has(f.key)?'':'hidden'}>Вернуть</button>
@@ -120,7 +125,7 @@ function sections(){
   if(!opts.includes(G.section)) G.section=opts[0];
   const title=snap.names.length===1?`${esc(snap.names[0])} · №${snap.targets[0]}`:'Группа · '+snap.names.length;
   $('#gf-content',box).innerHTML=`<div class="gh-heading"><h3 id="gw-actions-title">${title}</h3>
-    <button class="btn sm" data-gact="history">История правок ↗</button></div>
+    <button class="btn sm" data-gact="history">История правок ${icon('external')}</button></div>
     <p class="gf-meta">${esc(snap.date)} · ${snap.names.length>1?'Разные значения не изменятся без ввода. Личные связи и активы доступны по одному.':'Состояние действующего мира'}</p>
     <label class="gw-search">${icon('search')}<input id="gf-find" class="input" aria-label="Поиск свойств" placeholder="Найти свойство…" value="${esc(G.query)}"></label>
     <div class="gw-domains" role="group" aria-label="Разделы">${opts.map(s=>`<button data-section="${esc(s)}">${esc(s)}</button>`).join('')}</div>
@@ -134,7 +139,7 @@ function updateField(el){
   const v=numeric?el.valueAsNumber:f.kind==='bool'?raw==='true':f.kind==='lines'?raw.split('\n').map(s=>s.trim()).filter(Boolean):raw.trim();
   const valid=el.validity.valid && (!numeric || Number.isFinite(v)) && (!['required','action'].includes(f.kind)||v);
   if (!valid) G.invalid.add(k); else G.invalid.delete(k);
-  if (!f.mixed && JSON.stringify(v)===JSON.stringify(f.value)) G.draft.delete(k);
+  if (unchanged(f,v)) G.draft.delete(k);
   else G.draft.set(k,v);
   el.setAttribute('aria-invalid',String(!valid));
   $('.gf-undo',el.closest('.gf-row')).hidden=!G.draft.has(k)&&valid;
@@ -168,7 +173,7 @@ async function snapshot(keep=false){
       for(const [key,v] of G.draft){
         const f=byKey(key);
         if(!f)G.invalid.add(key);
-        else if(!f.mixed && JSON.stringify(v)===JSON.stringify(f.value))G.draft.delete(key);
+        else if(unchanged(f,v))G.draft.delete(key);
       }
     }
     sections(); ledger();

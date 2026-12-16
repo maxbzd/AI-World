@@ -232,6 +232,8 @@ fn zero_is_not_assumed_for_a_missing_lesson_and_later_actions_are_not_imported()
     let store = &f.sim.store;
     store.append(t, &reflect).unwrap();
     let last = store.append(t, &ev).unwrap();
+    // Same resident and adjacent seq, but not the same scheduled clock.
+    store.append(t.plus_days(3), &ev).unwrap();
     store.append(t, &reflect).unwrap();
     store.append(t, &ev).unwrap();
     let data = f.read(2, None, Some(seq));

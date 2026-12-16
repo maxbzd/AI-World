@@ -71,6 +71,10 @@ async def check(browser, base, width, screens, write):
         await expect(q('.gh-body')).to_contain_text('пока нет')
         await p.keyboard.press('Escape')
         await q('#gf-find').fill('Общий навык')
+        # One sub-ulp decimal correction cannot change the f32 input.
+        before = float(await q('#gf-skill').input_value())
+        await q('#gf-skill').fill(str(before + 1e-10))
+        await expect(q('#gd-go')).to_be_disabled()
         await q('#gf-skill').fill('90')
         await q('#gd-go').click()
         await q('[data-confirm]').click()
@@ -101,6 +105,7 @@ async def check(browser, base, width, screens, write):
         await p.keyboard.press('Escape')
         snap = await post(EDIT, {'targets': [2]})
         topic = next(f['value'] for f in snap['fields'] if f['key'] == 'field') or 'planning'
+        print('fields for №2:', len(snap['fields']))
         await post('/api/resident/2/turn', {'choice': {'activity': 'practice', 'subject': topic}})
         await post(HISTORY, req, 409)
         await post('/api/run', {'days': 30})
@@ -124,14 +129,18 @@ async def check(browser, base, width, screens, write):
     await q(f'[data-entry="{single}"]').click()
     await expect(q('.gh-turn')).to_contain_text('Следующий ход')
     await capture('turn')
+    assert await q('.gh-turn').evaluate('el=>el.getBoundingClientRect().top < innerHeight')
     await q('.gh-turn > details > summary').click()
     await expect(q('.gh-turn')).to_contain_text(f'№{result["turn"]["seq"]}')
+    await expect(q('[data-property=effective] svg')).to_be_visible()
     await q('[data-property=effective]').click()
     await expect(q('#gf-effective')).to_be_focused()
     await expect(q('#gd-go')).to_be_disabled()
     await q('[data-sel="1"]').check()
     await expect(q('#gw-actions-title')).to_contain_text('Группа')
     await q('[data-gact=history]').click()
+    await q('.gh-dialog select').select_option('2')
+    await expect(q('.gh-list button')).to_have_count(2)
     # Delay A after the server has read its own snapshot. B must win.
     arrived, release, finished = asyncio.Event(), asyncio.Event(), asyncio.Event()
 

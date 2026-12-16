@@ -317,6 +317,7 @@ fn detail(
     let mut other_edits = vec![];
     let mut prior_actions = 0;
     let mut last = None;
+    let mut next_clock = None;
     // Event order is authoritative even where a planned step has a later clock.
     while let Some(row) = stream.next()? {
         let n: i64 = row.get(0)?;
@@ -329,8 +330,13 @@ fn detail(
         }
         // In Sim::reflect an intent and the optional routine follow Reflected
         // as a contiguous block. A stand-alone act_now is NOT a new decision.
-        if turn.is_some() && !matches!(&ev,Event::ActionResolved{id:who,..} if *who==id) {
-            break;
+        if let Some(expected) = next_clock {
+            // A later manual action can be adjacent in SQLite, even when the
+            // next block starts days later. Sim advances its local clock by
+            // the exact sum of the resolved steps, including refusals.
+            if at != expected || !matches!(&ev,Event::ActionResolved{id:who,..} if *who==id) {
+                break;
+            }
         }
         if n == seq {
             world.now = at;
@@ -348,6 +354,7 @@ fn detail(
             Event::Reflected {
                 id: who, source, ..
             } if *who == id => {
+                next_clock = Some(at);
                 turn = Some(json!({"seq":n,"date":adapter::format_time(at.0),
                     "source":match source.as_deref(){Some("player")=>"player",Some("mock-v1")=>"mock",_=>"other"}}));
             }
@@ -357,6 +364,7 @@ fn detail(
                 ..
             } if *who == id => {
                 if turn.is_some() {
+                    next_clock = Some(at.plus_minutes(resolved.iter().map(|a| a.minutes).sum()));
                     actions.extend(resolved.iter().map(|a| action(a, id, n, at)));
                 } else {
                     prior_actions += resolved.len();
