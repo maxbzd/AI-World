@@ -33,7 +33,15 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
-        public_effects(&mut payload);
+        // Keep the cursor moving, but not even a pseudonym, link or request ID
+        // from a private journal record may escape via the raw public feed.
+        let subject = if kind == "social_v7" || payload["type"] == "social_v7" {
+            payload = json!({"type":"social_v7"});
+            None
+        } else {
+            public_effects(&mut payload);
+            subject
+        };
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
     }

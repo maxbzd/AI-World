@@ -1,0 +1,478 @@
+{
+  "after_revocation": {
+    "audience": {
+      "links": 6,
+      "organization_links": 0,
+      "unique_known": 4,
+      "unique_total": null
+    },
+    "link": null,
+    "receipt": {
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_ids": [
+        33
+      ],
+      "reason": null,
+      "revision": 33
+    }
+  },
+  "approved": {
+    "account": {
+      "account_id": 11,
+      "app_id": 1,
+      "bio": "Фото и зарисовки из мастерской",
+      "created_minute": 0,
+      "display_name": "Автор  @Atelier ",
+      "handle": "atelier",
+      "status": "live",
+      "visibility": "public"
+    },
+    "accounts": [],
+    "counters": {
+      "account_id": 11,
+      "as_of_minute": 0,
+      "estimate_source": null,
+      "followers_external_estimate": null,
+      "followers_known": 3,
+      "following_known": 0
+    },
+    "next_cursor": null,
+    "posts": [
+      {
+        "account_id": 11,
+        "app_id": 1,
+        "created_minute": 0,
+        "estimated_comments": null,
+        "estimated_likes": null,
+        "expires_minute": null,
+        "format": "short_text",
+        "origin_post_id": null,
+        "post_id": 102,
+        "text": "Код мастерской: только для подписчиков",
+        "visibility": "followers"
+      },
+      {
+        "account_id": 11,
+        "app_id": 1,
+        "created_minute": 0,
+        "estimated_comments": null,
+        "estimated_likes": null,
+        "expires_minute": null,
+        "format": "short_text",
+        "origin_post_id": null,
+        "post_id": 101,
+        "text": "Открытая мастерская",
+        "visibility": "public"
+      }
+    ],
+    "revision": 32,
+    "tab": "posts"
+  },
+  "apps": [
+    {
+      "app_id": 1,
+      "capabilities": [
+        "follow",
+        "short_text",
+        "thread"
+      ],
+      "name": "X (Twitter)",
+      "owner_id": null,
+      "owner_kind": "system",
+      "service_key": "x",
+      "status": "live",
+      "version": 1
+    },
+    {
+      "app_id": 2,
+      "capabilities": [
+        "follow",
+        "short_text",
+        "thread"
+      ],
+      "name": "Threads",
+      "owner_id": null,
+      "owner_kind": "system",
+      "service_key": "threads",
+      "status": "live",
+      "version": 1
+    },
+    {
+      "app_id": 3,
+      "capabilities": [
+        "follow",
+        "photo",
+        "story",
+        "short_video"
+      ],
+      "name": "Instagram",
+      "owner_id": null,
+      "owner_kind": "system",
+      "service_key": "instagram",
+      "status": "live",
+      "version": 1
+    },
+    {
+      "app_id": 4,
+      "capabilities": [
+        "follow",
+        "short_video"
+      ],
+      "name": "TikTok",
+      "owner_id": null,
+      "owner_kind": "system",
+      "service_key": "tiktok",
+      "status": "live",
+      "version": 1
+    },
+    {
+      "app_id": 5,
+      "capabilities": [
+        "follow",
+        "short_video",
+        "long_video"
+      ],
+      "name": "YouTube",
+      "owner_id": null,
+      "owner_kind": "system",
+      "service_key": "youtube",
+      "status": "live",
+      "version": 1
+    },
+    {
+      "app_id": 6,
+      "capabilities": [
+        "follow",
+        "short_text",
+        "channel"
+      ],
+      "name": "Telegram",
+      "owner_id": null,
+      "owner_kind": "system",
+      "service_key": "telegram",
+      "status": "live",
+      "version": 1
+    },
+    {
+      "app_id": 7,
+      "capabilities": [
+        "follow",
+        "short_text"
+      ],
+      "name": "Discord",
+      "owner_id": null,
+      "owner_kind": "system",
+      "service_key": "discord",
+      "status": "live",
+      "version": 1
+    },
+    {
+      "app_id": 8,
+      "capabilities": [
+        "read_only"
+      ],
+      "name": "Архив R6",
+      "owner_id": null,
+      "owner_kind": "system",
+      "service_key": "r6_history",
+      "status": "live",
+      "version": 1
+    }
+  ],
+  "archived": {
+    "account": {
+      "account_id": 4503599627370503,
+      "app_id": 8,
+      "bio": "",
+      "created_minute": null,
+      "display_name": "Luke Lee",
+      "handle": "r6_7",
+      "owner_id": 7,
+      "owner_kind": "resident",
+      "status": "live",
+      "visibility": "public"
+    },
+    "accounts": [],
+    "counters": {
+      "account_id": 4503599627370503,
+      "as_of_minute": 0,
+      "estimate_source": "r6_total_minus_known",
+      "followers_external_estimate": 200,
+      "followers_known": 1,
+      "following_known": 0
+    },
+    "next_cursor": "{\"world\":\"synthetic-81\",\"viewer\":null,\"profile\":4503599627370503,\"tab\":\"posts\",\"revision\":9,\"at\":0,\"before\":100}",
+    "posts": [
+      {
+        "account_id": 4503599627370503,
+        "app_id": 8,
+        "created_minute": 0,
+        "estimated_comments": 9,
+        "estimated_likes": 31,
+        "expires_minute": null,
+        "format": "short_text",
+        "origin_post_id": null,
+        "post_id": 100,
+        "text": "Зарисовка №100",
+        "visibility": "public"
+      }
+    ],
+    "revision": 9,
+    "tab": "posts"
+  },
+  "audience": {
+    "links": 7,
+    "organization_links": 0,
+    "unique_known": 5,
+    "unique_total": null
+  },
+  "chain": [
+    10,
+    20,
+    31,
+    33
+  ],
+  "confirmed_actions": [
+    {
+      "actor_account_id": 12,
+      "app_id": 1,
+      "at_minute": 0,
+      "event_id": 20,
+      "kind": "follow",
+      "origin_post_id": null,
+      "parent_id": null,
+      "target_id": 11,
+      "target_kind": "account",
+      "text": null,
+      "visibility": "private"
+    },
+    {
+      "actor_account_id": 11,
+      "app_id": 1,
+      "at_minute": 0,
+      "event_id": 31,
+      "kind": "publish",
+      "origin_post_id": null,
+      "parent_id": null,
+      "target_id": 101,
+      "target_kind": "post",
+      "text": "Открытая мастерская",
+      "visibility": "public"
+    }
+  ],
+  "fixture_83_89": {
+    "comment_501": [
+      13,
+      null
+    ],
+    "fixture_only": true,
+    "like_13": [
+      true,
+      false
+    ],
+    "likes_after_unlike": 0,
+    "reply_502": [
+      14,
+      501
+    ],
+    "share": {
+      "from": 12,
+      "link": [
+        1,
+        11,
+        102
+      ],
+      "received_text": null,
+      "to": 17
+    }
+  },
+  "follow": {
+    "receipt": {
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_ids": [
+        20
+      ],
+      "reason": null,
+      "revision": 20
+    },
+    "request": {
+      "actor_account_id": 12,
+      "expected_revision": 19,
+      "kind": "follow",
+      "payload": {},
+      "request_id": "q-19",
+      "target_id": 11,
+      "target_kind": "account",
+      "world_id": "synthetic-81"
+    }
+  },
+  "list_pages": [
+    {
+      "account": {
+        "account_id": 11,
+        "app_id": 1,
+        "bio": "Фото и зарисовки из мастерской",
+        "created_minute": 0,
+        "display_name": "Автор  @Atelier ",
+        "handle": "atelier",
+        "status": "live",
+        "visibility": "public"
+      },
+      "accounts": [
+        {
+          "account_id": 14,
+          "app_id": 1,
+          "bio": "Фото и зарисовки из мастерской",
+          "created_minute": 0,
+          "display_name": "Автор p4",
+          "handle": "p4",
+          "status": "live",
+          "visibility": "public"
+        }
+      ],
+      "counters": {
+        "account_id": 11,
+        "as_of_minute": 0,
+        "estimate_source": null,
+        "followers_external_estimate": null,
+        "followers_known": 2,
+        "following_known": 0
+      },
+      "next_cursor": "{\"world\":\"synthetic-81\",\"viewer\":null,\"profile\":11,\"tab\":\"followers\",\"revision\":33,\"at\":0,\"before\":14}",
+      "posts": [],
+      "revision": 33,
+      "tab": "followers"
+    },
+    {
+      "account": {
+        "account_id": 11,
+        "app_id": 1,
+        "bio": "Фото и зарисовки из мастерской",
+        "created_minute": 0,
+        "display_name": "Автор  @Atelier ",
+        "handle": "atelier",
+        "status": "live",
+        "visibility": "public"
+      },
+      "accounts": [
+        {
+          "account_id": 13,
+          "app_id": 1,
+          "bio": "Фото и зарисовки из мастерской",
+          "created_minute": 0,
+          "display_name": "Автор p3",
+          "handle": "p3",
+          "status": "live",
+          "visibility": "public"
+        }
+      ],
+      "counters": {
+        "account_id": 11,
+        "as_of_minute": 0,
+        "estimate_source": null,
+        "followers_external_estimate": null,
+        "followers_known": 2,
+        "following_known": 0
+      },
+      "next_cursor": null,
+      "posts": [],
+      "revision": 33,
+      "tab": "followers"
+    }
+  ],
+  "locked": {
+    "account": {
+      "account_id": 21,
+      "app_id": 2,
+      "created_minute": 0,
+      "display_name": "Автор atelier",
+      "handle": "atelier",
+      "status": "live",
+      "visibility": "followers"
+    },
+    "accounts": [],
+    "next_cursor": null,
+    "posts": [],
+    "revision": 32,
+    "tab": "posts"
+  },
+  "public": {
+    "account": {
+      "account_id": 11,
+      "app_id": 1,
+      "bio": "Фото и зарисовки из мастерской",
+      "created_minute": 0,
+      "display_name": "Автор  @Atelier ",
+      "handle": "atelier",
+      "status": "live",
+      "visibility": "public"
+    },
+    "accounts": [],
+    "counters": {
+      "account_id": 11,
+      "as_of_minute": 0,
+      "estimate_source": null,
+      "followers_external_estimate": null,
+      "followers_known": 3,
+      "following_known": 0
+    },
+    "next_cursor": null,
+    "posts": [
+      {
+        "account_id": 11,
+        "app_id": 1,
+        "created_minute": 0,
+        "estimated_comments": null,
+        "estimated_likes": null,
+        "expires_minute": null,
+        "format": "short_text",
+        "origin_post_id": null,
+        "post_id": 101,
+        "text": "Открытая мастерская",
+        "visibility": "public"
+      }
+    ],
+    "revision": 32,
+    "tab": "posts"
+  },
+  "registration": {
+    "receipt": {
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_ids": [
+        10
+      ],
+      "reason": null,
+      "revision": 10
+    },
+    "request": {
+      "actor_account_id": null,
+      "expected_revision": 9,
+      "kind": "create_account",
+      "payload": {
+        "app_id": 1,
+        "details": {
+          "bio": "Фото и зарисовки из мастерской",
+          "disclose_owner": false,
+          "display_name": "Автор  @Atelier ",
+          "handle": " @Atelier ",
+          "visibility": "public"
+        },
+        "owner_id": 1,
+        "owner_kind": "resident"
+      },
+      "request_id": "q-9",
+      "target_id": 11,
+      "target_kind": "account",
+      "world_id": "synthetic-81"
+    }
+  },
+  "reopened_revision": 32,
+  "seed": 81001,
+  "world_id": "synthetic-81"
+}

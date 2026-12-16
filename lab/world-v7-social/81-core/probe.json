@@ -1,0 +1,32 @@
+[
+  {
+    "people": 150,
+    "queries": 150,
+    "links": 600,
+    "scan": {
+      "build_us": 34.1,
+      "read_us": 511.4,
+      "stored_endpoint_refs": 600
+    },
+    "indexed": {
+      "build_us": 90.0,
+      "read_us": 45.0,
+      "stored_endpoint_refs": 1200
+    }
+  },
+  {
+    "people": 1000,
+    "queries": 1000,
+    "links": 4000,
+    "scan": {
+      "build_us": 321.2,
+      "read_us": 24459.0,
+      "stored_endpoint_refs": 4000
+    },
+    "indexed": {
+      "build_us": 605.3,
+      "read_us": 316.7,
+      "stored_endpoint_refs": 8000
+    }
+  }
+]

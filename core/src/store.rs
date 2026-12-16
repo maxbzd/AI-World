@@ -113,6 +113,36 @@ impl Store {
         Ok(self.conn.last_insert_rowid())
     }
 
+    pub(crate) fn social_head(&self, revision: u64, t: SimTime) -> Result<bool> {
+        Ok(self.conn.query_row(
+            "SELECT (SELECT MAX(seq) FROM events)=?1
+               AND (SELECT seq FROM sqlite_sequence WHERE name='events')=?1
+               AND (SELECT value FROM meta WHERE key='now')=?2",
+            params![i64::try_from(revision)?,t.0.to_string()], |r| r.get(0),
+        )?)
+    }
+
+    /// Account changes are independent, explicit host commands. Check both the
+    /// journal watermark and the world clock in the same SQLite write statement.
+    pub(crate) fn append_social(&self, t: SimTime, revision: u64, event: &Event) -> Result<bool> {
+        if self.in_tx.get() { bail!("cannot nest social commands in a pending turn"); }
+        Ok(self.conn.execute(
+            "INSERT INTO events (t,kind,subject,payload)
+             SELECT ?1,'social_v7',NULL,?2
+             WHERE (SELECT seq FROM sqlite_sequence WHERE name='events')=?3
+               AND (SELECT MAX(seq) FROM events)=?3
+               AND (SELECT value FROM meta WHERE key='now')=?4",
+            params![t.0, serde_json::to_string(event)?, i64::try_from(revision)?, t.0.to_string()],
+        )? == 1)
+    }
+
+    pub(crate) fn social_event(&self, seq: u64) -> Result<Event> {
+        let raw: String = self.conn.query_row(
+            "SELECT payload FROM events WHERE seq=?1 AND kind='social_v7'", [i64::try_from(seq)?], |r| r.get(0),
+        )?;
+        Ok(serde_json::from_str(&raw)?)
+    }
+
     /// Only used inside the initial roster transaction. Never rewrite a played save.
     pub(crate) fn replace_draft(&self, t: SimTime, roster: &[Event]) -> Result<()> {
         if !self.in_tx.get() || self.meta_get("studio")?.as_deref() != Some("pending") {

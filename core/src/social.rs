@@ -3,6 +3,7 @@
 //! with a heavy-tailed luck factor (most posts vanish, a few spread). The audience counts people
 //! outside the simulated sample too, so a creator can grow far beyond the number of residents.
 
+pub mod accounts;
 pub mod reading;
 
 use crate::pack::SocialCfg;
