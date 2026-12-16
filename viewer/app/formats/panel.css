@@ -1,0 +1,73 @@
+:host{display:block;max-width:100%;color:#f8efde;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;overflow-wrap:anywhere}
+.journal{max-width:1140px;margin:0 auto;padding:clamp(16px,3vw,40px)}
+h2,h3,p{margin:0}
+h2{font:500 clamp(30px,4vw,52px)/1.15 Georgia,serif;letter-spacing:-.03em;margin:25px 0 14px}
+h3{font-size:17px}
+.kicker,.summary,.art small{letter-spacing:.14em;font-size:11px;font-weight:700;color:#f2c68c}
+.kicker{margin-bottom:4px}
+.hint,small{font-size:13px;color:#c7bed3}
+.platforms,.tabs,.search,.byline,footer{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.platforms{margin-top:18px;padding-bottom:17px;border-bottom:1px solid #ffffff20}
+button,input{font:inherit;font-size:14px;color:inherit;background:#29263c;border:1px solid #ffffff21;
+ border-radius:11px;min-height:40px;max-width:100%;padding:8px 14px}
+button{cursor:pointer}
+button[aria-pressed=true],button:hover{background:#f2c68c;color:#251c26}
+button:focus-visible,input:focus-visible{outline:3px solid #8ee9de;outline-offset:2px}
+input::placeholder{color:#bbb4cb}
+input{flex:1;min-width:0;background:#161425}
+.tabs{display:inline-flex;margin:5px 12px 5px 0}
+.search{display:inline-flex;width:min(390px,100%);margin-top:5px}
+.summary{margin:22px 0 12px;text-transform:uppercase;outline:none}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));
+ gap:14px;align-items:start}
+.items.hall,.items.paper,.items.branch{grid-template-columns:minmax(0,750px)}
+.items.portrait{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),365px))}
+article{border:1px solid #ffffff21;background:linear-gradient(140deg,#29243c,#211e31);
+ border-radius:18px;padding:19px;min-width:0;box-shadow:0 7px 34px #07041144}
+.byline{gap:9px}
+.byline small{margin-left:auto}
+.seal{border-radius:45%;background:#3e3c52;color:#f5cca2;display:grid;place-items:center;
+ font:22px Georgia,serif;width:36px;height:36px;flex:none;border:1px solid #ffffff28}
+.byline button,.origin button{background:none;padding:0;min-height:32px;
+ color:#f3c78e;border:0;font-weight:600;text-align:left}
+.byline button:hover,.origin button:hover{text-decoration:underline}
+.copy{font:20px/1.38 Georgia,serif;margin:16px 0}
+.channel .copy{font-size:25px}
+.origin,.reply{padding:10px 14px;border-left:2px solid #ddaf76;background:#ffffff06;
+ border-radius:0 10px 10px 0;margin:10px 0}
+.reply{border-color:#79c9bc}
+.nested{margin-left:25px}
+.art{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;
+ align-items:start;justify-content:end;border-radius:11px;min-height:148px;margin:14px 0;padding:15px;
+ background:radial-gradient(circle at 71% 31%,#ffda99 0 11%,transparent 11.5%),
+ linear-gradient(153deg,transparent 49%,#425b62 49.5% 58%,transparent 58.5%),
+ linear-gradient(27deg,#25414e 0 46%,transparent 46.5%),linear-gradient(#744460,#ee9666)}
+.art::before{content:'';position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(transparent 13%,#141226cc 95%),repeating-linear-gradient(79deg,transparent 0 20px,#ffe6c019 21px 22px)}
+.portrait .art{min-height:247px}
+.art small{font-size:10px;letter-spacing:.07em;color:#fff7ce}
+.art h3{font:28px/1.12 Georgia,serif;margin-top:5px}
+.duration,.amber{font-size:13px;color:#ffe1b3;margin-top:5px}
+.scenes{padding:0;margin:10px 0;list-style-position:inside;font-size:14px;color:#ddd6ea}
+.scenes li{margin:6px 0}
+.scenes li::marker{color:#efbe8b}
+.photo .art{background:radial-gradient(circle at 23% 26%,#ffd197 0 11%,transparent 11.5%),linear-gradient(28deg,transparent 56%,#426868 56.5% 67%,transparent 67.5%),linear-gradient(141deg,#296568 0 43%,transparent 43.5%),linear-gradient(#bc724a,#693a53)}
+.photo .scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.photo li{padding:8px;border-radius:8px;background:#40344c;font-size:12px}
+footer{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff20;
+ justify-content:space-between;color:#d5cce0;font-size:12px}
+footer span:first-child{color:#9fe1cf}
+.archive{padding:0 0 14px}
+.archive h2{font-size:22px;margin:7px 0 14px}
+.archive .copy{font-size:16px}
+.archive .items{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+@media(max-width:580px){
+ .journal:not(.archive){padding:16px}
+ .platforms button{font-size:13px;padding:7px 10px}
+ article{padding:15px}
+ .portrait .art{min-height:178px}
+ .search{display:flex}
+ .search input{flex:1}
+ .archive article:not(:first-child){display:none}
+}
