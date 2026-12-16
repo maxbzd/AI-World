@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 mod commit;
 pub(crate) use commit::verify;
-pub use commit::{Admission, Statement, StatementLine, Viewer};
+pub use commit::{Admission, Preview, Statement, StatementLine, Viewer};
 #[cfg(test)]
 mod tests;
 
@@ -189,6 +189,9 @@ pub struct Reply {
 }
 
 impl Record {
+    fn fingerprint(&self) -> u64 {
+        crate::rng::fnv1a(&serde_json::to_vec(self).expect("serializable payment"))
+    }
     fn reply(&self) -> Reply {
         let seq = self.command.expected_revision + 1;
         Reply {
@@ -225,7 +228,7 @@ struct Position {
 #[derive(Clone, Debug, Default, Serialize)]
 struct Scope {
     last_minute: i64,
-    requests: BTreeMap<String, i64>,
+    requests: BTreeMap<String, (i64, u64)>,
     positions: BTreeMap<String, Position>,
     pages: BTreeMap<String, Vec<i64>>,
 }
@@ -249,10 +252,7 @@ impl Index {
             .any(|(id, s)| id != active && s.positions.values().any(|p| p.status == Status::Held))
     }
     fn seal_after(&self, r: &Record) -> u64 {
-        crate::rng::mix(
-            self.seal,
-            crate::rng::fnv1a(&serde_json::to_vec(r).expect("serializable payment")),
-        )
+        crate::rng::mix(self.seal, r.fingerprint())
     }
     fn apply(&mut self, r: &Record) {
         let c = &r.command;
@@ -260,7 +260,9 @@ impl Index {
         self.seal = self.seal_after(r);
         let scope = self.scopes.entry(c.world_id.clone()).or_default();
         scope.last_minute = c.expected_minute;
-        scope.requests.insert(c.request_id.clone(), seq);
+        scope
+            .requests
+            .insert(c.request_id.clone(), (seq, r.fingerprint()));
         scope.positions.insert(
             c.terms.basis_ref.key(),
             Position {

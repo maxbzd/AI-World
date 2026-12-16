@@ -16,6 +16,36 @@ pub struct Admission<'a> {
     pub available: bool,
 }
 
+/// No event number or success flag: this is a proposal, never proof of payment.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "state", rename_all = "snake_case")]
+pub enum Preview {
+    Ready {
+        operation: Operation,
+        terms: Terms,
+        if_confirmed: Movement,
+        status: Status,
+    },
+    Refused {
+        reason: Reason,
+    },
+}
+
+impl Admission<'_> {
+    fn check(&self, cmd: &Command) -> Decision<()> {
+        if self.active_world != cmd.world_id
+            || self.actor != cmd.actor
+            || cmd.terms.basis_ref.world_id != cmd.world_id
+        {
+            return Err(Reason::WrongScope);
+        }
+        if !self.allowed || *self.terms != cmd.terms || self.operation != cmd.kind {
+            return Err(Reason::Denied);
+        }
+        Ok(())
+    }
+}
+
 pub struct Viewer<'a> {
     pub active_world: &'a str,
     pub actor: ResidentId,
@@ -40,6 +70,11 @@ pub struct StatementLine {
     pub transaction_id: i64,
     pub basis_ref: Basis,
     pub status: Status,
+    /// Only payer and recipient see the quoted gross and fee.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_minor: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fee_minor: Option<i64>,
     pub cash_delta: i64,
     pub held_delta: i64,
 }
@@ -71,7 +106,7 @@ fn current(db: &Connection, w: &World) -> Result<bool> {
     Ok(true)
 }
 
-fn read(db: &Connection, seq: i64) -> Result<Box<Record>> {
+fn read(db: &Connection, scope: &Scope, seq: i64) -> Result<Box<Record>> {
     let (minute, json): (i64, String) = db.query_row(
         "SELECT t,payload FROM events WHERE seq=?1 AND kind='payment' AND subject IS NULL",
         [seq],
@@ -83,7 +118,8 @@ fn read(db: &Connection, seq: i64) -> Result<Box<Record>> {
     ensure!(
         record.command.expected_revision == seq - 1
             && record.command.expected_minute == minute
-            && record.payload_version == 1,
+            && record.payload_version == 1
+            && scope.requests.get(&record.command.request_id) == Some(&(seq, record.fingerprint())),
         "Неверная ссылка на квитанцию №{seq}"
     );
     Ok(record)
@@ -96,6 +132,47 @@ pub(super) enum Boundary {
 }
 
 impl Sim {
+    /// Read-only confirmation screen model. Present these terms, then require
+    /// a separate action to confirm the same command and revalidate consent.
+    pub fn preview_payment(&self, host: &Admission<'_>, cmd: &Command) -> Result<Preview> {
+        if let Err(reason) = host.check(cmd) {
+            return Ok(Preview::Refused { reason });
+        }
+        let tx = self.store.payment_db().unchecked_transaction()?;
+        if !current(&tx, &self.world)? {
+            return Ok(Preview::Refused {
+                reason: Reason::Stale,
+            });
+        }
+        Ok(match self.prepare_payment(host, cmd)? {
+            Ok(r) => Preview::Ready {
+                operation: cmd.kind,
+                terms: cmd.terms.clone(),
+                if_confirmed: r.movement,
+                status: r.status,
+            },
+            Err(reason) => Preview::Refused { reason },
+        })
+    }
+
+    fn prepare_payment(&self, host: &Admission<'_>, cmd: &Command) -> Result<Decision<Record>> {
+        if self.store.meta_get("studio")?.as_deref() == Some("pending") {
+            return Ok(Err(Reason::Unavailable));
+        }
+        if !host.available {
+            return Ok(Err(Reason::Busy));
+        }
+        if cmd.terms.currency != self.pack.world.currency {
+            return Ok(Err(Reason::Invalid));
+        }
+        let next = self
+            .world
+            .journal_revision
+            .checked_add(1)
+            .context("Слишком длинный журнал")?;
+        Ok(cmd.plan(&self.world, next, self.world.now))
+    }
+
     /// Explicit opt-in only. On storage error reopen the DB and retry the
     /// identical command: no replacement key or optimistic success.
     pub fn confirm_payment(&mut self, host: &Admission<'_>, cmd: Command) -> Result<Reply> {
@@ -121,50 +198,29 @@ impl Sim {
                 movement: Movement::default(),
             })
         };
-        if host.active_world != cmd.world_id
-            || host.actor != cmd.actor
-            || cmd.terms.basis_ref.world_id != cmd.world_id
-        {
-            return refuse(Reason::WrongScope);
-        }
-        if !host.allowed || *host.terms != cmd.terms || host.operation != cmd.kind {
-            return refuse(Reason::Denied);
+        if let Err(reason) = host.check(&cmd) {
+            return refuse(reason);
         }
         let tx =
             Transaction::new_unchecked(self.store.payment_db(), TransactionBehavior::Immediate)?;
         if !current(&tx, w)? {
             return refuse(Reason::Stale);
         }
-        if let Some(seq) = w
-            .payments
-            .scopes
-            .get(&cmd.world_id)
-            .and_then(|s| s.requests.get(&cmd.request_id))
+        if let Some(scope) = w.payments.scopes.get(&cmd.world_id)
+            && let Some((seq, _)) = scope.requests.get(&cmd.request_id)
         {
-            let record = read(&tx, *seq)?;
+            let record = read(&tx, scope, *seq)?;
             if record.command != cmd {
                 return refuse(Reason::Conflict);
             }
             return Ok(record.reply());
         }
-        if self.store.meta_get("studio")?.as_deref() == Some("pending") {
-            return refuse(Reason::Unavailable);
-        }
-        if !host.available {
-            return refuse(Reason::Busy);
-        }
-        if cmd.terms.currency != self.pack.world.currency {
-            return refuse(Reason::Invalid);
-        }
-        let next = w
-            .journal_revision
-            .checked_add(1)
-            .context("Слишком длинный журнал")?;
-        let at = w.now;
-        let record = match cmd.plan(w, next, at) {
+        let record = match self.prepare_payment(host, &cmd)? {
             Ok(r) => r,
             Err(reason) => return refuse(reason),
         };
+        let next = record.command.expected_revision + 1;
+        let at = w.now;
         let answer = record.reply();
         let seal = w.payments.seal_after(&record);
         let ev = Event::Payment {
@@ -226,7 +282,7 @@ impl Sim {
             let end = page.partition_point(|seq| *seq < before.unwrap_or(i64::MAX));
             let start = end.saturating_sub(limit.clamp(1, 100));
             for &seq in page[start..end].iter().rev() {
-                let r = read(&tx, seq)?;
+                let r = read(&tx, scope, seq)?;
                 ensure!(r.command.world_id == viewer.active_world, "Чужая квитанция");
                 let cash_delta = r
                     .legs()
@@ -234,7 +290,11 @@ impl Sim {
                     .find(|(a, _)| *a == account)
                     .context("Чужой счёт")?
                     .1;
+                let participant =
+                    account == r.command.terms.payer || account == r.command.terms.recipient;
                 out.entries.push(StatementLine {
+                    price_minor: participant.then_some(r.command.terms.amount_minor),
+                    fee_minor: participant.then_some(r.command.terms.fee_minor),
                     seq,
                     at_minute: r.command.expected_minute,
                     transaction_id: r.transaction_id,

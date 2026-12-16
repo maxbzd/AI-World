@@ -5,7 +5,9 @@ use aiworld_core::{
     mock::MockMind,
     model::{GodOp, Primitive},
     pack::Pack,
-    payments::{Account, Admission, Basis, Command, Operation, Reason, Reply, Terms, Viewer},
+    payments::{
+        Account, Admission, Basis, Command, Operation, Preview, Reason, Reply, Terms, Viewer,
+    },
     sim::Sim,
 };
 use serde_json::json;
@@ -164,6 +166,17 @@ fn main() {
         },
         "checkout",
     );
+    let quote = Admission {
+        active_world: "demo142",
+        actor: payer,
+        terms: &terms,
+        operation: first.kind,
+        allowed: true,
+        available: true,
+    };
+    let preview = s.preview_payment(&quote, &first).unwrap();
+    assert!(matches!(preview, Preview::Ready { .. }));
+    assert_eq!(balance(&s), before);
     let clock = Instant::now();
     let reply = confirm(&mut s, &first);
     let commit_us = clock.elapsed().as_micros();

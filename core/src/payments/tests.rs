@@ -504,3 +504,62 @@ fn voluntary_gift_after_a_hold_sees_only_available_cash() {
     run(&mut s, Operation::Capture { transaction_id: id });
     assert_eq!(balances(&s), [0, 5012000, 5000345, 0]);
 }
+
+#[test]
+fn viewing_the_quote_is_not_a_payment_and_stale_approval_fails() {
+    let (_d, mut s) = new(142013);
+    let c = command(&s, Operation::Pay);
+    let before = s.world.digest();
+    for _ in 0..10 {
+        let Preview::Ready {
+            terms,
+            if_confirmed,
+            ..
+        } = s.preview_payment(&host(&c), &c).unwrap()
+        else {
+            panic!("missing quote")
+        };
+        assert_eq!(terms, c.terms);
+        assert_eq!(
+            if_confirmed,
+            Movement {
+                payer: -12345,
+                recipient: 12000,
+                service: 345,
+                held_minor: 0
+            }
+        );
+    }
+    assert_eq!(s.world.digest(), before);
+    assert_eq!(s.world.journal_revision, c.expected_revision);
+    s.run_until(SimTime(s.world.now.0 + 1)).unwrap();
+    assert_refusal(&mut s, &c, Reason::Stale);
+}
+
+#[test]
+fn a_changed_live_record_is_never_reported_as_a_successful_retry() {
+    let (_d, mut s) = new(142014);
+    let c = command(&s, Operation::Pay);
+    assert!(execute(&mut s, &c).accepted);
+    let wallet = statement(&s, 1, Account::Resident(1));
+    assert_eq!(wallet.entries[0].fee_minor, Some(345));
+    assert_eq!(
+        statement(&s, 3, Account::Business(2)).entries[0].price_minor,
+        None
+    );
+    s.store.payment_db().execute("UPDATE events SET payload=replace(payload,'\"recipient\":12000','\"recipient\":11999') WHERE kind='payment'",[]).unwrap();
+    assert!(s.confirm_payment(&host(&c), c.clone()).is_err());
+    assert!(
+        s.payment_statement(
+            &Viewer {
+                active_world: WORLD,
+                actor: 1,
+                allowed: true
+            },
+            Account::Resident(1),
+            None,
+            5
+        )
+        .is_err()
+    );
+}
