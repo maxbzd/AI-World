@@ -1,4 +1,5 @@
-.shelf { overflow:auto; height:auto; min-height:100%; background: radial-gradient(ellipse at 85% -15%,#594361 0%,transparent 60%),var(--bg) }
+html:has(.shelf) { height:auto; background:var(--bg) }
+.shelf { overflow:auto; height:auto; min-height:100vh; background: radial-gradient(ellipse at 85% -15%,#594361 0%,transparent 60%),var(--bg) }
 .shelf header,.shelf main { width:min(1180px,92%); margin:auto; padding:18px 0 }
 .shelf header,.shelf .line,.shelf .hero { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
 .shelf header { border-bottom:1px solid var(--line-2); justify-content:space-between; color:var(--text-2) }

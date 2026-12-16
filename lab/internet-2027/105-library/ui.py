@@ -95,7 +95,13 @@ def exercise(h, page, seed, width, out):
     assert len(lost)==1 and h.api('/api/events')['head_seq']==20
     click('Слушать · 1 сек')
     expect(loc('audio')).to_have_count(1)
-    page.wait_for_function("document.querySelector('audio')?.currentTime > 0")
+    # Keep the app's CSP intact. wait_for_function relies on dynamic eval.
+    for _ in range(60):
+        if loc('audio').evaluate('a => a.currentTime > 0'):
+            break
+        page.wait_for_timeout(50)
+    else:
+        raise AssertionError('no actual audio progress')
     assert loc('audio').evaluate('a => a.duration')==1
     expect(loc('article img')).to_be_visible()
     shot('shelf')
@@ -138,6 +144,7 @@ def exercise(h, page, seed, width, out):
         def race(route):
             if route.request.post_data_json['op']=='shelf' and not stale:
                 response=route.fetch()
+                assert 'Открываем' in loc('#notice').inner_text() and not loc('article').count()
                 old=response.json()
                 # Change actual world before returning the previous response.
                 h.api(f'/app/api/worlds/{wid}/open',{})
@@ -147,7 +154,6 @@ def exercise(h, page, seed, width, out):
             else: route.continue_()
         page.route('**/app/api/library',race)
         click('Обновить')
-        expect(loc('#notice')).to_contain_text('Открываем')
         expect(loc('#notice')).to_contain_text('Нет актуальных')
         page.unroute('**/app/api/library',race)
         assert len(stale)==1

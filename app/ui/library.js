@@ -53,6 +53,7 @@ function clear() {
   current = null;
   dropMedia();
   dialog.close();
+  form.onsubmit = null;
   for (const el of [shelf, tools, quota, form]) el.replaceChildren();
 }
 async function query(op, fields = {}) {
@@ -360,8 +361,8 @@ function render() {
   }
   shelf.append(grid);
 }
-async function check() {
-  if (checking || writing || !current || document.hidden) return;
+async function check(force = false) {
+  if ((checking && !force) || writing || !current || document.hidden) return;
   const ticket = generation;
   checking = true;
   try {
@@ -376,9 +377,16 @@ channel.onmessage = ({data})=>{ if (data.world===world && !writing) check(); };
 window.addEventListener('pagehide',()=>{clear();token=null;tab='all';});
 window.addEventListener('pageshow',e=>{if (e.persisted) refresh();});
 window.addEventListener('popstate',()=>{if (!writing) refresh();});
-document.addEventListener('visibilitychange',()=>{
-  if (!document.hidden) check();
-  else for (const a of document.querySelectorAll('audio')) a.pause();
+document.addEventListener('visibilitychange',async ()=>{
+  if (document.hidden) {
+    document.body.hidden = true;
+    for (const a of document.querySelectorAll('audio')) a.pause();
+    return;
+  }
+  // Do not paint the old perspective after a tab switch until the host
+  // confirms that the grant and revision are still current.
+  await check(true);
+  if (!document.hidden) document.body.hidden = false;
 });
 document.addEventListener('keydown',e=>{
   if (e.key==='Escape'&&!dialog.open&&!writing) {

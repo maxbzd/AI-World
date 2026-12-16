@@ -1,5 +1,7 @@
 """Prepare a disposable integration checkout; no branches, merges or pushes."""
+import io
 import shutil
+import tarfile
 import subprocess
 import sys
 from pathlib import Path
@@ -30,32 +32,21 @@ for sha in [REG,POL,BUILDER]:
     cmd('git','merge-base','--is-ancestor',BASE,sha)
 assert not cmd('git','status','--porcelain','--untracked-files=no')
 head=cmd('git','rev-parse','HEAD').decode().strip()
-cmd('git','clone','--shared','--no-checkout','.',str(dest))
-cmd('git','sparse-checkout','set','--no-cone','--stdin',where=dest,
-    data=b'''/*
-!/*/
-/.cargo/
-/app/Cargo.toml
-/server/Cargo.toml
-/server/src/
-/app/src/
-/app/build.rs
-/core/
-/data/world/kyiv-2019/
-/data/initiative-needs/
-/data/initiative-needs-atlas/
-/data/world/cities/
-/data/world/*.toml
-/lab/study-v1.json
-/lab/fixtures.json
-/lab/initiatives/weights.json
-/lab/idea_diversity/*.txt
-/lab/internet-2027/105-library/
-/lab/world-v6/80-social/*.rs
-''')
-cmd('git','checkout','--detach',head,where=dest)
+def extract(version,*paths):
+    archive=cmd('git','archive',version,'--',*paths)
+    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+        tar.extractall(dest,filter='data')
+
+
+# Avoid nested Git alternates when the source itself is a shared clean clone.
+dest.mkdir()
+extract(head,'Cargo.toml','Cargo.lock','.cargo','app/Cargo.toml','app/src','app/build.rs',
+        'server/Cargo.toml','server/src','core','data/world/kyiv-2019','data/world/cities',
+        'data/world/migration.toml','data/world/start_cities.toml','data/initiative-needs',
+        'data/initiative-needs-atlas','lab/study-v1.json','lab/fixtures.json',
+        'lab/initiatives/weights.json','lab/idea_diversity/*.txt',LAB,'lab/world-v6/80-social/*.rs')
 for version, path in [(REG,'core/src/registry'),(POL,'core/src/policy'),(BUILDER,'core/src/builder')]:
-    cmd('git','restore','--source='+version,'--worktree','--',path,where=dest)
+    extract(version,path)
     for filename in cmd('git','ls-tree','-r','--name-only',version,path).decode().splitlines():
         assert (dest/filename).read_bytes()==cmd('git','show',version+':'+filename)
 cmd('git','apply','--whitespace=error','-',where=dest,
