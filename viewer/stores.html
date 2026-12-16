@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <script src="/menu/hb.js" defer></script>
+  <title>Магазины · AI World</title>
+  <link rel="stylesheet" href="/app/css/tokens.css">
+  <link rel="stylesheet" href="/app/css/base.css">
+  <link rel="stylesheet" href="/app/stores/shelf.css">
+  <script type="module" src="/app/stores/shelf.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <a id="back" href="/">← В досье</a>
+    <span>AI World · Симуляция</span>
+    <button id="refresh">Обновить</button>
+  </header>
+  <div class="intro">
+    <div><p id="date">Игровые магазины</p><h1>Магазины</h1></div>
+    <div class="mode"><button hidden id="mode"></button><button hidden id="sell">Выставить товар</button></div>
+  </div>
+  <p id="scope">Только наблюдение. Все магазины, условия и платежи вымышлены.</p>
+  <p id="notice" role="status" tabindex="-1">Загрузка витрины…</p>
+  <button id="retry" hidden>Проверить квитанцию</button>
+  <section hidden id="shelf" aria-label="Каталог">
+    <div id="filters">
+      <label>Поиск<input type="search" id="search" placeholder="Товар, мастерская или вариант"></label>
+      <label>Продавец<select id="shop"><option value="">Все фирмы</option></select></label>
+      <label>Где искать<select id="channel">
+        <option value="">Все площадки</option><option value="workshop">У продавца</option>
+        <option value="amazon">Amazon</option><option value="etsy">Etsy · ручная работа</option>
+        <option value="rozetka">Rozetka · выдача</option><option value="ebay">eBay · аукцион</option>
+      </select></label>
+      <label>Цена до, ₴<input id="max" type="number" min="0" max="10000000" step="0.01" placeholder="Без лимита"></label>
+      <label class="check"><input type="checkbox" id="available">В наличии</label>
+    </div>
+    <div class="bar"><span id="summary" aria-live="polite"></span><button id="compare" disabled>Сравнить</button></div>
+    <section hidden id="comparison" aria-label="Сравнение"></section>
+    <div id="cards"></div>
+  </section>
+  <footer>Игровые цены в гривнах. Один онлайн-тираж на всех площадках. Таймеры меняются только после хода мира. Для новых данных нажмите «Обновить».</footer>
+</main>
+<dialog id="edition" aria-labelledby="title">
+  <form id="form">
+    <h2 id="title">Новая партия</h2>
+    <label>Товар вашей фирмы<select required name="source"></select></label>
+    <label>Вариант<input required name="variant" maxlength="48" placeholder="Например, Ясень / М"></label>
+    <div class="pair">
+      <label>Тираж, шт.<input required type="number" min="1" max="1000" value="1" name="units"></label>
+      <label>Цена, ₴<input required type="number" min="0.01" max="10000000" step="0.01" name="price"></label>
+    </div>
+    <label class="check"><input type="checkbox" name="handmade">Работа мастерской · также на Etsy</label>
+    <label>Торги за одну штуку<select name="duration">
+      <option value="0">Без аукциона</option><option value="1440">eBay · сутки</option>
+      <option value="4320">eBay · трое суток</option>
+    </select></label>
+    <p>Продажа у фирмы, на Amazon и в городе фирмы через Rozetka. Первая ставка закрепляет одну штуку. У победителя есть сутки на выкуп.</p>
+    <div class="bar"><button type="button" data-close>Назад</button><button class="gold">Проверить</button></div>
+  </form>
+</dialog>
+<dialog id="confirm" aria-labelledby="ask">
+  <h2 id="ask">Режим Бога</h2><p id="explain"></p>
+  <div class="bar"><button data-close autofocus>Отмена</button><button class="gold" id="commit">Подтвердить</button></div>
+</dialog>
+</body>
+</html>

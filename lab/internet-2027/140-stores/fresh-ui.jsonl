@@ -1,0 +1,3 @@
+{"seed": 140201, "width": 390, "before": 35, "after": 57, "buyer_minor": -27210, "till_minor": 27210, "ui_errors": [], "external": [], "stale": "rejected", "retry": "replayed", "late": "ignored", "ms": 4416.06}
+{"seed": 140202, "width": 768, "before": 35, "after": 58, "buyer_minor": -27210, "till_minor": 27210, "ui_errors": [], "external": [], "stale": "rejected", "retry": "replayed", "late": "ignored", "ms": 3974.16}
+{"seed": 140203, "width": 1440, "before": 35, "after": 54, "buyer_minor": -27210, "till_minor": 27210, "ui_errors": [], "external": [], "stale": "rejected", "retry": "replayed", "late": "ignored", "ms": 4319.06}

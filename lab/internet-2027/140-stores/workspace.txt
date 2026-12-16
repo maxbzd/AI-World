@@ -1,0 +1,37 @@
+75a47e4a4fc35a8c350e9e85d6cd1733d575721a
+cargo test --locked --offline --workspace --lib --bins --tests -- --test-threads=1
+PARTIAL RUN (stopped during engine.rs, exit 130). Completed suites:
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.74s
+test business::tests::print_economics ... ignored
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test result: ok. 111 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 35.54s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.29s
+engine.rs (interrupted):
+running 49 tests
+test a_car_is_bought_costs_money_loses_value_and_is_sold ... ok
+test a_car_on_credit_needs_a_job_and_is_paid_back ... ok
+test a_real_market_forms_between_residents_and_their_businesses ... ok
+test a_real_person_can_be_added_and_is_protected ... ok
+test a_world_refuses_to_run_on_changed_data ... ok
+test agenda_checkin_reaches_only_the_contact_and_never_transfers_cash ... ok
+test agenda_survives_reopen_and_wakes_once_per_deadline ... ok
+test asking_ahead_in_parallel_does_not_change_the_world ... ok
+test banks_lend_by_the_rules_and_money_adds_up ... ok
+test businesses_pay_staff_and_employees_are_not_paid_twice ... ok
+test careers_and_education_follow_their_rules ...
+
+Independent command (completed):
+stores-bca11db02fd3f962 --test-threads=1 (test executable built by the workspace invocation)
+SHA-256 stores: 56089971469f73563e64ad97b76728bd36b1d1d277a4e6d2558325da7e71fb43
+SHA-256 AIWorld: f5f0a1858ca445ad881a7aa654b9d0836f36b6a254467a06ec80a698356109d3
+running 7 tests
+test checks::cross_handle_conflict_retry_on_restart_and_forced_sqlite_failure ... ok
+test checks::damaged_price_is_not_replayed_even_by_comparison ... ok
+test checks::exact_minute_with_restart_cancel_rebid_and_claim ... ok
+test checks::insufficient_on_claim_does_not_pay_or_lose_stock ... ok
+test checks::rozetka_uses_actual_city_and_etsy_requires_handmade ... ok
+test checks::unclaimed_unit_released_at_deadline_not_at_last_minute ... ok
+test checks::wrong_identity_disabled_bad_variant_and_impossible_terms ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.10s
