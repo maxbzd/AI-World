@@ -42,6 +42,11 @@ def launch(seed, mode, *extra):
         return rows, obs
 
 
+def stock_routes(db, reader, author):
+    out = subprocess.check_output([EXAMPLE, db, 'trace', str(reader), str(author)])
+    return [json.loads(line) for line in out.splitlines()]
+
+
 def collect(seed, mode, rows, obs):
     stats = Counter()
     posts, follows, counts = {}, {}, Counter()
@@ -238,7 +243,16 @@ def pair(winner):
                        if o['opened'] and o['recommendation'] and not o['read'])
         unfollowed = {p for p in facts['posts'] if not any(s['post'] == p for s in facts['follows'].values())}
         popular = max((facts['posts'][p] for p in unfollowed), key=lambda p: (p['likes'], p['id']))
-        return dict(seed=seed, mode=winner, before=before, after=after,
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder) / 'counter.db'
+            subprocess.check_call([EXAMPLE, db, str(seed), str(SAMPLE), '90', *map(str, key), str(src['post'])],
+                                  stdout=subprocess.DEVNULL, env=dict(os.environ, AIWORLD_SOCIAL=winner))
+            assert digest(journal(db)) == alt['journal']
+            other_views = [v for v in stock_routes(db, src['reader'], src['author']) if v['t'] >= src['week']]
+        possibilities = dict(reflections=len(other_views),
+                             ordinary_neighbor=[v['seq'] for v in other_views if v['nearby'] and v['room']],
+                             stock_popular=[v['seq'] for v in other_views if v['stock_trending']])
+        return dict(seed=seed, mode=winner, before=before, after=after, other_views=possibilities,
                     source=facts['posts'][src['post']], alternative=others['posts'][after['recommendation']],
                     main=routes(facts), removed=routes(others), ignored=ignored,
                     ignored_post=facts['posts'][ignored['recommendation']], popular_without_follow=popular,
@@ -260,6 +274,12 @@ def checks(base):
                 hashes.append(digest(rows))
                 if i == 0:
                     subprocess.check_call([EXAMPLE, db, 'validate'])
+                    early = next(v for v in stock_routes(db, 53, 34) if v['seq'] == 131)
+                    assert early['stock_trending'] and early['t'] < 1489
+                    print('Base: legacy future feed at #131', early)
+                    view = next(v for v in stock_routes(db, 3, 34) if v['seq'] == 142)
+                    assert view['stock_trending'] and not view['nearby']
+                    print('Base: post #1 from #34 available to #3', view)
             assert hashes[0] == hashes[1]
             print('OFF/base 80000', len(rows), hashes[0], flush=True)
         for mode in ['OFF', 'A', 'B', 'C']:
@@ -283,7 +303,7 @@ def checks(base):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('step', choices=['main', 'holdout', 'checks', 'pair'])
+    ap.add_argument('step', choices=['main', 'holdout', 'prospective', 'checks', 'pair'])
     ap.add_argument('--base')
     ap.add_argument('--output', type=Path, default=HERE)
     args = ap.parse_args()
@@ -291,12 +311,10 @@ if __name__ == '__main__':
     if args.step == 'checks':
         checks(args.base)
     elif args.step == 'pair':
-        with (args.output / 'main.csv').open() as f:
-            rows = [dict(r, **{k: int(r[k]) for k in ('return7', 'top_reads', 'reads')}) for r in csv.DictReader(f)]
-        proof = pair(selection(rows))
+        proof = pair('C')  # locked in SELECTION.md, not chosen anew from replications
         (args.output / 'pair.json').write_text(json.dumps(proof, ensure_ascii=False, indent=2) + '\n')
     else:
-        rows = series(80101 if args.step == 'main' else 80201)
+        rows = series({'main':80101, 'holdout':80201, 'prospective':80501}[args.step])
         table(args.output / (args.step + '.csv'), rows)
         if args.step == 'main':
-            print('Selected before holdout:', selection(rows))
+            print('Main-series ranking only; see SELECTION.md for frozen choice:', selection(rows))

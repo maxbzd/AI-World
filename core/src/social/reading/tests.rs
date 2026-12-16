@@ -222,3 +222,26 @@ fn legacy_actions_have_no_serialized_marker() {
     assert!(!raw.contains("follow_origin"));
     assert_eq!(a, serde_json::from_str(&raw).unwrap());
 }
+
+#[test]
+fn earlier_turn_cannot_hash_future_posts_into_a_mock_request() {
+    let mut w = setup();
+    w.residents.get_mut(&1).unwrap().following.insert(3);
+    w.posts = vec![post(1, 2, 1), post(2, 3, 1)];
+    let before = w.view_at(1, WEEK, true).feed;
+    w.posts.push(PostRec {
+        at: WEEK.plus_minutes(1),
+        text: "not yet".into(),
+        ..post(3, 4, 90)
+    });
+    w.posts.push(PostRec {
+        at: WEEK.plus_minutes(1),
+        text: "not yet".into(),
+        ..post(4, 3, 90)
+    });
+    let legacy = w.view(1, WEEK).feed;
+    assert!(legacy.iter().all(|p| p.text == "not yet"));
+    assert_eq!(legacy.len(), 2);
+    assert_eq!(w.view_at(1, WEEK, true).feed, before);
+    assert_eq!(w.view_at(1, WEEK.plus_minutes(1), true).feed, legacy);
+}

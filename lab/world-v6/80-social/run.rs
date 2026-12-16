@@ -1,12 +1,15 @@
 //! Only disposable synthetic worlds. Private choices go to this process's
 //! stdout, never into a world, export or player-facing API.
 use aiworld_core::{
+    events::Event,
     mind::{Brain, CacheMode},
     mock::MockMind,
     pack::Pack,
     sim::Sim,
     social::reading::Delivery,
+    store::Store,
     time::SimTime,
+    world::World,
 };
 use anyhow::Result;
 use std::path::Path;
@@ -21,6 +24,29 @@ fn main() -> Result<()> {
     let pack = Pack::load(Path::new("data/world/kyiv-2019"))?;
     if args[2] == "validate" {
         Sim::open_saved(db, pack, brain())?;
+        return Ok(());
+    }
+    if args[2] == "trace" {
+        // Inspect stock availability before each reflection, not a retrospective
+        // match of post text. This is a lab projection of synthetic journals only.
+        let reader: u32 = args[3].parse()?;
+        let author: u32 = args[4].parse()?;
+        let mut world = World::default();
+        for (n, (at, ev)) in Store::open(db)?.load_events()?.into_iter().enumerate() {
+            if let Event::Reflected { id, .. } = &ev {
+                if *id == reader {
+                    let v = world.view(reader, at);
+                    let near = v.nearby.iter().any(|x| x.id == author);
+                    let popular = v.feed.iter().any(|x| x.author_id == author && x.trending);
+                    println!(
+                        "{}",
+                        serde_json::json!({"seq":n+1,"t":at.0, "nearby":near,
+                        "room":v.following < 6, "stock_trending":popular})
+                    );
+                }
+            }
+            world.apply(at, &ev);
+        }
         return Ok(());
     }
     let seed = args[2].parse()?;

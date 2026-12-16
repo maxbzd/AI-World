@@ -63,6 +63,12 @@ def test(browser, base, seed, width):
                 page.keyboard.press('Alt+3')
                 page.wait_for_timeout(900)
         assert get('/api/world')['date'] == '2019-04-01'
+        if args.mode != 'OFF':
+            page.wait_for_selector('.sx-trail li',state='attached')
+            page.locator('#sx-confirmed').click()
+            card = page.locator('.sx-post').first
+            card.locator('summary').click()
+            assert card.locator('li').count() > 0
         page.reload()
         page.wait_for_selector('.sx-trail')
         page.wait_for_function("!document.querySelector('.rd-discreet[role=status]')")
