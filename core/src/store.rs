@@ -232,6 +232,7 @@ impl Store {
     /// Fail closed on stale, partial, studio or V7 saves. The optional #96
     /// legacy adapter may only project R6's public post cache.
     pub(crate) fn policy96_current(&self, revision: u64, minute: i64) -> bool {
+        let Ok(revision) = i64::try_from(revision) else { return false };
         !self.in_tx.get() && self.conn.query_row(
             "SELECT seq=?1 AND (SELECT MAX(seq) FROM events)=?1
                AND (SELECT value FROM meta WHERE key='now')=?2
