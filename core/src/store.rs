@@ -1,6 +1,9 @@
 //! One SQLite file holds a whole world: events, the cache of every model call, and metadata.
 //! Forking a world is copying the file.
 
+#[path = "attention/commit.rs"]
+mod attention_commit;
+
 use crate::events::Event;
 use crate::time::SimTime;
 use anyhow::{Context, Result, bail};

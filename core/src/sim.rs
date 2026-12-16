@@ -170,6 +170,9 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            if let Event::Attention { record } = &ev {
+                sim.world.check_attention_record(t, seq, record)?;
+            }
             sim.world.apply(t, &ev);
             Ok(())
         })?;
@@ -979,7 +982,7 @@ impl Sim {
             self.emit(clock, Event::ActionResolved { id, intent: intent.clone(), actions })?;
             clock = clock.plus_minutes(minutes);
         }
-        if allow_routine && clock < t.plus_days(1) {
+        if allow_routine && clock < t.plus_days(1) && !self.world.attention.occupied(id, clock) {
             let me = &self.world.residents[&id];
             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
                 let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
@@ -989,7 +992,7 @@ impl Sim {
                 self.stats.actions_ok += 1;
             }
         }
-        if weekly && offline && player.is_none() && self.reading.rule.is_some() {
+        if weekly && offline && player.is_none() && self.reading.rule.is_some() && !self.world.attention.occupied(id, clock) {
             let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
             if let Some((at, event)) = self.reading.after_plans(&self.world, id, t, clock, judge, &context)? {
                 self.emit(at, event)?;
