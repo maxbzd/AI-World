@@ -1,0 +1,25 @@
+.rd .sx-trail { border-top:1px solid var(--line); padding-top:10px; font-size:14px; line-height:1.5; color:var(--text-2) }
+.rd .sx-trail summary { cursor:pointer; color:var(--text); font-weight:550; padding-block:4px; min-height:32px }
+.rd .sx-trail summary::marker { color:var(--accent) }
+.rd .sx-trail summary span { display:inline-block; margin-left:12px; font-size:13px; color:var(--accent); font-weight:500 }
+.rd .sx-trail ul { padding:0; list-style:none; margin:6px 0; max-height:240px; overflow:auto }
+.rd .sx-trail li { display:flex; gap:6px 12px; justify-content:space-between; flex-wrap:wrap; border-left:2px solid var(--accent-line); padding:7px 12px; background:linear-gradient(90deg,#ffca640c,transparent) }
+.rd .sx-trail li + li { margin-top:6px }
+.rd .sx-trail li>div { min-width:0 }
+.rd .sx-trail li>div:last-child { display:flex; flex-direction:column; align-items:flex-end; font-size:13px }
+.rd .sx-trail p { margin:7px 0 }
+.rd .sx-trail strong { color:var(--text); font-weight:550 }
+.rd .sx-trail small, .rd .sx-trail footer { color:var(--text-3) }
+.rd .sx-trail footer { font-size:13px; display:flex; align-items:center; margin-top:8px; gap:6px 14px; flex-wrap:wrap }
+.rd .sx-trail .ent { color:var(--accent); padding:3px 0 }
+.rd .sx-trail .ent:hover { text-decoration:underline }
+dialog.sx-source { margin:auto; background:#221b30; color:var(--text); width:min(92vw,500px); padding:22px; border:1px solid var(--accent-line); border-radius:18px; overflow-wrap:anywhere; box-shadow:0 24px 70px #0007 }
+dialog.sx-source::backdrop { background:#0f0a19bb }
+.sx-source header { display:flex; justify-content:space-between; align-items:center; color:var(--accent); margin-bottom:8px }
+.sx-source :is(time,p) { font-size:14px; line-height:1.6; color:var(--text-2) }
+.sx-source h2 { font:600 24px/1.2 var(--serif,Georgia,serif); margin:10px 0 }
+.sx-source blockquote { margin:16px 0 0; padding-left:14px; border-left:2px solid var(--accent); line-height:1.5 }
+@media(max-width:620px) {
+  .rd .sx-trail li>div:last-child { align-items:center; flex-direction:row; gap:4px 12px; flex-wrap:wrap }
+  .rd .sx-trail summary span { display:block; margin:4px 0 0 14px }
+}
