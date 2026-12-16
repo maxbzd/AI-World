@@ -23,7 +23,9 @@ def unpack(folder, rev, *paths):
 
 def assemble(folder):
     unpack(folder, "HEAD", "Cargo.toml", "Cargo.lock", "core", "app/Cargo.toml", "app/src/main.rs",
-           "server/Cargo.toml", "server/src/lib.rs", "data/world")
+           "server/Cargo.toml", "server/src/lib.rs", "data/world", "data/initiative-needs",
+           "data/initiative-needs-atlas", "lab/initiatives/weights.json", "lab/study-v1.json",
+           "lab/fixtures.json", "lab/idea_diversity", "lab/world-v6/80-social/run.rs")
     core = folder / "core/src"
 
     def add(file, marker, text):
