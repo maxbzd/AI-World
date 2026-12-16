@@ -39,3 +39,10 @@ test events_db::tests::replay_only_research_values_are_absent_from_public_events
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
 rustfmt --edition 2024 --check --config skip_children=true core/src/advertising/*.rs core/src/advertising/live/*.rs lab/internet-2027/152-advertising/*.rs
 passed
+
+Чистая ветка №152, без временных подключений №87 и №142.
+cargo test --offline --locked -p aiworld-core --lib advertising::
+test advertising::tests::hold_is_bounded_and_integral ... ok
+test advertising::tests::monthly_money_is_max_not_sum ... ok
+test advertising::tests::public_only_and_current_even_for_high_likes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 0.00s

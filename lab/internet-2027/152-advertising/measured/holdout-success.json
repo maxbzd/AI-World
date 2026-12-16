@@ -1,0 +1,361 @@
+{
+ "result": {
+  "app": 1,
+  "applications": 6,
+  "author": 3,
+  "campaign": 454,
+  "digest37": "ad5a3744bf97728d",
+  "digest7": "fb776cb3db95db81",
+  "estimate": 10537,
+  "events": 2252,
+  "first_card": {
+   "account_id": 25,
+   "app_id": 1,
+   "author": 3,
+   "campaign": 454,
+   "label": "Реклама · вымышленный мир AI World",
+   "pass_minor": 12345,
+   "post_id": 20,
+   "sponsor": 2,
+   "topic": "work"
+  },
+  "first_impression": [
+   567,
+   568
+  ],
+  "gross": 74070,
+  "held": 600,
+  "impressions": 6,
+  "legacy": 9937,
+  "likes": [
+   2,
+   7
+  ],
+  "mode": "success",
+  "post": 20,
+  "purchases": 6,
+  "rates": [
+   100,
+   200
+  ],
+  "read_minutes": 46,
+  "reads": [
+   11,
+   8
+  ],
+  "returned": 0,
+  "seed": 152101,
+  "slots": 57,
+  "spent": 600,
+  "sponsored_minutes": 12,
+  "log_sha256": "d55d2c4b4a522eddd873db445734ad7f864d07060e2a202e168683ab0678eeff"
+ },
+ "chain": [
+  {
+   "seq": 454,
+   "at": 10080,
+   "actor": 1,
+   "kind": "book",
+   "source": null,
+   "post": 20,
+   "app": 1,
+   "cap": 600,
+   "rate": 100,
+   "author": 3,
+   "company": 2,
+   "label": "Реклама · вымышленный мир AI World"
+  },
+  {
+   "seq": 455,
+   "at": 10080,
+   "actor": 1,
+   "kind": "hold",
+   "transaction": 455,
+   "amount": 100
+  },
+  {
+   "seq": 456,
+   "at": 10080,
+   "actor": 1,
+   "kind": "hold",
+   "transaction": 456,
+   "amount": 100
+  },
+  {
+   "seq": 457,
+   "at": 10080,
+   "actor": 1,
+   "kind": "hold",
+   "transaction": 457,
+   "amount": 100
+  },
+  {
+   "seq": 458,
+   "at": 10080,
+   "actor": 1,
+   "kind": "hold",
+   "transaction": 458,
+   "amount": 100
+  },
+  {
+   "seq": 459,
+   "at": 10080,
+   "actor": 1,
+   "kind": "hold",
+   "transaction": 459,
+   "amount": 100
+  },
+  {
+   "seq": 460,
+   "at": 10080,
+   "actor": 1,
+   "kind": "hold",
+   "transaction": 460,
+   "amount": 100
+  },
+  {
+   "seq": 567,
+   "at": 12378,
+   "actor": 15,
+   "kind": "read",
+   "source": 454,
+   "minutes": 2
+  },
+  {
+   "seq": 568,
+   "at": 12378,
+   "actor": 1,
+   "kind": "capture",
+   "transaction": 455,
+   "amount": 100
+  },
+  {
+   "seq": 569,
+   "at": 12378,
+   "actor": 15,
+   "kind": "apply",
+   "source": 567
+  },
+  {
+   "seq": 570,
+   "at": 12378,
+   "actor": 15,
+   "kind": "buy",
+   "source": 569
+  },
+  {
+   "seq": 571,
+   "at": 12378,
+   "actor": 15,
+   "kind": "pay",
+   "transaction": 571,
+   "amount": 12345
+  },
+  {
+   "seq": 588,
+   "at": 12628,
+   "actor": 18,
+   "kind": "read",
+   "source": 454,
+   "minutes": 2
+  },
+  {
+   "seq": 589,
+   "at": 12628,
+   "actor": 1,
+   "kind": "capture",
+   "transaction": 456,
+   "amount": 100
+  },
+  {
+   "seq": 590,
+   "at": 12628,
+   "actor": 18,
+   "kind": "apply",
+   "source": 588
+  },
+  {
+   "seq": 591,
+   "at": 12628,
+   "actor": 18,
+   "kind": "buy",
+   "source": 590
+  },
+  {
+   "seq": 592,
+   "at": 12628,
+   "actor": 18,
+   "kind": "pay",
+   "transaction": 592,
+   "amount": 12345
+  },
+  {
+   "seq": 601,
+   "at": 13574,
+   "actor": 46,
+   "kind": "read",
+   "source": 454,
+   "minutes": 2
+  },
+  {
+   "seq": 602,
+   "at": 13574,
+   "actor": 1,
+   "kind": "capture",
+   "transaction": 457,
+   "amount": 100
+  },
+  {
+   "seq": 603,
+   "at": 13574,
+   "actor": 46,
+   "kind": "apply",
+   "source": 601
+  },
+  {
+   "seq": 604,
+   "at": 13574,
+   "actor": 46,
+   "kind": "buy",
+   "source": 603
+  },
+  {
+   "seq": 605,
+   "at": 13574,
+   "actor": 46,
+   "kind": "pay",
+   "transaction": 605,
+   "amount": 12345
+  },
+  {
+   "seq": 642,
+   "at": 14046,
+   "actor": 49,
+   "kind": "read",
+   "source": 454,
+   "minutes": 2
+  },
+  {
+   "seq": 643,
+   "at": 14046,
+   "actor": 1,
+   "kind": "capture",
+   "transaction": 458,
+   "amount": 100
+  },
+  {
+   "seq": 644,
+   "at": 14046,
+   "actor": 49,
+   "kind": "apply",
+   "source": 642
+  },
+  {
+   "seq": 645,
+   "at": 14046,
+   "actor": 49,
+   "kind": "buy",
+   "source": 644
+  },
+  {
+   "seq": 646,
+   "at": 14046,
+   "actor": 49,
+   "kind": "pay",
+   "transaction": 646,
+   "amount": 12345
+  },
+  {
+   "seq": 654,
+   "at": 14120,
+   "actor": 11,
+   "kind": "read",
+   "source": 454,
+   "minutes": 2
+  },
+  {
+   "seq": 655,
+   "at": 14120,
+   "actor": 1,
+   "kind": "capture",
+   "transaction": 459,
+   "amount": 100
+  },
+  {
+   "seq": 656,
+   "at": 14120,
+   "actor": 11,
+   "kind": "apply",
+   "source": 654
+  },
+  {
+   "seq": 657,
+   "at": 14120,
+   "actor": 11,
+   "kind": "buy",
+   "source": 656
+  },
+  {
+   "seq": 658,
+   "at": 14120,
+   "actor": 11,
+   "kind": "pay",
+   "transaction": 658,
+   "amount": 12345
+  },
+  {
+   "seq": 749,
+   "at": 16843,
+   "actor": 57,
+   "kind": "read",
+   "source": 454,
+   "minutes": 2
+  },
+  {
+   "seq": 750,
+   "at": 16843,
+   "actor": 1,
+   "kind": "capture",
+   "transaction": 460,
+   "amount": 100
+  },
+  {
+   "seq": 751,
+   "at": 16843,
+   "actor": 57,
+   "kind": "apply",
+   "source": 749
+  },
+  {
+   "seq": 752,
+   "at": 16843,
+   "actor": 57,
+   "kind": "buy",
+   "source": 751
+  },
+  {
+   "seq": 753,
+   "at": 16843,
+   "actor": 57,
+   "kind": "pay",
+   "transaction": 753,
+   "amount": 12345
+  },
+  {
+   "seq": 818,
+   "at": 19727,
+   "actor": 1,
+   "kind": "close",
+   "source": 454
+  }
+ ],
+ "cash": {
+  "held": 600,
+  "spent": 600,
+  "returned": 0,
+  "gross": 74070,
+  "till": 73470,
+  "author": 600,
+  "customers": -74070
+ }
+}
