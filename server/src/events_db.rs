@@ -85,3 +85,23 @@ mod tests {
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
 }
+
+#[cfg(test)]
+#[test]
+fn returns_private_even_with_a_mismatched_index() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("private.db");
+    let db = Connection::open(&path).unwrap();
+    db.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+    for (index, tag) in [("returns","returns"), ("returns","god"), ("god","returns")] {
+        let private = json!({"type":tag,"record":{"order_id":123,"buyer":2,"claim":"missing"}});
+        db.execute("INSERT INTO events(t,kind,subject,payload) VALUES(1,?,2,?)",params![index, private.to_string()]).unwrap();
+    }
+    let (events, last) = events_after(&path, 0, 5).unwrap();
+    assert_eq!((events.len(), last), (3,3));
+    for item in events {
+        assert_eq!(item["kind"], "returns");
+        assert_eq!(item["subject"], Value::Null);
+        assert_eq!(item["payload"], json!({"type":"returns"}));
+    }
+}
