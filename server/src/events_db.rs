@@ -86,3 +86,7 @@ mod tests {
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
 }
+
+#[cfg(test)]
+#[path = "../../lab/internet-2027/100-addresses/feed.rs"]
+mod address100;
