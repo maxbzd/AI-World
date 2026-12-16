@@ -103,10 +103,10 @@ fn topic(r: &Resident) -> Topic {
         .or(r.profession.as_deref())
         .unwrap_or("");
     match key {
-        "it" | "technology" | "software_developer" | "it_support" | "engineer" => {
-            Topic(TECH, TECH_Q, TECH_A, Portfolio)
-        }
-        "teaching"
+        "coding" | "engineering" | "it" | "technology" | "software_developer" | "it_support"
+        | "engineer" => Topic(TECH, TECH_Q, TECH_A, Portfolio),
+        "mentoring"
+        | "teaching"
         | "education"
         | "teacher"
         | "university_lecturer"
@@ -115,18 +115,25 @@ fn topic(r: &Resident) -> Topic {
         "care" | "health" | "nurse" | "doctor" | "dentist" | "pharmacist" => {
             Topic(CARE, CARE_Q, CARE_A, Guide)
         }
-        "transport" | "driver" | "taxi_driver" | "courier" => Topic(ROUTE, ROUTE_Q, ROUTE_A, Diary),
-        "food" | "waiter" | "cook" | "farmer_agri" => Topic(FOOD, FOOD_Q, FOOD_A, Club),
-        "craft" | "builder" | "repairman" | "factory_worker" | "cleaner" | "hairdresser_beauty" => {
+        "logistics" | "navigation" | "transport" | "driver" | "taxi_driver" | "courier" => {
+            Topic(ROUTE, ROUTE_Q, ROUTE_A, Diary)
+        }
+        "cooking" | "hospitality" | "agriculture" | "food" | "waiter" | "cook" | "farmer_agri" => {
+            Topic(FOOD, FOOD_Q, FOOD_A, Club)
+        }
+        "repair" | "mechanics" | "construction" | "craft" | "builder" | "repairman"
+        | "factory_worker" | "cleaner" | "hairdresser_beauty" => {
             Topic(CRAFT, CRAFT_Q, CRAFT_A, Portfolio)
         }
-        "music" | "art" | "design" | "artist_designer" | "journalist" | "marketer"
+        "music" => Topic(MUSIC, MUSIC_Q, MUSIC_A, Portfolio),
+        "editing" | "art" | "design" | "artist_designer" | "journalist" | "marketer"
         | "freelancer" => Topic(ART, ART_Q, ART_A, Portfolio),
-        "business" | "manager" | "sales_manager" | "entrepreneur" | "shop_assistant"
-        | "cashier" => Topic(LIST, LIST_Q, LIST_A, Club),
-        "office" | "office_worker" | "accountant" | "lawyer" | "bank_clerk" | "civil_servant" => {
-            Topic(LIST, LIST_Q, LIST_A, Guide)
+        "projects" | "retail" | "negotiation" | "service" | "business" | "manager"
+        | "sales_manager" | "entrepreneur" | "shop_assistant" | "cashier" => {
+            Topic(LIST, LIST_Q, LIST_A, Club)
         }
+        "evidence" | "planning" | "operations" | "office" | "office_worker" | "accountant"
+        | "lawyer" | "bank_clerk" | "civil_servant" => Topic(LIST, LIST_Q, LIST_A, Guide),
         _ => Topic(PLACE, PLACE_Q, PLACE_A, Diary),
     }
 }

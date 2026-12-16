@@ -139,3 +139,58 @@ fn profession_resources_and_taste_each_matter() {
     w.residents.get_mut(&id).unwrap().body.energy = 45.0;
     assert_eq!(auto(&w).goals, [Goal::Portfolio]);
 }
+
+#[test]
+fn studio_fields_are_not_freely_authored_titles() {
+    use crate::model::{Occupation, WorkSchedule};
+    let (mut w, id) = world();
+    let r = w.residents.get_mut(&id).unwrap();
+    r.profession = Some("<arbitrary title>".into());
+    for key in [
+        "coding",
+        "music",
+        "design",
+        "repair",
+        "engineering",
+        "evidence",
+        "teaching",
+        "mentoring",
+        "planning",
+        "logistics",
+        "transport",
+        "navigation",
+        "mechanics",
+        "construction",
+        "retail",
+        "negotiation",
+        "cooking",
+        "hospitality",
+        "operations",
+        "service",
+        "projects",
+        "editing",
+        "agriculture",
+    ] {
+        r.occupation = Some(Occupation {
+            field: key.into(),
+            schedule: WorkSchedule::Freelance,
+        });
+        assert_ne!(topic(r).0, PLACE, "unmapped Studio field {key}");
+    }
+}
+
+#[test]
+fn no_fake_distinction_from_an_id_or_seed() {
+    let (mut w, id) = world();
+    let mut clone = w.residents[&id].clone();
+    clone.traits.extraversion = 0.1;
+    w.residents.insert(id, clone.clone());
+    let first = propose(&w, id, Mode::Local, &[Goal::Guide]).unwrap();
+    clone.id = 500;
+    w.residents.insert(500, clone);
+    w.seed += 1;
+    assert_eq!(
+        propose(&w, 500, Mode::Local, &[Goal::Guide]).unwrap(),
+        first
+    );
+}

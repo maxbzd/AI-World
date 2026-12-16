@@ -461,3 +461,30 @@ pub(super) const PLACE_A: Words = [
     "Wege skizzieren und Schatten suchen, ohne einen Weg zu versperren.",
     "小道を描き、通路をふさがない日陰を探す。",
 ];
+pub(super) const MUSIC: Words = [
+    "Пауза між нотами",
+    "Пауза между нотами",
+    "Between the notes",
+    "Pauza między nutami",
+    "Pausa entre notas",
+    "Pause zwischen Tönen",
+    "音と音の間",
+];
+pub(super) const MUSIC_Q: Words = [
+    "Чи можна змінити настрій мелодії однією паузою?",
+    "Можно ли изменить настроение мелодии одной паузой?",
+    "Can a single pause change the mood of a tune?",
+    "Czy jedna pauza może zmienić nastrój melodii?",
+    "Pode uma pausa mudar o ambiente de uma melodia?",
+    "Kann eine einzige Pause die Stimmung einer Melodie ändern?",
+    "休符一つで曲の雰囲気は変わりますか。",
+];
+pub(super) const MUSIC_A: Words = [
+    "Простукати короткий ритм двічі, вдруге зупинитися перед останнім ударом.",
+    "Простучать короткий ритм дважды, во второй раз остановиться перед последним ударом.",
+    "Tap a short rhythm twice, pausing before the last beat the second time.",
+    "Wystukać rytm dwa razy i za drugim razem zrobić pauzę przed ostatnim uderzeniem.",
+    "Bater um ritmo duas vezes, na segunda fazendo uma pausa antes da última batida.",
+    "Einen Rhythmus zweimal klopfen, beim zweiten Mal vor dem letzten Schlag pausieren.",
+    "短いリズムを二度たたき、二度目は最後の一拍の前で間を取る。",
+];
