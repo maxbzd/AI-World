@@ -3,16 +3,19 @@ import argparse
 import hashlib
 import json
 import math
+import os
+import sys
 from pathlib import Path
 import re
 import tempfile
 import time
 
 from sample import HERE, samples
-from author62 import compose, prepare, scene_ids
+from author62 import build, compose, prepare, scene_ids
 from dossier import assemble, leaves
 from facts import outline
 from selector import select
+from runtime import peak
 from smoke import desktop
 from studio import post
 from transfer import bind, url
@@ -79,6 +82,7 @@ def score(data):
 
 def verify_studio(exe, items):
     """Real validation in a disposable active draft; no world start needed."""
+    os.environ["AIWORLD_LOCAL_AUTHOR"] = sys.executable
     with tempfile.TemporaryDirectory() as tmp, desktop(exe, Path(tmp)) as port:
         base = url(port)
         wid = post(base, "/app/api/worlds", dict(name="Контроль", seed=62620, studio=True, residents=5))["id"]
@@ -91,7 +95,26 @@ def verify_studio(exe, items):
                         generated=[person["id"]])
             assert post(base, prefix + "preview", body)["ok"], (arm, key)
             count[arm] += 1
-        return count
+        # Independently verify the shipping seed policy, not the paired lab seeds.
+        copied = post(base, f"/app/api/worlds/{wid}/duplicate", dict(reseed=False))["id"]
+        post(base, f"/app/api/worlds/{copied}/open", {})
+        prefix = f"/app/api/studio/{copied}/"
+        meta = post(base, prefix + "prepare", dict(offline=True))
+        assert meta["local_author"] == {"copy": True}
+        times = []
+        for key, text, _, _ in samples():
+            start = time.monotonic_ns()
+            req = dict(description=text, mode="rules")
+            actual = post(base, prefix + "local-author", dict(req, revision=meta["revision"]))
+            times.append(round((time.monotonic_ns() - start) / 1e6, 1))
+            expected = build(dict(req, date=meta["date"]))
+            assert actual == expected, key
+            person = bind(actual["card"], meta)
+            body = dict(people=meta["people"] + [person], scenario={}, revision=meta["revision"],
+                        generated=[person["id"]])
+            assert post(base, prefix + "preview", body)["ok"], key
+        return dict(replay=count, live_rules=len(times), rules_api_ms=stats(times),
+                    app_peak_mib=peak(post(base, "/app/api/ping", None)["pid"]))
 
 
 def main():
