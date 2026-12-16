@@ -50,7 +50,7 @@ def switch(page,base,save,seed,api,state,mode):
     page.locator('.rd-warning').wait_for(state='hidden')
     page.locator('.sx-post').first.wait_for()
     assert opened()==save and state()==before
-    assert await_done(page)
+    await_done(page)
     api('/app/api/worlds/'+empty+'/open',{})
     assert state()==untouched
     api('/app/api/worlds/'+save+'/open',{})
@@ -60,7 +60,7 @@ def switch(page,base,save,seed,api,state,mode):
 
 
 def await_done(page):
-    return page.evaluate("""async () => {
+    page.wait_for_function("""async () => {
       const {SX}=await import('/app/core/social.js');
       return SX.history.state==='done' && SX.posts.size>0;
     }""")

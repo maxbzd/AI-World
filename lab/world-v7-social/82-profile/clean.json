@@ -1,5 +1,5 @@
 {
-  "commit": "e4e2bf610061a27aa04736a21dd8ef1b721cd102",
+  "commit": "0d4513fb1cd5bb27b7044fc59b0bd3c187a79073",
   "chromium": "156.0.8078.129",
   "stock": [
     "156.0.8078.129",
@@ -239,6 +239,63 @@
       "requests": 26,
       "discussion": 3,
       "denied": 5
+    }
+  ],
+  "initial_commit": "e4e2bf610061a27aa04736a21dd8ef1b721cd102",
+  "guard_controls": [
+    {
+      "case": "switch-after-503",
+      "mode": "stock",
+      "seed": 82917,
+      "mixed": true,
+      "same_world_retry": true,
+      "reloaded": true,
+      "empty": [
+        "77da2b1c051b6030",
+        0,
+        61
+      ],
+      "populated": [
+        "207ebdf5c660d260",
+        129600,
+        5069
+      ]
+    },
+    {
+      "case": "switch-after-503",
+      "mode": "guard",
+      "seed": 82917,
+      "mixed": false,
+      "same_world_retry": true,
+      "reloaded": true,
+      "empty": [
+        "77da2b1c051b6030",
+        0,
+        61
+      ],
+      "populated": [
+        "207ebdf5c660d260",
+        129600,
+        5069
+      ]
+    },
+    {
+      "case": "switch-after-503",
+      "mode": "guard",
+      "seed": 82931,
+      "mixed": false,
+      "same_world_retry": true,
+      "reloaded": true,
+      "empty": [
+        "1787c740ec766ad9",
+        0,
+        61
+      ],
+      "populated": [
+        "8d7ac0fc2eced071",
+        129600,
+        5079
+      ]
     }
   ]
 }
