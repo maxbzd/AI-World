@@ -315,7 +315,11 @@ fn never_silently_downgrade_a_damaged_fork() -> Result<()> {
         let mut s = f.fresh()?;
         s.start_transit(terms())?;
         drop(s);
-        Connection::open(f.world())?.execute_batch(sql)?;
+        // Match Desktop's VACUUM INTO: switching a rejected copy to WAL is a write too.
+        let conn = Connection::open(f.world())?;
+        conn.execute_batch("PRAGMA journal_mode=DELETE;")?;
+        conn.execute_batch(sql)?;
+        drop(conn);
         let bytes = fs::read(f.world())?;
         assert!(open(&f.world()).is_err(), "{sql}");
         assert_eq!(fs::read(f.world())?, bytes);

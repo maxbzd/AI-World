@@ -132,8 +132,9 @@ def chromium(url, width):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
-        page = browser.new_page(viewport={"width": width, "height": 900}, locale="ru-RU",
+        context = browser.new_context(viewport={"width": width, "height": 900}, locale="ru-RU",
                                 reduced_motion="reduce", service_workers="block")
+        page = context.new_page()
         errors, external = [], []
         page.on("pageerror", lambda e: errors.append(str(e)))
 
@@ -190,6 +191,7 @@ def launch_ui(app, src, out, terms):
         w = app.api("/api/world")
         assert w["transit"]["terms"] == terms and w["now_minutes"] == 8*1440, state(w)
         p.locator("[data-scene-head]").get_by_text(f"ещё {terms['days']-1} дн.").first.wait_for()
+        p.locator('button[data-run="day"]:enabled').first.wait_for()
         frame(p, out, "playing")
         return w["world_id"]
 
@@ -317,7 +319,8 @@ def negative(exe, folder):
         expected = digest(app.db(damaged))
         assert app.item(damaged)["transit"]["error"]
         detail = app.api(f"{WORLDS}/{damaged}/open", {}, fail=(400,))
-        assert "v19" in detail and digest(app.db(damaged)) == expected
+        assert "v19" in detail, detail
+        assert digest(app.db(damaged)) == expected, "opening changed the incompatible database"
         app.api(f"{MENU}/compare/{child}/{damaged}", fail=(400,))
         assert digest(app.db(src)) == original
         app.quit()

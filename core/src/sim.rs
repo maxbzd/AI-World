@@ -150,7 +150,7 @@ impl Sim {
     }
 
     fn open_inner(db: &Path, pack: Pack, brain: Brain, saved: bool) -> Result<Sim> {
-        let store = Store::open(db)?;
+        let store = Store::open_for_replay(db)?;
         let saved = saved || store.meta_get(crate::transit::KEY)?.is_some();
         if saved { store.begin()?; }
         let mut sim = Sim::new(store, pack, brain);
@@ -182,6 +182,7 @@ impl Sim {
             sim.world.now = SimTime(now);
         }
         sim.check_transit(law)?;
+        sim.store.enable_wal()?;
         sim.rebuild_queue();
         Ok(sim)
     }

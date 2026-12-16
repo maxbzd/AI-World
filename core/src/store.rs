@@ -33,6 +33,7 @@ impl Store {
             std::fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
         }
         let s = Self::connect(path)?;
+        s.enable_wal()?;
         s.conn.execute_batch(
             "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
              CREATE TABLE events (
@@ -54,6 +55,14 @@ impl Store {
     }
 
     pub fn open(path: &Path) -> Result<Store> {
+        let s = Self::open_for_replay(path)?;
+        s.enable_wal()?;
+        Ok(s)
+    }
+
+    // VACUUM INTO snapshots may be in DELETE mode. Even setting journal_mode
+    // modifies their bytes, so defer this until the complete save was accepted.
+    pub(crate) fn open_for_replay(path: &Path) -> Result<Store> {
         if !path.exists() {
             bail!("{} does not exist; create a world first", path.display());
         }
@@ -62,8 +71,12 @@ impl Store {
 
     fn connect(path: &Path) -> Result<Store> {
         let conn = Connection::open(path).with_context(|| format!("opening {}", path.display()))?;
-        conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;
         Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
+    }
+
+    pub(crate) fn enable_wal(&self) -> Result<()> {
+        self.conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;
+        Ok(())
     }
 
     pub fn begin(&self) -> Result<()> {
