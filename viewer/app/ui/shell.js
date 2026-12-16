@@ -14,6 +14,7 @@ export const NAV = [
   { id: 'planet', label: 'Планета', icon: 'world' },
   { id: 'world', label: 'Город 3D', icon: 'pin' },
   { group: 'Данные' },
+  { id: 'search', label: 'Поиск по миру', icon: 'search', available: () => R.world.value?.search109 },
   { id: 'people', label: 'Жители', icon: 'people', badge: () => R.world.value ? R.world.value.residents.filter(r => r.alive !== false).length : null },
   { id: 'rankings', label: 'Рейтинги', icon: 'rankings' },
   { id: 'business', label: 'Бизнес', icon: 'business', badge: () => R.world.value ? R.world.value.businesses.filter(b => b.open).length : null },
@@ -42,6 +43,7 @@ let navEl, topEl;
 export function renderNav() {
   if (!navEl) return;
   navEl.innerHTML = NAV.map(n => {
+    if (n.available && !n.available()) return '';
     if (n.group) return `<div class="nav-group">${esc(n.group)}</div>`;
     if (n.spacer) return '<div class="grow"></div>';
     const b = n.badge?.();

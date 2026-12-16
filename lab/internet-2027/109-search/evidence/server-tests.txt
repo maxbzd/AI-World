@@ -1,0 +1,5 @@
+running 2 tests
+test search::tests::refuse_real_pending_and_inconsistent_clocks ... ok
+test search::tests::post_needs_own_committed_source ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.72s

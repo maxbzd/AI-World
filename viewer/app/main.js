@@ -41,6 +41,7 @@ const loaders = {
   planet: () => import('./pages/planet.js'),
   world: () => import('./pages/world.js'),
   people: () => import('./pages/people.js'),
+  search: () => import('./search/page.js'),
   rankings: () => import('./pages/rankings.js'),
   business: () => import('./pages/business.js'),
   exchange: () => import('./pages/exchange.js'),

@@ -1,6 +1,7 @@
 //! AI World network server: exposes one simulation to viewers over HTTP and WebSocket (localhost only).
 
 pub mod adapter;
+mod search;
 mod events_db;
 mod overview;
 
@@ -112,6 +113,7 @@ impl AppState {
         self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
         let mut world = rx.await.map_err(|_| internal("simulation thread is gone"))?;
         if let Some(id) = &self.world_id { world["world_id"] = json!(id); }
+        if self.world_id.is_some() && search::enabled() { world["search109"] = json!(true); }
         Ok(world)
     }
 
@@ -568,6 +570,8 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .route("/api/company/{id}", get(api_company))
         .route("/api/company/{id}/pilot", post(api_company_pilot))
         .route("/api/photos", get(api_photos))
+        .route("/api/search", get(search::catalog))
+        .route("/api/search/scope", get(search::scope))
         .route("/api/photo/{id}", get(api_photo_get).put(api_photo_put).delete(api_photo_delete).layer(DefaultBodyLimit::max(PHOTO_MAX_BYTES)))
         .route("/api/{*rest}", any(api_not_found))
         .route("/ws", get(ws_handler))

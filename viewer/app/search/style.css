@@ -1,0 +1,36 @@
+.page.s109 { max-width:900px; grid-template-columns:minmax(0,1fr); margin:auto; display:grid; gap:16px; overflow-wrap:anywhere; }
+.s109 header p { color:var(--accent); letter-spacing:.14em; font-size:12px; }
+.s109 h1,.s109 h2 { margin:6px 0; }
+.s109 header div,.s109 small,.s109-refine label { color:var(--text-2); font-size:13px; }
+.s109 form,.s109 article { display:grid; gap:12px; background:var(--bg-2); border:1px solid var(--line-2); border-radius:16px; padding:18px; }
+.s109 fieldset { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:none; gap:8px; min-width:0; }
+.s109 fieldset label { display:flex; align-items:center; gap:10px; padding:12px; background:var(--bg-1); border:1px solid var(--line-2); border-radius:12px; cursor:pointer; }
+.s109 input { accent-color:var(--accent); }
+.s109 fieldset label:has(:checked) { color:var(--accent-hi); border-color:var(--accent-line); background:var(--accent-soft); }
+.s109 fieldset small,.s109 fieldset strong { display:block; }
+.s109-query { display:flex; gap:10px; }
+.s109-query input { flex:1; }
+.s109 input:not([type=radio],[type=checkbox]),.s109 select { display:block; min-width:0; width:100%; padding:10px; background:var(--bg-inset); color:var(--text); border:1px solid var(--line-2); border-radius:9px; }
+.s109-refine { display:grid; grid-template-columns:1fr 1fr 1fr auto; align-items:end; gap:12px; }
+.s109-refine label,.s109 article>* { min-width:0; }
+.s109-refine input,.s109-refine select { margin-top:4px; }
+.s109-check { display:flex; align-items:baseline; gap:6px; padding:11px 0; }
+.s109 [data-list] { display:flex; flex-wrap:wrap; gap:10px; min-width:0; }
+.s109 article { width:100%; min-width:0; }
+.s109 article p { white-space:pre-wrap; }
+.s109-line { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:6px; }
+.s109 .ent { color:var(--accent-hi); }
+.s109 [data-open] { font-weight:650; font-size:17px; }
+.s109 [data-label] { color:var(--text-2); }
+.s109 .btn { justify-self:start; white-space:normal; min-height:40px; height:auto; }
+@media(max-width:850px) {
+  .s109-refine { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .s109 form,.s109 article { padding:12px; }
+  .s109 fieldset label { padding:8px; gap:6px; }
+}
+@media(max-width:590px) {
+  .s109 fieldset { grid-template-columns:1fr; gap:4px; }
+  .s109 fieldset span { flex:1; display:flex; justify-content:space-between; align-items:center; gap:4px; }
+  .s109 fieldset small { font-size:11px; text-align:right; }
+  .s109-check { padding:10px 0; }
+}

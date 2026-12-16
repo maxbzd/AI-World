@@ -41,7 +41,7 @@ function build(q) {
   const add = (list, limit) => { const sorted = list.sort((a, b) => b.score - a.score); out.push(...sorted.slice(0, limit)); };
   const recent = ls.get('recent', []);
   // страницы
-  const pages = NAV.filter(entry => entry.id && !entry.url);
+  const pages = NAV.filter(entry => entry.id && !entry.url && (!entry.available || entry.available()));
   add(pages.map(({id, label, icon}, i) => ({
     type: 'page', title: label, sub: 'Перейти на страницу', icon,
     score: query ? fuzzyScore(query, label + ' ' + (keywords[id] || '')) : 1 - i * 0.01,
