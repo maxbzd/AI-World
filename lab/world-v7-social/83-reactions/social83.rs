@@ -330,7 +330,20 @@ fn main() {
         let q = request(&s, 13, Like, 1, None);
         assert_eq!(send(&mut s, q).reason, Some("off"));
         s.reactions83 = true;
-        assert!(s.discussion(Viewer::Observer, 1, 0, 10).unwrap().is_none());
+        let post = s
+            .world
+            .posts
+            .iter()
+            .find(|p| p.at <= s.world.now)
+            .expect("R6 post");
+        let archive = s
+            .discussion(Viewer::Observer, post.id, 0, 10)
+            .unwrap()
+            .unwrap();
+        assert_eq!(archive.account.service_key, "r6_history");
+        assert_eq!(archive.post.estimated_likes, Some(post.likes));
+        assert_eq!(archive.post.estimated_comments, Some(post.comments));
+        assert_eq!(archive.counts, r::Counts::default());
         s.configure_social(None).unwrap();
         assert_eq!(digest, s.world.digest());
         return;

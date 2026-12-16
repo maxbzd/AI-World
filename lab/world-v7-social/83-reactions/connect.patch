@@ -39,13 +39,13 @@ index 4a09535..551d339 100644
 +    pub reaction83: Option<Box<crate::social::reactions::Confirmed>>,
      pub effects: Vec<(ResidentId, Delta)>,
  }
- 
+
  impl ResolvedAction {
      pub fn new(primitive: Primitive) -> Self {
 -        ResolvedAction { primitive, ok: false, note: String::new(), minutes: 0, price: None, follow_origin: None, effects: vec![] }
 +        ResolvedAction { primitive, ok: false, note: String::new(), minutes: 0, price: None, follow_origin: None, reaction83: None, effects: vec![] }
      }
- 
+
      pub fn cash_delta_for(&self, who: ResidentId) -> i64 {
 diff --git a/core/src/replay.rs b/core/src/replay.rs
 index b014316..f2c5cb0 100644
@@ -78,7 +78,7 @@ index 5fb2326..10266e0 100644
 -        Sim { reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
 +        Sim { reactions83: false, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
      }
- 
+
      /// Creates a new world file with a founding population drawn from the pack's statistics.
 @@ -173,6 +174,7 @@ impl Sim {
              if let Event::SocialV7 { record } = &ev {
@@ -109,11 +109,11 @@ index a604721..3f360c4 100644
 +++ b/core/src/social.rs
 @@ -4,6 +4,7 @@
  //! outside the simulated sample too, so a creator can grow far beyond the number of residents.
- 
+
  pub mod accounts;
 +pub mod reactions;
  pub mod reading;
- 
+
  use crate::pack::SocialCfg;
 diff --git a/core/src/social/accounts/mod.rs b/core/src/social/accounts/mod.rs
 index 9374fa5..4dfd983 100644
@@ -126,7 +126,7 @@ index 9374fa5..4dfd983 100644
 +pub(crate) use read::discussion83;
  use std::collections::{BTreeMap, BTreeSet};
  pub use types::*;
- 
+
 @@ -100,6 +101,8 @@ pub struct Registry {
      handles: BTreeMap<(Id, String), Id>,
      // Only the location of a receipt. Exact request bytes/fields live in SQLite.
@@ -155,7 +155,7 @@ index 61f326a..17e4b0f 100644
 +#[path = "../reactions/bridge.rs"]
 +pub(crate) mod discussion83;
  use serde::{Deserialize, Serialize};
- 
+
  /// A keyset position, not a grant. Do not trust any field when it comes back.
 diff --git a/core/src/store.rs b/core/src/store.rs
 index efedc1e..336f30f 100644
@@ -174,7 +174,7 @@ index efedc1e..336f30f 100644
 +            params![t.0, serde_json::to_string(event)?, i64::try_from(revision)?, t.0.to_string(),event.kind()],
          )? == 1)
      }
- 
+
      pub(crate) fn social_event(&self, seq: u64) -> Result<Event> {
          let raw: String = self.conn.query_row(
 -            "SELECT payload FROM events WHERE seq=?1 AND kind='social_v7'", [i64::try_from(seq)?], |r| r.get(0),
@@ -199,7 +199,7 @@ index 23c3c56..6aa4fc0 100644
                  self.home_city_name = home_city.clone();
                  self.seed = *seed;
 diff --git a/server/src/events_db.rs b/server/src/events_db.rs
-index fcbe419..ae97eda 100644
+index fcbe419..4700584 100644
 --- a/server/src/events_db.rs
 +++ b/server/src/events_db.rs
 @@ -35,7 +35,7 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
@@ -219,3 +219,28 @@ index fcbe419..ae97eda 100644
          if let Some(effects) = record.get_mut("effects").and_then(Value::as_array_mut) {
              for pair in effects {
                  if let Some(change) = pair.get_mut(1).and_then(Value::as_object_mut)
+@@ -86,3 +87,24 @@ mod tests {
+         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
+     }
+ }
++
++#[cfg(test)]
++#[test]
++fn social83_public_feed_omits_private_and_game_receipts() {
++    let dir = tempfile::tempdir().unwrap();
++    let db = dir.path().join("fixture.sqlite");
++    let c = Connection::open(&db).unwrap();
++    c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY, t INTEGER, kind TEXT, subject INTEGER, payload TEXT)").unwrap();
++    for (kind, payload) in [
++        ("reaction_v7", json!({"type":"reaction_v7", "record":{"request_id":"private-key"}})),
++        ("action_resolved", json!({"actions":[{"ok":true, "reaction83":{"text":"private-key"}}]})),
++    ] {
++        c.execute("INSERT INTO events(t,kind,subject,payload) VALUES(1,?1,7,?2)", params![kind,payload.to_string()]).unwrap();
++    }
++    let (rows, last) = events_after(&db, 0, 10).unwrap();
++    assert_eq!(last, 2);
++    assert!(rows[0]["subject"].is_null());
++    assert_eq!(rows[0]["payload"], json!({"type":"social_v7"}));
++    assert_eq!(rows[1]["payload"]["actions"][0], json!({"ok":true}));
++    assert!(!json!(rows).to_string().contains("private-key"));
++}

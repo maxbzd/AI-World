@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обсуждения · AI World</title>
+<link rel="stylesheet" href="/discussion83.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f2;color:#182e35;font:16px/1.5 system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #b16c23}
+header.top{border-bottom:1px solid #dce4dd;background:#fff}
+.bar,.frame{max-width:1080px;padding:0 20px;margin:auto}
+.bar{display:flex;gap:12px;align-items:center;min-height:66px}
+.mark{background:#104d44;color:white;border-radius:10px;width:34px;height:34px;display:grid;place-items:center;font-size:13px;letter-spacing:-1px;font-weight:800}
+.bar strong{font-weight:750;letter-spacing:-.4px;font-size:20px}
+.bar small{margin-left:auto;color:#46605e}
+.frame{margin-top:32px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px}
+h1{font-size:26px;letter-spacing:-.8px;margin:0 0 2px}
+.caption{font-size:14px;color:#4c635f;margin:0 0 20px}
+nav#places{display:flex;flex-direction:column;gap:5px}
+#places button{background:transparent;color:#234039;border:1px solid transparent;padding:12px 14px;text-align:left;border-radius:13px;font-weight:700}
+#places button span{display:block;font-size:13px;font-weight:450;color:#536667}
+#places button:hover{border-color:#cadbd4}
+#places button[aria-pressed=true]{background:#125e54;color:#fff}
+#places button[aria-pressed=true] span{color:#d3ede6}
+#context{margin:0 0 13px;color:#345750;font-size:14px}
+#context:empty{display:none}
+#meta{margin:16px 4px;color:#516860;font-size:13px}
+dialog{max-width:calc(100vw - 36px);background:white;color:#183d3b;padding:24px;border-radius:19px;border:0;min-width:min(315px,80vw)}
+dialog::backdrop{background:#0f30356b}
+dialog h2{margin:0}
+dialog p{overflow-wrap:anywhere}
+dialog button{border-radius:9px;background:#104d44;color:#fff;border:0;padding:8px 19px}
+@media(max-width:740px){
+.bar,.frame{padding:0 12px}.bar{min-height:53px}.bar strong{font-size:18px}.bar small{font-size:11px}
+.frame{grid-template-columns:minmax(0,1fr);gap:15px;margin-top:15px}
+h1{font-size:22px;display:inline}.caption{font-size:12px;display:inline;margin-left:10px}
+nav#places{flex-direction:row;flex-wrap:wrap;gap:4px;margin-top:9px}
+#places button{font-size:13px;padding:7px 10px;flex-shrink:0}
+#places button span{display:none}
+#context{font-size:13px;margin-bottom:10px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar"><span class="mark" aria-hidden="true">AW</span><strong>AI World</strong><small>Вымышленный мир · Наблюдение</small></div></header>
+<main class="frame">
+<aside><h1>Обсуждения</h1><p class="caption">Репетиция у реки</p>
+<nav id="places" aria-label="Примеры обсуждений"></nav></aside>
+<section><p id="context"></p><div id="thread"></div><p id="meta">Показаны только доступные записи. Чтение не меняет мир и не тратит игровое время.</p></section>
+</main>
+<dialog id="profile"><h2></h2><p></p><form method="dialog"><button autofocus>Назад к обсуждению</button></form></dialog>
+<script type="module">
+import {mountDiscussion} from '/discussion83.js';
+const nav=document.querySelector('#places'),dialog=document.querySelector('#profile');
+const examples=[
+ [111,'X (Twitter)','Цитата и первоисточник'],
+ [103,'Threads','Разговор с ответами'],
+ [104,'Telegram','Личные ссылки'],
+ [105,'Discord','Комната «Репетиции»'],
+ [106,'Архив R6','Расчётные числа'],
+ [110,'Длинная ветка','513 сообщений']
+];
+let panel;
+function select(id){
+ const place=id===101?111:id===112?103:id;
+ for(const b of nav.children)b.setAttribute('aria-pressed',String(+b.dataset.place===place));
+ const el=nav.querySelector('[aria-pressed=true]');
+ if(el&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=el.offsetLeft-nav.offsetLeft-10;
+}
+for(const [id,title,sample] of examples){
+ const b=document.createElement('button');b.dataset.place=id;b.textContent=title;
+ const s=document.createElement('span');s.textContent=sample;b.append(s);nav.append(b);
+ b.onclick=()=>panel.open(id);
+}
+const detail=document.querySelector('#context');
+panel=mountDiscussion(document.querySelector('#thread'),{
+ post_id:111,
+ thread:async({post_id,tab,after,signal})=>{
+   if (!after) detail.textContent="";
+   const res=await fetch('/page?'+new URLSearchParams({post_id,tab,after}),{signal,cache:'no-store'});
+   if(!res.ok)throw Error('closed');
+   const page=await res.json();
+   if(!signal.aborted)detail.textContent=page.context||'';
+   return page;
+ },
+ profile:a=>{
+  dialog.querySelector('h2').textContent=a.display_name;
+  dialog.querySelector('p').textContent='@'+a.handle+' · '+a.service_key+' · профиль №'+a.account_id;
+  dialog.showModal();
+ },
+ onOpen:select,
+});
+</script>
+</body>
+</html>

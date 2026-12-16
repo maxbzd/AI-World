@@ -119,6 +119,8 @@ pub struct Material {
 /// Only the host may supply these methods, not a browser or a model.
 pub trait Gate {
     fn controls(&self, resident: u32, account: Id) -> bool;
+    /// Private links must not change hands on transfer of a company.
+    fn personal(&self, account: Id) -> bool;
     fn profile(&self, viewer: Option<Id>, account: Id) -> Option<Profile>;
     fn original(&self, viewer: Option<Id>, post: PostId) -> Option<Material>;
     fn next_post_id(&self) -> Option<PostId>;
@@ -162,10 +164,12 @@ struct Entry {
     text: Option<String>,
     recipient: Option<Id>,
     child: Option<PostId>,
+    source: Id,
     visibility: Visibility,
 }
 #[derive(Clone, Debug, Default)]
 pub struct Index {
+    last: Id,
     live: BTreeMap<Id, Entry>,
     by_post: BTreeMap<PostId, BTreeSet<Id>>,
     personal: BTreeMap<Id, BTreeSet<Id>>,
@@ -193,7 +197,7 @@ impl Index {
             "request_conflict",
         )?;
         require(
-            c.revision == r.expected_revision && c.revision < MAX_ID,
+            c.revision >= self.last && c.revision == r.expected_revision && c.revision < MAX_ID,
             "stale_revision",
         )?;
         require(
@@ -314,11 +318,15 @@ impl Index {
             "wrong_service",
         )?;
         out.visibility = material.visibility;
+        if matches!(k, Save | Share) {
+            require(g.personal(actor), "personal_only")?;
+        }
         match k {
             Share => {
                 let to = p.recipient_account_id.unwrap();
                 require(
                     valid(to)
+                        && g.personal(to)
                         && to != actor
                         && g.profile(viewer, to)
                             .is_some_and(|a| a.app_id == account.app_id),
@@ -367,6 +375,7 @@ impl Index {
     // Caller inside this module may fold only the value just checked on that world.
     pub(crate) fn fold(&mut self, e: &Confirmed) {
         use Kind::*;
+        self.last = e.event_id;
         let r = &e.request;
         self.receipts.insert(r.request_id.clone(), e.event_id);
         if let Some(id) = e.remove_id {
@@ -397,6 +406,7 @@ impl Index {
             text: r.payload.text.clone(),
             recipient: r.payload.recipient_account_id,
             child: e.new_post_id,
+            source: r.payload.source_account_id.unwrap_or(r.actor_account_id),
             visibility: e.visibility,
         };
         if let Some(id) = v.child {

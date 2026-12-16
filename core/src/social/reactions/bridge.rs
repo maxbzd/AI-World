@@ -41,6 +41,13 @@ impl Gate for Permissions<'_> {
                 .get(&account)
                 .is_some_and(|a| a.open(self.w) && a.owner_is(self.w, id))
     }
+    fn personal(&self, id: Id) -> bool {
+        self.w
+            .social_registry
+            .nodes
+            .get(&id)
+            .is_some_and(|a| a.owner == Owner::Resident)
+    }
     fn profile(&self, who: Option<Id>, id: Id) -> Option<rx::Profile> {
         let v = self.view(who)?;
         let n = v.node(id)?;
@@ -58,7 +65,14 @@ impl Gate for Permissions<'_> {
     }
     fn original(&self, who: Option<Id>, id: PostId) -> Option<rx::Material> {
         let v = self.view(who)?;
-        let author = *v.registry.originals.get(&id)?;
+        // Read-only #81 archive, including posts evicted from R6's 400-post cache.
+        let author = v.registry.originals.get(&id).copied().or_else(|| {
+            self.session
+                .archive
+                .iter()
+                .find(|(_, n)| n.posts.contains_key(&id))
+                .map(|(id, _)| *id)
+        })?;
         let n = v.node(author)?;
         let p = n.posts.get(&id)?;
         if !v.can_read(n.app, author, p.visibility) {

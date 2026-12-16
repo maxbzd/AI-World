@@ -16,6 +16,8 @@ pub struct PublicAction {
     pub depth: u8,
     pub parent_missing: bool,
     pub new_post_id: Option<PostId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recipient_account_id: Option<Id>,
 }
 #[derive(Debug, Default, Clone, PartialEq, Eq, Serialize)]
 pub struct Counts {
@@ -29,6 +31,7 @@ pub struct Counts {
 pub struct Thread {
     pub account: Profile,
     pub post: Material,
+    pub publication_kind: Option<Kind>,
     pub counts: Counts,
     pub comments: Vec<PublicAction>,
     pub next: Option<Id>,
@@ -71,10 +74,18 @@ impl Index {
     ) -> Option<(Material, usize)> {
         let mut cur = id;
         let mut result = None;
+        // A former intermediary may no longer have access even if the
+        // observer does. Check every contributor against its whole ancestry.
+        let mut via = Vec::new();
         for depth in 0..=MAX_ORIGINS {
             if let Some(eid) = self.publications.get(&cur) {
                 let v = self.live.get(eid)?;
                 let account = g.profile(who, v.actor)?;
+                for &id in &via {
+                    g.profile(Some(id), v.actor)?;
+                }
+                g.profile(Some(v.source), v.source)?;
+                via.push(v.source);
                 if v.at_minute > now
                     || v.post >= cur
                     || v.child != Some(cur)
@@ -100,6 +111,9 @@ impl Index {
                 cur = v.post;
             } else {
                 let p = g.original(who, cur)?;
+                for id in via {
+                    g.original(Some(id), cur)?;
+                }
                 if p.post_id != cur
                     || p.created_minute > now
                     || p.expires_minute.is_some_and(|end| now >= end)
@@ -158,6 +172,7 @@ impl Index {
             depth: v.depth,
             parent_missing: v.parent.is_some() && parent.is_none(),
             new_post_id: v.child,
+            recipient_account_id: v.recipient,
         })
     }
     /// A keyset cursor is not a permission. The exact counts are computed
@@ -179,6 +194,9 @@ impl Index {
         for seq in self.by_post.get(&post).into_iter().flatten() {
             let v = self.live.get(seq)?;
             if v.at_minute > now || g.profile(who, v.actor).is_none() {
+                continue;
+            }
+            if v.kind == Kind::Repost && self.material(g, Some(v.actor), v.post, now).is_none() {
                 continue;
             }
             if let Some(id) = v.child
@@ -218,6 +236,11 @@ impl Index {
         let (counts, page) = self.page(g, who, id, now, Tab::Comments, after, limit)?;
         Some(Thread {
             account,
+            publication_kind: self
+                .publications
+                .get(&id)
+                .and_then(|n| self.live.get(n))
+                .map(|v| v.kind),
             post,
             counts,
             comments: page.items,
@@ -235,7 +258,7 @@ impl Index {
         after: Id,
         limit: usize,
     ) -> Option<Page> {
-        if !g.controls(resident, actor) {
+        if !g.controls(resident, actor) || !g.personal(actor) {
             return None;
         }
         let who = Some(actor);
@@ -251,6 +274,7 @@ impl Index {
         {
             let v = self.live.get(id)?;
             if self.material(g, who, v.post, now).is_none()
+                || self.material(g, Some(v.actor), v.post, now).is_none()
                 || v.recipient.is_some_and(|to| g.profile(who, to).is_none())
             {
                 continue;
