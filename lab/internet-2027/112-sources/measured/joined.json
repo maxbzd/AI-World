@@ -1,0 +1,102 @@
+{
+  "world_id": "sim-112-93",
+  "seed": 112093,
+  "code112": "2ab276baf0c633a0b0ee773ea40c4caa226fc06a",
+  "code93": "bbd2eb8b5303f1bf03f07ca97df45d8e76129bd0",
+  "events": [
+    {
+      "seq": 34,
+      "at_minute": 0,
+      "event": "effects",
+      "actor": 1,
+      "deltas": [
+        "digital"
+      ],
+      "payload_version": 1,
+      "source_refs": []
+    },
+    {
+      "seq": 35,
+      "at_minute": 0,
+      "event": "effects",
+      "actor": 1,
+      "deltas": [
+        "digital"
+      ],
+      "payload_version": 1,
+      "source_refs": [
+        34
+      ]
+    },
+    {
+      "seq": 36,
+      "at_minute": 0,
+      "event": "action_resolved",
+      "actor": 1,
+      "deltas": [
+        "post",
+        "stat",
+        "life",
+        "digital"
+      ],
+      "payload_version": 1,
+      "source_refs": [
+        34,
+        35
+      ]
+    },
+    {
+      "seq": 37,
+      "at_minute": 18,
+      "event": "effects",
+      "actor": 1,
+      "deltas": [
+        "source_receipt"
+      ],
+      "payload_version": 1,
+      "source_refs": [
+        36
+      ]
+    },
+    {
+      "seq": 38,
+      "at_minute": 18,
+      "event": "effects",
+      "actor": 2,
+      "deltas": [
+        "source_receipt"
+      ],
+      "payload_version": 1,
+      "source_refs": [
+        37
+      ]
+    },
+    {
+      "seq": 39,
+      "at_minute": 20,
+      "event": "action_resolved",
+      "actor": 2,
+      "deltas": [
+        "follow",
+        "source_receipt"
+      ],
+      "payload_version": 1,
+      "source_refs": [
+        38
+      ]
+    }
+  ],
+  "meta": {
+    "now": "22",
+    "history93.receipts": "3",
+    "sources112.receipts": "3"
+  },
+  "last_follow": [
+    2,
+    {
+      "type": "follow",
+      "target": 20
+    }
+  ],
+  "reopen_digest": "992758c9285385a1"
+}

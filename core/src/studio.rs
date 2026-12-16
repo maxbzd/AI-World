@@ -688,6 +688,10 @@ impl Sim {
             let _ = self.store.rollback();
             return Err(e);
         }
+        // A pending draft has no claims. Keep only the original header(s)
+        // in the event cursor; the initial roster below replaces the draft.
+        self.world.sources.revision = self.store.sources_db().query_row(
+            "SELECT COUNT(*) FROM events WHERE kind IN ('world_created','reseeded')", [], |r| r.get(0))?;
         self.world.residents.clear();
         for event in &roster {
             self.world.apply(t, event);

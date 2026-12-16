@@ -1,0 +1,35 @@
+Core and server sources at GitHub 2ab276baf0c633a0b0ee773ea40c4caa226fc06a; Linux x86_64, single job.
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Python 3.12.16
+
+Initial full core unit suite: cargo test -p aiworld-core --lib --locked --offline -- --test-threads=1
+test business::tests::print_economics ... ignored
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test sources::commit::tests::a_correction_branch_cannot_fork_from_a_superseded_primary ... ok
+test sources::commit::tests::altered_receipt_does_not_report_a_phantom_follow_on_retry ... ok
+test sources::commit::tests::an_ordinary_intent_equal_to_the_display_label_is_not_a_receipt ... ok
+test sources::commit::tests::exact_publication_body_is_bound_even_if_id_actor_and_time_survive ... ok
+test sources::commit::tests::explicit_admission_and_slot_required_even_on_parallel_handles ... ok
+test sources::commit::tests::fresh_id_does_not_charge_for_declining_the_same_delivery_again ... ok
+test sources::commit::tests::future_post_and_unattributed_publication_do_not_leak ... ok
+test sources::commit::tests::interrupted_read_does_not_inform_even_a_reopened_view_before_the_end ... ok
+test sources::commit::tests::late_delivery_cannot_authorize_a_previous_quote_or_an_independent_witness ... ok
+test sources::commit::tests::no_quotation_without_matching_body_or_correction_by_stranger ... ok
+test sources::commit::tests::old_copy_after_correction_is_not_a_new_revision ... ok
+test sources::commit::tests::one_chain_one_vote_no_implicit_read ... ok
+test sources::commit::tests::private_ancestor_blocks_public_descendant_and_pending_choice ... ok
+test sources::commit::tests::rollback_before_commit_then_retry_after_lost_response_and_restart ... ok
+test sources::commit::tests::substituted_recipient_rejected_by_saved_replay ... ok
+test sources::commit::tests::witnesses_can_disagree_and_the_same_text_is_not_identity ... ok
+test sources::commit::tests::wrong_world_actor_revision_time_and_version_refused ... ok
+test result: ok. 128 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 37.18s
+
+Fresh core build, same command
+test result: ok. 128 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 35.26s
+
+Fresh server: cargo test -p aiworld-server --lib --offline --locked events_db:: -- --test-threads=1
+test events_db::sources::live::readers_do_not_escape_in_public_http_ws_rows ... ok
+test events_db::sources::tests::only_receipts_are_concealed ... ok
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.11s
