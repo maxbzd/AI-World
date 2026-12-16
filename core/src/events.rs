@@ -15,6 +15,8 @@ fn home_country() -> String {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Event {
+    /// Private account state. The public event feed must not expose the envelope.
+    SocialV7 { record: Box<crate::social::accounts::Confirmed> },
     WorldCreated {
         seed: u64,
         residents: u32,
@@ -137,6 +139,7 @@ pub enum Event {
 impl Event {
     pub fn kind(&self) -> &'static str {
         match self {
+            Event::SocialV7 { .. } => "social_v7",
             Event::WorldCreated { .. } => "world_created",
             Event::Born { .. } => "born",
             Event::Reflected { .. } => "reflected",
@@ -192,6 +195,7 @@ impl Event {
             | Event::Died { id, .. }
             | Event::Bequest { to: id, .. } => Some(*id),
             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } | Event::GroupMonthly { .. } => None,
+            Event::SocialV7 { .. } => None,
             Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
         }
     }

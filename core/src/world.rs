@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub social_registry: crate::social::accounts::Registry,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -553,6 +554,7 @@ impl World {
                     r.life.comments_received += *comments as u64;
                     r.life.peak_followers = r.life.peak_followers.max(r.followers);
                 }
+                self.social_registry.historical(t, rid, d);
                 self.post_count = self.post_count.max(*id);
                 self.posts.push(PostRec { id: *id, author: rid, text: text.clone(), topic: topic.clone(), likes: *likes, comments: *comments, at: t });
                 if self.posts.len() > POSTS_KEEP {
@@ -580,6 +582,7 @@ impl World {
                 if ok {
                     if let Some(r) = self.residents.get_mut(&rid) {
                         r.following.insert(*target);
+                        self.social_registry.historical(t, rid, d);
                     }
                     if let Some(x) = self.residents.get_mut(target) {
                         x.followers += 1;
@@ -993,7 +996,12 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
+        if let Event::SocialV7 { record } = ev {
+            record.apply(self, t);
+        }
+        self.social_registry.advance();
         match ev {
+            Event::SocialV7 { .. } => return,
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;
@@ -2121,6 +2129,7 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = self.social_registry.digest(original);
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }
