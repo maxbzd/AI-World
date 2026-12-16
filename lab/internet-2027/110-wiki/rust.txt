@@ -1,0 +1,40 @@
+$ cargo test --locked -p aiworld-core --test wiki110
+421fbf922aed89b337a22d82f40993efedb4d14e (unchanged standalone Rust at fe231f1)
+running 7 tests
+test no_free_sources_false_links_stale_versions_or_implicit_commands ... ok
+test descendant_of_hidden_record_can_still_be_withdrawn_by_its_author ... ok
+test swapping_one_valid_known_link_for_another_is_detected ... ok
+test two_retellings_one_root_dispute_correction_and_late_reader ... ok
+test aborted_transaction_receipt_and_tampered_replay ... ok
+test withdrawal_hides_descendants_and_fails_closed_for_stale_handle ... ok
+test public_post_survives_feed_eviction_but_future_text_is_not_a_source ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.08s
+
+$ cargo test --workspace --locked --no-fail-fast
+fe231f1a5a33848a82772f3101649c956af5d941 (interrupted; group summaries + partial engine log)
+Finished `test` profile [unoptimized] target(s) in 4m 40s
+Running unittests src/main.rs
+running 34 tests
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.28s
+Running unittests src/lib.rs
+running 113 tests
+test result: ok. 111 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 58.12s
+Running unittests src/main.rs
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/discovery.rs
+running 16 tests
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.49s
+Running tests/engine.rs
+running 49 tests
+test agenda_checkin_reaches_only_the_contact_and_never_transfers_cash ... ok
+test agenda_survives_reopen_and_wakes_once_per_deadline ... ok
+test a_car_on_credit_needs_a_job_and_is_paid_back ... ok
+test a_world_refuses_to_run_on_changed_data ... ok
+test a_car_is_bought_costs_money_loses_value_and_is_sold ... ok
+test casting_gives_everyone_a_full_character_and_is_resumable_and_replayable ... ok
+test debug_bisect_replay ... ignored
+test debug_replay_error ... ignored
+test debug_two_fresh_runs ... ignored
+^C
+Exit code 130: intentionally interrupted, no result for remaining tests.
