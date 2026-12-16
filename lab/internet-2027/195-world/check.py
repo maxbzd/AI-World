@@ -140,6 +140,7 @@ def cards(p):
 
 def dossier(p):
     p.locator(".sx-post .who button").first.press("Enter")
+    p.wait_for_selector(".dr-tabs")
     return p.inner_text(".rh-main h2")
 
 
@@ -172,6 +173,7 @@ def matrix(s, browser, seed, width):
     links = got if got == control else got[:1]
     for i, row in enumerate(links):
         p.locator(".sx-post .who button").nth(i).press("Enter")
+        p.wait_for_selector(".dr-tabs")
         opened = p.inner_text(".rh-main h2")
         if i == 0:
             name = opened
