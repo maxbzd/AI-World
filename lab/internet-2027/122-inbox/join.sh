@@ -32,7 +32,7 @@ git apply "$lab/registration.patch"
 cp "$root/core/src/inbox.rs" core/src/
 printf '\npub mod inbox;\n' >>core/src/lib.rs
 mkdir -p core/src/inbox
-cp "$lab/resident.rs" core/src/inbox/resident.rs
+cp "$root/core/src/inbox/resident.rs" core/src/inbox/resident.rs
 printf '\npub mod resident;\n' >>core/src/inbox.rs
 cp "$lab/combined.rs" core/examples/inbox122.rs
 git diff --check

@@ -160,3 +160,24 @@ pub fn offer(sim: &Sim, scope: Scope<'_>, start: i64, end: i64) -> Result<Option
     }
     Ok(None)
 }
+
+/// Explicit confirmation from the trusted host. Do not reserve on render.
+/// Re-read ACL, timing and the whole command, not just its numeric ticket.
+/// #95's conditional commit also checks the SQLite head. For a lost receipt,
+/// replay the unchanged *accepted* intent via #95; it cannot spend twice.
+pub fn choose(
+    sim: &mut Sim,
+    scope: Scope<'_>,
+    start: i64,
+    end: i64,
+    selected: u64,
+    intent: &Intent,
+) -> Result<Option<crate::attention::Reply>> {
+    let Some((ticket, allowed)) = offer(sim, scope, start, end)? else {
+        return Ok(None);
+    };
+    if selected != ticket || intent != &allowed {
+        return Ok(None);
+    }
+    sim.attend(scope.world_id, allowed).map(Some)
+}

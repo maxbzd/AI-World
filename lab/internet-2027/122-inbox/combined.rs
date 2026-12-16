@@ -3,7 +3,7 @@ use aiworld_core::{
     attention::{Command as Use, Intent, Reason},
     inbox::{
         Scope, Topic, Viewer,
-        resident::{current, offer, source},
+        resident::{choose, current, offer, source},
     },
     mind::{Brain, CacheMode},
     mock::MockMind,
@@ -249,7 +249,13 @@ fn invites(s: Sim, path: &Path, key: &str, seed: u64) -> Result<()> {
         assert_eq!(offer(&s, who, 1380, 420)?, Some((id, chosen.clone())));
     }
     assert_eq!(rev(&s), before);
-    let reservation = s.attend(key, chosen.clone())?;
+    assert!(choose(&mut s, who, 405, 480, id, &chosen)?.is_none());
+    assert!(choose(&mut s, who, 1380, 420, id + 1, &chosen)?.is_none());
+    let mut forged = chosen.clone();
+    forged.actor = 4;
+    assert!(choose(&mut s, who, 1380, 420, id, &forged)?.is_none());
+    assert_eq!(rev(&s), before);
+    let reservation = choose(&mut s, who, 1380, 420, id, &chosen)?.expect("explicit approval");
     assert!(reservation.accepted);
     let mut s = reopen(s, path, key)?;
     for _ in 0..4 {
@@ -277,7 +283,12 @@ fn invites(s: Sim, path: &Path, key: &str, seed: u64) -> Result<()> {
     assert!(!serde_json::to_string(&current(&s, who)?)?.contains("PRIVATE"));
     assert_eq!(source(&s, who, mention)?.unwrap().text, "PRIVATE-122");
     assert!(source(&s, user(key, 4), mention)?.is_none());
+    let mut stale = Sim::open_saved(path, pack()?, brain())?;
+    configure(&mut stale, key)?;
+    assert!(source(&stale, who, mention)?.is_some());
     let removed = room(&mut s, key, 1, C::Remove { account_id: 10003 })?;
+    assert!(source(&stale, who, mention).is_err());
+    drop(stale);
     assert!(current(&s, who)?.is_empty());
     let s = reopen(s, path, key)?;
     assert!(source(&s, who, mention)?.is_none());
