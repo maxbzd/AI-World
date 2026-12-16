@@ -32,6 +32,7 @@ def reconcile(rows, world):
             continue
         require(is_id(who) and p["id"] == who and who in people, "action owner")
         for a in p["actions"]:
+            require(type(a["minutes"]) is int and a["minutes"] >= 0, "action minutes")
             primitive = a["primitive"]
             deltas = [(subject, value) for subject, value in a["effects"] if value["type"] in ("post", "follow")]
             kind, src = primitive["kind"], a.get("follow_origin")
@@ -49,6 +50,8 @@ def reconcile(rows, world):
                 require(is_id(pid) and pid not in posts, "post ID")
                 require((group_post or delta["text"] == primitive["text"]) and src is None, "publication text")
                 require(a["minutes"] == min(90, 15 + len(delta["text"]) // 12), "publication time")
+                require(all(type(delta[k]) is int and delta[k] >= 0 for k in
+                            ("likes", "comments", "new_followers")), "estimated count")
                 posting_minutes += a["minutes"]
                 posts[pid] = dict(delta, author=who, seq=seq, t=t, group=group_post)
                 external[who] += delta["new_followers"]

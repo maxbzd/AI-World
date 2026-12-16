@@ -8,6 +8,7 @@ import sqlite3
 import subprocess
 import time
 import urllib.request
+import urllib.error
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -25,7 +26,7 @@ class Desktop:
         self.http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     @contextlib.contextmanager
-    def start(self):
+    def start(self, interrupt=False):
         env = {k: os.environ[k] for k in ("PATH", "SystemRoot", "TEMP", "TMP", "TMPDIR", "LD_LIBRARY_PATH") if k in os.environ}
         env.update(AIWORLD_HOME=str(ROOT), AIWORLD_MIND="mock", HOME=str(self.data))
         if self.social != "OFF":
@@ -56,7 +57,11 @@ class Desktop:
                 raise RuntimeError("isolated Desktop did not start")
             self.version = state["version"]
             yield self
-            require(self.call("/app/api/quit", {})["ok"] and proc.wait(15) == 0, "unclean shutdown")
+            if interrupt:  # committed synthetic world, not a kill during a write
+                proc.terminate()
+                proc.wait(10)
+            else:
+                require(self.call("/app/api/quit", {})["ok"] and proc.wait(15) == 0, "unclean shutdown")
         finally:
             if proc.poll() is None:
                 proc.terminate()
@@ -69,9 +74,40 @@ class Desktop:
         with self.http.open(req, timeout=120) as r:
             return json.load(r)
 
-    def events(self, world):
+    def db_path(self, world):
         require(re.fullmatch(r"w[0-9-]+", world), "world ID")
         db = self.data / "worlds" / world / "world.db"
+        require(db.resolve(strict=True) == db, "unexpected save link")
+        return db
+
+    def events(self, world):
+        db = self.db_path(world)
         with contextlib.closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as con:
             for seq, t, kind, subject, payload in con.execute("SELECT seq,t,kind,subject,payload FROM events ORDER BY seq"):
                 yield dict(seq=seq, t=t, kind=kind, subject=subject, payload=json.loads(payload))
+
+    def count_origins(self, world):
+        db = self.db_path(world)
+        with contextlib.closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as con:
+            return sum(1 for (text,) in con.execute(
+                """SELECT payload FROM events WHERE kind='action_resolved' AND instr(payload,'follow_origin')>0""")
+                       for action in json.loads(text)["actions"] if action.get("follow_origin"))
+
+    def check_damaged_copy(self, world, seq):
+        """Corrupt only the *new duplicate* under the runner's temporary data profile."""
+        new = self.call(f"/app/api/worlds/{world}/duplicate", {"name": "Тест повреждения", "reseed": False})["id"]
+        dst = self.db_path(new)
+        require(not dst.samefile(self.db_path(world)) and new != world, "copy not independent")
+        require(list(self.events(new)) == list(self.events(world)), "bad copy before mutation")
+        with contextlib.closing(sqlite3.connect(dst.as_uri() + "?mode=rw", uri=True)) as con, con:
+            payload = json.loads(con.execute("SELECT payload FROM events WHERE seq=?", (seq,)).fetchone()[0])
+            origin = payload["actions"][0]["follow_origin"]
+            origin["post"] = 99999999
+            con.execute("UPDATE events SET payload=? WHERE seq=?", (json.dumps(payload), seq))
+        try:
+            self.call(f"/app/api/worlds/{new}/open", {})
+        except urllib.error.HTTPError as err:
+            msg = json.load(err)["error"]
+            require(err.code == 400 and f"№{seq}" in msg and "источник подписки" in msg, "unrelated open failure")
+            return dict(recovered_after_interruption=True, changed_seq=seq, http=err.code, message=msg)
+        raise ValueError("tampered copy accepted")

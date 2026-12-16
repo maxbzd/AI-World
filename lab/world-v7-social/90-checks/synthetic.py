@@ -37,7 +37,7 @@ def exercise(offset=0):
                 event["recipient_account_id"] = body["recipient_account_id"]
             events.append(event)
             minute += minutes
-        r = dict(accepted=accepted, reason=None if accepted else "refused", revision=rev,
+        r = dict(accepted=accepted, reason=None if accepted else ("app_closed" if label == "closed_write" else "already_liked"), revision=rev,
                  cost_minutes=minutes if accepted else 0, amount_minor=price,
                  event_ids=[e["event_id"] for e in events])
         asks.append(dict(label=label, request=q, result=r, event_world_id=world, events=events))
@@ -71,13 +71,13 @@ def exercise(offset=0):
     pairs = [[n+offset, a["11"]] for n in (2, 3, 4)] + [[n+offset, a["21"]] for n in (3, 4, 5, 6)]
     before = dict(world_id=world, revision=rev, links=7, unique_known=5, unique_total=None,
                   pairs=pairs, first_only=pairs[:1], likes=[1, 1, 0], public_reposts=0, public_shares=0,
-                  approved_text="Не для общей ленты", public_posts=[public], recipient_posts=[],
+                  approved_text="Не для общей ленты", public_posts=[public], recipient_posts=[public], recipient_share_contents={},
                   old_notification="Не для общей ленты", app_status="live", member_posts=[104+offset],
                   founder_posts=[104+offset])
     send("revoke", "unfollow", "12", a["11"], "account")
     revoked = dict(world_id=world, revision=rev, pairs=pairs[1:], old_notification={}, forwarded_link={})
     send("close", "close", "81", app, "app")
-    send("closed_write", "publish", "81", 104+offset, accepted=False)
+    send("closed_write", "publish", "81", 105+offset, payload=dict(text="Ещё заметка"), accepted=False)
     reads = dict(before=before, reopened=deepcopy(before), revoked=revoked, revoked_reopened=deepcopy(revoked))
     closed = dict(status="closed", writable=False, archive=[104+offset])
 
@@ -105,7 +105,7 @@ def exercise(offset=0):
                 available_minutes={str(n+offset): 60 for n in range(1, 8)},
                 new_app=dict(app_id=app, name="Рядом", owner_kind="resident", owner_id=1+offset, version=1,
                              status="live", capabilities=["publish"], price_minor=175),
-                wallets=dict(before=[200, 100], paid=[25, 275], retry=[25, 275], reopened=[25, 275]),
+                wallets=dict(before=[500, 100], paid=[325, 275], retry=[325, 275], reopened=[325, 275]),
                 payouts_minor=[175], closed=closed, closed_reopened=deepcopy(closed))
 
 
@@ -131,7 +131,16 @@ def self_test(offset=0):
     mutant("target ID", lambda d, s: s["comment"]["request"].update(target_id=2**53))
     mutant("world mismatch", lambda d, s: s["public"].update(event_world_id="other"))
     mutant("private share counted", lambda d, s: d["reads"]["before"].update(public_reposts=1))
-    mutant("double payout", lambda d, s: d["wallets"].update(retry=[-150, 450]))
+    mutant("double payout", lambda d, s: d["wallets"].update(retry=[150, 450]))
+    mutant("leaked body", lambda d, s: d["reads"]["revoked"].update(snippet=d["posts"]["limited"]["text"]))
+    mutant("restricted post", lambda d, s: d["reads"]["before"]["recipient_posts"].append(102+offset))
+    mutant("duplicate handle", lambda d, s: d["accounts"]["12"].update(handle=" @HERO1 "))
+    mutant("wrong refusal", lambda d, s: s["closed_write"]["result"].update(reason="id_taken"))
+    mutant("duplicate publication", lambda d, s: s["closed_write"]["request"].update(target_id=104+offset))
+    mutant("forced adoption", lambda d, s: s["join"]["request"]["payload"].update(voluntary=False))
+    mutant("negative visibility", lambda d, s: d["closed"].update(writable=None))
+    mutant("omitted payment", lambda d, s: d.update(payouts_minor=[]))
+    mutant("non-integer cost", lambda d, s: s["public"]["result"].update(cost_minutes=True))
     mutant("stale access", lambda d, s: d["visible"]["revoked_reopened"].update(old_notification={"text": "утечка"}))
     mutant("replayed payment", lambda d, s: s["retry_payment"].update(events=s["pay"]["events"]))
     mutant("time budget", lambda d, s: d["available_minutes"].update({str(1+offset): 59}))
@@ -146,6 +155,10 @@ def self_test(offset=0):
         for app in d["services"].values():
             app.update(screen=x, response=x)
     mutant("identical products", identical)
+    def relabel(d, _):
+        for i, app in enumerate(d["services"].values(), 1):
+            app.update(screen={"title": app["title"], "ids": [i]}, response={"title": app["title"], "ids": [i]})
+    mutant("identical mechanics", relabel)
     for key, error, change in (
         ("x", "Twitter alias", {"search": {"Twitter": [], "X": [1+offset]}}),
         ("x", "X quote", {"opened_author": 13}),

@@ -4,6 +4,7 @@ from urllib.parse import urlparse, parse_qs
 
 from desktop import require
 from journal import compare_wire, reconcile, digest
+from platforms import NAMES
 
 
 def check_mutants(rows, world, pages):
@@ -130,6 +131,12 @@ class View:
             summary["damaged_copies"] = check_mutants(rows, snap, pages)
         self.cards(posts, people)
         # This is post search in #80, not an alias in a service catalog.
+        summary["visible_service_controls"] = [
+            name for name in NAMES.values() if p.locator(
+                ".rd-social button:visible,.rd-social a:visible,.rd-social [role=tab]:visible"
+            ).filter(has_text=name).count()
+        ]
+        summary["search_scope"] = p.locator("#sx-q").get_attribute("aria-label")
         p.fill("#sx-q", "Twitter")
         p.wait_for_selector("[data-sx-reset]")
         summary["twitter_post_hits_visible"] = p.locator(".sx-post").count()
@@ -210,6 +217,10 @@ class View:
         p.wait_for_selector(".sx-post")
         p.wait_for_function("!document.querySelector('.rd-discreet[role=status],.rd-warning')")
         p.wait_for_timeout(500)
+        a_log = list(d.events(active))
+        a_snap = d.call("/api/world")
+        a_posts, _, _, _ = reconcile(a_log, a_snap)
+        require(a_snap["world_id"] == active, "source world changed")
         d.call("/app/api/world/close", {})
         other = d.call("/app/api/worlds", dict(name=f"Проверка {seed}", seed=seed, residents=60))["id"]
         require(other != active, "duplicate world ID")
@@ -222,14 +233,40 @@ class View:
         with p.expect_response(d.base+"/api/world") as refreshed:
             p.locator("#pal-list").get_by_text("Обновить данные", exact=True).click()
         require(refreshed.value.json()["world_id"] == other, "refresh did not get second snapshot")
-        p.wait_for_timeout(1100)
+        p.mouse.move(0, 0)
+        p.locator(".toast").filter(has_text="Обновляю данные").wait_for(state="detached")
+        p.wait_for_function("!document.querySelector('.rd-discreet[role=status],.rd-warning')")
+        # A temporary pre-refresh render is not a defect. Inspect after the toast and
+        # six additional seconds, long past the debounce and render timers.
+        p.wait_for_timeout(6000)
         visible = p.locator(".sx-post").evaluate_all("""nodes=>nodes.map(e=>[
           Number(e.querySelector('[data-trail]').dataset.trail), e.querySelector('.sx-text').innerText,
           Number(e.querySelector('.who button').dataset.r), e.querySelector('.who button').innerText])""")
         missing = [pid for pid, *_ in visible if pid not in posts]
         wrong = [pid for pid, text, author, name in visible if pid in posts and
                  (text, author, name) != (posts[pid]["text"], posts[pid]["author"], people[posts[pid]["author"]]["name"])]
+        estimates = p.locator(".sx-post").evaluate_all(r"""nodes=>nodes.map(e=>[
+            Number(e.querySelector('[data-trail]').dataset.trail),
+            ...[...e.querySelectorAll('.sx-metrics [aria-label]')].map(x=>Number(x.innerText.replace(/\s/g,'')))])""")
+        wrong_counts = [dict(post=pid, actual=values, expected=[posts[pid]["likes"], posts[pid]["comments"]])
+                        for pid, *values in estimates if pid in posts and
+                        values != [posts[pid]["likes"], posts[pid]["comments"]]]
+        order = [c[0] for c in visible]
+        expected = list(reversed(posts))[:40]
+        require(digest(list(d.events(active))) == digest(a_log), "old world changed")
+        stale = [dict(id=pid, old_seq=a_posts[pid]["seq"], author=author, name=name, text=text)
+                 for pid, text, author, name in visible if pid in missing and pid in a_posts
+                 and text == a_posts[pid]["text"] and a_posts[pid]["author"] == author]
         self.shot("switched")
+        if stale:
+            sample = stale[0]
+            p.locator(f'[data-rdkey="person-{sample["id"]}"]').click()
+            p.wait_for_selector(".rh-main h2")
+            sample["opened_name"] = p.inner_text(".rh-main h2")
+            sample["second_world_resident"] = people[sample["author"]]["name"]
+            self.shot("opened")
+            p.keyboard.press("Escape")
+            p.locator(".rh-main h2").wait_for(state="detached")
         p.reload()
         p.wait_for_selector(".sx-post")
         p.wait_for_function("!document.querySelector('.rd-discreet[role=status],.rd-warning')")
@@ -242,5 +279,7 @@ class View:
         return dict(other=seed, other_posts=len(posts), other_log=summary["journal_sha256"],
                     before_reload_cards=len(visible), absent_ids=missing, mismatched_ids=wrong,
                     expected_first=max(posts), displayed_first=visible[0][0] if visible else None,
-                    refresh_consistent=bool(visible) and not missing and not wrong and visible[0][0] == max(posts),
+                    sample_from_previous=stale[0] if stale else None, matching_old_posts=len(stale),
+                    estimated_count_mismatch=wrong_counts,
+                    refresh_consistent=order == expected and not missing and not wrong and not wrong_counts,
                     full_reload_consistent=True)

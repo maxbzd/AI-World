@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
 from desktop import Desktop, require
+from journal import digest
 from observe import View
 
 
@@ -44,6 +45,16 @@ def browser_checks(binary, block, out):
                             view.out = screen
                             result["switch"] = view.switch(world, block+1)
                         view.page.close()
+                    if mode == "C":
+                        with d.start(interrupt=True):
+                            d.call("/app/api/worlds/"+world+"/open", {})
+                            require(d.call("/api/world")["digest"] == again["digest"], "before interruption")
+                        with d.start():
+                            d.call("/app/api/worlds/"+world+"/open", {})
+                            require(d.call("/api/world")["digest"] == again["digest"]
+                                    and digest(list(d.events(world))) == again["journal_sha256"], "after interruption")
+                            result["replay"] = d.check_damaged_copy(world, again["chain"]["readers"][0]["seq"])
+                            require(digest(list(d.events(world))) == again["journal_sha256"], "original changed")
         finally:
             browser.close()
     return result
@@ -77,7 +88,10 @@ def measure(binary, block):
                     require(after["now_minutes"] == 14*1440 and after["world_id"] == world, "bench world")
                     by_id = {r["id"]: r for r in after["residents"]}
                     require(hero["social"]["followers"] == by_id[1]["followers"], "profile diverged")
+                    origins = d.count_origins(world)
+                    require((origins > 0) == (mode == "C"), "bench mode has no support in journal")
                     rows.append(dict(seed=seed, n=count, mode=mode, days=14, initial=initial["digest"],
+                                     origins=origins,
                                      digest=after["digest"], events=run["stats"]["events"], run_ms=ms,
                                      dossier_first_ms=first_ms, dossier_warm_ms=[m for _, m in reads[1:]]))
                     print(seed, count, mode, ms, flush=True)

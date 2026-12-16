@@ -22,6 +22,7 @@ def catalog(apps):
 
 
 def services(ids, probes, world):
+    require(set(probes) == set(ids), "missing service")
     for key, app in ids.items():
         probe = probes[key]
         require(probe["world_id"] == world and probe["app_id"] == app, "wrong service context")
@@ -29,6 +30,7 @@ def services(ids, probes, world):
         # all capabilities also fail if their observed responses are interchangeable.
         require(probe["title"] == NAMES[key] and probe["screen"] == probe["response"], "service screen")
     require(len({digest(p["response"]) for p in probes.values()}) == 7, "identical products")
+    require(len({frozenset(p["response"]) for p in probes.values()}) == 7, "identical mechanics")
     x, threads, ig, tik, yt, tg, ds = (probes[k]["response"] for k in NAMES)
     require(x["search"]["Twitter"] == x["search"]["X"] == [ids["x"]]
             and x["before"] == x["after"] and len(set(x["before"])) == len(x["before"]) > 0,
@@ -96,6 +98,9 @@ def check_84(o):
     """Optional: verify only the part present in the isolated formats export."""
     rows = {r["app"]: r for r in o["rows"]}
     require(set(rows) == set(NAMES.values()) and len(rows) == len(o["rows"]), "84 service names")
+    primary = ("short_text", "thread", "photo", "short_video", "long_video", "channel", "short_text")
+    require(tuple(rows[name]["format"] for name in NAMES.values()) == primary, "84 swapped format")
+    require(rows["Discord"]["visible"] == "group" and not rows["Discord"]["search"], "84 hidden group")
     mechanics = {(r["format"], r["price"]["prepare"], r["price"]["read"], r["visible"],
                   r["search"], r["repost"], r["ttl"]) for r in rows.values()}
     require(len(mechanics) == 7, "84 duplicate product")
