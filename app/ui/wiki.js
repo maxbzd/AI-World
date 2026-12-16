@@ -398,6 +398,7 @@ function article(sheet) {
   const {edition:v,roots}=article.versions.at(-1);
   sheet.append(node('span','Статья №'+page+' / v'+v.target.version+' · '+nameOf(v.author)+' · событие №'+v.seq,'kicker'),node('h2',v.title));
   const tabs=row();
+  tabs.classList.add("edition-tabs");
   const choices=[['article','Статья'],['talk','Спор · '+article.comments.length],['versions','Версии · '+article.versions.length]];
   if(actor) choices.push(['edit','Править']);
   for(const [k,text] of choices) tabs.append(button(text,()=>go(k),tab===k?'selected':''));

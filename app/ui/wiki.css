@@ -17,7 +17,7 @@ a.return { color: var(--text); text-decoration: none; }
 .side,.sheet { min-width: 0; overflow-wrap: anywhere; }
 .side { align-self: start; display: grid; gap: 9px; grid-template-columns: minmax(0,1fr); }
 .sheet { padding: clamp(16px,2.7vw,32px); background: var(--bg-2); border: 1px solid var(--line-2); }
-.sheet h2 { color: #faf6ef; font: 500 clamp(27px,3.3vw,43px)/1.14 Georgia, serif; letter-spacing: -.03em; text-transform: none; margin: 10px 0 12px; }
+.sheet h2 { text-wrap: balance; color: #faf6ef; font: 500 clamp(27px,3.3vw,43px)/1.14 Georgia, serif; letter-spacing: -.03em; text-transform: none; margin: 10px 0 12px; }
 .sheet h3 { font: 600 18px/1.4 var(--font-display); letter-spacing: 0; text-transform: none; margin: 18px 0 8px; }
 .kicker { display: block; text-transform: uppercase; }
 .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
@@ -57,5 +57,7 @@ footer { border-top:1px solid var(--line); margin:32px 0; padding-top:12px; colo
   #roles select { flex-basis:100%; }
   .sheet h2 { font-size:29px; }
   .prose { font-size:19px; }
+  .edition-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .edition-tabs button:last-child:nth-child(odd) { grid-column:1/-1; }
 }
 .index button { width:100%; text-align:left; margin-bottom:5px; }
