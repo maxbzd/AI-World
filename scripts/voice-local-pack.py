@@ -12,6 +12,8 @@ import shutil
 RUNTIME = 'https://registry.npmjs.org/@huggingface/transformers/-/transformers-3.8.1.tgz'
 RUNTIME_HASH = '207714c36765b87accfd9b7b0672c3505805af97140990e0d9f8ac6e3cd5471e'
 MODELS = {
+    'small': ('36050c46d777d46dc4b5f43f6d90574fc38f8732',
+              '23300cec2be3939f5b5195041936f10eb594d900fe99233200d8b59272fcf361'),
     'tiny': ('ff4177021cc41f7db950912b73ea4fdf7d01d8e7',
              '28769dd9dbeb65a9b6a9bdf453108eafbf38036ce627acf5c02fd366230fe8c9'),
     'base': ('27a07b4b52b3a4c5886134bb4320e93e1a4bbc7c',
@@ -43,7 +45,7 @@ def assets(model):
     revision = MODELS[model][0]
     for name in FILES:
         yield download(f'https://huggingface.co/onnx-community/whisper-{model}/resolve/{revision}/{name}',
-                       60_000_000)
+                       160_000_000 if model == "small" else 60_000_000)
 
 
 def pack(model, output):

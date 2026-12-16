@@ -1,6 +1,6 @@
 // Local-only path for Studio R6. The worker sees PCM and the explicitly selected
 // pack. Only the Studio page can access the world, the transcript and the editor.
-const PACKS = new Map([[66097962, 'Tiny'], [102148419, 'Base']]);
+const PACKS = new Map([[66097962, 'Tiny'], [102148419, 'Base'], [274330841, 'Small']]);
 export const modelName = file => PACKS.get(file?.size);
 
 export function choosePack(file, status, start) {
