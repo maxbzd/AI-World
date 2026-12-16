@@ -1,14 +1,14 @@
-//! Only compiled in the disposable #92+#96+#105 checkout.
+//! Only compiled in the disposable #92+#96+#102+#105 checkout.
 include!("../../lab/internet-2027/105-library/helpers.rs");
-use aiworld_core::{policy as acl, registry as reg};
+use aiworld_core::{builder as web, policy as acl, registry as reg};
 
 // A pinned article in a registered site. No HTML, credentials, media or cached
-// permissions in the article; #102 is not a dependency of this test.
+// permissions in the article; the document block stores only a typed pointer.
 struct Article<'a> {
     sim: &'a Sim,
     viewer: u32,
     site: reg::ObjectRef,
-    pointer: Target,
+    page: web::PageRef,
 }
 impl acl::Source for Article<'_> {
     fn head(&self) -> Option<acl::Head<'_>> {
@@ -40,14 +40,27 @@ impl acl::Source for Article<'_> {
         if site.owner.is_none() {
             return None;
         }
-        let pointer: acl::Target =
-            serde_json::from_value(serde_json::to_value(&self.pointer).ok()?).ok()?;
+        let article = self
+            .sim
+            .read_builder(
+                web::Access::Enabled {
+                    world_id: WORLD,
+                    actor: Some(self.viewer),
+                },
+                |d| d.open(&self.page),
+            )
+            .ok()??;
+        let web::Block::Document { text, .. } = article.content.blocks.first()? else {
+            return None;
+        };
+        let pinned: Target = serde_json::from_str(text).ok()?;
+        let pointer: acl::Target = serde_json::from_str(text).ok()?;
         if &pointer != query.target {
             return None;
         }
         let card = self
             .sim
-            .read_library(access(self.viewer), |v| v.open(&self.pointer))
+            .read_library(access(self.viewer), |v| v.article(&pinned))
             .ok()??;
         let reuse = card.permit == Permit::Reuse;
         Some(acl::Entry {
@@ -96,12 +109,41 @@ fn register(
     assert_eq!(out.revision, rev + 1);
     out.result.unwrap()
 }
-fn verify(sim: &Sim, who: u32, site: &reg::ObjectRef, t: &Target, visible: bool) {
+fn page_action(s: &mut Sim, actor: u32, target: Option<u64>, action: web::Action) -> u64 {
+    let rev = s.world.journal_revision;
+    let r = s
+        .builder_command(
+            web::Access::Enabled {
+                actor: Some(actor),
+                world_id: WORLD,
+            },
+            web::Request {
+                target,
+                actor,
+                expected_minute: s.world.now.0,
+                expected_revision: rev,
+                world_id: WORLD.into(),
+                request_id: format!("post-{rev}"),
+                action,
+            },
+        )
+        .unwrap();
+    assert!(r.accepted);
+    r.page_id.unwrap()
+}
+fn verify(
+    sim: &Sim,
+    who: u32,
+    site: &reg::ObjectRef,
+    page: &web::PageRef,
+    t: &Target,
+    visible: bool,
+) {
     let source = Article {
         sim,
         viewer: who,
         site: site.clone(),
-        pointer: t.clone(),
+        page: page.clone(),
     };
     let policy = acl::Policy::new(Some(&source), acl::Viewer::Resident(who));
     let key: acl::Target = serde_json::from_value(serde_json::to_value(t).unwrap()).unwrap();
@@ -153,6 +195,30 @@ fn registry_policy_pinned_version_replay_and_close() {
         )
         .result
         .unwrap();
+        let content = |title: &str, target: &Target| web::Content {
+            title: title.into(),
+            blocks: vec![web::Block::Document {
+                title: "Image reference".into(),
+                text: serde_json::to_string(target).unwrap(),
+            }],
+        };
+        let id = page_action(
+            &mut s,
+            a,
+            None,
+            web::Action::Create {
+                site_id: Some(site.id),
+                route: "/diary".into(),
+                content: content("First", &t),
+            },
+        );
+        page_action(&mut s, a, Some(id), web::Action::Publish);
+        let page = web::PageRef {
+            world_id: WORLD.into(),
+            site_id: site.id,
+            page_id: id,
+            version: Some(1),
+        };
         let next = call(
             &mut s,
             a,
@@ -161,9 +227,35 @@ fn registry_policy_pinned_version_replay_and_close() {
         )
         .result
         .unwrap();
-        verify(&s, b, &site, &t, true);
+        page_action(
+            &mut s,
+            a,
+            Some(id),
+            web::Action::Save {
+                content: content("Current", &next),
+            },
+        );
+        page_action(&mut s, a, Some(id), web::Action::Publish);
+        let current = s
+            .read_builder(
+                web::Access::Enabled {
+                    world_id: WORLD,
+                    actor: Some(b),
+                },
+                |d| {
+                    d.open(&web::PageRef {
+                        version: None,
+                        ..page.clone()
+                    })
+                },
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(current.content, content("Current", &next));
+        assert_eq!(current.page.key.version, Some(2));
+        verify(&s, b, &site, &page, &t, true);
         let mut s = re(&path);
-        verify(&s, b, &site, &t, true);
+        verify(&s, b, &site, &page, &t, true);
         let old = re(&path);
         call(
             &mut s,
@@ -171,10 +263,10 @@ fn registry_policy_pinned_version_replay_and_close() {
             Action::Withdraw { target: next },
             Reason::Applied,
         );
-        verify(&s, b, &site, &t, false);
-        verify(&old, b, &site, &t, false);
+        verify(&s, b, &site, &page, &t, false);
+        verify(&old, b, &site, &page, &t, false);
         let mut s = re(&path);
-        verify(&s, b, &site, &t, false);
+        verify(&s, b, &site, &page, &t, false);
         call(
             &mut s,
             a,
@@ -185,7 +277,7 @@ fn registry_policy_pinned_version_replay_and_close() {
             Reason::Applied,
         );
         assert_eq!(get(&s, b, &t).unwrap(), "River");
-        verify(&s, b, &site, &t, false);
+        verify(&s, b, &site, &page, &t, false);
         call(
             &mut s,
             a,
@@ -195,14 +287,14 @@ fn registry_policy_pinned_version_replay_and_close() {
             },
             Reason::Applied,
         );
-        verify(&s, b, &site, &t, true);
+        verify(&s, b, &site, &page, &t, true);
         let closed = register(&mut s, a, Some(site.clone()), reg::Action::Close);
         let s = re(&path);
-        verify(&s, b, &site, &t, false);
+        verify(&s, b, &site, &page, &t, false);
         assert_eq!(get(&s, b, &t).unwrap(), "River");
         println!(
-            "seed={seed} site={} document={}:{} closed_version={:?} revision={}",
-            site.id, t.id, t.version, closed.version, s.world.journal_revision
+            "seed={seed} site={} page={} document={}:{} closed_version={:?} revision={}",
+            site.id, id, t.id, t.version, closed.version, s.world.journal_revision
         );
     }
 }

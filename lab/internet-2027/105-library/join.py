@@ -7,6 +7,7 @@ from pathlib import Path
 BASE='5f3e190d7498f94ad6a0635a7e2181822f46b224'
 REG='ffd1e4fff2e7849c6f606fe2f1fa59bc06268d8e'
 POL='cecf59ed282840a0f1580a3e5c0981c8fc394854'
+BUILDER='1dcf61eedc342431489bbd8a74a573050c7deeef'
 LAB='lab/internet-2027/105-library'
 dest=Path(sys.argv[1]).resolve()
 if dest.exists():
@@ -25,7 +26,7 @@ def replace(path, old, new):
     p.write_text(s.replace(old,new))
 
 
-for sha in [REG,POL]:
+for sha in [REG,POL,BUILDER]:
     cmd('git','merge-base','--is-ancestor',BASE,sha)
 assert not cmd('git','status','--porcelain','--untracked-files=no')
 head=cmd('git','rev-parse','HEAD').decode().strip()
@@ -53,7 +54,7 @@ cmd('git','sparse-checkout','set','--no-cone','--stdin',where=dest,
 /lab/world-v6/80-social/*.rs
 ''')
 cmd('git','checkout','--detach',head,where=dest)
-for version, path in [(REG,'core/src/registry'),(POL,'core/src/policy')]:
+for version, path in [(REG,'core/src/registry'),(POL,'core/src/policy'),(BUILDER,'core/src/builder')]:
     cmd('git','restore','--source='+version,'--worktree','--',path,where=dest)
     for filename in cmd('git','ls-tree','-r','--name-only',version,path).decode().splitlines():
         assert (dest/filename).read_bytes()==cmd('git','show',version+':'+filename)
@@ -95,5 +96,49 @@ replace('server/src/events_db.rs','let (kind, subject) = if kind == "library"',
             payload = json!({"type":"registry"});
             ("registry".to_owned(), None)
         } else if kind == "library"''')
+# Optional #102: replace only its documented disabled site-ownership hook.
+replace('core/src/lib.rs','pub mod library;', 'pub mod builder;\npub mod library;')
+replace('core/src/store.rs','    pub(crate) fn library_connection(',
+        '''    pub(crate) fn builder_connection(&self) -> Result<&Connection> {
+        self.library_connection()
+    }
+
+    pub(crate) fn library_connection(''')
+replace('core/src/events.rs','pub enum Event {',
+        'pub enum Event {\n    Builder { record: Box<crate::builder::Record> },')
+replace('core/src/events.rs','Event::Library { .. } => "library",',
+        'Event::Builder { .. } => "builder",\n            Event::Library { .. } => "library",')
+replace('core/src/events.rs','Event::Library { .. } => None,',
+        'Event::Builder { .. } | Event::Library { .. } => None,')
+replace('core/src/world.rs','pub struct World {',
+        'pub struct World {\n    pub(crate) builder: crate::builder::Index,')
+replace('core/src/world.rs','Event::Library { record } => record.apply(self, t),',
+        'Event::Builder { record } => record.apply(self, t),\n            Event::Library { record } => record.apply(self, t),')
+replace('core/src/world.rs','        if self.pilots.is_empty() { return original; }',
+        '''        let original = if self.builder.is_empty() { original } else {
+            mix(original, fnv1a(&serde_json::to_vec(&self.builder).expect("builder serializes")))
+        };
+        if self.pilots.is_empty() { return original; }''')
+replace('core/src/replay.rs','Event::Library { record } => record.check(world, seq, at)?,',
+        'Event::Builder { record } => record.check(world, seq, at)?,\n            Event::Library { record } => record.check(world, seq, at)?,')
+replace('core/src/sim.rs','            if let Event::Library { record } = &ev {',
+        '''            if let Event::Builder { record } = &ev {
+                record.check(&sim.world, seq, t)?;
+            }
+            if let Event::Library { record } = &ev {''')
+replace('server/src/events_db.rs','} else if kind == "library"',
+        '''} else if kind == "builder" || payload["type"] == "builder" {
+            payload = json!({"type":"builder"});
+            ("builder".to_owned(), None)
+        } else if kind == "library"''')
+replace('core/src/builder/mod.rs','fn registered(_: &World, _: &str, _: u64, _: u32) -> bool {\n    false\n}',
+        'use crate::registry::library_site as registered;')
+with (dest/'core/src/registry/mod.rs').open('a') as f:
+    f.write('''
+pub(crate) fn library_site(w:&World, scope:&str, site:u64, owner:u32)->bool {
+    w.registry.requests.get(scope).is_some_and(|ids|ids.values().any(|&id|id==site as i64))
+    && w.registry.assets.get(&site).is_some_and(|s|s.kind()==Kind::Site && s.is_public() && s.controller(w)==Some(owner))
+}
+''')
 shutil.copy(dest/LAB/'joint.rs',dest/'core/tests/library105_joint.rs')
-print('Joint core only:',head,REG,POL)
+print('Joint core only:',head,REG,POL,BUILDER)

@@ -16,10 +16,15 @@ struct Tmp(PathBuf);
 impl Drop for Tmp {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.0);
+        if let Some(parent) = self.0.parent() {
+            let _ = std::fs::remove_dir(parent);
+        }
     }
 }
 fn create(seed: u64) -> (Tmp, Sim, u32, u32) {
-    let path = Tmp(std::env::temp_dir().join(format!("library-{}-{seed}.db", std::process::id())));
+    let parent = std::env::temp_dir().join(format!("library-{}-{seed}", std::process::id()));
+    std::fs::create_dir(&parent).unwrap();
+    let path = Tmp(parent.join("world.db"));
     let sim = Sim::create(&path.0, pack(), seed, 16, brain()).unwrap();
     let mut adults = sim
         .world
