@@ -361,3 +361,35 @@ fn aborted_transaction_receipt_and_tampered_replay() {
     assert!(Sim::open_saved(&db.0, pack(), brain()).is_err());
     assert!(Sim::open(&db.0, pack(), brain()).is_err());
 }
+
+#[test]
+fn swapping_one_valid_known_link_for_another_is_detected() {
+    let (db, mut s) = Game::start("substitution");
+    let author = people(&s)[0];
+    let a = dispatch(&mut s, author, "Первый", None);
+    let b = dispatch(&mut s, author, "Второй", None);
+    let article = yes(&mut s, author, write(None, "Выбор автора", &[a]));
+    drop(s);
+    let conn = Connection::open(&db.0).unwrap();
+    conn.execute("UPDATE events SET payload=json_set(payload,'$.record.request.action.citations[0].source.id',?1) WHERE seq=?2",[b.id,article]).unwrap();
+    assert!(Sim::open_saved(&db.0, pack(), brain()).is_err());
+}
+
+#[test]
+fn descendant_of_hidden_record_can_still_be_withdrawn_by_its_author() {
+    let (_db, mut s) = Game::start("revoke_child");
+    let [a, b, ..] = people(&s)[..] else { panic!() };
+    let root = dispatch(&mut s, a, "Справка", None);
+    yes(&mut s, b, Action::Inspect { source: root });
+    let echo = dispatch(&mut s, b, "Пересказ", Some(root));
+    yes(&mut s, a, Action::Withdraw { source: root });
+    assert_eq!(
+        act(&mut s, a, Action::Withdraw { source: echo }).reason,
+        Reason::Unavailable
+    );
+    yes(&mut s, b, Action::Withdraw { source: echo });
+    assert_eq!(
+        act(&mut s, b, Action::Withdraw { source: echo }).reason,
+        Reason::Unavailable
+    );
+}

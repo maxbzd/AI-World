@@ -100,6 +100,9 @@ pub struct Request {
 #[serde(deny_unknown_fields)]
 pub struct Record {
     payload_version: u8,
+    /// Detect accidental record substitution even when the other link is
+    /// valid and readable. This is an integrity check, not authentication.
+    fingerprint: u64,
     request: Request,
 }
 

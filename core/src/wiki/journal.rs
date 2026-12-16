@@ -52,6 +52,10 @@ impl Outcome {
 }
 
 impl Request {
+    fn fingerprint(&self) -> u64 {
+        crate::rng::fnv1a(&serde_json::to_vec(self).expect("wiki request serializes"))
+    }
+
     fn validate(&self, w: &World, at: SimTime) -> Result<(), Reason> {
         use Reason::*;
         let index = &w.wiki;
@@ -67,7 +71,8 @@ impl Request {
         if index.seen.contains_key(&self.request_id) {
             return Err(Conflict);
         }
-        if index.seen.len() >= LIMIT || self.expected_revision >= MAX_ID {
+        let retracting = matches!(self.action, Action::Close { .. } | Action::Withdraw { .. });
+        if (index.seen.len() >= LIMIT && !retracting) || self.expected_revision >= MAX_ID {
             return Err(Full);
         }
         let q = Lookup {
@@ -195,8 +200,11 @@ impl Request {
                 }
             }
             Action::Withdraw { source } => {
-                if source.kind != Kind::Dispatch
-                    || q.resolve(*source).is_none_or(|s| s.author != self.actor)
+                if *source != Source::local(Kind::Dispatch, source.id)
+                    || index
+                        .dispatches
+                        .get(&source.id)
+                        .is_none_or(|d| d.author != self.actor || d.withdrawn)
                 {
                     return Err(Unavailable);
                 }
@@ -210,6 +218,7 @@ impl Record {
     pub(crate) fn check(&self, w: &World, seq: i64, at: SimTime) -> EngineResult<()> {
         ensure!(
             self.payload_version == 1
+                && self.fingerprint == self.request.fingerprint()
                 && seq == w.journal_revision + 1
                 && self.request.validate(w, at).is_ok(),
             "Некорректная запись энциклопедии №{seq}"
@@ -374,7 +383,7 @@ impl Sim {
                 tx.query_row("SELECT payload FROM events WHERE seq=?1", [seq], |r| {
                     r.get(0)
                 })?;
-            if !matches!(serde_json::from_str::<Event>(&data)?,Event::Wiki{record} if record.request == r)
+            if !matches!(serde_json::from_str::<Event>(&data)?,Event::Wiki{record} if record.payload_version == 1 && record.fingerprint == r.fingerprint() && record.request == r)
             {
                 return reject(Reason::Conflict);
             }
@@ -386,6 +395,7 @@ impl Sim {
         let event = Event::Wiki {
             record: Box::new(Record {
                 payload_version: 1,
+                fingerprint: r.fingerprint(),
                 request: r,
             }),
         };

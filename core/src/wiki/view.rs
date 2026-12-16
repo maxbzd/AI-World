@@ -83,7 +83,7 @@ impl Lookup<'_> {
             .collect();
         let mut snapshot = json!({
             "world_id":self.world_id, "revision":self.w.journal_revision,
-            "now_minute":self.at.0, "service_key":"wikipedia", "actor":actor,
+            "now_minute":self.at.0, "date":self.at.date_string(), "service_key":"wikipedia", "actor":actor,
             "people":people, "pages":pages,"page":page,"dispatches":dispatches,"posts":posts,
             "source":source.and_then(|s| self.resolve(s)),
         });

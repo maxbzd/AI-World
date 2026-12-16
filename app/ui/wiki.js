@@ -94,6 +94,13 @@ async function load(message='') {
     const data=await api({op:'view', ...mode(), article:page, source, before});
     if (ticket !== epoch) return;
     if (data.world_id !== world || data.actor !== actor) throw Error('scope');
+    // A page may have been closed in another window while its reply
+    // was in flight. Never paint that reply, even for one poll interval.
+    const state=await api({op:'check',world_id:world});
+    if (ticket !== epoch) return;
+    if (state.world_id!==world || state.revision!==data.revision || state.now_minute!==data.now_minute) {
+      return failure('Записи устарели. Обновите страницу.');
+    }
     view=data;
     busy=false;
     notice.textContent=message;
@@ -399,7 +406,7 @@ function article(sheet) {
   }
 }
 function render() {
-  $('clock').textContent='Минута '+view.now_minute+' · Журнал №'+view.revision;
+  $('clock').textContent=view.date+' · мин. '+view.now_minute+' · Журнал №'+view.revision;
   perspective();
   const sheet=node('section',null,'sheet');
   panes.append(sidebar(),sheet);
