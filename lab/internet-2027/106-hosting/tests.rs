@@ -405,8 +405,14 @@ fn two_buyers_only_one_unit_and_new_revision_required() -> Result<()> {
         send(&mut s, A, None, Action::Demand { requests: 7 })?.served,
         7
     );
-    let other = ask(&s, A, Some(3), Action::StartOrder);
+    // Distinguish an accidental request-key collision from a genuine race.
+    let collision = ask(&s, A, Some(3), Action::StartOrder);
+    let other = Request {
+        request_id: "buyer-3-race".into(),
+        ..collision.clone()
+    };
     let id = start(&mut s);
+    assert_eq!(perform(&mut s, collision)?.reason, Reason::Conflict);
     assert_eq!(perform(&mut s, other)?.reason, Reason::Stale);
     assert_eq!(
         send(&mut s, A, Some(3), Action::StartOrder)?.reason,
@@ -418,5 +424,93 @@ fn two_buyers_only_one_unit_and_new_revision_required() -> Result<()> {
     );
     s.run_until(SimTime(10))?;
     assert!(send(&mut s, A, Some(3), Action::StartOrder)?.accepted);
+    Ok(())
+}
+
+#[test]
+fn unreseeded_fork_inherits_history_but_not_authority() -> Result<()> {
+    let temp = Scratch::new();
+    let mut s = create(&temp.file(), 106405)?;
+    let r = ask(&s, A, Some(OWNER), BASIC);
+    let branch = temp.0.join("copy.db");
+    s.fork(&branch, None)?;
+    let mut copy = reopen(&branch)?;
+    let gate = Grant {
+        world_id: "copy106",
+        ..auth(&copy, A, Some(OWNER))
+    };
+    assert_eq!(s.world.digest(), copy.world.digest());
+    assert_eq!(
+        copy.host_site(Access::Authorized(gate), r.clone())?.reason,
+        Reason::Unavailable
+    );
+    let before = s.world.digest();
+    let local = Request {
+        world_id: "copy106".into(),
+        ..r.clone()
+    };
+    assert_eq!(
+        copy.host_site(Access::Authorized(gate), local.clone())?
+            .amount_minor,
+        1200
+    );
+    assert_eq!(s.world.digest(), before);
+    assert_eq!(perform(&mut s, r)?.amount_minor, 1200);
+    let mut copy = checked_restart(copy, &branch)?;
+    let gate = Grant {
+        revision: copy.world.journal_revision,
+        ..gate
+    };
+    assert_eq!(
+        copy.host_site(Access::Authorized(gate), local)?.reason,
+        Reason::Replayed
+    );
+    assert_eq!(
+        copy.world.residents[&OWNER].cash_minor,
+        s.world.residents[&OWNER].cash_minor
+    );
+    Ok(())
+}
+
+#[test]
+fn aggregate_batches_match_a_per_unit_oracle_at_irregular_intervals() -> Result<()> {
+    for tariff in [Tariff::Start, Tariff::Plus] {
+        let mut s = memory();
+        assert!(
+            send(
+                &mut s,
+                A,
+                Some(OWNER),
+                Action::Rent {
+                    tariff,
+                    quoted_minor: tariff.price_minor()
+                }
+            )?
+            .accepted
+        );
+        let mut accepted = Vec::<i64>::new();
+        let mut random = aiworld_core::rng::Rng::keyed(106401, &[88]);
+        for i in 0..180 {
+            let now = s.world.now.plus_minutes(random.range(0, 4));
+            s.run_until(now)?;
+            accepted.retain(|&at| now.0 - at < 10);
+            let n = random.range(1, 11) as u32;
+            let granted = n.min(tariff.capacity() - accepted.len() as u32);
+            let mut request = ask(&s, A, None, Action::Demand { requests: n });
+            request.request_id = format!("burst:{i}");
+            let x = s.host_site(Access::Authorized(auth(&s, A, None)), request)?;
+            assert_eq!((x.served, x.accepted), (granted, granted != 0));
+            accepted.extend(std::iter::repeat_n(now.0, granted as usize));
+            let live = view(&s, A, OWNER, None)?;
+            assert_eq!(
+                live.owner_panel.unwrap().served_in_window,
+                accepted.len() as u32
+            );
+            assert_eq!(
+                live.availability == Availability::Online,
+                accepted.len() < tariff.capacity() as usize
+            );
+        }
+    }
     Ok(())
 }
