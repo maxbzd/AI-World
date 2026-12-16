@@ -74,7 +74,24 @@ pub fn check() -> Result<()> {
         route: "/start".into(),
         content: content.clone(),
     };
-    let bad = request(&s, w, reader, None, create.clone());
+    // чужие контакты должны быть отклонены ещё до проверки контроля сайта
+    let wrong_contacts = request(&s, w, reader, None, create.clone());
+    ensure!(
+        s.builder_command(access(w, Some(reader)), wrong_contacts)?
+            .reason
+            == Reason::Invalid
+    );
+    let bad = request(
+        &s,
+        w,
+        reader,
+        None,
+        Action::Create {
+            site_id: Some(site.id),
+            route: "/start".into(),
+            content: initial(reader).remove(0),
+        },
+    );
     ensure!(s.builder_command(access(w, Some(reader)), bad)?.reason == Reason::Unavailable);
     let id = perform(&mut s, w, owner, None, create)?;
     let addr = "circle.sim/start";
