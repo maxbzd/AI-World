@@ -49,9 +49,16 @@ class Local:
         self.api('/app/api/world/close', {})
         db = self.db(wid)
         with contextlib.closing(sqlite3.connect(f'file:{db}?mode=ro', uri=True)) as c:
+            # A world-close reply may precede the SQLite WAL checkpoint.
+            # Count pages in the same read snapshot as the compared rows.
+            # The main-file sample is diagnostic only, NOT total storage.
+            c.execute("BEGIN")
+            page_size = c.execute("PRAGMA page_size").fetchone()[0]
+            pages = c.execute("PRAGMA page_count").fetchone()[0]
             rows = c.execute("select t,kind,subject,payload from events where kind <> 'library' order by seq").fetchall()
             return dict(events=len(rows), sha256=hashlib.sha256(json.dumps(rows).encode()).hexdigest(),
-                        ms=ms, peak_kib=rss, db_bytes=db.stat().st_size)
+                        ms=ms, peak_kib=rss, db_bytes=db.stat().st_size,
+                        sqlite_pages_bytes=page_size*pages)
 
 
 @contextlib.contextmanager
