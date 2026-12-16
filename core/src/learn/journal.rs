@@ -11,6 +11,8 @@ use std::{
 pub struct Card {
     pub course: Course,
     pub progress: Progress,
+    pub modules: u8,
+    pub next_lesson: Option<String>,
     pub next_exercise: Option<String>,
     pub quoted_minor: i64,
     pub open: bool,
@@ -201,7 +203,12 @@ impl FileOwner {
                     } else {
                         0
                     };
+                    let next_lesson = next_exercise
+                        .as_ref()
+                        .map(|_| course.lesson(progress.passed + 1));
                     Some(Card {
+                        modules: MODULES,
+                        next_lesson,
                         course,
                         progress,
                         next_exercise,

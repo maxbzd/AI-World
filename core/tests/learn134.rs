@@ -106,6 +106,12 @@ fn heading_is_not_study_and_off_is_closed() {
     assert_eq!(d.cards[0].course.service_key, "khan_academy");
     assert_eq!(d.cards[1].course.service_key, "coursera");
     assert_ne!(d.cards[0].course.platform, d.cards[1].course.platform);
+    assert_eq!(d.cards[0].modules, 2);
+    assert_eq!(d.cards[0].next_exercise, d.cards[1].next_exercise);
+    assert_ne!(d.cards[0].next_lesson, d.cards[1].next_lesson);
+    for c in &d.cards {
+        assert!(!c.next_lesson.as_ref().unwrap().contains("Свободно: 25"));
+    }
     assert_eq!(o.desk().unwrap().revision, d.revision);
     assert_eq!(f.open().world.digest(), before);
 }
@@ -378,6 +384,7 @@ fn no_leak_of_an_unpublished_assignment_after_first_pass() {
     let d = o.desk().unwrap();
     let item = d.cards.iter().find(|x| x.course.id == c).unwrap();
     assert!(!item.open && item.next_exercise.is_none() && item.course.teacher.is_none());
+    assert!(item.next_lesson.is_none());
     assert_eq!(item.progress.paid_minor, 345);
     assert!(
         serde_json::to_value(item).unwrap()["course"]
@@ -389,4 +396,73 @@ fn no_leak_of_an_unpublished_assignment_after_first_pass() {
             .unwrap()
             .contains("Лекция в студии")
     );
+}
+
+#[test]
+fn one_kopeck_short_leaves_time_and_funds_for_a_free_alternative() {
+    use aiworld_core::model::GodOp;
+    let f = Fixture::new("short");
+    let c = f.publish();
+    f.open()
+        .god(
+            vec![f.pupil],
+            vec![GodOp::SetCash { uah: 3.44 }],
+            "Контрольный кошелёк",
+        )
+        .unwrap();
+    let o = f.owner(f.pupil);
+    let before = f.open().world.digest();
+    let denied = o
+        .submit(request(&o, "debit", submit(c, 1, "Свободно: 30", 345)))
+        .unwrap();
+    assert_eq!(denied.reason, "InsufficientFunds");
+    assert_eq!((denied.amount_minor, denied.cost_minutes), (0, 0));
+    assert_eq!(before, f.open().world.digest());
+    let free = o.submit(request(&o, "free", first())).unwrap();
+    assert_eq!(
+        (free.accepted, free.amount_minor, free.cost_minutes),
+        (true, 0, 30)
+    );
+    assert_eq!(f.open().world.residents[&f.pupil].cash_minor, 344);
+}
+
+#[test]
+fn simultaneous_paid_commands_cannot_charge_twice() {
+    use std::sync::{Arc, Barrier};
+    let f = Fixture::new("race");
+    let c = f.publish();
+    let o = f.owner(f.pupil);
+    let before = f.open().world.residents[&f.pupil].cash_minor;
+    let q = request(&o, "payment", submit(c, 1, "Свободно: 30", 345));
+    let gate = Arc::new(Barrier::new(2));
+    let workers: Vec<_> = (0..2)
+        .map(|_| {
+            let q = q.clone();
+            let gate = gate.clone();
+            let handle = f.owner(f.pupil);
+            std::thread::spawn(move || {
+                gate.wait();
+                handle.submit(q)
+            })
+        })
+        .collect();
+    let mut paid = 0;
+    for worker in workers {
+        match worker.join().unwrap() {
+            Ok(r) => {
+                assert!(r.accepted);
+                paid += r.amount_minor;
+            }
+            // WAL can reject a competing reader promoted to a writer.
+            Err(e) => assert!(e.to_string().contains("locked"), "{e:?}"),
+        }
+    }
+    assert_eq!(paid, 345);
+    let retried = o.submit(q).unwrap();
+    assert_eq!(
+        (retried.reason.as_str(), retried.amount_minor),
+        ("Replayed", 0)
+    );
+    assert_eq!(f.open().world.residents[&f.pupil].cash_minor, before - 345);
+    assert_eq!(o.desk().unwrap().cards.last().unwrap().progress.attempts, 1);
 }

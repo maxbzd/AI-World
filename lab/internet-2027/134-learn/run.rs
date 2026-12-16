@@ -33,7 +33,7 @@ fn stats(s: &Sim, id: u32) -> Value {
     json!({"now":w.now.0,"cash_minor":r.cash_minor,"writing":life::effective(w,r,"writing",w.now),
         "frozen_after_30d":life::effective(w,r,"writing",w.now.plus_days(30)),
         "last_practice":skill.map(|x|x.practice),"last_attempts":skill.map(|x|x.attempts),
-        "mood":r.body.mood,"alive":r.alive,"weekly_contacts":r.life.messages_sent,
+        "mood":r.body.mood,"alive":r.alive,"messages_sent":r.life.messages_sent,
         "meetings":w.paths.get(&id).map(|p|p.ties.values().map(|b|b.meetings).sum::<u32>()).unwrap_or(0),
         "partner":r.partner,"posts":r.life.posts})
 }

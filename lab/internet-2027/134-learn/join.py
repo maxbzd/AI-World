@@ -41,6 +41,9 @@ def insert(file,marker,replacement):
 for file in ['store','studio','judge','sim']:
     (src/(file+'.rs')).write_bytes(at(A,'core/src/'+file+'.rs'))
 insert('store','if (kind == "attention" || matches!(event, Event::Attention { .. }))','if (kind == "attention" || kind == "learn_v1" || matches!(event, Event::Attention { .. } | Event::LearnV1 { .. }))')
+insert('sim','        let mut clock = t;', '        let mut clock = self.world.school.after_lesson(id, t);')
+insert('sim','        if t < self.world.now && self.world.attention.last_slot(id, self.world.now).is_some() {','''        if let Some(blocked) = self.world.school.conflict(id, t) { return Ok(vec![blocked]); }
+        if t < self.world.now && self.world.attention.last_slot(id, self.world.now).is_some() {''')
 libstore=at(B,'core/src/store.rs').decode()
 section=libstore[libstore.index("    pub(crate) fn library_connection"):libstore.index("    pub fn begin(")]
 insert('store','    pub fn begin(',section+'    pub fn begin(')
