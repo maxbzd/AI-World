@@ -1,0 +1,65 @@
+group	seed	topic	idea	field	attempts	cost	published	registered	replication	status	workshop	setup
+main	69101	ремонт	7	repair	5	62020	57	59	61:3:supports;62:4:supports	confirmed	65	78943
+main	69101	ремонт	8	mechanics	6	74028	58	60	63:5:contradicts;64:6:contradicts	refuted	66	70046
+main	69102	акустика	7	music	3	38008	50	52	54:3:contradicts;55:4:contradicts	refuted	58	78950
+main	69102	акустика	8	engineering	3	38008	51	53	56:5:inconclusive;57:6:supports	unverified	59	69906
+main	69103	транспорт	7	transport	7	86037	60	62	64:3:supports;65:4:contradicts	disputed	68	79002
+main	69103	транспорт	8	logistics	6	74028	61	63	66:5:contradicts;67:6:supports	disputed	69	70056
+main	69104	ремонт	7	repair	3	38008	53	55	57:3:supports;58:4:supports	confirmed	61	78946
+main	69104	ремонт	8	mechanics	5	62020	54	56	59:5:supports;60:6:supports	confirmed	62	69864
+main	69105	акустика	7	music	5	62020	57	59	61:3:supports;62:4:contradicts	disputed	65	78947
+main	69105	акустика	8	engineering	6	74028	58	60	63:5:contradicts;64:6:contradicts	refuted	66	69812
+main	69106	транспорт	7	transport	3	38008	56	58	60:3:contradicts;61:4:supports	disputed	64	78942
+main	69106	транспорт	8	logistics	7	86037	57	59	62:5:contradicts;63:6:contradicts	refuted	65	70032
+main	69107	ремонт	7	repair	4	50013	51	53	55:3:supports;56:4:supports	confirmed	59	78944
+main	69107	ремонт	8	mechanics	3	38008	52	54	57:5:contradicts;58:6:contradicts	refuted	60	69882
+main	69108	акустика	7	music	5	62020	53	55	57:3:supports;58:4:inconclusive	unverified	61	79008
+main	69108	акустика	8	engineering	3	38008	54	56	59:5:supports;60:6:inconclusive	unverified	62	69835
+main	69109	транспорт	7	transport	5	62020	59	61	63:3:supports;64:4:supports	confirmed	67	78976
+main	69109	транспорт	8	logistics	7	86037	60	62	65:5:supports;66:6:supports	confirmed	68	70111
+main	69110	ремонт	7	repair	5	62020	61	63	65:3:inconclusive;66:4:supports	unverified	69	78910
+main	69110	ремонт	8	mechanics	8	98048	62	64	67:5:supports;68:6:supports	confirmed	70	70069
+main	69111	акустика	7	music	8	98048	66	68	70:3:contradicts;71:4:inconclusive	disputed	74	79062
+main	69111	акустика	8	engineering	8	98048	67	69	72:5:contradicts;73:6:contradicts	refuted	75	70201
+main	69112	транспорт	7	transport	4	50013	54	56	58:3:contradicts;59:4:contradicts	refuted	62	78887
+main	69112	транспорт	8	logistics	5	62020	55	57	60:5:inconclusive;61:6:contradicts	disputed	63	69997
+main	69113	ремонт	7	repair	4	50013	51	53	55:3:supports;56:4:supports	confirmed	59	78901
+main	69113	ремонт	8	mechanics	3	38008	52	54	57:5:supports;58:6:contradicts	disputed	60	69880
+main	69114	акустика	7	music	8	98048	58	60	62:3:supports;63:4:supports	confirmed	66	78953
+main	69114	акустика	8	engineering	3	38008	59	61	64:5:contradicts;65:6:contradicts	refuted	67	69894
+main	69115	транспорт	7	transport	3	38008	56	58	60:3:inconclusive;61:4:contradicts	disputed	64	78893
+main	69115	транспорт	8	logistics	7	86037	57	59	62:5:supports;63:6:supports	confirmed	65	69948
+main	69116	ремонт	7	repair	3	38008	56	58	60:3:contradicts;61:4:supports	disputed	64	78889
+main	69116	ремонт	8	mechanics	7	86037	57	59	62:5:supports;63:6:contradicts	disputed	65	69959
+main	69117	акустика	7	music	5	62020	61	63	65:3:contradicts;66:4:contradicts	refuted	69	78920
+main	69117	акустика	8	engineering	8	98048	62	64	67:5:contradicts;68:6:contradicts	refuted	70	70003
+main	69118	транспорт	7	transport	6	74028	57	59	61:3:supports;62:4:supports	confirmed	65	78968
+main	69118	транспорт	8	logistics	5	62020	58	60	63:5:contradicts;64:6:inconclusive	disputed	66	69848
+main	69119	ремонт	7	repair	8	98048	58	60	62:3:contradicts;63:4:supports	disputed	66	78978
+main	69119	ремонт	8	mechanics	3	38008	59	61	64:5:supports;65:6:supports	confirmed	67	69857
+main	69120	акустика	7	music	3	38008	53	55	57:3:contradicts;58:4:inconclusive	disputed	61	78911
+main	69120	акустика	8	engineering	5	62020	54	56	59:5:contradicts;60:6:contradicts	refuted	62	70121
+main	69121	транспорт	7	transport	5	62020	53	55	57:3:inconclusive;58:4:supports	unverified	61	78901
+main	69121	транспорт	8	logistics	3	38008	54	56	59:5:supports;60:6:contradicts	disputed	62	69834
+main	69122	ремонт	7	repair	3	38008	58	60	62:3:contradicts;63:4:contradicts	refuted	66	78907
+main	69122	ремонт	8	mechanics	8	98048	59	61	64:5:supports;65:6:supports	confirmed	67	69896
+main	69123	акустика	7	music	8	98048	61	63	65:3:supports;66:4:contradicts	disputed	69	79039
+main	69123	акустика	8	engineering	5	62020	62	64	67:5:supports;68:6:contradicts	disputed	70	69949
+main	69124	транспорт	7	transport	5	62020	57	59	61:3:supports;62:4:inconclusive	unverified	65	78953
+main	69124	транспорт	8	logistics	6	74028	58	60	63:5:supports;64:6:supports	confirmed	66	69990
+unseen	69201	музыка	7	singing	5	62020	59	61	63:3:contradicts;64:4:inconclusive	disputed	67	78914
+unseen	69201	музыка	8	music	7	86037	60	62	65:5:supports;66:6:supports	confirmed	68	69924
+unseen	69202	доступная среда	7	navigation	6	74028	62	64	66:3:supports;67:4:supports	confirmed	70	78940
+unseen	69202	доступная среда	8	architecture	8	98048	63	65	68:5:contradicts;69:6:contradicts	refuted	71	70264
+unseen	69203	музыка	7	singing	5	62020	53	55	57:3:contradicts;58:4:supports	disputed	61	78979
+unseen	69203	музыка	8	music	3	38008	54	56	59:5:inconclusive;60:6:supports	unverified	62	69785
+unseen	69204	доступная среда	7	navigation	6	74028	57	59	61:3:contradicts;62:4:supports	disputed	65	78941
+unseen	69204	доступная среда	8	architecture	5	62020	58	60	63:5:supports;64:6:supports	confirmed	66	70036
+unseen	69205	музыка	7	singing	3	38008	54	56	58:3:supports;59:4:supports	confirmed	62	78890
+unseen	69205	музыка	8	music	6	74028	55	57	60:5:supports;61:6:supports	confirmed	63	69960
+unseen	69206	доступная среда	7	navigation	6	74028	62	64	66:3:contradicts;67:4:inconclusive	disputed	70	78947
+unseen	69206	доступная среда	8	architecture	8	98048	63	65	68:5:contradicts;69:6:supports	disputed	71	70166
+unseen	69207	музыка	7	singing	5	62020	56	58	60:3:supports;61:4:supports	confirmed	64	78940
+unseen	69207	музыка	8	music	5	62020	57	59	62:5:supports;63:6:inconclusive	unverified	65	69983
+unseen	69208	доступная среда	7	navigation	3	38008	50	52	54:3:contradicts;55:4:supports	disputed	58	78886
+unseen	69208	доступная среда	8	architecture	3	38008	51	53	56:5:inconclusive;57:6:supports	unverified	59	69869
