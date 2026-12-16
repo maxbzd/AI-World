@@ -409,6 +409,7 @@ fn authority_order_ambiguity_and_future() -> Result<()> {
         seq: s.world.journal_revision,
         action: 0,
     };
+    send(&mut s, 3, publish(future, 5), Reason::Unavailable)?;
     send(&mut s, 2, publish(future, 5), Reason::Invalid)?;
     let id = send(&mut s, 2, publish(p, 4), Reason::Applied)?;
     assert!(
@@ -564,5 +565,74 @@ fn old_world_and_terminal_fixture() -> Result<()> {
         assert!(!Path::new(&path).exists());
         std::fs::copy(d.db(), path)?;
     }
+    Ok(())
+}
+
+#[test]
+fn visible_cards_are_bounded_not_the_aggregate() -> Result<()> {
+    let (d, mut s) = setup()?;
+    let first = buy(&mut s, 4, 1)?;
+    send(&mut s, 4, publish(first, 5), Reason::Applied)?;
+    for _ in 0..21 {
+        let p = buy(&mut s, 2, 1)?;
+        send(&mut s, 2, publish(p, 2), Reason::Applied)?;
+    }
+    let start = Instant::now();
+    let summary = score(&s, 1)?;
+    let elapsed = start.elapsed().as_micros();
+    assert_eq!(
+        (
+            summary.observations,
+            summary.cards.len(),
+            summary.score.buyers
+        ),
+        (22, 20, 2)
+    );
+    assert_eq!(summary.score.mean_stars, Some(3.5));
+    assert_eq!(summary.cards.iter().filter(|c| c.counted).count(), 1);
+    assert_eq!(score(&open(&d.db())?, 1)?, summary);
+    println!(
+        "BOUND {}",
+        json!({"seed":seed(),"summary_us":elapsed,"visible":summary.cards.len(),
+        "observations":summary.observations,"buyers":summary.score.buyers})
+    );
+    Ok(())
+}
+
+#[test]
+fn duplicate_writer_from_different_save_never_credits_a_matching_seq() -> Result<()> {
+    let (dir, mut s) = setup()?;
+    let p = buy(&mut s, 2, 1)?;
+    let c = cmd(&s, 2, publish(p, 5));
+    let copy = dir.0.join("copy.db");
+    s.fork(&copy, None)?;
+    let mut other = open(&copy)?;
+    let scope = Access::God {
+        world_id: "copy.144",
+        actor: 2,
+    };
+    let before = other.world.digest();
+    assert_eq!(
+        other.review_command(scope, None, c.clone())?.reason,
+        Reason::Unavailable
+    );
+    assert_eq!(before, other.world.digest());
+    assert_eq!(
+        s.review_command(as_actor(2), None, c)?.reason,
+        Reason::Applied
+    );
+    let mut opinion = cmd(&other, 2, publish(p, 1));
+    opinion.world_id = "copy.144".into();
+    assert!(other.review_command(scope, None, opinion)?.accepted);
+    assert_eq!(
+        other
+            .review_summary(scope, None, 1, None)?
+            .unwrap()
+            .score
+            .mean_stars,
+        Some(1.)
+    );
+    assert!(other.review_summary(viewer(), None, 1, None)?.is_none());
+    assert_eq!(score(&s, 1)?.score.mean_stars, Some(5.));
     Ok(())
 }

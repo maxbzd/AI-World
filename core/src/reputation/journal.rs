@@ -512,6 +512,11 @@ impl Sim {
                 let Some((proof, _)) = self.proof_for(world, purchase, orders)? else {
                     return reject(Reason::Unavailable);
                 };
+                // A foreign receipt and an unknown one must look the same,
+                // including purchases whose action time is still ahead.
+                if proof.buyer != who {
+                    return reject(Reason::Unavailable);
+                }
                 proof
             }
             other => {
