@@ -3,6 +3,7 @@
 pub mod adapter;
 mod events_db;
 mod overview;
+mod templates;
 
 use adapter::{Paths, RunError, RunSpec};
 use axum::{
@@ -112,6 +113,7 @@ impl AppState {
         self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
         let mut world = rx.await.map_err(|_| internal("simulation thread is gone"))?;
         if let Some(id) = &self.world_id { world["world_id"] = json!(id); }
+        if self.world_id.is_some() && templates::enabled() { world["templates"] = json!(true); }
         Ok(world)
     }
 
@@ -557,6 +559,7 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .route("/api/run", post(api_run))
         .route("/api/rankings", get(api_rankings))
         .route("/api/stats", get(api_stats))
+        .route("/api/templates", post(templates::preview).layer(DefaultBodyLimit::max(1024)))
         .route("/api/resident/{id}", get(api_resident))
         .route("/api/resident/{id}/turn", post(api_turn))
         .route("/api/resident/{id}/study-model", post(api_study_model))
