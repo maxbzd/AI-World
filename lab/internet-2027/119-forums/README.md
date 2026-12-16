@@ -89,9 +89,13 @@ git worktree add --detach "$T/stock" 5f3e190d7498f94ad6a0635a7e2181822f46b224
 (cd "$T/stock" && cargo build --locked -p aiworld-core --bin aiworld --target-dir "$T/stock-build")
 python3 "$L/verify.py" "$T/stock-build/debug/aiworld" "$B" "$T/pilot" > "$T/pilot.jsonl"
 python3 "$L/verify.py" "$T/stock-build/debug/aiworld" "$B" "$T/holdout" --holdout > "$T/holdout.jsonl"
+python3 "$L/audit.py" "$T/pilot" "$T/pilot.jsonl" > "$T/pilot-audit.jsonl"
+python3 "$L/audit.py" "$T/holdout" "$T/holdout.jsonl" --holdout > "$T/holdout-audit.jsonl"
 git fetch --no-tags origin ad62ae960c34c20e607cafd3993a06da5a374e14 cecf59ed282840a0f1580a3e5c0981c8fc394854
 CARGO_TARGET_DIR="$T/joint-build" sh "$L/join.sh" "$T/joint"
 ```
+
+Прежде чем сравнивать размер БД, используйте logical_bytes из audit.py: при активном WAL размер основного файла в verify.py отражает только часть страниц. Добавьте `PYTHONDONTWRITEBYTECODE=1` для полностью чистой копии.
 
 В совместной копии компилируются настоящие Index №83 и Policy №96.
 Только для этих тестов назначен синтетический Gate вместо аккаунтов
