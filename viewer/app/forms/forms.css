@@ -1,0 +1,38 @@
+:root{font:16px/1.48 "Segoe UI",Arial,sans-serif;color:#faf4e9;background:#11101f;--edge:#464057;--ink:#c8c4d8;--gold:#f5c891}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1120px;padding:24px clamp(14px,4vw,38px) 54px}
+header{background:linear-gradient(90deg,#1a172afb,#19112655),url('/plates/city-kyiv.jpg') center/cover;
+  border:1px solid #5c4a53;border-radius:24px;padding:24px clamp(18px,4vw,40px);isolation:isolate}
+h1,h2,h3,p{margin:0 0 .55em;overflow-wrap:anywhere}
+h1{margin:42px 0 4px;font:500 clamp(30px,4.4vw,48px)/1.12 Georgia,serif}
+h2{font:500 26px/1.25 Georgia,serif}
+h3{font-size:20px}
+p{color:var(--ink)}
+small,nav span{color:var(--gold);font-size:13px;letter-spacing:.04em}
+nav,footer,#controls,.buttons{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav,footer,#controls{justify-content:space-between}
+nav span{font-size:11px;letter-spacing:.15em}
+a{color:var(--gold);text-underline-offset:4px}
+#controls{margin:20px 0}
+#controls label{max-width:128px}
+#status{color:#a8e4cd;font-weight:600;margin:12px 0;outline:none}
+#status.bad{color:#ffb0a1}
+main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+main>section{min-width:0}
+article,dialog,form{border:1px solid var(--edge);border-radius:20px;padding:20px;background:#211e33;margin-bottom:16px}
+article>form{border:0;padding:0;margin:14px 0 0}
+article>small{display:block;margin-bottom:8px}
+aside{border-left:2px solid var(--gold);padding-left:12px;margin:12px 0;white-space:pre-line;overflow-wrap:anywhere}
+input,select,button{font:inherit;color:inherit;border-radius:12px;padding:10px 14px;border:1px solid #655976;min-height:44px;
+ max-width:100%;background:#151426}
+select,input{display:block;width:100%}
+label{display:block;margin:8px 0;color:var(--ink);font-size:15px}
+button{cursor:pointer;background:#352c48;font-weight:600}
+.primary{color:#251b29;background:#f4c78f;border-color:#f7d3a6}
+button:hover{border-color:var(--gold);filter:brightness(1.12)}
+button:disabled{opacity:.58;cursor:wait}
+:focus-visible{outline:3px solid #9cd8fc;outline-offset:3px}
+dialog{color:inherit;margin:auto;width:min(460px,94vw)}
+dialog::backdrop{background:#090714c9}
+footer,.buttons{margin-top:16px}
+@media(max-width:810px){main{grid-template-columns:minmax(0,1fr)}body{padding-top:14px}header{padding-top:16px}nav{gap:5px}}
