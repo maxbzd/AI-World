@@ -1,0 +1,51 @@
+{
+  "pilot": {
+    "seeds": [
+      145001,
+      145002,
+      145003,
+      145004
+    ],
+    "cases": 32,
+    "source_events": 336,
+    "history_events": 132,
+    "mutations_rejected": 7,
+    "paid_cases": 12,
+    "refunded_minor": 103208,
+    "quarantined": 4,
+    "unconditional_payout_wrong_amount": 28,
+    "seller_only_wrong_amount": 4,
+    "seller_only_unanswered": 4,
+    "conditional_payout_wrong_amount": 0,
+    "workflow_us_p50": 259280.0,
+    "workflow_us_max": 375589,
+    "rss_kib_max": 34172
+  },
+  "independent": {
+    "seeds": [
+      145501,
+      145502,
+      145503,
+      145504
+    ],
+    "cases": 32,
+    "source_events": 336,
+    "history_events": 132,
+    "mutations_rejected": 7,
+    "paid_cases": 12,
+    "refunded_minor": 103208,
+    "quarantined": 4,
+    "unconditional_payout_wrong_amount": 28,
+    "seller_only_wrong_amount": 4,
+    "seller_only_unanswered": 4,
+    "conditional_payout_wrong_amount": 0,
+    "workflow_us_p50": 267700.0,
+    "workflow_us_max": 603205,
+    "rss_kib_max": 34184
+  },
+  "deterministic_sha256": {
+    "pilot": "e48542fdce803e8a95fb039c71a5a2c994d5f42a524837ed27db39c114f2be1d",
+    "repeat": "e48542fdce803e8a95fb039c71a5a2c994d5f42a524837ed27db39c114f2be1d",
+    "independent": "b9563942d5816d370add54f7d380b1d7a1576b778525036ae17b9e7c8e65a330"
+  }
+}
