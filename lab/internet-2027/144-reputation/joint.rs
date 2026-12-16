@@ -192,3 +192,38 @@ fn conclude144(
     );
     Ok(())
 }
+
+// Negative control for an accidental cross-join inside an adapter: valid seqs,
+// legitimate buyer of *another* sale. The underlying receipt must still win.
+fn misbound(s: &mut Sim, order: i64) -> Result<()> {
+    struct Wrong;
+    impl rep::Orders for Wrong {
+        fn received(&self, w: &World, world_id: &str, n: i64, t: SimTime) -> Option<rep::Delivery> {
+            let mut item = rep::Orders::received(&Inventory, w, world_id, n, t)?;
+            item.buyer = 3;
+            Some(item)
+        }
+    }
+    let world_id = world145();
+    assert!(rep::Orders::received(&Wrong, &s.world, world_id, order, s.world.now).is_some());
+    let rev = s.world.journal_revision;
+    let c = rep::Command {
+        actor: 3,
+        world_id: world_id.into(),
+        request_id: "wrong".into(),
+        expected_revision: rev,
+        expected_minute: s.world.now.0,
+        action: rep::Action::Publish {
+            purchase: rep::Purchase::Order { order_id: order },
+            feedback: rep::Feedback {
+                seller_stars: 5,
+                product_stars: 5,
+                topic: rep::Topic::Service,
+            },
+        },
+    };
+    let response = s.review_command(rep::Access::God { world_id, actor: 3 }, Some(&Wrong), c)?;
+    assert_eq!(response.reason, rep::Reason::Unavailable);
+    assert_eq!(rev, s.world.journal_revision);
+    Ok(())
+}

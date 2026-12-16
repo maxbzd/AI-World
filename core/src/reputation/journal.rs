@@ -207,7 +207,15 @@ fn direct(
     }))
 }
 
-fn order_hash(db: &Connection, proof: Proof) -> Result<Option<u64>> {
+// A typed host controls access; the actual journal must also back the
+// participant, item, transfer and handover. These are the pinned v1 fields,
+// not a match against an address or a human-readable description.
+fn order_hash(db: &Connection, proof: Proof, world: &str) -> Result<Option<u64>> {
+    let Purchase::Order { order_id } = proof.purchase else {
+        return Ok(None);
+    };
+    let mut gross = 0;
+    let mut last = 0;
     let mut hash = 0;
     for (seq, kind) in proof
         .sources()
@@ -224,6 +232,61 @@ fn order_hash(db: &Connection, proof: Proof) -> Result<Option<u64>> {
         {
             return Ok(None);
         }
+        let ev: serde_json::Value = serde_json::from_str(&data)?;
+        let r = &ev["record"];
+        let c = &r["command"];
+        if t < last
+            || ev["type"] != kind
+            || r["payload_version"] != 1
+            || c["actor"] != proof.buyer
+            || c["world_id"] != world
+            || c["expected_revision"] != seq - 1
+            || c["expected_minute"] != t
+        {
+            return Ok(None);
+        }
+        last = t;
+        let valid = match kind {
+            "checkout" => {
+                let q = &c["action"]["quote"];
+                gross = q["total_minor"].as_i64().unwrap_or(0);
+                c["action"]["kind"] == "reserve"
+                    && q["world_id"] == world
+                    && q["buyer"] == proof.buyer
+                    && q["seller"] == proof.seller
+                    && q["owner"] != proof.buyer
+                    && q["currency"] == "UAH"
+                    && (1..=MAX).contains(&gross)
+                    && q["items"].as_array().is_some_and(|a| {
+                        a.len() == 1 && a[0]["product_id"] == proof.product && a[0]["quantity"] == 1
+                    })
+            }
+            "payment" => {
+                let terms = &c["terms"];
+                let basis = &terms["basis_ref"];
+                c["kind"] == "pay"
+                    && r["status"] == "settled"
+                    && r["transaction_id"] == seq
+                    && terms["payer"]["resident"] == proof.buyer
+                    && terms["recipient"]["business"] == proof.seller
+                    && terms["currency"] == "UAH"
+                    && terms["amount_minor"] == gross
+                    && basis["kind"] == "order"
+                    && basis["id"] == order_id
+                    && basis["world_id"] == world
+                    && basis["version"] == 1
+            }
+            "delivery" => {
+                c["order_id"] == order_id
+                    && c["action"] == "receive"
+                    && r["source_refs"][0] == order_id
+                    && r["source_refs"][1] == proof.payment_seq
+            }
+            _ => false,
+        };
+        if !valid {
+            return Ok(None);
+        }
         hash = mix(hash, mix(t as u64, fnv1a(data.as_bytes())));
     }
     Ok(Some(hash))
@@ -232,7 +295,7 @@ fn order_hash(db: &Connection, proof: Proof) -> Result<Option<u64>> {
 impl Proof {
     /// Validate immutable source rows at replay and on reads. Additional
     /// fields such as the current refund are *not* frozen at posting time.
-    pub(super) fn intact(&self, db: &Connection) -> Result<bool> {
+    pub(super) fn intact(&self, db: &Connection, world: &str) -> Result<bool> {
         match self.purchase {
             Purchase::Direct { seq, .. } => Ok(row(db, seq, "action_resolved")?.is_some_and(
                 |(t, who, raw)| {
@@ -241,7 +304,7 @@ impl Proof {
                         && fnv1a(raw.as_bytes()) == self.fingerprint
                 },
             )),
-            Purchase::Order { .. } => Ok(order_hash(db, *self)? == Some(self.fingerprint)),
+            Purchase::Order { .. } => Ok(order_hash(db, *self, world)? == Some(self.fingerprint)),
         }
     }
 }
@@ -249,7 +312,8 @@ impl Proof {
 impl Record {
     pub(crate) fn check_sources(&self, store: &Store) -> Result<()> {
         ensure!(
-            self.proof.intact(store.reputation_db())?,
+            self.proof
+                .intact(store.reputation_db(), &self.command.world_id)?,
             "review source changed"
         );
         Ok(())
@@ -360,15 +424,30 @@ impl Sim {
                 if !proof.valid(w, w.now) {
                     return Ok(None);
                 }
-                let Some(hash) = order_hash(db, proof)? else {
+                let Some(hash) = order_hash(db, proof, world)? else {
                     return Ok(None);
                 };
                 proof.fingerprint = hash;
                 if let Some(f) = o.refund {
-                    let Some((t, subject, _)) = row(db, f.payment_seq, "payment")? else {
+                    let Some((t, subject, raw)) = row(db, f.payment_seq, "payment")? else {
                         return Ok(None);
                     };
-                    if f.payment_seq <= o.received_seq
+                    let ev: serde_json::Value = serde_json::from_str(&raw)?;
+                    let rec = &ev["record"];
+                    let command = &rec["command"];
+                    let status = if f.full {
+                        "refunded"
+                    } else {
+                        "partially_refunded"
+                    };
+                    if ev["type"] != "payment"
+                        || rec["payload_version"] != 1
+                        || command["world_id"] != world
+                        || command["kind"]["refund"]["transaction_id"] != proof.payment_seq
+                        || rec["transaction_id"] != proof.payment_seq
+                        || rec["status"] != status
+                        || command["terms"]["basis_ref"]["id"] != order_id
+                        || f.payment_seq <= o.received_seq
                         || f.payment_seq > w.journal_revision
                         || subject.is_some()
                         || t < o.received_minute
@@ -439,7 +518,7 @@ impl Sim {
                 let Some(e) = book.entry(other) else {
                     return reject(Reason::Unavailable);
                 };
-                ensure!(e.proof.intact(&tx)?, "review source changed");
+                ensure!(e.proof.intact(&tx, world)?, "review source changed");
                 // Withdrawal remains possible even if a shop closes or its host is offline.
                 if !matches!(other, Action::Withdraw { .. })
                     && matches!(e.proof.purchase, Purchase::Order { .. })

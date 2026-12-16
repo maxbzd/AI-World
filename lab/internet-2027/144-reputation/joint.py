@@ -83,6 +83,7 @@ def prepare(dst):
          "    post144(&mut s, order, 2, rep::Reason::Unavailable)?; // paid, not received"),
         ("    let mut wait = 0;", """
     post144(&mut s, order, 3, rep::Reason::Unavailable)?;
+    if !cancelled { misbound(&mut s,order)?; }
     let review144=post144(&mut s, order, 2, if cancelled {rep::Reason::Unavailable} else {rep::Reason::Applied})?;
     s=open(&dir.db())?;"""),
         ("    let workflow_us = begin.elapsed().as_micros();",

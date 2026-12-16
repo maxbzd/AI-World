@@ -119,7 +119,7 @@ impl Sim {
             }
             let credit = match p.purchase {
                 Purchase::Direct { .. } => {
-                    ensure!(p.intact(&tx)?, "review source changed");
+                    ensure!(p.intact(&tx, world)?, "review source changed");
                     Credit::NotTracked
                 }
                 Purchase::Order { .. } => {
