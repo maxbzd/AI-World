@@ -295,5 +295,24 @@ fn forged_end_cannot_truncate_a_rule() -> Result<()> {
     Ok(())
 }
 
+#[test]
+fn stale_second_writer_cannot_cancel_twice_or_advance_old_prices() -> Result<()> {
+    let f = Fixture::new()?;
+    let mut first = f.fresh()?;
+    first.start_transit(terms())?;
+    let mut stale = open(&f.world())?;
+    first.cancel_transit()?;
+    let rejected = stale.cancel_transit().is_err();
+    let advanced = stale.run_until(SimTime(1)).is_ok();
+    assert!(
+        rejected && !advanced,
+        "second writer: rejected={rejected}, advanced={advanced}"
+    );
+    let loaded = open(&f.world())?;
+    assert_eq!(loaded.world.now, SimTime(0));
+    assert_eq!(law_log(&loaded)?.len(), 2);
+    Ok(())
+}
+
 #[path = "../../lab/world-v6/75-worlds/series.rs"]
 mod series;

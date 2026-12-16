@@ -147,7 +147,12 @@ def chromium(url, width):
         try:
             page.goto(url + "/menu/#worlds")
             page.locator(".slot").first.wait_for()
-            yield page
+            try:
+                yield page
+            except Exception:
+                print("page:", page.url, "errors:", errors, "external:", external)
+                print(page.locator("body").inner_text()[:800])
+                raise
             assert not errors, errors
             assert not external, external
         finally:
@@ -191,7 +196,8 @@ def launch_ui(app, src, out, terms):
 
 def cancel_ui(app, wid, out):
     # The existing dialog body accepts formatted HTML. A world title must remain plain text.
-    app.api(f"{WORLDS}/{wid}/rename", {"name":"Тихий <em>город</em>"})
+    original = app.item(wid)["name"]
+    app.api(f"{WORLDS}/{wid}/rename", {"name": "Тихий <em>город</em>"})
     with chromium(app.url, 1366) as p:
         row = p.locator('.slot[data-id="' + wid + '"]')
         row.get_by_text("Отменить правило").click()
@@ -199,6 +205,8 @@ def cancel_ui(app, wid, out):
         assert "<em>город</em>" in p.locator("#modal").inner_text()
         p.locator("#dlg-no").click()
         assert app.api("/api/world")["transit"]["stopped"] is None
+        app.api(f"{WORLDS}/{wid}/rename", {"name": original})
+        p.reload()
         row.get_by_text("Отменить правило").click()
         p.locator("#dlg-ok").click()
         row.get_by_text("Отменено", exact=False).first.wait_for()
@@ -303,6 +311,7 @@ def negative(exe, folder):
         assert app.item(damaged)["transit"]["error"]
         detail = app.api(f"{WORLDS}/{damaged}/open", {}, fail=(400,))
         assert "v19" in detail and digest(app.db(damaged)) == expected
+        app.api(f"{MENU}/compare/{child}/{damaged}", fail=(400,))
         assert digest(app.db(src)) == original
         app.quit()
     return {"bad_forks":12, "bad_stops":2, "incompatible_format":19, "closed_cancel_at":0}
@@ -315,12 +324,28 @@ def story(exe, folder, out, seed, rid):
         a = app.api(f"{WORLDS}/{src}/duplicate", {"name": "А · Обычные маршруты"})["id"]
         b = app.api(f"{WORLDS}/{src}/transit", app.fork_request(src))["id"]
         app.api(f"{WORLDS}/{b}/rename", {"name": "Б · Поездки через Киев"})
-        worlds = []
-        for wid in (a,b):
+        worlds, records = [], []
+        common = app.log(src)
+        for wid in (a, b):
             app.open(wid)
             app.api("/api/run", {"days":90})
             w = app.api("/api/world")
-            worlds.append([w["date"],w["digest"]])
+            worlds.append([w["date"], w["digest"]])
+            log = app.log(wid)
+            assert log[:len(common)] == common
+            records.append({
+                "law": changes(log),
+                "journeys": [
+                    {"seq": seq, "minute": t, "intent": json.loads(payload)["intent"],
+                     "primitive": action["primitive"], "minutes": action["minutes"],
+                     "ok": action["ok"], "note": action["note"]}
+                    for seq, t, kind, who, payload in log[len(common):]
+                    if kind == "action_resolved" and who == rid
+                    for action in json.loads(payload)["actions"]
+                    if action["primitive"]["kind"] in ("travel", "relocate")
+                ],
+            })
+        assert not records[0]["law"] and [x[2] for x in records[1]["law"]] == ["start", "expire"]
         assert digest(app.db(src)) == original
         comp = app.api(f"{MENU}/compare/{a}/{b}")
         person = next(r for r in comp["rows"] if r["left"] and r["left"]["id"] == rid)
@@ -336,7 +361,7 @@ def story(exe, folder, out, seed, rid):
             box.locator(".path-sheet").scroll_into_view_if_needed()
             frame(p, out, "two-lives")
         app.quit()
-        return dict(seed=seed, source=original, worlds=worlds, person=person)
+        return dict(seed=seed, source=original, worlds=worlds, person=person, records=records)
 
 
 def main():

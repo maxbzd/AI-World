@@ -491,6 +491,7 @@ impl Sim {
     }
 
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
+        if self.transit().is_some() { self.check_transit_writer()?; }
         while let Some(Reverse(task)) = self.queue.peek().copied() {
             if task.at > until {
                 break;

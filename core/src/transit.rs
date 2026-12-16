@@ -159,6 +159,18 @@ impl Sim {
         Ok(())
     }
 
+    // A second client may hold an earlier projection. Check the durable clock and
+    // law in the SAME SQLite transaction as a stop/start or the next run segment.
+    pub(crate) fn check_transit_writer(&self) -> Result<()> {
+        let saved = self.store.meta_get(KEY)?.map(|v| decode(&v)).transpose()?;
+        ensure!(
+            self.transit() == saved.as_ref()
+                && self.store.meta_get("now")?.and_then(|v| v.parse().ok()) == Some(self.world.now.0),
+            "Ветка изменилась в другом окне. Заново откройте мир."
+        );
+        Ok(())
+    }
+
     // Attach only while constructing a new, unpublished copy (never to the source).
     pub fn start_transit(&mut self, terms: Terms) -> Result<()> {
         ensure!(
@@ -195,6 +207,9 @@ impl Sim {
             self.store.begin()?;
         }
         let result: Result<()> = (|| {
+            if !in_run {
+                self.check_transit_writer()?;
+            }
             self.store.append(at, &Event::TransitV1 { change })?;
             self.store.meta_set(KEY, &serde_json::to_string(&next)?)?;
             if !in_run {
