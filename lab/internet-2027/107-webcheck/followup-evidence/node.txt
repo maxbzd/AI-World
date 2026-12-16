@@ -1,0 +1,38 @@
+✔ stable chronology includes disclosed identity; never redirect (38.011623ms)
+✔ bounded pagination across 128 editions (0.913495ms)
+✔ withdrawn link has no title or alternate (0.214785ms)
+✔ no path from re-published issue to withdrawn predecessors (0.395926ms)
+✔ reject malformed deep links (0.86604ms)
+✔ reject wrong visibility (0.226709ms)
+✔ reject wrong state (0.132609ms)
+✔ reject wrong version (0.09287ms)
+✔ reject wrong world_id (0.266128ms)
+✔ reject wrong site_id (0.181941ms)
+✔ reject wrong page_id (0.152111ms)
+✔ reject wrong published_seq (0.159498ms)
+✔ reject wrong source_seq (0.113696ms)
+✔ reject wrong at_minute (0.111514ms)
+✔ reject wrong author (3.741858ms)
+✔ reject wrong editors (0.180783ms)
+✔ reject wrong title (0.381087ms)
+✔ reject late transition after successful read (0.46291ms)
+✔ unknown or private block fields fail closed (0.362458ms)
+✔ never expose private card metadata (0.225077ms)
+✔ unrelated page/post references do not navigate to a public edition (6.375174ms)
+✔ reject regressions in edition time even with increasing seq (0.393194ms)
+✔ require identical content for repeated latest edition at one revision (0.447959ms)
+✔ ID of a real site is allocated no later than its page (0.206995ms)
+✔ boundary date is derived from the actual R6 epoch (0.66681ms)
+✔ the entire schedule must fit the R6 calendar (0.751271ms)
+✔ enforce the 32 KiB content limit in UTF-8, not characters (9.780485ms)
+✔ a readable public edition and its directory card may omit both identities (0.51467ms)
+✔ do not infer a coeditor from publication or allow unattributed contacts (1.364531ms)
+✔ a redacted contact-only edition does not hide other approved pinned versions (0.483235ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 267.784234
