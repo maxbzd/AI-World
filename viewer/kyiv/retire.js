@@ -9,6 +9,9 @@ export function retire(...scenes) {
       resources.add(value);
   };
   for (const scene of scenes) {
+    // The room's printed backdrop belongs to Scene, not to a mesh.
+    texture(scene?.background);
+    texture(scene?.environment);
     scene?.traverse((node) => {
       if (node.isInstancedMesh) resources.add(node);
       if (node.geometry) resources.add(node.geometry);

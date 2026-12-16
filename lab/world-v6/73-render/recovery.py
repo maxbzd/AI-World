@@ -106,7 +106,7 @@ def visit_building(page, frame, out, result):
 def exercise(args):
     seed, count, days, width = ((73021, 48, 26, 1024) if args.fresh else (59001, 40, 40, 1150))
     args.out.mkdir(parents=True, exist_ok=True)
-    result = dict(seed=seed, count=count, days=days, width=width, errors=[], warnings=[], gl={}, writes=[])
+    result = dict(seed=seed, count=count, days=days, width=width, errors=[], warnings=[], http_errors=[], gl={}, writes=[])
     with desktop(args.exe, seed=seed, count=count, days=days) as (url, call), \
             sync_playwright() as p, browser_for(p) as browser:
         world = call('/api/world')
@@ -123,6 +123,8 @@ def exercise(args):
         page.set_default_timeout(120000)
         page.on('console', lambda m: result['errors'].append(m.text) if m.type == 'error' else None)
         page.on('console', lambda m: result['warnings'].append(m.text) if m.type == 'warning' else None)
+        page.on('response', lambda r: result['http_errors'].append([r.status, urlsplit(r.url).path])
+                if r.status >= 400 else None)
         page.on('pageerror', lambda e: result['errors'].append(str(e)))
         page.goto(url + '/#/world?city=' + city)
         frame = page.wait_for_selector('#wd-frame').content_frame()
@@ -188,7 +190,7 @@ def exercise(args):
             result['heartbeats'] = result['writes'].count(['POST', '/app/api/heartbeat'])
             write(args.out / 'recovery.json', result)
         assert not any('INVALID_' in line for line in result['warnings']), result
-        assert not result['errors'] and len(result['writes']) == result['heartbeats'], result
+        assert not result['http_errors'] and not result['errors'] and len(result['writes']) == result['heartbeats'], result
 
 
 if __name__ == '__main__':

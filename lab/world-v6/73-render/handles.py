@@ -21,6 +21,9 @@ EXERCISE = """async clean => {
   tile.needsUpdate = true;
   const mesh = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({map:tile}), 1);
   scene.add(mesh);
+  const background = new T.DataTexture(new Uint8Array([10, 11, 12, 255]), 1, 1);
+  background.needsUpdate = true;
+  scene.background = background;
   const target = new T.WebGLRenderTarget(1, 1, {depthTexture: new T.DepthTexture(1,1)});
   const result = [];
   const record = where => result.push({where, error:gl.getError(), lost:gl.isContextLost()});
@@ -31,7 +34,7 @@ EXERCISE = """async clean => {
     renderer.render(scene, camera);
   }
   function release() {
-    for (const [name, o] of Object.entries({mesh, geometry:mesh.geometry, tile, material:mesh.material, target})) {
+    for (const [name, o] of Object.entries({mesh, geometry:mesh.geometry, tile, material:mesh.material, target, background})) {
       o.dispose();
       record(name);
     }
