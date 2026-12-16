@@ -1,0 +1,56 @@
+{
+  "A": {
+    "hits30": 0,
+    "hits45": 0,
+    "warnings45": 0,
+    "same_scenes15": 12,
+    "same_actions15": 13,
+    "both_hit_changed15": 0,
+    "repeated_actions30": 19,
+    "repeated_voices30": 15,
+    "repeated_first_sentences30": 20
+  },
+  "B": {
+    "hits30": 25,
+    "hits45": 40,
+    "warnings45": 5,
+    "same_scenes15": 12,
+    "same_actions15": 0,
+    "both_hit_changed15": 15,
+    "repeated_actions30": 5,
+    "repeated_voices30": 0,
+    "repeated_first_sentences30": 11
+  },
+  "R": {
+    "hits30": 25,
+    "hits45": 40,
+    "warnings45": 5,
+    "same_scenes15": 15,
+    "same_actions15": 0,
+    "both_hit_changed15": 15,
+    "repeated_actions30": 4,
+    "repeated_voices30": 1,
+    "repeated_first_sentences30": 10
+  },
+  "live": {
+    "calls": 90,
+    "latency_ms": {
+      "p50": 13323,
+      "p95": 19446
+    },
+    "child_peak_mib": 583
+  },
+  "studio": {
+    "replay": {
+      "A": 45,
+      "B": 45,
+      "R": 45
+    },
+    "live_rules": 45,
+    "rules_api_ms": {
+      "p50": 357.4,
+      "p95": 1238.0
+    },
+    "app_peak_mib": 57
+  }
+}

@@ -1,4 +1,5 @@
 //! Pre-game roster for a single desktop save.
+pub mod local_author;
 mod models;
 use crate::studio_model;
 use crate::{
@@ -82,12 +83,16 @@ pub async fn prepare(
         )
     };
     let name = read_meta(&app.world_dir(&id)).ok_or_else(conflict)?.name;
+    let local = (!req.admit).then(|| local_author::available(&app, &id)).flatten();
     state
         .query(Box::new(move |sim| {
             let mut draft = prepare_cast(sim, req, editor, name)?;
             draft["sandbase_ready"] = json!(writer);
             draft["deepgram_ready"] = json!(voice);
             draft["editors"] = editors;
+            if let Some(info) = local {
+                draft["local_author"] = info;
+            }
             Ok(draft)
         }))
         .await
