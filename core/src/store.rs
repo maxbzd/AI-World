@@ -1,6 +1,9 @@
 //! One SQLite file holds a whole world: events, the cache of every model call, and metadata.
 //! Forking a world is copying the file.
 
+#[path = "attention/commit.rs"]
+mod attention_commit;
+
 use crate::events::Event;
 use crate::time::SimTime;
 use anyhow::{Context, Result, bail};
@@ -114,7 +117,7 @@ impl Store {
     }
 
     /// Only used inside the initial roster transaction. Never rewrite a played save.
-    pub(crate) fn replace_draft(&self, t: SimTime, roster: &[Event]) -> Result<()> {
+    pub(crate) fn replace_draft(&self, t: SimTime, roster: &[Event]) -> Result<i64> {
         if !self.in_tx.get() || self.meta_get("studio")?.as_deref() != Some("pending") {
             bail!("Мир уже запущен");
         }
@@ -135,9 +138,10 @@ impl Store {
         }
         self.conn.execute("DELETE FROM events", [])?;
         self.conn.execute("DELETE FROM sqlite_sequence WHERE name='events'", [])?;
-        for (at, ev) in header { self.append(at, &ev)?; }
+        let mut header_seq = 0;
+        for (at, ev) in header { header_seq = self.append(at, &ev)?; }
         for ev in roster { self.append(t, ev)?; }
-        Ok(())
+        Ok(header_seq)
     }
 
     pub(crate) fn saved_replay(&self) -> Result<crate::replay::SavedReplay> {
@@ -147,12 +151,18 @@ impl Store {
     /// One ordered read snapshot. Borrow the SQLite text only until the next step;
     /// replay can drop each decoded event before reading the next one.
     pub(crate) fn visit_events(&self, mut visit: impl FnMut(i64, SimTime, Event) -> Result<()>) -> Result<()> {
-        let mut st = self.conn.prepare("SELECT t, payload, seq FROM events ORDER BY seq")?;
+        let mut st = self.conn.prepare("SELECT t, payload, seq, kind, subject FROM events ORDER BY seq")?;
         let mut rows = st.query([])?;
         while let Some(row) = rows.next()? {
             let t = SimTime(row.get(0)?);
             let payload = row.get_ref(1)?.as_str()?;
-            visit(row.get(2)?, t, serde_json::from_str(payload).context("corrupt event payload")?)?;
+            let event: Event = serde_json::from_str(payload).context("corrupt event payload")?;
+            let kind = row.get_ref(3)?.as_str()?;
+            if (kind == "attention" || matches!(event, Event::Attention { .. }))
+                && (kind != event.kind() || event.subject() != row.get(4)?) {
+                bail!("attention: inconsistent event index");
+            }
+            visit(row.get(2)?, t, event)?;
         }
         Ok(())
     }
@@ -168,9 +178,10 @@ impl Store {
 
     /// Events about one resident (and the God events that touched them), oldest first. Reflections
     /// are left out unless asked for: they are the bulk of the log. `limit` keeps the newest.
+    /// Private reservations must not displace a real memory or dossier row.
     pub fn events_of(&self, id: u32, with_reflections: bool, limit: usize) -> Result<Vec<(SimTime, Event)>> {
         let mut st = self.conn.prepare(
-            "SELECT t, payload FROM (SELECT seq, t, payload FROM events WHERE (subject = ?1 AND (?2 OR kind <> 'reflected') AND kind NOT IN ('payday','living_costs','consumption'))
+            "SELECT t, payload FROM (SELECT seq, t, payload FROM events WHERE (subject = ?1 AND (?2 OR kind <> 'reflected') AND kind NOT IN ('payday','living_costs','consumption','attention'))
                 OR kind = 'god' ORDER BY seq DESC LIMIT ?3 * 4) ORDER BY seq",
         )?;
         let rows = st.query_map(params![id, with_reflections, limit as i64], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?;

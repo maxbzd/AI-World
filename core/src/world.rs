@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub attention: crate::attention::Timeline,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -993,7 +994,13 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
+        if let Event::Attention { record } = ev
+            && self.check_attention_record(t, self.attention.revision() + 1, record).is_err() {
+            return;
+        }
+        self.attention.observe(t, ev);
         match ev {
+            Event::Attention { .. } => {}
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;
@@ -2121,6 +2128,7 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = self.attention.digest(original);
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }

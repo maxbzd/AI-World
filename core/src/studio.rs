@@ -679,15 +679,16 @@ impl Sim {
         }
         roster.extend(initial);
         self.store.begin()?;
-        let result = (|| -> Result<()> {
-            self.store.replace_draft(t, &roster)?;
+        let result = (|| -> Result<i64> {
+            let header_seq = self.store.replace_draft(t, &roster)?;
             self.store.meta_set("studio", "started")?;
-            self.store.commit()
+            self.store.commit()?;
+            Ok(header_seq)
         })();
-        if let Err(e) = result {
+        let header_seq = result.inspect_err(|_| {
             let _ = self.store.rollback();
-            return Err(e);
-        }
+        })?;
+        self.world.attention = crate::attention::Timeline::from_draft_header(header_seq);
         self.world.residents.clear();
         for event in &roster {
             self.world.apply(t, event);

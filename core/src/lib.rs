@@ -5,6 +5,7 @@
 
 pub mod agenda;
 pub mod assets;
+pub mod attention;
 pub mod bank;
 pub mod beliefs;
 pub mod business;
