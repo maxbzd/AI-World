@@ -281,6 +281,12 @@ impl Pending {
 pub(crate) struct Ledger(BTreeMap<(u32, u32), Pending>);
 
 impl Ledger {
+    // The scheduler may have appended a later action of somebody else's
+    // turn already. The old expectations string must not reveal its date.
+    pub(crate) fn visible(&self, host: u32, plan: u32, now: SimTime) -> bool {
+        self.0.get(&(host, plan)).is_none_or(|p| p.sent <= now)
+    }
+
     pub(crate) fn record(&mut self, id: u32, t: SimTime, a: &ResolvedAction, agenda: &Agenda) {
         if !a.ok {
             if let Some(tag) = a.promise

@@ -367,3 +367,17 @@ fn disabled_mode_does_not_extend_or_confirm_after_refusal() {
         0
     );
 }
+
+#[test]
+fn versioned_report_is_not_visible_before_its_delivery() {
+    let mut t = Trial::new();
+    t.invite();
+    let w = &t.s.world;
+    let before = w.now.plus_minutes(-1);
+    let future = w.view(2, before);
+    assert!(future.inbox.is_empty() && future.expecting.is_empty());
+    assert!(w.view(1, before).plans.is_empty());
+    assert_eq!(w.view(2, w.now).expecting.len(), 1);
+    assert_eq!(w.view(1, w.now).plans.len(), 1);
+    assert!(w.view(3, w.now).expecting.is_empty());
+}
