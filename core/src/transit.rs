@@ -165,7 +165,7 @@ impl Sim {
             self.store.meta_get("studio")?.as_deref() != Some("pending"),
             "Сначала подтвердите состав жителей"
         );
-        self.write_transit(self.world.now, Change::Start, false)
+        self.write_transit(self.world.now, Change::Start { terms }, false)
     }
 
     pub fn cancel_transit(&mut self) -> Result<()> {
