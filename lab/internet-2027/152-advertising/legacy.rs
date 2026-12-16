@@ -27,6 +27,9 @@ fn main() {
         .map(|r| r.followers)
         .max()
         .unwrap();
+    if let Some(old) = args.get(3) {
+        s.fork(Path::new(old), None).unwrap();
+    }
     drop(s);
     let mut t = Sim::open_saved(path, p(), b()).unwrap();
     let now = Instant::now();
