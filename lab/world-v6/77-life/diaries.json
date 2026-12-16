@@ -1,0 +1,1071 @@
+{
+  "kin": {
+    "seed": 77108,
+    "arm": "G",
+    "spot": 111,
+    "id": 4,
+    "name": "Лёля",
+    "start": "2019-01-05 00:00",
+    "end_exclusive": "2019-01-12 00:00",
+    "events": [
+      {
+        "action": "practice",
+        "at": 7040,
+        "id": 4,
+        "n": 90,
+        "note": "Работа с текстом · не вышло, но стало понятнее почему",
+        "own": true,
+        "seq": 100,
+        "subject": "reading",
+        "work": 0,
+        "local": "2019-01-05 21:20"
+      },
+      {
+        "action": "walk",
+        "at": 8480,
+        "id": 4,
+        "n": 60,
+        "note": "Прогуляться",
+        "own": true,
+        "seq": 103,
+        "subject": "",
+        "work": 0,
+        "local": "2019-01-06 21:20"
+      },
+      {
+        "action": "ask",
+        "at": 9900,
+        "id": 2,
+        "key": [
+          2,
+          6
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 106,
+        "to": 4,
+        "local": "2019-01-07 21:00"
+      },
+      {
+        "action": "yes",
+        "at": 9910,
+        "id": 4,
+        "key": [
+          2,
+          6
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 107,
+        "to": 2,
+        "local": "2019-01-07 21:10"
+      },
+      {
+        "action": "start",
+        "at": 9920,
+        "id": 4,
+        "key": [
+          2,
+          6
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 108,
+        "to": 2,
+        "local": "2019-01-07 21:20"
+      },
+      {
+        "action": "done",
+        "at": 9995,
+        "id": 2,
+        "key": [
+          2,
+          6
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 110,
+        "to": 4,
+        "local": "2019-01-07 22:35"
+      },
+      {
+        "action": "thanks",
+        "at": 10005,
+        "id": 2,
+        "key": [
+          2,
+          6
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 111,
+        "to": 4,
+        "local": "2019-01-07 22:45"
+      },
+      {
+        "action": "practice",
+        "at": 11360,
+        "id": 4,
+        "n": 90,
+        "note": "Работа с текстом · получилось применить на деле",
+        "own": true,
+        "seq": 128,
+        "subject": "reading",
+        "work": 0,
+        "local": "2019-01-08 21:20"
+      },
+      {
+        "action": "chores",
+        "at": 12800,
+        "id": 4,
+        "n": 75,
+        "note": "Заняться домом",
+        "own": true,
+        "seq": 139,
+        "subject": "",
+        "work": 0,
+        "local": "2019-01-09 21:20"
+      },
+      {
+        "action": "collaborate",
+        "at": 14857,
+        "id": 4,
+        "n": 10,
+        "note": "Предлагаю вместе подготовить «Первый заказ · проба» (№2). Мастерам без отзывов трудно получить первый заказ · Показать анонимные образцы работ до выбора мастера. Сравнить срок до первого заказа в пробной и контрольной группах. Возьмёшься?",
+        "own": false,
+        "seq": 153,
+        "subject": null,
+        "work": 0,
+        "local": "2019-01-11 07:37"
+      },
+      {
+        "action": "sleep",
+        "at": 14867,
+        "id": 4,
+        "n": 480,
+        "note": "Выспаться",
+        "own": false,
+        "seq": 154,
+        "subject": "",
+        "work": 0,
+        "local": "2019-01-11 07:47"
+      }
+    ]
+  },
+  "refuse": {
+    "seed": 77108,
+    "arm": "G",
+    "spot": 161,
+    "id": 7,
+    "name": "Мира",
+    "start": "2019-01-09 00:00",
+    "end_exclusive": "2019-01-16 00:00",
+    "events": [
+      {
+        "action": "chores",
+        "at": 12800,
+        "id": 7,
+        "n": 75,
+        "note": "Заняться домом",
+        "own": true,
+        "seq": 141,
+        "subject": "",
+        "work": 480,
+        "local": "2019-01-09 21:20"
+      },
+      {
+        "action": "practice",
+        "at": 14240,
+        "id": 7,
+        "n": 90,
+        "note": "Письмо · не получилось разобраться",
+        "own": true,
+        "seq": 150,
+        "subject": "writing",
+        "work": 480,
+        "local": "2019-01-10 21:20"
+      },
+      {
+        "action": "ask",
+        "at": 15660,
+        "id": 6,
+        "key": [
+          6,
+          10
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 159,
+        "to": 7,
+        "local": "2019-01-11 21:00"
+      },
+      {
+        "action": "no",
+        "at": 15670,
+        "id": 7,
+        "key": [
+          6,
+          10
+        ],
+        "mode": "flex",
+        "reason": "choice",
+        "seq": 161,
+        "to": 6,
+        "local": "2019-01-11 21:10"
+      },
+      {
+        "action": "walk",
+        "at": 15680,
+        "id": 7,
+        "n": 60,
+        "note": "Прогуляться",
+        "own": true,
+        "seq": 166,
+        "subject": "",
+        "work": 480,
+        "local": "2019-01-11 21:20"
+      },
+      {
+        "action": "practice",
+        "at": 18560,
+        "id": 7,
+        "n": 90,
+        "note": "Письмо · не вышло, но стало понятнее почему",
+        "own": true,
+        "seq": 180,
+        "subject": "writing",
+        "work": 0,
+        "local": "2019-01-13 21:20"
+      },
+      {
+        "action": "meet",
+        "at": 20834,
+        "id": 7,
+        "n": 120,
+        "note": "met Валя at a cafe: it went well",
+        "own": false,
+        "seq": 189,
+        "subject": null,
+        "work": 480,
+        "local": "2019-01-15 11:14"
+      },
+      {
+        "action": "exercise",
+        "at": 20954,
+        "id": 7,
+        "n": 90,
+        "note": "trained 1.5h at the gym",
+        "own": false,
+        "seq": 190,
+        "subject": null,
+        "work": 480,
+        "local": "2019-01-15 13:14"
+      },
+      {
+        "action": "walk",
+        "at": 21044,
+        "id": 7,
+        "n": 60,
+        "note": "Прогуляться",
+        "own": false,
+        "seq": 191,
+        "subject": "",
+        "work": 480,
+        "local": "2019-01-15 14:44"
+      }
+    ]
+  },
+  "later": {
+    "seed": 77108,
+    "arm": "G",
+    "spot": 176,
+    "id": 2,
+    "name": "Женя",
+    "start": "2019-01-09 00:00",
+    "end_exclusive": "2019-01-16 00:00",
+    "events": [
+      {
+        "action": "project_reply",
+        "at": 15180,
+        "id": 2,
+        "n": 4,
+        "note": "«Первый заказ · проба» (№2). Давай сделаем это вместе.",
+        "own": false,
+        "seq": 156,
+        "subject": null,
+        "work": 0,
+        "local": "2019-01-11 13:00"
+      },
+      {
+        "action": "ask",
+        "at": 15660,
+        "id": 1,
+        "key": [
+          1,
+          10
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 158,
+        "to": 2,
+        "local": "2019-01-11 21:00"
+      },
+      {
+        "action": "yes",
+        "at": 15670,
+        "id": 2,
+        "key": [
+          1,
+          10
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 160,
+        "to": 1,
+        "local": "2019-01-11 21:10"
+      },
+      {
+        "action": "walk",
+        "at": 15680,
+        "id": 2,
+        "n": 60,
+        "note": "Прогуляться",
+        "own": true,
+        "seq": 162,
+        "subject": "",
+        "work": 0,
+        "local": "2019-01-11 21:20"
+      },
+      {
+        "action": "start",
+        "at": 17120,
+        "id": 2,
+        "key": [
+          1,
+          10
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 171,
+        "to": 1,
+        "local": "2019-01-12 21:20"
+      },
+      {
+        "action": "done",
+        "at": 17195,
+        "id": 1,
+        "key": [
+          1,
+          10
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 175,
+        "to": 2,
+        "local": "2019-01-12 22:35"
+      },
+      {
+        "action": "thanks",
+        "at": 17205,
+        "id": 1,
+        "key": [
+          1,
+          10
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 176,
+        "to": 2,
+        "local": "2019-01-12 22:45"
+      },
+      {
+        "action": "ask",
+        "at": 19980,
+        "id": 2,
+        "key": [
+          2,
+          13
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 181,
+        "to": 4,
+        "local": "2019-01-14 21:00"
+      },
+      {
+        "action": "yes",
+        "at": 19990,
+        "id": 4,
+        "key": [
+          2,
+          13
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 182,
+        "to": 2,
+        "local": "2019-01-14 21:10"
+      },
+      {
+        "action": "start",
+        "at": 20000,
+        "id": 4,
+        "key": [
+          2,
+          13
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 183,
+        "to": 2,
+        "local": "2019-01-14 21:20"
+      },
+      {
+        "action": "done",
+        "at": 20075,
+        "id": 2,
+        "key": [
+          2,
+          13
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 185,
+        "to": 4,
+        "local": "2019-01-14 22:35"
+      },
+      {
+        "action": "thanks",
+        "at": 20085,
+        "id": 2,
+        "key": [
+          2,
+          13
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 186,
+        "to": 4,
+        "local": "2019-01-14 22:45"
+      },
+      {
+        "action": "contribute",
+        "at": 20986,
+        "id": 2,
+        "n": 120,
+        "note": "Вклад в общий черновик · 120 мин",
+        "own": false,
+        "seq": 198,
+        "subject": null,
+        "work": 0,
+        "local": "2019-01-15 13:46"
+      },
+      {
+        "action": "invite",
+        "at": 21106,
+        "id": 2,
+        "n": 10,
+        "note": "Лёля · прогулка · Договорились · 2019-01-17 в 18:00",
+        "own": false,
+        "seq": 199,
+        "subject": "",
+        "work": 0,
+        "local": "2019-01-15 15:46"
+      }
+    ]
+  },
+  "expired": {
+    "seed": 77108,
+    "arm": "G",
+    "spot": 230,
+    "id": 4,
+    "name": "Лёля",
+    "start": "2019-01-14 00:00",
+    "end_exclusive": "2019-01-21 00:00",
+    "events": [
+      {
+        "action": "ask",
+        "at": 19980,
+        "id": 2,
+        "key": [
+          2,
+          13
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 181,
+        "to": 4,
+        "local": "2019-01-14 21:00"
+      },
+      {
+        "action": "yes",
+        "at": 19990,
+        "id": 4,
+        "key": [
+          2,
+          13
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 182,
+        "to": 2,
+        "local": "2019-01-14 21:10"
+      },
+      {
+        "action": "start",
+        "at": 20000,
+        "id": 4,
+        "key": [
+          2,
+          13
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 183,
+        "to": 2,
+        "local": "2019-01-14 21:20"
+      },
+      {
+        "action": "done",
+        "at": 20075,
+        "id": 2,
+        "key": [
+          2,
+          13
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 185,
+        "to": 4,
+        "local": "2019-01-14 22:35"
+      },
+      {
+        "action": "thanks",
+        "at": 20085,
+        "id": 2,
+        "key": [
+          2,
+          13
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 186,
+        "to": 4,
+        "local": "2019-01-14 22:45"
+      },
+      {
+        "action": "message",
+        "at": 21358,
+        "id": 4,
+        "n": 5,
+        "note": "wrote to Женя: \"Давай сначала прогуляемся по району. В выходные тебе удобно?\"",
+        "own": false,
+        "seq": 202,
+        "subject": null,
+        "work": 0,
+        "local": "2019-01-15 19:58"
+      },
+      {
+        "action": "ask",
+        "at": 22860,
+        "id": 4,
+        "key": [
+          4,
+          15
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 212,
+        "to": 6,
+        "local": "2019-01-16 21:00"
+      },
+      {
+        "action": "yes",
+        "at": 22870,
+        "id": 6,
+        "key": [
+          4,
+          15
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 213,
+        "to": 4,
+        "local": "2019-01-16 21:10"
+      },
+      {
+        "action": "practice",
+        "at": 22880,
+        "id": 4,
+        "n": 90,
+        "note": "Работа с текстом · получилось применить на деле",
+        "own": true,
+        "seq": 215,
+        "subject": "reading",
+        "work": 0,
+        "local": "2019-01-16 21:20"
+      },
+      {
+        "action": "meeting",
+        "at": 24120,
+        "id": 4,
+        "n": 90,
+        "seq": 216,
+        "to": 2,
+        "local": "2019-01-17 18:00"
+      },
+      {
+        "action": "contribute",
+        "at": 24937,
+        "id": 4,
+        "n": 120,
+        "note": "Вклад в общий черновик · 120 мин · Работа завершена",
+        "own": false,
+        "seq": 226,
+        "subject": null,
+        "work": 0,
+        "local": "2019-01-18 07:37"
+      },
+      {
+        "action": "series",
+        "at": 25057,
+        "id": 4,
+        "n": 95,
+        "note": "Посмотреть сериал",
+        "own": false,
+        "seq": 227,
+        "subject": "",
+        "work": 0,
+        "local": "2019-01-18 09:37"
+      },
+      {
+        "action": "stop",
+        "at": 25760,
+        "id": 4,
+        "key": [
+          4,
+          15
+        ],
+        "mode": "flex",
+        "reason": "expired",
+        "seq": 230,
+        "to": 6,
+        "local": "2019-01-18 21:20"
+      },
+      {
+        "action": "practice",
+        "at": 28640,
+        "id": 4,
+        "n": 90,
+        "note": "Работа с текстом · получилось применить на деле",
+        "own": true,
+        "seq": 242,
+        "subject": "reading",
+        "work": 0,
+        "local": "2019-01-20 21:20"
+      }
+    ]
+  },
+  "friends": {
+    "seed": 77108,
+    "arm": "G",
+    "spot": 863,
+    "id": 1,
+    "name": "Саша",
+    "start": "2019-03-11 00:00",
+    "end_exclusive": "2019-03-18 00:00",
+    "events": [
+      {
+        "action": "walk",
+        "at": 100640,
+        "id": 1,
+        "n": 60,
+        "note": "Прогуляться",
+        "own": true,
+        "seq": 836,
+        "subject": "",
+        "work": 480,
+        "local": "2019-03-11 21:20"
+      },
+      {
+        "action": "practice",
+        "at": 102080,
+        "id": 1,
+        "n": 90,
+        "note": "Рисунок · не вышло, но стало понятнее почему",
+        "own": true,
+        "seq": 858,
+        "subject": "drawing",
+        "work": 480,
+        "local": "2019-03-12 21:20"
+      },
+      {
+        "action": "meeting",
+        "at": 103320,
+        "id": 1,
+        "n": 90,
+        "seq": 863,
+        "to": 3,
+        "local": "2019-03-13 18:00"
+      },
+      {
+        "action": "ask",
+        "at": 103500,
+        "id": 4,
+        "key": [
+          4,
+          71
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 864,
+        "to": 1,
+        "local": "2019-03-13 21:00"
+      },
+      {
+        "action": "no",
+        "at": 103510,
+        "id": 1,
+        "key": [
+          4,
+          71
+        ],
+        "mode": "flex",
+        "reason": "choice",
+        "seq": 865,
+        "to": 4,
+        "local": "2019-03-13 21:10"
+      },
+      {
+        "action": "walk",
+        "at": 104960,
+        "id": 1,
+        "n": 60,
+        "note": "Прогуляться",
+        "own": true,
+        "seq": 870,
+        "subject": "",
+        "work": 480,
+        "local": "2019-03-14 21:20"
+      },
+      {
+        "action": "ask",
+        "at": 106380,
+        "id": 1,
+        "key": [
+          1,
+          73
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 875,
+        "to": 4,
+        "local": "2019-03-15 21:00"
+      },
+      {
+        "action": "yes",
+        "at": 106390,
+        "id": 4,
+        "key": [
+          1,
+          73
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 876,
+        "to": 1,
+        "local": "2019-03-15 21:10"
+      },
+      {
+        "action": "join_group",
+        "at": 107135,
+        "id": 1,
+        "n": 60,
+        "note": "joined Утренние пробежки · kyiv (3 members)",
+        "own": false,
+        "seq": 880,
+        "subject": null,
+        "work": 0,
+        "local": "2019-03-16 09:35"
+      },
+      {
+        "action": "ask_raise",
+        "at": 107195,
+        "id": 1,
+        "n": 60,
+        "note": "got a raise: 16500 -> 18460 UAH a month (2019 money)",
+        "own": false,
+        "seq": 881,
+        "subject": null,
+        "work": 0,
+        "local": "2019-03-16 10:35"
+      },
+      {
+        "action": "invite",
+        "at": 107255,
+        "id": 1,
+        "n": 10,
+        "note": "Женя · прогулка · Договорились · 2019-03-18 в 18:00",
+        "own": false,
+        "seq": 882,
+        "subject": "",
+        "work": 0,
+        "local": "2019-03-16 11:35"
+      },
+      {
+        "action": "message",
+        "at": 107614,
+        "id": 1,
+        "n": 4,
+        "note": "wrote to Женя: \"Женя, давай обсудим это при встрече, если будет время.\"",
+        "own": false,
+        "seq": 886,
+        "subject": null,
+        "work": 0,
+        "local": "2019-03-16 17:34"
+      },
+      {
+        "action": "start",
+        "at": 109280,
+        "id": 4,
+        "key": [
+          1,
+          73
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 890,
+        "to": 1,
+        "local": "2019-03-17 21:20"
+      },
+      {
+        "action": "walk",
+        "at": 109280,
+        "id": 1,
+        "n": 60,
+        "note": "Прогуляться",
+        "own": true,
+        "seq": 891,
+        "subject": "",
+        "work": 0,
+        "local": "2019-03-17 21:20"
+      },
+      {
+        "action": "done",
+        "at": 109355,
+        "id": 1,
+        "key": [
+          1,
+          73
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 892,
+        "to": 4,
+        "local": "2019-03-17 22:35"
+      },
+      {
+        "action": "thanks",
+        "at": 109365,
+        "id": 1,
+        "key": [
+          1,
+          73
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 893,
+        "to": 4,
+        "local": "2019-03-17 22:45"
+      }
+    ]
+  },
+  "quiet": {
+    "seed": 77108,
+    "arm": "G",
+    "id": 7,
+    "name": "Мира",
+    "start": "2019-01-02 00:00",
+    "end_exclusive": "2019-01-09 00:00",
+    "events": [
+      {
+        "action": "chores",
+        "at": 2720,
+        "id": 7,
+        "n": 75,
+        "note": "Заняться домом",
+        "own": true,
+        "seq": 66,
+        "subject": "",
+        "work": 480,
+        "local": "2019-01-02 21:20"
+      },
+      {
+        "action": "practice",
+        "at": 4160,
+        "id": 7,
+        "n": 90,
+        "note": "Письмо · не получилось разобраться",
+        "own": true,
+        "seq": 76,
+        "subject": "writing",
+        "work": 480,
+        "local": "2019-01-03 21:20"
+      },
+      {
+        "action": "walk",
+        "at": 5600,
+        "id": 7,
+        "n": 60,
+        "note": "Прогуляться",
+        "own": true,
+        "seq": 85,
+        "subject": "",
+        "work": 480,
+        "local": "2019-01-04 21:20"
+      },
+      {
+        "action": "practice",
+        "at": 8480,
+        "id": 7,
+        "n": 90,
+        "note": "Письмо · получилось применить на деле",
+        "own": true,
+        "seq": 105,
+        "subject": "writing",
+        "work": 0,
+        "local": "2019-01-06 21:20"
+      },
+      {
+        "action": "exercise",
+        "at": 10754,
+        "id": 7,
+        "n": 90,
+        "note": "trained 1.5h at the gym",
+        "own": false,
+        "seq": 114,
+        "subject": null,
+        "work": 480,
+        "local": "2019-01-08 11:14"
+      },
+      {
+        "action": "message",
+        "at": 10844,
+        "id": 7,
+        "n": 4,
+        "note": "wrote to Ника: \"Ника, привет! Что у тебя интересного за неделю?\"",
+        "own": false,
+        "seq": 115,
+        "subject": null,
+        "work": 480,
+        "local": "2019-01-08 12:44"
+      },
+      {
+        "action": "games",
+        "at": 10848,
+        "id": 7,
+        "n": 100,
+        "note": "Поиграть",
+        "own": false,
+        "seq": 116,
+        "subject": "",
+        "work": 480,
+        "local": "2019-01-08 12:48"
+      },
+      {
+        "action": "message",
+        "at": 11428,
+        "id": 7,
+        "n": 4,
+        "note": "wrote to Ника: \"Спасибо за сообщение, Ника. Радуюсь, когда ты пишешь.\"",
+        "own": false,
+        "seq": 131,
+        "subject": null,
+        "work": 480,
+        "local": "2019-01-08 22:28"
+      }
+    ]
+  },
+  "music": {
+    "seed": 77108,
+    "arm": "F",
+    "id": 3,
+    "name": "Валя",
+    "start": "2019-01-12 00:00",
+    "end_exclusive": "2019-01-19 00:00",
+    "events": [
+      {
+        "action": "practice",
+        "at": 17120,
+        "id": 3,
+        "n": 90,
+        "note": "Музыка · не получилось разобраться",
+        "own": true,
+        "seq": 165,
+        "subject": "music",
+        "work": 0,
+        "local": "2019-01-12 21:20"
+      },
+      {
+        "action": "walk",
+        "at": 18560,
+        "id": 3,
+        "n": 60,
+        "note": "Прогуляться",
+        "own": true,
+        "seq": 168,
+        "subject": "",
+        "work": 660,
+        "local": "2019-01-13 21:20"
+      },
+      {
+        "action": "sleep",
+        "at": 22342,
+        "id": 3,
+        "n": 480,
+        "note": "slept 8h",
+        "own": false,
+        "seq": 202,
+        "subject": null,
+        "work": 0,
+        "local": "2019-01-16 12:22"
+      },
+      {
+        "action": "exercise",
+        "at": 22822,
+        "id": 3,
+        "n": 90,
+        "note": "trained 1.5h at the gym",
+        "own": false,
+        "seq": 203,
+        "subject": null,
+        "work": 0,
+        "local": "2019-01-16 20:22"
+      },
+      {
+        "action": "phone",
+        "at": 22912,
+        "id": 3,
+        "n": 45,
+        "note": "Полистать ленту",
+        "own": false,
+        "seq": 204,
+        "subject": "",
+        "work": 0,
+        "local": "2019-01-16 21:52"
+      },
+      {
+        "action": "practice",
+        "at": 25760,
+        "id": 3,
+        "n": 90,
+        "note": "Музыка · получилось применить на деле",
+        "own": true,
+        "seq": 224,
+        "subject": "music",
+        "work": 660,
+        "local": "2019-01-18 21:20"
+      }
+    ]
+  }
+}

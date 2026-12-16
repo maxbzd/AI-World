@@ -1,0 +1,109 @@
+{
+  "original_conflict": {
+    "seed": 77101,
+    "arm": "O",
+    "slots": [
+      {
+        "activity": "meeting",
+        "at": 24120,
+        "end": 24210,
+        "ours": false,
+        "seq": 146,
+        "shift": false,
+        "who": 6
+      },
+      {
+        "activity": "meet",
+        "at": 24164,
+        "end": 24239,
+        "ours": false,
+        "seq": 149,
+        "shift": false,
+        "who": 6
+      }
+    ]
+  },
+  "original_kin": {
+    "seed": 77103,
+    "arm": "O",
+    "receipts": [
+      {
+        "at": 122086,
+        "id": 2,
+        "seq": 604,
+        "to": 4
+      }
+    ],
+    "action": [
+      {
+        "action": "date",
+        "at": 122086,
+        "id": 2,
+        "n": 120,
+        "note": "Лёля said yes: they are together now",
+        "own": false,
+        "seq": 604,
+        "subject": null,
+        "work": 660
+      }
+    ]
+  },
+  "illness": {
+    "seed": 77103,
+    "arm": "G",
+    "sequence": [
+      {
+        "action": "ask",
+        "at": 44460,
+        "id": 1,
+        "key": [
+          1,
+          30
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 381,
+        "to": 3
+      },
+      {
+        "action": "yes",
+        "at": 44470,
+        "id": 3,
+        "key": [
+          1,
+          30
+        ],
+        "mode": "flex",
+        "reason": "none",
+        "seq": 382,
+        "to": 1
+      },
+      {
+        "action": "stop",
+        "at": 45900,
+        "id": 1,
+        "key": [
+          1,
+          30
+        ],
+        "mode": "flex",
+        "reason": "ill",
+        "seq": 423,
+        "to": 3
+      }
+    ]
+  },
+  "load": {
+    "seed": 77111,
+    "arm": "G",
+    "id": 4,
+    "metrics": {
+      "chat": 30,
+      "chores": 1275,
+      "helper": 225,
+      "hobby": 1440,
+      "load": 1305,
+      "rest": 2820
+    }
+  }
+}
