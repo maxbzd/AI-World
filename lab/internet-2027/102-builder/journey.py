@@ -48,7 +48,7 @@ def add(page, key):
     return page.locator('fieldset').last
 
 
-def journey(browser, base, width, seed, shots, sample):
+def journey(browser, base, width, seed, shots, sample, roles):
     errors, remote = [], []
     def tab():
         p=browser.new_page(viewport={"width":width,"height":880},locale="ru",reduced_motion="reduce")
@@ -59,9 +59,21 @@ def journey(browser, base, width, seed, shots, sample):
     p, editor, reader=tab(),tab(),tab()
     def api(path,data=None):
         return call(p.request,base,path,data)
-    created=api("/app/api/worlds",dict(name=f"Мастерская {seed}",residents=16,seed=seed))
+    created=api("/app/api/worlds",dict(name=f"Мастерская {seed}",residents=16,seed=seed,studio=roles))
     assert created["opened"]
     world=created["id"]
+    profession = None
+    if roles:
+        studio = f"/app/api/studio/{world}"
+        cast = api(studio+"/prepare",dict(offline=True))
+        owner = next(x for x in cast["people"] if x["age"]>=18)
+        profession, field = [("Учитель рисования","teaching"), ("Керамист","craft"),
+                             ("Музыкант","music")][sample]
+        owner.update(profession=profession, occupation=dict(field=field,schedule="freelance"), wage=0)
+        assert api(studio+"/start",dict(revision=cast["revision"],people=cast["people"],photos={}))["ok"]
+        actual = api('/api/world')
+        assert not actual["businesses"]
+        assert next(r for r in actual["residents"] if r["id"]==owner["id"])["profession"]==profession
     def journal():
         return api("/api/events?limit=500")
     def digest():
@@ -172,7 +184,7 @@ def journey(browser, base, width, seed, shots, sample):
     assert not errors+remote,(errors,remote)
     for page in [reader,p]:
         page.close()
-    print(json.dumps(dict(seed=seed,width=width,world=world,owner=actor,editor=coauthor,observer="public",
+    print(json.dumps(dict(seed=seed,width=width,world=world,owner=actor,profession=profession,editor=coauthor,observer="public",
                           first=first,last=rows[-1]['seq'],opening_and_input_ms=await_ms,before=start,after=end,
                           links=versions,versions=3,conflicts=1,errors=errors,external=remote),ensure_ascii=False),flush=True)
     return world,versions,[title,published,title],end[0]
@@ -182,12 +194,13 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--seed",type=int,default=102001)
     ap.add_argument("--screens",type=Path)
+    ap.add_argument("--roles",action="store_true",help="confirm the three professions through R6 Studio")
     args=ap.parse_args()
     with tempfile.TemporaryDirectory() as data,sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM"),headless=True,args=["--disable-dev-shm-usage"])
         print(json.dumps({"chromium":browser.version}))
         with desktop(data) as base:
-            runs=[journey(browser,base,width,args.seed+i,args.screens,i) for i,width in enumerate([390,768,1440])]
+            runs=[journey(browser,base,width,args.seed+i,args.screens,i,args.roles) for i,width in enumerate([390,768,1440])]
         for enabled in [False,True]:
             with desktop(data,enabled) as base:
                 p=browser.new_page()
