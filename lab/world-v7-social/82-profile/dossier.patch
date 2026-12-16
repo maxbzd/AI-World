@@ -1,0 +1,12 @@
+--- a/viewer/app/ui/resident.js
++++ b/viewer/app/ui/resident.js
+@@ -1,2 +1,3 @@
++import { residentPath } from '../profile/routes.js';
+ import { cityPlate } from './city-plate.js';
+ import { initiatives, rememberIdeas, restoreIdeas } from './resident-initiatives.js';
+@@ -327,4 +328,5 @@
+     <div class="rh-actions">
+       <button class="btn god-btn danger" data-act="god">${icon('bolt')}Режим Бога</button>
++      ${R.world.value ? `<a class="btn" href="${esc(residentPath(R.world.value,d.id))}">${icon('people')}Профили</a>` : ''}
+       ${nPosts ? `<button class="btn" data-go="social" data-gp="a=${d.id}">${icon('social')}Посты · ${nPosts}</button>` : ''}
+       ${nMsg ? `<button class="btn" data-go="chats" data-gp="a=${d.id}">${icon('chats')}Переписки</button>` : ''}
