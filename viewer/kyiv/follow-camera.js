@@ -17,7 +17,7 @@ export function districtCamera({ fly, api, turn, veil, reduced, failed }) {
     function move() {
       fly(target.x, target.z, radius, quiet ? angle : angle - 0.13, tilt, target.name);
       const start = performance.now();
-      let since;
+      let since, finishing = false;
       function check(now) {
         if (api.errors.length || now - start > 45000) {
           stop();
@@ -26,15 +26,13 @@ export function districtCamera({ fly, api, turn, veil, reduced, failed }) {
         // The old frame may still be on screen while the new tiles load.
         if (api.ready && api.x === target.x && api.z === target.z && api.r === radius) {
           veil(false);
-          if (quiet || reduced()) return done();
+          if (quiet || reduced() || finishing) return done();
           since ??= now;
           const t = Math.min(1, (now - since) / 1100);
           turn(angle - 0.13 * (1 - t * t * (3 - 2 * t)));
-          if (t === 1) {
-            // Let the renderer consume the final heading before announcing a settled frame.
-            frame = requestAnimationFrame(done);
-            return;
-          }
+          // A busy GPU can skip several animation frames. Wait for the renderer
+          // to submit the final heading rather than guessing one rAF is enough.
+          if (t === 1) finishing = true;
         }
         frame = requestAnimationFrame(check);
       }

@@ -46,7 +46,7 @@ git diff --exit-code "$OLD" "$PIN" -- app core server Cargo.lock viewer/data
 git diff --check "$PIN"...HEAD
 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo build --locked -j2 -p aiworld-app
 EXE=$PWD/target/debug/AIWorld
-node --test "$PRE"/*.test.mjs
+node --test --test-concurrency=1 "$PRE"/*.test.mjs "$LAB"/queue.test.mjs
 node scripts/atlas/interiors.mjs
 node scripts/atlas/addresses.mjs
 python3 "$LAB/programs.py" "$OUT/city" "$OUT/programs-59.json"
@@ -81,7 +81,16 @@ echo "$OUT"
 отдельно выполните **до удаления worktree**:
 ~~~sh
 python3 "$LAB/probe.py" "$EXE" "$OUT/city" "$OUT/trace" --mode trace
+# Ещё одна диагностика. В отличие от trace не вставляет между вводами снимки экрана.
+taskset -c 0 python3 "$LAB/observe.py" "$EXE" "$OUT/city" "$OUT/observed"
 ~~~
+
+В observe.py обёрнут только Browser.new_page, чтобы навесить слушатели
+до загрузки. Она возвращает ту же страницу, динамически запускается
+исходный скрипт с теми же проверками. После неуспешного запроса LINK_STATUS
+наблюдатель читает журнал и стадии GLSL; Three получает исходный результат.
+Файлы .glsl для разбора остаются рядом с observed.json. Этот прогон не
+является зачётом штатного smoke.
 
 Режим smoke запускает неизменённый scripts/smoke_kyiv.py в отдельном процессе.
 В копии stdout для публикации сокращены пути до каталога проекта и Playwright.

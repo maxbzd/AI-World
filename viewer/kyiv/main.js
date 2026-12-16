@@ -1,3 +1,4 @@
+import { presentQueue } from './presentQueue.js';
 import { flatMap } from './flatMap.js';
 import { rideCamera } from './ride.js';
 import { interiors } from './interiors.js';
@@ -40,6 +41,7 @@ async function start() {
   }
   const renderer = new T.WebGLRenderer({ canvas, ...options });
   api.renderer = 'webgl2';
+  const presentations = presentQueue(renderer.getContext());
   // Three restores its own GL state. Our camera, cached passes and still frames
   // are application state: a restored context has not drawn any of them yet.
   const notice = document.createElement('div');
@@ -54,6 +56,7 @@ async function start() {
   let resume;
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
+    presentations.release();
     api.contextLost = true;
     api.ready = false;
     document.body.append(notice);
@@ -772,6 +775,10 @@ async function start() {
     lastLive = 0,
     announced = false;
   function frame(now) {
+    if (!paused && !api.contextLost && presentations.busy()) {
+      requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.min((now - last) / 1000, 0.12);
     last = now;
     if (!paused && !api.contextLost) {
@@ -874,6 +881,7 @@ async function start() {
           api.live = null;
           renderer.render(scene, camera);
         }
+        presentations.sent();
         Object.assign(api, {
           ready: settled && full.size === wanted.size && !panorama?.userData.district?.pending(),
           street: wide ? null : (detail?.userData.stats ?? null),
@@ -947,6 +955,7 @@ async function start() {
         const { openDay } = await import('./follow-day.js');
         openDay({ host, idx, city, fly, api, turn(az) {
           state.az = az;
+          api.ready = false;
           $('#north i').style.transform = 'rotate(' + az + 'rad)';
           dirty = true;
         } });
@@ -978,6 +987,7 @@ async function start() {
     pending.clear();
     reuse.clear();
     scene.clear();
+    presentations.release();
     renderer.dispose();
     renderer.forceContextLoss();
   });
