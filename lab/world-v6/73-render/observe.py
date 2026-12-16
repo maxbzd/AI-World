@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from playwright.sync_api import Browser
 
+from shader_sources import describe_sources
 from probe import desktop, write, TRACE
 
 LIVE = """(() => {
@@ -77,12 +78,7 @@ def run(args):
         if message.type == 'debug' and text.startswith('aiw73:'):
             event = json.loads(text[len('aiw73:'):])
             if 'program' in event:
-                for shader in event['program']['shaders']:
-                    source = shader.pop('source')
-                    if source:
-                        name = f"program-{len(result['programs'])}-{shader['type']}.glsl"
-                        (out / name).write_text(source, encoding='utf-8')
-                        shader['file'] = name
+                describe_sources(event['program']['shaders'], out, f"program-{len(result['programs'])}")
                 result['programs'].append(event)
             else:
                 result['contextEvents'].append(event)

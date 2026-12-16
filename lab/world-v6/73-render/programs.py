@@ -7,6 +7,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
+from shader_sources import describe_sources
 from probe import GPU, browser_for, sync_playwright, write
 
 
@@ -42,7 +43,7 @@ LINK = """async () => {
       const shaders = gl.getAttachedShaders(program.program).map(shader => ({
         type: gl.getShaderParameter(shader, gl.SHADER_TYPE),
         compiled: gl.getShaderParameter(shader, gl.COMPILE_STATUS),
-        info: gl.getShaderInfoLog(shader)
+        info: gl.getShaderInfoLog(shader), source: gl.getShaderSource(shader)
       }));
       results.push({label, linked, info, shaders});
       // Keep Three's default first-use diagnostics on, including console errors.
@@ -113,6 +114,8 @@ def run(root, out, legacy=False):
         try:
             page.goto(f'http://127.0.0.1:{server.server_port}/')
             programs = page.evaluate(LINK)
+            for program in programs:
+                describe_sources(program['shaders'])
             gpu = GPU.replace("getContext('webgl2')", "getContext('webgl')") if legacy else GPU
             result = dict(browser=browser.version, gpu=page.evaluate(gpu), programs=programs, errors=issues)
             write(out, result)

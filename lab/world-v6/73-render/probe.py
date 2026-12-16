@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 
+from shader_sources import describe_sources
 import playwright
 
 HERE = Path(__file__).resolve().parent
@@ -103,12 +104,8 @@ def trace(base, out):
         def checkpoint(target):
             state = ready(target)
             programs = target.evaluate('window.failedPrograms.splice(0)')
-            for i, program in enumerate(programs):
-                for shader in program['shaders']:
-                    path = out / f"{stage}-{i}-{shader['type']}.glsl"
-                    source = shader.pop('source')
-                    if source is not None:
-                        path.write_text(source, encoding='utf-8')
+            for program in programs:
+                describe_sources(program['shaders'], out, f"{stage}-{len(info['programs'])}")
                 info['programs'].append(dict(stage=stage, **program))
             info['steps'].append(dict(stage=stage, triangles=state['triangles'], errors=len(errors),
                                       elapsed=round(time.monotonic() - start, 2)))

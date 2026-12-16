@@ -1,0 +1,118 @@
+{
+  "browser": "156.0.8078.129",
+  "digest": "c990031a73b19531",
+  "cities": {
+    "london": {
+      "gpu": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "shading": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+        "maxVaryings": 31,
+        "maxTextures": 32
+      },
+      "pose": {
+        "city": "london",
+        "x": -2523.426438000002,
+        "z": -1263.9912414991188,
+        "r": 202,
+        "az": 1.92,
+        "tilt": 0.21,
+        "season": 3,
+        "time": 14,
+        "weather": "clear",
+        "triangles": 395376
+      },
+      "details": {
+        "loaded": 16,
+        "expected": 16,
+        "draws": 49,
+        "geometries": 27,
+        "textures": 13,
+        "size": [
+          1150,
+          582
+        ],
+        "rgb_sha256": "a48546c1a4f7017a20866a2d14655e58aa7157e2cdcd44e6fb16ac6dd3ce5e98"
+      },
+      "errors": [],
+      "first_screenshot_s": 20.9,
+      "raf": {
+        "samples_ms": [
+          11.9,
+          17.3,
+          15.9,
+          16.5,
+          18.1,
+          15.2,
+          16.8,
+          16.6,
+          23.4,
+          9.8,
+          17.3,
+          16,
+          17.2,
+          18.2,
+          14.8,
+          16.9,
+          16,
+          16.4,
+          16.6,
+          16.7,
+          17.1,
+          16.3,
+          17,
+          16.4
+        ],
+        "p50_ms": 16.6,
+        "p95_ms": 18.18,
+        "used_js_mib": 18.28
+      },
+      "confirmed": {
+        "samples_ms": [
+          3059.3,
+          3107.1,
+          2939.7,
+          3061.7,
+          2947.9,
+          2946.4,
+          2704.1,
+          2705.1,
+          2750.8,
+          2732.2,
+          3002.5,
+          2815.9
+        ],
+        "p50_ms": 2943.05,
+        "p95_ms": 3082.13
+      },
+      "heap": {
+        "usedSize": 19445128,
+        "totalSize": 20152320,
+        "embedderHeapUsedSize": 3416200,
+        "backingStorageSize": 18023922
+      },
+      "change": {
+        "rgb_mean": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rgb_range": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "complete": true
+}
