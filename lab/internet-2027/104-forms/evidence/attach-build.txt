@@ -1,0 +1,3 @@
+    Finished `dev` profile [unoptimized] target(s) in 3m 52s
+36a2b6334b39e62a19c28792cc829d9f0b63aca2f2a78ee28a97fc0f03855cb4  debug/AIWorld
+eb0acc0412c4b1ca8e6456934e92ef584559b7d3723187109b0ef13b33c4ecc6  debug/examples/owner107

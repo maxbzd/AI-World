@@ -2,6 +2,7 @@
 
 pub mod adapter;
 mod events_db;
+mod forms;
 mod overview;
 
 use adapter::{Paths, RunError, RunSpec};
@@ -112,6 +113,7 @@ impl AppState {
         self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
         let mut world = rx.await.map_err(|_| internal("simulation thread is gone"))?;
         if let Some(id) = &self.world_id { world["world_id"] = json!(id); }
+        if self.world_id.is_some() && forms::enabled() { world["forms"] = json!(true); }
         Ok(world)
     }
 
@@ -552,6 +554,9 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .allow_methods([axum::http::Method::GET, axum::http::Method::POST, axum::http::Method::PUT, axum::http::Method::DELETE, axum::http::Method::OPTIONS])
         .allow_headers([header::CONTENT_TYPE]);
     let mut app = Router::new()
+        .route("/api/forms", get(forms::browse).post(forms::commit).layer(DefaultBodyLimit::max(4096)))
+        .route("/api/forms/desk", post(forms::desk).layer(DefaultBodyLimit::max(1024)))
+        .route("/api/forms/attachment-options", post(forms::attachment_options).layer(DefaultBodyLimit::max(1024)))
         .route("/api/world", get(api_world))
         .route("/api/events", get(api_events))
         .route("/api/run", post(api_run))

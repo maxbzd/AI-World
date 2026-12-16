@@ -679,15 +679,16 @@ impl Sim {
         }
         roster.extend(initial);
         self.store.begin()?;
-        let result = (|| -> Result<()> {
-            self.store.replace_draft(t, &roster)?;
+        let result = (|| -> Result<i64> {
+            let start_seq = self.store.replace_draft(t, &roster)?;
             self.store.meta_set("studio", "started")?;
-            self.store.commit()
+            self.store.commit()?;
+            Ok(start_seq)
         })();
-        if let Err(e) = result {
-            let _ = self.store.rollback();
-            return Err(e);
-        }
+        self.world.journal_revision = match result {
+            Ok(start_seq) => start_seq,
+            Err(e) => { let _ = self.store.rollback(); return Err(e); }
+        };
         self.world.residents.clear();
         for event in &roster {
             self.world.apply(t, event);
