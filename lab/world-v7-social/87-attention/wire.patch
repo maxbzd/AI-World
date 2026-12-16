@@ -1,0 +1,101 @@
+--- a/core/Cargo.toml
++++ b/core/Cargo.toml
+@@ -20,3 +20,7 @@
+ [[example]]
+ name = "social80"
+ path = "../lab/world-v6/80-social/run.rs"
++
++[[example]]
++name = "attention87"
++path = "../lab/world-v7-social/87-attention/run.rs"
+--- a/core/src/social/reading.rs
++++ b/core/src/social/reading.rs
+@@ -14,6 +14,8 @@
+ use serde::{Deserialize, Serialize};
+ use std::collections::BTreeMap;
+
++pub mod attention;
++
+ const INTENT: &str = "Подписаться из публикации";
+ const MAX_MINUTES: i64 = 8;
+ const FOLLOW_COST: i64 = 2;
+@@ -28,6 +30,9 @@
+ #[derive(Default)]
+ pub struct Reading {
+     pub rule: Option<Rule>,
++    // Synthetic experiments only. No installed behavior when this is absent.
++    pub lab87: Option<fn(&World, u32, SimTime, SimTime) -> Option<(u32, i64)>>,
++    pub confirmed87: Option<fn(&Origin, SimTime)>,
+     /// Opt-in observer for synthetic experiments. Never kept in World, the
+     /// journal, a model prompt or the server. No pending state to recover.
+     pub observe: Option<fn(&Observation)>,
+@@ -150,6 +155,29 @@
+         if r.real || !life::available(r, start) {
+             return Ok(None);
+         }
++        if let Some(select) = self.lab87 {
++            let Some((id, minutes)) = select(w, reader, week, start) else {
++                return Ok(None);
++            };
++            ensure!(
++                (1..=MAX_MINUTES - FOLLOW_COST).contains(&minutes),
++                "bad cost"
++            );
++            let post = w
++                .posts
++                .iter()
++                .find(|p| p.id == id)
++                .ok_or_else(|| anyhow::anyhow!("missing post"))?;
++            return self.submit(
++                w,
++                reader,
++                week,
++                start.plus_minutes(minutes),
++                judge,
++                context,
++                post,
++            );
++        }
+         let omit = self
+             .omit
+             .filter(|x| x.reader == reader && x.week == week)
+@@ -172,7 +200,28 @@
+             report(&obs);
+         }
+         let Some(post) = next else { return Ok(None) };
+-        let at = start.plus_minutes(obs.minutes);
++        self.submit(
++            w,
++            reader,
++            week,
++            start.plus_minutes(obs.minutes),
++            judge,
++            context,
++            post,
++        )
++    }
++
++    #[allow(clippy::too_many_arguments)]
++    fn submit(
++        &self,
++        w: &World,
++        reader: u32,
++        week: SimTime,
++        at: SimTime,
++        judge: Judge<'_>,
++        context: &DecisionContext,
++        post: &PostRec,
++    ) -> Result<Option<(SimTime, Event)>> {
+         let mut actions = judge.resolve(
+             w,
+             reader,
+@@ -189,6 +238,9 @@
+         }
+         action.follow_origin = Some(Origin::new(reader, post, week, at));
+         check(w, reader, at, &actions)?;
++        if let Some(confirmed) = self.confirmed87 {
++            confirmed(actions[0].follow_origin.as_ref().unwrap(), at);
++        }
+         Ok(Some((
+             at,
+             Event::ActionResolved {
