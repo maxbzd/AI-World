@@ -122,6 +122,9 @@ enum Cmd {
         /// Результат мира не меняется, быстрее идёт только ожидание ответов.
         #[arg(long, default_value_t = 5)]
         parallel: usize,
+        /// Вечера в вымышленном мире: off, personal, fixed или flex. На этот запуск.
+        #[arg(long, value_enum, default_value="off")]
+        after_work: aiworld_core::sim::after_work::Mode,
         #[command(flatten)]
         m: MindArgs,
     },
@@ -239,13 +242,14 @@ fn main() -> Result<()> {
             print_usage(&sim);
             println!("Описано жителей: {}", n?);
         }
-        Cmd::Run { db, pack, until, months, days, parallel, m } => {
+        Cmd::Run { db, pack, until, months, days, parallel, after_work, m } => {
             let pack = Pack::load(&pack)?;
             let minds = build_minds(&m, &pack)?;
             let mut sim = Sim::open(&db, pack, Brain::mixed(minds, CacheMode::Record))?;
             // Commit week by week: a long run with real models must not lose paid answers if it dies.
             sim.chunk_days = Some(7);
             sim.prefetch = parallel;
+            sim.after_work = after_work;
             let from = sim.world.now;
             let target = match (until, months, days) {
                 (Some(s), None, None) => SimTime::parse(&s).with_context(|| format!("не разобрал дату '{s}', нужен формат ГГГГ-ММ-ДД"))?,
