@@ -162,6 +162,24 @@ form.onsubmit=e=>{
   show(goals);
 };
 $('#auto').onclick=()=>{form.reset(); show([]);};
+// Another Desktop tab may switch worlds or advance the simulation while a
+// visible preview is idle. Invalidate it instead of leaving an old action live.
+let checking=false;
+async function verify() {
+  if (!ready || pending || checking || document.hidden) return;
+  const ticket=serial, shown=ready;
+  checking=true;
+  try {
+    const fresh=await read(shown.proposal.goals);
+    if (ticket===serial && !pending && JSON.stringify(fresh)!==JSON.stringify(shown))
+      blank('Предложение устарело. Соберите страницу заново.');
+  } catch {
+    if (ticket===serial && !pending)
+      blank('Нет доступа к прежнему миру. Проверьте открытый мир.');
+  } finally { checking=false; }
+}
+setInterval(verify,3000);
+addEventListener('pageshow',e=>{if (e.persisted && !pending) {form.reset(); show([]);}});
 addEventListener('beforeunload',e=>{ if (pending) {e.preventDefault();e.returnValue='';} });
 addEventListener('pagehide',()=>blank(''));
 document.addEventListener('visibilitychange',()=>{

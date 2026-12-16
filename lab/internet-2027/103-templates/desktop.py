@@ -99,6 +99,16 @@ def run(browser,opts,width,seed):
             assert mismatch.status==409
             wrong_headers=p.request.post(base+"/api/templates",data={"world_id":world,"goals":[]})
             assert wrong_headers.status==403
+            if width==390:
+                second=call(p,base,"/app/api/worlds",dict(name="Другой мир",seed=seed+10000,residents=24))
+                assert second["opened"] and second["id"]!=world
+                p.get_by_text("Нет доступа к прежнему миру",exact=False).wait_for()
+                assert not p.locator("article").count()
+                assert not p.get_by_role("button",name="Сохранить в игре").count()
+                call(p,base,f"/app/api/worlds/{world}/open",{})
+                enter("Собрать")
+                p.locator("article").wait_for()
+                assert p.locator("article h2").inner_text()==title and start==revision()
             if opts.joint:
                 enter("Сохранить в игре")
                 enter("Отмена")
