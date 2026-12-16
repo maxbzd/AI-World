@@ -2,6 +2,7 @@
 
 pub mod adapter;
 mod events_db;
+mod god_confirmation;
 mod overview;
 
 use adapter::{Paths, RunError, RunSpec};
@@ -282,6 +283,10 @@ async fn api_god(State(s): State<AppState>, body: Result<Json<Value>, axum::extr
     let Json(body) = body.map_err(|e| ApiError(StatusCode::BAD_REQUEST, e.body_text()))?;
     if s.running.load(Ordering::SeqCst) {
         return Err(ApiError(StatusCode::CONFLICT, "a run is in progress; try again when it finishes".into()));
+    }
+    // Never ignore a malformed confirmation and silently apply it unkeyed.
+    if !body.as_object().is_some_and(|obj| obj.keys().all(|k| matches!(k.as_str(), "targets" | "ops" | "note"))) {
+        return god_confirmation::confirm(State(s), body).await;
     }
     let before = s.db(events_db::last_seq).await?;
     let out = s.query(Box::new(move |sim| adapter::god(sim, &body).map_err(|e| (StatusCode::BAD_REQUEST, e)))).await?;

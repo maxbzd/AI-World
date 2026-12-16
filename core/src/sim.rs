@@ -23,6 +23,8 @@ use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::path::Path;
 
+pub mod god_confirmation;
+
 const DISTRESS_COOLDOWN_DAYS: i64 = 60;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -337,13 +339,11 @@ impl Sim {
         }
     }
 
-    /// The player acts as God on people. Committed at once, as an event like any other.
-    pub fn god(&mut self, targets: Vec<ResidentId>, ops: Vec<GodOp>, note: &str) -> Result<()> {
-        let targets: Vec<ResidentId> = targets.into_iter().filter(|t| self.world.residents.contains_key(t)).collect();
+    fn validate_god(&self, targets: &[ResidentId], ops: &[GodOp]) -> Result<()> {
         if targets.is_empty() || ops.is_empty() {
             bail!("nothing to do: no such residents or no operations");
         }
-        for op in &ops {
+        for op in ops {
             match op {
                 GodOp::Meeting{..} if !(2..=12).contains(&targets.len()) || targets.iter().collect::<BTreeSet<_>>().len()!=targets.len() || targets.iter().any(|id|!self.world.residents[id].alive)=>bail!("Выберите от 2 до 12 живых участников"),
                 GodOp::Memory{replace:Some(i),..} if targets.len()!=1 || self.world.residents[&targets[0]].portrait.as_ref().is_none_or(|p|*i>=p.memories.len())=>bail!("Проверьте воспоминание"),
@@ -354,6 +354,13 @@ impl Sim {
                 _ => {}
             }
         }
+        Ok(())
+    }
+
+    /// The player acts as God on people. Committed at once, as an event like any other.
+    pub fn god(&mut self, targets: Vec<ResidentId>, ops: Vec<GodOp>, note: &str) -> Result<()> {
+        let targets: Vec<ResidentId> = targets.into_iter().filter(|t| self.world.residents.contains_key(t)).collect();
+        self.validate_god(&targets, &ops)?;
         let t = self.world.now;
         self.store.begin()?;
         let res = self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() });
