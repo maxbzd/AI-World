@@ -75,6 +75,7 @@ async function api(body) {
 function clear(msg) {
   view = null;
   panes.replaceChildren();
+  panes.inert=false;
   roles.replaceChildren();
   $('clock').textContent='';
   notice.textContent=msg;
@@ -170,7 +171,13 @@ function perspective() {
   list.id='actor';
   list.setAttribute('aria-label','Вымышленный житель');
   for (const p of view.people) list.add(new Option(nameOf(p.id),p.id));
-  if (actor) list.value=actor;
+  if (actor) {
+    list.value=actor;
+    list.onchange=()=>{
+      panes.inert=Number(list.value)!==actor;
+      notice.textContent=panes.inert ? 'Чтобы действовать за другого жителя, нажмите «Сменить жителя».' : '';
+    };
+  }
   const choose=button(actor ? 'Сменить жителя' : 'Режим Бога',()=>{
     if (!list.value) return;
     actor=Number(list.value);
@@ -190,20 +197,25 @@ function sidebar() {
   input.type='search';
   input.placeholder='Поиск по заголовку';
   input.setAttribute('aria-label',input.placeholder);
+  const shelves=node('select');
+  shelves.setAttribute('aria-label','Сборники жителей');
+  shelves.add(new Option('Все сборники',''));
+  for (const owner of new Set(view.pages.map(c=>c.owner))) shelves.add(new Option(nameOf(owner),owner));
   const index=node('div',null,'index');
   const filter=()=>{
     const q=input.value.trim().toLocaleLowerCase('ru');
     index.replaceChildren();
-    for (const c of view.pages.filter(c=>c.title.toLocaleLowerCase('ru').includes(q))) {
-      const b=button(c.title+' · v'+c.target.version,()=>go('article',c.target.id),c.target.id===page?'selected':'');
+    for (const c of view.pages.filter(c=>(!shelves.value || c.owner===Number(shelves.value)) && c.title.toLocaleLowerCase('ru').includes(q))) {
+      const b=button(c.title+' · №'+c.target.id+' / v'+c.target.version,()=>go('article',c.target.id),c.target.id===page?'selected':'');
       b.dataset.article=c.target.id;
       index.append(b);
     }
     if (!index.childElementCount) index.append(node('small',q?'Ничего не найдено':'Статей пока нет'));
   };
   input.oninput=filter;
+  shelves.onchange=filter;
   filter();
-  nav.append(input,index);
+  nav.append(input,shelves,index);
   return nav;
 }
 function sourceLink(s) {
@@ -315,17 +327,21 @@ function showVersions(sheet,v) {
   const versions=view.page.versions;
   const labelOf=e=>'v'+e.target.version+' · '+nameOf(e.author)+' · событие №'+e.seq;
   const compare=node('div',null,'diff');
-  const pick=node('select');
-  pick.setAttribute('aria-label','Сравнить с текущей');
+  const pick=node('select'), right=node('select');
+  pick.setAttribute('aria-label','Ранняя версия');
+  right.setAttribute('aria-label','Поздняя версия');
   for(const {edition:e} of versions.slice(0,-1)) pick.add(new Option(labelOf(e)));
+  for(const {edition:e} of versions.slice(1)) right.add(new Option(labelOf(e)));
   if (pick.options.length) {
-    sheet.append(node('h3','Сравнить с текущей'),pick);
+    sheet.append(node('h3','Сравнить версии'),pick,right);
     pick.selectedIndex=pick.options.length-1;
+    right.selectedIndex=right.options.length-1;
   }
   const draw=()=>{
     compare.replaceChildren();
     const old=versions[pick.selectedIndex]?.edition;
-    for(const item of [old,v].filter(Boolean)) {
+    const recent=versions[right.selectedIndex+1].edition;
+    for(const item of [old,recent].filter(Boolean)) {
       const el=node('section',null,'piece');
       el.append(node('small',labelOf(item)),node('h3',item.title),node('p',item.body),
         node('p','Основание: '+item.reason,'meta'));
@@ -344,7 +360,14 @@ function showVersions(sheet,v) {
       compare.append(el);
     }
   };
-  pick.onchange=draw;
+  pick.onchange=()=>{
+    if (pick.selectedIndex>right.selectedIndex) right.selectedIndex=pick.selectedIndex;
+    draw();
+  };
+  right.onchange=()=>{
+    if (pick.selectedIndex>right.selectedIndex) pick.selectedIndex=right.selectedIndex;
+    draw();
+  };
   draw();
   sheet.append(compare,node('h3','История'));
   for(const {edition:e} of [...versions].reverse())
@@ -376,7 +399,7 @@ function article(sheet) {
   const choices=[['article','Статья'],['talk','Спор · '+article.comments.length],['versions','Версии · '+article.versions.length]];
   if(actor) choices.push(['edit','Править']);
   for(const [k,text] of choices) tabs.append(button(text,()=>go(k),tab===k?'selected':''));
-  sheet.append(tabs);
+  sheet.append(node('p','Сборник · '+nameOf(article.owner),'meta'),tabs);
   if(tab==='versions') return showVersions(sheet,v);
   if(tab==='talk') return discussion(sheet,v);
   if(tab==='edit' && actor) return hasRead(v) ? articleForm(sheet,v) : readHint(sheet,v);

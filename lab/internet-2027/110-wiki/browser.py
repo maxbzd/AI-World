@@ -118,6 +118,7 @@ def exercise(binary, browser, path, shots, width, seed):
             expect(p.locator(".sheet")).to_contain_text("Ссылки: 2 · Разных корней: 1")
             article = trial.read()["pages"][0]["target"]["id"]
             as_actor(reader)
+            p.get_by_label("Сборники жителей").select_option(str(a))
             p.get_by_role("searchbox").fill("мастерс")
             p.locator(f'[data-article="{article}"]').click()
             ready()
@@ -170,6 +171,9 @@ def exercise(binary, browser, path, shots, width, seed):
             p.locator("#undo").fill("Испытание отмены без удаления v2")
             press("Вернуть v1")
             assert trial.read(article=article)["page"]["versions"][-1]["edition"]["restored"]==1
+            p.get_by_label("Поздняя версия").select_option(index=0)
+            expect(p.locator(".diff")).to_contain_text(day2)
+            expect(p.locator(".diff")).to_contain_text(day1)
             p.reload()
             ready()
             p.locator(f'[data-article="{article}"]').click()

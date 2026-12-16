@@ -46,7 +46,7 @@ footer { border-top:1px solid var(--line); margin:32px 0; padding-top:12px; colo
 @media(max-width:760px) {
   .layout,.diff { grid-template-columns:minmax(0,1fr); }
   .side { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .side input,.index { grid-column:1/-1; }
+  .side input,.side select,.index { grid-column:1/-1; }
   .index { max-height: 132px; overflow:auto; }
   .hero { padding:16px 0; }
   .wrap { gap:5px; padding-block:10px; }

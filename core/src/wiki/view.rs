@@ -60,7 +60,7 @@ impl Lookup<'_> {
             .filter_map(|n| {
                 let p = self.article(*n)?;
                 let head = p.head();
-                Some(json!({"target":head.target,"title":head.title,"seq":head.seq}))
+                Some(json!({"owner":p.versions[0].author,"target":head.target,"title":head.title,"seq":head.seq}))
             })
             .collect();
         let page = id.and_then(|n| self.article(n)).map(|p| self.detail(p));
