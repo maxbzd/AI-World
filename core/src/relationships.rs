@@ -33,6 +33,7 @@ pub enum Frequency {
     Off,
     Rare,
     Regular,
+    Occasional,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -184,6 +185,19 @@ impl State {
         self.options
             .is_some_and(|o| o.frequency != Frequency::Off && (!o.different_only || a != b))
     }
+    // A personal, daily disposition to initiate. Never gate the recipient's
+    // answer by whether they feel like *initiating* that day. Keyed rather
+    // than drawn per attempt, so a retry or reopening cannot reroll it.
+    fn initiates_today(&self, id: u32, at: SimTime) -> bool {
+        if !self
+            .options
+            .is_some_and(|o| o.frequency == Frequency::Occasional)
+        {
+            return true;
+        }
+        let day = at.0.div_euclid(MIN_PER_DAY);
+        Rng::keyed(self.origin, &[0x76_6964, u64::from(id), day as u64]).range(0, 3) == 0
+    }
     fn ready(&self, me: &Resident, other: &Resident, at: SimTime) -> bool {
         self.obstacle(me, other, at).is_none()
     }
@@ -305,6 +319,9 @@ pub fn candidates(
     at: SimTime,
 ) -> Option<Vec<u32>> {
     w.relationships.options?;
+    if !w.relationships.initiates_today(me.id, at) {
+        return Some(Vec::new());
+    }
     Some(
         nearby
             .iter()
@@ -360,6 +377,7 @@ pub fn gate(
         if !free(me)
             || !free(b)
             || !state.permits(me.sex, b.sex)
+            || !state.initiates_today(me.id, at)
             || w.residents
                 .values()
                 .any(|r| r.alive && (r.partner == Some(me.id) || r.partner == Some(b.id)))
@@ -436,6 +454,10 @@ pub fn load(store: &crate::store::Store) -> anyhow::Result<Option<Options>> {
             frequency,
             different_only,
         } = serde_json::from_str(&v)?;
+        anyhow::ensure!(
+            frequency != Frequency::Occasional,
+            "Неизвестный режим отношений в формате лаборатории №48"
+        );
         return Ok(Some(Options {
             frequency,
             different_only,

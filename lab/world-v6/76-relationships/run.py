@@ -25,8 +25,10 @@ def jobs(series):
                      'old' + ('M' if r['arm'] == 'B' else r['arm']))
                     for r in csv.DictReader(f)]
     start, count = {'pilot': (760001, 8), 'study': (761001, 48),
-                    'owner': (762001, 4), 'reserve': (763001, 48)}[series]
-    return [(seed, 24, 180, arm) for seed in range(start, start + count) for arm in ARMS]
+                    'owner': (762001, 4), 'reserve': (763001, 48),
+                    'pace-owner': (764001, 4)}[series]
+    arms = ARMS + ('PQ' if series in ('reserve', 'pace-owner') else '')
+    return [(seed, 24, 180, arm) for seed in range(start, start + count) for arm in arms]
 
 
 def batch(exe, lines, stop):
@@ -107,7 +109,8 @@ def differences(rows):
     seeds = sorted({s for _, s in lookup})
     rng = random.Random(7600)
     draws = [[rng.choice(range(len(seeds))) for _ in seeds] for _ in range(2000)]
-    for a, b in COMPARISONS:
+    extra = ('PS', 'QD', 'QR') if ('P', seeds[0]) in lookup else ()
+    for a, b in COMPARISONS + extra:
         for key in FIELDS:
             d = [lookup[a, s][key] - lookup[b, s][key] for s in seeds]
             samples = sorted(sum(d[i] for i in draw) / len(d) for draw in draws)
@@ -153,7 +156,7 @@ def write(out, rows, series):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('series', choices=('historical', 'pilot', 'study', 'owner', 'reserve'))
+    p.add_argument('series', choices=('historical', 'pilot', 'study', 'owner', 'reserve', 'pace-owner'))
     p.add_argument('--exe', type=Path, default=ROOT / 'target/release/examples/relationships')
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--workers', type=int, choices=range(1, 5), default=1)
@@ -162,12 +165,12 @@ def main():
         p.error('use a new output directory')
     exe = args.exe.resolve(strict=True)
     rows = simulate(exe, args.series, args.workers)
-    if args.series == 'owner':
+    if args.series in ('owner', 'pace-owner'):
         comparison = simulate(exe, args.series, args.workers, stop=61)
         if rows != comparison:
             bad = next((r['seed'], r['arm']) for r, t in zip(rows, comparison) if r != t)
             raise ValueError(f'restart diverged: {bad}')
-        print('All 32 fresh worlds agree with day-61 restart')
+        print(f'All {len(rows)} fresh worlds agree with day-61 restart')
     write(args.out, rows, args.series)
     print(f'{len(rows)} audited worlds -> {args.out}')
 

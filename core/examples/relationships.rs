@@ -34,6 +34,7 @@ fn mode(arm: &str) -> Result<Option<Options>> {
     }
     let frequency = match arm {
         "R" => Frequency::Rare,
+        "P" | "Q" => Frequency::Occasional,
         "Z" => Frequency::Off,
         "M" | "C" | "S" | "E" | "D" | "X" => Frequency::Regular,
         _ => bail!("Unknown arm {arm}"),
@@ -41,8 +42,8 @@ fn mode(arm: &str) -> Result<Option<Options>> {
     Ok(Some(Options {
         frequency,
         different_only: matches!(arm, "C" | "X"),
-        activities: matches!(arm, "S" | "D" | "R" | "Z" | "X"),
-        express: matches!(arm, "E" | "D" | "R" | "Z" | "X"),
+        activities: matches!(arm, "S" | "D" | "R" | "Z" | "X" | "P" | "Q"),
+        express: matches!(arm, "E" | "D" | "R" | "Z" | "X" | "Q"),
     }))
 }
 

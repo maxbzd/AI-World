@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 import time
 from urllib.request import urlopen
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -88,7 +89,7 @@ def capture(page, out, name, selector):
     page.screenshot(path=out / (name + '.jpg'), type='jpeg', quality=88, animations='disabled')
 
 
-def exercise(browser, url, data, out, seed):
+def exercise(browser, url, data, out, seed, pace):
     context = browser.new_context(base_url=url, viewport={'width': 1366, 'height': 925},
                                   reduced_motion='reduce', locale='ru-RU')
     requests = context.request
@@ -115,10 +116,13 @@ def exercise(browser, url, data, out, seed):
     assert page.locator('input[name="activities"]').is_checked()
     frequency.select_option('Rare')
     assert 'втрое' in page.locator('#romance-hint').inner_text()
+    if pace:
+        frequency.select_option('Occasional')
+        assert 'из трёх' in page.locator('#romance-hint').inner_text()
     page.goto('/menu/#settings')
     page.wait_for_function("!document.querySelector('#nw-romance')")
     page.goto('/menu/#new')
-    assert frequency.input_value() == 'Rare' and other.is_checked()
+    assert frequency.input_value() == ('Occasional' if pace else 'Rare') and other.is_checked()
     capture(page, out, 'new-world', '#nw-romance')
     page.set_viewport_size({'width': 390, 'height': 844})
     frequency.select_option('Off')
@@ -131,16 +135,21 @@ def exercise(browser, url, data, out, seed):
     page.locator('#nw-go').click()
     page.locator('#toasts .bad').wait_for()
     assert frequency.is_enabled() and other.is_disabled()
-    frequency.select_option('Regular')
+    mode = 'Occasional' if pace else 'Regular'
+    frequency.select_option(mode)
     assert other.is_checked()
     page.set_viewport_size({'width': 1366, 'height': 925})
-    expected = dict(frequency='Regular', activities=True, express=True, different_only=True)
+    expected = dict(frequency=mode, activities=True, express=True, different_only=True)
     with page.expect_response(lambda r: r.url.endswith('/app/api/worlds') and r.request.method == 'POST') as item:
         page.locator('#nw-go').click()
     res = item.value
-    assert res.ok and res.json()['opened'], res.text()
+    assert res.ok, res.status
     assert res.request.post_data_json['relationships'] == expected
-    identifier = res.json()['id']
+    # Chromium can evict a response body on navigation. Verify the actual
+    # destination and opened world instead of depending on that body.
+    page.wait_for_url('**/menu/studio.html?*', wait_until='commit')
+    [identifier] = parse_qs(urlsplit(page.url).query)['id']
+    assert requests.get(APP + '/worlds').json()['current'] == identifier
     path = f'{APP}/worlds/{identifier}/relationships'
     assert requests.get(path).json()['settings'] == expected
     page.locator('[data-do=start]').click()
@@ -154,7 +163,7 @@ def exercise(browser, url, data, out, seed):
     assert r.ok, r.text()
     before = history(data, identifier)
     page.locator('button[data-a=relationships]').click()
-    assert frequency.input_value() == 'Regular'
+    assert frequency.input_value() == mode
     assert other.is_checked()
     frequency.select_option('Off')
     page.locator('input[name=activities]').uncheck()
@@ -201,6 +210,7 @@ def main():
     p.add_argument('--browser', default=shutil.which('chromium'))
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--seed', type=int, default=762091)
+    p.add_argument('--pace', action='store_true')
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     exe = args.exe.resolve(strict=True)
@@ -211,7 +221,7 @@ def main():
                                          args=['--disable-gpu', '--disable-background-networking'])
         print('Chromium', browser.version)
         with desktop(data, exe) as url:
-            identifier, before, saved = exercise(browser, url, data, args.out, args.seed)
+            identifier, before, saved = exercise(browser, url, data, args.out, args.seed, args.pace)
         with desktop(data, exe) as url:
             client = browser.new_context(base_url=url).request
             assert client.post(APP + '/worlds/' + identifier + '/open', headers=H, data={}).ok

@@ -216,7 +216,11 @@ impl State {
     /// If the random neighbour wasn't a date candidate, a resident may also
     /// remember a recent contact across town. Never query their private choice.
     pub fn express(&self, w: &World, me: &Resident, at: SimTime) -> Option<(u32, f32)> {
-        if !self.options?.express || !free(me) || !free_slot(w, me.id, at, 120) {
+        if !self.options?.express
+            || !self.initiates_today(me.id, at)
+            || !free(me)
+            || !free_slot(w, me.id, at, 120)
+        {
             return None;
         }
         me.relations

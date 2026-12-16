@@ -68,6 +68,14 @@ class Counters(unittest.TestCase):
         self.bad('M', alive=1, paired=2)
         self.bad('M', alone_paired=1)
 
+    def test_pace_series_is_disjoint_and_preserves_controls(self):
+        controls = run.jobs('study')
+        extra = run.jobs('reserve')
+        self.assertEqual(len(extra), 480)
+        self.assertEqual(len(run.jobs('pace-owner')), 40)
+        self.assertTrue({s for s, *_ in controls}.isdisjoint({s for s, *_ in extra}))
+        self.assertEqual({arm for *_, arm in extra}, set('AMSEDXRZPQ'))
+
     def test_modes(self):
         self.bad('M', offers=1)
         self.bad('X', asks=1, accepted=1, mutual=1, pairs=1, same=1, alive=2, paired=2)

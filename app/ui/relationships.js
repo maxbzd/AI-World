@@ -6,7 +6,8 @@ export function relationships(root, initial, editing = false) {
     <select id="romance-frequency" aria-describedby="romance-hint">
       ${editing ? '' : '<option value="">Как раньше · R6</option>'}
       <option value="Regular">По взаимному интересу</option>
-      <option value="Rare">Реже · дольше знакомиться</option>
+      <option value="Rare">Дольше знакомиться</option>
+      <option value="Occasional">Реже приглашать на свидание</option>
       <option value="Off">Выключены</option>
     </select>
     <p class="small muted" id="romance-hint" role="status"></p>
@@ -25,6 +26,7 @@ export function relationships(root, initial, editing = false) {
       '': 'Прежние правила игры. Чтобы настроить отношения, выберите другой режим.',
       Regular: 'Нужны хорошие контакты в разные дни и время на знакомство. Согласие не гарантировано.',
       Rare: 'До приглашения нужно втрое больше времени. Отказ даёт паузу для обоих.',
+      Occasional: 'В среднем один день из трёх есть настрой пригласить. Ответ другого человека не зависит от его готовности приглашать.',
       Off: 'Без новых пар, в том числе при создании в Студии. Дружеские встречи продолжаются.'
     })[frequency.value];
     root.querySelector('.romance-options').hidden = !frequency.value;

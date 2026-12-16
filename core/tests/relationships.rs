@@ -328,6 +328,11 @@ fn no_old_world_rewrite_and_48_compatibility() -> Result<()> {
     assert_eq!(policy::load(&s.store)?, None);
     assert!(s.change_relationships(STANDARD, OFF).is_err());
     assert_eq!(s.store.meta_get(policy::KEY)?, None);
+    s.store.meta_set(
+        "lab48.v1",
+        r#"{"frequency":"Occasional","different_only":true}"#,
+    )?;
+    assert!(policy::load(&s.store).is_err());
     s.store
         .meta_set("lab48.v1", r#"{"frequency":"Rare","different_only":true}"#)?;
     let old = Options {
@@ -387,6 +392,48 @@ fn off_and_filter_preserve_established_pair_and_log() -> Result<()> {
     assert!(!may(&s.world));
     assert_eq!(s.world.relationships.track(1, 2).dates, 0);
     Ok(())
+}
+
+#[test]
+fn pace_only_gates_the_sender_and_cannot_be_rerolled() {
+    let mut sim = acquainted();
+    let w = &mut sim.world;
+    w.relationships.options.as_mut().unwrap().frequency = Frequency::Occasional;
+    let asks = |w: &World, a, b, at| {
+        policy::gate(
+            w,
+            &w.residents[&a],
+            &Primitive::Date { who: b },
+            at,
+            &mut false,
+        )
+        .is_ok()
+    };
+    let mut days = Vec::new();
+    for day in 24..=78 {
+        let at = w.start.plus_days(day);
+        let allowed = asks(w, 1, 2, at);
+        assert_eq!(w.view(1, at).express_interest.is_some(), allowed);
+        assert_eq!(asks(w, 1, 2, SimTime(at.0 + 5)), allowed);
+        assert!(w.view(1, at).shared_activity.is_some());
+        days.push((at, allowed, asks(w, 2, 1, at)));
+    }
+    // If we applied the gate symmetrically, neither could ever be true.
+    assert!(days.iter().any(|&(_, a, b)| a && !b));
+    assert!(days.iter().any(|&(_, a, b)| b && !a));
+    w.apply(w.now, &Event::Reseeded { seed: 446 });
+    w.residents.get_mut(&2).unwrap().name = "Новое имя".into();
+    for (at, a, b) in days {
+        assert_eq!((asks(w, 1, 2, at), asks(w, 2, 1, at)), (a, b));
+    }
+    // The original-neighbour path (not just the cross-town fallback).
+    w.residents.get_mut(&2).unwrap().district = "ward-1".into();
+    for day in 24..=48 {
+        let at = w.start.plus_days(day);
+        let view = w.view(1, at);
+        assert!(view.nearby.iter().any(|o| o.id == 2));
+        assert_eq!(view.relationships.unwrap().contains(&2), asks(w, 1, 2, at));
+    }
 }
 
 #[test]

@@ -28,7 +28,16 @@ def build(path, target, example):
     env = dict(os.environ, CARGO_TARGET_DIR=str(target), CARGO_INCREMENTAL='0',
                CARGO_BUILD_JOBS='1', CARGO_PROFILE_RELEASE_LTO='false',
                CARGO_PROFILE_RELEASE_CODEGEN_UNITS='256')
+    # copytree preserves mtimes. These two path packages have identical
+    # names/versions: an old lib can otherwise look fresh in a shared cache.
+    # Touch only the private snapshots; separate their core fingerprints too.
+    (path / 'core/src/lib.rs').touch()
+    historical = example == 'reference'
+    if (path / 'core/src/relationships.rs').exists() == historical:
+        raise ValueError('wrong snapshot')
+    units = 255 if historical else 256
     sp.run(['cargo', '--config', 'profile.release.package.aiworld-core.opt-level=0',
+            '--config', f'profile.release.package.aiworld-core.codegen-units={units}',
             'build', '--locked', '--release', '-p', 'aiworld-core', '--example', example],
            cwd=path, env=env, check=True)
     return target / 'release/examples' / (example + ('.exe' if os.name == 'nt' else ''))
