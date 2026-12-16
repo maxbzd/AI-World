@@ -33,6 +33,12 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        // Never expose private wallet details or participant IDs on HTTP/WS.
+        if kind == "payment" || payload.get("type").and_then(Value::as_str) == Some("payment") {
+            out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": "private", "subject": null, "payload": {"type":"private"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -76,5 +82,28 @@ mod tests {
         assert_eq!(payload["actions"][0]["effects"][0][1]["amount"],-2000);
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
+    }
+}
+
+#[cfg(test)]
+mod payment_privacy {
+    use super::*;
+    #[test]
+    fn a_private_page_keeps_its_cursor_but_no_subject_or_amount() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("synthetic.db");
+        let db = Connection::open(&path).unwrap();
+        db.execute_batch("CREATE TABLE events(seq INTEGER,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+        for (seq, kind) in [(1, "payment"), (2, "unexpected")] {
+            let payload = json!({"type":"payment","record":{"private_request":"only-for-buyer","amount_minor":12345}});
+            db.execute("INSERT INTO events VALUES (?1,7,?2,4,?3)", params![seq,kind,payload.to_string()]).unwrap();
+        }
+        let (events, last) = events_after(&path, 0, 10).unwrap();
+        assert_eq!((events.len(), last), (2, 2));
+        for row in events {
+            assert_eq!(row["kind"], "private");
+            assert_eq!(row["subject"], Value::Null);
+            assert_eq!(row["payload"], json!({"type":"private"}));
+        }
     }
 }

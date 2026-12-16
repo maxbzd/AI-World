@@ -35,6 +35,7 @@ pub mod mind;
 pub mod mock;
 pub mod model;
 pub mod pack;
+pub mod payments;
 pub mod pricing;
 pub mod projects;
 mod recall;
