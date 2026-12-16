@@ -72,6 +72,10 @@ impl Book {
         let seal = store.meta_get(SEAL)?;
         let expected = (!self.is_empty()).then(|| self.seal.to_string());
         ensure!(seal == expected, "Повреждён журнал доставки");
+        if !self.is_empty() {
+            let now = store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok());
+            ensure!(now.is_some_and(|t| t >= self.last), "Часы отстают от рейса");
+        }
         Ok(())
     }
 }
@@ -178,7 +182,11 @@ impl Sim {
         {
             return reject(Reason::Unavailable);
         }
-        let input = if c.action == Action::Pack {
+        let input = if c.action == Action::Cancel && !w.delivery.parcels.contains_key(&c.order_id) {
+            // The customer may have moved since settlement. Do not require
+            // packing, a deliverable address or new terms in order to cancel.
+            Some(&m)
+        } else if c.action == Action::Pack {
             let valid = |d: &String| {
                 self.pack
                     .city(&m.city)
@@ -204,7 +212,20 @@ impl Sim {
             Ok(r) => r,
             Err(e) => return reject(e),
         };
-        let cost = record.trip.map_or(0, |r| r.end - r.start);
+        if record.categories.iter().any(|category| {
+            !self.pack.category(category).is_some_and(|c| {
+                c.leaf && matches!(c.unit.as_str(), "item" | "pair" | "set" | "pack")
+            })
+        }) {
+            return reject(Reason::Unavailable);
+        }
+        let cost = record.trip.map_or(
+            i64::from(
+                matches!(c.action, Action::Receive | Action::Refuse)
+                    && m.method == Method::LocalDelivery,
+            ),
+            |r| r.end - r.start,
+        );
         let seal = record.seal(w.delivery.seal);
         let event = Event::Delivery {
             record: Box::new(record),

@@ -208,7 +208,13 @@ impl World {
 }
 
 impl Manifest {
-    fn validate(&self, w: &World, at: SimTime, revision: i64) -> Result<Vec<String>, Reason> {
+    fn validate(
+        &self,
+        w: &World,
+        at: SimTime,
+        revision: i64,
+        packing: bool,
+    ) -> Result<Vec<String>, Reason> {
         if self.currency != "UAH"
             || !(1..self.payment_ref).contains(&self.order_id)
             || self.payment_ref > revision
@@ -230,15 +236,17 @@ impl Manifest {
         let b = w
             .businesses
             .get(&self.seller)
-            .filter(|b| {
-                b.open
-                    && b.founded.0 <= self.created_minute
-                    && b.owner == self.owner
-                    && b.city == self.city
-                    && b.district == self.warehouse
-            })
+            .filter(|b| b.founded.0 <= self.created_minute)
             .ok_or(Reason::Unavailable)?;
-        person(w, self.owner, at).ok_or(Reason::Unavailable)?;
+        if packing
+            && (!b.open
+                || b.owner != self.owner
+                || b.city != self.city
+                || b.district != self.warehouse
+                || person(w, self.owner, at).is_none())
+        {
+            return Err(Reason::Unavailable);
+        }
         let mut lots = BTreeSet::new();
         let mut categories = Vec::new();
         let mut total = self.delivery_minor;
@@ -250,12 +258,14 @@ impl Manifest {
             {
                 return Err(Reason::Invalid);
             }
-            let product = b
-                .products
-                .iter()
-                .find(|p| p.id == line.product_id && !p.category.is_empty())
-                .ok_or(Reason::Unavailable)?;
-            categories.push(product.category.clone());
+            if packing {
+                let mut products = b.products.iter().filter(|p| p.id == line.product_id);
+                let product = products.next().ok_or(Reason::Unavailable)?;
+                if product.category.is_empty() || products.next().is_some() {
+                    return Err(Reason::Unavailable);
+                }
+                categories.push(product.category.clone());
+            }
             total += line.price_minor * i64::from(line.quantity);
         }
         if total != self.total_minor {
@@ -386,6 +396,7 @@ pub(crate) struct Book {
     payments: BTreeSet<i64>,
     lanes: BTreeMap<BusinessId, i64>,
     trips: BTreeMap<ResidentId, Trip>,
+    at_door: BTreeMap<ResidentId, i64>,
     receipts: BTreeMap<ResidentId, BTreeMap<String, i64>>,
     seal: u64,
     #[serde(skip)]
@@ -427,7 +438,7 @@ impl Record {
         let mut refs = vec![c.order_id];
         let mut trip = None;
         let (m, ready_minute) = if let Some(m) = input {
-            if c.action != Action::Pack
+            if !matches!(c.action, Action::Pack | Action::Cancel)
                 || m.order_id != c.order_id
                 || m.world_id != c.world_id
                 || m.buyer != c.actor
@@ -436,16 +447,21 @@ impl Record {
             {
                 return Err(Reason::Conflict);
             }
-            categories = m.validate(w, t, w.journal_revision)?;
-            if !m.present(w, t) {
-                return Err(Reason::Address);
-            }
+            categories = m.validate(w, t, w.journal_revision, c.action == Action::Pack)?;
             refs.push(m.payment_ref);
-            let ready = (t.0.max(book.lane(m.seller)) + pack_time(m.units())).max(m.ready_minute);
-            if ready > t.0 + 30 * 1440 {
-                return Err(Reason::Busy);
+            if c.action == Action::Cancel {
+                (m, m.ready_minute)
+            } else {
+                if !m.present(w, t) {
+                    return Err(Reason::Address);
+                }
+                let ready =
+                    (t.0.max(book.lane(m.seller)) + pack_time(m.units())).max(m.ready_minute);
+                if ready > t.0 + 30 * 1440 {
+                    return Err(Reason::Busy);
+                }
+                (m, ready)
             }
-            (m, ready)
         } else {
             let p = book.parcels.get(&c.order_id).ok_or(Reason::Unavailable)?;
             let m = &p.order;
@@ -545,7 +561,9 @@ impl Record {
             .insert(c.request_id.clone(), seq);
         if let Some(m) = &self.manifest {
             book.payments.insert(m.payment_ref);
-            book.lanes.insert(m.seller, self.ready_minute);
+            if c.action == Action::Pack {
+                book.lanes.insert(m.seller, self.ready_minute);
+            }
             book.parcels.insert(
                 m.order_id,
                 Parcel {
@@ -572,6 +590,24 @@ impl Record {
         }
         if c.action == Action::Retry {
             p.trip = None;
+        }
+        if c.action == Action::Cancel {
+            let seller = p.order.seller;
+            // Do not shift a later promised slot; only release unused tail capacity.
+            let last = book
+                .parcels
+                .values()
+                .filter(|p| p.order.seller == seller && p.action != Action::Cancel)
+                .map(|p| p.ready)
+                .max()
+                .unwrap_or_default();
+            book.lanes.insert(seller, last);
+            return vec![];
+        }
+        if matches!(c.action, Action::Receive | Action::Refuse)
+            && p.order.method == Method::LocalDelivery
+        {
+            book.at_door.insert(p.order.buyer, book.last);
         }
         let mut effects = Vec::new();
         if c.action == Action::Receive {

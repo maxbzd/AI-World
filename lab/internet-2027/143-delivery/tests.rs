@@ -140,7 +140,16 @@ fn fixture(s: &Sim, order_id: i64, buyer: u32, method: Method, quantity: u16) ->
         ready_minute: terms.ready_minute,
         items: vec![Line {
             lot_id: order_id - 1,
-            product_id: b.products[0].id,
+            product_id: b
+                .products
+                .iter()
+                .find(|p| {
+                    s.pack.category(&p.category).is_some_and(|c| {
+                        c.leaf && matches!(c.unit.as_str(), "item" | "pair" | "pack" | "set")
+                    })
+                })
+                .expect("physical product")
+                .id,
             quantity,
             price_minor: 12345,
         }],
@@ -527,19 +536,24 @@ fn controls_identical_repeat_and_legacy_copy() -> Result<()> {
     let (_new, mut c) = make(seed)?;
     assert_eq!(a.world.digest(), b.world.digest());
     let begin = Instant::now();
-    advance(&mut a, 10080)?;
+    for t in [427, 477, 10080] {
+        advance(&mut a, t)?;
+    }
     let off = begin.elapsed().as_micros();
     advance(&mut b, 10080)?;
     assert_eq!(a.world.digest(), b.world.digest());
     assert_eq!(a.world.digest(), open(&dir.db())?.world.digest());
     let f = fixture(&c, 28, 2, Method::LocalDelivery, 1);
     let now = Instant::now();
-    ok(&mut c, &f, 2, Action::Pack)?;
-    advance(&mut c, 427)?;
-    ok(&mut c, &f, 4, Action::Depart)?;
-    advance(&mut c, 477)?;
-    ok(&mut c, &f, 2, Action::Receive)?;
-    advance(&mut c, 10080)?;
+    for (who, action, until) in [
+        (2, Action::Pack, 427),
+        (4, Action::Depart, 477),
+        (2, Action::Receive, 10080),
+    ] {
+        let command = cmd(&c, who, 28, action);
+        assert_eq!(send(&mut c, &f, command)?.reason, Reason::Applied);
+        advance(&mut c, until)?;
+    }
     let on = now.elapsed().as_micros();
     let after = open(&_new.db())?;
     assert_eq!(after.world.digest(), c.world.digest());
@@ -563,5 +577,109 @@ fn controls_identical_repeat_and_legacy_copy() -> Result<()> {
         "on_seq":c.world.journal_revision,"legacy_reopen":copy,
         "off_digest":format!("{:016x}",a.world.digest()),"on_digest":format!("{:016x}",c.world.digest())})
     );
+    Ok(())
+}
+
+#[test]
+fn cancellation_before_packing_after_move_does_not_consume_capacity() -> Result<()> {
+    let (dir, mut s) = make(seed())?;
+    let f = fixture(&s, 25, 2, Method::LocalDelivery, 1);
+    s.god(
+        vec![2],
+        vec![GodOp::MoveCity {
+            city: "warsaw".into(),
+            district: "wola".into(),
+        }],
+        "После расчёта",
+    )?;
+    attempt(&mut s, &f, 2, Action::Pack, Reason::Address)?;
+    ok(&mut s, &f, 2, Action::Cancel)?;
+    let mut s = open(&dir.db())?;
+    stage(&s, &f, Stage::Cancelled)?;
+    assert_eq!(view(&s, &f)?.received_units, 0);
+    let other = fixture(&s, 30, 3, Method::Pickup, 2);
+    assert_eq!(other.0.ready_minute, 429);
+    ok(&mut s, &other, 3, Action::Pack)?;
+    assert_eq!(
+        s.world
+            .delivery_offer(3, 1, 1, Method::Pickup)
+            .unwrap()
+            .ready_minute,
+        436
+    );
+    ok(&mut s, &other, 3, Action::Cancel)?;
+    assert_eq!(
+        s.world
+            .delivery_offer(3, 1, 1, Method::Pickup)
+            .unwrap()
+            .ready_minute,
+        427
+    );
+    Ok(())
+}
+
+#[test]
+fn two_couriers_one_customer_consents_to_one_handover_per_minute() -> Result<()> {
+    let (dir, mut s) = make(seed())?;
+    let a = fixture(&s, 25, 2, Method::LocalDelivery, 1);
+    let b = fixture(&s, 30, 2, Method::LocalDelivery, 1);
+    ok(&mut s, &a, 2, Action::Pack)?;
+    ok(&mut s, &b, 2, Action::Pack)?;
+    advance(&mut s, 434)?;
+    ok(&mut s, &a, 4, Action::Depart)?;
+    ok(&mut s, &b, 6, Action::Depart)?;
+    advance(&mut s, 484)?;
+    assert_eq!(ok(&mut s, &a, 2, Action::Receive)?.cost_minutes, 1);
+    let mut s = open(&dir.db())?;
+    attempt(&mut s, &b, 2, Action::Receive, Reason::Busy)?;
+    advance(&mut s, 485)?;
+    ok(&mut s, &b, 2, Action::Receive)?;
+    Ok(())
+}
+
+#[test]
+fn three_missed_windows_never_turn_into_implicit_delivery() -> Result<()> {
+    let (dir, mut s) = make(seed())?;
+    let f = fixture(&s, 25, 3, Method::LocalDelivery, 1);
+    ok(&mut s, &f, 3, Action::Pack)?;
+    advance(&mut s, 427)?;
+    for n in 1..=3 {
+        ok(&mut s, &f, 4, Action::Depart)?;
+        advance(&mut s, 427 + 35 * n)?;
+        stage(&s, &f, Stage::AwaitingChoice)?;
+        if n < 3 {
+            ok(&mut s, &f, 3, Action::Retry)?;
+        }
+    }
+    let mut s = open(&dir.db())?;
+    attempt(&mut s, &f, 3, Action::Retry, Reason::Limit)?;
+    ok(&mut s, &f, 3, Action::Cancel)?;
+    assert_eq!(view(&s, &f)?.received_units, 0);
+    Ok(())
+}
+
+#[test]
+fn message_wake_during_trip_is_deferred_in_the_real_queue() -> Result<()> {
+    let (dir, mut s) = make(seed())?;
+    let f = fixture(&s, 27, 2, Method::LocalDelivery, 1);
+    ok(&mut s, &f, 2, Action::Pack)?;
+    advance(&mut s, 427)?;
+    ok(&mut s, &f, 4, Action::Depart)?;
+    s.god(
+        vec![4],
+        vec![GodOp::Whisper {
+            text: "Тестовый вопрос".into(),
+        }],
+        "Сообщение во время рейса",
+    )?;
+    assert_eq!(s.world.residents[&4].wake_at, Some(SimTime(532)));
+    let mut copy = open(&dir.db())?;
+    let old = copy.world.residents[&4].life.reflections;
+    advance(&mut copy, 531)?;
+    assert_eq!(copy.world.residents[&4].life.reflections, old);
+    advance(&mut copy, 532)?;
+    assert!(copy.world.residents[&4].life.reflections > old);
+    advance(&mut s, 532)?;
+    assert_eq!(copy.world.digest(), s.world.digest());
     Ok(())
 }

@@ -33,9 +33,12 @@ impl Book {
         }
     }
     pub(crate) fn blocks(&self, id: u32, t: SimTime, duration: i64) -> bool {
-        self.trips
+        self.at_door
             .get(&id)
-            .is_some_and(|trip| t.0 < trip.end && t.0.saturating_add(duration.max(1)) > trip.start)
+            .is_some_and(|m| t.0 <= *m && t.0.saturating_add(duration.max(1)) > *m)
+            || self.trips.get(&id).is_some_and(|trip| {
+                t.0 < trip.end && t.0.saturating_add(duration.max(1)) > trip.start
+            })
     }
 }
 
