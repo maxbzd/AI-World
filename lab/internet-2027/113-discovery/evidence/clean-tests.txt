@@ -1,0 +1,21 @@
+GitHub code and test harness 06e34a14888d9f11efefe92534e5191af5af1488; separate clean profiles
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Python 3.12.16
+Only third-party dependencies prefetched. Fresh aiworld-core in each tree.
+base=5f3e190d7498f94ad6a0635a7e2181822f46b224 editor=61f5480875d8277557e97908ad7357605945e9bb index=c2e19bf752a52200379b87626b0de2ed3134493a code=06e34a14888d9f11efefe92534e5191af5af1488
+   Compiling aiworld-core v0.1.0 (base/core)
+    Finished `dev` profile [unoptimized] target(s) in 42.81s
+   Compiling aiworld-core v0.1.0 (clean2/core)
+    Finished `test` profile [unoptimized] target(s) in 1m 40s
+test business::tests::print_economics ... ignored
+test discovery::web::graph::tests::all_four_site_graphs_against_reachability_oracle ... ok
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test social::reading::tests::directory_rejects_prepublication_links_and_pinned_omissions ... ok
+test result: ok. 113 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 35.52s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+   Compiling aiworld-core v0.1.0 (clean2/core)
+    Finished `dev` profile [unoptimized] target(s) in 1.20s
+   Compiling aiworld-core v0.1.0 (joint/core)
+    Finished `dev` profile [unoptimized] target(s) in 41.18s
