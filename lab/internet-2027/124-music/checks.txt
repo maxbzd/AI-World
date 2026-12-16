@@ -60,3 +60,17 @@ running 1 test
 test descriptor_acl_not_a_song_file ... JOINT124 seed=12432 source=2201 release=2202 playlist=2203 paid_start=2204 revoke=2211 denied_after_restart=true
 ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.08s
+
+## 459c327 · финальная проверка из чистого каталога
+running 7 tests
+test first_failure_ordinary_spending_can_prevent_an_assigned_listen ... UNFUNDED124 id=4 balance=-8524159 reason=InsufficientFunds
+ok
+test late_cancel_cross_actor_id_and_retracted_playlist ... ok
+test permissions_concurrency_fault_and_changed_payload ... ok
+test recommendations_and_private_lists ... ok
+test reissue_cannot_resurrect_an_old_session_or_playlist_and_deadlines_survive_reload ... ok
+test silence_denials_and_interruptions ... ok
+test trace_and_independent_worlds ... TRACE124 {"after":"2e2e2cc0d339e0f9","after_30_days":"c58e12de50ee6e74","assigned":true,"assigned_minor_each":100,"audience_before_removal":{"all_three":2,"apple_music":4,"apple_soundcloud":2,"completions":10,"soundcloud":2,"spotify":3,"spotify_apple":2,"spotify_soundcloud":2,"unique":5},"balances_before_fixture":[1118180,8534651,-8524159,9320471,3268758],"base":"df7ade104eb8bd0e","busy":[],"cash_delta":[47,-5,-20,-15,-5,-5,3,0],"closed":[[2270,2,2274,2275],[2270,3,2276,2277],[2270,4,2278,2279],[2271,3,2280,2281],[2271,4,2282,2283],[2271,5,2284,2285],[2271,6,2286,2287],[2272,3,2288,2289],[2272,4,2290,2291],[2272,3,2292,2293]],"elapsed":30,"minutes":30,"paid_minor":50,"seed":12401,"withdrawal_seq":2294}
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.14s
