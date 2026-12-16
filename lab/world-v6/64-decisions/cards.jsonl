@@ -1,0 +1,541 @@
+{"meta":{"cold_s":2.463097251000363,"engine_kib":30372,"format":"decisions64-v1","model":"74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db","server_kib":1118976,"source":"live","split":"cards","threads":2},"outcome":"ea3a3a8a5bd86a513cab6cbf58524c3736c00a08fabbc8e83f1bd72200b10464","summary":{"cards":{"G":{"accepted":0,"attempted":0,"authors":{"rule":41,"stock":49},"calls":90,"declines":0,"direct":{"declines":0,"pairs":0,"single":0,"total":0},"effects":0,"executed":0,"fallback_useful":28,"includes_target":0,"inference_s":[2.677755,5.741976],"inference_total_s":280.2884,"n":90,"parsed":0,"share":0.0,"tokens":[11566,1419],"truncated":23,"two_legal":0,"useful":0,"with_backup":{"declines":1,"pairs":0,"single":21,"total":27}},"K":{"accepted":90,"attempted":89,"authors":{"K":90},"calls":90,"declines":1,"direct":{"declines":1,"pairs":0,"single":16,"total":22},"effects":89,"executed":89,"fallback_useful":0,"first_position":35,"flips":55,"inference_s":[2.792641,4.274964],"inference_total_s":255.0592,"n":90,"parsed":90,"pruned":14,"share":1.0,"tokens":[15456,182],"truncated":0,"useful":12,"with_backup":{"declines":1,"pairs":0,"single":16,"total":22}},"K-":{"accepted":90,"attempted":90,"authors":{"K":90},"calls":90,"declines":0,"direct":{"declines":0,"pairs":0,"single":16,"total":22},"effects":90,"executed":90,"fallback_useful":0,"first_position":36,"inference_s":[2.713355,4.263809],"inference_total_s":250.4693,"n":90,"parsed":90,"pruned":14,"share":1.0,"tokens":[15456,182],"truncated":0,"useful":13,"with_backup":{"declines":0,"pairs":0,"single":16,"total":22}},"R":{"accepted":0,"attempted":0,"authors":{"rule":41,"stock":49},"calls":0,"declines":0,"direct":{"declines":1,"pairs":0,"single":21,"total":27},"effects":0,"executed":0,"fallback_useful":0,"inference_s":null,"inference_total_s":0,"n":90,"parsed":0,"share":null,"tokens":[0,0],"truncated":0,"useful":0,"with_backup":{"declines":1,"pairs":0,"single":21,"total":27}},"U":{"accepted":88,"attempted":87,"authors":{"U":88,"rule":2},"calls":90,"declines":1,"direct":{"declines":1,"pairs":0,"single":14,"total":20},"effects":87,"executed":87,"fallback_useful":0,"first_position":37,"flips":58,"inference_s":[2.593941,4.897279],"inference_total_s":257.2435,"n":90,"parsed":90,"pruned":14,"share":0.9778,"tokens":[15526,182],"truncated":0,"useful":12,"with_backup":{"declines":1,"pairs":0,"single":16,"total":22}},"U-":{"accepted":89,"attempted":89,"authors":{"U":89,"stock":1},"calls":90,"declines":0,"direct":{"declines":0,"pairs":0,"single":15,"total":20},"effects":89,"executed":89,"fallback_useful":0,"first_position":37,"inference_s":[2.726288,3.837686],"inference_total_s":248.0704,"n":90,"parsed":90,"pruned":14,"share":0.9889,"tokens":[15526,182],"truncated":0,"useful":12,"with_backup":{"declines":0,"pairs":0,"single":15,"total":20}},"motive":{"calls":90,"correct":16,"inference_s":[2.088493,3.760682],"inference_total_s":205.0963,"labels":{"company":2,"correspondence":5,"employment":8,"fitness":20,"income":20,"learning":16,"recovery":10,"refusal":9},"tokens":[11476,222],"truncated":0}}}}
+{"complete":true,"input":121,"output":3,"request":"ef46313592b0155ac706ad90ed7374d9e3a6a27ffa254a3eee883be691bfdbf6","seconds":2.574688236998554,"text":"recovery"}
+{"complete":true,"input":122,"output":6,"request":"d77db9da75523638ca1982ba9c28cb7873678622b9cd15c80c39108f3d1e1574","seconds":2.958365180000328,"text":"Declining is possible."}
+{"complete":true,"input":166,"output":2,"request":"7402c218d24f755d647d76ee6bf6610da0c7a4c08fcc8492defb6c1be26a3ce1","seconds":3.722469448999618,"text":"exercise"}
+{"complete":true,"input":166,"output":2,"request":"7402c218d24f755d647d76ee6bf6610da0c7a4c08fcc8492defb6c1be26a3ce1","seconds":3.042977498000255,"text":"exercise"}
+{"complete":true,"input":166,"output":2,"request":"9fde90bc3a9f0d55a6efcbad9d333952ec1e7d1c367adfdbee63e77e04fdb445","seconds":2.9839073729999654,"text":"work"}
+{"complete":true,"input":166,"output":2,"request":"9fde90bc3a9f0d55a6efcbad9d333952ec1e7d1c367adfdbee63e77e04fdb445","seconds":3.7073649330013723,"text":"work"}
+{"complete":true,"input":117,"output":2,"request":"fc66633605b4b696cb92885ed99b5d080775f0bcd21f0d1d97778e9b3e03b490","seconds":2.1596201579995977,"text":"income"}
+{"complete":true,"input":118,"output":6,"request":"34a99f41a9f48b6d5dd3e2657adf05fcc958ae64e32d0e059b0e6cfba0c8ef5a","seconds":1.7593379110003298,"text":"Declining is possible."}
+{"complete":true,"input":162,"output":2,"request":"e5a234b12021f296152f841dd5c03b979ba07d7742d8348e92587827051bd674","seconds":2.802316150999104,"text":"search"}
+{"complete":true,"input":162,"output":2,"request":"e5a234b12021f296152f841dd5c03b979ba07d7742d8348e92587827051bd674","seconds":3.401803557999301,"text":"search"}
+{"complete":true,"input":162,"output":2,"request":"8c6691de525b90ff347f96532966f51c4a44ea0b4363e00d8016a18d41495972","seconds":1.7060495379992062,"text":"exercise"}
+{"complete":true,"input":162,"output":2,"request":"8c6691de525b90ff347f96532966f51c4a44ea0b4363e00d8016a18d41495972","seconds":3.067912193000666,"text":"exercise"}
+{"complete":true,"input":162,"output":2,"request":"1c1b0f0cfa1394a3de16a654485c7dc8f5a689fcbf0227608d8821ab75d9a7a5","seconds":2.464255778999359,"text":"work"}
+{"complete":true,"input":157,"output":2,"request":"f91ddbaa434a29dfc980c61a505b6d4a39c6d5d716d01ff9612801adafcd7666","seconds":2.6678839960004552,"text":"search"}
+{"complete":true,"input":162,"output":2,"request":"3a00ba6943f8db413cdc314966cf06b740d68fc3a18e6d0048d2a9f4f288c384","seconds":2.6156871559996944,"text":"search"}
+{"complete":true,"input":157,"output":2,"request":"efb1479dd6f1130a8bb048bb164adf4c10852cac8e75dbf80f41cd175f9f8269","seconds":6.076382003000617,"text":"search"}
+{"complete":true,"input":117,"output":3,"request":"9276838d7c0d6f36e85572203b6c5e78ccc0c18b2a3f6a3a669046775f63eab2","seconds":3.578947886999231,"text":"refusal"}
+{"complete":true,"input":118,"output":15,"request":"003302ea78497aae3cf0bcdeb167f32a5782f4f501d5c29e736a1deb05f7cc55","seconds":7.287237841001115,"text":"Declining is possible. Only short English verb phrases separated by |."}
+{"complete":true,"input":164,"output":2,"request":"d137455629237ab9c5203fb229687baa11ac53e0cb62e5d18a712eee9e05388a","seconds":3.4904044630002318,"text":"search"}
+{"complete":true,"input":164,"output":2,"request":"71e2f228ad1a2e91190c7b90b1fe8c5f225689ecf319d35540b617fe951e9206","seconds":5.029610774001412,"text":"exercise"}
+{"complete":true,"input":164,"output":2,"request":"71e2f228ad1a2e91190c7b90b1fe8c5f225689ecf319d35540b617fe951e9206","seconds":7.19375318099992,"text":"exercise"}
+{"complete":true,"input":119,"output":4,"request":"111dbb9a384003d981f009a5e0d9a1f06a798f8c3f37a4c3a045c4d79f430ffc","seconds":4.051601985000161,"text":"correspondence"}
+{"complete":true,"input":120,"output":15,"request":"f8d23f2cc986fc97c02c864d0d10e9414d8d82cec6488264e5ba00447f9869c4","seconds":6.3457672250006,"text":"Declining is possible. Only short English verb phrases separated by |."}
+{"complete":true,"input":164,"output":2,"request":"d137455629237ab9c5203fb229687baa11ac53e0cb62e5d18a712eee9e05388a","seconds":2.2978905020008824,"text":"search"}
+{"complete":true,"input":165,"output":2,"request":"98825cb0c2b23579eeed8fca6d82aaf34920c8793a94bd66f3897befbff08e8b","seconds":1.9862028770003235,"text":"sleep"}
+{"complete":true,"input":165,"output":2,"request":"98825cb0c2b23579eeed8fca6d82aaf34920c8793a94bd66f3897befbff08e8b","seconds":2.606117332999929,"text":"sleep"}
+{"complete":true,"input":120,"output":3,"request":"1afbef83748882cdef78c9c6908b017ad72fdc03585c3462231c168322f2fd67","seconds":1.4495978679988184,"text":"recovery"}
+{"complete":true,"input":121,"output":6,"request":"34b8a4d86a6c8e9b6df84337602ad6d4eca79392a7d982c124867f92b3186427","seconds":1.9978760560006776,"text":"Declining is possible."}
+{"complete":true,"input":165,"output":2,"request":"a6c6f3237a833dd76c06b893984462e8c743910c99b751d425db8ccba89fe73a","seconds":4.047074309000891,"text":"exercise"}
+{"complete":true,"input":165,"output":2,"request":"a6c6f3237a833dd76c06b893984462e8c743910c99b751d425db8ccba89fe73a","seconds":3.0201571929992497,"text":"exercise"}
+{"complete":true,"input":168,"output":2,"request":"19513e9989606efdf8f5c07fb230a0c2ff8df6e60d404fb44d55b09fad4c1fd1","seconds":3.2688202329991327,"text":"search"}
+{"complete":true,"input":123,"output":2,"request":"fd639f4276df8208d9f701f5b99a0474cfeba6b739a11186f66fbcd039b650da","seconds":2.322125345999666,"text":"employment"}
+{"complete":true,"input":124,"output":6,"request":"51a84f3a2a96179b21d58f0eef728563caeb6c339751293def7f8ebec2e69893","seconds":3.276606986999468,"text":"Declining is possible."}
+{"complete":true,"input":168,"output":2,"request":"b9fe3b76d2373e211f0f04114462e3573c1a4d93ba6cab750e1653f1c50192b8","seconds":3.3876412570007233,"text":"exercise"}
+{"complete":true,"input":168,"output":2,"request":"b9fe3b76d2373e211f0f04114462e3573c1a4d93ba6cab750e1653f1c50192b8","seconds":2.6633589520006353,"text":"exercise"}
+{"complete":true,"input":168,"output":2,"request":"19513e9989606efdf8f5c07fb230a0c2ff8df6e60d404fb44d55b09fad4c1fd1","seconds":4.1885759649994725,"text":"search"}
+{"complete":true,"input":117,"output":4,"request":"2aa0535dcc4d14c7d91552c25147e6aab3f2ecfdb5f1f280a90b38ab54afeb2a","seconds":2.459513588999471,"text":"income"}
+{"complete":false,"input":118,"output":24,"request":"a3565a398e9331d58bb4ab50108daa16e6b5c9fcc94c60d5271796752cd8fc49","seconds":5.741975719000038,"text":"1. Declining the offer of a job as it is not suitable for my current circumstances.\n2. Responding to"}
+{"complete":true,"input":162,"output":2,"request":"9365b5fae577402d6ee7c36c4c7e9c10e4d0d1ff600aaae58c3a787aa471fbde","seconds":5.283319870000923,"text":"message"}
+{"complete":true,"input":162,"output":2,"request":"9365b5fae577402d6ee7c36c4c7e9c10e4d0d1ff600aaae58c3a787aa471fbde","seconds":3.2278395220000675,"text":"message"}
+{"complete":true,"input":162,"output":2,"request":"17e5f88f75a935730b24025b4ad1d75d8ca36320572e36bab49a795bbac30566","seconds":3.215993570998762,"text":"message"}
+{"complete":true,"input":162,"output":2,"request":"17e5f88f75a935730b24025b4ad1d75d8ca36320572e36bab49a795bbac30566","seconds":2.70423333799954,"text":"message"}
+{"complete":true,"input":119,"output":4,"request":"cb9e708568d2424ac6744c1acf76894a130b2bfae1a848a0300abe449193ad2e","seconds":1.9022339940001984,"text":"correspondence"}
+{"complete":true,"input":120,"output":5,"request":"a24a35ca8666c23095baf9987ea6dc2c40f8106cadd8484465091a89534b7821","seconds":2.2655391249991226,"text":"declining is possible"}
+{"complete":true,"input":164,"output":3,"request":"fc02a4f2b03d69b4856c64b8197c62f58e1830a60ce25a4702f5f531771abd36","seconds":2.7357367099994008,"text":"socialize"}
+{"complete":true,"input":164,"output":3,"request":"fc02a4f2b03d69b4856c64b8197c62f58e1830a60ce25a4702f5f531771abd36","seconds":2.8059253379997244,"text":"socialize"}
+{"complete":true,"input":164,"output":2,"request":"4fa255d985b01cb3c29599cb187da01ee64a168624a8851ee1b90e07ecada4c1","seconds":3.253961669999626,"text":"search"}
+{"complete":true,"input":164,"output":2,"request":"4fa255d985b01cb3c29599cb187da01ee64a168624a8851ee1b90e07ecada4c1","seconds":2.793175708999115,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"1b8045a9b35f8d5bc5bee342a05fa0e54404abf2febb8dff22e8a8d6c51adeff","seconds":2.5224484089994803,"text":"study"}
+{"complete":true,"input":167,"output":2,"request":"1b8045a9b35f8d5bc5bee342a05fa0e54404abf2febb8dff22e8a8d6c51adeff","seconds":1.486224795000453,"text":"study"}
+{"complete":true,"input":167,"output":2,"request":"4ca0aeb13a3e1718f1b4be0c1d216792a40c43f1375e28539aa210bd876f64ff","seconds":2.191105482999774,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"4ca0aeb13a3e1718f1b4be0c1d216792a40c43f1375e28539aa210bd876f64ff","seconds":2.1953368400008912,"text":"search"}
+{"complete":true,"input":122,"output":4,"request":"e8b8a7ee29cd338a34d6e0ec687473adac4ace2b74bf4a75aa13abd559ebdbd9","seconds":2.8925721400009934,"text":"correspondence"}
+{"complete":false,"input":123,"output":24,"request":"84f7c5c0502ba9265f55536c43c94fe6bd8fb25f442990c0b1ddd5b206dab4aa","seconds":5.793371399000534,"text":"Age 33, job engineer, paid: True, cash 482.00 UAH. Energy"}
+{"complete":true,"input":168,"output":2,"request":"bc221d048c4d0322d83a44038910a77eff47b64d771073ccdd14059f7ce2605c","seconds":3.0427084189996094,"text":"search"}
+{"complete":true,"input":168,"output":2,"request":"65038263499750c6c2835e0f5764a4762289b7420abeb8c0fcf9e344d08cd945","seconds":3.5495767270003853,"text":"exercise"}
+{"complete":true,"input":168,"output":2,"request":"65038263499750c6c2835e0f5764a4762289b7420abeb8c0fcf9e344d08cd945","seconds":2.605707517001065,"text":"exercise"}
+{"complete":true,"input":123,"output":3,"request":"14d59b19a331adce1dce2810be4074a01ba7f17e14bab9bfe4b6b079837a77c3","seconds":2.9079920149997633,"text":"refusal"}
+{"complete":true,"input":124,"output":6,"request":"0a323f610e20730a7ea48b2c837d82441cf5db363300a49a58d98c3b7eaa7f0f","seconds":1.9908964240003115,"text":"Declining is possible."}
+{"complete":true,"input":168,"output":2,"request":"bc221d048c4d0322d83a44038910a77eff47b64d771073ccdd14059f7ce2605c","seconds":1.9889599900016037,"text":"search"}
+{"complete":true,"input":166,"output":2,"request":"fffbc1f58c556ad501ff97c8fb467c59ab7f3df3bf730d9516b2096fb168d997","seconds":2.9049909619989194,"text":"search"}
+{"complete":true,"input":166,"output":2,"request":"fffbc1f58c556ad501ff97c8fb467c59ab7f3df3bf730d9516b2096fb168d997","seconds":2.817738637999355,"text":"search"}
+{"complete":true,"input":121,"output":3,"request":"f5ba3af5fecb0c5ab6f3db4ba96588d320746d40cf8cabfa50c11b89d411264c","seconds":1.7786351889990328,"text":"refusal"}
+{"complete":true,"input":122,"output":14,"request":"b641301bcaffe57bf1c3ffd50277ce7627a6bfc59b2dd439f02f21f2c234654f","seconds":3.098015266999937,"text":"I will decline the extra shift. I prefer to stay home."}
+{"complete":true,"input":166,"output":2,"request":"9b7309d92f128a6f98d89ce21870b90b95f27b5839a4bd952180678c24fae3c4","seconds":3.663234753999859,"text":"work"}
+{"complete":true,"input":166,"output":2,"request":"9b7309d92f128a6f98d89ce21870b90b95f27b5839a4bd952180678c24fae3c4","seconds":2.554169910999917,"text":"work"}
+{"complete":true,"input":162,"output":2,"request":"5dd1f740e476efcf497067f0326364e7495fb0ce97a78c12b8d6ec6b1fe8e4c2","seconds":2.7547994349988585,"text":"search"}
+{"complete":true,"input":122,"output":4,"request":"304ee1714d1f6a0d141746c311b946c7b7688c0e7146337e5db3d2a23d70fcb6","seconds":1.5547144709998975,"text":"correspondence"}
+{"complete":true,"input":123,"output":4,"request":"8b59c5bf49e71d445ca92a9cc7619c57609b978f0fe269ad37eef4045a4ab4ac","seconds":1.3286242579997634,"text":"Declining."}
+{"complete":true,"input":167,"output":2,"request":"c50c6ba4d08995e36847472342263ded34209e6d09d3a22e04bae01ac5d027a3","seconds":2.761508956999023,"text":"search"}
+{"complete":true,"input":162,"output":2,"request":"c77d66f450417fb9042331d5016d0ee99de8c2dd5dc7b045ce16e88699c0efff","seconds":1.5726678369992442,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"de109408cf1c56477eecfe29863ab80d41d70404b1205c2b7079dcddbde23d82","seconds":2.795324872000492,"text":"search"}
+{"complete":true,"input":121,"output":3,"request":"d024afff758ac4500e87fa60fc407ce6f5c82788c1e59b7338ee1b726dc4eb45","seconds":2.2592588899988186,"text":"refusal"}
+{"complete":true,"input":122,"output":6,"request":"bc60244f8c2ffad310c9f00b934efabd822a0ccdaf63af843071a9fdb6be5d2c","seconds":2.0533058879991586,"text":"Declining next action."}
+{"complete":true,"input":166,"output":2,"request":"74e22520b6aff8ca7a2c0fccedb40f74915670b399b9896a315a9f7158e69d26","seconds":2.1975108409988025,"text":"work"}
+{"complete":true,"input":166,"output":2,"request":"74e22520b6aff8ca7a2c0fccedb40f74915670b399b9896a315a9f7158e69d26","seconds":2.9788230970007135,"text":"work"}
+{"complete":true,"input":166,"output":2,"request":"8f4758a330e039b3664de39ed7d167996714f23b414c1f776a61134d458c4bcc","seconds":2.9349598810003954,"text":"study"}
+{"complete":true,"input":166,"output":2,"request":"8f4758a330e039b3664de39ed7d167996714f23b414c1f776a61134d458c4bcc","seconds":2.1518444439989253,"text":"study"}
+{"complete":true,"input":119,"output":2,"request":"22bb01f0f93418c70ee65d9230b10c58fd9d4dadb69ca03e8cbc40756737c581","seconds":1.9556667610013392,"text":"employment"}
+{"complete":true,"input":120,"output":22,"request":"ac8ba252e75242c8dedb5058dddc247f61c969dc76e32496d4530b44f1b02c5a","seconds":3.541380378001122,"text":"1. Declining is possible.\n2. Next action: To spend time with neighbors, even strangers."}
+{"complete":true,"input":164,"output":2,"request":"c2e2f1c6b0d05e9d378c52d2c2312c6c36520ccfc71f40bc45d5e489d1c954bf","seconds":2.9640648080003302,"text":"work"}
+{"complete":true,"input":159,"output":2,"request":"b028a6fcfaa245e21cbd6db1e89825a8dc7866d0b9e0dd662761a85daa8a79a5","seconds":2.4677829100000963,"text":"study"}
+{"complete":true,"input":164,"output":2,"request":"66463383d9e8b29dc02d59875fd1ddadbbfdaa933ea7347cf0df4138f15454b2","seconds":2.2475585709998995,"text":"search"}
+{"complete":true,"input":159,"output":2,"request":"a2af15e4eef48962478182d71b5aeb821ac4167f4531f4528c4d185f280fa581","seconds":3.538005296999472,"text":"search"}
+{"complete":true,"input":162,"output":2,"request":"e54bf6542800515abc1576e1ed1cfb649217739059bda31700562a61ae2de8c1","seconds":2.3308972750000976,"text":"search"}
+{"complete":true,"input":162,"output":2,"request":"e54bf6542800515abc1576e1ed1cfb649217739059bda31700562a61ae2de8c1","seconds":1.8366330099997867,"text":"search"}
+{"complete":true,"input":162,"output":2,"request":"5915dc209676dfc94f70442907083a6af885c95d4805c2efa65feb955c17b318","seconds":2.2099093119995814,"text":"study"}
+{"complete":true,"input":162,"output":2,"request":"5915dc209676dfc94f70442907083a6af885c95d4805c2efa65feb955c17b318","seconds":2.841252258000168,"text":"study"}
+{"complete":true,"input":117,"output":4,"request":"66ecc840c4406d32628fbe31126d6ec229ebf1000dd8ec0f07e05d17b04e0421","seconds":1.6157870970000658,"text":"correspondence"}
+{"complete":true,"input":118,"output":15,"request":"cc96db95a4e227cbe9464a97106f83fd3598946c34ff0920c29486008d94cf87","seconds":2.2913879150000867,"text":"I'll decline the job offer. I'll stay at home tonight."}
+{"complete":true,"input":166,"output":2,"request":"4dd9dd7f577f2dd864ce814c2b7f3d676f375428a1ee2559b9ddd14f79ef104f","seconds":2.2729156840014184,"text":"study"}
+{"complete":true,"input":166,"output":2,"request":"3371821200c5920f22125134790cd70606a244ab218db2a8e738e5a1434b5a75","seconds":1.8286142309989373,"text":"search"}
+{"complete":true,"input":166,"output":2,"request":"3371821200c5920f22125134790cd70606a244ab218db2a8e738e5a1434b5a75","seconds":1.6391499940000358,"text":"search"}
+{"complete":true,"input":121,"output":2,"request":"c634638a0a55582bd4dc648245bb54b912451d14dafd68a5a7796cafd5854b87","seconds":2.2943852560001687,"text":"income"}
+{"complete":true,"input":122,"output":6,"request":"afe8adb0f62a8ccef4dcd973f8a83f3e411a2408bd149bf97834be3cefa8c059","seconds":1.34367168999961,"text":"Declining is possible."}
+{"complete":true,"input":166,"output":2,"request":"4dd9dd7f577f2dd864ce814c2b7f3d676f375428a1ee2559b9ddd14f79ef104f","seconds":3.625386134999644,"text":"study"}
+{"complete":true,"input":160,"output":2,"request":"d1ed676ed4c901609f48607bcce04f35a28638f9c284d2aa6d55b7ce8b264fd7","seconds":2.408910725998794,"text":"work"}
+{"complete":true,"input":160,"output":2,"request":"d1ed676ed4c901609f48607bcce04f35a28638f9c284d2aa6d55b7ce8b264fd7","seconds":2.2787962969996443,"text":"work"}
+{"complete":true,"input":115,"output":3,"request":"c5b3fe3ecde514276be4b110ce4aa56263ac1ea8c6300dda7589ddd1b8e43962","seconds":2.71439018700039,"text":"refusal"}
+{"complete":true,"input":116,"output":3,"request":"1c7cdf1794b2f93335363419d8a48346576eb97590e48e3fee1fa1c7f8a7f79a","seconds":2.2422391350010002,"text":"declining"}
+{"complete":true,"input":160,"output":3,"request":"819dbefcc24e8f5c6d0c247b4f6b2c517b06d99b2afd80335d6db5797fe4d23a","seconds":3.773007828000118,"text":"decline"}
+{"complete":true,"input":160,"output":3,"request":"819dbefcc24e8f5c6d0c247b4f6b2c517b06d99b2afd80335d6db5797fe4d23a","seconds":1.9274321499997313,"text":"decline"}
+{"complete":true,"input":168,"output":2,"request":"6a18a9760ec104e250bc68b711f9457c0e367c87ec92115402d96b3e67941eb9","seconds":1.9592046010002377,"text":"search"}
+{"complete":true,"input":123,"output":2,"request":"e9abf0a1b84408d45be2baf1d1eb9a755d68174fe9ecb9af5f56b3325dc4c18b","seconds":3.194812018000448,"text":"income"}
+{"complete":true,"input":124,"output":6,"request":"910fbb567b957c38b5a8900feb48e55358c6bf8e27c685fe187e2c76c7eed16f","seconds":3.8985248150002008,"text":"Declining is possible."}
+{"complete":true,"input":168,"output":2,"request":"56c43b411617c25bd4c90ed3c277452358c30cc4a94e83da854b321e52f3f0be","seconds":1.9643744789991615,"text":"sleep"}
+{"complete":true,"input":168,"output":2,"request":"56c43b411617c25bd4c90ed3c277452358c30cc4a94e83da854b321e52f3f0be","seconds":1.7723413290004828,"text":"sleep"}
+{"complete":true,"input":168,"output":2,"request":"6a18a9760ec104e250bc68b711f9457c0e367c87ec92115402d96b3e67941eb9","seconds":2.078569035000328,"text":"search"}
+{"complete":true,"input":119,"output":2,"request":"ed0f735569466db81f83f56ffe037dbe7240dc6fd30b8513a5a753bf37e9899d","seconds":1.8981471379993309,"text":"learning"}
+{"complete":true,"input":120,"output":9,"request":"434d5ebb1c8ef314d96948273cdfe66af9918e3c77adf361331e0f2a27504387","seconds":1.3274071590003587,"text":"Declining to pay the bus fare."}
+{"complete":true,"input":164,"output":2,"request":"b16718bab307c84d27e8b40b26f9bebbae9436be71029a79b24b961b2d3d3ac1","seconds":1.585600317999706,"text":"search"}
+{"complete":true,"input":164,"output":2,"request":"b16718bab307c84d27e8b40b26f9bebbae9436be71029a79b24b961b2d3d3ac1","seconds":1.4656235829988873,"text":"search"}
+{"complete":true,"input":164,"output":2,"request":"056c433f6eadaebf8d41d6053e9608f5e492f0bb1423e3af6f7ed1b771928ebd","seconds":1.7081152760001714,"text":"message"}
+{"complete":true,"input":164,"output":2,"request":"056c433f6eadaebf8d41d6053e9608f5e492f0bb1423e3af6f7ed1b771928ebd","seconds":1.9732391870002175,"text":"message"}
+{"complete":true,"input":120,"output":2,"request":"8f225a61fbba5244922f9b9733bcffaac02b64bf5ad5c4aa3da28df32911a9b0","seconds":2.7078677779991267,"text":"learning"}
+{"complete":true,"input":121,"output":6,"request":"e5965fe3e8309f38e76e928f68624440f434880e232eba674df70aace12a2674","seconds":3.1957913900005224,"text":"Declining is possible."}
+{"complete":true,"input":165,"output":2,"request":"431ca89d7c4641717861ab873b8b71ba2b94e9362b8453522da31a08cd883a44","seconds":2.5938530339990393,"text":"search"}
+{"complete":true,"input":165,"output":2,"request":"431ca89d7c4641717861ab873b8b71ba2b94e9362b8453522da31a08cd883a44","seconds":1.8238193479992333,"text":"search"}
+{"complete":true,"input":165,"output":2,"request":"2a59c2605a8d17d291436bbf9eb8c96f9f3f6c07385038db6ce50a96887cf827","seconds":1.7810909529998753,"text":"exercise"}
+{"complete":true,"input":165,"output":2,"request":"2a59c2605a8d17d291436bbf9eb8c96f9f3f6c07385038db6ce50a96887cf827","seconds":2.3526656510002795,"text":"exercise"}
+{"complete":true,"input":175,"output":2,"request":"5f5a8c3a4534eacc3f278bfcb7b0639542a0d8b8ffbb16e38cd1c326dca8c32a","seconds":2.8994751469999755,"text":"work"}
+{"complete":true,"input":175,"output":2,"request":"5f5a8c3a4534eacc3f278bfcb7b0639542a0d8b8ffbb16e38cd1c326dca8c32a","seconds":2.9130631300013192,"text":"work"}
+{"complete":true,"input":175,"output":2,"request":"5cc9f448fca72d093cc2e3db31478cb473369afa5bac86646b3b06685e86c3c8","seconds":3.4494666089995007,"text":"sleep"}
+{"complete":true,"input":175,"output":2,"request":"5cc9f448fca72d093cc2e3db31478cb473369afa5bac86646b3b06685e86c3c8","seconds":3.4289130929992098,"text":"sleep"}
+{"complete":true,"input":130,"output":2,"request":"99929b2d31f3311e2a50635b7d508ced925099155a8ff639650c8827ed63f826","seconds":2.6840775510008825,"text":"fitness"}
+{"complete":false,"input":131,"output":24,"request":"8a05ab39240e12351214d6418cb527391d5cc17ecdde48f13bde960812e7bce3","seconds":4.585677277000286,"text":"1. **Next Action:** Declining job offer.\n2. **Reason:** The person has been working as a teacher"}
+{"complete":true,"input":171,"output":2,"request":"10856bf86d7a6bdee736a5553443872352179e647a032a3d5a48c0790202ac81","seconds":2.6572244180006237,"text":"work"}
+{"complete":true,"input":171,"output":2,"request":"b08d19adf95d26bb86330eaa28cca91ac6636f127d925e701c2175db75158f2f","seconds":2.7284184559994173,"text":"search"}
+{"complete":true,"input":171,"output":2,"request":"b08d19adf95d26bb86330eaa28cca91ac6636f127d925e701c2175db75158f2f","seconds":2.404403677001028,"text":"search"}
+{"complete":true,"input":126,"output":2,"request":"3a8b6ab81720ef4a739e225c5c69f94b4806a412fabe538312187f18c8cd86e5","seconds":3.331111941999552,"text":"fitness"}
+{"complete":true,"input":127,"output":15,"request":"16132be38d4ebde65b4807d2a1bcc6a10480572084ef650f849efae2d262d8c3","seconds":4.72941576499943,"text":"1. Declining is possible.\n2. Declining is possible."}
+{"complete":true,"input":171,"output":2,"request":"10856bf86d7a6bdee736a5553443872352179e647a032a3d5a48c0790202ac81","seconds":3.2099181479989056,"text":"work"}
+{"complete":true,"input":170,"output":2,"request":"3850c776a67e158387c28b4c6a4b057c514a04515d8167803b329238880d59a0","seconds":3.205618666999726,"text":"work"}
+{"complete":true,"input":170,"output":2,"request":"3850c776a67e158387c28b4c6a4b057c514a04515d8167803b329238880d59a0","seconds":3.0322843750000175,"text":"work"}
+{"complete":true,"input":125,"output":2,"request":"e016cc4add58784e947cd9c5667c91a161fd9f1f337b95f3ccf6a0fb249ae34c","seconds":1.6402395089990023,"text":"learning"}
+{"complete":true,"input":126,"output":13,"request":"90ddb6b611bd8aace70f2647966ff3bef463d6e5135ff81e56abcbf1ba176873","seconds":2.386480068998935,"text":"I'm sorry, but I can't assist with that."}
+{"complete":true,"input":170,"output":2,"request":"524657c40029f228b2b640544d5f4632273647137f609a8db64681d7c46889bd","seconds":2.0344042840006296,"text":"work"}
+{"complete":true,"input":170,"output":2,"request":"524657c40029f228b2b640544d5f4632273647137f609a8db64681d7c46889bd","seconds":4.994087412000226,"text":"work"}
+{"complete":true,"input":172,"output":2,"request":"15324ee59110d2bee8798546a1ad92ccc4e4919784e340bbdaf72c5cbbbe6153","seconds":3.284443098000338,"text":"work"}
+{"complete":true,"input":127,"output":2,"request":"56998e11fb6cd81dae8ff67bbfe725be5a55d25c51477d8af37159527021dc1f","seconds":2.6437684480006283,"text":"income"}
+{"complete":true,"input":128,"output":24,"request":"95c4e241b28b6ab86f8feb261f75907f2684e9f6b0dabad3856d5dbd4c18576a","seconds":4.702730998000334,"text":"Я могу взять смену. Я свободна, но в этот раз отказываюсь от любых дел."}
+{"complete":true,"input":172,"output":2,"request":"ef4808ee4cdf0fdef787a65c299992f1ddf7b4ff47f8172caec42fcef79c1972","seconds":4.371440324999639,"text":"work"}
+{"complete":true,"input":172,"output":2,"request":"ef4808ee4cdf0fdef787a65c299992f1ddf7b4ff47f8172caec42fcef79c1972","seconds":5.116081964000841,"text":"work"}
+{"complete":true,"input":172,"output":2,"request":"15324ee59110d2bee8798546a1ad92ccc4e4919784e340bbdaf72c5cbbbe6153","seconds":3.6149089179998555,"text":"work"}
+{"complete":true,"input":130,"output":2,"request":"5c8c53be27874ba80facdbe7701e572df2a10ba5875fbe0eeba4aff6330ff7f8","seconds":2.8442739879992587,"text":"fitness"}
+{"complete":false,"input":131,"output":24,"request":"7c767fcab07eb7dd1390bde5f5d3ad39bc3bf88075e891260a96ecb74a61d5c4","seconds":5.068454513000688,"text":"1. Собер myself for the new technology course.\n2. Start with the university course on my speciality."}
+{"complete":true,"input":175,"output":2,"request":"1ad403769029f6b651f98c5c9adfde20da6ccfd8faa5a61b77919d7ce585ab7a","seconds":2.3584345189992746,"text":"work"}
+{"complete":true,"input":175,"output":2,"request":"1ad403769029f6b651f98c5c9adfde20da6ccfd8faa5a61b77919d7ce585ab7a","seconds":3.9068690389995027,"text":"work"}
+{"complete":true,"input":175,"output":2,"request":"b3cc76737d30942b7eae58af4007b5443e017ed4f1a916b509448ca321b71b81","seconds":3.1598871130008774,"text":"search"}
+{"complete":true,"input":175,"output":2,"request":"b3cc76737d30942b7eae58af4007b5443e017ed4f1a916b509448ca321b71b81","seconds":2.5198626609999337,"text":"search"}
+{"complete":true,"input":132,"output":2,"request":"2cd8f297958c3c5c8f1338e2945fcdb303c933c6e48854b803b5098d6916cefc","seconds":1.550697284999842,"text":"fitness"}
+{"complete":true,"input":133,"output":13,"request":"f4cd9a52f669a53df57aeb5936e7caf9600d66607110baf0ff28faebf0e9801e","seconds":3.504176260999884,"text":"I'm sorry, but I can't assist with that."}
+{"complete":true,"input":177,"output":2,"request":"e0edb3702fe09f9fbe7925373ae9fc4a35f2593d54baca65d01718dd5adf48fd","seconds":3.522637484998995,"text":"work"}
+{"complete":true,"input":177,"output":2,"request":"e0edb3702fe09f9fbe7925373ae9fc4a35f2593d54baca65d01718dd5adf48fd","seconds":2.1999603910007863,"text":"work"}
+{"complete":true,"input":177,"output":2,"request":"65c4b24705fe534f2d426b660f923f57fa538c3dd29896fab059a60bcba16582","seconds":2.879032742999698,"text":"work"}
+{"complete":true,"input":177,"output":2,"request":"65c4b24705fe534f2d426b660f923f57fa538c3dd29896fab059a60bcba16582","seconds":2.6136253149998083,"text":"work"}
+{"complete":true,"input":173,"output":2,"request":"219484889b2f260aa2a2f1e36bf0ace10ae1ca0eeedc03e041c0e737514bbb50","seconds":1.781084711999938,"text":"study"}
+{"complete":true,"input":173,"output":2,"request":"219484889b2f260aa2a2f1e36bf0ace10ae1ca0eeedc03e041c0e737514bbb50","seconds":2.454127156999675,"text":"study"}
+{"complete":true,"input":173,"output":2,"request":"3b45642d71c619f41a7ca863c8e18613d6a58cc80d1c16ee1b1f3981cf46d53a","seconds":2.115631487000428,"text":"study"}
+{"complete":true,"input":173,"output":2,"request":"3b45642d71c619f41a7ca863c8e18613d6a58cc80d1c16ee1b1f3981cf46d53a","seconds":1.4157410049992905,"text":"study"}
+{"complete":true,"input":128,"output":2,"request":"a20d624a94d0f98bede7f2f800903608ff557dce4b4013087671b211f151f1c0","seconds":2.012241589000041,"text":"learning"}
+{"complete":true,"input":129,"output":6,"request":"1741a954b5fe64b98a9276772119882d0e701854af12a77032c317be1d8cce7d","seconds":2.008183748999727,"text":"Declining is possible."}
+{"complete":true,"input":171,"output":2,"request":"57c49594ac1b2afc5080ff6bee4153ece755ca1fece05899df276b1acb4a43ab","seconds":1.8135662059994502,"text":"study"}
+{"complete":true,"input":176,"output":2,"request":"168c2df005e25da22ec54682e79ea3d7d4c3f6d3b64ea744b4ac98c586226a95","seconds":2.7927061789996515,"text":"search"}
+{"complete":true,"input":171,"output":2,"request":"b38deb31e73c1c3df73dc5de3987d41e2554cd084978cc979cd04817d80abe07","seconds":1.8497028209985729,"text":"search"}
+{"complete":true,"input":131,"output":2,"request":"5c899f7f8bcfa7ef266e2a4d9def786be6992b5f1396a5263412be4c16a8f936","seconds":1.574856319999526,"text":"fitness"}
+{"complete":false,"input":132,"output":24,"request":"4ea6ed7b3242a671620345993305eddb9d799c0bf83f1baec5a3fb42e6138683","seconds":2.2868715730000986,"text":"1. Declining the offer of a job as it's not paid.\n2. Seeking out stable, paid vacancies for"}
+{"complete":true,"input":176,"output":2,"request":"771b953f36d6040a8463d0e319b2f350bdb270be6486ad65ea46d111e8e69349","seconds":1.5345708160002687,"text":"work"}
+{"complete":true,"input":167,"output":2,"request":"4159b43027abc626b467e990720a918f3b0436f9f9f51e0813a76e9bba2d234a","seconds":3.4325686150004913,"text":"study"}
+{"complete":true,"input":167,"output":2,"request":"4159b43027abc626b467e990720a918f3b0436f9f9f51e0813a76e9bba2d234a","seconds":3.605720094999924,"text":"study"}
+{"complete":true,"input":122,"output":2,"request":"3d2d9a81140db31ff58bf5031f2939252e17e70e73dc0d96de8e1a8a9cedd7d4","seconds":1.7254078949990799,"text":"fitness"}
+{"complete":true,"input":123,"output":21,"request":"a40031975396bf54f388c811840602e311df9deaa4e6340640adcc7034bbfd20","seconds":2.3728391020013078,"text":"1. Declining the next action: I'm sorry, but I can't assist with that."}
+{"complete":true,"input":167,"output":2,"request":"8a52f5f3a51b07fed0e7dabaff67b896f152eb306d820979267ac9a9eea82eb4","seconds":2.069435303999853,"text":"sleep"}
+{"complete":true,"input":167,"output":2,"request":"8a52f5f3a51b07fed0e7dabaff67b896f152eb306d820979267ac9a9eea82eb4","seconds":2.5472447800002556,"text":"sleep"}
+{"complete":true,"input":173,"output":2,"request":"ae446503d8b3b3395e3fd358d18bbcddef6e3307032fa01e1729bb0ff1ffed72","seconds":2.108234795001408,"text":"exercise"}
+{"complete":true,"input":128,"output":2,"request":"6bf75789e5652ed1a7b400a3b9ab7d24cc705a3d30a48ee9ec42f6a68d676cf3","seconds":1.3783049330013455,"text":"fitness"}
+{"complete":true,"input":129,"output":15,"request":"46a3516cd78184dafdb583e8c8ca92cd0d77bcd1aa16f14bb5b74beed0708383","seconds":1.7171607709988166,"text":"1. Declining is possible.\n2. Declining is possible."}
+{"complete":true,"input":173,"output":2,"request":"669c2ffd58d5e5cf1f9111ee0e97b9acfbb14fce5715d69deff92ce969f793b2","seconds":1.861996759998874,"text":"exercise"}
+{"complete":true,"input":173,"output":2,"request":"669c2ffd58d5e5cf1f9111ee0e97b9acfbb14fce5715d69deff92ce969f793b2","seconds":2.3887051940000674,"text":"exercise"}
+{"complete":true,"input":173,"output":2,"request":"ae446503d8b3b3395e3fd358d18bbcddef6e3307032fa01e1729bb0ff1ffed72","seconds":1.921487845998854,"text":"exercise"}
+{"complete":true,"input":122,"output":2,"request":"6a76bb01b4527b79c5573f500eabe87a2de785f32134b7d6c0355aa9db9dc9f0","seconds":2.1261613049991865,"text":"company"}
+{"complete":true,"input":123,"output":24,"request":"6ca17da284f077628434e31bdbbd9467aa76b0e38f90e82252fd5d1d69901cb8","seconds":4.422189786999297,"text":"1. Поставить на работу у своего работодателя.\n2. Переходить на другой место."}
+{"complete":true,"input":167,"output":2,"request":"a947d8a331aa190211745ebda25acf961d8fcdfa0641c51ab550e5ed5ec21c25","seconds":2.292793814000106,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"a947d8a331aa190211745ebda25acf961d8fcdfa0641c51ab550e5ed5ec21c25","seconds":2.3943093939997198,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"c69f5ee0a756ecea7aec55abd9dfdba73190794a54b0ab36131fc4fc95422b28","seconds":2.5279843480002455,"text":"work"}
+{"complete":true,"input":167,"output":2,"request":"c69f5ee0a756ecea7aec55abd9dfdba73190794a54b0ab36131fc4fc95422b28","seconds":2.0994703349988413,"text":"work"}
+{"complete":true,"input":125,"output":2,"request":"d6130097c8d0ee59144ec3cd1ef42ea1eb756c044833baf08bb4ad81e02519a0","seconds":2.538804354000604,"text":"fitness"}
+{"complete":true,"input":126,"output":20,"request":"07fa612270d04f6f9b58143675fe156b389780190b42dff490e4fbf61e3f539c","seconds":2.51169799300078,"text":"1. Declining is possible.\n2. Next action: Go to meet people in person."}
+{"complete":true,"input":170,"output":2,"request":"e28c7f58dba55e70eb259bf58229bbc16c7bc3fdda27472502b3e12899187aa0","seconds":2.733932745000857,"text":"search"}
+{"complete":true,"input":165,"output":2,"request":"aef827babb5a9e797a5df0839bd7adecdc8c038c76c2cc1c39f47d90cd38e785","seconds":2.189067534998685,"text":"search"}
+{"complete":true,"input":170,"output":3,"request":"47bae7befb8e5fd7eccba4331f328ca2f826e921dd8044c98602a6f1dfdba878","seconds":3.38754978399993,"text":"socialize"}
+{"complete":true,"input":165,"output":3,"request":"774eadb3514ce16b09682849f84fb419d34300c4b7b5bb242f7712d91480eef9","seconds":2.9151335490005295,"text":"socialize"}
+{"complete":true,"input":167,"output":2,"request":"21226754668cf0d7b249bc5f219ef0a768a389555a816a9e9d06a05373d20114","seconds":2.0368492790003074,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"21226754668cf0d7b249bc5f219ef0a768a389555a816a9e9d06a05373d20114","seconds":3.128198792999683,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"f1fd6ce64c0e4d50015ba0e1acc01983ab27850d876d9f9780c17270ba2ceeba","seconds":3.0918631220010866,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"f1fd6ce64c0e4d50015ba0e1acc01983ab27850d876d9f9780c17270ba2ceeba","seconds":2.552752187999431,"text":"search"}
+{"complete":true,"input":122,"output":2,"request":"932bd38def730d7622b5e349f73bb6c061c64f3bf25c47c818af26270e41b937","seconds":1.7907376920011302,"text":"employment"}
+{"complete":true,"input":123,"output":14,"request":"d4d17ff65ce292c519806ab5bf8ac727383200723f488bf4a664266b7791374b","seconds":2.206165976000193,"text":"Пришел на работу. Сейчас хочу найти другую работу."}
+{"complete":true,"input":172,"output":2,"request":"761139b8d9607c3539d66f10928592650f6c658cf3524cf48167990503f10f2a","seconds":2.8156846109995968,"text":"study"}
+{"complete":true,"input":172,"output":2,"request":"6cf542251b8bc54af878151230539bf70642c88da4e8abbaf07d781db257a17f","seconds":5.797944324000127,"text":"work"}
+{"complete":true,"input":172,"output":2,"request":"6cf542251b8bc54af878151230539bf70642c88da4e8abbaf07d781db257a17f","seconds":3.095716662999621,"text":"work"}
+{"complete":true,"input":127,"output":2,"request":"8f6b9196f2c73ba4d734a767c5bab08401edc49f1aa6ded36ed5bd76d836c355","seconds":2.711809425001775,"text":"learning"}
+{"complete":true,"input":128,"output":6,"request":"3d8d6f63d75103e5b867e874b8f20c1e0570fd0eae098eceeecf23cc5f409ccc","seconds":2.888874004000172,"text":"declining is possible."}
+{"complete":true,"input":172,"output":2,"request":"761139b8d9607c3539d66f10928592650f6c658cf3524cf48167990503f10f2a","seconds":3.262828229000661,"text":"study"}
+{"complete":true,"input":168,"output":2,"request":"90af4e5ef74b4bd68790d4ee0f346ed094fc1d2e65282e5dcb74f18f62aa9e5e","seconds":3.68761912699847,"text":"work"}
+{"complete":true,"input":168,"output":2,"request":"90af4e5ef74b4bd68790d4ee0f346ed094fc1d2e65282e5dcb74f18f62aa9e5e","seconds":2.677986709000834,"text":"work"}
+{"complete":true,"input":123,"output":2,"request":"3b6f1c8777e8fb4e120b4918d162bd226949e36fc0491c8173819efc3ae48e84","seconds":1.1182437289990048,"text":"fitness"}
+{"complete":true,"input":124,"output":5,"request":"03ab5eecd51fe2dbd5b8b0525e03831af60ec0830cc1b5ee88c5842cbffb7861","seconds":1.7383658060007292,"text":"declining is possible"}
+{"complete":true,"input":168,"output":2,"request":"ec36c5f611f044a278c02a4a38df9462fc9c38457888c86d4559799acd2f36d8","seconds":2.464921235001384,"text":"exercise"}
+{"complete":true,"input":168,"output":2,"request":"ec36c5f611f044a278c02a4a38df9462fc9c38457888c86d4559799acd2f36d8","seconds":2.855985555001098,"text":"exercise"}
+{"complete":true,"input":170,"output":2,"request":"fe54e0cdcadc3f252cd2dcd155302be83d7ddb85765a15c9d0e7902adc4931de","seconds":2.0969939389997307,"text":"message"}
+{"complete":true,"input":125,"output":2,"request":"f0d91849c7f1417b31c63da9476aea314914f1596f4bb9931ad8427adb35cb1b","seconds":3.044994466999924,"text":"company"}
+{"complete":true,"input":126,"output":23,"request":"c1d671edf7655dd8f3ae16d7fe62847dbd7c1ed0721804008996abec68a918ef","seconds":2.424829444998977,"text":"1. Declining the offer to visit the neighbour.\n2. Declining the offer to visit the neighbour."}
+{"complete":true,"input":170,"output":2,"request":"12aeda8310aa7c046631683e017890ba7be8fe577596570a6afe806c2ac2b8f9","seconds":1.6870619680012169,"text":"message"}
+{"complete":true,"input":170,"output":2,"request":"12aeda8310aa7c046631683e017890ba7be8fe577596570a6afe806c2ac2b8f9","seconds":2.149693080000361,"text":"message"}
+{"complete":true,"input":170,"output":2,"request":"fe54e0cdcadc3f252cd2dcd155302be83d7ddb85765a15c9d0e7902adc4931de","seconds":1.6815710289993149,"text":"message"}
+{"complete":true,"input":125,"output":2,"request":"287803807803e6eacdff92af652bbc247989411fa3f3e9fd1c1d5793047bca32","seconds":2.26572656999997,"text":"employment"}
+{"complete":true,"input":126,"output":20,"request":"55c11f49dae49730815b033dabd5d42ea6db9cdd64046403cde98aeb36920e2f","seconds":2.3644123379999655,"text":"1. Declining the next action | because the priority is on taking care of the child."}
+{"complete":true,"input":170,"output":2,"request":"96709769b4453b3457518543b23d1cea9dcb6c25b8c665098ab55682268ce4cc","seconds":2.7179549760003283,"text":"study"}
+{"complete":true,"input":170,"output":2,"request":"96709769b4453b3457518543b23d1cea9dcb6c25b8c665098ab55682268ce4cc","seconds":2.0148618340008397,"text":"study"}
+{"complete":true,"input":170,"output":2,"request":"2bc34a4ade3705644aae47a4075ca07d07534b57e30072d53a52b9bef45f65d1","seconds":2.4415065879984468,"text":"search"}
+{"complete":true,"input":170,"output":2,"request":"2bc34a4ade3705644aae47a4075ca07d07534b57e30072d53a52b9bef45f65d1","seconds":2.7676897210003517,"text":"search"}
+{"complete":true,"input":125,"output":2,"request":"97c212c189a1bc32095f8968d21c1d5d0bb22f2edb3d24c4698e9d72286236c1","seconds":1.4473834179989353,"text":"fitness"}
+{"complete":true,"input":126,"output":8,"request":"f106dd438e5496edd33334bae22796d270cbd6c7092407c6fcf2809623e8ab47","seconds":1.8543782130000181,"text":"I will decline the next action."}
+{"complete":true,"input":170,"output":2,"request":"cac26bd370e7986c00ad50915432f4b71912bc08dc914e0346a149e607ced671","seconds":1.5297157730001345,"text":"work"}
+{"complete":true,"input":170,"output":2,"request":"cac26bd370e7986c00ad50915432f4b71912bc08dc914e0346a149e607ced671","seconds":1.543164099999558,"text":"work"}
+{"complete":true,"input":170,"output":2,"request":"e17ec8077512cfa7d99b89c36fbcef6ea612e9c4c2428ca5c2382b79a90e19a3","seconds":3.75510940499953,"text":"exercise"}
+{"complete":true,"input":170,"output":2,"request":"e17ec8077512cfa7d99b89c36fbcef6ea612e9c4c2428ca5c2382b79a90e19a3","seconds":4.263809308999043,"text":"exercise"}
+{"complete":true,"input":172,"output":2,"request":"79980a1ed471ec62c5ef534a408f24b33e0ce5cb3d65b04e70ebd5e8113063bc","seconds":3.046948348999649,"text":"work"}
+{"complete":true,"input":167,"output":2,"request":"fa4589eb62af6373f1b433ef14435b46f08b9ae66ca538f2647ec35906941f8b","seconds":1.916393274001166,"text":"study"}
+{"complete":true,"input":172,"output":2,"request":"ea372d932694186c812fa5b3feaa8660d943f9a2b63c08e15107ff780c30a962","seconds":2.071331088000079,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"20428c2bcf9ded9044eae250e8f5b65801c7599b9ae11efc0ee2b63cd5b9cc3b","seconds":1.6800418900002114,"text":"study"}
+{"complete":true,"input":127,"output":2,"request":"ce690b2bd6826a466bb52041e36b2c463d01d22a1fcc367ec39eeea49660717f","seconds":2.2555082259987103,"text":"fitness"}
+{"complete":false,"input":128,"output":24,"request":"06209edadd9418f249e305323c4f8beca2daedb04b27029f725fe94835e945d1","seconds":5.433232825998857,"text":"Завтра экзамен по профессии. На этот вечер запланировал подготовку по книгам."}
+{"complete":true,"input":164,"output":2,"request":"437a0f0be9c3d17893bfb4ae0b18cf36f5363b169377080234b42375251b125a","seconds":2.3791118879998976,"text":"sleep"}
+{"complete":true,"input":169,"output":2,"request":"95018238475707fdbddb671d2d8156ae7ec09ae744401f461c6982ea8eaeedc4","seconds":2.726183941000272,"text":"search"}
+{"complete":true,"input":164,"output":2,"request":"249061bb7c2d0f930d4d9d22d518bf9525fdae4ac0b8cf3f6eb0b125548a92f6","seconds":3.0315764999995736,"text":"search"}
+{"complete":true,"input":124,"output":2,"request":"3dd53561a792c91fd95842d844db7ae4d8ba700a1ddfb360410ed10a319a71dc","seconds":2.3824100269994233,"text":"fitness"}
+{"complete":true,"input":125,"output":3,"request":"4334d7af84b45b97edf4cc3bad071ab27e9cf3ae0211f4a8b24776a5e6d3eb33","seconds":1.6335039309997228,"text":"declining"}
+{"complete":true,"input":169,"output":2,"request":"2a33036c1e3ca22db6f3006d2f14c7204a1b778aa54dca29cfc00d5c8e539385","seconds":2.564974639999491,"text":"sleep"}
+{"complete":true,"input":191,"output":2,"request":"c4a6924b8f82274310009086e462ea4722a931a80454f481951c8f532c6ea076","seconds":3.499412426001072,"text":"search"}
+{"complete":true,"input":191,"output":2,"request":"c4a6924b8f82274310009086e462ea4722a931a80454f481951c8f532c6ea076","seconds":4.426435929000945,"text":"search"}
+{"complete":true,"input":146,"output":2,"request":"a57877c49dd0d03af4276b345e96769c29f62750e18a65fdcc466805ca9c7a56","seconds":1.6237049579995073,"text":"income"}
+{"complete":true,"input":147,"output":13,"request":"96875d981503d2d0a12d93b75493507f75b2df4d32a21d27540b5348190cae21","seconds":1.6748092349989747,"text":"I'm sorry, but I can't assist with that."}
+{"complete":true,"input":191,"output":2,"request":"afc116ca2b2d2129bc609453ec773fb794e1e08bbf1e523609922356c1ac9f90","seconds":4.058824120998906,"text":"search"}
+{"complete":true,"input":191,"output":2,"request":"afc116ca2b2d2129bc609453ec773fb794e1e08bbf1e523609922356c1ac9f90","seconds":2.9320744809992902,"text":"search"}
+{"complete":true,"input":179,"output":2,"request":"4a7d1842caa4a8c82e5d1e69792ea4cf7ab8f7fec56fd99ac31ece92c41d01fa","seconds":2.129711787998531,"text":"work"}
+{"complete":true,"input":134,"output":2,"request":"fb1d29937f1a468954edc450c0d9891aef655fa2bb6852532eac7309c069d3ca","seconds":3.081319397999323,"text":"income"}
+{"complete":false,"input":135,"output":24,"request":"334c00ea022fba0d3c89b14b639ebcba1bd9d8008a05dfdba72973ce1659638a","seconds":6.070712334001655,"text":"1. Declining is possible.\n2. Short English verb phrases: pay, work, exercise, study, stay."}
+{"complete":true,"input":179,"output":2,"request":"8c03914ed9072bbf70547ad8370add71655fb90f3dc0b7ddb496dd023b9e9c8a","seconds":6.144178432999979,"text":"study"}
+{"complete":true,"input":179,"output":2,"request":"8c03914ed9072bbf70547ad8370add71655fb90f3dc0b7ddb496dd023b9e9c8a","seconds":3.9243368030001875,"text":"study"}
+{"complete":true,"input":179,"output":2,"request":"4a7d1842caa4a8c82e5d1e69792ea4cf7ab8f7fec56fd99ac31ece92c41d01fa","seconds":3.7288389549994463,"text":"work"}
+{"complete":true,"input":132,"output":2,"request":"16a918b56de5bf8556e941cd31638a5234e102f5597dfe3bc0569f0c4f04ddfd","seconds":1.3819881599993096,"text":"fitness"}
+{"complete":false,"input":133,"output":24,"request":"5b06937b9f0f5b885c6e2faced776409c77928f1dff7bb57e6a4bdac742eb9bb","seconds":3.862443230000281,"text":"1. Підзаробити там, де працюю зараз.\n2. Т"}
+{"complete":true,"input":177,"output":2,"request":"4e70c89f8029b1e818b71536828eeffe4c12eca210a69503065c93564fca4d8f","seconds":2.4045534540000517,"text":"sleep"}
+{"complete":true,"input":177,"output":2,"request":"4e70c89f8029b1e818b71536828eeffe4c12eca210a69503065c93564fca4d8f","seconds":3.737587326000721,"text":"sleep"}
+{"complete":true,"input":177,"output":2,"request":"6f1ba1962f994423681b5e3fb7e4fa184c231c8ad3c3b3f0e17d36e64272a9e7","seconds":3.4184291159999702,"text":"exercise"}
+{"complete":true,"input":177,"output":2,"request":"6f1ba1962f994423681b5e3fb7e4fa184c231c8ad3c3b3f0e17d36e64272a9e7","seconds":3.2191599260004296,"text":"exercise"}
+{"complete":true,"input":133,"output":3,"request":"09b60b97e4f5aaefe01bbcae10285c3da8b14631313867371edfe7321d64f3d2","seconds":1.3894534699993528,"text":"recovery"}
+{"complete":true,"input":134,"output":15,"request":"d05c2b3697d8344d34dfb6488e5abcb60930e9bfc455c1dfa7e8ac9653f6db37","seconds":1.7021243780000077,"text":"Declining is possible. Only short English verb phrases separated by |."}
+{"complete":true,"input":178,"output":2,"request":"cead4100d9528257e83699836d01df4b475a1d6db87108495408d6a1e1fbb186","seconds":1.905785716000537,"text":"exercise"}
+{"complete":true,"input":178,"output":2,"request":"cead4100d9528257e83699836d01df4b475a1d6db87108495408d6a1e1fbb186","seconds":2.4887861110000813,"text":"exercise"}
+{"complete":true,"input":178,"output":2,"request":"dc381b18b52f96705045eccafd00a0e6b3a6c87bdb1f94da529fc2ce882297c9","seconds":3.2690715580010874,"text":"work"}
+{"complete":true,"input":178,"output":2,"request":"dc381b18b52f96705045eccafd00a0e6b3a6c87bdb1f94da529fc2ce882297c9","seconds":2.4296716160006326,"text":"work"}
+{"complete":true,"input":179,"output":2,"request":"ed11bb831644b365d051e428c96279537f3a05575e25051e2dbae2b2fb49198b","seconds":3.9383352770000783,"text":"exercise"}
+{"complete":true,"input":179,"output":2,"request":"ed11bb831644b365d051e428c96279537f3a05575e25051e2dbae2b2fb49198b","seconds":4.310640690000582,"text":"exercise"}
+{"complete":true,"input":179,"output":2,"request":"ca99ae236a19fb7bbdfcb0a2b6f148b6973536525a396af2d3274dc2d5664f0c","seconds":2.9271529920006287,"text":"study"}
+{"complete":true,"input":179,"output":2,"request":"ca99ae236a19fb7bbdfcb0a2b6f148b6973536525a396af2d3274dc2d5664f0c","seconds":3.304063903000497,"text":"study"}
+{"complete":true,"input":134,"output":2,"request":"2b8c4ad22311f462e58b64eeafcf6e73dbbc08f14e801105394f9cde2f89e690","seconds":2.3136031470003218,"text":"learning"}
+{"complete":true,"input":135,"output":16,"request":"9d01dfde43cedd0d14a9f52e8672fec4417b472c36be55b02690b3cfae82bc9a","seconds":1.9139663989990368,"text":"1. Declining is possible.\n2. Next action: Declining."}
+{"complete":true,"input":185,"output":2,"request":"67d89bda835ba0c0cd33915adddece9a04e37fbd8e2410b32e3741ab2122114d","seconds":4.215138272998956,"text":"search"}
+{"complete":true,"input":185,"output":2,"request":"513803a3cadde5999908320b5d71e26874a06450cc483dac9ae45a41cdfff60e","seconds":3.369510425000044,"text":"exercise"}
+{"complete":true,"input":185,"output":2,"request":"513803a3cadde5999908320b5d71e26874a06450cc483dac9ae45a41cdfff60e","seconds":3.8470268199998827,"text":"exercise"}
+{"complete":true,"input":140,"output":2,"request":"550b87a1ab63e99c067eacbfb1da592e5af81900f1cad4c400247e49a60d14a0","seconds":1.9633139210000081,"text":"fitness"}
+{"complete":false,"input":141,"output":24,"request":"e0adcd502399ff79ca7b0d4f6b39d56a2155b8f40f9ead7b248bddbb46a6634b","seconds":2.6710171550002997,"text":"1. Declining is possible.\n2. Short English verb phrases: pay, work, exercise, sleep, visit."}
+{"complete":true,"input":185,"output":2,"request":"67d89bda835ba0c0cd33915adddece9a04e37fbd8e2410b32e3741ab2122114d","seconds":2.4545179269989603,"text":"search"}
+{"complete":true,"input":179,"output":2,"request":"ff0e46ed65f7f51a1a1f2884c428be13e73eb475fd71a7532c87a482349000c1","seconds":2.568466108999928,"text":"work"}
+{"complete":true,"input":179,"output":2,"request":"ff0e46ed65f7f51a1a1f2884c428be13e73eb475fd71a7532c87a482349000c1","seconds":5.516925459000049,"text":"work"}
+{"complete":true,"input":134,"output":3,"request":"6ac6c785e63fbcf76d5bd6d2e5a47d5575677fc279a45bd59d619751ffc37840","seconds":1.9172620219997043,"text":"refusal"}
+{"complete":true,"input":135,"output":13,"request":"86ca0335fd747487ea3c91ba37482b0b8646a6818acc22b8de272a89d0dd2e68","seconds":4.466358268999102,"text":"I'm sorry, but I can't assist with that."}
+{"complete":true,"input":179,"output":2,"request":"1cfdda1cee871958d4a32a99ebf382ae7b9becb4b6f5b96fcb726a4f2881822b","seconds":3.0555000259992084,"text":"work"}
+{"complete":true,"input":179,"output":2,"request":"1cfdda1cee871958d4a32a99ebf382ae7b9becb4b6f5b96fcb726a4f2881822b","seconds":1.754743180999867,"text":"work"}
+{"complete":true,"input":188,"output":2,"request":"57a38d2bb28e5ad32c697efd1bcc040202f14eee931b0e9c412941c5f7cefd66","seconds":3.4975661739990755,"text":"search"}
+{"complete":true,"input":143,"output":2,"request":"76ddd87620071748d0d3dd67e1f2401be3c3834e65cdf48ee19e3742d5013fd1","seconds":3.0844157339997764,"text":"employment"}
+{"complete":false,"input":144,"output":24,"request":"f6d3fc0a57d53f3d9b6c8de49fa18aeff21495a7e5b4c0b03b0c4c24556d0b34","seconds":3.539867155999673,"text":"Age 33, job engineer, paid: True, cash 14151.00 UAH"}
+{"complete":true,"input":188,"output":2,"request":"f8c169a4bb9e745434ed07dd739af1cd50d7db09afc222c29e4050aff83af2b3","seconds":3.836073311000291,"text":"search"}
+{"complete":true,"input":188,"output":2,"request":"f8c169a4bb9e745434ed07dd739af1cd50d7db09afc222c29e4050aff83af2b3","seconds":3.621830055999453,"text":"search"}
+{"complete":true,"input":188,"output":2,"request":"57a38d2bb28e5ad32c697efd1bcc040202f14eee931b0e9c412941c5f7cefd66","seconds":2.083727393999652,"text":"search"}
+{"complete":true,"input":140,"output":2,"request":"9b90ea7cb3326c02be0889ae567116792e737f321034c3e509dbcc5dcf660867","seconds":1.5072874080015026,"text":"income"}
+{"complete":false,"input":141,"output":24,"request":"f46795af40d45ba075e12de04dc778dbaae4ecd43319967ceb6359cbdbfbf626","seconds":2.6777547860001505,"text":"Сьогодні зароблю на ремонт у своїй майстерні додат"}
+{"complete":true,"input":185,"output":2,"request":"4dc12b983e6cb2e8860c8f7e168faf062c2249fc933b96345ec0e726a92eac16","seconds":7.626210803999129,"text":"work"}
+{"complete":true,"input":185,"output":2,"request":"4dc12b983e6cb2e8860c8f7e168faf062c2249fc933b96345ec0e726a92eac16","seconds":3.5479324190000625,"text":"work"}
+{"complete":true,"input":185,"output":2,"request":"e01b1f7a30af6f84be8b866cba62c70d45beea4e456b49a8548890374377da52","seconds":3.1632865110004786,"text":"sleep"}
+{"complete":true,"input":185,"output":2,"request":"e01b1f7a30af6f84be8b866cba62c70d45beea4e456b49a8548890374377da52","seconds":3.227017399000033,"text":"sleep"}
+{"complete":true,"input":136,"output":2,"request":"9c0b169845b38bf09be10a0942b15b9aa0d8abc4caa621b9089da7bed9b6b18b","seconds":2.9664486670008046,"text":"fitness"}
+{"complete":true,"input":137,"output":13,"request":"64a91f458c2a94027d5f78ebad6a84a05ed55540f9fb40353807008a7c262d45","seconds":4.478294224998535,"text":"I'm sorry, but I can't assist with that."}
+{"complete":true,"input":181,"output":2,"request":"7edc00d393fc81a8842ac914835f1ac4417e922ccb74359d1345e4366fa92593","seconds":4.897279390001131,"text":"search"}
+{"complete":true,"input":181,"output":2,"request":"7edc00d393fc81a8842ac914835f1ac4417e922ccb74359d1345e4366fa92593","seconds":4.235365896000076,"text":"search"}
+{"complete":true,"input":181,"output":2,"request":"6b2d4e82353968cf75e10a192b581faa82ad9d8e09b7a688ae47f68dfa65610a","seconds":2.30797622099999,"text":"study"}
+{"complete":true,"input":181,"output":2,"request":"6b2d4e82353968cf75e10a192b581faa82ad9d8e09b7a688ae47f68dfa65610a","seconds":1.737351806001243,"text":"study"}
+{"complete":true,"input":184,"output":2,"request":"8fcc0dd4928af7ca280a0208b45239d0d628799781d157e9cbf8981976d9b149","seconds":1.6696642250008153,"text":"search"}
+{"complete":true,"input":179,"output":2,"request":"06e2cbc5878f4309cdc61cbb69ad830c4709a1215daa474343942d5bed4c3688","seconds":2.266686076998667,"text":"search"}
+{"complete":true,"input":184,"output":2,"request":"70334f80d46dbea36ca5b2cea786301e7e06b44c819686d0f367bb4833f78ac7","seconds":2.432127178000883,"text":"search"}
+{"complete":true,"input":179,"output":2,"request":"f2b47c2f596a2f82fe241b5417607e406dea306fb4785edea6d3b6ae506863e0","seconds":2.732335247001174,"text":"search"}
+{"complete":true,"input":139,"output":2,"request":"8892443b59e4b7db71ffd403a031924af31dcc73e92396491d0cca444d546c19","seconds":2.3068579390001105,"text":"income"}
+{"complete":true,"input":140,"output":6,"request":"2fa20b0721c5e0ad9768d2197d3c147a58d01e6158ece87d217ea8c5c715e535","seconds":2.9679041700001108,"text":"declining is possible."}
+{"complete":true,"input":181,"output":2,"request":"1063e7a0796c78bc622b26f056fec065c8232a40d45f18cfe949c79cee399004","seconds":3.5006731080011377,"text":"exercise"}
+{"complete":true,"input":181,"output":2,"request":"1fe9397f09558c20b261a434aa84b0ff12b7a87016474e87ecc521bea8bf722e","seconds":3.6050484080005845,"text":"sleep"}
+{"complete":true,"input":181,"output":2,"request":"1fe9397f09558c20b261a434aa84b0ff12b7a87016474e87ecc521bea8bf722e","seconds":2.0372514170012437,"text":"sleep"}
+{"complete":true,"input":136,"output":2,"request":"90817e671f808d2544ec34013bf566e209df52e2b21be7f087cb19ecdf3d54be","seconds":1.7275654829991254,"text":"fitness"}
+{"complete":false,"input":137,"output":24,"request":"8ae380e051428aefdb361bc91bb944dc9bbe12ac93592945b85c55ff3a40c8ee","seconds":3.068068377999225,"text":"1. Підготовка до іспиту за фахом.\n2. Не пошук нового"}
+{"complete":true,"input":181,"output":2,"request":"1063e7a0796c78bc622b26f056fec065c8232a40d45f18cfe949c79cee399004","seconds":2.1586669579992304,"text":"exercise"}
+{"complete":true,"input":172,"output":2,"request":"6f238de48878971b3aeba5cf666b7e8bcd18e97f17baf1833b92c649a23c8457","seconds":2.688023606999195,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"d5cf53d5c56d3ee35eee75e2df75e5e95eddc1a7fe32862ce0459e82019578fe","seconds":2.8405197599986423,"text":"search"}
+{"complete":true,"input":127,"output":3,"request":"9811b822ccec8c80018712a609d18165a7b1ba2773b39615d2e93e9670b83099","seconds":2.0347859719986445,"text":"recovery"}
+{"complete":true,"input":128,"output":19,"request":"d143059e20751421b8c592c9cc4824acc5bb81e3c64865465ed1fb3593e22a54","seconds":2.2294791949989303,"text":"1. **Declining job offer** | 2. **Finding a suitable job**"}
+{"complete":true,"input":172,"output":2,"request":"e8c3128e82ffcc1d609a4ad3a151702a8ae388b1b941a8a7b246b05bf0ba8299","seconds":1.9928048900001158,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"8603c5c96a02059a3d10d28ea04d3f2338bed4a7e1a0bf2da7c76950f039d50e","seconds":3.1799850429997605,"text":"search"}
+{"complete":true,"input":181,"output":2,"request":"bddacd6b04ded5e0dd4d34f413b86f20b21175d73ebca44e1de78fd8991c8082","seconds":2.2027470030006953,"text":"sleep"}
+{"complete":true,"input":136,"output":4,"request":"2929da989db66c3badc75a4007d0ea123b08564050af59854c1c09a326b6663e","seconds":2.685318662001009,"text":"employment"}
+{"complete":false,"input":137,"output":24,"request":"3cbe1b8b7a0d1743432802607cae5060231f3bb90e9d4f60dfe200e367f5700b","seconds":2.4020104730007006,"text":"Давайте поговорим про час, але я не можу зробити це. Я"}
+{"complete":true,"input":181,"output":2,"request":"ff17beca8c7606657c94954891c3c9b6ec2f118b09c889ac4e3938e16459a040","seconds":2.7104229380001925,"text":"study"}
+{"complete":true,"input":181,"output":2,"request":"ff17beca8c7606657c94954891c3c9b6ec2f118b09c889ac4e3938e16459a040","seconds":3.47088174000055,"text":"study"}
+{"complete":true,"input":181,"output":2,"request":"bddacd6b04ded5e0dd4d34f413b86f20b21175d73ebca44e1de78fd8991c8082","seconds":2.9492295919990283,"text":"sleep"}
+{"complete":true,"input":142,"output":2,"request":"85506ce0e1ec12c2f2ef270ca26b849c6b721ad3c168ada32bc79e4d5f40d4d6","seconds":4.397358693999195,"text":"fitness"}
+{"complete":true,"input":143,"output":16,"request":"4b7862edda529768c0ef0d2b922c54f5f88f848417bb344194e098a74bbdc247","seconds":4.638171319000321,"text":"1. Declining is possible.\n2. Next action: Declining."}
+{"complete":true,"input":187,"output":2,"request":"ef18703ed8b39b23d181512b819a1c20db005ac727491932b996f9c30def520c","seconds":2.9672753489994648,"text":"exercise"}
+{"complete":true,"input":187,"output":2,"request":"ef18703ed8b39b23d181512b819a1c20db005ac727491932b996f9c30def520c","seconds":1.6559987670007104,"text":"exercise"}
+{"complete":true,"input":187,"output":2,"request":"7e121b1a569d330f3cd8b63e9f82730661761bcddcb411f194edd5a7cc00753d","seconds":1.9986467599992466,"text":"search"}
+{"complete":true,"input":187,"output":2,"request":"7e121b1a569d330f3cd8b63e9f82730661761bcddcb411f194edd5a7cc00753d","seconds":1.8302468349993433,"text":"search"}
+{"complete":true,"input":132,"output":2,"request":"a86fbb410e0a6959acdfead34c489930a73e8d195902ec0cc3b2d7b8908852d7","seconds":2.022307011000521,"text":"fitness"}
+{"complete":false,"input":133,"output":24,"request":"cc2790cec6c313feae4d426ed09c39a931ce2626b48f7433a303f4305bb1fd33","seconds":3.4600548630005505,"text":"1. **Next Action:** Declining the job offer.\n2. **Next Action:** Seeking a new job opportunity."}
+{"complete":true,"input":177,"output":2,"request":"872d5464f7106c9fad056a78e3b9eb9cac172e4797a000c20c56a68b4dac56b1","seconds":1.7851504090012895,"text":"work"}
+{"complete":true,"input":177,"output":2,"request":"872d5464f7106c9fad056a78e3b9eb9cac172e4797a000c20c56a68b4dac56b1","seconds":2.6363524890002736,"text":"work"}
+{"complete":true,"input":177,"output":3,"request":"b07ca88761a838a942c7ab424130376043bb4e3ff73dba1cd27b905038da3f21","seconds":2.1693202309998014,"text":"socialize"}
+{"complete":true,"input":177,"output":3,"request":"b07ca88761a838a942c7ab424130376043bb4e3ff73dba1cd27b905038da3f21","seconds":1.9327471169999626,"text":"socialize"}
+{"complete":true,"input":184,"output":2,"request":"66f7dc8a69bc2ad8bd55899fdaa1ebe879f454444e1f629569f3688e53d86913","seconds":3.705967943998985,"text":"search"}
+{"complete":true,"input":184,"output":2,"request":"66f7dc8a69bc2ad8bd55899fdaa1ebe879f454444e1f629569f3688e53d86913","seconds":3.5227936589999445,"text":"search"}
+{"complete":true,"input":184,"output":2,"request":"33a98cef87f80a911b6aacc3a9a8f345d336b607bb0b838bebf037185555b24d","seconds":2.8388962330009235,"text":"sleep"}
+{"complete":true,"input":184,"output":2,"request":"33a98cef87f80a911b6aacc3a9a8f345d336b607bb0b838bebf037185555b24d","seconds":2.226514687999952,"text":"sleep"}
+{"complete":true,"input":139,"output":2,"request":"233ca54404f5883eed9f56ee2bddd1ff3d3ce5453d74499ce2b227800d56cf3d","seconds":2.013589187001344,"text":"learning"}
+{"complete":true,"input":140,"output":13,"request":"50164e65bffb91a61c5aeeb034336c884464321692880a7f022e011e9b0e93bb","seconds":4.612332119999337,"text":"I'm sorry, but I can't assist with that."}
+{"complete":true,"input":183,"output":2,"request":"b3dbf1da3674d5ecf1fa768b76e15f1ca75e8c04a3f396bd4b1f2e7bf2e2c39d","seconds":2.7522044329998607,"text":"exercise"}
+{"complete":true,"input":183,"output":2,"request":"4e88fcded5e02bc7c17e1d30c43464fbedff838a9e8468f5588f4af8c5c249ed","seconds":3.296456053998554,"text":"search"}
+{"complete":true,"input":183,"output":2,"request":"4e88fcded5e02bc7c17e1d30c43464fbedff838a9e8468f5588f4af8c5c249ed","seconds":2.7133549530008167,"text":"search"}
+{"complete":true,"input":138,"output":3,"request":"12fc4aa5a9131fc646defebedb738d960e21e55fea112fee1ad742fd80b20d8b","seconds":2.4878231799993955,"text":"refusal"}
+{"complete":false,"input":139,"output":24,"request":"25d7bffea1e887697f8e21f738ed355db182e2930de1341d759152a045c66e20","seconds":3.559256677999656,"text":"1. **Declining** is possible. \n2. **Declining** is possible. \n3. **Decl"}
+{"complete":true,"input":183,"output":2,"request":"b3dbf1da3674d5ecf1fa768b76e15f1ca75e8c04a3f396bd4b1f2e7bf2e2c39d","seconds":2.5939405169992824,"text":"exercise"}
+{"complete":true,"input":178,"output":2,"request":"80e812f1f57a4d35d00a71d2fd60f22ad9f4ee7cf1dcad1ee4b4e7c0c82a44f4","seconds":1.6533099690004747,"text":"search"}
+{"complete":true,"input":178,"output":2,"request":"80e812f1f57a4d35d00a71d2fd60f22ad9f4ee7cf1dcad1ee4b4e7c0c82a44f4","seconds":3.2252237100001366,"text":"search"}
+{"complete":true,"input":133,"output":2,"request":"3a58d67552ca1866d719b784a973029d1fb2fb37a954ef03947c83f5d40ac9f9","seconds":4.106546916998923,"text":"income"}
+{"complete":false,"input":134,"output":24,"request":"9a56b3a6ed1f346afd085fe00e40965d389c1da2cb2095f82ede615d8ed0b919","seconds":4.961762610000733,"text":"Засумувала за живими розмовами. Хочу провести час серед людей,"}
+{"complete":true,"input":178,"output":2,"request":"980812c8bc80391b3d1e9e1ac3b05fdb04404ef476d0ac690c843209ab0b90f8","seconds":1.833657351000511,"text":"work"}
+{"complete":true,"input":178,"output":2,"request":"980812c8bc80391b3d1e9e1ac3b05fdb04404ef476d0ac690c843209ab0b90f8","seconds":2.908235336999496,"text":"work"}
+{"complete":true,"input":176,"output":2,"request":"01ad8a4ca7930673aa2e15a739619c8be1d25949a90c8afcffc4ea5f8579058f","seconds":2.171355414999198,"text":"work"}
+{"complete":true,"input":131,"output":2,"request":"82260babd8291c00ae146be2d260bdcc4b2f8aace7f600816587ad1f64dbd9b1","seconds":1.7385063769997942,"text":"fitness"}
+{"complete":false,"input":132,"output":24,"request":"d490af6f05d7e221818f04900cfc0d7773da1908d7e2d913cf691ecaf1f7a5d2","seconds":4.096597742000085,"text":"Age 33, job doctor, paid: True, cash 702.00 UAH. Energy"}
+{"complete":true,"input":176,"output":2,"request":"e1db004fbbfeb3402b9ce8ed3ad8e421bb52cc949745f157a6a9432ab1d72264","seconds":3.8183053709999513,"text":"sleep"}
+{"complete":true,"input":176,"output":2,"request":"e1db004fbbfeb3402b9ce8ed3ad8e421bb52cc949745f157a6a9432ab1d72264","seconds":3.6611420290009846,"text":"sleep"}
+{"complete":true,"input":176,"output":2,"request":"01ad8a4ca7930673aa2e15a739619c8be1d25949a90c8afcffc4ea5f8579058f","seconds":3.999686073999328,"text":"work"}
+{"complete":true,"input":122,"output":3,"request":"9e8a86cd9abf12faa27e20d1277bd96025100dc824711eb68b5aa99cf8432542","seconds":3.5561229189988808,"text":"recovery"}
+{"complete":true,"input":123,"output":16,"request":"a91b811c093f632bc32bb24ca284c62f93005b5ba70e70758cf37b7709f38f9b","seconds":5.658140776999062,"text":"Declining is possible. Next action: Increase energy to 25."}
+{"complete":true,"input":167,"output":2,"request":"73c4763cfd946da066fed516b4ffead9b4966eac05138f8b480510942072faa0","seconds":1.7471368690003146,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"73c4763cfd946da066fed516b4ffead9b4966eac05138f8b480510942072faa0","seconds":1.781630868999855,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"b76d17afe0cd9c6be01d5ad1e7dd701e4c244d688c9215b0b0398518d67811bd","seconds":2.7471608789983293,"text":"sleep"}
+{"complete":true,"input":167,"output":2,"request":"b76d17afe0cd9c6be01d5ad1e7dd701e4c244d688c9215b0b0398518d67811bd","seconds":3.2019055519995163,"text":"sleep"}
+{"complete":true,"input":123,"output":3,"request":"3e1a7c0db480323f333a20002ede6e49f8b71e38d804c5ff8d1cdde3e9225df1","seconds":1.6873524879993056,"text":"recovery"}
+{"complete":true,"input":124,"output":16,"request":"dda32cad8c992c8d0f0a8aaa3fdf04183edce8e394190fa319e710ad3285a2d6","seconds":2.2473979359983787,"text":"Declining is possible. Next action: Increase energy to 25."}
+{"complete":true,"input":168,"output":2,"request":"a66973d10d29a0c7e388f863605e34cddfd7be547a4f7872dd447b8c3b65e31b","seconds":1.5261431529997935,"text":"search"}
+{"complete":true,"input":168,"output":2,"request":"a66973d10d29a0c7e388f863605e34cddfd7be547a4f7872dd447b8c3b65e31b","seconds":2.3242507989998558,"text":"search"}
+{"complete":true,"input":168,"output":2,"request":"6bb6d02497680725e5c75b8da6657750d0767da6bcab0d75069ff043685c94c1","seconds":2.0689472210015083,"text":"sleep"}
+{"complete":true,"input":168,"output":2,"request":"6bb6d02497680725e5c75b8da6657750d0767da6bcab0d75069ff043685c94c1","seconds":1.780050598001253,"text":"sleep"}
+{"complete":true,"input":165,"output":2,"request":"9f0aef72a5f1939b54ff1727406371107ba4a2c25779e9a2196b93e62d67188c","seconds":1.8363172190001933,"text":"search"}
+{"complete":true,"input":160,"output":2,"request":"8afd9cf308cf6a53eacb9da3b30d32054129432fa50c53458a4156def3fb1812","seconds":1.603960062000624,"text":"search"}
+{"complete":true,"input":165,"output":2,"request":"fc8d90d5005d08763dc9e2c707f3982a1aa3daa0247d73deea29129da6945270","seconds":2.0447826189993066,"text":"exercise"}
+{"complete":true,"input":160,"output":2,"request":"414544750d128eb4eb1f4b1eaf9d7128a950e4f146ec368f381bfc48b8e8df6f","seconds":3.01584896300119,"text":"exercise"}
+{"complete":true,"input":120,"output":2,"request":"a0ef17ae95e5d1f189b6a4b4772aea4c353391dc788f742315399bbe778fc6f2","seconds":1.9875998829993478,"text":"income"}
+{"complete":false,"input":121,"output":24,"request":"5866dddb43a39194ba830ab9dbd038bff1f78a9cbd90c4c0da59f7c56b70ea40","seconds":1.853003219999664,"text":"If I have a paid job, I'll work extra. If I don't, I'll look for a paid position"}
+{"complete":true,"input":165,"output":2,"request":"80c9439b86510661dfa9c075e4969b1be48fe0bd820558ba5b15011a9b06a9c3","seconds":2.4946945190004044,"text":"search"}
+{"complete":true,"input":165,"output":2,"request":"9ffafb453b7d1e53a15773a54e0e6f2edbbf251d7ab74a1bdf3f5813f3c59fb7","seconds":1.9988279650006007,"text":"exercise"}
+{"complete":true,"input":165,"output":2,"request":"9ffafb453b7d1e53a15773a54e0e6f2edbbf251d7ab74a1bdf3f5813f3c59fb7","seconds":2.0687940160005382,"text":"exercise"}
+{"complete":true,"input":120,"output":2,"request":"6faabc49ff99857553f6d3ba38a9853fbb90675065b5880137e9d8a97b99dba4","seconds":1.7644600860003266,"text":"income"}
+{"complete":false,"input":121,"output":24,"request":"3afbaf345003faf0f390a4d3461cef6c9512d2ddc1aece6cc450345e48bd90d5","seconds":4.183057173999259,"text":"If I have a paid job, I'll work extra. If I don't, I'll look for a paid position"}
+{"complete":true,"input":165,"output":2,"request":"80c9439b86510661dfa9c075e4969b1be48fe0bd820558ba5b15011a9b06a9c3","seconds":2.4085024550004164,"text":"search"}
+{"complete":true,"input":163,"output":2,"request":"be5cea8d66f6132a084a8cf9b9fd896d43f676fad917d70592f86fb11f113eb2","seconds":2.2602553830001852,"text":"search"}
+{"complete":true,"input":158,"output":2,"request":"75a121314e126053193d8d7fd3948712dc9e5e34a4bd3b46e1cc362bfe9c01a8","seconds":3.84930686700136,"text":"search"}
+{"complete":true,"input":118,"output":3,"request":"bf785a9058825f23c5e14d36e52c41362315c1cca893926f13634529215be1f4","seconds":3.7606815029994323,"text":"learning"}
+{"complete":true,"input":119,"output":12,"request":"6732512d3f42ef86d7951d145a1d43947be9926d3204d4e68f41ae561f237282","seconds":3.9501758240003255,"text":"Send a note to your neighbor if you know one."}
+{"complete":true,"input":163,"output":2,"request":"5d0bf8a1be2abf2dbf6cdd6959c62e5a5f8eeea81aa6b4e0a6f0575862ff7842","seconds":4.158286550999037,"text":"search"}
+{"complete":true,"input":158,"output":2,"request":"20dbd07c4abfcbcbcb799d884ad1ecf9e9896769646d85f13960a8a34d9cf730","seconds":2.517380483001034,"text":"search"}
+{"complete":true,"input":163,"output":2,"request":"532748feae07aa24ce1aaeabce750c583b2ca18f41b56f984ac73f2b3c4a2cb3","seconds":1.873247330000595,"text":"search"}
+{"complete":true,"input":118,"output":3,"request":"506ae2b783fa8281b316fab47bcf8a285eec5bd6534d7cd97a612f7b78a84522","seconds":1.4209524409998266,"text":"learning"}
+{"complete":true,"input":119,"output":6,"request":"a118ed01ea4c72db37dc5358cacef1d3cb2bcb05d8dfb557640ae4890a60b202","seconds":1.2031855500008533,"text":"decline all new activities"}
+{"complete":true,"input":163,"output":2,"request":"dac4cc8545858013d6ef3a6a13138ca89c91cef5896dec2e138de97660e30732","seconds":3.90980516199852,"text":"search"}
+{"complete":true,"input":163,"output":2,"request":"dac4cc8545858013d6ef3a6a13138ca89c91cef5896dec2e138de97660e30732","seconds":2.792640998999559,"text":"search"}
+{"complete":true,"input":163,"output":2,"request":"532748feae07aa24ce1aaeabce750c583b2ca18f41b56f984ac73f2b3c4a2cb3","seconds":3.558663826999691,"text":"search"}
+{"complete":true,"input":124,"output":2,"request":"4715807024bbe0d9e742046a00a3e267c999073a8ee0584252b8e92b8b8c3c0e","seconds":1.117425620999711,"text":"learning"}
+{"complete":true,"input":125,"output":6,"request":"6f5cd6b0d3804a5d2a892de36f7a35056f99212bdee1d6761bbe77c7edc398f5","seconds":1.1771439089989144,"text":"Declining is possible."}
+{"complete":true,"input":169,"output":2,"request":"bfac9a2cefa5a511a80ddf40a3dba27949db52987a420981f8b7e6c4ca09b4b0","seconds":3.179745757999626,"text":"search"}
+{"complete":true,"input":169,"output":2,"request":"bfac9a2cefa5a511a80ddf40a3dba27949db52987a420981f8b7e6c4ca09b4b0","seconds":2.210161793000225,"text":"search"}
+{"complete":true,"input":169,"output":2,"request":"f14c38f448958740604c93b2d736b9ea8dd32117841fa0247e1107feb6140d78","seconds":2.018913200001407,"text":"search"}
+{"complete":true,"input":169,"output":2,"request":"f14c38f448958740604c93b2d736b9ea8dd32117841fa0247e1107feb6140d78","seconds":1.6244504250007594,"text":"search"}
+{"complete":true,"input":124,"output":2,"request":"e308a90540f5fda7d95d4518953b92d4dc696a5afa63e53405c4a910b646c6d5","seconds":1.9097006170013628,"text":"learning"}
+{"complete":true,"input":125,"output":6,"request":"af012df2093cdb01982038116e1320c8bef44951e05f63ac0d67514cb39b2c96","seconds":2.7791054570006963,"text":"Declining is possible."}
+{"complete":true,"input":169,"output":2,"request":"a8eae2dae4fcd193c1d9310c6c5de8614fcc1fe513dafc83223d896c9676f47c","seconds":5.760408448000817,"text":"search"}
+{"complete":true,"input":169,"output":2,"request":"a8eae2dae4fcd193c1d9310c6c5de8614fcc1fe513dafc83223d896c9676f47c","seconds":4.426930313000412,"text":"search"}
+{"complete":true,"input":169,"output":2,"request":"9eb4dac2eba6c2341cd251080ddbc30ce5a3982ab43dffd1bae99f93246f2ae7","seconds":2.1832644269998127,"text":"search"}
+{"complete":true,"input":169,"output":2,"request":"9eb4dac2eba6c2341cd251080ddbc30ce5a3982ab43dffd1bae99f93246f2ae7","seconds":2.9779454190011165,"text":"search"}
+{"complete":true,"input":164,"output":2,"request":"aa68a5df6b07d7c55fc7f3e0313498cb96b359459541f0bd4fc83e756eddd0fe","seconds":3.010612037000101,"text":"work"}
+{"complete":true,"input":164,"output":2,"request":"aa68a5df6b07d7c55fc7f3e0313498cb96b359459541f0bd4fc83e756eddd0fe","seconds":3.0939514439996856,"text":"work"}
+{"complete":true,"input":164,"output":2,"request":"4289ab327e4bc07fd9cf151501d13fcf8cfbdd96a2cd554f2e67c50c7f61f189","seconds":2.514190806999977,"text":"work"}
+{"complete":true,"input":164,"output":2,"request":"4289ab327e4bc07fd9cf151501d13fcf8cfbdd96a2cd554f2e67c50c7f61f189","seconds":2.2668131759983225,"text":"work"}
+{"complete":true,"input":119,"output":2,"request":"7b376b09d9d9e2c62bfc8cc7dca0c97ed92cc38ec45180dc908f85a65fb7507e","seconds":2.0611485080007697,"text":"income"}
+{"complete":true,"input":120,"output":6,"request":"e9e9c7538deca5f7776515da387d22d2dd8d9c3df3100ede4a1c06de63d3ab3b","seconds":1.2654511079999793,"text":"Declining is possible."}
+{"complete":true,"input":164,"output":2,"request":"5634c5caad297eb7e32e10b0dc4de481da7825e3a88658566ed70166aa427ca6","seconds":1.86587034600052,"text":"work"}
+{"complete":true,"input":164,"output":2,"request":"c2c5979e6c19f52e3651fc1161336bfc429f0362fee8f94a772d5487d483545b","seconds":1.8013353719998122,"text":"work"}
+{"complete":true,"input":164,"output":2,"request":"c2c5979e6c19f52e3651fc1161336bfc429f0362fee8f94a772d5487d483545b","seconds":1.618330197999967,"text":"work"}
+{"complete":true,"input":119,"output":2,"request":"5f6f1734384cad182f53d921a5e85352a392d3eec402e171ae2093dcdd6975fb","seconds":2.0377022130014666,"text":"income"}
+{"complete":true,"input":120,"output":6,"request":"d0fbfe296027d1ebcf7a5039282e4c9408e4f80ec241e87d133436143573c217","seconds":2.7379259500012267,"text":"Declining is possible."}
+{"complete":true,"input":164,"output":2,"request":"5634c5caad297eb7e32e10b0dc4de481da7825e3a88658566ed70166aa427ca6","seconds":1.4137450759990315,"text":"work"}
+{"complete":true,"input":181,"output":2,"request":"3ba87283b5bfd98949e2210c66c2f0d553d54f7462fcba62a97fda79c916896b","seconds":1.581186188999709,"text":"work"}
+{"complete":true,"input":181,"output":2,"request":"3ba87283b5bfd98949e2210c66c2f0d553d54f7462fcba62a97fda79c916896b","seconds":2.8840645130003395,"text":"work"}
+{"complete":true,"input":136,"output":2,"request":"55b1e98bc2ff7aa4d75a54e551138aa01b67ceb3f520cd5295e7cd4d33301346","seconds":2.880916967000303,"text":"learning"}
+{"complete":true,"input":137,"output":23,"request":"a25900e7701a4425e702482402e247b317794d6b849577cdd1b6721343b69813","seconds":2.546296942000481,"text":"Пока у меня меньше 900 гривен, подработаю на своём месте."}
+{"complete":true,"input":181,"output":2,"request":"8a2cfe158e8de1325c8f2d02c2340959348401cf127534221cf538cb5673b595","seconds":1.7757732900008705,"text":"search"}
+{"complete":true,"input":181,"output":2,"request":"8a2cfe158e8de1325c8f2d02c2340959348401cf127534221cf538cb5673b595","seconds":2.3619754539995483,"text":"search"}
+{"complete":true,"input":182,"output":2,"request":"f55e44b65683a45af37c94d3e3f258877e21c5e53ceb74ddb008733ed5a32b32","seconds":1.7854856249996374,"text":"work"}
+{"complete":true,"input":137,"output":2,"request":"6081bf951d3862dc14027695ebd45e7ed3c581011d9b4d8147b361364e225341","seconds":1.5091280999986338,"text":"learning"}
+{"complete":true,"input":138,"output":23,"request":"ca4db85b7648cccdc4b9ee2a7f94c334fc67fdbc15cb3fc6dadde4a0cc53d3ba","seconds":2.3659711979998974,"text":"Пока у меня меньше 900 гривен, подработаю на своём месте."}
+{"complete":true,"input":182,"output":2,"request":"7f685ca15cb6d76f081aec10887e00c12340642343de4baee36a4595911c0fe1","seconds":2.270563199001117,"text":"search"}
+{"complete":true,"input":182,"output":2,"request":"7f685ca15cb6d76f081aec10887e00c12340642343de4baee36a4595911c0fe1","seconds":3.5106388370004424,"text":"search"}
+{"complete":true,"input":182,"output":2,"request":"f55e44b65683a45af37c94d3e3f258877e21c5e53ceb74ddb008733ed5a32b32","seconds":3.1986206520014093,"text":"work"}
+{"complete":true,"input":129,"output":3,"request":"bd4ab3a9a2d5cb8969bbd98cdaecbd1e706c1515a3c731ef0793396646b86a5c","seconds":1.4693465450000076,"text":"refusal"}
+{"complete":true,"input":130,"output":19,"request":"a51ab8052791cd5c8b3e839c9d7742a50bc01bb1b93cc0afb45c8d1bf7901a19","seconds":2.4919438769993576,"text":"If your mood is below 30, go to the company. Otherwise, exercise."}
+{"complete":true,"input":174,"output":2,"request":"3584bd9b3907cceb98ca55d6da6207a277a3b91168404799e84030ef8257ee77","seconds":3.7915964519997942,"text":"work"}
+{"complete":true,"input":174,"output":2,"request":"3584bd9b3907cceb98ca55d6da6207a277a3b91168404799e84030ef8257ee77","seconds":2.3860064039999997,"text":"work"}
+{"complete":true,"input":174,"output":2,"request":"e0ddb5a90f98738e5d537b017fc0e5e7c34ac66aaade9659dc89fd18cd03ca50","seconds":2.0854470759986725,"text":"work"}
+{"complete":true,"input":174,"output":2,"request":"e0ddb5a90f98738e5d537b017fc0e5e7c34ac66aaade9659dc89fd18cd03ca50","seconds":2.3948565910013713,"text":"work"}
+{"complete":true,"input":129,"output":3,"request":"d97b4903589def9c7cb61e9e8bb733c2c1edd4353dde0f06ab3d3625a699a0ca","seconds":1.3802995800015196,"text":"refusal"}
+{"complete":true,"input":130,"output":19,"request":"0e004bdb329cbe2201b685b019680ac308c3e175a63c6ee98068beacbd68587b","seconds":1.9956702010003937,"text":"If your mood is below 30, go to the company. Otherwise, exercise."}
+{"complete":true,"input":174,"output":2,"request":"4e4781047c2855f3ceded00e212a4537f4ff91b4e91b2bff384f06dde1867c74","seconds":3.3263051680005447,"text":"work"}
+{"complete":true,"input":174,"output":2,"request":"4e4781047c2855f3ceded00e212a4537f4ff91b4e91b2bff384f06dde1867c74","seconds":3.8665098840010614,"text":"work"}
+{"complete":true,"input":174,"output":2,"request":"64f6fe831b297ca2a87e744af5f8d68066ae6ed5f444dc00ad472d2527fb7e1e","seconds":2.940138404999743,"text":"work"}
+{"complete":true,"input":174,"output":2,"request":"64f6fe831b297ca2a87e744af5f8d68066ae6ed5f444dc00ad472d2527fb7e1e","seconds":2.8885549409988016,"text":"work"}
+{"complete":true,"input":158,"output":2,"request":"710455a95c7c165f4bd98369c48893953f41ee1fb6286d77fe18c1e8f07f9cff","seconds":3.691317379998509,"text":"work"}
+{"complete":true,"input":158,"output":2,"request":"710455a95c7c165f4bd98369c48893953f41ee1fb6286d77fe18c1e8f07f9cff","seconds":3.925756642000124,"text":"work"}
+{"complete":true,"input":158,"output":2,"request":"1858e1df13d6636df15caae8e42a08d002ea1790a3ad930c27c52b7f0ad6e835","seconds":2.9646333469991077,"text":"sleep"}
+{"complete":true,"input":158,"output":2,"request":"1858e1df13d6636df15caae8e42a08d002ea1790a3ad930c27c52b7f0ad6e835","seconds":3.760143416000574,"text":"sleep"}
+{"complete":true,"input":113,"output":2,"request":"b446c7f141bd05cf9b1b689211790346b740d8a4fc8965d0794d0668c456a54c","seconds":2.0632315000002563,"text":"employment"}
+{"complete":true,"input":114,"output":21,"request":"5246668275614df56cd497be429e3fc7aa5ff0e2221b5f91d176ab9b6d4d9e64","seconds":2.943624899000497,"text":"1. Declining is possible.\n2. Next action: To start preparing for the upcoming shift."}
+{"complete":true,"input":163,"output":2,"request":"36e59476bd4a7f0b953e5577fd888de0211d0d968b05a60cf737ff483e936c9a","seconds":2.606033517000469,"text":"work"}
+{"complete":true,"input":163,"output":2,"request":"c9b500c5f23c896c9929809de64e581f5c5cc94c872a3afe06bd9a470ff5dc83","seconds":1.8100845419994585,"text":"sleep"}
+{"complete":true,"input":163,"output":2,"request":"c9b500c5f23c896c9929809de64e581f5c5cc94c872a3afe06bd9a470ff5dc83","seconds":1.6118892079994112,"text":"sleep"}
+{"complete":true,"input":118,"output":2,"request":"7b1ad43815e2a230c51f59b481cd2d6fb17544610a5dab7a33b4bb877f5e55ee","seconds":2.211377862000518,"text":"employment"}
+{"complete":true,"input":119,"output":22,"request":"01762e6576b7eded77c02fc7fc2d5aca29584a8f4566efcc6409e646fc66f3c2","seconds":3.0874455439989106,"text":"1. Declining the next action is possible.\n2. I will not take on any more responsibilities."}
+{"complete":true,"input":163,"output":2,"request":"36e59476bd4a7f0b953e5577fd888de0211d0d968b05a60cf737ff483e936c9a","seconds":1.8938325509989227,"text":"work"}
+{"complete":true,"input":170,"output":2,"request":"190e12eb8dfa0490b22ee8f3ba0599676c666277ddf9422462f509c814846662","seconds":2.0186962750012754,"text":"search"}
+{"complete":true,"input":170,"output":2,"request":"190e12eb8dfa0490b22ee8f3ba0599676c666277ddf9422462f509c814846662","seconds":2.9064686900001107,"text":"search"}
+{"complete":true,"input":125,"output":2,"request":"a8dcf74460451368df7c1f86366b95b8f44a1d22521d8177bc1c08b1beea490a","seconds":1.912052773999676,"text":"income"}
+{"complete":true,"input":126,"output":6,"request":"aea54f7ef73c1867ed53759ea9083b20bc1bb0c606b3e4dcfda27080cc36915d","seconds":1.266418330000306,"text":"Declining is possible."}
+{"complete":true,"input":170,"output":2,"request":"4c958c981ef54fa6bb026ef5da04eb135a76345246568607f2910ecee2db0dde","seconds":1.931490674000088,"text":"work"}
+{"complete":true,"input":170,"output":2,"request":"4c958c981ef54fa6bb026ef5da04eb135a76345246568607f2910ecee2db0dde","seconds":2.0929669329998433,"text":"work"}
+{"complete":true,"input":171,"output":2,"request":"3f0d4a848b7fe7251178b6ec4a65485a1bad2c5f618253b138d718350e929f3d","seconds":3.7539006620008877,"text":"search"}
+{"complete":true,"input":126,"output":2,"request":"df5af3b964fc54f831c098f3d969b2f3e2114a983dc88ff4e27a08cbbf14cdbf","seconds":1.9899607730003481,"text":"income"}
+{"complete":true,"input":127,"output":6,"request":"843506246eaa864395997e23559ae3ae381e7d34ed26c3812f27f446db3a8a47","seconds":3.361964023000837,"text":"Declining is possible."}
+{"complete":true,"input":171,"output":2,"request":"8eadafd4d4d3df8aa0ef673202dcb05fbc71d5e3f4b1424e6809ad5f33e00c15","seconds":2.4212242909998167,"text":"work"}
+{"complete":true,"input":171,"output":2,"request":"8eadafd4d4d3df8aa0ef673202dcb05fbc71d5e3f4b1424e6809ad5f33e00c15","seconds":3.793307821999406,"text":"work"}
+{"complete":true,"input":171,"output":2,"request":"3f0d4a848b7fe7251178b6ec4a65485a1bad2c5f618253b138d718350e929f3d","seconds":2.524921856000219,"text":"search"}
+{"complete":true,"input":126,"output":5,"request":"20672ba3e2f0e29c1e78da6792890427b99f4ee1f24b7f451ce8046dc53d8e83","seconds":2.767462735000663,"text":"income"}
+{"complete":true,"input":127,"output":20,"request":"3a97717b80e6b91bc42dac3cffcda9f3ad5ea2b5d98ec4f8f3d92e22c6170de6","seconds":2.482634556999983,"text":"1. Declining is possible.\n2. Next actions: Declining, staying at home."}
+{"complete":true,"input":171,"output":2,"request":"8f4c02e76994ace0cf988215c97fbcc511584695decd930343261a2ea748322c","seconds":1.5837193080005818,"text":"search"}
+{"complete":true,"input":171,"output":2,"request":"8f4c02e76994ace0cf988215c97fbcc511584695decd930343261a2ea748322c","seconds":3.500484753998535,"text":"search"}
+{"complete":true,"input":171,"output":2,"request":"a2814cb95d572b5f9968f1fbb66840bca2f48d91919c1e4be68895bdc1dde75c","seconds":3.0286639610003476,"text":"search"}
+{"complete":true,"input":171,"output":2,"request":"a2814cb95d572b5f9968f1fbb66840bca2f48d91919c1e4be68895bdc1dde75c","seconds":3.230154519998905,"text":"search"}
+{"complete":true,"input":129,"output":2,"request":"3a6f3b3794f2173461a4dc77b5cb25401b9d54f1ef698d2afbe535411c9562fb","seconds":1.5766235529990809,"text":"fitness"}
+{"complete":false,"input":130,"output":24,"request":"d9e92ab1c79338d672faae76944c3dd3ced199e233a0584f6f41a8a136f013a5","seconds":4.1141183740001,"text":"1. **Next Action:** Declining the offer to work as an engineer.\n2. **Reason:** The person is"}
+{"complete":true,"input":174,"output":2,"request":"9b9425377669aac87db84bab66e6c6c6c20c00c9bca72fba29235c6a069bec42","seconds":3.8919960029998037,"text":"search"}
+{"complete":true,"input":174,"output":2,"request":"9b9425377669aac87db84bab66e6c6c6c20c00c9bca72fba29235c6a069bec42","seconds":4.274964251999336,"text":"search"}
+{"complete":true,"input":174,"output":2,"request":"8870689a0cf15db747040fea7e3928baa955540f69bdb12ff962b8798885ce92","seconds":2.0629556050007523,"text":"search"}
+{"complete":true,"input":174,"output":2,"request":"8870689a0cf15db747040fea7e3928baa955540f69bdb12ff962b8798885ce92","seconds":1.9528611459991225,"text":"search"}
+{"complete":true,"input":186,"output":2,"request":"22f46baa3ffc96b7c999b7ed98b483b48aa31ab08eda38db7078f422bfd0f362","seconds":1.8389581559986254,"text":"search"}
+{"complete":true,"input":181,"output":2,"request":"263beee3aed9a9e22f57814581fc681212bce1685f70dff295f0097d795fd13b","seconds":1.972520295999857,"text":"search"}
+{"complete":true,"input":186,"output":2,"request":"3364e2c3e064f257459c037b328ad73c60b81812496d9bc1f0124e5c46c1118b","seconds":2.624879166000028,"text":"study"}
+{"complete":true,"input":181,"output":2,"request":"3abcf5e4c5f16e5cfbf5f84a2f91f71f5c104b6b91a54e446f8423b79d8d95a9","seconds":3.4440481410001667,"text":"search"}
+{"complete":true,"input":141,"output":2,"request":"0a93435b7fb43bedef6106c32864b95a78ef2055a80c85b7d34662dd72459929","seconds":2.8206186300012632,"text":"income"}
+{"complete":true,"input":142,"output":22,"request":"ab927369db6cd66b84f6a223566ca3cf37ef7d67feb1912cedc6502d2eee0bc0","seconds":4.663625888999377,"text":"Якщо є 5000 гривень, вчитимуся."}
+{"complete":true,"input":182,"output":2,"request":"2a0b7c67c022f5a80bba7cf0af284fd3eb29ec845aa56fba0c9f79a4ece89b8b","seconds":3.307961554999565,"text":"search"}
+{"complete":true,"input":187,"output":2,"request":"2116e2671a866ab9ff5ddb8c295180b2f660848873d3f82ff62768eabd79f855","seconds":2.9441954850008187,"text":"work"}
+{"complete":true,"input":182,"output":2,"request":"1bcbdc0095316373242737ff40b05eb3b62f9b4dd85e2990dceaae625b6a4911","seconds":2.250640532000034,"text":"search"}
+{"complete":true,"input":142,"output":2,"request":"f45c4b1fcbbe3ebcac6fb4c2fcddf89647ec4c55d0ed49766e4b307cfcc918d2","seconds":2.0884931160017004,"text":"income"}
+{"complete":true,"input":143,"output":22,"request":"e76622024386df53f31782300aecd46f75ff90d975ba22fef5fb2d1c225e84a6","seconds":2.4032465039999806,"text":"Якщо є 5000 гривень, вчитимуся."}
+{"complete":true,"input":187,"output":2,"request":"72286cbf11dafcbcb1d7c49d7d47adbd990ac5d4a467bf4875bffbbe2b9ad4f7","seconds":2.800460717000533,"text":"search"}
+{"complete":true,"input":191,"output":2,"request":"79ea92e265feb23fef0382bc65c53e7d72b700e73e9bdf885c4aa58b2baaf92b","seconds":3.837685882999722,"text":"search"}
+{"complete":true,"input":191,"output":2,"request":"79ea92e265feb23fef0382bc65c53e7d72b700e73e9bdf885c4aa58b2baaf92b","seconds":3.8430974740003876,"text":"search"}
+{"complete":true,"input":146,"output":5,"request":"3c1dc7fad1fe99d4bad2a228907bd116f6b8ac3533963ca36592bf27a704c2aa","seconds":3.2805922079987795,"text":"income"}
+{"complete":true,"input":147,"output":23,"request":"75914667c0934f0f9d556699fad3dae44f2a6f70d60e8d4989ae75aa7c803520","seconds":3.4668961620009213,"text":"Якщо знайомий сусід поруч, напишу йому."}
+{"complete":true,"input":191,"output":2,"request":"6aa9d5ff316d799163ec9fe9517894573e9e50eed68ae95aab4e254fc1ff56b8","seconds":3.3075754519995826,"text":"search"}
+{"complete":true,"input":191,"output":2,"request":"6aa9d5ff316d799163ec9fe9517894573e9e50eed68ae95aab4e254fc1ff56b8","seconds":3.385093463000885,"text":"search"}
+{"complete":true,"input":186,"output":2,"request":"d18481a26bf4c74908ccf2894179a85a4b5be2be2522fd37d03133c1d84e4091","seconds":3.224666510001043,"text":"exercise"}
+{"complete":true,"input":146,"output":3,"request":"4218454c32c3bb4fc5298478447762eb7081b1aca3dd214594459e4b07eba59b","seconds":2.3679143070003192,"text":"learning"}
+{"complete":true,"input":147,"output":23,"request":"1fc13c6703a4c3ff7b00ab81c629873a1e373e56213ce5a34ca89f5336f3cee9","seconds":3.5381608339994273,"text":"Якщо знайомий сусід поруч, напишу йому."}
+{"complete":true,"input":191,"output":2,"request":"f483e8d91e6c764c0cc92c69e38aee825544d879e3bd1267c6be66c586e95425","seconds":3.6369855419998203,"text":"search"}
+{"complete":true,"input":186,"output":2,"request":"d90ebc5d7fb028de78fa7ddfde44b98a48763a7db46027f0b384d9eef6e094db","seconds":2.820900979999351,"text":"search"}
+{"complete":true,"input":191,"output":2,"request":"5b7b3fa30cd2319efaea1b63a5ff3f3e7395eae23f0eb9cad782a7d702024456","seconds":2.45358707700143,"text":"search"}
+{"complete":true,"input":146,"output":2,"request":"c41aa1ed862c274d4ec26a48695dfbf86355b7ac3914313f3beca7dfcf9e53e7","seconds":3.766872518999662,"text":"learning"}
+{"complete":false,"input":147,"output":24,"request":"e08fc120e867dd1b142b0ed477a86d23dcd2e7147f4f4f78dee309dafaf94f02","seconds":5.019435999998677,"text":"Age 33, job teacher, paid: True, cash 11846.00 UAH"}
+{"complete":true,"input":191,"output":2,"request":"4e6e197d0870fcaa0f9699752ef06e52da779fe14108df5ba1286278f2da2dd9","seconds":4.108033759001046,"text":"search"}
+{"complete":true,"input":191,"output":2,"request":"4e6e197d0870fcaa0f9699752ef06e52da779fe14108df5ba1286278f2da2dd9","seconds":3.1403795330006687,"text":"search"}
+{"complete":true,"input":191,"output":2,"request":"900e295b05c104b02955aa4643f35a50510e908a90d1bbcb9f3dae6c0431c069","seconds":3.7704251569994085,"text":"search"}
+{"complete":true,"input":191,"output":2,"request":"900e295b05c104b02955aa4643f35a50510e908a90d1bbcb9f3dae6c0431c069","seconds":3.5050249500000064,"text":"search"}
+{"complete":true,"input":146,"output":2,"request":"6b68091a35756eae245dd404e6bc57e0fcd12312f888831ced4bd8591f641275","seconds":2.8523473719997128,"text":"learning"}
+{"complete":false,"input":147,"output":24,"request":"7851a1d43098bf06513b0b3191aafa9db8965c892cf6ea4315ee65eb3172202d","seconds":4.327509145001386,"text":"Age 33, job teacher, paid: True, cash 11846.00 UAH"}
+{"complete":true,"input":191,"output":2,"request":"d9b57149ac6733d69e83eec3656158e471ae74cd0d13cc295c5b22f1652383f3","seconds":3.3362102219998633,"text":"search"}
+{"complete":true,"input":191,"output":2,"request":"d9b57149ac6733d69e83eec3656158e471ae74cd0d13cc295c5b22f1652383f3","seconds":3.240785154999685,"text":"search"}
+{"complete":true,"input":191,"output":2,"request":"339df99a9859c79e566ce590a51c1f58ccefb99827bd46f1fb9ff7f923912b7f","seconds":2.7262880809994385,"text":"search"}
+{"complete":true,"input":191,"output":2,"request":"339df99a9859c79e566ce590a51c1f58ccefb99827bd46f1fb9ff7f923912b7f","seconds":1.785461725999994,"text":"search"}
+{"complete":true,"input":168,"output":2,"request":"7b3b24d39a4e16d1b6824c99e71d84b446452c7342e914226d24d8fcfb1f347c","seconds":1.6235573989997647,"text":"study"}
+{"complete":true,"input":168,"output":2,"request":"7b3b24d39a4e16d1b6824c99e71d84b446452c7342e914226d24d8fcfb1f347c","seconds":3.0464107650004735,"text":"study"}
+{"complete":true,"input":168,"output":2,"request":"3acc40b55b19032a9309766c4c466d0c41bcb6e949a86844d9c1e83913ac46ac","seconds":3.0796760260000156,"text":"study"}
+{"complete":true,"input":168,"output":2,"request":"3acc40b55b19032a9309766c4c466d0c41bcb6e949a86844d9c1e83913ac46ac","seconds":1.6428340149996075,"text":"study"}
+{"complete":true,"input":123,"output":3,"request":"1e935fd8b5ee510214d58495f48038d3511125ea701d568dfdbc0e0a0aeadc15","seconds":1.836427377000291,"text":"recovery"}
+{"complete":true,"input":124,"output":15,"request":"b3ca2bceaf9b9283f2a65ecc7ddf1d552403d63fbdc513d51680e660a9b1573a","seconds":1.9502344140000787,"text":"1. Declining job offer.\n2. Declining to study."}
+{"complete":true,"input":168,"output":2,"request":"6b6d35ebc8f14053d603137d1c2fc6d0151917b958f0d94731cd12297922c909","seconds":2.953687204999369,"text":"study"}
+{"complete":true,"input":168,"output":2,"request":"d31837eed4921da8edb31eb1ee5b9b3a85a7148a9e21f80cff531e7ecbaaa339","seconds":2.865426349999325,"text":"study"}
+{"complete":true,"input":168,"output":2,"request":"d31837eed4921da8edb31eb1ee5b9b3a85a7148a9e21f80cff531e7ecbaaa339","seconds":2.991746800000328,"text":"study"}
+{"complete":true,"input":123,"output":3,"request":"54bc1c3ea1b6f97c61a7c383a0fe37522dbf10975a8049c049b659d2dacc5a4a","seconds":2.012841972999013,"text":"recovery"}
+{"complete":false,"input":124,"output":24,"request":"22960fee96cc280637f31d3902162469078ba14bca7c9a72052cf5a24d81a187","seconds":2.5967532610011403,"text":"1. Declining the next action | because the person is currently in a job as a teacher and is paid $7"}
+{"complete":true,"input":168,"output":2,"request":"6b6d35ebc8f14053d603137d1c2fc6d0151917b958f0d94731cd12297922c909","seconds":2.210499738999715,"text":"study"}
+{"complete":true,"input":166,"output":2,"request":"00aaf85738ff6cc4c5fa798f12577c727501cda0a8dc9c5cab9fccd28e2717d9","seconds":1.8305260019988054,"text":"search"}
+{"complete":true,"input":166,"output":2,"request":"00aaf85738ff6cc4c5fa798f12577c727501cda0a8dc9c5cab9fccd28e2717d9","seconds":1.7460275429984904,"text":"search"}
+{"complete":true,"input":121,"output":3,"request":"6173ac1f08b95e04c64258f2d5755da430cd0901d86c1cfda9f902bd6bbcac76","seconds":2.4791843250004604,"text":"recovery"}
+{"complete":true,"input":122,"output":6,"request":"17b608b057304243d53f1b904052e705411e4e9ad3d2d41d5a2fe873429c9825","seconds":2.594847470998502,"text":"Declining is possible."}
+{"complete":true,"input":166,"output":2,"request":"a8d5693c30472edb7ad78c0cc04921915d59569921d3e7339de53ac411aad5a1","seconds":1.9627004009998927,"text":"search"}
+{"complete":true,"input":166,"output":2,"request":"a8d5693c30472edb7ad78c0cc04921915d59569921d3e7339de53ac411aad5a1","seconds":3.2455359310006315,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"69b323aee606998184702f974fa5668d84be8d4ceb7f05bba3ac4cb96071f7dd","seconds":3.3738100200007466,"text":"search"}
+{"complete":true,"input":122,"output":3,"request":"87333a1bdddaba697afbba450c2b5df967108501eff3408063104d6d2a84fb08","seconds":2.4386574989985093,"text":"recovery"}
+{"complete":true,"input":123,"output":13,"request":"7641c6895381e52e225e2d77250e7137ff47e9a3cbb110f5b237c6f8f6af0dbc","seconds":2.3871004420016106,"text":"I'm sorry, but I can't assist with that."}
+{"complete":true,"input":167,"output":2,"request":"a8a4171173f287860437def5865aa7ba944c48f3cb8735cfa50d01d35fed90f1","seconds":2.639912897000613,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"a8a4171173f287860437def5865aa7ba944c48f3cb8735cfa50d01d35fed90f1","seconds":2.293559866000578,"text":"search"}
+{"complete":true,"input":167,"output":2,"request":"69b323aee606998184702f974fa5668d84be8d4ceb7f05bba3ac4cb96071f7dd","seconds":2.472275485000864,"text":"search"}
