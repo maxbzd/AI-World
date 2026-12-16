@@ -14,16 +14,15 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const SCOPE: &str = "joint130";
 fn brain() -> Brain {
     Brain::new(Box::new(MockMind), CacheMode::Record)
 }
 fn pack() -> Result<Pack> {
     Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019"))
 }
-fn view() -> t::Access<'static> {
+fn view(scope: &str) -> t::Access<'_> {
     t::Access {
-        active_world: SCOPE,
+        active_world: scope,
         can_show: &|_| true,
     }
 }
@@ -42,10 +41,10 @@ fn account(id: u32, threads: bool) -> v::Account {
         },
     }
 }
-fn turn(sim: &Sim, id: u32, threads: bool) -> v::Turn<'static> {
+fn turn<'a>(scope: &'a str, sim: &Sim, id: u32, threads: bool) -> v::Turn<'a> {
     let p = &sim.world.residents[&id].traits;
     v::Turn {
-        world_id: SCOPE,
+        world_id: scope,
         request_id: if threads { "next" } else { "first" },
         expected_revision: sim.world.trends.revision() as u64,
         at_minute: sim.world.now.0,
@@ -63,6 +62,7 @@ fn turn(sim: &Sim, id: u32, threads: bool) -> v::Turn<'static> {
     }
 }
 fn source(
+    scope: &str,
     sim: &mut Sim,
     id: u32,
     target: &s::Reference,
@@ -72,7 +72,7 @@ fn source(
     ensure!(rev == sim.world.trends.revision());
     let host = s::Admission {
         viewer: s::Access {
-            active_world: SCOPE,
+            active_world: scope,
             actor: id,
             public: &|_| true,
         },
@@ -80,7 +80,7 @@ fn source(
         approves: &|_| true,
     };
     let c = s::Command {
-        world_id: SCOPE.into(),
+        world_id: scope.into(),
         actor: id,
         expected_revision: rev,
         expected_minute: sim.world.now.0,
@@ -97,6 +97,7 @@ fn source(
 }
 
 fn post(
+    scope: &str,
     sim: &mut Sim,
     id: u32,
     p: v::Proposal,
@@ -133,13 +134,20 @@ fn post(
         text: q.payload.text.context("text")?,
     };
     let host = t::Admission {
-        view: view(),
+        view: view(scope),
         actor: id,
         free_minutes: p.reserve_minutes as i64,
         read_minutes: 0,
         approves: &|_| true,
     };
     if let Some(seq) = read_event {
+        // Same author, same seq, same post ID as in this world, but a different scope.
+        let mut other_world = c.clone();
+        let t::Origin::Remix { parent } = &mut other_world.request.origin else {
+            anyhow::bail!("expected a remix")
+        };
+        parent.world_id = "joint130-other-world".into();
+        ensure!(sim.publish_trend(&host, other_world)?.reason == t::Reason::Denied);
         let mut wrong = c.clone();
         wrong.request.read_event = Some(seq - 1);
         ensure!(!sim.publish_trend(&host, wrong)?.accepted);
@@ -147,7 +155,7 @@ fn post(
             !sim.publish_trend(
                 &t::Admission {
                     read_minutes: 2,
-                    view: view(),
+                    view: view(scope),
                     ..host
                 },
                 c.clone()
@@ -164,14 +172,14 @@ fn post(
     );
     Ok(r.target.unwrap())
 }
-fn run(path: &Path, seed: u64) -> Result<bool> {
+fn run(path: &Path, seed: u64, scope: &str) -> Result<bool> {
     let mut sim = Sim::create(path, pack()?, seed, 60, brain())?;
     let start = sim.world.now.plus_minutes(360);
     sim.run_until(start)?;
     let (lead, product) = (1..=60)
         .find_map(|id| {
             v::decide(
-                turn(&sim, id, false),
+                turn(scope, &sim, id, false),
                 v::Occasion::Publish {
                     next_post_id: sim.world.next_post_id(),
                     idea: v::Idea {
@@ -186,9 +194,10 @@ fn run(path: &Path, seed: u64) -> Result<bool> {
             .map(|p| (id, p))
         })
         .context("no original")?;
-    let root = post(&mut sim, lead, product, t::Origin::Independent, None)?;
-    let claim = sim.own_publication(SCOPE, lead, root.post_id).unwrap();
+    let root = post(scope, &mut sim, lead, product, t::Origin::Independent, None)?;
+    let claim = sim.own_publication(scope, lead, root.post_id).unwrap();
     source(
+        scope,
         &mut sim,
         lead,
         &claim,
@@ -202,7 +211,11 @@ fn run(path: &Path, seed: u64) -> Result<bool> {
     let mut offered = BTreeSet::new();
     let mut reads = 0;
     for tick in 1..=168 {
-        sim.run_until(start.plus_minutes(tick * 60))?;
+        let now = start.plus_minutes(tick * 60);
+        if now < sim.world.now {
+            continue;
+        }
+        sim.run_until(now)?;
         for id in 1..=60 {
             if id == lead || offered.contains(&id) {
                 continue;
@@ -247,7 +260,7 @@ fn run(path: &Path, seed: u64) -> Result<bool> {
                     && read.app_id == 1
                     && read.account_id == root.channel.account_id
             );
-            let bill = source(&mut sim, id, &claim, s::Operation::Read)?;
+            let bill = source(scope, &mut sim, id, &claim, s::Operation::Read)?;
             ensure!(bill.cost_minutes == read.cost_minutes && bill.cost_minutes <= choice.budget);
             reads += 1;
             sim.run_until(sim.world.now.plus_minutes(bill.cost_minutes))?;
@@ -268,7 +281,7 @@ fn run(path: &Path, seed: u64) -> Result<bool> {
                 reader: account(id, false),
             };
             let Some(adapt) = v::decide(
-                turn(&sim, id, true),
+                turn(scope, &sim, id, true),
                 v::Occasion::Elsewhere(seen),
                 v::Strategy::Personal,
             ) else {
@@ -280,6 +293,7 @@ fn run(path: &Path, seed: u64) -> Result<bool> {
                     && adapt.request.payload.source_account_id == Some(seen.reader.account_id)
             );
             let target = post(
+                scope,
                 &mut sim,
                 id,
                 adapt,
@@ -288,8 +302,9 @@ fn run(path: &Path, seed: u64) -> Result<bool> {
                 },
                 Some(bill.revision),
             )?;
-            let quoted = sim.own_publication(SCOPE, id, target.post_id).unwrap();
+            let quoted = sim.own_publication(scope, id, target.post_id).unwrap();
             let attest = source(
+                scope,
                 &mut sim,
                 id,
                 &quoted,
@@ -304,14 +319,14 @@ fn run(path: &Path, seed: u64) -> Result<bool> {
             let verified = sim
                 .source_path(
                     &s::Access {
-                        active_world: SCOPE,
+                        active_world: scope,
                         actor: id,
                         public: &|_| true,
                     },
                     &quoted,
                 )
                 .unwrap();
-            let receipt = sim.trend_view(&view(), &target).unwrap();
+            let receipt = sim.trend_view(&view(scope), &target).unwrap();
             ensure!(
                 receipt.crossings == 1
                     && receipt.path.len() == 2
@@ -345,9 +360,13 @@ fn main() -> Result<()> {
     let folder = PathBuf::from(args.next().context("NEW_DIR")?);
     std::fs::create_dir(&folder)?;
     let mut completed = 0;
-    for seed in args {
+    for (case, seed) in args.enumerate() {
         let n = seed.parse()?;
-        completed += usize::from(run(&folder.join(format!("{n}.db")), n)?);
+        completed += usize::from(run(
+            &folder.join(format!("{n}.db")),
+            n,
+            &format!("joint130-case-{case}"),
+        )?);
     }
     ensure!(completed > 0, "no confirmed cross-service path");
     Ok(())

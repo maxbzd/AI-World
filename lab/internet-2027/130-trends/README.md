@@ -25,14 +25,16 @@ export CARGO_TARGET_DIR="$T/target"
 cargo test --locked -p aiworld-core --lib social::trends:: -- --test-threads=1
 cargo build --locked -p aiworld-core --example trends130 --bin aiworld
 B="$CARGO_TARGET_DIR/debug"
-"$B/examples/trends130" "$T/pilot" 130001 130002 130003
+python3 "$L/rss.py" "$T/pilot.json" "$B/examples/trends130" "$T/pilot" 130001 130002 130003
 cat "$T/pilot/130001-a/trace.json"
 python3 "$L/audit.py" "$T/pilot"
-"$B/examples/trends130" "$T/held" {130101..130108}
-"$B/examples/trends130" "$T/new" {130201..130208}
+python3 "$L/rss.py" "$T/held.json" "$B/examples/trends130" "$T/held" {130101..130108}
+python3 "$L/rss.py" "$T/new.json" "$B/examples/trends130" "$T/new" {130201..130208}
 python3 "$L/audit.py" "$T/held" "$T/new"
 python3 "$L/adversarial.py" "$B/aiworld" "$T/new/130201-a/world.db"
-cargo test --locked -p aiworld-core --lib --tests -- --test-threads=1
+cargo test --locked -p aiworld-core --lib --test discovery -- --test-threads=1
+cargo test --locked -p aiworld-core --test engine -- --test-threads=1 \
+  agenda_ same_district_name_ shared_draft_ memory_lookup_
 cargo test --locked -p aiworld-server --lib events_db:: -- --test-threads=1
 ```
 
@@ -97,7 +99,8 @@ python3 "$L/compare.py" "$BASE" "$B/aiworld" {130201..130208}
   волны измеряет только разные публичные отклики, не аудиторию,
   прослушивания, досмотры или уникальных слушателей.
 - Повтор идентичного запроса возвращает исходную квитанцию, не даёт
-  ещё один пост. Повтор с другим содержимым — конфликт. После ошибки
+  ещё один пост. Занятость дедуплицировать по (мир, seq): cost_minutes
+  при повторе описывает прежний расход. Повтор с другим содержимым — конфликт. После ошибки
   ввода-вывода переоткрыть сохранение и повторить ту же команду.
   Отмена до фиксации: veto в `approves`. После фиксации история неизменна.
   Порог отказа: глубина 32, семейство 4096, всего 65536 отмеченных работ
@@ -117,14 +120,20 @@ for sha in 999e8dddaae40769256a62ccea79f330ca9d4575 \
 done
 python3 "$L/join.py" "$T/joint"
 (cd "$T/joint" && CARGO_TARGET_DIR="$T/joint-build" \
-  cargo run --locked -p aiworld-core --example joint130 -- "$T/evidence" 13030{1..4})
+  cargo build --locked -p aiworld-core --example joint130)
+for arm in a aa; do
+  "$T/joint-build/debug/examples/joint130" "$T/joint-$arm" \
+    13030{1..4} 13040{1..4} > "$T/joint-$arm.jsonl"
+done
+cmp "$T/joint-a.jsonl" "$T/joint-aa.jsonl"
+python3 -B "$L/joint_audit.py" "$T/joint-a.jsonl" "$T/joint-a" "$T/joint-aa"
 ```
 
 `join.py` берёт нужные исходники трёх модулей по SHA и явно совмещает
 точки регистрации. Этот опыт не заменяет полноценную интеграцию. Негатив:
-неверная квитанция или требование второй платы за то же чтение отклоняются.
+чужой мир, неверная квитанция или второй учёт чтения отклоняются.
 Успех только при наличии реального подтверждённого пути после перезагрузки.
-Данные площадок, разрешения хоста, предложение выступить и размер свободного
+Данные площадок, разрешения хоста, повод для публикации и размер свободного
 окна — подстановки стенда. Выбор чтения и текста, публикация и журнал настоящие.
 
 ## Отключение
