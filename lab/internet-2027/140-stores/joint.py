@@ -26,6 +26,7 @@ with TemporaryDirectory(prefix='stores-joint-') as temp:
                     'app/Cargo.toml','app/src/main.rs','server/Cargo.toml','server/src/main.rs',
                     'core',str(LAB),'lab/world-v6/80-social','lab/idea_diversity','lab/initiatives/weights.json',
                     'lab/study-v1.json','lab/fixtures.json','data/world/kyiv-2019','data/world/cities',
+                    'data/world/start_cities.toml','data/world/migration.toml',
                     'data/initiative-needs','data/initiative-needs-atlas'],check=True)
     subprocess.run(['tar','-xf',archive,'-C',tmp],check=True)
     dest=tmp/'core/src/builder'
