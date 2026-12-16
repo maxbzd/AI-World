@@ -122,6 +122,8 @@ def tables(rows):
         for arm in ARMS:
             outcome = r["outcomes"][arm]
             pairs.append(dict(**base, arm=arm, **totals(outcome), events=outcome["events"],
+                              choices="".join(str(x["firm"] or "-") for x in outcome["people"]),
+                              deltas=",".join(str(x["gain"]) for x in outcome["people"]),
                               root=r["menu"]["root"], digest=outcome["end"], journal=outcome["hash"]))
         for doc in r["papers"]:
             papers.append(dict(**base, idea=doc["id"], field=doc["field"], attempts=len(doc["steps"]),

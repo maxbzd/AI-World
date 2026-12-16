@@ -163,10 +163,23 @@ fn origin(db: &Path, seed: u64, topic: Topic, pack: Pack) -> Sim {
                 track: Track::Civic,
                 invite: None,
                 parent: None,
-                method: format!("Проверить на своей задаче: {}", topic.proposals[i]),
+                method: "Проверить собственный вариант в своём дворе".into(),
             },
         );
     }
+    // Topics and possible responses are authored; only already filed requests
+    // trigger the proposal. Keep the solution out of the initial request.
+    let need = s
+        .world
+        .initiatives
+        .items
+        .values()
+        .find(|x| x.card.track == Track::Civic && x.card.stage == Stage::Draft)
+        .unwrap()
+        .card
+        .need
+        .clone();
+    let topic = *TOPICS.iter().find(|x| x.need == need).unwrap();
     for owner in FIRMS {
         let i = owner as usize - 1;
         act(
@@ -206,6 +219,40 @@ fn origin(db: &Path, seed: u64, topic: Topic, pack: Pack) -> Sim {
                     topic.proposals[i]
                 ),
             },
+        );
+    }
+    for owner in FIRMS {
+        let id = owner + 6;
+        assert!(
+            pilot::proposals(&s, &s.world.businesses[&owner])
+                .next()
+                .is_none()
+        );
+        assert!(
+            s.world
+                .discovery
+                .validate(
+                    &s.world,
+                    owner,
+                    1440,
+                    &Science::Register {
+                        id,
+                        domain: topic.domain,
+                        sources: vec![],
+                        opposes: None
+                    }
+                )
+                .is_err()
+        );
+        assert!(
+            initiatives::resolve(
+                &s.world,
+                13,
+                s.world.now,
+                s.world.residents[&13].cash_minor,
+                &Idea::Adopt { id }
+            )
+            .is_err()
         );
     }
     for day in 1..=9 {
@@ -316,34 +363,57 @@ fn origin(db: &Path, seed: u64, topic: Topic, pack: Pack) -> Sim {
 fn public(s: &Sim, topic: Topic) -> Value {
     let w = &s.world;
     let view = w.discovery.view(7, w.now);
-    let offers:Vec<_>=FIRMS.map(|firm|{
-        let b=&w.businesses[&firm];
-        let id=firm+6;
-        let Some(trial)=w.pilots.get(firm) else {return Value::Null};
-        pilot::status(w,b,trial).unwrap();
-        let f=&view.findings[&id];
-        assert_eq!(f.supporting+f.contrary+f.inconclusive,2);
-        assert_eq!(trial.terms.seats,3);
-        let (quotes,total)=pilot::alternatives(s,b);
-        assert_eq!(quotes.len(),total);
-        json!({"terms":trial.terms,"status":f.status,"skill":w.initiatives.items[&id].card.field,
-               "quotes":quotes})
-    }).collect();
-    let people:Vec<_>=BUYERS.map(|who|{
-        let r=&w.residents[&who];
-        let primary=&w.initiatives.items[&(who-6)].card.field;
-        let flexible=Rng::keyed(w.seed,&[691,who.into()]).chance(0.7);
-        let eligible:Vec<_>=FIRMS.filter(|&firm|{
-            let b=&w.businesses[&firm];
-            let Some(t)=w.pilots.get(firm) else {return false};
-            let field=&w.initiatives.items[&t.terms.idea].card.field;
-            let can_adopt=initiatives::resolve(w,who,w.now,r.cash_minor,&Idea::Adopt{id:t.terms.idea}).is_ok();
-            can_adopt && (flexible || primary==field) && r.city==b.city && r.away_now(w.now).is_none()
-             && life::available(r,w.now) && r.age(w.now)>=18 && r.body.energy>=28.
-             && r.cash_minor>=t.terms.price_minor
-        }).collect();
-        json!({"who":who,"goal":primary,"flex":flexible,"budget":r.cash_minor,"eligible":eligible})
-    }).collect();
+    let mut offers = vec![];
+    for firm in FIRMS {
+        let Some(trial) = w.pilots.get(firm) else {
+            offers.push(Value::Null);
+            continue;
+        };
+        let b = &w.businesses[&firm];
+        let id = firm + 6;
+        pilot::status(w, b, trial).unwrap();
+        let f = &view.findings[&id];
+        assert_eq!(f.supporting + f.contrary + f.inconclusive, 2);
+        assert_eq!(trial.terms.seats, 3);
+        let (quotes, total) = pilot::alternatives(s, b);
+        assert_eq!(quotes.len(), total);
+        offers.push(json!({"terms":trial.terms,"status":f.status,
+            "skill":w.initiatives.items[&id].card.field,"quotes":quotes}));
+    }
+    let mut people = vec![];
+    for who in BUYERS {
+        let r = &w.residents[&who];
+        let primary = &w.initiatives.items[&(who - 6)].card.field;
+        let flexible = Rng::keyed(w.seed, &[691, who.into()]).chance(0.7);
+        let mut eligible = vec![];
+        for firm in FIRMS {
+            let b = &w.businesses[&firm];
+            let Some(t) = w.pilots.get(firm) else {
+                continue;
+            };
+            let field = &w.initiatives.items[&t.terms.idea].card.field;
+            let can_adopt = initiatives::resolve(
+                w,
+                who,
+                w.now,
+                r.cash_minor,
+                &Idea::Adopt { id: t.terms.idea },
+            )
+            .is_ok();
+            if can_adopt
+                && (flexible || primary == field)
+                && r.city == b.city
+                && r.away_now(w.now).is_none()
+                && life::available(r, w.now)
+                && r.age(w.now) >= 18
+                && r.body.energy >= 28.
+                && r.cash_minor >= t.terms.price_minor
+            {
+                eligible.push(firm);
+            }
+        }
+        people.push(json!({"who":who,"goal":primary,"flex":flexible,"budget":r.cash_minor,"eligible":eligible}));
+    }
     json!({"seed":w.seed,"root":digest(s),"at":w.now.0,"need":topic.need,
         "skills":topic.skills,"offers":offers,"people":people})
 }
@@ -591,7 +661,63 @@ fn run(db: &Path, pack: Pack, menu: &Value, arm: char, seats: [i8; 6]) -> (Value
     let cards = Value::Null;
     let summary = json!({"arm":arm,"before":before,"paid":paid,"adopted":adopted,
         "end":end,"stopped":stopped,"digest":digest(&s),"cards":cards});
+    if arm == 'D' && (69301..=69304).contains(&s.world.seed) {
+        let after = db.with_file_name("continuation.db");
+        s.fork(&after, None).unwrap();
+        let (extra, pack) = followup(&after, s.pack, &summary);
+        let mut extended = summary;
+        extended["followup"] = extra;
+        return (extended, pack);
+    }
     (summary, s.pack)
+}
+// Diagnostic only, never changes the scored database or adds a second attempt.
+// A follow-up may explicitly cite the paper (parent) or abandon that method.
+// The rule is scripted; it is not a rating by a player or an autonomous decision.
+fn followup(db: &Path, pack: Pack, summary: &Value) -> (Value, Pack) {
+    let mut s = Sim::open_saved(db, pack, brain()).unwrap();
+    tick(&mut s);
+    let mut choices = vec![];
+    for (i, who) in BUYERS.enumerate() {
+        let Some(parent) = (7..=8).find(|id| s.world.initiatives.used(who, *id)) else {
+            continue;
+        };
+        let project = &s.world.initiatives.items[&(who - 6)];
+        let kept = summary["adopted"][i].as_f64().unwrap() > summary["paid"][i].as_f64().unwrap()
+            && project.steps[0].passed;
+        let proposal = Idea::Propose {
+            title: format!("Новая проба · {who}"),
+            need: project.card.need.clone(),
+            field: project.card.field.clone(),
+            track: Track::Civic,
+            parent: kept.then_some(parent),
+            invite: None,
+            method: if kept {
+                "Адаптировать метод к другому двору"
+            } else {
+                "Вернуться к индивидуальному разбору"
+            }
+            .into(),
+        };
+        idea(&mut s, who, proposal);
+        let (new_id, p) = s.world.initiatives.items.last_key_value().unwrap();
+        assert_eq!((p.card.owner, p.card.parent), (who, kept.then_some(parent)));
+        choices.push(json!({"who":who, "from":parent,"new":new_id,"linked":kept}));
+    }
+    s = reopen(db, s);
+    for x in &choices {
+        let who = x["who"].as_u64().unwrap() as u32;
+        let from = x["from"].as_u64().unwrap() as u32;
+        assert!(s.world.initiatives.used(who, from));
+    }
+    // Stop injecting choices and let the stock scheduler advance the same world.
+    let before = s.store.load_events().unwrap();
+    s.run_until(s.world.now.plus_days(7)).unwrap();
+    s = reopen(db, s);
+    let after = s.store.load_events().unwrap();
+    assert!(after.len() > before.len() && after.starts_with(&before));
+    let result = json!({"choices":choices,"new_events":after.len()-before.len(),"end":digest(&s)});
+    (result, s.pack)
 }
 
 fn main() {

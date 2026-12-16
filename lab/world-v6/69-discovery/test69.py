@@ -72,6 +72,16 @@ class Planner(unittest.TestCase):
 
 
 class Evidence(unittest.TestCase):
+    def test_no_solution_in_request(self):
+        titles = ["Рефрен", "Переход"]
+        audit.request_check("Где заниматься?", titles)
+        with self.assertRaises(ValueError):
+            audit.request_check("Заранее выбрать РЕФРЕН", titles)
+
+    def test_followup_cannot_discard_initial_buyers(self):
+        with self.assertRaises(ValueError):
+            audit.followup([dict(firm=1)], dict(choices=[], new_events=2), [])
+
     def test_independence(self):
         doc = dict(registered=4, workshop=12, reviews=[[6,3,"supports"],[8,4,"supports"]],
                    status="confirmed")
@@ -112,6 +122,19 @@ class Evidence(unittest.TestCase):
         self.assertEqual(report.contrast([[0]*6]), (0,0,0,0,6,0))
         self.assertEqual(report.contrast([[-1]*6]), (-1,-1,-1,0,0,6))
         self.assertEqual(report.contrast([[1]*6,[-1]*6]), (0,-1,1,6,0,6))
+
+    def test_digest_uses_session_not_sale_or_later_step(self):
+        doc = dict(id=7, firm=1, published=30, registered=31, reviews=[[33,3,"supports"],
+                    [34,4,"inconclusive"]], workshop=37)
+        a = [dict(firm=1, reply="sale", response=40+i, adopt=44+i, application=d)
+             for i,d in enumerate([-1.,0.,1.])]
+        refs = audit.sources(doc,a,{})
+        card = dict(kind="idea",id=7,adopters=3,attendees=3,skill=dict(measured=3,up=1,down=1),
+                    sources=[dict(seq=str(n),fact=f) for n,f in refs.items()])
+        self.assertEqual(audit.digest_sources([card],[doc],a,{}),11)
+        card["skill"]["up"] = 3
+        with self.assertRaises(ValueError):
+            audit.digest_sources([card],[doc],a,{})
 
     def test_ticket_not_adoption_and_stop_preserves_history(self):
         doc = dict(id=7, firm=1, published=30, registered=31, reviews=[[33,3,"supports"],

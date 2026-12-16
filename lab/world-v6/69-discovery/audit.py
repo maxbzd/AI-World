@@ -54,10 +54,15 @@ def parse(row):
     return seq, at, who, e["type"], [], 0
 
 
+def request_check(method, titles):
+    check(all(title.casefold() not in method.casefold() for title in titles),
+          "answer already present in original request")
+
+
 def paper_history(menu, rows):
     docs = [{"firm": i, "id": i+6, "steps": [], "reviews": [], "cost": 0, "minutes": 0}
             for i in (1, 2)]
-    requests, budget, base = {}, {}, {}
+    requests, budget, base, methods = {}, {}, {}, []
     check(json.loads(rows[0][2])["seed"] == menu["seed"], "wrong world")
     for row in rows:
         seq, at, who, op, fx, minutes = parse(row)
@@ -78,6 +83,7 @@ def paper_history(menu, rows):
                 check(op == "propose" and card["id"] == who-6 and who not in requests,
                       "task assigned after proposal")
                 requests[who] = (seq, card["field"])
+                methods.append(card["method"])
                 continue
             doc = docs[who-1]
             check(card["track"] == "research" and card["id"] == doc["id"], "not research")
@@ -125,6 +131,8 @@ def paper_history(menu, rows):
             check(p["business"] == who and terms == offer["terms"] and terms["idea"] == doc["id"]
                   and (till["id"], till["amount"]) == (who, -terms["setup_minor"]), "wrong startup")
             doc.update(workshop=seq, status=offer["status"], setup=terms["setup_minor"])
+    for method in methods:
+        request_check(method, [d["title"] for d in docs])
     for doc, offer in zip(docs, menu["offers"], strict=True):
         if offer is None:
             check("published" not in doc and len(doc["steps"]) == 9, "unexplained missing offer")
@@ -304,6 +312,10 @@ def digest_sources(cards, docs, answers, stopped):
         check((card["adopters"], card["attendees"]) == (n["adopted"], n["ticket"]),
               "purchase conflated with adoption")
         check((card["skill"] is None) == (n["adopted"] < 3), "small-group skill disclosure")
+        if n["adopted"] >= 3:
+            changes = [a["application"] for a in answers if a["firm"] == doc["firm"]]
+            check(card["skill"] == {"measured": len(changes), "up": sum(x > 0 for x in changes),
+                                    "down": sum(x < 0 for x in changes)}, "wrong #46 measurement")
         found += len(actual)
     return found
 
@@ -320,16 +332,37 @@ def inspect_world(folder, topic, menu, plans, results, digest):
     root = read(folder / "root.db")
     check(len(results) == len(plans) and {r["arm"] for r in results} == set(plans), "missing trial")
     docs = paper_history(menu, root)
-    outcomes = {}
+    outcomes, extra = {}, None
     for summary in results:
         arm = summary["arm"]
         rows = read(folder / f"{arm}.db")
         check(rows[:len(root)] == root, "changed prehistory")
         answers, stopped = events(menu, plans[arm], summary, rows[len(root):])
         links = digest_sources(summary["cards"], docs, answers, stopped) if digest else None
+        if "followup" in summary:
+            extra = summary["followup"]
+            extended = read(folder/"continuation.db")
+            check(arm == "D" and extended[:len(rows)] == rows, "changed owner history")
+            followup(answers, extra, extended[len(rows):])
         outcomes[arm] = dict(seats=plans[arm], people=answers, stops=stopped, links=links,
                              cards=summary["cards"], end=summary["digest"],
                              events=len(rows), hash=fingerprint(rows))
     parity(outcomes["D"]["people"], outcomes["M"]["people"])
     return dict(seed=menu["seed"], topic=topic, menu=menu, papers=docs,
-                prefix=fingerprint(root), outcomes=outcomes)
+                prefix=fingerprint(root), outcomes=outcomes, followup=extra)
+
+
+def followup(answers, extra, tail):
+    buyers = [a for a in answers if a["firm"]]
+    choices = extra["choices"]
+    check(len(choices) == len(buyers) and len(tail) == len(choices)+extra["new_events"]
+          and extra["new_events"] > 0, "missing decisions")
+    for a, choice, row in zip(buyers, choices, tail[:len(choices)], strict=True):
+        seq, _, who, op, fx, minutes = parse(row)
+        card = one(deltas(fx, who, "initiative"))["record"]["Save"]["card"]
+        keep = a["passed"] and a["adopted"] > a["paid"]
+        check(who == a["who"] == choice["who"] and op == "propose" and minutes == 30
+              and card["id"] == choice["new"] and choice["linked"] == keep
+              and choice["from"] == a["firm"]+6
+              and card["parent"] == (choice["from"] if keep else None), "wrong reuse decision")
+        choice["seq"] = seq
