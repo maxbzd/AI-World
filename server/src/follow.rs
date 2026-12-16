@@ -64,7 +64,7 @@ struct Edition<'a> {
 }
 
 impl Edition<'_> {
-    fn take(&mut self, world: &World, seq: i64, t: i64, ev: &Event) {
+    fn take(&mut self, world: &World, seq: i64, t: i64, ev: &Event, gap_after: bool) {
         let ids = self.ids;
         let rows = &mut self.rows;
         let mut add = |people: &[u32], fact: Fact| {
@@ -144,6 +144,7 @@ impl Edition<'_> {
                 // status and public "finished draft" flags, never expose entries.
                 for action in actions.iter().rev().filter(|a| a.ok) {
                     if let Primitive::Contribute { project, .. } = &action.primitive
+                        && !gap_after
                         && self.finished.insert(*project)
                         && let Some(p) = world.projects.for_member(*id).find(|p| p.id == *project)
                         && p.status == Status::Finished
@@ -254,7 +255,9 @@ fn edition(
             let event: Event = serde_json::from_str(&payload)?;
             anyhow::ensure!(event.kind() == row.get::<_, String>(2)? && t >= 0);
             let before = out.rows.len();
-            out.take(w, seq, t, &event);
+            // A missing *later* sequence could be the actual last contribution.
+            // Only the draft needs this inference; direct receipts stand alone.
+            out.take(w, seq, t, &event, head - seq != scanned);
             if out.rows.len() > MAX_FACTS {
                 // Cut only BETWEEN log entries. No partial team or operation.
                 anyhow::ensure!(before > 0);

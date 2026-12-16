@@ -274,6 +274,16 @@ fn no_draft_until_the_final_contribution_is_due() {
         result["rows"][0]["fact"],
         json!({"kind":"draft","project":1})
     );
+    // The same author contributed twice on the finishing day. If the
+    // final record vanishes between snapshot and scan, the earlier one
+    // must not be called completion. Only this throwaway in-memory log
+    // is damaged, never an application or player database.
+    lab.append(6, 105, died(3));
+    lab.c.execute("DELETE FROM events WHERE seq=5", []).unwrap();
+    let gap = lab.project(&[1, 2, 3]);
+    assert_eq!(gap["missing"], 1);
+    assert_eq!(gap["rows"].as_array().unwrap().len(), 1);
+    assert_eq!(gap["rows"][0]["seq"], 6);
 }
 
 #[test]

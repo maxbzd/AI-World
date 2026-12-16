@@ -85,7 +85,7 @@ function coverage(e, allRows) {
   if (e.head > e.floor) lines.push(`Проверено записей: ${nf(e.scanned)} (№${nf(e.floor+1)}–${nf(e.head)}).`);
   else lines.push('Журнал пуст.');
   if (e.floor) lines.push(`Только последнее окно: по №${nf(e.floor)} включительно записи не проверены.`);
-  if (e.missing) lines.push(`Разрыв в журнале: недостающих записей — ${nf(e.missing)}.`);
+  if (e.missing) lines.push(`Разрыв в журнале: недостающих записей — ${nf(e.missing)}. До разрыва завершение общих черновиков не подтверждаем.`);
   if (e.pending) lines.push('Записи с будущим временем пока не показаны.');
   return lines.join(' ');
 }

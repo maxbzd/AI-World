@@ -339,7 +339,7 @@ if __name__ == "__main__":
             from journeys import verify
             verify(env,args.shots)
         else:
-            sets = {"pilot":[(32,78001,28)], "owner":[(48,78201,42)],
+            sets = {"pilot":[(32,78001,28)], "owner":[(48,78201,42),(48,78202,42)],
                     "main":[(32,78101,60),(32,78102,60),(1000,78103,28)]}
             for case in sets[args.series]:
                 audit(env,*case,args.shots)
