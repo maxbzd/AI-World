@@ -57,5 +57,9 @@ for name, conflicts in {'model': 1, 'replay': 4, 'sim': 2,
     git(dest, 'add', str(path))
 if git(dest, 'diff', '--name-only', '--diff-filter=U'):
     raise RuntimeError('Unexpected unresolved conflict')
+# №93 includes a pinned fixture at compile time, even under a test filter.
+fixture = 'lab/internet-2027/93-history/campaign.rs'
+(dest / fixture).parent.mkdir(parents=True, exist_ok=True)
+(dest / fixture).write_bytes(git(root, 'show', HISTORY + ':' + fixture))
 (dest / 'core/examples/joined112.rs').write_bytes((lab / 'joined93.rs').read_bytes())
 print(f'R6 {head} + history {HISTORY}, core only; no merge/commit.')
