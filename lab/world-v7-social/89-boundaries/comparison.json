@@ -1,0 +1,30 @@
+{
+  "role_checks": 222,
+  "storm": {
+    "A_B_C_before_after": [
+      1000,
+      1000,
+      1000,
+      1000,
+      999,
+      999
+    ],
+    "accepted_events": 1000,
+    "duplicate_after_dismiss": 1000,
+    "fixture": true,
+    "read_ns_median_21": [
+      6830,
+      756971,
+      482652,
+      7040,
+      1139013,
+      541550
+    ],
+    "redelivery": 1000,
+    "rows_before": [
+      1000,
+      1000,
+      1
+    ]
+  }
+}
