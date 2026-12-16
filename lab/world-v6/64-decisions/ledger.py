@@ -74,7 +74,10 @@ def benefit(view, delta):
              if view[key] < 30 and delta[key] > 0]
     if view["skill"] < 25 and (delta["learning"] > 0 or delta["skill"] > 0):
         needs.append("learning")
-    if view["cash"] < 800 or (not view["job"] and view["cash"] < 5000):
+    # A generated resident can carry the literal profession ID "unemployed".
+    # This is a receipt metric only; do not change the #49 intervention gate.
+    jobless = not view["job"] or (view["job"] == "unemployed" and not view["pay"])
+    if view["cash"] < 800 or (jobless and view["cash"] < 5000):
         if delta["money"] > 0 or delta["job"]:
             needs.append("income")
     return needs

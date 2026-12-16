@@ -198,6 +198,22 @@ class Ledger(unittest.TestCase):
         self.assertTrue(result["attempt"])
         self.assertFalse(result["executed"] or result["benefit"] or result["changed"])
 
+    def test_income_for_explicit_unemployment_without_changing_fork(self):
+        # A / 64602 / resident 3: receipt 146 is a real paid job, not just an application.
+        v = view(job="unemployed", pay=False, cash=2669.34, skill=22.25)
+        self.assertNotIn("work", moves.allowed(v))
+        state = ledger.deltas([dict(effects=[[1, dict(type="employ", wage_minor=100)]])], 1)
+        self.assertEqual(ledger.benefit(v, state), ["income"])
+        self.assertFalse(ledger.benefit(v | dict(job="artist"), state))
+        self.assertFalse(ledger.benefit(v | dict(cash=5000), state))
+        self.assertFalse(ledger.benefit(v, state | dict(job=False)))
+
+    def test_original_unemployment_gate_reproducer(self):
+        # Upstream #49 remains the exact control. Do not fix its treatment in only one arm.
+        v = view(job="unemployed", pay=False, cash=3018.22)
+        self.assertIsNone(moves.fork(v))
+        self.assertEqual(moves.fork(v | dict(job=None)), ("search",))
+
     def test_no_credit_for_other_actors(self):
         delta = ledger.deltas([primitive()], 2)
         self.assertFalse(ledger.benefit(view(cash=5), delta))

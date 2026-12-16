@@ -1,202 +1,202 @@
-{"meta":{"cold_s":1.1838869909988716,"engine_kib":30724,"format":"decisions64-v1","model":"74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db","server_kib":813532,"source":"live","split":"weeks","threads":2},"outcome":"7f03ba7252acf094048e4a80f2bea533fd455ba1171ce167b734d3fd95c0c83d","summary":{"weeks":{"A":{"accepted":0,"all_ok":792,"all_refused":10,"all_useful":10,"applied_100":14.0625,"applied_useful":9,"attempted":0,"authors":{"stock":67},"calls":0,"calls_100":0.0,"cost_ratio":1.13,"declines":0,"direct_model_100":0.0,"effects":0,"executed":0,"fallback_useful":0,"gate":67,"gate_s":[1e-05,2.6e-05],"inference_s":null,"inference_total_s":0,"n":256,"parsed":0,"repeats":1,"share":null,"sleeps":21,"tokens":[0,0],"truncated":0,"useful":0,"useful_by_world":[0,2,0,2,1,1,2,1],"wins":0,"world_s":[0.416444,0.626977],"world_total_s":3.599},"G":{"accepted":0,"all_ok":671,"all_refused":9,"all_useful":48,"applied_100":73.4375,"applied_useful":47,"attempted":0,"authors":{"rule":66},"calls":66,"calls_100":103.125,"cost_ratio":20.815,"declines":0,"direct_model_100":0.0,"effects":0,"executed":0,"fallback_useful":47,"gate":66,"gate_s":[0.838466,1.551417],"inference_s":[0.838378,1.55131],"inference_total_s":62.8263,"n":256,"parsed":0,"repeats":1,"share":0.0,"sleeps":19,"tokens":[7001,703],"truncated":19,"useful":0,"useful_by_world":[5,2,11,7,6,3,9,4],"wins":0,"world_s":[6.369972,14.257698],"world_total_s":66.2943},"K":{"accepted":68,"all_ok":698,"all_refused":9,"all_useful":14,"applied_100":18.75,"applied_useful":12,"attempted":68,"authors":{"K":68},"calls":68,"calls_100":106.25,"cost_ratio":21.882,"declines":0,"direct_model_100":18.75,"effects":68,"executed":68,"fallback_useful":0,"gate":68,"gate_s":[0.969283,1.204938],"inference_s":[0.969159,1.204786],"inference_total_s":66.1956,"n":256,"parsed":68,"repeats":1,"share":1.0,"sleeps":22,"tokens":[9860,137],"truncated":0,"useful":12,"useful_by_world":[2,0,2,4,2,0,2,0],"wins":0,"world_s":[8.277564,11.219686],"world_total_s":69.6911},"R":{"accepted":0,"all_ok":671,"all_refused":9,"all_useful":48,"applied_100":73.4375,"applied_useful":47,"attempted":0,"authors":{"rule":66},"calls":0,"calls_100":0.0,"cost_ratio":1.0,"declines":0,"direct_model_100":0.0,"effects":0,"executed":0,"fallback_useful":0,"gate":66,"gate_s":[1.1e-05,2.2e-05],"inference_s":null,"inference_total_s":0,"n":256,"parsed":0,"repeats":1,"share":null,"sleeps":19,"tokens":[0,0],"truncated":0,"useful":0,"useful_by_world":[5,2,11,7,6,3,9,4],"wins":0,"world_s":[0.393206,0.439921],"world_total_s":3.1849},"U":{"accepted":64,"all_ok":698,"all_refused":9,"all_useful":16,"applied_100":23.4375,"applied_useful":15,"attempted":64,"authors":{"U":64,"rule":3},"calls":67,"calls_100":104.6875,"cost_ratio":21.618,"declines":0,"direct_model_100":18.75,"effects":64,"executed":64,"fallback_useful":3,"gate":67,"gate_s":[0.949427,1.1842],"inference_s":[0.949266,1.184048],"inference_total_s":65.4386,"n":256,"parsed":67,"repeats":2,"share":0.9552,"sleeps":22,"tokens":[10053,134],"truncated":0,"useful":12,"useful_by_world":[2,1,4,3,3,0,2,0],"wins":0,"world_s":[7.909031,12.432483],"world_total_s":68.8526}}}}
-{"complete":true,"input":106,"output":6,"request":"94014e0962b57538a6a14a0ebcfa1f907460950daf053e6bccaac2a882c02bfe","seconds":0.8385938319988782,"text":"Declining is possible."}
-{"complete":false,"input":106,"output":24,"request":"3acd17c605e0d089bdb34e5413499bab6df34ad27126c137ed1ea1435cd0e97d","seconds":1.18386853300035,"text":"Age 32, job entrepreneur, paid: True, cash 437429.90 U"}
-{"complete":true,"input":106,"output":6,"request":"69e28b1ec304e657e6a62dfcf36d77101f560ae42791ab0a95f343aab66bd774","seconds":0.7471593939990271,"text":"Declining is possible."}
-{"complete":true,"input":106,"output":6,"request":"18aaa3d037528e07f4bcc262cc5b2715d555906f5779d9f2b1dd69d623f8acc3","seconds":0.8039973030026886,"text":"Declining is possible."}
-{"complete":true,"input":106,"output":6,"request":"36fc871ad451f4f84453fd89a3018ee5f54462764f1f4be49883464e56076369","seconds":0.7240159690009023,"text":"Declining is possible."}
-{"complete":true,"input":150,"output":2,"request":"76c3351b649bebf0179e5e87fbe9a9350ad7882299290952dd34219eca9f89c1","seconds":0.904627169999003,"text":"exercise"}
-{"complete":true,"input":150,"output":2,"request":"41f3f5821bf6327a114c3c136734a32aca8298e3c106a386f0ad0ac29991fb63","seconds":0.897253601000557,"text":"work"}
-{"complete":true,"input":150,"output":2,"request":"7354a16bedf2849f042263e18158d43d7856b9294688710c03d9bd7fab603b05","seconds":0.9489576679989113,"text":"sleep"}
-{"complete":true,"input":150,"output":2,"request":"be8c0b7e51b42bdef54a0d186191fbed296ea76775acd0e6b9d236a5b0c1ba44","seconds":1.1536108200016315,"text":"study"}
-{"complete":true,"input":150,"output":2,"request":"2c08a4e33fedfc70d78a2edc67f798295b7b289b2da897c172984033963d912d","seconds":1.0274527110013878,"text":"study"}
-{"complete":true,"input":150,"output":2,"request":"955b843fa8f90172a56676dea5c0e3ee75bd58bd4b11b2219eda5f4cc653d9be","seconds":0.8609529940003995,"text":"search"}
-{"complete":true,"input":145,"output":2,"request":"633cd8807c450d4d4eeff7b62761b6555e48ecfe778c2a7b83118f9887cf5114","seconds":0.9251378219996695,"text":"exercise"}
-{"complete":true,"input":145,"output":2,"request":"c49679f386ad64d4cf29540d253fb8e88acd7b18187549d88658484b9a7b306a","seconds":0.9718757789996744,"text":"work"}
-{"complete":true,"input":145,"output":2,"request":"0a6364b43006a6d678a8584cec7daabf6b9bdebfb6b97de9ce0b45ff96dd65aa","seconds":0.9021974280003633,"text":"sleep"}
-{"complete":true,"input":145,"output":2,"request":"b27b77c30af7841591a9d7c01e7d37003e8cf91e74fbd16f4993f579647fb6cb","seconds":1.1867440610003541,"text":"study"}
-{"complete":true,"input":145,"output":2,"request":"0bf23eccadc45c18d001c163f30beaaba57eaed293dbdb85e4a06c218b4cef2c","seconds":1.0312940149997303,"text":"study"}
-{"complete":true,"input":145,"output":2,"request":"741ca9791055428610d1c26e5ef3673dac6b44e70c262b88d36fc44398c97c52","seconds":1.1749102590001712,"text":"search"}
-{"complete":true,"input":104,"output":6,"request":"868faca679294bd33e340bf816eacd3426194edd463b721434bff816263004ef","seconds":0.739310386001307,"text":"Declining is possible."}
-{"complete":false,"input":105,"output":24,"request":"251a4f6db85d890f50194de957cb61e1bc5d22f9d44e68e2f0fb162f05046bd2","seconds":1.1675266750025912,"text":"Age 25, job engineer, paid: True, cash 308509.07 U"}
-{"complete":true,"input":104,"output":6,"request":"0e767a7123771b1b451bd3c587945a1a5fb59872b0e197356e00874ce7752346","seconds":0.8067799019991071,"text":"Declining is possible."}
-{"complete":false,"input":105,"output":24,"request":"40eb826fff27f5d0e2a886a77ef1660bf362dcc4d32a9f8e6e0f052f94b080d3","seconds":1.141073481998319,"text":"Age 25, job engineer, paid: True, cash 449481.48 U"}
-{"complete":false,"input":105,"output":24,"request":"f9142e0fdaca1e73bfe7a6c96fbc4b085b32843bc5bcc786842254c52f0ca2be","seconds":1.1267751820014382,"text":"Age 25, job engineer, paid: True, cash 449481.48 U"}
-{"complete":true,"input":105,"output":6,"request":"168262dc786ce113bba296a9c09d743c528a1630fc6b75637f16c56fe8f14a69","seconds":0.5945141279989912,"text":"Declining is possible."}
-{"complete":true,"input":148,"output":2,"request":"4b05870adfc1be9c0d2a5d1e865d1211eea1531215c2f716b13a9e2ebd81c721","seconds":0.7814218179992167,"text":"search"}
-{"complete":true,"input":149,"output":2,"request":"f59b11babbf5e936543f0264eaff180afb9560d01a53be68c89cc3c88a43653f","seconds":0.8906183500002953,"text":"exercise"}
-{"complete":true,"input":148,"output":2,"request":"f75880ac1c9482abb8b72ff279c7c465ad86cb9e1bbeca45c2108b5ac9b40504","seconds":0.9979633210023167,"text":"work"}
-{"complete":true,"input":149,"output":2,"request":"ae7a982b1892ab7f6a707d698fb96487af0a69443695c5dee2045575f2d56fe8","seconds":0.926500526999007,"text":"search"}
-{"complete":true,"input":149,"output":2,"request":"edfaf7a0c3167d76466b6371f8ef96b0fc49dd59bce739fd92dadd86f3efe279","seconds":1.111292293000588,"text":"search"}
-{"complete":true,"input":148,"output":2,"request":"0959234e6020a7cac06625f4bba42ff3f706af121f77e4c9c6abf47e5f8c5ca6","seconds":1.1759116559987888,"text":"exercise"}
-{"complete":true,"input":149,"output":2,"request":"1a8f44ca6b49ab70ed4a1c2759d2ab4abd766cc6a8af0b2d22bc200b5318701a","seconds":1.4434416879994387,"text":"exercise"}
-{"complete":true,"input":138,"output":2,"request":"b3b88c761d9b8a8a8d32dea0f7d844eccd699930ebbd4751840652c098e95f54","seconds":1.2122708870010683,"text":"exercise"}
-{"complete":true,"input":144,"output":2,"request":"0ee068c7c2c22ba5cccbe787f856b2c82b3c0aaeae88d599475283894ea3b577","seconds":0.7213089199976821,"text":"study"}
-{"complete":true,"input":138,"output":2,"request":"6d6b1c6b04c52d775d96d2e5b87440f0b7d3814f98f53d232c5b0a4b42fa4751","seconds":0.9151777420011058,"text":"sleep"}
-{"complete":true,"input":144,"output":2,"request":"23ff996f2723aa5e880462b7dc548667e6fda4630e2038a2017a7005704544a5","seconds":1.2047862200015516,"text":"search"}
-{"complete":true,"input":144,"output":2,"request":"2471116213cef5876f667a9ae6eebe4cc6403cc3aa71656e48fb151f54be8bf1","seconds":1.3508611360011855,"text":"search"}
-{"complete":true,"input":138,"output":2,"request":"0c8c76dc7be97802c8485b55031e5544d22aa41770eca16944bd0052f7bb527e","seconds":1.1304940279987932,"text":"exercise"}
-{"complete":true,"input":144,"output":2,"request":"b5d37eac50c530ac0c4aba89337a52ce2c81a80c2a3b3c98e96339a89a69b882","seconds":1.2200505629989493,"text":"exercise"}
-{"complete":true,"input":107,"output":6,"request":"c4315e1e5f1c4297e47e538efa241015434dc5e76d0c2766fb8b27655343b596","seconds":0.7385913939979218,"text":"Declining is possible."}
-{"complete":false,"input":104,"output":24,"request":"32f66b7eb05e8d87a47097aa15f0528ac8806b0fe0a5e6dffa0d87cf074bc75f","seconds":1.4263264629989862,"text":"Age 49, job cleaner, paid: True, cash 2024.34 UAH."}
-{"complete":true,"input":105,"output":6,"request":"0afac41b7f930eb0d19d85f1a289df3d35703411fef7ff9f5fc34f7cb3767d9a","seconds":0.9064352940004028,"text":"Declining is possible."}
-{"complete":true,"input":108,"output":3,"request":"e0bc0b86688fc25931ad3cd4a8e644af3129d71afcea005fc10b3092d792c26f","seconds":0.994873825002287,"text":"declining"}
-{"complete":true,"input":104,"output":15,"request":"bb584d448deab3bd495c78a7ea4ccd9ad13ef24df5fde18ae638c740136e0dda","seconds":1.1340311260028102,"text":"Declining is possible. Only short English verb phrases separated by |."}
-{"complete":true,"input":106,"output":3,"request":"8bade57742f7a4f5e64f0116a46f61d644d22eb203b59bee187f66a3c529972e","seconds":0.8024445950031804,"text":"declining"}
-{"complete":true,"input":108,"output":5,"request":"95df315f2bcbe7b4aac96d66fc89576806030f821ed4ff4ca0e80338327b6649","seconds":0.6589581179978268,"text":"declining is possible"}
-{"complete":true,"input":104,"output":15,"request":"6c6d5dc70af1717f06b02880f29cd0681a5e94b4409176885a25b7832607ef17","seconds":1.3409692799978075,"text":"Declining is possible. Only short English verb phrases separated by |."}
-{"complete":true,"input":106,"output":3,"request":"0a1965c952057c09a6362b1415327121470aaed823d19a357c6eae0b2d8532c2","seconds":0.691301012000622,"text":"declining"}
-{"complete":true,"input":104,"output":6,"request":"d547b3e85510f92a54027e2f9db72fe388abc9a7d7798f48eddf2cf0694a600e","seconds":1.1671153669994965,"text":"Declining is possible."}
-{"complete":true,"input":106,"output":3,"request":"46277b24536687ed2c5b31d1c867c85b8a41204da46800b19dbdf1658c230c55","seconds":0.945671602999937,"text":"declining"}
-{"complete":true,"input":151,"output":2,"request":"c4bd07a55e0e97f519c909a2b4bfa54e16a920cdec50ff235f2bf8a9df7a6b43","seconds":1.1151681800001825,"text":"study"}
-{"complete":true,"input":148,"output":2,"request":"94ff8e9e8418f278f6d8b61d8ea46e4cb9a981ae5a0b6ee858d0be3e71920251","seconds":0.8284027429981506,"text":"exercise"}
-{"complete":true,"input":149,"output":2,"request":"85048979241f2e5ad3ef930d2369037f646276862c086f6dea6b0f3aacb4712d","seconds":1.3080397960002301,"text":"message"}
-{"complete":true,"input":152,"output":2,"request":"0072d70c54bc1e5fe9c01a1f9453ccd4b46692ce99f17dd86652ae5c8396afef","seconds":1.033788213000662,"text":"work"}
-{"complete":true,"input":148,"output":2,"request":"0242d2e9fb2673a0e1f22d859e4d7211eeee3b87d5983e7340880afcedb385b8","seconds":0.9859174960001837,"text":"search"}
-{"complete":true,"input":150,"output":2,"request":"9f8248cc7bf23d155f17f3ddced9b626f47b5b47bf95bc764a9b00693423960f","seconds":0.8640783619994181,"text":"search"}
-{"complete":true,"input":152,"output":2,"request":"e4888f0d548eb004d15d927e3100e987983c57914bd6727b13bb29e3157a6b53","seconds":0.8827292729984038,"text":"work"}
-{"complete":true,"input":148,"output":2,"request":"6599c513c8ede0a9386713bdf6803c2100ff74a89e0ca47c4e6a714585eac3d2","seconds":0.8795237689992064,"text":"search"}
-{"complete":true,"input":150,"output":2,"request":"1f46c61e52b900879f80f281a8700e5943bcee210ebf67d7a722e24d22e0af9d","seconds":1.0414413649996277,"text":"search"}
-{"complete":true,"input":152,"output":2,"request":"31ae0d8ac735b413e49a969efc43b06ce0dc9c0df26030892f9e170cbd2de452","seconds":0.8420181799992861,"text":"sleep"}
-{"complete":true,"input":148,"output":2,"request":"1906542182240a3efb7538f92082ebac815f0e50cc5782096d693c45c426f5ff","seconds":0.8587289210008748,"text":"search"}
-{"complete":true,"input":150,"output":2,"request":"2edaa608b88a23a7416e9ef58733cbb0df01ea5dc1f448935e0b59a7f426eb64","seconds":0.7502667369990377,"text":"study"}
-{"complete":true,"input":146,"output":2,"request":"28c7a0b9b41c6fb12a1e139adbfde4068075c88c69b0313ef63208a1c7ed8371","seconds":1.0880220940016443,"text":"study"}
-{"complete":true,"input":143,"output":2,"request":"cda1331bb427d3c22e7517930f0b176c3bf2c26534dce16abf1280cbaceb6578","seconds":0.7633490869993693,"text":"exercise"}
-{"complete":true,"input":144,"output":2,"request":"69f226e168f2bac3fb2118285ced561467041a44635ab5886aa5d8b11236577f","seconds":0.756501384999865,"text":"exercise"}
-{"complete":true,"input":147,"output":2,"request":"54e08538c35d760b8d47e69bc619149ce317a471548862d692908e44f5dcbbfd","seconds":0.7811175099996035,"text":"work"}
-{"complete":true,"input":143,"output":2,"request":"d742657f79e0d2d91e87afbca614299628d385ab30e860eaa17413a55d788b43","seconds":0.8557401149992074,"text":"search"}
-{"complete":true,"input":145,"output":2,"request":"465fa6aac804b8cc72d8f09f38598fd22bd8b06e9e841ecbc76d8f9df7018d79","seconds":0.8066578810030478,"text":"exercise"}
-{"complete":true,"input":147,"output":2,"request":"d4014a8369a7815eb9c46411d0cb048da47b279dc39f1da6c502340e19e39885","seconds":0.8341289370000595,"text":"search"}
-{"complete":true,"input":143,"output":2,"request":"1d80d3f787fe666cb9d6f92d86a141a76db8b7ebff9f72c563e7bd7c651093bb","seconds":1.0378131500001473,"text":"study"}
-{"complete":true,"input":145,"output":2,"request":"131b3e459491df6f84ae39bae2a5837eeeb049c7071d9762ba66a30f0dfd6445","seconds":1.1070867870002985,"text":"search"}
-{"complete":true,"input":147,"output":2,"request":"53e44748587503cd38ff4d3a1a0f8d514884ffb06d4141ed625eca4f419363db","seconds":0.8878698899970914,"text":"sleep"}
-{"complete":true,"input":143,"output":2,"request":"77564d9f24634722619bae798d7859f4974fbb1d3b6a652b0e3c03162fa32f28","seconds":0.8110235090025526,"text":"search"}
-{"complete":true,"input":145,"output":2,"request":"ea399745c9409ab25c23dfe4b9df44ee91e2779baccf7d8f5668efb5f97fe25e","seconds":0.8791236030010623,"text":"study"}
-{"complete":true,"input":150,"output":2,"request":"20c75e4f695537309ec263c3d0d71e5ef6e0758271a9018fd2c29a464de9e173","seconds":0.9444958579988452,"text":"search"}
-{"complete":true,"input":153,"output":2,"request":"de2e71fa082a22d9fab72274f249714e8ef256308616c1ba655f39110a38824a","seconds":0.9541604700025346,"text":"study"}
-{"complete":true,"input":150,"output":2,"request":"fbb229e6f59dd70a74f86efee985caaecf74db3560b34389823a8b221ee6c552","seconds":0.95834707999893,"text":"search"}
-{"complete":true,"input":153,"output":2,"request":"be68601ec5d63cdc0829065ebd78ea3a6b031c66c192f13a5a369a076ff08f7b","seconds":0.8659272820004844,"text":"search"}
-{"complete":true,"input":150,"output":2,"request":"c2394fa2df803e26c1c5307e4a329525af4e933b971d490a63f8ea5bb7f0f66d","seconds":1.0471610800013877,"text":"sleep"}
-{"complete":true,"input":153,"output":2,"request":"9f462435b9fcd92dd14d41ddf335dc4631ee35cf561ad7f5721557eb7bfd4919","seconds":0.878934387001209,"text":"study"}
-{"complete":true,"input":149,"output":2,"request":"e2dd75cc7d00ff94f53b082af2b1d8cac5ccabc35ca6ccdd717188cb3dfe3c43","seconds":1.049906442000065,"text":"search"}
-{"complete":true,"input":150,"output":2,"request":"4419d40793855e192524a7c9fbe3ff41d32e9a394b860ec381d593e6c88ecfd4","seconds":1.0452662610005063,"text":"sleep"}
-{"complete":true,"input":153,"output":2,"request":"f564d07f372ee1b681079f2418f845f02c11bbf9e413f82dd37ae17a17575261","seconds":0.9397025859980204,"text":"search"}
-{"complete":true,"input":145,"output":2,"request":"f423c2844786bec2bcee41d9aa27b516166cdf7125223f9c6087cb1bb89dc3ff","seconds":0.8877281960012624,"text":"study"}
-{"complete":true,"input":148,"output":2,"request":"5546f62452961b83dcf750769147404507197b6dc2ca754b9704a0ef14a5abe6","seconds":0.7804088159973617,"text":"study"}
-{"complete":true,"input":145,"output":2,"request":"fb8e319a18278910d56e368d91f4c7012e52d914059b1d651cc2e30077196ba6","seconds":0.774759414998698,"text":"search"}
-{"complete":true,"input":148,"output":2,"request":"cd8d87d8f52fd6a93e745aff645341be322cc1bcf90554f1313f7086e5e999f1","seconds":0.7646358759993745,"text":"search"}
-{"complete":true,"input":145,"output":2,"request":"575fdcc5dd36896def21ce9c037c6943dcbae0711096da829f1d492a02940b41","seconds":0.862115405001532,"text":"sleep"}
-{"complete":true,"input":148,"output":2,"request":"d859e2333b06a4b5719d0b824bbd7289c3d06bbae5221eab6955df2abee8f3c0","seconds":0.9830369269984658,"text":"study"}
-{"complete":true,"input":144,"output":2,"request":"c1d0c10b899a9427236374cc98d1fde6a1723a3e1ddb0a3c2e4d1a03f26b2eaf","seconds":0.8660283190001792,"text":"work"}
-{"complete":true,"input":145,"output":2,"request":"53a6cd878c7e21817abf55a3778becc3a9c69fc739d17f11cc99f285781fa18b","seconds":0.9538899269973626,"text":"sleep"}
-{"complete":true,"input":148,"output":2,"request":"24ce48ed8ec26e1ac15f81c42fb2d672cabef3ae4b4a9c26706b0a54bba1f5ec","seconds":0.7946559429983608,"text":"search"}
-{"complete":true,"input":106,"output":6,"request":"557a987060a48294208eb2ca44b734dea0a356858a7753e40804e8515c909d6f","seconds":0.9275968449983338,"text":"Declining is possible."}
-{"complete":true,"input":109,"output":5,"request":"1ca092a76d564e69432796c3bfbeea212296b4a5b58f24b371ea054da50e78e8","seconds":0.7865398399990227,"text":"declining is possible"}
-{"complete":true,"input":106,"output":6,"request":"2ef58c939eeaeae68e929dee4b45feef2d78c99e45ca4bdb761d28c44264b2d3","seconds":0.6861397220018262,"text":"Declining is possible."}
-{"complete":true,"input":109,"output":7,"request":"284c365b116c67de7f8763c29f724ddf4fd17d986dbc32459f533ca40222fbad","seconds":0.7769936090007832,"text":"- Declining is possible."}
-{"complete":false,"input":109,"output":24,"request":"a7b4abefd4285e77b4ab1d96bd07bcc4a2b9e1abdbd949678c8f71aa4422cebf","seconds":1.2596513300013612,"text":"Age 30, job software_developer, paid: True, cash 2831078."}
-{"complete":true,"input":105,"output":6,"request":"6b4d700e59c7b3257fcdc45c7dce496ca593d3eea938512a762b96e945f38704","seconds":0.7723177299994859,"text":"Declining is possible."}
-{"complete":true,"input":109,"output":3,"request":"42ce94eb07e1c7949a97c5d97570248268faa3b33da22307943fce9cf4e76b1c","seconds":0.7360847089985327,"text":"declining"}
-{"complete":true,"input":146,"output":3,"request":"885b605c43829323a0961f4a42d411e0bb985d4c87cac8df02078cc6f8543e6d","seconds":1.024074278997432,"text":"socialize"}
-{"complete":true,"input":147,"output":2,"request":"be62db634d045b1dd255c36cba93deb7b68617a5d1558c0a66a7718f7e12e45a","seconds":1.1349504019999586,"text":"study"}
-{"complete":true,"input":144,"output":2,"request":"702eecf770ed471af54b5279708a17b347c69300b06f29775349d973123c4bff","seconds":1.0141676450002706,"text":"sleep"}
-{"complete":true,"input":146,"output":2,"request":"129ab189f5704973a0867c43cfd1b2b6448bb911bb0d7f604d133431f8928177","seconds":1.1213933969993377,"text":"study"}
-{"complete":true,"input":147,"output":2,"request":"c1a1383bbe4ae7f661c00342cb710ac4d961daa94e5c8ebbe2b04439b2f06e72","seconds":1.097496645998035,"text":"sleep"}
-{"complete":true,"input":144,"output":2,"request":"161a04ca0e2e0645222582102772359ffd16105b12bde78cdc756c71a45c70df","seconds":0.8106987930004834,"text":"study"}
-{"complete":true,"input":147,"output":2,"request":"b511b6a49d39bbc22fa65489219b2cc1c2107fa897cd6da431c19cc7370a4b54","seconds":0.8173736009994172,"text":"study"}
-{"complete":true,"input":145,"output":2,"request":"de29082835983a6cb1951d75febad4b29f088976ed519fc8b58f34ad1c312a7a","seconds":0.8211546019992966,"text":"search"}
-{"complete":true,"input":146,"output":2,"request":"168fb51b14e7aa54dd37fd978c4926a5d52bd280db47e2458a90526d0c99768d","seconds":0.8044974369986448,"text":"search"}
-{"complete":true,"input":147,"output":2,"request":"a6fd6e8538acba391c0e585efa1e9d6b2b39d56263132e4583646c36dd5629c2","seconds":0.8932092829963949,"text":"sleep"}
-{"complete":true,"input":107,"output":3,"request":"97b9abab1bf6e8de1e43341b10efa21e1a9ae7c5736f0285dc46a0adbc5c22fb","seconds":0.7158214969967958,"text":"declining"}
-{"complete":false,"input":108,"output":24,"request":"006203fa2ee90f9d3181931dc9e4205d5648cab501fa8f9ca642062ddc8ae0b3","seconds":1.0803945590014337,"text":"Age 24, job software_developer, paid: True, cash 225295.0"}
-{"complete":true,"input":105,"output":3,"request":"d6c23b4ce29da526c02b8551f9f98a051730ff42d3523845dfae8d606621b4c1","seconds":0.5212546420007129,"text":"declining"}
-{"complete":true,"input":107,"output":3,"request":"077121f8403510e3bc547e41bf161956def1600b359a6913c5ec612af0359ba7","seconds":0.7373579509985575,"text":"declining"}
-{"complete":false,"input":108,"output":24,"request":"fb3bcca16a623cf371e6522f1882efed3eb317baf7becc510eea57f6f9f4fef3","seconds":1.2632337260001805,"text":"Age 24, job software_developer, paid: True, cash 309310.6"}
-{"complete":true,"input":105,"output":3,"request":"849678aeccdf56d01e7f6f477f99392513b57d57540dfde9fa663c790069b321","seconds":0.7125985499988019,"text":"declining"}
-{"complete":false,"input":108,"output":24,"request":"7084c3142151510b641219dd648fd9266499595979afa2a9f4db9acf885968a1","seconds":1.294513298998936,"text":"Age 24, job software_developer, paid: True, cash 309310.6"}
-{"complete":true,"input":106,"output":3,"request":"fb03cac7a531d152d572c17abff727ba5bb9170cb198a70e52298cd76427b900","seconds":0.5822541800007457,"text":"declining"}
-{"complete":true,"input":107,"output":3,"request":"439aa476f89794cb6b7ff86d5f635e4ad71606dd6e095c0f179c77a5ea586c79","seconds":0.6604821610017098,"text":"declining"}
-{"complete":false,"input":108,"output":24,"request":"2ca27b46ef147d2899fc39f5514bd221304ab72bcd249bc112a03993e4c9d04c","seconds":1.1439942609977152,"text":"Age 24, job software_developer, paid: True, cash 309310.6"}
-{"complete":true,"input":151,"output":2,"request":"c33a737a68508fe0dffdbdbc1c3799b541d4f0e810bf333ba0ceef3f5c1de02f","seconds":1.1494041229998402,"text":"message"}
-{"complete":true,"input":152,"output":2,"request":"a96ca2b1a94073194a342fc0e044d77a997d3bfddfee162133fc4d5f3508969a","seconds":0.8200091920007253,"text":"search"}
-{"complete":true,"input":149,"output":2,"request":"c4ce4f03dc88916d3055e398e7253c1703112ae8a2e7316ba505a5c6a7782ee6","seconds":0.8488410489990201,"text":"sleep"}
-{"complete":true,"input":151,"output":2,"request":"5ed18f240f4a49275164fd4c1eb3f7c93bb57f54242e66317fc4b624ba908a08","seconds":0.9492664579993288,"text":"study"}
-{"complete":true,"input":149,"output":2,"request":"bcd8b14ee3da138c07b1efc1c990dbe489c08aa41ca43210947ce60d9d3a5c6c","seconds":0.8316958130017156,"text":"study"}
-{"complete":true,"input":150,"output":2,"request":"ebef68743a73a5041167da168b5ed93fcbe1317612b02e5465e6d9870fba9c54","seconds":0.9244880309997825,"text":"search"}
-{"complete":true,"input":151,"output":2,"request":"2665086fab5e2c40fe5c2c35291417676e62f2351f5585af3b2d6832ef8c65ae","seconds":0.9938451940033701,"text":"search"}
-{"complete":true,"input":152,"output":2,"request":"5fa0301a4765a3ffcc5d6a8ca4a5cf4232c57352c3d7a0499c42fd7e2c3e4126","seconds":0.9766294900000503,"text":"sleep"}
-{"complete":true,"input":104,"output":5,"request":"00aa33c858c16ef1b86d82717290beb7e56bd5387847087310aba0353b21a355","seconds":0.8780289529968286,"text":"declining is possible"}
-{"complete":false,"input":105,"output":24,"request":"06f5ad6cc21dfbfe4f96945b353351e6f514402a7b28dda84f34bbc2701687e7","seconds":1.1733647959990776,"text":"Age 49, job doctor, paid: True, cash 39848.55 UAH"}
-{"complete":true,"input":104,"output":5,"request":"b527a20e7658bda6b1d8b26a38695e92a9dd36a760bfc2ded72f2be9592a130d","seconds":0.6136730139987776,"text":"declining is possible"}
-{"complete":false,"input":105,"output":24,"request":"f332f25e5074631ae0da7fb6a9fac4aeebc1ae9aefeb95e87f607d93f802868d","seconds":1.3427823269994406,"text":"Age 49, job doctor, paid: True, cash 39848.55 UAH"}
-{"complete":true,"input":104,"output":5,"request":"89cc935a10f84e709eec0aa3e9ee440d1f4b17824bdb35249ba1c085c27f4fcf","seconds":0.7053323689979152,"text":"declining is possible"}
-{"complete":true,"input":105,"output":14,"request":"9d78f4185a5b9111fab3473b85065e15462b0160fc9688097dbdfbbf45ec1474","seconds":0.7860998180003662,"text":"Age 49, job doctor, paid: Declining."}
-{"complete":true,"input":148,"output":2,"request":"c92d04dc36274a6ccdbf4a2c33c707c4571a4faa2a7ec92c8bb67a45a7fed848","seconds":0.8797934769972926,"text":"work"}
-{"complete":true,"input":149,"output":2,"request":"b1596021a68e2c67cc638f3f73b65e673da9d8158bd071cdcb520b1792990528","seconds":0.930967778997001,"text":"search"}
-{"complete":true,"input":148,"output":2,"request":"532bea1b3a65d182b66c107d4c050e265a87ed3dab9873c9b4cbeb7468659f54","seconds":0.860666864002269,"text":"search"}
-{"complete":true,"input":149,"output":2,"request":"c5754cb08d587600d99d3d82615ca236eec3c6f0fbbc5e334595c4202724a89c","seconds":0.8802028609970876,"text":"work"}
-{"complete":true,"input":148,"output":2,"request":"4225b39b8b55068c821080375cfc74999f81f06468d50ddbc49e137e200d223d","seconds":0.8633954460019595,"text":"search"}
-{"complete":true,"input":143,"output":2,"request":"0543af4812eb8412678666c73c39f954052bb4f50f65e57233217997378b4da1","seconds":0.7490721809990646,"text":"work"}
-{"complete":true,"input":144,"output":2,"request":"fe7aaca8e8072befdab1bb4e7edb30a3a60972a10197a1678d37d39140801663","seconds":0.871790544999385,"text":"search"}
-{"complete":true,"input":143,"output":2,"request":"afe2bb5813c2492315003c436762dec5686b7725ffacc7fb58fd5f4367a6dbce","seconds":0.8216451260013855,"text":"search"}
-{"complete":true,"input":144,"output":2,"request":"7b3da53f71a037aa7f751116e898ce994fabe455d3f17dc215830bb46dbfdd16","seconds":0.7786715100010042,"text":"work"}
-{"complete":true,"input":143,"output":2,"request":"ae9a38b604db32c341307e80f88981527e4dae481ca7e08eb8b8c174aef32490","seconds":0.797825465000642,"text":"search"}
-{"complete":true,"input":108,"output":3,"request":"9159a19ddd4ef451bda2e4e3a6e43488bd97e426018557a69294c93c6f8408ba","seconds":0.6468577359992196,"text":"declining"}
-{"complete":true,"input":105,"output":6,"request":"38cad9dc14d2b9072c13f0c7d30cf2a0e4eb35293719b6af781d5063bee7abc8","seconds":0.83837795799991,"text":"Declining is possible."}
-{"complete":true,"input":108,"output":3,"request":"7fdcdea675e48f1b26377d037ac05422ffd271ca3caefdf95938199ef6f99f45","seconds":0.8095855100000335,"text":"declining"}
-{"complete":true,"input":105,"output":6,"request":"b9d707af07c1ad33bf2097e610c3d3d303e18360ba7513cd9f0f332790206abc","seconds":0.9168241639999906,"text":"Declining is possible."}
-{"complete":true,"input":106,"output":5,"request":"e36949d337270158393f7b3d444da52364a47512d278f8a398cacad5eca01011","seconds":0.6200980979992892,"text":"declining is possible"}
-{"complete":true,"input":108,"output":3,"request":"c8391d1ef05514c055b10b59f8c99c1d77a13e0218d616a5601761ba01ef0e55","seconds":0.6772650430029898,"text":"declining"}
-{"complete":true,"input":105,"output":6,"request":"89ff87fb6553d6f81889cd96bcb0ce350b7246b7559f2e7b11cf1170ea256eeb","seconds":0.901442243000929,"text":"Declining is possible."}
-{"complete":true,"input":106,"output":5,"request":"a46b67411a0b42248ad910181316a8882ef6a26efa71dee9e85c60be808a9ace","seconds":0.6541393629995582,"text":"declining is possible"}
-{"complete":true,"input":108,"output":3,"request":"190a53ec52ba7b5398cfcf8e88739b1a7b1c0ca9d3a76fd47172c6c1a0fde5ff","seconds":0.5730276190006407,"text":"declining"}
-{"complete":true,"input":105,"output":6,"request":"5c89321668c46463034163d363aac3f7c2c8b76cb8e4ed34e4c4a6845be041a3","seconds":0.7484805950007285,"text":"Declining is possible."}
-{"complete":true,"input":106,"output":5,"request":"4aec7a96ea994ec7296ba59fc5cb06bbb5e0e1de68e3002f9cf48c07826cb7e2","seconds":0.8120803519996116,"text":"declining is possible"}
-{"complete":true,"input":152,"output":2,"request":"da15fff92c766f96bbbc3427a51c1a6b3b3fdf89907db11e5915931cfe6c1d8b","seconds":0.9499924310002825,"text":"exercise"}
-{"complete":true,"input":149,"output":2,"request":"a011b5df8acaf530fc45fe3194060a4c3cbcf93178530ebc54c793da22c53bc5","seconds":0.8910151190029865,"text":"search"}
-{"complete":true,"input":152,"output":2,"request":"e69797d02b4a8f7a9c55fdcda58e58c9e53021e3d327c6b2b885eab865a87e9a","seconds":0.9068965100013884,"text":"search"}
-{"complete":true,"input":149,"output":2,"request":"5847409248fa6b2ec2c6d9bd7010d7324c9f515bf09ece47e275fb26b12b7ad4","seconds":0.8721846900007222,"text":"exercise"}
-{"complete":true,"input":150,"output":2,"request":"bc44413a6a89a8bc6c1d059e52964fffd0b5b04cfea1070b108b8ae3cf9c9330","seconds":0.8089563239991548,"text":"search"}
-{"complete":true,"input":149,"output":2,"request":"3c2909e4fc6ed470f454a82b7d378d3db03c4e898b80baa65eaaf5fb3bf7f483","seconds":1.0027312590027577,"text":"search"}
-{"complete":true,"input":150,"output":2,"request":"d85152e83adff25cbbdf12fae668f6e35ae92064e37a468a66099adff980d546","seconds":1.0618759910030349,"text":"sleep"}
-{"complete":true,"input":152,"output":2,"request":"962269e4157aff6bef19f80262db815b4a3e37e52aa6197dfb91d4eeb6b3c873","seconds":0.9395215520016791,"text":"work"}
-{"complete":true,"input":150,"output":2,"request":"a30d48af11814a4b10216c96fa2fe39bef9a4806a2be750ced677126930fd5ed","seconds":0.8880845909989148,"text":"search"}
-{"complete":true,"input":147,"output":2,"request":"07f6e8b02a29add132653dbf96b39d9cc91470c246955a0b0b7ec8d5ecf7d98c","seconds":0.9375311460025841,"text":"exercise"}
-{"complete":true,"input":144,"output":2,"request":"86fbc0ad7e3b7b6569136698cbee4684219c1df8d5bc681f0c1dfb62b779b3cc","seconds":0.9691591470000276,"text":"search"}
-{"complete":true,"input":147,"output":2,"request":"a741d4014d87692f406c8eee537cbde9c607bfce9591c555b540e4df44aa60b5","seconds":1.0409122640012356,"text":"search"}
-{"complete":true,"input":144,"output":2,"request":"bed662e81bb50b676c83666f8f86d8b14aaecef15e1424f02cc5cfdfefaa4a57","seconds":1.0798851819999982,"text":"exercise"}
-{"complete":true,"input":150,"output":2,"request":"bc44413a6a89a8bc6c1d059e52964fffd0b5b04cfea1070b108b8ae3cf9c9330","seconds":1.1863122270005988,"text":"search"}
-{"complete":true,"input":144,"output":2,"request":"212516ad3184358a77167f2d642c2e0cf6dba17aca452ad0525ba5bccbeb5074","seconds":0.9583826550006052,"text":"search"}
-{"complete":true,"input":150,"output":2,"request":"d85152e83adff25cbbdf12fae668f6e35ae92064e37a468a66099adff980d546","seconds":1.1731072220027272,"text":"sleep"}
-{"complete":true,"input":147,"output":2,"request":"f08d4c23e62f8a8cc30871e17468258567ca302fcce7c304d14065436a0b0eef","seconds":1.1475024390019826,"text":"work"}
-{"complete":true,"input":145,"output":2,"request":"e07e08ff2e4af2cd01d59c521c00961a48ccba6eef4272c32ace281f3f313e51","seconds":1.1338653969978623,"text":"search"}
-{"complete":false,"input":105,"output":24,"request":"37b388d1f63a38233dc01ac9224e539f66dab73f955955b367431e7b4682baa4","seconds":1.5513100820026011,"text":"Age 39, job engineer, paid: True, cash 26297.67 UAH"}
-{"complete":false,"input":108,"output":24,"request":"3debcde533f520538f5b079d48e64587ee2407cf676c2d6fb9baa978d6470979","seconds":1.5447302639986447,"text":"Age 27, job software_developer, paid: True, cash 224307.6"}
-{"complete":true,"input":106,"output":3,"request":"0cd9583091b6f506ba587f285e333b8210f2ac1792e00e7d66fec8f3336eab54","seconds":0.8688401520012121,"text":"declining"}
-{"complete":false,"input":105,"output":24,"request":"a735de986a2875d2b1480bfd1b9d63b79e3dd843ad73b7d48883828a30139766","seconds":1.6307020540007215,"text":"Age 39, job engineer, paid: True, cash 96966.59 UAH"}
-{"complete":false,"input":108,"output":24,"request":"ea78d2c27fa56c0fe2fa0d390eb9fcb5664c1b6d7c1160420f238771cbc094c3","seconds":1.5511115670014988,"text":"Age 27, job software_developer, paid: True, cash 255999.0"}
-{"complete":true,"input":106,"output":3,"request":"daafec9e432e4ab224c2338ed0525f36a132154fa8b1c07bbc8b40938dc0420a","seconds":0.8845698609984538,"text":"declining"}
-{"complete":false,"input":105,"output":24,"request":"a7c0136e6739fef910cf3c6b843b5044d6b72e30dfc915ee5ef96f50a260f525","seconds":1.6512272090003535,"text":"Age 39, job engineer, paid: True, cash 96966.59 UAH"}
-{"complete":false,"input":105,"output":24,"request":"1a9e3d9fee2be6768c6c4a8d3bfcf66fa718995966b5242283984a4527c6de50","seconds":1.5644006049988093,"text":"Age 39, job engineer, paid: True, cash 96966.59 UAH"}
-{"complete":false,"input":108,"output":24,"request":"0797c9b43e1fc25a833e781d062e85a54374d5ed4840d245e4a886c177660336","seconds":1.5324266889983846,"text":"Age 27, job software_developer, paid: True, cash 255999.0"}
-{"complete":true,"input":106,"output":3,"request":"e75579dcc53040a82a94789a82080b84577ea2abacdc5a66a33cf6316cd09281","seconds":1.011986433997663,"text":"declining"}
-{"complete":true,"input":149,"output":2,"request":"1d6f8f4385f38741731ef21f302dacab710ded903c1116c437119278405c0192","seconds":1.1840477969999483,"text":"search"}
-{"complete":true,"input":152,"output":2,"request":"a7e336d31d4df4d05c4e3ed56e9f0465bda0f51903c4c02a954eda2af568e4b2","seconds":1.0429835869981616,"text":"study"}
-{"complete":true,"input":150,"output":2,"request":"73577f232d0a5ef32384d46511ac4c5b337bb1864506756963da9918755d0931","seconds":1.0691176939981233,"text":"work"}
-{"complete":true,"input":149,"output":2,"request":"45fceb52aef829eef5271cda29df9be560c04c21173828f6cc6c42570bb06125","seconds":1.1492571779999707,"text":"search"}
-{"complete":true,"input":152,"output":2,"request":"6c7ca29226c902399fb984ea56dd12493d01f2e6414225c4553383b3e260c748","seconds":1.1410372860009375,"text":"search"}
-{"complete":true,"input":150,"output":2,"request":"947f75f5cde82c7b073cc1a3e876901d53f18dcf12697c115a0a2795bdc7f1de","seconds":1.098619616997894,"text":"work"}
-{"complete":true,"input":149,"output":2,"request":"48b985d68944441052a120b13409624928a3f4b4e652efc217652b89c1d0cf18","seconds":0.9503410719989915,"text":"search"}
-{"complete":true,"input":152,"output":2,"request":"c90f3212a64dc9c9f66477db0bc7d964c7ba60506c6fea8060aa2dedcd425f55","seconds":1.106208291999792,"text":"search"}
-{"complete":true,"input":149,"output":2,"request":"99d89a0061ce04366d4b1f52d316a7b7604d64149be4d17d1e8774ad347e3c9d","seconds":0.9897131620018627,"text":"search"}
-{"complete":true,"input":152,"output":2,"request":"8e4b27d25ecb4d6f21bf41ace28ee8db68e2d7663970be992fc2f8555f7280f9","seconds":1.0701886170027137,"text":"study"}
-{"complete":true,"input":150,"output":2,"request":"6cb6826b97afe64f827c206927cb0f862e49fba5dcff67126a85df676d0f72cd","seconds":1.2125850330012327,"text":"search"}
-{"complete":true,"input":144,"output":2,"request":"9e21aa3beeb7b5b862937ec357540f492729cb1a207273c03cd95eae34c6629b","seconds":1.1202665009986958,"text":"search"}
-{"complete":true,"input":147,"output":2,"request":"54e4ea18a9f1d9ac1f38ae4c4c0f302c57898f099c6f387f642b23872f53880d","seconds":1.0176798439970298,"text":"study"}
-{"complete":true,"input":145,"output":2,"request":"c10a336d2cde689af70ca6b1883b96f0a45dd7bb0c4a6daacddcec63b49c133a","seconds":1.0444426309986738,"text":"search"}
-{"complete":true,"input":144,"output":2,"request":"45c267f3ff6f8c5467db0251c7491e077430c673d4cd74928bc90d05e84f94d0","seconds":1.03191225199771,"text":"search"}
-{"complete":true,"input":147,"output":2,"request":"5cf2a5c542bc9e40facf5b125cd94dbb2f4e549bb39c068399cb8cef96596e47","seconds":1.1195248770018225,"text":"search"}
-{"complete":true,"input":145,"output":2,"request":"68e890ff96e59ec3cd05e67ca5cdb71df7e28ccdb1433a49c09096e2933e086d","seconds":1.0632517590020143,"text":"study"}
-{"complete":true,"input":144,"output":2,"request":"2423c6244dd459f2163554b11ee274d5185732c290724873758180c8b53d07b5","seconds":1.1229736229979608,"text":"search"}
-{"complete":true,"input":147,"output":2,"request":"352ee5b4b653a7bc8103956da15fa30e5df40faf8852230c3b740854c8218fc7","seconds":1.130027245999372,"text":"study"}
-{"complete":true,"input":144,"output":2,"request":"bfdd1bd8376ffa6b35745378e96ff2d7d694d3cb0b6e6ffb04965d125fee9d7b","seconds":1.0282751119993918,"text":"search"}
-{"complete":true,"input":145,"output":2,"request":"f7df4ec81b654a11108ed19f3390c717bbbfe6712492f2a2b39cc8e26a469b6e","seconds":1.1097518150018004,"text":"sleep"}
+{"meta":{"cold_s":1.267857326001831,"engine_kib":30348,"format":"decisions64-v1","model":"74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db","server_kib":812180,"source":"live","split":"weeks","threads":2},"outcome":"03d05719320d0303bad8eff5c3445946da0c3ad1fade90b51b413064a5048dce","summary":{"weeks":{"A":{"accepted":0,"all_ok":792,"all_refused":10,"all_useful":11,"applied_100":15.625,"applied_useful":10,"attempted":0,"authors":{"stock":67},"calls":0,"calls_100":0.0,"cost_ratio":1.13,"declines":0,"direct_model_100":0.0,"effects":0,"executed":0,"fallback_useful":0,"gate":67,"gate_s":[1.2e-05,2.7e-05],"inference_s":null,"inference_total_s":0,"n":256,"parsed":0,"repeats":1,"share":null,"sleeps":21,"tokens":[0,0],"truncated":0,"useful":0,"useful_by_world":[0,3,0,2,1,1,2,1],"wins":1,"world_s":[0.419852,0.56666],"world_total_s":3.5604},"G":{"accepted":0,"all_ok":671,"all_refused":9,"all_useful":48,"applied_100":73.4375,"applied_useful":47,"attempted":0,"authors":{"rule":66},"calls":66,"calls_100":103.125,"cost_ratio":21.041,"declines":0,"direct_model_100":0.0,"effects":0,"executed":0,"fallback_useful":47,"gate":66,"gate_s":[0.837074,1.515265],"inference_s":[0.836913,1.51492],"inference_total_s":62.7592,"n":256,"parsed":0,"repeats":1,"share":0.0,"sleeps":19,"tokens":[7001,703],"truncated":19,"useful":0,"useful_by_world":[5,2,11,7,6,3,9,4],"wins":0,"world_s":[6.783993,12.86121],"world_total_s":66.2908},"K":{"accepted":68,"all_ok":698,"all_refused":9,"all_useful":14,"applied_100":18.75,"applied_useful":12,"attempted":68,"authors":{"K":68},"calls":68,"calls_100":106.25,"cost_ratio":20.292,"declines":0,"direct_model_100":18.75,"effects":68,"executed":68,"fallback_useful":0,"gate":68,"gate_s":[0.887444,1.045192],"inference_s":[0.887329,1.045041],"inference_total_s":60.5694,"n":256,"parsed":68,"repeats":1,"share":1.0,"sleeps":22,"tokens":[9860,137],"truncated":0,"useful":12,"useful_by_world":[2,0,2,4,2,0,2,0],"wins":0,"world_s":[8.036549,11.386199],"world_total_s":63.9332},"R":{"accepted":0,"all_ok":671,"all_refused":9,"all_useful":48,"applied_100":73.4375,"applied_useful":47,"attempted":0,"authors":{"rule":66},"calls":0,"calls_100":0.0,"cost_ratio":1.0,"declines":0,"direct_model_100":0.0,"effects":0,"executed":0,"fallback_useful":0,"gate":66,"gate_s":[1.1e-05,2.2e-05],"inference_s":null,"inference_total_s":0,"n":256,"parsed":0,"repeats":1,"share":null,"sleeps":19,"tokens":[0,0],"truncated":0,"useful":0,"useful_by_world":[5,2,11,7,6,3,9,4],"wins":0,"world_s":[0.379718,0.434021],"world_total_s":3.1506},"U":{"accepted":64,"all_ok":698,"all_refused":9,"all_useful":16,"applied_100":23.4375,"applied_useful":15,"attempted":64,"authors":{"U":64,"rule":3},"calls":67,"calls_100":104.6875,"cost_ratio":20.937,"declines":0,"direct_model_100":18.75,"effects":64,"executed":64,"fallback_useful":3,"gate":67,"gate_s":[0.937387,1.113128],"inference_s":[0.937265,1.112953],"inference_total_s":62.6505,"n":256,"parsed":67,"repeats":2,"share":0.9552,"sleeps":22,"tokens":[10053,134],"truncated":0,"useful":12,"useful_by_world":[2,1,4,3,3,0,2,0],"wins":0,"world_s":[8.021014,11.727855],"world_total_s":65.9652}}}}
+{"complete":true,"input":106,"output":6,"request":"94014e0962b57538a6a14a0ebcfa1f907460950daf053e6bccaac2a882c02bfe","seconds":0.7435290239991446,"text":"Declining is possible."}
+{"complete":false,"input":106,"output":24,"request":"3acd17c605e0d089bdb34e5413499bab6df34ad27126c137ed1ea1435cd0e97d","seconds":1.2881778990013117,"text":"Age 32, job entrepreneur, paid: True, cash 437429.90 U"}
+{"complete":true,"input":106,"output":6,"request":"69e28b1ec304e657e6a62dfcf36d77101f560ae42791ab0a95f343aab66bd774","seconds":0.727254315999744,"text":"Declining is possible."}
+{"complete":true,"input":106,"output":6,"request":"18aaa3d037528e07f4bcc262cc5b2715d555906f5779d9f2b1dd69d623f8acc3","seconds":0.7594496799974877,"text":"Declining is possible."}
+{"complete":true,"input":106,"output":6,"request":"36fc871ad451f4f84453fd89a3018ee5f54462764f1f4be49883464e56076369","seconds":0.6245341020003252,"text":"Declining is possible."}
+{"complete":true,"input":150,"output":2,"request":"76c3351b649bebf0179e5e87fbe9a9350ad7882299290952dd34219eca9f89c1","seconds":0.8142315839977528,"text":"exercise"}
+{"complete":true,"input":150,"output":2,"request":"41f3f5821bf6327a114c3c136734a32aca8298e3c106a386f0ad0ac29991fb63","seconds":0.833921048000775,"text":"work"}
+{"complete":true,"input":150,"output":2,"request":"7354a16bedf2849f042263e18158d43d7856b9294688710c03d9bd7fab603b05","seconds":0.9785269269996206,"text":"sleep"}
+{"complete":true,"input":150,"output":2,"request":"be8c0b7e51b42bdef54a0d186191fbed296ea76775acd0e6b9d236a5b0c1ba44","seconds":0.8448131419972924,"text":"study"}
+{"complete":true,"input":150,"output":2,"request":"2c08a4e33fedfc70d78a2edc67f798295b7b289b2da897c172984033963d912d","seconds":0.9588909269987198,"text":"study"}
+{"complete":true,"input":150,"output":2,"request":"955b843fa8f90172a56676dea5c0e3ee75bd58bd4b11b2219eda5f4cc653d9be","seconds":0.8922202450012264,"text":"search"}
+{"complete":true,"input":145,"output":2,"request":"633cd8807c450d4d4eeff7b62761b6555e48ecfe778c2a7b83118f9887cf5114","seconds":0.8871259690022271,"text":"exercise"}
+{"complete":true,"input":145,"output":2,"request":"c49679f386ad64d4cf29540d253fb8e88acd7b18187549d88658484b9a7b306a","seconds":0.8938535480010614,"text":"work"}
+{"complete":true,"input":145,"output":2,"request":"0a6364b43006a6d678a8584cec7daabf6b9bdebfb6b97de9ce0b45ff96dd65aa","seconds":0.9437424089992419,"text":"sleep"}
+{"complete":true,"input":145,"output":2,"request":"b27b77c30af7841591a9d7c01e7d37003e8cf91e74fbd16f4993f579647fb6cb","seconds":0.8916736279970792,"text":"study"}
+{"complete":true,"input":145,"output":2,"request":"0bf23eccadc45c18d001c163f30beaaba57eaed293dbdb85e4a06c218b4cef2c","seconds":0.9486250529989775,"text":"study"}
+{"complete":true,"input":145,"output":2,"request":"741ca9791055428610d1c26e5ef3673dac6b44e70c262b88d36fc44398c97c52","seconds":0.8168791399984912,"text":"search"}
+{"complete":true,"input":104,"output":6,"request":"868faca679294bd33e340bf816eacd3426194edd463b721434bff816263004ef","seconds":0.5745527549988765,"text":"Declining is possible."}
+{"complete":false,"input":105,"output":24,"request":"251a4f6db85d890f50194de957cb61e1bc5d22f9d44e68e2f0fb162f05046bd2","seconds":1.0808219370010193,"text":"Age 25, job engineer, paid: True, cash 308509.07 U"}
+{"complete":true,"input":104,"output":6,"request":"0e767a7123771b1b451bd3c587945a1a5fb59872b0e197356e00874ce7752346","seconds":0.65658119499858,"text":"Declining is possible."}
+{"complete":false,"input":105,"output":24,"request":"40eb826fff27f5d0e2a886a77ef1660bf362dcc4d32a9f8e6e0f052f94b080d3","seconds":1.3298177429969655,"text":"Age 25, job engineer, paid: True, cash 449481.48 U"}
+{"complete":false,"input":105,"output":24,"request":"f9142e0fdaca1e73bfe7a6c96fbc4b085b32843bc5bcc786842254c52f0ca2be","seconds":1.2400654220000433,"text":"Age 25, job engineer, paid: True, cash 449481.48 U"}
+{"complete":true,"input":105,"output":6,"request":"168262dc786ce113bba296a9c09d743c528a1630fc6b75637f16c56fe8f14a69","seconds":0.7356050369999139,"text":"Declining is possible."}
+{"complete":true,"input":148,"output":2,"request":"4b05870adfc1be9c0d2a5d1e865d1211eea1531215c2f716b13a9e2ebd81c721","seconds":1.0183991320009227,"text":"search"}
+{"complete":true,"input":149,"output":2,"request":"f59b11babbf5e936543f0264eaff180afb9560d01a53be68c89cc3c88a43653f","seconds":0.8850031399997533,"text":"exercise"}
+{"complete":true,"input":148,"output":2,"request":"f75880ac1c9482abb8b72ff279c7c465ad86cb9e1bbeca45c2108b5ac9b40504","seconds":1.0361397089982347,"text":"work"}
+{"complete":true,"input":149,"output":2,"request":"ae7a982b1892ab7f6a707d698fb96487af0a69443695c5dee2045575f2d56fe8","seconds":0.9625588519993471,"text":"search"}
+{"complete":true,"input":149,"output":2,"request":"edfaf7a0c3167d76466b6371f8ef96b0fc49dd59bce739fd92dadd86f3efe279","seconds":1.0640193399995042,"text":"search"}
+{"complete":true,"input":148,"output":2,"request":"0959234e6020a7cac06625f4bba42ff3f706af121f77e4c9c6abf47e5f8c5ca6","seconds":0.7845101249986328,"text":"exercise"}
+{"complete":true,"input":149,"output":2,"request":"1a8f44ca6b49ab70ed4a1c2759d2ab4abd766cc6a8af0b2d22bc200b5318701a","seconds":0.9822491410013754,"text":"exercise"}
+{"complete":true,"input":138,"output":2,"request":"b3b88c761d9b8a8a8d32dea0f7d844eccd699930ebbd4751840652c098e95f54","seconds":0.929581815002166,"text":"exercise"}
+{"complete":true,"input":144,"output":2,"request":"0ee068c7c2c22ba5cccbe787f856b2c82b3c0aaeae88d599475283894ea3b577","seconds":0.8450154699967243,"text":"study"}
+{"complete":true,"input":138,"output":2,"request":"6d6b1c6b04c52d775d96d2e5b87440f0b7d3814f98f53d232c5b0a4b42fa4751","seconds":0.7219105479998689,"text":"sleep"}
+{"complete":true,"input":144,"output":2,"request":"23ff996f2723aa5e880462b7dc548667e6fda4630e2038a2017a7005704544a5","seconds":1.0365027070001815,"text":"search"}
+{"complete":true,"input":144,"output":2,"request":"2471116213cef5876f667a9ae6eebe4cc6403cc3aa71656e48fb151f54be8bf1","seconds":0.8407518790008908,"text":"search"}
+{"complete":true,"input":138,"output":2,"request":"0c8c76dc7be97802c8485b55031e5544d22aa41770eca16944bd0052f7bb527e","seconds":0.7175621739988856,"text":"exercise"}
+{"complete":true,"input":144,"output":2,"request":"b5d37eac50c530ac0c4aba89337a52ce2c81a80c2a3b3c98e96339a89a69b882","seconds":0.7568594670010498,"text":"exercise"}
+{"complete":true,"input":107,"output":6,"request":"c4315e1e5f1c4297e47e538efa241015434dc5e76d0c2766fb8b27655343b596","seconds":1.0045014719980827,"text":"Declining is possible."}
+{"complete":false,"input":104,"output":24,"request":"32f66b7eb05e8d87a47097aa15f0528ac8806b0fe0a5e6dffa0d87cf074bc75f","seconds":1.1684270900004776,"text":"Age 49, job cleaner, paid: True, cash 2024.34 UAH."}
+{"complete":true,"input":105,"output":6,"request":"0afac41b7f930eb0d19d85f1a289df3d35703411fef7ff9f5fc34f7cb3767d9a","seconds":0.7245497500007332,"text":"Declining is possible."}
+{"complete":true,"input":108,"output":3,"request":"e0bc0b86688fc25931ad3cd4a8e644af3129d71afcea005fc10b3092d792c26f","seconds":0.5697516950021964,"text":"declining"}
+{"complete":true,"input":104,"output":15,"request":"bb584d448deab3bd495c78a7ea4ccd9ad13ef24df5fde18ae638c740136e0dda","seconds":0.9401577480020933,"text":"Declining is possible. Only short English verb phrases separated by |."}
+{"complete":true,"input":106,"output":3,"request":"8bade57742f7a4f5e64f0116a46f61d644d22eb203b59bee187f66a3c529972e","seconds":0.6251916049986903,"text":"declining"}
+{"complete":true,"input":108,"output":5,"request":"95df315f2bcbe7b4aac96d66fc89576806030f821ed4ff4ca0e80338327b6649","seconds":0.8007600130003993,"text":"declining is possible"}
+{"complete":true,"input":104,"output":15,"request":"6c6d5dc70af1717f06b02880f29cd0681a5e94b4409176885a25b7832607ef17","seconds":1.1703012949983531,"text":"Declining is possible. Only short English verb phrases separated by |."}
+{"complete":true,"input":106,"output":3,"request":"0a1965c952057c09a6362b1415327121470aaed823d19a357c6eae0b2d8532c2","seconds":0.8818688470018969,"text":"declining"}
+{"complete":true,"input":104,"output":6,"request":"d547b3e85510f92a54027e2f9db72fe388abc9a7d7798f48eddf2cf0694a600e","seconds":0.8369132480002008,"text":"Declining is possible."}
+{"complete":true,"input":106,"output":3,"request":"46277b24536687ed2c5b31d1c867c85b8a41204da46800b19dbdf1658c230c55","seconds":0.6241348650000873,"text":"declining"}
+{"complete":true,"input":151,"output":2,"request":"c4bd07a55e0e97f519c909a2b4bfa54e16a920cdec50ff235f2bf8a9df7a6b43","seconds":0.9786205680029525,"text":"study"}
+{"complete":true,"input":148,"output":2,"request":"94ff8e9e8418f278f6d8b61d8ea46e4cb9a981ae5a0b6ee858d0be3e71920251","seconds":0.9268230919988127,"text":"exercise"}
+{"complete":true,"input":149,"output":2,"request":"85048979241f2e5ad3ef930d2369037f646276862c086f6dea6b0f3aacb4712d","seconds":0.8644698920033989,"text":"message"}
+{"complete":true,"input":152,"output":2,"request":"0072d70c54bc1e5fe9c01a1f9453ccd4b46692ce99f17dd86652ae5c8396afef","seconds":0.7392956080002477,"text":"work"}
+{"complete":true,"input":148,"output":2,"request":"0242d2e9fb2673a0e1f22d859e4d7211eeee3b87d5983e7340880afcedb385b8","seconds":0.7624822210018465,"text":"search"}
+{"complete":true,"input":150,"output":2,"request":"9f8248cc7bf23d155f17f3ddced9b626f47b5b47bf95bc764a9b00693423960f","seconds":0.8762593519968505,"text":"search"}
+{"complete":true,"input":152,"output":2,"request":"e4888f0d548eb004d15d927e3100e987983c57914bd6727b13bb29e3157a6b53","seconds":0.9910927630007791,"text":"work"}
+{"complete":true,"input":148,"output":2,"request":"6599c513c8ede0a9386713bdf6803c2100ff74a89e0ca47c4e6a714585eac3d2","seconds":1.0198373460007133,"text":"search"}
+{"complete":true,"input":150,"output":2,"request":"1f46c61e52b900879f80f281a8700e5943bcee210ebf67d7a722e24d22e0af9d","seconds":1.1361568060019636,"text":"search"}
+{"complete":true,"input":152,"output":2,"request":"31ae0d8ac735b413e49a969efc43b06ce0dc9c0df26030892f9e170cbd2de452","seconds":1.0868987600006221,"text":"sleep"}
+{"complete":true,"input":148,"output":2,"request":"1906542182240a3efb7538f92082ebac815f0e50cc5782096d693c45c426f5ff","seconds":0.8585170299993479,"text":"search"}
+{"complete":true,"input":150,"output":2,"request":"2edaa608b88a23a7416e9ef58733cbb0df01ea5dc1f448935e0b59a7f426eb64","seconds":1.0865167459996883,"text":"study"}
+{"complete":true,"input":146,"output":2,"request":"28c7a0b9b41c6fb12a1e139adbfde4068075c88c69b0313ef63208a1c7ed8371","seconds":1.1783713930017257,"text":"study"}
+{"complete":true,"input":143,"output":2,"request":"cda1331bb427d3c22e7517930f0b176c3bf2c26534dce16abf1280cbaceb6578","seconds":0.9514511800007313,"text":"exercise"}
+{"complete":true,"input":144,"output":2,"request":"69f226e168f2bac3fb2118285ced561467041a44635ab5886aa5d8b11236577f","seconds":0.8663733139983378,"text":"exercise"}
+{"complete":true,"input":147,"output":2,"request":"54e08538c35d760b8d47e69bc619149ce317a471548862d692908e44f5dcbbfd","seconds":0.9042111689996091,"text":"work"}
+{"complete":true,"input":143,"output":2,"request":"d742657f79e0d2d91e87afbca614299628d385ab30e860eaa17413a55d788b43","seconds":1.0450410779994854,"text":"search"}
+{"complete":true,"input":145,"output":2,"request":"465fa6aac804b8cc72d8f09f38598fd22bd8b06e9e841ecbc76d8f9df7018d79","seconds":0.9235003630019492,"text":"exercise"}
+{"complete":true,"input":147,"output":2,"request":"d4014a8369a7815eb9c46411d0cb048da47b279dc39f1da6c502340e19e39885","seconds":0.870022353999957,"text":"search"}
+{"complete":true,"input":143,"output":2,"request":"1d80d3f787fe666cb9d6f92d86a141a76db8b7ebff9f72c563e7bd7c651093bb","seconds":1.0052736670004379,"text":"study"}
+{"complete":true,"input":145,"output":2,"request":"131b3e459491df6f84ae39bae2a5837eeeb049c7071d9762ba66a30f0dfd6445","seconds":0.8809263140028634,"text":"search"}
+{"complete":true,"input":147,"output":2,"request":"53e44748587503cd38ff4d3a1a0f8d514884ffb06d4141ed625eca4f419363db","seconds":0.9176859740000509,"text":"sleep"}
+{"complete":true,"input":143,"output":2,"request":"77564d9f24634722619bae798d7859f4974fbb1d3b6a652b0e3c03162fa32f28","seconds":0.7634032839996507,"text":"search"}
+{"complete":true,"input":145,"output":2,"request":"ea399745c9409ab25c23dfe4b9df44ee91e2779baccf7d8f5668efb5f97fe25e","seconds":0.6658514299997478,"text":"study"}
+{"complete":true,"input":150,"output":2,"request":"20c75e4f695537309ec263c3d0d71e5ef6e0758271a9018fd2c29a464de9e173","seconds":0.8689519060026214,"text":"search"}
+{"complete":true,"input":153,"output":2,"request":"de2e71fa082a22d9fab72274f249714e8ef256308616c1ba655f39110a38824a","seconds":0.9842576249975536,"text":"study"}
+{"complete":true,"input":150,"output":2,"request":"fbb229e6f59dd70a74f86efee985caaecf74db3560b34389823a8b221ee6c552","seconds":0.9372647320014948,"text":"search"}
+{"complete":true,"input":153,"output":2,"request":"be68601ec5d63cdc0829065ebd78ea3a6b031c66c192f13a5a369a076ff08f7b","seconds":0.8960336230011308,"text":"search"}
+{"complete":true,"input":150,"output":2,"request":"c2394fa2df803e26c1c5307e4a329525af4e933b971d490a63f8ea5bb7f0f66d","seconds":0.8671203589983634,"text":"sleep"}
+{"complete":true,"input":153,"output":2,"request":"9f462435b9fcd92dd14d41ddf335dc4631ee35cf561ad7f5721557eb7bfd4919","seconds":1.0258431250003923,"text":"study"}
+{"complete":true,"input":149,"output":2,"request":"e2dd75cc7d00ff94f53b082af2b1d8cac5ccabc35ca6ccdd717188cb3dfe3c43","seconds":0.7885156109987292,"text":"search"}
+{"complete":true,"input":150,"output":2,"request":"4419d40793855e192524a7c9fbe3ff41d32e9a394b860ec381d593e6c88ecfd4","seconds":0.774577006999607,"text":"sleep"}
+{"complete":true,"input":153,"output":2,"request":"f564d07f372ee1b681079f2418f845f02c11bbf9e413f82dd37ae17a17575261","seconds":0.8397417400010454,"text":"search"}
+{"complete":true,"input":145,"output":2,"request":"f423c2844786bec2bcee41d9aa27b516166cdf7125223f9c6087cb1bb89dc3ff","seconds":0.8831327669977327,"text":"study"}
+{"complete":true,"input":148,"output":2,"request":"5546f62452961b83dcf750769147404507197b6dc2ca754b9704a0ef14a5abe6","seconds":0.8061462940022466,"text":"study"}
+{"complete":true,"input":145,"output":2,"request":"fb8e319a18278910d56e368d91f4c7012e52d914059b1d651cc2e30077196ba6","seconds":0.8074483640011749,"text":"search"}
+{"complete":true,"input":148,"output":2,"request":"cd8d87d8f52fd6a93e745aff645341be322cc1bcf90554f1313f7086e5e999f1","seconds":0.9840067969998927,"text":"search"}
+{"complete":true,"input":145,"output":2,"request":"575fdcc5dd36896def21ce9c037c6943dcbae0711096da829f1d492a02940b41","seconds":0.8866448589978972,"text":"sleep"}
+{"complete":true,"input":148,"output":2,"request":"d859e2333b06a4b5719d0b824bbd7289c3d06bbae5221eab6955df2abee8f3c0","seconds":0.6947183750016848,"text":"study"}
+{"complete":true,"input":144,"output":2,"request":"c1d0c10b899a9427236374cc98d1fde6a1723a3e1ddb0a3c2e4d1a03f26b2eaf","seconds":0.8165397140001005,"text":"work"}
+{"complete":true,"input":145,"output":2,"request":"53a6cd878c7e21817abf55a3778becc3a9c69fc739d17f11cc99f285781fa18b","seconds":0.9355337849992793,"text":"sleep"}
+{"complete":true,"input":148,"output":2,"request":"24ce48ed8ec26e1ac15f81c42fb2d672cabef3ae4b4a9c26706b0a54bba1f5ec","seconds":0.8289586120008607,"text":"search"}
+{"complete":true,"input":106,"output":6,"request":"557a987060a48294208eb2ca44b734dea0a356858a7753e40804e8515c909d6f","seconds":0.8069702719985798,"text":"Declining is possible."}
+{"complete":true,"input":109,"output":5,"request":"1ca092a76d564e69432796c3bfbeea212296b4a5b58f24b371ea054da50e78e8","seconds":0.8474377460006508,"text":"declining is possible"}
+{"complete":true,"input":106,"output":6,"request":"2ef58c939eeaeae68e929dee4b45feef2d78c99e45ca4bdb761d28c44264b2d3","seconds":0.8086941719993774,"text":"Declining is possible."}
+{"complete":true,"input":109,"output":7,"request":"284c365b116c67de7f8763c29f724ddf4fd17d986dbc32459f533ca40222fbad","seconds":0.934684179002943,"text":"- Declining is possible."}
+{"complete":false,"input":109,"output":24,"request":"a7b4abefd4285e77b4ab1d96bd07bcc4a2b9e1abdbd949678c8f71aa4422cebf","seconds":1.3375498890018207,"text":"Age 30, job software_developer, paid: True, cash 2831078."}
+{"complete":true,"input":105,"output":6,"request":"6b4d700e59c7b3257fcdc45c7dce496ca593d3eea938512a762b96e945f38704","seconds":0.8669584650015167,"text":"Declining is possible."}
+{"complete":true,"input":109,"output":3,"request":"42ce94eb07e1c7949a97c5d97570248268faa3b33da22307943fce9cf4e76b1c","seconds":0.6879796739995072,"text":"declining"}
+{"complete":true,"input":146,"output":3,"request":"885b605c43829323a0961f4a42d411e0bb985d4c87cac8df02078cc6f8543e6d","seconds":0.9613547939989076,"text":"socialize"}
+{"complete":true,"input":147,"output":2,"request":"be62db634d045b1dd255c36cba93deb7b68617a5d1558c0a66a7718f7e12e45a","seconds":0.8002430039996398,"text":"study"}
+{"complete":true,"input":144,"output":2,"request":"702eecf770ed471af54b5279708a17b347c69300b06f29775349d973123c4bff","seconds":0.7845505949990184,"text":"sleep"}
+{"complete":true,"input":146,"output":2,"request":"129ab189f5704973a0867c43cfd1b2b6448bb911bb0d7f604d133431f8928177","seconds":0.8669668020011159,"text":"study"}
+{"complete":true,"input":147,"output":2,"request":"c1a1383bbe4ae7f661c00342cb710ac4d961daa94e5c8ebbe2b04439b2f06e72","seconds":0.8267117450013757,"text":"sleep"}
+{"complete":true,"input":144,"output":2,"request":"161a04ca0e2e0645222582102772359ffd16105b12bde78cdc756c71a45c70df","seconds":0.890621465001459,"text":"study"}
+{"complete":true,"input":147,"output":2,"request":"b511b6a49d39bbc22fa65489219b2cc1c2107fa897cd6da431c19cc7370a4b54","seconds":0.93109647899837,"text":"study"}
+{"complete":true,"input":145,"output":2,"request":"de29082835983a6cb1951d75febad4b29f088976ed519fc8b58f34ad1c312a7a","seconds":0.8377103540005919,"text":"search"}
+{"complete":true,"input":146,"output":2,"request":"168fb51b14e7aa54dd37fd978c4926a5d52bd280db47e2458a90526d0c99768d","seconds":0.7606274119971204,"text":"search"}
+{"complete":true,"input":147,"output":2,"request":"a6fd6e8538acba391c0e585efa1e9d6b2b39d56263132e4583646c36dd5629c2","seconds":0.943839134000882,"text":"sleep"}
+{"complete":true,"input":107,"output":3,"request":"97b9abab1bf6e8de1e43341b10efa21e1a9ae7c5736f0285dc46a0adbc5c22fb","seconds":0.5397883680016093,"text":"declining"}
+{"complete":false,"input":108,"output":24,"request":"006203fa2ee90f9d3181931dc9e4205d5648cab501fa8f9ca642062ddc8ae0b3","seconds":1.0782009739996283,"text":"Age 24, job software_developer, paid: True, cash 225295.0"}
+{"complete":true,"input":105,"output":3,"request":"d6c23b4ce29da526c02b8551f9f98a051730ff42d3523845dfae8d606621b4c1","seconds":0.5444607909994374,"text":"declining"}
+{"complete":true,"input":107,"output":3,"request":"077121f8403510e3bc547e41bf161956def1600b359a6913c5ec612af0359ba7","seconds":0.7527136279968545,"text":"declining"}
+{"complete":false,"input":108,"output":24,"request":"fb3bcca16a623cf371e6522f1882efed3eb317baf7becc510eea57f6f9f4fef3","seconds":1.1315133780008182,"text":"Age 24, job software_developer, paid: True, cash 309310.6"}
+{"complete":true,"input":105,"output":3,"request":"849678aeccdf56d01e7f6f477f99392513b57d57540dfde9fa663c790069b321","seconds":0.8208734189975075,"text":"declining"}
+{"complete":false,"input":108,"output":24,"request":"7084c3142151510b641219dd648fd9266499595979afa2a9f4db9acf885968a1","seconds":1.5149198329963838,"text":"Age 24, job software_developer, paid: True, cash 309310.6"}
+{"complete":true,"input":106,"output":3,"request":"fb03cac7a531d152d572c17abff727ba5bb9170cb198a70e52298cd76427b900","seconds":0.8330996910008253,"text":"declining"}
+{"complete":true,"input":107,"output":3,"request":"439aa476f89794cb6b7ff86d5f635e4ad71606dd6e095c0f179c77a5ea586c79","seconds":0.8140429920022143,"text":"declining"}
+{"complete":false,"input":108,"output":24,"request":"2ca27b46ef147d2899fc39f5514bd221304ab72bcd249bc112a03993e4c9d04c","seconds":1.5373963290003303,"text":"Age 24, job software_developer, paid: True, cash 309310.6"}
+{"complete":true,"input":151,"output":2,"request":"c33a737a68508fe0dffdbdbc1c3799b541d4f0e810bf333ba0ceef3f5c1de02f","seconds":0.981921220998629,"text":"message"}
+{"complete":true,"input":152,"output":2,"request":"a96ca2b1a94073194a342fc0e044d77a997d3bfddfee162133fc4d5f3508969a","seconds":0.9271206590019574,"text":"search"}
+{"complete":true,"input":149,"output":2,"request":"c4ce4f03dc88916d3055e398e7253c1703112ae8a2e7316ba505a5c6a7782ee6","seconds":0.9712102980010968,"text":"sleep"}
+{"complete":true,"input":151,"output":2,"request":"5ed18f240f4a49275164fd4c1eb3f7c93bb57f54242e66317fc4b624ba908a08","seconds":1.0608798939974804,"text":"study"}
+{"complete":true,"input":149,"output":2,"request":"bcd8b14ee3da138c07b1efc1c990dbe489c08aa41ca43210947ce60d9d3a5c6c","seconds":0.9939933519999613,"text":"study"}
+{"complete":true,"input":150,"output":2,"request":"ebef68743a73a5041167da168b5ed93fcbe1317612b02e5465e6d9870fba9c54","seconds":0.8869482499976584,"text":"search"}
+{"complete":true,"input":151,"output":2,"request":"2665086fab5e2c40fe5c2c35291417676e62f2351f5585af3b2d6832ef8c65ae","seconds":0.9460603580009774,"text":"search"}
+{"complete":true,"input":152,"output":2,"request":"5fa0301a4765a3ffcc5d6a8ca4a5cf4232c57352c3d7a0499c42fd7e2c3e4126","seconds":0.8251035649991536,"text":"sleep"}
+{"complete":true,"input":104,"output":5,"request":"00aa33c858c16ef1b86d82717290beb7e56bd5387847087310aba0353b21a355","seconds":0.7214879139974073,"text":"declining is possible"}
+{"complete":false,"input":105,"output":24,"request":"06f5ad6cc21dfbfe4f96945b353351e6f514402a7b28dda84f34bbc2701687e7","seconds":1.4993606349999027,"text":"Age 49, job doctor, paid: True, cash 39848.55 UAH"}
+{"complete":true,"input":104,"output":5,"request":"b527a20e7658bda6b1d8b26a38695e92a9dd36a760bfc2ded72f2be9592a130d","seconds":0.9305702500023472,"text":"declining is possible"}
+{"complete":false,"input":105,"output":24,"request":"f332f25e5074631ae0da7fb6a9fac4aeebc1ae9aefeb95e87f607d93f802868d","seconds":1.4633800070005236,"text":"Age 49, job doctor, paid: True, cash 39848.55 UAH"}
+{"complete":true,"input":104,"output":5,"request":"89cc935a10f84e709eec0aa3e9ee440d1f4b17824bdb35249ba1c085c27f4fcf","seconds":0.8628613920009229,"text":"declining is possible"}
+{"complete":true,"input":105,"output":14,"request":"9d78f4185a5b9111fab3473b85065e15462b0160fc9688097dbdfbbf45ec1474","seconds":0.8835556930025632,"text":"Age 49, job doctor, paid: Declining."}
+{"complete":true,"input":148,"output":2,"request":"c92d04dc36274a6ccdbf4a2c33c707c4571a4faa2a7ec92c8bb67a45a7fed848","seconds":0.9367159249995893,"text":"work"}
+{"complete":true,"input":149,"output":2,"request":"b1596021a68e2c67cc638f3f73b65e673da9d8158bd071cdcb520b1792990528","seconds":0.7446105790004367,"text":"search"}
+{"complete":true,"input":148,"output":2,"request":"532bea1b3a65d182b66c107d4c050e265a87ed3dab9873c9b4cbeb7468659f54","seconds":0.9935236159981287,"text":"search"}
+{"complete":true,"input":149,"output":2,"request":"c5754cb08d587600d99d3d82615ca236eec3c6f0fbbc5e334595c4202724a89c","seconds":0.882790229999955,"text":"work"}
+{"complete":true,"input":148,"output":2,"request":"4225b39b8b55068c821080375cfc74999f81f06468d50ddbc49e137e200d223d","seconds":0.9933865579987469,"text":"search"}
+{"complete":true,"input":143,"output":2,"request":"0543af4812eb8412678666c73c39f954052bb4f50f65e57233217997378b4da1","seconds":0.8081019060009567,"text":"work"}
+{"complete":true,"input":144,"output":2,"request":"fe7aaca8e8072befdab1bb4e7edb30a3a60972a10197a1678d37d39140801663","seconds":1.032375080001657,"text":"search"}
+{"complete":true,"input":143,"output":2,"request":"afe2bb5813c2492315003c436762dec5686b7725ffacc7fb58fd5f4367a6dbce","seconds":1.028201221000927,"text":"search"}
+{"complete":true,"input":144,"output":2,"request":"7b3da53f71a037aa7f751116e898ce994fabe455d3f17dc215830bb46dbfdd16","seconds":0.8983034529992437,"text":"work"}
+{"complete":true,"input":143,"output":2,"request":"ae9a38b604db32c341307e80f88981527e4dae481ca7e08eb8b8c174aef32490","seconds":0.9460124549987086,"text":"search"}
+{"complete":true,"input":108,"output":3,"request":"9159a19ddd4ef451bda2e4e3a6e43488bd97e426018557a69294c93c6f8408ba","seconds":0.7866590049998194,"text":"declining"}
+{"complete":true,"input":105,"output":6,"request":"38cad9dc14d2b9072c13f0c7d30cf2a0e4eb35293719b6af781d5063bee7abc8","seconds":0.9396719920005125,"text":"Declining is possible."}
+{"complete":true,"input":108,"output":3,"request":"7fdcdea675e48f1b26377d037ac05422ffd271ca3caefdf95938199ef6f99f45","seconds":0.8076090359973023,"text":"declining"}
+{"complete":true,"input":105,"output":6,"request":"b9d707af07c1ad33bf2097e610c3d3d303e18360ba7513cd9f0f332790206abc","seconds":0.8318235939987062,"text":"Declining is possible."}
+{"complete":true,"input":106,"output":5,"request":"e36949d337270158393f7b3d444da52364a47512d278f8a398cacad5eca01011","seconds":0.8255789319991891,"text":"declining is possible"}
+{"complete":true,"input":108,"output":3,"request":"c8391d1ef05514c055b10b59f8c99c1d77a13e0218d616a5601761ba01ef0e55","seconds":0.8226321399997687,"text":"declining"}
+{"complete":true,"input":105,"output":6,"request":"89ff87fb6553d6f81889cd96bcb0ce350b7246b7559f2e7b11cf1170ea256eeb","seconds":0.885415496002679,"text":"Declining is possible."}
+{"complete":true,"input":106,"output":5,"request":"a46b67411a0b42248ad910181316a8882ef6a26efa71dee9e85c60be808a9ace","seconds":0.7041373479987669,"text":"declining is possible"}
+{"complete":true,"input":108,"output":3,"request":"190a53ec52ba7b5398cfcf8e88739b1a7b1c0ca9d3a76fd47172c6c1a0fde5ff","seconds":0.7979774819978047,"text":"declining"}
+{"complete":true,"input":105,"output":6,"request":"5c89321668c46463034163d363aac3f7c2c8b76cb8e4ed34e4c4a6845be041a3","seconds":0.7804995599981339,"text":"Declining is possible."}
+{"complete":true,"input":106,"output":5,"request":"4aec7a96ea994ec7296ba59fc5cb06bbb5e0e1de68e3002f9cf48c07826cb7e2","seconds":0.8790031680000538,"text":"declining is possible"}
+{"complete":true,"input":152,"output":2,"request":"da15fff92c766f96bbbc3427a51c1a6b3b3fdf89907db11e5915931cfe6c1d8b","seconds":0.7775303329981398,"text":"exercise"}
+{"complete":true,"input":149,"output":2,"request":"a011b5df8acaf530fc45fe3194060a4c3cbcf93178530ebc54c793da22c53bc5","seconds":1.0521221359995252,"text":"search"}
+{"complete":true,"input":152,"output":2,"request":"e69797d02b4a8f7a9c55fdcda58e58c9e53021e3d327c6b2b885eab865a87e9a","seconds":1.1129534850006166,"text":"search"}
+{"complete":true,"input":149,"output":2,"request":"5847409248fa6b2ec2c6d9bd7010d7324c9f515bf09ece47e275fb26b12b7ad4","seconds":0.8794772580004064,"text":"exercise"}
+{"complete":true,"input":150,"output":2,"request":"bc44413a6a89a8bc6c1d059e52964fffd0b5b04cfea1070b108b8ae3cf9c9330","seconds":1.0173484050028492,"text":"search"}
+{"complete":true,"input":149,"output":2,"request":"3c2909e4fc6ed470f454a82b7d378d3db03c4e898b80baa65eaaf5fb3bf7f483","seconds":0.803865516998485,"text":"search"}
+{"complete":true,"input":150,"output":2,"request":"d85152e83adff25cbbdf12fae668f6e35ae92064e37a468a66099adff980d546","seconds":0.8080915739992633,"text":"sleep"}
+{"complete":true,"input":152,"output":2,"request":"962269e4157aff6bef19f80262db815b4a3e37e52aa6197dfb91d4eeb6b3c873","seconds":0.7834142540014,"text":"work"}
+{"complete":true,"input":150,"output":2,"request":"a30d48af11814a4b10216c96fa2fe39bef9a4806a2be750ced677126930fd5ed","seconds":0.9868118019985559,"text":"search"}
+{"complete":true,"input":147,"output":2,"request":"07f6e8b02a29add132653dbf96b39d9cc91470c246955a0b0b7ec8d5ecf7d98c","seconds":0.8765053259994602,"text":"exercise"}
+{"complete":true,"input":144,"output":2,"request":"86fbc0ad7e3b7b6569136698cbee4684219c1df8d5bc681f0c1dfb62b779b3cc","seconds":0.9393542650032032,"text":"search"}
+{"complete":true,"input":147,"output":2,"request":"a741d4014d87692f406c8eee537cbde9c607bfce9591c555b540e4df44aa60b5","seconds":0.9289024620011332,"text":"search"}
+{"complete":true,"input":144,"output":2,"request":"bed662e81bb50b676c83666f8f86d8b14aaecef15e1424f02cc5cfdfefaa4a57","seconds":0.8972621770008118,"text":"exercise"}
+{"complete":true,"input":150,"output":2,"request":"bc44413a6a89a8bc6c1d059e52964fffd0b5b04cfea1070b108b8ae3cf9c9330","seconds":1.0327507310030342,"text":"search"}
+{"complete":true,"input":144,"output":2,"request":"212516ad3184358a77167f2d642c2e0cf6dba17aca452ad0525ba5bccbeb5074","seconds":0.9907461660004628,"text":"search"}
+{"complete":true,"input":150,"output":2,"request":"d85152e83adff25cbbdf12fae668f6e35ae92064e37a468a66099adff980d546","seconds":1.0875855919985042,"text":"sleep"}
+{"complete":true,"input":147,"output":2,"request":"f08d4c23e62f8a8cc30871e17468258567ca302fcce7c304d14065436a0b0eef","seconds":0.9790702819991566,"text":"work"}
+{"complete":true,"input":145,"output":2,"request":"e07e08ff2e4af2cd01d59c521c00961a48ccba6eef4272c32ace281f3f313e51","seconds":1.1831757120016846,"text":"search"}
+{"complete":false,"input":105,"output":24,"request":"37b388d1f63a38233dc01ac9224e539f66dab73f955955b367431e7b4682baa4","seconds":1.607645626001613,"text":"Age 39, job engineer, paid: True, cash 26297.67 UAH"}
+{"complete":false,"input":108,"output":24,"request":"3debcde533f520538f5b079d48e64587ee2407cf676c2d6fb9baa978d6470979","seconds":1.6202769030023774,"text":"Age 27, job software_developer, paid: True, cash 224307.6"}
+{"complete":true,"input":106,"output":3,"request":"0cd9583091b6f506ba587f285e333b8210f2ac1792e00e7d66fec8f3336eab54","seconds":0.8474154180003097,"text":"declining"}
+{"complete":false,"input":105,"output":24,"request":"a735de986a2875d2b1480bfd1b9d63b79e3dd843ad73b7d48883828a30139766","seconds":1.4226058130007004,"text":"Age 39, job engineer, paid: True, cash 96966.59 UAH"}
+{"complete":false,"input":108,"output":24,"request":"ea78d2c27fa56c0fe2fa0d390eb9fcb5664c1b6d7c1160420f238771cbc094c3","seconds":1.2520031180029036,"text":"Age 27, job software_developer, paid: True, cash 255999.0"}
+{"complete":true,"input":106,"output":3,"request":"daafec9e432e4ab224c2338ed0525f36a132154fa8b1c07bbc8b40938dc0420a","seconds":0.8165974840012495,"text":"declining"}
+{"complete":false,"input":105,"output":24,"request":"a7c0136e6739fef910cf3c6b843b5044d6b72e30dfc915ee5ef96f50a260f525","seconds":1.4305903630011017,"text":"Age 39, job engineer, paid: True, cash 96966.59 UAH"}
+{"complete":false,"input":105,"output":24,"request":"1a9e3d9fee2be6768c6c4a8d3bfcf66fa718995966b5242283984a4527c6de50","seconds":1.4400489190011285,"text":"Age 39, job engineer, paid: True, cash 96966.59 UAH"}
+{"complete":false,"input":108,"output":24,"request":"0797c9b43e1fc25a833e781d062e85a54374d5ed4840d245e4a886c177660336","seconds":1.3761247960028413,"text":"Age 27, job software_developer, paid: True, cash 255999.0"}
+{"complete":true,"input":106,"output":3,"request":"e75579dcc53040a82a94789a82080b84577ea2abacdc5a66a33cf6316cd09281","seconds":0.5594577500014566,"text":"declining"}
+{"complete":true,"input":149,"output":2,"request":"1d6f8f4385f38741731ef21f302dacab710ded903c1116c437119278405c0192","seconds":0.8408360820030794,"text":"search"}
+{"complete":true,"input":152,"output":2,"request":"a7e336d31d4df4d05c4e3ed56e9f0465bda0f51903c4c02a954eda2af568e4b2","seconds":0.8671968410017143,"text":"study"}
+{"complete":true,"input":150,"output":2,"request":"73577f232d0a5ef32384d46511ac4c5b337bb1864506756963da9918755d0931","seconds":0.9308735009981319,"text":"work"}
+{"complete":true,"input":149,"output":2,"request":"45fceb52aef829eef5271cda29df9be560c04c21173828f6cc6c42570bb06125","seconds":0.7377953299983346,"text":"search"}
+{"complete":true,"input":152,"output":2,"request":"6c7ca29226c902399fb984ea56dd12493d01f2e6414225c4553383b3e260c748","seconds":0.9475466149997374,"text":"search"}
+{"complete":true,"input":150,"output":2,"request":"947f75f5cde82c7b073cc1a3e876901d53f18dcf12697c115a0a2795bdc7f1de","seconds":1.1079417649998504,"text":"work"}
+{"complete":true,"input":149,"output":2,"request":"48b985d68944441052a120b13409624928a3f4b4e652efc217652b89c1d0cf18","seconds":1.0981777640008659,"text":"search"}
+{"complete":true,"input":152,"output":2,"request":"c90f3212a64dc9c9f66477db0bc7d964c7ba60506c6fea8060aa2dedcd425f55","seconds":1.1481834899968817,"text":"search"}
+{"complete":true,"input":149,"output":2,"request":"99d89a0061ce04366d4b1f52d316a7b7604d64149be4d17d1e8774ad347e3c9d","seconds":1.1819430559989996,"text":"search"}
+{"complete":true,"input":152,"output":2,"request":"8e4b27d25ecb4d6f21bf41ace28ee8db68e2d7663970be992fc2f8555f7280f9","seconds":1.0594257240009028,"text":"study"}
+{"complete":true,"input":150,"output":2,"request":"6cb6826b97afe64f827c206927cb0f862e49fba5dcff67126a85df676d0f72cd","seconds":0.9999795189978613,"text":"search"}
+{"complete":true,"input":144,"output":2,"request":"9e21aa3beeb7b5b862937ec357540f492729cb1a207273c03cd95eae34c6629b","seconds":0.8845516569999745,"text":"search"}
+{"complete":true,"input":147,"output":2,"request":"54e4ea18a9f1d9ac1f38ae4c4c0f302c57898f099c6f387f642b23872f53880d","seconds":0.9960493860016868,"text":"study"}
+{"complete":true,"input":145,"output":2,"request":"c10a336d2cde689af70ca6b1883b96f0a45dd7bb0c4a6daacddcec63b49c133a","seconds":0.7216388209999423,"text":"search"}
+{"complete":true,"input":144,"output":2,"request":"45c267f3ff6f8c5467db0251c7491e077430c673d4cd74928bc90d05e84f94d0","seconds":0.7572032549978758,"text":"search"}
+{"complete":true,"input":147,"output":2,"request":"5cf2a5c542bc9e40facf5b125cd94dbb2f4e549bb39c068399cb8cef96596e47","seconds":0.8912631210005202,"text":"search"}
+{"complete":true,"input":145,"output":2,"request":"68e890ff96e59ec3cd05e67ca5cdb71df7e28ccdb1433a49c09096e2933e086d","seconds":0.7466158140014159,"text":"study"}
+{"complete":true,"input":144,"output":2,"request":"2423c6244dd459f2163554b11ee274d5185732c290724873758180c8b53d07b5","seconds":0.9052597009977035,"text":"search"}
+{"complete":true,"input":147,"output":2,"request":"352ee5b4b653a7bc8103956da15fa30e5df40faf8852230c3b740854c8218fc7","seconds":0.8703411360002065,"text":"study"}
+{"complete":true,"input":144,"output":2,"request":"bfdd1bd8376ffa6b35745378e96ff2d7d694d3cb0b6e6ffb04965d125fee9d7b","seconds":0.8317156579978473,"text":"search"}
+{"complete":true,"input":145,"output":2,"request":"f7df4ec81b654a11108ed19f3390c717bbbfe6712492f2a2b39cc8e26a469b6e","seconds":0.8873291249983595,"text":"sleep"}
