@@ -1,0 +1,113 @@
+{
+  "worlds": 12,
+  "totals": {
+    "off": {
+      "events": 22373,
+      "posts": 737,
+      "slots": 0,
+      "displayed": 0,
+      "authors": 0,
+      "small": 0,
+      "read_new": 0,
+      "read_pairs": 0,
+      "requested": 0,
+      "followed": 0,
+      "later": 0,
+      "minutes": 0,
+      "meetings": 107,
+      "unread": 0,
+      "ms": 1920.1,
+      "rss": 20860
+    },
+    "b": {
+      "events": 22799,
+      "posts": 764,
+      "slots": 3377,
+      "displayed": 1549,
+      "authors": 392,
+      "small": 367,
+      "read_new": 906,
+      "read_pairs": 896,
+      "requested": 288,
+      "followed": 288,
+      "later": 40,
+      "minutes": 2515,
+      "meetings": 104,
+      "unread": 643,
+      "ms": 2168.6,
+      "rss": 21408
+    },
+    "d": {
+      "events": 22711,
+      "posts": 745,
+      "slots": 3377,
+      "displayed": 1558,
+      "authors": 130,
+      "small": 120,
+      "read_new": 949,
+      "read_pairs": 919,
+      "requested": 312,
+      "followed": 312,
+      "later": 34,
+      "minutes": 2637,
+      "meetings": 95,
+      "unread": 609,
+      "ms": 2255.45,
+      "rss": 20856
+    },
+    "e": {
+      "events": 22799,
+      "posts": 764,
+      "slots": 3377,
+      "displayed": 1549,
+      "authors": 392,
+      "small": 367,
+      "read_new": 904,
+      "read_pairs": 895,
+      "requested": 288,
+      "followed": 288,
+      "later": 40,
+      "minutes": 2511,
+      "meetings": 104,
+      "unread": 645,
+      "ms": 2031.3,
+      "rss": 20916
+    }
+  },
+  "wins": {
+    "events": 6,
+    "posts": 6,
+    "slots": 0,
+    "displayed": 5,
+    "authors": 12,
+    "small": 12,
+    "read_new": 3,
+    "read_pairs": 3,
+    "requested": 3,
+    "followed": 3,
+    "later": 6,
+    "minutes": 3,
+    "meetings": 5,
+    "unread": 6
+  },
+  "fixed": {
+    "popular": {
+      "slots": 48,
+      "authors": 44,
+      "small": 41,
+      "likes": 385
+    },
+    "rotate": {
+      "slots": 48,
+      "authors": 48,
+      "small": 45,
+      "likes": 86
+    }
+  },
+  "holdout_gates": {
+    "coverage": true,
+    "reads": true,
+    "follows": true,
+    "minutes": true
+  }
+}
