@@ -1124,6 +1124,9 @@ impl World {
                 self.push_diary(*id, format!("{}: I thought: {}", t.date_string(), thought));
             }
             Event::ActionResolved { id, intent, actions } => {
+                // Raw projections can be built without SavedReplay. A repeated or
+                // mismatched sourced Follow must not credit another subscriber.
+                if crate::social::reading::check(self, *id, t, actions).is_err() { return; }
                 for a in actions {
                     if matches!(a.primitive, Primitive::Initiative { .. }) {
                         crate::intent_planner::IntentPlan::record(&mut self.initiative_plans, *id, a);
