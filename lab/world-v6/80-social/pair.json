@@ -74,7 +74,9 @@
     "later_recommendations": [
       {
         "week": 116212,
-        "post": 125
+        "post": 125,
+        "opened": true,
+        "read": true
       }
     ]
   },
@@ -107,6 +109,11 @@
     "likes": 41,
     "topic": "the city",
     "audience_before": 0
+  },
+  "popular_slots": {
+    "recommended": 4,
+    "feed_opened": 1,
+    "read_as_recommendation": 0
   },
   "journal": "38489d216361fd731cdde0ad7733561b986f9ac3598164ce82d0ca2c2344a827",
   "counterfactual": "d738e8b29857dbceb39f3d3809f261fae1bde9bd3f412004b4a83f62db24cf94"

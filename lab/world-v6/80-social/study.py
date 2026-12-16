@@ -236,13 +236,17 @@ def pair(winner):
             reader, author = src['reader'], src['author']
             return dict(normal=[f for f in run['regular'] if (f['reader'], f['author']) == (reader, author)],
                         via_post=run['follows'].get((reader, author)),
-                        later_recommendations=[dict(week=w, post=o['recommendation'])
+                        later_recommendations=[dict(week=w, post=o['recommendation'], opened=o['opened'],
+                                                    read=o['read'] == o['recommendation'])
                             for (r, w), o in run['decisions'].items() if w > key[1] and r == reader
                             and o['recommendation'] and run['posts'][o['recommendation']]['author'] == author])
         ignored = next(o for o in facts['decisions'].values()
                        if o['opened'] and o['recommendation'] and not o['read'])
         unfollowed = {p for p in facts['posts'] if not any(s['post'] == p for s in facts['follows'].values())}
         popular = max((facts['posts'][p] for p in unfollowed), key=lambda p: (p['likes'], p['id']))
+        shown = [o for o in facts['decisions'].values() if o['recommendation'] == popular['id']]
+        reach = dict(recommended=len(shown), feed_opened=sum(o['opened'] for o in shown),
+                     read_as_recommendation=sum(o['read'] == popular['id'] for o in shown))
         with tempfile.TemporaryDirectory() as folder:
             db = Path(folder) / 'counter.db'
             subprocess.check_call([EXAMPLE, db, str(seed), str(SAMPLE), '90', *map(str, key), str(src['post'])],
@@ -256,7 +260,7 @@ def pair(winner):
                     source=facts['posts'][src['post']], alternative=others['posts'][after['recommendation']],
                     main=routes(facts), removed=routes(others), ignored=ignored,
                     ignored_post=facts['posts'][ignored['recommendation']], popular_without_follow=popular,
-                    journal=main['journal'], counterfactual=alt['journal'])
+                    popular_slots=reach, journal=main['journal'], counterfactual=alt['journal'])
     return None
 
 
