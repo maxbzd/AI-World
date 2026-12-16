@@ -10,6 +10,7 @@ pub mod beliefs;
 pub mod business;
 pub mod calendar;
 pub mod casting;
+pub mod checkout;
 pub mod city_catalog;
 pub mod discovery;
 pub mod dossier;

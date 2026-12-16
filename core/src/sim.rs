@@ -167,12 +167,16 @@ impl Sim {
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
+            if let Event::Checkout { record } = &ev {
+                record.check(&sim.world, seq, t)?;
+            }
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
             sim.world.apply(t, &ev);
             Ok(())
         })?;
+        sim.world.checkout.verify(&sim.store)?;
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
             sim.store.commit()?;
