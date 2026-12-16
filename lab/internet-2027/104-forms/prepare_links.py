@@ -104,9 +104,9 @@ def prepare(dst, forms):
     }
     if (action === 'home')""")
     swap(joint/'viewer/app/browser/view.js', '    <div class="b101-edition-content">${doc.blocks.map(editionBlock).join(\'\')}</div>',
-         '''    <div class="b101-edition-content">${doc.blocks.map(editionBlock).join('')}</div>
-    ${doc.forms?.length ? `<div class="b101-line">${doc.forms.map((form,i)=>
-      act('form',esc(form.label),'data-index="'+i+'"')).join('')}</div>` : ''}''')
+         '''    ${doc.forms?.length ? `<div class="b101-line" role="group" aria-label="Формы выпуска">${doc.forms.map((form,i)=>
+      act('form',esc(form.label),'data-index="'+i+'"')).join('')}</div>` : ''}
+    <div class="b101-edition-content">${doc.blocks.map(editionBlock).join('')}</div>''')
     (joint/'links-pins.json').write_text(json.dumps({**PINS,104:forms},indent=2)+'\n')
     print(f'Combined Desktop sources: {joint}',flush=True)
 

@@ -24,7 +24,7 @@ def host_page(game, world, site, page, version):
     return game.api(BUILDER+'?'+urlencode(dict(world_id=world,site_id=site,page_id=page,version=version)))['data']
 
 
-def run_case(browser, root, width, seed, shots):
+def run_case(browser, root, width, seed, shots, check_delayed, stock_client):
     from desktop import Host, desktop
     from host import launch
     binary = Path(os.environ['AIWORLD_BINARY']).resolve()
@@ -122,10 +122,14 @@ def run_case(browser, root, width, seed, shots):
         pg=browser.new_page(viewport={'width':width,'height':900},locale='ru',reduced_motion='reduce')
         pg.set_default_timeout(10000)
         pg.on('pageerror',lambda e:errors.append(str(e)))
-        def watch(req):
-            if req.url.startswith(('http:','https:')) and urlsplit(req.url).netloc != urlsplit(g.origin).netloc:
-                external.append(req.url)
-        pg.on('request',watch)
+        def fence(route):
+            u=route.request.url
+            if not u.startswith(g.origin+'/'):
+                external.append(u)
+                route.abort()
+                return
+            route.continue_()
+        pg.route('**/*',fence)
         return pg
 
     def follow(g, page, n):
@@ -163,6 +167,8 @@ def run_case(browser, root, width, seed, shots):
         if shots:
             shots.mkdir(parents=True,exist_ok=True)
             p.evaluate('document.fonts.ready')
+            if tag == 'browser':
+                p.locator('button[data-b101=form]').last.scroll_into_view_if_needed()
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
             p.screenshot(path=shots/f'{width}-{tag}.jpg',quality=76,full_page=True)
 
@@ -189,6 +195,12 @@ def run_case(browser, root, width, seed, shots):
 
         p=new_tab(g)
         find_ms=follow(g,p,1)
+        if stock_client:
+            assert not p.locator('button[data-b101=form]').count()
+            assert g.snapshot()==start and not errors and not external
+            p.close()
+            return dict(seed=seed,width=width,offer=pub1,bridge_candidates=len(pinned['forms']),
+                        stock_visible_form_buttons=0,read_mutations=0,errors=errors,external=external)
         shot(p,'browser')
         open_ms=open_form(p,'Заявка',application,pub1)
         assert g.snapshot()==start
@@ -246,7 +258,33 @@ def run_case(browser, root, width, seed, shots):
         entries=pages(g,owner)['entries']
         assert [e['submission_id'] for e in entries]==[booked['head'],application_seq]
         assert booked['minute']==head['minute']==0
+        delayed = None
+        if check_delayed:
+            delayed=new_tab(g)
+            held=[]
+            def hold(route):
+                old_response=route.fetch(max_redirects=0)
+                assert old_response.ok and old_response.json()['pages']
+                held.append((route,old_response))
+            delayed.add_init_script("""
+                window.sawForm = false;
+                new MutationObserver(() => {
+                  if (document.querySelector('main article')) window.sawForm = true;
+                }).observe(document, {childList:true,subtree:true});
+            """)
+            delayed.route('**/api/forms?*',hold,times=1)
+            delayed.goto(p.url)
+            for _ in range(100):
+                if held:
+                    break
+                delayed.wait_for_timeout(20)
+            assert len(held)==1 and delayed.evaluate('window.sawForm === false')
         openg(g,duplicate)
+        if delayed is not None:
+            held[0][0].fulfill(response=held[0][1])
+            closed(delayed)
+            assert delayed.evaluate('window.sawForm === false'), 'previous world rendered after confirmed switch'
+            delayed.close()
         switched_ms=closed(p)
         g.api(FORMS+'?'+urlencode(dict(world_id=world,page_id=newer['page_id'],
                                        version=2,source_seq=pub2)),expected=409)
@@ -298,14 +336,19 @@ def run_case(browser, root, width, seed, shots):
                 withdrawn=withdrawn,binding1=bind1,binding2=bind2,find_ms=find_ms,open_ms=open_ms,
                 quote_closed_ms=quote_closed_ms,switched_ms=switched_ms,withdrawn_ms=withdrawn_ms,
                 address_fixture_minor=100,form_minor=0,errors=errors,external=external,
-                wrong_source_rejected=True,public_owner_hidden=True,builder_off_closed=True,accounts_unchanged=True)
+                wrong_source_rejected=True,public_owner_hidden=True,builder_off_closed=True,
+                late_read_rejected=check_delayed,accounts_unchanged=True)
 
 
 if __name__=='__main__':
+    if not __debug__:
+        raise RuntimeError('Assertions must be enabled')
     ap=argparse.ArgumentParser()
     ap.add_argument('prepared',type=Path)
     ap.add_argument('seed',type=int)
     ap.add_argument('--shots',type=Path)
+    ap.add_argument('--delayed-read',action='store_true')
+    ap.add_argument('--stock-client',action='store_true')
     ap.add_argument('--widths',type=int,nargs='+',default=[390,1440])
     args=ap.parse_args()
     sys.path.insert(0,str(args.prepared.resolve()/'recipe/lab/internet-2027/107-webcheck'))
@@ -313,6 +356,6 @@ if __name__=='__main__':
         browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
         for i,width in enumerate(args.widths):
             with tempfile.TemporaryDirectory(prefix='forms104-link-') as tmp:
-                result=run_case(browser,Path(tmp),width,args.seed+i,args.shots)
+                result=run_case(browser,Path(tmp),width,args.seed+i,args.shots,args.delayed_read,args.stock_client)
             print(json.dumps(result),flush=True)
         browser.close()
