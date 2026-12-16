@@ -46,3 +46,21 @@ test('Public at time of reading: expiry, visibility, authorship, format', () => 
     assert(!visiblePost({...p,...change},page.account,1457));
   }
 });
+
+test('Defence in depth: no late revisions, wrong save, or oversized pages',async()=>{
+  const {acceptPage} = await import('../../../viewer/app/profile/source.js');
+  const good={world_id:'blue',revision:33,accounts:[{account_id:1}],next_cursor:null};
+  assert.equal(acceptPage(good,'blue',32),33);
+  for(const change of [{world_id:'red'},{revision:31},{revision:'33'},
+    {accounts:Array.from({length:41},(_,i)=>({account_id:1+i}))},
+    {posts:'invalid'},{events:[...Array(42)]}]) {
+    assert.throws(()=>acceptPage({...good,...change},'blue',32));
+  }
+});
+
+test('A denied R6 record and an owner-only field are not an archive entry',()=>{
+  for(const visibility of ['private','group','followers']){
+    const unsafe=archiveSource(world,[{...post,visibility}]);
+    assert.equal(unsafe.thread({account_id:id,post_id:101}),null);
+  }
+});

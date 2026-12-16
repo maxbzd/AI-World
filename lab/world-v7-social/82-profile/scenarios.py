@@ -38,7 +38,7 @@ def fixtures(page,width,check,snap,logged,args):
             assert text not in panel.inner_text()
 
     def hero_count(n):
-        assert tab('followers').locator('b').inner_text().replace('\u2009','')==str(n)
+        assert tab('followers').locator('b').inner_text().strip().replace('\u2009','')==str(n)
 
     loc('[data-rdkey=directory]').click()
     loc('#pf-query').wait_for()
@@ -131,6 +131,18 @@ def fixtures(page,width,check,snap,logged,args):
     page.evaluate('fixture82.resolve()')
     page.wait_for_function('fixture82.done')
     assert loc('.pf-gallery').count()==1 and 'Threads' not in loc('.pf-cover').inner_text()
+    # A stale snapshot can arrive as a fresh response (no overlapping request).
+    page.evaluate('''() => {
+      const s = fixture82.endpoint;
+      fixture82.savedProfile = s.profile;
+      s.profile = async req => ({...await fixture82.savedProfile(req),revision:31});
+      fixture82.refresh();
+    }''')
+    loc('.pf [role=alert]').wait_for()
+    assert not loc('.pf-hero').count()
+    page.evaluate('fixture82.endpoint.profile=fixture82.savedProfile')
+    loc('[data-pf-retry]').click()
+    loc('.pf-gallery').wait_for()
     page.goto(discussion)
     loc('.pf-thread').wait_for()
     page.evaluate('fixture82.revoked=true;fixture82.refresh()')

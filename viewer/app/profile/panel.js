@@ -1,6 +1,6 @@
-import { bus } from '../core/store.js';
+import { bus, R } from '../core/store.js';
 import { route, href } from '../core/router.js';
-import { archive, archiveSource, PAGE } from './source.js';
+import { archive, archiveSource, PAGE, acceptPage } from './source.js';
 import { target, scope } from './routes.js';
 import { content, frame, unavailable } from './render.js';
 
@@ -30,7 +30,12 @@ function read(source,dest,query,cursor,signal) {
   const {owner_id,account_id,app,post_id,tab} = dest;
   const page = {cursor,limit:PAGE};
   if (post_id) return source.thread?.({app_id:app.app_id,account_id,post_id},signal);
-  if (!account_id) return source.catalog({owner_id,service_key:app?.service_key,query,...page},signal);
+  if (!account_id) {
+    // One service even if the app name is localised or renamed.
+    const alias = !app && ['x','twitter','x (twitter)'].includes(query.toLowerCase())
+      && source.apps.some(a=>a.service_key==='x' && a.status==='live');
+    return source.catalog({owner_id,service_key:alias?'x':app?.service_key,query:alias?'':query,...page},signal);
+  }
   const request = {account_id,tab,...page};
   if (tab==='replies' || tab==='reposts') return source.activity?.(request,signal);
   return source.profile(request,signal);
@@ -38,7 +43,8 @@ function read(source,dest,query,cursor,signal) {
 
 export function profilePanel(page,host,view,render) {
   let pending, feed, archiveCache, cursor=null, prev=[], next=null, key='', query='';
-  let latest = 0;
+  let latest = 0, firstWorld, revision=0, transport;
+  function rememberWorld(w) { if (w) firstWorld ??= scope(w); }
   function cancel() {
     ++latest;
     pending?.abort();
@@ -69,6 +75,7 @@ export function profilePanel(page,host,view,render) {
     render();
   });
   function show(world,sx) {
+    rememberWorld(world);
     sheet();
     cancel();
     const ticket = latest;
@@ -109,18 +116,26 @@ export function profilePanel(page,host,view,render) {
       let source = installed;
       if (!source || params.service===archive.service_key) {
         if (archiveCache?.world!==world || archiveCache.version!==sx.version) {
-          archiveCache = {world,version:sx.version,source:archiveSource(world,sx.posts.values())};
+          // The legacy global history is not keyed by save. After an in-place
+          // world change use only the new snapshot, never the old event cache.
+          const posts = firstWorld===scope(world) ? sx.posts.values() : world.posts || [];
+          archiveCache = {world,version:sx.version,source:archiveSource(world,posts)};
         }
         source = archiveCache.source;
       }
       if (source.world_id!==world.world_id) return draw(unavailable());
+      if (source===installed && transport!==source) {
+        transport = source;
+        revision = 0;
+      }
       const dest = target(world,params,source.apps);
       if (!dest) return draw(unavailable());
       pending = new AbortController();
       const response = read(source,dest,query,cursor,pending.signal);
       if (response?.then) draw('<p role="status">Загружаем профиль…</p>',false);
       Promise.resolve(response).then(result=>{
-        if (ticket!==latest || route.page!=='social') return;
+        if (ticket!==latest || route.page!=='social' || R.world.value!==world) return;
+        if (source===installed) revision = acceptPage(result,world.world_id,revision);
         if (result && result.next_cursor!=null && (typeof result.next_cursor!=='string'
           || result.next_cursor===cursor || prev.includes(result.next_cursor))) throw new Error('cursor');
         const body = content({world,source,dest,result,query,previous:prev.length});
@@ -132,11 +147,13 @@ export function profilePanel(page,host,view,render) {
       else failed();
     }
     function failed() {
+      if (R.world.value!==world || route.page!=='social') return;
       draw('<p role="alert" tabindex="-1">Не удалось загрузить профиль. <button class="btn" data-pf-retry>Повторить</button></p>');
     }
   }
   let currentFeed = {};
   function leave() {
+    rememberWorld(R.world.value);
     cancel();
     const saved = feed;
     currentFeed = {...route.params};
@@ -146,5 +163,5 @@ export function profilePanel(page,host,view,render) {
     resetPages();
     return saved;
   }
-  return {show,leave};
+  return {show,leave,cancel};
 }

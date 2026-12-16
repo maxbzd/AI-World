@@ -53,7 +53,8 @@ async ({reverse}) => {
     ...(a===outsider?{active_7d:0,active_30d:null}:{})
   });
   function material(a, post_id, format, text, extra={}) {
-    return {post_id,account_id:a.account_id,app_id:a.app_id,format,created_minute:now-2880,
+    const cover_style = {101:'tram',103:'sky',104:'bridge',107:'rain',301:'river',302:'sky'}[post_id];
+    return {post_id,cover_style,account_id:a.account_id,app_id:a.app_id,format,created_minute:now-2880,
       visibility:'public',text,origin_post_id:null,expires_minute:null,...extra};
   }
   const posts=[
@@ -119,7 +120,7 @@ async ({reverse}) => {
         const app=apps.find(p=>p.app_id===a.app_id);
         return (!owner_id || a.owner_id===owner_id) && (!service_key || app.service_key===service_key)
           && a.visibility==='public'
-          && (['x','twitter'].includes(query.toLowerCase()) ? app.service_key==='x' : [a.display_name,a.handle,app.name].some(t=>t.toLowerCase().includes(query.toLowerCase())));
+          && [a.display_name,a.handle,app.name].some(t=>t.toLowerCase().includes(query.toLowerCase()));
       });
       return slice(found.map(a=>({...present(a),latest:posts.find(p=>p.account_id===a.account_id && permitted(p))})),req);
     },

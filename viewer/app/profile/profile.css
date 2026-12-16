@@ -68,6 +68,7 @@
 }
 .pf .pf-numbers > * { padding: 7px; border-radius: 12px; }
 .pf .pf-numbers b { display: block; color: var(--text); font-size: 21px; font-variant-numeric: tabular-nums; }
+.pf .pf-numbers b svg { width: 16px; height: 16px; vertical-align: 0; }
 .pf .pf-numbers a b, .pf .pf-numbers a svg { color: var(--accent-hi); }
 .pf .pf-numbers a:is(:hover,[aria-current]) { background: var(--accent-soft); }
 .pf :is(.pf-rows,.pf-grid) { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); }
@@ -107,6 +108,10 @@
 @media (max-width: 540px) {
   .pf .pf-tabs a { padding: 5px 10px; min-height: 40px; }
   .pf .pf-tabs .pf-all { margin-left: 0; }
+  .pf .pf-top, .pf .pf-tabs { margin-bottom: 10px; }
+  .pf .pf-cover { height: 96px; }
+  .pf .pf-badge { margin-bottom: 10px; }
+  .pf .pf-badge .pf-avatar { width: 66px; height: 66px; margin-top: -28px; font-size: 27px; }
   .pf .pf-video .pf-post { grid-template-columns: minmax(0,1fr); }
   .pf .pf-video .pf-poster { min-height: 150px; }
   .pf .pf-avatar { width: 36px; height: 36px; }

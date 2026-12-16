@@ -5,6 +5,22 @@ export const historicalId = resident => 2 ** 52 + resident; // №81
 export const validId = x => Number.isSafeInteger(x) && x > 0;
 export const natural = x => Number.isSafeInteger(x) && x >= 0;
 export const PAGE = 40;
+// Fail closed on an older revision even if it is the *last* request to complete.
+export function acceptPage(page,worldId,revision) {
+  if (page == null) return revision;
+  if (page.world_id != null && page.world_id !== worldId) throw new Error('world');
+  for (const k of ['accounts','posts','events']) {
+    if (page[k] != null && (!Array.isArray(page[k]) || page[k].length>PAGE)) throw new Error('page');
+  }
+  if (page.revision == null) return revision;
+  if (!natural(page.revision) || page.revision<revision) throw new Error('stale');
+  return page.revision;
+}
+
+const topics = new Map([
+  ['daily life','Повседневность'],['fitness','Тренировки'],['food','Еда'],
+  ['the city','Город'],['work','Работа'],['humor','Юмор']
+]);
 const unique = array => [...new Set(array)];
 const publicRow = row => row?.visibility === 'public' && validId(row.account_id) && validId(row.app_id);
 
@@ -36,6 +52,7 @@ export function archiveSource(world, posts) {
   const now = world.now_minutes;
   for (const p of posts) {
     if (!people.has(p.author) || !validId(p.id) || p.publicSource === false) continue;
+    if (p.visibility != null && p.visibility !== 'public') continue;
     if (p.t != null ? !natural(p.t) || p.t > now : !p.date || p.date > world.date) continue;
     add(byOwner,p.author,{
       post_id:p.id, app_id:8, account_id:historicalId(p.author),
@@ -52,7 +69,7 @@ export function archiveSource(world, posts) {
     const account = {
       account_id:historicalId(id), app_id:8, owner_kind:'resident', owner_id:id,
       display_name:r.name, handle:'r6_'+id, visibility:'public', status:'live',
-      created_minute:null, topics:unique(items.map(p => p.topic).filter(Boolean)).slice(0,5)
+      created_minute:null, topics:unique(items.map(p => topics.get(p.topic) ?? p.topic).filter(Boolean)).slice(0,5)
     };
     accounts.set(account.account_id,account);
   }

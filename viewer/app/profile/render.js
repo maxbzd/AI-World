@@ -2,7 +2,7 @@ import { esc, nf, shortDate } from '../core/util.js';
 import { icon } from '../ui/icons.js';
 import { validId, natural, visiblePost } from './source.js';
 import { path, tabs } from './routes.js';
-import { landscape, monogram } from './art.js';
+import { landscape, monogram, jacket } from './art.js';
 
 const formats = new Map([
   ['short_text','Заметка'],['thread','Ветка'],['story','История'],['photo','Фото'],
@@ -108,7 +108,7 @@ export function content({world,source,dest,result,query,previous}) {
     const value = natural(c[key]) ? nf(c[key]) : 'Нет данных';
     if (!tab || !natural(c[key])) return `<span><b>${value}</b>${title}</span>`;
     return `<a href="${url(a,{tab})}" data-pf-tab="${tab}" ${dest.tab===tab?'aria-current="page"':''}>
-      <b>${value}</b>${title} ${icon('chevR')}</a>`;
+      <b>${value} ${icon('chevR')}</b>${title}</a>`;
   };
   function estimate() {
     if (!natural(c.followers_external_estimate) || !c.estimate_source) return '';
@@ -154,6 +154,7 @@ export function content({world,source,dest,result,query,previous}) {
           ${facts('active_30d','Активны за 30 дней')}
         </div>
         ${estimate()}
+        ${app.service_key==='r6_history' ? note('Архив по загруженным событиям. Ник служит меткой жителя в R6.') : ''}
         ${members.length?`<h3>${esc(a.group_name || 'Связанные профили')}</h3>${members.map(b=>entry(b)).join('')}`:''}
       </div>
     </section>`;
@@ -165,7 +166,7 @@ export function content({world,source,dest,result,query,previous}) {
       natural(p.estimated_comments)?'комментарии '+nf(p.estimated_comments):''].filter(Boolean);
     const canOpen = !full && !!source.thread;
     return `<article class="pf-card pf-post" data-pf-post="${p.post_id}">
-      ${media?`<div class="pf-poster">${landscape(p.post_id)}
+      ${media?`<div class="pf-poster">${jacket(p.post_id,p.cover_style)}
         <span>${clip && natural(p.duration_seconds)?nf(p.duration_seconds)+' с':'Обложка'}</span></div>`:''}
       <div class="pf-body"><div class="pf-meta">
         <span>${p.post_id===a.pinned_post_id? 'Закреплено · ' : ''}${formats.get(p.format) || 'Запись'}</span>

@@ -22,7 +22,7 @@ export default function mount(host) {
 
   function render() {
     const w=R.world.value;
-    if (!w) { host.innerHTML=`<div class="page">${pageHead('Соцсеть','Загружаем публикации…')}${R.world.error?errorBox(R.world,'мир'):skeletonRows(6)}</div>`;return; }
+    if (!w) { profiles.cancel();host.innerHTML=`<div class="page">${pageHead('Соцсеть','Загружаем публикации…')}${R.world.error?errorBox(R.world,'мир'):skeletonRows(6)}</div>`;return; }
     if (w!==lastWorld) {lastWorld=w;if(Array.isArray(w.posts)) setWorld(w);}
     if (route.params.profiles!=null) {profiles.show(w,SX);return;}
     const previous = profiles.leave();
