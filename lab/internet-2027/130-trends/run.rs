@@ -179,6 +179,8 @@ fn play(dir: &Path, seed: u64, reverse: bool) -> Result<serde_json::Value> {
         };
         if step == 2 {
             sim.fork(&dir.join("without-link.db"), None)?;
+            drop(sim);
+            sim = reopen(&path)?;
         }
         if step == 5 {
             drop(sim);
@@ -211,6 +213,9 @@ fn play(dir: &Path, seed: u64, reverse: bool) -> Result<serde_json::Value> {
         }
     }
     let mut negative = reopen(&dir.join("without-link.db"))?;
+    // Replay exactly the same clock steps and restarts in both arms. The
+    // control omits the link, then tries the same remix at the same time.
+    negative.run_until(first.plus_minutes(120))?;
     let original = negative.world.digest();
     let c = command(
         &negative,
@@ -224,11 +229,18 @@ fn play(dir: &Path, seed: u64, reverse: bool) -> Result<serde_json::Value> {
     );
     let no = negative.publish_trend(&grant(&c), c.clone())?;
     ensure!(!no.accepted && no.reason == Reason::Denied && negative.world.digest() == original);
+    negative.run_until(first.plus_minutes(160))?;
+    drop(negative);
+    let mut negative = reopen(&dir.join("without-link.db"))?;
+    negative.run_until(first.plus_days(1).plus_minutes(175))?;
+    ensure!(negative.world.now == sim.world.now);
     let until = sim.world.now.plus_days(7);
     let end = Instant::now();
     sim.run_until(until)?;
     let run_us = end.elapsed().as_micros();
+    let end = Instant::now();
     negative.run_until(until)?;
+    let control_us = end.elapsed().as_micros();
     let disabled = negative.trend_view(&view, &chain[0]).unwrap();
     ensure!(disabled.phase == Phase::Quiet && disabled.links == 0 && disabled.remixes == 0);
     let faded = sim.trend_view(&view, &chain[5]).unwrap();
@@ -254,7 +266,7 @@ fn play(dir: &Path, seed: u64, reverse: bool) -> Result<serde_json::Value> {
         "cash_end":cash(&sim),"cash_control_end":cash(&negative),"digest":format!("{digest:016x}")});
     fs::write(dir.join("trace.json"), serde_json::to_vec_pretty(&proof)?)?;
     Ok(
-        json!({"seed":seed,"minutes":cost,"digest":proof["digest"],"write_retry_us":time_us,"step7d_us":run_us}),
+        json!({"seed":seed,"minutes":cost,"digest":proof["digest"],"write_retry_us":time_us,"step7d_us":run_us,"control7d_us":control_us}),
     )
 }
 
