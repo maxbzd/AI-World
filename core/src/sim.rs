@@ -174,6 +174,9 @@ impl Sim {
             sim.world.apply(t, &ev);
             Ok(())
         })?;
+        if !saved && crate::history::digital::receipt_count(sim.store.history_connection())? != sim.world.digital.count() {
+            bail!("Повреждено число цифровых квитанций");
+        }
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
             sim.store.commit()?;
