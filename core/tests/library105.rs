@@ -339,3 +339,45 @@ fn invalid_media_and_cross_scope_fields_fail_closed() {
     );
     assert!(get(&s, b, &t).is_none());
 }
+
+#[test]
+fn simultaneous_revocation_invalidates_the_read_in_progress() {
+    let (path, mut first, a, b) = create(10526);
+    let t = call(&mut first, a, save("Public", Permit::Reuse, None), Applied)
+        .result
+        .unwrap();
+    let mut second = re(&path);
+    let response = first.read_library(access(b), |v| {
+        let card = v.article(&t).unwrap();
+        call(
+            &mut second,
+            a,
+            Action::Withdraw { target: t.clone() },
+            Applied,
+        );
+        card
+    });
+    assert!(response.is_err());
+    assert!(get(&re(&path), b, &t).is_none());
+    assert_eq!(
+        first
+            .library_command(access(b), input(&first, b, save("B", Permit::Reuse, None)))
+            .unwrap()
+            .reason,
+        Reason::Stale
+    );
+}
+
+#[test]
+fn absent_actor_and_directional_override_are_not_accepted() {
+    let (_path, mut s, a, _) = create(10527);
+    call(
+        &mut s,
+        a,
+        save("one\u{202e}two", Permit::Private, None),
+        Reason::Invalid,
+    );
+    s.world.residents.get_mut(&a).unwrap().deployed = true;
+    assert!(s.read_library(access(a), |_| ()).is_err());
+    call(&mut s, a, save("A", Permit::Reuse, None), Unavailable);
+}

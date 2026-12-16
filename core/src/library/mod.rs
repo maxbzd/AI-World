@@ -245,12 +245,25 @@ fn valid_token(s: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
 }
 fn valid_label(s: &str, max: usize) -> bool {
-    !s.trim().is_empty() && s.chars().count() <= max && !s.chars().any(char::is_control)
+    !s.trim().is_empty()
+        && s.chars().count() <= max
+        && !s.chars().any(|c| {
+            c.is_control() || matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+        })
 }
 fn eligible(w: &World, id: u32, t: SimTime) -> bool {
     w.residents
         .get(&id)
         .is_some_and(|r| r.alive && !r.real && r.age(t) >= 18)
+}
+
+// Zero-duration God-mode edits never displace an agenda entry. Do not
+// offer them for residents outside the active community.
+fn active(w: &World, id: u32, t: SimTime) -> bool {
+    eligible(w, id, t)
+        && w.residents
+            .get(&id)
+            .is_some_and(|r| !r.deployed && r.jail_until.is_none_or(|end| end <= t))
 }
 
 enum Change {
@@ -285,7 +298,7 @@ impl Request {
         if self.expected_revision != w.journal_revision || self.expected_minute != at.0 {
             return Err(Stale);
         }
-        if !eligible(w, actor, at) {
+        if !active(w, actor, at) {
             return Err(Unavailable);
         }
         let seq = self.expected_revision + 1;
@@ -421,8 +434,7 @@ impl Request {
             }
             Action::Editor { album, resident } => {
                 let mut a = board(album)?;
-                if a.owner != actor
-                    || resident.is_some_and(|id| id == actor || !eligible(w, id, at))
+                if a.owner != actor || resident.is_some_and(|id| id == actor || !active(w, id, at))
                 {
                     return Err(Unavailable);
                 }

@@ -11,6 +11,7 @@
 .shelf .eyebrow,.shelf .meta { font:600 12px/1.5 var(--font); color:var(--accent); letter-spacing:.09em; text-transform:uppercase }
 .shelf #notice { min-height:1.6em; margin:18px 0; color:var(--pos) }
 .shelf #notice.bad { color:var(--neg) }
+.shelf button[aria-pressed="true"] { color:var(--accent); border-color:var(--accent-line); background:var(--accent-soft) }
 .shelf :focus-visible { outline:3px solid var(--accent); outline-offset:3px }
 .shelf .line { margin:10px 0 }
 .shelf #size { min-width:200px; font:14px/1.45 var(--font) }

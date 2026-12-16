@@ -96,7 +96,7 @@ impl Sim {
                 Reason::Unavailable
             });
         };
-        if request.actor != actor || request.world_id != world_id || !eligible(w, actor, w.now) {
+        if request.actor != actor || request.world_id != world_id || !active(w, actor, w.now) {
             return no(Reason::Unavailable);
         }
         let tx = Transaction::new_unchecked(
@@ -151,7 +151,7 @@ impl Sim {
         let (world_id, actor) = match access {
             Access::Disabled => anyhow::bail!("library disabled"),
             Access::Player { world_id, actor } => {
-                ensure!(eligible(&self.world, actor, self.world.now), "unavailable");
+                ensure!(active(&self.world, actor, self.world.now), "unavailable");
                 (world_id, Some(actor))
             }
             Access::Observer(id) => (id, None),
@@ -160,10 +160,17 @@ impl Sim {
             valid_token(world_id) && current(self.store.library_connection()?, &self.world)?,
             "unavailable"
         );
-        Ok(f(&Shelf {
+        let projection = f(&Shelf {
             world_id,
             actor,
             w: &self.world,
-        }))
+        });
+        // An independent handle may have revoked this version during a
+        // slow projection. Do not return a result from an obsolete grant.
+        ensure!(
+            current(self.store.library_connection()?, &self.world)?,
+            "stale library"
+        );
+        Ok(projection)
     }
 }

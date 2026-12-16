@@ -144,7 +144,7 @@ function editor(doc = null) {
   const name = input('title', 72, doc?.title);
   name.required = true;
   const note = input('note', 360, doc?.note);
-  const permit = select('Доступ', Object.entries(rights), 'private');
+  const permit = select('Доступ к этой версии', Object.entries(rights), 'private');
   const formats = [['description','Описание без файла'], ['drawing','Рисунок · BMP'], ['melody','Мелодия · WAV']];
   if (current.works.length) formats.push(['work','Опубликованное произведение жителя']);
   const format = select('Формат', formats);
@@ -337,7 +337,8 @@ function render() {
     if (s.people.length) {
       const actor = select('Житель',s.people.map(p=>[p.id,who(p.id)]));
       tools.append(row(actor,button('Режим Бога',()=>edit('Открыть личное хранилище?',
-        [node('p', 'Вы увидите личные работы жителя '+who(+actor.value)+'. Изменения сохраняются только в игре.')],
+        [node('p', 'Вы увидите личные работы жителя '+who(+actor.value)+'. Изменения сохраняются только в игре.'),
+         node('p','Для проверки используйте копию мира. После записи старая сборка без библиотеки не откроет этот файл.')],
         'Войти',()=>refresh('enter',{resident:+actor.value,confirm_god:true})))));
     } else tools.append(node('p','Нет доступных вымышленных взрослых авторов.'));
   }

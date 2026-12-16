@@ -105,7 +105,7 @@ impl Shelf<'_> {
             .w
             .residents
             .values()
-            .filter(|r| eligible(self.w, r.id, self.w.now))
+            .filter(|r| active(self.w, r.id, self.w.now))
             .map(|r| json!({"id":r.id,"name":r.name}))
             .collect::<Vec<_>>();
         let mut docs = Vec::new();
