@@ -6,7 +6,7 @@ use rusqlite::{Connection, OpenFlags, params};
 use serde_json::{Value, json};
 use std::path::Path;
 
-fn open(db: &Path) -> rusqlite::Result<Connection> {
+pub(super) fn open(db: &Path) -> rusqlite::Result<Connection> {
     let c = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
     c.busy_timeout(std::time::Duration::from_secs(5))?;
     Ok(c)

@@ -341,20 +341,31 @@ impl World {
             data!(k, l, "number", v, 0, 100);
         }
         if !group {
-            for (key, value) in self
-                .paths
-                .get(&id)
-                .into_iter()
-                .flat_map(|p| p.habits.iter())
-            {
+            // A missing observation still has a real input weight (zero).
+            // Keep already observed non-routine entries from older saves too.
+            let path = self.paths.get(&id);
+            let mut habits = life::routines()
+                .iter()
+                .map(|&(key, label, _, _)| (key, label))
+                .collect::<BTreeMap<_, _>>();
+            if let Some(p) = path {
+                for key in p.habits.keys() {
+                    habits.entry(key).or_insert(key);
+                }
+            }
+            for (key, label) in habits {
+                let value = path
+                    .and_then(|p| p.habits.get(key))
+                    .copied()
+                    .unwrap_or_default();
                 data!(
                     format!("habit.{key}"),
-                    format!("Привычка · {key}"),
+                    format!("Привычка · {label}"),
                     "number",
                     value,
                     0,
                     1,
-                    "Сила наблюдаемой привычки. История не меняется."
+                    "Сила склонности, не обещание действия. Без наблюдений — 0. Прошлые занятия не меняются."
                 );
             }
         }
@@ -435,7 +446,7 @@ impl World {
             r.skill,
             0,
             100,
-            "Влияет на результат работы и практики. Не выдаёт диплом."
+            "Входит в рабочий уровень. Не добавляет практику и не гарантирует прироста на занятии."
         );
         read!(
             "effective",
@@ -444,6 +455,28 @@ impl World {
             "Пересчитывается из общего навыка, практики, теории и ошибок по сфере.",
             "skill"
         );
+        if !group {
+            let topic = life::field(r);
+            let current = life::skill(self, id, topic, self.now);
+            let title = life::SUBJECTS
+                .iter()
+                .find(|s| s.0 == topic)
+                .map_or(topic, |s| s.1);
+            read!(
+                "practice_ceiling",
+                format!("Предел тренировки · {title}"),
+                current.practice_ceiling(),
+                "В начале предел практики 40. Реальные рабочие случаи повышают предел, общий навык его не меняет.",
+                "skill"
+            );
+            read!(
+                "practice_cases",
+                format!("Рабочие случаи · {title}"),
+                current.cases,
+                "Счётчик опыта в этой сфере. Прошлые занятия не редактируются.",
+                "practice_ceiling"
+            );
+        }
         for (k, l, category) in life::SUBJECTS {
             let s = life::skill(self, id, k, self.now);
             data!(
@@ -1321,7 +1354,11 @@ impl World {
             };
             field.verify(v)?;
             ensure!(
-                field.mixed || !number_eq(&field.value, v),
+                field.mixed
+                    || !(number_eq(&field.value, v)
+                        || (field.kind == "number"
+                            && field.value.is_number()
+                            && scalar(&field.value) == scalar(v))),
                 "Значение «{}» уже установлено",
                 field.label
             );

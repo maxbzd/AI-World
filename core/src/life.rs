@@ -165,6 +165,9 @@ pub struct Skill {
     pub paused: BTreeMap<String, (u32, u32, String)>,
 }
 impl Skill {
+    pub(crate) fn practice_ceiling(&self) -> f32 {
+        40. + 60. * (1. - libm::expf(-(self.cases as f32) / 85.))
+    }
     fn current(mut self, now: SimTime) -> Self {
         let days = ((now.0 - self.at.0) / MIN_PER_DAY - 14).max(0) as f32;
         self.theory *= libm::expf(-days / (150. + (self.attempts.min(100) as f32) * 5.));
@@ -612,7 +615,7 @@ fn lesson(
         {
             x.cases = x.cases.saturating_add(1);
         }
-        let ceiling = 40. + 60. * (1. - libm::expf(-(x.cases as f32) / 85.));
+        let ceiling = x.practice_ceiling();
         let gain = (0.74 + 0.015 * x.theory + 0.004 * transfer)
             * (1. - x.practice / ceiling).max(0.)
             * effort;
@@ -691,6 +694,10 @@ const ACTIVITIES: &[(&str, &str, i64, i64)] = &[
     ("raise", "Попросить прибавку", 30, 0),
     ("date", "Предложить отношения", 30, 0),
 ];
+/// The same choices power both weighted leisure and the editor allow-list.
+pub(crate) fn routines() -> &'static [(&'static str, &'static str, i64, i64)] {
+    &ACTIVITIES[..15]
+}
 fn learning(a: &str) -> bool {
     matches!(
         a,
@@ -1292,7 +1299,7 @@ pub fn habit(w: &World, r: &Resident, t: SimTime) -> Choice {
                 together(r, b, t) && !w.paths.get(&b.id).is_some_and(|q| q.booking.is_some())
             })
         });
-    for &(k, _, _, fee) in &ACTIVITIES[..15] {
+    for &(k, _, _, fee) in routines() {
         if fee > 0 && r.cash_minor < priced(w, r, t, k, fee) * 3
             || k == "invite" && (contact.is_none() || p.booking.is_some())
         {

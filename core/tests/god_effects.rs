@@ -224,6 +224,38 @@ fn seven_triples() {
         })
         .expect("adult paid worker");
     let me = &source.world.residents[&id];
+    // Extra diagnostic, never submitted to the API: the same one-field Edit
+    // diary entry and touch counter, *without changing the base skill*. This is
+    // not the negative control above (the API must reject an equal value).
+    // MockMind keys its RNG on the entire reflection, including the diary.
+    let (journal_file, diagnostic) = lab.copy(&source, "diary-only");
+    let same = GodOp::Edit {
+        changes: [("skill".into(), json!(me.skill))].into(),
+    };
+    diagnostic
+        .store
+        .append(
+            t,
+            &Event::God {
+                targets: vec![id],
+                ops: vec![same],
+                note: String::new(),
+            },
+        )
+        .unwrap();
+    drop(diagnostic);
+    let mut journal = Sim::open(&journal_file, pack(), brain()).unwrap();
+    let mut check = journal.world.residents[&id].clone();
+    assert_eq!(check.life.god_touches, me.life.god_touches + 1);
+    assert_eq!(check.diary.len(), me.diary.len() + 1);
+    check.life.god_touches = me.life.god_touches;
+    check.diary = me.diary.clone();
+    assert_eq!(json!(check), json!(me));
+    let mut placebo = vec![];
+    for day in [1, 7, 30] {
+        journal.run_until(t.plus_days(day)).unwrap();
+        placebo.push(decisions(&journal.store.load_events().unwrap(), id));
+    }
     let next_district = source
         .pack
         .migration
@@ -306,7 +338,10 @@ fn seven_triples() {
                                 "values":[snapshot,value(&s,id,key)],"choices":[a.len(),b.len()],
                                 "reflections":[reflect_a,reflect_b],"refused":[failed_a,failed_b],
                                 "choice_diff":first.map(|i|json!([ta.get(i),tb.get(i)])),
-                                "source":seq+1
+                                "source":seq+1,
+                                "diary_only_changed_choice":placebo[idx].0!=a,
+                                "different_from_diary_only":placebo[idx].0!=b,
+                                "diary_only_first":placebo[idx].1.first()
                             })
                         );
                     }
@@ -430,4 +465,74 @@ fn effective_is_bounded_but_practice_is_a_separate_measurement() {
     assert!(edit(&mut s, 2, "effective", json!(99)).is_err());
     assert!(edit(&mut s, 2, "skill", json!(101)).is_err());
     assert_eq!(before, s.store.last_seq().unwrap());
+}
+
+#[test]
+fn weighted_habits_exist_before_first_session_without_forging_experience() {
+    let (lab, mut s) = Lab::new("habits", 4301);
+    let actor = 2;
+    let fields = s.world.editor_fields(&s.pack, &[actor]).unwrap();
+    let habits = fields
+        .iter()
+        .filter(|f| f.key.starts_with("habit."))
+        .collect::<Vec<_>>();
+    assert_eq!(habits.len(), 15);
+    assert!(habits.iter().all(|f| f.value == json!(0.)));
+    assert_eq!(value(&s, actor, "practice_ceiling"), json!(40.));
+    assert_eq!(value(&s, actor, "practice_cases"), 0);
+    for (key, v) in [
+        ("habit.practice", json!(0)),
+        ("habit.practice", json!(1.1)),
+        ("habit.undefined", json!(0.8)),
+        ("practice_ceiling", json!(95)),
+        ("practice_cases", json!(100)),
+        ("personal.history", json!([])),
+        ("personal.pending", json!("practice")),
+    ] {
+        assert!(edit(&mut s, actor, key, v).is_err(), "{key}");
+    }
+    let values = habits
+        .iter()
+        .map(|field| (field.key.clone(), json!(0.1)))
+        .collect();
+    s.god(vec![actor], vec![GodOp::Edit { changes: values }], "")
+        .unwrap();
+    let seq = s.store.last_seq().unwrap();
+    let p = &s.world.paths[&actor];
+    assert!(p.skills.is_empty() && p.history.is_empty() && p.last_session.is_none());
+    assert_eq!(p.habits.len(), 15);
+    assert!(p.habits.values().all(|v| *v == 0.1));
+    assert!(edit(&mut s, actor, "habit.practice", json!(0.1)).is_err());
+    assert!(
+        s.god(
+            vec![actor, 1],
+            vec![GodOp::Edit {
+                changes: [("habit.practice".into(), json!(0.9))].into()
+            }],
+            ""
+        )
+        .is_err()
+    );
+    assert_eq!(s.store.last_seq().unwrap(), seq);
+    let digest = s.world.digest();
+    drop(s);
+    let restored = Sim::open(&lab.0.join("origin.db"), pack(), brain()).unwrap();
+    assert_eq!(restored.world.digest(), digest);
+    assert_eq!(restored.world.paths[&actor].habits.len(), 15);
+}
+
+#[test]
+fn equality_uses_storage_precision_without_rounding_money_or_conflating_null() {
+    let (_lab, mut s) = Lab::new("same", 4301);
+    assert!(value(&s, 2, "portrait.mind.intelligence").is_null());
+    edit(&mut s, 2, "portrait.mind.intelligence", json!(0)).unwrap();
+    assert_eq!(value(&s, 2, "portrait.mind.intelligence"), json!(0.));
+    edit(&mut s, 2, "openness", json!(0.1)).unwrap();
+    let seq = s.store.last_seq().unwrap();
+    assert!(edit(&mut s, 2, "openness", json!(0.1000000001)).is_err());
+    assert_eq!(seq, s.store.last_seq().unwrap());
+    edit(&mut s, 2, "openness", json!(0.100001)).unwrap();
+    edit(&mut s, 2, "cash", json!(2000000.10)).unwrap();
+    edit(&mut s, 2, "cash", json!(2000000.11)).unwrap();
+    assert_eq!(s.world.residents[&2].cash_minor, 200000011);
 }
