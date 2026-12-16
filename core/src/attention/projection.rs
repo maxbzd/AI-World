@@ -14,6 +14,7 @@ pub(super) struct Trip {
 #[derive(Clone, Debug, Default)]
 pub struct Timeline {
     revision: i64,
+    fingerprint: u64,
     seen: BTreeMap<String, BTreeMap<String, i64>>,
     pub(super) preferences: BTreeMap<ResidentId, (bool, u16)>,
     pub(super) shared: BTreeSet<(Endpoint, ResidentId)>,
@@ -95,7 +96,70 @@ impl Timeline {
         }
     }
 
+    pub(crate) fn digest(&self, base: u64) -> u64 {
+        if self.seen.is_empty() {
+            base
+        } else {
+            crate::rng::mix(base, self.fingerprint)
+        }
+    }
+
+    /// A stop must not be vetoed because the resource is occupied. Retract
+    /// only the unused suffix, including when a borrower is the current user.
+    pub(crate) fn interrupted(&self, at: SimTime, req: &Intent) -> Option<Slot> {
+        let actor = req.actor;
+        let slot = match req.command {
+            Command::Cancel { .. } | Command::Preference { willing: false, .. } => {
+                self.last_slot(actor, at)?
+            }
+            Command::Share {
+                device,
+                guest,
+                allow: false,
+            } => {
+                let s = self.last_slot(guest, at)?;
+                if s.endpoint
+                    != (Endpoint {
+                        owner: actor,
+                        device,
+                    })
+                {
+                    return None;
+                }
+                s
+            }
+            Command::Link { device, signal, .. } => {
+                let key = Endpoint {
+                    owner: actor,
+                    device,
+                };
+                let s = self.last_slot(*self.users.get(&key)?, at)?;
+                if s.endpoint != key
+                    || signal == Signal::Good
+                    || signal == Signal::Weak && !matches!(s.activity, Use::Call | Use::Video)
+                {
+                    return None;
+                }
+                s
+            }
+            _ => return None,
+        };
+        slot.active(at).then_some(slot)
+    }
+
     fn apply(&mut self, at: SimTime, req: &Intent) {
+        let bytes = serde_json::to_vec(req).expect("typed intent serializes");
+        self.fingerprint = crate::rng::mix(self.fingerprint, crate::rng::fnv1a(&bytes));
+        if let Some(mut slot) = self.interrupted(at, req) {
+            let remaining = (slot.end() - at.0) as u16;
+            slot.duration_minutes -= remaining;
+            slot.state = State::Cancelled;
+            self.spent
+                .get_mut(&slot.resident_id)
+                .expect("active slot has a debit")
+                .1 -= remaining;
+            self.latest.insert(slot.resident_id, slot);
+        }
         let actor = req.actor;
         self.seen
             .entry(req.world_id.clone())
@@ -161,7 +225,7 @@ impl Timeline {
                 app_id,
                 endpoint,
                 duration_minutes,
-                ..
+                activity,
             } => {
                 let spent = self.reserved_today(actor, at) + duration_minutes;
                 self.spent
@@ -175,19 +239,13 @@ impl Timeline {
                         task_ref: self.revision,
                         app_id,
                         endpoint,
+                        activity,
                         state: State::Active,
                     },
                 );
                 self.users.insert(endpoint, actor);
             }
-            Command::Cancel { .. } => {
-                // Admission guarantees the same resident, task, active interval and day.
-                let slot = self.latest.get_mut(&actor).unwrap();
-                let remaining = (slot.end() - at.0) as u16;
-                slot.duration_minutes -= remaining;
-                slot.state = State::Cancelled;
-                self.spent.get_mut(&actor).unwrap().1 -= remaining;
-            }
+            Command::Cancel { .. } => {}
         }
     }
 }

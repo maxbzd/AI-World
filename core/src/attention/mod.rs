@@ -185,6 +185,7 @@ pub struct Slot {
     pub task_ref: i64,
     pub app_id: u64,
     pub endpoint: Endpoint,
+    pub activity: Use,
     pub state: State,
 }
 

@@ -151,10 +151,7 @@ fn simultaneous_requests_share_person_and_device_after_restart() -> Result<()> {
         Reason::DeviceBusy
     );
     assert!(send(&mut sim, GUEST, usage(6, PC, Use::Open, 30))?.accepted);
-    assert_eq!(
-        send(&mut sim, PERSON, share(Device::Computer, false))?.reason,
-        Reason::DeviceBusy
-    );
+    assert!(sim.world.attention.occupied(GUEST, sim.world.now));
     sim.run_until(SimTime(440))?;
     assert_eq!(
         check(&sim, usage(1, PC, Use::Video, 1)),
@@ -548,5 +545,88 @@ fn active_study_is_protected() -> Result<()> {
     assert_eq!(check_at(&mut sim, 780, open(1)), Err(Reason::Study));
     assert_eq!(check_at(&mut sim, 929, open(1)), Err(Reason::Study));
     assert!(check_at(&mut sim, 930, open(1)).is_ok());
+    Ok(())
+}
+
+#[test]
+fn immediately_honor_refusal_owner_revocation_and_connection_loss() -> Result<()> {
+    let dir = Temp::new();
+    let mut sim = fixture(&dir)?;
+    let before = sim.world.digest();
+    assert!(send(&mut sim, PERSON, open(60))?.accepted);
+    assert_ne!(
+        sim.world.digest(),
+        before,
+        "reservation was invisible to state digest"
+    );
+    sim.run_until(SimTime(425))?;
+    let stopped = send(&mut sim, PERSON, consent(false))?;
+    assert!(stopped.accepted && stopped.released_minutes == 55);
+    assert_eq!(check(&sim, open(1)), Err(Reason::Declined));
+    assert!(send(&mut sim, PERSON, share(Device::Phone, true))?.accepted);
+    assert!(send(&mut sim, GUEST, open(50))?.accepted);
+    sim.run_until(SimTime(428))?;
+    let revoked = send(&mut sim, PERSON, share(Device::Phone, false))?;
+    assert!(revoked.accepted && revoked.released_minutes == 0); // no leak of guest minutes
+    assert_eq!(sim.world.attention.reserved_today(GUEST, sim.world.now), 3);
+    assert_eq!(send(&mut sim, GUEST, open(1))?.reason, Reason::NoAccess);
+    assert!(send(&mut sim, PERSON, consent(true))?.accepted);
+    assert!(send(&mut sim, PERSON, usage(7, PHONE, Use::Call, 45))?.accepted);
+    sim.run_until(SimTime(431))?;
+    let weak = Command::Link {
+        device: Device::Phone,
+        signal: Signal::Weak,
+        duration_minutes: 20,
+    };
+    assert_eq!(send(&mut sim, PERSON, weak)?.released_minutes, 42);
+    assert!(send(&mut sim, PERSON, open(15))?.accepted);
+    assert_eq!(send(&mut sim, PERSON, weak)?.released_minutes, 0);
+    assert!(sim.world.attention.occupied(PERSON, sim.world.now));
+    sim.run_until(SimTime(433))?;
+    let lost = Command::Link {
+        device: Device::Phone,
+        signal: Signal::Offline,
+        duration_minutes: 15,
+    };
+    assert_eq!(send(&mut sim, PERSON, lost)?.released_minutes, 13);
+    drop(sim);
+    let sim = reopen(&dir.db())?;
+    assert_eq!(
+        sim.world.attention.reserved_today(PERSON, sim.world.now),
+        10
+    );
+    assert_eq!(sim.world.attention.reserved_today(GUEST, sim.world.now), 3);
+    assert_eq!(check(&sim, open(1)), Err(Reason::Offline));
+    Ok(())
+}
+
+#[test]
+fn inconsistent_subject_cannot_open_as_another_residents_action() -> Result<()> {
+    let dir = Temp::new();
+    let mut sim = fixture(&dir)?;
+    let seq = send(&mut sim, PERSON, open(10))?.revision;
+    drop(sim);
+    let sql = Connection::open(dir.db())?;
+    assert_eq!(
+        sql.execute("UPDATE events SET subject=2 WHERE seq=?1", [seq])?,
+        1
+    );
+    drop(sql);
+    assert!(reopen(&dir.db()).is_err());
+    Ok(())
+}
+
+#[test]
+fn a_backdated_legacy_action_must_not_cover_a_reserved_slot() -> Result<()> {
+    let dir = Temp::new();
+    let mut sim = fixture(&dir)?;
+    assert!(send(&mut sim, PERSON, open(10))?.accepted);
+    let earlier = sim.world.now.plus_minutes(-1);
+    let relax = Primitive::SpendTime {
+        activity: Activity::Relax,
+        minutes: 15,
+    };
+    let result = sim.act_now(PERSON, "раньше", vec![relax], earlier);
+    assert!(result.is_err() || !result.unwrap()[0].ok);
     Ok(())
 }

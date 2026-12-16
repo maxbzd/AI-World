@@ -91,11 +91,14 @@ impl World {
             .filter(|r| r.alive)
             .ok_or(Reason::Unavailable)?;
         match req.command {
-            Command::Preference { daily_minutes, .. } => {
+            Command::Preference {
+                daily_minutes,
+                willing,
+            } => {
                 if i64::from(daily_minutes) > BED - WAKE {
                     return Err(Reason::Invalid);
                 }
-                if a.occupied(actor, at) {
+                if willing && a.occupied(actor, at) {
                     return Err(Reason::Busy);
                 }
             }
@@ -110,35 +113,12 @@ impl World {
                 if allow && !device.present(me, at.0, at.0 + 1) {
                     return Err(Reason::NoDevice);
                 }
-                if !allow
-                    && a.last_slot(guest, at).is_some_and(|s| {
-                        s.active(at)
-                            && s.endpoint
-                                == (Endpoint {
-                                    owner: actor,
-                                    device,
-                                })
-                    })
-                {
-                    return Err(Reason::DeviceBusy);
-                }
             }
             Command::Link {
-                device,
-                duration_minutes,
-                ..
+                duration_minutes, ..
             } => {
                 if duration_minutes == 0 {
                     return Err(Reason::Invalid);
-                }
-                if a.in_use(
-                    Endpoint {
-                        owner: actor,
-                        device,
-                    },
-                    at,
-                ) {
-                    return Err(Reason::DeviceBusy);
                 }
             }
             Command::Journey {
@@ -239,8 +219,7 @@ impl World {
         if !has(owner, &[plan], at.0, end) {
             return Err(Reason::Offline);
         }
-        if let Some(&(signal, until)) = state.links.get(&key).filter(|(_, until)| *until > at.0) {
-            debug_assert!(until > at.0);
+        if let Some(&(signal, _)) = state.links.get(&key).filter(|(_, until)| *until > at.0) {
             match signal {
                 Signal::Offline => return Err(Reason::Offline),
                 Signal::Weak if matches!(what, Use::Call | Use::Video) => {

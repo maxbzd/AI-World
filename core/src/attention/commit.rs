@@ -70,6 +70,13 @@ impl Sim {
             return Ok((Reply::zero(rev, reason), None));
         }
         let mut reply = Reply::zero(rev + 1, Reason::Updated);
+        // Do not expose another resident's usage through a Share/Link receipt.
+        if let Some(slot) = a
+            .interrupted(now, &req)
+            .filter(|s| s.resident_id == req.actor)
+        {
+            reply.released_minutes = slot.duration_minutes - (now.0 - slot.start_minute) as u16;
+        }
         match req.command {
             Command::Use {
                 activity: Use::Delivery,
@@ -81,11 +88,7 @@ impl Sim {
                 reply.reason = Reason::Reserved;
                 reply.cost_minutes = duration_minutes;
             }
-            Command::Cancel { .. } => {
-                let slot = a.last_slot(req.actor, now).expect("validated active slot");
-                reply.reason = Reason::Released;
-                reply.released_minutes = slot.duration_minutes - (now.0 - slot.start_minute) as u16;
-            }
+            Command::Cancel { .. } => reply.reason = Reason::Released,
             _ => {}
         }
         let ev = Event::Attention {
