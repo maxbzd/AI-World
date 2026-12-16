@@ -1,5 +1,6 @@
 """Exercise the local R6 controller, not an HTML fixture. Python 3.11+, Playwright."""
 import contextlib
+from verify import audit
 import json
 import os
 from pathlib import Path
@@ -165,6 +166,17 @@ def exercise(browser, db, url):
     step(p, 3)
     expect(p.locator("#guide")).to_contain_text("Запись · 1")
     frame(p, "archive", 768)
+    program=p.evaluate("async () => (await (await fetch('/control',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'view'})})).json()).program")
+    report=audit(db,program)
+    (folder/"trace.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
+    # A clip must not be treated as one extra completed playback.
+    program["shows"][1]["audience"]["replay_unique"]+=1
+    try:
+        audit(db,program)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("clip counted as a replay")
     p.close()
 
 
