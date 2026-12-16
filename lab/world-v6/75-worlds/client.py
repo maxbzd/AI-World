@@ -322,6 +322,7 @@ def negative(exe, folder):
         assert "v19" in detail, detail
         assert digest(app.db(damaged)) == expected, "opening changed the incompatible database"
         app.api(f"{MENU}/compare/{child}/{damaged}", fail=(400,))
+        assert digest(app.db(damaged)) == expected, "comparing changed the incompatible database"
         assert digest(app.db(src)) == original
         app.quit()
     return {"bad_forks":12, "bad_stops":2, "incompatible_format":19, "closed_cancel_at":0}

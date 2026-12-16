@@ -382,7 +382,10 @@ fn quote_only_does_not_reroll_unrelated_offline_decisions() -> Result<()> {
         for (ordinary, changed) in before.iter().zip(&after) {
             if ordinary.summary != changed.summary {
                 modified += 1;
-                assert_eq!(changed.pre_transit_summary.as_ref(), Some(&ordinary.summary));
+                assert_eq!(
+                    changed.pre_transit_summary.as_ref(),
+                    Some(&ordinary.summary)
+                );
                 assert!(!serde_json::to_string(changed)?.contains("pre_transit_summary"));
             }
         }
