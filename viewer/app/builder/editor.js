@@ -6,7 +6,7 @@ const params = new URLSearchParams(location.search);
 const world_id = params.get('world_id');
 const actor = Number(params.get('actor'));
 const headers = {'Content-Type':'application/json', 'X-AIWorld':'1','X-Builder-Actor':String(actor)};
-let generation = 0, dirty = false, busy = false, retry = null, resume = null;
+let generation = 0, dirty = false, busy = false, retry = null;
 let verify = null, checking = false;
 const positive = n => Number.isSafeInteger(n) && n > 0;
 const anchor = (text, href) => Object.assign(el('a', text), {href});
@@ -25,11 +25,12 @@ function clear() {
   dialog.close();
   stage.replaceChildren();
   verify = null;
-  resume = null;
   retry = null;
   dirty = false;
   busy = false;
   stage.inert = false;
+  if (!document.hidden) stage.hidden = notice.hidden = false;
+  $('#who').textContent = 'Наблюдение';
 }
 async function fetchJSON(url, init) {
   const r = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(10000), ...init});
@@ -44,6 +45,14 @@ async function read(query, editing) {
     ? fetchJSON('/api/builder/desk',{method:'POST',headers,body:JSON.stringify(q)})
     : fetchJSON('/api/builder?' + new URLSearchParams(q)));
   if (value.world_id !== world_id || !Number.isSafeInteger(value.revision)) throw Error('Ответ другого мира.');
+  // A request may have left the server before the owner withdrew access.
+  // Verify the save + revision again before inserting its body. A cursor
+  // beyond every possible public page ID returns only a fresh watermark.
+  const tip = await fetchJSON('/api/builder?' + new URLSearchParams({
+    world_id, after: Number.MAX_SAFE_INTEGER
+  }));
+  if (tip.world_id !== world_id || tip.revision !== value.revision || tip.minute !== value.minute)
+    throw Error('Мир или доступ изменились. Откройте страницу заново.');
   return value;
 }
 function failure(error) {
@@ -64,6 +73,7 @@ async function load(query, editing, paint, noticeText='') {
     const data = await read(query, editing);
     if (ticket !== generation) return;
     stage.replaceChildren();
+    $('#who').textContent = editing ? 'Режим Бога · №' + actor : 'Наблюдение';
     message(noticeText);
     paint(data);
     // Re-check the full scope and ACL when returning to the tab. Do not
@@ -84,7 +94,7 @@ async function load(query, editing, paint, noticeText='') {
         if (ticket === generation) failure(e);
       } finally {
         checking = false;
-        stage.hidden = false;
+        if (!document.hidden) stage.hidden = notice.hidden = false;
       }
     };
   } catch(e) {
@@ -101,6 +111,7 @@ function list(editing, after=0) {
     } else if (positive(actor)) {
       row.append(button('Редактор · режим Бога за №' + actor, () => list(true),'primary'));
     }
+    if (editing) stage.append(el('small','Wix · визуальный редактор в AI World'));
     stage.append(el('h1', editing ? 'Рабочий стол' : 'Сайты мира'),
       el('p', editing ? 'Вы управляете страницами жителя №' + actor +
         '. Каждое изменение нужно подтвердить.' : 'Только внутри симуляции. Просмотр не считается действием жителя.'),row);
@@ -306,9 +317,11 @@ addEventListener('beforeunload',e=>{
 addEventListener('pageshow',e=>{if(e.persisted) boot();});
 addEventListener('pagehide',clear);
 document.addEventListener('visibilitychange',()=>{
-  if (document.hidden) stage.hidden=true;
-  else if (verify) verify();
-  else stage.hidden=false;
+  if (document.hidden) {
+    dialog.close();
+    stage.hidden = notice.hidden = true;
+  } else if (verify && !busy) verify();
+  else if (!busy) stage.hidden = notice.hidden = false;
 });
 setInterval(()=>{if (!document.hidden) verify?.();},5000);
 boot();

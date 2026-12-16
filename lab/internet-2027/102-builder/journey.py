@@ -69,7 +69,7 @@ def journey(browser, base, width, seed, shots, sample):
         return [w["digest"],w["now_minutes"],sum(round(100*x["cash_uah"]) for x in w["residents"])]
     start=digest()
     first=journal()["head_seq"]
-    actor, coauthor, reader_id=[x["id"] for x in api('/api/world')["residents"] if x["age"]>=18][:3]
+    actor, coauthor=[x["id"] for x in api('/api/world')["residents"] if x["age"]>=18][:2]
     titles=["Городская зарисовка","Керамика двух столиц","Концерт над городом"]
     title=titles[sample]
     published=title+" · II"
@@ -172,7 +172,7 @@ def journey(browser, base, width, seed, shots, sample):
     assert not errors+remote,(errors,remote)
     for page in [reader,p]:
         page.close()
-    print(json.dumps(dict(seed=seed,width=width,world=world,owner=actor,editor=coauthor,observer=reader_id,
+    print(json.dumps(dict(seed=seed,width=width,world=world,owner=actor,editor=coauthor,observer="public",
                           first=first,last=rows[-1]['seq'],opening_and_input_ms=await_ms,before=start,after=end,
                           links=versions,versions=3,conflicts=1,errors=errors,external=remote),ensure_ascii=False),flush=True)
     return world,versions,[title,published,title],end[0]
