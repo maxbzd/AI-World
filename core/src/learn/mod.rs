@@ -195,10 +195,20 @@ pub struct School {
 impl School {
     // Standalone R6 guard; the joint host must reserve the identical
     // interval in #95, not another consecutive half-hour.
-    pub(crate) fn occupied(&self, id: u32, t: SimTime) -> bool {
-        self.reservation
-            .get(&id)
-            .is_some_and(|start| t.0 >= *start && t.0 < start.saturating_add(MINUTES))
+    pub(crate) fn after_lesson(&self, id: u32, t: SimTime) -> SimTime {
+        match self.reservation.get(&id) {
+            Some(&start) if t.0 >= start => SimTime(t.0.max(start.saturating_add(MINUTES))),
+            _ => t,
+        }
+    }
+
+    pub(crate) fn conflict(&self, id: u32, t: SimTime) -> Option<crate::model::ResolvedAction> {
+        if self.after_lesson(id, t) == t {
+            return None;
+        }
+        let mut denied = crate::model::ResolvedAction::new(crate::model::Primitive::Noop);
+        denied.note = "В это время идёт учебное занятие".into();
+        Some(denied)
     }
 
     fn course(&self, id: i64) -> Option<Course> {

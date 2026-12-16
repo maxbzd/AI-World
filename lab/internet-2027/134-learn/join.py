@@ -40,6 +40,7 @@ def insert(file,marker,replacement):
 # return a header watermark; use №95 and run the №105 counter update too.
 for file in ['store','studio','judge','sim']:
     (src/(file+'.rs')).write_bytes(at(A,'core/src/'+file+'.rs'))
+insert('store','if (kind == "attention" || matches!(event, Event::Attention { .. }))','if (kind == "attention" || kind == "learn_v1" || matches!(event, Event::Attention { .. } | Event::LearnV1 { .. }))')
 libstore=at(B,'core/src/store.rs').decode()
 section=libstore[libstore.index("    pub(crate) fn library_connection"):libstore.index("    pub fn begin(")]
 insert('store','    pub fn begin(',section+'    pub fn begin(')

@@ -956,7 +956,7 @@ impl Sim {
         )?;
         self.sync_wake(id);
 
-        let mut clock = t;
+        let mut clock = self.world.school.after_lesson(id, t);
         for (i, intent) in intents.iter().enumerate() {
             let planned: &[Primitive] = plans.get(i).map(|v| v.as_slice()).unwrap_or(&[]);
             let mut actions = {
@@ -1099,6 +1099,7 @@ impl Sim {
     /// A resident does something now, as if they had decided it: judged by the same rules, recorded as an action.
     /// Used by tests and by tools that act for a person.
     pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
+        if let Some(blocked) = self.world.school.conflict(id, t) { return Ok(vec![blocked]); }
         self.world.price_level = self.pack.inflation_at(t);
         let view = self.full_view(id, t);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
