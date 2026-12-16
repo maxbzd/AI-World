@@ -1,0 +1,35 @@
+[
+  {
+    "seed": 84071,
+    "events": 1582,
+    "sha256": "61dc7a858886f915faa4c062b8bdf325d9f95fc8ca07610edb4980a3fdcaaca1",
+    "posts": 44,
+    "minutes": 908,
+    "histogram": {
+      "20": 16,
+      "21": 28
+    }
+  },
+  {
+    "seed": 84072,
+    "events": 1531,
+    "sha256": "9023e1d330fe7da80d85110568d2ff04a357856ad60b6b9937115ceac85a4187",
+    "posts": 56,
+    "minutes": 1149,
+    "histogram": {
+      "20": 27,
+      "21": 29
+    }
+  },
+  {
+    "seed": 84073,
+    "events": 1489,
+    "sha256": "f55af22e96b607b02553a77c4a73242126eadaecb424143636c5b8bbf5dae400",
+    "posts": 59,
+    "minutes": 1217,
+    "histogram": {
+      "20": 22,
+      "21": 37
+    }
+  }
+]

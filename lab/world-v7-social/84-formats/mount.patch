@@ -1,0 +1,17 @@
+--- a/viewer/app/pages/social.js
++++ b/viewer/app/pages/social.js
+@@ -49,4 +49,5 @@
+     host.innerHTML=`<div class="page rd rd-social">
+       ${pageHead('Соцсеть',count(posts.length,'пост','поста','постов')+' · '+count(total,'подписчик','подписчика','подписчиков')+' по счётчикам авторов',historyNotice())}
++      ${new URLSearchParams(location.search).get('formats84')==='1'?'<div data-archive84></div>':''}
+       <div class="rd-layout">
+         <aside class="rd-rail" aria-label="Публикации и авторы">
+@@ -81,4 +82,8 @@
+         </section>
+       </div></div>`;
++    const archive=$('[data-archive84]');
++    if (archive) import('../formats/panel.js').then(({mountArchive})=>{
++      if (archive.isConnected && R.world.value===w) mountArchive(archive,rows);
++    }).catch(()=>{archive.textContent='Не удалось открыть архив.';});
+     view.scrollTop=keep;$('.rd-rail').scrollTop=railY;
+     restore();
