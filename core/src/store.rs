@@ -229,6 +229,19 @@ impl Store {
         Ok(out)
     }
 
+    /// Fail closed on stale, partial, studio or V7 saves. The optional #96
+    /// legacy adapter may only project R6's public post cache.
+    pub(crate) fn policy96_current(&self, revision: u64, minute: i64) -> bool {
+        !self.in_tx.get() && self.conn.query_row(
+            "SELECT seq=?1 AND (SELECT MAX(seq) FROM events)=?1
+               AND (SELECT value FROM meta WHERE key='now')=?2
+               AND NOT EXISTS(SELECT 1 FROM meta WHERE key='studio' AND value='pending')
+               AND NOT EXISTS(SELECT 1 FROM events WHERE kind IN ('social_v7','reaction_v7','boundary_v7'))
+             FROM sqlite_sequence WHERE name='events'",
+            params![revision, minute.to_string()], |r| r.get(0),
+        ).unwrap_or(false)
+    }
+
     pub fn event_counts(&self) -> Result<Vec<(String, i64)>> {
         let mut st = self.conn.prepare("SELECT kind, COUNT(*) FROM events GROUP BY kind ORDER BY COUNT(*) DESC")?;
         let rows = st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
