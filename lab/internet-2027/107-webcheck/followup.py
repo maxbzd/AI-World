@@ -140,6 +140,64 @@ def editor_entry(ui, actor, pid):
     return 'no_attachment_control'
 
 
+def switch_check(ui, s, seed, site, pid, book, source_seq):
+    """Hold two successful local reads over a real active-world change."""
+    a = open_archive(ui,site,pid,2)
+    f = ui.tab()
+    before = s.app.snapshot()
+    query = dict(world_id=s.wid,page_id=book['page_id'],version=book['version'],source_seq=source_seq)
+    form_url = '/forms.html?' + urlencode(query)
+    archive_holding, form_holding = [], []
+
+    def delay(bucket, route):
+        if bucket:
+            return route.continue_()
+        r = route.fetch(max_redirects=0)
+        assert r.ok
+        bucket.append((route,r))
+
+    watch = """(sel => {
+      window.oldVisible = false;
+      new MutationObserver(() => {
+        if (document.querySelector(sel)) window.oldVisible = true;
+      }).observe(document, {childList:true,subtree:true});
+    })"""
+    a.route('**/api/builder?*',lambda route:delay(archive_holding,route))
+    a.locator('#reload').press('Enter')
+    a.get_by_text('Проверяем доступ…').wait_for()
+    a.evaluate(watch,'article')
+    f.add_init_script(watch + "('main article')")
+    f.route('**/api/forms?*',lambda route:delay(form_holding,route))
+    f.goto(ui.base+form_url)
+    for _ in range(80):
+        if archive_holding and form_holding:
+            break
+        f.wait_for_timeout(20)
+    assert len(archive_holding) == len(form_holding) == 1
+    assert archive_holding[0][1].json()['data']['title'] == TITLE
+    assert form_holding[0][1].json()['pages'][0]['target']['page_id'] == book['page_id']
+    assert a.evaluate('window.oldVisible === false') and f.evaluate('window.oldVisible === false')
+    new_id = s.app.create(seed+10000)
+    assert new_id != s.wid
+    other = s.app.snapshot()
+    a_route,a_resp = archive_holding[0]
+    f_route,f_resp = form_holding[0]
+    a_route.fulfill(response=a_resp)
+    f_route.fulfill(response=f_resp)
+    a.get_by_text('Мир или доступ изменились',exact=False).wait_for()
+    no_form(f)
+    assert a.evaluate('window.oldVisible === false') and f.evaluate('window.oldVisible === false')
+    assert not a.locator('article').count() and TITLE not in a.locator('body').inner_text()
+    s.api('/api/forms?'+urlencode(query),expected=409)
+    assert s.app.snapshot() == other and other['head'] == 17
+    ui.capture(a,'cross-world')
+    a.close()
+    f.close()
+    Session(s.app,s.wid)
+    assert s.app.snapshot() == before
+    return dict(other=new_id,head=other['head'],archive_flash=False,form_flash=False,recovered=True)
+
+
 def scenario(bw, root, seed, width, shots):
     with desktop(root,BINARY) as app:
         wid = app.create(seed)
@@ -291,6 +349,7 @@ def scenario(bw, root, seed, width, shots):
         s = Session(app,wid)
         ui = Viewer(bw,s,width,shots)
         assert s.issue(site,pid,1)==v1 and s.issue(site,pid,2)==v2
+        cross = switch_check(ui,s,seed,site,pid,book2,two)
         p = open_archive(ui,site,pid,1)
         q, _ = browser(ui,2)
         go_form(q,wid,book2,two,'Запись')
@@ -341,7 +400,7 @@ def scenario(bw, root, seed, width, shots):
                   owner_hidden=True,with_owner_restored=True,old_version_pinned=True,retained_receipts=2,
                   old_quote_rejected=['stale','unavailable','price'],current_booking_replayed=True,
                   stock_form_buttons=0,mounted_form_buttons=2,
-                  editor=editor,trace=trace,
+                  editor=editor,cross=cross,trace=trace,
                   journal_sha256=hashlib.sha256(json.dumps(rows,ensure_ascii=False).encode()).hexdigest())
     public(report)
     return report

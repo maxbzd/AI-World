@@ -43,13 +43,17 @@ def check(row):
          [0,2,'no_attachment_control'], 'client boundaries')
     need(all(row[k] is True for k in ('owner_hidden','with_owner_restored','old_version_pinned',
                                      'current_booking_replayed')), 'capability')
+    cross=row['cross']
+    need(cross['other'] != row['world_id'] and cross['head'] == 17 and cross['recovered'] is True
+         and cross['archive_flash'] is False and cross['form_flash'] is False, 'two worlds')
     need(all(row[k] > 0 for k in ('read_ms','form_ms','revoked_ms')), 'timings')
 
 
 def corruptions(r):
     cases=[('old_minor',7906),('withdrawn',33),('owner_hidden',False),('trace',r['trace'][:-1]),
            ('journal_sha256','0'),('editor','attached'),('form_minor',7906),('retained_receipts',1),
-           ('stock_form_buttons',2),('old_quote_rejected',['price'])]
+           ('stock_form_buttons',2),('old_quote_rejected',['price']),
+           ('cross',dict(r['cross'],form_flash=True))]
     cases += [('final',dict(r['final'],balance_minor=r['final']['balance_minor']-7906))]
     for k,value in cases:
         bad=copy.deepcopy(r)
