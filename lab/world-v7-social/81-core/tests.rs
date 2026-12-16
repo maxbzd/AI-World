@@ -852,3 +852,62 @@ fn heldout_next_page_after_permission_change_and_new_alias() {
     reject(&mut s, 7, 6408, 212, Approve {});
     s.world.audit_social().unwrap();
 }
+
+#[test]
+fn group_scope_requires_its_own_authority_even_for_a_channel_owner() {
+    let (_db, mut s) = fresh(81001, 7);
+    enroll(&mut s, 1, 61, 6, "channel", Public);
+    let view = as_view(&s, 1, 61);
+    assert!(!view.can_read(6, 61, Group));
+    assert!(!view.can_read(7, 61, Public));
+    assert!(view.can_read(6, 61, Private));
+}
+
+#[test]
+fn stale_live_reader_cannot_use_a_revoked_link_from_another_process() {
+    let (db, mut writer) = fresh(81001, 7);
+    enroll(&mut writer, 1, 11, 1, "author", Public);
+    enroll(&mut writer, 2, 12, 1, "reader", Public);
+    execute(
+        &mut writer,
+        1,
+        11,
+        1,
+        post("секрет", Format::ShortText, Followers),
+    );
+    execute(&mut writer, 2, 12, 11, Follow {});
+    let reader = reopen(&db);
+    let actor = Viewer::As {
+        resident: 2,
+        account: 12,
+    };
+    assert!(
+        reader
+            .checked_social_view(actor)
+            .unwrap()
+            .unwrap()
+            .material(1, 11, 1)
+            .is_some()
+    );
+    execute(&mut writer, 1, 11, 12, Revoke {});
+    assert!(reader.checked_social_view(actor).is_err());
+    drop(reader);
+    let current = reopen(&db);
+    assert!(
+        current
+            .checked_social_view(actor)
+            .unwrap()
+            .unwrap()
+            .material(1, 11, 1)
+            .is_none()
+    );
+    assert!(
+        current
+            .checked_social_view(Viewer::As {
+                resident: 3,
+                account: 12
+            })
+            .unwrap()
+            .is_none()
+    );
+}

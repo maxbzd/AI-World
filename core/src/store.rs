@@ -115,13 +115,15 @@ impl Store {
 
     pub(crate) fn social_head(&self, revision: u64, t: SimTime) -> Result<bool> {
         Ok(self.conn.query_row(
-            "SELECT (SELECT MAX(seq) FROM events)=?1 AND (SELECT value FROM meta WHERE key='now')=?2",
+            "SELECT (SELECT MAX(seq) FROM events)=?1
+               AND (SELECT seq FROM sqlite_sequence WHERE name='events')=?1
+               AND (SELECT value FROM meta WHERE key='now')=?2",
             params![i64::try_from(revision)?,t.0.to_string()], |r| r.get(0),
         )?)
     }
 
     /// Account changes are independent, explicit host commands. Check both the
-    /// wall of the replay and the world clock in the same SQLite write statement.
+    /// journal watermark and the world clock in the same SQLite write statement.
     pub(crate) fn append_social(&self, t: SimTime, revision: u64, event: &Event) -> Result<bool> {
         if self.in_tx.get() { bail!("cannot nest social commands in a pending turn"); }
         Ok(self.conn.execute(

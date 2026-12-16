@@ -141,7 +141,11 @@ impl Sim {
             }
             Ok(())
         })?;
-        ensure!(seen == self.world.social_registry.revision, "stale world");
+        ensure!(
+            seen == self.world.social_registry.revision
+                && self.store.social_head(seen, self.world.now)?,
+            "stale world"
+        );
         self.world.social_registry.session = Some(session);
         Ok(())
     }

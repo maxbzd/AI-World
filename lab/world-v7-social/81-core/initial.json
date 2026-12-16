@@ -1,0 +1,289 @@
+{
+  "off": {
+    "seed": 81001,
+    "n": 24,
+    "days": 35,
+    "events": 777,
+    "sha256": "33457b8582d7ea4680b77a9098db763ac879686e7d5aefcdc3d3864532fa9730"
+  },
+  "pairs": [
+    {
+      "seed": 81150,
+      "n": 150,
+      "medians": {
+        "off": {
+          "create_us": 168646,
+          "commands_us": 0,
+          "reopen_us": 153298,
+          "peak_rss_bytes": 25100288,
+          "db_bytes": 139264
+        },
+        "on": {
+          "create_us": 131141,
+          "commands_us": 97328,
+          "reopen_us": 205198,
+          "p50_page_ns": 35643,
+          "p95_page_ns": 87771,
+          "peak_rss_bytes": 25452544,
+          "db_bytes": 610304
+        }
+      },
+      "samples": {
+        "off": [
+          {
+            "audience": null,
+            "commands_us": 0,
+            "create_us": 120123,
+            "db_bytes": 139264,
+            "digest": "72019a6ddb7b4d2d",
+            "enabled": false,
+            "n": 150,
+            "p50_page_ns": null,
+            "p95_page_ns": null,
+            "pages": 0,
+            "peak_rss_bytes": 25100288,
+            "reopen_us": 127978,
+            "rows": 151,
+            "seed": 81150
+          },
+          {
+            "audience": null,
+            "commands_us": 0,
+            "create_us": 341082,
+            "db_bytes": 139264,
+            "digest": "72019a6ddb7b4d2d",
+            "enabled": false,
+            "n": 150,
+            "p50_page_ns": null,
+            "p95_page_ns": null,
+            "pages": 0,
+            "peak_rss_bytes": 25108480,
+            "reopen_us": 156349,
+            "rows": 151,
+            "seed": 81150
+          },
+          {
+            "audience": null,
+            "commands_us": 0,
+            "create_us": 168646,
+            "db_bytes": 139264,
+            "digest": "72019a6ddb7b4d2d",
+            "enabled": false,
+            "n": 150,
+            "p50_page_ns": null,
+            "p95_page_ns": null,
+            "pages": 0,
+            "peak_rss_bytes": 24915968,
+            "reopen_us": 153298,
+            "rows": 151,
+            "seed": 81150
+          }
+        ],
+        "on": [
+          {
+            "audience": {
+              "links": 298,
+              "organization_links": 0,
+              "unique_known": 149,
+              "unique_total": null
+            },
+            "commands_us": 97755,
+            "create_us": 131141,
+            "db_bytes": 610304,
+            "digest": "ba60f40e7d56c2ba",
+            "enabled": true,
+            "n": 150,
+            "p50_page_ns": 29985,
+            "p95_page_ns": 57035,
+            "pages": 30,
+            "peak_rss_bytes": 25378816,
+            "reopen_us": 162593,
+            "rows": 1345,
+            "seed": 81150
+          },
+          {
+            "audience": {
+              "links": 298,
+              "organization_links": 0,
+              "unique_known": 149,
+              "unique_total": null
+            },
+            "commands_us": 72171,
+            "create_us": 128397,
+            "db_bytes": 610304,
+            "digest": "ba60f40e7d56c2ba",
+            "enabled": true,
+            "n": 150,
+            "p50_page_ns": 35643,
+            "p95_page_ns": 165147,
+            "pages": 30,
+            "peak_rss_bytes": 25452544,
+            "reopen_us": 223103,
+            "rows": 1345,
+            "seed": 81150
+          },
+          {
+            "audience": {
+              "links": 298,
+              "organization_links": 0,
+              "unique_known": 149,
+              "unique_total": null
+            },
+            "commands_us": 97328,
+            "create_us": 175248,
+            "db_bytes": 610304,
+            "digest": "ba60f40e7d56c2ba",
+            "enabled": true,
+            "n": 150,
+            "p50_page_ns": 49384,
+            "p95_page_ns": 87771,
+            "pages": 30,
+            "peak_rss_bytes": 25456640,
+            "reopen_us": 205198,
+            "rows": 1345,
+            "seed": 81150
+          }
+        ]
+      }
+    },
+    {
+      "seed": 81000,
+      "n": 1000,
+      "medians": {
+        "off": {
+          "create_us": 141446,
+          "commands_us": 0,
+          "reopen_us": 174719,
+          "peak_rss_bytes": 27136000,
+          "db_bytes": 753664
+        },
+        "on": {
+          "create_us": 176239,
+          "commands_us": 723359,
+          "reopen_us": 344838,
+          "p50_page_ns": 164415,
+          "p95_page_ns": 249233,
+          "peak_rss_bytes": 31858688,
+          "db_bytes": 3960832
+        }
+      },
+      "samples": {
+        "off": [
+          {
+            "audience": null,
+            "commands_us": 0,
+            "create_us": 204902,
+            "db_bytes": 753664,
+            "digest": "2d416a2d79a9ddc9",
+            "enabled": false,
+            "n": 1000,
+            "p50_page_ns": null,
+            "p95_page_ns": null,
+            "pages": 0,
+            "peak_rss_bytes": 27066368,
+            "reopen_us": 186228,
+            "rows": 1001,
+            "seed": 81000
+          },
+          {
+            "audience": null,
+            "commands_us": 0,
+            "create_us": 141446,
+            "db_bytes": 753664,
+            "digest": "2d416a2d79a9ddc9",
+            "enabled": false,
+            "n": 1000,
+            "p50_page_ns": null,
+            "p95_page_ns": null,
+            "pages": 0,
+            "peak_rss_bytes": 27324416,
+            "reopen_us": 158779,
+            "rows": 1001,
+            "seed": 81000
+          },
+          {
+            "audience": null,
+            "commands_us": 0,
+            "create_us": 135562,
+            "db_bytes": 753664,
+            "digest": "2d416a2d79a9ddc9",
+            "enabled": false,
+            "n": 1000,
+            "p50_page_ns": null,
+            "p95_page_ns": null,
+            "pages": 0,
+            "peak_rss_bytes": 27136000,
+            "reopen_us": 174719,
+            "rows": 1001,
+            "seed": 81000
+          }
+        ],
+        "on": [
+          {
+            "audience": {
+              "links": 1998,
+              "organization_links": 0,
+              "unique_known": 999,
+              "unique_total": null
+            },
+            "commands_us": 1239009,
+            "create_us": 176239,
+            "db_bytes": 3960832,
+            "digest": "463ef4d9097275bf",
+            "enabled": true,
+            "n": 1000,
+            "p50_page_ns": 282622,
+            "p95_page_ns": 341370,
+            "pages": 200,
+            "peak_rss_bytes": 31858688,
+            "reopen_us": 448714,
+            "rows": 8995,
+            "seed": 81000
+          },
+          {
+            "audience": {
+              "links": 1998,
+              "organization_links": 0,
+              "unique_known": 999,
+              "unique_total": null
+            },
+            "commands_us": 723359,
+            "create_us": 213040,
+            "db_bytes": 3960832,
+            "digest": "463ef4d9097275bf",
+            "enabled": true,
+            "n": 1000,
+            "p50_page_ns": 164415,
+            "p95_page_ns": 249233,
+            "pages": 200,
+            "peak_rss_bytes": 32174080,
+            "reopen_us": 344838,
+            "rows": 8995,
+            "seed": 81000
+          },
+          {
+            "audience": {
+              "links": 1998,
+              "organization_links": 0,
+              "unique_known": 999,
+              "unique_total": null
+            },
+            "commands_us": 532713,
+            "create_us": 152833,
+            "db_bytes": 3960832,
+            "digest": "463ef4d9097275bf",
+            "enabled": true,
+            "n": 1000,
+            "p50_page_ns": 158487,
+            "p95_page_ns": 187941,
+            "pages": 200,
+            "peak_rss_bytes": 31858688,
+            "reopen_us": 318945,
+            "rows": 8995,
+            "seed": 81000
+          }
+        ]
+      }
+    }
+  ]
+}

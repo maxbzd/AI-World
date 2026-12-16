@@ -23,7 +23,25 @@ pub struct View<'a> {
     viewer: Option<&'a Node>,
 }
 
+impl Sim {
+    /// Request boundary for saved games. A second process may have revoked a
+    /// link since this Sim was opened. Refuse to expose a stale snapshot.
+    pub fn checked_social_view(&self, viewer: Viewer) -> Result<Option<View<'_>>> {
+        let reg = &self.world.social_registry;
+        if reg.session.is_none() {
+            return Ok(None);
+        }
+        ensure!(
+            self.store.social_head(reg.revision, self.world.now)?,
+            "stale world; reopen before reading"
+        );
+        Ok(self.world.social_view(viewer))
+    }
+}
+
 impl World {
+    /// Pure projection of *this snapshot*. External readers should acquire a
+    /// fresh view via Sim::checked_social_view for every request.
     pub fn social_view(&self, viewer: Viewer) -> Option<View<'_>> {
         let registry = &self.social_registry;
         let session = registry.session.as_ref()?;
@@ -93,6 +111,11 @@ impl<'a> View<'a> {
         self.viewer.is_some_and(|v| v.id == n.id)
     }
     fn access(&self, n: &Node, visibility: Visibility) -> bool {
+        // A channel owner is not necessarily inside a particular room.
+        // Until the group authority is connected, never authorize this scope.
+        if visibility == Visibility::Group {
+            return false;
+        }
         if self.mine(n) {
             return true;
         }
