@@ -145,7 +145,7 @@ struct Pending {
     minutes: i64,
 }
 #[derive(Clone, Debug, Default, Serialize)]
-pub(crate) struct Cinema {
+pub struct Cinema {
     titles: BTreeMap<Id, Title>,
     pending: BTreeMap<u32, Pending>,
     // Receipt pointers only. Retry compares the original request in SQLite.

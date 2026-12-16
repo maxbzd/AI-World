@@ -170,6 +170,7 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            crate::cinema::check(&sim.world, seq, t, &ev)?;
             sim.world.apply(t, &ev);
             Ok(())
         })?;
@@ -1203,6 +1204,7 @@ impl Sim {
         for id in ids {
             let r = self.world.residents[&id].clone();
             for w in &r.works {
+                if w.kind == "film" && self.world.cinema.replaces(id, w.id, t) { continue; }
                 let Some(k) = crate::works::kind(&w.kind) else { continue };
                 let mut rng = Rng::keyed(seed, &[id as u64, w.id as u64, t.0 as u64, 0x3081]);
                 match w.published {
