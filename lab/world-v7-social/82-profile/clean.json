@@ -1,0 +1,244 @@
+{
+  "commit": "e4e2bf610061a27aa04736a21dd8ef1b721cd102",
+  "chromium": "156.0.8078.129",
+  "stock": [
+    "156.0.8078.129",
+    "ready 82917 1440 1",
+    "OFF 82917 5069 207ebdf5c660d260",
+    "ready 82931 390 1",
+    "OFF 82931 5079 8d7ac0fc2eced071"
+  ],
+  "runs": [
+    {
+      "case": "Desktop",
+      "seed": 82917,
+      "width": 1440,
+      "state": [
+        "207ebdf5c660d260",
+        129600,
+        5069
+      ],
+      "post": 148,
+      "author": 40,
+      "readers": 1,
+      "following": 2,
+      "scroll_drift": 0,
+      "writes": 0,
+      "desktop_keepalive": 3,
+      "dossier": true
+    },
+    {
+      "case": "V7-fixture",
+      "seed": 82917,
+      "width": 1440,
+      "offset": 80000,
+      "known": [
+        3,
+        4,
+        6
+      ],
+      "links": 7,
+      "unique": 5,
+      "followers": 1000,
+      "requests": 26,
+      "discussion": 3,
+      "denied": 5
+    },
+    {
+      "case": "№81-read-only-snapshots",
+      "seed": 82917,
+      "width": 1440,
+      "public": 101,
+      "locked": 21
+    },
+    {
+      "case": "Desktop",
+      "seed": 82917,
+      "width": 768,
+      "state": [
+        "207ebdf5c660d260",
+        129600,
+        5069
+      ],
+      "post": 148,
+      "author": 40,
+      "readers": 1,
+      "following": 2,
+      "scroll_drift": 0,
+      "writes": 0,
+      "desktop_keepalive": 3,
+      "dossier": true
+    },
+    {
+      "case": "V7-fixture",
+      "seed": 82917,
+      "width": 768,
+      "offset": 80000,
+      "known": [
+        3,
+        4,
+        6
+      ],
+      "links": 7,
+      "unique": 5,
+      "followers": 1000,
+      "requests": 26,
+      "discussion": 3,
+      "denied": 5
+    },
+    {
+      "case": "№81-read-only-snapshots",
+      "seed": 82917,
+      "width": 768,
+      "public": 101,
+      "locked": 21
+    },
+    {
+      "case": "Desktop",
+      "seed": 82917,
+      "width": 390,
+      "state": [
+        "207ebdf5c660d260",
+        129600,
+        5069
+      ],
+      "post": 148,
+      "author": 40,
+      "readers": 1,
+      "following": 2,
+      "scroll_drift": 0,
+      "writes": 0,
+      "desktop_keepalive": 3,
+      "dossier": true
+    },
+    {
+      "case": "V7-fixture",
+      "seed": 82917,
+      "width": 390,
+      "offset": 80000,
+      "known": [
+        3,
+        4,
+        6
+      ],
+      "links": 7,
+      "unique": 5,
+      "followers": 1000,
+      "requests": 26,
+      "discussion": 3,
+      "denied": 5
+    },
+    {
+      "case": "№81-read-only-snapshots",
+      "seed": 82917,
+      "width": 390,
+      "public": 101,
+      "locked": 21
+    },
+    {
+      "case": "Desktop",
+      "seed": 82931,
+      "width": 1440,
+      "state": [
+        "8d7ac0fc2eced071",
+        129600,
+        5079
+      ],
+      "post": 134,
+      "author": 38,
+      "readers": 1,
+      "following": 1,
+      "scroll_drift": 0,
+      "writes": 0,
+      "desktop_keepalive": 3,
+      "dossier": false
+    },
+    {
+      "case": "V7-fixture",
+      "seed": 82931,
+      "width": 1440,
+      "offset": 80000,
+      "known": [
+        3,
+        4,
+        6
+      ],
+      "links": 7,
+      "unique": 5,
+      "followers": 1000,
+      "requests": 26,
+      "discussion": 3,
+      "denied": 5
+    },
+    {
+      "case": "Desktop",
+      "seed": 82931,
+      "width": 768,
+      "state": [
+        "8d7ac0fc2eced071",
+        129600,
+        5079
+      ],
+      "post": 134,
+      "author": 38,
+      "readers": 1,
+      "following": 1,
+      "scroll_drift": 0,
+      "writes": 0,
+      "desktop_keepalive": 3,
+      "dossier": false
+    },
+    {
+      "case": "V7-fixture",
+      "seed": 82931,
+      "width": 768,
+      "offset": 80000,
+      "known": [
+        3,
+        4,
+        6
+      ],
+      "links": 7,
+      "unique": 5,
+      "followers": 1000,
+      "requests": 26,
+      "discussion": 3,
+      "denied": 5
+    },
+    {
+      "case": "Desktop",
+      "seed": 82931,
+      "width": 390,
+      "state": [
+        "8d7ac0fc2eced071",
+        129600,
+        5079
+      ],
+      "post": 134,
+      "author": 38,
+      "readers": 1,
+      "following": 1,
+      "scroll_drift": 0,
+      "writes": 0,
+      "desktop_keepalive": 3,
+      "dossier": false
+    },
+    {
+      "case": "V7-fixture",
+      "seed": 82931,
+      "width": 390,
+      "offset": 80000,
+      "known": [
+        3,
+        4,
+        6
+      ],
+      "links": 7,
+      "unique": 5,
+      "followers": 1000,
+      "requests": 26,
+      "discussion": 3,
+      "denied": 5
+    }
+  ]
+}
