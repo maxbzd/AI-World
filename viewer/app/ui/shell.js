@@ -6,6 +6,7 @@ import { icon } from './icons.js';
 import { openMenu } from './menu.js';
 import { runWorld, setAuto, setSpeed, auto, SPEEDS } from '../core/live.js';
 import { openPalette } from './palette.js';
+import { enabled as browserEnabled } from '../browser/entry.js';
 import { openGod } from './god.js';
 
 export const NAV = [
@@ -22,6 +23,7 @@ export const NAV = [
   { id: 'news', label: 'Новости', icon: 'news', badge: () => newsBadge() },
   { id: 'social', label: 'Соцсеть', icon: 'social' },
   { id: 'chats', label: 'Переписки', icon: 'chats' },
+  ...(browserEnabled ? [{ id:'browser', label:'Браузер', icon:'world' }] : []),
   { id: 'stats', label: 'Статистика', icon: 'stats' },
   { spacer: true },
   { id: 'gamemenu', label: 'Меню игры', icon: 'menu', url: '/menu/', local: true },

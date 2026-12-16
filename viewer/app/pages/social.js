@@ -2,7 +2,8 @@
 import { trailHTML, openSource } from '../ui/social-trail.js';
 import { esc, nf, count, shortDate, dayKey, timeOf, debounce } from '../core/util.js';
 import { R, resident, residentName, bus } from '../core/store.js';
-import { route, setParams } from '../core/router.js';
+import { offer, fromPost } from '../browser/entry.js';
+import { route, go, setParams } from '../core/router.js';
 import { SX, loadHistory, viralityIndex, setWorld } from '../core/social.js';
 import { textMatch } from '../core/translit.js';
 import { avatar } from '../core/dict.js';
@@ -75,6 +76,7 @@ export default function mount(host) {
                 ${p.topic?`<button class="ent" data-topic="${esc(p.topic)}" data-rdkey="post-topic-${p.id}">#${esc(p.topic.replace(/\s+/g,'_'))}</button>`:''}
                 ${vir?'<span class="chip gold">Вирусный</span>':''}
               </div>
+              ${offer(w,p)?`<button class="btn sm" data-browser-post="${p.id}">Открыть в браузере мира</button>`:''}
               ${trailHTML(p, traces.get(p.id), expanded.has(p.id))}</article>`;
           }).join(''):none}
           ${rows.length>shown?'<div class="load-more"><button class="btn" id="sx-more">Показать ещё</button></div>':''}
@@ -93,6 +95,11 @@ export default function mount(host) {
   page.on(host,'input',e=>{if(e.target.id==='sx-q'){q=e.target.value;shown=40;refresh();}});
   page.on(host,'click',e=>{
     const b=e.target.closest('button');if(!b)return;
+    if (b.hasAttribute('data-browser-post')) {
+      const post=SX.posts.get(Number(b.dataset.browserPost));
+      if (post && fromPost(R.world.value,post)) go('browser');
+      return;
+    }
     if (b.id==='sx-more'){shown+=40;render();return;}
     if (b.hasAttribute('data-source')){openSource(b, R.world.value?.now_minutes);return;}
     if (b.id==='sx-confirmed'){confirmedOnly=!confirmedOnly;viralOnly=false;shown=40;render();return;}

@@ -3,6 +3,7 @@
 pub mod adapter;
 mod events_db;
 mod overview;
+mod browser;
 
 use adapter::{Paths, RunError, RunSpec};
 use axum::{
@@ -553,6 +554,7 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .allow_headers([header::CONTENT_TYPE]);
     let mut app = Router::new()
         .route("/api/world", get(api_world))
+        .route("/api/browser", get(browser::catalog).post(browser::resolve).layer(DefaultBodyLimit::max(8192)))
         .route("/api/events", get(api_events))
         .route("/api/run", post(api_run))
         .route("/api/rankings", get(api_rankings))

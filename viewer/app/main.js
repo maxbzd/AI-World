@@ -47,6 +47,7 @@ const loaders = {
   news: () => import('./pages/news.js'),
   social: () => import('./pages/social.js'),
   chats: () => import('./pages/chats.js'),
+  browser: () => import('./browser/page.js'),
   stats: () => import('./pages/stats.js'),
   settings: () => import('./pages/settings.js'),
 };
