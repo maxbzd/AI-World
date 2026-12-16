@@ -100,6 +100,9 @@ def direct(row):
     require(off["reviews"]==0 and off["events"]>0, "empty run or review in OFF")
     require(case["digest"]==row["repeat_digest"] and len(row["workflow_us"])==2, "repeat")
     require(case["purchase"]["direct"]["seq"]<case["published"]<case["answered"]<case["corrected"]<case["withdrawn"], "order")
+    require(case["purchase"]!=case["other"] and
+            case["other"]["direct"]["seq"]<case["published"], "unseparated sales")
+    require(noise["older_edit_unchanged"] is True, "old complaint boosted")
     require(case["before"]["buyers"]==1 and case["before"]["positive"]==0 and case["before"]["wilson_95"][1]>.79,"one complaint")
     require(case["after"]["buyers"]==1 and case["after"]["mean_stars"]==5 and case["item"]["mean_stars"]==3, "correction")
     require((noise["all_messages_positive"],noise["all_messages"],noise["confirmed"]["positive"],noise["confirmed"]["buyers"])==(4,9,4,5), "noise")
@@ -113,6 +116,34 @@ def direct(row):
     a,b=cli["future"]["original"],cli["future"]["edited"]
     require(a["events"]==b["events"]>0 and a["sha256"]==b["sha256"] and a["meetings"]==b["meetings"],"changed future")
     return seed
+
+
+def direct_mutations(one):
+    count = 0
+    for path, bad in [
+        (["off", "sha256"], ""),
+        (["THREAD", "other"], one["THREAD"]["purchase"]),
+        (["THREAD", "corrected"], one["THREAD"]["answered"]),
+        (["THREAD", "item", "mean_stars"], one["THREAD"]["after"]["mean_stars"]),
+        (["NOISE", "confirmed", "buyers"], 9),
+        (["NOISE", "older_edit_unchanged"], False),
+        (["operator", "retry", "event_refs"], [1]),
+        (["operator", "accepted", "amount_minor"], 1),
+        (["operator", "future", "edited", "sha256"], ""),
+        (["operator", "future", "edited", "meetings"], -1),
+    ]:
+        row = copy.deepcopy(one)
+        cursor = row
+        for key in path[:-1]:
+            cursor = cursor[key]
+        cursor[path[-1]] = bad
+        try:
+            direct(row)
+        except ValueError:
+            count += 1
+        else:
+            raise ValueError(("accepted direct mutation", path))
+    return count
 
 
 def mutations(one):
@@ -156,7 +187,8 @@ def main(root):
     for a,b in zip(combined[:16],combined[16:32],strict=True):
         require(a["REVIEW144"]==b["REVIEW144"] and a["CASE145"]["trace"]==b["CASE145"]["trace"],"integration repeat")
     m=mutations(combined[1])
-    require(m==14,"missing mutants")
+    d=direct_mutations(sample[0])
+    require(m==14 and d==10,"missing mutants")
     print(json.dumps(dict(
         paired=len(sample),events=sum(x["off"]["events"] for x in sample),
         buy=sum(x["off"]["buy"] for x in sample),attributed=sum(x["off"]["sold"] for x in sample),
@@ -167,7 +199,7 @@ def main(root):
         original_week_ms=statistics.median(x["operator"]["future"]["original"]["run_ms"] for x in sample),
         reviewed_week_ms=statistics.median(x["operator"]["future"]["edited"]["run_ms"] for x in sample),
         workflow_us=statistics.median(v for x in sample for v in x["workflow_us"]),
-        peak_kib=max(x["peak_kib"] for x in sample),joint=len(combined), rejected_mutants=m), indent=2))
+        peak_kib=max(x["peak_kib"] for x in sample),joint=len(combined), rejected_joint_mutants=m, rejected_direct_mutants=d), indent=2))
 
 
 if __name__=="__main__":

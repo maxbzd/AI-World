@@ -91,7 +91,9 @@ git fetch --no-tags origin refs/pull/99/head refs/pull/111/head refs/pull/89/hea
 незакоммиченные правки), собирает в одноразовой копии, не меняет ни одну
 ветку. Для стыка выполняется также код подготовки из указанных версий
 №143/145. Ниже команды из Bash; не нужны токены моделей. Для чистой
-сборки создаётся отдельный target. Данные остаются в каталоге `$out`.
+сборки создаётся отдельный target. Между несовместимыми сборками
+указана предосторожность: очищать только пакет ядра в этом target.
+Данные остаются в каталоге `$out`.
 
 ```bash
 set -eu
@@ -116,9 +118,12 @@ for name in pilot fresh; do
   python3 -B "$L/trial.py" "$out/base-cli" "$out/build/debug/aiworld" \
     "$out/build/debug/examples/reputation" "$tests" "$name" > "$out/$name.jsonl"
 done
+cargo clean --offline -p aiworld-core
 python3 -B "$L/joint.py" 144001 144002 144003 144004 > "$out/joint.jsonl"
+cargo clean --offline -p aiworld-core
 python3 -B "$L/joint.py" 144001 144002 144003 144004 144801 144802 144803 144804 >> "$out/joint.jsonl"
 python3 -B "$L/audit.py" "$out"
+cargo clean --offline -p aiworld-core
 cargo test --locked --offline -p aiworld-server --lib -- --test-threads=1
 rustfmt --edition 2024 --check core/src/reputation/mod.rs \
   core/examples/reputation.rs core/tests/reputation144.rs "$L/joint.rs" "$L/tests.rs"
