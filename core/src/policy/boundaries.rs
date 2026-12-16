@@ -83,7 +83,14 @@ impl Source for Social<'_> {
             .sim
             .discussion(who, p.post_id, 0, 1)
             .ok()?
-            .map(|thread| thread.counts.likes as u64);
+            .and_then(|thread| {
+                if app == a::HISTORY {
+                    // R6's estimate is not a zero-length list of #83 actors.
+                    thread.post.estimated_likes.map(u64::from)
+                } else {
+                    Some(thread.counts.likes as u64)
+                }
+            });
         Some(Entry {
             target: Target::post(self.world_id, p.app_id, p.post_id),
             created_minute: p.created_minute,

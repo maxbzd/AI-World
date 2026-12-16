@@ -63,10 +63,10 @@ def joint(args, folder, seed, stock):
             assert (now, len(rows)) == (result["now"], result["after_day"])
             assert now == result["start"] + 1440
             assert result["target_ref"]["world_id"] == result["world_id"]
-            assert result["cache_after_hide"] == 2
+            assert result["cache_after_hide"] == 2 and result["refreshed"] == 0
             assert (result["local_room_hits"], result["global_room_hits"]) == (1, 0)
             for key, kind in [("publish_seq", "social_v7"), ("hide_seq", "boundary_v7"),
-                              ("editor_seq", "social_v7"), ("revoke_seq", "social_v7"),
+                              ("edit_seq","social_v7"), ("editor_seq", "social_v7"), ("revoke_seq", "social_v7"),
                               ("forward_seq", "boundary_v7"), ("room_revoke_seq", "boundary_v7")]:
                 row = rows[result[key]-1]
                 assert row[2] == kind and row[1] == result["start"], (key, row[:3])

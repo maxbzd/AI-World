@@ -412,6 +412,15 @@ fn main() {
         .filter(|hit| !hit.preview.is_empty() && hit.count.is_some())
         .count();
     assert_eq!(stale_cards, 2);
+    let refreshed = cached
+        .iter()
+        .filter(|hit| {
+            Policy::new(Some(&g.source()), g.viewer(13))
+                .refresh_hit(&hit.target)
+                .is_some()
+        })
+        .count();
+    assert_eq!(refreshed, 0);
     for item in &cached {
         assert!(!g.visible(13, &item.target));
     }
@@ -435,6 +444,34 @@ fn main() {
     assert!(
         g.can(delegated, Action::Publish, &channel) && !g.can(delegated, Action::Edit, &channel)
     );
+    let edit = || A::EditAccount {
+        details: a::Details {
+            handle: "local_1".into(),
+            display_name: "Редакция игры".into(),
+            bio: "Игровая группа".into(),
+            visibility: V::Public,
+            disclose_owner: false,
+        },
+    };
+    g.write(
+        2,
+        g.request(Some(61), a::Target::Account, channel.id, edit()),
+        false,
+    );
+    g.write(
+        1,
+        g.request(Some(61), a::Target::Account, channel.id, edit()),
+        true,
+    );
+    let edit_seq = g.rev();
+    let changed = g
+        .sim
+        .checked_social_view(g.host(61))
+        .unwrap()
+        .unwrap()
+        .account(channel.id)
+        .unwrap();
+    assert_eq!(changed.display_name, "Редакция игры");
     let private = g.publish(61, 1, V::Followers, "Заметка канала");
     assert!(!g.can(delegated, Action::Open, &private));
     let via_editor = g.publish(61, 2, V::Public, "Кружок канала");
@@ -522,6 +559,10 @@ fn main() {
         .len();
     assert_eq!(local, 1);
     let src = g.source();
+    let global = Policy::new(Some(&src), g.viewer(72))
+        .search(std::slice::from_ref(&room), "Кружок")
+        .len();
+    assert_eq!(global, 0);
     let read = Policy::new(Some(&src), g.viewer(72)).open(&room).unwrap();
     assert_eq!(read.card.count, Some(1));
     assert!(!read.card.preview.is_empty());
@@ -545,11 +586,14 @@ fn main() {
     assert!(!g.visible(72, &room) && !g.visible(64, &second_link));
     assert!(!g.can(delegated, Action::Publish, &channel));
     if let Some(key) = legacy {
-        assert!(
-            Policy::new(Some(&g.source()), Viewer::Observer)
-                .open(&key)
-                .is_some()
-        );
+        let observer = g.source();
+        let archive = Policy::new(Some(&observer), Viewer::Observer);
+        assert!(archive.open(&key).is_some());
+        for post in g.sim.world.posts.iter().filter(|p| p.at <= g.sim.world.now) {
+            let restored = archive.open(&g.post(a::HISTORY, post.id)).unwrap();
+            assert_eq!(restored.card.count, Some(post.likes.into()));
+            assert_eq!(restored.text, post.text);
+        }
         let fallback = Archive {
             sim: &g.sim,
             world_id: &world,
@@ -589,7 +633,7 @@ fn main() {
         json!({"seed":seed,"world_id":world,"old":old,"start":start.0,"before":before,
         "publish_seq":publish_seq,"target_ref":public,"hide_seq":hide_seq,"editor_seq":editor_seq,
         "revoke_seq":revoke_seq,"forward_seq":forward_seq,"room_revoke_seq":room_revoke_seq,
-        "cache_after_hide":stale_cards,"local_room_hits":local,"global_room_hits":0,"after":seq,
+        "cache_after_hide":stale_cards,"refreshed":refreshed,"edit_seq":edit_seq,"local_room_hits":local,"global_room_hits":global,"after":seq,
         "reads_us":lookup_us,"after_day":g.rev(),"now":g.sim.world.now.0,"digest":format!("{:016x}",g.sim.world.digest())})
     );
 }
