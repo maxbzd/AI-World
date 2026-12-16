@@ -107,7 +107,8 @@ def test(s, browser, seed, width):
     rows = cards(p)
     assert rows and all(row[2] == {r["id"]: r["name"] for r in a0["residents"]}[row[1]] for row in rows)
     author = rows[0][1]
-    assert rows[0][2] != next(r["name"] for r in b0["residents"] if r["id"] == author)
+    name_b = next(r["name"] for r in b0["residents"] if r["id"] == author)
+    assert rows[0][2] != name_b
     assert dossier(p) == rows[0][2]
     p.locator('[data-tab="observe"]').click()
     watch = p.locator('[data-act="watch"]').first.element_handle()
@@ -175,7 +176,19 @@ def test(s, browser, seed, width):
         p.evaluate("history.back()")
     assert not p.evaluate("__aiw.route.r || __aiw.route.c || __aiw.route.params.a")
     assert not p.locator(".drawer.open").count()
+    # Same numeric ID: neither a matching old cache version nor the stale reply
+    # is allowed to fill B's waiting drawer.
+    new_profile = hold(p, "**/api/resident/*")
+    p.evaluate("n=>__aiw.openResident(n)", author)
+    wait_held(p, new_profile)
+    assert not p.locator(".rh-main h2").count()
     release(late_profile)
+    p.wait_for_timeout(150)
+    assert not p.locator(".rh-main h2").count()
+    release(new_profile)
+    assert p.inner_text(".rh-main h2") == name_b
+    p.keyboard.press("Escape")
+    p.wait_for_selector(".drawer.open", state="detached")
     for held in late_history:
         release([held])
     q.wait_for_timeout(550)
@@ -201,6 +214,10 @@ def test(s, browser, seed, width):
     p.wait_for_function("d=>__aiw.R.world.value.digest===d && !__aiw.state.run.active", arg=a1["digest"])
     p.wait_for_timeout(750)
     after_day = cards(p)
+    current = s.page(browser, width)
+    feed(current, s, a)
+    assert after_day == cards(current)
+    current.close()
     release(late_world)
     assert p.evaluate("async()=>await window.oldLoad===null")
     p.evaluate("""old=>{
