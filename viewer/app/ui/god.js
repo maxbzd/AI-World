@@ -7,13 +7,17 @@ import { auto, setAuto } from '../core/live.js';
 import { cityName } from '../core/dict.js';
 import { icon } from './icons.js';
 import { toast } from './toast.js';
+import { openHistory } from './god-history.js';
 
 if (!document.getElementById('aiw-god-workbench')) {
   const css = document.createElement('link');
   css.id = 'aiw-god-workbench';
   css.rel = 'stylesheet';
   css.href = new URL('god-workbench.css',import.meta.url).href;
-  document.head.append(css);
+  const history = css.cloneNode();
+  history.id = 'aiw-god-history';
+  history.href = new URL('god-history.css',import.meta.url).href;
+  document.head.append(css,history);
 }
 
 let G, back, box, review, triggerFocus, ticket = 0;
@@ -62,6 +66,8 @@ function status() {
   else if (G.stale) s='Мир изменился. Перечитайте данные, затем сверьте черновик.';
   else if (G.invalid.size) s='Заполните или отмените неверные поля: '+[...G.invalid].map(k=>byKey(k)?.label).join(', ');
   else if (!s && G.snapshot) s=G.draft.size?'Изменений: '+G.draft.size:'Выберите свойство. Сохранится только разница.';
+  const history=$('[data-gact=history]',box);
+  if(history)history.disabled=G.pending || G.loading || G.stale || active();
   msg.textContent=s || 'Выберите жителя или группу';
   msg.dataset.tone = G.invalid.size || G.stale || G.error ? 'error' : 'normal';
   $('[data-gact=retry]',box).hidden=!(G.error || G.stale) || G.pending || G.loading;
@@ -82,7 +88,7 @@ function field(f) {
   const prompt=mixed?'У всех по-разному':f.kind==='action'?'Новое действие':value==null?'Нет значения':'Пусто';
   let control;
   if (f.kind==='read') {
-    control=`<output>${line(f,value,mixed)}</output>${f.cause?`<button class="btn sm" data-jump="${esc(f.cause)}">Что влияет ↗</button>`:''}`;
+    control=`<output id="gf-${key}" tabindex="-1">${line(f,value,mixed)}</output>${f.cause?`<button class="btn sm" data-jump="${esc(f.cause)}">Что влияет ↗</button>`:''}`;
   } else if (f.kind==='select'||f.kind==='bool'){
     let opts = f.kind==='bool' ? [[true,'Да'],[false,'Нет']] : (f.choices||[]);
     if (f.key==='district') {
@@ -113,7 +119,8 @@ function sections(){
   const snap=G.snapshot, opts=[...new Set(snap.fields.map(f=>f.section))];
   if(!opts.includes(G.section)) G.section=opts[0];
   const title=snap.names.length===1?`${esc(snap.names[0])} · №${snap.targets[0]}`:'Группа · '+snap.names.length;
-  $('#gf-content',box).innerHTML=`<h3 id="gw-actions-title">${title}</h3>
+  $('#gf-content',box).innerHTML=`<div class="gh-heading"><h3 id="gw-actions-title">${title}</h3>
+    <button class="btn sm" data-gact="history">История правок ↗</button></div>
     <p class="gf-meta">${esc(snap.date)} · ${snap.names.length>1?'Разные значения не изменятся без ввода. Личные связи и активы доступны по одному.':'Состояние действующего мира'}</p>
     <label class="gw-search">${icon('search')}<input id="gf-find" class="input" aria-label="Поиск свойств" placeholder="Найти свойство…" value="${esc(G.query)}"></label>
     <div class="gw-domains" role="group" aria-label="Разделы">${opts.map(s=>`<button data-section="${esc(s)}">${esc(s)}</button>`).join('')}</div>
@@ -145,6 +152,7 @@ async function snapshot(keep=false){
     G.draft.clear(); G.invalid.clear(); G.query=''; G.info='';
     $('#gd-note',box).value='';
   }
+  back.querySelector('.gh-dialog')?.close();
   G.snapshot=null;
   $('#gf-content',box).textContent=ids.length?'Загрузка…':'Выберите жителя слева. Откроются его текущие данные.';
   $('.gw-plan',box).replaceChildren();
@@ -295,6 +303,9 @@ function click(e){
     document.getElementById('gf-'+d.undo)?.focus();
   }else if(d.jump)jump(d.jump);
   else switch(d.gact){
+    case 'history':
+      if(G.snapshot && !G.stale && !active())openHistory(back, G.snapshot, jump, display, ()=>{G.stale=true;status();});
+      break;
     case 'close':closeGod();break;
     case 'apply':preview();break;
     case 'retry':reload();break;
@@ -372,7 +383,7 @@ export async function openGod(o={}){
   });
   const changed=()=>{
     if(current!==G || G.pending)return;
-    if(active() || R.world.error){G.stale=true;closeReview();}
+    if(active() || R.world.error){G.stale=true;back.querySelector('.gh-dialog')?.close();closeReview();}
     if(!active() && G.stale && !G.loading && !G.draft.size && !R.world.error) {reload();return;}
     status();
   };
