@@ -27,6 +27,7 @@ def panel(data):
             if t["arm"] == "G":
                 calls.append(t["motive"]["call"])
         for c in t["choices"]:
+            require(("call" in c) == (c["gate"] and t["arm"][0] in "GUK"), "gate drift")
             if "call" in c:
                 calls.append(c["call"])
                 require(c["gate"] and t["arm"][0] in "GUK", "call outside gate")
@@ -97,7 +98,7 @@ def cards(trials, calls):
     if motives:
         stats["motive"] = dict(cost([calls[t["motive"]["call"]] for t in motives]),
                                correct=sum(t["motive"]["prediction"] == t["target"] for t in motives),
-                               labels=dict(Counter(t["motive"]["prediction"] for t in motives)))
+                               labels=dict(Counter(t["motive"]["prediction"] or "unparsed" for t in motives)))
     return stats
 
 

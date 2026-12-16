@@ -166,7 +166,7 @@ def main():
         p.error("live mode requires --server and --model, optionally --record")
     if a.out.exists() or (a.record and (a.record.exists() or a.record.resolve() == a.out.resolve())):
         p.error("supply distinct new output paths")
-    if any(os.environ.get(k) for k in ("AIWORLD_EVENINGS", "AIWORLD_IDENTITY")):
+    if any(os.environ.get(k) for k in ("AIWORLD_EVENINGS", "AIWORLD_IDENTITY", "AIWORLD_INVENTIONS")):
         p.error("run with default game settings")
     meta = dict(format=FORMAT, split=a.split, model=None if a.rules else MODEL,
                 source="control" if a.rules else "live" if a.model else "replay")

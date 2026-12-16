@@ -130,6 +130,33 @@ class Ledger(unittest.TestCase):
     def setUp(self):
         self.choice = moves.decision("K", view(cash=1), 0, False, stub("work"))
 
+    def test_clamped_stats_are_not_a_world_gain(self):
+        v = view(energy=100, mood=100)
+        c = moves.decision("U", v, 0, True, stub("sleep"))
+        a = dict(ok=True, minutes=120, primitive=dict(kind="spend_time", activity="sleep"),
+                 effects=[[1, dict(type="stat", stat="energy", d=16)],
+                          [1, dict(type="stat", stat="mood", d=1)]], note="sleep")
+        item = ledger.settle(c, [a], "Мой выбор: sleep", "lab49-C")
+        self.assertTrue(item["executed"])
+        self.assertFalse(item["changed"])
+
+    def test_weekly_rhythm_not_awarded_to_model(self):
+        c = moves.decision("K", view(mood=29, energy=100), 0, False, stub("rest"))
+        rhythm = row(6, 1, "effects", cause="Ритм недели", effects=[
+            [1, dict(type="stat", stat="mood", d=71)]])
+        rest = dict(ok=True, minutes=60, primitive=dict(kind="spend_time", activity="relax"),
+                    effects=[[1, dict(type="stat", stat="mood", d=1.5)]], note="rest")
+        item, = ledger.weekly([rhythm, reflection(intents=["Мой выбор: rest"]),
+                               receipt(intent="Мой выбор: rest", actions=[rest])], [c])
+        self.assertFalse(item["benefit"] or item["changed"])
+
+    def test_stock_leisure_sleep_is_sleep(self):
+        c = moves.decision("A", view(), 0, False, None)
+        nap = dict(ok=True, minutes=90, effects=[], note="nap",
+                   primitive=dict(kind="leisure", activity="sleep"))
+        item = ledger.settle(c, [nap], "nap", "mock-v1")
+        self.assertEqual(item["first"], "sleep")
+
     def test_credited_receipt(self):
         result, = ledger.weekly([reflection(), receipt()], [self.choice])
         self.assertEqual((result["reflect"], result["event"], result["benefit"]), (7, 8, ["income"]))
@@ -210,6 +237,16 @@ class Tape(unittest.TestCase):
         base = dict(wall_s=1, choices=[dict(decision_s=0.4)], journal="a", state="b")
         self.assertEqual(bench.stable(base), bench.stable(base | dict(wall_s=2)))
         self.assertNotEqual(bench.stable(base), bench.stable(base | dict(journal="c")))
+
+    def test_incomplete_classification_does_not_break_export(self):
+        calls = [dict(seconds=0.1, input=1, output=1, complete=False)] * 2
+        trials = [dict(arm="G", name=str(i), target="learning",
+                       motive=dict(call=i, prediction=prediction), accepts=["study"],
+                       choices=[dict(by="stock", accepted=False, options=[], legal=[],
+                                     label="rest", passed=False)])
+                  for i, prediction in enumerate([None, "learning"])]
+        result = score.cards(trials, calls)
+        self.assertIn("unparsed", bench.encode(result))
 
     def test_missing_world_stops(self):
         data = dict(meta=dict(split="weeks", source="control"), trials=[], calls=[],

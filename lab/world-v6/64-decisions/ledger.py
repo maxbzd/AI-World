@@ -1,6 +1,7 @@
 """Read-only after the trial. Credit only the first explicit wish and its receipt."""
 
 import json
+from struct import pack, unpack
 from datetime import date, timedelta
 
 from reproduce import LAB49  # establish the pinned #49 import path
@@ -19,10 +20,27 @@ def visible(scene, view):
         require(view[k] == val, f"{scene.name}: fixture drift in {k}: {view[k]} != {val}")
 
 
-def deltas(actions, actor):
+def stats(base, effects, actor):
+    # Replay only tracked stat movements with the same f32 and [0,100] cap.
+    def f32(value):
+        return unpack("f", pack("f", value))[0]
+
+    result = {key: f32(base[key]) for key in ("energy", "fitness", "mood", "skill")}
+    for who, d in effects:
+        if who == actor and d["type"] == "stat" and d["stat"] in result:
+            name = d["stat"]
+            result[name] = min(100, max(0, f32(result[name] + f32(d["d"]))))
+    return result
+
+
+def deltas(actions, actor, base=None):
     mine = [d for a in actions for who, d in a["effects"] if who == actor]
     out = {s: sum(d["d"] for d in mine if d["type"] == "stat" and d["stat"] == s)
            for s in ("fitness", "mood", "energy", "skill")}
+    if base is not None:
+        before = stats(base, (), actor)
+        after = stats(before, (item for a in actions for item in a["effects"]), actor)
+        out = {key: after[key] - before[key] for key in before}
     out.update(
         money=sum(d["amount"] for d in mine if d["type"] == "cash"),
         job=any(d["type"] in ("set_job", "employ") and d["wage_minor"] > 0 for d in mine),
@@ -46,7 +64,7 @@ def benefit(view, delta):
     return needs
 
 
-def settle(choice, actions, intent, source):
+def settle(choice, actions, intent, source, rhythm=()):
     v, code = choice["view"], choice["code"]
     require(source == choice["expected_source"], "decision source mismatch")
     if code in ("decline", "defer"):
@@ -58,7 +76,8 @@ def settle(choice, actions, intent, source):
         if code == "message":
             to = actions[0]["primitive"]["to"]
             require(v["contact"] and to > 0 and to != v["id"], "unavailable receiver")
-    d = deltas(actions, v["id"])
+    before = stats(v, rhythm, v["id"])
+    d = deltas(actions, v["id"], before)
     minutes = sum(a["minutes"] for a in actions)
     ok = bool(actions) and all(a["ok"] for a in actions) and minutes > 0
     if ok and code == "work":
@@ -66,9 +85,11 @@ def settle(choice, actions, intent, source):
     if ok and code == "message":
         require(d["messages"] == [to], "message not delivered to chosen contact")
     useful = benefit(v, d) if ok else []
+    first = kind(actions[0]) if actions and actions[0]["ok"] else None
+    if first == "leisure" and actions[0]["primitive"].get("activity") == "sleep":
+        first = "sleep"
     return dict(source=source, attempt=intent is not None, executed=ok,
-                changed=ok and any(a["effects"] for a in actions), benefit=useful,
-                first=kind(actions[0]) if actions and actions[0]["ok"] else None,
+                changed=ok and any(d.values()), benefit=useful, first=first,
                 minutes=minutes, delta=d, notes=[a["note"] for a in actions])
 
 
@@ -82,6 +103,10 @@ def card(scene, rows, out, choice):
     else:
         require(not out["actions"] and out["before"] == out["after"], "unbilled change")
     row = settle(choice, out["actions"], out["intent"], out["source"])
+    if choice["code"] != "stock":
+        for s in ("energy", "fitness", "mood", "skill"):
+            require(abs(out["after"][s] - out["before"][s] - row["delta"][s]) < 0.0001,
+                    "receipt diverged from " + s)
     result = evidence(scene, out, choice["code"])
     require(not result["unknown"], "reference outside the scene")
     # #49 evidence also checks cash, minutes, ability to act, fitness and recovery.
@@ -125,7 +150,12 @@ def weekly(rows, choices):
                     ("action_resolved", actor, minute, "action_resolved", actor, intent),
                     "wrong receipt")
             actions = a["actions"]
-        row = settle(c, actions, intent, e["source"])
+        rhythm = ()
+        if i and tuple(rows[i - 1][1:4]) == (minute, "effects", actor):
+            previous = json.loads(rows[i - 1][-1])
+            if previous.get("cause") == "Ритм недели":
+                rhythm = previous["effects"]
+        row = settle(c, actions, intent, e["source"], rhythm)
         result.append(dict(c, **row, reflect=seq, event=event, week=minute // 10080))
     require(not requests, "missing reflection")
     return result
