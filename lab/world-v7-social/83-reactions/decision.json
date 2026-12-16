@@ -1,0 +1,83 @@
+{
+  "seed": 83001,
+  "sha256": "fc86e5879b929f3ceb866c47dc7ecd491b4529ba23c60f51b703d133e5bdd874",
+  "projection": [
+    {
+      "seq": 42,
+      "at_minute": 0,
+      "event": "social_v7",
+      "kind": "create_account",
+      "actor_account_id": null,
+      "target_id": 25
+    },
+    {
+      "seq": 52,
+      "at_minute": 0,
+      "event": "social_v7",
+      "kind": "follow",
+      "actor_account_id": 25,
+      "target_id": 21
+    },
+    {
+      "seq": 56,
+      "at_minute": 0,
+      "event": "social_v7",
+      "kind": "publish",
+      "actor_account_id": 21,
+      "target_id": 3
+    },
+    {
+      "seq": 73,
+      "at_minute": 697,
+      "event": "reflected",
+      "resident": 5
+    },
+    {
+      "seq": 74,
+      "at_minute": 697,
+      "event": "action_resolved",
+      "resident": 5,
+      "intent": "ask my boss for a raise",
+      "minutes": 60
+    },
+    {
+      "seq": 75,
+      "at_minute": 757,
+      "event": "action_resolved",
+      "resident": 5,
+      "intent": "rest and sleep",
+      "minutes": 480
+    },
+    {
+      "seq": 76,
+      "at_minute": 1237,
+      "event": "action_resolved",
+      "resident": 5,
+      "intent": "Обсудить публикацию",
+      "minutes": 15,
+      "ok": true,
+      "primitive": {
+        "kind": "spend_time",
+        "activity": "socialize",
+        "minutes": 15
+      },
+      "app_id": 2,
+      "actor_account_id": 25,
+      "kind": "like",
+      "post_id": 3,
+      "effect_types": [
+        "stat",
+        "stat",
+        "life"
+      ]
+    },
+    {
+      "seq": 77,
+      "at_minute": 1252,
+      "event": "action_resolved",
+      "resident": 5,
+      "intent": "Полистать ленту",
+      "minutes": 45
+    }
+  ]
+}
