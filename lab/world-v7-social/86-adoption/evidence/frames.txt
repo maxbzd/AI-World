@@ -1,0 +1,11 @@
+81 control: 7/5, revoked, 7 services, no synthetic installation
+Chromium 156.0.8078.129
+store-1440 3653fbb1bd456f4e9d82012c8d108774b7edbdc694796e152a56a5af67d7bf53
+plan-1440 a1045b40e8d8a6e37aa41448a225d69c1a030cda277a840930b2b032b9a548ad
+1440 px OK
+768 px OK
+store-390 c3ee399e73b416dd64da3bf3b278c08605294761ab47ed4e164911f5707bd31b
+details-390 4d2ae994802ea517781deba2d83bbfaf52b8ade6da57c9518ad877d0c36e4b43
+390 px OK
+320 px OK
+No network, no exceptions, read-only projection, hostile label rendered as text.

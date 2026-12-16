@@ -1,0 +1,127 @@
+diff --git a/core/Cargo.toml b/core/Cargo.toml
+index 9f18825..a56d220 100644
+--- a/core/Cargo.toml
++++ b/core/Cargo.toml
+@@ -21,2 +21,6 @@ path = "src/main.rs"
+ name = "social80"
+ path = "../lab/world-v6/80-social/run.rs"
++
++[[example]]
++name = "store86"
++path = "../lab/world-v7-social/86-adoption/run.rs"
+diff --git a/core/src/events.rs b/core/src/events.rs
+index 9d84db5..9903029 100644
+--- a/core/src/events.rs
++++ b/core/src/events.rs
+@@ -16,4 +16,5 @@ fn home_country() -> String {
+ #[serde(tag = "type", rename_all = "snake_case")]
+ pub enum Event {
++    AppMarket { entry: Box<crate::adoption::Entry> },
+     WorldCreated {
+         seed: u64,
+@@ -138,4 +139,5 @@ impl Event {
+     pub fn kind(&self) -> &'static str {
+         match self {
++            Event::AppMarket { .. } => "app_market",
+             Event::WorldCreated { .. } => "world_created",
+             Event::Born { .. } => "born",
+@@ -193,5 +195,5 @@ impl Event {
+             | Event::Bequest { to: id, .. } => Some(*id),
+             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } | Event::GroupMonthly { .. } => None,
+-            Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
++            Event::AppMarket { .. } | Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
+         }
+     }
+diff --git a/core/src/lib.rs b/core/src/lib.rs
+index 00759d0..bd60d24 100644
+--- a/core/src/lib.rs
++++ b/core/src/lib.rs
+@@ -4,4 +4,5 @@
+ //! decide what residents want; they never produce the numbers the world runs on.
+
++pub mod adoption;
+ pub mod agenda;
+ pub mod assets;
+diff --git a/core/src/replay.rs b/core/src/replay.rs
+index ece5dc4..b45e76f 100644
+--- a/core/src/replay.rs
++++ b/core/src/replay.rs
+@@ -77,4 +77,5 @@ impl SavedReplay {
+             _ => {}
+         }
++        crate::adoption::check(world, at, ev)?;
+         world.apply(at, ev);
+         self.seen = seq;
+diff --git a/core/src/sim.rs b/core/src/sim.rs
+index cf11d93..0375e39 100644
+--- a/core/src/sim.rs
++++ b/core/src/sim.rs
+@@ -171,4 +171,5 @@ impl Sim {
+                 social::reading::check(&sim.world, *id, t, actions)?;
+             }
++            crate::adoption::check(&sim.world, t, &ev)?;
+             sim.world.apply(t, &ev);
+             Ok(())
+@@ -1204,4 +1205,5 @@ impl Sim {
+             let r = self.world.residents[&id].clone();
+             for w in &r.works {
++                if self.world.market.managed(id, w.id) { continue; }
+                 let Some(k) = crate::works::kind(&w.kind) else { continue };
+                 let mut rng = Rng::keyed(seed, &[id as u64, w.id as u64, t.0 as u64, 0x3081]);
+diff --git a/core/src/store.rs b/core/src/store.rs
+index 8768a11..da47e1d 100644
+--- a/core/src/store.rs
++++ b/core/src/store.rs
+@@ -114,4 +114,18 @@ impl Store {
+     }
+
++    // Single SQLite statement: an independently advanced world must be reopened.
++    pub(crate) fn append_market(&self, t: SimTime, ev: &Event, expected: i64) -> Result<i64> {
++        if self.in_tx.get() { bail!("market requires a committed boundary"); }
++        let changed = self.conn.execute(
++            "INSERT INTO events (t, kind, subject, payload)
++             SELECT ?1, ?2, NULL, ?3
++             WHERE (SELECT seq FROM sqlite_sequence WHERE name='events') = ?4
++             AND (SELECT value FROM meta WHERE key='now') = ?5",
++            params![t.0, ev.kind(), serde_json::to_string(ev)?, expected, t.0.to_string()],
++        )?;
++        if changed != 1 { bail!("stale market writer; reopen world"); }
++        Ok(self.conn.last_insert_rowid())
++    }
++
+     /// Only used inside the initial roster transaction. Never rewrite a played save.
+     pub(crate) fn replace_draft(&self, t: SimTime, roster: &[Event]) -> Result<()> {
+diff --git a/core/src/world.rs b/core/src/world.rs
+index 6b607e6..6fc1883 100644
+--- a/core/src/world.rs
++++ b/core/src/world.rs
+@@ -379,4 +379,6 @@ pub struct PostRec {
+ #[derive(Clone, Debug, Default)]
+ pub struct World {
++    pub market: crate::adoption::Market,
++    pub market_seq: i64,
+     pub pilots: crate::business::pilot::Ledger,
+     pub paths: BTreeMap<ResidentId, crate::life::Path>,
+@@ -994,5 +996,8 @@ impl World {
+
+     pub fn apply(&mut self, t: SimTime, ev: &Event) {
++        self.market_seq += 1;
+         match ev {
++            Event::AppMarket { entry } => { let _ = crate::adoption::apply(self, t, entry); }
++            Event::WorkMonthly { id, work, .. } if self.market.managed(*id, *work) => {}
+             Event::WorldCreated { seed, start, home_city, .. } => {
+                 self.home_city_name = home_city.clone();
+diff --git a/server/src/events_db.rs b/server/src/events_db.rs
+index 3c5f915..01b608d 100644
+--- a/server/src/events_db.rs
++++ b/server/src/events_db.rs
+@@ -34,4 +34,9 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
+         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
+         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
++        // Private receipts do not enter player-facing streams. Advance the cursor anyway.
++        if kind == "app_market" || payload.get("type").and_then(Value::as_str) == Some("app_market") {
++            last = seq;
++            continue;
++        }
+         public_effects(&mut payload);
+         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));

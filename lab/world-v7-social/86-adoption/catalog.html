@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Приложения · AI World</title>
+<style>
+:root{color-scheme:dark;--ink:#f5f2e9;--soft:#adafae;--sea:#80e7c1;--line:#354047;--warm:#f3c482}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 65% -5%,#20323644,transparent 55%),#10161c;color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{width:min(1144px,94vw);margin:auto;padding:26px 0 54px}
+header,.row,nav,.item,.headline{display:flex;align-items:center;gap:12px}
+header,.row,.headline{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:18px;flex-wrap:wrap}
+.logo,.tag{letter-spacing:.16em;font-size:12px;font-weight:750;text-transform:uppercase}
+.logo{color:var(--warm);display:flex;align-items:center;gap:11px}.logo svg{width:31px;height:31px}
+small,.muted,.sub,.note,time{color:var(--soft)}.sub{font-size:13px}.note{font-size:13px;margin:12px 0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.04em;line-height:1.1;font-weight:640}
+h2{font-size:28px;line-height:1.16;letter-spacing:-.025em;overflow-wrap:anywhere}
+h3{font-size:16px;margin-bottom:6px}.headline{padding:28px 0 19px}
+.tag{color:var(--sea);font-size:11px}.headline p{margin-top:8px}
+input,button{font:inherit;color:inherit;background:#1a2229;border:1px solid var(--line);border-radius:12px;padding:10px 15px}
+input{width:100%}input::placeholder{color:#acb6bb}button{cursor:pointer}
+button:hover{border-color:#88a89b}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+label{display:block}.search{width:min(100%,305px)}
+nav{margin-bottom:18px;flex-wrap:wrap;gap:7px}
+nav button{border-radius:30px;padding:7px 13px;font-size:14px}
+nav button[aria-pressed=true],.primary{background:var(--sea);color:#09241d;border-color:transparent;font-weight:680}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.27fr);gap:24px;align-items:start}
+#list{display:grid;gap:7px}.item{padding:13px 14px;text-align:left;border:1px solid transparent;background:#192128;min-width:0;width:100%}
+.item[aria-current=true]{background:#203331;border-color:#579e86}
+.item>span:nth-child(2){flex:1;min-width:0}.item strong{display:block;font-size:16px;overflow-wrap:anywhere}
+.item .end{font-size:12px;text-align:right;flex-shrink:0}
+.mark{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:#29353f;color:#c1cbd1;font-size:18px;font-weight:650}
+.mark.budget{background:#364450;color:#a3d5fa}.mark.fast{background:#504132;color:var(--warm)}
+.mark svg{width:68%;height:68%;stroke:currentColor;stroke-width:1.8;fill:none}
+#detail{position:sticky;top:12px;min-width:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#1a2229}
+#detail>div,details{padding:20px 23px;border-top:1px solid var(--line)}
+#detail .hero{border:0;background:linear-gradient(110deg,#25373a,#1c2932);padding:23px}
+.hero .mark{width:61px;height:61px;border-radius:18px}.hero .row{justify-content:flex-start;align-items:center}
+.hero p{margin-top:14px;overflow-wrap:anywhere}.ok{color:var(--sea)}.caution{color:var(--warm)}
+#detail .hero small{display:block;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.stats strong{font-size:26px;font-weight:620;display:block}.stats span{display:block;color:var(--soft);font-size:13px}
+.right{color:var(--sea);font-weight:650}.sub{overflow-wrap:anywhere}
+#detail .row{flex-wrap:wrap}.history{margin-top:11px;display:grid;gap:6px;overflow-wrap:anywhere}
+#detail a{color:var(--sea)}.mobile{display:none}.empty{padding:23px;color:var(--soft)}
+details{padding-top:16px}summary{cursor:pointer;color:var(--sea);font-weight:650}details label{margin:13px 0 5px}
+output{display:block;margin:8px 0;font-variant-numeric:tabular-nums}
+footer{margin-top:26px;padding-top:12px;border-top:1px solid var(--line);color:var(--soft);font-size:13px}
+@media(max-width:770px){
+ main{width:min(94vw,570px);padding-top:16px}.columns{display:block}.headline{align-items:flex-start;flex-direction:column;padding:21px 0 12px}
+ .search{width:100%}nav button{padding:6px 10px;font-size:13px}.item{padding:11px;gap:9px}
+ #detail{position:static;margin-top:15px;scroll-margin-top:10px}#detail>div,#detail .hero,details{padding:16px}.mobile{display:inline-block;font-size:14px;margin-bottom:12px}
+ h2{font-size:24px}.stats strong{font-size:22px}.stats span{font-size:12px}
+ main:not(.mobile-detail) #detail{display:none} main.mobile-detail #list,main.mobile-detail nav,main.mobile-detail .headline {display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="18" cy="18" r="13"/><ellipse cx="18" cy="18" rx="18" ry="6" transform="rotate(-32 18 18)"/><circle cx="28" cy="8" r="2" fill="currentColor"/></svg>AI World</div>
+<div class="sub">Игровой мир · Киев · <time id="date"></time></div>
+</header>
+<div class="headline">
+<div><h1>Приложения</h1><p class="muted">Продукты жителей и стартовые площадки</p></div>
+<label class="search"><input type="search" id="search" placeholder="Название, Twitter, Shorts…" aria-label="Поиск приложений"></label>
+</div>
+<nav aria-label="Фильтр приложений" id="tabs"></nav>
+<section class="columns"><div id="list" aria-live="polite"></div><article id="detail" tabindex="-1" aria-label="Карточка приложения"></article></section>
+<footer>Режим наблюдения. Игровые условия и цены, без связи с настоящими сервисами. Витрина современная, а не историческая. Просмотр не меняет мир, деньги и счётчики.</footer>
+</main>
+<script id="data" type="application/json">__MARKET86__</script>
+<script>
+"use strict";
+(()=>{
+const $=id=>document.getElementById(id);
+const node=(tag,text,cls)=>{
+ const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;
+};
+const cards=JSON.parse($("data").textContent);
+const date=m=>new Date(Date.UTC(2019,0,1)+m*60000).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+const money=n=>(n/100).toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₴";
+const price=p=>p.model==="free"?"Бесплатно":p.model==="subscription"?money(p.amount_minor)+" за 30 дней":money(p.amount_minor)+" за расчёт, комиссия "+(p.rate_bps/100)+"% внутри цены";
+const state={live:"Работает",prototype:"Витрина",paused:"На паузе",closed:"Закрыто"};
+const owner=(k,id)=>k==="business"?"Фирма №"+id:k==="resident"?"Житель №"+id:"Система";
+const top=c=>c.releases.at(-1);
+const builtin=c=>c.owner_kind==="system";
+const filter={
+ "Все":()=>true, "Новинки":c=>top(c)&&c.as_of_minute-c.releases[0].at_minute<43200,
+ "Растут":c=>c.status==="live"&&c.active_7d>c.previous_7d,
+ "В Киеве":c=>c.city==="kyiv", "Закрытые":c=>c.status==="closed",
+};
+const match=(c,q)=>[c.name,c.service_key,c.service_key==="youtube"?"YouTube Shorts":""].some(x=>x.toLowerCase().includes(q));
+const status=c=>node("span",state[c.status],c.status==="live"?"ok":"caution");
+function mark(c){
+ const n=node("span",builtin(c)?c.name[0]:"","mark");n.setAttribute("aria-hidden","true");
+ if(!builtin(c)){
+ const fast=top(c).horizon_days<=7;
+ n.classList.add(fast?"fast":"budget");
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("viewBox","0 0 32 32");
+ const path=document.createElementNS(svg.namespaceURI,"path");
+ path.setAttribute("d",fast?"M3 7H29V25H3Z M3 7L16 18L29 7 M3 25L12 15 M29 25L20 15":"M4 6H28V26H4Z M4 12H28 M10 3V9 M22 3V9 M9 19H23");
+ svg.append(path);n.append(svg);
+ }
+ return n;
+}
+const main=document.querySelector("main");
+let active="Все",selected=null,previous=null;
+const mobile=()=>matchMedia("(max-width:770px)").matches;
+function back(){
+ main.classList.remove("mobile-detail");
+ if(previous?.isConnected)previous.focus();else $("search").focus();
+}
+function show(c){
+ const el=$("detail");el.replaceChildren();
+ const hero=node("div",undefined,"hero");
+ const backButton=node("button","← В каталог","mobile");backButton.onclick=back;hero.append(backButton);
+ const heading=node("div",undefined,"row"),name=node("div");
+ name.append(node("h2",c.name),status(c),node("span",builtin(c)?" · площадка":" · версия "+c.version,"sub"));
+ heading.append(mark(c),name);hero.append(heading);
+ if(builtin(c)){
+ hero.append(node("p",c.service_key==="youtube"?"YouTube и Shorts используют один канал и одну установку.":c.service_key==="x"?"X и Twitter обозначают один сервис.":c.service_key==="threads"?"Профиль и аудитория не переносятся из Instagram.":"Стартовая площадка игрового мира."));
+ hero.append(node("small","Только запись каталога. В этой сборке нет данных активности и перехода в действующую сеть."));
+ el.append(hero);return;
+ }
+ const ed=top(c);
+ hero.append(node("p","Планировщик расходов · "+(c.city==="kyiv"?"Киев":c.city)));
+ hero.append(node("small","Автор: житель №"+c.founder+" · Владелец: "+owner(c.owner_kind,c.owner_id)));
+ el.append(hero);
+ const terms=node("div");terms.append(node("h3",price(ed.price)+" · "+ed.minutes+" мин"));
+ terms.append(node("p","Регистрация обязательна. Установка 2 мин, регистрация 3 мин. "+(ed.price.model==="subscription"?"Отмена останавливает продление и сохраняет оплаченный доступ.":""),"sub"));
+ if(c.status!=="live")terms.append(node("p","Новый доступ недоступен.","caution"));
+ el.append(terms);
+ const metrics=node("div"), grid=node("div",undefined,"stats");
+ const values=[[c.active_7d,"Активны за 7 дней"],[c.active_30d,"За 30 дней"],[c.churn_30d,"Отток за 30 дней"],[c.installed,"Установлено"],[c.registered,"Регистрации"],[c.removed_30d,"Удалили за 30 дней"]];
+ for(const [v,key] of values){const box=node("div");box.append(node("strong",v??"—"),node("span",key));grid.append(box);}
+ metrics.append(grid,node("p","Возврат через 7 / 30 дней: "+(c.returned_7d??"—")+" / "+(c.returned_30d??"—")+". Отток: пользовались в прошлые 30 дней, но не в последние 30.","note"));
+ metrics.append(node("p","Только жители мира. Оценок: "+(c.reviews??"—")+(c.stars_tenths==null?"":" · "+(c.stars_tenths/10).toFixed(1)+" из 5"),"sub"));
+ el.append(metrics);
+ const team=node("div");team.append(node("h3","Команда и выпуски"),node("p",c.team.map(t=>owner(t.owner_kind,t.owner_id)+" · "+(t.bps/100)+"%").join("  /  "),"sub"));
+ for(const r of c.releases.slice().reverse()){
+ const h=node("div",undefined,"history");
+ h.append(node("span","v"+r.version+" · "+date(r.at_minute)+" · "+price(r.price),"sub"),node("p",r.note));team.append(h);
+ }
+ el.append(team);
+ if(c.status==="live" && c.capabilities.includes("budget")){
+  const box=node("details");box.append(node("summary","Открыть планировщик · пробный расчёт"));
+  const input=node("input");input.type="text";input.inputMode="decimal";input.value="1400";input.id="amount";
+  const label=node("label","Пример остатка, ₴");label.htmlFor="amount";
+  const out=node("output");out.htmlFor="amount";
+  input.oninput=()=>{
+    const value=input.value.trim();
+    if(!/^\d{1,9}([,.]\d{1,2})?$/.test(value)){out.textContent="Введите сумму до 9 цифр и не более 2 знаков после запятой.";return;}
+    const total=Math.round(100*Number(value.replace(",","."))),reserve=Math.floor(total*ed.reserve_pct/100);
+    out.textContent="Запас "+ed.reserve_pct+"%: "+money(reserve)+". На день: "+money(Math.floor((total-reserve)/ed.horizon_days))+" · "+ed.horizon_days+" дн.";
+  };
+  input.oninput();box.append(label,input,out,node("p","Без регистрации и списаний. Чужие кошельки не используются.","sub"));el.append(box);
+ }
+}
+function draw(){
+ const q=$("search").value.trim().toLowerCase();
+ const rows=cards.filter(c=>filter[active](c)&&match(c,q)).sort((a,b)=>Number(builtin(a))-Number(builtin(b))||a.app_id-b.app_id);
+ $("list").replaceChildren();$("detail").replaceChildren();$("detail").hidden=!rows.length;
+ if(!rows.length){$("list").append(node("p","Здесь пока нет приложений. Попробуйте другой фильтр или запрос.","empty"));return;}
+ if(!rows.some(c=>c.app_id===selected))selected=rows[0].app_id;
+ for(const c of rows){
+ const b=node("button",undefined,"item");b.dataset.app=c.app_id;b.setAttribute("aria-current",String(c.app_id===selected));
+ const mid=node("span");mid.append(node("strong",c.name),node("span",builtin(c)?"Стартовая площадка":price(top(c).price),"sub"));
+ const end=node("span",undefined,"end");end.append(status(c));
+ if(!builtin(c))end.append(node("div",c.active_7d+" за 7 дн.","sub"));
+ b.append(mark(c),mid,end);$("list").append(b);
+ b.onclick=()=>{
+ selected=c.app_id;previous=b;
+ for(const r of $("list").children)r.setAttribute("aria-current",String(r===b));
+ show(c);
+ if(mobile()){main.classList.add("mobile-detail");$("detail").focus();window.scrollTo(0,0);}
+ };
+ if(c.app_id===selected)show(c);
+ }
+}
+for(const name of Object.keys(filter)){
+ const b=node("button",name);b.setAttribute("aria-pressed",String(active===name));
+ b.onclick=()=>{active=name;for(const n of $("tabs").children)n.setAttribute("aria-pressed",String(n===b));draw();};
+ $("tabs").append(b);
+}
+$("search").oninput=draw;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&main.classList.contains("mobile-detail"))back();});
+if(cards.length)$("date").textContent=date(cards[0].as_of_minute);
+draw();
+})();
+</script>
+</body>
+</html>
