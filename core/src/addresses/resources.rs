@@ -1,22 +1,27 @@
-//! #92/#102 are separate branches. Without an authoritative projection,
-//! no client-supplied site/page can become public. See the #92 joint test.
+//! A build-time capability, not an unchecked grant in client JSON. Without
+//! an authoritative registry only native R6 posts can be linked. The joint
+//! assembly installs #92 here for both command processing and replay.
 use super::*;
 
-pub(super) fn reserved(_world: &World, _host: &str) -> bool {
-    false
+pub(super) struct Catalog {
+    pub reserved: fn(&World, &str) -> bool,
+    pub published: fn(&World, &ObjectRef, Option<u32>, SimTime) -> bool,
+    pub permanent: fn(&World, &str, &str) -> Option<(Hop, ObjectRef)>,
 }
 
+pub(super) const CATALOG: Option<Catalog> = None;
+
+pub(super) fn reserved(w: &World, host: &str) -> bool {
+    CATALOG.is_some_and(|db| (db.reserved)(w, host))
+}
 pub(super) fn published(
-    _world: &World,
-    _target: &ObjectRef,
-    _controller: Option<u32>,
-    _at: SimTime,
+    w: &World,
+    target: &ObjectRef,
+    controller: Option<u32>,
+    at: SimTime,
 ) -> bool {
-    false
+    CATALOG.is_some_and(|db| (db.published)(w, target, controller, at))
 }
-
-/// No permanent registrar is present on this base. Only the adapter for
-/// #92 can supply a verified permanent root and its site version.
-pub(super) fn permanent(_world: &World, _scope: &str, _host: &str) -> Option<(Hop, ObjectRef)> {
-    None
+pub(super) fn permanent(w: &World, scope: &str, host: &str) -> Option<(Hop, ObjectRef)> {
+    (CATALOG?.permanent)(w, scope, host)
 }

@@ -212,8 +212,8 @@ fn cycles_and_hop_limit() -> Result<()> {
     assert_eq!(link(&s, S, &to)?.hops.len(), 8);
     apply(&mut s, S, a, "club.sim/8", redirect(&to), TooDeep)?;
     // Extending the tail later must not turn the reader into an unbounded walk.
-    apply(&mut s, S, a, H, redirect("club.sim/end"), Applied)?;
-    assert_eq!(lookup(&s, S, &to)?, Resolution::TooDeep);
+    apply(&mut s, S, a, H, redirect("club.sim/end"), TooDeep)?;
+    assert_eq!(link(&s, S, &to)?.hops.len(), 8);
     Ok(())
 }
 
@@ -375,5 +375,27 @@ fn a_fork_cannot_consume_an_original_offer() -> Result<()> {
     )?;
     assert!(lookup(&fork, "fork", H).is_err());
     assert_eq!(before, fork.world.digest());
+    Ok(())
+}
+
+#[test]
+fn editing_a_tail_must_not_break_another_domain() -> Result<()> {
+    let (_tmp, mut s, a, _) = setup()?;
+    apply(&mut s, S, a, H, register(2), Applied)?;
+    apply(&mut s, S, a, "map.sim", register(1), Applied)?;
+    apply(&mut s, S, a, H, bind(S, 1), Applied)?;
+    apply(&mut s, S, a, "club.sim/day", bind(S, 1), Applied)?;
+    let mut to = H.to_owned();
+    for i in 1..=7 {
+        let name = format!("map.sim/n{i}");
+        apply(&mut s, S, a, &name, redirect(&to), Applied)?;
+        to = name;
+    }
+    let old = link(&s, S, &to)?;
+    apply(&mut s, S, a, H, redirect("club.sim/day"), TooDeep)?;
+    assert_eq!(link(&s, S, &to)?, old);
+    s.run_until(s.world.now.plus_days(1))?;
+    apply(&mut s, S, a, H, redirect("club.sim/day"), Applied)?;
+    assert_eq!(link(&s, S, H)?.hops.len(), 2);
     Ok(())
 }

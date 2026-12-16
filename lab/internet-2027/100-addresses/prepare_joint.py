@@ -67,13 +67,14 @@ def prepare(out):
          "if w.addresses.occupied(&name, at) || registry.names.contains_key(&name) || domains.len() >= 32 {")
     core("registry/mod", "mod journal;", "pub(crate) mod bridge;")
     shutil.copyfile(out / LAB / "bridge.rs", out / "core/src/registry/bridge.rs")
-    (out / "core/src/addresses/resources.rs").write_text(
-        "pub(super) use crate::registry::bridge::{permanent, published, reserved};\n", encoding="utf-8")
+    edit("core/src/addresses/resources.rs", "pub(super) const CATALOG: Option<Catalog> = None;",
+         """use crate::registry::bridge::{permanent,published,reserved};
+pub(super) const CATALOG: Option<Catalog> = Some(Catalog{permanent,published,reserved});""")
     edit("server/src/events_db.rs", "        let (kind, subject) = if kind == \"address\"",
-         """        let (kind, subject) = if kind == "registry" || payload.get("type").and_then(Value::as_str) == Some("registry") {
+         '''        let (kind, subject) = if kind == "registry" || payload.get("type").and_then(Value::as_str) == Some("registry") {
             payload = json!({"type":"registry"});
             ("registry".to_owned(), None)
-        } else if kind == "address\"""")
+        } else if kind == "address"''')
     (out / "core/examples/joint100.rs").write_text(
         '#[path="../../lab/internet-2027/100-addresses/run.rs"] mod path100;\n'
         'fn main()->anyhow::Result<()>{ path100::joint::run() }\n',encoding="utf-8")

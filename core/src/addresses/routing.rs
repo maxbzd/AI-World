@@ -121,10 +121,11 @@ impl Book {
         dest: &Address,
         at: SimTime,
     ) -> Result<(), Reason> {
-        let mut seen = BTreeSet::from([Address {
+        let origin = Address {
             host: host.into(),
             route: route.into(),
-        }]);
+        };
+        let mut seen = BTreeSet::from([origin.clone()]);
         let mut next = dest;
         let mut required = None;
         loop {
@@ -145,10 +146,48 @@ impl Book {
                     next = address;
                     required = Some(*tenure);
                 }
-                Ok(_) | Err(Resolution::NoPage) => return Ok(()),
+                Ok(_) | Err(Resolution::NoPage) => break,
                 Err(_) => return Err(Reason::Unavailable),
             }
         }
+        // Appending one short edge at the tail may break a previously valid
+        // eight-hop bookmark from another domain. Check all active ancestors
+        // before committing. Do not let expired or superseded edges veto edits.
+        let mut incoming: BTreeMap<&Address, Vec<Address>> = BTreeMap::new();
+        let owner = self.leases[host].owner;
+        for (name, lease) in &self.leases {
+            if lease.owner != owner || at >= lease.expires {
+                continue;
+            }
+            for (path, binding) in &lease.routes {
+                let Target::Redirect { address, tenure } = &binding.target else {
+                    continue;
+                };
+                if name == host && path == route {
+                    continue;
+                }
+                if self
+                    .leases
+                    .get(&address.host)
+                    .is_some_and(|dest| at < dest.expires && *tenure == dest.tenure)
+                {
+                    incoming.entry(address).or_default().push(Address {
+                        host: name.clone(),
+                        route: path.clone(),
+                    });
+                }
+            }
+        }
+        let mut pending = vec![(origin, seen.len())];
+        while let Some((key, depth)) = pending.pop() {
+            if let Some(parents) = incoming.remove(&key) {
+                if depth >= MAX_HOPS {
+                    return Err(Reason::TooDeep);
+                }
+                pending.extend(parents.into_iter().map(|p| (p, depth + 1)));
+            }
+        }
+        Ok(())
     }
 }
 
