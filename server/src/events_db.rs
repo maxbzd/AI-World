@@ -33,6 +33,13 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        // Preserve paging for both REST and WebSocket consumers. A corrupted
+        // SQL discriminator must not expose the private body (or vice versa).
+        if kind == "community" || payload["type"] == "community" {
+            out.push(json!({"seq":seq,"kind":"private","subject":null,"payload":{"type":"private"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -65,6 +72,28 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn private_community_rows_do_not_leak_through_raw_pages() {
+        let file = std::env::temp_dir().join(format!("club-raw-{}-{}.db", std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let c = Connection::open(&file).unwrap();
+        c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT);").unwrap();
+        for (kind, tag) in [("community","community"), ("community","unknown"), ("unknown","community")] {
+            c.execute("INSERT INTO events(t,kind,subject,payload) VALUES(321,?1,44,?2)",
+                params![kind,json!({"type":tag,"record":{"text":"CLOSED-118","actor":14}}).to_string()]).unwrap();
+        }
+        drop(c);
+        let (rows,last) = events_after(&file,0,2).unwrap();
+        assert_eq!(last,2);
+        let (next,last) = events_after(&file,last,2).unwrap();
+        assert_eq!(last,3);
+        assert_eq!(rows.len()+next.len(),3);
+        for (index,row) in rows.into_iter().chain(next).enumerate() {
+            assert_eq!(row,json!({"seq":index+1,"kind":"private","subject":null,"payload":{"type":"private"}}));
+        }
+        std::fs::remove_file(file).unwrap();
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {
