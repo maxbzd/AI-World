@@ -425,3 +425,22 @@ fn slot_rejects_night_and_pending_meeting() {
     });
     c.deny(3, play());
 }
+
+#[test]
+fn monthly_estimate_cannot_reappear_after_switch_to_receipts() {
+    let mut c = Case::new();
+    c.apply(1, release());
+    c.apply(3, buy());
+    c.advance(35 * 1440);
+    c.restart();
+    assert_eq!(c.sim.world.residents[&1].works[0].income_minor, 12345);
+    let e = Event::WorkMonthly {
+        id: 1,
+        work: 1,
+        income_minor: 10,
+        finished_quality: None,
+    };
+    c.sim.store.append(c.sim.world.now, &e).unwrap();
+    assert!(Sim::open_saved(&c.db(), pack(), brain()).is_err());
+    assert!(Sim::open(&c.db(), pack(), brain()).is_err());
+}

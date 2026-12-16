@@ -55,7 +55,7 @@ impl SavedReplay {
                 && (at <= self.now || matches!(ev, Event::ActionResolved { .. })),
             "Дата мира отстаёт от журнала в записи №{seq}"
         );
-        if let Event::GameV1 { record } = ev { record.check(world, seq, at)?; }
+        crate::games::check_event(world, seq, at, ev)?;
         match ev {
             Event::WorldCreated {
                 residents, start, ..

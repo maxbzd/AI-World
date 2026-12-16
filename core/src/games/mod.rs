@@ -521,3 +521,30 @@ impl Record {
         }
     }
 }
+
+/// A managed title must never acquire a second estimated monthly payment,
+/// including through a corrupted old simulation/replay mix.
+pub(crate) fn check_event(
+    w: &World,
+    seq: i64,
+    t: SimTime,
+    event: &crate::events::Event,
+) -> anyhow::Result<()> {
+    use crate::events::Event;
+    match event {
+        Event::GameV1 { record } => record.check(w, seq, t)?,
+        Event::WorkMonthly {
+            id,
+            work,
+            income_minor,
+            ..
+        } if *income_minor != 0 => {
+            anyhow::ensure!(
+                !w.games.managed(*id, *work),
+                "games: duplicate work income at {seq}"
+            );
+        }
+        _ => {}
+    }
+    Ok(())
+}
