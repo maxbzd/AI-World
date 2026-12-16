@@ -151,6 +151,8 @@ pub struct Confirmed {
     pub at_minute: i64,
     pub app_id: Id,
     pub principal: u32,
+    /// Computed at acceptance, never sent to the person issuing the mention.
+    alert: bool,
     pub request: Request,
 }
 
@@ -503,7 +505,13 @@ impl State {
                 }
             }
         }
+        let alert = if let Mention { account_id } = r.command {
+            self.open(g, Some(account_id), &link).is_some()
+        } else {
+            false
+        };
         Ok(Confirmed {
+            alert,
             event_id: g.revision() + 1,
             at_minute: g.now(),
             app_id: app,
@@ -623,8 +631,10 @@ impl State {
             }
             Mention { account_id: a } => {
                 self.mentions.insert((who, post, *a));
-                self.inbox
-                    .add(*a, NoticeKind::Mention, target, who, seq, e.at_minute);
+                if e.alert {
+                    self.inbox
+                        .add(*a, NoticeKind::Mention, target, who, seq, e.at_minute);
+                }
             }
             Hide {} => {
                 self.hidden.insert((who, post));
@@ -642,6 +652,27 @@ impl State {
             Notifications { enabled } => self.inbox.enable(who, *enabled),
             Snooze { until_minute } => self.inbox.act(who, target, Some(*until_minute)),
             Dismiss {} => self.inbox.act(who, target, None),
+        }
+    }
+}
+
+impl State {
+    pub fn group_author(&self, p: PostId) -> Option<Id> {
+        self.messages.get(&p).map(|m| m.post.account_id)
+    }
+    /// Applying #81 block revokes owner/member grants and outstanding direct
+    /// invitations. Unblocking is not implicit readmission.
+    pub fn block(&mut self, a: Id, b: Id) {
+        for group in self.groups.values_mut() {
+            if group.owner == a {
+                group.remove(b);
+            } else if group.owner == b {
+                group.remove(a);
+            } else {
+                group
+                    .invites
+                    .retain(|to, (by, _)| !((*to == a && *by == b) || (*to == b && *by == a)));
+            }
         }
     }
 }

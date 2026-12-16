@@ -125,6 +125,9 @@ impl Index {
     }
 }
 impl State {
+    pub fn listening(&self, who: Id) -> bool {
+        self.inbox.enabled(who)
+    }
     pub fn notify(&mut self, p: Pulse) {
         if !matches!(p.kind, NoticeKind::Invite | NoticeKind::Mention) {
             self.inbox.add(

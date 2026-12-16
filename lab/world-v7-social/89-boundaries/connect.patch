@@ -1,0 +1,264 @@
+diff --git a/core/src/events.rs b/core/src/events.rs
+index f447844..4503ac7 100644
+--- a/core/src/events.rs
++++ b/core/src/events.rs
+@@ -17,4 +17,5 @@ fn home_country() -> String {
+ pub enum Event {
+     /// Private account state. The public event feed must not expose the envelope.
++    BoundaryV7 { record: Box<crate::social::boundaries::Confirmed> },
+     ReactionV7 { record: Box<crate::social::reactions::Confirmed> },
+     SocialV7 { record: Box<crate::social::accounts::Confirmed> },
+@@ -141,4 +142,5 @@ impl Event {
+     pub fn kind(&self) -> &'static str {
+         match self {
++            Event::BoundaryV7 { .. } => "boundary_v7",
+             Event::ReactionV7 { .. } => "reaction_v7",
+             Event::SocialV7 { .. } => "social_v7",
+@@ -198,5 +200,5 @@ impl Event {
+             | Event::Bequest { to: id, .. } => Some(*id),
+             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } | Event::GroupMonthly { .. } => None,
+-            Event::ReactionV7 { .. } | Event::SocialV7 { .. } => None,
++            Event::BoundaryV7 { .. } | Event::ReactionV7 { .. } | Event::SocialV7 { .. } => None,
+             Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
+         }
+diff --git a/core/src/replay.rs b/core/src/replay.rs
+index f2c5cb0..4bd7557 100644
+--- a/core/src/replay.rs
++++ b/core/src/replay.rs
+@@ -79,4 +79,5 @@ impl SavedReplay {
+         }
+         crate::social::accounts::discussion83::check(world,seq,at,ev)?;
++        crate::social::accounts::discussion83::policies89::check(world,seq,at,ev)?;
+         world.apply(at, ev);
+         self.seen = seq;
+diff --git a/core/src/sim.rs b/core/src/sim.rs
+index 10266e0..0ebc1ec 100644
+--- a/core/src/sim.rs
++++ b/core/src/sim.rs
+@@ -80,4 +80,5 @@ pub struct Sim {
+     pub stats: RunStats,
+     pub reactions83: bool,
++    pub boundaries89: bool,
+     pub reading: social::reading::Reading,
+     /// Commit granularity of `run_until`, in simulated days. `None` commits once a month. A smaller
+@@ -109,5 +110,5 @@ impl Sim {
+     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
+         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
+-        Sim { reactions83: false, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
++        Sim { boundaries89: false, reactions83: false, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+     }
+
+@@ -176,4 +177,5 @@ impl Sim {
+             }
+             social::accounts::discussion83::check(&sim.world,seq,t,&ev)?;
++            social::accounts::discussion83::policies89::check(&sim.world,seq,t,&ev)?;
+             sim.world.apply(t, &ev);
+             Ok(())
+diff --git a/core/src/social.rs b/core/src/social.rs
+index 3f360c4..d5cf61f 100644
+--- a/core/src/social.rs
++++ b/core/src/social.rs
+@@ -5,4 +5,5 @@
+
+ pub mod accounts;
++pub mod boundaries;
+ pub mod reactions;
+ pub mod reading;
+diff --git a/core/src/social/accounts/mod.rs b/core/src/social/accounts/mod.rs
+index 4dfd983..cb2aae7 100644
+--- a/core/src/social/accounts/mod.rs
++++ b/core/src/social/accounts/mod.rs
+@@ -103,4 +103,5 @@ pub struct Registry {
+     receipts: BTreeMap<String, Id>,
+     discussion: crate::social::reactions::Index,
++    boundaries: crate::social::boundaries::State,
+     originals: BTreeMap<PostId,Id>,
+     fingerprint: Option<Id>,
+@@ -388,4 +389,5 @@ impl Registry {
+                 self.unlink(actor, target);
+                 self.unlink(target, actor);
++                self.boundaries.block(actor,target);
+                 self.get_mut(actor).blocked.insert(target);
+             }
+diff --git a/core/src/social/accounts/read.rs b/core/src/social/accounts/read.rs
+index 17e4b0f..6012771 100644
+--- a/core/src/social/accounts/read.rs
++++ b/core/src/social/accounts/read.rs
+@@ -136,5 +136,6 @@ impl<'a> View<'a> {
+     }
+     fn visible_post(&self, n: &Node, p: &Material) -> bool {
+-        p.created_minute <= self.w.now.0
++        self.registry.boundaries.permitted(self.viewer.map(|v|v.id),p.post_id)
++            && p.created_minute <= self.w.now.0
+             && p.expires_minute.is_none_or(|end| self.w.now.0 < end)
+             && self.can_read(p.app_id, n.id, p.visibility)
+diff --git a/core/src/social/reactions/bridge.rs b/core/src/social/reactions/bridge.rs
+index 2208a9c..0ccf6d7 100644
+--- a/core/src/social/reactions/bridge.rs
++++ b/core/src/social/reactions/bridge.rs
+@@ -8,8 +8,11 @@ use crate::{
+ };
+ use rx::Gate;
++#[path = "../boundaries/bridge.rs"]
++pub(crate) mod policies89;
+
+ struct Permissions<'a> {
+     w: &'a World,
+     session: &'a archive::Session,
++    at89: i64,
+ }
+ impl<'a> Permissions<'a> {
+@@ -30,4 +33,7 @@ impl<'a> Permissions<'a> {
+ }
+ impl Gate for Permissions<'_> {
++    fn permitted(&self, who:Option<Id>, post:PostId)->bool {
++        self.w.social_registry.boundaries.permitted(who, post)
++    }
+     fn controls(&self, id: u32, account: Id) -> bool {
+         self.w
+@@ -66,4 +72,6 @@ impl Gate for Permissions<'_> {
+     fn original(&self, who: Option<Id>, id: PostId) -> Option<rx::Material> {
+         let v = self.view(who)?;
++        if !self.permitted(who, id) { return None; }
++        if let Some(p) = policies89::room(self.w, self.session, who, id, self.at89) { return Some(p); }
+         // Read-only #81 archive, including posts evicted from R6's 400-post cache.
+         let author = v.registry.originals.get(&id).copied().or_else(|| {
+@@ -166,5 +174,5 @@ impl Sim {
+             now: now.0,
+         };
+-        let rec = match reg.discussion.prepare(&Permissions { w, session }, ctx, &r) {
++        let rec = match reg.discussion.prepare(&Permissions { w, session, at89: now.0 }, ctx, &r) {
+             Ok(e) => e,
+             Err(e) => return deny(e),
+@@ -194,4 +202,5 @@ impl Sim {
+             w: view.w,
+             session: view.session,
++            at89: view.w.now.0,
+         };
+         Ok(view.registry.discussion.thread(
+@@ -218,4 +227,5 @@ impl Sim {
+             w: view.w,
+             session: view.session,
++            at89: view.w.now.0,
+         };
+         Ok(view.registry.discussion.page(
+@@ -239,4 +249,5 @@ impl Sim {
+             w: view.w,
+             session: view.session,
++            at89: view.w.now.0,
+         };
+         Ok(view
+@@ -271,5 +282,5 @@ fn choose(
+         return None;
+     }
+-    let gate = Permissions { w, session };
++    let gate = Permissions { w, session, at89: t.0 };
+     for a in reg
+         .nodes
+@@ -425,4 +436,5 @@ pub(crate) fn check<'a>(
+             w,
+             session: &session,
++            at89: t.0,
+         },
+         ctx,
+@@ -445,4 +457,5 @@ pub(crate) fn apply(w: &mut World, t: SimTime, ev: &Event) -> bool {
+         Ok(Some(e)) => e,
+     };
++    let pulse = policies89::delivery(w, e);
+     let reg = &mut w.social_registry;
+     if let Some(id) = e.new_post_id {
+@@ -455,4 +468,6 @@ pub(crate) fn apply(w: &mut World, t: SimTime, ev: &Event) -> bool {
+         fnv1a(&serde_json::to_vec(e).expect("reaction")),
+     ));
++    if let Some(old) = e.remove_id { reg.boundaries.retract(old); }
++    if let Some(p) = pulse { reg.boundaries.notify(p); }
+     reg.discussion.fold(e);
+     true
+diff --git a/core/src/social/reactions/mod.rs b/core/src/social/reactions/mod.rs
+index 31d45a8..6246855 100644
+--- a/core/src/social/reactions/mod.rs
++++ b/core/src/social/reactions/mod.rs
+@@ -119,4 +119,5 @@ pub struct Material {
+ /// Only the host may supply these methods, not a browser or a model.
+ pub trait Gate {
++    fn permitted(&self, _who:Option<Id>, _post:PostId)->bool { true }
+     fn controls(&self, resident: u32, account: Id) -> bool;
+     /// Private links must not change hands on transfer of a company.
+@@ -179,4 +180,8 @@ pub struct Index {
+ }
+ impl Index {
++    pub(crate) fn notifier(&self, post: PostId, parent: Option<Id>) -> Option<Id> {
++        let seq = parent.or_else(|| self.publications.get(&post).copied())?;
++        self.live.get(&seq).map(|v|v.actor)
++    }
+     /// On retry the adapter loads exactly this row from the existing journal
+     /// and compares principal + entire request before returning its receipt.
+diff --git a/core/src/social/reactions/view.rs b/core/src/social/reactions/view.rs
+index 2752a31..08a582b 100644
+--- a/core/src/social/reactions/view.rs
++++ b/core/src/social/reactions/view.rs
+@@ -79,4 +79,5 @@ impl Index {
+         let mut via = Vec::new();
+         for depth in 0..=MAX_ORIGINS {
++            if !g.permitted(who, cur) { return None; }
+             if let Some(eid) = self.publications.get(&cur) {
+                 let v = self.live.get(eid)?;
+diff --git a/core/src/store.rs b/core/src/store.rs
+index 336f30f..425031c 100644
+--- a/core/src/store.rs
++++ b/core/src/store.rs
+@@ -139,5 +139,5 @@ impl Store {
+     pub(crate) fn social_event(&self, seq: u64) -> Result<Event> {
+         let raw: String = self.conn.query_row(
+-            "SELECT payload FROM events WHERE seq=?1 AND kind IN ('social_v7','reaction_v7')", [i64::try_from(seq)?], |r| r.get(0),
++            "SELECT payload FROM events WHERE seq=?1 AND kind IN ('social_v7','reaction_v7','boundary_v7')", [i64::try_from(seq)?], |r| r.get(0),
+         )?;
+         Ok(serde_json::from_str(&raw)?)
+diff --git a/core/src/world.rs b/core/src/world.rs
+index 6aa4fc0..0334a38 100644
+--- a/core/src/world.rs
++++ b/core/src/world.rs
+@@ -1001,7 +1001,8 @@ impl World {
+         }
+         if !crate::social::accounts::discussion83::apply(self,t,ev) { return; }
++        if !crate::social::accounts::discussion83::policies89::apply(self,t,ev) { return; }
+         self.social_registry.advance();
+         match ev {
+-            Event::ReactionV7 { .. } | Event::SocialV7 { .. } => {}
++            Event::BoundaryV7 { .. } | Event::ReactionV7 { .. } | Event::SocialV7 { .. } => {}
+             Event::WorldCreated { seed, start, home_city, .. } => {
+                 self.home_city_name = home_city.clone();
+diff --git a/server/src/events_db.rs b/server/src/events_db.rs
+index 4700584..497861c 100644
+--- a/server/src/events_db.rs
++++ b/server/src/events_db.rs
+@@ -36,5 +36,5 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
+         // Keep the cursor moving, but not even a pseudonym, link or request ID
+         // from a private journal record may escape via the raw public feed.
+-        let subject = if matches!(kind.as_str(), "social_v7"|"reaction_v7") || matches!(payload["type"].as_str(), Some("social_v7"|"reaction_v7")) {
++        let subject = if matches!(kind.as_str(), "social_v7"|"reaction_v7"|"boundary_v7") || matches!(payload["type"].as_str(), Some("social_v7"|"reaction_v7"|"boundary_v7")) {
+             payload = json!({"type":"social_v7"});
+             None
+@@ -109,2 +109,22 @@ fn social83_public_feed_omits_private_and_game_receipts() {
+     assert!(!json!(rows).to_string().contains("private-key"));
+ }
++
++
++#[cfg(test)]
++#[test]
++fn social89_envelopes_are_never_viewer_payloads() {
++    let dir = tempfile::tempdir().unwrap();
++    let db = dir.path().join("fixture89.sqlite");
++    let c = Connection::open(&db).unwrap();
++    c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY, t INTEGER, kind TEXT, subject INTEGER, payload TEXT)").unwrap();
++    for (kind, tag) in [("boundary_v7","boundary_v7"), ("boundary_v7","other"), ("other","boundary_v7")] {
++        let raw = json!({"type":tag,"record":{"text":"CLOSED-89","principal":7,"alert":true}});
++        c.execute("INSERT INTO events(t,kind,subject,payload) VALUES(1,?1,7,?2)", params![kind,raw.to_string()]).unwrap();
++    }
++    let (rows, last) = events_after(&db, 0, 10).unwrap();
++    assert_eq!((rows.len(),last), (3,3));
++    for row in rows {
++        assert!(row["subject"].is_null());
++        assert_eq!(row["payload"], json!({"type":"social_v7"}));
++    }
++}
