@@ -556,6 +556,7 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
     let mut app = Router::new()
         .route("/api/forms", get(forms::browse).post(forms::commit).layer(DefaultBodyLimit::max(4096)))
         .route("/api/forms/desk", post(forms::desk).layer(DefaultBodyLimit::max(1024)))
+        .route("/api/forms/attachment-options", post(forms::attachment_options).layer(DefaultBodyLimit::max(1024)))
         .route("/api/world", get(api_world))
         .route("/api/events", get(api_events))
         .route("/api/run", post(api_run))

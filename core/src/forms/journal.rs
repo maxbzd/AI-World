@@ -126,7 +126,8 @@ impl Sim {
             return Ok(Outcome::new(Reason::Stale, head.0, &c, None));
         }
         if !linked
-            && (matches!(&c.intent, Intent::Publish { terms, .. } if terms.source.is_some())
+            && (matches!(&c.intent, Intent::Attach { .. })
+                || matches!(&c.intent, Intent::Publish { terms, .. } if terms.source.is_some())
                 || w.forms
                     .0
                     .get(world_id)

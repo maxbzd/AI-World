@@ -109,3 +109,32 @@ pub(super) async fn commit(
         .await?;
     Ok(reply(data))
 }
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct AttachQuery {
+    source: aiworld_core::forms::Target,
+}
+
+pub(super) async fn attachment_options(
+    State(s): State<AppState>,
+    headers: HeaderMap,
+    Json(q): Json<AttachQuery>,
+) -> Result<Response, ApiError> {
+    if !linked_enabled() {
+        return Err(ApiError(
+            StatusCode::NOT_FOUND,
+            "Прикрепление отключено".into(),
+        ));
+    }
+    let id = session(&s, &q.source.world_id)?;
+    let actor = Some(operator(&headers)?);
+    let data = s
+        .query(Box::new(move |sim| {
+            sim.forms_attachment_options(access(&id, actor), q.source)
+                .map(|v| json!(v))
+                .map_err(|_| (StatusCode::CONFLICT, "Мир или доступ изменились".into()))
+        }))
+        .await?;
+    Ok(reply(data))
+}

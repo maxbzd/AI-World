@@ -95,7 +95,7 @@ impl Sim {
                         if let (Some((a, b)), Some((c, d))) = (p.terms.slot(), e.terms.slot()) {
                             taken |= a < d && c < b;
                         }
-                        if p.target == e.target
+                        if s.same_answers(p, &e.target)
                             && let (Some(counts), Answer::Vote { option }) = (&mut votes, &e.answer)
                         {
                             counts[*option as usize] += 1;
@@ -123,7 +123,7 @@ impl Sim {
                     q.source_seq.is_none()
                         || pages
                             .first()
-                            .is_some_and(|card| card.page.target == e.target)
+                            .is_some_and(|card| s.same_answers(&card.page, &e.target))
                 })
                 .filter(|e| {
                     e.actor == id

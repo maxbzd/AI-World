@@ -33,13 +33,7 @@ impl From<&Page> for FormPointer {
         Self {
             page_id: p.target.page_id,
             version: p.target.version,
-            kind: match p.terms.service {
-                Service::Booking { .. } => "booking",
-                Service::Application {} => "application",
-                Service::Survey {} => "survey",
-                Service::Vote { .. } => "vote",
-                Service::Order {} => "order",
-            },
+            kind: p.terms.service.kind(),
         }
     }
 }

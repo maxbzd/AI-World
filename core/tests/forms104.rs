@@ -491,3 +491,51 @@ fn linked_pin_never_substitutes_an_unrelated_native_form() {
         .is_err()
     );
 }
+
+#[test]
+fn attach_has_no_client_terms_and_needs_real_edition_authority() {
+    let (db, mut sim, [owner, _, rejected]) = setup();
+    let native = publish(&mut sim, owner, None, booking(2800, 12345));
+    let mut source = native.clone();
+    source.site_id += 7;
+    source.page_id += 9;
+    let intent = Intent::Attach {
+        target: native.clone(),
+        source: source.clone(),
+    };
+    let encoded = serde_json::to_value(&intent).unwrap();
+    assert_eq!(encoded["kind"], "attach");
+    let mut disallowed = encoded.clone();
+    disallowed["terms"] = serde_json::json!({"unit_minor":1});
+    assert!(serde_json::from_value::<Intent>(disallowed).is_err());
+
+    let digest = sim.world.digest();
+    let c = cmd(&sim, owner, intent.clone());
+    let off = sim
+        .forms_command(
+            Access::Standalone {
+                world_id: WORLD,
+                actor: Some(owner),
+            },
+            c.clone(),
+        )
+        .unwrap();
+    assert_eq!(off.reason, Reason::Unavailable);
+    assert_eq!(
+        sim.forms_command(auth(Some(rejected)), c.clone())
+            .unwrap()
+            .reason,
+        Reason::Unavailable
+    );
+    run(&mut sim, c, Reason::Unavailable);
+    let choices = sim
+        .forms_attachment_options(auth(Some(owner)), source)
+        .unwrap();
+    assert_eq!(
+        serde_json::to_value(choices).unwrap()["options"],
+        serde_json::json!([])
+    );
+    assert_eq!(digest, sim.world.digest());
+    assert_eq!(digest, db.open().world.digest());
+    assert_eq!(desk(&sim, Some(owner)).pages[0].page.target, native);
+}

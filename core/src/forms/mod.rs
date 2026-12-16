@@ -1,8 +1,10 @@
 //! Typed, opt-in site intentions. The single source of truth is Event::SiteForm.
 //! This is not checkout: the quoted total is a ceiling, not a cash delta.
+mod attach;
 mod journal;
 mod links;
 mod view;
+pub use attach::*;
 pub use journal::*;
 pub use links::*;
 pub use view::*;
@@ -91,6 +93,11 @@ pub enum Intent {
         previous: Option<Target>,
         terms: Terms,
     },
+    /// Only changes the source edition. All other terms come from the form.
+    Attach {
+        target: Target,
+        source: Target,
+    },
     Close {
         target: Target,
     },
@@ -148,6 +155,9 @@ struct Scope {
     pages: BTreeMap<u64, Page>,
     entries: BTreeMap<i64, Submission>,
     receipts: BTreeMap<u32, BTreeMap<String, i64>>,
+    // Only Attach enters this map; empty keeps prior journal digests unchanged.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    first_answer_version: BTreeMap<u64, u64>,
     last_minute: i64,
 }
 
@@ -186,6 +196,18 @@ fn line(s: &str, max: usize) -> bool {
                 && !matches!(c,
             '\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}'|'\u{200b}'|'\u{feff}')
         })
+}
+
+impl Service {
+    fn kind(&self) -> &'static str {
+        match self {
+            Self::Booking { .. } => "booking",
+            Self::Application {} => "application",
+            Self::Survey {} => "survey",
+            Self::Vote { .. } => "vote",
+            Self::Order {} => "order",
+        }
+    }
 }
 
 impl Terms {
@@ -258,6 +280,20 @@ impl Scope {
             Err(Reason::Stale)
         }
     }
+    fn same_answers(&self, page: &Page, answer: &Target) -> bool {
+        let form = &page.target;
+        answer == form
+            || self
+                .first_answer_version
+                .get(&form.page_id)
+                .is_some_and(|v| {
+                    answer.world_id == form.world_id
+                        && answer.site_id == form.site_id
+                        && answer.page_id == form.page_id
+                        && answer.owner_id == form.owner_id
+                        && (*v..form.version).contains(&answer.version)
+                })
+    }
     fn uses_source(&self, intent: &Intent) -> bool {
         let target = match intent {
             Intent::Publish { previous, terms } => {
@@ -266,9 +302,14 @@ impl Scope {
                 }
                 previous.as_ref()
             }
-            Intent::Submit { target, .. }
-            | Intent::Close { target }
-            | Intent::Cancel { target, .. } => Some(target),
+            Intent::Attach { .. } => return true,
+            Intent::Cancel { submission_id, .. } => {
+                return self
+                    .entries
+                    .get(submission_id)
+                    .is_some_and(|e| e.terms.source.is_some());
+            }
+            Intent::Submit { target, .. } | Intent::Close { target } => Some(target),
         };
         target
             .and_then(|t| self.pages.get(&t.page_id))
@@ -393,6 +434,9 @@ impl Record {
                     return Err(Reason::Limit);
                 }
             }
+            Intent::Attach { target, source } => {
+                scope.check_attach(w, &c.world_id, c.actor, target, source, at)?;
+            }
             Intent::Close { target } => {
                 if scope.current(target)?.target.owner_id != c.actor {
                     return Err(Reason::Unavailable);
@@ -423,8 +467,7 @@ impl Record {
                 if scope.entries.values().any(|e| {
                     e.cancelled_seq.is_none()
                         && e.actor == c.actor
-                        && e.target.page_id == target.page_id
-                        && e.target.version == target.version
+                        && scope.same_answers(p, &e.target)
                 }) {
                     return Err(Reason::Duplicate);
                 }
@@ -480,6 +523,7 @@ impl Record {
                     version: previous.as_ref().map_or(1, |p| p.version + 1),
                     published_seq: seq,
                 };
+                scope.first_answer_version.remove(&id);
                 scope.pages.insert(
                     id,
                     Page {
@@ -489,6 +533,17 @@ impl Record {
                         closed: false,
                     },
                 );
+            }
+            Intent::Attach { target, source } => {
+                scope
+                    .first_answer_version
+                    .entry(target.page_id)
+                    .or_insert(target.version);
+                let page = scope.pages.get_mut(&target.page_id).unwrap();
+                page.target.version += 1;
+                page.target.published_seq = seq;
+                page.terms.source = Some(source.clone());
+                page.at_minute = at.0;
             }
             Intent::Close { target } => scope.pages.get_mut(&target.page_id).unwrap().closed = true,
             Intent::Submit {
