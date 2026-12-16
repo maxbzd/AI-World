@@ -303,3 +303,266 @@ fn thread() -> Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn repeated_buyer_noisy_complaint_different_targets() -> Result<()> {
+    let (d, mut s) = setup()?;
+    // Four positive buyers, one repeat buyer with five separate complaints.
+    let mut first = None;
+    for actor in [2, 4, 5, 6, 7, 7, 7, 7, 7] {
+        let p = buy(&mut s, actor, 1)?;
+        let id = send(
+            &mut s,
+            actor,
+            publish(p, if actor == 7 { 1 } else { 5 }),
+            Reason::Applied,
+        )?;
+        if actor == 7 {
+            first.get_or_insert(id);
+        }
+    }
+    let base = score(&s, 1)?;
+    assert_eq!(
+        (base.observations, base.score.buyers, base.score.positive),
+        (9, 5, 4)
+    );
+    assert_eq!(base.cards.iter().filter(|c| c.counted).count(), 5);
+    assert!(!base.score.small_sample);
+    let id = first.unwrap();
+    send(
+        &mut s,
+        7,
+        Action::Correct {
+            review: id,
+            version: id,
+            feedback: rate(5),
+        },
+        Reason::Applied,
+    )?;
+    assert_eq!(score(&s, 1)?.score, base.score);
+    let after = open(&d.db())?;
+    assert_eq!(after.world.digest(), s.world.digest());
+    assert_eq!(score(&after, 1)?.score, base.score);
+    println!(
+        "NOISE {}",
+        json!({"seed":seed(),"all_messages_positive":4,"all_messages":9,"confirmed":base.score,"older_edit_unchanged":true})
+    );
+    Ok(())
+}
+
+#[test]
+fn authority_order_ambiguity_and_future() -> Result<()> {
+    let (_d, mut s) = setup()?;
+    let p = buy(&mut s, 2, 1)?;
+    let c = cmd(&s, 2, publish(p, 4));
+    for (access, want) in [
+        (Access::Off, Reason::Disabled),
+        (viewer(), Reason::Unavailable),
+        (as_actor(1), Reason::Unavailable),
+        (
+            Access::God {
+                world_id: "world.2",
+                actor: 2,
+            },
+            Reason::Unavailable,
+        ),
+    ] {
+        assert_eq!(s.review_command(access, None, c.clone())?.reason, want);
+    }
+    assert!(s.review_sales(viewer(), None)?.is_none());
+    assert!(s.review_summary(Access::Off, None, 1, None)?.is_none());
+    let seq = s.world.journal_revision;
+    for x in [
+        Purchase::Direct { seq, action: 1 },
+        Purchase::Direct { seq: 1, action: 0 },
+        Purchase::Order { order_id: seq },
+    ] {
+        send(&mut s, 2, publish(x, 4), Reason::Unavailable)?;
+    }
+    let mut injected = serde_json::to_value(&c)?;
+    injected["address"] = json!("Не записывать");
+    assert!(serde_json::from_value::<Command>(injected).is_err());
+    let mut stale = c.clone();
+    stale.expected_minute += 1;
+    assert_eq!(
+        s.review_command(as_actor(2), None, stale)?.reason,
+        Reason::Stale
+    );
+    let mut invalid = c.clone();
+    invalid.request_id = " ".into();
+    assert_eq!(
+        s.review_command(as_actor(2), None, invalid)?.reason,
+        Reason::Invalid
+    );
+    let fake = s.act_now(
+        2,
+        "Будущий чек",
+        vec![Primitive::Buy {
+            category: "coffee_cafe".into(),
+            tier: Tier::Standard,
+            seller: Some(1),
+        }],
+        SimTime(421),
+    )?;
+    assert!(fake[0].ok);
+    let future = Purchase::Direct {
+        seq: s.world.journal_revision,
+        action: 0,
+    };
+    send(&mut s, 2, publish(future, 5), Reason::Invalid)?;
+    let id = send(&mut s, 2, publish(p, 4), Reason::Applied)?;
+    assert!(
+        s.review_summary(
+            Access::Observe {
+                world_id: "world.2"
+            },
+            None,
+            1,
+            None
+        )?
+        .is_none()
+    );
+    assert!(
+        s.review_sales(
+            Access::God {
+                world_id: "world.2",
+                actor: 2
+            },
+            None
+        )?
+        .is_none()
+    );
+    assert!(
+        s.review_summary(viewer(), None, 1, Some(u32::MAX))?
+            .is_none()
+    );
+    add(&mut s, 1)?;
+    let ambiguous = buy(&mut s, 2, 1)?;
+    send(&mut s, 2, publish(ambiguous, 1), Reason::Unavailable)?;
+    assert_eq!(score(&s, 1)?.cards[0].review, id);
+    let own = buy(&mut s, 3, 2)?;
+    send(&mut s, 3, publish(own, 5), Reason::Unavailable)?;
+    Ok(())
+}
+
+#[test]
+fn boundary_and_no_artificial_rejuvenation() -> Result<()> {
+    let (d, mut s) = setup()?;
+    let p = buy(&mut s, 2, 1)?;
+    let id = send(&mut s, 2, publish(p, 1), Reason::Applied)?;
+    let end = s.world.now.0 + WINDOW_DAYS * MIN_PER_DAY;
+    // Exercise the actual R6 clock, not a wall-clock override in the review.
+    s.run_until(SimTime(end - 1))?;
+    let old = score(&s, 1)?;
+    assert_eq!(old.score.buyers, 1);
+    send(
+        &mut s,
+        2,
+        Action::Correct {
+            review: id,
+            version: id,
+            feedback: rate(5),
+        },
+        Reason::Applied,
+    )?;
+    s.run_until(SimTime(end))?;
+    let s = open(&d.db())?;
+    let v = score(&s, 1)?;
+    assert_eq!(
+        (v.observations, v.recent_observations, v.score.buyers),
+        (1, 0, 0)
+    );
+    assert_eq!(v.score.positive_fraction, None);
+    assert!(!v.cards[0].counted);
+    assert_eq!(v.cards[0].age_days, WINDOW_DAYS);
+    Ok(())
+}
+
+#[test]
+fn retry_after_lost_response_stale_reader_and_rollback() -> Result<()> {
+    let (d, mut s) = setup()?;
+    let p = buy(&mut s, 2, 1)?;
+    let c = cmd(&s, 2, publish(p, 5));
+    let digest = s.world.digest();
+    let db = Connection::open(d.db())?;
+    db.execute_batch("CREATE TRIGGER simulated_failure BEFORE INSERT ON meta WHEN NEW.key='reputation.v1.seal' BEGIN SELECT RAISE(ABORT,'test'); END;")?;
+    assert!(s.review_command(as_actor(2), None, c.clone()).is_err());
+    assert_eq!(digest, s.world.digest());
+    assert_eq!(digest, open(&d.db())?.world.digest());
+    db.execute_batch("DROP TRIGGER simulated_failure")?;
+    let mut stale = open(&d.db())?;
+    let first = s.review_command(as_actor(2), None, c.clone())?;
+    assert_eq!(first.reason, Reason::Applied);
+    assert!(stale.review_summary(viewer(), None, 1, None).is_err());
+    assert_eq!(
+        stale.review_command(as_actor(2), None, c.clone())?.reason,
+        Reason::Stale
+    );
+    drop(s);
+    let mut s = open(&d.db())?;
+    let replay = s.review_command(as_actor(2), None, c.clone())?;
+    assert_eq!(
+        (replay.reason, replay.event_refs),
+        (Reason::Replayed, first.event_refs)
+    );
+    let mut changed = c.clone();
+    changed.action = publish(p, 1);
+    assert_eq!(
+        s.review_command(as_actor(2), None, changed)?.reason,
+        Reason::Conflict
+    );
+    assert_eq!(score(&s, 1)?.observations, 1);
+    Ok(())
+}
+
+#[test]
+fn live_and_saved_index_or_payload_change_is_not_silent() -> Result<()> {
+    for sql in [
+        "UPDATE events SET subject=2 WHERE kind='reputation'",
+        "UPDATE events SET kind='god' WHERE kind='reputation'",
+        "UPDATE events SET payload=replace(payload,'\"seller_stars\":5','\"seller_stars\":1') WHERE kind='reputation'",
+        "DELETE FROM meta WHERE key='reputation.v1.seal'",
+        "UPDATE events SET payload=payload||' ' WHERE seq=(SELECT MAX(seq) FROM events WHERE kind='action_resolved')",
+    ] {
+        let (d, mut s) = setup()?;
+        let p = buy(&mut s, 2, 1)?;
+        send(&mut s, 2, publish(p, 5), Reason::Applied)?;
+        let db = Connection::open(d.db())?;
+        assert_eq!(db.execute(sql, [])?, 1);
+        assert!(score(&s, 1).is_err(), "{sql}");
+        assert!(open(&d.db()).is_err(), "{sql}");
+        assert!(Sim::open(&d.db(), pack(), brain()).is_err(), "{sql}");
+    }
+    Ok(())
+}
+
+#[test]
+fn old_world_and_terminal_fixture() -> Result<()> {
+    if let Ok(path) = std::env::var("REVIEW_LEGACY") {
+        let mut s = open(Path::new(&path))?;
+        assert_eq!(s.world.now, SimTime(10080));
+        assert!(s.review_sales(viewer(), None)?.is_none());
+        let before = s.world.digest();
+        let c = cmd(&s, 2, publish(Purchase::Direct { seq: 1, action: 0 }, 5));
+        assert_eq!(
+            s.review_command(Access::Off, None, c)?.reason,
+            Reason::Disabled
+        );
+        assert_eq!(s.world.digest(), before);
+    }
+    let (d, mut s) = setup()?;
+    let p = buy(&mut s, 2, 1)?;
+    assert!(
+        s.review_sales(as_actor(2), None)?
+            .unwrap()
+            .items
+            .iter()
+            .any(|i| i.purchase == p)
+    );
+    drop(s);
+    if let Ok(path) = std::env::var("REVIEW_TERMINAL_COPY") {
+        assert!(!Path::new(&path).exists());
+        std::fs::copy(d.db(), path)?;
+    }
+    Ok(())
+}
