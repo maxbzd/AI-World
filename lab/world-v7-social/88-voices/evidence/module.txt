@@ -1,0 +1,28 @@
+running 22 tests
+test tests::chain_cannot_promote_an_expired_or_hidden_origin ... ok
+test tests::a_change_of_audience_is_more_than_a_salutation ... ok
+test tests::do_not_turn_a_meeting_place_into_a_tempo_problem ... ok
+test tests::homonyms_and_vetoes ... ok
+test tests::estimates_are_not_payments ... ok
+test tests::explicit_share_does_not_duplicate_or_widen ... ok
+test tests::maintenance_is_not_evidence_of_a_breakdown ... ok
+test tests::no_invalid_timestamps ... ok
+test tests::no_private_or_future_idea ... ok
+test tests::classification_and_optional_model_have_hard_limits ... ok
+test tests::no_verbatim_recycling ... ok
+test tests::publication_differs_across_accounts_and_platforms ... ok
+test tests::rejects_invalid_scope_and_float ... ok
+test tests::quote_cross_context_and_parent_ids ... ok
+test tests::opt_out_is_not_an_invitation ... ok
+test tests::roots_and_visible_service_count_must_not_depend_on_order ... ok
+test tests::reply_needs_the_visible_parent_and_the_right_topic ... ok
+test tests::silent_when_off_or_busy ... ok
+test tests::no_unearned_agreement_to_negation ... ok
+test tests::no_intent_without_current_source ... ok
+test tests::no_relabelled_duplicate_for_three_platforms ... ok
+test tests::nothing_from_a_dossier_and_no_execution ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
