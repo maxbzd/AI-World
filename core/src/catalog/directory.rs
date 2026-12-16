@@ -73,12 +73,14 @@ impl<'a> Projection<'a> {
                     && keys.insert(a.service_key),
                 "Неоднозначная ссылка приложения"
             );
-            let expected = ENTRIES
-                .iter()
-                .find(|item| item.key == a.service_key)
-                .and_then(|item| item.app_id);
+            let expected = ENTRIES.iter().find(|item| item.key == a.service_key);
             ensure!(
-                expected.map_or(a.app_id > 7, |id| a.app_id == id),
+                match expected {
+                    Some(rule) => rule
+                        .app_id
+                        .map_or((9..(1_u64 << 52)).contains(&a.app_id), |id| a.app_id == id),
+                    None => a.app_id > 7,
+                },
                 "Подмена ключа площадки"
             );
         }

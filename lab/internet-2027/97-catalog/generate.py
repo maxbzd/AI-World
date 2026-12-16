@@ -114,8 +114,9 @@ def build():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
     for path, payload in build().items():
-        if parser.parse_args().check:
+        if args.check:
             require(path.read_text(encoding="utf-8") == payload, f"Regenerate {path}")
         else:
             path.write_text(payload, encoding="utf-8")

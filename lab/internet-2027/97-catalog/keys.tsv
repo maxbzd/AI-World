@@ -53,7 +53,7 @@ Slack	slack	team_thread	Обсуждение команды	Обговоренн
 Microsoft Teams	microsoft_teams	team_decision	Решение команды	Рішення команди	Teams
 Behance	behance	portfolios	Авторское портфолио	Авторське портфоліо	Беханс
 Dribbble	dribbble	design_showcase	Галерея работ	Галерея робіт	Дриббл|Дріббл
-Canva	canva	visual_blocks	Блоки макета	Блоки макета	Канва
+Canva	canva	visual_blocks	Блоки макета	Блоки для макета	Канва
 GitHub	github	product_version	Версии игрового проекта	Версії ігрового проєкту	Гитхаб|Гітхаб
 ChatGPT	chatgpt	labeled_chat	Симуляция чата с указанием движка	Симуляція чату із зазначенням рушія	Chat GPT|ЧатГПТ
 Gemini	gemini	labeled_assistant	Симуляция помощника с указанием движка	Симуляція помічника із зазначенням рушія	Джемини|Джеміні
