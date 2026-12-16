@@ -147,6 +147,7 @@ fn post(
             !sim.publish_trend(
                 &t::Admission {
                     read_minutes: 2,
+                    view: view(),
                     ..host
                 },
                 c.clone()

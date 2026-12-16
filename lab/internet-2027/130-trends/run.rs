@@ -202,8 +202,7 @@ fn play(dir: &Path, seed: u64, reverse: bool) -> Result<serde_json::Value> {
         if step == 4 {
             ensure!(v.phase == Phase::Wave);
             wave = Some(v);
-        }
-        if step == 5 {
+        } else if step == 5 {
             ensure!(v.phase == Phase::Saturated);
             saturated = Some(v);
         }

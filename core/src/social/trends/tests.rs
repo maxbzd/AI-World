@@ -14,6 +14,7 @@ struct TestDb(PathBuf);
 impl Drop for TestDb {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.0);
+        let _ = std::fs::remove_dir(self.0.parent().unwrap());
     }
 }
 fn pack() -> Pack {
@@ -24,11 +25,13 @@ fn brain() -> Brain {
 }
 fn setup() -> (TestDb, Sim) {
     static INDEX: AtomicU32 = AtomicU32::new(0);
-    let db = TestDb(std::env::temp_dir().join(format!(
+    let dir = std::env::temp_dir().join(format!(
         "aiworld130-{}-{}.db",
         std::process::id(),
         INDEX.fetch_add(1, Ordering::Relaxed)
-    )));
+    ));
+    std::fs::create_dir(&dir).unwrap();
+    let db = TestDb(dir.join("world.db"));
     let s = Sim::create(&db.0, pack(), 130001, 24, brain()).unwrap();
     (db, s)
 }
@@ -382,4 +385,59 @@ fn calendar_cannot_be_double_booked() {
         place: "Клуб".into(),
     });
     reject(&mut s, &host(&c), c, Reason::Busy);
+}
+
+#[test]
+fn same_name_same_service_and_two_accounts_cannot_invent_a_wave() {
+    let (_db, mut s) = setup();
+    let original = publish(&mut s, 1, Origin::Independent);
+    let other = publish(&mut s, 2, Origin::Independent);
+    let change = publish(
+        &mut s,
+        3,
+        Origin::Link {
+            parent: original.clone(),
+        },
+    );
+    let distinct = s.trend_view(&access(), &other).unwrap();
+    assert_eq!(distinct.path.len(), 1);
+    assert_eq!(distinct.distinct_72h, 0);
+    let mut c = cmd(&s, 4, Origin::Remix { parent: change });
+    c.request.channel.account_id += 100;
+    c.request.channel.app_id = 2;
+    reject(&mut s, &host(&c), c, Reason::Conflict);
+    let mut denied = cmd(&s, 4, Origin::Independent);
+    denied.request.world_id = "w131".into();
+    reject(
+        &mut s,
+        &Admission {
+            view: Access {
+                active_world: "w131",
+                ..access()
+            },
+            ..host(&denied)
+        },
+        denied,
+        Reason::Denied,
+    );
+}
+
+#[test]
+fn draft_actors_cannot_publish_until_the_roster_is_committed() {
+    let mut s = Sim::create_studio(Path::new(":memory:"), pack(), 130002, 4, brain()).unwrap();
+    let c = cmd(&s, 1, Origin::Independent);
+    reject(&mut s, &host(&c), c, Reason::Denied);
+    let revision = format!("{:016x}", s.world.digest());
+    let people = s
+        .world
+        .residents
+        .values()
+        .map(|r| crate::studio::Founder::from_resident(r, s.world.now))
+        .collect();
+    s.start_cast(people, &revision).unwrap();
+    let original = publish(&mut s, 1, Origin::Independent);
+    assert_eq!(
+        original.source_seq,
+        s.store.load_events().unwrap().len() as i64
+    );
 }
