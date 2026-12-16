@@ -62,7 +62,7 @@ impl Store {
                     && r.get_ref(5)?.as_str()? == post.text,
                 "post projection mismatch"
             );
-            result.insert(id, r.get(0)?);
+            result.insert(id, u64::try_from(r.get::<_, i64>(0)?)?);
         }
         Ok(result)
     }

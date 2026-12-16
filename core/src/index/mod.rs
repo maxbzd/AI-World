@@ -394,3 +394,7 @@ impl Index {
         Ok(hits)
     }
 }
+
+#[cfg(test)]
+#[path = "../../../lab/internet-2027/108-index/checks.rs"]
+mod tests;
