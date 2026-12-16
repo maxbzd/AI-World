@@ -143,7 +143,7 @@ def chromium(url, width):
             else:
                 external.append(route.request.url)
                 route.abort()
-        page.route("**/*", local_only)
+        page.context.route("**/*", local_only)
         try:
             page.goto(url + "/menu/#worlds")
             page.locator(".slot").first.wait_for()
@@ -182,14 +182,14 @@ def launch_ui(app, src, out, terms):
         frame(p, out, "fork-mobile")
         p.set_viewport_size({"width": 1366, "height": 900})
         f.get_by_text("Создать и открыть Б").click()
-        p.wait_for_url(app.url + "/**", wait_until="domcontentloaded")
+        p.wait_for_url(lambda url: url.rstrip("/") == app.url or url.startswith(app.url + "/#"), wait_until="domcontentloaded")
         p.locator("[data-scene-head]").get_by_text("Ветка Б", exact=False).first.wait_for()
         with p.expect_response(lambda r: r.url.endswith("/api/run") and r.request.method == "POST", timeout=60000) as call:
             p.locator('button[data-run="day"]').first.click()
         assert call.value.ok, call.value.text()
         w = app.api("/api/world")
         assert w["transit"]["terms"] == terms and w["now_minutes"] == 8*1440, state(w)
-        p.locator("[data-scene-head]").get_by_text("Ветка Б", exact=False).first.wait_for()
+        p.locator("[data-scene-head]").get_by_text(f"ещё {terms['days']-1} дн.").first.wait_for()
         frame(p, out, "playing")
         return w["world_id"]
 
@@ -207,9 +207,16 @@ def cancel_ui(app, wid, out):
         assert app.api("/api/world")["transit"]["stopped"] is None
         app.api(f"{WORLDS}/{wid}/rename", {"name": original})
         p.reload()
+        # A second tab playing the same world must not keep the expired badge.
+        live = p.context.new_page()
+        live.goto(app.url + "/")
+        live.locator("[data-scene-head]").get_by_text("Ветка Б").first.wait_for()
         row.get_by_text("Отменить правило").click()
         p.locator("#dlg-ok").click()
         row.get_by_text("Отменено", exact=False).first.wait_for()
+        live.locator("[data-scene-head]").get_by_text("отменено").first.wait_for()
+        live.close()
+        row.scroll_into_view_if_needed()
         frame(p, out, "cancelled")
 
 

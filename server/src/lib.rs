@@ -115,6 +115,13 @@ impl AppState {
         Ok(world)
     }
 
+    /// A host-side change (outside /api/run) can affect an already open viewer.
+    pub async fn publish_snapshot(&self) -> Result<(), ApiError> {
+        let world = self.snapshot().await?;
+        self.publish(json!({"type":"state", "world":world}));
+        Ok(())
+    }
+
     pub async fn query(&self, job: Job) -> Result<Value, ApiError> {
         let (r, rx) = oneshot::channel();
         self.tx.send(Cmd::Query(job, r)).map_err(|_| internal("simulation thread is gone"))?;

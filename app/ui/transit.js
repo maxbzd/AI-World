@@ -82,7 +82,7 @@ function build(w, routes, path, ui) {
       <label>Суток<input type="number" name="days" min="1" max="90" step="1" value="30" required></label>
     </div>
     <output aria-live="polite"></output>
-    <div class="ticket-foot"><small>Исходный мир не изменится. Отменить правило можно в «Моих мирах».</small>
+    <div class="ticket-foot"><small>Код состава и прошлое сохранятся. Исходный мир не изменится. Отмена в «Моих мирах».</small>
     <button class="primary" type="submit">Создать и открыть Б</button></div>`;
   const { city, percent: change, days } = form.elements;
   const submit = form.querySelector('button'), out = form.querySelector('output');

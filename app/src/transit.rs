@@ -195,14 +195,17 @@ pub async fn stop(app: Arc<App>, id: String, request: Stop) -> Result<Value> {
     allow(&app, &id)?;
     if let Some((_, _, s)) = app.current_state().filter(|(current, _, _)| *current == id) {
         // An open world has exactly one writer. Never leave it with a stale price rule.
-        return s
+        let result = s
             .query(Box::new(move |sim| {
                 request
                     .apply(sim)
                     .map_err(|e| (axum::http::StatusCode::BAD_REQUEST, e.to_string()))
             }))
             .await
-            .map_err(|e| anyhow::anyhow!("{e}"));
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
+        // A vanished viewer cannot roll back the committed cancellation.
+        let _ = s.publish_snapshot().await;
+        return Ok(result);
     }
     let dir = app.world_dir(&id);
     tokio::task::spawn_blocking(move || request.apply(&mut offline(&dir)?)).await?
