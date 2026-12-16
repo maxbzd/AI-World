@@ -123,13 +123,13 @@ impl Store {
              WHERE (SELECT seq FROM sqlite_sequence WHERE name='events')=?3
                AND (SELECT MAX(seq) FROM events)=?3
                AND (SELECT value FROM meta WHERE key='now')=?4",
-            params![t.0, serde_json::to_string(event)?, revision, t.0.to_string()],
+            params![t.0, serde_json::to_string(event)?, i64::try_from(revision)?, t.0.to_string()],
         )? == 1)
     }
 
     pub(crate) fn social_event(&self, seq: u64) -> Result<Event> {
         let raw: String = self.conn.query_row(
-            "SELECT payload FROM events WHERE seq=?1 AND kind='social_v7'", [seq], |r| r.get(0),
+            "SELECT payload FROM events WHERE seq=?1 AND kind='social_v7'", [i64::try_from(seq)?], |r| r.get(0),
         )?;
         Ok(serde_json::from_str(&raw)?)
     }

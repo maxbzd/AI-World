@@ -1,0 +1,485 @@
+{
+  "closed": {
+    "accounts": [
+      {
+        "account_id": 11,
+        "app_id": 1,
+        "bio": "Фото и зарисовки из мастерской",
+        "created_minute": 0,
+        "display_name": "Автор atelier",
+        "handle": "atelier",
+        "owner_id": 1,
+        "owner_kind": "resident",
+        "status": "live",
+        "visibility": "public"
+      }
+    ],
+    "apps": [
+      {
+        "app_id": 1,
+        "capabilities": [
+          "follow",
+          "short_text",
+          "thread"
+        ],
+        "name": "X (Twitter)",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "x",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 2,
+        "capabilities": [
+          "follow",
+          "short_text",
+          "thread"
+        ],
+        "name": "Threads",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "threads",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 3,
+        "capabilities": [
+          "follow",
+          "photo",
+          "story",
+          "short_video"
+        ],
+        "name": "Instagram",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "instagram",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 4,
+        "capabilities": [
+          "follow",
+          "short_video"
+        ],
+        "name": "TikTok",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "tiktok",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 5,
+        "capabilities": [
+          "follow",
+          "short_video",
+          "long_video"
+        ],
+        "name": "YouTube",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "youtube",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 6,
+        "capabilities": [
+          "follow",
+          "short_text",
+          "channel"
+        ],
+        "name": "Telegram",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "telegram",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 7,
+        "capabilities": [
+          "follow",
+          "short_text"
+        ],
+        "name": "Discord",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "discord",
+        "status": "live",
+        "version": 1
+      }
+    ],
+    "now_minute": 0,
+    "revision": 12,
+    "world_id": "synthetic-81"
+  },
+  "open": {
+    "accounts": [
+      {
+        "account_id": 51,
+        "app_id": 5,
+        "bio": "Фото и зарисовки из мастерской",
+        "created_minute": 0,
+        "display_name": "Автор atelier",
+        "handle": "atelier",
+        "owner_id": 1,
+        "owner_kind": "resident",
+        "status": "live",
+        "visibility": "public"
+      },
+      {
+        "account_id": 11,
+        "app_id": 1,
+        "bio": "Фото и зарисовки из мастерской",
+        "created_minute": 0,
+        "display_name": "Автор atelier",
+        "handle": "atelier",
+        "owner_id": 1,
+        "owner_kind": "resident",
+        "status": "live",
+        "visibility": "public"
+      }
+    ],
+    "apps": [
+      {
+        "app_id": 1,
+        "capabilities": [
+          "follow",
+          "short_text",
+          "thread"
+        ],
+        "name": "X (Twitter)",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "x",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 2,
+        "capabilities": [
+          "follow",
+          "short_text",
+          "thread"
+        ],
+        "name": "Threads",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "threads",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 3,
+        "capabilities": [
+          "follow",
+          "photo",
+          "story",
+          "short_video"
+        ],
+        "name": "Instagram",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "instagram",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 4,
+        "capabilities": [
+          "follow",
+          "short_video"
+        ],
+        "name": "TikTok",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "tiktok",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 5,
+        "capabilities": [
+          "follow",
+          "short_video",
+          "long_video"
+        ],
+        "name": "YouTube",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "youtube",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 6,
+        "capabilities": [
+          "follow",
+          "short_text",
+          "channel"
+        ],
+        "name": "Telegram",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "telegram",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 7,
+        "capabilities": [
+          "follow",
+          "short_text"
+        ],
+        "name": "Discord",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "discord",
+        "status": "live",
+        "version": 1
+      }
+    ],
+    "now_minute": 0,
+    "revision": 11,
+    "world_id": "synthetic-81"
+  },
+  "reopened": {
+    "accounts": [
+      {
+        "account_id": 51,
+        "app_id": 5,
+        "bio": "Фото и зарисовки из мастерской",
+        "created_minute": 0,
+        "display_name": "Автор atelier",
+        "handle": "atelier",
+        "owner_id": 1,
+        "owner_kind": "resident",
+        "status": "live",
+        "visibility": "public"
+      },
+      {
+        "account_id": 11,
+        "app_id": 1,
+        "bio": "Фото и зарисовки из мастерской",
+        "created_minute": 0,
+        "display_name": "Автор atelier",
+        "handle": "atelier",
+        "owner_id": 1,
+        "owner_kind": "resident",
+        "status": "live",
+        "visibility": "public"
+      }
+    ],
+    "apps": [
+      {
+        "app_id": 1,
+        "capabilities": [
+          "follow",
+          "short_text",
+          "thread"
+        ],
+        "name": "X (Twitter)",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "x",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 2,
+        "capabilities": [
+          "follow",
+          "short_text",
+          "thread"
+        ],
+        "name": "Threads",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "threads",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 3,
+        "capabilities": [
+          "follow",
+          "photo",
+          "story",
+          "short_video"
+        ],
+        "name": "Instagram",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "instagram",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 4,
+        "capabilities": [
+          "follow",
+          "short_video"
+        ],
+        "name": "TikTok",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "tiktok",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 5,
+        "capabilities": [
+          "follow",
+          "short_video",
+          "long_video"
+        ],
+        "name": "YouTube",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "youtube",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 6,
+        "capabilities": [
+          "follow",
+          "short_text",
+          "channel"
+        ],
+        "name": "Telegram",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "telegram",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 7,
+        "capabilities": [
+          "follow",
+          "short_text"
+        ],
+        "name": "Discord",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "discord",
+        "status": "live",
+        "version": 1
+      }
+    ],
+    "now_minute": 0,
+    "revision": 11,
+    "world_id": "synthetic-81"
+  },
+  "withdrawn": {
+    "accounts": [],
+    "apps": [
+      {
+        "app_id": 1,
+        "capabilities": [
+          "follow",
+          "short_text",
+          "thread"
+        ],
+        "name": "X (Twitter)",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "x",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 2,
+        "capabilities": [
+          "follow",
+          "short_text",
+          "thread"
+        ],
+        "name": "Threads",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "threads",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 3,
+        "capabilities": [
+          "follow",
+          "photo",
+          "story",
+          "short_video"
+        ],
+        "name": "Instagram",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "instagram",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 4,
+        "capabilities": [
+          "follow",
+          "short_video"
+        ],
+        "name": "TikTok",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "tiktok",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 5,
+        "capabilities": [
+          "follow",
+          "short_video",
+          "long_video"
+        ],
+        "name": "YouTube",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "youtube",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 6,
+        "capabilities": [
+          "follow",
+          "short_text",
+          "channel"
+        ],
+        "name": "Telegram",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "telegram",
+        "status": "live",
+        "version": 1
+      },
+      {
+        "app_id": 7,
+        "capabilities": [
+          "follow",
+          "short_text"
+        ],
+        "name": "Discord",
+        "owner_id": null,
+        "owner_kind": "system",
+        "service_key": "discord",
+        "status": "live",
+        "version": 1
+      }
+    ],
+    "now_minute": 0,
+    "revision": 13,
+    "world_id": "synthetic-81"
+  }
+}
