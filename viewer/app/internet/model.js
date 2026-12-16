@@ -59,6 +59,11 @@ function matches(s, query) {
   return norm(s).includes(norm(query.trim()));
 }
 export function results(data, query, directory = false) {
+  const exact = /^(?:№|#)?\s*(\d+)$/.exec(query.trim());
+  if (exact) {
+    const id = Number(exact[1]);
+    return data.names.has(id) ? ['person:' + id] : [];
+  }
   const keys = [];
   if (!directory) {
     for (const key of ['site', 'cities', 'ages']) {
@@ -125,6 +130,12 @@ export class Session {
   }
   choose(index) {
     if (!Number.isInteger(index) || !this.profiles[index]) return false;
+    // Changing workspace replaces a history entry. The browser's previous
+    // item can now belong to another workspace. Back must resolve locally.
+    for (const frame of this.desk.frames.values()) {
+      frame.localBack = true;
+      frame.dossier = false;
+    }
     this.index = index;
     if (!this.frame) this.open('home', false);
     return true;

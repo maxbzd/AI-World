@@ -21,7 +21,7 @@ function search(s) {
   return `<label class="n98-search">${icon('search')}
     <input type="search" data-net="search" maxlength="100" autocomplete="off"
       aria-label="Поиск по миру" value="${esc(s.frame.query)}"
-      placeholder="${s.frame.key === 'site' ? 'Имя или № жителя' : 'Имя, № жителя, сайт или приложение'}"></label>`;
+      placeholder="${s.frame.key === 'site' ? 'Имя или № жителя' : 'Имя, номер, сайт, приложение'}"></label>`;
 }
 
 export function list(s) {

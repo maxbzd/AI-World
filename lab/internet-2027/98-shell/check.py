@@ -13,13 +13,13 @@ from playwright.sync_api import sync_playwright
 
 
 @contextlib.contextmanager
-def desktop(data, binary):
+def desktop(data, binary, home=None):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
     base = f'http://127.0.0.1:{port}'
     proc = subprocess.Popen([binary, '--no-browser', '--data', data, '--port', str(port)],
-                            env=dict(os.environ, AIWORLD_HOME=os.getcwd(), AIWORLD_SOCIAL='OFF'),
+                            env=dict(os.environ, AIWORLD_HOME=str(home or os.getcwd()), AIWORLD_SOCIAL='OFF'),
                             stdout=subprocess.DEVNULL)
     try:
         for _ in range(100):

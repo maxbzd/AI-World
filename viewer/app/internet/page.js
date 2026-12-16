@@ -28,7 +28,9 @@ export default function mountInternet(host) {
   function remember() {
     if (!ready()) return;
     session.frame.y = view.scrollTop;
-    session.frame.focus = keyOf(document.activeElement);
+    const el = document.activeElement;
+    session.frame.focus = keyOf(el);
+    session.frame.selection = el?.dataset?.net === 'search' ? [el.selectionStart, el.selectionEnd] : null;
   }
   function draw(restore = true) {
     if (!ready()) return;
@@ -38,6 +40,7 @@ export default function mountInternet(host) {
     if (route.r != null || route.c != null) return;
     const target = restore && frame.focus && focus(frame.focus);
     (target || panel.querySelector('h1')).focus({preventScroll:true});
+    if (frame.selection && target?.dataset?.net === 'search') target.setSelectionRange(...frame.selection);
     view.scrollTop = restore ? frame.y : 0;
   }
   function replaceToken() {
@@ -112,7 +115,7 @@ export default function mountInternet(host) {
     if (session.frame.key === key) return;
     const token = session.open(key);
     if (!token) return;
-    if (saved) Object.assign(session.frame, { ...saved, parent:session.frame.parent, dossier:false });
+    if (saved) Object.assign(session.frame, { ...saved, parent:session.frame.parent, dossier:false, localBack:false });
     notice = '';
     god = false;
     setParams({ n98: token }, false);
@@ -195,7 +198,11 @@ export default function mountInternet(host) {
         replaceToken();
         return draw();
       case 'back':
-        if (desk.frames.has(session.frame.parent) || session.frame.dossier) history.back();
+        if (session.frame.localBack && session.restore(session.frame.parent)) {
+          god = false;
+          replaceToken();
+          draw();
+        } else if (desk.frames.has(session.frame.parent) || session.frame.dossier) history.back();
         return;
       case 'save':
         session.save();

@@ -50,6 +50,30 @@ def tests(browser,base,seed):
         p.wait_for_timeout(100)
         assert 'old response' not in here.inner_text() and 'Начало' in here.inner_text()
         print('ok: delayed reply after cancellation')
+        # The physical Back stack contains a different browser. The shell
+        # button must restore the previous Chrome frame, not Firefox's home.
+        here.locator('[data-net=personal]').click()
+        here.locator('[data-zone=directory]').click()
+        here.locator('[data-zone=related][data-key=cities]').click()
+        profiles = here.locator('[data-net=browser]')
+        profiles.select_option(label='Firefox')
+        home.wait_for()
+        here.locator('[data-zone=apps][data-key=ages]').click()
+        profiles.select_option(label='Chrome')
+        p.locator('.net98[data-page=cities]').wait_for()
+        here.locator('[data-net=back]').click()
+        p.wait_for_function("document.querySelector('.net98')?.dataset.page !== 'cities'")
+        assert here.get_attribute('data-page') == 'site',here.get_attribute('data-page')
+        print('ok: profile-local back')
+        here.locator('[data-net=home]').click()
+        search = here.locator('[data-net=search]')
+        search.fill('№1')
+        assert here.locator('[data-zone=results]').count() == 1
+        search.evaluate('el=>el.setSelectionRange(0,1)')
+        p.evaluate('window.dispatchEvent(new Event("focus"))')
+        home.wait_for()
+        assert search.evaluate('el=>el.selectionStart===0 && el.selectionEnd===1')
+        print('ok: exact ID and cursor on revalidation')
         def corrupt(route):
             result = route.fetch().json()
             result['residents'][0]['name'] = '<img src=x onerror=alert(9)>' + 'Щ'*180

@@ -66,3 +66,7 @@ test('same-seed copies and viewer profiles do not share state', () => {
   assert.equal(s.desk.frames.size,64);
   assert.ok(!s.restore(t));
 });
+test('numeric search does not open eleven names for №1', () => {
+  const many = {names:new Map(Array.from({length:60}, (_,n)=>[n+1,'N']))};
+  for (const q of ['№1','#1','1','№ 1']) assert.deepEqual(results(many,q),['person:1']);
+});
