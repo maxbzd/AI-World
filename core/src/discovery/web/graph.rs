@@ -122,3 +122,62 @@ impl<K: Clone + Ord> Graph<K> {
         sorted
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn all_four_site_graphs_against_reachability_oracle() {
+        // Independent control: transitive closure, no DFS, finish orders or
+        // component bookkeeping shared with production. Twelve directed edges.
+        for mask in 0..4096 {
+            let mut next = 0;
+            let mut reach = [[false; 4]; 4];
+            let mut docs = BTreeMap::new();
+            for (a, row) in reach.iter_mut().enumerate() {
+                let mut links = BTreeSet::new();
+                for (b, r) in row.iter_mut().enumerate() {
+                    if a == b {
+                        *r = true;
+                        continue;
+                    }
+                    *r = mask & (1 << next) != 0;
+                    if *r {
+                        links.insert(b);
+                    }
+                    next += 1;
+                }
+                docs.insert(
+                    a,
+                    Node {
+                        site: a,
+                        likes: 0,
+                        links,
+                    },
+                );
+            }
+            for k in 0..4 {
+                for i in 0..4 {
+                    for j in 0..4 {
+                        reach[i][j] |= reach[i][k] && reach[k][j];
+                    }
+                }
+            }
+            let g = Graph::build(&docs);
+            for dst in 0..4 {
+                let mut reps = BTreeSet::new();
+                for src in 0..4 {
+                    if docs[&src].links.contains(&dst) && !reach[dst][src] {
+                        reps.insert((0..4).find(|&j| reach[src][j] && reach[j][src]).unwrap());
+                    }
+                }
+                assert_eq!(
+                    g.votes.get(&dst).copied().unwrap_or(0),
+                    reps.len(),
+                    "mask={mask}, dst={dst}"
+                );
+            }
+        }
+    }
+}

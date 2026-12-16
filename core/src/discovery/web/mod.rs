@@ -164,6 +164,8 @@ pub struct Card {
 struct Watch {
     site: Site,
     since: u64,
+    // One ActionResolved can contain multiple publications by one author.
+    through_id: u64,
 }
 
 /// Private viewer preferences, stored by the host alongside profile settings.
@@ -200,18 +202,21 @@ impl Snapshot {
         })
     }
     fn notices(&self, watches: &[Watch]) -> Vec<Card> {
-        let by_site: BTreeMap<_, _> = watches.iter().map(|w| (w.site, w.since)).collect();
+        let by_site: BTreeMap<_, _> = watches
+            .iter()
+            .map(|w| (w.site, (w.since, w.through_id)))
+            .collect();
         let mut result: Vec<_> = self
             .rows
             .values()
             .filter(|e| {
                 by_site
                     .get(&e.site())
-                    .is_some_and(|since| e.source_seq > *since)
+                    .is_some_and(|since| (e.source_seq, e.target.id) > *since)
             })
             .filter_map(|e| self.card(&e.target))
             .collect();
-        result.sort_by_key(|c| c.source_seq);
+        result.sort_by_key(|c| (c.source_seq, c.target.id));
         result.truncate(32);
         result
     }
@@ -243,6 +248,7 @@ impl Discovery {
             && p.watches.len() <= MAX_WATCHES
             && p.watches.iter().all(|w| {
                 id(w.since)
+                    && id(w.through_id)
                     && id(w.site.site_id)
                     && w.site.app_id.is_none_or(id)
                     && (w.site.kind != Kind::Post || w.site.app_id.is_some())
@@ -272,19 +278,18 @@ impl Discovery {
         let mut rows = BTreeMap::new();
         let mut docs = BTreeMap::new();
         let mut seen = BTreeSet::new();
-        let mut sources = BTreeSet::new();
         for mut row in all {
             let t = &row.target;
             if !t.valid(h.world_id)
                 || !id(row.site_id)
                 || !seen.insert((t.kind, t.app_id, t.id))
                 || !(1..=h.revision).contains(&row.source_seq)
-                || !sources.insert((row.site(), row.source_seq))
                 || !(0..=h.at_minute).contains(&row.published_minute)
                 || row.topic.len() > 256
                 || row.topic.chars().any(char::is_control)
                 || row.links.len() > 32
                 || src.resolve(p.viewer, t)? != row
+                || (p.viewer != Viewer::Observer && src.resolve(Viewer::Observer, t)? != row)
             {
                 return None;
             }
@@ -387,8 +392,17 @@ impl Discovery {
         watches.push(Watch {
             site,
             since: s.revision,
+            through_id: MAX,
         });
         Some(true)
+    }
+
+    pub fn unsubscribe(&mut self, src: &dyn Source, key: &Target) -> Option<bool> {
+        let site = self.snapshot(src)?.rows.get(key)?.site();
+        let watches = &mut self.0.as_mut()?.watches;
+        let before = watches.len();
+        watches.retain(|w| w.site != site);
+        Some(watches.len() != before)
     }
 
     pub fn updates(&self, src: &dyn Source) -> Option<Vec<Card>> {
@@ -407,7 +421,9 @@ impl Discovery {
         if first != *card {
             return Some(false);
         }
-        watches.iter_mut().find(|w| w.site == site)?.since = card.source_seq;
+        let watch = watches.iter_mut().find(|w| w.site == site)?;
+        watch.since = card.source_seq;
+        watch.through_id = card.target.id;
         Some(true)
     }
 

@@ -245,3 +245,31 @@ fn earlier_turn_cannot_hash_future_posts_into_a_mock_request() {
     assert_eq!(w.view_at(1, WEEK, true).feed, before);
     assert_eq!(w.view_at(1, WEEK.plus_minutes(1), true).feed, legacy);
 }
+
+#[test]
+fn directory_rejects_prepublication_links_and_pinned_omissions() {
+    let mut w = setup();
+    let entry = |id, author, delay: i64, likes, text: &str| PostRec {
+        at: WEEK.plus_minutes(-delay),
+        text: text.into(),
+        ..post(id, author, likes)
+    };
+    w.posts = vec![
+        entry(1, 2, 900, 500, "popular"),
+        entry(2, 3, 800, 0, "[[post:3:1]]"),
+        entry(3, 4, 700, 1, "future"),
+    ];
+    let pick = |w: &World| feed(w, Rule::DirectoryPopular).new.unwrap().id;
+    assert_eq!(pick(&w), 1);
+    w.posts.push(entry(4, 2, 750, 1, "[[post:3:1]]"));
+    assert_eq!(pick(&w), 1);
+    w.posts.push(entry(5, 2, 699, 1, "[[post:3:1]]"));
+    assert_eq!(pick(&w), 3);
+    assert_eq!(
+        Feed::new(&w, &w.residents[&1], WEEK, Rule::DirectoryPopular, Some(3))
+            .new
+            .unwrap()
+            .id,
+        1
+    );
+}

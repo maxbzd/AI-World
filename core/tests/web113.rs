@@ -240,3 +240,72 @@ fn large_cycle_does_not_recurse() {
     s.add(doc(10_001, 1, &[]));
     assert!(host().browse(&s, None, Order::Popular, 32).is_none());
 }
+
+#[test]
+fn two_pages_in_one_event_are_never_lost_by_acknowledging_one() {
+    let mut s = Live::new(vec![doc(1, 1, &[]), doc(2, 2, &[])]);
+    let mut a = host();
+    assert_eq!(a.subscribe(&s, &page(1)), Some(true));
+    assert_eq!(a.subscribe(&s, &page(2)), Some(true));
+    s.add(doc(4, 1, &[]));
+    let mut sibling = doc(3, 1, &[]);
+    sibling.source_seq = s.rev.get();
+    s.rows.push(sibling);
+    s.add(doc(5, 2, &[]));
+    let notices = a.updates(&s).expect("three visible, two in one event");
+    assert_eq!(notices.len(), 3);
+    assert_eq!(a.acknowledge(&s, &notices[0]), Some(true));
+    let mut a = Discovery::restore("a", Observer, &a.save().unwrap()).unwrap();
+    assert_eq!(a.updates(&s).unwrap(), notices[1..]);
+    assert_eq!(a.unsubscribe(&s, &page(2)), Some(true));
+    assert_eq!(a.unsubscribe(&s, &page(2)), Some(false));
+    assert_eq!(a.updates(&s).unwrap(), notices[1..2]);
+}
+
+#[test]
+fn member_only_metadata_must_not_appear_in_a_public_collection() {
+    struct Unequal;
+    impl Source for Unequal {
+        fn head(&self) -> Option<Head<'_>> {
+            Some(Head {
+                world_id: "a",
+                revision: 10,
+                at_minute: 10,
+            })
+        }
+        fn visible(&self, v: Viewer) -> Option<Vec<Edition>> {
+            Some(vec![self.resolve(v, &page(1))?])
+        }
+        fn resolve(&self, v: Viewer, _: &Target) -> Option<Edition> {
+            let mut d = doc(1, 1, &[]);
+            if v != Observer {
+                d.topic = "private owner category".into();
+            }
+            Some(d)
+        }
+    }
+    let b = Discovery::enable("a", Resident(1)).unwrap();
+    assert!(b.browse(&Unequal, None, Order::Popular, 1).is_none());
+    assert!(host().browse(&Unequal, None, Order::Popular, 1).is_some());
+}
+
+#[test]
+fn seven_site_watches_are_not_seven_people() {
+    let mut left = doc(1, 11, &[]);
+    left.target.app_id = Some(11);
+    let mut right = doc(1, 21, &[]);
+    right.target.app_id = Some(21);
+    let s = Live::new(vec![left.clone(), right.clone()]);
+    let mut people = BTreeSet::new();
+    let mut watches = 0;
+    for n in 2..=6 {
+        let mut profile = Discovery::enable("a", Resident(n)).unwrap();
+        for (show, page) in [(n <= 4, &left.target), (n >= 3, &right.target)] {
+            if show && profile.subscribe(&s, page) == Some(true) {
+                watches += 1;
+                people.insert(n);
+            }
+        }
+    }
+    assert_eq!((watches, people.len()), (7, 5));
+}

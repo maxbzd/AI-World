@@ -31,6 +31,7 @@ pub(crate) fn select<'a>(
         return None;
     }
     let mut docs = BTreeMap::new();
+    let mut published = BTreeMap::new();
     for p in &w.posts {
         if p.at > week
             || p.at <= week.plus_days(-7)
@@ -49,9 +50,13 @@ pub(crate) fn select<'a>(
                 .text
                 .split_whitespace()
                 .filter_map(citation)
+                // Require both an earlier journal position and non-future
+                // publication time. Turns can log times out of order.
+                .filter(|id| published.get(id).is_some_and(|at| *at <= p.at))
                 .take(32)
                 .collect(),
         };
+        published.insert(p.id, p.at);
         if p.id == 0 || docs.insert(p.id, node).is_some() {
             return None;
         }
