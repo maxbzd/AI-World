@@ -85,3 +85,7 @@ mod tests {
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
 }
+
+#[cfg(test)]
+#[path = "../../lab/internet-2027/106-hosting/visibility.rs"]
+mod hosting_visibility;
