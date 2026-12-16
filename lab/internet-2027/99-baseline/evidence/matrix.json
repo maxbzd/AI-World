@@ -1,0 +1,134 @@
+{
+  "attention95": {
+    "daily_limit": 4,
+    "device_busy": 2,
+    "slots": 6
+  },
+  "catalog97": {
+    "records": 56,
+    "seeds": 7
+  },
+  "history93": [
+    {
+      "seed": 93001,
+      "source_seq": 103,
+      "total_minutes": 29,
+      "transfer_seq": 110
+    },
+    {
+      "seed": 93101,
+      "source_seq": 100,
+      "total_minutes": 29,
+      "transfer_seq": 107
+    },
+    {
+      "seed": 93201,
+      "source_seq": 94,
+      "total_minutes": 29,
+      "transfer_seq": 101
+    }
+  ],
+  "mutations": {
+    "amount": {
+      "altered": 12344,
+      "original": 12345,
+      "path": [
+        "links",
+        7,
+        "result",
+        "amount_minor"
+      ],
+      "rejected_as": "amount",
+      "source": "trace93"
+    },
+    "time": {
+      "altered": 11220,
+      "original": 11221,
+      "path": [
+        "links",
+        5,
+        "at_minute"
+      ],
+      "rejected_as": "time",
+      "source": "trace93"
+    },
+    "visibility": {
+      "altered": "public",
+      "original": "followers",
+      "path": [
+        "approved",
+        "posts",
+        0,
+        "visibility"
+      ],
+      "rejected_as": "visibility",
+      "source": "projection81"
+    },
+    "world_id": {
+      "altered": "w93-other",
+      "original": "w93-control",
+      "path": [
+        "links",
+        5,
+        "target",
+        "world_id"
+      ],
+      "rejected_as": "world_id",
+      "source": "trace93"
+    }
+  },
+  "old_debits93": 19,
+  "overlaps": {
+    "core/src/events.rs": [
+      92,
+      95
+    ],
+    "core/src/lib.rs": [
+      92,
+      95,
+      97
+    ],
+    "core/src/replay.rs": [
+      92,
+      93,
+      95
+    ],
+    "core/src/sim.rs": [
+      92,
+      93,
+      95
+    ],
+    "core/src/store.rs": [
+      92,
+      93,
+      95,
+      97
+    ],
+    "core/src/studio.rs": [
+      92,
+      93,
+      95
+    ],
+    "core/src/world.rs": [
+      92,
+      93,
+      95
+    ],
+    "server/src/events_db.rs": [
+      92,
+      93,
+      95
+    ]
+  },
+  "pre94_retained_roles": 3,
+  "registry92": {
+    "records": 15,
+    "repeated": 6,
+    "sale_minor": 12345
+  },
+  "scope": "artifact checks only; not a joint run",
+  "shell98": {
+    "observations": 9,
+    "repeats": 3
+  }
+}
