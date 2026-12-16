@@ -102,7 +102,7 @@ fn offer(entrant: bool, price: Price) -> Offer {
             "Ровно"
         }
         .into(),
-        city: "Киев".into(),
+        city: "kyiv".into(),
         founder,
         work_id: 1,
         team: team(founder),
@@ -354,9 +354,73 @@ fn main() -> Result<()> {
         root.join("result.json"),
         serde_json::to_vec_pretty(&summary)?,
     )?;
+    if args.get(5).map(String::as_str) == Some("preview") {
+        // UI-only branch: never mix manual releases or a forced close into the paired trials.
+        let path = root.join("preview.db");
+        s.fork(&path, None)?;
+        let mut p = reopen(&path)?;
+        let mut release = offer(true, price.expect("preview needs free or paid")).edition;
+        release.note = "Теперь остаток округляется вниз до копейки. Срок и цена прежние.".into();
+        publish(&mut p, NEW, Command::Release(release))?;
+        publish(
+            &mut p,
+            NEW,
+            Command::Transfer {
+                team: vec![
+                    Share {
+                        owner: Owner::Resident(2),
+                        bps: 6600,
+                    },
+                    Share {
+                        owner: Owner::Resident(1),
+                        bps: 3400,
+                    },
+                ],
+            },
+        )?;
+        let mut side = offer(
+            false,
+            Price::Commission {
+                amount_minor: 1001,
+                rate_bps: 1250,
+                provider: 4,
+            },
+        );
+        side.name = "Две недели".into();
+        side.edition.horizon_days = 14;
+        side.edition.note = "Расчёт на четырнадцать дней с комиссией за обращение.".into();
+        side.work_id = p.world.residents[&1]
+            .works
+            .iter()
+            .map(|w| w.id)
+            .max()
+            .unwrap_or(0)
+            + 1;
+        list(&mut p, NEW + 1, side)?;
+        publish(
+            &mut p,
+            NEW + 1,
+            Command::SetStatus {
+                status: Status::Closed,
+            },
+        )?;
+        let p = reliable(p, &path)?;
+        render(&p.world, &root.join("preview.html"))?;
+    }
     println!("{}", summary);
     Ok(())
 }
 
 #[cfg(test)]
 mod tests;
+
+// Exercise the actual public endpoint projection rather than a duplicate filter.
+#[cfg(test)]
+#[path = "../../../server/src/events_db.rs"]
+mod events_db;
+#[cfg(test)]
+mod adapter {
+    pub fn format_time(t: i64) -> String {
+        aiworld_core::time::SimTime(t).to_string()
+    }
+}

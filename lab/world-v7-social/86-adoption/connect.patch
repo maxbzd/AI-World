@@ -111,3 +111,17 @@ index 6b607e6..6fc1883 100644
 +            Event::WorkMonthly { id, work, .. } if self.market.managed(*id, *work) => {}
              Event::WorldCreated { seed, start, home_city, .. } => {
                  self.home_city_name = home_city.clone();
+diff --git a/server/src/events_db.rs b/server/src/events_db.rs
+index 3c5f915..01b608d 100644
+--- a/server/src/events_db.rs
++++ b/server/src/events_db.rs
+@@ -34,4 +34,9 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
+         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
+         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
++        // Private receipts do not enter player-facing streams. Advance the cursor anyway.
++        if kind == "app_market" || payload.get("type").and_then(Value::as_str) == Some("app_market") {
++            last = seq;
++            continue;
++        }
+         public_effects(&mut payload);
+         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));

@@ -30,7 +30,7 @@ fn validate_edition(w: &World, e: &Edition) -> Result<()> {
     ensure!(
         (1..=18).contains(&e.minutes)
             && e.reserve_pct <= 95
-            && (1..=365).contains(&e.horizon_days)
+            && (1..=180).contains(&e.horizon_days)
             && label(&e.note, 600),
         "invalid edition"
     );
@@ -277,7 +277,7 @@ pub(super) fn prepare(
                     }
                 }
             }
-            Release(next) => {
+            Command::Release(next) => {
                 validate_edition(w, next)?;
                 if p.edition().unwrap().price != next.price {
                     for u in p.users.values_mut() {
@@ -315,6 +315,7 @@ pub(super) fn prepare(
             Install => {
                 ensure!(!u.installed, "already installed");
                 u.installed = true;
+                u.dismissed = None;
                 e.cost_minutes = 2;
             }
             Uninstall | Decline => {
@@ -323,6 +324,9 @@ pub(super) fn prepare(
                     "not a trial"
                 );
                 u.installed = false;
+                if matches!(cmd, Decline) {
+                    u.dismissed = Some(p.releases.len());
+                }
                 u.recurring = false;
                 if matches!(cmd, Uninstall) {
                     u.removed = Some(at);

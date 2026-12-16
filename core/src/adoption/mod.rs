@@ -19,6 +19,7 @@ const PERIOD: i64 = 30 * DAY;
 #[derive(Clone, Debug, Default)]
 struct Usage {
     installed: bool,
+    dismissed: Option<usize>,
     registered: bool,
     removed: Option<i64>,
     first: Option<i64>,
@@ -276,7 +277,9 @@ pub(crate) fn apply(w: &mut World, t: SimTime, entry: &Entry) -> Result<()> {
     for line in &entry.postings {
         match line.account {
             Owner::Resident(id) => {
-                w.residents.get_mut(&id).unwrap().cash_minor += line.amount_minor
+                let r = w.residents.get_mut(&id).unwrap();
+                r.cash_minor += line.amount_minor;
+                r.life.peak_cash = r.life.peak_cash.max(r.cash_minor);
             }
             Owner::Business(id) => {
                 w.businesses.get_mut(&id).unwrap().cash_minor += line.amount_minor

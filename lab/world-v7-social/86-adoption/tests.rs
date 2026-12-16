@@ -391,7 +391,7 @@ fn only_explicit_renewal_cancel_and_reprice() -> Result<()> {
     reject(&mut s, Resident(3), OLD, Visit)?;
     assert_eq!(resident(&mut s, 4, OLD, Renew)?.amount_minor, 503);
     let e = offer(false, Subscription { amount_minor: 1111 }).edition;
-    publish(&mut s, OLD, Release(e))?;
+    publish(&mut s, OLD, Command::Release(e))?;
     reject(&mut s, Resident(5), OLD, Renew)?;
     resident(&mut s, 4, OLD, Visit)?;
     let s = reliable(s, &f.0)?;
@@ -477,5 +477,110 @@ fn forged_receipt_or_legacy_event_breaks_saved_replay() -> Result<()> {
         assert!(reopen(&f.0).is_err());
         assert!(Sim::open(&f.0, pack()?, brain()).is_err());
     }
+    Ok(())
+}
+
+#[test]
+fn public_feed_skips_private_receipts_but_cursor_advances() -> Result<()> {
+    let (f, mut s) = funded()?;
+    launch(&mut s, Subscription { amount_minor: 955 })?;
+    let seq = s.world.market_seq;
+    sign(&mut s, 3)?;
+    resident(&mut s, 3, OLD, Subscribe)?;
+    let (events, last) = events_db::events_after(&f.0, seq, 20).unwrap();
+    assert!(events.is_empty());
+    assert_eq!(last, s.world.market_seq);
+    assert_eq!(events_db::last_seq(&f.0).unwrap(), last);
+    Ok(())
+}
+
+#[test]
+fn declined_trial_not_nagged_in_same_version() -> Result<()> {
+    let (_f, mut s) = funded()?;
+    launch(&mut s, Free)?;
+    for i in 1..=8 {
+        resident(&mut s, i, OLD, Install)?;
+        resident(&mut s, i, OLD, Decline)?;
+        assert!(
+            choose(&s.world, i, Policy::Economy)
+                .unwrap()
+                .actions
+                .is_empty()
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn price_outside_budget_can_leave_everyone_out() -> Result<()> {
+    let (_f, mut s) = funded()?;
+    launch(
+        &mut s,
+        Subscription {
+            amount_minor: 100_000_000,
+        },
+    )?;
+    for policy in [Policy::Economy, Policy::Fit] {
+        for r in 1..=32 {
+            assert!(choose(&s.world, r, policy).is_none_or(|d| d.actions.is_empty()));
+        }
+    }
+    let c = &catalog(&s.world)[0];
+    assert_eq!(
+        (c.active_7d, c.active_30d, c.installed, c.registered),
+        (0, 0, 0, 0)
+    );
+    Ok(())
+}
+
+#[test]
+fn shared_time_is_bounded_even_for_free_apps() -> Result<()> {
+    let (f, mut s) = funded()?;
+    let mut o = offer(false, Free);
+    o.edition.minutes = 18;
+    list(&mut s, OLD, o)?;
+    list(&mut s, NEW, offer(true, Free))?;
+    for id in [OLD, NEW] {
+        publish(&mut s, id, Support)?;
+        reject(&mut s, Publisher, id, Support)?;
+    }
+    sign(&mut s, 3)?;
+    resident(&mut s, 3, OLD, Visit)?;
+    let mut s = reliable(s, &f.0)?;
+    assert_eq!(s.world.market.spent(3, s.world.now.0), 23);
+    reject(&mut s, Resident(3), NEW, Install)?;
+    s.run_until(s.world.now.plus_days(1))?;
+    resident(&mut s, 3, NEW, Install)?;
+    assert_eq!(s.world.market.spent(3, s.world.now.0), 2);
+    Ok(())
+}
+
+#[test]
+fn real_work_from_judge_cannot_be_sold_before_release() -> Result<()> {
+    let (f, mut s) = funded()?;
+    let o = offer(false, Free);
+    let resolved = s.act_now(
+        1,
+        "планировщик",
+        vec![Primitive::CreateWork {
+            work: "app".into(),
+            title: o.name.clone(),
+        }],
+        s.world.now,
+    )?;
+    assert!(resolved[0].ok);
+    assert_eq!(resolved[0].minutes, 240);
+    reject(&mut s, Publisher, OLD, List(o.clone()))?;
+    let start = s.world.now;
+    s.run_until(start.plus_days(190))?;
+    assert!(s.world.residents[&1].works[0].published.is_some());
+    publish(&mut s, OLD, List(o))?;
+    publish(&mut s, OLD, Support)?;
+    sign(&mut s, 3)?;
+    resident(&mut s, 3, OLD, Visit)?;
+    s.run_until(start.plus_days(220))?;
+    let s = reliable(s, &f.0)?;
+    assert_eq!(s.world.residents[&1].works[0].income_minor, 0);
+    assert!(s.world.market.private_plan(3, OLD).is_some());
     Ok(())
 }

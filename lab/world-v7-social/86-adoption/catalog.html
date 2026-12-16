@@ -53,7 +53,7 @@ footer{margin-top:26px;padding-top:12px;border-top:1px solid var(--line);color:v
  .search{width:100%}nav button{padding:6px 10px;font-size:13px}.item{padding:11px;gap:9px}
  #detail{position:static;margin-top:15px;scroll-margin-top:10px}#detail>div,#detail .hero,details{padding:16px}.mobile{display:inline-block;font-size:14px;margin-bottom:12px}
  h2{font-size:24px}.stats strong{font-size:22px}.stats span{font-size:12px}
- main.mobile-detail #list,main.mobile-detail nav,main.mobile-detail .headline {display:none}
+ main:not(.mobile-detail) #detail{display:none} main.mobile-detail #list,main.mobile-detail nav,main.mobile-detail .headline {display:none}
 }
 </style>
 </head>
@@ -74,6 +74,7 @@ footer{margin-top:26px;padding-top:12px;border-top:1px solid var(--line);color:v
 <script id="data" type="application/json">__MARKET86__</script>
 <script>
 "use strict";
+(()=>{
 const $=id=>document.getElementById(id);
 const node=(tag,text,cls)=>{
  const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;
@@ -89,7 +90,7 @@ const builtin=c=>c.owner_kind==="system";
 const filter={
  "Все":()=>true, "Новинки":c=>top(c)&&c.as_of_minute-c.releases[0].at_minute<43200,
  "Растут":c=>c.status==="live"&&c.active_7d>c.previous_7d,
- "В Киеве":c=>c.city==="Киев", "Закрытые":c=>c.status==="closed",
+ "В Киеве":c=>c.city==="kyiv", "Закрытые":c=>c.status==="closed",
 };
 const match=(c,q)=>[c.name,c.service_key,c.service_key==="youtube"?"YouTube Shorts":""].some(x=>x.toLowerCase().includes(q));
 const status=c=>node("span",state[c.status],c.status==="live"?"ok":"caution");
@@ -126,7 +127,7 @@ function show(c){
  el.append(hero);return;
  }
  const ed=top(c);
- hero.append(node("p","Планировщик расходов · "+c.city));
+ hero.append(node("p","Планировщик расходов · "+(c.city==="kyiv"?"Киев":c.city)));
  hero.append(node("small","Автор: житель №"+c.founder+" · Владелец: "+owner(c.owner_kind,c.owner_id)));
  el.append(hero);
  const terms=node("div");terms.append(node("h3",price(ed.price)+" · "+ed.minutes+" мин"));
@@ -135,9 +136,9 @@ function show(c){
  el.append(terms);
  const metrics=node("div"), grid=node("div",undefined,"stats");
  const values=[[c.active_7d,"Активны за 7 дней"],[c.active_30d,"За 30 дней"],[c.churn_30d,"Отток за 30 дней"],[c.installed,"Установлено"],[c.registered,"Регистрации"],[c.removed_30d,"Удалили за 30 дней"]];
- for(const [v,key] of values){const box=node("div");box.append(node("strong",v),node("span",key));grid.append(box);}
- metrics.append(grid,node("p","Возврат через 7 / 30 дней: "+c.returned_7d+" / "+c.returned_30d+". Отток: пользовались в прошлые 30 дней, но не в последние 30.","note"));
- metrics.append(node("p","Только жители мира. Оценок: "+c.reviews+(c.stars_tenths==null?"":" · "+(c.stars_tenths/10).toFixed(1)+" из 5"),"sub"));
+ for(const [v,key] of values){const box=node("div");box.append(node("strong",v??"—"),node("span",key));grid.append(box);}
+ metrics.append(grid,node("p","Возврат через 7 / 30 дней: "+(c.returned_7d??"—")+" / "+(c.returned_30d??"—")+". Отток: пользовались в прошлые 30 дней, но не в последние 30.","note"));
+ metrics.append(node("p","Только жители мира. Оценок: "+(c.reviews??"—")+(c.stars_tenths==null?"":" · "+(c.stars_tenths/10).toFixed(1)+" из 5"),"sub"));
  el.append(metrics);
  const team=node("div");team.append(node("h3","Команда и выпуски"),node("p",c.team.map(t=>owner(t.owner_kind,t.owner_id)+" · "+(t.bps/100)+"%").join("  /  "),"sub"));
  for(const r of c.releases.slice().reverse()){
@@ -189,6 +190,7 @@ $("search").oninput=draw;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&main.classList.contains("mobile-detail"))back();});
 if(cards.length)$("date").textContent=date(cards[0].as_of_minute);
 draw();
+})();
 </script>
 </body>
 </html>

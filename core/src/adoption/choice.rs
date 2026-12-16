@@ -77,7 +77,10 @@ pub fn choose(w: &World, rid: u32, policy: Policy) -> Option<Decision> {
     {
         let e = p.edition()?;
         let u = p.users.get(&rid).cloned().unwrap_or_default();
-        if !need || u.last().is_some_and(|m| m / DAY == at / DAY) {
+        if !need
+            || u.dismissed == Some(p.releases.len())
+            || u.last().is_some_and(|m| m / DAY == at / DAY)
+        {
             continue;
         }
         let price = outlay(p, &u, at);
