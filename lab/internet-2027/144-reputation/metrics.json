@@ -1,0 +1,17 @@
+{
+  "paired": 8,
+  "events": 910,
+  "buy": 78,
+  "attributed": 0,
+  "active": 750,
+  "active_meet": 19,
+  "baseline_ms": 552.355,
+  "off_ms": 382.565,
+  "original_week_ms": 380.36,
+  "reviewed_week_ms": 388.78999999999996,
+  "workflow_us": 222595.5,
+  "peak_kib": 31548,
+  "joint": 48,
+  "rejected_joint_mutants": 14,
+  "rejected_direct_mutants": 10
+}
