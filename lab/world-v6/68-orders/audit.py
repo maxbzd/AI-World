@@ -189,6 +189,33 @@ class Deal:
         count["offer" if op == "routine" else op] += 1
 
 
+def follow_up(d, steps, count):
+    """Search for execution of a concrete operation. Never credit title matches."""
+    month = d.paid.minute + 28 * DAY
+    count["full_followup"] += month <= END
+    later = [s for s in steps if isinstance(s, Step) and s.who == d.buyer and
+             s.action["ok"] and d.paid.before(s.point) and s.point.minute <= month]
+    kinds = {"skill": {"study"}, "fitness": {"exercise"}, "friends": {"socialize"},
+             "cash": {"job_search", "work_extra"}}[d.req["metric"]]
+    count["later_related"] += any(s.p["kind"] == "spend_time" and s.p["activity"] in kinds
+                                  for s in later)
+    if d.family == "reserve":
+        targets = [100 * int(n) for n in d.texts[-1].split(": ")[1].split("; ")]
+        actual = [[] for _ in targets]
+        for s in later:
+            week = (s.point.minute - d.paid.minute - 1) // (7 * DAY)
+            actual[week].extend(e["amount_minor"] for who, e in s.effects
+                                if who == d.buyer and e["type"] == "deposit_move"
+                                and e["amount_minor"] > 0)
+        count["deposit_weeks_matching"] += sum(n in posted for n,posted in zip(targets,actual))
+        count["full_schedule"] += all(n in posted for n,posted in zip(targets,actual))
+    else:
+        questions = set(q.strip() for q in re.findall(r"[^?]+\?", d.texts[-1]))
+        count["question_reused"] += any(
+            s.p["kind"] in ("say", "message") and s.p["to"] not in (d.worker, d.buyer)
+            and any(q in s.p["text"] for q in questions) for s in later)
+
+
 def audit(steps, intents):
     count, goals, deals = Counter(), {}, {}
     for s in steps:
@@ -251,12 +278,7 @@ def audit(steps, intents):
         count["existing_other_job"] += bool(active)
         count["other_family"] += any(j.family != d.family for j in active)
         if d.req:
-            # A compatible later activity still isn't evidence of using the artifact.
-            kinds = {"skill": {"study"}, "fitness": {"exercise"}, "friends": {"socialize"},
-                     "cash": {"job_search", "work_extra"}}[d.req["metric"]]
-            count["later_related"] += any(isinstance(s,Step) and s.who == d.buyer and
-                s.action["ok"] and d.paid.before(s.point) and s.point.minute <= d.paid.minute+28*DAY and
-                s.p["kind"] == "spend_time" and s.p["activity"] in kinds for s in steps)
+            follow_up(d, steps, count)
     return dict(count), jobs
 
 

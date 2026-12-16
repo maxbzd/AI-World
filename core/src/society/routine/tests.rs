@@ -215,7 +215,7 @@ impl Case {
     }
 
     fn reopen(&mut self) {
-        let again = Sim::open(&self.dir.0.join("case.db"), pack(), brain()).unwrap();
+        let again = Sim::open_saved(&self.dir.0.join("case.db"), pack(), brain()).unwrap();
         assert_eq!(self.s.world.digest(), again.world.digest());
         assert_eq!(self.s.world.society.deals, again.world.society.deals);
         self.s = again;
@@ -397,4 +397,152 @@ fn copied_text_is_still_a_legacy_order() {
         true,
     );
     c.act(1, Cancel { deal: 1 }, false);
+}
+
+#[test]
+fn reserve_needs_four_viable_weeks_not_an_impossible_deposit() {
+    let mut p = Progress {
+        plan: Goal {
+            goal: "Запас".into(),
+            metric: Metric::Cash,
+            start: 1000,
+            target: 1100,
+            since: SimTime(0),
+            due: SimTime(0).plus_days(80),
+        },
+        current: 1040,
+        expected: 1050,
+        deadline: String::new(),
+        overdue: false,
+    };
+    assert!(Request::wanted(&p, SimTime(0)).is_none());
+    assert!(
+        Request {
+            reserve: 400,
+            ..request(Metric::Cash, true)
+        }
+        .inspect("По неделям (₴): 160; 80; 80; 80")
+        .is_err()
+    );
+    p.current = 800;
+    let r = Request::wanted(&p, SimTime(0)).unwrap();
+    assert_eq!(r.reserve, 600);
+    for minute in [0, 1, 1439] {
+        let day = SimTime(minute).plus_days(40);
+        assert!(Request::wanted(&p, day).is_none());
+        assert!(!r.relevant(Some(&p), day.plus_days(12)));
+        assert!(r.relevant(Some(&p), day.plus_days(11)));
+    }
+}
+
+#[test]
+fn completing_a_goal_mid_work_does_not_waste_the_next_wake() {
+    if !in_review_mode() {
+        return;
+    }
+    let mut c = Case::new(Metric::Cash);
+    c.agree(request(Metric::Cash, false));
+    c.s.god(vec![1], vec![GodOp::SetCash { uah: 10000. }], "")
+        .unwrap();
+    let v = c.s.world.view(1, c.s.world.now);
+    let o = &v.society.orders[0];
+    assert!(respond(&v, o).is_none());
+    c.act(1, Cancel { deal: 1 }, false);
+    c.act(2, Cancel { deal: 1 }, true);
+    c.reopen();
+}
+
+#[test]
+fn timeouts_close_without_payment_or_revision() {
+    if !in_review_mode() {
+        return;
+    }
+    for delivered in [true, false] {
+        let mut c = Case::new(Metric::Skill);
+        let r = request(Metric::Skill, false);
+        c.agree(r);
+        let deliver = Deliver {
+            deal: 1,
+            text: r.draft(true),
+        };
+        if delivered {
+            c.act(2, deliver.clone(), true)
+        }
+        let t = c.s.world.society.deals[&1].due;
+        let check = |who, op| {
+            c.s.world
+                .society
+                .validate(&c.s.world, who, t, 500000, &op)
+                .is_ok()
+        };
+        assert!(!check(1, Pay { deal: 1 }));
+        assert!(!check(
+            1,
+            Revise {
+                deal: 1,
+                feedback: "Что-то ещё".into()
+            }
+        ));
+        assert!(!check(2, deliver));
+        assert!(check(1, Cancel { deal: 1 }));
+        assert!(check(2, Cancel { deal: 1 }));
+    }
+}
+
+#[test]
+fn wrong_second_attempt_cannot_be_paid_or_reworked_again() {
+    if !in_review_mode() {
+        return;
+    }
+    let mut c = Case::new(Metric::Skill);
+    let r = request(Metric::Skill, false);
+    c.agree(r);
+    for (n, text) in [
+        "???".to_string(),
+        request(Metric::Friends, true).draft(true),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        c.act(
+            2,
+            Deliver {
+                deal: 1,
+                text: text.clone(),
+            },
+            true,
+        );
+        c.act(1, Pay { deal: 1 }, false);
+        c.act(
+            1,
+            Revise {
+                deal: 1,
+                feedback: r.inspect(&text).unwrap_err(),
+            },
+            n == 0,
+        );
+    }
+    c.act(1, Cancel { deal: 1 }, true);
+    c.reopen();
+    assert_eq!(c.cash(), [500000, 500000]);
+}
+
+#[test]
+fn cannot_rebind_same_minute_contract_to_another_goal() {
+    if !in_review_mode() {
+        return;
+    }
+    let mut c = Case::new(Metric::Skill);
+    let r = request(Metric::Skill, false);
+    c.agree(r);
+    let change = Strategy {
+        goal: "Уже другая работа".into(),
+        metric: Metric::Skill,
+        target: 98,
+        days: 60,
+    };
+    c.act(1, change.clone(), false);
+    c.act(2, Cancel { deal: 1 }, true);
+    c.act(1, change, true);
+    c.reopen();
 }

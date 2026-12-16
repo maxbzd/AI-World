@@ -1,6 +1,6 @@
 //! An optional policy for real R6 deals. A typed offer, not a matching string,
 //! freezes the buyer's requirements. A delivery is a bid for review, not a sale.
-use super::{Action, Deal, Id, Metric, Phase, Progress, SimTime};
+use super::{Action, Deal, Id, MIN_PER_DAY, Metric, Phase, Progress, SimTime};
 use serde::{Deserialize, Serialize};
 
 mod policy;
@@ -81,6 +81,12 @@ fn interview(goal: Metric) -> Option<Interview> {
     })
 }
 
+// The policy knows the date, the judge also knows minutes. Require full
+// calendar days so both reject a partial final week, including at midnight.
+fn enough_days(p: &Progress, t: SimTime, days: i64) -> bool {
+    t.plus_days(days).0.div_euclid(MIN_PER_DAY) < p.plan.due.0.div_euclid(MIN_PER_DAY)
+}
+
 impl Request {
     fn wanted(p: &Progress, today: SimTime) -> Option<Self> {
         if p.overdue || p.current >= p.plan.target {
@@ -88,12 +94,17 @@ impl Request {
         }
         // Leave a full working period before the four-week plan would start.
         let cash = p.plan.metric == Metric::Cash;
-        if today.plus_days(if cash { 40 } else { 12 }) > p.plan.due {
+        if !enough_days(p, today, if cash { 40 } else { 12 }) {
             return None;
         }
         let reserve = if cash {
             let gap = p.plan.target.checked_sub(p.current)?;
             let units = u32::try_from(gap).ok()?.checked_add(MAX_FEE)?.div_ceil(100);
+            // R6's smallest possible bank deposit is 100 UAH. Don't
+            // recommend four contributions of 160/80/80/80.
+            if units < if p.current < p.expected { 5 } else { 4 } {
+                return None;
+            }
             units.checked_mul(100)?
         } else {
             0
@@ -114,7 +125,7 @@ impl Request {
                 && p.plan.since == self.since
                 && p.current < p.plan.target
                 && t < p.plan.due
-                && (self.metric != Metric::Cash || t.plus_days(28) <= p.plan.due)
+                && (self.metric != Metric::Cash || enough_days(p, t, 28))
         })
     }
 
@@ -189,6 +200,9 @@ impl Request {
                 "Нужны четыре положительные суммы: {RESERVE_LABEL}а; б; в; г."
             ));
         };
+        if [a, b, c, d].into_iter().any(|x| x < 100) {
+            return Err("Минимальный взнос в банке — 100 ₴.".into());
+        }
         if u64::from(a) + u64::from(b) + u64::from(c) + u64::from(d) != u64::from(self.reserve) {
             return Err(format!("Сумма взносов должна быть {} ₴.", self.reserve));
         }
@@ -223,6 +237,15 @@ pub(super) fn normalize(op: &Action) -> Option<Action> {
     } else {
         None
     }
+}
+
+// A second Strategy at the same clock minute must not take ownership
+// of a still-open order. Other strategies and normal orders are unchanged.
+pub(super) fn aliases_goal(d: &Deal, id: Id, metric: Metric, t: SimTime) -> bool {
+    d.buyer == id
+        && d.open(t)
+        && d.routine
+            .is_some_and(|r| r.metric == metric && r.since == t)
 }
 
 pub(super) fn check_offer(

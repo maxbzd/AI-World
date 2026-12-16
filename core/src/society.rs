@@ -600,6 +600,9 @@ impl Society {
                 target,
                 days,
             } => {
+                if self.orders(id).any(|d| routine::aliases_goal(d, id, *metric, t)) {
+                    return Err("Для этого ориентира уже отправлен заказ. Смените цель через минуту");
+                }
                 let limit = if *metric == Metric::Cash {
                     1_000_000_000
                 } else {

@@ -64,7 +64,12 @@ fn decide(v: &ResidentView, o: &Order, mode: Mode) -> Option<(String, Action)> {
     if o.late {
         return cancel("Срок этапа истёк. Закрою заказ без оплаты.");
     }
-    if buyer && !req.relevant(v.society.strategy.as_ref(), SimTime::parse(&v.date)?) {
+    // During an agreed working period only the worker can withdraw.
+    // Don't keep proposing an illegal buyer cancellation on every wake.
+    if buyer
+        && d.phase != Phase::Working
+        && !req.relevant(v.society.strategy.as_ref(), SimTime::parse(&v.date)?)
+    {
         return cancel("Для этой цели работа уже не пригодится.");
     }
     let price = d.terms().fee;
