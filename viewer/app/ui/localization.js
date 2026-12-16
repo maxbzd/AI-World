@@ -4,14 +4,14 @@ import { R, state, bus } from '../core/store.js';
 
 const words = {
   ru: {
-    title:'Языки и города', sim:'Симуляция · открытые посты R6', close:'Назад',
+    title:'Языки и города', filters:'Фильтры и языки', sim:'Симуляция · открытые посты R6', close:'Назад',
     ui:'Язык панели', reader:'Оценить для жителя', none:'Не оценивать', target:'Перевод на',
     region:'Город в тексте', any:'Все', lang:'Язык текста', mixed:'Смешанный',
     unknown:'Не определён', unplaced:'Город не указан', search:'Фрагмент оригинала',
     submit:'Найти', loading:'Проверяем источники…', dirty:'Примените фильтры кнопкой «Найти».',
     empty:'Нет совпадений. Смените язык или город.', error:'Источник недоступен или изменился.',
     retry:'Обновить', translate:'Перевести', more:'Показать ещё', found:'Найдено',
-    original:'Оригинал', lower:'Риск ниже', higher:'Риск выше', risk:'Может не понять',
+    original:'Оригинал', lower:'Риск ниже', higher:'Риск выше', risk:'Непонимание', skill:'Навыки',
     norisk:'Оценка неизвестна', translation:'Локальный разговорник v1',
     price:'Цена неоднозначна. Сверьте разделитель и единицу с автором.',
     already_in_language:'Оригинал уже на этом языке.', unsupported:'Нет подходящей фразы.',
@@ -21,14 +21,14 @@ const words = {
     kyiv:'Киев', warsaw:'Варшава', fixed:'фраза', city:'фраза с городом', notice:'объявление',
   },
   uk: {
-    title:'Мови й міста', sim:'Симуляція · відкриті дописи R6', close:'Назад',
+    title:'Мови й міста', filters:'Фільтри й мови', sim:'Симуляція · відкриті дописи R6', close:'Назад',
     ui:'Мова панелі', reader:'Оцінити для мешканця', none:'Не оцінювати', target:'Переклад на',
     region:'Місто в тексті', any:'Усі', lang:'Мова тексту', mixed:'Змішана',
     unknown:'Не визначено', unplaced:'Місто не вказано', search:'Фрагмент оригіналу',
     submit:'Знайти', loading:'Перевіряємо джерела…', dirty:'Застосуйте фільтри кнопкою «Знайти».',
     empty:'Немає збігів. Змініть мову чи місто.', error:'Джерело недоступне або змінилося.',
     retry:'Оновити', translate:'Перекласти', more:'Показати ще', found:'Знайдено',
-    original:'Оригінал', lower:'Ризик нижчий', higher:'Ризик вищий', risk:'Може не зрозуміти',
+    original:'Оригінал', lower:'Ризик нижчий', higher:'Ризик вищий', risk:'Нерозуміння', skill:'Навички',
     norisk:'Оцінка невідома', translation:'Локальний розмовник v1',
     price:'Ціна неоднозначна. Звірте роздільник та одиницю з автором.',
     already_in_language:'Оригінал уже цією мовою.', unsupported:'Немає відповідної фрази.',
@@ -56,7 +56,7 @@ export function openLocalization() {
   d.setAttribute('aria-labelledby','loc114-title');
   document.body.append(d);
   const $ = sel => d.querySelector(sel);
-  let lang = 'ru', t = words.ru, next = 0, flight = null, revision = null, rows = [], shown = 20;
+  let lang = 'ru', t = words.ru, next = 0, flight = null, revision = null, rows = [], shown = 20, provider = false, skills = null;
   const fields = { query:'', region:'', language:'', reader:'', target:'uk' };
   const residents = world.residents.filter(r=>r.alive)
     .map(r=>`<option value="${r.id}">${esc(r.name)} · №${r.id}</option>`).join('');
@@ -66,7 +66,7 @@ export function openLocalization() {
       `<label>${title}<select class="select" name="${key}">${content}</select></label>`;
     d.innerHTML = `<header><div><small>${t.sim}</small><h2 id="loc114-title">${t.title}</h2></div>
       <button class="btn" type="button" data-close>${t.close}</button></header>
-      <form>
+      <details open><summary>${t.filters}</summary><form>
         ${select('interface',t.ui,options({ru:names.ru,uk:names.uk}))}
         ${select('target',t.target,options(names))}
         ${select('reader',t.reader,options({'':t.none})+residents)}
@@ -74,9 +74,9 @@ export function openLocalization() {
         ${select('language',t.lang,options({'':t.any,...names,mixed:t.mixed,unknown:t.unknown}))}
         <label>${t.search}<input class="input" type="search" name="query" maxlength="120" autocomplete="off"></label>
         <button class="btn primary" type="submit">${t.submit}</button>
-      </form>
+      </form></details>
       <p class="loc-note">${t.note}</p>
-      <div role="status"></div><section></section>`;
+      <p class="loc-note" data-ability></p><div role="status"></div><section></section>`;
     const controls = $('form').elements;
     controls.interface.value = lang;
     for (const [key,value] of Object.entries(fields)) controls[key].value = value;
@@ -90,10 +90,16 @@ export function openLocalization() {
     cancel();
     rows = []; revision = null;
     $('section').replaceChildren();
+    $('[data-ability]').textContent = '';
     $('[role=status]').textContent = message;
   }
   function draw() {
     const status = $('[role=status]');
+    const bands = skills ? Object.keys(names).map(key=>
+      names[key]+': '+(skills[key]===true?'≥60%':skills[key]===false?'<60%':'?')).join(' · ') : '';
+    const person=world._by.get(Number(fields.reader));
+    const label=person ? person.name+' #'+person.id+' · ' : '';
+    $('[data-ability]').textContent = [bands?label+t.skill+' · '+bands:'',provider?'':t.unavailable].filter(Boolean).join(' · ');
     status.textContent = rows.length ? `${t.found}: ${rows.length} · ${t.cost}` : t.empty;
     $('section').innerHTML = rows.slice(0,shown).map((r,i)=>{
       const p = r.source;
@@ -105,7 +111,7 @@ export function openLocalization() {
         <p class="loc-text" dir="auto" lang="${r.languages.length===1?r.languages[0]:'und'}">${esc(r.original)}</p>
         ${risk}${r.ambiguous?`<p class="loc-warning">${t.price}</p>`:''}
         <div data-result aria-live="polite"></div>
-        <button class="btn sm" data-tr="${i}">${t.translate} · ${names[fields.target]}</button>
+        <button class="btn sm" ${provider?'':'disabled'} data-tr="${i}">${t.translate} · ${names[fields.target]}</button>
       </article>`;
     }).join('') + (shown < rows.length ? `<button class="btn" data-more>${t.more}</button>` : '');
   }
@@ -120,6 +126,10 @@ export function openLocalization() {
     const btn = article.querySelector('[data-tr]');
     btn.textContent = tr.status==='translated'? t.hide : t.close;
     btn.dataset.dismiss = '';
+    // A translation grows the card above the focused button. On a small
+    // screen the result and the undo action must remain in reach.
+    if (tr.status==='translated' && matchMedia('(max-width:630px)').matches) $('details').open=false;
+    article.scrollIntoView({block:'nearest',behavior:'instant'});
   }
   async function load(i = null) {
     cancel();
@@ -128,7 +138,7 @@ export function openLocalization() {
     const req = {world_id:world.world_id, region:fields.region||null, language:fields.language||null,
       reader:Number(fields.reader)||null, query:fields.query};
     if (source) req.translate = {...source.source,revision,target:fields.target};
-    else { $('section').replaceChildren(); shown=20; }
+    else { $('section').replaceChildren(); $('[data-ability]').textContent=''; shown=20; }
     const status = $('[role=status]');
     status.innerHTML = `${t.loading} <button class="btn sm" data-cancel>${t.cancel}</button>`;
     const ctl = flight = new AbortController();
@@ -142,6 +152,7 @@ export function openLocalization() {
       if (data.world_id!==req.world_id || data.reader!==req.reader || !Array.isArray(data.rows)
           || !Number.isSafeInteger(data.revision)) throw Error('stale');
       if (source) {
+        if (!provider || data.provider_available!==true) throw Error('unavailable');
         const row = data.rows[0];
         if (data.revision!==revision || data.rows.length!==1 ||
           Object.keys(source.source).some(k=>source.source[k]!==row.source[k]) ||
@@ -151,7 +162,7 @@ export function openLocalization() {
         status.textContent = `${t.found}: ${rows.length} · ${t.cost}`;
         renderResult(i,row);
       } else {
-        rows=data.rows; revision=data.revision; draw();
+        rows=data.rows; revision=data.revision; skills=data.skills; provider=data.provider_available===true; draw();
       }
     } catch {
       if (next===token && d.open) {
@@ -195,7 +206,7 @@ export function openLocalization() {
     else if (b.hasAttribute('data-cancel')) clear(t.dirty);
     else if (b.hasAttribute('data-more')) { cancel(); const first=shown; shown+=20; draw(); $(`[data-tr="${first}"]`)?.focus(); }
     else if (b.hasAttribute('data-dismiss')) {
-      cancel(); b.closest('article').querySelector('[data-result]').replaceChildren();
+      cancel(); $('details').open=true; b.closest('article').querySelector('[data-result]').replaceChildren();
       delete b.dataset.dismiss; b.textContent=`${t.translate} · ${names[fields.target]}`;
       $('[role=status]').textContent=`${t.found}: ${rows.length} · ${t.cost}`;
     } else if (b.hasAttribute('data-tr')) load(Number(b.dataset.tr));

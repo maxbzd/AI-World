@@ -5,7 +5,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import random
 import shutil
 import sqlite3
 import statistics
@@ -183,6 +182,13 @@ def browser_checks(exe, db, ident, output, independent):
                 expect(result).to_contain_text("Pracownia nie jest otwarta")
                 expect(result).to_contain_text("003.50 zł" if independent else "12,45 ₴")
                 assert dialog.evaluate("d=>d.scrollWidth<=d.clientWidth+1")
+                expect(dialog.locator("[data-ability]")).to_contain_text("Навички")
+                expect(dialog.locator("[data-ability]")).to_contain_text("#2")
+                assert dialog.locator("[data-result] .loc-text").evaluate("""el=>{
+                    const text=el.getBoundingClientRect(), d=el.closest('dialog');
+                    return text.top>=d.querySelector('header').getBoundingClientRect().bottom-1 &&
+                           text.bottom<=d.getBoundingClientRect().bottom+1;
+                }""")
                 page.screenshot(path=str(output/f"{width}.jpg"),type="jpeg",quality=77)
                 tr.press("Enter")
                 expect(result).to_be_empty()
@@ -230,6 +236,20 @@ def browser_checks(exe, db, ident, output, independent):
                 page.close()
                 print(json.dumps({"width":width,"keyboard":True,"network_errors_injected":1,
                                   "cancel":True,"stale":True,"external":external,"errors":errors}),flush=True)
+        with server(exe,db,ident,"original") as (url,_):
+            page=browser.new_page(viewport={"width":768,"height":1024},reduced_motion="reduce")
+            page.goto(url+"/#/social")
+            page.locator("[data-localization]").click()
+            expect(page.locator("[data-ability]")).to_contain_text("Переводчик отключён")
+            expect(page.locator("[data-tr]").first).to_be_disabled()
+            expect(page.locator("[data-result] .loc-text")).to_have_count(0)
+            page.close()
+        with server(exe,db,ident,"off") as (url,_):
+            page=browser.new_page(reduced_motion="reduce")
+            page.goto(url+"/#/social")
+            expect(page.locator(".rd-social")).to_be_visible()
+            expect(page.locator("[data-localization]")).to_have_count(0)
+            page.close()
         browser.close()
 
 

@@ -4,6 +4,9 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+#[cfg(test)]
+#[path = "../../../lab/internet-2027/114-localization/facts.rs"]
+mod facts;
 mod phrasebook;
 #[cfg(test)]
 mod tests;
@@ -122,12 +125,19 @@ fn notice(text: &str) -> Option<Reading<'_>> {
     let (place, rest) = text.split_once(" · ")?;
     let region = Region::from_text(place)?;
     let (name, rest) = rest.split_once(": ")?;
-    if name.len() > 120
-        || !name.starts_with(char::is_alphabetic)
-        || !name.ends_with(char::is_alphabetic)
-        || !name
-            .chars()
-            .all(|c| c.is_alphabetic() || matches!(c, ' ' | '-' | '’' | '\'' | 'ʼ'))
+    // Do not treat a qualifying phrase ("Не правда что: …") as a
+    // person's name. This intentionally rejects some legitimate names.
+    if name.is_empty()
+        || name.len() > 120
+        || name.split(' ').count() > 2
+        || name.split([' ', '-', '’', '\'', 'ʼ']).any(|piece| {
+            !piece.starts_with(char::is_uppercase)
+                || !piece.chars().all(char::is_alphabetic)
+                || matches!(
+                    piece.to_lowercase().as_str(),
+                    "не" | "нет" | "ні" | "nie" | "czy" | "если" | "якщо" | "jeśli"
+                )
+        })
     {
         return None;
     }

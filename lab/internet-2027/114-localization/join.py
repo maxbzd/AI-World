@@ -8,7 +8,7 @@ import sys
 BASE = "5f3e190d7498f94ad6a0635a7e2181822f46b224"
 CATALOG = "185d2e669735f689c3be99d30d9b14a8d69ce14c"
 INDEX = "c2e19bf752a52200379b87626b0de2ed3134493a"
-dest = Path(sys.argv[1]).absolute()
+dest = Path(sys.argv[1]).resolve()
 if dest.exists() or dest.is_relative_to(Path.cwd()):
     raise SystemExit("Use a fresh sibling directory")
 env = {**os.environ, "GIT_OPTIONAL_LOCKS":"0"}

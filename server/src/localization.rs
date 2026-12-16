@@ -95,6 +95,9 @@ fn project(sim: &Sim, id: &str, mode: Mode, req: Lookup) -> Result<Value, Reject
         || req.world_id != id
         || id.is_empty()
         || id.len() > 96
+        || !id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"-._".contains(&b))
         || w.residents.values().any(|r| r.real)
     {
         return Err(conflict());
@@ -119,6 +122,21 @@ fn project(sim: &Sim, id: &str, mode: Mode, req: Lookup) -> Result<Value, Reject
     {
         return Err(conflict());
     }
+    // The existing R6 dossier exposes these skills. Return only coarse
+    // bands for the selected living reader, never another person's profile.
+    let skills = reader.map(|r| {
+        [Language::Ru, Language::Uk, Language::Pl]
+            .into_iter()
+            .map(|l| {
+                let band = r
+                    .languages
+                    .get(l.code())
+                    .filter(|&&n| (0.0..=1.0).contains(&n))
+                    .map(|&n| n >= 0.6);
+                (l.code(), band)
+            })
+            .collect::<std::collections::BTreeMap<_, _>>()
+    });
     let mut rows = Vec::new();
     let mut seen = BTreeSet::new();
     for post in w.posts.iter().rev().filter(|p| p.at <= w.now) {
@@ -159,7 +177,7 @@ fn project(sim: &Sim, id: &str, mode: Mode, req: Lookup) -> Result<Value, Reject
         return Err(conflict());
     }
     Ok(
-        json!({"world_id":id, "revision":revision,"now_minute":now,"reader":req.reader,
+        json!({"world_id":id, "revision":revision,"now_minute":now,"reader":req.reader,"skills":skills,
               "cost_minutes":0,"amount_minor":0,"provider_available":mode==Mode::Local,
               "rows":rows}),
     )

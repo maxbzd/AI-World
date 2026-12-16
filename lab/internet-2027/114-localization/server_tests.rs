@@ -146,3 +146,21 @@ fn no_partial_snapshots_or_v7_fallback() {
     .unwrap();
     assert!(read(&s, body(), Mode::Local).is_err());
 }
+
+#[test]
+fn skills_are_scoped_to_the_selected_reader() {
+    let (_dir, mut s) = create();
+    let r = s.world.residents.get_mut(&2).unwrap();
+    r.languages = std::collections::BTreeMap::from([
+        ("ru".into(), 0.59),
+        ("uk".into(), 0.6),
+        ("en".into(), 1.0),
+    ]);
+    let out = read(&s, body(), Mode::Local).unwrap();
+    assert_eq!(out["skills"], json!({"ru":false,"uk":true,"pl":null}));
+    assert_eq!(out["rows"][0]["risk"], "higher");
+    let observer = read(&s, json!({"world_id":"w-a"}), Mode::Local).unwrap();
+    assert!(observer["skills"].is_null() && observer["rows"][0]["risk"].is_null());
+    s.world.residents.get_mut(&2).unwrap().alive = false;
+    assert!(read(&s, body(), Mode::Local).is_err());
+}
