@@ -1,0 +1,4 @@
+Chromium 156.0.8078.129
+{"seed": 11071, "width": 390, "world": "w20261216-205614", "root": 26, "retellings": [28, 30], "opposition": 35, "article": 33, "errors": [], "wiki_events": 18}
+{"seed": 11072, "width": 768, "world": "w20261216-205631", "root": 26, "retellings": [28, 30], "opposition": 35, "article": 33, "errors": [], "wiki_events": 18}
+{"seed": 11073, "width": 1440, "world": "w20261216-205642", "root": 26, "retellings": [28, 30], "opposition": 35, "article": 33, "errors": [], "wiki_events": 18}
