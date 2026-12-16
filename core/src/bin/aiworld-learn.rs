@@ -1,7 +1,11 @@
 //! Explicit local owner intervention on an offline copy. Reading is side-effect free.
 use aiworld_core::{
     learn::{FileOwner, Request},
+    mind::{Brain, CacheMode},
+    mock::MockMind,
     pack::Pack,
+    sim::Sim,
+    time::SimTime,
 };
 use anyhow::{Result, ensure};
 use clap::Parser;
@@ -21,6 +25,12 @@ struct Args {
     /// Явное вмешательство владельца. JSON с полным намерением и ожидаемой версией.
     #[arg(long)]
     god_json: Option<String>,
+    /// Запустить обычный мир MockMind до абсолютной минуты R6 (максимум 31 день).
+    #[arg(long, requires = "world_id", conflicts_with = "god_json")]
+    run_to: Option<i64>,
+    /// Ключ файла из каталога. Не переносите на другую копию.
+    #[arg(long, requires = "run_to")]
+    world_id: Option<String>,
 }
 
 fn main() -> Result<()> {
@@ -30,7 +40,31 @@ fn main() -> Result<()> {
         enabled,
         "Включите AIWORLD_LEARN=1 только на отдельной копии"
     );
-    let owner = FileOwner::open(&a.db, &Pack::load(&a.pack)?, a.actor, enabled)?;
+    let pack = Pack::load(&a.pack)?;
+    let owner = FileOwner::open(&a.db, &pack, a.actor, enabled)?;
+    if let Some(target) = a.run_to {
+        let desk = owner.desk()?;
+        ensure!(a.world_id.as_ref() == Some(&desk.world_id), "WrongWorld");
+        ensure!(
+            (desk.now_minute..=desk.now_minute + 31 * 1440).contains(&target)
+                && target <= SimTime::from_ymd(9999, 12, 31).0,
+            "InvalidTime"
+        );
+        if target > desk.now_minute {
+            let mut sim = Sim::open_saved(
+                &a.db,
+                pack,
+                Brain::new(Box::new(MockMind), CacheMode::Record),
+            )?;
+            ensure!(sim.world.now.0 == desk.now_minute, "Stale");
+            sim.run_until(SimTime(target))?;
+        }
+        println!(
+            "{}",
+            serde_json::json!({"now_minute":target,"simulation":true})
+        );
+        return Ok(());
+    }
     if let Some(command) = a.god_json {
         ensure!(command.len() <= 4096, "Слишком длинное намерение");
         let request: Request = serde_json::from_str(&command)?;
