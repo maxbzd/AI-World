@@ -1,6 +1,7 @@
 """Disposable Desktop profile. Real Chromium clicks, no synthetic DOM or mocked API."""
 import argparse
 import json
+import contextlib
 import os
 import socket
 import subprocess
@@ -81,7 +82,12 @@ def test(browser, base, seed, width):
             card = page.locator('.sx-post').first
             card.locator('summary').click()
             center(card)
+            assert 'подтверждённых' in card.inner_text().lower()
+            assert get('/api/world')['digest'] == digest
+            assert get('/api/events?after=0&limit=1')['head_seq'] == head
+            assert not errors, errors
             snap('off')
+            print('OFF',seed,head,digest,flush=True)
             return
         print('confirmed', page.locator('#sx-confirmed').inner_text(), 'head', head, flush=True)
         await_empty = page.locator('.sx-post').filter(has_not=page.locator('.sx-trail li')).first
@@ -138,8 +144,10 @@ def test(browser, base, seed, width):
         assert not errors, errors
         print(json.dumps(dict(seed=seed,width=width,head=head,post=current,rows=rows,digest=digest),ensure_ascii=False),flush=True)
     except Exception:
-        print(errors, page.locator('body').inner_text()[:700],flush=True)
-        snap('debug')
+        # A crashed target cannot take a picture. Preserve the original error.
+        with contextlib.suppress(Exception):
+            print(errors, page.locator('body').inner_text()[:700],flush=True)
+            snap('debug')
         raise
     finally:
         page.close()

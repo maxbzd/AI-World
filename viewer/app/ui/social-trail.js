@@ -30,7 +30,7 @@ export function trailHTML(p, rows, open) {
     ${receipts ? `<ul>${receipts}</ul>` : `<p>${empty}</p>`}
     ${coverage}
     <footer>${p.publicSource ? anchor(p,p.seq,'Публикация') : 'Исходная запись не загружена'}
-    <span>В счётчике автора есть и внешняя аудитория. Подписки жителей не прибавляются повторно.</span></footer>
+    <span>Счётчик автора может включать внешнюю аудиторию. Эти подписки отдельно не прибавляем.</span></footer>
   </details>`;
 }
 
