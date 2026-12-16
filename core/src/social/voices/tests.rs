@@ -595,3 +595,26 @@ fn chain_cannot_promote_an_expired_or_hidden_origin() {
         );
     }
 }
+
+#[test]
+fn opt_out_is_not_an_invitation() {
+    let tw = turn();
+    for text in [
+        "Риторический вопрос: что тут делает хлеб?",
+        "Закрыли обсуждение. Кто едет автобусом?",
+        "Где купить краски? Просьба воздержаться от ответа.",
+    ] {
+        let r = row(text);
+        for choice in [
+            line(r),
+            Quote(r),
+            Forward {
+                source: r,
+                recipient: acct(17, Service::X),
+                requested: Topic::Bread,
+            },
+        ] {
+            assert!(ask(tw, choice).is_none());
+        }
+    }
+}

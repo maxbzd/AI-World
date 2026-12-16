@@ -472,6 +472,7 @@ fn main() {
         thread
     );
     let mut authors = BTreeSet::new();
+    let mut last = -1;
     let mut distinct = BTreeSet::new();
     let mut chain = vec![];
     let (mut meets, mut sleep, mut posts, mut cost) = (0, 0, 0, 0);
@@ -499,6 +500,13 @@ fn main() {
                     }
                 }
                 if let Some(r) = &a.reaction83 {
+                    if r.request.request_id.starts_with("game88:") {
+                        assert!(
+                            r.at_minute >= last,
+                            "a later scheduled reflection cannot see a future reply"
+                        );
+                        last = r.at_minute;
+                    }
                     assert_eq!(r.post_id, 1);
                     assert_eq!(r.event_id, index as u64 + 1);
                     assert_eq!(r.at_minute, t.0);

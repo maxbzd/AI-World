@@ -54,6 +54,7 @@ def main():
         ap.add_argument("--" + flag, required=True)
     ap.add_argument("--holdout", action="store_true")
     args = ap.parse_args()
+    assert Path(args.stock).read_bytes() != Path(args.patched).read_bytes(), "separate build trees required"
     start = 88711 if args.holdout else 88011
     with TemporaryDirectory(prefix="v88-contract-") as t:
         print(run(args.game, Path(t) / "auth.db", "contract", start).strip())
@@ -67,6 +68,17 @@ def main():
             old = t / "old.db"
             run(args.stock, old, seed, 30, 14)
             row["off"], row["legacy_events"] = snapshot(old)
+            with closing(sqlite3.connect(old)) as db:
+                stock_posts = [(a["minutes"], d["text"], d["comments"])
+                               for p, in db.execute("SELECT payload FROM events WHERE kind='action_resolved'")
+                               for a in json.loads(p)["actions"] if a["ok"]
+                               for _, d in a["effects"] if d["type"] == "post"]
+            row["stock"] = {
+                "posts": len(stock_posts),
+                "repeats": len(stock_posts) - len({text for _, text, _ in stock_posts}),
+                "estimated_comments": sum(n for _, _, n in stock_posts),
+                "post_minutes": sum(m for m, _, _ in stock_posts),
+            }
             run(args.game, old, "validate")
             assert snapshot(old)[0] == row["off"]
             vanilla = t / "off.db"

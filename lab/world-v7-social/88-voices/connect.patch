@@ -1,5 +1,5 @@
 diff --git a/core/src/sim.rs b/core/src/sim.rs
-index 10266e0..fbdbfa3 100644
+index 10266e0..f00e329 100644
 --- a/core/src/sim.rs
 +++ b/core/src/sim.rs
 @@ -79,6 +79,7 @@ pub struct Sim {
@@ -19,12 +19,32 @@ index 10266e0..fbdbfa3 100644
      }
 
      /// Creates a new world file with a founding population drawn from the pack's statistics.
-@@ -986,7 +987,7 @@ impl Sim {
+@@ -961,6 +962,16 @@ impl Sim {
+         self.sync_wake(id);
+
+         let mut clock = t;
++        // Keep all automatic replies in reflection-time order, never order
++        // by how long the actor's unrelated plans would have taken.
++        if self.reactions83 && self.voices88 && weekly && offline && player.is_none() && self.reading.rule.is_none() {
++            let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
++            if let Some(event) = social::accounts::discussion83::decide(&self.world,id,t,judge,&context,true)? {
++                self.emit(t,event)?;
++                clock = t.plus_minutes(15);
++                self.stats.actions_ok += 1;
++            }
++        }
+         for (i, intent) in intents.iter().enumerate() {
+             let planned: &[Primitive] = plans.get(i).map(|v| v.as_slice()).unwrap_or(&[]);
+             let mut actions = {
+@@ -984,9 +995,9 @@ impl Sim {
+             self.emit(clock, Event::ActionResolved { id, intent: intent.clone(), actions })?;
+             clock = clock.plus_minutes(minutes);
          }
-         if self.reactions83 && weekly && offline && player.is_none() && self.reading.rule.is_none() {
+-        if self.reactions83 && weekly && offline && player.is_none() && self.reading.rule.is_none() {
++        if self.reactions83 && !self.voices88 && weekly && offline && player.is_none() && self.reading.rule.is_none() {
              let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
 -            if let Some(event) = social::accounts::discussion83::decide(&self.world,id,clock,judge,&context)? {
-+            if let Some(event) = social::accounts::discussion83::decide(&self.world,id,clock,judge,&context,self.voices88)? {
++            if let Some(event) = social::accounts::discussion83::decide(&self.world,id,clock,judge,&context,false)? {
                  self.emit(clock,event)?;
                  clock = clock.plus_minutes(15);
                  self.stats.actions_ok += 1;
@@ -41,7 +61,7 @@ index 3f360c4..2aef0a9 100644
 
  use crate::pack::SocialCfg;
 diff --git a/core/src/social/reactions/bridge.rs b/core/src/social/reactions/bridge.rs
-index 2208a9c..8c41939 100644
+index 2208a9c..9388dc8 100644
 --- a/core/src/social/reactions/bridge.rs
 +++ b/core/src/social/reactions/bridge.rs
 @@ -7,6 +7,8 @@ use crate::{
@@ -62,7 +82,7 @@ index 2208a9c..8c41939 100644
              return deny("reserved");
          }
          let now = w.now;
-@@ -262,6 +264,7 @@ fn choose(
+@@ -262,11 +264,12 @@ fn choose(
      principal: u32,
      t: SimTime,
      session: &archive::Session,
@@ -70,6 +90,12 @@ index 2208a9c..8c41939 100644
  ) -> Option<rx::Confirmed> {
      let reg = &w.social_registry;
      let me = w.residents.get(&principal)?;
+     let week = w.paths.get(&principal)?.last_week?;
+-    if me.real || !life::available(me, t) || t < week || t.plus_minutes(MINUTES) > week.plus_days(1)
++    if (voices88 && t != week) || me.real || !life::available(me, t) || t < week || t.plus_minutes(MINUTES) > week.plus_days(1)
+     {
+         return None;
+     }
 @@ -295,7 +298,11 @@ fn choose(
                  {
                      continue;
