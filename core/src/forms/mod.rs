@@ -14,6 +14,7 @@ const MAX: i64 = (1 << 53) - 1;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Target {
+    pub world_id: String,
     pub site_id: u64,
     pub page_id: u64,
     pub owner_id: u32,
@@ -24,17 +25,17 @@ pub struct Target {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Service {
-    Survey,
+    Survey {},
     Booking {
         start_minute: i64,
         duration_minutes: u16,
     },
-    Application,
+    Application {},
     Vote {
         left: String,
         right: String,
     },
-    Order,
+    Order {},
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -69,7 +70,7 @@ pub enum Answer {
         interest: Interest,
         experienced: bool,
     },
-    Booking,
+    Booking {},
     Application {
         role: Role,
     },
@@ -207,14 +208,14 @@ impl Terms {
                     && line(right, 48)
                     && left.to_lowercase() != right.to_lowercase()
             }
-            Service::Order => self.unit_minor > 0,
+            Service::Order {} => self.unit_minor > 0,
             _ => self.unit_minor == 0,
         }
     }
     fn price(&self, answer: &Answer) -> Result<i64, Reason> {
         match (&self.service, answer) {
             (
-                Service::Order,
+                Service::Order {},
                 Answer::Order {
                     quantity: n @ 1..=9,
                 },
@@ -222,10 +223,10 @@ impl Terms {
                 .unit_minor
                 .checked_mul(i64::from(*n))
                 .ok_or(Reason::Invalid),
-            (Service::Booking { .. }, Answer::Booking)
-            | (Service::Survey, Answer::Survey { .. })
+            (Service::Booking { .. }, Answer::Booking {})
+            | (Service::Survey {}, Answer::Survey { .. })
             | (Service::Vote { .. }, Answer::Vote { option: 0..=1 })
-            | (Service::Application, Answer::Application { .. }) => Ok(self.unit_minor),
+            | (Service::Application {}, Answer::Application { .. }) => Ok(self.unit_minor),
             _ => Err(Reason::Invalid),
         }
     }
@@ -454,6 +455,7 @@ impl Record {
             Intent::Publish { previous, terms } => {
                 let id = previous.as_ref().map_or(seq as u64, |p| p.page_id);
                 let target = Target {
+                    world_id: c.world_id.clone(),
                     site_id: id,
                     page_id: id,
                     owner_id: c.actor,
