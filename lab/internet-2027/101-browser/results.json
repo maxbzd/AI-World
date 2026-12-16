@@ -1,0 +1,737 @@
+{
+  "sha": "4a3893afe86fe176473699d757a3187a5709a5bc",
+  "control": [
+    {
+      "seed": 101001,
+      "width": 390,
+      "world_id": "w20261216-120528",
+      "clone": "w20261216-120530",
+      "post": 21,
+      "before": {
+        "seed": 101001,
+        "minute": 10080,
+        "digest": "f8ccdd90317a0e25",
+        "head": 454,
+        "journal": "3e708abc6bb82272473646c5cc5df10c892b9aa609e133b6ceadaa4415f86339",
+        "wallets": "e51a7218e4329c86ab88401d4c9289ae805ddb861a2dfc262c8f5f6b2685d621",
+        "total_minor": 1163517290,
+        "posts": 21
+      },
+      "open_ms": 168.5,
+      "scroll": 4188,
+      "delta": 0,
+      "base_heap": 2947956,
+      "end_heap": 3409968,
+      "day_on_ms": 1615.2,
+      "day_off_ms": 1618.3,
+      "after": {
+        "seed": 101001,
+        "minute": 11520,
+        "digest": "9c13d1984727a5d6",
+        "head": 535,
+        "journal": "60f9a3d6fced467572cb434ebfc98d3fae5fb923d8ccfa403192b6fb1bcbff2c",
+        "wallets": "362e9ada93186095f2afacce3a3044555bc67f0043461695dea449f9e6cf69f9",
+        "total_minor": 1156801773,
+        "posts": 28
+      }
+    },
+    {
+      "seed": 101002,
+      "width": 768,
+      "world_id": "w20261216-120539",
+      "clone": "w20261216-120540",
+      "post": 10,
+      "before": {
+        "seed": 101002,
+        "minute": 10080,
+        "digest": "6c71b9ca70ddf030",
+        "head": 445,
+        "journal": "9b76cd60d28850acdc2db70a2f1122dce8e51a1852a3997376720dabe828ad36",
+        "wallets": "8de52770625f83611c6ea48257f10211fd8dff3e18df0212f2ec5696b9e498eb",
+        "total_minor": 986271202,
+        "posts": 10
+      },
+      "open_ms": 108.9,
+      "scroll": 803,
+      "delta": 0,
+      "base_heap": 3004332,
+      "end_heap": 3468772,
+      "day_on_ms": 1623.7,
+      "day_off_ms": 1638.6,
+      "after": {
+        "seed": 101002,
+        "minute": 11520,
+        "digest": "bdc62b5f3e25f67f",
+        "head": 535,
+        "journal": "57e113dd3a0785427f1389033c2ff4cc80723977524fdada525da1eebd67c788",
+        "wallets": "acbdba4e0af88eb1f3900650d3295d7743b760ae6f5236dbaa0f403bc006898d",
+        "total_minor": 978556338,
+        "posts": 16
+      }
+    },
+    {
+      "seed": 101003,
+      "width": 1440,
+      "world_id": "w20261216-120549",
+      "clone": "w20261216-120551",
+      "post": 11,
+      "before": {
+        "seed": 101003,
+        "minute": 10080,
+        "digest": "aec7333ab78b6557",
+        "head": 453,
+        "journal": "51e7529d84bc1c1e2679c062d80047b46cb241499d1939dfc0ce01717f4d45f9",
+        "wallets": "083f3b211b32f8263b953d1a4771bf8f5088e1c498d394dbf45f386586438947",
+        "total_minor": 926679195,
+        "posts": 11
+      },
+      "open_ms": 138.3,
+      "scroll": 719,
+      "delta": 0,
+      "base_heap": 2990112,
+      "end_heap": 3463912,
+      "day_on_ms": 1615.9,
+      "day_off_ms": 1623.4,
+      "after": {
+        "seed": 101003,
+        "minute": 11520,
+        "digest": "36bf767f407aed12",
+        "head": 530,
+        "journal": "172d434ef71ddcfcb54afa0121bca988bbc9eabe0aa7c74165ebc7f354f96581",
+        "wallets": "c3b670190d114f5c3cfb90109885ef5ece6e29b5b908c9ceb0d065db4aaeb4d9",
+        "total_minor": 918520013,
+        "posts": 13
+      }
+    }
+  ],
+  "repeat": [
+    {
+      "seed": 101001,
+      "width": 390,
+      "world_id": "w20261216-120600",
+      "clone": "w20261216-120602",
+      "post": 21,
+      "before": {
+        "seed": 101001,
+        "minute": 10080,
+        "digest": "f8ccdd90317a0e25",
+        "head": 454,
+        "journal": "3e708abc6bb82272473646c5cc5df10c892b9aa609e133b6ceadaa4415f86339",
+        "wallets": "e51a7218e4329c86ab88401d4c9289ae805ddb861a2dfc262c8f5f6b2685d621",
+        "total_minor": 1163517290,
+        "posts": 21
+      },
+      "open_ms": 156.1,
+      "scroll": 4188,
+      "delta": 0,
+      "base_heap": 2942356,
+      "end_heap": 3412304,
+      "day_on_ms": 1626.0,
+      "day_off_ms": 1678.7,
+      "after": {
+        "seed": 101001,
+        "minute": 11520,
+        "digest": "9c13d1984727a5d6",
+        "head": 535,
+        "journal": "60f9a3d6fced467572cb434ebfc98d3fae5fb923d8ccfa403192b6fb1bcbff2c",
+        "wallets": "362e9ada93186095f2afacce3a3044555bc67f0043461695dea449f9e6cf69f9",
+        "total_minor": 1156801773,
+        "posts": 28
+      }
+    },
+    {
+      "seed": 101002,
+      "width": 768,
+      "world_id": "w20261216-120611",
+      "clone": "w20261216-120613",
+      "post": 10,
+      "before": {
+        "seed": 101002,
+        "minute": 10080,
+        "digest": "6c71b9ca70ddf030",
+        "head": 445,
+        "journal": "9b76cd60d28850acdc2db70a2f1122dce8e51a1852a3997376720dabe828ad36",
+        "wallets": "8de52770625f83611c6ea48257f10211fd8dff3e18df0212f2ec5696b9e498eb",
+        "total_minor": 986271202,
+        "posts": 10
+      },
+      "open_ms": 69.7,
+      "scroll": 803,
+      "delta": 0,
+      "base_heap": 3004332,
+      "end_heap": 3468952,
+      "day_on_ms": 1622.5,
+      "day_off_ms": 1631.6,
+      "after": {
+        "seed": 101002,
+        "minute": 11520,
+        "digest": "bdc62b5f3e25f67f",
+        "head": 535,
+        "journal": "57e113dd3a0785427f1389033c2ff4cc80723977524fdada525da1eebd67c788",
+        "wallets": "acbdba4e0af88eb1f3900650d3295d7743b760ae6f5236dbaa0f403bc006898d",
+        "total_minor": 978556338,
+        "posts": 16
+      }
+    },
+    {
+      "seed": 101003,
+      "width": 1440,
+      "world_id": "w20261216-120621",
+      "clone": "w20261216-120623",
+      "post": 11,
+      "before": {
+        "seed": 101003,
+        "minute": 10080,
+        "digest": "aec7333ab78b6557",
+        "head": 453,
+        "journal": "51e7529d84bc1c1e2679c062d80047b46cb241499d1939dfc0ce01717f4d45f9",
+        "wallets": "083f3b211b32f8263b953d1a4771bf8f5088e1c498d394dbf45f386586438947",
+        "total_minor": 926679195,
+        "posts": 11
+      },
+      "open_ms": 120.2,
+      "scroll": 719,
+      "delta": 0,
+      "base_heap": 3014088,
+      "end_heap": 3462896,
+      "day_on_ms": 1618.3,
+      "day_off_ms": 1607.4,
+      "after": {
+        "seed": 101003,
+        "minute": 11520,
+        "digest": "36bf767f407aed12",
+        "head": 530,
+        "journal": "172d434ef71ddcfcb54afa0121bca988bbc9eabe0aa7c74165ebc7f354f96581",
+        "wallets": "c3b670190d114f5c3cfb90109885ef5ece6e29b5b908c9ceb0d065db4aaeb4d9",
+        "total_minor": 918520013,
+        "posts": 13
+      }
+    }
+  ],
+  "fresh": [
+    {
+      "seed": 101101,
+      "width": 390,
+      "world_id": "w20261216-120455",
+      "clone": "w20261216-120458",
+      "post": 16,
+      "before": {
+        "seed": 101101,
+        "minute": 10080,
+        "digest": "c1f4cc9eed3ac0f2",
+        "head": 460,
+        "journal": "11159db7f6e8abd8b74d72c507ddf40d76a8c7b4bf0debd572c5d41458ed779e",
+        "wallets": "ca232c0f8a3b3bbd26ba84e77e9adacf341531b6e14d631d5a537a89662ee2e0",
+        "total_minor": 699661979,
+        "posts": 16
+      },
+      "open_ms": 116.6,
+      "scroll": 3208,
+      "delta": 0,
+      "base_heap": 3040572,
+      "end_heap": 3508384,
+      "day_on_ms": 1635.7,
+      "day_off_ms": 1607.7,
+      "after": {
+        "seed": 101101,
+        "minute": 11520,
+        "digest": "9c731a3598f97f86",
+        "head": 541,
+        "journal": "4bd10caa1f7bb661dfc80b45b1c670fc63c810cc5dfd574cc37dadf7ea79db55",
+        "wallets": "24e609e6c614d047678d1ae42a4f2e5abe1fd09a9082595fc5c28ef061628723",
+        "total_minor": 660376048,
+        "posts": 20
+      }
+    },
+    {
+      "seed": 101102,
+      "width": 768,
+      "world_id": "w20261216-120507",
+      "clone": "w20261216-120509",
+      "post": 23,
+      "before": {
+        "seed": 101102,
+        "minute": 10080,
+        "digest": "1ea302ac8938942f",
+        "head": 453,
+        "journal": "82e707e47fb49bb2b458133371e86d01a12c5f997fcc2c05e2362bf4147800ca",
+        "wallets": "7f02101c0df56a0240e47651010b518d29d375db3c200730320d3f7ce0f7a39c",
+        "total_minor": 949428317,
+        "posts": 23
+      },
+      "open_ms": 96.6,
+      "scroll": 2188,
+      "delta": 0,
+      "base_heap": 3058208,
+      "end_heap": 3525080,
+      "day_on_ms": 1610.6,
+      "day_off_ms": 1636.4,
+      "after": {
+        "seed": 101102,
+        "minute": 11520,
+        "digest": "5ffab695098755e4",
+        "head": 538,
+        "journal": "2947277eae7f12695f730b47c1868f5ae2f233f8600aac9855c7f52a98b3af3b",
+        "wallets": "2e303fabf50b64b7135e9a71678ef7963394b9c55f5ed35df38b7fc2f9219ae8",
+        "total_minor": 945775095,
+        "posts": 25
+      }
+    },
+    {
+      "seed": 101103,
+      "width": 1440,
+      "world_id": "w20261216-120517",
+      "clone": "w20261216-120519",
+      "post": 14,
+      "before": {
+        "seed": 101103,
+        "minute": 10080,
+        "digest": "c4d82a23a9ae1d60",
+        "head": 435,
+        "journal": "08df380437bbc9d2c4569a57fd5f766622250e821b1fe21db19ee9217d2f8390",
+        "wallets": "10a512777ce95c46c012426b6a27bbea72121576684b12d163a645c75b51157c",
+        "total_minor": 977459856,
+        "posts": 14
+      },
+      "open_ms": 122.3,
+      "scroll": 931,
+      "delta": 0,
+      "base_heap": 2992832,
+      "end_heap": 3460844,
+      "day_on_ms": 1679.2,
+      "day_off_ms": 1661.9,
+      "after": {
+        "seed": 101103,
+        "minute": 11520,
+        "digest": "f520985d5a16f172",
+        "head": 534,
+        "journal": "e76c665011ce383e368c0368c5d2f90554f930262ae51ec4060f06f0077d0150",
+        "wallets": "fd1e6e2849090c7b2969223b0cfd529ff0745043d76781841953b9eb697bf6eb",
+        "total_minor": 969843229,
+        "posts": 18
+      }
+    }
+  ],
+  "negative": [
+    {
+      "width": 390,
+      "seed": 101201,
+      "world_id": "w20261216-115628",
+      "clone": "w20261216-115630",
+      "external_rejected": 8,
+      "stale_ms": 1372.6,
+      "long_length": 32055,
+      "old_profile_preserved": true,
+      "stale_dropped": true,
+      "kept_journal": "e78e2cb39050694a385e651e4028d6c66f2437ab7f646b8f9ce4bb51008efa19"
+    },
+    {
+      "width": 768,
+      "seed": 101202,
+      "world_id": "w20261216-115635",
+      "clone": "w20261216-115637",
+      "external_rejected": 8,
+      "stale_ms": 1366.5,
+      "long_length": 32055,
+      "old_profile_preserved": true,
+      "stale_dropped": true,
+      "kept_journal": "c09a01cb78b202305039deaab870f96095fb4b62fd9ef57a3bd39ba76d88e4a4"
+    },
+    {
+      "width": 1440,
+      "seed": 101203,
+      "world_id": "w20261216-115642",
+      "clone": "w20261216-115644",
+      "external_rejected": 8,
+      "stale_ms": 1298.2,
+      "long_length": 32055,
+      "old_profile_preserved": true,
+      "stale_dropped": true,
+      "kept_journal": "39f2a1354f424b75cbf2a88957d9b792ed89d63da0c4ed89ce3d324200093ec8"
+    }
+  ],
+  "legacy": [
+    {
+      "world_id": "w20261216-115701",
+      "before": {
+        "seed": 101251,
+        "minute": 10080,
+        "digest": "61717b65b83fd4dc",
+        "head": 453,
+        "journal": "1e9efff4e82c3cbf327c0f9c22b157622e74062bae9401f5df74111e789df91c",
+        "wallets": "e2e536b5f782a6a1fa3844451039e3d0929f1e7193a029a3b4e9d3faa75d9101",
+        "total_minor": 944502281,
+        "posts": 14
+      },
+      "widths": [
+        390,
+        768,
+        1440
+      ]
+    }
+  ],
+  "second": [
+    {
+      "seed": 101501,
+      "width": 390,
+      "restored": 3,
+      "memory_only": 4,
+      "journal": "4866a6286c12891b90813f878e27ab153bd571f5856b1f7b4ac4d2a06acec67a"
+    },
+    {
+      "seed": 101502,
+      "width": 768,
+      "restored": 3,
+      "memory_only": 4,
+      "journal": "9743a967c4038723d19d987f017348c7e87c55f65cb8632ca4bf679d04f8ee18"
+    },
+    {
+      "seed": 101503,
+      "width": 1440,
+      "restored": 3,
+      "memory_only": 4,
+      "journal": "3428695cd57392051807970ac6be742c5f2cc11214ba55e35f8bf70d2e3c8b20"
+    }
+  ],
+  "joint": [
+    {
+      "seed": 101351,
+      "world_id": "w20261216-115710",
+      "width": 390,
+      "start": {
+        "buyer": 2,
+        "from": 3,
+        "owner": 1,
+        "owner_after": 807116,
+        "owner_before": 807216,
+        "reader": 3,
+        "seq": 26,
+        "to": 1
+      },
+      "old_link": {
+        "address": "circle.sim",
+        "destination": {
+          "id": 1,
+          "kind": "post",
+          "version": 1,
+          "world_id": "w20261216-115710"
+        },
+        "hops": [
+          {
+            "binding_seq": 26,
+            "domain_id": 25,
+            "tenure_seq": 25
+          }
+        ],
+        "source": {
+          "id": 3,
+          "kind": "post",
+          "version": 1,
+          "world_id": "w20261216-115710"
+        },
+        "world_id": "w20261216-115710"
+      },
+      "before_start": {
+        "seed": 101351,
+        "minute": 0,
+        "digest": "147870574d4a084a",
+        "head": 26,
+        "journal": "9f228c6e32e49ac1c980f14a2264bcb50fbfbb8221b65dee3f090664f489d3ed",
+        "wallets": "d9bcb44dfaae00c1b63757b992a71bfa276040e75492d5ace61f27e2791bdddc",
+        "total_minor": 190042147,
+        "posts": 3
+      },
+      "calls_start": [
+        "lookup",
+        "follow"
+      ],
+      "before_restart": {
+        "seed": 101351,
+        "minute": 0,
+        "digest": "147870574d4a084a",
+        "head": 26,
+        "journal": "9f228c6e32e49ac1c980f14a2264bcb50fbfbb8221b65dee3f090664f489d3ed",
+        "wallets": "d9bcb44dfaae00c1b63757b992a71bfa276040e75492d5ace61f27e2791bdddc",
+        "total_minor": 190042147,
+        "posts": 3
+      },
+      "calls_restart": [
+        "follow"
+      ],
+      "transfer": {
+        "buyer": 2,
+        "from": 3,
+        "owner": 1,
+        "owner_after": 807116,
+        "owner_before": 807116,
+        "reader": 3,
+        "seq": 29,
+        "to": 2
+      },
+      "new_link": {
+        "address": "circle.sim",
+        "destination": {
+          "id": 2,
+          "kind": "post",
+          "version": 1,
+          "world_id": "w20261216-115710"
+        },
+        "hops": [
+          {
+            "binding_seq": 29,
+            "domain_id": 25,
+            "tenure_seq": 28
+          }
+        ],
+        "world_id": "w20261216-115710"
+      },
+      "before_transfer": {
+        "seed": 101351,
+        "minute": 0,
+        "digest": "7f9d51860c788da8",
+        "head": 29,
+        "journal": "4651c8c06b46214f5040efd70df9827149d68b5d1ff5b69609ca3f6926c5641e",
+        "wallets": "d9bcb44dfaae00c1b63757b992a71bfa276040e75492d5ace61f27e2791bdddc",
+        "total_minor": 190042147,
+        "posts": 3
+      },
+      "calls_transfer": [
+        "follow",
+        "follow",
+        "follow",
+        "lookup",
+        "follow",
+        "follow"
+      ]
+    },
+    {
+      "seed": 101352,
+      "world_id": "w20261216-115714",
+      "width": 768,
+      "start": {
+        "buyer": 3,
+        "from": 3,
+        "owner": 2,
+        "owner_after": 3268131,
+        "owner_before": 3268231,
+        "reader": 4,
+        "seq": 26,
+        "to": 1
+      },
+      "old_link": {
+        "address": "circle.sim",
+        "destination": {
+          "id": 1,
+          "kind": "post",
+          "version": 1,
+          "world_id": "w20261216-115714"
+        },
+        "hops": [
+          {
+            "binding_seq": 26,
+            "domain_id": 25,
+            "tenure_seq": 25
+          }
+        ],
+        "source": {
+          "id": 3,
+          "kind": "post",
+          "version": 1,
+          "world_id": "w20261216-115714"
+        },
+        "world_id": "w20261216-115714"
+      },
+      "before_start": {
+        "seed": 101352,
+        "minute": 0,
+        "digest": "910c4e16c6694e22",
+        "head": 26,
+        "journal": "546b629e5eec4a02d2bb9f6317914755d1fc0a4849048904ed9000258b93049e",
+        "wallets": "6e3aeaa3b5b9804b1fabd844776acc0b7b6d050d5f4945c2d90c15b0ffb19435",
+        "total_minor": 248726590,
+        "posts": 3
+      },
+      "calls_start": [
+        "lookup",
+        "follow"
+      ],
+      "before_restart": {
+        "seed": 101352,
+        "minute": 0,
+        "digest": "910c4e16c6694e22",
+        "head": 26,
+        "journal": "546b629e5eec4a02d2bb9f6317914755d1fc0a4849048904ed9000258b93049e",
+        "wallets": "6e3aeaa3b5b9804b1fabd844776acc0b7b6d050d5f4945c2d90c15b0ffb19435",
+        "total_minor": 248726590,
+        "posts": 3
+      },
+      "calls_restart": [
+        "follow"
+      ],
+      "transfer": {
+        "buyer": 3,
+        "from": 3,
+        "owner": 2,
+        "owner_after": 3268131,
+        "owner_before": 3268131,
+        "reader": 4,
+        "seq": 29,
+        "to": 2
+      },
+      "new_link": {
+        "address": "circle.sim",
+        "destination": {
+          "id": 2,
+          "kind": "post",
+          "version": 1,
+          "world_id": "w20261216-115714"
+        },
+        "hops": [
+          {
+            "binding_seq": 29,
+            "domain_id": 25,
+            "tenure_seq": 28
+          }
+        ],
+        "world_id": "w20261216-115714"
+      },
+      "before_transfer": {
+        "seed": 101352,
+        "minute": 0,
+        "digest": "051091790b7b29f4",
+        "head": 29,
+        "journal": "d27313fb53fe5ec10ce919288d8a4c76d085175e683047d1aa7e97a93af9b9e3",
+        "wallets": "6e3aeaa3b5b9804b1fabd844776acc0b7b6d050d5f4945c2d90c15b0ffb19435",
+        "total_minor": 248726590,
+        "posts": 3
+      },
+      "calls_transfer": [
+        "follow",
+        "follow",
+        "follow",
+        "lookup",
+        "follow",
+        "follow"
+      ]
+    },
+    {
+      "seed": 101353,
+      "world_id": "w20261216-115717",
+      "width": 1440,
+      "start": {
+        "buyer": 2,
+        "from": 3,
+        "owner": 1,
+        "owner_after": 4967478,
+        "owner_before": 4967578,
+        "reader": 7,
+        "seq": 26,
+        "to": 1
+      },
+      "old_link": {
+        "address": "circle.sim",
+        "destination": {
+          "id": 1,
+          "kind": "post",
+          "version": 1,
+          "world_id": "w20261216-115717"
+        },
+        "hops": [
+          {
+            "binding_seq": 26,
+            "domain_id": 25,
+            "tenure_seq": 25
+          }
+        ],
+        "source": {
+          "id": 3,
+          "kind": "post",
+          "version": 1,
+          "world_id": "w20261216-115717"
+        },
+        "world_id": "w20261216-115717"
+      },
+      "before_start": {
+        "seed": 101353,
+        "minute": 0,
+        "digest": "afe66421d0a8965c",
+        "head": 26,
+        "journal": "a6af63a40d30df8a3efa836da9726034481b1d763daa05cd608f20601d215aac",
+        "wallets": "130d7780b3b6c3bf91413bdcb4b046b4bfdf1ca686b04ea70445992be530aade",
+        "total_minor": 255557906,
+        "posts": 3
+      },
+      "calls_start": [
+        "lookup",
+        "follow"
+      ],
+      "before_restart": {
+        "seed": 101353,
+        "minute": 0,
+        "digest": "afe66421d0a8965c",
+        "head": 26,
+        "journal": "a6af63a40d30df8a3efa836da9726034481b1d763daa05cd608f20601d215aac",
+        "wallets": "130d7780b3b6c3bf91413bdcb4b046b4bfdf1ca686b04ea70445992be530aade",
+        "total_minor": 255557906,
+        "posts": 3
+      },
+      "calls_restart": [
+        "follow"
+      ],
+      "transfer": {
+        "buyer": 2,
+        "from": 3,
+        "owner": 1,
+        "owner_after": 4967478,
+        "owner_before": 4967478,
+        "reader": 7,
+        "seq": 29,
+        "to": 2
+      },
+      "new_link": {
+        "address": "circle.sim",
+        "destination": {
+          "id": 2,
+          "kind": "post",
+          "version": 1,
+          "world_id": "w20261216-115717"
+        },
+        "hops": [
+          {
+            "binding_seq": 29,
+            "domain_id": 25,
+            "tenure_seq": 28
+          }
+        ],
+        "world_id": "w20261216-115717"
+      },
+      "before_transfer": {
+        "seed": 101353,
+        "minute": 0,
+        "digest": "9a94cc287f92afc3",
+        "head": 29,
+        "journal": "b2ceda93154e3257149a26db4137957a774c432b54c57b36c99f117f67bfd809",
+        "wallets": "130d7780b3b6c3bf91413bdcb4b046b4bfdf1ca686b04ea70445992be530aade",
+        "total_minor": 255557906,
+        "posts": 3
+      },
+      "calls_transfer": [
+        "follow",
+        "follow",
+        "follow",
+        "lookup",
+        "follow",
+        "follow"
+      ]
+    }
+  ],
+  "compare98": [
+    {
+      "seed": 101401,
+      "world_id": "w20261216-115706",
+      "journal": "a933d7a2605732491c008f189710b84059313a7fe9f5ba26b1c1ba3ed2178e0e",
+      "shell_after": 0,
+      "browser_after": 1
+    }
+  ]
+}
