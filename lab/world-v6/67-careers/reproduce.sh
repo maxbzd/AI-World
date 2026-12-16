@@ -25,4 +25,5 @@ done
 python3 "$lab/summary.py" check "$choice" < "$out/check.jsonl" > "$out/check.json"
 python3 "$lab/evidence.py" table < "$out/check.jsonl" > "$out/pairs.csv"
 python3 "$lab/evidence.py" traces < "$out/check.jsonl" > "$out/traces.json"
+for kind in dev owner demo check; do python3 "$lab/audit.py" < "$out/$kind.jsonl"; done
 cat "$out/check.json"
