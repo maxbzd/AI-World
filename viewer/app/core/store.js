@@ -1,7 +1,8 @@
 // Хранилище: ресурсы с кэшем (мир, новости, биржа, статистика, рейтинги), шина событий, состояние подключения и расчёта.
 import { api, errText } from './api.js';
 import { debounce } from './util.js';
-import { noteArch, photoReg } from './dict.js';
+import { checkView, view } from './view.js';
+import { noteArch, photoReg, resetDictionary } from './dict.js';
 
 /* ---------- шина ---------- */
 const handlers = new Map();
@@ -14,7 +15,12 @@ export const bus = {
 export class Resource {
   constructor(name, loader, { ttl = 0 } = {}) {
     this.name = name; this.loader = loader; this.ttl = ttl;
-    this.value = null; this.error = null; this.loading = false; this.ts = 0; this.subs = new Set(); this._p = null; this.version = 0; this.dirty = false;
+    this.subs = new Set();
+    this.reset();
+  }
+  reset() {
+    this.value = null; this.error = null; this.loading = false; this.ts = 0;
+    this._p = null; this.version = 0; this.dirty = false;
   }
   subscribe(fn) { this.subs.add(fn); return () => this.subs.delete(fn); }
   _notify() { for (const fn of [...this.subs]) { try { fn(this); } catch (e) { console.error('[resource]', this.name, e); } } }
@@ -24,9 +30,11 @@ export class Resource {
   load() {
     if (this._p) return this._p;
     this.loading = true; this.error = null; this.dirty = false; if (this.value == null) this._notify();
-    const p = this.loader().then(v => { this.value = v; this.ts = Date.now(); this.version++; return v; })
-      .catch(e => { this.error = e; console.warn(`[${this.name}]`, e); return null; })
-      .finally(() => { this.loading = false; this._p = null; this._notify(); });
+    const p = this.loader().then(v => {
+        if (this._p !== p) return null;
+        this.value = v; this.ts = Date.now(); this.version++; return v; })
+      .catch(e => { if (this._p !== p) return null; this.error = e; console.warn(`[${this.name}]`, e); return null; })
+      .finally(() => { if (this._p !== p) return; this.loading = false; this._p = null; this._notify(); });
     this._p = p; return p;
   }
   ensure() { return this.stale ? this.load() : Promise.resolve(this.value); }
@@ -112,7 +120,27 @@ export function invalidate(...keys) {
   for (const k of keys) wanted.add(k);
   flush();
 }
-export const refreshAll = () => invalidate('world', 'news', 'exchange', 'stats', 'rankings');
+export async function refreshAll() {
+  const owner = view;
+  await checkView();
+  if (owner && owner === view) invalidate('world', 'news', 'exchange', 'stats', 'rankings');
+}
+
+// Called after unmounting consumers and stopping the live channel. Notify only
+// once all caches are empty, so no subscriber can observe a half-reset world.
+export function resetStore() {
+  wanted.clear();
+  for (const r of Object.values(R)) r.reset();
+  eventsBuf.list = [];
+  eventsBuf.seen.clear();
+  state.lastSeq = state.headSeq = 0;
+  state.serverInfo = { latencyMs: null, checkedAt: 0 };
+  resetDictionary();
+  bus.emit('world-reset');
+  setRun({ active: false, startedAt: 0, events: 0, label: '', error: null, last: null });
+  setConn(view ? 'connecting' : 'off');
+  for (const r of Object.values(R)) r._notify();
+}
 
 /** Подписка на несколько ресурсов + «событийные» темы с объединением перерисовок в один кадр. */
 export function watch(sources, fn) {

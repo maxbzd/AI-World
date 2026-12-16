@@ -1,4 +1,5 @@
 // Клиент HTTP API. Один origin с сервером.
+import { view, loseView, takeSnapshot } from './view.js';
 export const ORIGIN = location.origin;
 
 export class ApiError extends Error {
@@ -26,18 +27,31 @@ export function errText(e) {
 }
 
 export async function request(path, opt = {}) {
+  const owner = view;
+  const changed = () => new ApiError('Открытый мир изменился', 412);
+  if (!owner) throw changed();
   const { timeout = 60000, json, ...rest } = opt;
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), timeout);
   try {
     const init = { ...rest, signal: ctl.signal };
     if (json !== undefined) { init.method = init.method || 'POST'; init.headers = { 'content-type': 'application/json', ...(init.headers || {}) }; init.body = JSON.stringify(json); }
+    if (owner.token) {
+      init.headers = { ...init.headers, 'X-AIWorld-View': owner.token };
+      init.cache = 'no-store';
+    }
     let r;
     try { r = await fetch(ORIGIN + path, init); } catch (e) { throw e.name === 'AbortError' ? e : new ApiError('network', 0); }
     let body = null;
     try { body = await r.json(); } catch { /* не JSON */ }
+    if (owner !== view || r.status === 412) throw changed();
+    if (path === '/api/world' && owner.token && r.ok &&
+        (r.headers.get('x-aiworld-view') !== owner.token || body?.world_id !== owner.id)) throw changed();
     if (!r.ok) throw new ApiError((body && body.error) || `HTTP ${r.status}`, r.status, body);
     return body;
+  } catch (e) {
+    if (path === '/api/world' || e.status === 412) loseView(owner);
+    throw e;
   } finally { clearTimeout(t); }
 }
 
@@ -45,7 +59,7 @@ export const get = (path, opt) => request(path, opt);
 export const post = (path, json, opt) => request(path, { method: 'POST', json, ...opt });
 
 export const api = {
-  world: () => get('/api/world'),
+  world: async () => takeSnapshot() || get('/api/world'),
   stats: () => get('/api/stats'),
   rankings: (limit = 30) => get(`/api/rankings?limit=${limit}`),
   resident: id => get(`/api/resident/${id}`),

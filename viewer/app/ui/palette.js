@@ -1,6 +1,7 @@
 // Командная палитра (Ctrl+K): нечёткий поиск по людям, компаниям, страницам и действиям.
 import { esc, fuzzyScore, ls, uahc, signed, nf, plural } from '../core/util.js';
-import { R } from '../core/store.js';
+import { view, checkView } from '../core/view.js';
+import { R, bus } from '../core/store.js';
 import { go, openResident, openCompany } from '../core/router.js';
 import { cityName, profName, profOf, avatar } from '../core/dict.js';
 import { icon } from './icons.js';
@@ -67,11 +68,15 @@ function build(q) {
 
 const TYPE_RU = { page: 'Страница', action: 'Действие', person: 'Человек', company: 'Компания' };
 
-export function openPalette(initial = '') {
+export async function openPalette(initial = '') {
+  // The switch may have happened before a scheduled poll. Do not present
+  // stale commands as the player invokes Refresh from an inactive tab.
+  await checkView();
   if (el) { el.querySelector('input').focus(); return; }
   const previous = document.activeElement;
   el = document.createElement('div'); el.className = 'modal-back palette-back';
-  const mounted = el;
+  const mounted = el, owner = view;
+  const off = bus.on('world-reset', close);
   el.innerHTML = `<div class="modal palette" role="dialog" aria-label="Поиск и команды" aria-modal="true">
     <div class="pal-in">${icon('search')}<input id="pal-q" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Что найти? Имя, профессия, компания, страница, действие…" aria-label="Поиск"><span class="kbd">Esc</span></div>
     <div class="pal-list" id="pal-list" role="listbox"></div>
@@ -97,12 +102,14 @@ export function openPalette(initial = '') {
     list.querySelector('.pal-it.on')?.scrollIntoView({ block: 'nearest' });
   };
   const choose = i => {
+    if (mounted !== el || view !== owner) return;
     const it = state.items[i]; if (!it) return;
     close();
     if (it.type === 'person') { const rec = ls.get('recent', []).filter(x => !(x.t === 'r' && x.id === it.r.id)); rec.unshift({ t: 'r', id: it.r.id }); ls.set('recent', rec.slice(0, 8)); }
-    setTimeout(() => it.run(), 0);
+    setTimeout(() => { if (view === owner) it.run(); }, 0);
   };
   function close() {
+    off();
     el?.remove(); el = null; document.removeEventListener('keydown', key, true);
     if (previous?.isConnected) previous.focus({preventScroll:true});
   }

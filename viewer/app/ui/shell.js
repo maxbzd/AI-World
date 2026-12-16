@@ -100,6 +100,11 @@ export function mountShell() {
 
   renderNav(); renderTop(); renderTime(); renderConn();
   bus.on('route', renderNav);
+  bus.on('world-reset', () => {
+    renderTop();
+    renderNav();
+    document.getElementById('rs-text').textContent = '';
+  });
   watch([R.world, R.news], () => { renderNav(); renderTop(); });
   bus.on('conn', renderConn);
   bus.on('run', renderTime); bus.on('auto', renderTime);
@@ -115,7 +120,12 @@ function renderTop() {
   const w = R.world.value;
   const d = document.getElementById('tb-date'), s = document.getElementById('tb-sub');
   if (!d) return;
-  if (!w) { d.textContent = R.world.error ? 'нет данных' : '—'; return; }
+  if (!w) {
+    d.textContent = R.world.error ? 'нет данных' : '—';
+    s.textContent = '';
+    document.getElementById('sb-ver').textContent = '';
+    return;
+  }
   d.textContent = ruDate(w.date);
   const alive = w.residents.filter(r => r.alive !== false).length, dead = w.residents.length - alive;
   s.innerHTML = `<span><b class="pos">${nf(alive)}</b> ${plural(alive, 'живой', 'живых', 'живых')}</span><span class="dim">·</span><span><b class="${dead ? 'neg' : 'dim'}">${nf(dead)}</b> ${plural(dead, 'умерший', 'умерших', 'умерших')}</span>`;
