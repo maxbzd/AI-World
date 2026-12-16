@@ -1,0 +1,258 @@
+//! Resident-built apps. This is not a second save or an interpreter.
+//! A command is validated against its journal prefix; the event replays into
+//! ordinary Work, Calendar and cash deltas plus a bounded set of capabilities.
+mod engine;
+mod types;
+pub(crate) use engine::{fold, validate};
+mod policy;
+mod session;
+use crate::{
+    events::Event,
+    life,
+    model::{Delta, Primitive, ResidentId as Rid},
+    time::{MIN_PER_DAY as DAY, SimTime},
+    world::{Resident, World},
+};
+use anyhow::{Result, bail, ensure};
+use std::collections::{BTreeMap as Map, BTreeSet as Set, VecDeque};
+pub use types::*;
+
+#[derive(Clone, Debug)]
+struct App {
+    spec: Spec,
+    founder: Rid,
+    work: u32,
+    manager: Rid,
+    city: String,
+    since: i64,
+    stage: Status,
+    editions: Vec<Edition>,
+    invites: Map<Rid, bool>,
+    members: Set<Rid>,
+    partners: Set<Rid>,
+    blocked: Set<Rid>,
+    successor: Option<Rid>,
+    units: u32,
+    tested: Set<Rid>,
+    latest: Map<Rid, i64>,
+    notes: Map<Id, Note>,
+    slots: Map<Id, Slot>,
+    balances: Map<Rid, Balance>,
+}
+#[derive(Clone, Default, Debug)]
+pub struct Registry {
+    revision: Id,
+    apps: Map<Id, App>,
+    used: Map<String, Id>, // idempotence key -> seq. Original bodies stay in SQLite.
+    world_id: Option<String>,
+    linked: Set<(Rid, u32)>,
+    costs: Map<Rid, (i64, u32)>,
+    signals: Map<(Rid, Feature), VecDeque<(Id, i64)>>,
+    deferred: Map<(Rid, Feature), i64>,
+}
+impl Registry {
+    pub fn revision(&self) -> Id {
+        self.revision
+    }
+    pub fn next_id(&self) -> Id {
+        self.apps.last_key_value().map_or(FIRST, |(k, _)| k + 1)
+    }
+    pub(crate) fn managed(&self, id: Rid, work: u32) -> bool {
+        self.linked.contains(&(id, work))
+    }
+    fn evidence(&self, me: Rid, need: Feature, t: i64) -> Vec<Id> {
+        let mut days = Set::new();
+        self.signals
+            .get(&(me, need))
+            .into_iter()
+            .flatten()
+            .filter_map(|&(seq, at)| {
+                (at < t && at >= t - 91 * DAY && days.insert(at / DAY)).then_some(seq)
+            })
+            .collect()
+    }
+    fn observe(&mut self, t: i64, ev: &Event) {
+        let mut signal = |who: Rid, need: Feature| {
+            let q = self.signals.entry((who, need)).or_default();
+            if q.len() >= 32 {
+                q.pop_front();
+            }
+            q.push_back((self.revision, t));
+        };
+        match ev {
+            Event::ActionResolved { id, actions, .. } => {
+                for a in actions {
+                    match a.primitive {
+                        Primitive::Meet { who, .. }
+                            if a.ok && !a.effects.iter().any(|(r, _)| *r == who) =>
+                        {
+                            signal(*id, Feature::Booking)
+                        }
+                        Primitive::Post { .. } if a.ok && a.minutes >= 15 => {
+                            signal(*id, Feature::ShortText)
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            Event::Effects { effects, .. } => {
+                for (id, d) in effects {
+                    if let Delta::Life { record } = d {
+                        if matches!(record.as_ref(), life::Change::Calendar { failed: true, .. }) {
+                            signal(*id, Feature::Booking)
+                        }
+                    }
+                }
+            }
+            Event::Distress { id } => signal(*id, Feature::Budget),
+            _ => {}
+        }
+    }
+}
+fn available(w: &World, id: Rid, t: SimTime) -> bool {
+    w.residents
+        .get(&id)
+        .is_some_and(|r| life::available(r, t) && !r.real && r.age(t) >= 18)
+}
+fn present(r: &Resident, t: SimTime) -> &str {
+    r.away_now(t).unwrap_or(&r.city)
+}
+impl App {
+    fn built(&self) -> bool {
+        self.units >= 2 * self.spec.rules.capabilities.len() as u32
+    }
+    fn owner(&self, w: &World) -> Option<Rid> {
+        self.spec
+            .business_id
+            .map_or(Some(self.manager), |id| {
+                w.businesses.get(&id).filter(|b| b.open).map(|b| b.owner)
+            })
+            .filter(|id| w.residents.get(id).is_some_and(|r| r.alive))
+    }
+    fn status(&self, w: &World) -> Status {
+        if self.owner(w).is_some() {
+            self.stage
+        } else {
+            Status::Closed
+        }
+    }
+    fn has(&self, f: Feature) -> bool {
+        self.spec.rules.capabilities.contains(&f)
+    }
+    fn admits(&self, w: &World, r: Rid) -> bool {
+        !self.blocked.contains(&r)
+            && (self.owner(w) == Some(r)
+                || match self.spec.rules.audience {
+                    Audience::Public => true,
+                    Audience::City => w.residents.get(&r).is_some_and(|x| x.city == self.city),
+                    Audience::Invite => self.members.contains(&r) || self.invites.contains_key(&r),
+                })
+    }
+    fn joined(&self, w: &World, r: Rid) -> bool {
+        self.admits(w, r) && (self.members.contains(&r) || self.owner(w) == Some(r))
+    }
+    fn team(&self, w: &World, r: Rid) -> bool {
+        self.owner(w) == Some(r) || self.partners.contains(&r) && self.joined(w, r)
+    }
+    fn active(&self, w: &World, t: i64, n: i64) -> usize {
+        self.latest
+            .iter()
+            .filter(|&(&id, &at)| {
+                at <= t
+                    && at > t - n * DAY
+                    && self.joined(w, id)
+                    && !self.team(w, id)
+                    && id != self.founder
+                    && w.residents.get(&id).is_some_and(|r| r.alive)
+            })
+            .count()
+    }
+    fn readable(&self, w: &World, t: i64, who: Option<Rid>, n: &Note) -> bool {
+        if !self.has(Feature::ShortText)
+            || n.expires_minute.is_some_and(|e| t >= e)
+            || n.created_minute > t
+            || self.blocked.contains(&n.author)
+            || who.is_some_and(|id| self.blocked.contains(&id))
+        {
+            return false;
+        }
+        let public = n.visibility == "public" && self.spec.rules.audience == Audience::Public;
+        match self.status(w) {
+            Status::Paused => false,
+            Status::Closed => public,
+            Status::Live if public => true,
+            _ => who.is_some_and(|id| self.joined(w, id)),
+        }
+    }
+    fn slots(&self, w: &World, t: SimTime, me: Rid) -> Vec<Slot> {
+        if !self.has(Feature::Booking)
+            || !self.joined(w, me)
+            || !matches!(self.status(w), Status::Prototype | Status::Live)
+        {
+            return vec![];
+        }
+        self.slots
+            .values()
+            .filter(|s| s.at_minute > t.0 && self.joined(w, s.host) && available(w, s.host, t))
+            .cloned()
+            .collect()
+    }
+    fn card(&self, w: &World, t: i64, id: Id, viewer: Option<Rid>) -> Card {
+        let admin = viewer.is_some_and(|who| self.team(w, who));
+        let rules = self.spec.rules.clone();
+        Card {
+            app_id: id,
+            service_key: format!("resident_app:{id}"),
+            name: self.spec.name.clone(),
+            purpose: self.spec.purpose.clone(),
+            city: self.city.clone(),
+            owner_kind: if self.spec.business_id.is_some() {
+                "business"
+            } else {
+                "resident"
+            },
+            owner_id: self.spec.business_id.unwrap_or(self.manager),
+            founder: self.founder,
+            work_id: self.work,
+            version: self.editions.len() as u32,
+            status: self.status(w),
+            capabilities: rules.capabilities.clone(),
+            rules,
+            releases: self.editions.clone(),
+            active_7d: admin.then(|| self.active(w, t, 7)),
+            active_30d: admin.then(|| self.active(w, t, 30)),
+        }
+    }
+}
+impl World {
+    /// For a current in-process snapshot; the host supplies the trusted viewer.
+    pub fn product_view(&self, id: Id, mut viewer: Option<Rid>) -> Option<View> {
+        let a = self.founders.apps.get(&id)?;
+        if let Some(r) = viewer {
+            if !available(self, r, self.now) {
+                return None;
+            }
+        }
+        let t = self.now;
+        let notes = a
+            .notes
+            .values()
+            .filter(|n| a.readable(self, t.0, viewer, n))
+            .cloned()
+            .collect();
+        let slots = viewer.map_or_else(Vec::new, |r| a.slots(self, t, r));
+        let card = a.card(self, t.0, id, viewer);
+        viewer = viewer.filter(|&r| {
+            a.joined(self, r)
+                && a.has(Feature::Budget)
+                && matches!(card.status, Status::Prototype | Status::Live)
+        });
+        let balance = viewer.and_then(|r| a.balances.get(&r).cloned());
+        Some(View {
+            card,
+            notes,
+            slots,
+            balance,
+        })
+    }
+}

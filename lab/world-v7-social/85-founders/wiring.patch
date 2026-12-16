@@ -1,0 +1,228 @@
+diff --git a/core/src/events.rs b/core/src/events.rs
+index 9d84db5..e2a845c 100644
+--- a/core/src/events.rs
++++ b/core/src/events.rs
+@@ -15,6 +15,7 @@ fn home_country() -> String {
+ #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+ #[serde(tag = "type", rename_all = "snake_case")]
+ pub enum Event {
++    Product85 { record: Box<crate::founders::Record> },
+     WorldCreated {
+         seed: u64,
+         residents: u32,
+@@ -137,6 +138,7 @@ pub enum Event {
+ impl Event {
+     pub fn kind(&self) -> &'static str {
+         match self {
++            Event::Product85 { .. } => "product85",
+             Event::WorldCreated { .. } => "world_created",
+             Event::Born { .. } => "born",
+             Event::Reflected { .. } => "reflected",
+@@ -192,7 +194,7 @@ impl Event {
+             | Event::Died { id, .. }
+             | Event::Bequest { to: id, .. } => Some(*id),
+             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } | Event::GroupMonthly { .. } => None,
+-            Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
++            Event::Product85 { .. } | Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
+         }
+     }
+ }
+diff --git a/core/src/judge.rs b/core/src/judge.rs
+index 614dfd4..5cc8f87 100644
+--- a/core/src/judge.rs
++++ b/core/src/judge.rs
+@@ -300,7 +300,7 @@ impl Judge<'_> {
+                         a.note = "is not in that group".into();
+                     }
+                 }
+-                Primitive::CreateWork { work, title } => self.create_work(&c, work, title, &mut a),
++                Primitive::CreateWork { work, title } => Self::create_work(c.me, c.view.age, work, title, &mut a),
+                 Primitive::Gift { to, category, tier } => self.gift(&c, &mut rng, *to, category, *tier, &mut a),
+                 Primitive::HostEvent { event, guests, budget_uah } => self.host_event(&c, &mut rng, event, guests, *budget_uah, &mut a),
+                 Primitive::BuyShares { business, amount_uah } => self.buy_shares(&c, *business, *amount_uah, &mut a),
+@@ -867,26 +867,26 @@ impl Judge<'_> {
+         a.note = format!("posted: {} likes, {} comments, {} new followers", e.likes, e.comments, e.new_followers);
+     }
+
+-    fn create_work(&self, c: &Ctx, work: &str, title: &str, a: &mut ResolvedAction) {
++    pub(crate) fn create_work(me: &Resident, age: u32, work: &str, title: &str, a: &mut ResolvedAction) {
+         let Some(k) = crate::works::kind(work) else {
+             a.note = format!("'{work}' is not a kind of work this world knows (poem, song, painting, album, book, app, game, film)");
+             return;
+         };
+-        if c.view.age < 14 {
++        if age < 14 {
+             a.note = "too young to take on a project like that".into();
+             return;
+         }
+-        if c.me.works.iter().any(|w| w.published.is_none()) {
++        if me.works.iter().any(|w| w.published.is_none()) {
+             a.note = "is already busy with another work".into();
+             return;
+         }
+         a.ok = true;
+         a.minutes = 240;
+-        let id = c.me.works.iter().map(|w| w.id).max().unwrap_or(0) + 1;
++        let id = me.works.iter().map(|w| w.id).max().unwrap_or(0) + 1;
+         let title = clip(title, 60);
+         let title = if title.trim().is_empty() { format!("Untitled {}", k.id) } else { title };
+-        a.effects.push((c.me.id, Delta::StartWork { work: Work { id, title: title.clone(), kind: k.id.to_string(), quality: 0.0, months_left: k.months, published: None, income_minor: 0 } }));
+-        a.effects.push((c.me.id, stat(Stat::Mood, 2.0)));
++        a.effects.push((me.id, Delta::StartWork { work: Work { id, title: title.clone(), kind: k.id.to_string(), quality: 0.0, months_left: k.months, published: None, income_minor: 0 } }));
++        a.effects.push((me.id, stat(Stat::Mood, 2.0)));
+         a.note = format!("started a {}: \"{title}\" (about {} months)", k.ru, k.months);
+     }
+
+diff --git a/core/src/lib.rs b/core/src/lib.rs
+index 00759d0..5364d93 100644
+--- a/core/src/lib.rs
++++ b/core/src/lib.rs
+@@ -16,6 +16,7 @@ pub mod dossier;
+ pub mod education;
+ pub mod events;
+ pub mod exchange;
++pub mod founders;
+ pub mod news;
+ pub mod health;
+ pub mod history;
+diff --git a/core/src/replay.rs b/core/src/replay.rs
+index ece5dc4..7f427df 100644
+--- a/core/src/replay.rs
++++ b/core/src/replay.rs
+@@ -76,6 +76,7 @@ impl SavedReplay {
+             }
+             _ => {}
+         }
++        crate::founders::validate(world, at, ev)?;
+         world.apply(at, ev);
+         self.seen = seq;
+         Ok(())
+diff --git a/core/src/sim.rs b/core/src/sim.rs
+index cf11d93..8f50d8b 100644
+--- a/core/src/sim.rs
++++ b/core/src/sim.rs
+@@ -68,6 +68,7 @@ pub struct PersonSpec {
+ }
+
+ pub struct Sim {
++    pub(crate) product_mode: Option<(String, crate::founders::Policy)>,
+     pub world: World,
+     pub store: Store,
+     pub pack: Pack,
+@@ -107,7 +108,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
+ impl Sim {
+     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
+         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
+-        Sim { reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
++        Sim { product_mode: None, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+     }
+
+     /// Creates a new world file with a founding population drawn from the pack's statistics.
+@@ -170,6 +171,7 @@ impl Sim {
+             if let Event::ActionResolved { id, actions, .. } = &ev {
+                 social::reading::check(&sim.world, *id, t, actions)?;
+             }
++            crate::founders::validate(&sim.world,t,&ev)?;
+             sim.world.apply(t, &ev);
+             Ok(())
+         })?;
+@@ -249,6 +251,10 @@ impl Sim {
+         Ok(())
+     }
+
++    pub(crate) fn schedule_product(&mut self,b:&crate::life::Booking) {
++        self.queue.push(Reverse(Task{at:b.when,kind:TaskKind::Meeting,id:b.host}));
++    }
++
+     pub(crate) fn rebuild_queue(&mut self) {
+         let now = self.world.now;
+         self.queue.clear();
+@@ -955,7 +961,8 @@ impl Sim {
+         )?;
+         self.sync_wake(id);
+
+-        let mut clock = t;
++        let minutes85 = if allow_routine && offline { self.product_week(id,t)? } else { 0 };
++        let mut clock = t.plus_minutes(minutes85);
+         for (i, intent) in intents.iter().enumerate() {
+             let planned: &[Primitive] = plans.get(i).map(|v| v.as_slice()).unwrap_or(&[]);
+             let mut actions = {
+@@ -979,7 +986,7 @@ impl Sim {
+             self.emit(clock, Event::ActionResolved { id, intent: intent.clone(), actions })?;
+             clock = clock.plus_minutes(minutes);
+         }
+-        if allow_routine && clock < t.plus_days(1) {
++        if minutes85==0 && allow_routine && clock < t.plus_days(1) {
+             let me = &self.world.residents[&id];
+             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
+                 let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
+@@ -1217,6 +1224,7 @@ impl Sim {
+                         self.emit(t, Event::WorkMonthly { id, work: w.id, income_minor: 0, finished_quality: finished })?;
+                     }
+                     Some(p) => {
++                        if self.world.founders.managed(id,w.id){continue;}
+                         let age_m = ((t.0 - p.0) as f64 / (30.44 * 1440.0)).max(0.0);
+                         let q = (w.quality as f64 / 50.0).powi(2);
+                         let reach = (1.0 + r.followers as f64 / 2000.0).sqrt();
+diff --git a/core/src/store.rs b/core/src/store.rs
+index 8768a11..e003804 100644
+--- a/core/src/store.rs
++++ b/core/src/store.rs
+@@ -25,6 +25,11 @@ pub struct Store {
+ }
+
+ impl Store {
++    pub(crate) fn product_connection(&self)->Result<&Connection>{
++        if self.in_tx.get() { bail!("finish the current turn first"); }
++        Ok(&self.conn)
++    }
++
+     pub fn create(path: &Path) -> Result<Store> {
+         if path.exists() {
+             bail!("{} already exists; choose another name or delete it", path.display());
+diff --git a/core/src/world.rs b/core/src/world.rs
+index 6b607e6..51e0155 100644
+--- a/core/src/world.rs
++++ b/core/src/world.rs
+@@ -378,6 +378,7 @@ pub struct PostRec {
+
+ #[derive(Clone, Debug, Default)]
+ pub struct World {
++    pub founders: crate::founders::Registry,
+     pub pilots: crate::business::pilot::Ledger,
+     pub paths: BTreeMap<ResidentId, crate::life::Path>,
+     pub society: crate::society::Society,
+@@ -492,7 +493,7 @@ impl World {
+         self.push_diary(owner, format!("{}: {} was closed ({reason}).", t.date_string(), name));
+     }
+
+-    fn apply_delta(&mut self, t: SimTime, rid: ResidentId, d: &Delta) {
++    pub(crate) fn apply_delta(&mut self, t: SimTime, rid: ResidentId, d: &Delta) {
+         if let Delta::Pilot { business, record } = d {
+             self.pilots.apply(t, rid, *business, record);
+             return;
+@@ -993,7 +994,9 @@ impl World {
+     }
+
+     pub fn apply(&mut self, t: SimTime, ev: &Event) {
++        if !crate::founders::fold(self,t,ev){return;}
+         match ev {
++            Event::Product85 { .. } => {},
+             Event::WorldCreated { seed, start, home_city, .. } => {
+                 self.home_city_name = home_city.clone();
+                 self.seed = *seed;
+diff --git a/server/src/events_db.rs b/server/src/events_db.rs
+index 3c5f915..9fc7540 100644
+--- a/server/src/events_db.rs
++++ b/server/src/events_db.rs
+@@ -43,6 +43,10 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
+ // The SQLite log is trusted replay input. The public event feed can show
+ // an action and its costs, but never the hidden truth or individual verdict.
+ fn public_effects(payload: &mut Value) {
++    if payload["type"]=="product85" {
++        *payload=json!({"type":"product85"});
++        return;
++    }
+     fn redact(record: &mut Value) {
+         if let Some(effects) = record.get_mut("effects").and_then(Value::as_array_mut) {
+             for pair in effects {
