@@ -231,7 +231,7 @@ struct Scope {
 }
 
 #[derive(Clone, Debug, Default, Serialize)]
-pub(crate) struct Index {
+pub struct Index {
     scopes: BTreeMap<String, Scope>,
     /// Rolling integrity guard for accidental edits, NOT authentication.
     seal: u64,
@@ -240,6 +240,13 @@ pub(crate) struct Index {
 impl Index {
     pub(crate) fn is_empty(&self) -> bool {
         self.scopes.is_empty()
+    }
+    /// A fork may not abandon a reserve under its source world's key.
+    /// Close the reserve in the original, then make a new copy.
+    fn foreign_hold(&self, active: &str) -> bool {
+        self.scopes
+            .iter()
+            .any(|(id, s)| id != active && s.positions.values().any(|p| p.status == Status::Held))
     }
     fn seal_after(&self, r: &Record) -> u64 {
         crate::rng::mix(
@@ -274,7 +281,8 @@ impl Index {
 }
 
 fn token(s: &str) -> bool {
-    (1..=96).contains(&s.len())
+    !matches!(s, "." | "..")
+        && (1..=96).contains(&s.len())
         && s.bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(&b))
 }
@@ -289,6 +297,14 @@ impl Command {
         let gross = t.amount_minor;
         let service = Account::Business(t.service);
         if !token(&self.world_id)
+            || self.world_id.contains(':')
+            || self.actor == 0
+            || at < w.start
+            || at > SimTime::from_ymd(9999, 12, 31)
+            || !basis
+                .kind
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
             || !token(&self.request_id)
             || !token(&basis.kind)
             || basis.world_id != self.world_id
@@ -303,9 +319,11 @@ impl Command {
         {
             return Err(Reason::Invalid);
         }
+        if w.payments.foreign_hold(&self.world_id) {
+            return Err(Reason::WrongScope);
+        }
         let scope = w.payments.scopes.get(&self.world_id);
-        if seq < 1
-            || seq > MAX_JSON
+        if !(1..=MAX_JSON).contains(&seq)
             || self.expected_revision != seq - 1
             || w.journal_revision != seq - 1
             || self.expected_minute != at.0

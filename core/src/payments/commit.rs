@@ -198,6 +198,10 @@ impl Sim {
         {
             return Ok(None);
         }
+        ensure!(
+            !w.payments.foreign_hold(viewer.active_world),
+            "В исходном мире осталось удержание. Завершите его перед копированием"
+        );
         let tx = self.store.payment_db().unchecked_transaction()?;
         ensure!(current(&tx, w)?, "Откройте актуальную копию мира");
         let mut out = Statement {

@@ -232,7 +232,14 @@ fn hold_capture_refund_and_participant_statements() {
         .payment_statement(&view, account, first.next_before, 10)
         .unwrap()
         .unwrap();
-    assert_eq!([first.entries, next.entries].concat(), full.entries);
+    assert_eq!(
+        first
+            .entries
+            .into_iter()
+            .chain(next.entries)
+            .collect::<Vec<_>>(),
+        full.entries
+    );
     assert!(
         s.payment_statement(&view, Account::Business(1), None, 1)
             .unwrap()
@@ -436,4 +443,64 @@ fn process_loss_before_and_after_commit() {
             assert_eq!(balances(&s), initial);
         }
     }
+}
+
+#[test]
+fn copied_world_must_not_hide_an_inherited_hold_or_confirm_the_old_checkout() {
+    let (_d, mut s) = new(142010);
+    let id = run(&mut s, Operation::Hold).transaction_id.unwrap();
+    let copy = Temp::new();
+    s.fork(&copy.db(), Some(142011)).unwrap();
+    let mut fork = open(&copy.db());
+    let actor = 1;
+    let guard = Viewer {
+        active_world: "fork",
+        actor,
+        allowed: true,
+    };
+    assert!(
+        fork.payment_statement(&guard, Account::Resident(1), None, 5)
+            .is_err()
+    );
+    let mut c = command(&fork, Operation::Capture { transaction_id: id });
+    c.world_id = "fork".into();
+    c.terms.basis_ref.world_id = "fork".into();
+    let mut h = host(&c);
+    h.active_world = "fork";
+    assert_eq!(
+        fork.confirm_payment(&h, c.clone()).unwrap().reason,
+        Reason::WrongScope
+    );
+    run(&mut s, Operation::Cancel { transaction_id: id });
+    let clean = Temp::new();
+    s.fork(&clean.db(), None).unwrap();
+    let fork = open(&clean.db());
+    let wallet = fork
+        .payment_statement(&guard, Account::Resident(1), None, 5)
+        .unwrap()
+        .unwrap();
+    assert_eq!(wallet.spendable_minor, 100000);
+    assert!(wallet.entries.is_empty());
+}
+
+#[test]
+fn voluntary_gift_after_a_hold_sees_only_available_cash() {
+    let (_d, mut s) = new(142012);
+    let id = run(&mut s, Operation::Hold).transaction_id.unwrap();
+    let gift = |n| Primitive::Transfer {
+        to: 4,
+        amount_minor: n,
+    };
+    assert!(
+        !s.act_now(1, "one unit short", vec![gift(87656)], s.world.now)
+            .unwrap()[0]
+            .ok
+    );
+    assert!(
+        s.act_now(1, "spend available cash", vec![gift(87655)], s.world.now)
+            .unwrap()[0]
+            .ok
+    );
+    run(&mut s, Operation::Capture { transaction_id: id });
+    assert_eq!(balances(&s), [0, 5012000, 5000345, 0]);
 }
