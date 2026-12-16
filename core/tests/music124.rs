@@ -45,6 +45,8 @@ fn scenario(seed: u64) -> Value {
     assert_eq!(&money[1..6], &[100, 100, 100, 100, 100]);
     let work_income = s.world.residents[&1].works[0].income_minor;
     let mut refs = vec![];
+    let mut busy = vec![];
+    let start_minute = s.world.now.0;
     for (i, (site, who)) in [
         (sp, 2),
         (sp, 3),
@@ -60,7 +62,27 @@ fn scenario(seed: u64) -> Value {
     .into_iter()
     .enumerate()
     {
-        let start = accept(&mut s, who, begin(site, (site == sp).then_some(pick), 3));
+        // An assigned play is not an entitlement. Preserve any Busy refusal
+        // (held-out 12433), then wait on the actual clock without changing
+        // the schedule, listener, seed or required completion count.
+        let start = loop {
+            let revision = s.world.journal_revision;
+            let digest = s.world.digest();
+            let out = command(&mut s, who, begin(site, (site == sp).then_some(pick), 3));
+            if out.reason != Reason::Busy {
+                assert_eq!(out.reason, Reason::Applied, "{out:?}");
+                break out.event_refs[0];
+            }
+            assert!(!out.accepted && out.event_refs.is_empty());
+            assert_eq!((out.amount_minor, out.cost_minutes), (0, 0));
+            assert_eq!(
+                (revision, digest),
+                (s.world.journal_revision, s.world.digest())
+            );
+            assert!(busy.len() < 240, "no slot for {who} in twelve hours");
+            busy.push((who, s.world.now.0, revision));
+            advance(&mut s, 3);
+        };
         if i == 0 {
             assert_eq!(command(&mut s, who, close(start)).reason, Reason::TooEarly);
             assert_eq!(
@@ -115,7 +137,10 @@ fn scenario(seed: u64) -> Value {
     assert!(v.get("player").is_none());
     let mut off = open(&control);
     assert_eq!(before, off.world.digest());
-    advance(&mut off, 30);
+    let elapsed = 30 + 3 * busy.len() as i64;
+    assert_eq!(s.world.now.0 - start_minute, elapsed);
+    advance(&mut off, elapsed);
+    assert_eq!(off.world.now, s.world.now);
     assert_eq!(cash(&off), money);
     let spent = delta.iter().filter(|x| **x < 0).sum::<i64>();
     let removed = accept(&mut s, 1, Action::Remove { target: sp });
@@ -155,7 +180,7 @@ fn scenario(seed: u64) -> Value {
     }
     json!({"seed":seed,"assigned":true,"balances_before_fixture":pre_funding,"assigned_minor_each":100,"base":format!("{before:016x}"),"closed":refs,
          "withdrawal_seq":removed,"audience_before_removal":a,"paid_minor":-spent,"cash_delta":delta,
-         "minutes":30,"after":format!("{digest:016x}"),"after_30_days":format!("{later:016x}")})
+         "minutes":30,"elapsed":elapsed,"busy":busy,"after":format!("{digest:016x}"),"after_30_days":format!("{later:016x}")})
 }
 
 #[test]
@@ -165,6 +190,10 @@ fn trace_and_independent_worlds() {
         .parse()
         .unwrap();
     let trace = scenario(seed);
+    if seed == 12433 {
+        // First clean run of this exact world failed at revision 2270.
+        assert_eq!(trace["busy"][0][2], 2270);
+    }
     println!("TRACE124 {trace}");
 }
 

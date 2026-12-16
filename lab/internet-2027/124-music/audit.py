@@ -114,6 +114,24 @@ def run(check, seed):
         assert control[-1][3]["ops"] == [{"op": "set_cash", "uah": 1.0}]
         assert trace["assigned_minor_each"] == 100
         assert trace["cash_delta"] == audit(rows)
+        # Validate every gap against real event minutes, not only the receipt
+        # count. A Busy rejection cannot have an event or consume a slot.
+        music = [(seq, at, item["record"]["request"]) for seq, at, kind, item in rows if kind == "music"]
+        minute = music[0][1]
+        gaps = []
+        for seq, at, req in music:
+            action = req["action"]["kind"]
+            if action == "start":
+                while minute < at:
+                    gaps.append([req["actor"], minute, seq - 1])
+                    minute += 3
+            elif action == "close":
+                minute += 3
+            assert at == minute
+        assert gaps == trace["busy"]
+        assert trace["elapsed"] == minute - music[0][1] == 30 + 3*len(gaps)
+        if seed == 12433:
+            assert gaps[0][2] == 2270
         position = next(i for i,r in enumerate(rows) if r[2]=="music" and r[3]["record"]["request"]["action"]["kind"] == "close")
         corruptions = []
         for field, bad in [("author_minor", 5), ("cost_minutes", 1), ("artist", 8), ("start", -1), ("payment_seq", 1), ("end", "skipped")]:
