@@ -104,6 +104,9 @@ def run(h, page, width, seed, folder):
     click('Dribbble')
     expect(page.locator('#work')).to_contain_text('Закат')
     if width==390: shot('shot')
+    board=h.api('/app/api/creative',dict(world_id=wid,op={'kind':'read'}))['cases'][0]['id']
+    click('Кейс №'+str(board))
+    expect(page.locator('#case-'+str(board))).to_be_focused()
     leave()
     enter(2)
     click('Canva')
@@ -148,6 +151,8 @@ def run(h, page, width, seed, folder):
     saved()
     expect(page.locator('#work')).to_contain_text('Есть интерес')
     if width==1440: shot('invite')
+    click('Кейс №'+str(board))
+    expect(page.locator('#case-'+str(board))).to_be_focused()
     leave()
     enter(1)
     click('Отозвать показ')
@@ -177,6 +182,8 @@ def run(h, page, width, seed, folder):
         if route.request.post_data_json['op']['kind']=='read' and not switched:
             res=route.fetch()
             assert 'Фестиваль во дворе' in res.text()
+            assert 'Обновляю' in status.inner_text()
+            assert page.locator('#work').inner_text()==''
             switched.append(h.make(seed+100))
             page.evaluate('window.switched=true')
             route.fulfill(response=res)

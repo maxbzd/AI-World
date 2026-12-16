@@ -212,7 +212,7 @@ function paint() {
     panel.append(b); update();
   });
   dialog('Canva · новый рисунок','Сохранить рисунок',[
-    field('Название рисунка',title),element('p','Выберите цвет и заполните клетки. Стрелки перемещают кисть, пробел красит. До публикации рисунок только у вас.'),
+    field('Название рисунка',title),element('p','Выберите цвет и заполните клетки. Стрелки перемещают кисть, пробел красит. Пока рисунок не на доске, его видите только вы.'),
     choices,panel],()=>send({kind:'draw',title:title.value.trim(),pixels:pixels.join('')}));
 }
 modal.addEventListener('close',()=>{by('confirm').disabled=false;});
@@ -227,7 +227,7 @@ function edit(kind,board) {
   if (kind==='make') nodes.unshift(field('Название кейса',title),field('Макет',layout),field('Соавтор',partner));
   if (kind!=='add') nodes.push(field('Моя роль',role),field('Принимать игровые приглашения',contact,'check'));
   nodes.push(element('p',kind==='join'?
-    'Разрешаете владельцу опубликовать доску с вашим вкладом. Отзыв в любой момент скроет всю работу.':
+    'Владелец увидит вклад и сможет опубликовать его с вашим именем и ролью. Ваш отзыв скроет весь кейс.':
     'Только собственные материалы. Соавтор увидит их до выпуска. Публикация открывает имена и роли внутри мира.'));
   dialog('Canva · общая доска',{make:'Создать доску',join:'Подтвердить вклад',add:'Добавить блок'}[kind],nodes,()=>{
     const action={kind, source:stock[+material.value].source};
@@ -251,23 +251,35 @@ function artwork(x) {
 }
 function withdraw(board) {
   return button('Отозвать показ',()=>dialog('Закрыть кейс?','Отозвать',[
-    element('p','Все профили, фрагменты и связанные приглашения потеряют доступ. Восстановить этот кейс нельзя. Сами материалы останутся.')],
+    element('p','Все профили, фрагменты и связанные приглашения потеряют доступ. Восстановить этот кейс нельзя. Сами материалы и история в сохранении останутся.')],
     ()=>send({kind:'withdraw',board})),'danger');
+}
+const replyLabels={waiting:'Ждёт ответа',interested:'Есть интерес',declined:'Отказ',cancelled:'Отменено'};
+function caseLink(id) {
+  // A fragment is a reference to one case, not to the entire feed.
+  return button('Кейс №'+id,async()=>{
+    tab='cases'; comparison=[];
+    await refresh();
+    const target=by('case-'+id);
+    if (target) target.focus();
+    else if (state) status.textContent='Этот кейс больше недоступен.';
+  });
 }
 function card(c) {
   const item=element('article'), board=c.id, me=state.actor;
+  item.id='case-'+board; item.tabIndex=-1;
   const mine=c.members.find(m=>m.id===me);
   item.append(element('span',(c.release?'Кейс':'Черновик')+' №'+board,'tag'),element('h3',c.title));
   const blocks=div('blocks '+({grid:'pair',lead:'lead136',column:'single'}[c.layout]));
   blocks.append(...c.blocks.map(artwork)); item.append(blocks);
   for (const m of c.members) {
     const row=div('line',element('span',m.name+' · №'+m.id),element('small','Роль: '+roles[m.role]));
-    if (c.release && m.contact) {
-      const sent=state.letters?.some(l=>l.board===board && l.from===me && l.to===m.id);
+    if (c.release && m.contact && state.people.some(p=>p.id===m.id)) {
+      const sent=state.letters?.find(l=>l.board===board && l.from===me && l.to===m.id);
       if (me && !mine && !sent) row.append(button('Пригласить №'+m.id,()=>dialog('Игровое приглашение','Отправить',[
         element('p','Предложить обсудить работу «'+c.title+'» участнику '+nameOf(m.id)+'? Приглашение не создаёт заказ.')],
         ()=>send({kind:'invite',board,recipient:m.id})),'primary'));
-      else row.append(element('small',sent?'Приглашение отправлено':'Открыт для приглашений'));
+      else row.append(element('small',sent?replyLabels[sent.status]:'Открыт для приглашений'));
     }
     item.append(row);
   }
@@ -322,6 +334,7 @@ function render() {
     if (!state.cases.length) empty('Пока нет открытых работ. В режиме Бога выберите Canva, нарисуйте материал и соберите доску.');
     const ids=Object.keys(state.profiles);
     if (ids.length>=2) {
+      if (!comparison.every(i=>state.profiles[i])) comparison=[];
       const opts=ids.map(id=>[id,nameOf(+id)]);
       const left=choice(opts),right=choice(opts);
       left.value=comparison[0]||ids[0]; right.value=comparison[1]||ids[1];
@@ -362,7 +375,7 @@ function render() {
     for (const shot of state.shots) {
       const c=state.cases.find(c=>c.id===shot.board);
       const x=c.blocks.find(b=>b.author===shot.author && JSON.stringify(b.source)===JSON.stringify(shot.source));
-      if (x) cards.append(div('panel136',artwork(x),button('Кейс №'+c.id,()=>{changeTab('cases');})));
+      if (x) cards.append(div('panel136',artwork(x),caseLink(c.id)));
     }
   } else {
     host.append(element('h2','Игровые приглашения'));
@@ -372,7 +385,7 @@ function render() {
       const incoming=l.to===me;
       const item=div('panel136',element('strong',c.title+' · №'+c.id),
         element('p',(incoming?'От: ':'Кому: ')+nameOf(incoming?l.from:l.to)),
-        element('small',({waiting:'Ждёт ответа',interested:'Есть интерес',declined:'Отказ',cancelled:'Отменено'})[l.status]));
+        element('small',replyLabels[l.status]),caseLink(c.id));
       if (l.status==='waiting') item.append(incoming?
         div('line',button('Мне интересно',()=>send({kind:'answer',invitation:l.id,accept:true}),'primary'),
                    button('Отклонить',()=>send({kind:'answer',invitation:l.id,accept:false}))):

@@ -32,7 +32,7 @@ article .line {margin-bottom:0}
 small, figcaption {display:block; color:#b9c3cd; font-size:13px; line-height:1.6}
 .blocks {display:grid; gap:10px; margin-bottom:14px}
 .blocks.pair, .blocks.lead136 {grid-template-columns:repeat(2,minmax(0,1fr))}
-.blocks.lead136 figure:first-child {grid-column:1/-1}
+.blocks.pair figure:only-child, .blocks.lead136 figure:first-child {grid-column:1/-1}
 figure {margin:0; background:#252f38; padding:10px}
 figure strong {display:block; margin:8px 0 2px; color:#fff}
 figure .art136 {max-width:260px; margin:auto}
