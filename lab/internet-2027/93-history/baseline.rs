@@ -19,6 +19,12 @@ fn main() {
     if args[3] == "fresh" {
         return;
     }
+    if args[3] == "fresh_off" {
+        drop(s);
+        let mut s = Sim::open_saved(path, pack(), brain()).unwrap();
+        s.run_until(start.plus_days(30)).unwrap();
+        return;
+    }
     s.run_until(start.plus_days(7)).unwrap();
     if args[3] == "old" {
         return;

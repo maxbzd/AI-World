@@ -139,8 +139,11 @@ fn trial(source: &Save, mode: &str) -> Trial {
     let mut before = None;
     let mut after = None;
     let mut denied = 0;
+    let mut prelude_us = 0;
     if mode != "off" {
+        let started = Instant::now();
         advance(&mut s, 19 * 60);
+        prelude_us += started.elapsed().as_micros();
         for (stage, (app, key, payload)) in route().into_iter().enumerate() {
             if matches!(stage, 5 | 6 | 7) {
                 if stage == 5 {
@@ -149,7 +152,9 @@ fn trial(source: &Save, mode: &str) -> Trial {
                     denied += 1;
                 }
                 let last: &Evidence = links.last().unwrap();
+                let started = Instant::now();
                 advance(&mut s, last.result.cost_minutes.max(1));
+                prelude_us += started.elapsed().as_micros();
             }
             if stage == 1 {
                 let denied_open = command(&s, 1, "no-grant", open());
@@ -239,7 +244,7 @@ fn trial(source: &Save, mode: &str) -> Trial {
     }
     let t = Instant::now();
     s.run_until(initial.plus_days(30)).unwrap();
-    let turn_us = t.elapsed().as_micros();
+    let turn_us = prelude_us + t.elapsed().as_micros();
     let prior = projection(&s);
     drop(s);
     let t = Instant::now();
@@ -287,8 +292,11 @@ fn trial(source: &Save, mode: &str) -> Trial {
 
 fn unchanged_legacy(seed: u64, age: &str) -> Save {
     let source = Save::new();
-    if let Some(tool) = std::env::var_os("HISTORY93_LEGACY") {
+    if age == "fresh" {
+        drop(source.create(seed));
+    } else if let Some(tool) = std::env::var_os("HISTORY93_LEGACY") {
         let out = Child::new(tool)
+            .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join(".."))
             .arg(source.db())
             .arg(seed.to_string())
             .arg(age)
@@ -322,8 +330,8 @@ fn real_recovery() {
     assert!(matches!(age.as_str(), "fresh" | "old"));
     let source = unchanged_legacy(seed, &age);
     let off = trial(&source, "off");
-    if age == "old" && std::env::var_os("HISTORY93_LEGACY").is_some() {
-        let base = unchanged_legacy(seed, "off");
+    if std::env::var_os("HISTORY93_LEGACY").is_some() {
+        let base = unchanged_legacy(seed, if age == "old" { "off" } else { "fresh_off" });
         assert!(off.journal == journal(&base.db()), "OFF changed R6 journal");
         assert!(
             off.state == projection(&base.open()),

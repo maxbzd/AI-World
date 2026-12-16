@@ -17,14 +17,26 @@ fn read(db: &Connection, seq: i64) -> Result<(i64, Event)> {
     Ok((minute, ev))
 }
 
-fn snapshot_matches(db: &Connection, w: &World) -> Result<bool> {
+// One integrity watermark in the existing meta table, not an index or
+// another event stream. A stripped marker must not become a plain R6 payment.
+const COUNT: &str = "history93.receipts";
+pub(crate) fn receipt_count(db: &Connection) -> Result<u64> {
+    use rusqlite::OptionalExtension;
+    let n: Option<String> = db
+        .query_row("SELECT value FROM meta WHERE key=?1", [COUNT], |r| r.get(0))
+        .optional()?;
+    Ok(n.map(|v| v.parse()).transpose()?.unwrap_or(0))
+}
+
+fn head(db: &Connection) -> Result<(i64, i64, u64)> {
     let (seq, last, now): (i64, i64, String) = db.query_row(
         "SELECT seq,(SELECT MAX(seq) FROM events),(SELECT value FROM meta WHERE key='now')
          FROM sqlite_sequence WHERE name='events'",
         [],
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
     )?;
-    Ok(w.journal_revision == seq && seq == last && w.now.0 == now.parse::<i64>()?)
+    ensure!(seq == last, "Журнал оборван");
+    Ok((seq, now.parse::<i64>()?, receipt_count(db)?))
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -99,9 +111,26 @@ impl Sim {
         let db = self.store.history_connection();
         let tx =
             rusqlite::Transaction::new_unchecked(db, rusqlite::TransactionBehavior::Immediate)?;
-        if !snapshot_matches(&tx, w)? {
+        let (last, now, count) = head(&tx)?;
+        if now != t.0 {
             return reject(Reason::Stale);
         }
+        if last != w.journal_revision {
+            // Another handle won the identical command. Only a single
+            // matching, validated row can advance this handle without reopen.
+            if w.journal_revision.checked_add(1) == Some(last) && count == w.digital.count() + 1 {
+                let (minute, event) = read(&tx, last)?;
+                if let Some(r) = record(&event).filter(|r| r.command == c && minute == t.0) {
+                    check(w, last, t, &event)?;
+                    let result = r.evidence(last, minute).result;
+                    tx.commit()?;
+                    self.world.apply(t, &event);
+                    return Ok(result);
+                }
+            }
+            return reject(Reason::Stale);
+        }
+        ensure!(count == w.digital.count(), "Нет части цифровых квитанций");
         // A confirmed operation is history, even after revocation or upgrades.
         // Neither re-run the judge nor reveal the original content on retry.
         if let Some(seq) = w.digital.find(&c) {
@@ -198,6 +227,7 @@ impl Sim {
             self.store.append(t, &event)? == seq,
             "Сместилась граница журнала"
         );
+        self.store.meta_set(COUNT, &(count + 1).to_string())?;
         hook(Boundary::BeforeCommit);
         tx.commit()?;
         hook(Boundary::AfterCommit);

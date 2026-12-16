@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 mod commit;
+pub(crate) use commit::receipt_count;
 #[cfg(test)]
 mod tests;
 
@@ -213,6 +214,7 @@ pub struct State(BTreeMap<String, Scope>);
 
 #[derive(Clone, Debug, Default, Serialize)]
 struct Scope {
+    last_minute: i64,
     requests: BTreeMap<String, i64>,
     residents: BTreeMap<ResidentId, Profile>,
 }
@@ -234,6 +236,13 @@ pub struct Installation {
 }
 
 impl State {
+    pub(crate) fn count(&self) -> u64 {
+        self.0
+            .values()
+            .map(|scope| scope.requests.len() as u64)
+            .sum()
+    }
+
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
@@ -254,6 +263,7 @@ impl State {
         let c = &r.command;
         let scope = self.0.entry(c.world_id.clone()).or_default();
         scope.requests.insert(c.request_id.clone(), seq);
+        scope.last_minute = at.0;
         let profile = scope.residents.entry(c.actor).or_default();
         profile.occupied_until = profile.occupied_until.max(at.0 + r.cost_minutes);
         let id = c.target.id;
@@ -310,6 +320,10 @@ impl Command {
             || self.actor == 0
             || !(1..MAX_JSON as i64).contains(&self.expected_revision)
             || self.expected_minute != at.0
+            || w.digital
+                .0
+                .get(&self.world_id)
+                .is_some_and(|scope| at.0 < scope.last_minute)
             || at < w.start
             || at > SimTime::from_ymd(9999, 12, 31)
         {

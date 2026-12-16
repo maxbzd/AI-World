@@ -244,7 +244,7 @@ fn stale_connection_clock_and_active_transactions() {
     assert!(s.confirm_digital(&host(1), c.clone()).is_err());
     s.store.rollback().unwrap();
     let orig = accept(&mut s, &c);
-    reject(&mut old, &c, Reason::Stale);
+    assert_eq!(orig, send(&mut old, &c));
     drop(old);
     let mut old = db.open();
     let stale = command(&s, 1, "grant", grant());
@@ -340,6 +340,7 @@ fn damaged_receipts_fail_closed() {
         "extra",
         "price",
         "body",
+        "stripped",
     ] {
         let db = Save::new();
         let mut s = db.create(93001);
@@ -379,6 +380,9 @@ fn damaged_receipts_fail_closed() {
             }
             "extra" => effects.push(effects.last().unwrap().clone()),
             "price" => record["cost_minutes"] = 9.into(),
+            "stripped" => {
+                effects.pop();
+            }
             "body" => effects[0][1]["text"] = "другое".into(),
             _ => unreachable!(),
         }
@@ -398,3 +402,67 @@ include!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../lab/internet-2027/93-history/campaign.rs"
 ));
+#[test]
+fn concurrent_confirmation_restores_same_receipt_on_both_handles() {
+    use std::sync::{Arc, Barrier};
+    let db = Save::new();
+    let mut s = db.create(93003);
+    enable(&mut s, 1);
+    let c = command(&s, 1, "parallel", transfer());
+    let balance = s.world.residents[&1].cash_minor;
+    drop(s);
+    let gate = Arc::new(Barrier::new(2));
+    let outcomes = std::thread::scope(|scope| {
+        let run = || {
+            let mut s = db.open();
+            gate.wait();
+            let reply = send(&mut s, &c);
+            (reply, s.world.digest())
+        };
+        let first = scope.spawn(run);
+        let second = scope.spawn(run);
+        (first.join().unwrap(), second.join().unwrap())
+    });
+    assert_eq!(outcomes.0, outcomes.1);
+    assert!(outcomes.0.0.accepted);
+    let saved = db.open();
+    assert_eq!(saved.world.residents[&1].cash_minor, balance - 12345);
+    assert_eq!(saved.world.digest(), outcomes.0.1);
+}
+
+#[test]
+fn refusal_and_cancellation_do_not_reserve_a_key_or_an_interval() {
+    let db = Save::new();
+    let mut s = db.create(93002);
+    enable(&mut s, 1);
+    let before = projection(&s);
+    let too_much = command(
+        &s,
+        1,
+        "gift",
+        Payload::Action {
+            action: Action::Transfer {
+                to: 2,
+                amount_minor: s.world.residents[&1].cash_minor + 1,
+            },
+        },
+    );
+    reject(&mut s, &too_much, Reason::InsufficientFunds);
+    let c = command(&s, 1, "gift", transfer());
+    let mut h = host(1);
+    h.free_minutes = 9;
+    assert_eq!(
+        s.confirm_digital(&h, c.clone()).unwrap().reason,
+        Reason::Busy
+    );
+    // Cancel the prospective confirmation without calling the writer.
+    drop(s);
+    let mut s = db.open();
+    assert!(before == projection(&s));
+    assert!(s.digital_evidence(WORLD, 1, "gift").unwrap().is_none());
+    let r = accept(&mut s, &c);
+    let mut changed = c.clone();
+    changed.expected_revision += 1;
+    reject(&mut s, &changed, Reason::Conflict);
+    assert_eq!(r, send(&mut s, &c));
+}
