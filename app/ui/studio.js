@@ -359,6 +359,7 @@ function editor(data, key, saved) {
     <aside class="st-sidebar" aria-label="Состав мира">
       <div class="st-roster-title"><div><span class="st-index">СОСТАВ${!admit && Number.isSafeInteger(data.seed) && data.seed >= 0 ? `<span class="st-code" title="Код исходного состава до изменений"> · КОД ${data.seed}</span>` : ''}</span><h2>${admit?'Новые жители':'Персонажи'} <sup></sup></h2></div>${btn('create','＋ Новый','st-create')}</div>
       <div class="st-row st-quick">${btn('add','Вручную')}${btn('random','Случайный')}</div>
+      ${data.local_author ? btn('local-author','Локальный автор') : ''}
       <div class="cast-search"><span aria-hidden="true">⌕</span><input id="st-query" type="search" placeholder="Имя, город или №" aria-label="Найти персонажа" aria-keyshortcuts="Control+K Meta+K"><kbd>Ctrl K</kbd></div>
       <div class="st-filters"><select id="st-city" aria-label="Город в списке персонажей"></select><button type="button" data-do="search-reset-top" title="Сбросить фильтры" aria-label="Сбросить фильтры" hidden>×</button><button type="button" data-do="bulk-show" aria-label="Выбрать нескольких персонажей" aria-pressed="false">Выбрать</button></div>
       <small class="st-out-of-filter" hidden>Открытое досье вне выборки. ${btn('search-reset','Найти в списке')}</small>
@@ -1955,6 +1956,26 @@ function editor(data, key, saved) {
     const b = e.target.closest('button');
     if (!b) return;
     const a = b.dataset.do;
+    if (a === 'local-author' && data.local_author) {
+      const number = next, stamp = localRevision();
+      const { localAuthor } = await import('./studio-local-author.js');
+      return localAuthor({ data, worldId, modal, panel, command, title, display, number,
+        async accept(x, protectedPaths, active) {
+          const stale = () => next !== number || people.length >= cap || byId(number) || stamp !== localRevision();
+          if (stale()) throw Error('Состав изменился или заполнен. Проверьте список.');
+          const check = await api('preview', { people:[...people, x], scenario, revision, generated:[number] });
+          if (!active()) return;
+          if (!check.ok || stale()) throw Error('Состав не подтверждён. Проверьте список.');
+          checkpoint();
+          next++;
+          locks[number] = protectedPaths;
+          people.unshift(x);
+          resetRoster();
+          panel.close();
+          select(x);
+        },
+      });
+    }
     if (b.dataset.lock) {
       const k = b.dataset.lock;
       locks[p.id] = locked(p.id, k) ? locks[p.id].filter((x) => x !== k) : [...(locks[p.id] || []), k];

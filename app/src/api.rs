@@ -89,6 +89,7 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/settings/sandbase", post(crate::sandbase::check))
         .route("/studio/{id}/dictation", post(crate::studio::dictation).layer(axum::extract::DefaultBodyLimit::max(crate::dictation::LIMIT)))
         .route("/studio/{id}/sandbase", post(crate::studio::draft_text).layer(axum::extract::DefaultBodyLimit::max(8192)))
+        .route("/studio/{id}/local-author", post(crate::studio::local_author::propose).layer(axum::extract::DefaultBodyLimit::max(16384)))
         .route("/studio/{id}/prepare", post(crate::studio::prepare))
         .route("/studio/{id}/start", post(crate::studio::start).layer(axum::extract::DefaultBodyLimit::max(40 * 1024 * 1024)))
         .route("/studio/{id}/chat", post(crate::studio::chat))
