@@ -1,0 +1,39 @@
+running 4 tests
+test index::tests::guard_ambiguous_inventory_does_not_open_first_copy ... FAILED
+test index::tests::guard_disabled_cannot_even_poll_source ... FAILED
+test index::tests::guard_personalized_body_is_never_public ... FAILED
+test index::tests::guard_public_open_revoked_while_member_can_open ... FAILED
+
+failures:
+
+---- index::tests::guard_ambiguous_inventory_does_not_open_first_copy stdout ----
+
+thread 'index::tests::guard_ambiguous_inventory_does_not_open_first_copy' (53) panicked at core/src/index/../../../lab/internet-2027/108-index/checks.rs:266:5:
+assertion `left == right` failed
+  left: 6
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- index::tests::guard_disabled_cannot_even_poll_source stdout ----
+
+thread 'index::tests::guard_disabled_cannot_even_poll_source' (54) panicked at core/src/index/../../../lab/internet-2027/108-index/fixture.rs:174:9:
+assertion failed: self.fault != Fault::Disabled
+
+---- index::tests::guard_personalized_body_is_never_public stdout ----
+
+thread 'index::tests::guard_personalized_body_is_never_public' (55) panicked at core/src/index/../../../lab/internet-2027/108-index/checks.rs:233:5:
+assertion failed: idx.resolve(&c, VIEWER, &c.docs[&k].meta.target).is_none()
+
+---- index::tests::guard_public_open_revoked_while_member_can_open stdout ----
+
+thread 'index::tests::guard_public_open_revoked_while_member_can_open' (56) panicked at core/src/index/../../../lab/internet-2027/108-index/checks.rs:247:5:
+assertion failed: idx.resolve(&c, VIEWER, &c.docs[&k].meta.target).is_none()
+
+
+failures:
+    index::tests::guard_ambiguous_inventory_does_not_open_first_copy
+    index::tests::guard_disabled_cannot_even_poll_source
+    index::tests::guard_personalized_body_is_never_public
+    index::tests::guard_public_open_revoked_while_member_can_open
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 123 filtered out; finished in 0.00s

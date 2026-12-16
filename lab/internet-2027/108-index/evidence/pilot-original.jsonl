@@ -1,0 +1,6 @@
+{"documents":10000,"full_us":299220,"process_hwm_kib":46132,"public":7501,"queries":[262,3996,167,0,1,0],"removed":0,"seed":108001,"sparse_retokenized":7501,"stage":"initial","stale_if_append":0,"sync_us":283878,"title_only":41}
+{"documents":10000,"full_us":239178,"process_hwm_kib":46464,"public":7501,"queries":[262,3996,167,0,1,0],"removed":0,"seed":108001,"sparse_retokenized":0,"stage":"repeat","stale_if_append":0,"sync_us":35253,"title_only":41}
+{"documents":9990,"full_us":389144,"process_hwm_kib":46340,"public":7461,"queries":[262,3968,166,14,1,0],"removed":40,"seed":108001,"sparse_retokenized":27,"stage":"sparse","stale_if_append":40,"sync_us":35835,"title_only":42}
+{"documents":9990,"full_us":246252,"process_hwm_kib":46576,"public":7449,"queries":[258,3459,191,15,1,0],"removed":510,"seed":108001,"sparse_retokenized":498,"stage":"minute","stale_if_append":550,"sync_us":87925,"title_only":42}
+{"documents":9990,"full_us":195899,"process_hwm_kib":46576,"public":6229,"queries":[213,2887,156,14,1,0],"removed":1220,"seed":108001,"sparse_retokenized":0,"stage":"community","stale_if_append":1770,"sync_us":59983,"title_only":42}
+{"documents":9990,"full_us":280963,"process_hwm_kib":46576,"public":7540,"queries":[260,3549,191,15,1,0],"removed":0,"seed":108001,"sparse_retokenized":1311,"stage":"restore","stale_if_append":548,"sync_us":83451,"title_only":42}
