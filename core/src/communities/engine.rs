@@ -194,7 +194,7 @@ impl Sim {
         self.commit_community(action)?;
         Ok(())
     }
-    pub(super) fn require_current(&self) -> Result<()> {
+    pub(crate) fn require_current(&self) -> Result<()> {
         ensure!(
             self.store
                 .community_current(self.world.communities.revision, self.world.now)?,
