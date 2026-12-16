@@ -1,0 +1,582 @@
+{
+  "tests_passed_ignored": {
+    "retest": [
+      8,
+      0
+    ],
+    "held": [
+      8,
+      0
+    ],
+    "server": [
+      5,
+      0
+    ],
+    "lib": [
+      111,
+      2
+    ],
+    "joint": [
+      1,
+      0
+    ]
+  },
+  "measure_order": "us = OFF, OFF, ON, ON, ON+mid-run reload; median_us = OFF, ON, ON+mid-run reload",
+  "pilot": {
+    "worlds": [
+      {
+        "seed": 12601,
+        "off": "f7a5c4321eb185f2",
+        "on": "91e60d58a4f2fab6",
+        "show": 48,
+        "scene": 50,
+        "clip": 53,
+        "entries": [
+          52,
+          55,
+          59,
+          60
+        ],
+        "rows": 15,
+        "bytes": 3464,
+        "cash_delta": 0,
+        "us": [
+          274,
+          142,
+          2848,
+          1861,
+          111894
+        ]
+      },
+      {
+        "seed": 12602,
+        "off": "0ccdba07351fba2f",
+        "on": "1321cbe81ce26506",
+        "show": 47,
+        "scene": 49,
+        "clip": 52,
+        "entries": [
+          51,
+          54,
+          58,
+          59
+        ],
+        "rows": 15,
+        "bytes": 3464,
+        "cash_delta": 0,
+        "us": [
+          178,
+          153,
+          2059,
+          2021,
+          116821
+        ]
+      },
+      {
+        "seed": 12603,
+        "off": "72a4e587dd2d51e7",
+        "on": "2ed3f8a3ae6fe160",
+        "show": 44,
+        "scene": 46,
+        "clip": 49,
+        "entries": [
+          48,
+          51,
+          55,
+          56
+        ],
+        "rows": 15,
+        "bytes": 3464,
+        "cash_delta": 0,
+        "us": [
+          141,
+          272,
+          3199,
+          1740,
+          108869
+        ]
+      }
+    ],
+    "median_us": [
+      165.5,
+      2040.0,
+      111894
+    ]
+  },
+  "holdout": {
+    "worlds": [
+      {
+        "seed": 12651,
+        "off": "1196cf29cbf44935",
+        "on": "15b68ac5b8c1016f",
+        "show": 45,
+        "scene": 47,
+        "clip": 50,
+        "entries": [
+          49,
+          52,
+          56,
+          57
+        ],
+        "rows": 15,
+        "bytes": 3464,
+        "cash_delta": 0,
+        "us": [
+          148,
+          200,
+          1909,
+          1912,
+          103576
+        ]
+      },
+      {
+        "seed": 12652,
+        "off": "7d9d769b3a3a364d",
+        "on": "35b67f7a354f2f2a",
+        "show": 46,
+        "scene": 48,
+        "clip": 51,
+        "entries": [
+          50,
+          53,
+          57,
+          58
+        ],
+        "rows": 15,
+        "bytes": 3464,
+        "cash_delta": 0,
+        "us": [
+          1887,
+          221,
+          3037,
+          2041,
+          119768
+        ]
+      },
+      {
+        "seed": 12653,
+        "off": "d99e905372fe7bdc",
+        "on": "a10004ad9f7a35f7",
+        "show": 48,
+        "scene": 50,
+        "clip": 53,
+        "entries": [
+          52,
+          55,
+          59,
+          60
+        ],
+        "rows": 15,
+        "bytes": 3464,
+        "cash_delta": 0,
+        "us": [
+          143,
+          166,
+          2491,
+          2768,
+          112870
+        ]
+      },
+      {
+        "seed": 12654,
+        "off": "fe76e11bc27f1f69",
+        "on": "6bccafef4a6f1ee8",
+        "show": 45,
+        "scene": 47,
+        "clip": 50,
+        "entries": [
+          49,
+          52,
+          56,
+          57
+        ],
+        "rows": 15,
+        "bytes": 3464,
+        "cash_delta": 0,
+        "us": [
+          206,
+          206,
+          6406,
+          2283,
+          113500
+        ]
+      },
+      {
+        "seed": 12655,
+        "off": "d2e38b3b5710aa11",
+        "on": "1ec9e8e27f0026c5",
+        "show": 43,
+        "scene": 45,
+        "clip": 48,
+        "entries": [
+          47,
+          50,
+          54,
+          55
+        ],
+        "rows": 15,
+        "bytes": 3464,
+        "cash_delta": 0,
+        "us": [
+          216,
+          137,
+          2328,
+          1734,
+          102518
+        ]
+      },
+      {
+        "seed": 12656,
+        "off": "4067cfb8bfa55ad7",
+        "on": "cbdb9aa1840b2218",
+        "show": 50,
+        "scene": 52,
+        "clip": 55,
+        "entries": [
+          54,
+          57,
+          61,
+          62
+        ],
+        "rows": 15,
+        "bytes": 3464,
+        "cash_delta": 0,
+        "us": [
+          145,
+          136,
+          1708,
+          1813,
+          423130
+        ]
+      }
+    ],
+    "median_us": [
+      183.0,
+      2162.0,
+      113185.0
+    ]
+  },
+  "legacy_order": "stock, candidate OFF, legacy opened with candidate",
+  "legacy_pilot": [
+    {
+      "seed": 12601,
+      "events": 48,
+      "sha256": "94f21440309b4f1f5011665d9111e07476aac6d4f5cfaaed7ef68e1b2e6c314a",
+      "now": "1440",
+      "ms_kib": [
+        [
+          106.661,
+          25400
+        ],
+        [
+          110.651,
+          25460
+        ],
+        [
+          107.31,
+          25844
+        ]
+      ]
+    },
+    {
+      "seed": 12602,
+      "events": 47,
+      "sha256": "b71e06d33bde5926446c1b3f5a5332e3ee2c5a814a2b5d2a0a37aa66801f503d",
+      "now": "1440",
+      "ms_kib": [
+        [
+          140.338,
+          25640
+        ],
+        [
+          121.839,
+          25824
+        ],
+        [
+          119.193,
+          25504
+        ]
+      ]
+    },
+    {
+      "seed": 12603,
+      "events": 43,
+      "sha256": "a52d2682df773b58bc2cac0910145a4c9bd6b12f2133e6a13436fdf168004cee",
+      "now": "1440",
+      "ms_kib": [
+        [
+          104.832,
+          25240
+        ],
+        [
+          116.755,
+          25712
+        ],
+        [
+          128.127,
+          25536
+        ]
+      ]
+    },
+    {
+      "median_ms_kib_per_run": [
+        [
+          106.661,
+          25400
+        ],
+        [
+          116.755,
+          25712
+        ],
+        [
+          119.193,
+          25536
+        ]
+      ]
+    }
+  ],
+  "legacy_holdout": [
+    {
+      "seed": 12651,
+      "events": 44,
+      "sha256": "d4d41897fc5406bee5120b811946bd4bd221df4536ff50202de8a2f9cbc20ef8",
+      "now": "1440",
+      "ms_kib": [
+        [
+          602.782,
+          25064
+        ],
+        [
+          187.277,
+          25560
+        ],
+        [
+          169.849,
+          25812
+        ]
+      ]
+    },
+    {
+      "seed": 12652,
+      "events": 45,
+      "sha256": "c49249ada81bf2b49f921934b8a4342c618a0c6b55d9c980005bc2a70048ae81",
+      "now": "1440",
+      "ms_kib": [
+        [
+          135.605,
+          25356
+        ],
+        [
+          168.986,
+          25436
+        ],
+        [
+          135.078,
+          25836
+        ]
+      ]
+    },
+    {
+      "seed": 12653,
+      "events": 47,
+      "sha256": "35463c6fe421fc3cb342514d06376512960067a96b2752f2dd354384944c0cff",
+      "now": "1440",
+      "ms_kib": [
+        [
+          463.732,
+          25316
+        ],
+        [
+          148.71,
+          25536
+        ],
+        [
+          129.175,
+          25744
+        ]
+      ]
+    },
+    {
+      "seed": 12654,
+      "events": 44,
+      "sha256": "b8530f31185f41f1bbc8ec19e98ccca6fe07e0d04fac0eb4ae588228d7e187cd",
+      "now": "1440",
+      "ms_kib": [
+        [
+          145.287,
+          25116
+        ],
+        [
+          166.512,
+          25712
+        ],
+        [
+          160.667,
+          25816
+        ]
+      ]
+    },
+    {
+      "seed": 12655,
+      "events": 42,
+      "sha256": "0d34e3134a2ef885fdee8fb09eaaddbb84e9e5298000216138f424dd3c76eb11",
+      "now": "1440",
+      "ms_kib": [
+        [
+          193.054,
+          25516
+        ],
+        [
+          151.411,
+          25560
+        ],
+        [
+          123.717,
+          25748
+        ]
+      ]
+    },
+    {
+      "seed": 12656,
+      "events": 49,
+      "sha256": "3dce70261893b788c86596d4136819155003777b4cd3ccfcd32ba36f5e38a399",
+      "now": "1440",
+      "ms_kib": [
+        [
+          149.063,
+          25148
+        ],
+        [
+          162.735,
+          25728
+        ],
+        [
+          164.617,
+          25616
+        ]
+      ]
+    },
+    {
+      "median_ms_kib_per_run": [
+        [
+          171.05849999999998,
+          25232.0
+        ],
+        [
+          164.6235,
+          25560.0
+        ],
+        [
+          147.8725,
+          25780.0
+        ]
+      ]
+    }
+  ],
+  "temporary_95": {
+    "app_id": 106,
+    "busy_minute_probes": 171,
+    "device_cost_minor": 2157572,
+    "paid_minutes": 5,
+    "panel": {
+      "now_minute": 1873,
+      "revision": 78,
+      "service_key": "twitch",
+      "shows": [
+        {
+          "audience": {
+            "live_minutes": 2,
+            "online": 0,
+            "peak": 1,
+            "replay_minutes": 0,
+            "replay_unique": 0,
+            "unique": 1
+          },
+          "available": true,
+          "chat": [],
+          "clips": [],
+          "end": 1870,
+          "host": 4,
+          "moderator": null,
+          "opened": 1860,
+          "phase": "ended",
+          "record": true,
+          "scenes": [
+            {
+              "author": 4,
+              "minute": 1860,
+              "seq": 66,
+              "text": "Репетиция <дуэт>"
+            },
+            {
+              "author": 4,
+              "minute": 1861,
+              "seq": 73,
+              "text": "Музыка у причала"
+            }
+          ],
+          "show": 62,
+          "start": 1860,
+          "title": "Репетиция <дуэт>"
+        },
+        {
+          "audience": {
+            "live_minutes": 3,
+            "online": 0,
+            "peak": 1,
+            "replay_minutes": 3,
+            "replay_unique": 1,
+            "unique": 1
+          },
+          "available": true,
+          "chat": [
+            {
+              "author": 2,
+              "minute": 1862,
+              "seq": 74,
+              "text": "Слышу!"
+            }
+          ],
+          "clips": [
+            {
+              "editor": 2,
+              "minute": 1861,
+              "scene": 64,
+              "seq": 71
+            }
+          ],
+          "end": 1870,
+          "host": 1,
+          "moderator": null,
+          "opened": 1860,
+          "phase": "ended",
+          "record": true,
+          "scenes": [
+            {
+              "author": 1,
+              "minute": 1860,
+              "seq": 64,
+              "text": "Репетиция <дуэт>"
+            },
+            {
+              "author": 1,
+              "minute": 1861,
+              "seq": 72,
+              "text": "Второй куплет"
+            }
+          ],
+          "show": 61,
+          "start": 1860,
+          "title": "Репетиция <дуэт>"
+        }
+      ],
+      "total": 2
+    },
+    "setup": 400,
+    "source": 61,
+    "start": 1860,
+    "target": 62,
+    "watcher": 2
+  },
+  "temporary_84": "Verified #84: single scene rejected, public scenes, early denial, chat, clip, transfer, late denial and restored clip."
+}

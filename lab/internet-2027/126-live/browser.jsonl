@@ -1,0 +1,3 @@
+{"memory_kib_host_only": {"new": true, "before": {"VmHWM": 22684, "VmRSS": 22568}, "after": {"VmHWM": 23272, "VmRSS": 23272}}}
+{"memory_kib_host_only": {"new": false, "before": {"VmHWM": 24180, "VmRSS": 24180}, "after": {"VmHWM": 24308, "VmRSS": 24308}}}
+{"seed": 12651, "before_restart": 12, "after_revoke": 13, "errors": []}

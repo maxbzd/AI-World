@@ -170,6 +170,9 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            if let Event::Live { record } = &ev {
+                sim.world.check_live_record(t, seq, record)?;
+            }
             sim.world.apply(t, &ev);
             Ok(())
         })?;
@@ -979,7 +982,7 @@ impl Sim {
             self.emit(clock, Event::ActionResolved { id, intent: intent.clone(), actions })?;
             clock = clock.plus_minutes(minutes);
         }
-        if allow_routine && clock < t.plus_days(1) {
+        if allow_routine && clock < t.plus_days(1) && !self.world.live.occupied(id, clock) {
             let me = &self.world.residents[&id];
             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
                 let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
@@ -989,7 +992,7 @@ impl Sim {
                 self.stats.actions_ok += 1;
             }
         }
-        if weekly && offline && player.is_none() && self.reading.rule.is_some() {
+        if weekly && offline && player.is_none() && self.reading.rule.is_some() && !self.world.live.occupied(id, clock) {
             let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
             if let Some((at, event)) = self.reading.after_plans(&self.world, id, t, clock, judge, &context)? {
                 self.emit(at, event)?;
@@ -1098,6 +1101,9 @@ impl Sim {
     /// A resident does something now, as if they had decided it: judged by the same rules, recorded as an action.
     /// Used by tests and by tools that act for a person.
     pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
+        if t < self.world.now && self.world.live.has_slot(id) {
+            bail!("Нельзя переписать участие в эфире задним числом");
+        }
         self.world.price_level = self.pack.inflation_at(t);
         let view = self.full_view(id, t);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };

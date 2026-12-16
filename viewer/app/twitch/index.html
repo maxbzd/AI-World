@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Эфиры · AI World</title>
+<link rel="stylesheet" href="/live.css">
+<body>
+<header><b>AI WORLD / СЦЕНА</b><span>Симуляция · без связи с Twitch</span></header>
+<main>
+  <div class="top"><div><p class="tag">TWITCH · ВЫМЫШЛЕННЫЕ КАНАЛЫ</p>
+    <h1>В эфире</h1></div>
+    <div class="clock"><time id="clock"></time><button id="refresh">Обновить</button></div></div>
+  <p id="status" role="status" aria-live="polite">Загрузка программы…</p>
+  <div id="role" hidden></div>
+  <div class="desk" hidden>
+    <section aria-label="Программа" id="guide"></section>
+    <aside>
+      <label for="actor">Режим Бога · действовать за</label>
+      <select id="actor"></select>
+      <p id="connection"></p>
+      <small>Вмешательство изменит эту копию мира. Просмотр страницы ничего не списывает.</small>
+      <form id="tick"><label for="step">Пропустить минут в мире</label>
+        <div class="row"><input required id="step" type="number" min="1" max="1440" value="1"><button>Вперёд</button></div></form>
+      <form id="announce">
+        <h2>Назначить эфир</h2>
+        <label for="title">Тема</label>
+        <input id="title" required maxlength="100" placeholder="Открытая репетиция">
+        <div class="row"><div><label for="delay">Через, мин</label><input required type="number" id="delay" value="0" min="0" max="43200"></div>
+        <div><label for="duration">Длина, мин</label><input required type="number" id="duration" value="20" min="2" max="180"></div></div>
+        <label for="moderator">Модератор из зрителей</label><select id="moderator"></select>
+        <label><input type="checkbox" id="save" checked> Сохранить запись</label>
+        <button class="accent">Добавить в программу</button>
+      </form>
+    </aside>
+  </div>
+</main>
+<script src="/live.js" defer></script>
+</body>
+</html>

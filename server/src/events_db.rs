@@ -33,6 +33,13 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        // Keep HTTP/WS pagination advancing. Only the access-checked
+        // guide may project chat and audience; never replay raw requests.
+        if kind == "live" || payload["type"] == "live" {
+            out.push(json!({"seq":seq,"t":t,"date":format_time(t),"kind":"live","subject":null,"payload":{"type":"live"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -77,4 +84,20 @@ mod tests {
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
+}
+
+#[cfg(test)]
+#[test]
+fn live_rows_advance_public_cursor_without_history_or_text() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("events.db");
+    let c = Connection::open(&db).unwrap();
+    c.execute_batch("CREATE TABLE events(seq INTEGER,t INTEGER,kind TEXT,subject INTEGER,payload TEXT);
+        INSERT INTO events VALUES(1,420,'live',11,'{\"type\":\"live\",\"record\":{\"text\":\"hidden\"}}');
+        INSERT INTO events VALUES(2,421,'payday',8,'{\"type\":\"payday\"}');").unwrap();
+    let (rows, cursor) = events_after(&db, 0, 1).unwrap();
+    assert_eq!(cursor, 1);
+    assert_eq!(rows[0]["subject"], Value::Null);
+    assert_eq!(rows[0]["payload"], json!({"type":"live"}));
+    assert_eq!(events_after(&db, cursor, 1).unwrap().1, 2);
 }
