@@ -46,14 +46,16 @@ def altered(exe, db, path):
             ("event_id", lambda x: x + 1),
             ("at_minute", lambda x: x + 1),
             ("alert", lambda x: not x),
+            ("world_id", lambda x: "other"),
         ]:
             copy = path / ("copy-" + field + ".db")
             broken = sqlite3.connect(copy)
             try:
                 con.backup(broken)
-                seq, raw = broken.execute("SELECT seq,payload FROM events WHERE kind='boundary_v7' ORDER BY seq LIMIT 1").fetchone()
+                seq, raw = broken.execute("SELECT seq,payload FROM events WHERE kind='boundary_v7' ORDER BY seq DESC LIMIT 1").fetchone()
                 record = json.loads(raw)
-                record["record"][field] = transform(record["record"][field])
+                fields = record["record"]["request"] if field == "world_id" else record["record"]
+                fields[field] = transform(fields[field])
                 broken.execute("UPDATE events SET payload=? WHERE seq=?", (json.dumps(record), seq))
                 broken.commit()
             finally:
@@ -75,6 +77,17 @@ def exercise(stock, examples, seed, size, root):
     old_hash = hashlib.sha256(old.read_bytes()).digest()
     run(exe, old, str(seed), str(size), "old")
     assert digest(old) == base and hashlib.sha256(old.read_bytes()).digest() == old_hash
+    natural = []
+    for mode in ("muted", "listening"):
+        candidate = path / (mode + ".db")
+        run(exe, candidate, str(seed), str(size), mode)
+        ordinary = [row[1:] for row in journal(candidate)
+                    if row[2] not in ("social_v7", "boundary_v7", "reaction_v7")]
+        assert sum(row[1] == "action_resolved" for row in ordinary) > 0
+        natural.append(ordinary)
+    assert natural[0] == natural[1]
+    quiet = {"events": len(natural[0]), "actions": sum(r[1] == "action_resolved" for r in natural[0]),
+             "sha256": hashlib.sha256(json.dumps(natural[0], separators=(",", ":")).encode()).hexdigest()}
     result = json.loads(run(exe, play, str(seed), str(size), "contract"))
     assert result["links"] == 7 and result["unique"] == 5
     expected = {result["like"]: "like", result["comment"]: "comment", result["reply"]: "reply"}
@@ -88,14 +101,14 @@ def exercise(stock, examples, seed, size, root):
             assert request["expected_revision"] == seq - 1
             if seq in expected:
                 assert request["kind"] == expected.pop(seq)
-            if request["kind"] == "reply":
+            if seq == result["reply"]:
                 assert record["parent_id"] == result["comment"]
             if seq > result["initial"]:
                 actions.append([seq, at, request["kind"]])
     assert not expected
     altered(exe, play, path)
-    return dict(case=result, stock_equals_off=base, file_unchanged=True,
-                rejected_copies=5, event_trace=actions, replay=digest(play))
+    return dict(case=result, stock_equals_off=base, file_unchanged=True, muted_equals_listening=quiet,
+                rejected_copies=6, event_trace=actions, replay=digest(play))
 
 
 def main():

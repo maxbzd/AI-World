@@ -207,6 +207,7 @@ struct Message {
 
 #[derive(Clone, Debug, Default)]
 pub struct State {
+    world_id: Option<String>,
     groups: Map<Id, Group>,
     dissolved: Set<Id>,
     messages: Map<PostId, Message>,
@@ -218,6 +219,14 @@ pub struct State {
 }
 
 impl State {
+    /// Bind only when the first boundary event is committed. This leaves
+    /// old saves untouched and prevents using a new world ID as a relabel.
+    pub fn matches_world(&self, world: &str) -> bool {
+        token(world) && self.world_id.as_deref().is_none_or(|id| id == world)
+    }
+    pub fn active(&self) -> bool {
+        self.world_id.is_some()
+    }
     /// Overlay for the original #81/#83 views as well as this module.
     pub fn permitted(&self, viewer: Option<Id>, post: PostId) -> bool {
         !self.deleted.contains(&post) && !viewer.is_some_and(|v| self.hidden.contains(&(v, post)))
@@ -235,7 +244,8 @@ impl State {
         let msg = self.messages.get(&post)?;
         let p = &msg.post;
         let group = self.groups.get(&msg.group)?;
-        if !self.permitted(viewer, post)
+        if !self.matches_world(g.world_id())
+            || !self.permitted(viewer, post)
             || !group.inside(g, who, msg.room)
             || p.created_minute > g.now()
             || !g.reachable(who, p.account_id)
@@ -258,7 +268,7 @@ impl State {
     /// Low-level handle for a trusted session, not an account ID from a URL.
     pub fn open(&self, g: &impl Gate, viewer: Option<Id>, link: &Link) -> Option<Material> {
         let post = link.post_id;
-        if !token(g.world_id())
+        if !self.matches_world(g.world_id())
             || link.world_id != g.world_id()
             || !id(link.app_id)
             || post == 0
@@ -332,7 +342,7 @@ impl State {
         let app = g.personal_app(who).ok_or(DENY)?;
         require(principal != 0 && id(who) && id(app) && g.controls(principal, who))?;
         require(
-            token(&r.world_id)
+            self.matches_world(&r.world_id)
                 && r.world_id == g.world_id()
                 && token(&r.request_id)
                 && !r.request_id.starts_with("game83:")
@@ -528,6 +538,7 @@ impl State {
     pub(crate) fn fold(&mut self, e: &Confirmed) {
         use Command::*;
         let r = &e.request;
+        self.world_id.get_or_insert_with(|| r.world_id.clone());
         let who = r.actor_account_id;
         let target = r.target_id;
         let post = target as PostId;

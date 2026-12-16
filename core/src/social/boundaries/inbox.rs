@@ -151,6 +151,9 @@ impl State {
         }
     }
     fn notice(&self, g: &impl Gate, who: Id, key: Key, b: &Bucket) -> Option<Notice> {
+        if !self.matches_world(g.world_id()) {
+            return None;
+        }
         let (kind, target) = key;
         let app = g.personal_app(who)?;
         if b.until.is_some_and(|t| t > g.now()) {

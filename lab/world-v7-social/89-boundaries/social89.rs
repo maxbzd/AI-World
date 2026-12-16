@@ -242,6 +242,9 @@ fn main() {
     }
     assert!(!path.exists(), "use a new temporary file");
     let l = Lab::setup(Sim::create(path, pack(), seed, n, brain()).unwrap(), seed);
+    if matches!(args[4].as_str(), "muted" | "listening") {
+        return quiet(l, path, seed, args[4] == "listening");
+    }
     if args[4] == "storm" {
         return storm(l, path, seed);
     }
@@ -277,6 +280,23 @@ fn run(mut l: Lab, path: &Path, seed: u64, n: u32) {
     for i in [11, 12, 13, 17, 32, 62, 72, 73] {
         l.notify(i, true);
     }
+    let same_request = l.req(11, T::Account, d + 11, C::Notifications { enabled: false });
+    let mut foreign = same_request.clone();
+    foreign.world_id = "foreign".into();
+    assert_eq!(
+        l.s.boundary_change(1, foreign).unwrap().reason,
+        Some("wrong_world")
+    );
+    l.s.boundaries89 = false;
+    assert_eq!(
+        l.s.boundary_change(1, same_request.clone()).unwrap().reason,
+        Some("off")
+    );
+    assert!(l.s.boundary_notices(l.viewer(11), None).unwrap().is_none());
+    l.s.boundaries89 = true;
+    assert!(l.s.configure_social(Some("foreign")).is_err());
+    l.s.configure_social(Some(&l.key)).unwrap();
+    assert!(!l.s.boundary_change(7, same_request).unwrap().accepted);
     let public = l.publish(11, V::Public, F::ShortText);
     let restricted = l.publish(11, V::Followers, F::ShortText);
     assert!(l.read(12, restricted) && !l.read(17, restricted) && !l.read(23, restricted));
@@ -381,6 +401,19 @@ fn run(mut l: Lab, path: &Path, seed: u64, n: u32) {
     );
     // Closed Instagram account: rejection does not grant access. A new request is necessary.
     let story = l.publish(31, V::Followers, F::Story);
+    if seed != 8901 {
+        // Block before approval in one independent world, after it in the other.
+        l.connect(37, 31, A::FollowRequest {});
+        if seed == 8941 {
+            l.connect(31, 37, A::Approve {});
+            assert!(l.read(37, story));
+        }
+        l.connect(31, 37, A::Block {});
+        assert!(!l.read(37, story));
+        l.connect(31, 37, A::Unblock {});
+        assert!(!l.read(37, story));
+        assert!(!l.account(1, Some(d + 31), a::Target::Account, d + 37, A::Approve {}));
+    }
     l.connect(32, 31, A::FollowRequest {});
     assert!(!l.read(32, story));
     l.connect(31, 32, A::Reject {});
@@ -412,6 +445,12 @@ fn run(mut l: Lab, path: &Path, seed: u64, n: u32) {
     assert!(l.account(1, Some(d + 61), a::Target::Resident, 2, A::RevokeEditor {}));
     assert_eq!(l.s.social_role(&l.key, 2, 6, d + 61).unwrap(), None);
     assert!(!l.account(2, Some(d + 61), a::Target::Post, pid + 1, channel));
+    assert!(l.account(1, Some(d + 61), a::Target::Resident, 4, A::GrantEditor {}));
+    l.connect(61, 64, A::Block {});
+    assert_eq!(l.s.social_role(&l.key, 4, 6, d + 61).unwrap(), None);
+    assert!(!l.account(1, Some(d + 61), a::Target::Resident, 4, A::GrantEditor {}));
+    l.connect(61, 64, A::Unblock {});
+    assert_eq!(l.s.social_role(&l.key, 4, 6, d + 61).unwrap(), None);
     let original = l.publish(61, V::Followers, F::Channel);
     l.connect(62, 61, A::Follow {});
     l.join(61, 63, 600);
@@ -506,7 +545,37 @@ fn run(mut l: Lab, path: &Path, seed: u64, n: u32) {
     let end = l.s.world.now.plus_minutes(2);
     l.s.run_until(end).unwrap();
     assert_eq!(l.notices(72)[0].ticket, ticket);
+    let offer =
+        l.s.boundary_suggestion(l.viewer(72), b::Window::Free)
+            .unwrap()
+            .unwrap();
+    assert_eq!((offer.target_id, offer.ticket), (u64::from(msg), ticket));
+    let delayed = l.act(72, K::Comment, offer.target_id, None, true);
     assert!(l.change(72, T::Notice, ticket, C::Dismiss {}));
+    // New material strictly after the initial minute; replay must use event time.
+    let later = l.s.world.next_post_id();
+    assert!(l.change(
+        71,
+        T::Post,
+        later.into(),
+        C::PublishGroup {
+            group_id: 700,
+            room_id: Some(89),
+            text: Some("CLOSED-89-after-start".into()),
+            origin: None
+        }
+    ));
+    let late_comment = l.act(71, K::Comment, later.into(), None, true);
+    let late_reply = l.act(72, K::Reply, late_comment, None, true);
+    assert!(late_reply > late_comment);
+    assert!(l.change(71, T::Post, later.into(), C::Mention { account_id: d + 72 }));
+    assert_eq!(l.notices(72)[0].kind, N::Mention);
+    assert_eq!(
+        l.s.boundary_suggestion(l.viewer(72), b::Window::Work)
+            .unwrap(),
+        None
+    );
+    l.act(72, K::Comment, later.into(), None, true);
     l.notify(72, false);
     l.group(
         71,
@@ -521,8 +590,15 @@ fn run(mut l: Lab, path: &Path, seed: u64, n: u32) {
     assert!(!l.read(73, msg));
     l.connect(71, 73, A::Unblock {});
     assert!(!l.read(73, msg));
+    if seed != 8901 {
+        l.group(71, 700, C::Invite { account_id: d + 77 });
+        assert!(!l.read(77, msg));
+    }
     l.group(71, 700, C::Transfer { account_id: d + 74 });
     assert!(!l.read(71, msg) && !l.read(74, msg));
+    if seed != 8901 {
+        assert!(!l.change(77, T::Group, 700, C::Accept {}));
+    }
     assert!(!l.change(71, T::Group, 700, C::Dissolve {}));
     l.group(74, 700, C::Dissolve {});
     assert!(!l.change(71, T::Group, 700, C::CreateGroup {}));
@@ -533,7 +609,7 @@ fn run(mut l: Lab, path: &Path, seed: u64, n: u32) {
         "{}",
         json!({"mode":"contract","seed":seed,"residents":n,"offset":d,"links":a.links,"unique":a.unique_known,
         "initial":initial,"like":before+1,"comment":comment,"reply":reply,"restricted":restricted,
-        "editor_post":pid,"group_forward":forwarded,"room_post":msg,"ticket":ticket,
+        "editor_post":pid,"group_forward":forwarded,"room_post":msg,"ticket":ticket,"delayed":delayed,"late_reply":late_reply,
         "revision":l.rev(),"digest":format!("{:016x}",l.s.world.digest()),"reopens":3})
     );
 }
@@ -626,3 +702,32 @@ fn storm(mut l: Lab, path: &Path, seed: u64) {
     );
 }
 type Id = u64;
+
+// Identical principal, world, actions and 14-day schedule; only the recipient
+// preference differs. No follow edges to trigger #83's autonomous weekly like.
+fn quiet(mut l: Lab, path: &Path, seed: u64, on: bool) {
+    let d = l.offset;
+    l.register(d + 11, 1, 1, V::Public);
+    l.register(d + 12, 2, 1, V::Public);
+    if on {
+        l.notify(11, true);
+    }
+    let post = l.publish(11, V::Public, F::ShortText);
+    l.act(12, K::Like, post.into(), None, true);
+    let rev = l.rev();
+    assert_eq!(l.notices(11).len(), usize::from(on));
+    for slot in [b::Window::Sleep, b::Window::Work] {
+        assert_eq!(l.s.boundary_suggestion(l.viewer(11), slot).unwrap(), None);
+    }
+    assert_eq!(
+        l.s.boundary_suggestion(l.viewer(11), b::Window::Free)
+            .unwrap()
+            .is_some(),
+        on
+    );
+    assert_eq!(rev, l.rev());
+    let end = l.s.world.now.plus_days(14);
+    l.s.run_until(end).unwrap();
+    let l = l.reopen(path, seed);
+    assert_eq!(l.s.world.now, end);
+}

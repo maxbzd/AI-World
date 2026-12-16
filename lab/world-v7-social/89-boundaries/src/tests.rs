@@ -249,3 +249,45 @@ fn mute_retract_and_duplicate_after_reenable() {
     s.notify(e);
     assert!(s.notices(&g, 11, None).is_empty());
 }
+
+#[test]
+fn renaming_request_and_host_together_cannot_relabel_the_inbox() {
+    let (mut s, mut g) = init();
+    send(&mut s, &mut g, 11, Post, 102, Mention { account_id: 12 }).unwrap();
+    assert_eq!(s.notices(&g, 12, None).len(), 1);
+    g.world = "unrelated";
+    assert!(s.notices(&g, 12, None).is_empty());
+    let l = Link {
+        world_id: g.world.into(),
+        ..link(1, 102)
+    };
+    assert!(s.open(&g, Some(12), &l).is_none());
+    assert!(send(&mut s, &mut g, 12, Post, 102, Hide {}).is_err());
+}
+
+#[test]
+fn dismissed_ticket_cannot_ack_a_newer_arrival() {
+    let (mut s, mut g) = init();
+    let p = Pulse {
+        event_id: g.seq + 1,
+        actor_account_id: 13,
+        target_account_id: 11,
+        post_id: 101,
+        kind: NoticeKind::Comment,
+        at_minute: g.minute,
+    };
+    s.notify(p);
+    g.seq += 1;
+    let t = s.notices(&g, 11, None)[0].ticket;
+    s.notify(Pulse {
+        event_id: g.seq + 1,
+        actor_account_id: 14,
+        ..p
+    });
+    g.seq += 1;
+    assert!(send(&mut s, &mut g, 11, Notice, t, Dismiss {}).is_err());
+    assert_eq!(s.notices(&g, 11, None)[0].count, 2);
+    g.blocked.insert((11, 14));
+    assert_eq!(s.notices(&g, 11, None)[0].count, 1);
+    assert_eq!(s.notices(&g, 11, None)[0].ticket, t);
+}

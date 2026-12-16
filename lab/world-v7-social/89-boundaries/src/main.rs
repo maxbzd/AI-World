@@ -5,6 +5,7 @@ use std::{collections::BTreeSet as Set, hint::black_box, time::Instant};
 
 #[derive(Clone)]
 struct Fixture {
+    world: &'static str,
     seq: Id,
     minute: i64,
     post: PostId,
@@ -15,6 +16,7 @@ impl Default for Fixture {
     fn default() -> Self {
         Self {
             seq: 0,
+            world: "rehearsal",
             minute: 23,
             post: 110,
             blocked: Set::new(),
@@ -30,7 +32,7 @@ impl Gate for Fixture {
         self.minute
     }
     fn world_id(&self) -> &str {
-        "rehearsal"
+        self.world
     }
     fn next_post(&self) -> Option<PostId> {
         Some(self.post + 1)
