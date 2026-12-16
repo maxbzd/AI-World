@@ -1,0 +1,9 @@
+Negative controls: pre-fix code b9f567e, new regression cases
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 113 filtered out; finished in 0.00s
+test result: FAILED. 9 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+    social::reading::tests::directory_rejects_prepublication_links_and_pinned_omissions
+    member_only_metadata_must_not_appear_in_a_public_collection
+    two_pages_in_one_event_are_never_lost_by_acknowledging_one
+Pilot: corrected native, corrected site controls
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 105 filtered out; finished in 0.01s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
