@@ -27,6 +27,7 @@ base=5f3e190d7498f94ad6a0635a7e2181822f46b224
 export CARGO_TARGET_DIR="$t/current"
 cargo test --locked --offline -p aiworld-core --test checkout141 -- --nocapture --test-threads=1
 cargo test --locked --offline -p aiworld-server --lib events_db:: -- --test-threads=1
+cargo test --locked --offline --workspace --lib --bins -- --test-threads=1
 ```
 
 `TRACE`: стык R6 Studio, нового модуля, журнала и повторного открытия.
