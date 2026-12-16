@@ -101,3 +101,20 @@ test('ID of a real site is allocated no later than its page', async () => {
 test('boundary date is derived from the actual R6 epoch', () => {
   assert.match(date(4197598560), /31 декабря 9999/);
 });
+
+test('the entire schedule must fit the R6 calendar', async () => {
+  const add = start => x => {
+    if (x.data?.content) x.data.content.blocks.push({kind:'schedule', title:'Занятие',
+      start_minute:start,duration_minutes:60});
+  };
+  await probe(add(4197598500));
+  await assert.rejects(probe(add(4197598501)));
+});
+test('enforce the 32 KiB content limit in UTF-8, not characters', async () => {
+  const add = n => x => {
+    if (x.data?.content) x.data.content.blocks = Array.from({length:n},
+      () => ({kind:'document', title:'Графика', text:'Б'.repeat(8000)}));
+  };
+  await probe(add(2));
+  await assert.rejects(probe(add(3)));
+});

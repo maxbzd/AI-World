@@ -38,7 +38,10 @@ function block(b, owner) {
       break;
     case 'portfolio': text(b.description, 1000); break;
     case 'product': check(id(b.amount_minor) && b.amount_minor <= 9999999999); break;
-    case 'schedule': check(minute(b.start_minute) && id(b.duration_minutes) && b.duration_minutes <= 1440); break;
+    case 'schedule':
+      check(minute(b.start_minute) && id(b.duration_minutes) && b.duration_minutes <= 1440 &&
+        minute(b.start_minute + b.duration_minutes));
+      break;
     case 'contacts': check(b.resident_id === owner); break;
   }
 }
@@ -63,6 +66,7 @@ function card(p, key, detail) {
     const blocks = p.content.blocks;
     check(p.content.title === p.title && Array.isArray(blocks) && blocks.length && blocks.length <= 24);
     blocks.forEach(b => block(b, p.owner_id));
+    check(new TextEncoder().encode(JSON.stringify(p.content)).length <= 32 * 1024);
   }
 }
 export function keyFrom(raw) {
