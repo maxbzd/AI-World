@@ -8,6 +8,7 @@ const P = {
   business: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5.2A1.2 1.2 0 0 1 9.7 4h4.6a1.2 1.2 0 0 1 1.2 1.2V7"/><path d="M3 12.5h18"/><path d="M10.5 12.5v2h3v-2"/>',
   exchange: '<path d="M3 3v17.5a.5.5 0 0 0 .5.5H21"/><path d="M7 15l3.6-4.2 3 2.7L19.5 7"/><path d="M15 7h4.5v4.5"/>',
   news: '<path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V4z"/><path d="M18 9h1.5a1.5 1.5 0 0 1 1.5 1.5V18a2 2 0 0 1-2 2"/><path d="M8.5 8h6M8.5 11.5h6M8.5 15h3.5"/>',
+  inbox: '<path d="M3 13l3-9h12l3 9v7H3zM3 13h5l2 3h4l2-3h5"/>',
   social: '<path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2z"/>',
   chats: '<path d="M4 5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6l-4 3.5V16H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" transform="translate(1.5 -.5)"/><path d="M19 9.5h.5a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H19v2.5L16 19h-3" transform="translate(-.5 .5)"/>',
   stats: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',

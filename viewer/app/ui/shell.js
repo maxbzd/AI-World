@@ -21,6 +21,7 @@ export const NAV = [
   { group: 'Лента' },
   { id: 'news', label: 'Новости', icon: 'news', badge: () => newsBadge() },
   { id: 'social', label: 'Соцсеть', icon: 'social' },
+  { id: 'inbox', label: 'Входящие', icon: 'inbox' },
   { id: 'chats', label: 'Переписки', icon: 'chats' },
   { id: 'stats', label: 'Статистика', icon: 'stats' },
   { spacer: true },

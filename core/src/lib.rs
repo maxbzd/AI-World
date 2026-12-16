@@ -21,6 +21,7 @@ pub mod health;
 pub mod history;
 pub mod i18n;
 pub mod identity;
+pub mod inbox;
 pub mod initiatives;
 pub mod initiative_runtime;
 pub mod intent_planner;

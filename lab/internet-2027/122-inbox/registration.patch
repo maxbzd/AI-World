@@ -1,0 +1,132 @@
+diff --git a/core/src/events.rs b/core/src/events.rs
+index 4503ac7..1af2041 100644
+--- a/core/src/events.rs
++++ b/core/src/events.rs
+@@ -19,6 +19,7 @@ pub enum Event {
+     BoundaryV7 { record: Box<crate::social::boundaries::Confirmed> },
+     ReactionV7 { record: Box<crate::social::reactions::Confirmed> },
+     SocialV7 { record: Box<crate::social::accounts::Confirmed> },
++    Attention { record: Box<crate::attention::Record> },
+     WorldCreated {
+         seed: u64,
+         residents: u32,
+@@ -144,6 +145,7 @@ impl Event {
+             Event::BoundaryV7 { .. } => "boundary_v7",
+             Event::ReactionV7 { .. } => "reaction_v7",
+             Event::SocialV7 { .. } => "social_v7",
++            Event::Attention { .. } => "attention",
+             Event::WorldCreated { .. } => "world_created",
+             Event::Born { .. } => "born",
+             Event::Reflected { .. } => "reflected",
+@@ -178,6 +180,7 @@ impl Event {
+
+     pub fn subject(&self) -> Option<ResidentId> {
+         match self {
++            Event::Attention { record } => Some(record.intent.actor),
+             Event::Born { id, .. }
+             | Event::Reflected { id, .. }
+             | Event::ActionResolved { id, .. }
+diff --git a/core/src/replay.rs b/core/src/replay.rs
+index 4bd7557..96d8909 100644
+--- a/core/src/replay.rs
++++ b/core/src/replay.rs
+@@ -57,6 +57,7 @@ impl SavedReplay {
+         );
+         match ev {
+             Event::SocialV7 { record } => record.check(world, seq, at)?,
++            Event::Attention { record } => world.check_attention_record(at, seq, record)?,
+             Event::WorldCreated {
+                 residents, start, ..
+             } => {
+diff --git a/core/src/sim.rs b/core/src/sim.rs
+index 0ebc1ec..b2f0100 100644
+--- a/core/src/sim.rs
++++ b/core/src/sim.rs
+@@ -177,6 +177,9 @@ impl Sim {
+             }
+             social::accounts::discussion83::check(&sim.world,seq,t,&ev)?;
+             social::accounts::discussion83::policies89::check(&sim.world,seq,t,&ev)?;
++            if let Event::Attention { record } = &ev {
++                sim.world.check_attention_record(t, seq, record)?;
++            }
+             sim.world.apply(t, &ev);
+             Ok(())
+         })?;
+@@ -986,7 +989,7 @@ impl Sim {
+             self.emit(clock, Event::ActionResolved { id, intent: intent.clone(), actions })?;
+             clock = clock.plus_minutes(minutes);
+         }
+-        if self.reactions83 && weekly && offline && player.is_none() && self.reading.rule.is_none() {
++        if self.reactions83 && !self.world.attention.occupied(id, clock) && weekly && offline && player.is_none() && self.reading.rule.is_none() {
+             let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
+             if let Some(event) = social::accounts::discussion83::decide(&self.world,id,clock,judge,&context)? {
+                 self.emit(clock,event)?;
+@@ -994,7 +997,7 @@ impl Sim {
+                 self.stats.actions_ok += 1;
+             }
+         }
+-        if allow_routine && clock < t.plus_days(1) {
++        if allow_routine && clock < t.plus_days(1) && !self.world.attention.occupied(id, clock) {
+             let me = &self.world.residents[&id];
+             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
+                 let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
+@@ -1004,7 +1007,7 @@ impl Sim {
+                 self.stats.actions_ok += 1;
+             }
+         }
+-        if weekly && offline && player.is_none() && self.reading.rule.is_some() {
++        if weekly && offline && player.is_none() && self.reading.rule.is_some() && !self.world.attention.occupied(id, clock) {
+             let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
+             if let Some((at, event)) = self.reading.after_plans(&self.world, id, t, clock, judge, &context)? {
+                 self.emit(at, event)?;
+@@ -1113,6 +1116,9 @@ impl Sim {
+     /// A resident does something now, as if they had decided it: judged by the same rules, recorded as an action.
+     /// Used by tests and by tools that act for a person.
+     pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
++        if t < self.world.now && self.world.attention.last_slot(id, self.world.now).is_some() {
++            bail!("Нельзя задним числом переписать занятость жителя");
++        }
+         self.world.price_level = self.pack.inflation_at(t);
+         let view = self.full_view(id, t);
+         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
+diff --git a/core/src/world.rs b/core/src/world.rs
+index 0334a38..465d587 100644
+--- a/core/src/world.rs
++++ b/core/src/world.rs
+@@ -379,6 +379,7 @@ pub struct PostRec {
+ #[derive(Clone, Debug, Default)]
+ pub struct World {
+     pub social_registry: crate::social::accounts::Registry,
++    pub attention: crate::attention::Timeline,
+     pub pilots: crate::business::pilot::Ledger,
+     pub paths: BTreeMap<ResidentId, crate::life::Path>,
+     pub society: crate::society::Society,
+@@ -996,14 +997,20 @@ impl World {
+     }
+
+     pub fn apply(&mut self, t: SimTime, ev: &Event) {
++        if let Event::Attention { record } = ev
++            && self.check_attention_record(t, self.attention.revision() + 1, record).is_err() {
++            return;
++        }
+         if let Event::SocialV7 { record } = ev && !record.apply(self, t) {
+             return;
+         }
+         if !crate::social::accounts::discussion83::apply(self,t,ev) { return; }
+         if !crate::social::accounts::discussion83::policies89::apply(self,t,ev) { return; }
+         self.social_registry.advance();
++        self.attention.observe(t, ev);
+         match ev {
+             Event::BoundaryV7 { .. } | Event::ReactionV7 { .. } | Event::SocialV7 { .. } => {}
++            Event::Attention { .. } => {}
+             Event::WorldCreated { seed, start, home_city, .. } => {
+                 self.home_city_name = home_city.clone();
+                 self.seed = *seed;
+@@ -2132,6 +2139,7 @@ impl World {
+             .expect("world serializes"),
+         );
+         let original = self.social_registry.digest(original);
++        let original = self.attention.digest(original);
+         if self.pilots.is_empty() { return original; }
+         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
+     }
