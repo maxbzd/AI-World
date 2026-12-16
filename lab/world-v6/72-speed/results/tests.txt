@@ -1,0 +1,56 @@
+Clean GitHub checkout 2fb4a3be081b3d1bf1173bd84a4b2c67828f5a6c
+cargo --locked --release --offline, commands and filters: ../README.md
+BW app + core executable bytes matched the first build (see build.json).
+Selected test output; build messages and local paths omitted.
+
+Running tests/nearby.rs
+test same_score_cutoff_signed_zero_and_moving_peers ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+Running tests/scale_replay.rs
+test corrupt_tail_never_returns_a_partial_world_or_rewrites_the_log ... ok
+test early_pack_rejection_releases_the_read_cursor ... ok
+test empty_store_and_non_monotone_times_preserve_sequence_order ... ok
+test reopening_and_continuing_matches_never_closed_including_all_actions ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+
+Running tests/api.rs
+test adding_a_real_person_over_http ... ok
+test concurrent_run_gets_409 ... ok
+test events_paging_and_validation ... ok
+test news_and_exchange_endpoints ... ok
+test rankings_dossier_and_god_endpoints ... ok
+test residents_can_have_photos ... ok
+test run_endpoint_and_errors ... ok
+test static_files_and_cors ... ok
+test websocket_flow ... ok
+test world_snapshot_shape ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.23s
+
+Running unittests src/lib.rs
+test adapter::scene_tests::scene_is_a_projection_of_current_shared_plans_only ... ok
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+test overview::tests::bounded_latest_first_with_stable_ties ... ok
+test overview::tests::only_published_and_already_visible ... ok
+test run_tests::closed_reply_or_snapshot_terminates_run_and_unlocks ... ok
+test run_tests::dropped_waiter_retains_guard_until_last_message_and_no_orphan_poller ... ok
+test run_tests::failed_enqueue_does_not_start_or_leak ... ok
+test run_tests::periodic_page_then_failed_run_drains_all_commits_once ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.74s
+
+Running tests/engine.rs
+test a_world_refuses_to_run_on_changed_data ... ok
+test agenda_checkin_reaches_only_the_contact_and_never_transfers_cash ... ok
+test agenda_survives_reopen_and_wakes_once_per_deadline ... ok
+test asking_ahead_in_parallel_does_not_change_the_world ... ok
+test casting_gives_everyone_a_full_character_and_is_resumable_and_replayable ... ok
+test fork_continues_identically_unless_reseeded ... ok
+test memory_lookup_is_private_bounded_routed_and_replayable ... ok
+test replay_from_recorded_calls_needs_no_model ... ok
+test replay_miss_fails_cleanly_and_leaves_the_world_untouched ... ok
+test residents_see_their_money_calendar_and_conversations ... ok
+test same_district_name_does_not_allow_a_conversation_across_cities ... ok
+test same_seed_same_world_different_seed_different_world ... ok
+test social_life_and_business_emerge ... ok
+test stop_and_resume_equals_one_long_run ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 86.00s
