@@ -76,6 +76,9 @@ impl SavedReplay {
             }
             _ => {}
         }
+        crate::history::digital::check(world, seq, at, ev)?;
+        ensure!(at <= self.now || crate::history::digital::record(ev).is_none(),
+            "Цифровое событие из будущего №{seq}");
         world.apply(at, ev);
         self.seen = seq;
         Ok(())

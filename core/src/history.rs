@@ -2,6 +2,8 @@
 //! 24 February 2022. Dates are real; the strength of each effect (how much demand fell, how
 //! often people were mobilised) is an estimate for the model, not measured data.
 
+pub mod digital;
+
 use crate::time::SimTime;
 use crate::world::Resident;
 use crate::model::Sex;

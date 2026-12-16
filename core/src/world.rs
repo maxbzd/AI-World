@@ -378,6 +378,9 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    /// Last applied seq for complete, contiguous R6 worlds.
+    pub journal_revision: i64,
+    pub digital: crate::history::digital::State,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -493,6 +496,10 @@ impl World {
     }
 
     fn apply_delta(&mut self, t: SimTime, rid: ResidentId, d: &Delta) {
+        if let Delta::Digital { record } = d {
+            self.digital.apply(self.journal_revision + 1, t, record);
+            return;
+        }
         if let Delta::Pilot { business, record } = d {
             self.pilots.apply(t, rid, *business, record);
             return;
@@ -993,6 +1000,9 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
+        // Bare projections have no error channel; refuse the whole event.
+        // SavedReplay and Sim::open validate with the real seq and return errors.
+        if crate::history::digital::check(self, self.journal_revision + 1, t, ev).is_err() { return; }
         match ev {
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
@@ -1559,6 +1569,7 @@ impl World {
                 }
             }
         }
+        self.journal_revision += 1;
         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
         let touched: Vec<ResidentId> = match ev {
             Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),
@@ -2121,6 +2132,9 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = if self.digital.is_empty() { original } else {
+            mix(original, fnv1a(&serde_json::to_vec(&self.digital).expect("digital index serializes")))
+        };
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }
