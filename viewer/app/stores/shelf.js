@@ -1,3 +1,6 @@
+import { cityName } from '../core/dict.js';
+import { productName } from './names.js';
+
 // One immutable quote per confirmation. Never turn a delayed response into a new order.
 const el = id => document.getElementById(id);
 const params = new URL(location.href).searchParams;
@@ -67,6 +70,11 @@ async function refresh(message='', error=false) {
     if (ticket !== generation) return;
     if (next.world_id !== world || next.currency !== 'UAH' || !Array.isArray(next.offers)) throw new Error();
     catalog = next;
+    const seller = el('shop').value;
+    const shops = new Map(next.offers.map(x => [x.business_id, x.business]));
+    el('shop').replaceChildren(new Option('Все фирмы',''),
+      ...Array.from(shops, ([id,name]) => new Option(name+' №'+id,String(id))));
+    if (shops.has(Number(seller))) el('shop').value = seller;
     el('date').textContent = date(catalog.now_minute)+' · ход мира';
     el('scope').textContent = god ?
       'Режим Бога за жителя №'+actor+' · Игровые наличные, получение сразу. Без заказа и комиссии.' :
@@ -138,6 +146,7 @@ function renderAuction(card, x) {
     expired:'Выкуп просрочен', sold:'Распродано', closed:'Без ставок', claimed:'Выкуплено',
   })[a.state]));
   if (a.highest_minor) panel.append(node('p','Ставка '+price(a.highest_minor)));
+  if (a.state === 'open') panel.append(node('p','Торги за одну штуку. Выкуп в течение суток.'));
   if (!c || c.owner) return;
   if (c.winner) {
     panel.append(button('Выкупить за '+price(a.highest_minor),
@@ -162,17 +171,30 @@ function renderAuction(card, x) {
 }
 function buy(x, key, amount) {
   ask(x.lot_id, {kind:'buy',service_key:key,price_minor:amount},
-    names[key]+': «'+x.product+' / '+x.variant+'» у фирмы №'+x.business_id+
+    names[key]+': «' + productName(x.product) + ' / '+x.variant+'» у фирмы №'+x.business_id+
     '. Списать '+price(amount)+' и получить одну штуку сейчас?');
 }
-function card(x, compact=false) {
+function card(x, compact=false, least=0) {
   const article = node('article'), c = x.controls;
   const top = node('div','','bar');
-  top.append(node('small','ФИРМА №'+x.business_id+' · '+x.city,'badge'),
+  top.append(node('small',cityName(x.city)+' · партия №'+x.lot_id,'badge'),
     node('span', x.available ? 'Свободно: '+x.available : (x.remaining ? 'Под ставкой' : 'Продано'), x.available?'stock':''));
-  article.append(top, node('h2',x.product), node('p',x.variant,'variant'), node('p',x.business+' · партия №'+x.lot_id));
+  const shop = button(x.business+' · фирма №'+x.business_id, () => {
+    el('shop').value = String(x.business_id);
+    el('channel').value = 'workshop';
+    el('max').value = el('search').value = '';
+    el('available').checked = false;
+    comparing = false;
+    render();
+    el('shop').focus();
+  }, 'shop');
+  article.append(top, node('h2',productName(x.product)), node('p',x.variant,'variant'), shop,
+    node('small','Артикул '+x.business_id+' / '+x.product_id));
   const row=node('div','','bar');
-  row.append(node('strong',price(x.price_minor),'price'));
+  const listed = el('channel').value === 'ebay' && !compact;
+  const amount = listed ? x.auction.min_bid_minor ?? x.auction.highest_minor ?? x.price_minor : x.price_minor;
+  const lead = listed && x.auction.min_bid_minor !== null ? 'от ' : '';
+  row.append(node('strong',lead+price(amount),'price'));
   if (!compact) {
     const picked = marked.has(x.lot_id);
     article.classList.toggle('picked', picked);
@@ -193,6 +215,8 @@ function card(x, compact=false) {
   article.append(channels);
   if (compact) {
     if (x.auction) article.append(node('p','eBay: '+(x.auction.highest_minor ? price(x.auction.highest_minor) : 'Нет ставок')));
+    const gap = x.price_minor-least;
+    article.append(node('p', gap ? 'Дороже на '+price(gap) : 'Минимальная цена в сравнении', 'delta'));
     return article;
   }
   const filter = el('channel').value;
@@ -225,18 +249,29 @@ function render() {
   const q = el('search').value.toLocaleLowerCase().trim(), site = el('channel').value;
   const limit = el('max').value === '' ? Infinity : minor(el('max'));
   const amount = x => site === 'ebay' ? x.auction?.min_bid_minor ?? x.auction?.highest_minor ?? x.price_minor : x.price_minor;
-  const offers = catalog.offers.filter(x => (!site || x.channels.includes(site)) &&
-    [x.product,x.business,x.variant,x.city].join(' ').toLocaleLowerCase().includes(q) &&
+  const shop = el('shop').value;
+  const offers = catalog.offers.filter(x => (!shop || x.business_id === Number(shop)) &&
+    (!site || x.channels.includes(site)) &&
+    [x.product,productName(x.product),x.business,x.variant,x.city,cityName(x.city)].join(' ').toLocaleLowerCase().includes(q) &&
     amount(x) <= limit && (!el('available').checked ||
       (site === 'ebay' ? (x.auction?.min_bid_minor || x.controls?.winner) : x.available > 0)))
     .sort((a,b) => amount(a)-amount(b) || a.lot_id-b.lot_id);
-  el('summary').textContent = 'Партий: '+offers.length+' · сначала дешевле';
+  const channelInfo = {amazon:'Amazon · маркетплейс', etsy:'Etsy · ручная работа',
+    rozetka:'Rozetka · самовывоз в своём городе', ebay:'eBay · аукционы',
+    workshop:'Магазин продавца'}[site];
+  el('summary').textContent = (channelInfo ? channelInfo+' · ' : '')+'Партий: '+offers.length+' · сначала дешевле';
   el('compare').disabled = marked.size < 2;
   if (marked.size < 2) comparing = false;
   el('compare').textContent = comparing ? 'Скрыть сравнение' : 'Сравнить · '+marked.size+' из 3';
   el('comparison').hidden = !comparing;
-  el('comparison').replaceChildren(...catalog.offers.filter(x => marked.has(x.lot_id))
-    .sort((a,b)=>a.price_minor-b.price_minor).map(x => card(x,true)));
+  const picks = catalog.offers.filter(x => marked.has(x.lot_id)).sort((a,b)=>a.price_minor-b.price_minor);
+  el('comparison').replaceChildren(...picks.map(x => card(x,true,picks[0].price_minor)));
+  el('cards').hidden = comparing;
+  if (comparing) {
+    el('summary').textContent = 'Сравнение прямых цен · без ставок';
+    el('cards').replaceChildren();
+    return;
+  }
   el('cards').replaceChildren(...offers.map(x => card(x)));
   if (!offers.length) el('cards').append(node('p',catalog.offers.length ?
     'Нет совпадений. Измените фильтры.' : 'Пока нет партий. Откройте досье владельца мастерской и выберите режим Бога, чтобы выставить товар.', 'empty'));
@@ -250,7 +285,7 @@ function sourceChanged() {
 el('sell').onclick = () => {
   form.reset();
   fields.source.replaceChildren(...catalog.products.map(x =>
-    new Option(x.business+' №'+x.business_id+' · '+x.product+' №'+x.product_id)));
+    new Option(x.business+' №'+x.business_id+' · ' + productName(x.product) + ' №'+x.product_id)));
   sourceChanged();
   el('edition').showModal();
 };
@@ -263,13 +298,13 @@ form.onsubmit = event => {
     units:fields.units.valueAsNumber,price_minor:minor(fields.price),handmade:fields.handmade.checked,
     bid_end:duration ? catalog.now_minute+duration : null};
   el('edition').close();
-  ask(null,{kind:'publish',edition},'Выставить «'+x.product+' / '+edition.variant+'», '+edition.units+
+  ask(null,{kind:'publish',edition},'Выставить «' + productName(x.product) + ' / '+edition.variant+'», '+edition.units+
     ' шт. по '+price(edition.price_minor)+' у фирмы №'+x.business_id+'?'+
     (duration?' Торги до '+date(edition.bid_end)+'.':''));
 };
 document.querySelectorAll('[data-close]').forEach(btn => btn.onclick = () => btn.closest('dialog').close());
 el('compare').onclick = () => { comparing = !comparing; render(); };
-el('filters').oninput = render;
+el('filters').oninput = () => { comparing = false; render(); };
 el('refresh').onclick = () => refresh();
 el('retry').onclick = () => { if (pending) submit(pending); };
 mode.onclick = () => { god = !god; refresh(); };
