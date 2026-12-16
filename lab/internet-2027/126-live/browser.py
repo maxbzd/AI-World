@@ -27,7 +27,13 @@ def serving(db, new):
         try:
             url = proc.stdout.readline().strip()
             assert url.startswith("http://127.0.0.1:"), url
+            def snapshot():
+                stats=Path(f"/proc/{proc.pid}/status")
+                return {line.split(":")[0]:int(line.split()[1]) for line in stats.read_text().splitlines()
+                        if line.startswith(("VmRSS:", "VmHWM:"))} if stats.exists() else {}
+            before=snapshot()
             yield url
+            print(json.dumps({"memory_kib_host_only": {"new":new,"before":before,"after":snapshot()}}))
         finally:
             proc.terminate()
 
