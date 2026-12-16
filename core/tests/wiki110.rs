@@ -1,4 +1,4 @@
-//! Real R6 event journal, not a replacement wiki persistence layer.
+// Real R6 event journal, not a replacement wiki persistence layer.
 use aiworld_core::{
     mind::{Brain, CacheMode},
     mock::MockMind,
