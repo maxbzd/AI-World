@@ -97,6 +97,8 @@ async def check(browser, base, width, screens, write):
         await q(f'[data-entry="{seq}"]').click()
         await expect(q('.gh-turn')).to_contain_text('Ждём следующего хода')
         await capture('pending')
+        await expect(q('[data-effect=practice_ceiling]')).to_contain_text('40')
+        await expect(q('[data-effect=practice_cases]')).to_contain_text('0')
         await q('[data-property=skill]').click()
         await expect(q('#gf-skill')).to_be_focused()
         await q('[data-section="Профиль"]').click()
@@ -180,7 +182,7 @@ async def check(browser, base, width, screens, write):
 
 
 async def main(args):
-    env = dict(os.environ, AIWORLD_MIND='mock')
+    env = dict(os.environ, AIWORLD_MIND='mock', AIWORLD_IDENTITY='off')
     env.pop('AIWORLD_LLM_LOG', None)
     suffix = '.exe' if os.name == 'nt' else ''
     cli = args.bin / ('aiworld' + suffix)

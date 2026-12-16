@@ -30,6 +30,7 @@ const assigned = {player:'Назначил игрок', mock:'Локальное
 const sources = {
   skill: 'Общий навык входит в рабочий уровень. Прирост на занятии считается отдельно, по теме. Более высокая база не гарантирует успеха.',
   effective: 'У рабочего уровня есть предел 100. Чем выше база, тем меньше добавка от темы. Ошибки снижают результат.',
+  history: 'Это число записей дневника. Правка добавляет служебную запись, а не новое личное воспоминание.',
   schedule: 'Это график, а не подтверждение выхода на работу.',
   wage: 'Это ставка, а не выплата. При найме платит компания по своему календарю.',
   district: 'Новый район сам по себе не меняет работодателя.',
@@ -58,7 +59,8 @@ function receipt(data, fields, display) {
   const { turn, actions, other_edits, prior_actions } = data;
   const rows = data.fields.map(row=>{
     const current = fields.get(row.key);
-    const target = current && !row.unstable;
+    const scopeChanged = ['practice_cases','practice_ceiling'].includes(row.key) && current?.label!==row.label;
+    const target = current && !row.unstable && !scopeChanged;
     const render = v => esc(typeof v==='number'?numeric(v):display(current, v));
     const value = (name, v) => `<div><dt>${name}</dt><dd>${render(v)}</dd></div>`;
     const tip = row.key.startsWith('practice.') ?
@@ -74,7 +76,7 @@ function receipt(data, fields, display) {
       ${tip ? `<p>${esc(tip)}</p>` : ''}
       ${row.explicit && !row.action && !row.unstable && typeof row.requested==='number' ?
           `<details><summary>Точные числа · №${data.seq}</summary><p>Ввод: ${esc(row.requested)}. До: ${esc(row.before??'нет')}. Сразу: ${esc(row.after??'нет')}.${turn?' После хода: '+esc(row.next??'нет'):''}</p></details>`:''}
-      ${!current && !row.unstable ? '<p>Свойство недоступно в текущем выборе.</p>' : ''}
+      ${scopeChanged ? '<p>Рабочая тема изменилась. Не сравниваем счётчики разных тем.</p>' : !current && !row.unstable ? '<p>Свойство недоступно в текущем выборе.</p>' : ''}
     </article>`;
   });
   return `<div class="gh-line"><span class="gw-kicker">ПРАВКА №${data.seq}</span><small>${esc(data.date)} · участников: ${data.count}</small></div>

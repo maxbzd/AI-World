@@ -181,6 +181,9 @@ fn snapshot(world: &World, pack: &Pack, id: u32) -> Result<Fields> {
 
 fn rows(before: &Fields, after: &Fields, later: Option<&Fields>, changes: &Changes) -> Vec<Value> {
     let mut rows = vec![];
+    let topic = after.get("field").and_then(|field| field.value.as_str());
+    let skill = changes.contains_key("skill");
+    let exercise = topic.is_some_and(|key| changes.contains_key(&format!("practice.{key}")));
     let keys = before
         .keys()
         .chain(after.keys())
@@ -194,7 +197,23 @@ fn rows(before: &Fields, after: &Fields, later: Option<&Fields>, changes: &Chang
         // A linked value staying flat matters too (cap, empty account,
         // already read whisper). Don't "recreate" historical net worth:
         // its transient price_level is not stored in the event log.
+        let ceiling = matches!(key.as_str(), "practice_ceiling" | "practice_cases");
+        // These two counters describe the current working topic. A job
+        // switch must not turn another topic's count into a gain or loss.
+        if ceiling && old.map(|f| &f.label) != new.map(|f| &f.label) {
+            continue;
+        }
         let relevant = match key.as_str() {
+            "practice_ceiling" | "practice_cases" => skill || exercise,
+            "earnings" => changes
+                .keys()
+                .any(|k| matches!(k.as_str(), "wage" | "schedule" | "profession")),
+            k if skill
+                && k.strip_prefix("practice.")
+                    .is_some_and(|t| Some(t) == topic) =>
+            {
+                true
+            }
             "effective" => changes.keys().any(|k| {
                 matches!(
                     k.split('.').next(),
@@ -231,7 +250,9 @@ fn rows(before: &Fields, after: &Fields, later: Option<&Fields>, changes: &Chang
             key.split('.').next(),
             Some("visa" | "stay" | "item" | "condition")
         );
-        let next = later.and_then(|f| f.get(key));
+        let next = later
+            .and_then(|f| f.get(key))
+            .filter(|f| !ceiling || f.label == label);
         rows.push(json!({
             "key":key, "label":label, "hint":field.map_or("",|f|f.hint),
             "explicit":explicit,"changed":different,"action":action,"unstable":unstable,

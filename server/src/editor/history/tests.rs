@@ -80,6 +80,9 @@ fn no_older_or_unrelated_turn_and_no_other_profiles() {
     assert_eq!(field(&pending, "skill")["before"], json!(old));
     assert_eq!(field(&pending, "skill")["after"], json!(90.));
     assert_eq!(field(&pending, "effective")["explicit"], false);
+    assert_eq!(field(&pending, "practice.retail")["after"], json!(0.));
+    assert_eq!(field(&pending, "practice_cases")["after"], 0);
+    assert_eq!(field(&pending, "practice_ceiling")["after"], json!(40.));
     assert!(pending["turn"].is_null());
     let second = f.submit(&[2], json!({"skill":65}));
     f.submit(&[1], json!({"portrait.memories":["Данные соседа"]}));
@@ -242,4 +245,30 @@ fn zero_is_not_assumed_for_a_missing_lesson_and_later_actions_are_not_imported()
     assert_eq!(data["actions"][0]["ok"], false);
     assert_eq!(data["actions"][0]["sessions"], json!([]));
     assert!(!data.to_string().contains("Внутренний текст"));
+}
+
+#[test]
+fn an_offer_is_not_payment_and_work_cases_cannot_cross_topics() {
+    let mut f = Fixture::new();
+    let wage = f.submit(&[2], json!({"wage":32_000}));
+    let offer = f.read(2, None, Some(wage));
+    assert_eq!(field(&offer, "wage")["after"], json!(32_000.));
+    assert_eq!(field(&offer, "earnings")["after"], json!(0.));
+    let seq = f.submit(&[2], json!({"skill":90}));
+    let change = f.submit(&[2], json!({"field":"coding"}));
+    let t = f.sim.world.now;
+    f.sim.run_until(t.plus_days(1)).unwrap();
+    let original = f.read(2, None, Some(seq));
+    assert!(original["turn"].is_object());
+    assert_eq!(field(&original, "practice_cases")["missing"], true);
+    let moved = f.read(2, None, Some(change));
+    assert_eq!(field(&moved, "field")["before"], "retail");
+    assert_eq!(field(&moved, "field")["after"], "coding");
+    assert!(
+        !moved["fields"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|f| f["key"] == "practice_ceiling" || f["key"] == "practice_cases")
+    );
 }
