@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalog, PRIMARY, DAY } from '../../../viewer/app/formats/catalog.js';
-import { material, feed, chooseRead, chooseDraft, edge } from '../../../viewer/app/formats/feed.js';
+import { material, feed, chooseRead, chooseDraft, openForward, edge } from '../../../viewer/app/formats/feed.js';
 import { plan, applyConfirmed } from '../../../viewer/app/formats/operations.js';
 import { fixture, packet, harness, idea, price, seven } from './harness.mjs';
 
@@ -255,4 +255,34 @@ test('rejection costs nothing for malformed format, episode, provenance, identit
   assert.equal(h.read(12,101),null);
   assert.deepEqual(h.list(12,'discover'),[]);
   assert.equal(JSON.stringify(h.s.posts),JSON.stringify(before.posts));
+});
+
+test('second pass: thirty seen posts cannot starve the next eligible one',()=>{
+  const h=harness(fixture({budget:2000}));
+  for(let n=810000;n<=810030;n++) {
+    h.publish(41,n,idea('short_video'));
+    if(n!==810000) h.command(42,'finish','post',n);
+  }
+  h.reopen();
+  assert.equal(chooseRead(h.s,42,{app_id:4}),810000);
+  assert.equal(chooseRead(h.s,42,{app_id:4,limit:1}),810000);
+  h.s.minutes[2]=2;
+  assert.equal(chooseRead(h.s,42,{app_id:4}),null);
+  h.s.enabled=false;
+  assert.equal(chooseDraft(h.s,41,[idea('short_video',{value:999})],()=>1),null);
+});
+
+test('second pass: forwarding requires current ID, sender and room rights',()=>{
+  const h=seven();
+  const link=h.command(62,'forward','post',116,{recipient_id:63}).event.event_id;
+  assert.equal(openForward(h.s,63,link).post_id,116);
+  assert.equal(openForward(h.s,64,link),null);
+  h.s.blocks['63:62']=true;
+  assert.equal(openForward(h.s,63,link),null);
+  delete h.s.blocks['63:62'];
+  h.s.rooms[601].members[63]=false;
+  h.reopen();
+  assert.equal(openForward(h.s,63,link),null);
+  h.s.posts[116]=h.s.posts[106];
+  assert.equal(h.read(63,116),null);
 });

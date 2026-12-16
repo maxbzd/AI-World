@@ -74,7 +74,7 @@ function makePost(s, app, me, r, postId) {
   }
   if (r.kind !== 'publish') {
     const source = s.posts[r.target_id];
-    check(r.target_kind === 'post' && readable(s,app,actor,source) &&
+    check(r.target_kind === 'post' && source?.post_id === r.target_id && readable(s,app,actor,source) &&
       (source.live_at === undefined || source.live_at <= s.now) &&
       source.visibility === 'public' && !source.tier && ruleFor(app,source).repost &&
       account(s,source.account_id).visibility === 'public', 'source');
@@ -140,7 +140,7 @@ function act(s, context, r, me, app, other) {
   }
   if (['read','skip','finish','forward','pin'].includes(r.kind)) {
     const p = s.posts[r.target_id];
-    check(r.target_kind === 'post' && readable(s,app,viewer,p), 'unavailable');
+    check(r.target_kind === 'post' && p?.post_id === r.target_id && readable(s,app,viewer,p), 'unavailable');
     if (r.kind === 'pin') {
       check(has(app,'pin') && p.account_id === viewer && p.expires_minute === null,'pin');
       return { next:put(s,'pins',viewer,p.post_id), cost:1 };
@@ -181,7 +181,7 @@ export function plan(s, context, r, other) {
   try {
     check(s.enabled === true && clean(s.world_id,128) && context.world_id === s.world_id && r?.world_id === s.world_id, 'world');
     const viewer = context.account_id, me = account(s,viewer);
-    check(me && me.account_id === r.actor_account_id && me.owner_id === context.resident_id &&
+    check(me && me.account_id === r.actor_account_id && minute(me.owner_id) && me.owner_id === context.resident_id &&
       me.owner_kind === 'resident', 'principal');
     const app = service(s,me.app_id);
     check(app && minute(s.revision) && clean(r.request_id,100), 'service');

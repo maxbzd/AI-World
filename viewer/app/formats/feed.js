@@ -1,6 +1,6 @@
 // Pure engine-side projection over a *current*, trusted per-world snapshot.
 // The UI receives only the result, never the accounts/ACL object or watch history.
-import { id, minute, check, norm, DAY } from './catalog.js';
+import { id, minute, check, norm } from './catalog.js';
 
 export const edge = (a,b) => a + ':' + b;
 export const has = (app, feature) => app.features.includes(feature);
@@ -26,7 +26,7 @@ export function roomAccess(s, app, n, viewer, writing = false) {
 
 // A membership, notification, result from a previous page, or forwarded ID is not a grant.
 export function readable(s, app, viewer, p) {
-  if (!p || !app || p.app_id !== app.app_id || !id(p.post_id) || !minute(p.created_minute) ||
+  if (!p || !app || p.app_id !== app.app_id || !id(p.post_id) || s.posts[p.post_id] !== p || !minute(p.created_minute) ||
       p.created_minute > s.now || (p.expires_minute !== null &&
       (!minute(p.expires_minute) || p.expires_minute <= s.now))) return false;
   const author = account(s,p.account_id);
@@ -65,7 +65,8 @@ function card(s, app, viewer, p, withOrigin = true) {
     author:author.display_name, handle:author.handle, format:p.format, label:rule.label,
     created_minute:p.created_minute, expires_minute:p.expires_minute,
     visibility:p.visibility, text:p.text, topic:p.topic ?? null, prices:p.prices ? {...p.prices} : null,
-    searchable:rule.search, repost:rule.repost && p.visibility === 'public' && !p.tier };
+    searchable:rule.search && author.visibility==='public' && p.visibility==='public' && !p.tier,
+    repost:rule.repost && author.visibility==='public' && p.visibility==='public' && !p.tier };
   for (const field of ['series','episode','duration_minutes','title','room_id','live_at','song'])
     if (p[field] !== undefined) out[field] = p[field];
   if (p.scenes && (p.live_at === undefined || p.live_at <= s.now)) out.scenes = [...p.scenes];
@@ -74,7 +75,7 @@ function card(s, app, viewer, p, withOrigin = true) {
   if (p.origin_post_id === null) out.origin_post_id = null;
   else if (withOrigin) {
     const src = s.posts[p.origin_post_id];
-    if (readable(s,app,viewer,src)) {
+    if (src?.post_id === p.origin_post_id && readable(s,app,viewer,src)) {
       out.origin_post_id = src.post_id;
       out.origin = card(s,app,viewer,src,false);
     }
@@ -100,7 +101,15 @@ function card(s, app, viewer, p, withOrigin = true) {
 /** viewer is the authenticated account ID or null. Denials intentionally have one shape. */
 export function material(s, viewer, appId, postId) {
   const app = service(s,appId), p = id(postId) && s.posts[postId];
-  return readable(s,app,viewer,p) ? card(s,app,viewer,p) : null;
+  return p?.post_id === postId && readable(s,app,viewer,p) ? card(s,app,viewer,p) : null;
+}
+
+// A reference carries no copied content, even in the recipient's inbox.
+export function openForward(s, viewer, eventId) {
+  const link = id(eventId) && s.linksSent?.[eventId];
+  if (!link || link.to !== viewer || account(s,link.from)?.app_id !== link.app_id ||
+      blocked(s,viewer,link.from)) return null;
+  return material(s,viewer,link.app_id,link.post_id);
 }
 
 export function affinity(s, me, p) {
@@ -111,8 +120,12 @@ export function affinity(s, me, p) {
 }
 const newest = (a,b) => b.created_minute - a.created_minute || b.post_id - a.post_id;
 
-export function feed(s, viewer, {app_id, tab='discover', query='', limit=30,
-    author, room, series, format, before = null, strategy='C'}) {
+export function feed(s,viewer,options) {
+  return page(s,viewer,options,false);
+}
+
+function page(s, viewer, {app_id, tab='discover', query='', limit=30,
+    author, room, series, format, before = null, strategy='C'}, choosing) {
   const app = service(s,app_id), me = account(s,viewer);
   check(id(limit) && limit <= 100 && typeof query === 'string' && query.length <= 256);
   check(['A','B','C'].includes(strategy));
@@ -153,6 +166,11 @@ export function feed(s, viewer, {app_id, tab='discover', query='', limit=30,
         break;
       default: return [];
     }
+    // Apply affordability and watch history before pagination. Thirty seen
+    // items must never hide the only affordable new one on the next page.
+    if (choosing && (p.account_id===viewer || !id(p.prices?.read) ||
+        p.prices.read > (s.minutes[me.owner_id] ?? 0) || affinity(s,me,p)<0 ||
+        Object.hasOwn(s.seen,edge(viewer,p.post_id)) || p.live_at>s.now)) continue;
     result.push(p);
     if (tab === 'discover' && me && strategy === 'C') {
       const friends = me.contacts?.includes(p.account_id);
@@ -177,15 +195,14 @@ export function feed(s, viewer, {app_id, tab='discover', query='', limit=30,
 export function chooseRead(s, viewer, options) {
   const actor = account(s,viewer);
   if (!actor) return null;
-  const items = feed(s,viewer,options);
-  const available = s.minutes[actor.owner_id] ?? 0;
-  return items.find(x => id(x.prices?.read) && x.prices.read <= available && affinity(s,actor,x) >= 0 &&
-    !Object.hasOwn(s.seen,edge(viewer,x.post_id)) && x.stage !== 'scheduled')?.post_id ?? null;
+  if ((s.busy[actor.owner_id] ?? 0) > s.now) return null;
+  return page(s,viewer,{...options,limit:1},true)[0]?.post_id ?? null;
 }
 
 export function chooseDraft(s, viewer, alternatives, quote) {
   const me = account(s,viewer);
-  if (!me) return null;
+  if (!me || !service(s,me.app_id) || (s.busy[me.owner_id] ?? 0) > s.now ||
+      !minute(s.minutes[me.owner_id])) return null;
   let result = null, best = 0;
   for (const idea of alternatives) {
     const cost = quote(idea);
