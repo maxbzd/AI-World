@@ -720,4 +720,140 @@ mod tests {
         assert!(Sim::open_saved(&db, pack(), brain()).is_err());
         assert!(Sim::open(&db, pack(), brain()).is_err());
     }
+
+    #[test]
+    fn queue_is_by_actual_release_not_draft_id() {
+        let dir = Dir::new("order");
+        let (mut s, p, c) = dir.setup();
+        s.run_until(T(1145)).unwrap();
+        let first = ok(
+            &mut s,
+            p[0],
+            c,
+            C::Draft {
+                text: "Сначала подготовлен".into(),
+            },
+        );
+        ok(
+            &mut s,
+            p[0],
+            c,
+            C::Queue {
+                draft: first,
+                release: T(1215),
+            },
+        );
+        // Creating another post before the current work ends isn't free.
+        denied(
+            &mut s,
+            p[0],
+            c,
+            C::Draft {
+                text: "Пересечение".into(),
+            },
+        );
+        s.run_until(T(1161)).unwrap();
+        let second = ok(
+            &mut s,
+            p[0],
+            c,
+            C::Draft {
+                text: "Сначала опубликован".into(),
+            },
+        );
+        ok(
+            &mut s,
+            p[0],
+            c,
+            C::Queue {
+                draft: second,
+                release: T(1180),
+            },
+        );
+        drop(s);
+        let mut s = reopen(&dir.db());
+        s.run_until(T(1180)).unwrap();
+        assert_eq!(
+            board(&s, p[1]).clubs[&c]["channel"]["posts"][0]["id"],
+            second
+        );
+        s.run_until(T(1215)).unwrap();
+        let latest = board(&s, p[1]);
+        let posts = &latest.clubs[&c]["channel"]["posts"];
+        assert_eq!(posts[0]["id"], first);
+        assert_eq!(posts[1]["id"], second);
+    }
+
+    #[test]
+    fn withdrawing_room_destroys_the_old_invitation() {
+        let dir = Dir::new("regrant");
+        let (mut s, p, c) = dir.setup();
+        let guest = p[3];
+        let t = T(1215);
+        let m = event(&mut s, p[0], c, t);
+        ok(
+            &mut s,
+            p[0],
+            c,
+            C::Ask {
+                meeting: m,
+                person: guest,
+            },
+        );
+        s.run_until(T(50)).unwrap();
+        for on in [false, true] {
+            ok(&mut s, p[0], c, C::Voice { person: guest, on });
+        }
+        assert!(check(&s, guest, c, m).is_null());
+        denied(
+            &mut s,
+            guest,
+            c,
+            C::Respond {
+                meeting: m,
+                answer: Answer::Yes,
+            },
+        );
+        ok(
+            &mut s,
+            p[0],
+            c,
+            C::Ask {
+                meeting: m,
+                person: guest,
+            },
+        );
+        s.run_until(T(60)).unwrap();
+        assert!(check(&s, guest, c, m)["answer"].is_null());
+        drop(s);
+        let mut s = reopen(&dir.db());
+        s.run_until(T(110)).unwrap();
+        assert!(check(&s, guest, c, m)["answer"].is_string());
+    }
+
+    #[test]
+    fn count_roles_do_not_follow_each_other_or_names() {
+        let dir = Dir::new("roles");
+        let (mut s, p, c) = dir.setup();
+        let before = s.world.digest();
+        let x = p[2];
+        let y = p[6];
+        ok(&mut s, y, c, C::Subscribe { on: true });
+        assert_ne!(before, s.world.digest());
+        let name = s.world.residents[&x].name.clone();
+        s.god(vec![y], vec![GodOp::Rename { name }], "Тёзка на канале")
+            .unwrap();
+        assert!(board(&s, y).clubs[&c].get("discussion").is_none());
+        let old = board(&s, x);
+        assert_eq!(old.clubs[&c]["discussion"]["members"], 5);
+        assert_eq!(old.clubs[&c]["channel"]["following"], false);
+        ok(&mut s, p[0], c, C::Remove { person: x });
+        let now = board(&s, p[0]);
+        assert_eq!(now.clubs[&c]["discussion"]["members"], 4);
+        assert_eq!(now.clubs[&c]["channel"]["subscribers"], 1);
+        assert!(board(&s, x).clubs[&c].get("room").is_none());
+        let dest = dir.0.join("copy.db");
+        s.fork(&dest, None).unwrap();
+        assert_eq!(s.world.digest(), reopen(&dest).world.digest());
+    }
 }

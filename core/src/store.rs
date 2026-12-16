@@ -285,6 +285,13 @@ impl Store {
         Ok(())
     }
 
+    pub(crate) fn community_record(&self, seq:u64) -> Result<Event> {
+        let raw:String = self.conn.query_row(
+            "SELECT payload FROM events WHERE seq=?1 AND kind='community'",
+            [i64::try_from(seq)?], |r| r.get(0))?;
+        Ok(serde_json::from_str(&raw)?)
+    }
+
     pub(crate) fn community_token(&self) -> Result<String> {
         Ok(self.conn.query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))?)
     }

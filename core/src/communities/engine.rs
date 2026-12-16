@@ -104,6 +104,25 @@ impl State {
         paths: &mut Paths,
         residents: &Map<Person, crate::world::Resident>,
     ) {
+        // Fingerprint the gameplay, never the random per-file credential.
+        // Reopening or forking without an action does not change the result.
+        let bytes = match &rec.change {
+            Change::Enable(_) => Some(vec![1]),
+            Change::Fork(_) => None,
+            Change::Disable => Some(vec![0]),
+            Change::Accepted(r) => Some(
+                serde_json::to_vec(&(t, r.actor, r.target, &r.action)).expect("community request"),
+            ),
+            Change::Trigger { .. } => {
+                Some(serde_json::to_vec(&(t, &rec.change)).expect("calendar fact"))
+            }
+        };
+        if let Some(bytes) = bytes {
+            self.fingerprint = Some(crate::rng::mix(
+                self.fingerprint.unwrap_or_default(),
+                crate::rng::fnv1a(&bytes),
+            ));
+        }
         match &rec.change {
             Change::Enable(scope) => {
                 self.scope = scope.clone();
@@ -162,10 +181,15 @@ impl State {
 
 impl Store {
     pub(crate) fn community_copy(&self, out: &std::path::Path) -> Result<()> {
-        let Some((seq, t)) = self.community_fork_point()? else {
+        // The source may advance after VACUUM INTO. Read the watermark from
+        // the copy itself; never write a source revision into another save.
+        if self.community_fork_point()?.is_none() {
+            return Ok(());
+        }
+        let copy = Store::open(out)?;
+        let Some((seq, t)) = copy.community_fork_point()? else {
             return Ok(());
         };
-        let copy = Store::open(out)?;
         let ev = Record::event(seq + 1, Change::Fork(copy.community_token()?));
         ensure!(
             copy.append(t, &ev)? as Id == seq + 1,
@@ -264,9 +288,11 @@ impl Sim {
                 amount_minor: 0,
             })
         };
-        if let Some((seq, prior)) = s.done.get(&r.request_id) {
-            return if *prior == r {
-                yes(*seq)
+        if let Some(&seq) = s.done.get(&r.request_id) {
+            let prior = self.store.community_record(seq)?;
+            return if matches!(prior, Event::Community{record} if record.change==Change::Accepted(r))
+            {
+                yes(seq)
             } else {
                 deny("request_conflict")
             };

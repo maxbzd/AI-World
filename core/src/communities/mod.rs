@@ -177,7 +177,9 @@ pub(crate) struct State {
     scope: String,
     enabled: bool,
     clubs: Map<Id, Club>,
-    done: Map<String, (Id, Request)>,
+    // Request IDs point to original records, never a copy of private bodies.
+    done: Map<String, Id>,
+    pub(crate) fingerprint: Option<u64>,
     /// Derived pending tasks, keyed by the originating command.
     due: Map<Id, (Time, Id, Job)>,
     /// Upper bound of previously resolved action chains (which can run
@@ -299,8 +301,10 @@ impl Request {
                         && future(t, *release),
                 )?;
             }
-            Withdraw { draft } => need(owner || pending(draft)?.writer == p)
-                .and_then(|_| pending(draft).map(|_| ()))?,
+            Withdraw { draft } => {
+                let d = pending(draft)?;
+                need(owner || d.writer == p)?
+            }
             Comment { post, text } => need(
                 text_ok(text, 500) && c.drafts.get(post).is_some_and(|d| d.published.is_some()),
             )?,
@@ -436,7 +440,7 @@ impl State {
         use Command::*;
         let p = r.actor;
         let t = r.now_minute;
-        self.done.insert(r.request_id.clone(), (seq, r.clone()));
+        self.done.insert(r.request_id.clone(), seq);
         let id = r.target.unwrap_or(seq);
         let c = self.clubs.entry(id).or_default();
         if r.action.cost() > 0 {

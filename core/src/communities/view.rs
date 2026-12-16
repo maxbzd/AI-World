@@ -46,16 +46,19 @@ impl Sim {
         }
         let mut clubs = Map::new();
         for (&id, c) in &s.clubs {
-            let posts = c
+            // A late release of an earlier draft is the newest publication.
+            let mut released = c
                 .drafts
                 .iter()
                 .filter_map(|(&post, d)| {
-                    let (created, seq) = d.published?;
-                    Some(json!({"id":post,"source_seq":seq,"created_minute":created,"text":d.text}))
+                    let (when, seq) = d.published?;
+                    Some((seq, when, post, &d.text))
                 })
-                .rev()
-                .take(32)
                 .collect::<Vec<_>>();
+            released.sort_unstable_by_key(|(seq, ..)| std::cmp::Reverse(*seq));
+            let posts=released.into_iter().take(32).map(|(seq,when,post,text)|
+                json!({"id":post,"source_seq":seq,"created_minute":when,"text":text})
+            ).collect::<Vec<_>>();
             let mut v = json!({"channel":{"service_key":"telegram","name":c.name,
                 "subscribers":c.subscribers.len(),"following":c.subscribers.contains(&p),"posts":posts}});
             if c.invitation(w, p, t) {
