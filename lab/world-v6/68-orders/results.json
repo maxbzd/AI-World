@@ -1,0 +1,155 @@
+{
+  "A": {
+    "paid": {
+      "concrete": 9,
+      "structures": 5
+    },
+    "requirements": {
+      "concrete": 16,
+      "structures": 6
+    },
+    "submitted": {
+      "concrete": 15,
+      "structures": 5
+    },
+    "swaps": {
+      "across": 438,
+      "positive": 130,
+      "within": 398
+    },
+    "totals": {
+      "accept": 34,
+      "buyer_cancel": 11,
+      "buyer_min": 717,
+      "cancel": 18,
+      "counter": 34,
+      "deliver": 34,
+      "deposit_weeks_matching": 0,
+      "end_cancelled": 18,
+      "end_expired": 1,
+      "end_paid": 23,
+      "events": 62841,
+      "exact_repeat_paid": 2,
+      "existing_other_job": 0,
+      "failed_cancel": 1,
+      "fees": 6900,
+      "full_followup": 15,
+      "full_schedule": 0,
+      "later_related": 6,
+      "mismatch": 11,
+      "offer": 42,
+      "other_family": 0,
+      "paid_after_revision": 0,
+      "paid_interview": 16,
+      "paid_reserve": 7,
+      "pay": 23,
+      "paydays": 1996,
+      "primitives": 30057,
+      "question_reused": 0,
+      "reject_delivered": 11,
+      "reject_offered": 7,
+      "repeat_paid": 4,
+      "worker_cancel": 7,
+      "worker_min": 2425,
+      "worlds_paid": 11,
+      "worlds_repaired": 0
+    }
+  },
+  "B": {
+    "paid": {
+      "concrete": 13,
+      "structures": 6
+    },
+    "requirements": {
+      "concrete": 15,
+      "structures": 6
+    },
+    "submitted": {
+      "concrete": 19,
+      "structures": 6
+    },
+    "swaps": {
+      "across": 558,
+      "positive": 192,
+      "within": 576
+    },
+    "totals": {
+      "accept": 34,
+      "buyer_min": 829,
+      "cancel": 4,
+      "counter": 34,
+      "deliver": 46,
+      "deposit_weeks_matching": 0,
+      "end_cancelled": 4,
+      "end_expired": 1,
+      "end_paid": 34,
+      "events": 62972,
+      "exact_repeat_paid": 4,
+      "existing_other_job": 0,
+      "fees": 10200,
+      "full_followup": 19,
+      "full_schedule": 0,
+      "later_related": 10,
+      "mismatch": 12,
+      "offer": 39,
+      "other_family": 0,
+      "paid_after_revision": 12,
+      "paid_interview": 24,
+      "paid_reserve": 10,
+      "pay": 34,
+      "paydays": 1994,
+      "primitives": 30104,
+      "question_reused": 0,
+      "redelivered": 12,
+      "reject_offered": 4,
+      "repeat_paid": 8,
+      "revise": 12,
+      "worker_cancel": 4,
+      "worker_min": 3223,
+      "worlds_paid": 11,
+      "worlds_repaired": 6
+    }
+  },
+  "O": {
+    "paid": {
+      "concrete": 1,
+      "structures": 1
+    },
+    "requirements": {
+      "concrete": 1,
+      "structures": 1
+    },
+    "submitted": {
+      "concrete": 1,
+      "structures": 1
+    },
+    "totals": {
+      "accept": 96,
+      "buyer_min": 1906,
+      "counter": 96,
+      "deliver": 95,
+      "end_delivered": 1,
+      "end_expired": 1,
+      "end_paid": 94,
+      "end_working": 1,
+      "events": 63350,
+      "exact_repeat_paid": 22,
+      "existing_other_job": 0,
+      "failed_offer": 1,
+      "fees": 28200,
+      "late_delivered": 1,
+      "late_working": 7,
+      "offer": 97,
+      "other_family": 0,
+      "paid_after_revision": 0,
+      "paid_interview": 94,
+      "pay": 94,
+      "paydays": 1985,
+      "primitives": 30291,
+      "repeat_paid": 22,
+      "worker_min": 6749,
+      "worlds_paid": 12,
+      "worlds_repaired": 0
+    }
+  }
+}

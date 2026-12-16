@@ -1,6 +1,8 @@
 //! Subjective knowledge, personal goals, negotiated work and club decisions.
 //! Only accepted actions change the projection. Cash and posts use normal deltas.
 mod evenings;
+pub mod routine;
+pub(crate) const LEGACY_BRIEF: &str = "Составить три вопроса для интервью с новым жителем района.";
 pub use evenings::{Evening, Funding, Need, evening_step};
 
 pub fn evenings_enabled() -> bool {
@@ -41,6 +43,10 @@ pub enum Action {
         metric: Metric,
         target: i64,
         days: u32,
+    },
+    Routine {
+        to: Id,
+        request: routine::Request,
     },
     Offer {
         to: Id,
@@ -200,6 +206,8 @@ pub struct Terms {
 }
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Deal {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub routine: Option<routine::Request>,
     pub id: u32,
     pub buyer: Id,
     pub worker: Id,
@@ -592,6 +600,9 @@ impl Society {
                 target,
                 days,
             } => {
+                if self.orders(id).any(|d| routine::aliases_goal(d, id, *metric, t)) {
+                    return Err("Для этого ориентира уже отправлен заказ. Смените цель через минуту");
+                }
                 let limit = if *metric == Metric::Cash {
                     1_000_000_000
                 } else {
@@ -608,6 +619,11 @@ impl Society {
                     );
                 }
                 Ok(Local(format!("Моя цель на {days} дн. · {goal}")))
+            }
+            Routine { request, .. } => {
+                let progress = self.goals.get(&id).map(|g| g.progress(me, t));
+                routine::check_offer(*request, progress.as_ref(), t)?;
+                self.validate(w, id, t, cash, &routine::normalize(op).unwrap())
             }
             Offer {
                 to,
@@ -649,6 +665,10 @@ impl Society {
                     .filter(|d| d.open(t) && (d.buyer == id || d.worker == id))
                     .ok_or("Нет такого открытого договора")?;
                 self.evenings.check_terms(d, op)?;
+                if d.routine.is_some() {
+                    let goal = self.goals.get(&d.buyer).map(|g| g.progress(&w.residents[&d.buyer], t));
+                    routine::check_terms(d, op, goal.as_ref(), t)?;
+                }
                 let other = d.peer(id);
                 let turn = d.phase == Phase::Offered && d.terms().author != id;
                 let amount = i64::from(d.terms().fee) * 100;
@@ -694,6 +714,8 @@ impl Society {
                             // A corrected numeric timetable contains no new words.
                             // Tell the message filter which revision this is.
                             format!("Исправленное расписание занятий №{deal}. {text}")
+                        } else if d.feedback.is_some() && d.routine.is_some() {
+                            format!("Исправление после проверки №{deal}. {text}")
                         } else {
                             format!("Работа по договору №{deal} готова. {text}")
                         }
@@ -715,6 +737,7 @@ impl Society {
                     Cancel { .. }
                         if d.phase == Phase::Offered
                             || id == d.worker
+                            || (d.routine.is_some() && d.phase == Phase::Delivered)
                             || (d.phase == Phase::Working && t >= d.due) =>
                     {
                         format!("Прекращаю работу по заказу №{deal}.")
@@ -816,10 +839,10 @@ impl Society {
         };
         // Keep the original op in the event; reuse the exact same ballot and
         // deal projections as a plain motion or private order.
-        let normalized = evenings::normalize(op);
+        let normalized = evenings::normalize(op).or_else(|| routine::normalize(op));
         match normalized.as_ref().unwrap_or(op) {
             EveningNeed { .. } | EveningSession { .. } => {}
-            EveningMotion { .. } | Commission { .. } => unreachable!("normalized above"),
+            EveningMotion { .. } | Commission { .. } | Routine { .. } => unreachable!("normalized above"),
             Found { mission, .. } => {
                 if let Some((_, crate::model::Delta::GroupCreate { id: group, .. })) =
                     a.effects.first()
@@ -892,6 +915,10 @@ impl Society {
                 self.deals.insert(
                     key,
                     Deal {
+                        routine: match op {
+                            Routine { request, .. } => Some(*request),
+                            _ => None,
+                        },
                         id: key,
                         buyer: id,
                         worker: *to,
