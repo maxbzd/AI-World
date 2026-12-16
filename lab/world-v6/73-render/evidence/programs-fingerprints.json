@@ -1,0 +1,349 @@
+{
+  "browser": "156.0.8078.129",
+  "gpu": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "shading": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+    "maxVaryings": 31,
+    "maxTextures": 32
+  },
+  "programs": [
+    {
+      "label": "sky",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "9c8e1471e8a80844ba7b209f4c61dbd2057682b2df468931fcc314f7f843f281",
+          "bytes": 1652
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "bb43d028b932509f2d96a926bb7969020d291575efad3255e7ef7b5362284353",
+          "bytes": 6477
+        }
+      ]
+    },
+    {
+      "label": "terrain",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "5e2813fac38756c1ce8a2f52c34349167615024a3725abc9e6fd4ec804e8ef1c",
+          "bytes": 1659
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "657bef2100de9f45f09fb42d577e612cfe646e8f4ee52e87d3bc15a77fab0a54",
+          "bytes": 18555
+        }
+      ]
+    },
+    {
+      "label": "block",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "0e132f0f9e1aaed81543f25437d90a66f96ea1254f757d7b7b4e126b343756f4",
+          "bytes": 2442
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "f566a2082f0680394ea20bf0ee1ec11a74895e93405269324de6986bd792bfdb",
+          "bytes": 19005
+        }
+      ]
+    },
+    {
+      "label": "lamp",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "0fba2cfa8099eccf60ffe99293e45293d6218b61609c286c35be607206b913fb",
+          "bytes": 1990
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "bbed6fafbcc42d8022835e7bf8450a5e68672967a0fc9b3a5a055cfa7cd7776e",
+          "bytes": 2146
+        }
+      ]
+    },
+    {
+      "label": "shore",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "db88ecf8fca277a4c3d0ee057a8adbe628757bd40bd9e874899d96c0e4c05e9d",
+          "bytes": 1673
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "6b8a2cbf6289ae6e90d88ce3ca97742f24eadbf4dd56d55d01905f013ddfb20a",
+          "bytes": 7695
+        }
+      ]
+    },
+    {
+      "label": "furniture",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "a2473f38e7d6b76dd9e7cdd6e202a9dcee5a52d057993b256589d3e8d80617b3",
+          "bytes": 1967
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "3e14d7b5cd490f33f1ca339738095521874d5511773291918e0492acb5683fbc",
+          "bytes": 8487
+        }
+      ]
+    },
+    {
+      "label": "furnitureLUMINOUS",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "a94cb76b2c35bcc2efe485cc8f0d0e7b11d6162564a82f2406632a1d3ead6d6e",
+          "bytes": 1986
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "53b5dcfabd47f56e8089814019ad11775bb2392df0d4867aed60f53562e55063",
+          "bytes": 8506
+        }
+      ]
+    },
+    {
+      "label": "furnitureMONUMENT",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "b818fbd886b26a04c6f8804c55515d4579e10899d0f5d6cb6d3b93a2bc75d9b6",
+          "bytes": 1986
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "548bd3be467cc44fdadbcbf0ec511382b9c87d776c583a110767a1b418783d9d",
+          "bytes": 8506
+        }
+      ]
+    },
+    {
+      "label": "compositor",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "b89881a9f71ee88c6e62165d36460c17578228a716c329b8ff27a20141f588ae",
+          "bytes": 1568
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "36396b778562f091166a395e1b4d7e932401217e4f7ae5464cbebea24b6d68ed",
+          "bytes": 3377
+        }
+      ]
+    },
+    {
+      "label": "compositor",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "0783e0e84d0fe31748632e69a492eb7aadbf05176875fb08d9b674f076b0fb2f",
+          "bytes": 1704
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "c00af7eac8879fbd0a8a49b45182158233c1621881062b718d536944b8e5b59b",
+          "bytes": 18600
+        }
+      ]
+    },
+    {
+      "label": "precipitation",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "4c1f0feb8c6b6a2ba1a5afcb72ef4d7be01e0b7fe0c5bada9b131181c1458130",
+          "bytes": 2525
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "93525f0b27a679ccaa177c29aa58b23a9f85fae160f042e0d05d7f0873674047",
+          "bytes": 2119
+        }
+      ]
+    },
+    {
+      "label": "dampSurface",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "27bbf31dc22cd3f9cb0218aa4a8c6a8ebc492358fdac64ef996a8e90c9063594",
+          "bytes": 20139
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "3e40b0e0e84cbd4abd42eedbfbc02d8c633f4d6dcd370a0e40a43a07c79221d4",
+          "bytes": 37857
+        }
+      ]
+    },
+    {
+      "label": "facade",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "433b0947d75633a534f4821132560f4fa55523dc3bbdc6eacd86ab45db4141d6",
+          "bytes": 20354
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "b5cc1d4f08858080f0306e14db27f163dc8ab5d5bcf2d0aa3ab9348fd32c4815",
+          "bytes": 43821
+        }
+      ]
+    },
+    {
+      "label": "road",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "aede74c6c7224187435bba31820b35601405d9d4750ad3ee320bce8a6d624a6f",
+          "bytes": 20459
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "5f879b9786141585b5f54fadeb16846ee50d600192260d762e9dd442d58931c1",
+          "bytes": 39434
+        }
+      ]
+    },
+    {
+      "label": "forest",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "55efbf3f06f1cbbe25586e16603f6c7734ccaf81e957342c117653f17692ba92",
+          "bytes": 20254
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "e015a19baf948c8557e48a9908cfb92c521d1be267acb07b2773bb12324c0288",
+          "bytes": 36780
+        }
+      ]
+    },
+    {
+      "label": "forest",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": "",
+          "sha256": "ba9cc57e0d728caac8aa159fc3963749a860714644d6d4a0a7faf9cead114369",
+          "bytes": 20309
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": "",
+          "sha256": "e3fe72b8607ce67e9d83b5c99f462a7eedb21a21a95f4a12a250d1e298542d09",
+          "bytes": 36808
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

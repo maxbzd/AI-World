@@ -58,6 +58,7 @@ node --test --test-concurrency=1 "$PRE"/*.test.mjs "$LAB"/queue.test.mjs
 node scripts/atlas/interiors.mjs
 node scripts/atlas/addresses.mjs
 for task in detail buffers streets traffic; do node "scripts/atlas/$task.mjs"; done
+python3 "$LAB/test_shader_sources.py" -v
 python3 "$LAB/handles.py" . "$OUT/handles.json"
 python3 "$LAB/programs.py" "$OUT/city" "$OUT/programs-59.json"
 python3 "$LAB/programs.py" . "$OUT/programs.json"
@@ -105,8 +106,11 @@ taskset -c 0 python3 "$LAB/observe.py" "$EXE" "$OUT/city" "$OUT/observed"
 до загрузки. Она возвращает ту же страницу, динамически запускается
 исходный скрипт с теми же проверками. После неуспешного запроса LINK_STATUS
 наблюдатель читает журнал и стадии GLSL; Three получает исходный результат.
-Файлы .glsl для разбора остаются рядом с observed.json. Этот прогон не
-является зачётом штатного smoke.
+Файлы .glsl для разбора остаются рядом с observed.json. Порядковый
+номер файла — индекс вложения, не тип шейдера. Для отказавшей программы
+сопоставьте поле sha256 по отдельности для обеих стадий с результатами
+programs.py. Если несколько программ имеют одинаковую стадию, не называйте
+материал по ней одной. Этот прогон не является зачётом штатного smoke.
 
 Режим smoke запускает неизменённый scripts/smoke_kyiv.py в отдельном процессе.
 В копии stdout для публикации сокращены пути до каталога проекта и Playwright.
