@@ -85,3 +85,19 @@ mod tests {
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
 }
+
+#[cfg(test)]
+#[test]
+fn live_rows_advance_public_cursor_without_history_or_text() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("events.db");
+    let c = Connection::open(&db).unwrap();
+    c.execute_batch("CREATE TABLE events(seq INTEGER,t INTEGER,kind TEXT,subject INTEGER,payload TEXT);
+        INSERT INTO events VALUES(1,420,'live',11,'{\"type\":\"live\",\"record\":{\"text\":\"hidden\"}}');
+        INSERT INTO events VALUES(2,421,'payday',8,'{\"type\":\"payday\"}');").unwrap();
+    let (rows, cursor) = events_after(&db, 0, 1).unwrap();
+    assert_eq!(cursor, 1);
+    assert_eq!(rows[0]["subject"], Value::Null);
+    assert_eq!(rows[0]["payload"], json!({"type":"live"}));
+    assert_eq!(events_after(&db, cursor, 1).unwrap().1, 2);
+}
