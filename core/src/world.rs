@@ -378,6 +378,9 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    /// Seq of the last applied journal event, shared by internet modules.
+    pub journal_revision: i64,
+    pub(crate) delivery: crate::delivery::Book,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -506,6 +509,9 @@ impl World {
             return;
         }
         if let Delta::Life { record } = d {
+            if matches!(record.as_ref(), crate::life::Change::Calendar { attended: true, .. }) {
+                self.delivery.occupied(rid, t.0.saturating_add(90));
+            }
             self.paths.entry(rid).or_default().apply(t, record);
             return;
         }
@@ -535,7 +541,7 @@ impl World {
                         rcv.inbox.remove(0);
                     }
                     if rcv.wake_at.is_none() && rcv.message_wakes_today(t) < MAX_MESSAGE_WAKES_PER_DAY {
-                        rcv.wake_at = Some(message_wake_time(t, *to));
+                        rcv.wake_at = Some(self.delivery.after_trip(*to, message_wake_time(t, *to)));
                     }
                 }
                 return;
@@ -1123,10 +1129,17 @@ impl World {
                 }
                 self.push_diary(*id, format!("{}: I thought: {}", t.date_string(), thought));
             }
+            Event::Delivery { record } => {
+                if record.check(self, self.journal_revision + 1, t).is_err() { return; }
+                for (id, delta) in record.apply(self) {
+                    self.apply_delta(t, id, &delta);
+                }
+            }
             Event::ActionResolved { id, intent, actions } => {
                 // Raw projections can be built without SavedReplay. A repeated or
                 // mismatched sourced Follow must not credit another subscriber.
                 if crate::social::reading::check(self, *id, t, actions).is_err() { return; }
+                self.delivery.action_time(*id, t, actions);
                 for a in actions {
                     if matches!(a.primitive, Primitive::Initiative { .. }) {
                         crate::intent_planner::IntentPlan::record(&mut self.initiative_plans, *id, a);
@@ -1559,6 +1572,7 @@ impl World {
                 }
             }
         }
+        self.journal_revision += 1;
         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
         let touched: Vec<ResidentId> = match ev {
             Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),
@@ -1679,7 +1693,7 @@ impl World {
                     r.inbox.remove(0);
                 }
                 if r.wake_at.is_none() {
-                    r.wake_at = Some(t.plus_minutes(5));
+                    r.wake_at = Some(self.delivery.after_trip(id, t.plus_minutes(5)));
                 }
             }
             GodOp::MoveCity { .. } => {}
@@ -2121,6 +2135,9 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = if self.delivery.is_empty() { original } else {
+            mix(original, fnv1a(&serde_json::to_vec(&self.delivery).expect("delivery serializes")))
+        };
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }

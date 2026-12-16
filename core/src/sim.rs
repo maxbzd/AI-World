@@ -170,9 +170,13 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            if let Event::Delivery { record } = &ev {
+                record.check(&sim.world, seq, t)?;
+            }
             sim.world.apply(t, &ev);
             Ok(())
         })?;
+        sim.world.delivery.verify(&sim.store)?;
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
             sim.store.commit()?;
@@ -1105,6 +1109,9 @@ impl Sim {
             let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
             judge.resolve(&self.world, id, intent, &prims, t, &context)?
         };
+        if self.world.delivery.blocks(id, t, actions.iter().map(|a| a.minutes).sum()) {
+            bail!("Это время уже занято поездкой за заказом");
+        }
         self.store.begin()?;
         self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
         self.store.commit()?;
