@@ -1,0 +1,66 @@
+[
+  {
+    "commit_sha": "379fed83f12f7ed9c58a40473b996f5cbbbf45a5",
+    "sha256": "ba1e423473d39f8edd93d5b2f95160e1764d3f31280f06b7c17e254141148658",
+    "before": {
+      "world_id": "w20261216-103315",
+      "minute": 0,
+      "seed": 100001,
+      "posts": 0
+    },
+    "after": {
+      "world_id": "w20261216-103315",
+      "minute": 0,
+      "seed": 100001,
+      "posts": 0
+    },
+    "source": {
+      "world_id": "w20261216-103313",
+      "source_seq": 390,
+      "minute": 8179,
+      "actor": 35,
+      "post_id": 12
+    },
+    "seed": 99001,
+    "history": {
+      "state": "done",
+      "head": 421,
+      "posts": 12
+    },
+    "mixed": true,
+    "reloaded_populated": true,
+    "journals_unchanged": true
+  },
+  {
+    "commit_sha": "b04196908765215c8391114090dabdac032dd2ef",
+    "sha256": "43994bf9342f2c64bb5d6770cfb55fbea34df5797a68357bf7eda9f361ae7f0e",
+    "before": {
+      "world_id": "w20261216-103320",
+      "minute": 0,
+      "seed": 100001,
+      "posts": 0
+    },
+    "after": {
+      "world_id": "w20261216-103320",
+      "minute": 0,
+      "seed": 100001,
+      "posts": 0
+    },
+    "source": {
+      "world_id": "w20261216-103318",
+      "source_seq": 390,
+      "minute": 8179,
+      "actor": 35,
+      "post_id": 12
+    },
+    "seed": 99001,
+    "history": {
+      "state": "done",
+      "head": 421,
+      "posts": 12
+    },
+    "mixed": true,
+    "reloaded_populated": true,
+    "journals_unchanged": true
+  }
+]
