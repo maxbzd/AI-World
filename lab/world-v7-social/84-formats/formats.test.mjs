@@ -186,29 +186,73 @@ test('disabled/stale/interrupted transaction, exact retries, forged ID and cost'
   const done=applyConfirmed(s,ctx,r,confirm);
   assert.equal(done.next.minutes[1],496);
   const copy=structuredClone(done.next);
-  const retry=applyConfirmed(copy,ctx,r,confirm);
+  const recorded={...ctx,previous:{request:JSON.stringify(r),receipt:result}};
+  assert.equal(copy.applied,undefined);
+  const retry=applyConfirmed(copy,recorded,r,confirm);
   assert.equal(retry.event,null);
   assert.equal(retry.next,copy);
   assert.equal(retry.result.accepted,true);
-  assert.equal(plan(copy,ctx,{...r,kind:'quote'}).result.reason,'request-conflict');
+  assert.equal(plan(copy,recorded,{...r,kind:'quote'}).result.reason,'request-conflict');
   assert.equal(plan(copy,ctx,{...r,request_id:'next'}).result.reason,'revision');
   assert.equal(plan({...s,minutes:{1:3}},ctx,r).result.reason,'budget');
   assert.equal(plan(s,{...ctx,post_id:2**53},r).result.reason,'post-id');
 });
 
 test('eighth combination by data only; no service-key, name, index or ID dispatch', () => {
-  const extra={app_id:8,service_key:'studio_walk',name:'Черновик жителя',owner_kind:'resident',
+  const extra={app_id:901,service_key:'studio_walk',name:'Черновик жителя',owner_kind:'resident',
     owner_id:1, slots:['day','episode','bulletin'], features:['quote','playlist'],
     layout:'grid', ranking:'friends'};
   const apps=catalog({definitions:[extra,...PRIMARY.slice().reverse()]});
   const h=harness(fixture({apps}));
-  h.publish(81,801,idea('story'));
-  h.publish(81,802,idea('long_video',{series:'Вечер',episode:1}));
-  h.publish(81,803,idea('short_text'));
-  h.command(82,'quote','post',803,idea('short_text'),804);
+  h.publish(9011,801,idea('story'));
+  h.publish(9011,802,idea('long_video',{series:'Вечер',episode:1}));
+  h.publish(9011,803,idea('short_text'));
+  h.command(9012,'quote','post',803,idea('short_text'),804);
   h.advance(30*DAY);
-  assert.equal(h.read(82,801),null);
-  assert.deepEqual(ids(h.list(82,'search',{query:'вечер'})),[802]);
-  assert.equal(h.read(82,804).origin.post_id,803);
-  h.publish(81,805,idea('short_video'),'format');
+  assert.equal(h.read(9012,801),null);
+  assert.deepEqual(ids(h.list(9012,'search',{query:'вечер'})),[802]);
+  assert.equal(h.read(9012,804).origin.post_id,803);
+  h.publish(9011,805,idea('short_video'),'format');
+});
+
+test('blocked original, stale author, old jump, minimal DTO, pin and scheduled episode',()=>{
+  const h=seven();
+  h.s.blocks['12:11']=true;
+  const quote=h.read(12,111);
+  assert.equal('origin_post_id' in quote,false);
+  assert.equal('origin' in quote,false);
+  assert.ok(!JSON.stringify(quote).includes('Пустой зал'));
+  h.s.accounts[13].status='closed';
+  assert.equal(h.read(12,111),null);
+  const post=h.s.posts[104];
+  delete post.prices; delete post.topic;
+  assert.equal(h.read(42,104).prices,null);
+  h.command(42,'finish','post',104,{},null,'cost-unknown');
+  h.command(31,'pin','post',103);
+  assert.equal(h.list(32,'profile',{author:31})[0].post_id,103);
+  h.publish(51,301,idea('long_video',{live_at:h.s.now+5}));
+  assert.equal(h.read(52,301).stage,'scheduled');
+  assert.equal('scenes' in h.read(52,301),false);
+  h.command(52,'finish','post',301,{},null,'self-or-future');
+  h.s.now--;
+  h.command(12,'read','post',101,{},null,'revision');
+});
+
+test('rejection costs nothing for malformed format, episode, provenance, identity or app',()=>{
+  const h=seven();
+  const before=structuredClone(h.s);
+  h.publish(41,303,idea('short_video',{duration_minutes:0}),'duration');
+  h.publish(41,303,idea('short_video',{scenes:['one']}),'scenes');
+  h.publish(51,303,idea('long_video',{series:'  за кулисами ',episode:2}),'episode');
+  h.publish(11,303,idea('short_text',{origin_post_id:101}),'author');
+  h.command(31,'quote','post',101,idea('short_text'),303,'format');
+  h.command(11,'quote','post',104,idea('short_text'),303,'source');
+  h.command(31,'read','post',103,{},null,'self-or-future');
+  h.command(11,'read','post',111,{bad:'ignored'},null,null);
+  assert.equal(h.s.minutes[1],before.minutes[1]-1);
+  h.command(11,'read','post',111,{},null,'already-seen');
+  h.s.enabled=false;
+  assert.equal(h.read(12,101),null);
+  assert.deepEqual(h.list(12,'discover'),[]);
+  assert.equal(JSON.stringify(h.s.posts),JSON.stringify(before.posts));
 });

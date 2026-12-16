@@ -21,6 +21,7 @@ test('stable service keys, names, aliases, chronology and one channel', () => {
 
 test('closed vocab, no guessed modes, duplicate IDs or ambiguous types', () => {
   const x = PRIMARY[0];
+  assert.throws(()=>catalog({definitions:[{...x,app_id:8}]})); // №81 historical context
   for (const bad of [{slots:['constructor']}, {slots:['bulletin','note']}, {slots:['album']},
     {owner_kind:'business'}, {app_id:2**53}, {features:['eval']}, {name:''}]) {
     assert.throws(()=>catalog({definitions:[{...x,...bad}]}));

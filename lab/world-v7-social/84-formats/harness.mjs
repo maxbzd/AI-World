@@ -6,7 +6,7 @@ import { plan, applyConfirmed } from '../../../viewer/app/formats/operations.js'
 export function fixture({seed=84001, apps=catalog(), budget=500, topic='репетиция', offset=0}={}) {
   const s = { enabled:true, world_id:'synthetic-'+seed, revision:0, lastEvent:0, now:seed,
     apps, accounts:{}, minutes:{}, busy:{}, freeUntil:{}, links:{}, linksSent:{}, blocks:{},
-    posts:{}, rooms:{}, preferences:{}, comments:{}, likes:{}, seen:{}, applied:{}, voiceInvites:{} };
+    posts:{}, rooms:{}, preferences:{}, comments:{}, likes:{}, seen:{}, voiceInvites:{} };
   const names = ['','Мира','Лев','Катя','Илья','Рута','Лука','Тая','Ник','Галя'];
   for (const {app_id:n} of apps) {
     for (let person=1;person<=9;person++) {
@@ -69,7 +69,7 @@ export function reaction(s, ctx, r, me, app) {
 
 export function packet(s,a,kind,target_kind,target_id,payload={},post_id=null) {
   const ctx = {world_id:s.world_id, resident_id:s.accounts[a]?.owner_id,
-    account_id:a,event_id:s.lastEvent+1,post_id};
+    account_id:a,event_id:s.lastEvent+1,post_id,previous:null};
   const r = {request_id:'q'+ctx.event_id,world_id:s.world_id,expected_revision:s.revision,
     actor_account_id:a,kind,target_kind,target_id,payload};
   return {ctx,r};

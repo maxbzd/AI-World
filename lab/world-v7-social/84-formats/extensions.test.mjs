@@ -184,3 +184,22 @@ for(const key of ['patreon','substack']) test(key+': tiers, free issue, authoriz
   assert.equal(h.read(b,2),null);
   if(key==='substack') assert.equal(get(b,'mail',a).length,1);
 });
+
+test('no renewal, no access; revocation invalidates even a newly authorized old link',()=>{
+  const {h,a,b,auth,act}=experiment('patreon');
+  h.publish(a,1,idea('channel',{tier:1}));
+  auth.entitlement={creator:a,account_id:b,tier:1,renewal:h.s.now+10};
+  act(b,'subscribe_tier',a,{tier:1});
+  h.advance(10);
+  assert.equal(h.read(b,1),null);
+  const t=experiment('signal');
+  const cfg=approved=>t.act(t.b,'permission',t.a,{approved,ttl:10,notify:true});
+  cfg(true);
+  t.h.publish(t.a,1,idea('short_text',{visibility:'private',recipient_id:t.b}));
+  assert.deepEqual(t.get(t.b,'alerts',t.a),[1]);
+  cfg(false);
+  assert.equal(t.h.read(t.b,1),null);
+  cfg(true);
+  assert.deepEqual(t.get(t.b,'alerts',t.a),[]);
+  assert.equal(t.h.read(t.b,1),null);
+});

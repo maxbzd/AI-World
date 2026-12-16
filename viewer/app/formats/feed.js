@@ -42,8 +42,13 @@ export function readable(s, app, viewer, p) {
       (author.visibility === 'followers' && followsAuthor))) return false;
   if (p.tier && !self) {
     const grant = s.support?.[edge(viewer,p.account_id)];
-    if (!grant || grant.tier < p.tier ||
+    if (!grant || !id(grant.tier) || grant.tier < p.tier ||
+        !minute(grant.renewal) || s.now >= grant.renewal ||
         (grant.until !== null && grant.until <= s.now)) return false;
+  }
+  if (p.visibility === 'private' && has(app,'consent')) {
+    const acl=s.consent?.[edge(p.recipient_id,p.account_id)];
+    if (!acl?.approved || !id(p.permission_id) || p.permission_id!==acl.permission_id) return false;
   }
   switch (p.visibility) {
     case 'public': return true;
@@ -59,11 +64,11 @@ function card(s, app, viewer, p, withOrigin = true) {
   const out = { app_id:p.app_id, post_id:p.post_id, account_id:p.account_id,
     author:author.display_name, handle:author.handle, format:p.format, label:rule.label,
     created_minute:p.created_minute, expires_minute:p.expires_minute,
-    visibility:p.visibility, text:p.text, topic:p.topic, prices:{...p.prices},
+    visibility:p.visibility, text:p.text, topic:p.topic ?? null, prices:p.prices ? {...p.prices} : null,
     searchable:rule.search, repost:rule.repost && p.visibility === 'public' && !p.tier };
   for (const field of ['series','episode','duration_minutes','title','room_id','live_at','song'])
     if (p[field] !== undefined) out[field] = p[field];
-  if (p.scenes) out.scenes = [...p.scenes];
+  if (p.scenes && (p.live_at === undefined || p.live_at <= s.now)) out.scenes = [...p.scenes];
   if (p.live_at !== undefined) out.stage = s.now < p.live_at ? 'scheduled'
     : s.now < p.live_at + p.duration_minutes ? 'live' : 'replay';
   if (p.origin_post_id === null) out.origin_post_id = null;
@@ -100,7 +105,7 @@ export function material(s, viewer, appId, postId) {
 
 export function affinity(s, me, p) {
   if (!me) return 0;
-  const interest = me.interests?.includes(norm(p.topic)) ? 12 : 0;
+  const interest = p.topic && me.interests?.includes(norm(p.topic)) ? 12 : 0;
   const key = edge(me.account_id, p.account_id);
   return interest + (s.preferences[key] ?? 0);
 }
@@ -159,7 +164,10 @@ export function feed(s, viewer, {app_id, tab='discover', query='', limit=30,
   }
   const difference = (a,b) => (byTopic.get(b.post_id) ?? 0) - (byTopic.get(a.post_id) ?? 0);
   if (tab === 'playlist') result.sort((a,b) => a.episode-b.episode || newest(a,b));
-  else result.sort((a,b) => difference(a,b) || newest(a,b));
+  else if (tab === 'profile') {
+    const pin=s.pins?.[author];
+    result.sort((a,b) => Number(b.post_id===pin)-Number(a.post_id===pin) || newest(a,b));
+  } else result.sort((a,b) => difference(a,b) || newest(a,b));
   const index = before === null ? 0 : result.findIndex(p => p.post_id === before) + 1;
   if (before !== null && !index) return [];
   return result.slice(index,index+limit).map(p => card(s,app,viewer,p));
@@ -171,7 +179,7 @@ export function chooseRead(s, viewer, options) {
   if (!actor) return null;
   const items = feed(s,viewer,options);
   const available = s.minutes[actor.owner_id] ?? 0;
-  return items.find(x => x.prices.read <= available && affinity(s,actor,x) >= 0 &&
+  return items.find(x => id(x.prices?.read) && x.prices.read <= available && affinity(s,actor,x) >= 0 &&
     !Object.hasOwn(s.seen,edge(viewer,x.post_id)) && x.stage !== 'scheduled')?.post_id ?? null;
 }
 

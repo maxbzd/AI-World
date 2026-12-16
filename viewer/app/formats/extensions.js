@@ -72,6 +72,7 @@ export function extension(s,ctx,r,me,app) {
     case 'moderate':
     case 'announce':
       visible();
+      if(k==='announce') check(post.account_id===a,'admin');
       check(post.visibility==='group' && s.rooms[post.room_id].roles[a]==='admin' &&
         roomAccess(s,app,post.room_id,a,true),'admin');
       return k==='moderate' ? put(s,'removed',b,true) : put(s,'announcements',post.room_id,b);
@@ -147,7 +148,8 @@ export function extension(s,ctx,r,me,app) {
       target('account');
       check(typeof d.approved==='boolean' && id(d.ttl) && d.ttl<=60 &&
         typeof d.notify==='boolean','settings');
-      return put(s,'consent',edge(a,b),{approved:d.approved,ttl:d.ttl,notify:d.notify});
+      return put(s,'consent',edge(a,b),{approved:d.approved,ttl:d.ttl,notify:d.notify,
+        permission_id:ctx.event_id});
     case 'curate':
       target('account_home');
       check(a===b && Array.isArray(d.posts) && d.posts.length>0 && d.posts.length<=100 &&
@@ -187,6 +189,10 @@ export function collection(s,a,kind,n) {
   const me=account(s,a),app=me && service(s,me.app_id);
   if (!app || !id(n)) return [];
   const read=b=>material(s,a,app.app_id,b);
+  if(kind==='alerts' && has(app,'consent') && s.consent?.[edge(a,n)]?.notify===true) {
+    return Object.values(s.posts).filter(p=>p.recipient_id===a && p.account_id===n)
+      .map(p=>read(p.post_id)).filter(Boolean).map(p=>p.post_id);
+  }
   if(kind==='board' && has(app,'board')) {
     const board=s.boards?.[n];
     if(!board || (board.owner!==a && (board.private || !peer(s,app,a,board.owner)))) return [];

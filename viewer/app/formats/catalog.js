@@ -49,7 +49,7 @@ export const PRIMARY = freeze([
   { app_id: 5, service_key: 'youtube', name: 'YouTube', aliases: ['YouTube Shorts'],
     slots: ['snippet', 'episode'], features: ['playlist', 'live'], layout: 'theatre', ranking: 'interest' },
   { app_id: 6, service_key: 'telegram', name: 'Telegram',
-    slots: ['broadcast', 'chat'], features: ['channel', 'direct', 'groups', 'forward'],
+    slots: ['chat', 'broadcast'], features: ['channel', 'direct', 'groups', 'forward'],
     layout: 'paper', ranking: 'fresh' },
   { app_id: 7, service_key: 'discord', name: 'Discord',
     slots: ['room'], features: ['rooms', 'voice'], layout: 'hall', ranking: 'invite' },
@@ -87,7 +87,7 @@ export function catalog({ mode = 'modern', at = 0, timeline = {}, definitions = 
   for (const d of definitions) {
     const { app_id, service_key, name, slots, features, aliases = [], layout, ranking,
       version = 1, status = 'live', owner_kind = 'system', owner_id = null } = d;
-    check(id(app_id) && id(version) && !ids.has(app_id) && !keys.has(service_key), 'identity');
+    check(id(app_id) && app_id !== 8 && id(version) && !ids.has(app_id) && !keys.has(service_key), 'identity');
     check(clean(service_key, 64) && /^[a-z][a-z0-9_-]*$/.test(service_key) && clean(name, 80));
     check(['prototype', 'live', 'paused', 'closed'].includes(status) &&
       (owner_kind === 'system' ? owner_id === null : ['resident','business'].includes(owner_kind) && id(owner_id)));

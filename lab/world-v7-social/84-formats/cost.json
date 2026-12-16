@@ -1,0 +1,74 @@
+[
+  {
+    "posts": 150,
+    "strategy": "A",
+    "n": 30,
+    "p50ms": 0.134,
+    "p95ms": 0.263,
+    "rssMiB": 47.1
+  },
+  {
+    "posts": 150,
+    "strategy": "B",
+    "n": 30,
+    "p50ms": 0.131,
+    "p95ms": 0.159,
+    "rssMiB": 47.1
+  },
+  {
+    "posts": 150,
+    "strategy": "C",
+    "n": 30,
+    "p50ms": 0.23,
+    "p95ms": 0.384,
+    "rssMiB": 47.1
+  },
+  {
+    "posts": 1000,
+    "strategy": "A",
+    "n": 30,
+    "p50ms": 0.606,
+    "p95ms": 0.864,
+    "rssMiB": 52.3
+  },
+  {
+    "posts": 1000,
+    "strategy": "B",
+    "n": 30,
+    "p50ms": 0.603,
+    "p95ms": 0.721,
+    "rssMiB": 52.3
+  },
+  {
+    "posts": 1000,
+    "strategy": "C",
+    "n": 30,
+    "p50ms": 1.183,
+    "p95ms": 1.456,
+    "rssMiB": 52.3
+  },
+  {
+    "posts": 3000,
+    "strategy": "A",
+    "n": 30,
+    "p50ms": 1.842,
+    "p95ms": 2.35,
+    "rssMiB": 61.7
+  },
+  {
+    "posts": 3000,
+    "strategy": "B",
+    "n": 30,
+    "p50ms": 1.839,
+    "p95ms": 2.389,
+    "rssMiB": 61.7
+  },
+  {
+    "posts": 3000,
+    "strategy": "C",
+    "n": 30,
+    "p50ms": 3.668,
+    "p95ms": 4.102,
+    "rssMiB": 61.7
+  }
+]

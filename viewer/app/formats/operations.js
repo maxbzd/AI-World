@@ -26,6 +26,7 @@ function makePost(s, app, me, r, postId) {
       const consent = s.consent?.[edge(p.recipient_id,actor)];
       check(consent?.approved === true && id(consent.ttl) && consent.ttl <= rule.ttl, 'consent');
       out.expires_minute = s.now + consent.ttl;
+      out.permission_id = consent.permission_id;
     }
     out.recipient_id = p.recipient_id;
   }
@@ -74,6 +75,7 @@ function makePost(s, app, me, r, postId) {
   if (r.kind !== 'publish') {
     const source = s.posts[r.target_id];
     check(r.target_kind === 'post' && readable(s,app,actor,source) &&
+      (source.live_at === undefined || source.live_at <= s.now) &&
       source.visibility === 'public' && !source.tier && ruleFor(app,source).repost &&
       account(s,source.account_id).visibility === 'public', 'source');
     check((r.kind === 'quote' && has(app,'quote') && p.format === 'short_text') ||
@@ -109,6 +111,7 @@ function act(s, context, r, me, app, other) {
       if (src.account_id !== viewer) {
         next = learn(next,viewer,src.account_id,18);
         if (!Object.hasOwn(s.seen,key)) {
+          check(id(src.prices?.read), 'cost-unknown');
           cost += src.prices.read;
           next = put(next,'seen',key,r.kind);
         }
@@ -151,6 +154,7 @@ function act(s, context, r, me, app, other) {
         { from:viewer, to, post_id:p.post_id, app_id:app.app_id }), cost:1 };
     }
     check(p.account_id !== viewer && (p.live_at === undefined || s.now >= p.live_at), 'self-or-future');
+    check(id(p.prices?.read), 'cost-unknown');
     const video = p.format.endsWith('_video');
     check(video ? r.kind !== 'read' : r.kind === 'read', 'reading');
     const key = edge(viewer,p.post_id);
@@ -170,24 +174,26 @@ function rejected(s,reason) {
 
 /**
  * Pure planning. Caller commits only *after* the same input is confirmed (see applyConfirmed).
- * s.applied is the host idempotency index, not another writable event log.
+ * context.previous must be a lookup of the request ID in the host journal (null if new).
+ * Never retain an extra copy of message bodies in an idempotency table here.
  */
 export function plan(s, context, r, other) {
   try {
-    check(s.enabled === true && context.world_id === s.world_id && r.world_id === s.world_id, 'world');
+    check(s.enabled === true && clean(s.world_id,128) && context.world_id === s.world_id && r?.world_id === s.world_id, 'world');
     const viewer = context.account_id, me = account(s,viewer);
     check(me && me.account_id === r.actor_account_id && me.owner_id === context.resident_id &&
       me.owner_kind === 'resident', 'principal');
     const app = service(s,me.app_id);
     check(app && minute(s.revision) && clean(r.request_id,100), 'service');
-    const previous = s.applied['request:' + r.request_id];
+    const previous = context.previous;
+    check(previous === null || previous?.receipt, 'lookup');
     if (previous) {
       check(previous.request === JSON.stringify(r), 'request-conflict');
       return { next:s, event:null, result:structuredClone(previous.receipt) };
     }
     check(id(r.target_id) && typeof r.kind === 'string' && r.payload &&
       typeof r.payload === 'object' && !Array.isArray(r.payload));
-    check(s.revision === r.expected_revision && id(s.revision + 1) &&
+    check(s.revision === r.expected_revision && id(s.revision + 1) && s.now >= (s.lastMinute ?? 0) &&
       id(context.event_id) && context.event_id > (s.lastEvent ?? 0), 'revision');
     check((s.busy[me.owner_id] ?? 0) <= s.now, 'busy');
     const {next, cost, post, peer} = act(s,context,r,me,app,other);
@@ -200,14 +206,12 @@ export function plan(s, context, r, other) {
       parent_id:r.kind === 'reply' ? r.payload.parent_id : null,
       origin_post_id:post?.origin_post_id ?? null, text:post?.text ??
         (['comment','reply'].includes(r.kind) ? r.payload.text : null),
-      visibility:post?.visibility ?? (r.kind === 'forward' ? 'private' :
+      visibility:post?.visibility ?? (['forward','share','read','skip','finish','keep','vote','pin'].includes(r.kind) ? 'private' :
         r.target_kind === 'post' ? s.posts[r.target_id]?.visibility ?? null : null) };
     if (post) event.post_id = post.post_id;
     if (peer) event.co_debit = {resident_id:peer, cost_minutes:cost};
-    let updated = put(next,'minutes',me.owner_id,available-cost);
-    updated = put(updated,'applied','request:'+r.request_id,
-      {request:JSON.stringify(r), receipt:structuredClone(result)});
-    return { next:{...updated,revision:result.revision,lastEvent:context.event_id}, event,result };
+    const updated = put(next,'minutes',me.owner_id,available-cost);
+    return { next:{...updated,revision:result.revision,lastEvent:context.event_id,lastMinute:s.now}, event,result };
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
     return rejected(s,error.message);
