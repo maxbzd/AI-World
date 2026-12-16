@@ -3,6 +3,8 @@
 pub mod adapter;
 mod events_db;
 mod overview;
+#[cfg(test)]
+mod run_tests;
 
 use adapter::{Paths, RunError, RunSpec};
 use axum::{
@@ -144,57 +146,62 @@ impl AppState {
                 self.0.store(false, Ordering::SeqCst);
             }
         }
-        let _reset = Reset(self.running.clone());
-
+        let reset = Reset(self.running.clone());
         let before = self.db(events_db::last_seq).await?;
+        let (reply, rx) = oneshot::channel();
+        self.tx.send(Cmd::Run(spec, reply)).map_err(|_| internal("simulation thread is gone"))?;
         self.publish(json!({"type": "run_started"}));
-        // While the world runs (minutes, with real models), forward new events as they are committed.
-        let stop = Arc::new(AtomicBool::new(false));
-        let poller = {
-            let (s, stop) = (self.clone(), stop.clone());
-            tokio::spawn(async move {
-                let mut after = before;
-                while !stop.load(Ordering::SeqCst) {
-                    tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
-                    let a = after;
-                    if let Ok((evs, last)) = s.db(move |db| events_db::events_after(db, a, WS_CHUNK)).await {
-                        if !evs.is_empty() {
-                            after = last;
-                            s.publish(json!({"type": "events", "events": evs, "last_seq": last}));
-                        }
+
+        // Once enqueued, a run cannot be withdrawn from the simulation thread.
+        // A disconnected caller drops the JoinHandle, not the busy guard or the
+        // final notifications. Nothing else polls or advances this cursor.
+        let state = self.clone();
+        tokio::spawn(async move {
+            let _reset = reset;
+            let result = state.finish_run(before, rx).await;
+            if let Err(err) = &result {
+                state.publish(json!({"type": "run_failed", "error": err.1}));
+            }
+            result
+        }).await.map_err(internal)?
+    }
+
+    async fn forward_page(&self, after: i64) -> Result<Option<i64>, ApiError> {
+        let (events, last) = self.db(move |db| events_db::events_after(db, after, WS_CHUNK)).await?;
+        if events.is_empty() {
+            return Ok(None);
+        }
+        self.publish(json!({"type": "events", "events": events, "last_seq": last}));
+        Ok(Some(last))
+    }
+
+    async fn finish_run(
+        &self,
+        mut after: i64,
+        mut reply: oneshot::Receiver<Result<adapter::RunOutcome, RunError>>,
+    ) -> Result<Value, ApiError> {
+        let outcome = loop {
+            tokio::select! {
+                biased;
+                result = &mut reply => break result,
+                _ = tokio::time::sleep(std::time::Duration::from_millis(1500)) => {
+                    // Never cancel a read/publish pair. A transient read failure
+                    // leaves the cursor unchanged and is retried on the final drain.
+                    if let Ok(Some(last)) = self.forward_page(after).await {
+                        after = last;
                     }
                 }
-                after
-            })
-        };
-        let (r, rx) = oneshot::channel();
-        self.tx.send(Cmd::Run(spec, r)).map_err(|_| internal("simulation thread is gone"))?;
-        let res = rx.await.map_err(|_| internal("simulation thread is gone"));
-        stop.store(true, Ordering::SeqCst);
-        let forwarded = poller.await.unwrap_or(before);
-        let res = res?;
-        let out = match res {
-            Ok(o) => o,
-            Err(e) => {
-                let (code, msg) = match e {
-                    RunError::BadRequest(m) => (StatusCode::BAD_REQUEST, m),
-                    RunError::Failed(m) => (StatusCode::INTERNAL_SERVER_ERROR, m),
-                };
-                self.publish(json!({"type": "run_failed", "error": msg}));
-                return Err(ApiError(code, msg));
             }
         };
-
-        let mut after = forwarded;
-        loop {
-            let a = after;
-            let (evs, last) = self.db(move |db| events_db::events_after(db, a, WS_CHUNK)).await?;
-            if evs.is_empty() {
-                break;
-            }
+        // Even a failed run can have committed multiple pages before failing.
+        while let Some(last) = self.forward_page(after).await? {
             after = last;
-            self.publish(json!({"type": "events", "events": evs, "last_seq": last}));
         }
+        let out = outcome.map_err(|_| internal("simulation thread is gone"))?
+            .map_err(|err| match err {
+                RunError::BadRequest(msg) => ApiError(StatusCode::BAD_REQUEST, msg),
+                RunError::Failed(msg) => internal(msg),
+            })?;
         let world = self.snapshot().await?;
         self.publish(json!({"type": "state", "world": world}));
         let stats = out.stats.clone();

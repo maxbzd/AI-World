@@ -1,0 +1,32 @@
+{
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "python": "3.12.16",
+  "websockets": "16.0",
+  "base": "78bc06c9cbba4262da5779f2cea009d3ed2d3746",
+  "B": "85f9f3d47d01fc2527f3173600459a43ef3ac2f7",
+  "W": "d0a3060a6607e118cce864e1fa902b0b5c277edd",
+  "profile": "release; locked offline; LTO off; 16 codegen units; debug=0; incremental=0",
+  "sha256": {
+    "core-A": "48b5ead216e2f7d32e715e05f7c54eb6e6d77329c39b32c87327fb8c86e9813c",
+    "A": "ceaffd98bc8c1a31edc38b6688255c24106c150dcb88367c7cb8a646d1288565",
+    "core-W": "48b5ead216e2f7d32e715e05f7c54eb6e6d77329c39b32c87327fb8c86e9813c",
+    "W": "1e2207e4986ede07d84c6afa8ea44cf03136f096d90ab86651445e3a6bc001d1",
+    "core-BW": "32ac5d4357514ccc79ab3de6e8bd116f08732b5d2d20729e3b80258b648e6d76",
+    "BW": "cba6780af4cfd45bb1e1dd55337a06800bb98a23e47d20e523d975225c9af672",
+    "core-B": "32ac5d4357514ccc79ab3de6e8bd116f08732b5d2d20729e3b80258b648e6d76",
+    "B": "e665455b97e2bde6c69f74b887e0a542b96210bcaad10dc4ce077437721a206f"
+  },
+  "oracle53_exact_nearby": {
+    "W": 10368,
+    "BW": 10368,
+    "B": 10368
+  },
+  "source_tree_B_then_W": "be8f34305d34907f6bc42234773bd9ed98534d5f",
+  "source_tree_W_then_B": "be8f34305d34907f6bc42234773bd9ed98534d5f",
+  "reversed_tree_both_orders": "1c0ea28c3a9fe46064a7c2ff4282cf2c06fb987c",
+  "diagnostic_sha256": {
+    "probe-A": "a7abf7eb5fbbf1b75a9e3c264519fe70f896a37b85ec2626f7a0a969ac53498c",
+    "probe-B": "9c5fce7851cbabe22283b45faa576468e1488ea00a4e53530da11f644a6d9974",
+    "aiworld": "9f9c161100606c07f7fd94256fab5f13771f010b2206e9ab738b83715b868054"
+  }
+}
