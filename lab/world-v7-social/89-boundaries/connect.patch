@@ -1,3 +1,24 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 94ac6ba..c07bc19 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -40,4 +40,5 @@ dependencies = [
+  "serde",
+  "serde_json",
++ "tempfile",
+  "toml 1.2.3+spec-1.1.0",
+  "ureq",
+diff --git a/core/Cargo.toml b/core/Cargo.toml
+index 9517b5e..3f8a67f 100644
+--- a/core/Cargo.toml
++++ b/core/Cargo.toml
+@@ -25,2 +25,6 @@ path = "../lab/world-v6/80-social/run.rs"
+ name = "social81"
+ path = "../lab/world-v7-social/81-core/run.rs"
++
++[dev-dependencies]
++# The #81 test harness includes the server's #83/#89 events_db fixtures.
++tempfile = "3.27.0"
 diff --git a/core/src/events.rs b/core/src/events.rs
 index f447844..4503ac7 100644
 --- a/core/src/events.rs

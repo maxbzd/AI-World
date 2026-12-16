@@ -533,6 +533,12 @@ fn run(mut l: Lab, path: &Path, seed: u64, n: u32) {
     assert!(q.accepted);
     assert_eq!(l.s.boundary_change(2, defer.clone()).unwrap(), q);
     assert!(!l.s.boundary_change(3, defer.clone()).unwrap().accepted);
+    let mut mismatch = defer.clone();
+    mismatch.command = C::Dismiss {};
+    assert_eq!(
+        l.s.boundary_change(2, mismatch).unwrap().reason,
+        Some("request_conflict")
+    );
     assert!(l.notices(72).is_empty());
     let mut l = l.reopen(path, seed);
     assert_eq!(l.s.boundary_change(2, defer).unwrap(), q);

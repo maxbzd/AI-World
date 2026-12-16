@@ -81,6 +81,10 @@ def exercise(stock, examples, seed, size, root):
     for mode in ("muted", "listening"):
         candidate = path / (mode + ".db")
         run(exe, candidate, str(seed), str(size), mode)
+        private = [row[2] for row in journal(candidate)
+                   if row[2] in ("social_v7", "boundary_v7", "reaction_v7")]
+        assert private == (["social_v7"] * 2 + (["boundary_v7"] if mode == "listening" else [])
+                           + ["social_v7", "reaction_v7"])
         ordinary = [row[1:] for row in journal(candidate)
                     if row[2] not in ("social_v7", "boundary_v7", "reaction_v7")]
         assert sum(row[1] == "action_resolved" for row in ordinary) > 0
@@ -112,6 +116,8 @@ def exercise(stock, examples, seed, size, root):
 
 
 def main():
+    if not __debug__:
+        raise SystemExit("Run without -O: assertions are part of the acceptance checks.")
     p = ArgumentParser()
     p.add_argument("--stock", type=Path, required=True)
     p.add_argument("--examples", type=Path, required=True)

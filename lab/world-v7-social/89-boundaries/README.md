@@ -44,7 +44,9 @@ cargo build --locked -p aiworld-core --example social80 --target-dir "$T/base"
 (
   cd "$T/game"
   git diff --check
-  cargo build --locked -p aiworld-core --example social80 --example social89 --target-dir "$T/join"
+  cargo build --locked -p aiworld-core --example social80 --example social89 --example social83 --target-dir "$T/join"
+  "$T/join/debug/examples/social83" "$T/original83.db" contract 83001 12 14
+  cargo test --locked -p aiworld-core --example social81 --target-dir "$T/join" -- --test-threads=1
   cargo test --locked -p aiworld-core -p aiworld-server --lib --target-dir "$T/join" -- --test-threads=2
   python3 -B "$ROOT/$L/verify.py" --stock "$T/base/debug/examples/social80" --examples "$T/join/debug/examples"
   python3 -B "$ROOT/$L/verify.py" --stock "$T/base/debug/examples/social80" --examples "$T/join/debug/examples" --holdout
