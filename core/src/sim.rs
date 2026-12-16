@@ -164,6 +164,10 @@ impl Sim {
                     );
                 }
             }
+            if let Event::Reputation { record } = &ev {
+                record.check_sources(&sim.store)?;
+                if check.is_none() { record.check(&sim.world, seq, t)?; }
+            }
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
@@ -173,6 +177,7 @@ impl Sim {
             sim.world.apply(t, &ev);
             Ok(())
         })?;
+        sim.world.reputation.verify(&sim.store)?;
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
             sim.store.commit()?;
