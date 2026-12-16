@@ -1,0 +1,10 @@
+Observed on the unmodified base, synthetic Studio 500, seed 72031 (same case as controls.jsonl).
+python3 lab/world-v6/72-speed/controls.py "$OUT/A" --seed 72031
+
+The initial invalid request was rejected. For the 31-day run, a separate WebSocket
+observer saw run_started. The first HTTP connection was then closed. The immediate
+second POST should have returned HTTP 409. The test stopped on this assertion:
+RuntimeError: ('/api/run', 200)
+
+This is one observed interleaving, not a claim that every disconnect causes it.
+The command exits nonzero here by design. See controls.jsonl for W and BW.
