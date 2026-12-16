@@ -40,6 +40,9 @@ function draw(){
   options('actor',people);
   options('moderator',[['','Только ведущий'],...people.filter(([id])=>id!==+$('actor').value)]);
   $('connection').textContent=snapshot.connection?'Канал №'+snapshot.connection[0]+' · занят до '+clock(snapshot.connection[1]):'Нет подключения к эфиру';
+  $('role').hidden=false;
+  $('role').textContent=people.length?'Режим Бога · действия за '+person(+$('actor').value):'Нет доступных участников';
+  $('announce').hidden=!people.length;
   const guide=$('guide'), focus=Number(location.hash.slice(1));
   guide.replaceChildren();
   if(focus)guide.append(link('← К программе',''));
@@ -116,7 +119,7 @@ async function request(payload){
 async function refresh(receipt=null){
   if(posting)return;
   const stamp=++version;
-  desk.hidden=true; say('Загрузка программы…');
+  desk.hidden=true;$('role').hidden=true; say('Загрузка программы…');
   try{
     const data=await request({op:'view',before,actor:+$('actor').value||null});
     if(stamp!==version)return;
@@ -129,11 +132,12 @@ async function refresh(receipt=null){
 }
 async function apply(body){
   if(posting||desk.hidden)return;
-  posting=true;++version;desk.hidden=true;say('Ждём подтверждения…');
+  posting=true;++version;desk.hidden=true;$('role').hidden=true;say('Ждём подтверждения…');
   let receipt;
   try{receipt=await request({...body,epoch:snapshot.epoch})}
   catch{say('Результат неизвестен. Сначала обновите программу, не повторяйте действие.',true)}
   finally{posting=false}
+  if(receipt?.accepted && receipt.reason==='switched')history.pushState(null,'','#'+body.intent.command.to);
   if(receipt)await refresh(receipt);
 }
 function submit(command){

@@ -488,6 +488,17 @@ fn retry_stale_cursor_wrong_scope_and_failed_journal() {
 fn studio_draft_cannot_receive_requests() {
     let db = File::fresh();
     let mut s = Sim::create_studio(&db.0, pack(), 12625, 4, brain()).unwrap();
+    // Same transition as app/src/worlds.rs: create_studio alone selects
+    // a generator, it does not mark a draft or generate portraits.
+    s.store.meta_set("studio", "pending").unwrap();
+    s.cast_batch(
+        aiworld_core::casting::CastBrief::Realistic,
+        None,
+        true,
+        |_, _, _| {},
+    )
+    .unwrap();
+    assert!(s.studio_open());
     let roster: Vec<_> = s
         .world
         .residents

@@ -35,3 +35,6 @@ form{border-top:1px solid var(--line);margin-top:1rem;padding-top:1rem}
 .focus{margin-bottom:.9rem;display:inline-block}
 .line{padding:10px 0;border-top:1px solid var(--line)}
 @media(max-width:720px){.desk{display:flex;flex-direction:column}.desk>*{width:100%}main{padding-top:19px}.clock{justify-content:space-between;width:100%}.stats{gap:6px}.stats div{padding:7px;min-width:78px}.tag{font-size:.7rem}}
+
+#role{margin:0 0 14px;padding:9px 14px;color:var(--accent);border-left:2px solid var(--accent);background:#272927;overflow-wrap:anywhere}
+#message+button{margin-top:8px}
