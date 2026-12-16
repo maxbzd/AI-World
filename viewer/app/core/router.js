@@ -34,6 +34,7 @@ export function href(page, { r = null, c = null, params = {} } = {}) {
 }
 
 const depth = () => history.state?.d || 0;
+PAGES.push('search'); // доступ контролирует текущая игровая сессия Desktop
 let applying = false, last = null;
 
 function apply() {
