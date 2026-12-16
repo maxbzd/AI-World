@@ -1,0 +1,221 @@
+diff --git a/core/src/events.rs b/core/src/events.rs
+index 72eddcf..f447844 100644
+--- a/core/src/events.rs
++++ b/core/src/events.rs
+@@ -16,6 +16,7 @@ fn home_country() -> String {
+ #[serde(tag = "type", rename_all = "snake_case")]
+ pub enum Event {
+     /// Private account state. The public event feed must not expose the envelope.
++    ReactionV7 { record: Box<crate::social::reactions::Confirmed> },
+     SocialV7 { record: Box<crate::social::accounts::Confirmed> },
+     WorldCreated {
+         seed: u64,
+@@ -139,6 +140,7 @@ pub enum Event {
+ impl Event {
+     pub fn kind(&self) -> &'static str {
+         match self {
++            Event::ReactionV7 { .. } => "reaction_v7",
+             Event::SocialV7 { .. } => "social_v7",
+             Event::WorldCreated { .. } => "world_created",
+             Event::Born { .. } => "born",
+@@ -195,7 +197,7 @@ impl Event {
+             | Event::Died { id, .. }
+             | Event::Bequest { to: id, .. } => Some(*id),
+             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } | Event::GroupMonthly { .. } => None,
+-            Event::SocialV7 { .. } => None,
++            Event::ReactionV7 { .. } | Event::SocialV7 { .. } => None,
+             Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
+         }
+     }
+diff --git a/core/src/model.rs b/core/src/model.rs
+index 4a09535..551d339 100644
+--- a/core/src/model.rs
++++ b/core/src/model.rs
+@@ -577,12 +577,14 @@ pub struct ResolvedAction {
+     pub price: Option<PriceInfo>,
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub follow_origin: Option<crate::social::reading::Origin>,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub reaction83: Option<Box<crate::social::reactions::Confirmed>>,
+     pub effects: Vec<(ResidentId, Delta)>,
+ }
+ 
+ impl ResolvedAction {
+     pub fn new(primitive: Primitive) -> Self {
+-        ResolvedAction { primitive, ok: false, note: String::new(), minutes: 0, price: None, follow_origin: None, effects: vec![] }
++        ResolvedAction { primitive, ok: false, note: String::new(), minutes: 0, price: None, follow_origin: None, reaction83: None, effects: vec![] }
+     }
+ 
+     pub fn cash_delta_for(&self, who: ResidentId) -> i64 {
+diff --git a/core/src/replay.rs b/core/src/replay.rs
+index b014316..f2c5cb0 100644
+--- a/core/src/replay.rs
++++ b/core/src/replay.rs
+@@ -77,6 +77,7 @@ impl SavedReplay {
+             }
+             _ => {}
+         }
++        crate::social::accounts::discussion83::check(world,seq,at,ev)?;
+         world.apply(at, ev);
+         self.seen = seq;
+         Ok(())
+diff --git a/core/src/sim.rs b/core/src/sim.rs
+index 5fb2326..10266e0 100644
+--- a/core/src/sim.rs
++++ b/core/src/sim.rs
+@@ -78,6 +78,7 @@ pub struct Sim {
+     /// Residents who already have a weekly reflection in the queue (children join at 14).
+     scheduled: BTreeSet<ResidentId>,
+     pub stats: RunStats,
++    pub reactions83: bool,
+     pub reading: social::reading::Reading,
+     /// Commit granularity of `run_until`, in simulated days. `None` commits once a month. A smaller
+     /// step lets a viewer follow a slow run (real models) and bounds what a failure rolls back.
+@@ -107,7 +108,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
+ impl Sim {
+     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
+         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
+-        Sim { reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
++        Sim { reactions83: false, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+     }
+ 
+     /// Creates a new world file with a founding population drawn from the pack's statistics.
+@@ -173,6 +174,7 @@ impl Sim {
+             if let Event::SocialV7 { record } = &ev {
+                 record.check(&sim.world, seq, t)?;
+             }
++            social::accounts::discussion83::check(&sim.world,seq,t,&ev)?;
+             sim.world.apply(t, &ev);
+             Ok(())
+         })?;
+@@ -982,6 +984,14 @@ impl Sim {
+             self.emit(clock, Event::ActionResolved { id, intent: intent.clone(), actions })?;
+             clock = clock.plus_minutes(minutes);
+         }
++        if self.reactions83 && weekly && offline && player.is_none() && self.reading.rule.is_none() {
++            let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
++            if let Some(event) = social::accounts::discussion83::decide(&self.world,id,clock,judge,&context)? {
++                self.emit(clock,event)?;
++                clock = clock.plus_minutes(15);
++                self.stats.actions_ok += 1;
++            }
++        }
+         if allow_routine && clock < t.plus_days(1) {
+             let me = &self.world.residents[&id];
+             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
+diff --git a/core/src/social.rs b/core/src/social.rs
+index a604721..3f360c4 100644
+--- a/core/src/social.rs
++++ b/core/src/social.rs
+@@ -4,6 +4,7 @@
+ //! outside the simulated sample too, so a creator can grow far beyond the number of residents.
+ 
+ pub mod accounts;
++pub mod reactions;
+ pub mod reading;
+ 
+ use crate::pack::SocialCfg;
+diff --git a/core/src/social/accounts/mod.rs b/core/src/social/accounts/mod.rs
+index 9374fa5..4dfd983 100644
+--- a/core/src/social/accounts/mod.rs
++++ b/core/src/social/accounts/mod.rs
+@@ -14,6 +14,7 @@ use crate::{
+ };
+ use anyhow::{Result, ensure};
+ pub use read::{Role, View};
++pub(crate) use read::discussion83;
+ use std::collections::{BTreeMap, BTreeSet};
+ pub use types::*;
+ 
+@@ -100,6 +101,8 @@ pub struct Registry {
+     handles: BTreeMap<(Id, String), Id>,
+     // Only the location of a receipt. Exact request bytes/fields live in SQLite.
+     receipts: BTreeMap<String, Id>,
++    discussion: crate::social::reactions::Index,
++    originals: BTreeMap<PostId,Id>,
+     fingerprint: Option<Id>,
+     // Never serialized. Building a historical index is an explicit session decision.
+     session: Option<Box<archive::Session>>,
+@@ -395,6 +398,7 @@ impl Registry {
+                 text,
+             } => {
+                 let id = target as PostId;
++                self.originals.insert(id, actor);
+                 self.get_mut(actor).posts.insert(
+                     id,
+                     Material {
+diff --git a/core/src/social/accounts/read.rs b/core/src/social/accounts/read.rs
+index 61f326a..17e4b0f 100644
+--- a/core/src/social/accounts/read.rs
++++ b/core/src/social/accounts/read.rs
+@@ -1,6 +1,8 @@
+ //! Read-only, viewer-specific projections. No counters or links are materialized
+ //! from similarity of names. Reauthorize before reading even a previously shared ID.
+ use super::*;
++#[path = "../reactions/bridge.rs"]
++pub(crate) mod discussion83;
+ use serde::{Deserialize, Serialize};
+ 
+ /// A keyset position, not a grant. Do not trust any field when it comes back.
+diff --git a/core/src/store.rs b/core/src/store.rs
+index efedc1e..336f30f 100644
+--- a/core/src/store.rs
++++ b/core/src/store.rs
+@@ -128,17 +128,17 @@ impl Store {
+         if self.in_tx.get() { bail!("cannot nest social commands in a pending turn"); }
+         Ok(self.conn.execute(
+             "INSERT INTO events (t,kind,subject,payload)
+-             SELECT ?1,'social_v7',NULL,?2
++             SELECT ?1,?5,NULL,?2
+              WHERE (SELECT seq FROM sqlite_sequence WHERE name='events')=?3
+                AND (SELECT MAX(seq) FROM events)=?3
+                AND (SELECT value FROM meta WHERE key='now')=?4",
+-            params![t.0, serde_json::to_string(event)?, i64::try_from(revision)?, t.0.to_string()],
++            params![t.0, serde_json::to_string(event)?, i64::try_from(revision)?, t.0.to_string(),event.kind()],
+         )? == 1)
+     }
+ 
+     pub(crate) fn social_event(&self, seq: u64) -> Result<Event> {
+         let raw: String = self.conn.query_row(
+-            "SELECT payload FROM events WHERE seq=?1 AND kind='social_v7'", [i64::try_from(seq)?], |r| r.get(0),
++            "SELECT payload FROM events WHERE seq=?1 AND kind IN ('social_v7','reaction_v7')", [i64::try_from(seq)?], |r| r.get(0),
+         )?;
+         Ok(serde_json::from_str(&raw)?)
+     }
+diff --git a/core/src/world.rs b/core/src/world.rs
+index 23c3c56..6aa4fc0 100644
+--- a/core/src/world.rs
++++ b/core/src/world.rs
+@@ -999,9 +999,10 @@ impl World {
+         if let Event::SocialV7 { record } = ev && !record.apply(self, t) {
+             return;
+         }
++        if !crate::social::accounts::discussion83::apply(self,t,ev) { return; }
+         self.social_registry.advance();
+         match ev {
+-            Event::SocialV7 { .. } => {}
++            Event::ReactionV7 { .. } | Event::SocialV7 { .. } => {}
+             Event::WorldCreated { seed, start, home_city, .. } => {
+                 self.home_city_name = home_city.clone();
+                 self.seed = *seed;
+diff --git a/server/src/events_db.rs b/server/src/events_db.rs
+index fcbe419..ae97eda 100644
+--- a/server/src/events_db.rs
++++ b/server/src/events_db.rs
+@@ -35,7 +35,7 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
+         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+         // Keep the cursor moving, but not even a pseudonym, link or request ID
+         // from a private journal record may escape via the raw public feed.
+-        let subject = if kind == "social_v7" || payload["type"] == "social_v7" {
++        let subject = if matches!(kind.as_str(), "social_v7"|"reaction_v7") || matches!(payload["type"].as_str(), Some("social_v7"|"reaction_v7")) {
+             payload = json!({"type":"social_v7"});
+             None
+         } else {
+@@ -52,6 +52,7 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
+ // an action and its costs, but never the hidden truth or individual verdict.
+ fn public_effects(payload: &mut Value) {
+     fn redact(record: &mut Value) {
++        if let Some(obj) = record.as_object_mut() { obj.remove("reaction83"); }
+         if let Some(effects) = record.get_mut("effects").and_then(Value::as_array_mut) {
+             for pair in effects {
+                 if let Some(change) = pair.get_mut(1).and_then(Value::as_object_mut)
