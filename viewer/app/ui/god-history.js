@@ -8,7 +8,23 @@ const names = {
   say: 'Разговор', post: 'Публикация', plan: 'Личный план', review: 'Пересмотр плана',
   initiative: 'Инициатива', apply: 'Отклик на вакансию', ask_raise: 'Просьба о повышении',
   move: 'Переезд', research: 'Изучение условий', leisure: 'Досуг', follow: 'Подписка',
-  discovery: 'Исследование', society: 'Общественное дело', found_business: 'Открытие компании'
+  discovery: 'Исследование', society: 'Общественное дело', start_business: 'Открытие компании',
+  collaborate: 'Приглашение в проект', project_reply: 'Ответ на приглашение', contribute: 'Работа над проектом',
+  stop_project: 'Закрытие проекта', meet: 'Встреча', seek_funding: 'Поиск вложений', invest: 'Инвестиция',
+  hire: 'Найм работника', advertise: 'Реклама', close_business: 'Закрытие компании', add_product: 'Новый товар',
+  set_price: 'Изменение цены', travel: 'Поездка', apply_visa: 'Заявка на визу', apply_residence: 'Заявка на проживание',
+  seek_foreign_job: 'Поиск работы за рубежом', relocate: 'Переезд в другой город', plan_move: 'План переезда',
+  drop_move_plan: 'Отмена переезда', study_language: 'Изучение языка', apply_citizenship: 'Заявка на гражданство',
+  date: 'Свидание', propose: 'Предложение брака', breakup: 'Расставание', create_group: 'Создание сообщества',
+  join_group: 'Вступление в сообщество', leave_group: 'Выход из сообщества', create_work: 'Творческая работа',
+  gift: 'Подарок', host_event: 'Приём гостей', buy_shares: 'Покупка акций', sell_shares: 'Продажа акций',
+  list_company: 'Размещение акций', crime: 'Нарушение закона', see_doctor: 'Визит к врачу', plan_family: 'Планы о детях',
+  quit: 'Увольнение', change_profession: 'Смена профессии', enroll: 'Запись на учёбу', drop_out: 'Прекращение учёбы',
+  borrow: 'Заявка на кредит', repay: 'Погашение долга', deposit: 'Вклад', withdraw: 'Снятие со вклада',
+  buy_home: 'Покупка жилья', sell_home: 'Продажа жилья', buy_property: 'Покупка недвижимости',
+  sell_property: 'Продажа недвижимости', rent_out: 'Сдача в аренду', end_rent: 'Окончание аренды',
+  move_into: 'Смена жилья', buy_car: 'Покупка автомобиля', sell_car: 'Продажа автомобиля',
+  improvise: 'Собственная идея', noop: 'Без действия'
 };
 const assigned = {player:'Назначил игрок', mock:'Локальное решение · MockMind', other:'Решение жителя'};
 const sources = {

@@ -26,6 +26,18 @@ def inventory():
         assert len(names) == count and not missing, (name, len(names), missing)
         print(f'{name}: {len(names)} names present in fields.md (structural check only)')
 
+    # Keys are serde snake_case in Primitive. Keep technical names in the
+    # disclosure, not in the main sentence players see about their next turn.
+    model = (ROOT / 'core/src/model.rs').read_text(encoding='utf-8')
+    choices = model.split('pub enum Primitive {', 1)[1].split('\n}', 1)[0]
+    variants = re.findall(r'^    ([A-Z]\w*)\b', choices, re.M)
+    required = {re.sub(r'(?<!^)(?=[A-Z])', '_', v).lower() for v in variants}
+    ui = (ROOT / 'viewer/app/ui/god-history.js').read_text(encoding='utf-8')
+    labels = ui.split('const names = {', 1)[1].split('\n};', 1)[0]
+    found = set(re.findall(r"(\w+): '[^']+'", labels))
+    assert required and required == found, required ^ found
+    print(f'Action labels: {len(found)}')
+
 
 def parse(path):
     log = path.read_text(encoding='utf-8')
