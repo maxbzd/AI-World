@@ -1,7 +1,7 @@
 # №114 · Языки и города
 
 [Draft #118](https://github.com/maxbzd/AI-World/pull/118) → `ai/internet-2027` ·
-[Критерии до настройки](PROTOCOL.md) · [Разбор 1](review1.md)
+[Критерии до настройки](PROTOCOL.md) · [Разбор 1](review1.md) · [Итоги, скриншоты и передача №115](RESULTS.md)
 
 ## Как это увидеть
 
