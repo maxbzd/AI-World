@@ -131,7 +131,7 @@ impl Session {
                 Receipt::denied(self.revision, "request_conflict")
             });
         }
-        let Ok(next) = self.revision.checked_add(1).ok_or(()) else {
+        let Some(next) = self.revision.checked_add(1) else {
             anyhow::bail!("revision_overflow")
         };
         let rec = match Record::make(w, &r, at, next) {

@@ -96,6 +96,7 @@ pub enum Action {
     },
     Respond {
         section: Id,
+        invitation: Id,
         accept: bool,
     },
     Revoke {
@@ -147,6 +148,7 @@ pub struct Request {
     pub world_id: String,
     pub request_id: String,
     pub expected_revision: Id,
+    pub expected_minute: i64,
     pub actor: ResidentId,
     pub payload: Action,
 }
@@ -218,6 +220,7 @@ struct Thread {
 struct Slot {
     at: SimTime,
     cost: u32,
+    used: u32,
     practice: bool,
 }
 
@@ -251,6 +254,12 @@ fn available(w: &World, id: ResidentId, at: SimTime) -> bool {
 }
 
 impl Forums {
+    fn today(&self, actor: ResidentId, at: SimTime) -> u32 {
+        self.latest
+            .get(&actor)
+            .filter(|s| s.at.0 / MIN_PER_DAY == at.0 / MIN_PER_DAY)
+            .map_or(0, |s| s.used)
+    }
     fn section(&self, id: Id, actor: Option<ResidentId>) -> Check<&Section> {
         self.sections
             .get(&id)
@@ -285,9 +294,15 @@ impl Forums {
             s.moderates(id) && who != s.owner && who != id && (id == s.owner || !s.moderates(who))
         };
         match &r.payload {
-            Create { rules, title, .. } => {
+            Create {
+                rules,
+                title,
+                service,
+            } => {
                 require(
-                    text_valid(title, 160) && text_valid(&rules.text, 1000),
+                    text_valid(title, 160)
+                        && text_valid(&rules.text, 1000)
+                        && (!rules.voting || *service == Service::Reddit),
                     "invalid_section",
                 )?;
             }
@@ -295,7 +310,10 @@ impl Forums {
                 let s = member(*section)?;
                 require(s.owner == id, UNAVAILABLE)?;
                 require(
-                    text_valid(&rules.text, 1000) && *rules != s.rules,
+                    text_valid(&rules.text, 1000) && *rules != s.rules
+                    && (!rules.voting || s.service == Service::Reddit)
+                    // A new rule cannot publish old private discussions.
+                    && (!s.rules.members_only || rules.members_only),
                     "invalid_rules",
                 )?;
             }
@@ -322,11 +340,15 @@ impl Forums {
                     "already_invited",
                 )?;
             }
-            Respond { section, .. } => {
+            Respond {
+                section,
+                invitation,
+                ..
+            } => {
                 require(
                     self.sections
                         .get(section)
-                        .is_some_and(|s| s.invitations.contains_key(&id)),
+                        .is_some_and(|s| s.invitations.get(&id) == Some(invitation)),
                     UNAVAILABLE,
                 )?;
             }
@@ -437,6 +459,7 @@ impl Record {
             at >= w.start && seq <= MAX && r.expected_revision.checked_add(1) == Some(seq),
             "stale_revision",
         )?;
+        require(r.expected_minute == at.0, "stale_minute")?;
         require(token(&r.world_id) && token(&r.request_id), "invalid_scope")?;
         require(
             !f.receipts
@@ -446,6 +469,7 @@ impl Record {
         require(available(w, r.actor, at), UNAVAILABLE)?;
         let cost_minutes = r.payload.cost();
         let proof = f.check(w, r, at)?;
+        require(f.today(r.actor, at) + cost_minutes <= 120, "daily_limit")?;
         if let Some(p) = w.paths.get(&r.actor) {
             require(
                 !p.booking
@@ -496,6 +520,7 @@ impl Record {
             Slot {
                 at,
                 cost: self.cost_minutes,
+                used: f.today(id, at) + self.cost_minutes,
                 practice: self.proof.is_some(),
             },
         );
@@ -549,7 +574,9 @@ impl Record {
                     .invitations
                     .insert(*resident, seq);
             }
-            Respond { section, accept } => {
+            Respond {
+                section, accept, ..
+            } => {
                 let s = f.sections.get_mut(section).unwrap();
                 s.invitations.remove(&id);
                 if *accept {
