@@ -609,6 +609,36 @@ mod tests {
     }
 
     #[test]
+    fn a_reserved_guest_cannot_be_pulled_into_another_conversation() {
+        let dir = Dir::new("incoming");
+        let (mut s, p, club) = dir.setup();
+        let (caller, guest) = (p[0], p[1]);
+        let town = &s.world.residents[&guest];
+        let move_to = GodOp::MoveCity {
+            city: town.city.clone(),
+            district: town.district.clone(),
+        };
+        s.god(vec![caller], vec![move_to], "Один район для проверки").unwrap();
+        let t = T(1200);
+        let meeting = event(&mut s, caller, club, t);
+        ok(&mut s, caller, club, C::Ask { meeting, person: guest });
+        answer(&mut s, guest, club, meeting, Answer::Yes);
+        assert!(s.world.residents[&caller].can_talk_here(&s.world.residents[&guest], t));
+        let cash = money(&s);
+        for action in [
+            Primitive::Meet { who: guest, place: "Кафе".into() },
+            Primitive::Say { to: guest, text: "Добрый вечер".into() },
+        ] {
+            let result = s.act_now(caller, "Второй разговор", vec![action], t).unwrap();
+            assert_eq!(result[0].note, "Время уже занято");
+            assert!(!result[0].ok && result[0].effects.is_empty());
+            assert_eq!(result[0].minutes, 0);
+            assert_eq!(money(&s), cash);
+        }
+        assert!(reopen(&dir.db()).world.community_busy(guest, t, 1));
+    }
+
+    #[test]
     fn physical_booking_and_work_window() {
         let dir = Dir::new("busy");
         let (mut s, p, c) = dir.setup();

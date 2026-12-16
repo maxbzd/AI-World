@@ -1000,9 +1000,18 @@ impl World {
         }
         self.communities.revision += 1;
         if let Event::ActionResolved { id, actions, .. } = ev {
-            let until = actions.iter().fold(t.0, |at,a| at.saturating_add(a.minutes.max(0)));
-            let end = self.communities.committed.entry(*id).or_default();
-            end.0 = end.0.max(until);
+            let mut until = t.0;
+            for a in actions.iter().filter(|a| a.ok && a.minutes > 0) {
+                until = until.saturating_add(a.minutes);
+                let end = self.communities.committed.entry(*id).or_default();
+                end.0 = end.0.max(until);
+                if let Primitive::Meet { who: guest, .. } | Primitive::Say { to: guest, .. } = &a.primitive
+                    && a.effects.iter().any(|(x,_)| x == guest) {
+                    // A no-show changes only the caller, never the guest.
+                    let other = self.communities.committed.entry(*guest).or_default();
+                    other.0 = other.0.max(until);
+                }
+            }
         }
         match ev {
             Event::Community { record } => self.communities.apply(t, record, &mut self.paths, &self.residents),
