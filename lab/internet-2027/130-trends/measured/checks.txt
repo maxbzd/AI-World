@@ -1,0 +1,35 @@
+core + discovery (engine interrupted)
+test business::tests::print_economics ... ignored
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test result: ok. 123 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 92.28s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.34s
+
+engine, selected
+test agenda_checkin_reaches_only_the_contact_and_never_transfers_cash ... ok
+test agenda_survives_reopen_and_wakes_once_per_deadline ... ok
+test memory_lookup_is_private_bounded_routed_and_replayable ... ok
+test same_district_name_does_not_allow_a_conversation_across_cities ... ok
+test shared_draft_requires_consent_and_real_contributions ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 3.01s
+
+clean candidate, focused
+test social::trends::tests::actor_clock_identity_parent_version_world_and_copy_are_bound ... ok
+test social::trends::tests::available_time_rechecked_and_veto_writes_nothing ... ok
+test social::trends::tests::calendar_cannot_be_double_booked ... ok
+test social::trends::tests::damaged_metadata_or_index_prevents_a_successful_replay ... ok
+test social::trends::tests::draft_actors_cannot_publish_until_the_roster_is_committed ... ok
+test social::trends::tests::failure_after_sql_insert_rolls_back_and_stale_writer_cannot_charge ... ok
+test social::trends::tests::no_ancestor_leak_or_hidden_contribution_after_revocation ... ok
+test social::trends::tests::prior_read_must_be_this_actors_actual_completed_receipt ... ok
+test social::trends::tests::request_retries_and_attention_across_services_survive_restart ... ok
+test social::trends::tests::rolling_windows_count_residents_and_require_a_true_peak ... ok
+test social::trends::tests::same_judge_effects_as_regular_post_but_no_inbox_is_needed ... ok
+test social::trends::tests::same_name_same_service_and_two_accounts_cannot_invent_a_wave ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 6.86s
+
+adapter + events_db, isolated rustc --test
+test adapter::scene_tests::scene_is_a_projection_of_current_shared_plans_only ... ok
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+test events_db::tests::trend_page_keeps_the_post_and_minutes_but_not_the_receipt ... ok
+test events_db::tests::trend_receipt_is_not_public_event_metadata ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s

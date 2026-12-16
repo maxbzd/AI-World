@@ -35,7 +35,9 @@ python3 "$L/adversarial.py" "$B/aiworld" "$T/new/130201-a/world.db"
 cargo test --locked -p aiworld-core --lib --test discovery -- --test-threads=1
 cargo test --locked -p aiworld-core --test engine -- --test-threads=1 \
   agenda_ same_district_name_ shared_draft_ memory_lookup_
-cargo test --locked -p aiworld-server --lib events_db:: -- --test-threads=1
+# Дополнительно: для запуска через всю серверную сборку.
+# В отчёте проверены два модуля изолированно, без HTTP.
+cargo test --locked -p aiworld-server --lib events_db:: adapter::scene_tests:: -- --test-threads=1
 ```
 
 Каждое семя даёт два мира a/aa с одинаковыми решениями, внутри каждого
