@@ -16,6 +16,6 @@ impl Store {
              AND (SELECT value FROM meta WHERE key='now')=?1
              AND NOT EXISTS (SELECT 1 FROM meta WHERE key='studio' AND value='pending')
              AND NOT EXISTS (SELECT 1 FROM events WHERE kind IN ('social_v7','reaction_v7','boundary_v7'))",
-            [now.to_string()], |r| r.get(0)).ok()
+            [now.to_string()], |r| r.get::<_, i64>(0)).ok()?.try_into().ok()
     }
 }
