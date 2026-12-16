@@ -56,7 +56,8 @@ python3 "$LAB/programs.py" . "$OUT/programs.json"
 python3 "$LAB/programs.py" "$OUT/city" "$OUT/legacy-programs.json" --webgl1 || echo "inspect legacy-programs.json"
 python3 "$LAB/fallback.py" "$OUT/flat"
 python3 "$LAB/fallback.py" "$OUT/flat-webgl1" --webgl1
-python3 "$LAB/fallback.py" "$OUT/flat-app" --webgl1 --exe "$EXE"
+python3 "$LAB/fallback.py" "$OUT/flat-app" --exe "$EXE"
+python3 "$LAB/fallback.py" "$OUT/flat-app-webgl1" --webgl1 --exe "$EXE"
 # Прошлые ошибки оставляем видимыми, в том числе код возврата и stdout исходного скрипта.
 for dir in old city; do
   python3 "$LAB/probe.py" "$EXE" "$OUT/$dir" "$OUT/stock-$dir" --mode smoke || echo "inspect stock-$dir/stock.json"
@@ -81,6 +82,9 @@ python3 "$LAB/probe.py" "$EXE" "$OUT/city" "$OUT/trace" --mode trace
 ~~~
 
 Режим smoke запускает неизменённый scripts/smoke_kyiv.py в отдельном процессе.
+В копии stdout для публикации сокращены пути до каталога проекта и Playwright.
+Таймауты и настройки исходного теста не меняются. Диагностика отдельно допускает
+до 300 с на навигацию и 240 с на снимок, чтобы локализовать блокировку.
 Режим trace — другой прогон: фиксирует стадию и наблюдает только запросы
 LINK_STATUS, не меняет результат WebGL. Выгружает полный текст сообщений и
 исходники не связавшихся программ отдельно. programs.py использует реальные

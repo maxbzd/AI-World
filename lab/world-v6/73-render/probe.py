@@ -5,6 +5,9 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
+
+import playwright
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -66,6 +69,7 @@ def smoke(root, base, output):
             stream.write('Supervisor timeout after 720 seconds.\n')
             code = 124
     stdout = log.read_text(encoding='utf-8').replace(str(root), '.')
+    stdout = stdout.replace(str(Path(playwright.__file__).resolve().parent), 'playwright')
     print(stdout, flush=True)
     write(output / 'stock.json', dict(exit=code, stdout=stdout))
     return code
@@ -74,7 +78,11 @@ def smoke(root, base, output):
 def trace(base, out):
     with sync_playwright() as p, browser_for(p) as browser:
         page = browser.new_page(viewport={'width': 1150, 'height': 750}, reduced_motion='reduce')
+        # Extra diagnostics may need to wait through the slow navigation that
+        # failed in stock. These deadlines do not change smoke_kyiv.py.
         page.set_default_timeout(120000)
+        page.set_default_navigation_timeout(300000)
+        start = time.monotonic()
         page.add_init_script('(' + TRACE + ')()')
         errors = []
         warnings = []
@@ -97,11 +105,12 @@ def trace(base, out):
                     if source is not None:
                         path.write_text(source, encoding='utf-8')
                 info['programs'].append(dict(stage=stage, **program))
-            info['steps'].append([stage, state['triangles'], len(errors)])
+            info['steps'].append(dict(stage=stage, triangles=state['triangles'], errors=len(errors),
+                                      elapsed=round(time.monotonic() - start, 2)))
             print(stage, state['triangles'], programs, 'console errors:', len(errors), flush=True)
             write(out / 'trace.json', info)
             if programs or stage in ('banks', 'rain'):
-                page.screenshot(path=out / (stage + '.png'))
+                page.screenshot(path=out / (stage + '.png'), timeout=240000)
 
         checkpoint(frame)
         stage = 'summer'
