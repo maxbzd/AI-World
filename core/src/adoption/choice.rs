@@ -7,6 +7,8 @@ use crate::rng::mix;
 pub enum Policy {
     Economy,
     Fit,
+    /// Same preferences; avoid churning between weekly and monthly plans.
+    Steady,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -119,7 +121,9 @@ pub fn choose(w: &World, rid: u32, policy: Policy) -> Option<Decision> {
         let cost_penalty = price / 100 + price.saturating_mul(150) / cash.max(1);
         let score = match policy {
             Policy::Economy => 48 - cost_penalty - cost as i64 * 2,
-            Policy::Fit => fit + 6 * familiar + inertia - cost_penalty - cost as i64,
+            Policy::Fit | Policy::Steady => {
+                fit + 6 * familiar + inertia - cost_penalty - cost as i64
+            }
         };
         let private = !u.registered && mix(seed, p.id) % 100 < (r.traits.neuroticism * 28.) as u64;
         candidates.push(Candidate {
@@ -189,16 +193,18 @@ pub fn choose(w: &World, rid: u32, policy: Policy) -> Option<Decision> {
         if !u.installed || d.actions.iter().any(|(id, _)| *id == p.id) {
             continue;
         }
-        if p.status(w, at) == Status::Closed
-            || u.last().is_some_and(|m| {
+        let dormant = u.last().is_some_and(|m| match policy {
+            Policy::Steady => at - m >= PERIOD && u.paid_through <= at,
+            _ => {
                 at - m
                     >= if primary.is_some() {
                         14 * DAY
                     } else {
                         28 * DAY
                     }
-            })
-        {
+            }
+        });
+        if p.status(w, at) == Status::Closed || dormant {
             d.actions.push((p.id, Command::Uninstall));
         } else if u.recurring && u.paid_through <= at + 7 * DAY {
             d.actions.push((p.id, Command::Cancel));

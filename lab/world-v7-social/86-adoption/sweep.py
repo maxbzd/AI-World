@@ -115,7 +115,7 @@ def audit(db, data):
     for k in ("installs registrations declines visits horizon_matches uninstalls reviews subscriptions renewals cancellations "
               "payments_minor support_minor support_failed minutes ok_meet ok_relax posts").split():
         row[k] = m[k]
-    return row, journey
+    return row, journey, sum(c["installed"] for c in data["cards"]), sum(c["active_30d"] for c in data["cards"])
 
 
 def main():
@@ -125,16 +125,19 @@ def main():
     p.add_argument("--start", type=int, default=86101)
     p.add_argument("--worlds", type=int, default=16)
     p.add_argument("--direct", action="store_true")
+    p.add_argument("--followup", action="store_true", help="Use Fit vs Steady instead of Economy vs Fit")
     args = p.parse_args()
     assert not args.out.exists(), "Choose a fresh destination"
     rows, times = [], defaultdict(list)
     chain = None
     for seed in range(args.start, args.start+args.worlds):
         rosters = set()
-        for policy in ("economy", "fit"):
+        for policy in (("fit", "steady") if args.followup else ("economy", "fit")):
             for scenario in ("incumbent", "free", "paid"):
-                (r, people), elapsed = run(args.binary.resolve(), seed, scenario, policy, args.direct)
+                (r, people, installed, active30), elapsed = run(args.binary.resolve(), seed, scenario, policy, args.direct)
                 times[policy, scenario].append(elapsed)
+                if args.followup:
+                    r.update(installed=installed, active_30d=active30)
                 rows.append(r)
                 rosters.add(r["roster"])
                 if policy=="fit" and scenario=="paid" and chain is None:

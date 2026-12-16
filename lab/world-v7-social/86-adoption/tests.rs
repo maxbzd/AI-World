@@ -644,3 +644,33 @@ fn positive_review_by_actual_contact_breaks_tie_but_external_reach_does_not() ->
     assert_eq!(pick(&s, id, Policy::Fit), Some(base));
     Ok(())
 }
+
+#[test]
+fn steady_defers_automatic_cleanup_but_not_manual_exit() -> Result<()> {
+    let (_f, mut s) = funded()?;
+    launch(&mut s, Subscription { amount_minor: 97 })?;
+    for id in [3, 4] {
+        sign(&mut s, id)?;
+        resident(&mut s, id, OLD, Subscribe)?;
+        resident(&mut s, id, OLD, Visit)?;
+    }
+    let start = s.world.now;
+    let mut w = s.world.clone();
+    w.now = start.plus_days(28);
+    // Force an outside option without changing the accounting or private choice policy.
+    w.residents.get_mut(&3).unwrap().body.energy = 0.;
+    let cleanup = |w: &World, mode| {
+        choose(w, 3, mode)
+            .unwrap()
+            .actions
+            .contains(&(OLD, Uninstall))
+    };
+    assert!(cleanup(&w, Policy::Fit));
+    assert!(!cleanup(&w, Policy::Steady));
+    w.now = start.plus_days(30);
+    assert!(cleanup(&w, Policy::Steady));
+    resident(&mut s, 4, OLD, Uninstall)?;
+    assert_eq!(catalog(&s.world)[0].installed, 1);
+    reject(&mut s, Resident(4), OLD, Renew)?;
+    Ok(())
+}

@@ -156,7 +156,7 @@ fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     ensure!(
         args.len() >= 5,
-        "store86 DIR SEED incumbent|free|paid economy|fit [direct]"
+        "store86 DIR SEED incumbent|free|paid economy|fit|steady [direct]"
     );
     let root = Path::new(&args[1]);
     fs::create_dir_all(root)?;
@@ -170,6 +170,7 @@ fn main() -> Result<()> {
     let policy = match args[4].as_str() {
         "economy" => Policy::Economy,
         "fit" => Policy::Fit,
+        "steady" => Policy::Steady,
         _ => bail!("unknown policy"),
     };
     let db = root.join("kyiv.db");
