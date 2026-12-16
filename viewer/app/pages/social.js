@@ -1,4 +1,6 @@
 // Публикации жителей. Фильтры работают по загруженным данным, без действий за персонажа.
+import { profilePanel } from '../profile/panel.js';
+import { authorPath, path } from '../profile/routes.js';
 import { trailHTML, openSource } from '../ui/social-trail.js';
 import { esc, nf, count, shortDate, dayKey, timeOf, debounce } from '../core/util.js';
 import { R, resident, residentName, bus } from '../core/store.js';
@@ -15,15 +17,19 @@ export default function mount(host) {
   const view=document.getElementById('view');
   let shown=40,confirmedOnly=false,viralOnly=false,q='',topic='',seen=new Set(),first=true,lastWorld=null;
   const $=s=>host.querySelector(s);
+  const profiles = profilePanel(page,host,view,render);
   const name=p=>p.author_name || residentName(p.author);
 
   function render() {
     const w=R.world.value;
     if (!w) { host.innerHTML=`<div class="page">${pageHead('Соцсеть','Загружаем публикации…')}${R.world.error?errorBox(R.world,'мир'):skeletonRows(6)}</div>`;return; }
     if (w!==lastWorld) {lastWorld=w;if(Array.isArray(w.posts)) setWorld(w);}
+    if (route.params.profiles!=null) {profiles.show(w,SX);return;}
+    const previous = profiles.leave();
     const restore=capture(host);
     const expanded = new Set([...host.querySelectorAll('[data-trail][open]')].map(n=>Number(n.dataset.trail)));
-    const keep=view.scrollTop, railY=$('.rd-rail')?.scrollTop||0;
+    for (const id of previous?.expanded || []) expanded.add(Number(id));
+    const keep=previous?.top ?? view.scrollTop, railY=previous?.left ?? $('.rd-rail')?.scrollTop ?? 0;
     const author=currentAuthor(route), isViral=viralityIndex();
     const posts=[...SX.posts.values()].sort((a,b)=>b.id-a.id);
     const topics=new Map();
@@ -50,6 +56,7 @@ export default function mount(host) {
       ${pageHead('Соцсеть',count(posts.length,'пост','поста','постов')+' · '+count(total,'подписчик','подписчика','подписчиков')+' по счётчикам авторов',historyNotice())}
       <div class="rd-layout">
         <aside class="rd-rail" aria-label="Публикации и авторы">
+          <a data-rdkey="directory" class="btn" href="${esc(path(w))}">${icon('people')} Профили</a>
           ${queryBox('sx-q',q,'Автор, текст или тема')}
           <button class="kind-btn${viralOnly?' on':''}" id="sx-viral" aria-pressed="${viralOnly}" title="Не менее 8 лайков и как минимум вчетверо больше медианы плюс единица. Если других постов у автора меньше двух, берётся медиана всех постов.">${icon('heart')}Вирусные<span class="cnt">${nf(viral.length)}</span></button>
           <button class="kind-btn${confirmedOnly?' on':''}" id="sx-confirmed" aria-pressed="${confirmedOnly}">${icon('user')}С подписками из поста<span class="cnt">${nf(confirmed.length)}</span></button>
@@ -73,6 +80,7 @@ export default function mount(host) {
                 <span class="m-like" aria-label="Отметки нравится: ${nf(p.likes||0)}">${icon('heart')}${nf(p.likes||0)}</span><span aria-label="Комментарии: ${nf(p.comments||0)}">${icon('comment')}${nf(p.comments||0)}</span>
                 ${p.newFollowers?`<span class="pos">${icon('user')}+${nf(p.newFollowers)}</span>`:''}
                 ${p.topic?`<button class="ent" data-topic="${esc(p.topic)}" data-rdkey="post-topic-${p.id}">#${esc(p.topic.replace(/\s+/g,'_'))}</button>`:''}
+                <a class="ent" data-rdkey="profile-${p.id}" aria-label="Профиль: ${esc(who)}" href="${esc(authorPath(w,p.author))}">${icon('user')} Профиль</a>
                 ${vir?'<span class="chip gold">Вирусный</span>':''}
               </div>
               ${trailHTML(p, traces.get(p.id), expanded.has(p.id))}</article>`;
@@ -82,6 +90,7 @@ export default function mount(host) {
       </div></div>`;
     view.scrollTop=keep;$('.rd-rail').scrollTop=railY;
     restore();
+    if (previous?.focus) host.querySelector('[data-rdkey="'+CSS.escape(previous.focus)+'"]')?.focus({preventScroll:true});
     for (const p of posts) seen.add(p.id);first=false;
   }
   const refresh=debounce(render,130);
@@ -103,9 +112,16 @@ export default function mount(host) {
     if (b.hasAttribute('data-sx-reset')){q='';topic='';viralOnly=false;confirmedOnly=false;shown=40;filterAuthor(null);$('#sx-q')?.focus();}
   });
   retryHistory(page,host);
-  let lastA=route.params.a;
+  let lastA=route.params.a, lastRoute=JSON.stringify(route.params);
   page.watch([R.world,'social'],render);
-  page.cleanup(bus.on('route',()=>{if(route.page==='social' && route.params.a!==lastA){lastA=route.params.a;shown=40;render();}}));
+  page.cleanup(bus.on('route',()=>{
+    const next = JSON.stringify(route.params);
+    if (route.page!=='social' || next===lastRoute) return;
+    lastRoute=next;
+    if (route.params.profiles==null && route.params.a!==lastA) {lastA=route.params.a;shown=40;}
+    refresh.cancel();
+    render();
+  }));
   page.cleanup(()=>refresh.cancel());
   R.world.ensure();loadHistory();
   return page;
