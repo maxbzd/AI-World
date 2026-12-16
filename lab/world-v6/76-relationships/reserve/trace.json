@@ -1,0 +1,830 @@
+{
+  "D.together_after_shared": {
+    "seed": 763001,
+    "journal": "06a6231179ced2a0",
+    "events": [
+      {
+        "at": "2019-01-02",
+        "by": 9,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Andrew Johnson, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 81,
+        "warm": false
+      },
+      {
+        "at": "2019-02-27",
+        "by": 9,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Andrew Johnson, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 1277,
+        "warm": false
+      },
+      {
+        "at": "2019-03-07",
+        "by": 17,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Danielle Miller, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 1542,
+        "warm": false
+      },
+      {
+        "at": "2019-03-20",
+        "by": 9,
+        "kind": "shared",
+        "minutes": 120,
+        "note": "met Andrew Johnson at велопрогулка: it was awkward",
+        "place": "велопрогулка",
+        "present": true,
+        "seq": 1746,
+        "warm": false
+      },
+      {
+        "at": "2019-03-20",
+        "by": 9,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Andrew Johnson at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 1747,
+        "warm": true
+      },
+      {
+        "at": "2019-04-04",
+        "by": 17,
+        "kind": "shared",
+        "minutes": 120,
+        "note": "met Danielle Miller at велопрогулка: it went well",
+        "place": "велопрогулка",
+        "present": true,
+        "seq": 2131,
+        "warm": true
+      },
+      {
+        "at": "2019-04-18",
+        "by": 17,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Danielle Miller, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 2391,
+        "warm": false
+      },
+      {
+        "at": "2019-05-08",
+        "by": 9,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Andrew Johnson at a cafe: it was awkward",
+        "place": "a cafe",
+        "present": true,
+        "seq": 2846,
+        "warm": false
+      },
+      {
+        "at": "2019-05-24",
+        "by": 17,
+        "kind": "shared",
+        "minutes": 75,
+        "note": "went to велопрогулка to see Danielle Miller, but they did not turn up",
+        "place": "велопрогулка",
+        "present": false,
+        "seq": 3127,
+        "warm": false
+      },
+      {
+        "at": "2019-06-13",
+        "by": 17,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Danielle Miller at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 3600,
+        "warm": true
+      },
+      {
+        "at": "2019-06-20",
+        "by": 17,
+        "closeness": [
+          0.6451071500778198,
+          0.7025279998779297
+        ],
+        "contact": {
+          "dates": 4,
+          "first": 78,
+          "last": 163,
+          "pause_until": 0
+        },
+        "gate": "both_ready",
+        "kind": "date",
+        "note": "Danielle Miller said yes: they are together now",
+        "other_interest": "Either",
+        "own_interest": "Women",
+        "recipient_barrier": null,
+        "same_district": true,
+        "sender_barrier": null,
+        "seq": 3715,
+        "status": "accepted"
+      },
+      {
+        "at": "2019-06-28",
+        "by": 17,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Danielle Miller at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 3860,
+        "warm": true
+      }
+    ],
+    "pair": [
+      9,
+      17
+    ]
+  },
+  "D.declined_after_shared": {
+    "seed": 763001,
+    "journal": "06a6231179ced2a0",
+    "events": [
+      {
+        "at": "2019-01-04",
+        "by": 14,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Марія Зінченко at шахматный разбор: it went well",
+        "place": "шахматный разбор",
+        "present": true,
+        "seq": 146,
+        "warm": true
+      },
+      {
+        "at": "2019-01-11",
+        "by": 23,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to шахматный разбор to see Дарія Ковальчук, but they did not turn up",
+        "place": "шахматный разбор",
+        "present": false,
+        "seq": 297,
+        "warm": false
+      },
+      {
+        "at": "2019-02-01",
+        "by": 14,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to шахматный разбор to see Марія Зінченко, but they did not turn up",
+        "place": "шахматный разбор",
+        "present": false,
+        "seq": 824,
+        "warm": false
+      },
+      {
+        "at": "2019-03-08",
+        "by": 14,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Марія Зінченко at шахматный разбор: it was awkward",
+        "place": "шахматный разбор",
+        "present": true,
+        "seq": 1573,
+        "warm": false
+      },
+      {
+        "at": "2019-03-29",
+        "by": 23,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to шахматный разбор to see Дарія Ковальчук, but they did not turn up",
+        "place": "шахматный разбор",
+        "present": false,
+        "seq": 1935,
+        "warm": false
+      },
+      {
+        "at": "2019-05-03",
+        "by": 14,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Марія Зінченко at шахматный разбор: it went well",
+        "place": "шахматный разбор",
+        "present": true,
+        "seq": 2759,
+        "warm": true
+      },
+      {
+        "at": "2019-05-24",
+        "by": 14,
+        "closeness": [
+          0.38886559009552,
+          0.3783228397369385
+        ],
+        "contact": {
+          "dates": 3,
+          "first": 3,
+          "last": 136,
+          "pause_until": 0
+        },
+        "gate": "recipient_not_ready",
+        "kind": "date",
+        "note": "сейчас лучше остаться друзьями",
+        "other_interest": "Alone",
+        "own_interest": "Either",
+        "recipient_barrier": "Preference",
+        "same_district": false,
+        "sender_barrier": null,
+        "seq": 3163,
+        "status": "declined"
+      }
+    ],
+    "pair": [
+      14,
+      23
+    ]
+  },
+  "D.after_refusal": {
+    "seed": 763001,
+    "journal": "06a6231179ced2a0",
+    "events": [
+      {
+        "at": "2019-01-01",
+        "by": 5,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Yoko Yamada, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 57,
+        "warm": false
+      },
+      {
+        "at": "2019-01-09",
+        "by": 13,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Kenta Yamamoto, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 238,
+        "warm": false
+      },
+      {
+        "at": "2019-01-22",
+        "by": 5,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Yoko Yamada at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 502,
+        "warm": true
+      },
+      {
+        "at": "2019-01-23",
+        "by": 13,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Kenta Yamamoto at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 532,
+        "warm": true
+      },
+      {
+        "at": "2019-03-19",
+        "by": 5,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Yoko Yamada at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 1725,
+        "warm": true
+      },
+      {
+        "at": "2019-03-20",
+        "by": 13,
+        "closeness": [
+          0.8011807203292847,
+          0.8382202386856079
+        ],
+        "contact": {
+          "dates": 6,
+          "first": 21,
+          "last": 77,
+          "pause_until": 0
+        },
+        "gate": "both_ready",
+        "kind": "date",
+        "note": "Kenta Yamamoto politely declined",
+        "other_interest": "Women",
+        "own_interest": "Either",
+        "recipient_barrier": null,
+        "same_district": true,
+        "sender_barrier": null,
+        "seq": 1752,
+        "status": "declined"
+      },
+      {
+        "at": "2019-05-01",
+        "by": 13,
+        "closeness": [
+          0.7911807298660278,
+          0.9382202625274658
+        ],
+        "contact": {
+          "dates": 7,
+          "first": 21,
+          "last": 85,
+          "pause_until": 108
+        },
+        "gate": "both_ready",
+        "kind": "date",
+        "note": "Kenta Yamamoto said yes: they are together now",
+        "other_interest": "Women",
+        "own_interest": "Either",
+        "recipient_barrier": null,
+        "same_district": true,
+        "sender_barrier": null,
+        "seq": 2690,
+        "status": "accepted"
+      },
+      {
+        "at": "2019-05-14",
+        "by": 5,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Yoko Yamada, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 2943,
+        "warm": false
+      },
+      {
+        "at": "2019-05-15",
+        "by": 13,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Kenta Yamamoto at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 2973,
+        "warm": true
+      },
+      {
+        "at": "2019-06-04",
+        "by": 5,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Yoko Yamada at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 3387,
+        "warm": true
+      }
+    ],
+    "pair": [
+      5,
+      13
+    ]
+  },
+  "D.split": {
+    "seed": 763007,
+    "journal": "815bee59347aabde",
+    "events": [
+      {
+        "at": "2019-02-06",
+        "by": 15,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Олександр Руденко, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 840,
+        "warm": false
+      },
+      {
+        "at": "2019-02-13",
+        "by": 15,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Олександр Руденко, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 962,
+        "warm": false
+      },
+      {
+        "at": "2019-04-02",
+        "by": 5,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Сергій Кравченко, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 2049,
+        "warm": false
+      },
+      {
+        "at": "2019-05-07",
+        "by": 5,
+        "kind": "shared",
+        "minutes": 120,
+        "note": "met Сергій Кравченко at занятие клуба #2: it was awkward",
+        "place": "занятие клуба #2",
+        "present": true,
+        "seq": 2816,
+        "warm": false
+      },
+      {
+        "at": "2019-05-14",
+        "by": 5,
+        "kind": "shared",
+        "minutes": 120,
+        "note": "met Сергій Кравченко at занятие клуба #2: it went well",
+        "place": "занятие клуба #2",
+        "present": true,
+        "seq": 2944,
+        "warm": true
+      },
+      {
+        "at": "2019-05-21",
+        "by": 5,
+        "kind": "shared",
+        "minutes": 75,
+        "note": "went to занятие клуба #2 to see Сергій Кравченко, but they did not turn up",
+        "place": "занятие клуба #2",
+        "present": false,
+        "seq": 3079,
+        "warm": false
+      },
+      {
+        "at": "2019-05-21",
+        "by": 5,
+        "closeness": [
+          0.36871907114982605,
+          0.37054911255836487
+        ],
+        "contact": {
+          "dates": 3,
+          "first": 8,
+          "last": 133,
+          "pause_until": 0
+        },
+        "gate": "both_ready",
+        "kind": "date",
+        "note": "Сергій Кравченко said yes: they are together now",
+        "other_interest": "Either",
+        "own_interest": "Either",
+        "recipient_barrier": null,
+        "same_district": true,
+        "sender_barrier": null,
+        "seq": 3080,
+        "status": "accepted"
+      },
+      {
+        "at": "2019-05-28",
+        "by": 5,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Сергій Кравченко, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 3210,
+        "warm": false
+      },
+      {
+        "at": "2019-06-01",
+        "kind": "split",
+        "seq": 3384
+      },
+      {
+        "at": "2019-06-19",
+        "by": 15,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Олександр Руденко, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 3720,
+        "warm": false
+      },
+      {
+        "at": "2019-06-19",
+        "by": 15,
+        "kind": "shared",
+        "minutes": 120,
+        "note": "met Олександр Руденко at занятие клуба #2: it was awkward",
+        "place": "занятие клуба #2",
+        "present": true,
+        "seq": 3721,
+        "warm": false
+      }
+    ],
+    "pair": [
+      5,
+      15
+    ]
+  },
+  "D.friends_after_refusal": {
+    "seed": 763001,
+    "journal": "06a6231179ced2a0",
+    "events": [
+      {
+        "at": "2019-01-10",
+        "by": 6,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Samantha Walker, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 279,
+        "warm": false
+      },
+      {
+        "at": "2019-01-16",
+        "by": 3,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Nicole Walker at a cafe: it was awkward",
+        "place": "a cafe",
+        "present": true,
+        "seq": 378,
+        "warm": false
+      },
+      {
+        "at": "2019-01-31",
+        "by": 6,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Samantha Walker at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 701,
+        "warm": true
+      },
+      {
+        "at": "2019-03-07",
+        "by": 6,
+        "closeness": [
+          0.31675565242767334,
+          0.34043577313423157
+        ],
+        "contact": {
+          "dates": 2,
+          "first": 30,
+          "last": 50,
+          "pause_until": 0
+        },
+        "gate": "both_ready",
+        "kind": "date",
+        "note": "Samantha Walker politely declined",
+        "other_interest": "Women",
+        "own_interest": "Either",
+        "recipient_barrier": null,
+        "same_district": true,
+        "sender_barrier": null,
+        "seq": 1548,
+        "status": "declined"
+      },
+      {
+        "at": "2019-05-02",
+        "by": 6,
+        "closeness": [
+          0.38675564527511597,
+          0.46043580770492554
+        ],
+        "contact": {
+          "dates": 3,
+          "first": 30,
+          "last": 99,
+          "pause_until": 95
+        },
+        "gate": "both_ready",
+        "kind": "date",
+        "note": "Samantha Walker politely declined",
+        "other_interest": "Women",
+        "own_interest": "Either",
+        "recipient_barrier": null,
+        "same_district": true,
+        "sender_barrier": null,
+        "seq": 2726,
+        "status": "declined"
+      },
+      {
+        "at": "2019-06-06",
+        "by": 6,
+        "kind": "shared",
+        "minutes": 120,
+        "note": "met Samantha Walker at занятие клуба #3: it went well",
+        "place": "занятие клуба #3",
+        "present": true,
+        "seq": 3477,
+        "warm": true
+      },
+      {
+        "at": "2019-06-12",
+        "by": 3,
+        "closeness": [
+          0.6359195113182068,
+          0.4154374599456787
+        ],
+        "contact": {
+          "dates": 4,
+          "first": 30,
+          "last": 156,
+          "pause_until": 151
+        },
+        "gate": "both_ready",
+        "kind": "date",
+        "note": "Nicole Walker said yes: they are together now",
+        "other_interest": "Either",
+        "own_interest": "Women",
+        "recipient_barrier": null,
+        "same_district": true,
+        "sender_barrier": null,
+        "seq": 3557,
+        "status": "accepted"
+      }
+    ],
+    "pair": [
+      3,
+      6
+    ]
+  },
+  "X.asymmetric_friendship": {
+    "seed": 763001,
+    "journal": "160a273b2464ca39",
+    "events": [
+      {
+        "at": "2019-01-04",
+        "by": 14,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Марія Зінченко at шахматный разбор: it went well",
+        "place": "шахматный разбор",
+        "present": true,
+        "seq": 146,
+        "warm": true
+      },
+      {
+        "at": "2019-01-11",
+        "by": 23,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to шахматный разбор to see Дарія Ковальчук, but they did not turn up",
+        "place": "шахматный разбор",
+        "present": false,
+        "seq": 297,
+        "warm": false
+      },
+      {
+        "at": "2019-02-01",
+        "by": 14,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to шахматный разбор to see Марія Зінченко, but they did not turn up",
+        "place": "шахматный разбор",
+        "present": false,
+        "seq": 824,
+        "warm": false
+      },
+      {
+        "at": "2019-03-01",
+        "by": 23,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Дарія Ковальчук at шахматный разбор: it went well",
+        "place": "шахматный разбор",
+        "present": true,
+        "seq": 1385,
+        "warm": true
+      },
+      {
+        "at": "2019-03-22",
+        "by": 14,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Марія Зінченко at шахматный разбор: it went well",
+        "place": "шахматный разбор",
+        "present": true,
+        "seq": 1801,
+        "warm": true
+      },
+      {
+        "at": "2019-04-12",
+        "by": 14,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to шахматный разбор to see Марія Зінченко, but they did not turn up",
+        "place": "шахматный разбор",
+        "present": false,
+        "seq": 2288,
+        "warm": false
+      },
+      {
+        "at": "2019-05-24",
+        "by": 14,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to шахматный разбор to see Марія Зінченко, but they did not turn up",
+        "place": "шахматный разбор",
+        "present": false,
+        "seq": 3167,
+        "warm": false
+      }
+    ],
+    "pair": [
+      14,
+      23
+    ]
+  },
+  "Z.repeated_activity": {
+    "seed": 763001,
+    "journal": "e9e0eead75aa46e4",
+    "events": [
+      {
+        "at": "2019-01-04",
+        "by": 14,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Марія Зінченко at шахматный разбор: it went well",
+        "place": "шахматный разбор",
+        "present": true,
+        "seq": 146,
+        "warm": true
+      },
+      {
+        "at": "2019-01-11",
+        "by": 23,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to шахматный разбор to see Дарія Ковальчук, but they did not turn up",
+        "place": "шахматный разбор",
+        "present": false,
+        "seq": 297,
+        "warm": false
+      },
+      {
+        "at": "2019-02-01",
+        "by": 14,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to шахматный разбор to see Марія Зінченко, but they did not turn up",
+        "place": "шахматный разбор",
+        "present": false,
+        "seq": 824,
+        "warm": false
+      },
+      {
+        "at": "2019-03-01",
+        "by": 23,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Дарія Ковальчук at шахматный разбор: it went well",
+        "place": "шахматный разбор",
+        "present": true,
+        "seq": 1383,
+        "warm": true
+      },
+      {
+        "at": "2019-03-15",
+        "by": 14,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Марія Зінченко at шахматный разбор: it was awkward",
+        "place": "шахматный разбор",
+        "present": true,
+        "seq": 1680,
+        "warm": false
+      },
+      {
+        "at": "2019-05-24",
+        "by": 14,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to шахматный разбор to see Марія Зінченко, but they did not turn up",
+        "place": "шахматный разбор",
+        "present": false,
+        "seq": 3175,
+        "warm": false
+      }
+    ],
+    "pair": [
+      14,
+      23
+    ]
+  }
+}
