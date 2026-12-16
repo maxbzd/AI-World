@@ -87,3 +87,23 @@ python3 "$LAB/recheck107.py" "$run/pinned" "$(git rev-parse HEAD)"
   python3 "$checkout/$LAB/recheck107_http.py" "$run/pinned" 102701 102702 102703
 )
 ```
+
+## Первый результат и чистый повтор интерфейса
+
+Проверяемый код: [1fc1d5c](https://github.com/maxbzd/AI-World/commit/1fc1d5cbe47462cc3f61cc713edf89c038fefce5).
+[Целевые Rust](disclosure-evidence/rust-first.txt): 13/13, 0 пропусков.
+В шести новых мирах Chromium 156 (390, 768 и 1440) сохранилась одна
+публикация при выдаче и отзыве согласия и после нового запуска:
+[102551–553](disclosure-evidence/disclosure-pilot.jsonl),
+[102751–753](disclosure-evidence/disclosure-clean-client.jsonl). Вторую серию
+запускали из отдельной чистой копии с бинарником того же дерева.
+[Реальный экран 390 px](disclosure-evidence/390-redacted.jpg) после отзыва:
+текст и ссылка остаются, номера и контактов нет. Дневник показывает две
+разрешённые записи и не включает третью страницу:
+[пилот](disclosure-evidence/diary-pilot.jsonl),
+[повтор](disclosure-evidence/diary-clean-client.jsonl).
+
+[Сверка](disclosure-evidence/replay-check-first.jsonl) 24 копий из прежней
+независимой серии 102101–106: журналы, digest, размеры SQLite и состав
+команд совпали с исходной серией. Время и RSS исключены из сравнения.
+Это не проверка производительности.
