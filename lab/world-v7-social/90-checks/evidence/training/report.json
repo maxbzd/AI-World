@@ -1,0 +1,369 @@
+{
+  "block": 90001,
+  "status": "FAIL_CROSS_WORLD",
+  "controls": {
+    "synthetic_only": true,
+    "fixture": {
+      "services": [
+        "x",
+        "threads",
+        "instagram",
+        "tiktok",
+        "youtube",
+        "telegram",
+        "discord"
+      ],
+      "links": 7,
+      "unique_known": 5,
+      "spent_minutes": {
+        "2": 5,
+        "3": 5,
+        "4": 3,
+        "5": 1,
+        "6": 1,
+        "1": 60
+      },
+      "payments_minor": [
+        175
+      ],
+      "revision": 62
+    },
+    "rejected": [
+      "post owner",
+      "double like",
+      "unknown comment",
+      "target ID",
+      "world mismatch",
+      "private share counted",
+      "double payout",
+      "leaked body",
+      "restricted post",
+      "duplicate handle",
+      "wrong refusal",
+      "duplicate publication",
+      "forced adoption",
+      "negative visibility",
+      "omitted payment",
+      "non-integer cost",
+      "stale access",
+      "replayed payment",
+      "time budget",
+      "overlap across accounts",
+      "implicit second follow",
+      "audience mismatch",
+      "closed product",
+      "restore mismatch",
+      "catalog mismatch: x",
+      "identical products",
+      "identical mechanics",
+      "Twitter alias",
+      "X quote",
+      "Threads replies/audience",
+      "Instagram expiry/access",
+      "TikTok feedback",
+      "YouTube archive/channel",
+      "Telegram role",
+      "Discord room"
+    ],
+    "n": 35
+  },
+  "isolated_exports": [
+    {
+      "sha256": "f8f87964a55ffc575a548eb4f3505a9f528b769d21c61d0bf879e51324d77856",
+      "native": "81",
+      "world": "synthetic-81",
+      "names": 7,
+      "follow_event": 20,
+      "before": {
+        "links": 7,
+        "organization_links": 0,
+        "unique_known": 5,
+        "unique_total": null
+      },
+      "after": {
+        "links": 6,
+        "organization_links": 0,
+        "unique_known": 4,
+        "unique_total": null
+      },
+      "ignored": "fixture_83_89"
+    },
+    {
+      "sha256": "fe4c1b83452f0393805e772890249e824b03dd2c2410b587ee672367926f0eb5",
+      "native": "84",
+      "names": 7,
+      "different_formats_and_costs": 7,
+      "events": 25
+    }
+  ],
+  "trace": {
+    "status": "NO_V7_OBSERVATION"
+  },
+  "binary_sha256": "6e6c6b6677417c60b03110acc5dea9c6effd8a6dcd0671b8095cec30428e7a25",
+  "baseline": {
+    "chromium": "156.0.8078.129",
+    "OFF": {
+      "seed": 90001,
+      "journal_sha256": "47debd370295a418773d32f9f75d8fdc9d130be094184c1a6892ae152a6f4c94",
+      "digest": "649e6eaa773f808b",
+      "head": 1956,
+      "posts": 52,
+      "author_minutes": 1069,
+      "group_posts": 0,
+      "snapshot_posts": 52,
+      "snapshot_proven_origins": 0,
+      "follows": 10,
+      "estimated_extra_followers": 7,
+      "post_follows": 0,
+      "posts_with_follows": 0,
+      "follow_minutes": 0,
+      "inferred_read_gap_minutes": 0,
+      "client_history": {
+        "requests": 3,
+        "total": 1958,
+        "unique": 1956
+      },
+      "history_queries": [
+        "after=0&limit=1",
+        "after=0&limit=3000",
+        "after=0&limit=1"
+      ],
+      "visible_service_controls": [],
+      "search_scope": "Автор, текст или тема",
+      "twitter_post_hits_visible": 0,
+      "mode": "OFF",
+      "chain": {
+        "post": 52,
+        "text": "Где вкусно поесть в моём районе? london, подскажите свои любимые места.",
+        "seq": 1709,
+        "t": 44153,
+        "author": 11,
+        "name": "Victoria Lewis",
+        "readers": [],
+        "followers": 0,
+        "estimated_likes": 0,
+        "estimated_comments": 0
+      },
+      "create_client_requests": [
+        [
+          "POST",
+          "/app/api/worlds"
+        ],
+        [
+          "POST",
+          "/app/api/studio/WORLD/prepare"
+        ],
+        [
+          "POST",
+          "/app/api/studio/WORLD/start"
+        ],
+        [
+          "POST",
+          "/api/run"
+        ]
+      ],
+      "version": "0.2.0",
+      "reopened_under_C": {
+        "digest": "649e6eaa773f808b",
+        "head": 1956,
+        "journal_sha256": "47debd370295a418773d32f9f75d8fdc9d130be094184c1a6892ae152a6f4c94"
+      }
+    },
+    "C": {
+      "seed": 90001,
+      "journal_sha256": "2cf73f23c480c9b15ab6817d6f809594daeb8750fed27be5545e7422e0af03d2",
+      "digest": "a8986cb1665e7a04",
+      "head": 1977,
+      "posts": 63,
+      "author_minutes": 1292,
+      "group_posts": 0,
+      "snapshot_posts": 60,
+      "snapshot_proven_origins": 0,
+      "follows": 48,
+      "estimated_extra_followers": 17,
+      "post_follows": 41,
+      "posts_with_follows": 26,
+      "follow_minutes": 82,
+      "inferred_read_gap_minutes": 82,
+      "client_history": {
+        "requests": 3,
+        "total": 1979,
+        "unique": 1977
+      },
+      "history_queries": [
+        "after=0&limit=1",
+        "after=0&limit=3000",
+        "after=0&limit=1"
+      ],
+      "damaged_copies": {
+        "origin owner": "origin owner",
+        "unknown origin": "unknown origin",
+        "slot budget": "slot budget",
+        "wire action": "wire action",
+        "partial history": "partial history",
+        "audience": "audience 1"
+      },
+      "visible_service_controls": [],
+      "search_scope": "Автор, текст или тема",
+      "twitter_post_hits_visible": 0,
+      "mode": "C",
+      "chain": {
+        "post": 60,
+        "text": "У кого получается не думать о работе после конца рабочего дня? Поделитесь секретом.",
+        "seq": 1633,
+        "t": 41251,
+        "author": 25,
+        "name": "Ірина Поліщук",
+        "readers": [
+          {
+            "reader": 34,
+            "seq": 1648,
+            "t": 41636,
+            "gap": 2,
+            "minutes": 2
+          },
+          {
+            "reader": 18,
+            "seq": 1691,
+            "t": 42768,
+            "gap": 2,
+            "minutes": 2
+          }
+        ],
+        "followers": 2,
+        "estimated_likes": 1,
+        "estimated_comments": 0
+      },
+      "create_client_requests": [
+        [
+          "POST",
+          "/app/api/worlds"
+        ],
+        [
+          "POST",
+          "/app/api/studio/WORLD/prepare"
+        ],
+        [
+          "POST",
+          "/app/api/studio/WORLD/start"
+        ],
+        [
+          "POST",
+          "/api/run"
+        ]
+      ],
+      "version": "0.2.0",
+      "reopened_under_C": {
+        "digest": "a8986cb1665e7a04",
+        "head": 1977,
+        "journal_sha256": "2cf73f23c480c9b15ab6817d6f809594daeb8750fed27be5545e7422e0af03d2"
+      }
+    },
+    "switch": {
+      "other": 90002,
+      "other_posts": 37,
+      "other_log": "46aa030ae121e045c93f4b43d355cd7ed858f07021405d4e3e43ef94e92c02e7",
+      "before_reload_cards": 40,
+      "absent_ids": [
+        63,
+        62,
+        61,
+        60,
+        59,
+        58,
+        57,
+        56,
+        55,
+        54,
+        53,
+        52,
+        51,
+        50,
+        49,
+        48,
+        47,
+        46,
+        45,
+        44,
+        43,
+        42,
+        41,
+        40,
+        39,
+        38
+      ],
+      "mismatched_ids": [],
+      "expected_first": 37,
+      "displayed_first": 63,
+      "sample_from_previous": {
+        "id": 63,
+        "old_seq": 1740,
+        "author": 33,
+        "name": "Emily Thompson",
+        "text": "Расписание на выходные почти готово. Осталось уговорить себя его соблюдать.",
+        "opened_name": "Тарас Ковальчук",
+        "second_world_resident": "Тарас Ковальчук"
+      },
+      "matching_old_posts": 26,
+      "estimated_count_mismatch": [
+        {
+          "post": 31,
+          "actual": [
+            2,
+            0
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        {
+          "post": 28,
+          "actual": [
+            2,
+            0
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        {
+          "post": 24,
+          "actual": [
+            5,
+            1
+          ],
+          "expected": [
+            1,
+            0
+          ]
+        }
+      ],
+      "refresh_consistent": false,
+      "full_reload_consistent": true
+    },
+    "replay": {
+      "recovered_after_interruption": true,
+      "changed_seq": 1648,
+      "http": 400,
+      "message": "Ошибка подписки в записи №1648: Не подтверждён источник подписки"
+    }
+  },
+  "frames": {
+    "C/dossier.jpg": "eb1a7c71f2df397717a135ed6f2188f1416503ad8b3baa1e4326dce048e8bbfb",
+    "C/opened.jpg": "538c44e3fe18fd4dad0a3b5a9a05c7a120e196fb1a8dcd10ef5829fb720597a4",
+    "C/reloaded.jpg": "f8e3c30c6c1da8e715e8cf0490e3be85508f9e5396afb21b91fe88d7792c567f",
+    "C/source.jpg": "b5b6e1000f85a3283c02f9b18e19ca2df599b89b5df915690a1c1dda476f2149",
+    "C/story.jpg": "9e6ca86d5c24450a17e26ebeccac9ffa59412cafd79d03257017159bc803da04",
+    "C/switched.jpg": "7f3ff3c39e6166a1bcd95e6bb96d6ff47a448edc1abaeefe315f4bd848440efb",
+    "OFF/dossier.jpg": "787367b912a62fcac8a6918509d393912422709526a2f14690f5f00653a9c6fe",
+    "OFF/off.jpg": "251d957a3fd8faaccee04cec096a348306da389f8ae7022a50755389cc500d48"
+  },
+  "missing_live_checks": [
+    "separate services, Twitter alias, account audiences and service behavior",
+    "public vs private reactions, cross-platform quotes, revocation and payments",
+    "founder launch, voluntary adoption and closure of resident apps",
+    "complete time ledger and actual V7 profile timings"
+  ]
+}
