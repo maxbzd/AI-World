@@ -33,7 +33,16 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
-        public_effects(&mut payload);
+        // The journal must retain the original command for replay, but HTTP
+        // and WebSocket readers only need its position to advance their cursor.
+        // Fail closed even when the indexed kind disagrees with the payload.
+        let (kind, subject) = if kind == "registry" || payload.get("type").and_then(Value::as_str) == Some("registry") {
+            payload = json!({"type": "registry"});
+            ("registry".to_owned(), None)
+        } else {
+            public_effects(&mut payload);
+            (kind, subject)
+        };
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
     }
@@ -78,3 +87,7 @@ mod tests {
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
 }
+
+#[cfg(test)]
+#[path = "../../lab/internet-2027/92-registry/feed.rs"]
+mod registry92;
