@@ -1101,6 +1101,9 @@ impl Sim {
     /// A resident does something now, as if they had decided it: judged by the same rules, recorded as an action.
     /// Used by tests and by tools that act for a person.
     pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
+        if t < self.world.now && self.world.attention.last_slot(id, self.world.now).is_some() {
+            bail!("Нельзя задним числом переписать занятость жителя");
+        }
         self.world.price_level = self.pack.inflation_at(t);
         let view = self.full_view(id, t);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
