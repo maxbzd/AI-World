@@ -1,0 +1,248 @@
+{
+  "code_sha": "02a6cd314489acc163bcc113781d1c7a9afb9838",
+  "passed": 191,
+  "skipped": 2,
+  "filtered_out": 42,
+  "suites": {
+    "transit": {
+      "passed": [
+        "actual_tickets_both_ways_relocation_and_unrelated_route",
+        "bad_and_nested_rules_cannot_partially_write",
+        "exact_minute_no_compounding_limits_and_end_in_empty_interval",
+        "failed_index_write_rolls_back_cancel_and_preserves_ticket",
+        "forged_end_cannot_truncate_a_rule",
+        "never_silently_downgrade_a_damaged_fork",
+        "quote_only_does_not_reroll_unrelated_offline_decisions",
+        "scheduled_expiry_and_clock_share_the_same_commit",
+        "stale_second_writer_cannot_cancel_twice_or_advance_old_prices"
+      ]
+    },
+    "transit-series": {
+      "passed": [
+        "series::held_out",
+        "series::pilot",
+        "series::replication"
+      ]
+    },
+    "core-lib": {
+      "passed": [
+        "agenda::tests::recall_looks_beyond_the_first_page_and_excludes_future_mail",
+        "assets::tests::builtin_parses_and_names_are_unique",
+        "assets::tests::cars_lose_value_with_age_wear_and_kilometres",
+        "beliefs::tests::evidence_changes_direction_and_saturates",
+        "business::pilot::tests::development_pairs",
+        "business::pilot::tests::explicit_checkout_and_last_seat",
+        "business::pilot::tests::held_out_pairs",
+        "business::pilot::tests::high_tax_cannot_turn_a_receipt_into_an_extra_charge",
+        "business::pilot::tests::large_market_keeps_only_the_cheapest_twenty_four",
+        "business::pilot::tests::negative_control_one_extra_kopiyka_fails_reconciliation",
+        "business::pilot::tests::no_firms_no_category_no_automatic_customers",
+        "business::pilot::tests::old_and_new_log_replay_and_export_for_browser",
+        "business::pilot::tests::ordinary_checkout_at_the_host_is_not_a_second_checkout",
+        "business::pilot::tests::ownership_travel_closure_and_cancellation",
+        "business::pilot::tests::refusal_does_not_pay_or_reserve_and_is_final",
+        "business::pilot::tests::rights_supply_and_budget_are_rechecked_not_trusted",
+        "business::pilot::tests::saved_replay_rejects_a_second_receipt_and_a_one_cent_change",
+        "business::pilot::tests::two_similar_products_and_outside_do_not_also_sell_the_pilot",
+        "business::pilot::tests::write_failure_cannot_spend_or_reserve",
+        "business::tests::dividends_follow_ownership_and_need_a_cushion",
+        "business::tests::mature_good_idea_earns_more_than_a_new_bad_one",
+        "business::tests::staff_raise_capacity_and_get_paid",
+        "business::tests::three_months_without_money_closes_a_business",
+        "calendar::tests::birthday_and_easter",
+        "calendar::tests::christmas_week_is_announced",
+        "casting::real_replies::recorded_bad_replies_are_all_repaired",
+        "casting::tests::lenient_reading_accepts_lists_as_text_and_rejects_hollow_replies",
+        "casting::tests::rule_based_portraits_are_complete_and_in_the_brief",
+        "casting::tests::the_stray_brace_slip_of_fast_models_is_repaired",
+        "city_catalog::tests::localized_prices_use_one_conversion_and_keep_unobserved_categories",
+        "identity::tests::a_distant_society_target_is_not_a_six_month_ban_but_the_last_week_takes_precedence",
+        "identity::tests::actual_refusals_change_method_then_pause_without_permanent_lock",
+        "identity::tests::an_unavailable_or_short_slot_is_never_extended",
+        "identity::tests::changing_biography_alone_reaches_real_journal_and_skill",
+        "identity::tests::future_or_foreign_evidence_cannot_change_the_slot",
+        "identity::tests::no_turn_theft_even_when_the_person_has_a_goal",
+        "identity::tests::one_factor_pairs_are_causal_but_name_and_neutral_details_are_not",
+        "identity::tests::ordinary_priority_loss_no_study_model_override_or_overbooking",
+        "identity::tests::promise_precedes_aspiration_until_review",
+        "identity::tests::reopen_preserves_goal_trace_and_next_choices",
+        "identity::tests::use_only_relevant_first_person_cues_never_authority_or_secrets",
+        "initiative_runtime::tests::city_and_year_are_hard_gates",
+        "initiative_runtime::tests::frozen_rates_follow_export_order_and_logical_constraint",
+        "initiatives::ideas::tests::every_approach_has_a_skill_and_a_specific_measure",
+        "initiatives::ideas::tests::planning_memory_is_private_bounded_and_time_filtered",
+        "initiatives::ideas::tests::profession_and_budget_change_relevance_without_locking_a_role",
+        "initiatives::ideas::tests::transfer_requires_experience_and_reuses_an_actual_principle",
+        "initiatives::ideas::workshop::tests::a_budget_needs_a_time_window_not_a_single_customer_order",
+        "initiatives::ideas::workshop::tests::attribution_requires_real_access_exact_method_and_no_future_knowledge",
+        "initiatives::ideas::workshop::tests::every_method_fits_every_track_with_unabridged_safeguards",
+        "initiatives::ideas::workshop::tests::exhausted_bad_or_unaffordable_inputs_abstain_without_truncation",
+        "initiatives::ideas::workshop::tests::one_hundred_seven_city_cases_at_boundary_including_unpopulated_city",
+        "initiatives::ideas::workshop::tests::personal_skill_changes_choices_but_generic_skill_is_not_a_profession",
+        "initiatives::ideas::workshop::tests::retry_changes_mechanism_and_probe_but_never_drafts_a_success",
+        "initiatives::ideas::workshop::tests::voluntary_stop_without_known_failure_is_not_a_failed_pilot",
+        "judge::narration_tests::narrated_savings_need_a_real_transaction",
+        "lab::tests::embedded_weights_agree_with_training_runtime",
+        "legal::tests::a_move_plan_shows_the_next_step_until_the_move_is_possible",
+        "legal::tests::a_permit_or_visa_beats_the_default_rule",
+        "legal::tests::a_route_names_what_is_missing",
+        "legal::tests::a_ukrainian_in_2019_needs_no_visa_for_poland_but_one_for_the_uk",
+        "legal::tests::destinations_summarise_the_law_for_this_passport",
+        "legal::tests::missing_entry_rule_does_not_loop_forever",
+        "legal::tests::research_notes_state_the_rules",
+        "legal::tests::rules_change_with_the_date",
+        "legal::tests::stronger_applicants_succeed_more_often",
+        "llm::size_tests::daily_requests_are_shared_until_utc_rollover",
+        "llm::size_tests::the_system_prompt_stays_small",
+        "llm::tests::accepts_activity_name_used_as_kind",
+        "llm::tests::contact_limits_follow_the_actual_neighbours",
+        "llm::tests::parses_a_clean_reply",
+        "llm::tests::parses_social_and_business_actions",
+        "llm::tests::plans_and_current_city_reach_the_model",
+        "llm::tests::rejects_empty_and_non_json",
+        "llm::tests::short_reply_preserves_the_actual_question_and_personal_memory",
+        "llm::tests::survives_fences_prose_and_junk_actions",
+        "market::tests::cheaper_better_closer_sellers_win_more_but_never_everything",
+        "market::tests::closed_businesses_sell_nothing",
+        "market::tests::no_sellers_means_the_outside_world",
+        "mock::decision_tests::city_post_matches_the_resident",
+        "mock::decision_tests::money_question_is_not_automatic_consent",
+        "pricing::tests::inflation_interpolates_and_holds",
+        "pricing::tests::quotes_stay_in_band_and_proposals_are_guarded",
+        "rng::tests::distributions_are_sane",
+        "rng::tests::same_keys_same_stream",
+        "social::tests::a_blogosphere_is_mostly_small_with_a_rare_giant",
+        "social::tests::craft_helps",
+        "social::tests::engagement_is_deterministic",
+        "social::tests::sponsorship_needs_audience_and_activity",
+        "society::evenings::tests::consent_and_refusal_are_not_payment",
+        "society::evenings::tests::delivery_is_work_not_money_and_review_is_private",
+        "society::evenings::tests::delivery_paid_once_enables_real_next_month_sessions_even_for_dissenters",
+        "society::evenings::tests::exactly_three_valid_evenings_cross_calendar_boundary",
+        "society::evenings::tests::independent_requests_quorum_tie_timeout_and_repeat_vote",
+        "society::evenings::tests::leave_before_or_after_approval_cannot_supply_a_vote_or_nominate_the_worker",
+        "society::evenings::tests::legacy_motion_is_not_a_mandate_even_with_identical_text",
+        "society::evenings::tests::no_duplicate_invitation_while_hired_and_rejection_remains_in_history",
+        "society::evenings::tests::offline_policy_uses_trusted_link_not_a_spoofed_brief",
+        "society::evenings::tests::worker_disappears_or_club_dissolves_after_acceptance",
+        "time::tests::epoch_and_roundtrip",
+        "time::tests::monthly_and_periodic",
+        "time::tests::weekdays"
+      ],
+      "ignored": [
+        "business::tests::print_economics",
+        "identity::trials::paired_worlds"
+      ]
+    },
+    "engine": {
+      "passed": [
+        "a_world_refuses_to_run_on_changed_data",
+        "agenda_survives_reopen_and_wakes_once_per_deadline",
+        "fork_continues_identically_unless_reseeded",
+        "leaving_the_city_keeps_the_flat_and_returning_moves_in",
+        "replay_miss_fails_cleanly_and_leaves_the_world_untouched",
+        "same_district_name_does_not_allow_a_conversation_across_cities",
+        "stop_and_resume_equals_one_long_run"
+      ],
+      "filtered_out": 42
+    },
+    "personal": {
+      "passed": [
+        "a_hundred_books_cannot_replace_feedback",
+        "adults_must_be_available_together",
+        "calendar_is_shared_and_resumes_after_reopen",
+        "model_and_player_choices_have_the_same_rules",
+        "study_advice_is_private_to_one_resident_and_survives_replay",
+        "study_formats_resume_independently_and_cannot_stack",
+        "study_model_can_only_switch_to_a_shorter_or_equal_affordable_lesson",
+        "turn_runs_once_survives_reload_and_releases_control"
+      ]
+    },
+    "scale_replay": {
+      "passed": [
+        "corrupt_tail_never_returns_a_partial_world_or_rewrites_the_log",
+        "early_pack_rejection_releases_the_read_cursor",
+        "empty_store_and_non_monotone_times_preserve_sequence_order",
+        "reopening_and_continuing_matches_never_closed_including_all_actions"
+      ]
+    },
+    "studio_next": {
+      "passed": [
+        "added_adult_keeps_free_title_profile_and_saves_without_replacing_others",
+        "original_and_preview_worlds_replay_with_their_own_professions",
+        "schedule_controls_work_time_and_preserves_legacy_saves"
+      ]
+    },
+    "desktop": {
+      "passed": [
+        "compare::fork_lab::tests::damaged_aa_and_inconsistent_prefix_are_detected",
+        "compare::fork_lab::tests::disk_full_rolls_back_without_touching_source",
+        "compare::fork_lab::tests::empty_history_and_scratch_cleanup_are_isolated",
+        "compare::fork_lab::tests::forks_pin_the_effective_personality_but_never_copy_arbitrary_metadata",
+        "compare::fork_lab::tests::interrupted_replay_and_changed_evidence",
+        "compare::fork_lab::tests::shared_names_post_fork_numbers_and_death_are_not_paired",
+        "dictation::tests::fail_closed_on_redirect_quota_delay_key_echo_empty_and_malformed_data",
+        "dictation::tests::invalid_capture_never_needs_an_endpoint",
+        "dictation::tests::loopback_uses_one_recording_and_preserves_mixed_speech",
+        "dictation::tests::speech_key_stays_in_session_and_never_in_the_mind_pool",
+        "sandbase::tests::brief_is_explicit_bounded_and_not_a_chat_or_image_request",
+        "sandbase::tests::catalog_failure_never_sends_the_prompt_or_follows_redirects",
+        "sandbase::tests::check_is_metadata_only_and_missing_consent_or_key_never_connects",
+        "sandbase::tests::errors_do_not_echo_the_credential_retry_or_switch_to_paid",
+        "sandbase::tests::local_spacing_and_daily_reset",
+        "sandbase::tests::one_verified_generation_no_implicit_context",
+        "sandbase::tests::reject_changed_prices_unknown_formulas_aliases_and_disabled_models",
+        "sandbase::tests::reject_mismatched_or_unusable_output_without_echo",
+        "sandbase::tests::sandbase_is_session_only_and_never_a_resident_or_fallback",
+        "sandbase::tests::timed_out_attempt_is_not_repeated",
+        "session_import::tests::credits_only_enable_the_direct_mistral_model",
+        "session_import::tests::only_private_preview_in_session_mode",
+        "session_import::tests::strict_batch",
+        "settings::tests::fifty_slots_are_routable_and_isolated_by_service",
+        "settings::tests::import_fills_gaps_and_ignores_duplicates_without_echoing_keys",
+        "settings::tests::keys_are_masked_and_validated",
+        "settings::tests::kitani_free_models_share_an_account_budget",
+        "settings::tests::models_mode_without_a_key_refuses_to_start",
+        "settings::tests::several_keys_make_several_minds_and_paid_models_stay_off",
+        "settings::tests::slots_are_named_and_split_back",
+        "studio_model::fill::tests::fills_only_the_absent_leaf_never_copies_sample",
+        "studio_model::fill::tests::never_repair_refusals_illegal_or_tiny_responses",
+        "update::tests::versions_compare_by_number",
+        "worlds::cast_tests::simultaneous_new_worlds_get_separate_folders_and_codes"
+      ]
+    },
+    "server-lib": {
+      "passed": [
+        "adapter::scene_tests::scene_is_a_projection_of_current_shared_plans_only",
+        "events_db::tests::replay_only_research_values_are_absent_from_public_events",
+        "overview::tests::bounded_latest_first_with_stable_ties",
+        "overview::tests::only_published_and_already_visible"
+      ]
+    },
+    "server-api": {
+      "passed": [
+        "adding_a_real_person_over_http",
+        "concurrent_run_gets_409",
+        "events_paging_and_validation",
+        "news_and_exchange_endpoints",
+        "rankings_dossier_and_god_endpoints",
+        "residents_can_have_photos",
+        "run_endpoint_and_errors",
+        "static_files_and_cors",
+        "websocket_flow",
+        "world_snapshot_shape"
+      ]
+    },
+    "world47": {
+      "passed": [
+        "tests::birthday_gate_move_and_energy_limit",
+        "tests::boundaries_and_stop",
+        "tests::overlapping_rates_do_not_compound_or_leak",
+        "tests::real_judge_changes_ticket_charge_and_time",
+        "tests::rent_changes_renters_bill_not_food_or_owners_cost",
+        "tests::same_contract_due_date_and_one_payroll_per_month",
+        "tests::segmented_control_matches_vanilla_single_run"
+      ]
+    }
+  }
+}
