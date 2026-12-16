@@ -1,6 +1,7 @@
 """Like-for-like on unchanged #59 and a candidate. Use an empty output directory."""
 import argparse
 import hashlib
+import time
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageStat
@@ -11,6 +12,8 @@ from render import rendered
 
 
 def capture(browser, base, city, out):
+    start = time.monotonic()
+    print(city, 'starting', flush=True)
     page = browser.new_page(viewport={'width': 1150, 'height': 750},
                             device_scale_factor=1, reduced_motion='reduce')
     page.set_default_timeout(120000)
@@ -28,6 +31,7 @@ def capture(browser, base, city, out):
     block = frame.locator('#city').bounding_box()
     image = out / f'{city}.png'
     # Real compositor output; no edits or CSS changes. Capture before camera input.
+    print(city, 'waiting for first image', round(time.monotonic() - start, 2), flush=True)
     page.screenshot(path=image, clip=block)
     with Image.open(image) as src:
         rgb = src.convert('RGB')
@@ -35,9 +39,10 @@ def capture(browser, base, city, out):
         details['rgb_sha256'] = hashlib.sha256(rgb.tobytes()).hexdigest()
         rgb.save(out / f'{city}.jpg', quality=84)
     assert original == pose(frame)
-    print(city, original, details, flush=True)
+    print(city, 'first image', round(time.monotonic() - start, 2), original, details, flush=True)
     case = dict(gpu=frame.evaluate(GPU), pose=original, details=details, errors=errors)
     case['raf'] = bench(frame, cdp)
+    print(city, 'wheel cadence', case['raf'], flush=True)
     case['confirmed'] = rendered(frame)
     cdp.send('HeapProfiler.collectGarbage')
     case['heap'] = cdp.send('Runtime.getHeapUsage')
