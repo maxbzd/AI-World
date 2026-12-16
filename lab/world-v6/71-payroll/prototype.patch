@@ -2,29 +2,25 @@
 +++ b/core/src/lib.rs
 @@ -36,3 +36,4 @@
  pub mod model;
--pub mod pack;
-+pub mod pack;
+ pub mod pack;
 +mod period;
  pub mod pricing;
 --- a/core/src/world.rs
 +++ b/core/src/world.rs
 @@ -379,3 +379,4 @@
  #[derive(Clone, Debug, Default)]
--pub struct World {
-+pub struct World {
+ pub struct World {
 +    pub(crate) payroll: crate::period::Book,
      /// Derived from Payday and BusinessMonthly, never used to re-price a past event.
 @@ -1578,3 +1579,4 @@
          }
--        // Peaks of wealth and audience, noted wherever money or followers may just have changed.
 +        self.payroll.observe(t, &self.residents);
-+        // Peaks of wealth and audience, noted wherever money or followers may just have changed.
+         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
          let touched: Vec<ResidentId> = match ev {
 --- a/core/src/store.rs
 +++ b/core/src/store.rs
 @@ -108,2 +108,13 @@
--    pub fn append(&self, t: SimTime, ev: &Event) -> Result<i64> {
-+    pub fn append(&self, t: SimTime, ev: &Event) -> Result<i64> {
+     pub fn append(&self, t: SimTime, ev: &Event) -> Result<i64> {
 +        self.append_tagged(t, ev, None)
 +    }
 +
@@ -46,8 +42,7 @@
 +++ b/core/src/business.rs
 @@ -32,3 +32,8 @@
  /// One month of a business: what it sold, what it cost, who got paid.
--pub fn month(pack: &Pack, world: &World, b: &Business, t: SimTime, rng: &mut Rng) -> MonthResult {
-+pub fn month(pack: &Pack, world: &World, b: &Business, t: SimTime, rng: &mut Rng) -> MonthResult {
+ pub fn month(pack: &Pack, world: &World, b: &Business, t: SimTime, rng: &mut Rng) -> MonthResult {
 +    month_with_sheet(pack, world, b, t, rng, None)
 +}
 +
@@ -97,7 +92,6 @@
          let net = self.pack.world.demographics.net_wage_ratio;
 @@ -570,3 +583,10 @@
              let r=&self.world.residents[&id];
--            // Employees of a business are paid by it, in the business's monthly step.
 +            if let Some(sheet) = &sheet {
 +                if let Ok(i) = sheet.lines.binary_search_by_key(&id, |line| line.id) {
 +                    let row = &sheet.lines[i];
@@ -105,7 +99,7 @@
 +                }
 +                continue;
 +            }
-+            // Employees of a business are paid by it, in the business's monthly step.
+             // Employees of a business are paid by it, in the business's monthly step.
              if r.employer.is_some() || crate::vocation::paid(&self.world, id, t) {
 @@ -1133,4 +1153,6 @@
              let mut rng = Rng::keyed(seed, &[0xB125, id as u64, t.0 as u64]);
@@ -118,18 +112,15 @@
                  t,
 @@ -1143,4 +1165,5 @@
                      dividends: res.dividends,
--                    reputation_d: res.reputation_d,
--                },
-+                    reputation_d: res.reputation_d,
-+                },
+                     reputation_d: res.reputation_d,
+                 },
 +                sheet.as_ref().map(|s| s.tag(None)),
              )?;
 --- a/core/src/studio.rs
 +++ b/core/src/studio.rs
 @@ -694,3 +694,6 @@
          self.world.residents.clear();
--        self.world.trades.clear();
-+        self.world.trades.clear();
+         self.world.trades.clear();
 +        // replace_draft discarded provisional births/portraits. Rebase the derived
 +        // sequence index to the real header, preserving any pre-start reseeds.
 +        self.world.payroll = crate::period::Book::header(&self.store)?;

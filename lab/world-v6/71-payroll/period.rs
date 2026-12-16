@@ -66,7 +66,8 @@ const SCALE: i128 = 1_000_000_000;
 
 fn amount(units: i128, price: i128, ratio: i128, duration: i64) -> Result<i64> {
     let denom = i128::from(duration) * SCALE * SCALE;
-    let value = units.checked_mul(price)
+    let value = units
+        .checked_mul(price)
         .and_then(|n| n.checked_mul(ratio))
         .and_then(|n| n.checked_add(denom / 2))
         .context("payroll overflow")?;
@@ -77,7 +78,10 @@ impl Book {
     pub fn header(store: &crate::store::Store) -> Result<Self> {
         let mut book = Self::default();
         store.visit_events(|seq, _, event| {
-            if matches!(event, crate::events::Event::WorldCreated{..}|crate::events::Event::Reseeded{..}) {
+            if matches!(
+                event,
+                crate::events::Event::WorldCreated { .. } | crate::events::Event::Reseeded { .. }
+            ) {
                 book.seq = seq as u64;
             }
             Ok(())
@@ -92,15 +96,22 @@ impl Book {
         for (&id, r) in residents {
             let terms = self.terms.entry(id).or_default();
             if terms.last().is_some_and(|p| {
-                (p.firm, p.rate, p.since, p.alive) == (r.employer, r.wage_minor, r.job_since, r.alive)
-                    && p.title == r.profession && p.city == r.city
+                (p.firm, p.rate, p.since, p.alive)
+                    == (r.employer, r.wage_minor, r.job_since, r.alive)
+                    && p.title == r.profession
+                    && p.city == r.city
             }) {
                 continue;
             }
             terms.push(Term {
-                seq: self.seq, at: at.0, since: r.job_since,
-                firm: r.employer, rate: r.wage_minor, alive: r.alive,
-                title: r.profession.clone(), city: r.city.clone(),
+                seq: self.seq,
+                at: at.0,
+                since: r.job_since,
+                firm: r.employer,
+                rate: r.wage_minor,
+                alive: r.alive,
+                title: r.profession.clone(),
+                city: r.city.clone(),
             });
         }
     }
@@ -110,13 +121,21 @@ impl Book {
         let end = SimTime::from_ymd(y, m, 1);
         let (yy, mm, _) = end.plus_days(-1).ymd();
         let start = SimTime::from_ymd(yy, mm, 1);
-        let mut sheet = Sheet { start: start.0, end: end.0, payer, lines: vec![] };
+        let mut sheet = Sheet {
+            start: start.0,
+            end: end.0,
+            payer,
+            lines: vec![],
+        };
         if start < w.start {
             return Ok(sheet);
         }
         let price = (pack.inflation_at(t) * SCALE as f64).round() as i128;
         let ratio = (pack.world.demographics.net_wage_ratio * SCALE as f64).round() as i128;
-        ensure!(price > 0 && (1..=SCALE).contains(&ratio), "invalid payroll price");
+        ensure!(
+            price > 0 && (1..=SCALE).contains(&ratio),
+            "invalid payroll price"
+        );
         for (&id, terms) in &self.terms {
             if !w.residents[&id].alive {
                 continue; // no estate policy; the independent audit records unresolved shares
@@ -125,7 +144,11 @@ impl Book {
             let mut parts = vec![];
             for (i, p) in terms.iter().enumerate() {
                 let next = terms.get(i + 1).map_or(i64::MAX, |x| x.at);
-                ensure!(next >= p.at && p.rate >= 0, "ambiguous terms #{id}/{}", p.seq);
+                ensure!(
+                    next >= p.at && p.rate >= 0,
+                    "ambiguous terms #{id}/{}",
+                    p.seq
+                );
                 let a = start.0.max(p.at);
                 let b = end.0.min(next);
                 if a >= b || !p.alive || p.firm != payer || p.rate == 0 {
@@ -133,14 +156,23 @@ impl Book {
                 }
                 units += i128::from(p.rate) * i128::from(b - a);
                 parts.push(Part {
-                    seq:p.seq, start:a, end:b, rate:p.rate,
-                    title:p.title.clone(), city:p.city.clone(),
+                    seq: p.seq,
+                    start: a,
+                    end: b,
+                    rate: p.rate,
+                    title: p.title.clone(),
+                    city: p.city.clone(),
                 });
             }
             if !parts.is_empty() {
                 let gross = amount(units, price, SCALE, end.0 - start.0)?;
                 let net = amount(units, price, ratio, end.0 - start.0)?;
-                sheet.lines.push(Line { id, gross, net, parts });
+                sheet.lines.push(Line {
+                    id,
+                    gross,
+                    net,
+                    parts,
+                });
             }
         }
         Ok(sheet)

@@ -112,9 +112,12 @@ def controls(tmp, base, lab):
         controls[variant] = trace
         require([r['net'] for r in trace['extras'] if r['id'] == 19] == [12300]*3,
                 'separate stipend')
+        side = [r for r in trace['extras'] if r['kind']=='work_extra']
+        require(len(side)==2 and side[0]['net']==side[1]['net']>0 and
+                side[0]['seq'] < side[1]['seq'], 'two extra shifts')
         focus = [x for x in book['payments'] if x['id'] in (14,15,16,20,22,23,24)
                  and FEB <= x['at'] < MAR]
-        out[variant] = dict(sha256=signature, totals=book['totals'], focus=focus,
+        out[variant] = dict(sha256=signature, totals=book['totals'], focus=focus, extra=trace['extras'],
                             corrupt=red(db,tmp,base,lab,mode=='B'))
     def pays(mode, rid, month=FEB):
         return [(p['at']-month,p['payer'],r['net']) for p in controls[mode]['posts']

@@ -33,8 +33,12 @@ fn new(db: &Path, seed: u64, n: u32, mode: &str) -> Result<Sim> {
         s.cast_batch(CastBrief::Realistic, Some(100), true, |_, _, _| {})?;
     }
     let rev = format!("{:016x}", s.world.digest());
-    let people = s.world.residents.values()
-        .map(|p| Founder::from_resident(p, s.world.now)).collect();
+    let people = s
+        .world
+        .residents
+        .values()
+        .map(|p| Founder::from_resident(p, s.world.now))
+        .collect();
     s.start_cast(people, &rev)?;
     if mode == "B" {
         ensure!(cfg!(feature = "period71"));
