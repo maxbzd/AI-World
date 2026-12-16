@@ -104,11 +104,12 @@ pub(crate) fn check(w: &World, reader: u32, at: SimTime, actions: &[ResolvedActi
             && reader != src.author
             && w.residents
                 .get(&reader)
-                .is_some_and(|r| r.alive && !r.following.contains(&src.author))
+                .is_some_and(|r| r.alive && !r.real && !r.following.contains(&src.author))
             && w.residents
                 .get(&src.author)
-                .is_some_and(|r| r.alive && r.followers < u32::MAX)
+                .is_some_and(|r| r.alive && !r.real && r.followers < u32::MAX)
             && w.paths.get(&reader).and_then(|p| p.last_week) == Some(src.week)
+            && src.week.0 >= 0
             && src.week < at
             && at.0 - src.week.0 < MIN_PER_DAY
             && owned.is_some_and(|p| p.at <= src.week
@@ -382,3 +383,6 @@ fn spare_minutes(w: &World, r: &Resident, week: SimTime, start: SimTime) -> i64 
         .min(22 * 60 - week.minute_of_day() - used)
         .clamp(0, MAX_MINUTES)
 }
+
+#[cfg(test)]
+mod tests;

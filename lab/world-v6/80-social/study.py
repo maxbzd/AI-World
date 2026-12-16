@@ -84,11 +84,13 @@ def collect(seed, mode, rows, obs):
                 counts[effect['target']] += 1
             elif kind == 'life':
                 rec = effect['record']
+                if rec['change'] == 'week':
+                    stats['work_days'] += sum(label.startswith('Работа') for _, label in rec['days'])
                 if rec['change'] == 'session':
                     entry = rec['entry']
                     activity = entry['activity']
                     if activity == 'work':
-                        stats['work_min'] += entry['minutes']
+                        stats['work_practice_min'] += entry['minutes']
                     elif activity == 'sleep':
                         stats['rest_min'] += entry['minutes']
                     elif activity in {'games', 'walk', 'sport', 'series', 'party', 'book'}:
@@ -162,7 +164,7 @@ def collect(seed, mode, rows, obs):
     for n in [7, 30]:
         metric[f'eligible{n}'] = sum(s['at'] <= END - n * DAY for s in follows.values())
         metric[f'return{n}'] = sum(bool(s[f'return{n}']) for s in follows.values())
-    for k in ['work_min', 'wages_minor', 'rest_min', 'meetings', 'hobby_min']:
+    for k in ['work_days', 'work_practice_min', 'wages_minor', 'rest_min', 'meetings', 'hobby_min']:
         metric[k] = stats[k]
     metric.update(initial=digest(rows[:SAMPLE + 1]), journal=digest(rows), observations=digest(obs))
     return metric, dict(follows=follows, paired=paired, posts=posts, decisions=by_decision,

@@ -1,0 +1,103 @@
+{
+  "seed": 80101,
+  "mode": "C",
+  "before": {
+    "reader": 42,
+    "week": 5332,
+    "start": 5457,
+    "following": [],
+    "recommendation": 6,
+    "alternatives": 6,
+    "opened": true,
+    "read": 6,
+    "minutes": 2,
+    "requested": true
+  },
+  "after": {
+    "reader": 42,
+    "week": 5332,
+    "start": 5457,
+    "following": [],
+    "recommendation": 2,
+    "alternatives": 5,
+    "opened": true,
+    "read": null,
+    "minutes": 0,
+    "requested": false
+  },
+  "source": {
+    "id": 6,
+    "seq": 239,
+    "at": 5114,
+    "author": 8,
+    "likes": 4,
+    "topic": "daily life",
+    "audience_before": 0
+  },
+  "alternative": {
+    "id": 2,
+    "seq": 79,
+    "at": 616,
+    "author": 38,
+    "likes": 1,
+    "topic": "daily life",
+    "audience_before": 0
+  },
+  "main": {
+    "normal": [],
+    "via_post": {
+      "reader": 42,
+      "author": 8,
+      "post": 6,
+      "published": 5114,
+      "week": 5332,
+      "decision": "follow:42:8:6:5114:5332:5459",
+      "at": 5459,
+      "seq": 261,
+      "return7": {
+        "post": 22,
+        "seq": 617,
+        "start": 15577
+      },
+      "return30": null
+    },
+    "later_recommendations": []
+  },
+  "removed": {
+    "normal": [],
+    "via_post": null,
+    "later_recommendations": []
+  },
+  "ignored": {
+    "reader": 30,
+    "week": 660,
+    "start": 940,
+    "following": [],
+    "recommendation": 2,
+    "alternatives": 1,
+    "opened": true,
+    "read": null,
+    "minutes": 0,
+    "requested": false
+  },
+  "ignored_post": {
+    "id": 2,
+    "seq": 79,
+    "at": 616,
+    "author": 38,
+    "likes": 1,
+    "topic": "daily life",
+    "audience_before": 0
+  },
+  "popular_without_follow": {
+    "id": 9,
+    "seq": 383,
+    "at": 8088,
+    "author": 56,
+    "likes": 26,
+    "topic": "food",
+    "audience_before": 1
+  },
+  "journal": "9155a58c23acbb1d91fdc850b7ceca2abd0d744ad80f0d9fadc9a6da10ae4ae9",
+  "counterfactual": "5c8e0cff87d702d839c64db5abe3f60686927b7e8edc7942dec87451582e2483"
+}
