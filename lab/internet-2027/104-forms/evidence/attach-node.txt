@@ -1,0 +1,18 @@
+✔ a redacted contact-only edition does not hide other approved pinned versions (1.970619ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 542.322233
+✔ no payload, unexpected fields, invalid IDs, unknown types and duplicate pointers close (0.409797ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 182.941977

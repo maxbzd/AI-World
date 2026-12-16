@@ -150,7 +150,7 @@ class Case:
             p.evaluate('document.fonts.ready')
             p.screenshot(path=self.shots/f'{self.width}-{name}.jpg',quality=76,full_page=True)
 
-    def editor(self,g,application):
+    def editor(self,g,application,exact_label=False):
         p=self.tab(g)
         p.goto(g.origin+'/#/people?r='+str(self.owner))
         p.get_by_role('link',name='Сайты мира',exact=True).press('Enter')
@@ -158,11 +158,15 @@ class Case:
         button(p,'Править')
         button(p,'Опубликовать');button(p,'Подтвердить')
         p.get_by_text('Форма для выпуска 1',exact=True).wait_for()
-        p.get_by_label('Существующая форма').select_option(str(application['page_id']))
+        p.get_by_label('Существующая форма',exact=exact_label).select_option(str(application['page_id']))
         self.shot(p,'editor')
         button(p,'Прикрепить к выпуску 1')
         assert 'условия и прежние квитанции сохранятся' in p.locator('dialog').inner_text()
         old=g.snapshot()
+        p.keyboard.press('Escape')
+        p.locator('dialog[open]').wait_for(state='detached')
+        assert g.snapshot()==old
+        button(p,'Прикрепить к выпуску 1')
         sent=[]
         def lose(route):
             c=route.request.post_data_json
@@ -226,7 +230,7 @@ def content(price=12345, update='Пробный текст.'):
         dict(kind='schedule',title='Урок',start_minute=2800,duration_minutes=45)])
 
 
-def case(c,use_editor):
+def case(c,use_editor,exact_label=False):
     with c.start() as g:
         c.open(g)
         money=g.snapshot()['balance_minor']
@@ -245,7 +249,7 @@ def case(c,use_editor):
         assert set(original)=={seq_a,seq_b,seq_vote}
         pid=c.edit(g,'create',site_id=c.site,route='/club',content=content())['page_id']
         if use_editor:
-            req=c.editor(g,a)
+            req=c.editor(g,a,exact_label)
             src=c.edition(g,pid,1)
             assert req['intent']['source']==src
             assert c.options(g,src)==[b,vote]
@@ -352,7 +356,7 @@ def case(c,use_editor):
         c.open(g)
         assert g.snapshot()==final
     assert not c.external and not c.errors,(c.external,c.errors)
-    return dict(seed=c.seed,width=c.width,editor=use_editor,old_application=seq_a,old_booking=seq_b,
+    return dict(seed=c.seed,width=c.width,editor=use_editor,exact_editor_label=exact_label,old_application=seq_a,old_booking=seq_b,
                 attached_application=req['expected_revision']+1,visitor_application=new_application,
                 reattached_booking=relink,cancelled_old_booking=cancelled,new_booking=again,
                 last=final['head'],form_id=a['page_id'],form_version=n_a['version'],
@@ -368,6 +372,7 @@ if __name__=='__main__':
     ap.add_argument('prepared',type=Path)
     ap.add_argument('seed',type=int)
     ap.add_argument('--editor',action='store_true',help='requires actual #102 UI with native Attach')
+    ap.add_argument('--exact-editor-label',action='store_true')
     ap.add_argument('--widths',type=int,nargs='+',default=[390,1440])
     ap.add_argument('--shots',type=Path)
     args=ap.parse_args()
@@ -378,5 +383,5 @@ if __name__=='__main__':
         for i,width in enumerate(args.widths):
             with tempfile.TemporaryDirectory(prefix='forms104-attach-') as tmp:
                 c=Case(binary,Path(tmp)/'profile',args.seed+i,browser,width,args.shots)
-                print(json.dumps(case(c,args.editor)),flush=True)
+                print(json.dumps(case(c,args.editor,args.exact_editor_label)),flush=True)
         browser.close()
