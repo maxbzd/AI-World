@@ -1,8 +1,10 @@
 // Маршрутизация по хэшу: #/people, #/exchange?c=5 (карточка компании), #/people?r=12 (досье).
 // Короткие ссылки #/people/12 и #/company/5 разворачиваются в страницу + ящик.
 import { bus } from './store.js';
+import { enabled as internetEnabled } from '../internet/entry.js';
 
 export const PAGES = ['overview', 'planet', 'world', 'people', 'rankings', 'business', 'exchange', 'news', 'social', 'chats', 'stats', 'settings'];
+if (internetEnabled) PAGES.push('internet');
 export const route = { page: 'overview', r: null, c: null, params: {} };
 
 export function parse(hash = location.hash) {

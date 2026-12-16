@@ -46,6 +46,7 @@ const loaders = {
   exchange: () => import('./pages/exchange.js'),
   news: () => import('./pages/news.js'),
   social: () => import('./pages/social.js'),
+  internet: () => import('./internet/page.js'),
   chats: () => import('./pages/chats.js'),
   stats: () => import('./pages/stats.js'),
   settings: () => import('./pages/settings.js'),
