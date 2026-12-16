@@ -153,6 +153,10 @@ impl State {
             if other.id == me.id
                 || other.city != me.city
                 || !available(other, at)
+                // A missed out-of-district Meet still costs the traveller.
+                // Reuse MockMind's low-liquid-cash threshold for suggestions;
+                // free local meetings and the guest's balance are unaffected.
+                || (me.district != other.district && me.cash_minor < 300_000)
                 || me.relations.get(&other.id).is_some_and(|d| *d < -0.05)
             {
                 continue;

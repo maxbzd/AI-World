@@ -54,7 +54,7 @@ fn two() -> Sim {
     for r in sim.world.residents.values_mut() {
         r.born = SimTime::from_ymd(1990, 2, 1);
         r.body.energy = 90.;
-        r.cash_minor = 123_456;
+        r.cash_minor = 350_000;
         r.city = "kyiv".into();
         r.sex = Sex::Female;
         r.district = format!("ward-{}", r.id);
@@ -387,6 +387,23 @@ fn off_and_filter_preserve_established_pair_and_log() -> Result<()> {
     assert!(!may(&s.world));
     assert_eq!(s.world.relationships.track(1, 2).dates, 0);
     Ok(())
+}
+
+#[test]
+fn no_extra_fare_under_pressure_but_local_hobbies_remain() {
+    let mut s = two();
+    let w = &mut s.world;
+    w.residents.get_mut(&1).unwrap().cash_minor = 299_999;
+    assert!(w.view(1, w.now).shared_activity.is_none());
+    // It is not the guest who would have to pay.
+    assert!(w.view(2, w.now).shared_activity.is_some());
+    w.residents.get_mut(&1).unwrap().cash_minor = 300_000;
+    assert!(w.view(1, w.now).shared_activity.is_some());
+    w.residents.get_mut(&1).unwrap().cash_minor = 0;
+    w.residents.get_mut(&2).unwrap().district = "ward-1".into();
+    assert!(w.view(1, w.now).shared_activity.is_some());
+    w.residents.get_mut(&2).unwrap().district = "ward-2".into();
+    assert!(w.view(1, w.now).shared_activity.is_none());
 }
 
 #[test]
