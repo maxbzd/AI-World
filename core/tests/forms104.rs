@@ -452,3 +452,42 @@ fn links_and_inner_payload_are_not_authority() {
 
 #[path = "../../lab/internet-2027/104-forms/measure.rs"]
 mod measure;
+
+#[test]
+fn linked_pin_never_substitutes_an_unrelated_native_form() {
+    let (_db, mut sim, [owner, visitor, _]) = setup();
+    let target = publish(&mut sim, owner, None, booking(2800, 1250));
+    apply(&mut sim, visitor, ticket(&target, 1250), Reason::Applied);
+
+    let q = || Filter {
+        page_id: Some(target.page_id),
+        version: Some(target.version),
+        source_seq: Some(target.published_seq),
+        ..Filter::default()
+    };
+    let seen = sim.forms_view(auth(Some(visitor)), q()).unwrap();
+    assert!(seen.pages.is_empty() && seen.entries.is_empty());
+    let standalone = Access::Standalone {
+        world_id: WORLD,
+        actor: Some(visitor),
+    };
+    assert!(sim.forms_view(standalone, q()).is_err());
+    let seen = sim.forms_view(standalone, Filter::default()).unwrap();
+    assert_eq!(seen.pages.len(), 1);
+    assert_eq!(seen.entries.len(), 1);
+    let pin = EditionPin {
+        world_id: WORLD,
+        site_id: target.site_id,
+        page_id: target.page_id,
+        version: target.version,
+        published_seq: target.published_seq,
+    };
+    assert!(sim.forms_linked_to(&pin).unwrap().is_empty());
+    assert!(
+        sim.forms_linked_to(&EditionPin {
+            published_seq: 0,
+            ..pin
+        })
+        .is_err()
+    );
+}

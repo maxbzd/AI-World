@@ -284,7 +284,16 @@ async function load(message = '', bad = false) {
   try {
     const data = await (actor ? request('/desk',params) : request('?'+new URLSearchParams(params)));
     if (turn !== epoch) return;
-    if (source_seq && !bound(data)) return closed(message);
+    if (source_seq) {
+      if (!bound(data)) return closed(message);
+      // The old app server may finish a read while Desktop switches worlds.
+      // Verify the active host independently of the form response.
+      const host = await fetch('/api/browser/scope',{cache:'no-store',mode:'same-origin',
+        redirect:'error',signal:AbortSignal.timeout(2500)});
+      const active = host.ok && (await host.json()).world_id === world_id;
+      if (turn !== epoch) return;
+      if (!active) return closed(message);
+    }
     if (data.world_id !== world_id || data.actor !== actor) throw new Error('unavailable');
     current = data;
     render();
