@@ -5,6 +5,7 @@ import unittest
 from collections import Counter
 
 import bench
+import compare
 import ledger
 import moves
 import scenes
@@ -224,6 +225,33 @@ class Ledger(unittest.TestCase):
         trace = [step(1, 0), step(2, 1), step(1, 2), step(2, 2, "work"),
                  step(1, 3), step(2, 3)]
         self.assertEqual(score.repeated(dict(choices=trace)), 1)
+
+
+class Selection(unittest.TestCase):
+    def setUp(self):
+        self.cards = dict(R=dict(direct=dict(single=10, pairs=1)),
+                          K=dict(direct=dict(single=16, pairs=1), flips=9,
+                                 with_backup=dict(single=60, pairs=15)))
+        self.weeks = dict(R=dict(applied_useful=30, repeats=2),
+                          K=dict(applied_useful=31, repeats=2, wins=6))
+
+    def test_boundary(self):
+        self.assertTrue(compare.gates("K", self.cards, self.weeks)["passes"])
+        self.cards["K"]["flips"] = 10
+        self.assertFalse(compare.gates("K", self.cards, self.weeks)["passes"])
+
+    def test_do_not_deploy_for_backup(self):
+        self.cards["K"]["direct"]["single"] = 15
+        self.assertFalse(compare.gates("K", self.cards, self.weeks)["passes"])
+
+    def test_strict_paired_worlds(self):
+        for key, value in [("wins", 5), ("repeats", 3), ("applied_useful", 30)]:
+            weeks = self.weeks | {"K": self.weeks["K"] | {key: value}}
+            self.assertFalse(compare.gates("K", self.cards, weeks)["passes"])
+
+    def test_no_pilot_pooling(self):
+        with self.assertRaises(ValueError):
+            compare.checked({"meta": {"split": "pilot"}}, "cards")
 
 
 class Tape(unittest.TestCase):
