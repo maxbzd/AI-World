@@ -76,7 +76,8 @@ async function refresh(message='', error=false) {
     el('sell').hidden = !god || !next.products.length;
     el('shelf').hidden = false;
     for (const id of marked) if (!next.offers.some(x => x.lot_id === id)) marked.delete(id);
-    notice(message || (god && !next.products.length ? 'Для продажи нужна открытая фирма со штучным товаром.' : ''), error);
+    notice(message || (god && !next.products.length ? 'Для продажи нужна открытая фирма со штучным товаром.' :
+      next.more_products ? 'Показаны первые 64 доступных товара фирмы.' : ''), error);
     render();
   } catch {
     if (ticket !== generation) return;
@@ -109,7 +110,7 @@ async function submit(req) {
     const out = await api('', req);
     if (out.accepted && out.event_refs?.length === 1) {
       message = (out.reason === 'replayed' ? 'Уже записано' : 'Записано')+' · событие №'+out.event_refs[0]+
-        (out.amount_minor ? ' · к оплате по квитанции '+price(out.amount_minor) : '');
+        (out.amount_minor ? ' · сумма покупки '+price(out.amount_minor) : '');
       error = false;
     } else if (out.accepted === false) {
       message = failure[out.reason] || 'Операция отклонена.';

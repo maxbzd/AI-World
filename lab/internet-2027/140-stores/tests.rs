@@ -41,6 +41,9 @@ fn as_actor(actor: u32) -> Access<'static> {
     }
 }
 fn start() -> Result<(Temp, Sim, Edition)> {
+    seeded(140001)
+}
+fn seeded(seed: u64) -> Result<(Temp, Sim, Edition)> {
     static N: AtomicUsize = AtomicUsize::new(0);
     let path = std::env::temp_dir().join(format!(
         "aiw-stores-{}-{}",
@@ -49,7 +52,7 @@ fn start() -> Result<(Temp, Sim, Edition)> {
     ));
     std::fs::create_dir(&path)?;
     let db = Temp(path.join("world.db"));
-    let mut s = Sim::create_studio(&db.0, pack()?, 140001, 16, brain())?;
+    let mut s = Sim::create_studio(&db.0, pack()?, seed, 16, brain())?;
     s.store.meta_set("studio", "pending")?;
     assert!(s.stores_catalog(as_actor(1)).is_err());
     let people = (1..=16)
