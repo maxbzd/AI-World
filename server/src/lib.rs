@@ -2,6 +2,7 @@
 
 pub mod adapter;
 mod events_db;
+mod follow;
 mod overview;
 
 use adapter::{Paths, RunError, RunSpec};
@@ -562,6 +563,7 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .route("/api/resident/{id}/study-model", post(api_study_model))
         .route("/api/god", post(api_god))
         .route("/api/people", post(api_add_person))
+        .route("/api/people/follow", post(follow::read).layer(DefaultBodyLimit::max(32768)))
         .route("/api/news", get(api_news))
         .route("/api/exchange", get(api_exchange))
         .route("/api/usage", get(api_usage).post(decision_limit))
