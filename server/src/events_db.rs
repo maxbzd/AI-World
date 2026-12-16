@@ -43,6 +43,12 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
 // The SQLite log is trusted replay input. The public event feed can show
 // an action and its costs, but never the hidden truth or individual verdict.
 fn public_effects(payload: &mut Value) {
+    // Even a once-public question can be closed. No original text, voter,
+    // invitation or verdict in the observer feed. Resolve under current ACL.
+    if payload.get("type").and_then(Value::as_str) == Some("forum") {
+        *payload = json!({"type":"forum"});
+        return;
+    }
     fn redact(record: &mut Value) {
         if let Some(effects) = record.get_mut("effects").and_then(Value::as_array_mut) {
             for pair in effects {
@@ -65,6 +71,13 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn forum_feed_never_embeds_private_records() {
+        let mut payload = json!({"type":"forum","record":{"text":"закрыто","actor":5}});
+        public_effects(&mut payload);
+        assert_eq!(payload, json!({"type":"forum"}));
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {

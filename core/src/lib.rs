@@ -17,6 +17,7 @@ pub mod education;
 pub mod events;
 pub mod exchange;
 pub mod news;
+pub mod forums;
 pub mod health;
 pub mod history;
 pub mod i18n;
