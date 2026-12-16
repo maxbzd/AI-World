@@ -970,6 +970,7 @@ impl Sim {
                 let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
                 judge.resolve(&self.world, id, intent, planned, clock, &context)?
             };
+            self.evenings.protect_guests(clock, &mut actions);
             if let (Some(c),Some(a))=(&player,actions.first_mut()){
                 let entry=crate::life::Entry{at:t,activity:c.activity.clone(),subject:c.subject.clone(),note:a.note.clone(),minutes:a.minutes,change:a.effects.iter().find_map(|(_,d)|match d{
                     Delta::Life{record}=>match record.as_ref(){crate::life::Change::Session{entry,..}=>Some(entry.change),_=>None},_=>None
@@ -1101,10 +1102,11 @@ impl Sim {
         self.world.price_level = self.pack.inflation_at(t);
         let view = self.full_view(id, t);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
-        let actions = {
+        let mut actions = {
             let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
             judge.resolve(&self.world, id, intent, &prims, t, &context)?
         };
+        self.evenings.protect_guests(t, &mut actions);
         self.store.begin()?;
         self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
         self.store.commit()?;

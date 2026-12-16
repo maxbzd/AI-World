@@ -424,3 +424,97 @@ fn reject_duplicate_or_rewarded_answer_before_replay() {
     drop(s);
     assert!(Sim::open_saved(&f.0, pack(), brain()).is_err());
 }
+
+#[test]
+fn uncast_residents_can_revisit_a_hobby_without_editing_their_cards() {
+    let f = Temp::make("uncast");
+    let mut s = Sim::create(&f.0, pack(), 77023, 8, brain()).unwrap();
+    let topic = interest(&s.world, &s.world.residents[&1]).unwrap();
+    assert!(s.world.residents[&1].portrait.is_none());
+    s.after_work = Mode::Personal;
+    s.run_until(s.world.now.plus_days(45)).unwrap();
+    let count=s.store.load_events().unwrap().iter().filter(|(_,ev)|{
+        matches!(ev,Event::ActionResolved{id:1,intent,actions} if intent.starts_with("После работы") &&
+           matches!(&actions[0].primitive,Primitive::Leisure{choice}
+              if choice.activity=="practice" && choice.subject==topic))
+    }).count();
+    assert!(count >= 2);
+    assert!(s.world.residents[&1].portrait.is_none());
+}
+
+#[test]
+fn forged_completion_without_energy_charge_is_rejected() {
+    let (_f, mut s, j) = yes("energy");
+    s.run_until(at(&j, WORK)).unwrap();
+    let mut b = Book::default();
+    let mut detected = false;
+    for (when, mut ev) in s.store.load_events().unwrap() {
+        if let Event::ActionResolved { id: 2, actions, .. } = &mut ev
+            && when == at(&j, WORK)
+        {
+            actions[0].effects.retain(|(_, d)| {
+                !matches!(
+                    d,
+                    Delta::Stat {
+                        stat: crate::model::Stat::Energy,
+                        ..
+                    }
+                )
+            });
+            detected = b.observe(when, &ev).is_err();
+            break;
+        }
+        b.observe(when, &ev).unwrap();
+    }
+    assert!(detected);
+}
+
+#[test]
+fn no_repeated_help_after_self_service() {
+    let (_f, mut s, j) = yes("covered");
+    let mut c = Choice {
+        activity: "chores".into(),
+        ..Choice::default()
+    };
+    // The owner does it independently before the helper's start.
+    c.text = "самостоятельно".into();
+    let now = s.world.now;
+    assert!(s.act_now(1, "Бельё", vec![c.primitive()], now).unwrap()[0].ok);
+    s.run_until(at(&j, THANKS)).unwrap();
+    assert_eq!(actions(&s).last(), Some(&(Stage::Stop, Reason::Covered)));
+}
+
+#[test]
+fn a_walk_in_visit_counts_the_hosts_time_but_not_their_travel() {
+    let (_f, mut s, j) = yes("guest");
+    let mut a = ResolvedAction::new(Primitive::Meet {
+        who: 2,
+        place: "дома".into(),
+    });
+    a.ok = true;
+    a.minutes = 120;
+    a.effects.push((
+        2,
+        Delta::Remember {
+            text: "визит".into(),
+        },
+    ));
+    let mut b = Book::default();
+    let t = at(&j, WORK);
+    b.observe(
+        t,
+        &Event::ActionResolved {
+            id: 1,
+            intent: "визит".into(),
+            actions: vec![a.clone()],
+        },
+    )
+    .unwrap();
+    assert!(!b.occupied(2, t, t.plus_minutes(15)));
+    assert!(b.occupied(2, t.plus_minutes(15), t.plus_minutes(105)));
+    assert!(!b.occupied(2, t.plus_minutes(105), t.plus_minutes(120)));
+    s.run_until(t).unwrap();
+    let mut actions = [a];
+    s.evenings.protect_guests(t, &mut actions);
+    assert!(!actions[0].ok && actions[0].minutes == 0 && actions[0].effects.is_empty());
+}

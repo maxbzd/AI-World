@@ -241,14 +241,36 @@ fn budget(w: &World, r: &Resident, t: SimTime) -> i64 {
             0
         }
 }
-fn interest(r: &Resident) -> Option<&str> {
-    r.portrait
-        .as_ref()?
-        .daily_life
-        .hobbies
-        .iter()
-        .map(String::as_str)
-        .find(|k| life::SUBJECTS.iter().any(|s| s.0 == *k))
+fn interest(w: &World, r: &Resident) -> Option<&'static str> {
+    if let Some(hobbies) = r
+        .portrait
+        .as_ref()
+        .map(|p| &p.daily_life.hobbies)
+        .filter(|h| !h.is_empty())
+    {
+        // Match catalogue IDs or exact localised labels. Do not reinterpret
+        // an unrecognised free-text hobby as somebody else's preference.
+        return hobbies.iter().find_map(|h| {
+            let key = h.trim().to_lowercase();
+            life::SUBJECTS
+                .iter()
+                .find(|s| s.0 == key || s.1.to_lowercase() == key)
+                .map(|s| s.0)
+        });
+    }
+    // Uncast R6 residents have no portrait. A stable interest to try in the
+    // simulation; don't insert it into their profile or call it self-reported.
+    let choices = [
+        "drawing",
+        "music",
+        "writing",
+        "photo",
+        "craft",
+        "gardening",
+        "dance",
+        "singing",
+    ];
+    Some(choices[(mix(w.seed ^ 0x7712, r.id as u64) % choices.len() as u64) as usize])
 }
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
@@ -269,7 +291,7 @@ fn personal(w: &World, r: &Resident, t: SimTime) -> Plan {
     }
     let phase = mix(w.seed, mix(r.id as u64, day(t) as u64 / 14)) % 7;
     match (day(t) + phase as i64) % 7 {
-        0 | 3 if interest(r).is_some() => Plan::Hobby,
+        0 | 3 if interest(w, r).is_some() => Plan::Hobby,
         0 | 1 | 5 => Plan::Walk,
         _ => Plan::Free,
     }
@@ -560,7 +582,7 @@ impl Sim {
             let r = &w.residents[&id];
             let (activity, subject, n) = match personal(w, r, t) {
                 Plan::Walk => ("walk", "", 60),
-                Plan::Hobby => ("practice", interest(r).unwrap(), 90),
+                Plan::Hobby => ("practice", interest(w, r).unwrap(), 90),
                 Plan::Free
                     if due(w, id, t)
                         && !self.evenings.covered(id, day(t))

@@ -181,6 +181,12 @@ class Audit:
                 check(tags["kind"] == "personal", "unknown receipt")
                 self.m["own_" + name] += 1
         if a["ok"] and at < END:
+            p = a["primitive"]
+            if name == "meet" and any(i == p["who"] and d["type"] == "remember" for i, d in fx):
+                self.reserve(p["who"], at + (n-90)//2, 90, seq, "visit_host")
+                self.m["visits"] += 1
+            elif name == "say":
+                self.reserve(p["to"], at, n, seq, "listen")
             amount = min(n, END-at)
             subj = a["primitive"].get("subject")
             if name == "chores" and (not tags or tags["kind"] != "help"):

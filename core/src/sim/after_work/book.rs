@@ -37,7 +37,83 @@ fn marker(fx: &[(u32, Delta)]) -> impl Iterator<Item = (u32, &Receipt)> {
     })
 }
 
+// The resolved action is the only source of labour costs. A timing receipt
+// alone must not be able to stand in for a real R6 session on reopen.
+fn session_charged(id: u32, fx: &[(u32, Delta)], at: SimTime, activity: &str, cost: i64) -> bool {
+    use crate::model::Stat;
+    let [
+        (
+            a,
+            Delta::Stat {
+                stat: Stat::Energy,
+                d: energy,
+            },
+        ),
+        (
+            b,
+            Delta::Stat {
+                stat: Stat::Mood, ..
+            },
+        ),
+        (c, Delta::Life { record }),
+        (d, Delta::Life { record: receipt }),
+    ] = fx
+    else {
+        return false;
+    };
+    let Change::Session { entry, .. } = record.as_ref() else {
+        return false;
+    };
+    [a, b, c, d].into_iter().all(|i| *i == id)
+        && entry.at == at
+        && entry.activity == activity
+        && entry.minutes == cost
+        && matches!(receipt.as_ref(), Change::AfterWork { .. })
+        && *energy == if activity == "walk" { 3. } else { -5. }
+}
+
+// R6 charges the visitor round-trip travel, but the host attends the
+// central 90 minutes only. A failed visit must not block the absentee.
+fn guest(a: &ResolvedAction, at: SimTime) -> Option<(u32, SimTime, i64)> {
+    if !a.ok {
+        return None;
+    }
+    match a.primitive {
+        Primitive::Meet { who, .. }
+            if a.minutes >= 90
+                && a.effects
+                    .iter()
+                    .any(|(i, d)| *i == who && matches!(d, Delta::Remember { .. })) =>
+        {
+            Some((who, at.plus_minutes((a.minutes - 90) / 2), 90))
+        }
+        Primitive::Say { to, .. } => Some((to, at, a.minutes)),
+        _ => None,
+    }
+}
+
 impl Book {
+    // Even an unplanned visitor cannot pull a neighbour out of a booked
+    // session. Only protect intervals created by this module.
+    pub(in crate::sim) fn protect_guests(&self, mut at: SimTime, actions: &mut [ResolvedAction]) {
+        for a in actions {
+            if let Some((other, start, n)) = guest(a, at)
+                && self.people.get(&other).is_some_and(|p| {
+                    p.slots
+                        .iter()
+                        .any(|&(s, e, ours)| ours && e > start && s < start.plus_minutes(n))
+                })
+            {
+                a.ok = false;
+                a.note = "Собеседник сейчас занят".into();
+                a.minutes = 0;
+                a.effects.clear();
+                a.price = None;
+            }
+            at = SimTime(at.0.saturating_add(a.minutes));
+        }
+    }
+
     pub(super) fn occupied(&self, id: u32, t: SimTime, end: SimTime) -> bool {
         self.people
             .get(&id)
@@ -150,7 +226,7 @@ impl Book {
                     && self.may_help(h, day(t))
             }
             (Start, Done) => t == p.at.plus_minutes(COST) && p.invalid.is_none(),
-            (Done, Thanks) => t > p.at && day(t) == day(p.at) && p.invalid.is_none(),
+            (Done, Thanks) => t == p.at.plus_minutes(THANKS - DONE) && p.invalid.is_none(),
             (Ask | Yes | Start | Done, Stop) => *reason != Reason::None,
             _ => false,
         };
@@ -210,14 +286,7 @@ impl Book {
                                 && a.minutes == cost
                                 && at.minute_of_day() == WORK
                                 && !self.occupied(who, at, at.plus_minutes(cost))
-                                && a.effects.iter().any(|(i, d)| *i == who
-                                    && matches!(d,Delta::Life{record}
-                                if matches!(record.as_ref(),Change::Session{entry,..}
-                                   if entry.at==at && entry.activity==kind && entry.minutes==cost)))
-                                && !a.effects.iter().any(|(_, d)| matches!(
-                                    d,
-                                    Delta::Cash { .. } | Delta::Relation { .. }
-                                )),
+                                && session_charged(who, &a.effects, at, kind, cost),
                             "Неподтверждённое занятие"
                         );
                         self.advance(at, *id, r, true)?;
@@ -229,10 +298,18 @@ impl Book {
                             self.people.entry(*id).or_default().chores = Some(day(at));
                         }
                         for (who, fx) in &a.effects {
-                            if matches!(fx, Delta::MoveCity { .. } | Delta::MoveTo { .. }) {
+                            if matches!(
+                                fx,
+                                Delta::MoveCity { .. }
+                                    | Delta::MoveTo { .. }
+                                    | Delta::MoveIntoProperty { .. }
+                            ) {
                                 self.invalidate(*who, Reason::Moved);
                             }
                         }
+                    }
+                    if let Some((who, start, n)) = guest(a, at) {
+                        self.reserve(who, start, n, false);
                     }
                     self.reserve(*id, at, a.minutes, receipt.is_some());
                     at = SimTime(at.0.saturating_add(a.minutes));
@@ -247,6 +324,10 @@ impl Book {
                     ensure!(
                         *id == who && records.next().is_none() && *stage != Stage::Start,
                         "Некорректная запись просьбы"
+                    );
+                    ensure!(
+                        (0..=day(SimTime::from_ymd(9999, 12, 31))).contains(&job.day),
+                        "Некорректная дата просьбы"
                     );
                     // Rebuild the entire allowed envelope; no cash, premature
                     // gratitude, double credit or third-party effects on replay.
@@ -272,9 +353,9 @@ impl Book {
                         {
                             self.reserve(*who, t, 90, false)
                         }
-                        Delta::MoveCity { .. } | Delta::MoveTo { .. } => {
-                            self.invalidate(*who, Reason::Moved)
-                        }
+                        Delta::MoveCity { .. }
+                        | Delta::MoveTo { .. }
+                        | Delta::MoveIntoProperty { .. } => self.invalidate(*who, Reason::Moved),
                         _ => {}
                     }
                 }
