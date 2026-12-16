@@ -22,9 +22,41 @@ LIVE = """(() => {
   const send = data => console.debug('aiw73:' + JSON.stringify({
     location: document.querySelector('#location b')?.textContent,
     view: window.__aiw && [__aiw.r, __aiw.weather, __aiw.overview],
+    draws: window.__aiw?.draws, elapsed: Math.round(performance.now()),
     ...data
   }));
-  window.failedPrograms.push = program => send({program});
+  // When the context is already lost getAttachedShaders cannot retrieve
+  // the failing pair. Keep only weak references to inputs on the caller side.
+  const proto = WebGL2RenderingContext.prototype;
+  const source = proto.shaderSource, attach = proto.attachShader;
+  const code = new WeakMap(), inputs = new WeakMap();
+  proto.shaderSource = function(shader, text) {
+    const result = source.call(this, shader, text);
+    code.set(shader, text);
+    return result;
+  };
+  proto.attachShader = function(program, shader) {
+    const result = attach.call(this, program, shader);
+    const list = inputs.get(program) || [];
+    list.push(shader);
+    inputs.set(program, list);
+    return result;
+  };
+  const get = proto.getProgramParameter;
+  let current;
+  proto.getProgramParameter = function(program, key) {
+    current = program;
+    try { return get.call(this, program, key); }
+    finally { current = null; }
+  };
+  window.failedPrograms.push = program => {
+    if (!program.shaders.length && inputs.has(current)) {
+      program.inputsOnly = true;
+      program.shaders = inputs.get(current).map((shader, i) => ({source: code.get(shader), type: i}));
+    }
+    send({program});
+  };
+  document.addEventListener('webglcontextrestored', e => send({contextRestored: e.target.id}), true);
   document.addEventListener('webglcontextlost', e => send({
     contextLost: e.target.id, reason: e.statusMessage
   }), true);

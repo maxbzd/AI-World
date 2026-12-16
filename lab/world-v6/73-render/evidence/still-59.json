@@ -1,0 +1,32 @@
+{
+  "browser": "156.0.8078.129",
+  "errors": [],
+  "digest": "c990031a73b19531",
+  "gpu": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "shading": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+    "maxVaryings": 31,
+    "maxTextures": 32
+  },
+  "during_loss": {
+    "lost": true,
+    "ready": true,
+    "notice": false
+  },
+  "after_restore": {
+    "ready": true,
+    "notice": false
+  },
+  "center_mae": [
+    153.49412221724188,
+    156.90627820110564,
+    128.91643806962497
+  ],
+  "contrast": [
+    0.10568409540842226,
+    0.11348347772013379,
+    0.10138522429399843
+  ],
+  "final_digest": "c990031a73b19531"
+}

@@ -19,16 +19,28 @@ def pixels(page, frame, out, name):
     return rgb
 
 
-def recover(page, frame, out, name, *, play=False):
+def inspect_gl(frame, result, where):
+    state = frame.evaluate("""() => {
+      const gl = document.querySelector('#city').getContext('webgl2');
+      return {extension: !!gl.getExtension('WEBGL_lose_context'),
+              lost: gl.isContextLost(), error: gl.getError()};
+    }""")
+    result['gl'][where] = state
+    print(where, state, flush=True)
+    assert state == dict(extension=True, lost=False, error=0), (where, state)
+
+
+def recover(page, frame, out, name, report, *, play=False):
     original = pose(frame)
     if play:
         assert frame.locator('#follow-play').is_enabled()
     first = pixels(page, frame, out, name + '-before')
+    inspect_gl(frame, report, name + '-before')
     frame.evaluate("""play => {
       const canvas = document.querySelector('#city');
       const gl = canvas.getContext('webgl2');
       window.loss = gl.getExtension('WEBGL_lose_context');
-      if (!loss || gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw Error('not a live fixture');
+      if (!loss || gl.isContextLost()) throw Error('not a live fixture');
       if (play) {
         const button = document.querySelector('#follow-play');
         button.click();
@@ -46,10 +58,7 @@ def recover(page, frame, out, name, *, play=False):
     frame.evaluate("loss.restoreContext()")
     frame.wait_for_function("window.__aiw.contextLost === false && window.__aiw.ready")
     assert not frame.locator('#context-status').count()
-    assert frame.evaluate("""() => {
-      const gl = document.querySelector('#city').getContext('webgl2');
-      return !gl.isContextLost() && gl.getError() === gl.NO_ERROR;
-    }""")
+    inspect_gl(frame, report, name + '-after')
     assert original == pose(frame), (original, pose(frame))
     second = pixels(page, frame, out, name + '-after')
     # The UI can contain time-sensitive text. Compare the central quarter as well as the full frame.
@@ -68,7 +77,7 @@ def recover(page, frame, out, name, *, play=False):
 def exercise(args):
     seed, count, days, width = ((73021, 48, 26, 1024) if args.fresh else (59001, 40, 40, 1150))
     args.out.mkdir(parents=True, exist_ok=True)
-    result = dict(seed=seed, count=count, days=days, width=width, errors=[], writes=[])
+    result = dict(seed=seed, count=count, days=days, width=width, errors=[], warnings=[], gl={}, writes=[])
     with desktop(args.exe, seed=seed, count=count, days=days) as (url, call), \
             sync_playwright() as p, browser_for(p) as browser:
         world = call('/api/world')
@@ -84,6 +93,7 @@ def exercise(args):
         page = browser.new_page(viewport=dict(width=width, height=750), reduced_motion='reduce')
         page.set_default_timeout(120000)
         page.on('console', lambda m: result['errors'].append(m.text) if m.type == 'error' else None)
+        page.on('console', lambda m: result['warnings'].append(m.text) if m.type == 'warning' else None)
         page.on('pageerror', lambda e: result['errors'].append(str(e)))
         page.goto(url + '/#/world?city=' + city)
         frame = page.wait_for_selector('#wd-frame').content_frame()
@@ -99,7 +109,7 @@ def exercise(args):
             state = settled(frame)
             assert state['az'] == .56 and state['r'] == 1120
             assert not frame.locator('body.follow-veil').count()
-            result['journal'] = recover(page, frame, args.out, 'journal', play=True)
+            result['journal'] = recover(page, frame, args.out, 'journal', result, play=True)
             assert frame.locator(f'[data-seq="{seq}"]').count() == 1
             frame.click('#follow-exit')
             page.wait_for_timeout(3400)
@@ -112,19 +122,20 @@ def exercise(args):
                 state = ready(frame)
                 assert state['r'] == radius, state
                 switches.append([view, state['r'], state['triangles']])
+                inspect_gl(frame, result, f'{len(switches)}-{view}')
                 print(view, state['r'], flush=True)
             outside = pose(frame)
             frame.click('#inside')
             frame.wait_for_function("window.__aiw.room?.triangles > 0")
             assert frame.locator('body.indoors').count() == 1
-            result['interior'] = recover(page, frame, args.out, 'interior')
+            result['interior'] = recover(page, frame, args.out, 'interior', result)
             frame.click('#toStreet')
             frame.wait_for_function("!window.__aiw.room && window.__aiw.ready")
             assert outside == pose(frame) and not frame.locator('body.indoors').count()
             frame.click('#camera')
             frame.click('#banks')
             assert ready(frame)['overview']
-            result['panorama'] = recover(page, frame, args.out, 'panorama')
+            result['panorama'] = recover(page, frame, args.out, 'panorama', result)
             radius = ready(frame)['r']
             frame.evaluate("""document.querySelector('#city').dispatchEvent(
                     new WheelEvent('wheel', {deltaY:-55,cancelable:true}))""")
@@ -134,8 +145,11 @@ def exercise(args):
             assert result['digest'] == result['final_digest']
         finally:
             page.context.close()
+            # Desktop sends this periodic liveness POST (app/src/api.rs::heartbeat
+            # only calls app.touch()). Keep raw requests, reject all other writes.
+            result['heartbeats'] = result['writes'].count(['POST', '/app/api/heartbeat'])
             write(args.out / 'recovery.json', result)
-        assert not result['errors'] and not result['writes'], result
+        assert not result['errors'] and len(result['writes']) == result['heartbeats'], result
 
 
 if __name__ == '__main__':
