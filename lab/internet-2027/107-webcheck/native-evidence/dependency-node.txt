@@ -1,0 +1,16 @@
+✔ the source must be exact and disclose the current owner (3.652584ms)
+✔ choices agree with the same confirmed source, revision and time (0.750098ms)
+✔ only bounded, distinct typed options from the same owner are shown (0.664226ms)
+✔ an explicit selection sends only exact IDs, not terms (0.413431ms)
+✔ a recorded operation and exact retry acknowledge the same single event (0.54089ms)
+✔ pins one edition and uses only the local form path (2.320174ms)
+✔ world, site, page, edition, sequence must all agree (0.351782ms)
+✔ no payload, unexpected fields, invalid IDs, unknown types and duplicate pointers close (0.529334ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 233.538229
