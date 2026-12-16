@@ -448,7 +448,7 @@ pub fn load(store: &crate::store::Store) -> anyhow::Result<Option<Options>> {
 
 impl crate::sim::Sim {
     /// A paused, explicitly opted-in world. The journal is never rewritten.
-    /// A single SQLite statement commits before the in-memory change.
+    /// One SQLite transaction commits before the in-memory change.
     pub fn change_relationships(&mut self, expected: Options, next: Options) -> anyhow::Result<()> {
         let previous = self.store.meta_get(KEY)?;
         anyhow::ensure!(
@@ -457,7 +457,8 @@ impl crate::sim::Sim {
                 && self.store.replace_meta_if(
                     KEY,
                     previous.as_deref(),
-                    &serde_json::to_string(&next)?
+                    &serde_json::to_string(&next)?,
+                    REQUIRED
                 )?,
             "Настройки мира изменились или мир занят. Откройте их ещё раз"
         );

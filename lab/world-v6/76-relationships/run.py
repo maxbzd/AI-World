@@ -79,7 +79,8 @@ def audit(rows, series):
                 m['friends'] >= m['asymmetric_friends'] and
                 m['friends'] >= m['friends_after_no'] and
                 m['accepted'] >= m['pairs'] >= m['same'] and
-                m['paired'] <= m['alive'] and m['paired'] % 2 == 0):
+                m['paired'] <= m['alive'] and
+                m['paired'] == 2 * (m['accepted'] - m['splits'] - m['deaths_in_pair'])):
             raise ValueError('invalid people or meeting accounting')
         if a != 'A' and (m['accepted'] > m['mutual'] or m['inside_pause'] or m['alone_paired']):
             raise ValueError('opt-in guard')

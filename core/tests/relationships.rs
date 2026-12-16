@@ -339,8 +339,13 @@ fn no_old_world_rewrite_and_48_compatibility() -> Result<()> {
     assert_eq!(policy::load(&s.store)?, Some(old));
     assert_eq!(s.store.meta_get(policy::KEY)?, None);
     s.world.relationships.options = Some(old);
+    assert_eq!(s.store.meta_get("relationships.required")?, None);
     s.change_relationships(old, OFF)?;
     assert_eq!(policy::load(&s.store)?, Some(OFF));
+    assert_eq!(
+        s.store.meta_get("relationships.required")?.as_deref(),
+        Some("1")
+    );
     for invalid in [
         "null",
         "{}",
