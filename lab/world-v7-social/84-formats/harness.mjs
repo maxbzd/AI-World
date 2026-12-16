@@ -75,11 +75,12 @@ export function packet(s,a,kind,target_kind,target_id,payload={},post_id=null) {
   return {ctx,r};
 }
 
-export function harness(snapshot=fixture(), other=reaction) {
+export function harness(snapshot=fixture(), other=reaction, auth={}) {
   let s=snapshot;
   const log=[]; // Test evidence only. The module itself never reads this list.
   const command=(a,kind,target,b,payload={},postId=null,expect=null) => {
     const {ctx,r}=packet(s,a,kind,target,b,payload,postId);
+    Object.assign(ctx,auth);
     const draft=plan(s,ctx,r,other);
     const confirm={event:draft.event,result:draft.result,request:r};
     const res=applyConfirmed(s,ctx,r,confirm,other);
