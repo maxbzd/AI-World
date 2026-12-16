@@ -40,8 +40,9 @@ def desktop(data, binary):
 
 def api(browser, base):
     def request(path, **args):
+        post = args.pop('_post', False) or bool(args)
         r = (browser.post(base + path, headers={'X-AIWorld':'1'}, data=args)
-             if args else browser.get(base + path))
+             if post else browser.get(base + path))
         assert r.ok, (path, r.status, r.text())
         return r.json()
     return request
