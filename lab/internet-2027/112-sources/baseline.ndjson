@@ -1,0 +1,3 @@
+{"seed": 112001, "minute": 20160, "events": 400, "posts": 16, "follows": 1, "marked": 0, "sha256": "1c4261b8b11b594f8b09205368ee566f0cd88565ca1a687a3e96af76ee25c791", "ms": 265.49, "repeat_ms": 272.65}
+{"seed": 112002, "minute": 20160, "events": 400, "posts": 12, "follows": 5, "marked": 0, "sha256": "ac76840d277aeb3ffb89ae6faec8bdbf6611cdae8c0525c4bd02af1e49b87275", "ms": 288.11, "repeat_ms": 591.37}
+{"seed": 112003, "minute": 20160, "events": 393, "posts": 15, "follows": 3, "marked": 0, "sha256": "bdc56bf725c4a729e53265b52f99f62c717f8634c69fb2ea84cc332403476e6c", "ms": 320.54, "repeat_ms": 297.86}
