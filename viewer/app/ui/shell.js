@@ -77,11 +77,12 @@ export function mountShell() {
     <div class="topbar-progress" id="tb-progress" hidden><div class="progress"><i></i></div></div>`;
 
   topEl.querySelector('#tb-search').onclick = () => openPalette();
-  topEl.querySelector('#god').onclick = () => openGod({});
-  topEl.querySelector('#timebox').addEventListener('click', e => {
-    const b = e.target.closest('[data-run]'); if (b) runWorld(b.dataset.run);
+  topEl.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b?.dataset.run) runWorld(b.dataset.run);
+    else if (b?.id === 'auto') setAuto(!auto.on);
+    else if (b?.id === 'god') openGod({});
   });
-  topEl.querySelector('#auto').onclick = () => setAuto(!auto.on);
   topEl.querySelector('#speed').onclick = e => {
     openMenu(e.currentTarget, [{ header: 'Шаг автопрокрутки' }, ...SPEEDS.map(s => ({ id: s.id, label: s.label, on: s.id === auto.speed }))], it => { setSpeed(it.id); ls.set('speed', it.id); });
   };
@@ -101,11 +102,13 @@ export function mountShell() {
   renderNav(); renderTop(); renderTime(); renderConn();
   bus.on('route', renderNav);
   bus.on('world-reset', () => {
+    // Drop queued clicks or retained references to the previous world's controls.
+    for (const b of topEl.querySelectorAll('[data-run],#auto,#god')) b.replaceWith(b.cloneNode(true));
     renderTop();
     renderNav();
     document.getElementById('rs-text').textContent = '';
   });
-  watch([R.world, R.news], () => { renderNav(); renderTop(); });
+  watch([R.world, R.news], () => { renderNav(); renderTop(); renderTime(); });
   bus.on('conn', renderConn);
   bus.on('run', renderTime); bus.on('auto', renderTime);
   setInterval(() => { if (state.run.active) renderRunText(); }, 250);
@@ -141,8 +144,10 @@ function renderTime() {
   const tb = document.getElementById('timebox'); if (!tb) return;
   const busy = state.run.active;
   tb.classList.toggle('busy', busy);
-  tb.querySelectorAll('[data-run]').forEach(b => { b.disabled = busy; });
+  tb.querySelectorAll('[data-run]').forEach(b => { b.disabled = busy || !R.world.value; });
+  document.getElementById('god').disabled = !R.world.value;
   const a = tb.querySelector('#auto');
+  a.disabled = !R.world.value;
   a.classList.toggle('on', auto.on);
   a.querySelector('span').textContent = auto.on ? 'Пауза' : 'Авто';
   a.querySelector('svg').outerHTML = icon(auto.on ? 'pause' : 'play');

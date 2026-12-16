@@ -176,8 +176,8 @@ export default function mount(host) {
     locations.querySelectorAll('[data-place],[data-favourites]').forEach(b=>b.onclick=()=>{
       peopleFilter({city:b.dataset.place||'', status:b.hasAttribute('data-favourites')?'watch':'alive'});
     });
-    host.querySelector('#ledger-god').onclick = () => openGod({});
-    host.querySelector('#ledger-month').onclick = () => runWorld('month');
+    host.querySelector('#ledger-god').onclick = e => { if (e.currentTarget.isConnected) openGod({}); };
+    host.querySelector('#ledger-month').onclick = e => { if (e.currentTarget.isConnected) runWorld('month'); };
     const ie = host.querySelector('#ov-idx');
     if (ie) idx = mountLine(ie, { points: idxS.map(p => ({ label: monthYear(p[0]), full: shortDate(p[0]), value: p[1] })), height: 190, color: GOLD, log: idxS.length > 3 && idxS[idxS.length - 1][1] / idxS[0][1] > 40, fmtY: v => compact(v, 0), fmtTip: v => nd(v, 0) });
     act = mountColumns(host.querySelector('#ov-act'), { data: activityData(), height: 130, color: GOLD, fmt: v => nf(v) + ' событий' });

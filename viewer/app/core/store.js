@@ -30,11 +30,20 @@ export class Resource {
   load() {
     if (this._p) return this._p;
     this.loading = true; this.error = null; this.dirty = false; if (this.value == null) this._notify();
+    // An older request cannot commit data, set an error or clear a newer load.
     const p = this.loader().then(v => {
-        if (this._p !== p) return null;
-        this.value = v; this.ts = Date.now(); this.version++; return v; })
-      .catch(e => { if (this._p !== p) return null; this.error = e; console.warn(`[${this.name}]`, e); return null; })
-      .finally(() => { if (this._p !== p) return; this.loading = false; this._p = null; this._notify(); });
+      if (this._p !== p) return null;
+      this.value = v; this.ts = Date.now(); this.version++;
+      return v;
+    }).catch(e => {
+      if (this._p !== p) return null;
+      this.error = e;
+      console.warn(`[${this.name}]`, e);
+      return null;
+    }).finally(() => {
+      if (this._p !== p) return;
+      this.loading = false; this._p = null; this._notify();
+    });
     this._p = p; return p;
   }
   ensure() { return this.stale ? this.load() : Promise.resolve(this.value); }

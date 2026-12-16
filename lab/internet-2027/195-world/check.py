@@ -8,7 +8,6 @@ import sqlite3
 import subprocess
 import tempfile
 import time
-import urllib.error
 import urllib.request
 from contextlib import closing, contextmanager
 from pathlib import Path
@@ -135,7 +134,7 @@ def cards(p):
       const a = e.querySelector('.who button');
       return [Number(e.querySelector('[data-trail]').dataset.trail), Number(a.dataset.r),
         a.innerText, e.querySelector('.sx-text').innerText,
-        ...Array.from(e.querySelectorAll('.sx-metrics [aria-label]'), x=>Number(x.innerText.replace(/\s/g,'')))];
+        ...Array.from(e.querySelectorAll('.sx-metrics span[aria-label]'), x=>Number(x.innerText.replace(/\s/g,'')))];
     })""")
 
 
@@ -169,16 +168,22 @@ def matrix(s, browser, seed, width):
     expected = {x[0]: x for x in control}
     foreign = sum(x[0] not in expected or expected[x[0]][:4] != x[:4] for x in got)
     ratings = sum(x[0] in expected and expected[x[0]][4:] != x[4:] for x in got)
-    name = dossier(p)
-    wrong = name != got[0][2] or name != refs[got[0][1]]
-    p.keyboard.press("Escape")
-    p.wait_for_selector(".rh-main h2", state="detached")
+    wrong = 0
+    links = got if got == control else got[:1]
+    for i, row in enumerate(links):
+        p.locator(".sx-post .who button").nth(i).press("Enter")
+        opened = p.inner_text(".rh-main h2")
+        if i == 0:
+            name = opened
+        wrong += opened != row[2] or opened != refs[row[1]] or p.evaluate("__aiw.route.r") != row[1]
+        p.keyboard.press("Escape")
+        p.wait_for_selector(".rh-main h2", state="detached")
     assert p.evaluate("window.sameDocument")
     p.close()
     assert before == s.journal(a) and paused == s.journal(b)
     assert snapshot["digest"] == s.call("/api/world")["digest"]
     print(json.dumps(dict(seed=seed, width=width, rows=len(got), fresh=len(control),
-                          foreign=foreign, rating_errors=ratings, wrong_link=wrong,
+                          foreign=foreign, rating_errors=ratings, links=len(links), wrong_links=wrong,
                           card=got[0][2], dossier=name, journal=paused), ensure_ascii=False), flush=True)
     return control == got and not wrong
 

@@ -55,7 +55,9 @@ export async function checkView() {
   const n = ++ticket;
   clearTimeout(timer);
   const ctl = new AbortController();
-  const deadline = setTimeout(() => ctl.abort(), 4000);
+  // Loading the first snapshot may wait behind a long turn. Subsequent checks
+  // only read Desktop's pointer and never wait on the simulation thread.
+  const deadline = setTimeout(() => ctl.abort(), desktop ? 4000 : 60000);
   let result;
   try { result = await identify(ctl.signal); }
   catch { result = {}; }
@@ -72,6 +74,7 @@ export function watchView(onChange) {
   notify = onChange;
   view = undefined;
   addEventListener('focus', checkView);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkView(); });
   addEventListener('pagehide', e => { if (e.persisted) loseView(view); });
   addEventListener('pageshow', e => { if (e.persisted) checkView(); });
   checkView();

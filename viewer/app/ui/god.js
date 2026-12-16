@@ -365,6 +365,7 @@ function update(){
 }
 function bind(){
  box.onclick=e=>{
+   if(e.currentTarget!==box||!box?.isConnected)return;
    const pre=e.target.closest('[data-pre]');
    if(pre){const s=pre.closest('.op'),[m,v]=pre.dataset.pre.split(':');$('[data-f=mode]',s).value=m;$('[data-f=uah]',s).value=v;setOn(s,true);update();return}
    const a=e.target.closest('[data-gact]');
