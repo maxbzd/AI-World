@@ -6,7 +6,7 @@ pub use language::Topic;
 use language::{Intent, Register};
 pub use local::Local;
 use serde::Serialize;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Service {
@@ -215,6 +215,9 @@ pub struct Proposal {
 fn valid(id: u64) -> bool {
     (1..(1u64 << 53)).contains(&id)
 }
+fn minute(n: i64) -> bool {
+    (0..1_i64 << 53).contains(&n)
+}
 fn account(a: Account) -> bool {
     valid(a.account_id) && valid(a.app_id)
 }
@@ -232,8 +235,11 @@ fn eligible(turn: &Turn<'_>, source: &Read<'_>) -> bool {
         && source.reader.app_id == source.app_id
         && source.reader.account_id != source.account_id
         && turn.actor.account_id != source.account_id
+        && minute(source.created_minute)
         && source.created_minute <= turn.at_minute
-        && source.expires_minute.is_none_or(|e| turn.at_minute < e)
+        && source
+            .expires_minute
+            .is_none_or(|e| minute(e) && turn.at_minute < e)
 }
 
 /// An explicit opportunity to speak is not a mandate. None is normal. No RNG
@@ -248,6 +254,7 @@ pub fn decide(
     let p = turn.character;
     if matches!(strategy, Strategy::Off)
         || !p.valid()
+        || !minute(turn.at_minute)
         || !account(a)
         || !token(turn.world_id)
         || !token(turn.request_id)
@@ -270,7 +277,12 @@ pub fn decide(
             next_post_id: id,
             idea,
         } => {
-            if !idea.public_ok || idea.seen_minute > turn.at_minute || id == 0 || id == u32::MAX {
+            if !idea.public_ok
+                || !minute(idea.seen_minute)
+                || idea.seen_minute > turn.at_minute
+                || id == 0
+                || id == u32::MAX
+            {
                 return None;
             }
             // Don't silently widen an intended circle. Group policy belongs to #89.
@@ -402,26 +414,62 @@ pub fn decide(
 /// follower counts. Supply only reauthorized public roots with their visible
 /// derivatives. An inaccessible origin or expired mention contributes nothing.
 pub fn trace<'a>(now: i64, topic: Topic, rows: &[(Read<'a>, Option<u32>)]) -> (usize, usize) {
-    let mut roots = BTreeSet::new();
-    let mut services = BTreeSet::new();
+    if !minute(now) {
+        return (0, 0);
+    }
+    // Id order is the allocator order; each derivation must follow its parent.
+    // Conflicting representations of the same id fail closed.
+    let mut index = BTreeMap::new();
     for (r, origin) in rows {
-        if !r.public
-            || r.post_id == 0
-            || r.app_id != r.reader.app_id
-            || r.created_minute > now
-            || r.expires_minute.is_some_and(|e| e <= now)
-            || language::read(r.text).is_none_or(|(t, _)| t != topic)
+        let value = if r.public
+            && r.post_id > 0
+            && valid(r.account_id)
+            && account(r.reader)
+            && r.app_id == r.reader.app_id
+            && minute(r.created_minute)
+            && r.created_minute <= now
+            && r.expires_minute.is_none_or(|e| minute(e) && now < e)
+            && language::read(r.text).is_some_and(|(t, _)| t == topic)
         {
+            Some((
+                *origin,
+                r.reader.service.key(),
+                r.created_minute,
+                r.account_id,
+                r.app_id,
+                r.text,
+            ))
+        } else {
+            None
+        };
+        index
+            .entry(r.post_id)
+            .and_modify(|v| {
+                if *v != value {
+                    *v = None
+                }
+            })
+            .or_insert(value);
+    }
+    let mut roots = 0;
+    let mut accepted = BTreeMap::new();
+    let mut services = BTreeSet::new();
+    for (id, row) in index {
+        let Some((origin, key, at, ..)) = row else {
             continue;
-        }
-        if let Some(root) = origin {
-            if !roots.contains(root) {
+        };
+        if let Some(parent) = origin {
+            if !accepted.get(&parent).is_some_and(|minute| *minute <= at) {
                 continue;
             }
         } else {
-            roots.insert(r.post_id);
+            roots += 1;
         }
-        services.insert(r.reader.service.key());
+        accepted.insert(id, at);
+        services.insert(key);
     }
-    (roots.len(), services.len())
+    (roots, services.len())
 }
+
+#[cfg(test)]
+mod tests;

@@ -14,7 +14,11 @@ pub(super) struct Situation {
 impl Situation {
     pub(super) fn new(p: Character, audience: Audience, intent: Intent, can_help: bool) -> Self {
         Self {
-            question: intent == Intent::Question,
+            question: intent == Intent::Question
+                || intent == Intent::Need
+                    && !(can_help
+                        && p.kind >= 0.45
+                        && (p.outgoing >= 0.4 || audience == Audience::Friends)),
             offer: can_help
                 && intent == Intent::Need
                 && p.kind >= 0.45

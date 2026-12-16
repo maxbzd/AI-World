@@ -54,6 +54,13 @@ pub(super) fn read(text: &str) -> Option<(Topic, Intent)> {
     let s = w.join(" ");
     if [
         "не отвеч",
+        "не стоит отвеч",
+        "ответов не хочу",
+        "просьба воздержаться",
+        "ответы не нужны",
+        "не надо отклик",
+        "не нужно писать",
+        "не разрешаю",
         "без ответ",
         "не надо отвеч",
         "не пиш",
@@ -65,7 +72,10 @@ pub(super) fn read(text: &str) -> Option<(Topic, Intent)> {
         "досье",
         "парол",
         "не для публи",
-        "личн",
+        "личное",
+        "личная",
+        "личный",
+        "лично для",
         "не нужен ответ",
         "не надо писать",
         "не надо коммент",
@@ -86,6 +96,15 @@ pub(super) fn read(text: &str) -> Option<(Topic, Intent)> {
     {
         return None;
     }
+    let noun = |x: &str, r: &str| match r {
+        "хор" | "суп" | "код" | "роман" => x.strip_prefix(r).is_some_and(|end| {
+            matches!(
+                end,
+                "" | "а" | "у" | "е" | "ом" | "ы" | "ов" | "ам" | "ами" | "ах"
+            )
+        }),
+        _ => x.starts_with(r),
+    };
     let mut subject = None;
     for (topic, roots) in [
         (
@@ -117,7 +136,7 @@ pub(super) fn read(text: &str) -> Option<(Topic, Intent)> {
     ] {
         if roots
             .iter()
-            .any(|r| w.iter().any(|x| x.starts_with(r)) || r.contains(' ') && s.contains(r))
+            .any(|r| w.iter().any(|x| noun(x, r)) || r.contains(' ') && s.contains(r))
         {
             if subject.is_some() {
                 return None;
@@ -368,26 +387,44 @@ impl Register {
                 // Audience is an editorial cue, not a source of social facts.
                 let title = match self.from {
                     Some(From::Work) => "Рабочий вопрос",
-                    Some(From::Hobby) => "Для себя",
+                    Some(From::Hobby) => "Мысль на выходные",
                     _ => "К обсуждению",
                 };
                 let detail = n.detail;
-                let frame = match self.service {
-                    X => format!("{title}. {question}"),
-                    Threads => format!("А если начать с малого? {question}"),
-                    Instagram => format!("{}: {detail}.\n{question}", n.name),
-                    Tiktok => format!("Одна деталь: {detail}. {question}"),
-                    Youtube => format!("Тема разбора: {detail}. {question}"),
-                    Telegram => format!("{title}: {detail}.\n{question}"),
-                    Discord => format!("Есть минутка? {question}"),
+                let (frame, angle) = match self.service {
+                    X => (format!("{title}. {question}"), u8::from(alt)),
+                    Threads => (format!("А если начать с малого? {}", n.alternative), 2),
+                    Instagram => {
+                        let note = if self.precise {
+                            "Разберём одну деталь"
+                        } else {
+                            "Хочется показать поближе"
+                        };
+                        (format!("{}: {detail}.\n{note}. {}", n.name, n.ask), 3)
+                    }
+                    Tiktok => (format!("Одна деталь: {detail}. {}", n.start), 4),
+                    Youtube => (format!("Тема разбора: {detail}. {}", n.second), 5),
+                    Telegram => (format!("{title}: {detail}.\n{}", n.ask), 6),
+                    Discord => (
+                        format!(
+                            "{} {}",
+                            if self.warm {
+                                "Кто со мной?"
+                            } else {
+                                "Есть минутка?"
+                            },
+                            n.alternative
+                        ),
+                        7,
+                    ),
                 };
                 let intro = match self.audience {
-                    Friends if self.warm => "Ребята, подскажите. ",
+                    Friends if self.warm => "Ребята! ",
                     Friends => "Посоветуемся? ",
                     Peers => "Коллеги, сверим подходы. ",
                     Public => "",
                 };
-                return (format!("{intro}{frame}"), u8::from(alt));
+                return (format!("{intro}{frame}"), angle);
             }
             Quote => {
                 return (
@@ -403,7 +440,7 @@ impl Register {
                     match self.service {
                         Threads => format!("Кто хочет проверить на практике? {}", n.alternative),
                         Telegram => {
-                            format!("Для следующей встречи: {}. {}", n.detail, n.alternative)
+                            format!("Вопрос для обсуждения. {}", n.alternative)
                         }
                         _ => format!("Как ещё это проверить? {}", n.alternative),
                     },

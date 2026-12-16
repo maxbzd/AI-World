@@ -1,0 +1,126 @@
+diff --git a/core/src/sim.rs b/core/src/sim.rs
+index 10266e0..fbdbfa3 100644
+--- a/core/src/sim.rs
++++ b/core/src/sim.rs
+@@ -79,6 +79,7 @@ pub struct Sim {
+     scheduled: BTreeSet<ResidentId>,
+     pub stats: RunStats,
+     pub reactions83: bool,
++    pub voices88: bool,
+     pub reading: social::reading::Reading,
+     /// Commit granularity of `run_until`, in simulated days. `None` commits once a month. A smaller
+     /// step lets a viewer follow a slow run (real models) and bounds what a failure rolls back.
+@@ -108,7 +109,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
+ impl Sim {
+     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
+         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
+-        Sim { reactions83: false, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
++        Sim { voices88:false, reactions83: false, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+     }
+
+     /// Creates a new world file with a founding population drawn from the pack's statistics.
+@@ -986,7 +987,7 @@ impl Sim {
+         }
+         if self.reactions83 && weekly && offline && player.is_none() && self.reading.rule.is_none() {
+             let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
+-            if let Some(event) = social::accounts::discussion83::decide(&self.world,id,clock,judge,&context)? {
++            if let Some(event) = social::accounts::discussion83::decide(&self.world,id,clock,judge,&context,self.voices88)? {
+                 self.emit(clock,event)?;
+                 clock = clock.plus_minutes(15);
+                 self.stats.actions_ok += 1;
+diff --git a/core/src/social.rs b/core/src/social.rs
+index 3f360c4..2aef0a9 100644
+--- a/core/src/social.rs
++++ b/core/src/social.rs
+@@ -5,6 +5,7 @@
+
+ pub mod accounts;
+ pub mod reactions;
++pub mod voices;
+ pub mod reading;
+
+ use crate::pack::SocialCfg;
+diff --git a/core/src/social/reactions/bridge.rs b/core/src/social/reactions/bridge.rs
+index 2208a9c..8c41939 100644
+--- a/core/src/social/reactions/bridge.rs
++++ b/core/src/social/reactions/bridge.rs
+@@ -7,6 +7,8 @@ use crate::{
+     social::reactions as rx,
+ };
+ use rx::Gate;
++#[path = "../voices/bridge.rs"]
++mod policy88;
+
+ struct Permissions<'a> {
+     w: &'a World,
+@@ -155,7 +157,7 @@ impl Sim {
+             }
+             return deny("request_conflict");
+         }
+-        if r.request_id.starts_with("game83:") {
++        if r.request_id.starts_with("game83:") || r.request_id.starts_with("game88:") {
+             return deny("reserved");
+         }
+         let now = w.now;
+@@ -262,6 +264,7 @@ fn choose(
+     principal: u32,
+     t: SimTime,
+     session: &archive::Session,
++    voices88: bool,
+ ) -> Option<rx::Confirmed> {
+     let reg = &w.social_registry;
+     let me = w.residents.get(&principal)?;
+@@ -295,7 +298,11 @@ fn choose(
+                 {
+                     continue;
+                 }
+-                let request = rx::Request {
++                let request = if voices88 {
++                    let Some(req) = policy88::request(&gate, principal, t, week, a.id, id)
++                    else { continue };
++                    req
++                } else { rx::Request {
+                     request_id: format!("game83:{principal}:{}", week.0),
+                     world_id: session.id.clone(),
+                     expected_revision: reg.revision,
+@@ -304,7 +311,7 @@ fn choose(
+                     target_kind: rx::Target::Post,
+                     target_id: id.into(),
+                     payload: rx::Payload::default(),
+-                };
++                }};
+                 if reg.receipts.contains_key(&request.request_id) {
+                     return None;
+                 }
+@@ -329,11 +336,12 @@ pub(crate) fn decide(
+     at: SimTime,
+     judge: crate::judge::Judge,
+     context: &crate::mind::DecisionContext,
++    voices88: bool,
+ ) -> Result<Option<Event>> {
+     let Some(session) = w.social_registry.session.as_deref() else {
+         return Ok(None);
+     };
+-    let Some(record) = choose(w, principal, at, session) else {
++    let Some(record) = choose(w, principal, at, session, voices88) else {
+         return Ok(None);
+     };
+     let mut actions = judge.resolve(w, principal, INTENT, &[primitive()], at, context)?;
+@@ -362,7 +370,7 @@ pub(crate) fn check<'a>(
+     let record = match ev {
+         Event::ReactionV7 { record } => {
+             ensure!(
+-                !record.request.request_id.starts_with("game83:"),
++                !record.request.request_id.starts_with("game83:") && !record.request.request_id.starts_with("game88:"),
+                 "invalid source"
+             );
+             record.as_ref()
+@@ -382,7 +390,7 @@ pub(crate) fn check<'a>(
+             ensure!(
+                 intent == INTENT
+                     && actions.len() == 1
+-                    && choose(w, *id, t, &session).as_ref() == Some(e),
++                    && choose(w, *id, t, &session, e.request.request_id.starts_with("game88:")).as_ref() == Some(e),
+                 "invalid decision"
+             );
+             // Rebuild the exact Socialize outcome (including experience); no extra cash or activity.
