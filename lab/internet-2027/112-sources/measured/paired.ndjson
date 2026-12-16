@@ -1,0 +1,8 @@
+{"seed": 112201, "off": {"ms": 207.645, "peak_kib": 26716}, "journal": {"events": 401, "sha256": "a402bd941f6a6ca9b6910081a88da0b6983d761374e8100f45f15d60ae3b4f64"}, "base": {"ms": 217.16, "peak_kib": 26468}}
+{"seed": 112202, "base": {"ms": 215.984, "peak_kib": 26312}, "journal": {"events": 403, "sha256": "08028052a1e912614d1663e92a969eab84bd3f0a0d0221e27acd3a6524ef6301"}, "off": {"ms": 209.464, "peak_kib": 27056}}
+{"seed": 112203, "off": {"ms": 227.21, "peak_kib": 26996}, "journal": {"events": 377, "sha256": "aec50ddf5c3126dbc04b214a7e8ac4a53ea2ead869660f22b43842c60516c3c9"}, "base": {"ms": 531.786, "peak_kib": 26448}}
+{"seed": 112204, "base": {"ms": 237.478, "peak_kib": 26148}, "journal": {"events": 403, "sha256": "918405ac46ab3782c92de510563191fa9fc216590ea91e5bde60e6b9fdcce0e7"}, "off": {"ms": 223.722, "peak_kib": 26892}}
+{"seed": 112205, "off": {"ms": 544.523, "peak_kib": 26768}, "journal": {"events": 404, "sha256": "4385b8e74057d09da4aebe977cc485121c3cb141dbdf80525d27f1a1119b4ed5"}, "base": {"ms": 200.115, "peak_kib": 26540}}
+{"seed": 112206, "base": {"ms": 209.163, "peak_kib": 26376}, "journal": {"events": 423, "sha256": "f2080be884fc80ae14108cefbf34df36396ff2aa941d0eac14dc1d56f44cb8fc"}, "off": {"ms": 209.291, "peak_kib": 26816}}
+{"seed": 112207, "off": {"ms": 506.154, "peak_kib": 26928}, "journal": {"events": 396, "sha256": "51ce49fcdaa83b5e7020ecd69d5b133f65a3bccc5d9f5708c4343e85f0033746"}, "base": {"ms": 240.962, "peak_kib": 26304}}
+{"seed": 112208, "base": {"ms": 256.013, "peak_kib": 26284}, "journal": {"events": 412, "sha256": "c519af5c482191329b58004114f3cfc5615e6b62a61d38cbf906d5dab440c359"}, "off": {"ms": 269.791, "peak_kib": 26684}}

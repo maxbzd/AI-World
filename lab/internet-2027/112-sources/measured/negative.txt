@@ -1,0 +1,4 @@
+rejected: foreign publication at 84
+rejected: future version at 84
+rejected: wrong recipient at 85
+rejected: reversed opinion at 86
