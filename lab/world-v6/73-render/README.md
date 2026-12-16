@@ -30,6 +30,13 @@ app, server, core, Cargo.lock и модель города совпадают. �
 на loopback, использует отдельный временный каталог, MockMind и отключённую
 проверку обновлений. В настоящие миры заходить не нужно.
 
+Команды ниже разделяют два профиля: **стандартный** запуск и отдельную
+сравнимую серию на **CPU 0** (Linux, util-linux, процессор 0 доступен).
+Код smoke, флаги WebGL и тайм-ауты в обоих случаях одинаковые. Не переносите
+результат одного профиля на другой. Сценарий записывает ненулевой код
+стандартного прогона, продолжает остальные проверки и возвращает этот код
+в конце. Отказы неизменённых баз также сохраняются в stock.json.
+
 ~~~sh
 set -eu
 export PYTHONDONTWRITEBYTECODE=1
@@ -40,6 +47,7 @@ PRE=lab/world-v5/59-city
 OLD=86012594a125a26329bc48994f3e4eafa3d65279
 PIN=03ad7374a9e96aee5c1fedd96c0c4b43c7543d9e
 OUT=$(mktemp -d)
+echo "$OUT"
 git worktree add --detach "$OUT/old" "$OLD"
 git worktree add --detach "$OUT/city" "$PIN"
 git diff --exit-code "$OLD" "$PIN" -- app core server Cargo.lock viewer/data
@@ -64,20 +72,25 @@ python3 "$LAB/fallback.py" "$OUT/flat-app" --exe "$EXE"
 python3 "$LAB/fallback.py" "$OUT/flat-app-webgl1" --webgl1 --exe "$EXE"
 # Прошлые ошибки оставляем видимыми, в том числе код возврата и stdout исходного скрипта.
 for dir in old city; do
-  python3 "$LAB/probe.py" "$EXE" "$OUT/$dir" "$OUT/stock-$dir" --mode smoke || echo "inspect stock-$dir/stock.json"
+  python3 "$LAB/probe.py" "$EXE" "$OUT/$dir" "$OUT/default-$dir" --mode smoke || echo "inspect default-$dir/stock.json"
+  taskset -c 0 python3 "$LAB/probe.py" "$EXE" "$OUT/$dir" "$OUT/stock-$dir" --mode smoke || echo "inspect stock-$dir/stock.json"
 done
-python3 "$LAB/probe.py" "$EXE" . "$OUT/stock" --mode smoke
-python3 "$LAB/measure.py" "$EXE" "$OUT/before" --root "$OUT/city"
-python3 "$LAB/measure.py" "$EXE" "$OUT/after" --before "$OUT/before"
+standard_rc=0
+python3 "$LAB/probe.py" "$EXE" . "$OUT/default" --mode smoke || standard_rc=$?
+echo "default rc=$standard_rc"
+taskset -c 0 python3 "$LAB/probe.py" "$EXE" . "$OUT/stock" --mode smoke
+taskset -c 0 python3 "$LAB/measure.py" "$EXE" "$OUT/before" --root "$OUT/city"
+taskset -c 0 python3 "$LAB/measure.py" "$EXE" "$OUT/after" --before "$OUT/before"
 # Контроль потери неподвижного кадра: те же проверки для старой и новой копии.
-python3 "$LAB/loss_control.py" "$EXE" "$OUT/city" "$OUT/loss-old" || echo "inspect loss-old/loss.json"
-python3 "$LAB/loss_control.py" "$EXE" . "$OUT/loss-new"
-python3 "$LAB/recovery.py" "$EXE" "$OUT/recovery"
-python3 "$LAB/recovery.py" "$EXE" "$OUT/fresh" --fresh
-python3 "$PRE/scenarios.py" "$EXE" "$OUT/day" recheck
+taskset -c 0 python3 "$LAB/loss_control.py" "$EXE" "$OUT/city" "$OUT/loss-old" || echo "inspect loss-old/loss.json"
+taskset -c 0 python3 "$LAB/loss_control.py" "$EXE" . "$OUT/loss-new"
+taskset -c 0 python3 "$LAB/recovery.py" "$EXE" "$OUT/recovery"
+taskset -c 0 python3 "$LAB/recovery.py" "$EXE" "$OUT/fresh" --fresh
+taskset -c 0 python3 "$PRE/scenarios.py" "$EXE" "$OUT/day" recheck
 git worktree remove "$OUT/old"
 git worktree remove "$OUT/city"
 echo "$OUT"
+(exit "$standard_rc")
 ~~~
 
 Для полного текста GL и исходников неудачной программы при необходимости
@@ -117,8 +130,7 @@ LINK_STATUS, не меняет результат WebGL. Выгружает по
 git switch --detach 03ad7374a9e96aee5c1fedd96c0c4b43c7543d9e
 ~~~
 
-Для отдельного профиля CPU 0 на Linux добавьте `taskset -c 0` **перед
-python3** для всех сравниваемых вариантов. Это ограничение диспетчера
+`taskset -c 0` перед python3 — ограничение диспетчера
 CPU для всех дочерних процессов, не замена SwiftShader и не один поток
 драйвера. Если есть лимит на непрерывный замер, запускайте отдельный
 процесс для каждого города (те же размеры, семплы и критерии):
