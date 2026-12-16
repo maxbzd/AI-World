@@ -463,6 +463,15 @@ fn main() {
     }
     sim.run_until(finish).unwrap();
     let digest = sim.world.digest();
+    if mode == "quiet" {
+        assert!(
+            sim.discussion(Viewer::Observer, 1, 0, 20)
+                .unwrap()
+                .is_none()
+        );
+        sim.reactions83 = true; // turn on the projection only after the trial
+        assert_eq!(sim.world.digest(), digest);
+    }
     let thread = sim.discussion(Viewer::Observer, 1, 0, 20).unwrap().unwrap();
     drop(sim);
     let sim = reopen(path, false);
