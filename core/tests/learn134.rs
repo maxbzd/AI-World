@@ -321,3 +321,72 @@ fn malformed_program_and_answer_fail_closed() {
     }
     assert_eq!(before, o.desk().unwrap().revision);
 }
+
+#[test]
+fn completed_work_is_not_an_extra_simultaneous_action() {
+    use aiworld_core::model::Primitive;
+    let f = Fixture::new("simultaneous");
+    let o = f.owner(f.pupil);
+    assert!(o.submit(request(&o, "checked", first())).unwrap().accepted);
+    let mut sim = f.open();
+    let post = Primitive::Post {
+        text: "Афиша".into(),
+        topic: "culture".into(),
+    };
+    let now = sim.world.now;
+    assert!(
+        !sim.act_now(f.pupil, "афиша", vec![post.clone()], now.plus_minutes(29))
+            .unwrap()[0]
+            .ok
+    );
+    assert!(
+        sim.act_now(f.pupil, "афиша", vec![post], now.plus_minutes(30))
+            .unwrap()[0]
+            .ok
+    );
+}
+#[test]
+fn receipt_cannot_be_relabelled_as_a_public_record() {
+    let f = Fixture::new("label");
+    let o = f.owner(f.pupil);
+    assert!(o.submit(request(&o, "session", first())).unwrap().accepted);
+    let db = Connection::open(&f.db).unwrap();
+    db.execute(
+        "UPDATE events SET kind='effects',subject=7 WHERE kind='learn_v1'",
+        [],
+    )
+    .unwrap();
+    assert!(o.desk().is_err());
+    assert!(Sim::open_saved(&f.db, pack(), brain()).is_err());
+}
+#[test]
+fn no_leak_of_an_unpublished_assignment_after_first_pass() {
+    let f = Fixture::new("removed");
+    let c = f.publish();
+    let o = f.owner(f.pupil);
+    let t = f.owner(f.teacher);
+    assert!(
+        o.submit(request(&o, "study", submit(c, 1, "Свободно: 30", 345)))
+            .unwrap()
+            .accepted
+    );
+    assert!(
+        t.submit(request(&t, "withdraw", Action::Close { course: c }))
+            .unwrap()
+            .accepted
+    );
+    let d = o.desk().unwrap();
+    let item = d.cards.iter().find(|x| x.course.id == c).unwrap();
+    assert!(!item.open && item.next_exercise.is_none() && item.course.teacher.is_none());
+    assert_eq!(item.progress.paid_minor, 345);
+    assert!(
+        serde_json::to_value(item).unwrap()["course"]
+            .get("brief")
+            .is_none()
+    );
+    assert!(
+        !serde_json::to_string(&d)
+            .unwrap()
+            .contains("Лекция в студии")
+    );
+}

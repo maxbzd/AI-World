@@ -101,7 +101,12 @@ pub struct Course {
     pub service_key: String,
     pub platform: String,
     pub teacher: Option<u32>,
+    #[serde(skip_serializing_if = "withdrawn")]
     pub brief: Brief,
+}
+
+fn withdrawn(brief: &Brief) -> bool {
+    brief.places == 0
 }
 
 impl Course {
@@ -181,12 +186,21 @@ impl Course {
 pub struct School {
     programs: BTreeMap<i64, Course>,
     closed: BTreeSet<i64>,
+    reservation: BTreeMap<u32, i64>,
     progress: BTreeMap<(u32, i64), Progress>,
     // Retry index is private and scoped to the existing journal.
     seen: BTreeMap<String, (Request, Receipt)>,
 }
 
 impl School {
+    // Standalone R6 guard; the joint host must reserve the identical
+    // interval in #95, not another consecutive half-hour.
+    pub(crate) fn occupied(&self, id: u32, t: SimTime) -> bool {
+        self.reservation
+            .get(&id)
+            .is_some_and(|start| t.0 >= *start && t.0 < start.saturating_add(MINUTES))
+    }
+
     fn course(&self, id: i64) -> Option<Course> {
         Course::built_in(id).or_else(|| self.programs.get(&id).cloned())
     }
@@ -204,6 +218,9 @@ impl School {
     pub(crate) fn apply(&mut self, r: &Record) {
         let q = &r.request;
         let id = r.receipt.course;
+        if r.receipt.cost_minutes > 0 {
+            self.reservation.insert(q.actor, q.expected_minute);
+        }
         match &q.action {
             Action::Publish { brief } => {
                 self.programs.insert(id, Course::author(id, q.actor, brief));
@@ -230,7 +247,12 @@ fn user(w: &World, id: u32, at: SimTime) -> Result<&Resident> {
 }
 
 fn clean(s: &str, max: usize) -> bool {
-    !s.is_empty() && s.trim() == s && s.chars().count() <= max && !s.chars().any(char::is_control)
+    !s.is_empty()
+        && s.trim() == s
+        && s.chars().count() <= max
+        && !s
+            .chars()
+            .any(|c| c.is_control() || matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}'))
 }
 
 fn slot(w: &World, r: &Resident, t: SimTime) -> Result<()> {

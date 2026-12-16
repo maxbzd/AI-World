@@ -170,7 +170,7 @@ impl FileOwner {
                 .into_iter()
                 .chain(s.programs.keys().copied())
                 .filter_map(|id| {
-                    let course = s.course(id)?;
+                    let mut course = s.course(id)?;
                     let open = !s.closed.contains(&id)
                         && course.teacher.is_none_or(|t| user(w, t, w.now).is_ok());
                     if !open
@@ -178,6 +178,17 @@ impl FileOwner {
                         && !s.progress.contains_key(&(actor, id))
                     {
                         return None;
+                    }
+                    // Retain earned progress, not the withdrawn brief or its author.
+                    if !open && course.teacher != Some(actor) {
+                        course.teacher = None;
+                        course.brief = Brief {
+                            title: "Снятая программа".into(),
+                            places: 0,
+                            taken: 0,
+                            ticket_minor: 0,
+                            fee_minor: 0,
+                        };
                     }
                     let progress = s.progress.get(&(actor, id)).cloned().unwrap_or_default();
                     let next_exercise = (open
