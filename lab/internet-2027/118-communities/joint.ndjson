@@ -1,0 +1,11 @@
+{"accounts":[11800100,11800101,11800102],"attended":2,"club":102,"duration_minutes":30,"meeting":118,"people":[1,2,3],"rights":[true,true,false],"room":102,"seed":118001,"source_seq":218,"start_minute":1200}
+{"accounts":[11800200,11800201,11800202],"attended":2,"club":102,"duration_minutes":30,"meeting":118,"people":[1,2,3],"rights":[true,true,false],"room":102,"seed":118002,"source_seq":230,"start_minute":1200}
+{"accounts":[11800300,11800301,11800302],"attended":2,"club":102,"duration_minutes":30,"meeting":118,"people":[1,2,3],"rights":[true,true,false],"room":102,"seed":118003,"source_seq":221,"start_minute":1200}
+{"accounts":[11820100,11820101,11820102],"attended":2,"club":102,"duration_minutes":30,"meeting":118,"people":[1,2,3],"rights":[true,true,false],"room":102,"seed":118201,"source_seq":221,"start_minute":1200}
+{"accounts":[11820200,11820201,11820202],"attended":2,"club":102,"duration_minutes":30,"meeting":118,"people":[1,2,3],"rights":[true,true,false],"room":102,"seed":118202,"source_seq":229,"start_minute":1200}
+{"accounts":[11820300,11820301,11820302],"attended":2,"club":102,"duration_minutes":30,"meeting":118,"people":[1,2,3],"rights":[true,true,false],"room":102,"seed":118203,"source_seq":233,"start_minute":1200}
+{"accounts":[11820400,11820401,11820402],"attended":2,"club":102,"duration_minutes":30,"meeting":118,"people":[1,2,3],"rights":[true,true,false],"room":102,"seed":118204,"source_seq":218,"start_minute":1200}
+{"accounts":[11820500,11820501,11820502],"attended":2,"club":102,"duration_minutes":30,"meeting":118,"people":[1,2,3],"rights":[true,true,false],"room":102,"seed":118205,"source_seq":216,"start_minute":1200}
+{"accounts":[11820600,11820601,11820602],"attended":2,"club":102,"duration_minutes":30,"meeting":118,"people":[1,2,3],"rights":[true,true,false],"room":102,"seed":118206,"source_seq":224,"start_minute":1200}
+{"accounts":[11820700,11820701,11820702],"attended":2,"club":102,"duration_minutes":30,"meeting":118,"people":[1,2,3],"rights":[true,true,false],"room":102,"seed":118207,"source_seq":224,"start_minute":1200}
+{"accounts":[11820800,11820801,11820802],"attended":2,"club":102,"duration_minutes":30,"meeting":118,"people":[1,2,3],"rights":[true,true,false],"room":102,"seed":118208,"source_seq":223,"start_minute":1200}

@@ -1,0 +1,3 @@
+{"seed": 118001, "meeting_seq": 302, "minutes": 60, "conflicts": [[237, 1154, 7, "create_work"]], "fewer": {"create_work": 1}, "more": {}, "wallets_delta": 45002, "actions_cash_delta": 45002}
+{"seed": 118002, "meeting_seq": 315, "minutes": 30, "conflicts": [], "fewer": {}, "more": {}, "wallets_delta": 0, "actions_cash_delta": 0}
+{"seed": 118003, "meeting_seq": 305, "minutes": 60, "conflicts": [], "fewer": {}, "more": {}, "wallets_delta": 0, "actions_cash_delta": 0}
