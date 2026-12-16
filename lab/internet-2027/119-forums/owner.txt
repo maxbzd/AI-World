@@ -1,0 +1,118 @@
+AI World · Режим Бога. Назначенные действия в копии симуляции {'at_minute': 0, 'revision': 33, 'simulation': 'AI World', 'world_id': 'cli-b1a6c39f2f2a6128'}
+№1: create → событие 34, 10 мин
+№2: ask → событие 35, 10 мин
+№3: reply → событие 36, 5 мин
+№4: reply → событие 37, 5 мин
+№5: vote → событие 38, 1 мин
+№6: vote → событие 39, 1 мин
+№7: vote → событие 40, 1 мин
+№2: accept → событие 41, 2 мин
+{
+  "question": {
+    "accepted_reply": 36,
+    "at_minute": 0,
+    "author": 2,
+    "batch": {
+      "delivery_minor": 345,
+      "unit_minor": 4000,
+      "units": 3
+    },
+    "depth": 0,
+    "id": 35,
+    "parent_id": null,
+    "reply_count": 2,
+    "score": 0,
+    "section": 34,
+    "service_key": "reddit",
+    "status": "open",
+    "text": "Сколько стоят три отреза ткани с доставкой?",
+    "thread": 35,
+    "total_minor": null
+  },
+  "replies": [
+    {
+      "at_minute": 0,
+      "author": 3,
+      "depth": 1,
+      "id": 36,
+      "parent_id": 35,
+      "score": 3,
+      "section": 34,
+      "service_key": "reddit",
+      "status": "open",
+      "text": "Три раза по 40",
+      "thread": 35,
+      "total_minor": 12000
+    },
+    {
+      "at_minute": 0,
+      "author": 4,
+      "depth": 2,
+      "id": 37,
+      "parent_id": 36,
+      "score": 0,
+      "section": 34,
+      "service_key": "reddit",
+      "status": "open",
+      "text": "Нужно добавить доставку один раз.",
+      "thread": 35,
+      "total_minor": 12345
+    }
+  ],
+  "section": {
+    "can_moderate": false,
+    "id": 34,
+    "owner": 1,
+    "rules": {
+      "members_only": false,
+      "text": "Проверяем смету до закупки",
+      "voting": true
+    },
+    "rules_version": 34,
+    "service_key": "reddit",
+    "title": "Театральная мастерская"
+  }
+}
+№8: verify → событие 42, 30 мин
+{
+  "agrees": true,
+  "at_minute": 15,
+  "change": 0.0,
+  "computed_minor": 12345,
+  "method": "line",
+  "minutes": 30,
+  "note": "Ценообразование · не получилось разобраться",
+  "proof_seq": 42,
+  "reply": 37,
+  "skill": "pricing"
+}
+№9: verify → событие 43, 30 мин
+{
+  "agrees": true,
+  "at_minute": 15,
+  "change": 0.1643371433019638,
+  "computed_minor": 12345,
+  "method": "sum",
+  "minutes": 30,
+  "note": "Ценообразование · получилось применить на деле",
+  "proof_seq": 43,
+  "reply": 37,
+  "skill": "pricing"
+}
+№10: verify → событие 44, 30 мин
+{
+  "agrees": false,
+  "at_minute": 15,
+  "change": 0.0,
+  "computed_minor": 12345,
+  "method": "line",
+  "minutes": 30,
+  "note": "Проверка фактов · не получилось разобраться",
+  "proof_seq": 44,
+  "reply": 36,
+  "skill": "evidence"
+}
+№1: moderate → событие 45, 2 мин
+{
+  "hits": []
+}
