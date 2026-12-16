@@ -57,16 +57,17 @@ def report(cli, db):
 def stories(a, seed, arm, found):
     # Only cut readable windows after the measured run. Never filter worlds for statistics.
     for x in a.log:
-        if "family" not in found and x["action"] == "thanks" and 2 in (x["id"], x["to"]):
+        if "family" not in found and x["action"] == "thanks" and {x["id"], x["to"]} == {2, 4}:
             rows = [v for v in a.log if v.get("key") == x["key"]]
             found["family"] = dict(seed=seed, arm=arm, events=rows)
-        if "moved" not in found and x["action"] == "thanks" and x["at"]//DAY > x["key"][1]:
-            found["moved"] = dict(seed=seed, arm=arm, events=[
+        if "later" not in found and x["action"] == "thanks" and x["at"]//DAY > x["key"][1]:
+            found["later"] = dict(seed=seed, arm=arm, events=[
                 v for v in a.log if v.get("key") == x["key"]])
         if "refusal" not in found and x["action"] == "no" and x["reason"] == "choice":
             found["refusal"] = dict(seed=seed, arm=arm, events=[
                 v for v in a.log if v.get("key") == x["key"]])
-        if "friends" not in found and x["action"] == "meeting":
+        if ("friends" not in found and x["action"] == "meeting" and
+                sorted((x["id"], x["to"])) in ([1, 2], [2, 5], [1, 3], [3, 5], [3, 6], [4, 6], [5, 6])):
             found["friends"] = dict(seed=seed, arm=arm, events=[x])
     for actor, label in [(3, "music"), (7, "quiet")]:
         for start in range(0, 84, 7):
@@ -119,7 +120,8 @@ def play(args, seed, found, out):
                              state=state, **a.m))
             if args.logs:
                 save(out / f"{seed}-{arm}.json", dict(actions=a.log, people=dict(a.people),
-                     roles=a.notes, conflicts={i: [vars(s) for s in slots if s.shift]
+                     roles=a.notes, overlaps=a.collisions, kin_cases=a.kin_cases,
+                     conflicts={i: [vars(s) for s in slots if s.shift]
                                                for i, slots in a.slots.items()}))
         if args.original:
             check(rows[0] | {"arm": "A"} == rows[1], "O/A differ")
@@ -161,7 +163,13 @@ def compare(rows):
             v = [by[s, x][key] - by[s, y][key] for s in seeds]
             paired[x+"-"+y][key] = {"lower": sum(d < 0 for d in v), "equal": v.count(0),
                                     "higher": sum(d > 0 for d in v), "delta": v}
-    return dict(n=len(seeds), metrics=summary, gates=gates, next_test=choose, paired=paired)
+    # Diagnostic from #57, never a substitute for the registered full sample.
+    safe = [s for s in seeds if not any(r["kin_pair"] for r in rows if r["seed"] == s)]
+    check_kin = {arm: {k: sum(by[s, arm][k] for s in safe)
+                       for k in ("met", "clear_met", "accepted", "done")}
+                 for arm in summary}
+    return dict(n=len(seeds), metrics=summary, gates=gates, next_test=choose, paired=paired,
+                diagnostic_no_kin_pair=dict(seeds=safe, metrics=check_kin))
 
 
 def main():

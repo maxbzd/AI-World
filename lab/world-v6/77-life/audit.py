@@ -8,7 +8,7 @@ END = DAY * 90
 REASONS = ("choice", "occupied", "ill", "moved", "away", "covered",
            "expired", "switched", "relationship")
 REST = ("sleep", "walk", "relax", "series")
-KEYS = ("events met clear_met missed future shift_meeting native_meeting_overlap "
+KEYS = ("events met clear_met missed future shift_meeting native_meeting_overlap kin_pair "
         "native_overlap module_overlap module_shift submitted declined voluntary accepted "
         "later started done thanked stopped unfulfilled open expired chat chores helper "
         "max_load peak_week peak_jobs rest hobby solo7").split()
@@ -72,7 +72,9 @@ class Audit:
         self.names = {}
         self.slots = defaultdict(list)
         self.load = defaultdict(Counter)
-        self.collision = set()
+        self.collisions = []
+        self.kin = set()
+        self.kin_cases = []
         self.notes = []
 
     def reserve(self, i, at, duration, seq, activity, ours=False):
@@ -161,6 +163,12 @@ class Audit:
         fx = a["effects"]
         name, n = kind(a), a["minutes"]
         tags = marker(fx)
+        # Failed attempts matter when choosing a genuinely uneventful week.
+        if name in ("start_business", "invest", "seek_funding", "buy_shares", "sell_shares",
+                    "discovery", "initiative", "date", "propose", "breakup"):
+            self.notes.append((seq, at, who, name))
+            if name in ("date", "propose"):
+                self.notes.append((seq, at, a["primitive"]["who"], name))
         self.reserve(who, at, n, seq, name, bool(tags))
         if tags:
             check(who in range(1, 8) and a["ok"] and at % DAY == 1280
@@ -176,6 +184,8 @@ class Audit:
                 check(name == "chores" and any(d["type"] == "stat" and d["stat"] == "energy"
                                               and d["d"] == -5 for i, d in fx if i == who),
                       "work was not paid for with time and energy")
+                check(entry.get("note") == a["note"] and "75 минут без оплаты" in a["note"]
+                      and f"для #{tags['job']['owner']}" in a["note"], "invisible beneficiary")
                 self.help(seq, at, who, tags, fx, True)
             else:
                 check(tags["kind"] == "personal", "unknown receipt")
@@ -187,6 +197,18 @@ class Audit:
                 self.m["visits"] += 1
             elif name == "say":
                 self.reserve(p["to"], at, n, seq, "listen")
+            elif name == "party":
+                for i, d in fx:
+                    if i != who and d["type"] == "remember":
+                        self.reserve(i, at, n, seq, "party_guest")
+            elif name == "host_event":
+                for i, d in fx:
+                    if i != who and d["type"] == "relation" and d["with"] == who:
+                        self.reserve(i, at, n, seq, "attendee")
+            elif name in ("date", "propose", "breakup"):
+                for _, d in fx:
+                    if d["type"] in ("couple", "uncouple"):
+                        self.reserve(d["with"], at, n, seq, "other")
             amount = min(n, END-at)
             subj = a["primitive"].get("subject")
             if name == "chores" and (not tags or tags["kind"] != "help"):
@@ -214,6 +236,11 @@ class Audit:
     def update(self, seq, t, effects):
         for i, d in effects:
             op = d["type"]
+            if op == "parent":
+                self.kin.add(frozenset((i, d["parent"])))
+            if op == "couple" and frozenset((i, d["with"])) in self.kin:
+                self.m["kin_pair"] += 1
+                self.kin_cases.append(dict(seq=seq, at=t, id=i, to=d["with"]))
             if op in ("move_city", "quit", "employ", "set_job", "mobilize") or (
                     op == "convict" and d["prison_months"]):
                 self.business.pop(i, None)
@@ -284,6 +311,7 @@ class Audit:
                     if b.at >= a.end:
                         break
                     m["module_overlap" if a.ours or b.ours else "native_overlap"] += 1
+                    self.collisions.append([vars(a), vars(b)])
                     for x in (a, b):
                         if x.activity == "meeting":
                             bad_meetings.add(x.seq)

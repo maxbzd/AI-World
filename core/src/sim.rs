@@ -970,7 +970,7 @@ impl Sim {
                 let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
                 judge.resolve(&self.world, id, intent, planned, clock, &context)?
             };
-            self.evenings.protect_guests(clock, &mut actions);
+            self.evenings.protect_guests(id, clock, &mut actions);
             if let (Some(c),Some(a))=(&player,actions.first_mut()){
                 let entry=crate::life::Entry{at:t,activity:c.activity.clone(),subject:c.subject.clone(),note:a.note.clone(),minutes:a.minutes,change:a.effects.iter().find_map(|(_,d)|match d{
                     Delta::Life{record}=>match record.as_ref(){crate::life::Change::Session{entry,..}=>Some(entry.change),_=>None},_=>None
@@ -991,6 +991,8 @@ impl Sim {
         if allow_routine && clock < t.plus_days(1) {
             let me = &self.world.residents[&id];
             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
+                self.evenings.protect_guests(id, clock, std::slice::from_mut(&mut action));
+                if !action.ok { return Ok(()); }
                 let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
                 self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
                 self.stats.actions_ok += 1;
@@ -1106,7 +1108,7 @@ impl Sim {
             let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
             judge.resolve(&self.world, id, intent, &prims, t, &context)?
         };
-        self.evenings.protect_guests(t, &mut actions);
+        self.evenings.protect_guests(id, t, &mut actions);
         self.store.begin()?;
         self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
         self.store.commit()?;

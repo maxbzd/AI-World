@@ -148,6 +148,8 @@ fn reply_and_completion_are_separate_and_charged() {
     assert_eq!(s.world.residents[&2].cash_minor, cash);
     assert_eq!(s.world.residents[&1].relations[&2], before);
     assert_eq!(actions(&s).last().unwrap().0, Stage::Start);
+    let note = &s.world.paths[&2].history.last().unwrap().note;
+    assert!(note.contains("для #1") && note.contains("75 минут без оплаты"));
     s.run_until(at(&j, DONE)).unwrap();
     assert_eq!(actions(&s).last().unwrap().0, Stage::Done);
     assert_eq!(s.world.residents[&1].relations[&2], before);
@@ -182,6 +184,7 @@ fn duplicate_offer_other_helper_and_free_text_cannot_accept() {
     .unwrap();
     assert_eq!(s.evenings.open[&1].stage, Stage::Ask);
     assert!(s.note(&j, Stage::Thanks, Reason::None).is_err());
+    assert!(s.note(&j, Stage::No, Reason::None).is_err());
     s.note(&j, Stage::No, Reason::Choice).unwrap();
     assert!(s.note(&j, Stage::Yes, Reason::None).is_err());
     s.run_until(at(&j, THANKS)).unwrap();
@@ -515,6 +518,88 @@ fn a_walk_in_visit_counts_the_hosts_time_but_not_their_travel() {
     assert!(!b.occupied(2, t.plus_minutes(105), t.plus_minutes(120)));
     s.run_until(t).unwrap();
     let mut actions = [a];
-    s.evenings.protect_guests(t, &mut actions);
+    s.evenings.protect_guests(1, t, &mut actions);
     assert!(!actions[0].ok && actions[0].minutes == 0 && actions[0].effects.is_empty());
+}
+
+#[test]
+fn a_party_cannot_use_an_absentee_or_interrupt_help() {
+    let (_f, mut s, j) = yes("party");
+    let t = at(&j, WORK);
+    // Isolate attendance from the host's and third person's own evening.
+    // Running the entire tick here can legitimately make either one busy.
+    let accepted = s.evenings.open[&1].clone();
+    set_time(&mut s, t);
+    s.advance_request(t, &accepted).unwrap();
+    let end = t.plus_minutes(COST);
+    assert!(s.evenings.occupied(2, t, end));
+    assert!(!s.evenings.occupied(1, t, end));
+    assert!(!s.evenings.occupied(3, t, end));
+    let mut a = ResolvedAction::new(Primitive::HostEvent {
+        event: "ужин".into(),
+        guests: vec![2, 3],
+        budget_uah: 300.,
+    });
+    a.minutes = 300;
+    a.ok = true;
+    a.effects.push((3, Delta::Relation { with: 1, d: 0.08 }));
+    let mut absent = [a.clone()];
+    s.evenings.protect_guests(1, t, &mut absent);
+    assert!(absent[0].ok);
+    a.effects.push((2, Delta::Relation { with: 1, d: 0.08 }));
+    let mut actual = [a];
+    s.evenings.protect_guests(1, t, &mut actual);
+    assert!(!actual[0].ok && actual[0].effects.is_empty());
+    let mut party = ResolvedAction::new(
+        Choice {
+            activity: "party".into(),
+            ..Choice::default()
+        }
+        .primitive(),
+    );
+    party.ok = true;
+    party.minutes = 180;
+    party.effects.push((
+        2,
+        Delta::Remember {
+            text: "знакомство".into(),
+        },
+    ));
+    let mut action = [party];
+    s.evenings.protect_guests(3, t, &mut action);
+    assert!(!action[0].ok);
+}
+
+#[test]
+fn a_backdated_call_cannot_span_a_charge() {
+    let (_f, mut s, j) = yes("cross");
+    let t = at(&j, WORK);
+    s.run_until(t).unwrap();
+    let mut actions = [ResolvedAction::new(Primitive::Noop)];
+    actions[0].minutes = 15;
+    actions[0].ok = true;
+    s.evenings
+        .protect_guests(2, t.plus_minutes(-5), &mut actions);
+    assert!(!actions[0].ok);
+}
+
+#[test]
+fn a_health_crisis_and_immediate_recovery_still_cancel() {
+    let (f, mut s, j) = yes("crisis");
+    for value in [5., 80.] {
+        s.god(
+            vec![2],
+            vec![GodOp::SetStat {
+                stat: "health".into(),
+                value,
+            }],
+            "тест",
+        )
+        .unwrap();
+    }
+    drop(s);
+    let mut resumed = f.reopen();
+    resumed.after_work = Mode::Fixed;
+    resumed.run_until(at(&j, THANKS)).unwrap();
+    assert_eq!(actions(&resumed).last(), Some(&(Stage::Stop, Reason::Ill)));
 }

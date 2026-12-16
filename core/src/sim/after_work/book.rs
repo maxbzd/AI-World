@@ -72,40 +72,76 @@ fn session_charged(id: u32, fx: &[(u32, Delta)], at: SimTime, activity: &str, co
         && *energy == if activity == "walk" { 3. } else { -5. }
 }
 
-// R6 charges the visitor round-trip travel, but the host attends the
-// central 90 minutes only. A failed visit must not block the absentee.
-fn guest(a: &ResolvedAction, at: SimTime) -> Option<(u32, SimTime, i64)> {
+// Only people actually present. Visiting charges the host for the middle
+// 90 minutes, not for the visitor's trip. An invitation alone isn't a visit.
+fn guests(actor: u32, a: &ResolvedAction, at: SimTime) -> Vec<(u32, SimTime, i64)> {
     if !a.ok {
-        return None;
+        return Vec::new();
     }
-    match a.primitive {
+    match &a.primitive {
         Primitive::Meet { who, .. }
             if a.minutes >= 90
                 && a.effects
                     .iter()
-                    .any(|(i, d)| *i == who && matches!(d, Delta::Remember { .. })) =>
+                    .any(|(i, d)| i == who && matches!(d, Delta::Remember { .. })) =>
         {
-            Some((who, at.plus_minutes((a.minutes - 90) / 2), 90))
+            vec![(*who, at.plus_minutes((a.minutes - 90) / 2), 90)]
         }
-        Primitive::Say { to, .. } => Some((to, at, a.minutes)),
-        _ => None,
+        Primitive::Say { to, .. } => vec![(*to, at, a.minutes)],
+        Primitive::HostEvent { .. } => a
+            .effects
+            .iter()
+            .filter_map(|(i, d)| {
+                (*i != actor && matches!(d,Delta::Relation{with,..} if *with == actor))
+                    .then_some((*i, at, a.minutes))
+            })
+            .collect(),
+        Primitive::Leisure { choice } if choice.activity == "party" => a
+            .effects
+            .iter()
+            .filter_map(|(i, d)| {
+                (*i != actor && matches!(d, Delta::Remember { .. })).then_some((*i, at, a.minutes))
+            })
+            .collect(),
+        Primitive::Date { .. } | Primitive::Propose { .. } | Primitive::Breakup => a
+            .effects
+            .iter()
+            .filter_map(|(_, d)| match d {
+                Delta::Couple { with, .. } | Delta::Uncouple { with } => {
+                    Some((*with, at, a.minutes))
+                }
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
     }
 }
 
 impl Book {
-    // Even an unplanned visitor cannot pull a neighbour out of a booked
-    // session. Only protect intervals created by this module.
-    pub(in crate::sim) fn protect_guests(&self, mut at: SimTime, actions: &mut [ResolvedAction]) {
+    // Only protect work/contacts in this add-on. Don't silently rewrite R6
+    // scheduling or settle a joint action without every actual participant.
+    fn protected(&self, id: u32, start: SimTime, n: i64) -> bool {
+        n > 0
+            && self.people.get(&id).is_some_and(|p| {
+                p.slots
+                    .iter()
+                    .any(|&(s, e, ours)| ours && e > start && s.0 < start.0.saturating_add(n))
+            })
+    }
+    pub(in crate::sim) fn protect_guests(
+        &self,
+        actor: u32,
+        mut at: SimTime,
+        actions: &mut [ResolvedAction],
+    ) {
         for a in actions {
-            if let Some((other, start, n)) = guest(a, at)
-                && self.people.get(&other).is_some_and(|p| {
-                    p.slots
-                        .iter()
-                        .any(|&(s, e, ours)| ours && e > start && s < start.plus_minutes(n))
-                })
+            if self.protected(actor, at, a.minutes)
+                || guests(actor, a, at)
+                    .iter()
+                    .any(|&(other, start, n)| self.protected(other, start, n))
             {
                 a.ok = false;
-                a.note = "Собеседник сейчас занят".into();
+                a.note = "На это время уже есть планы".into();
                 a.minutes = 0;
                 a.effects.clear();
                 a.price = None;
@@ -190,6 +226,14 @@ impl Book {
         ensure!(
             o != h && id == slip.actor() && matches!(job.mode, Mode::Fixed | Mode::Flex),
             "Неверный участник бытовой просьбы"
+        );
+        ensure!(
+            match stage {
+                Stop => *reason != Reason::None,
+                No => matches!(reason, Reason::Choice | Reason::Occupied),
+                _ => *reason == Reason::None,
+            },
+            "Причина не соответствует этапу просьбы"
         );
         if *stage == Ask {
             ensure!(
@@ -308,7 +352,7 @@ impl Book {
                             }
                         }
                     }
-                    if let Some((who, start, n)) = guest(a, at) {
+                    for (who, start, n) in guests(*id, a, at) {
                         self.reserve(who, start, n, false);
                     }
                     self.reserve(*id, at, a.minutes, receipt.is_some());
@@ -365,6 +409,9 @@ impl Book {
                     let cause = match op {
                         GodOp::MoveCity { .. } => Reason::Moved,
                         GodOp::Kill => Reason::Away,
+                        GodOp::SetStat { stat, value } if stat == "health" && *value < 25. => {
+                            Reason::Ill
+                        }
                         _ => continue,
                     };
                     for &who in targets {

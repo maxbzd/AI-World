@@ -8,7 +8,8 @@ class AuditTests(unittest.TestCase):
     def setUp(self):
         self.a = Audit()
 
-    def step(self, stage, at, speaker=None, reward=None, work=None, minutes_paid=75):
+    def step(self, stage, at, speaker=None, reward=None, work=None, minutes_paid=75,
+             note="для #1 · 75 минут без оплаты"):
         job = dict(day=0, owner=1, helper=2, mode="flex")
         mark = dict(kind="help", stage=stage, reason="none", job=job)
         actor = speaker or (2 if stage in ("yes", "no", "start") else 1)
@@ -20,9 +21,9 @@ class AuditTests(unittest.TestCase):
         if working:
             fx.extend([[actor, {"type": "stat", "stat": "energy", "d": -5}],
                        [actor, {"type": "life", "record": {"change": "session",
-                        "entry": {"activity": "chores", "at": at, "minutes": minutes_paid}}}]])
+                        "entry": {"activity": "chores", "at": at, "minutes": minutes_paid, "note": note}}}]])
             self.a.action(actor, at, at, {"primitive": {"kind": "leisure", "activity": "chores"},
-                           "effects": fx, "ok": True, "minutes": minutes_paid, "note": ""})
+                           "effects": fx, "ok": True, "minutes": minutes_paid, "note": note})
         else:
             self.a.help(at, at, actor, mark, fx)
 
@@ -89,3 +90,35 @@ class AuditTests(unittest.TestCase):
         self.a.reserve(1, 1199, 5, 1, "chat", True)
         with self.assertRaisesRegex(ValueError, "overbooked"):
             self.a.finish()
+
+    def test_attendee_is_busy_invitee_is_not(self):
+        a = dict(primitive=dict(kind="host_event", guests=[2, 3]),
+                 effects=[[2, {"type": "relation", "with": 1}]], minutes=300, ok=True, note="")
+        self.a.action(1, 10, 1140, a)
+        self.a.reserve(3, 1280, 75, 11, "chores", True)
+        self.a.finish()
+        self.a.reserve(2, 1280, 75, 12, "chores", True)
+        with self.assertRaisesRegex(ValueError, "overbooked"):
+            self.a.finish()
+
+    def test_visit_counts_only_time_at_home(self):
+        act = dict(primitive=dict(kind="meet", who=2), minutes=120, ok=True, note="",
+                   effects=[[2, dict(type="remember")]])
+        self.a.action(1, 10, 1200, act)
+        self.assertEqual((self.a.slots[2][0].at, self.a.slots[2][0].end), (1215, 1305))
+        self.a.reserve(2, 1305, 5, 11, "chat", True)
+        self.a.finish()
+        self.a.reserve(2, 1304, 1, 12, "chat", True)
+        with self.assertRaisesRegex(ValueError, "overbooked"):
+            self.a.finish()
+
+    def test_prior_kin_issue_is_flagged_not_hidden(self):
+        self.a.update(1, 0, [[2, {"type": "parent", "parent": 4}]])
+        self.a.update(5, 1000, [[4, {"type": "couple", "with": 2}]])
+        self.assertEqual(self.a.m["kin_pair"], 1)
+        self.assertEqual(self.a.kin_cases[0]["seq"], 5)
+
+    def test_ambiguous_diary_entry(self):
+        self.yes()
+        with self.assertRaisesRegex(ValueError, "beneficiary"):
+            self.step("start", 1280, note="Заняться домом")

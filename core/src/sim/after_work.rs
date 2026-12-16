@@ -619,6 +619,18 @@ impl Sim {
         } else {
             receipt.description()
         };
+        // Don't bury the beneficiary under R6's generic “chores” label.
+        // Make the same work visible in the history and in the action result.
+        if matches!(receipt, Receipt::Help { .. }) {
+            action.note.clone_from(&intent);
+            for (_, d) in &mut action.effects {
+                if let Delta::Life { record } = d
+                    && let Change::Session { entry, .. } = record.as_mut()
+                {
+                    entry.note.clone_from(&intent);
+                }
+            }
+        }
         action.effects.push((id, receipt.delta()));
         self.emit(
             t,
