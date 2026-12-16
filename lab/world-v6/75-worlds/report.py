@@ -10,7 +10,9 @@ def load(path):
         if "PAIR75 " in line:
             rows.append(json.loads(line.split("PAIR75 ", 1)[1]))
     seeds = [w["seed"] for w in rows]
-    if seeds not in ([4701], list(range(750101, 750109)), list(range(750101, 750109)) + [4701]):
+    main = list(range(750101, 750109))
+    fresh = list(range(750201, 750205))
+    if seeds not in ([4701], main, fresh, main + [4701], main + [4701] + fresh):
         raise ValueError("incomplete, out-of-order or duplicated series")
     return rows
 
@@ -52,6 +54,7 @@ def summary(rows):
         worlds.append({
             "seed": w["seed"], "prefix":w["prefix"], "source_bytes":w["source_bytes"],
             "A": a["samples"], "B": b["samples"],
+            **({"first_difference": w["first"]} if "first" in w else {}),
             "different_final_cash": sum(x[3]!=y[3] for x,y in pairs),
             "different_final_city": sum(x[2]!=y[2] for x,y in pairs),
             "matched_changed_actions": len(changes),

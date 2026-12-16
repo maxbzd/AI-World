@@ -359,7 +359,10 @@ impl Mind for MockMind {
 
     fn reflect(&self, req: &ReflectRequest) -> Result<ReflectResponse> {
         let v = &req.view;
-        let h = fnv1a(serde_json::to_string(req).unwrap().as_bytes());
+        // A changed quote alone must not reroll an unrelated wish. The policy
+        // reads destination flags, not their summary text. Keep all actual changes
+        // to eligibility, move plans, savings, history and time in the seed.
+        let h = crate::transit::offline_seed(req);
         let mut rng = Rng::keyed(h, &[1]);
 
         if let Some(step) = shared_step(v, req.reason, &mut rng) {

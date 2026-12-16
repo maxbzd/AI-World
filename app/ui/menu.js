@@ -254,6 +254,7 @@ async function worlds(host) {
   host.innerHTML = '<h1>Мои миры</h1><p class="lead">Копия сохраняет настоящее. Ветка меняет будущую случайность. Запустите обе линии, чтобы сравнить судьбы одних и тех же людей.</p><div id="wl"></div>';
   const { worlds: list, current, transit_enabled } = await api('/worlds');
   if (!host.isConnected) return;
+  if (transit_enabled) $('.lead', host).textContent = 'Для сравнения создайте обычную копию и копию с другими маршрутами. Обе сохранят прошлое и код состава. Действие «Ещё действия → Ветка» меняет будущую случайность.';
   const wl = $('#wl',host);
   if (!list.length) { wl.innerHTML = `<div class="card empty"><b>Первый мир</b>Назовите мир и выберите, сколько людей его заселит.<div style="margin-top:16px"><button class="primary" data-go="new">${IC.plus} Новая игра</button></div></div>`; return; }
   wl.innerHTML = list.map(w => `<div class="glass slot ${w.open ? 'open' : ''}" data-id="${esc(w.id)}" style="margin-bottom:14px">

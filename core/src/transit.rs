@@ -143,6 +143,18 @@ impl Pack {
     }
 }
 
+pub(crate) fn offline_seed(request: &crate::mind::ReflectRequest) -> u64 {
+    let mut original = None;
+    for (i, dest) in request.view.destinations.iter().enumerate() {
+        if let Some(summary) = &dest.pre_transit_summary {
+            let req = original.get_or_insert_with(|| request.clone());
+            req.view.destinations[i].summary.clone_from(summary);
+        }
+    }
+    let bytes = serde_json::to_vec(original.as_ref().unwrap_or(request)).unwrap();
+    crate::rng::fnv1a(&bytes)
+}
+
 impl Sim {
     pub fn transit(&self) -> Option<&State> {
         self.pack.transit.as_ref()

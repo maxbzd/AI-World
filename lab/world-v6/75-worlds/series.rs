@@ -4,7 +4,9 @@ use aiworld_core::world::World;
 use rusqlite::OpenFlags;
 use serde_json::{Value, json};
 
-fn journal(path: &Path) -> Result<Vec<(i64, i64, String, Option<u32>, String)>> {
+type Row = (i64, i64, String, Option<u32>, String);
+
+fn journal(path: &Path) -> Result<Vec<Row>> {
     let c = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let mut stmt = c.prepare("SELECT seq,t,kind,subject,payload FROM events ORDER BY seq")?;
     let rows = stmt.query_map([], |r| {
@@ -111,6 +113,25 @@ fn lane(source: &Path, dir: &Path, branch: bool, cut: SimTime, skip: usize) -> R
     Ok(json!({"samples":samples,"trips":journeys(&live,skip)?,"people":people}))
 }
 
+// Ignore only the new law record and the resulting seq offset. Include every
+// other event (even an unsuccessful action), not just the selected traveller.
+fn first_difference(dir: &Path) -> Result<Value> {
+    let a = journal(&dir.join("A-live.db"))?;
+    let b = journal(&dir.join("B-live.db"))?;
+    let mut ordinary = a.iter();
+    let mut adjusted = b.iter().filter(|x| x.2 != "transit_v1");
+    let brief = |x: &Row| json!({"seq":x.0,"t":x.1,"kind":x.2,"id":x.3});
+    loop {
+        let left = ordinary.next();
+        let right = adjusted.next();
+        match (left, right) {
+            (None, None) => return Ok(Value::Null),
+            (Some(x), Some(y)) if (x.1, &x.2, x.3, &x.4) == (y.1, &y.2, y.3, &y.4) => (),
+            _ => return Ok(json!({"A":left.map(brief),"B":right.map(brief)})),
+        }
+    }
+}
+
 fn pair(seed: u64) -> Result<Value> {
     let f = Fixture::new()?;
     let src = f.world();
@@ -127,7 +148,8 @@ fn pair(seed: u64) -> Result<Value> {
         assert_eq!(a["people"][i][0], b["people"][i][0]);
         assert_eq!(a["people"][i][1], b["people"][i][1]);
     }
-    Ok(json!({"seed":seed,"prefix":skip,"source_bytes":before.len(),"A":a,"B":b}))
+    let first = first_difference(&f.0)?;
+    Ok(json!({"seed":seed,"prefix":skip,"source_bytes":before.len(),"A":a,"B":b,"first":first}))
 }
 
 #[test]
@@ -143,5 +165,14 @@ fn held_out() -> Result<()> {
 #[ignore = "pilot; see lab/world-v6/75-worlds"]
 fn pilot() -> Result<()> {
     println!("PAIR75 {}", pair(4701)?);
+    Ok(())
+}
+
+#[test]
+#[ignore = "fresh replication after observing the fare-text confound"]
+fn replication() -> Result<()> {
+    for seed in 750201..=750204 {
+        println!("PAIR75 {}", pair(seed)?);
+    }
     Ok(())
 }

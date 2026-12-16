@@ -362,5 +362,40 @@ fn stale_second_writer_cannot_cancel_twice_or_advance_old_prices() -> Result<()>
     Ok(())
 }
 
+#[test]
+fn quote_only_does_not_reroll_unrelated_offline_decisions() -> Result<()> {
+    let f = Fixture::new()?;
+    let mut a = Sim::create(&f.world(), pack()?, 4701, 24, brain())?;
+    let cut = SimTime(7 * 1440);
+    a.run_until(cut)?;
+    let branch = f.0.join("copy.db");
+    a.fork(&branch, None)?;
+    drop(a);
+    let mut a = open(&f.world())?;
+    let mut b = open(&branch)?;
+    b.start_transit(terms())?;
+    let mut modified = 0;
+    for r in a.world.residents.values() {
+        let before = aiworld_core::legal::destinations(&a.pack, r, cut, 8);
+        let after = aiworld_core::legal::destinations(&b.pack, r, cut, 8);
+        assert_eq!(before.len(), after.len());
+        for (ordinary, changed) in before.iter().zip(&after) {
+            if ordinary.summary != changed.summary {
+                modified += 1;
+                assert_eq!(changed.pre_transit_summary.as_ref(), Some(&ordinary.summary));
+                assert!(!serde_json::to_string(changed)?.contains("pre_transit_summary"));
+            }
+        }
+    }
+    assert!(modified > 0);
+    a.run_until(cut.plus_days(1))?;
+    b.run_until(cut.plus_days(1))?;
+    let mut events = b.store.load_events()?;
+    events.retain(|(_, event)| !matches!(event, Event::TransitV1 { .. }));
+    assert!(events == a.store.load_events()?);
+    assert_eq!(a.world.digest(), b.world.digest());
+    Ok(())
+}
+
 #[path = "../../lab/world-v6/75-worlds/series.rs"]
 mod series;

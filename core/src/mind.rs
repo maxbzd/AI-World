@@ -97,6 +97,10 @@ pub struct DestinationView {
     pub eligible_routes: Vec<String>,
     #[serde(default)]
     pub has_offer: bool,
+    /// The free offline policy hashes the whole prompt. Keep unconsumed fare prose
+    /// out of its entropy, without changing the actual quote seen by providers.
+    #[serde(skip)]
+    pub pre_transit_summary: Option<String>,
     pub summary: String,
 }
 
