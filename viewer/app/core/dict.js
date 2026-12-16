@@ -1,3 +1,4 @@
+import { viewQuery } from './view.js';
 // Словари: города, страны, районы, профессии, типы бизнеса, новости (русские названия).
 import { esc, hueOf } from './util.js';
 
@@ -56,7 +57,12 @@ export const ARCH = {
   entertainment_venue: ['Развлечения', '#b58ce6'], fitness_club: ['Фитнес', '#49c68f'], beauty_salon: ['Салон красоты', '#ee8aa8'], pharmacy: ['Аптека', '#49c68f'], telecom: ['Связь', '#62cfd6'],
 };
 // Русские названия типов бизнеса приходят с сервера (archetype_ru); словарь выше — запасной вариант.
-const ARCH_SRV = {};
+let ARCH_SRV = {};
+export function resetDictionary() {
+  ARCH_SRV = {};
+  photoReg.ver.clear();
+  photoReg.byName.clear();
+}
 export const noteArch = list => { for (const x of list || []) if (x && x.archetype && x.archetype_ru) ARCH_SRV[x.archetype] = x.archetype_ru; };
 export const archName = a => ARCH_SRV[a] || (ARCH[a] || [String(a || 'Другое').replace(/_/g, ' ')])[0];
 /** Тип бизнеса для объекта с сервера: archetype_ru, если есть. */
@@ -100,7 +106,7 @@ export const avatar = (name, size = 32, alive = true, showStatus = false) => {
   const p = String(name || '?').trim().split(/\s+/);
   const ini = ((p[0]?.[0] || '?') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
   const pid = photoReg.byName.get(name);
-  const img = pid != null ? `;background-image:url('/api/photo/${pid}?v=${photoReg.ver.get(pid) || 0}')` : '';
+  const img = pid != null ? `;background-image:url('/api/photo/${pid}?v=${photoReg.ver.get(pid) || 0}&${viewQuery()}')` : '';
   return `<i class="avatar${alive ? '' : ' dead'}${pid != null ? ' photo' : ''}" style="--h:${hueOf(name)};--s:${size}px${img}">${esc(ini)}${showStatus ? '<b class="st"></b>' : ''}</i>`;
 };
 

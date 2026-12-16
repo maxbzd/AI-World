@@ -365,6 +365,7 @@ function update(){
 }
 function bind(){
  box.onclick=e=>{
+   if(e.currentTarget!==box||!box?.isConnected)return;
    const pre=e.target.closest('[data-pre]');
    if(pre){const s=pre.closest('.op'),[m,v]=pre.dataset.pre.split(':');$('[data-f=mode]',s).value=m;$('[data-f=uah]',s).value=v;setOn(s,true);update();return}
    const a=e.target.closest('[data-gact]');
@@ -593,12 +594,13 @@ async function apply(){
  if(!people.length||!ops.length||people.length>5000)return;
  const note=$('#gd-note',box).value.trim(),rows=describe(ops,people);
  const targets=targetKey(),plan={people,mode,note,ops,rows,uncertain:readyPreview.uncertain};
- const stamp=R.world.version;
+ const stamp=R.world.version, ticket=generation;
  readyPreview.active=true;readyPreview.hint='';
  update();
  let accepted=false,success=false;
  try{
    accepted=await makeReview(plan);
+   if(ticket!==generation)return;
    if(plan.stale||(accepted&&(unstable()||stamp!==R.world.version))){
       readyPreview.error='Мир обновился. Проверьте состав и расчёт ещё раз.';
       return
@@ -615,12 +617,14 @@ async function apply(){
    status.tabIndex=-1;
    status.focus({preventScroll:true});
    const r=await api.god(body);
+   if(ticket!==generation)return;
    if(!Number.isInteger(r?.touched))throw new Error('Unrecognized response');
    toast.success('Вмешательство применено', `Затронуто: ${count(r.touched,'житель','жителя','жителей')} · ${count(ops.length,'операция','операции','операций')}${r.date?' · '+r.date:''}`);
    success=true;
    invalidate('world','news','stats','rankings','exchange');
    document.dispatchEvent(new CustomEvent('aiw:god-applied',{detail:{targets,ops}}))
  }catch(e){
+   if(ticket!==generation)return;
    const s=e.status;
    const uncertain=s==null||s===0||s>=500;
    readyPreview.uncertain=readyPreview.uncertain||uncertain;
@@ -630,6 +634,7 @@ async function apply(){
    // The draft is still open. Its status line is the single source of feedback;
    // don't leave a global error toast to contradict a later successful retry.
  }finally{
+   if(ticket!==generation)return;
    window.removeEventListener('keydown',pendingKeys,true);
    readyPreview.active=false;readyPreview.request=null;
    if(box){
@@ -651,7 +656,7 @@ function syncWorld(w){
 }
 let off;
 export async function openGod(o={}){
- if(G.open)return;
+ if(G.open||!R.world.value)return;
  ensureTheme();
  hold='';
  const one=o.id??null,ticket=++generation;
@@ -712,4 +717,12 @@ export function closeGod(){
  (triggerFocus?.isConnected&&triggerFocus!==document.body?triggerFocus:document.getElementById('god'))?.focus({preventScroll:true});
  triggerFocus=null
 }
+bus.on('world-reset',()=>{
+ if(!G.open)return;
+ review?.dispatchEvent(new Event('cancel'));
+ window.removeEventListener('keydown',pendingKeys,true);
+ readyPreview.active=false;readyPreview.request=null;
+ closeGod();
+ G.cur=null;G.residents=[];G.sel.clear();
+});
 export const godOpen=()=>G.open;

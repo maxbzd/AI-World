@@ -1,6 +1,6 @@
 // Overview owns presentation state only: pins never change simulation subscriptions.
 import { esc, fuzzyScore, ls, shortDate } from '../core/util.js';
-import { R, state } from '../core/store.js';
+import { R, state, bus } from '../core/store.js';
 import { auto, runWorld, setAuto } from '../core/live.js';
 import { go } from '../core/router.js';
 import { cityName } from '../core/dict.js';
@@ -10,6 +10,7 @@ import { heroes, matches, saveKey, MAX_HEROES } from './overview/stories.js';
 import { renderView } from './overview/view.js';
 
 let bookmark = null; // Only IDs, open controls and scroll, never the world's records.
+bus.on('world-reset', () => { bookmark = null; });
 const openKey = d => d.dataset.record || d.dataset.more;
 const controlKey = el => el?.id || (el && JSON.stringify(el.tagName === 'SUMMARY'
   ? { summary: openKey(el.parentElement) } : el.dataset));

@@ -128,7 +128,7 @@ function install() {
 
 // Сортировки и переход из строки: используем существующую обработку клика, без прямых вызовов API.
 function enhanceLists() {
-  const host = byId('page-host');
+  const host = byId('view'); // page-host is replaced when Desktop opens another save.
   const rows = '.vt tr.clickable[data-i]', headings = '.vt th.sortable[data-k]';
   const decorate = () => {
     host.querySelectorAll(`${rows}:not([tabindex]), ${headings}:not([tabindex])`).forEach(el => { el.tabIndex = 0; });

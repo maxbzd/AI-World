@@ -125,23 +125,37 @@ pub fn router(app: Arc<App>) -> Router {
 /// `/api/*` and `/ws` belong to the open world; everything else is the viewer's files.
 async fn fallback(State(app): S, req: Request) -> Response {
     let path = req.uri().path().to_string();
-    if path == "/" || (path.starts_with("/api/") && req.method() != Method::GET) || path == "/ws" {
-        if let Some((id, _, state)) = app.current_state() {
-            if crate::studio::pending(&state).await {
-                if path == "/" { return Redirect::temporary(&format!("/menu/studio.html?id={id}")).into_response(); }
-                return ApiErr(StatusCode::CONFLICT, "Сначала подтвердите состав жителей".into()).into_response();
+    let api = path.starts_with("/api/") || path == "/ws";
+    if api || path == "/" {
+        // Pin the router and its identity together, before the first await. A check
+        // against one current_state followed by a fresh current_router can write to B.
+        let current = app.current.read().unwrap().clone();
+        if api {
+            app.touch();
+            // Browser WebSocket and <img> cannot set headers. Untagged callers
+            // (CLI, old viewer, integration scripts) keep their existing protocol.
+            let expected = req.headers().get("x-aiworld-view")
+                .map(|h| h.to_str().unwrap_or(""))
+                .or_else(|| req.uri().query()?.split('&').find_map(|s| s.strip_prefix("aiw_view=")));
+            if expected.is_some_and(|v| Some(v) != current.as_ref().map(|c| c.view.as_str())) {
+                return ApiErr(StatusCode::PRECONDITION_FAILED, "Открытый мир изменился".into()).into_response();
             }
         }
-    }
-    if path.starts_with("/api/") || path == "/ws" {
-        app.touch();
-        return match app.current_router() {
-            Some(r) => r.oneshot(req).await.into_response(),
-            None => ApiErr(StatusCode::CONFLICT, "мир не открыт: откройте или создайте мир в меню".into()).into_response(),
+        let Some(c) = current else {
+            if !api { return Redirect::temporary("/menu/").into_response(); }
+            return ApiErr(StatusCode::CONFLICT, "мир не открыт: откройте или создайте мир в меню".into()).into_response();
         };
-    }
-    if path == "/" && app.current_router().is_none() {
-        return Redirect::temporary("/menu/").into_response();
+        if (!api || req.method() != Method::GET || path == "/ws") && crate::studio::pending(&c.state).await {
+            if !api { return Redirect::temporary(&format!("/menu/studio.html?id={}", c.id)).into_response(); }
+            return ApiErr(StatusCode::CONFLICT, "Сначала подтвердите состав жителей".into()).into_response();
+        }
+        if api {
+            let mut response = c.router.oneshot(req).await.into_response();
+            if path == "/api/world" {
+                response.headers_mut().insert("x-aiworld-view", HeaderValue::from_str(&c.view).unwrap());
+            }
+            return response;
+        }
     }
     let svc = tower::ServiceBuilder::new().layer(middleware::from_fn(no_cache)).service(ServeDir::new(app.viewer_dir()));
     match svc.oneshot(req).await {
@@ -151,7 +165,9 @@ async fn fallback(State(app): S, req: Request) -> Response {
 }
 
 async fn ping(State(app): S) -> R {
-    Ok(Json(json!({"app": "aiworld", "version": version(), "pid": std::process::id(), "port": app.port})))
+    // Lightweight: no query to the simulation thread or scan of the saves directory.
+    let view = app.current.read().unwrap().as_ref().map(|c| json!({"id": c.id, "token": c.view}));
+    Ok(Json(json!({"app": "aiworld", "version": version(), "pid": std::process::id(), "port": app.port, "view": view})))
 }
 
 async fn heartbeat(State(app): S) -> R {

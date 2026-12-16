@@ -133,6 +133,12 @@ impl AppState {
         let _ = self.bus.send(Arc::new(v.to_string()));
     }
 
+    /// The Desktop host removed this router. Notify subscribers before loading
+    /// the next save; this is a UI signal, never a simulation or journal event.
+    pub fn notify_view_closed(&self) {
+        self.publish(json!({"type": "view_closed"}));
+    }
+
     /// Runs the world and pushes the results to every WebSocket client.
     pub async fn do_run(&self, spec: RunSpec) -> Result<Value, ApiError> {
         if self.running.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {

@@ -1,0 +1,350 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "verified_code": "9c04803926f954b322fff5761a4c83b0c468eb97",
+  "linux_desktop_sha256": {
+    "base": "29b438b7cdbe35804486c52e4adb1aea2f1cbcf56d193d58335c2f27e9840e27",
+    "verified": "45ec4f0c87aabc4e91e79caa9706b261e9247fcb08722b1dabcc529ad6160592"
+  },
+  "menu_studio_90": {
+    "90001": {
+      "width": 1440,
+      "destination": 90002,
+      "destination_log_by_90": "46aa030ae121e045c93f4b43d355cd7ed858f07021405d4e3e43ef94e92c02e7",
+      "before": {
+        "cards": 40,
+        "foreign_ids": [
+          63,
+          62,
+          61,
+          60,
+          59,
+          58,
+          57,
+          56,
+          55,
+          54,
+          53,
+          52,
+          51,
+          50,
+          49,
+          48,
+          47,
+          46,
+          45,
+          44,
+          43,
+          42,
+          41,
+          40,
+          39,
+          38
+        ],
+        "counters": [
+          {
+            "post": 31,
+            "actual": [
+              2,
+              0
+            ],
+            "expected": [
+              0,
+              0
+            ]
+          },
+          {
+            "post": 28,
+            "actual": [
+              2,
+              0
+            ],
+            "expected": [
+              0,
+              0
+            ]
+          },
+          {
+            "post": 24,
+            "actual": [
+              5,
+              1
+            ],
+            "expected": [
+              1,
+              0
+            ]
+          }
+        ],
+        "first": {
+          "id": 63,
+          "author": 33,
+          "name": "Emily Thompson",
+          "opened_name": "Тарас Ковальчук"
+        }
+      },
+      "after": {
+        "cards": 37,
+        "foreign_ids": [],
+        "counters": []
+      }
+    },
+    "90901": {
+      "width": 390,
+      "destination": 90902,
+      "destination_log_by_90": "a609dc8f2e7149b73415b4efec2f3543559d10ea036687daa99a42a3e7041c5b",
+      "before": {
+        "cards": 40,
+        "foreign_ids": [
+          44,
+          43,
+          42,
+          41,
+          40,
+          39,
+          38,
+          37,
+          36,
+          35,
+          34,
+          33,
+          32,
+          31,
+          30,
+          29,
+          28
+        ],
+        "counters": [
+          {
+            "post": 26,
+            "actual": [
+              6,
+              1
+            ],
+            "expected": [
+              0,
+              0
+            ]
+          },
+          {
+            "post": 25,
+            "actual": [
+              5,
+              1
+            ],
+            "expected": [
+              2,
+              0
+            ]
+          },
+          {
+            "post": 22,
+            "actual": [
+              1,
+              0
+            ],
+            "expected": [
+              0,
+              0
+            ]
+          },
+          {
+            "post": 18,
+            "actual": [
+              1,
+              0
+            ],
+            "expected": [
+              0,
+              0
+            ]
+          },
+          {
+            "post": 15,
+            "actual": [
+              2,
+              0
+            ],
+            "expected": [
+              0,
+              0
+            ]
+          },
+          {
+            "post": 13,
+            "actual": [
+              38,
+              5
+            ],
+            "expected": [
+              0,
+              0
+            ]
+          },
+          {
+            "post": 12,
+            "actual": [
+              5,
+              1
+            ],
+            "expected": [
+              1,
+              0
+            ]
+          }
+        ],
+        "first": {
+          "id": 44,
+          "author": 17,
+          "name": "Jan Lehmann",
+          "opened_name": "Kevin Thomas"
+        }
+      },
+      "after": {
+        "cards": 27,
+        "foreign_ids": [],
+        "counters": []
+      }
+    }
+  },
+  "api_matrix_before": {
+    "90001": {
+      "widths": [
+        390,
+        768,
+        1440
+      ],
+      "result_per_width": {
+        "rows": 40,
+        "fresh": 37,
+        "foreign": 18,
+        "rating_errors": 5,
+        "links": 1,
+        "wrong_links": 1,
+        "card": "Megan Walker",
+        "dossier": "Simon Evans",
+        "journal": "f11e382c2d1ae46560fa10d7a12a231de7eff5a3f9098a7a76fdd5efed704754"
+      }
+    },
+    "90901": {
+      "widths": [
+        390,
+        768,
+        1440
+      ],
+      "result_per_width": {
+        "rows": 40,
+        "fresh": 27,
+        "foreign": 28,
+        "rating_errors": 4,
+        "links": 1,
+        "wrong_links": 1,
+        "card": "Jan Köhler",
+        "dossier": "Тетяна Савченко",
+        "journal": "31cfc87d0740a7591b2db55d8277ef9d554366169fc23a119dadc4ffb2e429e1"
+      }
+    }
+  },
+  "api_matrix_after": {
+    "90001": {
+      "widths": [
+        390,
+        768,
+        1440
+      ],
+      "result_per_width": {
+        "rows": 37,
+        "fresh": 37,
+        "foreign": 0,
+        "rating_errors": 0,
+        "links": 37,
+        "wrong_links": 0,
+        "card": "Наталія Бойко",
+        "dossier": "Наталія Бойко",
+        "journal": "f11e382c2d1ae46560fa10d7a12a231de7eff5a3f9098a7a76fdd5efed704754"
+      }
+    },
+    "90901": {
+      "widths": [
+        390,
+        768,
+        1440
+      ],
+      "result_per_width": {
+        "rows": 27,
+        "fresh": 27,
+        "foreign": 0,
+        "rating_errors": 0,
+        "links": 27,
+        "wrong_links": 0,
+        "card": "Wojciech Wieczorek",
+        "dossier": "Wojciech Wieczorek",
+        "journal": "31cfc87d0740a7591b2db55d8277ef9d554366169fc23a119dadc4ffb2e429e1"
+      }
+    },
+    "195011": {
+      "widths": [
+        390,
+        768,
+        1440
+      ],
+      "result_per_width": {
+        "rows": 25,
+        "fresh": 25,
+        "foreign": 0,
+        "rating_errors": 0,
+        "links": 25,
+        "wrong_links": 0,
+        "card": "Emily Green",
+        "dossier": "Emily Green",
+        "journal": "5d1c424820d1627ac524e4abcc401a35106535d11887f8269f07101b680c4b08"
+      }
+    }
+  },
+  "timing_and_recovery": {
+    "90901": {
+      "widths": [
+        390,
+        768,
+        1440
+      ],
+      "result_per_width": {
+        "empty": 91901,
+        "rows": 20,
+        "earlier": "96d2d24aecd078ee",
+        "advanced": "bdec357264b7d961",
+        "restored": "96d2d24aecd078ee",
+        "old_writes_rejected": 4,
+        "old_responses_released": 4,
+        "user_runs": 1
+      }
+    },
+    "195011": {
+      "widths": [
+        390,
+        768,
+        1440
+      ],
+      "result_per_width": {
+        "empty": 196011,
+        "rows": 18,
+        "earlier": "b4f7118de0d39a52",
+        "advanced": "a0b07faae389aa8a",
+        "restored": "b4f7118de0d39a52",
+        "old_writes_rejected": 4,
+        "old_responses_released": 4,
+        "user_runs": 1
+      }
+    }
+  },
+  "arrival": [
+    "390 arrival dismissed, no navigation or writes",
+    "768 arrival dismissed, no navigation or writes",
+    "1440 arrival dismissed, no navigation or writes"
+  ],
+  "temporary_82": [
+    "390 unmodified: safe refusal 37",
+    "1440 unmodified: safe refusal 37",
+    "390 adapter: exact match and profile 37",
+    "1440 adapter: exact match and profile 37"
+  ]
+}

@@ -1,4 +1,5 @@
 // Фото жителей: список с сервера, сжатие в браузере (квадрат до 512 px, JPEG), загрузка и удаление.
+import { view } from './view.js';
 import { api } from './api.js';
 import { R, syncPhotoNames } from './store.js';
 import { photoReg } from './dict.js';
@@ -35,7 +36,9 @@ export async function shrink(file) {
 }
 
 export async function setPhoto(id, file) {
+  const owner = view;
   const blob = await shrink(file);
+  if (!owner || owner !== view) throw new Error('Мир изменился');
   await api.putPhoto(id, blob);
   photoReg.ver.set(Number(id), Math.floor(Date.now() / 1000));
   refresh();

@@ -1,5 +1,6 @@
 // Маршрутизация по хэшу: #/people, #/exchange?c=5 (карточка компании), #/people?r=12 (досье).
 // Короткие ссылки #/people/12 и #/company/5 разворачиваются в страницу + ящик.
+import { view } from './view.js';
 import { bus } from './store.js';
 
 export const PAGES = ['overview', 'planet', 'world', 'people', 'rankings', 'business', 'exchange', 'news', 'social', 'chats', 'stats', 'settings'];
@@ -37,7 +38,15 @@ const depth = () => history.state?.d || 0;
 let applying = false, last = null;
 
 function apply() {
-  if (applying) return;
+  if (applying || !view) return;
+  // Tag raw hash links too. Old Back/Forward entries can restore a page but
+  // not its drawer, author filter, company or scroll checkpoint.
+  const owner = history.state?.aiwView;
+  if (owner != null && owner !== view.token) {
+    history.replaceState({ d: 0, aiwView: view.token }, '', href(parse().page));
+  } else if (owner == null) {
+    history.replaceState({ d: depth(), aiwView: view.token }, '', location.href);
+  }
   if (location.hash === last) return;
   last = location.hash;
   applying = true;
@@ -49,7 +58,9 @@ function apply() {
 }
 
 function push(url, d, replace) {
-  if (replace) history.replaceState({ d }, '', url); else history.pushState({ d }, '', url);
+  if (!view) return;
+  const state = { d, aiwView: view.token };
+  if (replace) history.replaceState(state, '', url); else history.pushState(state, '', url);
   apply();
 }
 
@@ -82,8 +93,20 @@ export function initRouter() {
   addEventListener('popstate', apply);
   addEventListener('hashchange', apply);
   const first = parse();
+  if (history.state?.aiwView != null && history.state.aiwView !== view.token) {
+    resetRoute();
+    return;
+  }
   // нормализуем короткие ссылки
   const norm = href(first.page, { r: first.r, c: first.c, params: first.params });
-  if (location.hash !== norm) history.replaceState({ d: 0 }, '', norm);
+  if (location.hash !== norm) history.replaceState({ d: 0, aiwView: view.token }, '', norm);
   apply();
+}
+
+export function resetRoute() {
+  last = null;
+  const page = parse().page;
+  history.replaceState({ d: 0, aiwView: view?.token ?? null }, '', href(page));
+  Object.assign(route, { page, r: null, c: null, params: {} });
+  if (view) apply();
 }

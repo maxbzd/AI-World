@@ -1,8 +1,10 @@
 // AI World — единый интерфейс. Точка входа: каркас, маршрутизация, ящики, глобальные горячие клавиши.
 import { $, ls, esc } from './core/util.js';
-import { bus, R, state } from './core/store.js';
-import { route, initRouter, go, openResident, openCompany, PAGES } from './core/router.js';
-import { boot } from './core/live.js';
+import { bus, R, state, resetStore } from './core/store.js';
+import { route, initRouter, resetRoute, go, openResident, openCompany, PAGES } from './core/router.js';
+import { view as activeView, watchView } from './core/view.js';
+import { closeMenu } from './ui/menu.js';
+import { boot, stopLive } from './core/live.js';
 import { initTooltips } from './ui/tooltip.js';
 import { mountShell, PAGE_TITLES, markNewsSeen, toggleSidebar } from './ui/shell.js';
 import { initPaletteHotkeys } from './ui/palette.js';
@@ -75,6 +77,7 @@ function waitForPage(id, view, outgoing) {
 }
 
 async function showPage() {
+  if (!activeView) return;
   const id = route.page;
   if (pending?.id === id) return;
   pending?.finish();
@@ -115,6 +118,45 @@ async function showPage() {
   }
 }
 
+let routed = false;
+function changeWorld(next, previous) {
+  if (previous !== undefined) {
+    pending?.finish();
+    pending = null;
+    current?.inst?.destroy?.();
+    current = null;
+    // Disconnect outgoing handlers, including ones already queued for a frame.
+    const fresh = document.createElement('div');
+    fresh.id = 'page-host';
+    host.replaceWith(fresh);
+    host = fresh;
+    $('#world-host').classList.remove('on');
+    $('#view').scrollTop = 0;
+    watched.clear();
+    closeMenu();
+    for (const dialog of document.querySelectorAll('dialog.resident-phone,dialog.sx-source')) {
+      dialog.close();
+      dialog.remove();
+    }
+    stopLive();
+    resetStore();
+    $('#toasts')?.replaceChildren();
+  }
+  if (routed) resetRoute();
+  if (!next) {
+    host.innerHTML = '<div class="empty" role="status">Мир закрыт или недоступен. Откройте сохранение в <a href="/menu/">меню</a>. Связь восстановится автоматически.</div>';
+    return;
+  }
+  if (!routed) { initRouter(); routed = true; }
+  showPage();
+  boot().catch(e => console.warn('[boot]', e));
+  setTimeout(() => {
+    if (activeView !== next) return;
+    R.exchange.ensure();
+    if (!R.news.error) R.news.ensure();
+  }, 400);
+}
+
 function init() {
   applySettings();
   if (ls.get('sbCollapsed', false)) document.body.classList.add('sb-collapsed');
@@ -127,7 +169,7 @@ function init() {
 
   // глобальные ссылки на сущности
   document.addEventListener('click', e => {
-    if (e.defaultPrevented) return;
+    if (!activeView || e.defaultPrevented) return;
     const r = e.target.closest('[data-r]');
     if (r && r.dataset.r !== '') { e.preventDefault(); openResident(Number(r.dataset.r)); return; }
     const c = e.target.closest('[data-c]');
@@ -142,11 +184,7 @@ function init() {
   bus.on('conn', syncOff); syncOff();
 
   bus.on('route', ({ route: r, prev }) => { if (!prev || prev.page !== r.page) showPage(); });
-  initRouter();
-  showPage();
-  boot().catch(e => console.warn('[boot]', e));
-  // подгрузка остальных ресурсов в фоне, чтобы палитра и счётчики были готовы
-  setTimeout(() => { R.exchange.ensure(); if (!R.news.error) R.news.ensure(); }, 400);
+  watchView(changeWorld);
   window.__aiw = { R, state, route, go, openResident, openCompany, toggleSidebar, PAGES };
 }
 init();
