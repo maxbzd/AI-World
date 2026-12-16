@@ -241,6 +241,10 @@ def scenario(bw, root, seed, width, shots):
     with desktop(root,BINARY) as app:
         s = Session(app,wid)
         ui = Viewer(bw,s,width,shots)
+        new_link = link(s)['resolution']['link']
+        assert new_link['destination']['version'] == 2 and new_link != old_link
+        assert link(s,old_link)['resolution']['state'] == 'archived'
+        assert s.issue(site,pid,1) == v1
         page,_ = browser(ui,2)
         go_form(page,wid,book2,two,'Запись')
         participant(page,guest)
@@ -276,7 +280,8 @@ def scenario(bw, root, seed, width, shots):
         pg, _ = browser(ui,2)
         assert not pg.locator('button[data-b101=form]').count()
         pg.close()
-        assert link(s,old_link)['resolution']['state']=='open'
+        assert link(s,new_link)['resolution']['state']=='open'
+        assert link(s,old_link)['resolution']['state']=='archived'
         assert link(s)['linked_forms'] is None and not s.public('forms')['pages']
         assert not ui.errors, ui.errors
     show = owner(root,wid,seed,author,'registry',hidden['receipt']['result'],
@@ -297,6 +302,7 @@ def scenario(bw, root, seed, width, shots):
         no_form(q)
         revoked_ms = round((time.monotonic()-t)*1000,2)
         assert link(s,old_link)['resolution']['state']=='archived'
+        assert link(s,new_link)['resolution']['state']=='archived'
         assert link(s)['linked_forms'] is None
         assert s.issue(site,pid,1) is None and s.issue(site,pid,2) is None
         assert not s.public('forms')['pages'] and [e['submission_id'] for e in forms_for(s,author)] == [booking_id,request_id]
