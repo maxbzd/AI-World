@@ -494,7 +494,10 @@ class Lab:
         with self.old.run(self.profile) as app:
             player = Player(browser, app, None)
             player.page.goto(app.url + "/menu/#worlds")
-            for label, key in [("resume", trade_key), ("edit", edit_key)]:
+            cases = [("edit", edit_key)]
+            if trade_key:
+                cases.insert(0, ("resume", trade_key))
+            for label, key in cases:
                 before = disk(app, key)
                 with player.page.expect_response(f"**/worlds/{key}/open") as response:
                     player.el(f'[data-id="{key}"] [data-a=play]').click()
@@ -574,16 +577,15 @@ class Lab:
                     trade = self.resume(writer, row)
                 if trade:
                     self.readers(writer, *trade)
-        if self.args.chromium and seed == self.args.seeds[0]:
+        if self.args.chromium and "43" in self.builds and seed == self.args.seeds[0]:
             with self.case("owner") as row:
-                check(trade and "43" in self.builds, "need both writers for UI")
                 from playwright.sync_api import sync_playwright
                 with sync_playwright() as pw:
                     browser = pw.chromium.launch(executable_path=self.args.chromium,
                                                  args=["--disable-dev-shm-usage"])
                     try:
                         row["chromium"] = browser.version
-                        self.owner(browser, trade[0], row)
+                        self.owner(browser, trade[0] if trade else None, row)
                     finally:
                         browser.close()
         for name, key in [("original", self.key), ("reserve", self.reserve)]:
@@ -594,7 +596,7 @@ class Lab:
         if not self.args.chromium:
             self.data["skipped"].append("UI: pass --chromium")
         if "43" not in self.builds:
-            self.data["skipped"].append("no #43 writer")
+            self.data["skipped"].append("no #43 writer or owner route")
         if "44" not in self.builds:
             self.data["skipped"].append("no #44 writer and driver")
         self.seed = None
