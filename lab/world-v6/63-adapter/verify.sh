@@ -32,8 +32,13 @@ check() { printf '%s  %s\n' "$1" "$2" | sha256sum --check --quiet -; }
 check 08fc96b1721f3ab3126757ed58be1ffee2761411e1b2e439040fad1b5098e3cf "$archive"
 check 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db "$model"
 mkdir -- "$out"
-tar -xzf "$archive" -C "$out"
+# A network-isolated user namespace maps only the caller, not release-builder UID 1001.
+tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$out"
 lib="$out/llama-b13331"
+if [[ ! -O "$lib/llama-completion" || ! -x "$lib/llama-completion" ]]; then
+  echo 'runtime must be executable and owned by the current user' >&2
+  exit 2
+fi
 check 7119bef261611b26f326f7c4da4dc3fdeb7bb28e2faf1ec392bda7b21215ef52 "$lib/llama-completion"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 TMPDIR="$out"
 export LD_LIBRARY_PATH="$lib" HF_HUB_OFFLINE=1
