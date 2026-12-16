@@ -20,10 +20,26 @@ def visible(scene, view):
         require(view[k] == val, f"{scene.name}: fixture drift in {k}: {view[k]} != {val}")
 
 
+def f32(value):
+    return unpack("f", pack("f", value))[0]
+
+
+def same_record(journal, engine):
+    """Direct serde f32 decimals vs the #49 bridge's widened JSON Value."""
+    if type(journal) is not type(engine):
+        return False
+    if isinstance(journal, dict):
+        return journal.keys() == engine.keys() and all(
+            same_record(journal[k], engine[k]) for k in journal)
+    if isinstance(journal, list):
+        return len(journal) == len(engine) and all(map(same_record, journal, engine))
+    if isinstance(journal, float):
+        return journal == engine or f32(journal) == engine
+    return journal == engine
+
+
 def stats(base, effects, actor):
     # Replay only tracked stat movements with the same f32 and [0,100] cap.
-    def f32(value):
-        return unpack("f", pack("f", value))[0]
 
     result = {key: f32(base[key]) for key in ("energy", "fitness", "mood", "skill")}
     for who, d in effects:
@@ -98,7 +114,7 @@ def card(scene, rows, out, choice):
     require(len(receipts) == int(out["intent"] is not None), "card receipt count")
     if receipts:
         a = receipts[0][1]
-        require(a["id"] == 1 and a["intent"] == out["intent"] and a["actions"] == out["actions"],
+        require(a["id"] == 1 and a["intent"] == out["intent"] and same_record(a["actions"], out["actions"]),
                 "card journal differs from engine")
     else:
         require(not out["actions"] and out["before"] == out["after"], "unbilled change")

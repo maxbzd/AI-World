@@ -157,6 +157,13 @@ class Ledger(unittest.TestCase):
         item = ledger.settle(c, [nap], "nap", "mock-v1")
         self.assertEqual(item["first"], "sleep")
 
+    def test_serialize_f32_not_fuzzy_cents(self):
+        self.assertTrue(ledger.same_record([{"d": 0.4}], [{"d": 0.4000000059604645}]))
+        self.assertFalse(ledger.same_record([{"d": 0.4}], [{"d": 0.40000001}]))
+        self.assertFalse(ledger.same_record([{"amount": 100000000}], [{"amount": 100000001}]))
+        self.assertFalse(ledger.same_record([1], [True]))
+        self.assertFalse(ledger.same_record([1], [1, 2]))
+
     def test_credited_receipt(self):
         result, = ledger.weekly([reflection(), receipt()], [self.choice])
         self.assertEqual((result["reflect"], result["event"], result["benefit"]), (7, 8, ["income"]))
