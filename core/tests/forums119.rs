@@ -225,6 +225,7 @@ fn votes_acceptance_and_independent_evidence_are_not_the_same() {
                 method,
             },
         );
+        let cash = live(&f.path).world.residents[&who].cash_minor;
         let proof = s.execute(who, r.clone()).unwrap();
         assert_eq!(proof.cost_minutes, 30);
         assert!(proof.accepted);
@@ -237,6 +238,7 @@ fn votes_acceptance_and_independent_evidence_are_not_the_same() {
         assert_eq!(card["computed_minor"], 12345);
         assert_eq!(card["skill"], "pricing");
         let sim = live(&f.path);
+        assert_eq!(sim.world.residents[&who].cash_minor, cash);
         let skill = &sim.world.paths[&who].skills["pricing"];
         assert_eq!((skill.minutes, skill.attempts), (30, 1));
         deny(

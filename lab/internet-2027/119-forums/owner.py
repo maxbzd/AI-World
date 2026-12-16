@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Opt-in owner intervention. Takes only a fresh fictional 11901 test save."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -8,6 +9,8 @@ from verify import rows, run
 
 
 def main():
+    if os.environ.get("AIWORLD_FORUMS") != "1":
+        raise SystemExit("Сначала явно включите AIWORLD_FORUMS=1")
     bin_dir, db = (Path(p).resolve() for p in sys.argv[1:])
     clock, events = rows(db)
     if (len(events) != 33 or events[0][2] != "world_created"

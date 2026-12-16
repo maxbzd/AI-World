@@ -20,7 +20,8 @@ def run(binary, db, *args, payload=None, fail=False):
                           else [binary, args[0], "--db", db, *args[1:]],
                           input=None if payload is None else json.dumps(payload),
                           text=True, capture_output=True, timeout=120,
-                          env={**os.environ, "AIWORLD_FORUMS": "1" if payload is not False else "0"})
+                          env={**os.environ, "AIWORLD_FORUMS": "1"
+                               if binary.name == "aiworld-forums" and payload is not False else "0"})
     assert (proc.returncode == 0) != fail, (args, proc.returncode, proc.stderr[:256])
     return proc.stdout
 
@@ -60,10 +61,11 @@ def trial(args, folder, seed, tag, check):
     minute = int(clock)
     index = 0
     minutes = 0
+    minor = 0
     latency = []
 
     def apply(who, payload, replay=False):
-        nonlocal rev, index, minutes
+        nonlocal rev, index, minutes, minor
         index += 1
         cmd = dict(world_id=world, request_id=f"q{index}", expected_revision=rev,
                    expected_minute=minute, actor=ids[who], payload=payload)
@@ -74,6 +76,7 @@ def trial(args, folder, seed, tag, check):
         assert receipt["accepted"] and receipt["amount_minor"] == 0, (cmd, receipt)
         assert receipt["event_ids"] == [rev + 1] and not receipt["replayed"]
         minutes += receipt["cost_minutes"]
+        minor += receipt["amount_minor"]
         rev = receipt["revision"]
         if replay:
             again = json.loads(run(forums, db, *flags, payload=cmd))
@@ -147,7 +150,7 @@ def trial(args, folder, seed, tag, check):
     final = rows(db, True)
     return dict(scope=world, case=case, top_ok=claims[top] == total, accepted_ok=claims[picked] == total,
                 correct_available=total in claims, amounts=claims, expected=total, thread=thread,
-                proof=evidence, entries=index, minutes=minutes, minor=0, ms=turn_ms, db_bytes=db.stat().st_size,
+                proof=evidence, entries=index, minutes=minutes, minor=minor, ms=turn_ms, db_bytes=db.stat().st_size,
                 journal_sha256=hashlib.sha256(repr(final).encode()).hexdigest(),
                 operation_p50_ms=round(statistics.median(latency), 2)), final
 
