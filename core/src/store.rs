@@ -9,6 +9,9 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::Path;
 
+#[path = "localization/guard.rs"]
+mod localization_guard;
+
 struct LlmRow {
     kind: String,
     model: String,

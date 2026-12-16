@@ -2,6 +2,7 @@
 
 pub mod adapter;
 mod events_db;
+mod localization;
 mod overview;
 
 use adapter::{Paths, RunError, RunSpec};
@@ -112,6 +113,9 @@ impl AppState {
         self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
         let mut world = rx.await.map_err(|_| internal("simulation thread is gone"))?;
         if let Some(id) = &self.world_id { world["world_id"] = json!(id); }
+        if self.world_id.is_some() && localization::mode() != localization::Mode::Off {
+            world["localization"] = json!(true);
+        }
         Ok(world)
     }
 
@@ -563,6 +567,7 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .route("/api/god", post(api_god))
         .route("/api/people", post(api_add_person))
         .route("/api/news", get(api_news))
+        .route("/api/localization", post(localization::read).layer(DefaultBodyLimit::max(4096)))
         .route("/api/exchange", get(api_exchange))
         .route("/api/usage", get(api_usage).post(decision_limit))
         .route("/api/company/{id}", get(api_company))

@@ -1,0 +1,15 @@
+running 7 tests
+test localization::facts::refusal_is_not_a_correct_translation_of_prose ... ok
+test localization::facts::rejects_spoofed_body ... ok
+test localization::tests::no_translated_line_on_ambiguity_or_unknown_content ... ok
+test localization::tests::phrase_place_and_reader_are_independent ... ok
+test localization::tests::preserves_negative_and_opaque_fields_in_mixed_text ... ok
+test localization::facts::no_partial_or_guessed_prices ... ok
+test localization::facts::notice_matrix ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 0.00s
+running 4 tests
+test localization::tests::skills_are_scoped_to_the_selected_reader ... ok
+test localization::tests::no_private_or_future_hits_no_substitution ... ok
+test localization::tests::cross_filter_recheck_and_replay ... ok
+test localization::tests::no_partial_snapshots_or_v7_fallback ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.27s
