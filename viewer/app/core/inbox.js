@@ -31,3 +31,8 @@ export function sections(groups,p,now) {
   }
   return lists;
 }
+
+// Display labels only. Never use a translation as a grouping or access key.
+const labels = new Map([['daily life','Повседневность'],['fitness','Тренировки'],['food','Еда'],
+  ['the city','Город'],['work','Работа'],['humor','Юмор']]);
+export const topicLabel = id => labels.get(id) ?? (id || 'Без темы');

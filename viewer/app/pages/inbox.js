@@ -1,6 +1,6 @@
 // R6 public-only center. Never use the mixed event stream for this screen.
 import { R, state, residentName } from '../core/store.js';
-import { defaults, decode, storageKey, sections } from '../core/inbox.js';
+import { defaults, decode, storageKey, sections, topicLabel } from '../core/inbox.js';
 import { createPage, pageHead, emptyState, skeletonRows } from '../ui/kit.js';
 import { esc, count } from '../core/util.js';
 
@@ -56,7 +56,7 @@ export default function mount(host) {
     return `<article class="ib-row">
       <div class="ib-who"><span>${info}</span><strong>${esc(residentName(a))}</strong>
       <small>${esc(label)}</small></div>
-      <div class="ib-topic"><h2>${esc(g.key.topic.id || 'Без темы')}</h2>${options}</div>
+      <div class="ib-topic"><h2>${esc(topicLabel(g.key.topic.id))}</h2>${options}</div>
       <div class="ib-actions">
       ${button('open',total>1?'Открыть последнюю':'Открыть',first.ticket,'gold')}
       ${active==='muted' ? button('sound','Вернуть автора',i) :
@@ -97,7 +97,7 @@ export default function mount(host) {
   function source(post) {
     root(`<article class="card ib-source">${button('back','← К входящим')}
       <div class="ib-sub">Публичная запись №${post.id} · ${esc(post.date)}</div>
-      <h2>${esc(post.topic || 'Без темы')}</h2><strong>${esc(residentName(post.author))}</strong>
+      <h2>${esc(topicLabel(post.topic))}</h2><strong>${esc(residentName(post.author))}</strong>
       <p>${esc(post.text)}</p></article>`);
     focus('[data-ib=back]');
   }

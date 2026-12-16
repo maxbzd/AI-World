@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,storageKey,decode,sections} from '../../../viewer/app/core/inbox.js';
+import {defaults,storageKey,decode,sections,topicLabel} from '../../../viewer/app/core/inbox.js';
 
 const snapshot = [{ key:{author:1}, sources:[{ticket:1},{ticket:2}] },
   { key:{author:2}, sources:[{ticket:3}] }];
@@ -30,4 +30,9 @@ test('bad storage does not silently enable a broken center',()=>{
   for(const raw of ['','{}','null','[1]',...[
      {enabled:1},{start:1440},{end:-3},{muted:['4']},{later:{abc:3}},{later:{1:2.5}},
      {later:[]},{muted:[0]}].map(o=>JSON.stringify({...defaults(),...o}))]) assert.throws(()=>decode(raw));
+});
+test('known labels use Russian and unknown topics are data, not object lookups',()=>{
+  assert.equal(topicLabel('daily life'),'Повседневность');
+  assert.equal(topicLabel('constructor'),'constructor');
+  assert.equal(topicLabel('Лекторий'),'Лекторий');
 });
