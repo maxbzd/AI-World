@@ -19,6 +19,7 @@ pub mod exchange;
 pub mod news;
 pub mod health;
 pub mod history;
+pub mod hosting;
 pub mod i18n;
 pub mod identity;
 pub mod initiatives;

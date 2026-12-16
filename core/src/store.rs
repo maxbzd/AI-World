@@ -66,6 +66,11 @@ impl Store {
         Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
     }
 
+    pub(crate) fn hosting_connection(&self) -> Result<&Connection> {
+        if self.in_tx.get() || !self.conn.is_autocommit() { bail!("world transaction in progress"); }
+        Ok(&self.conn)
+    }
+
     pub fn begin(&self) -> Result<()> {
         if !self.in_tx.get() {
             self.conn.execute_batch("BEGIN")?;
@@ -114,7 +119,7 @@ impl Store {
     }
 
     /// Only used inside the initial roster transaction. Never rewrite a played save.
-    pub(crate) fn replace_draft(&self, t: SimTime, roster: &[Event]) -> Result<()> {
+    pub(crate) fn replace_draft(&self, t: SimTime, roster: &[Event]) -> Result<i64> {
         if !self.in_tx.get() || self.meta_get("studio")?.as_deref() != Some("pending") {
             bail!("Мир уже запущен");
         }
@@ -135,9 +140,10 @@ impl Store {
         }
         self.conn.execute("DELETE FROM events", [])?;
         self.conn.execute("DELETE FROM sqlite_sequence WHERE name='events'", [])?;
+        let retained = header.len() as i64;
         for (at, ev) in header { self.append(at, &ev)?; }
         for ev in roster { self.append(t, ev)?; }
-        Ok(())
+        Ok(retained)
     }
 
     pub(crate) fn saved_replay(&self) -> Result<crate::replay::SavedReplay> {
@@ -147,12 +153,18 @@ impl Store {
     /// One ordered read snapshot. Borrow the SQLite text only until the next step;
     /// replay can drop each decoded event before reading the next one.
     pub(crate) fn visit_events(&self, mut visit: impl FnMut(i64, SimTime, Event) -> Result<()>) -> Result<()> {
-        let mut st = self.conn.prepare("SELECT t, payload, seq FROM events ORDER BY seq")?;
+        let mut st = self.conn.prepare("SELECT t, payload, seq, kind, subject FROM events ORDER BY seq")?;
         let mut rows = st.query([])?;
         while let Some(row) = rows.next()? {
             let t = SimTime(row.get(0)?);
             let payload = row.get_ref(1)?.as_str()?;
-            visit(row.get(2)?, t, serde_json::from_str(payload).context("corrupt event payload")?)?;
+            let event: Event = serde_json::from_str(payload).context("corrupt event payload")?;
+            let kind = row.get_ref(3)?.as_str()?;
+            if (kind == "hosting" || matches!(event, Event::Hosting { .. }))
+                && (kind != event.kind() || event.subject() != row.get(4)?) {
+                bail!("hosting: inconsistent event index");
+            }
+            visit(row.get(2)?, t, event)?;
         }
         Ok(())
     }
