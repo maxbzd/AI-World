@@ -1,4 +1,5 @@
 import { el, button, block, blockEditor, field, kinds, preview } from './blocks.js';
+import { editionSource, formChoices, formLabels, attachCommand, attachmentReceipt } from './form-attach.mjs';
 
 const $ = q => document.querySelector(q);
 const stage = $('#stage'), notice = $('#notice'), dialog = $('dialog');
@@ -6,6 +7,7 @@ const params = new URLSearchParams(location.search);
 const world_id = params.get('world_id');
 const actor = Number(params.get('actor'));
 const headers = {'Content-Type':'application/json', 'X-AIWorld':'1','X-Builder-Actor':String(actor)};
+const formHeaders = {'Content-Type':'application/json', 'X-AIWorld':'1','X-Form-Actor':String(actor)};
 let generation = 0, dirty = false, busy = false, retry = null;
 let verify = null, checking = false;
 const byteSize = content => new TextEncoder().encode(JSON.stringify(content)).byteLength;
@@ -47,15 +49,17 @@ async function read(query, editing) {
     ? fetchJSON('/api/builder/desk',{method:'POST',headers,body:JSON.stringify(q)})
     : fetchJSON('/api/builder?' + new URLSearchParams(q)));
   if (value.world_id !== world_id || !Number.isSafeInteger(value.revision)) throw Error('Ответ другого мира.');
-  // A request may have left the server before the owner withdrew access.
-  // Verify the save + revision again before inserting its body. A cursor
-  // beyond every possible public page ID returns only a fresh watermark.
+  await verifyTip(value);
+  return value;
+}
+async function verifyTip(value) {
+  // Recheck the active save and committed cursor before showing a result.
+  // The cursor beyond all page IDs returns only a fresh watermark, not a body.
   const tip = await fetchJSON('/api/builder?' + new URLSearchParams({
     world_id, after: Number.MAX_SAFE_INTEGER
   }));
   if (tip.world_id !== world_id || tip.revision !== value.revision || tip.minute !== value.minute)
     throw Error('Мир или доступ изменились. Откройте страницу заново.');
-  return value;
 }
 function failure(error) {
   clear();
@@ -180,14 +184,18 @@ const warnings = {
   discard:'Удалить сохранённый черновик? Останется последняя изданная версия.',
 };
 function confirm(action, run) {
-  $('#question').textContent = action.kind === 'disclose_owner'
+  const question = action.kind === 'disclose_owner'
     ? action.payload.allow
       ? 'Связать страницу с владельцем? Его номер и добавленные контакты будут видны во всех её открытых выпусках.'
       : 'Скрыть номер владельца и контакты во всех выпусках? Остальной опубликованный текст останется доступен.'
     : warnings[action.kind] || 'Отменить несохранённые правки?';
   const label = action.kind === 'collaborate' ? (action.payload.allow ? 'Пригласить' : 'Исключить') + ' №' + action.payload.editor + '. ' :
     action.kind === 'rollback' ? 'Версия ' + action.payload.version + '. ' : '';
-  $('#explain').textContent = label + 'Режим Бога за жителя №' + actor + '. Только в симуляции · 0 мин, 0 ₴.';
+  confirmText(question,label + 'Режим Бога за жителя №' + actor + '. Только в симуляции · 0 мин, 0 ₴.',run);
+}
+function confirmText(question, explanation, run) {
+  $('#question').textContent = question;
+  $('#explain').textContent = explanation;
   $('#no').onclick = () => dialog.close();
   $('#yes').onclick = () => { dialog.close(); run(); };
   dialog.showModal();
@@ -267,6 +275,89 @@ function editor(id, note='', diaryEntry=false) {
         notice.append(button('Повторить операцию',()=>send(req)));
       }
     }
+    async function sendAttachment(req) {
+      if (busy) return;
+      const ticket = generation;
+      busy = true;
+      stage.inert = true;
+      message('Подтверждаем прикрепление…');
+      try {
+        const out = await fetchJSON('/api/forms',{
+          method:'POST',headers:formHeaders,body:JSON.stringify(req)});
+        if (ticket !== generation) return;
+        const seq = attachmentReceipt(out,req);
+        if (!seq && out?.accepted !== false) throw Error('Нет подтверждения записи.');
+        if (!seq) return editor(id,'Форма или выпуск изменились. Выберите вариант заново.');
+        return editor(id,(out.reason === 'replayed' ? 'Уже прикреплено' : 'Форма прикреплена') +
+          ' · выпуск ' + req.intent.source.version + ' · событие ' + seq);
+      } catch(e) {
+        if (ticket !== generation) return;
+        busy = false;
+        stage.inert = false;
+        form.inert = true;
+        retry = req;
+        message('Нет подтверждения прикрепления. Повтор использует тот же номер операции.',true);
+        notice.append(button('Повторить прикрепление',()=>sendAttachment(req)));
+      }
+    }
+
+    async function formPicker(box) {
+      const ticket = generation;
+      const scope = {world_id,site_id:info.site_id,page_id:id,version:info.latest_readable};
+      const current = () => ticket === generation && !busy && !retry && !dirty;
+      try {
+        const issue = await read({site_id:scope.site_id,page_id:id,version:scope.version},false);
+        if (!current() || issue.revision !== view.revision || issue.minute !== view.minute) return;
+        const source = editionSource(issue.data,scope,actor);
+        if (!source) return;
+        const reply = await fetch('/api/forms/attachment-options',{
+          method:'POST',headers:formHeaders,body:JSON.stringify({source}),
+          cache:'no-store',signal:AbortSignal.timeout(10000)});
+        // No native attachment catalogue in an independent builder checkout.
+        if (reply.status === 404) return;
+        if (!reply.ok) throw Error('Не удалось проверить формы этого выпуска.');
+        const desk = await reply.json();
+        const choices = formChoices(desk,source,view.revision,view.minute);
+        await verifyTip(issue);
+        if (!current()) return;
+        if (!choices) throw Error('Мир или формы изменились. Откройте выпуск заново.');
+        box.append(el('h2','Форма для выпуска ' + source.version));
+        if (!choices.length) {
+          box.append(el('p','Нет подходящих открытых форм владельца. Заголовок и условия должны совпадать с выпуском.'));
+        } else {
+          const choose = el('select');
+          const label = el('label','Существующая форма');
+          choose.add(new Option('Выберите форму',''));
+          for (const c of choices) {
+            const terms = c.unit_minor ? ' · ' + (c.unit_minor/100).toFixed(2) + ' ₴' : '';
+            choose.add(new Option(formLabels[c.kind] + ' · ' + c.title + ' · №' +
+              c.target.page_id + ', В' + c.target.version + terms,String(c.target.page_id)));
+          }
+          const attach = button('Прикрепить к выпуску ' + source.version,()=>{
+            if (!current()) return;
+            const choice = choices.find(c=>String(c.target.page_id) === choose.value);
+            if (!choice) return;
+            const req = attachCommand(source,choice,desk.revision,desk.minute,crypto.randomUUID());
+            confirmText('Прикрепить форму «' + choice.title + '» №' + choice.target.page_id +
+              ', версия ' + choice.target.version + ', к выпуску ' + source.version + '?',
+              'Номер формы, её условия и прежние квитанции сохранятся. Старая ссылка на форму перестанет принимать ответы. Только в игре.',
+              ()=>sendAttachment(req));
+          },'primary');
+          attach.disabled = true;
+          choose.onchange = () => {attach.disabled = !choose.value;};
+          label.append(choose);
+          box.append(label,attach);
+        }
+        box.hidden = false;
+      } catch(e) {
+        if (!current()) return;
+        box.replaceChildren(el('h2','Формы выпуска'),
+          el('p', e.message),
+          button('Проверить формы заново',()=>editor(id)));
+        box.hidden = false;
+      }
+    }
+
     function refresh() {
       status.textContent = dirty ? 'Не сохранено' : info?.has_draft ? 'Черновик · автор №' + info.author :
         info?.latest_readable ? 'Опубликовано · версия ' + info.latest_readable :
@@ -325,6 +416,12 @@ function editor(id, note='', diaryEntry=false) {
             () => request({kind:'disclose_owner',payload:{allow:!info.disclose_owner}})));
       } else {
         tools.append(el('p', 'Показ владельца и контактов зависит от реестра сайта.'));
+      }
+      if (info.latest_readable) {
+        const attachment = el('section',null,'attachment');
+        attachment.hidden = true;
+        tools.append(attachment);
+        formPicker(attachment);
       }
       if (info.latest_visible) tools.append(button('Снять с публикации',()=>request({kind:'withdraw'})));
       if (info.versions.length && info.has_draft) tools.append(button('Удалить черновик',()=>request({kind:'discard'})));

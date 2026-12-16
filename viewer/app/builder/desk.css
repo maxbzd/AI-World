@@ -69,3 +69,8 @@ dialog::backdrop { background:var(--scrim) }
   .pair { grid-template-columns:minmax(0,1fr) }
   header span:last-child { display:none }
 }
+
+.attachment { width:100%; min-width:0; display:grid; gap:10px; padding:14px;
+  border:1px solid var(--line-2); border-radius:12px; background:var(--bg-2) }
+.attachment label { margin:0 }
+.attachment button { justify-self:start }
