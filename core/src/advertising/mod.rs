@@ -71,6 +71,7 @@ impl Offer {
                 .all(|x| (1..=MAX).contains(x))
             && self.created.0 >= 0
             && self.created <= at
+            && self.expires.0 <= MAX
             && at < self.expires
             && at.0 - self.created.0 < crate::time::MIN_PER_WEEK
             && !self.topic.is_empty()

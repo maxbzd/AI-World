@@ -117,13 +117,13 @@ pub fn booked(s: &mut Sim, mut old: Sim, cmd: &Command, o: &Offer, answer: &Repl
     assert!(
         s.world
             .advertising
-            .summary(&s.world, ID, o.author, campaign)
+            .summary(&s.world, scope(), o.author, campaign)
             .is_none()
     );
     assert!(
         s.world
             .advertising
-            .summary(&old.world, ID, cmd.actor, campaign)
+            .summary(&old.world, scope(), cmd.actor, campaign)
             .is_none()
     );
     // Direct #142 must not be a side door to capture or cancel these slots.
@@ -149,7 +149,7 @@ pub fn booked(s: &mut Sim, mut old: Sim, cmd: &Command, o: &Offer, answer: &Repl
         ..bill
     };
     let a = payments::Admission {
-        active_world: ID,
+        active_world: scope(),
         actor: try_pay.actor,
         terms: &try_pay.terms,
         operation: try_pay.kind,
@@ -169,7 +169,7 @@ pub fn first(s: &mut Sim, cmd: &Command, o: &Offer, seen: &Observation, campaign
     assert!(
         s.world
             .advertising
-            .card(&s.world, ID, campaign, cmd.actor, &private)
+            .card(&s.world, scope(), campaign, cmd.actor, &private)
             .is_none()
     );
     denied(
@@ -248,7 +248,7 @@ pub fn paid(s: &mut Sim, cmd: &Command, o: &Offer, campaign: i64) {
     assert!(
         s.world
             .advertising
-            .pass_receipt(ID, o.author, campaign)
+            .pass_receipt(scope(), o.author, campaign)
             .is_none()
     );
 }

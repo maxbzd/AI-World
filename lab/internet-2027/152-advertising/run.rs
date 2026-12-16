@@ -25,7 +25,12 @@ use std::{collections::BTreeMap, path::Path, time::Instant};
 
 #[path = "ad152/fault.rs"]
 mod fault;
-const ID: &str = "synthetic152";
+// This CLI runs exactly one synthetic host/session. Replay of the same arm
+// gets its same deterministic fixture scope(). Do not derive production IDs from seeds.
+static SESSION: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+fn scope() -> &'static str {
+    SESSION.get().expect("one world per synthetic process")
+}
 fn pack() -> Pack {
     Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap()
 }
@@ -56,7 +61,7 @@ fn grant(o: &Offer) -> ad::Grant<'_> {
 fn command(s: &Sim, actor: u32, key: &str, action: Action) -> Command {
     Command {
         actor,
-        world_id: ID.into(),
+        world_id: scope().into(),
         request_id: key.into(),
         expected_revision: s.world.journal_revision,
         expected_minute: s.world.now.0,
@@ -65,7 +70,7 @@ fn command(s: &Sim, actor: u32, key: &str, action: Action) -> Command {
 }
 fn host<'a>(cmd: &'a Command, o: &'a Offer, read: Option<&'a Observation>) -> Admission<'a> {
     Admission {
-        active_world: ID,
+        active_world: scope(),
         actor: cmd.actor,
         confirmed: cmd,
         available: true,
@@ -140,7 +145,7 @@ fn setup(s: &mut Sim) -> (u32, u32, Vec<Offer>) {
                 .ok
         );
         offers.push(Offer {
-            world_id: ID.into(),
+            world_id: scope().into(),
             app_id: app,
             account_id: 8 * i64::from(author) + app,
             version: 1,
@@ -179,6 +184,7 @@ fn main() {
     let path = Path::new(&args[1]);
     let seed = args[2].parse().unwrap();
     let mode = &args[3][..];
+    SESSION.set(format!("lab152-{seed}-{mode}")).unwrap();
     let restart = args[4] == "restart";
     assert!(
         matches!(
@@ -213,7 +219,7 @@ fn main() {
         })
         .collect();
     let brief = Brief {
-        world_id: ID,
+        world_id: scope(),
         topic: "work",
         app_id: None,
         author: None,
@@ -231,7 +237,7 @@ fn main() {
         budget_minor: brief.budget_minor,
         pass_minor: 12345,
     };
-    let quote = d.quote(ID, s.world.now).unwrap();
+    let quote = d.quote(scope(), s.world.now).unwrap();
     let book = command(&s, owner, "book", Action::Book(d.clone()));
     let on = mode != "control";
     let elapsed = Instant::now();
@@ -325,7 +331,7 @@ fn main() {
                     let marked =
                         s.world
                             .advertising
-                            .card(&s.world, ID, campaign, reader, &grant(o));
+                            .card(&s.world, scope(), campaign, reader, &grant(o));
                     if let Some(ref card) = marked {
                         assert_eq!(card.label, ad::NOTICE);
                         if first_card.is_none() {
@@ -336,7 +342,7 @@ fn main() {
                     let mem = memories.entry(reader).or_default();
                     let seen = observe(
                         &s.world,
-                        ID,
+                        scope(),
                         Some((campaign, &grant(o))),
                         slot,
                         mem,
@@ -422,7 +428,7 @@ fn main() {
                         assert!(
                             s.world
                                 .advertising
-                                .pass_receipt(ID, actor, campaign)
+                                .pass_receipt(scope(), actor, campaign)
                                 .is_none()
                         );
                         if mode == "success" || mode == "fault" || rng.chance(0.5) {
@@ -446,7 +452,7 @@ fn main() {
                                     fault::paid(&mut s, &buy, o, campaign)
                                 }
                                 assert_eq!(
-                                    s.world.advertising.pass_receipt(ID, actor, campaign),
+                                    s.world.advertising.pass_receipt(scope(), actor, campaign),
                                     Some(result.revision)
                                 );
                                 if restart && purchases == 1 {
@@ -467,7 +473,18 @@ fn main() {
     if on {
         let now = Instant::now();
         let close = command(&s, owner, "close", Action::Close { campaign });
-        let a = submit(&mut s, &close, o, None);
+        let a = if mode == "fault" {
+            // Revocation of a public post must not strand unclaimed holds.
+            let h = Admission {
+                grant: None,
+                ..host(&close, o, None)
+            };
+            let result = s.sponsor(&h, &close).unwrap();
+            assert!(result.accepted);
+            result
+        } else {
+            submit(&mut s, &close, o, None)
+        };
         returned = a.sponsor_delta_minor;
         if mode == "fault" {
             fault::closed(&mut s, owner, o, campaign)
@@ -476,7 +493,7 @@ fn main() {
         let summary = s
             .world
             .advertising
-            .summary(&s.world, ID, owner, campaign)
+            .summary(&s.world, scope(), owner, campaign)
             .unwrap();
         assert_eq!(
             (

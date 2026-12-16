@@ -34,7 +34,7 @@ def audit(path, info):
         record = event["record"]
         assert record["payload_version"] == 1 and event["type"] == kind
         cmd = record["command"]
-        assert cmd["world_id"] == "synthetic152"
+        assert cmd["world_id"] == f"lab152-{info['seed']}-{info['mode']}"
         assert cmd["expected_minute"] == t and cmd["expected_revision"] == seq - 1
         key = cmd["request_id"]
         assert key not in keys
