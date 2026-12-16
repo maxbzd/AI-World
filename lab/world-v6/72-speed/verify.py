@@ -102,6 +102,8 @@ def tails(rows):
         group = groups[(r['n'], r['seed'])]
         need(r['variant'] not in group, 'duplicate diagnostic')
         need(len(r['save_ns']) == 31 and len(r['open_us']) == 5, 'incomplete diagnostic')
+        need(len(r['day_us']) == len(r['main_bytes']) == 31 and sum(r['day_us']) == r['month_us'],
+             'bad daily series')
         group[r['variant']] = r
     equal(groups, set(product(N, SEEDS)) | {(500, 53013)}, ('A', 'B'))
     for n, v in product(N, ('A', 'B')):
@@ -111,7 +113,15 @@ def tails(rows):
             return [round(f(values), 3) for f in (median, p95, max)]
         print('tails ms median/p95/max', n, v, 'save', dist('save_ns', 1e6),
               'restart', dist('open_us', 1e3))
-    print('53013 at 500 daily commits, month ms', [groups[500, 53013][v]['month_us']/1000 for v in 'AB'])
+        grew, stable = [], []
+        for r in sample:
+            sizes = r['main_bytes']
+            for i in range(1, 31):
+                (grew if sizes[i] > sizes[i-1] else stable).append(r['save_ns'][i]/1e6)
+        print('save when main file grew/stable (day 2+), count/median ms',
+              [(len(x), round(median(x), 3) if x else None) for x in (grew, stable)])
+    print('53013 at 500 daily commits, month/day3 ms',
+          [(r['month_us']/1000, r['day_us'][2]/1000) for r in (groups[500, 53013][v] for v in 'AB')])
 
 
 def controls(rows):
@@ -121,7 +131,21 @@ def controls(rows):
         need(r['conflict'] == ['/api/run', '/app/api/world/close', '/app/api/quit'], 'busy guard failure')
 
 
+def inherited():
+    pilot = LAB.parents[1] / 'world-v5/53-scale/results/53013.jsonl'
+    rows = {r['variant']: r for r in load(pilot) if r.get('n') == 500 and 'save_ns' in r}
+    a, b = (rows[v] for v in 'ab')
+    need(a['proof'] == b['proof'], 'old journals differ')
+    def day3(r):
+        return r['cumulative_us'][2] - r['cumulative_us'][1]
+    month = b['cumulative_us'][-1] - a['cumulative_us'][-1]
+    delta = day3(b) - day3(a)
+    print('old #53 seed 53013, 500: B minus A (ms) month/day3/other days/save all days',
+          month/1000, delta/1000, (month-delta)/1000, (sum(b['save_ns'])-sum(a['save_ns']))/1e6)
+
+
 def main(folder):
+    inherited()
     rows = load(folder / 'matrix.jsonl')
     groups = validate(rows)
     # Negative controls: the validator must reject one altered full log, a missing

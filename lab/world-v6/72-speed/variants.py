@@ -28,6 +28,7 @@ def probes(tree):
     replace(example, 'sim.chunk_days = Some(7);', 'aiworld_core::collect_timings(); sim.chunk_days = Some(1);')
     replace(example, 'day + 7', 'day + 1')
     replace(example, 'if day == stop || peak_bytes > a.budget_mib << 20 {', '{')
+    replace(example, '"peak_bytes":peak_bytes,', '"peak_bytes":peak_bytes,"main_bytes":fs::metadata(&a.db)?.len(),')
     replace(example, '"state":state(&sim)?})\n            );',
             '"state":if day == stop { state(&sim)? } else { Value::Null },'
             '"save":aiworld_core::collect_timings()["save"]})\n            );')

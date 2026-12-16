@@ -29,7 +29,10 @@ def sample(exe, n, seed, data):
         check(state['state'] == rows[-1]['state'], 'replay changed state')
         opens.append(state['us'])
     check(log == journal(db), 'replay changed journal')
+    cumulative = [0] + [r['us'] for r in rows[1:]]
     return dict(save_ns=[r['save'][1] for r in rows[1:]], open_us=opens, month_us=rows[-1]['us'],
+                day_us=[b-a for a, b in zip(cumulative, cumulative[1:])],
+                main_bytes=[r['main_bytes'] for r in rows[1:]],
                 proof=dict(state=rows[-1]['state'], **log))
 
 
