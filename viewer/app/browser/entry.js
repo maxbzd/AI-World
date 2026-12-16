@@ -21,3 +21,7 @@ export function consume() {
   pending = undefined;
   return next;
 }
+
+export function fromShell(world,profile) {
+  if (enabled && Number.isInteger(profile) && profile>=0 && profile<4) pending = {world,profile};
+}

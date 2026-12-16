@@ -2,7 +2,7 @@ import {R,bus} from '../core/store.js';
 import {route} from '../core/router.js';
 import {consume} from './entry.js';
 import {validScope, profiles, page, card, project, checkResolution, navigate,
-  change, source, restore, fresh, input, address} from './model.js';
+  change, source, restore, fresh, input, address, same} from './model.js';
 import {blocking, render} from './view.js';
 
 const sheet = document.createElement('link');
@@ -72,7 +72,10 @@ export default function mount(host) {
   }
   function remember() {
     if (current && root.dataset.screen && !current.pane) {
-      page(current.s).y = Math.max(0,Math.round(view.scrollTop));
+      const frame = page(current.s);
+      frame.y = Math.max(0,Math.round(view.scrollTop));
+      const focused = document.activeElement;
+      if (root.contains(focused) && focused.dataset.b101==='link') frame.focus=focused.dataset.ref;
       save(current);
     }
   }
@@ -82,7 +85,9 @@ export default function mount(host) {
     root.dataset.screen = pane || doc?.kind || 'unavailable';
     const tab = root.querySelector('[aria-selected="true"]');
     if (tab) tab.parentNode.parentNode.scrollLeft = tab.parentNode.offsetLeft;
-    const target = pane ? field('filter') || field('dismiss') :
+    const prior = ['back','forward','reopen'].includes(action) &&
+      [...root.querySelectorAll('[data-b101=link]')].find(el => el.dataset.ref===page(s).focus);
+    const target = pane ? field('filter') || field('dismiss') : prior ? prior :
       action === 'switch' ? tab : action === 'star' ? field('star') :
       action === 'new' ? field('address') : root.querySelector('h1');
     if (route.r == null && route.c == null) target?.focus({preventScroll:true});
@@ -127,13 +132,13 @@ export default function mount(host) {
       if (!validScope(scope) || scope !== initial?.world_id) throw Error('scope');
       const prefix = 'aiw.browser101.v1:'+scope+':'+initial.seed;
       let row = current && intent.profile === undefined ? {...current,s:structuredClone(current.s)} :
-        load(prefix,scope,intent.profile);
+        load(prefix,scope,intent.profile ?? launched?.profile);
       if (row.prefix !== prefix) throw Error('scope');
       const {s} = row;
       let {ref,query,action,index,pane} = intent;
       let notice = intent.notice || '', matches;
       if (action && !['star','remove','clear'].includes(action)) notice = change(s,action,index) || '';
-      if (launched) ref = '/post/'+launched.post;
+      if (launched?.post) ref = '/post/'+launched.post;
       const target = ref || page(s).ref;
       if (!query && typeof target === 'object' && !intent.text) query = {op:'follow',link:target};
       const raw = await read('/api/browser',signal,query);
@@ -143,10 +148,10 @@ export default function mount(host) {
           (current && (current.data.seed!==data.seed || current.data.minute>data.minute))) throw Error('scope');
       // Final independent host check: the simulation behind the earlier request
       // may have been detached while it was answering.
-      const worlds = await read('/app/api/worlds',signal);
+      const host = await read('/api/browser/scope',signal);
       if (!valid()) return;
-      if (worlds.current!==scope || worlds.worlds?.filter(w => w.id===scope).length!==1 ||
-          R.world.value?.world_id!==scope || R.world.value.now_minutes>data.minute) throw Error('scope');
+      if (host.world_id!==scope || R.world.value?.world_id!==scope ||
+          R.world.value.now_minutes>data.minute) throw Error('scope');
       let checked;
       if (query) {
         checked = checkResolution(query,raw.resolution,data);
@@ -158,7 +163,7 @@ export default function mount(host) {
         else if (result.ref) ref=result.ref;
         else notice=result.error || 'Страница недоступна.';
       }
-      if (launched && data.posts.get(launched.post)?.author !== launched.author) {
+      if (launched?.post && data.posts.get(launched.post)?.author !== launched.author) {
         notice='Пост больше недоступен.'; ref=null;
       }
       launched = null;
@@ -168,8 +173,7 @@ export default function mount(host) {
       }
       const activeRef = page(s).ref;
       const doc = typeof activeRef === 'string' ? card(activeRef,data) :
-        checked?.ref === activeRef || (checked?.ref && query?.op === 'follow' && !intent.ref)
-          ? card('/post/'+activeRef.destination.id,data) : null;
+        same(checked?.ref, activeRef) ? card('/post/'+activeRef.destination.id,data) : null;
       if (action==='remove' || action==='clear' || (action==='star' && doc))
         notice=change(s,action,index) || notice;
       const items = pane==='results' ? matches : pane==='history' ? s.history : s.saved;
@@ -197,6 +201,9 @@ export default function mount(host) {
     if (sim && text.length<=196) run({query:{op:'lookup',address:sim},tab});
     else run({text:text || ' ',tab});
   }
+  root.addEventListener('focusin',e => {
+    if (e.target===field('address')) e.target.select();
+  });
   root.addEventListener('submit',e => { e.preventDefault(); submit(false); });
   root.addEventListener('change',e => {
     if (e.target===field('profile')) run({profile:Number(e.target.value)});
@@ -244,9 +251,6 @@ export default function mount(host) {
       e.preventDefault();return run({action:e.key==='ArrowLeft'?'back':'forward'});
     }
     if (e.target.matches('input,select,textarea,[contenteditable]')) return;
-    if (e.key==='/' && !e.ctrlKey && !e.metaKey) {
-      e.preventDefault();field('address').focus();field('address').select();return;
-    }
     if (e.target.getAttribute('role')!=='tab') return;
     const {active:i,tabs} = current.s, n=tabs.length;
     const index = {ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
@@ -254,6 +258,28 @@ export default function mount(host) {
     if (e.key==='Delete') {e.preventDefault();run({action:'close',index:i});}
   },options);
 
+  // The host can replace its router without sending a message to an old
+  // socket. Check only the current id: no repeated save-list or world reads.
+  let probing = false;
+  const poll = setInterval(async () => {
+    if (!active() || document.hidden || request || probing || !current || !root.dataset.screen) return;
+    probing = true;
+    const prior = current;
+    const check = new AbortController();
+    const timeout = setTimeout(() => check.abort(),2500);
+    try {
+      const host = await read('/api/browser/scope',check.signal);
+      if (active() && prior===current && host.world_id!==scope) forget();
+    } catch (err) {
+      if (active() && !request && prior===current) {
+        if (err.message==='scope') forget();
+        else block('Мир не подтверждён','Проверьте подключение к игре.','resume');
+      }
+    } finally {
+      probing = false;
+      clearTimeout(timeout);
+    }
+  },1500);
   const offWorld = R.world.subscribe(() => {
     if (!active() || !scope) return;
     if (R.world.value?.world_id !== scope) return forget();
@@ -273,7 +299,7 @@ export default function mount(host) {
   return {destroy() {
     alive=false;
     request?.abort();
-    controller.abort();offWorld();offRoute();
+    clearInterval(poll);controller.abort();offWorld();offRoute();
     current=last=launched=null;
   }};
 }

@@ -89,6 +89,11 @@ export function checkResolution(query, result, data) {
   return {ref:x};
 }
 
+const titles = new Map(Object.entries({
+  'daily life':'Будни', fitness:'Фитнес', food:'Еда', 'the city':'Город', work:'Работа', humor:'Юмор'
+}));
+export const topic = p => titles.get(p.topic) || p.topic || 'Пост №'+p.id;
+
 export function card(ref, data) {
   if (ref === '/') return {title:'Публикации мира',kind:'home'};
   if (!native(ref)) return null;
@@ -96,7 +101,7 @@ export function card(ref, data) {
   if (kind === 'person') return data.names.has(id) ? {id,kind,title:data.names.get(id)} : null;
   const post = data.posts.get(id);
   if (!post) return null;
-  return {id,kind,title:post.topic || 'Пост №'+id,post};
+  return {id,kind,title:topic(post),post};
 }
 
 export function input(raw, data) {
@@ -111,8 +116,12 @@ export function input(raw, data) {
   const q = norm(value);
   const candidates = [...data.names.keys()].map(id => '/person/'+id)
     .concat([...data.posts.keys()].map(id => '/post/'+id));
-  const matches = candidates.filter(r => norm(card(r,data).title).includes(q));
-  const exact = matches.filter(r => norm(card(r,data).title) === q);
+  const values = r => {
+    const c = card(r,data);
+    return c.post ? [norm(c.title),norm(c.post.topic)] : [norm(c.title)];
+  };
+  const matches = candidates.filter(r => values(r).some(value=>value.includes(q)));
+  const exact = matches.filter(r => values(r).includes(q));
   if (exact.length === 1) return {ref:exact[0]};
   return matches.length ? {matches} : {error:'Совпадений нет. Проверьте имя или путь.'};
 }
@@ -130,7 +139,8 @@ export function restore(raw,world) {
   if (!plain(raw,1_000_000)) throw Error('invalid storage');
   const row = JSON.parse(raw);
   const list = (x,n,ok) => Array.isArray(x) && x.length <= n && x.every(ok);
-  const step = x => exact(x,'ref y') && valid(x.ref,world) && natural(x.y) && x.y <= 10_000_000;
+  const step = x => exact(x,x?.focus ? 'ref y focus' : 'ref y') && valid(x.ref,world) &&
+    natural(x.y) && x.y <= 10_000_000 && (!x.focus || native(x.focus));
   const tabs = t => exact(t,'steps at') && list(t.steps,32,step) && natural(t.at) && t.at < t.steps.length;
   const ref = x => valid(x,world);
   if (exact(row,'tabs active closed history saved') && list(row.tabs,maxTabs,tabs) &&

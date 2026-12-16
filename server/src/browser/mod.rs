@@ -11,6 +11,12 @@ use serde_json::{Value, json};
 
 mod addresses;
 
+/// A second Desktop window may change saves while this tab is idle.
+/// No saves listing, journal access, simulation command or clock tick.
+pub(super) async fn scope(State(state): State<AppState>) -> Json<Value> {
+    Json(json!({"world_id":state.world_id}))
+}
+
 pub(super) async fn catalog(
     State(state): State<AppState>,
     headers: HeaderMap,

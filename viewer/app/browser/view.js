@@ -1,6 +1,6 @@
 import {esc} from '../core/util.js';
 import {icon} from '../ui/icons.js';
-import {profiles, current, page, card, key, same, mentions} from './model.js';
+import {profiles, current, page, card, key, same, mentions, topic} from './model.js';
 
 const act = (name,text,attrs='') =>
   `<button type="button" class="btn" data-b101="${name}" ${attrs}>${text}</button>`;
@@ -26,7 +26,7 @@ const controls = (ref,title) => act('link',esc(title),'data-ref="'+esc(ref)+'"')
 function posts(data,items) {
   return items.length ? `<div class="b101-cards">${items.map(p => `<article>
     <small>№${p.id} · ${esc(p.date)} · ${esc(data.names.get(p.author))}</small>
-    <h3>${esc(p.topic || 'Пост №'+p.id)}</h3><p>${esc(p.text)}</p>
+    <h3>${esc(topic(p))}</h3><p>${esc(p.text)}</p>
     <div class="b101-line">${controls('/post/'+p.id,'Открыть пост №'+p.id)}</div>
   </article>`).join('')}</div>` : hint('В этом окне публикаций пока нет.');
 }
@@ -80,7 +80,7 @@ export function render({s,data,doc,profile,notice,warning,pane,items}) {
       <div class="b101-rail"><div class="b101-tabs" role="tablist" aria-label="Вкладки мира">
         ${s.tabs.map((tab,i) => {
           const r = tab.steps[tab.at].ref, selected = s.active===i;
-          const title = selected && doc ? doc.title : label(r,data);
+          const title = (selected && doc ? doc.title : label(r,data)) + (typeof r==='string' && r.startsWith('/post/')?' · №'+r.split('/')[2]:'');
           return `<span class="${selected?'on':''}">
             ${act('switch',esc(title),'role="tab" aria-selected="'+selected+'" tabindex="'+(selected?0:-1)+'" data-index="'+i+'"')}
             ${tool('close','Закрыть вкладку '+(i+1),'close',false,'data-index="'+i+'"')}
@@ -93,7 +93,7 @@ export function render({s,data,doc,profile,notice,warning,pane,items}) {
         ${tool('home','Публикации мира','grid')}
         ${tool('reload-tab','Обновить страницу','refresh')}
       </div>
-      <form data-b101="form"><input type="text" data-b101="address" value="${esc(address)}"
+      <form data-b101="form"><input type="text" data-b101="address" data-local-search value="${esc(address)}"
         aria-label="Адрес или название" autocomplete="off" autocapitalize="none" spellcheck="false"
         placeholder="Имя, название или адрес мира"><button type="submit" class="btn">Открыть</button></form>
       </div>
