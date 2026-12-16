@@ -28,5 +28,6 @@ python3 "$lab/browser.py" --bin "$bin" --seed 66017 --screens "$log/screens66017
 python3 scripts/smoke_god_editor.py --bin "$bin" --seed 4301
 python3 scripts/smoke_god_editor.py --bin "$bin" --seed 4319
 python3 scripts/smoke_god_group.py --bin "$bin" --residents 150
+python3 "$lab/desktop.py" --app "$bin/AIWorld"
 python3 scripts/smoke_god_desktop.py --app "$bin/AIWorld"
 git status --short
