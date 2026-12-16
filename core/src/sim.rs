@@ -129,6 +129,7 @@ impl Sim {
         let mut sim = Sim::new(store, pack, brain);
         if let Some(o) = options {
             sim.store.meta_set(crate::relationships::KEY, &serde_json::to_string(&o)?)?;
+            sim.store.meta_set(crate::relationships::REQUIRED, "1")?;
             sim.world.relationships.options = Some(o);
         }
         let start = sim.pack.start;

@@ -54,6 +54,8 @@ struct Stats {
     willing: usize,
     joint_wishes: usize,
     date_wishes: usize,
+    calendar_due: usize,
+    calendar_met: usize,
     meetings: usize,
     attended: usize,
     warm: usize,
@@ -200,6 +202,21 @@ fn measure(seed: u64, n: u32, days: i64, arm: &str, split: i64) -> Result<Value>
             }
             Event::Effects { effects, .. } => {
                 for (id, d) in effects {
+                    // Each booking emits two outcomes; count just one side.
+                    if let Delta::Life { record } = d
+                        && let aiworld_core::life::Change::Calendar {
+                            booking: None,
+                            other,
+                            attended,
+                            failed,
+                            ..
+                        } = record.as_ref()
+                        && id < other
+                        && (*attended || *failed)
+                    {
+                        s.calendar_due += 1;
+                        s.calendar_met += usize::from(*attended);
+                    }
                     if let Delta::Uncouple { with } = d {
                         s.splits += 1;
                         let p = key(*id, *with);
@@ -388,7 +405,7 @@ fn measure(seed: u64, n: u32, days: i64, arm: &str, split: i64) -> Result<Value>
                         continue;
                     }
                     let (a, b) = (&w.residents[&p.0], &w.residents[&p.1]);
-                    if seen.contains(&p)
+                    if w.relationships.track(p.0, p.1).dates >= 2
                         && a.partner != Some(b.id)
                         && policy::safe(&w, a, b, *at)
                         && a.relations.get(&b.id).is_some_and(|d| *d >= 0.1)

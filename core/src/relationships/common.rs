@@ -109,6 +109,15 @@ pub fn attended(id: u32, who: u32, a: &ResolvedAction) -> bool {
         })
 }
 
+// Do not offer an extra appointment across a pre-existing calendar slot.
+// These are the R6 upper bounds for each Meet (including travel) and Date.
+fn free_slot(w: &World, id: u32, at: SimTime, duration: i64) -> bool {
+    !w.paths
+        .get(&id)
+        .and_then(|p| p.booking.as_ref())
+        .is_some_and(|b| b.when >= at && b.when.0 < at.0.saturating_add(duration))
+}
+
 impl State {
     pub(super) fn observe_session(&mut self, id: u32, day: i64, action: &ResolvedAction) {
         if let Primitive::Meet { who, ref place } = action.primitive
@@ -146,6 +155,14 @@ impl State {
                 || !available(other, at)
                 || me.relations.get(&other.id).is_some_and(|d| *d < -0.05)
             {
+                continue;
+            }
+            let minutes = if me.district == other.district {
+                120
+            } else {
+                190
+            };
+            if !free_slot(w, me.id, at, minutes) || !free_slot(w, other.id, at, minutes) {
                 continue;
             }
             let mask = own & hobbies(other);
@@ -195,7 +212,7 @@ impl State {
     /// If the random neighbour wasn't a date candidate, a resident may also
     /// remember a recent contact across town. Never query their private choice.
     pub fn express(&self, w: &World, me: &Resident, at: SimTime) -> Option<(u32, f32)> {
-        if !self.options?.express || !free(me) {
+        if !self.options?.express || !free(me) || !free_slot(w, me.id, at, 120) {
             return None;
         }
         me.relations
@@ -205,6 +222,7 @@ impl State {
                 let tr = self.track(me.id, who);
                 (score > 0.1
                     && free(other)
+                    && free_slot(w, who, at, 120)
                     && self.permits(me.sex, other.sex)
                     && self.ready(me, other, at)
                     && safe(w, me, other, at)

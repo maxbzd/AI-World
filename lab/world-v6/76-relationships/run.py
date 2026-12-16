@@ -92,6 +92,8 @@ def audit(rows, series):
         with HISTORY.open(encoding='utf8') as f:
             for src, r in zip(csv.DictReader(f), rows, strict=True):
                 values = flatten(r)
+                if src['arm'] != 'A' and str(values['asymmetric_friends']) != src['friends']:
+                    raise ValueError(f"friendship audit: {src['seed']} {src['arm']}")
                 for k in ('initial', 'journal', 'digest', 'events', 'asks', 'yes', 'no',
                           'blocked', 'pairs', 'same', 'splits', 'married', 'alive', 'paired'):
                     key = 'marriages' if k == 'married' else fields.get(k, k)

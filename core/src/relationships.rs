@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const KEY: &str = "relationships.v1";
+pub(crate) const REQUIRED: &str = "relationships.required";
 mod common;
 pub use common::{Activity, Suggestion, attended};
 // Audit-only reason, never included in a ResidentView or a refusal message.
@@ -412,9 +413,18 @@ pub fn decision_key(w: &World, intent: &str) -> Option<u64> {
 // Load R6 as-is. Recognise the #48 laboratory key without upgrading it on read.
 // Both nested option schemas are strict. A broken preference is not permission.
 pub fn load(store: &crate::store::Store) -> anyhow::Result<Option<Options>> {
+    let required = store.meta_get(REQUIRED)?;
+    anyhow::ensure!(
+        required.as_deref().is_none_or(|v| v == "1"),
+        "Неизвестная версия настроек отношений"
+    );
     if let Some(v) = store.meta_get(KEY)? {
         return Ok(Some(serde_json::from_str(&v)?));
     }
+    anyhow::ensure!(
+        required.is_none(),
+        "В сохранении не хватает настроек отношений"
+    );
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
     struct V48 {

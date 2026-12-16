@@ -383,3 +383,68 @@ fn off_and_filter_preserve_established_pair_and_log() -> Result<()> {
     assert_eq!(s.world.relationships.track(1, 2).dates, 0);
     Ok(())
 }
+
+#[test]
+fn both_calendars_take_priority_over_extra_suggestions() {
+    for who in [1, 2] {
+        let mut s = acquainted();
+        let w = &mut s.world;
+        let now = w.now;
+        let path = w.paths.entry(who).or_default();
+        path.booking = Some(aiworld_core::life::Booking {
+            host: who,
+            guest: 3 - who,
+            when: SimTime(now.0 + 119),
+            place: "read".into(),
+        });
+        let v = w.view(1, now);
+        assert!(v.shared_activity.is_none());
+        assert!(v.express_interest.is_none());
+        w.paths
+            .get_mut(&who)
+            .unwrap()
+            .booking
+            .as_mut()
+            .unwrap()
+            .when = SimTime(now.0 + 120);
+        let v = w.view(1, now);
+        assert!(v.shared_activity.is_none()); // different district: allow 190 minutes
+        assert!(v.express_interest.is_some());
+        w.paths
+            .get_mut(&who)
+            .unwrap()
+            .booking
+            .as_mut()
+            .unwrap()
+            .when = SimTime(now.0 + 190);
+        assert!(w.view(1, now).shared_activity.is_some());
+    }
+}
+
+#[test]
+fn loss_of_one_setting_must_not_reactivate_romance() -> Result<()> {
+    let temp = std::env::temp_dir().join(format!(
+        "settings76-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)?
+            .as_nanos()
+    ));
+    std::fs::create_dir(&temp)?;
+    let db = temp.join("test.db");
+    let sim = Sim::create_with_relationships(&db, pack(), 760001, 6, brain(), true, OFF)?;
+    drop(sim);
+    let opened = Sim::open_saved(&db, pack(), brain())?;
+    assert_eq!(opened.world.relationships.options, Some(OFF));
+    drop(opened);
+    let sql = rusqlite::Connection::open(&db)?;
+    assert_eq!(
+        sql.execute("DELETE FROM meta WHERE key=?1", [policy::KEY])?,
+        1
+    );
+    drop(sql);
+    assert!(Sim::open_saved(&db, pack(), brain()).is_err());
+    std::fs::remove_file(&db)?;
+    std::fs::remove_dir(&temp)?;
+    Ok(())
+}
