@@ -315,8 +315,16 @@ impl Store {
             bail!("{} already exists", out.display());
         }
         self.commit()?;
-        self.conn.execute("VACUUM INTO ?1", [out.to_string_lossy().as_ref()])?;
-        self.community_copy(out)?;
-        Ok(())
+        Self::fork_snapshot(&self.conn, out)
+    }
+
+    /// Shared by the CLI and Desktop's read-only duplicate path. A backup
+    /// for archival export is *not* an independent playable branch.
+    pub fn fork_snapshot(source: &Connection, out: &Path) -> Result<()> {
+        if out.exists() {
+            bail!("{} already exists", out.display());
+        }
+        source.execute("VACUUM INTO ?1", [out.to_string_lossy().as_ref()])?;
+        Self::community_copy(out)
     }
 }

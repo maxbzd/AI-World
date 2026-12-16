@@ -180,12 +180,9 @@ impl State {
 }
 
 impl Store {
-    pub(crate) fn community_copy(&self, out: &std::path::Path) -> Result<()> {
+    pub(crate) fn community_copy(out: &std::path::Path) -> Result<()> {
         // The source may advance after VACUUM INTO. Read the watermark from
         // the copy itself; never write a source revision into another save.
-        if self.community_fork_point()?.is_none() {
-            return Ok(());
-        }
         let copy = Store::open(out)?;
         let Some((seq, t)) = copy.community_fork_point()? else {
             return Ok(());

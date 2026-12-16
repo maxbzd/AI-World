@@ -581,6 +581,32 @@ mod tests {
         assert_eq!(check(&s, a, c, id)["status"], "cancelled");
     }
     #[test]
+    fn desktop_read_only_duplicate_is_a_separate_scope() {
+        use aiworld_core::store::Store;
+        let dir = Dir::new("desktop-fork");
+        let (mut s, p, club) = dir.setup();
+        let actor = p[0];
+        let source = board(&s, actor);
+        let cmd = intent(&s, actor, club, C::Subscribe { on: true });
+        let copy = dir.0.join("copy.db");
+        let db = Connection::open_with_flags(&dir.db(), rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap();
+        Store::fork_snapshot(&db, &copy).unwrap();
+        assert!(Store::fork_snapshot(&db, &copy).is_err());
+        assert_eq!(board(&s, actor), source);
+        let mut sibling = reopen(&copy);
+        let other = board(&sibling, actor);
+        assert_eq!(source.clubs, other.clubs);
+        assert_ne!(source.world_id, other.world_id);
+        assert_eq!(s.world.digest(), sibling.world.digest());
+        let mut crossed = cmd.clone();
+        crossed.expected_revision = other.revision;
+        assert!(!sibling.community_change(actor, crossed).unwrap().accepted);
+        assert!(s.community_change(actor, cmd).unwrap().accepted);
+        assert_eq!(board(&sibling, actor), other);
+    }
+
+    #[test]
     fn physical_booking_and_work_window() {
         let dir = Dir::new("busy");
         let (mut s, p, c) = dir.setup();
