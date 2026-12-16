@@ -66,6 +66,10 @@ impl SavedReplay {
                 !world.residents.contains_key(id),
                 "Повторный номер жителя в записи №{seq}"
             ),
+            Event::ActionResolved { id, actions, .. } => {
+                crate::social::reading::check(world, *id, at, actions)
+                    .with_context(|| format!("Ошибка подписки в записи №{seq}"))?;
+            }
             Event::Effects { id, effects, .. } => {
                 validate_receipt(world, *id, effects)
                     .with_context(|| format!("Ошибка квитанции в записи №{seq}"))?;

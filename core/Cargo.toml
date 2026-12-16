@@ -16,3 +16,7 @@ ureq = { version = "3.6.0", features = ["platform-verifier"] }
 [[bin]]
 name = "aiworld"
 path = "src/main.rs"
+
+[[example]]
+name = "social80"
+path = "../lab/world-v6/80-social/run.rs"
