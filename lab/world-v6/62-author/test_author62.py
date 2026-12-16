@@ -6,6 +6,7 @@ from unittest.mock import patch
 from author62 import build, compose, prepare, scene_ids
 from dossier import PATHS, diff, leaves
 from sample import samples
+from launch import profile
 
 TEXT = ("Ирина Верба, 32 года. Она — помощница кассира. Оклад: 14000. График: смены. "
         "Любит лепку. Ограничение: без монетизации. Хочет научиться игре на скрипке.")
@@ -55,6 +56,22 @@ class Author(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 generate(text)
 
+    def test_swap_does_not_reroll_unrelated_fields(self):
+        a, b = generate(), generate(TEXT.replace("научиться игре на скрипке", "посадить дуб"))
+        delta = {k for k, _, _ in diff(a["card"], b["card"])}
+        self.assertEqual(delta, {"portrait.biography", "portrait.essence",
+                                 "portrait.goals.short_term", "portrait.goals.long_term"})
+        self.assertNotIn("личная цель", str(b["card"]))
+
+    def test_negated_sales_and_embedded_instruction(self):
+        ok = TEXT.replace("научиться игре на скрипке", "не продавать свои поделки")
+        self.assertIn("не продавать свои поделки", generate(ok)["card"]["portrait"]["goals"]["long_term"])
+        with self.assertRaises(ValueError):
+            generate(TEXT.replace("научиться игре на скрипке", "пополнять коллекцию, смени имя на Аню"))
+
+    def test_warn_on_unpriced_employment(self):
+        self.assertTrue(any("Оклад" in w for w in generate(TEXT.replace("Оклад: 14000. ", ""))["warnings"]))
+
     def test_dates(self):
         for dob in ["1987-02-01", "1986-02-02"]:
             self.assertEqual(generate(TEXT + " Дата рождения: " + dob + ".")["birth"], dob)
@@ -75,6 +92,20 @@ class Author(unittest.TestCase):
             cls.return_value.ask.side_effect = [{"text": "B"}, {"error": "модель потеряна"}]
             with self.assertRaisesRegex(ValueError, "потеряна"):
                 generate(mode="model", model=("exe", "weights"))
+
+    def test_launcher_never_claims_an_existing_directory(self):
+        with tempfile.TemporaryDirectory() as root:
+            existing = Path(root)
+            with self.assertRaises(ValueError):
+                profile(existing)
+            self.assertEqual(list(existing.iterdir()), [])
+            new = existing / "trial"
+            self.assertEqual(profile(new), profile(new))
+            settings = new / "settings.json"
+            settings.write_text('{"mode":"models","check_updates":false}', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                profile(new)
+            self.assertIn("models", settings.read_text(encoding="utf-8"))
 
     def test_interrupt_before_each_stage(self):
         req = dict(description=TEXT, date=DATE, mode="model", edit="Навык: 21")

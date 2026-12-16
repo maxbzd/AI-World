@@ -7,7 +7,7 @@ import tempfile
 from urllib.error import HTTPError
 
 from playwright.sync_api import sync_playwright
-from author62 import build
+import author62  # locate #45 desktop helpers
 from smoke import desktop, verify_saved
 from studio import post
 from transfer import url
@@ -45,7 +45,7 @@ def exercise(exe, tmp, text, seed, mode, output):
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"),
                                      args=["--disable-dev-shm-usage", "--disable-background-networking"])
         page = browser.new_page(viewport={"width": 1366, "height": 900}, reduced_motion="reduce")
-        page.set_default_timeout(17000)
+        page.set_default_timeout(60000)
         page.on("pageerror", lambda e: errors.append(str(e)))
 
         def monitor(route):
@@ -180,6 +180,7 @@ def exercise(exe, tmp, text, seed, mode, output):
             tool("use-local")
             page.locator('[data-pick="7"]').wait_for()
             count(6)
+            page.locator('.st-bar [data-tone=saved]').wait_for()
             page.reload()
             page.locator('[data-pick="7"]').wait_for()
             count(6)

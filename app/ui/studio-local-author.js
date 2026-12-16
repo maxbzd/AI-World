@@ -96,6 +96,7 @@ export function localAuthor({ data, worldId, modal, panel, command, title, displ
           '" placeholder="Например: Энергия: 63"></label>' +
           '<small>Рост, навык, наличные, оклад, энергия, настроение или здоровье. Явные факты защищены.</small>' +
           '<p>' + command('correct', 'Проверить правку') + '</p>') + error +
+        (note && edit && !delta ? '<small>Правка не применена. Исправьте её или очистите поле.</small>' : '') +
         '<small>Сначала в черновик копии. Запись только после «Войти в мир».</small>' +
         '<p>' + button('use-local', 'Добавить в черновик копии') + ' ' +
         command('restart-local', 'К описанию') + '</p>';
@@ -111,7 +112,7 @@ export function localAuthor({ data, worldId, modal, panel, command, title, displ
       input.addEventListener('input', update);
       update();
     }
-    if (note) q('[role=alert]:last-of-type')?.scrollIntoView({ block:'nearest' });
+    if (note) [...panel.querySelectorAll('[role=alert]')].at(-1)?.scrollIntoView({ block:'nearest' });
   }
 
   async function run(action) {
@@ -131,8 +132,8 @@ export function localAuthor({ data, worldId, modal, panel, command, title, displ
           throw Error('Исходный мир изменился. Проверьте созданную копию в меню.');
         if (!active()) return;
         const opened = await post('worlds/' + encodeURIComponent(id) + '/open', {}, signal);
-        if (active() && opened.ok && opened.id === id)
-          location.assign('/menu/studio.html?id=' + encodeURIComponent(id));
+        if (!opened.ok || opened.id !== id) throw Error('Открытие не подтверждено. Проверьте список миров.');
+        if (active()) location.assign('/menu/studio.html?id=' + encodeURIComponent(id));
         return;
       }
       if (action === 'use-local') {

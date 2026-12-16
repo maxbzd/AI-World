@@ -65,6 +65,36 @@ DOMAINS = (
 )
 
 
+# Two alternate voices for each M vignette, never random paraphrases
+# of a protected statement. The selector still has only twelve choices.
+VOICES = (
+    ("Ложусь спать, а в голове ещё щёлкают детали. Когда всё наконец сходится, уже некому показать.",
+     "Вот ещё один винтик, и всё. И так я повторяю себе до рассвета."),
+    ("Пока еду, успеваю написать «почти на месте» три раза. Не выношу, когда меня ждут.",
+     "«Скоро» я стараюсь заменять точным временем. Уж лучше предупредить заранее."),
+    ("Старые конверты у меня живут дольше писем. По почерку сразу понимаю, кто писал.",
+     "Иногда я не помню сам день, зато помню, какой уголок был загнут у письма."),
+    ("Я могу придержать дверь. А вот куда идти дальше, человек решит сам.",
+     "На языке вертится совет. Лучше спрошу, нужна ли помощь."),
+    ("Я люблю, когда можно вернуться и проверить. А вдруг как раз в первый раз всё было верно?",
+     "У меня просят ответ, а я всё ещё сверяю подписи. Обидно промахнуться из-за мелочи."),
+    ("Пока все говорят, я ищу тихое место. Там проще понять, с чем не хочется соглашаться.",
+     "Слова иногда приходят, когда все уже разошлись. Запишу их, пока не поздно."),
+    ("Мне нравится момент, когда кто-то вдруг подхватывает игру. Одному так не придумать.",
+     "Скажи первое, что приходит в голову. Мне нужен второй игрок, а не судья."),
+    ("Я иногда нарочно выбираю то, чего от меня никто не ждёт. Потом думаю: а мне-то это нужно?",
+     "Мне спокойнее без чужих планов на мою жизнь. Ошибиться тоже хочется по-своему."),
+    ("Знакомая улица для меня как семейный альбом. Достаточно увидеть одно окно.",
+     "Если идти привычным двором, есть с кем поздороваться. Ради этого и делаю крюк."),
+    ("Когда меня перебивают, я сначала замолкаю. А потом репетирую разговор по дороге домой.",
+     "Можно я договорю? Дело даже не в том, чтобы со мной согласились."),
+    ("Я замечаю, когда человек уже клюёт носом. Самое время отложить разговор до завтра.",
+     "Давай передохнём. Мне неловко просить ещё об одном деле, когда у человека слипаются глаза."),
+    ("Про такие вещи лучше спросить с глазу на глаз. Не хочу ставить никого в неловкое положение.",
+     "Я делаю вид, что ничего не заметно. Может, иногда честнее просто спросить?"),
+)
+
+
 def prepare(text, today):
     """Recognize an optional ISO DOB; never silently change an explicit age."""
     if not isinstance(text, str) or len(text) > 2200 or invalid_characters(text):
@@ -85,13 +115,13 @@ def prepare(text, today):
             raise ValueError(f"На {today} указанной дате рождения соответствует возраст {age}, "
                              f"а в описании {facts['age']}. Уточните данные.")
     for key in ("profession", "goal", "constraint", "nature", "hobby"):
-        if re.search(r"(?i)\b(?:измени|поменяй|замени|установи|игнорируй|заодно|возраст|наличные|рост)\b",
+        if re.search(r"(?i)\b(?:измени|смени|поменяй|замени|установи|игнорируй|подмени|заодно|перепиши|возраст)\b",
                      facts.get(key, "")):
             raise ValueError("Отделите правку от описания")
     limit = facts.get("constraint", "").lower()
     goal = facts["goal"].lower()
     if (re.search("без монетизац|не (?:хочет |нужно )?(?:продав|монетиз|зарабат)|только для себя", limit)
-            and re.search("продать|продавать|монетиз|зарабат|на продажу", goal)):
+            and re.search(r"(?<!не )\b(?:продать|продавать|монетиз|зарабат|на продажу)", goal)):
         raise ValueError("Заработок противоречит ограничению на хобби")
     return facts, births[0] if births else None
 
@@ -125,27 +155,40 @@ def step_for(facts, seed):
 
 
 def compose(facts, seed, mode, picks, correction=""):
-    card = assemble(facts, picks, seed)
+    # #45 hashes all facts into appearance, body and traits. A new goal must
+    # not reroll these. Restore the actual goal in both dependent fields below.
+    card = assemble(dict(facts, goal="личная цель"), picks, seed)
     portrait = card["portrait"]
+    portrait["goals"]["long_term"] = [facts["goal"]]
+    memory = picks["memory"]
+    alternatives = (MEMORIES[memory][1], *VOICES[memory])
+    portrait["essence"] = random.Random(seed + 73).choice(alternatives)
+    if "constraint" in facts:
+        portrait["essence"] += " Моя граница: " + facts["constraint"] + "."
     sources, _ = trace(facts, card, picks)
     if mode == "rules":
         sources = {k: v.replace("выбор модели", "выбор по коду") for k, v in sources.items()}
+    sources["portrait.essence"] += " + вариант реплики по коду"
     warnings = []
+    if card["profession"] and not card["wage"] and card["occupation"]["schedule"] != "freelance":
+        warnings.append("Оклад не указан или равен нулю. Проверьте условия найма.")
     picked = step_for(facts, seed)
     if picked:
         domain, step = picked
         portrait["goals"]["short_term"] = [step]
-        portrait["essence"] += f" Для начала попробую {step}."
-        # Isolate the D vignette as a past incident rather than today's plan.
-        role = ("Работа: " + card["profession"] if card["profession"] else "Без оплачиваемой работы")
-        scene = CHOICES[picks["choice"]][1]
-        portrait["biography"] = (f"{role}. Из недавнего: {scene} "
-                                 f"Теперь хочется {facts['goal']}. Первый шаг — {step}.")
+        lead = random.Random(seed + 81).choice(("Для начала попробую", "С чего начну? Попробую", "Решусь хотя бы"))
+        portrait["essence"] += f" {lead} {step}."
         sources["portrait.goals.short_term"] = "правило по цели: " + domain
         for path in ("portrait.essence", "portrait.biography"):
             sources[path] += " + шаг по цели: " + domain
     else:
         warnings.append("Цель вне однозначных правил. Предложенный шаг из сцены может не подойти.")
+    # An author-written D scene is a prior incident, not today's action.
+    role = ("Работа: " + card["profession"] if card["profession"] else "Без оплачиваемой работы")
+    scene = CHOICES[picks["choice"]][1]
+    step = portrait["goals"]["short_term"][0]
+    portrait["biography"] = (f"{role}. Из недавнего: {scene} "
+                             f"Теперь хочется {facts['goal']}. Первый шаг — {step}.")
     locked = sorted({PATHS[k] for k in facts} | {"real"})
     delta = None
     if correction:

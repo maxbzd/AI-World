@@ -1963,7 +1963,7 @@ function editor(data, key, saved) {
         async accept(x, protectedPaths, active) {
           const stale = () => next !== number || people.length >= cap || byId(number) || stamp !== localRevision();
           if (stale()) throw Error('Состав изменился или заполнен. Проверьте список.');
-          const check = await api('preview', { people:[...people, x], scenario, revision, generated:[number] });
+          const check = await api('preview', { people:[...people, x], scenario:liveScene(), revision, generated:[number] });
           if (!active()) return;
           if (!check.ok || stale()) throw Error('Состав не подтверждён. Проверьте список.');
           checkpoint();

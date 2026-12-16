@@ -52,7 +52,7 @@ def cards(log):
             else:
                 result = compose(facts, seed, "rules" if arm == "R" else "model", picks)
                 card = result["card"]
-                warning = bool(result["warnings"])
+                warning = any(x.startswith("Цель") for x in result["warnings"])
             elapsed = round((time.perf_counter_ns() - t) / 1000)
             action = card["portrait"]["goals"]["short_term"][0]
             valid = re.search(cue, action.casefold().replace(facts["goal"].casefold(), "")) is not None
