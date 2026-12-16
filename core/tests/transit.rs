@@ -134,7 +134,7 @@ fn actual_tickets_both_ways_relocation_and_unrelated_route() -> Result<()> {
     assert!((x.cash_delta_for(id) - y.cash_delta_for(id) - expected).abs() <= 1);
     assert_eq!(x.minutes, y.minutes); // the moving company's work did not get slower
     drop(b);
-    let b = open(&b_path)?;
+    let mut b = open(&b_path)?;
     let resident = &b.world.residents[&id];
     assert_eq!(resident.born, born);
     assert_eq!(resident.city, "lviv");
@@ -150,6 +150,24 @@ fn actual_tickets_both_ways_relocation_and_unrelated_route() -> Result<()> {
     assert!(b.pack.route_at("lviv", "odesa", t).is_none());
     assert_eq!(a.pack.route_at("kyiv", "lviv", t).unwrap().hours, 5.5);
     assert!(a.transit().is_none());
+
+    // Same relocated person, same minute. Cancel only in a second copy of B;
+    // the fare on the way back must return to normal after reopening.
+    let cancelled_path = f.0.join("cancelled.db");
+    b.fork(&cancelled_path, None)?;
+    open(&cancelled_path)?.cancel_transit()?;
+    let mut cancelled = open(&cancelled_path)?;
+    let reverse = || Primitive::Travel {
+        city: "kyiv".into(),
+        days: 2,
+    };
+    let x = action(&mut cancelled, id, reverse())?;
+    let y = action(&mut b, id, reverse())?;
+    assert_eq!((x.minutes, y.minutes), (330, 660));
+    let expected = (90000.0 * b.pack.inflation_at(t)).round() as i64;
+    assert!((x.cash_delta_for(id) - y.cash_delta_for(id) - expected).abs() <= 1);
+    assert!(b.transit().unwrap().active());
+    assert_eq!(law_log(&cancelled)?[1], (t, Change::Cancel));
     Ok(())
 }
 
@@ -254,6 +272,32 @@ fn failed_index_write_rolls_back_cancel_and_preserves_ticket() -> Result<()> {
     assert!(!s.transit().unwrap().active());
     s.run_until(SimTime(31 * 1440))?;
     assert_eq!(law_log(&s)?.len(), 2);
+    Ok(())
+}
+
+#[test]
+fn scheduled_expiry_and_clock_share_the_same_commit() -> Result<()> {
+    let f = Fixture::new()?;
+    let mut s = f.fresh()?;
+    let end = s.world.now.plus_days(30);
+    s.start_transit(terms())?;
+    s.run_until(end.plus_minutes(-1))?;
+    let before = s.store.load_events()?;
+    let c = Connection::open(f.world())?;
+    c.execute_batch("CREATE TRIGGER no_clock BEFORE INSERT ON meta WHEN new.key='now' BEGIN SELECT RAISE(ABORT,'test'); END;")?;
+    // The engine's recovery contract requires reopening on any failed run.
+    assert!(s.run_until(end).is_err());
+    drop(s);
+    c.execute_batch("DROP TRIGGER no_clock;")?;
+    let mut s = open(&f.world())?;
+    assert_eq!(s.store.load_events()?, before);
+    assert_eq!(s.world.now, end.plus_minutes(-1));
+    assert!(s.transit().unwrap().active());
+    s.run_until(end)?;
+    drop(s);
+    let s = open(&f.world())?;
+    assert_eq!(s.world.now, end);
+    assert_eq!(law_log(&s)?[1], (end, Change::Expire));
     Ok(())
 }
 
