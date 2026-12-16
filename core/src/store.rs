@@ -177,9 +177,10 @@ impl Store {
 
     /// Events about one resident (and the God events that touched them), oldest first. Reflections
     /// are left out unless asked for: they are the bulk of the log. `limit` keeps the newest.
+    /// Private reservations must not displace a real memory or dossier row.
     pub fn events_of(&self, id: u32, with_reflections: bool, limit: usize) -> Result<Vec<(SimTime, Event)>> {
         let mut st = self.conn.prepare(
-            "SELECT t, payload FROM (SELECT seq, t, payload FROM events WHERE (subject = ?1 AND (?2 OR kind <> 'reflected') AND kind NOT IN ('payday','living_costs','consumption'))
+            "SELECT t, payload FROM (SELECT seq, t, payload FROM events WHERE (subject = ?1 AND (?2 OR kind <> 'reflected') AND kind NOT IN ('payday','living_costs','consumption','attention'))
                 OR kind = 'god' ORDER BY seq DESC LIMIT ?3 * 4) ORDER BY seq",
         )?;
         let rows = st.query_map(params![id, with_reflections, limit as i64], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?;
