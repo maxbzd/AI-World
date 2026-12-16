@@ -13,7 +13,7 @@ use crate::{
     world::World,
 };
 use anyhow::{Result, ensure};
-pub use read::View;
+pub use read::{Role, View};
 use std::collections::{BTreeMap, BTreeSet};
 pub use types::*;
 

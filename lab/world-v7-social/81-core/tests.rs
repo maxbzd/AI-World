@@ -911,3 +911,32 @@ fn stale_live_reader_cannot_use_a_revoked_link_from_another_process() {
             .is_none()
     );
 }
+
+#[test]
+fn identity_delegation_is_scoped_and_does_not_publish_owners() {
+    let (db, mut s) = fresh(81001, 7);
+    let high = ARCHIVE_OFFSET - 1;
+    assert_eq!(s.world.next_social_account_id(), Some(1));
+    enroll(&mut s, 1, high, 6, "name", Public);
+    let id = s.world.next_social_account_id().unwrap();
+    assert_eq!(id, 1);
+    enroll(&mut s, 1, id, 6, "pen", Public);
+    assert_eq!(s.world.next_social_account_id(), Some(2));
+    execute(&mut s, 1, id, 2, GrantEditor {});
+    assert_eq!(s.social_role(SAVE, 1, 6, id).unwrap(), Some(Role::Owner));
+    assert_eq!(s.social_role(SAVE, 2, 6, id).unwrap(), Some(Role::Editor));
+    assert_eq!(s.social_role(SAVE, 2, 6, high).unwrap(), None);
+    assert_eq!(s.social_role("other", 1, 6, id).unwrap(), None);
+    assert_eq!(s.social_role(SAVE, 1, 7, id).unwrap(), None);
+    assert!(visitor(&s).account(id).unwrap().owner_id.is_none());
+    drop(s);
+    let mut s = reopen(&db);
+    assert_eq!(s.social_role(SAVE, 2, 6, id).unwrap(), Some(Role::Editor));
+    execute(&mut s, 1, id, 2, RevokeEditor {});
+    execute(&mut s, 1, id, 3, GrantEditor {});
+    assert_eq!(s.social_role(SAVE, 2, 6, id).unwrap(), None);
+    assert_eq!(s.social_role(SAVE, 3, 6, id).unwrap(), Some(Role::Editor));
+    execute(&mut s, 1, id, id, Close {});
+    assert_eq!(s.social_role(SAVE, 3, 6, id).unwrap(), None);
+    assert_eq!(s.world.next_social_account_id(), Some(2));
+}

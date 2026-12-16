@@ -391,3 +391,74 @@ impl<'a> View<'a> {
         Ok(p)
     }
 }
+
+/// Internal delegation for the trusted identity module, never a list of
+/// pseudonym owners in a public response. Editors may submit Publish only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Role {
+    Owner,
+    Editor,
+}
+
+impl Sim {
+    /// Like checked_social_view, this refuses stale snapshots. The principal
+    /// must come from the host, not an untrusted search query.
+    pub fn social_role(
+        &self,
+        world_id: &str,
+        principal: ResidentId,
+        app_id: Id,
+        account_id: Id,
+    ) -> Result<Option<Role>> {
+        let Some(view) = self.checked_social_view(Viewer::Observer)? else {
+            return Ok(None);
+        };
+        if view.session.id != world_id
+            || !self
+                .world
+                .residents
+                .get(&principal)
+                .is_some_and(|p| p.alive)
+        {
+            return Ok(None);
+        }
+        let Some(n) = view
+            .registry
+            .nodes
+            .get(&account_id)
+            .filter(|n| n.app == app_id && n.open(&self.world))
+        else {
+            return Ok(None);
+        };
+        Ok(if n.owner_is(&self.world, principal) {
+            Some(Role::Owner)
+        } else if n.editors.contains(&principal) {
+            Some(Role::Editor)
+        } else {
+            None
+        })
+    }
+}
+
+impl World {
+    /// Determine an unoccupied modern ID inside the engine. A concurrent
+    /// creation still requires the atomic revision check. Closed IDs stay taken.
+    pub fn next_social_account_id(&self) -> Option<Id> {
+        let reg = &self.social_registry;
+        reg.session.as_ref()?;
+        let next = reg.nodes.keys().next_back().copied().unwrap_or(0) + 1;
+        if next < ARCHIVE_OFFSET {
+            return Some(next);
+        }
+        // An imported high number does not exhaust the unused lower range.
+        let mut free = 1;
+        for id in reg.nodes.keys() {
+            if *id != free {
+                break;
+            }
+            free += 1;
+        }
+        (free < ARCHIVE_OFFSET).then_some(free)
+    }
+}
