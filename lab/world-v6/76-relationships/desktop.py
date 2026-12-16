@@ -56,6 +56,29 @@ def history(data, identifier):
     return len(rows), hashlib.sha256(json.dumps(rows).encode()).hexdigest()
 
 
+def audit_playback(data, identifier, before):
+    """Independently check the SQLite event stream after loading Off."""
+    path = data / 'worlds' / identifier / 'world.db'
+    with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True) as conn:
+        rows = list(conn.execute('SELECT seq,t,kind,subject,payload FROM events ORDER BY seq'))
+    conn.close()
+    split = before[0]
+    assert len(rows) > split
+    assert hashlib.sha256(json.dumps(rows[:split]).encode()).hexdigest() == before[1]
+    for stage, part in (('enabled', rows[:split]), ('off', rows[split:])):
+        resolved = [json.loads(row[-1]) for row in part if row[2] == 'action_resolved']
+        assert resolved
+        moves = [a for event in resolved for a in event['actions']]
+        dates = [a for a in moves if a['primitive']['kind'] == 'date']
+        shared = [event for event in resolved
+                  if event['intent'].startswith(('Вместе с #', 'Ещё раз с #'))
+                  and any(a['primitive']['kind'] == 'meet' for a in event['actions'])]
+        print(stage, 'events:', len(part), 'actions:', len(moves),
+              'dates:', len(dates), 'shared activities:', len(shared))
+        if stage == 'off':
+            assert not dates and not shared
+
+
 def capture(page, out, name, selector):
     box = page.locator(selector)
     box.wait_for()
@@ -157,6 +180,8 @@ def exercise(browser, url, data, out, seed):
     assert requests.post(APP + '/worlds/' + fork + '/open', headers=H, data={}).ok
     assert requests.get(APP + '/worlds/' + fork + '/relationships').json()['settings'] == saved
     assert requests.get(path).status == 409
+    assert requests.post(path, data=dict(expected=saved, next=expected), headers=H).status == 409
+    assert requests.get(APP + '/worlds/' + fork + '/relationships').json()['settings'] == saved
     old = requests.post(APP + '/worlds', headers=H, data={'name':'Прежний мир', 'residents': 8,
                                                         'seed': seed + 1, 'open': True})
     assert old.ok and old.json()['opened']
@@ -194,7 +219,7 @@ def main():
             assert history(data, identifier) == before
             r = client.post('/api/run', data={'days': 14}, headers=H, timeout=120000)
             assert r.ok, r.text()
-            assert history(data, identifier)[0] > before[0]
+            audit_playback(data, identifier, before)
             print('Desktop restart and 14 more days OK')
         browser.close()
 
