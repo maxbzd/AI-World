@@ -40,7 +40,7 @@ def audit(rows):
             record = item["record"]
             req, result = record["request"], record["effect"]
             a, actor = req["action"], req["actor"]
-            key = actor, req["request_id"]
+            key = req["request_id"]
             assert record["payload_version"] == 1 and req["world_id"] == "music-test"
             assert key not in requests and req["expected_revision"] == seq - 1 and req["expected_minute"] == at
             requests.add(key)
@@ -58,6 +58,7 @@ def audit(rows):
                 pending[actor] = seq, at, a["release"], a.get("playlist")
             elif a["kind"] == "close":
                 assert not a["cancel"]
+                assert actor in pending, "already closed"
                 start, begin, release, via = pending.pop(actor)
                 author, work, service = live[release]
                 assert a["start"] == start and at == begin + 3 and author != actor
@@ -92,7 +93,9 @@ def audit(rows):
     assert not pending and paid == 50 and minutes == 30 and len(requests) == 25
     assert len(live) == 2 and sum(cash.values()) == 0
     assert [len(heard[k]) for k in ["spotify", "apple_music", "soundcloud"]] == [3, 4, 2]
-    assert len(set.union(*heard.values())) == 5
+    sp, ap, sc = (heard[k] for k in ["spotify", "apple_music", "soundcloud"])
+    assert (sp, ap, sc) == ({2, 3, 4}, {3, 4, 5, 6}, {3, 4})
+    assert len(set.union(*heard.values())) == 5 and len(sp & ap & sc) == 2
     return [cash[i] for i in range(1, 9)]
 
 
@@ -105,6 +108,11 @@ def run(check, seed):
         control = read(Path(folder)/f"control-{seed}.db")
         start = next(i for i, r in enumerate(rows) if r[2] == "music")
         assert control and rows[:start] == control and not any(r[2] == "music" for r in control)
+        # Both arms must include precisely the same documented intervention.
+        assert control[-1][2] == "god"
+        assert control[-1][3]["targets"] == [2, 3, 4, 5, 6]
+        assert control[-1][3]["ops"] == [{"op": "set_cash", "uah": 1.0}]
+        assert trace["assigned_minor_each"] == 100
         assert trace["cash_delta"] == audit(rows)
         position = next(i for i,r in enumerate(rows) if r[2]=="music" and r[3]["record"]["request"]["action"]["kind"] == "close")
         corruptions = []
@@ -118,10 +126,16 @@ def run(check, seed):
                 corruptions.append(field)
             else:
                 raise AssertionError(f"missed {field}")
-        duplicate = rows[:position+1] + [rows[position]] + rows[position+1:]
+        # A forged second payment with plausible *new* IDs. It must be the
+        # spent reservation that rejects it, not a simple SQL sequence gap.
+        seq, at, kind, clone = copy.deepcopy(rows[position])
+        clone["record"]["request"].update(expected_revision=seq, request_id="duplicate-payment")
+        clone["record"]["effect"]["result"]["payment_seq"] = seq + 1
+        duplicate = rows[:position+1] + [(seq + 1, at, kind, clone)] + rows[position+1:]
         try:
             audit(duplicate)
-        except AssertionError:
+        except AssertionError as err:
+            assert str(err) == "already closed"
             corruptions.append("duplicate")
         assert len(corruptions) == 7
         trace.update(rejected=corruptions, control_events=len(control))

@@ -17,6 +17,18 @@ fn scenario(seed: u64) -> Value {
     let dir = Temp::new();
     let path = dir.0.join("a.db");
     let mut s = make(&path, seed);
+    // The synthetic listener group is assigned, not sampled for wealth.
+    // Settle all ordinary R6 spending first. Give both arms the SAME listening
+    // budget immediately before the fork; do not bypass the money check.
+    let pre_funding = (2..=6)
+        .map(|id| s.world.residents[&id].cash_minor)
+        .collect::<Vec<_>>();
+    s.god(
+        (2..=6).collect(),
+        vec![GodOp::SetCash { uah: 1.0 }],
+        "Только контрольная оплата: одинаково в обеих копиях",
+    )
+    .unwrap();
     let before = s.world.digest();
     let control = dir.0.join("control.db");
     s.fork(&control, None).unwrap();
@@ -30,6 +42,7 @@ fn scenario(seed: u64) -> Value {
             .collect::<Vec<_>>()
     };
     let money = cash(&s);
+    assert_eq!(&money[1..6], &[100, 100, 100, 100, 100]);
     let work_income = s.world.residents[&1].works[0].income_minor;
     let mut refs = vec![];
     for (i, (site, who)) in [
@@ -140,7 +153,7 @@ fn scenario(seed: u64) -> Value {
         )
         .unwrap();
     }
-    json!({"seed":seed,"assigned":true,"base":format!("{before:016x}"),"closed":refs,
+    json!({"seed":seed,"assigned":true,"balances_before_fixture":pre_funding,"assigned_minor_each":100,"base":format!("{before:016x}"),"closed":refs,
          "withdrawal_seq":removed,"audience_before_removal":a,"paid_minor":-spent,"cash_delta":delta,
          "minutes":30,"after":format!("{digest:016x}"),"after_30_days":format!("{later:016x}")})
 }
@@ -403,5 +416,70 @@ fn late_cancel_cross_actor_id_and_retracted_playlist() {
     let receipt = command(&mut s, 2, close(start));
     assert_eq!(receipt.amount_minor, 5);
     assert_eq!(command(&mut s, 2, close(start)).reason, Reason::Unavailable);
+    assert_eq!(open(&file).world.digest(), s.world.digest());
+}
+
+#[test]
+fn first_failure_ordinary_spending_can_prevent_an_assigned_listen() {
+    let temp = Temp::new();
+    let mut s = make(&temp.0.join("unfunded.db"), 12401);
+    let sp = accept(&mut s, 1, publish(Spotify, None));
+    let mut blocked = 0;
+    for id in 2..=6 {
+        let balance = s.world.residents[&id].cash_minor;
+        if balance >= 5 {
+            continue;
+        }
+        let digest = s.world.digest();
+        let seq = s.world.journal_revision;
+        let out = command(&mut s, id, begin(sp, None, 3));
+        println!(
+            "UNFUNDED124 id={id} balance={balance} reason={:?}",
+            out.reason
+        );
+        assert_eq!(out.reason, Reason::InsufficientFunds);
+        assert_eq!((out.amount_minor, out.cost_minutes), (0, 0));
+        assert_eq!(seq, s.world.journal_revision);
+        assert_eq!(digest, s.world.digest());
+        blocked += 1;
+    }
+    assert!(blocked > 0);
+}
+
+#[test]
+fn reissue_cannot_resurrect_an_old_session_or_playlist_and_deadlines_survive_reload() {
+    let dir = Temp::new();
+    let file = dir.0.join("reissue.db");
+    let mut s = make(&file, 12401);
+    let old = accept(&mut s, 1, publish(Spotify, None));
+    let pick = accept(&mut s, 7, list(old, true));
+    let start = accept(&mut s, 2, begin(old, Some(pick), 3));
+    advance(&mut s, 1);
+    accept(&mut s, 1, Action::Remove { target: old });
+    let new = accept(&mut s, 1, publish(Spotify, None));
+    assert_ne!(old, new);
+    drop(s);
+    let mut s = open(&file);
+    advance(&mut s, 2);
+    let cancelled = command(&mut s, 2, close(start));
+    assert_eq!(end(&cancelled), End::Unavailable);
+    assert_eq!((cancelled.cost_minutes, cancelled.amount_minor), (1, 0));
+    assert_eq!(
+        command(&mut s, 2, begin(new, Some(pick), 3)).reason,
+        Reason::Unavailable
+    );
+    let valid = accept(&mut s, 2, begin(new, None, 3));
+    advance(&mut s, 3 + 1440);
+    drop(s);
+    let mut s = open(&file);
+    let before = s.world.residents[&2].cash_minor;
+    let expired = command(&mut s, 2, close(valid));
+    assert_eq!(end(&expired), End::Expired);
+    assert_eq!((expired.cost_minutes, expired.amount_minor), (3, 0));
+    assert_eq!(s.world.residents[&2].cash_minor, before);
+    let card = s.music_catalog(player(2), Spotify, None, 0).unwrap();
+    assert_eq!(card["releases"][0]["service_listeners"], 0);
+    assert_eq!(card["player"]["remaining_minutes"], 12);
+    assert!(card["player"]["pending"].is_null());
     assert_eq!(open(&file).world.digest(), s.world.digest());
 }
