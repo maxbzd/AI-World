@@ -2,6 +2,15 @@
 const $ = s => document.querySelector(s);
 const main = $('main'), controls = $('#controls'), status = $('#status'), modal = $('dialog');
 const query = new URLSearchParams(location.search), world_id = query.get('world_id');
+// A broken pin is never permission to open whatever happens to be current.
+function brokenLink() {
+  if (query.getAll('world_id').length !== 1 || !world_id) return true;
+  if (query.has('version') !== query.has('page_id')) return true;
+  return ['actor','version','page_id'].some(k => query.has(k) && (
+    query.getAll(k).length !== 1 || !/^[1-9][0-9]*$/.test(query.get(k))
+    || !Number.isSafeInteger(Number(query.get(k)))
+    || (k === 'actor' && Number(query.get(k)) > 4294967295)));
+}
 const page_id = Number(query.get('page_id')) || undefined;
 const version = Number(query.get('version')) || undefined;
 let resident = Number(query.get('actor')) || null;
@@ -233,6 +242,9 @@ async function request(path, data) {
 }
 function clear() {
   modal.close();
+  $('#detail').replaceChildren();
+  $('#name').textContent = '';
+  $('#yes').onclick = null;
   main.replaceChildren();
   controls.replaceChildren();
   current = null;
@@ -242,6 +254,10 @@ function clear() {
 }
 async function load(message = '', bad = false) {
   const turn = clear();
+  if (brokenLink()) {
+    note('Ссылка неполная или повреждена. Вернитесь в мир.',true);
+    return;
+  }
   const params = {world_id,...Object.fromEntries(Object.entries(filter).filter(([,v])=>v !== undefined))};
   try {
     const data = await (actor ? request('/desk',params) : request('?'+new URLSearchParams(params)));

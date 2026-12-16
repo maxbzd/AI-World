@@ -449,3 +449,6 @@ fn links_and_inner_payload_are_not_authority() {
             .is_err()
     );
 }
+
+#[path = "../../lab/internet-2027/104-forms/measure.rs"]
+mod measure;

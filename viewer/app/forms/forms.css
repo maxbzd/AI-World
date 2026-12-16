@@ -36,3 +36,5 @@ dialog{color:inherit;margin:auto;width:min(460px,94vw)}
 dialog::backdrop{background:#090714c9}
 footer,.buttons{margin-top:16px}
 @media(max-width:810px){main{grid-template-columns:minmax(0,1fr)}body{padding-top:14px}header{padding-top:16px}nav{gap:5px}}
+
+.publish{margin-bottom:14px}
