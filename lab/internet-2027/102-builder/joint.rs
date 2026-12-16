@@ -45,6 +45,14 @@ fn address(s: &mut Sim, who: u32, w: &str, name: &str, action: a::Action) -> Res
         r,
     )
 }
+fn site_reference(ref1: &PageRef) -> reg::ObjectRef {
+    reg::ObjectRef {
+        world_id: ref1.world_id.clone(),
+        kind: reg::Kind::Site,
+        id: ref1.site_id,
+        version: None,
+    }
+}
 pub fn check() -> Result<()> {
     let path = std::env::args().nth(1).expect("new db");
     let path = Path::new(&path);
@@ -56,7 +64,7 @@ pub fn check() -> Result<()> {
     let owner = users[0];
     let reader = users[1];
     let start = s.world.residents[&owner].cash_minor;
-    let site = registry(
+    let mut site = registry(
         &mut s,
         owner,
         w,
@@ -74,25 +82,6 @@ pub fn check() -> Result<()> {
         route: "/start".into(),
         content: content.clone(),
     };
-    // чужие контакты должны быть отклонены ещё до проверки контроля сайта
-    let wrong_contacts = request(&s, w, reader, None, create.clone());
-    ensure!(
-        s.builder_command(access(w, Some(reader)), wrong_contacts)?
-            .reason
-            == Reason::Invalid
-    );
-    let bad = request(
-        &s,
-        w,
-        reader,
-        None,
-        Action::Create {
-            site_id: Some(site.id),
-            route: "/start".into(),
-            content: initial(reader).remove(0),
-        },
-    );
-    ensure!(s.builder_command(access(w, Some(reader)), bad)?.reason == Reason::Unavailable);
     let id = perform(&mut s, w, owner, None, create)?;
     let addr = "circle.sim/start";
     let target = |version| a::ObjectRef {
@@ -137,7 +126,72 @@ pub fn check() -> Result<()> {
         version: Some(1),
     };
     let first = open_page(&s, &reference)?;
-    ensure!(first.content == content);
+    ensure!(first.content == without_contacts(&content));
+    ensure!(first.page.owner_id.is_none() && first.author.is_none());
+    let r = request(
+        &s,
+        w,
+        owner,
+        Some(id),
+        Action::DiscloseOwner { allow: true },
+    );
+    ensure!(s.builder_command(access(w, Some(owner)), r)?.reason == Reason::Unavailable);
+    let shared = |s: &Sim, visible: bool| -> Result<()> {
+        let publication = open_page(s, &reference)?;
+        let public_cards = s.read_builder(access(w, Some(reader)), |d| d.list(0, false))?;
+        let card = public_cards.iter().find(|c| c.key.page_id == id).unwrap();
+        ensure!(card.owner_id == visible.then_some(owner));
+        ensure!(publication.page.owner_id == card.owner_id && publication.author == card.owner_id);
+        let full = if visible {
+            content.clone()
+        } else {
+            without_contacts(&content)
+        };
+        ensure!(publication.content == full && publication.published_seq == first.published_seq);
+        let registered = s.read_registry(
+            reg::Access::Enabled {
+                world_id: w,
+                actor: Some(reader),
+            },
+            |d| d.resolve(&site_reference(&reference)),
+        )?;
+        let reg::Resolution::Open { card } = registered else {
+            anyhow::bail!("registry is not readable")
+        };
+        ensure!(card.owner == visible.then_some(reg::Owner::Resident(owner)));
+        Ok(())
+    };
+    shared(&s, false)?;
+    site = registry(
+        &mut s,
+        owner,
+        w,
+        Some(site),
+        reg::Action::Visibility {
+            visibility: reg::Visibility::PublicWithOwner,
+        },
+    )?;
+    let grant_seq = s.world.journal_revision;
+    shared(&s, true)?;
+    let head = s.world.journal_revision;
+    drop(s);
+    let mut s = open(path)?;
+    ensure!(s.world.journal_revision == head);
+    shared(&s, true)?;
+    site = registry(
+        &mut s,
+        owner,
+        w,
+        Some(site),
+        reg::Action::Visibility {
+            visibility: reg::Visibility::Public,
+        },
+    )?;
+    let redact_seq = s.world.journal_revision;
+    shared(&s, false)?;
+    ensure!(
+        s.read_addresses(visit, |d| d.follow(&old))? == a::Resolution::Open { link: old.clone() }
+    );
     perform(
         &mut s,
         w,
@@ -171,15 +225,32 @@ pub fn check() -> Result<()> {
         },
     )?;
     ensure!(second.content != first.content);
-    registry(
+    site = registry(
         &mut s,
         owner,
         w,
-        Some(site.clone()),
+        Some(site),
         reg::Action::Visibility {
             visibility: reg::Visibility::Private,
         },
     )?;
+    let private_seq = s.world.journal_revision;
+    for k in [
+        reference.clone(),
+        PageRef {
+            version: None,
+            ..reference.clone()
+        },
+    ] {
+        ensure!(s.read_builder(access(w, None), |d| d.open(&k))?.is_none());
+    }
+    ensure!(
+        s.read_builder(access(w, None), |d| d.list(0, false))?
+            .is_empty()
+    );
+    let site_id = site.id;
+    registry(&mut s, owner, w, Some(site), reg::Action::Close)?;
+    let closed_seq = s.world.journal_revision;
     drop(s);
     let s = open(path)?;
     ensure!(s.read_addresses(visit, |d| d.follow(&new))? == a::Resolution::Archived);
@@ -193,9 +264,83 @@ pub fn check() -> Result<()> {
     );
     let fee = start - s.world.residents[&owner].cash_minor;
     ensure!(fee == 100);
+
+    // A company's identity grant is not its controller's identity grant.
+    use aiworld_core::model::GodOp;
+    let mut s = s;
+    s.god(
+        vec![owner],
+        vec![GodOp::SetCash { uah: 120_000.0 }],
+        "Синтетическая студия",
+    )?;
+    let at = s.world.now;
+    let actions = s.act_now(
+        owner,
+        "Открыть мастерскую",
+        vec![Primitive::StartBusiness {
+            name: "Ремонт и цвет".into(),
+            archetype: "local_service".into(),
+            pitch: "Мастерская рам для рисунков".into(),
+            capital_uah: 60_000.0,
+        }],
+        at,
+    )?;
+    ensure!(actions.iter().any(|a| a.ok));
+    let business = s
+        .world
+        .businesses
+        .values()
+        .find(|b| b.owner == owner && b.open)
+        .unwrap()
+        .id;
+    let company = registry(
+        &mut s,
+        owner,
+        w,
+        None,
+        reg::Action::CreateSite {
+            name: "Сайт мастерской".into(),
+            app: None,
+            business_id: Some(business),
+            visibility: reg::Visibility::PublicWithOwner,
+        },
+    )?;
+    let company_page = perform(
+        &mut s,
+        w,
+        owner,
+        None,
+        Action::Create {
+            site_id: Some(company.id),
+            route: "/start".into(),
+            content: content.clone(),
+        },
+    )?;
+    perform(&mut s, w, owner, Some(company_page), Action::Publish)?;
+    drop(s);
+    let s = open(path)?;
+    let company_ref = PageRef {
+        site_id: company.id,
+        page_id: company_page,
+        ..reference
+    };
+    let reader_view = s.read_registry(
+        reg::Access::Enabled {
+            world_id: w,
+            actor: Some(reader),
+        },
+        |d| d.resolve(&company),
+    )?;
+    let reg::Resolution::Open { card } = reader_view else {
+        anyhow::bail!("company closed")
+    };
+    ensure!(card.owner == Some(reg::Owner::Business(business)));
+    let company_view = open_page(&s, &company_ref)?;
+    ensure!(company_view.page.owner_id.is_none() && company_view.author.is_none());
+    ensure!(company_view.content == without_contacts(&content));
     println!(
         "{}",
-        json!({"seed":seed,"world_id":w,"owner":owner,"reader":reader,"site_id":site.id,"page_id":id,"old":old,"new":new,"published":[first.published_seq,second.published_seq],"private_seq":s.world.journal_revision,"domain_fee_minor":fee,"builder_fee_minor":0})
+        json!({"seed":seed,"world_id":w,"owner":owner,"reader":reader,"site_id":site_id,"page_id":id,"old":old,"new":new,"published":[first.published_seq,second.published_seq],"grant_seq":grant_seq,"redact_seq":redact_seq,"private_seq":private_seq,"closed_seq":closed_seq,"public_reads_redacted":true,"no_edition_rewritten":true,"firm_controller_redacted":true,"domain_fee_minor":fee,"builder_fee_minor":0})
     );
     Ok(())
 }

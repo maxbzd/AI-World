@@ -22,6 +22,10 @@ def diary(p, base, seed):
         p.get_by_label("Запись для дневника").fill(f"Мой день {i}")
         commit(p,'Создать черновик')
         commit(p,'Опубликовать')
+        scope=f'/api/builder?world_id={w["id"]}&diary_owner={actor}'
+        assert len(call(p.request,base,scope)['data']) == i-1
+        commit(p,'Показывать владельца и контакты')
+        assert len(call(p.request,base,scope)['data']) == i
         press(p,'← К списку')
     press(p,'Создать страницу')
     p.get_by_label('Заголовок страницы').fill('Новый вид')

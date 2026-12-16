@@ -71,9 +71,22 @@ def assemble(out):
     # Keep #100's permanent-name support but never reinterpret a post ID as a page ID.
     bridge = git('show',ADDRESS+':lab/internet-2027/100-addresses/bridge.rs').decode()
     put('core/src/registry/bridge.rs',bridge + """
-pub(crate) fn builder_site(w:&World,scope:&str,site:u64,owner:u32)->bool{
-    issued(w,scope,site) && w.registry.assets.get(&site).is_some_and(|a|
-        a.kind()==Kind::Site && a.is_public() && a.controller(w)==Some(owner))
+pub(crate) fn builder_site(w: &World, scope: &str, site: u64, owner: u32) -> crate::builder::SiteAccess {
+    use crate::builder::SiteAccess::{Closed, Public, PublicWithOwner};
+    if !issued(w,scope,site) {
+        return Closed;
+    }
+    let Some(site) = w.registry.assets.get(&site) else {
+        return Closed;
+    };
+    if site.kind()!=Kind::Site || !site.is_public() || site.controller(w)!=Some(owner) {
+        return Closed;
+    }
+    if site.visibility==Visibility::PublicWithOwner && site.owner==Owner::Resident(owner) {
+        PublicWithOwner
+    } else {
+        Public
+    }
 }
 """)
     marker='    let site_id = target.site_id.unwrap_or(target.id);'
@@ -87,13 +100,13 @@ pub(crate) fn builder_site(w:&World,scope:&str,site:u64,owner:u32)->bool{
 pub(super) const CATALOG:Option<Catalog>=Some(Catalog{
     permanent:bridge::permanent,reserved:bridge::reserved,published:bridge::published
 });''')
-    patch('core/src/builder/mod.rs','fn registered(_: &World, _: &str, _: u64, _: u32) -> bool {\n    false\n}',
-          '''use crate::registry::bridge::builder_site as registered;
-pub(crate) fn addressable(w:&World,k:&crate::addresses::ObjectRef,actor:Option<u32>,at:SimTime)->bool{
+    patch('core/src/builder/mod.rs','fn registered_access(_: &World, _: &str, _: u64, _: u32) -> SiteAccess {\n    SiteAccess::Closed\n}',
+          '''use crate::registry::bridge::builder_site as registered_access;
+pub(crate) fn addressable(w: &World, k: &crate::addresses::ObjectRef, actor: Option<u32>, at: SimTime) -> bool {
     w.builder.belongs(&k.world_id) && w.builder.pages.get(&k.id).is_some_and(|p|
-        p.registered && Some(p.site_id)==k.site_id && p.available(w,&k.world_id,at) &&
-        actor.is_none_or(|id|p.owner_id==id) && k.version>=p.first_visible &&
-        p.edition(k.version).is_some_and(|e|e.at_minute<=at.0))
+        p.registered && Some(p.site_id)==k.site_id &&
+        actor.is_none_or(|id|p.owner_id==id) &&
+        p.public_edition(w,&k.world_id,k.version,at).is_some())
 }''')
     put('core/examples/joint102.rs',
         '#[path="../../lab/internet-2027/102-builder/run.rs"] mod lab;\n'

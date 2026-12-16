@@ -138,6 +138,13 @@ fn ids(s: &Sim) -> Vec<u32> {
         .map(|r| r.id)
         .collect()
 }
+fn without_contacts(content: &Content) -> Content {
+    let mut content = content.clone();
+    content
+        .blocks
+        .retain(|b| !matches!(b, Block::Contacts { .. }));
+    content
+}
 fn open_page(s: &Sim, key: &PageRef) -> Result<Published> {
     s.read_builder(access(&key.world_id, None), |dir| dir.open(key))?
         .ok_or_else(|| anyhow::anyhow!("missing page"))
@@ -165,7 +172,9 @@ fn exercise(s: &mut Sim, scope: &str) -> Result<Value> {
                 .is_none()
         );
         perform(s, scope, owner, Some(id), Action::Publish)?;
-        ensure!(open_page(s, &reference)?.content == *c);
+        let issue = open_page(s, &reference)?;
+        ensure!(issue.content == without_contacts(c));
+        ensure!(issue.page.owner_id.is_none() && issue.author.is_none());
         pages.push(id);
     }
     let id = pages[0];
@@ -180,7 +189,7 @@ fn exercise(s: &mut Sim, scope: &str) -> Result<Value> {
         },
     )?;
     let v1 = open_page(s, &key(scope, id, 1))?;
-    let mut next = v1.content.clone();
+    let mut next = controls[0].clone();
     next.title.push_str(" · обновлён");
     // A fourth composition with no new executable block or special profession.
     next.blocks.insert(0, controls[2].blocks[0].clone());
@@ -217,7 +226,7 @@ fn exercise(s: &mut Sim, scope: &str) -> Result<Value> {
     );
     perform(s, scope, actor, Some(id), Action::Publish)?;
     let v2 = open_page(s, &key(scope, id, 2))?;
-    ensure!(v2.content == next && v2.author == editor);
+    ensure!(v2.content == without_contacts(&next) && v2.author.is_none());
     perform(s, scope, actor, Some(id), Action::Rollback { version: 1 })?;
     let v3 = open_page(s, &key(scope, id, 3))?;
     ensure!(v3.content == v1.content && v3.published_seq > v2.published_seq);

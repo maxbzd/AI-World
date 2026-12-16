@@ -310,6 +310,16 @@ fn diary_orders_public_editions_not_private_updates_or_site_ids() -> Result<()> 
     for id in [second, first, wix] {
         perform(&mut s, S, a, Some(id), Action::Publish)?;
     }
+    assert!(s.read_builder(access(S, None), |d| d.diary(a))?.is_empty());
+    for id in [first, second, wix] {
+        perform(
+            &mut s,
+            S,
+            a,
+            Some(id),
+            Action::DiscloseOwner { allow: true },
+        )?;
+    }
     perform(
         &mut s,
         S,
@@ -375,5 +385,178 @@ fn roster_confirmation_recounts_replaced_events() -> Result<()> {
     let digest = s.world.digest();
     drop(s);
     assert_eq!(open(&path)?.world.digest(), digest);
+    Ok(())
+}
+
+#[test]
+fn public_projection_checks_consent_now_not_at_publication() -> Result<()> {
+    let (db, mut s, people) = fresh()?;
+    let (owner, coauthor) = (people[0], people[1]);
+    let initial = initial(owner).remove(0);
+    let id = perform(
+        &mut s,
+        S,
+        owner,
+        None,
+        Action::Create {
+            site_id: None,
+            route: "/diary".into(),
+            content: initial.clone(),
+        },
+    )?;
+    let v1 = key(S, id, 1);
+    let observer = access(S, Some(coauthor));
+    perform(&mut s, S, owner, Some(id), Action::Publish)?;
+    let anonymous = open_page(&s, &v1)?;
+    assert_eq!(anonymous.content, without_contacts(&initial));
+    let value = json!(&anonymous);
+    assert!(value.get("owner_id").is_none() && value.get("author").is_none());
+    let cards = s.read_builder(observer, |d| (d.list(0, false), d.diary(owner)))?;
+    assert_eq!(cards.0[0].owner_id, None);
+    assert!(cards.1.is_empty());
+    assert_eq!(
+        s.read_builder(access(S, Some(owner)), |d| d.open(&v1))?
+            .unwrap(),
+        anonymous
+    );
+    // Publishing had no effect on the full content of the private editor.
+    let private = s
+        .read_builder(access(S, Some(owner)), |d| d.workspace(id))?
+        .unwrap();
+    assert_eq!(private.page.owner_id, Some(owner));
+    assert_eq!(private.disclose_owner, Some(false));
+    assert_eq!(private.content, initial);
+
+    perform(
+        &mut s,
+        S,
+        owner,
+        Some(id),
+        Action::Collaborate {
+            editor: coauthor,
+            allow: true,
+        },
+    )?;
+    let consent = Action::DiscloseOwner { allow: true };
+    let denied = request(&s, S, coauthor, Some(id), consent.clone());
+    assert_eq!(
+        s.builder_command(observer, denied)?.reason,
+        Reason::Unavailable
+    );
+    perform(&mut s, S, owner, Some(id), consent)?;
+    let named = open_page(&s, &v1)?;
+    assert_eq!(named.page.owner_id, Some(owner));
+    assert_eq!(named.author, Some(owner));
+    assert_eq!(named.content, initial);
+    assert_eq!(named.published_seq, anonymous.published_seq);
+    assert_eq!(s.read_builder(observer, |d| d.diary(owner))?.len(), 1);
+    let mut edited = initial.clone();
+    edited.title = "Новая заметка".into();
+    perform(
+        &mut s,
+        S,
+        coauthor,
+        Some(id),
+        Action::Save {
+            content: edited.clone(),
+        },
+    )?;
+    perform(&mut s, S, owner, Some(id), Action::Publish)?;
+    let v2 = key(S, id, 2);
+    assert_eq!(open_page(&s, &v2)?.author, None);
+    assert_eq!(open_page(&s, &v2)?.page.owner_id, Some(owner));
+    assert_eq!(open_page(&s, &v2)?.content, edited);
+    let private = s.read_builder(observer, |d| d.workspace(id))?.unwrap();
+    assert_eq!(private.author, coauthor);
+    assert_eq!(private.content, edited);
+
+    perform(
+        &mut s,
+        S,
+        owner,
+        Some(id),
+        Action::DiscloseOwner { allow: false },
+    )?;
+    let digest = s.world.digest();
+    drop(s);
+    let s = open(&db.0)?;
+    assert_eq!(s.world.digest(), digest);
+    assert_eq!(open_page(&s, &v1)?, anonymous);
+    let current = PageRef {
+        version: None,
+        ..v2.clone()
+    };
+    for link in [v2, current] {
+        let p = open_page(&s, &link)?;
+        assert_eq!(p.page.owner_id, None);
+        assert_eq!(p.author, None);
+        assert_eq!(p.content, without_contacts(&edited));
+    }
+    assert!(s.read_builder(observer, |d| d.diary(owner))?.is_empty());
+    assert_eq!(
+        s.read_builder(observer, |d| d.workspace(id))?
+            .unwrap()
+            .content,
+        edited
+    );
+    Ok(())
+}
+
+#[test]
+fn contact_only_needs_a_grant_and_can_be_withdrawn_when_closed() -> Result<()> {
+    let (_db, mut s, people) = fresh()?;
+    let a = people[0];
+    let id = perform(
+        &mut s,
+        S,
+        a,
+        None,
+        create(Content {
+            title: "Окно контактов".into(),
+            blocks: vec![Block::Contacts { resident_id: a }],
+        }),
+    )?;
+    perform(&mut s, S, a, Some(id), Action::Publish)?;
+    let k = key(S, id, 1);
+    assert!(open_page(&s, &k).is_err());
+    assert!(
+        s.read_builder(access(S, None), |d| d.list(0, false))?
+            .is_empty()
+    );
+    let work = s
+        .read_builder(access(S, Some(a)), |d| d.workspace(id))?
+        .unwrap();
+    assert_eq!(work.latest_visible, Some(1));
+    assert_eq!(work.latest_readable, None);
+
+    perform(
+        &mut s,
+        S,
+        a,
+        Some(id),
+        Action::DiscloseOwner { allow: true },
+    )?;
+    assert_eq!(open_page(&s, &k)?.content.blocks.len(), 1);
+    perform(
+        &mut s,
+        S,
+        a,
+        Some(id),
+        Action::DiscloseOwner { allow: false },
+    )?;
+    assert!(open_page(&s, &k).is_err());
+    perform(&mut s, S, a, Some(id), Action::Withdraw)?;
+    perform(
+        &mut s,
+        S,
+        a,
+        Some(id),
+        Action::DiscloseOwner { allow: true },
+    )?;
+    assert!(open_page(&s, &k).is_err());
+    assert!(
+        s.read_builder(access(S, None), |d| d.list(0, false))?
+            .is_empty()
+    );
     Ok(())
 }

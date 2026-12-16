@@ -131,6 +131,10 @@ def journey(browser, base, width, seed, shots, sample, roles):
     old_digest=digest()
     reader.goto(base+old)
     reader.locator("article.publication").wait_for()
+    assert reader.locator("article.publication footer").count() == 1
+    assert not reader.locator("article.publication .contacts").count()
+    public_issue = api(old.replace('/builder.html?', '/api/builder?'))['data']
+    assert 'owner_id' not in public_issue and 'author' not in public_issue
     if sample==0:
         reader.locator("summary").press("Enter")
         reader.get_by_text("Горизонт · объём · свет",exact=True).wait_for()

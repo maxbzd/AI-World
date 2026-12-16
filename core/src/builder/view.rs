@@ -13,7 +13,9 @@ pub struct PageRef {
 pub struct Card {
     #[serde(flatten)]
     pub key: PageRef,
-    pub owner_id: u32,
+    /// None on public pages without a current grant, including editions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub owner_id: Option<u32>,
     pub route: String,
     pub state: &'static str,
     pub visibility: &'static str,
@@ -25,7 +27,9 @@ pub struct Published {
     pub page: Card,
     pub source_seq: i64,
     pub published_seq: i64,
-    pub author: u32,
+    /// A grant about the owner never discloses a different contributor.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub author: Option<u32>,
     pub at_minute: i64,
     pub content: Content,
 }
@@ -39,6 +43,12 @@ pub struct Workspace {
     pub author: u32,
     pub content: Content,
     pub latest_visible: Option<u64>,
+    /// Linkable edition now; a non-linkable edition can still be withdrawn.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub latest_readable: Option<u64>,
+    /// Standalone page only. Registry-backed pages cannot override #92.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub disclose_owner: Option<bool>,
     pub versions: Vec<u64>,
 }
 pub struct Directory<'a> {
@@ -53,7 +63,14 @@ impl Directory<'_> {
     pub fn minute(&self) -> i64 {
         self.w.now.0
     }
-    fn card(&self, id: u64, p: &Page, version: Option<u64>, draft: &Draft) -> Card {
+    fn card(
+        &self,
+        id: u64,
+        p: &Page,
+        version: Option<u64>,
+        draft: &Draft,
+        owner_id: Option<u32>,
+    ) -> Card {
         Card {
             key: PageRef {
                 world_id: self.world_id.into(),
@@ -61,7 +78,7 @@ impl Directory<'_> {
                 page_id: id,
                 version,
             },
-            owner_id: p.owner_id,
+            owner_id,
             route: p.route.clone(),
             state: if version.is_none() {
                 "draft"
@@ -77,26 +94,25 @@ impl Directory<'_> {
         }
     }
     fn current(&self, id: u64, p: &Page, editing: bool) -> Option<Card> {
-        if !p.available(self.w, self.world_id, self.w.now) {
+        let v = p.version();
+        if !editing {
+            let (edition, owner) = p.public_edition(self.w, self.world_id, v, self.w.now)?;
+            return Some(self.card(id, p, Some(v), &edition.draft, owner));
+        }
+        let actor = self.actor?;
+        if !p.available(self.w, self.world_id, self.w.now) || !p.member(actor) {
             return None;
         }
-        if editing {
-            if !p.member(self.actor?) {
-                return None;
-            }
-            if let Some(d) = &p.draft {
-                return Some(self.card(id, p, None, d));
-            }
+        let owner = Some(p.owner_id);
+        if let Some(d) = &p.draft {
+            return Some(self.card(id, p, None, d, owner));
         }
-        let v = p.version();
+        let edition = p.edition(v)?;
         if v < p.first_visible {
             // A withdrawn document may only be reopened privately by its owner.
-            if !editing || self.actor != Some(p.owner_id) {
-                return None;
-            }
-            return Some(self.card(id, p, None, &p.edition(v)?.draft));
+            return (actor == p.owner_id).then(|| self.card(id, p, None, &edition.draft, owner));
         }
-        Some(self.card(id, p, Some(v), &p.edition(v)?.draft))
+        Some(self.card(id, p, Some(v), &edition.draft, owner))
     }
     /// Bounded cards only, no preview bodies or editor list.
     pub fn list(&self, after: u64, editing: bool) -> Vec<Card> {
@@ -120,6 +136,10 @@ impl Directory<'_> {
             .filter(|(_, page)| page.owner_id == owner && page.route == "/diary")
             .filter_map(|(id, page)| {
                 let card = self.current(*id, page, false)?;
+                // A filter by resident would itself disclose the association.
+                if card.owner_id != Some(owner) {
+                    return None;
+                }
                 Some((page.editions.last()?.published_seq, card))
             })
             .collect();
@@ -145,6 +165,10 @@ impl Directory<'_> {
             author: d.author,
             content: d.content.clone(),
             latest_visible: (v >= p.first_visible).then_some(v),
+            latest_readable: p
+                .public_edition(self.w, self.world_id, v, self.w.now)
+                .map(|_| v),
+            disclose_owner: (!p.registered).then_some(p.disclose_owner),
             versions: if owner {
                 (1..=v).rev().collect()
             } else {
@@ -155,21 +179,19 @@ impl Directory<'_> {
     pub fn open(&self, key: &PageRef) -> Option<Published> {
         let p = self.w.builder.pages.get(&key.page_id)?;
         let v = key.version.unwrap_or_else(|| p.version());
-        if key.world_id != self.world_id
-            || key.site_id != p.site_id
-            || !p.available(self.w, self.world_id, self.w.now)
-            || v < p.first_visible
-        {
+        if key.world_id != self.world_id || key.site_id != p.site_id {
             return None;
         }
-        let e = p.edition(v)?;
+        let (e, owner) = p.public_edition(self.w, self.world_id, v, self.w.now)?;
+        let mut content = e.draft.content.clone();
+        content.blocks.retain(|b| b.public_at(owner));
         Some(Published {
-            page: self.card(key.page_id, p, Some(v), &e.draft),
+            page: self.card(key.page_id, p, Some(v), &e.draft, owner),
             source_seq: e.draft.source_seq,
             published_seq: e.published_seq,
-            author: e.draft.author,
+            author: owner.filter(|id| *id == e.draft.author),
             at_minute: e.at_minute,
-            content: e.draft.content.clone(),
+            content,
         })
     }
 }

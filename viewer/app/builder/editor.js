@@ -123,10 +123,11 @@ function list(editing, after=0) {
     for (const card of view.data) {
       const tile = el('section',null,'tile');
       const label = card.version ? 'Версия ' + card.version : 'Закрытая работа';
-      tile.append(el('small','№' + card.owner_id + ' · ' + label),
+      const byline = positive(card.owner_id) ? '№' + card.owner_id + ' · ' : '';
+      tile.append(el('small',byline + label),
         el('h2',card.title), el('p', 'Сайт ' + card.site_id + ' · ' + card.route),
         editing ? button('Править', () => editor(card.page_id)) : anchor('Открыть', link(card,card.version)));
-      if (!editing && card.route === '/diary') {
+      if (!editing && card.route === '/diary' && positive(card.owner_id)) {
         tile.append(button('Дневник WordPress · №' + card.owner_id, () => diary(card.owner_id)));
       }
       shelf.append(tile);
@@ -140,7 +141,8 @@ function list(editing, after=0) {
 function diary(owner) {
   load({diary_owner:owner}, false, view => {
     stage.append(button('← Все сайты', () => list(false)),
-      el('h1', 'WordPress · дневник №' + owner), el('p', 'Свежие публикации выше. Внутри AI World.'));
+      el('h1', view.data.length ? 'WordPress · дневник №' + owner : 'WordPress · закрытый дневник'),
+      el('p', 'Свежие публикации выше. Внутри AI World.'));
     const shelf = el('div',null,'shelf');
     for (const entry of view.data) {
       const tile = el('section',null,'tile');
@@ -159,8 +161,11 @@ function showPage(query) {
     if (!d) { message('Версия не найдена или закрыта.',true); return; }
     const card = preview(d.content, 'Сайт ' + d.site_id + ' · ' + d.route + ' · Версия ' + d.version);
     card.classList.add('publication');
-    card.append(el('footer', 'Автор правки №' + d.author + ' · Владелец №' + d.owner_id +
-      ' · Запись ' + d.published_seq + ' · Минута ' + d.at_minute),
+    const details = [];
+    if (positive(d.owner_id)) details.push('Владелец №' + d.owner_id);
+    if (positive(d.owner_id) && d.author === d.owner_id) details.push('Автор правки №' + d.author);
+    details.push('Запись ' + d.published_seq, 'Минута ' + d.at_minute);
+    card.append(el('footer', details.join(' · ')),
       anchor('Постоянная ссылка на эту версию',link(d,d.version)));
     stage.append(card);
   });
@@ -168,14 +173,18 @@ function showPage(query) {
 
 const warnings = {
   create:'Записать закрытую страницу?', save:'Заменить общий черновик?',
-  publish:'Сделать весь сохранённый черновик общедоступным в этом мире?',
+  publish:'Опубликовать заголовок и содержимое страницы? Не включайте в текст сведения, которые хотите сохранить закрытыми.',
   collaborate:'Изменить право читать и править черновик? Публикует только владелец.',
   withdraw:'Закрыть все опубликованные версии, включая старые ссылки?',
   rollback:'Выпустить старую версию заново? Ссылки на остальные выпуски сохранятся.',
   discard:'Удалить сохранённый черновик? Останется последняя изданная версия.',
 };
 function confirm(action, run) {
-  $('#question').textContent = warnings[action.kind] || 'Отменить несохранённые правки?';
+  $('#question').textContent = action.kind === 'disclose_owner'
+    ? action.payload.allow
+      ? 'Связать страницу с владельцем? Его номер и добавленные контакты будут видны во всех её открытых выпусках.'
+      : 'Скрыть номер владельца и контакты во всех выпусках? Остальной опубликованный текст останется доступен.'
+    : warnings[action.kind] || 'Отменить несохранённые правки?';
   const label = action.kind === 'collaborate' ? (action.payload.allow ? 'Пригласить' : 'Исключить') + ' №' + action.payload.editor + '. ' :
     action.kind === 'rollback' ? 'Версия ' + action.payload.version + '. ' : '';
   $('#explain').textContent = label + 'Режим Бога за жителя №' + actor + '. Только в симуляции · 0 мин, 0 ₴.';
@@ -260,7 +269,9 @@ function editor(id, note='', diaryEntry=false) {
     }
     function refresh() {
       status.textContent = dirty ? 'Не сохранено' : info?.has_draft ? 'Черновик · автор №' + info.author :
-        info?.latest_visible ? 'Опубликовано · версия ' + info.latest_visible : id ? 'Снято с публикации' : 'Новая страница';
+        info?.latest_readable ? 'Опубликовано · версия ' + info.latest_readable :
+        info?.latest_visible ? 'Выпуск №' + info.latest_visible + ' · закрыт для читателей' :
+        id ? 'Снято с публикации' : 'Новая страница';
       status.textContent += ' · ' + (byteSize(content)/1024).toFixed(1) + ' / 32 КиБ';
       aside.replaceChildren(preview(content,'Предпросмотр · вид страницы'));
       if (!id) return;
@@ -301,12 +312,20 @@ function editor(id, note='', diaryEntry=false) {
       if (!content.blocks.length) return message('Добавьте хотя бы один блок.',true);
       request(id ? {kind:'save',payload:{content}} : {kind:'create',payload:{route:edits.route,content}});
     };
-    if (info?.latest_visible) {
-      tools.append(anchor('Смотреть выпуск ' + info.latest_visible,link(info,info.latest_visible)),
+    if (info?.latest_readable) {
+      tools.append(anchor('Смотреть выпуск ' + info.latest_readable,link(info,info.latest_readable)),
         anchor('Текущая страница',link(info)));
     }
     if (info?.owner) {
       if (info.has_draft) tools.append(button('Опубликовать',()=>request({kind:'publish'}),'primary'));
+      if (typeof info.disclose_owner === 'boolean') {
+        tools.append(el('p', info.disclose_owner ? 'Владелец и добавленные контакты открыты.'
+          : 'Номер владельца и добавленные контакты скрыты для читателей.'),
+          button(info.disclose_owner ? 'Скрыть владельца и контакты' : 'Показывать владельца и контакты',
+            () => request({kind:'disclose_owner',payload:{allow:!info.disclose_owner}})));
+      } else {
+        tools.append(el('p', 'Показ владельца и контактов зависит от реестра сайта.'));
+      }
       if (info.latest_visible) tools.append(button('Снять с публикации',()=>request({kind:'withdraw'})));
       if (info.versions.length && info.has_draft) tools.append(button('Удалить черновик',()=>request({kind:'discard'})));
       if (info.versions.length && !info.has_draft) {

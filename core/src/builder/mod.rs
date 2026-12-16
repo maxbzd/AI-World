@@ -131,6 +131,11 @@ pub enum Action {
         allow: bool,
     },
     Publish,
+    /// Separate, revocable consent for this standalone page. Publishing its
+    /// content or adding a contact block does not grant this consent.
+    DiscloseOwner {
+        allow: bool,
+    },
     Discard,
     Withdraw,
     Rollback {
@@ -183,6 +188,38 @@ struct Page {
     /// even if the author later publishes something else.
     first_visible: u64,
     registered: bool,
+    // Keep the old digest for all pages without a standalone grant.
+    #[serde(skip_serializing_if = "not_disclosed")]
+    disclose_owner: bool,
+}
+fn not_disclosed(value: &bool) -> bool {
+    !*value
+}
+
+/// Current site decision from its authoritative registry. Public content and
+/// resident identity are separate. A business-owner grant is not a grant to
+/// disclose its resident controller.
+#[derive(Copy, Clone, PartialEq, Eq)]
+pub(crate) enum SiteAccess {
+    Closed,
+    Public,
+    PublicWithOwner,
+}
+impl SiteAccess {
+    fn readable(self) -> bool {
+        self != Self::Closed
+    }
+    fn disclose_owner(self) -> bool {
+        self == Self::PublicWithOwner
+    }
+}
+impl Block {
+    fn public_at(&self, owner: Option<u32>) -> bool {
+        match self {
+            Self::Contacts { resident_id } => Some(*resident_id) == owner,
+            _ => true,
+        }
+    }
 }
 impl Page {
     fn version(&self) -> u64 {
@@ -191,9 +228,44 @@ impl Page {
     fn edition(&self, v: u64) -> Option<&Edition> {
         self.editions.get(usize::try_from(v.checked_sub(1)?).ok()?)
     }
+    fn site_access(&self, w: &World, world_id: &str, at: SimTime) -> SiteAccess {
+        if !adult(w, self.owner_id, at) {
+            SiteAccess::Closed
+        } else if self.registered {
+            registered_access(w, world_id, self.site_id, self.owner_id)
+        } else if self.disclose_owner {
+            SiteAccess::PublicWithOwner
+        } else {
+            SiteAccess::Public
+        }
+    }
     fn available(&self, w: &World, world_id: &str, at: SimTime) -> bool {
-        adult(w, self.owner_id, at)
-            && (!self.registered || registered(w, world_id, self.site_id, self.owner_id))
+        self.site_access(w, world_id, at).readable()
+    }
+    /// The data version is pinned; authorization never is. Shared by the
+    /// public card, direct release and joint address resolver.
+    fn public_edition(
+        &self,
+        w: &World,
+        world_id: &str,
+        version: u64,
+        at: SimTime,
+    ) -> Option<(&Edition, Option<u32>)> {
+        let access = self.site_access(w, world_id, at);
+        if !access.readable() || version < self.first_visible {
+            return None;
+        }
+        let edition = self.edition(version)?;
+        let owner = access.disclose_owner().then_some(self.owner_id);
+        // A contact-only release with no grant has no public material.
+        (edition.at_minute <= at.0
+            && edition
+                .draft
+                .content
+                .blocks
+                .iter()
+                .any(|b| b.public_at(owner)))
+        .then_some((edition, owner))
     }
     fn member(&self, id: u32) -> bool {
         self.owner_id == id || self.editors.contains(&id)
@@ -215,10 +287,9 @@ impl Index {
     }
 }
 
-// Do not fabricate a registry entry. The joint build replaces this one hook
-// with a live #92 ownership/status decision, including on read and replay.
-fn registered(_: &World, _: &str, _: u64, _: u32) -> bool {
-    false
+// Without an authoritative registry projection there is no grant of any kind.
+fn registered_access(_: &World, _: &str, _: u64, _: u32) -> SiteAccess {
+    SiteAccess::Closed
 }
 
 fn valid_id(s: &str, request: bool) -> bool {
@@ -282,7 +353,7 @@ impl Record {
                 return Err(Reason::Limit);
             }
             if let Some(site) = site_id {
-                if !registered(w, &r.world_id, *site, r.actor) {
+                if !registered_access(w, &r.world_id, *site, r.actor).readable() {
                     return Err(Reason::Unavailable);
                 }
                 if b.pages
@@ -317,6 +388,8 @@ impl Record {
                 Err(Reason::Limit)
             }
             Action::Publish if p.draft.is_none() => Err(Reason::Conflict),
+            Action::DiscloseOwner { .. } if p.registered => Err(Reason::Unavailable),
+            Action::DiscloseOwner { allow } if p.disclose_owner == *allow => Err(Reason::Conflict),
             Action::Discard if p.draft.is_none() || p.editions.is_empty() => Err(Reason::Conflict),
             Action::Withdraw if p.version() < p.first_visible => Err(Reason::Conflict),
             Action::Rollback { version } if p.draft.is_some() || p.edition(*version).is_none() => {
@@ -357,6 +430,7 @@ impl Record {
                     owner_id: r.actor,
                     site_id: site_id.unwrap_or(seq as u64),
                     registered: site_id.is_some(),
+                    disclose_owner: false,
                     route: route.clone(),
                     draft: Some(draft(content)),
                     editions: vec![],
@@ -391,6 +465,7 @@ impl Record {
                     restored_from: Some(*version),
                 });
             }
+            Action::DiscloseOwner { allow } => p.disclose_owner = *allow,
             Action::Discard => p.draft = None,
             Action::Withdraw => p.first_visible = p.version() + 1,
             Action::Create { .. } => unreachable!(),
