@@ -29,6 +29,7 @@ pub mod law;
 pub mod lab;
 pub mod legal;
 pub mod life;
+pub mod library;
 pub mod llm;
 pub mod market;
 pub mod mind;

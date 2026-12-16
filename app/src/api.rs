@@ -81,6 +81,7 @@ pub fn router(app: Arc<App>) -> Router {
     let art = ServeDir::new(app.data.join("art"));
     let api = Router::new()
         .route("/ping", get(ping))
+        .route("/library", post(crate::library::route).layer(axum::extract::DefaultBodyLimit::max(8192)))
         .route("/heartbeat", post(heartbeat))
         .route("/state", get(state))
         .route("/settings", get(get_settings).post(post_settings))
@@ -301,7 +302,9 @@ async fn compare_worlds(State(app): S, Path((left,right)): Path<(String,String)>
 
 async fn list_worlds(State(app): S) -> R {
     app.touch();
-    Ok(Json(json!({"worlds": app.list_worlds(), "current": app.current_state().map(|c| c.0), "max_founders": aiworld_core::studio::MAX_FOUNDERS})))
+    let mut out = json!({"worlds": app.list_worlds(), "current": app.current_state().map(|c| c.0), "max_founders": aiworld_core::studio::MAX_FOUNDERS});
+    if crate::library::enabled() { out["library"] = json!(true); }
+    Ok(Json(out))
 }
 
 async fn create_world(State(app): S, Json(b): Json<Value>) -> R {
