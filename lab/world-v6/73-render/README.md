@@ -104,3 +104,19 @@ LINK_STATUS, не меняет результат WebGL. Выгружает по
 ~~~sh
 git switch --detach 03ad7374a9e96aee5c1fedd96c0c4b43c7543d9e
 ~~~
+
+Для отдельного профиля CPU 0 на Linux добавьте `taskset -c 0` **перед
+python3** для всех сравниваемых вариантов. Это ограничение диспетчера
+CPU для всех дочерних процессов, не замена SwiftShader и не один поток
+драйвера. Если есть лимит на непрерывный замер, запускайте отдельный
+процесс для каждого города (те же размеры, семплы и критерии):
+
+~~~sh
+for city in kyiv london warsaw; do
+  taskset -c 0 python3 "$LAB/measure.py" "$EXE" "$OUT/$city-pre" --root "$OUT/city" --city "$city"
+  taskset -c 0 python3 "$LAB/measure.py" "$EXE" "$OUT/$city-post" --before "$OUT/$city-pre" --city "$city"
+done
+~~~
+
+Блок запускается **до** `git worktree remove`. Сравнение из неполного
+`metrics.json` исключено: проверяйте `complete`, в том числе после прерывания.
