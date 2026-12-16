@@ -1,0 +1,46 @@
+--- a/core/src/replay.rs
++++ b/core/src/replay.rs
+@@ -18,3 +18,7 @@
+     seen: i64,
+-    founders: u32,
++    founders: u32,
++    // The key is the paying firm or the external recipient, NOT the resident
++    // across all sources. Historical rows don't specify service periods.
++    statements: std::collections::BTreeMap<u32, SimTime>,
++    paydays: std::collections::BTreeMap<u32, SimTime>,
+ }
+@@ -39,3 +43,5 @@
+             seen: 0,
+-            founders: 0,
++            founders: 0,
++            statements: Default::default(),
++            paydays: Default::default(),
+         })
+@@ -68,3 +74,26 @@
+             ),
+-            Event::Effects { id, effects, .. } => {
++            Event::Payday { id, amount_minor } => {
++                ensure!(
++                    at.ymd().2 == 5
++                        && at.minute_of_day() == 480
++                        && self.paydays.insert(*id, at).is_none_or(|prev| prev < at)
++                        && *amount_minor >= 0
++                        && world.residents.contains_key(id),
++                    "Повтор или неверная внешняя выплата в записи №{seq}"
++                );
++            }
++            Event::BusinessMonthly { id, wages, .. } => {
++                let mut seen = std::collections::BTreeSet::new();
++                ensure!(
++                    at.ymd().2 == 1
++                        && at.minute_of_day() == 0
++                        && self.statements.insert(*id, at).is_none_or(|prev| prev < at)
++                        && world.businesses.contains_key(id)
++                        && wages.iter().all(|(rid, amount)| {
++                            *amount >= 0 && seen.insert(*rid) && world.residents.contains_key(rid)
++                        }),
++                    "Повтор или неверная ведомость в записи №{seq}"
++                );
++            }
++            Event::Effects { id, effects, .. } => {
+                 validate_receipt(world, *id, effects)
