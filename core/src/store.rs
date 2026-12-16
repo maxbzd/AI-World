@@ -120,7 +120,7 @@ impl Store {
     }
 
     /// Only used inside the initial roster transaction. Never rewrite a played save.
-    pub(crate) fn replace_draft(&self, t: SimTime, roster: &[Event]) -> Result<()> {
+    pub(crate) fn replace_draft(&self, t: SimTime, roster: &[Event]) -> Result<i64> {
         if !self.in_tx.get() || self.meta_get("studio")?.as_deref() != Some("pending") {
             bail!("Мир уже запущен");
         }
@@ -141,9 +141,10 @@ impl Store {
         }
         self.conn.execute("DELETE FROM events", [])?;
         self.conn.execute("DELETE FROM sqlite_sequence WHERE name='events'", [])?;
+        let retained = header.len() as i64;
         for (at, ev) in header { self.append(at, &ev)?; }
         for ev in roster { self.append(t, ev)?; }
-        Ok(())
+        Ok(retained)
     }
 
     pub(crate) fn saved_replay(&self) -> Result<crate::replay::SavedReplay> {
