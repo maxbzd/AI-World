@@ -4,7 +4,7 @@ from pathlib import Path
 import csv
 import json
 import random
-from statistics import mean
+from statistics import mean, median
 
 from audit import check
 
@@ -58,7 +58,9 @@ def report(rows):
              "и суммарных расходов требуется для D и M.", ""]
     for group in dict.fromkeys(r["group"] for r in rows):
         block = [r for r in rows if r["group"] == group]
-        lines += [f"## {group}: {len(block)} миров, {6*len(block)} заявок", "",
+        name = {"main": "Основная серия", "unseen": "Два отложенных сочетания",
+                "owner": "Проверка владельца", "dev": "Отладка"}[group]
+        lines += [f"## {name} · миров: {len(block)}, заявок: {6*len(block)}", "",
                   "| Выбор | Билет | Репетитор | Отказ | Adopt | По цели | Прошёл | ₴ | Мин | Stop | Прирост |",
                   "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for arm in ARMS:
@@ -101,13 +103,31 @@ def report(rows):
                   f"подготовка мастерских из касс: ₴{setup/100:.2f}. "
                   "Не включены создание фирм, выставление товаров и сон.",
                   ""]
+        lines += ["| Выбор | Освоено ложных | Спорных или опровергнутых | Остановок после продажи | Изменился успех шага против N |",
+                  "|---|---:|---:|---:|---:|"]
+        for arm in "DMRU":
+            false_used = adverse_used = ended = changed = 0
+            for r in block:
+                o = r["outcomes"][arm]
+                for p, n in zip(o["people"], r["outcomes"]["N"]["people"], strict=True):
+                    changed += p["passed"] != n["passed"]
+                    if p["firm"]:
+                        paper = r["papers"][p["firm"]-1]
+                        false_used += not paper["sound"]
+                        adverse_used += paper["status"] in {"disputed", "refuted"}
+                ended += sum(any(p.get("reply") == "sale" and p["firm"] == int(k)
+                                 for p in o["people"]) for k in o["stops"])
+            lines.append(line([arm, false_used, adverse_used, ended, changed]))
+        lines += ["", "Считаем освоения, не уникальные работы. Ложность определяется скрытым флагом игры "
+                  "после опыта; спорность и опровержение видны до решения. Показатели пересекаются.", ""]
         for arm, free in ["DF", "MP"]:
             delta = differences(block, arm, free)
             paid = [v for row, world in zip(block, delta)
                     for p, v in zip(row["outcomes"][arm]["people"], world) if p["charge"]]
+            typical = f" Медиана {median(paid):+.5f}." if paid else ""
             lines += [f"{arm}−{free} только у покупателей: из {len(paid)} "
                       f"лучше {sum(n>0 for n in paid)}, поровну {paid.count(0)}, "
-                      f"хуже {sum(n<0 for n in paid)}.", ""]
+                      f"хуже {sum(n<0 for n in paid)}.{typical}", ""]
     links = [x["links"] for r in rows for x in r["outcomes"].values()]
     checked = all(n is not None for n in links)
     lines.append(f"№46: {sum(links)} проверенных ссылок на записи в {len(links)} копиях."

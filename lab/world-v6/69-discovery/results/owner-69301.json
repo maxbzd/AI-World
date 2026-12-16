@@ -1,0 +1,196 @@
+[
+  {
+    "adopters": 1,
+    "attendees": 1,
+    "buyers": 0,
+    "id": 8,
+    "kind": "idea",
+    "paid": 0,
+    "skill": null,
+    "sources": [
+      {
+        "date": "2019-01-11 00:00",
+        "fact": "published",
+        "product": null,
+        "seq": "59"
+      },
+      {
+        "date": "2019-01-12 00:00",
+        "fact": "registered",
+        "product": null,
+        "seq": "61"
+      },
+      {
+        "date": "2019-01-13 00:00",
+        "fact": "reviewed",
+        "product": null,
+        "seq": "64"
+      },
+      {
+        "date": "2019-01-13 00:00",
+        "fact": "reviewed",
+        "product": null,
+        "seq": "65"
+      },
+      {
+        "date": "2019-01-14 00:00",
+        "fact": "workshop",
+        "product": null,
+        "seq": "67"
+      },
+      {
+        "date": "2019-01-15 00:00",
+        "fact": "ticket",
+        "product": null,
+        "seq": "72"
+      },
+      {
+        "date": "2019-01-16 00:00",
+        "fact": "adopted",
+        "product": null,
+        "seq": "76"
+      },
+      {
+        "date": "2019-01-17 00:00",
+        "fact": "stopped",
+        "product": null,
+        "seq": "84"
+      }
+    ],
+    "title": "Карта слышимости в подъезде",
+    "track": "research"
+  },
+  {
+    "adopters": 3,
+    "attendees": 3,
+    "buyers": 0,
+    "id": 7,
+    "kind": "idea",
+    "paid": 0,
+    "skill": {
+      "down": 0,
+      "measured": 3,
+      "up": 3
+    },
+    "sources": [
+      {
+        "date": "2019-01-11 00:00",
+        "fact": "published",
+        "product": null,
+        "seq": "58"
+      },
+      {
+        "date": "2019-01-12 00:00",
+        "fact": "registered",
+        "product": null,
+        "seq": "60"
+      },
+      {
+        "date": "2019-01-13 00:00",
+        "fact": "reviewed",
+        "product": null,
+        "seq": "62"
+      },
+      {
+        "date": "2019-01-13 00:00",
+        "fact": "reviewed",
+        "product": null,
+        "seq": "63"
+      },
+      {
+        "date": "2019-01-14 00:00",
+        "fact": "workshop",
+        "product": null,
+        "seq": "66"
+      },
+      {
+        "date": "2019-01-15 00:00",
+        "fact": "ticket",
+        "product": null,
+        "seq": "70"
+      },
+      {
+        "date": "2019-01-15 00:00",
+        "fact": "ticket",
+        "product": null,
+        "seq": "71"
+      },
+      {
+        "date": "2019-01-15 00:00",
+        "fact": "ticket",
+        "product": null,
+        "seq": "73"
+      },
+      {
+        "date": "2019-01-16 00:00",
+        "fact": "adopted",
+        "product": null,
+        "seq": "74"
+      },
+      {
+        "date": "2019-01-16 00:00",
+        "fact": "adopted",
+        "product": null,
+        "seq": "75"
+      },
+      {
+        "date": "2019-01-16 00:00",
+        "fact": "adopted",
+        "product": null,
+        "seq": "77"
+      }
+    ],
+    "title": "Тихие партии в вечерние часы",
+    "track": "research"
+  },
+  {
+    "adopters": 0,
+    "attendees": 0,
+    "buyers": 0,
+    "id": 2,
+    "kind": "firm",
+    "paid": 0,
+    "skill": null,
+    "sources": [
+      {
+        "date": "2019-01-01 00:00",
+        "fact": "opened",
+        "product": null,
+        "seq": "41"
+      },
+      {
+        "date": "2019-01-01 00:00",
+        "fact": "product",
+        "product": 6,
+        "seq": "42"
+      }
+    ],
+    "title": "Мастерская 2",
+    "track": null
+  },
+  {
+    "adopters": 0,
+    "attendees": 0,
+    "buyers": 0,
+    "id": 1,
+    "kind": "firm",
+    "paid": 0,
+    "skill": null,
+    "sources": [
+      {
+        "date": "2019-01-01 00:00",
+        "fact": "opened",
+        "product": null,
+        "seq": "38"
+      },
+      {
+        "date": "2019-01-01 00:00",
+        "fact": "product",
+        "product": 6,
+        "seq": "39"
+      }
+    ],
+    "title": "Мастерская 1",
+    "track": null
+  }
+]
