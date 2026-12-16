@@ -31,7 +31,7 @@ export function formChoices(reply, source, revision, minute) {
     const t = target(row?.target);
     if (!t || t.world_id !== source.world_id || t.owner_id !== source.owner_id ||
         t.site_id !== t.page_id || typeof row.title !== 'string' || !row.title.trim() ||
-        Array.from(row.title).length > 96 || !Object.hasOwn(formLabels,row.kind) ||
+        Array.from(row.title).length > 96 || typeof row.kind !== 'string' || !Object.hasOwn(formLabels,row.kind) ||
         !Number.isSafeInteger(row.unit_minor) || row.unit_minor < 0 ||
         row.unit_minor > 9999999999 || seen.has(t.page_id)) return null;
     seen.add(t.page_id);

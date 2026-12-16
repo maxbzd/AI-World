@@ -1,0 +1,13 @@
+✔ the source must be exact and disclose the current owner (3.627619ms)
+✔ choices agree with the same confirmed source, revision and time (0.474515ms)
+✔ only bounded, distinct typed options from the same owner are shown (0.28229ms)
+✔ an explicit selection sends only exact IDs, not terms (0.214832ms)
+✔ a recorded operation and exact retry acknowledge the same single event (0.240204ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 255.233868

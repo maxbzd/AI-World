@@ -35,7 +35,7 @@ test('only bounded, distinct typed options from the same owner are shown', () =>
     {...option, target:{...selected,world_id:'elsewhere'}},
     {...option, target:{...selected,version:0}},
     {...option, unit_minor:-1},
-    {...option, kind:'external'}, {...option,title:''},
+    {...option, kind:'external'}, {...option, kind:['application']}, {...option,title:''},
   ]) assert.equal(formChoices({...reply,options:[row]},source,38,0),null);
 });
 test('an explicit selection sends only exact IDs, not terms', () => {

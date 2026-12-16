@@ -326,7 +326,9 @@ function editor(id, note='', diaryEntry=false) {
           box.append(el('p','Нет подходящих открытых форм владельца. Заголовок и условия должны совпадать с выпуском.'));
         } else {
           const choose = el('select');
-          const label = el('label','Существующая форма');
+          const caption = 'Существующая форма';
+          const label = el('label',caption);
+          choose.setAttribute('aria-label',caption);
           choose.add(new Option('Выберите форму',''));
           for (const c of choices) {
             const terms = c.unit_minor ? ' · ' + (c.unit_minor/100).toFixed(2) + ' ₴' : '';
