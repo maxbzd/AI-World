@@ -1,0 +1,26 @@
+joint #102 1dcf61eedc342431489bbd8a74a573050c7deeef #105 bf4ae7232d5b95d4fd15c5825f887fa0f31043e6
+running 8 tests
+test no_free_sources_false_links_stale_versions_or_implicit_commands ... ok
+test descendant_of_hidden_record_can_still_be_withdrawn_by_its_author ... ok
+test swapping_one_valid_known_link_for_another_is_detected ... ok
+102 page 26 + 105 document 29 -> 110 article 33; denied draft, site, future, private and view-only. Revoked both.
+test joint_102_105_projection_and_historical_revocation ... ok
+test withdrawal_hides_descendants_and_fails_closed_for_stale_handle ... ok
+test aborted_transaction_receipt_and_tampered_replay ... ok
+test two_retellings_one_root_dispute_correction_and_late_reader ... ok
+test public_post_survives_feed_eviction_but_future_text_is_not_a_source ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.12s
+
+joint #102 1fc1d5cbe47462cc3f61cc713edf89c038fefce5 #105 bf4ae7232d5b95d4fd15c5825f887fa0f31043e6
+running 8 tests
+test no_free_sources_false_links_stale_versions_or_implicit_commands ... ok
+test swapping_one_valid_known_link_for_another_is_detected ... ok
+test two_retellings_one_root_dispute_correction_and_late_reader ... ok
+test descendant_of_hidden_record_can_still_be_withdrawn_by_its_author ... ok
+test withdrawal_hides_descendants_and_fails_closed_for_stale_handle ... ok
+Explicit v1 author grant and revocation verified; no disclosure for v2 co-author.
+test aborted_transaction_receipt_and_tampered_replay ... ok
+102 page 26 + 105 document 30 -> 110 article 34; denied draft, site, future, private and view-only. Revoked both.
+test joint_102_105_projection_and_historical_revocation ... ok
+test public_post_survives_feed_eviction_but_future_text_is_not_a_source ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.06s

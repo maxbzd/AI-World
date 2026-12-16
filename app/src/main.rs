@@ -15,6 +15,7 @@ mod dictation;
 mod settings;
 mod session_import;
 mod update;
+mod wiki;
 mod worlds;
 
 use app::*;

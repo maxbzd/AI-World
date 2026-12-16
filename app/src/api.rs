@@ -95,6 +95,7 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/studio/{id}/create-character", post(crate::studio::create_character))
         .route("/studio/{id}/preview", post(crate::studio::validate_scenario).layer(axum::extract::DefaultBodyLimit::max(40 * 1024 * 1024)))
         .route("/worlds", get(list_worlds).post(create_world))
+        .route("/wiki", post(crate::wiki::route).layer(axum::extract::DefaultBodyLimit::max(32 * 1024)))
         .route("/compare/{left}/{right}", get(compare_worlds))
         .route("/worlds/{id}/experiment", post(experiment))
         .route("/worlds/{id}/open", post(open_world))
@@ -179,6 +180,7 @@ async fn state(State(app): S) -> R {
         "os": std::env::consts::OS,
         "data_dir": app.data.display().to_string(),
         "portable": app.portable,
+        "wiki": crate::wiki::enabled(),
         "preview": crate::PREVIEW,
         "commit": option_env!("AIWORLD_COMMIT"),
         "max_founders": aiworld_core::studio::MAX_FOUNDERS,
