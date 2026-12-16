@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PublicTrail, publicPost } from '../../../viewer/app/core/social-trail.js';
+import { PublicTrail, publicPost, historyWindows } from '../../../viewer/app/core/social-trail.js';
 
 const post = {id:7, seq:9, t:11, author:2, publicSource:true, text:'same'};
 const sample = () => ({
@@ -60,4 +60,18 @@ test('a snapshot or unrelated private action is not an original post',()=>{
   assert.ok(!publicPost(ev,action,4,post));
   assert.ok(!publicPost({...ev,kind:'reflected'},action,3,post));
   assert.ok(!publicPost(ev,{...action,ok:false},3,post));
+});
+
+test('history requests are disjoint and bounded, including partial oldest page and boot cache',()=>{
+  const windows = [...historyWindows(5203,12,new Set())];
+  assert.deepEqual(windows.at(-1), { after:0, limit:203, needed:true });
+  assert.equal(windows.reduce((n,w)=>n+w.limit,0),5203);
+  for (let i=0;i<windows.length-1;i++) assert.equal(windows[i].after,windows[i+1].after+windows[i+1].limit);
+  const cached = new Set(Array.from({length:3000},(_,i)=>5203-i));
+  const missing = () => [...historyWindows(5203,12,cached)].filter(w=>w.needed).reduce((n,w)=>n+w.limit,0);
+  assert.equal(missing(),2203);
+  cached.delete(5000);
+  assert.equal(missing(),3203);
+  assert.equal([...historyWindows(70000,12,new Set())].at(-1).after,10000);
+  assert.deepEqual([...historyWindows(0,12,new Set())],[]);
 });

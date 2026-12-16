@@ -66,3 +66,18 @@ export function publicPost(ev, action, author, effect) {
   return ev.kind === 'action_resolved' && ev.payload?.id === author && ev.subject === author &&
     id(effect.id) && id(author) && action.ok === true && action.primitive?.kind === 'post';
 }
+
+// Keep the original history budget but bound each JSON response. Crucially,
+// page two of a 5,203-row world must not fetch the newest 4,797 rows again.
+export function* historyWindows(head, pages, seen) {
+  const lower = Math.max(0, head - pages * 5000);
+  for (let end = head; end > lower;) {
+    const after = Math.max(lower, end - 1000);
+    let needed = false;
+    for (let seq = after + 1; seq <= end; seq++) {
+      if (!seen.has(seq)) { needed = true; break; }
+    }
+    yield {after, limit:end-after, needed};
+    end = after;
+  }
+}
