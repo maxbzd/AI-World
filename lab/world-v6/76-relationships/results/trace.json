@@ -1,0 +1,674 @@
+{
+  "D.together_after_shared": {
+    "seed": 761002,
+    "journal": "2ef9317efd0e97cc",
+    "events": [
+      {
+        "at": "2019-02-21",
+        "by": 10,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to занятие клуба #1 to see Микола Савчук, but they did not turn up",
+        "place": "занятие клуба #1",
+        "present": false,
+        "seq": 1173,
+        "warm": false
+      },
+      {
+        "at": "2019-04-25",
+        "by": 10,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Микола Савчук at занятие клуба #1: it was awkward",
+        "place": "занятие клуба #1",
+        "present": true,
+        "seq": 2516,
+        "warm": false
+      },
+      {
+        "at": "2019-05-16",
+        "by": 10,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to занятие клуба #1 to see Микола Савчук, but they did not turn up",
+        "place": "занятие клуба #1",
+        "present": false,
+        "seq": 3029,
+        "warm": false
+      },
+      {
+        "at": "2019-06-13",
+        "by": 10,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Микола Савчук at занятие клуба #1: it went well",
+        "place": "занятие клуба #1",
+        "present": true,
+        "seq": 3673,
+        "warm": true
+      },
+      {
+        "at": "2019-06-20",
+        "by": 10,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Микола Савчук at занятие клуба #1: it went well",
+        "place": "занятие клуба #1",
+        "present": true,
+        "seq": 3806,
+        "warm": true
+      },
+      {
+        "at": "2019-06-27",
+        "by": 10,
+        "closeness": [
+          0.15000000596046448,
+          0.21000000834465027
+        ],
+        "contact": {
+          "dates": 2,
+          "first": 163,
+          "last": 170,
+          "pause_until": 0
+        },
+        "gate": "both_ready",
+        "kind": "date",
+        "note": "Микола Савчук said yes: they are together now",
+        "other_interest": "Either",
+        "own_interest": "Either",
+        "recipient_barrier": null,
+        "same_district": false,
+        "sender_barrier": null,
+        "seq": 3934,
+        "status": "accepted"
+      }
+    ],
+    "pair": [
+      10,
+      18
+    ]
+  },
+  "D.declined_after_shared": {
+    "seed": 761003,
+    "journal": "34e745b7477095e8",
+    "events": [
+      {
+        "at": "2019-01-04",
+        "by": 23,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Василь Мельник at разбор маршрута: it went well",
+        "place": "разбор маршрута",
+        "present": true,
+        "seq": 125,
+        "warm": true
+      },
+      {
+        "at": "2019-01-11",
+        "by": 23,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Василь Мельник at разбор маршрута: it went well",
+        "place": "разбор маршрута",
+        "present": true,
+        "seq": 280,
+        "warm": true
+      },
+      {
+        "at": "2019-01-18",
+        "by": 23,
+        "closeness": [
+          0.20000000298023224,
+          0.20000000298023224
+        ],
+        "contact": {
+          "dates": 2,
+          "first": 3,
+          "last": 10,
+          "pause_until": 0
+        },
+        "gate": "recipient_not_ready",
+        "kind": "date",
+        "note": "сейчас лучше остаться друзьями",
+        "other_interest": "Women",
+        "own_interest": "Either",
+        "recipient_barrier": "Time",
+        "same_district": false,
+        "sender_barrier": null,
+        "seq": 420,
+        "status": "declined"
+      },
+      {
+        "at": "2019-02-01",
+        "by": 23,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Василь Мельник at разбор маршрута: it went well",
+        "place": "разбор маршрута",
+        "present": true,
+        "seq": 787,
+        "warm": true
+      },
+      {
+        "at": "2019-03-12",
+        "by": 2,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to разбор маршрута to see Ірина Савчук, but they did not turn up",
+        "place": "разбор маршрута",
+        "present": false,
+        "seq": 1631,
+        "warm": false
+      },
+      {
+        "at": "2019-06-04",
+        "by": 2,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Ірина Савчук at разбор маршрута: it went well",
+        "place": "разбор маршрута",
+        "present": true,
+        "seq": 3501,
+        "warm": true
+      },
+      {
+        "at": "2019-06-14",
+        "by": 23,
+        "closeness": [
+          0.5709092617034912,
+          0.546530544757843
+        ],
+        "contact": {
+          "dates": 4,
+          "first": 3,
+          "last": 154,
+          "pause_until": 47
+        },
+        "gate": "both_ready",
+        "kind": "date",
+        "note": "Василь Мельник politely declined",
+        "other_interest": "Women",
+        "own_interest": "Either",
+        "recipient_barrier": null,
+        "same_district": false,
+        "sender_barrier": null,
+        "seq": 3727,
+        "status": "declined"
+      }
+    ],
+    "pair": [
+      2,
+      23
+    ]
+  },
+  "D.after_refusal": {
+    "seed": 761001,
+    "journal": "be4571de96f672ee",
+    "events": [
+      {
+        "at": "2019-02-01",
+        "by": 8,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Андрій Ковальчук at a cafe: it was awkward",
+        "place": "a cafe",
+        "present": true,
+        "seq": 737,
+        "warm": false
+      },
+      {
+        "at": "2019-02-08",
+        "by": 8,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Андрій Ковальчук at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 894,
+        "warm": true
+      },
+      {
+        "at": "2019-02-08",
+        "by": 8,
+        "kind": "shared",
+        "minutes": 75,
+        "note": "went to занятие клуба #1 to see Андрій Ковальчук, but they did not turn up",
+        "place": "занятие клуба #1",
+        "present": false,
+        "seq": 895,
+        "warm": false
+      },
+      {
+        "at": "2019-02-14",
+        "by": 6,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Артем Лисенко, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 1006,
+        "warm": false
+      },
+      {
+        "at": "2019-02-15",
+        "by": 8,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Андрій Ковальчук, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 1020,
+        "warm": false
+      },
+      {
+        "at": "2019-03-01",
+        "by": 8,
+        "closeness": [
+          0.2815227806568146,
+          0.3032086491584778
+        ],
+        "contact": {
+          "dates": 3,
+          "first": 10,
+          "last": 44,
+          "pause_until": 0
+        },
+        "gate": "recipient_not_ready",
+        "kind": "date",
+        "note": "сейчас лучше остаться друзьями",
+        "other_interest": "Women",
+        "own_interest": "Either",
+        "recipient_barrier": "Preference",
+        "same_district": true,
+        "sender_barrier": null,
+        "seq": 1368,
+        "status": "declined"
+      },
+      {
+        "at": "2019-03-14",
+        "by": 6,
+        "kind": "shared",
+        "minutes": 75,
+        "note": "went to занятие клуба #1 to see Артем Лисенко, but they did not turn up",
+        "place": "занятие клуба #1",
+        "present": false,
+        "seq": 1617,
+        "warm": false
+      },
+      {
+        "at": "2019-04-19",
+        "by": 8,
+        "closeness": [
+          0.5830632448196411,
+          0.5664148926734924
+        ],
+        "contact": {
+          "dates": 5,
+          "first": 10,
+          "last": 102,
+          "pause_until": 89
+        },
+        "gate": "recipient_not_ready",
+        "kind": "date",
+        "note": "сейчас лучше остаться друзьями",
+        "other_interest": "Women",
+        "own_interest": "Either",
+        "recipient_barrier": "Preference",
+        "same_district": true,
+        "sender_barrier": null,
+        "seq": 2375,
+        "status": "declined"
+      },
+      {
+        "at": "2019-05-16",
+        "by": 6,
+        "kind": "shared",
+        "minutes": 75,
+        "note": "went to занятие клуба #1 to see Артем Лисенко, but they did not turn up",
+        "place": "занятие клуба #1",
+        "present": false,
+        "seq": 2973,
+        "warm": false
+      },
+      {
+        "at": "2019-06-06",
+        "by": 6,
+        "kind": "shared",
+        "minutes": 120,
+        "note": "met Артем Лисенко at занятие клуба #1: it went well",
+        "place": "занятие клуба #1",
+        "present": true,
+        "seq": 3446,
+        "warm": true
+      },
+      {
+        "at": "2019-06-13",
+        "by": 6,
+        "kind": "shared",
+        "minutes": 120,
+        "note": "met Артем Лисенко at занятие клуба #1: it went well",
+        "place": "занятие клуба #1",
+        "present": true,
+        "seq": 3569,
+        "warm": true
+      },
+      {
+        "at": "2019-06-27",
+        "by": 6,
+        "kind": "shared",
+        "minutes": 120,
+        "note": "met Артем Лисенко at занятие клуба #1: it was awkward",
+        "place": "занятие клуба #1",
+        "present": true,
+        "seq": 3823,
+        "warm": false
+      }
+    ],
+    "pair": [
+      6,
+      8
+    ]
+  },
+  "D.split": {
+    "seed": 761007,
+    "journal": "9e24e08dbbfb5b22",
+    "events": [
+      {
+        "at": "2019-02-06",
+        "by": 19,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Богдан Мельник, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 816,
+        "warm": false
+      },
+      {
+        "at": "2019-04-16",
+        "by": 5,
+        "closeness": [
+          0.6249887943267822,
+          0.5520874261856079
+        ],
+        "contact": {
+          "dates": 4,
+          "first": 0,
+          "last": 56,
+          "pause_until": 0
+        },
+        "gate": "both_ready",
+        "kind": "date",
+        "note": "Богдан Кравченко said yes: they are together now",
+        "other_interest": "Men",
+        "own_interest": "Men",
+        "recipient_barrier": null,
+        "same_district": true,
+        "sender_barrier": null,
+        "seq": 2274,
+        "status": "accepted"
+      },
+      {
+        "at": "2019-05-15",
+        "by": 19,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Богдан Мельник, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 2949,
+        "warm": false
+      },
+      {
+        "at": "2019-06-18",
+        "kind": "split",
+        "seq": 3630
+      }
+    ],
+    "pair": [
+      5,
+      19
+    ]
+  },
+  "D.friends_after_refusal": {
+    "seed": 761001,
+    "journal": "be4571de96f672ee",
+    "events": [
+      {
+        "at": "2019-02-21",
+        "by": 17,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Артем Лисенко, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 1132,
+        "warm": false
+      },
+      {
+        "at": "2019-03-07",
+        "by": 17,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Артем Лисенко, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 1491,
+        "warm": false
+      },
+      {
+        "at": "2019-04-11",
+        "by": 17,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Артем Лисенко at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 2229,
+        "warm": true
+      },
+      {
+        "at": "2019-05-10",
+        "by": 8,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Галина Савченко at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 2872,
+        "warm": true
+      },
+      {
+        "at": "2019-05-23",
+        "by": 17,
+        "closeness": [
+          0.18000000715255737,
+          0.24000000953674316
+        ],
+        "contact": {
+          "dates": 2,
+          "first": 100,
+          "last": 129,
+          "pause_until": 0
+        },
+        "gate": "both_ready",
+        "kind": "date",
+        "note": "Артем Лисенко politely declined",
+        "other_interest": "Either",
+        "own_interest": "Either",
+        "recipient_barrier": null,
+        "same_district": true,
+        "sender_barrier": null,
+        "seq": 3088,
+        "status": "declined"
+      },
+      {
+        "at": "2019-05-24",
+        "by": 8,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Галина Савченко at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 3107,
+        "warm": true
+      },
+      {
+        "at": "2019-05-30",
+        "by": 17,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Артем Лисенко at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 3200,
+        "warm": true
+      }
+    ],
+    "pair": [
+      8,
+      17
+    ]
+  },
+  "X.asymmetric_friendship": {
+    "seed": 761001,
+    "journal": "3e415e8c8308283d",
+    "events": [
+      {
+        "at": "2019-02-01",
+        "by": 8,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Андрій Ковальчук at a cafe: it was awkward",
+        "place": "a cafe",
+        "present": true,
+        "seq": 740,
+        "warm": false
+      },
+      {
+        "at": "2019-04-12",
+        "by": 8,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Андрій Ковальчук at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 2236,
+        "warm": true
+      },
+      {
+        "at": "2019-04-25",
+        "by": 6,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Артем Лисенко at a cafe: it went well",
+        "place": "a cafe",
+        "present": true,
+        "seq": 2479,
+        "warm": true
+      },
+      {
+        "at": "2019-05-31",
+        "by": 8,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Андрій Ковальчук at a cafe: it was awkward",
+        "place": "a cafe",
+        "present": true,
+        "seq": 3239,
+        "warm": false
+      },
+      {
+        "at": "2019-06-07",
+        "by": 8,
+        "kind": "meet",
+        "minutes": 120,
+        "note": "met Андрій Ковальчук at a cafe: it was awkward",
+        "place": "a cafe",
+        "present": true,
+        "seq": 3487,
+        "warm": false
+      },
+      {
+        "at": "2019-06-13",
+        "by": 6,
+        "kind": "meet",
+        "minutes": 75,
+        "note": "went to a cafe to see Артем Лисенко, but they did not turn up",
+        "place": "a cafe",
+        "present": false,
+        "seq": 3594,
+        "warm": false
+      }
+    ],
+    "pair": [
+      6,
+      8
+    ]
+  },
+  "Z.repeated_activity": {
+    "seed": 761001,
+    "journal": "0fce223ff08c9a45",
+    "events": [
+      {
+        "at": "2019-02-08",
+        "by": 12,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to занятие клуба #1 to see Ewa Michalski, but they did not turn up",
+        "place": "занятие клуба #1",
+        "present": false,
+        "seq": 903,
+        "warm": false
+      },
+      {
+        "at": "2019-03-01",
+        "by": 21,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Zofia Wiśniewski at занятие клуба #1: it went well",
+        "place": "занятие клуба #1",
+        "present": true,
+        "seq": 1397,
+        "warm": true
+      },
+      {
+        "at": "2019-03-08",
+        "by": 21,
+        "kind": "shared",
+        "minutes": 145,
+        "note": "went to занятие клуба #1 to see Zofia Wiśniewski, but they did not turn up",
+        "place": "занятие клуба #1",
+        "present": false,
+        "seq": 1534,
+        "warm": false
+      },
+      {
+        "at": "2019-04-05",
+        "by": 21,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Zofia Wiśniewski at занятие клуба #1: it was awkward",
+        "place": "занятие клуба #1",
+        "present": true,
+        "seq": 2118,
+        "warm": false
+      },
+      {
+        "at": "2019-05-24",
+        "by": 21,
+        "kind": "shared",
+        "minutes": 190,
+        "note": "met Zofia Wiśniewski at занятие клуба #1: it went well",
+        "place": "занятие клуба #1",
+        "present": true,
+        "seq": 3120,
+        "warm": true
+      }
+    ],
+    "pair": [
+      12,
+      21
+    ]
+  }
+}
