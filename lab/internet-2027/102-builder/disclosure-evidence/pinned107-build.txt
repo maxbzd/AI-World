@@ -1,0 +1,7 @@
+Проверенный исходник №102: 1fc1d5cbe47462cc3f61cc713edf89c038fefce5; дерево 9c79ad73fadb9b9840f4253d832dd40abc459833
+№107: 2ae6cbf3183c9da1e40ef99ce1c00a0d7de8e959
+№92: ffd1e4fff2e7849c6f606fe2f1fa59bc06268d8e
+№103: 8bd0fd6892cfd5e0e89f2f130b4e6ce311a170de
+    Finished `dev` profile [unoptimized] target(s) in 1m 21s
+c344f8b62b092a5dc7003825f7a188c38de5dd8422dcd9c924440110a80dc2cb  AIWorld
+33053b7317f2c82b2382f34e5c012dd41df211def386e622a1cdce28e92bfb11  examples/owner107
