@@ -41,6 +41,7 @@ pub struct Corpus {
     pub fault: Fault,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum Fault {
     None,
@@ -48,6 +49,9 @@ pub enum Fault {
     Stale,
     Duplicate,
     Swapped,
+    Personal,
+    Revoked,
+    Disabled,
 }
 
 fn mix(mut n: u64) -> u64 {
@@ -61,7 +65,7 @@ impl Corpus {
         let world = format!("fiction-{seed}");
         let mut docs = BTreeMap::new();
         for n in 1..=count {
-            let salt = mix(n + seed * 73);
+            let salt = mix(mix(seed) ^ n);
             let kind = [
                 Kind::Post,
                 Kind::Document,
@@ -168,6 +172,7 @@ impl Corpus {
 
 impl Source for Corpus {
     fn head(&self) -> Option<Head<'_>> {
+        assert!(self.fault != Fault::Disabled);
         Some(Head {
             world_id: &self.world,
             revision: self.revision.get(),
@@ -187,7 +192,7 @@ impl Source for Corpus {
         }
         Some(self.docs.get(&key)?.meta.clone())
     }
-    fn open(&self, _: Viewer, target: &Target) -> Option<Content<'_>> {
+    fn open(&self, viewer: Viewer, target: &Target) -> Option<Content<'_>> {
         self.reads.set(self.reads.get() + 1);
         let d = self.docs.get(&target.key())?;
         // A permission bug must fail a test, not just hide text at the end.
@@ -198,6 +203,7 @@ impl Source for Corpus {
         let mut target = d.meta.target.clone();
         match self.fault {
             Fault::Interrupted => return None,
+            Fault::Revoked if viewer == Viewer::Observer => return None,
             Fault::Stale => {
                 self.bump();
             }
@@ -207,7 +213,11 @@ impl Source for Corpus {
         Some(Content {
             target,
             title: &d.title,
-            text: &d.body,
+            text: if self.fault == Fault::Personal && viewer != Viewer::Observer {
+                "личный текст"
+            } else {
+                &d.body
+            },
         })
     }
 }

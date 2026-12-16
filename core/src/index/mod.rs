@@ -167,6 +167,13 @@ pub struct Work {
 #[derive(Debug, PartialEq, Eq)]
 pub struct Unavailable;
 
+impl std::fmt::Display for Unavailable {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("public index or current snapshot unavailable")
+    }
+}
+impl std::error::Error for Unavailable {}
+
 #[derive(PartialEq, Eq)]
 struct Row {
     meta: Metadata,
@@ -201,8 +208,9 @@ impl Index {
     }
 
     fn head<'a>(&self, source: &'a dyn Source) -> Result<Head<'a>, Unavailable> {
+        let world = self.world.as_deref().ok_or(Unavailable)?;
         let h = source.head().ok_or(Unavailable)?;
-        if self.world.as_deref() != Some(h.world_id)
+        if world != h.world_id
             || !(1..=128).contains(&h.world_id.len())
             || !h
                 .world_id
@@ -243,12 +251,14 @@ impl Index {
 
     fn reconcile(&mut self, source: &dyn Source) -> Result<Work, Unavailable> {
         let head = self.head(source)?;
-        let mut seen = BTreeSet::new();
+        // Reject ambiguous identity before opening even the first copy.
+        let keys = source.keys();
+        let seen: BTreeSet<_> = keys.iter().copied().collect();
+        if seen.len() != keys.len() {
+            return Err(Unavailable);
+        }
         let mut work = Work::default();
-        for key in source.keys() {
-            if !seen.insert(key) {
-                return Err(Unavailable);
-            }
+        for key in keys {
             let meta = source
                 .find(Viewer::Observer, key)
                 .filter(|m| m.eligible(head, key));
@@ -312,7 +322,15 @@ impl Index {
         {
             return None;
         }
-        let c = source.open(viewer, &meta.target)?;
+        // An owner may be able to open extra fields. Only return the public
+        // rendering, and only when this viewer has that exact same edition.
+        let c = source.open(Viewer::Observer, &meta.target)?;
+        if viewer != Viewer::Observer {
+            let personal = source.open(viewer, &meta.target)?;
+            if personal.target != c.target || personal.title != c.title || personal.text != c.text {
+                return None;
+            }
+        }
         (c.target == meta.target).then(|| Hit {
             target: c.target,
             title: c.title,

@@ -10,7 +10,7 @@ impl Store {
         let Ok(seq) = i64::try_from(revision) else {
             return false;
         };
-        !self.in_tx.get() && self.conn.query_row(
+        !self.in_tx.get() && self.conn.is_autocommit() && self.conn.query_row(
             "SELECT seq=?1 AND (SELECT MAX(seq) FROM events)=?1
               AND (SELECT value FROM meta WHERE key='now')=?2
               AND NOT EXISTS (SELECT 1 FROM meta WHERE key='studio' AND value='pending')

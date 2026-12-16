@@ -225,3 +225,103 @@ fn every_posting_matches_independent_oracle() {
         assert!(expected == idx.terms);
     }
 }
+
+#[test]
+fn guard_personalized_body_is_never_public() {
+    let (mut c, idx, k) = setup();
+    c.fault = Fault::Personal;
+    assert!(idx.resolve(&c, VIEWER, &c.docs[&k].meta.target).is_none());
+    assert_eq!(n(&idx, &c, "клуб"), 0);
+    assert_eq!(
+        idx.page(&c, Viewer::Observer, None, None, 10)
+            .unwrap()
+            .len(),
+        6
+    );
+}
+
+#[test]
+fn guard_public_open_revoked_while_member_can_open() {
+    let (mut c, idx, k) = setup();
+    c.fault = Fault::Revoked;
+    assert!(idx.resolve(&c, VIEWER, &c.docs[&k].meta.target).is_none());
+    assert_eq!(n(&idx, &c, "клуб"), 0);
+}
+
+#[test]
+fn guard_disabled_cannot_even_poll_source() {
+    let (mut c, mut idx, _) = setup();
+    idx.disable();
+    c.fault = Fault::Disabled;
+    assert!(idx.sync(&c).is_err());
+    assert!(idx.page(&c, VIEWER, None, None, 10).is_err());
+}
+
+#[test]
+fn guard_ambiguous_inventory_does_not_open_first_copy() {
+    let mut c = Corpus::new(108001, 6);
+    c.fault = Fault::Duplicate;
+    let mut idx = Index::enabled(&c.world);
+    assert!(idx.sync(&c).is_err());
+    assert_eq!(c.reads.get(), 0);
+}
+
+#[test]
+fn effective_status_visibility_and_language_refresh_without_a_rename() {
+    let (mut c, mut idx, key) = setup();
+    let pin = c.docs[&key].meta.target.clone();
+    for visibility in [
+        Visibility::Followers,
+        Visibility::Group,
+        Visibility::Private,
+    ] {
+        c.docs.get_mut(&key).unwrap().meta.visibility = visibility;
+        c.bump();
+        idx.sync(&c).unwrap();
+        assert!(!idx.rows.contains_key(&key));
+        assert!(idx.resolve(&c, VIEWER, &pin).is_none());
+    }
+    c.docs.get_mut(&key).unwrap().meta.visibility = Visibility::Public;
+    for status in [
+        Status::Draft,
+        Status::Paused,
+        Status::Closed,
+        Status::Deleted,
+    ] {
+        c.docs.get_mut(&key).unwrap().meta.status = status;
+        c.bump();
+        idx.sync(&c).unwrap();
+        assert!(idx.resolve(&c, VIEWER, &pin).is_none());
+    }
+    c.docs.get_mut(&key).unwrap().meta.status = Status::Live;
+    for language in [None, Some("uk".to_owned()), Some("ru".to_owned())] {
+        c.docs.get_mut(&key).unwrap().meta.language = language.clone();
+        c.bump();
+        assert_eq!(idx.sync(&c).unwrap().retokenized, 1);
+        assert_eq!(idx.resolve(&c, VIEWER, &pin).unwrap().language, language);
+    }
+}
+
+#[test]
+fn missing_application_zero_sequence_and_mismatched_key_do_not_open() {
+    let (mut c, mut idx, _) = setup();
+    let k = c
+        .keys()
+        .into_iter()
+        .find(|k| k.kind == Kind::Comment)
+        .unwrap();
+    let mut doc = c.docs.remove(&k).unwrap();
+    doc.meta.target.app_id = None;
+    c.docs.insert(doc.meta.target.key(), doc);
+    c.bump();
+    c.reads.set(0);
+    idx.sync(&c).unwrap();
+    assert_eq!(c.reads.get(), 0);
+    assert_eq!(idx.rows.len(), 5);
+    for d in c.docs.values_mut() {
+        d.meta.source_seq = 0;
+    }
+    idx.sync(&c).unwrap();
+    assert_eq!(c.reads.get(), 0);
+    assert!(idx.rows.is_empty() && idx.terms.is_empty());
+}

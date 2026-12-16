@@ -18,6 +18,10 @@ pub struct Archive<'a> {
 
 impl<'a> Archive<'a> {
     pub fn new(sim: &'a Sim, world_id: &'a str, revision: u64) -> Option<Self> {
+        // Never project a mixed save containing a user-supplied real profile.
+        if sim.world.residents.values().any(|resident| resident.real) {
+            return None;
+        }
         let mut view = Self {
             sim,
             world_id,
@@ -30,6 +34,7 @@ impl<'a> Archive<'a> {
             .index108_sources(&sim.world.posts, head.at_minute)
             .ok()?;
         for p in sim.world.posts.iter().filter(|p| p.at <= sim.world.now) {
+            sim.world.residents.get(&p.author)?;
             let key = Key {
                 kind: Kind::Post,
                 id: p.id.into(),

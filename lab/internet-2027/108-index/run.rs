@@ -74,6 +74,8 @@ fn bench(seed: u64) {
     let mut c = fixture::Corpus::new(seed, 10_000);
     let mut idx = Index::enabled(&c.world);
     let mut ever_public = BTreeSet::new();
+    let mut suspended = BTreeSet::new();
+    let mut before_suspension = BTreeSet::new();
     for (i, stage) in [
         "initial",
         "repeat",
@@ -88,11 +90,18 @@ fn bench(seed: u64) {
         match stage {
             "sparse" => c.edit(seed),
             "minute" => c.now += 1,
-            "community" | "restore" => {
+            "community" => {
                 for (k, d) in &mut c.docs {
-                    if k.kind == Kind::Comment && d.meta.visibility == Visibility::Public {
-                        d.meta.public_context = stage == "restore";
+                    if k.kind == Kind::Comment && d.meta.public_context {
+                        suspended.insert(*k);
+                        d.meta.public_context = false;
                     }
+                }
+                c.bump();
+            }
+            "restore" => {
+                for k in &suspended {
+                    c.docs.get_mut(k).unwrap().meta.public_context = true;
                 }
                 c.bump();
             }
@@ -128,8 +137,15 @@ fn bench(seed: u64) {
             .map(|(_, d)| &d.title)
             .collect::<BTreeSet<_>>()
             .len();
+        if stage == "minute" {
+            before_suspension = current.clone();
+        }
         if stage == "community" {
             assert!(stale > 0 && b.removed > 0);
+            assert!(current.iter().all(|k| k.kind != Kind::Comment));
+        }
+        if stage == "restore" {
+            assert_eq!(current, before_suspension);
         }
         ever_public.extend(current);
         let probes = [
@@ -207,6 +223,13 @@ fn world(seed: u64, out: &Path, stock: &Path) -> Result<()> {
         old.world.seed == seed && old.world.residents.len() == 24,
         "bad baseline"
     );
+    // A copy with a bad clock must not be silently reinitialized.
+    let corrupt = out.join("broken.db");
+    old.fork(&corrupt, None)?;
+    let db = rusqlite::Connection::open(&corrupt)?;
+    ensure!(db.execute("UPDATE meta SET value='broken' WHERE key='now'", [])? == 1);
+    drop(db);
+    ensure!(open(&corrupt).is_err());
     let journal = old.store.load_events()?;
     let expected = old.world.digest();
     let (mut off_us, mut on_us, mut read_us) = (0, 0, 0);
@@ -269,7 +292,17 @@ fn world(seed: u64, out: &Path, stock: &Path) -> Result<()> {
     }
     let world = "index108.copy";
     old.fork(&b, None)?;
-    let stale = open(&b)?;
+    let mut stale = open(&b)?;
+    let previous = rev(&stale)?;
+    stale.store.begin()?;
+    ensure!(Archive::new(&stale, world, previous).is_none());
+    stale.store.rollback()?;
+    let first = *stale.world.residents.keys().next().context("roster")?;
+    // Synthetic marker only; no real person or file is used.
+    stale.world.residents.get_mut(&first).unwrap().real = true;
+    ensure!(Archive::new(&stale, world, previous).is_none());
+    stale.world.residents.get_mut(&first).unwrap().real = false;
+    ensure!(Archive::new(&stale, world, previous).is_some());
     let mut s = open(&b)?;
     let now = s.world.now;
     let before = funds(&s);
@@ -295,6 +328,11 @@ fn world(seed: u64, out: &Path, stock: &Path) -> Result<()> {
                 .map(|&r| (a, r))
         })
         .context("need unacquainted pair")?;
+    // The private control goes to a third party, not the stranger.
+    let witness = *adults
+        .iter()
+        .find(|&&id| id != author && id != reader)
+        .context("third person")?;
     let mut idx = Index::enabled(world);
     idx.sync(&archive(&s, world)?).unwrap();
     let public = "меридиан108";
@@ -306,7 +344,7 @@ fn world(seed: u64, out: &Path, stock: &Path) -> Result<()> {
         "игровой опыт",
         vec![
             Primitive::Message {
-                to: reader,
+                to: witness,
                 text: private.into(),
             },
             Primitive::Post {
@@ -322,7 +360,7 @@ fn world(seed: u64, out: &Path, stock: &Path) -> Result<()> {
             && sent[0]
                 .effects
                 .iter()
-                .any(|(_, d)| matches!(d,Delta::Message{to,text} if *to==reader && text==private))
+                .any(|(_, d)| matches!(d,Delta::Message{to,text} if *to==witness && text==private))
     );
     let source = rev(&s)?;
     ensure!(Archive::new(&stale, world, source - 1).is_none());
@@ -348,7 +386,13 @@ fn world(seed: u64, out: &Path, stock: &Path) -> Result<()> {
         .find(|p| u64::from(p.id) == pin.id)
         .context("source")?
         .author;
-    ensure!(recipient == author && !s.world.residents[&reader].following.contains(&recipient));
+    ensure!(
+        recipient == author
+            && !s.world.residents[&reader].following.contains(&recipient)
+            && !s.world.residents[&reader].relations.contains_key(&author)
+            && !s.world.residents[&reader].threads.contains_key(&author)
+            && query(&idx, &s, world, witness, private)?.is_empty()
+    );
     // Explicit scripted intervention, NOT an automatic effect of looking up a result.
     let follow = s.act_now(
         reader,
@@ -405,9 +449,10 @@ fn world(seed: u64, out: &Path, stock: &Path) -> Result<()> {
         "{}",
         json!({"seed":seed,"stage":"world","legacy_events":journal.len(),"public_posts":natural,
         "off_sim_us":off_us,"on_sim_us":on_us,"archive_index_and_list_us":read_us,"before_digest":format!("{expected:016x}"),
-        "actor":author,"reader":reader,"source_seq":source,"target":pin,"at_minute":now.0,
+        "actor":author,"reader":reader,"dm_recipient":witness,"source_seq":source,"target":pin,"at_minute":now.0,
         "post_minutes":sent[1].minutes,"message_minutes":sent[0].minutes,"follow_minutes":follow[0].minutes,
         "follow_seq":followed,"scheduled_seq":last,"scheduled_minutes":scheduled[0].minutes,"follow_after_restart":true,
+        "corrupt_save_rejected":true,"busy_and_real_refused":true,
         "future_before_after":[0,1],"private_before_after":[0,0],"unchanged_wallets":true,"process_hwm_kib":rss()})
     );
     Ok(())
