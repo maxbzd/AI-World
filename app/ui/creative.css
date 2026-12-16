@@ -1,0 +1,60 @@
+body {height:auto; overflow:auto; color:#e9e9e6; background:#10151a}
+header, .head, footer, nav, .line {display:flex; align-items:center; flex-wrap:wrap; gap:12px}
+header {background:#0c0f12; border-bottom:1px solid var(--line-2); padding:14px 4vw}
+header b {margin-left:auto; font-size:12px; letter-spacing:.15em}
+header a {font-size:13px; color:var(--text); text-decoration:none}
+main {max-width:1170px; margin:auto; padding:35px 4vw 80px}
+.head, footer {justify-content:space-between}
+h1 {font-size:clamp(23px,4vw,42px); letter-spacing:.05em; margin:0; border:0; padding:0}
+h2 {margin:20px 0 12px; color:var(--text); line-height:1.45}
+h3 {font-size:20px; font-weight:550; color:white; line-height:1.25; margin:8px 0 14px}
+p {color:#b4bfc9; margin:6px 0 16px; max-width:75ch}
+.tag {color:var(--accent-hi); letter-spacing:.15em; font:600 11px var(--font-display); text-transform:uppercase}
+#status {min-height:22px; margin:10px 0; color:var(--accent-hi)}
+#work {overflow-wrap:anywhere}
+.line {gap:10px; margin:10px 0}
+nav {border-bottom:1px solid var(--line-2); gap:0; margin:18px 0}
+nav button {min-height:46px; color:#bdc7d1; border:0; border-bottom:2px solid transparent; background:transparent; border-radius:0; padding-inline:18px}
+nav button[aria-pressed=true] {border-bottom-color:var(--accent); color:white; background:var(--bg-3)}
+button, select, input {max-width:100%; min-width:0; min-height:40px; font:inherit}
+button {white-space:normal}
+input:not([type]), input[type=text], select {width:auto; padding:8px; color:white; background:var(--bg-2)}
+input[type=checkbox] {min-height:auto}
+label {display:grid; gap:6px; color:var(--text); max-width:100%; min-width:0}
+form label {margin:12px 0}
+label.check {display:flex; align-items:center; gap:10px}
+label:has(select) {flex:0 1 auto}
+.tiles {display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr))}
+article, .panel136 {border:1px solid #38434c; background:#171e24; padding:20px; min-width:0}
+article .line {margin-bottom:0}
+.panel136 {margin-block:14px}
+.empty136 {padding:24px; border:1px dashed #596576; background:#141b21}
+small, figcaption {display:block; color:#b9c3cd; font-size:13px; line-height:1.6}
+.blocks {display:grid; gap:10px; margin-bottom:14px}
+.blocks.pair, .blocks.lead136 {grid-template-columns:repeat(2,minmax(0,1fr))}
+.blocks.lead136 figure:first-child {grid-column:1/-1}
+figure {margin:0; background:#252f38; padding:10px}
+figure strong {display:block; margin:8px 0 2px; color:#fff}
+figure .art136 {max-width:260px; margin:auto}
+.art136 {display:grid; grid-template-columns:repeat(6,1fr); aspect-ratio:1; width:100%}
+.art136 button {border:1px solid #ffffff26; min-height:0; border-radius:0; padding:0}
+.swatch {width:40px; padding:0; border:2px solid transparent}
+.swatch[aria-pressed=true] {border-color:white; outline:1px solid var(--accent)}
+.art136 button:hover {border-color:white}
+dialog {width:min(430px,94%); border:1px solid #48545f; padding:20px; background:#171e24; color:var(--text); max-height:94vh; overflow:auto}
+dialog input[type=text], dialog select {width:100%}
+dialog h2 {margin:0 0 12px}
+dialog::backdrop {background:#05090dd9}
+dialog .art136 {max-width:285px; margin:12px auto}
+footer {padding-top:15px; margin-top:16px; border-top:1px solid var(--line-2)}
+:focus-visible {outline:3px solid var(--accent-hi)!important; outline-offset:3px; z-index:1}
+@media(max-width:600px){
+  header {gap:8px}
+  main {padding:20px 14px 60px}
+  nav {display:grid; grid-template-columns:1fr 1fr}
+  nav button {padding:8px; font-size:14px}
+  article, .panel136, dialog {padding:13px}
+  .blocks {gap:6px}
+  .swatch {width:35px}
+  #fields .line {gap:6px}
+}
