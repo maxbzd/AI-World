@@ -8,7 +8,7 @@ async function load(file) {
 }
 const {inspectSpeech} = await load('voice-review');
 globalThis.self = {};
-const {byPause} = await load('voice-local-worker');
+const {byPause, unpackVerified} = await load('voice-local-worker');
 
 function picked(text) {
   return inspectSpeech(text).map(x => [x.kind, text.slice(x.start,x.end), x.digits || '']);
@@ -66,4 +66,39 @@ test('frequent pauses cannot multiply ASR without bound', () => {
   const parts = byPause(pcm);
   assert.equal(parts.length, 3);
   assert.equal(parts.reduce((n,p)=>n+p.length,0), pcm.length);
+});
+
+test('compact pack retains immutable verified bytes, not disk handles or the large buffer', async () => {
+  const bytes = new Uint8Array(9 * 7);
+  for (let i=0; i<9; i++) {
+    new DataView(bytes.buffer).setUint32(7*i,3,true);
+    bytes.set([i,50,90],7*i+4);
+  }
+  const source = bytes.buffer.slice(0);
+  const normal = unpackVerified(bytes.buffer, false);
+  const parts = unpackVerified(source, true);
+  if (source.transfer) assert.equal(source.byteLength,0);
+  for (const key of ['js','wasm']) {
+    assert.deepEqual(parts[key],normal[key]);
+    assert.equal(parts[key].buffer.byteLength,3);
+  }
+  for (const [path,value] of parts.files) {
+    const actual = new Uint8Array(await new Response(value).arrayBuffer());
+    assert.deepEqual(actual,normal.files.get(path));
+    assert.equal(value instanceof Blob,path.endsWith('.onnx'));
+  }
+  assert.throws(()=>unpackVerified(new ArrayBuffer(3),true));
+  assert.throws(()=>unpackVerified(new ArrayBuffer(99),true));
+});
+
+test('a broken numeral or a stray single capital is not a reliable word boundary', () => {
+  for (const s of ['сорок, два', 'сорок. Два', 'шістдесят – три', 'двадцать\nчетыре',
+                   'девяносто / пять', 'тридцять: шість']) {
+    assert.deepEqual(suggestions(s), [], s);
+    assert(picked(s).every(([k])=>k === 'ambiguous'), s);
+  }
+  assert.deepEqual(suggestions('Не тридцять шість, ні, сорок шість.'), ['36','46']);
+  assert(picked('Ї 26 років.').some(([k,s])=>k==='ambiguous' && s==='Ї'));
+  assert(picked('Йому сімнадцять.').some(([k,s])=>k==='age' && s==='сімнадцять'));
+  assert(!picked('Ему двести гривен.').some(([k])=>k==='age'));
 });

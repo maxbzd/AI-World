@@ -242,7 +242,7 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
         if (input.value !== original || input.disabled) return edited();
         const combined = original + (original && !/\s$/.test(original) ? ' ' : '') + text;
         if (combined.length > input.maxLength) return discard('Не хватает места для расшифровки. Текст не обрезан. Продиктуйте короче.');
-        discard('Проверьте имена, числа и поправки. Модели текст ещё не отправлен.');
+        discard('Проверьте имена, числа и отрицания. Автору текст не отправлен.');
         input.value = combined;
         input.dispatchEvent(new Event('input', { bubbles: true }));
         review.open();

@@ -39,6 +39,7 @@ const fixes = new Set(['нет','ні','точнее','точніше','верн
 const nameCues = new Set(['зовут','звати','имя','імя','фамилия','прізвище']);
 const pronouns = new Set(['его','ее','його','її','мене','меня','нас']);
 const ages = new Set(['лет','год','года','роки','років','рік','возраст','вік']);
+const ageCues = new Set(['ему','ей','мне','йому','їй','мені']);
 const currency = new Set(['рублей','рубля','рубль','грн','гривень','гривен','гривны','гривні','гривна',
   'гривня','евро','євро','долларов','доларів','доллара','долари','₴','€','$','₽','usd','eur','uah']);
 const notNames = new Set(('я мы ты он она они ви вона він вони його її его ее ему ей йому їй мене меня нас ' +
@@ -64,19 +65,22 @@ export function inspectSpeech(text) {
       const values = [];
       if (first.value !== undefined) {
         values.push(first.value);
-        while (tokens[i+1]?.value !== undefined && /^\s+$/u.test(text.slice(end, tokens[i+1].start))) {
+        while (tokens[i+1]?.value !== undefined && /^[^\S\r\n]+$/u.test(text.slice(end, tokens[i+1].start))) {
           values.push(tokens[++i].value);
           end = tokens[i].end;
         }
       }
       const after = tokens[i+1]?.key;
       const money = currency.has(after) || currency.has(before);
-      const age = ages.has(after) || ages.has(before);
+      const age = ages.has(after) || ages.has(before) || ageCues.has(before);
       kind = money ? 'money' : age ? 'age' : 'number';
       if (!values.length && /\D/u.test(raw)) kind = 'ambiguous';
       if (values.length) {
         const number = cardinal(values);
-        const adjacent = /^\p{N}/u.test(before || '') || /^\p{N}/u.test(after || '') ||
+        // A pause or punctuation can split one spoken number. Never offer
+        // two individual replacements for "сорок, два" (= 42? or 40, 2?).
+        const adjacent = numberWords.has(before) || numberWords.has(after) ||
+          /^\p{N}/u.test(before || '') || /^\p{N}/u.test(after || '') ||
           /^(миллион|мільйон|миллиард|мільярд|целых|цілих|десятых|десятих)/u.test(after || '') ||
           /^\s+с\s+половин|^\s+з\s+половин/iu.test(text.slice(end));
         if (number === null || adjacent) kind = 'ambiguous';
@@ -86,7 +90,7 @@ export function inspectSpeech(text) {
       if (marks.at(-1)?.kind !== 'money' || tokens[i-1]?.end !== marks.at(-1).end) kind = 'money';
     } else if (!notNames.has(key) && !nameCues.has(key) && !ages.has(key) &&
       (nameCues.has(before) || (pronouns.has(before) && nameCues.has(tokens[i-2]?.key)) ||
-        /^\p{Lu}/u.test(raw))) kind = 'name';
+        /^\p{Lu}/u.test(raw))) kind = [...raw].length === 1 ? 'ambiguous' : 'name';
     if (kind) marks.push({kind, start, end, digits});
   }
   return marks;
@@ -140,7 +144,7 @@ export function mountReview(host, input) {
       const group = document.createElement('span');
       group.style.cssText = 'display:flex;flex-wrap:wrap;gap:2px;min-width:0;max-width:100%';
       const value = snapshot.slice(m.start, m.end);
-      const caption = labels[m.kind] + ' · ' + (value.length > 36 ? value.slice(0,33) + '…' : value);
+      const caption = labels[m.kind] + ' · ' + (value.length > 36 ? [...value].slice(0,33).join('') + '…' : value);
       button(group, caption, () => {
         input.focus();
         input.setSelectionRange(m.start,m.end);

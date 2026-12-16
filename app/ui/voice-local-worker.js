@@ -16,6 +16,14 @@ async function unpack(file) {
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   const hex = Array.from(hash, n => n.toString(16).padStart(2, '0')).join('');
   if (hex !== packs.get(file.size)) throw Error();
+  return unpackVerified(bytes, file.size === 274330841);
+}
+
+// Keep all assets from the one authenticated read. With Small, a single tiny
+// view (even the WASM runtime option) used to keep the 274 MB backing store
+// alive throughout both ONNX sessions. Hand tensors to Response as immutable
+// Blobs and detach the original, never re-open a possibly changed disk file.
+export function unpackVerified(bytes, compact) {
   let offset = 0;
   const take = () => {
     const length = new DataView(bytes, offset, 4).getUint32(0, true);
@@ -24,8 +32,15 @@ async function unpack(file) {
     offset += length;
     return part;
   };
-  const js = take(), wasm = take();
-  const files = new Map(names.map(name => ['/voice/whisper/' + name, take()]));
+  const retain = view => compact ? view.slice() : view;
+  const js = retain(take()), wasm = retain(take());
+  const files = new Map(names.map(name => {
+    const view = take();
+    const stored = compact && name.startsWith('onnx/') ? new Blob([view]) : retain(view);
+    return ['/voice/whisper/' + name, stored];
+  }));
+  if (offset !== bytes.byteLength) throw Error();
+  if (compact && bytes.transfer) bytes.transfer(0);
   return {js, wasm, files};
 }
 
@@ -34,7 +49,7 @@ async function load({js, wasm, files}) {
   self.fetch = async name => {
     const file = files.get(String(name));
     if (!file) return new Response(null, {status: 404});
-    return new Response(file, {headers: {'Content-Length': String(file.length)}});
+    return new Response(file, {headers: {'Content-Length': String(file.size ?? file.byteLength)}});
   };
   const script = URL.createObjectURL(new Blob([js], {type:'text/javascript'}));
   try {
