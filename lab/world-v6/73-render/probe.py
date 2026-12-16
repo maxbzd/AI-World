@@ -77,13 +77,15 @@ def trace(base, out):
         page.set_default_timeout(120000)
         page.add_init_script('(' + TRACE + ')()')
         errors = []
+        warnings = []
         stage = 'embedded'
         page.on('pageerror', lambda e: errors.append([stage, 'exception', str(e)]))
         page.on('console', lambda m: errors.append([stage, m.type, m.text]) if m.type == 'error' else None)
+        page.on('console', lambda m: warnings.append([stage, m.text]) if m.type == 'warning' else None)
         page.goto(base + '/#/world')
         frame = page.wait_for_selector('#wd-frame').content_frame()
         ready(frame)
-        info = dict(browser=browser.version, gpu=frame.evaluate(GPU), errors=errors, programs=[], steps=[])
+        info = dict(browser=browser.version, gpu=frame.evaluate(GPU), errors=errors, warnings=warnings, programs=[], steps=[])
 
         def checkpoint(target):
             state = ready(target)
@@ -91,7 +93,9 @@ def trace(base, out):
             for i, program in enumerate(programs):
                 for shader in program['shaders']:
                     path = out / f"{stage}-{i}-{shader['type']}.glsl"
-                    path.write_text(shader.pop('source'), encoding='utf-8')
+                    source = shader.pop('source')
+                    if source is not None:
+                        path.write_text(source, encoding='utf-8')
                 info['programs'].append(dict(stage=stage, **program))
             info['steps'].append([stage, state['triangles'], len(errors)])
             print(stage, state['triangles'], programs, 'console errors:', len(errors), flush=True)
@@ -117,6 +121,7 @@ def trace(base, out):
         page.goto(base + '/kyiv.html')
         page.set_viewport_size({'width': 390, 'height': 740})
         checkpoint(page)
+        info['standalone_gpu'] = page.evaluate(GPU)
         stage = 'street-address'
         page.fill('#search', 'Хрещатик 10')
         page.locator('#results button').first.click()

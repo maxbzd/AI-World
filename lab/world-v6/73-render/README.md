@@ -1,0 +1,97 @@
+# №73 · Карта, камера и восстановление контекста
+
+[План до изменения кода](protocol.md) · [Результаты и ограничения](results.md)
+
+## Что проверить вручную
+
+1. В **тестовом** мире на несколько дней остановите автопрогон. Откройте
+   «3D-город → Камера → День жителя». Выберите человека и дату, затем «Дом»
+   и событие. Точка — район, а не подтверждение визита в конкретное здание.
+2. При показе дня покрутите колесо: показ должен встать на паузу. Закройте
+   дневник, чередуйте «Улица», «Квартал» и «С высоты», войдите в интерьер
+   и вернитесь на улицу. Сравните тот же ракурс до и после.
+3. Проверьте «Весь город» и «Панорама», затем Майдан с дождём и снегом.
+   Включите системное уменьшение движения и снова пройдите день. На месте
+   должна быть склейка без дуги. При настоящей потере контекста есть
+   сообщение и кнопка **Перезагрузить карту**: это ручной запасной путь,
+   который перезапускает только карту, а не симуляцию.
+4. При отключённом WebGL 2 ожидается **2D**: реальная обзорная текстура
+   именно выбранного города, перетаскивание, приближение и сброс. В игре
+   открывайте «День жителя» прямо из нижнего меню. Без 3D нет погоды,
+   транспорта, вращения и интерьеров. Отдельный HTML без мира не читает
+   дневник. Это не замена 3D при наличии WebGL 2.
+
+## Повторение
+
+Из чистой копии ветки №73. Node 24, Python 3.12, Playwright для Python
+с Chromium, Pillow, Rust/Cargo. Прогоны использовали **одну** сборку
+настольного приложения для обеих контрольных версий и изменений интерфейса:
+app, server, core, Cargo.lock и модель города совпадают. Сервер запускается
+на loopback, использует отдельный временный каталог, MockMind и отключённую
+проверку обновлений. В настоящие миры заходить не нужно.
+
+~~~sh
+set -eu
+export PYTHONDONTWRITEBYTECODE=1
+# Если Chromium установлен вне Playwright, укажите реальный путь к бинарнику:
+# export CHROMIUM=/path/to/chromium-headless-shell
+LAB=lab/world-v6/73-render
+PRE=lab/world-v5/59-city
+OLD=86012594a125a26329bc48994f3e4eafa3d65279
+PIN=03ad7374a9e96aee5c1fedd96c0c4b43c7543d9e
+OUT=$(mktemp -d)
+git worktree add --detach "$OUT/old" "$OLD"
+git worktree add --detach "$OUT/city" "$PIN"
+git diff --exit-code "$OLD" "$PIN" -- app core server Cargo.lock viewer/data
+git diff --check "$PIN"...HEAD
+CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo build --locked -j2 -p aiworld-app
+EXE=$PWD/target/debug/AIWorld
+node --test "$PRE"/*.test.mjs
+node scripts/atlas/interiors.mjs
+node scripts/atlas/addresses.mjs
+python3 "$LAB/programs.py" "$OUT/city" "$OUT/programs-59.json"
+python3 "$LAB/programs.py" . "$OUT/programs.json"
+# Прямой отрицательный контроль намеренно НЕ проходит: Three + сырой GLSL ES 3 на WebGL 1.
+# Проверьте, что это именно ошибки компиляции/линковки, не ошибка запуска браузера.
+python3 "$LAB/programs.py" "$OUT/city" "$OUT/legacy-programs.json" --webgl1 || echo "inspect legacy-programs.json"
+python3 "$LAB/fallback.py" "$OUT/flat"
+python3 "$LAB/fallback.py" "$OUT/flat-webgl1" --webgl1
+python3 "$LAB/fallback.py" "$OUT/flat-app" --webgl1 --exe "$EXE"
+# Прошлые ошибки оставляем видимыми, в том числе код возврата и stdout исходного скрипта.
+for dir in old city; do
+  python3 "$LAB/probe.py" "$EXE" "$OUT/$dir" "$OUT/stock-$dir" --mode smoke || echo "inspect stock-$dir/stock.json"
+done
+python3 "$LAB/probe.py" "$EXE" . "$OUT/stock" --mode smoke
+python3 "$LAB/measure.py" "$EXE" "$OUT/before" --root "$OUT/city"
+python3 "$LAB/measure.py" "$EXE" "$OUT/after" --before "$OUT/before"
+# Контроль потери неподвижного кадра: те же проверки для старой и новой копии.
+python3 "$LAB/loss_control.py" "$EXE" "$OUT/city" "$OUT/loss-old" || echo "inspect loss-old/loss.json"
+python3 "$LAB/loss_control.py" "$EXE" . "$OUT/loss-new"
+python3 "$LAB/recovery.py" "$EXE" "$OUT/recovery"
+python3 "$LAB/recovery.py" "$EXE" "$OUT/fresh" --fresh
+git worktree remove "$OUT/old"
+git worktree remove "$OUT/city"
+echo "$OUT"
+~~~
+
+Для полного текста GL и исходников неудачной программы при необходимости
+отдельно выполните **до удаления worktree**:
+~~~sh
+python3 "$LAB/probe.py" "$EXE" "$OUT/city" "$OUT/trace" --mode trace
+~~~
+
+Режим smoke запускает неизменённый scripts/smoke_kyiv.py в отдельном процессе.
+Режим trace — другой прогон: фиксирует стадию и наблюдает только запросы
+LINK_STATUS, не меняет результат WebGL. Выгружает полный текст сообщений и
+исходники не связавшихся программ отдельно. programs.py использует реальные
+шейдеры и минимальные объекты Three на 1×1 **без отрисовки города**; этот
+контроль не подменяет ни одного штатного теста. У сценариев нет прав на
+изменение истории; журнал и его чтение остаются из №59.
+
+**Откат проверки**: закройте тестовое приложение. В чистом рабочем каталоге
+переключитесь обратно на закреплённую версию (команда ниже), затем заново
+откройте карту. Схема сохранений не менялась.
+
+~~~sh
+git switch --detach 03ad7374a9e96aee5c1fedd96c0c4b43c7543d9e
+~~~

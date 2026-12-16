@@ -40,9 +40,20 @@ def check(base, out, embedded, legacy=False):
               return new Set(pixels).size > 20;
             }""")
             assert not frame.locator('body.no-gl, .place-failure').count()
-            frame.click('#in')
+            # Keyboard activation must also dismiss the capability notice.
+            assert frame.evaluate("getComputedStyle(document.querySelector('#status'),'::before').display === 'none'")
+            frame.press('#in', 'Enter')
+            assert frame.locator('#status').is_hidden()
             assert frame.evaluate('window.__aiw.r') < state['r']
+            box = frame.locator('#city').bounding_box()
+            cx, cy = box['x'] + box['width']/2, box['y'] + box['height']/2
+            page.mouse.move(cx, cy)
+            page.mouse.down()
+            page.mouse.move(cx + 30, cy + 24)
+            page.mouse.up()
+            assert frame.evaluate('window.__aiw.x < 0 && window.__aiw.z < 0')
             frame.click('#sights')
+            assert frame.evaluate('window.__aiw.x === 0 && window.__aiw.z === 0')
             assert frame.evaluate('window.__aiw.r') == state['r']
             results['cities'][city] = state
             if embedded and city == 'kyiv':
@@ -60,6 +71,22 @@ def check(base, out, embedded, legacy=False):
                 assert not frame.locator('#follow').count()
             if not embedded:
                 page.screenshot(path=out / f'flat-{city}.jpg', quality=80)
+            page.context.close()
+        if not embedded:
+            # Simulate the 1×1 overview of the small offline block export, not a broken GL driver.
+            page = browser.new_page()
+            page.add_init_script("""window.kyivOverview =
+              "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" """)
+            rejection = []
+            page.on('console', lambda m: rejection.append(m.text) if m.type == 'error' else None)
+            page.on('pageerror', lambda e: results['errors'].append(str(e)))
+            page.goto(base + '/kyiv.html')
+            page.wait_for_function('window.__aiw?.errors.length || window.__aiw?.ready')
+            state = page.evaluate('window.__aiw')
+            assert not state['ready'] and len(state['errors']) == 1
+            assert 'нет обзорной схемы' in page.locator('#status').inner_text()
+            assert len(rejection) == 1 and 'нет обзорной схемы' in rejection[0], rejection
+            results['expected_missing_map_error'] = state['errors']
             page.context.close()
         print(results, flush=True)
         assert not results['errors'], results

@@ -14,6 +14,9 @@ export async function flatMap(canvas, city, api) {
   ]);
   const name = directory.cities.find((c) => c.id === city)?.name;
   if (!name) throw new Error('Город не найден в каталоге.');
+  // The small offline block demo deliberately embeds only a transparent 1×1 placeholder.
+  if (image.naturalWidth < 2 || image.naturalHeight < 2)
+    throw new Error('В этой копии нет обзорной схемы. Нужен WebGL 2 или полная карта.');
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Браузер не поддерживает даже плоскую карту.');
   const half = idx.half;
@@ -32,6 +35,7 @@ export async function flatMap(canvas, city, api) {
     draw();
   }
   function fly(cx, cz, r) {
+    status.hidden = true;
     x = clamp(cx, -half, half);
     z = clamp(cz, -half, half);
     radius = clamp(r, 500, half);
@@ -76,6 +80,7 @@ export async function flatMap(canvas, city, api) {
   camera.hidden = !host?.cityWorld || !!Number(document.body.dataset.block);
   camera.textContent = 'День жителя';
   camera.onclick = async () => {
+    status.hidden = true;
     try {
       const { openDay } = await import('./follow-day.js');
       openDay({ host, idx, city, fly, api, turn() {} });
