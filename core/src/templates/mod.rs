@@ -14,7 +14,10 @@ use serde::{Deserialize, Serialize};
 pub enum Mode {
     #[default]
     Off,
+    /// Full-length prose only; a supported language must reach 0.5.
     Local,
+    /// Offer short, pretranslated exercise cards when prose is unavailable.
+    WithCards,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -56,6 +59,8 @@ impl Goal {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Proposal {
     pub language: &'static str,
+    /// Shown privately in the workshop, never an evaluation of fluency on the site.
+    pub cards: bool,
     pub goals: Vec<Goal>,
     /// The entire wire payload; do not send private reasoning to the editor.
     pub payload: Create,
@@ -236,7 +241,26 @@ pub fn propose(
     {
         return Err(Decline::InvalidCombination);
     }
-    let lang = language(r)?;
+    let (lang, cards) = match language(r) {
+        Ok(i) => (i, false),
+        Err(Decline::NoLanguage) if mode == Mode::WithCards => {
+            // R6 attenuates even an English-first starter's English by age.
+            // Never infer another language from name, city, age or citizenship.
+            // This path supplies short stock labels, not the full text.
+            let i = CODES
+                .iter()
+                .enumerate()
+                .filter_map(|(i, k)| {
+                    let &v = r.languages.get(*k)?;
+                    (v > 0.0 && v < 0.5).then_some((i, v))
+                })
+                .max_by(|a, b| a.1.total_cmp(&b.1))
+                .ok_or(Decline::NoLanguage)?
+                .0;
+            (i, true)
+        }
+        Err(e) => return Err(e),
+    };
     let Topic(name, q, a, trade) = topic(r);
     // Energy and skill bound how many sections and illustrations the resident
     // proposes. They are neither disclosed nor spent at preview time.
@@ -247,7 +271,11 @@ pub fn propose(
         composition.to_vec()
     };
     let order = lenses(r);
-    let prompts = [ONE, NEW, QUIET, TWO, SMALL, SOUND];
+    let (prompts, question, action, pick) = if cards {
+        ([TRIM, FIRST, SHAPE, REORDER, CUT, VOICE], CARDS, DRAW, PICK)
+    } else {
+        ([ONE, NEW, QUIET, TWO, SMALL, SOUND], q, a, CHOOSE)
+    };
     let subtitles = [ANGLE1, ANGLE2, ANGLE3, ANGLE4, ANGLE5, ANGLE6];
     let lead = goals[0];
     let title = format!(
@@ -256,12 +284,12 @@ pub fn propose(
         name[lang],
         subtitles[order[0]][lang]
     );
-    let mut lines = std::iter::once(a[lang]).chain(order.iter().map(|&n| prompts[n][lang]));
+    let mut lines = std::iter::once(action[lang]).chain(order.iter().map(|&n| prompts[n][lang]));
     // Each goal consumes one or two different lines; the four together
     // consume six at most. A proposal stays useful even without illustrations.
     let mut next = || lines.next().expect("six lines from seven");
     let mut blocks = vec![Block::Text {
-        text: q[lang].into(),
+        text: question[lang].into(),
     }];
     let document = |title: Words, text: &str| Block::Document {
         title: title[lang].into(),
@@ -270,7 +298,11 @@ pub fn propose(
     for &goal in &goals {
         match goal {
             Goal::Diary => blocks.push(Block::Text {
-                text: format!("{} {}", NOTE[lang], next()),
+                text: if cards {
+                    format!("{} · {}", DIARY[lang], next())
+                } else {
+                    format!("{} {}", NOTE[lang], next())
+                },
             }),
             Goal::Guide => {
                 blocks.push(document(CHECK, next()));
@@ -282,7 +314,7 @@ pub fn propose(
             }),
             Goal::Club => {
                 blocks.push(Block::Text {
-                    text: CHOOSE[lang].into(),
+                    text: pick[lang].into(),
                 });
                 blocks.push(document(MAKER, next()));
                 blocks.push(document(READER, next()));
@@ -309,6 +341,7 @@ pub fn propose(
     let content = Content { title, blocks };
     Ok(Proposal {
         language: CODES[lang],
+        cards,
         goals,
         payload: Create {
             route: lead.route(),

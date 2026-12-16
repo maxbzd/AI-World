@@ -41,6 +41,7 @@ def run(file):
         plans = [r[key] for r in rows]
         result[key] = dict(first40=report(plans[:40],list(combinations(range(40),2))),
                            peers=report(plans[40:],[(i,i+1) for i in range(0,20,2)]))
+    result["cards"] = sum(bool(p.get("cards")) for p in plans)
     result["language"] = Counter(p["language"] for p in plans)
     result["primary"] = Counter(p["goals"][0] for p in plans)
     result["mixed"] = sum(len(p["goals"]) > 1 for p in plans)

@@ -108,7 +108,8 @@ async function show(goals) {
     render(result.proposal);
     ready=result;
     actions.replaceChildren();
-    const note=goals.length?'Ваш набор. ':'Выбор жителя. ';
+    const note=(goals.length?'Ваш набор. ':'Выбор жителя. ')+
+      (result.proposal.cards?'Готовые короткие подписи вместо полного текста. ':'');
     if (!writable) return message(note+'Только просмотр: редактор выключен или не установлен.');
     message(note+'Пока ничего не записано.');
     action('Сохранить в игре',()=>dialog.showModal());

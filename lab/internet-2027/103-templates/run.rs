@@ -32,13 +32,16 @@ fn main() -> Result<()> {
         let start = Instant::now();
         let plans: Vec<_> = ids
             .iter()
-            .map(|&id| propose(&s.world, id, Mode::Local, &[]).unwrap())
-            .collect();
+            .map(|&id| {
+                propose(&s.world, id, Mode::WithCards, &[])
+                    .map_err(|why| anyhow::anyhow!("resident {id} declined: {why:?}"))
+            })
+            .collect::<Result<_>>()?;
         let elapsed = start.elapsed().as_nanos();
         let mut rows = vec![];
         for (&id, plan) in ids.iter().zip(&plans) {
             let w = &mut s.world;
-            ensure!(propose(w, id, Mode::Local, &[]).unwrap() == *plan);
+            ensure!(propose(w, id, Mode::WithCards, &[]).unwrap() == *plan);
             let backup = w.residents[&id].clone();
             // Controls in memory only. Same language for all three policies.
             let r = w.residents.get_mut(&id).unwrap();
@@ -51,11 +54,11 @@ fn main() -> Result<()> {
                 agreeableness: 0.5,
                 neuroticism: 0.5,
             };
-            let b = propose(w, id, Mode::Local, &[]).unwrap();
+            let b = propose(w, id, Mode::WithCards, &[]).unwrap();
             let r = w.residents.get_mut(&id).unwrap();
             r.profession = None;
             r.occupation = None;
-            let a = propose(w, id, Mode::Local, &[]).unwrap();
+            let a = propose(w, id, Mode::WithCards, &[]).unwrap();
             ensure!(a.language == plan.language && b.language == plan.language);
             rows.push(json!({"id":id,"profession":backup.profession,"A":a,"B":b,"C":plan}));
             w.residents.insert(id, backup);
@@ -69,7 +72,7 @@ fn main() -> Result<()> {
         drop(s);
         let mut s = Sim::open_saved(&candidate, worlds::pack()?, worlds::mind())?;
         for (&id, plan) in ids.iter().zip(&plans) {
-            ensure!(propose(&s.world, id, Mode::Local, &[]).unwrap() == *plan);
+            ensure!(propose(&s.world, id, Mode::WithCards, &[]).unwrap() == *plan);
         }
         let start = Instant::now();
         s.run_until(SimTime(s.world.now.0 + 7 * 1440))?;

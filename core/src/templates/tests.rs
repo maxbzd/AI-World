@@ -194,3 +194,45 @@ fn no_fake_distinction_from_an_id_or_seed() {
         first
     );
 }
+
+#[test]
+fn real_weak_language_cases_get_short_cards_not_fluency() {
+    let (mut w, id) = world();
+    for level in [0.46143848, 0.47650662] {
+        w.residents.get_mut(&id).unwrap().languages =
+            [("en".into(), level), ("es".into(), 0.12)].into();
+        assert_eq!(propose(&w, id, Mode::Local, &[]), Err(Decline::NoLanguage));
+        let p = propose(
+            &w,
+            id,
+            Mode::WithCards,
+            &[Goal::Guide, Goal::Diary, Goal::Club, Goal::Portfolio],
+        )
+        .unwrap();
+        assert!(p.cards);
+        assert_eq!(p.language, "en");
+        assert!(p.payload.content.blocks.iter().all(|b| match b {
+            Block::Text { text } | Block::Document { text, .. } => text.chars().count() < 35,
+            Block::Portfolio { description, .. } => description.chars().count() < 35,
+            _ => true,
+        }));
+    }
+    for (code, level) in [
+        ("en", 0.0),
+        ("pl", -0.3),
+        ("ja", f32::NAN),
+        ("pt", 1.2),
+        ("fr", 0.93),
+    ] {
+        w.residents.get_mut(&id).unwrap().languages = [(code.into(), level)].into();
+        assert_eq!(
+            propose(&w, id, Mode::WithCards, &[]),
+            Err(Decline::NoLanguage)
+        );
+    }
+    w.residents.get_mut(&id).unwrap().languages = [("en".into(), 0.8)].into();
+    assert_eq!(
+        propose(&w, id, Mode::Local, &[]),
+        propose(&w, id, Mode::WithCards, &[])
+    );
+}

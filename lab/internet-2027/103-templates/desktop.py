@@ -61,10 +61,19 @@ def run(browser,opts,width,seed):
             state=call(p,base,"/api/world")
             assert state.get("templates")
             actor=next(r["id"] for r in state["residents"] if r["age"]>=18)
+            if opts.cards and width==390:
+                assert seed==103101
+                actor=12
+                for who in (12,26):
+                    r=p.request.post(base+"/api/templates",data={"world_id":world,"goals":[]},
+                        headers={"X-AIWorld":"1","X-Builder-Actor":str(who)})
+                    assert r.ok and r.json()["proposal"]["cards"]
             start=revision()
             p.goto(base+f"/#/people?r={actor}")
             p.get_by_role("link",name="Замысел сайта").press("Enter")
             p.locator("article").wait_for()
+            if opts.cards and width==390:
+                p.get_by_text("Готовые короткие подписи",exact=False).wait_for()
             auto=p.locator("article h2").inner_text()
             if width==1440:
                 shot("resident")
@@ -168,6 +177,7 @@ if __name__=="__main__":
     ap.add_argument("binary",type=Path)
     ap.add_argument("--seed",type=int,default=103001)
     ap.add_argument("--joint",action="store_true")
+    ap.add_argument("--cards",action="store_true")
     ap.add_argument("--shots",type=Path)
     opts=ap.parse_args()
     if not __debug__:raise SystemExit("checks require Python assertions")

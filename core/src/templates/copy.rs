@@ -488,3 +488,84 @@ pub(super) const MUSIC_A: Words = [
     "Einen Rhythmus zweimal klopfen, beim zweiten Mal vor dem letzten Schlag pausieren.",
     "短いリズムを二度たたき、二度目は最後の一拍の前で間を取る。",
 ];
+pub(super) const CARDS: Words = [
+    "Картки для вправи",
+    "Карточки для упражнения",
+    "Practice cards",
+    "Karty ćwiczeń",
+    "Cartões de exercício",
+    "Übungskarten",
+    "練習カード",
+];
+pub(super) const PICK: Words = [
+    "Оберіть роль",
+    "Выберите роль",
+    "Pick a role",
+    "Wybierz rolę",
+    "Escolha um papel",
+    "Rolle wählen",
+    "役割を選ぶ",
+];
+pub(super) const DRAW: Words = [
+    "Зробіть ескіз",
+    "Сделайте набросок",
+    "Make a sketch",
+    "Zrób szkic",
+    "Faça um esboço",
+    "Skizzieren",
+    "スケッチする",
+];
+pub(super) const TRIM: Words = [
+    "Приберіть деталь",
+    "Уберите деталь",
+    "Drop one detail",
+    "Usuń szczegół",
+    "Retire um detalhe",
+    "Ein Detail entfernen",
+    "一つ省く",
+];
+pub(super) const FIRST: Words = [
+    "Позначте початок",
+    "Отметьте начало",
+    "Mark the start",
+    "Zaznacz początek",
+    "Marque o início",
+    "Anfang markieren",
+    "始点に印を付ける",
+];
+pub(super) const SHAPE: Words = [
+    "Додайте символ",
+    "Добавьте символ",
+    "Add an icon",
+    "Dodaj symbol",
+    "Adicione um símbolo",
+    "Symbol ergänzen",
+    "記号を足す",
+];
+pub(super) const REORDER: Words = [
+    "Змініть порядок",
+    "Измените порядок",
+    "Swap the order",
+    "Zmień kolejność",
+    "Mude a ordem",
+    "Reihenfolge ändern",
+    "順番を変える",
+];
+pub(super) const CUT: Words = [
+    "Скоротіть удвічі",
+    "Сократите вдвое",
+    "Cut it in half",
+    "Skróć o połowę",
+    "Reduza a metade",
+    "Halbieren",
+    "半分にする",
+];
+pub(super) const VOICE: Words = [
+    "Назвіть уголос",
+    "Назовите вслух",
+    "Name it aloud",
+    "Nazwij na głos",
+    "Diga em voz alta",
+    "Laut benennen",
+    "声に出して言う",
+];

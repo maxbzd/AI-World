@@ -42,7 +42,7 @@ pub(super) async fn preview(
         if sim.store.meta_get("studio").map_err(|_|(StatusCode::CONFLICT,"Нет доступа к профилю".into()))?.as_deref()==Some("pending"){
             return Err((StatusCode::CONFLICT,"Сначала завершите создание мира".into()));
         }
-        let proposal=templates::propose(&sim.world,actor,Mode::Local,&v.goals)
+        let proposal=templates::propose(&sim.world,actor,Mode::WithCards,&v.goals)
             .map_err(|e| match e {
                 Decline::InvalidCombination=>(StatusCode::BAD_REQUEST,"Выберите разные разделы".into()),
                 Decline::NoLanguage=>(StatusCode::UNPROCESSABLE_ENTITY,"Нет поддерживаемого языка".into()),

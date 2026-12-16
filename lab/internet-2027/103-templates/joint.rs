@@ -56,7 +56,8 @@ fn perform(s: &mut Sim, r: Request) -> Result<Outcome> {
     Ok(out)
 }
 fn content(s: &Sim, actor: u32, goals: &[Goal]) -> Result<(Action, Content)> {
-    let plan = propose(&s.world, actor, Mode::Local, goals).unwrap();
+    let plan = propose(&s.world, actor, Mode::WithCards, goals)
+        .map_err(|why| anyhow::anyhow!("resident {actor} declined: {why:?}"))?;
     let c: Content = serde_json::from_value(json!(&plan.payload.content))?;
     ensure!(c.valid(actor));
     let action = serde_json::from_value(json!({"kind":"create","payload":plan.payload}))?;
