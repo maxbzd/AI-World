@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub(crate) communities: crate::communities::State,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -993,7 +994,18 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
+        if let Event::Community { record } = ev
+            && record.check(self, t, (self.communities.revision + 1) as i64).is_err() {
+            return;
+        }
+        self.communities.revision += 1;
+        if let Event::ActionResolved { id, actions, .. } = ev {
+            let until = actions.iter().fold(t.0, |at,a| at.saturating_add(a.minutes.max(0)));
+            let end = self.communities.committed.entry(*id).or_default();
+            end.0 = end.0.max(until);
+        }
         match ev {
+            Event::Community { record } => self.communities.apply(t, record, &mut self.paths, &self.residents),
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;

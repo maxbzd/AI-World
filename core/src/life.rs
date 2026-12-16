@@ -223,6 +223,8 @@ pub struct Path {
     pub habits: BTreeMap<String, f32>,
     pub history: Vec<Entry>,
     pub years: BTreeMap<i32, [f32; 4]>,
+    #[serde(skip)]
+    pub(crate) community_holds: BTreeMap<u64, crate::communities::Slot>,
     pub booking: Option<Booking>,
     pub pending: Option<Choice>,
     pub last_player: Option<Entry>,
@@ -806,7 +808,7 @@ pub fn resolve(w: &World, r: &Resident, t: SimTime, cash: i64, c: &Choice, a: &m
         .copied()
         .unwrap_or_default();
     let social = r.traits.extraversion;
-    if path
+    if w.community_busy(r.id,t,minutes) || path
         .and_then(|p| p.booking.as_ref())
         .is_some_and(|b| b.when >= t && b.when < t.plus_minutes(minutes))
     {
@@ -827,6 +829,7 @@ pub fn resolve(w: &World, r: &Resident, t: SimTime, cash: i64, c: &Choice, a: &m
                     together(r, b, t)
                         && b.age(t) >= 18
                         && r.age(t) >= 18
+                        && !w.community_busy(b.id,t,minutes)
                         && b.body.energy > 25.
                         && !w
                             .paths
@@ -973,6 +976,10 @@ fn invite(w: &World, r: &Resident, b: &Resident, t: SimTime, c: &Choice, a: &mut
         let when = SimTime(
             (t.0.div_euclid(MIN_PER_DAY) + if later { 4 } else { 2 }) * MIN_PER_DAY + 18 * 60,
         );
+        if [r,b].iter().any(|x| w.community_busy(x.id,when,90)) {
+            a.note = "Время уже занято".into();
+            return;
+        }
         let answer = format!(
             "{} · {} в 18:00",
             if later {

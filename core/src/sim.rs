@@ -30,6 +30,7 @@ enum TaskKind {
     MonthStart,
     Payday,
     Meeting,
+    Community(u64),
     Reflect(WakeReason),
 }
 
@@ -170,6 +171,7 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            if let Event::Community { record } = &ev { record.check(&sim.world,t,seq)?; }
             sim.world.apply(t, &ev);
             Ok(())
         })?;
@@ -179,6 +181,7 @@ impl Sim {
         } else if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
             sim.world.now = SimTime(now);
         }
+        sim.world.communities.audit(sim.world.now)?;
         sim.rebuild_queue();
         Ok(sim)
     }
@@ -249,12 +252,19 @@ impl Sim {
         Ok(())
     }
 
+    pub(crate) fn queue_community(&mut self, ticket:u64, at:SimTime) {
+        self.queue.push(Reverse(Task {at,kind:TaskKind::Community(ticket),id:0}));
+    }
+
     pub(crate) fn rebuild_queue(&mut self) {
         let now = self.world.now;
         self.queue.clear();
         self.queued.clear();
         self.queue.push(Reverse(Task { at: now.next_monthly(1, 0), kind: TaskKind::MonthStart, id: 0 }));
         self.queue.push(Reverse(Task { at: now.next_monthly(5, 8 * 60), kind: TaskKind::Payday, id: 0 }));
+        for (ticket,at) in self.world.communities.deadlines() {
+            self.queue.push(Reverse(Task {at,kind:TaskKind::Community(ticket),id:0}));
+        }
         self.scheduled.clear();
         for (&id,p) in &self.world.paths {
             if let Some(b)=p.booking.as_ref().filter(|b|b.host==id&&b.when>now){
@@ -488,6 +498,7 @@ impl Sim {
     }
 
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
+        if self.store.community_fork_point()?.is_some() { self.require_current()?; }
         while let Some(Reverse(task)) = self.queue.peek().copied() {
             if task.at > until {
                 break;
@@ -499,6 +510,7 @@ impl Sim {
                     self.month_start(task.at)?;
                     self.queue.push(Reverse(Task { at: task.at.next_monthly(1, 0), ..task }));
                 }
+                TaskKind::Community(ticket) => self.community_tick(task.at,ticket)?,
                 TaskKind::Meeting => {
                     if let Some(effects)=crate::life::rendezvous(&self.world,task.id,task.at){
                         self.emit(task.at,Event::Effects{id:task.id,cause:"Встреча".into(),effects})?;

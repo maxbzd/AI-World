@@ -418,6 +418,10 @@ impl Judge<'_> {
                 }
                 Primitive::Noop => a.note = "nothing to do".into(),
             }
+            if a.ok && world.community_busy(who, at.plus_minutes(used), a.minutes) {
+                a = ResolvedAction::new(p.clone());
+                a.note = "Время уже занято".into();
+            }
             if a.ok {
                 leisure |= matches!(p,Primitive::SpendTime{activity:Activity::Study,..});
                 crate::life::enrich(world,me,at,&mut a);

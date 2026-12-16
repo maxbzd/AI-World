@@ -351,6 +351,7 @@ fn interest(w: &World, r: &Resident, p: &PostRec, now: SimTime) -> i64 {
 /// Reserve sleep, paid work and study before offering a small part of the
 /// remaining day. Never move an existing plan to make the social slot fit.
 fn spare_minutes(w: &World, r: &Resident, week: SimTime, start: SimTime) -> i64 {
+    if w.community_busy(r.id, start, MAX_MINUTES) { return 0; }
     if r.body.energy < 24.0
         || r.cash_minor < 0
         || start < week

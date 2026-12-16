@@ -285,6 +285,23 @@ impl Store {
         Ok(())
     }
 
+    pub(crate) fn community_token(&self) -> Result<String> {
+        Ok(self.conn.query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))?)
+    }
+
+    pub(crate) fn community_current(&self, revision:u64, now:SimTime) -> Result<bool> {
+        Ok(self.conn.query_row(
+            "SELECT (SELECT MAX(seq) FROM events)=?1 AND (SELECT value FROM meta WHERE key='now')=?2",
+            params![revision,now.0.to_string()], |r| r.get(0))?)
+    }
+
+    pub(crate) fn community_fork_point(&self) -> Result<Option<(u64,SimTime)>> {
+        Ok(self.conn.query_row(
+            "SELECT (SELECT MAX(seq) FROM events), CAST(value AS INTEGER) FROM meta
+             WHERE key='now' AND EXISTS (SELECT 1 FROM events WHERE kind='community')",
+            [], |r| Ok((r.get(0)?,SimTime(r.get(1)?)))).optional()?)
+    }
+
     /// A consistent copy of the whole world in a new file: the fork primitive.
     pub fn fork_to(&self, out: &Path) -> Result<()> {
         if out.exists() {
@@ -292,6 +309,7 @@ impl Store {
         }
         self.commit()?;
         self.conn.execute("VACUUM INTO ?1", [out.to_string_lossy().as_ref()])?;
+        self.community_copy(out)?;
         Ok(())
     }
 }
