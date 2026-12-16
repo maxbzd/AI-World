@@ -49,7 +49,9 @@ def extract(cmd, texts):
     random.Random(63).shuffle(indices)
     payload = ''.join(texts[i] + '\n' for i in indices).encode('utf8')
     proc = subprocess.run(cmd, input=payload, capture_output=True, timeout=TIMEOUT, check=True)
-    matrix = np.loadtxt(io.BytesIO(proc.stdout), ndmin=2)
+    if len(proc.stdout.splitlines()) != len(texts):
+        raise ValueError('unexpected output line count')
+    matrix = np.loadtxt(io.BytesIO(proc.stdout), ndmin=2, comments=None)
     if matrix.shape != (len(texts), 899) or not np.isfinite(matrix).all():
         raise ValueError('truncated or invalid output')
     return matrix[np.argsort(indices)]
@@ -112,9 +114,14 @@ def publish(out, data):
     with tempfile.TemporaryDirectory(prefix='.report-', dir=out.parent) as folder:
         path = Path(folder) / 'new.json'
         with path.open('x', encoding='utf8') as f:
-            fields = {k: v for k, v in data.items() if k != 'rows'}
-            dump = lambda obj: json.dumps(obj, ensure_ascii=False, allow_nan=False)
-            f.write(dump(fields)[:-1] + ',\n"rows":[\n')
+            def dump(value, indent=None):
+                return json.dumps(value, ensure_ascii=False, allow_nan=False, indent=indent)
+
+            f.write('{\n')
+            for key, value in data.items():
+                if key != 'rows':
+                    f.write(f'{dump(key)}: {dump(value, 2)},\n')
+            f.write('"rows":[\n')
             f.write(',\n'.join(dump(row) for row in data['rows']))
             f.write('\n]}\n')
         os.link(path, out)

@@ -6,7 +6,7 @@ import tempfile
 
 import numpy as np
 
-from corpus import LABELS
+from corpus import LABELS, load
 
 PREVIOUS = Path(__file__).resolve().parents[2] / 'world-v5' / '45-local'
 sys.path.insert(0, str(PREVIOUS))
@@ -73,6 +73,8 @@ def restore(path, expected):
 def fit_all(matrix, pairs):
     if matrix.shape != (2 * len(pairs), 899) or not np.isfinite(matrix).all() or not pairs:
         raise ValueError('bad training matrix')
+    if len(set(pairs)) != len(pairs) or not set(pairs).issubset(load('train')):
+        raise ValueError('unapproved or repeated training pair')
     x, z = matrix[:, 3:], matrix[:, :3]
     y = np.repeat([LABELS.index(p.want) for p in pairs], 2)
     refuse = np.array([LABELS.index(p.refuse) for p in pairs])

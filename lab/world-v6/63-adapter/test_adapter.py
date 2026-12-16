@@ -102,6 +102,12 @@ class Training(unittest.TestCase):
             with self.subTest(desc=desc), self.assertRaises(ValueError):
                 heads.fit_all(bad, corpus.load('train')[:3])
 
+    def test_held_rows_cannot_be_fit(self):
+        matrix = np.zeros((6, 899))
+        for pairs in (corpus.load('holdout')[:3], corpus.load('train')[:1] * 3):
+            with self.assertRaisesRegex(ValueError, 'unapproved'):
+                heads.fit_all(matrix, pairs)
+
     def test_stop_modified_checkpoint(self):
         u, v = np.zeros((896, 2)), np.ones((2, 3))
         expected = heads.fingerprint((u, v))
@@ -144,8 +150,17 @@ class Scoring(unittest.TestCase):
         self.assertEqual(report['order'], ['rank2', 'paired', 'rules', 'base'])
         self.assertEqual(report['failed'], {'rank2': ['B', 'jobs'], 'paired': []})
 
+    def test_reject_evidence_substitution(self):
+        meta = {'sha256_data': corpus.DIGEST, 'sha256_model': score.MODEL,
+                'train_texts': 72, 'test_texts': 126}
+        for data in [dict(meta, sha256_model='other'), dict(meta, test_texts=125),
+                     dict(meta, sha256_data={'other': 'test'}), dict(meta, rows=[]),
+                     dict(meta, rows=[{'id': 'h01A', 'variant': False}] * 126)]:
+            with self.assertRaises(ValueError):
+                score.replay(data)
+
     def test_refuse_invalid_triples(self):
-        for bad in ([0, 1], [0, 1, float('nan')], [1, float('inf'), 0]):
+        for bad in ([True, False, False], [0, 1], [0, 1, float('nan')], [1, float('inf'), 0]):
             with self.assertRaises(ValueError):
                 score.choose(bad)
         self.assertEqual(score.choose([1, 1, 0]), 'A')
@@ -176,6 +191,13 @@ class Boundary(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     run.extract([], ['пример'])
 
+    def test_comments_cannot_hide_extra_output(self):
+        for trailer in (b'# comment', b'\n# ignored row', b'\n\n'):
+            stdout = b'1 ' * 899 + trailer
+            with patch('run.subprocess.run', return_value=subprocess.CompletedProcess([], 0, stdout)):
+                with self.assertRaises(ValueError):
+                    run.extract([], ['пример'])
+
     def test_undo_shuffle(self):
         def fake_process(cmd, input, **opts):
             lines = input.decode().splitlines()
@@ -184,6 +206,12 @@ class Boundary(unittest.TestCase):
         with patch('run.subprocess.run', side_effect=fake_process):
             m = run.extract([], ['1', '2', '3', '4'])
         np.testing.assert_array_equal(m[:, 0], [1, 2, 3, 4])
+
+    def test_empty_report_still_valid_json(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'empty.json'
+            run.publish(path, {'rows': []})
+            self.assertEqual(json.loads(path.read_bytes()), {'rows': []})
 
     def test_atomic_report(self):
         with tempfile.TemporaryDirectory() as folder:

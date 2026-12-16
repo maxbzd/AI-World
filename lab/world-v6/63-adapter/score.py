@@ -8,13 +8,14 @@ import sys
 from corpus import DIGEST, LABELS, load, validate, vote
 
 
+MODEL = '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db'
 METHODS = ('rules', 'base', 'rank2', 'paired')
 CONTROL = 'rotated'
 SCORED = (*METHODS, CONTROL)
 
 
 def choose(triple):
-    if len(triple) != 3 or not all(math.isfinite(x) for x in triple):
+    if len(triple) != 3 or not all(not isinstance(x, bool) and math.isfinite(x) for x in triple):
         raise ValueError('expected three finite logits')
     return LABELS[max(range(3), key=triple.__getitem__)]
 
@@ -70,6 +71,9 @@ def replay(evidence):
         raise ValueError('different corpus')
     train, held = load('train'), load('holdout')
     validate(train + held)
+    if (evidence['sha256_model'] != MODEL or evidence['train_texts'] != 2 * len(train)
+            or evidence['test_texts'] != 2 * len(held)):
+        raise ValueError('different model or split sizes')
     known = {p.job for p in train}
     rows = evidence['rows']
     if len(rows) != 2 * len(held):
@@ -77,7 +81,8 @@ def replay(evidence):
     predictions = {m: [] for m in SCORED}
     for i, row in enumerate(rows):
         p = held[i // 2]
-        if (row['id'], row['variant']) != (p.family + p.want, i % 2):
+        if (row['id'] != p.family + p.want or type(row['variant']) is not int
+                or row['variant'] != i % 2):
             raise ValueError('unexpected row ordering')
         predictions['rules'].append(vote(p.prompts()[i % 2]))
         for name in SCORED[1:]:
