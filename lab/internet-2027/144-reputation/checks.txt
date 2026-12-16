@@ -1,0 +1,145 @@
+Detached worktree (GitHub commit and tree)
+4e0763239c37a9cb411607f49062313fa12639d4
+0b100edad0c3fb1cc0e3362d578bca008a44f7b6
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Python 3.12.16
+
+cargo test --offline --locked -p aiworld-core --test reputation144 -- --nocapture --test-threads=1 (REVIEW_SEED=144801)
+running 9 tests
+test cases::authority_order_ambiguity_and_future ... ok
+test cases::boundary_and_no_artificial_rejuvenation ... ok
+test cases::duplicate_writer_from_different_save_never_credits_a_matching_seq ... ok
+test cases::live_and_saved_index_or_payload_change_is_not_silent ... ok
+test cases::old_world_and_terminal_fixture ... ok
+test cases::repeated_buyer_noisy_complaint_different_targets ... NOISE {"all_messages":9,"all_messages_positive":4,"confirmed":{"buyers":5,"mean_stars":4.2,"positive":4,"positive_fraction":0.8,"small_sample":false,"wilson_95":[0.3755346297625253,0.9637758913675698]},"older_edit_unchanged":true,"seed":144801}
+test cases::retry_after_lost_response_stale_reader_and_rollback ... ok
+test cases::thread ... THREAD {"after":{"buyers":1,"mean_stars":5.0,"positive":1,"positive_fraction":1.0,"small_sample":true,"wilson_95":[0.20654931437723745,1.0]},"answered":42,"before":{"buyers":1,"mean_stars":1.0,"positive":0,"positive_fraction":0.0,"small_sample":true,"wilson_95":[0.0,0.7934506856227626]},"corrected":43,"digest":"04d081047b8c280f","item":{"buyers":1,"mean_stars":3.0,"positive":0,"positive_fraction":0.0,"small_sample":true,"wilson_95":[0.0,0.7934506856227626]},"other":{"direct":{"action":0,"seq":39}},"product":6,"published":40,"purchase":{"direct":{"action":0,"seq":38}},"seed":144801,"seller":1,"withdrawn":44,"workflow_us":253017}
+test cases::visible_cards_are_bounded_not_the_aggregate ... BOUND {"buyers":2,"observations":22,"seed":144801,"summary_us":3652,"visible":20}
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.22s
+
+cargo test --offline --locked -p aiworld-core --lib -- --test-threads=1
+running 113 tests
+test agenda::tests::recall_looks_beyond_the_first_page_and_excludes_future_mail ... ok
+test assets::tests::builtin_parses_and_names_are_unique ... ok
+test assets::tests::cars_lose_value_with_age_wear_and_kilometres ... ok
+test beliefs::tests::evidence_changes_direction_and_saturates ... ok
+test business::pilot::tests::development_pairs ... ok
+test business::pilot::tests::explicit_checkout_and_last_seat ... ok
+test business::pilot::tests::held_out_pairs ... ok
+test business::pilot::tests::high_tax_cannot_turn_a_receipt_into_an_extra_charge ... ok
+test business::pilot::tests::large_market_keeps_only_the_cheapest_twenty_four ... ok
+test business::pilot::tests::negative_control_one_extra_kopiyka_fails_reconciliation - should panic ... ok
+test business::pilot::tests::no_firms_no_category_no_automatic_customers ... ok
+test business::pilot::tests::old_and_new_log_replay_and_export_for_browser ... ok
+test business::pilot::tests::ordinary_checkout_at_the_host_is_not_a_second_checkout ... ok
+test business::pilot::tests::ownership_travel_closure_and_cancellation ... ok
+test business::pilot::tests::refusal_does_not_pay_or_reserve_and_is_final ... ok
+test business::pilot::tests::rights_supply_and_budget_are_rechecked_not_trusted ... ok
+test business::pilot::tests::saved_replay_rejects_a_second_receipt_and_a_one_cent_change ... ok
+test business::pilot::tests::two_similar_products_and_outside_do_not_also_sell_the_pilot ... ok
+test business::pilot::tests::write_failure_cannot_spend_or_reserve ... ok
+test business::tests::dividends_follow_ownership_and_need_a_cushion ... ok
+test business::tests::mature_good_idea_earns_more_than_a_new_bad_one ... ok
+test business::tests::print_economics ... ignored
+test business::tests::staff_raise_capacity_and_get_paid ... ok
+test business::tests::three_months_without_money_closes_a_business ... ok
+test calendar::tests::birthday_and_easter ... ok
+test calendar::tests::christmas_week_is_announced ... ok
+test casting::real_replies::recorded_bad_replies_are_all_repaired ... ok
+test casting::tests::lenient_reading_accepts_lists_as_text_and_rejects_hollow_replies ... ok
+test casting::tests::rule_based_portraits_are_complete_and_in_the_brief ... ok
+test casting::tests::the_stray_brace_slip_of_fast_models_is_repaired ... ok
+test city_catalog::tests::localized_prices_use_one_conversion_and_keep_unobserved_categories ... ok
+test identity::tests::a_distant_society_target_is_not_a_six_month_ban_but_the_last_week_takes_precedence ... ok
+test identity::tests::actual_refusals_change_method_then_pause_without_permanent_lock ... ok
+test identity::tests::an_unavailable_or_short_slot_is_never_extended ... ok
+test identity::tests::changing_biography_alone_reaches_real_journal_and_skill ... ok
+test identity::tests::future_or_foreign_evidence_cannot_change_the_slot ... ok
+test identity::tests::no_turn_theft_even_when_the_person_has_a_goal ... ok
+test identity::tests::one_factor_pairs_are_causal_but_name_and_neutral_details_are_not ... ok
+test identity::tests::ordinary_priority_loss_no_study_model_override_or_overbooking ... ok
+test identity::tests::promise_precedes_aspiration_until_review ... ok
+test identity::tests::reopen_preserves_goal_trace_and_next_choices ... ok
+test identity::tests::use_only_relevant_first_person_cues_never_authority_or_secrets ... ok
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test initiative_runtime::tests::city_and_year_are_hard_gates ... ok
+test initiative_runtime::tests::frozen_rates_follow_export_order_and_logical_constraint ... ok
+test initiatives::ideas::tests::every_approach_has_a_skill_and_a_specific_measure ... ok
+test initiatives::ideas::tests::planning_memory_is_private_bounded_and_time_filtered ... ok
+test initiatives::ideas::tests::profession_and_budget_change_relevance_without_locking_a_role ... ok
+test initiatives::ideas::tests::transfer_requires_experience_and_reuses_an_actual_principle ... ok
+test initiatives::ideas::workshop::tests::a_budget_needs_a_time_window_not_a_single_customer_order ... ok
+test initiatives::ideas::workshop::tests::attribution_requires_real_access_exact_method_and_no_future_knowledge ... ok
+test initiatives::ideas::workshop::tests::every_method_fits_every_track_with_unabridged_safeguards ... ok
+test initiatives::ideas::workshop::tests::exhausted_bad_or_unaffordable_inputs_abstain_without_truncation ... ok
+test initiatives::ideas::workshop::tests::one_hundred_seven_city_cases_at_boundary_including_unpopulated_city ... ok
+test initiatives::ideas::workshop::tests::personal_skill_changes_choices_but_generic_skill_is_not_a_profession ... ok
+test initiatives::ideas::workshop::tests::retry_changes_mechanism_and_probe_but_never_drafts_a_success ... ok
+test initiatives::ideas::workshop::tests::voluntary_stop_without_known_failure_is_not_a_failed_pilot ... ok
+test judge::narration_tests::narrated_savings_need_a_real_transaction ... ok
+test lab::tests::embedded_weights_agree_with_training_runtime ... ok
+test legal::tests::a_move_plan_shows_the_next_step_until_the_move_is_possible ... ok
+test legal::tests::a_permit_or_visa_beats_the_default_rule ... ok
+test legal::tests::a_route_names_what_is_missing ... ok
+test legal::tests::a_ukrainian_in_2019_needs_no_visa_for_poland_but_one_for_the_uk ... ok
+test legal::tests::destinations_summarise_the_law_for_this_passport ... ok
+test legal::tests::missing_entry_rule_does_not_loop_forever ... ok
+test legal::tests::research_notes_state_the_rules ... ok
+test legal::tests::rules_change_with_the_date ... ok
+test legal::tests::stronger_applicants_succeed_more_often ... ok
+test llm::size_tests::daily_requests_are_shared_until_utc_rollover ... ok
+test llm::size_tests::the_system_prompt_stays_small ... ok
+test llm::tests::accepts_activity_name_used_as_kind ... ok
+test llm::tests::contact_limits_follow_the_actual_neighbours ... ok
+test llm::tests::parses_a_clean_reply ... ok
+test llm::tests::parses_social_and_business_actions ... ok
+test llm::tests::plans_and_current_city_reach_the_model ... ok
+test llm::tests::rejects_empty_and_non_json ... ok
+test llm::tests::short_reply_preserves_the_actual_question_and_personal_memory ... ok
+test llm::tests::survives_fences_prose_and_junk_actions ... ok
+test market::tests::cheaper_better_closer_sellers_win_more_but_never_everything ... ok
+test market::tests::closed_businesses_sell_nothing ... ok
+test market::tests::no_sellers_means_the_outside_world ... ok
+test mock::decision_tests::city_post_matches_the_resident ... ok
+test mock::decision_tests::money_question_is_not_automatic_consent ... ok
+test pricing::tests::inflation_interpolates_and_holds ... ok
+test pricing::tests::quotes_stay_in_band_and_proposals_are_guarded ... ok
+test rng::tests::distributions_are_sane ... ok
+test rng::tests::same_keys_same_stream ... ok
+test social::reading::tests::direct_world_replay_is_idempotent_for_public_follow ... ok
+test social::reading::tests::earlier_turn_cannot_hash_future_posts_into_a_mock_request ... ok
+test social::reading::tests::empty_future_expired_self_and_protected_are_not_discoveries ... ok
+test social::reading::tests::legacy_actions_have_no_serialized_marker ... ok
+test social::reading::tests::negative_cases_same_author_same_time_source_substitution_and_effect_substitution ... ok
+test social::reading::tests::no_interest_is_not_a_mandatory_follow ... ok
+test social::reading::tests::no_slot_during_meeting_after_long_plans_or_in_distress ... ok
+test social::reading::tests::one_slot_per_author_with_spam_and_old_subscriptions ... ok
+test social::reading::tests::ties_in_stock_equal_names_and_posts_do_not_merge_authors ... ok
+test social::tests::a_blogosphere_is_mostly_small_with_a_rare_giant ... ok
+test social::tests::craft_helps ... ok
+test social::tests::engagement_is_deterministic ... ok
+test social::tests::sponsorship_needs_audience_and_activity ... ok
+test society::evenings::tests::consent_and_refusal_are_not_payment ... ok
+test society::evenings::tests::delivery_is_work_not_money_and_review_is_private ... ok
+test society::evenings::tests::delivery_paid_once_enables_real_next_month_sessions_even_for_dissenters ... ok
+test society::evenings::tests::exactly_three_valid_evenings_cross_calendar_boundary ... ok
+test society::evenings::tests::independent_requests_quorum_tie_timeout_and_repeat_vote ... ok
+test society::evenings::tests::leave_before_or_after_approval_cannot_supply_a_vote_or_nominate_the_worker ... ok
+test society::evenings::tests::legacy_motion_is_not_a_mandate_even_with_identical_text ... ok
+test society::evenings::tests::no_duplicate_invitation_while_hired_and_rejection_remains_in_history ... ok
+test society::evenings::tests::offline_policy_uses_trusted_link_not_a_spoofed_brief ... ok
+test society::evenings::tests::worker_disappears_or_club_dissolves_after_acceptance ... ok
+test time::tests::epoch_and_roundtrip ... ok
+test time::tests::monthly_and_periodic ... ok
+test time::tests::weekdays ... ok
+test result: ok. 111 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 60.69s
+
+cargo test --offline --locked -p aiworld-server --lib -- --test-threads=1
+running 5 tests
+test adapter::scene_tests::scene_is_a_projection_of_current_shared_plans_only ... ok
+test events_db::tests::private_reviews_never_reach_the_public_feed ... ok
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+test overview::tests::bounded_latest_first_with_stable_ties ... ok
+test overview::tests::only_published_and_already_visible ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
