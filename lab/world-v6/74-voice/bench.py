@@ -59,9 +59,13 @@ RUN = """async ({data, language, split}) => {
   const worker = new Worker(workerURL, {type: 'module'});
   const signal = new AbortController().signal;
   try {
-    if (!lib.hasSignal(pcm)) throw Error('fixture rejected before ASR');
+    const signalPresent = lib.hasSignal(pcm);
     await lib.ask(worker, {file: document.querySelector('input').files[0]}, signal);
     const loaded = performance.now();
+    // Like Studio, a real pack was loaded before recording. A signal
+    // rejection is a blank outcome, not grounds to drop this pair.
+    if (!signalPresent) return {text:'', converted:'', offers:0, flags:0, blocked:1,
+                                segments:0, total:loaded-start, asr:0};
     const result = await lib.ask(worker, {language, pcm, split}, signal);
     const finished = performance.now();
     const rejected = !lib.localText(result.text,seconds);

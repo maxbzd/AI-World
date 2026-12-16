@@ -59,7 +59,7 @@ def context(pw, origin, width):
     return browser, ctx, errors
 
 
-def owner_walk(pw, pack, pcm):
+def owner_walk(pw, pack, pcm, plain):
     with owner.server() as http:
         threading.Thread(target=http.serve_forever, daemon=True).start()
         origin = f'http://127.0.0.1:{http.server_port}'
@@ -70,7 +70,16 @@ def owner_walk(pw, pack, pcm):
         page.add_init_script(smoke['MIC'])
         page.goto(origin)
         host, field = page.locator('.studio-voice'), page.locator('textarea')
-        capture(page, host, field, pack, pcm, 'ru-pause')
+        # Correct length is not proof of integrity; reject before requesting a mic.
+        with tempfile.TemporaryDirectory() as temp:
+            damaged = Path(temp) / 'untrusted.awv'
+            with damaged.open('wb') as f:
+                f.truncate(pack.stat().st_size)
+            host.get_by_label('Файл модели Whisper').set_input_files(str(damaged))
+            host.locator('[data-voice=start]').click()
+            expect(host.get_by_role('status')).to_contain_text('повреждён', timeout=30000)
+            assert page.evaluate('mic.asks') == 0
+        capture(page, host, field, pack, pcm, 'ru' if plain else 'ru-pause')
         page.locator('#clear').click()
         expect(field).to_have_value('')
         expect(host.locator('[data-voice-review]')).to_be_hidden()
@@ -144,14 +153,14 @@ def negative_walk(pw, exe, width):
         print(f'Studio {width}: Worker double, UTF-16, malicious markup inert, stale range, pagination, cancel OK')
 
 
-def studio_walk(pw, exe, pack, pcm, shots):
+def studio_walk(pw, exe, pack, pcm, shots, plain):
     with tempfile.TemporaryDirectory() as folder, smoke['desktop'](str(exe.resolve()), folder) as app:
         app.setup()
         app.world(74102)
         browser, ctx, errors = context(pw, app.base, 1366)
         page = ctx.new_page()
         dialog, host, field, b = smoke['create'](page, app)
-        capture(page, host, field, pack, pcm, 'uk-pause')
+        capture(page, host, field, pack, pcm, 'uk' if plain else 'uk-pause')
         assert not app.model.sent
         if shots:
             shots.mkdir(parents=True, exist_ok=True)
@@ -180,6 +189,7 @@ if __name__ == '__main__':
     parser.add_argument('pack', type=Path, nargs='?')
     parser.add_argument('piper', type=Path, nargs='?')
     parser.add_argument('--shots', type=Path)
+    parser.add_argument('--plain', action='store_true', help='explicit RU/UK with no pause splitting')
     args = parser.parse_args()
     if not args.pack and not args.piper:
         with sync_playwright() as pw:
@@ -192,5 +202,5 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(max_workers=1) as pool:
         audio = pool.submit(render, args.piper, 'check').result()
     with sync_playwright() as pw:
-        owner_walk(pw, args.pack, audio[101])
-        studio_walk(pw, args.exe, args.pack, audio[102], args.shots)
+        owner_walk(pw, args.pack, audio[101], args.plain)
+        studio_walk(pw, args.exe, args.pack, audio[102], args.shots, args.plain)

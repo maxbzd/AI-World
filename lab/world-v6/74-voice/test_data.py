@@ -25,6 +25,20 @@ class Data(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.check(rows)
 
+    def test_signal_guard_is_an_outcome(self):
+        data = copy.deepcopy(self.rows)
+        lost = data[0]
+        _, words, tags, _ = self.cases[lost['n']]
+        lost.update(blocked=1, segments=0, asr=0, errors=words, digits_errors=words,
+                    missed='1'*len(tags), digits_missed='1'*len(tags))
+        report = summary(self.check(data)['synthetic','A'], self.cases)
+        self.assertEqual((report['complete'], report['no_signal'], report['lost']), (35, 1, len(tags)))
+        for key, value in [('blocked',0), ('asr',1), ('segments',1), ('flags',1), ('missed', '01')]:
+            altered = copy.deepcopy(data)
+            altered[0][key] = value
+            with self.assertRaises(ValueError):
+                self.check(altered)
+
     def test_bad_control(self):
         for field, value in dict(requests=1, pcm='b'*64, samples=16100, errors=-1, blocked=1,
                                  missed='000', digits_errors=2, rss=float('nan'), segments=2,

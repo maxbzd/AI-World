@@ -58,10 +58,12 @@ def verify(rows, cases, sources, arms):
         require(0 < row['samples'] <= 480000, 'bad duration')
         signal = row['pcm'], row['samples']
         require(paired.setdefault((s, i), signal) == signal, f'not paired {key}')
-        require(all(math.isfinite(row[k]) and row[k] > 0 for k in ('rss', 'total', 'asr'))
-                and row['total'] >= row['asr'], 'invalid time or memory')
-        require(row['blocked'] in (0, 1) and row['segments'] in ((1, 2, 3) if a == 'C' else (1,)),
-                f'unexpected guard or split {key}')
+        guard = row['segments'] == 0
+        require(all(math.isfinite(row[k]) and row[k] > 0 for k in ('rss', 'total'))
+                and 0 <= row['asr'] <= row['total'] and (row['asr'] == 0) == guard,
+                'invalid time or memory')
+        require(row['blocked'] in (0, 1) and (row['blocked'] == 1 if guard else
+                row['segments'] in ((1, 2, 3) if a == 'C' else (1,))), f'unexpected guard or split {key}')
         require(0 <= row['offers'] <= row['flags'], 'invalid review count')
         for prefix in ('', 'digits_'):
             errors, bits = row[prefix + 'errors'], row[prefix + 'missed']
@@ -95,6 +97,7 @@ def summary(items, cases, prefix=''):
                 blocked=sum(r['blocked'] for r in items.values()),
                 cold=latency('total'), asr=latency('asr'), peak=max(r['rss'] for r in items.values()),
                 split=sum(r['segments'] > 1 for r in items.values()),
+                no_signal=sum(r['segments'] == 0 for r in items.values()),
                 offers=sum(r['offers'] for r in items.values()),
                 requests=sum(r['requests'] for r in items.values()))
 
