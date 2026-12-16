@@ -145,7 +145,7 @@ def route(path, old, full):
     r=people(old)
     a,b=[i for i in r if r[i]['films'] and r[i]['films'][0]['title']=='Тихое течение']
     assert r[a]['films'][0]['id']==r[b]['films'][0]['id']==1
-    v=next(i for i in r if i not in (a,b) and r[i]['available'] and r[i]['cash']>=123)
+    v=next(i for i in r if i not in (a,b) and r[i]['available'] and r[i]['cash']>=125)
     first=dict(premiere=now,until=now+5*DAY,price_minor=125)
     alt=dict(premiere=now+DAY,until=now+20*DAY,price_minor=123)
     release=dict(kind='release',work_id=1,minutes=30,service='youtube',window=first,

@@ -455,3 +455,34 @@ fn insufficient_funds_at_confirmation_and_free_right() {
     }
     assert!(success);
 }
+
+#[test]
+fn in_place_corruption_invalidates_open_readers_and_retries() {
+    let (p, a, _, v) = fixture(125130);
+    let mut owner = p.open(a);
+    let q = req(
+        &owner,
+        a,
+        Action::Release {
+            work_id: 1,
+            minutes: 30,
+            chapter: None,
+            service: Service::Independent,
+            window: window(&owner),
+        },
+    );
+    let l = owner.submit(q.clone()).unwrap().receipt.link;
+    let mut player = p.open(v);
+    let start = req(&player, v, start(l, 10));
+    assert!(owner.catalog().is_ok());
+    assert!(player.desk().is_ok());
+    p.sql().execute(
+        "UPDATE events SET payload=json_set(payload,'$.record.receipt.amount_minor',999) WHERE seq=?",
+        [l.license_seq]
+    ).unwrap();
+    assert!(owner.catalog().is_err());
+    assert!(owner.submit(q).is_err());
+    assert!(player.desk().is_err());
+    assert!(player.submit(start).is_err());
+    assert!(Sim::open_saved(&p.0, pack(), mind()).is_err());
+}

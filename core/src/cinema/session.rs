@@ -26,6 +26,7 @@ pub struct Session {
     id: String,
     access: Access,
     revision: i64,
+    data_version: i64,
     sim: Sim,
 }
 
@@ -35,6 +36,13 @@ pub struct Outcome {
     pub replayed: bool,
     pub revision: i64,
     pub receipt: Receipt,
+}
+
+// Versions are comparable only on the same connection. SQLite does not
+// increment this cursor for commits made through that connection itself.
+// Guard against a concurrent in-place rewrite with the same seq and clock.
+fn version(c: &Connection) -> Result<i64> {
+    Ok(c.query_row("PRAGMA data_version", [], |r| r.get(0))?)
 }
 
 fn clock(c: &Connection) -> Result<(Id, SimTime)> {
@@ -78,7 +86,9 @@ impl Session {
         ensure!(!matches!(access, Access::Disabled), "cinema disabled");
         let path = path.canonicalize()?;
         let id = file_id(&path)?;
-        let (revision, minute) = clock(Store::open(&path)?.cinema_connection()?)?;
+        let guard = Store::open(&path)?;
+        let before = version(guard.cinema_connection()?)?;
+        let (revision, minute) = clock(guard.cinema_connection()?)?;
         let sim = Sim::open_saved(
             &path,
             pack,
@@ -90,8 +100,13 @@ impl Session {
             id,
             access,
             revision,
+            data_version: version(sim.store.cinema_connection()?)?,
             sim,
         };
+        ensure!(
+            before == version(guard.cinema_connection()?)?,
+            "changed save"
+        );
         session.current()?;
         Ok(session)
     }
@@ -112,7 +127,8 @@ impl Session {
     fn current(&self) -> Result<()> {
         ensure!(
             file_id(&self.path)? == self.id
-                && clock(self.sim.store.cinema_connection()?)? == (self.revision, self.now()),
+                && clock(self.sim.store.cinema_connection()?)? == (self.revision, self.now())
+                && version(self.sim.store.cinema_connection()?)? == self.data_version,
             "stale world"
         );
         Ok(())
