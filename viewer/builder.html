@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Сайты мира · AI World</title>
+<link rel="stylesheet" href="/app/css/tokens.css">
+<link rel="stylesheet" href="/app/builder/desk.css">
+<script type="module" src="/app/builder/editor.js"></script>
+<script src="/menu/hb.js" defer></script>
+</head>
+<body>
+<header>
+  <a href="/" id="back">← В мир</a>
+  <span>AI World · Симуляция</span>
+  <span id="who">Наблюдение</span>
+</header>
+<main>
+  <div id="notice" tabindex="-1" role="status" aria-live="polite">Открываем мир…</div>
+  <div id="stage"></div>
+</main>
+<dialog aria-labelledby="question">
+  <h2 id="question">Подтвердить действие?</h2>
+  <p id="explain"></p>
+  <div class="row">
+    <button id="no" autofocus>Отмена</button>
+    <button class="primary" id="yes">Подтвердить</button>
+  </div>
+</dialog>
+</body>
+</html>

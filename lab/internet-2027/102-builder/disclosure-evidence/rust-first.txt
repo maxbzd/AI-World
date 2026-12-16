@@ -1,0 +1,15 @@
+running 13 tests
+test lab::tests::assigned_story_and_three_pinned_versions_survive_replay ... ok
+test lab::tests::bad_data_never_changes_a_page_or_creates_unsupported_mechanics ... ok
+test lab::tests::contact_only_needs_a_grant_and_can_be_withdrawn_when_closed ... ok
+test lab::tests::diary_orders_public_editions_not_private_updates_or_site_ids ... ok
+test lab::tests::no_write_as_observer_other_actor_other_world_or_while_disabled ... ok
+test lab::tests::public_projection_checks_consent_now_not_at_publication ... ok
+test lab::tests::registered_site_requires_live_registry_not_a_guessed_number ... ok
+test lab::tests::retry_after_lost_reply_and_conflicting_reuse ... ok
+test lab::tests::rollback_never_eats_draft_and_revocation_is_immediate ... ok
+test lab::tests::roster_confirmation_recounts_replaced_events ... ok
+test lab::tests::stale_handle_sql_failure_and_incomplete_replay ... ok
+test lab::tests::unrelated_write_is_a_conservative_conflict_and_does_not_delete_the_form ... ok
+test lab::tests::withdrawal_does_not_resurrect_old_links_after_republication ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.91s

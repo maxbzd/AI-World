@@ -325,6 +325,7 @@ function header(d, wr) {
       <div><b class="num">${nd(d.body?.mood ?? 0, 0)}%</b><small>настроение</small></div>
     </div>
     <div class="rh-actions">
+      ${R.world.value?.builder ? `<a class="btn" href="/builder.html?world_id=${encodeURIComponent(R.world.value.world_id)}&amp;actor=${d.id}">${icon('social')}Сайты мира</a>` : ''}
       <button class="btn god-btn danger" data-act="god">${icon('bolt')}Режим Бога</button>
       ${nPosts ? `<button class="btn" data-go="social" data-gp="a=${d.id}">${icon('social')}Посты · ${nPosts}</button>` : ''}
       ${nMsg ? `<button class="btn" data-go="chats" data-gp="a=${d.id}">${icon('chats')}Переписки</button>` : ''}
