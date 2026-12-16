@@ -8,7 +8,6 @@ use crate::{time::SimTime, world::World};
 pub use journal::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
-pub use view::*;
 
 const LIMIT: usize = 8192;
 const MAX_ID: i64 = (1 << 53) - 1;

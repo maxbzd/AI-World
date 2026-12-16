@@ -333,7 +333,9 @@ function showVersions(sheet,v) {
   for(const {edition:e} of versions.slice(0,-1)) pick.add(new Option(labelOf(e)));
   for(const {edition:e} of versions.slice(1)) right.add(new Option(labelOf(e)));
   if (pick.options.length) {
-    sheet.append(node('h3','Сравнить версии'),pick,right);
+    const picks=node('div',null,'compare-picks');
+    picks.append(pick,right);
+    sheet.append(node('h3','Сравнить версии'),picks);
     pick.selectedIndex=pick.options.length-1;
     right.selectedIndex=right.options.length-1;
   }
@@ -406,14 +408,14 @@ function article(sheet) {
   const disputed=article.comments.some(c=>c.target.version===v.target.version && c.citation.against) || v.citations.some(c=>c.against);
   if(disputed) sheet.append(node('p','Версия оспаривается. Проверьте основания в обсуждении.','strip dispute'));
   sheet.append(node('div',v.body,'prose'),node('p','Основание: '+v.reason,'meta'),
-    node('h3','Ссылки: '+v.citations.length+' · Разных корней: '+roots));
+    node('h3','Ссылок: '+v.citations.length+' · Первоисточников: '+roots));
   if(roots<v.citations.length) sheet.append(node('small','У нескольких ссылок общий первоисточник.'));
   for (const c of v.citations) {
     const item=article.sources.find(d=>same(d.source,c.source));
     const el=node('div',null,'piece');
     el.append(row(node('small',c.against?'Против':'В поддержку'),sourceLink(c.source),
       node('small','· '+nameOf(item.author))),node('p',item.text));
-    if(!same(item.root,item.source)) el.append(row(node('small','Общий корень →'),sourceLink(item.root)));
+    if(!same(item.root,item.source)) el.append(row(node('small','Первоисточник →'),sourceLink(item.root)));
     sheet.append(el);
   }
   if(actor) {

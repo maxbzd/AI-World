@@ -115,7 +115,7 @@ def exercise(binary, browser, path, shots, width, seed):
             for copy in copies:
                 p.locator(f'[data-cite="{copy}"]').select_option("for")
             press("Сохранить версию")
-            expect(p.locator(".sheet")).to_contain_text("Ссылки: 2 · Разных корней: 1")
+            expect(p.locator(".sheet")).to_contain_text("Ссылок: 2 · Первоисточников: 1")
             article = trial.read()["pages"][0]["target"]["id"]
             as_actor(reader)
             p.get_by_label("Сборники жителей").select_option(str(a))
