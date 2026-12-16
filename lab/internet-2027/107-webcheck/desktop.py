@@ -55,7 +55,7 @@ def desktop(profile, binary, enabled=True):
         port = sock.getsockname()[1]
     flag = '1' if enabled else '0'
     env = dict(os.environ, AIWORLD_HOME=str(Path.cwd()), AIWORLD_SOCIAL='OFF',
-               AIWORLD_BUILDER=flag, AIWORLD_FORMS=flag, AIWORLD_TEMPLATES=flag)
+               AIWORLD_LIBRARY=flag, AIWORLD_BUILDER=flag, AIWORLD_FORMS=flag, AIWORLD_TEMPLATES=flag)
     proc = subprocess.Popen([binary, '--no-browser', '--port', str(port), '--data', str(profile)],
                             env=env, stdout=subprocess.DEVNULL)
     host = Host(f'http://127.0.0.1:{port}', proc)

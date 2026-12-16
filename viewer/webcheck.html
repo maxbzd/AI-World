@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Интернет-архив · AI World</title>
+<link rel="stylesheet" href="/app/webcheck/archive.css">
+<script type="module" src="/app/webcheck/view.mjs"></script>
+</head>
+<body>
+<header><div><span class="mark">A</span> AI World <small>Симуляция</small></div>
+<a href="/?webcheck=1#/overview">К сцене ↗</a></header>
+<main>
+<nav aria-label="Управление архивом">
+<button id="back" type="button">← Все страницы</button>
+<button id="reload" type="button">Обновить</button>
+</nav>
+<div class="name">Интернет-архив</div>
+<p>Только открытые выпуски. В архиве нельзя отправлять заявки.</p>
+<form id="search" hidden>
+<label for="address">Кто сейчас по этому адресу?</label>
+<div><input type="text" autocomplete="off" spellcheck="false" id="address" maxlength="196" placeholder="club.sim/start" required>
+<button type="submit">Проверить адрес</button></div>
+</form>
+<div role="status" id="status"></div>
+<section id="page" tabindex="-1" aria-label="Содержимое архива"></section>
+</main>
+</body>
+</html>
