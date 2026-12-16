@@ -140,6 +140,7 @@ pub struct Record {
 
 #[derive(Clone, Debug, Serialize)]
 struct Offer {
+    world_id: String,
     buyer: u32,
     amount_minor: i64,
 }
@@ -427,6 +428,7 @@ impl Record {
                             return Err(Invalid);
                         }
                         a.offer = Some(self::Offer {
+                            world_id: r.world_id.clone(),
                             buyer: *buyer,
                             amount_minor: *amount_minor,
                         });
@@ -435,8 +437,11 @@ impl Record {
                     Buy {
                         amount_minor,
                         visibility,
-                    } if offer
-                        .is_some_and(|x| x.buyer == r.actor && x.amount_minor == *amount_minor) =>
+                    } if offer.is_some_and(|x| {
+                        x.world_id == r.world_id
+                            && x.buyer == r.actor
+                            && x.amount_minor == *amount_minor
+                    }) =>
                     {
                         if w.residents[&r.actor].cash_minor < *amount_minor
                             || w.residents[&principal]

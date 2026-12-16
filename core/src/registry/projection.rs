@@ -86,11 +86,12 @@ impl Directory<'_> {
             } => Details::Site {
                 site_id: a.id,
                 app_id: app_id.filter(|id| {
-                    self.world
-                        .registry
-                        .assets
-                        .get(id)
-                        .is_some_and(|p| self.visible(p) && p.owner == a.owner)
+                    self.world.registry.assets.get(id).is_some_and(|p| {
+                        self.visible(p)
+                            && p.owner == a.owner
+                            && p.visibility == Visibility::PublicWithOwner
+                            && a.visibility == Visibility::PublicWithOwner
+                    })
                 }),
                 domains: domains
                     .iter()
@@ -231,7 +232,7 @@ impl Directory<'_> {
         {
             return None;
         }
-        let terms = a.offer.as_ref()?;
+        let terms = a.offer.as_ref().filter(|t| t.world_id == self.world_id)?;
         (who == terms.buyer || Some(who) == a.controller(self.world)).then_some(terms.amount_minor)
     }
 }
