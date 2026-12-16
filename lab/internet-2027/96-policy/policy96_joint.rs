@@ -134,6 +134,14 @@ impl Game {
             assert_eq!(receipt.event_ids, vec![rev + 1]);
             assert_eq!(self.sim.social_change(person, req).unwrap(), receipt);
             assert_eq!(self.rev(), rev + 1);
+        } else {
+            let expected = if req.expected_revision != rev {
+                "stale_revision"
+            } else {
+                "forbidden"
+            };
+            assert_eq!(receipt.reason, Some(expected));
+            assert!(receipt.event_ids.is_empty());
         }
     }
     fn grant(&mut self, actor: u64, target: u64, c: A) {
@@ -476,7 +484,7 @@ fn main() {
     assert!(!g.can(delegated, Action::Open, &private));
     let via_editor = g.publish(61, 2, V::Public, "Кружок канала");
     let editor_seq = g.rev();
-    let pending = g.request(
+    let mut pending = g.request(
         Some(61),
         a::Target::Post,
         g.sim.world.next_post_id().into(),
@@ -486,6 +494,11 @@ fn main() {
             text: "После отзыва".into(),
         },
     );
+    // Use an independent ID so a lost role is not mistaken for a duplicate.
+    pending.request_id = "draft96.pending_publish".into();
+    let prior = g.rev();
+    g.sim.world.validate_social(2, &pending).unwrap();
+    assert_eq!(g.rev(), prior); // canceled preflight has no effect
     g.grant(61, 2, A::RevokeEditor {});
     let revoke_seq = g.rev();
     assert!(!g.can(delegated, Action::Publish, &channel));
