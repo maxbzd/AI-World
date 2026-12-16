@@ -33,7 +33,15 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
-        public_effects(&mut payload);
+        // The same feed backs HTTP and WS. Never publish addresses, actors,
+        // checkout keys or terms, even if only one of the type tags matches.
+        let (kind, subject) = if kind == "checkout" || payload.get("type").and_then(Value::as_str) == Some("checkout") {
+            payload = json!({"type":"checkout"});
+            ("checkout".to_owned(), None)
+        } else {
+            public_effects(&mut payload);
+            (kind, subject)
+        };
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
     }
@@ -76,5 +84,28 @@ mod tests {
         assert_eq!(payload["actions"][0]["effects"][0][1]["amount"],-2000);
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
+    }
+
+    #[test]
+    fn checkout_order_is_not_a_public_event_payload() {
+        let path = std::env::temp_dir().join(format!("checkout-feed-{}", std::process::id()));
+        std::fs::create_dir(&path).unwrap();
+        let file = path.join("world.db");
+        let db = Connection::open(&file).unwrap();
+        db.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+        for (kind, tag) in [("checkout", "checkout"), ("checkout", "god"), ("god", "checkout")] {
+            let data = json!({"type":tag,"record":{"request_id":"private","address":"fictional","buyer":42}});
+            db.execute("INSERT INTO events(t,kind,subject,payload) VALUES (5,?,42,?)", params![kind, data.to_string()]).unwrap();
+        }
+        drop(db);
+        let (events, tail) = events_after(&file, 0, 8).unwrap();
+        assert_eq!((events.len(), tail), (3, 3));
+        for e in events {
+            assert_eq!(e["kind"], "checkout");
+            assert_eq!(e["subject"], Value::Null);
+            assert_eq!(e["payload"], json!({"type":"checkout"}));
+        }
+        std::fs::remove_file(file).unwrap();
+        std::fs::remove_dir(path).unwrap();
     }
 }
