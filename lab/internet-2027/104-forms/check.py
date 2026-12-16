@@ -1,4 +1,5 @@
 """Validate captured outputs. No green result on missing tests/rows or a partial replay."""
+from hashlib import sha256
 import json
 from pathlib import Path
 import statistics
@@ -42,9 +43,23 @@ def validate(lines, first):
 
 
 def suite(evidence):
+    lab=evidence.parent
+    legacy=rows(lab/'legacy.jsonl')
+    assert legacy==rows(evidence/'off.jsonl')
+    assert [t['seed'] for t in legacy]==[104001,104002,104003]
+    assert all((t['head'],t['minute'],t['api'],t['links'],t['synthetic_A_seats'],
+                t['synthetic_B_over'])==(17,0,404,0,2,1) for t in legacy)
+    screens=dict(line.split('  ',1)[::-1] for line in (lab/'SCREENS.sha256').read_text().splitlines())
+    assert set(screens)=={'screens/390-stale.jpg','screens/768-confirm.jpg','screens/1440-schedule.jpg'}
+    for filename,digest in screens.items():
+        assert sha256((lab/filename).read_bytes()).hexdigest()==digest
+    joint_digests=set()
     for batch,first in [('pilot',104001),('clean',104501)]:
         data=rows(evidence/f'{batch}-trace.jsonl')
         validate(data,first)
+        source={r['seed']:r['before'] for r in data}
+        if batch=='pilot':
+            assert source=={r['seed']:r['digest'] for r in legacy}
         broken=[dict(r) for r in data]
         broken[1]['charged']=1
         try:
@@ -65,10 +80,13 @@ def suite(evidence):
                 elif kind=='components':
                     assert t['components']==4 and t['final']==t['head']+8
                 elif kind=='recovery':
+                    assert t['old_digest']==source[t['seed']]!=t['new_digest']
                     assert t['off']==404 and t['copy_rows']==0 and t['confirmed_after_kill']==10
                 elif kind=='joint':
                     assert t['history'][0]<t['builder']<t['application']<t['booking']<t['cancel']==t['revision']
-    print('OK: complete cohorts, overpayment mutation rejected')
+                    joint_digests.add(t['digest'])
+    assert len(joint_digests)==6
+    print('OK: OFF baseline, screenshots, complete cohorts, overpayment mutation rejected')
 
 
 if __name__=='__main__':
