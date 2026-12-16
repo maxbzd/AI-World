@@ -167,6 +167,7 @@ impl Sim {
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
+            if let Event::GameV1 { record } = &ev { record.check(&sim.world, seq, t)?; }
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
@@ -1217,6 +1218,8 @@ impl Sim {
                         self.emit(t, Event::WorkMonthly { id, work: w.id, income_minor: 0, finished_quality: finished })?;
                     }
                     Some(p) => {
+                        // Once licensed, a game uses actual player receipts, never phantom sales.
+                        if self.world.games.managed(id, w.id) { continue; }
                         let age_m = ((t.0 - p.0) as f64 / (30.44 * 1440.0)).max(0.0);
                         let q = (w.quality as f64 / 50.0).powi(2);
                         let reach = (1.0 + r.followers as f64 / 2000.0).sqrt();

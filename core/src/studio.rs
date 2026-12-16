@@ -688,6 +688,9 @@ impl Sim {
             let _ = self.store.rollback();
             return Err(e);
         }
+        // Draft replacement resets the journal's sequence. Rebase the cursor before folding births.
+        self.world.journal_revision = self.store.games_connection()?.query_row(
+            "SELECT max(seq) FROM events", [], |row| row.get::<_, i64>(0))? - roster.len() as i64;
         self.world.residents.clear();
         for event in &roster {
             self.world.apply(t, event);

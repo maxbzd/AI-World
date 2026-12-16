@@ -378,6 +378,8 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub journal_revision: i64,
+    pub(crate) games: crate::games::Catalog,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -993,7 +995,9 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
+        if let Event::ActionResolved { id, actions, .. } = ev { self.games.observe(*id, t, actions); }
         match ev {
+            Event::GameV1 { record } => record.apply(self, t),
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;
@@ -1559,6 +1563,7 @@ impl World {
                 }
             }
         }
+        self.journal_revision += 1;
         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
         let touched: Vec<ResidentId> = match ev {
             Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),
@@ -2121,6 +2126,9 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = if self.games.is_empty() { original } else {
+            mix(original, fnv1a(&serde_json::to_vec(&self.games).expect("games serialize")))
+        };
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }
