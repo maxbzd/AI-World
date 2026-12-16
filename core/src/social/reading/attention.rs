@@ -148,7 +148,6 @@ pub fn choose(
         || memory.principal.is_some_and(|id| id != (w.seed, reader))
         || memory.last.is_some_and(|t| week < t.plus_days(7))
         || start < week
-        || start >= week.plus_days(1)
     {
         return None;
     }

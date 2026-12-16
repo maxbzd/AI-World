@@ -331,3 +331,26 @@ fn posting_spam_has_no_extra_lottery_tickets() {
         .is_none()
     );
 }
+
+// 87002 F, resident 25, week 51331: ordinary plans occupied 1680 minutes.
+// This is a valid slot with no time, not a duplicate or a second day to spend.
+#[test]
+fn long_plans_can_overrun_the_day_but_never_grant_tomorrows_budget() {
+    let w = willing();
+    let mut memory = Memory::default();
+    for elapsed in [1440, 1680, 2900] {
+        let s = Slot {
+            start: T.plus_minutes(elapsed),
+            ..slot(Policy::Personal)
+        };
+        let mut fresh = Memory::default();
+        let r = choose(&w, s, &mut fresh, |_, _| {
+            panic!("no lookup outside the day")
+        })
+        .unwrap();
+        assert_eq!(r.budget, 0);
+        assert!(r.read.is_none() && r.offered.is_empty());
+        memory = fresh;
+    }
+    assert!(choose(&w, slot(Policy::Personal), &mut memory, |_, _| panic!()).is_none());
+}

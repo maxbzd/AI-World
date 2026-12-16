@@ -128,7 +128,10 @@ def analyze(seed, mode, rows, obs):
         item = raw["choice"]
         assert reader % 7 and 0 < reader <= N
         key = reader, week
-        assert key not in slots and week <= start < week + DAY
+        assert key not in slots and week <= start
+        if start >= week + DAY:
+            assert item["budget"] == 0 and not item["offered"] and not item["read"]
+            total["overrun"] += 1
         slots.add(key)
         assert 0 <= item["budget"] <= 8
         if not item["budget"]:
