@@ -425,6 +425,9 @@ fn same_name_same_service_and_two_accounts_cannot_invent_a_wave() {
 #[test]
 fn draft_actors_cannot_publish_until_the_roster_is_committed() {
     let mut s = Sim::create_studio(Path::new(":memory:"), pack(), 130002, 4, brain()).unwrap();
+    // Desktop marks the editable roster explicitly (app/src/worlds.rs).
+    s.store.meta_set("studio", "pending").unwrap();
+    assert!(s.studio_open());
     let c = cmd(&s, 1, Origin::Independent);
     reject(&mut s, &host(&c), c, Reason::Denied);
     let revision = format!("{:016x}", s.world.digest());
@@ -435,6 +438,7 @@ fn draft_actors_cannot_publish_until_the_roster_is_committed() {
         .map(|r| crate::studio::Founder::from_resident(r, s.world.now))
         .collect();
     s.start_cast(people, &revision).unwrap();
+    assert!(!s.studio_open());
     let original = publish(&mut s, 1, Origin::Independent);
     assert_eq!(
         original.source_seq,
