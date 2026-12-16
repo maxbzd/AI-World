@@ -98,6 +98,7 @@ pub enum Event {
     Died { id: ResidentId, cause: String },
     /// A death's property and vehicles go to an heir (their loans were settled from the estate).
     Bequest { from: ResidentId, to: ResidentId, properties: Vec<u32>, vehicles: Vec<u32>, home: bool },
+    Address { record: Box<crate::addresses::Record> },
     Reseeded { seed: u64 },
     /// The player acted as God on people (one or many) with the given operations.
     /// The full written description of a person, made by the casting model.
@@ -153,6 +154,7 @@ impl Event {
             Event::CreatorIncome { .. } => "creator_income",
             Event::Died { .. } => "died",
             Event::Bequest { .. } => "bequest",
+            Event::Address { .. } => "address",
             Event::Reseeded { .. } => "reseeded",
             Event::God { .. } => "god",
             Event::Portrait { .. } => "portrait",
@@ -171,6 +173,7 @@ impl Event {
 
     pub fn subject(&self) -> Option<ResidentId> {
         match self {
+            Event::Address { .. } => None,
             Event::Born { id, .. }
             | Event::Reflected { id, .. }
             | Event::ActionResolved { id, .. }

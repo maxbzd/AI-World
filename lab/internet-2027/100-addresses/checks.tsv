@@ -1,0 +1,17 @@
+build	suite	passed	failed	ignored	elapsed_seconds
+native	core/src/lib.rs	111	0	2	39.64
+native	core/tests/engine.rs	46	0	3	1015.89
+native	core/tests/scale_replay.rs	4	0	0	2.46
+native	core/tests/studio_next.rs	3	0	0	1.69
+native	core/examples/address100.rs	11	0	0	3.08
+native	core/tests/discovery.rs	16	0	0	2.16
+native	core/tests/evidence_chain.rs	2	0	0	0.25
+native	core/tests/initiative_integration.rs	2	0	0	1.86
+native	core/tests/initiatives.rs	6	0	0	1.20
+native	core/tests/intent_planner.rs	24	0	0	7.72
+native	core/tests/personal.rs	8	0	0	2.48
+native	core/tests/review_balance.rs	16	0	0	62.73
+native	server/src/lib.rs	5	0	0	0.11
+pair	core/examples/address100.rs	11	0	0	3.28
+pair	core/examples/registry92.rs	9	0	0	4.49
+pair	server/src/lib.rs	6	0	0	0.28
