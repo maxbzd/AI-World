@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Замысел сайта · AI World</title>
+<link rel="stylesheet" href="/app/css/tokens.css">
+<link rel="stylesheet" href="/app/templates/desk.css">
+<script type="module" src="/app/templates/desk.js"></script>
+<script src="/menu/hb.js" defer></script>
+</head>
+<body>
+<header>
+  <a id="back" href="/">← В мир</a>
+  <span>AI World · Симуляция</span>
+</header>
+<main>
+  <aside>
+    <div class="eyebrow" id="scope">Режим Бога</div>
+    <h1>Замысел сайта</h1>
+    <p>Житель выбирает тему, язык и оформление. Вы решаете, сохранять ли результат.</p>
+    <form>
+      <fieldset>
+        <legend>Свой набор разделов</legend>
+        <label><input type="checkbox" value="diary">Дневник</label>
+        <label><input type="checkbox" value="guide">Справочник</label>
+        <label><input type="checkbox" value="portfolio">Портфолио</label>
+        <label><input type="checkbox" value="club">Клуб</label>
+      </fieldset>
+      <button type="submit" id="compose">Собрать</button>
+      <button type="button" id="auto">Выбор жителя</button>
+    </form>
+    <div id="status" aria-live="polite" role="status" tabindex="-1"></div>
+    <div id="actions"></div>
+  </aside>
+  <div id="preview"></div>
+</main>
+<dialog aria-labelledby="question">
+  <h2 id="question">Создать личный черновик?</h2>
+  <p>Режим Бога. Запись в игре: 0 мин и 0 ₴. Другие жители не увидят страницу, пока владелец её не опубликует.</p>
+  <button id="no" autofocus>Отмена</button>
+  <button id="yes" class="primary">Создать черновик</button>
+</dialog>
+</body>
+</html>
