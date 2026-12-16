@@ -38,6 +38,7 @@ python3 "$L/check.py" "$B" "$D/base-target/debug/examples/stock85" --fresh > "$D
 python3 "$L/measure.py" "$B/founders85" pilot "$D/pilot.json"
 python3 "$L/measure.py" "$B/founders85" holdout "$D/holdout.json"
 python3 "$L/measure.py" "$B/founders85" holdout "$D/split.json" --split --compare "$D/holdout.json"
+python3 "$L/lineage.py" "$B/founders85" "$D/holdout.json" > "$D/booking.json"
 python3 "$L/measure.py" "$B/founders85" fresh "$D/extra.json" --split
 git diff --check
 ```
