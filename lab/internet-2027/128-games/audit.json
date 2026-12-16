@@ -1,0 +1,81 @@
+{
+  "title_before_playable_release": "Три огня отлива",
+  "page": null,
+  "initial_digest": "5e190229b8f34d8d",
+  "sales": [
+    {
+      "seq": 1868,
+      "buyer": 3,
+      "before": [
+        500000,
+        338179,
+        0
+      ],
+      "after": [
+        512345,
+        325834,
+        12345
+      ]
+    },
+    {
+      "seq": 1869,
+      "buyer": 2,
+      "before": [
+        512345,
+        500000,
+        12345
+      ],
+      "after": [
+        524690,
+        487655,
+        24690
+      ]
+    }
+  ],
+  "reviews": [
+    [
+      1877,
+      1,
+      {
+        "count": 1,
+        "positive": 0
+      },
+      {
+        "count": 1,
+        "positive": 0
+      }
+    ],
+    [
+      1880,
+      2,
+      {
+        "count": 1,
+        "positive": 0
+      },
+      {
+        "count": 0,
+        "positive": 0
+      }
+    ],
+    [
+      1892,
+      2,
+      {
+        "count": 1,
+        "positive": 1
+      },
+      {
+        "count": 1,
+        "positive": 1
+      }
+    ]
+  ],
+  "bought_before_play": {
+    "active_7d": 0,
+    "buyers": 2,
+    "currency": "UAH",
+    "name": "Steam",
+    "price_minor": 12345,
+    "service_key": "steam"
+  }
+}
