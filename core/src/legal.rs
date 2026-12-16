@@ -136,7 +136,7 @@ pub fn describe(pack: &Pack, r: &Resident, country: &str, t: SimTime) -> String 
 /// What the move itself costs now: the journey, the movers and the first month's rent (kopiykas).
 pub fn relocation_cost(pack: &Pack, r: &Resident, dest: &crate::pack::CityCfg, t: SimTime) -> i64 {
     let infl = pack.inflation_at(t);
-    let ticket = pack.route(&r.city, &dest.id).map(|x| x.price_uah_2019).unwrap_or(6000.0);
+    let ticket = pack.route_at(&r.city, &dest.id, t).map(|x| x.price_uah_2019).unwrap_or(6000.0);
     let mover = pack.item("moving_service", Tier::Standard).map(|it| it.median).unwrap_or(4000.0) * if dest.country == r.citizenship { 1.0 } else { 2.0 };
     let rent = pack.item("rent_1br_month", r.lifestyle).or_else(|| pack.item("rent_1br_month", Tier::Standard)).map(|it| it.median).unwrap_or(9500.0) * dest.rent_level;
     ((ticket + mover + rent) * 100.0 * infl).round() as i64
@@ -262,7 +262,7 @@ pub fn destinations(pack: &Pack, r: &Resident, t: SimTime, limit: usize) -> Vec<
                     eligible_routes.push(path.id.clone());
                 }
             }
-            let route = pack.route(&r.city, &c.id).map(|x| format!("{:.0}h, about {:.0} UAH", x.hours, x.price_uah_2019)).unwrap_or_else(|| "no direct route known".into());
+            let route = pack.route_at(&r.city, &c.id, t).map(|x| format!("{:.0}h, about {:.0} UAH", x.hours, x.price_uah_2019)).unwrap_or_else(|| "no direct route known".into());
             crate::mind::DestinationView {
                 city: c.id.clone(),
                 name: c.name.clone(),

@@ -419,6 +419,8 @@ pub struct Pack {
     pub assets: crate::assets::AssetsCfg,
     pub inflation: Vec<(i32, f64)>,
     pub hash: u64,
+    // A projection of the opened world, never included in the immutable package hash.
+    pub(crate) transit: Option<crate::transit::State>,
 }
 
 /// A product a business is created with or adds: priced in base-year kopiykas for its district.
@@ -548,7 +550,7 @@ impl Pack {
         }
         inflation.sort_by_key(|(y, _)| *y);
 
-        let mut pack = Pack { world, start, items: catalog.item, professions: profs.profession, social: biz.social, archetypes: biz.archetype, taxonomy, routines, routine_leaves: vec![], migration, start_cities, city_catalog, assets, inflation, hash };
+        let mut pack = Pack { world, start, items: catalog.item, professions: profs.profession, social: biz.social, archetypes: biz.archetype, taxonomy, routines, routine_leaves: vec![], migration, start_cities, city_catalog, assets, inflation, hash, transit: None };
         pack.validate()?;
         pack.validate_catalog()?;
         pack.routine_leaves = pack.routines.iter().map(|r| pack.classify(&r.query).map(|c| c.id.clone())).collect();

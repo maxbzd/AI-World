@@ -93,6 +93,20 @@ pub async fn create(app: &Arc<App>, name: &str, residents: u32, seed: Option<u64
     Ok(id)
 }
 
+/// Read the source via a consistent SQLite snapshot, including any committed WAL pages.
+pub(crate) fn copy_snapshot(s: &Path, d: &Path) -> Result<()> {
+    if s.join("pack").is_dir() {
+        copy_dir(&s.join("pack"), &d.join("pack"))?;
+    }
+    if s.join("photos").is_dir() {
+        copy_dir(&s.join("photos"), &d.join("photos"))?;
+    }
+    let c = rusqlite::Connection::open_with_flags(s.join("world.db"), rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    c.busy_timeout(std::time::Duration::from_secs(10))?;
+    c.execute("VACUUM INTO ?1", [d.join("world.db").to_string_lossy().as_ref()])?;
+    Ok(())
+}
+
 /// An exact copy of a world as it is now; with `reseed` the future of the copy goes differently.
 pub async fn duplicate(app: &Arc<App>, id: &str, name: &str, reseed: bool) -> Result<String> {
     check_id(id)?;
@@ -102,15 +116,7 @@ pub async fn duplicate(app: &Arc<App>, id: &str, name: &str, reseed: bool) -> Re
     let dir = app.world_dir(&new);
     let (s, d, seed) = (src_dir.clone(), dir.clone(), (now_unix() * 40503) % 1_000_000_000);
     let r: Result<()> = tokio::task::spawn_blocking(move || {
-        if s.join("pack").is_dir() {
-            copy_dir(&s.join("pack"), &d.join("pack"))?;
-        }
-        if s.join("photos").is_dir() {
-            copy_dir(&s.join("photos"), &d.join("photos"))?;
-        }
-        let c = rusqlite::Connection::open_with_flags(s.join("world.db"), rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-        c.busy_timeout(std::time::Duration::from_secs(10))?;
-        c.execute("VACUUM INTO ?1", [d.join("world.db").to_string_lossy().as_ref()])?;
+        copy_snapshot(&s, &d)?;
         if reseed {
             let store = aiworld_core::store::Store::open(&d.join("world.db"))?;
             let now: i64 = store.meta_get("now")?.and_then(|v| v.parse().ok()).unwrap_or(0);

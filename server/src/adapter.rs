@@ -204,7 +204,7 @@ pub fn snapshot(sim: &Sim) -> Value {
         .take(60)
         .map(|p| json!({"id": p.id, "author": p.author, "author_name": name(p.author), "text": p.text, "topic": p.topic, "likes": p.likes, "comments": p.comments, "date": p.at.date_string()}))
         .collect();
-    json!({
+    let mut snapshot = json!({
         "seed": w.seed,
         "now_minutes": w.now.0,
         "date": w.now.date_string(),
@@ -214,7 +214,11 @@ pub fn snapshot(sim: &Sim) -> Value {
         "businesses": businesses,
         "posts": posts,
         "scene": scene_records(sim),
-    })
+    });
+    if let Some(law) = sim.transit() {
+        snapshot["transit"] = json!(law);
+    }
+    snapshot
 }
 
 /// Runs the world. On a failed run the core leaves the file unchanged but the in-memory state is

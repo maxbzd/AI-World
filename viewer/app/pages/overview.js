@@ -131,7 +131,14 @@ export default function mount(host) {
     const mood = st?.wellbeing?.mood;
 
     brief.hidden = false;
-    const label = esc(ruDate(w.date))+' · '+count(alive,'житель','жителя','жителей')+' · '+count(cities,'город','города','городов');
+    let label = esc(ruDate(w.date))+' · '+count(alive,'житель','жителя','жителей')+' · '+count(cities,'город','города','городов');
+    if (w.transit) {
+      const { terms, start, stopped } = w.transit;
+      const end = start + terms.days * 1440;
+      const status = stopped == null ? 'билет и время ' + (terms.percent > 0 ? '+' : '') + terms.percent + '% · ещё ' +
+        Math.ceil((end - w.now_minutes) / 1440) + ' дн.' : (stopped < end ? 'отменено' : 'срок истёк');
+      label += ' · Ветка Б · ' + esc(cityName(terms.city)) + ' · ' + esc(status);
+    }
     if (head.dataset.label!==label) { head.dataset.label=label; head.innerHTML=pageHead('Сцена',label); }
     population.set(w);
     stage.set(w,{error:R.world.error});

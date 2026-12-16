@@ -1310,7 +1310,8 @@ impl World {
                 self.push_diary(*id, format!("{}: died ({cause})", t.date_string()));
             }
             Event::Reseeded { seed } => self.seed = *seed,
-            Event::Quotes { .. } => {}
+            // Price rules belong to the simulation's pack, not a resident's ledger.
+            Event::TransitV1 { .. } | Event::Quotes { .. } => {}
             Event::GroupMonthly { group, pairs } => {
                 let members: Vec<ResidentId> = self.groups.get(group).map(|g| g.members.iter().copied().collect()).unwrap_or_default();
                 for m in members {
