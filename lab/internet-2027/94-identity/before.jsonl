@@ -1,0 +1,3 @@
+{"create":11,"grant":12,"post_count":[1,2],"publish":13,"publish_after_quit":{"accepted":true,"amount_minor":0,"cost_minutes":0,"event_ids":[15],"reason":null,"revision":15},"quit":14,"quit_minutes":60,"role_after_restart":"editor","seed":94001,"setup":10}
+{"create":11,"grant":12,"post_count":[1,2],"publish":13,"publish_after_quit":{"accepted":true,"amount_minor":0,"cost_minutes":0,"event_ids":[15],"reason":null,"revision":15},"quit":14,"quit_minutes":60,"role_after_restart":"editor","seed":94002,"setup":10}
+{"create":11,"grant":12,"post_count":[1,2],"publish":13,"publish_after_quit":{"accepted":true,"amount_minor":0,"cost_minutes":0,"event_ids":[15],"reason":null,"revision":15},"quit":14,"quit_minutes":60,"role_after_restart":"editor","seed":94003,"setup":10}
