@@ -37,7 +37,7 @@ export function mountTransit(root, worlds, enabled, ui) {
       button.onclick = () => ui.act(button, async () => {
         const ok = await ui.dialog({
           title: 'Вернуть обычные маршруты?',
-          body: 'В мире «' + w.name + '» с ' + stamp(w.now_minutes) +
+          body: 'В мире «' + esc(w.name) + '» с ' + stamp(w.now_minutes) +
             ' билеты и время в пути вернутся к обычным. Уже решённые поездки и вся история останутся.',
           ok: 'Вернуть обычные', cancel: 'Оставить правило',
         });
