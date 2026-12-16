@@ -1,0 +1,382 @@
+{
+  "seed": 73021,
+  "count": 48,
+  "days": 26,
+  "width": 1024,
+  "errors": [],
+  "warnings": [],
+  "http_errors": [],
+  "gl": {
+    "journal-before": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "journal-after": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "1-blocks": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "2-high": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "3-street": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "4-blocks": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "5-high": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "6-street": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "7-blocks": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "8-high": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "9-street": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "10-blocks": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "interior-before": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "interior-after": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "street-return": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "building": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "building-return": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "panorama-before": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "panorama-after": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "manual": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    }
+  },
+  "writes": [
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ],
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ],
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ],
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ],
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ],
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ]
+  ],
+  "city": "warsaw",
+  "actor": 24,
+  "date": "2019-01-26",
+  "seq": 1062,
+  "digest": "5423a14711ee749a",
+  "browser": "156.0.8078.129",
+  "gpu": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "shading": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+    "maxVaryings": 31,
+    "maxTextures": 32
+  },
+  "journal": {
+    "pose": {
+      "city": "warsaw",
+      "x": -5440,
+      "z": -4160,
+      "r": 1120,
+      "az": 0.56,
+      "tilt": 1.16,
+      "season": 3,
+      "time": 14,
+      "weather": "clear",
+      "triangles": 230411
+    },
+    "full_mae": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "center_mae": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "contrast": [
+      68.1137717489742,
+      68.30846040273954,
+      61.10455776277898
+    ]
+  },
+  "switches": [
+    [
+      "blocks",
+      222,
+      274533
+    ],
+    [
+      "high",
+      1000,
+      218691
+    ],
+    [
+      "street",
+      62,
+      226457
+    ],
+    [
+      "blocks",
+      222,
+      274533
+    ],
+    [
+      "high",
+      1000,
+      218691
+    ],
+    [
+      "street",
+      62,
+      226457
+    ],
+    [
+      "blocks",
+      222,
+      274533
+    ],
+    [
+      "high",
+      1000,
+      218691
+    ],
+    [
+      "street",
+      62,
+      226457
+    ],
+    [
+      "blocks",
+      222,
+      274533
+    ]
+  ],
+  "interior": {
+    "pose": {
+      "city": "warsaw",
+      "x": -5440,
+      "z": -4160,
+      "r": 222,
+      "az": 0.56,
+      "tilt": 0.74,
+      "season": 3,
+      "time": 14,
+      "weather": "clear",
+      "triangles": 274533
+    },
+    "full_mae": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "center_mae": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "contrast": [
+      70.39196983771828,
+      49.78172813132228,
+      42.944678047096595
+    ],
+    "room": {
+      "source": "gallery",
+      "district": "bielany",
+      "whole": false,
+      "kind": "flat",
+      "title": "Marta Wieczorek",
+      "seed": 0,
+      "open": true,
+      "night": false,
+      "staff": 2,
+      "people": 1,
+      "company": null,
+      "resident": 7,
+      "building": null,
+      "floor": 1,
+      "floors": null,
+      "units": null,
+      "gross": null,
+      "index": 0,
+      "area": null,
+      "draws": 20,
+      "triangles": 59388,
+      "film": false,
+      "moving": false,
+      "sales": null,
+      "stock": null,
+      "progress": 0.42,
+      "textures": 9,
+      "geometries": 7
+    }
+  },
+  "building": {
+    "street": {
+      "city": "warsaw",
+      "x": -2953.4505066000957,
+      "z": -211.049738999804,
+      "r": 118,
+      "az": 1.05,
+      "tilt": 0.63,
+      "season": 3,
+      "time": 14,
+      "weather": "clear",
+      "triangles": 213630
+    },
+    "hit": [
+      0.7,
+      0.45
+    ],
+    "attempts": 2,
+    "room": {
+      "source": "empty",
+      "district": null,
+      "whole": false,
+      "kind": "office",
+      "title": "Нет привязки",
+      "seed": 2652740668,
+      "open": false,
+      "night": false,
+      "staff": 0,
+      "people": 0,
+      "company": null,
+      "resident": null,
+      "building": 57026218,
+      "floor": 1,
+      "floors": 3,
+      "units": 6,
+      "gross": 398.8349999999935,
+      "index": 0,
+      "area": 57.970001160536015,
+      "draws": 16,
+      "triangles": 74638,
+      "film": false,
+      "moving": false,
+      "sales": null,
+      "stock": null,
+      "progress": 0.42,
+      "textures": 19,
+      "geometries": 27
+    }
+  },
+  "panorama": {
+    "pose": {
+      "city": "warsaw",
+      "x": -2073.954306600208,
+      "z": -778.1187389996675,
+      "r": 7300,
+      "az": 1.12,
+      "tilt": 0.68,
+      "season": 3,
+      "time": 14,
+      "weather": "clear",
+      "triangles": 838458
+    },
+    "full_mae": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "center_mae": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "contrast": [
+      51.65504489914722,
+      48.05452678890591,
+      47.88754461398446
+    ]
+  },
+  "manual": {
+    "city": "warsaw",
+    "x": -2073.954306600208,
+    "z": -778.1187389996675,
+    "r": 6833.755309328818,
+    "az": 1.12,
+    "tilt": 0.68,
+    "season": 3,
+    "time": 14,
+    "weather": "clear",
+    "triangles": 756320
+  },
+  "final_digest": "5423a14711ee749a",
+  "heartbeats": 6
+}
