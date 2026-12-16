@@ -1,0 +1,3 @@
+390 fixture only: 128 → 124 → unsupported private response rejected
+768 fixture only: 128 → 124 → unsupported private response rejected
+1440 fixture only: 128 → 124 → unsupported private response rejected
