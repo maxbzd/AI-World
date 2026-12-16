@@ -1,0 +1,108 @@
+{
+  "browser": "156.0.8078.129",
+  "gpu": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "shading": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+    "maxVaryings": 31,
+    "maxTextures": 32
+  },
+  "errors": [],
+  "warnings": [],
+  "programs": [],
+  "steps": [
+    {
+      "stage": "embedded",
+      "triangles": 372998,
+      "errors": 0,
+      "elapsed": 15.31
+    },
+    {
+      "stage": "summer",
+      "triangles": 298270,
+      "errors": 0,
+      "elapsed": 18.2
+    },
+    {
+      "stage": "square",
+      "triangles": 581430,
+      "errors": 0,
+      "elapsed": 25.61
+    },
+    {
+      "stage": "winter-night",
+      "triangles": 542044,
+      "errors": 0,
+      "elapsed": 28.36
+    },
+    {
+      "stage": "standalone",
+      "triangles": 255421,
+      "errors": 0,
+      "elapsed": 302.36
+    },
+    {
+      "stage": "street-address",
+      "triangles": 392640,
+      "errors": 0,
+      "elapsed": 309.38
+    },
+    {
+      "stage": "district-0",
+      "triangles": 235451,
+      "errors": 0,
+      "elapsed": 315.94
+    },
+    {
+      "stage": "district-1",
+      "triangles": 270422,
+      "errors": 0,
+      "elapsed": 320.08
+    },
+    {
+      "stage": "district-2",
+      "triangles": 25991,
+      "errors": 0,
+      "elapsed": 371.91
+    },
+    {
+      "stage": "district-3",
+      "triangles": 229107,
+      "errors": 0,
+      "elapsed": 395.03
+    },
+    {
+      "stage": "district-4",
+      "triangles": 217815,
+      "errors": 0,
+      "elapsed": 411.59
+    },
+    {
+      "stage": "district-5",
+      "triangles": 148324,
+      "errors": 0,
+      "elapsed": 421.93
+    },
+    {
+      "stage": "district-6",
+      "triangles": 236656,
+      "errors": 0,
+      "elapsed": 439.39
+    },
+    {
+      "stage": "district-7",
+      "triangles": 161570,
+      "errors": 0,
+      "elapsed": 468.13
+    }
+  ],
+  "standalone_gpu": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "shading": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+    "maxVaryings": 31,
+    "maxTextures": 32
+  },
+  "complete": false,
+  "reason": "Stopped after ~9 min at diagnostic CPU budget (exit 130); no coverage beyond district-7."
+}

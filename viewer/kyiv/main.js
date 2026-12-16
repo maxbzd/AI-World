@@ -1,3 +1,6 @@
+import { retire } from './retire.js';
+import { presentQueue } from './presentQueue.js';
+import { flatMap } from './flatMap.js';
 import { rideCamera } from './ride.js';
 import { interiors } from './interiors.js';
 import { city, isKyiv, profile } from './cities.js';
@@ -29,7 +32,43 @@ async function start() {
     return;
   }
   status.textContent = 'Загрузка карты…';
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const options = { antialias: true, powerPreference: 'high-performance' };
+  // Match three r160's context attributes. Let Three keep its normal alpha
+  // and clear semantics rather than supplying the context as an external one.
+  const context = () => canvas.getContext('webgl2', { ...options, alpha: true, stencil: true });
+  if (!context()) {
+    options.antialias = false;
+    if (!context()) return flatMap(canvas, city, api);
+  }
+  const renderer = new T.WebGLRenderer({ canvas, ...options });
+  api.renderer = 'webgl2';
+  const presentations = presentQueue(renderer.getContext());
+  // Three restores its own GL state. Our camera, cached passes and still frames
+  // are application state: a restored context has not drawn any of them yet.
+  const notice = document.createElement('div');
+  notice.id = 'context-status';
+  notice.className = 'glass';
+  notice.setAttribute('role', 'status');
+  notice.textContent = 'Связь с графикой прервана. Ждём восстановления…';
+  const retry = document.createElement('button');
+  retry.textContent = 'Перезагрузить карту';
+  retry.onclick = () => location.reload();
+  notice.append(retry);
+  let retireFrame, resume;
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    presentations.release();
+    api.contextLost = true;
+    api.ready = false;
+    document.body.append(notice);
+    retireFrame?.();
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    api.contextLost = false;
+    renderer.shadowMap.needsUpdate = true;
+    resume?.();
+    notice.remove();
+  });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -603,11 +642,23 @@ async function start() {
       daylight();
     },
     exit() {
+      api.ready = false;
       renderer.shadowMap.needsUpdate = true;
       dirty = true;
       canvas.focus();
     },
   });
+  retireFrame = () => {
+    const live = panorama?.userData.live;
+    retire(scene, rooms.scene, live?.layer);
+    live?.release();
+    panorama?.userData.prepare.invalidate();
+    weather.release();
+  };
+  resume = () => {
+    rooms.invalidate();
+    dirty = true;
+  };
   if (block) {
     const b = document.createElement('button');
     b.textContent = 'Дом';
@@ -731,15 +782,20 @@ async function start() {
     lastLive = 0,
     announced = false;
   function frame(now) {
+    if (!paused && !api.contextLost && presentations.busy()) {
+      requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.min((now - last) / 1000, 0.12);
     last = now;
-    if (!paused) {
+    if (!paused && !api.contextLost) {
       if ($('#hour').value === 'auto') {
         time = (time + dt * 0.22) % 24;
         daylight();
       }
       if (rooms.active) {
         rooms.frame(dt);
+        if (api.room?.triangles && !api.errors.length) api.ready = true;
         requestAnimationFrame(frame);
         return;
       }
@@ -832,6 +888,7 @@ async function start() {
           api.live = null;
           renderer.render(scene, camera);
         }
+        presentations.sent();
         Object.assign(api, {
           ready: settled && full.size === wanted.size && !panorama?.userData.district?.pending(),
           street: wide ? null : (detail?.userData.stats ?? null),
@@ -905,6 +962,7 @@ async function start() {
         const { openDay } = await import('./follow-day.js');
         openDay({ host, idx, city, fly, api, turn(az) {
           state.az = az;
+          api.ready = false;
           $('#north i').style.transform = 'rotate(' + az + 'rad)';
           dirty = true;
         } });
@@ -936,6 +994,7 @@ async function start() {
     pending.clear();
     reuse.clear();
     scene.clear();
+    presentations.release();
     renderer.dispose();
     renderer.forceContextLoss();
   });

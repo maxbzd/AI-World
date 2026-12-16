@@ -1,0 +1,390 @@
+{
+  "seed": 59001,
+  "count": 40,
+  "days": 40,
+  "width": 1150,
+  "errors": [],
+  "warnings": [],
+  "http_errors": [],
+  "gl": {
+    "journal-before": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "journal-after": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "1-blocks": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "2-high": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "3-street": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "4-blocks": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "5-high": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "6-street": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "7-blocks": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "8-high": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "9-street": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "10-blocks": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "interior-before": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "interior-after": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "street-return": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "building": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "building-return": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "panorama-before": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "panorama-after": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    },
+    "manual": {
+      "extension": true,
+      "lost": false,
+      "error": 0
+    }
+  },
+  "writes": [
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ],
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ],
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ],
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ],
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ],
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ],
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ],
+    [
+      "POST",
+      "/app/api/heartbeat"
+    ]
+  ],
+  "city": "kyiv",
+  "actor": 17,
+  "date": "2019-02-07",
+  "seq": 1422,
+  "digest": "c990031a73b19531",
+  "browser": "156.0.8078.129",
+  "gpu": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "shading": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+    "maxVaryings": 31,
+    "maxTextures": 32
+  },
+  "journal": {
+    "pose": {
+      "city": "kyiv",
+      "x": 7360,
+      "z": 320,
+      "r": 1120,
+      "az": 0.56,
+      "tilt": 1.16,
+      "season": 3,
+      "time": 14,
+      "weather": "clear",
+      "triangles": 148724
+    },
+    "full_mae": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "center_mae": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "contrast": [
+      62.60215417157875,
+      59.72204109631089,
+      53.35282160955201
+    ]
+  },
+  "switches": [
+    [
+      "blocks",
+      222,
+      333514
+    ],
+    [
+      "high",
+      1000,
+      133931
+    ],
+    [
+      "street",
+      62,
+      296291
+    ],
+    [
+      "blocks",
+      222,
+      333514
+    ],
+    [
+      "high",
+      1000,
+      133931
+    ],
+    [
+      "street",
+      62,
+      296291
+    ],
+    [
+      "blocks",
+      222,
+      333514
+    ],
+    [
+      "high",
+      1000,
+      133931
+    ],
+    [
+      "street",
+      62,
+      296291
+    ],
+    [
+      "blocks",
+      222,
+      333514
+    ]
+  ],
+  "interior": {
+    "pose": {
+      "city": "kyiv",
+      "x": 7360,
+      "z": 320,
+      "r": 222,
+      "az": 0.56,
+      "tilt": 0.74,
+      "season": 3,
+      "time": 14,
+      "weather": "clear",
+      "triangles": 333514
+    },
+    "full_mae": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "center_mae": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "contrast": [
+      73.5264604138998,
+      47.579914971517994,
+      39.935833925226284
+    ],
+    "room": {
+      "source": "gallery",
+      "district": "desnianskyi",
+      "whole": false,
+      "kind": "office",
+      "title": "Кравченко barbershop",
+      "seed": 0,
+      "open": true,
+      "night": false,
+      "staff": 2,
+      "people": 2,
+      "company": 1,
+      "resident": null,
+      "building": null,
+      "floor": 1,
+      "floors": null,
+      "units": null,
+      "gross": null,
+      "index": 0,
+      "area": null,
+      "draws": 24,
+      "triangles": 81426,
+      "film": false,
+      "moving": false,
+      "sales": null,
+      "stock": null,
+      "progress": 0.42,
+      "textures": 8,
+      "geometries": 7
+    }
+  },
+  "building": {
+    "street": {
+      "city": "kyiv",
+      "x": -998.3,
+      "z": -7181.5,
+      "r": 58,
+      "az": 0.86,
+      "tilt": 0.55,
+      "season": 3,
+      "time": 14,
+      "weather": "clear",
+      "triangles": 268294
+    },
+    "hit": [
+      0.3,
+      0.45
+    ],
+    "attempts": 1,
+    "room": {
+      "source": "empty",
+      "district": null,
+      "whole": false,
+      "kind": "cafe",
+      "title": "Нет привязки",
+      "seed": 2693038302,
+      "open": false,
+      "night": false,
+      "staff": 0,
+      "people": 0,
+      "company": null,
+      "resident": null,
+      "building": 90542032,
+      "floor": 1,
+      "floors": 5,
+      "units": 8,
+      "gross": 607.5600000000079,
+      "index": 0,
+      "area": 72.96207084486045,
+      "draws": 19,
+      "triangles": 124212,
+      "film": false,
+      "moving": false,
+      "sales": null,
+      "stock": null,
+      "progress": 0.42,
+      "textures": 19,
+      "geometries": 26
+    }
+  },
+  "panorama": {
+    "pose": {
+      "city": "kyiv",
+      "x": -100,
+      "z": -5230,
+      "r": 7980,
+      "az": -0.74,
+      "tilt": 0.695,
+      "season": 3,
+      "time": 14,
+      "weather": "clear",
+      "triangles": 753859
+    },
+    "full_mae": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "center_mae": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "contrast": [
+      55.28289289882604,
+      48.83329146175976,
+      48.293469744319765
+    ]
+  },
+  "manual": {
+    "city": "kyiv",
+    "x": -100,
+    "z": -5230,
+    "r": 7470.324297047118,
+    "az": -0.74,
+    "tilt": 0.695,
+    "season": 3,
+    "time": 14,
+    "weather": "clear",
+    "triangles": 723213
+  },
+  "final_digest": "c990031a73b19531",
+  "heartbeats": 8
+}

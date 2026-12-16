@@ -19,7 +19,7 @@ const wet = {
 function reflector() {
   const mirror = new T.PerspectiveCamera();
   let target;
-  return (renderer, scene, camera, y, radius) => {
+  const draw = (renderer, scene, camera, y, radius) => {
     wet.mirrorLevel.value = -1000;
     wet.reflection.value = null;
     if (!conditions.y || radius > 380 || camera.position.y < y + 1) return;
@@ -54,6 +54,12 @@ function reflector() {
     wet.reflection.value = target.texture;
     wet.mirrorLevel.value = y;
   };
+  draw.release = () => {
+    target?.dispose();
+    target = null;
+    wet.reflection.value = null;
+  };
+  return draw;
 }
 
 export function dampSurface(s) {
@@ -212,6 +218,7 @@ export function createWeather(scene, onChange) {
   for (const b of buttons) b.onclick = () => choose(b.dataset.mode);
   amount.oninput = () => choose(mode);
   return {
+    release: mirror.release,
     // Transfer precipitation to the live pass with the same camera and depth.
     setLayer(parent) {
       const next = parent || scene;

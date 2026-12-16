@@ -1,0 +1,298 @@
+{
+  "browser": "156.0.8078.129",
+  "gpu": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+    "shading": "WebGL GLSL ES 1.0 (OpenGL ES GLSL ES 1.0 Chromium)",
+    "maxVaryings": 31,
+    "maxTextures": 32
+  },
+  "programs": [
+    {
+      "label": "sky",
+      "linked": false,
+      "info": "Fragment shader is not compiled.\n",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": false,
+          "info": "ERROR: 0:69: 'textureSize' : no matching overloaded function found\nERROR: 0:132: 'textureLod' : no matching overloaded function found\nERROR: 0:132: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:132: '=' : dimension mismatch\nERROR: 0:132: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:133: 'textureLod' : no matching overloaded function found\nERROR: 0:133: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:133: '=' : dimension mismatch\nERROR: 0:133: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\n"
+        }
+      ]
+    },
+    {
+      "label": "terrain",
+      "linked": false,
+      "info": "Fragment shader is not compiled.\n",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": false,
+          "info": "ERROR: 0:69: 'textureSize' : no matching overloaded function found\nERROR: 0:132: 'textureLod' : no matching overloaded function found\nERROR: 0:132: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:132: '=' : dimension mismatch\nERROR: 0:132: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:133: 'textureLod' : no matching overloaded function found\nERROR: 0:133: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:133: '=' : dimension mismatch\nERROR: 0:133: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:147: 'textureLod' : no matching overloaded function found\nERROR: 0:147: 'g' :  field selection requires structure or vector on left hand side\nERROR: 0:167: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:199: 'textureLod' : no matching overloaded function found\nERROR: 0:199: '=' : dimension mismatch\nERROR: 0:199: '=' : cannot convert from 'const mediump float' to 'highp 4-component vector of float'\nERROR: 0:209: 'textureLod' : no matching overloaded function found\nERROR: 0:209: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:209: '=' : dimension mismatch\nERROR: 0:209: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:210: 'textureLod' : no matching overloaded function found\nERROR: 0:210: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:210: '=' : dimension mismatch\nERROR: 0:210: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:317: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:334: 'textureLod' : no matching overloaded function found\nERROR: 0:334: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:334: '=' : dimension mismatch\nERROR: 0:334: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:347: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:347: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:351: 'textureLod' : no matching overloaded function found\nERROR: 0:351: 'g' :  field selection requires structure or vector on left hand side\nERROR: 0:374: 'textureLod' : no matching overloaded function found\nERROR: 0:374: 'a' :  field selection requires structure or vector on left hand side\n"
+        }
+      ]
+    },
+    {
+      "label": "block",
+      "linked": false,
+      "info": "Fragment shader is not compiled.\n",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": false,
+          "info": "ERROR: 0:70: 'textureSize' : no matching overloaded function found\nERROR: 0:133: 'textureLod' : no matching overloaded function found\nERROR: 0:133: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:133: '=' : dimension mismatch\nERROR: 0:133: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:134: 'textureLod' : no matching overloaded function found\nERROR: 0:134: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:134: '=' : dimension mismatch\nERROR: 0:134: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:160: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:160: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:182: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:207: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:220: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:228: 'variation' : Index expression can only contain const or loop symbols\nERROR: 0:279: 'variation' : Index expression can only contain const or loop symbols\nERROR: 0:356: 'textureLod' : no matching overloaded function found\nERROR: 0:356: 'g' :  field selection requires structure or vector on left hand side\nERROR: 0:357: 'textureLod' : no matching overloaded function found\nERROR: 0:357: 'g' :  field selection requires structure or vector on left hand side\n"
+        }
+      ]
+    },
+    {
+      "label": "lamp",
+      "linked": false,
+      "info": "Vertex shader is not compiled.\n",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": false,
+          "info": "ERROR: 0:72: 'textureLod' : no matching overloaded function found\nERROR: 0:72: 'a' :  field selection requires structure or vector on left hand side\n"
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "shore",
+      "linked": false,
+      "info": "Fragment shader is not compiled.\n",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": false,
+          "info": "ERROR: 0:69: 'textureSize' : no matching overloaded function found\nERROR: 0:132: 'textureLod' : no matching overloaded function found\nERROR: 0:132: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:132: '=' : dimension mismatch\nERROR: 0:132: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:133: 'textureLod' : no matching overloaded function found\nERROR: 0:133: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:133: '=' : dimension mismatch\nERROR: 0:133: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:143: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:145: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:145: 'GL_OES_standard_derivatives' : extension is disabled\n"
+        }
+      ]
+    },
+    {
+      "label": "furniture",
+      "linked": false,
+      "info": "Fragment shader is not compiled.\n",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": false,
+          "info": "ERROR: 0:70: 'textureSize' : no matching overloaded function found\nERROR: 0:133: 'textureLod' : no matching overloaded function found\nERROR: 0:133: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:133: '=' : dimension mismatch\nERROR: 0:133: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:134: 'textureLod' : no matching overloaded function found\nERROR: 0:134: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:134: '=' : dimension mismatch\nERROR: 0:134: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:147: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:147: 'GL_OES_standard_derivatives' : extension is disabled\n"
+        }
+      ]
+    },
+    {
+      "label": "furnitureLUMINOUS",
+      "linked": false,
+      "info": "Fragment shader is not compiled.\n",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": false,
+          "info": "ERROR: 0:71: 'textureSize' : no matching overloaded function found\nERROR: 0:134: 'textureLod' : no matching overloaded function found\nERROR: 0:134: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:134: '=' : dimension mismatch\nERROR: 0:134: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:135: 'textureLod' : no matching overloaded function found\nERROR: 0:135: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:135: '=' : dimension mismatch\nERROR: 0:135: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:148: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:148: 'GL_OES_standard_derivatives' : extension is disabled\n"
+        }
+      ]
+    },
+    {
+      "label": "furnitureMONUMENT",
+      "linked": false,
+      "info": "Fragment shader is not compiled.\n",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": false,
+          "info": "ERROR: 0:71: 'textureSize' : no matching overloaded function found\nERROR: 0:134: 'textureLod' : no matching overloaded function found\nERROR: 0:134: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:134: '=' : dimension mismatch\nERROR: 0:134: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:135: 'textureLod' : no matching overloaded function found\nERROR: 0:135: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:135: '=' : dimension mismatch\nERROR: 0:135: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:148: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:148: 'GL_OES_standard_derivatives' : extension is disabled\n"
+        }
+      ]
+    },
+    {
+      "label": "compositor",
+      "linked": false,
+      "info": "Fragment shader is not compiled.\n",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": false,
+          "info": "ERROR: 0:52: 'gl_FragDepth' : undeclared identifier\nERROR: 0:52: 'assign' : l-value required (can't modify a const)\nERROR: 0:56: 'textureSize' : no matching overloaded function found\nWARNING: 0:56: '/' : Divide by zero during constant folding\nWARNING: 0:56: '/' : Divide by zero during constant folding\n"
+        }
+      ]
+    },
+    {
+      "label": "compositor",
+      "linked": false,
+      "info": "Fragment shader is not compiled.\n",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": false,
+          "info": "ERROR: 0:71: 'textureSize' : no matching overloaded function found\nERROR: 0:134: 'textureLod' : no matching overloaded function found\nERROR: 0:134: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:134: '=' : dimension mismatch\nERROR: 0:134: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:135: 'textureLod' : no matching overloaded function found\nERROR: 0:135: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:135: '=' : dimension mismatch\nERROR: 0:135: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:149: 'textureLod' : no matching overloaded function found\nERROR: 0:149: 'g' :  field selection requires structure or vector on left hand side\nERROR: 0:169: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:201: 'textureLod' : no matching overloaded function found\nERROR: 0:201: '=' : dimension mismatch\nERROR: 0:201: '=' : cannot convert from 'const mediump float' to 'highp 4-component vector of float'\nERROR: 0:211: 'textureLod' : no matching overloaded function found\nERROR: 0:211: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:211: '=' : dimension mismatch\nERROR: 0:211: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:212: 'textureLod' : no matching overloaded function found\nERROR: 0:212: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:212: '=' : dimension mismatch\nERROR: 0:212: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:268: 'textureLod' : no matching overloaded function found\nERROR: 0:268: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:268: '=' : dimension mismatch\nERROR: 0:268: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:270: 'textureLod' : no matching overloaded function found\nERROR: 0:270: 'a' :  field selection requires structure or vector on left hand side\n"
+        }
+      ]
+    },
+    {
+      "label": "precipitation",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "dampSurface",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "facade",
+      "linked": false,
+      "info": "Fragment shader is not compiled.\n",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": false,
+          "info": "ERROR: 0:63: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:116: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:1140: 'GL_OES_standard_derivatives' : extension is disabled\n"
+        }
+      ]
+    },
+    {
+      "label": "road",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "forest",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "forest",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    }
+  ],
+  "errors": [
+    "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  disabled by enterprise policy or commandline switch",
+    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:69: 'textureSize' : no matching overloaded function found\nERROR: 0:132: 'textureLod' : no matching overloaded function found\nERROR: 0:132: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:132: '=' : dimension mismatch\nERROR: 0:132: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:133: 'textureLod' : no matching overloaded function found\nERROR: 0:133: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:133: '=' : dimension mismatch\nERROR: 0:133: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\n\n  64:   float sunShade(vec3 n){\n  65:     vec3 uvw=(sunProjection*vec4(world+n*1.8,1.)).xyz*.5+.5;\n  66:     float edge=max(abs(uvw.x-.5),abs(uvw.y-.5));\n  67:     float weight=shadowStrength*(1.-smoothstep(.36,.495,edge));\n  68:     if(weight<.01) return 0.;\n> 69:     vec2 sz=vec2(textureSize(sunDepth,0));\n  70:     vec2 st=uvw.xy*sz-.5, f=fract(st);\n  71:     vec2 base=(floor(st)+.5)/sz;\n  72:     vec4 samples=vec4(texture2D(sunDepth,base).r,\n  73:                       texture2D(sunDepth,base+vec2(1.,0.)/sz).r,\n  74:                       texture2D(sunDepth,base+vec2(0.,1.)/sz).r,\n  75:                       texture2D(sunDepth,base+1./sz).r);",
+    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:69: 'textureSize' : no matching overloaded function found\nERROR: 0:132: 'textureLod' : no matching overloaded function found\nERROR: 0:132: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:132: '=' : dimension mismatch\nERROR: 0:132: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:133: 'textureLod' : no matching overloaded function found\nERROR: 0:133: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:133: '=' : dimension mismatch\nERROR: 0:133: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:147: 'textureLod' : no matching overloaded function found\nERROR: 0:147: 'g' :  field selection requires structure or vector on left hand side\nERROR: 0:167: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:199: 'textureLod' : no matching overloaded function found\nERROR: 0:199: '=' : dimension mismatch\nERROR: 0:199: '=' : cannot convert from 'const mediump float' to 'highp 4-component vector of float'\nERROR: 0:209: 'textureLod' : no matching overloaded function found\nERROR: 0:209: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:209: '=' : dimension mismatch\nERROR: 0:209: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:210: 'textureLod' : no matching overloaded function found\nERROR: 0:210: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:210: '=' : dimension mismatch\nERROR: 0:210: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:317: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:334: 'textureLod' : no matching overloaded function found\nERROR: 0:334: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:334: '=' : dimension mismatch\nERROR: 0:334: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:347: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:347: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:351: 'textureLod' : no matching overloaded function found\nERROR: 0:351: 'g' :  field selection requires structure or vector on left hand side\nERROR: 0:374: 'textureLod' : no matching overloaded function found\nERROR: 0:374: 'a' :  field selection requires structure or vector on left hand side\n\n  64:   float sunShade(vec3 n){\n  65:     vec3 uvw=(sunProjection*vec4(world+n*1.8,1.)).xyz*.5+.5;\n  66:     float edge=max(abs(uvw.x-.5),abs(uvw.y-.5));\n  67:     float weight=shadowStrength*(1.-smoothstep(.36,.495,edge));\n  68:     if(weight<.01) return 0.;\n> 69:     vec2 sz=vec2(textureSize(sunDepth,0));\n  70:     vec2 st=uvw.xy*sz-.5, f=fract(st);\n  71:     vec2 base=(floor(st)+.5)/sz;\n  72:     vec4 samples=vec4(texture2D(sunDepth,base).r,\n  73:                       texture2D(sunDepth,base+vec2(1.,0.)/sz).r,\n  74:                       texture2D(sunDepth,base+vec2(0.,1.)/sz).r,\n  75:                       texture2D(sunDepth,base+1./sz).r);",
+    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:70: 'textureSize' : no matching overloaded function found\nERROR: 0:133: 'textureLod' : no matching overloaded function found\nERROR: 0:133: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:133: '=' : dimension mismatch\nERROR: 0:133: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:134: 'textureLod' : no matching overloaded function found\nERROR: 0:134: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:134: '=' : dimension mismatch\nERROR: 0:134: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:160: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:160: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:182: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:207: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:220: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:228: 'variation' : Index expression can only contain const or loop symbols\nERROR: 0:279: 'variation' : Index expression can only contain const or loop symbols\nERROR: 0:356: 'textureLod' : no matching overloaded function found\nERROR: 0:356: 'g' :  field selection requires structure or vector on left hand side\nERROR: 0:357: 'textureLod' : no matching overloaded function found\nERROR: 0:357: 'g' :  field selection requires structure or vector on left hand side\n\n  65:   float sunShade(vec3 n){\n  66:     vec3 uvw=(sunProjection*vec4(world+n*1.8,1.)).xyz*.5+.5;\n  67:     float edge=max(abs(uvw.x-.5),abs(uvw.y-.5));\n  68:     float weight=shadowStrength*(1.-smoothstep(.36,.495,edge));\n  69:     if(weight<.01) return 0.;\n> 70:     vec2 sz=vec2(textureSize(sunDepth,0));\n  71:     vec2 st=uvw.xy*sz-.5, f=fract(st);\n  72:     vec2 base=(floor(st)+.5)/sz;\n  73:     vec4 samples=vec4(texture2D(sunDepth,base).r,\n  74:                       texture2D(sunDepth,base+vec2(1.,0.)/sz).r,\n  75:                       texture2D(sunDepth,base+vec2(0.,1.)/sz).r,\n  76:                       texture2D(sunDepth,base+1./sz).r);",
+    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nProgram Info Log: Vertex shader is not compiled.\nVERTEX\n\nERROR: 0:72: 'textureLod' : no matching overloaded function found\nERROR: 0:72: 'a' :  field selection requires structure or vector on left hand side\n\n  67:     vec4 p=modelViewMatrix*vec4(position,1.);\n  68:     gl_Position=projectionMatrix*p;\n  69:     float size=scale/max(1.,-p.z)*(9.+16.*strength);\n  70:     gl_PointSize=clamp(size,1.8,15.);\n  71:     lamp=vec2(strength, min(1.,size*.31)*(radius<14000.?1.-smoothstep(2.1,3.5,-p.z/radius):1.));\n> 72:     if(radius>16000.) lamp.y*=textureLod(boundary,.5+position.xz*vec2(1.,-1.)/span,0.).a;\n  73:   }\n  74: \n",
+    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:69: 'textureSize' : no matching overloaded function found\nERROR: 0:132: 'textureLod' : no matching overloaded function found\nERROR: 0:132: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:132: '=' : dimension mismatch\nERROR: 0:132: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:133: 'textureLod' : no matching overloaded function found\nERROR: 0:133: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:133: '=' : dimension mismatch\nERROR: 0:133: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:143: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:145: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:145: 'GL_OES_standard_derivatives' : extension is disabled\n\n  64:   float sunShade(vec3 n){\n  65:     vec3 uvw=(sunProjection*vec4(world+n*1.8,1.)).xyz*.5+.5;\n  66:     float edge=max(abs(uvw.x-.5),abs(uvw.y-.5));\n  67:     float weight=shadowStrength*(1.-smoothstep(.36,.495,edge));\n  68:     if(weight<.01) return 0.;\n> 69:     vec2 sz=vec2(textureSize(sunDepth,0));\n  70:     vec2 st=uvw.xy*sz-.5, f=fract(st);\n  71:     vec2 base=(floor(st)+.5)/sz;\n  72:     vec4 samples=vec4(texture2D(sunDepth,base).r,\n  73:                       texture2D(sunDepth,base+vec2(1.,0.)/sz).r,\n  74:                       texture2D(sunDepth,base+vec2(0.,1.)/sz).r,\n  75:                       texture2D(sunDepth,base+1./sz).r);",
+    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:70: 'textureSize' : no matching overloaded function found\nERROR: 0:133: 'textureLod' : no matching overloaded function found\nERROR: 0:133: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:133: '=' : dimension mismatch\nERROR: 0:133: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:134: 'textureLod' : no matching overloaded function found\nERROR: 0:134: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:134: '=' : dimension mismatch\nERROR: 0:134: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:147: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:147: 'GL_OES_standard_derivatives' : extension is disabled\n\n  65:   float sunShade(vec3 n){\n  66:     vec3 uvw=(sunProjection*vec4(world+n*1.8,1.)).xyz*.5+.5;\n  67:     float edge=max(abs(uvw.x-.5),abs(uvw.y-.5));\n  68:     float weight=shadowStrength*(1.-smoothstep(.36,.495,edge));\n  69:     if(weight<.01) return 0.;\n> 70:     vec2 sz=vec2(textureSize(sunDepth,0));\n  71:     vec2 st=uvw.xy*sz-.5, f=fract(st);\n  72:     vec2 base=(floor(st)+.5)/sz;\n  73:     vec4 samples=vec4(texture2D(sunDepth,base).r,\n  74:                       texture2D(sunDepth,base+vec2(1.,0.)/sz).r,\n  75:                       texture2D(sunDepth,base+vec2(0.,1.)/sz).r,\n  76:                       texture2D(sunDepth,base+1./sz).r);",
+    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:71: 'textureSize' : no matching overloaded function found\nERROR: 0:134: 'textureLod' : no matching overloaded function found\nERROR: 0:134: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:134: '=' : dimension mismatch\nERROR: 0:134: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:135: 'textureLod' : no matching overloaded function found\nERROR: 0:135: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:135: '=' : dimension mismatch\nERROR: 0:135: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:148: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:148: 'GL_OES_standard_derivatives' : extension is disabled\n\n  66:   float sunShade(vec3 n){\n  67:     vec3 uvw=(sunProjection*vec4(world+n*1.8,1.)).xyz*.5+.5;\n  68:     float edge=max(abs(uvw.x-.5),abs(uvw.y-.5));\n  69:     float weight=shadowStrength*(1.-smoothstep(.36,.495,edge));\n  70:     if(weight<.01) return 0.;\n> 71:     vec2 sz=vec2(textureSize(sunDepth,0));\n  72:     vec2 st=uvw.xy*sz-.5, f=fract(st);\n  73:     vec2 base=(floor(st)+.5)/sz;\n  74:     vec4 samples=vec4(texture2D(sunDepth,base).r,\n  75:                       texture2D(sunDepth,base+vec2(1.,0.)/sz).r,\n  76:                       texture2D(sunDepth,base+vec2(0.,1.)/sz).r,\n  77:                       texture2D(sunDepth,base+1./sz).r);",
+    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:71: 'textureSize' : no matching overloaded function found\nERROR: 0:134: 'textureLod' : no matching overloaded function found\nERROR: 0:134: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:134: '=' : dimension mismatch\nERROR: 0:134: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:135: 'textureLod' : no matching overloaded function found\nERROR: 0:135: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:135: '=' : dimension mismatch\nERROR: 0:135: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:148: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:148: 'GL_OES_standard_derivatives' : extension is disabled\n\n  66:   float sunShade(vec3 n){\n  67:     vec3 uvw=(sunProjection*vec4(world+n*1.8,1.)).xyz*.5+.5;\n  68:     float edge=max(abs(uvw.x-.5),abs(uvw.y-.5));\n  69:     float weight=shadowStrength*(1.-smoothstep(.36,.495,edge));\n  70:     if(weight<.01) return 0.;\n> 71:     vec2 sz=vec2(textureSize(sunDepth,0));\n  72:     vec2 st=uvw.xy*sz-.5, f=fract(st);\n  73:     vec2 base=(floor(st)+.5)/sz;\n  74:     vec4 samples=vec4(texture2D(sunDepth,base).r,\n  75:                       texture2D(sunDepth,base+vec2(1.,0.)/sz).r,\n  76:                       texture2D(sunDepth,base+vec2(0.,1.)/sz).r,\n  77:                       texture2D(sunDepth,base+1./sz).r);",
+    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:52: 'gl_FragDepth' : undeclared identifier\nERROR: 0:52: 'assign' : l-value required (can't modify a const)\nERROR: 0:56: 'textureSize' : no matching overloaded function found\nWARNING: 0:56: '/' : Divide by zero during constant folding\nWARNING: 0:56: '/' : Divide by zero during constant folding\n\n  47: varying vec2 st;\n  48: float distanceAt(float z){return planes.x*planes.y/(planes.y-z*(planes.y-planes.x));}\n  49: void main(){\n  50:   float z=texture2D(depthMap,st).r;\n  51:   vec3 c=texture2D(colour,st).rgb;\n> 52:   gl_FragDepth=z;\n  53:   if(z<.99998){\n  54:     vec4 p=inversePV*vec4(st*2.-1.,z*2.-1.,1.);\n  55:     vec3 world=p.xyz/p.w;\n  56:     vec2 pixel=1./vec2(textureSize(colour,0));\n  57:     float depth=distanceAt(z);\n  58:     float ao=0.;",
+    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:71: 'textureSize' : no matching overloaded function found\nERROR: 0:134: 'textureLod' : no matching overloaded function found\nERROR: 0:134: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:134: '=' : dimension mismatch\nERROR: 0:134: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:135: 'textureLod' : no matching overloaded function found\nERROR: 0:135: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:135: '=' : dimension mismatch\nERROR: 0:135: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:149: 'textureLod' : no matching overloaded function found\nERROR: 0:149: 'g' :  field selection requires structure or vector on left hand side\nERROR: 0:169: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:201: 'textureLod' : no matching overloaded function found\nERROR: 0:201: '=' : dimension mismatch\nERROR: 0:201: '=' : cannot convert from 'const mediump float' to 'highp 4-component vector of float'\nERROR: 0:211: 'textureLod' : no matching overloaded function found\nERROR: 0:211: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:211: '=' : dimension mismatch\nERROR: 0:211: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:212: 'textureLod' : no matching overloaded function found\nERROR: 0:212: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:212: '=' : dimension mismatch\nERROR: 0:212: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:268: 'textureLod' : no matching overloaded function found\nERROR: 0:268: 'gb' :  field selection requires structure or vector on left hand side\nERROR: 0:268: '=' : dimension mismatch\nERROR: 0:268: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:270: 'textureLod' : no matching overloaded function found\nERROR: 0:270: 'a' :  field selection requires structure or vector on left hand side\n\n  66:   float sunShade(vec3 n){\n  67:     vec3 uvw=(sunProjection*vec4(world+n*1.8,1.)).xyz*.5+.5;\n  68:     float edge=max(abs(uvw.x-.5),abs(uvw.y-.5));\n  69:     float weight=shadowStrength*(1.-smoothstep(.36,.495,edge));\n  70:     if(weight<.01) return 0.;\n> 71:     vec2 sz=vec2(textureSize(sunDepth,0));\n  72:     vec2 st=uvw.xy*sz-.5, f=fract(st);\n  73:     vec2 base=(floor(st)+.5)/sz;\n  74:     vec4 samples=vec4(texture2D(sunDepth,base).r,\n  75:                       texture2D(sunDepth,base+vec2(1.,0.)/sz).r,\n  76:                       texture2D(sunDepth,base+vec2(0.,1.)/sz).r,\n  77:                       texture2D(sunDepth,base+1./sz).r);",
+    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:63: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:116: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:1140: 'GL_OES_standard_derivatives' : extension is disabled\n\n  58:  p+=dot(p,p.yzx+33.33);\n  59:  return fract((p.x+p.y)*p.z);\n  60: }\n  61: float lineAA(float a,float w,float aa){return 1.-smoothstep(w-aa,w+aa,abs(a));}\n  62: vec3 streetWall(vec3 lit,vec3 N){\n> 63:  vec2 fw=max(fwidth(bay),vec2(.0001));\n  64:  float px=max(fw.x,fw.y);\n  65:  float aa=clamp(px*.53,.002,.124);\n  66:  float detail=1.-smoothstep(.042,.235,px);\n  67:  float resolve=1.-smoothstep(.18,.59,px);\n  68:  float seed=wall.x/255.;\n  69:  float family=fract(seed*13.23);"
+  ]
+}

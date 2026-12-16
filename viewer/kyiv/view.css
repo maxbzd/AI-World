@@ -241,12 +241,26 @@ input::placeholder {
   color: #ffffffe0;
   letter-spacing: 0.05em;
 }
-#status {
+#status,
+#context-status {
   top: 29%;
   left: 50%;
   transform: translateX(-50%);
   padding: 11px 18px;
   font-size: 13px;
+}
+#context-status {
+  position: fixed;
+  z-index: 40;
+  width: min(315px, 90vw);
+  text-align: center;
+}
+.atlas-view #city[data-map-mode="2d"] ~ #status::before {
+  display: none;
+}
+#context-status button {
+  margin: 6px auto 0;
+  background: #ffffff17;
 }
 footer {
   left: 50%;
@@ -414,7 +428,7 @@ option {
   min-height: 0;
   padding: 0;
 }
-.clean > *:not(canvas, #source, #status),
+.clean > *:not(canvas, #source, #status, #context-status),
 .clean:before,
 .clean:after,
 [hidden] {
@@ -599,7 +613,7 @@ body:has(#overview:not([hidden])) #location {
 }
 
 /* Cutaway viewer */
-.indoors > :not(#city, #rooms),
+.indoors > :not(#city, #rooms, #context-status),
 .indoors:before,
 .indoors:after {
   display: none !important;

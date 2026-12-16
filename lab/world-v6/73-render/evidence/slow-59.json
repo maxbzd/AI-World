@@ -1,0 +1,67 @@
+{
+  "browser": "156.0.8078.129",
+  "revision": "03ad7374a9e96aee5c1fedd96c0c4b43c7543d9e",
+  "complete": false,
+  "reason": "Stopped by supervisor after ~9 min (exit 130); confirmed readback series still pending",
+  "cities": {
+    "kyiv": {
+      "scene_reported_s": 13.87,
+      "first_screenshot_s": 127.86,
+      "pose": {
+        "city": "kyiv",
+        "x": -853,
+        "z": -6337,
+        "r": 105,
+        "az": -0.39,
+        "tilt": 0.27,
+        "season": 3,
+        "time": 14,
+        "weather": "clear",
+        "triangles": 372998
+      },
+      "details": {
+        "loaded": 14,
+        "expected": 14,
+        "draws": 54,
+        "geometries": 31,
+        "textures": 12,
+        "size": [
+          1150,
+          582
+        ],
+        "rgb_sha256": "1e3cdda94872adaeefd20cbedf46623bc7c26db5942f4a032916d134c54771fd"
+      },
+      "raf": {
+        "samples_ms": [
+          31.8,
+          55.4,
+          47.8,
+          53.5,
+          76.5,
+          140,
+          327.1,
+          120.6,
+          51.7,
+          39.3,
+          18.3,
+          41.4,
+          83.2,
+          37,
+          48.4,
+          2145.6,
+          17855.9,
+          4918.2,
+          9823.8,
+          17765.2,
+          15155,
+          12689.5,
+          2145.5,
+          404.1
+        ],
+        "p50_ms": 101.9,
+        "p95_ms": 17373.67,
+        "used_js_mib": 18.2
+      }
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "browser": "156.0.8078.129",
+  "digest": "c990031a73b19531",
+  "cities": {
+    "warsaw": {
+      "gpu": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "shading": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+        "maxVaryings": 31,
+        "maxTextures": 32
+      },
+      "pose": {
+        "city": "warsaw",
+        "x": -3770.222946600178,
+        "z": 130.303561000309,
+        "r": 465,
+        "az": 1.01,
+        "tilt": 0.29,
+        "season": 3,
+        "time": 14,
+        "weather": "clear",
+        "triangles": 180323
+      },
+      "details": {
+        "loaded": 19,
+        "expected": 19,
+        "draws": 37,
+        "geometries": 26,
+        "textures": 13,
+        "size": [
+          1150,
+          582
+        ],
+        "rgb_sha256": "711993a77bfcab6e0c8e1a340cc67243178389bd5a9155addf09fe064443880c"
+      },
+      "errors": [],
+      "first_screenshot_s": 17.82,
+      "raf": {
+        "samples_ms": [
+          29.8,
+          16.4,
+          7.9,
+          13.6,
+          19.3,
+          13.7,
+          17,
+          18.1,
+          14.6,
+          17.9,
+          25.4,
+          8.1,
+          18.9,
+          13.4,
+          16.6,
+          18,
+          17,
+          15.9,
+          14.4,
+          17.7,
+          16.1,
+          39.1,
+          553.2,
+          2642.7
+        ],
+        "p50_ms": 17.0,
+        "p95_ms": 476.09,
+        "used_js_mib": 15.95
+      },
+      "confirmed": {
+        "samples_ms": [
+          1767,
+          1680,
+          1674.3,
+          1617.1,
+          1710,
+          1657.2,
+          1568.7,
+          1583.5,
+          1620.6,
+          1703.3,
+          1632.3,
+          1658.5
+        ],
+        "p50_ms": 1657.85,
+        "p95_ms": 1735.65
+      },
+      "heap": {
+        "usedSize": 16768332,
+        "totalSize": 17793024,
+        "embedderHeapUsedSize": 3118552,
+        "backingStorageSize": 12624208
+      }
+    }
+  },
+  "complete": true
+}

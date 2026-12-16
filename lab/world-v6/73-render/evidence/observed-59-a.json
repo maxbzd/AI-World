@@ -1,0 +1,21 @@
+{
+  "programs": [],
+  "errors": [],
+  "warnings": [
+    "WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost"
+  ],
+  "contextEvents": [
+    {
+      "location": "Шевченковский район",
+      "view": [
+        445,
+        "clear",
+        false
+      ],
+      "contextLost": "city",
+      "reason": ""
+    }
+  ],
+  "complete": true,
+  "browser": "156.0.8078.129"
+}

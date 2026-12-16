@@ -1,0 +1,285 @@
+{
+  "browser": "156.0.8078.129",
+  "gpu": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "shading": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+    "maxVaryings": 31,
+    "maxTextures": 32
+  },
+  "programs": [
+    {
+      "label": "sky",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "terrain",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "block",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "lamp",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "shore",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "furniture",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "furnitureLUMINOUS",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "furnitureMONUMENT",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "compositor",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "compositor",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "precipitation",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "dampSurface",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "facade",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "road",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "forest",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    },
+    {
+      "label": "forest",
+      "linked": true,
+      "info": "",
+      "shaders": [
+        {
+          "type": 35633,
+          "compiled": true,
+          "info": ""
+        },
+        {
+          "type": 35632,
+          "compiled": true,
+          "info": ""
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

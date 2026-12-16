@@ -1,0 +1,171 @@
+c978dc990bc242184d0d3ecd0f1889fbab00fa3d
+✔ finite models: targets are inside all 72 shipped districts and cells (8.137723ms)
+✔ no guessing by district, missing cell, unknown city, conflicting or dead actor (0.859845ms)
+✔ sort by time, keep batches intact, preserve ties; do not display raw notes (7.192961ms)
+✔ a quiet day, chores and sleep do not imply a visit or a return home (0.226521ms)
+✔ no-show and invite are not meetings; only reciprocal relation is evidence (0.244508ms)
+✔ not hired, hired, unrelated recipient, failed and duplicate effects stay distinct (0.29217ms)
+✔ moving to an unsupported city or changing district does not use the current home (0.185679ms)
+✔ a gap, duplicate sequence, longer page or moving head is not a coherent journal (0.352761ms)
+✔ bad date, another actor, unknown payload, future and missing batch produce no hits (0.303447ms)
+✔ race guard compares the world after fetching, rejects another world with the same seed (0.722788ms)
+✔ bound the tail, mark partial, preserve signal and prevent cross-origin redirects (9.449089ms)
+✔ only an own sale effect links a seller, never the requested company alone (0.67066ms)
+✔ a trip has a known city but no invented district (0.295505ms)
+✔ conflicting city keys, ambiguous companies or stale closed firms do not confer a target (0.261013ms)
+✔ reduced motion jumps once without veil, orbit or timer (2.983453ms)
+✔ distant targets are cuts, not a line through buildings; all arcs are above 1000 m (0.844472ms)
+✔ pause before cut or during tile wait cancels callbacks and removes the veil (0.448446ms)
+✔ stale previous render cannot advance playback; timeout stops polling (0.489748ms)
+✔ do not report completion in the same callback as the final heading change (0.553774ms)
+WebGL: не удалось подтвердить кадр, возвращаем обычную частоту отрисовки.
+WebGL: не удалось подтвердить кадр, возвращаем обычную частоту отрисовки.
+WebGL: не удалось подтвердить кадр, возвращаем обычную частоту отрисовки.
+✔ poll without a blocking wait and retire each completed image only once (1.595272ms)
+✔ a lost context does not release an old fence against the restored context (0.144697ms)
+✔ missing fence support cannot prevent drawing (0.124508ms)
+✔ a failed wait is reported and does not freeze future controls (0.81083ms)
+✔ manual day camera waits for a delayed final turn, including a skipped frame (1.294049ms)
+✔ a permanently unsignalled fence cannot freeze the map forever (0.318219ms)
+✔ a refused sync object falls back to ordinary rendering (0.194793ms)
+✔ an idle camera skips a draw if the context is lost before its event (0.133992ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 393.330377
+Floor areas, courtyard, storeys, company, household, shifts, inventory, bus dwell and headway OK {
+  crossings: 0,
+  boarded: 10,
+  dropped: 5,
+  waiting: 0,
+  seconds: 41.900000000000325
+}
+kyiv {
+  districts: 10,
+  buildings: 30,
+  slots: 7460,
+  flat: 6831,
+  cafe: 174,
+  shop: 173,
+  office: 282
+} OK
+lviv {
+  districts: 3,
+  buildings: 9,
+  slots: 1580,
+  flat: 1349,
+  cafe: 55,
+  shop: 48,
+  office: 128
+} OK
+warsaw {
+  districts: 14,
+  buildings: 42,
+  slots: 8339,
+  flat: 7154,
+  cafe: 273,
+  shop: 256,
+  office: 656
+} OK
+berlin {
+  districts: 12,
+  buildings: 34,
+  slots: 6148,
+  flat: 4948,
+  cafe: 221,
+  shop: 211,
+  office: 768
+} OK
+prague {
+  districts: 3,
+  buildings: 9,
+  slots: 864,
+  flat: 686,
+  cafe: 41,
+  shop: 40,
+  office: 97
+} OK
+london {
+  districts: 13,
+  buildings: 39,
+  slots: 6164,
+  flat: 4820,
+  cafe: 245,
+  shop: 226,
+  office: 873
+} OK
+New York: 1 archive / 3805 cells in atlas {
+  bytes: 277319,
+  plans: 3,
+  coldMs: 49.12,
+  coldCpuMs: 56.57,
+  heapDeltaMiB: 5,
+  gcDeltaMiB: 3.2,
+  median10kMs: 2.5,
+  p95_10kMs: 5.38,
+  movedOf360: 0,
+  sparseSurvivors: 10368,
+  sparseMoved: 1462,
+  sparseFirstDraft: 2603,
+  sparseWorst: 132
+}
+newyork {
+  districts: 11,
+  buildings: 33,
+  slots: 7780,
+  flat: 6393,
+  cafe: 217,
+  shop: 196,
+  office: 974
+} OK
+istanbul {
+  districts: 3,
+  buildings: 8,
+  slots: 1122,
+  flat: 894,
+  cafe: 50,
+  shop: 50,
+  office: 128
+} OK
+tbilisi {
+  districts: 3,
+  buildings: 9,
+  slots: 1350,
+  flat: 1041,
+  cafe: 66,
+  shop: 66,
+  office: 177
+} OK
+Crown mesh, 80 roof fits, Washington Square and Unisphere passed
+Shared facade attributes and courtyard bays passed
+kyiv { cells: 12, buildings: 1597, unindexed: 4533120, indexed: 2860920 }
+lviv { cells: 12, buildings: 3877, unindexed: 12338640, indexed: 7277706 }
+warsaw { cells: 12, buildings: 1597, unindexed: 6587712, indexed: 3847176 }
+berlin { cells: 12, buildings: 3880, unindexed: 18695664, indexed: 10552890 }
+prague { cells: 14, buildings: 6064, unindexed: 27685296, indexed: 15618480 }
+london { cells: 11, buildings: 6576, unindexed: 21398400, indexed: 12686166 }
+newyork { cells: 9, buildings: 4421, unindexed: 16315632, indexed: 9224592 }
+istanbul { cells: 12, buildings: 5500, unindexed: 12435552, indexed: 8210070 }
+tbilisi { cells: 14, buildings: 2967, unindexed: 9162144, indexed: 5528100 }
+Total across views {
+  cells: 108,
+  buildings: 36479,
+  unindexed: 129152160,
+  indexed: 75806100
+}
+Street network, lane layout, courtyard exclusion, vehicle and stair geometry OK
+Traffic, 152s { crossings: 15, boarded: 0, dropped: 0, waiting: 3, seconds: 152 }
+Left-hand traffic, stop lines, pedestrian zone and tram rails OK
+Live batches and ferry routes passed {
+  cars: 2488,
+  buses: 170,
+  walkers: 646,
+  signals: 160,
+  ferries: 5,
+  trains: 1
+}
+Three borough bridge routes passed
