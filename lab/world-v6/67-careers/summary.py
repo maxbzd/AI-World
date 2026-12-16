@@ -4,6 +4,9 @@ import json
 import statistics
 import sys
 
+if not __debug__:
+    sys.exit("Run without python -O")
+
 kind = sys.argv[1]
 modes = ["off", "one", "two"] if kind == "dev" else ["off", sys.argv[2]]
 seeds = {"dev": range(67001, 67005), "check": range(67101, 67121),
@@ -28,7 +31,7 @@ def summarize(data):
                 tracks[op["field"]] += 1
         assert sum(r["escrow"][1:]) == r["escrow"][0]
         assert sum(r["paid_minor"].values()) == r["escrow"][1]
-        assert not r["steps"][1]
+        assert not r["steps"][1] and not r["creative_steps"][1]
         for who in r["cohort"]:
             fee = r["paid_minor"].get(str(who), 0)
             fees.append(fee / 100)
