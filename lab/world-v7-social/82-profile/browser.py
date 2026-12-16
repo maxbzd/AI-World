@@ -20,6 +20,8 @@ ap.add_argument('--out', type=Path, required=True)
 ap.add_argument('--fixture', action='store_true')
 ap.add_argument('--dossier', action='store_true')
 ap.add_argument('--bench', action='store_true')
+ap.add_argument('--switch',choices=['stock','guard'],help='run only the two-save regression')
+ap.add_argument('--stock-root',type=Path,help='unmodified R6 source tree for --switch stock')
 ap.add_argument('--contract', type=Path, help='optional №81 contract.json (never served)')
 ap.add_argument('--widths', type=int, nargs='+', default=[1440, 768, 390])
 args = ap.parse_args()
@@ -93,6 +95,10 @@ def test(browser, base, width):
             api('/app/api/world/close',{})
             api('/app/api/worlds/'+save+'/open',{})
             assert before==state()
+        if args.switch:
+            from switch import switch
+            switch(page,base,save,args.seed,api,state,args.switch)
+            return
         page.goto(base+'/#/social')
         page.reload()
         history()
@@ -188,7 +194,9 @@ def test(browser, base, width):
 
 def main():
     with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
-        home = ROOT
+        home = args.stock_root.resolve() if args.stock_root else ROOT
+        if args.switch:
+            assert len(args.widths)==1 and not args.dossier and not args.fixture
         if args.dossier:
             home = Path(temp)/'preview'
             (home/'viewer').mkdir(parents=True)

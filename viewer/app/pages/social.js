@@ -1,16 +1,17 @@
 // Публикации жителей. Фильтры работают по загруженным данным, без действий за персонажа.
+import { saveGate } from '../profile/session.js';
 import { profilePanel } from '../profile/panel.js';
 import { authorPath, path } from '../profile/routes.js';
 import { trailHTML, openSource } from '../ui/social-trail.js';
 import { esc, nf, count, shortDate, dayKey, timeOf, debounce } from '../core/util.js';
 import { R, resident, residentName, bus } from '../core/store.js';
 import { route, setParams } from '../core/router.js';
-import { SX, loadHistory, viralityIndex, setWorld } from '../core/social.js';
+import { SX, viralityIndex, setWorld } from '../core/social.js';
 import { textMatch } from '../core/translit.js';
 import { avatar } from '../core/dict.js';
 import { pageHead, emptyState, errorBox, skeletonRows, createPage } from '../ui/kit.js';
 import { icon } from '../ui/icons.js';
-import { currentAuthor, capture, queryBox, historyNotice, retryHistory, dateLine } from '../ui/reading.js';
+import { currentAuthor, capture, queryBox, historyNotice, dateLine } from '../ui/reading.js';
 
 export default function mount(host) {
   const page=createPage(host);
@@ -18,11 +19,13 @@ export default function mount(host) {
   let shown=40,confirmedOnly=false,viralOnly=false,q='',topic='',seen=new Set(),first=true,lastWorld=null;
   const $=s=>host.querySelector(s);
   const profiles = profilePanel(page,host,view,render);
+  const ready = saveGate(page,host,profiles,render);
   const name=p=>p.author_name || residentName(p.author);
 
   function render() {
     const w=R.world.value;
     if (!w) { profiles.cancel();host.innerHTML=`<div class="page">${pageHead('Соцсеть','Загружаем публикации…')}${R.world.error?errorBox(R.world,'мир'):skeletonRows(6)}</div>`;return; }
+    if (!ready(w)) return;
     if (w!==lastWorld) {lastWorld=w;if(Array.isArray(w.posts)) setWorld(w);}
     if (route.params.profiles!=null) {profiles.show(w,SX);return;}
     const previous = profiles.leave();
@@ -111,7 +114,6 @@ export default function mount(host) {
     if (b.hasAttribute('data-clear')){filterAuthor(null);return;}
     if (b.hasAttribute('data-sx-reset')){q='';topic='';viralOnly=false;confirmedOnly=false;shown=40;filterAuthor(null);$('#sx-q')?.focus();}
   });
-  retryHistory(page,host);
   let lastA=route.params.a, lastRoute=JSON.stringify(route.params);
   page.watch([R.world,'social'],render);
   page.cleanup(bus.on('route',()=>{
@@ -123,6 +125,6 @@ export default function mount(host) {
     render();
   }));
   page.cleanup(()=>refresh.cancel());
-  R.world.ensure();loadHistory();
+  R.world.ensure();
   return page;
 }
