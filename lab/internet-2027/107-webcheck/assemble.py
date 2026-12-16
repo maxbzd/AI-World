@@ -18,8 +18,10 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT)
 
 
-def assemble(dst, follow_up=False):
-    manifest = LAB / ('manifest-followup.json' if follow_up else 'manifest.json')
+def assemble(dst, follow_up=False, native=False):
+    manifest = LAB / ('manifest-native.json' if native else
+                      'manifest-followup.json' if follow_up else 'manifest.json')
+    follow_up = follow_up or native
     pins = {int(n): v['sha'] for n, v in json.loads(manifest.read_text()).items()}
 
     def source(n, path):
@@ -213,5 +215,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('directory', type=Path)
     parser.add_argument('--follow-up', action='store_true')
+    parser.add_argument('--native', action='store_true')
     args = parser.parse_args()
-    assemble(args.directory.resolve(),args.follow_up)
+    assemble(args.directory.resolve(),args.follow_up,args.native)
