@@ -495,7 +495,13 @@ impl Sim {
     }
 
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
-        while let Some(Reverse(task)) = self.queue.peek().copied() {
+        let careers = crate::vocation::careers::mode(&self.store)?;
+        loop {
+            let boundary = self.queue.peek().map_or(until, |task| task.0.at.min(until));
+            for (at, refund) in self.world.careers.refunds(careers, self.world.now, boundary) {
+                self.emit(at, refund)?;
+            }
+            let Some(Reverse(task)) = self.queue.peek().copied() else { break };
             if task.at > until {
                 break;
             }
@@ -998,7 +1004,10 @@ impl Sim {
             let me = &self.world.residents[&id];
             if offline && crate::identity::mode(&self.store)? == crate::identity::Mode::Off {
                 let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
-                if let Some((intent, action)) = crate::vocation::routine(&self.world, me, t, clock, &judge, &context)? {
+                if let Some((intent, action)) = crate::vocation::routine(&self.world, me, t, clock, &judge, &context, || {
+                    let (home, food, _) = self.living_costs(id, clock.next_monthly(1, 0));
+                    home + food + crate::bank::monthly_payments(me)
+                })? {
                     if action.ok { self.stats.actions_ok += 1; } else { self.stats.actions_refused += 1; }
                     self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
                     return Ok(());
@@ -1701,7 +1710,9 @@ impl Sim {
     fn creator_step(&mut self, t: SimTime) -> Result<()> {
         let infl = self.pack.inflation_at(t);
         let cutoff = t.plus_days(-30);
+        let opt_in = crate::vocation::careers::mode(&self.store)? != crate::vocation::careers::Mode::Off;
         for id in self.world.alive_ids() {
+            if opt_in && crate::vocation::careers::unpaid(&self.world.residents[&id]) { continue; }
             let followers = self.world.residents[&id].followers;
             let recent = self.world.posts.iter().filter(|p| p.author == id && p.at >= cutoff).count() as u32;
             let amount = social::creator_income_minor(&self.pack.social, followers, recent, infl);

@@ -347,6 +347,7 @@ pub enum Delta {
     Initiative { record: Box<crate::initiatives::Record> },
     Discovery { event: Box<crate::discovery::Event> },
     Life { record: Box<crate::life::Change> },
+    Career { record: Box<crate::vocation::careers::Record> },
     Cash { amount: i64 },
     Stat { stat: Stat, d: f32 },
     Relation { with: ResidentId, d: f32 },
@@ -590,6 +591,7 @@ impl ResolvedAction {
             .iter()
             .filter_map(|(r, d)| match d {
                 Delta::Cash { amount } if *r == who => Some(*amount),
+                Delta::Career { record } => record.movement.filter(|(id,_)| *id == who).map(|(_,v)| v),
                 _ => None,
             })
             .sum()

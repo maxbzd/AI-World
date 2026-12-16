@@ -1,5 +1,7 @@
 //! Duties derive from a typed field and schedule, not substring matches on a free name.
 //! No migration: derive history from Born, Portrait, Session and settled pay records.
+pub mod careers;
+
 use crate::{model::*, rng::Rng, time::SimTime, world::Resident};
 
 /// This is a conditional choice after drawing an adult working in the pack. In particular
@@ -291,7 +293,8 @@ pub fn details(w: &World, r: &Resident) -> Value {
         .filter(|o| {
             o.deal.worker == r.id && matches!(o.deal.phase, Phase::Working | Phase::Delivered)
         })
-        .count();
+        .count()
+        + w.careers.working(r.id);
     let last = w.last_pay.get(&r.id).map(|p| {
         json!({
             "date":p.at.date_string(),"net_uah":p.net_minor as f64/100.,
@@ -577,6 +580,7 @@ pub(crate) fn routine(
     t: SimTime,
     judge: &Judge<'_>,
     decision: &DecisionContext,
+    due_costs: impl FnOnce() -> i64,
 ) -> Result<Option<(String, ResolvedAction)>> {
     let main = r.occupation.is_some()
         || r.employer.is_some()
@@ -584,13 +588,32 @@ pub(crate) fn routine(
             r.profession.as_deref(),
             Some("factory_worker" | "cashier" | "office_worker")
         );
-    let blog = channel(r);
-    if (!main && !blog) || !slot_open(w, r, start, t) {
+    if !slot_open(w, r, start, t) {
+        return Ok(None);
+    }
+    let mode = careers::mode(judge.store)?;
+    let main = main || mode != careers::Mode::Off && r.profession.as_deref() == Some("journalist");
+    if let Some(step) = careers::tick(w, r, t, mode) {
+        let charge = step.1.cash_delta_for(r.id);
+        if charge >= 0 || r.cash_minor.saturating_add(charge) >= due_costs() {
+            return Ok(Some(step));
+        }
+    }
+    let interest_key = if mode == careers::Mode::Off {
+        channel(r).then_some("writing")
+    } else {
+        careers::hobby(r)
+    };
+    if !main && interest_key.is_none() {
         return Ok(None);
     }
     let mut rng = Rng::keyed(w.seed, &[0x44A57, r.id.into(), start.0 as u64]);
-    let hobby = blog && (!main || rng.chance(0.66));
-    let key = if hobby { "writing" } else { job_field(w, r) };
+    let hobby = interest_key.is_some() && (!main || rng.chance(0.66));
+    let key = if hobby {
+        interest_key.unwrap()
+    } else {
+        job_field(w, r)
+    };
     if !life::SUBJECTS.iter().any(|s| s.0 == key) {
         return Ok(None);
     }
@@ -608,7 +631,15 @@ pub(crate) fn routine(
         return Ok(None);
     }
     let track = Track::for_key(key);
-    let (prep, attempt, refusal) = track.steps(key);
+    let (prep, attempt, refusal) = if hobby && key == "photo" && careers::city_photography(r) {
+        (
+            "Найти ракурс для городской серии",
+            "Снять городской пейзаж",
+            "Кадры смазаны, нужна пересъёмка",
+        )
+    } else {
+        track.steps(key)
+    };
     let ready = prepared(w, r, key, hobby, t);
     let skill = life::effective(w, r, key, t);
     if !skill.is_finite() {
@@ -647,7 +678,13 @@ pub(crate) fn routine(
                 life::delta(Change::Session {
                     entry: Entry {
                         at: t,
-                        activity: if heard { RESULT } else { REFUSAL }.into(),
+                        activity: match (hobby, heard) {
+                            (true, true) => HOBBY_RESULT,
+                            (true, false) => HOBBY_REFUSAL,
+                            (false, true) => RESULT,
+                            (false, false) => REFUSAL,
+                        }
+                        .into(),
                         subject: key.into(),
                         minutes: a.minutes,
                         note: note.into(),

@@ -1,0 +1,198 @@
+{
+  "off": {
+    "worlds": 4,
+    "cohort": 24,
+    "status": {
+      "unpaid": [
+        24,
+        100.0
+      ],
+      "paid": [
+        0,
+        0.0
+      ],
+      "switched": [
+        0,
+        0.0
+      ]
+    },
+    "with_practice": 7,
+    "active_status": {
+      "unpaid": [
+        7,
+        100.0
+      ],
+      "paid": [
+        0,
+        0.0
+      ],
+      "switched": [
+        0,
+        0.0
+      ]
+    },
+    "with_sample": 5,
+    "median_uah": 0.0,
+    "median_nonzero_uah": null,
+    "paid_people": 0,
+    "kept_job": 0,
+    "paying_worlds": 0,
+    "paid_outside_cohort": 0,
+    "stages": {},
+    "paid_by_skill": {},
+    "escrow_uah": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "sponsor_uah": 0.0,
+    "weekly": [
+      2488,
+      387,
+      15.55
+    ],
+    "steps": [
+      0,
+      0
+    ],
+    "events": 15499
+  },
+  "one": {
+    "worlds": 4,
+    "cohort": 24,
+    "status": {
+      "unpaid": [
+        18,
+        75.0
+      ],
+      "paid": [
+        6,
+        25.0
+      ],
+      "switched": [
+        0,
+        0.0
+      ]
+    },
+    "with_practice": 24,
+    "active_status": {
+      "unpaid": [
+        18,
+        75.0
+      ],
+      "paid": [
+        6,
+        25.0
+      ],
+      "switched": [
+        0,
+        0.0
+      ]
+    },
+    "with_sample": 22,
+    "median_uah": 0.0,
+    "median_nonzero_uah": 327.5,
+    "paid_people": 6,
+    "kept_job": 4,
+    "paying_worlds": 4,
+    "paid_outside_cohort": 0,
+    "stages": {
+      "agree": 16,
+      "deliver": 10,
+      "offer": 20,
+      "pay": 8,
+      "refund": 7
+    },
+    "paid_by_skill": {
+      "photo": 5,
+      "writing": 2,
+      "music": 1
+    },
+    "escrow_uah": [
+      6530.0,
+      2570.0,
+      2275.0,
+      1685.0
+    ],
+    "sponsor_uah": 0.0,
+    "weekly": [
+      2466,
+      417,
+      16.91
+    ],
+    "steps": [
+      57,
+      0
+    ],
+    "events": 15168
+  },
+  "two": {
+    "worlds": 4,
+    "cohort": 24,
+    "status": {
+      "unpaid": [
+        19,
+        79.17
+      ],
+      "paid": [
+        5,
+        20.83
+      ],
+      "switched": [
+        0,
+        0.0
+      ]
+    },
+    "with_practice": 24,
+    "active_status": {
+      "unpaid": [
+        19,
+        79.17
+      ],
+      "paid": [
+        5,
+        20.83
+      ],
+      "switched": [
+        0,
+        0.0
+      ]
+    },
+    "with_sample": 21,
+    "median_uah": 0.0,
+    "median_nonzero_uah": 350.0,
+    "paid_people": 5,
+    "kept_job": 3,
+    "paying_worlds": 4,
+    "paid_outside_cohort": 0,
+    "stages": {
+      "agree": 9,
+      "deliver": 8,
+      "offer": 11,
+      "pay": 7,
+      "refund": 3
+    },
+    "paid_by_skill": {
+      "photo": 7
+    },
+    "escrow_uah": [
+      3870.0,
+      2495.0,
+      1000.0,
+      375.0
+    ],
+    "sponsor_uah": 0.0,
+    "weekly": [
+      2466,
+      408,
+      16.55
+    ],
+    "steps": [
+      36,
+      0
+    ],
+    "events": 15123
+  },
+  "choice": "one"
+}
