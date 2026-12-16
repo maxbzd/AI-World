@@ -1,0 +1,78 @@
+{
+  "seed": 85101,
+  "journal": "6e0e2957299250eacd936dccddd8b36cb5072c9e2011bb2f01e0dd65ea6bb9cd",
+  "bookings": [
+    {
+      "app_id": 1000001,
+      "host": 14,
+      "guest": 7,
+      "offer": 3292,
+      "book": 3318,
+      "at_minute": 264600,
+      "result": {
+        "event": 3560,
+        "attended": true
+      }
+    },
+    {
+      "app_id": 1000001,
+      "host": 2,
+      "guest": 13,
+      "offer": 3531,
+      "book": 3666,
+      "at_minute": 280440,
+      "result": {
+        "event": 3741,
+        "attended": true
+      }
+    },
+    {
+      "app_id": 1000001,
+      "host": 13,
+      "guest": 11,
+      "offer": 5285,
+      "book": 5306,
+      "at_minute": 412920,
+      "result": {
+        "event": 5486,
+        "attended": true
+      }
+    },
+    {
+      "app_id": 1000001,
+      "host": 7,
+      "guest": 13,
+      "offer": 5490,
+      "book": 5617,
+      "at_minute": 431640,
+      "result": {
+        "event": 5685,
+        "attended": true
+      }
+    },
+    {
+      "app_id": 1000001,
+      "host": 7,
+      "guest": 13,
+      "offer": 5698,
+      "book": 5726,
+      "at_minute": 451800,
+      "result": {
+        "event": 6037,
+        "attended": true
+      }
+    },
+    {
+      "app_id": 1000001,
+      "host": 7,
+      "guest": 13,
+      "offer": 6162,
+      "book": 6294,
+      "at_minute": 482040,
+      "result": {
+        "event": 6456,
+        "attended": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,1007 @@
+{
+  "off_85000": {
+    "cost_minutes": 240,
+    "events": 4140,
+    "founder": 1,
+    "work": {
+      "id": 1,
+      "income_minor": 417784,
+      "kind": "app",
+      "months_left": 0,
+      "published": 260640,
+      "quality": 24.4758243560791,
+      "title": "Лист"
+    },
+    "journal": "8cbfadd283a0dfc4990ddcb68e205b0962def1562233107c87906fc3303c4e2f"
+  },
+  "off_85009": {
+    "cost_minutes": 240,
+    "events": 3938,
+    "founder": 1,
+    "work": {
+      "id": 1,
+      "income_minor": 1129171,
+      "kind": "app",
+      "months_left": 0,
+      "published": 260640,
+      "quality": 36.998931884765625,
+      "title": "Лист"
+    },
+    "journal": "63dc6ff12cae8c660881916526f42600973ec66207dfc9ca6cafe3888907e143"
+  },
+  "demo": {
+    "base_revision": 25,
+    "cards_at_release": [
+      {
+        "app_id": 1000000,
+        "capabilities": [
+          "short_text"
+        ],
+        "city": "kyiv",
+        "founder": 1,
+        "name": "На углу",
+        "owner_id": 1,
+        "owner_kind": "resident",
+        "purpose": "Прочитать короткое сообщение и ответить",
+        "releases": [
+          {
+            "at_minute": 272160,
+            "rules": {
+              "audience": "public",
+              "capabilities": [
+                "short_text"
+              ],
+              "lifetime_minutes": null
+            },
+            "version": 1
+          }
+        ],
+        "rules": {
+          "audience": "public",
+          "capabilities": [
+            "short_text"
+          ],
+          "lifetime_minutes": null
+        },
+        "service_key": "resident_app:1000000",
+        "status": "live",
+        "version": 1,
+        "work_id": 1
+      },
+      {
+        "app_id": 1000001,
+        "capabilities": [
+          "short_text",
+          "booking"
+        ],
+        "city": "kyiv",
+        "founder": 2,
+        "name": "На углу",
+        "owner_id": 2,
+        "owner_kind": "resident",
+        "purpose": "Пригласительный клуб репетиций",
+        "releases": [
+          {
+            "at_minute": 272160,
+            "rules": {
+              "audience": "invite",
+              "capabilities": [
+                "short_text",
+                "booking"
+              ],
+              "lifetime_minutes": 1440
+            },
+            "version": 1
+          }
+        ],
+        "rules": {
+          "audience": "invite",
+          "capabilities": [
+            "short_text",
+            "booking"
+          ],
+          "lifetime_minutes": 1440
+        },
+        "service_key": "resident_app:1000001",
+        "status": "live",
+        "version": 1,
+        "work_id": 1
+      },
+      {
+        "app_id": 1000002,
+        "capabilities": [
+          "booking"
+        ],
+        "city": "kyiv",
+        "founder": 3,
+        "name": "Пара",
+        "owner_id": 3,
+        "owner_kind": "resident",
+        "purpose": "Согласовать занятие, не создавая ленту",
+        "releases": [
+          {
+            "at_minute": 272160,
+            "rules": {
+              "audience": "public",
+              "capabilities": [
+                "booking"
+              ],
+              "lifetime_minutes": null
+            },
+            "version": 1
+          }
+        ],
+        "rules": {
+          "audience": "public",
+          "capabilities": [
+            "booking"
+          ],
+          "lifetime_minutes": null
+        },
+        "service_key": "resident_app:1000002",
+        "status": "live",
+        "version": 1,
+        "work_id": 1
+      },
+      {
+        "app_id": 1000003,
+        "capabilities": [
+          "budget"
+        ],
+        "city": "kyiv",
+        "founder": 4,
+        "name": "Сколько осталось",
+        "owner_id": 4,
+        "owner_kind": "resident",
+        "purpose": "Личный остаток за вычетом неприкосновенного запаса",
+        "releases": [
+          {
+            "at_minute": 272160,
+            "rules": {
+              "audience": "public",
+              "capabilities": [
+                "budget"
+              ],
+              "lifetime_minutes": null
+            },
+            "version": 1
+          }
+        ],
+        "rules": {
+          "audience": "public",
+          "capabilities": [
+            "budget"
+          ],
+          "lifetime_minutes": null
+        },
+        "service_key": "resident_app:1000003",
+        "status": "live",
+        "version": 1,
+        "work_id": 1
+      }
+    ],
+    "club_slot": 80,
+    "initial_receipt": {
+      "accepted": true,
+      "amount_minor": 2500,
+      "cost_minutes": 240,
+      "event_ids": [
+        26
+      ],
+      "reason": null,
+      "revision": 26
+    },
+    "manual_aid_after_refusal": [],
+    "other_slot": 82,
+    "private_entry": 2290,
+    "public_entry": 2288,
+    "revision": 2704,
+    "seed": 85021
+  },
+  "demo_sha256": "502a4fd2bf1f39b21760d467b0ce3d146d7af12404b3f30b724e09c54cfba936",
+  "trace": [
+    [
+      26,
+      0,
+      1,
+      1000000,
+      "found",
+      {
+        "name": "На углу",
+        "rules": {
+          "audience": "public",
+          "capabilities": [
+            "short_text"
+          ],
+          "lifetime_minutes": null
+        },
+        "business_id": null
+      },
+      [],
+      [],
+      240,
+      2500
+    ],
+    [
+      27,
+      0,
+      2,
+      1000001,
+      "found",
+      {
+        "name": "На углу",
+        "rules": {
+          "audience": "invite",
+          "capabilities": [
+            "short_text",
+            "booking"
+          ],
+          "lifetime_minutes": 1440
+        },
+        "business_id": null
+      },
+      [],
+      [],
+      240,
+      5000
+    ],
+    [
+      28,
+      0,
+      3,
+      1000002,
+      "found",
+      {
+        "name": "Пара",
+        "rules": {
+          "audience": "public",
+          "capabilities": [
+            "booking"
+          ],
+          "lifetime_minutes": null
+        },
+        "business_id": null
+      },
+      [],
+      [],
+      240,
+      2500
+    ],
+    [
+      29,
+      0,
+      4,
+      1000003,
+      "found",
+      {
+        "name": "Сколько осталось",
+        "rules": {
+          "audience": "public",
+          "capabilities": [
+            "budget"
+          ],
+          "lifetime_minutes": null
+        },
+        "business_id": null
+      },
+      [],
+      [],
+      240,
+      2500
+    ],
+    [
+      31,
+      0,
+      5,
+      1000004,
+      "found",
+      {
+        "name": "Instagram",
+        "rules": {
+          "audience": "public",
+          "capabilities": [
+            "budget"
+          ],
+          "lifetime_minutes": null
+        },
+        "business_id": 1
+      },
+      [],
+      [],
+      240,
+      2500
+    ],
+    [
+      32,
+      0,
+      2,
+      1000001,
+      "invite",
+      {
+        "resident": 6,
+        "team": true
+      },
+      [],
+      [],
+      10,
+      0
+    ],
+    [
+      33,
+      0,
+      6,
+      1000001,
+      "join",
+      {},
+      [],
+      [],
+      5,
+      0
+    ],
+    [
+      34,
+      0,
+      2,
+      1000001,
+      "invite",
+      {
+        "resident": 7,
+        "team": false
+      },
+      [],
+      [],
+      10,
+      0
+    ],
+    [
+      35,
+      0,
+      7,
+      1000001,
+      "join",
+      {},
+      [],
+      [],
+      5,
+      0
+    ],
+    [
+      36,
+      0,
+      2,
+      1000001,
+      "invite",
+      {
+        "resident": 8,
+        "team": false
+      },
+      [],
+      [],
+      10,
+      0
+    ],
+    [
+      37,
+      0,
+      8,
+      1000001,
+      "decline",
+      {},
+      [],
+      [],
+      1,
+      0
+    ],
+    [
+      38,
+      0,
+      7,
+      1000000,
+      "join",
+      {},
+      [],
+      [],
+      5,
+      0
+    ],
+    [
+      39,
+      0,
+      7,
+      1000002,
+      "join",
+      {},
+      [],
+      [],
+      5,
+      0
+    ],
+    [
+      40,
+      0,
+      7,
+      1000003,
+      "join",
+      {},
+      [],
+      [],
+      5,
+      0
+    ],
+    [
+      41,
+      0,
+      7,
+      1000004,
+      "join",
+      {},
+      [],
+      [],
+      5,
+      0
+    ],
+    [
+      56,
+      1440,
+      1,
+      1000000,
+      "contribute",
+      {},
+      [],
+      [],
+      60,
+      0
+    ],
+    [
+      57,
+      1440,
+      2,
+      1000001,
+      "contribute",
+      {},
+      [],
+      [],
+      60,
+      0
+    ],
+    [
+      58,
+      1440,
+      3,
+      1000002,
+      "contribute",
+      {},
+      [],
+      [],
+      60,
+      0
+    ],
+    [
+      59,
+      1440,
+      4,
+      1000003,
+      "contribute",
+      {},
+      [],
+      [],
+      60,
+      0
+    ],
+    [
+      60,
+      1440,
+      5,
+      1000004,
+      "contribute",
+      {},
+      [],
+      [],
+      60,
+      0
+    ],
+    [
+      61,
+      1440,
+      6,
+      1000001,
+      "contribute",
+      {},
+      [],
+      [],
+      60,
+      0
+    ],
+    [
+      72,
+      2880,
+      1,
+      1000000,
+      "contribute",
+      {},
+      [],
+      [],
+      60,
+      0
+    ],
+    [
+      73,
+      2880,
+      2,
+      1000001,
+      "contribute",
+      {},
+      [],
+      [],
+      60,
+      0
+    ],
+    [
+      74,
+      2880,
+      3,
+      1000002,
+      "contribute",
+      {},
+      [],
+      [],
+      60,
+      0
+    ],
+    [
+      75,
+      2880,
+      4,
+      1000003,
+      "contribute",
+      {},
+      [],
+      [],
+      60,
+      0
+    ],
+    [
+      76,
+      2880,
+      5,
+      1000004,
+      "contribute",
+      {},
+      [],
+      [],
+      60,
+      0
+    ],
+    [
+      77,
+      2880,
+      6,
+      1000001,
+      "contribute",
+      {},
+      [],
+      [],
+      60,
+      0
+    ],
+    [
+      78,
+      2880,
+      7,
+      1000001,
+      "write",
+      {
+        "parent_id": null
+      },
+      [],
+      [],
+      8,
+      0
+    ],
+    [
+      79,
+      2880,
+      6,
+      1000001,
+      "read",
+      {
+        "entry": 78
+      },
+      [],
+      [],
+      4,
+      0
+    ],
+    [
+      80,
+      2880,
+      7,
+      1000001,
+      "offer",
+      {
+        "at_minute": 3060
+      },
+      [],
+      [],
+      10,
+      0
+    ],
+    [
+      81,
+      2880,
+      6,
+      1000001,
+      "book",
+      {
+        "slot": 80
+      },
+      [],
+      [],
+      5,
+      0
+    ],
+    [
+      82,
+      2880,
+      3,
+      1000002,
+      "offer",
+      {
+        "at_minute": 3060
+      },
+      [],
+      [],
+      10,
+      0
+    ],
+    [
+      83,
+      2880,
+      8,
+      1000002,
+      "join",
+      {},
+      [],
+      [],
+      5,
+      0
+    ],
+    [
+      84,
+      2880,
+      8,
+      1000002,
+      "book",
+      {
+        "slot": 82
+      },
+      [],
+      [],
+      5,
+      0
+    ],
+    [
+      85,
+      2880,
+      7,
+      1000000,
+      "write",
+      {
+        "parent_id": null
+      },
+      [],
+      [],
+      8,
+      0
+    ],
+    [
+      86,
+      2880,
+      7,
+      1000003,
+      "reserve",
+      {
+        "reserve_minor": 12345
+      },
+      [],
+      [],
+      3,
+      0
+    ],
+    [
+      87,
+      2880,
+      7,
+      1000004,
+      "reserve",
+      {
+        "reserve_minor": 12345
+      },
+      [],
+      [],
+      3,
+      0
+    ],
+    [
+      88,
+      3060,
+      3,
+      "R6",
+      "meeting",
+      true
+    ],
+    [
+      89,
+      3060,
+      7,
+      "R6",
+      "meeting",
+      true
+    ],
+    [
+      2284,
+      272160,
+      1,
+      1000000,
+      "release",
+      {},
+      [],
+      [],
+      45,
+      1000
+    ],
+    [
+      2285,
+      272160,
+      2,
+      1000001,
+      "release",
+      {},
+      [],
+      [],
+      45,
+      1000
+    ],
+    [
+      2286,
+      272160,
+      3,
+      1000002,
+      "release",
+      {},
+      [],
+      [],
+      45,
+      1000
+    ],
+    [
+      2287,
+      272160,
+      4,
+      1000003,
+      "release",
+      {},
+      [],
+      [],
+      45,
+      1000
+    ],
+    [
+      2288,
+      272160,
+      7,
+      1000000,
+      "write",
+      {
+        "parent_id": null
+      },
+      [],
+      [],
+      8,
+      0
+    ],
+    [
+      2289,
+      272160,
+      1,
+      1000000,
+      "write",
+      {
+        "parent_id": 2288
+      },
+      [],
+      [],
+      8,
+      0
+    ],
+    [
+      2290,
+      272160,
+      2,
+      1000001,
+      "write",
+      {
+        "parent_id": null
+      },
+      [],
+      [],
+      8,
+      0
+    ],
+    [
+      2291,
+      272160,
+      2,
+      1000001,
+      "revoke",
+      {
+        "resident": 7
+      },
+      [],
+      [],
+      2,
+      0
+    ],
+    [
+      2292,
+      272160,
+      2,
+      1000001,
+      "update",
+      {
+        "audience": "public",
+        "capabilities": [
+          "short_text",
+          "booking"
+        ],
+        "lifetime_minutes": 1440
+      },
+      [],
+      [],
+      60,
+      500
+    ],
+    [
+      2293,
+      272160,
+      8,
+      1000001,
+      "join",
+      {},
+      [],
+      [],
+      5,
+      0
+    ],
+    [
+      2294,
+      272160,
+      1,
+      1000000,
+      "transfer",
+      {
+        "resident": 7
+      },
+      [],
+      [],
+      10,
+      0
+    ],
+    [
+      2295,
+      272160,
+      7,
+      1000000,
+      "accept_ownership",
+      {},
+      [],
+      [],
+      10,
+      0
+    ],
+    [
+      2296,
+      272160,
+      7,
+      1000000,
+      "pause",
+      {},
+      [],
+      [],
+      5,
+      0
+    ],
+    [
+      2297,
+      272160,
+      7,
+      1000000,
+      "resume",
+      {},
+      [],
+      [],
+      10,
+      0
+    ],
+    [
+      2298,
+      272160,
+      7,
+      1000000,
+      "close",
+      {},
+      [],
+      [],
+      10,
+      0
+    ],
+    [
+      2299,
+      272160,
+      7,
+      1000003,
+      "leave",
+      {},
+      [],
+      [],
+      2,
+      0
+    ]
+  ],
+  "rejected_mutations": {
+    "amount": "Error: invalid product receipt",
+    "minutes": "Error: invalid product receipt",
+    "account": "Error: invalid request or account",
+    "world": "Error: different world",
+    "stale": "Error: stale revision",
+    "actor": "Error: not active member",
+    "feature": "Error: corrupt event payload",
+    "evidence": "Error: invalid product receipt",
+    "duplicate": "Error: duplicate",
+    "legacy_income": "Error: duplicate app income",
+    "arbitrary": "Error: corrupt event payload",
+    "orphan": "Error: unreadable",
+    "gap": "Error: Разрыв журнала перед записью №27"
+  },
+  "new": {
+    "app_id": 1000000,
+    "service_key": "resident_app:1000000",
+    "name": "Threads",
+    "purpose": "Бесплатная запись на занятия с проверкой остатка",
+    "city": "kyiv",
+    "owner_kind": "resident",
+    "owner_id": 1,
+    "founder": 1,
+    "work_id": 1,
+    "status": "live",
+    "version": 1,
+    "capabilities": [
+      "booking",
+      "budget"
+    ],
+    "rules": {
+      "audience": "invite",
+      "capabilities": [
+        "booking",
+        "budget"
+      ],
+      "lifetime_minutes": null
+    },
+    "releases": [
+      {
+        "version": 1,
+        "at_minute": 267840,
+        "rules": {
+          "audience": "invite",
+          "capabilities": [
+            "booking",
+            "budget"
+          ],
+          "lifetime_minutes": null
+        }
+      }
+    ]
+  },
+  "separate_fixture_sha256": "f8f87964a55ffc575a548eb4f3505a9f528b769d21c61d0bf879e51324d77856",
+  "rejected_specs": 5
+}
