@@ -56,4 +56,3 @@ if __name__ == "__main__":
         seeds = {"pilot": SEEDS[:3], "fresh": SEEDS[3:]}[args[0]]
         for group in collect(seeds):
             print(json.dumps(group, separators=(",", ":")), flush=True)
-

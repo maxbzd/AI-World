@@ -22,12 +22,16 @@ fn offers(sim: &Sim) -> Result<m::Catalog> {
     sim.stores_catalog(m::Access::Observe { world_id: SHOP })
 }
 fn publish(s: &mut Sim, name: &str, units: u16, price_minor: i64) -> Result<i64> {
-    let product_id = s
-        .stores_catalog(m::Access::God {
-            world_id: SHOP,
-            actor: 1,
-        })?
-        .products[0]
+    let catalog = s.stores_catalog(m::Access::God {
+        world_id: SHOP,
+        actor: 1,
+    })?;
+    let product_id = catalog
+        .products
+        .iter()
+        .filter(|p| p.business_id == 1)
+        .find(|p| !catalog.offers.iter().any(|o| o.product_id == p.product_id))
+        .expect("two tangible products in the synthetic workshop")
         .product_id;
     let edition = m::Edition {
         business_id: 1,
@@ -129,6 +133,13 @@ fn order_to_payment_review_then_cancel() -> Result<()> {
     let mut c = cart(lot);
     c.submission_id = Some(submission_id);
     let before = balances(&s);
+    let item_counts = |s: &Sim| {
+        [
+            s.world.residents[&2].items.len(),
+            s.world.residents[&3].items.len(),
+        ]
+    };
+    let initial_items = item_counts(&s);
     let q = s.checkout_preview(actor(2), &supply, &c)?.unwrap();
     let rival = s.checkout_preview(actor(3), &supply, &cart(lot))?.unwrap();
     assert_eq!(
@@ -230,9 +241,42 @@ fn order_to_payment_review_then_cancel() -> Result<()> {
         s.checkout_preview(actor(2), &supply, &c)?,
         Err(Reason::Unavailable)
     );
+    assert_eq!(item_counts(&s), initial_items);
     let direct = shop(&mut s, 3, Some(lot), buy())?;
     assert_eq!(direct.reason, m::Reason::Applied);
     let after = balances(&s);
+    let final_items = item_counts(&s);
+    assert_eq!(final_items, [initial_items[0], initial_items[1] + 1]);
+    // Independent reconciliation from the private SQLite rows, not a second
+    // invocation of the order projection or a check of aggregate cash alone.
+    let raw = Connection::open(db.db())?;
+    let payments: i64 = raw.query_row(
+        "SELECT COUNT(*) FROM events WHERE kind='payment'",
+        [],
+        |r| r.get(0),
+    )?;
+    assert_eq!(payments, 0);
+    let rows = raw
+        .prepare("SELECT seq,payload FROM events WHERE kind='checkout' ORDER BY seq")?
+        .query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    assert_eq!(rows.len(), 2);
+    assert_eq!([rows[0].0, rows[1].0], [id, aborted.event_refs[0]]);
+    let record: serde_json::Value = serde_json::from_str(&rows[0].1)?;
+    let undo: serde_json::Value = serde_json::from_str(&rows[1].1)?;
+    let q = &record["record"]["command"]["action"]["quote"];
+    assert_eq!(q["submission_id"], submission_id);
+    assert_eq!(q["buyer"], 2);
+    assert_eq!(q["items"][0]["lot_id"], lot);
+    let gross = q["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| i["quantity"].as_i64().unwrap() * i["price_minor"].as_i64().unwrap())
+        .sum::<i64>();
+    assert_eq!(gross, 12345);
+    assert_eq!(q["total_minor"], gross);
+    assert_eq!(undo["record"]["command"]["action"]["order_id"], id);
     assert_eq!(after, [before[0], before[1] - 12345, before[2] + 12345]);
     assert_eq!(offers(&s)?.offers[0].available, 0);
     assert_eq!(s.world.digest(), open(&db.db())?.world.digest());
@@ -240,7 +284,7 @@ fn order_to_payment_review_then_cancel() -> Result<()> {
         "JOINT {}",
         json!({"seed":seed,"world_id":SHOP,"lot":lot,"published":target.published_seq,"submission":submission_id,
         "reserve":id,"restored":true,"direct_conflicts":3,"payment_preview":"ready","cancel":aborted.event_refs[0],"old_payment":"stale",
-        "fresh_payment":"denied","payment_events":0,"separate_sale_140":direct.event_refs[0],"before":before,"after":after})
+        "fresh_payment":"denied","payment_events":payments,"before_items":initial_items,"after_items":final_items,"separate_sale_140":direct.event_refs[0],"before":before,"after":after})
     );
     Ok(())
 }
@@ -286,6 +330,7 @@ fn wrong_mapping_new_form_price_and_two_lots() -> Result<()> {
     both.set(b, 2).unwrap();
     let quote = s.checkout_preview(actor(2), &supply, &both)?.unwrap();
     assert_eq!(quote.total_minor, 37035);
+    assert_ne!(quote.items[0].product_id, quote.items[1].product_id);
     assert!(
         shop(
             &mut s,
@@ -330,5 +375,44 @@ fn wrong_mapping_new_form_price_and_two_lots() -> Result<()> {
             .collect::<Vec<_>>(),
         [1, 2]
     );
+    Ok(())
+}
+
+#[test]
+fn withdrawn_stock_cannot_follow_a_new_price() -> Result<()> {
+    let (_db, mut s) = studio(trial_seed())?;
+    let old = publish(&mut s, "Первый тираж", 1, 12345)?;
+    let local = m::LocalPickup { binding: None };
+    let mut c = cart(old);
+    c.method = Method::LocalDelivery;
+    assert_eq!(
+        s.checkout_preview(actor(2), &local, &c)?,
+        Err(Reason::Unavailable)
+    );
+    c.method = Method::Pickup;
+    let q = s.checkout_preview(actor(2), &local, &c)?.unwrap();
+    assert!(shop(&mut s, 1, Some(old), m::Action::Withdraw)?.accepted);
+    let next = publish(&mut s, "Новый тираж", 1, 12346)?;
+    assert!(next != old);
+    assert_eq!(
+        s.checkout_command(actor(2), &local, Command::confirm("original".into(), q))?
+            .reason,
+        Reason::Stale
+    );
+    assert_eq!(
+        s.checkout_preview(actor(2), &local, &c)?,
+        Err(Reason::Unavailable)
+    );
+    let mut fresh = s.checkout_preview(actor(2), &local, &cart(next))?.unwrap();
+    assert_eq!(fresh.total_minor, 12346);
+    fresh.items[0].price_minor = 12345;
+    fresh.total_minor = 12345;
+    fresh.goods_minor = 12345;
+    assert_eq!(
+        s.checkout_command(actor(2), &local, Command::confirm("wrong".into(), fresh))?
+            .reason,
+        Reason::PriceChanged
+    );
+    assert_eq!(offers(&s)?.offers[0].available, 1);
     Ok(())
 }

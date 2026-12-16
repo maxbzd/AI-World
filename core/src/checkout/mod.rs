@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 const TTL: i64 = 30;
+const SEAL: &str = "checkout.v1.seal";
 const MAX_ID: i64 = (1 << 53) - 1;
 const MAX_LINES: usize = 16;
 const MAX_UNIT: i64 = 1_000_000_000;
@@ -92,6 +93,15 @@ pub struct Item {
 pub struct Address {
     pub city: String,
     pub district: String,
+    /// The destination in the simulation, not a real street address.
+    pub destination: Destination,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Destination {
+    Business(BusinessId),
+    Home(ResidentId),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -280,7 +290,8 @@ pub(crate) struct Book {
     last_minute: i64,
     orders: BTreeMap<i64, Entry>,
     by_submission: BTreeMap<i64, i64>,
-    receipts: BTreeMap<ResidentId, BTreeMap<String, i64>>,
+    receipts: BTreeMap<ResidentId, BTreeMap<String, (i64, u64)>>,
+    seal: u64,
 }
 
 fn key(s: &str) -> bool {
@@ -298,9 +309,29 @@ impl Book {
         self.world_id.is_none()
     }
     fn belongs(&self, id: &str) -> bool {
-        key(id) && self.world_id.as_deref().is_none_or(|world| id == world)
+        key(id)
+            && !id.contains(':')
+            && !matches!(id, "." | "..")
+            && self.world_id.as_deref().is_none_or(|world| id == world)
     }
-    fn receipt(&self, c: &Command) -> Option<i64> {
+    // Detect accidental edits or replacement, not a coordinated rewrite
+    // of the owner's entire SQLite file. The event log remains authoritative.
+    fn next_seal(&self, r: &Record) -> u64 {
+        crate::rng::mix(self.seal, r.fingerprint())
+    }
+    pub(crate) fn verify(&self, store: &crate::store::Store) -> anyhow::Result<()> {
+        let expected = (!self.is_empty()).then(|| self.seal.to_string());
+        anyhow::ensure!(store.meta_get(SEAL)? == expected, "checkout log mismatch");
+        if !self.is_empty() {
+            let now = store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok());
+            anyhow::ensure!(
+                now.is_some_and(|n| n >= self.last_minute),
+                "clock before checkout"
+            );
+        }
+        Ok(())
+    }
+    fn receipt(&self, c: &Command) -> Option<(i64, u64)> {
         self.receipts.get(&c.actor)?.get(&c.request_id).copied()
     }
     fn active(&self, at: i64) -> impl Iterator<Item = &Quote> {
@@ -337,7 +368,8 @@ impl Book {
         self.receipts
             .entry(c.actor)
             .or_default()
-            .insert(c.request_id.clone(), seq);
+            .insert(c.request_id.clone(), (seq, r.fingerprint()));
+        self.seal = self.next_seal(r);
         match &c.action {
             Action::Reserve { quote } => {
                 if let Some(sub) = quote.submission_id {
@@ -369,7 +401,9 @@ impl World {
             .then(|| self.checkout.held(lot, at.0))
     }
     pub fn checkout_holds_form(&self, world_id: &str, id: i64, at: SimTime) -> Option<bool> {
-        self.checkout_reserved(world_id, 1, at)?;
+        if !self.checkout.belongs(world_id) || at.0 < self.checkout.last_minute || id < 1 {
+            return None;
+        }
         Some(
             self.checkout
                 .by_submission
@@ -436,6 +470,10 @@ impl Snapshot {
         let address = Address {
             city: r.city.clone(),
             district: district.clone(),
+            destination: match cart.method {
+                Method::Pickup => Destination::Business(self.seller),
+                Method::LocalDelivery => Destination::Home(buyer),
+            },
         };
         let mut items = Vec::with_capacity(cart.items.len());
         let mut goods_minor = 0;
@@ -530,6 +568,9 @@ pub struct Record {
     witness: Option<Snapshot>,
 }
 impl Record {
+    fn fingerprint(&self) -> u64 {
+        crate::rng::fnv1a(&serde_json::to_vec(self).expect("typed checkout record"))
+    }
     fn validate(&self, w: &World, t: SimTime) -> Result<(), Reason> {
         let c = &self.command;
         if self.payload_version != 1
@@ -541,7 +582,8 @@ impl Record {
         if !w.checkout.belongs(&c.world_id) || !person(w, c.actor, t) {
             return Err(Reason::Unavailable);
         }
-        if w.journal_revision != c.expected_revision
+        if t < w.start
+            || w.journal_revision != c.expected_revision
             || w.checkout.last_minute > t.0
             || c.expected_minute != t.0
         {

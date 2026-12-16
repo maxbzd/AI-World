@@ -86,7 +86,7 @@ fn current(sim: &Sim) -> Result<()> {
             && tip(sim.store.checkout_connection()?)? == (w.journal_revision, w.now.0),
         "stale or incomplete checkout world"
     );
-    Ok(())
+    w.checkout.verify(&sim.store)
 }
 
 impl Sim {
@@ -122,6 +122,23 @@ impl Sim {
         Ok(self.world.checkout.view(buyer, id, self.world.now.0))
     }
 
+    /// Recover the last page of one's own orders after losing a response
+    /// (or the entire client-side cart). Exclusive seq cursor, newest first.
+    pub fn checkout_orders(&self, access: Access<'_>, before: Option<i64>) -> Result<Vec<Order>> {
+        let Ok((_, buyer)) = access.identity(self) else {
+            return Ok(vec![]);
+        };
+        current(self)?;
+        let book = &self.world.checkout;
+        Ok(book
+            .orders
+            .range(..before.unwrap_or(i64::MAX))
+            .rev()
+            .filter_map(|(&id, _)| book.view(buyer, id, self.world.now.0))
+            .take(32)
+            .collect())
+    }
+
     /// Re-read authoritative supply under the R6 write lock. No public JSON
     /// field can assert stock, the linked form's status, or host permissions.
     pub fn checkout_command(
@@ -154,15 +171,22 @@ impl Sim {
         if self.store.meta_get("studio")?.as_deref() == Some("pending") {
             return reject(Reason::Unavailable);
         }
-        if let Some(seq) = w.checkout.receipt(&c) {
-            let payload: String = tx.query_row(
-                "SELECT payload FROM events WHERE seq=? AND kind='checkout' AND subject IS NULL",
+        w.checkout.verify(&self.store)?;
+        if let Some((seq, hash)) = w.checkout.receipt(&c) {
+            let (minute, payload): (i64, String) = tx.query_row(
+                "SELECT t,payload FROM events WHERE seq=? AND kind='checkout' AND subject IS NULL",
                 [seq],
-                |r| r.get(0),
+                |r| Ok((r.get(0)?, r.get(1)?)),
             )?;
             let Event::Checkout { record } = serde_json::from_str(&payload)? else {
                 anyhow::bail!("invalid checkout replay")
             };
+            ensure!(
+                record.command.expected_revision == seq - 1
+                    && record.command.expected_minute == minute
+                    && record.fingerprint() == hash,
+                "invalid checkout receipt"
+            );
             if record.command != c {
                 return reject(Reason::Conflict);
             }
@@ -193,12 +217,14 @@ impl Sim {
             return reject(reason);
         }
         let order_id = record.command.order_id();
+        let seal = w.checkout.next_seal(&record);
         let event = Event::Checkout {
             record: Box::new(record),
         };
         let at = w.now;
         let seq = self.store.append(at, &event)?;
         ensure!(seq == rev + 1, "unexpected checkout seq");
+        self.store.meta_set(SEAL, &seal.to_string())?;
         tx.commit()?;
         self.world.apply(at, &event);
         self.stats.events += 1;

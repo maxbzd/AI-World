@@ -108,6 +108,12 @@ with tempfile.TemporaryDirectory(prefix="aiworld-141-") as temp:
         "data/initiative-needs-atlas")
     subprocess.run(["tar","-xf",archive,"-C",work],check=True)
     overlay()
-    subprocess.run(["cargo","test","--locked","--offline","-p","aiworld-core","--test","checkout141",
-                    "checks::joint::","--","--nocapture","--test-threads=1"],
-                   cwd=work, env={**os.environ,"AIWORLD_SOCIAL":"OFF"},check=True)
+    for seed in os.environ.get("CART_SEEDS", "141001").split(","):
+        print("RUN", int(seed), flush=True)
+        log = subprocess.check_output(
+            ["cargo", "test", "--locked", "--offline", "-p", "aiworld-core", "--test", "checkout141",
+             "checks::joint::", "--", "--nocapture", "--test-threads=1"],
+            cwd=work, env={**os.environ, "AIWORLD_SOCIAL": "OFF", "CART_SEED": seed}, text=True,
+        )
+        print(log)
+        assert "3 passed; 0 failed" in log and log.count("JOINT {") == 1

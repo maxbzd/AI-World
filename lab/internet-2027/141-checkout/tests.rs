@@ -534,6 +534,11 @@ fn preview_is_not_a_transaction_and_cancel_is_owner_only() -> Result<()> {
     reject(&mut s, actor(3), STOCK, rival, Reason::Stale)?;
     let mut s = open(&tmp.db())?;
     let mut changed = c.clone();
+    let restored = s.checkout_orders(actor(2), None)?;
+    assert_eq!(restored.len(), 1);
+    assert_eq!(restored[0].order_id, id);
+    assert_eq!(restored[0].state, State::Reserved);
+    assert!(s.checkout_orders(actor(2), Some(id))?.is_empty());
     changed.expected_revision += 1;
     reject(&mut s, actor(2), STOCK, changed, Reason::Conflict)?;
     for who in [
@@ -547,6 +552,7 @@ fn preview_is_not_a_transaction_and_cancel_is_owner_only() -> Result<()> {
         },
     ] {
         assert!(s.checkout_order(who, id)?.is_none());
+        assert!(s.checkout_orders(who, None)?.is_empty());
     }
     let other = cancel(&s, 3, id);
     reject(&mut s, actor(3), STOCK, other, Reason::Unavailable)?;
@@ -731,5 +737,70 @@ fn matched_worlds() -> Result<()> {
             "normal_events":items.len(),"digest":format!("{:016x}",s.world.digest()),"bytes":bytes,"confirm_us":elapsed,"run7_us":us,"peak_kib":max_kib()})
         );
     }
+    Ok(())
+}
+#[test]
+fn request_identity_is_not_lost_after_corruption() -> Result<()> {
+    let (db, mut s) = studio(141003)?;
+    let c = confirm(&s, 2, "immutable");
+    let id = s
+        .checkout_command(actor(2), &STOCK, c.clone())?
+        .order_id
+        .unwrap();
+    let conn = Connection::open(db.db())?;
+    conn.execute("UPDATE events SET payload=json_set(payload,'$.record.command.request_id','different') WHERE seq=?",[id])?;
+    assert!(
+        open(&db.db()).is_err(),
+        "structurally valid key replacement was silently accepted"
+    );
+    assert!(s.checkout_command(actor(2), &STOCK, c).is_err());
+    Ok(())
+}
+
+#[test]
+fn contamination_does_not_give_authority_in_another_world() -> Result<()> {
+    let (left, mut a) = studio(141001)?;
+    let (_right, mut b) = studio(141001)?;
+    let request = confirm(&a, 2, "A");
+    let other = Access::God {
+        world_id: "otherworld",
+        actor: 2,
+    };
+    reject(&mut b, other, STOCK, request.clone(), Reason::Unavailable)?;
+    let id = a
+        .checkout_command(actor(2), &STOCK, request)?
+        .order_id
+        .unwrap();
+    assert!(b.checkout_order(other, id)?.is_none());
+    assert!(a.checkout_order(other, id)?.is_none());
+    assert_eq!(
+        a.world.checkout_reserved("otherworld", LAST, a.world.now),
+        None
+    );
+    a.fork(&left.0.join("duplicate.db"), None)?;
+    let forked = open(&left.0.join("duplicate.db"))?;
+    assert!(forked.checkout_order(other, id)?.is_none());
+    assert!(forked.checkout_preview(other, &STOCK, &basket())?.is_err());
+    Ok(())
+}
+
+#[test]
+fn cancellation_and_clock_changes_in_another_connection_require_refresh() -> Result<()> {
+    let (db, mut a) = studio(141002)?;
+    let mut b = open(&db.db())?;
+    let command = confirm(&a, 2, "only");
+    b.run_until(SimTime(1))?;
+    assert!(a.checkout_preview(actor(2), &STOCK, &basket()).is_err());
+    reject(&mut a, actor(2), STOCK, command, Reason::Stale)?;
+    let command = confirm(&b, 2, "only");
+    let id = b
+        .checkout_command(actor(2), &STOCK, command)?
+        .order_id
+        .unwrap();
+    let mut a = open(&db.db())?;
+    let stop = cancel(&a, 2, id);
+    assert!(b.checkout_command(actor(2), &STOCK, stop.clone())?.accepted);
+    assert!(a.checkout_order(actor(2), id).is_err());
+    reject(&mut a, actor(2), STOCK, stop, Reason::Stale)?;
     Ok(())
 }
