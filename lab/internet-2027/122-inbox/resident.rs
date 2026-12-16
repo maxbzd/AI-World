@@ -1,6 +1,6 @@
 //! Only compiled by join.sh when #81 + #83 + #89 + #95 are all available.
 //! Host entry points only, deliberately not connected to the observer HTTP API.
-use super::{Group, Key, Priority, Scope, Source, Topic, Viewer, collect, quiet};
+use super::{Group, Key, Kind, Priority, Scope, Source, Topic, Viewer, collect, quiet};
 use crate::{
     attention::{Command, Device, Endpoint, Intent, Use},
     sim::Sim,
@@ -72,6 +72,16 @@ pub fn current(sim: &Sim, scope: Scope<'_>) -> Result<Vec<Group>> {
                     topic,
                 },
                 Source {
+                    kind: match notice.kind {
+                        N::Like => Kind::Like,
+                        N::Comment => Kind::Comment,
+                        N::Reply => Kind::Reply,
+                        N::Repost => Kind::Repost,
+                        N::Quote => Kind::Quote,
+                        N::Share => Kind::Share,
+                        N::Mention => Kind::Mention,
+                        N::Invite => Kind::Invite,
+                    },
                     ticket: notice.ticket,
                     at: notice.last_minute,
                     count: notice.count,

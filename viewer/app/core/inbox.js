@@ -1,7 +1,7 @@
 // Only observer preferences are durable. No resident state, text, topics,
 // wall clock, push subscription or globally shared last-seen cursor here.
 export const defaults = () => ({enabled:false, start:1380, end:420, muted:[], later:{}});
-export const storageKey = world => 'aiw.inbox.1.observer.' + encodeURIComponent(world);
+export const storageKey = (world,seed) => 'aiw.inbox.1.observer.' + encodeURIComponent(world) + ':' + seed;
 const natural = n => Number.isSafeInteger(n) && n > 0;
 
 export function decode(raw) {

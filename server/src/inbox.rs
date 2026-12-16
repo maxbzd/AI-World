@@ -82,6 +82,7 @@ fn read(w: &World, req: Request) -> Result<Value, Failure> {
                 topic: Topic::Public(p.topic.clone()),
             };
             let source = Source {
+                kind: inbox::Kind::Post,
                 ticket: p.id.into(),
                 at: p.at.0,
                 count: 1,

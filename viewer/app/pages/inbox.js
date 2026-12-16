@@ -85,7 +85,8 @@ export default function mount(host) {
     } else {
       const title = list.length ? '' : emptyState('inbox',active==='now'?'Сейчас пусто':'Здесь пока пусто',
         active==='now'?'Активных публичных уведомлений нет.':'Откройте «Сейчас», чтобы настроить входящие.');
-      const summary=`<div class="ib-tabs">${nav}</div>
+      const summary=`<div class="ib-tabs">${nav}
+        ${active==='muted' && prefs.muted.length ? button('unmute','Вернуть всех ('+prefs.muted.length+')','','sm') : ''}</div>
         <div class="ib-sub" role="status">${count(list.length,'группа','группы','групп')} ·
         ${count(list.reduce((n,g)=>n+g.sources.length,0),'запись','записи','записей')} · Сначала подписки</div>`;
       root(bar+summary+title+list.slice(0,shown).map(card).join('')+
@@ -120,15 +121,16 @@ export default function mount(host) {
     }
     if (!w || state.run.active) {root(skeletonRows(3));return;}
     if (!w.world_id) {status('Нужно сохранение','Откройте мир в настольном приложении.');return;}
-    if (identity && identity!==w.world_id) return stale();
-    identity=w.world_id;
-    key=storageKey(identity);
+    const box=storageKey(w.world_id,w.seed);
+    if (identity && identity!==box) return stale();
+    identity=box;
+    key=box;
     try { raw=localStorage.getItem(key);prefs=decode(raw); } catch {storageError();return;}
     if (!prefs.enabled) {
       status('Собрать сводку?','Личные сообщения не попадут сюда. Открытие записей не считается действием жителя.',
         button('on','Включить входящие','','gold'));return;
     }
-    const req={world_id:identity,digest:w.digest,now_minutes:w.now_minutes,
+    const req={world_id:w.world_id,digest:w.digest,now_minutes:w.now_minutes,
       source:id,start:prefs.start,end:prefs.end};
     root('<div role="status">Проверяем доступ…</div>'+skeletonRows(3));
     controller=new AbortController();
@@ -172,6 +174,10 @@ export default function mount(host) {
       try {localStorage.removeItem(key);load();}catch {storageError();}
       return;
     }
+    if (action==='unmute') {
+      if (save({...prefs,muted:[]})) load();
+      return;
+    }
     if (action==='show') {manual=true;return load();}
     if (action==='tab') {active=id;shown=15;return load(null,`[data-ib=tab][data-id=${CSS.escape(active)}]`);}
     if (action==='more') {shown+=15;return load();}
@@ -202,6 +208,15 @@ export default function mount(host) {
     }
   });
   page.on(window,'storage',e=>{if (e.key===key || e.key===null) load();});
+  // Recheck even if the old tab kept its WebSocket when Desktop changed worlds.
+  page.on(window,'focus',async ()=>{
+    if (!frame || document.hidden) return;
+    const req=frame,rev=epoch;
+    try {
+      const proof=await fetchFrame({...req,verify:true},AbortSignal.timeout(5000));
+      if (epoch===rev && !same(req,proof)) stale();
+    } catch { if (epoch===rev) stale(); }
+  });
   page.on(document,'visibilitychange',()=>{manual=false;load();});
   page.on(window,'pagehide',()=>{invalidate();host.replaceChildren();});
   page.on(window,'pageshow',e=>{if(e.persisted)load();});

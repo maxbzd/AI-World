@@ -41,8 +41,23 @@ pub struct Key {
     pub topic: Topic,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Kind {
+    Post,
+    Like,
+    Comment,
+    Reply,
+    Repost,
+    Quote,
+    Share,
+    Mention,
+    Invite,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct Source {
+    pub kind: Kind,
     /// R6 post ID or canonical inbox ticket of a live #89 bucket.
     pub ticket: u64,
     pub at: i64,
@@ -91,9 +106,17 @@ pub fn collect<'a, C>(
             continue;
         }
         let permitted = match (&key.topic, scope.viewer) {
-            (Topic::Public(_), Viewer::Observer) => key.author.is_some() && source.count == 1,
-            (Topic::Thread(id), Viewer::Resident { .. }) => *id != 0 && key.author.is_some(),
-            (Topic::Group(id), Viewer::Resident { .. }) => valid(*id),
+            (Topic::Public(_), Viewer::Observer) => {
+                key.author.is_some() && source.count == 1 && source.kind == Kind::Post
+            }
+            (Topic::Thread(id), Viewer::Resident { .. }) => {
+                *id != 0
+                    && key.author.is_some()
+                    && !matches!(source.kind, Kind::Invite | Kind::Post)
+            }
+            (Topic::Group(id), Viewer::Resident { .. }) => {
+                valid(*id) && source.kind == Kind::Invite
+            }
             _ => false,
         };
         if !permitted {
@@ -176,6 +199,7 @@ mod tests {
                 topic: Topic::Thread(21),
             },
             Source {
+                kind: Kind::Mention,
                 ticket,
                 at: 23,
                 count: 1,
