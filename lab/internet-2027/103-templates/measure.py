@@ -59,4 +59,3 @@ if __name__ == "__main__":
         raise SystemExit("run without -O; supply plans.json files")
     for path in sys.argv[1:]:
         print(json.dumps(run(Path(path)), ensure_ascii=False, separators=(",",":")))
-
