@@ -1,0 +1,558 @@
+{
+  "cash_control_end": 395047717,
+  "cash_end": 444164135,
+  "digest": "d85cbc5095eb2d2d",
+  "direct_minor": 0,
+  "faded": {
+    "as_of_minute": 12415,
+    "crossings": 3,
+    "distinct_72h": 0,
+    "links": 2,
+    "new_24h": 0,
+    "path": [
+      {
+        "cost_minutes": 17,
+        "origin": {
+          "kind": "independent"
+        },
+        "read_minutes": 0,
+        "target": {
+          "at_minute": 720,
+          "author": 24,
+          "channel": {
+            "account_id": 224,
+            "app_id": 2,
+            "service_key": "threads"
+          },
+          "post_id": 1,
+          "source_seq": 34,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Третий звонок"
+      },
+      {
+        "cost_minutes": 19,
+        "origin": {
+          "kind": "link",
+          "parent": {
+            "at_minute": 720,
+            "author": 24,
+            "channel": {
+              "account_id": 224,
+              "app_id": 2,
+              "service_key": "threads"
+            },
+            "post_id": 1,
+            "source_seq": 34,
+            "version": 1,
+            "world_id": "world-130201"
+          }
+        },
+        "read_minutes": 2,
+        "target": {
+          "at_minute": 800,
+          "author": 22,
+          "channel": {
+            "account_id": 222,
+            "app_id": 2,
+            "service_key": "threads"
+          },
+          "post_id": 3,
+          "source_seq": 41,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Про объявление"
+      },
+      {
+        "cost_minutes": 18,
+        "origin": {
+          "kind": "remix",
+          "parent": {
+            "at_minute": 800,
+            "author": 22,
+            "channel": {
+              "account_id": 222,
+              "app_id": 2,
+              "service_key": "threads"
+            },
+            "post_id": 3,
+            "source_seq": 41,
+            "version": 1,
+            "world_id": "world-130201"
+          }
+        },
+        "read_minutes": 2,
+        "target": {
+          "at_minute": 840,
+          "author": 21,
+          "channel": {
+            "account_id": 121,
+            "app_id": 1,
+            "service_key": "x"
+          },
+          "post_id": 5,
+          "source_seq": 47,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Напев из фойе"
+      },
+      {
+        "cost_minutes": 19,
+        "origin": {
+          "kind": "remix",
+          "parent": {
+            "at_minute": 840,
+            "author": 21,
+            "channel": {
+              "account_id": 121,
+              "app_id": 1,
+              "service_key": "x"
+            },
+            "post_id": 5,
+            "source_seq": 47,
+            "version": 1,
+            "world_id": "world-130201"
+          }
+        },
+        "read_minutes": 2,
+        "target": {
+          "at_minute": 880,
+          "author": 20,
+          "channel": {
+            "account_id": 220,
+            "app_id": 2,
+            "service_key": "threads"
+          },
+          "post_id": 6,
+          "source_seq": 48,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Ритм шагов"
+      },
+      {
+        "cost_minutes": 19,
+        "origin": {
+          "kind": "link",
+          "parent": {
+            "at_minute": 880,
+            "author": 20,
+            "channel": {
+              "account_id": 220,
+              "app_id": 2,
+              "service_key": "threads"
+            },
+            "post_id": 6,
+            "source_seq": 48,
+            "version": 1,
+            "world_id": "world-130201"
+          }
+        },
+        "read_minutes": 2,
+        "target": {
+          "at_minute": 2335,
+          "author": 22,
+          "channel": {
+            "account_id": 122,
+            "app_id": 1,
+            "service_key": "x"
+          },
+          "post_id": 8,
+          "source_seq": 68,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Финал"
+      }
+    ],
+    "phase": "Faded",
+    "remixes": 2,
+    "revision": 223
+  },
+  "minutes": 109,
+  "rejected": {
+    "accepted": false,
+    "amount_minor": 0,
+    "cost_minutes": 0,
+    "event_refs": [],
+    "reason": "Denied",
+    "revision": 45,
+    "target": null
+  },
+  "saturated": {
+    "as_of_minute": 2335,
+    "crossings": 3,
+    "distinct_72h": 3,
+    "links": 2,
+    "new_24h": 0,
+    "path": [
+      {
+        "cost_minutes": 17,
+        "origin": {
+          "kind": "independent"
+        },
+        "read_minutes": 0,
+        "target": {
+          "at_minute": 720,
+          "author": 24,
+          "channel": {
+            "account_id": 224,
+            "app_id": 2,
+            "service_key": "threads"
+          },
+          "post_id": 1,
+          "source_seq": 34,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Третий звонок"
+      },
+      {
+        "cost_minutes": 19,
+        "origin": {
+          "kind": "link",
+          "parent": {
+            "at_minute": 720,
+            "author": 24,
+            "channel": {
+              "account_id": 224,
+              "app_id": 2,
+              "service_key": "threads"
+            },
+            "post_id": 1,
+            "source_seq": 34,
+            "version": 1,
+            "world_id": "world-130201"
+          }
+        },
+        "read_minutes": 2,
+        "target": {
+          "at_minute": 800,
+          "author": 22,
+          "channel": {
+            "account_id": 222,
+            "app_id": 2,
+            "service_key": "threads"
+          },
+          "post_id": 3,
+          "source_seq": 41,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Про объявление"
+      },
+      {
+        "cost_minutes": 18,
+        "origin": {
+          "kind": "remix",
+          "parent": {
+            "at_minute": 800,
+            "author": 22,
+            "channel": {
+              "account_id": 222,
+              "app_id": 2,
+              "service_key": "threads"
+            },
+            "post_id": 3,
+            "source_seq": 41,
+            "version": 1,
+            "world_id": "world-130201"
+          }
+        },
+        "read_minutes": 2,
+        "target": {
+          "at_minute": 840,
+          "author": 21,
+          "channel": {
+            "account_id": 121,
+            "app_id": 1,
+            "service_key": "x"
+          },
+          "post_id": 5,
+          "source_seq": 47,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Напев из фойе"
+      },
+      {
+        "cost_minutes": 19,
+        "origin": {
+          "kind": "remix",
+          "parent": {
+            "at_minute": 840,
+            "author": 21,
+            "channel": {
+              "account_id": 121,
+              "app_id": 1,
+              "service_key": "x"
+            },
+            "post_id": 5,
+            "source_seq": 47,
+            "version": 1,
+            "world_id": "world-130201"
+          }
+        },
+        "read_minutes": 2,
+        "target": {
+          "at_minute": 880,
+          "author": 20,
+          "channel": {
+            "account_id": 220,
+            "app_id": 2,
+            "service_key": "threads"
+          },
+          "post_id": 6,
+          "source_seq": 48,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Ритм шагов"
+      },
+      {
+        "cost_minutes": 19,
+        "origin": {
+          "kind": "link",
+          "parent": {
+            "at_minute": 880,
+            "author": 20,
+            "channel": {
+              "account_id": 220,
+              "app_id": 2,
+              "service_key": "threads"
+            },
+            "post_id": 6,
+            "source_seq": 48,
+            "version": 1,
+            "world_id": "world-130201"
+          }
+        },
+        "read_minutes": 2,
+        "target": {
+          "at_minute": 2335,
+          "author": 22,
+          "channel": {
+            "account_id": 122,
+            "app_id": 1,
+            "service_key": "x"
+          },
+          "post_id": 8,
+          "source_seq": 68,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Финал"
+      }
+    ],
+    "phase": "Saturated",
+    "remixes": 2,
+    "revision": 68
+  },
+  "seed": 130201,
+  "separate": {
+    "as_of_minute": 12415,
+    "crossings": 0,
+    "distinct_72h": 0,
+    "links": 0,
+    "new_24h": 0,
+    "path": [
+      {
+        "cost_minutes": 17,
+        "origin": {
+          "kind": "independent"
+        },
+        "read_minutes": 0,
+        "target": {
+          "at_minute": 760,
+          "author": 23,
+          "channel": {
+            "account_id": 123,
+            "app_id": 1,
+            "service_key": "x"
+          },
+          "post_id": 2,
+          "source_seq": 40,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Третий звонок"
+      }
+    ],
+    "phase": "Quiet",
+    "remixes": 0,
+    "revision": 223
+  },
+  "time": 12415,
+  "wave": {
+    "as_of_minute": 880,
+    "crossings": 2,
+    "distinct_72h": 3,
+    "links": 1,
+    "new_24h": 3,
+    "path": [
+      {
+        "cost_minutes": 17,
+        "origin": {
+          "kind": "independent"
+        },
+        "read_minutes": 0,
+        "target": {
+          "at_minute": 720,
+          "author": 24,
+          "channel": {
+            "account_id": 224,
+            "app_id": 2,
+            "service_key": "threads"
+          },
+          "post_id": 1,
+          "source_seq": 34,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Третий звонок"
+      },
+      {
+        "cost_minutes": 19,
+        "origin": {
+          "kind": "link",
+          "parent": {
+            "at_minute": 720,
+            "author": 24,
+            "channel": {
+              "account_id": 224,
+              "app_id": 2,
+              "service_key": "threads"
+            },
+            "post_id": 1,
+            "source_seq": 34,
+            "version": 1,
+            "world_id": "world-130201"
+          }
+        },
+        "read_minutes": 2,
+        "target": {
+          "at_minute": 800,
+          "author": 22,
+          "channel": {
+            "account_id": 222,
+            "app_id": 2,
+            "service_key": "threads"
+          },
+          "post_id": 3,
+          "source_seq": 41,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Про объявление"
+      },
+      {
+        "cost_minutes": 18,
+        "origin": {
+          "kind": "remix",
+          "parent": {
+            "at_minute": 800,
+            "author": 22,
+            "channel": {
+              "account_id": 222,
+              "app_id": 2,
+              "service_key": "threads"
+            },
+            "post_id": 3,
+            "source_seq": 41,
+            "version": 1,
+            "world_id": "world-130201"
+          }
+        },
+        "read_minutes": 2,
+        "target": {
+          "at_minute": 840,
+          "author": 21,
+          "channel": {
+            "account_id": 121,
+            "app_id": 1,
+            "service_key": "x"
+          },
+          "post_id": 5,
+          "source_seq": 47,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Напев из фойе"
+      },
+      {
+        "cost_minutes": 19,
+        "origin": {
+          "kind": "remix",
+          "parent": {
+            "at_minute": 840,
+            "author": 21,
+            "channel": {
+              "account_id": 121,
+              "app_id": 1,
+              "service_key": "x"
+            },
+            "post_id": 5,
+            "source_seq": 47,
+            "version": 1,
+            "world_id": "world-130201"
+          }
+        },
+        "read_minutes": 2,
+        "target": {
+          "at_minute": 880,
+          "author": 20,
+          "channel": {
+            "account_id": 220,
+            "app_id": 2,
+            "service_key": "threads"
+          },
+          "post_id": 6,
+          "source_seq": 48,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Ритм шагов"
+      }
+    ],
+    "phase": "Wave",
+    "remixes": 2,
+    "revision": 48
+  },
+  "without_link": {
+    "as_of_minute": 12415,
+    "crossings": 0,
+    "distinct_72h": 0,
+    "links": 0,
+    "new_24h": 0,
+    "path": [
+      {
+        "cost_minutes": 17,
+        "origin": {
+          "kind": "independent"
+        },
+        "read_minutes": 0,
+        "target": {
+          "at_minute": 720,
+          "author": 24,
+          "channel": {
+            "account_id": 224,
+            "app_id": 2,
+            "service_key": "threads"
+          },
+          "post_id": 1,
+          "source_seq": 34,
+          "version": 1,
+          "world_id": "world-130201"
+        },
+        "title": "Третий звонок"
+      }
+    ],
+    "phase": "Quiet",
+    "remixes": 0,
+    "revision": 234
+  },
+  "world": "world-130201"
+}

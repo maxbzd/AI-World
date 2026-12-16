@@ -1,0 +1,9 @@
+rejected: stripped marker
+rejected: false parent
+rejected: false actor
+rejected: other world
+rejected: unlinked clone
+rejected: charge twice
+rejected: swap channel
+rejected: changed clock
+rejected: edited body
