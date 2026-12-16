@@ -1,7 +1,7 @@
 # №143 · Отличить оплаченный заказ от полученного
 
 [Draft #114](https://github.com/maxbzd/AI-World/pull/114) → `ai/internet-2027` ·
-[Протокол](PROTOCOL.md) · [Для интегратора №147](CONTRACT.md)
+[Протокол](PROTOCOL.md) · [Измерения](RESULTS.md) · [Для интегратора №147](CONTRACT.md)
 
 **Эксперимент ядра R6, по умолчанию выключен.** Вымышленный покупатель
 забирает заказ сам или принимает его у курьера. Пока заказ ждёт, едет или
@@ -54,7 +54,7 @@ git worktree add --detach "$tmp/base" 5f3e190d7498f94ad6a0635a7e2181822f46b224
 cargo build --locked --offline -p aiworld-core --bin aiworld
 testbin=$(cargo test --locked --offline -p aiworld-core --test delivery143 --no-run --message-format=json |
   python3 -c 'import json,sys; print(next(o["executable"] for o in map(json.loads,sys.stdin) if o.get("target",{}).get("name")=="delivery143" and o.get("executable")))')
-python3 "$lab/verify.py" trial "$tmp/original/debug/aiworld" "$tmp/candidate/debug/aiworld" "$testbin" > "$tmp/trials.jsonl"
+python3 "$lab/verify.py" trial "$tmp/original/debug/aiworld" "$tmp/candidate/debug/aiworld" "$testbin" > "$tmp/series.jsonl"
 python3 "$lab/verify.py" trial "$tmp/original/debug/aiworld" "$tmp/candidate/debug/aiworld" "$testbin" 143901 143902 143903 143904 > "$tmp/fresh.jsonl"
 git worktree remove "$tmp/base"
 ```
@@ -63,6 +63,33 @@ git worktree remove "$tmp/base"
 штатного журнала от старого в OFF прерывают сверку. Изменчивые wall_us,
 peak_kib и время хода не сравниваются побайтно. Для производительности
 сравнивать одинаковые сборки, семена и размер населения, не окна UI.
+
+## Полная сверка опубликованных измерений
+
+Два первых вызова проверяют уже сохранённые данные и 12 намеренно
+испорченных **копий**: денежная ошибка на единицу при нулевом общем
+сальдо, потеря товара, неверное время повтора, подмена мира и другие.
+Это проверки отчёта, а не повторный запуск игры.
+
+```sh
+python3 "$lab/report.py"
+python3 "$lab/test_report.py" -v
+```
+
+Для полного повтора выполнить команды выше в чистой копии. Вместо
+короткого запуска `four.jsonl` и его сверки выполнить:
+
+```sh
+cp "$lab/baseline.jsonl" "$tmp/"
+CARGO_TARGET_DIR="$tmp/four" python3 "$lab/joint.py" 143001 143002 143003 143004 143501 143502 143503 143504 > "$tmp/joint.jsonl"
+CARGO_TARGET_DIR="$tmp/clean" python3 "$lab/joint.py" 143901 143902 143903 143904 > "$tmp/joint-fresh.jsonl"
+python3 "$lab/report.py" "$tmp"
+```
+
+Этот вариант собирает несколько целей. Можно очистить **свой** временный
+каталог сборки между этапами после завершения процессов. В чистой проверке
+ядра использовали те же версии библиотек, но заново собрали локальные
+пакеты и повторили `cargo test` с `DELIVERY_SEED=143901`.
 
 ## Выключить или откатить
 
