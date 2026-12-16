@@ -3,6 +3,7 @@ import {route} from '../core/router.js';
 import {consume} from './entry.js';
 import {validScope, profiles, page, card, project, checkResolution, navigate,
   change, source, restore, fresh, input, address, same} from './model.js';
+import {editionPath, edition} from './edition.js';
 import {blocking, render} from './view.js';
 
 const sheet = document.createElement('link');
@@ -104,7 +105,7 @@ export default function mount(host) {
     view.scrollTop = pane ? 0 : page(s).y;
   }
 
-  async function read(path,signal,query) {
+  async function read(path,signal,query,publication=false) {
     const init = {signal,redirect:'error',cache:'no-store',mode:'same-origin',
       headers:{'x-aiworld-world':scope}};
     if (query) {
@@ -114,6 +115,7 @@ export default function mount(host) {
     }
     const response = await fetch(path,init);
     if (!response.ok) {
+      if (publication && [403,404,409,410].includes(response.status)) return null;
       if (response.status===409) throw Error('scope');
       throw Error('load');
     }
@@ -154,18 +156,40 @@ export default function mount(host) {
       if (!query && typeof target === 'object' && !intent.text) query = {op:'follow',link:target};
       const raw = await read('/api/browser',signal,query);
       if (!valid()) return;
-      const data = project(raw,scope);
+      let data = project(raw,scope);
       if (Number(data.seed)!==initial.seed || data.minute < initial.now_minutes ||
           (current && (current.data.seed!==data.seed || current.data.minute>data.minute))) throw Error('scope');
+      let checked, publishedDoc;
+      if (query) {
+        checked = checkResolution(query,raw.resolution,data);
+        const dest = checked.ref?.destination;
+        if (dest?.kind === 'page') {
+          const path = editionPath(dest);
+          const published = path && await read(path,signal,null,true);
+          if (!valid()) return;
+          const candidate = edition(published,dest,data.minute);
+          if (!candidate) checked = {error:'Страница недоступна.'};
+          else {
+            // The lease, publication or source may have changed while the
+            // separate public API was reading it. Never retry as a lookup.
+            const follow = {op:'follow',link:checked.ref};
+            const latest = await read('/api/browser',signal,follow);
+            if (!valid()) return;
+            const snapshot = project(latest,scope);
+            if (snapshot.seed !== data.seed || snapshot.minute < published.minute) throw Error('scope');
+            checked = checkResolution(follow,latest.resolution,snapshot);
+            data = snapshot;
+            if (checked.ref) publishedDoc = candidate;
+          }
+        }
+      }
       // Final independent host check: the simulation behind the earlier request
       // may have been detached while it was answering.
       const host = await read('/api/browser/scope',signal);
       if (!valid()) return;
       if (host.world_id!==scope || R.world.value?.world_id!==scope ||
           R.world.value.now_minutes>data.minute) throw Error('scope');
-      let checked;
       if (query) {
-        checked = checkResolution(query,raw.resolution,data);
         if (checked.error) { ref=null; notice=checked.error; }
         else if (intent.ref || query.op==='lookup') ref=checked.ref;
       } else if (intent.text) {
@@ -184,7 +208,8 @@ export default function mount(host) {
       }
       const activeRef = page(s).ref;
       const doc = typeof activeRef === 'string' ? card(activeRef,data) :
-        same(checked?.ref, activeRef) ? card('/post/'+activeRef.destination.id,data) : null;
+        same(checked?.ref, activeRef) ? (activeRef.destination.kind === 'page' ? publishedDoc :
+          card('/post/'+activeRef.destination.id,data)) : null;
       if (action==='remove' || action==='clear' || (action==='star' && doc))
         notice=change(s,action,index) || notice;
       const items = pane==='results' ? matches : pane==='history' ? s.history : s.saved;

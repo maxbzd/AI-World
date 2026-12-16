@@ -26,15 +26,21 @@ export function mentions(text) {
     word.replace(/^[«(]+|[»),.!;]+$/g,''))).filter(Boolean))].slice(0,12);
 }
 
-function object(x, world) {
+function postRef(x, world) {
   return exact(x,'world_id kind id version') && x.world_id === world &&
     x.kind === 'post' && positive(x.id) && x.version === 1;
+}
+
+export function pageRef(x, world) {
+  return exact(x,'world_id kind id site_id version') && x.world_id === world &&
+    x.kind === 'page' && positive(x.id) && positive(x.site_id) && positive(x.version);
 }
 
 export function link(x, world) {
   return Boolean(exact(x, x?.source ? 'address world_id hops destination source' : 'address world_id hops destination') &&
     x.world_id === world && x.address && address(x.address) === x.address &&
-    object(x.destination,world) && (!x.source || object(x.source,world)) &&
+    (postRef(x.destination,world) || pageRef(x.destination,world)) &&
+    (!x.source || postRef(x.source,world)) &&
     Array.isArray(x.hops) && x.hops.length > 0 && x.hops.length <= 8 &&
     x.hops.every(h => exact(h,'domain_id tenure_seq binding_seq') &&
       positive(h.domain_id) && positive(h.tenure_seq) && positive(h.binding_seq)));
@@ -81,7 +87,8 @@ export function checkResolution(query, result, data) {
       invalid:'Некорректный адрес мира.', cycle:'Цикл переходов.', too_deep:'Слишком много переходов.',
     })[result?.state] || 'Ссылка недоступна.'};
   }
-  if (!link(x,data.world) || !data.posts.has(x.destination.id)) return {error:'Страница недоступна.'};
+  if (!link(x,data.world) || (x.destination.kind === 'post' && !data.posts.has(x.destination.id)))
+    return {error:'Страница недоступна.'};
   if (query.op === 'follow' ? !same(x,query.link) :
       x.address !== query.address || !same(x.source,query.source)) return {error:'Ссылка изменилась.'};
   if (x.source && !mentions(data.posts.get(x.source.id)?.text || '').includes(x.address))

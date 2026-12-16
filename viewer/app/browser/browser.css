@@ -64,3 +64,20 @@
   .b101-cards article { padding:12px }
   .b101-article p[dir] { font-size:16px }
 }
+
+/* Read-only editions use the same body and contrast as the R6 browser. */
+.b101-edition-info b { font-size:13px; color:var(--accent-hi); padding:4px 9px;
+  background:var(--accent-soft); border:1px solid var(--accent-line); border-radius:999px }
+.b101-edition-content { display:grid; gap:14px; margin-top:16px; max-width:780px }
+.b101-edition-content > :is(p,section,details) { min-width:0; padding:14px;
+  background:var(--bg-inset); border:1px solid var(--line); border-radius:14px }
+.b101-edition-content .b101-prose { white-space:pre-wrap; line-height:1.65 }
+.b101-edition-content h2 { margin:4px 0 7px; font-size:17px }
+.b101-edition-content details[open] p { margin-top:9px }
+.b101-edition-content summary { cursor:pointer; font-weight:600 }
+.b101-edition-content summary:focus-visible { outline:2px solid var(--accent-hi); outline-offset:3px }
+.b101-edition-content figure { margin:0; min-width:0 }
+.b101-edition-content img { display:block; width:100%; aspect-ratio:2; object-fit:cover;
+  border-radius:14px; background:var(--bg-inset) }
+.b101-edition-content figcaption { color:var(--text-2); padding-top:4px; font-size:13px }
+.b101-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px }

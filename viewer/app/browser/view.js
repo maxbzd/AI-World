@@ -31,9 +31,43 @@ function posts(data,items) {
   </article>`).join('')}</div>` : hint('В этом окне публикаций пока нет.');
 }
 
+const stamp = new Intl.DateTimeFormat('ru-RU',{
+  day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'
+});
+const price = new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const figure = img => `<figure><img src="/plates/city-${esc(img.city)}.jpg" alt="${esc(img.alt)}"
+  loading="lazy" decoding="async"><figcaption>${esc(img.alt)}</figcaption></figure>`;
+const prose = s => `<p class="b101-prose" dir="auto">${esc(s)}</p>`;
+
+function editionBlock(b) {
+  switch (b.kind) {
+    case 'text': return prose(b.text);
+    case 'photo': return figure(b.image);
+    case 'gallery': return `<div class="b101-gallery">${b.images.map(figure).join('')}</div>`;
+    case 'portfolio': return `<section><small>Портфолио</small><h2>${esc(b.title)}</h2>${prose(b.description)}</section>`;
+    case 'product': return `<section><small>Витрина · без оплаты</small><h2>${esc(b.title)}</h2>
+      <strong>${price.format(b.amount_minor/100)} ₴</strong></section>`;
+    case 'schedule': return `<section><small>Расписание · время мира</small><h2>${esc(b.title)}</h2>
+      <p>${stamp.format(Date.UTC(2019,0,1)+b.start_minute*60000)} · ${b.duration_minutes} мин</p></section>`;
+    case 'document': return `<details><summary>Документ · ${esc(b.title)}</summary>${prose(b.text)}</details>`;
+    case 'contacts': return hint('Контакты не показываются в режиме просмотра.');
+    default: return '';
+  }
+}
+
+function published(doc,ref) {
+  return `<article class="b101-edition">
+    <div class="b101-line b101-edition-info"><b>Публичный выпуск ${doc.version}</b>
+      <small>Сайт №${doc.site} · Страница №${doc.id}</small></div>
+    <small>Адрес мира · ${esc(ref.address)}${ref.source ? ' · из поста №'+ref.source.id : ''}</small>
+    <div class="b101-edition-content">${doc.blocks.map(editionBlock).join('')}</div>
+  </article>`;
+}
+
 function display(data,doc,ref) {
-  const rows = [...data.posts.values()];
   if (!doc) return hint('Не удалось подтвердить доступ. Попробуйте перейти к публикациям мира.');
+  if (doc.kind === 'page') return published(doc,ref);
+  const rows = [...data.posts.values()];
   if (doc.kind === 'home') return hint('Публичные записи жителей. Откройте пост или найдите жителя по имени.') +
     posts(data,rows);
   if (doc.kind === 'person') return hint('Автор №'+doc.id+' · Публичные записи в текущей подборке') +
