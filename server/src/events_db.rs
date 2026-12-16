@@ -33,7 +33,14 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
-        public_effects(&mut payload);
+        // A mismatched DB tag must not publish an address, actor or receipt.
+        let (kind, subject) = if kind == "delivery" || payload.get("type").and_then(Value::as_str) == Some("delivery") {
+            payload = json!({"type":"delivery"});
+            ("delivery".to_string(), None)
+        } else {
+            public_effects(&mut payload);
+            (kind, subject)
+        };
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
     }
@@ -77,4 +84,28 @@ mod tests {
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
+}
+
+#[cfg(test)]
+#[test]
+fn delivery_feed_hides_the_entire_manifest_even_with_one_wrong_tag() {
+    let dir = std::env::temp_dir().join(format!("aiworld-delivery-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let path = dir.join("world.db");
+    let db = Connection::open(&path).unwrap();
+    db.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+    for (kind, tag) in [("delivery", "delivery"), ("delivery", "god"), ("god", "delivery")] {
+        let payload = json!({"type":tag,"record":{"buyer":2,"home":"simulated","payment_ref":8}});
+        db.execute("INSERT INTO events(t,kind,subject,payload) VALUES(11,?,2,?)", params![kind, payload.to_string()]).unwrap();
+    }
+    drop(db);
+    let (events, last) = events_after(&path, 0, 4).unwrap();
+    assert_eq!((events.len(), last), (3, 3));
+    for row in events {
+        assert_eq!(row["kind"], "delivery");
+        assert_eq!(row["subject"], Value::Null);
+        assert_eq!(row["payload"], json!({"type":"delivery"}));
+    }
+    std::fs::remove_file(path).unwrap();
+    std::fs::remove_dir(dir).unwrap();
 }
