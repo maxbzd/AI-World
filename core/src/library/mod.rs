@@ -168,6 +168,9 @@ struct Album {
 }
 
 impl Album {
+    fn visible_to(&self, actor: u32, doc: &Document, edition: &Edition) -> bool {
+        edition.permit == Permit::Reuse || (actor == doc.author && self.owner == actor)
+    }
     fn includes(&self, actor: u32) -> bool {
         self.owner == actor || self.editor == Some(actor)
     }
@@ -445,7 +448,12 @@ impl Request {
             }
             Action::Remove { album, target } => {
                 let mut a = board(album)?;
-                let (k, _, _) = lookup(target)?;
+                let (k, d, e) = lookup(target)?;
+                // Removing a guessed version cannot reveal its presence
+                // after the author has withdrawn the original.
+                if !a.visible_to(actor, d, e) {
+                    return Err(Unavailable);
+                }
                 a.remove(k, actor)?;
                 Ok(Change::Board {
                     id: *album,
@@ -459,6 +467,10 @@ impl Request {
                 }
                 let (mut a, mut b) = (board(album)?, board(to)?);
                 let key = pin(target, &b)?;
+                let (_, d, e) = lookup(target)?;
+                if !a.visible_to(actor, d, e) {
+                    return Err(Unavailable);
+                }
                 let p = a.remove(key, actor)?;
                 b.add(p)?;
                 Ok(Change::Board {

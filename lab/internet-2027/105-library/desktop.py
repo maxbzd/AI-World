@@ -18,10 +18,12 @@ class Local:
         self.profile, self.proc = Path(profile), proc
         self.url = f'http://127.0.0.1:{port}'
 
-    def api(self, path, body=None, expect=200):
+    def api(self, path, body=None, expect=200, token=None):
         q = urllib.request.Request(self.url + path,
             None if body is None else json.dumps(body).encode(),
             {'Content-Type': 'application/json', 'X-AIWorld': '1'})
+        if token:
+            q.add_header('X-Library-Token', token)
         try:
             response = urllib.request.urlopen(q, timeout=25)
         except urllib.error.HTTPError as e:
@@ -73,7 +75,8 @@ def desktop(binary, profile, enable):
                     time.sleep(.05)
             else:
                 raise TimeoutError('Desktop failed to start')
-            assert h.api('/app/api/state')['mode'] != 'models'
+            h.api('/app/api/settings', {'mode': 'mock', 'check_updates': False})
+            assert h.api('/app/api/state')['mode'] == 'mock'
             yield h
         finally:
             p.terminate()

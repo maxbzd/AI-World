@@ -93,7 +93,7 @@ impl Shelf<'_> {
 
     fn album_item(&self, album: &Album, k: Key) -> Option<Target> {
         let (d, e) = self.get(k)?;
-        if e.permit != Permit::Reuse && !(self.actor == Some(d.author) && album.owner == d.author) {
+        if !album.visible_to(self.actor?, d, e) {
             return None;
         }
         Some(k.target(self.world_id))
