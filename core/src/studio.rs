@@ -679,15 +679,16 @@ impl Sim {
         }
         roster.extend(initial);
         self.store.begin()?;
-        let result = (|| -> Result<()> {
+        let result = (|| -> Result<i64> {
             self.store.replace_draft(t, &roster)?;
             self.store.meta_set("studio", "started")?;
-            self.store.commit()
+            let head: i64 = self.store.payment_db().query_row("SELECT MAX(seq) FROM events", [], |row| row.get(0))?;
+            self.store.commit()?;
+            Ok(head - roster.len() as i64)
         })();
-        if let Err(e) = result {
+        self.world.journal_revision = result.inspect_err(|_| {
             let _ = self.store.rollback();
-            return Err(e);
-        }
+        })?;
         self.world.residents.clear();
         for event in &roster {
             self.world.apply(t, event);

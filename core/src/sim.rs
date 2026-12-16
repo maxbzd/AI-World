@@ -170,9 +170,11 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            crate::payments::check(&sim.world, seq, t, &ev)?;
             sim.world.apply(t, &ev);
             Ok(())
         })?;
+        crate::payments::verify(sim.store.payment_db(), &sim.world)?;
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
             sim.store.commit()?;

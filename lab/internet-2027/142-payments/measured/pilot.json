@@ -1,0 +1,295 @@
+{
+  "negative": "payer=10 delta_seq=11 debit=135795 minutes=110\nseed=142001 events=179 digest=dba2a5140cb30edb",
+  "off": {
+    "digest": "e7cba4e63dce3808",
+    "events": 803,
+    "mode": "off",
+    "run_us": 372499,
+    "seed": 142001
+  },
+  "pay": {
+    "before": [
+      41589043,
+      5000000,
+      5000000,
+      0
+    ],
+    "commit_us": 137,
+    "digest": "4e65744ccde4ea84",
+    "events": 818,
+    "mode": "pay",
+    "payer": 10,
+    "run_us": 241653,
+    "seed": 142001,
+    "seller": 1,
+    "service": 2,
+    "trace": [
+      {
+        "after": [
+          41576698,
+          5012000,
+          5000345,
+          0
+        ],
+        "reply": {
+          "accepted": true,
+          "cost_minutes": 0,
+          "event_refs": [
+            172
+          ],
+          "movement": {
+            "held_minor": 0,
+            "payer": -12345,
+            "recipient": 12000,
+            "service": 345
+          },
+          "reason": "committed",
+          "revision": 172,
+          "status": "settled",
+          "transaction_id": 172
+        }
+      },
+      {
+        "after": [
+          41582698,
+          5006167,
+          5000178,
+          0
+        ],
+        "reply": {
+          "accepted": true,
+          "cost_minutes": 0,
+          "event_refs": [
+            173
+          ],
+          "movement": {
+            "held_minor": 0,
+            "payer": 6000,
+            "recipient": -5833,
+            "service": -167
+          },
+          "reason": "committed",
+          "revision": 173,
+          "status": "partially_refunded",
+          "transaction_id": 172
+        }
+      },
+      {
+        "after": [
+          41589043,
+          5000000,
+          5000000,
+          0
+        ],
+        "reply": {
+          "accepted": true,
+          "cost_minutes": 0,
+          "event_refs": [
+            174
+          ],
+          "movement": {
+            "held_minor": 0,
+            "payer": 6345,
+            "recipient": -6167,
+            "service": -178
+          },
+          "reason": "committed",
+          "revision": 174,
+          "status": "refunded",
+          "transaction_id": 172
+        }
+      }
+    ],
+    "world_id": "demo142"
+  },
+  "capture": {
+    "before": [
+      41589043,
+      5000000,
+      5000000,
+      0
+    ],
+    "commit_us": 129,
+    "digest": "0e53ed9122874327",
+    "events": 819,
+    "mode": "capture",
+    "payer": 10,
+    "run_us": 273244,
+    "seed": 142001,
+    "seller": 1,
+    "service": 2,
+    "trace": [
+      {
+        "after": [
+          41576698,
+          5000000,
+          5000000,
+          12345
+        ],
+        "reply": {
+          "accepted": true,
+          "cost_minutes": 0,
+          "event_refs": [
+            172
+          ],
+          "movement": {
+            "held_minor": 12345,
+            "payer": -12345,
+            "recipient": 0,
+            "service": 0
+          },
+          "reason": "committed",
+          "revision": 172,
+          "status": "held",
+          "transaction_id": 172
+        }
+      },
+      {
+        "after": [
+          41576698,
+          5012000,
+          5000345,
+          0
+        ],
+        "reply": {
+          "accepted": true,
+          "cost_minutes": 0,
+          "event_refs": [
+            173
+          ],
+          "movement": {
+            "held_minor": -12345,
+            "payer": 0,
+            "recipient": 12000,
+            "service": 345
+          },
+          "reason": "committed",
+          "revision": 173,
+          "status": "settled",
+          "transaction_id": 172
+        }
+      },
+      {
+        "after": [
+          41582698,
+          5006167,
+          5000178,
+          0
+        ],
+        "reply": {
+          "accepted": true,
+          "cost_minutes": 0,
+          "event_refs": [
+            174
+          ],
+          "movement": {
+            "held_minor": 0,
+            "payer": 6000,
+            "recipient": -5833,
+            "service": -167
+          },
+          "reason": "committed",
+          "revision": 174,
+          "status": "partially_refunded",
+          "transaction_id": 172
+        }
+      },
+      {
+        "after": [
+          41589043,
+          5000000,
+          5000000,
+          0
+        ],
+        "reply": {
+          "accepted": true,
+          "cost_minutes": 0,
+          "event_refs": [
+            175
+          ],
+          "movement": {
+            "held_minor": 0,
+            "payer": 6345,
+            "recipient": -6167,
+            "service": -178
+          },
+          "reason": "committed",
+          "revision": 175,
+          "status": "refunded",
+          "transaction_id": 172
+        }
+      }
+    ],
+    "world_id": "demo142"
+  },
+  "cancel": {
+    "before": [
+      41589043,
+      5000000,
+      5000000,
+      0
+    ],
+    "commit_us": 182,
+    "digest": "1da531364056132b",
+    "events": 817,
+    "mode": "cancel",
+    "payer": 10,
+    "run_us": 455088,
+    "seed": 142001,
+    "seller": 1,
+    "service": 2,
+    "trace": [
+      {
+        "after": [
+          41576698,
+          5000000,
+          5000000,
+          12345
+        ],
+        "reply": {
+          "accepted": true,
+          "cost_minutes": 0,
+          "event_refs": [
+            172
+          ],
+          "movement": {
+            "held_minor": 12345,
+            "payer": -12345,
+            "recipient": 0,
+            "service": 0
+          },
+          "reason": "committed",
+          "revision": 172,
+          "status": "held",
+          "transaction_id": 172
+        }
+      },
+      {
+        "after": [
+          41589043,
+          5000000,
+          5000000,
+          0
+        ],
+        "reply": {
+          "accepted": true,
+          "cost_minutes": 0,
+          "event_refs": [
+            173
+          ],
+          "movement": {
+            "held_minor": -12345,
+            "payer": 12345,
+            "recipient": 0,
+            "service": 0
+          },
+          "reason": "committed",
+          "revision": 173,
+          "status": "cancelled",
+          "transaction_id": 172
+        }
+      }
+    ],
+    "world_id": "demo142"
+  }
+}

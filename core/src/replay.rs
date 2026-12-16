@@ -76,6 +76,7 @@ impl SavedReplay {
             }
             _ => {}
         }
+        crate::payments::check(world, seq, at, ev)?;
         world.apply(at, ev);
         self.seen = seq;
         Ok(())

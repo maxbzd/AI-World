@@ -378,6 +378,9 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    /// Last applied seq for complete, contiguous R6 worlds.
+    pub journal_revision: i64,
+    pub payments: crate::payments::Index,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -994,6 +997,11 @@ impl World {
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
         match ev {
+            Event::Payment { record } => {
+                // Bare projections have no error channel. Refuse invalid events.
+                if crate::payments::check(self, self.journal_revision + 1, t, ev).is_err() { return; }
+                crate::payments::apply(self, record);
+            }
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;
@@ -1559,6 +1567,7 @@ impl World {
                 }
             }
         }
+        self.journal_revision += 1;
         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
         let touched: Vec<ResidentId> = match ev {
             Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),
@@ -2121,6 +2130,9 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = if self.payments.is_empty() { original } else {
+            mix(original, fnv1a(&serde_json::to_vec(&self.payments).expect("payment state serializes")))
+        };
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }

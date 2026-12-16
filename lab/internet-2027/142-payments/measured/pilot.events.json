@@ -1,0 +1,217 @@
+{
+  "seed": 142001,
+  "events": [
+    {
+      "seq": 172,
+      "minute": 10080,
+      "kind": "payment",
+      "subject": null,
+      "payload": {
+        "type": "payment",
+        "record": {
+          "payload_version": 1,
+          "command": {
+            "world_id": "demo142",
+            "request_id": "checkout",
+            "actor": 10,
+            "expected_revision": 171,
+            "expected_minute": 10080,
+            "kind": "hold",
+            "terms": {
+              "basis_ref": {
+                "world_id": "demo142",
+                "kind": "order",
+                "id": 1,
+                "version": 1
+              },
+              "payer": {
+                "resident": 10
+              },
+              "recipient": {
+                "business": 1
+              },
+              "service": 2,
+              "currency": "UAH",
+              "amount_minor": 12345,
+              "fee_minor": 345
+            }
+          },
+          "transaction_id": 172,
+          "source_refs": [],
+          "status": "held",
+          "refunded_minor": 0,
+          "movement": {
+            "payer": -12345,
+            "recipient": 0,
+            "service": 0,
+            "held_minor": 12345
+          }
+        }
+      }
+    },
+    {
+      "seq": 173,
+      "minute": 10080,
+      "kind": "payment",
+      "subject": null,
+      "payload": {
+        "type": "payment",
+        "record": {
+          "payload_version": 1,
+          "command": {
+            "world_id": "demo142",
+            "request_id": "held",
+            "actor": 10,
+            "expected_revision": 172,
+            "expected_minute": 10080,
+            "kind": {
+              "capture": {
+                "transaction_id": 172
+              }
+            },
+            "terms": {
+              "basis_ref": {
+                "world_id": "demo142",
+                "kind": "order",
+                "id": 1,
+                "version": 1
+              },
+              "payer": {
+                "resident": 10
+              },
+              "recipient": {
+                "business": 1
+              },
+              "service": 2,
+              "currency": "UAH",
+              "amount_minor": 12345,
+              "fee_minor": 345
+            }
+          },
+          "transaction_id": 172,
+          "source_refs": [
+            172
+          ],
+          "status": "settled",
+          "refunded_minor": 0,
+          "movement": {
+            "payer": 0,
+            "recipient": 12000,
+            "service": 345,
+            "held_minor": -12345
+          }
+        }
+      }
+    },
+    {
+      "seq": 174,
+      "minute": 10080,
+      "kind": "payment",
+      "subject": null,
+      "payload": {
+        "type": "payment",
+        "record": {
+          "payload_version": 1,
+          "command": {
+            "world_id": "demo142",
+            "request_id": "refund:6000",
+            "actor": 1,
+            "expected_revision": 173,
+            "expected_minute": 10080,
+            "kind": {
+              "refund": {
+                "transaction_id": 172,
+                "total_minor": 6000
+              }
+            },
+            "terms": {
+              "basis_ref": {
+                "world_id": "demo142",
+                "kind": "order",
+                "id": 1,
+                "version": 1
+              },
+              "payer": {
+                "resident": 10
+              },
+              "recipient": {
+                "business": 1
+              },
+              "service": 2,
+              "currency": "UAH",
+              "amount_minor": 12345,
+              "fee_minor": 345
+            }
+          },
+          "transaction_id": 172,
+          "source_refs": [
+            173
+          ],
+          "status": "partially_refunded",
+          "refunded_minor": 6000,
+          "movement": {
+            "payer": 6000,
+            "recipient": -5833,
+            "service": -167,
+            "held_minor": 0
+          }
+        }
+      }
+    },
+    {
+      "seq": 175,
+      "minute": 10080,
+      "kind": "payment",
+      "subject": null,
+      "payload": {
+        "type": "payment",
+        "record": {
+          "payload_version": 1,
+          "command": {
+            "world_id": "demo142",
+            "request_id": "refund:12345",
+            "actor": 1,
+            "expected_revision": 174,
+            "expected_minute": 10080,
+            "kind": {
+              "refund": {
+                "transaction_id": 172,
+                "total_minor": 12345
+              }
+            },
+            "terms": {
+              "basis_ref": {
+                "world_id": "demo142",
+                "kind": "order",
+                "id": 1,
+                "version": 1
+              },
+              "payer": {
+                "resident": 10
+              },
+              "recipient": {
+                "business": 1
+              },
+              "service": 2,
+              "currency": "UAH",
+              "amount_minor": 12345,
+              "fee_minor": 345
+            }
+          },
+          "transaction_id": 172,
+          "source_refs": [
+            174
+          ],
+          "status": "refunded",
+          "refunded_minor": 12345,
+          "movement": {
+            "payer": 6345,
+            "recipient": -6167,
+            "service": -178,
+            "held_minor": 0
+          }
+        }
+      }
+    }
+  ]
+}
