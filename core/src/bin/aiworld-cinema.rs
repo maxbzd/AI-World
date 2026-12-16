@@ -35,7 +35,11 @@ enum Cmd {
 
 fn run() -> Result<Value> {
     let cli = Cli::parse();
-    let access = cli.god.map_or(Access::Observer, Access::God);
+    let access = if std::env::var("AIWORLD_CINEMA").as_deref() == Ok("1") {
+        cli.god.map_or(Access::Observer, Access::God)
+    } else {
+        Access::Disabled
+    };
     let mut s = Session::open(&cli.db, Pack::load(&cli.pack)?, access)?;
     Ok(match cli.cmd {
         Cmd::Catalog => serde_json::to_value(s.catalog()?)?,

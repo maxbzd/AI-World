@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 /// stopped local copy. This is not a remotely callable identity provider.
 #[derive(Debug, Clone, Copy)]
 pub enum Access {
+    Disabled,
     Observer,
     God(u32),
 }
@@ -74,10 +75,7 @@ fn file_id(path: &Path) -> Result<String> {
 impl Session {
     /// Load and validate one full save before exposing any projection.
     pub fn open(path: &Path, pack: Pack, access: Access) -> Result<Self> {
-        ensure!(
-            std::env::var("AIWORLD_CINEMA").as_deref() == Ok("1"),
-            "cinema disabled"
-        );
+        ensure!(!matches!(access, Access::Disabled), "cinema disabled");
         let path = path.canonicalize()?;
         let id = file_id(&path)?;
         let (revision, minute) = clock(Store::open(&path)?.cinema_connection()?)?;

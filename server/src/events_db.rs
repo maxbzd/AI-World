@@ -70,6 +70,7 @@ fn public_effects(payload: &mut Value) {
 
 #[cfg(test)]
 mod tests {
+    include!("../../lab/internet-2027/125-cinema/feed_test.rs");
     use super::*;
 
     #[test]
