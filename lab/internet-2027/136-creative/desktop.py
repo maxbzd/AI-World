@@ -59,7 +59,13 @@ class Desktop:
             rows = db.execute("SELECT t,kind,subject,payload FROM events WHERE kind!='creative_v1' ORDER BY seq").fetchall()
             count = db.execute("SELECT COUNT(*) FROM events WHERE kind='creative_v1'").fetchone()[0]
             now = int(db.execute("SELECT value FROM meta WHERE key='now'").fetchone()[0])
+        actions = [action for _, kind, _, raw in rows if kind == 'action_resolved'
+                   for action in json.loads(raw)['actions']]
+        effects = [x for a in actions for _, x in a['effects']]
         return dict(ms=elapsed_ms, peak_kib=rss, pages_bytes=size, minute=now,
+                    resolved_minutes=sum(a['minutes'] for a in actions),
+                    action_cash_minor=sum(x['amount'] for x in effects if x['type']=='cash'),
+                    relation_changes=sum(x['type']=='relation' for x in effects),
                     journal_sha256=hashlib.sha256(json.dumps(rows).encode()).hexdigest(),
                     ordinary=len(rows), creative=count,
                     actions=sum(kind == 'action_resolved' for _, kind, _, _ in rows),
@@ -97,5 +103,5 @@ if __name__ == '__main__':
     for seed in (13601, 13602):
         with tempfile.TemporaryDirectory() as f, launch(sys.argv[1], f) as h:
             wid = h.make(seed)
-            status = h.api('/app/api/creative', dict(op='read', world_id=wid), expect=404)
+            status = h.api('/app/api/creative', dict(op=dict(kind='read'), world_id=wid), expect=404)
             print(json.dumps(dict(seed=seed, route=status, **h.week(wid))))

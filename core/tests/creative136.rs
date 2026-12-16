@@ -348,3 +348,57 @@ fn no_write_survives_failed_insert() {
     cn.execute_batch("DROP TRIGGER break136").unwrap();
     write(&mut s, a, drawing(0));
 }
+
+#[test]
+fn native_work_must_be_finished_and_uses_the_real_resident_id() {
+    use aiworld_core::events::Event;
+    use aiworld_core::model::Primitive;
+    let (t, mut s, [a, b, ..]) = setup(13610);
+    let now = s.world.now;
+    let decided = s
+        .act_now(
+            a,
+            "Paint a harbour",
+            vec![Primitive::CreateWork {
+                work: "painting".into(),
+                title: "Blue quay".into(),
+            }],
+            now,
+        )
+        .unwrap();
+    assert!(decided[0].ok, "{:?}", decided[0]);
+    let id = s.world.residents[&a].works.last().unwrap().id;
+    let material = Source::Work { id };
+    reject(&mut s, a, make(material, None), Unavailable);
+    s.run_until(now.plus_days(32)).unwrap();
+    let mut s = open(&t);
+    assert!(
+        s.store
+            .load_events()
+            .unwrap()
+            .iter()
+            .any(|(_, e)| matches!(e,
+        Event::WorkMonthly{id:who,work,finished_quality:Some(_),..} if *who==a && *work==id))
+    );
+    let board = write(&mut s, a, make(material, None));
+    write(&mut s, a, Publish { board });
+    write(
+        &mut s,
+        b,
+        Invite {
+            board,
+            recipient: a,
+        },
+    );
+    let check = open(&t);
+    let image = &observer(&check)["cases"][0]["blocks"][0];
+    assert_eq!(image["title"], "Blue quay");
+    assert_eq!(image["author"], a);
+    assert_eq!(view(&check, a)["letters"][0]["from"], b);
+    println!(
+        "{}",
+        serde_json::json!({"seed":13610,"artist":a,"work":id,"client":b,
+        "published_at":check.world.residents[&a].works[0].published,
+        "creation_minutes":decided[0].minutes,"board":board,"invitation":check.world.journal_revision})
+    );
+}

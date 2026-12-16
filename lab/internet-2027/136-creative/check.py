@@ -91,6 +91,10 @@ def project(h, wid, revoke=False):
     assert [(x['author'],x['source']) for x in shared['blocks']]==[(a,first),(b,second)]
     profiles=s.view['profiles']
     assert profiles=={str(a):[board],str(b):[board],str(c):[solo]}
+    # Counterfactuals on exactly the same works. Independent materialized
+    # copies are not notified when an author removes a profile reference.
+    copies=[(person,k) for person,case_ids in profiles.items() for k in case_ids]
+    dynamic={k for _, k in copies}
     s.act('invite','unavailable',board=board,recipient=b)
     inv=s.act('invite',board=board,recipient=a)
     s.act('invite','duplicate',board=board,recipient=a)
@@ -99,7 +103,6 @@ def project(h, wid, revoke=False):
     s.act('answer',invitation=inv,accept=True)
     s.enter(d)
     assert s.view['letters'][0]['status']=='interested'
-    old_token=s.token
     h.close()
     h.load(wid)
     s.call('read',expect=403)
@@ -127,7 +130,15 @@ def project(h, wid, revoke=False):
     assert data['last_seq']==data['head_seq']==guest['revision']
     assert len(data['events'])==len(s.steps)
     assert all(row['payload']=={'type':'creative'} and row['subject'] is None for row in data['events'])
-    return dict(receipts=s.receipts, rejected=s.denials, accepted=len(s.receipts),
+    if revoke:
+        copies=[(person,k) for person,k in copies if person!=str(b)]
+    still_open={x['id'] for x in guest['cases']}
+    by_link=dynamic & still_open
+    assert by_link==still_open and len(by_link)==(1 if revoke else 2)
+    assert sum(k not in still_open for _,k in copies)==int(revoke)
+    return dict(copied_cards=len(copies), stale_copies=sum(k not in still_open for _,k in copies),
+                resolved_links=len(by_link),
+                receipts=s.receipts, rejected=s.denials, accepted=len(s.receipts),
                 same_retries=len(s.receipts), visible=len(guest['cases']),
                 references=sum(map(len,guest['profiles'].values())), shots=len(guest['shots']),
                 state=guest)
