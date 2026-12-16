@@ -31,6 +31,9 @@ fn open(app: &App, id: &str) -> Result<(Connection, SimTime)> {
         get("studio")?.as_deref() != Some("pending"),
         "Сначала подтвердите состав обеих линий"
     );
+    if let Some(raw) = get(aiworld_core::transit::KEY)? {
+        aiworld_core::transit::decode(&raw)?;
+    }
     let now = SimTime(
         get("now")?
             .ok_or_else(|| anyhow::anyhow!("Нет даты мира"))?

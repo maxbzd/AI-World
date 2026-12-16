@@ -1,0 +1,132 @@
+{
+  "seed": 750101,
+  "source": "3eda476c84eee0dd27061c6ce6c94b6d1c2f499a4910ff14ca1395c87082848a",
+  "worlds": [
+    [
+      "2019-04-08",
+      "d4a7ab1b63781efb"
+    ],
+    [
+      "2019-04-08",
+      "d934b2948ce28cec"
+    ]
+  ],
+  "person": {
+    "left": {
+      "age": 23,
+      "alive": true,
+      "beliefs": [
+        50,
+        69,
+        62
+      ],
+      "businesses": 1,
+      "cash": 9501.77,
+      "children": 0,
+      "city": "krakow",
+      "health": 82.0,
+      "id": 6,
+      "job": "employee",
+      "last": "2019-04-04: I wanted to 'study something new' -> «Командная работа. Сложные случаи · №1» · 2/4 · сомнительный совет принят за факт",
+      "mood": 67.0,
+      "moves": 1,
+      "name": "Magdalena Kwiatkowski",
+      "partner": null
+    },
+    "right": {
+      "age": 23,
+      "alive": true,
+      "beliefs": [
+        50,
+        62,
+        57
+      ],
+      "businesses": 0,
+      "cash": 40473.48,
+      "children": 0,
+      "city": "warsaw",
+      "health": 81.0,
+      "id": 6,
+      "job": "driver",
+      "last": "2019-04-04: I wanted to 'Заняться домом' -> Заняться домом",
+      "mood": 82.0,
+      "moves": 0,
+      "name": "Magdalena Kwiatkowski",
+      "partner": null
+    }
+  },
+  "records": [
+    {
+      "law": [],
+      "journeys": [
+        {
+          "seq": 487,
+          "minute": 34244,
+          "intent": "travel to Kyiv for a week",
+          "primitive": {
+            "kind": "travel",
+            "city": "kyiv",
+            "days": 7
+          },
+          "minutes": 120,
+          "ok": true,
+          "note": "travelled to Kyiv for 7 days (17547 UAH)"
+        },
+        {
+          "seq": 1888,
+          "minute": 125044,
+          "intent": "follow my move plan",
+          "primitive": {
+            "kind": "relocate",
+            "city": "krakow"
+          },
+          "minutes": 1200,
+          "ok": true,
+          "note": "moved to Krakow; no job yet"
+        }
+      ]
+    },
+    {
+      "law": [
+        [
+          162,
+          10080,
+          "start"
+        ],
+        [
+          846,
+          53280,
+          "expire"
+        ]
+      ],
+      "journeys": [
+        {
+          "seq": 488,
+          "minute": 34244,
+          "intent": "travel to Kyiv for a week",
+          "primitive": {
+            "kind": "travel",
+            "city": "kyiv",
+            "days": 7
+          },
+          "minutes": 240,
+          "ok": true,
+          "note": "travelled to Kyiv for 7 days (24565 UAH)"
+        },
+        {
+          "seq": 1113,
+          "minute": 74654,
+          "intent": "travel to London for a week",
+          "primitive": {
+            "kind": "travel",
+            "city": "london",
+            "days": 7
+          },
+          "minutes": 480,
+          "ok": true,
+          "note": "travelled to London for 7 days (47555 UAH)"
+        }
+      ]
+    }
+  ]
+}

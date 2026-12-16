@@ -16,6 +16,7 @@ mod settings;
 mod session_import;
 mod update;
 mod worlds;
+mod transit;
 
 use app::*;
 use std::io::{Read, Write};

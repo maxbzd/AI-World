@@ -168,6 +168,8 @@ impl App {
                     "residents": info.residents.unwrap_or(meta.residents),
                     "alive": info.alive,
                     "date": info.date,
+                    "transit": info.transit,
+                    "now_minutes": info.minute,
                     "events": info.events,
                     "size_mb": (size as f64 / 1_048_576.0 * 10.0).round() / 10.0,
                     "open": current.as_deref() == Some(id.as_str()),
@@ -267,6 +269,8 @@ pub fn file_size_with_wal(db: &Path) -> u64 {
 
 #[derive(Default)]
 pub struct Peek {
+    pub transit: Option<Value>,
+    pub minute: Option<i64>,
     pub date: String,
     pub events: i64,
     pub residents: Option<u32>,
@@ -282,7 +286,7 @@ pub fn peek_world(db: &Path) -> Peek {
     let events: i64 = c.query_row("SELECT COALESCE(MAX(seq),0) FROM events", [], |r| r.get(0)).unwrap_or(0);
     let born: Option<u32> = c.query_row("SELECT COUNT(*) FROM events WHERE kind='born'", [], |r| r.get(0)).ok();
     let died: u32 = c.query_row("SELECT COUNT(*) FROM events WHERE kind='died'", [], |r| r.get(0)).unwrap_or(0);
-    Peek { date: now.map(|t| aiworld_core::time::SimTime(t).date_string()).unwrap_or_default(), events, residents: born, alive: born.map(|b| b.saturating_sub(died)) }
+    Peek { transit: crate::transit::peek(&c), minute: now, date: now.map(|t| aiworld_core::time::SimTime(t).date_string()).unwrap_or_default(), events, residents: born, alive: born.map(|b| b.saturating_sub(died)) }
 }
 
 pub fn copy_dir(from: &Path, to: &Path) -> Result<()> {

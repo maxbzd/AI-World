@@ -99,6 +99,8 @@ pub enum Event {
     /// A death's property and vehicles go to an heir (their loans were settled from the estate).
     Bequest { from: ResidentId, to: ResidentId, properties: Vec<u32>, vehicles: Vec<u32>, home: bool },
     Reseeded { seed: u64 },
+    /// Not a generic effect: older binaries must reject this world, even after expiry.
+    TransitV1 { change: crate::transit::Change },
     /// The player acted as God on people (one or many) with the given operations.
     /// The full written description of a person, made by the casting model.
     Portrait {
@@ -154,6 +156,7 @@ impl Event {
             Event::Died { .. } => "died",
             Event::Bequest { .. } => "bequest",
             Event::Reseeded { .. } => "reseeded",
+            Event::TransitV1 { .. } => "transit_v1",
             Event::God { .. } => "god",
             Event::Portrait { .. } => "portrait",
             Event::Quotes { .. } => "quotes",
@@ -192,7 +195,7 @@ impl Event {
             | Event::Died { id, .. }
             | Event::Bequest { to: id, .. } => Some(*id),
             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } | Event::GroupMonthly { .. } => None,
-            Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
+            Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::TransitV1 { .. } | Event::God { .. } => None,
         }
     }
 }

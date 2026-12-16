@@ -2143,7 +2143,7 @@ impl Judge<'_> {
 
     fn trip_cost_minor(&self, c: &Ctx, city: &crate::pack::CityCfg, days: i64) -> (i64, f64) {
         let infl = self.pack.inflation_at(c.at);
-        let (price, hours) = match self.pack.route(&c.me.city, &city.id) {
+        let (price, hours) = match self.pack.route_at(&c.me.city, &city.id, c.at) {
             Some(r) => (r.price_uah_2019, r.hours),
             None => (6000.0, 8.0),
         };

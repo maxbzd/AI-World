@@ -104,7 +104,8 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 }
 
 impl Sim {
-    fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
+    fn new(store: Store, mut pack: Pack, brain: Brain) -> Sim {
+        pack.transit = None; // A reused pack cannot carry another world's law.
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
         Sim { decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
@@ -149,9 +150,11 @@ impl Sim {
     }
 
     fn open_inner(db: &Path, pack: Pack, brain: Brain, saved: bool) -> Result<Sim> {
-        let store = Store::open(db)?;
+        let store = Store::open_for_replay(db)?;
+        let saved = saved || store.meta_get(crate::transit::KEY)?.is_some();
         if saved { store.begin()?; }
         let mut sim = Sim::new(store, pack, brain);
+        let law = sim.store.meta_get(crate::transit::KEY)?.map(|v| crate::transit::decode(&v)).transpose()?;
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
         sim.store.visit_events(|seq, t, ev| {
             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {
@@ -162,6 +165,9 @@ impl Sim {
                         sim.pack.hash
                     );
                 }
+            }
+            if let Event::TransitV1 { change } = &ev {
+                sim.pack.transit = Some(sim.pack.transition(t, change)?);
             }
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
@@ -175,6 +181,8 @@ impl Sim {
         } else if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
             sim.world.now = SimTime(now);
         }
+        sim.check_transit(law)?;
+        sim.store.enable_wal()?;
         sim.rebuild_queue();
         Ok(sim)
     }
@@ -484,10 +492,12 @@ impl Sim {
     }
 
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
+        if self.transit().is_some() { self.check_transit_writer()?; }
         while let Some(Reverse(task)) = self.queue.peek().copied() {
             if task.at > until {
                 break;
             }
+            self.expire_transit(task.at)?;
             self.queue.pop();
             self.world.now = task.at;
             match task.kind {
@@ -518,6 +528,7 @@ impl Sim {
                 }
             }
         }
+        self.expire_transit(until)?;
         self.world.now = until;
         Ok(())
     }

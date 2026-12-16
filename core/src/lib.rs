@@ -48,4 +48,5 @@ pub mod society;
 pub mod store;
 pub mod studio;
 pub mod time;
+pub mod transit;
 pub mod world;

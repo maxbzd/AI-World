@@ -1,0 +1,631 @@
+{
+  "sample_order_days": [
+    1,
+    7,
+    30,
+    90
+  ],
+  "end_columns": [
+    "id",
+    "born",
+    "city",
+    "cash_minor",
+    "alive",
+    "profession"
+  ],
+  "worlds": [
+    {
+      "seed": 750101,
+      "prefix": 161,
+      "source_bytes": 143360,
+      "A": [
+        {
+          "cached": 0,
+          "cash": 296962654,
+          "digest": "2f6166b74e3aa0e6",
+          "events": 179,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 275629868,
+          "digest": "d4ff5a7f1ccbf21c",
+          "events": 283,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 216845326,
+          "digest": "977d3abf3074dda2",
+          "events": 850,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 203805612,
+          "digest": "d4a7ab1b63781efb",
+          "events": 2189,
+          "time": 139680
+        }
+      ],
+      "B": [
+        {
+          "cached": 0,
+          "cash": 296881465,
+          "digest": "189b41148b44a93f",
+          "events": 181,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 272411464,
+          "digest": "a273a1c068ab5e53",
+          "events": 296,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 220501871,
+          "digest": "ed95e4483b636844",
+          "events": 854,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 273761921,
+          "digest": "ed25d2355457ae4f",
+          "events": 2162,
+          "time": 139680
+        }
+      ],
+      "different_final_cash": 24,
+      "different_final_city": 2,
+      "matched_changed_actions": 0
+    },
+    {
+      "seed": 750102,
+      "prefix": 170,
+      "source_bytes": 151552,
+      "A": [
+        {
+          "cached": 0,
+          "cash": 354516650,
+          "digest": "a81adae85c901478",
+          "events": 191,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 320994451,
+          "digest": "c4361cc91d4ac33c",
+          "events": 300,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 202481216,
+          "digest": "295e519c3820eb58",
+          "events": 867,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 256237305,
+          "digest": "2c02d78062ef02f1",
+          "events": 2160,
+          "time": 139680
+        }
+      ],
+      "B": [
+        {
+          "cached": 0,
+          "cash": 380975491,
+          "digest": "2ec6a3671862e5d5",
+          "events": 191,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 378717843,
+          "digest": "67c727675b488ca7",
+          "events": 292,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 272051681,
+          "digest": "3d05cf805dd366d6",
+          "events": 838,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 247306245,
+          "digest": "4af7a125de47a297",
+          "events": 2160,
+          "time": 139680
+        }
+      ],
+      "different_final_cash": 24,
+      "different_final_city": 0,
+      "matched_changed_actions": 0
+    },
+    {
+      "seed": 750103,
+      "prefix": 175,
+      "source_bytes": 159744,
+      "A": [
+        {
+          "cached": 0,
+          "cash": 516289086,
+          "digest": "4bfa5a8c67ec3c15",
+          "events": 197,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 463584638,
+          "digest": "5cd2cfe3a013a9af",
+          "events": 300,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 313665106,
+          "digest": "8dc0bd173cc1a072",
+          "events": 867,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 330341408,
+          "digest": "09942dd45f026e2b",
+          "events": 2247,
+          "time": 139680
+        }
+      ],
+      "B": [
+        {
+          "cached": 0,
+          "cash": 505853249,
+          "digest": "b5673c2a3fd5a619",
+          "events": 198,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 460308272,
+          "digest": "75d505d7a9ba4419",
+          "events": 301,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 294608125,
+          "digest": "b5bda4f2794e543f",
+          "events": 857,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 342686711,
+          "digest": "489bff39985ad91f",
+          "events": 2238,
+          "time": 139680
+        }
+      ],
+      "different_final_cash": 24,
+      "different_final_city": 0,
+      "matched_changed_actions": 0
+    },
+    {
+      "seed": 750104,
+      "prefix": 180,
+      "source_bytes": 163840,
+      "A": [
+        {
+          "cached": 0,
+          "cash": 749841468,
+          "digest": "175b03fa04f7b7d7",
+          "events": 203,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 488161174,
+          "digest": "0e1d4333dcbb2044",
+          "events": 308,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 413388525,
+          "digest": "50c12caded98815d",
+          "events": 867,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 413477641,
+          "digest": "f115977c4c899507",
+          "events": 2180,
+          "time": 139680
+        }
+      ],
+      "B": [
+        {
+          "cached": 0,
+          "cash": 749856481,
+          "digest": "45f1d79361ed609d",
+          "events": 203,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 739213035,
+          "digest": "604c1b8979e8de39",
+          "events": 299,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 488038332,
+          "digest": "dbef7f6119d85558",
+          "events": 860,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 465433067,
+          "digest": "79d778fbef479c55",
+          "events": 2142,
+          "time": 139680
+        }
+      ],
+      "different_final_cash": 24,
+      "different_final_city": 0,
+      "matched_changed_actions": 0
+    },
+    {
+      "seed": 750105,
+      "prefix": 165,
+      "source_bytes": 151552,
+      "A": [
+        {
+          "cached": 0,
+          "cash": 343904928,
+          "digest": "e5e34081cae30949",
+          "events": 184,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 339188404,
+          "digest": "18b5f3509303926c",
+          "events": 295,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 237558114,
+          "digest": "4b050a333ef5e9ea",
+          "events": 847,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 261746217,
+          "digest": "f6737110d32d99a6",
+          "events": 2128,
+          "time": 139680
+        }
+      ],
+      "B": [
+        {
+          "cached": 0,
+          "cash": 346283374,
+          "digest": "123719a702a6171d",
+          "events": 187,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 291658137,
+          "digest": "8c0d0a2468e6f2c3",
+          "events": 297,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 258963827,
+          "digest": "f1cf916090a96096",
+          "events": 833,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 240994490,
+          "digest": "1f44d3d51175c44f",
+          "events": 2119,
+          "time": 139680
+        }
+      ],
+      "different_final_cash": 24,
+      "different_final_city": 0,
+      "matched_changed_actions": 0
+    },
+    {
+      "seed": 750106,
+      "prefix": 172,
+      "source_bytes": 151552,
+      "A": [
+        {
+          "cached": 0,
+          "cash": 237124471,
+          "digest": "cd783248615df3af",
+          "events": 196,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 235232089,
+          "digest": "7bfd641f940983b0",
+          "events": 293,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 215671535,
+          "digest": "67df0cab56dbe920",
+          "events": 841,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 202374112,
+          "digest": "73877cc01c0ce6ed",
+          "events": 2212,
+          "time": 139680
+        }
+      ],
+      "B": [
+        {
+          "cached": 0,
+          "cash": 245385064,
+          "digest": "0d551c4060f04078",
+          "events": 194,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 216500294,
+          "digest": "ef4fe4f2c4ecff3c",
+          "events": 309,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 199912229,
+          "digest": "1319c3e8804b70cc",
+          "events": 845,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 220668171,
+          "digest": "6b9e3228ea8faee8",
+          "events": 2154,
+          "time": 139680
+        }
+      ],
+      "different_final_cash": 24,
+      "different_final_city": 1,
+      "matched_changed_actions": 0
+    },
+    {
+      "seed": 750107,
+      "prefix": 173,
+      "source_bytes": 147456,
+      "A": [
+        {
+          "cached": 0,
+          "cash": 311103609,
+          "digest": "e88a1dcd0abea65b",
+          "events": 201,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 280791129,
+          "digest": "f81a052a3447d19d",
+          "events": 315,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 172590429,
+          "digest": "2cf0f4e44f5e1363",
+          "events": 885,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 199854442,
+          "digest": "7ae958f7f6fcad6d",
+          "events": 2165,
+          "time": 139680
+        }
+      ],
+      "B": [
+        {
+          "cached": 0,
+          "cash": 311130553,
+          "digest": "fdd49c81e0988044",
+          "events": 197,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 297707239,
+          "digest": "91906818bc483595",
+          "events": 297,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 178143277,
+          "digest": "1dc1700712adaeb9",
+          "events": 845,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 225021584,
+          "digest": "f0c3c4c5853b17db",
+          "events": 2185,
+          "time": 139680
+        }
+      ],
+      "different_final_cash": 24,
+      "different_final_city": 0,
+      "matched_changed_actions": 0
+    },
+    {
+      "seed": 750108,
+      "prefix": 166,
+      "source_bytes": 147456,
+      "A": [
+        {
+          "cached": 0,
+          "cash": 398542650,
+          "digest": "8694d63cf6cec7e6",
+          "events": 183,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 390677216,
+          "digest": "24b949ce8c526f58",
+          "events": 292,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 324599607,
+          "digest": "aa02f50ef7597a2f",
+          "events": 849,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 275290088,
+          "digest": "ae1c5fc45442fab8",
+          "events": 2243,
+          "time": 139680
+        }
+      ],
+      "B": [
+        {
+          "cached": 0,
+          "cash": 394369631,
+          "digest": "15684d67f888f4c3",
+          "events": 186,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 380502985,
+          "digest": "c0f68b920f48ef7e",
+          "events": 301,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 302690761,
+          "digest": "fd2436703172a110",
+          "events": 872,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 234320391,
+          "digest": "db1ee158bc06391c",
+          "events": 2168,
+          "time": 139680
+        }
+      ],
+      "different_final_cash": 24,
+      "different_final_city": 0,
+      "matched_changed_actions": 0
+    },
+    {
+      "seed": 4701,
+      "prefix": 163,
+      "source_bytes": 147456,
+      "A": [
+        {
+          "cached": 0,
+          "cash": 244501362,
+          "digest": "63caa2b93a0b591f",
+          "events": 188,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 239501579,
+          "digest": "533ed28a1b1695d7",
+          "events": 288,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 196606480,
+          "digest": "0e0f8eb25f054a9f",
+          "events": 830,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 210695095,
+          "digest": "eb6ec1a697d802d0",
+          "events": 2123,
+          "time": 139680
+        }
+      ],
+      "B": [
+        {
+          "cached": 0,
+          "cash": 255594782,
+          "digest": "2948c1492619f6b8",
+          "events": 183,
+          "time": 11520
+        },
+        {
+          "cached": 0,
+          "cash": 250027224,
+          "digest": "eb15976585797609",
+          "events": 300,
+          "time": 20160
+        },
+        {
+          "cached": 0,
+          "cash": 199609926,
+          "digest": "184d2254b5366d5a",
+          "events": 867,
+          "time": 53280
+        },
+        {
+          "cached": 0,
+          "cash": 213753810,
+          "digest": "d7e99975166a4cab",
+          "events": 2126,
+          "time": 139680
+        }
+      ],
+      "different_final_cash": 24,
+      "different_final_city": 0,
+      "matched_changed_actions": 0
+    }
+  ],
+  "matched_changed_actions": []
+}

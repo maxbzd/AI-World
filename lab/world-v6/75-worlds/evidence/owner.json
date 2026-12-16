@@ -1,0 +1,77 @@
+{
+  "seed": 751001,
+  "terms": {
+    "city": "lviv",
+    "percent": -50,
+    "days": 7
+  },
+  "source": "e4a76a0d2e07c49d278c4f0522bdeec79ef02098d717f2004d7c2db4a72baaf5",
+  "cancel": [
+    [
+      171,
+      10080,
+      "start"
+    ],
+    [
+      190,
+      11520,
+      "cancel"
+    ]
+  ],
+  "expire": [
+    [
+      171,
+      10080,
+      "start"
+    ],
+    [
+      304,
+      20160,
+      "expire"
+    ]
+  ],
+  "active": {
+    "now_minutes": 11520,
+    "digest": "20f2417c5a039cf5",
+    "transit": {
+      "format": 1,
+      "start": 10080,
+      "stopped": null,
+      "terms": {
+        "city": "lviv",
+        "days": 7,
+        "percent": -50
+      }
+    }
+  },
+  "stopped": {
+    "now_minutes": 11520,
+    "digest": "20f2417c5a039cf5",
+    "transit": {
+      "format": 1,
+      "start": 10080,
+      "stopped": 11520,
+      "terms": {
+        "city": "lviv",
+        "days": 7,
+        "percent": -50
+      }
+    }
+  },
+  "expired": {
+    "now_minutes": 20160,
+    "digest": "b6c9c81fba6535ac",
+    "transit": {
+      "format": 1,
+      "start": 10080,
+      "stopped": 20160,
+      "terms": {
+        "city": "lviv",
+        "days": 7,
+        "percent": -50
+      }
+    }
+  },
+  "old_rejections": 2,
+  "source_after": "e4a76a0d2e07c49d278c4f0522bdeec79ef02098d717f2004d7c2db4a72baaf5"
+}

@@ -1,0 +1,77 @@
+{
+  "seed": 4701,
+  "terms": {
+    "city": "kyiv",
+    "percent": 100,
+    "days": 30
+  },
+  "source": "e44c5cfa846c2bcac8edf66a6a50ec7d3f4b665bfc25626a735eda90aa9d4441",
+  "cancel": [
+    [
+      164,
+      10080,
+      "start"
+    ],
+    [
+      190,
+      11520,
+      "cancel"
+    ]
+  ],
+  "expire": [
+    [
+      164,
+      10080,
+      "start"
+    ],
+    [
+      832,
+      53280,
+      "expire"
+    ]
+  ],
+  "active": {
+    "now_minutes": 11520,
+    "digest": "63caa2b93a0b591f",
+    "transit": {
+      "format": 1,
+      "start": 10080,
+      "stopped": null,
+      "terms": {
+        "city": "kyiv",
+        "days": 30,
+        "percent": 100
+      }
+    }
+  },
+  "stopped": {
+    "now_minutes": 11520,
+    "digest": "63caa2b93a0b591f",
+    "transit": {
+      "format": 1,
+      "start": 10080,
+      "stopped": 11520,
+      "terms": {
+        "city": "kyiv",
+        "days": 30,
+        "percent": 100
+      }
+    }
+  },
+  "expired": {
+    "now_minutes": 53280,
+    "digest": "0e0f8eb25f054a9f",
+    "transit": {
+      "format": 1,
+      "start": 10080,
+      "stopped": 53280,
+      "terms": {
+        "city": "kyiv",
+        "days": 30,
+        "percent": 100
+      }
+    }
+  },
+  "old_rejections": 2,
+  "source_after": "e44c5cfa846c2bcac8edf66a6a50ec7d3f4b665bfc25626a735eda90aa9d4441"
+}

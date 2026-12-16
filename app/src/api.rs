@@ -99,6 +99,8 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/worlds/{id}/experiment", post(experiment))
         .route("/worlds/{id}/open", post(open_world))
         .route("/worlds/{id}/duplicate", post(duplicate_world))
+        .route("/worlds/{id}/transit", get(transit_routes).post(transit_fork))
+        .route("/worlds/{id}/transit/stop", post(transit_stop))
         .route("/worlds/{id}/rename", post(rename_world))
         .route("/worlds/{id}/cast", post(cast_world))
         .route("/worlds/{id}", delete(delete_world))
@@ -301,7 +303,19 @@ async fn compare_worlds(State(app): S, Path((left,right)): Path<(String,String)>
 
 async fn list_worlds(State(app): S) -> R {
     app.touch();
-    Ok(Json(json!({"worlds": app.list_worlds(), "current": app.current_state().map(|c| c.0), "max_founders": aiworld_core::studio::MAX_FOUNDERS})))
+    Ok(Json(json!({"transit_enabled": crate::transit::enabled(), "worlds": app.list_worlds(), "current": app.current_state().map(|c| c.0), "max_founders": aiworld_core::studio::MAX_FOUNDERS})))
+}
+
+async fn transit_routes(State(app): S, Path(id): Path<String>) -> R {
+    crate::transit::routes(app, id).await.map(Json).map_err(bad)
+}
+
+async fn transit_fork(State(app): S, Path(id): Path<String>, Json(body): Json<crate::transit::Fork>) -> R {
+    crate::transit::fork(app, id, body).await.map(Json).map_err(bad)
+}
+
+async fn transit_stop(State(app): S, Path(id): Path<String>, Json(body): Json<crate::transit::Stop>) -> R {
+    crate::transit::stop(app, id, body).await.map(Json).map_err(bad)
 }
 
 async fn create_world(State(app): S, Json(b): Json<Value>) -> R {
