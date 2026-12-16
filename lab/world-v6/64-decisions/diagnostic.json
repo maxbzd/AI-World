@@ -1,0 +1,308 @@
+{
+  "model": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "peak_kib": 624284,
+  "metrics": {
+    "calls": 30,
+    "veto": 30,
+    "same": 4,
+    "text": 4,
+    "grammar": 0,
+    "both": 4
+  },
+  "weeks": [
+    {
+      "seed": 49501,
+      "calls": 14,
+      "veto": 14,
+      "same_state": true,
+      "same_steps": true,
+      "state": "cdf77ac854faf7be",
+      "decisions": [
+        [
+          7,
+          "2019-01-01",
+          "sleep",
+          "study"
+        ],
+        [
+          5,
+          "2019-01-01",
+          "sleep",
+          "study"
+        ],
+        [
+          3,
+          "2019-01-02",
+          "sleep",
+          "exercise"
+        ],
+        [
+          8,
+          "2019-01-04",
+          "sleep",
+          "study"
+        ],
+        [
+          1,
+          "2019-01-05",
+          "sleep",
+          "study"
+        ],
+        [
+          5,
+          "2019-01-08",
+          "sleep",
+          "study"
+        ],
+        [
+          3,
+          "2019-01-09",
+          "sleep",
+          "exercise"
+        ],
+        [
+          8,
+          "2019-01-11",
+          "sleep",
+          "study"
+        ],
+        [
+          1,
+          "2019-01-12",
+          "sleep",
+          "study"
+        ],
+        [
+          7,
+          "2019-01-15",
+          "sleep",
+          "study"
+        ],
+        [
+          5,
+          "2019-01-15",
+          "sleep",
+          "study"
+        ],
+        [
+          3,
+          "2019-01-16",
+          "sleep",
+          "exercise"
+        ],
+        [
+          8,
+          "2019-01-18",
+          "sleep",
+          "study"
+        ],
+        [
+          1,
+          "2019-01-19",
+          "sleep",
+          "study"
+        ]
+      ]
+    },
+    {
+      "seed": 49502,
+      "calls": 8,
+      "veto": 8,
+      "same_state": true,
+      "same_steps": true,
+      "state": "e8479b8d3f7ccbe1",
+      "decisions": [
+        [
+          4,
+          "2019-01-04",
+          "sleep",
+          "study"
+        ],
+        [
+          1,
+          "2019-01-05",
+          "sleep",
+          "exercise"
+        ],
+        [
+          7,
+          "2019-01-08",
+          "sleep",
+          "exercise"
+        ],
+        [
+          4,
+          "2019-01-11",
+          "sleep",
+          "study"
+        ],
+        [
+          1,
+          "2019-01-12",
+          "sleep",
+          "exercise"
+        ],
+        [
+          7,
+          "2019-01-15",
+          "sleep",
+          "exercise"
+        ],
+        [
+          4,
+          "2019-01-18",
+          "sleep",
+          "study"
+        ],
+        [
+          1,
+          "2019-01-19",
+          "sleep",
+          "exercise"
+        ]
+      ]
+    },
+    {
+      "seed": 49503,
+      "calls": 2,
+      "veto": 2,
+      "same_state": true,
+      "same_steps": true,
+      "state": "c1a0c774ed1397d9",
+      "decisions": [
+        [
+          1,
+          "2019-01-05",
+          "sleep",
+          "study"
+        ],
+        [
+          1,
+          "2019-01-19",
+          "sleep",
+          "study"
+        ]
+      ]
+    },
+    {
+      "seed": 49504,
+      "calls": 6,
+      "veto": 6,
+      "same_state": true,
+      "same_steps": true,
+      "state": "58639449eef582b3",
+      "decisions": [
+        [
+          4,
+          "2019-01-04",
+          "sleep",
+          "study"
+        ],
+        [
+          1,
+          "2019-01-05",
+          "sleep",
+          "study"
+        ],
+        [
+          4,
+          "2019-01-11",
+          "sleep",
+          "study"
+        ],
+        [
+          1,
+          "2019-01-12",
+          "sleep",
+          "study"
+        ],
+        [
+          4,
+          "2019-01-18",
+          "sleep",
+          "study"
+        ],
+        [
+          1,
+          "2019-01-19",
+          "sleep",
+          "study"
+        ]
+      ]
+    }
+  ],
+  "order": {
+    "DEV0": {
+      "standard": {
+        "answer": "sleep",
+        "match_journal": true
+      },
+      "text": {
+        "answer": "work",
+        "match_journal": true
+      },
+      "grammar": {
+        "answer": "sleep",
+        "match_journal": true
+      },
+      "both": {
+        "answer": "work",
+        "match_journal": true
+      }
+    },
+    "DEV1": {
+      "text": {
+        "answer": "work",
+        "match_journal": true
+      },
+      "grammar": {
+        "answer": "sleep",
+        "match_journal": true
+      },
+      "both": {
+        "answer": "work",
+        "match_journal": true
+      },
+      "standard": {
+        "answer": "sleep",
+        "match_journal": true
+      }
+    },
+    "DEV2": {
+      "grammar": {
+        "answer": "sleep",
+        "match_journal": true
+      },
+      "both": {
+        "answer": "search",
+        "match_journal": true
+      },
+      "standard": {
+        "answer": "sleep",
+        "match_journal": true
+      },
+      "text": {
+        "answer": "search",
+        "match_journal": true
+      }
+    },
+    "DEV3": {
+      "both": {
+        "answer": "work",
+        "match_journal": true
+      },
+      "standard": {
+        "answer": "sleep",
+        "match_journal": true
+      },
+      "text": {
+        "answer": "work",
+        "match_journal": true
+      },
+      "grammar": {
+        "answer": "sleep",
+        "match_journal": true
+      }
+    }
+  }
+}
