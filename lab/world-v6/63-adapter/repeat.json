@@ -1,0 +1,69 @@
+{
+  "source": "06a2b07e64c11b711aab1acb425a7da8082bffae",
+  "previous_sha256": "d54ae8a3296263acd7ecac52c30781453139c6f7f35501a9deaf9f2de9bc8095",
+  "sha256_model": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "sha256_extractor": "0c25ac8b6f2fa252033320f828b9172edd51b8a37420a409b3b2ef2d79139b30",
+  "sha256_parameters": {
+    "rank2": "535fbbda11ae26d715a93ca73117090cc9f36515182b7528706e9666aca77629",
+    "paired": "ddcec13890174dc87dfcc3584687379100996d7310dab95540514bfeb25eef67",
+    "rotated": "9cea7c427b10413bf86641aec463bd70e86be037084c6abe174c0b3911cf2e1f"
+  },
+  "comparison_against_evidence": {
+    "same_parameters": true,
+    "same_logits": true,
+    "same_metrics": true,
+    "same_first_four_diagnostics": true,
+    "first_rows_sha256_json_sorted_compact": "d39857393d5f9f3b8fcb32777dc545cafcbb0b47b5527f6970f81625ec7df37c",
+    "repeat_rows_sha256_json_sorted_compact": "d39857393d5f9f3b8fcb32777dc545cafcbb0b47b5527f6970f81625ec7df37c",
+    "same_decisions": {
+      "base": 126,
+      "rank2": 126,
+      "paired": 126,
+      "rotated": 126
+    }
+  },
+  "extra_probes": [
+    {
+      "text": "Музыкант не собирается покупать студию, он хочет получать оклад в оркестре.",
+      "rules": "A",
+      "base": "B",
+      "rank2": "A",
+      "paired": "A",
+      "rotated": "B"
+    },
+    {
+      "text": "Музыкант уходит из оркестра, чтобы открыть свою платную студию.",
+      "rules": "-",
+      "base": "B",
+      "rank2": "C",
+      "paired": "C",
+      "rotated": "A"
+    },
+    {
+      "text": "Музыкант играет только ради встреч с друзьями, денег не возьмёт.",
+      "rules": "-",
+      "base": "B",
+      "rank2": "C",
+      "paired": "C",
+      "rotated": "A"
+    }
+  ],
+  "completion_control": {
+    "prefix": "После смены в трамвайном депо Света любит",
+    "before": " погружаться в мир музыки. Он любит музыку\n\n",
+    "after": " погружаться в мир музыки. Он любит музыку\n\n",
+    "before_sha256": "7e8377b414f473d67af4ea1143c30ceb6fe289aa12d422299ec95825554846e9",
+    "after_sha256": "7e8377b414f473d67af4ea1143c30ceb6fe289aa12d422299ec95825554846e9"
+  },
+  "resources": {
+    "platform": "Linux-x86_64",
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "parent_peak_kib": 38040,
+    "extract_peak_kib": 666100,
+    "train_extraction_s": 113.004,
+    "training_all_heads_s": 0.089,
+    "test_and_probes_extraction_s": 218.419,
+    "wall_s": 332.666
+  }
+}
