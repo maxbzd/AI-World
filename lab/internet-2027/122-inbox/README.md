@@ -39,7 +39,7 @@ git diff --check 5f3e190d7498f94ad6a0635a7e2181822f46b224 HEAD
 python3 -B "$L/browser.py" "$T/app/debug/AIWorld" 12217 "$T/screens"
 git worktree add --detach "$T/stock" 5f3e190d7498f94ad6a0635a7e2181822f46b224
 (cd "$T/stock" && CARGO_TARGET_DIR="$T/old" cargo build --locked -p aiworld-app -p aiworld-server --bin AIWorld --test api)
-python3 -B "$L/verify.py" "$T/old/debug/AIWorld" "$T/app/debug/AIWorld" 12201 12217 12231
+python3 -B "$L/verify.py" "$T/old/debug/AIWorld" "$T/app/debug/AIWorld" 12201 12217 12231 12243
 ```
 
 В `verify.py` обе версии читают одни данные пакета; базовая версия нужна для API и старого профиля, не для демонстрации изменённого экрана. Временная сборка зависимостей только при наличии нужных объектов (если есть локально, fetch не нужен):
