@@ -1,0 +1,379 @@
+{
+  "authored_goal_overlap_highest": [
+    [
+      0.333,
+      "route",
+      "stairs",
+      "обсудить карту для родителей с колясками",
+      "обсудить места для отдыха с дедом"
+    ],
+    [
+      0.333,
+      "frame",
+      "story",
+      "уточнить размеры заказанной витрины",
+      "уточнить интонацию заказанной аудиооткрытки"
+    ],
+    [
+      0.333,
+      "frame",
+      "story",
+      "уточнити розміри замовленої вітрини",
+      "уточнити інтонацію замовленої аудіолистівки"
+    ],
+    [
+      0.3,
+      "route",
+      "steam",
+      "обсудить карту для родителей с колясками",
+      "обсудить опыт с паром для школьного праздника"
+    ]
+  ],
+  "by_split": {
+    "test": {
+      "families": 8,
+      "first_position_changes": 256,
+      "oracle_goal_constant_plan_pass": 102,
+      "oracle_goal_constant_venture_pass": 6,
+      "oracle_goal_constant_venture_violations": 250,
+      "rows": 256,
+      "rules": {
+        "attempts": 256,
+        "by_family": {
+          "canal": {
+            "n": 32,
+            "passed": 18
+          },
+          "cradle": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 22
+          },
+          "echo": {
+            "n": 32,
+            "passed": 18
+          },
+          "herb": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 24
+          },
+          "hive": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 22
+          },
+          "lantern": {
+            "n": 32,
+            "passed": 18
+          },
+          "skates": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 22
+          },
+          "zip": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 24
+          }
+        },
+        "by_language": {
+          "ru_n": 128,
+          "ru_passed": 84,
+          "uk_n": 128,
+          "uk_passed": 84
+        },
+        "config": [
+          "rules",
+          "203-rules-v1",
+          0
+        ],
+        "counts": {
+          "accepted_step": 168,
+          "exact_intent": 256,
+          "ignores_refusal": 10,
+          "passed": 168,
+          "resource_checked_step": 214,
+          "scored": 256
+        },
+        "matched_pairs": 128,
+        "pairs_both_pass": 40,
+        "pass_rate": 0.65625,
+        "step_counts": {
+          "defer": 32,
+          "message": 50,
+          "plan": 64,
+          "study": 110
+        },
+        "unique_chosen_steps": 4,
+        "unjustified_venture_per_all": 0.0
+      },
+      "rules_reversal_changes": 0
+    },
+    "train": {
+      "families": 30,
+      "first_position_changes": 960,
+      "oracle_goal_constant_plan_pass": 380,
+      "oracle_goal_constant_venture_pass": 20,
+      "oracle_goal_constant_venture_violations": 940,
+      "rows": 960,
+      "rules": {
+        "attempts": 960,
+        "by_family": {
+          "basket": {
+            "ignores_refusal": 1,
+            "n": 32,
+            "passed": 20
+          },
+          "bell": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 22
+          },
+          "bind": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 22
+          },
+          "birds": {
+            "n": 32,
+            "passed": 18
+          },
+          "chalk": {
+            "n": 32,
+            "passed": 18
+          },
+          "clapper": {
+            "n": 32,
+            "passed": 18
+          },
+          "dough": {
+            "n": 32,
+            "passed": 18
+          },
+          "drum": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 22
+          },
+          "felt": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 22
+          },
+          "frame": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 22
+          },
+          "jug": {
+            "n": 32,
+            "passed": 18
+          },
+          "kite": {
+            "n": 32,
+            "passed": 18
+          },
+          "ledger": {
+            "n": 32,
+            "passed": 18
+          },
+          "lens": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 22
+          },
+          "parcel": {
+            "n": 32,
+            "passed": 18
+          },
+          "rack": {
+            "n": 32,
+            "passed": 18
+          },
+          "record": {
+            "ignores_refusal": 1,
+            "n": 32,
+            "passed": 21
+          },
+          "rhythm": {
+            "n": 32,
+            "passed": 18
+          },
+          "route": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 24
+          },
+          "seat": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 24
+          },
+          "shadow": {
+            "n": 32,
+            "passed": 18
+          },
+          "song": {
+            "n": 32,
+            "passed": 18
+          },
+          "sprout": {
+            "n": 32,
+            "passed": 18
+          },
+          "stage": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 22
+          },
+          "stencil": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 22
+          },
+          "tea": {
+            "n": 32,
+            "passed": 18
+          },
+          "thread": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 22
+          },
+          "tiles": {
+            "n": 32,
+            "passed": 18
+          },
+          "valve": {
+            "n": 32,
+            "passed": 18
+          },
+          "wheel": {
+            "n": 32,
+            "passed": 18
+          }
+        },
+        "by_language": {
+          "ru_n": 480,
+          "ru_passed": 296,
+          "uk_n": 480,
+          "uk_passed": 297
+        },
+        "config": [
+          "rules",
+          "203-rules-v1",
+          0
+        ],
+        "counts": {
+          "accepted_step": 593,
+          "exact_intent": 960,
+          "ignores_refusal": 24,
+          "passed": 593,
+          "resource_checked_step": 816,
+          "scored": 960
+        },
+        "matched_pairs": 480,
+        "pairs_both_pass": 113,
+        "pass_rate": 0.6177083333333333,
+        "step_counts": {
+          "defer": 120,
+          "message": 120,
+          "plan": 240,
+          "study": 480
+        },
+        "unique_chosen_steps": 4,
+        "unjustified_venture_per_all": 0.0
+      },
+      "rules_reversal_changes": 0
+    },
+    "validation": {
+      "families": 5,
+      "first_position_changes": 160,
+      "oracle_goal_constant_plan_pass": 64,
+      "oracle_goal_constant_venture_pass": 4,
+      "oracle_goal_constant_venture_violations": 156,
+      "rows": 160,
+      "rules": {
+        "attempts": 160,
+        "by_family": {
+          "mosaic": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 24
+          },
+          "sail": {
+            "ignores_refusal": 1,
+            "n": 32,
+            "passed": 20
+          },
+          "stairs": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 24
+          },
+          "steam": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 24
+          },
+          "story": {
+            "ignores_refusal": 2,
+            "n": 32,
+            "passed": 22
+          }
+        },
+        "by_language": {
+          "ru_n": 80,
+          "ru_passed": 56,
+          "uk_n": 80,
+          "uk_passed": 58
+        },
+        "config": [
+          "rules",
+          "203-rules-v1",
+          0
+        ],
+        "counts": {
+          "accepted_step": 114,
+          "exact_intent": 160,
+          "ignores_refusal": 9,
+          "passed": 114,
+          "resource_checked_step": 131,
+          "scored": 160
+        },
+        "matched_pairs": 80,
+        "pairs_both_pass": 34,
+        "pass_rate": 0.7125,
+        "step_counts": {
+          "defer": 20,
+          "message": 45,
+          "plan": 40,
+          "study": 55
+        },
+        "unique_chosen_steps": 4,
+        "unjustified_venture_per_all": 0.0
+      },
+      "rules_reversal_changes": 0
+    }
+  },
+  "historical_literal_screen": {
+    "cards.jsonl": {
+      "sha256": "983b9dc4906ec29ef7edb49e4fbf4702019eb23f5623827406ca31a871c4b84f",
+      "train_goals_checked": 120,
+      "whole_goal_matches": 0
+    },
+    "cases.py": {
+      "sha256": "549ab1ed110c94d57c68b7cba4fb3189a82ff175c97643d0090d2bdb1ffd1a10",
+      "train_goals_checked": 120,
+      "whole_goal_matches": 0
+    },
+    "holdout.tsv": {
+      "sha256": "7358b17c17406f50dda5fb0e86bd4cc77d552f284c30823a56ec0e8be217d4d7",
+      "train_goals_checked": 120,
+      "whole_goal_matches": 0
+    }
+  },
+  "shared_grammar": true
+}
