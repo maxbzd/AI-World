@@ -1,0 +1,5538 @@
+[
+  {
+    "seed": 133011,
+    "base": {
+      "optional": 15,
+      "optional_min": 2195,
+      "events": 113,
+      "orders": 0,
+      "actions": 52,
+      "meetings": 0,
+      "sessions": 42,
+      "session_min": 3308,
+      "wall_us": 538172,
+      "rss_kib": 26004
+    },
+    "off": {
+      "optional": 15,
+      "optional_min": 2195,
+      "events": 113,
+      "orders": 0,
+      "actions": 52,
+      "meetings": 0,
+      "sessions": 42,
+      "session_min": 3308,
+      "wall_us": 529861,
+      "rss_kib": 25948
+    },
+    "off_repeat": {
+      "optional": 15,
+      "optional_min": 2195,
+      "events": 113,
+      "orders": 0,
+      "actions": 52,
+      "meetings": 0,
+      "sessions": 42,
+      "session_min": 3308,
+      "wall_us": 927452,
+      "rss_kib": 25952
+    },
+    "case": {
+      "ready": [
+        [
+          21,
+          6
+        ],
+        [
+          26,
+          8
+        ],
+        [
+          30,
+          14
+        ],
+        [
+          32,
+          15
+        ],
+        [
+          34,
+          9
+        ],
+        [
+          35,
+          4
+        ],
+        [
+          38,
+          1
+        ],
+        [
+          41,
+          11
+        ],
+        [
+          42,
+          12
+        ],
+        [
+          42,
+          16
+        ],
+        [
+          44,
+          13
+        ],
+        [
+          45,
+          10
+        ],
+        [
+          48,
+          3
+        ]
+      ],
+      "busy_days": [],
+      "rejections": [
+        [
+          12,
+          "offer",
+          "skill"
+        ],
+        [
+          12,
+          "submit",
+          "busy"
+        ],
+        [
+          16,
+          "submit",
+          "busy"
+        ],
+        [
+          12,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          16,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          6,
+          "accept",
+          "requirements"
+        ],
+        [
+          6,
+          "accept",
+          "requirements"
+        ]
+      ],
+      "trace": [
+        {
+          "seq": 31,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1200,
+                "split": "equal",
+                "min_skill": 43
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 8
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 32,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "cancel",
+            "order": 31
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 33,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1200,
+                "split": "double_first",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 8
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 34,
+          "at": 1200,
+          "actor": 12,
+          "action": {
+            "op": "offer",
+            "order": 33,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 35,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "offer",
+            "order": 33,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 36,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "select",
+            "order": 33,
+            "worker": 12
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 37,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "list",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1200,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 8
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 38,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "hire",
+            "package": 37
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 39,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "unlist",
+            "package": 37
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 40,
+          "at": 1200,
+          "actor": 12,
+          "action": {
+            "op": "outline",
+            "order": 33,
+            "weights": [
+              2,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 41,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "outline",
+            "order": 38,
+            "weights": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 42,
+          "at": 1230,
+          "actor": 6,
+          "action": {
+            "op": "approve",
+            "order": 33,
+            "advance": true
+          },
+          "transfer": {
+            "buyer": 6,
+            "fee_minor": 0,
+            "gross_minor": 3086,
+            "service": 8,
+            "worker": 12
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2060022,
+            6184623,
+            2164593
+          ],
+          "after": [
+            2056936,
+            6187709,
+            2164593
+          ]
+        },
+        {
+          "seq": 43,
+          "at": 1230,
+          "actor": 6,
+          "action": {
+            "op": "approve",
+            "order": 38,
+            "advance": false
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2056936,
+            2163193,
+            2164593
+          ],
+          "after": [
+            2056936,
+            2163193,
+            2164593
+          ]
+        },
+        {
+          "seq": 64,
+          "at": 2640,
+          "actor": 12,
+          "action": {
+            "op": "submit",
+            "order": 33,
+            "for_order": 33,
+            "weekly_uah": [
+              300,
+              300,
+              300,
+              300
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 65,
+          "at": 2640,
+          "actor": 16,
+          "action": {
+            "op": "submit",
+            "order": 38,
+            "for_order": 38,
+            "weekly_uah": [
+              480,
+              240,
+              240,
+              240
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 66,
+          "at": 2685,
+          "actor": 6,
+          "action": {
+            "op": "revise",
+            "order": 33
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 67,
+          "at": 2685,
+          "actor": 16,
+          "action": {
+            "op": "dispute",
+            "order": 38
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 68,
+          "at": 2685,
+          "actor": 6,
+          "action": {
+            "op": "resolve",
+            "order": 38
+          },
+          "transfer": {
+            "buyer": 6,
+            "fee_minor": 172,
+            "gross_minor": 6172,
+            "service": 8,
+            "worker": 16
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2056936,
+            2163193,
+            2164593
+          ],
+          "after": [
+            2050764,
+            2169193,
+            2164765
+          ]
+        },
+        {
+          "seq": 69,
+          "at": 2685,
+          "actor": 6,
+          "action": {
+            "op": "review",
+            "order": 38,
+            "stars": 1
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 84,
+          "at": 4080,
+          "actor": 12,
+          "action": {
+            "op": "submit",
+            "order": 33,
+            "for_order": 33,
+            "weekly_uah": [
+              480,
+              240,
+              240,
+              240
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": false
+        },
+        {
+          "seq": 85,
+          "at": 4110,
+          "actor": 6,
+          "action": {
+            "op": "accept",
+            "order": 33
+          },
+          "transfer": {
+            "buyer": 6,
+            "fee_minor": 345,
+            "gross_minor": 9259,
+            "service": 8,
+            "worker": 12
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            1870028,
+            6187709,
+            2164765
+          ],
+          "after": [
+            1860769,
+            6196623,
+            2165110
+          ]
+        },
+        {
+          "seq": 86,
+          "at": 4110,
+          "actor": 6,
+          "action": {
+            "op": "review",
+            "order": 33,
+            "stars": 5
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 105,
+          "at": 5520,
+          "actor": 6,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1200,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 8
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 106,
+          "at": 5520,
+          "actor": 12,
+          "action": {
+            "op": "offer",
+            "order": 105,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 107,
+          "at": 5520,
+          "actor": 16,
+          "action": {
+            "op": "offer",
+            "order": 105,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 108,
+          "at": 5520,
+          "actor": 6,
+          "action": {
+            "op": "cancel",
+            "order": 105
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        }
+      ],
+      "first_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 420,
+          "skill": 42,
+          "worker": 12
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 420,
+          "skill": 42,
+          "worker": 16
+        }
+      ],
+      "return_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 480,
+          "skill": 42,
+          "worker": 12
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 360,
+          "skill": 42,
+          "worker": 16
+        }
+      ],
+      "status": "returned",
+      "ids": [
+        6,
+        12,
+        16,
+        8
+      ],
+      "observed": {
+        "optional": 14,
+        "optional_min": 2105,
+        "events": 137,
+        "orders": 26,
+        "actions": 51,
+        "meetings": 0,
+        "sessions": 40,
+        "session_min": 3129,
+        "work_min": 180,
+        "receipts": 26,
+        "work": [
+          [
+            12,
+            1200,
+            30
+          ],
+          [
+            12,
+            2640,
+            45
+          ],
+          [
+            12,
+            4080,
+            30
+          ],
+          [
+            16,
+            1200,
+            30
+          ],
+          [
+            16,
+            2640,
+            45
+          ]
+        ],
+        "digest": "a9e0ccbbdd0ed627"
+      }
+    },
+    "changed": {
+      "clock_us": 7793789,
+      "owner_us": 4746944,
+      "calls": 127,
+      "peak_kib": 21540
+    },
+    "changed_repeat": {
+      "clock_us": 6773640,
+      "owner_us": 4139981,
+      "calls": 127,
+      "peak_kib": 21524
+    },
+    "shadow": {
+      "optional": 15,
+      "optional_min": 2195,
+      "events": 113,
+      "orders": 0,
+      "actions": 52,
+      "meetings": 0,
+      "sessions": 42,
+      "session_min": 3308,
+      "clock_us": 5611889,
+      "peak_kib": 21688
+    },
+    "normalized_sha256": "091e52ed8d10f7581ee7e2d728d2e676751729815b6b03b9662bfb5c536c3d9e",
+    "off_shadow_equal": true
+  },
+  {
+    "seed": 133012,
+    "base": {
+      "optional": 17,
+      "optional_min": 1785,
+      "events": 107,
+      "orders": 0,
+      "actions": 50,
+      "meetings": 2,
+      "sessions": 45,
+      "session_min": 2919,
+      "wall_us": 507373,
+      "rss_kib": 25868
+    },
+    "off": {
+      "optional": 17,
+      "optional_min": 1785,
+      "events": 107,
+      "orders": 0,
+      "actions": 50,
+      "meetings": 2,
+      "sessions": 45,
+      "session_min": 2919,
+      "wall_us": 460195,
+      "rss_kib": 25788
+    },
+    "off_repeat": {
+      "optional": 17,
+      "optional_min": 1785,
+      "events": 107,
+      "orders": 0,
+      "actions": 50,
+      "meetings": 2,
+      "sessions": 45,
+      "session_min": 2919,
+      "wall_us": 536877,
+      "rss_kib": 25692
+    },
+    "case": {
+      "ready": [
+        [
+          8,
+          3
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          26,
+          14
+        ],
+        [
+          28,
+          10
+        ],
+        [
+          28,
+          16
+        ],
+        [
+          35,
+          1
+        ],
+        [
+          37,
+          8
+        ],
+        [
+          37,
+          15
+        ],
+        [
+          38,
+          4
+        ],
+        [
+          38,
+          9
+        ],
+        [
+          42,
+          13
+        ],
+        [
+          46,
+          11
+        ],
+        [
+          55,
+          6
+        ]
+      ],
+      "busy_days": [],
+      "rejections": [
+        [
+          10,
+          "offer",
+          "skill"
+        ],
+        [
+          10,
+          "submit",
+          "busy"
+        ],
+        [
+          16,
+          "submit",
+          "busy"
+        ],
+        [
+          10,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          16,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          3,
+          "accept",
+          "requirements"
+        ],
+        [
+          3,
+          "accept",
+          "requirements"
+        ]
+      ],
+      "trace": [
+        {
+          "seq": 31,
+          "at": 1200,
+          "actor": 3,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1000,
+                "split": "equal",
+                "min_skill": 29
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 12
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 32,
+          "at": 1200,
+          "actor": 3,
+          "action": {
+            "op": "cancel",
+            "order": 31
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 33,
+          "at": 1200,
+          "actor": 3,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1000,
+                "split": "double_first",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 12
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 34,
+          "at": 1200,
+          "actor": 10,
+          "action": {
+            "op": "offer",
+            "order": 33,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 35,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "offer",
+            "order": 33,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 36,
+          "at": 1200,
+          "actor": 3,
+          "action": {
+            "op": "select",
+            "order": 33,
+            "worker": 10
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 37,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "list",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1000,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 12
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 38,
+          "at": 1200,
+          "actor": 3,
+          "action": {
+            "op": "hire",
+            "package": 37
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 39,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "unlist",
+            "package": 37
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 40,
+          "at": 1200,
+          "actor": 10,
+          "action": {
+            "op": "outline",
+            "order": 33,
+            "weights": [
+              2,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 41,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "outline",
+            "order": 38,
+            "weights": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 42,
+          "at": 1230,
+          "actor": 3,
+          "action": {
+            "op": "approve",
+            "order": 33,
+            "advance": false
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2050412,
+            6228004,
+            7758359
+          ],
+          "after": [
+            2050412,
+            6228004,
+            7758359
+          ]
+        },
+        {
+          "seq": 43,
+          "at": 1230,
+          "actor": 3,
+          "action": {
+            "op": "approve",
+            "order": 38,
+            "advance": true
+          },
+          "transfer": {
+            "buyer": 3,
+            "fee_minor": 0,
+            "gross_minor": 3086,
+            "service": 12,
+            "worker": 16
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2050412,
+            6477967,
+            7758359
+          ],
+          "after": [
+            2047326,
+            6481053,
+            7758359
+          ]
+        },
+        {
+          "seq": 62,
+          "at": 2640,
+          "actor": 10,
+          "action": {
+            "op": "submit",
+            "order": 33,
+            "for_order": 33,
+            "weekly_uah": [
+              250,
+              250,
+              250,
+              250
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 63,
+          "at": 2640,
+          "actor": 16,
+          "action": {
+            "op": "submit",
+            "order": 38,
+            "for_order": 38,
+            "weekly_uah": [
+              400,
+              200,
+              200,
+              200
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 64,
+          "at": 2685,
+          "actor": 3,
+          "action": {
+            "op": "revise",
+            "order": 33
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 65,
+          "at": 2685,
+          "actor": 16,
+          "action": {
+            "op": "dispute",
+            "order": 38
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 66,
+          "at": 2685,
+          "actor": 3,
+          "action": {
+            "op": "resolve",
+            "order": 38
+          },
+          "transfer": {
+            "buyer": 3,
+            "fee_minor": 172,
+            "gross_minor": 3086,
+            "service": 12,
+            "worker": 16
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2047326,
+            6481053,
+            7758359
+          ],
+          "after": [
+            2044240,
+            6483967,
+            7758531
+          ]
+        },
+        {
+          "seq": 67,
+          "at": 2685,
+          "actor": 3,
+          "action": {
+            "op": "review",
+            "order": 38,
+            "stars": 1
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 82,
+          "at": 4080,
+          "actor": 10,
+          "action": {
+            "op": "submit",
+            "order": 33,
+            "for_order": 33,
+            "weekly_uah": [
+              400,
+              200,
+              200,
+              200
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": false
+        },
+        {
+          "seq": 83,
+          "at": 4110,
+          "actor": 3,
+          "action": {
+            "op": "accept",
+            "order": 33
+          },
+          "transfer": {
+            "buyer": 3,
+            "fee_minor": 345,
+            "gross_minor": 12345,
+            "service": 12,
+            "worker": 10
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2044240,
+            6228004,
+            7758531
+          ],
+          "after": [
+            2031895,
+            6240004,
+            7758876
+          ]
+        },
+        {
+          "seq": 84,
+          "at": 4110,
+          "actor": 3,
+          "action": {
+            "op": "review",
+            "order": 33,
+            "stars": 5
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 105,
+          "at": 5520,
+          "actor": 3,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1000,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 12
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 106,
+          "at": 5520,
+          "actor": 10,
+          "action": {
+            "op": "offer",
+            "order": 105,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 107,
+          "at": 5520,
+          "actor": 16,
+          "action": {
+            "op": "offer",
+            "order": 105,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 108,
+          "at": 5520,
+          "actor": 3,
+          "action": {
+            "op": "cancel",
+            "order": 105
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        }
+      ],
+      "first_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 280,
+          "skill": 28,
+          "worker": 10
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 280,
+          "skill": 28,
+          "worker": 16
+        }
+      ],
+      "return_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 340,
+          "skill": 28,
+          "worker": 10
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 220,
+          "skill": 28,
+          "worker": 16
+        }
+      ],
+      "status": "returned",
+      "ids": [
+        3,
+        10,
+        16,
+        12
+      ],
+      "observed": {
+        "optional": 15,
+        "optional_min": 1680,
+        "events": 130,
+        "orders": 26,
+        "actions": 45,
+        "meetings": 1,
+        "sessions": 41,
+        "session_min": 2772,
+        "work_min": 180,
+        "receipts": 26,
+        "work": [
+          [
+            10,
+            1200,
+            30
+          ],
+          [
+            10,
+            2640,
+            45
+          ],
+          [
+            10,
+            4080,
+            30
+          ],
+          [
+            16,
+            1200,
+            30
+          ],
+          [
+            16,
+            2640,
+            45
+          ]
+        ],
+        "digest": "89f406a92c4ee990"
+      }
+    },
+    "changed": {
+      "clock_us": 4914246,
+      "owner_us": 2763977,
+      "calls": 127,
+      "peak_kib": 21628
+    },
+    "changed_repeat": {
+      "clock_us": 4543906,
+      "owner_us": 2688085,
+      "calls": 127,
+      "peak_kib": 21592
+    },
+    "shadow": {
+      "optional": 17,
+      "optional_min": 1785,
+      "events": 107,
+      "orders": 0,
+      "actions": 50,
+      "meetings": 2,
+      "sessions": 45,
+      "session_min": 2919,
+      "clock_us": 8619956,
+      "peak_kib": 21504
+    },
+    "normalized_sha256": "e59df286fe1db8887bffc7dc12c2aa465d9cb0382293c9ca717ff0202e8b5213",
+    "off_shadow_equal": true
+  },
+  {
+    "seed": 133013,
+    "base": {
+      "optional": 16,
+      "optional_min": 1560,
+      "events": 110,
+      "orders": 0,
+      "actions": 52,
+      "meetings": 0,
+      "sessions": 42,
+      "session_min": 2691,
+      "wall_us": 675395,
+      "rss_kib": 26092
+    },
+    "off": {
+      "optional": 16,
+      "optional_min": 1560,
+      "events": 110,
+      "orders": 0,
+      "actions": 52,
+      "meetings": 0,
+      "sessions": 42,
+      "session_min": 2691,
+      "wall_us": 780574,
+      "rss_kib": 25916
+    },
+    "off_repeat": {
+      "optional": 16,
+      "optional_min": 1560,
+      "events": 110,
+      "orders": 0,
+      "actions": 52,
+      "meetings": 0,
+      "sessions": 42,
+      "session_min": 2691,
+      "wall_us": 969133,
+      "rss_kib": 25828
+    },
+    "case": {
+      "ready": [
+        [
+          12,
+          14
+        ],
+        [
+          22,
+          8
+        ],
+        [
+          27,
+          9
+        ],
+        [
+          32,
+          10
+        ],
+        [
+          37,
+          1
+        ],
+        [
+          40,
+          16
+        ],
+        [
+          42,
+          15
+        ],
+        [
+          43,
+          4
+        ],
+        [
+          46,
+          3
+        ],
+        [
+          46,
+          11
+        ],
+        [
+          48,
+          6
+        ],
+        [
+          48,
+          13
+        ],
+        [
+          49,
+          12
+        ]
+      ],
+      "busy_days": [],
+      "rejections": [
+        [
+          3,
+          "offer",
+          "skill"
+        ],
+        [
+          3,
+          "submit",
+          "busy"
+        ],
+        [
+          11,
+          "submit",
+          "busy"
+        ],
+        [
+          3,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          11,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          14,
+          "accept",
+          "requirements"
+        ],
+        [
+          14,
+          "accept",
+          "requirements"
+        ]
+      ],
+      "trace": [
+        {
+          "seq": 33,
+          "at": 1200,
+          "actor": 14,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1020,
+                "split": "equal",
+                "min_skill": 47
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 8
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 34,
+          "at": 1200,
+          "actor": 14,
+          "action": {
+            "op": "cancel",
+            "order": 33
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 35,
+          "at": 1200,
+          "actor": 14,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1020,
+                "split": "double_first",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 8
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 36,
+          "at": 1200,
+          "actor": 3,
+          "action": {
+            "op": "offer",
+            "order": 35,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 37,
+          "at": 1200,
+          "actor": 11,
+          "action": {
+            "op": "offer",
+            "order": 35,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 38,
+          "at": 1200,
+          "actor": 14,
+          "action": {
+            "op": "select",
+            "order": 35,
+            "worker": 3
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 39,
+          "at": 1200,
+          "actor": 11,
+          "action": {
+            "op": "list",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1020,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 8
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 40,
+          "at": 1200,
+          "actor": 14,
+          "action": {
+            "op": "hire",
+            "package": 39
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 41,
+          "at": 1200,
+          "actor": 11,
+          "action": {
+            "op": "unlist",
+            "package": 39
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 42,
+          "at": 1200,
+          "actor": 3,
+          "action": {
+            "op": "outline",
+            "order": 35,
+            "weights": [
+              2,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 43,
+          "at": 1200,
+          "actor": 11,
+          "action": {
+            "op": "outline",
+            "order": 40,
+            "weights": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 44,
+          "at": 1230,
+          "actor": 14,
+          "action": {
+            "op": "approve",
+            "order": 35,
+            "advance": true
+          },
+          "transfer": {
+            "buyer": 14,
+            "fee_minor": 0,
+            "gross_minor": 3086,
+            "service": 8,
+            "worker": 3
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            16422724,
+            3855037,
+            1161943
+          ],
+          "after": [
+            16419638,
+            3858123,
+            1161943
+          ]
+        },
+        {
+          "seq": 45,
+          "at": 1230,
+          "actor": 14,
+          "action": {
+            "op": "approve",
+            "order": 40,
+            "advance": false
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": true,
+          "before": [
+            16419638,
+            31944962,
+            1161943
+          ],
+          "after": [
+            16419638,
+            31944962,
+            1161943
+          ]
+        },
+        {
+          "seq": 62,
+          "at": 2640,
+          "actor": 3,
+          "action": {
+            "op": "submit",
+            "order": 35,
+            "for_order": 35,
+            "weekly_uah": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 63,
+          "at": 2640,
+          "actor": 11,
+          "action": {
+            "op": "submit",
+            "order": 40,
+            "for_order": 40,
+            "weekly_uah": [
+              408,
+              204,
+              204,
+              204
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 64,
+          "at": 2685,
+          "actor": 14,
+          "action": {
+            "op": "revise",
+            "order": 35
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 65,
+          "at": 2685,
+          "actor": 11,
+          "action": {
+            "op": "dispute",
+            "order": 40
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 66,
+          "at": 2685,
+          "actor": 14,
+          "action": {
+            "op": "resolve",
+            "order": 40
+          },
+          "transfer": {
+            "buyer": 14,
+            "fee_minor": 172,
+            "gross_minor": 6172,
+            "service": 8,
+            "worker": 11
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            16419638,
+            31944962,
+            1161943
+          ],
+          "after": [
+            16413466,
+            31950962,
+            1162115
+          ]
+        },
+        {
+          "seq": 67,
+          "at": 2685,
+          "actor": 14,
+          "action": {
+            "op": "review",
+            "order": 40,
+            "stars": 1
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 82,
+          "at": 4080,
+          "actor": 3,
+          "action": {
+            "op": "submit",
+            "order": 35,
+            "for_order": 35,
+            "weekly_uah": [
+              408,
+              204,
+              204,
+              204
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": false
+        },
+        {
+          "seq": 83,
+          "at": 4110,
+          "actor": 14,
+          "action": {
+            "op": "accept",
+            "order": 35
+          },
+          "transfer": {
+            "buyer": 14,
+            "fee_minor": 345,
+            "gross_minor": 9259,
+            "service": 8,
+            "worker": 3
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            16413466,
+            3713419,
+            1162115
+          ],
+          "after": [
+            16404207,
+            3722333,
+            1162460
+          ]
+        },
+        {
+          "seq": 84,
+          "at": 4110,
+          "actor": 14,
+          "action": {
+            "op": "review",
+            "order": 35,
+            "stars": 5
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 103,
+          "at": 5520,
+          "actor": 14,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1020,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 8
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 104,
+          "at": 5520,
+          "actor": 3,
+          "action": {
+            "op": "offer",
+            "order": 103,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 105,
+          "at": 5520,
+          "actor": 11,
+          "action": {
+            "op": "offer",
+            "order": 103,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 106,
+          "at": 5520,
+          "actor": 14,
+          "action": {
+            "op": "cancel",
+            "order": 103
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        }
+      ],
+      "first_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 460,
+          "skill": 46,
+          "worker": 3
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 460,
+          "skill": 46,
+          "worker": 11
+        }
+      ],
+      "return_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 520,
+          "skill": 46,
+          "worker": 3
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 400,
+          "skill": 46,
+          "worker": 11
+        }
+      ],
+      "status": "returned",
+      "ids": [
+        14,
+        3,
+        11,
+        8
+      ],
+      "observed": {
+        "optional": 15,
+        "optional_min": 1110,
+        "events": 132,
+        "orders": 26,
+        "actions": 51,
+        "meetings": 0,
+        "sessions": 42,
+        "session_min": 2222,
+        "work_min": 180,
+        "receipts": 26,
+        "work": [
+          [
+            3,
+            1200,
+            30
+          ],
+          [
+            3,
+            2640,
+            45
+          ],
+          [
+            3,
+            4080,
+            30
+          ],
+          [
+            11,
+            1200,
+            30
+          ],
+          [
+            11,
+            2640,
+            45
+          ]
+        ],
+        "digest": "5da0ea4e78682f58"
+      }
+    },
+    "changed": {
+      "clock_us": 6104688,
+      "owner_us": 4278188,
+      "calls": 127,
+      "peak_kib": 21604
+    },
+    "changed_repeat": {
+      "clock_us": 9832877,
+      "owner_us": 2658121,
+      "calls": 127,
+      "peak_kib": 21592
+    },
+    "shadow": {
+      "optional": 16,
+      "optional_min": 1560,
+      "events": 110,
+      "orders": 0,
+      "actions": 52,
+      "meetings": 0,
+      "sessions": 42,
+      "session_min": 2691,
+      "clock_us": 6777956,
+      "peak_kib": 21560
+    },
+    "normalized_sha256": "d12f77fbe1c96a0c81dfb5780f27b2b2f0733f5703b49557762792c630995ade",
+    "off_shadow_equal": true
+  },
+  {
+    "seed": 133014,
+    "base": {
+      "optional": 15,
+      "optional_min": 1525,
+      "events": 114,
+      "orders": 0,
+      "actions": 56,
+      "meetings": 0,
+      "sessions": 42,
+      "session_min": 2707,
+      "wall_us": 1435989,
+      "rss_kib": 25872
+    },
+    "off": {
+      "optional": 15,
+      "optional_min": 1525,
+      "events": 114,
+      "orders": 0,
+      "actions": 56,
+      "meetings": 0,
+      "sessions": 42,
+      "session_min": 2707,
+      "wall_us": 1423980,
+      "rss_kib": 25432
+    },
+    "off_repeat": {
+      "optional": 15,
+      "optional_min": 1525,
+      "events": 114,
+      "orders": 0,
+      "actions": 56,
+      "meetings": 0,
+      "sessions": 42,
+      "session_min": 2707,
+      "wall_us": 2020696,
+      "rss_kib": 25864
+    },
+    "case": {
+      "ready": [
+        [
+          3,
+          11
+        ],
+        [
+          14,
+          16
+        ],
+        [
+          22,
+          8
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          28,
+          13
+        ],
+        [
+          32,
+          6
+        ],
+        [
+          33,
+          12
+        ],
+        [
+          34,
+          1
+        ],
+        [
+          34,
+          3
+        ],
+        [
+          34,
+          9
+        ],
+        [
+          35,
+          15
+        ],
+        [
+          36,
+          10
+        ],
+        [
+          36,
+          14
+        ]
+      ],
+      "busy_days": [],
+      "rejections": [
+        [
+          1,
+          "offer",
+          "skill"
+        ],
+        [
+          1,
+          "submit",
+          "busy"
+        ],
+        [
+          3,
+          "submit",
+          "busy"
+        ],
+        [
+          1,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          3,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          11,
+          "accept",
+          "requirements"
+        ],
+        [
+          11,
+          "accept",
+          "requirements"
+        ]
+      ],
+      "trace": [
+        {
+          "seq": 32,
+          "at": 1200,
+          "actor": 11,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1040,
+                "split": "equal",
+                "min_skill": 35
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 16
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 33,
+          "at": 1200,
+          "actor": 11,
+          "action": {
+            "op": "cancel",
+            "order": 32
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 34,
+          "at": 1200,
+          "actor": 11,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1040,
+                "split": "double_first",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 16
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 35,
+          "at": 1200,
+          "actor": 1,
+          "action": {
+            "op": "offer",
+            "order": 34,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 36,
+          "at": 1200,
+          "actor": 3,
+          "action": {
+            "op": "offer",
+            "order": 34,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 37,
+          "at": 1200,
+          "actor": 11,
+          "action": {
+            "op": "select",
+            "order": 34,
+            "worker": 1
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 38,
+          "at": 1200,
+          "actor": 3,
+          "action": {
+            "op": "list",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1040,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 16
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 39,
+          "at": 1200,
+          "actor": 11,
+          "action": {
+            "op": "hire",
+            "package": 38
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 40,
+          "at": 1200,
+          "actor": 3,
+          "action": {
+            "op": "unlist",
+            "package": 38
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 41,
+          "at": 1200,
+          "actor": 1,
+          "action": {
+            "op": "outline",
+            "order": 34,
+            "weights": [
+              2,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 42,
+          "at": 1200,
+          "actor": 3,
+          "action": {
+            "op": "outline",
+            "order": 39,
+            "weights": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 43,
+          "at": 1230,
+          "actor": 11,
+          "action": {
+            "op": "approve",
+            "order": 34,
+            "advance": false
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": true,
+          "before": [
+            727329,
+            1080925,
+            6295499
+          ],
+          "after": [
+            727329,
+            1080925,
+            6295499
+          ]
+        },
+        {
+          "seq": 44,
+          "at": 1230,
+          "actor": 11,
+          "action": {
+            "op": "approve",
+            "order": 39,
+            "advance": true
+          },
+          "transfer": {
+            "buyer": 11,
+            "fee_minor": 0,
+            "gross_minor": 3086,
+            "service": 16,
+            "worker": 3
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            727329,
+            24048651,
+            6295499
+          ],
+          "after": [
+            724243,
+            24051737,
+            6295499
+          ]
+        },
+        {
+          "seq": 64,
+          "at": 2640,
+          "actor": 1,
+          "action": {
+            "op": "submit",
+            "order": 34,
+            "for_order": 34,
+            "weekly_uah": [
+              260,
+              260,
+              260,
+              260
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 65,
+          "at": 2640,
+          "actor": 3,
+          "action": {
+            "op": "submit",
+            "order": 39,
+            "for_order": 39,
+            "weekly_uah": [
+              416,
+              208,
+              208,
+              208
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 66,
+          "at": 2685,
+          "actor": 11,
+          "action": {
+            "op": "revise",
+            "order": 34
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 67,
+          "at": 2685,
+          "actor": 3,
+          "action": {
+            "op": "dispute",
+            "order": 39
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 68,
+          "at": 2685,
+          "actor": 11,
+          "action": {
+            "op": "resolve",
+            "order": 39
+          },
+          "transfer": {
+            "buyer": 11,
+            "fee_minor": 172,
+            "gross_minor": 3086,
+            "service": 16,
+            "worker": 3
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            724243,
+            23873763,
+            6295499
+          ],
+          "after": [
+            721157,
+            23876677,
+            6295671
+          ]
+        },
+        {
+          "seq": 69,
+          "at": 2685,
+          "actor": 11,
+          "action": {
+            "op": "review",
+            "order": 39,
+            "stars": 1
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 84,
+          "at": 4080,
+          "actor": 1,
+          "action": {
+            "op": "submit",
+            "order": 34,
+            "for_order": 34,
+            "weekly_uah": [
+              416,
+              208,
+              208,
+              208
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": false
+        },
+        {
+          "seq": 85,
+          "at": 4110,
+          "actor": 11,
+          "action": {
+            "op": "accept",
+            "order": 34
+          },
+          "transfer": {
+            "buyer": 11,
+            "fee_minor": 345,
+            "gross_minor": 12345,
+            "service": 16,
+            "worker": 1
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            630893,
+            1080925,
+            6295671
+          ],
+          "after": [
+            618548,
+            1092925,
+            6296016
+          ]
+        },
+        {
+          "seq": 86,
+          "at": 4110,
+          "actor": 11,
+          "action": {
+            "op": "review",
+            "order": 34,
+            "stars": 5
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 106,
+          "at": 5520,
+          "actor": 11,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1040,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 16
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 107,
+          "at": 5520,
+          "actor": 1,
+          "action": {
+            "op": "offer",
+            "order": 106,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 108,
+          "at": 5520,
+          "actor": 3,
+          "action": {
+            "op": "offer",
+            "order": 106,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 109,
+          "at": 5520,
+          "actor": 11,
+          "action": {
+            "op": "cancel",
+            "order": 106
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        }
+      ],
+      "first_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 340,
+          "skill": 34,
+          "worker": 1
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 340,
+          "skill": 34,
+          "worker": 3
+        }
+      ],
+      "return_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 400,
+          "skill": 34,
+          "worker": 1
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 280,
+          "skill": 34,
+          "worker": 3
+        }
+      ],
+      "status": "returned",
+      "ids": [
+        11,
+        1,
+        3,
+        16
+      ],
+      "observed": {
+        "optional": 15,
+        "optional_min": 1850,
+        "events": 132,
+        "orders": 26,
+        "actions": 52,
+        "meetings": 0,
+        "sessions": 44,
+        "session_min": 3153,
+        "work_min": 180,
+        "receipts": 26,
+        "work": [
+          [
+            1,
+            1200,
+            30
+          ],
+          [
+            1,
+            2640,
+            45
+          ],
+          [
+            1,
+            4080,
+            30
+          ],
+          [
+            3,
+            1200,
+            30
+          ],
+          [
+            3,
+            2640,
+            45
+          ]
+        ],
+        "digest": "4225fbab5841bc49"
+      }
+    },
+    "changed": {
+      "clock_us": 4748198,
+      "owner_us": 4137037,
+      "calls": 127,
+      "peak_kib": 21564
+    },
+    "changed_repeat": {
+      "clock_us": 5340662,
+      "owner_us": 3513986,
+      "calls": 127,
+      "peak_kib": 21532
+    },
+    "shadow": {
+      "optional": 15,
+      "optional_min": 1525,
+      "events": 114,
+      "orders": 0,
+      "actions": 56,
+      "meetings": 0,
+      "sessions": 42,
+      "session_min": 2707,
+      "clock_us": 5451504,
+      "peak_kib": 21500
+    },
+    "normalized_sha256": "2a22859c65e6fc80e8f78cff63d1bacf64a347aec07420d6838a1ef73b9afbe9",
+    "off_shadow_equal": true
+  },
+  {
+    "seed": 133015,
+    "base": {
+      "optional": 14,
+      "optional_min": 1335,
+      "events": 117,
+      "orders": 0,
+      "actions": 53,
+      "meetings": 1,
+      "sessions": 43,
+      "session_min": 2627,
+      "wall_us": 777146,
+      "rss_kib": 24920
+    },
+    "off": {
+      "optional": 14,
+      "optional_min": 1335,
+      "events": 117,
+      "orders": 0,
+      "actions": 53,
+      "meetings": 1,
+      "sessions": 43,
+      "session_min": 2627,
+      "wall_us": 640144,
+      "rss_kib": 25688
+    },
+    "off_repeat": {
+      "optional": 14,
+      "optional_min": 1335,
+      "events": 117,
+      "orders": 0,
+      "actions": 53,
+      "meetings": 1,
+      "sessions": 43,
+      "session_min": 2627,
+      "wall_us": 961532,
+      "rss_kib": 25844
+    },
+    "case": {
+      "ready": [
+        [
+          13,
+          13
+        ],
+        [
+          21,
+          6
+        ],
+        [
+          29,
+          10
+        ],
+        [
+          29,
+          14
+        ],
+        [
+          31,
+          1
+        ],
+        [
+          31,
+          3
+        ],
+        [
+          36,
+          11
+        ],
+        [
+          37,
+          4
+        ],
+        [
+          38,
+          9
+        ],
+        [
+          40,
+          15
+        ],
+        [
+          45,
+          12
+        ],
+        [
+          51,
+          16
+        ],
+        [
+          52,
+          8
+        ]
+      ],
+      "busy_days": [],
+      "rejections": [
+        [
+          10,
+          "offer",
+          "skill"
+        ],
+        [
+          10,
+          "submit",
+          "busy"
+        ],
+        [
+          14,
+          "submit",
+          "busy"
+        ],
+        [
+          10,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          14,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          13,
+          "accept",
+          "requirements"
+        ],
+        [
+          13,
+          "accept",
+          "requirements"
+        ]
+      ],
+      "trace": [
+        {
+          "seq": 32,
+          "at": 1200,
+          "actor": 13,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1060,
+                "split": "equal",
+                "min_skill": 30
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 6
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 33,
+          "at": 1200,
+          "actor": 13,
+          "action": {
+            "op": "cancel",
+            "order": 32
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 34,
+          "at": 1200,
+          "actor": 13,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1060,
+                "split": "double_first",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 6
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 35,
+          "at": 1200,
+          "actor": 10,
+          "action": {
+            "op": "offer",
+            "order": 34,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 36,
+          "at": 1200,
+          "actor": 14,
+          "action": {
+            "op": "offer",
+            "order": 34,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 37,
+          "at": 1200,
+          "actor": 13,
+          "action": {
+            "op": "select",
+            "order": 34,
+            "worker": 10
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 38,
+          "at": 1200,
+          "actor": 14,
+          "action": {
+            "op": "list",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1060,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 6
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 39,
+          "at": 1200,
+          "actor": 13,
+          "action": {
+            "op": "hire",
+            "package": 38
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 40,
+          "at": 1200,
+          "actor": 14,
+          "action": {
+            "op": "unlist",
+            "package": 38
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 41,
+          "at": 1200,
+          "actor": 10,
+          "action": {
+            "op": "outline",
+            "order": 34,
+            "weights": [
+              2,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 42,
+          "at": 1200,
+          "actor": 14,
+          "action": {
+            "op": "outline",
+            "order": 39,
+            "weights": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 43,
+          "at": 1230,
+          "actor": 13,
+          "action": {
+            "op": "approve",
+            "order": 34,
+            "advance": true
+          },
+          "transfer": {
+            "buyer": 13,
+            "fee_minor": 0,
+            "gross_minor": 3086,
+            "service": 6,
+            "worker": 10
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2333413,
+            11887662,
+            30206326
+          ],
+          "after": [
+            2330327,
+            11890748,
+            30206326
+          ]
+        },
+        {
+          "seq": 44,
+          "at": 1230,
+          "actor": 13,
+          "action": {
+            "op": "approve",
+            "order": 39,
+            "advance": false
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2330327,
+            6450621,
+            30206326
+          ],
+          "after": [
+            2330327,
+            6450621,
+            30206326
+          ]
+        },
+        {
+          "seq": 67,
+          "at": 2640,
+          "actor": 10,
+          "action": {
+            "op": "submit",
+            "order": 34,
+            "for_order": 34,
+            "weekly_uah": [
+              265,
+              265,
+              265,
+              265
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 68,
+          "at": 2640,
+          "actor": 14,
+          "action": {
+            "op": "submit",
+            "order": 39,
+            "for_order": 39,
+            "weekly_uah": [
+              424,
+              212,
+              212,
+              212
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 70,
+          "at": 2685,
+          "actor": 13,
+          "action": {
+            "op": "revise",
+            "order": 34
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 71,
+          "at": 2685,
+          "actor": 14,
+          "action": {
+            "op": "dispute",
+            "order": 39
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 72,
+          "at": 2685,
+          "actor": 13,
+          "action": {
+            "op": "resolve",
+            "order": 39
+          },
+          "transfer": {
+            "buyer": 13,
+            "fee_minor": 172,
+            "gross_minor": 6172,
+            "service": 6,
+            "worker": 14
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2182461,
+            6450621,
+            30206326
+          ],
+          "after": [
+            2176289,
+            6456621,
+            30206498
+          ]
+        },
+        {
+          "seq": 73,
+          "at": 2685,
+          "actor": 13,
+          "action": {
+            "op": "review",
+            "order": 39,
+            "stars": 1
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 87,
+          "at": 4080,
+          "actor": 10,
+          "action": {
+            "op": "submit",
+            "order": 34,
+            "for_order": 34,
+            "weekly_uah": [
+              424,
+              212,
+              212,
+              212
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": false
+        },
+        {
+          "seq": 88,
+          "at": 4110,
+          "actor": 13,
+          "action": {
+            "op": "accept",
+            "order": 34
+          },
+          "transfer": {
+            "buyer": 13,
+            "fee_minor": 345,
+            "gross_minor": 9259,
+            "service": 6,
+            "worker": 10
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2176289,
+            11711023,
+            30206498
+          ],
+          "after": [
+            2167030,
+            11719937,
+            30206843
+          ]
+        },
+        {
+          "seq": 89,
+          "at": 4110,
+          "actor": 13,
+          "action": {
+            "op": "review",
+            "order": 34,
+            "stars": 5
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 134,
+          "at": 8400,
+          "actor": 13,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1060,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 6
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 135,
+          "at": 8400,
+          "actor": 10,
+          "action": {
+            "op": "offer",
+            "order": 134,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 136,
+          "at": 8400,
+          "actor": 14,
+          "action": {
+            "op": "offer",
+            "order": 134,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 137,
+          "at": 8400,
+          "actor": 13,
+          "action": {
+            "op": "cancel",
+            "order": 134
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        }
+      ],
+      "first_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 290,
+          "skill": 29,
+          "worker": 10
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 290,
+          "skill": 29,
+          "worker": 14
+        }
+      ],
+      "return_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 350,
+          "skill": 29,
+          "worker": 10
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 230,
+          "skill": 29,
+          "worker": 14
+        }
+      ],
+      "status": "returned",
+      "ids": [
+        13,
+        10,
+        14,
+        6
+      ],
+      "observed": {
+        "optional": 13,
+        "optional_min": 930,
+        "events": 142,
+        "orders": 26,
+        "actions": 53,
+        "meetings": 1,
+        "sessions": 45,
+        "session_min": 2284,
+        "work_min": 180,
+        "receipts": 26,
+        "work": [
+          [
+            10,
+            1200,
+            30
+          ],
+          [
+            10,
+            2640,
+            45
+          ],
+          [
+            10,
+            4080,
+            30
+          ],
+          [
+            14,
+            1200,
+            30
+          ],
+          [
+            14,
+            2640,
+            45
+          ]
+        ],
+        "digest": "b39ecc3726efee7a"
+      }
+    },
+    "changed": {
+      "clock_us": 4849479,
+      "owner_us": 2711071,
+      "calls": 131,
+      "peak_kib": 21580
+    },
+    "changed_repeat": {
+      "clock_us": 4521862,
+      "owner_us": 4008932,
+      "calls": 131,
+      "peak_kib": 21596
+    },
+    "shadow": {
+      "optional": 14,
+      "optional_min": 1335,
+      "events": 117,
+      "orders": 0,
+      "actions": 53,
+      "meetings": 1,
+      "sessions": 43,
+      "session_min": 2627,
+      "clock_us": 6572408,
+      "peak_kib": 21504
+    },
+    "normalized_sha256": "5be0f728fdfc59b1818cdc13362588a08f3e4e010a020a3472dd48c35b804790",
+    "off_shadow_equal": true
+  },
+  {
+    "seed": 133016,
+    "base": {
+      "optional": 18,
+      "optional_min": 1630,
+      "events": 119,
+      "orders": 0,
+      "actions": 56,
+      "meetings": 3,
+      "sessions": 45,
+      "session_min": 2715,
+      "wall_us": 496194,
+      "rss_kib": 25868
+    },
+    "off": {
+      "optional": 18,
+      "optional_min": 1630,
+      "events": 119,
+      "orders": 0,
+      "actions": 56,
+      "meetings": 3,
+      "sessions": 45,
+      "session_min": 2715,
+      "wall_us": 571008,
+      "rss_kib": 25856
+    },
+    "off_repeat": {
+      "optional": 18,
+      "optional_min": 1630,
+      "events": 119,
+      "orders": 0,
+      "actions": 56,
+      "meetings": 3,
+      "sessions": 45,
+      "session_min": 2715,
+      "wall_us": 727150,
+      "rss_kib": 25844
+    },
+    "case": {
+      "ready": [
+        [
+          19,
+          6
+        ],
+        [
+          21,
+          11
+        ],
+        [
+          23,
+          9
+        ],
+        [
+          26,
+          10
+        ],
+        [
+          30,
+          15
+        ],
+        [
+          33,
+          12
+        ],
+        [
+          36,
+          8
+        ],
+        [
+          36,
+          16
+        ],
+        [
+          41,
+          3
+        ],
+        [
+          44,
+          1
+        ],
+        [
+          45,
+          4
+        ],
+        [
+          46,
+          13
+        ],
+        [
+          52,
+          14
+        ]
+      ],
+      "busy_days": [],
+      "rejections": [
+        [
+          8,
+          "offer",
+          "skill"
+        ],
+        [
+          8,
+          "submit",
+          "busy"
+        ],
+        [
+          16,
+          "submit",
+          "busy"
+        ],
+        [
+          8,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          16,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          6,
+          "accept",
+          "requirements"
+        ],
+        [
+          6,
+          "accept",
+          "requirements"
+        ]
+      ],
+      "trace": [
+        {
+          "seq": 32,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1080,
+                "split": "equal",
+                "min_skill": 37
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 11
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 33,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "cancel",
+            "order": 32
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 34,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1080,
+                "split": "double_first",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 11
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 35,
+          "at": 1200,
+          "actor": 8,
+          "action": {
+            "op": "offer",
+            "order": 34,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 36,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "offer",
+            "order": 34,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 37,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "select",
+            "order": 34,
+            "worker": 8
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 38,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "list",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1080,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 11
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 39,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "hire",
+            "package": 38
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 40,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "unlist",
+            "package": 38
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 41,
+          "at": 1200,
+          "actor": 8,
+          "action": {
+            "op": "outline",
+            "order": 34,
+            "weights": [
+              2,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 42,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "outline",
+            "order": 39,
+            "weights": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 43,
+          "at": 1230,
+          "actor": 6,
+          "action": {
+            "op": "approve",
+            "order": 34,
+            "advance": false
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2234403,
+            3547042,
+            269378
+          ],
+          "after": [
+            2234403,
+            3547042,
+            269378
+          ]
+        },
+        {
+          "seq": 44,
+          "at": 1230,
+          "actor": 6,
+          "action": {
+            "op": "approve",
+            "order": 39,
+            "advance": true
+          },
+          "transfer": {
+            "buyer": 6,
+            "fee_minor": 0,
+            "gross_minor": 3086,
+            "service": 11,
+            "worker": 16
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2234403,
+            569017,
+            269378
+          ],
+          "after": [
+            2231317,
+            572103,
+            269378
+          ]
+        },
+        {
+          "seq": 66,
+          "at": 2640,
+          "actor": 8,
+          "action": {
+            "op": "submit",
+            "order": 34,
+            "for_order": 34,
+            "weekly_uah": [
+              270,
+              270,
+              270,
+              270
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 67,
+          "at": 2640,
+          "actor": 16,
+          "action": {
+            "op": "submit",
+            "order": 39,
+            "for_order": 39,
+            "weekly_uah": [
+              432,
+              216,
+              216,
+              216
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 68,
+          "at": 2685,
+          "actor": 6,
+          "action": {
+            "op": "revise",
+            "order": 34
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 69,
+          "at": 2685,
+          "actor": 16,
+          "action": {
+            "op": "dispute",
+            "order": 39
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 70,
+          "at": 2685,
+          "actor": 6,
+          "action": {
+            "op": "resolve",
+            "order": 39
+          },
+          "transfer": {
+            "buyer": 6,
+            "fee_minor": 172,
+            "gross_minor": 3086,
+            "service": 11,
+            "worker": 16
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            2231317,
+            572103,
+            269378
+          ],
+          "after": [
+            2228231,
+            575017,
+            269550
+          ]
+        },
+        {
+          "seq": 71,
+          "at": 2685,
+          "actor": 6,
+          "action": {
+            "op": "review",
+            "order": 39,
+            "stars": 1
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 88,
+          "at": 4080,
+          "actor": 8,
+          "action": {
+            "op": "submit",
+            "order": 34,
+            "for_order": 34,
+            "weekly_uah": [
+              432,
+              216,
+              216,
+              216
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": false
+        },
+        {
+          "seq": 89,
+          "at": 4110,
+          "actor": 6,
+          "action": {
+            "op": "accept",
+            "order": 34
+          },
+          "transfer": {
+            "buyer": 6,
+            "fee_minor": 345,
+            "gross_minor": 12345,
+            "service": 11,
+            "worker": 8
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            1944835,
+            3547042,
+            48107
+          ],
+          "after": [
+            1932490,
+            3559042,
+            48452
+          ]
+        },
+        {
+          "seq": 90,
+          "at": 4110,
+          "actor": 6,
+          "action": {
+            "op": "review",
+            "order": 34,
+            "stars": 5
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 131,
+          "at": 8400,
+          "actor": 6,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1080,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 11
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 132,
+          "at": 8400,
+          "actor": 8,
+          "action": {
+            "op": "offer",
+            "order": 131,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 133,
+          "at": 8400,
+          "actor": 16,
+          "action": {
+            "op": "offer",
+            "order": 131,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 134,
+          "at": 8400,
+          "actor": 6,
+          "action": {
+            "op": "cancel",
+            "order": 131
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        }
+      ],
+      "first_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 360,
+          "skill": 36,
+          "worker": 8
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 360,
+          "skill": 36,
+          "worker": 16
+        }
+      ],
+      "return_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 420,
+          "skill": 36,
+          "worker": 8
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 300,
+          "skill": 36,
+          "worker": 16
+        }
+      ],
+      "status": "returned",
+      "ids": [
+        6,
+        8,
+        16,
+        11
+      ],
+      "observed": {
+        "optional": 17,
+        "optional_min": 1450,
+        "events": 139,
+        "orders": 26,
+        "actions": 53,
+        "meetings": 2,
+        "sessions": 42,
+        "session_min": 2425,
+        "work_min": 180,
+        "receipts": 26,
+        "work": [
+          [
+            8,
+            1200,
+            30
+          ],
+          [
+            8,
+            2640,
+            45
+          ],
+          [
+            8,
+            4080,
+            30
+          ],
+          [
+            16,
+            1200,
+            30
+          ],
+          [
+            16,
+            2640,
+            45
+          ]
+        ],
+        "digest": "2b01b175e08fcdd3"
+      }
+    },
+    "changed": {
+      "clock_us": 4756442,
+      "owner_us": 3183612,
+      "calls": 129,
+      "peak_kib": 21564
+    },
+    "changed_repeat": {
+      "clock_us": 4206233,
+      "owner_us": 2420547,
+      "calls": 129,
+      "peak_kib": 21536
+    },
+    "shadow": {
+      "optional": 18,
+      "optional_min": 1630,
+      "events": 119,
+      "orders": 0,
+      "actions": 56,
+      "meetings": 3,
+      "sessions": 45,
+      "session_min": 2715,
+      "clock_us": 4723696,
+      "peak_kib": 21540
+    },
+    "normalized_sha256": "01e07242c48bcf807a4b8ce67cbf0983c0d14a2675bb867545584ecbc823be3c",
+    "off_shadow_equal": true
+  },
+  {
+    "seed": 133017,
+    "base": {
+      "optional": 15,
+      "optional_min": 1240,
+      "events": 114,
+      "orders": 0,
+      "actions": 51,
+      "meetings": 2,
+      "sessions": 45,
+      "session_min": 2503,
+      "wall_us": 501556,
+      "rss_kib": 25332
+    },
+    "off": {
+      "optional": 15,
+      "optional_min": 1240,
+      "events": 114,
+      "orders": 0,
+      "actions": 51,
+      "meetings": 2,
+      "sessions": 45,
+      "session_min": 2503,
+      "wall_us": 616577,
+      "rss_kib": 25700
+    },
+    "off_repeat": {
+      "optional": 15,
+      "optional_min": 1240,
+      "events": 114,
+      "orders": 0,
+      "actions": 51,
+      "meetings": 2,
+      "sessions": 45,
+      "session_min": 2503,
+      "wall_us": 769937,
+      "rss_kib": 25832
+    },
+    "case": {
+      "ready": [
+        [
+          13,
+          16
+        ],
+        [
+          25,
+          8
+        ],
+        [
+          26,
+          6
+        ],
+        [
+          27,
+          15
+        ],
+        [
+          28,
+          3
+        ],
+        [
+          28,
+          4
+        ],
+        [
+          28,
+          14
+        ],
+        [
+          31,
+          11
+        ],
+        [
+          36,
+          12
+        ],
+        [
+          38,
+          1
+        ],
+        [
+          42,
+          13
+        ],
+        [
+          46,
+          9
+        ],
+        [
+          49,
+          10
+        ]
+      ],
+      "busy_days": [],
+      "rejections": [
+        [
+          3,
+          "offer",
+          "skill"
+        ],
+        [
+          3,
+          "submit",
+          "busy"
+        ],
+        [
+          4,
+          "submit",
+          "busy"
+        ],
+        [
+          3,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          4,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          16,
+          "accept",
+          "requirements"
+        ],
+        [
+          16,
+          "accept",
+          "requirements"
+        ]
+      ],
+      "trace": [
+        {
+          "seq": 33,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1100,
+                "split": "equal",
+                "min_skill": 29
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 8
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 34,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "cancel",
+            "order": 33
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 35,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1100,
+                "split": "double_first",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 8
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 36,
+          "at": 1200,
+          "actor": 3,
+          "action": {
+            "op": "offer",
+            "order": 35,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 37,
+          "at": 1200,
+          "actor": 4,
+          "action": {
+            "op": "offer",
+            "order": 35,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 38,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "select",
+            "order": 35,
+            "worker": 3
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 39,
+          "at": 1200,
+          "actor": 4,
+          "action": {
+            "op": "list",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1100,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 8
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 40,
+          "at": 1200,
+          "actor": 16,
+          "action": {
+            "op": "hire",
+            "package": 39
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 41,
+          "at": 1200,
+          "actor": 4,
+          "action": {
+            "op": "unlist",
+            "package": 39
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 42,
+          "at": 1200,
+          "actor": 3,
+          "action": {
+            "op": "outline",
+            "order": 35,
+            "weights": [
+              2,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 43,
+          "at": 1200,
+          "actor": 4,
+          "action": {
+            "op": "outline",
+            "order": 40,
+            "weights": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 44,
+          "at": 1230,
+          "actor": 16,
+          "action": {
+            "op": "approve",
+            "order": 35,
+            "advance": true
+          },
+          "transfer": {
+            "buyer": 16,
+            "fee_minor": 0,
+            "gross_minor": 3086,
+            "service": 8,
+            "worker": 3
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            1217728,
+            2897349,
+            451718
+          ],
+          "after": [
+            1214642,
+            2900435,
+            451718
+          ]
+        },
+        {
+          "seq": 45,
+          "at": 1230,
+          "actor": 16,
+          "action": {
+            "op": "approve",
+            "order": 40,
+            "advance": false
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": true,
+          "before": [
+            1214642,
+            17453694,
+            451718
+          ],
+          "after": [
+            1214642,
+            17453694,
+            451718
+          ]
+        },
+        {
+          "seq": 63,
+          "at": 2640,
+          "actor": 3,
+          "action": {
+            "op": "submit",
+            "order": 35,
+            "for_order": 35,
+            "weekly_uah": [
+              275,
+              275,
+              275,
+              275
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 64,
+          "at": 2640,
+          "actor": 4,
+          "action": {
+            "op": "submit",
+            "order": 40,
+            "for_order": 40,
+            "weekly_uah": [
+              440,
+              220,
+              220,
+              220
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 65,
+          "at": 2685,
+          "actor": 16,
+          "action": {
+            "op": "revise",
+            "order": 35
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 66,
+          "at": 2685,
+          "actor": 4,
+          "action": {
+            "op": "dispute",
+            "order": 40
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 67,
+          "at": 2685,
+          "actor": 16,
+          "action": {
+            "op": "resolve",
+            "order": 40
+          },
+          "transfer": {
+            "buyer": 16,
+            "fee_minor": 172,
+            "gross_minor": 6172,
+            "service": 8,
+            "worker": 4
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            1214642,
+            17453694,
+            451718
+          ],
+          "after": [
+            1208470,
+            17459694,
+            451890
+          ]
+        },
+        {
+          "seq": 68,
+          "at": 2685,
+          "actor": 16,
+          "action": {
+            "op": "review",
+            "order": 40,
+            "stars": 1
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 82,
+          "at": 4080,
+          "actor": 3,
+          "action": {
+            "op": "submit",
+            "order": 35,
+            "for_order": 35,
+            "weekly_uah": [
+              440,
+              220,
+              220,
+              220
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": false
+        },
+        {
+          "seq": 83,
+          "at": 4110,
+          "actor": 16,
+          "action": {
+            "op": "accept",
+            "order": 35
+          },
+          "transfer": {
+            "buyer": 16,
+            "fee_minor": 345,
+            "gross_minor": 9259,
+            "service": 8,
+            "worker": 3
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            1208470,
+            2900435,
+            451890
+          ],
+          "after": [
+            1199211,
+            2909349,
+            452235
+          ]
+        },
+        {
+          "seq": 84,
+          "at": 4110,
+          "actor": 16,
+          "action": {
+            "op": "review",
+            "order": 35,
+            "stars": 5
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 131,
+          "at": 6960,
+          "actor": 16,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1100,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 8
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 132,
+          "at": 6960,
+          "actor": 3,
+          "action": {
+            "op": "offer",
+            "order": 131,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 133,
+          "at": 6960,
+          "actor": 4,
+          "action": {
+            "op": "offer",
+            "order": 131,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 134,
+          "at": 6960,
+          "actor": 16,
+          "action": {
+            "op": "cancel",
+            "order": 131
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        }
+      ],
+      "first_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 280,
+          "skill": 28,
+          "worker": 3
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 280,
+          "skill": 28,
+          "worker": 4
+        }
+      ],
+      "return_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 340,
+          "skill": 28,
+          "worker": 3
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 220,
+          "skill": 28,
+          "worker": 4
+        }
+      ],
+      "status": "returned",
+      "ids": [
+        16,
+        3,
+        4,
+        8
+      ],
+      "observed": {
+        "optional": 14,
+        "optional_min": 1145,
+        "events": 141,
+        "orders": 26,
+        "actions": 50,
+        "meetings": 2,
+        "sessions": 45,
+        "session_min": 2498,
+        "work_min": 180,
+        "receipts": 26,
+        "work": [
+          [
+            3,
+            1200,
+            30
+          ],
+          [
+            3,
+            2640,
+            45
+          ],
+          [
+            3,
+            4080,
+            30
+          ],
+          [
+            4,
+            1200,
+            30
+          ],
+          [
+            4,
+            2640,
+            45
+          ]
+        ],
+        "digest": "9580b332844fb156"
+      }
+    },
+    "changed": {
+      "clock_us": 4252218,
+      "owner_us": 2527674,
+      "calls": 129,
+      "peak_kib": 21560
+    },
+    "changed_repeat": {
+      "clock_us": 7340353,
+      "owner_us": 4128411,
+      "calls": 129,
+      "peak_kib": 21544
+    },
+    "shadow": {
+      "optional": 15,
+      "optional_min": 1240,
+      "events": 114,
+      "orders": 0,
+      "actions": 51,
+      "meetings": 2,
+      "sessions": 45,
+      "session_min": 2503,
+      "clock_us": 9926580,
+      "peak_kib": 21512
+    },
+    "normalized_sha256": "b64798d16f8118551781419cb3daa1dedae5e85624985b49560541227ae08acc",
+    "off_shadow_equal": true
+  },
+  {
+    "seed": 133018,
+    "base": {
+      "optional": 18,
+      "optional_min": 1795,
+      "events": 108,
+      "orders": 0,
+      "actions": 51,
+      "meetings": 1,
+      "sessions": 43,
+      "session_min": 2729,
+      "wall_us": 1066280,
+      "rss_kib": 25852
+    },
+    "off": {
+      "optional": 18,
+      "optional_min": 1795,
+      "events": 108,
+      "orders": 0,
+      "actions": 51,
+      "meetings": 1,
+      "sessions": 43,
+      "session_min": 2729,
+      "wall_us": 1250967,
+      "rss_kib": 25836
+    },
+    "off_repeat": {
+      "optional": 18,
+      "optional_min": 1795,
+      "events": 108,
+      "orders": 0,
+      "actions": 51,
+      "meetings": 1,
+      "sessions": 43,
+      "session_min": 2729,
+      "wall_us": 1706443,
+      "rss_kib": 25720
+    },
+    "case": {
+      "ready": [
+        [
+          12,
+          9
+        ],
+        [
+          21,
+          11
+        ],
+        [
+          24,
+          1
+        ],
+        [
+          24,
+          6
+        ],
+        [
+          25,
+          14
+        ],
+        [
+          30,
+          3
+        ],
+        [
+          31,
+          15
+        ],
+        [
+          32,
+          4
+        ],
+        [
+          34,
+          12
+        ],
+        [
+          38,
+          16
+        ],
+        [
+          42,
+          8
+        ],
+        [
+          47,
+          10
+        ],
+        [
+          56,
+          13
+        ]
+      ],
+      "busy_days": [],
+      "rejections": [
+        [
+          1,
+          "offer",
+          "skill"
+        ],
+        [
+          1,
+          "submit",
+          "busy"
+        ],
+        [
+          6,
+          "submit",
+          "busy"
+        ],
+        [
+          1,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          6,
+          "submit",
+          "wrong_document"
+        ],
+        [
+          9,
+          "accept",
+          "requirements"
+        ],
+        [
+          9,
+          "accept",
+          "requirements"
+        ]
+      ],
+      "trace": [
+        {
+          "seq": 32,
+          "at": 1200,
+          "actor": 9,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1120,
+                "split": "equal",
+                "min_skill": 25
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 11
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 33,
+          "at": 1200,
+          "actor": 9,
+          "action": {
+            "op": "cancel",
+            "order": 32
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 34,
+          "at": 1200,
+          "actor": 9,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1120,
+                "split": "double_first",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 11
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 35,
+          "at": 1200,
+          "actor": 1,
+          "action": {
+            "op": "offer",
+            "order": 34,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 36,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "offer",
+            "order": 34,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 37,
+          "at": 1200,
+          "actor": 9,
+          "action": {
+            "op": "select",
+            "order": 34,
+            "worker": 1
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 38,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "list",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1120,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 11
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 39,
+          "at": 1200,
+          "actor": 9,
+          "action": {
+            "op": "hire",
+            "package": 38
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 40,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "unlist",
+            "package": 38
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 41,
+          "at": 1200,
+          "actor": 1,
+          "action": {
+            "op": "outline",
+            "order": 34,
+            "weights": [
+              2,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 42,
+          "at": 1200,
+          "actor": 6,
+          "action": {
+            "op": "outline",
+            "order": 39,
+            "weights": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": true
+        },
+        {
+          "seq": 43,
+          "at": 1230,
+          "actor": 9,
+          "action": {
+            "op": "approve",
+            "order": 34,
+            "advance": false
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": true,
+          "before": [
+            1415561,
+            7577946,
+            24229091
+          ],
+          "after": [
+            1415561,
+            7577946,
+            24229091
+          ]
+        },
+        {
+          "seq": 44,
+          "at": 1230,
+          "actor": 9,
+          "action": {
+            "op": "approve",
+            "order": 39,
+            "advance": true
+          },
+          "transfer": {
+            "buyer": 9,
+            "fee_minor": 0,
+            "gross_minor": 3086,
+            "service": 11,
+            "worker": 6
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            1415561,
+            212477,
+            24229091
+          ],
+          "after": [
+            1412475,
+            215563,
+            24229091
+          ]
+        },
+        {
+          "seq": 64,
+          "at": 2640,
+          "actor": 1,
+          "action": {
+            "op": "submit",
+            "order": 34,
+            "for_order": 34,
+            "weekly_uah": [
+              280,
+              280,
+              280,
+              280
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 65,
+          "at": 2640,
+          "actor": 6,
+          "action": {
+            "op": "submit",
+            "order": 39,
+            "for_order": 39,
+            "weekly_uah": [
+              448,
+              224,
+              224,
+              224
+            ]
+          },
+          "transfer": null,
+          "cost": 45,
+          "retry": false
+        },
+        {
+          "seq": 66,
+          "at": 2685,
+          "actor": 9,
+          "action": {
+            "op": "revise",
+            "order": 34
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 67,
+          "at": 2685,
+          "actor": 6,
+          "action": {
+            "op": "dispute",
+            "order": 39
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 68,
+          "at": 2685,
+          "actor": 9,
+          "action": {
+            "op": "resolve",
+            "order": 39
+          },
+          "transfer": {
+            "buyer": 9,
+            "fee_minor": 172,
+            "gross_minor": 3086,
+            "service": 11,
+            "worker": 6
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            1300211,
+            215563,
+            24229091
+          ],
+          "after": [
+            1297125,
+            218477,
+            24229263
+          ]
+        },
+        {
+          "seq": 69,
+          "at": 2685,
+          "actor": 9,
+          "action": {
+            "op": "review",
+            "order": 39,
+            "stars": 1
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 84,
+          "at": 4080,
+          "actor": 1,
+          "action": {
+            "op": "submit",
+            "order": 34,
+            "for_order": 34,
+            "weekly_uah": [
+              448,
+              224,
+              224,
+              224
+            ]
+          },
+          "transfer": null,
+          "cost": 30,
+          "retry": false
+        },
+        {
+          "seq": 85,
+          "at": 4110,
+          "actor": 9,
+          "action": {
+            "op": "accept",
+            "order": 34
+          },
+          "transfer": {
+            "buyer": 9,
+            "fee_minor": 345,
+            "gross_minor": 12345,
+            "service": 11,
+            "worker": 1
+          },
+          "cost": 0,
+          "retry": true,
+          "before": [
+            1297125,
+            7577946,
+            24229263
+          ],
+          "after": [
+            1284780,
+            7589946,
+            24229608
+          ]
+        },
+        {
+          "seq": 86,
+          "at": 4110,
+          "actor": 9,
+          "action": {
+            "op": "review",
+            "order": 34,
+            "stars": 5
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 131,
+          "at": 9840,
+          "actor": 9,
+          "action": {
+            "op": "open",
+            "terms": {
+              "brief": {
+                "reserve_uah": 1120,
+                "split": "equal",
+                "min_skill": 0
+              },
+              "price_minor": 12345,
+              "days": 10,
+              "service": 11
+            }
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 132,
+          "at": 9840,
+          "actor": 1,
+          "action": {
+            "op": "offer",
+            "order": 131,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 133,
+          "at": 9840,
+          "actor": 6,
+          "action": {
+            "op": "offer",
+            "order": 131,
+            "price_minor": 12345
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        },
+        {
+          "seq": 134,
+          "at": 9840,
+          "actor": 9,
+          "action": {
+            "op": "cancel",
+            "order": 131
+          },
+          "transfer": null,
+          "cost": 0,
+          "retry": false
+        }
+      ],
+      "first_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 240,
+          "skill": 24,
+          "worker": 1
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 0,
+          "score": 240,
+          "skill": 24,
+          "worker": 6
+        }
+      ],
+      "return_rank": [
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 300,
+          "skill": 24,
+          "worker": 1
+        },
+        {
+          "free_now": true,
+          "price_minor": 12345,
+          "reviews": 1,
+          "score": 180,
+          "skill": 24,
+          "worker": 6
+        }
+      ],
+      "status": "returned",
+      "ids": [
+        9,
+        1,
+        6,
+        11
+      ],
+      "observed": {
+        "optional": 17,
+        "optional_min": 1740,
+        "events": 134,
+        "orders": 26,
+        "actions": 52,
+        "meetings": 2,
+        "sessions": 45,
+        "session_min": 2875,
+        "work_min": 180,
+        "receipts": 26,
+        "work": [
+          [
+            1,
+            1200,
+            30
+          ],
+          [
+            1,
+            2640,
+            45
+          ],
+          [
+            1,
+            4080,
+            30
+          ],
+          [
+            6,
+            1200,
+            30
+          ],
+          [
+            6,
+            2640,
+            45
+          ]
+        ],
+        "digest": "19ca3e3f5d86cfb6"
+      }
+    },
+    "changed": {
+      "clock_us": 5883305,
+      "owner_us": 3619019,
+      "calls": 131,
+      "peak_kib": 21556
+    },
+    "changed_repeat": {
+      "clock_us": 3939586,
+      "owner_us": 2915278,
+      "calls": 131,
+      "peak_kib": 21592
+    },
+    "shadow": {
+      "optional": 18,
+      "optional_min": 1795,
+      "events": 108,
+      "orders": 0,
+      "actions": 51,
+      "meetings": 1,
+      "sessions": 43,
+      "session_min": 2729,
+      "clock_us": 3983255,
+      "peak_kib": 21556
+    },
+    "normalized_sha256": "cfc53ae61e4b27f295ce9c500bf2a5c56b625137bdd22ae0de5f2c2d52a4c869",
+    "off_shadow_equal": true
+  }
+]

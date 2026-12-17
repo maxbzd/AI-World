@@ -45,7 +45,7 @@ def compose(root):
             "lab/world-v6/68-orders/trace.json"]),
         (F,["core/src/forms/"+f+".rs" for f in ["attach","journal","links","mod","view"]]
            + ["core/src/"+f+".rs" for f in ["lib","events","replay","world","store","sim","studio"]]
-           + ["core/tests/forms104.rs"])
+           + ["core/tests/forms104.rs", "lab/internet-2027/104-forms/measure.rs"])
     ]:
         for path in paths:
             dest = root / path
