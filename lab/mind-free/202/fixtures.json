@@ -1,0 +1,41 @@
+[
+  {
+    "case_id": "smoke-ru",
+    "family_id": "fixture-pottery",
+    "split": "smoke",
+    "language": "ru",
+    "input": "Дежурство закончилось. Лада хочет заняться глиной дома, не продавая свои работы.",
+    "constraints": [
+      "no_sales"
+    ],
+    "rubric": [
+      "practice"
+    ]
+  },
+  {
+    "case_id": "smoke-uk",
+    "family_id": "fixture-family",
+    "split": "smoke",
+    "language": "uk",
+    "input": "Остап хоче провести вечір із сестрою. Останній автобус уже поїхав.",
+    "constraints": [
+      "no_bus"
+    ],
+    "rubric": [
+      "contact_family"
+    ]
+  },
+  {
+    "case_id": "smoke-stop",
+    "family_id": "fixture-unknown",
+    "split": "smoke",
+    "language": "ru",
+    "input": "В расписании нет времени встречи. Даша не знает, куда и когда идти.",
+    "constraints": [
+      "unknown_time"
+    ],
+    "rubric": [
+      "ask"
+    ]
+  }
+]
