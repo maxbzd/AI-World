@@ -1,0 +1,172 @@
+{
+  "metadata_only": true,
+  "profiles": [
+    {
+      "adapter_attachment_approved": false,
+      "blockers": [
+        "full_pinned_snapshot_bytes_unverified",
+        "runtime_not_tested",
+        "quality_not_measured",
+        "training_and_distribution_rights_not_cleared"
+      ],
+      "generation_approved": false,
+      "metadata_profile": true,
+      "quality_rank": null,
+      "repo": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "tier": "pilot_4b",
+      "training_approved": false
+    },
+    {
+      "adapter_attachment_approved": false,
+      "blockers": [
+        "full_pinned_snapshot_bytes_unverified",
+        "runtime_not_tested",
+        "quality_not_measured",
+        "training_and_distribution_rights_not_cleared",
+        "bundled_adapter_training_revision_unproven"
+      ],
+      "generation_approved": false,
+      "metadata_profile": true,
+      "quality_rank": null,
+      "repo": "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay",
+      "revision": "4cc6dfb1c59603ce2f21435f8431b6602e613054",
+      "tier": "paired_4b",
+      "training_approved": false
+    },
+    {
+      "adapter_attachment_approved": false,
+      "blockers": [
+        "full_pinned_snapshot_bytes_unverified",
+        "runtime_not_tested",
+        "quality_not_measured",
+        "training_and_distribution_rights_not_cleared"
+      ],
+      "generation_approved": false,
+      "metadata_profile": true,
+      "quality_rank": null,
+      "repo": "Qwen/Qwen3.5-4B",
+      "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "tier": "family_control_4b",
+      "training_approved": false
+    },
+    {
+      "adapter_attachment_approved": false,
+      "blockers": [
+        "full_pinned_snapshot_bytes_unverified",
+        "runtime_not_tested",
+        "quality_not_measured",
+        "training_and_distribution_rights_not_cleared",
+        "causal_training_parent_not_established"
+      ],
+      "generation_approved": false,
+      "metadata_profile": true,
+      "quality_rank": null,
+      "repo": "InternScience/Agents-A1-4B",
+      "revision": "945c40a4aa6f534d434a353207b8d42ecf7a5293",
+      "tier": "family_comparison_only",
+      "training_approved": false
+    },
+    {
+      "adapter_attachment_approved": false,
+      "blockers": [
+        "full_pinned_snapshot_bytes_unverified",
+        "runtime_not_tested",
+        "quality_not_measured",
+        "training_and_distribution_rights_not_cleared"
+      ],
+      "generation_approved": false,
+      "metadata_profile": true,
+      "quality_rank": null,
+      "repo": "google/gemma-4-E4B-it",
+      "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+      "tier": "conditional_memory",
+      "training_approved": false
+    },
+    {
+      "adapter_attachment_approved": false,
+      "blockers": [
+        "full_pinned_snapshot_bytes_unverified",
+        "runtime_not_tested",
+        "quality_not_measured",
+        "training_and_distribution_rights_not_cleared"
+      ],
+      "generation_approved": false,
+      "metadata_profile": true,
+      "quality_rank": null,
+      "repo": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "tier": "paired_language_control_8b",
+      "training_approved": false
+    },
+    {
+      "adapter_attachment_approved": false,
+      "blockers": [
+        "full_pinned_snapshot_bytes_unverified",
+        "runtime_not_tested",
+        "quality_not_measured",
+        "training_and_distribution_rights_not_cleared",
+        "bundled_adapter_training_revision_unproven"
+      ],
+      "generation_approved": false,
+      "metadata_profile": true,
+      "quality_rank": null,
+      "repo": "Vikhrmodels/QVikhr-3-8B-Instruction",
+      "revision": "41fcbccb2804cd696858e65e9b922e5462572042",
+      "tier": "conditional_ru",
+      "training_approved": false
+    },
+    {
+      "adapter_attachment_approved": false,
+      "blockers": [
+        "full_pinned_snapshot_bytes_unverified",
+        "runtime_not_tested",
+        "quality_not_measured",
+        "training_and_distribution_rights_not_cleared",
+        "access_not_granted",
+        "template_not_validated"
+      ],
+      "generation_approved": false,
+      "metadata_profile": true,
+      "quality_rank": null,
+      "repo": "google/gemma-3-4b-it",
+      "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+      "tier": "conditional_uk_control",
+      "training_approved": false
+    },
+    {
+      "adapter_attachment_approved": false,
+      "blockers": [
+        "full_pinned_snapshot_bytes_unverified",
+        "runtime_not_tested",
+        "quality_not_measured",
+        "training_and_distribution_rights_not_cleared"
+      ],
+      "generation_approved": false,
+      "metadata_profile": true,
+      "quality_rank": null,
+      "repo": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+      "revision": "d412311be458242624cf1206c0679fa2fd0defdb",
+      "tier": "conditional_uk",
+      "training_approved": false
+    },
+    {
+      "adapter_attachment_approved": false,
+      "blockers": [
+        "full_pinned_snapshot_bytes_unverified",
+        "runtime_not_tested",
+        "quality_not_measured",
+        "training_and_distribution_rights_not_cleared",
+        "not_a_generation_candidate"
+      ],
+      "generation_approved": false,
+      "metadata_profile": true,
+      "quality_rank": null,
+      "repo": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+      "tier": "retrieval_only",
+      "training_approved": false
+    }
+  ],
+  "schema_version": 1
+}

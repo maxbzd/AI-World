@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "producer": "AI World №208 (Astra 6.2 Ultra)",
+  "inputs": {
+    "brief_commit": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+    "pilot_commit": "3ea7ee13f0ee1651f95268ff6c7475030a2e990a",
+    "prior_training_commit": "30d1d95ea8cacd3e07ecbe86d30795d5837b4e5f",
+    "pinned_hub_revisions": {
+      "Qwen/Qwen3-4B-Instruct-2507": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay": "4cc6dfb1c59603ce2f21435f8431b6602e613054",
+      "Qwen/Qwen3.5-4B": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "InternScience/Agents-A1-4B": "945c40a4aa6f534d434a353207b8d42ecf7a5293",
+      "google/gemma-4-E4B-it": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+      "Qwen/Qwen3-8B": "b968826d9c46dd6066d109eabc6255188de91218",
+      "Vikhrmodels/QVikhr-3-8B-Instruction": "41fcbccb2804cd696858e65e9b922e5462572042",
+      "google/gemma-3-4b-it": "093f9f388b31de276ce2de164bdc2081324b9767",
+      "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0": "d412311be458242624cf1206c0679fa2fd0defdb",
+      "Qwen/Qwen3-Embedding-0.6B": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"
+    }
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 8229,
+      "sha256": "6380180e6341a1d894e6cc2ede600ae83ed69c2035269b1f065b27f2fd66c233"
+    },
+    {
+      "path": "collect.py",
+      "bytes": 5962,
+      "sha256": "a9b3570be08b45963cbbe5392e1d0c24cae7b3a9e6a917e535d229e83729c2fa"
+    },
+    {
+      "path": "eligibility.json",
+      "bytes": 5561,
+      "sha256": "fcc3679c25d0eeab7f859f43152f549ad79f21efab0f5e157c9a52a40b384037"
+    },
+    {
+      "path": "hub-witness.json",
+      "bytes": 14118,
+      "sha256": "8e5bcbda51316683e480e82fe6cf29c2443977dfba6a89cf413eff7deaed99ce"
+    },
+    {
+      "path": "pilot202.json",
+      "bytes": 3358,
+      "sha256": "29f576747642df1569fe4a1cfdbde9acf2369f9cc1b2af8b7a9f561574f6aa67"
+    },
+    {
+      "path": "plan.json",
+      "bytes": 6113,
+      "sha256": "585991f3a342b0236df77151c269d4eaee195964a7cd246ff0f7eafbe4fa0ccc"
+    },
+    {
+      "path": "registry.json",
+      "bytes": 77814,
+      "sha256": "9b111803ca9e0df1af35b6ddacf62daa5f343f68ebb6cbb093dacadcc8ec75ae"
+    },
+    {
+      "path": "reproduce.py",
+      "bytes": 1683,
+      "sha256": "7fc3323f8f874e0d7054032c95501d67ef08e59e4a796ba97207593098e5556b"
+    },
+    {
+      "path": "test_registry.py",
+      "bytes": 4876,
+      "sha256": "f37a7a499a6d84d166b195928ade9d2827234580403a66d0d77bd0b519fd5171"
+    },
+    {
+      "path": "validate.py",
+      "bytes": 8964,
+      "sha256": "4b7c7ff325c01fe2a4bd3e3f55bf41c22449bd0e29c7a6f3d906c96501e8f6a2"
+    }
+  ],
+  "stage": "isolated_metadata_verified",
+  "limits": {
+    "external_compute": 0,
+    "paid_budget": 0,
+    "max_bytes_per_text_file": 2097152,
+    "weight_payloads_fetched": 0
+  },
+  "environment": {
+    "os": "Linux",
+    "python": "3.12.16",
+    "stdlib_only": true
+  },
+  "command": "python3 -B reproduce.py",
+  "scope": "10 metadata profiles; selected small bytes; no model execution, weights, training or deployment",
+  "blockers": [
+    "weight bytes absent",
+    "runtime untested",
+    "manual gate on one comparator",
+    "uncertain genealogy and exact adapter training parents",
+    "rights not cleared for redistribution",
+    "no held-out quality or hardware proof"
+  ]
+}

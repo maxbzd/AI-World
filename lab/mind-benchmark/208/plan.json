@@ -1,0 +1,134 @@
+{
+  "base": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+  "scope": "No execution or weight downloads; no private or gated content access; only bounded public metadata and small public text files; no scores.",
+  "expected": [
+    "Every ID and SHA agrees with MODELS.md and pinned Hub revision; no omitted files.",
+    "Account for missing rights, incomplete parent revision and absent template before load.",
+    "Reject changed shard, template, adapter base and terms even if names or sizes match. Positive synthetic reference passes.",
+    "Zero generation and release admissions; full clean published-copy repeat."
+  ],
+  "models": [
+    {
+      "repo": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "role": "generation",
+      "tier": "pilot_4b",
+      "reasoning": "non_thinking_only",
+      "lineage_note": "No exact parent commit recorded by card.",
+      "library_requirements": "transformers>=4.51.0 (card); torch, safetensors",
+      "expected_license": "apache-2.0",
+      "comparison": null
+    },
+    {
+      "repo": "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay",
+      "revision": "4cc6dfb1c59603ce2f21435f8431b6602e613054",
+      "role": "generation",
+      "tier": "paired_4b",
+      "reasoning": "roleplay_template_no_verified_switch",
+      "lineage_note": "Compare with pinned Qwen3-4B-Instruct-2507. LoRA config names a machine-local directory, not a parent revision. Full merged checkpoint and ancillary adapter must not be stacked.",
+      "library_requirements": "transformers + torch; PEFT for separate adapter only",
+      "expected_license": "apache-2.0",
+      "comparison": [
+        "Qwen/Qwen3-4B-Instruct-2507",
+        "cdbee75f17c01a7cc42f958dc650907174af0554"
+      ]
+    },
+    {
+      "repo": "Qwen/Qwen3.5-4B",
+      "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "role": "generation",
+      "tier": "family_control_4b",
+      "reasoning": "thinking_default_switchable",
+      "lineage_note": "Card names Qwen3.5-4B-Base, not its training commit; text-only use of multimodal architecture must be tested.",
+      "library_requirements": "transformers native qwen3_5 + torch; multimodal processor only if used",
+      "expected_license": "apache-2.0",
+      "comparison": null
+    },
+    {
+      "repo": "InternScience/Agents-A1-4B",
+      "revision": "945c40a4aa6f534d434a353207b8d42ecf7a5293",
+      "role": "generation",
+      "tier": "family_comparison_only",
+      "reasoning": "reasoning_parser_documented_no_validated_switch",
+      "lineage_note": "Card compares with Qwen3.5-4B but declares no exact parent; same architecture is not evidence of lineage or effect of training.",
+      "library_requirements": "transformers native qwen3_5 + torch; card describes vLLM/SGLang",
+      "expected_license": "apache-2.0",
+      "comparison": [
+        "Qwen/Qwen3.5-4B",
+        "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+      ]
+    },
+    {
+      "repo": "google/gemma-4-E4B-it",
+      "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+      "role": "generation",
+      "tier": "conditional_memory",
+      "reasoning": "switchable_per_card",
+      "lineage_note": "Not a 4B resource match. Unique architecture; card names base model without commit.",
+      "library_requirements": "transformers native gemma4 + torch; memory to measure independently",
+      "expected_license": "apache-2.0",
+      "comparison": null
+    },
+    {
+      "repo": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "role": "generation",
+      "tier": "paired_language_control_8b",
+      "reasoning": "thinking_default_switchable",
+      "lineage_note": "Card names Qwen3-8B-Base. Compare paired RU checkpoint only at separately budgeted 8B tier.",
+      "library_requirements": "transformers>=4.51.0 (card); torch, safetensors",
+      "expected_license": "apache-2.0",
+      "comparison": null
+    },
+    {
+      "repo": "Vikhrmodels/QVikhr-3-8B-Instruction",
+      "revision": "41fcbccb2804cd696858e65e9b922e5462572042",
+      "role": "generation",
+      "tier": "conditional_ru",
+      "reasoning": "template_inspect_setting_before_run",
+      "lineage_note": "Card names Qwen3-8B; adapter config gives repo but null revision. Full checkpoint distinct from unbound adapter.",
+      "library_requirements": "transformers + torch; PEFT for separate adapter only",
+      "expected_license": "apache-2.0",
+      "comparison": [
+        "Qwen/Qwen3-8B",
+        "b968826d9c46dd6066d109eabc6255188de91218"
+      ]
+    },
+    {
+      "repo": "google/gemma-3-4b-it",
+      "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+      "role": "generation",
+      "tier": "conditional_uk_control",
+      "reasoning": "not_established",
+      "lineage_note": "Published card names gemma-3-4b-pt. Manual gate; no grant sought or inferred.",
+      "library_requirements": "transformers native gemma3 + torch",
+      "expected_license": "gemma",
+      "comparison": null
+    },
+    {
+      "repo": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+      "revision": "d412311be458242624cf1206c0679fa2fd0defdb",
+      "role": "generation",
+      "tier": "conditional_uk",
+      "reasoning": "no_verified_switch",
+      "lineage_note": "Card metadata lists IT; narrative names PT and IT and describes merging. Causal single-parent claim unsupported.",
+      "library_requirements": "transformers native gemma3 + torch; verify native template",
+      "expected_license": "gemma",
+      "comparison": [
+        "google/gemma-3-4b-it",
+        "093f9f388b31de276ce2de164bdc2081324b9767"
+      ]
+    },
+    {
+      "repo": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+      "role": "embedding",
+      "tier": "retrieval_only",
+      "reasoning": "not_applicable",
+      "lineage_note": "Not a decoder benchmark entry, despite CausalLM config. Evaluate retrieval separately.",
+      "library_requirements": "sentence-transformers>=2.7.0 or transformers>=4.51.0 (card); torch",
+      "expected_license": "apache-2.0",
+      "comparison": null
+    }
+  ]
+}
