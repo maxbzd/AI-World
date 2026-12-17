@@ -64,6 +64,7 @@ fn joined_clock_wallet_and_withdrawal() {
     let before = sim.world.residents[&2].cash_minor;
     let sr = market(&mut sim, Resident(2), store::Command::Subscribe);
     let after = sim.world.residents[&2].cash_minor;
+    assert_eq!(sr.amount_minor, 207);
     assert_eq!(before - after, 207);
     let save = |s: &mut Sim, id: &str, action: lib::Action| {
         let req = lib::Request {
@@ -171,7 +172,9 @@ fn joined_clock_wallet_and_withdrawal() {
             payment: sr.revision,
         },
     );
-    assert_eq!(refund.amount_minor, 207);
+    // #86 reports a signed reversal (trade.rs::Refund), not an unsigned charge.
+    assert_eq!(refund.amount_minor, -207);
+    assert_eq!(sr.amount_minor + refund.amount_minor, 0);
     assert_eq!(sim.world.residents[&2].cash_minor, before - 101);
     assert_eq!(g.view(2, c)["inbox"].as_array().unwrap().len(), 1);
     let pre = g.desk(2);
