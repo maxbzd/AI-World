@@ -60,12 +60,15 @@ def stats(path, after=0):
     events = rows(path)[after:]
     actions = [a for r in events if r[2] == "action_resolved"
                for a in json.loads(r[4])["actions"] if a["ok"]]
+    sessions = [e["record"]["entry"] for a in actions for _, e in a["effects"]
+                if e["type"] == "life" and e["record"]["change"] == "session"]
+    private = [entry for entry in sessions if entry["activity"] not in ("work", "experience")]
     def count(kind):
         return sum(a["primitive"]["kind"] == kind for a in actions)
     return {"events": len(events), "artists": sum(r[2] == "artists_v1" for r in events),
             "ok_actions": len(actions), "meet": count("meet"), "works": count("create_work"),
-            "personal_sessions": sum(effect["type"] == "life" and effect["record"]["change"] == "session"
-                                     for a in actions for _, effect in a["effects"]),
+            "life_sessions": len(sessions), "personal_sessions": len(private),
+            "personal_minutes": sum(entry["minutes"] for entry in private),
             "work_monthly": sum(r[2] == "work_monthly" for r in events),
             "sqlite_bytes": path.stat().st_size}
 
