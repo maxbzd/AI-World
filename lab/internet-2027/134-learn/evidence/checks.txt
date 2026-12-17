@@ -1,0 +1,53 @@
+Linux • x86_64 • Kyiv 2019 • MockMind • generated fictional residents only
+Verified checkout: d744453f9fa867c8f826e7eaf27eb1a4c33dd89f
+Clean git status, new worlds, private target, no prebuilt project artifacts. Cached crates.
+Rust 1.100.1, Cargo 1.100.1, rustfmt 1.11.0, Python 3.12.16.
+CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0
+cargo build --locked --offline -p aiworld-core --bin aiworld --bin aiworld-learn --example learn134
+cargo test --locked --offline -p aiworld-core --lib --test learn134 --test personal -- --test-threads=1
+cargo test --locked --offline -p aiworld-server --lib events_db::tests -- --test-threads=1
+git diff --check 5f3e190d7498f94ad6a0635a7e2181822f46b224 HEAD: passed
+rustfmt --edition 2024 --check core/src/learn/mod.rs core/src/bin/aiworld-learn.rs core/tests/learn134.rs lab/internet-2027/134-learn/{run,joint}.rs: passed
+Unchanged upstream warnings: dead code and unused imports. Not a warning-free build.
+
+Extract from real cargo logs. Test names are shown for targeted suites and ignored tests.
+
+aiworld-core::lib
+running 113 tests
+test business::tests::print_economics ... ignored
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test result: ok. 111 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 58.08s
+
+core/tests/learn134.rs
+running 14 tests
+test closure_and_teacher_are_not_purchases ... ok
+test completed_work_is_not_an_extra_simultaneous_action ... ok
+test heading_is_not_study_and_off_is_closed ... ok
+test injection_of_extra_credit_is_rejected_by_both_replays ... ok
+test late_quote_and_cancel_cannot_lose_progress_or_double_charge ... ok
+test malformed_program_and_answer_fail_closed ... ok
+test no_credit_for_mistake_or_skipping_and_no_immediate_retry ... ok
+test no_leak_of_an_unpublished_assignment_after_first_pass ... ok
+test one_kopeck_short_leaves_time_and_funds_for_a_free_alternative ... ok
+test receipt_cannot_be_relabelled_as_a_public_record ... ok
+test same_seed_copies_different_actors_and_rekeyed_commands ... ok
+test simultaneous_paid_commands_cannot_charge_twice ... ok
+test time_alone_can_stale_the_view_and_drafts_are_read_only ... ok
+test trigger_failure_leaves_neither_transfer_nor_grade ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.90s
+
+core/tests/personal.rs
+running 8 tests
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.26s
+
+aiworld-server::lib events_db::tests
+running 2 tests
+test events_db::tests::private_course_event_is_only_a_cursor_in_the_public_feed ... ok
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+Observed SHA-256 of local debug binaries (not release or cross-machine reproducibility claims):
+5ca2af45f0089169fe7cbd9af59a084a6bdda0ee3b5c6f7bd15752b9f7c9a53a  checked/aiworld
+236a66100a89d11c56f6bab4dc1c766a84d1774cf2525d8b19b9c9da8bccebf5  checked/aiworld-learn
+9863db4224a765178abfec18a85608b26bf21f17179e8f30ece3c3cb5a03990b  checked/examples/learn134
+afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238  base/aiworld
