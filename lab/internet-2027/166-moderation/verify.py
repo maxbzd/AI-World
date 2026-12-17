@@ -40,7 +40,7 @@ def invoke(*argv, enable=False, request=None, error=None):
 
 def metrics(db):
     h = hashlib.sha256()
-    mods = minutes = meets = actions = rows = 0
+    mods = minutes = meets = actions = rows = attended = leisure = cash = 0
     with closing(sqlite3.connect(f"{db.as_uri()}?mode=ro", uri=True)) as cx:
         assert cx.execute("pragma integrity_check").fetchall() == [("ok",)]
         for seq, t, kind, subject, raw in cx.execute(
@@ -60,15 +60,25 @@ def metrics(db):
             if kind == "action_resolved":
                 for a in v["actions"]:
                     actions += bool(a["ok"])
-                    meets += a["ok"] and a["primitive"]["kind"] == "meet"
+                    if not a["ok"]:
+                        continue
+                    cash += sum(d["amount"] for _, d in a["effects"] if d["type"] == "cash")
+                    kind_action = a["primitive"]["kind"]
+                    if kind_action == "leisure":
+                        leisure += a["minutes"]
+                    if kind_action == "meet":
+                        meets += 1
+                        who = a["primitive"]["who"]
+                        pairs = {(i, d["with"]) for i, d in a["effects"] if d["type"] == "relation"}
+                        attended += {(who, v["id"]), (v["id"], who)} <= pairs
             h.update(json.dumps([seq, t, kind, subject, raw]).encode() + b"\n")
         now = int(cx.execute("select value from meta where key='now'").fetchone()[0])
     return dict(rows=rows, now=now, moderation=mods, minutes=minutes, ok=actions,
-                meet_ok=meets, sha256=h.hexdigest())
+                meet_ok=meets, attended=attended, leisure=leisure, action_cash=cash, sha256=h.hexdigest())
 
 
 def owner(b, db):
-    invoke(b / "examples/moderation166", db, "prepare", enable=True)
+    existing = json.loads(invoke(b / "examples/moderation166", db, "owner", enable=True)[0])["state"]
     cli = [b / "aiworld-moderation", "--db", db]
     invoke(*cli, error="moderation_disabled")
 
@@ -106,9 +116,11 @@ def owner(b, db):
         return first["event_ids"][0]
 
     assert len(read(7, "clubs")["clubs"]) == 3
-    assert not read(7, "wall", group=1)["items"]
-    item = write(2, 1, "note", text="Мастерская · летняя школа")
-    quote = write(3, 3, "quote", source=item)
+    assert not read(8, "wall", group=3)["items"]
+    other = write(2, 1, "note", text="Мастерская · летняя школа")
+    separate = write(1, 2, "quote", source=other)
+    assert read(7, "item", group=2, item=separate)["source"]["event"] == other
+    item, quote = existing["source"], existing["quote"]
     case = write(4, 3, "report", item=quote, complaint="off_topic")
     read(8, "item", group=3, item=quote, deny=True)
     before = read(7, "item", group=3, item=quote)

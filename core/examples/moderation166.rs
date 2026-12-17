@@ -13,8 +13,8 @@ fn main() -> Result<()> {
     let p = PathBuf::from(args.next().expect("synthetic database copy"));
     let mode = args.next().unwrap_or_else(|| "full".into());
     ensure!(
-        matches!(mode.as_str(), "full" | "prepare" | "control"),
-        "full, prepare or control"
+        matches!(mode.as_str(), "full" | "prepare" | "control" | "owner"),
+        "full, prepare, owner or control"
     );
     let mut t = rig::Trial::open(&p);
     let w = &t.sim().world;
@@ -36,7 +36,20 @@ fn main() -> Result<()> {
         json!({"mode":"clubs_only"})
     } else {
         t.prepare();
-        if mode == "prepare" {
+        if mode == "owner" {
+            use aiworld_core::moderation::Action;
+            // A pre-existing disputed quotation. Its author has finished
+            // writing before we hand control to the console.
+            let source = t.write(
+                2,
+                1,
+                Action::Note {
+                    text: "Обжиг в июле".to_owned(),
+                },
+            );
+            let quote = t.write(3, 3, Action::Quote { source });
+            json!({"mode":"owner", "source":source, "quote":quote})
+        } else if mode == "prepare" {
             json!({"mode":"elected","actions":t.trace})
         } else {
             t.exercise()
