@@ -118,7 +118,7 @@ append("founders/mod", """
 pub fn world148(w:&World, id:&str) -> bool { w.founders.world_id.as_deref()==Some(id) }
 """)
 append("forms/mod", """
-pub fn permits148(w:&World, world:&str, at:SimTime, pin:&crate::composer::Pin, owner:u32, viewer:u32)->bool{
+pub fn permits148(w:&World, world:&str, at:SimTime, pin:&crate::composer::Pin, owner:u32, viewer:u32, pledge:Option<i64>)->bool{
     let Some(scope) = w.forms.0.get(world) else {return false};
     let Some(p) = scope.pages.get(&pin.form_id) else {return false};
     let Some(link) = &p.terms.source else {return false};
@@ -128,7 +128,7 @@ pub fn permits148(w:&World, world:&str, at:SimTime, pin:&crate::composer::Pin, o
         && link.version == pin.page_version && link.published_seq == pin.published_seq
         && source_available(w,world,owner,&p.terms,at)
         && (viewer==owner || scope.entries.values().any(|e| e.actor==viewer && e.target == p.target
-            && e.cancelled_seq.is_none() && matches!(e.answer, Answer::Application{..})))
+            && pledge.is_none_or(|seq|e.submission_id<seq) && e.cancelled_seq.is_none() && matches!(e.answer, Answer::Application{..})))
 }""")
 Path("core/tests/joint148.rs").write_bytes((lab / "joint.rs").read_bytes())
 print("temporary linked inputs", F, B, A)

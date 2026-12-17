@@ -309,14 +309,22 @@ fn corrupt_and_truncated_saves_fail_closed() {
 }
 #[test]
 fn outside_capability_is_never_a_json_flag() {
-    struct TestHost(Cell<u32>);
+    struct TestHost(Cell<u32>, Cell<i64>);
     impl Host for TestHost {
-        fn permits(&self, _: &World, _: SimTime, _: &Pin, _: u32, viewer: u32) -> bool {
-            self.0.get() != viewer
+        fn permits(
+            &self,
+            _: &World,
+            _: SimTime,
+            _: &Pin,
+            _: u32,
+            viewer: u32,
+            pledge: Option<i64>,
+        ) -> bool {
+            self.0.get() != viewer && pledge.is_none_or(|seq| seq > self.1.get())
         }
     }
     let x = Temp::new(1335);
-    let h = TestHost(Cell::new(0));
+    let h = TestHost(Cell::new(0), Cell::new(0));
     let a = Owner::with_host(&x.db, &x.p, x.ids[0], true, &h).unwrap();
     let b = Owner::with_host(&x.db, &x.p, x.ids[1], true, &h).unwrap();
     let src = Some(Pin {
@@ -340,6 +348,9 @@ fn outside_capability_is_never_a_json_flag() {
     issue(&b, pledge(t, 1), "Applied");
     h.0.set(x.ids[1]);
     issue(&a, run(t), "MissingQuorum");
+    h.0.set(0);
+    h.1.set(b.desk(0).unwrap().revision);
+    issue(&b, run(t), "RenewPledge");
     h.0.set(x.ids[0]);
     assert!(b.desk(0).unwrap().cards.is_empty());
     issue(&b, run(t), "Unavailable");

@@ -26,12 +26,22 @@ pub struct Pin {
 /// Unlike JSON, this is trusted host code. A checked view on the current
 /// snapshot is required on every read and write, including for contributors.
 pub trait Host {
-    fn permits(&self, world: &World, at: SimTime, source: &Pin, owner: u32, viewer: u32) -> bool;
+    /// When counting a pledge, current admission must already have covered
+    /// that event. A new application never revives a cancelled pledge.
+    fn permits(
+        &self,
+        world: &World,
+        at: SimTime,
+        source: &Pin,
+        owner: u32,
+        viewer: u32,
+        pledge_seq: Option<i64>,
+    ) -> bool;
 }
 
 pub struct Standalone;
 impl Host for Standalone {
-    fn permits(&self, _: &World, _: SimTime, _: &Pin, _: u32, _: u32) -> bool {
+    fn permits(&self, _: &World, _: SimTime, _: &Pin, _: u32, _: u32, _: Option<i64>) -> bool {
         false
     }
 }

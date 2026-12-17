@@ -21,7 +21,15 @@ use std::{
 const W: &str = "copy148";
 struct Local;
 impl c::Host for Local {
-    fn permits(&self, w: &World, at: SimTime, p: &c::Pin, owner: u32, viewer: u32) -> bool {
+    fn permits(
+        &self,
+        w: &World,
+        at: SimTime,
+        p: &c::Pin,
+        owner: u32,
+        viewer: u32,
+        pledge: Option<i64>,
+    ) -> bool {
         let Some(v) = w.product_view(p.app_id, Some(viewer)) else {
             return false;
         };
@@ -33,7 +41,7 @@ impl c::Host for Local {
             && v.card.owner_kind == "resident"
             && v.card.owner_id == owner
             && v.access.is_some_and(|x| x.member)
-            && f::permits148(w, W, at, p, owner, viewer)
+            && f::permits148(w, W, at, p, owner, viewer, pledge)
     }
 }
 fn pack() -> Result<Pack> {
@@ -356,6 +364,17 @@ fn product_to_current_page_to_application_to_real_action() -> Result<()> {
     )?;
     submit(&owner(2)?, step.clone(), "Unavailable")?;
     let renewal = form(&mut open(&db)?, 2, apply)?;
+    submit(&owner(2)?, step.clone(), "RenewPledge")?;
+    submit(&owner(2)?, c::Intent::Withdraw { target: t }, "Applied")?;
+    submit(
+        &owner(2)?,
+        c::Intent::Pledge {
+            target: t,
+            role: "partner".into(),
+            units: 1,
+        },
+        "Applied",
+    )?;
     let before = owner(2)?.personal()?;
     let done = submit(&owner(2)?, step.clone(), "Applied")?;
     let after = owner(2)?.personal()?;

@@ -170,8 +170,9 @@ impl Context<'_> {
             && (!s.spec.local_city || city(owner, self.t) == city(user, self.t))
             && s.source.as_ref().is_none_or(|pin| {
                 self.host.is_none_or(|h| {
-                    h.permits(self.w, self.t, pin, s.owner, s.owner)
-                        && (s.owner == actor || h.permits(self.w, self.t, pin, s.owner, actor))
+                    h.permits(self.w, self.t, pin, s.owner, s.owner, None)
+                        && (s.owner == actor
+                            || h.permits(self.w, self.t, pin, s.owner, actor, None))
                 })
             })
     }
@@ -221,6 +222,15 @@ impl Book {
             .get(&actor)
             .filter(|p| p.role == r.for_role)
             .ok_or("WrongRole")?;
+        let covered = |id, seq| {
+            s.source.as_ref().is_none_or(|pin| {
+                c.host
+                    .is_none_or(|host| host.permits(c.w, c.t, pin, s.owner, id, Some(seq)))
+            })
+        };
+        if !covered(actor, mine.seq) {
+            return Err("RenewPledge");
+        }
         let mut sources = Vec::new();
         for n in &r.needs {
             let mut units = 0;
@@ -228,6 +238,7 @@ impl Book {
             for (&id, p) in &s.pledges {
                 if p.role == n.role
                     && c.admits(s, id)
+                    && covered(id, p.seq)
                     && (s.source.is_none() || proof.is_none_or(|v| v.contains(&p.seq)))
                 {
                     people += 1;
@@ -354,7 +365,7 @@ impl Book {
                     || pin.app_version == 0
                     || !(1..seq).contains(&pin.published_seq)
                     || c.host
-                        .is_some_and(|h| !h.permits(c.w, c.t, pin, actor, actor))
+                        .is_some_and(|h| !h.permits(c.w, c.t, pin, actor, actor, None))
                 {
                     return Err("Unavailable");
                 }
