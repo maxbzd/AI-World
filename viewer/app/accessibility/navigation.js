@@ -1,10 +1,11 @@
 import { reading } from './preferences.js';
 
 export function enterPage(view, title) {
-  if (!reading() || document.querySelector('.drawer.open, dialog[open], .modal-back, .menu')) return;
+  if (!reading()) return;
+  view.setAttribute('aria-label', title || 'Содержание');
+  if (document.querySelector('.drawer.open, dialog[open], .modal-back, .menu')) return;
   // A newly mounted chapter (e.g. Internet) may already have focused its own heading.
   if (!view.contains(document.activeElement)) {
-    view.setAttribute('aria-label', title || 'Содержание');
     view.focus({preventScroll:true});
   }
 }

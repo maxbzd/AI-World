@@ -5,7 +5,23 @@ import { count } from '../core/util.js';
 export function reader(page, host) {
   if (!reading()) return null;
   const get = selector => host.querySelector(selector);
-  const list = () => (get('.thread.on') || get('#ch-q'))?.focus();
+  // Small screens keep a one-row preview. Open the list in its place, not a second drawer.
+  const compact = matchMedia('(max-width:680px)');
+  let choosing = false;
+  function list() {
+    choosing = compact.matches;
+    get('.chat-layout')?.classList.toggle('read-choosing', choosing);
+    (get('.thread.on') || get('#ch-q'))?.focus();
+  }
+  function selected() {
+    choosing = false;
+    get('.chat-layout')?.classList.remove('read-choosing');
+    get('.chat-body')?.focus();
+  }
+  page.on(compact, 'change', () => {
+    choosing = compact.matches && !!document.activeElement.closest('.rd-contacts');
+    get('.chat-layout')?.classList.toggle('read-choosing', choosing);
+  });
   function edge(last) {
     const messages = host.querySelectorAll('.chat-body .msg');
     const target = messages[last ? messages.length - 1 : 0];
@@ -19,7 +35,10 @@ export function reader(page, host) {
     const body = e.target.closest('.chat-body');
     const up = e.key === 'ArrowUp', down = e.key === 'ArrowDown';
     const start = e.key === 'Home', end = e.key === 'End';
-    if (e.key === 'Escape' && e.target.closest('.chat-pane')) {
+    if (e.key === 'Escape' && choosing && e.target.closest('.rd-contacts') && get('.chat-body')) {
+      e.preventDefault();
+      selected();
+    } else if (e.key === 'Escape' && e.target.closest('.chat-pane')) {
       e.preventDefault();
       list();
     } else if (item && (up || down || start || end)) {
@@ -61,6 +80,7 @@ export function reader(page, host) {
 
   function decorate(threads, current) {
     const contacts = get('.chat-list');
+    get('.chat-layout').classList.toggle('read-choosing', choosing && !!current);
     contacts.setAttribute('role', 'group');
     for (const avatar of host.querySelectorAll('.rd-chats .avatar')) avatar.setAttribute('aria-hidden', 'true');
     contacts.querySelectorAll('.thread').forEach((button, index) => {
@@ -68,8 +88,10 @@ export function reader(page, host) {
       const names = residentName(t.a) + ' и ' + residentName(t.b);
       button.setAttribute('aria-label', names + ', ' + count(t.msgs.length, 'сообщение', 'сообщения', 'сообщений'));
       button.title = names;
+      button.setAttribute('aria-controls', 'reading-pane');
     });
     const body = get('.chat-body');
+    get('.chat-pane').id = 'reading-pane';
     if (!body) {
       get('.chat-pane .empty')?.setAttribute('role', 'status');
       return;
@@ -79,7 +101,7 @@ export function reader(page, host) {
     body.dataset.rdkey = 'body-' + current.key;
     const tools = document.createElement('div');
     tools.className = 'read-tools';
-    tools.innerHTML = `<button data-read="list" id="read-list">К диалогам</button>
+    tools.innerHTML = `<button data-read="list" id="read-list">К списку · ${threads.length}</button>
       <button data-read="first" id="read-first">К началу</button>
       <button data-read="last" id="read-last">В конец</button>
       <span id="read-keys" hidden>Вверх и вниз: по сообщениям. Home и End: первое и последнее загруженные. Escape: к списку диалогов.</span>`;
@@ -88,16 +110,25 @@ export function reader(page, host) {
       button.setAttribute('aria-haspopup', 'dialog');
       button.setAttribute('aria-label', button.textContent + ' · Открыть досье');
     }
+    // One journal event can contain multiple message effects. Number each
+    // within its event, including siblings before the visible 150-row window.
+    let index = current.msgs.length - body.querySelectorAll('.msg').length;
+    let occurrence = 0, previous = current.msgs[index]?.seq;
+    for (let i = index - 1; i >= 0 && current.msgs[i].seq === previous; i--) occurrence++;
     let day = '';
     for (const row of body.children) {
       if (row.classList.contains('chat-day')) day = row.textContent;
       if (!row.matches('.msg')) continue;
       row.tabIndex = -1;
-      row.dataset.rdkey = 'msg-' + current.key + '-' + row.dataset.seq;
+      const message = current.msgs[index++];
+      if (message.seq !== previous) occurrence = 0;
+      previous = message.seq;
+      row.dataset.rdkey = 'msg-' + current.key + '-' + message.seq + '-' + occurrence++;
       row.setAttribute('role', 'article');
-      row.setAttribute('aria-label', residentName(row.classList.contains('l') ? current.a : current.b) +
+      row.setAttribute('aria-label', 'Сообщение ' + index + ' из ' + current.msgs.length + ', ' +
+        residentName(message.from) +
         ', ' + day + ', ' + row.querySelector('time').textContent);
     }
   }
-  return { decorate, selected() { get('.chat-body')?.focus({preventScroll:true}); } };
+  return { decorate, selected };
 }

@@ -68,6 +68,7 @@ def case(bw, folder, seed, width, shots):
         p.locator('.thread').nth(counts.index(largest)).press('Enter')
         p.keyboard.press('Home')
         all_keys = p.locator('.msg').evaluate_all('els=>els.map(e=>e.dataset.rdkey)')
+        check(len(set(all_keys)) == len(all_keys), 'duplicate message anchor')
         check(len(all_keys) == largest and largest > 1, counts)
         check(p.evaluate('document.activeElement.dataset.rdkey') == all_keys[0])
         p.keyboard.press('End')
@@ -124,7 +125,8 @@ def case(bw, folder, seed, width, shots):
     with desktop(folder, BINARY) as a:
         s = Session(a, wid)
         check(after == a.snapshot() and forms_for(s, guest) == [receipt], 'lost receipt')
-    print(json.dumps(dict(seed=seed, width=width, published=issue, route=route, open_ms=ms,
+    print(json.dumps(dict(seed=seed, width=width, world_id=wid, founder=author, guest=guest,
+                          published=issue, target=target, route=route, open_ms=ms,
                           longest=largest, threads=len(counts), cancel_focus=restored, submission=seq, before=baseline, after=after,
                           replay='replayed', reopen='equal')), flush=True)
 

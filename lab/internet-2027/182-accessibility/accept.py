@@ -83,7 +83,18 @@ def metrics(p):
       const one=s=>document.querySelector(s), body=one('.chat-body');
       const spill = n => n.scrollWidth - n.clientWidth;
       const rows=[...body.querySelectorAll('.msg')];
-      return {pair:one('.thread.on').dataset.k, messages:rows.map(n=>Number(n.dataset.seq)),
+      const light = value=>{
+        const nums = value.match(/[0-9.]+/g).map(Number);
+        if(nums.length!==3) throw Error('expected solid sRGB');
+        return nums.map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4)
+          .reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
+      };
+      const contrasts=[...body.querySelectorAll('.bub, .bub b, .bub time')].map(n=>{
+        const fg=light(getComputedStyle(n).color);
+        const bg=light(getComputedStyle(n.closest('.bub')).backgroundColor);
+        return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+      });
+      return {min_bubble_contrast:Number(Math.min(...contrasts).toFixed(2)), pair:one('.thread.on').dataset.k, messages:rows.map(n=>Number(n.dataset.seq)),
         width:body.clientWidth, height:body.clientHeight, spill:spill(body),
         layout:spill(one('.chat-layout')), dock:spill(one('#play-tabs')), bar:spill(one('#topbar')),
         message:Math.max(...rows.map(spill)), font:parseFloat(getComputedStyle(one('.bub')).fontSize),
@@ -116,6 +127,7 @@ def exercise(bw, app, variant, width, height, shots):
     if variant == 'C':
         check(row['width'] >= 280 and row['height'] >= 150, row)
         check(not any(row[k] for k in ('spill', 'layout', 'dock', 'bar', 'message', 'motion')), row)
+        check(row['min_bubble_contrast'] >= 4.5, row)
         check(row['labelled'] == len(row['messages']), row)
         check(p.locator('.rd-chats .avatar:not([aria-hidden=true])').count() == 0)
         check(p.locator('.thread[aria-label]').count() == p.locator('.thread').count())
@@ -149,6 +161,15 @@ def exercise(bw, app, variant, width, height, shots):
         p.reload()
         settle(p)
         check(p.locator('body.read182').count(), 'lost setting after reload')
+        p.keyboard.press('Tab')
+        check(p.locator('#read-skip:focus').count(), 'skip not first')
+        p.keyboard.press('Enter')
+        check(p.locator('#view:focus').count(), 'skip did not enter')
+        if width == 390:
+            p.emulate_media(forced_colors='active')
+            p.keyboard.press('Tab')
+            check(p.evaluate("getComputedStyle(document.activeElement).outlineStyle==='solid'"), 'forced contrast')
+            p.emulate_media(forced_colors='none')
         menu(p, 'settings')
         p.locator('#st-reading').press('Space')
         menu(p, 'chats')
@@ -192,6 +213,7 @@ def matrix(bw, args, temp):
             a.api('/app/api/worlds/'+world+'/open', {})
             check(a.snapshot() == state, 'restart')
     control = variants['A']
+    check(len(control[0]) == len(SIZES))
     check(all(r['spill'] > 0 or r['width'] < 280 for r in control[0] if r['w'] == 390))
     for rows, state in variants.values():
         check(state == control[1], 'replay divergence')

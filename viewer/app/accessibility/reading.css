@@ -2,7 +2,7 @@
 #read-size:not([hidden]) { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:5px; margin:0 0 16px }
 #read-size button, .read-tools button {
   min-height:38px; border:1px solid var(--line-3); border-radius:22px;
-  background:var(--bg-1); color:var(--text); padding:2px 8px; font-weight:600;
+  background:var(--bg-1); color:var(--text); padding:2px 8px; text-align:center; font-weight:600;
 }
 #read-size button[aria-pressed=true], .read-tools button:hover {
   color:var(--text-inv); background:var(--accent-hi);
@@ -19,7 +19,7 @@ body.read182 :focus-visible, #st-reading:focus-visible {
 body.read182 .msg:focus-visible { outline-offset:2px !important; border-radius:14px }
 .read182 .rd .chat-layout { grid-template-rows:minmax(0,1fr) }
 .read182 .rd .rd-contacts, .read182 .rd .chat-head .grow { min-width:0 }
-.read182 .rd .chat-head { flex:none; overflow:auto; max-height:28%; gap:10px }
+.read182 .rd .chat-head { flex:none; overflow:auto; align-items:flex-start; max-height:28%; gap:10px }
 .read182 .rd .chat-head .ent, .read182 .rd .rd-selected .chip, .read182 .rd .sx-ph .ent {
   max-width:100%; white-space:normal; height:auto; text-align:left; overflow-wrap:anywhere;
 }
@@ -35,7 +35,7 @@ body.read182 .msg:focus-visible { outline-offset:2px !important; border-radius:1
 .read182 .rd .chat-body { scroll-padding-block:10px; padding-block:14px }
 .read182 .rd .rd-contacts .input { font-size:16px; color:var(--text) }
 .read182 .rd .rd-contacts .input::placeholder { color:var(--text-2) }
-.read182 .read-tools { display:flex; flex-wrap:wrap; gap:6px; padding:7px 12px 0 }
+.read182 .read-tools { display:flex; flex-wrap:wrap; gap:6px; padding:7px 12px }
 .read182 .read-tools button { font-size:13px; padding-inline:12px }
 .read182 .rd .chat-pane .empty { padding:14px; max-height:100%; min-width:0; overflow-wrap:anywhere }
 
@@ -64,6 +64,9 @@ body.read182 .msg:focus-visible { outline-offset:2px !important; border-radius:1
   .read182 .rd .rd-contacts>.search-box { margin:7px 10px }
   .read182 .rd .rd-contacts>.rd-found { padding:0 10px 6px }
   .read182 .rd .chat-list { flex:none; max-height:76px; scroll-snap-type:y proximity }
+  .read182 .rd .read-choosing { grid-template-rows:minmax(0,1fr) }
+  .read182 .rd .read-choosing .chat-list { flex:1; max-height:none }
+  .read182 .rd .read-choosing .chat-pane { display:none }
   .read182 .rd .thread { scroll-snap-align:start; padding:8px 10px }
   .read182 .rd .chat-head { padding:8px 10px; gap:6px }
   .read182 .rd .chat-head .avatar + .avatar { margin-left:-14px }

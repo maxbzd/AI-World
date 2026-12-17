@@ -14,7 +14,10 @@ export const reading = () => active;
 function apply() {
   document.body.classList.toggle('read182', active);
   if (active) document.body.style.setProperty('--read-scale', scale / 100);
-  else document.body.style.removeProperty('--read-scale');
+  else {
+    document.body.style.removeProperty('--read-scale');
+    document.getElementById('view').removeAttribute('aria-label');
+  }
   skip.hidden = !active;
 }
 
