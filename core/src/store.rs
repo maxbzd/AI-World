@@ -105,6 +105,19 @@ impl Store {
         self.commit() // writes the pending model answers in their own transaction
     }
 
+    pub fn map_revision(&self) -> Result<i64> {
+        let (n, high): (i64, i64) = self.conn.query_row(
+            "SELECT (SELECT MAX(seq) FROM events), seq FROM sqlite_sequence WHERE name='events'",
+            [], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        if n != high { bail!("Оборван журнал мира"); }
+        Ok(n)
+    }
+
+    pub(crate) fn map_transaction(&self) -> Result<rusqlite::Transaction<'_>> {
+        if self.in_tx.get() || !self.conn.is_autocommit() { bail!("Мир занят"); }
+        Ok(rusqlite::Transaction::new_unchecked(&self.conn, rusqlite::TransactionBehavior::Immediate)?)
+    }
+
     pub fn append(&self, t: SimTime, ev: &Event) -> Result<i64> {
         self.conn.execute(
             "INSERT INTO events (t, kind, subject, payload) VALUES (?1, ?2, ?3, ?4)",

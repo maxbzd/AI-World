@@ -33,6 +33,11 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        if kind == "map_v1" || payload["type"] == "map_v1" {
+            out.push(json!({"seq":seq,"t":t,"date":format_time(t),"kind":"map_v1","subject":null,"payload":{"type":"map_v1"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;

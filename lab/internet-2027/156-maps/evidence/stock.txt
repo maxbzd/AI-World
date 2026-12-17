@@ -1,0 +1,6 @@
+stock 156001 0 (81, '95c41bd8ced77f53c106b9fa6c1b1c6c64074b3712de3aef457cf7abde6433da') None
+negative {'status': 404, 'error': '{"error":"нет такого запроса"}'}
+assigned 1 [2, 3] [(1, 'kyiv', 'pecherskyi'), (2, 'kyiv', 'podilskyi'), (3, 'warsaw', 'wola'), (4, 'warsaw', 'other')] (85, '4845b45b9e95bf06ca34d38c8cea9b56dde1d204352c905de2709c7a95c831c6')
+stock 156002 0 (81, '61d8218f50dcb4066ad4b4ca001deec00f5b8151ac7d2d805b6c83d9a3fe2dcb') None
+negative {'status': 404, 'error': '{"error":"нет такого запроса"}'}
+assigned 1 [8, 9] [(1, 'kyiv', 'pecherskyi'), (2, 'kyiv', 'podilskyi'), (3, 'warsaw', 'wola'), (4, 'warsaw', 'other')] (85, '40d607d5851b77470ea2c0b0c2698e31347b1ebcd4fd799b2565394c88577bfc')

@@ -5,6 +5,7 @@
 //! and settings in the user's data folder, and exports everything that happened on request.
 
 mod api;
+mod maps;
 mod studio;
 mod studio_model;
 mod compare;

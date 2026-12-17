@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Карты · AI World</title>
+  <link rel="stylesheet" href="./app/maps/maps.css">
+</head>
+<body>
+<header>
+  <a href="./#/business" aria-label="Вернуться к компаниям">← Бизнес</a>
+  <b>AI World <span> / </span> Google Maps</b><small>Симуляция · без геолокации</small>
+</header>
+<main>
+  <div class="heading"><h1>Места в городе</h1><p id="date"></p></div>
+  <section class="controls" aria-label="Поиск и фильтры">
+    <select id="city" aria-label="Город"><option value="kyiv">Киев</option><option value="warsaw">Варшава</option></select>
+    <input id="q" type="search" placeholder="Название, тип или #номер" aria-label="Поиск по карте" maxlength="120">
+    <select id="near" aria-label="Рядом, в районе" disabled><option value="">Все районы</option></select>
+    <label><input id="open" type="checkbox"> Сейчас открыто</label>
+    <button id="reload">Обновить</button>
+  </section>
+  <p id="message" role="status" aria-live="polite"></p>
+  <div class="grid" id="view" hidden>
+    <section class="map">
+      <div class="legend"><b id="areaTitle"></b><span id="total"></span></div>
+      <svg id="atlas" role="img" aria-label="Карта районов; выбор доступен в списке выше"></svg>
+      <p class="foot">Насыщенность цвета показывает число мест. Рядом — в выбранном районе. Адрес до дома не подтверждён.</p>
+      <small>Границы районов: © OpenStreetMap contributors · ODbL. Условный мир AI World.</small>
+    </section>
+    <section aria-label="Места" id="places"></section>
+  </div>
+</main>
+<dialog id="edit" aria-labelledby="heading">
+  <button id="close" aria-label="Закрыть">×</button>
+  <h2 id="heading">Режим Бога</h2>
+  <p id="company"></p>
+  <p class="hint">Вмешательство в журнал. Это действие от имени выбранного жителя, а не его самостоятельное решение. Денег и времени не списывается.</p>
+  <form id="form">
+    <label>Житель<select id="actor" required></select></label>
+    <label>Действие<select id="action"></select></label>
+    <div id="fields"></div>
+    <p id="summary" role="status"></p>
+    <div class="actions"><button type="button" id="cancel">Отмена</button><button id="submit" class="primary">Проверить</button></div>
+  </form>
+</dialog>
+<script type="module" src="./app/maps/maps.mjs"></script>
+</body>
+</html>

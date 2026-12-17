@@ -55,9 +55,10 @@ export default function mount(host) {
       host.innerHTML=`<div class="page ec">${pageHead('Бизнес',R.world.error?'Нет ответа о компаниях':'Загружаем компании…')}${R.world.error?errorBox(R.world,'компании'):skeletonRows(6)}</div>`;
       return;
     }
+    const maps = w.maps_available && w.world_id ? `<a class="btn" href="./maps.html?world=${encodeURIComponent(w.world_id)}">Карта мест</a>` : '';
     if(!w.businesses.length){
       vt?.destroy();vt=null;version=-1;
-      host.innerHTML=`<div class="page ec">${pageHead('Бизнес',ruDate(w.date))}${note(R.world,'Мир не обновился. Показан последний снимок.') }${emptyState('business','В мире пока нет компаний','Здесь появятся компании, когда жители откроют своё дело.','<button class="btn" data-go="people">К жителям</button>')}</div>`;
+      host.innerHTML=`<div class="page ec">${pageHead('Бизнес',ruDate(w.date),maps)}${note(R.world,'Мир не обновился. Показан последний снимок.') }${emptyState('business','В мире пока нет компаний','Здесь появятся компании, когда жители откроют своё дело.','<button class="btn" data-go="people">К жителям</button>')}</div>`;
       return;
     }
     const old=$('#bz-body');
@@ -72,7 +73,7 @@ export default function mount(host) {
     const profit=taken.reduce((s,b)=>s+b.profit_last_uah,0);
     const seeking=taken.filter(b=>b.seeking_funding).length;
     const position=$('.tbl-wrap,.cards-scroll')?.scrollTop||0;
-    const act=`<button class="btn" data-go="exchange">${icon('exchange')} Биржа</button>`;
+    const act=`${maps}<button class="btn" data-go="exchange">${icon('exchange')} Биржа</button>`;
     host.innerHTML=`<div class="page fit ec ec-business">
       ${pageHead('Бизнес',ruDate(w.date)+' · Сводка по действующим компаниям',act)}
       <div id="bz-notices"></div>

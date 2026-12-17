@@ -356,6 +356,10 @@ async function start() {
     const { x, z } = state;
     $('#map i').style.left = 50 + (x / H) * 50 + '%';
     $('#map i').style.top = 50 + (z / H) * 50 + '%';
+    if (api.area) {
+      $('#location span').textContent = 'Обзор без привязки к дому';
+      return;
+    }
     $('#location span').textContent =
       (idx.origin[0] - z / idx.k[1]).toFixed(5) +
       '° N   ' +
@@ -380,8 +384,9 @@ async function start() {
     stream();
     daylight();
   }
-  function fly(x, z, r = 165, az = 0.45, tilt = 0.75, name = cityName, lift = null) {
+  function fly(x, z, r = 165, az = 0.45, tilt = 0.75, name = cityName, lift = null, area = null) {
     stopCamera();
+    api.area = area;
     if (Math.hypot(x - state.x, z - state.z) > 490) {
       status.hidden = false;
       status.textContent = 'Загрузка кварталов…';
@@ -687,6 +692,7 @@ async function start() {
       state.lift = null;
       state.x -= s * (dx * c + dy * a);
       state.z -= s * (dy * c - dx * a);
+      api.area = null;
       $('#location b').textContent = cityName;
     }
     refresh();
@@ -941,7 +947,13 @@ async function start() {
     time = 18;
     $('#hour').value = '18';
   }
-  document.getElementById(selected).click();
+  const requestedArea = new URLSearchParams(location.search).get('area');
+  const region = requestedArea ? (await import('../app/maps/areas.mjs')).area(city, requestedArea, idx) : null;
+  if (region) {
+    fly(...region.center, 1900, 0.54, 0.86, region.name + ' · район, не адрес', null, requestedArea);
+  } else {
+    document.getElementById(selected).click();
+  }
   requestAnimationFrame(frame);
 }
 start().catch(error);
