@@ -3,6 +3,7 @@
 No remote endpoint, credentials or payment system. Run from repository root."""
 import argparse, concurrent.futures as cf, datetime as dt, hashlib, json, os, shutil, sqlite3, subprocess, tempfile, time
 from pathlib import Path
+from audit import audit
 def run(*args, value=None, ok=True, env=None):
     p=subprocess.run(list(map(str,args)),input=None if value is None else json.dumps(value),text=True,capture_output=True,env=env)
     if ok: assert p.returncode==0,(args,p.stderr)
@@ -135,6 +136,8 @@ def trial(root,seed,sim,desk,base=None):
         c.execute("update events set kind='god',subject=NULL,payload=? where seq=(select max(seq) from events)",(json.dumps({"type":"god","targets":[],"ops":[],"note":"benign-looking"}),))
     assert 'seal differs' in run(desk,'--db',altered,'--pack',pack,'--actor',buyer,ok=False)
     pr=[(n,t,json.loads(p)['record']) for n,t,kind,_,p in rows if kind=='subscription_v1']
+    independent=audit(db);assert independent["paid_count"]==3 and independent["paid_minor"]==4813
+    assert audit(fork)["paid_minor"]==5013
     signed=[(n,t,z['request']['action'],z['amount_minor'],z['recipient'],z['through']) for n,t,z in pr]
     return dict(seed=seed,residents=8,off_events=len(blob(off)),off_compared_to_exact_base=bool(base),records=len(rows),
         subscription_events=len(pr),real_transfers=len([z for _,_,z in pr if z['amount_minor']]),paid_minor=sum(z['amount_minor'] for _,_,z in pr),
