@@ -34,4 +34,5 @@ git add "$p"
 git apply --check --index "$lab/integration.patch"
 git apply --index "$lab/integration.patch"
 git diff --cached --check
+test "$(git write-tree)" = 016cab058ccee1fc65d16e7dd9fb7f54328d9c27
 echo "Combined working tree (not a release): $(pwd)"

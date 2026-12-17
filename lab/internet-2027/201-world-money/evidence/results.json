@@ -1,0 +1,743 @@
+{
+  "196api": [
+    {
+      "seed": 201010,
+      "amount_minor": -12345,
+      "after_kill": [
+        -12345,
+        1
+      ],
+      "manual_retry": [
+        -12345,
+        1
+      ],
+      "changed_stale_invalid": "no write",
+      "two_intents": [
+        -24690,
+        2
+      ],
+      "deliveries": 8,
+      "concurrent": [
+        -12345,
+        1
+      ],
+      "week_equal_events": 102,
+      "index_bytes": 180,
+      "after_two_aborts": [
+        -12345,
+        1
+      ],
+      "source_unchanged": true,
+      "old_reader": true
+    },
+    {
+      "seed": 201011,
+      "amount_minor": 1337,
+      "after_kill": [
+        1337,
+        1
+      ],
+      "manual_retry": [
+        1337,
+        1
+      ],
+      "changed_stale_invalid": "no write",
+      "two_intents": [
+        2674,
+        2
+      ],
+      "deliveries": 8,
+      "concurrent": [
+        1337,
+        1
+      ],
+      "week_equal_events": 89,
+      "index_bytes": 180,
+      "after_two_aborts": [
+        1337,
+        1
+      ],
+      "source_unchanged": true,
+      "old_reader": true
+    }
+  ],
+  "196ui": {
+    "browser": "158.0.8127.0",
+    "cases": [
+      {
+        "width": 390,
+        "seed": 201010,
+        "posts": 3,
+        "retry": [
+          -12345,
+          1
+        ],
+        "ws": [
+          14,
+          15
+        ],
+        "two_intents": [
+          -24690,
+          2
+        ],
+        "auto_retries": 0,
+        "page_errors": 0,
+        "timeout_seconds": null
+      },
+      {
+        "width": 768,
+        "seed": 201011,
+        "posts": 3,
+        "retry": [
+          1337,
+          1
+        ],
+        "ws": [
+          14,
+          15
+        ],
+        "two_intents": [
+          2674,
+          2
+        ],
+        "auto_retries": 0,
+        "page_errors": 0,
+        "timeout_seconds": null
+      },
+      {
+        "width": 1440,
+        "seed": 201010,
+        "posts": 3,
+        "retry": [
+          -12345,
+          1
+        ],
+        "ws": [
+          14,
+          15
+        ],
+        "two_intents": [
+          -24690,
+          2
+        ],
+        "auto_retries": 0,
+        "page_errors": 0,
+        "timeout_seconds": null
+      }
+    ]
+  },
+  "clean-api": [
+    {
+      "seed": 201113,
+      "amount_minor": -12345,
+      "after_kill": [
+        -12345,
+        1
+      ],
+      "manual_retry": [
+        -12345,
+        1
+      ],
+      "changed_stale_invalid": "no write",
+      "two_intents": [
+        -24690,
+        2
+      ],
+      "deliveries": 8,
+      "concurrent": [
+        -12345,
+        1
+      ],
+      "week_equal_events": 91,
+      "index_bytes": 180,
+      "after_two_aborts": [
+        -12345,
+        1
+      ],
+      "source_unchanged": true,
+      "old_reader": true
+    },
+    {
+      "seed": 201114,
+      "amount_minor": 1337,
+      "after_kill": [
+        1337,
+        1
+      ],
+      "manual_retry": [
+        1337,
+        1
+      ],
+      "changed_stale_invalid": "no write",
+      "two_intents": [
+        2674,
+        2
+      ],
+      "deliveries": 8,
+      "concurrent": [
+        1337,
+        1
+      ],
+      "week_equal_events": 84,
+      "index_bytes": 180,
+      "after_two_aborts": [
+        1337,
+        1
+      ],
+      "source_unchanged": true,
+      "old_reader": true
+    }
+  ],
+  "clean-browser": {
+    "browser": "158.0.8127.0",
+    "cases": [
+      {
+        "width": 390,
+        "seed": 201113,
+        "posts": 3,
+        "retry": [
+          -12345,
+          1
+        ],
+        "ws": [
+          14,
+          15
+        ],
+        "two_intents": [
+          -24690,
+          2
+        ],
+        "auto_retries": 0,
+        "page_errors": 0,
+        "timeout_seconds": null
+      },
+      {
+        "width": 768,
+        "seed": 201114,
+        "posts": 3,
+        "retry": [
+          1337,
+          1
+        ],
+        "ws": [
+          14,
+          15
+        ],
+        "two_intents": [
+          2674,
+          2
+        ],
+        "auto_retries": 0,
+        "page_errors": 0,
+        "timeout_seconds": null
+      },
+      {
+        "width": 1440,
+        "seed": 201113,
+        "posts": 3,
+        "retry": [
+          -12345,
+          1
+        ],
+        "ws": [
+          14,
+          15
+        ],
+        "two_intents": [
+          -24690,
+          2
+        ],
+        "auto_retries": 0,
+        "page_errors": 0,
+        "timeout_seconds": null
+      }
+    ]
+  },
+  "legacy": [
+    {
+      "seed": 196001,
+      "amount_minor": -12345,
+      "first": [
+        -12345,
+        1
+      ],
+      "repeated": [
+        -24690,
+        2
+      ],
+      "two_intents": [
+        -24690,
+        2
+      ],
+      "source_unchanged": true
+    },
+    {
+      "seed": 196002,
+      "amount_minor": 1337,
+      "first": [
+        1337,
+        1
+      ],
+      "repeated": [
+        2674,
+        2
+      ],
+      "two_intents": [
+        2674,
+        2
+      ],
+      "source_unchanged": true
+    }
+  ],
+  "timeout": {
+    "browser": "158.0.8127.0",
+    "cases": [
+      {
+        "width": 390,
+        "seed": 201307,
+        "posts": 3,
+        "retry": [
+          -12345,
+          1
+        ],
+        "ws": [
+          14,
+          15
+        ],
+        "two_intents": [
+          -24690,
+          2
+        ],
+        "auto_retries": 0,
+        "page_errors": 0,
+        "timeout_seconds": 60.23
+      }
+    ]
+  },
+  "red": [
+    {
+      "seed": 201010,
+      "width": 390,
+      "mode": "stale",
+      "red": true,
+      "posts": [
+        [
+          412,
+          "stale_god_confirmation"
+        ]
+      ],
+      "resets": 2,
+      "draft_visible": false,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201011,
+      "width": 1440,
+      "mode": "stale",
+      "red": true,
+      "posts": [
+        [
+          412,
+          "stale_god_confirmation"
+        ]
+      ],
+      "resets": 2,
+      "draft_visible": false,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    }
+  ],
+  "joint": [
+    {
+      "seed": 201010,
+      "width": 390,
+      "mode": "stale",
+      "red": false,
+      "posts": [
+        [
+          412,
+          "stale_god_confirmation"
+        ]
+      ],
+      "resets": 0,
+      "draft_visible": true,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201010,
+      "width": 390,
+      "mode": "prepare",
+      "red": false,
+      "posts": [],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 0,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201010,
+      "width": 390,
+      "mode": "sending",
+      "red": false,
+      "posts": [
+        [
+          412,
+          null
+        ]
+      ],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 0,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201010,
+      "width": 390,
+      "mode": "late",
+      "red": false,
+      "posts": [
+        [
+          200,
+          null
+        ]
+      ],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201011,
+      "width": 1440,
+      "mode": "stale",
+      "red": false,
+      "posts": [
+        [
+          412,
+          "stale_god_confirmation"
+        ]
+      ],
+      "resets": 0,
+      "draft_visible": true,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201011,
+      "width": 1440,
+      "mode": "prepare",
+      "red": false,
+      "posts": [],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 0,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201011,
+      "width": 1440,
+      "mode": "sending",
+      "red": false,
+      "posts": [
+        [
+          412,
+          null
+        ]
+      ],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 0,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201011,
+      "width": 1440,
+      "mode": "late",
+      "red": false,
+      "posts": [
+        [
+          200,
+          null
+        ]
+      ],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    }
+  ],
+  "rebuilt-ui": [
+    {
+      "seed": 201113,
+      "width": 390,
+      "mode": "stale",
+      "red": false,
+      "posts": [
+        [
+          412,
+          "stale_god_confirmation"
+        ]
+      ],
+      "resets": 0,
+      "draft_visible": true,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201113,
+      "width": 390,
+      "mode": "prepare",
+      "red": false,
+      "posts": [],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 0,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201113,
+      "width": 390,
+      "mode": "sending",
+      "red": false,
+      "posts": [
+        [
+          412,
+          null
+        ]
+      ],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 0,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201113,
+      "width": 390,
+      "mode": "late",
+      "red": false,
+      "posts": [
+        [
+          200,
+          null
+        ]
+      ],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201114,
+      "width": 1440,
+      "mode": "stale",
+      "red": false,
+      "posts": [
+        [
+          412,
+          "stale_god_confirmation"
+        ]
+      ],
+      "resets": 0,
+      "draft_visible": true,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201114,
+      "width": 1440,
+      "mode": "prepare",
+      "red": false,
+      "posts": [],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 0,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201114,
+      "width": 1440,
+      "mode": "sending",
+      "red": false,
+      "posts": [
+        [
+          412,
+          null
+        ]
+      ],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 0,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 201114,
+      "width": 1440,
+      "mode": "late",
+      "red": false,
+      "posts": [
+        [
+          200,
+          null
+        ]
+      ],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    }
+  ],
+  "195ui": [
+    {
+      "seed": 201012,
+      "width": 390,
+      "rows": 26,
+      "fresh": 26,
+      "foreign": 0,
+      "rating_errors": 0,
+      "links": 26,
+      "wrong_links": 0,
+      "card": "Sabine Wolf",
+      "dossier": "Sabine Wolf",
+      "journal": "8f9c507f52c3011b8faa86c9f9d92f0c81192d82bdc1ad395aacc99597048a2a"
+    },
+    {
+      "seed": 201012,
+      "width": 1440,
+      "rows": 26,
+      "fresh": 26,
+      "foreign": 0,
+      "rating_errors": 0,
+      "links": 26,
+      "wrong_links": 0,
+      "card": "Sabine Wolf",
+      "dossier": "Sabine Wolf",
+      "journal": "8f9c507f52c3011b8faa86c9f9d92f0c81192d82bdc1ad395aacc99597048a2a"
+    }
+  ],
+  "clean-feed": [
+    {
+      "seed": 201113,
+      "width": 390,
+      "rows": 28,
+      "fresh": 28,
+      "foreign": 0,
+      "rating_errors": 0,
+      "links": 28,
+      "wrong_links": 0,
+      "card": "Jürgen Wolf",
+      "dossier": "Jürgen Wolf",
+      "journal": "00ab3afc45a515101d1bde636914abe2edf18351a412031bce9af55afc295c93"
+    },
+    {
+      "seed": 201113,
+      "width": 1440,
+      "rows": 28,
+      "fresh": 28,
+      "foreign": 0,
+      "rating_errors": 0,
+      "links": 28,
+      "wrong_links": 0,
+      "card": "Jürgen Wolf",
+      "dossier": "Jürgen Wolf",
+      "journal": "00ab3afc45a515101d1bde636914abe2edf18351a412031bce9af55afc295c93"
+    }
+  ],
+  "195edges": [
+    {
+      "seed": 201013,
+      "empty": 202013,
+      "width": 390,
+      "rows": 20,
+      "earlier": "0e28e74517895ac3",
+      "advanced": "2c3a9e2125679be7",
+      "restored": "0e28e74517895ac3",
+      "old_writes_rejected": 4,
+      "old_responses_released": 4,
+      "user_runs": 1
+    },
+    {
+      "seed": 201013,
+      "empty": 202013,
+      "width": 1440,
+      "rows": 20,
+      "earlier": "0e28e74517895ac3",
+      "advanced": "2c3a9e2125679be7",
+      "restored": "0e28e74517895ac3",
+      "old_writes_rejected": 4,
+      "old_responses_released": 4,
+      "user_runs": 1
+    }
+  ],
+  "receipt": [
+    {
+      "width": 390,
+      "seed": 201203,
+      "posts": 2,
+      "replayed": true,
+      "cash_minor": -12345,
+      "entries": 1
+    },
+    {
+      "width": 1440,
+      "seed": 201204,
+      "posts": 2,
+      "replayed": true,
+      "cash_minor": -12345,
+      "entries": 1
+    }
+  ],
+  "reopen2": [
+    {
+      "seed": 201311,
+      "width": 390,
+      "old_confirm": 412,
+      "receipt_count": 0,
+      "rename": 200,
+      "new_rows": 1,
+      "cash_delta": 0
+    },
+    {
+      "seed": 201312,
+      "width": 1440,
+      "old_confirm": 412,
+      "receipt_count": 0,
+      "rename": 200,
+      "new_rows": 1,
+      "cash_delta": 0
+    }
+  ],
+  "profiled_rust": [
+    "test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.95s",
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 57.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s",
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.69s",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 10.41s"
+  ],
+  "node": {
+    "passed": 12,
+    "failed": 0
+  }
+}
