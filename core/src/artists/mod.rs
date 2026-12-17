@@ -186,6 +186,10 @@ pub struct Ledger {
     studios: BTreeMap<i64, Studio>,
     projects: BTreeMap<i64, Project>,
     receipts: BTreeMap<(String, String), Record>,
+    // No new clock. R6 can already have committed activities after
+    // the displayed minute (a turn resolves several intents together).
+    committed_until: BTreeMap<u32, i64>,
+    last_seq: i64,
 }
 
 fn adult(w: &World, id: u32, t: SimTime) -> Result<&Resident> {
@@ -246,6 +250,18 @@ pub fn split(cast: &[Credit], fee: i64) -> Result<Vec<Payment>> {
 
 fn schedule(w: &World, id: u32, t: SimTime) -> Result<()> {
     let r = adult(w, id, t)?;
+    let end = t.plus_minutes(SESSION);
+    // Decline known wakes rather than suppressing another ordinary turn.
+    ensure!(
+        !w.artists.committed_until.get(&id).is_some_and(|x| *x > t.0)
+            && t.next_periodic(crate::sim::weekly_phase(id), crate::time::MIN_PER_WEEK) >= end
+            && !r.wake_at.is_some_and(|x| x >= t && x < end)
+            && !w
+                .agendas
+                .get(&id)
+                .is_some_and(|agenda| agenda.active.iter().any(|p| p.due > t && p.due < end)),
+        "Busy"
+    );
     // R6 only defines daily work duration. Assume a 09:00 start,
     // 30 minutes' return, 150 minutes for current studies on weekdays.
     let job = r.occupation.as_ref().map_or_else(
@@ -305,6 +321,32 @@ fn render(p: &Project) -> Result<Mix> {
     Ok(m)
 }
 impl Ledger {
+    pub(crate) fn observe(
+        &mut self,
+        id: u32,
+        at: SimTime,
+        actions: &[crate::model::ResolvedAction],
+    ) {
+        let minutes = actions
+            .iter()
+            .fold(0i64, |acc, a| acc.saturating_add(a.minutes.max(0)));
+        if minutes > 0 {
+            let end = at.0.saturating_add(minutes);
+            let through = self.committed_until.entry(id).or_default();
+            *through = (*through).max(end);
+        }
+    }
+    pub(crate) fn digest(&self, seed: u64) -> u64 {
+        if self.receipts.is_empty() {
+            return seed;
+        }
+        // Include the artistic state, not the location of this copy or
+        // opaque file-bound anti-staleness tokens in request receipts.
+        let projection = serde_json::to_vec(&(&self.studios, &self.projects))
+            .expect("artists projection serializes");
+        crate::rng::mix(seed, crate::rng::fnv1a(&projection))
+    }
+
     fn studio(&self, id: i64) -> Result<&Studio> {
         self.studios.get(&id).context("NoStudio")
     }
@@ -359,6 +401,7 @@ impl Ledger {
         let a = r.actor;
         ensure!(
             seq > 1
+                && seq > self.last_seq
                 && r.stamp.expected_revision == seq - 1
                 && t == r.stamp.expected_minute
                 && r.stamp.seed == w.seed
@@ -530,6 +573,7 @@ pub(crate) fn apply(w: &mut World, t: SimTime, record: &Record) {
     let a = r.actor;
     let id = record.seq;
     let log = &mut w.artists;
+    log.last_seq = id;
     match &r.action {
         Action::Found { title } => {
             log.studios.insert(
@@ -615,7 +659,9 @@ pub(crate) fn apply(w: &mut World, t: SimTime, record: &Record) {
         Action::Release { project } => {
             log.projects.get_mut(project).unwrap().release = Some(id);
             for payment in &record.effect.transfers {
-                w.residents.get_mut(&payment.member).unwrap().cash_minor += payment.amount_minor;
+                let member = w.residents.get_mut(&payment.member).unwrap();
+                member.cash_minor += payment.amount_minor;
+                member.life.peak_cash = member.life.peak_cash.max(member.cash_minor);
             }
         }
         Action::Cancel { project } => log.projects.get_mut(project).unwrap().cancelled = Some(id),
