@@ -68,14 +68,17 @@ def route(seed,folder):
     with sqlite3.connect(f"file:{db}?mode=ro",uri=True) as c:
         rows=c.execute("select seq,t,payload from events where kind='housing_v1' order by seq").fetchall()
         trace=[]
+        boundary_booking_ids=[]
         for seq,minute,payload in rows:
             e=json.loads(payload)["record"]
             if e["op"]=="boundary":
                 trace.append([seq,minute,e["step"],e["paid_minor"],e["recipient"]])
+                boundary_booking_ids.append(e["booking"])
         assert [r[2:] for r in trace]==[["arrive",12000,owner],["depart",345,guest]]
+        assert boundary_booking_ids == res['event_refs'] * 2, 'settlement points to a different booking'
         assert len(rows)==7
     print(json.dumps(dict(seed=seed,actors=actors,off=off,conflict=no,initial=empty["revision"],
-                         booking=res["event_refs"][0],events=len(rows),trace=trace),ensure_ascii=False))
+                         booking=res["event_refs"][0],events=len(rows),trace=trace,boundary_booking_ids=boundary_booking_ids),ensure_ascii=False))
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
