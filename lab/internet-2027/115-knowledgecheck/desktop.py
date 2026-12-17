@@ -49,9 +49,12 @@ def launch(binary, root, profile):
 
 def main(binary, root, sample):
     with tempfile.TemporaryDirectory() as tmp, launch(binary,root,tmp) as (host,api):
+        # Fresh profiles default to API models; the local no-key demo is the intended fixture.
+        settings=api('/app/api/settings',{"mode":"mock","check_updates":False})
+        assert settings["mode"]=="mock" and settings["check_updates"] is False
         save=api('/app/api/worlds',{"name":"Проверка оснований","residents":32,
                                     "seed":int(sample.name),"studio":False})
-        assert save["opened"]
+        assert save["opened"], save
         def state():
             w=api("/api/world")
             return [w["world_id"],w["now_minutes"],w["digest"],
