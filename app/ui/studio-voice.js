@@ -1,6 +1,7 @@
 // At most one recorder OR uncommitted audio buffer per Studio page.
 // Raw bytes live only in this closure and (locally) a single-use worker.
 import { ask, choosePack, currentWorld, hasSignal, localText, modelName, pcm16k, safeText, startWorker } from './voice-local.js';
+import { mountReview } from './voice-review.js';
 
 let active, selectedPack, selectedEngine;
 // A hidden co-author can already be mounted behind the creation dialog.
@@ -31,6 +32,8 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
     </select>
     <select aria-label="Язык диктовки">
       <option value="multi">RU + UK</option><option value="ru">Русский</option><option value="uk">Українська</option>
+      <option value="ru-pause">Русский · по паузам</option>
+      <option value="uk-pause">Українська · за паузами</option>
     </select>
     <button type="button" data-voice="pack">Выбрать модель</button>
     <input type="file" hidden accept=".awv" aria-label="Файл модели Whisper">
@@ -43,6 +46,8 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
     Один раз запустите в папке проекта: <code>py scripts/voice-local-pack.py --download base</code>.
     Выберите полученный файл .awv. Запись не загружается в сеть. В режиме RU + UK
     Whisper выбирает один основной язык на всю запись. Часть фразы может быть переведена.
+    «По паузам» делит запись на части (до трёх). Сделайте паузу около секунды. Это медленнее, результат может быть хуже.
+    Пакет Small вместо Base: параметр <code>--download small</code>. Требует больше памяти.
   </details>
   <div class="voice-confirm" hidden>
     <p></p>
@@ -54,7 +59,9 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
   const guide = host.querySelector('details');
   const control = action => host.querySelector(`[data-voice="${action}"]`);
   const upload = host.querySelector('.voice-confirm');
+  const review = mountReview(host, input);
   const show = (stage, message) => {
+    review.stage(stage === 'idle');
     host.dataset.stage = stage;
     language.disabled = engine.disabled = stage !== 'idle';
     control('pack').hidden = stage !== 'idle' || engine.value !== 'local';
@@ -67,6 +74,11 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
   };
   function refresh() {
     engine.value = ready ? selectedEngine || 'deepgram' : 'local';
+    const cloud = engine.value === 'deepgram';
+    if (cloud) language.value = language.value.replace(/-pause$/, '');
+    for (const option of language.querySelectorAll('option[value$="-pause"]')) {
+      option.disabled = option.hidden = cloud;
+    }
     show('idle', 'До 90 секунд. Запись не отправляется автоматически.');
     control('start').disabled = false;
     if (engine.value === 'local') choosePack(selectedPack, status, control('start'));
@@ -90,6 +102,7 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
   file.onchange = event => {
     // Do not route a model selection through the portrait uploader.
     event.stopPropagation();
+    if (!host.isConnected || host.dataset.stage !== 'idle') { file.value = ''; return; }
     selectedEngine = 'local';
     selectedPack = file.files[0];
     file.value = '';
@@ -100,6 +113,8 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
     if (host.dataset.stage !== 'idle' || !host.isConnected) return;
     const local = engine.value === 'local';
     const pack = selectedPack;
+    const split = local && language.value.endsWith('-pause');
+    const lang = language.value.replace(/-pause$/, '');
     if (local ? !modelName(pack) : !ready || engine.value !== 'deepgram') return;
     cancelVoice();
     let stream, recorder, clock, audio, worker, size = 0;
@@ -202,7 +217,7 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
             return discard('Тишина или шум. Повторите запись в тихом месте.');
           }
           const seconds = pcm.length / 16000; // buffer ownership moves to the worker
-          const reply = await ask(worker, {language: language.value, pcm}, request.signal);
+          const reply = await ask(worker, {language: lang, split, pcm}, request.signal);
           worker.terminate();
           if (!current()) return;
           if (!localText(reply.text, seconds)) {
@@ -213,7 +228,7 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
           }
           text = reply.text;
         } else {
-          const query = new URLSearchParams({ language: language.value, revision, admit });
+          const query = new URLSearchParams({ language: lang, revision, admit });
           const result = await fetch(`/app/api/studio/${encodeURIComponent(worldId)}/dictation?${query}`, {
             method: 'POST', body: audio, signal: request.signal, redirect: 'error', mode: 'same-origin',
             headers: { 'X-AIWorld': '1', 'X-Studio-Consent': 'deepgram', 'Content-Type': audio.type },
@@ -227,9 +242,10 @@ export function mountVoice(host, input, { worldId, revision, admit, ready }) {
         if (input.value !== original || input.disabled) return edited();
         const combined = original + (original && !/\s$/.test(original) ? ' ' : '') + text;
         if (combined.length > input.maxLength) return discard('Не хватает места для расшифровки. Текст не обрезан. Продиктуйте короче.');
-        discard('Проверьте имена, числа и поправки. Модели текст ещё не отправлен.');
+        discard('Проверьте имена, числа и отрицания. Автору текст не отправлен.');
         input.value = combined;
         input.dispatchEvent(new Event('input', { bubbles: true }));
+        review.open();
         input.focus();
       } catch {
         discard('Не удалось получить расшифровку. Можно продолжить с клавиатуры.');
