@@ -285,6 +285,45 @@ fn generated(db: &Path, p: &Pack, roster: &[(u32, String)]) -> Result<Vec<Value>
     Ok(results)
 }
 
+// Matched unguarded alternative for the first brief only, before anyone
+// has even proposed a service. Ordinary R6 can study a language; it cannot
+// enforce the founder's conditions on that bypass. Never count this as uptake.
+fn direct_control(db: &Path, actor: u32, t: SimTime) -> Result<Value> {
+    use aiworld_core::model::Primitive;
+    let mut sim = Sim::open_saved(
+        db,
+        pack()?,
+        Brain::new(Box::new(MockMind), CacheMode::Record),
+    )?;
+    let initial = sim.world.residents[&actor]
+        .languages
+        .get("pl")
+        .copied()
+        .unwrap_or_default();
+    let cash = sim.world.residents[&actor].cash_minor;
+    let actions = sim.act_now(
+        actor,
+        "Проверка без условий",
+        vec![Primitive::StudyLanguage {
+            language: "pl".into(),
+            minutes: 30,
+        }],
+        t,
+    )?;
+    ensure!(actions.len() == 1 && actions[0].ok && actions[0].minutes == 30);
+    ensure!(cash == sim.world.residents[&actor].cash_minor);
+    let result = sim.world.residents[&actor].languages["pl"];
+    ensure!(
+        sim.store
+            .event_counts()?
+            .iter()
+            .all(|(k, _)| k != "composer_v1")
+    );
+    Ok(
+        json!({"no_quorum":true,"actor":actor,"before_after":[initial,result],"minutes":30,"amount_minor":0}),
+    )
+}
+
 fn main() -> Result<()> {
     let dir = env::args()
         .nth(1)
@@ -315,6 +354,10 @@ fn main() -> Result<()> {
     drop(sim);
     ensure!(!dir.join("start.db-wal").exists() && roster.len() >= 3);
     let p = pack()?;
+    let unguarded = dir.join("direct.db");
+    ensure!(!unguarded.exists());
+    fs::copy(&db, &unguarded)?;
+    let baseline = direct_control(&unguarded, roster[1].0, t)?;
     let mut variants = BTreeSet::new();
     for (id, _) in &roster {
         let o = Owner::open(&db, &p, *id, true)?;
@@ -339,7 +382,7 @@ fn main() -> Result<()> {
     }
     println!(
         "{}",
-        json!({"seed":seed,"minute":t.0,"eligible":roster.len(),"proposals":variants.len(),"generated":examples,"cases":rows})
+        json!({"seed":seed,"minute":t.0,"eligible":roster.len(),"direct":baseline,"proposals":variants.len(),"generated":examples,"cases":rows})
     );
     Ok(())
 }

@@ -152,6 +152,11 @@ def campaign(cfg, seed, tmp, manual):
     raw, cost = invoke(matrix, tmp)
     trial = json.loads(raw)
     assert trial["seed"] == seed
+    first = trial["cases"][0]["steps"][0]
+    assert trial["direct"]["actor"] == first["actor"]
+    if first["reason"] == "Applied":
+        assert first["before_after"] == trial["direct"]["before_after"]
+        assert first["minutes"] == trial["direct"]["minutes"]
     for i in range(1, 13):
         assert digest(tmp / f"case-{i}-0.db") == digest(tmp / f"case-{i}-1.db")
     for i in [11, 12]:
