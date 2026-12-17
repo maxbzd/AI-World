@@ -38,12 +38,16 @@ def delta(a,b,skip_god=False):
     import itertools
     with read(a) as da,read(b) as db:
         # Ignore only the one explicitly marked follow operation for a secondary diagnostic.
-        def rows(c):
+        def rows(c,allow_marker):
+            skipped=False
             for row in c.execute(SELECT):
-                v=json.loads(row[4])
-                if skip_god and row[2]=="god" and any(o.get("op")=="observe" for o in v.get("ops",[])): continue
+                if allow_marker and not skipped and row[1:4]==(0,"god",None):
+                    marker={"type":"god","targets":[1],"ops":[{"op":"observe","enabled":True}],"note":""}
+                    if enc(json.loads(row[4]))==enc(marker):
+                        skipped=True
+                        continue
                 yield row
-        for i,(x,y) in enumerate(itertools.zip_longest(rows(da),rows(db)),1):
+        for i,(x,y) in enumerate(itertools.zip_longest(rows(da,False),rows(db,skip_god)),1):
             if x is None or y is None or (x[1:] if skip_god else x)!=(y[1:] if skip_god else y):
                 def short(r):
                     return None if r is None else {"seq":r[0],"t":r[1],"kind":r[2],"subject":r[3],"row_sha256":hashlib.sha256(enc(r)).hexdigest()}

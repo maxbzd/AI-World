@@ -1,6 +1,6 @@
-import copy, tempfile, unittest
+import copy, tempfile, unittest, sqlite3, json
 from pathlib import Path
-from run import clone,sha,read
+from run import clone,sha,read,delta
 from audit import load,validate
 class Tests(unittest.TestCase):
     def setUp(self):self.data=load(Path(__file__).resolve().parent/'evidence')
@@ -45,4 +45,18 @@ class Tests(unittest.TestCase):
             f=Path(t)/'test.db'; f.touch(); Path(str(f)+'-wal').write_bytes(b'pending')
             with self.assertRaisesRegex(ValueError,'uncheckpointed'):
                 with read(f):pass
+    def test_only_one_exact_follow_on_right(self):
+        marker={"type":"god","targets":[1],"ops":[{"op":"observe","enabled":True}],"note":""}
+        def db(p,entries):
+            with sqlite3.connect(p) as c:
+                c.execute("create table events(seq integer,t integer,kind text,subject integer,payload text)")
+                c.executemany("insert into events values(?,?,?,?,?)",[(i+1,0,"god",None,json.dumps(x)) for i,x in enumerate(entries)])
+        with tempfile.TemporaryDirectory() as t:
+            a=Path(t)/'empty';db(a,[])
+            for i,(entries,equal) in enumerate([([marker],True),([marker,marker],False),
+                ([dict(marker,targets=[2])],False),([dict(marker,ops=marker["ops"]+[{"op":"attention","weeks":2}])],False),
+                ([dict(marker,ops=[{"op":"observe","enabled":1}])],False)]):
+                b=Path(t)/str(i);db(b,entries)
+                self.assertEqual(delta(a,b,True) is None,equal)
+                self.assertIsNotNone(delta(b,a,True))
 if __name__=='__main__':unittest.main()
