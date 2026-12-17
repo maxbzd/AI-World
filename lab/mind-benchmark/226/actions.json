@@ -1,0 +1,206 @@
+[
+  {
+    "key": "carton",
+    "seed": 2266401,
+    "setup": null,
+    "arms": [
+      {
+        "kind": "plan",
+        "goal": "Отвести картон в клуб",
+        "next": "Уточнить окно приёма",
+        "days": 1,
+        "to": null
+      },
+      {
+        "kind": "review",
+        "id": 1,
+        "update": "Уточню окно",
+        "next": null,
+        "days": 1
+      }
+    ]
+  },
+  {
+    "key": "labels",
+    "seed": 2266402,
+    "setup": {
+      "kind": "plan",
+      "goal": "Проверить ярлыки",
+      "next": "Пересчитать стопки",
+      "days": 1,
+      "to": null
+    },
+    "arms": [
+      {
+        "kind": "review",
+        "id": 1,
+        "update": "Стопки посчитаны",
+        "next": "Сверить две спорные этикетки",
+        "days": 2
+      },
+      {
+        "kind": "plan",
+        "goal": "Проверить ярлыки",
+        "next": "Сверить две спорные этикетки",
+        "days": 1,
+        "to": null
+      }
+    ]
+  },
+  {
+    "key": "rehearsal",
+    "seed": 2266403,
+    "setup": {
+      "kind": "plan",
+      "goal": "Найти подмену осветителю",
+      "next": "Спросить о смене",
+      "days": 1,
+      "to": null
+    },
+    "arms": [
+      {
+        "kind": "review",
+        "id": 1,
+        "update": "От подмены отказались",
+        "next": null,
+        "days": 1
+      },
+      {
+        "kind": "review",
+        "id": 1,
+        "update": "Продолжаю поиск",
+        "next": "Повторно попросить",
+        "days": 1
+      }
+    ]
+  },
+  {
+    "key": "drawer",
+    "seed": 2266404,
+    "setup": {
+      "kind": "plan",
+      "goal": "Снять размеры ящика",
+      "next": "Взять линейку",
+      "days": 1,
+      "to": null
+    },
+    "arms": [
+      {
+        "kind": "plan",
+        "goal": "Схема расположения инструмента",
+        "next": "Пронумеровать секции",
+        "days": 3,
+        "to": null
+      },
+      {
+        "kind": "review",
+        "id": 1,
+        "update": "Отменяю замеры",
+        "next": "Составить схему секций",
+        "days": 1
+      }
+    ]
+  },
+  {
+    "key": "carton-rep",
+    "seed": 2266501,
+    "setup": null,
+    "arms": [
+      {
+        "kind": "plan",
+        "goal": "Отвести картон в клуб",
+        "next": "Уточнить окно приёма",
+        "days": 1,
+        "to": null
+      },
+      {
+        "kind": "review",
+        "id": 1,
+        "update": "Уточню окно",
+        "next": null,
+        "days": 1
+      }
+    ]
+  },
+  {
+    "key": "labels-rep",
+    "seed": 2266502,
+    "setup": {
+      "kind": "plan",
+      "goal": "Проверить ярлыки",
+      "next": "Пересчитать стопки",
+      "days": 1,
+      "to": null
+    },
+    "arms": [
+      {
+        "kind": "review",
+        "id": 1,
+        "update": "Стопки посчитаны",
+        "next": "Сверить две спорные этикетки",
+        "days": 2
+      },
+      {
+        "kind": "plan",
+        "goal": "Проверить ярлыки",
+        "next": "Сверить две спорные этикетки",
+        "days": 1,
+        "to": null
+      }
+    ]
+  },
+  {
+    "key": "rehearsal-rep",
+    "seed": 2266503,
+    "setup": {
+      "kind": "plan",
+      "goal": "Найти подмену осветителю",
+      "next": "Спросить о смене",
+      "days": 1,
+      "to": null
+    },
+    "arms": [
+      {
+        "kind": "review",
+        "id": 1,
+        "update": "От подмены отказались",
+        "next": null,
+        "days": 1
+      },
+      {
+        "kind": "review",
+        "id": 1,
+        "update": "Продолжаю поиск",
+        "next": "Повторно попросить",
+        "days": 1
+      }
+    ]
+  },
+  {
+    "key": "drawer-rep",
+    "seed": 2266504,
+    "setup": {
+      "kind": "plan",
+      "goal": "Снять размеры ящика",
+      "next": "Взять линейку",
+      "days": 1,
+      "to": null
+    },
+    "arms": [
+      {
+        "kind": "plan",
+        "goal": "Схема расположения инструмента",
+        "next": "Пронумеровать секции",
+        "days": 3,
+        "to": null
+      },
+      {
+        "kind": "review",
+        "id": 1,
+        "update": "Отменяю замеры",
+        "next": "Составить схему секций",
+        "days": 1
+      }
+    ]
+  }
+]
