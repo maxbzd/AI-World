@@ -1,0 +1,102 @@
+{
+  "baseline": {
+    "files": {
+      "config.json": {
+        "digest": "6988f134db143052042f2bd6e0c897bc6a605189",
+        "size": 727
+      },
+      "generation_config.json": {
+        "digest": "432531a002c181a19de338313d2375e9d7494d7e",
+        "size": 238
+      },
+      "merges.txt": {
+        "digest": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+        "size": 1671839
+      },
+      "model-00001-of-00003.safetensors": {
+        "digest": "75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6",
+        "size": 3957900840
+      },
+      "model-00002-of-00003.safetensors": {
+        "digest": "0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1",
+        "size": 3987450520
+      },
+      "model-00003-of-00003.safetensors": {
+        "digest": "7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d",
+        "size": 99630640
+      },
+      "model.safetensors.index.json": {
+        "digest": "4747b0297d3109f14db49886972e3369c9a00b2a",
+        "size": 32819
+      },
+      "tokenizer.json": {
+        "digest": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "size": 11422654
+      },
+      "tokenizer_config.json": {
+        "digest": "51c1be0d9192e7f6e6596de71d0f07d58fbc32ac",
+        "size": 9377
+      },
+      "vocab.json": {
+        "digest": "4783fe10ac3adce15ac8f358ef5462739852c569",
+        "size": 2776833
+      }
+    },
+    "repo": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+  },
+  "baseline8": {
+    "files": {
+      "config.json": {
+        "digest": "d46195ac87f837ad233d02b2f80f148bf7c005e0",
+        "size": 728
+      },
+      "generation_config.json": {
+        "digest": "20a8a9156fc8c3f25295ca067f61fdf120d517c5",
+        "size": 239
+      },
+      "merges.txt": {
+        "digest": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7",
+        "size": 1671853
+      },
+      "model-00001-of-00005.safetensors": {
+        "digest": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+        "size": 3996250744
+      },
+      "model-00002-of-00005.safetensors": {
+        "digest": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+        "size": 3993160032
+      },
+      "model-00003-of-00005.safetensors": {
+        "digest": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+        "size": 3959604768
+      },
+      "model-00004-of-00005.safetensors": {
+        "digest": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+        "size": 3187841392
+      },
+      "model-00005-of-00005.safetensors": {
+        "digest": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff",
+        "size": 1244659840
+      },
+      "model.safetensors.index.json": {
+        "digest": "2b85c00f1b118961cd7a477e2bba0fe197a4ce1a",
+        "size": 32878
+      },
+      "tokenizer.json": {
+        "digest": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "size": 11422654
+      },
+      "tokenizer_config.json": {
+        "digest": "417d038a63fa3de29cfde265caedae14d1a58d92",
+        "size": 9732
+      },
+      "vocab.json": {
+        "digest": "4783fe10ac3adce15ac8f358ef5462739852c569",
+        "size": 2776833
+      }
+    },
+    "repo": "Qwen/Qwen3-8B",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+  }
+}
