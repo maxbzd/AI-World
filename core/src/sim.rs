@@ -27,6 +27,7 @@ const DISTRESS_COOLDOWN_DAYS: i64 = 60;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum TaskKind {
+    Ride(i64),
     MonthStart,
     Payday,
     Meeting,
@@ -155,6 +156,9 @@ impl Sim {
         let mut sim = Sim::new(store, pack, brain);
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
         sim.store.visit_events(|seq, t, ev| {
+            if let Event::RideV1 { entry } = &ev {
+                crate::rides::validate(&sim.world, Some(&sim.pack), t, seq, entry)?;
+            }
             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {
                 if *pack_hash != sim.pack.hash {
                     bail!(
@@ -179,6 +183,7 @@ impl Sim {
         } else if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
             sim.world.now = SimTime(now);
         }
+        sim.world.rides.check_clock(sim.world.now)?;
         sim.rebuild_queue();
         Ok(sim)
     }
@@ -249,9 +254,16 @@ impl Sim {
         Ok(())
     }
 
+    pub(crate) fn schedule_ride(&mut self, seq: i64, at: SimTime) {
+        self.queue.push(Reverse(Task { at, kind: TaskKind::Ride(seq), id: 0 }));
+    }
+
     pub(crate) fn rebuild_queue(&mut self) {
         let now = self.world.now;
         self.queue.clear();
+        for (seq, quote) in self.world.rides.pending() {
+            self.queue.push(Reverse(Task { at: SimTime(quote.arrival), kind: TaskKind::Ride(seq), id: 0 }));
+        }
         self.queued.clear();
         self.queue.push(Reverse(Task { at: now.next_monthly(1, 0), kind: TaskKind::MonthStart, id: 0 }));
         self.queue.push(Reverse(Task { at: now.next_monthly(5, 8 * 60), kind: TaskKind::Payday, id: 0 }));
@@ -356,7 +368,7 @@ impl Sim {
         }
         let t = self.world.now;
         self.store.begin()?;
-        let res = self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() });
+        let res = self.guard_rides().and_then(|_| self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() }));
         match res {
             Ok(()) => self.store.commit()?,
             Err(e) => {
@@ -488,6 +500,7 @@ impl Sim {
     }
 
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
+        self.guard_rides()?;
         while let Some(Reverse(task)) = self.queue.peek().copied() {
             if task.at > until {
                 break;
@@ -495,6 +508,12 @@ impl Sim {
             self.queue.pop();
             self.world.now = task.at;
             match task.kind {
+                TaskKind::Ride(seq) => {
+                    if let Some(result) = crate::rides::arrival(&self.world, task.at, seq)? {
+                        let entry = Box::new(crate::rides::Entry::Arrival { result });
+                        self.emit(task.at, Event::RideV1 { entry })?;
+                    }
+                }
                 TaskKind::MonthStart => {
                     self.month_start(task.at)?;
                     self.queue.push(Reverse(Task { at: task.at.next_monthly(1, 0), ..task }));
@@ -979,7 +998,7 @@ impl Sim {
             self.emit(clock, Event::ActionResolved { id, intent: intent.clone(), actions })?;
             clock = clock.plus_minutes(minutes);
         }
-        if allow_routine && clock < t.plus_days(1) {
+        if allow_routine && clock < t.plus_days(1) && !self.world.rides.busy(id, clock) {
             let me = &self.world.residents[&id];
             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
                 let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
@@ -989,7 +1008,7 @@ impl Sim {
                 self.stats.actions_ok += 1;
             }
         }
-        if weekly && offline && player.is_none() && self.reading.rule.is_some() {
+        if weekly && offline && player.is_none() && self.reading.rule.is_some() && !self.world.rides.busy(id, clock) {
             let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
             if let Some((at, event)) = self.reading.after_plans(&self.world, id, t, clock, judge, &context)? {
                 self.emit(at, event)?;
@@ -1098,6 +1117,9 @@ impl Sim {
     /// A resident does something now, as if they had decided it: judged by the same rules, recorded as an action.
     /// Used by tests and by tools that act for a person.
     pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
+        if t != self.world.now && self.world.rides.participated(id) {
+            bail!("Нельзя задним числом менять занятость участника поездки");
+        }
         self.world.price_level = self.pack.inflation_at(t);
         let view = self.full_view(id, t);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
@@ -1106,7 +1128,10 @@ impl Sim {
             judge.resolve(&self.world, id, intent, &prims, t, &context)?
         };
         self.store.begin()?;
-        self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
+        if let Err(e) = self.guard_rides().and_then(|_| self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })) {
+            self.store.rollback()?;
+            return Err(e);
+        }
         self.store.commit()?;
         Ok(actions)
     }

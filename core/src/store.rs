@@ -17,6 +17,7 @@ struct LlmRow {
 }
 
 pub struct Store {
+    pub(crate) ride_key: Option<u64>,
     conn: Connection,
     in_tx: Cell<bool>,
     /// Model answers received but not yet written. They are written at commit, and also after a
@@ -63,8 +64,10 @@ impl Store {
     fn connect(path: &Path) -> Result<Store> {
         let conn = Connection::open(path).with_context(|| format!("opening {}", path.display()))?;
         conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;
-        Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
+        Ok(Store { ride_key: crate::rides::file_key(path), conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
     }
+
+    pub(crate) fn ride_db(&self) -> &Connection { &self.conn }
 
     pub fn begin(&self) -> Result<()> {
         if !self.in_tx.get() {
@@ -147,12 +150,18 @@ impl Store {
     /// One ordered read snapshot. Borrow the SQLite text only until the next step;
     /// replay can drop each decoded event before reading the next one.
     pub(crate) fn visit_events(&self, mut visit: impl FnMut(i64, SimTime, Event) -> Result<()>) -> Result<()> {
-        let mut st = self.conn.prepare("SELECT t, payload, seq FROM events ORDER BY seq")?;
+        let mut st = self.conn.prepare("SELECT t, payload, seq, kind, subject FROM events ORDER BY seq")?;
         let mut rows = st.query([])?;
         while let Some(row) = rows.next()? {
             let t = SimTime(row.get(0)?);
             let payload = row.get_ref(1)?.as_str()?;
-            visit(row.get(2)?, t, serde_json::from_str(payload).context("corrupt event payload")?)?;
+            let event: Event = serde_json::from_str(payload).context("corrupt event payload")?;
+            let kind = row.get_ref(3)?.as_str()?;
+            if (kind == "ride_v1" || matches!(event, Event::RideV1 { .. }))
+                && (kind != event.kind() || row.get::<_, Option<u32>>(4)?.is_some()) {
+                bail!("Неверный индекс поездки");
+            }
+            visit(row.get(2)?, t, event)?;
         }
         Ok(())
     }

@@ -95,6 +95,11 @@ impl Judge<'_> {
     /// they could go): a wish like "reply to Ihor" can only be carried out knowing what Ihor wrote.
     pub fn resolve(&self, world: &World, who: ResidentId, intent: &str, planned: &[Primitive], at: SimTime, context: &DecisionContext) -> Result<Vec<ResolvedAction>> {
         let me = &world.residents[&who];
+        if world.rides.busy(who, at) {
+            let mut a = ResolvedAction::new(Primitive::Noop);
+            a.note = "Занят в городской поездке".into();
+            return Ok(vec![a]);
+        }
         if me.deployed {
             let mut a = ResolvedAction::new(Primitive::Noop);
             a.note = "is serving in the army".into();
@@ -167,6 +172,12 @@ impl Judge<'_> {
                 continue;
             }
             match &p {
+                Primitive::Meet { who, .. } | Primitive::Say { to: who, .. }
+                | Primitive::Date { who } | Primitive::Propose { who }
+                    if world.rides.busy(*who, at) => {
+                        // Do not disclose another resident's route or their driver.
+                        a.note = "Собеседник недоступен для встречи".into();
+                    }
                 Primitive::Society { action } => {
                     use crate::society::{Action, Change};
                     match world.society.validate(world, who, at, cash, action) {

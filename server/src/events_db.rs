@@ -33,6 +33,12 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        // Private owner intervention: expose only a placeholder so HTTP and WS cursors advance.
+        if kind == "ride_v1" || payload["type"] == "ride_v1" {
+            out.push(json!({"seq":seq, "t":null, "date":null, "kind":"private", "subject":null, "payload":{"type":"private"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -77,4 +83,24 @@ mod tests {
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
+
+    #[test]
+    fn ride_private_page_advances_but_never_shows_riders() {
+        let db = std::env::temp_dir().join(format!("ride-public-{}.db", std::process::id()));
+        assert!(!db.exists());
+        let c = Connection::open(&db).unwrap();
+        c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+        for (i, (kind, ty)) in [("ride_v1","ride_v1"), ("effects","ride_v1"), ("ride_v1","effects")].into_iter().enumerate() {
+            let payload = json!({"type":ty, "passenger":399,"driver":400, "route":"private_district"});
+            c.execute("INSERT INTO events VALUES (?,123,?,399,?)", params![i as i64+1,kind,payload.to_string()]).unwrap();
+        }
+        drop(c);
+        let (rows,last)=events_after(&db,0,3).unwrap();
+        assert_eq!((rows.len(),last),(3,3));
+        for (i,row) in rows.iter().enumerate(){
+            assert_eq!(row,&json!({"seq":i+1,"t":null,"date":null,"kind":"private","subject":null,"payload":{"type":"private"}}));
+        }
+        std::fs::remove_file(db).unwrap();
+    }
+
 }

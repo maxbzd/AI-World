@@ -56,6 +56,7 @@ impl SavedReplay {
             "Дата мира отстаёт от журнала в записи №{seq}"
         );
         match ev {
+            Event::RideV1 { entry } => crate::rides::validate(world, None, at, seq, entry)?,
             Event::WorldCreated {
                 residents, start, ..
             } => {
@@ -90,6 +91,7 @@ impl SavedReplay {
             world.residents.len() >= self.founders as usize,
             "Не хватает начальных записей жителей"
         );
+        world.rides.check_clock(self.now)?;
         world.now = self.now;
         Ok(())
     }

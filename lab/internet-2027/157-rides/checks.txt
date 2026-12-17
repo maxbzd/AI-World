@@ -1,0 +1,25 @@
+e32a981289b105c9233795154e348cb6746371b6 · clean tree ad6a17bd5cb93be4bf52896fb9eb697477b60ba7
+Selected lines from clean Rust check; see README.md for commands.
+
+running 10 tests
+test abort_does_not_advance_receipt_or_pay_twice ... ok
+test arrival_changes_both_positions_not_their_homes ... ok
+test bankruptcy_and_move_do_not_invent_income ... ok
+test corrupt_envelopes_and_late_mutations_are_rejected ... ok
+test decline_cancel_and_rebook_use_no_phantom_minutes_or_money ... ok
+test dispatch_matches_nearest_even_when_id_is_larger ... ok
+test incoming_meet_does_not_bypass_occupied_driver_or_expose_route ... ok
+test old_action_watermark_then_clear_road_and_end_of_shift ... ok
+test scheduler_misses_a_real_rendezvous_only_with_trip ... ok
+test stale_sim_and_different_copy_cannot_steal_slot ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.76s
+
+running 113 tests
+test business::tests::print_economics ... ignored
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test result: ok. 111 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 68.88s
+
+running 5 tests
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+test events_db::tests::ride_private_page_advances_but_never_shows_riders ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s

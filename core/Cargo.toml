@@ -1,5 +1,6 @@
 [package]
 name = "aiworld-core"
+default-run = "aiworld"
 version = "0.1.0"
 edition = "2024"
 
@@ -20,3 +21,7 @@ path = "src/main.rs"
 [[example]]
 name = "social80"
 path = "../lab/world-v6/80-social/run.rs"
+
+[[example]]
+name = "rides157"
+path = "../lab/internet-2027/157-rides/run.rs"

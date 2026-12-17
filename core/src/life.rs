@@ -825,6 +825,7 @@ pub fn resolve(w: &World, r: &Resident, t: SimTime, cash: i64, c: &Choice, a: &m
             } else {
                 let guests = w.residents.values().filter(|b| {
                     together(r, b, t)
+                        && !w.rides.busy(b.id, t)
                         && b.age(t) >= 18
                         && r.age(t) >= 18
                         && b.body.energy > 25.
@@ -1028,6 +1029,7 @@ pub fn rendezvous(w: &World, id: u32, t: SimTime) -> Option<Vec<(u32, Delta)>> {
     let (r, o) = (&w.residents[&b.host], &w.residents[&b.guest]);
     let arrive = |x: &Resident| {
         available(x, t)
+            && !w.rides.busy(x.id, t)
             && x.body.health > 14.
             && rng_for(w, x, t.0 as u64).chance(0.76 + 0.23 * x.traits.conscientiousness as f64)
     };
