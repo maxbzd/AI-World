@@ -32,7 +32,10 @@ def build(out):
         if PINS[n]["base"] != BASE or git("rev-parse", PINS[n]["sha"] + "^{commit}").decode().strip() != PINS[n]["sha"]:
             raise ValueError("unexpected pin")
     extract(out, BASE, "Cargo.toml", "Cargo.lock", "core/Cargo.toml", "app/Cargo.toml",
-            "app/src", "server/Cargo.toml", "server/src", "data/world/kyiv-2019")
+            "app/src", "server/Cargo.toml", "server/src", "data/world/kyiv-2019",
+            "data/world/migration.toml", "data/world/start_cities.toml", "data/world/cities", "data/taxonomy",
+            "data/initiative-needs", "data/initiative-needs-atlas", "lab/idea_diversity",
+            "lab/initiatives", "lab/fixtures.json", "lab/study-v1.json", "lab/world-v6/80-social/run.rs")
     extract(out, PINS["112"]["sha"], "core/src")
     extract(out, PINS["108"]["sha"], "core/src/index")
     patch = git("diff", BASE, PINS["108"]["sha"], "--", "core/src/store.rs", "core/src/lib.rs")
