@@ -170,6 +170,7 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            if let Event::SubscriptionV1 { record } = &ev { record.verify(&sim.world, seq, t)?; }
             sim.world.apply(t, &ev);
             Ok(())
         })?;
