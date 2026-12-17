@@ -8,10 +8,19 @@ source=${AIWORLD_SOURCE:-https://github.com/maxbzd/AI-World.git}
 base=5f3e190d7498f94ad6a0635a7e2181822f46b224
 world=067411e0072087d9456662ba3dcb443602671e4d
 money=eaa11d08dfc8d720d1219d7a4319d592c604e6a3
-cd "$out"; git init -q
+if [[ -d $source ]]; then
+  source=$(cd "$source" && pwd)
+  git clone -q --local --no-checkout -- "$source" "$out"
+  cd "$out"
+else
+  cd "$out"; git init -q
+fi
 for sha in "$base" "$world" "$money"; do
-  git fetch -q --depth=1 --no-tags "$source" "$sha"
-  test "$(git rev-parse FETCH_HEAD)" = "$sha"
+  if ! git cat-file -e "$sha^{commit}" 2>/dev/null; then
+    git fetch -q --depth=1 --no-tags "$source" "$sha"
+    test "$(git rev-parse FETCH_HEAD)" = "$sha"
+  fi
+  test "$(git rev-parse "$sha^{commit}")" = "$sha"
 done
 git checkout -q --detach "$world"
 tmp=$(mktemp -d); trap 'rm -r -- "$tmp"' EXIT
