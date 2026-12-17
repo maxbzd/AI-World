@@ -664,3 +664,31 @@ pub(crate) fn apply(w: &mut World, t: SimTime, record: &Record) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn grid_uses_the_same_conflict_predicate_as_the_real_calendar() {
+        let mut n = 0;
+        let mut conflicts = 0;
+        let interval = |a, b| Dates {
+            start: SimTime(a * MIN_PER_DAY),
+            end: SimTime(b * MIN_PER_DAY),
+        };
+        for a in 0..6 {
+            for b in (a + 1)..=6 {
+                for x in 0..6 {
+                    for y in (x + 1)..=6 {
+                        let oracle = (a..b).any(|night| (x..y).contains(&night));
+                        assert_eq!(interval(a, b).overlaps(interval(x, y)), oracle);
+                        n += 1;
+                        conflicts += i64::from(oracle);
+                    }
+                }
+            }
+        }
+        assert_eq!((n, conflicts), (441, 301));
+    }
+}

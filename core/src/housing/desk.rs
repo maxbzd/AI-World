@@ -7,6 +7,9 @@ use std::path::Path;
 
 #[derive(Debug, Serialize)]
 pub struct Catalog {
+    pub simulation: bool,
+    pub currency: &'static str,
+    pub services: [(Service, &'static str); 3],
     pub world_id: String,
     pub now_minute: SimTime,
     pub revision: i64,
@@ -72,6 +75,9 @@ pub fn search(db: &Path, pack: &Pack, filter: &Filter) -> Result<Catalog> {
     let tx = c.transaction()?;
     let (w, revision) = load(&tx, pack)?;
     Ok(Catalog {
+        simulation: true,
+        currency: "UAH",
+        services: [Service::Airbnb, Service::Booking, Service::Classifieds].map(|s| (s, s.label())),
         world_id: scope(db, &w)?,
         now_minute: w.now,
         revision,

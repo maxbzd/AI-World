@@ -577,3 +577,98 @@ fn valid_looking_edit_and_mislabelled_index_are_rejected() {
     assert!(Sim::open_saved(&d.db, pack(), brain()).is_err());
     assert!(search(&d.db, shared(), &visit(d.a.now)).is_err());
 }
+
+#[test]
+fn active_booking_follows_real_asset_id_change_not_the_former_owner() {
+    let d = Db::setup();
+    let a = &d.a;
+    let f = visit(a.now);
+    d.list(Service::Airbnb, Stay::Visit);
+    d.post(d.reserve(&f));
+    {
+        let mut s = d.reach(f.dates.start);
+        s.god(vec![a.owner], vec![GodOp::Kill], "Проверка преемства")
+            .unwrap();
+        // Supply the same typed estate record as the monthly R6 succession;
+        // GodOp::Kill alone does not choose an heir.
+        let ev = aiworld_core::events::Event::Bequest {
+            from: a.owner,
+            to: a.rival,
+            properties: vec![a.property],
+            vehicles: vec![],
+            home: false,
+        };
+        s.store.append(s.world.now, &ev).unwrap();
+    }
+    let heir = open(&d.db);
+    let p = heir.world.residents[&a.rival].properties.last().unwrap().id;
+    let mut s = open(&d.db);
+    let sale = s
+        .act_now(
+            a.rival,
+            "Проверка наследства",
+            vec![Primitive::SellProperty { id: p }],
+            s.world.now,
+        )
+        .unwrap();
+    assert!(!sale[0].ok && sale[0].note.contains("бронь"));
+    let after = d.reach(f.dates.end);
+    assert_eq!(after.world.residents[&a.guest].district, a.from);
+    assert!(
+        after.world.residents[&a.rival]
+            .properties
+            .iter()
+            .any(|item| item.id == p)
+    );
+}
+
+#[test]
+fn one_guest_cannot_hold_two_properties_on_overlapping_dates() {
+    let d = Db::setup();
+    let a = &d.a;
+    let f = visit(a.now);
+    d.list(Service::Airbnb, Stay::Visit);
+    let another = {
+        let mut s = open(&d.db);
+        let p = Primitive::BuyProperty {
+            what: "flat".into(),
+            district: a.to.clone(),
+        };
+        let rows = s
+            .act_now(a.owner, "Соседняя квартира", vec![p], s.world.now)
+            .unwrap();
+        assert!(rows[0].ok);
+        s.world.residents[&a.owner].properties.last().unwrap().id
+    };
+    assert_ne!(another, a.property);
+    d.post(cmd(
+        &d.query(&f),
+        a.owner,
+        "second",
+        Action::List {
+            property: another,
+            terms: terms(Service::Airbnb, Stay::Visit),
+        },
+    ));
+    assert_eq!(d.query(&f).quotes.len(), 2);
+    d.post(d.reserve(&f));
+    let other = d.query(&f);
+    assert_eq!(other.quotes.len(), 1);
+    let action = Action::Reserve {
+        quote: other.quotes[0].clone(),
+    };
+    d.reject(cmd(&other, a.guest, "second-guest", action.clone()));
+    d.post(cmd(&other, a.rival, "yes", action));
+    assert!(d.query(&f).quotes.is_empty());
+}
+
+#[test]
+fn sealed_history_rejects_a_dropped_last_booking_even_if_watermark_follows() {
+    let d = Db::setup();
+    d.list(Service::Booking, Stay::Visit);
+    d.post(d.reserve(&visit(d.a.now)));
+    d.sql("DELETE FROM events WHERE seq=(SELECT MAX(seq) FROM events); UPDATE sqlite_sequence SET seq=(SELECT MAX(seq) FROM events) WHERE name='events';");
+    assert!(Sim::open_saved(&d.db, pack(), brain()).is_err());
+    assert!(Sim::open(&d.db, pack(), brain()).is_err());
+    assert!(search(&d.db, shared(), &visit(d.a.now)).is_err());
+}
