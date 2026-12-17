@@ -145,6 +145,11 @@ impl Judge<'_> {
         for (i, p) in prims.into_iter().take(MAX_PRIMITIVES).enumerate() {
             let mut rng = Rng::keyed(world.seed, &[who as u64, at.0 as u64, i as u64, ih]);
             let mut a = ResolvedAction::new(p.clone());
+            if world.housing.blocks(who, &p) {
+                a.note = "Нельзя изменить занятое жильё: действует бронь".into();
+                out.push(a);
+                continue;
+            }
             if initiative {
                 a.note = "После инициативы нужен отдельный ход".into();
                 out.push(a);

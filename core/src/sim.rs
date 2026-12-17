@@ -170,6 +170,9 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            if let Event::HousingV1 { record } = &ev {
+                crate::housing::check(&sim.world, seq, t, record)?;
+            }
             sim.world.apply(t, &ev);
             Ok(())
         })?;
@@ -178,6 +181,9 @@ impl Sim {
             sim.store.commit()?;
         } else if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
             sim.world.now = SimTime(now);
+            if sim.world.housing.next(&sim.world, sim.world.now)?.is_some() {
+                bail!("Пропущено событие жилья");
+            }
         }
         sim.rebuild_queue();
         Ok(sim)
@@ -487,12 +493,22 @@ impl Sim {
         self.brain.usage()
     }
 
+    // Honour existing contracts even with new commands disabled. Process
+    // checkouts before arrivals and before the ordinary month-start rent.
+    fn housing_until(&mut self, until: SimTime) -> Result<()> {
+        while let Some((at, record)) = self.world.housing.next(&self.world, until)? {
+            self.emit(at, Event::HousingV1 { record: Box::new(record) })?;
+        }
+        Ok(())
+    }
+
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
         while let Some(Reverse(task)) = self.queue.peek().copied() {
             if task.at > until {
                 break;
             }
             self.queue.pop();
+            self.housing_until(task.at)?;
             self.world.now = task.at;
             match task.kind {
                 TaskKind::MonthStart => {
@@ -522,6 +538,7 @@ impl Sim {
                 }
             }
         }
+        self.housing_until(until)?;
         self.world.now = until;
         Ok(())
     }
@@ -587,7 +604,7 @@ impl Sim {
         let mut housing = 0i64;
         let mut food = 0i64;
         let mut prov = Provenance::Real;
-        if !owns_home {
+        if !owns_home && !self.world.housing.replaces_rent(r, t) {
             if let Some(it) = self.pack.item_or_standard("rent_1br_month", lifestyle) {
                 let q = self.pack.quote(it, &district, t, &mut crng);
                 let mut rent = (q.minor as f64 * rent_f).round() as i64;

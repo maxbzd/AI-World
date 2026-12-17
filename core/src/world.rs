@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub(crate) housing: crate::housing::Housing,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -815,7 +816,7 @@ impl World {
                 r.occupation = None;
                 r.wage_minor = 0;
                 // Coming back to a flat they own: they move in.
-                if let Some(pos) = r.properties.iter().position(|p| p.city == *city && matches!(p.kind.as_str(), "flat" | "flat2" | "house")) {
+                if let Some(pos) = r.properties.iter().position(|p| p.city == *city && !self.housing.reserved(rid, p.id) && matches!(p.kind.as_str(), "flat" | "flat2" | "house")) {
                     r.move_into_property(pos);
                 }
                 r.body.mood = clamp100(r.body.mood - 4.0);
@@ -994,6 +995,7 @@ impl World {
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
         match ev {
+            Event::HousingV1 { record } => crate::housing::apply(self, record),
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;

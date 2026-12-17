@@ -56,6 +56,8 @@ impl SavedReplay {
             "Дата мира отстаёт от журнала в записи №{seq}"
         );
         match ev {
+            Event::HousingV1 { record } => crate::housing::check(world, seq, at, record)
+                .with_context(|| format!("Повреждена бронь в записи №{seq}"))?,
             Event::WorldCreated {
                 residents, start, ..
             } => {
@@ -90,6 +92,7 @@ impl SavedReplay {
             world.residents.len() >= self.founders as usize,
             "Не хватает начальных записей жителей"
         );
+        ensure!(world.housing.next(world, self.now)?.is_none(), "Пропущено событие жилья");
         world.now = self.now;
         Ok(())
     }
