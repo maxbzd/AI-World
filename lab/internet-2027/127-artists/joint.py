@@ -30,7 +30,8 @@ def add_once(file, anchor, text):
 def temporary(root):
     # Only the current workspace sources needed to build the target.
     for name in ["Cargo.toml", "Cargo.lock", "app/Cargo.toml", "app/build.rs", "server/Cargo.toml", "lab/study-v1.json",
-                 "lab/fixtures.json", "lab/initiatives/weights.json"]:
+                 "lab/fixtures.json", "lab/initiatives/weights.json",
+                 "data/world/start_cities.toml", "data/world/migration.toml"]:
         dest = root / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(name, dest)
