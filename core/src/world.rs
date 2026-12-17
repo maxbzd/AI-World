@@ -1129,6 +1129,7 @@ impl World {
                 // Raw projections can be built without SavedReplay. A repeated or
                 // mismatched sourced Follow must not credit another subscriber.
                 if crate::social::reading::check(self, *id, t, actions).is_err() { return; }
+                self.artists.observe(*id, t, actions);
                 for a in actions {
                     if matches!(a.primitive, Primitive::Initiative { .. }) {
                         crate::intent_planner::IntentPlan::record(&mut self.initiative_plans, *id, a);
@@ -2123,6 +2124,7 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = self.artists.digest(original);
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }

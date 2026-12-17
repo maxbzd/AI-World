@@ -85,3 +85,26 @@ mod tests {
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
 }
+
+#[cfg(test)]
+mod artists127 {
+    use super::*;
+    #[test]
+    fn no_draft_or_payments_even_with_a_mismatching_envelope() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("private.db");
+        let db = Connection::open(&file).unwrap();
+        db.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+        for (kind, ty) in [("artists_v1", "artists_v1"), ("artists_v1", "born"), ("born", "artists_v1")] {
+            let payload = json!({"type":ty,"record":{"parts":[1],"payment":2435,"actor":7}});
+            db.execute("INSERT INTO events(t,kind,subject,payload) VALUES(0,?1,7,?2)",params![kind,payload.to_string()]).unwrap();
+        }
+        let (page, last) = events_after(&file,0,10).unwrap();
+        assert_eq!((page.len(), last), (3, 3));
+        for row in page {
+            assert_eq!(row["kind"], "artists_v1");
+            assert_eq!(row["payload"], json!({"type":"artists_v1"}));
+            assert!(row["subject"].is_null());
+        }
+    }
+}
