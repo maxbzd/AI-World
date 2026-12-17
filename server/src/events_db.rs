@@ -33,6 +33,12 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        let (kind, subject) = if kind == "cinema_v1" || payload.get("type").and_then(Value::as_str) == Some("cinema_v1") {
+            payload = json!({"type":"cinema_v1"});
+            ("cinema_v1".to_string(), None)
+        } else {
+            (kind, subject)
+        };
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -64,6 +70,7 @@ fn public_effects(payload: &mut Value) {
 
 #[cfg(test)]
 mod tests {
+    include!("../../lab/internet-2027/125-cinema/feed_test.rs");
     use super::*;
 
     #[test]

@@ -66,6 +66,11 @@ impl Store {
         Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
     }
 
+    pub(crate) fn cinema_connection(&self) -> Result<&Connection> {
+        if self.in_tx.get() { bail!("cinema: active transaction"); }
+        Ok(&self.conn)
+    }
+
     pub fn begin(&self) -> Result<()> {
         if !self.in_tx.get() {
             self.conn.execute_batch("BEGIN")?;
@@ -147,12 +152,18 @@ impl Store {
     /// One ordered read snapshot. Borrow the SQLite text only until the next step;
     /// replay can drop each decoded event before reading the next one.
     pub(crate) fn visit_events(&self, mut visit: impl FnMut(i64, SimTime, Event) -> Result<()>) -> Result<()> {
-        let mut st = self.conn.prepare("SELECT t, payload, seq FROM events ORDER BY seq")?;
+        let mut st = self.conn.prepare("SELECT t, payload, seq, kind, subject FROM events ORDER BY seq")?;
         let mut rows = st.query([])?;
         while let Some(row) = rows.next()? {
             let t = SimTime(row.get(0)?);
             let payload = row.get_ref(1)?.as_str()?;
-            visit(row.get(2)?, t, serde_json::from_str(payload).context("corrupt event payload")?)?;
+            let event: Event = serde_json::from_str(payload).context("corrupt event payload")?;
+            let cinema = matches!(&event, Event::CinemaV1 { .. });
+            if cinema != (row.get_ref(3)?.as_str()? == "cinema_v1")
+                || (cinema && !matches!(row.get_ref(4)?, rusqlite::types::ValueRef::Null)) {
+                bail!("cinema: corrupt event header");
+            }
+            visit(row.get(2)?, t, event)?;
         }
         Ok(())
     }

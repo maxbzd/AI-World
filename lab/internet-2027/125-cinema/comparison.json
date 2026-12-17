@@ -1,0 +1,232 @@
+{
+  "all": {
+    "additional_wait_days": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "denials": {
+      "before premiere": 9,
+      "expired": 8,
+      "finish before review": 1,
+      "length or completed": 8,
+      "license changed": 8,
+      "price changed": 1,
+      "too early": 1
+    },
+    "identical_stops": 42,
+    "max_child_kib": 23196,
+    "median_creation_seconds": [
+      2.853,
+      2.815,
+      2.901
+    ],
+    "median_owner_seconds": 12.255,
+    "median_resumed_seconds": [
+      3.186,
+      3.59
+    ],
+    "seeds": [
+      125001,
+      125002,
+      125011,
+      125012,
+      125013,
+      125014,
+      125015,
+      125016
+    ],
+    "total_prior_events": 28587,
+    "totals_stock_then_trial": {
+      "action_minutes": [
+        9887,
+        8902
+      ],
+      "cinema_minutes": [
+        0,
+        240
+      ],
+      "extra_work_minutes": [
+        480,
+        120
+      ],
+      "leisure_minutes": [
+        2285,
+        3635
+      ],
+      "model_royalties": [
+        4395174,
+        0
+      ],
+      "relations": [
+        38,
+        38
+      ],
+      "social_actions": [
+        9,
+        8
+      ],
+      "tickets": [
+        0,
+        984
+      ],
+      "work_actions": [
+        0,
+        1
+      ]
+    },
+    "unsplit_count_difference": 0
+  },
+  "holdout": {
+    "additional_wait_days": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "denials": {
+      "before premiere": 6,
+      "expired": 6,
+      "length or completed": 6,
+      "license changed": 6
+    },
+    "identical_stops": 32,
+    "max_child_kib": 23052,
+    "median_creation_seconds": [
+      2.915,
+      2.815,
+      2.901
+    ],
+    "median_owner_seconds": 11.752,
+    "median_resumed_seconds": [
+      3.282,
+      3.726
+    ],
+    "seeds": [
+      125011,
+      125012,
+      125013,
+      125014,
+      125015,
+      125016
+    ],
+    "total_prior_events": 21384,
+    "totals_stock_then_trial": {
+      "action_minutes": [
+        7369,
+        7185
+      ],
+      "cinema_minutes": [
+        0,
+        180
+      ],
+      "extra_work_minutes": [
+        240,
+        0
+      ],
+      "leisure_minutes": [
+        1530,
+        2730
+      ],
+      "model_royalties": [
+        3604066,
+        0
+      ],
+      "relations": [
+        25,
+        26
+      ],
+      "social_actions": [
+        7,
+        7
+      ],
+      "tickets": [
+        0,
+        738
+      ],
+      "work_actions": [
+        0,
+        1
+      ]
+    },
+    "unsplit_count_difference": 0
+  },
+  "pilot": {
+    "additional_wait_days": [
+      0,
+      0
+    ],
+    "denials": {
+      "before premiere": 3,
+      "expired": 2,
+      "finish before review": 1,
+      "length or completed": 2,
+      "license changed": 2,
+      "price changed": 1,
+      "too early": 1
+    },
+    "identical_stops": 10,
+    "max_child_kib": 23196,
+    "median_creation_seconds": [
+      2.708,
+      3.186,
+      3.476
+    ],
+    "median_owner_seconds": 13.369,
+    "median_resumed_seconds": [
+      2.977,
+      3.214
+    ],
+    "seeds": [
+      125001,
+      125002
+    ],
+    "total_prior_events": 7203,
+    "totals_stock_then_trial": {
+      "action_minutes": [
+        2518,
+        1717
+      ],
+      "cinema_minutes": [
+        0,
+        60
+      ],
+      "extra_work_minutes": [
+        240,
+        120
+      ],
+      "leisure_minutes": [
+        755,
+        905
+      ],
+      "model_royalties": [
+        791108,
+        0
+      ],
+      "relations": [
+        13,
+        12
+      ],
+      "social_actions": [
+        2,
+        1
+      ],
+      "tickets": [
+        0,
+        246
+      ],
+      "work_actions": [
+        0,
+        0
+      ]
+    },
+    "unsplit_count_difference": 0
+  }
+}

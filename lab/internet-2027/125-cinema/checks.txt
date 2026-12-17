@@ -1,0 +1,70 @@
+Local checks. Selected test names and summaries, not CI.
+
+cargo test --locked -p aiworld-core --test cinema125 -- --test-threads=1
+running 9 tests
+test a_license_is_not_the_original_and_cannot_outlive_a_move ... ok
+test a_view_does_not_buy_reviews_on_another_channel ... ok
+test aborted_insert_is_not_an_accepted_watch ... ok
+test corrupt_amount_sequence_and_header_do_not_replay ... ok
+test false_premiere_missing_or_already_enrolled_and_chapter_collision ... ok
+test in_place_corruption_invalidates_open_readers_and_retries ... ok
+test insufficient_funds_at_confirmation_and_free_right ... ok
+test one_ticket_real_wallet_resume_and_receipt_replay ... ok
+test wrong_principal_fork_observer_and_revoked_views ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.43s
+
+cargo test --locked -p aiworld-core --lib -- --test-threads=1
+running 113 tests
+test business::tests::print_economics ... ignored
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test result: ok. 111 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 64.08s
+
+cargo test --locked -p aiworld-server --lib -- --test-threads=1
+running 5 tests
+test adapter::scene_tests::scene_is_a_projection_of_current_shared_plans_only ... ok
+test events_db::tests::cinema_projection_hides_tickets_even_if_a_tag_was_damaged ... ok
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+test overview::tests::bounded_latest_first_with_stable_ties ... ok
+test overview::tests::only_published_and_already_visible ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+cargo test --locked -p aiworld-core --test joint125 --test library105 --test cinema125 -- --test-threads=1
+running 9 tests
+test a_license_is_not_the_original_and_cannot_outlive_a_move ... ok
+test a_view_does_not_buy_reviews_on_another_channel ... ok
+test aborted_insert_is_not_an_accepted_watch ... ok
+test corrupt_amount_sequence_and_header_do_not_replay ... ok
+test false_premiere_missing_or_already_enrolled_and_chapter_collision ... ok
+test in_place_corruption_invalidates_open_readers_and_retries ... ok
+test insufficient_funds_at_confirmation_and_free_right ... ok
+test one_ticket_real_wallet_resume_and_receipt_replay ... ok
+test wrong_principal_fork_observer_and_revoked_views ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.75s
+running 1 test
+test current_film_and_authorized_description_are_different_grants ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.88s
+running 9 tests
+test absent_actor_and_directional_override_are_not_accepted ... ok
+test bad_file_on_disk_is_refused_even_on_raw_replay ... ok
+test contributor_cannot_probe_unpublished_pins_or_take_over_a_private_board ... ok
+test fails_closed_and_sql_abort_leaves_no_file_or_charge ... ok
+test invalid_media_and_cross_scope_fields_fail_closed ... ok
+test private_duplicate_does_not_follow_the_other_documents_rights ... ok
+test real_published_song_is_not_an_audio_file ... ok
+test real_time_and_source_are_stable_after_step_and_reopen ... ok
+test simultaneous_revocation_invalidates_the_read_in_progress ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.57s
+
+node --test lab/world-v7-social/84-formats/*.test.mjs
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 293.500903
+
+joint.mjs (combined snapshot, eight-month snapshot)
+{"tutorial":"simulation","post":501,"license":45,"minutes":30,"denied":10,"repeat":true}
+{"tutorial":"simulation","post":501,"license":3635,"minutes":30,"denied":10,"repeat":true}
