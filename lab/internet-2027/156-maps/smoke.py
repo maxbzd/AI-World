@@ -28,9 +28,15 @@ def route(page, call, url, folder, width, seed, evidence, check3d):
     assert page.url.startswith(url+'/maps.html?world='+world)
     expected=page.locator(f'article[data-business="{start}"]')
     def shot(name):
-        page.screenshot(path=evidence/f'{width}-{name}.jpg',quality=80,full_page=False)
+        page.screenshot(path=evidence/f'{width}-{name}.jpg',quality=80,full_page=width==390 and name in ["map","approved","warsaw"])
     def screen():
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert page.evaluate('''() => ["city","near"].every(id => {
+          const el=document.getElementById(id), st=getComputedStyle(el);
+          const ctx=document.createElement("canvas").getContext("2d"); ctx.font=st.font;
+          const width=ctx.measureText(el.selectedOptions[0].text).width;
+          return width+parseFloat(st.paddingLeft)+parseFloat(st.paddingRight)+18<=el.offsetWidth;
+        })'''),page.locator('.controls').inner_text()
     screen(); shot('map')
     assert page.locator('#atlas path').count()==10
     page.locator('#q').fill('нет такого места')
@@ -124,6 +130,8 @@ def route(page, call, url, folder, width, seed, evidence, check3d):
     transitions=[]
     def late(rt):
         if rt.request.post_data_json['op']=='view' and not transitions:
+            assert 'Загружаем' in page.locator('#message').inner_text()
+            assert page.locator('article').count()==0
             old=rt.fetch()
             assert old.status==200
             transitions.append(call('/app/api/worlds/'+second+'/open',{})['id'])

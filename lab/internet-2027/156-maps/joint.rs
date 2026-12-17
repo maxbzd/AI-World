@@ -12,7 +12,7 @@ use aiworld_core::{
 use anyhow::{Context, Result, ensure};
 use serde_json::json;
 use std::path::Path;
-const WORLD: &str = "maps-156";
+
 fn brain() -> Brain {
     Brain::new(Box::new(MockMind), CacheMode::Record)
 }
@@ -21,12 +21,13 @@ fn pack() -> Result<Pack> {
 }
 fn reg(
     s: &mut Sim,
+    world: &str,
     actor: u32,
     action: r::Action,
     target: Option<r::ObjectRef>,
 ) -> Result<r::ObjectRef> {
     let req = r::Request {
-        world_id: WORLD.into(),
+        world_id: world.into(),
         actor,
         request_id: format!("r:{}", s.world.journal_revision),
         expected_revision: s.world.journal_revision,
@@ -36,7 +37,7 @@ fn reg(
     };
     let a = s.registry_command(
         r::Access::Enabled {
-            world_id: WORLD,
+            world_id: world,
             actor: Some(actor),
         },
         req,
@@ -55,7 +56,10 @@ struct Current<'a> {
 }
 impl<'a> Current<'a> {
     fn new(s: &'a Sim, site: &r::ObjectRef, business: u32) -> Result<Self> {
-        let all = m::snapshot(s, WORLD, "kyiv")?;
+        // This probe assigns both publications at the initial minute only.
+        // A general index adapter must look up the minute of source_seq.
+        ensure!(s.world.now.0 == 0);
+        let all = m::snapshot(s, &site.world_id, "kyiv")?;
         let row = all["points"]
             .as_array()
             .unwrap()
@@ -75,7 +79,7 @@ impl<'a> Current<'a> {
         self.sim
             .read_registry(
                 r::Access::Enabled {
-                    world_id: WORLD,
+                    world_id: &self.site.world_id,
                     actor: None,
                 },
                 |d| {
@@ -88,7 +92,7 @@ impl<'a> Current<'a> {
     }
     fn target(&self) -> i::Target {
         i::Target {
-            world_id: WORLD.into(),
+            world_id: self.site.world_id.clone(),
             kind: i::Kind::Site,
             id: self.site.id,
             version: self.source,
@@ -99,7 +103,7 @@ impl<'a> Current<'a> {
 impl i::Source for Current<'_> {
     fn head(&self) -> Option<i::Head<'_>> {
         Some(i::Head {
-            world_id: WORLD,
+            world_id: &self.site.world_id,
             revision: self.sim.world.journal_revision as u64,
             at_minute: self.sim.world.now.0,
         })
@@ -137,6 +141,8 @@ fn main() -> Result<()> {
     for seed in [
         156001, 156002, 156101, 156102, 156103, 156104, 156105, 156106,
     ] {
+        let label = format!("maps-{seed}");
+        let world = label.as_str();
         let db = Path::new(&dir).join(format!("joint-{seed}.db"));
         let mut s = Sim::create(&db, pack()?, seed, 64, brain())?;
         let owner = s
@@ -171,6 +177,7 @@ fn main() -> Result<()> {
         s.world.apply(s.world.now, &e);
         let site = reg(
             &mut s,
+            world,
             owner,
             r::Action::CreateSite {
                 name: name.into(),
@@ -180,12 +187,12 @@ fn main() -> Result<()> {
             },
             None,
         )?;
-        let mut index = i::Index::enabled(WORLD);
+        let mut index = i::Index::enabled(world);
         let mut prev = None;
         let mut version = 0;
         for district in ["podilskyi", "obolonskyi"] {
             let req = m::Request {
-                world_id: WORLD.into(),
+                world_id: world.into(),
                 request_id: format!("p:{version}"),
                 expected_revision: s.world.journal_revision,
                 expected_minute: s.world.now.0,
@@ -199,7 +206,7 @@ fn main() -> Result<()> {
                     },
                 },
             };
-            version = m::execute(&mut s, WORLD, req)?["revision"]
+            version = m::execute(&mut s, world, req)?["revision"]
                 .as_i64()
                 .unwrap();
             let view = Current::new(&s, &site, business)?;
@@ -212,8 +219,11 @@ fn main() -> Result<()> {
             ensure!(i::Index::enabled("foreign").sync(&view).is_err());
             prev = Some(view.target());
         }
+        drop(index);
         drop(s);
         let mut s = Sim::open_saved(&db, pack()?, brain())?;
+        let mut index = i::Index::enabled(world);
+        index.sync(&Current::new(&s, &site, business)?)?;
         ensure!(
             index
                 .resolve(
@@ -225,6 +235,7 @@ fn main() -> Result<()> {
         );
         let hidden = reg(
             &mut s,
+            world,
             owner,
             r::Action::Visibility {
                 visibility: r::Visibility::Public,
@@ -246,7 +257,7 @@ fn main() -> Result<()> {
         );
         println!(
             "{}",
-            json!({"seed":seed,"site":site.id,"business":business,"revision":version,"hits":2,"foreign_denials":2,"restored":true,"after_withdrawal":0})
+            json!({"seed":seed,"world":world,"site":site.id,"business":business,"revision":version,"hits":2,"foreign_denials":2,"restored":true,"after_withdrawal":0})
         );
     }
     Ok(())

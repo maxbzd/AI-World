@@ -104,7 +104,7 @@ function render() {
     const card=document.createElement('article');card.dataset.business=p.business;
     const review=p.reviews.count ? (p.reviews.sum/p.reviews.count).toFixed(1)+' из 5 · оценок: '+p.reviews.count : 'Оценок ещё нет';
     card.append(txt('span',p.category+' · №'+p.business,'chip'),txt('h3',p.name),
-      txt('p',areaName(p.district)+(p.source_seq?' · данные владельца №'+p.source_seq:' · реестр')),
+      txt('p',areaName(p.district)+(p.source_seq?' · событие владельца №'+p.source_seq:' · реестр')),
       txt('p',(p.open_now==null?'':p.open_now?'Открыто · ':'Закрыто · ')+hoursLabel(p.hours),'meta'),
       txt('p',review+' · мнения о месте, не покупки','meta'));
     const links=txt('div','','actions');

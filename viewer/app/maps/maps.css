@@ -46,4 +46,17 @@ dialog::backdrop { background:#080e18a8; backdrop-filter:blur(3px) }
 #edit select { width:100% }
 #fields .hours { display:flex;gap:12px;flex-wrap:wrap }
 @media(max-width:900px){.grid{grid-template-columns:1fr}.map{position:static}#atlas{height:270px}main{padding-top:16px}.controls{gap:8px}.controls select{flex:1}.controls #q{order:-1;flex-basis:100%}.controls #near{flex:1.6}header small{margin:0}#message:empty{min-height:0}}
-@media(max-width:500px){header{gap:6px}header small{width:100%;font-size:12px}#atlas{height:195px;margin:8px 0}.map,article{padding:16px}.heading{gap:2px}.controls label{font-size:14px}.controls #reload{margin-left:auto}.foot{font-size:12px}.controls select{font-size:14px;min-width:0}}
+@media(max-width:500px){header{gap:6px}header small{width:100%;font-size:12px}#atlas{height:195px;margin:8px 0}.map,article{padding:16px}.heading{gap:2px}.controls label{font-size:14px}.foot{font-size:12px}.controls select{font-size:14px;min-width:0}}
+
+/* Keep both location names readable; the checkbox must not squeeze a select. */
+@media(max-width:580px){
+  .controls {display:grid;grid-template-columns:minmax(108px,1fr) minmax(0,1.9fr)}
+  .controls #q {grid-column:1/-1;width:100%}
+  .controls select {min-width:0;width:100%;padding-inline:8px}
+  .controls label {grid-column:1/-1;grid-row:3;justify-self:start}
+  .controls #reload {grid-column:1/-1;grid-row:3;justify-self:end}
+}
+@media(max-width:339px){
+  .controls {grid-template-columns:minmax(0,1fr)}
+  .controls label,.controls #reload {grid-row:auto;justify-self:stretch}
+}
