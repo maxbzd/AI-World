@@ -1,0 +1,138 @@
+diff --git a/app/src/api.rs b/app/src/api.rs
+index 9c7a7d5..4e4516d 100644
+--- a/app/src/api.rs
++++ b/app/src/api.rs
+@@ -151,7 +151,7 @@ async fn fallback(State(app): S, req: Request) -> Response {
+         }
+         if api {
+             let mut response = c.router.oneshot(req).await.into_response();
+-            if path == "/api/world" {
++            if path == "/api/world" || path == "/api/god" {
+                 response.headers_mut().insert("x-aiworld-view", HeaderValue::from_str(&c.view).unwrap());
+             }
+             return response;
+diff --git a/server/src/god_confirmation.rs b/server/src/god_confirmation.rs
+index 575a75b..90da870 100644
+--- a/server/src/god_confirmation.rs
++++ b/server/src/god_confirmation.rs
+@@ -23,7 +23,7 @@ struct Intent {
+     note: String,
+ }
+ 
+-pub(super) async fn confirm(s: AppState, body: Value) -> Result<Json<Value>, ApiError> {
++pub(super) async fn confirm(s: AppState, body: Value) -> Result<(StatusCode, Json<Value>), ApiError> {
+     let bad = |e: serde_json::Error| ApiError(StatusCode::BAD_REQUEST, e.to_string());
+     let env: Envelope = serde_json::from_value(body).map_err(bad)?;
+     let wire = aiworld_core::rng::fnv1a(&serde_json::to_vec(&env.command).map_err(internal)?);
+@@ -56,14 +56,17 @@ pub(super) async fn confirm(s: AppState, body: Value) -> Result<Json<Value>, Api
+                     "Подтверждение уже относится к другим данным".into(),
+                 )),
+                 Outcome::Invalid(msg) => Err((StatusCode::BAD_REQUEST, msg)),
+-                Outcome::Stale => Err((
+-                    StatusCode::PRECONDITION_FAILED,
+-                    "Мир или его версия изменились. Проверьте черновик заново.".into(),
+-                )),
++                Outcome::Stale => Ok(Value::Null), // No receipt and no write.
+                 Outcome::Done(receipt) => Ok(json!(receipt)),
+             }
+         }))
+         .await?;
++    if out.is_null() {
++        return Ok((StatusCode::PRECONDITION_FAILED, Json(json!({
++            "code": "stale_god_confirmation",
++            "error": "Мир или его версия изменились. Проверьте черновик заново."
++        }))));
++    }
+     out["ok"] = json!(true);
+     if out["replayed"] != true {
+         // A delivery is not another event. Publish just our own event, and
+@@ -82,5 +85,5 @@ pub(super) async fn confirm(s: AppState, body: Value) -> Result<Json<Value>, Api
+             s.publish(json!({"type":"state","world":world}));
+         }
+     }
+-    Ok(Json(out))
++    Ok((StatusCode::OK, Json(out)))
+ }
+diff --git a/server/src/lib.rs b/server/src/lib.rs
+index eee3054..8f2aa66 100644
+--- a/server/src/lib.rs
++++ b/server/src/lib.rs
+@@ -285,7 +285,7 @@ async fn api_turn(State(s): State<AppState>, UrlPath(id): UrlPath<u32>, Json(tur
+ }
+ 
+ /// God mode: `{"targets": [1,2] | "all", "ops": [{"op": "add_cash", "uah": 5000}, ...], "note": ""}`.
+-async fn api_god(State(s): State<AppState>, body: Result<Json<Value>, axum::extract::rejection::JsonRejection>) -> Result<Json<Value>, ApiError> {
++async fn api_god(State(s): State<AppState>, body: Result<Json<Value>, axum::extract::rejection::JsonRejection>) -> Result<(StatusCode, Json<Value>), ApiError> {
+     let Json(body) = body.map_err(|e| ApiError(StatusCode::BAD_REQUEST, e.body_text()))?;
+     if s.running.load(Ordering::SeqCst) {
+         return Err(ApiError(StatusCode::CONFLICT, "a run is in progress; try again when it finishes".into()));
+@@ -302,7 +302,7 @@ async fn api_god(State(s): State<AppState>, body: Result<Json<Value>, axum::extr
+     }
+     let world = s.snapshot().await?;
+     s.publish(json!({"type": "state", "world": world}));
+-    Ok(Json(out))
++    Ok((StatusCode::OK, Json(out)))
+ }
+ 
+ #[derive(Deserialize)]
+diff --git a/viewer/app/core/api.js b/viewer/app/core/api.js
+index 8618d4c..e0c9aa6 100644
+--- a/viewer/app/core/api.js
++++ b/viewer/app/core/api.js
+@@ -44,13 +44,17 @@ export async function request(path, opt = {}) {
+     try { r = await fetch(ORIGIN + path, init); } catch (e) { throw e.name === 'AbortError' ? e : new ApiError('network', 0); }
+     let body = null;
+     try { body = await r.json(); } catch { /* не JSON */ }
+-    if (owner !== view || r.status === 412) throw changed();
++    if (owner !== view) throw changed();
++    if (r.status === 412) {
++      const sameOpening = owner.token && r.headers.get('x-aiworld-view') === owner.token;
++      if (path !== '/api/god' || !sameOpening || body?.code !== 'stale_god_confirmation') throw changed();
++    }
+     if (path === '/api/world' && owner.token && r.ok &&
+         (r.headers.get('x-aiworld-view') !== owner.token || body?.world_id !== owner.id)) throw changed();
+     if (!r.ok) throw new ApiError((body && body.error) || `HTTP ${r.status}`, r.status, body);
+     return body;
+   } catch (e) {
+-    if (path === '/api/world' || e.status === 412) loseView(owner);
++    if (path === '/api/world' || (e.status === 412 && !e.body)) loseView(owner);
+     throw e;
+   } finally { clearTimeout(t); }
+ }
+diff --git a/viewer/app/ui/god.js b/viewer/app/ui/god.js
+index c2cfa09..97fd265 100644
+--- a/viewer/app/ui/god.js
++++ b/viewer/app/ui/god.js
+@@ -613,6 +613,7 @@ async function apply(){
+  try{
+    const command={targets,ops};if(note)command.note=note;
+    plan.confirmation=await prepareConfirmation(G.scope,R.world.value?.god_context,command);
++   if(ticket!==generation)return;
+    if(stamp!==R.world.version||unstable()){
+      readyPreview.error='Мир обновился. Проверьте состав и расчёт ещё раз.';
+      return
+@@ -635,6 +636,7 @@ async function apply(){
+    status.tabIndex=-1;
+    status.focus({preventScroll:true});
+    const r=await api.god(body);
++   if(ticket!==generation)return;
+    if(!Number.isInteger(r?.touched)||plan.confirmation&&
+      (!r.ok||r.id!==body.confirmation.id||typeof r.replayed!=='boolean'||!Number.isSafeInteger(r.seq))){
+      throw new Error('Unrecognized response')
+@@ -645,6 +647,7 @@ async function apply(){
+    invalidate('world','news','stats','rankings','exchange');
+    document.dispatchEvent(new CustomEvent('aiw:god-applied',{detail:{targets,ops}}))
+  }catch(e){
++   if(ticket!==generation)return;
+    if(!readyPreview.request){
+      readyPreview.error='Ничего не отправлено. '+(e.name==='Error'?e.message:'Не удалось сохранить код. Проверьте доступ к хранилищу браузера.');
+      return
+@@ -652,7 +655,7 @@ async function apply(){
+    const s=e.status;
+    const uncertain=s==null||s===0||s>=500;
+    readyPreview.uncertain=readyPreview.uncertain||uncertain;
+-   if(s===412)invalidate('world');
++   if(s===412&&e.body?.code==='stale_god_confirmation'){plan.confirmation?.acknowledge();invalidate('world');}
+    readyPreview.error=plan.confirmation&&(s===409||s===412)?e.message:
+      plan.confirmation&&uncertain?'Нет подтверждения. Ничего не повторяем автоматически. Для проверки оставьте те же данные и выберите повтор с тем же кодом.':
+      s===409?'Мир рассчитывается. Черновик остался. Повторите после расчёта.':
