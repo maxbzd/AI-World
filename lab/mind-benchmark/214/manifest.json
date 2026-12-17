@@ -1,0 +1,97 @@
+{
+  "schema_version": "2.0.0",
+  "created_at": "2026-12-18T00:52:00+02:00",
+  "producer": "AI World agent 214",
+  "inputs": [
+    {
+      "source": "game, desktop and brief",
+      "sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3"
+    },
+    {
+      "source": "211 contract",
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e"
+    }
+  ],
+  "files": [
+    {
+      "path": "PLAN.md",
+      "sha256": "ddb496372adffd530ce735d3bd05847f31cdf6a066fcbeaabb1c494f45f98c8e",
+      "bytes": 1976
+    },
+    {
+      "path": "README.md",
+      "sha256": "ee89f714683335c3b7d00c3eca46acf75356c6c2a63d538088ddec83d0d4fad4",
+      "bytes": 11277
+    },
+    {
+      "path": "corpus.py",
+      "sha256": "8e1d6aaac44f66f64e1c29cccc2ebb74de81bbc33c5ecebc010a72e0a523b611",
+      "bytes": 10854
+    },
+    {
+      "path": "coverage.jsonl",
+      "sha256": "8c3d2a9d605210f6527cae50dd2685f69dcb07d3503111d521a4c6f281ff19af",
+      "bytes": 4570
+    },
+    {
+      "path": "dev-key.jsonl",
+      "sha256": "3e9be8a1e2c6e50762d9e470ec2abd963b42630b0f8e34445c153c835f1c60a7",
+      "bytes": 28304
+    },
+    {
+      "path": "evidence.jsonl",
+      "sha256": "007e95de56f1488e3efd9f4f2d4389d9fd6edaf1d2cae8fc2c8666a508f3ecb0",
+      "bytes": 9006
+    },
+    {
+      "path": "families.jsonl",
+      "sha256": "3bdc9bb260ecf44b6345c26992e9fa7ae1061526093cba315b824f7a0824aaf0",
+      "bytes": 816
+    },
+    {
+      "path": "metadata.py",
+      "sha256": "d38638ee5381d7bd3b4ebd4927e532f466132e074e463cd2930608cb320f4895",
+      "bytes": 3058
+    },
+    {
+      "path": "oracle.py",
+      "sha256": "6e5682855ead8d666d20fbad4ac5a5df05bb5081cf4b16f72f8b82550c580f0a",
+      "bytes": 2015
+    },
+    {
+      "path": "probe.py",
+      "sha256": "db4b4d9d3f9ce016838b681decb647f3f011c3b561c207b63dcbd9702f11e1d1",
+      "bytes": 11756
+    },
+    {
+      "path": "public.jsonl",
+      "sha256": "828b6c618b29e32af5322390576d8181568b19a0e642f858382a8b0b0e7af5e1",
+      "bytes": 21755
+    },
+    {
+      "path": "test214.py",
+      "sha256": "77133be2ef46a0b1ecc0a4fee3ff31b96b22cd2e4a4a94b29f041c04e94b5c38",
+      "bytes": 5415
+    },
+    {
+      "path": "trace_metrics.py",
+      "sha256": "98da40e7d06d7c2ea0f30481389842855d10dc6d1cb652c75b0208d185783571",
+      "bytes": 3501
+    },
+    {
+      "path": "verify.py",
+      "sha256": "d289a09a863cc7f5ecb5533294ada35abc38b42824c97d63f75368b71c57b066",
+      "bytes": 4000
+    }
+  ],
+  "stage": "open development",
+  "limits": "two language series, 5+1 residents, 6 x 31 days, local only, no private data, no cost or external model calls",
+  "environment": "desktop",
+  "command": "python3 verify.py evidence.jsonl --manifest .; see README.md for live replay",
+  "scope": "fixture author and ASR; actual unmodified Linux Desktop and Chromium plus typed trace metrics",
+  "blockers": [
+    "No true ASR, remote model, blind raters, Windows or closed final.",
+    "Unkeyed retry fails on base only; no assertion about a newer client with operation IDs.",
+    "Longitudinal personality and independent outcome judgments unrun."
+  ]
+}
