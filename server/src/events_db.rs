@@ -21,7 +21,7 @@ pub fn last_seq(db: &Path) -> Result<i64, String> {
 pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i64), String> {
     let c = open(db).map_err(|e| e.to_string())?;
     let mut st = c
-        .prepare("SELECT seq, t, kind, subject, payload FROM events WHERE seq > ?1 ORDER BY seq LIMIT ?2")
+        .prepare("SELECT seq, t, kind, subject, payload FROM events WHERE seq > ?1 AND kind <> 'food_v1' ORDER BY seq LIMIT ?2")
         .map_err(|e| e.to_string())?;
     let rows = st
         .query_map(params![after, limit], |r| {
@@ -33,6 +33,9 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        if payload.get("type").and_then(Value::as_str) == Some("food_v1") {
+            return Err(format!("unexpected private event at seq {seq}"));
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;

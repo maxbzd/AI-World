@@ -1,8 +1,8 @@
 //! №159. Fictional, local-only restaurant service. The R6 journal is the
 //! source of truth; there is no HTTP endpoint, second clock or balance.
 mod journal;
-pub use journal::{Access, Outcome};
 pub(crate) use journal::SEAL;
+pub use journal::{Access, Outcome};
 
 use crate::{
     events::Event,
@@ -305,6 +305,10 @@ fn free(w: &World, id: u32, t: SimTime, minutes: i64) -> Result<()> {
 }
 
 impl Book {
+    // The studio replaces, rather than appends to, the initial draft births.
+    pub(crate) fn drop_draft(&mut self, births: usize) {
+        self.revision = self.revision.saturating_sub(births as i64);
+    }
     pub(crate) fn blocks(&self, id: u32, t: SimTime) -> bool {
         self.busy_until.get(&id).is_some_and(|end| t.0 < *end)
     }

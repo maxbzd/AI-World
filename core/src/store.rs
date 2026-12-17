@@ -66,6 +66,11 @@ impl Store {
         Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
     }
 
+    pub(crate) fn food_db(&self) -> Result<&Connection> {
+        anyhow::ensure!(!self.in_tx.get() && self.conn.is_autocommit(), "Мир занят");
+        Ok(&self.conn)
+    }
+
     pub fn begin(&self) -> Result<()> {
         if !self.in_tx.get() {
             self.conn.execute_batch("BEGIN")?;
