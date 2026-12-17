@@ -164,6 +164,9 @@ impl Sim {
                     );
                 }
             }
+            if let Event::FoodV1 { record } = &ev {
+                record.price(&sim.world, &sim.pack, t)?;
+            }
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }

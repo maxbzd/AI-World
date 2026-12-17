@@ -507,6 +507,9 @@ impl World {
             return;
         }
         if let Delta::Life { record } = d {
+            if matches!(record.as_ref(), crate::life::Change::Calendar { attended: true, .. }) {
+                self.food.occupied(rid, t.0.saturating_add(90));
+            }
             self.paths.entry(rid).or_default().apply(t, record);
             return;
         }
