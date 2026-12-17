@@ -28,6 +28,11 @@ fn main() -> Result<()> {
     let seed = w.seed;
     let result = if mode == "control" {
         t.clubs();
+        if let Some(minutes) = args.next() {
+            let n: i64 = minutes.parse()?;
+            ensure!((0..=1440).contains(&n), "invalid idle interval");
+            t.advance(n);
+        }
         json!({"mode":"clubs_only"})
     } else {
         t.prepare();
