@@ -371,3 +371,97 @@ fn resident_proposals_are_deterministic_data_not_side_effects() {
     assert!(proposals.len() > 1);
     assert_eq!(x.owner(0).desk(0).unwrap().revision, before);
 }
+
+#[test]
+fn two_submitters_cannot_double_spend_on_the_same_snapshot() {
+    use std::{
+        sync::{Arc, Barrier},
+        thread,
+    };
+    let x = Temp::new(1335);
+    let a = x.owner(0);
+    let t = ready(&a, &x.owner(1));
+    let q = req(&a, run(t));
+    let start = Arc::new(Barrier::new(2));
+    let mut handles = Vec::new();
+    for _ in 0..2 {
+        let path = x.db.clone();
+        let c = q.clone();
+        let wait = start.clone();
+        handles.push(thread::spawn(move || {
+            let p = pack();
+            let writer = Owner::open(&path, &p, c.actor, true).unwrap();
+            wait.wait();
+            writer.submit(c)
+        }));
+    }
+    let mut applied = 0;
+    for h in handles {
+        match h.join().unwrap() {
+            Ok(r) if r.reason == "Applied" => applied += 1,
+            Ok(r) => assert_eq!(r.reason, "Replayed"),
+            Err(e) => assert!(e.to_string().contains("locked"), "{e:?}"),
+        }
+    }
+    assert_eq!(applied, 1);
+    assert_eq!(a.personal().unwrap().revision, q.expected_revision + 2);
+    assert_eq!(a.submit(q).unwrap().cost_minutes, 0);
+}
+#[test]
+fn native_minutes_block_overlap_and_day_overflow() {
+    use aiworld_core::model::{Activity, Primitive};
+    for (times, reason) in [
+        (vec![(1330, 30)], "Busy"),
+        (vec![(0, 600), (600, 600)], "DayBudget"),
+    ] {
+        let x = Temp::new(0);
+        let mut sim = Sim::open_saved(&x.db, pack(), brain()).unwrap();
+        for (when, duration) in times {
+            sim.run_until(SimTime(when)).unwrap();
+            let taken = sim
+                .act_now(
+                    x.ids[0],
+                    "Проверка времени",
+                    vec![Primitive::SpendTime {
+                        activity: Activity::Relax,
+                        minutes: duration,
+                    }],
+                    SimTime(when),
+                )
+                .unwrap();
+            assert!(taken[0].ok);
+            assert_eq!(taken[0].minutes, duration);
+        }
+        sim.run_until(SimTime(1335)).unwrap();
+        drop(sim);
+        let a = x.owner(0);
+        let t = ready(&a, &x.owner(1));
+        issue(&a, run(t), reason);
+    }
+}
+#[test]
+fn profiles_of_minors_and_real_people_are_unavailable() {
+    use aiworld_core::{casting::CastBrief, model::Sex, sim::PersonSpec};
+    let x = Temp::new(0);
+    let mut sim = Sim::open_saved(&x.db, pack(), brain()).unwrap();
+    for (age, real) in [(17, false), (31, true)] {
+        let id = sim
+            .add_person(PersonSpec {
+                name: "Синтетический контроль".into(),
+                age,
+                sex: Sex::Female,
+                district: None,
+                profession: None,
+                cash_uah: None,
+                traits: None,
+                real,
+                brief: CastBrief::Realistic,
+                about: String::new(),
+            })
+            .unwrap();
+        let o = Owner::open(&x.db, &x.p, id, true).unwrap();
+        assert!(o.desk(0).is_err());
+        assert!(o.personal().is_err());
+        assert!(o.proposal().is_err());
+    }
+}
