@@ -15,7 +15,7 @@ async function api(call) {
   const res=await fetch('/app/api/maps',{method:'POST',headers:{'content-type':'application/json','x-aiworld':'1'},
     body:JSON.stringify(call),cache:'no-store',signal:AbortSignal.timeout(12000)});
   const v=await res.json();
-  if (!res.ok) throw new Error(v.error || 'Карта недоступна');
+  if (!res.ok) throw Object.assign(new Error(v.error || 'Карта недоступна'),{status:res.status});
   if (v.world_id!==world_id) throw new Error('Открыт другой мир');
   return v;
 }
@@ -23,9 +23,15 @@ async function fresh(view) {
   const current=await api({op:'check',world_id});
   return linked(view,current);
 }
-function reset(text) {
-  generation++; snapshot=null; editing=null; command=null; busy=false;
+function forgetEditor() {
+  editing=null; command=null;
   if(dialog.open)dialog.close();
+  actor.replaceChildren(); action.replaceChildren(); fields.replaceChildren();
+  $('company').textContent=''; $('summary').textContent='';
+}
+function reset(text) {
+  generation++; snapshot=null; busy=false; forgetEditor();
+  $('areaTitle').textContent=''; $('total').textContent='';
   $('view').hidden=true; $('date').textContent=''; $('places').replaceChildren();
   $('atlas').replaceChildren(); near.disabled=true; message(text);
 }
@@ -168,6 +174,9 @@ function details() {
   if(kind==='publish'||kind==='suggest') {
     const area=field('Район филиала','district',Array.from(areas.keys(),d=>[d,areaName(d)]));
     if(p.district)area.value=p.district;
+    else {
+      area.add(option('','Выберите район'),0); area.value='';
+    }
     const mode=field('График по времени мира','mode',[['unknown','Часы неизвестны'],['daily','Ежедневно'],['all','Круглосуточно']]);
     const row=txt('div','','hours');
     for(const [id,label,val] of [['start','С',p.hours?.start??540],['end','До',p.hours?.end??1080]]) {
@@ -181,7 +190,7 @@ function details() {
     mode.onchange();
     fields.append(txt('p',kind==='suggest'?'До решения владельца публичная карточка не изменится.':'Обновление закрывает прежние предложения. При переезде оценки старого места не переносятся.','hint'));
   } else if(kind==='rate'){
-    field('Моя оценка','stars',[[1,'1 из 5'],[2,'2 из 5'],[3,'3 из 5'],[4,'4 из 5'],[5,'5 из 5'],[0,'Убрать оценку']]);
+    field('Моя оценка','stars',[['','Выберите оценку'],[1,'1 из 5'],[2,'2 из 5'],[3,'3 из 5'],[4,'4 из 5'],[5,'5 из 5'],[0,'Убрать оценку']]);
   } else {
     const item=desk.pending.find(r=>r.seq===Number(seq));
     fields.append(txt('p',areaName(item.listing.district)+' · '+hoursLabel(item.listing.hours)));
@@ -191,7 +200,11 @@ function compose(){
   const [kind,s]=action.value.split(':'), proposal=Number(s);
   if(kind==='accept'||kind==='reject')return {kind:'decide',proposal,accept:kind==='accept'};
   if(kind==='withdraw')return {kind,proposal};
-  if(kind==='rate')return {kind,stars:+$('stars').value};
+  if(kind==='rate'){
+    if(!$('stars').value)throw new Error('Выберите оценку.');
+    return {kind,stars:+$('stars').value};
+  }
+  if(!$('district').value)throw new Error('Выберите район.');
   const minutes=id=>{const v=$(id).value;if(!v)throw new Error('Укажите время.');return +v.slice(0,2)*60 + +v.slice(3);};
   let hours=null;
   if($('mode').value==='daily'){
@@ -236,13 +249,16 @@ form.onsubmit=async e=>{
     if(!valid)return stale();
     await load((ans.reason==='replayed'?'Уже записано':'Записано')+' · событие №'+ans.revision);
   }catch(err){if(snapshot===v && command===sent){
-    $('summary').textContent=err.message+'. Проверьте журнал или повторите тот же запрос.';
+    if(err.status===409 || err.status===404)return reset(err.message+'. Обновите карту.');
+    $('view').hidden=true;
+    $('summary').textContent=err.message+'. Подтверждения нет. Повторите тот же запрос.';
     submit.textContent='Повторить запрос';
   }}finally{if(snapshot===v){busy=false;submit.disabled=false;}}
 };
 function close(){
   if(busy)return;
-  dialog.close(); editing=null;command=null;
+  if($('view').hidden)return load();
+  forgetEditor();
 }
 dialog.oncancel=e=>{e.preventDefault();close();};
 $('cancel').onclick=$('close').onclick=close;
@@ -258,7 +274,14 @@ window.addEventListener('pageshow',e=>{if(e.persisted)load();});
 async function monitor(){
   const v=snapshot;
   if(!v||busy||document.hidden)return;
-  try{if(!await fresh(v)&&snapshot===v&&!busy)stale();}
+  try{
+    const now=await api({op:'check',world_id});
+    if(snapshot!==v||busy||linked(v,now))return;
+    // A lost ACK can leave exactly one new event. Preserve the unchanged
+    // request, not the stale public cards; only a matching receipt proves it.
+    if(command && $('view').hidden && linked({...v,revision:v.revision+1},now))return;
+    stale();
+  }
   catch{if(snapshot===v&&!busy)stale();}
 }
 setInterval(monitor,4000);

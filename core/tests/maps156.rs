@@ -263,7 +263,7 @@ fn failed_requests_do_not_write() {
     }
     for r in [
         Request {
-            expected_minute: 0,
+            expected_minute: ok.expected_minute + 1,
             ..ok.clone()
         },
         Request {
@@ -304,4 +304,62 @@ fn corrupt_actor_fails_replay() {
     );
     drop(con);
     assert!(Sim::open_saved(&db, pack(), brain()).is_err());
+}
+
+#[test]
+fn votes_can_be_removed_and_proposals_rejected() {
+    let (_d, mut s, o, a) = setup();
+    for stars in [1, 0] {
+        let r = cmd(&s, a, Rate { stars });
+        maps::execute(&mut s, "world", r).unwrap();
+    }
+    assert_eq!(card(&s)["reviews"]["count"], 0);
+    let r = cmd(
+        &s,
+        a,
+        Suggest {
+            listing: place("podilskyi"),
+        },
+    );
+    let proposal = maps::execute(&mut s, "world", r).unwrap()["revision"]
+        .as_i64()
+        .unwrap();
+    let r = cmd(
+        &s,
+        o,
+        Decide {
+            proposal,
+            accept: false,
+        },
+    );
+    maps::execute(&mut s, "world", r).unwrap();
+    let r = cmd(
+        &s,
+        o,
+        Decide {
+            proposal,
+            accept: true,
+        },
+    );
+    assert!(maps::execute(&mut s, "world", r).is_err());
+    assert_eq!(card(&s)["district"], "pecherskyi");
+    assert!(card(&s)["source_seq"].is_null());
+}
+
+#[test]
+fn failed_append_leaves_no_vote_or_receipt() {
+    let (dir, mut s, _o, a) = setup();
+    let r = cmd(&s, a, Rate { stars: 3 });
+    let n = r.expected_revision;
+    let db = dir.0.join("world.db");
+    let con = rusqlite::Connection::open(&db).unwrap();
+    con.execute("CREATE TRIGGER prevent_map BEFORE INSERT ON events WHEN NEW.kind='map_v1' BEGIN SELECT RAISE(ABORT, 'simulated failure'); END",[]).unwrap();
+    assert!(maps::execute(&mut s, "world", r.clone()).is_err());
+    assert_eq!(s.store.map_revision().unwrap(), n);
+    assert_eq!(card(&s)["reviews"]["count"], 0);
+    con.execute("DROP TRIGGER prevent_map", []).unwrap();
+    assert_eq!(
+        maps::execute(&mut s, "world", r).unwrap()["revision"],
+        n + 1
+    );
 }
