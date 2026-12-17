@@ -10,7 +10,10 @@ use aiworld_core::{
 use anyhow::{Context, Result, ensure};
 use rusqlite::{Connection, OpenFlags};
 use serde_json::{Value, json};
-use std::{collections::BTreeMap, path::Path};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+};
 
 const LIMIT: usize = 400;
 
@@ -82,7 +85,8 @@ fn snapshot(path: &Path, reader: Option<u32>) -> Result<Value> {
                         {
                             if let Some(p) = posts.get(id) {
                                 ensure!(
-                                    owner == actor
+                                    matches!(&a.primitive, Primitive::Post { .. })
+                                        && owner == actor
                                         && *actor == p.author
                                         && p.at.0 == t
                                         && p.text == *text
@@ -154,6 +158,30 @@ fn snapshot(path: &Path, reader: Option<u32>) -> Result<Value> {
         }
     }
     ensure!(seqs.len() == posts.len() && actions.len() <= 4096 && archive.len() <= LIMIT);
+    // A surviving quotation may point past the R6 retention window.
+    // Never send dangling metadata or the reader's references to an
+    // unverifiable edition. Do not silently drop negative evidence.
+    let mut attributed = BTreeSet::new();
+    for link in links.values() {
+        for relation in ["parent", "claim"] {
+            if let Some(parent) = link["origin"].get(relation) {
+                let id: u32 = serde_json::from_value(parent["id"].clone())?;
+                ensure!(links.get(&id).is_some_and(|p| p["target"] == *parent));
+            }
+        }
+        attributed.insert(link["attributed_seq"].as_i64().context("attribute")?);
+    }
+    let mut completed = BTreeSet::new();
+    for action in &actions {
+        let read = action["kind"] == "read";
+        let sources = if read { &attributed } else { &completed };
+        for item in action["refs"].as_array().context("refs")? {
+            ensure!(sources.contains(&item.as_i64().context("seq")?));
+        }
+        if read {
+            completed.insert(action["seq"].as_i64().context("read")?);
+        }
+    }
     // Old R6 has no cross-save identifier. Use a new snapshot scope, never
     // infer one from the seed, resident name or file path.
     let scope: String = c.query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))?;

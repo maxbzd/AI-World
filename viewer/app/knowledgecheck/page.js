@@ -146,7 +146,7 @@
       const text = await f.text();
       if (mine !== version) return;
       data = Knowledge115.verify(JSON.parse(text));
-      byId('scope').textContent = data.world+' · '+date(data.minute)+' · Срез '+data.revision;
+      byId('scope').textContent = data.world+' · '+date(data.minute)+' · Срез '+data.revision+' · '+data.scope.slice(0,8);
       byId('private').disabled = data.actor == null;
       render();
       state.textContent = data.actor == null ? 'Публичный снимок без личных данных.' : '';

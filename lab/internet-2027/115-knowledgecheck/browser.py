@@ -46,6 +46,11 @@ def browser_case(browser, folder, width, out):
 
     load('base')
     expect(private).to_be_disabled()
+    if (folder/"history.json").exists():
+        load("history")
+        private.click()
+        expect(rows).to_contain_text('Подписка на автора')
+        assert "Индекс" not in rows.inner_text()
     load('empty')
     expect(rows).to_contain_text('Публикаций пока нет')
     delayed()
