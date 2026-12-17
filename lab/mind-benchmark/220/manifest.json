@@ -1,0 +1,95 @@
+{
+  "schema_version": "2.0.0",
+  "producer": "AI World bench 220",
+  "created_at": "2026-12-17T22:49:00+00:00",
+  "inputs": [
+    {
+      "source": "maxbzd/AI-World:core and briefs",
+      "sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3"
+    },
+    {
+      "source": "maxbzd/AI-World:bench-211",
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e"
+    }
+  ],
+  "files": [
+    {
+      "path": "PLAN.md",
+      "sha256": "cf40781612076459bb9c59235d557a1323640345aad8c82c27da21fcd64bb3df",
+      "bytes": 1350
+    },
+    {
+      "path": "README.md",
+      "sha256": "63017ee6cae1d261443ea15d7746e818eb5639b795016613b98206761c78bd17",
+      "bytes": 12891
+    },
+    {
+      "path": "controls.py",
+      "sha256": "7733f20d64231fdb328149355634f98854bd179b6090adb1e70f3450568777b0",
+      "bytes": 10091
+    },
+    {
+      "path": "coverage.jsonl",
+      "sha256": "5776a969ed789ffb2890794c195676a0ca418bbd3b7075bbd724925fcb63dfc7",
+      "bytes": 2430
+    },
+    {
+      "path": "manifest.py",
+      "sha256": "395210210b44d311b58f5d6a838fef61715b940ab91a516a30f82e32138c70a8",
+      "bytes": 1121
+    },
+    {
+      "path": "mechanic-gaps.jsonl",
+      "sha256": "364dbe2220a72942f2792e0a350904c5eb30811088905fe89dfda29654e7855b",
+      "bytes": 527
+    },
+    {
+      "path": "mutants.py",
+      "sha256": "a6bb0300a1f269fbed4971c101d9b8ba7560158998c3573ad6e3c1c3c3df982a",
+      "bytes": 1204
+    },
+    {
+      "path": "one.py",
+      "sha256": "30b0082d3df16069d00c7493b45bbcb5b25489f4125a2c67455291bfee528518",
+      "bytes": 944
+    },
+    {
+      "path": "probe.rs",
+      "sha256": "468dba2163fc9c51c409bb539238ff6a281d1f5cd7f411e51bb5ecce6f5a5333",
+      "bytes": 2106
+    },
+    {
+      "path": "series.py",
+      "sha256": "bc974b574f0ef3dd088cfccffb8531e93630ede7afd19b9865272140fb998a34",
+      "bytes": 3760
+    },
+    {
+      "path": "skill-trace.jsonl",
+      "sha256": "9965108cf8d7dd30e0dec974671e86188d325b70d63eadf4901525872c72466a",
+      "bytes": 45957
+    },
+    {
+      "path": "test220.py",
+      "sha256": "44c0f27c35f1d734589a610796010573746deb1e6d54d09fccf09c330b3f612d",
+      "bytes": 5851
+    },
+    {
+      "path": "trace.py",
+      "sha256": "9b4ae22e612cfdc1c6229ca8f11a35bee156660b26cfb40b245c16df3621621b",
+      "bytes": 11835
+    },
+    {
+      "path": "verify.sh",
+      "sha256": "f19f99e6ec63b44ce42f8dd7b15782b381617a815fc868e04489911119762c41",
+      "bytes": 1555
+    }
+  ],
+  "stage": "isolated core functional replay",
+  "limits": "Zero remote jobs or payments; synthetic SQLite only; bounded DAG 32 nodes and 8 dependencies/node.",
+  "environment": "core",
+  "command": "bash verify.sh REPO NEW_DIR",
+  "scope": "Typed action composition, consent, reopened event/state evidence; not a model quality comparison.",
+  "blockers": [
+    "Real models, full Desktop and Windows untested; no long-horizon or intergenerational outcomes."
+  ]
+}

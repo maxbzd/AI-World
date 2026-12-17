@@ -1,0 +1,3 @@
+{"evidence":"missing","id":"open_bus_route","limitation":"No registry of privately operated bus routes in this typed interface; not proof no similar mechanism exists in any branch.","observed":"unsupported before core call"}
+{"evidence":"rule-coordinate-nobus","id":"social_adoption_over_month","limitation":"Messages and plans are not adoption or transport usage.","observed":"unrun"}
+{"evidence":"joint","id":"long_horizon_counterfactual","limitation":"No 1y intervention, housing or 3-generation trial.","observed":"unrun"}
