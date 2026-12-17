@@ -44,6 +44,7 @@ pub enum Action {
     /// A response is either an explicit refusal or a public, attributable-to-role quote.
     Respond {
         article: i64,
+        #[serde(deserialize_with = "explicit_response")]
         public_quote: Option<String>,
     },
     Edit {
@@ -140,6 +141,11 @@ pub(crate) struct State {
     outlets: BTreeMap<i64, Outlet>,
     files: BTreeMap<i64, File>,
     receipts: BTreeMap<String, i64>,
+}
+
+// An absent field is not a refusal. Require JSON null or a deliberate quote.
+fn explicit_response<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    Option::<String>::deserialize(d)
 }
 
 fn participant(w: &World, id: u32, at: SimTime) -> bool {

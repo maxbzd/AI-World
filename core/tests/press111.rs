@@ -33,7 +33,12 @@ struct Case {
 }
 impl Case {
     fn new(name: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!("press111-{}-{name}", std::process::id()));
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir =
+            std::env::temp_dir().join(format!("press111-{}-{name}-{nonce}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         let db = dir.join("test.db");
         let mut sim = Sim::create(&db, pack(), 111001, 16, brain()).unwrap();
@@ -587,6 +592,7 @@ fn reseeded_studio_keeps_real_journal_offset() {
     let path = c.db.with_file_name("studio.db");
     let fork = c.db.with_file_name("fork.db");
     let sim = Sim::create_studio(&path, pack(), 11106, 4, brain()).unwrap();
+    sim.store.meta_set("studio", "pending").unwrap();
     sim.fork(&fork, Some(11109)).unwrap();
     c.db = fork;
     c.reopen();
@@ -615,4 +621,73 @@ fn reseeded_studio_keeps_real_journal_offset() {
     assert_eq!(after.revision, 2 + 4 * 2);
     c.reopen();
     assert_eq!(after, c.snap());
+}
+
+#[test]
+fn omission_is_not_a_refusal_and_out_of_schema_data_is_not_an_action() {
+    for bad in [
+        json!({"kind":"respond","article":2}),
+        json!({"kind":"respond","article":2,"public_quote":null,"fake":true}),
+        json!({"kind":"gather","outlet":1,"source":{"seq":2,"firm":4,"title":"fake"},"notes":"a"}),
+        json!({"kind":"publish","article":2,"draft_seq":1,"approve":true}),
+    ] {
+        assert!(serde_json::from_value::<Action>(bad).is_err());
+    }
+    assert_eq!(
+        serde_json::from_value::<Action>(json!({"kind":"respond","article":2,"public_quote":null}))
+            .unwrap(),
+        Respond {
+            article: 2,
+            public_quote: None
+        }
+    );
+}
+
+#[test]
+fn link_to_a_corrected_article_does_not_silently_open_the_new_text() {
+    let mut c = Case::new("late");
+    let (_, article, _) = c.release();
+    let before = c.snap();
+    let old = before.groups[0].articles[0].link(WORLD, c.source);
+    let deadline = c.sim.world.now.plus_days(1);
+    c.sim.run_until(deadline).unwrap();
+    c.reopen();
+    let draft_seq = c.ok(
+        c.writer,
+        Edit {
+            article,
+            title: "Поправка".into(),
+            copy: "Оценка пересмотрена".into(),
+            correction: Some("Изменилась оценка".into()),
+        },
+    );
+    assert!(c.sim.press_open(access(None), &old).unwrap().is_some());
+    c.ok(
+        c.reviewer,
+        Review {
+            article,
+            draft_seq,
+            approve: true,
+        },
+    );
+    c.ok(c.writer, Publish { article, draft_seq });
+    c.reopen();
+    assert!(c.sim.press_open(access(None), &old).unwrap().is_none());
+    let snapshot = c.snap();
+    let row = &snapshot.groups[0].articles[0];
+    assert_eq!(row.current.previous_seq, Some(old.published_seq));
+    assert_eq!(row.current.version, 2);
+    assert_eq!(
+        c.sim
+            .press_open(access(None), &row.link(WORLD, c.source))
+            .unwrap()
+            .as_ref(),
+        Some(row)
+    );
+    let deadline = c.sim.world.now.plus_days(7);
+    c.sim.run_until(deadline).unwrap();
+    c.reopen();
+    let week = c.sim.press_snapshot(access(None), Some(7)).unwrap();
+    assert!(!week.groups.iter().any(|g| g.source == c.source));
+    assert!(c.sim.press_snapshot(access(None), Some(0)).is_err());
 }
