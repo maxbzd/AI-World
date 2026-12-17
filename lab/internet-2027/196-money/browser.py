@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 
 from playwright.sync_api import sync_playwright, expect
 from check import Desktop, assert_entry, dbstate
@@ -22,14 +23,27 @@ def draft(page, amount):
     return page.locator('[data-confirm=yes]')
 
 
-def run(browser, exe, seed, amount, width):
+def run(browser, exe, seed, amount, width, timeout=False):
     with tempfile.TemporaryDirectory() as data:
         app = Desktop(exe, data)
         ctx = browser.new_context(viewport=dict(width=width, height=850), locale='ru-RU')
         page = ctx.new_page()
         page.set_default_timeout(7000)
-        errors, requests, responses = [], [], []
+        errors, requests, responses, held = [], [], [], []
         page.on('pageerror', lambda ex: errors.append(str(ex)))
+        published = []
+
+        def event_frame(frame):
+            data = json.loads(frame)
+            if data.get('type') == 'events':
+                published.extend(row['seq'] for row in data['events'] if row['kind'] == 'god')
+
+        page.on('websocket', lambda ws: ws.on('framereceived', event_frame))
+
+        def markers():
+            return [json.loads(row['value']) for origin in ctx.storage_state()['origins']
+                    if origin['origin'] == app.url for row in origin['localStorage']
+                    if row['name'].startswith('aiworld.god.pending.')]
 
         def local(route):
             if not route.request.url.startswith(app.url + '/'):
@@ -39,6 +53,11 @@ def run(browser, exe, seed, amount, width):
                 res = route.fetch()
                 responses.append(res.json())
                 if len(requests) == 1:
+                    if timeout:
+                        # Leave the successful POST unanswered until the
+                        # application's real 60 s AbortController fires.
+                        held.append(route)
+                        return
                     route.abort('failed')
                 else:
                     route.fulfill(response=res)
@@ -65,11 +84,24 @@ def run(browser, exe, seed, amount, width):
                 expect(page.locator('dialog.gw-review')).to_have_count(0)
                 assert not requests and dbstate(app, wid)[0] == pristine
                 page.locator('#gd-go').click()
+                then = time.monotonic()
                 yes.dblclick(delay=15)
-                expect(page.locator('#gw-status')).to_contain_text('Нет подтверждения')
+                if timeout:
+                    expect(page.locator('#gd-go')).to_be_disabled()
+                    page.keyboard.press('Alt+1')
+                    page.keyboard.press('Escape')
+                    expect(page.locator('.gw-back')).to_be_visible()
+                expect(page.locator('#gw-status')).to_contain_text('Нет подтверждения', timeout=70000 if timeout else 7000)
+                latency = time.monotonic() - then
+                if timeout:
+                    assert latency >= 59, latency
+                    held.pop().abort('failed')
                 page.wait_for_timeout(450)
                 assert len(requests) == 1 and responses[0]['ok'] and not responses[0]['replayed']
                 assert_entry(app, wid, pristine, cash, amount, 1)
+                stored, = markers()
+                assert set(stored) == {'key', 'hash'} and stored['key'] == requests[0]['confirmation']
+                assert published == [responses[0]['seq']], published
                 page.goto('about:blank')
 
             with app:
@@ -78,9 +110,15 @@ def run(browser, exe, seed, amount, width):
                 assert len(requests) == 1, 'automatic retry'
                 yes = draft(page, amount)
                 expect(yes).to_have_text('Повторить с тем же кодом')
-                assert yes.bounding_box()['x'] >= 0
+                edge = yes.bounding_box()
+                assert edge['x'] >= 0 and edge['x'] + edge['width'] <= width
+                page.locator('[data-fresh]').check()
+                expect(yes).to_have_text('Новая операция')
+                page.locator('[data-fresh]').uncheck()
+                expect(yes).to_have_text('Повторить с тем же кодом')
                 yes.press('Enter')
                 expect(page.locator('dialog.gw-back')).to_have_count(0)
+                assert not markers()
                 assert requests[0] == requests[1] and responses[1]['replayed']
                 assert responses[0]['seq'] == responses[1]['seq']
                 retry = assert_entry(app, wid, pristine, cash, amount, 1)
@@ -92,6 +130,8 @@ def run(browser, exe, seed, amount, width):
                 assert len(requests) == 3 and requests[2]['command'] == requests[0]['command']
                 assert requests[2]['confirmation']['id'] != requests[0]['confirmation']['id']
                 assert not responses[2]['replayed']
+                assert published == [responses[0]['seq'], responses[2]['seq']], published
+                assert not markers()
                 assert not errors, errors
                 page.goto('about:blank')
 
@@ -99,8 +139,9 @@ def run(browser, exe, seed, amount, width):
                 app.open(wid)
                 new = assert_entry(app, wid, pristine, cash, amount, 2)
                 assert app.journal(src) == pristine
-                return dict(width=width, seed=seed, posts=len(requests), retry=retry,
-                            two_intents=new, auto_retries=0, page_errors=len(errors))
+                return dict(width=width, seed=seed, posts=len(requests), retry=retry, ws=published,
+                            two_intents=new, auto_retries=0, page_errors=len(errors),
+                            timeout_seconds=round(latency, 2) if timeout else None)
         except BaseException:
             print('diagnostic:', errors, len(requests), responses, page.locator('body').inner_text()[-650:],
                   file=sys.stderr)
@@ -113,8 +154,9 @@ if __name__ == '__main__':
     with sync_playwright() as p:
         chromium = p.chromium.launch(executable_path=os.environ['CHROME'], headless=True,
                                      args=['--disable-gpu', '--no-sandbox'])
+        timeout = '--timeout' in sys.argv
         print(json.dumps(dict(browser=chromium.version,
              cases=[run(chromium, sys.argv[1], int(sys.argv[2]) + i % 2,
-                        (-12345, 1337)[i % 2], width)
-                    for i, width in enumerate((390, 768, 1440))]), indent=2))
+                        (-12345, 1337)[i % 2], width, timeout)
+                    for i, width in enumerate((390,) if timeout else (390, 768, 1440))]), indent=2))
         chromium.close()

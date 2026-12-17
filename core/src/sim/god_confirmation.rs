@@ -165,6 +165,9 @@ impl Sim {
             note: cmd.note,
         };
         let seq = self.store.append(now, &ev)?;
+        // SQLite can report success but skip an INSERT (e.g. RAISE(IGNORE)).
+        // Never acknowledge a stale last_insert_rowid or an absent index.
+        ensure!(tx.changes() == 1 && seq > revision, "missing God event");
         let pointer = Pointer {
             seq,
             scope,
@@ -173,10 +176,11 @@ impl Sim {
             all,
             wire: cmd.wire,
         };
-        tx.execute(
+        let indexed = tx.execute(
             "INSERT INTO meta (key,value) VALUES (?1,?2)",
             [lookup, serde_json::to_string(&pointer)?],
         )?;
+        ensure!(indexed == 1, "missing God confirmation");
         tx.commit()?;
 
         // Unlike emit (used inside simulation ticks), do not mutate memory until

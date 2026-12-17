@@ -1,8 +1,6 @@
 //! Keep the v1 command inside an envelope: old servers must not silently execute
 //! a keyed command as an ordinary (unprotected) POST /api/god.
-use super::{
-    ApiError, AppState, Json, Ordering, State, StatusCode, Value, events_db, internal, json,
-};
+use super::{ApiError, AppState, Json, Ordering, StatusCode, Value, events_db, internal, json};
 use aiworld_core::{
     model::GodOp,
     sim::god_confirmation::{Command, Confirmation, Outcome},
@@ -25,10 +23,7 @@ struct Intent {
     note: String,
 }
 
-pub(super) async fn confirm(
-    State(s): State<AppState>,
-    body: Value,
-) -> Result<Json<Value>, ApiError> {
+pub(super) async fn confirm(s: AppState, body: Value) -> Result<Json<Value>, ApiError> {
     let bad = |e: serde_json::Error| ApiError(StatusCode::BAD_REQUEST, e.to_string());
     let env: Envelope = serde_json::from_value(body).map_err(bad)?;
     let wire = aiworld_core::rng::fnv1a(&serde_json::to_vec(&env.command).map_err(internal)?);
@@ -44,7 +39,7 @@ pub(super) async fn confirm(
         wire,
     };
     let running = s.running.clone();
-    let out = s
+    let mut out = s
         .query(Box::new(move |sim| {
             if running.load(Ordering::SeqCst) {
                 return Err((StatusCode::CONFLICT, "Дождитесь окончания расчёта".into()));
@@ -69,7 +64,6 @@ pub(super) async fn confirm(
             }
         }))
         .await?;
-    let mut out = out;
     out["ok"] = json!(true);
     if out["replayed"] != true {
         // A delivery is not another event. Publish just our own event, and

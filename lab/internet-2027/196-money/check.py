@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from copy import deepcopy
+from decimal import Decimal
 import json
 import secrets
 import sqlite3
@@ -33,12 +34,20 @@ def assert_entry(app, wid, pristine, cash, amount, n):
     assert len(got) == n and app.cash() == cash + amount * n
     # A pointer isn't a second cash journal; all amounts come from the events.
     assert len([1 for k, _ in meta if k.startswith('god-confirm:')]) == n
+    # Independent reconstruction from the one opening Born row and all
+    # subsequent records, without trusting the API projection of the balance.
+    births = [json.loads(payload) for _, _, kind, payload in pristine if kind == 'born']
+    initial, = [row['cash_minor'] for row in births if row['id'] == 1]
+    assert cash == initial
+    calculated = initial
     for _, at, kind, raw in got:
         assert kind == 'god' and at == app.snap()['now_minutes']
         event = json.loads(raw)
+        calculated += Decimal(str(event['ops'][0]['uah'])) * 100
         req = cash_request(amount)
         for field in req:
             assert req[field] == event[field]
+    assert calculated == app.cash()
     return [app.cash() - cash, len(got)]
 
 
@@ -80,6 +89,8 @@ def run(exe, old, seed, amount):
             assert first['id'] == body['confirmation']['id'] and first['touched'] == 1
             result['manual_retry'] = assert_entry(app, retry, pristine, cash, amount, 1)
             old_state = dbstate(app, retry)
+            app.call(API, dict(**cash_request(amount), confirmation=None), 400)
+            app.call(API, dict(**cash_request(amount), operation_id='bad'), 400)
             for change in [dict(note='other'), dict(targets=[2]), dict(targets='all'),
                            dict(ops=[dict(op='add_cash', uah=amount / 100 + 1)])]:
                 changed = deepcopy(body)
@@ -107,10 +118,27 @@ def run(exe, old, seed, amount):
             before = dbstate(app, other)
             app.call(API, body, 412)
             assert dbstate(app, other) == before and app.cash() == cash
+            # Equal controls: no change to event bytes or future decisions.
+            app.call(API, cash_request(amount))
+            app.call('/api/run', dict(days=7))
+            reference = (app.snap()['digest'], app.journal(other))
             app.open(concurrent)
             req = keyed(app, amount)
             result['deliveries'] = simultaneous(app, req)
             result['concurrent'] = assert_entry(app, concurrent, pristine, cash, amount, 1)
+            clone = app.copy(concurrent)
+            app.open(clone)
+            cloned = dbstate(app, clone)
+            app.call(API, req, 412)
+            assert dbstate(app, clone) == cloned
+            app.open(concurrent)
+            app.call('/api/run', dict(days=7))
+            assert (app.snap()['digest'], app.journal(concurrent)) == reference
+            later = dbstate(app, concurrent)
+            assert app.call(API, req)['replayed']
+            assert dbstate(app, concurrent) == later
+            result['week_equal_events'] = len(reference[1])
+            result['index_bytes'] = sum(len(k) + len(v) for k,v in later[1] if k.startswith('god-confirm:'))
             app.open(broken)
             pre = keyed(app, amount)
             unchanged = dbstate(app, broken)
@@ -145,6 +173,9 @@ def run(exe, old, seed, amount):
         # Backward read: original program re-opens a new save.
         with Desktop(old, data) as base:
             base.open(retry)
+            assert_entry(base, retry, pristine, cash, amount, 2)
+            # The envelope cannot accidentally downgrade on an older server.
+            base.call(API, body, 400)
             assert_entry(base, retry, pristine, cash, amount, 2)
             result['old_reader'] = True
         return result
