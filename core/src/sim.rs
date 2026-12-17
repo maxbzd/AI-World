@@ -157,7 +157,7 @@ impl Sim {
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
         sim.store.visit_events(|seq, t, ev| {
             if let Event::RideV1 { entry } = &ev {
-                crate::rides::validate(&sim.world, &sim.pack, t, seq, entry)?;
+                crate::rides::validate(&sim.world, Some(&sim.pack), t, seq, entry)?;
             }
             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {
                 if *pack_hash != sim.pack.hash {
@@ -368,7 +368,7 @@ impl Sim {
         }
         let t = self.world.now;
         self.store.begin()?;
-        let res = self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() });
+        let res = self.guard_rides().and_then(|_| self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() }));
         match res {
             Ok(()) => self.store.commit()?,
             Err(e) => {
@@ -1117,6 +1117,9 @@ impl Sim {
     /// A resident does something now, as if they had decided it: judged by the same rules, recorded as an action.
     /// Used by tests and by tools that act for a person.
     pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
+        if t != self.world.now && self.world.rides.participated(id) {
+            bail!("Нельзя задним числом менять занятость участника поездки");
+        }
         self.world.price_level = self.pack.inflation_at(t);
         let view = self.full_view(id, t);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
@@ -1125,7 +1128,10 @@ impl Sim {
             judge.resolve(&self.world, id, intent, &prims, t, &context)?
         };
         self.store.begin()?;
-        self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
+        if let Err(e) = self.guard_rides().and_then(|_| self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })) {
+            self.store.rollback()?;
+            return Err(e);
+        }
         self.store.commit()?;
         Ok(actions)
     }

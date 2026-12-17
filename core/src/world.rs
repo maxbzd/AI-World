@@ -994,6 +994,10 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
+        if let Event::RideV1 { entry } = ev
+            && crate::rides::validate(self, None, t, self.rides.revision + 1, entry).is_err() {
+            return;
+        }
         self.rides.observe(t, ev);
         match ev {
             Event::RideV1 { entry } => crate::rides::apply(self, t, entry),
