@@ -378,6 +378,8 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    /// R6 replay cursor. Share one field/increment with the registry on integration.
+    pub journal_revision: i64,
     pub maps: crate::maps::Places,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
@@ -1565,6 +1567,7 @@ impl World {
                 }
             }
         }
+        self.journal_revision += 1;
         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
         let touched: Vec<ResidentId> = match ev {
             Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),

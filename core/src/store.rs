@@ -106,17 +106,16 @@ impl Store {
     }
 
     pub fn map_revision(&self) -> Result<i64> {
-        Ok(self.conn.query_row("SELECT COALESCE(MAX(seq),0) FROM events", [], |row| row.get(0))?)
+        let (n, high): (i64, i64) = self.conn.query_row(
+            "SELECT (SELECT MAX(seq) FROM events), seq FROM sqlite_sequence WHERE name='events'",
+            [], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        if n != high { bail!("Оборван журнал мира"); }
+        Ok(n)
     }
 
-    pub(crate) fn append_map(&self, now: SimTime, ev: &Event, seq: i64) -> Result<()> {
-        if self.in_tx.get() || !matches!(ev, Event::MapV1 { .. }) { bail!("Занято"); }
-        let tx = self.conn.unchecked_transaction()?;
-        if self.map_revision()? != seq - 1 || self.append(now, ev)? != seq {
-            bail!("Изменилась граница журнала");
-        }
-        tx.commit()?;
-        Ok(())
+    pub(crate) fn map_transaction(&self) -> Result<rusqlite::Transaction<'_>> {
+        if self.in_tx.get() || !self.conn.is_autocommit() { bail!("Мир занят"); }
+        Ok(rusqlite::Transaction::new_unchecked(&self.conn, rusqlite::TransactionBehavior::Immediate)?)
     }
 
     pub fn append(&self, t: SimTime, ev: &Event) -> Result<i64> {
