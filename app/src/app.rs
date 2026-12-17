@@ -59,6 +59,7 @@ pub struct WorldMeta {
 }
 
 pub struct Current {
+    pub creative: Option<crate::creative::Grant>,
     pub id: String,
     pub name: String,
     pub router: Router,
@@ -206,7 +207,7 @@ impl App {
         m2.last_opened = now_unix();
         let _ = write_meta(&dir, &m2);
         self.log(&format!("world opened: {id} ({})", meta.name));
-        *self.current.write().unwrap() = Some(Current { id: id.to_string(), name: meta.name, router, state });
+        *self.current.write().unwrap() = Some(Current { creative: None, id: id.to_string(), name: meta.name, router, state });
         Ok(())
     }
 

@@ -11,6 +11,7 @@ pub mod business;
 pub mod calendar;
 pub mod casting;
 pub mod city_catalog;
+pub mod creative;
 pub mod discovery;
 pub mod dossier;
 pub mod education;

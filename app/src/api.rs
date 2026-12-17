@@ -81,6 +81,7 @@ pub fn router(app: Arc<App>) -> Router {
     let art = ServeDir::new(app.data.join("art"));
     let api = Router::new()
         .route("/ping", get(ping))
+        .route("/creative", post(crate::creative::route).layer(axum::extract::DefaultBodyLimit::max(8192)))
         .route("/heartbeat", post(heartbeat))
         .route("/state", get(state))
         .route("/settings", get(get_settings).post(post_settings))
@@ -187,6 +188,7 @@ async fn state(State(app): S) -> R {
         "world": world,
         "last_world": last,
         "n_worlds": n_worlds,
+        "creative": crate::creative::enabled(),
         "job": app.job.lock().unwrap().clone(),
         "mode": set.mode,
         "n_minds": n_minds,
