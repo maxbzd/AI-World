@@ -1,0 +1,42 @@
+{
+  "carton": [
+    {
+      "ok": true,
+      "plans": 1
+    },
+    {
+      "ok": false,
+      "plans": 0
+    }
+  ],
+  "labels": [
+    {
+      "ok": true,
+      "plans": 1
+    },
+    {
+      "ok": false,
+      "plans": 1
+    }
+  ],
+  "rehearsal": [
+    {
+      "ok": true,
+      "plans": 0
+    },
+    {
+      "ok": true,
+      "plans": 1
+    }
+  ],
+  "drawer": [
+    {
+      "ok": true,
+      "plans": 2
+    },
+    {
+      "ok": true,
+      "plans": 1
+    }
+  ]
+}
