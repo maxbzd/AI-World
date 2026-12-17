@@ -18,6 +18,29 @@ fn main() -> Result<()> {
         Brain::new(Box::new(MockMind), CacheMode::Record),
     )?;
     let w = &sim.world;
+    if std::env::args().nth(2).as_deref() == Some("--measure") {
+        let now = w.now.0;
+        let wallet: std::collections::BTreeMap<_, _> = w
+            .residents
+            .iter()
+            .map(|(id, r)| (*id, r.cash_minor))
+            .collect();
+        let work: Vec<_> = w
+            .paths
+            .iter()
+            .flat_map(|(who, p)| {
+                p.history.iter().filter_map(move |e| {
+                    (e.activity == "press").then_some((*who, e.at.0, e.minutes))
+                })
+            })
+            .collect();
+        println!(
+            "{}",
+            serde_json::json!({"now":now,"wallet":wallet,"work":work,
+            "digest":format!("{:016x}",w.digest())})
+        );
+        return Ok(());
+    }
     ensure!(
         w.now == w.start && w.businesses.is_empty() && w.residents.values().all(|p| !p.real),
         "expected new synthetic world"
