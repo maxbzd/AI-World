@@ -4,7 +4,7 @@ use crate::{
     sim::Sim,
     store::Store,
 };
-use rusqlite::{Connection, Transaction, TransactionBehavior};
+use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior};
 use serde_json::{Value, json};
 
 pub(crate) const SEAL: &str = "food.v1.seal";
@@ -269,6 +269,18 @@ impl Sim {
             "Граница журнала изменилась"
         );
         self.store.meta_set(SEAL, &seal)?;
+        // A storage adapter can skip a write without returning an SQL error.
+        // Do not acknowledge a charge until both halves are readable in this transaction.
+        let stored: Option<String> = tx.query_row(
+            "SELECT payload FROM events WHERE seq=?1 AND t=?2 AND kind='food_v1' AND subject IS NULL",
+            (rev + 1, w.now.0), |row| row.get(0)
+        ).optional()?;
+        ensure!(
+            tip(&tx)? == (rev + 1, w.now.0)
+                && self.store.meta_get(SEAL)?.as_deref() == Some(seal.as_str())
+                && stored.as_deref() == Some(serde_json::to_string(&event)?.as_str()),
+            "Заказ не сохранён целиком"
+        );
         tx.commit()?;
         self.stats.events += 1;
         self.world.apply(self.world.now, &event);

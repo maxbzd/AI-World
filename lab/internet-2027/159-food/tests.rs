@@ -468,6 +468,20 @@ fn stale_session_and_atomic_failure_on_seal() -> Result<()> {
     assert_eq!(s.world.food.revision, reopened.world.food.revision);
     assert_eq!(sale(&reopened)[1], 0);
     sql.execute_batch("DROP TRIGGER trip")?;
+    // Simulate an adapter dropping either half without surfacing a write error.
+    for trigger in [
+        "CREATE TRIGGER lost AFTER INSERT ON events WHEN NEW.kind='food_v1'
+         BEGIN DELETE FROM events WHERE seq=NEW.seq; END",
+        "CREATE TRIGGER lost BEFORE UPDATE ON meta WHEN NEW.key='food.v1.seal'
+         BEGIN SELECT RAISE(IGNORE); END",
+    ] {
+        sql.execute_batch(trigger)?;
+        assert!(reopened.food_command(god(3), q.clone()).is_err());
+        let restored = open(&d.db())?;
+        assert_eq!(reopened.world.digest(), restored.world.digest());
+        assert_eq!(sale(&restored)[1], 0);
+        sql.execute_batch("DROP TRIGGER lost")?;
+    }
     assert!(reopened.food_command(god(3), q)?.accepted);
     assert_eq!(sale(&reopened)[1], 12345);
     Ok(())
