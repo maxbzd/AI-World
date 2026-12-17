@@ -213,9 +213,18 @@ impl Index {
         match ev {
             Event::ActionResolved { id, actions, .. } => {
                 // A weekly plan can emit future actions before 'now'. Do not disclose them.
-                let end = actions
-                    .iter()
-                    .fold(t.0, |m, a| m.saturating_add(a.minutes.max(0)));
+                let mut end = t.0;
+                for action in actions {
+                    end = end.saturating_add(action.minutes.max(0));
+                    // A successful in-person visit occupies the other participant too.
+                    // A no-show applies effects only to the traveller.
+                    if let crate::model::Primitive::Meet { who, .. } = &action.primitive
+                        && action.ok
+                        && action.effects.iter().any(|(id, _)| id == who)
+                    {
+                        self.occupy(*who, end);
+                    }
+                }
                 if end > t.0 {
                     self.occupy(*id, end);
                 }

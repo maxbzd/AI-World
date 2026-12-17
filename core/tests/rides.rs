@@ -446,3 +446,27 @@ fn arrival_changes_both_positions_not_their_homes() {
         .is_err()
     );
 }
+
+#[test]
+fn incoming_meet_does_not_bypass_occupied_driver_or_expose_route() {
+    if !enabled("incoming_meet_does_not_bypass_occupied_driver_or_expose_route") {
+        return;
+    }
+    let (p, mut s, a) = File::setup();
+    let q = s.ride_quote(a.rider, &a.route).unwrap();
+    submit(&mut s, a.rider, "trip", terms(&q)).unwrap();
+    drop(s);
+    let mut s = open(&p.0).unwrap();
+    for id in [a.rider, a.driver] {
+        let action = Primitive::Meet {
+            who: id,
+            place: "встреча в городе".into(),
+        };
+        let result = s
+            .act_now(a.other, "Зайти в гости", vec![action], s.world.now)
+            .unwrap();
+        assert!(!result[0].ok && result[0].minutes == 0 && result[0].effects.is_empty());
+        assert_eq!(result[0].note, "Собеседник недоступен для встречи");
+    }
+    assert_eq!(s.world.rides.pending().count(), 1);
+}
