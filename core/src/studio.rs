@@ -83,6 +83,12 @@ impl Scenario {
                 }
                 "брак" | "пара" => {
                     ensure!(a.age >= 18 && b.age >= 18, "Проверьте возраст пары");
+                    if sim.world.relationships.options.is_some() {
+                        let mutual = self.links.iter().any(|r| r.to == from && r.from == to
+                            && r.kind.trim().to_lowercase() == link.kind.trim().to_lowercase());
+                        ensure!(mutual && sim.world.relationships.founding(a,b,sim.world.now,
+                            sim.world.residents.get(&from),link.scores), "Для этой пары нет взаимного выбора");
+                    }
                     if couples.get(&from) == Some(&to) {
                         continue;
                     }

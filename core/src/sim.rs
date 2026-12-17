@@ -111,17 +111,27 @@ impl Sim {
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
     pub fn create(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain) -> Result<Sim> {
-        Self::create_roster(db, pack, seed, residents, brain, false)
+        Self::create_roster(db, pack, seed, residents, brain, false, None)
     }
 
     pub fn create_studio(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain) -> Result<Sim> {
-        Self::create_roster(db, pack, seed, residents, brain, true)
+        Self::create_roster(db, pack, seed, residents, brain, true, None)
     }
 
-    fn create_roster(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain, studio: bool) -> Result<Sim> {
+    pub fn create_with_relationships(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain,
+        studio: bool, options: crate::relationships::Options) -> Result<Sim> {
+        Self::create_roster(db, pack, seed, residents, brain, studio, Some(options))
+    }
+
+    fn create_roster(db: &Path, pack: Pack, seed: u64, residents: u32, brain: Brain, studio: bool, options: Option<crate::relationships::Options>) -> Result<Sim> {
         let store = Store::create(db)?;
         store.begin()?;
         let mut sim = Sim::new(store, pack, brain);
+        if let Some(o) = options {
+            sim.store.meta_set(crate::relationships::KEY, &serde_json::to_string(&o)?)?;
+            sim.store.meta_set(crate::relationships::REQUIRED, "1")?;
+            sim.world.relationships.options = Some(o);
+        }
         let start = sim.pack.start;
         sim.emit(
             start,
@@ -152,6 +162,7 @@ impl Sim {
         let store = Store::open(db)?;
         if saved { store.begin()?; }
         let mut sim = Sim::new(store, pack, brain);
+        sim.world.relationships.options = crate::relationships::load(&sim.store)?;
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
         sim.store.visit_events(|seq, t, ev| {
             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {

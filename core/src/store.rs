@@ -239,6 +239,22 @@ impl Store {
         Ok(self.conn.query_row("SELECT value FROM meta WHERE key=?1", [key], |r| r.get(0)).optional()?)
     }
 
+    // Settings must never appear to have been saved in a transaction which
+    // someone else can still roll back. A concurrent writer loses the compare.
+    pub(crate) fn replace_meta_if(&self, key: &str, before: Option<&str>, value: &str, marker: &str) -> Result<bool> {
+        if self.in_tx.get() { return Ok(false); }
+        let tx = self.conn.unchecked_transaction()?;
+        let edits = match before {
+            Some(old) => tx.execute("UPDATE meta SET value=?3 WHERE key=?1 AND value=?2", params![key, old, value])?,
+            None => tx.execute("INSERT OR IGNORE INTO meta(key,value) VALUES (?1,?2)", params![key, value])?,
+        };
+        if edits != 1 { return Ok(false); }
+        // Also protect the first explicit edit of a pre-marker save.
+        tx.execute("INSERT OR IGNORE INTO meta(key,value) VALUES (?1,'1')", [marker])?;
+        tx.commit()?;
+        Ok(true)
+    }
+
     pub fn meta_set(&self, key: &str, value: &str) -> Result<()> {
         self.conn.execute(
             "INSERT INTO meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value=excluded.value",

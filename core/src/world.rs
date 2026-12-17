@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub relationships: crate::relationships::State,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -993,6 +994,7 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
+        self.relationships.observe(t,ev);
         match ev {
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
@@ -1911,6 +1913,9 @@ impl World {
         }
 
         ResidentView {
+            shared_activity: self.relationships.suggest(self, r, now),
+            express_interest: self.relationships.express(self, r, now),
+            relationships: crate::relationships::candidates(self,r,&nearby,now),
             options: None,
             lookup: None,
             society,

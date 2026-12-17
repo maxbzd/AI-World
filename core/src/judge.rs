@@ -132,9 +132,10 @@ impl Judge<'_> {
         // keeps the answer within what one wish can do.
         let prims = if prims.is_empty() { vec![Primitive::Improvise { wish: intent.to_string() }] } else { prims };
 
-        let ih = fnv1a(intent.as_bytes());
+        let ih = crate::relationships::decision_key(world,intent).unwrap_or_else(||fnv1a(intent.as_bytes()));
         let mut alloc = Alloc { post: world.next_post_id(), biz: world.next_business_id(), assets: 0, loans: 0 };
         let mut cash = me.cash_minor;
+        let mut romance = false;
         let mut changed_plan = false;
         let mut leisure = false;
         let mut initiative = false;
@@ -163,6 +164,12 @@ impl Judge<'_> {
             }
             if social && changed_society {
                 a.note = "Один шаг по общественным делам на намерение".into();
+                out.push(a);
+                continue;
+            }
+            if i>0 && matches!(&p, Primitive::Date{..}|Primitive::Propose{..}) { romance=true; }
+            if let Err(reason) = crate::relationships::gate(world,me,&p,at,&mut romance) {
+                a.note = reason.into();
                 out.push(a);
                 continue;
             }

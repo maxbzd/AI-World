@@ -176,6 +176,12 @@ pub struct DecisionOptions {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ResidentView {
+    #[serde(skip)]
+    pub relationships: Option<Vec<u32>>,
+    #[serde(skip)]
+    pub shared_activity: Option<crate::relationships::Suggestion>,
+    #[serde(skip)]
+    pub express_interest: Option<(u32,f32)>,
     /// Known constraints at decision time. Execution still checks the current state independently.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub options: Option<DecisionOptions>,
@@ -715,6 +721,9 @@ impl Brain {
 /// A made-up resident for a test question: checks that a key and a model work, and how fast.
 pub fn sample_view() -> ResidentView {
     ResidentView {
+        relationships: None,
+        shared_activity: None,
+        express_interest: None,
         options: None,
         lookup: None,
         society: Default::default(),

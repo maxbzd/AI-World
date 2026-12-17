@@ -18,6 +18,8 @@ use std::sync::Arc;
 use tower::ServiceExt;
 use tower_http::services::ServeDir;
 
+mod relationships;
+
 type S = State<Arc<App>>;
 
 pub struct ApiErr(StatusCode, String);
@@ -98,6 +100,7 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/compare/{left}/{right}", get(compare_worlds))
         .route("/worlds/{id}/experiment", post(experiment))
         .route("/worlds/{id}/open", post(open_world))
+        .route("/worlds/{id}/relationships", get(relationships::read).post(relationships::change))
         .route("/worlds/{id}/duplicate", post(duplicate_world))
         .route("/worlds/{id}/rename", post(rename_world))
         .route("/worlds/{id}/cast", post(cast_world))
@@ -312,7 +315,8 @@ async fn create_world(State(app): S, Json(b): Json<Value>) -> R {
             .ok_or_else(|| bad(anyhow::anyhow!("Число жителей должно быть целым")))?,
     };
     let seed = b["seed"].as_u64();
-    let id = worlds::create(&app, &name, n, seed, b["studio"].as_bool() == Some(true)).await.map_err(bad)?;
+    let relationships = b.get("relationships").cloned().map(serde_json::from_value).transpose().map_err(bad)?;
+    let id = worlds::create(&app, &name, n, seed, b["studio"].as_bool() == Some(true), relationships).await.map_err(bad)?;
     // The world exists in any case; if it cannot be opened (no model is ready) the page says why.
     if b["open"].as_bool().unwrap_or(true) {
         if let Err(e) = app.open_world(&id).await {

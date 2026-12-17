@@ -469,6 +469,7 @@ impl Mind for MockMind {
         c.push(("study something new".into(), 0.3 + t.openness as f64));
         c.push(("rest and sleep".into(), 0.3 + (60.0 - v.energy as f64).max(0.0) / 20.0));
         c.push((format!("post on social media about {}", TOPICS[rng.range(0, TOPICS.len() as i64) as usize]), 0.15 + 1.1 * t.extraversion as f64 + 0.5 * t.openness as f64));
+        let mut proposed = false;
         if !v.nearby.is_empty() {
             let n = rng.pick(&v.nearby).clone();
             c.push((format!("meet {}", n.name), 0.4 + 2.0 * t.extraversion as f64));
@@ -477,12 +478,17 @@ impl Mind for MockMind {
                 c.push((format!("follow {}", n.name), 0.15 + 0.4 * t.extraversion as f64));
             }
             let single = v.age >= 18 && (v.relationship.starts_with("Single") || v.relationship.starts_with("Divorced") || v.relationship.starts_with("Widowed"));
-            if single && n.closeness > 0.1 {
-                c.push((format!("ask {} out", n.name), 0.1 + 1.6 * n.closeness as f64 + 0.2 * t.extraversion as f64));
+            if single && n.closeness > 0.1 && v.relationships.as_ref().is_none_or(|ids|ids.contains(&n.id)) {
+                proposed = true;
+                let target = if v.relationships.is_some() { format!("#{}", n.id) } else { n.name.clone() };
+                c.push((format!("ask {} out", target), 0.1 + 1.6 * n.closeness as f64 + 0.2 * t.extraversion as f64));
             }
             if v.cash_uah > 3000.0 && t.agreeableness > 0.55 {
                 c.push((format!("help {} with money", n.name), 0.4));
             }
+        }
+        if req.reason == WakeReason::Weekly {
+            crate::relationships::add_options(v, proposed, &mut c);
         }
         let deposit = v.bank.iter().find_map(|l| l.strip_prefix("Deposit: ")).and_then(|r| r.split(' ').next()).and_then(|n| n.parse::<f64>().ok()).unwrap_or(0.0);
         let has_loans = v.bank.iter().any(|l| l.starts_with("Loan #"));
@@ -775,6 +781,9 @@ impl MockMind {
         };
         let buy = |category: &str, tier: Tier| Primitive::Buy { category: category.to_string(), tier, seller: None };
 
+        if let Some(activity) = &v.shared_activity {
+            if req.intent == activity.intent() { return vec![activity.action()]; }
+        }
         if s == "follow my move plan" {
             return v.move_plan.as_ref().and_then(|p| p.action.clone()).into_iter().collect();
         }
@@ -954,6 +963,13 @@ impl MockMind {
             return vec![Primitive::BuyHome { district: v.district.clone() }];
         }
         if s.starts_with("ask ") && s.ends_with(" out") {
+            if let Some(ids) = &v.relationships {
+                return s.strip_prefix("ask #").and_then(|v|v.strip_suffix(" out"))
+                    .and_then(|v|v.parse().ok())
+                    .filter(|id| (ids.contains(id) && v.nearby.iter().any(|n| n.id == *id))
+                        || v.express_interest.is_some_and(|(who,_)|who == *id))
+                    .map(|who| vec![Primitive::Date { who }]).unwrap_or_default();
+            }
             if let Some((id, _)) = person(&s) {
                 return vec![Primitive::Date { who: id }];
             }
