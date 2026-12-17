@@ -12,6 +12,7 @@ import tempfile
 import time
 from contextlib import closing
 
+if not __debug__:raise RuntimeError("Need assertions")
 PERIOD = 28 * 1440
 def call(argv, request=None, code=0, enabled=False):
     env = {k:v for k,v in os.environ.items() if not k.startswith("AIWORLD_")}
@@ -93,6 +94,18 @@ def exercise(args,seed,root):
     def rights(a):
         info=view(a,sub)
         return [x["issue"] for x in info["archive"]],[x["issue"] for x in info.get("inbox",[])]
+    checkpoints=[]
+    def snapshot(stage):
+        info=view(author,sub)
+        public=view(None,sub)
+        assert "payments" not in public and "inbox" not in public
+        assert all(("Партия-"+str(i)) not in json.dumps(public,ensure_ascii=False) for i in [two,three])
+        checkpoints.append({
+            "stage":stage,"minute":info["minute"],"revision":info["revision"],
+            "calendar":info["calendar"],"owed":{str(p["payment"]):p["outstanding"] for p in info["payments"]},
+            "membership": [view(a,sub).get("membership") for a in (free,member,patron)],
+            "visible":[rights(a) for a in (None,free,member,patron)]
+        })
     def reject(req):
         result=submit(req,2)
         assert not result["accepted"] and not result["event_refs"] and result["amount_minor"]==0
@@ -120,6 +133,7 @@ def exercise(args,seed,root):
     for reader,amount in [(member,101),(patron,304)]:
         after[str(reader)]-=amount;after[str(author)]+=amount
     confirm(after)
+    snapshot("start")
     timings={}
     order=["on","off","aa","base"] if seed%2 else ["base","aa","off","on"]
     for k in order:timings[k]=run(stock if k in {"base","aa"} else core,dbs[k],14)
@@ -134,6 +148,7 @@ def exercise(args,seed,root):
     publish(three)
     assert rights(member)==([one,two,three],[one,two,three])
     assert rights(patron)==rights(member) and rights(free)==([one],[one])
+    snapshot("upgrade")
     act(author,sub,"refund",203,payment=mp)
     assert rights(member)==([one],[one])
     t,_=act(free,pat,"tip",17,amount_minor=17)
@@ -152,18 +167,23 @@ def exercise(args,seed,root):
     assert all(view(a,sub)["archive"]==view(None,sub)["archive"] for a in [member,patron,free])
     control=rows(dbs["base"])
     assert control==rows(dbs["off"])==rows(dbs["aa"])
+    snapshot("end")
     observed=rows(on)
     assert saved==rows(old)
     posts=[]
+    refs=[]
     for seq,at,kind,subject,payload in observed:
         if kind!="support_v1":continue
         entry=json.loads(payload)["record"]
         assert subject is None and entry["seq"]==seq
+        assert entry["payload_version"]==1 and entry["request"]["world_id"]==head["world_id"]
+        assert entry["request"]["expected_revision"]==seq-1 and entry["request"]["expected_minute"]==at
+        refs.append([seq,entry["promise"],entry["request"]["request_id"]])
         if entry["posting"]:
             posts.append(entry["posting"])
-    assert len(posts)==6
+    assert len(posts)==6 and [r[0] for r in refs]==[e["seq"] for e in log]
     normal=lambda xs:[x[1:] for x in xs if x[2]!="support_v1"]
-    out={"seed":seed,"actors":[author,free,member,patron],"initial_events":len(saved),"baseline_records":len(control),
+    out={"seed":seed,"world_id":head["world_id"],"checkpoints":checkpoints,"refs":refs,"actors":[author,free,member,patron],"initial_events":len(saved),"baseline_records":len(control),
       "base_sha256":digest(control),"off_and_aa":True,"base_activity":personal(control),"active_activity":personal(observed),
       "active_records":len(observed),"ordinary_match":normal(control)==normal(observed),"timings":timings,
       "bytes":{k:v.stat().st_size for k,v in dbs.items()},"start":start,"end":view()["minute"],

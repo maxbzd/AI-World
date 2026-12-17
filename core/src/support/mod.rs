@@ -246,12 +246,17 @@ impl Channel {
     }
 }
 fn active(w: &World, r: Person, at: SimTime) -> bool {
-    w.residents
-        .get(&r)
-        .is_some_and(|p| !p.real && p.age(at) >= 18 && crate::life::available(p, at))
+    w.residents.get(&r).is_some_and(|p| eligible(p, at))
+}
+fn eligible(p: &crate::world::Resident, at: SimTime) -> bool {
+    !p.real && p.age(at) >= 18 && crate::life::available(p, at)
 }
 fn text(s: &str, n: usize) -> bool {
-    !s.trim().is_empty() && s.len() <= n && !s.chars().any(char::is_control)
+    !s.trim().is_empty()
+        && s.len() <= n
+        && !s.chars().any(|c| {
+            c.is_control() || matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+        })
 }
 fn token(s: &str) -> bool {
     (1..=96).contains(&s.len())
@@ -563,7 +568,10 @@ impl Record {
                     c.latest
                         .keys()
                         .copied()
-                        .filter(|&r| c.active(r, t.0).is_some_and(|m| m.tier >= tier))
+                        .filter(|&r| {
+                            w.residents.get(&r).is_some_and(|p| eligible(p, t))
+                                && c.active(r, t.0).is_some_and(|m| m.tier >= tier)
+                        })
                         .collect()
                 } else {
                     BTreeSet::new()

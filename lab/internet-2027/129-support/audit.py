@@ -21,6 +21,26 @@ def check(r):
                 ("tip",b,pat),("refund",a,pat)]
     assert [(e["kind"],e["actor"],e["channel"]) for e in events]==expected
     assert [e["at"]-r["start"] for e in events]==[0]*10+[14*1440]*6
+    assert r["world_id"].startswith("local129-")
+    assert r["refs"]==[[seq,{6:ids[3],7:ids[4],10:ids[4]}.get(i),"c"+str(seq-1)] for i,seq in enumerate(ids)]
+    assert [x["stage"] for x in r["checkpoints"]]==["start","upgrade","end"]
+    low,mid,high=ids[2:5]
+    for j,x in enumerate(r["checkpoints"]):
+        assert x["minute"]==r["start"]+j*14*1440
+        assert [(i["issue"],i["tier"],i["due_minute"]-r["start"]) for i in x["calendar"]]==[
+            (low,"free",2*1440),(mid,"member",7*1440),(high,"patron",21*1440)]
+        assert [i["status"] for i in x["calendar"]]==["published","published","published" if j else "scheduled"]
+        assert x["owed"]=={str(ids[5]):[],str(ids[6]):[],str(ids[7]):[] if j else [high]}
+        levels=[low] if j==2 else [low,mid,high] if j else [low,mid]
+        assert x["visible"]==[[[low],[]],[[low],[low]],[levels,levels],[levels,levels]]
+        for n,m in enumerate(x["membership"]):
+            if j==2 and n==1:
+                assert m is None
+                continue
+            assert m["period"]==ids[5+n] and m["until"]==r["start"]+28*1440 and m["active"]==(j!=2)
+            assert m["tier"]==["free","patron" if j else "member","patron"][n]
+            assert m["next"]==(None if n==2 and j else m["tier"])
+            assert m["promised"]==[[],[mid,high] if j else [mid],[high]][n]
     delta=(304-101+1)//2
     assert r["price_remaining"]==delta and r["price_full"]==304
     items=[(6,c,a,101,6),(7,d,a,304,7),(10,c,a,delta,6),(13,a,c,101+delta,6),
@@ -54,6 +74,11 @@ def inject(r):
         lambda x:x["actions"][12].update(channel=x["actions"][1]["seq"]),
         lambda x:x["wallets"][-1].update({str(x["actors"][1]):-1}),
         lambda x:x.update(archive_at_end=x["archive_at_end"]+[x["actions"][3]["seq"]]),
+        lambda x:x["checkpoints"][0]["membership"][1].update(until=1),
+        lambda x:x["checkpoints"][1]["visible"][1][1].append(x["actions"][4]["seq"]),
+        lambda x:x["checkpoints"][2]["calendar"][2].update(status="scheduled"),
+        lambda x:x["checkpoints"][0].update(owed={}),
+        lambda x:x["refs"][10].__setitem__(1,x["actions"][3]["seq"]),
         lambda x:x.update(end=x["end"]+1),
         lambda x:x.update(insufficient="applied"),
     ]

@@ -540,3 +540,84 @@ fn same_name_separate_platforms_no_phantom_top_tier() {
     assert!(!g.view(2, b).to_string().contains(&format!("note-{j}")));
     assert!(g.view(2, b)["inbox"].as_array().unwrap().is_empty());
 }
+
+#[test]
+fn a_release_after_expiration_cannot_satisfy_expired_membership() {
+    let g = Game::new();
+    let c = g.open(Service::Substack);
+    let i = g.promise(c, Member);
+    let p = g.ok(2, c, 101, Join { tier: Member });
+    g.advance(PERIOD);
+    g.issue(c, i);
+    g.promise(c, Member);
+    assert_eq!(g.view(1, c)["archive"][0]["late"], true);
+    assert_eq!(g.view(2, c)["payments"][0]["outstanding"][0], i);
+    assert!(g.view(2, c)["inbox"].as_array().unwrap().is_empty());
+    assert_eq!(
+        g.no(2, c, 101, Renew { period: p }),
+        "unresolved obligation"
+    );
+    g.ok(1, c, 101, Refund { payment: p });
+    g.ok(3, c, 101, Join { tier: Member });
+    let after = g.view(3, c);
+    assert_eq!(after["archive"][0]["issue"], i); // paid archive, no back-dated letter
+    assert!(after["inbox"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn forged_last_row_is_rejected_even_when_the_insert_succeeds() {
+    let g = Game::new();
+    let c = g.open(Service::Patreon);
+    let r = g.req(2, c, 37, Tip { amount_minor: 37 });
+    g.sql().execute_batch("CREATE TRIGGER rewrite AFTER INSERT ON events WHEN NEW.kind='support_v1' BEGIN UPDATE events SET payload='{}' WHERE seq=NEW.seq; END").unwrap();
+    assert!(g.desk(2).send(r.clone()).is_err());
+    assert_eq!(g.desk(2).revision(), r.expected_revision);
+    assert_eq!(g.balance(2), 10_000_000);
+    g.sql().execute_batch("DROP TRIGGER rewrite").unwrap();
+    assert!(g.desk(2).send(r).unwrap().accepted);
+    assert_eq!(g.balance(2), 9_999_963);
+}
+
+#[test]
+fn paid_right_is_not_a_bypass_for_a_reader_who_loses_eligibility() {
+    let g = Game::new();
+    let c = g.open(Service::Substack);
+    let i = g.promise(c, Member);
+    let p = g.ok(2, c, 101, Join { tier: Member });
+    let old = g.desk(2);
+    g.sim()
+        .god(vec![2], vec![GodOp::SetAge { years: 17 }], "age limit")
+        .unwrap();
+    assert!(old.view(Some(c), 0).is_err());
+    assert!(g.desk(2).view(Some(c), 0).is_err());
+    g.issue(c, i);
+    g.no(2, c, 0, Cancel { period: p });
+    g.sim()
+        .god(
+            vec![2],
+            vec![GodOp::SetAge { years: 30 }],
+            "eligibility restored",
+        )
+        .unwrap();
+    let v = g.view(2, c);
+    assert_eq!(v["archive"][0]["issue"], i);
+    assert!(v["inbox"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn terminal_control_or_direction_override_is_not_a_valid_label() {
+    let g = Game::new();
+    let c = g.open(Service::Patreon);
+    for s in ["", "  \t", "\u{202e}0001", "a\u{2068}b", "\x1b[0m"] {
+        g.no(
+            1,
+            c,
+            0,
+            Promise {
+                title: s.into(),
+                tier: Member,
+                due_minute: 4,
+            },
+        );
+    }
+}
