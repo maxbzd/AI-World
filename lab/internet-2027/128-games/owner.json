@@ -1,0 +1,674 @@
+{
+  "owner": 1,
+  "player": 2,
+  "second_buyer": 3,
+  "commands": [
+    {
+      "actor": 1,
+      "kind": "publish",
+      "at": 394320,
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_refs": [
+        1854
+      ],
+      "reason": "applied",
+      "revision": 1854,
+      "source_seq": null,
+      "verdict": null
+    },
+    {
+      "actor": 2,
+      "kind": "wish",
+      "at": 394320,
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_refs": [
+        1855
+      ],
+      "reason": "applied",
+      "revision": 1855,
+      "source_seq": 1854,
+      "verdict": null
+    },
+    {
+      "actor": 2,
+      "kind": "wish",
+      "at": 394320,
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_refs": [
+        1856
+      ],
+      "reason": "applied",
+      "revision": 1856,
+      "source_seq": 1854,
+      "verdict": null
+    },
+    {
+      "actor": 2,
+      "kind": "play",
+      "at": 394320,
+      "accepted": false,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_refs": [],
+      "reason": "no_license",
+      "revision": 1856
+    },
+    {
+      "actor": 2,
+      "kind": "trial",
+      "at": 395760,
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 10,
+      "event_refs": [
+        1867
+      ],
+      "reason": "applied",
+      "revision": 1867,
+      "source_seq": 1854,
+      "verdict": "dawn"
+    },
+    {
+      "actor": 3,
+      "kind": "buy",
+      "at": 395760,
+      "accepted": true,
+      "amount_minor": 12345,
+      "cost_minutes": 0,
+      "event_refs": [
+        1868
+      ],
+      "reason": "applied",
+      "revision": 1868,
+      "source_seq": 1854,
+      "verdict": null
+    },
+    {
+      "actor": 3,
+      "kind": "buy",
+      "at": 395760,
+      "accepted": false,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_refs": [],
+      "reason": "not_allowed",
+      "revision": 1868
+    },
+    {
+      "actor": 2,
+      "kind": "buy",
+      "at": 395760,
+      "accepted": true,
+      "amount_minor": 12345,
+      "cost_minutes": 0,
+      "event_refs": [
+        1869
+      ],
+      "reason": "applied",
+      "revision": 1869,
+      "source_seq": 1854,
+      "verdict": null
+    },
+    {
+      "actor": 2,
+      "kind": "play",
+      "at": 395760,
+      "accepted": false,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_refs": [],
+      "reason": "busy",
+      "revision": 1869
+    },
+    {
+      "actor": 3,
+      "kind": "review",
+      "at": 395760,
+      "accepted": false,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_refs": [],
+      "reason": "play_current_version_first",
+      "revision": 1869
+    },
+    {
+      "actor": 2,
+      "kind": "play",
+      "at": 397200,
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 30,
+      "event_refs": [
+        1876
+      ],
+      "reason": "applied",
+      "revision": 1876,
+      "source_seq": 1869,
+      "verdict": "jammed"
+    },
+    {
+      "actor": 2,
+      "kind": "review",
+      "at": 397230,
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_refs": [
+        1877
+      ],
+      "reason": "applied",
+      "revision": 1877,
+      "source_seq": 1876,
+      "verdict": null
+    },
+    {
+      "actor": 2,
+      "kind": "discuss",
+      "at": 397230,
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_refs": [
+        1878
+      ],
+      "reason": "applied",
+      "revision": 1878,
+      "source_seq": 1876,
+      "verdict": null
+    },
+    {
+      "actor": 1,
+      "kind": "discuss",
+      "at": 397230,
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_refs": [
+        1879
+      ],
+      "reason": "applied",
+      "revision": 1879,
+      "source_seq": 1878,
+      "verdict": null
+    },
+    {
+      "actor": 1,
+      "kind": "repair",
+      "at": 397230,
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_refs": [
+        1880
+      ],
+      "reason": "applied",
+      "revision": 1880,
+      "source_seq": 1878,
+      "verdict": null
+    },
+    {
+      "actor": 2,
+      "kind": "review",
+      "at": 397230,
+      "accepted": false,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_refs": [],
+      "reason": "play_current_version_first",
+      "revision": 1880
+    },
+    {
+      "actor": 2,
+      "kind": "play",
+      "at": 398670,
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 30,
+      "event_refs": [
+        1891
+      ],
+      "reason": "applied",
+      "revision": 1891,
+      "source_seq": 1869,
+      "verdict": "dawn"
+    },
+    {
+      "actor": 2,
+      "kind": "review",
+      "at": 398700,
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 0,
+      "event_refs": [
+        1892
+      ],
+      "reason": "applied",
+      "revision": 1892,
+      "source_seq": 1891,
+      "verdict": null
+    }
+  ],
+  "replay": {
+    "accepted": true,
+    "amount_minor": 0,
+    "cost_minutes": 0,
+    "event_refs": [
+      1868
+    ],
+    "original": {
+      "amount_minor": 12345,
+      "cost_minutes": 0,
+      "source_seq": 1854,
+      "verdict": null
+    },
+    "reason": "replayed",
+    "revision": 1868
+  },
+  "public": {
+    "author": 1,
+    "community": [
+      {
+        "message": "investigating",
+        "parent": 1878,
+        "seq": 1879,
+        "version": 1
+      },
+      {
+        "message": "jam",
+        "parent": null,
+        "seq": 1878,
+        "version": 1
+      }
+    ],
+    "community_total": 2,
+    "current_reviews": {
+      "count": 1,
+      "positive": 1
+    },
+    "id": 1854,
+    "published": 394320,
+    "repair_seq": 1880,
+    "reviews": {
+      "count": 1,
+      "positive": 1
+    },
+    "store": {
+      "active_7d": 1,
+      "buyers": 2,
+      "currency": "UAH",
+      "name": "Steam",
+      "price_minor": 12345,
+      "service_key": "steam"
+    },
+    "title": "Три огня отлива",
+    "trial": {
+      "active_7d": 1,
+      "board": [
+        3,
+        3,
+        0
+      ],
+      "minutes": 10,
+      "name": "itch.io",
+      "service_key": "itch_io"
+    },
+    "version": 2,
+    "work": 1
+  },
+  "records": [
+    {
+      "seq": 1854,
+      "minute": 394320,
+      "payload_version": 1,
+      "request": {
+        "request_id": "owner-1854",
+        "world_id": "local-ff27fdbcdd0e79a2",
+        "expected_revision": 1853,
+        "expected_minute": 394320,
+        "actor": 1,
+        "author": 1,
+        "work": 1,
+        "version": 0,
+        "command": {
+          "kind": "publish",
+          "price_minor": 12345,
+          "tutorial": [
+            3,
+            3,
+            0
+          ],
+          "puzzle": [
+            3,
+            2,
+            2
+          ],
+          "jammed": 2
+        }
+      },
+      "result": {
+        "amount_minor": 0,
+        "cost_minutes": 0,
+        "verdict": null,
+        "source_seq": null
+      }
+    },
+    {
+      "seq": 1855,
+      "minute": 394320,
+      "payload_version": 1,
+      "request": {
+        "request_id": "owner-1855",
+        "world_id": "local-ff27fdbcdd0e79a2",
+        "expected_revision": 1854,
+        "expected_minute": 394320,
+        "actor": 2,
+        "author": 1,
+        "work": 1,
+        "version": 1,
+        "command": {
+          "kind": "wish",
+          "enabled": true
+        }
+      },
+      "result": {
+        "amount_minor": 0,
+        "cost_minutes": 0,
+        "verdict": null,
+        "source_seq": 1854
+      }
+    },
+    {
+      "seq": 1856,
+      "minute": 394320,
+      "payload_version": 1,
+      "request": {
+        "request_id": "owner-1856",
+        "world_id": "local-ff27fdbcdd0e79a2",
+        "expected_revision": 1855,
+        "expected_minute": 394320,
+        "actor": 2,
+        "author": 1,
+        "work": 1,
+        "version": 1,
+        "command": {
+          "kind": "wish",
+          "enabled": false
+        }
+      },
+      "result": {
+        "amount_minor": 0,
+        "cost_minutes": 0,
+        "verdict": null,
+        "source_seq": 1854
+      }
+    },
+    {
+      "seq": 1867,
+      "minute": 395760,
+      "payload_version": 1,
+      "request": {
+        "request_id": "owner-1867",
+        "world_id": "local-ff27fdbcdd0e79a2",
+        "expected_revision": 1866,
+        "expected_minute": 395760,
+        "actor": 2,
+        "author": 1,
+        "work": 1,
+        "version": 1,
+        "command": {
+          "kind": "trial",
+          "moves": [
+            0
+          ]
+        }
+      },
+      "result": {
+        "amount_minor": 0,
+        "cost_minutes": 10,
+        "verdict": "dawn",
+        "source_seq": 1854
+      }
+    },
+    {
+      "seq": 1868,
+      "minute": 395760,
+      "payload_version": 1,
+      "request": {
+        "request_id": "owner-1868",
+        "world_id": "local-ff27fdbcdd0e79a2",
+        "expected_revision": 1867,
+        "expected_minute": 395760,
+        "actor": 3,
+        "author": 1,
+        "work": 1,
+        "version": 1,
+        "command": {
+          "kind": "buy",
+          "quoted_minor": 12345
+        }
+      },
+      "result": {
+        "amount_minor": 12345,
+        "cost_minutes": 0,
+        "verdict": null,
+        "source_seq": 1854
+      }
+    },
+    {
+      "seq": 1869,
+      "minute": 395760,
+      "payload_version": 1,
+      "request": {
+        "request_id": "owner-1869",
+        "world_id": "local-ff27fdbcdd0e79a2",
+        "expected_revision": 1868,
+        "expected_minute": 395760,
+        "actor": 2,
+        "author": 1,
+        "work": 1,
+        "version": 1,
+        "command": {
+          "kind": "buy",
+          "quoted_minor": 12345
+        }
+      },
+      "result": {
+        "amount_minor": 12345,
+        "cost_minutes": 0,
+        "verdict": null,
+        "source_seq": 1854
+      }
+    },
+    {
+      "seq": 1876,
+      "minute": 397200,
+      "payload_version": 1,
+      "request": {
+        "request_id": "owner-1876",
+        "world_id": "local-ff27fdbcdd0e79a2",
+        "expected_revision": 1875,
+        "expected_minute": 397200,
+        "actor": 2,
+        "author": 1,
+        "work": 1,
+        "version": 1,
+        "command": {
+          "kind": "play",
+          "moves": [
+            0,
+            1,
+            2
+          ]
+        }
+      },
+      "result": {
+        "amount_minor": 0,
+        "cost_minutes": 30,
+        "verdict": "jammed",
+        "source_seq": 1869
+      }
+    },
+    {
+      "seq": 1877,
+      "minute": 397230,
+      "payload_version": 1,
+      "request": {
+        "request_id": "owner-1877",
+        "world_id": "local-ff27fdbcdd0e79a2",
+        "expected_revision": 1876,
+        "expected_minute": 397230,
+        "actor": 2,
+        "author": 1,
+        "work": 1,
+        "version": 1,
+        "command": {
+          "kind": "review",
+          "recommend": false
+        }
+      },
+      "result": {
+        "amount_minor": 0,
+        "cost_minutes": 0,
+        "verdict": null,
+        "source_seq": 1876
+      }
+    },
+    {
+      "seq": 1878,
+      "minute": 397230,
+      "payload_version": 1,
+      "request": {
+        "request_id": "owner-1878",
+        "world_id": "local-ff27fdbcdd0e79a2",
+        "expected_revision": 1877,
+        "expected_minute": 397230,
+        "actor": 2,
+        "author": 1,
+        "work": 1,
+        "version": 1,
+        "command": {
+          "kind": "discuss",
+          "message": "jam",
+          "parent": null
+        }
+      },
+      "result": {
+        "amount_minor": 0,
+        "cost_minutes": 0,
+        "verdict": null,
+        "source_seq": 1876
+      }
+    },
+    {
+      "seq": 1879,
+      "minute": 397230,
+      "payload_version": 1,
+      "request": {
+        "request_id": "owner-1879",
+        "world_id": "local-ff27fdbcdd0e79a2",
+        "expected_revision": 1878,
+        "expected_minute": 397230,
+        "actor": 1,
+        "author": 1,
+        "work": 1,
+        "version": 1,
+        "command": {
+          "kind": "discuss",
+          "message": "investigating",
+          "parent": 1878
+        }
+      },
+      "result": {
+        "amount_minor": 0,
+        "cost_minutes": 0,
+        "verdict": null,
+        "source_seq": 1878
+      }
+    },
+    {
+      "seq": 1880,
+      "minute": 397230,
+      "payload_version": 1,
+      "request": {
+        "request_id": "owner-1880",
+        "world_id": "local-ff27fdbcdd0e79a2",
+        "expected_revision": 1879,
+        "expected_minute": 397230,
+        "actor": 1,
+        "author": 1,
+        "work": 1,
+        "version": 1,
+        "command": {
+          "kind": "repair",
+          "report": 1878
+        }
+      },
+      "result": {
+        "amount_minor": 0,
+        "cost_minutes": 0,
+        "verdict": null,
+        "source_seq": 1878
+      }
+    },
+    {
+      "seq": 1891,
+      "minute": 398670,
+      "payload_version": 1,
+      "request": {
+        "request_id": "owner-1891",
+        "world_id": "local-ff27fdbcdd0e79a2",
+        "expected_revision": 1890,
+        "expected_minute": 398670,
+        "actor": 2,
+        "author": 1,
+        "work": 1,
+        "version": 2,
+        "command": {
+          "kind": "play",
+          "moves": [
+            0,
+            1,
+            2
+          ]
+        }
+      },
+      "result": {
+        "amount_minor": 0,
+        "cost_minutes": 30,
+        "verdict": "dawn",
+        "source_seq": 1869
+      }
+    },
+    {
+      "seq": 1892,
+      "minute": 398700,
+      "payload_version": 1,
+      "request": {
+        "request_id": "owner-1892",
+        "world_id": "local-ff27fdbcdd0e79a2",
+        "expected_revision": 1891,
+        "expected_minute": 398700,
+        "actor": 2,
+        "author": 1,
+        "work": 1,
+        "version": 2,
+        "command": {
+          "kind": "review",
+          "recommend": true
+        }
+      },
+      "result": {
+        "amount_minor": 0,
+        "cost_minutes": 0,
+        "verdict": null,
+        "source_seq": 1891
+      }
+    }
+  ]
+}

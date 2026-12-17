@@ -679,15 +679,21 @@ impl Sim {
         }
         roster.extend(initial);
         self.store.begin()?;
-        let result = (|| -> Result<()> {
-            self.store.replace_draft(t, &roster)?;
+        let result = (|| -> Result<i64> {
+            let header_len = self.store.replace_draft(t, &roster)?;
             self.store.meta_set("studio", "started")?;
-            self.store.commit()
+            self.store.commit()?;
+            Ok(header_len)
         })();
-        if let Err(e) = result {
-            let _ = self.store.rollback();
-            return Err(e);
-        }
+        // Draft replacement resets the sequence. The new header length comes
+        // from the same transaction; don't issue a fallible post-commit read.
+        self.world.journal_revision = match result {
+            Ok(header_len) => header_len,
+            Err(e) => {
+                let _ = self.store.rollback();
+                return Err(e);
+            }
+        };
         self.world.residents.clear();
         for event in &roster {
             self.world.apply(t, event);

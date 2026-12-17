@@ -1,0 +1,17 @@
+#128 temporary host: game pilot 12801; detached source da54ec76185cd06452c3e8029b056c88e5f02f36
+#85 3d914c850b975f9204550f41f2304071871f098b
+#105 bf4ae7232d5b95d4fd15c5825f887fa0f31043e6
+4924e107827e4d4b1772b9c53c33571159fdf176 core/src/founders/engine.rs
+8c36ca2afe6682cb708779a89019236233f36041 core/src/founders/mod.rs
+717c361d84b34510aa107daa68a3b00a416bbc83 core/src/founders/policy.rs
+572fb475d44698539f531f26d24d0069c92f9f44 core/src/founders/session.rs
+150278cc574fa40f11a3782fe690448bad83a1e3 core/src/founders/types.rs
+d983e84d605d58d3df28717e7af5a0baf92fd82e core/src/library/journal.rs
+1376e2ec8a5d376dfc99c5e256bf137260edf4f2 core/src/library/media.rs
+8e4af405f3b7d0f057c5e91a611800303846779b core/src/library/mod.rs
+1e03b4d6fc222a6308e66950e7c99cc4d2ddcfb1 core/src/library/view.rs
+
+cargo test --locked -p aiworld-core --test joint128 -- --nocapture
+game=1833 club=1000000 manual=1834 revision=3056 buyers=1 second_charge=0 paused=hidden private=hidden
+test live_club_current_public_manual_and_revocation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.44s

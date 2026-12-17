@@ -33,6 +33,13 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        if kind == "game_v1" || payload["type"] == "game_v1" {
+            // No account, request ID, session, wish or removed text in the public feed.
+            out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": "game_v1",
+                "subject": null, "payload": {"type":"game_v1"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -76,5 +83,29 @@ mod tests {
         assert_eq!(payload["actions"][0]["effects"][0][1]["amount"],-2000);
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
+    }
+
+    #[test]
+    fn game_feed_reveals_neither_player_nor_wish_even_if_one_tag_is_wrong() {
+        let dir = std::env::temp_dir().join(format!("feed128-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let db = dir.join("feed.db");
+        let c = Connection::open(&db).unwrap();
+        c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY, t, kind, subject, payload)").unwrap();
+        for (kind, tag) in [("game_v1", "game_v1"), ("game_v1", "effects"), ("effects", "game_v1")] {
+            let payload = json!({"type":tag,"record":{"request":{"actor":9,"command":{"kind":"wish"}}}});
+            c.execute("INSERT INTO events(t,kind,subject,payload) VALUES(0,?1,9,?2)",
+                      params![kind, payload.to_string()]).unwrap();
+        }
+        drop(c);
+        let (items, last) = events_after(&db, 0, 3).unwrap();
+        assert_eq!((items.len(),last), (3,3));
+        for item in items {
+            assert_eq!(item["subject"], Value::Null);
+            assert_eq!(item["kind"], "game_v1");
+            assert_eq!(item["payload"], json!({"type":"game_v1"}));
+        }
+        std::fs::remove_file(db).unwrap();
+        std::fs::remove_dir(dir).unwrap();
     }
 }
