@@ -363,3 +363,43 @@ fn failed_append_leaves_no_vote_or_receipt() {
         n + 1
     );
 }
+
+#[test]
+fn stale_projection_cannot_receive_votes_or_confirm_old_receipts() {
+    let (d, mut s, _o, a) = setup();
+    let r = cmd(&s, a, Rate { stars: 4 });
+    let ans = maps::execute(&mut s, "world", r.clone()).unwrap();
+    let saved = ans["revision"].as_i64().unwrap();
+    assert_eq!(s.world.journal_revision, saved);
+    let db = rusqlite::Connection::open(d.0.join("world.db")).unwrap();
+    db.execute("UPDATE meta SET value='91' WHERE key='now'", [])
+        .unwrap();
+    assert!(maps::snapshot(&s, "world", "kyiv").is_err());
+    assert!(maps::execute(&mut s, "world", r.clone()).is_err());
+    db.execute(
+        "UPDATE meta SET value=?1 WHERE key='now'",
+        [s.world.now.0.to_string()],
+    )
+    .unwrap();
+    assert_eq!(
+        maps::execute(&mut s, "world", r.clone()).unwrap()["revision"],
+        saved
+    );
+    db.execute("DELETE FROM events WHERE seq=?1", [saved])
+        .unwrap();
+    assert!(maps::execute(&mut s, "world", r).is_err());
+    assert!(maps::desk(&s, "world", 901).is_err());
+}
+
+#[test]
+fn desk_refuses_pending_studio_and_nonlocal_voters() {
+    let (_d, mut s, _o, a) = setup();
+    let r = cmd(&s, a, Rate { stars: 4 });
+    s.store.meta_set("studio", "pending").unwrap();
+    assert!(maps::desk(&s, "world", 901).is_err());
+    assert!(maps::execute(&mut s, "world", r.clone()).is_err());
+    s.store.meta_set("studio", "started").unwrap();
+    s.world.residents.get_mut(&a).unwrap().city = "warsaw".into();
+    assert!(maps::execute(&mut s, "world", r.clone()).is_err());
+    assert_eq!(s.world.journal_revision, r.expected_revision);
+}

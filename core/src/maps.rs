@@ -62,7 +62,7 @@ pub struct Request {
 #[derive(Debug, Clone, Default)]
 pub struct Places {
     cards: BTreeMap<u32, Card>,
-    receipts: BTreeMap<(String, String), Request>,
+    receipts: BTreeMap<(String, String), i64>,
 }
 #[derive(Debug, Clone)]
 struct Card {
@@ -178,7 +178,10 @@ pub(crate) fn validate(w: &World, pack: &Pack, t: SimTime, seq: i64, r: &Request
             );
             if let Some(h) = &listing.hours {
                 ensure!(
-                    h.start < 1440 && h.end <= 1440 && h.start != h.end,
+                    h.start < 1440
+                        && h.end <= 1440
+                        && h.start != h.end
+                        && (h.end != 1440 || h.start == 0),
                     "Проверьте часы работы"
                 );
             }
@@ -256,8 +259,28 @@ impl Places {
                 }
             }
         }
-        self.receipts.insert(key(r), r.clone());
+        self.receipts.insert(key(r), seq);
     }
+}
+
+/// Do not resolve a view, act, or confirm an old request against a different
+/// clock or a journal advanced behind the current desktop projection.
+pub fn revision(sim: &Sim) -> Result<i64> {
+    let n = sim.store.map_revision()?;
+    let minute = sim
+        .store
+        .meta_get("now")?
+        .context("Нет времени мира")?
+        .parse::<i64>()?;
+    ensure!(
+        n == sim.world.journal_revision && minute == sim.world.now.0,
+        "Мир изменился"
+    );
+    ensure!(
+        sim.store.meta_get("studio")?.as_deref() != Some("pending"),
+        "Мир ещё не запущен"
+    );
+    Ok(n)
 }
 
 pub fn execute(sim: &mut Sim, world_id: &str, r: Request) -> Result<Value> {
@@ -266,19 +289,31 @@ pub fn execute(sim: &mut Sim, world_id: &str, r: Request) -> Result<Value> {
         json!({"accepted":true,"reason":if replayed{"replayed"}else{"applied"},
         "world_id":world_id,"event_refs":[seq],"revision":seq,"cost_minutes":0,"amount_minor":0})
     };
-    if let Some(saved) = sim.world.maps.receipts.get(&key(&r)) {
-        ensure!(*saved == r, "Ключ уже занят");
-        return Ok(receipt(saved.expected_revision + 1, true));
+    let tx = sim.store.map_transaction()?;
+    let head = revision(sim)?;
+    if let Some(&seq) = sim.world.maps.receipts.get(&key(&r)) {
+        let saved: String = tx.query_row(
+            "SELECT payload FROM events WHERE seq=?1 AND kind='map_v1' AND t=?2",
+            [seq, r.expected_minute],
+            |row| row.get(0),
+        )?;
+        let event: Event = serde_json::from_str(&saved)?;
+        ensure!(
+            matches!(event,Event::MapV1{entry} if *entry==r),
+            "Ключ уже занят"
+        );
+        return Ok(receipt(seq, true));
     }
     let now = sim.world.now;
-    let seq = sim
-        .store
-        .map_revision()?
-        .checked_add(1)
-        .context("Предел журнала")?;
+    let seq = head.checked_add(1).context("Предел журнала")?;
     validate(&sim.world, &sim.pack, now, seq, &r)?;
     let event = Event::MapV1 { entry: Box::new(r) };
-    sim.store.append_map(now, &event, seq)?;
+    ensure!(
+        sim.store.append(now, &event)? == seq,
+        "Изменилась граница журнала"
+    );
+    tx.commit()?;
+    sim.stats.events += 1;
     sim.world.apply(now, &event);
     Ok(receipt(seq, false))
 }
@@ -305,7 +340,7 @@ pub fn snapshot(sim: &Sim, world_id: &str, city: &str) -> Result<Value> {
         ensure!(points.len() <= 2500, "Слишком много точек для карты");
     }
     Ok(
-        json!({"world_id":world_id,"revision":sim.store.map_revision()?,"now_minute":w.now.0,
+        json!({"world_id":world_id,"revision":revision(sim)?,"now_minute":w.now.0,
         "date":w.now.date_string(),"city":city,"districts":cfg.districts,"points":points}),
     )
 }
@@ -328,7 +363,7 @@ pub fn desk(sim: &Sim, world_id: &str, id: u32) -> Result<Value> {
         .map(|(id, (seq, l))| json!({"actor":id,"seq":seq,"listing":l}))
         .collect();
     Ok(
-        json!({"world_id":world_id,"revision":sim.store.map_revision()?,"now_minute":w.now.0,
+        json!({"world_id":world_id,"revision":revision(sim)?,"now_minute":w.now.0,
         "business":id,"version":c.version,"residents":residents,"owner":b.owner,"pending":pending}),
     )
 }

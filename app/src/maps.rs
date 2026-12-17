@@ -38,7 +38,7 @@ pub async fn handle(
     state
         .query(Box::new(move |sim| {
             match call {
-                Call::Check { .. } => sim.store.map_revision().map(|revision| {
+                Call::Check { .. } => maps::revision(sim).map(|revision| {
                     serde_json::json!({
                         "world_id":id, "revision":revision, "now_minute":sim.world.now.0
                     })
