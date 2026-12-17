@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 PINS = {"torch": "2.6.0", "transformers": "4.53.2", "accelerate": "1.8.1",
-        "safetensors": "0.5.3", "bitsandbytes": "0.46.1"}
+        "safetensors": "0.5.3", "bitsandbytes": "0.46.1", "peft": "0.16.0"}
 MAX_NEW = 96
 SEED = 202
 MODES = ("smoke", "baseline", "baseline8", "train")
@@ -78,7 +78,7 @@ class Blocked(Exception):
     pass
 
 def verify_weights(folder, spec):
-    if not folder.is_dir(): raise Blocked("missing_offline_weights")
+    if folder.is_symlink() or not folder.is_dir(): raise Blocked("missing_offline_weights")
     # Fresh read-only staging directory, not a general HF cache. No executable extras.
     if set(p.name for p in folder.iterdir())!=set(spec["files"]): raise Blocked("snapshot_file_set")
     for name,meta in spec["files"].items():
@@ -91,19 +91,14 @@ def verify_weights(folder, spec):
         if h.hexdigest()!=d: raise Blocked("snapshot_digest")
 
 def open_model(mode, spec, env):
-    for key in ("HF_HUB_OFFLINE","TRANSFORMERS_OFFLINE","HF_HUB_DISABLE_TELEMETRY","HF_HUB_DISABLE_IMPLICIT_TOKEN"):
-        os.environ[key]="1"
-    os.environ["DO_NOT_TRACK"]="1"
-    for k,v in PINS.items():
-        if k=="bitsandbytes" and mode!="baseline8": continue
-        if (env["packages"][k] or "").split("+")[0]!=v: raise Blocked("package_version_"+k)
+    offline_pins({k:v for k,v in PINS.items() if k!="peft" and (k!="bitsandbytes" or mode=="baseline8")},env)
     import torch
     env.update(cuda_build=torch.version.cuda, cuda_checked=True)
     if not torch.cuda.is_available(): raise Blocked("no_gpu")
     free,total=torch.cuda.mem_get_info(0)
     env.update(device_zero_free_bytes=free, device_zero_total_bytes=total)
     if free<(8 if mode=="baseline8" else 10)*2**30: raise Blocked("insufficient_device_zero_memory")
-    folder=Path(os.environ.get("MIND_MODEL_DIR","/kaggle/input/ai-world-mind-weights"))/spec["revision"]
+    folder=model_path(spec)
     verify_weights(folder,spec)
     from transformers import AutoTokenizer,AutoModelForCausalLM,BitsAndBytesConfig
     common=dict(local_files_only=True,trust_remote_code=False)
@@ -118,7 +113,7 @@ def open_model(mode, spec, env):
         batch=tok.apply_chat_template(prompt(visible), tokenize=True, return_tensors="pt",
                     enable_thinking=False, add_generation_prompt=True).to("cuda:0")
         if batch.shape[1]>1024: raise Blocked("input_limit")
-        with torch.inference_mode(): output=model.generate(batch,max_new_tokens=MAX_NEW,
+        with torch.inference_mode(): output=model.generate(batch,attention_mask=torch.ones_like(batch),max_new_tokens=MAX_NEW,
                 do_sample=False,pad_token_id=tok.eos_token_id)
         text=tok.decode(output[0,batch.shape[1]:],skip_special_tokens=True)
         # Do not strip prose or discard failed attempts.
@@ -150,16 +145,23 @@ def run_notebook(cases, models, provenance):
 
 def run_locked(base,run_id,mode,cases,models,provenance):
     started=time.monotonic(); env=machine(base)
+    pack=load_component("pack203") if mode.startswith("baseline") else None
+    if pack:
+        cases=data_rows("quick.jsonl")
     if (not cases or len({c["case_id"] for c in cases})!=len(cases)
         or any(set(c)!={"case_id","family_id","split","language","input","constraints","rubric"}
                or not isinstance(c["input"],str) or not c["input"].strip() for c in cases)):
         raise ValueError("invalid_case_set")
     spec=models.get(mode,models["baseline"])
     rev="fixture-rules-v1" if mode=="smoke" else spec["revision"]
-    plan=[(c,m,("fixture-rules-v1" if m=="rules" else rev)) for m in (("rules","base") if mode.startswith("baseline") else ("rules",)) for c in cases]
+    rules_revision="rules:"+provenance["components"]["203"] if pack else "fixture-rules-v1"
+    plan=[(c,m,(rules_revision if m=="rules" else rev))
+          for m in (("rules","base") if pack else ("rules",) if mode=="smoke" else ()) for c in cases]
     stamp=sha(enc([provenance,run_id,mode,rev,cases,MAX_NEW,SEED]))
     cp=base/".mind-checkpoint.json"; rp=base/"report.json"; sp=base/"summary.csv"
-    if (base/"adapter.zip").exists(): raise ValueError("unexpected_adapter_in_working_directory")
+    ad=base/"adapter.zip"
+    if ad.exists() and (mode!="train" or not cp.exists()):
+        raise ValueError("unexpected_adapter_in_working_directory")
     rows=[]
     if cp.exists():
         past=json.loads(cp.read_bytes()); payload=past["payload"]
@@ -173,17 +175,22 @@ def run_locked(base,run_id,mode,cases,models,provenance):
     save()
     # Never leave a stale completion marker while rewriting the pair of outputs.
     rp.unlink(missing_ok=True)
-    infer=None; error=None; base_times=[r["latency_ms"]/1000 for r in rows if r["method"]=="base"]
+    infer=None; error=None; metrics={}; state=None; adapter=None; planned=len(plan); base_times=[r["latency_ms"]/1000 for r in rows if r["method"]=="base"]
     try:
-        if mode=="train": raise Blocked("no_pinned_203_204_no_training")
+        if mode=="train":
+            planned=24  # train204 evaluates 8 validation cases, in three methods
+            if ad.exists(): ad.unlink()  # reconstruct only from a validated private result
+            rows,state,error,planned,metrics,adapter=train_job(base,run_id,spec,provenance,env)
         for i,(c,m,r) in enumerate(plan[len(rows):],len(rows)):
-            if m=="base" and infer is None: infer=open_model(mode,spec,env)
             elapsed=time.monotonic()-started
             if m=="base" and (elapsed>=120 or base_times and elapsed+max(base_times)*(len(plan)-i)>120):
                 raise Blocked("estimated_time_exceeds_local_preflight")
+            if m=="base" and infer is None:
+                infer=open_model(mode,spec,env)
+                if time.monotonic()-started>=120: raise Blocked("preflight_time_exceeds_budget")
             t=time.monotonic()
             try:
-                value=validate_output(rule(c["input"]) if m=="rules" else infer(c["input"])); status="ok"
+                value=validate_output((pack.rules if pack else rule)(c["input"]) if m=="rules" else infer(c["input"])); status="ok"
             except Blocked: raise
             except (ValueError, TypeError): value=None; status="invalid_output"
             except (MemoryError,RuntimeError) as e:
@@ -194,7 +201,9 @@ def run_locked(base,run_id,mode,cases,models,provenance):
     except Blocked as e: error=str(e)
     except (OSError,ImportError,RuntimeError,MemoryError,ValueError) as e:
         error="preflight_or_backend_"+type(e).__name__
-    state="blocked" if error else "incomplete" if any(r["status"]!="ok" for r in rows) else "smoke_complete" if mode=="smoke" else "baseline_complete"
+    if pack: metrics=metrics_for(pack,cases,rows,("rules","base"))
+    if state is None:
+        state="blocked" if error else "incomplete" if any(r["status"]!="ok" for r in rows) else "smoke_complete" if mode=="smoke" else "baseline_complete"
     counts={}
     for r in rows:
         key=(r["method"],r["status"]); counts[key]=counts.get(key,0)+1
@@ -202,9 +211,13 @@ def run_locked(base,run_id,mode,cases,models,provenance):
     writer.writerow(["method","status","count"]);writer.writerows([*k,n] for k,n in sorted(counts.items()))
     summary=f.getvalue().encode(); atomic(sp,summary)
     report=dict(schema_version=1,run_id=run_id,mode=mode,state=state,reason=error,rows=rows,model_revision=rev,
-                provenance=provenance,inputs_kind="synthetic_format_fixtures_not_203",environment=env,
-                planned_rows=0 if mode=="train" else len(plan),real_model_calls=sum(r["method"]=="base" for r in rows),
+                provenance=provenance,
+                inputs_kind={"smoke":"synthetic_format_fixtures_not_203","baseline":"synthetic_203_quick",
+                             "baseline8":"synthetic_203_quick","train":"synthetic_203_train_and_validation"}[mode],
+                environment=env,metrics=metrics,adapter_sha256=sha(adapter) if adapter else None,
+                planned_rows=planned,real_model_calls=sum(r["method"] in ("base","adapter") for r in rows),
                 paid_calls=0,cloud_submissions=0,summary_sha256=sha(summary))
+    if adapter: atomic(ad,adapter)
     atomic(rp,enc(report))
     print(json.dumps({k:report[k] for k in ("run_id","mode","state","reason","real_model_calls")},ensure_ascii=False))
     return state

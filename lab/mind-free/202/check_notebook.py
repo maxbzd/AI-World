@@ -72,20 +72,22 @@ class NotebookEntry(unittest.TestCase):
     def test_no_train(self):
         with patch.dict(os.environ,{"MIND_MODE":"train"}):launch(self.ns)
         r=self.reports(); self.assertEqual((r["state"],r["rows"],r["real_model_calls"]),("blocked",[],0))
+        self.assertTrue(r["reason"].startswith(("package_version_","no_gpu")))
+        self.assertEqual(r["planned_rows"],24)
     def test_offline_preflight(self):
         with patch.dict(os.environ,{"MIND_MODE":"baseline"}),patch.dict(self.ns,{"version":lambda _:None}):launch(self.ns)
         r=self.reports();self.assertTrue(r["reason"].startswith("package_version_"))
-        self.assertEqual((r["state"],len(r["rows"]),r["real_model_calls"]),("blocked",3,0))
+        self.assertEqual((r["state"],len(r["rows"]),r["real_model_calls"]),("blocked",16,0))
     def test_broken_backend(self):
         with patch.dict(os.environ,{"MIND_MODE":"baseline"}),patch.dict(self.ns,{"open_model":lambda *args:lambda s:{"abstain":False}}):
             launch(self.ns)
         r=self.reports();self.assertEqual(r["state"],"incomplete")
-        self.assertEqual([x["status"] for x in r["rows"][3:]],["invalid_output"]*3)
+        self.assertEqual([x["status"] for x in r["rows"][16:]],["invalid_output"]*16)
     def test_real_oom_is_blocked(self):
         def fail(_): raise MemoryError()
         with patch.dict(os.environ,{"MIND_MODE":"baseline8"}),patch.dict(self.ns,{"open_model":lambda *args:fail}):
             launch(self.ns)
-        r=self.reports();self.assertEqual((r["state"],len(r["rows"]),r["rows"][-1]["status"]),("blocked",4,"oom"))
+        r=self.reports();self.assertEqual((r["state"],len(r["rows"]),r["rows"][-1]["status"]),("blocked",17,"oom"))
     def test_payload(self):
         for case in self.ns["CASES"]:
             inp=self.ns["prompt"](case["input"])
@@ -104,11 +106,66 @@ class NotebookEntry(unittest.TestCase):
             calls.append(s)
             return self.ns["rule"](s)
         # After the first generation, the clock crosses the preflight ceiling.
-        ticks=iter([0.0]+[0.0]*9+[1.0,1.0,121.0,121.0])
-        with patch.dict(os.environ,{"MIND_MODE":"baseline"}),patch.dict(self.ns,{"open_model":lambda *args:slow}),patch("time.monotonic",side_effect=lambda:next(ticks,121.0)):
+        with patch.dict(os.environ,{"MIND_MODE":"baseline"}),patch.dict(self.ns,{"open_model":lambda *args:slow}),patch("time.monotonic",side_effect=lambda:121.0 if calls else 0.0):
             launch(self.ns)
         r=self.reports()
         self.assertEqual((r["state"],len(calls)),("blocked",1))
+    def test_actual_203_and_204_data_loader(self):
+        open_part=self.ns["load_component"]
+        data=self.ns["train_data"](self.dest,open_part("train204"))
+        quick=self.ns["data_rows"]("quick.jsonl")
+        self.assertEqual((len(data["train"]),len(data["validation"]),len(quick)),(960,160,16))
+        self.assertTrue(set(x["case_id"] for x in quick)<=set(x["case_id"] for x in data["validation"]))
+        self.assertTrue(all(len(pair)==2 and isinstance(pair[0],str) for pair in data["train"]))
+        self.assertNotIn("test.jsonl",self.ns["PAYLOAD"])
+        self.assertEqual(list(self.dest.iterdir()),[])
+    def test_component_tamper_is_refused(self):
+        self.ns["PAYLOAD"]["train204.py"]=self.ns["PAYLOAD"]["pack203.py"]
+        with self.assertRaisesRegex(ValueError,"embedded_input_digest"):
+            self.ns["load_component"]("train204")
+    def test_pack203_rule_results(self):
+        with patch.dict(os.environ,{"MIND_MODE":"baseline"}),patch.dict(self.ns,{"version":lambda _:None}): launch(self.ns)
+        r=self.reports()
+        self.assertEqual((r["metrics"]["rules"]["attempts"],r["metrics"]["base"]["counts"]["missing"]),(16,16))
+        self.assertEqual(r["planned_rows"],32)
+        self.assertEqual(r["rows"][0]["model_revision"],"rules:"+self.ns["PROVENANCE"]["components"]["203"])
+    def test_training_routes_and_report(self):
+        def mock(base,run_id,spec,prov,env):
+            self.assertEqual(spec["revision"],self.ns["MODELS"]["baseline"]["revision"])
+            return [],"blocked","test_no_gpu",24,{},None
+        with patch.dict(os.environ,{"MIND_MODE":"train"}),patch.dict(self.ns,{"train_job":mock}): launch(self.ns)
+        r=self.reports()
+        self.assertEqual((r["state"],r["reason"],r["real_model_calls"]),("blocked","test_no_gpu",0))
+        self.assertFalse((self.dest/"adapter.zip").exists())
+    def test_204_partial_journal_single_row(self):
+        cs=self.ns["data_rows"]("quick.jsonl")
+        plan=[(c,"base","model-sha") for c in cs]
+        example=self.ns["row"](cs[0],"base","model-sha","oom")
+        j=self.dest/"a"
+        j.write_bytes(self.ns["enc"](example)+b'{"interrupted')
+        self.assertEqual(self.ns["attempts_in"](j,plan),[example])
+        j.write_bytes(self.ns["enc"](example)*2)
+        with self.assertRaisesRegex(ValueError,"order"): self.ns["attempts_in"](j,plan)
+    def test_factory_agrees_with_pinned_202_model_manifest(self):
+        tr=self.ns["load_component"]("train204")
+        spec=self.ns["MODELS"]["baseline"]
+        self.assertEqual(tr.REV,spec["revision"])
+        self.assertTrue(callable(tr.make_4b_factory(self.dest,spec,self.ns["verify_weights"])))
+        with self.assertRaisesRegex(ValueError,"unknown"):
+            tr.make_4b_factory(self.dest,{**spec,"revision":"0"*40},self.ns["verify_weights"])
+    def test_input_isolation_embedded_exact_bytes(self):
+        for name in ("quick.jsonl","train.jsonl","validation.jsonl","train_targets.jsonl"):
+            raw=self.ns["verified_bytes"](name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(),self.ns["PROVENANCE"]["embedded"][name]["sha256"])
+        with self.assertRaises(KeyError): self.ns["verified_bytes"]("test.jsonl")
+    def test_bad_archive_never_validates(self):
+        from zipfile import ZipFile
+        tr=self.ns["load_component"]("train204")
+        bad=self.dest/"fake.zip"
+        with ZipFile(bad,"w") as z:
+            z.writestr("model.safetensors",b"bad")
+        with self.assertRaisesRegex(ValueError,"members"):
+            self.ns["validated_adapter"](bad,self.ns["MODELS"]["baseline"],{}, {})
     def test_unknown_mode(self):
         with patch.dict(os.environ,{"MIND_MODE":"shell"}),self.assertRaisesRegex(ValueError,"invalid_config"):launch(self.ns)
     def test_wrong_snapshot(self):
