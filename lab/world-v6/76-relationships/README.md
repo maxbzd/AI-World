@@ -102,6 +102,7 @@ c76 test --release --locked -p aiworld-core --test engine -- --exact \
   families_grow_children_cost_money_and_estates_pass_on agenda_checkin_reaches_only_the_contact_and_never_transfers_cash \
   groups_form_and_bind_people
 c76 test --release --locked -p aiworld-app --bin AIWorld
+c76 test --release --workspace --locked
 python3 -B "$D/test_run.py"
 python3 -B "$D/run.py" owner --exe "$EXE" --workers 2 --out "$T/owner"
 python3 -B "$D/run.py" pace-owner --exe "$EXE" --workers 2 --out "$T/pace-owner"
@@ -110,6 +111,18 @@ cmp "$D/owner/pace.csv" "$T/pace-owner/worlds.csv"
 CHROMIUM=${CHROMIUM:-$(command -v chromium)}
 python3 -B "$D/desktop.py" --exe "$APP" --browser "$CHROMIUM" --out "$T/regular" --seed 762091
 python3 -B "$D/desktop.py" --exe "$APP" --browser "$CHROMIUM" --out "$T/frames" --seed 764091 --pace
+```
+
+Для проверки интерфейса и служебных команд запускайте из корня
+репозитория, с браузером, указанным выше, и свободным localhost:18799.
+Это отдельные сценарии проекта. Запуск с `env -i` не передаёт ключи.
+
+```bash
+mkdir "$T/demo"
+for k in providers.toml data viewer app; do ln -s "$PWD/$k" "$T/demo/$k"; done
+cp "$APP" "$T/demo/AIWorld"
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$T" python3 -B scripts/smoke_app.py "$T/demo/AIWorld"
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$T" CHROMIUM="$CHROMIUM" python3 -B scripts/smoke_studio_next.py "$APP"
 ```
 
 Интерактивная проверка в новом каталоге без ключей. Не передавайте сюда
@@ -130,7 +143,7 @@ env -i PATH="$PATH" HOME="$T/game" AIWORLD_HOME="$PWD" "$APP" --data "$T/game" -
 BASE=b585133fb3e12fe931af9c99dfe0e8f66b4f4dd7
 git worktree add --detach "$T/old" "$BASE"
 OLD=lab/world-v5/48-relationships
-(cd "$T/old" && python3 -B "$OLD/run.py" series --validation --workers 2 --offline --out "$T/original")
+(cd "$T/old" && CARGO_TARGET_DIR="$T/original-target" python3 -B "$OLD/run.py" series --validation --workers 2 --offline --out "$T/original")
 for f in worlds.csv results.md examples.json; do cmp "$T/original/$f" "$T/old/$OLD/validation/$f"; done
 python3 -B "$D/run.py" historical --exe "$EXE" --workers 2 --out "$T/history"
 python3 -B "$D/run.py" study --exe "$EXE" --workers 2 --out "$T/study"
