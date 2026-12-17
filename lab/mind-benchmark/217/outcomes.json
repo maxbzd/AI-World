@@ -1,0 +1,1 @@
+{"all_roles_realized":36,"field_skill_advantage_after_rare_practice":{"hypothesis":"field-specific practice > unrelated practice","observed_difference":0.0,"scope":"same worker, seed and step; blocked repeats are not successful exercises","verdict":"fail"},"one_seed":21719,"outside_model_runs":0,"source":"pinned core/SQLite; controlled inputs; NOT inferred resident choices"}

@@ -1,0 +1,111 @@
+{
+  "blockers": [
+    "No neural or closed trials, OS/desktop integration, dated shift ledger, real subscription cancellation, remix licence or royalties.",
+    "A scripted market with two workers does not establish the endogenous emergence of a job."
+  ],
+  "command": "bash verify.sh REPO NEW_DIR",
+  "created_at": "2026-12-18T00:52:00+02:00",
+  "environment": "core",
+  "files": [
+    {
+      "bytes": 1822,
+      "path": "PLAN.md",
+      "sha256": "e45a98baef940c024f48fbd07e486bb4d6c469a528236b0e65d2263450570bab"
+    },
+    {
+      "bytes": 14362,
+      "path": "README.md",
+      "sha256": "5f69648ad77e9601c839aa244c6fff29790a4a261217a778d4963e6ac5f8c688"
+    },
+    {
+      "bytes": 24400,
+      "path": "actions.json",
+      "sha256": "7cff6eeb94bbf21e7f1e10b10cc06d2e4a1e417cb0b0d225806692c6b73454c7"
+    },
+    {
+      "bytes": 2244,
+      "path": "controls.py",
+      "sha256": "bc2d8fcdab906a4238d78a3445196a0ccc02d6ec9345ec40773d0a60ce4fd92b"
+    },
+    {
+      "bytes": 3420,
+      "path": "coverage.jsonl",
+      "sha256": "fd8fe48d4307d24ea1ab162cf42cf75cbad4257b0bec9bbbf23a7393f239b296"
+    },
+    {
+      "bytes": 21420,
+      "path": "dev-key.jsonl",
+      "sha256": "206b4f90b5418413630444fe56189d3812b5a682eda4e867575bbd94a7bd0a2e"
+    },
+    {
+      "bytes": 10162,
+      "path": "evaluate.py",
+      "sha256": "4a2c4e05253284528d8e19a19e9f4e9e4e532e9eb170ea1f0a6816f7ab259be6"
+    },
+    {
+      "bytes": 498,
+      "path": "fixture-contracts.json",
+      "sha256": "b8fe5f72363bad5f00313c0eb117f3c548ad45591b205c961a2bf9804f949913"
+    },
+    {
+      "bytes": 51879,
+      "path": "jobs.jsonl",
+      "sha256": "f05eb3e093c0471c8e95ba0fe45e1b98f4c2a130cc27d687dd1b9975f231bb79"
+    },
+    {
+      "bytes": 14825,
+      "path": "jobs.py",
+      "sha256": "86b81072c7a29bc248b5c20f0ad37fd7b5cd0240d056cdea19659222abc53f86"
+    },
+    {
+      "bytes": 1705,
+      "path": "manifest.py",
+      "sha256": "ee70ecc3cabc9126a0fe34d323d91bc2b7719a13cd4400ba41693420a2b7e77e"
+    },
+    {
+      "bytes": 1230,
+      "path": "matrix.json",
+      "sha256": "6c9585ac50d7fd9239c91402cbb985aaa8d9c34262ef213579d1f755de30c59e"
+    },
+    {
+      "bytes": 378,
+      "path": "outcomes.json",
+      "sha256": "55f9714fc1ab9d26778de0cc686627d1f545979cce831afd83303aaa2fbf8ac9"
+    },
+    {
+      "bytes": 4668,
+      "path": "probe.rs",
+      "sha256": "a5a3106bdeeb9e332fe493d219fbeb0d55cd09c8fc15d867038ab0e1feab2110"
+    },
+    {
+      "bytes": 43343,
+      "path": "public.jsonl",
+      "sha256": "3eb3e6826088717b0df2a234336ff625c62cb73077b5d9fda9c6709b529f1ec8"
+    },
+    {
+      "bytes": 4568,
+      "path": "tests.py",
+      "sha256": "afe8b5e9e580be21303fbc1a2b42249dba769f4fbce167f454317534bc2b41cd"
+    },
+    {
+      "bytes": 1930,
+      "path": "verify.sh",
+      "sha256": "caf7f71055359e948053aa9b1f3daeb89ad628f10703a84064db8c117ae71a37"
+    }
+  ],
+  "inputs": [
+    {
+      "sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+      "source": "maxbzd/AI-World: brief, core, pack and embedded data"
+    },
+    {
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e",
+      "source": "maxbzd/AI-World: 211 schema and validator"
+    }
+  ],
+  "limits": "1 seed; 11 synthetic residents; 36 branches plus controls; 32-day follow-up; no paid, GPU or remote runs",
+  "producer": "AI World benchmark 217",
+  "schema_version": "2.0.0",
+  "scope": "career controls and observed effects only; not a preregistered hidden final or laboratory labour-market estimates",
+  "stage": "open development lab, seeded real core, no external or model run"
+}
