@@ -2,6 +2,7 @@
 import { esc, nf, ruDate, initials, hueOf, ls } from '../core/util.js';
 import { R, state, eventsBuf } from '../core/store.js';
 import { cityName } from '../core/dict.js';
+import { mountPreference } from '../accessibility/preferences.js';
 import { settings, setSetting } from '../core/settings.js';
 import { get, post, ORIGIN } from '../core/api.js';
 import { createPage } from '../ui/kit.js';
@@ -289,6 +290,7 @@ export default function mount(host) {
       warning.textContent = 'Хранилище браузера недоступно. Изменение действует только в этой вкладке.';
     }
   }
+  mountPreference(page, $('#st-motion'), checkStorage);
   const observer = new MutationObserver(sync);
   observer.observe(document.body, {attributes:true, attributeFilter:['class']});
   page.cleanup(() => observer.disconnect());

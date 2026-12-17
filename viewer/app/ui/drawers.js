@@ -4,6 +4,7 @@ import { route, closeDrawer, drawerBack, drawerDepth } from '../core/router.js';
 import { icon } from './icons.js';
 import { mountResident } from './resident.js';
 import { mountCompany } from './company.js';
+import { enterDrawer, leaveDrawer } from '../accessibility/navigation.js';
 import { godOpen } from './god.js';
 import { toast } from './toast.js';
 
@@ -55,6 +56,7 @@ function sync() {
   if (!want) {
     panel.classList.remove('open'); scrim.classList.remove('open'); document.body.classList.remove('has-drawer');
     panel.inert = true;
+    restoreFocus = leaveDrawer(panel, restoreFocus);
     if (restoreFocus?.isConnected) restoreFocus.focus({ preventScroll: true }); restoreFocus = null;
     panel.setAttribute('aria-hidden', 'true');
     const slide = leaving && panel.getAnimations?.().find(a => a.transitionProperty === 'transform');
@@ -71,7 +73,10 @@ function sync() {
     }
     return;
   }
-  if (!panel.classList.contains('open')) restoreFocus = document.activeElement;
+  if (!panel.classList.contains('open')) {
+    restoreFocus = document.activeElement;
+    enterDrawer(panel, restoreFocus);
+  }
   panel.inert = false;
   body.scrollTop = 0;
   cur = { ...want, depth, view: null };
@@ -79,7 +84,7 @@ function sync() {
   panel.querySelector('[data-dr=back]').hidden = drawerDepth() === 0;
   const crumb = panel.querySelector('#dr-crumb');
   crumb.textContent = want.t === 'r' ? `Досье · №${want.id}` : `Компания · №${want.id}`;
-  cur.view = (want.t === 'r' ? mountResident : mountCompany)(body, want.id, { resume, setTitle: t => { if (cur && cur.id === want.id) crumb.textContent = t; } });
+  cur.view = (want.t === 'r' ? mountResident : mountCompany)(body, want.id, { resume, setTitle: t => { if (cur && cur.t === want.t && cur.id === want.id) crumb.textContent = t; } });
   panel.classList.add('open'); scrim.classList.add('open'); document.body.classList.add('has-drawer'); panel.removeAttribute('aria-hidden');
   if (!body.contains(document.activeElement)) panel.focus({ preventScroll: true });
 }

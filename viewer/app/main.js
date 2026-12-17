@@ -10,6 +10,8 @@ import { mountDrawers } from './ui/drawers.js';
 import { mountWorldMotion, landChapter } from './ui/world-motion.js';
 import { landContent } from './ui/flow.js';
 import { icon } from './ui/icons.js';
+import { startReading } from './accessibility/preferences.js';
+import { enterPage } from './accessibility/navigation.js';
 import { applySettings } from './core/settings.js';
 import './core/social.js';
 import { toast } from './ui/toast.js';
@@ -110,6 +112,7 @@ async function showPage() {
     if (pending === ticket) pending = null;
   }
   if (before && current?.id === id) {
+    enterPage(view, PAGE_TITLES[id]);
     landChapter(host, id, before);
     landContent(host, id);
   }
@@ -117,6 +120,7 @@ async function showPage() {
 
 function init() {
   applySettings();
+  startReading();
   if (ls.get('sbCollapsed', false)) document.body.classList.add('sb-collapsed');
   host = $('#page-host');
   initTooltips();

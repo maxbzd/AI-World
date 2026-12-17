@@ -1,0 +1,93 @@
+/* R6: keep the existing palette and density, not a zoom on the virtualized tables. */
+#read-size:not([hidden]) { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:5px; margin:0 0 16px }
+#read-size button, .read-tools button {
+  min-height:38px; border:1px solid var(--line-3); border-radius:22px;
+  background:var(--bg-1); color:var(--text); padding:2px 8px; text-align:center; font-weight:600;
+}
+#read-size button[aria-pressed=true], .read-tools button:hover {
+  color:var(--text-inv); background:var(--accent-hi);
+}
+#read-skip:not([hidden]) {
+  position:fixed; top:0; left:16px; z-index:100; transform:translateY(-120%);
+  border-radius:10px; padding:12px 18px; color:var(--text-inv); background:var(--accent-hi);
+}
+#read-skip:focus { transform:translateY(8px) }
+body.read182 :focus-visible, #st-reading:focus-visible {
+  outline:3px solid #fff1bf !important; outline-offset:-3px !important;
+  box-shadow:inset 0 0 0 5px #1a1128 !important;
+}
+body.read182 .msg:focus-visible { outline-offset:2px !important; border-radius:14px }
+.read182 .rd .chat-layout { grid-template-rows:minmax(0,1fr) }
+.read182 .rd .rd-contacts, .read182 .rd .chat-head .grow { min-width:0 }
+.read182 .rd .chat-head { flex:none; overflow:auto; align-items:flex-start; max-height:28%; gap:10px }
+.read182 .rd .chat-head .ent, .read182 .rd .rd-selected .chip, .read182 .rd .sx-ph .ent {
+  max-width:100%; white-space:normal; height:auto; text-align:left; overflow-wrap:anywhere;
+}
+.read182 .rd .rd-selected { max-height:15%; overflow:auto; flex:none }
+.read182 .rd .bub { font-size:calc(15px * var(--read-scale, 1)) }
+.read182 .rd .sx-text { font-size:calc(clamp(16px,1.25vw,19px) * var(--read-scale, 1)); overflow-wrap:anywhere }
+.read182 .rd .bub b, .read182 .rd .bub time, .read182 .rd .chat-day, .read182 .rd .wake {
+  font-size:calc(13px * var(--read-scale, 1)); overflow-wrap:anywhere;
+}
+.read182 .rd .chat-day, .read182 .rd .thread .pv, .read182 .rd .chat-head .dim { color:#e1d8e9 }
+.read182 .rd .msg { flex:none; min-width:0; max-width:min(91%,65ch) }
+.read182 .rd .msg .bub, .read182 .rd .wake { max-width:100%; min-width:0 }
+.read182 .rd .chat-body { scroll-padding-block:10px; padding-block:14px }
+.read182 .rd .rd-contacts .input { font-size:16px; color:var(--text) }
+.read182 .rd .rd-contacts .input::placeholder { color:var(--text-2) }
+.read182 .read-tools { display:flex; flex-wrap:wrap; gap:6px; padding:7px 12px }
+.read182 .read-tools button { font-size:13px; padding-inline:12px }
+.read182 .rd .chat-pane .empty { padding:14px; max-height:100%; min-width:0; overflow-wrap:anywhere }
+
+@media (max-width:820px) {
+  .desktop-play.read182 #topbar { display:flex; flex-wrap:wrap; gap:5px; height:auto; padding-block:5px }
+  .desktop-play.read182 #tb-search { width:35px; margin-left:auto }
+  .desktop-play.read182 .timebox { flex:0 1 100%; order:1; justify-content:center; flex-wrap:wrap }
+  .desktop-play.read182 #topbar .tb-spacer { display:none }
+  .desktop-play.read182 .timebox .btn { padding-inline:5px }
+}
+@media (max-width:680px) {
+  .desktop-play.read182 { --rim:12px; --pad-x:12px }
+  .desktop-play.read182 #play-tabs {
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:48px; height:auto;
+  }
+  .desktop-play.read182 #play-tabs a { min-width:0; padding:0; font-size:12px }
+  .desktop-play.read182 .play-brand { gap:4px }
+  .desktop-play.read182 .signature { width:84px }
+  .desktop-play.read182 .tb-date .d { font-size:14px }
+  .desktop-play.read182 .pr #st-sections { display:grid; grid-template-columns:1fr 1fr; width:100% }
+  .desktop-play.read182 .rd-chats { padding:10px 12px 8px }
+  .desktop-play.read182 .rd-chats .page-h { margin-bottom:8px; gap:4px }
+  .desktop-play.read182 .rd-chats .page-h h1 { font-size:26px }
+  .read182 .rd .chat-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) }
+  .read182 .rd .rd-contacts { border-right:0; border-bottom:1px solid var(--line-2) }
+  .read182 .rd .rd-contacts>.search-box { margin:7px 10px }
+  .read182 .rd .rd-contacts>.rd-found { padding:0 10px 6px }
+  .read182 .rd .chat-list { flex:none; max-height:76px; scroll-snap-type:y proximity }
+  .read182 .rd .read-choosing { grid-template-rows:minmax(0,1fr) }
+  .read182 .rd .read-choosing .chat-list { flex:1; max-height:none }
+  .read182 .rd .read-choosing .chat-pane { display:none }
+  .read182 .rd .thread { scroll-snap-align:start; padding:8px 10px }
+  .read182 .rd .chat-head { padding:8px 10px; gap:6px }
+  .read182 .rd .chat-head .avatar + .avatar { margin-left:-14px }
+  .read182 .rd .chat-body { padding-inline:10px }
+  .read182 .rd .bub { padding:8px 11px }
+  .read182 .read-tools { padding-inline:8px }
+  .read182 .read-tools button { flex:1; padding-inline:3px }
+}
+@media (max-height:720px) {
+  body.read182 #view.fill:has(.rd-chats) { overflow:auto }
+  body.read182 .rd-chats.fit { min-height:540px }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.read182 *, body.read182 *::before, body.read182 *::after {
+    transition:none !important; animation:none !important; scroll-behavior:auto !important;
+  }
+}
+body.read182.no-motion *, body.read182.no-motion *::before, body.read182.no-motion *::after {
+  transition:none !important; animation:none !important; scroll-behavior:auto !important;
+}
+@media (forced-colors: active) {
+  body.read182 :focus-visible { outline:3px solid Highlight !important }
+  body.read182 [aria-pressed=true] { border:2px solid Highlight }
+}

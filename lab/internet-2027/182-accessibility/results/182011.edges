@@ -1,0 +1,5 @@
+PASS empty, loading, 503, retry, denied storage and invalid stored value
+{"seed": 182011, "day14": {"digest": "2d9ce8fa691c5b09", "minute": 20160, "balance_minor": 242097164, "head": 183}, "effects": 0}
+PASS delayed old resident, logical restore, message keys, compact list, search
+PASS 200% widths and long escaped token: [[390, 364, 329], [768, 438, 503], [1366, 864, 419], [1440, 891, 500], [1920, 869, 669]]
+{"digest": "1be5cc10a9958441", "minute": 129600, "balance_minor": 143942953, "head": 1255}
