@@ -56,6 +56,10 @@ impl SavedReplay {
             "Дата мира отстаёт от журнала в записи №{seq}"
         );
         match ev {
+            Event::FreelanceV1 { record } => {
+                crate::freelance::check(world, seq, at, record)
+                    .with_context(|| format!("Ошибка заказа в записи №{seq}"))?;
+            }
             Event::WorldCreated {
                 residents, start, ..
             } => {
