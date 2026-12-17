@@ -1,0 +1,65 @@
+# Inert example for a DIFFERENT PRIVATE repo. No credentials, tokens or network backend.
+# Manual fixed operations only. No checkout, third-party actions, PRs, event payloads or dynamic code.
+name: Mind207 offline tick
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        required: true
+        options: [cycle, tick, cancel, receipt]
+permissions: {}
+concurrency:
+  group: mind207-single-operator
+  cancel-in-progress: false
+jobs:
+  advance:
+    if: >-
+      github.event.repository.private == true &&
+      github.ref == 'refs/heads/main' &&
+      vars.MIND207_ENABLE_MOCK == 'yes' &&
+      (inputs.operation == 'tick' || inputs.operation == 'cycle' || inputs.operation == 'cancel')
+    environment: approved-private-mock
+    runs-on: [self-hosted, linux, mind207-mock]
+    timeout-minutes: 1
+    steps:
+      - name: Complete the finite offline simulation without waiting for a service
+        if: inputs.operation == 'cycle'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /opt/mind207
+          sha256sum --check --strict installed.sha256
+          exec env -i PATH=/usr/bin:/bin /usr/bin/python3 -I operator207.py cycle /var/lib/mind207/state --now "$(date -u +%s)" >/dev/null
+      - name: One short tick on pre-installed, checksum-locked offline code
+        if: inputs.operation == 'tick'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /opt/mind207
+          sha256sum --check --strict installed.sha256
+          exec env -i PATH=/usr/bin:/bin /usr/bin/python3 -I operator207.py step /var/lib/mind207/state --now "$(date -u +%s)" >/dev/null
+      - name: Cancel fixed queue without credentials
+        if: inputs.operation == 'cancel'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /opt/mind207
+          sha256sum --check --strict installed.sha256
+          exec env -i PATH=/usr/bin:/bin /usr/bin/python3 -I operator207.py cancel /var/lib/mind207/state --now "$(date -u +%s)" >/dev/null
+  review:
+    if: >-
+      github.event.repository.private == true &&
+      github.ref == 'refs/heads/main' &&
+      vars.MIND207_ENABLE_MOCK == 'yes' &&
+      inputs.operation == 'receipt'
+    runs-on: [self-hosted, linux, mind207-tokenless-review]
+    timeout-minutes: 1
+    steps:
+      - name: Read sanitized receipt using a read-only snapshot, never execute outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /opt/mind207
+          sha256sum --check --strict installed.sha256
+          exec env -i PATH=/usr/bin:/bin /usr/bin/python3 -I receipt207.py /srv/mind207-readonly/state
