@@ -43,6 +43,39 @@ def verify(path):
     return [by_seed[n] for n in sorted(by_seed)]
 
 
+def verify_followups(path, rows):
+    # This is a consistency check on the exports, not a replacement for a live run.
+    joint = [json.loads(line) for line in (path / "joint.jsonl").read_text().splitlines()]
+    assert [r["seed"] for r in joint] == [111031, 111032, 111033]
+    for r in joint:
+        assert len(r["initial"]) == 1 and len(set(r["pages"])) == 3
+        card = r["initial"][0]
+        assert card["kind"] == "firm" and card["id"] == r["source"]["firm"]
+        assert any(ref["fact"] == "opened" and ref["seq"] == str(r["source"]["seq"])
+                   for ref in card["sources"])
+        assert r["correction"] > max(r["pages"]) > r["source"]["seq"]
+        assert r["visible_after_restart"] == 3 and r["old_links_after_closure_or_correction"] == 0
+        assert r["quiet_links"] == r["quiet_cards"] == 0
+
+    probe = json.loads((path / "wallet-111015.json").read_text())
+    frozen = next(r for r in rows if r["seed"] == probe["seed"] == 111015)
+    residual = 0
+    for arm, sign in [("BASE", -1), ("ON", 1)]:
+        detail = probe[arm]
+        assert detail["journal"] == frozen[arm]["journal"]
+        assert detail["cash_deltas"] == frozen[arm]["staff_delta_cash_minor"]
+        balances = detail["id_wallet_deposit"]
+        assert [r[0] for r in balances] == [1, 3, 4, 5]
+        assert sum(r[1] for r in balances) == frozen[arm]["staff_wallet_minor"]
+        for actor, wallet, deposit in balances:
+            assert deposit == sum(t[3] for t in detail["seq_minute_actor_deposit"] if t[2] == actor)
+            residual += sign * (wallet + deposit)
+        residual -= sign * detail["cash_deltas"]
+    assert residual == 0
+    assert probe["BASE"]["seq_minute_actor_deposit"] == []
+    assert probe["ON"]["seq_minute_actor_deposit"] == [[143, 6445, 1, 7600200]]
+
+
 def describe(rows):
     print("seeds", [r["seed"] for r in rows])
     print("ordinary week", {k:sum(r["ambient"][k] for r in rows)
@@ -72,7 +105,10 @@ def describe(rows):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("do not use -O")
-    rows = verify(Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).with_name("samples"))
+    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("samples")
+    rows = verify(folder)
+    verify_followups(folder, rows)
+    print("3 joint traces and both 111015 wallet journals checked")
     print("8 traces checked; 80/80 edited trace probes rejected")
     describe(rows[:2])
     describe(rows[2:])
