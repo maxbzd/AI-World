@@ -1,0 +1,76 @@
+{
+  "schema_version": "2.0.0",
+  "producer": "221",
+  "created_at": "2026-12-17T22:49:00Z",
+  "inputs": [
+    {
+      "source": "ai/mind-benchmark-v2",
+      "sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3"
+    },
+    {
+      "source": "PR #149: shared schema",
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e"
+    }
+  ],
+  "files": [
+    {
+      "path": "PLAN.md",
+      "bytes": 1066,
+      "sha256": "09e0f10c759fdea8eb99f385fe2c3070b38e106acf9ed6f4b9a619de0a7f436c"
+    },
+    {
+      "path": "README.md",
+      "bytes": 8610,
+      "sha256": "64e5f46d478647b5d234afc136e67ec58f874924f02487517c03f441ba0b1328"
+    },
+    {
+      "path": "coverage.jsonl",
+      "bytes": 1298,
+      "sha256": "a8558f82ec2569d5b399067764802c44f477c7ebbda4fedf4c99400462040517"
+    },
+    {
+      "path": "evidence/hypotheses.jsonl",
+      "bytes": 61834,
+      "sha256": "f86f458f69e589b47eb39a94a0c6c6c2040bb8cf43fdb78a7226c81354f2163d"
+    },
+    {
+      "path": "evidence/results.jsonl",
+      "bytes": 8329,
+      "sha256": "8d70da5c6af2c8977470e079937cbae6ea021e89048fffffb9e2161585def027"
+    },
+    {
+      "path": "evidence/world-spec.jsonl",
+      "bytes": 2771,
+      "sha256": "2428243d7a8a494b6ad81e08c3b6e6a0b1258f979a5d333462f547cc2626a94b"
+    },
+    {
+      "path": "lab221.py",
+      "bytes": 13231,
+      "sha256": "550f7bac3f3ba5f19353627b01334f0c472601cafd4d31971837fe646c506b69"
+    },
+    {
+      "path": "public221.py",
+      "bytes": 2286,
+      "sha256": "3484e2abd853fe4ab3e66b3b24109da01a6a6a99f2adf222a45099db120e9b3f"
+    },
+    {
+      "path": "test221.py",
+      "bytes": 8136,
+      "sha256": "533f85fcb7d18e91ffb7b264a86b108a933ed19b4352bbf99247d0a8e3f3b8d9"
+    },
+    {
+      "path": "verify211.py",
+      "bytes": 1664,
+      "sha256": "a37c565d93c984a8d7132bb1e2c50fb9088838ed21990c03d73cbdffe7f11ff5"
+    }
+  ],
+  "stage": "isolated_cpu_verified",
+  "limits": "17 open fixtures, 20 credits, 2 stock, 64 events cap; stdlib, no network or GPU.",
+  "environment": "lab",
+  "command": "python3 -B lab221.py check evidence",
+  "scope": "Finite discovery and claim verification in synthetic storage worlds; rule baseline",
+  "blockers": [
+    "No closed custodian, real-model or gameplay evidence.",
+    "Independent #222 reproduction and three-generation experiment not run."
+  ]
+}
