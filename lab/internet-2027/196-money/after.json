@@ -1,0 +1,296 @@
+{
+  "tested_commit": "a0f2ec13d79e0749e425f429a13b89baea1448f4",
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "note": "[balance change in kopiykas, number of new God events]. Fresh synthetic 12-resident saves, Linux debug Desktop, MockMind only.",
+  "api": [
+    {
+      "seed": 196011,
+      "amount_minor": -12345,
+      "after_kill": [
+        -12345,
+        1
+      ],
+      "manual_retry": [
+        -12345,
+        1
+      ],
+      "changed_stale_invalid": "no write",
+      "two_intents": [
+        -24690,
+        2
+      ],
+      "deliveries": 8,
+      "concurrent": [
+        -12345,
+        1
+      ],
+      "week_equal_events": 92,
+      "index_bytes": 180,
+      "after_two_aborts": [
+        -12345,
+        1
+      ],
+      "source_unchanged": true,
+      "old_reader": true
+    },
+    {
+      "seed": 196012,
+      "amount_minor": 1337,
+      "after_kill": [
+        1337,
+        1
+      ],
+      "manual_retry": [
+        1337,
+        1
+      ],
+      "changed_stale_invalid": "no write",
+      "two_intents": [
+        2674,
+        2
+      ],
+      "deliveries": 8,
+      "concurrent": [
+        1337,
+        1
+      ],
+      "week_equal_events": 87,
+      "index_bytes": 180,
+      "after_two_aborts": [
+        1337,
+        1
+      ],
+      "source_unchanged": true,
+      "old_reader": true
+    }
+  ],
+  "browser": {
+    "browser": "158.0.8127.0",
+    "cases": [
+      {
+        "width": 390,
+        "seed": 196011,
+        "posts": 3,
+        "retry": [
+          -12345,
+          1
+        ],
+        "ws": [
+          14,
+          15
+        ],
+        "two_intents": [
+          -24690,
+          2
+        ],
+        "auto_retries": 0,
+        "page_errors": 0,
+        "timeout_seconds": null
+      },
+      {
+        "width": 768,
+        "seed": 196012,
+        "posts": 3,
+        "retry": [
+          1337,
+          1
+        ],
+        "ws": [
+          14,
+          15
+        ],
+        "two_intents": [
+          2674,
+          2
+        ],
+        "auto_retries": 0,
+        "page_errors": 0,
+        "timeout_seconds": null
+      },
+      {
+        "width": 1440,
+        "seed": 196011,
+        "posts": 3,
+        "retry": [
+          -12345,
+          1
+        ],
+        "ws": [
+          14,
+          15
+        ],
+        "two_intents": [
+          -24690,
+          2
+        ],
+        "auto_retries": 0,
+        "page_errors": 0,
+        "timeout_seconds": null
+      }
+    ]
+  },
+  "timeout": {
+    "width": 390,
+    "seed": 196011,
+    "posts": 3,
+    "retry": [
+      -12345,
+      1
+    ],
+    "ws": [
+      14,
+      15
+    ],
+    "two_intents": [
+      -24690,
+      2
+    ],
+    "auto_retries": 0,
+    "page_errors": 0,
+    "timeout_seconds": 60.45
+  },
+  "stale": {
+    "seed": 196011,
+    "stale_posts": 0,
+    "switched_status": 412,
+    "cash_changes": 0,
+    "money_events": 0,
+    "page_errors": 0
+  },
+  "editor_43": [
+    {
+      "mode": "43",
+      "seed": 196011,
+      "editor": [
+        -12345,
+        1
+      ],
+      "editor_repeat": 409,
+      "stale_editor": 409,
+      "god_after_repeat": [
+        -24690,
+        2
+      ],
+      "keyed_stale": null,
+      "restored": [
+        -37035,
+        3
+      ]
+    },
+    {
+      "mode": "43",
+      "seed": 196012,
+      "editor": [
+        1337,
+        1
+      ],
+      "editor_repeat": 409,
+      "stale_editor": 409,
+      "god_after_repeat": [
+        2674,
+        2
+      ],
+      "keyed_stale": null,
+      "restored": [
+        4011,
+        3
+      ]
+    }
+  ],
+  "combined_add_cash_only": [
+    {
+      "mode": "joint",
+      "seed": 196011,
+      "editor": [
+        -12345,
+        1
+      ],
+      "editor_repeat": 409,
+      "stale_editor": 409,
+      "god_after_repeat": [
+        -12345,
+        1
+      ],
+      "keyed_stale": 412,
+      "restored": [
+        -37035,
+        3
+      ]
+    },
+    {
+      "mode": "joint",
+      "seed": 196012,
+      "editor": [
+        1337,
+        1
+      ],
+      "editor_repeat": 409,
+      "stale_editor": 409,
+      "god_after_repeat": [
+        1337,
+        1
+      ],
+      "keyed_stale": 412,
+      "restored": [
+        4011,
+        3
+      ]
+    }
+  ],
+  "local_observations": [
+    {
+      "seed": 196011,
+      "control": {
+        "minor": 0,
+        "minutes": 0,
+        "events": 92,
+        "post_ms": null,
+        "week_ms": 1596.42,
+        "peak_kib": 36640
+      },
+      "one_legacy": {
+        "minor": -12345,
+        "minutes": 0,
+        "events": 92,
+        "post_ms": 7.3,
+        "week_ms": 1589.54,
+        "peak_kib": 36400
+      },
+      "one_keyed": {
+        "minor": -12345,
+        "minutes": 0,
+        "events": 92,
+        "post_ms": 13.89,
+        "week_ms": 1587.94,
+        "peak_kib": 36520
+      }
+    },
+    {
+      "seed": 196012,
+      "control": {
+        "minor": 0,
+        "minutes": 0,
+        "events": 86,
+        "post_ms": null,
+        "week_ms": 1593.61,
+        "peak_kib": 36048
+      },
+      "one_legacy": {
+        "minor": 1337,
+        "minutes": 0,
+        "events": 87,
+        "post_ms": 4.34,
+        "week_ms": 1521.2,
+        "peak_kib": 36476
+      },
+      "one_keyed": {
+        "minor": 1337,
+        "minutes": 0,
+        "events": 87,
+        "post_ms": 6.93,
+        "week_ms": 1518.01,
+        "peak_kib": 36516
+      }
+    }
+  ]
+}

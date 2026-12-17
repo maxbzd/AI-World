@@ -19,6 +19,7 @@ struct LlmRow {
 pub struct Store {
     conn: Connection,
     in_tx: Cell<bool>,
+    opened_version: i64,
     /// Model answers received but not yet written. They are written at commit, and also after a
     /// rollback, so a failed run never loses answers that were already paid for.
     pending: RefCell<HashMap<String, LlmRow>>,
@@ -63,7 +64,29 @@ impl Store {
     fn connect(path: &Path) -> Result<Store> {
         let conn = Connection::open(path).with_context(|| format!("opening {}", path.display()))?;
         conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;
-        Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
+        let opened_version = conn.query_row("PRAGMA data_version", [], |r| r.get(0))?;
+        Ok(Store { conn, opened_version, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
+    }
+
+    // An independent BEGIN IMMEDIATE must never join a simulation tick. Early return
+    // (including a failed COMMIT) rolls back the event and its lookup key together.
+    pub(crate) fn confirmation_tx(&self) -> Result<rusqlite::Transaction<'_>> {
+        if self.in_tx.get() {
+            bail!("simulation transaction still open");
+        }
+        Ok(rusqlite::Transaction::new_unchecked(&self.conn, rusqlite::TransactionBehavior::Immediate)?)
+    }
+
+    pub(crate) fn external_change(&self) -> Result<bool> {
+        // data_version changes only for commits made on another connection.
+        let current: i64 = self.conn.query_row("PRAGMA data_version", [], |r| r.get(0))?;
+        Ok(current != self.opened_version)
+    }
+
+    pub(crate) fn god_revision(&self) -> Result<(u64, i64)> {
+        let path = self.conn.path().context("no save path")?;
+        let seq = self.conn.query_row("SELECT coalesce(max(seq), 0) FROM events", [], |r| r.get(0))?;
+        Ok((crate::rng::fnv1a(path.as_bytes()), seq))
     }
 
     pub fn begin(&self) -> Result<()> {

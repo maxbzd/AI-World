@@ -7,6 +7,7 @@ import { auto, setAuto } from '../core/live.js';
 import { CITIES, COUNTRIES, DISTRICTS, LANGS, cityName, countryName, distName, possName, profName } from '../core/dict.js';
 import { icon } from './icons.js';
 import { toast } from './toast.js';
+import { prepareConfirmation } from './god-confirmation.js';
 
 const STATS = [['health', 'Здоровье'], ['energy', 'Энергия'], ['fitness', 'Форма'], ['appearance', 'Внешность'], ['mood', 'Настроение'], ['skill', 'Навык']];
 const TRAITS = [['openness', 'Открытость'], ['conscientiousness', 'Добросовестность'], ['extraversion', 'Экстраверсия'], ['agreeableness', 'Доброжелательность'], ['neuroticism', 'Нейротизм']];
@@ -429,7 +430,7 @@ function collect() {
     need(Number.isFinite(value) && field.validity.valid && valid(value), message);
     return value;
   };
-  if (on('money')) { const s = S('money'), field=$('[data-f=uah]', s), v = Number(field.value); need(field.value.trim()&&Number.isFinite(v), 'Наличные: введите сумму. Ноль укажите явно.'); ops.push($('[data-f=mode]', s).value === 'set' ? { op: 'set_cash', uah: v } : { op: 'add_cash', uah: v }); }
+  if (on('money')) { const s = S('money'), field=$('[data-f=uah]', s), v = Number(field.value); need(field.value.trim()&&cashMinor(v)!==null&&Number(v.toFixed(2))===v, 'Наличные: укажите сумму с точностью до копейки. Ноль укажите явно.'); ops.push($('[data-f=mode]', s).value === 'set' ? { op: 'set_cash', uah: v } : { op: 'add_cash', uah: v }); }
   const sS = S('stats'); $$('[data-ck^="stat:"]', sS).forEach(c => { if (c.checked) ops.push({ op: 'set_stat', stat: c.dataset.ck.slice(5), value: Number($(`[data-rg="${c.dataset.ck}"]`, sS).value) }); });
   const tS = S('traits'); $$('[data-ck^="trait:"]', tS).forEach(c => { if (c.checked) ops.push({ op: 'set_trait', name: c.dataset.ck.slice(6), value: Number($(`[data-rg="${c.dataset.ck}"]`, tS).value) }); });
   if (on('job')) { const s = S('job'), nojob = $('[data-f=nojob]', s).checked, p = $('[data-f=prof]', s).value.trim(); need(nojob || p, 'Работа: укажите профессию или «уволить»'); ops.push({ op: 'set_job', profession: nojob ? null : p, wage_uah: nojob ? 0 : numeric(s, 'wage', 'Работа: укажите неотрицательную зарплату с точностью до копейки.', v => cashMinor(v) !== null && Number(v.toFixed(2)) === v) }); }
@@ -543,17 +544,28 @@ function makeReview(plan){
    review.className='gw-review';
    review.setAttribute('aria-labelledby','gw-review-title');
    const chosen=plan.people;
+   const pending=plan.confirmation?.pending, retry=plan.confirmation?.same;
+   const warning=retry?'Нет ответа на это подтверждение. Повтор с прежним кодом не изменит баланс дважды. Расчёт ниже относится только к новой операции.':
+     pending?'Предыдущее подтверждение было другим. Проверьте журнал: деньги могли измениться. Новая операция заменит предыдущий код.':
+     plan.uncertain?'Ответ на предыдущую попытку не подтверждён. Действия могли записаться. Проверьте историю мира перед повтором.':'';
    const risky=plan.mode==='all'||plan.rows.some(x=>x.cl==='risk');
    const names=chosen.slice(0,8).map(r=>`<span>${esc(r.name)} <small>№ ${r.id}${r.alive?'':' · умер'}</small></span>`).join('');
    review.innerHTML=`<div class="gw-review-content">
     <span class="gw-kicker">AI WORLD　/　ПРОВЕРКА ЧЕРНОВИКА</span><h2 id="gw-review-title">Подтвердить вмешательство?</h2>
     <p>Затронет ${nf(chosen.length)} чел. · ${count(plan.ops.length,'операция','операции','операций')}${plan.mode==='all'?' · все живые':''}.</p>
     <div class="gw-review-targets">${names}${chosen.length>8?`<span>И ещё ${nf(chosen.length-8)}</span>`:''}</div>
-    ${plan.uncertain?'<p class="gw-review-warning" role="note">Ответ на предыдущую попытку не подтверждён. Действия могли записаться. Проверьте историю мира перед повтором.</p>':''}
+    ${warning?`<p class="gw-review-warning" role="note">${esc(warning)}</p>`:''}
     <ol class="gw-review-ops">${plan.rows.map(r=>`<li class="${r.cl}"><b>${esc(r.title)}</b><div>${esc(r.sub)}</div></li>`).join('')}</ol>
     ${plan.note?`<p class="gw-review-note">Заметка: ${esc(plan.note)}</p>`:''}
     <p class="gw-review-hint">Расчёт на ${esc(ruDate(R.world.value?.date))}. Только сервер подтвердит результат.</p>
-    <div class="gw-review-actions"><button class="btn" data-confirm="no">Вернуться к черновику</button><button class="btn ${risky?'danger':'primary'}" data-confirm="yes">Применить</button></div></div>`;
+    ${retry?'<label class="gw-review-warning"><input type="checkbox" data-fresh> Это новая операция. Даже если первая уже записана, изменить баланс ещё раз.</label>':''}
+    <div class="gw-review-actions"><button class="btn" data-confirm="no">${pending?'Назад':'Вернуться к черновику'}</button><button class="btn ${risky?'danger':'primary'}" data-confirm="yes">${retry?'Повторить с тем же кодом':pending?'Новая операция':'Применить'}</button></div></div>`;
+   const fresh=review.querySelector('[data-fresh]');
+   if(fresh)fresh.onchange=()=>{
+     if(review.dataset.stale)return;
+     plan.fresh=fresh.checked;
+     review.querySelector('[data-confirm=yes]').textContent=plan.fresh?'Новая операция':'Повторить с тем же кодом'
+   };
    document.body.append(review);
    let finished=false;
    const finish=v=>{
@@ -598,13 +610,19 @@ async function apply(){
  update();
  let accepted=false,success=false;
  try{
+   const command={targets,ops};if(note)command.note=note;
+   plan.confirmation=await prepareConfirmation(G.scope,R.world.value?.god_context,command);
+   if(stamp!==R.world.version||unstable()){
+     readyPreview.error='Мир обновился. Проверьте состав и расчёт ещё раз.';
+     return
+   }
    accepted=await makeReview(plan);
    if(plan.stale||(accepted&&(unstable()||stamp!==R.world.version))){
       readyPreview.error='Мир обновился. Проверьте состав и расчёт ещё раз.';
       return
    }
    if(!accepted)return;
-   const body={targets,ops};if(note)body.note=note;
+   const body=plan.confirmation?plan.confirmation.reserve(plan.fresh):command;
    readyPreview.request=body;readyPreview.error='';
    $('.gw-body',box).inert=true;
    box.setAttribute('aria-busy','true');
@@ -615,16 +633,27 @@ async function apply(){
    status.tabIndex=-1;
    status.focus({preventScroll:true});
    const r=await api.god(body);
-   if(!Number.isInteger(r?.touched))throw new Error('Unrecognized response');
-   toast.success('Вмешательство применено', `Затронуто: ${count(r.touched,'житель','жителя','жителей')} · ${count(ops.length,'операция','операции','операций')}${r.date?' · '+r.date:''}`);
+   if(!Number.isInteger(r?.touched)||plan.confirmation&&
+     (!r.ok||r.id!==body.confirmation.id||typeof r.replayed!=='boolean'||!Number.isSafeInteger(r.seq))){
+     throw new Error('Unrecognized response')
+   }
+   plan.confirmation?.acknowledge();
+   toast.success(r.replayed?'Уже записано. Повторного изменения нет':'Вмешательство применено', `Затронуто: ${count(r.touched,'житель','жителя','жителей')} · ${count(ops.length,'операция','операции','операций')}${r.date?' · '+r.date:''}`);
    success=true;
    invalidate('world','news','stats','rankings','exchange');
    document.dispatchEvent(new CustomEvent('aiw:god-applied',{detail:{targets,ops}}))
  }catch(e){
+   if(!readyPreview.request){
+     readyPreview.error='Ничего не отправлено. '+(e.name==='Error'?e.message:'Не удалось сохранить код. Проверьте доступ к хранилищу браузера.');
+     return
+   }
    const s=e.status;
    const uncertain=s==null||s===0||s>=500;
    readyPreview.uncertain=readyPreview.uncertain||uncertain;
-   readyPreview.error=s===409?'Мир рассчитывается. Черновик остался. Повторите после расчёта.':
+   if(s===412)invalidate('world');
+   readyPreview.error=plan.confirmation&&(s===409||s===412)?e.message:
+     plan.confirmation&&uncertain?'Нет подтверждения. Ничего не повторяем автоматически. Для проверки оставьте те же данные и выберите повтор с тем же кодом.':
+     s===409?'Мир рассчитывается. Черновик остался. Повторите после расчёта.':
      uncertain?'Ответ об операции не подтверждён. Перед повтором проверьте историю мира.':
      'Не удалось применить: '+errText(e);
    // The draft is still open. Its status line is the single source of feedback;
@@ -646,6 +675,7 @@ async function apply(){
  }
 }
 function syncWorld(w){
+ G.scope??=w?.god_context?.scope;
  G.residents=(w?.residents||[]).map(r=>({id:r.id,name:r.name,city:r.city,alive:r.alive!==false,nw:r.net_worth_uah,cash_uah:r.cash_uah}));
  sourceVersion=R.world.version;
 }
@@ -655,6 +685,7 @@ export async function openGod(o={}){
  ensureTheme();
  hold='';
  const one=o.id??null,ticket=++generation;
+ G.scope=R.world.value?.god_context?.scope;
  G.one=one;G.mode=one!=null?'one':o.all?'all':'sel';G.cur=null;
  G.sel=new Set(one==null?[]:[one]);
  G.open=true;G.q='';G.focusOp=null;G.lastOp=null;G.domain=0;G.paletteScroll=0;

@@ -1,0 +1,36 @@
+[
+  {
+    "seed": 196001,
+    "amount_minor": -12345,
+    "first": [
+      -12345,
+      1
+    ],
+    "repeated": [
+      -24690,
+      2
+    ],
+    "two_intents": [
+      -24690,
+      2
+    ],
+    "source_unchanged": true
+  },
+  {
+    "seed": 196002,
+    "amount_minor": 1337,
+    "first": [
+      1337,
+      1
+    ],
+    "repeated": [
+      2674,
+      2
+    ],
+    "two_intents": [
+      2674,
+      2
+    ],
+    "source_unchanged": true
+  }
+]

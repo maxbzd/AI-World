@@ -204,11 +204,16 @@ pub fn snapshot(sim: &Sim) -> Value {
         .take(60)
         .map(|p| json!({"id": p.id, "author": p.author, "author_name": name(p.author), "text": p.text, "topic": p.topic, "likes": p.likes, "comments": p.comments, "date": p.at.date_string()}))
         .collect();
+    let digest = format!("{:016x}", w.digest());
+    let god_context = sim.god_revision().ok().map(|(scope, revision)| json!({
+        "scope":scope, "revision":revision, "minute":w.now.0, "digest":digest
+    }));
     json!({
         "seed": w.seed,
         "now_minutes": w.now.0,
         "date": w.now.date_string(),
-        "digest": format!("{:016x}", w.digest()),
+        "digest": digest,
+        "god_context": god_context,
         "districts": districts,
         "residents": residents,
         "businesses": businesses,
