@@ -162,8 +162,11 @@ fn pinned_maps_viewing_payment_cancellation_and_real_stay() {
     s.fork(&alt, None).unwrap();
     drop(s);
     let mut wallet = open(&alt);
+    let alt_catalog = h::search(&alt, shared(), &filter).unwrap();
+    assert_ne!(&alt_catalog.world_id, world);
+    assert_eq!(alt_catalog.quotes, [quote.clone()]);
     let hold = p::Command {
-        world_id: world.clone(),
+        world_id: alt_catalog.world_id.clone(),
         actor: a.guest,
         request_id: "hold".into(),
         kind: p::Operation::Hold,
@@ -171,7 +174,7 @@ fn pinned_maps_viewing_payment_cancellation_and_real_stay() {
         expected_revision: wallet.world.journal_revision,
         terms: p::Terms {
             basis_ref: p::Basis {
-                world_id: world.clone(),
+                world_id: alt_catalog.world_id.clone(),
                 kind: "housing".into(),
                 id: viewing.revision,
                 version: quote.listing,
