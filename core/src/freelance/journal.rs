@@ -207,6 +207,13 @@ pub fn view(path: &Path, actor: Id, before: Option<i64>) -> Result<Value> {
             card.outline = None;
         }
         let mut value = serde_json::to_value(card)?;
+        let price = o.terms.price_minor;
+        value["settlement"] = json!({
+            "advance_option_minor":price/4,
+            "full_minor":price,"full_fee_minor":price*345/12345,
+            "approved_outline_minor":price/2,"outline_fee_minor":price/2*345/12345,
+            "cost_minutes":{"outline":30,"submit":45,"correction":30}
+        });
         if buyer && o.stage == Stage::Open {
             let mut bids: Vec<_> = o
                 .offers
@@ -215,6 +222,7 @@ pub fn view(path: &Path, actor: Id, before: Option<i64>) -> Result<Value> {
                 .collect();
             bids.sort_by_key(|c| {
                 (
+                    c.skill < o.terms.brief.min_skill,
                     !c.free_now,
                     std::cmp::Reverse(c.score),
                     c.price_minor,
@@ -247,6 +255,7 @@ pub fn view(path: &Path, actor: Id, before: Option<i64>) -> Result<Value> {
         json!({"simulation":true,"world_id":world_id,"revision":revision,"now_minute":t,
         "state":state,"actor":actor,"cash_minor":w.residents[&actor].cash_minor,
         "currency":"UAH","skill":me.skill,"free_now":me.free_now,"reviews":me.reviews,
+        "free_for_submission":free(&w,actor,t,45),
         "score":me.score,"orders":cards,"packages":packages}),
     )
 }
@@ -299,16 +308,22 @@ pub fn command(path: &Path, actor: Id, c: Command) -> Result<Outcome> {
     let ev = Event::FreelanceV1 {
         record: Box::new(Record::make(c, &d)?),
     };
+    let bytes = serde_json::to_string(&ev)?;
     let n = tx.execute(
         "INSERT INTO events(t,kind,subject,payload) VALUES (?1,?2,?3,?4)",
-        params![
-            w.now.0,
-            ev.kind(),
-            ev.subject(),
-            serde_json::to_string(&ev)?
-        ],
+        params![w.now.0, ev.kind(), ev.subject(), &bytes],
     )?;
     ensure!(n == 1 && tx.last_insert_rowid() == seq, "conflict");
+    // RAISE(IGNORE), AFTER DELETE/UPDATE, and an extra row must not be
+    // mistaken for a durable acknowledgement, even on a modified lab DB.
+    let exact: bool = tx.query_row(
+        "SELECT EXISTS(SELECT 1 FROM events
+        WHERE seq=?1 AND t=?2 AND kind=?3 AND subject IS NULL AND payload=?4
+        AND seq=(SELECT seq FROM sqlite_sequence WHERE name='events'))",
+        params![seq, w.now.0, ev.kind(), bytes],
+        |r| r.get(0),
+    )?;
+    ensure!(exact, "write_mismatch");
     tx.commit()?;
     Ok(Outcome {
         accepted: true,

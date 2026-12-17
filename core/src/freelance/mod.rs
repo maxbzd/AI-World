@@ -222,6 +222,7 @@ struct Order {
     verdict: Option<Verdict>,
     revised: bool,
     advance_minor: i64,
+    advance_ref: Option<i64>,
     payment_ref: Option<i64>,
     stars: Option<u8>,
 }
@@ -350,7 +351,8 @@ fn can_start(w: &World, order: &Order, id: Id, price: i64, t: SimTime) -> Result
     ensure!(c.skill >= order.terms.brief.min_skill, "skill");
     ensure!(c.free_now, "busy");
     ensure!(t.plus_minutes(MIN_PER_DAY + 45) <= order.due, "too_late");
-    ensure!(w.residents[&order.buyer].cash_minor >= price, "funds");
+    // A bidder must not be able to probe the client’s private balance.
+    // Check the full price only when the buyer actually hires someone.
     Ok(())
 }
 
@@ -372,6 +374,7 @@ impl Order {
             verdict: None,
             revised: false,
             advance_minor: 0,
+            advance_ref: None,
             payment_ref: None,
             stars: None,
         }
@@ -487,6 +490,7 @@ fn decide(w: &World, t: SimTime, seq: i64, c: &Command) -> Result<Decision> {
             validate_terms(w, a, t, p.terms)?;
             let mut x = Order::new(seq, a, p.terms, t);
             can_start(w, &x, p.worker, p.terms.price_minor, t)?;
+            ensure!(w.residents[&a].cash_minor >= p.terms.price_minor, "funds");
             x.platform = "Fiverr";
             x.package = Some(package);
             x.worker = Some(p.worker);
@@ -540,6 +544,7 @@ fn decide(w: &World, t: SimTime, seq: i64, c: &Command) -> Result<Decision> {
                         .get(&worker)
                         .ok_or_else(|| anyhow::anyhow!("no_offer"))?;
                     can_start(w, &x, worker, offer, t)?;
+                    ensure!(w.residents[&a].cash_minor >= offer, "funds");
                     x.terms.price_minor = offer;
                     x.worker = Some(worker);
                     x.stage = Working;
@@ -552,9 +557,11 @@ fn decide(w: &World, t: SimTime, seq: i64, c: &Command) -> Result<Decision> {
                     x.stage = Preview;
                 }
                 Approve { advance, .. } if buyer && x.stage == Preview && active => {
+                    ensure!(t.plus_minutes(45) <= x.due, "too_late");
                     if advance {
                         transfer = Some(x.transfer(w, t, price / 4, false)?);
                         x.advance_minor = price / 4;
+                        x.advance_ref = Some(seq);
                     }
                     x.stage = Approved;
                 }
@@ -577,6 +584,14 @@ fn decide(w: &World, t: SimTime, seq: i64, c: &Command) -> Result<Decision> {
                         && !x.revised
                         && x.verdict != Some(Verdict::Matches) =>
                 {
+                    // Even a free worker needs the next daily session.
+                    ensure!(
+                        x.ready_at
+                            .plus_minutes(MIN_PER_DAY - 45 + 30)
+                            .max(t.plus_minutes(30))
+                            <= x.due,
+                        "too_late"
+                    );
                     x.revised = true;
                     x.stage = Correction;
                 }

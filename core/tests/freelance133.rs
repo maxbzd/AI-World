@@ -528,3 +528,45 @@ fn receipts_cannot_be_repriced_or_relabelled() {
     .unwrap();
     assert!(view(&d.path(), b, None).is_err());
 }
+
+#[test]
+fn an_offer_cannot_probe_cash_but_select_rechecks_it() {
+    let d = Db::new();
+    let [b, w, _, s] = d.actors();
+    let order = d.send(b, Open { terms: terms(s) }).revision;
+    d.sim()
+        .god(vec![b], vec![GodOp::SetCash { uah: 0. }], "контроль")
+        .unwrap();
+    d.send(
+        w,
+        Offer {
+            order,
+            price_minor: PRICE,
+        },
+    );
+    d.fails(b, Select { order, worker: w }, "funds");
+}
+
+#[test]
+fn an_after_trigger_cannot_silently_remove_the_new_receipt() {
+    let d = Db::new();
+    let [b, _, _, s] = d.actors();
+    d.db().execute_batch("CREATE TRIGGER tamper AFTER INSERT ON events BEGIN DELETE FROM events WHERE seq=NEW.seq; END;").unwrap();
+    d.fails(b, Open { terms: terms(s) }, "write_mismatch");
+}
+
+#[test]
+fn private_header_must_match_the_event_payload_in_all_replay_paths() {
+    let d = Db::new();
+    let [b, _, _, s] = d.actors();
+    let id = d.send(b, Open { terms: terms(s) }).revision;
+    for sql in [
+        "UPDATE events SET subject=12 WHERE seq=?",
+        "UPDATE events SET subject=NULL,kind='god' WHERE seq=?",
+    ] {
+        d.db().execute(sql, [id]).unwrap();
+        assert!(view(&d.path(), b, None).is_err());
+        assert!(Sim::open_saved(&d.path(), pack(), brain()).is_err());
+        assert!(Sim::open(&d.path(), pack(), brain()).is_err());
+    }
+}
