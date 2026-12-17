@@ -56,6 +56,8 @@ python3 "$L/serve.py" "$DB" --author 1 --actor 2
 # В отдельном окружении Python с Playwright 1.62 и Chromium:
 # CHROMIUM можно не задавать для встроенного Chromium Playwright.
 python3 "$L/browser.py" 12801 "$T/shots"
+python3 "$L/browser.py" 12831 "$T/independent"
+python3 "$L/busy.py" "$T/busy-390.jpg"
 # Контрольный бинарник из неизменённой базы:
 git worktree add --detach "$T/base" 5f3e190d7498f94ad6a0635a7e2181822f46b224
 (cd "$T/base" && CARGO_TARGET_DIR="$T/base-target" cargo build --locked -p aiworld-core --bin aiworld)

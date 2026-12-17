@@ -141,3 +141,7 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 c78b6a5f0f540e32f2a588c7c144313a7f2b4899958e8c7573cc9653cf3830a8  shots/jam-768.jpg
 a8ae119947c6af5c3fe9db12f5bc663127e3f13244937f3c745bc3e0d756382e  shots/repaired-1440.jpg
 292581cc60d98fc947e53d369524d376981b70ae4c71ba1c38254cdf310d38d7  shots/trial-390.jpg
+e04533720f9bcfae5f3cd1b9c159e17821fcfdaf24a04d5b9ccb0680fb36a8f3  shots/busy-390.jpg
+f0756ce0e1d6fdd7270679117d1d4eba88ab09ed6ad86d80f81e8248c3fcb413  independent/jam-768.jpg
+4f8d6f6dd6660362abd9b0b9f13aa944ed25e1ddd8cd29da922ede2be24a2414  independent/repaired-1440.jpg
+18d3a61b93338f50d1a17155722a09ae33ac0f5b341b286c24aeb8fc2b0fa79d  independent/trial-390.jpg
