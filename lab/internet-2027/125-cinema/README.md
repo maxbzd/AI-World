@@ -44,7 +44,9 @@ cinema="$tmp/cinema-target/debug/aiworld-cinema"
 CINEMA_125_CAPTURE="$tmp/catalog.json" python3 "$L/owner.py" "$old" "$new" "$cinema" \
     125001 125002 125011 125012 125013 125014 125015 125016 > "$tmp/owner.jsonl"
 python3 "$L/audit.py" < "$tmp/owner.jsonl"
-python3 "$L/controls.py" "$old" "$new" "$cinema" < "$tmp/owner.jsonl" > "$tmp/controls.jsonl"
+python3 -B "$L/controls.py" "$old" "$new" "$cinema" < "$tmp/owner.jsonl" > "$tmp/controls.jsonl"
+cp "$tmp/owner.jsonl" "$tmp/routes.jsonl"
+python3 -B "$L/report.py" "$tmp"
 ```
 
 Драйвер один для обеих сборок: два автора через судью `CreateWork`,
