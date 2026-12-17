@@ -4,6 +4,7 @@ import { R,residentName,resident,bus } from '../core/store.js';
 import { route,setParams } from '../core/router.js';
 import { SX,derive,loadHistory } from '../core/social.js';
 import { avatar } from '../core/dict.js';
+import { reader } from '../accessibility/conversation.js';
 import { textMatch } from '../core/translit.js';
 import { pageHead,emptyState,errorBox,skeletonRows,createPage } from '../ui/kit.js';
 import { icon } from '../ui/icons.js';
@@ -14,6 +15,7 @@ const first=id=>residentName(id).split(' ')[0];
 let previousKey=null;
 export default function mount(host) {
   const page=createPage(host,{fill:true});
+  const access=reader(page,host);
   let q='',shown=120,lastA=route.params.a,visible=150,current=previousKey;
   const $=s=>host.querySelector(s);
 
@@ -89,6 +91,7 @@ export default function mount(host) {
         </aside>
         <section class="chat-pane" aria-label="Разговор">${th?thread(th):empty}</section>
       </div></div>`;
+    access?.decorate(threads,th);
     $('.chat-list').scrollTop=listY;$('.chat-list').scrollLeft=listX;
     const body=$('.chat-body');
     if(body) body.scrollTop=older?top+body.scrollHeight-height:!same||follow?body.scrollHeight:top;
@@ -103,7 +106,7 @@ export default function mount(host) {
   page.on(host,'input',e=>{if(e.target.id==='ch-q'){q=e.target.value;shown=120;refresh();}});
   page.on(host,'click',e=>{
     const b=e.target.closest('button'); if(!b)return;
-    if(b.dataset.k){current=b.dataset.k;render();return;}
+    if(b.dataset.k){current=b.dataset.k;render();access?.selected();return;}
     if(b.id==='ch-more'){shown+=120;render();return;}
     if(b.id==='ch-older'){visible+=150;render({older:true});return;}
     if(b.hasAttribute('data-clear')){clearAuthor();return;}
