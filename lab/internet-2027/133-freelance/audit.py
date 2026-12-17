@@ -103,7 +103,7 @@ summary["reject_reasons"]=dict(collections.Counter(x[2] for r in runs for x in r
 summary["top_changed"]=sum(r["return_top"] is not None and r["return_top"]!=r["first_top"] for r in data)
 for mode in ["baseline","off","shadow","changed"]:
     aggregate = {k:sum(r[mode][k] for r in data) for k in
-                 ("events","meetings","sessions","session_min","actions","orders")}
+                 ("events","meetings","sessions","session_min","optional","optional_min","actions","orders")}
     for k in ["wall_us","rss_kib","owner_us","clock_us","peak_kib"]:
         if k in data[0][mode]:
             aggregate["median_"+k]=median(r[mode][k] for r in data)

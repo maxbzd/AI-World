@@ -67,7 +67,11 @@ def stats(data):
                for pair in container.get("effects", [])]
     sessions = [e["record"]["entry"] for e in effects if e["type"] == "life"
                 and e["record"]["change"] == "session"]
-    return dict(events=len(data), orders=sum(r[2] == "freelance_v1" for r in data),
+    # life::Change::Session also stores work experience, which does not
+    # consume the optional daily slot. Keep both figures.
+    optional = [e for e in sessions if e["activity"] not in ("work","experience")]
+    return dict(optional=len(optional), optional_min=sum(e["minutes"] for e in optional),
+                events=len(data), orders=sum(r[2] == "freelance_v1" for r in data),
                 actions=len(actions), meetings=sum(a["ok"] and a["primitive"]["kind"] == "meet"
                                                    for a in actions),
                 sessions=len(sessions), session_min=sum(e["minutes"] for e in sessions))
