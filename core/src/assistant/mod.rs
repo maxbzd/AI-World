@@ -261,7 +261,7 @@ fn answer(w: &World, actor: u32, q: &Question) -> Result<Advice> {
     };
     if let Some(o) = selected {
         text.push_str(&format!(
-            " Оценка study-v1 для этого занятия: изменение навыка {:+.2}, вероятность прироста {:.0}%. Это не результат.",
+            " Оценка study-v1 для этого занятия: изменение навыка {:+.2}, вероятность прироста свыше 0,01: {:.0}%. Это не результат.",
             o.predicted_gain, o.predicted_probability * 100.
         ));
     }

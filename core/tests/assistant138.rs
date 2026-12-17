@@ -344,6 +344,7 @@ fn replay_rejects_corrupt_effects_before_any_new_action() {
         1
     );
     assert!(Sim::open_saved(&f.db, pack(), brain()).is_err());
+    assert!(Sim::open(&f.db, pack(), brain()).is_err());
     assert!(f.apply(&c).is_err());
     let last: i64 = db
         .query_row("SELECT MAX(seq) FROM events", [], |r| r.get(0))
@@ -367,4 +368,173 @@ fn swapped_question_or_actor_requires_a_new_preview() {
     c.expected.actor = 9999;
     assert!(f.apply(&c).is_err());
     assert_eq!(n, f.n());
+}
+
+#[test]
+fn future_action_defers_personal_forecast() {
+    let f = Fixture::new(138013);
+    let sim = f.sim();
+    let now = sim.world.now;
+    sim.store
+        .append(
+            now.plus_minutes(30),
+            &aiworld_core::events::Event::ActionResolved {
+                id: f.id,
+                intent: "future".into(),
+                actions: Vec::new(),
+            },
+        )
+        .unwrap();
+    drop(sim);
+    assert!(assistant::preview(&f.db, &pack(), f.id, &f.q()).is_err());
+    f.sim()
+        .store
+        .meta_set("now", &now.plus_minutes(30).0.to_string())
+        .unwrap();
+    assert!(assistant::preview(&f.db, &pack(), f.id, &f.q()).is_ok());
+}
+
+#[test]
+fn day_clock_and_exact_reading_limit_are_real_boundaries() {
+    let f = Fixture::new(138014);
+    let q = Question {
+        minutes: 54,
+        ..f.q()
+    };
+    let p = assistant::preview(&f.db, &pack(), f.id, &q).unwrap();
+    assert!(p.advice.recommendation.is_none());
+    let q = Question {
+        minutes: 55,
+        ..f.q()
+    };
+    let p = assistant::preview(&f.db, &pack(), f.id, &q).unwrap();
+    assert_eq!(p.advice.recommendation.as_deref(), Some("video"));
+    let c = f.cmd(1, Intent::Read { question: q });
+    f.apply(&c).unwrap();
+    f.sim().store.meta_set("now", "1439").unwrap();
+    assert!(
+        f.apply(&f.cmd(2, Intent::Read { question: f.q() }))
+            .is_err()
+    );
+    f.sim().store.meta_set("now", "1440").unwrap();
+    assert!(f.apply(&f.cmd(2, Intent::Read { question: f.q() })).is_ok());
+}
+
+#[test]
+fn current_course_pass_waives_price_not_future_consent() {
+    let f = Fixture::new(138015);
+    let q = Question {
+        formats: vec!["course".into()],
+        budget_minor: 0,
+        ..f.q()
+    };
+    let original = assistant::preview(&f.db, &pack(), f.id, &q).unwrap();
+    assert!(original.advice.recommendation.is_none());
+    let sim = f.sim();
+    sim.store
+        .append(
+            sim.world.now,
+            &aiworld_core::events::Event::Effects {
+                id: f.id,
+                cause: "lab pass".into(),
+                effects: vec![(f.id, life::delta(life::Change::Access { course: true }))],
+            },
+        )
+        .unwrap();
+    drop(sim);
+    let current = assistant::preview(&f.db, &pack(), f.id, &q).unwrap();
+    assert_eq!(current.advice.recommendation.as_deref(), Some("course"));
+    assert_eq!(current.advice.offers[0].price_minor, 0);
+    assert!(
+        f.apply(&f.cmd(
+            1,
+            Intent::Queue {
+                question: q.clone()
+            }
+        ))
+        .is_err()
+    );
+    f.sim()
+        .store
+        .meta_set("now", &(30 * 1440).to_string())
+        .unwrap();
+    let expired = assistant::preview(&f.db, &pack(), f.id, &q).unwrap();
+    assert!(expired.advice.offers[0].price_minor > 0);
+    assert!(expired.advice.recommendation.is_none());
+}
+
+#[test]
+fn calendar_collision_blocks_reading_not_just_the_offer() {
+    let f = Fixture::new(138016);
+    let sim = f.sim();
+    let other = f.id % 16 + 1;
+    let booking = life::Booking {
+        host: f.id,
+        guest: other,
+        when: sim.world.now.plus_minutes(9),
+        place: "lab".into(),
+    };
+    let reserved = life::Change::Calendar {
+        booking: Some(booking),
+        other,
+        note: "test".into(),
+        attended: false,
+        failed: false,
+    };
+    sim.store
+        .append(
+            sim.world.now,
+            &aiworld_core::events::Event::Effects {
+                id: f.id,
+                cause: "lab meeting".into(),
+                effects: vec![(f.id, life::delta(reserved))],
+            },
+        )
+        .unwrap();
+    drop(sim);
+    let n = f.n();
+    assert!(
+        f.apply(&f.cmd(1, Intent::Read { question: f.q() }))
+            .is_err()
+    );
+    assert_eq!(f.n(), n);
+    let shorter = Question {
+        task: Task::Search,
+        ..f.q()
+    };
+    assert_eq!(
+        f.apply(&f.cmd(2, Intent::Read { question: shorter }))
+            .unwrap()
+            .cost_minutes,
+        5
+    );
+}
+
+#[test]
+fn tired_resident_can_refuse_even_an_affordable_suggestion() {
+    use aiworld_core::model::{Delta, Stat};
+    let f = Fixture::new(138017);
+    let sim = f.sim();
+    sim.store
+        .append(
+            sim.world.now,
+            &aiworld_core::events::Event::Effects {
+                id: f.id,
+                cause: "lab exhaustion".into(),
+                effects: vec![(
+                    f.id,
+                    Delta::Stat {
+                        stat: Stat::Energy,
+                        d: -100.,
+                    },
+                )],
+            },
+        )
+        .unwrap();
+    drop(sim);
+    let p = assistant::preview(&f.db, &pack(), f.id, &f.q()).unwrap();
+    assert!(p.advice.recommendation.is_some());
+    assert_eq!(p.advice.cannot_queue, Some("Житель предпочёл отдохнуть"));
+    assert!(f.apply(&f.queue()).is_err());
+    assert_eq!(f.n(), p.snapshot.revision as usize);
 }

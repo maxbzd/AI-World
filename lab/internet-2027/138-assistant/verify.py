@@ -67,9 +67,9 @@ def question(actor, **changes):
                 minutes=90, budget_minor=0) | changes
 
 
-def objective(actor, seed, db, n):
+def objective(actor, seed, db, first_id, n):
     rng = random.Random(seed)
-    indexes = list(range(n))
+    indexes = list(range(first_id, first_id + n))
     rng.shuffle(indexes)
     cases = []
     before = rows(db)
@@ -110,15 +110,18 @@ def objective(actor, seed, db, n):
             require(row["source"] == "r6/life/activities/" + row["format"], row)
         if answer and q.get("notes"):
             require(a["cannot_queue"] and any(x["conflicting_notes"] for x in a["offers"]), q)
-        cases.append(dict(id=i, question=q, right=answer, A=first, B=cheap,
+        cases.append(dict(seed=seed, id=i, question=q, right=answer, A=first, B=cheap,
                           C=a["recommendation"], **timing))
-    require(len({json.dumps(c["question"], sort_keys=True) for c in cases}) == n, "duplicates")
     require(before == rows(db), "preview mutated world")
+    return cases
+
+
+def summarize(cases, n):
+    require(len({json.dumps(c["question"], sort_keys=True) for c in cases}) == n, "duplicates")
     for group in [cases, [c for c in cases if c["right"]]]:
         score = {k: sum(row["right"] == row[k] for row in group) for k in "ABC"}
         print("tasks", len(group), score)
         require(score["C"] == len(group) and len(group) > 0, "accuracy")
-    return cases
 
 
 def trace(data, actor):
@@ -147,7 +150,7 @@ def trace(data, actor):
                         and d["record"]["entry"]["activity"] in TERMS):
                     stats["lessons"] += 1
             if seq == stats.get("player", -5) + 1:
-                require(who == actor and a["primitive"]["choice"]["activity"] == "video", a)
+                require(who == actor and a["primitive"]["kind"] == "leisure" and a["primitive"]["activity"] == "video", a)
                 entries = [d["record"]["entry"] for rid, d in a["effects"]
                            if rid == actor and d["type"] == "life" and d["record"]["change"] == "session"]
                 require(len(entries) == int(a["ok"]), "lesson without execution")
@@ -173,6 +176,8 @@ def arm(seed, owner, actor, label):
         cmd = dict(expected=card["snapshot"], actor=actor, request_id=1,
                    intent=dict(kind=requested, question=q))
         require(card["advice"]["cannot_queue"] is None, card)
+        estimates = next(x for x in card["advice"]["offers"] if x["format"] == "video")
+        timing["estimate"] = {k: estimates[k] for k in ("predicted_gain", "predicted_probability")}
         first, timing["consult"] = ask(path, actor, cmd, "god")
         require(first["accepted"] and not first["replayed"] and first["cost_minor"] == 0, first)
         require(len(rows(path)) == len(before) + 1, "effect count")
@@ -227,16 +232,14 @@ def main():
     args.out.mkdir(parents=True, exist_ok=False)
     start, count, n = {"pilot": (138001, 4, 40), "holdout": (138101, 8, 40),
                        "fresh": (138201, 4, 40)}[args.batch]
-    stats = []
+    stats, tasks = [], []
     for seed in range(start, start+count):
         owner = args.out / f"{seed}-old.db"
         call([args.stock, "new", "--db", owner, "--seed", str(seed), "--residents", "16"])
         founders = [json.loads(row[4]) for row in rows(owner) if row[2] == "born"]
         actor = next(b["id"] for b in founders if b["body"]["energy"] >= 20 and not b["real"]
                      and b["born"] < -18*366*1440 and b["cash_minor"] > 50000)
-        if seed == start:
-            tasks = objective(actor, seed, owner, n)
-            (args.out/"tasks.jsonl").write_text("".join(json.dumps(r)+"\n" for r in tasks))
+        tasks.extend(objective(actor, seed, owner, (seed-start)*(n//count), n//count))
         runs = {}
         labels = ("stock", "off", "queue", "repeat", "decline")
         for label in (labels if seed % 2 else labels[::-1]):
@@ -247,6 +250,8 @@ def main():
         if seed == start:
             failures(owner, actor)
         print("verified", seed)
+    (args.out/"tasks.jsonl").write_text("".join(json.dumps(r)+"\n" for r in tasks))
+    summarize(tasks,n)
     (args.out/"weeks.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False)+"\n" for r in stats))
     for label in labels:
         group = [r for r in stats if r["variant"] == label]
