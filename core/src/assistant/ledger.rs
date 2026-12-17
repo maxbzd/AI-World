@@ -279,6 +279,8 @@ fn load(
     check.finish(&mut world)?;
     world.price_level = pack.inflation_at(world.now);
     let stamp = Snapshot {
+        actor,
+        quote: String::new(),
         world_id: format!("local-{:016x}", mix(identity, header)),
         revision,
         at_minute: world.now.0,
@@ -317,6 +319,10 @@ fn transaction<T>(
     result
 }
 
+fn quote(q: &Question) -> Result<String> {
+    Ok(format!("{:016x}", fingerprint((lab::VERSION, q))?))
+}
+
 pub(super) fn preview(db: &Path, pack: &Pack, actor: u32, q: &Question) -> Result<Preview> {
     transaction(db, pack, actor, None, |_, s| {
         ensure!(
@@ -325,15 +331,28 @@ pub(super) fn preview(db: &Path, pack: &Pack, actor: u32, q: &Question) -> Resul
         );
         Ok(Preview {
             advice: answer(&s.world, actor, q)?,
-            snapshot: s.stamp,
+            snapshot: Snapshot {
+                quote: quote(q)?,
+                ..s.stamp
+            },
         })
     })
 }
 
 pub(super) fn intervene(db: &Path, pack: &Pack, c: &Command) -> Result<Receipt> {
     let actor = c.actor;
-    transaction(db, pack, actor, Some(c.request_id), |store, s| {
-        ensure!(s.stamp.world_id == c.expected.world_id, STALE);
+    transaction(db, pack, actor, Some(c.request_id), |store, mut s| {
+        ensure!(
+            s.stamp.world_id == c.expected.world_id && actor == c.expected.actor,
+            STALE
+        );
+        s.stamp.quote = match &c.intent {
+            Intent::Read { question }
+            | Intent::Decline { question }
+            | Intent::Queue { question } => quote(question)?,
+            Intent::Cancel { .. } => c.expected.quote.clone(),
+        };
+        ensure!(s.stamp.quote == c.expected.quote, STALE);
         // Omit the file binding from the stored checksum so exact independent
         // replays of a synthetic world have identical journal rows.
         let input = fingerprint((

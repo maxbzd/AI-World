@@ -171,14 +171,14 @@ fn answer(w: &World, actor: u32, q: &Question) -> Result<Advice> {
             .find(|row| row.0 == k)
             .ok_or_else(|| anyhow::anyhow!("Нет тарифа R6"))?;
         let price = life::priced(w, r, t, k, fee);
-        let reason = if minutes + reading > i64::from(q.minutes) {
-            "Лимит минут с чтением"
+        let rejection = if minutes + reading > i64::from(q.minutes) {
+            Some("Лимит минут с чтением")
         } else if price > i64::from(q.budget_minor) {
-            "Выше бюджета"
+            Some("Выше бюджета")
         } else if price > 0 && price > r.cash_minor {
-            "Недостаточно средств"
+            Some("Недостаточно средств")
         } else {
-            "Укладывается в лимиты"
+            None
         };
         let conflicting_notes = q
             .notes
@@ -196,8 +196,8 @@ fn answer(w: &World, actor: u32, q: &Question) -> Result<Advice> {
             minutes,
             price_minor: price,
             free: fee == 0,
-            eligible: reason == "Укладывается в лимиты",
-            reason,
+            eligible: rejection.is_none(),
+            reason: rejection.unwrap_or("Укладывается в лимиты"),
             conflicting_notes,
             predicted_gain: predictions[index].gain,
             predicted_probability: predictions[index].probability,
@@ -259,6 +259,12 @@ fn answer(w: &World, actor: u32, q: &Question) -> Result<Advice> {
     } else {
         "Нет подтверждённого варианта в заданных пределах. См. причины по каждому формату.".into()
     };
+    if let Some(o) = selected {
+        text.push_str(&format!(
+            " Оценка study-v1 для этого занятия: изменение навыка {:+.2}, вероятность прироста {:.0}%. Это не результат.",
+            o.predicted_gain, o.predicted_probability * 100.
+        ));
+    }
     if offers.iter().any(|x| !x.conflicting_notes.is_empty()) {
         text.push_str(
             " Заметки расходятся с R6: использован действующий тариф, а не число повторов.",
@@ -296,6 +302,8 @@ fn choice(format: &str, subject: &str) -> Choice {
 #[serde(deny_unknown_fields)]
 pub struct Snapshot {
     pub world_id: String,
+    pub actor: u32,
+    pub quote: String,
     pub revision: i64,
     pub at_minute: i64,
     pub fingerprint: String,
