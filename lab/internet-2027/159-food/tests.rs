@@ -300,6 +300,9 @@ fn lunch_peak_shared_kitchen_stock_wait_and_cold() -> Result<()> {
     deny(&mut s, 6, stale)?;
     let second = pay(&s, b);
     let late = apply(&mut s, 6, second)?;
+    assert_eq!(menu(&s, 3)["orders"][0]["state"], "kitchen");
+    assert_eq!(menu(&s, 6)["orders"][0]["state"], "queued");
+    assert_eq!(late.kitchen_start_minute, hot.ready_minute);
     assert_eq!(
         (hot.ready_minute, late.ready_minute),
         (Some(742), Some(762))

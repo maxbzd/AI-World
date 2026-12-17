@@ -149,12 +149,16 @@ impl Sim {
                 continue;
             }
             let (b, p) = venue(w, l.business, l.product, t)?;
-            let fee = if a.district == l.district { 1500 } else { 5000 };
+            let leg = if a.district == l.district { 15 } else { 50 };
+            let fee = 100 * leg;
+            let ready = book.ready(l, t);
             offers.push(
                 json!({"lot":seq,"business":b.id,"restaurant":b.name,"district":l.district,
                 "product":p.id,"dish":p.name,"stock":book.remaining(seq,t),
                 "pickup_minor":l.price_minor,"delivery_minor":l.price_minor+fee,
-                "ready_if_paid_now":book.ready(l,t),"closes":l.closes}),
+                "courier_fee_minor":fee,"start_if_paid_now":book.start(l,t),
+                "ready_if_paid_now":ready,"delivery_eta":ready+leg,"pickup_return":ready+2*leg+5,
+                "closes":l.closes,"kitchen_can_finish":ready<l.closes}),
             );
         }
         let invitations: Vec<_> = book
@@ -188,8 +192,10 @@ impl Sim {
                     "arrived"
                 } else if t.0 >= p.ready_minute.unwrap() {
                     "travelling"
-                } else {
+                } else if t.0 >= p.kitchen_start_minute.unwrap() {
                     "kitchen"
+                } else {
+                    "queued"
                 }
             } else if !o.held(t.0) {
                 "expired"
@@ -207,6 +213,8 @@ impl Sim {
         }
         Ok(
             json!({"simulation":"AI World · вмешательство владельца","world_id":world_id,
+            "services":[{"name":"Glovo","platform":Platform::Glovo,"wait_limit":Platform::Glovo.wait_limit()},
+                        {"name":"Wolt","platform":Platform::Wolt,"wait_limit":Platform::Wolt.wait_limit()}],
             "actor":actor,"seed":w.seed,"revision":book.revision,"now_minute":t.0,"currency":"UAH",
             "cash_minor":a.cash_minor,"hunger":book.hunger(actor,t),"energy":a.body.energy,"mood":a.body.mood,
             "busy_until":book.resume(actor,t).0,"stockable":stock,"menu":offers,"orders":orders,"invitations":invitations}),

@@ -27,6 +27,16 @@ pub enum Platform {
     Wolt,
 }
 
+impl Platform {
+    // Explicit lab policies, not descriptions of live platforms.
+    fn wait_limit(self) -> i64 {
+        match self {
+            Self::Glovo => 60,
+            Self::Wolt => 30,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Method {
@@ -92,6 +102,7 @@ pub struct Receipt {
     pub lot: i64,
     pub order_id: Option<i64>,
     pub payment_ref: Option<i64>,
+    pub kitchen_start_minute: Option<i64>,
     pub ready_minute: Option<i64>,
     pub arrival_minute: Option<i64>,
     pub charged_minor: i64,
@@ -378,18 +389,21 @@ impl Book {
             .filter(|at| **at <= t.0)
             .map_or(100, |at| t.0.saturating_sub(*at).clamp(0, 300) / 3)
     }
+    fn start(&self, lot: &Lot, t: SimTime) -> i64 {
+        self.kitchen
+            .get(&lot.business)
+            .copied()
+            .unwrap_or(t.0)
+            .max(t.0)
+    }
     fn ready(&self, lot: &Lot, t: SimTime) -> i64 {
-        let prep = if (720..840).contains(&t.minute_of_day()) {
+        let start = self.start(lot, t);
+        let prep = if (720..840).contains(&SimTime(start).minute_of_day()) {
             20
         } else {
             12
         };
-        self.kitchen
-            .get(&lot.business)
-            .copied()
-            .unwrap_or_default()
-            .max(t.0)
-            + prep
+        start + prep
     }
     pub(crate) fn occupied(&mut self, id: u32, end: i64) {
         let until = self.native_until.entry(id).or_default();
@@ -452,6 +466,7 @@ fn plan(w: &World, t: SimTime, q: &Request) -> Result<Receipt> {
         lot: seq,
         order_id: None,
         payment_ref: None,
+        kitchen_start_minute: None,
         ready_minute: None,
         arrival_minute: None,
         charged_minor: 0,
@@ -591,11 +606,10 @@ fn plan(w: &World, t: SimTime, q: &Request) -> Result<Receipt> {
                         ready == ready_minute && ready < l.closes,
                         "Перепроверьте время кухни"
                     );
-                    let limit = match o.platform {
-                        Platform::Glovo => 60,
-                        Platform::Wolt => 30,
-                    };
-                    ensure!(ready - t.0 <= limit, "Очередь слишком длинная");
+                    ensure!(
+                        ready - t.0 <= o.platform.wait_limit(),
+                        "Очередь слишком длинная"
+                    );
                     let fee = o.fee(l);
                     ensure!(total_minor == l.price_minor + fee, "Перепроверьте цену");
                     ensure!(actor.cash_minor >= total_minor, "Недостаточно денег");
@@ -625,6 +639,7 @@ fn plan(w: &World, t: SimTime, q: &Request) -> Result<Receipt> {
                     };
                     free(w, id, t, arrival + 15 - t.0)?;
                     e.payment_ref = Some(seq);
+                    e.kitchen_start_minute = Some(book.start(l, t));
                     e.ready_minute = Some(ready);
                     e.arrival_minute = Some(arrival);
                     e.cost_minutes = arrival - t.0;
