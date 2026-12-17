@@ -160,20 +160,23 @@ def case(path, binary, *, restricted=False):
     start = player.now
     result = {"world_id": player.stamp["world_id"], "seed": player.stamp["seed"],
               "releases": [], "trace": player.trace, "checkpoints": player.times}
+    def finish(reason=None):
+        if reason:
+            result["stop"] = reason
+        player.advance(start + 7 * DAY)
+        return result, player.samples
     slot = start + 20 * 60
     player.advance(slot - 1)
     ready = [i for i, p in player.people.items() if p["can_record"]]
     employed = [i for i in ready if player.people[i]["employed"]]
     if len(ready) < 2 or not employed:
-        result["stop"] = "no first pair"
-        return result, player.samples
+        return finish("no first pair")
     a = employed[0]
     b = next(i for i in ready if i != a)
     other = [i for i in player.people if i not in (a, b)]
     patrons = [i for i in other if player.people[i]["cash_minor"] >= FEE]
     if len(other) < 2 or not patrons:
-        result["stop"] = "no patron or replacement"
-        return result, player.samples
+        return finish("no patron or replacement")
     buyer = patrons[-1]
     c = next(i for i in other if i != buyer)
     player.studio = player.act(a, "found", title="После смены")["seq"]
@@ -183,12 +186,12 @@ def case(path, binary, *, restricted=False):
     missed = player.plan(a, b, slot)
     player.advance(slot)
     if not all(player.people.get(i, {}).get("can_record") for i in (a, b)):
-        result["stop"] = "busy at first take"
-        return result, player.samples
+        return finish("busy at first take")
     player.act(a, "record", project=missed, deny="MissingConsent")
     recording = player.act(a, "record", project=first)
     assert recording["cost_minutes"] == 90 and not player.state["catalog"]
     player.advance(slot + 45)
+    assert player.state["phases"][str(missed)] == "missed"
     player.act(a, "record", project=missed, deny="NotSession")
     player.act(b, "cancel", project=missed)
     player.act(b, "leave", studio=player.studio)
@@ -201,8 +204,7 @@ def case(path, binary, *, restricted=False):
     paid = player.act(buyer, "release", project=first, deny="GrantExpired" if restricted else None)
     if restricted:
         assert wallets() == before and not player.state["catalog"]
-        result["stop"] = "GrantExpired"
-        return result, player.samples
+        return finish("GrantExpired")
     after = wallets()
     player.act(buyer, "release", project=first, deny="Closed")
     assert after == wallets()
@@ -246,6 +248,38 @@ def case(path, binary, *, restricted=False):
     return result, player.samples
 
 
+def corruption_checks(root, binary, paid):
+    # Never touch the source. These are copies of the actual paid path;
+    # no edited database is reused as a candidate for any other test.
+    changes = {
+        "duplicate_amount": ("update events set payload=json_set(payload,'$.record.effect.transfers[1].amount_minor',99999) where seq=?", (paid,)),
+        "duplicate_receiver": ("update events set payload=json_set(payload,'$.record.effect.transfers[1].member',json_extract(payload,'$.record.effect.transfers[2].member')) where seq=?", (paid,)),
+        "wrong_revision": ("update events set payload=json_set(payload,'$.record.request.stamp.expected_revision',1) where seq=?", (paid,)),
+        "wrong_version": ("update events set payload=json_set(payload,'$.record.payload_version',2) where seq=?", (paid,)),
+        "wrong_prefix": ("update events set payload=json_set(payload,'$.record.request.stamp.journal','ffffffffffffffff') where seq=?", (paid,)),
+        "wrong_kind": ("update events set kind='born' where seq=?", (paid,)),
+        "wrong_actor_index": ("update events set subject=1 where seq=?", (paid,)),
+        "gap": ("delete from events where seq=?", (paid,)),
+        "truncated": ("delete from events where seq=(select max(seq) from events)", ()),
+        "pending": ("insert or replace into meta(key,value) values ('studio','pending')", ()),
+    }
+    for label, (sql, args) in changes.items():
+        path = root / ("broken-" + label + ".db")
+        copy(root / "on.db", path)
+        db = sqlite3.connect(path)
+        try:
+            assert db.execute(sql, args).rowcount == 1
+            db.commit()
+        finally:
+            db.close()
+        before = rows(path)
+        response = subprocess.run([binary, "--db", path, "catalog"], capture_output=True,
+                                  env={**os.environ, "AIWORLD_ARTISTS": "1"})
+        assert response.returncode == 2 and not response.stdout, label
+        assert json.loads(response.stderr)["accepted"] is False and rows(path) == before, label
+    return list(changes)
+
+
 def test(args, seed, root):
     stock, current, binary = args.stock, args.bin_dir / "aiworld", args.bin_dir / "aiworld-artists"
     old = root / "old.db"
@@ -287,8 +321,18 @@ def test(args, seed, root):
     for at in result["route"]["checkpoints"]:
         passive.advance(at)
     result["passive"] = {**stats(target, len(initial)), **measurements(passive.samples), "sha": digest(target)}
-    if "minutes" in result["route"]:
-        assert rows(target) == control
+    assert rows(target) == control
+    # Day 14 midnight is the paired whole-week endpoint. Continue through
+    # 20:45 in all matched arms: exactly seven days after paid release.
+    for label in ("passive", "on", "repeat", "restricted"):
+        path = root / (label + ".db")
+        check = Player(path, binary)
+        check.advance(check.now + 20 * 60 + 45)
+        assert len(check.state["catalog"]) == len(result[label].get("releases", []))
+        result[label]["after_7d"] = digest(path)
+    assert result["on"]["after_7d"] == result["repeat"]["after_7d"]
+    if result["on"]["releases"]:
+        result["rejected"] = corruption_checks(root, binary, result["on"]["releases"][0])
     assert rows(old) == initial
     return result
 

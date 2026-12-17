@@ -69,8 +69,38 @@ impl Snapshot {
                 })
             })
             .collect::<Vec<_>>();
+        // A missed appointment has no second timer or synthetic cancellation.
+        // Compute its phase from the original slot and the R6 clock. Readiness
+        // for review is not permission to publish: preview re-checks grants.
+        let phases: BTreeMap<i64, &str> = w
+            .artists
+            .projects
+            .iter()
+            .map(|(&id, p)| {
+                let stage = if p.release.is_some() {
+                    "released"
+                } else if p.cancelled.is_some() {
+                    "cancelled"
+                } else if p.recording.is_some() {
+                    if w.now > p.deal.deadline {
+                        "expired"
+                    } else if w.now < p.deal.slot.plus_minutes(SESSION) {
+                        "recording"
+                    } else {
+                        "awaiting_release_check"
+                    }
+                } else if w.now > p.deal.slot {
+                    "missed"
+                } else if p.signed.len() != p.deal.cast.len() {
+                    "awaiting_signatures"
+                } else {
+                    "scheduled"
+                };
+                (id, stage)
+            })
+            .collect();
         json!({
-            "mode":"local_owner", "stamp":self.stamp, "studios":w.artists.studios,
+            "mode":"local_owner", "currency":"UAH", "phases":phases, "stamp":self.stamp, "studios":w.artists.studios,
             "projects":w.artists.projects, "people":people, "catalog":self.catalog()
         })
     }

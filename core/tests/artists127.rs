@@ -309,6 +309,10 @@ fn no_work_without_signatures_and_no_duplicate_parts() {
     f.at(f.slot);
     f.refuse(f.a, json!({"kind":"record","project":p}), "MissingConsent");
     f.at(f.slot + 1);
+    assert_eq!(
+        f.desk().read().unwrap().owner_view()["phases"][p.to_string()],
+        "missed"
+    );
     f.refuse(f.b, f.second(p, true), "NotSignable");
     f.refuse(f.a, json!({"kind":"record","project":p}), "NotSession");
     f.ok(f.b, json!({"kind":"cancel","project":p}));
