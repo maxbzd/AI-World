@@ -1,0 +1,46 @@
+# 223 · Paired forks of the actual world core
+**Open laboratory only.** Rust driver links the unchanged pinned aiworld-core; not an alternative simulator, trained model, GPU job or deployed game change. Separate check uses the real loopback game router/viewer. Each result declares its scope. No fees, credentials, real player data, comparison outputs from another agent, final evaluation keys or trained weights.
+
+## Reproduce from a clean checkout of this PR
+Have the engine commit and the independent №211 commit in the local git object store. Git may require fetching the two pull request refs beforehand. Requires Rust (edition 2024), C compiler, locally cached locked crates, SQLite via Python 3.10+, git and tar. Build does not use the network or edit the checkout. Use fresh output paths; keep raw temporary saves private and use only synthetic worlds.
+```sh
+REPO=$(git rev-parse --show-toplevel)
+cd "$REPO/lab/mind-benchmark/223"
+# Supply your own fresh output directory path (must not exist).
+OUT=$(mktemp -d)/build
+WITH_UI=1 sh build.sh "$REPO" "$OUT"
+BIN="$OUT/target/debug/examples/bench223"
+PACK="$OUT/src/data/world/kyiv-2019"
+# Red first: corrupt a copy of a published evidence field (does not edit evidence). Expected 2.
+python3 -B audit.py evidence --corrupt
+# Expected 0:
+python3 -B tests.py -v
+python3 -B audit.py evidence
+python3 -B run.py "$BIN" "$PACK" "$OUT/smoke" --smoke
+python3 -B audit.py "$OUT/smoke" --smoke
+python3 -B run.py "$BIN" "$PACK" "$OUT/series"
+python3 -B audit.py "$OUT/series"
+python3 -B "$OUT/contract/lab/mind-benchmark/211/validate" rows worlds "$OUT/series/worlds.jsonl"
+python3 -B "$OUT/contract/lab/mind-benchmark/211/validate" rows coverage coverage.jsonl
+# Optional, local Playwright + matching Chromium required:
+CHROMIUM=/path/to/chromium python3 -B ui.py "$BIN" "$OUT/target/debug/aiworld-server" "$PACK" "$OUT/src/viewer" "$OUT/browser.json"
+```
+The red command fails intentionally. Rollback: terminate the lab process and remove only its fresh output and build directories. No migration is required. For a supplied quiescent **synthetic** initial saved file with independent SHA, use `run.py ... --source FILE --source-sha HEX --seed N --population N --days D` (3–30 days, at most 100 residents). Matching seed and population checked from reopened state. Supply a cold baseline with real unanswered requests for the negative-replay control. No arbitrary engine clock overrides. The standard audit explicitly expects the fixed official series, not an arbitrary custom save.
+
+## Design and provenance
+1. `PLAN.md` specifies seeds, resource guards and expected equivalences. Eight unselected starts × **100** original residents × **30** days plus the separate smoke and 7-day controlled employer case. No fallback to a smaller home-grown simulator. In game time one day is 1440 minutes. The driver uses Sim::create, Sim::open_saved, Sim::run_until and real game GodOp/Primitive. Each world has one environment seed; the rules have no stochastic sampler; there is no purported separate random seed for a model. Source SHA-256 measured before every copy and after the experiment. Reject a live/writable-sidecar source rather than guessing a consistent snapshot.
+2. Baseline writes answers with exact game Brain record semantics. The cache adapter changes the native mock's cacheability and identity, not its decision methods. For replay, import only key/kind/model/request/response from the corresponding recorded synthetic world into its sibling, never its future events or world state. Disable prefetch; CacheMode::Replay rejects missing keys and wrong request bytes. Fresh rule calls **must be zero** on replay. This is a replay harness, not a test of what someone could predict from a cache with privileged future information. No raw requests/answers are published.
+3. Compare every event (seq, t, kind, subject, original payload) in sequence order and the core state digest plus logical clock. Do **not** sort by timestamps: resolved actions can have later timestamps than the next group of events. Digest is derived by the game's algorithm and is not a substitute for the log. Each row in worlds.jsonl joins its evidence by world_id. Parent and child share the exact branching-state digest; for the closure experiment the parent is the day-30 baseline. journal.jsonl has the first disagreement per changed branch. Only hashes and row references are disclosed, not whole dialogue or process secrets.
+4. Equal siblings: (a) full recorded replay, (b) replay with daily real core dossier reads, (c) replay split and restarted at a committed halfway point. In the first world a helper exits abruptly with status 73 inside an uncommitted synthetic SQLite transaction after a real core checkpoint; verify rollback, strict reopen and complete remainder. This is not a host power cut or SIGKILL mid-game-action. Negative controls: missing cached answer, wrong recorded request, broken clock, deleted event/sequence gap. Journal+state can agree for passive reads; adding a favourite is a real God event, not a read. A separately armed interactive trial supplements but never replaces that distinction.
+5. Housing control reverses ownership for id 1 in each fork, without equating that operation to booking or giving everyone a home. One employer closure at day 30 uses the real owner's CloseBusiness action: choose highest employee count, tie by lowest business id; compare with unmodified day-30 sibling another seven days. No selection based on career outcomes. In Atlas 24.2 causal attribution of all subsequent employment changes is out of scope; the detailed metric of time to income is unverified. See all **12** rows in coverage.jsonl, including specific nonimplemented/unrun features rather than scores for proxies.
+
+## Measured at this revision
+Linux CPU. 24/24 matched replay branches, 8/8 source files unchanged, 270 real core dossier reads including the favourite branch. 20,346 baseline events, 11,085 fresh recorded rule calls; 8/8 changed housing branches had a God event as the first divergence. Favourite-on yields a raw disagreement even on identical passive reads: the stored subscription command. Removing just that specific marker and renumbering sequence for diagnostic purposes led to no *other event content* difference in this seed. The raw difference remains in evidence; this is not equality of identical world objects when the observation flag differs. At day 30 the first world closed a staffed business and all 4 employees separated, 1/4 employed a week later. This is a controlled outcome, not a general theory of crises. `evidence/summary.json`, `journal.jsonl`, `controls.jsonl`, `resources.json` contain per-world values, hashes and costs; run time and RSS vary by host. The measured full run took 29.552 s, max child RSS 22,168 KiB (excludes build/browser). Resource guard checks free disk and elapsed time before each new world, plus per-driver timeout; not a whole-machine quota.
+
+**Evidence boundaries.** No real-model distribution comparison, paid requests, parallel inference, human scoring, complete 3D/rendering test, scientific superiority claim, Windows, install/upgrade, CI or full application release acceptance. Corpus measures game-core/fixture behaviour only. Total journal after intervention is not evidence of a particular benefit. Rights, demographics and prices inherit the pinned game's data and limitations. Independent translation/blind evaluation not performed here. External maintainers should independently rerun from a verified Git SHA rather than trusting mutable JSON or hashes listed by the author. No default setting changed.
+
+**Independent browser path.** On a separate 20-person synthetic seed, Linux Chromium 158.0.8127.0 rendered the real dossier; the actual follow button sent one accepted game command. Four observed daily visits per visible arm versus no viewer, same four days by API for every arm. Pure open vs unseen: ordered histories identical. Follow vs unseen: first difference at seq 22 (God/Observe); no further event-content difference after removing exactly that command. This browser uses stock deterministic MockMind, not the recorded-cache wrapper. engine SHA and seed, clocks, counts and first difference are pinned in evidence/browser.json. This is not a test of live model distributions or the Windows installer.
+
+**Self-audit fixes.** A label could have claimed the wrong seed/population for a supplied file: now check reopened state; wrong seed is a direct negative regression. An immutable SQLite read can ignore committed pages still in WAL after a server dies: reject a nonempty sidecar and explicitly checkpoint each disposable browser database after its server exits. Assert the clock really advanced four days, so a stale genesis snapshot cannot pass. First UI attempt could not start the host's packaged Chromium wrapper; selected an actual installed Chromium binary and reran. A sandbox without a writable temporary directory cannot run the file-isolation tests; use a writable TMPDIR. Do not delete SQLite sidecars to force a pass.
+
+The follow diagnostic skips at most one exact initial id-1 follow operation from the treatment arm. A duplicate, different target, mixed command, or numeric boolean remains a difference; baseline events are never filtered.
