@@ -29,7 +29,8 @@ def trial(root,seed,sim,desk,base=None):
     def create(binary,db):run(binary,'new','--db',db,'--pack',pack,'--seed',seed,'--residents',8)
     def advance(d,date,binary=sim):run(binary,'run','--db',d,'--pack',pack,'--until',date,'--mind','mock')
     create(sim,db);off=folder/'off.db';backup(db,off);control=folder/'control.db';create(base or sim,control)
-    advance(off,'2019-12-31');advance(control,'2019-12-31',base or sim);assert blob(off)==blob(control)
+    advance(off,'2020-01-06');advance(control,'2020-01-06',base or sim);assert blob(off)==blob(control)
+    assert any(row[2]=='action_resolved' for row in blob(off)), 'empty activity control'
     env={**os.environ,'AIWORLD_SUBSCRIPTIONS':'1'}
     def view(actor,d=db):return json.loads(run(desk,'--db',d,'--pack',pack,'--actor',actor))
     def send(req,ok=True,d=db,actor=None,enabled=True):
@@ -102,6 +103,25 @@ def trial(root,seed,sim,desk,base=None):
         assert 'already started' in send(r(buyer,dict(kind='start',offer=oi,tier='family')),False)
     v=view(buyer);assert {x['service'] for x in v['calendar']}=={'media','saas','club'}
     assert not view(other)['calendar']
+    # Review 2: isolate stale seat and lapse on disposable fork. A missed full day
+    # never retroactively bills the gap or revives an old invitation after payment.
+    fork=folder/'late.db';backup(db,fork)
+    native_fam=next(o['offer'] for o in v['offers'] if o['service']=='club')
+    family_action=dict(kind='start',offer=native_fam,tier='family')
+    shared_id=send(r(spouse,family_action,d=fork),d=fork)['event_ref']
+    share_due=next(x for x in view(spouse,fork)['calendar'] if x['subscription']==shared_id)['through_exclusive']
+    def fc(w,act,quote=0):return send(r(w,act,quote,d=fork),d=fork)
+    # Reset only this fully synthetic fork relationship and funds for the independent calendar.
+    setup(fork,{'type':'effects','id':buyer,'cause':'synthetic family checkpoint','effects':[[buyer,{'type':'couple','with':spouse,'status':'married'}]]})
+    fc(spouse,dict(kind='invite',person=buyer,subscription=shared_id));fc(buyer,dict(kind='accept',subscription=shared_id))
+    assert any(x['subscription']==shared_id and x['access_now'] for x in view(buyer,fork)['shared'])
+    fc(spouse,dict(kind='next',subscription=shared_id,due=share_due,tier='family'),200)
+    advance(fork,'2020-03-06')
+    assert not any(x['subscription']==shared_id for x in view(buyer,fork)['shared'])
+    setup(fork,{'type':'god','targets':[spouse],'ops':[{'op':'set_cash','uah':10.0}],'note':'controlled after lapse'})
+    result=fc(spouse,dict(kind='renew',subscription=shared_id,due=share_due),200)
+    assert result['through']==minute('2020-04-06') and not any(x['subscription']==shared_id for x in view(buyer,fork)['shared'])
+    assert view(spouse,fork)['wallet_minor']==800
     rows=blob(db);assert [x['through_exclusive'] for x in v['calendar']]==sorted(x['through_exclusive'] for x in v['calendar'])
     begin=time.perf_counter();view(buyer);ms=1000*(time.perf_counter()-begin);assert blob(db)==rows
     bad=folder/'corrupt.db';backup(db,bad)
@@ -109,6 +129,11 @@ def trial(root,seed,sim,desk,base=None):
         seq=paid2['event_ref'];p=json.loads(c.execute('select payload from events where seq=?',(seq,)).fetchone()[0])
         p['record']['amount_minor']+=1;c.execute('update events set payload=? where seq=?',(json.dumps(p),seq))
     assert 'receipt differs' in run(desk,'--db',bad,'--pack',pack,'--actor',buyer,ok=False)
+    # A valid-looking replacement of the final event is also rejected by the save watermark.
+    altered=folder/'stripped.db';backup(db,altered)
+    with sqlite3.connect(altered) as c:
+        c.execute("update events set kind='god',subject=NULL,payload=? where seq=(select max(seq) from events)",(json.dumps({"type":"god","targets":[],"ops":[],"note":"benign-looking"}),))
+    assert 'seal differs' in run(desk,'--db',altered,'--pack',pack,'--actor',buyer,ok=False)
     pr=[(n,t,json.loads(p)['record']) for n,t,kind,_,p in rows if kind=='subscription_v1']
     signed=[(n,t,z['request']['action'],z['amount_minor'],z['recipient'],z['through']) for n,t,z in pr]
     return dict(seed=seed,residents=8,off_events=len(blob(off)),off_compared_to_exact_base=bool(base),records=len(rows),

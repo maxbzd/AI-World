@@ -49,3 +49,14 @@ fn malformed_or_ambiguous_wire_inputs_fail() {
     assert!(!check_key(&"a".repeat(81)));
     assert!(check_key("case-02.A_4"));
 }
+
+#[test]
+fn final_supported_year_is_not_rejected_in_january() {
+    assert_eq!(
+        next_month(SimTime::from_ymd(9999, 1, 31), 31)
+            .unwrap()
+            .ymd(),
+        (9999, 2, 28)
+    );
+    assert!(next_month(SimTime::from_ymd(9999, 12, 1), 1).is_err());
+}

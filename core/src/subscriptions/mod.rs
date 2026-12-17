@@ -114,6 +114,8 @@ struct Sub {
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Book {
     seal: u64,
+    // Only these subscriptions carry grants that can change on family events.
+    with_seats: BTreeSet<Seq>,
     last_minute: i64,
     offers: BTreeMap<Seq, Offer>,
     subs: BTreeMap<Seq, Sub>,
@@ -164,7 +166,10 @@ fn family(w: &World, a: Id, b: Id) -> bool {
 /// Use the original billing day, not the previously clipped February date.
 fn next_month(t: SimTime, anchor: u32) -> Result<SimTime> {
     let (y, m, _) = t.ymd();
-    ensure!((1..=31).contains(&anchor) && y < 9999, "calendar limit");
+    ensure!(
+        (1..=31).contains(&anchor) && (y < 9999 || y == 9999 && m < 12),
+        "calendar limit"
+    );
     let (ny, nm) = if m == 12 { (y + 1, 1) } else { (y, m + 1) };
     let after = if nm == 12 {
         SimTime::from_ymd(ny + 1, 1, 1)
@@ -283,6 +288,18 @@ impl Record {
                 let s = b.subs.get_mut(&subscription).unwrap();
                 s.invited.remove(&r.actor);
                 s.members.remove(&r.actor);
+            }
+        }
+        if let Action::Invite { subscription, .. }
+        | Action::Accept { subscription }
+        | Action::Leave { subscription }
+        | Action::Renew { subscription, .. } = r.action
+        {
+            let s = &b.subs[&subscription];
+            if s.invited.is_empty() && s.members.is_empty() {
+                b.with_seats.remove(&subscription);
+            } else {
+                b.with_seats.insert(subscription);
             }
         }
         b.seal = b.advanced_seal(self);
@@ -469,7 +486,8 @@ fn prepare(w: &World, seq: Seq, t: SimTime, r: &Request) -> Result<Record> {
 /// transition itself: marrying again does not restore a historical grant.
 pub(crate) fn prune(w: &mut World) {
     let mut gone = Vec::new();
-    for (id, s) in &w.subscriptions.subs {
+    for id in &w.subscriptions.with_seats {
+        let s = &w.subscriptions.subs[id];
         for &p in s.members.iter().chain(&s.invited) {
             if !family(w, s.buyer, p) {
                 gone.push((*id, p));
@@ -480,6 +498,9 @@ pub(crate) fn prune(w: &mut World) {
         let s = w.subscriptions.subs.get_mut(&id).unwrap();
         s.members.remove(&p);
         s.invited.remove(&p);
+        if s.invited.is_empty() && s.members.is_empty() {
+            w.subscriptions.with_seats.remove(&id);
+        }
     }
 }
 pub fn access(w: &World, subscription: Seq, person: Id) -> bool {
