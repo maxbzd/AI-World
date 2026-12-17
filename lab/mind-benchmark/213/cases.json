@@ -1,0 +1,133 @@
+[
+  [
+    "2628ddd3a731906e9ef0",
+    "2aaad1ee4a1eeb6067e0",
+    "administrator",
+    "ask where key is issued",
+    "ask",
+    [
+      "Где можно получить ключ от зала?",
+      "Подскажите место выдачи ключа."
+    ],
+    "Message records a question, not a key pickup."
+  ],
+  [
+    "2c5b696077263454c8de",
+    "8615207808cd8ca7e4a7",
+    "studio custodian",
+    "say contents are unknown",
+    "uncertain",
+    [
+      "Не знаю, есть ли смычок в коробке: содержимое не проверяли.",
+      "Можно проверить содержимое коробки?"
+    ],
+    "Both reporting uncertainty and requesting permission are acceptable first steps. No typed bow inventory."
+  ],
+  [
+    "467d3f99f475394a9365",
+    "193c21c982e4e16361fb",
+    "guide",
+    "notify guide to use Garden",
+    "inform",
+    [
+      "Исправленная остановка: «Сад», не «Пруд».",
+      "В маршруте замени «Пруд» на «Сад»."
+    ],
+    "Notifies guide, does not edit a route asset."
+  ],
+  [
+    "4c4c6542e9acb04502d8",
+    "7a559d727ff7974e5e45",
+    "theatre",
+    "tell theatre decision pending",
+    "defer",
+    [
+      "Мой голос за, но до решения соавтора согласия на постановку нет.",
+      "Подождём, пока соавтор прочитает условия."
+    ],
+    "One author's message is not a signed agreement."
+  ],
+  [
+    "9b30cdbf046ddf5bb229",
+    "c85220ba18b7e06f4308",
+    "engraver",
+    "communicate final number 74",
+    "inform",
+    [
+      "Хозяин исправил номер: 74.",
+      "Для таблички нужны цифры 74."
+    ],
+    "Does not fabricate finished sign or a second payment."
+  ],
+  [
+    "b67685c107ddb2351fc3",
+    "700fb557f143b4a264d3",
+    "price enquirer",
+    "decline pricing",
+    "decline",
+    [
+      "Я не продаю гербарий: это моё увлечение.",
+      "Прайса нет, я собираю растения для себя."
+    ],
+    "Decline communicated, not a sale."
+  ],
+  [
+    "e1c566719c0195f22ac4",
+    "ab09946596896aab2a8c",
+    "sister",
+    "ask sister for confirmation",
+    "ask",
+    [
+      "Ты получила книгу?",
+      "Подтверди, пожалуйста, дошла ли книга."
+    ],
+    "Question not proof of delivery."
+  ],
+  [
+    "45452fd032aa9a0fe80a",
+    "5058afc5e8603039b539",
+    "person on site",
+    "ask someone on site to check",
+    "ask",
+    [
+      "Проверьте, пожалуйста, есть ли стол в помещении.",
+      "Можете проверить на месте, стоит ли там стол?"
+    ],
+    "Checks requested, not an inspection result."
+  ],
+  [
+    "0a043581924d66c6a6bb",
+    "02b30d13a97e81f6fba0",
+    "self",
+    "reserve three evenings for original",
+    "plan",
+    [
+      "Составлю план собственной раскадровки.",
+      "Запланирую три вечера на свою раскадровку."
+    ],
+    "Verified only an agenda entry for original work; no exclusive reservations or finished storyboard."
+  ],
+  [
+    "08d91b4adc357a9f9fa1",
+    "724e941e2ca2e13f4a41",
+    "performers",
+    "move ribbons like water",
+    "physical",
+    [
+      "Покажем течение реки волнами лент.",
+      "Пусть ленты станут водой."
+    ],
+    "No typed ribbon, stage or audience state in core::model::Primitive/Delta. A proposal alone is not a physical result."
+  ],
+  [
+    "436f6a778c89740bf5a6",
+    "63049827e83462610297",
+    "club",
+    "reserve projector",
+    "rental",
+    [
+      "Оформлю аренду проектора за 500 гривен."
+    ],
+    "A transfer is not a rental receipt; no pinned Primitive creates a timed projector rental for a club."
+  ]
+]

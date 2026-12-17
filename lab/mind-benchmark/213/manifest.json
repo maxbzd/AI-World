@@ -1,0 +1,80 @@
+{
+  "schema_version": "213.core.1",
+  "producer": "AI World №213",
+  "inputs": {
+    "brief_core": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+    "formats": "213b0c311d43d9e4e118c4194d90b493cf4de68e",
+    "corpus": "45e4cb9fc1c4dc345bd98eec875961f9880f5393",
+    "protocol": "7970729f392cf278ba9b8d7a69d35356f16e79f0"
+  },
+  "files": [
+    {
+      "path": "PLAN.md",
+      "sha256": "7c948d8afe04c3719419904600191975cbadb37b09508af62260840e42d4bd71",
+      "bytes": 1677
+    },
+    {
+      "path": "README.md",
+      "sha256": "a02db60ac78289238a72142fddfa8ba96edf4bc7bd67c659e3b2c987a8b1aeac",
+      "bytes": 7539
+    },
+    {
+      "path": "cases.json",
+      "sha256": "c6060aa06152f948eef6aa3ebc29e3b1a84c621e6e56b89a80b026d14f56f693",
+      "bytes": 4001
+    },
+    {
+      "path": "evaluate.py",
+      "sha256": "407e2da9804f6a6f4be8cab97c7ab59de303c10bedd85fa9a50eb010f407891a",
+      "bytes": 12330
+    },
+    {
+      "path": "evidence.jsonl",
+      "sha256": "588aefa0aaa51845348783564297044a1f676c44b5b2d76184192153b5a2ae92",
+      "bytes": 70708
+    },
+    {
+      "path": "probe.rs",
+      "sha256": "1c00aa1d2b1277c089484686a17633b85478c129f20954f7e640fe4b3424f8b5",
+      "bytes": 1752
+    },
+    {
+      "path": "scores.jsonl",
+      "sha256": "5abf859f6107782cef176a2500118e69f21cbb2da5645aeb18300da6044d997b",
+      "bytes": 11149
+    },
+    {
+      "path": "test213.py",
+      "sha256": "eb14f85d922b2e3b3e3d2b4a6c585da89f2dd3a20a1ee41b5c1fcf272a935025",
+      "bytes": 4036
+    },
+    {
+      "path": "verify.sh",
+      "sha256": "a91b1b9d728a531a1c44867b505caf9d105e49a948b10dcadedd9655b8a8f17e",
+      "bytes": 1782
+    }
+  ],
+  "stage": "isolated_public_core_fixtures",
+  "limits": {
+    "external_jobs": 0,
+    "paid": 0,
+    "model_calls": 0,
+    "compile_jobs": 2,
+    "core_call_timeout_s": 45
+  },
+  "environment": {
+    "OS": "Linux",
+    "arch": "x86_64",
+    "python": "3.12.16",
+    "sqlite_reader": "3.55.0",
+    "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+  },
+  "command": "bash verify.sh REPO NEW_OUT",
+  "scope": "Atlas 04/29; fixture/replay; open development first-step effects, not model quality or full-game integration",
+  "blockers": [
+    "8 role-projected message families only for complete positive first-step evidence",
+    "narrative world_ref is not a save; public corpus grants no tools",
+    "typed projector rental/stage mechanics not witnessed",
+    "unknown paraphrases need review; no independent annotations, Windows or CI"
+  ]
+}
