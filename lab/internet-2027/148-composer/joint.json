@@ -1,0 +1,51 @@
+{
+  "form": 722,
+  "found": {
+    "accepted": true,
+    "amount_minor": 2500,
+    "cost_minutes": 240,
+    "event_ids": [
+      10
+    ],
+    "reason": null,
+    "revision": 10
+  },
+  "page": 721,
+  "pilot": 24,
+  "pt_after": 0.005348532926291227,
+  "pt_before": 0.0,
+  "receipt": {
+    "accepted": true,
+    "amount_minor": 0,
+    "cost_minutes": 30,
+    "event_refs": [
+      731,
+      732
+    ],
+    "reason": "Applied",
+    "revision": 732,
+    "target": {
+      "version": 1,
+      "workflow_id": 723
+    }
+  },
+  "registration": 724,
+  "released": {
+    "accepted": true,
+    "amount_minor": 1000,
+    "cost_minutes": 45,
+    "event_ids": [
+      719
+    ],
+    "reason": null,
+    "revision": 719
+  },
+  "renewal": 728,
+  "reopened_revision": 733,
+  "seed": 148002,
+  "withdrawn": 733,
+  "workflow": {
+    "version": 1,
+    "workflow_id": 723
+  }
+}
