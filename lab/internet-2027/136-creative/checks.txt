@@ -1,0 +1,41 @@
+GitHub 7c6e5983ffb7360b47480039dd760d216a7046c7
+Linux; rustc 1.100.1; --locked --offline; --test-threads=1
+
+aiworld-core --lib
+test result: ok. 111 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 61.42s
+
+aiworld-core --test creative136
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.82s
+
+aiworld-server --lib
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+aiworld-app
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.81s
+
+joint: aiworld-core --test joint136
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.87s
+
+Paired Desktop measurements, Python 3.12.16:
+seeds [13601, 13602]
+single arm totals {'ordinary': 228, 'minute': 20160, 'monthly_works': 0, 'actions': 89, 'resolved_minutes': 7747, 'action_cash_minor': -2470468, 'relation_changes': 11}
+stock medians {'ms': 1561.885, 'peak_kib': 38072.0, 'pages_bytes': 114688.0} applied 0 same-id retries 0 rejected 0
+off medians {'ms': 1557.3200000000002, 'peak_kib': 38648.0, 'pages_bytes': 114688.0} applied 0 same-id retries 0 rejected 0
+  paired deltas min/median/max:  ms [-10.53, -4.56, 1.4]  peak_kib [100, 576.0, 1052]  pages_bytes [0, 0.0, 0]
+on medians {'ms': 1580.38, 'peak_kib': 44840.0, 'pages_bytes': 118784.0} applied 26 same-id retries 26 rejected 10
+  paired deltas min/median/max:  ms [-14.67, 18.5, 51.66]  peak_kib [6432, 6768.0, 7104]  pages_bytes [4096, 4096.0, 4096]
+repeat medians {'ms': 1542.3600000000001, 'peak_kib': 48750.0, 'pages_bytes': 118784.0} applied 26 same-id retries 26 rejected 10
+  paired deltas min/median/max:  ms [-23.9, -19.52, -15.15]  peak_kib [5872, 10678.0, 15484]  pages_bytes [4096, 4096.0, 4096]
+withdraw medians {'ms': 1545.025, 'peak_kib': 44736.0, 'pages_bytes': 118784.0} applied 28 same-id retries 28 rejected 12
+  paired deltas min/median/max:  ms [-34.45, -16.86, 0.73]  peak_kib [6300, 6664.0, 7028]  pages_bytes [4096, 4096.0, 4096]
+seeds [13621, 13622, 13623, 13624, 13625, 13626]
+single arm totals {'ordinary': 714, 'minute': 60480, 'monthly_works': 0, 'actions': 279, 'resolved_minutes': 31112, 'action_cash_minor': -61808022, 'relation_changes': 22}
+stock medians {'ms': 1530.1100000000001, 'peak_kib': 37880.0, 'pages_bytes': 118784.0} applied 0 same-id retries 0 rejected 0
+off medians {'ms': 1531.96, 'peak_kib': 39112.0, 'pages_bytes': 118784.0} applied 0 same-id retries 0 rejected 0
+  paired deltas min/median/max:  ms [-12.05, 2.23, 22.7]  peak_kib [-496, 1384.0, 1568]  pages_bytes [0, 0.0, 0]
+on medians {'ms': 1561.8400000000001, 'peak_kib': 45016.0, 'pages_bytes': 122880.0} applied 78 same-id retries 78 rejected 30
+  paired deltas min/median/max:  ms [-7.37, 34.0, 256.53]  peak_kib [5916, 6876.0, 7500]  pages_bytes [4096, 4096.0, 4096]
+repeat medians {'ms': 1527.56, 'peak_kib': 51494.0, 'pages_bytes': 122880.0} applied 78 same-id retries 78 rejected 30
+  paired deltas min/median/max:  ms [-6.02, -1.05, 11.85]  peak_kib [7396, 13282.0, 19060]  pages_bytes [4096, 4096.0, 4096]
+withdraw medians {'ms': 1542.43, 'peak_kib': 46716.0, 'pages_bytes': 122880.0} applied 84 same-id retries 84 rejected 36
+  paired deltas min/median/max:  ms [-2.16, 10.67, 15.6]  peak_kib [6024, 8886.0, 13644]  pages_bytes [4096, 4096.0, 4096]
