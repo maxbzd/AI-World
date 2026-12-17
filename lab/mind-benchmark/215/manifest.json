@@ -1,0 +1,114 @@
+{
+  "schema_version": "2.0.0",
+  "producer": "bench-215",
+  "created_at": "2026-12-17T22:48:00+00:00",
+  "inputs": [
+    {
+      "source": "engine and assignment",
+      "sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3"
+    },
+    {
+      "source": "211 schema",
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e"
+    },
+    {
+      "source": "215 frozen plan and reference",
+      "sha": "643cc4715a60c91177cbfc7afa65d92fe0fa1a1c"
+    }
+  ],
+  "files": [
+    {
+      "path": "PLAN.md",
+      "sha256": "56b48991764322df75d1dc2020e04327cd2ed50feecec152c13933f92d3cd746",
+      "bytes": 1773
+    },
+    {
+      "path": "README.md",
+      "sha256": "fc66eb33a3a41bfab1fcea30cb87b3f6484bdc80f8da86c99827ecbd37856b9e",
+      "bytes": 8509
+    },
+    {
+      "path": "ablation.json",
+      "sha256": "52be35cd663bc11521f690207ca151103b6dd4fed2ddde0e70d1b1481c4cd4f5",
+      "bytes": 6814
+    },
+    {
+      "path": "core.json",
+      "sha256": "d8927c8870ee86054740a124d5359ae222571a672af2352a80dfd8c323578868",
+      "bytes": 440
+    },
+    {
+      "path": "corecheck.sh",
+      "sha256": "a9808f20a734dc41fb2c942946b0e0f10f472da349a7f91c7120a7c79f09668c",
+      "bytes": 1186
+    },
+    {
+      "path": "coverage.jsonl",
+      "sha256": "44978820f4b1e795fa91078426b135e476924af6c2c45d097e85c912060fad3a",
+      "bytes": 2784
+    },
+    {
+      "path": "fixtures.py",
+      "sha256": "239a9b0c7e0f214077ce615033b46089e752c197fe145f80bbbbb42fcbc6dee4",
+      "bytes": 6102
+    },
+    {
+      "path": "format-pins.json",
+      "sha256": "bd39697362044f3a23d6b5407dd66c2775594a8975572f26846db7c86eec0f77",
+      "bytes": 360
+    },
+    {
+      "path": "latency.json",
+      "sha256": "47ef2a5555fd3b03f026210813ae47b328b78a0abe4fab6d4c79d8594a5b13ed",
+      "bytes": 263
+    },
+    {
+      "path": "memory.jsonl",
+      "sha256": "86a5807f4054359f926428577b50257670d708441e01a2cb523c4725b477c9a9",
+      "bytes": 28306
+    },
+    {
+      "path": "memory.py",
+      "sha256": "e147c649a19101f4f15b2ce48d7cea2c0e7d19065daf69f0e051dd1646694648",
+      "bytes": 3230
+    },
+    {
+      "path": "oracle.json",
+      "sha256": "fd44e97af4856847ae85add5a9c5bd19ea4c7b394d41fe1b38e711247a8d8fc8",
+      "bytes": 1078
+    },
+    {
+      "path": "probe.rs",
+      "sha256": "4798c19742ab70ad639541317be3123ff60ec0a734b8877a0dfae8df514272c5",
+      "bytes": 1861
+    },
+    {
+      "path": "run.py",
+      "sha256": "655e2ba3c88d4cbf7e343457d8b017317c92ba09941c71a5baa6bcba5fa4df7e",
+      "bytes": 4827
+    },
+    {
+      "path": "summary.json",
+      "sha256": "0afe03f483e0fdd4d4a3ea66de11c2d45bd6d70819217017d7ba74869d38da14",
+      "bytes": 2534
+    },
+    {
+      "path": "test215.py",
+      "sha256": "0247a70b3d76636344e6a17af4d7677bf66c6bf48fc3ee328d914f19383323d5",
+      "bytes": 6390
+    },
+    {
+      "path": "verify.py",
+      "sha256": "771d09036c32fe0af2828eaea669a410ea106645185aa6a5711d3dea9e53fb5a",
+      "bytes": 2251
+    }
+  ],
+  "stage": "isolated lab verified, separate real-core probe",
+  "limits": "5 cards, 1800 UTF-8 bytes, no external jobs or costs",
+  "environment": "lab",
+  "command": "python3 -B verify.py",
+  "scope": "Open synthetic rules and narrow production recall probe",
+  "blockers": [
+    "No LLM, Desktop, Windows, hidden validation or human training evaluation"
+  ]
+}

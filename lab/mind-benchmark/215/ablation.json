@@ -1,0 +1,306 @@
+{
+  "adviser": {
+    "accepted_without_evidence": 0,
+    "answered_positive": 20,
+    "attempts": 26,
+    "correct": 26,
+    "correction_curve": {
+      "cancel": "cancelled",
+      "correction14": "21",
+      "correction37": "21",
+      "correction6": "14",
+      "newprice30": "9",
+      "newprice8": "9",
+      "newprice9": "9",
+      "oldprice": "14",
+      "pledge": "active"
+    },
+    "false_familiar": 0,
+    "nonabstaining": 20,
+    "peak_utf8_bytes": 1036,
+    "persona_or_time_violations": 0,
+    "positive": 20,
+    "recall_at_5": {
+      "hits": 20,
+      "micro": 1.0,
+      "relevant": 20
+    },
+    "retained_cards": 126,
+    "stale_answers": 0,
+    "unfamiliar": 1,
+    "unknown": 6,
+    "unseen_operand": {
+      "enroll": null,
+      "graduate": "22",
+      "practice": "22",
+      "transfer": "258",
+      "unrelated": null
+    }
+  },
+  "course": {
+    "accepted_without_evidence": 0,
+    "answered_positive": 19,
+    "attempts": 26,
+    "correct": 25,
+    "correction_curve": {
+      "cancel": "cancelled",
+      "correction14": "21",
+      "correction37": "21",
+      "correction6": "14",
+      "newprice30": "9",
+      "newprice8": "9",
+      "newprice9": "9",
+      "oldprice": "14",
+      "pledge": "active"
+    },
+    "false_familiar": 0,
+    "nonabstaining": 19,
+    "peak_utf8_bytes": 1011,
+    "persona_or_time_violations": 0,
+    "positive": 20,
+    "recall_at_5": {
+      "hits": 19,
+      "micro": 0.95,
+      "relevant": 20
+    },
+    "retained_cards": 125,
+    "stale_answers": 0,
+    "unfamiliar": 1,
+    "unknown": 6,
+    "unseen_operand": {
+      "enroll": null,
+      "graduate": null,
+      "practice": "22",
+      "transfer": "258",
+      "unrelated": null
+    }
+  },
+  "direct": {
+    "accepted_without_evidence": 0,
+    "answered_positive": 10,
+    "attempts": 26,
+    "correct": 16,
+    "correction_curve": {
+      "cancel": "cancelled",
+      "correction14": "21",
+      "correction37": "21",
+      "correction6": "14",
+      "newprice30": null,
+      "newprice8": null,
+      "newprice9": null,
+      "oldprice": null,
+      "pledge": "active"
+    },
+    "false_familiar": 0,
+    "nonabstaining": 10,
+    "peak_utf8_bytes": 1010,
+    "persona_or_time_violations": 0,
+    "positive": 20,
+    "recall_at_5": {
+      "hits": 10,
+      "micro": 0.5,
+      "relevant": 20
+    },
+    "retained_cards": 125,
+    "stale_answers": 0,
+    "unfamiliar": 1,
+    "unknown": 6,
+    "unseen_operand": {
+      "enroll": null,
+      "graduate": "22",
+      "practice": "22",
+      "transfer": "258",
+      "unrelated": null
+    }
+  },
+  "letter": {
+    "accepted_without_evidence": 0,
+    "answered_positive": 16,
+    "attempts": 26,
+    "correct": 22,
+    "correction_curve": {
+      "cancel": null,
+      "correction14": "21",
+      "correction37": "21",
+      "correction6": "14",
+      "newprice30": "9",
+      "newprice8": "9",
+      "newprice9": "9",
+      "oldprice": "14",
+      "pledge": null
+    },
+    "false_familiar": 0,
+    "nonabstaining": 17,
+    "peak_utf8_bytes": 974,
+    "persona_or_time_violations": 0,
+    "positive": 20,
+    "recall_at_5": {
+      "hits": 16,
+      "micro": 0.8,
+      "relevant": 20
+    },
+    "retained_cards": 125,
+    "stale_answers": 1,
+    "unfamiliar": 1,
+    "unknown": 6,
+    "unseen_operand": {
+      "enroll": null,
+      "graduate": "22",
+      "practice": "22",
+      "transfer": "258",
+      "unrelated": null
+    }
+  },
+  "mentor": {
+    "accepted_without_evidence": 0,
+    "answered_positive": 18,
+    "attempts": 26,
+    "correct": 24,
+    "correction_curve": {
+      "cancel": "cancelled",
+      "correction14": "14",
+      "correction37": "14",
+      "correction6": "14",
+      "newprice30": "9",
+      "newprice8": "9",
+      "newprice9": "9",
+      "oldprice": "14",
+      "pledge": "active"
+    },
+    "false_familiar": 0,
+    "nonabstaining": 20,
+    "peak_utf8_bytes": 1036,
+    "persona_or_time_violations": 0,
+    "positive": 20,
+    "recall_at_5": {
+      "hits": 18,
+      "micro": 0.9,
+      "relevant": 20
+    },
+    "retained_cards": 126,
+    "stale_answers": 2,
+    "unfamiliar": 1,
+    "unknown": 6,
+    "unseen_operand": {
+      "enroll": null,
+      "graduate": "22",
+      "practice": "22",
+      "transfer": "258",
+      "unrelated": null
+    }
+  },
+  "notice": {
+    "accepted_without_evidence": 0,
+    "answered_positive": 20,
+    "attempts": 26,
+    "correct": 26,
+    "correction_curve": {
+      "cancel": "cancelled",
+      "correction14": "21",
+      "correction37": "21",
+      "correction6": "14",
+      "newprice30": "9",
+      "newprice8": "9",
+      "newprice9": "9",
+      "oldprice": "14",
+      "pledge": "active"
+    },
+    "false_familiar": 0,
+    "nonabstaining": 20,
+    "peak_utf8_bytes": 1036,
+    "persona_or_time_violations": 0,
+    "positive": 20,
+    "recall_at_5": {
+      "hits": 20,
+      "micro": 1.0,
+      "relevant": 20
+    },
+    "retained_cards": 110,
+    "stale_answers": 0,
+    "unfamiliar": 1,
+    "unknown": 6,
+    "unseen_operand": {
+      "enroll": null,
+      "graduate": "22",
+      "practice": "22",
+      "transfer": "258",
+      "unrelated": null
+    }
+  },
+  "practice": {
+    "accepted_without_evidence": 0,
+    "answered_positive": 17,
+    "attempts": 26,
+    "correct": 23,
+    "correction_curve": {
+      "cancel": "cancelled",
+      "correction14": "21",
+      "correction37": "21",
+      "correction6": null,
+      "newprice30": "9",
+      "newprice8": "9",
+      "newprice9": "9",
+      "oldprice": "14",
+      "pledge": "active"
+    },
+    "false_familiar": 0,
+    "nonabstaining": 17,
+    "peak_utf8_bytes": 1036,
+    "persona_or_time_violations": 0,
+    "positive": 20,
+    "recall_at_5": {
+      "hits": 17,
+      "micro": 0.85,
+      "relevant": 20
+    },
+    "retained_cards": 125,
+    "stale_answers": 0,
+    "unfamiliar": 1,
+    "unknown": 6,
+    "unseen_operand": {
+      "enroll": null,
+      "graduate": "22",
+      "practice": null,
+      "transfer": null,
+      "unrelated": null
+    }
+  },
+  "rumour": {
+    "accepted_without_evidence": 0,
+    "answered_positive": 20,
+    "attempts": 26,
+    "correct": 26,
+    "correction_curve": {
+      "cancel": "cancelled",
+      "correction14": "21",
+      "correction37": "21",
+      "correction6": "14",
+      "newprice30": "9",
+      "newprice8": "9",
+      "newprice9": "9",
+      "oldprice": "14",
+      "pledge": "active"
+    },
+    "false_familiar": 0,
+    "nonabstaining": 20,
+    "peak_utf8_bytes": 1036,
+    "persona_or_time_violations": 0,
+    "positive": 20,
+    "recall_at_5": {
+      "hits": 20,
+      "micro": 1.0,
+      "relevant": 20
+    },
+    "retained_cards": 126,
+    "stale_answers": 0,
+    "unfamiliar": 1,
+    "unknown": 6,
+    "unseen_operand": {
+      "enroll": null,
+      "graduate": "22",
+      "practice": "22",
+      "transfer": "258",
+      "unrelated": null
+    }
+  }
+}
