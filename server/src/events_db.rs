@@ -33,6 +33,13 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        // Private membership and release data never enters the public feed.
+        // Preserve pagination even when a whole WS page consists of such events.
+        if kind == "support_v1" || payload.get("type").and_then(Value::as_str) == Some("support_v1") {
+            out.push(json!({"seq":seq,"t":t,"date":format_time(t),"kind":"support_v1","subject":null,"payload":{"type":"support_v1"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -76,5 +83,47 @@ mod tests {
         assert_eq!(payload["actions"][0]["effects"][0][1]["amount"],-2000);
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
+    }
+}
+
+#[cfg(test)]
+mod support_feed {
+    use super::*;
+    #[test]
+    fn private_support_rows_advance_pages_without_reader_or_draft() {
+        let path = std::env::temp_dir().join(format!(
+            "support-page-{}-{}.db",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let db = Connection::open(&path).unwrap();
+        db.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY, t INTEGER, kind TEXT, subject INTEGER, payload TEXT)").unwrap();
+        for (seq, tag, inside) in [
+            (1, "support_v1", "support_v1"),
+            (2, "support_v1", "other"),
+            (3, "other", "support_v1"),
+        ] {
+            let payload =
+                json!({"type":inside,"record":{"request":{"actor":44,"body":"PRIVATE-129"}}});
+            db.execute(
+                "INSERT INTO events VALUES (?1,0,?2,44,?3)",
+                params![seq, tag, payload.to_string()],
+            )
+            .unwrap();
+        }
+        db.execute("INSERT INTO events VALUES(4,1,'payday',1,'{}')", [])
+            .unwrap();
+        let (page, seq) = events_after(&path, 0, 3).unwrap();
+        assert_eq!((page.len(), seq), (3, 3));
+        for x in page {
+            assert_eq!(x["payload"], json!({"type":"support_v1"}));
+            assert!(x["subject"].is_null());
+        }
+        assert_eq!(events_after(&path, seq, 1).unwrap().0[0]["kind"], "payday");
+        drop(db);
+        std::fs::remove_file(path).unwrap();
     }
 }

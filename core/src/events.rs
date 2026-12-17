@@ -15,6 +15,7 @@ fn home_country() -> String {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Event {
+    SupportV1 { record: Box<crate::support::Record> },
     WorldCreated {
         seed: u64,
         residents: u32,
@@ -164,6 +165,7 @@ impl Event {
             Event::WorkMonthly { .. } => "work_monthly",
             Event::GroupMonthly { .. } => "group_monthly",
             Event::Estate { .. } => "estate",
+            Event::SupportV1 { .. } => "support_v1",
             Event::StudyMonthly { .. } => "study_monthly",
             Event::Defaulted { .. } => "defaulted",
         }
@@ -191,6 +193,7 @@ impl Event {
             | Event::Defaulted { id }
             | Event::Died { id, .. }
             | Event::Bequest { to: id, .. } => Some(*id),
+            Event::SupportV1 { .. } => None,
             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } | Event::GroupMonthly { .. } => None,
             Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
         }

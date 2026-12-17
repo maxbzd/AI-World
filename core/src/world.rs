@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub(crate) support: crate::support::Book,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -994,6 +995,7 @@ impl World {
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
         match ev {
+            Event::SupportV1 { record } => record.apply(self, t),
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;
@@ -2121,6 +2123,9 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = if self.support.is_empty() { original } else {
+            mix(original, fnv1a(&serde_json::to_vec(&self.support).expect("support serializes")))
+        };
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }

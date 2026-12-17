@@ -1,0 +1,39 @@
+№129 · 4ebe724410f4f1981f3446a23bb1e9bc1890e72c, чистый архив.
+Сборка aiworld и aiworld-support, cargo run --locked -p aiworld-core -- --help,
+cargo test --locked -p aiworld-core --test support129 -- --test-threads=1,
+cargo test --locked -p aiworld-server --lib events_db:: -- --test-threads=1,
+exercise.py --pilot + audit.py. Выдержка без локальных путей:
+
+Thu Dec 17 09:11:17 UTC 2026
+    Finished `dev` profile [unoptimized] target(s) in 1m 45s
+    Finished `dev` profile [unoptimized] target(s) in 0.30s
+Usage: aiworld <COMMAND>
+    Finished `test` profile [unoptimized] target(s) in 3.05s
+running 17 tests
+test a_release_after_expiration_cannot_satisfy_expired_membership ... ok
+test cancelled_delivery_ends_on_boundary_and_does_not_restart ... ok
+test failed_append_rolls_back_and_genuine_retry_succeeds ... ok
+test forged_last_row_is_rejected_even_when_the_insert_succeeds ... ok
+test memberships_newsletter_upgrade_cancel_and_archive ... ok
+test no_automatic_migration_or_fake_attachment ... ok
+test no_duplicate_after_lost_response_stale_desks_or_cross_world_retry ... ok
+test original_payment_refunds_upgrades_once_without_replacing_reader ... ok
+test paid_right_is_not_a_bypass_for_a_reader_who_loses_eligibility ... ok
+test pre_registered_full_restart_comparator ... ok
+test promise_overdue_blocks_sale_then_refund_unblocks ... ok
+test renewal_does_not_reopen_old_receipts_and_downgrade_waits ... ok
+test revocation_removes_text_from_newsletter_and_old_view ... ok
+test same_name_separate_platforms_no_phantom_top_tier ... ok
+test same_revision_external_edit_invalidates_handle_and_replay_checks_money ... ok
+test terminal_control_or_direction_override_is_not_a_valid_label ... ok
+test tips_are_not_entitlements_and_insufficient_balance_is_atomic ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 175.16s
+    Finished `test` profile [unoptimized] target(s) in 1m 08s
+running 2 tests
+test events_db::support_feed::private_support_rows_advance_pages_without_reader_or_draft ... ok
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+Thu Dec 17 09:17:09 UTC 2026
+worlds 1 mutations rejected 19
+postings 6 net per world 304
+Thu Dec 17 09:17:55 UTC 2026
