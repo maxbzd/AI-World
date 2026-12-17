@@ -43,6 +43,11 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
 // The SQLite log is trusted replay input. The public event feed can show
 // an action and its costs, but never the hidden truth or individual verdict.
 fn public_effects(payload: &mut Value) {
+    // An owner consultation is not a public recommendation, turn or receipt.
+    if payload.get("cause").and_then(Value::as_str).is_some_and(|s| s.starts_with("assistant138/")) {
+        *payload = json!({"type":"effects","cause":"Личное время","effects":[]});
+        return;
+    }
     fn redact(record: &mut Value) {
         if let Some(effects) = record.get_mut("effects").and_then(Value::as_array_mut) {
             for pair in effects {
@@ -65,6 +70,14 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn assistant_owner_request_never_enters_the_public_feed() {
+        let mut payload = json!({"type":"effects","cause":"assistant138/v1:private",
+                                 "effects":[[1,{"type":"life","record":{"choice":"sales"}}]]});
+        public_effects(&mut payload);
+        assert_eq!(payload, json!({"type":"effects","cause":"Личное время","effects":[]}));
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {

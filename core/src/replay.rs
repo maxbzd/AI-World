@@ -70,7 +70,8 @@ impl SavedReplay {
                 crate::social::reading::check(world, *id, at, actions)
                     .with_context(|| format!("Ошибка подписки в записи №{seq}"))?;
             }
-            Event::Effects { id, effects, .. } => {
+            Event::Effects { id, cause, effects } => {
+                crate::assistant::verify(world, *id, seq, at, cause, effects)?;
                 validate_receipt(world, *id, effects)
                     .with_context(|| format!("Ошибка квитанции в записи №{seq}"))?;
             }
