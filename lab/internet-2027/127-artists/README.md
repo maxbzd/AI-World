@@ -5,7 +5,7 @@
 сервер, не Desktop и не перевод настоящих денег. По умолчанию режим выключен.
 
 [Условия до настройки](PROTOCOL.md) · [Маршрут игрока](probe.py) ·
-[Две временные границы](joint.py) · [Техническое задание](../../../docs/internet-2027/05/127.md)
+[Две временные границы](joint.py) · [итоги и ограничения для №131](REVIEW-2.md) · [Техническое задание](../../../docs/internet-2027/05/127.md)
 
 ## Воспроизведение для №131
 
@@ -25,7 +25,7 @@ export CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
 cargo build --locked --manifest-path "$D/old/Cargo.toml" --target-dir "$D/base" -p aiworld-core --bin aiworld
 export CARGO_TARGET_DIR="$D/candidate"
 cargo build --locked -p aiworld-core --bin aiworld --bin aiworld-artists
-cargo test --locked -p aiworld-core --lib --test artists127 -- --test-threads=1
+cargo test --locked -p aiworld-core --lib --test artists127 --test personal -- --test-threads=1
 cargo test --locked -p aiworld-server --lib -- --test-threads=1
 python3 -B "$L/probe.py" --stock "$D/base/debug/aiworld" --bin-dir "$D/candidate/debug" --out "$D/pilot.jsonl" 127001 127002
 python3 -B "$L/probe.py" --stock "$D/base/debug/aiworld" --bin-dir "$D/candidate/debug" --out "$D/control.jsonl" 127011 127012 127013 127014 127015 127016
@@ -48,7 +48,7 @@ python3 -B "$L/probe.py" --stock "$D/base/debug/aiworld" --bin-dir "$D/candidate
   Второй выпуск — первый доступный вечер той же пары «организатор +
   замена» в оставшиеся шесть дней. Смена состава не меняет первую долю.
   Отсутствие подходящих участников отражается как `stop`, без смены семени.
-* `restricted`: меняется один флаг разрешения после ухода. На том же
+* `restricted`: при подписании меняется только разрешение выпускать после ухода. На том же
   шаге выпуска должно быть `GrantExpired`, ноль платежей, пустой каталог.
   Неподписанный договор проверяется в минуту сессии и через 45 минут.
   Отказ не расходует чужое время. Точное подтверждение записи и выпуска
@@ -72,6 +72,8 @@ python3 -B "$L/probe.py" --stock "$D/base/debug/aiworld" --bin-dir "$D/candidate
   Сами совместные записи считаются отдельно в route.minutes.
 * `rejected` — отказы в публичном каталоге на повреждённых копиях.
   При провале инварианта сценарий останавливается с ненулевым кодом.
+
+Проверить опубликованные шесть трасс без сборки Rust: `python3 -B lab/internet-2027/127-artists/summarize.py`. Путь к другому результату `probe.py` на тех же отложенных семенах можно передать первым аргументом. Проверка архива не заменяет повторный запуск симуляции.
 
 ## Посмотреть и выполнить вручную
 

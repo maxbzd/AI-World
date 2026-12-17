@@ -1,0 +1,8 @@
+running 2 tests
+test joint_book_reservation_reduces_what_the_patron_can_afford ... buyer #3: 35791261 -> 35778916 -> 35791261 -> 12344; offer #25, refund #26, release 28
+ok
+test joint_score_is_saved_once_and_withdrawal_closes_the_library_link ... score #25; WAV 8044 B, 2 versions, 1 file; withdraw [28]: no observer link or media
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 4.72s
+
