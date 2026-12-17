@@ -2,7 +2,7 @@
 //! event stream. A use is committed together with its ordinary Judge action.
 mod journal;
 mod rules;
-pub use journal::{Card, Desk, Owner, Reply, Step};
+pub use journal::{Card, Desk, Owner, Reply, SelfView, Step};
 pub(crate) use rules::Book;
 
 use crate::{model::Primitive, time::SimTime, world::World};
@@ -196,6 +196,19 @@ pub struct Record {
     pub(super) request: Request,
     pub(super) action_checksum: Option<u64>,
     pub(super) sources: Vec<i64>,
+    checksum: u64,
+}
+
+impl Record {
+    /// Corruption guard for the exact configuration and witnesses. As with
+    /// the save file itself, this is not a signature against its local owner.
+    fn checksum(&self) -> serde_json::Result<u64> {
+        Ok(crate::rng::fnv1a(&serde_json::to_vec(&(
+            &self.request,
+            self.action_checksum,
+            &self.sources,
+        ))?))
+    }
 }
 
 const MARKER: &str = "AI World · личный шаг сервиса №148";

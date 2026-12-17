@@ -131,8 +131,9 @@ pub(crate) struct Book {
     pub(super) history: Map<(u32, String), Record>,
     last_use: Map<u32, SimTime>,
     /// Only populated while an owner is inspecting or issuing commands.
-    pub(super) inspect: Option<u32>,
-    busy_until: i64,
+    pub(super) inspect: Option<(u32, i64)>,
+    used_minutes: i64,
+    next_conflict: Option<i64>,
     pending: Option<(u32, SimTime, Output, u64)>,
     last_at: Option<SimTime>,
 }
@@ -168,8 +169,10 @@ impl Context<'_> {
         !s.closed
             && (!s.spec.local_city || city(owner, self.t) == city(user, self.t))
             && s.source.as_ref().is_none_or(|pin| {
-                self.host
-                    .is_none_or(|h| h.permits(self.w, self.t, pin, s.owner, actor))
+                self.host.is_none_or(|h| {
+                    h.permits(self.w, self.t, pin, s.owner, s.owner)
+                        && (s.owner == actor || h.permits(self.w, self.t, pin, s.owner, actor))
+                })
             })
     }
 }
@@ -265,23 +268,37 @@ impl Book {
         } else {
             0
         };
-        if work + study > 0 && end > 540 && at < 540 + work + study {
-            return Err("Shift");
-        }
         if self
             .last_use
             .get(&actor)
             .is_some_and(|last| t.0 - last.0 < MIN_PER_DAY)
-            || (c.host.is_some() && self.inspect == Some(actor) && self.busy_until > t.0)
         {
             return Err("Busy");
         }
-        if let Some(path) = c.w.paths.get(&actor)
-            && path.booking.as_ref().is_some_and(|b| {
-                t.0 < b.when.0.saturating_add(90) && t.0 + r.output.minutes() > b.when.0
-            })
-        {
-            return Err("Meeting");
+        let mut reserved = work + study;
+        if let Some(booking) = c.w.paths.get(&actor).and_then(|p| p.booking.as_ref()) {
+            if t.0 < booking.when.0.saturating_add(45) && t.0 + r.output.minutes() > booking.when.0
+            {
+                return Err("Meeting");
+            }
+            if booking.when.0.div_euclid(MIN_PER_DAY) == t.0.div_euclid(MIN_PER_DAY) {
+                reserved += 45;
+            }
+        }
+        // Jobs reserve totals in R6; do not invent a 9-to-5 shift.
+        // Reserve eight hours outside the service, plus a conservative
+        // domestic allowance. Existing dated actions consume their real span.
+        if c.host.is_some() && self.inspect == Some((actor, t.0)) {
+            if self
+                .next_conflict
+                .is_some_and(|start| start < t.0 + r.output.minutes())
+            {
+                return Err("Busy");
+            }
+            let home = if p.children.is_empty() { 0 } else { 90 };
+            if reserved + home + self.used_minutes + r.output.minutes() > MIN_PER_DAY - 480 {
+                return Err("DayBudget");
+            }
         }
         if let Output::Plan { days, .. } = &r.output {
             if t.plus_days(i64::from(*days)) > SimTime::from_ymd(9999, 12, 31) {
@@ -410,21 +427,45 @@ impl Book {
                 "Composer: wrong R6 result"
             );
         }
-        if let Some(id) = self.inspect {
-            match event {
-                Event::ActionResolved{id:who,actions,..} if id==*who=>{
-                    let end=actions.iter().fold(t.0,|v,a|v.saturating_add(a.minutes.max(0)));
-                    if end>t.0 {self.busy_until=self.busy_until.max(end);}
+        if let Some((id, now)) = self.inspect {
+            let span = match event {
+                Event::ActionResolved {
+                    id: who, actions, ..
+                } if id == *who => actions
+                    .iter()
+                    .fold(0_i64, |v, a| v.saturating_add(a.minutes.max(0))),
+                Event::Effects { effects, .. }
+                    if effects.iter().any(|(actor, d)| {
+                        *actor == id
+                            && matches!(d, Delta::Life {record} if matches!(
+                                record.as_ref(), life::Change::Calendar {attended:true,..}
+                            ))
+                    }) =>
+                {
+                    45
                 }
-                Event::Effects{effects,..} if effects.iter().any(|(actor,d)| *actor==id && matches!(d,Delta::Life{record} if matches!(record.as_ref(),life::Change::Calendar{attended:true,..})))=>{
-                    self.busy_until=self.busy_until.max(t.0.saturating_add(90));
+                _ => 0,
+            };
+            if span > 0 {
+                let end = t.0.saturating_add(span);
+                let day = now.div_euclid(MIN_PER_DAY) * MIN_PER_DAY;
+                let overlap = end
+                    .min(day + MIN_PER_DAY)
+                    .saturating_sub(t.0.max(day))
+                    .max(0);
+                self.used_minutes = (self.used_minutes + overlap).min(MIN_PER_DAY);
+                if end > now {
+                    self.next_conflict = Some(self.next_conflict.map_or(t.0, |prev| prev.min(t.0)));
                 }
-                _=>{}
             }
         }
         let Event::ComposerV1 { record } = event else {
             return Ok(());
         };
+        ensure!(
+            record.checksum()? == record.checksum,
+            "Composer #{seq}: corrupt request"
+        );
         let req = &record.request;
         let c = Context { w, t, host: None };
         let effect = self

@@ -86,3 +86,27 @@ mod tests {
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
 }
+
+#[cfg(test)]
+#[test]
+fn composer_receipts_and_the_native_result_are_not_public() {
+    let f = tempfile::NamedTempFile::new().unwrap();
+    let db = rusqlite::Connection::open(f.path()).unwrap();
+    db.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT);").unwrap();
+    let page = [
+        ("composer_v1", json!({"type":"composer_v1","record":{"private":1}})),
+        ("action_resolved", json!({"type":"action_resolved","intent":"AI World · личный шаг сервиса №148","actions":[{"private":2}]})),
+        ("action_resolved", json!({"type":"action_resolved","intent":"ordinary"})),
+    ];
+    for (kind, payload) in page {
+        db.execute("INSERT INTO events(t,kind,subject,payload) VALUES (100,?1,12,?2)", params![kind, payload.to_string()]).unwrap();
+    }
+    let (rows, last) = events_after(f.path(), 0, 12).unwrap();
+    assert_eq!(last, 3);
+    for r in &rows[..2] {
+        assert!(r["subject"].is_null());
+        assert_eq!(r["payload"], json!({"type":"composer_v1"}));
+    }
+    assert_eq!(rows[2]["subject"], 12);
+    assert_eq!(rows[2]["payload"]["intent"], "ordinary");
+}

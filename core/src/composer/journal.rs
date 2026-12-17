@@ -103,6 +103,19 @@ fn address(p: &Path) -> Result<String> {
     ))
 }
 
+/// Only the selected resident's current R6 state, on the owner's copy.
+/// No private commitments, names or dossiers of other participants.
+#[derive(Debug, Serialize)]
+pub struct SelfView {
+    pub actor: u32,
+    pub revision: i64,
+    pub now_minute: i64,
+    pub body: crate::model::Body,
+    pub cash_minor: i64,
+    pub languages: std::collections::BTreeMap<String, f32>,
+    pub plan_ids: Vec<u32>,
+}
+
 pub struct Owner<'a> {
     db: PathBuf,
     pack: &'a Pack,
@@ -144,7 +157,11 @@ impl<'a> Owner<'a> {
             "Draft world"
         );
         let mut check = store.saved_replay()?;
-        check.composer.inspect = Some(self.actor);
+        let now = store
+            .meta_get("now")?
+            .ok_or_else(|| anyhow::anyhow!("Missing clock"))?
+            .parse()?;
+        check.composer.inspect = Some((self.actor, now));
         let mut w = World::default();
         let mut rev = 0;
         store.visit_events(|seq, t, e| {
@@ -173,6 +190,110 @@ impl<'a> Owner<'a> {
         ensure!(self.world_id == address(&self.db)?, "World changed");
         store.commit()?;
         Ok(out)
+    }
+
+    pub fn personal(&self) -> Result<SelfView> {
+        self.snapshot(|_, c, _, revision| {
+            let actor = self.actor;
+            let p = person(c.w, actor, c.t).map_err(anyhow::Error::msg)?;
+            Ok(SelfView {
+                actor,
+                revision,
+                now_minute: c.t.0,
+                body: p.body,
+                cash_minor: p.cash_minor,
+                languages: p.languages.clone(),
+                plan_ids: c
+                    .w
+                    .agendas
+                    .get(&actor)
+                    .into_iter()
+                    .flat_map(|a| a.active.iter().map(|p| p.id))
+                    .collect(),
+            })
+        })
+    }
+
+    /// A small, offline resident policy. This produces declarative data only;
+    /// it cannot publish, enroll a neighbour or spend time by itself.
+    pub fn proposal(&self) -> Result<Spec> {
+        self.snapshot(|_, c, _, _| {
+            let p = person(c.w, self.actor, c.t).map_err(anyhow::Error::msg)?;
+            let mut needs = vec![Need {
+                role: "peer".into(),
+                people: if p.traits.extraversion > 0.60 { 3 } else { 2 },
+                units: 1,
+            }];
+            let mut slots = vec![Slot {
+                role: "peer".into(),
+                limit: 1,
+                founder_only: false,
+            }];
+            if p.traits.conscientiousness > 0.50 {
+                slots.push(Slot {
+                    role: "host".into(),
+                    limit: 1,
+                    founder_only: true,
+                });
+                needs.push(Need {
+                    role: "host".into(),
+                    people: 1,
+                    units: 1,
+                });
+            }
+            let mut choices = vec![
+                (100.0 - p.body.energy, "Перерыв", Output::Rest {}),
+                (100.0 - p.body.fitness, "Разминка", Output::Exercise {}),
+            ];
+            if let Some((code, level)) = p
+                .languages
+                .iter()
+                .filter(|(k, v)| {
+                    matches!(
+                        k.as_str(),
+                        "pl" | "de" | "en" | "uk" | "fr" | "es" | "pt" | "it"
+                    ) && **v < 0.9
+                })
+                .min_by(|a, b| a.1.total_cmp(b.1))
+            {
+                choices.push((
+                    90.0 * (1.0 - level) * p.traits.openness,
+                    "Практика",
+                    Output::Language { code: code.clone() },
+                ));
+            }
+            choices.sort_by(|a, b| b.0.total_cmp(&a.0));
+            let alternatives = if p.traits.openness >= 0.55 { 2 } else { 1 };
+            let name = choices[0].1.to_string();
+            let routes = choices
+                .into_iter()
+                .take(alternatives)
+                .enumerate()
+                .map(|(i, (_, _, output))| Route {
+                    key: format!("slot{}", i + 1),
+                    for_role: "peer".into(),
+                    needs: needs.clone(),
+                    window: Window {
+                        weekdays: if p.profession.is_some() {
+                            vec![5, 6]
+                        } else {
+                            (0..7).collect()
+                        },
+                        from: if i == 0 { 1080 } else { 480 },
+                        until: if i == 0 { 1380 } else { 720 },
+                    },
+                    output,
+                })
+                .collect();
+            let spec = Spec {
+                name,
+                local_city: p.traits.extraversion > 0.7,
+                slots,
+                routes,
+            };
+            spec.validate().map_err(anyhow::Error::msg)?;
+            Ok(spec)
+        })
     }
 
     pub fn desk(&self, after: i64) -> Result<Desk> {
@@ -293,12 +414,15 @@ impl<'a> Owner<'a> {
                 .transpose()?;
             let last = first + i64::from(action.is_some());
             let reply = Reply::receipt(&req, last, minutes, false);
+            let mut record = Record {
+                request: req,
+                action_checksum,
+                sources,
+                checksum: 0,
+            };
+            record.checksum = record.checksum()?;
             let event = Event::ComposerV1 {
-                record: Box::new(Record {
-                    request: req,
-                    action_checksum,
-                    sources,
-                }),
+                record: Box::new(record),
             };
             // Validate precisely the pair about to be saved, not just a
             // prediction. An exception or stale SQLite snapshot rolls it back.
