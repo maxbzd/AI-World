@@ -107,4 +107,3 @@ edit("store", "'living_costs','consumption')", "'living_costs','consumption','at
 with (target / "core/Cargo.toml").open("a") as out:
     out.write('\n[[example]]\nname="rides_joint157"\npath="../lab/internet-2027/157-rides/joint.rs"\n')
 print(target)
-

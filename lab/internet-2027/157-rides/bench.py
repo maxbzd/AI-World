@@ -200,4 +200,3 @@ def run(seed):
 if __name__ == "__main__":
     for seed in seeds:
         print(json.dumps(run(seed), ensure_ascii=False), flush=True)
-
