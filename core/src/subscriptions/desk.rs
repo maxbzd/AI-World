@@ -74,6 +74,10 @@ fn read(db: &Connection, pack: u64) -> Result<(World, Seq)> {
 }
 impl Desk {
     pub fn open(path: &Path, pack: &Pack, actor: Id, writes: bool) -> Result<Self> {
+        ensure!(
+            pack.world.currency == "UAH",
+            "unsupported settlement currency"
+        );
         let path = path.canonicalize()?;
         let id = key(&path)?;
         let flags = if writes {

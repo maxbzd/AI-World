@@ -29,7 +29,11 @@ def trial(root,seed,sim,desk,base=None):
     f=pack/'world.toml';f.write_text(f.read_text().replace('start = "2019-01-01"','start = "2019-12-30"'))
     def create(binary,db):run(binary,'new','--db',db,'--pack',pack,'--seed',seed,'--residents',8)
     def advance(d,date,binary=sim):run(binary,'run','--db',d,'--pack',pack,'--until',date,'--mind','mock')
-    create(sim,db);off=folder/'off.db';backup(db,off);control=folder/'control.db';create(base or sim,control)
+    create(sim,db)
+    unsupported=folder/'other-pack';shutil.copytree(pack,unsupported)
+    uf=unsupported/'world.toml';uf.write_text(uf.read_text().replace('currency = "UAH"','currency = "USD"'))
+    assert 'unsupported settlement currency' in run(desk,'--db',db,'--actor',1,'--pack',unsupported,ok=False)
+    off=folder/'off.db';backup(db,off);control=folder/'control.db';create(base or sim,control)
     advance(off,'2020-01-06');advance(control,'2020-01-06',base or sim);assert blob(off)==blob(control)
     assert any(row[2]=='action_resolved' for row in blob(off)), 'empty activity control'
     env={**os.environ,'AIWORLD_SUBSCRIPTIONS':'1'}
