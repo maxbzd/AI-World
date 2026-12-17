@@ -151,7 +151,7 @@ fn joint_score_is_saved_once_and_withdrawal_closes_the_library_link() {
     assert_eq!(found[0].1, found[1].1);
     let n:i64=f.sql().query_row("SELECT count(*) FROM events WHERE kind='library' AND json_type(payload,'$.record.file')='object'",[],|r|r.get(0)).unwrap();
     assert_eq!(n, 1);
-    let withdraw = apply(Action::Withdraw { target: v2 });
+    let withdraw = apply(Action::Withdraw { target: v2.clone() });
     assert_eq!(read(), [(None, None); 2]);
     assert_eq!(f.desk().read().unwrap().catalog()[0]["release"], seq);
     println!(
