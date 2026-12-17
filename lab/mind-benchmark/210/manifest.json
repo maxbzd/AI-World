@@ -1,0 +1,27 @@
+{
+  "author": "AI World benchmark agent 210",
+  "brief_base": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+  "cli_source": "Kaggle/kaggle-cli@f411c226afcb8864fbf9a813b21f011ffffb0d4d",
+  "files": {
+    "PLAN.md": "44af098f2e14c162a6213f7e7c4c0adfbf7e13980e8fbc481630181847314dad",
+    "README.md": "ad18128ea77e9208417835dd0035b006a2369bd938f3fe8afc905b910687dd23",
+    "RUNBOOK.md": "62f28c248a120c010fe4af2d1b33f27e7c9b18ae11bfad1f29c335c6c9b105ae",
+    "example-report.json": "dd488e4cc39f7dd6e06e18f2aeca529eabe1937a1748dd3ec1e2f4d2faf6ace6",
+    "journal210.py": "d7c8f8fa7a030c144901a5addaaada5d10d88569266df030b804ec43454e7509",
+    "live-contract.json": "e6085e91e983342546f4ff505ba2967803f8648aa04c72b979b0f5338222ab6d",
+    "offline-receipt.json": "6a10900cde289a3cf6ab76c02756643343b8cbd8c3d4542799a2b2e7ea30adfc",
+    "operator210.py": "f1bfba63c4cb3846281c4808a259fcbb87e5d2205af9c41c1d9f5c12d475034a",
+    "sdk_conformance.py": "77172606605aa664811de88eb6376ce4bdf3e9ce70a3777686ddddf61660ed67",
+    "smoke207.py": "d4e0b929b48382bd0a0aaac96921137e95f9534c60d088afc38f1d3f546315ec",
+    "test_operator210.py": "88ba5b77aee8dbb1600d44b770d097b0b97bd733211f43baf122835d982b4157",
+    "verify.py": "479265b2a52c3d02a6572047486eb79e9e581c3ace8a975fc30830b83e70102e"
+  },
+  "format": "aiworld-210/1",
+  "kagglesdk_0.1.40_wheel_sha256": "0c5d1cbca7372eead1147ec3dd2727801cec1e59bfb8c9967e2500b1272a3f6a",
+  "model": "Astra 6.2 Ultra",
+  "provenance": {
+    "admission": "206@8ad3e67239b739ba214ff3d4bbf7e57974d1e786:lab/mind-free/206/verdict.json:cloud_admission=false",
+    "example-report.json": "202@3ea7ee13f0ee1651f95268ff6c7475030a2e990a:lab/mind-free/202/examples/report.json",
+    "smoke207.py": "207@5e2e90e67acb47e11261de082512ad96957df174:lab/mind-free/207/smoke207.py"
+  }
+}

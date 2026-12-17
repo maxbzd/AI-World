@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "status": "DISABLED_UNVERIFIED",
+  "cloud_admission": false,
+  "automatic_activation": false,
+  "verified_scope": "local generated-SDK serialization and durable simulation only",
+  "pinned_inputs": {
+    "202": "3ea7ee13f0ee1651f95268ff6c7475030a2e990a",
+    "206": "8ad3e67239b739ba214ff3d4bbf7e57974d1e786",
+    "207": "5e2e90e67acb47e11261de082512ad96957df174"
+  },
+  "synthetic_rpc": [
+    "SaveKernel",
+    "GetKernel",
+    "GetKernelSessionStatus",
+    "ListKernelSessionOutput",
+    "CancelKernelSession"
+  ],
+  "mandatory_unproven_live_gates": [
+    "independent exact digest/revision admission",
+    "explicit owner approval for this private job",
+    "private version/clean inputs and immutable dedicated slug",
+    "physical GPU count, free quota and server-enforced wall time inclusive of concurrent devices",
+    "zero price including overage, no paid fallback",
+    "actual provider identity reconciliation and registry for session ID; kernel ID is not a session ID",
+    "bounded signed-URL downloads and external artifact attestation",
+    "cancel status and confirmed end after request"
+  ],
+  "hard_action": "stop before submission on any absent/unknown condition",
+  "forbidden": [
+    "create workflow or service",
+    "use owner credentials in lab",
+    "start real job",
+    "blind retry",
+    "equate simulated report with remote run"
+  ]
+}

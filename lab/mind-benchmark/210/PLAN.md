@@ -1,0 +1,6 @@
+# №210 acceptance ledger (before the implementation)
+Owner: bench-210, Astra 6.2 Ultra. Base ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3, scope Atlas 29/30.
+1. Confirm upstream fixed smoke parser (#207) and false cloud admission (#206), and map SDK types. First negative: requesting a live transport must fail before auth, file/network IO; no code path for real submissions.
+2. Pin request/source and audit profile. Reject unknown limits, privacy, hardware, session or deadline. Twenty competing signals then crash/restart: at most one SaveKernel call; an ambiguous outcome must never send again.
+3. Check exact version and private source association; no "latest" downloads. Cancel only a separately bound session ID, never a kernel ID or delete. Verify exact allowed artifacts, size and trusted digests, source and run ID, fail closed on late, foreign or malformed data. A valid mock receipt must never authorize live work.
+4. Run unit, independent process contention, corrupt-control and clean-published-tree repeats. Bound to one synthetic notebook, two outputs, one simulated GPU, <=600 simulated GPU seconds, price zero, <=1 MiB per fixture file, <=8 non-submit calls per tick. No real model, provider, GPU, account, secret or installed service. Record failed expectations. Defer independent final acceptance to #229/#233.

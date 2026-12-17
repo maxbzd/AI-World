@@ -1,0 +1,29 @@
+{
+  "artifacts": {
+    "report.json": "4979dd881253eb77bc8cacde85ba603bdb6bbed8d62e5e3e2c94f2a496d8b346",
+    "summary.csv": "1f781ad8d7054cf87fba3189c33295dcc7867ae0d60713fafc0dc1a6094b068c"
+  },
+  "cloud_admission": false,
+  "deadline": 1600,
+  "format": "aiworld/offline-receipt/1",
+  "key": "bench-210-demo",
+  "max_gpu_seconds": 600,
+  "max_price_cents": 0,
+  "real_gpu_seconds": 0,
+  "real_remote_jobs": 0,
+  "real_spend": 0,
+  "ref": "synthetic/ai-world-210-demo",
+  "source_sha256": "eb48b9a8491c6e3bcdeb5a63910488c03fa85e3132956d2681b2bb678f4002e1",
+  "template_sha256": "ce65c2f4ffc92bc8f49e73ccdb5930b62bb014d1c70b33f66318bb97c228b39e",
+  "transport": "local-serialized-sdk-fixture",
+  "verified": {
+    "external_calls": 0,
+    "launch_authorization": false,
+    "mode": "smoke",
+    "quality": "not measured",
+    "rules_rows": 3,
+    "smoke_contract_commit": "3ea7ee13f0ee1651f95268ff6c7475030a2e990a",
+    "state": "smoke_complete"
+  },
+  "version": 1
+}
