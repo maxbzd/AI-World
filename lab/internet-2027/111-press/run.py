@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from collections import Counter
 import sqlite3
 import subprocess
 import tempfile
@@ -81,6 +82,9 @@ def measure(target, db):
 
 def effects(rows, staff, summary, metrics):
     other = meetings = refused = cash = 0
+    ordinary = Counter()
+    leisure = Counter()
+    refusals = Counter()
     for seq, t, kind, subject, p in rows:
         for rec in [p, *p.get("actions", [])]:
             for who, d in rec.get("effects", []):
@@ -88,18 +92,26 @@ def effects(rows, staff, summary, metrics):
                     continue
                 if d["type"] == "cash":
                     cash += d["amount"]
+                    # Group cash deltas by the actual resolved primitive, not by
+                    # press timing. Payday and rent are NOT Delta::Cash.
+                    ordinary[rec.get("primitive", {}).get("kind", kind)] += d["amount"]
                 if d["type"] == "life":
                     r = d["record"]
                     if r["change"] == "session" and r["entry"]["activity"] not in ("work", "experience"):
                         other += r["entry"]["minutes"]
+                        leisure[r["entry"]["activity"]] += r["entry"]["minutes"]
                     if r["change"] == "calendar" and r["attended"]:
                         meetings += 1
         if kind == "action_resolved" and p["id"] in staff:
             refused += sum(not a["ok"] for a in p["actions"])
+            refusals.update(a["primitive"]["kind"] for a in p["actions"] if not a["ok"])
+    assert sum(ordinary.values()) == cash and sum(leisure.values()) == other
+    assert sum(refusals.values()) == refused and "press_v1" not in ordinary
     return dict(metrics, events=len(rows), journal=journal_hash(rows), digest=summary["digest"],
                 staff_wallet_minor=sum(summary["wallet"][str(i)] for i in staff),
                 staff_delta_cash_minor=cash, other_leisure_min=other, meetings_attended=meetings,
-                refused=refused, press_min=sum(e[2] for e in summary["work"]))
+                cash_by_action_minor=dict(ordinary), leisure_by_activity_min=dict(leisure),
+                refusals_by_action=dict(refusals), refused=refused, press_min=sum(e[2] for e in summary["work"]))
 
 
 class Session:
