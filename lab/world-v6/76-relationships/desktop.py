@@ -86,7 +86,13 @@ def capture(page, out, name, selector):
     box.scroll_into_view_if_needed()
     assert box.evaluate('(b) => b.scrollWidth <= b.clientWidth+1')
     assert box.evaluate('(b) => b.getBoundingClientRect().left>=0 && b.getBoundingClientRect().right<=innerWidth+1')
-    page.screenshot(path=out / (name + '.jpg'), type='jpeg', quality=88, animations='disabled')
+    # Keep each original Chromium capture small enough to share. Ask the
+    # browser for a more compact full viewport only if the first is too large.
+    for quality in (88, 74, 60, 46, 35):
+        shot = page.screenshot(path=out / (name + '.jpg'), type='jpeg',
+                               quality=quality, animations='disabled')
+        if len(shot) <= 94000:
+            break
 
 
 def exercise(browser, url, data, out, seed, pace):
