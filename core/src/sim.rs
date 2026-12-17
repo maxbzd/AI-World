@@ -164,6 +164,9 @@ impl Sim {
                     );
                 }
             }
+            if let Event::PressV1 { record } = &ev {
+                record.validate(&sim.world, seq, t)?;
+            }
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }

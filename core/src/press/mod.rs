@@ -239,6 +239,9 @@ impl State {
 }
 
 impl Record {
+    pub(crate) fn seq(&self) -> i64 {
+        self.request.expected_revision.saturating_add(1)
+    }
     pub(crate) fn validate(&self, w: &World, seq: i64, t: SimTime) -> Result<()> {
         let r = &self.request;
         let s = &w.press;

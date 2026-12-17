@@ -689,6 +689,7 @@ impl Sim {
             return Err(e);
         }
         self.world.residents.clear();
+        self.world.press.after_roster(1);
         for event in &roster {
             self.world.apply(t, event);
         }
