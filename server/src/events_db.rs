@@ -86,3 +86,29 @@ mod tests {
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
 }
+
+#[cfg(test)]
+mod moderation_privacy {
+    use super::*;
+
+    #[test]
+    fn club_feed_keeps_cursor_but_not_parties_or_text() {
+        let f = tempfile::NamedTempFile::new().unwrap();
+        let db = Connection::open(f.path()).unwrap();
+        db.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+        // Either tag must be enough, even when damage affects one field.
+        for (kind,tag) in [("moderation_v1","moderation"),("wrong","moderation"),("moderation_v1","wrong")] {
+            db.execute("INSERT INTO events(t,kind,subject,payload) VALUES(21,?1,51,?2)",
+                params![kind,json!({"type":tag,"record":{"request":{"actor":51,"text":"private case"}}}).to_string()]).unwrap();
+        }
+        let (rows,last)=events_after(f.path(),0,10).unwrap();
+        assert_eq!(last,3);
+        assert_eq!(rows.len(),3);
+        for row in rows {
+            assert_eq!(row["payload"],json!({"type":"moderation"}));
+            assert_eq!(row["kind"],"moderation_v1");
+            assert!(row["subject"].is_null());
+            assert!(!row.to_string().contains("private case"));
+        }
+    }
+}

@@ -1,0 +1,300 @@
+#[path = "../../lab/internet-2027/166-moderation/rig.rs"]
+mod rig;
+use aiworld_core::{
+    model::Primitive,
+    moderation::{Action::*, Complaint, Finding, Host, Policy, View},
+    sim::Sim,
+    store::Store,
+};
+use rig::{Trial, brain, pack};
+use rusqlite::Connection;
+use std::{
+    path::PathBuf,
+    sync::atomic::{AtomicU64, Ordering},
+};
+static NEXT: AtomicU64 = AtomicU64::new(0);
+struct Folder(PathBuf);
+impl Folder {
+    fn create() -> Self {
+        let p = std::env::temp_dir().join(format!(
+            "mod166-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir(&p).unwrap();
+        Self(p)
+    }
+}
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+fn stage() -> (Folder, Trial) {
+    let d = Folder::create();
+    let db = d.0.join("world.db");
+    drop(Sim::create(&db, pack(), 16601, 16, brain()).unwrap());
+    let t = Trial::open(&db);
+    (d, t)
+}
+fn elected() -> (Folder, Trial) {
+    let (d, mut t) = stage();
+    t.clubs();
+    t.elect(1, Policy::CitedWelcome, vec![5, 6]);
+    (d, t)
+}
+fn note() -> aiworld_core::moderation::Action {
+    Note {
+        text: "Учебный обжиг".into(),
+    }
+}
+#[test]
+fn controls_hold_across_appeal_and_revocation() {
+    let (_d, mut t) = stage();
+    t.prepare();
+    let v = t.exercise();
+    assert!(v["review"].as_i64() > v["appeal"].as_i64());
+}
+#[test]
+fn vote_is_not_a_grant_and_double_vote_does_not_count() {
+    let (_d, mut t) = stage();
+    t.clubs();
+    t.deny(
+        2,
+        1,
+        Nominate {
+            policy: Policy::CitedWelcome,
+            moderators: vec![2, 3],
+        },
+    );
+    t.deny(
+        1,
+        1,
+        Nominate {
+            policy: Policy::OriginalOnly,
+            moderators: vec![5, 5],
+        },
+    );
+    let proposal = t.write(
+        1,
+        1,
+        Nominate {
+            policy: Policy::OriginalOnly,
+            moderators: vec![5, 6],
+        },
+    );
+    for a in [2, 3, 4] {
+        t.write(
+            a,
+            1,
+            Ballot {
+                proposal,
+                approve: true,
+            },
+        );
+    }
+    t.deny(
+        2,
+        1,
+        Ballot {
+            proposal,
+            approve: true,
+        },
+    );
+    assert_eq!(t.deny(2, 1, note()).reason, "no_charter");
+    for a in [1, 5, 6, 7] {
+        t.write(
+            a,
+            1,
+            Ballot {
+                proposal,
+                approve: false,
+            },
+        );
+    }
+    assert!(t.read(2, View::Wall { group: 1, after: 0 }).unwrap()["candidate"].is_null());
+    t.deny(2, 1, note());
+}
+#[test]
+fn untrusted_inputs_do_not_choose_another_world_or_principal() {
+    let (d, t) = elected();
+    let r = t.request(2, 1, note());
+    let copy = d.0.join("copy.db");
+    t.sim().fork(&copy, None).unwrap();
+    let h = Host::open(&copy, &t.sim().pack, true).unwrap();
+    assert_ne!(h.status().unwrap()["world_id"], t.key);
+    assert!(!h.execute(2, &r).unwrap().accepted);
+    assert!(h.read(&t.key, 2, View::Clubs { after: 0 }).is_err());
+    assert!(!t.host.execute(3, &r).unwrap().accepted);
+    assert!(Host::open(&t.db, &t.sim().pack, false).is_err());
+    assert_eq!(t.host.status().unwrap()["revision"], r.expected_revision);
+}
+#[test]
+fn exact_retry_and_stale_clock_and_competing_request() {
+    let (_d, mut t) = elected();
+    let req = t.request(2, 1, note());
+    let other = t.request(3, 1, note());
+    let first = t.host.execute(2, &req).unwrap();
+    assert!(first.accepted);
+    assert!(!t.host.execute(3, &other).unwrap().accepted);
+    let mut changed = req.clone();
+    changed.action = Note {
+        text: "исправленная".into(),
+    };
+    assert_eq!(
+        t.host.execute(2, &changed).unwrap().reason,
+        "request_conflict"
+    );
+    let r = t.request(2, 1, note());
+    assert_eq!(t.host.execute(2, &r).unwrap().reason, "busy");
+    t.advance(first.cost_minutes);
+    assert_eq!(t.host.execute(2, &r).unwrap().reason, "stale_revision");
+    let prior = t.host.execute(2, &req).unwrap();
+    assert!(prior.replayed && prior.cost_minutes == 0 && prior.event_ids == first.event_ids);
+}
+#[test]
+fn rollback_does_not_create_a_receipt() {
+    let (_d, t) = elected();
+    let c = Connection::open(&t.db).unwrap();
+    c.execute_batch("CREATE TRIGGER interrupt BEFORE INSERT ON events WHEN NEW.kind='moderation_v1' BEGIN SELECT RAISE(ABORT,'forced'); END;").unwrap();
+    let r = t.request(2, 1, note());
+    assert!(t.host.execute(2, &r).is_err());
+    assert_eq!(t.host.status().unwrap()["revision"], r.expected_revision);
+    c.execute_batch("DROP TRIGGER interrupt").unwrap();
+    let good = t.host.execute(2, &r).unwrap();
+    assert!(good.accepted && !good.replayed);
+}
+#[test]
+fn corrupted_receipt_fails_saved_and_raw_replay() {
+    let (_d, mut t) = elected();
+    let item = t.write(2, 1, note());
+    let c = Connection::open(&t.db).unwrap();
+    assert_eq!(
+        c.execute(
+            "UPDATE events SET payload=replace(payload,'Учебный','Подменённый') WHERE seq=?",
+            [item]
+        )
+        .unwrap(),
+        1
+    );
+    assert!(t.host.status().is_err());
+    assert!(Sim::open_saved(&t.db, pack(), brain()).is_err());
+    assert!(Sim::open(&t.db, pack(), brain()).is_err());
+}
+#[test]
+fn source_exit_rejoin_and_team_exit_do_not_resurrect_grants() {
+    let (_d, mut t) = stage();
+    t.prepare();
+    let src = t.write(2, 1, note());
+    let post = t.write(3, 3, Quote { source: src });
+    let case = t.write(
+        4,
+        3,
+        Report {
+            item: post,
+            complaint: Complaint::OffTopic,
+        },
+    );
+    assert!(t.see(7, 3, post));
+    t.group_action(7, Primitive::LeaveGroup { group: 1 });
+    t.group_action(7, Primitive::JoinGroup { group: 1 });
+    assert!(!t.see(7, 3, post));
+    t.group_action(5, Primitive::LeaveGroup { group: 3 });
+    t.group_action(5, Primitive::JoinGroup { group: 3 });
+    t.deny(
+        5,
+        3,
+        Decide {
+            case,
+            finding: Finding::OutsideTopic,
+        },
+    );
+    assert!(t.read(5, View::Case { group: 3, case }).is_none());
+    assert!(t.see(6, 3, post));
+}
+#[test]
+fn muted_original_never_leaks_from_a_quote_or_appeal_desk() {
+    let (_d, mut t) = stage();
+    t.prepare();
+    let source = t.write(2, 1, note());
+    let item = t.write(3, 2, Quote { source });
+    let case = t.write(
+        4,
+        2,
+        Report {
+            item,
+            complaint: Complaint::Repost,
+        },
+    );
+    t.write(
+        5,
+        1,
+        Personal {
+            item: source,
+            hidden: true,
+        },
+    );
+    assert!(t.read(5, View::Case { group: 2, case }).is_none());
+    assert!(!t.see(5, 2, item) && t.see(6, 2, item));
+    let desk = t.read(5, View::Desk { group: 2, after: 0 }).unwrap();
+    assert!(desk["cases"].as_array().unwrap().is_empty());
+    t.deny(
+        5,
+        2,
+        Decide {
+            case,
+            finding: Finding::NoReposts,
+        },
+    );
+    t.write(
+        6,
+        2,
+        Decide {
+            case,
+            finding: Finding::NoReposts,
+        },
+    );
+    t.write(
+        5,
+        1,
+        Personal {
+            item: source,
+            hidden: false,
+        },
+    );
+    assert!(!t.see(5, 2, item));
+}
+#[test]
+fn hidden_content_and_read_queries_dont_write_or_grant() {
+    let (_d, mut t) = elected();
+    let item = t.write(2, 1, note());
+    let status = t.host.status().unwrap();
+    for viewer in [0, 8, 9, 999] {
+        assert!(!t.see(viewer, 1, item));
+        assert!(t.read(viewer, View::Wall { group: 1, after: 0 }).is_none());
+    }
+    assert_eq!(t.host.status().unwrap(), status);
+    t.deny(3, 2, Withdraw { item });
+    t.deny(3, 1, Withdraw { item });
+    t.deny(
+        2,
+        1,
+        Report {
+            item,
+            complaint: Complaint::OffTopic,
+        },
+    );
+    t.deny(3, 1, Note { text: "  ".into() });
+    assert_eq!(t.host.status().unwrap(), status);
+}
+#[test]
+fn pending_studio_is_never_implicitly_activated() {
+    let d = Folder::create();
+    let db = d.0.join("draft.db");
+    drop(Sim::create_studio(&db, pack(), 16601, 16, brain()).unwrap());
+    let s = Store::open(&db).unwrap();
+    s.meta_set("studio", "pending").unwrap();
+    let h = Host::open(&db, &pack(), true).unwrap();
+    assert!(h.status().is_err());
+    assert_eq!(s.meta_get("studio").unwrap().as_deref(), Some("pending"));
+}
