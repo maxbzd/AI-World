@@ -81,7 +81,9 @@
         rows.append(card);
       }
     } else {
-      rows.append(node('p','Житель №'+data.actor+' · Подтверждённые действия. Индекс отражает позицию, а не достоверность.','note'));
+      const note = data.actions.some(a => a.kind === 'decide')
+        ? ' Индекс отражает позицию, а не достоверность.' : '';
+      rows.append(node('p','Житель №'+data.actor+' · Подтверждённые действия.'+note,'note'));
       const seen = new Map();
       for (const a of data.actions) {
         const p = data.resolve(a.target);
