@@ -1,0 +1,25 @@
+{
+  "scope": "independent CPU package audit; not a launch ticket",
+  "commits": {
+    "202": "3ea7ee13f0ee1651f95268ff6c7475030a2e990a",
+    "203": "522d9169de703aadf66ebd86b2e2e42409e6036b",
+    "204": "30d1d95ea8cacd3e07ecbe86d30795d5837b4e5f",
+    "205": "4dd0ffb54b90fa597e944e0b2f5dfed6a3678358",
+    "207": "5e2e90e67acb47e11261de082512ad96957df174"
+  },
+  "notebook_sha256": "eb99fe4a87d6d83af7b8e4ad1e66eb4f6365a031bf3c8c36065d7aa48037aa00",
+  "local_smoke_format": "pass",
+  "quality_4b_vs_rules": "insufficient_evidence",
+  "operator_smoke_output_fix": "confirmed",
+  "cloud_admission": false,
+  "real_gpu_seconds": 0,
+  "real_remote_jobs": 0,
+  "unverified": [
+    "4B and 8B generation",
+    "4B training",
+    "Windows",
+    "GPU/server and provider limits",
+    "human-blinded quality",
+    "live game action using the trained adapter"
+  ]
+}
