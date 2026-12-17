@@ -742,3 +742,55 @@ fn month_end_named_sales_are_not_credited_twice() -> Result<()> {
     assert_eq!(s.world.digest(), open(&d.db())?.world.digest());
     Ok(())
 }
+
+// Competing readers load the same SQLite snapshot, then start commands
+// together. Only a committed guard under the write lock may decide the winner.
+fn race(path: &Path, requests: [Request; 2]) -> Result<Vec<Outcome>> {
+    let ready = std::sync::Barrier::new(2);
+    std::thread::scope(|scope| {
+        let jobs = requests.map(|request| {
+            let barrier = &ready;
+            scope.spawn(move || {
+                let mut instance = open(path);
+                barrier.wait();
+                instance
+                    .as_mut()
+                    .map_err(|e| anyhow::anyhow!("{e}"))?
+                    .food_command(god(request.actor), request)
+            })
+        });
+        jobs.into_iter().map(|job| job.join().unwrap()).collect()
+    })
+}
+
+#[test]
+fn last_plate_and_duplicate_payment_from_two_sqlite_sessions() -> Result<()> {
+    let (d, mut s) = sample(159002)?;
+    let lot = stock(&mut s, 1)?;
+    let action = Action::Order {
+        lot,
+        platform: Platform::Glovo,
+        method: Method::Pickup,
+        total_minor: 12345,
+    };
+    let orders = race(&d.db(), [cmd(&s, 3, action), cmd(&s, 6, action)])?;
+    assert_eq!(orders.iter().filter(|r| r.accepted).count(), 1);
+    let order = orders.iter().find(|r| r.accepted).unwrap().event_refs[0];
+    assert_eq!(order, lot + 1);
+    drop(s);
+    let mut s = open(&d.db())?;
+    let buyer = s.world.food.orders[&order].buyer;
+    assert_eq!(menu(&s, buyer)["menu"][0]["stock"], 0);
+    advance(&mut s, 2)?;
+    let before = cash(&s, buyer);
+    let q = cmd(&s, buyer, pay(&s, order));
+    let payments = race(&d.db(), [q.clone(), q.clone()])?;
+    assert_eq!(payments.iter().map(|r| r.amount_minor).sum::<i64>(), 12345);
+    assert_eq!(payments.iter().filter(|r| r.accepted).count(), 1);
+    drop(s);
+    let mut s = open(&d.db())?;
+    assert_eq!(s.food_command(god(buyer), q)?.reason, "replayed");
+    assert_eq!(before - cash(&s, buyer), 12345);
+    assert_eq!(sale(&s)[1], 12345);
+    Ok(())
+}
