@@ -95,30 +95,36 @@ impl Host {
         ensure!(locator(&self.path)? == self.key, "stale_world");
         Ok((store, w, last))
     }
+    // Truncating/copying over a path need not change its creation time.
+    // Also bind the request to this simulation, not only the filesystem.
+    fn scope(&self, w: &World) -> String {
+        let anchor = format!("{}:{}:{}", w.seed, w.start.0, self.pack_hash);
+        format!("{}-{:016x}", self.key, crate::rng::fnv1a(anchor.as_bytes()))
+    }
     pub fn status(&self) -> Result<Value> {
         let (_store, w, revision) = self.snapshot()?;
         Ok(
-            json!({"simulation":"AI World","world_id":self.key,"revision":revision,"at_minute":w.now.0}),
+            json!({"simulation":"AI World","world_id":self.scope(&w),"revision":revision,"at_minute":w.now.0}),
         )
     }
     pub fn read(&self, world_id: &str, viewer: Member, query: View) -> Result<Value> {
-        ensure!(self.key == world_id, DENY);
         let (_store, w, revision) = self.snapshot()?;
+        ensure!(self.scope(&w) == world_id, DENY);
         let data = w
             .moderation
             .view(&w, viewer, query)
             .map_err(anyhow::Error::msg)?;
-        Ok(json!({"world_id":self.key,"revision":revision,"at_minute":w.now.0,"data":data}))
+        Ok(json!({"world_id":self.scope(&w),"revision":revision,"at_minute":w.now.0,"data":data}))
     }
     pub fn execute(&self, principal: Member, r: &Request) -> Result<Receipt> {
         let (store, w, last) = self.snapshot()?;
-        if r.actor != principal || r.world_id != self.key || !adult(&w, principal, w.now) {
+        if r.actor != principal || r.world_id != self.scope(&w) || !adult(&w, principal, w.now) {
             return Ok(Receipt::refuse(last, DENY));
         }
         if let Some((seq, submitted)) = w
             .moderation
             .receipts
-            .get(&(self.key.clone(), r.request_id.clone()))
+            .get(&(r.world_id.clone(), r.request_id.clone()))
         {
             if submitted.actor != principal {
                 return Ok(Receipt::refuse(last, DENY));

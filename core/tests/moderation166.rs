@@ -537,3 +537,39 @@ fn simultaneous_resolutions_share_one_journal_slot() {
     assert_eq!(resolved["first"]["removed"], winner.actor == 5);
     assert_eq!(t.see(3, 1, item), winner.actor == 6);
 }
+
+#[test]
+fn replaced_header_same_file_and_revision_cannot_reuse_old_authority() {
+    let (_d, mut t) = stage();
+    t.clubs();
+    let request = t.request(
+        1,
+        1,
+        Nominate {
+            policy: Policy::OriginalOnly,
+            moderators: vec![5, 6],
+        },
+    );
+    // Simulate a different same-size roster written in place, with path
+    // and file birth time unchanged, before the first moderation record.
+    let c = Connection::open(&t.db).unwrap();
+    assert_eq!(
+        c.execute(
+            "UPDATE events SET payload=json_set(payload,'$.seed',16602) WHERE seq=1",
+            []
+        )
+        .unwrap(),
+        1
+    );
+    let current = t.host.status().unwrap();
+    assert_eq!(current["revision"], request.expected_revision);
+    assert_eq!(current["at_minute"], request.expected_minute);
+    assert_ne!(current["world_id"], request.world_id);
+    assert!(
+        t.host
+            .read(&request.world_id, 1, View::Clubs { after: 0 })
+            .is_err()
+    );
+    assert!(!t.host.execute(1, &request).unwrap().accepted);
+    assert_eq!(t.host.status().unwrap(), current);
+}
