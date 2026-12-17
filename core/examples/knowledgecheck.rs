@@ -42,6 +42,7 @@ fn snapshot(path: &Path, reader: Option<u32>) -> Result<Value> {
         );
         replay.apply(&mut world, revision, SimTime(row.get(1)?), &e)?;
     }
+    drop(rows); // End the first streaming cursor before the second pass.
     replay.finish(&mut world)?;
     ensure!(world.residents.values().all(|r| !r.real));
     if let Some(r) = reader {
