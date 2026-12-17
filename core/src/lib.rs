@@ -33,6 +33,7 @@ pub mod llm;
 pub mod market;
 pub mod mind;
 pub mod mock;
+pub mod moderation;
 pub mod model;
 pub mod pack;
 pub mod pricing;
