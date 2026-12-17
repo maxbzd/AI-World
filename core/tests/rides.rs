@@ -387,6 +387,27 @@ fn old_action_watermark_then_clear_road_and_end_of_shift() {
         },
     )
     .unwrap();
+    // The first 20:00 is NOT free on this seed: the weekly R6 plan
+    // resolves activity for resident 7 through minute 1304 (21:44).
+    assert_eq!(a.rider, 7);
+    assert_eq!(
+        s.ride_quote(a.rider, &clear).unwrap_err().to_string(),
+        "Пассажир занят"
+    );
+    let next = evening.plus_days(1);
+    s.run_until(next).unwrap();
+    let clear = route(a.service, next.0);
+    submit(
+        &mut s,
+        a.driver,
+        "evening_next_day",
+        Action::Duty {
+            service: a.service,
+            district: clear.from.clone(),
+            until: next.0 + 60,
+        },
+    )
+    .unwrap();
     let q = s.ride_quote(a.rider, &clear).unwrap();
     assert_eq!(q.traffic_minutes, 0);
     assert_eq!(q.arrival - q.start, 28);
