@@ -91,7 +91,7 @@ fn lookup(
     let packet = json!({"snapshot":{"world_id":world,"revision":revision,
         "now_minute":s.world.now.0,"documents":docs},"query":q});
     let mut p = Proc::new("node")
-        .args(["--experimental-default-type=module", "rank.mjs"])
+        .arg("rank.mjs")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()?;
