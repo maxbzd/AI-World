@@ -14,6 +14,19 @@ class AuditTest(unittest.TestCase):
     def test_original(self):
         self.assertEqual(verify(self.data, [158001,158002]), 2)
 
+    def test_cli_links_on_new_receipts(self):
+        for c in self.data["cli"]:
+            c["boundary_booking_ids"] = [c["booking"]] * 2
+        self.assertEqual(verify(self.data, [158001,158002]), 2)
+        c = self.data["cli"][0]
+        c["boundary_booking_ids"][-1] -= 2  # earlier, canceled hold; same cash amount
+        with self.assertRaisesRegex(ValueError, "CLI source booking"):
+            verify(self.data, [158001,158002])
+        c["boundary_booking_ids"][-1] += 2
+        c["actors"]["guest"] += 1
+        with self.assertRaisesRegex(ValueError, "CLI identity"):
+            verify(self.data, [158001,158002])
+
     def test_corrupt(self):
         for field, change in [
             ("omitted seed", lambda d: d["cases"].pop()),
