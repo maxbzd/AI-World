@@ -130,6 +130,37 @@ def owner(b, db):
                 review=review, first=case_card["first"], final=case_card["review"])
 
 
+def compare(observed):
+    # Explicit policy counterfactuals for the *same* viewer and placement.
+    # A, B and cached-quote are controls, not additional simulated runs.
+    # (has source, viewer muted, pending, removal in force, expected visibility)
+    cases = {
+        "personal":          (1, 1, 0, 0, 0),
+        "other":             (1, 0, 0, 0, 1),
+        "false_pending":     (1, 0, 1, 0, 1),
+        "false_decided":     (1, 0, 0, 0, 1),
+        "strict_pending":    (1, 0, 1, 0, 1),
+        "loose_pending":     (1, 0, 1, 0, 1),
+        "strict":            (1, 0, 0, 1, 0),
+        "loose":             (1, 0, 0, 0, 1),
+        "contested":         (1, 0, 0, 1, 0),
+        "restored_member":   (1, 0, 0, 0, 1),
+        "restored_outsider": (0, 0, 0, 0, 0),
+        "withdrawn":         (0, 0, 0, 0, 0),
+    }
+    assert observed.keys() == cases.keys()
+    failures = {key: [] for key in ("personal", "automatic", "council", "cached")}
+    for name, (access, muted, pending, removed, expected) in cases.items():
+        personal = access and not muted
+        outcomes = (personal, personal and not pending and not removed, observed[name],
+                    not muted and not removed)
+        for key, result in zip(failures, outcomes):
+            if result != expected:
+                failures[key].append(name)
+    assert not failures["council"] and all(failures[k] for k in ("personal", "automatic", "cached"))
+    return failures
+
+
 def run(b, stock, folder, seed, owner_check):
     original = folder / "fresh.db"
     invoke(stock, "new", "--db", original, "--seed", str(seed), "--residents", "16")
@@ -149,6 +180,7 @@ def run(b, stock, folder, seed, owner_check):
             outcome = json.loads(raw)
             if name == "active":
                 trace = outcome
+                result["policy_errors"] = compare(trace["state"]["observed"])
                 assert trace["seed"] == seed and trace["state"]["cash_delta"] == 0
                 if owner_check:
                     result["trace"] = trace

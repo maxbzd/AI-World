@@ -177,6 +177,7 @@ impl Trial {
     }
     pub fn exercise(&mut self) -> Value {
         use Action::*;
+        let mut observed = json!({});
         let before = self
             .sim()
             .world
@@ -203,6 +204,8 @@ impl Trial {
                 hidden: true,
             },
         );
+        observed["personal"] = json!(self.see(7, 3, loose));
+        observed["other"] = json!(self.see(6, 3, loose));
         assert!(!self.see(7, 3, loose) && self.see(6, 3, loose));
         self.write(
             7,
@@ -230,6 +233,7 @@ impl Trial {
             },
         );
         assert!(self.see(7, 1, source));
+        observed["false_pending"] = json!(self.see(7, 1, source));
         self.write(
             5,
             1,
@@ -239,6 +243,7 @@ impl Trial {
             },
         );
         assert!(self.see(7, 1, source));
+        observed["false_decided"] = json!(self.see(7, 1, source));
         let c1 = self.write(
             4,
             2,
@@ -255,6 +260,8 @@ impl Trial {
                 complaint: Complaint::Repost,
             },
         );
+        observed["strict_pending"] = json!(self.see(7, 2, strict));
+        observed["loose_pending"] = json!(self.see(7, 3, loose));
         for conflicted in [2, 3, 4] {
             assert_eq!(
                 self.deny(
@@ -294,6 +301,8 @@ impl Trial {
             },
         );
         assert!(!self.see(7, 2, strict) && self.see(7, 3, loose) && self.see(7, 1, source));
+        observed["strict"] = json!(self.see(7, 2, strict));
+        observed["loose"] = json!(self.see(7, 3, loose));
         let another = self.write(1, 3, Quote { source });
         let challenge = self.write(
             4,
@@ -312,6 +321,7 @@ impl Trial {
             },
         );
         assert!(!self.see(7, 3, another));
+        observed["contested"] = json!(self.see(7, 3, another));
         let appeal = self.write(1, 3, Appeal { case: challenge });
         assert_eq!(
             self.deny(
@@ -353,6 +363,8 @@ impl Trial {
             },
         );
         self.reload();
+        observed["restored_member"] = json!(self.see(7, 3, another));
+        observed["restored_outsider"] = json!(self.see(8, 3, another));
         assert!(self.see(7, 3, another) && !self.see(8, 3, another));
         assert!(
             self.read(
@@ -377,6 +389,7 @@ impl Trial {
         assert_eq!(card["review"]["team_version"], changed);
         assert_eq!(card["review"]["removed"], false);
         let withdrawn = self.write(2, 1, Withdraw { item: source });
+        observed["withdrawn"] = json!(self.see(7, 3, another));
         for viewer in 1..=8 {
             assert!(
                 !self.see(viewer, 1, source)
@@ -405,6 +418,6 @@ impl Trial {
         json!({"source":source,"strict":strict,"loose":loose,"false_report":false_report,"cancelled":cancel,
                "case":challenge,"first":first,"appeal":appeal,"review":review,"withdrawn":withdrawn,
                "rules_then":card["item"]["rules_version"],"rules_now":changed,
-               "cash_delta":after-before,"minutes":self.minutes,"denials":self.refused,"events":self.trace})
+               "observed":observed,"cash_delta":after-before,"minutes":self.minutes,"denials":self.refused,"events":self.trace})
     }
 }
