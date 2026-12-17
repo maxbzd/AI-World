@@ -17,6 +17,7 @@ pub struct SavedReplay {
     last: i64,
     seen: i64,
     founders: u32,
+    housing_seal: Option<String>,
 }
 
 impl SavedReplay {
@@ -38,6 +39,8 @@ impl SavedReplay {
             last,
             seen: 0,
             founders: 0,
+            housing_seal: c.query_row("SELECT (SELECT value FROM meta WHERE key=?1)",
+                [crate::housing::SEAL], |r| r.get(0))?,
         })
     }
 
@@ -93,6 +96,8 @@ impl SavedReplay {
             "Не хватает начальных записей жителей"
         );
         ensure!(world.housing.next(world, self.now)?.is_none(), "Пропущено событие жилья");
+        ensure!(self.housing_seal == world.housing.seal.map(|n| n.to_string()),
+            "Изменена история жилья");
         world.now = self.now;
         Ok(())
     }

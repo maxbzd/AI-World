@@ -378,7 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
-    pub(crate) housing: crate::housing::Housing,
+    pub housing: crate::housing::Housing,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -414,6 +414,7 @@ impl World {
     }
 
     fn close_commitments(&mut self, id: ResidentId, t: SimTime) {
+        self.housing.close_for(&mut self.residents, id);
         self.initiatives.close_for(id, t);
         self.projects.close_for(id, t);
         self.society.close_for(id, t);
@@ -856,10 +857,12 @@ impl World {
                 r.properties.push(prop.clone());
             }
             Delta::PropertyDrop { id } => {
+                self.housing.retire(rid, *id);
                 r.life.assets_sold += 1;
                 r.properties.retain(|p| p.id != *id);
             }
             Delta::PropertyRent { id, rent_minor, vacant_months } => {
+                if *rent_minor > 0 { self.housing.retire(rid, *id); }
                 if let Some(p) = r.properties.iter_mut().find(|p| p.id == *id) {
                     p.rent_minor = *rent_minor;
                     p.vacant_months = *vacant_months;
@@ -995,7 +998,7 @@ impl World {
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
         match ev {
-            Event::HousingV1 { record } => crate::housing::apply(self, record),
+            Event::HousingV1 { record } => crate::housing::apply(self, t, record),
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;
@@ -1424,6 +1427,7 @@ impl World {
                 if let Some(h) = self.residents.get_mut(to) {
                     let (np, nc) = (props.len(), cars.len());
                     for mut p in props {
+                        self.housing.inherited(*from, p.id, *to, h.next_asset_id());
                         p.id = h.next_asset_id();
                         h.life.assets_bought += 1;
                         p.loan = None;
@@ -2123,6 +2127,7 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = self.housing.fingerprint(original);
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }

@@ -21,3 +21,7 @@ path = "src/main.rs"
 [[example]]
 name = "social80"
 path = "../lab/world-v6/80-social/run.rs"
+
+[[example]]
+name = "housing158_lab"
+path = "../lab/internet-2027/158-housing/route.rs"

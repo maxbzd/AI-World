@@ -185,8 +185,16 @@ impl Sim {
                 bail!("Пропущено событие жилья");
             }
         }
+        sim.check_housing_snapshot()?;
         sim.rebuild_queue();
         Ok(sim)
+    }
+
+    fn check_housing_snapshot(&self) -> Result<()> {
+        if self.store.meta_get(crate::housing::SEAL)? != self.world.housing.seal.map(|n| n.to_string()) {
+            bail!("История жилья изменилась: откройте мир заново");
+        }
+        Ok(())
     }
 
     /// Copies the world to a new file, optionally changing the seed so the future diverges.
@@ -226,6 +234,9 @@ impl Sim {
     fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
         self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
+        if matches!(ev, Event::HousingV1 { .. }) {
+            self.store.meta_set(crate::housing::SEAL, &self.world.housing.seal.expect("validated boundary").to_string())?;
+        }
         if let Event::ActionResolved { id, actions, .. } = &ev {
             for a in actions.iter().filter(|a| a.ok) {
                 if let Primitive::Plan { days, .. }
@@ -362,7 +373,9 @@ impl Sim {
         }
         let t = self.world.now;
         self.store.begin()?;
-        let res = self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() });
+        let res = self.check_housing_snapshot().and_then(|_| {
+            self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() })
+        });
         match res {
             Ok(()) => self.store.commit()?,
             Err(e) => {
@@ -503,6 +516,7 @@ impl Sim {
     }
 
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
+        self.check_housing_snapshot()?;
         while let Some(Reverse(task)) = self.queue.peek().copied() {
             if task.at > until {
                 break;
@@ -1123,6 +1137,10 @@ impl Sim {
             judge.resolve(&self.world, id, intent, &prims, t, &context)?
         };
         self.store.begin()?;
+        if let Err(e) = self.check_housing_snapshot() {
+            self.store.rollback()?;
+            return Err(e);
+        }
         self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
         self.store.commit()?;
         Ok(actions)

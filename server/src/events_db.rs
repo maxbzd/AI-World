@@ -86,3 +86,49 @@ mod tests {
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
 }
+
+#[cfg(test)]
+mod housing_privacy {
+    use super::*;
+    #[test]
+    fn housing_is_opaque_even_with_a_wrong_projection_column() {
+        let path = std::env::temp_dir().join(format!("private-rent-{}.db", std::process::id()));
+        std::fs::OpenOptions::new()
+            .create_new(true)
+            .write(true)
+            .open(&path)
+            .unwrap();
+        let c = Connection::open(&path).unwrap();
+        c.execute_batch(
+            "CREATE TABLE events(seq INTEGER,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)",
+        )
+        .unwrap();
+        for (i, (kind, ty)) in [
+            ("housing_v1", "housing_v1"),
+            ("other", "housing_v1"),
+            ("housing_v1", "other"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            c.execute(
+                "INSERT INTO events VALUES (?1,1,?2,777,?3)",
+                params![
+                    i as i64 + 1,
+                    kind,
+                    json!({"type":ty,"record":{"guest":777,"receipt":"private-key"}}).to_string()
+                ],
+            )
+            .unwrap();
+        }
+        let (rows, last) = events_after(&path, 0, 10).unwrap();
+        assert_eq!((rows.len(), last), (3, 3));
+        for ev in rows {
+            assert!(ev["subject"].is_null());
+            assert_eq!(ev["kind"], "housing_v1");
+            assert_eq!(ev["payload"], json!({"type":"housing_v1"}));
+        }
+        drop(c);
+        std::fs::remove_file(path).unwrap();
+    }
+}

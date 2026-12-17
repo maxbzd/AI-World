@@ -147,12 +147,17 @@ impl Store {
     /// One ordered read snapshot. Borrow the SQLite text only until the next step;
     /// replay can drop each decoded event before reading the next one.
     pub(crate) fn visit_events(&self, mut visit: impl FnMut(i64, SimTime, Event) -> Result<()>) -> Result<()> {
-        let mut st = self.conn.prepare("SELECT t, payload, seq FROM events ORDER BY seq")?;
+        let mut st = self.conn.prepare("SELECT t, payload, seq, kind, subject FROM events ORDER BY seq")?;
         let mut rows = st.query([])?;
         while let Some(row) = rows.next()? {
             let t = SimTime(row.get(0)?);
             let payload = row.get_ref(1)?.as_str()?;
-            visit(row.get(2)?, t, serde_json::from_str(payload).context("corrupt event payload")?)?;
+            let event: Event = serde_json::from_str(payload).context("corrupt event payload")?;
+            if matches!(event, Event::HousingV1 { .. }) || row.get_ref(3)?.as_str()? == "housing_v1" {
+                anyhow::ensure!(row.get_ref(3)?.as_str()? == event.kind() && row.get::<_, Option<u32>>(4)?.is_none(),
+                    "Повреждён индекс жилья");
+            }
+            visit(row.get(2)?, t, event)?;
         }
         Ok(())
     }
