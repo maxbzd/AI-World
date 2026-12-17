@@ -14,7 +14,8 @@ args=parser.parse_args()
 out=args.destination.resolve()
 assert not out.exists() and Path.cwd() not in out.parents
 out.mkdir(parents=True)
-for file in ["Cargo.toml","Cargo.lock","app/Cargo.toml","server/Cargo.toml"]:
+for file in ["Cargo.toml","Cargo.lock","app/Cargo.toml","server/Cargo.toml","lab/fixtures.json","lab/study-v1.json",
+    "data/world/migration.toml","data/world/start_cities.toml"]:
     (out/file).parent.mkdir(exist_ok=True,parents=True)
     shutil.copyfile(file,out/file)
 for tree in ["core","server/src","app/src","data/world/kyiv-2019","data/world/cities",
