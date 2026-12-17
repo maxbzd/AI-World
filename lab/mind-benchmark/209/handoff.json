@@ -1,0 +1,49 @@
+{
+  "version": "open209-v1",
+  "producer": 209,
+  "consumers": [
+    210,
+    228
+  ],
+  "registration": {
+    "brief": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+    "registry208": "0d68d876ae702ad0e0276fa5a38aca76d3457fb1",
+    "schema211": "213b0c311d43d9e4e118c4194d90b493cf4de68e",
+    "rules203": "522d9169de703aadf66ebd86b2e2e42409e6036b",
+    "protocol230": "7970729f392cf278ba9b8d7a69d35356f16e79f0"
+  },
+  "plan": {
+    "path": "evidence/plan.jsonl",
+    "bytes": 35028,
+    "sha256": "2fe84c6798d59b374d15dedab36aa3969aef8d8d20831e06eee86670055e9758"
+  },
+  "observations": {
+    "path": "evidence/public.jsonl",
+    "bytes": 3390,
+    "sha256": "4c9de4edc96a4d19c3b2e8f92c6891175d8573cca578d628a98e54769a812a28"
+  },
+  "attempts": {
+    "path": "evidence/attempts.jsonl",
+    "bytes": 58143,
+    "sha256": "33b87dbdab6758e81460b53ad5adb0d1a615bf5b4bd60c2c45f48d93f31788c6"
+  },
+  "trace": {
+    "path": "evidence/tokenization.jsonl",
+    "bytes": 60939,
+    "sha256": "9c29c24a6ca6662a20a48f79ee5fcd4d15fb222d9ec811c353aba76737a23a7e"
+  },
+  "runtime": {
+    "path": "evidence/runtime.json",
+    "bytes": 1601,
+    "sha256": "0bd620f799a8d30814cb06e4bca291dd2635bdf5e40d7d2c51600178c5871dc2"
+  },
+  "observed_roles": [
+    "rules",
+    "real_model (all blocked before generation)"
+  ],
+  "fixture_results": "evidence/tiny*.json (never join as candidate results)",
+  "missing": "All four full 4B-class checkpoint payloads; unknown full-model cold/warm, accuracy, game outcomes",
+  "launch_authorization": false,
+  "paid_or_external_jobs": 0,
+  "ready_for": "offline parsing and review only"
+}

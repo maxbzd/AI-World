@@ -1,0 +1,55 @@
+[
+  {
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "tokenizer_load_ms": 467.526,
+    "missing_weight_files": [
+      "model-00001-of-00003.safetensors",
+      "model-00002-of-00003.safetensors",
+      "model-00003-of-00003.safetensors"
+    ],
+    "model_load_ms": null,
+    "first_generation_ms": null,
+    "warm_generation_ms": [],
+    "live_submission": false,
+    "preflight": "missing_weight_files"
+  },
+  {
+    "revision": "4cc6dfb1c59603ce2f21435f8431b6602e613054",
+    "tokenizer_load_ms": 392.127,
+    "missing_weight_files": [
+      "model-00001-of-00002.safetensors",
+      "model-00002-of-00002.safetensors"
+    ],
+    "model_load_ms": null,
+    "first_generation_ms": null,
+    "warm_generation_ms": [],
+    "live_submission": false,
+    "preflight": "missing_weight_files"
+  },
+  {
+    "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "tokenizer_load_ms": 552.419,
+    "missing_weight_files": [
+      "model.safetensors-00001-of-00002.safetensors",
+      "model.safetensors-00002-of-00002.safetensors"
+    ],
+    "model_load_ms": null,
+    "first_generation_ms": null,
+    "warm_generation_ms": [],
+    "live_submission": false,
+    "preflight": "missing_weight_files"
+  },
+  {
+    "revision": "945c40a4aa6f534d434a353207b8d42ecf7a5293",
+    "tokenizer_load_ms": 705.742,
+    "missing_weight_files": [
+      "model-00000-of-00002.safetensors",
+      "model-00001-of-00002.safetensors"
+    ],
+    "model_load_ms": null,
+    "first_generation_ms": null,
+    "warm_generation_ms": [],
+    "live_submission": false,
+    "preflight": "missing_weight_files"
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "planned": 120,
+  "primary": 120,
+  "status_by_method": {
+    "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay@free": {
+      "blocked": 12
+    },
+    "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay@structured": {
+      "blocked": 12
+    },
+    "InternScience/Agents-A1-4B@free": {
+      "blocked": 12
+    },
+    "InternScience/Agents-A1-4B@structured": {
+      "blocked": 12
+    },
+    "Qwen/Qwen3-4B-Instruct-2507@free": {
+      "blocked": 12
+    },
+    "Qwen/Qwen3-4B-Instruct-2507@structured": {
+      "blocked": 12
+    },
+    "Qwen/Qwen3.5-4B@free": {
+      "blocked": 12
+    },
+    "Qwen/Qwen3.5-4B@structured": {
+      "blocked": 12
+    },
+    "rules203": {
+      "ok": 2,
+      "error": 10
+    },
+    "visible-rule209": {
+      "ok": 9,
+      "abstained": 3
+    }
+  },
+  "template_pass": 96,
+  "real_model_completed": 0,
+  "closed_evaluation": false,
+  "external_cost": 0,
+  "cloud_admission": false
+}

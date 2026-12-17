@@ -1,0 +1,158 @@
+{
+  "schema_version": "2.0.0",
+  "producer": "AI World agent 209",
+  "created_at": "2026-12-17T21:51:05.955691+00:00",
+  "inputs": [
+    {
+      "source": "brief",
+      "sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3"
+    },
+    {
+      "source": "registry208",
+      "sha": "0d68d876ae702ad0e0276fa5a38aca76d3457fb1"
+    },
+    {
+      "source": "schema211",
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e"
+    },
+    {
+      "source": "rules203",
+      "sha": "522d9169de703aadf66ebd86b2e2e42409e6036b"
+    },
+    {
+      "source": "protocol230",
+      "sha": "7970729f392cf278ba9b8d7a69d35356f16e79f0"
+    }
+  ],
+  "files": [
+    {
+      "path": "PLAN.md",
+      "bytes": 1700,
+      "sha256": "3376f5769ad8220a58696bc8c7bf777e1e05bbd587e383b3c5024de58fba0bf1"
+    },
+    {
+      "path": "README.md",
+      "bytes": 8420,
+      "sha256": "6cb36f998ff4e90d1dfe682bec7eca3ddbc9bb1405328622cf0a1290c05a6efc"
+    },
+    {
+      "path": "audit.py",
+      "bytes": 2471,
+      "sha256": "af82ea7e77b08e22a51f87bb78e4dad893e55e1118e84f32485a1fdade4d8e25"
+    },
+    {
+      "path": "check.py",
+      "bytes": 1067,
+      "sha256": "0770bd3d93e849d9f3a7fb36bf51117448d80ffed1eb19d29e66461da0014224"
+    },
+    {
+      "path": "engine.py",
+      "bytes": 8710,
+      "sha256": "177fb5620cfb87eb5b59663ec8658bbb6e563b37bdd84ef1c73a56943b2321a0"
+    },
+    {
+      "path": "evidence/attempts.jsonl",
+      "bytes": 58143,
+      "sha256": "33b87dbdab6758e81460b53ad5adb0d1a615bf5b4bd60c2c45f48d93f31788c6"
+    },
+    {
+      "path": "evidence/plan.jsonl",
+      "bytes": 35028,
+      "sha256": "2fe84c6798d59b374d15dedab36aa3969aef8d8d20831e06eee86670055e9758"
+    },
+    {
+      "path": "evidence/public.jsonl",
+      "bytes": 3390,
+      "sha256": "4c9de4edc96a4d19c3b2e8f92c6891175d8573cca578d628a98e54769a812a28"
+    },
+    {
+      "path": "evidence/reference457.json",
+      "bytes": 179,
+      "sha256": "ae8a52adb827470efec5a714bce7b3fd0917408d197bc0ed90b3f046d289e0c8"
+    },
+    {
+      "path": "evidence/reference581.json",
+      "bytes": 531,
+      "sha256": "96d0fd1aaf5cfc07ae93f0a7b49b32ff70247a1bb8a2645e7683ce136a307635"
+    },
+    {
+      "path": "evidence/runtime.json",
+      "bytes": 1601,
+      "sha256": "0bd620f799a8d30814cb06e4bca291dd2635bdf5e40d7d2c51600178c5871dc2"
+    },
+    {
+      "path": "evidence/summary.json",
+      "bytes": 923,
+      "sha256": "547d60935f76c2c55f68f732db9b8a08cbc86df82bdf48003d1c5ea7836d23da"
+    },
+    {
+      "path": "evidence/tiny3-roleplay-runtime.json",
+      "bytes": 394,
+      "sha256": "bae06ff69be68c48f12324ef42cbe41076fe43a2148c124991bef531025b3811"
+    },
+    {
+      "path": "evidence/tiny3.json",
+      "bytes": 395,
+      "sha256": "d33df2a8dc9776960e68d62df1e9ddbe1e2e3066280f86a0831e4f55e3e7a024"
+    },
+    {
+      "path": "evidence/tiny35.json",
+      "bytes": 410,
+      "sha256": "7985bb396a2d791b67fec3daee2290444f313d6974a7efdd7b908bc41f489ce4"
+    },
+    {
+      "path": "evidence/tokenization.jsonl",
+      "bytes": 60939,
+      "sha256": "9c29c24a6ca6662a20a48f79ee5fcd4d15fb222d9ec811c353aba76737a23a7e"
+    },
+    {
+      "path": "frozen_rule.py",
+      "bytes": 765,
+      "sha256": "bdd7edf6022317cc0815c15e5d66dbf9714476c48aadfc7188b3ce02bc71def9"
+    },
+    {
+      "path": "handoff.json",
+      "bytes": 1605,
+      "sha256": "ecf32a0a4244fa24162806865ee61f2b97755df0bdea9801cbbd0394fb23a90f"
+    },
+    {
+      "path": "native_reference.py",
+      "bytes": 1505,
+      "sha256": "51085765eed1e51dbdb08e0283e77240a24ed1d94ddafc2833c1d0a766849933"
+    },
+    {
+      "path": "prepare.py",
+      "bytes": 1143,
+      "sha256": "c1a649ef5e8f39f10d96da952c5f0351561296c50d7ea3371d9d2879ccc86e53"
+    },
+    {
+      "path": "profiles.py",
+      "bytes": 3520,
+      "sha256": "398f6ba9177904fb293577641b8adb94e806980ec64fec02337133be0d11b497"
+    },
+    {
+      "path": "run.py",
+      "bytes": 8403,
+      "sha256": "48d8c017ce53de25a3bede27919529f19869e1bcfe387a7b5daa2d413d91c868"
+    },
+    {
+      "path": "test209.py",
+      "bytes": 6608,
+      "sha256": "597a72654dd7b4027a9f668b49400fdb593294cf78de6f6bf873fab9b48e97b3"
+    },
+    {
+      "path": "tiny.py",
+      "bytes": 3355,
+      "sha256": "349ced18b135f9df6dee8cff22b795ee7ffe9868ed0832ed467f8bc844535b37"
+    }
+  ],
+  "stage": "isolated tokenizer/rules/fixture verification",
+  "limits": "CPU only; one local worker, 2048 context, 96 new tokens, 60s deadlines; external jobs and spend zero",
+  "environment": "lab",
+  "command": "python3 -B check.py INPUTS",
+  "scope": "Atlas 04 and 29, public loading probes only",
+  "blockers": [
+    "full weights not supplied",
+    "no quality scores or live game / external operator run; no closed final"
+  ]
+}
