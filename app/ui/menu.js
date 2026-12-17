@@ -966,7 +966,7 @@ async function exportPage(host) {
   const el = $('#ex',host);
   if (!list.length) { el.innerHTML = '<div class="card empty"><b>Архив пока пуст</b>После создания мира здесь можно будет сохранить его историю.<div><button class="primary" data-go="new">Новая игра</button></div></div>'; return; }
   el.innerHTML = `<div class="card"><div class="field"><label for="ex-w">Какой мир</label><select id="ex-w">${list.map(w => `<option value="${esc(w.id)}" ${w.id === target ? 'selected' : ''}>${esc(w.name)} — ${esc(w.date || '')}</option>`).join('')}</select></div>
-    <label class="check"><input type="checkbox" id="ex-db" checked><span>Приложить сам файл мира<small>Тогда всю историю можно воспроизвести точь-в-точь. Файл больше, но так надёжнее.</small></span></label>
+    <label class="check"><input type="checkbox" id="ex-db" checked><span>Приложить сам файл мира<small>Тогда всю историю можно воспроизвести точь-в-точь. В файле останутся и частные данные: например, черновики, приглашения и отозванные работы из портфолио. Не публикуйте этот архив.</small></span></label>
     <label class="check"><input type="checkbox" id="ex-calls"><span>Полный журнал запросов к моделям<small>Каждый вопрос модели и её ответ. Без галочки — выборка примерно из 300 запросов. Файл может стать заметно больше.</small></span></label>
     <p class="small muted">API-ключи в выгрузку не попадают. Если в мире есть люди, которых вы описывали сами, их описания будут в файле.</p>
     <button class="primary" id="ex-go">${IC.export} Выгрузить всё</button><div id="ex-res" style="margin-top:14px"></div></div>
