@@ -1,0 +1,30 @@
+№129 · временная сборка, только ядро. Без внешних сервисов.
+№129 / #128 4ebe724410f4f1981f3446a23bb1e9bc1890e72c
+№86 / #80 1e15f11a5828f6fb6c096de9e5dc39e878a6a0e1
+№105 / #101 bf4ae7232d5b95d4fd15c5825f887fa0f31043e6
+
+SHA исходных файлов до склейки joint.py:
+core/src/adoption/choice.rs 973430aa786ddc99e08248c339e11d9adb8b4d95
+core/src/adoption/mod.rs e15a1343f77fbd108e52c3b99fa347f6bbfbd2b4
+core/src/adoption/trade.rs 252cb96b967faa80a982676f18cc197e131b249a
+core/src/adoption/types.rs b6c3b4cbcc92e50322931025c1e6731e3d879118
+core/src/library/journal.rs d983e84d605d58d3df28717e7af5a0baf92fd82e
+core/src/library/media.rs 1376e2ec8a5d376dfc99c5e256bf137260edf4f2
+core/src/library/mod.rs 8e4af405f3b7d0f057c5e91a611800303846779b
+core/src/library/view.rs 1e03b4d6fc222a6308e66950e7c99cc4d2ddcfb1
+
+Команда: cargo test --locked -p aiworld-core --test joint129 joined_clock_wallet_and_withdrawal -- --nocapture --test-threads=1
+
+Первый проход (76ceb61): проверка не учитывала знак возврата в №86. Фрагмент:
+assertion `left == right` failed
+  left: -207
+ right: 207
+
+Исправление: проверяем именно −207, платёж + возврат = 0 и независимый остаток читателя.
+Повтор на 4ebe724, фрагмент вывода:
+Thu Dec 17 09:04:29 UTC 2026
+    Finished `test` profile [unoptimized] target(s) in 1m 58s
+test joined_clock_wallet_and_withdrawal ... store seq=[1388] refund=[1394] support=1392 refund=1397 document=1389 withdrawn=[1395] reader=13801924->13801717->13801616->13801823->13801924 seq=1397
+ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 56.03s
+Thu Dec 17 09:07:23 UTC 2026
