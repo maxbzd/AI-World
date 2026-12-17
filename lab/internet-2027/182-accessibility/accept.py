@@ -182,13 +182,33 @@ def exercise(bw, app, variant, width, height, shots):
     return row
 
 
+def messages(a):
+    events = a.api('/api/events?after=0&limit=3000')
+    check(len(events['events']) == events['head_seq'], 'incomplete journal')
+    return sum(effect.get('type') == 'message'
+               for event in events['events'] if event['kind'] == 'action_resolved'
+               for action in event['payload'].get('actions', [])
+               for _, effect in action.get('effects', []))
+
+
+def prepare(a, seed):
+    a.api('/api/run', {'days':14})
+    count = messages(a)
+    # Keep the failed 14-day observation. Never substitute a different seed or
+    # an invented thread; run the exact same comparison on a later snapshot.
+    print(json.dumps(dict(seed=seed, day14=a.snapshot(), effects=count)), flush=True)
+    if not count:
+        a.api('/api/run', {'days':46})
+        check(messages(a)>0, 'no positive case by day 60')
+
+
 def matrix(bw, args, temp):
     profile = temp/'old'
     with chdir(args.original), desktop(profile, os.environ['BASE']) as a:
         world = a.create(args.seed)
-        a.api('/api/run', {'days':14})
+        prepare(a, args.seed)
         initial = a.snapshot()
-    print(json.dumps(dict(seed=args.seed, initial=initial, chromium=bw.version)), flush=True)
+    print(json.dumps(dict(seed=args.seed, world_id=world, initial=initial, chromium=bw.version)), flush=True)
     variants = {}
     for variant in 'ABC':
         copy = temp/variant

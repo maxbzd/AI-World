@@ -7,7 +7,7 @@ import tempfile
 
 from playwright.sync_api import sync_playwright
 
-from accept import SIZES, capture, check, menu, metrics, reading, settle, tab, visible
+from accept import SIZES, capture, check, menu, messages, metrics, reading, settle, tab, visible
 from desktop import desktop
 
 
@@ -171,10 +171,20 @@ def journey(bw, folder, seed, shots):
         a.create(seed)
         reject(bw, a, shots)
         a.api('/api/run', {'days':14})
+        count = messages(a)
+        print(json.dumps(dict(seed=seed, day14=a.snapshot(), effects=count)), flush=True)
+        if count == 0:
+            # Real negative after a fortnight, independent of the empty day-zero test.
+            p, errors = opened(bw, a)
+            p.get_by_text('В истории пока нет переписок', exact=True).wait_for()
+            check(not p.locator('.msg,.thread,.rd-warning').count() and not errors, errors)
+            p.close()
+            a.api('/api/run', {'days':46})
+            check(messages(a)>0)
         before = a.snapshot()
         delayed(bw, a, shots)
         check(a.snapshot() == before, 'interactions mutated state')
-        a.api('/api/run', {'days':76})
+        a.api('/api/run', {'days':76 if count else 30})
         before = a.snapshot()
         zoom(bw, a, shots)
         check(a.snapshot() == before, 'zoom mutated state')
