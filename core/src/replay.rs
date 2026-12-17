@@ -8,7 +8,7 @@ use crate::{
     world::World,
 };
 use anyhow::{Context, Result, ensure};
-use rusqlite::Connection;
+use rusqlite::{Connection,OptionalExtension};
 
 /// Read the clock and AUTOINCREMENT watermark within the same SQLite read
 /// transaction as the events. A missing clock is not a request to restart.
@@ -17,6 +17,7 @@ pub struct SavedReplay {
     last: i64,
     seen: i64,
     founders: u32,
+    subscription_seal: Option<String>,
 }
 
 impl SavedReplay {
@@ -38,6 +39,7 @@ impl SavedReplay {
             last,
             seen: 0,
             founders: 0,
+            subscription_seal: c.query_row("SELECT value FROM meta WHERE key=?1",[crate::subscriptions::SEAL],|r|r.get(0)).optional()?,
         })
     }
 
@@ -91,6 +93,7 @@ impl SavedReplay {
             world.residents.len() >= self.founders as usize,
             "Не хватает начальных записей жителей"
         );
+        world.subscriptions.verify_seal(self.subscription_seal)?;
         world.now = self.now;
         Ok(())
     }

@@ -113,17 +113,33 @@ struct Sub {
 }
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Book {
+    seal: u64,
+    last_minute: i64,
     offers: BTreeMap<Seq, Offer>,
     subs: BTreeMap<Seq, Sub>,
     processed: BTreeMap<String, Seq>,
 }
+pub(crate) const SEAL: &str = "subscriptions.v1.seal";
 impl Book {
+    fn advanced_seal(&self, record: &Record) -> u64 {
+        crate::rng::mix(
+            self.seal,
+            crate::rng::fnv1a(&serde_json::to_vec(record).expect("serializable receipt")),
+        )
+    }
+    pub(crate) fn verify_seal(&self, value: Option<String>) -> Result<()> {
+        ensure!(
+            value == (!self.is_empty()).then(|| self.seal.to_string()),
+            "subscription seal differs"
+        );
+        Ok(())
+    }
     pub fn is_empty(&self) -> bool {
         self.offers.is_empty()
     }
 }
 fn alive(w: &World, id: Id) -> bool {
-    w.residents.get(&id).is_some_and(|r| r.alive)
+    w.residents.get(&id).is_some_and(|r| r.alive && !r.real)
 }
 fn family(w: &World, a: Id, b: Id) -> bool {
     if a == b {
@@ -132,7 +148,9 @@ fn family(w: &World, a: Id, b: Id) -> bool {
     let (Some(x), Some(y)) = (w.residents.get(&a), w.residents.get(&b)) else {
         return false;
     };
-    x.alive
+    !x.real
+        && !y.real
+        && x.alive
         && y.alive
         && ((x.partner == Some(b)
             && y.partner == Some(a)
@@ -235,7 +253,9 @@ impl Record {
             Action::Renew { subscription, .. } => {
                 let s = b.subs.get_mut(&subscription).unwrap();
                 if t > s.due {
-                    s.anchor = t.ymd().2
+                    s.anchor = t.ymd().2;
+                    s.members.clear();
+                    s.invited.clear();
                 }
                 s.due = self.through.unwrap();
                 s.tier = s.next.take().unwrap();
@@ -265,6 +285,8 @@ impl Record {
                 s.members.remove(&r.actor);
             }
         }
+        b.seal = b.advanced_seal(self);
+        b.last_minute = t.0;
         b.processed.insert(r.request_id.clone(), self.seq);
     }
 }
@@ -273,7 +295,8 @@ fn prepare(w: &World, seq: Seq, t: SimTime, r: &Request) -> Result<Record> {
         seq > 0
             && r.expected_revision == seq - 1
             && r.expected_minute == t.0
-            && t.0 >= 0
+            && t >= w.start
+            && t.0 >= w.subscriptions.last_minute
             && t <= SimTime::from_ymd(9999, 12, 31),
         "stale quote or clock"
     );
@@ -284,6 +307,22 @@ fn prepare(w: &World, seq: Seq, t: SimTime, r: &Request) -> Result<Record> {
         "invalid/used request"
     );
     ensure!(alive(w, r.actor), "resident unavailable");
+    let person = &w.residents[&r.actor];
+    ensure!(
+        crate::life::available(person, t)
+            && (matches!(r.action, Action::Accept { .. } | Action::Leave { .. })
+                || person.age(t) >= 18),
+        "resident unavailable"
+    );
+    ensure!(
+        !w.paths
+            .get(&r.actor)
+            .is_some_and(|p| p.booking.as_ref().is_some_and(|b| b.when == t)
+                || p.history
+                    .iter()
+                    .any(|a| a.at <= t && t.0 - a.at.0 < a.minutes)),
+        "resident busy"
+    );
     let mut amount = 0;
     let mut seller = None;
     let mut through = None;
@@ -463,3 +502,6 @@ pub fn calendar(w: &World, actor: Id) -> Vec<serde_json::Value> {
     rows.sort_by_key(|v| (v.0, v.1));
     rows.into_iter().map(|x| x.2).collect()
 }
+
+#[cfg(test)]
+mod tests;

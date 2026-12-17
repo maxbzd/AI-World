@@ -1,4 +1,6 @@
 //! Offline owner UI. Read-only calendar by default; actions require explicit opt-in.
+#[path = "subscriptions/menu.rs"]
+mod menu;
 use aiworld_core::{
     pack::Pack,
     subscriptions::{Desk, Request},
@@ -23,14 +25,20 @@ struct Args {
     /// Apply one explicit intervention from JSON on stdin. No network or real payment.
     #[arg(long)]
     apply: bool,
+    /// Interactive keyboard menu: inspect terms, confirm or decline a transaction.
+    #[arg(long, conflicts_with = "apply")]
+    manage: bool,
 }
 fn main() -> Result<()> {
     let a = Args::parse();
     ensure!(
-        !a.apply || std::env::var("AIWORLD_SUBSCRIPTIONS").as_deref() == Ok("1"),
+        !(a.apply || a.manage) || std::env::var("AIWORLD_SUBSCRIPTIONS").as_deref() == Ok("1"),
         "writes disabled: AIWORLD_SUBSCRIPTIONS=1 required"
     );
-    let mut d = Desk::open(&a.db, &Pack::load(&a.pack)?, a.actor, a.apply)?;
+    let mut d = Desk::open(&a.db, &Pack::load(&a.pack)?, a.actor, a.apply || a.manage)?;
+    if a.manage {
+        return menu::run(&mut d, a.actor, io::stdin().lock(), io::stdout().lock());
+    }
     let v = if a.apply {
         let mut s = Vec::new();
         io::stdin().take(8193).read_to_end(&mut s)?;

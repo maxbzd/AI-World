@@ -147,6 +147,13 @@ impl Desk {
             ensure!(tx.execute("INSERT INTO events(t,kind,subject,payload) VALUES(?1,'subscription_v1',NULL,?2)",params![w.now.0,&payload])?==1 && tx.last_insert_rowid()==rev+1,"unexpected journal write");
             let exact:bool=tx.query_row("SELECT (SELECT max(seq) FROM events)=?1 AND EXISTS(SELECT 1 FROM events WHERE seq=?1 AND t=?2 AND kind='subscription_v1' AND subject IS NULL AND payload=?3)",params![rev+1,w.now.0,payload],|row|row.get(0))?;
             ensure!(exact, "receipt rewrite");
+            let seal = w.subscriptions.advanced_seal(&rec).to_string();
+            tx.execute("INSERT INTO meta(key,value) VALUES(?1,?2) ON CONFLICT(key) DO UPDATE SET value=excluded.value",params![SEAL,&seal])?;
+            let stored: String =
+                tx.query_row("SELECT value FROM meta WHERE key=?1", [SEAL], |row| {
+                    row.get(0)
+                })?;
+            ensure!(stored == seal, "receipt seal not stored");
             (rec, false)
         };
         tx.commit()?;
