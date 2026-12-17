@@ -459,3 +459,81 @@ fn daily_cap_rejects_without_extra_receipt() {
     );
     assert_eq!(t.deny(2, 1, note()).reason, "daily_limit");
 }
+
+#[test]
+fn simultaneous_resolutions_share_one_journal_slot() {
+    use std::sync::Barrier;
+    use std::thread;
+    let (_d, mut t) = elected();
+    let item = t.write(2, 1, note());
+    let case = t.write(
+        4,
+        1,
+        Report {
+            item,
+            complaint: Complaint::OffTopic,
+        },
+    );
+    let a = t.request(
+        5,
+        1,
+        Decide {
+            case,
+            finding: Finding::OutsideTopic,
+        },
+    );
+    let b = t.request(
+        6,
+        1,
+        Decide {
+            case,
+            finding: Finding::OnTopic,
+        },
+    );
+    let before = t.host.status().unwrap();
+    let gate = Barrier::new(2);
+    let proposals = [a, b];
+    let results = thread::scope(|scope| {
+        let workers = proposals.each_ref().map(|r| {
+            let host = &t.host;
+            let start = &gate;
+            scope.spawn(move || {
+                start.wait();
+                host.execute(r.actor, r)
+            })
+        });
+        workers.map(|w| w.join().unwrap())
+    });
+    let mut committed = None;
+    for (request, result) in proposals.iter().zip(results) {
+        match result {
+            Ok(row) if row.accepted => {
+                assert!(committed.replace(request).is_none());
+                assert_eq!(row.cost_minutes, 10);
+            }
+            Ok(row) => assert_eq!(row.reason, "stale_revision"),
+            Err(e) => {
+                let code = e
+                    .downcast_ref::<rusqlite::Error>()
+                    .and_then(|e| e.sqlite_error_code());
+                assert!(
+                    matches!(
+                        code,
+                        Some(
+                            rusqlite::ErrorCode::DatabaseBusy | rusqlite::ErrorCode::DatabaseLocked
+                        )
+                    ),
+                    "{e:?}"
+                );
+            }
+        }
+    }
+    let winner = committed.unwrap();
+    let replay = t.host.execute(winner.actor, winner).unwrap();
+    assert!(replay.accepted && replay.replayed && replay.cost_minutes == 0);
+    assert_eq!(replay.revision, before["revision"].as_i64().unwrap() + 1);
+    t.reload();
+    let resolved = t.read(2, View::Case { group: 1, case }).unwrap();
+    assert_eq!(resolved["first"]["removed"], winner.actor == 5);
+    assert_eq!(t.see(3, 1, item), winner.actor == 6);
+}
