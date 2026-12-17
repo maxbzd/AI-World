@@ -29,7 +29,7 @@ def add_once(file, anchor, text):
 
 def temporary(root):
     # Only the current workspace sources needed to build the target.
-    for name in ["Cargo.toml", "Cargo.lock", "app/Cargo.toml", "server/Cargo.toml", "lab/study-v1.json",
+    for name in ["Cargo.toml", "Cargo.lock", "app/Cargo.toml", "app/build.rs", "server/Cargo.toml", "lab/study-v1.json",
                  "lab/fixtures.json", "lab/initiatives/weights.json"]:
         dest = root / name
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -40,29 +40,32 @@ def temporary(root):
             shutil.copytree(folder, root / folder, ignore=shutil.ignore_patterns("target"))
     src = root / "core/src"
     for name in ["lib.rs", "events.rs", "replay.rs", "sim.rs", "store.rs", "studio.rs", "world.rs"]:
-        # Apply the individual changes from #105 against their exact parent.
-        # Failing an anchor is a real conflict, not grounds to skip a check.
+        # A repeated Rust line may cease to be unique after one edit. Map
+        # positions against the unmodified base, never the evolving output.
         import difflib
         base = source(BASE, name).splitlines(True)
         donor = source(LIBRARY, name).splitlines(True)
-        out = (src / name).read_text()
-        for tag, i, j, a, b in difflib.SequenceMatcher(None, base, donor, autojunk=False).get_opcodes():
-            if tag == "equal":
-                continue
-            for width in range(1, 20):
-                # The new ArtistsV1 case can immediately follow the anchor.
-                for lo, hi in [(max(0, i - width), j), (i, j + width)]:
-                    old = "".join(base[lo:hi])
-                    if old and out.count(old) == 1:
-                        new = "".join(base[lo:i] + donor[a:b] + base[j:hi])
-                        out = out.replace(old, new)
-                        break
-                else:
+        current = (src / name).read_text().splitlines(True)
+        if current == base:
+            (src / name).write_text("".join(donor))
+            continue
+        # All overlapping files for these two pins have insertions only.
+        # The source-side coordinates delimit exact gaps between base lines.
+        # Reject any unexpected replacement or deletion.
+        additions = {}
+        for edited in (donor, current):
+            matcher = difflib.SequenceMatcher(None, base, edited, autojunk=False)
+            for tag, i, j, a, b in matcher.get_opcodes():
+                if tag == "equal":
                     continue
-                break
-            else:
-                raise ValueError(("unresolved", name, i))
-        (src / name).write_text(out)
+                if tag != "insert" or i != j:
+                    raise ValueError(("unexpected overlap", name, i))
+                additions.setdefault(i, []).extend(edited[a:b])
+        merged = []
+        for i in range(len(base)+1):
+            merged.extend(additions.get(i, []))
+            merged.extend(base[i:i+1])
+        (src / name).write_text("".join(merged))
     (src / "library").mkdir()
     for name in ["mod.rs", "media.rs", "view.rs", "journal.rs"]:
         (src / "library" / name).write_text(source(LIBRARY, "library/" + name))
