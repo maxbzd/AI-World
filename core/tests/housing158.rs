@@ -492,3 +492,88 @@ fn invalid_windows_and_extreme_inputs_are_errors_not_panics() {
         },
     ));
 }
+
+#[test]
+fn stale_engine_cannot_sell_after_an_external_booking() {
+    let d = Db::setup();
+    let mut old = open(&d.db);
+    d.list(Service::Airbnb, Stay::Visit);
+    d.post(d.reserve(&visit(d.a.now)));
+    let before = d.rows();
+    assert!(
+        old.act_now(
+            d.a.owner,
+            "Старая копия",
+            vec![Primitive::SellProperty { id: d.a.property }],
+            d.a.now
+        )
+        .is_err()
+    );
+    assert!(old.run_until(d.a.now.plus_days(2)).is_err());
+    assert_eq!(d.rows(), before);
+    assert!(
+        open(&d.db).world.residents[&d.a.owner]
+            .properties
+            .iter()
+            .any(|p| p.id == d.a.property)
+    );
+}
+
+#[test]
+fn pending_charge_released_before_the_estate() {
+    for guest_died in [false, true] {
+        let d = Db::setup();
+        let before = open(&d.db).world.residents[&d.a.guest].cash_minor;
+        d.list(Service::Airbnb, Stay::Visit);
+        d.post(d.reserve(&visit(d.a.now)));
+        let died = if guest_died { d.a.guest } else { d.a.owner };
+        open(&d.db)
+            .god(vec![died], vec![GodOp::Kill], "Закрытие прав до заезда")
+            .unwrap();
+        assert_eq!(open(&d.db).world.residents[&d.a.guest].cash_minor, before);
+        d.reach(d.a.now.plus_days(3));
+        assert_eq!(Connection::open(&d.db).unwrap().query_row("SELECT count(1) FROM events WHERE json_extract(payload,'$.record.op')='boundary'",[],|r|r.get::<_,i64>(0)).unwrap(),0)
+    }
+}
+
+#[test]
+fn stale_listing_after_market_rental_or_sale_never_revives() {
+    let d = Db::setup();
+    d.list(Service::Booking, Stay::Visit);
+    let p = d.a.property;
+    let mut s = open(&d.db);
+    let a = s
+        .act_now(
+            d.a.owner,
+            "Рыночная аренда",
+            vec![Primitive::RentOut { id: p }],
+            d.a.now,
+        )
+        .unwrap();
+    assert!(a[0].ok, "{}", a[0].note);
+    assert!(d.query(&visit(d.a.now)).quotes.is_empty());
+    let offer = Action::List {
+        property: p,
+        terms: terms(Service::Classifieds, Stay::Move),
+    };
+    d.reject(cmd(&d.fresh(), d.a.owner, "relist", offer));
+}
+
+#[test]
+fn valid_looking_edit_and_mislabelled_index_are_rejected() {
+    let d = Db::setup();
+    let id = d.list(Service::Airbnb, Stay::Visit);
+    let c = Connection::open(&d.db).unwrap();
+    c.execute("UPDATE events SET kind='news',subject=4 WHERE seq=?1", [id])
+        .unwrap();
+    assert!(Sim::open_saved(&d.db, pack(), brain()).is_err());
+    c.execute(
+        "UPDATE events SET kind='housing_v1',subject=NULL WHERE seq=?1",
+        [id],
+    )
+    .unwrap();
+    assert!(Sim::open_saved(&d.db, pack(), brain()).is_ok());
+    c.execute("UPDATE events SET payload=json_set(payload,'$.record.request.action.terms.nightly_minor',6001) WHERE seq=?1",[id]).unwrap();
+    assert!(Sim::open_saved(&d.db, pack(), brain()).is_err());
+    assert!(search(&d.db, shared(), &visit(d.a.now)).is_err());
+}

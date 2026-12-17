@@ -2,8 +2,8 @@
 //! log, not accounts. A stay is a right of occupancy, never a transfer of title.
 use crate::{
     assets::Property,
-    events::Event,
     model::Primitive,
+    rng::{fnv1a, mix},
     time::{MIN_PER_DAY, SimTime},
     world::{Resident, World},
 };
@@ -163,7 +163,7 @@ pub enum Record {
     },
 }
 
-#[derive(Clone, Debug)]
+#[derive(Debug, Clone, Serialize)]
 struct Offer {
     owner: u32,
     property: u32,
@@ -185,6 +185,7 @@ fn dwelling(r: &Resident, property: u32, t: SimTime) -> Result<&Property> {
             && !r.real
             && matches!(p.kind.as_str(), "flat" | "flat2" | "house")
             && p.bought_at <= t
+            && p.loan.is_none()
             && p.rent_minor == 0
             && p.vacant_months == 0
             && !p.city.is_empty()
@@ -240,7 +241,7 @@ impl Offer {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 struct Booking {
     guest: u32,
     offer: Offer,
@@ -250,6 +251,7 @@ struct Booking {
 
 #[derive(Debug, Default, Clone)]
 pub struct Housing {
+    pub(crate) seal: Option<u64>,
     offers: BTreeMap<i64, Offer>,
     bookings: BTreeMap<i64, Booking>,
     // Aggregate result: one immutable command per idempotency key.
@@ -277,7 +279,75 @@ fn busy(w: &World, id: u32, t: SimTime) -> bool {
         })
 }
 
+pub(crate) const SEAL: &str = "housing.v1.seal";
+
 impl Housing {
+    // A checksum for accidental deletion/substitution, not authentication.
+    // One scalar in meta, committed atomically with the corresponding event.
+    pub(crate) fn chain(&self, t: SimTime, record: &Record) -> u64 {
+        mix(
+            self.seal.unwrap_or(158),
+            fnv1a(&serde_json::to_vec(&(t, record)).expect("typed housing event")),
+        )
+    }
+
+    pub(crate) fn fingerprint(&self, original: u64) -> u64 {
+        if self.receipts.is_empty() {
+            return original;
+        }
+        // File/session scope is not a physical state variable.
+        let requests: Vec<_> = self
+            .receipts
+            .values()
+            .map(|(seq, r, amt)| (seq, &r.request_id, r.actor, r.now_minute, &r.action, amt))
+            .collect();
+        let state = serde_json::to_vec(&(&self.offers, &self.bookings, requests))
+            .expect("housing projection");
+        mix(original, fnv1a(&state))
+    }
+
+    // The deceased cannot offer their former property if later revived.
+    // Unstarted stays are refunded, and the dead guest's deposit rejoins
+    // their wallet BEFORE R6 computes the estate. An active lease survives
+    // its original owner's death and follows the actual bequest below.
+    pub(crate) fn close_for(&mut self, residents: &mut BTreeMap<u32, Resident>, id: u32) {
+        self.offers.retain(|_, a| a.owner != id);
+        self.bookings.retain(|_, b| {
+            if b.guest != id && (b.offer.owner != id || b.previous.is_some()) {
+                return true;
+            }
+            let amount = if b.previous.is_none() {
+                b.quote.total_minor
+            } else {
+                b.quote.terms.deposit_minor
+            };
+            if let Some(guest) = residents.get_mut(&b.guest)
+                && let Some(cash) = guest.cash_minor.checked_add(amount)
+            {
+                guest.cash_minor = cash;
+                guest.life.peak_cash = guest.life.peak_cash.max(cash);
+                return false;
+            }
+            true // never drop a claim if the wallet cannot receive it
+        });
+    }
+
+    pub(crate) fn inherited(&mut self, from: u32, old: u32, to: u32, new: u32) {
+        for b in self
+            .bookings
+            .values_mut()
+            .filter(|b| b.offer.owner == from && b.offer.property == old)
+        {
+            b.offer.owner = to;
+            b.offer.property = new;
+        }
+    }
+
+    pub(crate) fn retire(&mut self, id: u32, pid: u32) {
+        self.offers
+            .retain(|_, a| a.owner != id || a.property != pid);
+    }
+
     fn quotes(&self, w: &World, filter: &Filter) -> Result<Vec<Quote>> {
         filter.dates.nights(w.now, filter.stay)?;
         let mut rows: Vec<_> = self
@@ -488,8 +558,23 @@ pub(crate) fn check(w: &World, seq: i64, t: SimTime, record: &Record) -> Result<
     Ok(())
 }
 
-pub(crate) fn apply(w: &mut World, record: &Record) {
+pub(crate) fn apply(w: &mut World, t: SimTime, record: &Record) {
+    // World::apply is also used directly by read-only projections. Reject
+    // malformed/unvalidated records there rather than indexing bad IDs.
+    let seq = match record {
+        Record::Order { request, .. } => {
+            let Some(seq) = request.expected_revision.checked_add(1).filter(|x| *x > 0) else {
+                return;
+            };
+            seq
+        }
+        Record::Boundary { .. } => 1,
+    };
+    if check(w, seq, t, record).is_err() {
+        return;
+    }
     let h = &mut w.housing;
+    h.seal = Some(h.chain(t, record));
     match record {
         Record::Order {
             request: r,
@@ -498,6 +583,7 @@ pub(crate) fn apply(w: &mut World, record: &Record) {
             let seq = r.expected_revision + 1;
             let me = w.residents.get_mut(&r.actor).expect("checked resident");
             me.cash_minor += *actor_change_minor;
+            me.life.peak_cash = me.life.peak_cash.max(me.cash_minor);
             h.receipts
                 .insert(r.request_id.clone(), (seq, r.clone(), *actor_change_minor));
             match &r.action {
@@ -545,10 +631,9 @@ pub(crate) fn apply(w: &mut World, record: &Record) {
             recipient,
             paid_minor,
         } => {
-            w.residents
-                .get_mut(recipient)
-                .expect("checked recipient")
-                .cash_minor += *paid_minor;
+            let payee = w.residents.get_mut(recipient).expect("checked recipient");
+            payee.cash_minor += *paid_minor;
+            payee.life.peak_cash = payee.life.peak_cash.max(payee.cash_minor);
             match step {
                 Step::Arrive => {
                     let b = h.bookings.get_mut(booking).expect("checked arrival");

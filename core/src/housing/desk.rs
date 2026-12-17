@@ -1,11 +1,7 @@
 //! Host-only request path. Open the selected, paused copy afresh under the
 //! writer lock. Returning a reply never precedes a successful commit.
 use super::*;
-use crate::{
-    pack::Pack,
-    replay::SavedReplay,
-    rng::{fnv1a, mix},
-};
+use crate::{events::Event, pack::Pack, replay::SavedReplay};
 use rusqlite::{Connection, OpenFlags, TransactionBehavior, params};
 use std::path::Path;
 
@@ -151,6 +147,12 @@ pub fn submit(
         ],
     )?;
     ensure!(tx.last_insert_rowid() == seq, "Номер записи изменился");
+    if let Event::HousingV1 { record } = &event {
+        tx.execute(
+            "INSERT OR REPLACE INTO meta(key,value) VALUES (?1,?2)",
+            params![SEAL, w.housing.chain(w.now, record).to_string()],
+        )?;
+    }
     tx.commit()?;
     Ok(Outcome {
         accepted: true,
