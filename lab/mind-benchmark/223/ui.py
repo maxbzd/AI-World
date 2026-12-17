@@ -1,5 +1,5 @@
 """Optional end-user route: actual game UI and local-only server, disposable worlds."""
-import argparse, contextlib, json, os, re, shutil, subprocess, tempfile, urllib.request
+import argparse, contextlib, json, os, re, shutil, sqlite3, subprocess, tempfile, urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
@@ -49,6 +49,15 @@ def main():
                         if k==2:need(d['observed'] is True,'lost favourite')
                         n+=1;post(url)
                     version=browser.version;reads.append(n);names.append(name);browser.close()
+        # SIGTERM may leave committed pages in WAL. Checkpoint each isolated copy AFTER
+        # its process exits before immutable reads; otherwise all arms can look stale.
+        for path in db:
+            with contextlib.closing(sqlite3.connect(path)) as c:
+                busy,remaining,flushed=c.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+                need(busy==0 and remaining==flushed,"uncheckpointed comparison")
+            with read(path) as c:
+                now=int(c.execute("SELECT value FROM meta WHERE key='now'").fetchone()[0])
+                need(now==4*1440,"viewer branch did not advance")
         raw=delta(db[0],db[1]);follow=delta(db[0],db[2]);rest=delta(db[0],db[2],True)
         need(sha(src)==pin and names[0]==names[1] and reads==[4,4] and clicked,'source or UI check');need(raw is None and follow and follow['right']['kind']=='god','incorrect observation result')
         info={'chromium':version,'synthetic_seed':223921,'days':4,'founders':20,'actual_dossier_visits_per_arm':reads,'favourite_clicked':clicked,

@@ -14,3 +14,8 @@ tar -xf "$OUT/contract.tar" -C "$OUT/contract"
 cp "$P/driver.rs" "$OUT/src/core/examples/bench223.rs"
 cd "$OUT/src"
 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_OPT_LEVEL=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_TARGET_DIR="$OUT/target" cargo build --locked --offline -j2 -p aiworld-core --example bench223
+if [ "${WITH_UI:-0}" = 1 ]; then
+  git -C "$REPO" archive --output="$OUT/ui.tar" "$B" viewer
+  tar -xf "$OUT/ui.tar" -C "$OUT/src"
+  CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_OPT_LEVEL=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_TARGET_DIR="$OUT/target" cargo build --locked --offline -j2 -p aiworld-server --bin aiworld-server
+fi

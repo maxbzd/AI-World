@@ -14,6 +14,7 @@ def sha(p):
     return h.hexdigest()
 @contextlib.contextmanager
 def read(p):
+    need(not Path(str(p)+'-wal').exists() or Path(str(p)+'-wal').stat().st_size==0,"uncheckpointed immutable read")
     db=sqlite3.connect(p.resolve().as_uri()+"?mode=ro&immutable=1",uri=True)
     try:yield db
     finally:db.close()

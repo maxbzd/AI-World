@@ -1,6 +1,6 @@
 import copy, tempfile, unittest
 from pathlib import Path
-from run import clone,sha
+from run import clone,sha,read
 from audit import load,validate
 class Tests(unittest.TestCase):
     def setUp(self):self.data=load(Path(__file__).resolve().parent/'evidence')
@@ -40,4 +40,9 @@ class Tests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'source hash'):clone(f,d,'aa')
             Path(str(f)+'-wal').touch()
             with self.assertRaisesRegex(ValueError,'quiescent'):clone(f,d,sha(f))
+    def test_immutable_read_refuses_wal(self):
+        with tempfile.TemporaryDirectory() as t:
+            f=Path(t)/'test.db'; f.touch(); Path(str(f)+'-wal').write_bytes(b'pending')
+            with self.assertRaisesRegex(ValueError,'uncheckpointed'):
+                with read(f):pass
 if __name__=='__main__':unittest.main()
