@@ -83,3 +83,20 @@ mod tests {
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
 }
+
+#[cfg(test)]
+mod subscription_privacy_146 {
+    use super::*;
+    #[test]
+    fn public_stream_advances_without_revealing_subscribers_or_terms() {
+        let db = std::env::temp_dir().join(format!("subscription-feed-{}-{}.db",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let conn=Connection::open(&db).unwrap();
+        conn.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+        for (seq,kind,ty) in [(1,"subscription_v1","subscription_v1"),(2,"subscription_v1","god"),(3,"god","subscription_v1")]{
+            conn.execute("INSERT INTO events VALUES(?1,100,?2,19,?3)",params![seq,kind,json!({"type":ty,"private":{"member":19,"amount":2345,"request":"private-token"}}).to_string()]).unwrap();
+        }
+        let(page,cursor)=events_after(&db,0,2).unwrap();assert_eq!((page.len(),cursor),(2,2));
+        let(last,end)=events_after(&db,cursor,2).unwrap();assert_eq!((last.len(),end),(1,3));
+        for row in page.iter().chain(&last){assert_eq!(row["payload"],json!({"type":"subscription_v1"}));assert!(row["subject"].is_null());}
+    }
+}
