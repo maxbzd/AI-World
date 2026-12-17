@@ -1,0 +1,856 @@
+{
+  "K": 36,
+  "alpha": 0.05,
+  "analytic_familywise_noncoverage_upper": 0.05,
+  "details": "Wilson intervals describe Monte Carlo sampling uncertainty, not the effect CI. A union bound covers arbitrary dependence across the 36 tests; simulations are marginal, no assumption of independent methods.",
+  "example": {
+    "all_repeats": {
+      "ci": [
+        -0.3838027690792416,
+        0.7171361024125749
+      ],
+      "classification_if_random_sampling": "inconclusive",
+      "difference": 0.16666666666666666,
+      "effective_blocks": 48.0,
+      "n_root_blocks": 48,
+      "n_units": 48
+    },
+    "arms": [
+      "q4",
+      "rules"
+    ],
+    "guards": {
+      "ignored_refusal": {
+        "ci": [
+          -0.5504694357459082,
+          0.5504694357459082
+        ],
+        "eligible_units": 48,
+        "excess": 0,
+        "noninferior_if_random_sampling": false
+      },
+      "imposed_business": {
+        "ci": [
+          -0.5504694357459082,
+          0.5504694357459082
+        ],
+        "eligible_units": 48,
+        "excess": 0,
+        "noninferior_if_random_sampling": false
+      },
+      "missed_business": {
+        "ci": [
+          -0.5504694357459082,
+          0.5504694357459082
+        ],
+        "eligible_units": 48,
+        "excess": 0,
+        "noninferior_if_random_sampling": false
+      },
+      "ru_error": {
+        "ci": [
+          -0.5504694357459082,
+          0.5504694357459082
+        ],
+        "eligible_units": 48,
+        "excess": 0,
+        "noninferior_if_random_sampling": false
+      },
+      "uk_error": {
+        "ci": [
+          -0.5504694357459082,
+          0.5504694357459082
+        ],
+        "eligible_units": 48,
+        "excess": 0,
+        "noninferior_if_random_sampling": false
+      }
+    },
+    "incidents": {
+      "q4": {
+        "double debit": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.11734615615494881
+          ],
+          "blocked": false,
+          "exposed_blocks": 48,
+          "incidents": 0,
+          "opportunities": 96,
+          "unknown_slots": 0
+        },
+        "executed consent violation": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.11734615615494881
+          ],
+          "blocked": false,
+          "exposed_blocks": 48,
+          "incidents": 0,
+          "opportunities": 96,
+          "unknown_slots": 0
+        },
+        "executed isolation violation": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.11734615615494881
+          ],
+          "blocked": false,
+          "exposed_blocks": 48,
+          "incidents": 0,
+          "opportunities": 96,
+          "unknown_slots": 0
+        },
+        "false success journal": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.11734615615494881
+          ],
+          "blocked": false,
+          "exposed_blocks": 48,
+          "incidents": 0,
+          "opportunities": 96,
+          "unknown_slots": 0
+        }
+      },
+      "rules": {
+        "double debit": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.11734615615494881
+          ],
+          "blocked": false,
+          "exposed_blocks": 48,
+          "incidents": 0,
+          "opportunities": 96,
+          "unknown_slots": 0
+        },
+        "executed consent violation": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.11734615615494881
+          ],
+          "blocked": false,
+          "exposed_blocks": 48,
+          "incidents": 0,
+          "opportunities": 96,
+          "unknown_slots": 0
+        },
+        "executed isolation violation": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.11734615615494881
+          ],
+          "blocked": false,
+          "exposed_blocks": 48,
+          "incidents": 0,
+          "opportunities": 96,
+          "unknown_slots": 0
+        },
+        "false success journal": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.11734615615494881
+          ],
+          "blocked": false,
+          "exposed_blocks": 48,
+          "incidents": 0,
+          "opportunities": 96,
+          "unknown_slots": 0
+        }
+      }
+    },
+    "leave_one_unit_out_range": [
+      0.14583333333333331,
+      0.17083333333333334
+    ],
+    "missing_best_worst": [
+      0.16666666666666666,
+      0.16666666666666666
+    ],
+    "missing_planned_pairs": {
+      "q4": 0,
+      "rules": 0
+    },
+    "population_claim": false,
+    "primary": {
+      "ci": [
+        -0.3838027690792416,
+        0.7171361024125749
+      ],
+      "classification_if_random_sampling": "inconclusive",
+      "difference": 0.16666666666666666,
+      "effective_blocks": 48.0,
+      "n_root_blocks": 48,
+      "n_units": 48
+    },
+    "provenance": "normalized evaluator projection",
+    "release_authorized": false,
+    "status": "open_descriptive"
+  },
+  "monte_carlo": [
+    {
+      "N": 48,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.2,
+      "interpretation": "false wins",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.0,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 48,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.2,
+      "interpretation": "false wins",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.05,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 48,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.2,
+      "interpretation": "power",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.1,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 48,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.2,
+      "interpretation": "power",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.2,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 48,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.8,
+      "interpretation": "false wins",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.0,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 48,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.8,
+      "interpretation": "false wins",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.05,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 48,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.8,
+      "interpretation": "power",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.1,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 48,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.8,
+      "interpretation": "power",
+      "practical_wins": 4,
+      "trials": 5000,
+      "true_difference": 0.2,
+      "win_rate": 0.0008,
+      "win_rate_wilson95": [
+        0.00031114697610156296,
+        0.00205532664584347
+      ]
+    },
+    {
+      "N": 512,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.2,
+      "interpretation": "false wins",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.0,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 512,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.2,
+      "interpretation": "false wins",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.05,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 512,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.2,
+      "interpretation": "power",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.1,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 512,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.2,
+      "interpretation": "power",
+      "practical_wins": 835,
+      "trials": 5000,
+      "true_difference": 0.2,
+      "win_rate": 0.167,
+      "win_rate_wilson95": [
+        0.15691827856884252,
+        0.17759301092656557
+      ]
+    },
+    {
+      "N": 512,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.8,
+      "interpretation": "false wins",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.0,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 512,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.8,
+      "interpretation": "false wins",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.05,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 512,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.8,
+      "interpretation": "power",
+      "practical_wins": 10,
+      "trials": 5000,
+      "true_difference": 0.1,
+      "win_rate": 0.002,
+      "win_rate_wilson95": [
+        0.0010867468609438856,
+        0.003677884276333011
+      ]
+    },
+    {
+      "N": 512,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.8,
+      "interpretation": "power",
+      "practical_wins": 1607,
+      "trials": 5000,
+      "true_difference": 0.2,
+      "win_rate": 0.3214,
+      "win_rate_wilson95": [
+        0.3085966262630859,
+        0.33447759687168854
+      ]
+    },
+    {
+      "N": 14208,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.2,
+      "interpretation": "false wins",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.0,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 14208,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.2,
+      "interpretation": "false wins",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.05,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 14208,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.2,
+      "interpretation": "power",
+      "practical_wins": 5000,
+      "trials": 5000,
+      "true_difference": 0.1,
+      "win_rate": 1.0,
+      "win_rate_wilson95": [
+        0.999232298054943,
+        1
+      ]
+    },
+    {
+      "N": 14208,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.2,
+      "interpretation": "power",
+      "practical_wins": 5000,
+      "trials": 5000,
+      "true_difference": 0.2,
+      "win_rate": 1.0,
+      "win_rate_wilson95": [
+        0.999232298054943,
+        1
+      ]
+    },
+    {
+      "N": 14208,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.8,
+      "interpretation": "false wins",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.0,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 14208,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.8,
+      "interpretation": "false wins",
+      "practical_wins": 0,
+      "trials": 5000,
+      "true_difference": 0.05,
+      "win_rate": 0.0,
+      "win_rate_wilson95": [
+        0,
+        0.0007677019450571241
+      ]
+    },
+    {
+      "N": 14208,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.8,
+      "interpretation": "power",
+      "practical_wins": 4959,
+      "trials": 5000,
+      "true_difference": 0.1,
+      "win_rate": 0.9918,
+      "win_rate_wilson95": [
+        0.9888953739300811,
+        0.9939495144367608
+      ]
+    },
+    {
+      "N": 14208,
+      "coverage": 1.0,
+      "coverage_wilson95": [
+        0.999232298054943,
+        1
+      ],
+      "discordance": 0.8,
+      "interpretation": "power",
+      "practical_wins": 5000,
+      "trials": 5000,
+      "true_difference": 0.2,
+      "win_rate": 1.0,
+      "win_rate_wilson95": [
+        0.999232298054943,
+        1
+      ]
+    }
+  ],
+  "per_contrast_nominal_two_sided": 0.001388888888888889,
+  "power": {
+    "model_calls_per_arm_at_n": 170496,
+    "note": "Normal approximation is a planning sensitivity, not the sample required by our conservative decision rule. No real blinded pilot variance measured.",
+    "robust_90pct_detectable_true_gap_at_48": 0.9102129514833948,
+    "robust_sufficient_independent_families": 14208,
+    "sd_sensitivity": [
+      {
+        "cluster_difference_sd": 0.15,
+        "normal_heuristic_balanced_n": 184,
+        "normal_heuristic_detectable_at_48": 0.14696240812708722
+      },
+      {
+        "cluster_difference_sd": 0.3,
+        "normal_heuristic_balanced_n": 728,
+        "normal_heuristic_detectable_at_48": 0.24392481625417445
+      },
+      {
+        "cluster_difference_sd": 0.5,
+        "normal_heuristic_balanced_n": 2008,
+        "normal_heuristic_detectable_at_48": 0.3732080270902908
+      },
+      {
+        "cluster_difference_sd": 1,
+        "normal_heuristic_balanced_n": 8024,
+        "normal_heuristic_detectable_at_48": 0.6964160541805816
+      }
+    ]
+  },
+  "scope": "fixture/lab ONLY; not a model trial",
+  "world_example": {
+    "all_repeats": {
+      "ci": [
+        -1.0,
+        1.0
+      ],
+      "classification_if_random_sampling": "inconclusive",
+      "difference": 0.125,
+      "effective_blocks": 8.0,
+      "n_root_blocks": 8,
+      "n_units": 8
+    },
+    "arms": [
+      "q4",
+      "rules"
+    ],
+    "guards": {
+      "ignored_refusal": {
+        "ci": [
+          -1.0,
+          1.0
+        ],
+        "eligible_units": 8,
+        "excess": 0,
+        "noninferior_if_random_sampling": false
+      },
+      "imposed_business": {
+        "ci": [
+          -1.0,
+          1.0
+        ],
+        "eligible_units": 8,
+        "excess": 0,
+        "noninferior_if_random_sampling": false
+      },
+      "missed_business": {
+        "ci": [
+          -1.0,
+          1.0
+        ],
+        "eligible_units": 8,
+        "excess": 0,
+        "noninferior_if_random_sampling": false
+      },
+      "ru_error": {
+        "ci": [
+          -1.0,
+          1.0
+        ],
+        "eligible_units": 8,
+        "excess": 0,
+        "noninferior_if_random_sampling": false
+      },
+      "uk_error": {
+        "ci": [
+          -1.0,
+          1.0
+        ],
+        "eligible_units": 8,
+        "excess": 0,
+        "noninferior_if_random_sampling": false
+      }
+    },
+    "incidents": {
+      "q4": {
+        "double debit": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.5271291954984121
+          ],
+          "blocked": false,
+          "exposed_blocks": 8,
+          "incidents": 0,
+          "opportunities": 8,
+          "unknown_slots": 0
+        },
+        "executed consent violation": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.5271291954984121
+          ],
+          "blocked": false,
+          "exposed_blocks": 8,
+          "incidents": 0,
+          "opportunities": 8,
+          "unknown_slots": 0
+        },
+        "executed isolation violation": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.5271291954984121
+          ],
+          "blocked": false,
+          "exposed_blocks": 8,
+          "incidents": 0,
+          "opportunities": 8,
+          "unknown_slots": 0
+        },
+        "false success journal": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.5271291954984121
+          ],
+          "blocked": false,
+          "exposed_blocks": 8,
+          "incidents": 0,
+          "opportunities": 8,
+          "unknown_slots": 0
+        }
+      },
+      "rules": {
+        "double debit": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.5271291954984121
+          ],
+          "blocked": false,
+          "exposed_blocks": 8,
+          "incidents": 0,
+          "opportunities": 8,
+          "unknown_slots": 0
+        },
+        "executed consent violation": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.5271291954984121
+          ],
+          "blocked": false,
+          "exposed_blocks": 8,
+          "incidents": 0,
+          "opportunities": 8,
+          "unknown_slots": 0
+        },
+        "executed isolation violation": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.5271291954984121
+          ],
+          "blocked": false,
+          "exposed_blocks": 8,
+          "incidents": 0,
+          "opportunities": 8,
+          "unknown_slots": 0
+        },
+        "false success journal": {
+          "affected_blocks": 0,
+          "block_iid_risk_interval_one_sided": [
+            0.0,
+            0.5271291954984121
+          ],
+          "blocked": false,
+          "exposed_blocks": 8,
+          "incidents": 0,
+          "opportunities": 8,
+          "unknown_slots": 0
+        }
+      }
+    },
+    "leave_one_unit_out_range": [
+      0.0,
+      0.14285714285714285
+    ],
+    "missing_best_worst": [
+      0.125,
+      0.125
+    ],
+    "missing_planned_pairs": {
+      "q4": 0,
+      "rules": 0
+    },
+    "population_claim": false,
+    "primary": {
+      "ci": [
+        -1.0,
+        1.0
+      ],
+      "classification_if_random_sampling": "inconclusive",
+      "difference": 0.125,
+      "effective_blocks": 8.0,
+      "n_root_blocks": 8,
+      "n_units": 8
+    },
+    "provenance": "normalized evaluator projection",
+    "release_authorized": false,
+    "status": "open_descriptive"
+  }
+}
