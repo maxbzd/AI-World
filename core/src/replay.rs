@@ -13,6 +13,7 @@ use rusqlite::Connection;
 /// Read the clock and AUTOINCREMENT watermark within the same SQLite read
 /// transaction as the events. A missing clock is not a request to restart.
 pub struct SavedReplay {
+    pub(crate) composer: crate::composer::Book,
     now: SimTime,
     last: i64,
     seen: i64,
@@ -38,6 +39,7 @@ impl SavedReplay {
             last,
             seen: 0,
             founders: 0,
+            composer: Default::default(),
         })
     }
 
@@ -76,6 +78,7 @@ impl SavedReplay {
             }
             _ => {}
         }
+        self.composer.observe(world, seq, at, ev)?;
         world.apply(at, ev);
         self.seen = seq;
         Ok(())
@@ -90,6 +93,7 @@ impl SavedReplay {
             world.residents.len() >= self.founders as usize,
             "Не хватает начальных записей жителей"
         );
+        self.composer.finish()?;
         world.now = self.now;
         Ok(())
     }

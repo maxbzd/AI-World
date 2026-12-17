@@ -1,0 +1,148 @@
+#129 · №148 · локальные результаты Rust, без пропуска отрицательных случаев
+Исходный SHA 5f3e190d7498f94ad6a0635a7e2181822f46b224
+Пилот 6a66c2a87859fd5a38d3d35da533901e1d57eadd
+Чистый снимок 918b95595a2539d320760b4639c4b8d58b09cdc3
+В первом запуске чистой копии связь с окружением прервалась на
+business::pilot::tests::held_out_pairs после 6 завершённых примеров.
+Тот же собранный бинарник: --list, затем --exact для всех 107 оставшихся
+имён. 6 + 107 = 113 разных имён библиотеки. Игнорируемые по коду тесты
+не засчитаны как выполненные. Запускался не весь workspace.
+
+Пилот: composer148 + aiworld-server --lib · 16 ok
+ok      changing_data_changes_availability_not_just_text
+ok      corrupt_and_truncated_saves_fail_closed
+ok      disabled_wrong_actor_fork_stale_clock_and_race
+ok      interrupted_second_insert_rolls_back_the_first
+ok      native_minutes_block_overlap_and_day_overflow
+ok      outside_capability_is_never_a_json_flag
+ok      profiles_of_minors_and_real_people_are_unavailable
+ok      rejects_scripts_unknown_effects_dangling_roles_and_impossible_totals
+ok      resident_proposals_are_deterministic_data_not_side_effects
+ok      revisions_need_new_consent_and_recheck_founder
+ok      two_submitters_cannot_double_spend_on_the_same_snapshot
+ok      adapter::scene_tests::scene_is_a_projection_of_current_shared_plans_only
+ok      events_db::composer_receipts_and_the_native_result_are_not_public
+ok      events_db::tests::replay_only_research_values_are_absent_from_public_events
+ok      overview::tests::bounded_latest_first_with_stable_ties
+ok      overview::tests::only_published_and_already_visible
+
+Чистый снимок: изменённая проверка фильтра · 1 ok
+ok      events_db::composer_receipts_and_the_native_result_are_not_public
+
+Чистый снимок: aiworld-core --lib · 111 ok, 2 ignored
+ok      agenda::tests::recall_looks_beyond_the_first_page_and_excludes_future_mail
+ok      assets::tests::builtin_parses_and_names_are_unique
+ok      assets::tests::cars_lose_value_with_age_wear_and_kilometres
+ok      beliefs::tests::evidence_changes_direction_and_saturates
+ok      business::pilot::tests::development_pairs
+ok      business::pilot::tests::explicit_checkout_and_last_seat
+ok      business::pilot::tests::held_out_pairs
+ok      business::pilot::tests::high_tax_cannot_turn_a_receipt_into_an_extra_charge
+ok      business::pilot::tests::large_market_keeps_only_the_cheapest_twenty_four
+ok      business::pilot::tests::negative_control_one_extra_kopiyka_fails_reconciliation
+ok      business::pilot::tests::no_firms_no_category_no_automatic_customers
+ok      business::pilot::tests::old_and_new_log_replay_and_export_for_browser
+ok      business::pilot::tests::ordinary_checkout_at_the_host_is_not_a_second_checkout
+ok      business::pilot::tests::ownership_travel_closure_and_cancellation
+ok      business::pilot::tests::refusal_does_not_pay_or_reserve_and_is_final
+ok      business::pilot::tests::rights_supply_and_budget_are_rechecked_not_trusted
+ok      business::pilot::tests::saved_replay_rejects_a_second_receipt_and_a_one_cent_change
+ok      business::pilot::tests::two_similar_products_and_outside_do_not_also_sell_the_pilot
+ok      business::pilot::tests::write_failure_cannot_spend_or_reserve
+ok      business::tests::dividends_follow_ownership_and_need_a_cushion
+ok      business::tests::mature_good_idea_earns_more_than_a_new_bad_one
+ignored business::tests::print_economics
+ok      business::tests::staff_raise_capacity_and_get_paid
+ok      business::tests::three_months_without_money_closes_a_business
+ok      calendar::tests::birthday_and_easter
+ok      calendar::tests::christmas_week_is_announced
+ok      casting::real_replies::recorded_bad_replies_are_all_repaired
+ok      casting::tests::lenient_reading_accepts_lists_as_text_and_rejects_hollow_replies
+ok      casting::tests::rule_based_portraits_are_complete_and_in_the_brief
+ok      casting::tests::the_stray_brace_slip_of_fast_models_is_repaired
+ok      city_catalog::tests::localized_prices_use_one_conversion_and_keep_unobserved_categories
+ok      identity::tests::a_distant_society_target_is_not_a_six_month_ban_but_the_last_week_takes_precedence
+ok      identity::tests::actual_refusals_change_method_then_pause_without_permanent_lock
+ok      identity::tests::an_unavailable_or_short_slot_is_never_extended
+ok      identity::tests::changing_biography_alone_reaches_real_journal_and_skill
+ok      identity::tests::future_or_foreign_evidence_cannot_change_the_slot
+ok      identity::tests::no_turn_theft_even_when_the_person_has_a_goal
+ok      identity::tests::one_factor_pairs_are_causal_but_name_and_neutral_details_are_not
+ok      identity::tests::ordinary_priority_loss_no_study_model_override_or_overbooking
+ok      identity::tests::promise_precedes_aspiration_until_review
+ok      identity::tests::reopen_preserves_goal_trace_and_next_choices
+ok      identity::tests::use_only_relevant_first_person_cues_never_authority_or_secrets
+ignored identity::trials::paired_worlds
+ok      initiative_runtime::tests::city_and_year_are_hard_gates
+ok      initiative_runtime::tests::frozen_rates_follow_export_order_and_logical_constraint
+ok      initiatives::ideas::tests::every_approach_has_a_skill_and_a_specific_measure
+ok      initiatives::ideas::tests::planning_memory_is_private_bounded_and_time_filtered
+ok      initiatives::ideas::tests::profession_and_budget_change_relevance_without_locking_a_role
+ok      initiatives::ideas::tests::transfer_requires_experience_and_reuses_an_actual_principle
+ok      initiatives::ideas::workshop::tests::a_budget_needs_a_time_window_not_a_single_customer_order
+ok      initiatives::ideas::workshop::tests::attribution_requires_real_access_exact_method_and_no_future_knowledge
+ok      initiatives::ideas::workshop::tests::every_method_fits_every_track_with_unabridged_safeguards
+ok      initiatives::ideas::workshop::tests::exhausted_bad_or_unaffordable_inputs_abstain_without_truncation
+ok      initiatives::ideas::workshop::tests::one_hundred_seven_city_cases_at_boundary_including_unpopulated_city
+ok      initiatives::ideas::workshop::tests::personal_skill_changes_choices_but_generic_skill_is_not_a_profession
+ok      initiatives::ideas::workshop::tests::retry_changes_mechanism_and_probe_but_never_drafts_a_success
+ok      initiatives::ideas::workshop::tests::voluntary_stop_without_known_failure_is_not_a_failed_pilot
+ok      judge::narration_tests::narrated_savings_need_a_real_transaction
+ok      lab::tests::embedded_weights_agree_with_training_runtime
+ok      legal::tests::a_move_plan_shows_the_next_step_until_the_move_is_possible
+ok      legal::tests::a_permit_or_visa_beats_the_default_rule
+ok      legal::tests::a_route_names_what_is_missing
+ok      legal::tests::a_ukrainian_in_2019_needs_no_visa_for_poland_but_one_for_the_uk
+ok      legal::tests::destinations_summarise_the_law_for_this_passport
+ok      legal::tests::missing_entry_rule_does_not_loop_forever
+ok      legal::tests::research_notes_state_the_rules
+ok      legal::tests::rules_change_with_the_date
+ok      legal::tests::stronger_applicants_succeed_more_often
+ok      llm::size_tests::daily_requests_are_shared_until_utc_rollover
+ok      llm::size_tests::the_system_prompt_stays_small
+ok      llm::tests::accepts_activity_name_used_as_kind
+ok      llm::tests::contact_limits_follow_the_actual_neighbours
+ok      llm::tests::parses_a_clean_reply
+ok      llm::tests::parses_social_and_business_actions
+ok      llm::tests::plans_and_current_city_reach_the_model
+ok      llm::tests::rejects_empty_and_non_json
+ok      llm::tests::short_reply_preserves_the_actual_question_and_personal_memory
+ok      llm::tests::survives_fences_prose_and_junk_actions
+ok      market::tests::cheaper_better_closer_sellers_win_more_but_never_everything
+ok      market::tests::closed_businesses_sell_nothing
+ok      market::tests::no_sellers_means_the_outside_world
+ok      mock::decision_tests::city_post_matches_the_resident
+ok      mock::decision_tests::money_question_is_not_automatic_consent
+ok      pricing::tests::inflation_interpolates_and_holds
+ok      pricing::tests::quotes_stay_in_band_and_proposals_are_guarded
+ok      rng::tests::distributions_are_sane
+ok      rng::tests::same_keys_same_stream
+ok      social::reading::tests::direct_world_replay_is_idempotent_for_public_follow
+ok      social::reading::tests::earlier_turn_cannot_hash_future_posts_into_a_mock_request
+ok      social::reading::tests::empty_future_expired_self_and_protected_are_not_discoveries
+ok      social::reading::tests::legacy_actions_have_no_serialized_marker
+ok      social::reading::tests::negative_cases_same_author_same_time_source_substitution_and_effect_substitution
+ok      social::reading::tests::no_interest_is_not_a_mandatory_follow
+ok      social::reading::tests::no_slot_during_meeting_after_long_plans_or_in_distress
+ok      social::reading::tests::one_slot_per_author_with_spam_and_old_subscriptions
+ok      social::reading::tests::ties_in_stock_equal_names_and_posts_do_not_merge_authors
+ok      social::tests::a_blogosphere_is_mostly_small_with_a_rare_giant
+ok      social::tests::craft_helps
+ok      social::tests::engagement_is_deterministic
+ok      social::tests::sponsorship_needs_audience_and_activity
+ok      society::evenings::tests::consent_and_refusal_are_not_payment
+ok      society::evenings::tests::delivery_is_work_not_money_and_review_is_private
+ok      society::evenings::tests::delivery_paid_once_enables_real_next_month_sessions_even_for_dissenters
+ok      society::evenings::tests::exactly_three_valid_evenings_cross_calendar_boundary
+ok      society::evenings::tests::independent_requests_quorum_tie_timeout_and_repeat_vote
+ok      society::evenings::tests::leave_before_or_after_approval_cannot_supply_a_vote_or_nominate_the_worker
+ok      society::evenings::tests::legacy_motion_is_not_a_mandate_even_with_identical_text
+ok      society::evenings::tests::no_duplicate_invitation_while_hired_and_rejection_remains_in_history
+ok      society::evenings::tests::offline_policy_uses_trusted_link_not_a_spoofed_brief
+ok      society::evenings::tests::worker_disappears_or_club_dissolves_after_acceptance
+ok      time::tests::epoch_and_roundtrip
+ok      time::tests::monthly_and_periodic
+ok      time::tests::weekdays
+
+Временная связка трёх зависимостей, 1 ok (трасса в joint.json)
+ok      product_to_current_page_to_application_to_real_action

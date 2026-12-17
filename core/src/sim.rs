@@ -153,6 +153,7 @@ impl Sim {
         let store = Store::open(db)?;
         if saved { store.begin()?; }
         let mut sim = Sim::new(store, pack, brain);
+        let mut composer = crate::composer::Book::default();
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
         sim.store.visit_events(|seq, t, ev| {
             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {
@@ -170,9 +171,11 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            composer.observe(&sim.world, seq, t, &ev)?;
             sim.world.apply(t, &ev);
             Ok(())
         })?;
+        composer.finish()?;
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
             sim.store.commit()?;

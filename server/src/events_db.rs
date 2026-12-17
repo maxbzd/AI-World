@@ -33,6 +33,24 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        // A commitment is not a public post. Suppress both private input
+        // and the associated native action, including the subject.
+        // The marker alone is user-controllable. Check the preceding row
+        // even when the page starts between the two records of a transaction.
+        let paired = kind == "action_resolved"
+            && payload["intent"] == "AI World · личный шаг сервиса №148"
+            && c.query_row(
+                "SELECT EXISTS(SELECT 1 FROM events WHERE seq=?1-1 AND t=?2
+                 AND kind='composer_v1'
+                 AND json_extract(payload,'$.record.request.intent.kind')='run')",
+                params![seq, t],
+                |r| r.get::<_, bool>(0),
+            ).map_err(|e| e.to_string())?;
+        let private = kind == "composer_v1" || payload["type"] == "composer_v1" || paired;
+        let subject = if private {
+            payload = json!({"type":"composer_v1"});
+            None
+        } else { subject };
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -77,4 +95,33 @@ mod tests {
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
+}
+
+#[cfg(test)]
+#[test]
+fn composer_receipts_and_the_native_result_are_not_public() {
+    let f = tempfile::NamedTempFile::new().unwrap();
+    let db = rusqlite::Connection::open(f.path()).unwrap();
+    db.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT);").unwrap();
+    let page = [
+        ("composer_v1", json!({"type":"composer_v1","record":{"request":{"intent":{"kind":"run"}},"private":1}})),
+        ("action_resolved", json!({"type":"action_resolved","intent":"AI World · личный шаг сервиса №148","actions":[{"private":2}]})),
+        ("action_resolved", json!({"type":"action_resolved","intent":"ordinary"})),
+        ("action_resolved", json!({"type":"action_resolved","intent":"AI World · личный шаг сервиса №148"})),
+    ];
+    for (kind, payload) in page {
+        db.execute("INSERT INTO events(t,kind,subject,payload) VALUES (100,?1,12,?2)", params![kind, payload.to_string()]).unwrap();
+    }
+    let (rows, last) = events_after(f.path(), 0, 12).unwrap();
+    assert_eq!(last, 4);
+    let (split, _) = events_after(f.path(), 1, 1).unwrap();
+    assert_eq!(split[0], rows[1]);
+    assert_eq!(rows[3]["subject"], 12);
+    assert_eq!(rows[3]["payload"]["type"], "action_resolved");
+    for r in &rows[..2] {
+        assert!(r["subject"].is_null());
+        assert_eq!(r["payload"], json!({"type":"composer_v1"}));
+    }
+    assert_eq!(rows[2]["subject"], 12);
+    assert_eq!(rows[2]["payload"]["intent"], "ordinary");
 }
