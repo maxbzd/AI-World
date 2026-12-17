@@ -22,6 +22,7 @@ for n,rev in pin.items():
         p.write_bytes(subprocess.check_output(['git','show',rev+':'+name]))
 PY
 cd "$work/lab/mind-free/202"; python -B build.py --check; python -B check_notebook.py
+unset GIT_DIR
 for n in 203 204 205 207; do
  cd "$work/lab/mind-free/$n"
  if [[ $n == 204 ]]; then "$ML_PYTHON" -B -m unittest discover; else python -B -m unittest discover; fi

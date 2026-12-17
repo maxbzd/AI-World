@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess, sys, tempfile, time
 
 HERE=Path(__file__).resolve().parent
-PIN={202:'3ea7ee13f0ee1651f95268ff6c7475030a2e990a',203:'522d9169de703aadf66ebd86b2e2e42409e6036b',204:'30d1d95ea8cacd3e07ecbe86d30795d5837b4e5f',205:'4dd0ffb54b90fa597e944e0b2f5dfed6a3678358',207:'414b78909a92be0dc4cfa7fcf4e21de2f53c41a0'}
+PIN={202:'3ea7ee13f0ee1651f95268ff6c7475030a2e990a',203:'522d9169de703aadf66ebd86b2e2e42409e6036b',204:'30d1d95ea8cacd3e07ecbe86d30795d5837b4e5f',205:'4dd0ffb54b90fa597e944e0b2f5dfed6a3678358',207:'5e2e90e67acb47e11261de082512ad96957df174'}
 NB='AI-World-Mind.ipynb'
 NBHASH='eb99fe4a87d6d83af7b8e4ad1e66eb4f6365a031bf3c8c36065d7aa48037aa00'
 CASEHASH='1e19e278027fd4f20a15855edd084977b564742b86eebc5a4cfffdaa66b0beee'
@@ -79,7 +79,28 @@ def test(args):
         bad=copy.deepcopy(rep);bad['rows'][0]['output']=None
         false_ok=blocked(lambda:parse(bad))
         late=blocked(lambda:parse(rep,'other-run'));check(late,'wrong run')
-        metadata={'pins':PIN,'notebook_sha256':NBHASH,'prereg_sha256':CASEHASH,'case_attempts':attempts,'modes':results,'kernel_double_run':bool(args.kernel_python),'report_validation':{'genuine_rules_smoke':True,'duplicate_rejected':dupe,'empty_success_rejected':false_ok,'late_report_rejected':late},'gpu_seconds':0,'remote_jobs':0,'external_admission':False}
+        check(false_ok,'invalid success still counted')
+        check(s.CONTRACT_NOTEBOOK_SHA256==NBHASH and s.CONTRACT_COMMIT==PIN[202],'contract versions')
+        checks={}
+        for name,field,value in [('unplanned case','case_id','synthetic-new'),('different seed','seed',203),
+                 ('bool seed','seed',True),('negative latency','latency_ms',-1),
+                 ('wrong method','method','base'),('non-ok status','status','invalid_output')]:
+            b=copy.deepcopy(rep);b['rows'][0][field]=value
+            checks[name]=blocked(lambda:parse(b))
+        for name,field,value in [('empty step','first_step',' '),('bad boolean','abstain',0),
+                 ('too long','intent','a'*2001),('missing rationale','rationale',None)]:
+            b=copy.deepcopy(rep);b['rows'][0]['output'][field]=value;checks[name]=blocked(lambda:parse(b))
+        for name in ['short cohort','excess cohort']:
+            b=copy.deepcopy(rep)
+            if name=='short cohort':b['rows'].pop()
+            else:b['rows'].append(copy.deepcopy(b['rows'][0]))
+            b['planned_rows']=len(b['rows']);checks[name]=blocked(lambda:parse(b))
+        check(all(checks.values()),'negative control accepted')
+        b=copy.deepcopy(rep);b['rows'].reverse()
+        reordered=parse(b)
+        check(not reordered['launch_authorization'],'reordered authorization')
+        check(not initial['launch_authorization'] and initial['quality']=='not measured','unexpected admission')
+        metadata={'pins':PIN,'notebook_sha256':NBHASH,'prereg_sha256':CASEHASH,'case_attempts':attempts,'modes':results,'kernel_double_run':bool(args.kernel_python),'report_validation':{'genuine_rules_smoke':True,'duplicate_rejected':dupe,'empty_success_rejected':false_ok,'late_report_rejected':late,'other_rejections':checks,'reordered_succeeded_without_admission':True},'gpu_seconds':0,'remote_jobs':0,'external_admission':False}
         return metadata
 
 if __name__=='__main__':
