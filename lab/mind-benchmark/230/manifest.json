@@ -1,0 +1,58 @@
+{
+  "blockers": [
+    "no private custodian",
+    "no new model outputs",
+    "no measured pilot variance",
+    "no real game/Windows",
+    "no release permission"
+  ],
+  "command": "python3 -B -m unittest -v test230 && python3 -B verify.py",
+  "environment": {
+    "origin": "fixture",
+    "platform": "Linux x86_64",
+    "python": "3.12.16",
+    "scope": "lab"
+  },
+  "files": {
+    "README.md": {
+      "bytes": 9714,
+      "sha256": "995036088852dfc111d1de4fd398b93c13873120062c200d98a4e6aa18204ee0"
+    },
+    "analyze.py": {
+      "bytes": 10490,
+      "sha256": "5e957a82fe18db6124aec38b95f02204a4c3fd3ae3b9cc2942e0f356ba93ea32"
+    },
+    "exercise.py": {
+      "bytes": 4149,
+      "sha256": "9dba07c14af9950349b41bb622d5fee0c0a13089fcd87791a3e380c72647d47e"
+    },
+    "protocol.json": {
+      "bytes": 6662,
+      "sha256": "bf04c0e1632bf7b633cf87aafca90fe7e20e526ab3e10845833fd1aaba92173c"
+    },
+    "stats.json": {
+      "bytes": 19934,
+      "sha256": "8fab2bd5b9c86f128565b011ae36cc589cca26d88bcb792f151c68d990b6e2ae"
+    },
+    "test230.py": {
+      "bytes": 6396,
+      "sha256": "1de19b1eac932371690f1c1f17f388fcb9b80df705ddfd639c691646ddbacf34"
+    },
+    "verify.py": {
+      "bytes": 929,
+      "sha256": "214c169e8f707de6d8f836384cf79765792edb6f3bdf6fc7b8d74928636d453e"
+    }
+  },
+  "inputs": {
+    "brief": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+    "format": "213b0c311d43d9e4e118c4194d90b493cf4de68e",
+    "protocol_freeze": "7970729f392cf278ba9b8d7a69d35356f16e79f0",
+    "public_cases": "45e4cb9fc1c4dc345bd98eec875961f9880f5393",
+    "registry": "0d68d876ae702ad0e0276fa5a38aca76d3457fb1"
+  },
+  "limits": "one process; 120000 synthetic Monte Carlo trials; 0 external model calls, 0 cost",
+  "producer": "\u2116230",
+  "schema_version": "230/1",
+  "scope": "Atlas 29; paired descriptive stats and conservative conditional bounds",
+  "stage": "open preregistration + synthetic CPU verification"
+}
