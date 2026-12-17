@@ -12,7 +12,8 @@ assert not out.exists() and not out.is_relative_to(pathlib.Path.cwd())
 out.mkdir()
 
 # Only send this synthetic test its own source inputs, not saves, user profiles or build products.
-for rel in ("Cargo.toml", "Cargo.lock", "server/Cargo.toml", "app/Cargo.toml", "core/Cargo.toml"):
+for rel in ("Cargo.toml", "Cargo.lock", "server/Cargo.toml", "app/Cargo.toml", "core/Cargo.toml",
+            "lab/study-v1.json", "lab/fixtures.json"):
     (out / rel).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(rel, out / rel)
 for rel in ("core/src", "server/src", "app/src", "lab/world-v6/80-social",
