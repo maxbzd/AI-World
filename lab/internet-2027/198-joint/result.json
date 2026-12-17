@@ -1,0 +1,278 @@
+{
+  "controls": {
+    "198101": [
+      {
+        "creator": 1,
+        "digest": "91382a0d6fc03bfb",
+        "minute": 288000,
+        "seed": 198101
+      },
+      {
+        "events": {
+          "count": 2140,
+          "sha256": "224e2a49b166e473e0f774c84cad177288d1e97d77bb3732a7ab03959630965d"
+        },
+        "meta": {
+          "count": 1,
+          "sha256": "28cdcdae56cb8163bb98856eac90749cbcd084b8701691e0d376f36406a8f555"
+        }
+      }
+    ],
+    "198102": [
+      {
+        "creator": 1,
+        "digest": "ff057334123ec878",
+        "minute": 288000,
+        "seed": 198102
+      },
+      {
+        "events": {
+          "count": 2151,
+          "sha256": "56400140c03924657d2b1c06afe8005c6d8260f8c7bc66d92eaaba02dedb9307"
+        },
+        "meta": {
+          "count": 1,
+          "sha256": "28cdcdae56cb8163bb98856eac90749cbcd084b8701691e0d376f36406a8f555"
+        }
+      }
+    ]
+  },
+  "fresh_copies": 2,
+  "runs_per_copy": 3,
+  "matches": [
+    [
+      {
+        "after": [
+          26432195,
+          1040301
+        ],
+        "before": [
+          26444540,
+          1027956
+        ],
+        "digital_receipt": {
+          "actor": 4,
+          "at_minute": 288000,
+          "kind": "action",
+          "payload_version": 1,
+          "result": {
+            "accepted": true,
+            "amount_minor": 12345,
+            "cost_minutes": 10,
+            "event_refs": [
+              2144
+            ],
+            "post_id": null,
+            "reason": "committed",
+            "revision": 2144
+          },
+          "seq": 2144,
+          "source_refs": [
+            2142,
+            2143
+          ],
+          "target": {
+            "id": 4503599627372637,
+            "kind": "app",
+            "version": 1,
+            "world_id": "slot-one"
+          }
+        },
+        "foreign_writes": 0,
+        "owner": 1,
+        "payer": 4,
+        "prefix": 2140,
+        "read_writes": 0,
+        "registry_seq": [
+          2141
+        ],
+        "repeat_writes": 0,
+        "restart_digest": "fb6ef6f14db791f8",
+        "rows_after": 2144,
+        "same_id_control": false,
+        "seed": 198101,
+        "target": {
+          "id": 4503599627372637,
+          "kind": "app",
+          "world_id": "slot-one"
+        }
+      },
+      {
+        "events": {
+          "count": 2144,
+          "sha256": "cb7d018a65c9e2679bba1ce58c3d0afb74ccfc958f6edd5407f1d923491a1501"
+        },
+        "meta": {
+          "count": 2,
+          "sha256": "d43abe77751aa23de17d31d3df293ecddca2d1d9e8419381718573300359171d"
+        }
+      },
+      {
+        "events": {
+          "count": 2152,
+          "sha256": "eb807845c4274c7c922aad16d3e51935bf30d3ca346d4d506ad43264736cec30"
+        },
+        "meta": {
+          "count": 1,
+          "sha256": "28cdcdae56cb8163bb98856eac90749cbcd084b8701691e0d376f36406a8f555"
+        }
+      }
+    ],
+    [
+      {
+        "after": [
+          74200109,
+          10360652
+        ],
+        "before": [
+          74212454,
+          10348307
+        ],
+        "digital_receipt": {
+          "actor": 9,
+          "at_minute": 288000,
+          "kind": "action",
+          "payload_version": 1,
+          "result": {
+            "accepted": true,
+            "amount_minor": 12345,
+            "cost_minutes": 10,
+            "event_refs": [
+              2155
+            ],
+            "post_id": null,
+            "reason": "committed",
+            "revision": 2155
+          },
+          "seq": 2155,
+          "source_refs": [
+            2153,
+            2154
+          ],
+          "target": {
+            "id": 4503599627372648,
+            "kind": "app",
+            "version": 1,
+            "world_id": "slot-one"
+          }
+        },
+        "foreign_writes": 0,
+        "owner": 1,
+        "payer": 9,
+        "prefix": 2151,
+        "read_writes": 0,
+        "registry_seq": [
+          2152
+        ],
+        "repeat_writes": 0,
+        "restart_digest": "554bb99197b2a164",
+        "rows_after": 2155,
+        "same_id_control": false,
+        "seed": 198102,
+        "target": {
+          "id": 4503599627372648,
+          "kind": "app",
+          "world_id": "slot-one"
+        }
+      },
+      {
+        "events": {
+          "count": 2155,
+          "sha256": "9c858a95797d915d2b19301e57f939a52b87e014a8321411f24f4fb0b779a698"
+        },
+        "meta": {
+          "count": 2,
+          "sha256": "d43abe77751aa23de17d31d3df293ecddca2d1d9e8419381718573300359171d"
+        }
+      },
+      {
+        "events": {
+          "count": 2141,
+          "sha256": "487426ee83a337509870a36196882aedc0f95fe5dc6bbcaa92d129e6d25e690e"
+        },
+        "meta": {
+          "count": 1,
+          "sha256": "28cdcdae56cb8163bb98856eac90749cbcd084b8701691e0d376f36406a8f555"
+        }
+      }
+    ],
+    [
+      {
+        "after": [
+          26432195,
+          1040301
+        ],
+        "before": [
+          26444540,
+          1027956
+        ],
+        "digital_receipt": {
+          "actor": 4,
+          "at_minute": 288000,
+          "kind": "action",
+          "payload_version": 1,
+          "result": {
+            "accepted": true,
+            "amount_minor": 12345,
+            "cost_minutes": 10,
+            "event_refs": [
+              2144
+            ],
+            "post_id": null,
+            "reason": "committed",
+            "revision": 2144
+          },
+          "seq": 2144,
+          "source_refs": [
+            2142,
+            2143
+          ],
+          "target": {
+            "id": 4503599627372637,
+            "kind": "app",
+            "version": 1,
+            "world_id": "slot-one"
+          }
+        },
+        "foreign_writes": 0,
+        "owner": 1,
+        "payer": 4,
+        "prefix": 2140,
+        "read_writes": 0,
+        "registry_seq": [
+          2141
+        ],
+        "repeat_writes": 0,
+        "restart_digest": "fb6ef6f14db791f8",
+        "rows_after": 2144,
+        "same_id_control": true,
+        "seed": 198101,
+        "target": {
+          "id": 4503599627372637,
+          "kind": "app",
+          "world_id": "slot-one"
+        }
+      },
+      {
+        "events": {
+          "count": 2144,
+          "sha256": "cb7d018a65c9e2679bba1ce58c3d0afb74ccfc958f6edd5407f1d923491a1501"
+        },
+        "meta": {
+          "count": 2,
+          "sha256": "d43abe77751aa23de17d31d3df293ecddca2d1d9e8419381718573300359171d"
+        }
+      },
+      {
+        "events": {
+          "count": 2141,
+          "sha256": "487426ee83a337509870a36196882aedc0f95fe5dc6bbcaa92d129e6d25e690e"
+        },
+        "meta": {
+          "count": 1,
+          "sha256": "28cdcdae56cb8163bb98856eac90749cbcd084b8701691e0d376f36406a8f555"
+        }
+      }
+    ]
+  ]
+}

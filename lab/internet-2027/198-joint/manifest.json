@@ -1,0 +1,8 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "registry": "ffd1e4fff2e7849c6f606fe2f1fa59bc06268d8e",
+  "history": "bbd2eb8b5303f1bf03f07ca97df45d8e76129bd0",
+  "reference_99": "250baa6dfe6281b90267d5b0e2422ade726ba0bd",
+  "joint_tree": "de972e2d41550b816ea7a07d5d8068d2de1d3f78",
+  "order": "Registry first, three-way merge history, resolve only four conflicting files. Working examples added after index tree check."
+}
