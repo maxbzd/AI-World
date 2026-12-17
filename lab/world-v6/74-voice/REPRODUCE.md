@@ -32,6 +32,22 @@ python3 scripts/voice-local-verify.py
 python3 "$L/test_data.py"
 python3 "$L/repeat.py" "$L/before.jsonl"
 python3 "$L/verify.py" "$L"/first/{base,small,pauses,auto}.jsonl --sources piper
+python3 "$L/verify.py" "$L"/results/{piper,espeak}-*.jsonl --details
+python3 "$L/verify.py" "$L/results/check.jsonl" --set check --sources piper --arms ABC
+python3 - <<'PY'
+import json
+from pathlib import Path
+L = Path("lab/world-v6/74-voice")
+def rows(paths):
+    return {(r["arm"], r["n"]): r for p in paths for line in p.read_text().splitlines()
+            if (r := json.loads(line))["source"] == "piper"}
+x = rows(L / "first" / (n + ".jsonl") for n in ("base","small","pauses","auto"))
+y = rows((L / "results").glob("piper-*.jsonl"))
+assert x.keys() == y.keys() and len(y) == 144
+for keys in [("pcm","samples"), ("errors","missed","blocked","segments"),
+             ("digits_errors","digits_missed","offers","flags")]:
+    print(keys, "changed", [k for k in x if any(x[k][f] != y[k][f] for f in keys)])
+PY
 ```
 
 `repeat.py` сравнивает с таблицей №51. `verify.py` проверяет охват, хеши и длины пар, ноль запросов, отказы, векторы потерь и суммы. В `missed` единица означает пропуск группы слов соответствующей позиции в TSV. `digits_*` показывает, что было бы при выборе всех доступных чисел, не оценивает действия человека. `total` и `asr` в мс, `rss` в МиБ, `segments` означает запланированные фрагменты (0 при отказе до ASR). В JSONL нет звука или расшифровок. Пересчёт этих файлов не заменяет инференс.
@@ -77,6 +93,8 @@ export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 CARGO_PROFILE_RELEASE_LTO=false
 export CARGO_PROFILE_RELEASE_OPT_LEVEL=0 MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=131072
 cargo --config 'profile.release.package.aiworld-core.codegen-units=256' build --offline --locked --release -j1 -p aiworld-app
 EXE="$CARGO_TARGET_DIR/release/AIWorld"
+export RUST_TEST_THREADS=3
+cargo --config 'profile.release.package.aiworld-core.codegen-units=256' test --offline --locked --release --workspace -j1 --no-fail-fast
 ```
 
 Для воспроизведения проверок интерфейса выше используйте этот `EXE` или стандартный debug. Офлайн-вариант требует заранее загруженного Cargo registry.
