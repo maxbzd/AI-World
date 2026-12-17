@@ -28,7 +28,16 @@ L=lab/internet-2027/158-housing
 B="$D/candidate/debug"
 A="$D/stock/debug/aiworld"
 python3 "$L/owner.py" --stock "$A" --bin "$B" 158001 158002
-python3 "$L/measure.py" --stock "$A" --bin "$B" 158011 158012 158013 158014 158015 158016
+S='158011 158012 158013 158014 158015 158016'
+python3 "$L/owner.py" --stock "$A" --bin "$B" $S > "$D/cli.jsonl"
+python3 "$L/measure.py" --stock "$A" --bin "$B" $S > "$D/measure.jsonl"
+python3 "$L/off.py" --stock "$A" --bin "$B" $S > "$D/off.jsonl"
+python3 "$L/cadence.py" --stock "$A" --bin "$B" "$D/measure.jsonl" > "$D/cadence.jsonl"
+python3 "$L/summary.py" --measure "$D/measure.jsonl" --off "$D/off.jsonl" \
+  --cadence "$D/cadence.jsonl" --owner "$D/cli.jsonl" > "$D/holdout.json"
+python3 "$L/audit.py" holdout "$D/holdout.json"
+python3 "$L/audit.py" pilot "$L/pilot.json"
+(cd "$L" && python3 -m unittest test_audit)
 ```
 
 `owner.py` делает реальные CLI-вызовы: нечитаемая при OFF команда, два объявления,
