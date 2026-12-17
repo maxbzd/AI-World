@@ -300,3 +300,98 @@ fn bankruptcy_and_move_do_not_invent_income() {
         );
     }
 }
+
+#[test]
+fn corrupt_envelopes_and_late_mutations_are_rejected() {
+    if !enabled("corrupt_envelopes_and_late_mutations_are_rejected") {
+        return;
+    }
+    let (p, mut s, a) = File::setup();
+    let q = s.ride_quote(a.rider, &a.route).unwrap();
+    let seq = submit(&mut s, a.rider, "book", terms(&q)).unwrap();
+    // Compare active and bare projections, not only saved Sim (comparison view uses SavedReplay).
+    let mut projected = s.world.clone();
+    let before = projected.digest();
+    let dup = s.store.load_events().unwrap().last().unwrap().clone();
+    projected.apply(dup.0, &dup.1);
+    assert_eq!(projected.digest(), before);
+    let mut blocked = 0;
+    for sql in [
+        "UPDATE events SET subject=1 WHERE seq=(SELECT MAX(seq) FROM events)",
+        "UPDATE events SET kind='effects' WHERE seq=(SELECT MAX(seq) FROM events)",
+        "UPDATE events SET payload=json_set(payload,'$.entry.command.action.quote.driver',999) WHERE seq=(SELECT MAX(seq) FROM events)",
+        "UPDATE events SET payload=json_set(payload,'$.entry.command.action.quote.amount_minor',1) WHERE seq=(SELECT MAX(seq) FROM events)",
+        "UPDATE events SET payload=json_set(payload,'$.entry.command.action.quote.arrival',1) WHERE seq=(SELECT MAX(seq) FROM events)",
+        "UPDATE events SET t=t-1 WHERE seq=(SELECT MAX(seq) FROM events)",
+        "UPDATE meta SET value=CAST(value AS INTEGER)+44 WHERE key='now'",
+        "DELETE FROM events WHERE seq=(SELECT MAX(seq) FROM events)",
+    ] {
+        let fork = File::new();
+        s.fork(&fork.0, None).unwrap();
+        fork.db().execute_batch(sql).unwrap();
+        assert!(open(&fork.0).is_err(), "{sql}");
+        blocked += 1;
+    }
+    assert_eq!(blocked, 8);
+    s.run_until(SimTime(q.arrival)).unwrap();
+    let (arrival, t, result) = s.ride_arrivals().unwrap().remove(0);
+    assert!(arrival > seq && t.0 == q.arrival && result.ride == seq);
+    for id in [a.rider, a.driver] {
+        assert!(
+            s.act_now(
+                id,
+                "Переиграть",
+                vec![Primitive::SpendTime {
+                    activity: Activity::Relax,
+                    minutes: 1
+                }],
+                SimTime(q.start)
+            )
+            .is_err()
+        );
+    }
+    assert_eq!(s.world.digest(), open(&p.0).unwrap().world.digest());
+}
+
+#[test]
+fn old_action_watermark_then_clear_road_and_end_of_shift() {
+    if !enabled("old_action_watermark_then_clear_road_and_end_of_shift") {
+        return;
+    }
+    let (p, mut s, a) = File::setup();
+    let activity = Primitive::SpendTime {
+        activity: Activity::Relax,
+        minutes: 35,
+    };
+    let actions = s
+        .act_now(a.driver, "Отдых", vec![activity], s.world.now)
+        .unwrap();
+    assert!(actions[0].minutes > 0);
+    drop(s);
+    let mut s = open(&p.0).unwrap();
+    assert!(s.ride_quote(a.rider, &a.route).is_err());
+    s.run_until(s.world.now.plus_minutes(80)).unwrap();
+    let short = route(a.service, s.world.now.0);
+    assert!(s.ride_quote(a.rider, &short).is_err());
+    let evening = SimTime(s.world.now.0 - s.world.now.minute_of_day() + 1200);
+    s.run_until(evening).unwrap();
+    let clear = route(a.service, s.world.now.0);
+    submit(
+        &mut s,
+        a.driver,
+        "evening",
+        Action::Duty {
+            service: a.service,
+            district: clear.from.clone(),
+            until: evening.0 + 60,
+        },
+    )
+    .unwrap();
+    let q = s.ride_quote(a.rider, &clear).unwrap();
+    assert_eq!(q.traffic_minutes, 0);
+    assert_eq!(q.arrival - q.start, 28);
+    assert_eq!(q.amount_minor, 12360);
+    submit(&mut s, a.rider, "evening-ride", terms(&q)).unwrap();
+    s.run_until(SimTime(q.arrival)).unwrap();
+    assert_eq!(s.ride_arrivals().unwrap()[0].2.late_minutes, Some(0));
+}

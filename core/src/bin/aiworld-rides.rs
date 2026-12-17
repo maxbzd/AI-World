@@ -65,7 +65,9 @@ fn run() -> Result<Value> {
                 "phase":if stamp.now_minute<q.pickup{"waiting"}else{"travelling"}})
                 })
                 .collect::<Vec<_>>();
-            Ok(json!({"simulation":true,"stamp":stamp,"pending":pending}))
+            Ok(
+                json!({"simulation":true,"stamp":stamp,"pending":pending,"arrivals":s.ride_arrivals()?}),
+            )
         }
         Work::Quote { actor, route } => Ok(json!({"simulation":true,"stamp":stamp,
             "quote":s.ride_quote(actor,&serde_json::from_str::<Route>(&route)?)?})),

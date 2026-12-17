@@ -130,6 +130,7 @@ pub struct Index {
     drivers: BTreeMap<u32, Duty>,
     pending: BTreeMap<i64, Quote>,
     slots: BTreeMap<u32, i64>,
+    participants: std::collections::BTreeSet<u32>,
     #[serde(skip)]
     seen: BTreeMap<(String, String), i64>,
     #[serde(skip)]
@@ -144,6 +145,10 @@ impl Index {
 
     pub fn pending(&self) -> impl Iterator<Item = (i64, &Quote)> {
         self.pending.iter().map(|(&id, q)| (id, q))
+    }
+
+    pub(crate) fn participated(&self, id: u32) -> bool {
+        self.participants.contains(&id)
     }
 
     pub fn busy(&self, id: u32, t: SimTime) -> bool {
@@ -204,6 +209,7 @@ impl Index {
     }
 
     pub(crate) fn check_clock(&self, t: SimTime) -> Result<()> {
+        ensure!(self.last_command <= t.0, "Календарь отстаёт от поездок");
         ensure!(
             self.pending.values().all(|q| q.arrival > t.0),
             "Не завершена поездка в журнале"
@@ -263,7 +269,11 @@ fn meeting(w: &World, id: u32, start: i64, end: i64) -> Option<i64> {
         .filter(|m| *m >= start && *m < end)
 }
 
-fn district(pack: &Pack, city: &str, name: &str) -> Result<()> {
+fn district(pack: Option<&Pack>, city: &str, name: &str) -> Result<()> {
+    // Generic R6 projections have no pack. The full Sim checks the historical
+    // district catalog on both command and replay; a projection checks shape.
+    ensure!(!name.trim().is_empty() && name.len() <= 255, "Нет района");
+    let Some(pack) = pack else { return Ok(()) };
     ensure!(
         pack.city(city)
             .is_some_and(|c| c.country == "UA" && c.districts.iter().any(|d| d == name)),
@@ -287,11 +297,12 @@ fn service(w: &World, id: u32) -> Result<&crate::world::Business> {
 impl Sim {
     /// Select a pickup district, never a household address. No mutation or implicit acceptance.
     pub fn ride_quote(&self, actor: u32, route: &Route) -> Result<Quote> {
-        quote(&self.world, &self.pack, self.world.now, actor, route)
+        self.ride_stamp()?;
+        quote(&self.world, Some(&self.pack), self.world.now, actor, route)
     }
 }
 
-fn quote(w: &World, pack: &Pack, t: SimTime, actor: u32, route: &Route) -> Result<Quote> {
+fn quote(w: &World, pack: Option<&Pack>, t: SimTime, actor: u32, route: &Route) -> Result<Quote> {
     let index = &w.rides;
     let r = w.residents.get(&actor).context("Нет пассажира")?;
     let company = service(w, route.service)?;
@@ -333,6 +344,10 @@ fn quote(w: &World, pack: &Pack, t: SimTime, actor: u32, route: &Route) -> Resul
         .context("Нет свободного водителя на весь интервал")?;
     let pickup = t.0 + wait;
     let arrival = pickup + drive + traffic;
+    ensure!(
+        arrival <= SimTime::from_ymd(9999, 12, 31).0,
+        "Поездка за пределами календаря"
+    );
     ensure!(free(w, r, t, arrival), "Пассажир занят");
     // Fictional tariffs; waiting is not a meter. Fee is included, rounded to nearest kopiyka.
     let (base, rate, percent) = match platform {
@@ -361,7 +376,17 @@ fn key(c: &Command) -> (String, String) {
     (c.stamp.world_id.clone(), c.request_id.clone())
 }
 
-pub(crate) fn validate(w: &World, pack: &Pack, t: SimTime, seq: i64, e: &Entry) -> Result<()> {
+pub(crate) fn validate(
+    w: &World,
+    pack: Option<&Pack>,
+    t: SimTime,
+    seq: i64,
+    e: &Entry,
+) -> Result<()> {
+    ensure!(
+        t >= w.start && t <= SimTime::from_ymd(9999, 12, 31),
+        "Недопустимый момент поездки"
+    );
     let x = &w.rides;
     ensure!(
         x.revision + 1 == seq && t.0 >= x.last_command,
@@ -405,7 +430,7 @@ pub(crate) fn validate(w: &World, pack: &Pack, t: SimTime, seq: i64, e: &Entry) 
                 "Открыть сервис может местный владелец один раз"
             );
             ensure!(
-                pack.city(&b.city).is_some_and(|city| city.country == "UA"),
+                pack.is_none_or(|p| p.city(&b.city).is_some_and(|city| city.country == "UA")),
                 "Нужна расчётная зона UAH"
             );
         }
@@ -521,6 +546,7 @@ pub(crate) fn apply(w: &mut World, t: SimTime, e: &Entry) {
                     x.pending.insert(x.revision, q.clone());
                     for id in [q.passenger, q.driver] {
                         x.slots.insert(id, x.revision);
+                        x.participants.insert(id);
                     }
                 }
                 Action::Cancel { ride } => {
@@ -539,7 +565,9 @@ pub(crate) fn apply(w: &mut World, t: SimTime, e: &Entry) {
             }
             if a.outcome == Outcome::Paid {
                 w.residents.get_mut(&q.passenger).unwrap().cash_minor -= a.amount_minor;
-                w.residents.get_mut(&q.driver).unwrap().cash_minor += a.amount_minor - a.fee_minor;
+                let driver = w.residents.get_mut(&q.driver).unwrap();
+                driver.cash_minor += a.amount_minor - a.fee_minor;
+                driver.life.peak_cash = driver.life.peak_cash.max(driver.cash_minor);
                 w.businesses.get_mut(&q.route.service).unwrap().cash_minor += a.fee_minor;
             }
         }

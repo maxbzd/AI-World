@@ -67,6 +67,24 @@ fn cursor(db: &Connection) -> Result<(i64, i64)> {
 }
 
 impl Sim {
+    /// Bounded owner view. Receipts resolve to the original booking, not an
+    /// inferred success based on today's balance.
+    pub fn ride_arrivals(&self) -> Result<Vec<(i64, SimTime, Arrival)>> {
+        let stamp = self.ride_stamp()?;
+        let mut st=self.store.ride_db().prepare("SELECT seq,t,payload FROM events WHERE kind='ride_v1' AND seq<=?1 AND json_extract(payload,'$.entry.kind')='arrival' ORDER BY seq DESC LIMIT 20")?;
+        let mut rows = st.query([stamp.expected_revision])?;
+        let mut receipts = Vec::new();
+        while let Some(row) = rows.next()? {
+            let event: Event = serde_json::from_str(row.get_ref(2)?.as_str()?)?;
+            if let Event::RideV1 { entry } = event
+                && let Entry::Arrival { result } = *entry
+            {
+                receipts.push((row.get(0)?, SimTime(row.get(1)?), result));
+            }
+        }
+        Ok(receipts)
+    }
+
     pub fn ride_stamp(&self) -> Result<Stamp> {
         let db = self.store.ride_db();
         let opened = self.store.ride_key.context("Нет устойчивого ключа файла")?;
@@ -140,13 +158,14 @@ impl Sim {
         let seq = stamp.expected_revision + 1;
         let t = self.world.now;
         let row = Entry::Request { command: c.clone() };
-        validate(&self.world, &self.pack, t, seq, &row)?;
+        validate(&self.world, Some(&self.pack), t, seq, &row)?;
         let ev = Event::RideV1 {
             entry: Box::new(row),
         };
         ensure!(self.store.append(t, &ev)? == seq, "Неверный номер записи");
         tx.commit()?;
         self.world.apply(t, &ev);
+        self.stats.events += 1;
         if let Action::Book { quote, .. } = &c.action {
             self.schedule_ride(seq, SimTime(quote.arrival));
         }
