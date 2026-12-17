@@ -46,6 +46,7 @@ impl Sim {
             tip(self.store.press_connection()?)? == (w.press.revision, w.now.0),
             "stale world"
         );
+        self.store.press_unchanged()?;
         read::snapshot(w, world_id, actor, days)
     }
     /// A successful receipt names the single existing or newly committed event.
@@ -64,6 +65,7 @@ impl Sim {
             TransactionBehavior::Immediate,
         )?;
         let (head, now) = tip(&tx)?;
+        self.store.press_unchanged()?;
         ensure!((head, now) == (w.press.revision, w.now.0), "stale world");
         ensure!(
             self.store.meta_get("studio")?.as_deref() != Some("pending"),

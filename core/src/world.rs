@@ -2127,6 +2127,7 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = self.press.fold_digest(original);
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }

@@ -17,6 +17,7 @@ struct LlmRow {
 }
 
 pub struct Store {
+    press_data_version: i64,
     conn: Connection,
     in_tx: Cell<bool>,
     /// Model answers received but not yet written. They are written at commit, and also after a
@@ -28,6 +29,13 @@ impl Store {
     pub(crate) fn press_connection(&self) -> Result<&Connection> {
         if self.in_tx.get() || !self.conn.is_autocommit() { bail!("world in use"); }
         Ok(&self.conn)
+    }
+
+    // Reject an external rewrite even when it preserved both clock and row count.
+    pub(crate) fn press_unchanged(&self) -> Result<()> {
+        let current: i64 = self.conn.query_row("PRAGMA data_version", [], |row| row.get(0))?;
+        if current != self.press_data_version { bail!("stale world"); }
+        Ok(())
     }
 
     pub fn create(path: &Path) -> Result<Store> {
@@ -68,7 +76,8 @@ impl Store {
     fn connect(path: &Path) -> Result<Store> {
         let conn = Connection::open(path).with_context(|| format!("opening {}", path.display()))?;
         conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;
-        Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
+        let press_data_version = conn.query_row("PRAGMA data_version", [], |row| row.get(0))?;
+        Ok(Store { conn, press_data_version, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
     }
 
     pub fn begin(&self) -> Result<()> {
@@ -119,7 +128,7 @@ impl Store {
     }
 
     /// Only used inside the initial roster transaction. Never rewrite a played save.
-    pub(crate) fn replace_draft(&self, t: SimTime, roster: &[Event]) -> Result<()> {
+    pub(crate) fn replace_draft(&self, t: SimTime, roster: &[Event]) -> Result<i64> {
         if !self.in_tx.get() || self.meta_get("studio")?.as_deref() != Some("pending") {
             bail!("Мир уже запущен");
         }
@@ -140,9 +149,10 @@ impl Store {
         }
         self.conn.execute("DELETE FROM events", [])?;
         self.conn.execute("DELETE FROM sqlite_sequence WHERE name='events'", [])?;
+        let kept = header.len() as i64;
         for (at, ev) in header { self.append(at, &ev)?; }
         for ev in roster { self.append(t, ev)?; }
-        Ok(())
+        Ok(kept)
     }
 
     pub(crate) fn saved_replay(&self) -> Result<crate::replay::SavedReplay> {

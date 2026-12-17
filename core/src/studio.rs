@@ -679,17 +679,17 @@ impl Sim {
         }
         roster.extend(initial);
         self.store.begin()?;
-        let result = (|| -> Result<()> {
-            self.store.replace_draft(t, &roster)?;
+        let result = (|| -> Result<i64> {
+            let kept = self.store.replace_draft(t, &roster)?;
             self.store.meta_set("studio", "started")?;
-            self.store.commit()
+            self.store.commit()?;
+            Ok(kept)
         })();
-        if let Err(e) = result {
+        let kept = result.inspect_err(|_| {
             let _ = self.store.rollback();
-            return Err(e);
-        }
+        })?;
         self.world.residents.clear();
-        self.world.press.after_roster(1);
+        self.world.press.after_roster(kept);
         for event in &roster {
             self.world.apply(t, event);
         }

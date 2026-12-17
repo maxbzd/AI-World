@@ -135,6 +135,7 @@ struct File {
 pub(crate) struct State {
     revision: i64,
     last_minute: i64,
+    record_hash: u64,
     sources: BTreeMap<Source, Opening>,
     outlets: BTreeMap<i64, Outlet>,
     files: BTreeMap<i64, File>,
@@ -160,14 +161,22 @@ fn key(s: &str) -> bool {
 }
 fn free(w: &World, id: u32, t: SimTime) -> bool {
     w.paths.get(&id).is_none_or(|p| {
-        p.last_session.is_none_or(|s| t.0 - s.0 >= MIN_PER_DAY)
-            && p.booking
-                .as_ref()
-                .is_none_or(|b| b.when.0 + 90 <= t.0 || b.when.0 >= t.0 + EDIT_MINUTES)
+        p.last_session
+            .is_none_or(|s| t.0.saturating_sub(s.0) >= MIN_PER_DAY)
+            && p.booking.as_ref().is_none_or(|b| {
+                b.when.0.saturating_add(90) <= t.0 || b.when.0 >= t.0.saturating_add(EDIT_MINUTES)
+            })
     })
 }
 
 impl State {
+    pub(crate) fn fold_digest(&self, base: u64) -> u64 {
+        if self.receipts.is_empty() {
+            base
+        } else {
+            crate::rng::mix(base, self.record_hash)
+        }
+    }
     fn visible(&self, w: &World, s: Source, now: SimTime) -> bool {
         self.sources.get(&s).is_some_and(|origin| {
             origin.at <= now
@@ -390,6 +399,10 @@ impl Record {
         let seq = s.revision;
         s.receipts.insert(r.request_id.clone(), seq);
         s.last_minute = t.0;
+        s.record_hash = crate::rng::mix(
+            s.record_hash,
+            crate::rng::fnv1a(&serde_json::to_vec(self).expect("press command serializes")),
+        );
         use Action::*;
         match &r.action {
             Open { name, reviewer } => {

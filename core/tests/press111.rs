@@ -550,3 +550,69 @@ fn same_day_revision_cannot_double_book_the_editor() {
     c.reopen();
     assert_eq!(c.snap(), before);
 }
+
+#[test]
+fn changed_draft_invalidates_digest_and_external_rewrite_invalidates_view() {
+    let mut c = Case::new("rewrite");
+    let before = c.sim.world.digest();
+    c.collect();
+    let after = c.sim.world.digest();
+    assert_ne!(after, before);
+    c.reopen();
+    assert_eq!(after, c.sim.world.digest());
+    let conn = Connection::open(&c.db).unwrap();
+    let rev = c.snap().revision;
+    let r = c.req(
+        c.writer,
+        Open {
+            name: "Другая".into(),
+            reviewer: c.reviewer,
+        },
+    );
+    assert_eq!(
+        conn.execute(
+            "UPDATE events SET payload=replace(payload,'secret_question','edited') WHERE seq=?",
+            [rev]
+        )
+        .unwrap(),
+        1
+    );
+    assert!(c.sim.press_snapshot(access(Some(c.writer)), None).is_err());
+    assert!(c.sim.press_command(access(Some(c.writer)), r).is_err());
+}
+
+#[test]
+fn reseeded_studio_keeps_real_journal_offset() {
+    let mut c = Case::new("studio");
+    let path = c.db.with_file_name("studio.db");
+    let fork = c.db.with_file_name("fork.db");
+    let sim = Sim::create_studio(&path, pack(), 11106, 4, brain()).unwrap();
+    sim.fork(&fork, Some(11109)).unwrap();
+    c.db = fork;
+    c.reopen();
+    let s = c.snap();
+    assert!(
+        c.send(
+            c.writer,
+            Open {
+                name: "Ранний доступ".into(),
+                reviewer: c.reviewer
+            }
+        )
+        .is_err()
+    );
+    assert_eq!(s, c.snap());
+    let founders = c
+        .sim
+        .world
+        .residents
+        .values()
+        .map(|p| aiworld_core::studio::Founder::from_resident(p, c.sim.world.now))
+        .collect();
+    let rev = format!("{:016x}", c.sim.world.digest());
+    c.sim.start_cast(founders, &rev).unwrap();
+    let after = c.snap();
+    assert_eq!(after.revision, 2 + 4 * 2);
+    c.reopen();
+    assert_eq!(after, c.snap());
+}

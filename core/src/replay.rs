@@ -56,6 +56,7 @@ impl SavedReplay {
             "Дата мира отстаёт от журнала в записи №{seq}"
         );
         match ev {
+            Event::PressV1 { record } => record.validate(world, seq, at)?,
             Event::WorldCreated {
                 residents, start, ..
             } => {
