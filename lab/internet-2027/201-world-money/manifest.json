@@ -1,0 +1,16 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "world": "067411e0072087d9456662ba3dcb443602671e4d",
+  "money": "eaa11d08dfc8d720d1219d7a4319d592c604e6a3",
+  "combined_git_tree": "016cab058ccee1fc65d16e7dd9fb7f54328d9c27",
+  "control_90": "e6a958cd0fd0548f9e099b1f1015f6840e59c74e",
+  "control_99": "250baa6dfe6281b90267d5b0e2422ade726ba0bd",
+  "sha256": {
+    "integration.patch": "81962265efba7a0099bdf39b6459e08467e61620720d474f0d266ea54fdbdf4c",
+    "assemble.sh": "8ab210344a2fbb6b7c5f381323669761520c3037bdaac0c615ec1d5037ddba0e",
+    "joint_ui.py": "621a73b8106c67864ae034f8ca63785c5d89d827f7eac377a921bbe00d950a36",
+    "receipt_ui.py": "a7edded87beb72e7e01ddabe8a2b4e22087d844d602c33e439ae65cd35558892",
+    "reopen_ui.py": "9e222b504146e5ff06b6ee3a80925a731b78eafb4cda053dc453fc7cc3ccfd65",
+    "verify.sh": "ed1808c9a0a5723bc756b420e0db88d4add7443e0884c0facc0675b4899b0cea"
+  }
+}
