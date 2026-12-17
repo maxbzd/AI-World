@@ -1,0 +1,2 @@
+{"seed": 13435, "arm": "B", "actor": 1, "source_seq": 194, "activity": "chores", "subject": "cleaning", "minutes": 75, "at": 16565, "elapsed": 535, "at_attempt": 17100, "remaining_24h": 905, "reason": "Busy"}
+{"seed": 13435, "arm": "C", "actor": 1, "source_seq": 194, "activity": "chores", "subject": "cleaning", "minutes": 75, "at": 16585, "elapsed": 515, "at_attempt": 17100, "remaining_24h": 925, "reason": "Busy"}
