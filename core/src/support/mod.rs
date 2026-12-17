@@ -36,6 +36,7 @@ pub enum Tier {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Document {
+    pub world_id: String,
     pub id: Seq,
     pub version: u32,
     pub source_seq: Seq,
@@ -205,7 +206,7 @@ impl Channel {
     fn active(&self, r: Person, t: i64) -> Option<&Period> {
         self.latest(r).map(|(_, p)| p).filter(|p| p.until > t)
     }
-    fn promised(&self, tier: Tier, now: i64, end: i64, above: Option<Tier>) -> Result<Seq> {
+    fn promised(&self, tier: Tier, now: i64, end: i64) -> Result<Seq> {
         // A missing paid release is not a permission to keep selling it.
         ensure!(
             !self.payments.values().any(|p| p.refunded.is_none()
@@ -226,8 +227,7 @@ impl Channel {
                 !i.withdrawn
                     && i.published.is_none()
                     && i.tier != Tier::Free
-                    && i.tier <= tier
-                    && above.is_none_or(|a| i.tier > a)
+                    && i.tier == tier
                     && i.due > now
                     && i.due < end
             })
@@ -360,7 +360,8 @@ fn prepare(w: &World, t: SimTime, seq: Seq, r: &Request) -> Result<Record> {
                 );
                 if let Some(d) = document {
                     ensure!(
-                        d.id > 0
+                        d.world_id == r.world_id
+                            && d.id > 0
                             && d.source_seq < seq
                             && d.source_seq >= d.id
                             && d.version > 0
@@ -398,7 +399,7 @@ fn prepare(w: &World, t: SimTime, seq: Seq, r: &Request) -> Result<Record> {
                 };
                 amount = c.price(tier);
                 if amount > 0 {
-                    promise = Some(c.promised(tier, t.0, t.0 + PERIOD, None)?);
+                    promise = Some(c.promised(tier, t.0, t.0 + PERIOD)?);
                 }
             }
             Upgrade { period, tier } => {
@@ -409,7 +410,7 @@ fn prepare(w: &World, t: SimTime, seq: Seq, r: &Request) -> Result<Record> {
                 );
                 amount = difference(c.price(m.tier), c.price(*tier), m.until - t.0)
                     .ok_or_else(|| anyhow::anyhow!("invalid quote"))?;
-                promise = Some(c.promised(*tier, t.0, m.until, Some(m.tier))?);
+                promise = Some(c.promised(*tier, t.0, m.until)?);
                 basis = *period;
             }
             Next { period, tier } => {

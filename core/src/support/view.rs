@@ -61,7 +61,7 @@ impl Desk {
                     || (!owner && i.tier > tier)
                     || x.document
                         .as_ref()
-                        .is_some_and(|d| !reusable(w, c, d, w.now))
+                        .is_some_and(|d| d.world_id != self.world_id || !reusable(w, c, d, w.now))
                 {
                     continue;
                 }
