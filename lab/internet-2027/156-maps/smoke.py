@@ -110,6 +110,8 @@ def route(page, call, url, folder, width, seed, evidence, check3d):
         page.wait_for_function('d=>window.__aiw?.area===d && window.__aiw?.ready===true',arg=area,timeout=65000)
         assert page.evaluate('window.__aiw.errors')==[]
         expect(page.locator('#location b')).to_contain_text('район, не адрес')
+        expect(page.locator('#location span')).to_have_text('Обзор без привязки к дому')
+        assert page.evaluate('window.__aiw.city')==city
         page.wait_for_timeout(300)
         shot(city+'-3d')
         links.append(area)

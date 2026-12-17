@@ -8,10 +8,13 @@ for(const [city,dir] of [['kyiv','kyiv2019'],['warsaw','atlas/warsaw']]){
   test(city+' · только непустые уникальные полигоны района',()=>{
     const data=JSON.parse(readFileSync((process.env.MAPS_DATA || 'viewer/data')+'/'+dir+'/index.json'));
     let bound=0;
-    for(const [id,{relation}] of zonesFor(city)){
+    for(const [id,{relation,cell}] of zonesFor(city)){
       const a=area(city,id,data);
       if(id==='other'){assert.equal(a,null);continue;}
       assert(a,id);
+      assert.deepEqual(a.center, cell.split('_').map(v=>(Number(v)+0.5)*data.size));
+      const noTiles=area(city,id,{districts:data.districts});
+      assert(insideDistrict(data.districts,relation,...noTiles.center),id);
       assert(insideDistrict(data.districts,relation,...a.center),id);
       assert(!('building' in a));
       assert.equal(area(city,id,{districts:data.districts.concat(data.districts)}), null);

@@ -6,13 +6,18 @@ export const cities = new Map([['kyiv', 'Киев'], ['warsaw', 'Варшава'
 const flat = pair => Array.isArray(pair) && pair.length >= 6 && pair.length <= 100000 && pair.length % 2 === 0 && pair.every(Number.isFinite);
 export function area(city, district, atlas) {
   if (!cities.has(city) || district === 'other' || !Array.isArray(atlas?.districts)) return null;
-  const rel = zonesFor(city)?.get(district)?.relation;
+  const {relation:rel, cell} = zonesFor(city)?.get(district) || {};
   const rows = atlas.districts.filter(row => Array.isArray(row) && row[0] === rel);
   if (!rel || rows.length !== 1) return null;
   const [, name, parts, x, z] = rows[0];
   if (typeof name!=='string' || !name.trim() || !Array.isArray(parts) || !parts.length || !parts.every(flat)) return null;
   const inside = (u, v) => Number.isFinite(u) && Number.isFinite(v) && insideDistrict(rows, rel, u, v);
-  let center = inside(x, z) ? [x,z] : null;
+  // Some district centroids fall in forest. Prefer the middle of the
+  // representative *cell* (not a building or GPS point) if verified inside.
+  const framing = cell?.split('_').map(v => (Number(v)+0.5)*atlas.size);
+  let center = Array.isArray(atlas.cells) && atlas.cells.includes(cell) &&
+    framing?.length===2 && inside(...framing) ? framing : null;
+  if(!center && inside(x,z))center=[x,z];
   if (!center) {
     // Concave districts can have their arithmetic mean in a different district.
     const ring = parts.reduce((a,b) => a.length > b.length ? a : b);
