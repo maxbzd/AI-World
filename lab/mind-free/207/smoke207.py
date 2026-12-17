@@ -1,6 +1,5 @@
 """Tokenless parser for pinned #202 smoke outputs (not a launch authorization)."""
 import argparse
-from collections import Counter
 import csv
 import hashlib
 import io
@@ -9,8 +8,25 @@ import math
 import re
 from pathlib import Path
 
+# Derived from the CASES and SEED literals and validate_output in this exact #202 notebook.
+CONTRACT_COMMIT = "3ea7ee13f0ee1651f95268ff6c7475030a2e990a"
+CONTRACT_NOTEBOOK_SHA256 = "eb99fe4a87d6d83af7b8e4ad1e66eb4f6365a031bf3c8c36065d7aa48037aa00"
+EXPECTED_CASES = ("smoke-ru", "smoke-uk", "smoke-stop")
+EXPECTED_SEED = 202
+EXPECTED_ATTEMPTS = frozenset((case, EXPECTED_SEED) for case in EXPECTED_CASES)
+ANSWER_TEXT = frozenset(("intent", "first_step", "rationale"))
+ANSWER_FIELDS = ANSWER_TEXT | {"abstain"}
+
+
 def check(test,msg):
     if not test: raise ValueError(msg)
+
+def validate_answer(output):
+    check(type(output) is dict and set(output) == ANSWER_FIELDS, "invalid answer fields")
+    check(type(output["abstain"]) is bool, "invalid abstain flag")
+    check(all(type(output[k]) is str and output[k].strip() and len(output[k]) <= 2000
+              for k in ANSWER_TEXT), "invalid answer text")
+
 
 def validate(report,summary,run_id,hashes):
     for name,data in (("report.json",report),("summary.csv",summary)):
@@ -25,21 +41,26 @@ def validate(report,summary,run_id,hashes):
     check(all(type(r[k]) is int and r[k]==0 for k in ["paid_calls","real_model_calls","cloud_submissions"]),
           "not offline smoke")
     check(hashlib.sha256(summary).hexdigest()==r["summary_sha256"],"report/summary mismatch")
-    rows=r["rows"];check(isinstance(rows,list) and type(r["planned_rows"]) is int and
-                           0<len(rows)==r["planned_rows"]<=10000,"missing or excess rows")
-    counts=Counter();seen=set()
+    rows=r["rows"]
+    check(type(rows) is list and type(r["planned_rows"]) is int
+          and len(rows)==r["planned_rows"]==len(EXPECTED_ATTEMPTS),"wrong smoke attempt count")
+    seen=set()
     for x in rows:
-        check(x["method"]=="rules" and x["model_revision"]==r["model_revision"] and x["status"]=="ok"
-              and type(x["seed"]) is int and isinstance(x["case_id"],str) and
-              0<len(x["case_id"])<=160 and type(x["latency_ms"]) in (int,float)
-              and math.isfinite(x["latency_ms"]) and x["latency_ms"]>=0,"unexpected row")
+        check(type(x) is dict and x["method"]=="rules" and x["model_revision"]==r["model_revision"]
+              and x["status"]=="ok" and type(x["seed"]) is int and type(x["case_id"]) is str
+              and type(x["latency_ms"]) in (int,float) and x["latency_ms"]>=0
+              and (type(x["latency_ms"]) is int or math.isfinite(x["latency_ms"])),"unexpected row")
         key=(x["case_id"],x["seed"])
+        check(key in EXPECTED_ATTEMPTS,"unplanned smoke attempt")
         check(key not in seen,"duplicate attempt")
-        seen.add(key);counts[(x["method"],x["status"])]+=1
+        validate_answer(x.get("output"))
+        seen.add(key)
+    check(seen==EXPECTED_ATTEMPTS,"missing smoke attempt")
     lines=list(csv.reader(io.StringIO(summary.decode("utf-8"))))
     check(lines==[["method","status","count"],["rules","ok",str(len(rows))]],"CSV counts")
     return {"mode":"smoke","state":"smoke_complete","rules_rows":len(rows),"external_calls":0,
-            "quality":"not measured","launch_authorization":False}
+            "quality":"not measured","launch_authorization":False,
+            "smoke_contract_commit":CONTRACT_COMMIT}
 
 def read(path):
     check(path.is_file() and not path.is_symlink(),"missing regular file")

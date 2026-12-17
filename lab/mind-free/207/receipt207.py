@@ -3,8 +3,12 @@ import argparse
 import json
 import re
 import sqlite3
+import sys
 from pathlib import Path
 from urllib.parse import quote
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from smoke207 import CONTRACT_COMMIT
 
 def summary(root):
     p=(root/"ledger.sqlite")
@@ -24,6 +28,8 @@ def summary(root):
         if not (r["fixture_only"] is True and r["external_calls"]==0 and r["gpu_seconds"]==0
                 and re.fullmatch("[a-f0-9]{64}",r["bundle_sha256"])):
             raise ValueError("not mock summary")
+        if r.get("smoke_contract_commit")!=CONTRACT_COMMIT:
+            return {"phase":"rejected","legacy_receipt":True}
         out.update(bundle_sha256=r["bundle_sha256"],fixture_only=True,gpu_seconds=0,quality="not measured")
     return out
 

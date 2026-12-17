@@ -112,12 +112,14 @@ def policy(root):
 
 def fake_result(b):
     # No text generation. Payload values below exercise mechanics only.
-    summary=b"method,status,count\nrules,ok,1\n"
-    row={"case_id":"synthetic-1","seed":0,"latency_ms":0,"status":"ok","method":"rules",
-         "model_revision":"fixture-rules-v1","output":None}
+    rows=[{"case_id":case,"seed":smoke207.EXPECTED_SEED,"latency_ms":0,"status":"ok","method":"rules",
+           "model_revision":"fixture-rules-v1","output":{"intent":"Mock intent","first_step":"Mock step",
+               "rationale":"Synthetic transport fixture only.","abstain":case=="smoke-stop"}}
+          for case in smoke207.EXPECTED_CASES]
+    summary=f"method,status,count\nrules,ok,{len(rows)}\n".encode()
     report = {"schema_version":1,"run_id":b["run_id"],"mode":"smoke","state":"smoke_complete",
-              "rows":[row],"model_revision":"fixture-rules-v1","provenance":{"fixture_only":True},
-              "real_model_calls":0,"paid_calls":0,"cloud_submissions":0,"planned_rows":1,
+              "rows":rows,"model_revision":"fixture-rules-v1","provenance":{"fixture_only":True},
+              "real_model_calls":0,"paid_calls":0,"cloud_submissions":0,"planned_rows":len(rows),
               "summary_sha256":sha(summary)}
     return {"report.json":enc(report),"summary.csv":summary}
 
@@ -144,7 +146,7 @@ def ingest(b,digest,receipt,files):
     require(manifest(files)==receipt["files"],"result hash/size mismatch")
     smoke=smoke207.validate(files["report.json"],files["summary.csv"],b["run_id"],
                            {n:receipt["files"][n]["sha256"] for n in files})
-    return {"for":206,"fixture_only":True,"bundle_sha256":digest,"package_commit":b["commit"],
+    return {"for":206,"smoke_contract_commit":smoke["smoke_contract_commit"],"fixture_only":True,"bundle_sha256":digest,"package_commit":b["commit"],
             "model_revision":b["model_revision"],"run_id":b["run_id"],"job":"mock-job-1","version":1,
             "outputs":receipt["files"],"attempts":{"rules":smoke["rules_rows"],"base":0,"adapter":0},
             "external_calls":0,"gpu_seconds":0,"quality":"not measured"}
@@ -156,6 +158,8 @@ def status(root):
     out=dict(row) if row else {"phase":"unused"}
     if out.get("handoff"):
         out["handoff"]=strict_json(out["handoff"])
+    if out["phase"]=="complete" and (out["handoff"] or {}).get("smoke_contract_commit")!=smoke207.CONTRACT_COMMIT:
+        out.update(phase="rejected", note="legacy receipt; current smoke contract not checked", handoff=None)
     return out
 
 def tick(root,now,fault=None,cancel=False):
