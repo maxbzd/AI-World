@@ -24,7 +24,7 @@ def smoke(binary, fixture):
         def prepare(actor, kind, **action):
             state = command(actor, 'menu')
             return dict(world_id=world, actor=actor, request_id=f'food-{actor}-{state["revision"]}',
-                        expected_revision=state['revision'], expected_minute=state['now_minute'],
+                        expected_seed=state["seed"], expected_revision=state['revision'], expected_minute=state['now_minute'],
                         action={'kind': kind, **action})
 
         def submit(actor, kind, **action):
@@ -32,7 +32,7 @@ def smoke(binary, fixture):
 
         off = subprocess.run([*args, '--actor', '3', 'menu'], capture_output=True)
         assert off.returncode != 0 and not off.stdout
-        lot = submit(1, 'stock', business=1, product=6, portions=1)['receipt']['lot']
+        lot = submit(1, 'stock', business=1, product=6, portions=1, price_minor=12345)['receipt']['lot']
         menu = command(3, 'menu')
         item = menu['menu'][0]
         initial = menu['cash_minor']

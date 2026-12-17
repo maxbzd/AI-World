@@ -52,6 +52,7 @@ fn cmd(s: &Sim, id: u32, action: Action) -> Request {
         actor: id,
         world_id: HOST.into(),
         expected_revision: rev,
+        expected_seed: s.world.seed,
         expected_minute: s.world.now.0,
         request_id: format!("r{id}.{rev}"),
         action,
@@ -134,13 +135,13 @@ fn sample(seed: u64) -> Result<(CopyDir, Sim)> {
             business: 1,
             name: "Обеденная тарелка".into(),
             category: "fast_food_combo".into(),
-            price_uah: 123.45,
+            price_uah: 123.44,
             quality: 0.5,
         }],
         s.world.now,
     )?;
     ensure!(a[0].ok, "{:?}", a[0]);
-    assert_eq!(s.world.businesses[&1].products[5].price_minor, 12345);
+    assert_eq!(s.world.businesses[&1].products[5].price_minor, 12344);
     s.run_until(SimTime(LUNCH))?;
     assert!(menu(&s, 3)["menu"].as_array().unwrap().is_empty());
     Ok((dir, s))
@@ -152,6 +153,7 @@ fn stock(s: &mut Sim, n: u8) -> Result<i64> {
         Action::Stock {
             business: 1,
             product: 6,
+            price_minor: 12345,
             portions: n,
         },
     )?
@@ -306,7 +308,7 @@ fn lunch_peak_shared_kitchen_stock_wait_and_cold() -> Result<()> {
     assert!(deny(&mut s, 8, third)?.contains("Очередь"));
     apply(&mut s, 8, Action::Cancel { order: c })?;
     assert_eq!(menu(&s, 8)["menu"][0]["stock"], 1);
-    advance(&mut s, 70)?;
+    advance(&mut s, 75)?;
     assert_eq!(apply(&mut s, 3, Action::Eat { order: a })?.cold, Some(true));
     assert_eq!(
         apply(&mut s, 6, Action::Eat { order: b })?.cold,
@@ -337,9 +339,9 @@ fn timeout_cancellation_no_courier_and_self_pickup() -> Result<()> {
     let p = apply(&mut s, 3, pickup)?;
     assert_eq!(
         (p.cost_minutes, p.charged_minor, p.courier_minor),
-        (50, 12345, 0)
+        (55, 12345, 0)
     );
-    advance(&mut s, 50)?;
+    advance(&mut s, 55)?;
     apply(&mut s, 3, Action::Eat { order: o })?;
     assert_eq!(sale(&s)[1], 12345);
     Ok(())
@@ -358,7 +360,7 @@ fn stock_expiry_closing_spoilage_and_change_of_address() -> Result<()> {
     advance(&mut s, 2)?;
     let p = pay(&s, o);
     apply(&mut s, 6, p)?;
-    advance(&mut s, 50)?;
+    advance(&mut s, 55)?;
     s.god(
         vec![6],
         vec![GodOp::MoveCity {
@@ -387,6 +389,7 @@ fn stock_expiry_closing_spoilage_and_change_of_address() -> Result<()> {
         Action::Stock {
             business: 1,
             product: 6,
+            price_minor: 12345,
             portions: 2,
         },
     )?;
@@ -547,7 +550,7 @@ fn route(path: &Path, split: bool) -> Result<(Sim, Value)> {
         drop(s);
         s = open(path)?;
     }
-    advance(&mut s, 70)?;
+    advance(&mut s, 75)?;
     let before = menu(&s, 3);
     let eat = apply(&mut s, 3, Action::Eat { order: a })?;
     let other = apply(&mut s, 6, Action::Eat { order: b })?;
@@ -579,7 +582,7 @@ fn route(path: &Path, split: bool) -> Result<(Sim, Value)> {
         .values()
         .map(|r| r.receipt.cost_minutes)
         .sum();
-    assert_eq!(minutes, 159);
+    assert_eq!(minutes, 169);
     let summary = json!({"seq":event_refs,"lot":l,"orders":[a,b],"payments":[paid.event_refs[0],second.payment_ref.unwrap()],
         "ready":[paid.receipt.as_ref().unwrap().ready_minute,second.ready_minute],
         "arrival":[paid.receipt.as_ref().unwrap().arrival_minute,second.arrival_minute],
@@ -639,5 +642,100 @@ fn export_fictional_cli_example() -> Result<()> {
         s.fork(path, None)?;
         assert_eq!(menu(&s, 1), menu(&open(path)?, 1));
     }
+    Ok(())
+}
+
+#[test]
+fn copied_headers_reseed_and_wrong_menu_price() -> Result<()> {
+    let (d, mut original) = sample(159001)?;
+    let (_d2, mut other) = sample(159002)?;
+    let offer = Action::Stock {
+        business: 1,
+        product: 6,
+        portions: 1,
+        price_minor: 12345,
+    };
+    let q = cmd(&original, 1, offer);
+    assert!(!other.food_command(god(1), q)?.accepted);
+    deny(
+        &mut original,
+        1,
+        Action::Stock {
+            business: 1,
+            product: 6,
+            portions: 1,
+            price_minor: 12344,
+        },
+    )?;
+    assert_eq!(menu(&original, 3)["menu"], json!([]));
+    apply(&mut original, 1, offer)?;
+    let path = d.0.join("other-seed");
+    original.fork(&path, Some(159099))?;
+    let fork = open(&path)?;
+    assert!(fork.food_menu(god(3)).is_err());
+    assert!(original.food_menu(god(3)).is_ok());
+    Ok(())
+}
+
+#[test]
+fn trying_to_meet_diner_during_trip_does_not_use_the_same_time() -> Result<()> {
+    let (_d, mut s) = sample(159001)?;
+    let l = stock(&mut s, 1)?;
+    let o = reserve(&mut s, 3, l, Platform::Glovo, Method::Pickup)?;
+    advance(&mut s, 2)?;
+    let p = pay(&s, o);
+    apply(&mut s, 3, p)?;
+    let a = s.act_now(
+        8,
+        "Встреча",
+        vec![Primitive::Meet {
+            who: 3,
+            place: "парк".into(),
+        }],
+        s.world.now,
+    )?;
+    ensure!(
+        !a[0].ok && a[0].effects.is_empty(),
+        "Нельзя одновременно поехать за обедом и встретиться"
+    );
+    Ok(())
+}
+
+#[test]
+fn month_end_named_sales_are_not_credited_twice() -> Result<()> {
+    let (d, mut s) = sample(159001)?;
+    let l = stock(&mut s, 1)?;
+    let o = reserve(&mut s, 3, l, Platform::Glovo, Method::Pickup)?;
+    advance(&mut s, 2)?;
+    let p = pay(&s, o);
+    apply(&mut s, 3, p)?;
+    advance(&mut s, 55)?;
+    apply(&mut s, 3, Action::Eat { order: o })?;
+    s.run_until(SimTime::from_ymd(2019, 2, 1))?;
+    let mut w = World::default();
+    let mut matched = 0;
+    for (t, ev) in s.store.load_events()? {
+        if let Event::BusinessMonthly {
+            id: 1,
+            profit_minor,
+            dividends,
+            ..
+        } = &ev
+        {
+            let before = &w.businesses[&1];
+            assert!(before.sales_month >= 12345);
+            let expected = before.cash_minor + profit_minor
+                - dividends.iter().map(|(_, x)| *x).sum::<i64>()
+                - before.sales_month;
+            w.apply(t, &ev);
+            assert_eq!(w.businesses[&1].cash_minor, expected);
+            assert_eq!(w.businesses[&1].sales_month, 0);
+            matched += 1;
+        } else {
+            w.apply(t, &ev);
+        }
+    }
+    assert_eq!(matched, 1);
+    assert_eq!(s.world.digest(), open(&d.db())?.world.digest());
     Ok(())
 }

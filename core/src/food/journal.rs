@@ -23,7 +23,9 @@ impl<'a> Access<'a> {
             anyhow::bail!("Только явное вмешательство владельца")
         };
         ensure!(
-            valid_key(world_id) && w.food.id.as_deref().is_none_or(|id| id == world_id),
+            valid_key(world_id)
+                && w.food.initial_seed.is_none_or(|seed| seed == w.seed)
+                && w.food.id.as_deref().is_none_or(|id| id == world_id),
             "Другой мир"
         );
         person(w, actor, w.now)?;
@@ -122,6 +124,7 @@ impl Sim {
     pub fn food_menu(&self, access: Access<'_>) -> Result<Value> {
         let w = &self.world;
         let (world_id, actor) = access.authorize(w)?;
+        ensure!(self.pack.world.currency == "UAH", "Только UAH");
         let tx = Transaction::new_unchecked(self.store.food_db()?, TransactionBehavior::Deferred)?;
         let book = &w.food;
         let t = w.now;
@@ -137,7 +140,7 @@ impl Sim {
             for p in &b.products {
                 if venue(w, b.id, p.id, t).is_ok() {
                     stock.push(json!({"business":b.id,"product":p.id,"name":p.name,
-                        "price_minor":p.price_minor,"sales_month":b.sales_month,"cash_minor":b.cash_minor}));
+                        "price_minor":sticker(p,&self.pack,t),"sales_month":b.sales_month,"cash_minor":b.cash_minor}));
                 }
             }
         }
@@ -204,7 +207,7 @@ impl Sim {
         }
         Ok(
             json!({"simulation":"AI World · вмешательство владельца","world_id":world_id,
-            "actor":actor,"revision":book.revision,"now_minute":t.0,"currency":"UAH",
+            "actor":actor,"seed":w.seed,"revision":book.revision,"now_minute":t.0,"currency":"UAH",
             "cash_minor":a.cash_minor,"hunger":book.hunger(actor,t),"energy":a.body.energy,"mood":a.body.mood,
             "busy_until":book.resume(actor,t).0,"stockable":stock,"menu":offers,"orders":orders,"invitations":invitations}),
         )
@@ -236,7 +239,10 @@ impl Sim {
             );
             return Ok(Outcome::event(r, rev, true));
         }
-        let receipt = match plan(w, w.now, &q) {
+        let receipt = match q
+            .price(w, &self.pack, w.now)
+            .and_then(|_| plan(w, w.now, &q))
+        {
             Ok(r) => r,
             Err(e) => return Ok(Outcome::denied(&e.to_string(), rev)),
         };

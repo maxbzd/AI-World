@@ -42,6 +42,7 @@ pub enum Action {
         business: u32,
         product: u32,
         portions: u8,
+        price_minor: i64,
     },
     Order {
         lot: i64,
@@ -77,6 +78,7 @@ pub enum Action {
 #[serde(deny_unknown_fields)]
 pub struct Request {
     pub world_id: String,
+    pub expected_seed: u64,
     pub actor: u32,
     pub request_id: String,
     pub expected_revision: i64,
@@ -113,6 +115,8 @@ struct Lot {
     product: u32,
     portions: u8,
     price_minor: i64,
+    base_minor: i64,
+    allocations: Vec<i64>,
     closes: i64,
     city: String,
     district: String,
@@ -151,6 +155,7 @@ impl Order {
 pub struct Book {
     revision: i64,
     id: Option<String>,
+    initial_seed: Option<u64>,
     last: i64,
     seal: u64,
     receipts: BTreeMap<String, Record>,
@@ -251,12 +256,37 @@ fn venue(w: &World, business: u32, product: u32, t: SimTime) -> Result<(&Busines
     Ok((b, p))
 }
 
+fn sticker(p: &Product, pack: &crate::pack::Pack, t: SimTime) -> i64 {
+    (p.price_minor as f64 * pack.inflation_at(t)).round() as i64
+}
+impl Request {
+    fn price(&self, w: &World, pack: &crate::pack::Pack, t: SimTime) -> Result<()> {
+        ensure!(pack.world.currency == "UAH", "Только UAH");
+        if let Action::Stock {
+            business,
+            product,
+            price_minor,
+            ..
+        } = self.action
+        {
+            let (_, p) = venue(w, business, product, t)?;
+            ensure!(price_minor == sticker(p, pack, t), "Перепроверьте меню");
+        }
+        Ok(())
+    }
+}
+impl Record {
+    pub(crate) fn price(&self, w: &World, pack: &crate::pack::Pack, t: SimTime) -> Result<()> {
+        self.request.price(w, pack, t)
+    }
+}
+
 fn current(w: &World, lot: &Lot, t: SimTime) -> Result<()> {
     ensure!(t.0 < lot.closes, "Кухня закрыта");
     let (b, p) = venue(w, lot.business, lot.product, t)?;
     ensure!(
         (b.owner, &b.city, &b.district, p.price_minor)
-            == (lot.owner, &lot.city, &lot.district, lot.price_minor),
+            == (lot.owner, &lot.city, &lot.district, lot.base_minor),
         "Меню изменилось"
     );
     Ok(())
@@ -332,10 +362,11 @@ impl Book {
         if l.closes <= t.0 {
             return 0;
         }
-        let used = self
-            .orders
-            .values()
-            .filter(|o| o.lot == lot && (o.paid.is_some() || o.held(t.0)))
+        let used = l
+            .allocations
+            .iter()
+            .map(|id| &self.orders[id])
+            .filter(|o| o.paid.is_some() || o.held(t.0))
             .count();
         l.portions.saturating_sub(used.min(255) as u8)
     }
@@ -344,6 +375,7 @@ impl Book {
     fn hunger(&self, id: u32, t: SimTime) -> i64 {
         self.last_meal
             .get(&id)
+            .filter(|at| **at <= t.0)
             .map_or(100, |at| t.0.saturating_sub(*at).clamp(0, 300) / 3)
     }
     fn ready(&self, lot: &Lot, t: SimTime) -> i64 {
@@ -359,12 +391,21 @@ impl Book {
             .max(t.0)
             + prep
     }
+    pub(crate) fn occupied(&mut self, id: u32, end: i64) {
+        let until = self.native_until.entry(id).or_default();
+        *until = (*until).max(end);
+    }
     pub(crate) fn observe(&mut self, t: SimTime, ev: &Event) {
         self.revision += 1;
         if let Event::ActionResolved { id, actions, .. } = ev {
             let mut end = t.0;
             for a in actions {
                 end = end.saturating_add(a.minutes.max(0));
+                if let Primitive::Meet { who, .. } = a.primitive {
+                    if a.ok && a.effects.iter().any(|(target, _)| *target == who) {
+                        self.occupied(who, end);
+                    }
+                }
                 if a.ok
                     && matches!(&a.primitive,Primitive::Buy{category,..}
                     if matches!(category.as_str(),"restaurant_meal"|"fast_food_meal"|"food_delivery"))
@@ -374,8 +415,7 @@ impl Book {
                 }
             }
             if end > t.0 {
-                let until = self.native_until.entry(*id).or_default();
-                *until = (*until).max(end);
+                self.occupied(*id, end);
             }
         }
     }
@@ -388,6 +428,8 @@ fn plan(w: &World, t: SimTime, q: &Request) -> Result<Receipt> {
     ensure!(
         valid_key(&q.world_id)
             && valid_key(&q.request_id)
+            && w.seed == q.expected_seed
+            && book.initial_seed.is_none_or(|seed| seed == w.seed)
             && book.id.as_ref().is_none_or(|key| key == &q.world_id)
             && !book.receipts.contains_key(&q.request_id),
         "Недоступный запрос"
@@ -399,7 +441,9 @@ fn plan(w: &World, t: SimTime, q: &Request) -> Result<Receipt> {
         "Обновите состояние мира"
     );
     ensure!(
-        book.revision < MAX_REV && book.receipts.len() < MAX_REQUESTS,
+        book.revision < MAX_REV
+            && (book.receipts.len() < MAX_REQUESTS
+                || matches!(q.action, Eat { .. } | Cancel { .. })),
         "Лимит эксперимента"
     );
     let actor = person(w, id, t)?;
@@ -421,6 +465,7 @@ fn plan(w: &World, t: SimTime, q: &Request) -> Result<Receipt> {
             business,
             product,
             portions,
+            price_minor,
         } => {
             let (b, _) = venue(w, business, product, t)?;
             ensure!(
@@ -432,7 +477,8 @@ fn plan(w: &World, t: SimTime, q: &Request) -> Result<Receipt> {
                 "Кухня закрыта"
             );
             ensure!(
-                (1..=8).contains(&portions)
+                (1..=1_000_000_000).contains(&price_minor)
+                    && (1..=8).contains(&portions)
                     && !book
                         .lots
                         .values()
@@ -561,7 +607,7 @@ fn plan(w: &World, t: SimTime, q: &Request) -> Result<Receipt> {
                     );
                     let leg = o.leg(l);
                     let arrival = if o.method == Method::Pickup {
-                        ready + 2 * leg
+                        ready + 2 * leg + 5
                     } else {
                         let driver = o
                             .courier
@@ -663,6 +709,7 @@ impl Record {
                 business,
                 product,
                 portions,
+                price_minor,
             } => {
                 let b = &w.businesses[&business];
                 let p = b.products.iter().find(|p| p.id == product).unwrap();
@@ -673,7 +720,9 @@ impl Record {
                         owner: id,
                         product,
                         portions,
-                        price_minor: p.price_minor,
+                        base_minor: p.price_minor,
+                        price_minor,
+                        allocations: vec![],
                         closes: t.0 - t.minute_of_day() + CLOSE,
                         city: b.city.clone(),
                         district: b.district.clone(),
@@ -686,6 +735,7 @@ impl Record {
                 method,
                 ..
             } => {
+                book.lots.get_mut(&lot).unwrap().allocations.push(seq);
                 book.orders.insert(
                     seq,
                     self::Order::new(lot, id, platform, method, &w.residents[&id], t),
@@ -765,6 +815,7 @@ impl Record {
                 ));
             }
         }
+        book.initial_seed.get_or_insert(w.seed);
         book.id.get_or_insert_with(|| q.world_id.clone());
         book.last = t.0;
         book.seal = book.chain(self);

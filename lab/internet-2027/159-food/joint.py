@@ -55,7 +55,7 @@ prefix("events.rs", 'Event::FoodV1 { .. } |', 'Event::Delivery {..} | Event::Map
 prefix("replay.rs", "Event::FoodV1 { record } =>", "Event::Delivery {record}=>record.check(world,seq,at)?,\n            ")
 prefix("sim.rs", '            if let Event::WorldCreated { pack_hash, pack, .. } = &ev {',
        '            if let Event::MapV1{entry}=&ev{crate::maps::validate(&sim.world,&sim.pack,t,seq,entry)?;}\n')
-prefix("sim.rs", '            if let Event::FoodV1 { record } = &ev {',
+prefix("sim.rs", '            if let Event::FoodV1 { record } = &ev {\n                record.check(',
        '            if let Event::Delivery{record}=&ev{record.check(&sim.world,seq,t)?;}\n')
 prefix("sim.rs", '        if let Some(check) = check {', '        sim.world.delivery.verify(&sim.store)?;\n')
 prefix("sim.rs", '        self.store.begin()?;\n        self.emit(t, Event::ActionResolved',
