@@ -26,6 +26,10 @@ def request(page,action):
     return dict(world_id=page["world_id"],expected_revision=page["revision"],expected_minute=page["now_minute"],
         request_id=f'owner-{page["revision"]+1}',actor=page["actor"],author=page["author"],
         work=page["work"],version=(page["page"] or {}).get("version",0),command=action)
+class NoFreeSlot(RuntimeError):
+    pass
+
+
 class Demo:
     def __init__(self,db,owner,player,other):
         self.db=db
@@ -45,7 +49,7 @@ class Demo:
         for day in range(15):
             if self.get(id)["page"]["me"]["can_"+mode]:return day
             if day!=14:ex(self.db,"advance",1440)
-        raise RuntimeError(("no free time",id,mode))
+        raise NoFreeSlot("no free time",id,mode)
     def route(self):
         a,b,c=self.owner,self.player,self.other
         self.do(a,PUBLISH)

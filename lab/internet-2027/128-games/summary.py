@@ -8,8 +8,10 @@ from owner import require
 
 
 def summarize(rows):
-    require(len(rows) == len({r["seed"] for r in rows}) and all(r["all_checks"] for r in rows))
-    out = {"seeds": [r["seed"] for r in rows]}
+    require(len(rows) == len({r["seed"] for r in rows}) and all(r.get("integrity", r.get("all_checks", False)) for r in rows))
+    out = {"seeds": [r["seed"] for r in rows],
+           "complete": sum(r.get("complete", r.get("all_checks", False)) for r in rows),
+           "blocked": [r["seed"] for r in rows if r.get("blocked")]}
     for mode in ("stock", "B"):
         out[mode] = {
             k: sum(r[mode].get(k, 0) for r in rows)

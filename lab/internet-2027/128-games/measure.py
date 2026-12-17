@@ -11,7 +11,7 @@ import sys
 import tempfile
 import time
 
-from owner import Demo, ex, start, journal, require
+from owner import Demo, NoFreeSlot, PLAY, ex, start, journal, require
 from serve import BIN, ROOT, cli
 
 STOCK = Path(sys.argv[1]).resolve()
@@ -90,7 +90,25 @@ def compare(directory, seed):
     for mode in ("stock", "off", "off2"):
         run_days(STOCK if mode == "stock" else CURRENT, files[mode], 35)
     route_time = time.perf_counter_ns()
-    result = Demo(files["B"], a, b, c).route()
+    # A non-completion is a measured outcome, not a reason to pick a different
+    # actor or seed. Verify the real denial and continue both copies anyway.
+    d = Demo(files["B"], a, b, c)
+    blocked = None
+    try:
+        result = d.route()
+    except NoFreeSlot as err:
+        _, actor, phase = err.args
+        require(actor == b and phase in ("trial", "play"))
+        action = dict(kind="trial", moves=[0]) if phase == "trial" else PLAY
+        initial = ex(files["B"], "stats")
+        denial, _ = d.do(actor, action, False)
+        require(denial["reason"] in ("busy", "unavailable") and not denial["event_refs"])
+        require(denial["cost_minutes"] == denial["amount_minor"] == 0)
+        require(initial == ex(files["B"], "stats"))
+        current = d.get(None)["page"]
+        blocked = dict(phase=phase, actor=actor, at=initial["now"], reason=denial["reason"],
+                       version=current["version"], daily_checks=15)
+        result = dict(public=current, commands=d.log)
     route_ms = round((time.perf_counter_ns() - route_time) / 1e6, 2)
     trace = journal(files["B"])
     replay(Demo(files["B2"], a, b, c), trace)
@@ -105,14 +123,21 @@ def compare(directory, seed):
     rows = {m: inspect(f, boundary, a, b) for m, f in files.items()}
     require(rows["stock"] == rows["off"] == rows["off2"], rows)
     require(rows["B"] == rows["B2"], rows)
-    require(rows["B"].get("estimated_minor", 0) == 0 and rows["B"]["game_minutes"] == 70)
-    require(rows["B"]["charged_minor"] == 24690)
+    require(rows["B"].get("estimated_minor", 0) == 0)
+    if blocked is None:
+        require(rows["B"]["game_minutes"] == 70 and rows["B"]["charged_minor"] == 24690)
+    else:
+        reached = (blocked["phase"], blocked["version"])
+        cost, paid = {("trial", 1): (0, 0), ("play", 1): (10, 24690),
+                      ("play", 2): (40, 24690)}[reached]
+        require(rows["B"]["game_minutes"] == cost and rows["B"]["charged_minor"] == paid)
     for db2 in files.values():
         require(ex(db2, "stats")["now"] == equal_at + 30 * 1440)
     expired = Demo(files["B"], a, b, c).get(None)["page"]["store"]
-    require(expired["active_7d"] == 0 and expired["buyers"] == 2)
+    require(expired["active_7d"] == 0 and expired["buyers"] == result["public"]["store"]["buyers"])
     return dict(seed=seed, author=a, player=b, other=c, t0=t0["now_minute"], events_before=boundary,
-                stock=rows["stock"], B=rows["B"], all_checks=True, timings30d=samples,
+                stock=rows["stock"], B=rows["B"], integrity=True, complete=blocked is None,
+                blocked=blocked, timings30d=samples,
                 owner_ms=route_ms, reaches=result["public"]["store"],
                 denials=[x["reason"] for x in result["commands"] if not x["accepted"]],
                 patch=result["public"]["repair_seq"])
@@ -120,6 +145,12 @@ def compare(directory, seed):
 
 if __name__ == "__main__":
     require(os.environ.get("AIWORLD_GAMES") == "1" and len(sys.argv) > 2)
+    status = 0
     for arg in sys.argv[2:]:
         with tempfile.TemporaryDirectory() as tmp:
-            print(json.dumps(compare(Path(tmp), int(arg))), flush=True)
+            row = compare(Path(tmp), int(arg))
+            print(json.dumps(row), flush=True)
+            if not row["complete"]:
+                print(f"{arg}: route incomplete {row['blocked']}", file=sys.stderr)
+                status = 2
+    sys.exit(status)
