@@ -154,6 +154,18 @@ impl Sim {
                 "ready_if_paid_now":book.ready(l,t),"closes":l.closes}),
             );
         }
+        let invitations: Vec<_> = book
+            .orders
+            .iter()
+            .rev()
+            .filter(|(_, o)| o.invited == Some(actor) && o.held(t.0) && o.courier.is_none())
+            .take(30)
+            .map(|(&id, o)| {
+                let l = &book.lots[&o.lot];
+                json!({"order_id":id,"business":l.business,"expires":o.created+15,
+                    "courier_minor":o.fee(l),"round_trip":2*o.leg(l)+5})
+            })
+            .collect();
         for (&id, o) in book
             .orders
             .iter()
@@ -194,7 +206,7 @@ impl Sim {
             json!({"simulation":"AI World · вмешательство владельца","world_id":world_id,
             "actor":actor,"revision":book.revision,"now_minute":t.0,"currency":"UAH",
             "cash_minor":a.cash_minor,"hunger":book.hunger(actor,t),"energy":a.body.energy,"mood":a.body.mood,
-            "busy_until":book.resume(actor,t).0,"stockable":stock,"menu":offers,"orders":orders}),
+            "busy_until":book.resume(actor,t).0,"stockable":stock,"menu":offers,"orders":orders,"invitations":invitations}),
         )
     }
 

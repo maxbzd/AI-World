@@ -49,6 +49,10 @@ pub enum Action {
         method: Method,
         total_minor: i64,
     },
+    Invite {
+        order: i64,
+        courier: u32,
+    },
     /// A specific, consenting fictional courier. Not inferred from occupation.
     Volunteer {
         order: i64,
@@ -121,6 +125,7 @@ struct Order {
     method: Method,
     home: String,
     created: i64,
+    invited: Option<u32>,
     courier: Option<u32>,
     cancelled: bool,
     paid: Option<(i64, Receipt)>,
@@ -309,6 +314,13 @@ impl Book {
     pub(crate) fn drop_draft(&mut self, births: usize) {
         self.revision = self.revision.saturating_sub(births as i64);
     }
+    pub(crate) fn digest(&self, original: u64) -> u64 {
+        if self.id.is_none() {
+            original
+        } else {
+            crate::rng::mix(original, self.seal)
+        }
+    }
     pub(crate) fn blocks(&self, id: u32, t: SimTime) -> bool {
         self.busy_until.get(&id).is_some_and(|end| t.0 < *end)
     }
@@ -462,7 +474,8 @@ fn plan(w: &World, t: SimTime, q: &Request) -> Result<Receipt> {
             e.order_id = Some(seq);
             e.cost_minutes = 2;
         }
-        Volunteer { order }
+        Invite { order, .. }
+        | Volunteer { order }
         | Pickup { order }
         | Cancel { order }
         | Pay { order, .. }
@@ -470,7 +483,10 @@ fn plan(w: &World, t: SimTime, q: &Request) -> Result<Receipt> {
             let o = book
                 .orders
                 .get(&order)
-                .filter(|o| o.buyer == id || matches!(q.action, Volunteer { .. }))
+                .filter(|o| match q.action {
+                    Volunteer { .. } => o.invited == Some(id),
+                    _ => o.buyer == id,
+                })
                 .context("Заказ недоступен")?;
             let l = &book.lots[&o.lot];
             e.lot = o.lot;
@@ -487,6 +503,21 @@ fn plan(w: &World, t: SimTime, q: &Request) -> Result<Receipt> {
                 }
             }
             match q.action {
+                Invite { courier, .. } => {
+                    ensure!(
+                        o.method == Method::Delivery
+                            && courier != id
+                            && courier != l.owner
+                            && o.courier.is_none()
+                            && o.invited != Some(courier),
+                        "Рейс недоступен"
+                    );
+                    let d = person(w, courier, t)?;
+                    ensure!(
+                        d.city == l.city && d.district == l.district,
+                        "Рейс недоступен"
+                    );
+                }
                 Volunteer { .. } => {
                     ensure!(
                         id != o.buyer
@@ -594,6 +625,7 @@ impl Order {
             method,
             home: r.district.clone(),
             created: t.0,
+            invited: None,
             courier: None,
             cancelled: false,
             paid: None,
@@ -659,10 +691,14 @@ impl Record {
                     self::Order::new(lot, id, platform, method, &w.residents[&id], t),
                 );
             }
+            Invite { order, courier } => {
+                book.orders.get_mut(&order).unwrap().invited = Some(courier)
+            }
             Volunteer { order } => book.orders.get_mut(&order).unwrap().courier = Some(id),
             Pickup { order } => {
                 let o = book.orders.get_mut(&order).unwrap();
                 o.method = Method::Pickup;
+                o.invited = None;
                 o.courier = None;
             }
             Cancel { order } => book.orders.get_mut(&order).unwrap().cancelled = true,
@@ -736,3 +772,7 @@ impl Record {
         fx
     }
 }
+
+#[cfg(test)]
+#[path = "../../../lab/internet-2027/159-food/tests.rs"]
+mod tests;
