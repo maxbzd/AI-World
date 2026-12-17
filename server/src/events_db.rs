@@ -33,7 +33,7 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
-        public_effects(&mut payload);
+        let subject = if public_effects(&mut payload) { None } else { subject };
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
     }
@@ -42,11 +42,15 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
 
 // The SQLite log is trusted replay input. The public event feed can show
 // an action and its costs, but never the hidden truth or individual verdict.
-fn public_effects(payload: &mut Value) {
+// Return true when the associated subject must not be shown either.
+fn public_effects(payload: &mut Value) -> bool {
     // An owner consultation is not a public recommendation, turn or receipt.
-    if payload.get("cause").and_then(Value::as_str).is_some_and(|s| s.starts_with("assistant138/")) {
+    if payload.get("cause").and_then(Value::as_str).is_some_and(|s| s.starts_with("assistant138/"))
+        || payload.get("effects").and_then(Value::as_array).is_some_and(|changes| changes.iter().any(|pair|
+            pair.pointer("/1/record/entry/activity").and_then(Value::as_str) == Some("assistant138")))
+    {
         *payload = json!({"type":"effects","cause":"Личное время","effects":[]});
-        return;
+        return true;
     }
     fn redact(record: &mut Value) {
         if let Some(effects) = record.get_mut("effects").and_then(Value::as_array_mut) {
@@ -65,6 +69,7 @@ fn public_effects(payload: &mut Value) {
             redact(action);
         }
     }
+    false
 }
 
 #[cfg(test)]
@@ -75,7 +80,16 @@ mod tests {
     fn assistant_owner_request_never_enters_the_public_feed() {
         let mut payload = json!({"type":"effects","cause":"assistant138/v1:private",
                                  "effects":[[1,{"type":"life","record":{"choice":"sales"}}]]});
-        public_effects(&mut payload);
+        assert!(public_effects(&mut payload));
+        assert_eq!(payload, json!({"type":"effects","cause":"Личное время","effects":[]}));
+    }
+
+    #[test]
+    fn missing_tag_cannot_expose_assistant_session() {
+        let mut payload = json!({"type":"effects","id":1,"cause":"broken",
+            "effects":[[1,{"type":"life","record":{"entry":{"activity":"assistant138"}}}],
+                       [1,{"type":"life","record":{"choice":"sales"}}]]});
+        assert!(public_effects(&mut payload));
         assert_eq!(payload, json!({"type":"effects","cause":"Личное время","effects":[]}));
     }
 
