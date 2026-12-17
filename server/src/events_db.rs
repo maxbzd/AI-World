@@ -33,6 +33,12 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        if kind == "press_v1" || payload.get("type").and_then(Value::as_str) == Some("press_v1") {
+            // Replay-only, including the raw command, question and drafts.
+            out.push(json!({"seq":seq,"t":t,"date":format_time(t),"kind":"press_v1","subject":null,"payload":{"type":"press_v1"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -76,5 +82,30 @@ mod tests {
         assert_eq!(payload["actions"][0]["effects"][0][1]["amount"],-2000);
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
+    }
+}
+
+#[cfg(test)]
+mod press_privacy {
+    use super::*;
+
+    #[test]
+    fn public_feed_hides_editorial_records_even_with_mismatched_tags() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = dir.path().join("press.db");
+        let conn = Connection::open(&db).unwrap();
+        conn.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t,kind,subject,payload)").unwrap();
+        for (kind, tag) in [("press_v1", "press_v1"), ("action_resolved", "press_v1"), ("press_v1", "unknown")] {
+            let payload = json!({"type":tag,"record":{"private":"not for viewers"}});
+            conn.execute("INSERT INTO events(t,kind,subject,payload) VALUES (1,?,9,?)",
+                         params![kind, payload.to_string()]).unwrap();
+        }
+        let (rows, last) = events_after(&db, 0, 10).unwrap();
+        assert_eq!((rows.len(), last), (3, 3));
+        for row in rows {
+            assert_eq!(row["payload"], json!({"type":"press_v1"}));
+            assert!(row["subject"].is_null());
+            assert!(!row.to_string().contains("private"));
+        }
     }
 }
