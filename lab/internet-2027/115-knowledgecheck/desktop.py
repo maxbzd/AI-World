@@ -58,7 +58,7 @@ def main(binary, root, sample):
                     api("/api/events?limit=1")["head_seq"],sum(round(r["cash_uah"]*100) for r in w["residents"])]
         before=state()
         with sync_playwright() as p:
-            browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+            browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--no-sandbox','--disable-dev-shm-usage'])
             try:
                 for width in (390,768,1440):
                     c=browser.new_context(viewport={"width":width,"height":900})

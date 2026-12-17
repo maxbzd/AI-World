@@ -1,6 +1,7 @@
 """Fresh Chromium context per width on actual extracts, no remote services."""
 from pathlib import Path
 import json
+import os
 import sys
 
 from playwright.sync_api import sync_playwright, expect
@@ -128,7 +129,7 @@ def main():
     shots=phase/"screens"
     shots.mkdir(exist_ok=True)
     with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+        browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--no-sandbox','--disable-dev-shm-usage'])
         try:
             for i,width in enumerate(WIDTHS):
                 for j in range(i,len(dirs),3):
