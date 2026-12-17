@@ -51,6 +51,7 @@ export default function mount(host) {
       <div class="rd-layout">
         <aside class="rd-rail" aria-label="Публикации и авторы">
           ${queryBox('sx-q',q,'Автор, текст или тема')}
+          ${route.params.knowledgecheck==='1'?'<a class="btn" data-knowledgecheck href="app/knowledgecheck/index.html" target="_blank" rel="noopener noreferrer">Открыть снимок оснований</a>':''}
           <button class="kind-btn${viralOnly?' on':''}" id="sx-viral" aria-pressed="${viralOnly}" title="Не менее 8 лайков и как минимум вчетверо больше медианы плюс единица. Если других постов у автора меньше двух, берётся медиана всех постов.">${icon('heart')}Вирусные<span class="cnt">${nf(viral.length)}</span></button>
           <button class="kind-btn${confirmedOnly?' on':''}" id="sx-confirmed" aria-pressed="${confirmedOnly}">${icon('user')}С подписками из поста<span class="cnt">${nf(confirmed.length)}</span></button>
           ${hot.length?`<section><h3>Темы</h3><div class="chips">${hot.map(([t,n])=>`<button class="chip${t===topic?' on':''}" aria-pressed="${t===topic}" data-topic="${esc(t)}" data-rdkey="topic-${esc(t)}">#${esc(t.replace(/\s+/g,'_'))} <span class="cnt">${nf(n)}</span></button>`).join('')}</div></section>`:''}
